@@ -24,9 +24,9 @@ the theme, it would have changed with everything else.
 
 <p><img src="../../../../images/css/core/15-themes/make.webp" alt="One small shop in four themes. Its stylesheet is the same each time, and only the theme's variables change" width="880"></p>
 
-CrystalGUI's two themes, *Crystal Dark* and *Crystal Light*, set all 42 of the **general variables** on this page. A theme
-of your own gets them all if it starts from either one. Every theme also has the [motion variables](#motion), which decide
-how long things take to move and fade. [Lesson 15](../../core/15-themes.md) makes two themes from nothing,
+CrystalGUI's two themes, *Crystal Dark* and *Crystal Light*, set the **general variables** on this page. A theme
+of your own gets all of them too, so it only sets the ones it changes. Every theme also has the [motion variables](#motion), which decide
+how long elements take to move and fade. [Lesson 15](../../core/15-themes.md) makes two themes from nothing,
 and lets players switch between them.
 
 Here's a window with some of CrystalGUI's own elements in *Crystal Dark*. Each number marks a colour, and the list
@@ -205,8 +205,8 @@ theme {
 
 ## The taskbar
 
-`--attention`, `--attention-mark`, `--attention-clear` and `--attention-held` colour a taskbar button
-whose app needs the player. The taskbar always uses the **player's** theme, so your app's theme can't change it. You can
+`--attention` and `--attention-mark` colour a taskbar button whose app needs the player: its background, and the
+line under it. The taskbar always uses the **player's** theme, so your app's theme can't change it. You can
 still use these colours in your own rules, as in `background: var(--attention);`.
 
 ---
@@ -214,9 +214,9 @@ still use these colours in your own rules, as in `background: var(--attention);`
 ## Specific variables
 
 CrystalGUI also has hundreds of **specific** variables, such as `--tooltip-bg`. [Lesson 15](../../core/15-themes.md#3-find-the-variable-behind-a-colour) shows how to
-find the one you need. Most are in [base.css](../../../../core/src/main/resources/assets/crystalgui/ui/themes/base.css),
-and [crystal-dark.css](../../../../core/src/main/resources/assets/crystalgui/ui/themes/crystal-dark.css) and
-[crystal-light.css](../../../../core/src/main/resources/assets/crystalgui/ui/themes/crystal-light.css) set the rest.
+find the one you need. They're all in [base.css](../../../../core/src/main/resources/assets/crystalgui/ui/themes/base.css),
+in a section for each group of elements. Where dark and light themes need different colours, `base.css` uses
+`light-dark()`, so your theme gets the ones for its `@kind`.
 
 ---
 
@@ -247,9 +247,8 @@ CrystalGUI reads the next `@` line as part of the first one's value:
 | `@editor-scheme crystalgui:islands-dark` | the id of a colour scheme for code | if you give an app or an element this theme, its code editors use these colours |
 | `@author  Luna` | any name | says who made it |
 
-- **Start from *Crystal Dark* or *Crystal Light*.** Without `@extends`, your theme has the motion variables, but no general variables except the
-  ones you set. Specific variables that are made from the others have no value, so the built-in elements use their
-  fallbacks, such as grey buttons.
-- **Use `@kind light` and `@extends crystalgui:crystal-light` for a light theme.** Then its other colours start light
-  too.
+- **Without `@extends`, a theme starts from *Crystal Dark*, or from *Crystal Light* if it's `@kind light`.** So you only
+  set the variables you want to change.
+- **Use `@kind light` for a light theme.** `@extends crystalgui:crystal-dark` under a light theme would give it dark
+  backgrounds.
 - **Your plugin can list your themes in any order**, even if one extends another.

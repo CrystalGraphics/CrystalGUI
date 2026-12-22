@@ -1592,7 +1592,7 @@ public final class StyleEngine {
     private static StyleValue<?> valueIn(StyleValue<?> value, StyleEnvironment environment) {
         if (!(value instanceof DeferredValue<?> deferred)) return value;
         StyleValue<?> resolved = deferred.resolve(environment);
-        // Without a theme a document has no variables to miss: its sheets are on their fallbacks.
+        // Away from any document there are no variables to miss
         if (resolved == null && environment.theme() != ResolvedTheme.NONE) deferred.reportInvalid(environment);
         return resolved;
     }

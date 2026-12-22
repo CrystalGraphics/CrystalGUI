@@ -54,8 +54,8 @@ desktop .__windows__ > view-transition {
 }
 
 ::view-transition-group(*.window) {
-    animation-duration: var(--window-maximise-time, 250ms);
-    animation-timing-function: var(--window-maximise-easing, cubic-bezier(0.25, 0.46, 0.45, 0.94));
+    animation-duration: var(--window-maximise-time);
+    animation-timing-function: var(--window-maximise-easing);
 }
 
 /* No crossfade: the window at its new size grows or shrinks into place. Its picture is made a frame or two after the
@@ -80,8 +80,8 @@ desktop .__windows__ > view-transition {
 /* Opening: grows from 95% about its centre on Fluent's fast-out-slow-in as it fades in, much faster */
 window:state(opening) {
     transform-origin: 50% 50%;
-    animation: window-open var(--window-open-motion, 350ms cubic-bezier(0, 0, 0, 1)) both,
-               window-fade-in var(--motion-fade-fast, 150ms ease-out) both;
+    animation: window-open var(--window-open-motion) both,
+               window-fade-in var(--motion-fade-fast) both;
 }
 
 @keyframes window-open {
@@ -114,7 +114,7 @@ window:state(fading-out) {
 window:state(closing),
 window:state(leaving) {
     transform-origin: 50% 50%;
-    animation: window-close var(--window-close-motion, 200ms cubic-bezier(0.333333, 0.666667, 0.666667, 1)) both;
+    animation: window-close var(--window-close-motion) both;
 }
 
 @keyframes window-close {
@@ -126,13 +126,13 @@ window:state(leaving) {
    sets), fading evenly as it goes. Restoring is the way back, slower, settling long; its fade ends well before it lands */
 window:state(minimising) {
     transform-origin: 0px 0px;
-    animation: window-minimise var(--window-minimise-motion, 220ms cubic-bezier(0.333333, 0.666667, 0.666667, 1)) both,
-               window-fade-out var(--window-minimise-motion, 220ms cubic-bezier(0.333333, 0.666667, 0.666667, 1)) both;
+    animation: window-minimise var(--window-minimise-motion) both,
+               window-fade-out var(--window-minimise-motion) both;
 }
 
 window:state(restoring) {
     transform-origin: 0px 0px;
-    animation: window-restore var(--window-restore-motion, 450ms cubic-bezier(0.3, 0, 0.15, 1)) both,
+    animation: window-restore var(--window-restore-motion) both,
                window-fade-in 330ms cubic-bezier(0.333333, 0.666667, 0.666667, 1) both;
 }
 
@@ -274,12 +274,12 @@ launcher,
 .__window__,
 .__window__.__page-glass__ > .__title-bar__,
 window.__failure__ {
-    backdrop-filter: blur(16px) saturate(1.25) luminosity(0.3) tint(var(--taskbar-glass-tint, #20202013))
-                     noise(0.02) fallback(var(--glass-fallback, var(--taskbar-bg, #2B2D30)));
+    backdrop-filter: blur(16px) saturate(1.25) luminosity(0.3) tint(var(--taskbar-glass-tint))
+                     noise(0.02) fallback(var(--glass-fallback, var(--taskbar-bg)));
 }
 
 taskbar :focus-visible {
-    outline: 2px var(--taskbar-focus-ring, #FFFFFF) solid;
+    outline: 2px var(--taskbar-focus-ring) solid;
 }
 
 taskbar .__edge__ {
@@ -288,8 +288,8 @@ taskbar .__edge__ {
     top: 0;
     width: 100%;
     height: 2px;
-    background: linear-gradient(90deg, var(--taskbar-edge-end, #FFFFFF0A), var(--taskbar-edge-mid, #FFFFFF73),
-                                var(--taskbar-edge-end, #FFFFFF0A));
+    background: linear-gradient(90deg, var(--taskbar-edge-end), var(--taskbar-edge-mid),
+                                var(--taskbar-edge-end));
 }
 
 taskbar .__start-button__ {
@@ -301,8 +301,8 @@ taskbar .__start-button__ {
     margin-right: 12px;
     justify-content: center;
     align-items: center;
-    transition: background-color var(--motion-fade-fast, 150ms ease-out);
-    border-radius: var(--radius-control, 8px);
+    transition: background-color var(--motion-fade-fast);
+    border-radius: var(--radius-control);
     background: none;
     background-color: transparent;
 }
@@ -316,16 +316,16 @@ taskbar .__start-button__:active {
 }
 
 taskbar .__start-button__.__menu-open__ {
-    background-color: var(--taskbar-entry-active-hover-bg, #FFFFFF1F);
-    transition: background-color var(--motion-fade, 250ms ease-out);
+    background-color: var(--taskbar-entry-active-hover-bg);
+    transition: background-color var(--motion-fade);
 }
 
 taskbar .__start-button__.__pointed__::part(pre-icon) {
-    overlay-tint: var(--taskbar-start-hover-tint, #D4E2FF);
+    overlay-tint: var(--taskbar-start-hover-tint);
 }
 
 taskbar .__start-button__:active::part(pre-icon) {
-    overlay-tint: var(--taskbar-start-pressed-tint, #B7CDF7);
+    overlay-tint: var(--taskbar-start-pressed-tint);
 }
 
 taskbar .__start-button__::part(pre-icon) {
@@ -334,7 +334,7 @@ taskbar .__start-button__::part(pre-icon) {
     flex-shrink: 0;
     overlay: icon("crystalgui:start");
     overlay-size: contain;
-    transition: overlay-tint var(--motion-fade-fast, 150ms ease-out);
+    transition: overlay-tint var(--motion-fade-fast);
 }
 
 taskbar .__show-desktop__ {
@@ -349,16 +349,16 @@ taskbar .__show-desktop__ {
     border-radius: 0px;
     background: none;
     background-color: transparent;
-    transition: background-color var(--motion-fade-fast, 150ms ease-out);
+    transition: background-color var(--motion-fade-fast);
     cursor: default;
 }
 
 taskbar .__show-desktop__:hover {
-    background-color: var(--taskbar-entry-hover-bg, #FFFFFF29);
+    background-color: var(--taskbar-entry-hover-bg);
 }
 
 taskbar .__show-desktop__:active {
-    background-color: var(--taskbar-entry-active-bg, #FFFFFF1A);
+    background-color: var(--taskbar-entry-active-bg);
 }
 
 taskbar .__show-desktop__::part(line) {
@@ -367,7 +367,7 @@ taskbar .__show-desktop__::part(line) {
     top: 40%;
     width: 2px;
     height: 30%;
-    background-color: var(--taskbar-edge-mid, #FFFFFF73);
+    background-color: var(--taskbar-edge-mid);
 }
 
 launcher {
@@ -376,8 +376,8 @@ launcher {
     max-height: 640px;
     padding: 12px;
     gap: 8px;
-    outline: 2px var(--taskbar-border, #393B40) solid;
-    border-radius: var(--radius-panel, 16px);
+    outline: 2px var(--taskbar-border) solid;
+    border-radius: var(--radius-panel);
     font-size: 22px;
 }
 
@@ -394,21 +394,21 @@ launcher .__app-row__ {
     gap: 16px;
     padding-left: 12px;
     padding-right: 12px;
-    border-radius: var(--radius-control, 8px);
+    border-radius: var(--radius-control);
 }
 
 launcher .__app-row__ {
     cursor: pointer;
     background-color: transparent;
-    transition: background-color var(--motion-fade-fast, 150ms ease-out);
+    transition: background-color var(--motion-fade-fast);
 }
 
 launcher .__app-row__:hover {
-    background-color: var(--taskbar-entry-hover-bg, #FFFFFF29);
+    background-color: var(--taskbar-entry-hover-bg);
 }
 
 launcher .__app-row__:active {
-    background-color: var(--taskbar-entry-active-bg, #FFFFFF1A);
+    background-color: var(--taskbar-entry-active-bg);
 }
 
 launcher .__app-row__ .__window-icon__ {
@@ -463,11 +463,11 @@ taskbar .__entry__ {
     justify-content: center;
     flex-shrink: 1;
     min-width: 0;
-    border-radius: var(--radius-control, 8px);
+    border-radius: var(--radius-control);
     background: none;
     background-color: transparent;
-    color: var(--taskbar-entry-fg, #9DA0A8);
-    transition: background-color var(--motion-fade-fast, 150ms ease-out), color var(--motion-fade-fast, 150ms ease-out);
+    color: var(--taskbar-entry-fg);
+    transition: background-color var(--motion-fade-fast), color var(--motion-fade-fast);
     cursor: default;
 }
 
@@ -483,31 +483,31 @@ taskbar .__entry__.__animating__ {
 }
 
 taskbar .__entry__:hover {
-    color: var(--taskbar-entry-hover-fg, #DFE1E5);
+    color: var(--taskbar-entry-hover-fg);
     background: none;
-    background-color: var(--taskbar-entry-hover-bg, #FFFFFF29);
+    background-color: var(--taskbar-entry-hover-bg);
 }
 
 taskbar .__entry__.__active__ {
-    color: var(--taskbar-entry-active-fg, #FFFFFF);
+    color: var(--taskbar-entry-active-fg);
     background: none;
-    background-color: var(--taskbar-entry-active-bg, #FFFFFF3D);
+    background-color: var(--taskbar-entry-active-bg);
 }
 
 taskbar .__entry__.__active__:hover {
     background: none;
-    background-color: var(--taskbar-entry-active-hover-bg, #FFFFFF1F);
+    background-color: var(--taskbar-entry-active-hover-bg);
 }
 
 taskbar .__entry__.__menu-open__ {
-    color: var(--taskbar-entry-active-fg, #FFFFFF);
+    color: var(--taskbar-entry-active-fg);
     background: none;
-    background-color: var(--taskbar-entry-active-hover-bg, #FFFFFF1F);
-    transition: background-color var(--motion-fade, 250ms ease-out), color var(--motion-fade, 250ms ease-out);
+    background-color: var(--taskbar-entry-active-hover-bg);
+    transition: background-color var(--motion-fade), color var(--motion-fade);
 }
 
 taskbar .__entry__.__hidden__ {
-    color: var(--taskbar-entry-hidden-fg, #5A5D63);
+    color: var(--taskbar-entry-hidden-fg);
 }
 
 taskbar .__entry__::part(indicator) {
@@ -518,14 +518,14 @@ taskbar .__entry__::part(indicator) {
     height: 4px;
     border-radius: 2px;
     transform: translate(-6px, 0);
-    background-color: var(--taskbar-indicator, #9DA0A8);
-    transition: background-color var(--motion-fade-fast, 150ms ease-out),
-                width var(--motion-move-fast, 150ms ease-out),
-                transform var(--motion-move-fast, 150ms ease-out);
+    background-color: var(--taskbar-indicator);
+    transition: background-color var(--motion-fade-fast),
+                width var(--motion-move-fast),
+                transform var(--motion-move-fast);
 }
 
 taskbar .__entry__.__hidden__::part(indicator) {
-    background-color: var(--taskbar-indicator-hidden, #5A5D63);
+    background-color: var(--taskbar-indicator-hidden);
 }
 
 taskbar .__entry__.__launch__::part(indicator) {
@@ -536,7 +536,7 @@ taskbar .__entry__.__launch__::part(indicator) {
 taskbar .__entry__.__active__::part(indicator) {
     width: 32px;
     transform: translate(-16px, 0);
-    background-color: var(--taskbar-indicator-active, #3574F0);
+    background-color: var(--taskbar-indicator-active);
 }
 
 taskbar .__entry__::part(pre-icon) {
@@ -548,7 +548,7 @@ taskbar .__entry__::part(pre-icon) {
 
 ::part(monogram) {
     font-size: 18px;
-    text-shadow: 0 2px 3px var(--window-icon-monogram-shadow, #000000C0);
+    text-shadow: 0 2px 3px var(--window-icon-monogram-shadow);
 }
 
 taskbar .__entry__::part(label) {
@@ -558,42 +558,42 @@ taskbar .__entry__::part(label) {
 /* Windows' FlashWindowEx, measured: ten pulses one every 1.41 s, each lit over 467 ms, held to 500 ms and put out over
    567 ms; an eleventh lit and settled to the held tint at four fifths. */
 taskbar .__entry__.__attention__ {
-    color: var(--taskbar-entry-attention-fg, #FFFFFF);
+    color: var(--taskbar-entry-attention-fg);
     background: none;
-    background-color: var(--taskbar-entry-attention-held-bg, #C4621ACC);
+    background-color: var(--taskbar-entry-attention-held-bg);
     animation: taskbar-attention-pulse 1413ms linear 10, taskbar-attention-settle 1067ms linear 14130ms;
 }
 
 @keyframes taskbar-attention-pulse {
     0% {
-        background-color: var(--taskbar-entry-attention-off-bg, #C4621A00);
+        background-color: var(--taskbar-entry-attention-off-bg);
         animation-timing-function: cubic-bezier(0, 0, 0.2, 1);
     }
-    33.05% { background-color: var(--taskbar-entry-attention-bg, #C4621A); }
+    33.05% { background-color: var(--taskbar-entry-attention-bg); }
     35.39% {
-        background-color: var(--taskbar-entry-attention-bg, #C4621A);
+        background-color: var(--taskbar-entry-attention-bg);
         animation-timing-function: cubic-bezier(0.4, 0, 1, 1);
     }
-    75.51%, 100% { background-color: var(--taskbar-entry-attention-off-bg, #C4621A00); }
+    75.51%, 100% { background-color: var(--taskbar-entry-attention-off-bg); }
 }
 
 @keyframes taskbar-attention-settle {
     0% {
-        background-color: var(--taskbar-entry-attention-off-bg, #C4621A00);
+        background-color: var(--taskbar-entry-attention-off-bg);
         animation-timing-function: cubic-bezier(0, 0, 0.2, 1);
     }
-    43.77% { background-color: var(--taskbar-entry-attention-bg, #C4621A); }
+    43.77% { background-color: var(--taskbar-entry-attention-bg); }
     62.51% {
-        background-color: var(--taskbar-entry-attention-bg, #C4621A);
+        background-color: var(--taskbar-entry-attention-bg);
         animation-timing-function: ease-in-out;
     }
-    100% { background-color: var(--taskbar-entry-attention-held-bg, #C4621ACC); }
+    100% { background-color: var(--taskbar-entry-attention-held-bg); }
 }
 
 taskbar .__entry__.__attention__ .__indicator__ {
     width: 32px;
     transform: translate(-16px, 0);
-    background-color: var(--taskbar-indicator-attention, #F7A04A);
+    background-color: var(--taskbar-indicator-attention);
 }
 
 /* With animations off it holds the tint at once */
@@ -602,7 +602,7 @@ taskbar .__entry__.__attention__.__flash-held__ {
 }
 
 taskbar .__entry__.__flash-ending__ {
-    transition: background-color var(--motion-fade-slow, 450ms ease-out), color var(--motion-fade-slow, 450ms ease-out);
+    transition: background-color var(--motion-fade-slow), color var(--motion-fade-slow);
 }
 
 taskbar .__entry__ .__badge__ {
@@ -612,8 +612,8 @@ taskbar .__entry__ .__badge__ {
     padding-right: 8px;
     padding-top: 2px;
     padding-bottom: 2px;
-    color: var(--taskbar-entry-badge-fg, #DFE1E5);
-    background-color: var(--taskbar-entry-badge-bg, #C94F4F);
+    color: var(--taskbar-entry-badge-fg);
+    background-color: var(--taskbar-entry-badge-bg);
     border-radius: 12px;
 }
 
@@ -628,8 +628,8 @@ taskbar .__entry__.__busy__ .__progress__ {
     top: 0;
     height: 100%;
     z-index: -1;
-    border-radius: var(--radius-control, 8px);
-    background-color: var(--taskbar-entry-progress, #43536B);
+    border-radius: var(--radius-control);
+    background-color: var(--taskbar-entry-progress);
 }
 
 .__window-icon__ {
@@ -638,7 +638,7 @@ taskbar .__entry__.__busy__ .__progress__ {
     align-items: center;
     overlay-size: contain;
     overlay-origin: content-box;
-    color: var(--window-icon-glyph, #FFFFFF);
+    color: var(--window-icon-glyph);
 }
 
 .__loading__,
@@ -653,7 +653,7 @@ taskbar .__entry__.__busy__ .__progress__ {
 
 .__window__ > .__content__.__loading__,
 .__loading-cover__.__loading-view__ {
-    background: var(--loading-wash, #0E0F1199);
+    background: var(--loading-wash);
 }
 
 .__loading-cover__ {
@@ -743,16 +743,16 @@ taskbar .__entry__.__busy__ .__progress__ {
 }
 
 .__window-icon__::part(monogram) {
-    color: var(--window-icon-mono-fg, #FFFFFF);
+    color: var(--window-icon-mono-fg);
 }
 
-.__window-icon__.__tile-mono__ { background: linear-gradient(135deg, var(--window-icon-mono-bg, #DE2A4D), var(--window-icon-mono-bg-end, #C51E7C)); }
-.__window-icon__.__tile-1__ { background: linear-gradient(135deg, var(--window-icon-tile-1, #4A7CE0), var(--window-icon-tile-1-end, #3E26DA)); }
-.__window-icon__.__tile-2__ { background: linear-gradient(135deg, var(--window-icon-tile-2, #3FA36B), var(--window-icon-tile-2-end, #368C84)); }
-.__window-icon__.__tile-3__ { background: linear-gradient(135deg, var(--window-icon-tile-3, #D98A3A), var(--window-icon-tile-3-end, #C63C26)); }
-.__window-icon__.__tile-4__ { background: linear-gradient(135deg, var(--window-icon-tile-4, #8B63D9), var(--window-icon-tile-4-end, #B43FD0)); }
-.__window-icon__.__tile-5__ { background: linear-gradient(135deg, var(--window-icon-tile-5, #2FA7B8), var(--window-icon-tile-5-end, #28599E)); }
-.__window-icon__.__tile-6__ { background: linear-gradient(135deg, var(--window-icon-tile-6, #D85A7A), var(--window-icon-tile-6-end, #D03796)); }
+.__window-icon__.__tile-mono__ { background: linear-gradient(135deg, var(--window-icon-mono-bg), var(--window-icon-mono-bg-end)); }
+.__window-icon__.__tile-1__ { background: linear-gradient(135deg, var(--window-icon-tile-1), var(--window-icon-tile-1-end)); }
+.__window-icon__.__tile-2__ { background: linear-gradient(135deg, var(--window-icon-tile-2), var(--window-icon-tile-2-end)); }
+.__window-icon__.__tile-3__ { background: linear-gradient(135deg, var(--window-icon-tile-3), var(--window-icon-tile-3-end)); }
+.__window-icon__.__tile-4__ { background: linear-gradient(135deg, var(--window-icon-tile-4), var(--window-icon-tile-4-end)); }
+.__window-icon__.__tile-5__ { background: linear-gradient(135deg, var(--window-icon-tile-5), var(--window-icon-tile-5-end)); }
+.__window-icon__.__tile-6__ { background: linear-gradient(135deg, var(--window-icon-tile-6), var(--window-icon-tile-6-end)); }
 
 .__window-icon__.__monogram__ {
     overlay: icon("crystalgui:monogram-facets");
@@ -765,7 +765,7 @@ taskbar .__entry__::part(pre-icon) {
     align-items: center;
     overlay-size: contain;
     overlay-origin: content-box;
-    color: var(--window-icon-glyph, #FFFFFF);
+    color: var(--window-icon-glyph);
 }
 
 taskbar .__entry__::part(pre-icon).__branded__ {
@@ -777,13 +777,13 @@ taskbar .__entry__::part(pre-icon).__monogram__ {
     overlay-origin: border-box;
 }
 
-taskbar .__entry__::part(pre-icon).__tile-mono__ { background: linear-gradient(135deg, var(--window-icon-mono-bg, #DE2A4D), var(--window-icon-mono-bg-end, #C51E7C)); }
-taskbar .__entry__::part(pre-icon).__tile-1__ { background: linear-gradient(135deg, var(--window-icon-tile-1, #4A7CE0), var(--window-icon-tile-1-end, #3E26DA)); }
-taskbar .__entry__::part(pre-icon).__tile-2__ { background: linear-gradient(135deg, var(--window-icon-tile-2, #3FA36B), var(--window-icon-tile-2-end, #368C84)); }
-taskbar .__entry__::part(pre-icon).__tile-3__ { background: linear-gradient(135deg, var(--window-icon-tile-3, #D98A3A), var(--window-icon-tile-3-end, #C63C26)); }
-taskbar .__entry__::part(pre-icon).__tile-4__ { background: linear-gradient(135deg, var(--window-icon-tile-4, #8B63D9), var(--window-icon-tile-4-end, #B43FD0)); }
-taskbar .__entry__::part(pre-icon).__tile-5__ { background: linear-gradient(135deg, var(--window-icon-tile-5, #2FA7B8), var(--window-icon-tile-5-end, #28599E)); }
-taskbar .__entry__::part(pre-icon).__tile-6__ { background: linear-gradient(135deg, var(--window-icon-tile-6, #D85A7A), var(--window-icon-tile-6-end, #D03796)); }
+taskbar .__entry__::part(pre-icon).__tile-mono__ { background: linear-gradient(135deg, var(--window-icon-mono-bg), var(--window-icon-mono-bg-end)); }
+taskbar .__entry__::part(pre-icon).__tile-1__ { background: linear-gradient(135deg, var(--window-icon-tile-1), var(--window-icon-tile-1-end)); }
+taskbar .__entry__::part(pre-icon).__tile-2__ { background: linear-gradient(135deg, var(--window-icon-tile-2), var(--window-icon-tile-2-end)); }
+taskbar .__entry__::part(pre-icon).__tile-3__ { background: linear-gradient(135deg, var(--window-icon-tile-3), var(--window-icon-tile-3-end)); }
+taskbar .__entry__::part(pre-icon).__tile-4__ { background: linear-gradient(135deg, var(--window-icon-tile-4), var(--window-icon-tile-4-end)); }
+taskbar .__entry__::part(pre-icon).__tile-5__ { background: linear-gradient(135deg, var(--window-icon-tile-5), var(--window-icon-tile-5-end)); }
+taskbar .__entry__::part(pre-icon).__tile-6__ { background: linear-gradient(135deg, var(--window-icon-tile-6), var(--window-icon-tile-6-end)); }
 
 .__window__ {
     min-width: 240px;
@@ -791,9 +791,9 @@ taskbar .__entry__::part(pre-icon).__tile-6__ { background: linear-gradient(135d
     max-width: 100%;
     max-height: 100%;
     resize: both;
-    background: var(--window-glass-tint, #16171A66);
-    --glass-fallback: var(--window-bg, #191A1C);
-    color: var(--window-fg, #DFE1E5);
+    background: var(--window-glass-tint);
+    --glass-fallback: var(--window-bg);
+    color: var(--window-fg);
 }
 
 .__window__ > .__resizer-top__,
@@ -821,13 +821,13 @@ taskbar .__entry__::part(pre-icon).__tile-6__ { background: linear-gradient(135d
     align-items: center;
     flex-shrink: 0;
     padding-left: 10px;
-    background: var(--window-title-glass-tint, #FFFFFF1C);
-    color: var(--window-title-active-fg, #DFE1E5);
+    background: var(--window-title-glass-tint);
+    color: var(--window-title-active-fg);
 }
 
 .__window__.__active__ > .__title-bar__ {
-    background: var(--window-title-glass-tint, #FFFFFF1C);
-    color: var(--window-title-active-fg, #DFE1E5);
+    background: var(--window-title-glass-tint);
+    color: var(--window-title-active-fg);
 }
 
 .__window__ > .__title-bar__ > .__caption-chrome__ {
@@ -858,7 +858,7 @@ taskbar .__entry__::part(pre-icon).__tile-6__ { background: linear-gradient(135d
 }
 
 .__dock-window__ > .__title-bar__ {
-    background: var(--surface-panel, #191A1C);
+    background: var(--surface-panel);
 }
 
 .__window__ > .__title-bar__ > .__title__ {
@@ -880,10 +880,10 @@ taskbar .__entry__::part(pre-icon).__tile-6__ { background: linear-gradient(135d
     flex-shrink: 0;
     padding: 1px 6px;
     margin-right: 6px;
-    border-radius: var(--radius-control, 3px);
+    border-radius: var(--radius-control);
     font-size: 12px;
-    color: var(--fg-secondary, #C8CCD4);
-    border: 1px solid var(--accent, #4A8FE7);
+    color: var(--fg-secondary);
+    border: 1px solid var(--accent);
 }
 
 .__window__ .__controls__ {
@@ -918,7 +918,7 @@ taskbar .__entry__::part(pre-icon).__tile-6__ { background: linear-gradient(135d
     background-color: transparent;
     overlay-origin: content-box;
     overlay-size: contain;
-    color: var(--glass-mark-fg, #FFFFFF);
+    color: var(--glass-mark-fg);
 }
 
 .__window__ .__title-bar__ .__minimize__ { overlay: icon("crystalgui:window-minimize"); }
@@ -932,7 +932,7 @@ taskbar .__entry__::part(pre-icon).__tile-6__ { background: linear-gradient(135d
 .__window__ .__title-bar__ .__caption-action__.__on__,
 .__caption-adopted__ .__caption-action__:hover,
 .__caption-adopted__ .__caption-action__.__on__ {
-    background-color: var(--hover-bg, #FFFFFF14);
+    background-color: var(--hover-bg);
 }
 
 .__window__ .__title-bar__ .__pin__          { overlay: icon("crystalgui:general/action/pin"); }
@@ -946,15 +946,15 @@ taskbar .__entry__::part(pre-icon).__tile-6__ { background: linear-gradient(135d
 .__window__ .__title-bar__ .__pin__:hover,
 .__window__ .__title-bar__ .__minimize__:hover,
 .__window__ .__title-bar__ .__maximize__:hover {
-    color: var(--window-control-hover-fg, #DFE1E5);
+    color: var(--window-control-hover-fg);
     background: none;
-    background-color: var(--window-control-hover-bg, #35373B);
+    background-color: var(--window-control-hover-bg);
 }
 
 .__window__ .__title-bar__ .__close__:hover {
-    color: var(--window-close-hover-fg, #FFFFFF);
+    color: var(--window-close-hover-fg);
     background: none;
-    background-color: var(--window-close-hover-bg, #F14C4C);
+    background-color: var(--window-close-hover-bg);
 }
 
 .__window__.__maximized__ {
@@ -963,7 +963,7 @@ taskbar .__entry__::part(pre-icon).__tile-6__ { background: linear-gradient(135d
 
 /* Child combinator: window .__content__ would zero the height of every __content__ inside an application. */
 .__window__ > .__content__ {
-    background: var(--window-bg, #191A1C);
+    background: var(--window-bg);
     width: 100%;
     flex-grow: 1;
     flex-shrink: 1;
@@ -983,8 +983,8 @@ taskbar .__entry__::part(pre-icon).__tile-6__ { background: linear-gradient(135d
 }
 
 .__window__.__page-glass__ > .__title-bar__ {
-    background: linear-gradient(180deg, var(--window-title-glass-tint, #FFFFFF1C), var(--window-title-glass-tint, #FFFFFF1C));
-    background-color: var(--window-glass-tint, #16171A66);
+    background: linear-gradient(180deg, var(--window-title-glass-tint), var(--window-title-glass-tint));
+    background-color: var(--window-glass-tint);
 }
 
 /* Not the fill idiom: a networked window arrives unsized, and a zero basis would leave it a strip. */
@@ -992,12 +992,12 @@ taskbar .__entry__::part(pre-icon).__tile-6__ { background: linear-gradient(135d
 .__window__.__tool-window__ {
     min-width: 280px;
     min-height: 160px;
-    background: var(--panel-bg, #26282B);
+    background: var(--panel-bg);
 }
 
 .__window__.__tool-window__ > .__title-bar__,
 .__window__.__tool-window__.__active__ > .__title-bar__ {
-    background: var(--panel-bg, #26282B);
+    background: var(--panel-bg);
 }
 
 .__header__.__caption-adopted__ {
@@ -1026,13 +1026,13 @@ taskbar .__entry__::part(pre-icon).__tile-6__ { background: linear-gradient(135d
     overlay: icon("crystalgui:window-dock");
     overlay-origin: content-box;
     overlay-size: contain;
-    color: var(--glass-mark-fg, #FFFFFF);
+    color: var(--glass-mark-fg);
 }
 
 .__window__.__tool-window__ .__title-bar__ .__dock__:hover {
-    color: var(--window-control-hover-fg, #DFE1E5);
+    color: var(--window-control-hover-fg);
     background: none;
-    background-color: var(--window-control-hover-bg, #35373B);
+    background-color: var(--window-control-hover-bg);
 }
 
 .__window__.__tool-window__ .__title-bar__ .__close__,
@@ -1041,13 +1041,13 @@ taskbar .__entry__::part(pre-icon).__tile-6__ { background: linear-gradient(135d
 }
 
 tooltip.__taskbar-tip__ {
-    background: var(--taskbar-tooltip-bg, #F9F9F9);
-    outline: 2px var(--taskbar-tooltip-border, #0000001A) solid;
+    background: var(--taskbar-tooltip-bg);
+    outline: 2px var(--taskbar-tooltip-border) solid;
 }
 
 tooltip.__taskbar-tip__ .__label__,
 tooltip.__taskbar-tip__::part(label) {
-    color: var(--taskbar-tooltip-fg, #1A1A1A);
+    color: var(--taskbar-tooltip-fg);
 }
 
 .__window__.__dock-window__ .__strip__ {
@@ -1058,12 +1058,12 @@ tooltip.__taskbar-tip__::part(label) {
 
 /* Transparency in the colours, never opacity: opacity dims the border with the fill. */
 .__snap-preview__ {
-    background-color: var(--snap-preview-bg, #9AA0A640);
+    background-color: var(--snap-preview-bg);
     background-clip: padding-box;
     border-width: 2px;
     border-style: solid;
-    border-color: var(--snap-preview-border, #C8CDD2AA);
-    border-radius: var(--radius-panel, 8px);
+    border-color: var(--snap-preview-border);
+    border-radius: var(--radius-panel);
 }
 
 .__window-preview__.__placing__ {
@@ -1078,16 +1078,16 @@ tooltip.__taskbar-tip__::part(label) {
 taskbar > .__window-preview__,
 .__preview-row__ {
     transform: translate(0, 0%);
-    clip-path: inset(0 0 0 0 round var(--radius-panel, 16px));
-    transition: transform var(--motion-move, 300ms cubic-bezier(0, 0, 0, 1)),
-                clip-path var(--motion-move, 300ms cubic-bezier(0, 0, 0, 1)),
+    clip-path: inset(0 0 0 0 round var(--radius-panel));
+    transition: transform var(--motion-move),
+                clip-path var(--motion-move),
             display 83ms linear;
 }
 
 taskbar > .__window-preview__.__placing__,
 .__preview-row__.__placing__ {
     transform: translate(0, 50%);
-    clip-path: inset(0 0 50% 0 round var(--radius-panel, 16px));
+    clip-path: inset(0 0 50% 0 round var(--radius-panel));
 }
 
 /* Closing: WinUI's flyout close, an 83 ms fade, after which TaskbarPreviews hides it */
@@ -1106,8 +1106,8 @@ taskbar > .__window-preview__:state(closing),
     flex-direction: row;
     gap: 8px;
     padding: 8px;
-    outline: 2px var(--taskbar-border, #393B40) solid;
-    border-radius: var(--radius-panel, 16px);
+    outline: 2px var(--taskbar-border) solid;
+    border-radius: var(--radius-panel);
     z-index: 100;
 }
 
@@ -1118,11 +1118,11 @@ taskbar > .__window-preview__:state(closing),
 .__preview-row__ > .__window-preview__ {
     position: relative;
     outline: 0px solid;
-    border-radius: var(--radius-control, 8px);
+    border-radius: var(--radius-control);
 }
 
 .__preview-row__ > .__window-preview__:hover {
-    background-color: var(--taskbar-entry-hover-bg, #FFFFFF1A);
+    background-color: var(--taskbar-entry-hover-bg);
 }
 
 .__window__.__fullscreen__ {
@@ -1132,43 +1132,43 @@ taskbar > .__window-preview__:state(closing),
 
 menu.__jump-list__ {
     background: none;
-    outline: 2px var(--taskbar-border, #393B40) solid;
-    border-radius: var(--radius-panel, 16px);
+    outline: 2px var(--taskbar-border) solid;
+    border-radius: var(--radius-panel);
     padding-top: 8px;
     padding-bottom: 8px;
     min-width: 280px;
 
     transform: translate(0, 0%);
-    clip-path: inset(0 0 0 0 round var(--radius-panel, 16px));
+    clip-path: inset(0 0 0 0 round var(--radius-panel));
     /* A transition plays the list of the state it goes to, so the open names its own. */
-    transition: opacity var(--motion-fade-fast, 150ms ease-out),
-                display var(--motion-fade-fast, 150ms ease-out) allow-discrete;
+    transition: opacity var(--motion-fade-fast),
+                display var(--motion-fade-fast) allow-discrete;
 }
 
 menu.__jump-list__:open {
-    transition: transform var(--motion-move, 300ms cubic-bezier(0, 0, 0, 1)) 150ms,
-                clip-path var(--motion-move, 300ms cubic-bezier(0, 0, 0, 1)) 150ms,
-            opacity var(--motion-fade-fast, 150ms ease-out) 150ms, display var(--motion-fade-fast, 150ms ease-out);
+    transition: transform var(--motion-move) 150ms,
+                clip-path var(--motion-move) 150ms,
+            opacity var(--motion-fade-fast) 150ms, display var(--motion-fade-fast);
 }
 
 menu.__jump-list__.__rising__ {
     transform: translate(0, 50%);
-    clip-path: inset(0 0 50% 0 round var(--radius-panel, 16px));
+    clip-path: inset(0 0 50% 0 round var(--radius-panel));
     opacity: 0;
 }
 
 menu.__jump-list__:focus-visible {
-    outline: 2px var(--taskbar-border, #393B40) solid;
+    outline: 2px var(--taskbar-border) solid;
 }
 
 menu.__jump-list__ menuitem:focus,
 menu.__jump-list__ menuitem:hover {
-    background: var(--taskbar-entry-hover-bg, #FFFFFF1A);
+    background: var(--taskbar-entry-hover-bg);
 }
 
 menu.__jump-list__ menuitem:disabled {
     background: #00000000;
-    color: var(--jump-list-disabled-fg, #FFFFFF5D);
+    color: var(--jump-list-disabled-fg);
 }
 
 menu.__jump-list__ menuitem {
@@ -1179,8 +1179,8 @@ menu.__jump-list__ menuitem {
 .__window-preview__ {
     position: absolute;
     flex-direction: column;
-    outline: 2px var(--taskbar-border, #393B40) solid;
-    border-radius: var(--radius-panel, 16px);
+    outline: 2px var(--taskbar-border) solid;
+    border-radius: var(--radius-panel);
     padding: 12px;
     z-index: 100;
 }
@@ -1211,7 +1211,7 @@ menu.__jump-list__ menuitem {
     flex-shrink: 1;
     min-width: 0;
     font-size: 18px;
-    color: var(--preview-fg, #DFE1E5);
+    color: var(--preview-fg);
     white-space: nowrap;
     text-overflow: ellipsis;
 }
@@ -1224,13 +1224,13 @@ menu.__jump-list__ menuitem {
     min-height: 0px;
     padding: 6px;
     flex-shrink: 0;
-    border-radius: var(--radius-control, 8px);
+    border-radius: var(--radius-control);
     background: none;
     background-color: transparent;
     overlay: icon("crystalgui:x");
     overlay-size: contain;
     overlay-origin: content-box;
-    color: var(--preview-fg, #DFE1E5);
+    color: var(--preview-fg);
 }
 
 .__window-preview__:hover .__preview-close__ {
@@ -1239,8 +1239,8 @@ menu.__jump-list__ menuitem {
 
 .__window-preview__ .__preview-close__:hover {
     background: none;
-    background-color: var(--preview-close-hover-bg, #C42B1C);
-    color: var(--preview-close-hover-fg, #FFFFFF);
+    background-color: var(--preview-close-hover-bg);
+    color: var(--preview-close-hover-fg);
 }
 
 .__window-preview__ > .__thumbnail__ {
@@ -1249,7 +1249,7 @@ menu.__jump-list__ menuitem {
     flex-shrink: 0;
     align-self: center;
     /* TaskbarPreviews.SWITCH_NANOS: the slide and the cross-fade take as long. */
-    transition: width var(--motion-move, 300ms cubic-bezier(0, 0, 0, 1));
+    transition: width var(--motion-move);
     justify-content: center;
     align-items: center;
 }
@@ -1284,8 +1284,8 @@ menu.__jump-list__ menuitem {
     gap: 16px;
     max-width: 80%;
     padding: 24px;
-    outline: 2px var(--taskbar-border, #393B40) solid;
-    border-radius: var(--radius-panel, 16px);
+    outline: 2px var(--taskbar-border) solid;
+    border-radius: var(--radius-panel);
 }
 
 .__switcher-entry__ {
@@ -1294,21 +1294,21 @@ menu.__jump-list__ menuitem {
     padding: 12px;
     border-width: 4px;
     border-style: solid;
-    border-color: var(--switcher-entry-border, #00000000);
-    border-radius: var(--radius-panel, 16px);
+    border-color: var(--switcher-entry-border);
+    border-radius: var(--radius-panel);
     background-color: transparent;
-    transition: background-color var(--motion-fade-fast, 150ms ease-out),
-                border-color var(--motion-fade-fast, 150ms ease-out);
+    transition: background-color var(--motion-fade-fast),
+                border-color var(--motion-fade-fast);
 }
 
 .__switcher-entry__:hover {
-    background-color: var(--taskbar-entry-hover-bg, #FFFFFF1A);
+    background-color: var(--taskbar-entry-hover-bg);
     background-clip: padding-box;
 }
 
 .__switcher-entry__.__selected__ {
     background-color: transparent;
-    border-color: var(--switcher-selected-ring, #FFFFFF);
+    border-color: var(--switcher-selected-ring);
 }
 
 .__switcher-entry__ .__switcher-close__ {
@@ -1319,13 +1319,13 @@ menu.__jump-list__ menuitem {
     min-height: 0px;
     padding: 6px;
     flex-shrink: 0;
-    border-radius: var(--radius-control, 8px);
+    border-radius: var(--radius-control);
     background: none;
     background-color: transparent;
     overlay: icon("crystalgui:x");
     overlay-size: contain;
     overlay-origin: content-box;
-    color: var(--switcher-fg, #DFE1E5);
+    color: var(--switcher-fg);
 }
 
 .__switcher-entry__:hover .__switcher-close__ {
@@ -1338,8 +1338,8 @@ menu.__jump-list__ menuitem {
 
 .__switcher-entry__ .__switcher-close__:hover {
     background: none;
-    background-color: var(--switcher-close-hover-bg, #C42B1C);
-    color: var(--switcher-close-hover-fg, #FFFFFF);
+    background-color: var(--switcher-close-hover-bg);
+    color: var(--switcher-close-hover-fg);
 }
 
 .__switcher-entry__ > .__switcher-header__ {
@@ -1364,7 +1364,7 @@ menu.__jump-list__ menuitem {
     flex-shrink: 1;
     min-width: 0;
     font-size: 20px;
-    color: var(--switcher-fg, #DFE1E5);
+    color: var(--switcher-fg);
     white-space: nowrap;
     text-overflow: ellipsis;
 }
@@ -1373,7 +1373,7 @@ menu.__jump-list__ menuitem {
     width: 300px;
     height: 300px;
     align-self: center;
-    background-color: var(--preview-thumbnail-bg, #26282B);
+    background-color: var(--preview-thumbnail-bg);
     justify-content: center;
     align-items: center;
 }
@@ -1411,7 +1411,7 @@ menu.__jump-list__ menuitem {
 }
 
 .__designer-readout__ > .__inline__ > .__config-control__ {
-    background-color: var(--surface-panel, #191A1C);
+    background-color: var(--surface-panel);
     padding: 12px;
     border-radius: 8px;
 }
@@ -1419,19 +1419,19 @@ menu.__jump-list__ menuitem {
 window.__failure__ {
     width: 640px;
     resize: none;
-    background: var(--failure-bg, #16171A66);
+    background: var(--failure-bg);
     outline: 0px #00000000 solid;
-    --glass-fallback: var(--window-bg, #191A1C);
+    --glass-fallback: var(--window-bg);
 }
 
 window.__failure__ > .__title-bar__,
 window.__failure__.__active__ > .__title-bar__ {
-    background: var(--failure-title-bg, #FFFFFF1C);
-    color: var(--window-title-active-fg, #DFE1E5);
+    background: var(--failure-title-bg);
+    color: var(--window-title-active-fg);
 }
 
 window.__failure__ .__title-bar__ .__close__ {
-    color: var(--glass-mark-fg, #FFFFFF);
+    color: var(--glass-mark-fg);
 }
 
 window.__failure__ > .__content__ {
@@ -1463,12 +1463,12 @@ window.__failure__ .__failure-icon__ {
     flex-shrink: 0;
     padding: 8px;
     border-radius: 28px;
-    background: var(--failure-icon-bg, #E8483F);
-    outline: 2px var(--failure-icon-rim, #B3261E) solid;
+    background: var(--failure-icon-bg);
+    outline: 2px var(--failure-icon-rim) solid;
     overlay: icon("crystalgui:x-bold");
     overlay-origin: content-box;
     overlay-size: contain;
-    color: var(--glass-mark-fg, #FFFFFF);
+    color: var(--glass-mark-fg);
 }
 
 window.__failure__ .__failure-text__ {
@@ -1480,13 +1480,13 @@ window.__failure__ .__failure-text__ {
 window.__failure__ .__failure-message__ {
     width: 100%;
     font-size: 18px;
-    color: var(--glass-mark-fg, #FFFFFF);
+    color: var(--glass-mark-fg);
 }
 
 window.__failure__ .__failure-detail__ {
     width: 100%;
     font-size: 16px;
-    color: var(--glass-mark-fg, #FFFFFF);
+    color: var(--glass-mark-fg);
 }
 
 window.__failure__.__failure-report__ {
@@ -1539,23 +1539,23 @@ window.__failure__ .__failure-footer__ button {
     justify-content: center;
     align-items: center;
     background: none;
-    background-color: var(--failure-title-bg, #FFFFFF1C);
+    background-color: var(--failure-title-bg);
 }
 
 window.__failure__ .__failure-footer__ button:hover {
     background: none;
-    background-color: var(--failure-button-hover-bg, #FFFFFF33);
+    background-color: var(--failure-button-hover-bg);
 }
 
 window.__failure__ .__failure-footer__ button:active {
     background: none;
-    background-color: var(--failure-button-active-bg, #FFFFFF44);
+    background-color: var(--failure-button-active-bg);
 }
 
 window.__failure__ .__failure-footer__ button.__default__,
 window.__failure__ .__failure-footer__ button.__default__:hover,
 window.__failure__ .__failure-footer__ button.__default__:active {
-    outline: 2px var(--accent, #3574F0) solid;
+    outline: 2px var(--accent) solid;
 }
 
 window.__failure__ .__title-bar__ > .__icon__ {
@@ -1592,13 +1592,13 @@ window.__failure__ .__title-bar__ .__pin__ {
 .__caption-adopted__ .__to-window__ { overlay: icon("crystalgui:window-restore"); }
 
 .__game-screen__.__background-dim__ {
-    background-color: var(--screen-scrim, #0000008C);
+    background-color: var(--screen-scrim);
 }
 
 .__game-screen__.__background-blur__ {
-    background-color: var(--screen-scrim-blur, #00000059);
-    backdrop-filter: blur(16px) saturate(1.25) luminosity(0.3) tint(var(--taskbar-glass-tint, #20202013))
-                     noise(0.02) fallback(var(--glass-fallback, var(--taskbar-bg, #2B2D30)));
+    background-color: var(--screen-scrim-blur);
+    backdrop-filter: blur(16px) saturate(1.25) luminosity(0.3) tint(var(--taskbar-glass-tint))
+                     noise(0.02) fallback(var(--glass-fallback, var(--taskbar-bg)));
 }
 
 .__screen-fault-host__ {
@@ -1612,15 +1612,15 @@ window.__failure__ .__title-bar__ .__pin__ {
     width: 720px;
     padding: 32px;
     gap: 16px;
-    background-color: var(--window-bg, #191A1C);
-    outline: 2px var(--accent, #3574F0) solid;
+    background-color: var(--window-bg);
+    outline: 2px var(--accent) solid;
 }
 
 .__screen-fault-title__ {
-    color: var(--window-title-active-fg, #DFE1E5);
+    color: var(--window-title-active-fg);
     font-size: 28px;
 }
 
 .__screen-fault-detail__ {
-    color: var(--window-title-active-fg, #DFE1E5);
+    color: var(--window-title-active-fg);
 }

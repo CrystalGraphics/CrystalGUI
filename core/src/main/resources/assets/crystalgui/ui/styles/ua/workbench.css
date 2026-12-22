@@ -18,22 +18,22 @@ dockarea {
 
 dockgroup {
     flex-direction: column;
-    background: var(--dock-bg, #2B2B2B);
+    background: var(--dock-bg);
     min-width: 220px;
     min-height: 140px;
 
-    border-radius: var(--radius-panel, 0px);
+    border-radius: var(--radius-panel);
     position: relative;
 }
 
 dockgroup .__drop-overlay__ {
-    background: var(--dock-drop-overlay, #4A88C766);
+    background: var(--dock-drop-overlay);
     border-radius: 4px;
 }
 
 .__insertion__ {
-    background-color: var(--dock-insertion-bg, #7EB6FF30);
-    outline: 2px var(--dock-insertion-border, #7EB6FF) solid;
+    background-color: var(--dock-insertion-bg);
+    outline: 2px var(--dock-insertion-border) solid;
     border-radius: 4px;
     flex-shrink: 0;
 }
@@ -45,12 +45,12 @@ workbench .__activity-bar__ .__insertion__ {
 dockgroup.__active__ {
     outline-width: var(--dock-active-ring-width, 0px);
     outline-style: solid;
-    outline-color: var(--dock-active-border, #4A88C7);
+    outline-color: var(--dock-active-border);
 }
 
 dockgroup .__missing__ {
     flex-grow: 1;
-    background: var(--dock-missing-bg, #3A2B2B);
+    background: var(--dock-missing-bg);
 }
 
 .__view-container__ {
@@ -58,9 +58,9 @@ dockgroup .__missing__ {
     height: 0;
     flex-grow: 1;
 
-    background: var(--panel-bg, #2B2B2B);
+    background: var(--panel-bg);
 
-    border-radius: var(--radius-panel, 0px);
+    border-radius: var(--radius-panel);
 
     min-height: var(--tool-window-min-h, 120px);
 }
@@ -110,16 +110,16 @@ dockgroup > tabview > .__strip__ > .__strip-actions__ .__action-button__ {
     flex-shrink: 0;
     min-height: 0px;
     padding: 4px;
-    border-radius: var(--radius-control, 6px);
+    border-radius: var(--radius-control);
     background: none;
     background-color: transparent;
     overlay-origin: content-box;
     overlay-size: contain;
-    color: var(--panel-header-icon, #A0A0A0);
+    color: var(--panel-header-icon);
 }
 dockgroup > tabview > .__strip__ > .__strip-actions__ .__action-button__:hover {
-    color: var(--panel-header-icon-hover, #E0E0E0);
-    background-color: var(--panel-header-icon-hover-bg, #393B40);
+    color: var(--panel-header-icon-hover);
+    background-color: var(--panel-header-icon-hover-bg);
 }
 
 dockgroup > tabview.__tabs-wrap__ > .__strip__ > .__rail__ {
@@ -136,17 +136,17 @@ dockgroup > tabview.__tabs-wrap__ > .__strip__ > .__strip-actions__ {
 }
 
 dockgroup > tabview > .__strip__ > .__strip-fade__.__start__ {
-    background: linear-gradient(to left, transparent, var(--dock-bg, #2B2B2B));
-    border-radius: var(--radius-panel, 0px) 0px 0px 0px;
+    background: linear-gradient(to left, transparent, var(--dock-bg));
+    border-radius: var(--radius-panel) 0px 0px 0px;
 }
 dockgroup > tabview > .__strip__ > .__strip-fade__.__end__ {
-    background: linear-gradient(to right, transparent, var(--dock-bg, #2B2B2B));
+    background: linear-gradient(to right, transparent, var(--dock-bg));
 }
 .__view-content__ tabview > .__strip__ > .__strip-fade__.__start__ {
-    background: linear-gradient(to left, transparent, var(--panel-bg, #2B2B2B));
+    background: linear-gradient(to left, transparent, var(--panel-bg));
 }
 .__view-content__ tabview > .__strip__ > .__strip-fade__.__end__ {
-    background: linear-gradient(to right, transparent, var(--panel-bg, #2B2B2B));
+    background: linear-gradient(to right, transparent, var(--panel-bg));
 }
 
 dockgroup > tabview > .__strip__,
@@ -161,7 +161,7 @@ dockgroup > tabview > .__panes__,
     border-style: solid;
     border-color: #00000000;
     border-bottom-color: #00000000;
-    border-top-color: var(--panel-header-sep, #00000000);
+    border-top-color: var(--panel-header-sep);
 }
 
 .__panel-header__ .__title__ {
@@ -169,7 +169,7 @@ dockgroup > tabview > .__panes__,
     flex-shrink: 0;
     font-size: 20px;
     font-weight: bold;
-    color: var(--panel-header-fg, #A0A0A0);
+    color: var(--panel-header-fg);
     white-space: nowrap;
     text-overflow: ellipsis;
 }
@@ -182,14 +182,14 @@ dockgroup > tabview > .__panes__,
     flex-shrink: 0;
     min-height: 0px;
     padding: 4px;
-    border-radius: var(--radius-control, 6px);
+    border-radius: var(--radius-control);
     background: none;
     background-color: transparent;
     overlay-origin: content-box;
     overlay-size: contain;
-    color: var(--panel-header-icon, #A0A0A0);
+    color: var(--panel-header-icon);
     opacity: 0;
-    transition: opacity var(--motion-fade-fast, 150ms ease-out);
+    transition: opacity var(--motion-fade-fast);
 }
 
 .__panel-header__ .__hide__ {
@@ -225,15 +225,15 @@ dockgroup > tabview > .__panes__,
 .__panel-header__ .__hide__:hover,
 .__panel-header__ .__action-button__:hover,
 .__title-trailing__.__caption-adopted__ .__action-button__:hover {
-    color: var(--panel-header-icon-hover, #E0E0E0);
+    color: var(--panel-header-icon-hover);
     background: none;
-    background-color: var(--panel-header-icon-hover-bg, #393B40);
+    background-color: var(--panel-header-icon-hover-bg);
 }
 
 .__panel-header__ .__action-button__:disabled {
     background: none;
     background-color: transparent;
-    color: var(--panel-header-icon, #A0A0A0);
+    color: var(--panel-header-icon);
 }
 
 .__view-container__:hover .__header__ .__action-button__:disabled {
@@ -254,7 +254,7 @@ workbench .__activity-bar__ .__stripe-separator__ {
     flex-shrink: 0;
     margin-top: 6px;
     margin-bottom: 10px;
-    background-color: var(--activitybar-separator, #4E5157);
+    background-color: var(--activity-bar-separator);
 }
 
 .__activity-bar__ .__stripe-spacer__ {
@@ -266,7 +266,7 @@ workbench .__activity-bar__ .__stripe-separator__ {
 .__activity-bar__ .__activity-item__::part(badge),
 .__activity-bar__ .__badge__ {
     font-size: 18px;
-    color: var(--activitybar-badge-fg, #FFFFFF);
+    color: var(--activity-bar-badge-fg);
 }
 
 .__activity-bar__ .__activity-item__::part(badge).__dot__,
@@ -277,13 +277,13 @@ workbench .__activity-bar__ .__stripe-separator__ {
     width: 20px;
     height: 20px;
     overlay: icon("crystalgui:general/modified");
-    color: var(--activitybar-dot-fg, #3574F0);
+    color: var(--activity-bar-dot-fg);
     overlay-size: contain;
 }
 
 .__activity-bar__ .__activity-item__::part(badge).__dot__.__running__,
 .__activity-bar__ .__badge__.__dot__.__running__ {
-    color: var(--run-live-fg, #5FAD65);
+    color: var(--run-live-fg);
 }
 
 .__region-host__ {
@@ -310,7 +310,7 @@ workbench .__activity-bar__ .__stripe-separator__ {
     border-width: 2px;
     border-style: solid;
     border-color: #00000000;
-    border-bottom-color: var(--banner-border, #00000040);
+    border-bottom-color: var(--banner-border);
 }
 
 .__dock-banner__ .__message__ {
@@ -325,31 +325,31 @@ workbench .__activity-bar__ .__stripe-separator__ {
 }
 
 .__dock-banner__.__info__ {
-    background: var(--banner-info-bg, #2D3A4A);
+    background: var(--banner-info-bg);
     background-clip: padding-box;
-    color: var(--banner-info-fg, #C8D6E5);
+    color: var(--banner-info-fg);
 }
 
 .__dock-banner__.__warning__ {
-    background: var(--banner-warning-bg, #4A3F2D);
+    background: var(--banner-warning-bg);
     background-clip: padding-box;
-    color: var(--banner-warning-fg, #E5D6A8);
+    color: var(--banner-warning-fg);
 }
 
 .__dock-banner__.__error__ {
-    background: var(--banner-error-bg, #4A2D2D);
+    background: var(--banner-error-bg);
     background-clip: padding-box;
-    color: var(--banner-error-fg, #E5B4B4);
+    color: var(--banner-error-fg);
 }
 
 floatingdock {
-    background: var(--dock-floating-bg, #1E1E1EF0);
+    background: var(--dock-floating-bg);
     min-width: 320px;
     min-height: 240px;
 }
 
 dockgroup.__empty__ {
-    background: var(--dock-empty-bg, #232323);
+    background: var(--dock-empty-bg);
 }
 dockgroup.__empty__ .__strip__ {
     opacity: 0.5;
@@ -361,7 +361,7 @@ dockgroup.__empty__ .__strip__ {
     flex-shrink: 0;
     height: 44px;
     padding-left: 48px;
-    background-color: var(--menubar-bg, #3C3F41);
+    background-color: var(--menu-bar-bg);
 }
 
 .__menu-bar__ .__menu-title__ {
@@ -371,7 +371,7 @@ dockgroup.__empty__ .__strip__ {
     height: 44px;
     padding-left: 8px;
     padding-right: 8px;
-    color: var(--menubar-fg, #BBBBBB);
+    color: var(--menu-bar-fg);
     cursor: pointer;
 }
 
@@ -380,16 +380,16 @@ dockgroup.__empty__ .__strip__ {
 }
 
 .__menu-bar__ .__menu-title__:hover:enabled {
-    background-color: var(--menubar-hover-bg, #4C5052);
+    background-color: var(--menu-bar-hover-bg);
 }
 
 .__menu-bar__ .__menu-title__:disabled {
-    color: var(--menubar-disabled-fg, #6F737A);
+    color: var(--menu-bar-disabled-fg);
 }
 
 .__menu-bar__ .__menu-title__.__open__ {
-    background-color: var(--menubar-hover-bg, #4C5052);
-    color: var(--menubar-open-fg, #FFFFFF);
+    background-color: var(--menu-bar-hover-bg);
+    color: var(--menu-bar-open-fg);
 }
 
 ::highlight(mnemonic) {
@@ -400,23 +400,23 @@ dockgroup.__empty__ .__strip__ {
     flex-shrink: 0;
     width: 32px;
     height: 32px;
-    border-radius: var(--radius-control, 6px);
+    border-radius: var(--radius-control);
     cursor: pointer;
     overlay: icon("crystalgui:menu");
     overlay-size: contain;
-    color: var(--menubar-burger-fg, #9DA0A8);
+    color: var(--menu-bar-burger-fg);
 }
 
 .__menu-bar__ .__burger__:hover {
-    background-color: var(--menubar-hover-bg, #4C5052);
-    color: var(--menubar-burger-hover-fg, #DFE1E5);
+    background-color: var(--menu-bar-hover-bg);
+    color: var(--menu-bar-burger-hover-fg);
 }
 
 quickpick {
-    background: var(--palette-bg, #252526);
+    background: var(--palette-bg);
     outline-width: 2px;
     outline-style: solid;
-    outline-color: var(--palette-border, #454545);
+    outline-color: var(--palette-border);
     padding: 8px;
     overflow: hidden;
 }
@@ -437,12 +437,12 @@ quickpick .__search__ textfield {
     padding-right: 12px;
     outline-width: 2px;
     outline-style: solid;
-    outline-color: var(--palette-field-border, #3C3C3C);
-    background: var(--palette-field-bg, #1E1E1E);
+    outline-color: var(--palette-field-border);
+    background: var(--palette-field-bg);
 }
 
 quickpick .__search__ textfield:focus {
-    outline-color: var(--palette-field-focus-border, #0078D4);
+    outline-color: var(--palette-field-focus-border);
 }
 
 quickpick .__results__ {
@@ -469,7 +469,7 @@ quickpick .__qp-header-spacer__ {
 
 quickpick .__qp-truncated__ {
     font-size: 20px;
-    color: var(--palette-category-fg, #9D9D9D);
+    color: var(--palette-category-fg);
     white-space: nowrap;
     flex-shrink: 0;
 }
@@ -477,7 +477,7 @@ quickpick .__qp-truncated__ {
 quickpick .__qp-title__ {
     font-size: 20px;
     font-weight: bold;
-    color: var(--panel-header-fg, #A0A0A0);
+    color: var(--panel-header-fg);
     white-space: nowrap;
     text-overflow: ellipsis;
 }
@@ -491,21 +491,21 @@ quickpick .__row__ {
     flex-direction: row;
     align-items: center;
     height: 44px;
-    border-radius: var(--radius-control, 8px);
+    border-radius: var(--radius-control);
     padding-left: 16px;
     padding-right: 28px;
 }
 
 quickpick .__row__.__selected__ {
-    background-color: var(--palette-selected-bg, #04395E);
+    background-color: var(--palette-selected-bg);
 }
 
 quickpick .__row__:hover {
-    background-color: var(--palette-hover-bg, #2A3B2A);
+    background-color: var(--palette-hover-bg);
 }
 
 quickpick .__row__.__selected__:hover {
-    background-color: var(--palette-selected-bg, #04395E);
+    background-color: var(--palette-selected-bg);
 }
 
 quickpick .__row__.__qp-disabled__ {
@@ -513,16 +513,16 @@ quickpick .__row__.__qp-disabled__ {
 }
 
 quickpick .__qp-category__ {
-    color: var(--palette-category-fg, #9D9D9D);
+    color: var(--palette-category-fg);
     margin-right: 12px;
 }
 
 quickpick .__qp-label__ {
-    color: var(--palette-label-fg, #CCCCCC);
+    color: var(--palette-label-fg);
 }
 
 quickpick .__qp-description__ {
-    color: var(--palette-category-fg, #9D9D9D);
+    color: var(--palette-category-fg);
     margin-left: 12px;
     flex-shrink: 1;
     min-width: 0;
@@ -554,10 +554,10 @@ quickpick .__qp-key__ {
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    background-color: var(--palette-key-bg, #3C3C3C);
+    background-color: var(--palette-key-bg);
     outline-width: 2px;
     outline-style: solid;
-    outline-color: var(--palette-key-border, #4A4A4A);
+    outline-color: var(--palette-key-border);
     border-radius: 6px;
     padding-left: 10px;
     padding-right: 10px;
@@ -566,29 +566,29 @@ quickpick .__qp-key__ {
 }
 
 quickpick .__qp-key__ text {
-    color: var(--palette-key-fg, #CCCCCC);
+    color: var(--palette-key-fg);
 }
 
 quickpick .__row__.__selected__ .__qp-key__,
 quickpick .__row__:hover .__qp-key__ {
     background-color: #00000000;
-    outline-color: var(--palette-key-hover-border, #9BB8CC);
+    outline-color: var(--palette-key-hover-border);
 }
 
 quickpick .__row__.__selected__ .__qp-key__ text,
 quickpick .__row__:hover .__qp-key__ text {
-    color: var(--palette-key-hover-fg, #FFFFFF);
+    color: var(--palette-key-hover-fg);
 }
 
 quickpick .__qp-key-sep__ {
-    color: var(--palette-key-sep-fg, #8A8A8A);
+    color: var(--palette-key-sep-fg);
     width: 16px;
     flex-shrink: 0;
     text-align: center;
 }
 
 quickpick ::highlight(quickpick-match) {
-    color: var(--palette-match-fg, #2AAAFF);
+    color: var(--palette-match-fg);
 }
 
 /* Read back: SquigglesPart asks for this thickness. */
@@ -598,15 +598,15 @@ quickpick ::highlight(quickpick-match) {
 }
 
 .__squiggle-error__ {
-    background-color: var(--squiggle-error, #F14C4C);
+    background-color: var(--squiggle-error);
 }
 
 .__squiggle-warning__ {
-    background-color: var(--squiggle-warning, #CCA700);
+    background-color: var(--squiggle-warning);
 }
 
 .__squiggle-information__ {
-    background-color: var(--squiggle-info, #3794FF);
+    background-color: var(--squiggle-info);
 }
 
 .__error-stripe__,
@@ -619,17 +619,17 @@ scroller::part(error-stripe) {
 
 .__error-stripe-error__,
 scroller::part(error-stripe-error) {
-    background-color: var(--stripe-error, #F14C4C);
+    background-color: var(--stripe-error);
 }
 
 .__error-stripe-warning__,
 scroller::part(error-stripe-warning) {
-    background-color: var(--stripe-warning, #CCA700);
+    background-color: var(--stripe-warning);
 }
 
 .__error-stripe-information__,
 scroller::part(error-stripe-information) {
-    background-color: var(--stripe-info, #3794FF);
+    background-color: var(--stripe-info);
 }
 
 .__inspection__ {
@@ -664,29 +664,29 @@ scroller::part(error-stripe-information) {
 
 .__inspection-count__.severity-error .__inspection-icon__ {
     overlay: icon("crystalgui:general/statusError");
-    color: var(--inspection-error-fg, #F14C4C);
+    color: var(--inspection-error-fg);
 }
 
 .__inspection-count__.severity-warning .__inspection-icon__ {
     overlay: icon("crystalgui:general/warningDialog");
-    color: var(--inspection-warning-fg, #CCA700);
+    color: var(--inspection-warning-fg);
 }
 
 .__inspection-count__.severity-info .__inspection-icon__ {
     overlay: icon("crystalgui:general/informationDialog");
-    color: var(--inspection-info-fg, #3794FF);
+    color: var(--inspection-info-fg);
 }
 
 .__inspection-count__.severity-error .__inspection-number__ {
-    color: var(--inspection-error-fg, #F14C4C);
+    color: var(--inspection-error-fg);
 }
 
 .__inspection-count__.severity-warning .__inspection-number__ {
-    color: var(--inspection-warning-fg, #CCA700);
+    color: var(--inspection-warning-fg);
 }
 
 .__inspection-count__.severity-info .__inspection-number__ {
-    color: var(--inspection-info-fg, #3794FF);
+    color: var(--inspection-info-fg);
 }
 
 .__inspection-ok__ {
@@ -696,7 +696,7 @@ scroller::part(error-stripe-information) {
     margin-right: 10px;
     overlay: shape("checkmark");
     overlay-size: contain;
-    color: var(--inspection-clean-fg, #6A9955);
+    color: var(--inspection-clean-fg);
 }
 
 .__inspection-previous__, .__inspection-next__ {
@@ -706,14 +706,14 @@ scroller::part(error-stripe-information) {
     padding: 0px;
     background: none;
     background-color: transparent;
-    color: var(--inspection-arrow-fg, #9DA0A8);
+    color: var(--inspection-arrow-fg);
     overlay-size: contain;
 }
 
 .__inspection-previous__:hover, .__inspection-next__:hover {
     background: none;
-    background-color: var(--inspection-arrow-hover-bg, #393B40);
-    color: var(--inspection-arrow-hover-fg, #DFE1E5);
+    background-color: var(--inspection-arrow-hover-bg);
+    color: var(--inspection-arrow-hover-fg);
 }
 
 .__inspection-previous__ { overlay: shape("triangle-up"); }
@@ -732,7 +732,7 @@ scroller::part(error-stripe-information) {
 
 problemspanel {
     flex-grow: 1;
-    background: var(--problems-bg, #1E1E1E);
+    background: var(--problems-bg);
 }
 
 problemspanel .__problems-body__ {
@@ -759,12 +759,12 @@ problemspanel .__problems-body__ {
 
 .__problem-tab__ .__tab-count__ {
     font-size: 14px;
-    color: var(--problems-tab-count-fg, #7A7D85);
+    color: var(--problems-tab-count-fg);
     flex-shrink: 0;
 }
 
 .__problem-tab__.__selected__ .__tab-count__ {
-    color: var(--problems-tab-active-count-fg, #B6C6DA);
+    color: var(--problems-tab-active-count-fg);
 }
 
 problemspanel .__problems-head__ {
@@ -785,14 +785,14 @@ problemspanel .__view-options__ {
     background: none;
     background-color: transparent;
     overlay: icon("crystalgui:general/show");
-    color: var(--problems-options-fg, #8A8D94);
+    color: var(--problems-options-fg);
 }
 
 problemspanel .__view-options__:hover,
 problemspanel .__view-options__:active {
     background: none;
     background-color: transparent;
-    color: var(--problems-options-hover-fg, #D5D7DB);
+    color: var(--problems-options-hover-fg);
 }
 
 problemspanel .__view-options__::part(dropdown-gutter) {
@@ -825,14 +825,14 @@ problemspanel .__problems-empty__ {
     top: 0;
     width: 100%;
     padding: 16px;
-    color: var(--problems-empty-fg, #8A8A8A);
+    color: var(--problems-empty-fg);
 }
 
 shadergrapheditor {
     width: 100%;
     height: 0;
     flex-grow: 1;
-    background-color: var(--graph-canvas, #202020);
+    background-color: var(--graph-canvas);
 }
 
 shadergrapheditor .__shader-content__ {
@@ -872,18 +872,18 @@ workbench dropdown {
     background: #00000000;
     border-width: 2px;
     border-style: solid;
-    border-color: var(--button-border, #393B40);
+    border-color: var(--button-border);
     padding-left: 12px;
     padding-right: 12px;
 }
 
 workbench button.__labelled__:hover,
 workbench dropdown:hover {
-    background: var(--workbench-control-hover-bg, #2E3033);
+    background: var(--workbench-control-hover-bg);
 }
 workbench button.__labelled__:active,
 workbench dropdown:active {
-    background: var(--workbench-control-pressed-bg, #35373B);
+    background: var(--workbench-control-pressed-bg);
 }
 workbench button.__labelled__:disabled,
 workbench dropdown:disabled {
@@ -895,17 +895,17 @@ workbench .__config-toolbar__ .__config-control__ dropdown {
     background: #00000000;
     border-width: 2px;
     border-style: solid;
-    border-color: var(--button-border, #393B40);
+    border-color: var(--button-border);
     padding-left: 12px;
     padding-right: 12px;
 }
 workbench .__config-toolbar__ .__config-control__ button.__labelled__:hover,
 workbench .__config-toolbar__ .__config-control__ dropdown:hover {
-    background: var(--workbench-control-hover-bg, #2E3033);
+    background: var(--workbench-control-hover-bg);
 }
 workbench .__config-toolbar__ .__config-control__ button.__labelled__:active,
 workbench .__config-toolbar__ .__config-control__ dropdown:active {
-    background: var(--workbench-control-pressed-bg, #35373B);
+    background: var(--workbench-control-pressed-bg);
 }
 
 workbench checkbox .__mark__,
@@ -913,27 +913,27 @@ workbench checkbox::part(mark) {
     background: #00000000;
     border-width: 2px;
     border-style: solid;
-    border-color: var(--button-border, #393B40);
-    border-radius: var(--radius-control, 4px);
+    border-color: var(--button-border);
+    border-radius: var(--radius-control);
 }
 workbench checkbox:checked .__mark__,
 workbench checkbox:checked::part(mark) {
     background: #00000000;
-    color: var(--checkbox-checked-fg, #5FAD65);
+    color: var(--checkbox-checked-fg);
     overlay: shape("checkmark");
 }
 workbench checkbox:hover .__mark__,
 workbench checkbox:hover::part(mark) {
-    background: var(--workbench-control-hover-bg, #2E3033);
+    background: var(--workbench-control-hover-bg);
 }
 workbench checkbox:active .__mark__,
 workbench checkbox:active::part(mark) {
-    background: var(--workbench-control-pressed-bg, #35373B);
+    background: var(--workbench-control-pressed-bg);
 }
 workbench checkbox:disabled .__mark__,
 workbench checkbox:disabled::part(mark) {
     background: #00000000;
-    border-color: var(--button-border, #393B40);
+    border-color: var(--button-border);
 }
 
 workbench {
@@ -948,7 +948,7 @@ workbench .__workbench-content__ {
     flex-basis: 0;
     flex-direction: row;
 
-    background: var(--workbench-bg, #1E1E1E);
+    background: var(--workbench-bg);
 }
 
 workbench .__region-sidebar__, workbench .__region-auxiliary__ {
@@ -964,7 +964,7 @@ workbench .__dock__ {
 }
 
 workbench splitview > .__divider__ {
-    width: var(--panel-gap, 8px);
+    width: var(--panel-gap);
     background: none;
 }
 
@@ -977,7 +977,7 @@ workbench splitview.__vertical__ > .__divider__:active {
 
 workbench splitview.__vertical__ > .__divider__ {
     width: auto;
-    height: var(--panel-gap, 8px);
+    height: var(--panel-gap);
 }
 
 .__region-half__ {
@@ -997,7 +997,7 @@ workbench splitview.__vertical__ > .__divider__ {
     flex-shrink: 0;
     align-items: center;
     justify-content: center;
-    background-color: var(--ghost-bg, #2F5F9EC0);
+    background-color: var(--ghost-bg);
     border-radius: 4px;
 }
 
@@ -1018,9 +1018,9 @@ workbench splitview.__vertical__ > .__divider__ {
     padding-bottom: 4px;
     padding-left: 12px;
     padding-right: 12px;
-    background-color: var(--ghost-label-bg, #3C3F41F0);
+    background-color: var(--ghost-label-bg);
     border-radius: 6px;
-    color: var(--ghost-label-fg, #FFFFFF);
+    color: var(--ghost-label-fg);
     white-space: nowrap;
 }
 
@@ -1057,11 +1057,11 @@ workbench splitview.__vertical__ > .__divider__ {
     padding-right: 16px;
     padding-top: 4px;
     padding-bottom: 4px;
-    border-radius: var(--radius-control, 6px);
+    border-radius: var(--radius-control);
     border-width: 2px;
     border-style: solid;
-    border-color: var(--accent, #3574F0);
-    background-color: var(--ghost-row-bg, #191A1CA0);
+    border-color: var(--accent);
+    background-color: var(--ghost-row-bg);
 }
 
 .__drag-ghost__.__row-ghost__ .__label__,
@@ -1074,7 +1074,7 @@ workbench splitview.__vertical__ > .__divider__ {
     padding-top: 0;
     padding-bottom: 0;
     background-color: #00000000;
-    color: var(--fg, #DFE1E5);
+    color: var(--fg);
 }
 
 .__region-drop-overlay__ {
@@ -1082,8 +1082,8 @@ workbench splitview.__vertical__ > .__divider__ {
 }
 
 .__region-drop-preview__ {
-    background-color: var(--region-drop-bg, #3574F055);
-    outline: 2px var(--region-drop-border, #3574F0) solid;
+    background-color: var(--region-drop-bg);
+    outline: 2px var(--region-drop-border) solid;
 }
 
 :root {
@@ -1096,7 +1096,7 @@ workbench .__activity-bar__ {
     flex-shrink: 0;
     align-items: center;
     padding-top: 8px;
-    background: var(--activitybar-bg, #2B2B2B);
+    background: var(--activity-bar-bg);
 }
 
 /* The last icon sits 2px into the bar's bottom edge */
@@ -1131,7 +1131,7 @@ workbench .__workbench-regions__ {
 workbench .__activity-item__ {
     width: 32px;
     height: 32px;
-    color: var(--activitybar-item-fg, #9A9A9A);
+    color: var(--activity-bar-item-fg);
     flex-shrink: 0;
     margin-bottom: 4px;
     justify-content: center;
@@ -1146,7 +1146,7 @@ workbench .__activity-bar__ .__more__ {
     flex-shrink: 0;
     margin-bottom: 4px;
     padding: 4px;
-    color: var(--activitybar-item-fg, #9A9A9A);
+    color: var(--activity-bar-item-fg);
     background: none;
     border-radius: 4px;
     overlay-origin: content-box;
@@ -1166,7 +1166,7 @@ workbench .__activity-bar__ .__more__ .__pre-icon__ {
 
 workbench .__activity-bar__ .__more__:hover,
 workbench .__activity-bar__ .__more__.__menu-open__ {
-    background: var(--activitybar-item-hover-bg, #3574F0);
+    background: var(--activity-bar-item-hover-bg);
 }
 
 workbench .__activity-bar__.__with-names__ {
@@ -1198,7 +1198,7 @@ workbench .__activity-bar__.__with-names__ .__activity-item__ .__label__ {
     text-align: center;
     white-space: nowrap;
     text-overflow: ellipsis;
-    color: var(--activitybar-item-fg, #9A9A9A);
+    color: var(--activity-bar-item-fg);
 }
 
 workbench .__activity-item__::part(pre-icon),
@@ -1210,21 +1210,21 @@ workbench .__activity-item__ .__pre-icon__ {
 }
 
 workbench .__activity-item__:hover {
-    background: var(--activitybar-item-hover-bg, #3574F0);
+    background: var(--activity-bar-item-hover-bg);
 }
 
 workbench .__activity-item__:checked {
-    background: var(--activitybar-item-checked-bg, #4E5157);
+    background: var(--activity-bar-item-checked-bg);
 }
 
 workbench .__activity-item__:checked:hover {
-    background: var(--activitybar-item-hover-bg, #3574F0);
+    background: var(--activity-bar-item-hover-bg);
 }
 
 workbench .__activity-item__.__panel-focused__,
 workbench .__activity-item__.__panel-focused__:hover {
-    background: var(--activitybar-item-focused-bg, #2F5F9E);
-    color: var(--activitybar-item-focused-fg, #FFFFFF);
+    background: var(--activity-bar-item-focused-bg);
+    color: var(--activity-bar-item-focused-fg);
 }
 
 .__binary-file__ {
@@ -1234,22 +1234,22 @@ workbench .__activity-item__.__panel-focused__:hover {
     align-items: center;
     justify-content: center;
     gap: 8px;
-    background-color: var(--surface-editor, #1E1E1E);
+    background-color: var(--surface-editor);
 }
 
 .__binary-file-name__ {
     font-size: 26px;
-    color: var(--fg, #CCCCCC);
+    color: var(--fg);
 }
 
 .__binary-file-detail__ {
     font-size: 20px;
-    color: var(--fg-secondary, #888888);
+    color: var(--fg-secondary);
 }
 
 .__file-editor__ {
     overflow: hidden;
-    border-radius: 0 0 var(--radius-panel, 0px) var(--radius-panel, 0px);
+    border-radius: 0 0 var(--radius-panel) var(--radius-panel);
 }
 
 texteditor.__file-editor__ {
@@ -1270,7 +1270,7 @@ projectfiletree {
     background: var(--tree-bg, #00000000);
     padding: 8px;
 
-    color: var(--tree-fg, #FFFFFF);
+    color: var(--tree-fg);
 }
 
 projectfiletree .__tree-content__ {
@@ -1298,11 +1298,11 @@ projectfiletree .__project-row__ .__twisty__ {
     width: 24px;
     height: 24px;
     flex-shrink: 0;
-    color: var(--tree-twisty-fg, #FFFFFF);
+    color: var(--tree-twisty-fg);
 }
 
 projectfiletree .__project-row__ .__twisty__:hover {
-    color: var(--tree-twisty-hover-fg, #FFFFFF);
+    color: var(--tree-twisty-hover-fg);
 }
 
 projectfiletree .__project-row__.__collapsed__ .__twisty__ {
@@ -1336,7 +1336,7 @@ projectfiletree .__project-row__ {
     width: 100%;
     min-width: 0px;
 
-    border-radius: var(--radius-control, 8px);
+    border-radius: var(--radius-control);
 }
 
 projectfiletree .__h-scroll__ .__project-row__ text {
@@ -1359,19 +1359,19 @@ projectfiletree .__project-row__ .__badge__ {
 
 /* No :hover beside selection, deliberately: two filled rows read as two selections. */
 projectfiletree .__project-row__.__selected__ {
-    background-color: var(--tree-selected-inactive-bg, #3A3D41);
-    color: var(--tree-selected-inactive-fg, #CCCCCC);
+    background-color: var(--tree-selected-inactive-bg);
+    color: var(--tree-selected-inactive-fg);
 }
 /* ListView sets .__focused__ on the list while the focus is inside it. */
 projectfiletree .__focused__ .__project-row__.__selected__ {
-    background-color: var(--tree-selected-bg, #2F5F9E);
-    color: var(--tree-selected-fg, #FFFFFF);
+    background-color: var(--tree-selected-bg);
+    color: var(--tree-selected-fg);
 }
 
 projectfiletree .__project-row__.decoration-error text,
 tab.decoration-error {
     text-decoration-line: underline;
-    text-decoration-color: var(--decoration-error, #F14C4C);
+    text-decoration-color: var(--decoration-error);
 }
 
 application {
@@ -1389,7 +1389,7 @@ application > .__editor-content__ {
 
 menuitem .__accelerator__,
 menuitem::part(post-icon) {
-    color: var(--menu-accelerator, #8A8A8A);
+    color: var(--menu-accelerator);
     margin-left: auto;
     padding-left: 48px;
     white-space: nowrap;
@@ -1404,10 +1404,10 @@ dialog.__placing__ {
 popover.__prompt__ {
     width: 560px;
     flex-direction: column;
-    background: var(--prompt-bg, #2E2E2E);
+    background: var(--prompt-bg);
     outline-width: 2px;
     outline-style: solid;
-    outline-color: var(--prompt-border, #4A4A4A);
+    outline-color: var(--prompt-border);
     padding: 20px;
     gap: 12px;
 }
@@ -1417,20 +1417,20 @@ popover.__prompt__ .__prompt-caption__ {
     justify-content: center;
     align-items: center;
     text-align: center;
-    color: var(--prompt-caption-fg, #C8C8C8);
+    color: var(--prompt-caption-fg);
 }
 
 popover.__prompt__ textfield {
     width: 100%;
     height: 32px;
-    background: var(--prompt-field-bg, #2E2E2E);
+    background: var(--prompt-field-bg);
     border-width: 0px;
-    color: var(--prompt-field-fg, #DDDDDD);
+    color: var(--prompt-field-fg);
     padding-left: 4px;
 }
 
 popover.__new-class__ {
-    background: var(--surface-base, #26282B);
+    background: var(--surface-base);
     width: 320px;
     padding: 0px;
     gap: 0px;
@@ -1451,14 +1451,14 @@ popover.__new-class__ .__new-class-name__ {
     height: 36px;
     padding-left: 16px;
     padding-right: 16px;
-    background: var(--surface-base, #26282B);
+    background: var(--surface-base);
 }
 
 popover.__new-class__ .__new-class-name__ textfield,
 popover.__new-class__ .__new-class-name__ textfield:focus-visible {
     width: 100%;
     height: 32px;
-    background: var(--surface-base, #26282B);
+    background: var(--surface-base);
     border-width: 0px;
     outline-width: 0px;
     padding-left: 0px;
@@ -1473,7 +1473,7 @@ popover.__new-class__ .__new-class-divider__ {
     flex-shrink: 0;
     margin-top: 6px;
     margin-bottom: 6px;
-    background: var(--border-base, #4A4A4A);
+    background: var(--border-base);
 }
 
 popover.__new-class__ .__new-class-kinds__ {
@@ -1483,7 +1483,7 @@ popover.__new-class__ .__new-class-kinds__ {
     padding: 0px;
     padding-left: 8px;
     padding-right: 8px;
-    background: var(--surface-base, #26282B);
+    background: var(--surface-base);
 }
 
 .__new-class-kind__ {
@@ -1496,7 +1496,7 @@ popover.__new-class__ .__new-class-kinds__ {
 }
 
 .__new-class-kind__.__selected__ {
-    background-color: var(--list-selected-bg, #2E436E);
+    background-color: var(--list-selected-bg);
 }
 
 popover.__new-class__ .__completion-icon__,
@@ -1506,7 +1506,7 @@ popover.__new-class__ ::part(pre-icon).__completion-icon__ {
 }
 
 .__new-class-label__ {
-    color: var(--prompt-field-fg, #DDDDDD);
+    color: var(--prompt-field-fg);
     font-size: 16px;
 }
 
@@ -1516,12 +1516,12 @@ dialog.__conflict__ {
 
 dialog.__conflict__ .__conflict-message__ {
     width: 100%;
-    color: var(--dialog-fg, #DDDDDD);
+    color: var(--dialog-fg);
 }
 
 dialog.__conflict__ .__conflict-who__ {
     width: 100%;
-    color: var(--fg-secondary, #9A9A9A);
+    color: var(--fg-secondary);
 }
 
 dialog.__conflict__ .__conflict-actions__ {
@@ -1558,7 +1558,7 @@ dialog.__conflict__ .__conflict-actions__ {
 .__merge__ .__merge-status__ {
     width: 0;
     flex-grow: 1;
-    color: var(--fg-secondary, #9A9A9A);
+    color: var(--fg-secondary);
     text-overflow: ellipsis;
     white-space: nowrap;
 }
@@ -1585,7 +1585,7 @@ dialog.__conflict__ .__conflict-actions__ {
     width: 100%;
     height: 32px;
     font-size: 20px;
-    color: var(--fg-secondary, #9A9A9A);
+    color: var(--fg-secondary);
     padding-left: 8px;
     padding-bottom: 4px;
 }
@@ -1631,7 +1631,7 @@ navigatorview .__nav-sidebar__ {
     height: 100%;
     padding: 8px;
     gap: 8px;
-    background: var(--nav-sidebar-bg, #252526);
+    background: var(--nav-sidebar-bg);
 }
 
 navigatorview .__nav-search__ .__find-mode__ {
@@ -1699,19 +1699,19 @@ breadcrumbs .__crumb-icon__ {
 }
 
 breadcrumbs .__crumb__ {
-    color: var(--breadcrumb-link-fg, #7CB7E8);
+    color: var(--breadcrumb-link-fg);
     flex-shrink: 0;
 }
 
 breadcrumbs .__crumb__.__crumb-current__ {
-    color: var(--breadcrumb-current-fg, #DDDDDD);
+    color: var(--breadcrumb-current-fg);
 }
 
 breadcrumbs .__crumb-sep__ {
     width: 24px;
     height: 24px;
     flex-shrink: 0;
-    color: var(--breadcrumb-sep-fg, #7A7A7A);
+    color: var(--breadcrumb-sep-fg);
     overlay: shape("chevron-right");
 }
 
@@ -1729,7 +1729,7 @@ pagestack .__page__ {
 pagestack .__page-placeholder__ {
     width: 100%;
     padding: 16px;
-    color: var(--pagestack-empty-fg, #8A8A8A);
+    color: var(--page-stack-empty-fg);
 }
 
 /* No padding-left: TreeView writes the indent there. */
@@ -1743,7 +1743,7 @@ navigatorview .__nav-node__ {
 
 /* Sized to its text: NavigatorView measures these to size the sidebar. */
 navigatorview .__nav-label__ {
-    color: var(--nav-label-fg, #CCCCCC);
+    color: var(--nav-label-fg);
     flex-shrink: 0;
 }
 
@@ -1757,16 +1757,16 @@ navigatorview .__nav-arrow__ {
 
 navigatorview .__nav-node__.__collapsed__ > .__nav-arrow__ {
     overlay: shape("chevron-right");
-    color: var(--nav-arrow-fg, #B0B0B0);
+    color: var(--nav-arrow-fg);
 }
 
 navigatorview .__nav-node__.__expanded__ > .__nav-arrow__ {
     overlay: shape("chevron-down");
-    color: var(--nav-arrow-fg, #B0B0B0);
+    color: var(--nav-arrow-fg);
 }
 
 treeview .__row__ {
-    border-radius: var(--radius-control, 8px);
+    border-radius: var(--radius-control);
 }
 
 treeview .__row__.__selected__ {
@@ -1774,13 +1774,13 @@ treeview .__row__.__selected__ {
 }
 
 treeview .__row__.__selected__.__run-top__ {
-    border-top-left-radius: var(--radius-control, 8px);
-    border-top-right-radius: var(--radius-control, 8px);
+    border-top-left-radius: var(--radius-control);
+    border-top-right-radius: var(--radius-control);
 }
 
 treeview .__row__.__selected__.__run-bottom__ {
-    border-bottom-left-radius: var(--radius-control, 8px);
-    border-bottom-right-radius: var(--radius-control, 8px);
+    border-bottom-left-radius: var(--radius-control);
+    border-bottom-right-radius: var(--radius-control);
 }
 
 treeview.__scroll-view__.__v-gutter__ {
@@ -1788,11 +1788,11 @@ treeview.__scroll-view__.__v-gutter__ {
 }
 
 navigatorview treeview .__row__:hover {
-    background-color: var(--list-hover-bg, #2A2D2E);
+    background-color: var(--list-hover-bg);
 }
 
 navigatorview treeview .__row__.__selected__ {
-    background-color: var(--list-selected-bg, #04395E);
+    background-color: var(--list-selected-bg);
 }
 
 dockgroup > tabview > .__strip__ > .__strip-bar__ {
@@ -1812,11 +1812,11 @@ dockgroup > tabview > .__strip__ > .__strip-bar__ {
     padding-right: 8px;
     padding-top: 2px;
     padding-bottom: 2px;
-    border-radius: var(--radius-control, 6px);
+    border-radius: var(--radius-control);
     border-width: 2px;
     border-style: solid;
-    border-color: var(--tab-active-border, #4A4A4A);
-    background-color: var(--tab-active-bg, #3A3A3A);
+    border-color: var(--tab-active-border);
+    background-color: var(--tab-active-bg);
 }
 
 .__drag-ghost__.__tab-ghost__ .__pre-icon__,
@@ -1853,7 +1853,7 @@ dockgroup > tabview > .__strip__ > .__strip-bar__ {
 .__diff__ .__diff-status__ {
     width: 0;
     flex-grow: 1;
-    color: var(--fg-secondary, #9A9A9A);
+    color: var(--fg-secondary);
     text-overflow: ellipsis;
     white-space: nowrap;
 }
@@ -1880,7 +1880,7 @@ dockgroup > tabview > .__strip__ > .__strip-bar__ {
     width: 100%;
     height: 32px;
     font-size: 20px;
-    color: var(--fg-secondary, #9A9A9A);
+    color: var(--fg-secondary);
     padding-left: 8px;
     padding-bottom: 4px;
 }
@@ -1893,18 +1893,18 @@ dockgroup > tabview > .__strip__ > .__strip-bar__ {
 
 .__diff-panes__ > .__divider__,
 .__merge-panes__ > .__divider__ {
-    background: var(--editor-gutter-bg, var(--panel-bg, #191A1C));
+    background: var(--editor-gutter-bg);
     margin-top: 30px;
 }
 
 .__diff-panes__ > .__divider__:hover,
 .__merge-panes__ > .__divider__:hover {
-    background: var(--editor-gutter-bg, var(--panel-bg, #191A1C));
+    background: var(--editor-gutter-bg);
 }
 
 .__diff-panes__ > .__divider__:active,
 .__merge-panes__ > .__divider__:active {
-    background: var(--editor-gutter-bg, var(--panel-bg, #191A1C));
+    background: var(--editor-gutter-bg);
 }
 
 .noderole-module      { overlay: icon("crystalgui:nodes/java/module"); }
@@ -1913,17 +1913,17 @@ dockgroup > tabview > .__strip__ > .__strip-bar__ {
 
 .__window__.__app-crystalgui-editor__ > .__title-bar__ {
     min-height: 44px;
-    transition: background-color var(--motion-fade, 250ms ease-out);
+    transition: background-color var(--motion-fade);
 }
 
 .__window__.__app-crystalgui-editor__.__adopted__ {
-    background: var(--window-bg, #191A1C);
+    background: var(--window-bg);
     backdrop-filter: none;
-    transition: background-color var(--motion-fade, 250ms ease-out);
+    transition: background-color var(--motion-fade);
 }
 
 .__window__.__app-crystalgui-editor__.__adopted__ > .__title-bar__,
 .__window__.__app-crystalgui-editor__.__adopted__.__active__ > .__title-bar__ {
-    background: var(--window-title-bg, #26282B);
-    color: var(--window-title-active-fg, #DFE1E5);
+    background: var(--window-title-bg);
+    color: var(--window-title-active-fg);
 }

@@ -233,7 +233,7 @@ switch:checked {
 switch .__spacer__,
 switch::part(spacer) {
     flex-grow: 0;
-    transition: flex-grow var(--motion-move-fast, 150ms ease-out);
+    transition: flex-grow var(--motion-move-fast);
 }
 switch:checked .__spacer__,
 switch:checked::part(spacer) {
@@ -569,9 +569,9 @@ graphview .__editor__ dropdown {
     height: 22px;
     min-height: 22px;
     padding: 4px;
-    background: var(--graph-field, #1E1E1E);
+    background: var(--graph-field);
     border-radius: 4px;
-    color: var(--graph-text-bright, #D4D4D4);
+    color: var(--graph-text-bright);
     font-size: 14px;
 }
 graphview .__editor__ checkbox,
@@ -583,11 +583,11 @@ graphview .__editor__ checkbox::part(mark) {
 }
 graphview colorselector .__channel-row__ textfield,
 graphview colorselector .__hex-row__ textfield {
-    background: var(--graph-field, #1E1E1E);
+    background: var(--graph-field);
     border-radius: 4px;
-    color: var(--graph-text-bright, #D4D4D4);
+    color: var(--graph-text-bright);
 }
 graphview colorselector .__channel-row__ slider {
-    outline: 2px var(--graph-hairline, #282828) solid;
+    outline: 2px var(--graph-hairline) solid;
     outline-offset: 0px;
 }

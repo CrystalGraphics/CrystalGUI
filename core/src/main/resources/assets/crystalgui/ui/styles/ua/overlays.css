@@ -9,30 +9,30 @@ textfield {
     height: 32px;
     padding: 6px;
     align-items: center;
-    background: var(--field-bg, #2A2A2A);
-    color: var(--field-fg, #EEEEEE);
-    border-radius: var(--radius-control, 4px);
+    background: var(--field-bg);
+    color: var(--field-fg);
+    border-radius: var(--radius-control);
 }
 /* Room for the emoji button, which the field draws in its right padding */
 textfield.__has-emoji-button__ {
     padding-right: 30px;
 }
 textfield:blank {
-    color: var(--field-placeholder, #7A7A7A);
+    color: var(--field-placeholder);
 }
 textfield:invalid {
-    background: var(--field-invalid-bg, #4A2A2A);
-    color: var(--field-invalid-fg, #FF9A9A);
+    background: var(--field-invalid-bg);
+    color: var(--field-invalid-fg);
 }
 textfield.__conflict__ {
     border-width: 2px;
     border-style: solid;
-    border-color: var(--field-conflict-border, #F14C4C);
-    outline-color: var(--field-conflict-border, #F14C4C);
+    border-color: var(--field-conflict-border);
+    outline-color: var(--field-conflict-border);
 }
 textfield:disabled {
-    background: var(--field-disabled-bg, #232323);
-    color: var(--field-disabled-fg, #6E6E6E);
+    background: var(--field-disabled-bg);
+    color: var(--field-disabled-fg);
 }
 
 .row {
@@ -45,7 +45,7 @@ textfield:disabled {
     gap: 16px;
 }
 .label {
-    color: var(--label-fg, #FFFFFF);
+    color: var(--label-fg);
 }
 .spacer {
     flex-grow: 1;
@@ -54,17 +54,17 @@ textfield:disabled {
 tooltip {
     /* Instant by default; a wait is opted into with __wait__, a class because a tooltip is not its anchor's child. */
     tooltip-delay: 0s;
-    background: var(--tooltip-bg, #2B2D30);
+    background: var(--tooltip-bg);
     background-clip: padding-box;
-    outline: 2px var(--tooltip-border, #43454A) solid;
-    border-radius: var(--radius-control, 8px);
+    outline: 2px var(--tooltip-border) solid;
+    border-radius: var(--radius-control);
     padding-left: 12px;
     padding-right: 12px;
     padding-top: 6px;
     padding-bottom: 8px;
     margin-top: 6px;
     opacity: 0;
-    transition: opacity var(--motion-fade-fast, 150ms ease-out);
+    transition: opacity var(--motion-fade-fast);
 }
 
 tooltip.__open__ {
@@ -83,14 +83,14 @@ tooltip::part(heading) {
 
 tooltip::part(shortcut) {
     font-size: 16px;
-    color: var(--fg-secondary, #9DA0A8);
+    color: var(--fg-secondary);
     white-space: nowrap;
     flex-shrink: 0;
 }
 
 tooltip::part(description) {
     font-size: 16px;
-    color: var(--fg-secondary, #9DA0A8);
+    color: var(--fg-secondary);
     max-width: 340px;
     margin-top: 4px;
     white-space: normal;
@@ -102,7 +102,7 @@ tooltip.__beside__ {
 /* A border, not the outline: the outline is drawn over the arrow's base. Its width comes out of the padding. */
 tooltip.__arrow__ {
     outline: none;
-    border: 2px solid var(--tooltip-border, #43454A);
+    border: 2px solid var(--tooltip-border);
     padding: 4px 10px 6px 10px;
     margin-top: 0px;
 }
@@ -120,7 +120,7 @@ tooltip.__wait__ {
 tooltip .__label__,
 tooltip::part(label) {
     font-size: 16px;
-    color: var(--tooltip-fg, #FFFFFF);
+    color: var(--tooltip-fg);
     max-width: 340px;
     /* Set explicitly: white-space inherits, and a tooltip lives as an internal child of whatever it is on. */
     white-space: normal;
@@ -130,16 +130,16 @@ tooltip::part(label) {
 dialog {
     min-width: 160px;
     min-height: 80px;
-    background: var(--dialog-bg, #2E2E2E);
+    background: var(--dialog-bg);
     outline: 2px #00000000 solid;
-    color: var(--dialog-fg, #DDDDDD);
+    color: var(--dialog-fg);
     z-index: 5;
     transform: scale(1, 1);
     opacity: 0;
-    transition: transform var(--motion-move-fast, 150ms ease-out),
-                outline-color var(--motion-fade-fast, 150ms ease-out),
-                opacity var(--motion-fade, 250ms ease-out),
-                display var(--motion-fade, 250ms ease-out) allow-discrete;
+    transition: transform var(--motion-move-fast),
+                outline-color var(--motion-fade-fast),
+                opacity var(--motion-fade),
+                display var(--motion-fade) allow-discrete;
 }
 
 dialog.__open__ {
@@ -148,18 +148,18 @@ dialog.__open__ {
 
 /* A click the modal swallowed: Dialog.pulse() plays this again from its start each time. */
 dialog:state(pulse) {
-    animation: dialog-pulse var(--motion-move, 300ms cubic-bezier(0, 0, 0, 1));
+    animation: dialog-pulse var(--motion-move);
 }
 
 @keyframes dialog-pulse {
     50% {
         transform: scale(1.03, 1.03);
         outline-width: 2px;
-        outline-color: var(--dialog-pulse-border, #3574F0);
+        outline-color: var(--dialog-pulse-border);
     }
 }
 dialog.__picker__ {
-    background: var(--dialog-picker-bg, #2E2E2E76);
+    background: var(--dialog-picker-bg);
 }
 
 dialog .__title-bar__ {
@@ -170,8 +170,8 @@ dialog .__title-bar__ {
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
-    background: var(--dialog-title-bg, #26282B);
-    color: var(--dialog-title-fg, #DFE1E5);
+    background: var(--dialog-title-bg);
+    color: var(--dialog-title-fg);
     z-index: 1;
 }
 
@@ -180,12 +180,12 @@ menu,
 dropdown .__menu__,
 dropdown::part(menu) {
     min-width: 120px;
-    background: var(--menu-bg, #4B4B4B);
-    outline: 2px var(--menu-border, #8C8C8C) solid;
-    color: var(--menu-fg, #DDDDDD);
+    background: var(--menu-bg);
+    outline: 2px var(--menu-border) solid;
+    color: var(--menu-fg);
     opacity: 0;
-    transition: opacity var(--motion-fade-fast, 150ms ease-out),
-                display var(--motion-fade-fast, 150ms ease-out) allow-discrete;
+    transition: opacity var(--motion-fade-fast),
+                display var(--motion-fade-fast) allow-discrete;
     padding: 4px;
     flex-direction: column;
     overflow: hidden;
@@ -196,7 +196,7 @@ popover:open,
 menu:open,
 dropdown::part(menu):open {
     opacity: 1;
-    transition: opacity var(--motion-fade, 250ms ease-out), display var(--motion-fade, 250ms ease-out) allow-discrete;
+    transition: opacity var(--motion-fade), display var(--motion-fade) allow-discrete;
 }
 
 menu .__items__,
@@ -226,7 +226,7 @@ menu::part(separator) {
     margin-bottom: 6px;
     margin-left: 4px;
     margin-right: 4px;
-    background: var(--menu-separator, #6E6E6E);
+    background: var(--menu-separator);
 }
 
 menuitem text,
@@ -251,7 +251,7 @@ menuitem {
 }
 menuitem:focus,
 menuitem:hover {
-    background: var(--menu-item-focus-bg, #606060);
+    background: var(--menu-item-focus-bg);
 }
 menuitem .__submenu-arrow__,
 menuitem.__has-submenu__::part(post-icon) {
@@ -261,7 +261,7 @@ menuitem.__has-submenu__::part(post-icon) {
     padding-left: 0px;
     flex-grow: 0;
     flex-shrink: 0;
-    color: var(--menu-arrow, #A8B0B8);
+    color: var(--menu-arrow);
     overlay: shape("chevron-right");
 }
 menuitem.__has-submenu__::part(label) {
@@ -272,11 +272,11 @@ menuitem:focus-visible {
     outline: 0 solid;
 }
 menu:focus-visible {
-    outline: 2px var(--menu-border, #8C8C8C) solid;
+    outline: 2px var(--menu-border) solid;
 }
 menuitem:disabled {
     background: #00000000;
-    color: var(--menu-item-disabled-fg, #6E6E6E);
+    color: var(--menu-item-disabled-fg);
 }
 menuitem .__mark__,
 menuitem::part(pre-icon),
@@ -295,7 +295,7 @@ dropdown .__menu__ menuitem::part(mark) {
     flex-shrink: 0;
     align-self: center;
     margin-right: 2px;
-    color: var(--menu-mark, #DDDDDD);
+    color: var(--menu-mark);
 }
 dropdown .__menu__ menuitem:checked::part(pre-icon),
 dropdown .__menu__ menuitem:checked .__mark__,
@@ -312,7 +312,7 @@ menu.__has-checkable__ menuitem::part(mark) {
     flex-shrink: 0;
     align-self: center;
     margin-right: 2px;
-    color: var(--menu-mark, #DDDDDD);
+    color: var(--menu-mark);
 }
 menu.__has-checkable__ menuitem.__checkable__:checked::part(pre-icon),
 menu.__has-checkable__ menuitem.__checkable__:checked .__mark__,
@@ -338,12 +338,12 @@ menu.__has-icons__ menuitem {
     padding-left: 8px;
 }
 
-menuitem.__glyph-layout__::part(pre-icon) { color: var(--kind-glyph-layout, #AEA79C); }
-menuitem.__glyph-text__::part(pre-icon) { color: var(--kind-glyph-text, #CAA875); }
-menuitem.__glyph-control__::part(pre-icon) { color: var(--kind-glyph-control, #75B1ED); }
-menuitem.__glyph-collection__::part(pre-icon) { color: var(--kind-glyph-collection, #B38FD8); }
-menuitem.__glyph-overlay__::part(pre-icon) { color: var(--kind-glyph-overlay, #68C4BE); }
-menuitem.__glyph-addon__::part(pre-icon) { color: var(--kind-glyph-addon, #7AC0A0); }
+menuitem.__glyph-layout__::part(pre-icon) { color: var(--kind-glyph-layout); }
+menuitem.__glyph-text__::part(pre-icon) { color: var(--kind-glyph-text); }
+menuitem.__glyph-control__::part(pre-icon) { color: var(--kind-glyph-control); }
+menuitem.__glyph-collection__::part(pre-icon) { color: var(--kind-glyph-collection); }
+menuitem.__glyph-overlay__::part(pre-icon) { color: var(--kind-glyph-overlay); }
+menuitem.__glyph-addon__::part(pre-icon) { color: var(--kind-glyph-addon); }
 dropdown .__menu__ menuitem {
     padding-left: 2px;
     padding-right: 4px;
@@ -370,7 +370,7 @@ dialog .__backdrop__ {
     top: 0;
     width: 100%;
     height: 100%;
-    background: var(--dialog-backdrop, #00000080);
+    background: var(--dialog-backdrop);
 }
 
 dialog .__title-bar__ .__label__ {
@@ -389,7 +389,7 @@ dialog > .__content__ {
     min-height: 0;
     width: 100%;
     padding: 12px;
-    outline: 2px var(--dialog-edge, #26282B) solid;
+    outline: 2px var(--dialog-edge) solid;
     outline-offset: 0 -2px -2px -2px;
     overflow: hidden;
 }
@@ -411,15 +411,15 @@ dialog .__title-bar__ .__close__ {
     overlay: icon("crystalgui:x");
     overlay-origin: content-box;
     overlay-size: contain;
-    color: var(--dialog-close-fg, #9DA0A8);
+    color: var(--dialog-close-fg);
 }
 
 dialog .__title-bar__ .__close__:hover {
-    color: var(--dialog-close-hover-fg, #FFFFFF);
-    background-color: var(--dialog-close-hover-bg, #F14C4C);
+    color: var(--dialog-close-hover-fg);
+    background-color: var(--dialog-close-hover-bg);
 }
 dialog .__title-bar__ .__close__:hover {
-    background: var(--dialog-close-hover-bg, #C05050);
+    background: var(--dialog-close-hover-bg);
 }
 
 .__resizer__ {
@@ -525,11 +525,11 @@ dialog.__paste-attributes__ button::part(label) {
 
 .__paste-key__ {
     width: 68px;
-    color: var(--tree-dimmed-fg, #9DA0A8);
+    color: var(--tree-dimmed-fg);
 }
 
 .__paste-value__ {
-    color: var(--dialog-fg, #FFFFFF);
+    color: var(--dialog-fg);
     font-weight: bold;
 }
 
@@ -538,7 +538,7 @@ dialog.__paste-attributes__ button::part(label) {
     height: 2px;
     margin-top: 16px;
     margin-bottom: 8px;
-    background-color: var(--dialog-border, #43454A);
+    background-color: var(--dialog-border);
 }
 
 .__paste-group__ {
@@ -552,7 +552,7 @@ dialog.__paste-attributes__ button::part(label) {
     min-width: 100%;
     border-width: 2px;
     border-style: solid;
-    border-color: var(--dialog-border, #43454A);
+    border-color: var(--dialog-border);
     border-radius: 8px;
     padding-top: 12px;
     padding-bottom: 12px;
@@ -607,11 +607,11 @@ framestats {
     top: 4px;
     right: 160px;
     padding: 8px 12px;
-    background-color: var(--framestats-bg, #0C0C0C96);
+    background-color: var(--frame-stats-bg, #0C0C0C96);
     border-radius: 6px;
     max-width: 600px;
     font-family: "JetBrains Mono";
-    color: var(--framestats-fg, #C3CCD4);
+    color: var(--frame-stats-fg, #C3CCD4);
 }
 
 framestats .__row__ {
@@ -620,7 +620,7 @@ framestats .__row__ {
 
 framestats .__head__ {
     font-size: 16px;
-    color: var(--framestats-head-fg, #F0F4F8);
+    color: var(--frame-stats-head-fg, #F0F4F8);
 }
 
 /* The row's colour is chosen by FrameStats.Health. */
@@ -630,16 +630,16 @@ framestats .__hidden__ {
 }
 
 framestats .__spark__ {
-    color: var(--framestats-good, #7FD08C);
+    color: var(--frame-stats-good, #7FD08C);
     cursor: pointer;
 }
 
-.__spark__::highlight(framestats-warn) { color: var(--framestats-warn, #E8C061); }
-.__spark__::highlight(framestats-bad)  { color: var(--framestats-bad,  #E86A5C); }
+.__spark__::highlight(framestats-warn) { color: var(--frame-stats-warn, #E8C061); }
+.__spark__::highlight(framestats-bad)  { color: var(--frame-stats-bad,  #E86A5C); }
 
-framestats .__good__ { color: var(--framestats-good, #7FD08C); }
-framestats .__warn__ { color: var(--framestats-warn, #E8C061); }
-framestats .__bad__  { color: var(--framestats-bad,  #E86A5C); }
+framestats .__good__ { color: var(--frame-stats-good, #7FD08C); }
+framestats .__warn__ { color: var(--frame-stats-warn, #E8C061); }
+framestats .__bad__  { color: var(--frame-stats-bad,  #E86A5C); }
 
 /* Discord's emoji shortcodes under a text field (:so lists :sob: and the rest): a menu's look, each row the emoji
    then its :name:, the chosen one lit as a focused menu item */
@@ -660,9 +660,9 @@ popover.__emoji-picker__ {
     outline: 0 solid;
     border-width: 1px;
     border-style: solid;
-    border-color: var(--menu-separator, #323438);
+    border-color: var(--menu-separator);
     /* Discord's --shadow-high in each theme, scaled with the picker */
-    box-shadow: 0 15px var(--popup-shadow-blur, 30px) var(--popup-shadow, #0000003D);
+    box-shadow: var(--shadow-popup);
 }
 .__emoji-picker__ .__emoji-picker-header__ {
     flex-direction: row;
@@ -671,7 +671,7 @@ popover.__emoji-picker__ {
     padding: 20px 20px 15px 20px;
     border-bottom-width: 1px;
     border-bottom-style: solid;
-    border-color: var(--menu-separator, #323438);
+    border-color: var(--menu-separator);
 }
 /* Discord's text input: a thin border, and the focus ring drawn inside it */
 .__emoji-picker__ .__emoji-picker-header__ searchfield {
@@ -684,11 +684,11 @@ popover.__emoji-picker__ {
     border-radius: 10px;
     border-width: 1px;
     border-style: solid;
-    border-color: var(--searchfield-border, #3C3C3C);
+    border-color: var(--search-field-border);
     outline-width: 0;
 }
 .__emoji-picker__ .__emoji-picker-header__ searchfield:focus-within {
-    border-color: var(--searchfield-focus-border, #4A88C7);
+    border-color: var(--search-field-focus-border);
     outline-width: 2px;
     outline-style: solid;
     outline-offset: -2px;
@@ -720,7 +720,7 @@ popover.__emoji-picker__ {
     border-radius: 10px;
 }
 .__emoji-picker__ .__emoji-picker-tone__:hover {
-    background: var(--menu-item-focus-bg, #606060);
+    background: var(--menu-item-focus-bg);
 }
 popover.__emoji-picker-tones__ {
     min-width: 0;
@@ -738,7 +738,7 @@ popover.__emoji-picker-tones__ {
     border-radius: 5px;
 }
 .__emoji-picker-tones__ .__emoji-picker-tone-choice__:hover {
-    background: var(--menu-item-focus-bg, #606060);
+    background: var(--menu-item-focus-bg);
 }
 .__emoji-picker__ .__emoji-picker-body__ {
     flex-direction: row;
@@ -753,7 +753,7 @@ popover.__emoji-picker-tones__ {
     padding: 10px;
     gap: 3px;
     align-items: center;
-    background: var(--surface-panel, #191A1C);
+    background: var(--surface-panel);
     min-height: 0;
     overflow: auto;
     border-radius: 0 0 0 9px;   /* inside the panel's rounded corner */
@@ -764,7 +764,7 @@ popover.__emoji-picker-tones__ {
     height: 2px;
     min-height: 2px;
     margin: 6px 0;
-    background: var(--menu-separator, #323438);
+    background: var(--menu-separator);
 }
 .__emoji-picker__ .__emoji-picker-tab__ {
     width: 40px;
@@ -772,12 +772,12 @@ popover.__emoji-picker-tones__ {
     justify-content: center;
     align-items: center;
     border-radius: 8px;
-    color: var(--fg-secondary, #9DA0A8);
+    color: var(--fg-secondary);
 }
 .__emoji-picker__ .__emoji-picker-tab__:hover,
 .__emoji-picker__ .__emoji-picker-tab__.__selected__ {
-    color: var(--fg, #DFE1E5);
-    background: var(--menu-item-focus-bg, #606060);
+    color: var(--fg);
+    background: var(--menu-item-focus-bg);
 }
 .__emoji-picker__ .__emoji-picker-tab__ .__emoji-picker-icon__ {
     width: 36px;
@@ -795,8 +795,8 @@ popover.__emoji-picker-tones__ {
     width: 5px;
     height: 0;
     border-radius: 0 5px 5px 0;
-    background: var(--fg, #DFE1E5);
-    transition: height var(--motion-move-fast, 150ms ease-out);
+    background: var(--fg);
+    transition: height var(--motion-move-fast);
 }
 .__emoji-picker__ .__emoji-picker-tab__:hover .__emoji-picker-tab-mark__ > * {
     height: 13px;
@@ -838,7 +838,7 @@ popover.__emoji-picker-tones__ {
     align-items: center;
     height: 40px;
     gap: 8px;
-    color: var(--fg, #DFE1E5);
+    color: var(--fg);
 }
 .__emoji-picker__ .__emoji-picker-pinned__ {
     position: absolute;
@@ -846,7 +846,7 @@ popover.__emoji-picker-tones__ {
     right: 10px;
     top: 0;
     padding-left: 10px;
-    background: var(--menu-bg, #26282B);
+    background: var(--menu-bg);
 }
 .__emoji-picker__ .__emoji-picker-heading-bar__ .__emoji-picker-icon__ {
     width: 20px;
@@ -880,7 +880,7 @@ popover.__emoji-picker-tones__ {
     border-radius: 10px;
 }
 .__emoji-picker__ .__emoji-picker-cell__:hover {
-    background: var(--menu-item-focus-bg, #606060);
+    background: var(--menu-item-focus-bg);
 }
 
 /* The footer */
@@ -890,7 +890,7 @@ popover.__emoji-picker-tones__ {
     height: 60px;
     gap: 14px;
     padding-left: 20px;
-    background: var(--surface-panel, #191A1C);
+    background: var(--surface-panel);
     border-radius: 0 0 9px 0;
 }
 .__emoji-picker__ .__emoji-picker-preview-emoji__ {
@@ -910,7 +910,7 @@ popover.__emoji-picker-tones__ {
 .__emoji-picker__ .__emoji-picker-preview-from__ {
     flex-direction: row;
     gap: 4px;
-    color: var(--fg-secondary, #9DA0A8);
+    color: var(--fg-secondary);
 }
 /* On the words themselves: font-size is not inherited */
 .__emoji-picker__ .__emoji-picker-preview-from__ text { font-size: 15px; }
@@ -1013,7 +1013,7 @@ popover.__emoji-shortcodes__ .__suggestion-rows__ {
 }
 .__emoji-shortcodes__ .__emoji-shortcodes-heading__ {
     font-size: 18px;
-    color: var(--fg-secondary, #9DA0A8);
+    color: var(--fg-secondary);
     padding: 6px 12px 12px 12px;
 }
 .__emoji-shortcodes__ .__emoji-shortcode__ {
@@ -1035,9 +1035,9 @@ popover.__emoji-shortcodes__ .__suggestion-rows__ {
 .__emoji-shortcodes__ .__emoji-shortcode__ .__emoji-shortcode-pack__ {
     margin-left: auto;
     font-size: 16px;
-    color: var(--fg-secondary, #9DA0A8);
+    color: var(--fg-secondary);
 }
 .__emoji-shortcodes__ .__emoji-shortcode__:hover,
 .__emoji-shortcodes__ .__emoji-shortcode__.__active__ {
-    background: var(--menu-item-focus-bg, #606060);
+    background: var(--menu-item-focus-bg);
 }

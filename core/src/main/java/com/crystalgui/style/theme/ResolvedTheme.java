@@ -20,7 +20,7 @@ import org.jetbrains.annotations.Nullable;
  */
 public final class ResolvedTheme {
 
-    /** No theme: no variables, so stylesheets use their fallbacks. */
+    /** No theme and no variables, for a value worked out away from any document. A document has {@link ThemeSet#player()}. */
     public static final ResolvedTheme NONE = new ResolvedTheme(null, null, VariableTable.EMPTY, null, null);
 
     @Nullable

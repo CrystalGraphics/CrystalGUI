@@ -385,7 +385,7 @@ Start with [widgets.css](../../../core/src/main/resources/assets/crystalgui/ui/s
 built-in rules for buttons are. Search for `switch {`. For now, you only need this line from its rule:
 
 ```css
-    background: var(--switch-bg, #6E6E6E);
+    background: var(--switch-bg);
 ```
 
 Now search for `--switch-bg` in [base.css](../../../core/src/main/resources/assets/crystalgui/ui/themes/base.css).
@@ -659,16 +659,17 @@ Players can now change their quest board's colours while they're using it!
 
 Point at the switch again. The tooltip's text has your theme's colour, but **its background is still *Crystal Dark*'s
 dark grey**. Why didn't it change? You can find out in the same way as in step 3. Tooltips use a variable called
-`--tooltip-bg`, but `base.css` doesn't set it. This time, search for it in
-[crystal-dark.css](../../../core/src/main/resources/assets/crystalgui/ui/themes/crystal-dark.css):
+`--tooltip-bg`, so search for it in
+[base.css](../../../core/src/main/resources/assets/crystalgui/ui/themes/base.css):
 
 ```css
-    --tooltip-bg: #2B2D30;
-    --tooltip-border: #323438;
+    --tooltip-bg: light-dark(#FFFFFFF5, #2B2D30);
+    --tooltip-border: light-dark(#00000030, #323438);
 ```
 
-*Crystal Dark* gives tooltips their own colours, instead of making them from general ones. So you need to set these
-specific variables in your theme. **A theme can make one of its variables from another**, so let's use the colours that
+`light-dark()` holds two colours: the first is for light themes, and the second is for dark ones, like yours. **Neither
+is made from a general variable**, so changing `--surface-raised` didn't reach tooltips. You need to set these specific
+variables in your theme. **A theme can make one of its variables from another**, so let's use the colours that
 *Wolf den* already has. In `wolf-den.css`, add these lines to the end of the `theme` block:
 
 ```css
@@ -839,7 +840,7 @@ You can now theme a whole app, or a single panel inside it.
 
 ## The variables a theme gives you
 
-*Crystal Dark* and *Crystal Light* set 42 **general variables**, so your theme has them all if it starts from either one.
+*Crystal Dark* and *Crystal Light* set the **general variables** below, and your theme has them all, whichever one it starts from.
 These are the ones you'll use most:
 
 | Variable | What it's for |
@@ -855,7 +856,7 @@ These are the ones you'll use most:
 **Text you make doesn't use `--fg` by itself.** Until you give it a colour, it's white, even in a light theme. Set
 `color: var(--fg)` on your page's main container, and the text inside inherits it.
 
-[Theme variables](../reference/values/theme-variables.md) has all 42, with what CrystalGUI uses each one for.
+[Theme variables](../reference/values/theme-variables.md) lists them all, with what CrystalGUI uses each one for.
 
 ---
 
@@ -1013,8 +1014,8 @@ your rule. **To change a colour everywhere your theme is used, set it in the the
 
 ### The lines at the top
 
-Every theme needs `@theme`, `@id` and `@kind`, each on a line of its own. `@extends` is optional, but a theme without it
-has no variables except the ones you set and [the ones for motion](#choose-how-your-theme-moves).
+Every theme needs `@theme`, `@id` and `@kind`, each on a line of its own. `@extends` is optional. A theme without it
+starts from *Crystal Dark*, or from *Crystal Light* if it's `@kind light`.
 [Theme variables](../reference/values/theme-variables.md#the-lines-at-the-top-of-a-theme-file)
 lists every line and what it takes.
 
@@ -1076,7 +1077,7 @@ Find what you see, then check what might be causing it. Each message about a the
 | **The log says `'@extends' cycle at 'wolfquest:wolf-den' — stopping the chain there`** | every theme that's connected by `@extends`. Two of them start from each other, or one starts from itself |
 | **Your app's theme doesn't change anything** | whether your plugin lists it, and whether `.theme(...)` uses its `@id`. The player may have chosen a high-contrast theme, which is used everywhere |
 | **You saved a change, but the colours didn't change** | the log, for a message with `refusing` in it. Until you fix the mistake and save, the last version that worked is used. When players use your finished mod, changes don't appear by themselves |
-| **You changed a general variable, but one element kept its old colour** | whether its specific variable is set in `crystal-dark.css` or `crystal-light.css`, as `--tooltip-bg` is. If so, set that in your theme too. For your own elements, check whether your stylesheet sets the colour directly |
+| **You changed a general variable, but one element kept its old colour** | whether its specific variable has colours of its own in `base.css`, as `--tooltip-bg` does. If so, set that in your theme too. For your own elements, check whether your stylesheet sets the colour directly |
 | **You gave one element a theme, but only some of it changed** | any variables that are made from the theme's. If they're set on `:root`, set them on that element too, as in step 11 |
 | **The title bar still has the old colour, but the app changed** | whether you set the variable on `:root`. Set it in the theme instead |
 | **Your text is white in a light theme** | whether it has a colour. Use `color: var(--fg)` on its container, as in [the general variables](#the-variables-a-theme-gives-you) |

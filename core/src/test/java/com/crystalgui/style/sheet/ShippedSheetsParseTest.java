@@ -92,6 +92,8 @@ public class ShippedSheetsParseTest {
         List<String> paths = new ArrayList<>(StyleSheet.DEFAULT.importedFiles());
         paths.add("crystalgui:ui/themes/base.css");
         paths.add("crystalgui:ui/themes/crystal-dark.css");
+        paths.add("crystalgui:ui/schemes/base.css");
+        paths.add("crystalgui:ui/schemes/islands-dark.css");
         paths.add("crystalgui:ui/styles/ore.css");
         paths.add("crystalgui:ui/styles/filetypes.css");
         paths.add("crystalgui:ui/styles/decorations.css");

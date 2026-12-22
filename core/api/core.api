@@ -16558,6 +16558,7 @@ com/crystalgui/style/variable/VariableTable
   method public get (Ljava/lang/String;)Ljava/lang/String;
   method public values ()Ljava/util/Map;
   method public,static of (Ljava/util/Map;)Lcom/crystalgui/style/variable/VariableTable;
+  method public,static of (Ljava/util/Map;Z)Lcom/crystalgui/style/variable/VariableTable;
 com/crystalgui/template/Bound
   access public,abstract,interface,annotation
   extends java/lang/Object

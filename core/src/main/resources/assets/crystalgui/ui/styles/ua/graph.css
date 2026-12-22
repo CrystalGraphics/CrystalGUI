@@ -4,18 +4,18 @@
  */
 
 :root {
-    --node-canvas: var(--graph-canvas, #202020);
-    --node-header: var(--graph-header, #393939);
-    --node-panel: var(--graph-panel, #2B2B2B);
-    --node-seam: var(--graph-seam, #232323);
-    --node-edge: var(--graph-edge, #1A1A1A);
+    --node-canvas: var(--graph-canvas);
+    --node-header: var(--graph-header);
+    --node-panel: var(--graph-panel);
+    --node-seam: var(--graph-seam);
+    --node-edge: var(--graph-edge);
 
     /* Not black: a line's weight is its contrast, and black on these greys reads twice as heavy. */
-    --node-hairline: var(--graph-hairline, #282828);
+    --node-hairline: var(--graph-hairline);
 
-    --node-field: var(--graph-field, #1E1E1E);
-    --node-text: var(--graph-text, #C4C4C4);
-    --node-text-bright: var(--graph-text-bright, #D4D4D4);
+    --node-field: var(--graph-field);
+    --node-text: var(--graph-text);
+    --node-text-bright: var(--graph-text-bright);
 }
 
 graphview {
@@ -37,60 +37,60 @@ graphnode {
 }
 
 graphnode:hover {
-    outline: 2px var(--graph-node-hover-ring, #327090) solid;
+    outline: 2px var(--graph-node-hover-ring) solid;
     outline-offset: 2px;
 }
 graphnode:checked {
-    outline: 4px var(--graph-selection-ring, #44C0FF) solid;
+    outline: 4px var(--graph-selection-ring) solid;
     outline-offset: 2px;
 }
 graphnode:checked:hover {
-    outline: 6px var(--graph-selection-ring, #44C0FF) solid;
+    outline: 6px var(--graph-selection-ring) solid;
     outline-offset: 2px;
 }
 
 graphnode > .__title-bar__ {
-    background: var(--graph-title-bg, #56565676);
+    background: var(--graph-title-bg);
     color: var(--node-text-bright);
     border-top-left-radius: 8px;
     border-top-right-radius: 8px;
 }
 graphnode .__title__ { font-size: 18px; }
-graphnode .__collapse__ { color: var(--graph-collapse-fg, #9A9A9A); opacity: 0; }
+graphnode .__collapse__ { color: var(--graph-collapse-fg); opacity: 0; }
 graphnode:hover .__collapse__ { opacity: 1; }
-graphnode .__collapse__:hover { color: var(--graph-collapse-hover-fg, #E0E0E0); }
+graphnode .__collapse__:hover { color: var(--graph-collapse-hover-fg); }
 
-graphnode .__inputs__ { background-color: var(--graph-inputs-bg, #53535376); }
-graphnode .__outputs__ { background-color: var(--graph-outputs-bg, #35353576); }
+graphnode .__inputs__ { background-color: var(--graph-inputs-bg); }
+graphnode .__outputs__ { background-color: var(--graph-outputs-bg); }
 
-graphnode .__ports__ { background-color: var(--graph-ports-bg, #26262676); }
+graphnode .__ports__ { background-color: var(--graph-ports-bg); }
 
-graphnode .__controls__ { background: var(--graph-ports-bg, #26262676); }
+graphnode .__controls__ { background: var(--graph-ports-bg); }
 graphnode .__control-row__ {
-    background: var(--graph-control-row-bg, #56565676);
-    color: var(--graph-control-fg, #B4B4B4);
+    background: var(--graph-control-row-bg);
+    color: var(--graph-control-fg);
 }
 
 graphnode .__preview__ {
-    background: var(--graph-preview-bg, #313131);
+    background: var(--graph-preview-bg);
     border-bottom-left-radius: 8px;
     border-bottom-right-radius: 8px;
 }
 
 graphview .__marquee__ {
-    background-color: var(--graph-marquee-bg, #2C79C433);
+    background-color: var(--graph-marquee-bg);
     border-width: 2px;
     border-style: solid;
-    border-color: var(--graph-marquee-border, #44C0FF);
+    border-color: var(--graph-marquee-border);
 }
 
 /* Read back by NodeWireLayer.selectedWireColor(): the wire follows the node's selection ring. */
 graphview .__wire-layer__ {
-    selection-color: var(--graph-selection-ring, #44C0FF);
+    selection-color: var(--graph-selection-ring);
 }
 
 nodeport { color: var(--node-text); }
-nodeport:hover .__label__ { color: var(--graph-port-label-hover-fg, #FFFFFF); }
+nodeport:hover .__label__ { color: var(--graph-port-label-hover-fg); }
 
 nodeport.type-dynamic .__dot__ { border-color: var(--graph-port-dynamic, #B4B4B4); }
 
@@ -110,7 +110,7 @@ nodeport.type-gradient .__dot__,
 nodeport.type-sampler .__dot__ { border-color: var(--graph-port-sampler, #C1C1C1); }
 
 nodeport .__dot__ {
-    background-color: var(--graph-dot-bg, #212121);
+    background-color: var(--graph-dot-bg);
     border-color: var(--graph-port-dynamic, #B4B4B4);
 }
 
@@ -164,7 +164,7 @@ graphview .__editor__ {
     padding-bottom: 4px;
     padding-left: 14px;
     padding-right: 34px;
-    background: var(--graph-inline-editor-bg, #56565676);
+    background: var(--graph-inline-editor-bg);
     border-width: 2px;
     border-style: solid;
     border-color: var(--node-edge);
@@ -191,7 +191,7 @@ graphview .__editor-dot-ring__ {
     height: 12px;
     min-height: 12px;
     border-radius: 6px;
-    background: var(--graph-editor-dot-ring-bg, #2B2B2B);
+    background: var(--graph-editor-dot-ring-bg);
     flex-direction: row;
     align-items: center;
     justify-content: center;
@@ -243,12 +243,12 @@ graphview .__editor__ .__color__ .__swatch__ {
 graphview .__editor__ .__color__ { width: 80px; }
 
 /* Only a graph's own pickers: a picker's popup stays its field's descendant. */
-graphview colorselector .__channel-row__ text { color: var(--colorpicker-channel-fg, #9A9A9A); }
-graphview colorselector .__hex-row__ text     { color: var(--colorpicker-channel-fg, #9A9A9A); }
+graphview colorselector .__channel-row__ text { color: var(--color-picker-channel-fg); }
+graphview colorselector .__hex-row__ text     { color: var(--color-picker-channel-fg); }
 
 graphview colorselector .__ring-handle__,
 graphview colorselector .__square-handle__{
-    outline: 2px var(--colorpicker-handle-shadow, #00000080) solid;
+    outline: 2px var(--color-picker-handle-shadow) solid;
     outline-offset: 0px;
 }
 
@@ -283,7 +283,7 @@ graphview colorselector .__channel-row__ slider::part(thumb) {
 graphnode.__property-node__ {
     flex-direction: row;
     align-items: center;
-    background: var(--graph-property-node-bg, #565656);
+    background: var(--graph-property-node-bg);
     border-radius: 26px;
     min-height: 52px;
     padding-left: 20px;
@@ -343,19 +343,19 @@ graphnode.__property-node__ nodeport {
 }
 
 graphnode.__property-node__.__property-linked__ {
-    outline: 4px var(--graph-exposed-ring, #7BD64B) solid;
+    outline: 4px var(--graph-exposed-ring) solid;
     outline-offset: 2px;
 }
 graphnode.__property-node__.__property-linked__:hover {
-    outline: 6px var(--graph-exposed-ring, #7BD64B) solid;
+    outline: 6px var(--graph-exposed-ring) solid;
     outline-offset: 2px;
 }
 graphnode.__property-node__.__property-linked__:checked {
-    outline: 4px var(--graph-selection-ring, #44C0FF) solid;
+    outline: 4px var(--graph-selection-ring) solid;
     outline-offset: 2px;
 }
 graphnode.__property-node__.__property-linked__:checked:hover {
-    outline: 6px var(--graph-selection-ring, #44C0FF) solid;
+    outline: 6px var(--graph-selection-ring) solid;
     outline-offset: 2px;
 }
 
@@ -365,7 +365,7 @@ graphnode.__property-node__ .__exposed-dot__ {
     min-width: 10px;
     flex-grow: 0;
     flex-shrink: 0;
-    background: var(--graph-exposed-dot, #7BD64B);
+    background: var(--graph-exposed-dot);
     border-radius: 6px;
 }
 
@@ -389,7 +389,7 @@ graphnode.__property-node__ .__exposed-dot__ {
     color: var(--node-text-bright);
 }
 .__blackboard__ .__titles__ > .__subtitle__ {
-    color: var(--blackboard-subtitle-fg, #676767);
+    color: var(--blackboard-subtitle-fg);
 }
 .__blackboard__ > .__head__ > .__add__ {
     color: var(--node-text-bright);
@@ -398,40 +398,40 @@ graphnode.__property-node__ .__exposed-dot__ {
     color: var(--node-text);
 }
 .__blackboard__ .__drop-line__ {
-    background-color: var(--blackboard-drop-line, #44C0FF);
+    background-color: var(--blackboard-drop-line);
 }
 .__blackboard__ .__category__ > .__name__ {
     color: var(--node-text-bright);
 }
 .__blackboard__ .__category__ > .__arrow__ {
-    color: var(--blackboard-arrow-fg, #676767);
+    color: var(--blackboard-arrow-fg);
 }
 .__blackboard__ .__category__:hover > .__name__,
 .__blackboard__ .__category__:hover > .__arrow__ {
-    color: var(--blackboard-arrow-hover-fg, #FFFFFF);
+    color: var(--blackboard-arrow-hover-fg);
 }
 .__property-pill__ > .__capsule__ {
     background: var(--node-header);
 }
 .__property-pill__ > .__capsule__:hover {
-    outline: 2px var(--graph-node-hover-ring, #327090) solid;
+    outline: 2px var(--graph-node-hover-ring) solid;
 }
 .__property-pill__.__selected__ > .__capsule__ {
-    outline: 4px var(--graph-selection-ring, #44C0FF) solid;
+    outline: 4px var(--graph-selection-ring) solid;
 }
 .__property-pill__.__selected__ > .__capsule__:hover {
-    outline: 6px var(--graph-selection-ring, #44C0FF) solid;
+    outline: 6px var(--graph-selection-ring) solid;
 }
 .__property-pill__ .__dot__ {
-    background: var(--graph-exposed-dot, #7BD64B);
+    background: var(--graph-exposed-dot);
 }
 .__property-pill__ .__name__ {
     color: var(--node-text-bright);
 }
 .__property-pill__ > .__type__ {
-    color: var(--blackboard-type-fg, #676767);
+    color: var(--blackboard-type-fg);
 }
 
 .__main-preview__ .__surface__ {
-    background: var(--preview-surface-bg, #1A1A1A);
+    background: var(--preview-surface-bg);
 }

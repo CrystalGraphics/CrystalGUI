@@ -3,25 +3,52 @@
  * @kind   dark
  * @author crystalgui
  *
- * VS Code's Dark+ syntax palette.
- * An editor scheme: the second, independent axis to the UI theme.
+ * VS Code's Dark+. Its background is never see-through: a light panel behind would hide its text.
+ * schemes/base.css has the rest: which colour follows which.
  */
 
 theme {
-    /* Opaque: a transparent paper is the panel's colour, which on a light theme hides this scheme's light ink. */
+    /* The page */
     --editor-bg: #191A1C;
     --editor-fg: #D4D4D4;
     --editor-caret: #FF0000;
     --editor-current-line: #1F2124;
     --editor-selection-bg: #2C5A8C;
-    --editor-gutter-bg: #191A1C;
-    --editor-gutter-edge: #2B2D30;
+    --editor-occurrence-bg: #3A3D41;
+    --editor-selection-occurrence-bg: #2E3236;
+    --find-match-bg: #C8873C;
+    --find-match-fg: #1B1B1B;
+    --search-excluded-fg: #7A7A7A;
+
+    /* Code */
+    --syntax-keyword: #569CD6;
+    --syntax-type: #4EC9A0;
+    --syntax-function: #DCDCAA;
+    --syntax-variable: #9CDCFE;
+    --syntax-string: #CE9178;
+    --syntax-string-escape: #D7BA7D;
+    --syntax-number: #B5CEA8;
+    --syntax-constant: #4FC1FF;
+    --syntax-comment: #6A9955;
+    --syntax-punctuation: #808080;
+    --syntax-bracket: #4EC9A0;
+    --syntax-attribute: #9CDCFE;
+    --syntax-error: #F44747;
+    --syntax-deprecated: #808080;
+    --syntax-unnecessary: #6A6A6A;
+    --syntax-captured-underline: #569CD6;
+    --syntax-reassigned-underline: #808080;
+
+    /* Keywords, and what reads as one */
+    --syntax-keyword-control: #C586C0;
+
+    /* The gutter and guides */
     --editor-line-number: #6B6E76;
     --editor-indent-guide: #2B2D30;
     --editor-indent-guide-active: #6E7A8A;
     --editor-whitespace: #454C57;
-    --editor-ruler: #2B2D30;
 
+    /* Folded code */
     --editor-fold: #4A515C;
     --editor-fold-active: #A9B2BF;
     --editor-fold-placeholder-bg: #2A303A;
@@ -29,85 +56,9 @@ theme {
     --editor-fold-placeholder-hover-bg: #3C4553;
     --editor-fold-placeholder-hover-fg: #DCE1E8;
 
+    /* The zoom indicator */
     --editor-zoom-bg: #2B303B;
     --editor-zoom-fg: #C8CDD4;
     --editor-zoom-link: #4A9EFF;
     --editor-zoom-link-pressed: #2F7FD8;
-
-    --find-match-bg: #C8873C;
-    --find-match-fg: #1B1B1B;
-    --search-excluded-fg: #7A7A7A;
-
-    --editor-occurrence-bg: #3A3D41;
-
-    --editor-selection-occurrence-bg: #2E3236;
-
-    --syntax-keyword: #569CD6;
-    --syntax-keyword-control: #C586C0;
-    --syntax-keyword-operator: #569CD6;
-    --syntax-type: #4EC9A0;
-    --syntax-type-parameter: #4EC9A0;
-
-    --syntax-type-interface: #4EC9A0;
-    --syntax-type-enum: #4EC9A0;
-    --syntax-type-enum-style: normal;
-    --syntax-type-builtin: #569CD6;
-    --syntax-type-qualifier: #569CD6;
-    --syntax-function: #DCDCAA;
-    --syntax-function-builtin: #DCDCAA;
-    --syntax-function-special: #DCDCAA;
-    --syntax-function-method: #DCDCAA;
-    --syntax-function-call: #DCDCAA;
-    --syntax-function-static: #DCDCAA;
-    --syntax-function-static-style: normal;
-    --syntax-string: #CE9178;
-    --syntax-string-escape: #D7BA7D;
-    --syntax-string-special: #D7BA7D;
-    --syntax-number: #B5CEA8;
-    --syntax-boolean: #569CD6;
-    --syntax-constant: #4FC1FF;
-    --syntax-constant-builtin: #569CD6;
-    --syntax-comment: #6A9955;
-    --syntax-comment-doc: #6A9955;
-    --syntax-doc-tag: #569CD6;
-    --syntax-doc-value: #9CDCFE;
-    --syntax-doc-markup: #569CD6;
-    --syntax-doc-tag-style: normal;
-    --syntax-doc-tag-weight: normal;
-    --syntax-doc-value-style: normal;
-    --syntax-variable: #9CDCFE;
-    --syntax-variable-builtin: #569CD6;
-    --syntax-variable-parameter: #9CDCFE;
-    --syntax-variable-member: #9CDCFE;
-    --syntax-variable-captured: #9CDCFE;
-    --syntax-captured-underline: #569CD6;
-    --syntax-reassigned-underline: #808080;
-    --syntax-parameter-reassigned-underline: #808080;
-    --syntax-property: #9CDCFE;
-    --syntax-attribute: #9CDCFE;
-    --syntax-tag: #569CD6;
-    --syntax-constructor: #4EC9A0;
-    --syntax-embedded: #D4D4D4;
-    --syntax-label: #C586C0;
-    --syntax-markup: #D4D4D4;
-
-    --syntax-module: #D4D4D4;
-    --syntax-error: #F44747;
-    --syntax-unresolved: #F44747;
-    --syntax-deprecated: #808080;
-    --syntax-operator: #D4D4D4;
-    --syntax-punctuation: #808080;
-    --syntax-punctuation-bracket: #808080;
-    --syntax-punctuation-delimiter: #808080;
-
-    --syntax-comment-style: normal;
-    --syntax-constant-style: normal;
-    --syntax-attribute-style: normal;
-    --syntax-keyword-weight: normal;
-    --syntax-constant-weight: normal;
-    --syntax-bracket-weight: normal;
-
-    --syntax-bracket: #4EC9A0;
-
-    --syntax-unnecessary: #6A6A6A;
 }

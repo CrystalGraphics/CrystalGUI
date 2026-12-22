@@ -31,42 +31,42 @@ vfxlab .lab-icon {
     min-height: 0px;
     padding: 10px;
     flex-shrink: 0;
-    border-radius: var(--radius-control, 8px);
+    border-radius: var(--radius-control);
     background: none;
-    color: var(--fg-secondary, #B4B8BF);
+    color: var(--fg-secondary);
     overlay-origin: content-box;
     overlay-size: contain;
 }
 
 vfxlab .lab-icon:hover {
     background: none;
-    background-color: var(--hover-bg, #FFFFFF14);
-    color: var(--fg, #FFFFFF);
+    background-color: var(--hover-bg);
+    color: var(--fg);
 }
 
 vfxlab .lab-icon:active {
     background: none;
-    background-color: var(--pressed-bg, #FFFFFF22);
+    background-color: var(--pressed-bg);
 }
 
 vfxlab .lab-icon.lab-on,
 vfxlab .lab-icon.lab-on:hover {
     background: none;
-    background-color: var(--accent-soft, #2E436E);
-    outline: 2px var(--accent, #3574F0) solid;
-    color: var(--fg, #FFFFFF);
+    background-color: var(--accent-soft);
+    outline: 2px var(--accent) solid;
+    color: var(--fg);
 }
 
 vfxlab .lab-play,
 vfxlab .lab-play:hover {
     overlay: icon("crystalgui:play");
-    color: var(--run-live-fg, #5FAD65);
+    color: var(--run-live-fg);
 }
 
 vfxlab .lab-stop,
 vfxlab .lab-stop:hover {
     overlay: icon("crystalgui:stop");
-    color: var(--error, #DB5C5C);
+    color: var(--error);
 }
 
 vfxlab .lab-pause { overlay: icon("crystalgui:pause"); }
@@ -82,7 +82,7 @@ vfxlab .lab-separator {
     flex-shrink: 0;
     margin-left: 10px;
     margin-right: 10px;
-    background-color: var(--statusbar-sep, #3C3F41);
+    background-color: var(--status-bar-sep);
 }
 
 vfxlab .lab-speed {
@@ -96,7 +96,7 @@ vfxlab .lab-speed {
 
 vfxlab .lab-speed .__label__ {
     margin-right: 12px;
-    color: var(--fg-secondary, #9DA0A8);
+    color: var(--fg-secondary);
     white-space: nowrap;
     font-size: 22px;
 }
@@ -114,7 +114,7 @@ vfxlab .lab-rule {
     width: 100%;
     height: 2px;
     flex-shrink: 0;
-    background-color: var(--statusbar-sep, #3C3F41);
+    background-color: var(--status-bar-sep);
 }
 
 vfxlab .lab-panes {
@@ -128,7 +128,7 @@ vfxlab .lab-effects,
 vfxlab .lab-inspector {
     width: 100%;
     height: 100%;
-    background-color: var(--panel-bg, #2B2D30);
+    background-color: var(--panel-bg);
 }
 
 vfxlab .lab-effects {
@@ -144,9 +144,9 @@ vfxlab .lab-effects searchfield {
     flex-shrink: 0;
     gap: 8px;
     padding-left: 12px;
-    border-radius: var(--radius-control, 8px);
-    background-color: var(--surface-base, #1E1F22);
-    outline: 2px var(--button-border, #FFFFFF24) solid;
+    border-radius: var(--radius-control);
+    background-color: var(--surface-base);
+    outline: 2px var(--button-border) solid;
     font-size: 22px;
 }
 
@@ -167,34 +167,34 @@ vfxlab .lab-tree-row {
     flex-direction: row;
     align-items: center;
     gap: 4px;
-    border-radius: var(--radius-control, 8px);
-    color: var(--tree-fg, #DFE1E5);
+    border-radius: var(--radius-control);
+    color: var(--tree-fg);
     font-size: 22px;
 }
 
 vfxlab .lab-tree-row.lab-category {
-    color: var(--fg-secondary, #9DA0A8);
+    color: var(--fg-secondary);
 }
 
 vfxlab .lab-tree-row:hover {
-    background-color: var(--list-hover-bg, #FFFFFF10);
+    background-color: var(--list-hover-bg);
 }
 
 vfxlab .lab-tree-row.__selected__,
 vfxlab .lab-tree-row.__selected__:hover {
-    background-color: var(--accent, #3574F0);
-    color: var(--fg, #FFFFFF);
+    background-color: var(--accent);
+    color: var(--fg);
 }
 
 vfxlab .lab-tree-row .__twisty__ {
     width: 24px;
     height: 24px;
     flex-shrink: 0;
-    color: var(--tree-twisty-fg, #A8ADB5);
+    color: var(--tree-twisty-fg);
 }
 
 vfxlab .lab-tree-row .__twisty__:hover {
-    color: var(--tree-twisty-hover-fg, #FFFFFF);
+    color: var(--tree-twisty-hover-fg);
 }
 
 vfxlab .lab-tree-row.__collapsed__ .__twisty__ {
@@ -228,7 +228,7 @@ vfxlab .lab-hint {
     position: absolute;
     right: 16px;
     bottom: 12px;
-    color: var(--fg-secondary, #FFFFFF99);
+    color: var(--fg-secondary);
     white-space: nowrap;
     font-size: 20px;
 }
@@ -237,7 +237,7 @@ vfxlab .lab-stats {
     position: absolute;
     left: 16px;
     top: 12px;
-    color: var(--fg, #FFFFFF);
+    color: var(--fg);
     white-space: nowrap;
     font-size: 22px;
 }
@@ -250,7 +250,7 @@ vfxlab .lab-side {
 }
 
 vfxlab .lab-side .__panes__ {
-    background-color: var(--panel-bg, #2B2D30);
+    background-color: var(--panel-bg);
 }
 
 vfxlab .lab-head {
@@ -274,12 +274,12 @@ vfxlab .lab-reset-all {
 }
 
 vfxlab .lab-title {
-    color: var(--fg, #FFFFFF);
+    color: var(--fg);
     font-size: 26px;
 }
 
 vfxlab .lab-id {
-    color: var(--fg-hint, #7A7E85);
+    color: var(--fg-hint);
     font-size: 20px;
 }
 
@@ -302,11 +302,11 @@ vfxlab .lab-reset {
     margin-left: 8px;
     margin-right: 8px;
     overlay: shape("arrow-left");
-    color: var(--accent, #3574F0);
+    color: var(--accent);
 }
 
 vfxlab .lab-reset:hover {
-    color: var(--fg, #FFFFFF);
+    color: var(--fg);
 }
 
 vfxlab .lab-status {
@@ -318,8 +318,8 @@ vfxlab .lab-status {
     flex-shrink: 0;
     padding-left: 20px;
     padding-right: 20px;
-    background-color: var(--statusbar-bg, #2B2B2B);
-    color: var(--statusbar-item-fg, #C9CCD1);
+    background-color: var(--status-bar-bg);
+    color: var(--status-bar-item-fg);
     white-space: nowrap;
     font-size: 22px;
 }
@@ -329,28 +329,28 @@ vfxlab .lab-state-dot {
     height: 14px;
     flex-shrink: 0;
     border-radius: 8px;
-    background-color: var(--statusbar-item-dim-fg, #6F737A);
+    background-color: var(--status-bar-item-dim-fg);
 }
 
 vfxlab .lab-state-dot.lab-live {
-    background-color: var(--run-live-fg, #5FAD65);
+    background-color: var(--run-live-fg);
 }
 
 vfxlab .lab-state-dot.lab-held {
-    background-color: var(--statusbar-warning-fg, #E0A84E);
+    background-color: var(--status-bar-warning-fg);
 }
 
 vfxlab .lab-status-sep {
     width: 2px;
     height: 24px;
     flex-shrink: 0;
-    background-color: var(--statusbar-sep, #3C3F41);
+    background-color: var(--status-bar-sep);
 }
 
 vfxlab .lab-message {
-    color: var(--fg, #FFFFFF);
+    color: var(--fg);
 }
 
 vfxlab .lab-status-effect {
-    color: var(--statusbar-item-dim-fg, #9DA0A8);
+    color: var(--status-bar-item-dim-fg);
 }
