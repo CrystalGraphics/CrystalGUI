@@ -109,6 +109,25 @@ further down: each one makes the next person need a stronger one.
 | gaps and padding | 2, 4, 6, 8, 12, 16, 20, 24 or 32px. If only 13px lines up, something else is off by one |
 | movement | `transition: opacity var(--motion-fade-fast)`, never a time of your own |
 
+## Icons
+
+`overlay: icon("crystalgui:actions/delete")` draws `icons/actions/delete.svg`.
+
+**Look before you add one.** The folder is the meaning: `actions/` what a button does, `status/` how something is, `files/`,
+`symbols/`, `elements/` and `meshes/` what a row stands for, then `panels/`, `window/`, `apps/` and `emoji/`.
+
+**To add one:**
+
+1. Take IntelliJ's own drawing if it has one, from `platform/icons/src/expui/` in `JetBrains/intellij-community`, and keep its
+   notice. If not, draw it in a 16-unit box, with 1-unit lines and round ends.
+2. Name it for what it means, in lowercase with hyphens: `quick-fix`, not `bulb`. An element's icon is its type: `tabview`.
+3. Write `currentColor` for every colour that means nothing, and set `color` where it's used. It gets no `_dark` file.
+4. If its colour does mean something, such as a red stop, keep it, and add a `_dark` file only if dark themes need other
+   colours.
+5. If the file has no JetBrains notice inside, add it to `icons/ATTRIBUTION.md`.
+
+`IconLibraryTest` fails for an icon that nothing uses, a name with no file, and most of the rules above.
+
 ## Comments
 
 **The header is the file's map**, so change it in the same edit as the rules: what the file styles, its pieces as a tree

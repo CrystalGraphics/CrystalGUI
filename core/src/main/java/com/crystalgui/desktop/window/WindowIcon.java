@@ -28,7 +28,7 @@ import java.util.Objects;
  *
  * <p>Every OS taskbar is carried by its icons, and every one of them can be because each application
  * ships a filled, branded, coloured mark drawn for exactly that size. What this engine has is a handful
- * of Feather <em>chrome marks</em> — stroked outlines in {@code currentColor}, drawn for a button face.
+ * of <em>chrome marks</em> — stroked outlines in {@code currentColor}, drawn for a button face.
  * Put those in a strip as they are and three windows read as three copies of {@code <>}: an outline is
  * a mark <em>on</em> something, never a thing in its own right. So the slot gives it the something —
  * a filled rounded square with the glyph knocked out in the on-accent colour — which is how VS Code's,

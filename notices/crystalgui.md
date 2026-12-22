@@ -14,8 +14,8 @@ The repository-level index, with the full reasoning behind each entry, is
 |---|---|---|---|
 | **Taffy** (`taffy-java`) | `com/crystalgui/shadow/dev/vfyjxf/taffy/` | MIT — © 2026 vfyjxf | Vendored, **modified**, relocated. Statement of changes: `taffy/MODIFICATIONS.md` |
 | **IntelliJ diff/merge algorithms** | `com/crystalgui/text/diff/` | Apache 2.0 — © 2000–2024 JetBrains s.r.o. | **Ported source, modified.** Each class names its upstream file and its modifications in its own javadoc, per § 4(b) |
-| **IntelliJ Platform icons** | `assets/crystalgui/ui/icons/files/` | Apache 2.0 — © 2000–2021 JetBrains s.r.o. | Verbatim. See `assets/crystalgui/ui/icons/ATTRIBUTION.md`, which ships beside them |
-| **Feather icons** | `assets/crystalgui/ui/icons/` | MIT — © 2013–2023 Cole Bemis | Verbatim |
+| **IntelliJ Platform icons** | `assets/crystalgui/ui/icons/` | Apache 2.0 — © 2000–2026 JetBrains s.r.o. and contributors | Most of the icons, some **modified**. See `assets/crystalgui/ui/icons/ATTRIBUTION.md`, which ships beside them |
+| **Feather icons** | `assets/crystalgui/ui/icons/` | MIT — © 2013–2023 Cole Bemis | `actions/center` and `panels/profiler`, **modified** (scaled) |
 | **JetBrains Mono** | `assets/crystalgui/ui/fonts/JetBrainsMono.ttf`, `JetBrainsMono-Italic.ttf` | SIL OFL 1.1 | JetBrains' variable fonts (`JetBrainsMono[wght].ttf`, `JetBrainsMono-Italic[wght].ttf` upstream), verbatim, renamed |
 | **IBM Plex Sans** | `assets/crystalgui/ui/fonts/IBMPlexSans.ttf`, `IBMPlexSans-Italic.ttf` | SIL OFL 1.1 — © 2017 IBM Corp., Reserved Font Name "Plex" | IBM's variable fonts (`IBM Plex Sans Var-Roman.ttf`, `Var-Italic.ttf` upstream), verbatim, renamed. Licence: `IBMPlexSans-OFL.txt`, beside it |
 | **GrapesJS** sorter | `com/crystalgui/widget/dnd/SortPlacement`, `com/crystalgui/widget/surface/EdgePan`, `com/crystalgui/app/uibuilder/canvas/DropResolver`, `com/crystalgui/app/uibuilder/document/{TreeDropRules,TreeMoves}` | BSD-3-Clause — © 2017–current Artur Arseniev | **Ported source, modified.** Licence below |
