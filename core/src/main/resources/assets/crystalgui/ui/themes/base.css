@@ -781,6 +781,23 @@ theme {
     --profiler-row-selected-bg: var(--selection-bg);
     --profiler-untracked-fg: var(--warning-icon);
 
+    /* The Game Gallery */
+    --gallery-brand-start: #2FB36F;
+    --gallery-brand-end: #1C6FBF;
+    --gallery-chip-bg: light-dark(#0000000F, #FFFFFF14);
+    --gallery-chip-code-bg: light-dark(#3574F024, #3574F02E);
+    --gallery-chip-soon-bg: light-dark(#0000000A, #FFFFFF0D);
+    --gallery-summary-bg: light-dark(#0000000F, #00000040);
+    --gallery-cell-pair-bg: light-dark(#3574F014, #3574F01A);
+    --gallery-pass-bg: light-dark(#3C852726, #5FAD6526);
+    --gallery-fail-bg: light-dark(#E5576526, #F14C4C26);
+    --gallery-not-run-bg: light-dark(#0000000A, #FFFFFF0F);
+    --gallery-hero-start: light-dark(#DCE6FA, #2A3A5E);
+    --gallery-hero-end: light-dark(#F7F8FA, #1E1F22);
+    --gallery-code-fg: light-dark(#2D5BC4, #B8C9F5);
+    --gallery-stage-top: light-dark(#F2F3F5, #1A1C20);
+    --gallery-slot-edge: light-dark(#D3D5DB, #2F3237);
+
     /* The sample reports */
     --sample-block-bg: var(--surface-editor);
     --sample-block-border: var(--border-strong);

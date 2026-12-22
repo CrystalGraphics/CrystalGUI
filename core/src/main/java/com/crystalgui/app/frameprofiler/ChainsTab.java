@@ -38,14 +38,13 @@ public class ChainsTab extends UIElement {
 
     public static final Name NAME = Name.of("chainstab");
 
-    public static final String ROW_CLASS = "__chain-row__";
-    public static final String NAME_CLASS = "__chain-name__";
-    public static final String FIGURE_CLASS = "__chain-figure__";
-    public static final String WAIT_CLASS = "__wait__";
-    public static final String STALL_CLASS = "__stall__";
-    public static final String TWISTY_CLASS = "__twisty__";
-    public static final String HEADING_CLASS = "__chain-heading__";
-    public static final String EMPTY_CLASS = "__empty__";
+    public static final String ROW_CLASS = "chain-row";
+    public static final String NAME_CLASS = "chain-name";
+    public static final String FIGURE_CLASS = "chain-figure";
+    public static final String WAIT_STATE = "wait";
+    public static final String STALL_STATE = "stall";
+    public static final String HEADING_CLASS = "chain-heading";
+    public static final String EMPTY_CLASS = "chains-empty";
 
     /** A wait worth a row: at least a millisecond, and a tenth of its parent. */
     private static final long WAIT_FLOOR_NANOS = 1_000_000L;
@@ -263,7 +262,7 @@ public class ChainsTab extends UIElement {
             UIElement row = new UIElement();
             row.addClass(ROW_CLASS);
             UIElement twisty = new UIElement();
-            twisty.addClass(TWISTY_CLASS);
+            twisty.addClass(TreeView.TWISTY_CLASS);
             twisty.onMouseDown.attachListener((element, event) -> {
                 int index = tree.indexOfRowElement(row);
                 TreeRow<Step> at = index < 0 ? null : tree.rowAt(index);
@@ -292,19 +291,13 @@ public class ChainsTab extends UIElement {
             set(parts.get(1), item.isWait() ? "— waited —" : item.name);
             set(parts.get(2), row.depth() == 0 ? "" : "+" + millis(item.offset));
             set(parts.get(3), item.open ? millis(item.durationNanos()) + " (open)" : millis(item.durationNanos()));
-            toggle(template, WAIT_CLASS, item.isWait());
-            toggle(template, STALL_CLASS, item.stall);
+            template.setState(WAIT_STATE, item.isWait());
+            template.setState(STALL_STATE, item.stall);
         }
 
         private void set(UIElement part, String text) {
             UIText label = (UIText) part;
             if (!Objects.equals(label.getText(), text)) label.setText(text);
-        }
-
-        private void toggle(UIElement element, String name, boolean on) {
-            if (on == element.hasClass(name)) return;
-            if (on) element.addClass(name);
-            else element.removeClass(name);
         }
 
         @Override

@@ -56,17 +56,16 @@ public class AnimationsTab extends UIElement {
 
     public static final Name NAME = Name.of("animationstab");
 
-    public static final String TOOLBAR_CLASS = "__anim-toolbar__";
-    public static final String TARGETS_CLASS = "__anim-targets__";
-    public static final String SPEED_CLASS = "__anim-speed__";
-    public static final String CHOSEN_CLASS = "__anim-chosen__";
-    public static final String COUNT_CLASS = "__anim-count__";
-    public static final String ROW_CLASS = "__anim__";
-    public static final String HEAD_CLASS = "__anim-head__";
-    public static final String NAME_CLASS = "__anim-name__";
-    public static final String META_CLASS = "__anim-meta__";
-    public static final String CARRY_CLASS = "__anim-carry__";
-    public static final String EMPTY_CLASS = "__empty__";
+    public static final String TOOLBAR_CLASS = "animation-toolbar";
+    public static final String TARGETS_CLASS = "animation-targets";
+    public static final String CHOSEN_STATE = "chosen";
+    public static final String COUNT_CLASS = "animation-count";
+    public static final String ROW_CLASS = "animation-row";
+    public static final String HEAD_CLASS = "animation-head";
+    public static final String NAME_CLASS = "animation-name";
+    public static final String META_CLASS = "animation-meta";
+    public static final String CARRY_CLASS = "animation-carried";
+    public static final String EMPTY_CLASS = "animations-empty";
 
     /** DevTools' three speeds. */
     private static final double[] SPEEDS = {1, 0.25, 0.1};
@@ -109,7 +108,6 @@ public class AnimationsTab extends UIElement {
         toolbar.append(pause);
         for (double speed : SPEEDS) {
             Button button = new Button(Math.round(speed * 100) + "%");
-            button.addClass(SPEED_CLASS);
             button.onPressed.connect(() -> setSpeed(speed));
             speeds.add(button);
             toolbar.append(button);
@@ -249,7 +247,7 @@ public class AnimationsTab extends UIElement {
         List<Button> buttons = targetButtons();
         UIDocument showing = chosen();
         for (int i = 0; i < buttons.size(); i++) {
-            buttons.get(i).toggleClass(CHOSEN_CLASS, targets.get(i).document() == showing);
+            buttons.get(i).setState(CHOSEN_STATE, targets.get(i).document() == showing);
         }
         targetBar.setDisplayed(targets.size() > 1);
     }
@@ -296,7 +294,7 @@ public class AnimationsTab extends UIElement {
     private void show(Snapshot snapshot) {
         if (snapshot.document() != chosen()) return;
         pause.setText(snapshot.paused() ? "Play all" : "Pause all");
-        for (int i = 0; i < SPEEDS.length; i++) speeds.get(i).toggleClass(CHOSEN_CLASS, snapshot.rate() == SPEEDS[i]);
+        for (int i = 0; i < SPEEDS.length; i++) speeds.get(i).setState(CHOSEN_STATE, snapshot.rate() == SPEEDS[i]);
         Map<Animation, Entry> now = new IdentityHashMap<>();
         for (Entry entry : snapshot.entries()) now.put(entry.key(), entry);
         rows.entrySet().removeIf(each -> {

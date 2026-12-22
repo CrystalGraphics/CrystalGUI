@@ -65,8 +65,7 @@ public class StyleGovernanceTest {
             // `--frame-stats-`: a debug readout drawn on its own dark plate, so green/amber/red and the
             // plate they sit on are palette constants rather than shades of any theme's surface -- a
             // light theme inheriting these is the correct outcome, not an oversight.
-            // `--gallery-brand-`: the Game Gallery's mark, an emerald-to-blue gradient that is the same on every theme.
-            List.of("--filetype-", "--frame-stats-", "--gallery-brand-");
+            List.of("--filetype-", "--frame-stats-");
     private static final Set<String> FALLBACK_ONLY_EXACT = Set.of(
             "--decoration-added", "--decoration-renamed", "--decoration-untracked",
             "--decoration-deleted", "--decoration-conflict",

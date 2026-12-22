@@ -40,7 +40,7 @@ public final class GalleryPanel extends UIElement {
 
     private final TabView tabs = new TabView();
     private final Map<GalleryRoute, Tab> pages = new LinkedHashMap<>();
-    private final UIText running = GalleryKit.text("", "gg-running");
+    private final UIText running = GalleryKit.text("", "gallery-running");
     private final Button runButton = new Button("Run all checks");
     @Nullable
     private GalleryChecks.Runner run;
@@ -50,11 +50,11 @@ public final class GalleryPanel extends UIElement {
         this.gallery = gallery;
         gallery.registerOnce();
 
-        tabs.addClass("gg-tabs");
+        tabs.addClass("gallery-rail");
         tabs.setTabSide(TabView.TabSide.LEFT);
         tabs.header().append(brand(gallery));
         for (String section : gallery.sections()) {
-            tabs.addHeading(section).addClass("gg-nav-group");
+            tabs.addHeading(section).addClass("gallery-nav-group");
             for (GalleryRoute page : gallery.pages()) if (page.section().equals(section)) navItem(page);
         }
         tabs.footer().append(foot());
@@ -79,37 +79,37 @@ public final class GalleryPanel extends UIElement {
     // A tile drawn by Minecraft, and the gallery's name
     private static UIElement brand(Gallery gallery) {
         PictureView mark = new PictureView(CgItemIcons.of(CgItemStack.of(gallery.icon(), 1)));
-        mark.addClass("gg-brand-icon");
-        UIElement logo = GalleryKit.element("gg-brand-logo");
+        mark.addClass("gallery-brand-icon");
+        UIElement logo = GalleryKit.element("gallery-brand-logo");
         logo.append(mark);
-        UIElement words = GalleryKit.element("gg-brand-words");
-        words.append(GalleryKit.text(gallery.title(), "gg-brand-title"), GalleryKit.text(gallery.subtitle(), "gg-brand-sub"));
-        return GalleryKit.row("gg-brand", logo, words);
+        UIElement words = GalleryKit.element("gallery-brand-words");
+        words.append(GalleryKit.text(gallery.title(), "gallery-brand-title"), GalleryKit.text(gallery.subtitle(), "gallery-brand-sub"));
+        return GalleryKit.row("gallery-brand", logo, words);
     }
 
     // A built page is a tab: its icon drawn by Minecraft, its title, its checks' dot. One not built is a row saying "Soon"
     private void navItem(GalleryRoute page) {
         PictureView icon = new PictureView(CgItemIcons.of(CgItemStack.of(page.icon(), 1)));
-        icon.addClass("gg-nav-icon");
+        icon.addClass("gallery-nav-icon");
         if (page.built()) {
             Tab tab = tabs.addTab(page.title());
-            tab.addClass("gg-nav-item");
+            tab.addClass("gallery-nav-item");
             tab.setPreIcon(icon);
             tab.setPostIcon(new GalleryKit.CheckSummary(page, false));
             pages.put(page, tab);
             return;
         }
-        UIElement soon = GalleryKit.element("gg-nav-item");
-        soon.addClass("gg-soon");
-        soon.append(icon, GalleryKit.text(page.title(), "gg-nav-title"), GalleryKit.chip("Soon", "gg-chip-soon"));
+        UIElement soon = GalleryKit.element("gallery-nav-item");
+        soon.addClass("gallery-soon");
+        soon.append(icon, GalleryKit.text(page.title(), "gallery-nav-title"), GalleryKit.chip("Soon", "gallery-chip-soon"));
         tabs.rail().append(soon);
     }
 
     // Run all checks, and which one is running
     private UIElement foot() {
-        runButton.addClass("gg-run");
+        runButton.addClass("gallery-run");
         runButton.onPressed.connect(this::runChecks);
-        UIElement foot = GalleryKit.element("gg-sidebar-foot");
+        UIElement foot = GalleryKit.element("gallery-sidebar-foot");
         foot.append(runButton, running);
         return foot;
     }
@@ -120,7 +120,7 @@ public final class GalleryPanel extends UIElement {
         UIElement built = page == gallery.checks() ? new ChecksPage(gallery) : gallery.build().apply(page);
         if (built == null) return;
         ScrollerView scroll = new ScrollerView();
-        scroll.addClass("gg-scroll");
+        scroll.addClass("gallery-scroll");
         scroll.append(built);
         tab.content().append(scroll);
     }
@@ -179,7 +179,7 @@ public final class GalleryPanel extends UIElement {
     // Scrolls the shown page's first stage into view; false until it has a box
     private boolean reveal() {
         Tab tab = tabs.getSelectedTab();
-        UIElement stage = tab == null ? null : tab.content().querySelector(".gg-stage");
+        UIElement stage = tab == null ? null : tab.content().querySelector(".gallery-stage");
         if (stage == null) return true;
         if (stage.box() == null) return false;
         // The page's scroller, and the window's viewport where the page is wider than the window

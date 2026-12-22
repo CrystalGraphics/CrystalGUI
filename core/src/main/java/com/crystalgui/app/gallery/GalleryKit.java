@@ -13,7 +13,7 @@ import com.crystalgui.widget.text.UIText;
  * <pre>{@code
  * append(GalleryKit.header(GalleryPage.ITEMS));
  * UIElement card = GalleryKit.card("Animated", "Drawn again only while they move");
- * card.append(GalleryKit.row("gg-tiles", GalleryKit.tile(view, "Glint")));
+ * card.append(GalleryKit.row("gallery-tiles", GalleryKit.tile(view, "Glint")));
  * append(card);
  * }</pre>
  */
@@ -24,21 +24,21 @@ public final class GalleryKit {
 
     /** The page's header: its title, what it shows, the API it uses, and how its checks stand. */
     public static UIElement header(GalleryRoute page) {
-        UIElement heading = element("gg-heading");
-        heading.append(text(page.title(), "gg-heading-title"), new CheckSummary(page, true));
-        UIElement apis = element("gg-chips");
-        for (String api : page.apis()) apis.append(chip(api, "gg-chip-code"));
-        UIElement header = element("gg-header");
-        header.append(heading, text(page.lead(), "gg-heading-lead"), apis);
+        UIElement heading = element("gallery-heading");
+        heading.append(text(page.title(), "gallery-heading-title"), new CheckSummary(page, true));
+        UIElement apis = element("gallery-chips");
+        for (String api : page.apis()) apis.append(chip(api, "gallery-chip-code"));
+        UIElement header = element("gallery-header");
+        header.append(heading, text(page.lead(), "gallery-heading-lead"), apis);
         return header;
     }
 
     /** A card with a title and an optional line under it; the caller appends its content. */
     public static UIElement card(String title, @Nullable String subtitle) {
-        UIElement card = element("gg-card");
-        UIElement head = element("gg-card-head");
-        head.append(text(title, "gg-card-title"));
-        if (subtitle != null) head.append(text(subtitle, "gg-card-sub"));
+        UIElement card = element("gallery-card");
+        UIElement head = element("gallery-card-head");
+        head.append(text(title, "gallery-card-title"));
+        if (subtitle != null) head.append(text(subtitle, "gallery-card-sub"));
         card.append(head);
         return card;
     }
@@ -51,7 +51,7 @@ public final class GalleryKit {
     /** {@code content} on a stage, captioned, with a second line naming what it is. */
     public static UIElement tile(UIElement content, String caption, String detail) {
         UIElement tile = tile(content, caption, false);
-        tile.append(text(detail, "gg-tile-detail"));
+        tile.append(text(detail, "gallery-tile-detail"));
         return tile;
     }
 
@@ -59,21 +59,21 @@ public final class GalleryKit {
      * frames itself (an entity, a block), clipped by the stage and nothing inside it. */
     public static UIElement fullTile(UIElement content, String caption, String detail) {
         UIElement tile = tile(content, caption, true);
-        tile.append(text(detail, "gg-tile-detail"));
+        tile.append(text(detail, "gallery-tile-detail"));
         return tile;
     }
 
     private static UIElement tile(UIElement content, String caption, boolean full) {
-        UIElement stage = element("gg-stage");
-        if (full) stage.addClass("gg-stage-full");
+        UIElement stage = element("gallery-stage");
+        if (full) stage.addClass("gallery-stage-full");
         stage.append(content);
-        UIElement tile = element("gg-tile");
-        tile.append(stage, text(caption, "gg-tile-caption"));
+        UIElement tile = element("gallery-tile");
+        tile.append(stage, text(caption, "gallery-tile-caption"));
         return tile;
     }
 
     public static UIElement chip(String label, String... classes) {
-        UIText chip = text(label, "gg-chip");
+        UIText chip = text(label, "gallery-chip");
         for (String c : classes) chip.addClass(c);
         return chip;
     }
@@ -105,10 +105,10 @@ public final class GalleryKit {
 
         public CheckSummary(GalleryRoute page, boolean words) {
             this.page = page;
-            addClass("gg-summary");
-            append(element("gg-summary-dot"));
+            addClass("gallery-summary");
+            append(element("gallery-summary-dot"));
             if (words) append(label);
-            else addClass("gg-summary-compact");
+            else addClass("gallery-summary-compact");
             onConnected(() -> {
                 UIDocument d = document();
                 if (d != null) d.scheduler().every(this, dt -> {
@@ -131,8 +131,10 @@ public final class GalleryKit {
                     case SKIPPED -> skipped++;
                 }
             }
-            String state = failed > 0 ? "gg-fail" : passed + skipped == total && total > 0 ? "gg-pass" : "gg-not-run";
-            for (String c : new String[] {"gg-fail", "gg-pass", "gg-not-run"}) toggleClass(c, c.equals(state));
+            boolean allPass = failed == 0 && total > 0 && passed + skipped == total;
+            setState("fail", failed > 0);
+            setState("pass", allPass);
+            setState("not-run", failed == 0 && !allPass);
             setDisplayed(total > 0);
             if (failed > 0) label.setText(failed + " of " + total + " checks failing");
             else if (passed + skipped == 0) label.setText(total + (total == 1 ? " check" : " checks") + ", not run");

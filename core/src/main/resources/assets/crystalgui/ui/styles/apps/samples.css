@@ -1,79 +1,64 @@
-.__sample-block__ {
-    border-width: 2px;
-    border-style: solid;
+/* Widget samples: what the Widget Gallery and the UI Builder's library draw around a widget to show it. */
+
+.sample-block {
+    border: var(--border-width) solid var(--sample-block-border);
     border-radius: 4px;
-    border-color: var(--sample-block-border);
-    background-color: var(--sample-block-bg);
+    background: var(--sample-block-bg);
 }
 
-canvasview.__sample-canvas__ {
-    background: grid(10, var(--divider));
+/* The page behind the front one in a stack */
+.sample-block.sample-back-page { opacity: 0.55; }
+
+/* A line of text, as a bar */
+.sample-line {
+    border-radius: 2px;
+    background: var(--sample-line-fg);
 }
 
-.__sample-title__ {
-    font-weight: bold;
-}
+.sample-title { font-weight: bold; }
+.sample-canvas { background: grid(10, var(--divider)); }
+.sample-field { outline: var(--border-width) solid var(--search-field-border); }
 
-textfield.__sample-field__ {
-    outline-width: 2px;
-    outline-style: solid;
-    outline-color: var(--search-field-border);
-}
+/* A form narrow enough for a card */
+.sample-form configurator > .config-label,
+configurator.sample-form > .config-label { flex-basis: 60px; }
 
-.__sample-form__ .__configurator__ > .__label__,
-.__configurator__.__sample-form__ > .__label__ {
-    flex-basis: 60px;
-}
+.sample-form configurator > .config-value > :state(config-control),
+configurator.sample-form > .config-value > :state(config-control) { min-width: 0; }
 
-.__sample-form__ .__configurator__ > .__inline__ > .__config-control__,
-.__configurator__.__sample-form__ > .__inline__ > .__config-control__ {
-    min-width: 0;
-}
-
-.__sample-twisty__ {
+.sample-twisty {
     width: 18px;
     height: 18px;
     flex-shrink: 0;
     margin-right: 4px;
     color: var(--tree-twisty-fg);
+
+    :state(collapsed) & { overlay: shape("chevron-right"); }
+    :state(expanded) & { overlay: shape("chevron-down"); }
 }
 
-.__collapsed__ .__sample-twisty__ {
-    overlay: shape("chevron-right");
-}
+/* ── A popover, and its point ────────────────────────────────────────────────────────────────────────────────────── */
 
-.__expanded__ .__sample-twisty__ {
-    overlay: shape("chevron-down");
-}
-
-.__sample-block__.__sample-back-page__ {
-    opacity: 0.55;
-}
-
-popover.__sample-popover__ {
-    padding: 10px 12px 12px 12px;
+.sample-popover {
     gap: 6px;
+    padding: 10px 12px 12px;
 }
 
-/* No negative margin: the card would measure the sample shorter than it draws. */
-.__sample-notch__ {
+/* With no negative margin: the card would measure the sample as shorter than it's drawn */
+.sample-notch {
     width: 18px;
     height: 10px;
     margin-top: 4px;
 }
 
-.__sample-notch-tip__ {
+/* A square on its corner. The popover covers its lower half */
+.sample-notch-tip {
     position: absolute;
-    left: 0;
     top: 2px;
+    left: 0;
     width: 18px;
     height: 18px;
-    transform: rotate(45deg);
+    outline: var(--border-width) solid var(--menu-border);
     background: var(--menu-bg);
-    outline: 2px var(--menu-border) solid;
-}
-
-.__sample-line__ {
-    border-radius: 2px;
-    background-color: var(--sample-line-fg);
+    transform: rotate(45deg);
 }

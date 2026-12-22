@@ -1,354 +1,328 @@
+/* VFX Lab: plays an effect, and changes what it's made of while it plays.
+ *
+ *   vfxlab
+ *     .lab-toolbar
+ *       .lab-icon              a button that's only its icon, :state(on): .lab-play .lab-pause .lab-stop ...
+ *       .lab-speed             a labelled number or choice
+ *       .lab-separator  .lab-slack
+ *     .lab-rule                the line under the toolbar and over the status bar
+ *     .lab-panes
+ *       .lab-effects           a search field over .lab-tree
+ *         .lab-tree-row        :state(category)
+ *       .lab-viewport          a sceneview, with .lab-stats and .lab-hint over it
+ *       .lab-side
+ *         .lab-inspector       .lab-head (.lab-names, .lab-reset-all), then .lab-params
+ *     .lab-status
+ *       .lab-state-dot         :state(playing), :state(paused)
+ */
+
 vfxlab {
-    flex-direction: column;
     width: 100%;
     height: 100%;
-    font-size: 22px;
+    flex-direction: column;
+    font-size: var(--font-size-title);
 }
 
-vfxlab .lab-toolbar {
-    overflow: hidden;
+/* ── Toolbar ─────────────────────────────────────────────────────────────────────────────────────────────────────── */
+
+.lab-toolbar {
+    width: 100%;
+    min-width: 0;
+    height: 68px;
     flex-direction: row;
+    flex-shrink: 0;
     align-items: center;
     gap: 4px;
-    width: 100%;
-    min-width: 0px;
-    height: 68px;
-    flex-shrink: 0;
     padding-left: 12px;
     padding-right: 12px;
-    font-size: 22px;
+    overflow: hidden;
 }
 
-vfxlab .lab-icon {
+.lab-icon {
     width: 56px;
+    min-width: 0;
     height: 52px;
-    min-width: 0px;
-    min-height: 0px;
-    padding: 10px;
+    min-height: 0;
     flex-shrink: 0;
+    padding: 10px;
     border-radius: var(--radius-control);
     background: none;
     color: var(--fg-secondary);
     overlay-origin: content-box;
     overlay-size: contain;
+
+    &:hover {
+        background: var(--hover-bg);
+        color: var(--fg);
+    }
+
+    &:active { background: var(--pressed-bg); }
+
+    &:state(on) {
+        outline: var(--border-width) solid var(--accent);
+        background: var(--accent-soft);
+        color: var(--fg);
+    }
 }
 
-vfxlab .lab-icon:hover {
-    background: none;
-    background-color: var(--hover-bg);
-    color: var(--fg);
-}
-
-vfxlab .lab-icon:active {
-    background: none;
-    background-color: var(--pressed-bg);
-}
-
-vfxlab .lab-icon.lab-on,
-vfxlab .lab-icon.lab-on:hover {
-    background: none;
-    background-color: var(--accent-soft);
-    outline: 2px var(--accent) solid;
-    color: var(--fg);
-}
-
-vfxlab .lab-play,
-vfxlab .lab-play:hover {
-    overlay: icon("crystalgui:play");
+.lab-play,
+.lab-play:hover {
     color: var(--run-live-fg);
+    overlay: icon("crystalgui:play");
 }
 
-vfxlab .lab-stop,
-vfxlab .lab-stop:hover {
-    overlay: icon("crystalgui:stop");
+.lab-stop,
+.lab-stop:hover {
     color: var(--error);
+    overlay: icon("crystalgui:stop");
 }
 
-vfxlab .lab-pause { overlay: icon("crystalgui:pause"); }
+.lab-pause { overlay: icon("crystalgui:pause"); }
+.lab-restart { overlay: icon("crystalgui:rotate-ccw"); }
+.lab-loop { overlay: icon("crystalgui:repeat"); }
+.lab-copy { overlay: icon("crystalgui:copy"); }
+.lab-clear { overlay: icon("crystalgui:trash"); }
+.lab-camera { overlay: icon("crystalgui:crosshair"); }
 
-vfxlab .lab-restart { overlay: icon("crystalgui:rotate-ccw"); }
-
-vfxlab .lab-loop { overlay: icon("crystalgui:repeat"); }
-
-vfxlab .lab-copy { overlay: icon("crystalgui:copy"); }
-
-vfxlab .lab-clear { overlay: icon("crystalgui:trash"); }
-
-vfxlab .lab-camera { overlay: icon("crystalgui:crosshair"); }
-
-vfxlab .lab-separator {
+.lab-separator {
     width: 2px;
     height: 36px;
     flex-shrink: 0;
     margin-left: 10px;
     margin-right: 10px;
-    background-color: var(--status-bar-sep);
+    background: var(--status-bar-sep);
 }
 
-vfxlab .lab-speed {
-    flex-direction: row;
-    align-items: center;
+.lab-speed {
     height: 52px;
+    flex-direction: row;
     flex-shrink: 0;
+    align-items: center;
     margin-right: 20px;
-    font-size: 22px;
+
+    .config-label {
+        margin-right: 12px;
+        color: var(--fg-secondary);
+        font-size: var(--font-size-title);
+        white-space: nowrap;
+    }
 }
 
-vfxlab .lab-speed .__label__ {
-    margin-right: 12px;
-    color: var(--fg-secondary);
-    white-space: nowrap;
-    font-size: 22px;
-}
-
-vfxlab .lab-speed numbercontrol {
-}
-
-vfxlab .lab-slack {
-    width: 0px;
+.lab-slack {
+    width: 0;
     flex-grow: 1;
 }
 
-vfxlab .lab-rule {
+.lab-rule {
     width: 100%;
     height: 2px;
     flex-shrink: 0;
-    background-color: var(--status-bar-sep);
+    background: var(--status-bar-sep);
 }
 
-vfxlab .lab-panes {
+/* ── Effects ─────────────────────────────────────────────────────────────────────────────────────────────────────── */
+
+.lab-panes {
     width: 100%;
-    height: 0px;
-    flex-grow: 1;
+    height: 0;
     min-height: 320px;
+    flex-grow: 1;
 }
 
-vfxlab .lab-effects,
-vfxlab .lab-inspector {
+.lab-effects,
+.lab-inspector {
     width: 100%;
     height: 100%;
-    background-color: var(--panel-bg);
+    background: var(--panel-bg);
 }
 
-vfxlab .lab-effects {
-    gap: 8px;
-    padding: 8px;
+.lab-effects {
     min-width: 240px;
     max-width: 720px;
-}
-
-/* Darker than the panel: --field-bg alone is the panel's own grey. */
-vfxlab .lab-effects searchfield {
-    height: 48px;
-    flex-shrink: 0;
     gap: 8px;
-    padding-left: 12px;
-    border-radius: var(--radius-control);
-    background-color: var(--surface-base);
-    outline: 2px var(--button-border) solid;
-    font-size: 22px;
+    padding: 8px;
+
+    /* On the base surface: a field's own background is the panel's grey */
+    searchfield {
+        height: 48px;
+        flex-shrink: 0;
+        gap: 8px;
+        padding-left: 12px;
+        border-radius: var(--radius-control);
+        outline: var(--border-width) solid var(--button-border);
+        background: var(--surface-base);
+        font-size: var(--font-size-title);
+
+        &::part(field) {
+            background: none;
+            font-size: var(--font-size-title);
+        }
+    }
 }
 
-vfxlab .lab-effects searchfield .__field__,
-vfxlab .lab-effects searchfield::part(field) {
-    background: none;
-    font-size: 22px;
-}
-
-vfxlab .lab-tree {
+.lab-tree {
     width: 100%;
-    height: 0px;
+    height: 0;
     flex-grow: 1;
     background: none;
 }
 
-vfxlab .lab-tree-row {
+.lab-tree-row {
     flex-direction: row;
     align-items: center;
     gap: 4px;
     border-radius: var(--radius-control);
     color: var(--tree-fg);
-    font-size: 22px;
+
+    &:state(category) { color: var(--fg-secondary); }
+    &:hover { background: var(--list-hover-bg); }
+
+    &:state(selected) {
+        background: var(--accent);
+        color: var(--fg);
+    }
+
+    .tree-twisty {
+        width: 24px;
+        height: 24px;
+        flex-shrink: 0;
+    }
+
+    &:state(collapsed) .tree-twisty { overlay: shape("chevron-right"); }
+    &:state(expanded) .tree-twisty { overlay: shape("chevron-down"); }
 }
 
-vfxlab .lab-tree-row.lab-category {
-    color: var(--fg-secondary);
-}
-
-vfxlab .lab-tree-row:hover {
-    background-color: var(--list-hover-bg);
-}
-
-vfxlab .lab-tree-row.__selected__,
-vfxlab .lab-tree-row.__selected__:hover {
-    background-color: var(--accent);
-    color: var(--fg);
-}
-
-vfxlab .lab-tree-row .__twisty__ {
-    width: 24px;
-    height: 24px;
-    flex-shrink: 0;
-    color: var(--tree-twisty-fg);
-}
-
-vfxlab .lab-tree-row .__twisty__:hover {
-    color: var(--tree-twisty-hover-fg);
-}
-
-vfxlab .lab-tree-row.__collapsed__ .__twisty__ {
-    overlay: shape("chevron-right");
-}
-
-vfxlab .lab-tree-row.__expanded__ .__twisty__ {
-    overlay: shape("chevron-down");
-}
-
-vfxlab .lab-tree-row.__leaf__ .__twisty__ {
-    overlay: none;
-}
-
-vfxlab .lab-tree-label {
-    width: 0px;
+.lab-tree-label {
+    width: 0;
+    min-width: 0;
     flex-grow: 1;
-    min-width: 0px;
+    font-size: var(--font-size-title);
     white-space: nowrap;
     text-overflow: ellipsis;
-    font-size: 22px;
 }
 
-vfxlab sceneview.lab-viewport {
+/* ── The view, and what's written over it ────────────────────────────────────────────────────────────────────────── */
+
+.lab-viewport {
     width: 100%;
-    height: 100%;
     min-width: 120px;
+    height: 100%;
 }
 
-vfxlab .lab-hint {
+.lab-stats,
+.lab-hint {
     position: absolute;
+    white-space: nowrap;
+}
+
+.lab-stats {
+    top: 12px;
+    left: 16px;
+    color: var(--fg);
+    font-size: var(--font-size-title);
+}
+
+.lab-hint {
     right: 16px;
     bottom: 12px;
     color: var(--fg-secondary);
-    white-space: nowrap;
-    font-size: 20px;
 }
 
-vfxlab .lab-stats {
-    position: absolute;
-    left: 16px;
-    top: 12px;
-    color: var(--fg);
-    white-space: nowrap;
-    font-size: 22px;
-}
+/* ── Inspector ───────────────────────────────────────────────────────────────────────────────────────────────────── */
 
-vfxlab .lab-side {
+.lab-side {
     width: 100%;
-    height: 100%;
     min-width: 400px;
     max-width: 1040px;
+    height: 100%;
+
+    .tab-panes { background: var(--panel-bg); }
 }
 
-vfxlab .lab-side .__panes__ {
-    background-color: var(--panel-bg);
-}
-
-vfxlab .lab-head {
-    flex-direction: row;
-    align-items: center;
+.lab-head {
     width: 100%;
+    flex-direction: row;
     flex-shrink: 0;
-    padding: 16px var(--cfg-pad-x, 16px) 12px var(--cfg-pad-x, 16px);
+    align-items: center;
+    padding: 16px 16px 12px;
 }
 
-vfxlab .lab-names {
-    width: 0px;
+.lab-names {
+    width: 0;
+    min-width: 0;
     flex-grow: 1;
-    min-width: 0px;
     gap: 4px;
 }
 
-vfxlab .lab-reset-all {
-    width: 32px;
-    height: 32px;
-}
-
-vfxlab .lab-title {
+.lab-title {
     color: var(--fg);
-    font-size: 26px;
+    font-size: var(--font-size-heading);
 }
 
-vfxlab .lab-id {
-    color: var(--fg-hint);
-    font-size: 20px;
-}
+.lab-id { color: var(--fg-hint); }
 
-vfxlab .lab-params {
+.lab-params {
     width: 100%;
-    height: 0px;
+    height: 0;
     flex-grow: 1;
 }
 
-vfxlab .lab-intensity {
+.lab-intensity {
     flex-shrink: 0;
     margin-left: 8px;
 }
 
-vfxlab .lab-reset {
+.lab-reset {
     width: 24px;
     height: 24px;
     flex-shrink: 0;
     margin-left: 8px;
     margin-right: 8px;
-    overlay: shape("arrow-left");
     color: var(--accent);
+    overlay: shape("arrow-left");
+
+    &:hover { color: var(--fg); }
 }
 
-vfxlab .lab-reset:hover {
-    color: var(--fg);
+.lab-reset-all {
+    width: 32px;
+    height: 32px;
 }
 
-vfxlab .lab-status {
-    flex-direction: row;
-    align-items: center;
-    gap: 16px;
+/* ── Status bar ──────────────────────────────────────────────────────────────────────────────────────────────────── */
+
+.lab-status {
     width: 100%;
     height: 48px;
+    flex-direction: row;
     flex-shrink: 0;
+    align-items: center;
+    gap: 16px;
     padding-left: 20px;
     padding-right: 20px;
-    background-color: var(--status-bar-bg);
+    background: var(--status-bar-bg);
     color: var(--status-bar-item-fg);
+    font-size: var(--font-size-title);
     white-space: nowrap;
-    font-size: 22px;
 }
 
-vfxlab .lab-state-dot {
+.lab-state-dot {
     width: 14px;
     height: 14px;
     flex-shrink: 0;
     border-radius: 8px;
-    background-color: var(--status-bar-item-dim-fg);
+    background: var(--status-bar-item-dim-fg);
+
+    &:state(playing) { background: var(--run-live-fg); }
+    &:state(paused) { background: var(--status-bar-warning-fg); }
 }
 
-vfxlab .lab-state-dot.lab-live {
-    background-color: var(--run-live-fg);
-}
-
-vfxlab .lab-state-dot.lab-held {
-    background-color: var(--status-bar-warning-fg);
-}
-
-vfxlab .lab-status-sep {
+.lab-status-separator {
     width: 2px;
     height: 24px;
     flex-shrink: 0;
-    background-color: var(--status-bar-sep);
+    background: var(--status-bar-sep);
 }
 
-vfxlab .lab-message {
-    color: var(--fg);
-}
-
-vfxlab .lab-status-effect {
-    color: var(--status-bar-item-dim-fg);
-}
+.lab-message { color: var(--fg); }
+.lab-status-effect { color: var(--status-bar-item-dim-fg); }

@@ -464,19 +464,19 @@ public class VfxLab extends UIElement {
 
     private void togglePause() {
         paused = !paused;
-        pause.toggleClass("lab-on", paused);
+        pause.setState("on", paused);
     }
 
     private void toggleLoop() {
         looping = !looping;
-        loop.toggleClass("lab-on", looping);
+        loop.setState("on", looping);
     }
 
     private void showStatus() {
         int count = playing;
         boolean live = count > 0 && !paused;
-        stateDot.toggleClass("lab-live", live);
-        stateDot.toggleClass("lab-held", paused);
+        stateDot.setState("playing", live);
+        stateDot.setState("paused", paused);
         stateText.setText(paused ? "Paused" : count > 0 ? "Playing" : "Idle");
         countText.setText(count == 1 ? "1 effect" : count + " effects");
         boolean telling = !message.isEmpty();
@@ -626,7 +626,7 @@ public class VfxLab extends UIElement {
 
         EffectRow() {
             addClass("lab-tree-row");
-            twisty.addClass("__twisty__");
+            twisty.addClass(TreeView.TWISTY_CLASS);
             label.addClass("lab-tree-label");
             append(twisty, label);
         }
@@ -643,7 +643,7 @@ public class VfxLab extends UIElement {
             EffectRow view = (EffectRow) template;
             boolean category = item instanceof String;
             view.label.setText(category ? (String) item : ((CgVfxRegistry.Entry) item).name());
-            view.toggleClass("lab-category", category);
+            view.setState("category", category);
         }
     }
 
@@ -917,7 +917,7 @@ public class VfxLab extends UIElement {
 
     private static UIElement statusSeparator() {
         UIElement line = new UIElement();
-        line.addClass("lab-status-sep");
+        line.addClass("lab-status-separator");
         return line;
     }
 }

@@ -42,9 +42,8 @@ public class BuffersTab extends UIElement {
 
     public static final Name NAME = Name.of("bufferstab");
 
-    public static final String STATUS_CLASS = "__buffers-status__";
-    public static final String SITES_CLASS = "__buffers-sites__";
-    public static final String ELEMENTS_CLASS = "__buffers-elements__";
+    public static final String STATUS_CLASS = "buffers-status";
+    public static final String ELEMENTS_CLASS = "buffers-elements";
 
     public static final int PAGE = 256;
 
@@ -99,7 +98,6 @@ public class BuffersTab extends UIElement {
         });
         bar.append(watch, previous, next, follow);
 
-        sites.addClass(SITES_CLASS);
         sites.addColumn(TableColumn.<Key>of("Buffer", Key::buffer).flexible(2f).minWidth(200f).sortable());
         sites.addColumn(TableColumn.<Key>of("After pass", Key::pass).flexible(2f).minWidth(200f).sortable());
         sites.addColumn(TableColumn.<Key>of("Elements", key -> String.valueOf(site(key).elements()))

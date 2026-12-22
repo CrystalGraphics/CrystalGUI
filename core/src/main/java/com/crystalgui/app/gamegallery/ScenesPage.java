@@ -84,7 +84,7 @@ final class ScenesPage extends UIElement {
     private String refused;
 
     ScenesPage() {
-        addClass("gg-page");
+        addClass("gallery-page");
         append(GalleryKit.header(GalleryPage.SCENES));
         SceneView guidebook = null;
         SceneMarker f = null, b = null;
@@ -118,22 +118,22 @@ final class ScenesPage extends UIElement {
                 block("minecraft:birch_planks", "minecraft:planks[variant=birch]"));
         Slider layers = new Slider().setRange(0f, 6f).setStep(1f).setValue(6f);
         layers.attachListener(v -> tower.layers().set(v >= 6f ? SceneView.Layers.ALL : SceneView.Layers.upTo(Math.round(v))));
-        layers.addClass("gg-layers");
+        layers.addClass("gallery-layers");
         Switch turn = new Switch();
         float spin = tower.turn().get();
         turn.setChecked(spin != 0f);
         turn.attachListener(on -> tower.turn().set(on ? spin : 0f));
-        tower.addClass("gg-guidebook");
-        UIElement stage = GalleryKit.element("gg-scene-stage");
+        tower.addClass("gallery-guidebook");
+        UIElement stage = GalleryKit.element("gallery-scene-stage");
         stage.append(tower);
         UIElement guide = GalleryKit.card("A guidebook's tower", "From a .cgui document: drag to orbit; Minecraft draws it "
                 + "alone and again only as it turns, and the markers fade behind blocks");
-        guide.addClass("gg-scene-card");
-        guide.append(stage, GalleryKit.row("gg-controls", GalleryKit.text("Layers", "gg-label"), layers,
-                GalleryKit.element("gg-spacer"), GalleryKit.row("gg-labelled", turn, GalleryKit.text("Turn", "gg-label"))));
+        guide.addClass("gallery-scene-card");
+        guide.append(stage, GalleryKit.row("gallery-controls", GalleryKit.text("Layers", "gallery-label"), layers,
+                GalleryKit.element("gallery-spacer"), GalleryKit.row("gallery-labelled", turn, GalleryKit.text("Turn", "gallery-label"))));
 
         // The editor: Blender's navigation, the tool shelf, undo, save and load, a cube and a light of ours
-        editor.addClass("gg-editor");
+        editor.addClass("gallery-editor");
         editor.navigation().set(SceneNavigation.BLENDER);
         editor.editedIn(undo);
         editor.structure(platform());
@@ -144,7 +144,7 @@ final class ScenesPage extends UIElement {
             editor.scene().pointLight().at(3.5, 3.0, 1.5).color(0xFFFFC080).intensity(6f).spawn();
         });
         UIElement shelf = new UIElement();
-        shelf.addClass("gg-shelf");
+        shelf.addClass("gallery-shelf");
         Button undoButton = new Button("Undo"), redoButton = new Button("Redo"), save = new Button("Save"), load = new Button("Load");
         undoButton.onPressed.connect(undo::undo);
         redoButton.onPressed.connect(undo::redo);
@@ -157,15 +157,15 @@ final class ScenesPage extends UIElement {
                 SceneToolButton.of(editor, place, "place"), SceneToolButton.of(editor, breaker, "break"),
                 SceneToolButton.of(editor, new BlockPickTool(brush), "pick"), SceneToolButton.of(editor, fill, "fill"),
                 undoButton, redoButton, save, load);
-        UIText status = GalleryKit.text("Point at a block", "gg-status-line");
+        UIText status = GalleryKit.text("Point at a block", "gallery-status-line");
         editor.hovered().changed.connect((was, hit) -> status.setText(hit == null ? "Point at a block" : hit.describe()));
-        UIElement editStage = GalleryKit.element("gg-scene-stage");
+        UIElement editStage = GalleryKit.element("gallery-scene-stage");
         editStage.append(editor);
         UIElement edit = GalleryKit.card("A structure editor", "Blender's navigation (middle drag), real tools with undo, "
                 + "save and load, and a mesh and a light of ours among Minecraft's blocks");
-        edit.addClass("gg-scene-card");
+        edit.addClass("gallery-scene-card");
         edit.append(shelf, editStage, status);
-        append(GalleryKit.row("gg-scene-row", guide, edit));
+        append(GalleryKit.row("gallery-scene-row", guide, edit));
     }
 
     // A 6 x 1 x 6 floor to build on

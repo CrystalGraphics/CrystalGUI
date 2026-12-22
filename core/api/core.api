@@ -121,7 +121,7 @@ com/crystalgui/app/frameprofiler/AnimationsTab
   access public
   extends com/crystalgui/ui/dom/UIElement
   field public,static,final CARRY_CLASS Ljava/lang/String;
-  field public,static,final CHOSEN_CLASS Ljava/lang/String;
+  field public,static,final CHOSEN_STATE Ljava/lang/String;
   field public,static,final COUNT_CLASS Ljava/lang/String;
   field public,static,final EMPTY_CLASS Ljava/lang/String;
   field public,static,final HEAD_CLASS Ljava/lang/String;
@@ -129,7 +129,6 @@ com/crystalgui/app/frameprofiler/AnimationsTab
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   field public,static,final NAME_CLASS Ljava/lang/String;
   field public,static,final ROW_CLASS Ljava/lang/String;
-  field public,static,final SPEED_CLASS Ljava/lang/String;
   field public,static,final TARGETS_CLASS Ljava/lang/String;
   field public,static,final TOOLBAR_CLASS Ljava/lang/String;
   method public <init> ()V
@@ -165,7 +164,6 @@ com/crystalgui/app/frameprofiler/BuffersTab
   field public,static,final ELEMENTS_CLASS Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   field public,static,final PAGE I
-  field public,static,final SITES_CLASS Ljava/lang/String;
   field public,static,final STATUS_CLASS Ljava/lang/String;
   method public <init> (Lcom/crystalgui/app/frameprofiler/ProfilerSettings;)V
   method public sites ()Lcom/crystalgui/widget/collection/table/TableView;
@@ -179,7 +177,6 @@ com/crystalgui/app/frameprofiler/CallTreeTab
   field public,static,final ROW_CLASS Ljava/lang/String;
   field public,static,final SIDE_CLASS Ljava/lang/String;
   field public,static,final TITLE_CLASS Ljava/lang/String;
-  field public,static,final TWISTY_CLASS Ljava/lang/String;
   method public <init> ()V
   method public calleeTree ()Lcom/crystalgui/widget/collection/tree/TreeView;
   method public callerTree ()Lcom/crystalgui/widget/collection/tree/TreeView;
@@ -206,9 +203,8 @@ com/crystalgui/app/frameprofiler/ChainsTab
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   field public,static,final NAME_CLASS Ljava/lang/String;
   field public,static,final ROW_CLASS Ljava/lang/String;
-  field public,static,final STALL_CLASS Ljava/lang/String;
-  field public,static,final TWISTY_CLASS Ljava/lang/String;
-  field public,static,final WAIT_CLASS Ljava/lang/String;
+  field public,static,final STALL_STATE Ljava/lang/String;
+  field public,static,final WAIT_STATE Ljava/lang/String;
   method public <init> ()V
   method public chains ()Ljava/util/List;
   method public onStartSelected (Ljava/util/function/LongConsumer;)Lcom/crystalgui/app/frameprofiler/ChainsTab;
@@ -236,12 +232,12 @@ com/crystalgui/app/frameprofiler/CompareTab
   access public
   extends com/crystalgui/ui/dom/UIElement
   field public,static,final BAR_CLASS Ljava/lang/String;
-  field public,static,final BETTER_CLASS Ljava/lang/String;
+  field public,static,final BETTER_STATE Ljava/lang/String;
   field public,static,final CELL_CLASS Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   field public,static,final SIDE_CLASS Ljava/lang/String;
   field public,static,final SUMMARY_CLASS Ljava/lang/String;
-  field public,static,final WORSE_CLASS Ljava/lang/String;
+  field public,static,final WORSE_STATE Ljava/lang/String;
   method public <init> (Lcom/crystalgui/app/frameprofiler/ProfilerModel;)V
   method public loadDropdown ()Lcom/crystalgui/widget/overlay/Dropdown;
   method public pinAButton ()Lcom/crystalgui/widget/control/Button;
@@ -254,9 +250,9 @@ com/crystalgui/app/frameprofiler/CountersTab
   access public
   extends com/crystalgui/ui/dom/UIElement
   field public,static,final EMPTY_CLASS Ljava/lang/String;
-  field public,static,final HIGHLIGHT_CLASS Ljava/lang/String;
+  field public,static,final HIGHLIGHTED_STATE Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
-  field public,static,final STALE_CLASS Ljava/lang/String;
+  field public,static,final STALE_STATE Ljava/lang/String;
   method public <init> ()V
   method public highlight (Ljava/lang/String;)V
   method public onFrameSelected (Ljava/util/function/IntConsumer;)V
@@ -269,11 +265,10 @@ com/crystalgui/app/frameprofiler/FlameChart
   access public
   extends com/crystalgui/ui/dom/UIElement
   field public,static,final DETAIL_CLASS Ljava/lang/String;
-  field public,static,final HINT_CLASS Ljava/lang/String;
+  field public,static,final HINT_STATE Ljava/lang/String;
   field public,static,final LABEL_CLASS Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   field public,static,final ROW_CLASS Ljava/lang/String;
-  field public,static,final RULER_ROW_CLASS Ljava/lang/String;
   method public <init> ()V
   method public axis ()Lcom/crystalgui/widget/display/TimelineAxis;
   method public detail ()Lcom/crystalgui/widget/text/UIText;
@@ -332,15 +327,15 @@ com/crystalgui/app/frameprofiler/FrameProfilerPanel
   field public,static,final CAPTION_CLASS Ljava/lang/String;
   field public,static,final EXPORT_NOTE_CLASS Ljava/lang/String;
   field public,static,final FIGURE_CLASS Ljava/lang/String;
-  field public,static,final FOLLOWING_CLASS Ljava/lang/String;
+  field public,static,final FOLLOWING_STATE Ljava/lang/String;
   field public,static,final FOOTER_CLASS Ljava/lang/String;
   field public,static,final HEADER_CLASS Ljava/lang/String;
   field public,static,final HEADLINE_CLASS Ljava/lang/String;
   field public,static,final LIVE_CLASS Ljava/lang/String;
-  field public,static,final MOSTLY_CLASS Ljava/lang/String;
+  field public,static,final MOSTLY_UNTRACKED_STATE Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   field public,static,final PREVIEW_CLASS Ljava/lang/String;
-  field public,static,final RECORDING_CLASS Ljava/lang/String;
+  field public,static,final RECORDING_STATE Ljava/lang/String;
   field public,static,final RECORD_CLASS Ljava/lang/String;
   field public,static,final SPACER_CLASS Ljava/lang/String;
   field public,static,final STATS_CLASS Ljava/lang/String;

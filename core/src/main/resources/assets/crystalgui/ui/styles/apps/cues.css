@@ -1,61 +1,168 @@
-.cue-selector { width: 100%; height: 100%; flex-direction: column; padding: 24px; gap: 20px; }
+/* Cue selector: every effect cue, in a tree for each namespace.
+ *
+ *   .cue-selector
+ *     .cue-search
+ *     .cue-chip-scroll
+ *       .cue-chips
+ *         .cue-chip              a namespace: :state(on) while its tree shows, :state(no-matches) under the filter
+ *           .cue-chip-count
+ *     .cue-columns
+ *       .cue-panel               :state(hidden)
+ *         .cue-header
+ *         .cue-tree
+ *           .cue-row             :state(folder), :state(current) the last cue played, :state(failed) if it couldn't,
+ *             .cue-line          :state(lit) on the folders it's in
+ *               .tree-twisty  .cue-prefix  .cue-count
+ *     .cue-status
+ */
 
-.cue-selector-search { width: 100%; }
+.cue-selector {
+    width: 100%;
+    height: 100%;
+    flex-direction: column;
+    gap: 20px;
+    padding: 24px;
+}
 
-.cue-selector-hidden { display: none; }
+.cue-search { width: 100%; }
 
-.cue-selector-chip-scroll { width: 100%; height: 60px; flex-shrink: 0; overflow-x: auto; overflow-y: hidden; }
+/* ── A chip for each namespace ───────────────────────────────────────────────────────────────────────────────────── */
 
-.cue-selector-chips { flex-direction: row; gap: 12px; height: 48px; }
+.cue-chip-scroll {
+    width: 100%;
+    height: 60px;
+    flex-shrink: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+}
 
-.cue-selector-chip { flex-direction: row; align-items: center; gap: 12px; height: 48px; padding: 0 20px; border-radius: 24px;
-    background-color: var(--surface-recessed); color: var(--fg-secondary); font-size: 22px; cursor: pointer;
-    border-width: 2px;
-    border-style: solid; border-color: var(--border-base); }
+.cue-chips {
+    height: 48px;
+    flex-direction: row;
+    gap: 12px;
+}
 
-.cue-selector-chip:hover { background-color: var(--hover-bg); color: var(--fg); }
+.cue-chip {
+    height: 48px;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    padding: 0 20px;
+    border: var(--border-width) solid var(--border-base);
+    border-radius: 24px;
+    background: var(--surface-recessed);
+    color: var(--fg-secondary);
+    font-size: var(--font-size-title);
+    cursor: pointer;
 
-.cue-selector-chip.cue-selector-chip-on { background-color: var(--accent-soft); border-color: var(--accent);
-    color: var(--fg); }
+    &:hover {
+        background: var(--hover-bg);
+        color: var(--fg);
+    }
 
-.cue-selector-chip.cue-selector-chip-empty { opacity: 0.4; }
+    &:state(on) {
+        border-color: var(--accent);
+        background: var(--accent-soft);
+        color: var(--fg);
+    }
 
-.cue-selector-chip-count { font-size: 20px; color: var(--fg-secondary); }
+    &:state(no-matches) { opacity: 0.4; }
+}
 
-.cue-selector-columns { width: 100%; height: 0px; flex-grow: 1; flex-direction: row; gap: 20px; }
+.cue-chip-count { color: var(--fg-secondary); }
 
-.cue-selector-panel { width: 0px; flex-grow: 1; height: 100%; flex-direction: column; border-radius: 20px;
-    background-color: var(--surface-recessed); border-width: 2px; border-style: solid; border-color: var(--border-base); }
+/* ── A tree for each namespace that's on ─────────────────────────────────────────────────────────────────────────── */
 
-.cue-selector-header { width: 100%; padding: 20px 28px 12px 28px; color: var(--accent); font-size: 24px; }
+.cue-columns {
+    width: 100%;
+    height: 0;
+    flex-direction: row;
+    flex-grow: 1;
+    gap: 20px;
+}
 
-/* Three rows at the window's smallest: a picker showing no cue is no picker. */
-.cue-selector-tree { width: 100%; height: 0px; flex-grow: 1; min-height: 160px; background: none; padding: 8px 12px 12px 12px; }
+.cue-panel {
+    width: 0;
+    height: 100%;
+    flex-direction: column;
+    flex-grow: 1;
+    border: var(--border-width) solid var(--border-base);
+    border-radius: var(--radius-panel);
+    background: var(--surface-recessed);
 
-.cue-selector-row { flex-direction: column; height: 48px; color: var(--fg); font-size: 24px; cursor: pointer; border-radius: 12px; }
+    &:state(hidden) { display: none; }
+}
 
-.cue-selector-line { width: 100%; height: 0px; flex-grow: 1; flex-direction: row; align-items: center; gap: 8px; padding-left: 8px; }
+.cue-header {
+    width: 100%;
+    padding: 20px 28px 12px;
+    color: var(--accent);
+    font-size: var(--font-size-title);
+}
 
-.cue-selector-row:hover { background-color: var(--hover-bg); }
+.cue-tree {
+    width: 100%;
+    height: 0;
+    /* Three rows, even in the smallest window */
+    min-height: 160px;
+    flex-grow: 1;
+    padding: 8px 12px 12px;
+    background: none;
+}
 
-.cue-selector-row.cue-selector-folder { color: var(--fg-secondary); }
+.cue-row {
+    height: 48px;
+    flex-direction: column;
+    border-radius: var(--radius-card);
+    color: var(--fg);
+    font-size: var(--font-size-title);
+    cursor: pointer;
 
-.cue-selector-row.cue-selector-lit { color: var(--warning); }
+    &:hover { background: var(--hover-bg); }
+    &:state(folder) { color: var(--fg-secondary); }
+    &:state(lit) { color: var(--warning); }
 
-.cue-selector-row.cue-selector-current { color: var(--warning-icon); background-color: var(--accent-soft); }
+    &:state(current) {
+        background: var(--accent-soft);
+        color: var(--warning-icon);
+    }
 
-.cue-selector-row.cue-selector-failed { color: var(--error); }
+    &:state(failed) { color: var(--error); }
 
-.cue-selector-row .__twisty__ { width: 24px; height: 24px; flex-shrink: 0; }
+    .tree-twisty {
+        width: 24px;
+        height: 24px;
+        flex-shrink: 0;
+    }
 
-.cue-selector-row.__collapsed__ .__twisty__ { overlay: shape("chevron-right"); }
+    &:state(collapsed) .tree-twisty { overlay: shape("chevron-right"); }
+    &:state(expanded) .tree-twisty { overlay: shape("chevron-down"); }
+}
 
-.cue-selector-row.__expanded__ .__twisty__ { overlay: shape("chevron-down"); }
+.cue-line {
+    width: 100%;
+    height: 0;
+    flex-direction: row;
+    flex-grow: 1;
+    align-items: center;
+    gap: 8px;
+    padding-left: 8px;
+}
 
-.cue-selector-prefix { color: var(--fg-secondary); }
+.cue-prefix { color: var(--fg-secondary); }
 
-.cue-selector-count { margin-left: auto; margin-right: 12px; color: var(--fg-secondary); font-size: 20px; }
+.cue-count {
+    margin-left: auto;
+    margin-right: 12px;
+    color: var(--fg-secondary);
+}
 
-/* Elides rather than wraps, so the window's smallest height does not depend on its width. */
-.cue-selector-status { color: var(--fg-secondary); font-size: 22px; align-self: center; max-width: 100%; white-space: nowrap;
-    text-overflow: ellipsis; }
+/* On one line, so a narrow window doesn't make it taller */
+.cue-status {
+    max-width: 100%;
+    align-self: center;
+    color: var(--fg-secondary);
+    font-size: var(--font-size-title);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}

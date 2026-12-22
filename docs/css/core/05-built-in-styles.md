@@ -543,7 +543,7 @@ If you don't want any of those styles, choose another name, such as `quest-row`.
 names**, so don't choose them either:
 
 - names that start with two underscores, such as `__content__`
-- names that start with `app-inspector`, `cue-selector`, `diff-`, `find-bar` or `noderole-`
+- names that start with `app-inspector`, `cue-`, `diff-`, `find-bar`, `gallery-`, `lab-`, `noderole-`, `profiler-` or `sample-`
 - `decoration-library`, and `decoration-error` on a `Tab`
 - `scene-tool` on a button, and `item-tooltip` on a tooltip. `SceneToolButton` and `ItemTooltip` already have them
 
