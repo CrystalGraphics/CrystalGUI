@@ -1,0 +1,14 @@
+<!-- The dash under the page's title: flat along the top, its tip past the slash, and a barb struck back under it. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 84" width="500" height="84">
+    <defs>
+        <linearGradient id="light" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#000" stop-opacity="0.24"/>
+            <stop offset="0.25" stop-color="#000" stop-opacity="0"/>
+            <stop offset="0.25" stop-color="#fff" stop-opacity="0"/>
+            <stop offset="0.5" stop-color="#fff" stop-opacity="0.3"/>
+            <stop offset="1" stop-color="#fff"/>
+        </linearGradient>
+    </defs>
+    <path d="M-10 7H490L172 76L228 38H-10Z" fill="currentColor" stroke="#050d12" stroke-width="7" stroke-linejoin="miter" paint-order="stroke"/>
+    <path d="M-10 7H490L172 76L228 38H-10Z" fill="url(#light)"/>
+</svg>

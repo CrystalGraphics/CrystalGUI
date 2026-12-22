@@ -1,0 +1,4 @@
+<!-- dash.svg in one flat colour, to lie on a bright panel. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 84" width="500" height="84">
+    <path d="M-10 7H490L172 76L228 38H-10Z" fill="currentColor" stroke="#170a05" stroke-width="7" stroke-linejoin="miter" paint-order="stroke"/>
+</svg>

@@ -1,0 +1,13 @@
+<!-- corner.svg the other way round: the panel is the bright part, and the blade along it is nearly black. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 170" width="520" height="170">
+    <defs>
+        <linearGradient id="shade" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#000" stop-opacity="0"/>
+            <stop offset="1" stop-color="#000" stop-opacity="0.16"/>
+        </linearGradient>
+    </defs>
+    <path d="M50 0H520V155Z" fill="currentColor"/>
+    <path d="M50 0H520V155Z" fill="url(#shade)"/>
+    <path d="M20 0H62L520 150V161Z" fill="currentColor"/>
+    <path d="M20 0H62L520 150V161Z" fill="#000" fill-opacity="0.9"/>
+</svg>
