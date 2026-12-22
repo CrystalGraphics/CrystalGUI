@@ -201,6 +201,6 @@ problemspanel .__problem__.__leaf__ .__twisty__ {
     overlay: none;
 }
 
-problemspanel > .__find-bar__ {
+problemspanel > .find-bar {
     flex-shrink: 0;
 }

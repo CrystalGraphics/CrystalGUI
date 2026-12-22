@@ -42,7 +42,7 @@ import java.util.function.Consumer;
  *
  * <h3>The same bar as the tree's</h3>
  *
- * <p>Deliberately the same chrome as {@code TreeSearch}'s: {@code __find-bar__}, a {@link SearchField} with
+ * <p>Deliberately the same chrome as {@code TreeSearch}'s: {@code find-bar}, a {@link SearchField} with
  * the {@code Cc} / {@code W} / {@code .*} toggles inside its border, the same count, arrows and close. The
  * toggles are built by {@link SearchField#optionToggle} so the two bars cannot drift — six things have to
  * be right about one and none of them is visible in a screenshot.</p>
@@ -60,22 +60,25 @@ public class SearchReplaceBar extends UIElement {
     public static final Name NAME = Name.of("searchreplacebar");
 
 
-    public static final String BAR_CLASS = "__find-bar__";
-    public static final String ROWS_CLASS = "__find-rows__";
-    public static final String ROW_CLASS = "__find-row__";
-    public static final String CHEVRON_CLASS = "__find-chevron__";
-    public static final String INPUT_CLASS = "__find-input__";
-    public static final String COUNT_CLASS = "__find-count__";
-    public static final String PREV_CLASS = "__find-prev__";
-    public static final String NEXT_CLASS = "__find-next__";
-    public static final String CLOSE_CLASS = "__find-close__";
-    public static final String OFF_CLASS = "__off__";
+    public static final String ROWS_CLASS = "find-bar-rows";
+    public static final String ROW_CLASS = "find-bar-row";
+    public static final String CHEVRON_CLASS = "find-bar-chevron";
+    public static final String INPUT_CLASS = "find-bar-input";
+    public static final String COUNT_CLASS = "find-bar-count";
+    public static final String PREV_CLASS = "find-bar-previous";
+    public static final String NEXT_CLASS = "find-bar-next";
+    public static final String CLOSE_CLASS = "find-bar-close";
+    public static final String OFF_STATE = "off";
+    /** On the count while the query matches nothing. */
+    public static final String NOT_FOUND_STATE = "not-found";
+    /** On the chevron while the replace row shows. */
+    public static final String EXPANDED_STATE = "expanded";
 
     /** The fixed-width group after each box, which is what keeps the two boxes the same width. */
-    public static final String TRAILING_CLASS = "__find-trailing__";
+    public static final String TRAILING_CLASS = "find-bar-trailing";
 
     /** The three text buttons on the replace row. */
-    public static final String ACTION_CLASS = "__find-action__";
+    public static final String ACTION_CLASS = "find-bar-action";
 
     /** Fires when the bar is dismissed, so a host can take focus back. */
     public final Signal.Action onClosed = new Signal.Action();
@@ -106,7 +109,6 @@ public class SearchReplaceBar extends UIElement {
     public SearchReplaceBar(TextEditor editor) {
         super(NAME);
         this.editor = editor;
-        addClass(BAR_CLASS);
 
         rows.addClass(ROWS_CLASS);
         findRow.addClass(ROW_CLASS);
@@ -316,16 +318,14 @@ public class SearchReplaceBar extends UIElement {
         // an undo restored three matches.
         int at = editor.currentMatchNumber();
         count.setText(matches == 0 ? "0" : at == 0 ? String.valueOf(matches) : at + "/" + matches);
-        if (nothing) count.addClass(SearchField.NOT_FOUND_CLASS);
-        else count.removeClass(SearchField.NOT_FOUND_CLASS);
+        count.setState(NOT_FOUND_STATE, nothing);
 
         for (Button arrow : new Button[]{prev, next}) {
             arrow.setEnabled(matches > 0);
             // Out of hit testing as well: `:disabled` and `:hover` tie on specificity, so a disabled glyph
             // lights up under the pointer and shows its tooltip. See TreeSearch.
             arrow.setHitTest(matches > 0);
-            if (matches > 0) arrow.removeClass(OFF_CLASS);
-            else arrow.addClass(OFF_CLASS);
+            arrow.setState(OFF_STATE, matches <= 0);
         }
         boolean excluded = editor.searchResults().isCurrentExcluded();
         exclude.setText(excluded ? "Include" : "Exclude");
@@ -432,10 +432,7 @@ public class SearchReplaceBar extends UIElement {
         // cannot be written -- the box tree gives a hidden node no box instead, which is exactly
         // what the IMPORTANT write effectively did. @see plan/engine-port.md M6.0
         replaceRow.setDisplayed(shown);
-        // The glyph is the sheet's business; this only says which state it is in, as a class rather than a
-        // pseudo-class -- the engine does not re-evaluate one flipped from a listener.
-        if (shown) chevron.addClass("__expanded__");
-        else chevron.removeClass("__expanded__");
+        chevron.setState(EXPANDED_STATE, shown);
     }
 
     /**

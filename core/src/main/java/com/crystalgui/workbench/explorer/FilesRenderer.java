@@ -204,7 +204,7 @@ final class FilesRenderer implements TreeRenderer<CgPath> {
         // the one thing a reader scanning a tree is looking for.
         //
         // THE ROLE IS A CLASS AND NOTHING ELSE. The glyph for it is `noderole-*` in the stylesheet, beside
-        // the `completion-kind-*` vocabulary every other icon in the application is drawn from, and it
+        // the symbol icon vocabulary every other icon in the application is drawn from, and it
         // beats the theme's inline default because a rule outranks the DEFAULT origin written below. A
         // Java table of icon NAMES here would be the exact failure `SymbolIcon` was written to remove --
         // its javadoc says so: two tables saying one thing, and the wrong one looks like a tab with an

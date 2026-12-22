@@ -49,6 +49,7 @@
 @import "editor/text-editor.css" layer(features);
 @import "editor/syntax.css" layer(features);
 @import "editor/completion.css" layer(features);
+@import "editor/symbol-icon.css" layer(features);
 @import "editor/documentation.css" layer(features);
 @import "editor/diff.css" layer(features);
 @import "graph/graph-node.css" layer(features);

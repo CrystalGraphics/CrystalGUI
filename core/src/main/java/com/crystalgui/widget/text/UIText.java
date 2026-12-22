@@ -170,7 +170,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
      * comment. The class marks a TEXT element, so this is the type that should name it — and a
      * general-purpose widget must not import the editor to say that its text is code.</p>
      */
-    public static final String SYNTAX_CLASS = "__syntax__";
+    public static final String SYNTAX_CLASS = "syntax-text";
 
     /** {@link #minContentWidth}, NaN until asked for. */
     private float minContent = Float.NaN;

@@ -262,7 +262,7 @@ public final class DocumentTabs {
      * The glyph for a viewer tab showing a DECLARATION, or null to fall back to a file icon.
      *
      * <p>{@link SymbolIcon} is the union point: the completion popup builds the same widget from the
-     * same {@code completion-kind-*} vocabulary, so a tab and a completion row cannot come to disagree
+     * same symbol icon vocabulary, so a tab and a completion row cannot come to disagree
      * about what an interface looks like. It also carries the {@code static} and {@code final} marks,
      * which an icon NAME cannot — they are layers stacked over the glyph rather than a picture.</p>
      *

@@ -34,22 +34,22 @@ import dev.vfyjxf.taffy.style.TaffyPosition;
  */
 public final class InspectionWidgetPart extends EditorViewPart {
 
-    static final String PANEL_CLASS = "__inspection__";
+    static final String PANEL_CLASS = "inspection";
     /** One severity's icon-and-number pair. Carries a {@code severity-*} class the cascade draws from. */
-    static final String COUNT_CLASS = "__inspection-count__";
-    static final String ICON_CLASS = "__inspection-icon__";
-    static final String NUMBER_CLASS = "__inspection-number__";
+    static final String COUNT_CLASS = "inspection-count";
+    static final String ICON_CLASS = "inspection-icon";
+    static final String NUMBER_CLASS = "inspection-number";
     /** The green tick, shown only when the file has nothing at all. */
-    static final String CLEAN_MARK_CLASS = "__inspection-ok__";
-    static final String PREVIOUS_CLASS = "__inspection-previous__";
-    static final String NEXT_CLASS = "__inspection-next__";
+    static final String CLEAN_MARK_CLASS = "inspection-ok";
+    static final String PREVIOUS_CLASS = "inspection-previous";
+    static final String NEXT_CLASS = "inspection-next";
 
     /** Set on the panel so the cascade can colour the whole readout by the worst thing in the file. */
-    static final String CLEAN_CLASS = "__inspection-clean__";
-    static final String HAS_ERRORS_CLASS = "__inspection-errors__";
-    static final String HAS_WARNINGS_CLASS = "__inspection-warnings__";
+    static final String CLEAN_STATE = "clean";
+    static final String HAS_ERRORS_STATE = "errors";
+    static final String HAS_WARNINGS_STATE = "warnings";
 
-    // THE INSETS ARE IN editor/inspections.css, on `.__inspection__`, and the note that used to sit here about
+    // THE INSETS ARE IN editor/inspections.css, on `.inspection`, and the note that used to sit here about
     // never deriving the right-hand one from verticalBarThickness() went with them -- it is a rule about
     // what the number may be, so it belongs where the number is.
 
@@ -88,7 +88,7 @@ public final class InspectionWidgetPart extends EditorViewPart {
         previous.setEnabled(navigable);
         next.setEnabled(navigable);
 
-        // OUT OF FLOW, and that is all this writes. The insets themselves are `.__inspection__`'s in
+        // OUT OF FLOW, and that is all this writes. The insets themselves are `.inspection`'s in
         // editor/inspections.css: nothing here is computed from either one, so unlike the squiggle's height or
         // the stripe mark's, there is nothing to read back -- the part simply stops writing them.
         StyleGroup.defaultPipeline(panel.getStyle().getLayoutGroup(),
@@ -131,12 +131,9 @@ public final class InspectionWidgetPart extends EditorViewPart {
         if (worstApplied && appliedWorst == worst) return;
         worstApplied = true;
         appliedWorst = worst;
-        panel.removeClass(CLEAN_CLASS);
-        panel.removeClass(HAS_ERRORS_CLASS);
-        panel.removeClass(HAS_WARNINGS_CLASS);
-        if (worst == null) panel.addClass(CLEAN_CLASS);
-        else if (worst == DiagnosticSeverity.ERROR) panel.addClass(HAS_ERRORS_CLASS);
-        else panel.addClass(HAS_WARNINGS_CLASS);
+        panel.setState(CLEAN_STATE, worst == null);
+        panel.setState(HAS_ERRORS_STATE, worst == DiagnosticSeverity.ERROR);
+        panel.setState(HAS_WARNINGS_STATE, worst != null && worst != DiagnosticSeverity.ERROR);
     }
 
     /** What {@link #applyWorst} last wrote, and whether it has written at all. */

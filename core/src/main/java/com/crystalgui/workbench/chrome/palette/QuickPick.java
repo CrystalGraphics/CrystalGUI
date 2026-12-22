@@ -615,7 +615,7 @@ public class QuickPick extends Popover {
          * The kind glyph, built with the template and hidden when unused.
          *
          * <p>{@link SymbolIcon} rather than a name resolved to a drawable, because that widget is where
-         * the {@code completion-kind-*} vocabulary lives and a second table saying the same thing drifts
+         * the symbol icon vocabulary lives and a second table saying the same thing drifts
          * invisibly — a class glyph on an interface reads as a row with an icon, not a row with the wrong
          * one. Built here and not in {@code bind} for the reason {@link #keyBoxes} records at length.</p>
          */

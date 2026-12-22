@@ -118,11 +118,10 @@ public final class IndentGuidesPart extends EditorViewPart {
                 // rows that are visible.
                 if (left > editor.textViewportWidth()) break;
                 UIElement guide = pool.next();
-                // Pooled, so the class has to be re-decided every frame rather than set once: this
-                // element described a different row and level a moment ago. addClass/removeClass no-op on
-                // an unchanged set, so a frame where nothing moved writes nothing.
-                if (active.covers(row, level)) guide.addClass(TextEditor.ACTIVE_GUIDE_CLASS);
-                else guide.removeClass(TextEditor.ACTIVE_GUIDE_CLASS);
+                // Pooled, so the state has to be re-decided every frame rather than set once: this
+                // element described a different row and level a moment ago. setState does nothing
+                // for an unchanged one, so a frame where nothing moved writes nothing.
+                guide.setState(TextEditor.ACTIVE_GUIDE_STATE, active.covers(row, level));
                 StyleGroup.defaultPipeline(guide.getStyle().getLayoutGroup(),
                         l -> l.positionType(TaffyPosition.ABSOLUTE)
                                 .left(left).top(top).width(2f).height(height));

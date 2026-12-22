@@ -356,7 +356,7 @@ public class StylePropertyRegistry {
      *
      * <p>IntelliJ uses Inter for the entire IDE and JetBrains Mono only in the editor; VS Code does the
      * same with the system UI font. So the mono face is declared by {@code editor/text-editor.css} on the editor
-     * and on {@code .__syntax__} — the class that already means "this text is code" — and the default
+     * and on {@code .syntax-text} — the class that already means "this text is code" — and the default
      * here stays the proportional one every other widget inherits.</p>
      *
      * <p>Still a <b>preference list</b>, which is what {@code font-family} means: the first entry that

@@ -20878,14 +20878,15 @@ com/crystalgui/widget/collection/tree/TreeSearch
   field public,static,final BAR_CLASS Ljava/lang/String;
   field public,static,final CLOSE_CLASS Ljava/lang/String;
   field public,static,final COUNT_CLASS Ljava/lang/String;
-  field public,static,final DIMMED_CLASS Ljava/lang/String;
+  field public,static,final FILTERING_STATE Ljava/lang/String;
   field public,static,final HIGHLIGHT Ljava/lang/String;
   field public,static,final INPUT_CLASS Ljava/lang/String;
-  field public,static,final MATCH_CLASS Ljava/lang/String;
+  field public,static,final MATCH_STATE Ljava/lang/String;
+  field public,static,final MISS_STATE Ljava/lang/String;
   field public,static,final MODE_CLASS Ljava/lang/String;
   field public,static,final NEXT_CLASS Ljava/lang/String;
-  field public,static,final NOT_FOUND_CLASS Ljava/lang/String;
-  field public,static,final OFF_CLASS Ljava/lang/String;
+  field public,static,final NOT_FOUND_STATE Ljava/lang/String;
+  field public,static,final OFF_STATE Ljava/lang/String;
   field public,static,final OPTION_CLASS Ljava/lang/String;
   field public,static,final OPTION_ON_CLASS Ljava/lang/String;
   field public,static,final PREV_CLASS Ljava/lang/String;
@@ -22276,19 +22277,19 @@ com/crystalgui/widget/display/SpanTrack$Span
 com/crystalgui/widget/display/SymbolIcon
   access public
   extends com/crystalgui/ui/dom/UIElement
+  field public,static,final ABSTRACT_STATE Ljava/lang/String;
   field public,static,final FINAL_MARK_PART Ljava/lang/String;
-  field public,static,final ICON_CLASS Ljava/lang/String;
-  field public,static,final KIND_CLASS_PREFIX Ljava/lang/String;
-  field public,static,final MODIFIER_CLASS_PREFIX Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   field public,static,final NODEROLE_CLASS_PREFIX Ljava/lang/String;
   field public,static,final STATIC_MARK_PART Ljava/lang/String;
+  field public,static,final SYMBOL_STATE Ljava/lang/String;
   method public <init> ()V
   method public show (Lcom/crystalgui/text/lang/SymbolKind;Ljava/util/Set;)Lcom/crystalgui/widget/display/SymbolIcon;
   method public showNothing ()Lcom/crystalgui/widget/display/SymbolIcon;
   method public,static classFor (Lcom/crystalgui/fs/project/SourceRoots$Role;)Ljava/lang/String;
   method public,static describe (Lcom/crystalgui/fs/project/SourceRoots$Role;)Ljava/lang/String;
   method public,static describe (Lcom/crystalgui/text/lang/SymbolKind;Ljava/util/Set;)Ljava/lang/String;
+  method public,static stateFor (Lcom/crystalgui/text/lang/SymbolKind;)Ljava/lang/String;
 com/crystalgui/widget/display/TimelineAxis
   access public,final
   extends java/lang/Object
@@ -24824,27 +24825,27 @@ com/crystalgui/widget/texteditor/TextEditor
   field public,final onDefinitionChosen Lcom/crystalgui/core/signal/Signal$Value;
   field public,final onSelectionChanged Lcom/crystalgui/core/signal/Signal$Action;
   field public,final onWindowChanged Lcom/crystalgui/core/signal/Signal$Action;
-  field public,static,final ACTIVE_GUIDE_CLASS Ljava/lang/String;
+  field public,static,final ACTIVE_GUIDE_STATE Ljava/lang/String;
   field public,static,final CARET_CLASS Ljava/lang/String;
   field public,static,final CODE_ACTIONS_CLASS Ljava/lang/String;
   field public,static,final COMPOSITION_HIGHLIGHT Ljava/lang/String;
   field public,static,final CURRENT_LINE_CLASS Ljava/lang/String;
   field public,static,final DIAGNOSTIC_LANE Ljava/lang/String;
-  field public,static,final DIFF_ADDED_CLASS Ljava/lang/String;
+  field public,static,final DIFF_ADDED_STATE Ljava/lang/String;
   field public,static,final DIFF_BAND_CLASS Ljava/lang/String;
-  field public,static,final DIFF_CHANGED_CLASS Ljava/lang/String;
+  field public,static,final DIFF_CHANGED_STATE Ljava/lang/String;
   field public,static,final DIFF_CHEVRON_CLASS Ljava/lang/String;
   field public,static,final DIFF_MARK_CLASS Ljava/lang/String;
-  field public,static,final DIFF_REMOVED_CLASS Ljava/lang/String;
-  field public,static,final DIFF_THIN_CLASS Ljava/lang/String;
+  field public,static,final DIFF_REMOVED_STATE Ljava/lang/String;
+  field public,static,final DIFF_THIN_STATE Ljava/lang/String;
   field public,static,final FOLD_CLASS Ljava/lang/String;
-  field public,static,final FOLD_COLLAPSED_CLASS Ljava/lang/String;
+  field public,static,final FOLD_COLLAPSED_STATE Ljava/lang/String;
   field public,static,final FOLD_COLUMN_CLASS Ljava/lang/String;
   field public,static,final FOLD_PLACEHOLDER_CLASS Ljava/lang/String;
   field public,static,final FOLD_PLACEHOLDER_TEXT Ljava/lang/String;
   field public,static,final GUTTER_CLASS Ljava/lang/String;
   field public,static,final GUTTER_EDGE_CLASS Ljava/lang/String;
-  field public,static,final GUTTER_RIGHT_CLASS Ljava/lang/String;
+  field public,static,final GUTTER_RIGHT_STATE Ljava/lang/String;
   field public,static,final INDENT_GUIDE_CLASS Ljava/lang/String;
   field public,static,final LINE_CLASS Ljava/lang/String;
   field public,static,final LINE_NUMBER_CLASS Ljava/lang/String;
@@ -24855,7 +24856,7 @@ com/crystalgui/widget/texteditor/TextEditor
   field public,static,final RULER_CLASS Ljava/lang/String;
   field public,static,final SCROLL_LAYER_CLASS Ljava/lang/String;
   field public,static,final SELECTION_CLASS Ljava/lang/String;
-  field public,static,final SHOWN_CLASS Ljava/lang/String;
+  field public,static,final SHOWN_STATE Ljava/lang/String;
   field public,static,final SYNTAX_CLASS Ljava/lang/String;
   field public,static,final TEXT_VIEWPORT_CLASS Ljava/lang/String;
   field public,static,final WHITESPACE_CLASS Ljava/lang/String;
@@ -25176,17 +25177,16 @@ com/crystalgui/widget/texteditor/doc/DocumentationPopup
   field public,static,final HL_OWNER_NOTE Ljava/lang/String;
   field public,static,final HL_TYPE Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
-  field public,static,final NO_MESSAGE_CLASS Ljava/lang/String;
+  field public,static,final NO_MESSAGE_STATE Ljava/lang/String;
   field public,static,final OWNER_CLASS Ljava/lang/String;
   field public,static,final OWNER_ICON_CLASS Ljava/lang/String;
   field public,static,final OWNER_TEXT_CLASS Ljava/lang/String;
-  field public,static,final PINNED_CLASS Ljava/lang/String;
-  field public,static,final POPUP_CLASS Ljava/lang/String;
+  field public,static,final PINNED_STATE Ljava/lang/String;
   field public,static,final PROBLEM_ACTIONS_CLASS Ljava/lang/String;
   field public,static,final PROBLEM_ACTION_CLASS Ljava/lang/String;
   field public,static,final PROBLEM_CLASS Ljava/lang/String;
   field public,static,final PROBLEM_MESSAGE_CLASS Ljava/lang/String;
-  field public,static,final PROBLEM_ONLY_CLASS Ljava/lang/String;
+  field public,static,final PROBLEM_ONLY_STATE Ljava/lang/String;
   field public,static,final PROBLEM_SHORTCUT_CLASS Ljava/lang/String;
   field public,static,final SCROLL_CLASS Ljava/lang/String;
   field public,static,final SEPARATOR_CLASS Ljava/lang/String;
@@ -25251,14 +25251,15 @@ com/crystalgui/widget/texteditor/find/SearchReplaceBar
   extends com/crystalgui/ui/dom/UIElement
   field public,final onClosed Lcom/crystalgui/core/signal/Signal$Action;
   field public,static,final ACTION_CLASS Ljava/lang/String;
-  field public,static,final BAR_CLASS Ljava/lang/String;
   field public,static,final CHEVRON_CLASS Ljava/lang/String;
   field public,static,final CLOSE_CLASS Ljava/lang/String;
   field public,static,final COUNT_CLASS Ljava/lang/String;
+  field public,static,final EXPANDED_STATE Ljava/lang/String;
   field public,static,final INPUT_CLASS Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   field public,static,final NEXT_CLASS Ljava/lang/String;
-  field public,static,final OFF_CLASS Ljava/lang/String;
+  field public,static,final NOT_FOUND_STATE Ljava/lang/String;
+  field public,static,final OFF_STATE Ljava/lang/String;
   field public,static,final PREV_CLASS Ljava/lang/String;
   field public,static,final ROWS_CLASS Ljava/lang/String;
   field public,static,final ROW_CLASS Ljava/lang/String;
@@ -25439,21 +25440,17 @@ com/crystalgui/widget/texteditor/suggest/CompletionPopup
   extends com/crystalgui/widget/overlay/Popover
   field public,final onRowClicked Lcom/crystalgui/core/signal/Signal$Value;
   field public,static,final ACCEPT_KEYS Ljava/util/List;
-  field public,static,final DEPRECATED_CLASS Ljava/lang/String;
+  field public,static,final DEPRECATED_STATE Ljava/lang/String;
   field public,static,final DETAIL_CLASS Ljava/lang/String;
-  field public,static,final FINAL_MARK_CLASS Ljava/lang/String;
   field public,static,final HINT_CLASS Ljava/lang/String;
   field public,static,final HINT_TEXT_CLASS Ljava/lang/String;
-  field public,static,final ICON_CLASS Ljava/lang/String;
-  field public,static,final INHERITED_CLASS Ljava/lang/String;
+  field public,static,final INHERITED_STATE Ljava/lang/String;
   field public,static,final LABEL_CLASS Ljava/lang/String;
   field public,static,final MATCH_HIGHLIGHT Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   field public,static,final OPTIONS_CLASS Ljava/lang/String;
   field public,static,final PARAMS_CLASS Ljava/lang/String;
-  field public,static,final POPUP_CLASS Ljava/lang/String;
   field public,static,final ROW_CLASS Ljava/lang/String;
-  field public,static,final STATIC_MARK_CLASS Ljava/lang/String;
   method public <init> ()V
   method public anchorX ()F
   method public anchorY ()F
@@ -26206,7 +26203,6 @@ com/crystalgui/workbench/diff/DiffView
   extends com/crystalgui/ui/dom/UIElement
   field public,final onChanged Lcom/crystalgui/core/signal/Signal$Action;
   field public,static,final ACTIONS_CLASS Ljava/lang/String;
-  field public,static,final CLASS Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   field public,static,final PANES_CLASS Ljava/lang/String;
   field public,static,final PANE_CLASS Ljava/lang/String;
@@ -26919,7 +26915,6 @@ com/crystalgui/workbench/explorer/ProjectFileTree
   field public,final onFilterChanged Lcom/crystalgui/core/signal/Signal$Value;
   field public,static,final BADGE_CLASS Ljava/lang/String;
   field public,static,final CONTENT_CLASS Ljava/lang/String;
-  field public,static,final DIMMED_CLASS Ljava/lang/String;
   field public,static,final EDITING_CLASS Ljava/lang/String;
   field public,static,final EDITOR_CLASS Ljava/lang/String;
   field public,static,final FIND_BAR_CLASS Ljava/lang/String;
@@ -26928,7 +26923,8 @@ com/crystalgui/workbench/explorer/ProjectFileTree
   field public,static,final FIND_INPUT_CLASS Ljava/lang/String;
   field public,static,final FIND_MODE_CLASS Ljava/lang/String;
   field public,static,final ICON_CLASS Ljava/lang/String;
-  field public,static,final MATCH_CLASS Ljava/lang/String;
+  field public,static,final MATCH_STATE Ljava/lang/String;
+  field public,static,final MISS_STATE Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   field public,static,final PROJECT_TREE Lcom/crystalgui/core/data/DataKey;
   field public,static,final ROW_CLASS Ljava/lang/String;

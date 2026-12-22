@@ -16,7 +16,7 @@ navigatorview .__nav-sidebar__ {
     background: var(--nav-sidebar-bg);
 }
 
-navigatorview .__nav-search__ .__find-mode__ {
+navigatorview .__nav-search__ .find-bar-mode {
     display: none;
 }
 

@@ -96,7 +96,7 @@ import java.util.function.Supplier;
  * layer to keep in step rather than a seam. What is worth porting is the decomposition.</p>
  *
  * <p>Two things deliberately did <b>not</b> move. The CSS class names stay here, because a stylesheet
- * targets {@code projectfiletree .__find-bar__} — they belong to the widget a selector names rather than
+ * targets {@code projectfiletree .find-bar} — they belong to the widget a selector names rather than
  * to whichever part happens to write them. And the public surface stays: {@code ExplorerCommands} asks
  * the <em>panel</em> to rename, not the panel's editing part.</p>
  */
@@ -609,10 +609,10 @@ public class ProjectFileTree extends UIElement
     public static final String FIND_HIGHLIGHT = TreeSearch.HIGHLIGHT;
 
     /** On a row whose own name matches, in Highlight mode. */
-    public static final String MATCH_CLASS = TreeSearch.MATCH_CLASS;
+    public static final String MATCH_STATE = TreeSearch.MATCH_STATE;
 
     /** On a row that matches nothing and contains nothing that does. */
-    public static final String DIMMED_CLASS = TreeSearch.DIMMED_CLASS;
+    public static final String MISS_STATE = TreeSearch.MISS_STATE;
 
     private final ExplorerFind find = new ExplorerFind(this);
 

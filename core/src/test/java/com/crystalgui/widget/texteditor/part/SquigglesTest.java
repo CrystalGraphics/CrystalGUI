@@ -50,18 +50,18 @@ public class SquigglesTest extends UiDocumentTestBase {
 
     /** Every laid-out squiggle band, by severity class. Read from the tree rather than from the model,
      * so this cannot agree with the code it is checking for the wrong reason. */
-    private List<UIElement> bands(String severityClass) {
+    private List<UIElement> bands(String severity) {
         List<UIElement> found = new ArrayList<>();
-        collect(editor, severityClass, found);
+        collect(editor, severity, found);
         return found;
     }
 
-    private static void collect(UIElement element, String severityClass, List<UIElement> out) {
-        if (element.hasClass("__squiggle__") && element.hasClass(severityClass)
+    private static void collect(UIElement element, String severity, List<UIElement> out) {
+        if (element.hasClass("editor-squiggle") && element.hasState(severity)
                 && heightOf(element) > 0f) {
             out.add(element);
         }
-        for (UIElement child : element.children()) collect(child, severityClass, out);
+        for (UIElement child : element.children()) collect(child, severity, out);
     }
 
     // ── Basics ──────────────────────────────────────────────────────────────────────────────────
@@ -69,7 +69,7 @@ public class SquigglesTest extends UiDocumentTestBase {
     @Test
     public void aCleanDocumentDrawsNothing() {
         build("alpha\nbeta\ngamma");
-        assertTrue(bands("__squiggle-error__").isEmpty());
+        assertTrue(bands("error").isEmpty());
     }
 
     @Test
@@ -79,9 +79,9 @@ public class SquigglesTest extends UiDocumentTestBase {
                 new TextPoint(1, 0), new TextPoint(1, 4), "bad beta")));
         settle();
 
-        assertEquals(1, bands("__squiggle-error__").size());
+        assertEquals(1, bands("error").size());
         assertTrue("a warning class must not be applied to an error",
-                bands("__squiggle-warning__").isEmpty());
+                bands("warning").isEmpty());
     }
 
     @Test
@@ -92,8 +92,8 @@ public class SquigglesTest extends UiDocumentTestBase {
                 Diagnostic.warning(new TextPoint(2, 0), new TextPoint(2, 5), "w")));
         settle();
 
-        assertEquals(1, bands("__squiggle-error__").size());
-        assertEquals(1, bands("__squiggle-warning__").size());
+        assertEquals(1, bands("error").size());
+        assertEquals(1, bands("warning").size());
     }
 
     /**
@@ -109,9 +109,9 @@ public class SquigglesTest extends UiDocumentTestBase {
                 new TextPoint(0, 0), new TextPoint(0, 5), DiagnosticSeverity.HINT, "h", null, null)));
         settle();
 
-        assertTrue(bands("__squiggle-error__").isEmpty());
-        assertTrue(bands("__squiggle-warning__").isEmpty());
-        assertTrue(bands("__squiggle-information__").isEmpty());
+        assertTrue(bands("error").isEmpty());
+        assertTrue(bands("warning").isEmpty());
+        assertTrue(bands("information").isEmpty());
     }
 
     // ── Ranges ──────────────────────────────────────────────────────────────────────────────────
@@ -129,7 +129,7 @@ public class SquigglesTest extends UiDocumentTestBase {
                 new TextPoint(0, 2), new TextPoint(2, 3), "spans three")));
         settle();
 
-        assertEquals(3, bands("__squiggle-error__").size());
+        assertEquals(3, bands("error").size());
     }
 
     /**
@@ -146,7 +146,7 @@ public class SquigglesTest extends UiDocumentTestBase {
                 new TextPoint(1, 2), new TextPoint(1, 2), "expected ';'")));
         settle();
 
-        List<UIElement> found = bands("__squiggle-error__");
+        List<UIElement> found = bands("error");
         assertEquals(1, found.size());
         assertTrue("a zero-width band is invisible", found.get(0).box().width() >= 1f);
     }
@@ -160,7 +160,7 @@ public class SquigglesTest extends UiDocumentTestBase {
                 Diagnostic.onRow(1, DiagnosticSeverity.ERROR, "whole row")));
         settle();
 
-        List<UIElement> found = bands("__squiggle-error__");
+        List<UIElement> found = bands("error");
         assertEquals(1, found.size());
         float width = found.get(0).box().width();
         assertTrue("width " + width + " is not a plausible four-character row", width > 0f && width < 300f);
@@ -175,7 +175,7 @@ public class SquigglesTest extends UiDocumentTestBase {
         editor.diagnostics().setAll(List.of(Diagnostic.error(
                 new TextPoint(1, 0), new TextPoint(1, 4), "the same row, spelled out")));
         settle();
-        List<UIElement> explicit = bands("__squiggle-error__");
+        List<UIElement> explicit = bands("error");
         assertEquals(1, explicit.size());
         assertEquals("a whole-row diagnostic does not cover the row an explicit range covers",
                 explicit.get(0).box().width(), width, 0.01f);
@@ -195,13 +195,13 @@ public class SquigglesTest extends UiDocumentTestBase {
         editor.diagnostics().setAll(List.of(
                 Diagnostic.onRow(1, DiagnosticSeverity.ERROR, "the indented row")));
         settle();
-        float indented = bands("__squiggle-error__").get(0).box().width();
+        float indented = bands("error").get(0).box().width();
 
         build("alpha\nbeta\ngamma");
         editor.diagnostics().setAll(List.of(
                 Diagnostic.onRow(1, DiagnosticSeverity.ERROR, "the same row, unindented")));
         settle();
-        float bare = bands("__squiggle-error__").get(0).box().width();
+        float bare = bands("error").get(0).box().width();
 
         assertEquals("the mark covers the indentation as well as the statement", bare, indented, 0.01f);
     }
@@ -213,7 +213,7 @@ public class SquigglesTest extends UiDocumentTestBase {
         editor.diagnostics().setAll(List.of(
                 Diagnostic.onRow(1, DiagnosticSeverity.ERROR, "a blank row")));
         settle();
-        List<UIElement> found = bands("__squiggle-error__");
+        List<UIElement> found = bands("error");
         assertEquals("trimming collapsed the range and the mark vanished", 1, found.size());
         assertTrue(found.get(0).box().width() >= 1f);
     }
@@ -327,12 +327,12 @@ public class SquigglesTest extends UiDocumentTestBase {
         editor.diagnostics().setAll(List.of(
                 Diagnostic.error(new TextPoint(4, 0), new TextPoint(4, 5), "on the last row")));
         settle();
-        assertEquals(1, bands("__squiggle-error__").size());
+        assertEquals(1, bands("error").size());
 
         editor.setText("alpha");
         settle();
 
-        assertTrue("a stale diagnostic must simply not draw", bands("__squiggle-error__").isEmpty());
+        assertTrue("a stale diagnostic must simply not draw", bands("error").isEmpty());
     }
 
     /** Bands are recycled, so clearing has to retire them — a stale band left laid out is a squiggle under
@@ -343,12 +343,12 @@ public class SquigglesTest extends UiDocumentTestBase {
         editor.diagnostics().setAll(List.of(Diagnostic.error(
                 new TextPoint(0, 0), new TextPoint(0, 5), "e")));
         settle();
-        assertFalse(bands("__squiggle-error__").isEmpty());
+        assertFalse(bands("error").isEmpty());
 
         editor.diagnostics().clear();
         settle();
 
-        assertTrue(bands("__squiggle-error__").isEmpty());
+        assertTrue(bands("error").isEmpty());
     }
 
     /** A band that underlined an error and is reused for a warning must not carry both classes — the
@@ -364,7 +364,7 @@ public class SquigglesTest extends UiDocumentTestBase {
                 new TextPoint(0, 0), new TextPoint(0, 5), "w")));
         settle();
 
-        assertEquals(1, bands("__squiggle-warning__").size());
-        assertTrue("the error class survived recycling", bands("__squiggle-error__").isEmpty());
+        assertEquals(1, bands("warning").size());
+        assertTrue("the error state survived recycling", bands("error").isEmpty());
     }
 }

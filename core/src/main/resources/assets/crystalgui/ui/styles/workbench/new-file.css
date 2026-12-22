@@ -102,8 +102,7 @@ popover.__new-class__ .__new-class-kinds__ {
     background-color: var(--list-selected-bg);
 }
 
-popover.__new-class__ .__completion-icon__,
-popover.__new-class__ ::part(pre-icon).__completion-icon__ {
+popover.__new-class__ symbolicon {
     width: 20px;
     height: 20px;
 }

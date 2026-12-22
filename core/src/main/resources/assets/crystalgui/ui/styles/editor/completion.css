@@ -1,187 +1,110 @@
+/* Completions: the list of suggestions that opens as you type in a text editor.
+ *
+ *   completionpopup
+ *     .completion-row       :state(deprecated | inherited), .__selected__
+ *       symbolicon          what kind of name it is
+ *       .completion-label   the name
+ *       .completion-params  a method's parameters, or a class's package
+ *       .completion-detail  its type, at the far end
+ *     .completion-hint      the strip along the bottom, which also drags the list
+ *       .completion-hint-text
+ *       .completion-options
+ *
+ * The letters that match what was typed are ::highlight(completion-match).
+ * A theme sets --completion-* (themes/base.css, Completions), and --palette-* for the box.
+ */
+
 completionpopup {
+    z-index: 900;
     overflow: hidden;
     resize: both;
-    background: var(--palette-bg);
-    outline-width: 2px;
-    outline-style: solid;
-    outline-color: var(--palette-border);
     padding: 4px;
-    z-index: 900;
-}
+    outline: var(--border-width) solid var(--palette-border);
+    background: var(--palette-bg);
 
-.__completion-row__ {
-    height: 32px;
-    flex-direction: row;
-    align-items: center;
-    padding-left: 8px;
-    padding-right: 24px;
-    overflow: hidden;
-}
+    /* CompletionPopup.ROW_HEIGHT is the same number */
+    .completion-row {
+        height: 32px;
+        flex-direction: row;
+        align-items: center;
+        padding-left: 8px;
+        padding-right: 24px;
+        overflow: hidden;
 
-.__completion-icon__,
-::part(pre-icon).__completion-icon__ {
-    margin-right: 8px;
-}
+        &.__selected__ {
+            background-color: var(--completion-selected-bg);
+        }
+    }
 
-.__completion-row__.__selected__ {
-    background-color: var(--completion-selected-bg);
-}
+    .completion-label,
+    .completion-params,
+    .completion-detail {
+        min-width: 0;
+        font-size: var(--font-size-body);
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
 
-.__completion-icon__,
-::part(pre-icon).__completion-icon__ {
-    width: 24px;
-    height: 24px;
-}
+    /* In a narrow list the parameters give way first, then the name, then the type. flex-shrink is a ratio, so each is
+       ten times the next or more */
+    .completion-label {
+        flex-shrink: 100;
+        color: var(--completion-label);
+        font-weight: bold;
 
-.__completion-mark-static__,
-.__completion-mark-final__,
-::part(completion-mark-static),
-::part(completion-mark-final) {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 24px;
-    height: 24px;
-}
+        .completion-row:state(inherited) > & {
+            font-weight: normal;
+        }
 
-.__completion-mark-static__,
-::part(completion-mark-static) { background: icon("crystalgui:nodes/java/staticMark"); }
+        &::highlight(completion-match) {
+            color: var(--completion-match);
+        }
+    }
 
-.__completion-mark-final__,
-::part(completion-mark-final) { background: icon("crystalgui:nodes/java/finalMark"); }
+    .completion-params {
+        flex-shrink: 1000;
+        color: var(--completion-params);
+    }
 
-.__completion-label__ {
-    font-size: 20px;
-    font-weight: bold;
-    color: var(--completion-label);
-    flex-shrink: 100;
-    min-width: 0;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-}
+    .completion-detail {
+        flex-shrink: 1;
+        color: var(--completion-detail);
+    }
 
-.__completion-params__ {
-    font-size: 20px;
-    color: var(--completion-params);
-    /* flex-shrink is a ratio, not an order, so the three factors are an order of magnitude apart. */
-    flex-shrink: 1000;
-    min-width: 0;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-}
+    .completion-row:state(deprecated) > .completion-label,
+    .completion-row:state(deprecated) > .completion-params {
+        color: var(--completion-deprecated);
+        text-decoration-line: line-through;
+    }
 
-.__completion-detail__ {
-    font-size: 20px;
-    color: var(--completion-detail);
-    flex-shrink: 1;
-    min-width: 0;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-}
+    /* ── The strip along the bottom ──────────────────────────────────────────────────────────────────────────────── */
 
-.__completion-inherited__ .__completion-label__ {
-    font-weight: normal;
-}
+    .completion-hint {
+        height: 32px;
+        flex-direction: row;
+        align-items: center;
+        padding-left: 12px;
+        padding-right: 8px;
+        cursor: move;
+    }
 
-.__completion-deprecated__ .__completion-params__,
-.__completion-deprecated__ .__completion-label__ {
-    text-decoration-line: line-through;
-    color: var(--completion-deprecated);
-}
+    .completion-hint-text {
+        color: var(--completion-hint);
+        font-size: var(--font-size-label);
+    }
 
-completionpopup text::highlight(completion-match) {
-    color: var(--completion-match);
-}
+    .completion-options {
+        width: 28px;
+        min-width: 0;
+        height: 28px;
+        min-height: 0;
+        padding: 0;
+        background: icon("crystalgui:more-vertical");
+        color: var(--completion-hint);
 
-.completion-kind-method,
-::part(pre-icon).completion-kind-method,
-.completion-kind-function,
-::part(pre-icon).completion-kind-function       { background: icon("crystalgui:nodes/java/method"); }
-
-.completion-kind-constructor,
-::part(pre-icon).completion-kind-constructor    { background: icon("crystalgui:nodes/java/constructor"); }
-
-.completion-kind-field,
-::part(pre-icon).completion-kind-field          { background: icon("crystalgui:nodes/java/field"); }
-
-.completion-kind-property,
-::part(pre-icon).completion-kind-property       { background: icon("crystalgui:nodes/java/field"); }
-
-.completion-kind-constant,
-::part(pre-icon).completion-kind-constant       { background: icon("crystalgui:nodes/java/field"); }
-
-.completion-kind-enum_member,
-::part(pre-icon).completion-kind-enum_member    { background: icon("crystalgui:nodes/java/enum"); }
-
-.completion-kind-local_variable,
-::part(pre-icon).completion-kind-local_variable { background: icon("crystalgui:nodes/java/variable"); }
-
-.completion-kind-parameter,
-::part(pre-icon).completion-kind-parameter      { background: icon("crystalgui:nodes/java/parameter"); }
-
-.completion-kind-class,
-::part(pre-icon).completion-kind-class          { background: icon("crystalgui:nodes/java/class"); }
-
-.completion-kind-record,
-::part(pre-icon).completion-kind-record         { background: icon("crystalgui:nodes/java/record"); }
-
-.completion-kind-interface,
-::part(pre-icon).completion-kind-interface      { background: icon("crystalgui:nodes/java/interface"); }
-
-.completion-kind-enum,
-::part(pre-icon).completion-kind-enum           { background: icon("crystalgui:nodes/java/enum"); }
-
-.completion-kind-annotation,
-::part(pre-icon).completion-kind-annotation     { background: icon("crystalgui:nodes/java/annotation"); }
-
-.completion-kind-exception,
-::part(pre-icon).completion-kind-exception      { background: icon("crystalgui:nodes/java/exception"); }
-
-.completion-kind-type_parameter,
-::part(pre-icon).completion-kind-type_parameter { background: icon("crystalgui:nodes/java/class"); }
-
-.completion-kind-package,
-::part(pre-icon).completion-kind-package        { background: icon("crystalgui:nodes/java/package"); }
-
-.completion-kind-module,
-::part(pre-icon).completion-kind-module         { background: icon("crystalgui:filetypes/javaScript"); }
-
-.completion-kind-method.completion-mod-abstract,
-::part(pre-icon).completion-kind-method.completion-mod-abstract { background: icon("crystalgui:nodes/java/methodAbstract"); }
-
-.completion-kind-class.completion-mod-abstract,
-::part(pre-icon).completion-kind-class.completion-mod-abstract  { background: icon("crystalgui:nodes/java/classAbstract"); }
-
-.completion-kind-keyword,
-::part(pre-icon).completion-kind-keyword,
-.completion-kind-unknown,
-::part(pre-icon).completion-kind-unknown        { background: none; }
-
-.__completion-hint__ {
-    cursor: move;
-    height: 32px;
-    flex-direction: row;
-    align-items: center;
-    padding-left: 12px;
-    padding-right: 8px;
-}
-
-.__completion-hint-text__ {
-    font-size: 18px;
-    color: var(--completion-hint);
-}
-
-.__completion-options__ {
-    width: 28px;
-    height: 28px;
-    min-height: 0;
-    min-width: 0;
-    padding: 0;
-    background: icon("crystalgui:more-vertical");
-    color: var(--completion-hint);
-}
-
-.__completion-options__:hover {
-    background-color: var(--completion-options-hover-bg);
-    color: var(--completion-label);
+        &:hover {
+            background-color: var(--completion-options-hover-bg);
+            color: var(--completion-label);
+        }
+    }
 }

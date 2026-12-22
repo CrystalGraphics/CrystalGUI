@@ -89,7 +89,7 @@ A rule stated in `AGENTS.md` or a package guide is not repeated here.
 | **`:disabled` and `:hover` tie on specificity**: put the disabled rule after the hover one, and dim the glyph rather than the face | a disabled control lights up under the pointer |
 | **A disabled control leaves hit testing** (`setHitTest(false)` with `setEnabled(false)`) | it keeps hovering and showing its tooltip |
 | **Escape is a cascade**: a control stops consuming it once it has nothing left to do | a permanent search bar swallows every Escape and its dialog never closes |
-| **State a widget flips from its own listener goes on a class** (`__on__`, `__off__`), not a pseudo-class | the pseudo-class is re-evaluated on the engine's terms and draws the old state |
+| **State a widget flips from its own listener goes on `setState("on", true)`**, which CSS reads as `:state(on)`; not on a pseudo-class of the engine's, nor on a class | the pseudo-class is re-evaluated on the engine's terms and draws the old state; a class on itself is saved by the UI Builder as the author's |
 | `::highlight()` accepts only non-layout properties | a highlight would reflow the text being searched |
 | `text-overflow` does not inherit: it sits on the `UIText` | a wrapper's never arrives |
 | **The Gradle sibling-directory search runs only where the directory looks like a cache entry** (forty hex characters) | a `mods/` folder repeats one listing hundreds of times |

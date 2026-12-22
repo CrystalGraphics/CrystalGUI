@@ -60,7 +60,7 @@ public class SyntaxColoursTest extends UiDocumentTestBase {
     }
 
     private static void collect(UIElement element, List<UIText> out) {
-        // Every UIText under a __line__ row. The ranges live on the UIText the row owns, not on the row,
+        // Every UIText under a editor-line row. The ranges live on the UIText the row owns, not on the row,
         // which is the same distinction gallery.css records: a HighlightRegistry belongs to a UIText.
         if (element instanceof UIText text) out.add(text);
         for (UIElement child : element.children()) collect(child, out);

@@ -1,207 +1,237 @@
-texteditor,
-.__syntax__ {
-    font-family: "JetBrains Mono",
-                 "IBM Plex Sans";
+/* Text editor: the code editor's page, its gutter, and what it draws over the text.
+ *
+ *   texteditor                      :state(gutter-right)
+ *     .editor-gutter                the strip of line numbers
+ *       .editor-line-number
+ *     .editor-gutter-edge           the line between it and the text
+ *     .editor-fold-column
+ *       .editor-fold                the arrow beside a block, :state(collapsed)
+ *     .editor-viewport              what shows of the text
+ *       .editor-current-line
+ *       .editor-ruler
+ *       .editor-scroll-layer        moves as the text scrolls
+ *         .editor-line              a row, holding its .syntax-text (syntax.css)
+ *         .editor-selection
+ *         .editor-indent-guide      :state(active) around the block the caret is in
+ *         .editor-whitespace        a dot for a space
+ *         .editor-fold-placeholder  the ... in place of folded rows
+ *         .editor-caret
+ *     .editor-quick-fix             the light bulb
+ *     .editor-zoom                  :state(shown)
+ *       .editor-zoom-label  .editor-zoom-reset
+ *
+ * Problems in the text: inspections.css. Changed lines: diff.css. The bar over it: find-bar.css.
+ * A scheme sets --editor-* and --syntax-* (schemes/base.css).
+ */
 
+texteditor,
+.syntax-text {
     color: var(--editor-fg);
+    font-family: "JetBrains Mono", "IBM Plex Sans";
 }
 
 texteditor {
     overflow: auto;
-    line-height: 1.4;
-
     padding-left: 2px;
     padding-right: 6px;
-
-    color: var(--editor-fg);
     background: var(--editor-bg);
-}
-
-/* Room for the scrollbar over it */
-texteditor.__v-gutter__ {
-    padding-right: var(--scrollbar-gutter, 14px);
-}
-
-/* No wrap: the editor places row N at N times the line height. */
-texteditor .__line__ {
-    white-space: nowrap;
-    justify-content: center;
-    z-index: 0;
-    min-width: 100%;
-}
-
-/* The z-indices are load-bearing: equal-z siblings paint in insertion order, and the caret is made before the lines. */
-texteditor {
+    line-height: 1.4;
     caret-width: 2px;
+
+    /* Keeps the z-indices below inside the editor */
     isolation: isolate;
-}
 
-texteditor .__caret__ {
-    background-color: var(--editor-caret);
-    z-index: 1;
-}
+    /* Room for the scrollbar over it */
+    &.__v-gutter__ {
+        padding-right: var(--scrollbar-gutter, 14px);
+    }
 
-texteditor .__selection__ {
-    background-color: var(--editor-selection-bg);
-    z-index: -1;
-}
+    .__v-scroller__,
+    .__h-scroller__,
+    .__corner__ {
+        z-index: 7;
+    }
 
-/* TextEditor reads these three metrics back off the laid-out box. */
-texteditor .__gutter__ {
-    z-index: 6;
-    padding-left: 0.4em;
-    padding-right: 1.4em;
-    margin-right: 0.7em;
-    background-color: var(--editor-gutter-bg);
-    overflow: hidden;
-}
+    /* ── The text ────────────────────────────────────────────────────────────────────────────────────────────────── */
 
-texteditor .__line-number__ {
-    justify-content: center;
-    align-items: flex-end;
-    color: var(--editor-line-number);
-    white-space: nowrap;
-}
+    /* Every layer has its own z-index: at the same one, what was made first is drawn first, and the caret is made
+       before the lines. From the back: the current line, the selection and guides, the text, the caret */
 
-texteditor .__current-line__ {
-    background-color: var(--editor-current-line);
-    z-index: -2;
-}
+    .editor-viewport {
+        z-index: 0;
+        overflow: hidden;
+    }
 
-texteditor .__text-viewport__ {
-    overflow: hidden;
-    z-index: 0;
-}
+    .editor-scroll-layer {
+        position: absolute;
+        top: 0;
+        left: 0;
+        z-index: 0;
+        width: 100%;
+        height: 100%;
+    }
 
-texteditor .__scroll-layer__ {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 100%;
-    height: 100%;
-    z-index: 0;
-}
+    /* Never wrapped: the editor puts row N at N times the line height */
+    .editor-line {
+        z-index: 0;
+        min-width: 100%;
+        justify-content: center;
+        white-space: nowrap;
+    }
 
-texteditor .__indent-guide__ {
-    background-color: var(--editor-indent-guide);
-    z-index: -1;
-}
+    .editor-current-line {
+        z-index: -2;
+        background-color: var(--editor-current-line);
+    }
 
-texteditor .__indent-guide__.__active__ {
-    background-color: var(--editor-indent-guide-active);
-}
+    .editor-selection {
+        z-index: -1;
+        background-color: var(--editor-selection-bg);
+    }
 
-texteditor .__gutter-edge__ {
-    background-color: var(--editor-gutter-edge);
-    z-index: 4;
-}
+    .editor-caret {
+        z-index: 1;
+        background-color: var(--editor-caret);
+    }
 
-texteditor .__whitespace__ {
-    color: var(--editor-whitespace);
-    z-index: 0;
-    white-space: nowrap;
-}
+    .editor-indent-guide {
+        z-index: -1;
+        background-color: var(--editor-indent-guide);
 
-texteditor .__zoom-indicator__ {
-    flex-direction: row;
-    align-items: center;
-    justify-content: center;
-    gap: 12px;
-    padding-left: 16px;
-    padding-right: 16px;
-    background-color: var(--editor-zoom-bg);
-    border-radius: 6px;
-    z-index: 7;
-    opacity: 0;
-    transition: opacity var(--motion-fade-slow);
-}
+        &:state(active) {
+            background-color: var(--editor-indent-guide-active);
+        }
+    }
 
-texteditor .__zoom-indicator__.__shown__ {
-    opacity: 1;
-}
+    .editor-whitespace {
+        z-index: 0;
+        color: var(--editor-whitespace);
+        white-space: nowrap;
+    }
 
-texteditor .__zoom-label__ {
-    font-size: 20px;
-    color: var(--editor-zoom-fg);
-    white-space: nowrap;
-}
+    .editor-ruler {
+        z-index: 4;
+        background-color: var(--editor-ruler);
+    }
 
-texteditor .__zoom-reset__ {
-    font-size: 20px;
-    background: #00000000;
-    color: var(--editor-zoom-link);
-    white-space: nowrap;
-    padding: 0px;
-    min-height: 0px;
-    border-radius: 0px;
-    text-shadow: none;
-    outline: none;
-}
+    /* ── The gutter ──────────────────────────────────────────────────────────────────────────────────────────────── */
 
-texteditor .__zoom-reset__:hover {
-    background: #00000000;
-    color: var(--editor-zoom-link);
-    text-decoration-line: underline;
-}
+    /* TextEditor measures its paddings and margin to place the text */
+    .editor-gutter {
+        z-index: 6;
+        margin-right: 0.7em;
+        padding-left: 0.4em;
+        padding-right: 1.4em;
+        overflow: hidden;
+        background-color: var(--editor-gutter-bg);
+    }
 
-texteditor .__zoom-reset__:active {
-    background: #00000000;
-    color: var(--editor-zoom-link-pressed);
-    text-decoration-line: underline;
-}
+    .editor-line-number {
+        justify-content: center;
+        align-items: flex-end;
+        color: var(--editor-line-number);
+        white-space: nowrap;
+    }
 
-texteditor .__ruler__ {
-    background-color: var(--editor-ruler);
-    z-index: 4;
-}
+    .editor-gutter-edge {
+        z-index: 4;
+        background-color: var(--editor-gutter-edge);
+    }
 
-texteditor .__v-scroller__,
-texteditor .__h-scroller__,
-texteditor .__corner__ {
-    z-index: 7;
-}
+    .editor-quick-fix {
+        z-index: 5;
+        width: 24px;
+        height: 24px;
+        overlay: icon("crystalgui:general/action/intentionBulb");
+        cursor: pointer;
+    }
 
-texteditor .__quick-fix-bulb__ {
-    width:  24px;
-    height: 24px;
-    overlay: icon("crystalgui:general/action/intentionBulb");
-    cursor: pointer;
-    z-index: 5;
-}
+    /* ── Folded code ─────────────────────────────────────────────────────────────────────────────────────────────── */
 
-texteditor .__fold-column__ {
-    z-index: 7;
-}
+    .editor-fold-column {
+        z-index: 7;
+    }
 
-texteditor .__fold__ {
-    justify-content: center;
-    align-items: center;
-    color: var(--editor-fold);
-    cursor: pointer;
-    z-index: 5;
-    overlay: shape("chevron-down");
-}
+    .editor-fold {
+        z-index: 5;
+        justify-content: center;
+        align-items: center;
+        overlay: shape("chevron-down");
+        color: var(--editor-fold);
+        cursor: pointer;
 
-texteditor .__fold__:hover {
-    color: var(--editor-fold-active);
-}
+        &:hover {
+            color: var(--editor-fold-active);
+        }
 
-texteditor .__fold__.__collapsed__ {
-    color: var(--editor-fold-active);
-    overlay: shape("chevron-right");
-}
+        &:state(collapsed) {
+            overlay: shape("chevron-right");
+            color: var(--editor-fold-active);
+        }
+    }
 
-texteditor .__fold-placeholder__ {
-    color: var(--editor-fold-placeholder-fg);
-    background-color: var(--editor-fold-placeholder-bg);
-    justify-content: center;
-    align-items: center;
-    white-space: nowrap;
-    z-index: 1;
-    cursor: pointer;
-}
+    .editor-fold-placeholder {
+        z-index: 1;
+        justify-content: center;
+        align-items: center;
+        background-color: var(--editor-fold-placeholder-bg);
+        color: var(--editor-fold-placeholder-fg);
+        white-space: nowrap;
+        cursor: pointer;
 
-texteditor .__fold-placeholder__:hover {
-    color: var(--editor-fold-placeholder-hover-fg);
-    background-color: var(--editor-fold-placeholder-hover-bg);
+        &:hover {
+            background-color: var(--editor-fold-placeholder-hover-bg);
+            color: var(--editor-fold-placeholder-hover-fg);
+        }
+    }
+
+    /* ── The size of the text, shown as it changes ───────────────────────────────────────────────────────────────── */
+
+    .editor-zoom {
+        z-index: 7;
+        flex-direction: row;
+        justify-content: center;
+        align-items: center;
+        gap: 12px;
+        padding: 0 16px;
+        border-radius: var(--radius-control);
+        background-color: var(--editor-zoom-bg);
+        opacity: 0;
+        transition: opacity var(--motion-fade-slow);
+
+        &:state(shown) {
+            opacity: 1;
+        }
+    }
+
+    .editor-zoom-label {
+        color: var(--editor-zoom-fg);
+        font-size: var(--font-size-body);
+        white-space: nowrap;
+    }
+
+    /* A button that looks like a link */
+    .editor-zoom-reset {
+        min-height: 0;
+        padding: 0;
+        outline: none;
+        border-radius: 0;
+        background: none;
+        color: var(--editor-zoom-link);
+        font-size: var(--font-size-body);
+        text-shadow: none;
+        white-space: nowrap;
+
+        &:hover {
+            background: none;
+            color: var(--editor-zoom-link);
+            text-decoration-line: underline;
+        }
+
+        &:active {
+            background: none;
+            color: var(--editor-zoom-link-pressed);
+            text-decoration-line: underline;
+        }
+    }
 }

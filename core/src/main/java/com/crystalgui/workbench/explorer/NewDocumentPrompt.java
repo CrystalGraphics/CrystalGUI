@@ -87,8 +87,7 @@ public final class NewDocumentPrompt {
 
         UIElement nameRow = new UIElement();
         nameRow.addClass(NAME_ROW_CLASS);
-        UIElement nameIcon = new UIElement();
-        nameIcon.addClass(SymbolIcon.ICON_CLASS);
+        UIElement nameIcon = new SymbolIcon().showNothing();
         showGlyph(nameIcon, KINDS.get(0));
         nameRow.append(nameIcon);
         TextField name = new TextField();
@@ -204,10 +203,7 @@ public final class NewDocumentPrompt {
         public UIElement createTemplate() {
             UIElement row = new UIElement();
             row.addClass(ROW_CLASS);
-            UIElement glyph = new UIElement();
-            glyph.addClass(SymbolIcon.ICON_CLASS);
-            glyph.setHitTest(false);
-            row.append(glyph);
+            row.append(new SymbolIcon().showNothing());
             UIText label = new UIText("");
             label.addClass(LABEL_CLASS);
             row.append(label);
