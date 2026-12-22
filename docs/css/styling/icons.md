@@ -289,25 +289,16 @@ Each of these goes in `icon(...)` in the same way, such as `overlay: icon("cryst
 
 | Name | What it looks like | Its colour |
 |---|---|---|
-| `crystalgui:actions/play` | a triangle that points right | the element's `color` |
-| `crystalgui:actions/pause` | two upright bars | the element's `color` |
-| `crystalgui:actions/stop` | a square | the element's `color` |
-| `crystalgui:actions/loop` | two arrows in a loop | the element's `color` |
-| `crystalgui:actions/restart` | an arrow that curves anticlockwise | the element's `color` |
+| `crystalgui:actions/loop` | two arrows that chase each other | the element's `color` |
+| `crystalgui:actions/restart` | an arrow that curves clockwise | the element's `color` |
 | `crystalgui:actions/delete` | a bin | the element's `color` |
-| `crystalgui:actions/close` | an X | the element's `color` |
-| `crystalgui:actions/add` | a plus sign | the element's `color` |
-| `crystalgui:actions/show` | an eye | the element's `color` |
-| `crystalgui:actions/hide` | an eye with a line through it | the element's `color` |
+| `crystalgui:actions/search` | a magnifying glass | the element's `color` |
+| `crystalgui:actions/settings` | a cog | the element's `color` |
 | `crystalgui:status/warning` | a triangle with an exclamation mark | the triangle is the element's `color`, and the exclamation mark is white |
-| `crystalgui:status/info` | a circle with an *i* | the circle is the element's `color`, and the *i* is white |
-| `crystalgui:actions/search` | a magnifying glass | its own grey |
 | `crystalgui:status/success` | a tick | its own green |
+| `crystalgui:files/java` | a cup of coffee | its own orange |
 
-**To find the rest,** open CrystalGUI's jar as a ZIP file, and look in `assets/crystalgui/ui/icons`. An icon's name is
-`crystalgui:`, then its folders inside `icons`, then its file's name without `.svg`. For example,
-`icons/actions/show.svg` is `crystalgui:actions/show`. If there are two files with the same name and one ends in
-`_dark`, leave out `_dark`. CrystalGUI chooses between them.
+[CrystalGUI's icons](../reference/images/icons.md) has the rest, with a picture of each one.
 
 ---
 
@@ -435,6 +426,7 @@ use it in your mod. Then open the file in a text editor, and check these:
 
 ## Related guides
 
+- [CrystalGUI's icons](../reference/images/icons.md) has a picture and a name for every icon that comes with CrystalGUI.
 - [Image values](../reference/images/image-values.md#icon) has every value for `icon()` and `shape()`.
 - [Use overlays, masks and clip-path to draw over elements or cut them into
   shapes](draw-and-cut-shapes-with-overlays-masks-and-clip-path.md) shows other ways to use overlays.

@@ -1,0 +1,883 @@
+# The pictures in docs/css/reference/images/icons.md, in order.
+#   python tools/studio/studio.py take css/reference/images/icons
+#
+# After the first two, there's one for each icon, as wide as its row's first column. An icon with a `_dark` file has two
+# tiles, in Crystal Light and then Crystal Dark. IconLibraryTest fails if the page has no row for an icon.
+
+page = "docs/css/reference/images/icons.md"
+images = "images/css/reference/images/icons"
+examples = []
+
+[defaults]
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.tiles { flex-direction: row; }
+.tile { width: 48px; height: 48px; padding: 8px; color: #dfe1e5; background: #2b2d30; overlay-origin: content-box; }
+.tile.light { background: #ebecf0; }
+"""
+window = [120, 80, 480, 360]
+crop = ".tiles"
+
+# Six pieces of UI made from the icons
+[[picture]]
+name = "in-use"
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene {
+    width: 220px;
+    height: 120px;
+    align-items: center;
+    justify-content: center;
+    color: #dfe3ea;
+    background: #1e2126;
+}
+
+.row {
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+}
+
+text {
+    font-size: 14px;
+}
+
+.icon {
+    width: 18px;
+    height: 18px;
+}
+
+/* Player controls: one big round button, with its icon inside the padding */
+.controls .icon { width: 22px; height: 22px; }
+
+.controls .main {
+    width: 46px;
+    height: 46px;
+    padding: 11px;
+    border-radius: 23px;
+    color: #2b2118;
+    background: #ffd257;
+    overlay-origin: content-box;
+}
+
+/* A toolbar, with a red bin */
+.toolbar {
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: #30353e;
+}
+
+.toolbar .danger { color: #ff7a6b; }
+
+/* Messages: the icon's colour says what kind each one is */
+.list { gap: 8px; }
+.warning { color: #ffc84a; }
+.error { color: #ff6b5e; }
+
+/* A search box */
+.search {
+    width: 190px;
+    padding: 7px 10px;
+    border: 1px solid #56606f;
+    border-radius: 6px;
+    background: #14171b;
+}
+
+.search text { flex-grow: 1; }
+.search .on { color: #ffd257; }
+
+/* Tabs with a line under the open one */
+.tab {
+    width: 32px;
+    height: 34px;
+    padding: 4px;
+    color: #8b93a1;
+    overlay-origin: content-box;
+    border-bottom: 2px solid transparent;
+}
+
+.tab.open {
+    color: #ffd257;
+    border-bottom-color: #ffd257;
+}
+"""
+crop = ".scene"
+scale = 3
+columns = 2
+panel = [
+    { label = "Player controls", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "row controls", children = [{ class = "icon", style = { overlay = "icon(\"crystalgui:actions/restart\")" } }, { class = "icon main", style = { overlay = "icon(\"crystalgui:actions/pause\")" } }, { class = "icon", style = { overlay = "icon(\"crystalgui:actions/stop\")" } }, { class = "icon", style = { overlay = "icon(\"crystalgui:actions/loop\")" } }] }] }] } },
+    { label = "A toolbar", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "row toolbar", children = [{ class = "icon", style = { overlay = "icon(\"crystalgui:actions/undo\")" } }, { class = "icon", style = { overlay = "icon(\"crystalgui:actions/redo\")" } }, { class = "icon", style = { overlay = "icon(\"crystalgui:actions/cut\")" } }, { class = "icon", style = { overlay = "icon(\"crystalgui:actions/copy\")" } }, { class = "icon", style = { overlay = "icon(\"crystalgui:actions/paste\")" } }, { class = "icon danger", style = { overlay = "icon(\"crystalgui:actions/delete\")" } }] }] }] } },
+    { label = "Messages", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "list", children = [{ class = "row", children = [{ class = "icon", style = { overlay = "icon(\"crystalgui:status/success\")" } }, { kind = "text", text = "The den is built" }] }, { class = "row", children = [{ class = "icon warning", style = { overlay = "icon(\"crystalgui:status/warning\")" } }, { kind = "text", text = "Two wolves are hungry" }] }, { class = "row", children = [{ class = "icon error", style = { overlay = "icon(\"crystalgui:status/error\")" } }, { kind = "text", text = "The gate is broken" }] }] }] }] } },
+    { label = "A file list", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "list", children = [{ class = "row", children = [{ class = "icon", style = { overlay = "icon(\"crystalgui:files/folder\")" } }, { kind = "text", text = "wolfquest" }] }, { class = "row", children = [{ class = "icon", style = { overlay = "icon(\"crystalgui:files/java\")" } }, { kind = "text", text = "QuestPage.java" }] }, { class = "row", children = [{ class = "icon", style = { overlay = "icon(\"crystalgui:files/css\")" } }, { kind = "text", text = "quest.css" }] }] }] }] } },
+    { label = "A search box", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "row search", children = [{ class = "icon", style = { overlay = "icon(\"crystalgui:actions/search\")" } }, { kind = "text", text = "wolf" }, { class = "icon on", style = { overlay = "icon(\"crystalgui:actions/match-case\")" } }, { class = "icon", style = { overlay = "icon(\"crystalgui:actions/close\")" } }] }] }] } },
+    { label = "Tabs", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "row", children = [{ class = "tab", style = { overlay = "icon(\"crystalgui:emoji/star\")" } }, { class = "tab open", style = { overlay = "icon(\"crystalgui:emoji/nature\")" } }, { class = "tab", style = { overlay = "icon(\"crystalgui:emoji/food\")" } }, { class = "tab", style = { overlay = "icon(\"crystalgui:emoji/travel\")" } }, { class = "tab", style = { overlay = "icon(\"crystalgui:emoji/activity\")" } }] }] }] } },
+]
+
+# What color, icon()'s own colour and monochrome each change
+[[picture]]
+name = "icon-colours"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 236px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
+"""
+setup = "card"
+on = ".card"
+crop = ".scene"
+columns = 3
+panel = [
+    { css = "color: gold;\noverlay:\n  icon(\"crystalgui:actions/delete\");" },
+    { css = "color: gold;\noverlay:\n  icon(\"crystalgui:status/warning\");" },
+    { css = "color: gold;\noverlay:\n  icon(\"crystalgui:files/java\");" },
+    { css = "overlay:\n  icon(\"crystalgui:actions/delete\",\n    skyblue);" },
+    { css = "overlay:\n  icon(\"crystalgui:status/warning\",\n    skyblue, monochrome);" },
+    { css = "overlay:\n  icon(\"crystalgui:files/java\",\n    skyblue, monochrome);" },
+]
+
+[setups]
+card = """
+.card {
+    width: 72px;
+    height: 72px;
+}
+"""
+
+[[picture]]
+name = "actions-add"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/add\")" } }] }] }
+
+[[picture]]
+name = "actions-add-file"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile light", attrs = { theme = "crystalgui:crystal-light" }, style = { overlay = "icon(\"crystalgui:actions/add-file\")" } }, { class = "tile", attrs = { theme = "crystalgui:crystal-dark" }, style = { overlay = "icon(\"crystalgui:actions/add-file\")" } }] }] }
+
+[[picture]]
+name = "actions-add-folder"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile light", attrs = { theme = "crystalgui:crystal-light" }, style = { overlay = "icon(\"crystalgui:actions/add-folder\")" } }, { class = "tile", attrs = { theme = "crystalgui:crystal-dark" }, style = { overlay = "icon(\"crystalgui:actions/add-folder\")" } }] }] }
+
+[[picture]]
+name = "actions-save"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/save\")" } }] }] }
+
+[[picture]]
+name = "actions-edit"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/edit\")" } }] }] }
+
+[[picture]]
+name = "actions-rename"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/rename\")" } }] }] }
+
+[[picture]]
+name = "actions-delete"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/delete\")" } }] }] }
+
+[[picture]]
+name = "actions-undo"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/undo\")" } }] }] }
+
+[[picture]]
+name = "actions-redo"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/redo\")" } }] }] }
+
+[[picture]]
+name = "actions-cut"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/cut\")" } }] }] }
+
+[[picture]]
+name = "actions-copy"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/copy\")" } }] }] }
+
+[[picture]]
+name = "actions-paste"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/paste\")" } }] }] }
+
+[[picture]]
+name = "actions-duplicate"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/duplicate\")" } }] }] }
+
+[[picture]]
+name = "actions-reset"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/reset\")" } }] }] }
+
+[[picture]]
+name = "actions-copy-selector"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/copy-selector\")" } }] }] }
+
+[[picture]]
+name = "actions-copy-attributes"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/copy-attributes\")" } }] }] }
+
+[[picture]]
+name = "actions-paste-attributes"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/paste-attributes\")" } }] }] }
+
+[[picture]]
+name = "actions-free-transform"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/free-transform\")" } }] }] }
+
+[[picture]]
+name = "actions-quick-fix"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile light", attrs = { theme = "crystalgui:crystal-light" }, style = { overlay = "icon(\"crystalgui:actions/quick-fix\")" } }, { class = "tile", attrs = { theme = "crystalgui:crystal-dark" }, style = { overlay = "icon(\"crystalgui:actions/quick-fix\")" } }] }] }
+
+[[picture]]
+name = "actions-search"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/search\")" } }] }] }
+
+[[picture]]
+name = "actions-filter"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/filter\")" } }] }] }
+
+[[picture]]
+name = "actions-match-case"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/match-case\")" } }] }] }
+
+[[picture]]
+name = "actions-exact-words"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/exact-words\")" } }] }] }
+
+[[picture]]
+name = "actions-regex"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/regex\")" } }] }] }
+
+[[picture]]
+name = "actions-preserve-case"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/preserve-case\")" } }] }] }
+
+[[picture]]
+name = "actions-show"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/show\")" } }] }] }
+
+[[picture]]
+name = "actions-hide"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/hide\")" } }] }] }
+
+[[picture]]
+name = "actions-locate"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/locate\")" } }] }] }
+
+[[picture]]
+name = "actions-center"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/center\")" } }] }] }
+
+[[picture]]
+name = "actions-expand-all"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/expand-all\")" } }] }] }
+
+[[picture]]
+name = "actions-collapse-all"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/collapse-all\")" } }] }] }
+
+[[picture]]
+name = "actions-view-rows"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/view-rows\")" } }] }] }
+
+[[picture]]
+name = "actions-view-cards"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/view-cards\")" } }] }] }
+
+[[picture]]
+name = "actions-soft-wrap"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/soft-wrap\")" } }] }] }
+
+[[picture]]
+name = "actions-up"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/up\")" } }] }] }
+
+[[picture]]
+name = "actions-down"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/down\")" } }] }] }
+
+[[picture]]
+name = "actions-scroll-down"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/scroll-down\")" } }] }] }
+
+[[picture]]
+name = "actions-move-right"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/move-right\")" } }] }] }
+
+[[picture]]
+name = "actions-menu"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/menu\")" } }] }] }
+
+[[picture]]
+name = "actions-more"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/more\")" } }] }] }
+
+[[picture]]
+name = "actions-dropdown-corner"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/dropdown-corner\")" } }] }] }
+
+[[picture]]
+name = "actions-close"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/close\")" } }] }] }
+
+[[picture]]
+name = "actions-settings"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/settings\")" } }] }] }
+
+[[picture]]
+name = "actions-link"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/link\")" } }] }] }
+
+[[picture]]
+name = "actions-pin"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/pin\")" } }] }] }
+
+[[picture]]
+name = "actions-pin-hover"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/pin-hover\")" } }] }] }
+
+[[picture]]
+name = "actions-pin-on"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile light", attrs = { theme = "crystalgui:crystal-light" }, style = { overlay = "icon(\"crystalgui:actions/pin-on\")" } }, { class = "tile", attrs = { theme = "crystalgui:crystal-dark" }, style = { overlay = "icon(\"crystalgui:actions/pin-on\")" } }] }] }
+
+[[picture]]
+name = "actions-play"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/play\")" } }] }] }
+
+[[picture]]
+name = "actions-pause"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/pause\")" } }] }] }
+
+[[picture]]
+name = "actions-stop"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/stop\")" } }] }] }
+
+[[picture]]
+name = "actions-restart"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/restart\")" } }] }] }
+
+[[picture]]
+name = "actions-loop"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/loop\")" } }] }] }
+
+[[picture]]
+name = "actions-refresh"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/refresh\")" } }] }] }
+
+[[picture]]
+name = "actions-rerun"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile light", attrs = { theme = "crystalgui:crystal-light" }, style = { overlay = "icon(\"crystalgui:actions/rerun\")" } }, { class = "tile", attrs = { theme = "crystalgui:crystal-dark" }, style = { overlay = "icon(\"crystalgui:actions/rerun\")" } }] }] }
+
+[[picture]]
+name = "actions-rerun-disabled"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/rerun-disabled\")" } }] }] }
+
+[[picture]]
+name = "actions-stop-running"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile light", attrs = { theme = "crystalgui:crystal-light" }, style = { overlay = "icon(\"crystalgui:actions/stop-running\")" } }, { class = "tile", attrs = { theme = "crystalgui:crystal-dark" }, style = { overlay = "icon(\"crystalgui:actions/stop-running\")" } }] }] }
+
+[[picture]]
+name = "actions-stop-disabled"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:actions/stop-disabled\")" } }] }] }
+
+[[picture]]
+name = "status-info"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { color = "#6cb6ff", overlay = "icon(\"crystalgui:status/info\")" } }] }] }
+
+[[picture]]
+name = "status-warning"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { color = "#ffc84a", overlay = "icon(\"crystalgui:status/warning\")" } }] }] }
+
+[[picture]]
+name = "status-error"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { color = "#ff6b5e", overlay = "icon(\"crystalgui:status/error\")" } }] }] }
+
+[[picture]]
+name = "status-error-small"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { color = "#ff6b5e", overlay = "icon(\"crystalgui:status/error-small\")" } }] }] }
+
+[[picture]]
+name = "status-failure"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:status/failure\")" } }] }] }
+
+[[picture]]
+name = "status-success"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile light", attrs = { theme = "crystalgui:crystal-light" }, style = { overlay = "icon(\"crystalgui:status/success\")" } }, { class = "tile", attrs = { theme = "crystalgui:crystal-dark" }, style = { overlay = "icon(\"crystalgui:status/success\")" } }] }] }
+
+[[picture]]
+name = "status-modified"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:status/modified\")" } }] }] }
+
+[[picture]]
+name = "files-any"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile light", attrs = { theme = "crystalgui:crystal-light" }, style = { overlay = "icon(\"crystalgui:files/any\")" } }, { class = "tile", attrs = { theme = "crystalgui:crystal-dark" }, style = { overlay = "icon(\"crystalgui:files/any\")" } }] }] }
+
+[[picture]]
+name = "files-folder"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile light", attrs = { theme = "crystalgui:crystal-light" }, style = { overlay = "icon(\"crystalgui:files/folder\")" } }, { class = "tile", attrs = { theme = "crystalgui:crystal-dark" }, style = { overlay = "icon(\"crystalgui:files/folder\")" } }] }] }
+
+[[picture]]
+name = "files-text"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:files/text\")" } }] }] }
+
+[[picture]]
+name = "files-image"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile light", attrs = { theme = "crystalgui:crystal-light" }, style = { overlay = "icon(\"crystalgui:files/image\")" } }, { class = "tile", attrs = { theme = "crystalgui:crystal-dark" }, style = { overlay = "icon(\"crystalgui:files/image\")" } }] }] }
+
+[[picture]]
+name = "files-font"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:files/font\")" } }] }] }
+
+[[picture]]
+name = "files-config"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:files/config\")" } }] }] }
+
+[[picture]]
+name = "files-json"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile light", attrs = { theme = "crystalgui:crystal-light" }, style = { overlay = "icon(\"crystalgui:files/json\")" } }, { class = "tile", attrs = { theme = "crystalgui:crystal-dark" }, style = { overlay = "icon(\"crystalgui:files/json\")" } }] }] }
+
+[[picture]]
+name = "files-yaml"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile light", attrs = { theme = "crystalgui:crystal-light" }, style = { overlay = "icon(\"crystalgui:files/yaml\")" } }, { class = "tile", attrs = { theme = "crystalgui:crystal-dark" }, style = { overlay = "icon(\"crystalgui:files/yaml\")" } }] }] }
+
+[[picture]]
+name = "files-csv"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile light", attrs = { theme = "crystalgui:crystal-light" }, style = { overlay = "icon(\"crystalgui:files/csv\")" } }, { class = "tile", attrs = { theme = "crystalgui:crystal-dark" }, style = { overlay = "icon(\"crystalgui:files/csv\")" } }] }] }
+
+[[picture]]
+name = "files-markdown"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile light", attrs = { theme = "crystalgui:crystal-light" }, style = { overlay = "icon(\"crystalgui:files/markdown\")" } }, { class = "tile", attrs = { theme = "crystalgui:crystal-dark" }, style = { overlay = "icon(\"crystalgui:files/markdown\")" } }] }] }
+
+[[picture]]
+name = "files-manifest"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile light", attrs = { theme = "crystalgui:crystal-light" }, style = { overlay = "icon(\"crystalgui:files/manifest\")" } }, { class = "tile", attrs = { theme = "crystalgui:crystal-dark" }, style = { overlay = "icon(\"crystalgui:files/manifest\")" } }] }] }
+
+[[picture]]
+name = "files-css"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile light", attrs = { theme = "crystalgui:crystal-light" }, style = { overlay = "icon(\"crystalgui:files/css\")" } }, { class = "tile", attrs = { theme = "crystalgui:crystal-dark" }, style = { overlay = "icon(\"crystalgui:files/css\")" } }] }] }
+
+[[picture]]
+name = "files-html"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile light", attrs = { theme = "crystalgui:crystal-light" }, style = { overlay = "icon(\"crystalgui:files/html\")" } }, { class = "tile", attrs = { theme = "crystalgui:crystal-dark" }, style = { overlay = "icon(\"crystalgui:files/html\")" } }] }] }
+
+[[picture]]
+name = "files-xhtml"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile light", attrs = { theme = "crystalgui:crystal-light" }, style = { overlay = "icon(\"crystalgui:files/xhtml\")" } }, { class = "tile", attrs = { theme = "crystalgui:crystal-dark" }, style = { overlay = "icon(\"crystalgui:files/xhtml\")" } }] }] }
+
+[[picture]]
+name = "files-xml"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile light", attrs = { theme = "crystalgui:crystal-light" }, style = { overlay = "icon(\"crystalgui:files/xml\")" } }, { class = "tile", attrs = { theme = "crystalgui:crystal-dark" }, style = { overlay = "icon(\"crystalgui:files/xml\")" } }] }] }
+
+[[picture]]
+name = "files-java"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile light", attrs = { theme = "crystalgui:crystal-light" }, style = { overlay = "icon(\"crystalgui:files/java\")" } }, { class = "tile", attrs = { theme = "crystalgui:crystal-dark" }, style = { overlay = "icon(\"crystalgui:files/java\")" } }] }] }
+
+[[picture]]
+name = "files-javascript"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile light", attrs = { theme = "crystalgui:crystal-light" }, style = { overlay = "icon(\"crystalgui:files/javascript\")" } }, { class = "tile", attrs = { theme = "crystalgui:crystal-dark" }, style = { overlay = "icon(\"crystalgui:files/javascript\")" } }] }] }
+
+[[picture]]
+name = "files-typescript"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile light", attrs = { theme = "crystalgui:crystal-light" }, style = { overlay = "icon(\"crystalgui:files/typescript\")" } }, { class = "tile", attrs = { theme = "crystalgui:crystal-dark" }, style = { overlay = "icon(\"crystalgui:files/typescript\")" } }] }] }
+
+[[picture]]
+name = "files-python"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile light", attrs = { theme = "crystalgui:crystal-light" }, style = { overlay = "icon(\"crystalgui:files/python\")" } }, { class = "tile", attrs = { theme = "crystalgui:crystal-dark" }, style = { overlay = "icon(\"crystalgui:files/python\")" } }] }] }
+
+[[picture]]
+name = "files-c"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile light", attrs = { theme = "crystalgui:crystal-light" }, style = { overlay = "icon(\"crystalgui:files/c\")" } }, { class = "tile", attrs = { theme = "crystalgui:crystal-dark" }, style = { overlay = "icon(\"crystalgui:files/c\")" } }] }] }
+
+[[picture]]
+name = "files-shader"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:files/shader\")" } }] }] }
+
+[[picture]]
+name = "files-cgui"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:files/cgui\")" } }] }] }
+
+[[picture]]
+name = "symbols-class"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile light", attrs = { theme = "crystalgui:crystal-light" }, style = { overlay = "icon(\"crystalgui:symbols/class\")" } }, { class = "tile", attrs = { theme = "crystalgui:crystal-dark" }, style = { overlay = "icon(\"crystalgui:symbols/class\")" } }] }] }
+
+[[picture]]
+name = "symbols-class-abstract"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile light", attrs = { theme = "crystalgui:crystal-light" }, style = { overlay = "icon(\"crystalgui:symbols/class-abstract\")" } }, { class = "tile", attrs = { theme = "crystalgui:crystal-dark" }, style = { overlay = "icon(\"crystalgui:symbols/class-abstract\")" } }] }] }
+
+[[picture]]
+name = "symbols-interface"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile light", attrs = { theme = "crystalgui:crystal-light" }, style = { overlay = "icon(\"crystalgui:symbols/interface\")" } }, { class = "tile", attrs = { theme = "crystalgui:crystal-dark" }, style = { overlay = "icon(\"crystalgui:symbols/interface\")" } }] }] }
+
+[[picture]]
+name = "symbols-enum"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile light", attrs = { theme = "crystalgui:crystal-light" }, style = { overlay = "icon(\"crystalgui:symbols/enum\")" } }, { class = "tile", attrs = { theme = "crystalgui:crystal-dark" }, style = { overlay = "icon(\"crystalgui:symbols/enum\")" } }] }] }
+
+[[picture]]
+name = "symbols-record"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile light", attrs = { theme = "crystalgui:crystal-light" }, style = { overlay = "icon(\"crystalgui:symbols/record\")" } }, { class = "tile", attrs = { theme = "crystalgui:crystal-dark" }, style = { overlay = "icon(\"crystalgui:symbols/record\")" } }] }] }
+
+[[picture]]
+name = "symbols-annotation"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile light", attrs = { theme = "crystalgui:crystal-light" }, style = { overlay = "icon(\"crystalgui:symbols/annotation\")" } }, { class = "tile", attrs = { theme = "crystalgui:crystal-dark" }, style = { overlay = "icon(\"crystalgui:symbols/annotation\")" } }] }] }
+
+[[picture]]
+name = "symbols-exception"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile light", attrs = { theme = "crystalgui:crystal-light" }, style = { overlay = "icon(\"crystalgui:symbols/exception\")" } }, { class = "tile", attrs = { theme = "crystalgui:crystal-dark" }, style = { overlay = "icon(\"crystalgui:symbols/exception\")" } }] }] }
+
+[[picture]]
+name = "symbols-constructor"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile light", attrs = { theme = "crystalgui:crystal-light" }, style = { overlay = "icon(\"crystalgui:symbols/constructor\")" } }, { class = "tile", attrs = { theme = "crystalgui:crystal-dark" }, style = { overlay = "icon(\"crystalgui:symbols/constructor\")" } }] }] }
+
+[[picture]]
+name = "symbols-method"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile light", attrs = { theme = "crystalgui:crystal-light" }, style = { overlay = "icon(\"crystalgui:symbols/method\")" } }, { class = "tile", attrs = { theme = "crystalgui:crystal-dark" }, style = { overlay = "icon(\"crystalgui:symbols/method\")" } }] }] }
+
+[[picture]]
+name = "symbols-method-abstract"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile light", attrs = { theme = "crystalgui:crystal-light" }, style = { overlay = "icon(\"crystalgui:symbols/method-abstract\")" } }, { class = "tile", attrs = { theme = "crystalgui:crystal-dark" }, style = { overlay = "icon(\"crystalgui:symbols/method-abstract\")" } }] }] }
+
+[[picture]]
+name = "symbols-field"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile light", attrs = { theme = "crystalgui:crystal-light" }, style = { overlay = "icon(\"crystalgui:symbols/field\")" } }, { class = "tile", attrs = { theme = "crystalgui:crystal-dark" }, style = { overlay = "icon(\"crystalgui:symbols/field\")" } }] }] }
+
+[[picture]]
+name = "symbols-parameter"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile light", attrs = { theme = "crystalgui:crystal-light" }, style = { overlay = "icon(\"crystalgui:symbols/parameter\")" } }, { class = "tile", attrs = { theme = "crystalgui:crystal-dark" }, style = { overlay = "icon(\"crystalgui:symbols/parameter\")" } }] }] }
+
+[[picture]]
+name = "symbols-variable"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile light", attrs = { theme = "crystalgui:crystal-light" }, style = { overlay = "icon(\"crystalgui:symbols/variable\")" } }, { class = "tile", attrs = { theme = "crystalgui:crystal-dark" }, style = { overlay = "icon(\"crystalgui:symbols/variable\")" } }] }] }
+
+[[picture]]
+name = "symbols-package"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile light", attrs = { theme = "crystalgui:crystal-light" }, style = { overlay = "icon(\"crystalgui:symbols/package\")" } }, { class = "tile", attrs = { theme = "crystalgui:crystal-dark" }, style = { overlay = "icon(\"crystalgui:symbols/package\")" } }] }] }
+
+[[picture]]
+name = "symbols-module"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile light", attrs = { theme = "crystalgui:crystal-light" }, style = { overlay = "icon(\"crystalgui:symbols/module\")" } }, { class = "tile", attrs = { theme = "crystalgui:crystal-dark" }, style = { overlay = "icon(\"crystalgui:symbols/module\")" } }] }] }
+
+[[picture]]
+name = "symbols-source-root"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile light", attrs = { theme = "crystalgui:crystal-light" }, style = { overlay = "icon(\"crystalgui:symbols/source-root\")" } }, { class = "tile", attrs = { theme = "crystalgui:crystal-dark" }, style = { overlay = "icon(\"crystalgui:symbols/source-root\")" } }] }] }
+
+[[picture]]
+name = "symbols-static-mark"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile light", attrs = { theme = "crystalgui:crystal-light" }, style = { overlay = "icon(\"crystalgui:symbols/static-mark\")" } }, { class = "tile", attrs = { theme = "crystalgui:crystal-dark" }, style = { overlay = "icon(\"crystalgui:symbols/static-mark\")" } }] }] }
+
+[[picture]]
+name = "symbols-final-mark"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile light", attrs = { theme = "crystalgui:crystal-light" }, style = { overlay = "icon(\"crystalgui:symbols/final-mark\")" } }, { class = "tile", attrs = { theme = "crystalgui:crystal-dark" }, style = { overlay = "icon(\"crystalgui:symbols/final-mark\")" } }] }] }
+
+[[picture]]
+name = "elements-column"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:elements/column\")" } }] }] }
+
+[[picture]]
+name = "elements-row"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:elements/row\")" } }] }] }
+
+[[picture]]
+name = "elements-wrap"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:elements/wrap\")" } }] }] }
+
+[[picture]]
+name = "elements-grid"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:elements/grid\")" } }] }] }
+
+[[picture]]
+name = "elements-absolute"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:elements/absolute\")" } }] }] }
+
+[[picture]]
+name = "elements-frame"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:elements/frame\")" } }] }] }
+
+[[picture]]
+name = "elements-component"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:elements/component\")" } }] }] }
+
+[[picture]]
+name = "elements-instance"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:elements/instance\")" } }] }] }
+
+[[picture]]
+name = "elements-text"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:elements/text\")" } }] }] }
+
+[[picture]]
+name = "elements-button"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:elements/button\")" } }] }] }
+
+[[picture]]
+name = "elements-checkbox"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:elements/checkbox\")" } }] }] }
+
+[[picture]]
+name = "elements-switch"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:elements/switch\")" } }] }] }
+
+[[picture]]
+name = "elements-slider"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:elements/slider\")" } }] }] }
+
+[[picture]]
+name = "elements-progressbar"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:elements/progressbar\")" } }] }] }
+
+[[picture]]
+name = "elements-textfield"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:elements/textfield\")" } }] }] }
+
+[[picture]]
+name = "elements-searchfield"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:elements/searchfield\")" } }] }] }
+
+[[picture]]
+name = "elements-dropdown"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:elements/dropdown\")" } }] }] }
+
+[[picture]]
+name = "elements-colorselector"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:elements/colorselector\")" } }] }] }
+
+[[picture]]
+name = "elements-symbolicon"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:elements/symbolicon\")" } }] }] }
+
+[[picture]]
+name = "elements-markupview"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:elements/markupview\")" } }] }] }
+
+[[picture]]
+name = "elements-radarchart"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:elements/radarchart\")" } }] }] }
+
+[[picture]]
+name = "elements-listview"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:elements/listview\")" } }] }] }
+
+[[picture]]
+name = "elements-treeview"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:elements/treeview\")" } }] }] }
+
+[[picture]]
+name = "elements-tableview"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:elements/tableview\")" } }] }] }
+
+[[picture]]
+name = "elements-tab"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:elements/tab\")" } }] }] }
+
+[[picture]]
+name = "elements-tabview"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:elements/tabview\")" } }] }] }
+
+[[picture]]
+name = "elements-pagestack"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:elements/pagestack\")" } }] }] }
+
+[[picture]]
+name = "elements-splitview"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:elements/splitview\")" } }] }] }
+
+[[picture]]
+name = "elements-scrollerview"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:elements/scrollerview\")" } }] }] }
+
+[[picture]]
+name = "elements-scroller"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:elements/scroller\")" } }] }] }
+
+[[picture]]
+name = "elements-menu"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:elements/menu\")" } }] }] }
+
+[[picture]]
+name = "elements-menuitem"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:elements/menuitem\")" } }] }] }
+
+[[picture]]
+name = "elements-popover"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:elements/popover\")" } }] }] }
+
+[[picture]]
+name = "elements-tooltip"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:elements/tooltip\")" } }] }] }
+
+[[picture]]
+name = "elements-dialog"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:elements/dialog\")" } }] }] }
+
+[[picture]]
+name = "elements-configurator"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:elements/configurator\")" } }] }] }
+
+[[picture]]
+name = "elements-headercontrol"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:elements/headercontrol\")" } }] }] }
+
+[[picture]]
+name = "elements-infocontrol"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:elements/infocontrol\")" } }] }] }
+
+[[picture]]
+name = "elements-notecontrol"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:elements/notecontrol\")" } }] }] }
+
+[[picture]]
+name = "elements-numbercontrol"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:elements/numbercontrol\")" } }] }] }
+
+[[picture]]
+name = "elements-vectorcontrol"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:elements/vectorcontrol\")" } }] }] }
+
+[[picture]]
+name = "elements-matrixcontrol"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:elements/matrixcontrol\")" } }] }] }
+
+[[picture]]
+name = "elements-anchorcontrol"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:elements/anchorcontrol\")" } }] }] }
+
+[[picture]]
+name = "elements-maskcontrol"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:elements/maskcontrol\")" } }] }] }
+
+[[picture]]
+name = "elements-arraycontrol"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:elements/arraycontrol\")" } }] }] }
+
+[[picture]]
+name = "elements-classchips"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:elements/classchips\")" } }] }] }
+
+[[picture]]
+name = "elements-assetcontrol"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:elements/assetcontrol\")" } }] }] }
+
+[[picture]]
+name = "meshes-sphere"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:meshes/sphere\")" } }] }] }
+
+[[picture]]
+name = "meshes-cube"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:meshes/cube\")" } }] }] }
+
+[[picture]]
+name = "meshes-cylinder"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:meshes/cylinder\")" } }] }] }
+
+[[picture]]
+name = "meshes-capsule"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:meshes/capsule\")" } }] }] }
+
+[[picture]]
+name = "meshes-quad"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:meshes/quad\")" } }] }] }
+
+[[picture]]
+name = "meshes-custom"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:meshes/custom\")" } }] }] }
+
+[[picture]]
+name = "panels-hierarchy"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:panels/hierarchy\")" } }] }] }
+
+[[picture]]
+name = "panels-library"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:panels/library\")" } }] }] }
+
+[[picture]]
+name = "panels-problems"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:panels/problems\")" } }] }] }
+
+[[picture]]
+name = "panels-notifications"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:panels/notifications\")" } }] }] }
+
+[[picture]]
+name = "panels-profiler"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:panels/profiler\")" } }] }] }
+
+[[picture]]
+name = "panels-run"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:panels/run\")" } }] }] }
+
+[[picture]]
+name = "window-minimize"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:window/minimize\")" } }] }] }
+
+[[picture]]
+name = "window-maximize"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:window/maximize\")" } }] }] }
+
+[[picture]]
+name = "window-restore"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:window/restore\")" } }] }] }
+
+[[picture]]
+name = "window-dock"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:window/dock\")" } }] }] }
+
+[[picture]]
+name = "apps-launcher"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:apps/launcher\")" } }] }] }
+
+[[picture]]
+name = "apps-crystal-editor"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:apps/crystal-editor\")" } }] }] }
+
+[[picture]]
+name = "apps-vfx-lab"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:apps/vfx-lab\")" } }] }] }
+
+[[picture]]
+name = "apps-cue-selector"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:apps/cue-selector\")" } }] }] }
+
+[[picture]]
+name = "apps-frame-profiler"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:apps/frame-profiler\")" } }] }] }
+
+[[picture]]
+name = "apps-monogram"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:apps/monogram\")" } }] }] }
+
+[[picture]]
+name = "emoji-star"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:emoji/star\")" } }] }] }
+
+[[picture]]
+name = "emoji-clock"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:emoji/clock\")" } }] }] }
+
+[[picture]]
+name = "emoji-people"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:emoji/people\")" } }] }] }
+
+[[picture]]
+name = "emoji-nature"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:emoji/nature\")" } }] }] }
+
+[[picture]]
+name = "emoji-food"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:emoji/food\")" } }] }] }
+
+[[picture]]
+name = "emoji-activity"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:emoji/activity\")" } }] }] }
+
+[[picture]]
+name = "emoji-travel"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:emoji/travel\")" } }] }] }
+
+[[picture]]
+name = "emoji-objects"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:emoji/objects\")" } }] }] }
+
+[[picture]]
+name = "emoji-symbols"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:emoji/symbols\")" } }] }] }
+
+[[picture]]
+name = "emoji-flags"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:emoji/flags\")" } }] }] }
+
+[[picture]]
+name = "emoji-chevron-down"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:emoji/chevron-down\")" } }] }] }
+
+[[picture]]
+name = "emoji-chevron-right"
+stage = { class = "stage", children = [{ class = "tiles", children = [{ class = "tile", style = { overlay = "icon(\"crystalgui:emoji/chevron-right\")" } }] }] }

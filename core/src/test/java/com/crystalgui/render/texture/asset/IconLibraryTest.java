@@ -105,6 +105,14 @@ public class IconLibraryTest {
     }
 
     @Test
+    public void theWikiShowsEveryIcon() {
+        String page = WIKI.get(ROOT.resolve("docs/css/reference/images/icons.md"));
+        List<String> absent = new ArrayList<>();
+        for (String name : DRAWINGS.keySet()) if (!page.contains("`crystalgui:" + light(name) + "`")) absent.add(name);
+        assertEquals("add a row and a picture for these to docs/css/reference/images/icons.md", List.of(), absent);
+    }
+
+    @Test
     public void namesAreLowercaseWithHyphens() {
         List<String> odd = new ArrayList<>();
         for (String name : DRAWINGS.keySet()) {
