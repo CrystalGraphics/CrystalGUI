@@ -36,11 +36,12 @@
                 background: material(harness:rpg_room, _Across 47, _Turn var(--room-turn),
                         _Night var(--night), _Floor var(--floor), _Haze var(--haze), _Line var(--line));
             }
-            .menu-room::before { content: none; }
-            .menu-room::after {
+            .menu-room::before, .menu-room::after { content: none; }
+            /* A little dark behind the lists. The page's, not the room's: a page with nothing at the sides needs none */
+            .status {
                 background:
-                    linear-gradient(90deg, rgb(from var(--shade) r g b / 0.62), rgb(from var(--shade) r g b / 0.46) 460px, rgb(from var(--shade) r g b / 0) 760px),
-                    linear-gradient(270deg, rgb(from var(--shade) r g b / 0.7), rgb(from var(--shade) r g b / 0.6) 460px, rgb(from var(--shade) r g b / 0) 760px);
+                    linear-gradient(90deg, rgb(from var(--shade) r g b / 0.4), rgb(from var(--shade) r g b / 0.3) 460px, rgb(from var(--shade) r g b / 0) 800px),
+                    linear-gradient(270deg, rgb(from var(--shade) r g b / 0.4), rgb(from var(--shade) r g b / 0.3) 460px, rgb(from var(--shade) r g b / 0) 800px);
             }
         }
 
@@ -208,10 +209,8 @@
                 filter: saturate(0.85) brightness(1.2) blur(7px);
             }
             .menu-room::after {
-                background:
-                    linear-gradient(90deg, rgb(from var(--shade) r g b / 0.62), rgb(from var(--shade) r g b / 0.46) 460px, rgb(from var(--shade) r g b / 0) 760px),
-                    linear-gradient(270deg, rgb(from var(--shade) r g b / 0.7), rgb(from var(--shade) r g b / 0.6) 460px, rgb(from var(--shade) r g b / 0) 760px),
-                    material(harness:rpg_room, _Across 47, _Turn var(--room-turn), _World 0.62,
+                content: "";
+                background: material(harness:rpg_room, _Across 47, _Turn var(--room-turn), _World 0.74,
                         _Night var(--night), _Floor var(--floor), _Haze var(--haze), _Line var(--line));
             }
         }

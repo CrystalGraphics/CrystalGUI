@@ -73,9 +73,9 @@ void surface(in CgUiInput i, inout CgUiSurface s) {
     // Under a step of eight-bit colour, so the long fades don't band
     colour += (fract(sin(dot(i.local, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0;
     // The light at the horizon stays, so the fighter keeps a glow behind them and the floor an end
-    float off = (at.y - horizon) / 200.0;
+    float off = (at.y - horizon) / 150.0;
     float glow = spread * exp(-off * off);
     s.premultiplied = false;
-    s.color = vec4(colour + _World * 0.3 * glow * _Haze.rgb, 1.0 - _World * open * (1.0 - 0.62 * glow));
+    s.color = vec4(colour + _World * 0.18 * glow * _Haze.rgb, 1.0 - _World * open * (1.0 - 0.34 * glow));
 #endif
 }
