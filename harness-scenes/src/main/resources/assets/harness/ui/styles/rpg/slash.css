@@ -1,6 +1,6 @@
 /*
  * The slash: the scouter's world, cut by one blade that rises down the left as the menu opens. The pages are icons
- * standing along it, their names come out over it, and two more strokes of it lie under the title and across the corner. White is what's chosen, and gold is only for points.
+ * standing along it, their names come out over it, a short branch leaves its foot, and two more strokes of it lie under the title and across the corner. White is what's chosen, and gold is only for points.
  */
 
 @layer rpgcore {
@@ -136,13 +136,13 @@
             .status-chart::before { background: rgb(1 12 18 / 0.55); }
             .status-radar::part(fill) { background: rgb(255 255 255 / 0.74); }
         }
+        /* Each corner's name, inside it and outlined, since a high attribute's colour reaches under it */
         &.chart-named {
-            --reach: 340px;
-
             .chart-label {
                 display: flex; position: absolute; left: calc(50% - 40px); top: calc(50% - 15px); width: 80px; line-height: 30px; text-align: center;
                 font-size: 24px; font-weight: 700; color: color-mix(in oklab, var(--stat) 62%, white);
-                transform: rotate(calc(var(--at) - 30deg)) translateY(calc(-34px - var(--reach))) rotate(calc(30deg - var(--at)));
+                stroke: black; stroke-width: 4px; stroke-align: outset; stroke-linejoin: round;
+                transform: rotate(calc(var(--at) - 30deg)) translateY(calc(58px - var(--reach))) rotate(calc(30deg - var(--at)));
             }
         }
         .attributes { position: absolute; left: 285px; top: 550px; width: 300px; height: 384px; }
@@ -163,10 +163,9 @@
         .status-amount { padding: 0 9px; }
         .status-amounts .status-hint, .status-cost { font-size: 16px; }
 
-        /* The fighter, on the ring the scouter lays round their feet */
+        /* The fighter, on the bare floor */
         .stage { margin-left: -403px; }
-        .stage-radar, .stage-radar-next, .stage-label { display: none; }
-        .stage-disc { left: -240px; top: -240px; width: 480px; height: 480px; border-radius: 240px; background: radial-gradient(closest-side, rgb(143 233 245 / 0), rgb(143 233 245 / 0.18)); border: 3px solid var(--scan); }
+        .stage-disc, .stage-radar, .stage-radar-next, .stage-label { display: none; }
 
         /* What the scouter reads: two lists, each scrolling when a mod adds to it */
         .status-reading { position: absolute; right: 80px; top: 196px; width: 410px; height: 186px; justify-content: flex-end; gap: 8px; }
