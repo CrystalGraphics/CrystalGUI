@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -20 160 160">
+  <!-- the paint pots -->
+  <defs>
+    <linearGradient id="liquid" x1="0" y1="0" x2="0" y2="1">
+      <stop class="liquid-top" offset="0" stop-color="#ff7ac6"/>
+      <stop class="liquid-bottom" offset="1" stop-color="#5b1fa8"/>
+    </linearGradient>
+    <linearGradient id="cork">
+      <stop offset="0" stop-color="#e0a868"/>
+      <stop offset="1" stop-color="#7a4a22"/>
+    </linearGradient>
+    <linearGradient id="heart" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff0f6"/>
+      <stop offset="1" stop-color="#ff9ccf"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop offset="0" stop-color="#c45cff"/>
+      <stop offset="1" stop-color="#c45cff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- the glow -->
+  <circle class="glow" cx="60" cy="72" r="48" fill="url(#glow)"/>
+
+  <!-- the cork -->
+  <rect x="51" y="5" width="18" height="14" rx="3" fill="url(#cork)"/>
+
+  <!-- the glass -->
+  <path d="M48 24 V42 A36 36 0 1 0 72 42 V24" fill="#cfe8ff" fill-opacity="0.15" stroke="#cfe8ff" stroke-width="5"/>
+
+  <!-- the lip -->
+  <rect x="42" y="16" width="36" height="9" rx="4" fill="#e8f4ff"/>
+
+  <!-- the liquid -->
+  <path class="liquid" d="M30 68 Q45 60 60 68 T90 68 A31 31 0 1 1 30 68" fill="url(#liquid)"/>
+
+  <!-- the bubbles -->
+  <g class="bubbles" fill="#f3c9ff">
+    <circle cx="42" cy="88" r="4"/>
+    <circle cx="79" cy="92" r="3"/>
+    <circle cx="72" cy="74" r="3.5"/>
+  </g>
+
+  <!-- the heart -->
+  <path class="heart" d="M60 98 C46 90 44 78 52 77 C56 76 60 79 60 83 C60 79 64 76 68 77 C76 78 74 90 60 98 Z" fill="url(#heart)"/>
+
+  <!-- the shine -->
+  <line x1="36" y1="66" x2="33" y2="78" stroke="white" stroke-width="5" stroke-linecap="round"/>
+
+  <!-- the sparkle -->
+  <path class="sparkle" d="M98 20 L101 29 L110 32 L101 35 L98 44 L95 35 L86 32 L95 29 Z" fill="#ffd257"/>
+</svg>

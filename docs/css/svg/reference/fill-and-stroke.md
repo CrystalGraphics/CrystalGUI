@@ -62,6 +62,10 @@ These are the attributes that change in the others:
 In an SVG, `px` means one **unit** of the drawing's own grid, not a pixel on the screen.
 [How the numbers work](shapes.md#how-the-numbers-work) explains that.
 
+**Your stylesheet only reaches a drawing that's on your page as an [SvgElement](java.md#make-an-svgelement).** A background or an
+icon is a picture, so your rules do nothing to the shapes in it. Put that drawing's CSS
+[in the file itself](files.md#use-css-and-animations-in-a-file) instead.
+
 ---
 
 ## Colour a shape
@@ -470,7 +474,7 @@ the movement never jumps:
 }
 ```
 
-[Draw a progress ring](../guides/draw-a-progress-ring.md) uses the same idea to show how far along something is.
+[Draw a progress ring](../guides/draw-a-progress-ring.md) uses one long dash to show how far along something is.
 
 ---
 

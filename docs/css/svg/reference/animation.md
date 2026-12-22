@@ -424,14 +424,6 @@ These decide what happens at the end, and in between:
 | `discrete` | jumps from one value to the next |
 | `spline` | speeds up and slows down, with `keySplines` |
 
-- **`keyTimes`** says when each value is reached, from `0` to `1`. It needs as many numbers as `values` has, starting
-  with `0`. In `keyTimes="0;0.2;0.8;1"` with a `dur` of 2 seconds, the second value is reached after 0.4 seconds.
-- **`keySplines`** has four numbers for each step, the same as
-  [cubic-bezier()](../../reference/motion/transitions.md#transition-timing-function) takes: `0.4 0 0.2 1`.
-
-**If the numbers don't match up, the animation does nothing,** and there's no message. So if one won't start, count its
-`values`, `keyTimes` and `keySplines` first.
-
 <details>
 <summary>The SVG in this picture</summary>
 
@@ -452,6 +444,59 @@ These decide what happens at the end, and in between:
   </circle>
   <circle fill="#7ee08a" cy="96" r="9">
     <animate attributeName="cx" values="96;126;216" calcMode="spline" keySplines="0.4 0 0.2 1;0.4 0 0.2 1" keyTimes="0;0.5;1" dur="3s" repeatCount="indefinite"/>
+  </circle>
+</svg>
+```
+
+</details>
+
+### Give each value its own time
+
+Normally, each step takes the same time. `keyTimes` says when each value is reached instead, as a part of the whole run: `0` is its
+start, `0.5` is halfway and `1` is its end.
+
+The chest's lid above has `values` of `0`, `-22`, `-22` and `0` degrees, and `keyTimes="0;0.2;0.8;1"`. Here's what that does in a run
+of 2 seconds:
+
+| Its value | Its `keyTimes` | Reached after | The lid |
+|---|---|---|---|
+| `0` | `0` | 0 seconds | is closed |
+| `-22` | `0.2` | 0.4 seconds | has opened, quickly |
+| `-22` | `0.8` | 1.6 seconds | has stayed open, because the value is the same |
+| `0` | `1` | 2 seconds | has closed again |
+
+This is the same thing as a drawing. Time goes to the right, and the pink dot is the lid's angle at each moment:
+
+<p><img src="../../../../images/css/svg/reference/animation/key-times.webp" alt="Two graphs with a pink dot moving along a yellow line. Both go up between 0 and 0.2, stay level until 0.8, and go down until 1. In the first, the slopes are straight. In the second, they start and end gently, like the letter S" width="880"></p>
+
+**The second one eases in and out of each step,** with `calcMode="spline"` and `keySplines`. Each step takes four numbers, the same four
+that [cubic-bezier()](../../reference/motion/transitions.md#transition-timing-function) takes, and there's a `;` between steps. Four
+values have three steps between them, so there are three groups:
+
+```xml
+<animate attributeName="cy" values="96;30;30;96" keyTimes="0;0.2;0.8;1"
+    calcMode="spline" keySplines="0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1" dur="2s" repeatCount="indefinite"/>
+```
+
+- **`keyTimes` needs as many numbers as `values` has,** and starts with `0`.
+- **`keySplines` needs one group fewer.**
+- **If the numbers don't match up, the animation does nothing,** and there's no message. So if one won't start, count these first.
+
+<details>
+<summary>The SVG in these pictures</summary>
+
+This is the second one. The first has no `calcMode` or `keySplines`, and its yellow line is `M40 96 L72 30 H168 L200 96`.
+
+```xml
+<svg class="card" viewBox="0 0 240 136">
+  <path fill="none" stroke="#3a404b" d="M72 22 V96 M168 22 V96 M200 22 V96"/>
+  <path fill="none" stroke="#6b7486" stroke-width="1.5" d="M40 16 V96 H214"/>
+  <g fill="#9aa3b2" font-size="10" text-anchor="middle"><text x="40" y="110">0</text><text x="72" y="110">0.2</text><text x="168" y="110">0.8</text><text x="200" y="110">1</text><text x="120" y="127">keyTimes</text></g>
+  <g fill="#9aa3b2" font-size="10" text-anchor="end"><text x="35" y="33">-22</text><text x="35" y="99">0</text></g>
+  <path fill="none" stroke="#ffd257" stroke-width="3" d="M40 96 C52.8 96 46.4 30 72 30 H168 C180.8 30 174.4 96 200 96"/>
+  <circle fill="#ff5e8a" r="6" cx="40" cy="96">
+    <animate attributeName="cx" values="40;200" dur="2s" repeatCount="indefinite"/>
+    <animate attributeName="cy" values="96;30;30;96" keyTimes="0;0.2;0.8;1" calcMode="spline" keySplines="0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1" dur="2s" repeatCount="indefinite"/>
   </circle>
 </svg>
 ```

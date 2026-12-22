@@ -79,22 +79,27 @@ panel = [
     { label = "a sunset in rippling water", stage = { class = "stage", children = [{ svg = """
 <svg class="card" viewBox="0 0 240 120">
   <defs>
-    <filter id="ripple" filterUnits="userSpaceOnUse" x="0" y="0" width="240" height="120">
-      <feTurbulence type="fractalNoise" baseFrequency="0.012 0.12" numOctaves="2" result="waves"/>
-      <feDisplacementMap in="SourceGraphic" in2="waves" scale="26" xChannelSelector="R" yChannelSelector="A"/>
+    <filter id="ripple" filterUnits="userSpaceOnUse" x="0" y="66" width="240" height="54">
+      <feTurbulence type="fractalNoise" baseFrequency="0.012 0.14" numOctaves="2" result="waves"/>
+      <feDisplacementMap in="SourceGraphic" in2="waves" scale="22" xChannelSelector="R" yChannelSelector="G"/>
     </filter>
+    <linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2b2a5e"/>
+      <stop offset="0.6" stop-color="#d9596c"/>
+      <stop offset="1" stop-color="#ffc46b"/>
+    </linearGradient>
     <g id="view">
-    <rect fill="#2b2a5e" width="240" height="120"/>
-    <rect fill="#d9596c" y="36" width="240" height="22"/>
-    <rect fill="#ffc46b" y="58" width="240" height="18"/>
-    <circle fill="#fff1c4" cx="120" cy="56" r="18"/>
-    <polygon fill="#1b1a38" points="0,80 40,34 74,68 104,42 140,72 180,30 240,80"/>
+      <rect fill="url(#dusk)" y="-20" width="240" height="86"/>
+      <circle fill="#fff1c4" cx="120" cy="54" r="20"/>
+      <polygon fill="#1b1a38" points="0,66 0,34 26,20 50,44 66,36 98,66"/>
+      <polygon fill="#1b1a38" points="240,66 240,26 212,38 196,30 146,66"/>
     </g>
   </defs>
   <use href="#view"/>
+  <rect fill="#7a3f63" y="66" width="240" height="54"/>
   <g filter="url(#ripple)">
-    <use href="#view" transform="translate(0 152) scale(1 -1)"/>
-    <rect fill="#10204a" fill-opacity="0.45" y="76" width="240" height="44"/>
+    <use href="#view" transform="translate(0 132) scale(1 -1)"/>
+    <rect fill="#10204a" fill-opacity="0.35" y="60" width="240" height="70"/>
   </g>
 </svg>""" }] } },
     { label = "a gold sword", stage = { class = "stage", children = [{ svg = """
@@ -158,18 +163,58 @@ panel = [
 <svg class="card" viewBox="0 0 240 120">
   <defs>
     <filter id="mist" x="-0.3" y="-0.3" width="1.6" height="1.6">
-      <feTurbulence type="fractalNoise" baseFrequency="0.03 0.05" numOctaves="3" seed="5" result="air"/>
-      <feDisplacementMap in="SourceGraphic" in2="air" scale="22" xChannelSelector="R" yChannelSelector="G" result="wisps"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.04 0.06" numOctaves="2" seed="5" result="air"/>
+      <feDisplacementMap in="SourceGraphic" in2="air" scale="7" xChannelSelector="R" yChannelSelector="G" result="wisps"/>
       <feGaussianBlur in="wisps" stdDeviation="5" result="haze"/>
       <feMerge>
+        <feMergeNode in="haze"/>
         <feMergeNode in="haze"/>
         <feMergeNode in="wisps"/>
       </feMerge>
     </filter>
   </defs>
   <g filter="url(#mist)">
-    <path fill="#a9e8ff" d="M78 104 L84 58 L76 16 L104 36 H136 L164 16 L156 58 L162 104 L120 92 Z"/>
-    <path fill="#14161a" d="M96 58 L112 64 L98 70 Z M144 58 L128 64 L142 70 Z"/>
+    <path fill="#8fdcff" d="M120 112 L106 102 L98 86 L78 80 L86 62 L80 8 L104 32 Q120 26 136 32 L160 8 L154 62 L162 80 L142 86 L134 102 Z"/>
+    <path fill="#3f8fb8" d="M87 24 L99 37 L91 50 Z M153 24 L141 37 L149 50 Z"/>
+    <path fill="#e2f7ff" d="M120 110 L108 100 L104 82 L84 78 L98 68 L112 72 L120 60 L128 72 L142 68 L156 78 L136 82 L132 100 Z"/>
+    <path fill="#0e2230" d="M97 56 L113 64 L101 67 Z M143 56 L127 64 L139 67 Z M112 95 H128 L120 104 Z"/>
+  </g>
+</svg>""" }] } },
+]
+
+[[picture]]
+name = "first"
+columns = 2
+scale = 3
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { width: 180px; height: 180px; background: #22262d; }
+"""
+panel = [
+    { label = "no filter", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+  <defs>
+    <filter id="soft">
+      <feGaussianBlur stdDeviation="3"/>
+    </filter>
+  </defs>
+  <g transform="translate(12 12) scale(0.8)">
+    <path fill="#ff5e8a" d="M37 66 H83 L94 90 Q100 106 84 106 H36 Q20 106 26 90 Z"/>
+    <path fill="none" stroke="#f4e9d8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"
+        d="M46 14 H74 M50 14 V40 L26 90 Q20 106 36 106 H84 Q100 106 94 90 L70 40 V14"/>
+  </g>
+</svg>""" }] } },
+    { label = "one step", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+  <defs>
+    <filter id="soft">
+      <feGaussianBlur stdDeviation="3"/>
+    </filter>
+  </defs>
+  <g filter="url(#soft)" transform="translate(12 12) scale(0.8)">
+    <path fill="#ff5e8a" d="M37 66 H83 L94 90 Q100 106 84 106 H36 Q20 106 26 90 Z"/>
+    <path fill="none" stroke="#f4e9d8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"
+        d="M46 14 H74 M50 14 V40 L26 90 Q20 106 36 106 H84 Q100 106 94 90 L70 40 V14"/>
   </g>
 </svg>""" }] } },
 ]
@@ -646,11 +691,43 @@ panel = [
     <rect fill="#3f8a5a" y="80" width="240" height="40"/>
   </g>
 </svg>""" }] } },
+    { label = "type=\"saturate\" values=\"3\"", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 240 120">
+  <defs>
+    <filter id="f" color-interpolation-filters="sRGB">
+      <feColorMatrix type="saturate" values="3"/>
+    </filter>
+  </defs>
+  <g filter="url(#f)">
+    <rect fill="#2b2a5e" width="240" height="120"/>
+    <rect fill="#d9596c" y="36" width="240" height="22"/>
+    <rect fill="#ffc46b" y="58" width="240" height="18"/>
+    <circle fill="#fff1c4" cx="120" cy="56" r="18"/>
+    <polygon fill="#1b1a38" points="0,80 40,34 74,68 104,42 140,72 180,30 240,80"/>
+    <rect fill="#3f8a5a" y="80" width="240" height="40"/>
+  </g>
+</svg>""" }] } },
     { label = "type=\"hueRotate\" values=\"120\"", stage = { class = "stage", children = [{ svg = """
 <svg class="card" viewBox="0 0 240 120">
   <defs>
     <filter id="f" color-interpolation-filters="sRGB">
       <feColorMatrix type="hueRotate" values="120"/>
+    </filter>
+  </defs>
+  <g filter="url(#f)">
+    <rect fill="#2b2a5e" width="240" height="120"/>
+    <rect fill="#d9596c" y="36" width="240" height="22"/>
+    <rect fill="#ffc46b" y="58" width="240" height="18"/>
+    <circle fill="#fff1c4" cx="120" cy="56" r="18"/>
+    <polygon fill="#1b1a38" points="0,80 40,34 74,68 104,42 140,72 180,30 240,80"/>
+    <rect fill="#3f8a5a" y="80" width="240" height="40"/>
+  </g>
+</svg>""" }] } },
+    { label = "red and blue swapped", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 240 120">
+  <defs>
+    <filter id="f" color-interpolation-filters="sRGB">
+      <feColorMatrix type="matrix" values="0 0 1 0 0  0 1 0 0 0  1 0 0 0 0  0 0 0 1 0"/>
     </filter>
   </defs>
   <g filter="url(#f)">
@@ -832,8 +909,8 @@ panel = [
 <svg class="card" viewBox="0 0 120 120">
   <defs>
     <filter id="f" filterUnits="userSpaceOnUse" x="0" y="0" width="120" height="120">
-      <feTurbulence type="turbulence" baseFrequency="0.03"/>
-      <feColorMatrix values="0 0 0 0 0.95  0 0 0 0 0.9  0 0 0 0 0.75  2 0 0 0 -0.5"/>
+      <feTurbulence type="turbulence" baseFrequency="0.03" numOctaves="3"/>
+      <feColorMatrix values="0 0 0 0 0.95  0 0 0 0 0.9  0 0 0 0 0.75  -5 0 0 0 1.1"/>
     </filter>
   </defs>
   <rect width="120" height="120" filter="url(#f)"/>

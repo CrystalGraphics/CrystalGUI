@@ -1,30 +1,30 @@
 # The pictures in docs/css/svg/guides/draw-a-progress-ring.md, in order.
 #   python tools/studio/studio.py take css/svg/guides/draw-a-progress-ring
 #
-# The CSS comes from the page: `section = ""` is its whole example, and any other section is that with its CSS put in.
+# The game runs the finished mod. Until step 2 the page has no gold ring, so those pictures hide it.
 
 page = "docs/css/svg/guides/draw-a-progress-ring.md"
 images = "images/css/svg/guides/draw-a-progress-ring"
-examples = ["css/svg/guides/draw-a-progress-ring/brew"]
+examples = ["css/svg/guides/draw-a-progress-ring-finished"]
 scene = "default"
 
+[lesson]
+starter = "examples/css/svg/guides/draw-a-progress-ring"
+sheet = "src/main/resources/assets/wolfquest/ui/styles/brew.css"
+
 [defaults]
-app = "brew:brew"
-sheet = "brew:brew"
-section = ""
-window = [400, 120, 320, 380]
+app = "wolfquest:brew"
+sheet = "wolfquest:brew"
+window = [400, 80, 340, 420]
 crop = "window"
+scale = 3
+lossy = 90
 
-[guide]
-whole = "The whole example"
-sheet = "src/main/resources/assets/brew/ui/styles/brew.css"
-example = "css/svg/guides/draw-a-progress-ring/brew"
-
-# Five presses bring the ring back to the quarter it starts with, so the clip loops
+# Five presses bring the ring back to the quarter it starts with, so each clip loops
 
 [[picture]]
 name = "brew"
-scale = 3
+step = 8
 clip = { seconds = 6.4, fps = 30, start = [["point", "button @ Add an ingredient", 120, 24]], later = [
     [0.7, ["click", "button @ Add an ingredient"]],
     [1.8, ["click", "button @ Add an ingredient"]],
@@ -34,23 +34,182 @@ clip = { seconds = 6.4, fps = 30, start = [["point", "button @ Add an ingredient
 ] }
 
 [[picture]]
-name = "offsets"
+name = "start"
+step = 0
+cursor = false
+rules = ".track, .ring { display: none; }"
+
+[[picture]]
+name = "ring-map"
+app = ""
+window = [20, 20, 640, 640]
+crop = ".card"
+cursor = false
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { width: 480px; height: 480px; background: #1b140e; }
+"""
+stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="-44 -38 192 192">
+  <defs>
+    <pattern id="squares" x="0" y="0" width="20" height="20" patternUnits="userSpaceOnUse"><path fill="none" stroke="#4b3826" stroke-width="0.6" d="M20 0 H0 V20"/></pattern>
+  </defs>
+  <rect fill="url(#squares)" x="-20" y="-20" width="160" height="160"/>
+  <rect fill="none" stroke="#4b3826" stroke-width="0.6" x="-20" y="-20" width="160" height="160"/>
+  <g opacity="0.45">
+    <rect fill="#e0a868" x="51" y="5" width="18" height="14" rx="3"/>
+    <path fill="#c45cff" d="M30 68 Q45 60 60 68 T90 68 A31 31 0 1 1 30 68"/>
+    <path fill="none" stroke="#cfe8ff" stroke-width="5" d="M48 24 V42 A36 36 0 1 0 72 42 V24"/>
+    <rect fill="#e8f4ff" x="42" y="16" width="36" height="9" rx="4"/>
+    <path fill="#ffc7e3" d="M60 98 C46 90 44 78 52 77 C56 76 60 79 60 83 C60 79 64 76 68 77 C76 78 74 90 60 98 Z"/>
+  </g>
+  <circle fill="none" stroke="#8a6fb0" stroke-width="8" cx="60" cy="60" r="70"/>
+  <path fill="none" stroke="#ffffff" stroke-width="1.4" d="M60 60 H130"/>
+  <circle fill="#ff5e5e" cx="60" cy="60" r="3.2"/>
+  <g fill="#f4e9d8" font-size="6.5" text-anchor="middle">
+    <text x="-20" y="-24">-20</text><text x="0" y="-24">0</text><text x="20" y="-24">20</text><text x="40" y="-24">40</text><text x="60" y="-24" fill="#ff8a8a" font-weight="bold">60</text><text x="80" y="-24">80</text><text x="100" y="-24">100</text><text x="120" y="-24">120</text><text x="140" y="-24">140</text>
+  </g>
+  <g fill="#f4e9d8" font-size="6.5" text-anchor="end">
+    <text x="-23" y="2.2">0</text><text x="-23" y="22.2">20</text><text x="-23" y="42.2">40</text><text x="-23" y="62.2" fill="#ff8a8a" font-weight="bold">60</text><text x="-23" y="82.2">80</text><text x="-23" y="102.2">100</text><text x="-23" y="122.2">120</text><text x="-23" y="142.2">140</text>
+  </g>
+  <rect fill="#1b140e" x="99" y="46" width="24" height="10.5" rx="2"/>
+  <text fill="#ffffff" font-size="8" font-weight="bold" text-anchor="middle" x="111" y="54">r = 70</text>
+</svg>
+""" }] }
+
+[[picture]]
+name = "track"
+step = 1
+cursor = false
+rules = ".ring { display: none; }"
+
+[[picture]]
+name = "gold"
+step = 2
+cursor = false
+
+[[picture]]
+name = "dashes"
+step = 3
+cursor = false
+
+[[picture]]
+name = "amounts"
+step = 4
+cursor = false
+crop = ".picture"
+around = 4
+columns = 4
+label_size = 16
 on = ".ring"
 panel = [
-    { css = "stroke-dashoffset: 100px;" },
-    { css = "stroke-dashoffset: 75px;" },
-    { css = "stroke-dashoffset: 50px;" },
-    { css = "stroke-dashoffset: 0;" },
+    { css = "stroke-dasharray: 25px 100px;" },
+    { css = "stroke-dasharray: 50px 100px;" },
+    { css = "stroke-dasharray: 75px 100px;" },
+    { css = "stroke-dasharray: 100px 100px;" },
 ]
-columns = 4
+
+[[picture]]
+name = "jumps"
+step = 5
+clip = { seconds = 6.4, fps = 30, start = [["point", "button @ Add an ingredient", 120, 24]], later = [
+    [0.7, ["click", "button @ Add an ingredient"]],
+    [1.8, ["click", "button @ Add an ingredient"]],
+    [2.9, ["click", "button @ Add an ingredient"]],
+    [4.0, ["click", "button @ Add an ingredient"]],
+    [5.1, ["click", "button @ Add an ingredient"]],
+] }
+
+[[picture]]
+name = "glides"
+step = 6
+clip = { seconds = 6.4, fps = 30, start = [["point", "button @ Add an ingredient", 120, 24]], later = [
+    [0.7, ["click", "button @ Add an ingredient"]],
+    [1.8, ["click", "button @ Add an ingredient"]],
+    [2.9, ["click", "button @ Add an ingredient"]],
+    [4.0, ["click", "button @ Add an ingredient"]],
+    [5.1, ["click", "button @ Add an ingredient"]],
+] }
+
+[[picture]]
+name = "ends"
+cursor = false
+crop = ".brew-page"
+window = [400, 80, 340, 260]
+# Closer, on the top of the ring. The button has to be there to be pressed
+rules = """
+.picture { scale: 3; transform-origin: 70% 0; }
+.brew-page { overflow: hidden; }
+.brew-page > text { display: none; }
+.brew-page button { opacity: 0; position: absolute; left: 60px; bottom: 20px; z-index: 9; }
+"""
+columns = 3
+label_size = 14
+panel = [
+    { label = "step 6: flat ends", step = 6 },
+    { label = "round ends, at 25%", step = 7 },
+    { label = "round ends, at 0%", step = 7, do = [["click", "button @ Add an ingredient"], ["click", "button @ Add an ingredient"], ["click", "button @ Add an ingredient"], ["click", "button @ Add an ingredient"], ["wait", 1.0], ["away"]] },
+]
+
+[[picture]]
+name = "states"
+step = 8
+cursor = false
 crop = ".picture"
-around = 0
-scale = 3
+around = 4
+columns = 3
+label_size = 16
+panel = [
+    { label = "empty, at 0%", do = [["click", "button @ Add an ingredient"], ["click", "button @ Add an ingredient"], ["click", "button @ Add an ingredient"], ["click", "button @ Add an ingredient"], ["wait", 1.0], ["away"]] },
+    { label = "in between, at 50%", do = [["click", "button @ Add an ingredient"], ["wait", 1.0], ["away"]] },
+    { label = "ready, at 100%", do = [["click", "button @ Add an ingredient"], ["click", "button @ Add an ingredient"], ["click", "button @ Add an ingredient"], ["wait", 1.0], ["away"]] },
+]
+
+[[picture]]
+name = "gauge-turn"
+step = 8
+cursor = false
+crop = ".picture"
+around = 4
+columns = 2
+label_size = 14
+rules = '''
+.track {
+    stroke-linecap: round;
+    path-length: 100;
+    stroke-dasharray: 75px 100px;
+}
+
+.ring {
+    stroke-dasharray: calc(var(--brewed) * 0.75) 100px;
+}
+'''
+do = [["click", "button @ Add an ingredient"], ["wait", 1.0], ["away"]]
+panel = [
+    { label = "both stop at 75" },
+    { label = "then turned by 225deg", rules = ".track, .ring { transform-box: fill-box; transform-origin: center; rotate: 225deg; }" },
+]
 
 [[picture]]
 name = "gauge"
-section = "Make it a gauge"
-scale = 3
+step = 8
+rules = '''
+.track {
+    stroke-linecap: round;
+    path-length: 100;
+    stroke-dasharray: 75px 100px;
+}
+
+.ring {
+    stroke-dasharray: calc(var(--brewed) * 0.75) 100px;
+}
+
+.track, .ring {
+    transform-box: fill-box;
+    transform-origin: center;
+    rotate: 225deg;
+}
+'''
 clip = { seconds = 6.4, fps = 30, start = [["point", "button @ Add an ingredient", 120, 24]], later = [
     [0.7, ["click", "button @ Add an ingredient"]],
     [1.8, ["click", "button @ Add an ingredient"]],
@@ -59,14 +218,20 @@ clip = { seconds = 6.4, fps = 30, start = [["point", "button @ Add an ingredient
     [5.3, ["click", "button @ Add an ingredient"]],
 ] }
 
-# Only the ring: the words under it are about brewing, not waiting
+# Only the picture: the words under it are about brewing, not waiting
 
 [[picture]]
 name = "empties"
-section = "Empty it instead"
+step = 8
 crop = ".picture"
-around = 20
-scale = 4
+around = 10
+rules = '''
+.ring {
+    stroke-dasharray: 100px;
+    stroke-dashoffset: calc(0px - var(--brewed));
+    transition: stroke-dashoffset 0.6s, stroke 0.6s;
+}
+'''
 clip = { seconds = 6.4, fps = 30, start = [["point", "button @ Add an ingredient", 120, 24]], later = [
     [0.7, ["click", "button @ Add an ingredient"]],
     [1.8, ["click", "button @ Add an ingredient"]],
@@ -77,8 +242,30 @@ clip = { seconds = 6.4, fps = 30, start = [["point", "button @ Add an ingredient
 
 [[picture]]
 name = "glow"
-section = "Make it glow when it's ready"
+step = 8
+cursor = false
 crop = ".picture"
 around = 20
-scale = 4
+rules = '''
+.brew-page.ready .ring {
+    stroke: #7ee08a;
+    filter: drop-shadow(0 0 5px #7ee08a);
+}
+
+.picture {
+    width: 240px;
+    height: 240px;
+    overflow: visible;
+}
+'''
 do = [["click", "button @ Add an ingredient"], ["click", "button @ Add an ingredient"], ["click", "button @ Add an ingredient"], ["wait", 1.0], ["away"]]
+
+[[picture]]
+name = "answer"
+answer = true
+crop = ".picture"
+around = 10
+clip = { seconds = 3.2, fps = 30, start = [["point", ".brew-page", 20, 230]], later = [
+    [0.4, ["glide", ".picture", 0.5]],
+    [1.9, ["glide", ".brew-page", 20, 230, 0.5]],
+] }

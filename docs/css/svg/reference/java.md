@@ -374,8 +374,8 @@ one to its new place. [d](shapes.md#change-one-shape-into-another) says when tha
 
 ### Add and remove shapes
 
-`append(...)` and `remove(...)` work at any time, on the drawing's groups too. For a shape directly in the `svg`, removing is
-`picture.svgDocument().remove(light)`.
+`picture.append(light)` and `picture.remove(light)` work at any time. `remove` finds the shape even if it's in a group. To put a
+shape *into* a group, use the group's own `append(...)`.
 
 ---
 
@@ -601,6 +601,7 @@ public final class NotePage extends UIElement {
 
 | To | Write |
 |---|---|
+| do something when a shape is [clicked](interaction.md#do-something-when-players-click-a-shape) | `picture.onClick("wood", () -> ...)`, or `picture.onClick(shape, () -> ...)` for one you made in Java |
 | hear a click on a [link](interaction.md#a-make-a-link) | `picture.onLink(href -> ...)` |
 | get the words players have selected | `picture.selectedText()` |
 | select some letters yourself, here the first five | `picture.selectSubString(text, 0, 5)`, and `picture.deselectAll()` to clear them |

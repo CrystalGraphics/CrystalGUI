@@ -99,22 +99,27 @@ They're all in an `svg` with this CSS:
 ```xml
 <svg class="card" viewBox="0 0 240 120">
   <defs>
-    <filter id="ripple" filterUnits="userSpaceOnUse" x="0" y="0" width="240" height="120">
-      <feTurbulence type="fractalNoise" baseFrequency="0.012 0.12" numOctaves="2" result="waves"/>
-      <feDisplacementMap in="SourceGraphic" in2="waves" scale="26" xChannelSelector="R" yChannelSelector="A"/>
+    <filter id="ripple" filterUnits="userSpaceOnUse" x="0" y="66" width="240" height="54">
+      <feTurbulence type="fractalNoise" baseFrequency="0.012 0.14" numOctaves="2" result="waves"/>
+      <feDisplacementMap in="SourceGraphic" in2="waves" scale="22" xChannelSelector="R" yChannelSelector="G"/>
     </filter>
+    <linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2b2a5e"/>
+      <stop offset="0.6" stop-color="#d9596c"/>
+      <stop offset="1" stop-color="#ffc46b"/>
+    </linearGradient>
     <g id="view">
-    <rect fill="#2b2a5e" width="240" height="120"/>
-    <rect fill="#d9596c" y="36" width="240" height="22"/>
-    <rect fill="#ffc46b" y="58" width="240" height="18"/>
-    <circle fill="#fff1c4" cx="120" cy="56" r="18"/>
-    <polygon fill="#1b1a38" points="0,80 40,34 74,68 104,42 140,72 180,30 240,80"/>
+      <rect fill="url(#dusk)" y="-20" width="240" height="86"/>
+      <circle fill="#fff1c4" cx="120" cy="54" r="20"/>
+      <polygon fill="#1b1a38" points="0,66 0,34 26,20 50,44 66,36 98,66"/>
+      <polygon fill="#1b1a38" points="240,66 240,26 212,38 196,30 146,66"/>
     </g>
   </defs>
   <use href="#view"/>
+  <rect fill="#7a3f63" y="66" width="240" height="54"/>
   <g filter="url(#ripple)">
-    <use href="#view" transform="translate(0 152) scale(1 -1)"/>
-    <rect fill="#10204a" fill-opacity="0.45" y="76" width="240" height="44"/>
+    <use href="#view" transform="translate(0 132) scale(1 -1)"/>
+    <rect fill="#10204a" fill-opacity="0.35" y="60" width="240" height="70"/>
   </g>
 </svg>
 ```
@@ -194,30 +199,99 @@ They're all in an `svg` with this CSS:
 <svg class="card" viewBox="0 0 240 120">
   <defs>
     <filter id="mist" x="-0.3" y="-0.3" width="1.6" height="1.6">
-      <feTurbulence type="fractalNoise" baseFrequency="0.03 0.05" numOctaves="3" seed="5" result="air"/>
-      <feDisplacementMap in="SourceGraphic" in2="air" scale="22" xChannelSelector="R" yChannelSelector="G" result="wisps"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.04 0.06" numOctaves="2" seed="5" result="air"/>
+      <feDisplacementMap in="SourceGraphic" in2="air" scale="7" xChannelSelector="R" yChannelSelector="G" result="wisps"/>
       <feGaussianBlur in="wisps" stdDeviation="5" result="haze"/>
       <feMerge>
+        <feMergeNode in="haze"/>
         <feMergeNode in="haze"/>
         <feMergeNode in="wisps"/>
       </feMerge>
     </filter>
   </defs>
   <g filter="url(#mist)">
-    <path fill="#a9e8ff" d="M78 104 L84 58 L76 16 L104 36 H136 L164 16 L156 58 L162 104 L120 92 Z"/>
-    <path fill="#14161a" d="M96 58 L112 64 L98 70 Z M144 58 L128 64 L142 70 Z"/>
+    <path fill="#8fdcff" d="M120 112 L106 102 L98 86 L78 80 L86 62 L80 8 L104 32 Q120 26 136 32 L160 8 L154 62 L162 80 L142 86 L134 102 Z"/>
+    <path fill="#3f8fb8" d="M87 24 L99 37 L91 50 Z M153 24 L141 37 L149 50 Z"/>
+    <path fill="#e2f7ff" d="M120 110 L108 100 L104 82 L84 78 L98 68 L112 72 L120 60 L128 72 L142 68 L156 78 L136 82 L132 100 Z"/>
+    <path fill="#0e2230" d="M97 56 L113 64 L101 67 Z M143 56 L127 64 L139 67 Z M112 95 H128 L120 104 Z"/>
   </g>
 </svg>
 ```
 
 </details>
 
+**Each step does one small job,** and its name says which. These are all of them:
+
+| To | Use |
+|---|---|
+| blur something | [feGaussianBlur](#fegaussianblur) |
+| add a shadow or a glow in one step | [feDropShadow](#fedropshadow) |
+| move something | [feOffset](#feoffset) |
+| put pictures on top of each other | [feMerge](#femerge) |
+| make a sheet of one colour | [feFlood](#feflood) |
+| cut one picture to the shape of another | [feComposite](#fecomposite) |
+| mix the colours of two pictures | [feBlend](#feblend) |
+| make shapes fatter or thinner, or draw a line round them | [feMorphology](#femorphology) |
+| turn a picture grey, old or another colour | [feColorMatrix](#fecolormatrix) |
+| change red, green and blue separately | [feComponentTransfer](#fecomponenttransfer) |
+| make clouds, stone, water or fire from nothing | [feTurbulence](#feturbulence) |
+| bend a picture | [feDisplacementMap](#fedisplacementmap) |
+| light a surface, such as stone | [feDiffuseLighting](#fediffuselighting-and-fespecularlighting) |
+| add a shine, such as metal's | [feSpecularLighting](#fediffuselighting-and-fespecularlighting) |
+| sharpen a picture, or find its edges | [feConvolveMatrix](#feconvolvematrix) |
+| repeat a part of a picture | [feTile](#fetile) |
+| bring in a picture from a file | [feImage](#feimage) |
+
+Four CSS properties change how they look: [flood-color](#flood-color), [flood-opacity](#flood-opacity),
+[lighting-color](#lighting-color) and [color-interpolation-filters](#color-interpolation-filters).
+
+**Your stylesheet only reaches a drawing that's on your page as an [SvgElement](java.md#make-an-svgelement).** A background or an
+icon is a picture, so your rules do nothing to the shapes in it. Put that drawing's CSS
+[in the file itself](files.md#use-css-and-animations-in-a-file) instead.
+
 ---
 
 ## How a filter works
 
-A filter is a list of steps. Each one takes a picture, changes it, and hands a new picture to the next. Here's a glow, one
-step at a time:
+A filter is a list of **steps**. Each one takes a picture, changes it, and hands a new picture to the next. The smallest filter has
+only one:
+
+<p><img src="../../../../images/css/svg/reference/filters/first.webp" alt="A pink potion with a cream outline, then the same potion, blurred" width="586"></p>
+
+```xml
+<svg class="card" viewBox="0 0 120 120">
+  <defs>
+    <filter id="soft">
+      <feGaussianBlur stdDeviation="3"/>
+    </filter>
+  </defs>
+  <g filter="url(#soft)" transform="translate(12 12) scale(0.8)">
+    <path fill="#ff5e8a" d="M37 66 H83 L94 90 Q100 106 84 106 H36 Q20 106 26 90 Z"/>
+    <path fill="none" stroke="#f4e9d8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"
+        d="M46 14 H74 M50 14 V40 L26 90 Q20 106 36 106 H84 Q100 106 94 90 L70 40 V14"/>
+  </g>
+</svg>
+```
+
+```css
+.card {
+    width: 180px;
+    height: 180px;
+    background: #22262d;
+}
+```
+
+The other pictures on this page use the same `.card`, unless they say so.
+
+- **`<filter id="soft">`** holds the steps, and gives them a name. It goes in [defs](elements.md#defs), with everything else that's
+  only there to be used.
+- **`<feGaussianBlur …/>`** is the step. All their names start with `fe`, which is short for *filter effect*.
+- **`filter="url(#soft)"`** puts it on the potion, just as `fill="url(#brew)"` puts a gradient on a shape. In a stylesheet, it's
+  `filter: url(#soft)`.
+
+### Join steps into an effect
+
+One step is seldom enough for anything special. Here's a glow, one step at a time:
 
 <p><img src="../../../../images/css/svg/reference/filters/steps.webp" alt="A pink potion with a cream outline. Then a soft black blur of its shape, then the same blur in light blue, then the potion on top of the light blue blur, so it glows" width="880"></p>
 
@@ -243,15 +317,7 @@ step at a time:
 </svg>
 ```
 
-```css
-.card {
-    width: 180px;
-    height: 180px;
-    background: #22262d;
-}
-```
-
-The other pictures on this page use the same `.card`, unless they say so. Read the filter from the top:
+Read the filter from the top:
 
 1. **`feGaussianBlur` blurs the potion's shape.** `in="SourceAlpha"` says what it starts from, and `result="blurred"` gives
    what it makes a name.
@@ -422,14 +488,14 @@ two tinted copies make a broken-screen effect:
 ### feMerge
 
 Puts pictures on top of each other. Each `feMergeNode` names one with `in`, and the last one is on top. [The glow at the top
-of this page](#how-a-filter-works) uses it, and so do the neon sign and the sticker.
+of this page](#join-steps-into-an-effect) uses it, and so do the neon sign and the sticker.
 
 ---
 
 ### feFlood
 
 Fills the filter's region with one colour, its [flood-color](#flood-color). Most filters then cut it to a shape with
-`feComposite`, as [the glow](#how-a-filter-works) does.
+`feComposite`, as [the glow](#join-steps-into-an-effect) does.
 
 ---
 
@@ -534,7 +600,7 @@ the drawing on top.
 
 Changes every colour in the same way. `type` says how, and `values` says how much:
 
-<p><img src="../../../../images/css/svg/reference/filters/colour-matrix.webp" alt="A sunset over mountains and a green field, four times: as it is, in greys, with its colours turned to greens and blues, and in old brown" width="880"></p>
+<p><img src="../../../../images/css/svg/reference/filters/colour-matrix.webp" alt="A sunset over mountains and a green field, six times: as it is, in greys, in very strong colours, with its colours turned to greens and blues, with red and blue swapped, and in old brown" width="880"></p>
 
 ```xml
 <filter id="f" color-interpolation-filters="sRGB">
@@ -549,11 +615,30 @@ Changes every colour in the same way. `type` says how, and `values` says how muc
 | `luminanceToAlpha` | makes bright parts solid black and dark parts see-through | none |
 | `matrix` | works out each new colour from the old one. It's what you get if you leave `type` out | 20 numbers |
 
-**A matrix has four rows of five numbers.** The rows make the new red, green, blue and alpha, which is how solid the colour
-is. In each row, the first four say how much of the old red, green, blue and alpha to use, and the fifth is added on. So
-this row makes the new red from half the old red and half the old green: `0.5 0.5 0 0 0`.
+#### Read a colour matrix
 
-This is the sepia one:
+Every colour is made of four numbers from `0` to `1`: how much **red**, **green** and **blue** it has, and its **alpha**, which is how solid
+it is. A matrix is a table that says how to make the new four from the old four. This is the one that swaps red and blue:
+
+```xml
+<feColorMatrix type="matrix" values="0 0 1 0 0
+                                     0 1 0 0 0
+                                     1 0 0 0 0
+                                     0 0 0 1 0"/>
+```
+
+| | × old red | × old green | × old blue | × old alpha | then add |
+|---|---|---|---|---|---|
+| **new red** | 0 | 0 | **1** | 0 | 0 |
+| **new green** | 0 | **1** | 0 | 0 | 0 |
+| **new blue** | **1** | 0 | 0 | 0 | 0 |
+| **new alpha** | 0 | 0 | 0 | **1** | 0 |
+
+Read one row at a time. The first says *"the new red is all of the old blue, and nothing else"*. So the sunset's yellow, `#ffc46b`,
+which has the most red and the least blue, becomes `#6bc4ff`, a light blue.
+
+A row can mix them, too. `0.5 0.5 0 0 0` makes the new red from half the old red and half the old green. That's how the sepia one
+works: each of its rows mixes all three colours, so the whole picture ends up in browns.
 
 ```xml
 <svg class="card" viewBox="0 0 240 120">
@@ -573,7 +658,7 @@ This is the sepia one:
 </svg>
 ```
 
-If there aren't exactly 20 numbers, nothing changes.
+If there aren't exactly 20 numbers, nothing changes. New lines and spaces between them don't matter.
 
 ---
 
@@ -625,7 +710,7 @@ pictures, the first three are the same:
 Makes a cloudy pattern from nothing. It's the start of stone, water, fire, paper and mist. Here it's in one colour, so you
 can see its shape:
 
-<p><img src="../../../../images/css/svg/reference/filters/turbulence.webp" alt="Six cream and dark patterns: big soft clouds, small specks, long flat streaks, clouds with fine detail in them, different big clouds, and thin bright veins" width="880"></p>
+<p><img src="../../../../images/css/svg/reference/filters/turbulence.webp" alt="Six cream and dark patterns: big soft clouds, small specks, long flat streaks, clouds with fine detail in them, different big clouds, and a net of thin bright veins" width="880"></p>
 
 ```xml
 <svg class="card" viewBox="0 0 120 120">
@@ -649,6 +734,14 @@ can see its shape:
 
 **Noise has red, green, blue and alpha that are all different,** so by itself it looks like a see-through rainbow. Pick one
 of them with `feColorMatrix`, as this one does, or use two of them to bend a picture, as the next step does.
+
+**The last picture has a matrix of its own.** The veins of `turbulence` are where its colours are weakest, so this one turns them the
+other way round to make them bright:
+
+```xml
+<feTurbulence type="turbulence" baseFrequency="0.03" numOctaves="3"/>
+<feColorMatrix values="0 0 0 0 0.95  0 0 0 0 0.9  0 0 0 0 0.75  -5 0 0 0 1.1"/>
+```
 
 ---
 

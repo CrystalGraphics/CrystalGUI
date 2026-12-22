@@ -1,24 +1,71 @@
 {
- "brew": {
-  "inputs": "cfccca3965c3aa50",
-  "file": "14e281fd51f62539",
+ "amounts": {
+  "inputs": "229dea87b9ea1ff4",
+  "file": "dfe01def67babd4d"
+ },
+ "answer": {
+  "inputs": "bd963a8aae38845e",
+  "file": "46969202a4613d1e",
   "cursor": "40b74ba2c589d5ac"
  },
+ "brew": {
+  "inputs": "88fc580a985c05df",
+  "file": "20ab7575d84c1bbc",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "dashes": {
+  "inputs": "0c9f899c15d40ab4",
+  "file": "304117f63d50cefb"
+ },
  "empties": {
-  "inputs": "a2c5152b3a964b29",
-  "file": "24077e63fb12fc59"
+  "inputs": "cc9ab81522eba2c3",
+  "file": "5e107faeae235378"
+ },
+ "ends": {
+  "inputs": "e2f10530f86de958",
+  "file": "b209f9c4149d2233"
  },
  "gauge": {
-  "inputs": "2c9d9eaf1c99964f",
-  "file": "dc26d18b16b5c85b",
+  "inputs": "24a5e10962e28251",
+  "file": "d73f195bd58a15a1",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "gauge-turn": {
+  "inputs": "f4f6f9279a85979f",
+  "file": "f4e78d952a18f7c9"
+ },
+ "glides": {
+  "inputs": "bdbee4e2f3d72716",
+  "file": "8c6bb2ff11fd8b38",
   "cursor": "40b74ba2c589d5ac"
  },
  "glow": {
-  "inputs": "64a5a06bad2cabd2",
-  "file": "27e9a1550e9fcf41"
+  "inputs": "2815f4b6ab9d02ac",
+  "file": "37a152aff0e47486"
  },
- "offsets": {
-  "inputs": "7e8df9d91623983a",
-  "file": "3d905288fe8cd7ab"
+ "gold": {
+  "inputs": "894ddbb8d60fb567",
+  "file": "de938c19c4d5f067"
+ },
+ "jumps": {
+  "inputs": "b9a93c482e055e23",
+  "file": "c435ebca63ad8f4d",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "ring-map": {
+  "inputs": "4348a238e38644af",
+  "file": "f34f97a503500f3b"
+ },
+ "start": {
+  "inputs": "0e25886063008355",
+  "file": "0a0b316065f7e8d6"
+ },
+ "states": {
+  "inputs": "e17a7364c34b4790",
+  "file": "91999026404ab675"
+ },
+ "track": {
+  "inputs": "1301977ceedc6bcf",
+  "file": "d2070dd79f98ab7a"
  }
 }

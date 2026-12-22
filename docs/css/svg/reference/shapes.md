@@ -73,6 +73,10 @@ rule can change them:
 **Your rules beat attributes**, whatever their selector is. So put the drawing's usual look in its attributes, and use
 CSS for what changes, such as when a player points at it.
 
+**Your stylesheet only reaches a drawing that's on your page as an [SvgElement](java.md#make-an-svgelement).** A background or an
+icon is a picture, so your rules do nothing to the shapes in it. Put that drawing's CSS
+[in the file itself](files.md#use-css-and-animations-in-a-file) instead.
+
 - **In your stylesheet, a number needs its unit:** <!-- wrong --> `r: 45px`, not `r: 45`. In an SVG, that `px` is one unit
   of the grid, not one pixel on the screen. In an attribute, you can leave it out.
 - **These are only attributes, so CSS can't change them:** a `line`'s `x1`, `y1`, `x2` and `y2`, and the `points` of a
