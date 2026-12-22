@@ -69,10 +69,9 @@ public class SvgPictureCascadeTest {
         assertTrue(picture.animates());
         SvgPictureEngine.Live live = picture.live();
         live.frame(100, 100);
-        for (int i = 0; i < 4; i++) {
-            Thread.sleep(40);
-            live.frame(100, 100);
-        }
+        // Real time, so a busy machine may need many more frames than the animation's length
+        long limit = System.nanoTime() + 10_000_000_000L;
+        while (fill(live.frame(100, 100), "r") != 0xFF0000FF && System.nanoTime() < limit) Thread.sleep(10);
         assertEquals(0xFF0000FF, fill(live.frame(100, 100), "r"));
     }
 

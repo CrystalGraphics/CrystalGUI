@@ -1,3 +1,11 @@
+/* Syntax colours: code, wherever it's shown.
+ *
+ *   .syntax-text                  a text showing code
+ *     ::highlight(keyword)        a kind of code, by its capture name: punctuation.bracket falls back to punctuation
+ *
+ * A scheme sets --syntax-* (schemes/base.css).
+ */
+
 .syntax-text::highlight(bracket) {
     color: var(--syntax-bracket);
     font-weight: var(--syntax-bracket-weight);
