@@ -50,6 +50,7 @@ import com.crystalgraphics.svg.render.SvgPainter;
 import com.crystalgraphics.svg.element.SvgSymbol;
 import com.crystalgraphics.svg.element.SvgViewport;
 import com.crystalgui.render.CgUiPaintContext;
+import com.crystalgui.render.InkOverflow;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.box.Measurable;
 import com.crystalgui.ui.dom.Name;
@@ -443,6 +444,13 @@ public final class SvgElement extends UIElement implements Measurable, DataProvi
         return shape != null && shape.host() instanceof UIElement element ? element : this;
     }
 
+    /** Under {@code overflow: visible} a shape, its stroke or its shadow reaches wherever it was drawn. */
+    @Override
+    public InkOverflow inkOverflow() {
+        Box box = box();
+        return box == null || box.clips() ? InkOverflow.NONE : InkOverflow.UNBOUNDED;
+    }
+
     @Override
     public void paintContent(CgUiPaintContext ctx, Box box) {
         float width = box.contentBoxWidth(), height = box.contentBoxHeight();
@@ -451,7 +459,7 @@ public final class SvgElement extends UIElement implements Measurable, DataProvi
         CgCanvas canvas = ctx.canvas();
         canvas.save();
         try {
-            canvas.clip(border.left + padding.left, border.top + padding.top, width, height);
+            if (box.clips()) canvas.clip(border.left + padding.left, border.top + padding.top, width, height);
             SvgPainter painter = new SvgPainter(canvas, document);
             if (!selection.isEmpty()) {
                 int color = computedStyle().get(StylePropertyRegistry.SELECTION_COLOR);
