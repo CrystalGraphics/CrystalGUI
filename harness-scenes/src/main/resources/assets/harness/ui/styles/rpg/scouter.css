@@ -1,6 +1,6 @@
 /*
- * The scouter: the player's own world behind the menu, read through a scouter's glass. A line runs from the fighter to
- * their Battle Power. The bars, the title and the points grow out of the screen's left edge, all cut at one slope.
+ * The scouter: the player's own world behind the menu, read through a scouter's glass, with a line from the fighter to
+ * their Battle Power. The ribbon and the pills are RPG-Core's own from 1.7.10.
  */
 
 @layer rpgcore {
@@ -8,35 +8,50 @@
         --rpg-chosen: #45f08c;
         --rpg-on-chosen: #03190d;
         --scan: #8fe9f5;
-        --bar: rgb(10 62 74 / 0.72);
+        --pill: rgb(2 15 21 / 0.74);
+        --rim: rgb(149 173 184 / 0.85);
 
         /* A picture stands in for the world here. In the game it's a backdrop-filter over the real one */
         .menu-room { background: #031016; }
         .menu-room::before {
-            content: ""; position: absolute; left: 50%; top: -482px; width: 2500px; height: 1562px; margin-left: -1120px;
+            content: ""; position: absolute; left: 50%; top: -482px; width: 2500px; height: 1562px; margin-left: -1150px;
             background: url("harness:textures/rpg/plaza.webp") center / 100% 100%;
             filter: saturate(0.75) brightness(0.72) blur(2px);
         }
         .menu-room::after {
             content: ""; position: absolute; inset: 0;
             background:
-                material(harness:rpg_room, GROUND on, _Across 165, _Turn var(--room-turn), _Line var(--scan)),
+                material(harness:rpg_room, GROUND on, _Across 100, _Turn var(--room-turn), _Line var(--scan)),
                 linear-gradient(90deg, rgb(1 12 18 / 0.86), rgb(1 12 18 / 0.7) 640px, rgb(1 12 18 / 0) 940px),
                 linear-gradient(270deg, rgb(1 12 18 / 0.9), rgb(1 12 18 / 0.78) 440px, rgb(1 12 18 / 0) 780px),
                 rgb(3 52 66 / 0.4);
         }
 
-        /* The title plate */
+        /* The title ribbon, 4px to each of its art's units: the bar, then the end of it. The gold line runs under both */
         .status-who {
-            position: absolute; left: 0; top: 40px; width: 900px; height: 112px; padding: 0 0 0 80px;
-            flex-direction: row; align-items: center; gap: 28px;
-            background: linear-gradient(90deg, rgb(6 60 74 / 0.95), rgb(24 118 136 / 0.7));
-            border-bottom-right-radius: 112px; corner-shape: bevel;
+            position: absolute; left: 0; top: 36px; width: 1044px; height: 108px; padding-left: 80px;
+            flex-direction: row; align-items: center; gap: 26px;
+            isolation: isolate;
         }
-        .status-name { font-size: min(104px, calc(900px / var(--letters, 5))); }
-        .status-race { color: #c9e6ec; }
+        .status-who::before {
+            content: ""; position: absolute; z-index: -1; left: 0; top: 0; width: 822px; height: 108px;
+            background: linear-gradient(180deg,
+                #2d444e 8px, #95adb8 8px 12px, transparent 12px 96px, #95adb8 96px 100px, #2d444e 100px),
+                linear-gradient(90deg, #353b3a, #4d5957);
+            mask: linear-gradient(90deg, rgb(0 0 0 / 0.35), #000 60px);
+        }
+        .status-who::after {
+            content: ""; position: absolute; z-index: -1; left: 820px; top: 0; width: 224px; height: 108px;
+            background: url("harness:textures/rpg/ribbon-cap.svg") center / 100% 100%;
+        }
+        .status::before {
+            content: ""; position: absolute; left: 0; top: 154px; width: 1300px; height: 3px;
+            background: linear-gradient(90deg, rgb(255 222 162 / 0.25), #ffdea2 200px 900px, rgb(255 222 162 / 0));
+        }
+        .status-name { font-size: min(84px, calc(760px / var(--letters, 5))); }
+        .status-race { color: #c5d3d6; }
 
-        /* The bars: the chosen one reaches further in */
+        /* Pills out of the screen's edge: the chosen one is lit, and reaches further in */
         .menu-head {
             top: 200px; right: auto; bottom: 48px; width: 340px; height: auto; padding: 0;
             flex-direction: column; align-items: flex-start;
@@ -45,17 +60,17 @@
         .menu-tab {
             width: 270px; height: 58px; padding: 0 0 0 80px;
             flex-direction: row; align-items: center; justify-content: flex-start;
-            background: var(--bar); color: var(--rpg-text);
-            border-radius: 0 0 29px 0; corner-shape: bevel;
+            background: var(--pill); color: var(--rpg-text);
+            border: 3px solid var(--rim); border-left: none; border-radius: 0 29px 29px 0;
             transition: width 120ms ease-out;
 
-            &:hover { width: 290px; background: rgb(18 84 98 / 0.9); }
-            &.chosen { width: 330px; background: var(--rpg-chosen); color: var(--rpg-on-chosen); }
+            &:hover { width: 290px; border-color: #e6f1f4; }
+            &.chosen { width: 330px; background: linear-gradient(90deg, rgb(69 240 140 / 0.1), rgb(69 240 140 / 0.42)); border-color: var(--rpg-chosen); color: white; }
         }
         .keycap { margin: 0 0 0 80px; }
         .menu-points {
             width: 270px; height: 76px; padding-left: 80px;
-            background: var(--bar); border-radius: 0 38px 0 0; corner-shape: bevel;
+            background: var(--pill); border: 3px solid var(--rim); border-left: none; border-radius: 0 38px 38px 0;
         }
         .menu-lamp { display: none; }
         .menu-points-value, .menu-points-unit { color: var(--rpg-points); }
@@ -74,30 +89,28 @@
         .status-cost { font-size: 16px; }
 
         /* The fighter, a step right of the middle, on the ring the scouter lays round their feet */
-        .stage { margin-left: -285px; }
+        .stage { margin-left: -350px; }
         .stage-radar, .stage-radar-next, .stage-label { display: none; }
-        .stage-disc { background: radial-gradient(closest-side, rgb(143 233 245 / 0), rgb(143 233 245 / 0.2)); border: 4px solid var(--scan); }
+        .stage-disc { left: -250px; top: -250px; width: 500px; height: 500px; border-radius: 250px; background: radial-gradient(closest-side, rgb(143 233 245 / 0), rgb(143 233 245 / 0.2)); border: 4px solid var(--scan); }
         .stage-disc::before { content: ""; position: absolute; inset: 34px; border: 10px dashed rgb(143 233 245 / 0.55); border-radius: 50%; }
 
-        /* What the scouter reads */
-        .status-reading { position: absolute; right: 80px; top: 60px; width: 400px; height: 176px; gap: 8px; }
-        .status-power { font-size: min(140px, calc(950px / var(--letters, 5))); }
+        /* What the scouter reads. It starts and ends with the fighter; the rest of the numbers wait for a list of their own */
+        .status-reading { position: absolute; right: 80px; top: 140px; width: 460px; height: 206px; justify-content: flex-end; gap: 10px; }
+        .status-power { font-size: min(132px, calc(1150px / var(--letters, 5))); }
         .status-reading::before {
-            content: ""; position: absolute; left: -262px; top: 168px; width: 263px; height: 2px;
-            background: var(--scan); transform-origin: right; transform: rotate(-23deg);
+            content: ""; position: absolute; left: -246px; top: 218px; width: 247px; height: 2px;
+            background: var(--scan); transform-origin: right; transform: rotate(13deg);
         }
-        .status-reading::after { content: ""; position: absolute; left: 0; top: 168px; width: 400px; height: 2px; background: var(--scan); }
+        .status-reading::after { content: ""; position: absolute; left: 0; top: 218px; width: 460px; height: 2px; background: var(--scan); }
 
-        .resources { position: absolute; right: 80px; top: 262px; width: 400px; }
-        .resource { padding: 8px 0; gap: 7px; }
-        .resource-name { font-size: 21px; }
-        .resource-value { font-size: 23px; }
-        .resource-bar { height: 4px; }
-        .status-hint, .resource-max { font-size: 17px; }
-
-        .stats { position: absolute; right: 80px; top: 700px; width: 400px; padding-top: 14px; border-top: 1px solid var(--rpg-line); }
-        .stat { height: 34px; flex-direction: row; align-items: center; justify-content: space-between; }
-        .stat-value { order: 1; font-size: 21px; }
-        .stat .status-hint { font-size: 20px; color: var(--rpg-text); }
+        .resources { position: absolute; right: 80px; top: 420px; width: 460px; }
+        .resource:nth-child(n+6) { display: none; }
+        .stats {
+            position: absolute; right: 80px; top: 833px; width: 460px; padding-top: 18px;
+            flex-direction: row; flex-wrap: wrap; row-gap: 14px;
+            border-top: 1px solid var(--rpg-line);
+        }
+        .stat { width: 50%; }
+        .stat:nth-child(n+5) { display: none; }
     }
 }
