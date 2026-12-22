@@ -17,15 +17,15 @@ Read the files relevant to your task scope **before** doing any work.
 
 **Guides load themselves.** A folder with a `CLAUDE.md` puts its guide into your context the first time you Read a
 file anywhere under it: `application`, `ui/dom`, `ui/box`, `ui/service`, `style`, `render`, `widget`, `template`, `serialization`, `lifecycle`,
-`text/cursor`, `core/cursor`, `core/cache`, `runtime/mc`, `harness-scenes`, `download`, and every CrystalGraphics package. Nothing under `resources/` has
-one, since all of it ships: before touching an asset, read the doc in the table below. **So Read a file before you change it, and never change one through the
+`text/cursor`, `core/cursor`, `core/cache`, `runtime/mc`, `harness-scenes`, `download`, every CrystalGraphics package, and the built-in CSS (`assets/crystalgui/ui`). Nothing else under
+`resources/` has one: before touching another asset, read the doc in the table below. **So Read a file before you change it, and never change one through the
 shell that you have not Read**: a shell edit loads nothing, and the guide holds the rules you would then break.
 
 | When | Read |
 |---|---|
 | Always | `docs/CGUI_INVARIANTS.md` — **the section for whatever you are about to touch**, not the whole file |
 | Touching style, CSS, painting, drawables, compositing | `docs/CGUI_STYLE_RENDER_PIPELINE.md` |
-| Writing or changing CSS in `ui/styles/`, `ui/themes/` or `ui/schemes/` | [`docs/CGUI_STYLESHEETS.md`](docs/CGUI_STYLESHEETS.md): where a rule goes, names, and how a sheet is written |
+| Writing or changing CSS in `ui/styles/`, `ui/themes/` or `ui/schemes/` | [`docs/CGUI_STYLESHEETS.md`](docs/CGUI_STYLESHEETS.md): where a rule goes, names, and how a sheet is written. `ui/CLAUDE.md`, which loads itself there, is the short list it's held to |
 | Writing or modifying a widget | `docs/CGUI_WIDGETS.md` |
 | Touching `serialization/` or `template/` | `docs/CGUI_SERVER_AND_SERIALIZATION.md` |
 | Touching `dock/`, `workbench/` or `editor/` | `docs/CGUI_WORKBENCH_SERVICES.md` — **and add any new service API to it in the same commit** |

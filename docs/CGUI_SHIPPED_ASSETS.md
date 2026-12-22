@@ -1,7 +1,7 @@
 # Shipped assets — `assets/crystalgui/`
 
-> Read before touching anything in `core/src/main/resources/assets/crystalgui/`: everything under `resources/` ships,
-> so no guide can sit beside it.
+> Read before touching anything in `core/src/main/resources/assets/crystalgui/`: everything under `resources/` ships.
+> The build leaves out only a `CLAUDE.md`: `ui/` has one, for the built-in CSS.
 
 ## Shipped assets
 

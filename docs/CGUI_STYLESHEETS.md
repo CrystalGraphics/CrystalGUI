@@ -132,7 +132,8 @@ badge {
 ```
 
 1. **A header** says what the file styles, shows its pieces as a tree with their states, and names the variables a theme sets.
-2. **One rule for each piece**, in the order of that tree. Its states and parts are nested in it, one level deep.
+2. **One rule for each piece**, in the order of that tree, with its states and parts nested in it. Nest a piece inside another
+   piece's rule only if it has to beat something.
 3. **A long file has dividers**: `/* ── The title bar ───── */`.
 4. **Declarations go in one order**: position, size, how it lays out its contents, space, look, text, effects, motion.
 5. **One declaration on a line.** A rule with a single short one can stay on one line.
@@ -193,6 +194,8 @@ backdrop-filter: var(--taskbar-glass) fallback(var(--taskbar-bg));
 | It fails when | Because |
 |---|---|
 | a rule starts from a class with one word | it would reach an app's own element |
+| a file doesn't start with its header | nobody can see its pieces and states without reading it all |
+| anything is `!important` | an app couldn't change it with a plain rule |
 | a type, class, state or part is one no Java names | its rule matches nothing and says nothing |
 | a file isn't in `crystal.css`, or is in another folder's layer | it styles nothing, or wins where nobody expects |
 | a colour isn't a variable, a variable has no value, or a theme's has a fallback | a theme can't change it, or it will drift |
