@@ -17,6 +17,7 @@ It opens again by itself for another page, or when Java or an engine file it was
 file of assets/ again. README.md says what a shot list can do.
 """
 import argparse
+import ctypes
 import hashlib
 import itertools
 import msvcrt
@@ -30,6 +31,7 @@ import time
 import threading
 import tomllib
 from concurrent.futures import ThreadPoolExecutor
+from ctypes import wintypes
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -158,13 +160,38 @@ def stays(backend, keep_open):
     return keep_open or (backend in IDLE_MINUTES and not KEPT["close"])
 
 
+def sender_lives(name):
+    """Whether the script that sent this job still runs. Windows reuses process ids, so it has to have started before the
+    job was sent, which the job's name says: `<time in ns>-<process id>-<count>`."""
+    sent, pid = name.split("-")[:2]
+    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel.OpenProcess.restype = wintypes.HANDLE
+    kernel.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
+    kernel.GetProcessTimes.argtypes = [wintypes.HANDLE] + [ctypes.POINTER(wintypes.FILETIME)] * 4
+    kernel.WaitForSingleObject.argtypes = [wintypes.HANDLE, wintypes.DWORD]
+    kernel.CloseHandle.argtypes = [wintypes.HANDLE]
+    process = kernel.OpenProcess(0x1000 | 0x100000, False, int(pid))    # its times, and waiting for it to end
+    if not process:
+        return ctypes.get_last_error() == 5    # access denied: there is one, and it can't be asked
+    try:
+        times = [wintypes.FILETIME() for _ in range(4)]
+        if kernel.WaitForSingleObject(process, 0) == 0 or not kernel.GetProcessTimes(process, *map(ctypes.byref, times)):
+            return False
+        began = (times[0].dwHighDateTime << 32 | times[0].dwLowDateTime) * 100 - 11644473600 * 10**9    # since 1970
+        return began <= int(sent)
+    finally:
+        kernel.CloseHandle(process)
+
+
 def busy():
-    """A job is waiting for the game, or being played: whoever sent it hasn't seen it finish. Being told to quit is no job."""
-    inbox = WORK / "inbox"
-    if inbox.is_dir() and any(each.stem != "quit" for each in inbox.glob("*.json")):
-        return True
-    out = WORK / "out"
-    return out.is_dir() and any(not (each / "result.json").is_file() for each in out.iterdir() if each.is_dir())
+    """A job is waiting for the game, or being played, for a script that waits for it. One whose script has died is nobody's."""
+    inbox, out = WORK / "inbox", WORK / "out"
+    jobs = [each.stem for each in inbox.glob("*.json") if each.stem != "quit"] if inbox.is_dir() else []
+    if out.is_dir():
+        jobs += [each.name for each in out.iterdir() if each.is_dir() and not (each / "result.json").is_file()]
+    return any(map(sender_lives, jobs))
+
+
 # The log a shot's warnings are read from: the game's, or the harness run's
 class _Log:
     def __getitem__(self, key):
