@@ -10,21 +10,21 @@ public final class ChecksPage extends UIElement {
 
     private final Gallery gallery;
 
-    private final UIText passed = GalleryKit.text("0", "gg-stat-value"), failed = GalleryKit.text("0", "gg-stat-value"),
-            skipped = GalleryKit.text("0", "gg-stat-value"), notRun = GalleryKit.text("0", "gg-stat-value");
-    private final UIElement groups = GalleryKit.element("gg-stack");
+    private final UIText passed = GalleryKit.text("0", "gallery-stat-value"), failed = GalleryKit.text("0", "gallery-stat-value"),
+            skipped = GalleryKit.text("0", "gallery-stat-value"), notRun = GalleryKit.text("0", "gallery-stat-value");
+    private final UIElement groups = GalleryKit.element("gallery-stack");
     private int shown = -1;
 
     /** {@code gallery}'s checks, under its checks page's header. */
     public ChecksPage(Gallery gallery) {
         this.gallery = gallery;
-        addClass("gg-page");
-        passed.addClass("gg-pass");
-        failed.addClass("gg-fail");
-        skipped.addClass("gg-skipped");
-        notRun.addClass("gg-not-run");
+        addClass("gallery-page");
+        passed.addClass("gallery-pass");
+        failed.addClass("gallery-fail");
+        skipped.addClass("gallery-skipped");
+        notRun.addClass("gallery-not-run");
         append(GalleryKit.header(gallery.checks()),
-                GalleryKit.row("gg-stats", stat(passed, "Passed"), stat(failed, "Failed"), stat(skipped, "Skipped"),
+                GalleryKit.row("gallery-stats", stat(passed, "Passed"), stat(failed, "Failed"), stat(skipped, "Skipped"),
                         stat(notRun, "Not run")),
                 groups);
         onConnected(() -> {
@@ -35,7 +35,7 @@ public final class ChecksPage extends UIElement {
     }
 
     private static UIElement stat(UIText value, String label) {
-        return GalleryKit.row("gg-stat", value, GalleryKit.text(label, "gg-stat-label"));
+        return GalleryKit.row("gallery-stat", value, GalleryKit.text(label, "gallery-stat-label"));
     }
 
     private void rebuild() {
@@ -46,7 +46,7 @@ public final class ChecksPage extends UIElement {
             List<GalleryChecks.Check> checks = page.built() ? GalleryChecks.of(page.id()) : List.of();
             if (checks.isEmpty()) continue;
             UIElement card = GalleryKit.card(page.title(), checks.size() + (checks.size() == 1 ? " check" : " checks"));
-            UIElement rows = GalleryKit.element("gg-checks");
+            UIElement rows = GalleryKit.element("gallery-checks");
             for (GalleryChecks.Check check : checks) {
                 GalleryChecks.Result r = GalleryChecks.result(check.id());
                 if (r == null) none++;
@@ -77,10 +77,10 @@ public final class ChecksPage extends UIElement {
             case FAIL -> "Fail";
             case SKIPPED -> "Skipped";
         };
-        UIElement pill = GalleryKit.chip(label, "gg-pill", "gg-" + status);
-        UIElement words = GalleryKit.element("gg-check-words");
-        words.append(GalleryKit.text(check.id(), "gg-check-id"), GalleryKit.text(check.claim(), "gg-check-claim"));
-        if (r != null) words.append(GalleryKit.text(r.value(), "gg-check-value"));
-        return GalleryKit.row("gg-check", pill, words);
+        UIElement pill = GalleryKit.chip(label, "gallery-pill", "gallery-" + status);
+        UIElement words = GalleryKit.element("gallery-check-words");
+        words.append(GalleryKit.text(check.id(), "gallery-check-id"), GalleryKit.text(check.claim(), "gallery-check-claim"));
+        if (r != null) words.append(GalleryKit.text(r.value(), "gallery-check-value"));
+        return GalleryKit.row("gallery-check", pill, words);
     }
 }

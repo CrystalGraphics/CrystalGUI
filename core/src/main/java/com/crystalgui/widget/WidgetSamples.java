@@ -97,42 +97,42 @@ import com.crystalgui.widget.texteditor.TextEditor;
  *
  * <p>Design-time only: a sample is never placed, and nothing here runs until a Library asks. Widths are the
  * logical width each is laid out at before the card fits it; a sheet decides everything else, and the few
- * blocks drawn only for a sample are styled by {@code .__sample-*__} rules in {@code apps/samples.css}.</p>
+ * blocks drawn only for a sample are styled by {@code .sample-*} rules in {@code apps/samples.css}.</p>
  */
 public final class WidgetSamples {
 
     /** A plain block inside a sample: a pane's content, a node on a canvas, a child of an element. */
-    public static final String BLOCK_CLASS = "__sample-block__";
+    public static final String BLOCK_CLASS = "sample-block";
 
     /** A canvas drawn for a sample: its grid, which is what tells a plane from a panel. */
-    public static final String CANVAS_CLASS = "__sample-canvas__";
+    public static final String CANVAS_CLASS = "sample-canvas";
 
     /** A heading inside a sample — a popover's title. */
-    public static final String TITLE_CLASS = "__sample-title__";
+    public static final String TITLE_CLASS = "sample-title";
 
     /** A bare text field drawn for a sample: the outline its contexts each give it, since the field has none. */
-    public static final String FIELD_CLASS = "__sample-field__";
+    public static final String FIELD_CLASS = "sample-field";
 
     /** A form drawn for a sample: a label column narrow enough that a label and its value read as one row. */
-    public static final String FORM_CLASS = "__sample-form__";
+    public static final String FORM_CLASS = "sample-form";
 
     /** A tree row's fold arrow, drawn from the row's expanded or collapsed class. */
-    public static final String TWISTY_CLASS = "__sample-twisty__";
+    public static final String TWISTY_CLASS = "sample-twisty";
 
     /** A page behind the front one in a page stack's sample. */
-    public static final String BACK_PAGE_CLASS = "__sample-back-page__";
+    public static final String BACK_PAGE_CLASS = "sample-back-page";
 
     /** A popover drawn for a sample: room round its content, as a settings popover has. */
-    public static final String POPOVER_CLASS = "__sample-popover__";
+    public static final String POPOVER_CLASS = "sample-popover";
 
     /** The point a sample popover's box aims at the button that opened it. */
-    public static final String NOTCH_CLASS = "__sample-notch__";
+    public static final String NOTCH_CLASS = "sample-notch";
 
     /** The turned square inside a notch, whose lower half the popover covers. */
-    public static final String NOTCH_TIP_CLASS = "__sample-notch-tip__";
+    public static final String NOTCH_TIP_CLASS = "sample-notch-tip";
 
     /** A bar standing in for a line of text inside a sample's page. */
-    public static final String LINE_CLASS = "__sample-line__";
+    public static final String LINE_CLASS = "sample-line";
 
     /** How wide a form is laid out: a label column and a field, as in an inspector. */
     private static final float FORM_WIDTH = 220f;

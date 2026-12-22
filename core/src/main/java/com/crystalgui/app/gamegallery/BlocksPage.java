@@ -26,15 +26,15 @@ final class BlocksPage extends UIElement {
     final List<PictureView> views = new ArrayList<>();
 
     BlocksPage() {
-        addClass("gg-page");
+        addClass("gallery-page");
         UIElement card = GalleryKit.card("Block states", "Each drawn from its state alone; from 1.21.6 Minecraft's GUI draws "
                 + "a block by its item, without its block entity's data");
-        UIElement row = GalleryKit.element("gg-tiles");
+        UIElement row = GalleryKit.element("gallery-tiles");
         for (String[] block : new String[][] {{"minecraft:stone", "A plain block"},
                 {"minecraft:chest[facing=north]", "A block entity"},
                 {"minecraft:furnace[facing=north,lit=true]", "A state with properties"}}) {
             PictureView v = new PictureView(CgBlockPicture.of(CgBlockState.parse(block[0])));
-            v.addClass("gg-block");
+            v.addClass("gallery-block");
             views.add(v);
             row.append(GalleryKit.fullTile(v, block[1], block[0]));
         }

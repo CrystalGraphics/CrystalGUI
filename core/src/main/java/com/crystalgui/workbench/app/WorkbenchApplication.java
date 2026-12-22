@@ -99,7 +99,7 @@ public class WorkbenchApplication extends UIElement
 
     /** UNIQUE, never the shared {@code "__content__"} — {@code CanvasView} uses that name for its
      * transformed world plane, so a descendant rule naming it also styles every graph plane below. */
-    public static final String CONTENT_CLASS = "__editor-content__";
+    public static final String CONTENT_CLASS = "application-content";
 
     public static final String USER_SETTINGS_FILE = "settings.json";
 

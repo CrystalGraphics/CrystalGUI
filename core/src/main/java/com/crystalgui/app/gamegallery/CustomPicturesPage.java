@@ -61,21 +61,21 @@ final class CustomPicturesPage extends UIElement {
             player = new PictureView(PLAYER_LIVE), failing = new PictureView(FAILING);
 
     CustomPicturesPage() {
-        addClass("gg-page");
+        addClass("gallery-page");
         // The strip's cells span 186 by 24 units: twice that fills its stage
-        live.addClass("gg-strip");
-        still.addClass("gg-strip");
+        live.addClass("gallery-strip");
+        still.addClass("gallery-strip");
         live.zoom(2f);
         still.zoom(2f);
-        player.addClass("gg-player");
-        failing.addClass("gg-square");
+        player.addClass("gallery-player");
+        failing.addClass("gallery-square");
         UIElement strips = GalleryKit.card("Your renderer, your refresh",
                 "The same strip of Minecraft code, drawn into a picture every frame or only once");
-        strips.append(GalleryKit.row("gg-tiles",
+        strips.append(GalleryKit.row("gallery-tiles",
                 GalleryKit.tile(live, "Every frame", "CgPictureRefresh.REALTIME: the clock and compass move"),
                 GalleryKit.tile(still, "Once", "Drawn on its first show, then only sampled")));
         UIElement squares = GalleryKit.card("Anything Minecraft can draw", "Including what goes wrong");
-        squares.append(GalleryKit.row("gg-tiles",
+        squares.append(GalleryKit.row("gallery-tiles",
                 GalleryKit.fullTile(player, "The player", "Drawn live, as the inventory draws you"),
                 GalleryKit.tile(failing, "A renderer that throws", "Minecraft's missing texture, logged once; the rest draw")));
         append(GalleryKit.header(GalleryPage.CUSTOM), strips, squares);

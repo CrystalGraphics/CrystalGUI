@@ -2,7 +2,7 @@
   "cgui": 2,
   "root": {
     "kind": "sceneview",
-    "class": "gg-guidebook",
+    "class": "gallery-guidebook",
     "state": {
       "structure": "crystalgui:gallery_tower_legacy",
       "view": "isometric",

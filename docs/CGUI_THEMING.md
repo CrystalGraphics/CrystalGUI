@@ -428,6 +428,21 @@ Islands Dark's own colours.
 | `--font-size-label` | `18px` | base.css |
 | `--font-size-small` | `16px` | base.css |
 | `--font-size-title` | `22px` | base.css |
+| `--gallery-brand-end` | `#1C6FBF` | base.css |
+| `--gallery-brand-start` | `#2FB36F` | base.css |
+| `--gallery-cell-pair-bg` | `light-dark(#3574F014, #3574F01A)` | base.css |
+| `--gallery-chip-bg` | `light-dark(#0000000F, #FFFFFF14)` | base.css |
+| `--gallery-chip-code-bg` | `light-dark(#3574F024, #3574F02E)` | base.css |
+| `--gallery-chip-soon-bg` | `light-dark(#0000000A, #FFFFFF0D)` | base.css |
+| `--gallery-code-fg` | `light-dark(#2D5BC4, #B8C9F5)` | base.css |
+| `--gallery-fail-bg` | `light-dark(#E5576526, #F14C4C26)` | base.css |
+| `--gallery-hero-end` | `light-dark(#F7F8FA, #1E1F22)` | base.css |
+| `--gallery-hero-start` | `light-dark(#DCE6FA, #2A3A5E)` | base.css |
+| `--gallery-not-run-bg` | `light-dark(#0000000A, #FFFFFF0F)` | base.css |
+| `--gallery-pass-bg` | `light-dark(#3C852726, #5FAD6526)` | base.css |
+| `--gallery-slot-edge` | `light-dark(#D3D5DB, #2F3237)` | base.css |
+| `--gallery-stage-top` | `light-dark(#F2F3F5, #1A1C20)` | base.css |
+| `--gallery-summary-bg` | `light-dark(#0000000F, #00000040)` | base.css |
 | `--ghost-bg` | `light-dark(#B9CCF5D0, #2F5F9EC0)` | base.css |
 | `--ghost-label-bg` | `light-dark(#55565BF0, #3C3F41F0)` | base.css |
 | `--ghost-label-fg` | `var(--fg-on-accent)` | base.css |

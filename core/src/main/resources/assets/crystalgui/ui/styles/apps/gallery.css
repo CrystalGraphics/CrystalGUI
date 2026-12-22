@@ -1,736 +1,694 @@
-/* ── The frame ─────────────────────────────────────────────────────────────────────────── */
+/* Game Gallery: pages of Minecraft's pictures, items, entities and tooltips as CrystalGUI draws them.
+ *
+ *   gallery
+ *     tabview.gallery-rail       the pages' tabs down the left, with a brand above and the check runner below
+ *       .gallery-page
+ *         .gallery-header        the page's title, what it shows, and how its checks stand
+ *         .gallery-card          a titled group: tiles, a grid of slots, a scene
+ *           .gallery-tile        a .gallery-stage with a caption
+ *
+ * A page's checks, wherever they're shown, have :state(pass), :state(fail) or :state(not-run).
+ * A theme sets --gallery-* (themes/base.css, The Game Gallery).
+ */
+
 gallery {
-    --gallery-chip-bg: light-dark(#0000000F, #FFFFFF14);
-    --gallery-chip-code-bg: light-dark(#3574F024, #3574F02E);
-    --gallery-chip-soon-bg: light-dark(#0000000A, #FFFFFF0D);
-    --gallery-summary-bg: light-dark(#0000000F, #00000040);
-    --gallery-cell-pair-bg: light-dark(#3574F014, #3574F01A);
-    --gallery-pass-bg: light-dark(#3C852726, #5FAD6526);
-    --gallery-fail-bg: light-dark(#E5576526, #F14C4C26);
-    --gallery-not-run-bg: light-dark(#0000000A, #FFFFFF0F);
-    --gallery-hero-start: light-dark(#DCE6FA, #2A3A5E);
-    --gallery-hero-end: light-dark(#F7F8FA, #1E1F22);
-    --gallery-code-fg: light-dark(#2D5BC4, #B8C9F5);
-    --gallery-stage-top: light-dark(#F2F3F5, #1A1C20);
-    --gallery-slot-edge: light-dark(#D3D5DB, #2F3237);
-
-    flex-direction: row;
     width: 100%;
-    height: 100%;
     min-width: 640px;
-    min-height: 400px;
-    font-size: 18px;
-    color: var(--fg);
-    background-color: var(--surface-panel);
-}
-
-/* The rail: its brand and check runner pinned, its pages scrolling between them at any zoom */
-gallery tabview.gg-tabs {
-    --tab-strip-bg: var(--surface-base);
-}
-
-gallery tabview.gg-tabs > .__strip__ {
-    width: 272px;
-    flex-shrink: 0;
-    padding: 20px 14px 16px 14px;
-    background-color: var(--surface-base);
-    border-right: 1px var(--divider) solid;
-}
-
-gallery tabview.gg-tabs .__rail__ {
-    gap: 2px;
-}
-
-gallery tabview.gg-tabs .__panes__ {
-    background: var(--surface-panel);
-}
-
-/* Each page's own scroller */
-gallery .gg-scroll {
-    width: 100%;
     height: 100%;
+    min-height: 400px;
+    flex-direction: row;
+    background: var(--surface-panel);
+    color: var(--fg);
+    font-size: var(--font-size-label);
 }
 
-/* What pushes the rest of a row to its end */
-gallery .gg-spacer {
-    flex-grow: 1;
+/* ── The rail ────────────────────────────────────────────────────────────────────────────────────────────────────────
+ *
+ *   .gallery-brand               .gallery-brand-logo, .gallery-brand-icon, .gallery-brand-words
+ *   .gallery-nav-group           a heading over some of the pages
+ *   .gallery-nav-item            a page's tab, or a .gallery-soon row for one that isn't made yet
+ *   .gallery-sidebar-foot        .gallery-run, .gallery-running
+ *
+ * The brand and the foot stay while the tabs scroll between them.
+ */
+
+.gallery-rail {
+    --tab-strip-bg: var(--surface-base);
+
+    & > .tab-strip {
+        width: 272px;
+        flex-shrink: 0;
+        padding: 20px 14px 16px;
+        border-right: 1px solid var(--divider);
+        background: var(--surface-base);
+    }
+
+    .tab-rail { gap: 2px; }
+    .tab-panes { background: var(--surface-panel); }
 }
 
-/* ── The sidebar ───────────────────────────────────────────────────────────────────────── */
-gallery .gg-brand {
+.gallery-brand {
     flex-direction: row;
     align-items: center;
     gap: 12px;
-    padding: 4px 8px 20px 8px;
     margin-bottom: 8px;
-    border-bottom: 1px var(--divider) solid;
+    padding: 4px 8px 20px;
+    border-bottom: 1px solid var(--divider);
 }
 
-gallery .gg-brand-logo {
+.gallery-brand-logo {
     width: 48px;
     height: 48px;
     flex-shrink: 0;
-    justify-content: center;
     align-items: center;
-    border-radius: 12px;
-    background: linear-gradient(135deg, var(--gallery-brand-start, #2FB36F), var(--gallery-brand-end, #1C6FBF));
+    justify-content: center;
+    border-radius: var(--radius-card);
+    background: linear-gradient(135deg, var(--gallery-brand-start), var(--gallery-brand-end));
 }
 
-gallery pictureview.gg-brand-icon {
+.gallery-brand-icon {
     width: 32px;
     height: 32px;
 }
 
-gallery .gg-brand-words {
+.gallery-brand-words {
+    width: 0;
     flex-direction: column;
-    gap: 2px;
-    width: 0px;
     flex-grow: 1;
+    gap: 2px;
 }
 
-gallery .gg-brand-title {
-    font-size: 22px;
+.gallery-brand-title {
+    font-size: var(--font-size-title);
     font-weight: bold;
 }
 
-gallery .gg-brand-sub {
-    font-size: 14px;
+.gallery-brand-sub {
     color: var(--fg-secondary);
+    font-size: var(--font-size-caption);
 }
 
-gallery .gg-nav-group {
-    padding: 16px 10px 6px 10px;
-    font-size: 13px;
-    font-weight: bold;
+.gallery-nav-group {
+    padding: 16px 10px 6px;
     color: var(--fg-hint);
+    font-size: var(--font-size-caption);
+    font-weight: bold;
 }
 
-gallery .gg-nav-item {
-    flex-direction: row;
-    justify-content: flex-start;
-    align-items: center;
-    gap: 12px;
+.gallery-nav-item {
     width: 100%;
     min-height: 40px;
+    flex-direction: row;
     flex-shrink: 0;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
     padding: 4px 12px 4px 10px;
-    color: var(--fg-secondary);
-    background: #00000000;
-    border: 0px;
+    border: 0;
     border-radius: var(--radius-control);
+    background: transparent;
+    color: var(--fg-secondary);
     cursor: pointer;
     transition: background-color var(--motion-fade-fast), color var(--motion-fade-fast);
+
+    &:hover {
+        background: var(--hover-bg);
+        color: var(--fg);
+    }
+
+    &:checked {
+        background: var(--accent-soft);
+        color: var(--fg);
+    }
+
+    &::part(label) {
+        width: 0;
+        flex-grow: 1;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    &::part(pre-icon) { margin-right: 0; }
+
+    &.gallery-soon,
+    &.gallery-soon:hover {
+        background: transparent;
+        color: var(--fg-disabled);
+        cursor: default;
+    }
 }
 
-gallery .gg-nav-item:hover {
-    background-color: var(--hover-bg);
-    color: var(--fg);
-}
-
-gallery tab.gg-nav-item:checked {
-    background-color: var(--accent-soft);
-    color: var(--fg);
-}
-
-gallery tab.gg-nav-item::part(label) {
-    width: 0px;
+.gallery-nav-title {
+    width: 0;
     flex-grow: 1;
-    white-space: nowrap;
     overflow: hidden;
+    white-space: nowrap;
     text-overflow: ellipsis;
 }
 
-gallery tab.gg-nav-item::part(pre-icon) {
-    margin-right: 0px;
-}
-
-gallery .gg-nav-item.gg-soon {
-    color: var(--fg-disabled);
-    cursor: default;
-}
-
-gallery .gg-nav-item.gg-soon:hover {
-    background-color: #00000000;
-    color: var(--fg-disabled);
-}
-
-gallery .gg-nav-title {
-    width: 0px;
-    flex-grow: 1;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-gallery pictureview.gg-nav-icon {
+.gallery-nav-icon {
     width: 24px;
     height: 24px;
+
+    .gallery-soon & { opacity: 0.35; }
 }
 
-gallery .gg-soon pictureview.gg-nav-icon {
-    opacity: 0.35;
-}
-
-gallery .gg-sidebar-foot {
+.gallery-sidebar-foot {
     flex-direction: column;
     gap: 8px;
     padding-top: 16px;
-    border-top: 1px var(--divider) solid;
+    border-top: 1px solid var(--divider);
 }
 
-gallery button.gg-run {
+.gallery-run {
     width: 100%;
     min-height: 40px;
     background: var(--accent);
     color: var(--fg-on-accent);
     font-weight: bold;
     transition: background-color var(--motion-fade-fast);
+
+    &:hover { background: var(--accent-hover); }
+
+    &:disabled {
+        background: var(--accent-soft);
+        color: var(--fg-secondary);
+    }
 }
 
-gallery button.gg-run:hover {
-    background: var(--accent-hover);
-}
-
-gallery button.gg-run:disabled {
-    background: var(--accent-soft);
-    color: var(--fg-secondary);
-}
-
-gallery .gg-running {
-    font-size: 13px;
-    color: var(--fg-hint);
-    white-space: nowrap;
+.gallery-running {
     overflow: hidden;
+    color: var(--fg-hint);
+    font-size: var(--font-size-caption);
+    white-space: nowrap;
     text-overflow: ellipsis;
 }
 
-/* ── A page ────────────────────────────────────────────────────────────────────────────── */
-gallery .gg-page {
-    flex-direction: column;
-    gap: 24px;
+/* ── A page, and its header ──────────────────────────────────────────────────────────────────────────────────────── */
+
+.gallery-scroll {
     width: 100%;
-    padding: 32px 36px 40px 36px;
+    height: 100%;
 }
 
-gallery .gg-stack {
+.gallery-page {
+    width: 100%;
+    flex-direction: column;
+    gap: 24px;
+    padding: 32px 36px 40px;
+}
+
+.gallery-stack {
     flex-direction: column;
     gap: 24px;
 }
 
-gallery .gg-header {
+/* Pushes the rest of a row to its end */
+.gallery-spacer { flex-grow: 1; }
+
+.gallery-header {
     flex-direction: column;
     gap: 10px;
-    padding: 28px 32px 28px 32px;
+    padding: 28px 32px;
+    border: 1px solid var(--border-base);
     border-radius: var(--radius-panel);
-    background: linear-gradient(120deg, var(--gallery-hero-start, #2A3A5E), var(--gallery-hero-end, #1E1F22));
+    background: linear-gradient(120deg, var(--gallery-hero-start), var(--gallery-hero-end));
     background-origin: border-box;
-    border: 1px var(--border-base) solid;
 }
 
-gallery .gg-heading {
+.gallery-heading {
     flex-direction: row;
     align-items: center;
     gap: 16px;
 }
 
-gallery .gg-heading-title {
-    font-size: 34px;
-    font-weight: bold;
-    width: 0px;
+.gallery-heading-title {
+    width: 0;
     flex-grow: 1;
+    font-size: var(--font-size-heading);
+    font-weight: bold;
 }
 
-gallery .gg-heading-lead {
-    font-size: 18px;
+.gallery-heading-lead {
     color: var(--fg-secondary);
+    font-size: var(--font-size-label);
 }
 
-gallery .gg-chips {
+.gallery-chips {
     flex-direction: row;
     flex-wrap: wrap;
     gap: 8px;
     padding-top: 4px;
 }
 
-gallery .gg-chip {
-    padding: 3px 10px 4px 10px;
+.gallery-chip {
+    padding: 3px 10px 4px;
     border-radius: 999px;
-    font-size: 14px;
+    background: var(--gallery-chip-bg);
     color: var(--fg);
-    background-color: var(--gallery-chip-bg, #FFFFFF14);
+    font-size: var(--font-size-caption);
     white-space: nowrap;
 }
 
-gallery .gg-chip-code {
+.gallery-chip-code {
+    background: var(--gallery-chip-code-bg);
+    color: var(--gallery-code-fg);
     font-family: "JetBrains Mono";
-    font-size: 13px;
-    color: var(--gallery-code-fg, #B8C9F5);
-    background-color: var(--gallery-chip-code-bg, #3574F02E);
 }
 
-gallery .gg-chip-soon {
-    padding: 1px 8px 2px 8px;
-    font-size: 12px;
+.gallery-chip-soon {
+    padding: 1px 8px 2px;
+    background: var(--gallery-chip-soon-bg);
     color: var(--fg-hint);
-    background-color: var(--gallery-chip-soon-bg, #FFFFFF0D);
 }
 
-/* A page's checks: a dot and the words, or the dot alone in the sidebar */
-gallery .gg-summary {
+/* ── How a page's checks stand: a dot and the words, or in the rail the dot alone ────────────────────────────────── */
+
+.gallery-summary {
     flex-direction: row;
+    flex-shrink: 0;
     align-items: center;
     gap: 8px;
     padding: 5px 12px 6px 10px;
     border-radius: 999px;
-    font-size: 14px;
-    background-color: var(--gallery-summary-bg, #00000040);
-    flex-shrink: 0;
+    background: var(--gallery-summary-bg);
+    font-size: var(--font-size-caption);
+
+    &:state(fail) { color: var(--error); }
+
+    &.gallery-summary-compact {
+        padding: 0;
+        background: transparent;
+    }
 }
 
-gallery .gg-summary-dot {
+.gallery-summary-dot {
     width: 8px;
     height: 8px;
     border-radius: 4px;
-    background-color: var(--fg-hint);
+    background: var(--fg-hint);
+
+    :state(pass) > & { background: var(--success-icon); }
+    :state(fail) > & { background: var(--error); }
 }
 
-gallery .gg-summary.gg-pass .gg-summary-dot {
-    background-color: var(--success-icon);
+/* ── Cards, tiles and stages ─────────────────────────────────────────────────────────────────────────────────────── */
+
+.gallery-card,
+.gallery-stat,
+.gallery-toolbar {
+    border: 1px solid var(--divider);
+    border-radius: var(--radius-panel);
+    background: var(--surface-base);
 }
 
-gallery .gg-summary.gg-fail .gg-summary-dot {
-    background-color: var(--error);
-}
-
-gallery .gg-summary.gg-fail {
-    color: var(--error);
-}
-
-gallery .gg-summary.gg-summary-compact {
-    padding: 0px;
-    background-color: #00000000;
-}
-
-/* ── Cards, tiles, stages ──────────────────────────────────────────────────────────────── */
-gallery .gg-card {
+.gallery-card {
     flex-direction: column;
     gap: 18px;
-    padding: 22px 24px 24px 24px;
-    border-radius: var(--radius-panel);
-    background-color: var(--surface-base);
-    border: 1px var(--divider) solid;
+    padding: 22px 24px 24px;
 }
 
-gallery .gg-card-head {
+.gallery-card-head {
     flex-direction: column;
     gap: 4px;
 }
 
-gallery .gg-card-title {
-    font-size: 22px;
+.gallery-card-title {
+    font-size: var(--font-size-title);
     font-weight: bold;
 }
 
-gallery .gg-card-sub {
-    font-size: 15px;
+.gallery-card-sub {
     color: var(--fg-secondary);
+    font-size: var(--font-size-small);
 }
 
-gallery .gg-tiles {
+.gallery-tiles {
     flex-direction: row;
     flex-wrap: wrap;
-    gap: 16px;
     align-items: flex-start;
+    gap: 16px;
 }
 
 /* Minecraft's widgets at its own size, three screen pixels a unit */
-gallery .gg-mc {
-    zoom: 3;
-}
+.gallery-minecraft-size { zoom: 3; }
 
-gallery .gg-tile {
+.gallery-tile {
+    max-width: 420px;
     flex-direction: column;
     gap: 6px;
-    max-width: 420px;
 }
 
-/* Where a picture sits: a recessed well, so what Minecraft drew reads as its own */
-gallery .gg-stage {
-    justify-content: center;
-    align-items: center;
+/* A recessed well, so it's clear what Minecraft drew */
+.gallery-stage {
     min-width: 120px;
     min-height: 120px;
+    align-items: center;
+    justify-content: center;
     padding: 20px;
-    border-radius: 12px;
-    background: linear-gradient(180deg, var(--gallery-stage-top, #1A1C20), var(--surface-recessed));
+    border: 1px solid var(--divider);
+    border-radius: var(--radius-card);
+    background: linear-gradient(180deg, var(--gallery-stage-top), var(--surface-recessed));
     background-origin: border-box;
-    border: 1px var(--divider) solid;
 }
 
-/* A picture that frames itself fills its stage, clipped by the stage's edge alone */
-gallery .gg-stage.gg-stage-full {
-    padding: 0px;
-    min-width: 0px;
-    min-height: 0px;
+/* A picture that reaches its stage's edges, which clip it */
+.gallery-stage-full {
+    min-width: 0;
+    min-height: 0;
+    padding: 0;
     overflow: hidden;
 }
 
-gallery .gg-tile-caption {
-    font-size: 16px;
-    font-weight: bold;
+.gallery-tile-caption {
     padding-top: 4px;
+    font-size: var(--font-size-small);
+    font-weight: bold;
 }
 
-gallery .gg-tile-detail {
-    font-size: 14px;
+.gallery-tile-detail {
     color: var(--fg-secondary);
+    font-size: var(--font-size-caption);
 }
 
-/* ── Controls ──────────────────────────────────────────────────────────────────────────── */
-gallery .gg-toolbar {
+/* ── Controls ────────────────────────────────────────────────────────────────────────────────────────────────────── */
+
+.gallery-toolbar {
     flex-direction: row;
-    align-items: center;
     flex-wrap: wrap;
+    align-items: center;
     gap: 14px;
     padding: 14px 16px;
-    border-radius: var(--radius-panel);
-    background-color: var(--surface-base);
-    border: 1px var(--divider) solid;
 }
 
-gallery .gg-search {
-    width: 320px;
-}
+.gallery-search { width: 320px; }
 
-gallery .gg-segmented {
+.gallery-segmented {
     flex-direction: row;
     gap: 2px;
     padding: 3px;
     border-radius: var(--radius-control);
-    background-color: var(--surface-recessed);
+    background: var(--surface-recessed);
 }
 
-gallery button.gg-segment {
+.gallery-segment {
     min-width: 64px;
-    padding: 2px 12px 4px 12px;
-    background: #00000000;
-    color: var(--fg-secondary);
+    padding: 2px 12px 4px;
     border-radius: 6px;
+    background: transparent;
+    color: var(--fg-secondary);
     transition: background-color var(--motion-fade-fast), color var(--motion-fade-fast);
+
+    &:hover { color: var(--fg); }
+
+    &:state(on) {
+        background: var(--accent);
+        color: var(--fg-on-accent);
+    }
 }
 
-gallery button.gg-segment:hover {
-    color: var(--fg);
-}
-
-gallery button.gg-segment.gg-on {
-    background: var(--accent);
-    color: var(--fg-on-accent);
-}
-
-gallery .gg-labelled {
+.gallery-labelled {
     flex-direction: row;
     align-items: center;
     gap: 10px;
 }
 
-gallery .gg-label {
-    font-size: 16px;
+.gallery-label {
     color: var(--fg-secondary);
+    font-size: var(--font-size-small);
 }
 
-gallery .gg-controls {
+.gallery-controls {
     flex-direction: row;
     align-items: center;
     gap: 14px;
 }
 
-gallery slider.gg-layers {
-    width: 200px;
-}
+.gallery-layers { width: 200px; }
 
-gallery .gg-status-line {
-    font-size: 14px;
+.gallery-status-line {
     color: var(--fg-secondary);
     font-family: "JetBrains Mono";
+    font-size: var(--font-size-caption);
 }
 
-/* ── Items: slots ──────────────────────────────────────────────────────────────────────── */
-gallery .gg-grid {
+/* ── Items ───────────────────────────────────────────────────────────────────────────────────────────────────────── */
+
+.gallery-grid {
+    width: 100%;
     flex-direction: row;
     flex-wrap: wrap;
     gap: 6px;
-    width: 100%;
 }
 
-gallery .gg-cell {
+.gallery-cell {
     flex-direction: row;
     gap: 4px;
     padding: 6px;
-    border-radius: 8px;
-    background-color: var(--surface-recessed);
-    border: 1px var(--gallery-slot-edge, #2F3237) solid;
+    border: 1px solid var(--gallery-slot-edge);
+    border-radius: var(--radius-control);
+    background: var(--surface-recessed);
     transition: background-color var(--motion-fade-fast);
+
+    &:hover { background: var(--hover-bg); }
 }
 
-gallery .gg-cell:hover {
-    background-color: var(--hover-bg);
-}
+/* Minecraft's icon beside ours */
+.gallery-cell-pair,
+.gallery-cell-pair:hover { background: var(--gallery-cell-pair-bg); }
 
-gallery .gg-cell.gg-cell-pair {
-    background-color: var(--gallery-cell-pair-bg, #3574F01A);
-}
-
-gallery pictureview.gg-icon-16 {
+.gallery-icon-16 {
     width: 16px;
     height: 16px;
 }
 
-gallery pictureview.gg-icon-32 {
+.gallery-icon-32 {
     width: 32px;
     height: 32px;
 }
 
-gallery pictureview.gg-icon-64 {
+.gallery-icon-64 {
     width: 64px;
     height: 64px;
 }
 
-gallery pictureview.gg-icon-showcase {
+.gallery-icon-showcase {
     width: 80px;
     height: 80px;
 }
 
-/* ── Custom pictures, entities, blocks ─────────────────────────────────────────────────── */
+/* ── Custom pictures, entities and blocks ────────────────────────────────────────────────────────────────────────── */
 
 /* 186 by 24 of the strip's units, at zoom 2 */
-gallery pictureview.gg-strip {
+.gallery-strip {
     width: 372px;
     height: 48px;
 }
 
-gallery pictureview.gg-square {
+.gallery-square {
     width: 128px;
     height: 128px;
 }
 
-/* The player cell's feet at (120, 188), 92 units a block */
-gallery pictureview.gg-player {
+/* The player's feet are at (120, 188), and a block is 92 units */
+.gallery-player {
     width: 240px;
     height: 200px;
 }
 
-gallery pictureview.gg-entity {
+.gallery-entity {
     width: 150px;
     height: 190px;
 }
 
-gallery pictureview.gg-entity.gg-entity-large {
+.gallery-entity-large {
     width: 300px;
     height: 280px;
 }
 
-gallery pictureview.gg-block {
+.gallery-block {
     width: 160px;
     height: 160px;
 }
 
-/* ── Tooltips ──────────────────────────────────────────────────────────────────────────── */
-gallery .gg-tip-row {
+/* ── Tooltips ────────────────────────────────────────────────────────────────────────────────────────────────────── */
+
+.gallery-tip-row {
     flex-direction: row;
     align-items: flex-start;
     gap: 20px;
-    padding: 14px 0px;
-    border-top: 1px var(--divider) solid;
+    padding: 14px 0;
+    border-top: 1px solid var(--divider);
 }
 
-gallery .gg-column-head {
-    font-size: 13px;
-    font-weight: bold;
+.gallery-column-head {
     color: var(--fg-hint);
+    font-size: var(--font-size-caption);
+    font-weight: bold;
 }
 
-gallery .gg-tip-slot {
+/* The column of slots, and the stage each one is on */
+.gallery-tip-slot {
     width: 104px;
     flex-shrink: 0;
+
+    &.gallery-stage {
+        min-width: 104px;
+        min-height: 104px;
+    }
 }
 
-gallery .gg-stage.gg-tip-slot {
-    min-width: 104px;
-    min-height: 104px;
-    padding: 20px;
-}
-
-gallery .gg-tip-cell {
-    width: 0px;
+.gallery-tip-cell {
+    width: 0;
     flex-grow: 1;
     align-items: flex-start;
 }
 
-gallery .gg-slot {
+.gallery-slot {
     width: 64px;
     height: 64px;
     flex-shrink: 0;
 }
 
-gallery pictureview.gg-overlay {
+.gallery-overlay {
     position: absolute;
-    left: 0;
     top: 0;
+    left: 0;
 }
 
-gallery pictureview.gg-tip {
+.gallery-tip {
     width: auto;
     height: auto;
 }
 
-/* Its lines at the pitch of Minecraft's tooltip beside it, drawn at zoom 2 */
-gallery .gg-themed-tip {
+/* 17px puts its lines level with those of Minecraft's tooltip beside it, drawn at zoom 2 */
+.gallery-themed-tip {
     flex-direction: column;
-    padding: 8px 12px;
     gap: 2px;
-    font-size: 17px;
+    padding: 8px 12px;
+    border: 1px solid var(--border-strong);
     border-radius: 10px;
-    background-color: var(--surface-overlay);
-    border: 1px var(--border-strong) solid;
+    background: var(--surface-overlay);
+    font-size: 17px;
 }
 
-/* ── Scenes ────────────────────────────────────────────────────────────────────────────── */
-gallery .gg-scene-row {
+/* ── Scenes ──────────────────────────────────────────────────────────────────────────────────────────────────────── */
+
+.gallery-scene-row {
     flex-direction: row;
     flex-wrap: wrap;
-    gap: 24px;
     align-items: flex-start;
+    gap: 24px;
 }
 
-gallery .gg-scene-card {
-    flex-shrink: 0;
-}
+.gallery-scene-card { flex-shrink: 0; }
 
 /* As large as its view, never stretched past it */
-gallery .gg-scene-stage {
+.gallery-scene-stage {
     align-self: flex-start;
-    padding: 0px;
-    border-radius: 12px;
     overflow: hidden;
-    border: 1px var(--divider) solid;
+    padding: 0;
+    border: 1px solid var(--divider);
+    border-radius: var(--radius-card);
 }
 
-gallery sceneview.gg-guidebook {
+.gallery-guidebook {
     width: 400px;
     height: 340px;
     flex-shrink: 0;
 }
 
-gallery sceneview.gg-editor {
+.gallery-editor {
     width: 600px;
     height: 380px;
     flex-shrink: 0;
 }
 
-gallery .gg-shelf {
+.gallery-shelf {
+    width: 600px;
     flex-direction: row;
     flex-wrap: wrap;
     gap: 6px;
-    width: 600px;
 }
 
-/* ── Checks and numbers ────────────────────────────────────────────────────────────────── */
-gallery .gg-stats {
+/* ── Numbers and checks ──────────────────────────────────────────────────────────────────────────────────────────── */
+
+.gallery-stats {
     flex-direction: row;
     flex-wrap: wrap;
     gap: 14px;
 }
 
-gallery .gg-stat {
+.gallery-stat {
+    min-width: 150px;
     flex-direction: column;
     gap: 2px;
-    min-width: 150px;
     padding: 16px 20px;
-    border-radius: 14px;
-    background-color: var(--surface-base);
-    border: 1px var(--divider) solid;
+
+    .gallery-card & { background: var(--surface-recessed); }
 }
 
-gallery .gg-card .gg-stat {
-    background-color: var(--surface-recessed);
-}
-
-gallery .gg-stat-value {
-    font-size: 32px;
+.gallery-stat-value {
+    font-size: var(--font-size-heading);
     font-weight: bold;
 }
 
-gallery .gg-stat-label {
-    font-size: 14px;
+.gallery-stat-label {
     color: var(--fg-secondary);
+    font-size: var(--font-size-caption);
 }
 
-gallery .gg-checks {
-    flex-direction: column;
-}
+.gallery-checks { flex-direction: column; }
 
-gallery .gg-check {
-    flex-direction: row;
-    gap: 16px;
-    align-items: flex-start;
+.gallery-check {
     width: 100%;
-    padding: 12px 0px;
-    border-top: 1px var(--divider) solid;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 12px 0;
+    border-top: 1px solid var(--divider);
 }
 
-gallery .gg-check-words {
+.gallery-check-words {
+    width: 0;
     flex-direction: column;
-    gap: 3px;
-    width: 0px;
     flex-grow: 1;
+    gap: 3px;
 }
 
-gallery .gg-check-id {
+.gallery-check-id {
     font-family: "JetBrains Mono";
-    font-size: 15px;
+    font-size: var(--font-size-small);
 }
 
-gallery .gg-check-claim {
-    font-size: 15px;
+.gallery-check-claim {
     color: var(--fg-secondary);
+    font-size: var(--font-size-small);
 }
 
-gallery .gg-check-value {
-    font-size: 14px;
+.gallery-check-value {
     color: var(--fg-hint);
+    font-size: var(--font-size-caption);
 }
 
-gallery .gg-pill {
+/* A result, in words on its own or as a pill beside its check */
+.gallery-pass { color: var(--success-icon); }
+.gallery-fail { color: var(--error); }
+
+.gallery-skipped,
+.gallery-not-run { color: var(--fg-secondary); }
+
+.gallery-pill {
     width: 84px;
     flex-shrink: 0;
-    text-align: center;
-    font-size: 13px;
+    font-size: var(--font-size-caption);
     font-weight: bold;
-}
+    text-align: center;
 
-gallery .gg-pass {
-    color: var(--success-icon);
-}
+    &.gallery-pass { background: var(--gallery-pass-bg); }
+    &.gallery-fail { background: var(--gallery-fail-bg); }
 
-gallery .gg-pill.gg-pass {
-    background-color: var(--gallery-pass-bg, #5FAD6526);
-}
-
-gallery .gg-fail {
-    color: var(--error);
-}
-
-gallery .gg-pill.gg-fail {
-    background-color: var(--gallery-fail-bg, #F14C4C26);
-}
-
-gallery .gg-skipped,
-gallery .gg-not-run {
-    color: var(--fg-secondary);
-}
-
-gallery .gg-pill.gg-skipped,
-gallery .gg-pill.gg-not-run {
-    background-color: var(--gallery-not-run-bg, #FFFFFF0F);
+    &.gallery-skipped,
+    &.gallery-not-run { background: var(--gallery-not-run-bg); }
 }

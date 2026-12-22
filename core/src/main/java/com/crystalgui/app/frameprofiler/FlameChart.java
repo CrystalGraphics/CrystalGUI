@@ -47,9 +47,8 @@ public class FlameChart extends UIElement {
     public static final Name NAME = Name.of("flamechart");
 
     /** The label beside a thread's row. */
-    public static final String LABEL_CLASS = "__thread-label__";
-    public static final String ROW_CLASS = "__thread-row__";
-    public static final String RULER_ROW_CLASS = "__ruler-row__";
+    public static final String LABEL_CLASS = "flame-label";
+    public static final String ROW_CLASS = "flame-row";
 
     private final TimelineAxis axis = new TimelineAxis();
     private final List<SpanTrack> tracks = new ArrayList<>();
@@ -158,7 +157,6 @@ public class FlameChart extends UIElement {
         // spans below it rather than a label's width to their left.
         UIElement rulerRow = new UIElement();
         rulerRow.addClass(ROW_CLASS);
-        rulerRow.addClass(RULER_ROW_CLASS);
         UIElement slot = new UIElement();
         slot.addClass(LABEL_CLASS);
         rulerRow.append(slot);
@@ -198,7 +196,7 @@ public class FlameChart extends UIElement {
 
     private static UIText emptyState() {
         UIText none = new UIText("No zones in this frame \u2014 nothing on an enabled channel recorded one.");
-        none.addClass("__empty__");
+        none.addClass("flame-empty");
         none.setDisplayed(false);
         return none;
     }
@@ -215,10 +213,10 @@ public class FlameChart extends UIElement {
         SpanTrack.Span shown = hovered != null ? hovered : selectedSpan;
         if (shown == null || SpanTrack.GAP_NAME.equals(shown.name())) {
             detail.setText(HINT);
-            detail.addClass(HINT_CLASS);
+            detail.setState(HINT_STATE, true);
             return;
         }
-        detail.removeClass(HINT_CLASS);
+        detail.setState(HINT_STATE, false);
         String source = shown.source() == null ? "" : "   " + shortSource(shown.source());
         detail.setText(shown.name() + "   " + String.format("%.3f ms", shown.millis()) + source);
     }
@@ -232,8 +230,8 @@ public class FlameChart extends UIElement {
     private static final String HINT =
             "Hover a zone to name it  \u00b7  click to select  \u00b7  wheel to zoom  \u00b7  drag to pan  \u00b7  F to fit";
 
-    public static final String DETAIL_CLASS = "__detail__";
-    public static final String HINT_CLASS = "__hint__";
+    public static final String DETAIL_CLASS = "flame-detail";
+    public static final String HINT_STATE = "hint";
 
     private final UIText detail = new UIText("");
 

@@ -40,7 +40,7 @@ public class CountersTab extends UIElement {
 
     public static final Name NAME = Name.of("counterstab");
 
-    public static final String EMPTY_CLASS = "__empty__";
+    public static final String EMPTY_CLASS = "counters-empty";
 
     private final List<CounterTrack> rows = new ArrayList<>();
     private final List<IntConsumer> listeners = new ArrayList<>(2);
@@ -69,7 +69,7 @@ public class CountersTab extends UIElement {
     }
 
     /** On the row a hint pointed at. */
-    public static final String HIGHLIGHT_CLASS = "__highlight__";
+    public static final String HIGHLIGHTED_STATE = "highlighted";
 
     /**
      * Marks {@code name}'s row and scrolls it into view — where a hint's counter link lands.
@@ -82,10 +82,7 @@ public class CountersTab extends UIElement {
         for (CounterTrack row : rows) {
             boolean match = row.label().equals(name);
             if (match) target = row;
-            if (match != row.hasClass(HIGHLIGHT_CLASS)) {
-                if (match) row.addClass(HIGHLIGHT_CLASS);
-                else row.removeClass(HIGHLIGHT_CLASS);
-            }
+            row.setState(HIGHLIGHTED_STATE, match);
         }
         UIDocument document = document();
         if (target == null || document == null) return;
@@ -116,7 +113,7 @@ public class CountersTab extends UIElement {
     }
 
     /** On a row whose counter has not been written lately: its channel is off, or it stopped. */
-    public static final String STALE_CLASS = "__stale__";
+    public static final String STALE_STATE = "stale";
 
     /** A counter with no value in this many of the newest frames is stale. */
     static final int RECENT_FRAMES = 60;
@@ -165,10 +162,7 @@ public class CountersTab extends UIElement {
             row.showView(viewFrom, viewSpan);
             int last = lastWritten(series.get(row.label()));
             boolean stale = isStale(series.get(row.label()));
-            if (stale != row.hasClass(STALE_CLASS)) {
-                if (stale) row.addClass(STALE_CLASS);
-                else row.removeClass(STALE_CLASS);
-            }
+            row.setState(STALE_STATE, stale);
             row.setNote(!stale ? "" : last < 0 ? "never recorded"
                     : "last recorded #" + (last < frameIndices.length ? frameIndices[last] : last));
         }

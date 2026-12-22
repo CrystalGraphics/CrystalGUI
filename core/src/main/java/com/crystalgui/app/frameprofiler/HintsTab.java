@@ -32,15 +32,15 @@ public class HintsTab extends UIElement {
 
     public static final Name NAME = Name.of("hintstab");
 
-    public static final String HINT_CLASS = "__hint__";
-    public static final String HEAD_CLASS = "__hint-head__";
-    public static final String CODE_CLASS = "__hint-code__";
-    public static final String META_CLASS = "__hint-meta__";
-    public static final String TEXT_CLASS = "__hint-text__";
-    public static final String LINKS_CLASS = "__hint-links__";
-    public static final String LINK_CLASS = "__hint-link__";
-    public static final String REF_CLASS = "__hint-ref__";
-    public static final String EMPTY_CLASS = "__empty__";
+    public static final String HINT_CLASS = "hint-row";
+    public static final String HEAD_CLASS = "hint-head";
+    public static final String CODE_CLASS = "hint-code";
+    public static final String META_CLASS = "hint-meta";
+    public static final String TEXT_CLASS = "hint-text";
+    public static final String LINKS_CLASS = "hint-links";
+    public static final String LINK_CLASS = "hint-link";
+    public static final String REF_CLASS = "hint-ref";
+    public static final String EMPTY_CLASS = "hints-empty";
 
     private final ScrollerView list = new ScrollerView();
     private final List<UIElement> rows = new ArrayList<>();
