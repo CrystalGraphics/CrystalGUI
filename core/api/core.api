@@ -13293,6 +13293,7 @@ com/crystalgui/style/property/visual/backdrop/BackdropFilterValue
   method public <init> (Ljava/lang/String;)V
   method public,static interpolate (Lcom/crystalgraphics/api/paint/effect/CgBackdropFilter;Lcom/crystalgraphics/api/paint/effect/CgBackdropFilter;F)Lcom/crystalgraphics/api/paint/effect/CgBackdropFilter;
   method public,static parse (Ljava/lang/String;)Lcom/crystalgraphics/api/paint/effect/CgBackdropFilter;
+  method public,static solid (Lcom/crystalgraphics/api/paint/effect/CgBackdropFilter;)Z
   method public,static write (Lcom/crystalgraphics/api/paint/effect/CgBackdropFilter;)Ljava/lang/String;
 com/crystalgui/style/property/visual/border/BorderRadiusProperties
   access public,final

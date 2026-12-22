@@ -954,6 +954,10 @@ page that fills its window, that's in small pictures of the window, such as its 
 popup, it's wherever the app's popups have drawn nothing behind that element. Other glass in an app doesn't use this
 colour. Without `fallback()`, the colour is `#2b2d30`. Try `blur(8px) fallback(#2b2118)`.
 
+**After `none`, it's the only colour the element gets**: `none fallback(#2b2118)` fills it with solid brown, and nothing
+behind it is blurred. That's for a filter that comes from a theme, as in `var(--glass) fallback(#2b2118)`. In a theme that
+sets [--glass](../values/theme-variables.md#glass-and-shadows) to `none`, the element is solid instead of see-through.
+
 These are taskbar previews of the window in
 [Make frosted glass](../../styling/frosted-glass.md#choose-the-flat-colour-used-instead-of-glass). Compare the pages
 below the two title bars: the one with `fallback(#161a23)` is slightly darker and bluer.

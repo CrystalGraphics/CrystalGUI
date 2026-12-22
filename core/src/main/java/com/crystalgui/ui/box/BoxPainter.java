@@ -15,6 +15,7 @@ import com.crystalgui.style.property.visual.DrawableAlign;
 import com.crystalgui.style.property.visual.WebkitAxisProperties;
 import com.crystalgui.style.property.visual.LayerList;
 import com.crystalgui.style.property.visual.BackgroundAttachment;
+import com.crystalgui.style.property.visual.backdrop.BackdropFilterValue;
 import com.crystalgui.style.property.visual.border.BorderStyle;
 import com.crystalgui.style.property.visual.OutlineStyle;
 import com.crystalgui.style.property.visual.Visibility;
@@ -1472,11 +1473,16 @@ public final class BoxPainter {
     /**
      * The glass under a box, if it has any. It is not the background: {@code backdrop-filter} acts on what is BEHIND the
      * element, so the element's own background is drawn over the result. It clips itself to the radii.
+     *
+     * @return whether it drew glass: a solid colour in its place is not
      */
     private boolean paintBackdrop(Box box, ComputedStyle style, CgUiPaintContext ctx, Radii radii) {
         CgBackdropFilter backdrop = backdrop(box.node(), style);
         if (backdrop == CgBackdropFilter.NONE) return false;
-        CgCanvasBox pane = ctx.canvas().box(0f, 0f, box.width(), box.height()).backdropFilter(backdrop);
+        boolean solid = BackdropFilterValue.solid(backdrop);
+        CgCanvasBox pane = ctx.canvas().box(0f, 0f, box.width(), box.height());
+        if (solid) pane.fill(backdrop.fallback());
+        else pane.backdropFilter(backdrop);
         BorderShape shape = style.get(StylePropertyRegistry.BORDER_SHAPE);
         if (!shape.isNone() || radii.shaped()) {
             ctx.canvas().save();
@@ -1484,12 +1490,12 @@ public final class BoxPainter {
                     : CornerShapes.outline(0f, 0f, box.width(), box.height(), radii));
             pane.draw();
             ctx.canvas().restore();
-            return true;
+            return !solid;
         }
         CgCornerRadii corners = corners(box, radii);
         if (corners != null) pane.radii(corners);
         pane.draw();
-        return true;
+        return !solid;
     }
 
     /**

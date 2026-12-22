@@ -32,6 +32,8 @@ import com.crystalgui.style.property.visual.image.ImageValue;
  * backdrop-filter: blur(4px) material(mymod:rain, _Amount 0.5);   // a UI material draws the pane
  *
  * backdrop-filter: material(mymod:ripple) blur(4px) material(mymod:frost) bezel(8px) ior(1.5);
+ *
+ * backdrop-filter: var(--glass) fallback(#191A1C);                // solid, in a theme whose --glass is none
  * }</pre>
  *
  * <p>CSS's filter functions mean here what they mean in CSS: {@code blur}, {@code brightness}, {@code contrast},
@@ -39,7 +41,8 @@ import com.crystalgui.style.property.visual.image.ImageValue;
  * steps of the chain: {@code tint} (a colour laid over by its alpha) and {@code luminosity} (Fluent's: the brightness of
  * the tint, its hue kept). The glass's lens: {@code bezel}, {@code ior}, {@code specular}, {@code glow}, {@code edge},
  * {@code edge-width}, {@code rim-ambient}, {@code chromatic}, {@code noise}; and {@code fallback}, what a pane paints
- * inside a kept layer.</p>
+ * inside a kept layer. With no filter, as in {@code none fallback(#191A1C)}, it is all the element paints: a solid colour,
+ * which captures nothing.</p>
  *
  * <p>A {@code material()}, with arguments, may stand anywhere in the list, any number of times: its
  * {@code _MainTex} is the backdrop as the functions before it made it, and what follows works on its output. The pane
@@ -70,7 +73,11 @@ public class BackdropFilterValue extends StyleValue<CgBackdropFilter> {
         Lens lens = new Lens();
         Integer tint = null, fallback = null;
         boolean any = false;
-        for (String function : CssParsingUtil.splitTopLevelSpaces(value)) {
+        List<String> functions = CssParsingUtil.splitTopLevelSpaces(value);
+        boolean none = functions.get(0).equalsIgnoreCase("none");
+        // A theme's `none` in place of a filter, with the colour that replaces it
+        if (none && (functions.size() != 2 || !functions.get(1).toLowerCase(Locale.ROOT).startsWith("fallback("))) return null;
+        for (String function : none ? functions.subList(1, 2) : functions) {
             int open = function.indexOf('(');
             // Anything but a function, `none` among others, is not a filter list
             if (open < 0 || !function.endsWith(")")) return null;
@@ -141,6 +148,12 @@ public class BackdropFilterValue extends StyleValue<CgBackdropFilter> {
         return fallback == null ? f : f.fallback(fallback);
     }
 
+    /** Whether {@code filter} is a colour and no filter: {@code none fallback(#191A1C)}. */
+    public static boolean solid(CgBackdropFilter filter) {
+        return filter != CgBackdropFilter.NONE && filter.filter().steps().isEmpty()
+                && filter.lens().equals(CgBackdropFilter.Lens.NONE);
+    }
+
     /**
      * Between two backdrop filters, as {@code filter} transitions: steps paired by place, a missing step taken as one
      * that changes nothing, and the whole value discrete where a pair is of two kinds. The lens's numbers and the
@@ -154,6 +167,12 @@ public class BackdropFilterValue extends StyleValue<CgBackdropFilter> {
     public static CgBackdropFilter interpolate(CgBackdropFilter from, CgBackdropFilter to, float t) {
         if (t <= 0f || from.equals(to)) return from;
         if (t >= 1f) return to;
+        // Two colours blend; a colour and glass have nothing between them
+        if (solid(from) && solid(to)) {
+            return CgBackdropFilter.of(CgFilter.NONE)
+                    .fallback(CgColor.lerpArgbPremultiplied(from.fallback(), to.fallback(), t));
+        }
+        if (solid(from) || solid(to)) return t < 0.5f ? from : to;
         List<CgFilter.Step> a = from.filter().steps(), b = to.filter().steps();
         int length = Math.max(a.size(), b.size());
         List<CgFilter.Step> steps = new ArrayList<>(length);
@@ -233,6 +252,7 @@ public class BackdropFilterValue extends StyleValue<CgBackdropFilter> {
     /** The declaration that reads back as {@code filter}: its steps in order, its lens, {@code none} for none. */
     public static String write(@Nullable CgBackdropFilter filter) {
         if (filter == null || filter == CgBackdropFilter.NONE) return "none";
+        if (solid(filter)) return "none fallback(" + CgColor.toHex(filter.fallback()) + ")";
         List<String> out = new ArrayList<>();
         for (CgFilter.Step step : filter.filter().steps()) {
             float v = step.value();
