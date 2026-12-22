@@ -10,14 +10,11 @@
         --scan: #8fe9f5;
 
         /* A picture stands in for the world here. In the game it's a backdrop-filter over the real one */
-        .menu-room { background: #031016; }
-        .menu-room::before {
-            content: ""; position: absolute; left: 50%; top: -482px; width: 2500px; height: 1562px; margin-left: -1150px;
-            background: url("harness:textures/rpg/plaza.webp") center / 100% 100%;
-            filter: saturate(0.75) brightness(0.72) blur(2px);
-        }
+        background: transparent;
+        .menu-room { background: none; }
         .menu-room::after {
             content: ""; position: absolute; inset: 0;
+            backdrop-filter: saturate(0.85) blur(7px);
             background:
                 material(harness:rpg_room, GROUND on, _Across 100, _Turn var(--room-turn), _Line var(--scan)),
                 linear-gradient(90deg, rgb(1 12 18 / 0.86), rgb(1 12 18 / 0.7) 640px, rgb(1 12 18 / 0) 940px),

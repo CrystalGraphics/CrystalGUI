@@ -14,15 +14,12 @@
         --mark: #a9bdc4; --mark-dim: #3d7886; --words: #cad8dc;
         --out: cubic-bezier(0.16, 1, 0.3, 1);
 
-        /* A picture stands in for the world here. In the game it's a backdrop-filter over the real one */
-        .menu-room { background: #031016; }
-        .menu-room::before {
-            content: ""; position: absolute; left: 50%; top: -482px; width: 2500px; height: 1562px; margin-left: -1203px;
-            background: url("harness:textures/rpg/plaza.webp") center / 100% 100%;
-            filter: saturate(0.75) brightness(0.72) blur(2px);
-        }
+        /* The world is whatever is behind the menu */
+        background: transparent;
+        .menu-room { background: none; }
         .menu-room::after {
             content: ""; position: absolute; inset: 0;
+            backdrop-filter: saturate(0.85) blur(7px);
             background:
                 material(harness:rpg_room, GROUND on, _Across 47, _Turn var(--room-turn), _Line var(--scan)),
                 linear-gradient(90deg, rgb(1 12 18 / 0.84), rgb(1 12 18 / 0.7) 500px, rgb(1 12 18 / 0) 780px),
@@ -36,7 +33,7 @@
                 background: material(harness:rpg_room, _Across 47, _Turn var(--room-turn),
                         _Night var(--night), _Floor var(--floor), _Haze var(--haze), _Line var(--line));
             }
-            .menu-room::before, .menu-room::after { content: none; }
+            .menu-room::after { content: none; }
             /* A little dark behind the lists. The page's, not the room's: a page with nothing at the sides needs none */
             .status {
                 background:
@@ -200,14 +197,9 @@
             }
         }
 
-        /* The room open at the horizon, where the world shows through. A picture stands in for the world, as above */
+        /* The room open at the horizon, where the world shows through */
         &.over-world {
-            .menu-room { background: var(--night); }
-            .menu-room::before {
-                content: ""; left: 0; top: 0; width: 100%; height: 100%; margin: 0;
-                background: url("harness:textures/rpg/cave.webp") center / cover;
-                filter: none;
-            }
+            .menu-room { background: none; }
             .menu-room::after {
                 content: "";
                 backdrop-filter: saturate(0.85) brightness(1.2) blur(7px) material(harness:rpg_glass, _Across 47, _Tint var(--haze));
