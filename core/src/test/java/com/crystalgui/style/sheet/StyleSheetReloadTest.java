@@ -27,7 +27,7 @@ public class StyleSheetReloadTest extends UiDocumentTestBase {
 
     @Test
     public void anOpenDocumentShowsTheFileThatWasReadAgain() {
-        StyleSheet sheet = StyleSheetRegistry.of("crystalgui:decorations");
+        StyleSheet sheet = StyleSheetRegistry.of("crystalgui:workbench/file-states");
         sheet.refill(StyleSheet.Source.of(EDITED, "test:edited"));
         document.styles().addStylesheet(sheet);
         UIElement probe = new UIElement();
@@ -36,7 +36,7 @@ public class StyleSheetReloadTest extends UiDocumentTestBase {
         frame();
         assertEquals(0.5f, probe.computedStyle().get(StylePropertyRegistry.OPACITY), 0.001f);
 
-        assertTrue(StyleSheetRegistry.reload("crystalgui:ui/styles/decorations.css"));
+        assertTrue(StyleSheetRegistry.reload("crystalgui:ui/styles/workbench/file-states.css"));
         frame();
         assertEquals("the file has no such rule", 1f, probe.computedStyle().get(StylePropertyRegistry.OPACITY), 0.001f);
     }
@@ -44,7 +44,7 @@ public class StyleSheetReloadTest extends UiDocumentTestBase {
     @Test
     public void anEditedPropertyRuleReachesAnOpenDocument() {
         String rules = " .panel { --frame: #7be08a; } .row { background-color: var(--frame); }";
-        StyleSheet sheet = StyleSheetRegistry.of("crystalgui:decorations");
+        StyleSheet sheet = StyleSheetRegistry.of("crystalgui:workbench/file-states");
         sheet.refill(StyleSheet.Source.of(
                 "@property --frame { syntax: \"<color>\"; inherits: false; initial-value: #c9a15a; }" + rules, "test:edited"));
         document.styles().addStylesheet(sheet);
@@ -63,21 +63,22 @@ public class StyleSheetReloadTest extends UiDocumentTestBase {
 
     @Test
     public void aPositionTryRuleAddedByAnEditIsFound() {
-        StyleSheet sheet = StyleSheetRegistry.of("crystalgui:decorations");
+        StyleSheet sheet = StyleSheetRegistry.of("crystalgui:workbench/file-states");
         sheet.refill(StyleSheet.Source.of("@position-try --below { position-area: bottom; }", "test:edited"));
         assertTrue(sheet.positionTry("--below") != null);
     }
 
     @Test
     public void onlyTheSheetsMadeFromTheFileAreReadAgain() {
-        StyleSheet decorations = StyleSheetRegistry.of("crystalgui:decorations"), core = StyleSheetRegistry.of("crystalgui:base/reset");
-        int decorationRules = decorations.getRules().size(), coreRules = core.getRules().size();
-        decorations.refill(StyleSheet.Source.of(EDITED, "test:edited"));
+        StyleSheet states = StyleSheetRegistry.of("crystalgui:workbench/file-states");
+        StyleSheet core = StyleSheetRegistry.of("crystalgui:base/reset");
+        int stateRules = states.getRules().size(), coreRules = core.getRules().size();
+        states.refill(StyleSheet.Source.of(EDITED, "test:edited"));
         core.refill(StyleSheet.Source.of(EDITED, "test:edited"));
 
         assertFalse("nothing loaded it", StyleSheetRegistry.reload("mymod:ui/styles/never-loaded.css"));
-        assertTrue(StyleSheetRegistry.reload("crystalgui:ui/styles/decorations.css"));
-        assertEquals(decorationRules, decorations.getRules().size());
+        assertTrue(StyleSheetRegistry.reload("crystalgui:ui/styles/workbench/file-states.css"));
+        assertEquals(stateRules, states.getRules().size());
         assertEquals("another file's sheet", 1, core.getRules().size());
 
         assertTrue(StyleSheetRegistry.reload("crystalgui:ui/styles/base/reset.css"));
@@ -115,7 +116,7 @@ public class StyleSheetReloadTest extends UiDocumentTestBase {
 
     @Test
     public void anEditedKeyframesTakesHoldWhereTheAnimationIs() {
-        StyleSheet sheet = StyleSheetRegistry.of("crystalgui:decorations");
+        StyleSheet sheet = StyleSheetRegistry.of("crystalgui:workbench/file-states");
         UIElement probe = animated(sheet, ".probe { animation: pulse 1000ms linear both; }"
                 + " @keyframes pulse { from { opacity: 0; } to { opacity: 1; } }");
         assertEquals(0.4f, opacity(probe), 0.01f);
@@ -133,7 +134,7 @@ public class StyleSheetReloadTest extends UiDocumentTestBase {
 
     @Test
     public void aRenamedAnimationStartsAgain() {
-        StyleSheet sheet = StyleSheetRegistry.of("crystalgui:decorations");
+        StyleSheet sheet = StyleSheetRegistry.of("crystalgui:workbench/file-states");
         String frames = " @keyframes %s { from { opacity: 0; } to { opacity: 1; } }";
         UIElement probe = animated(sheet, ".probe { animation: pulse 1000ms linear both; }" + String.format(frames, "pulse"));
         assertEquals(0.4f, opacity(probe), 0.01f);

@@ -185,7 +185,7 @@ back later:
 
 After the steps, you'll learn [how to turn a built-in style off](#turn-off-a-built-in-style), then see the built-in
 styles that [every element](#every-element) and [some classes](#classes-that-already-have-styles) have. Last,
-[Optional stylesheets](01-stylesheets.md#optional-stylesheets) and [Read the built-in rules](#read-the-built-in-rules) are there for when
+[Ore, an optional stylesheet](01-stylesheets.md#ore-an-optional-stylesheet) and [Read the built-in rules](#read-the-built-in-rules) are there for when
 you need to look something up.
 
 ---

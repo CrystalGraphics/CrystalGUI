@@ -107,7 +107,6 @@ public class ShippedStyleRoundTripTest {
         paths.add("crystalgui:ui/themes/base.css");
         paths.add("crystalgui:ui/themes/crystal-dark.css");
         paths.addAll(StyleSheetRegistry.of("crystalgui:ore").importedFiles());
-        paths.add("crystalgui:ui/styles/decorations.css");
         return paths;
     }
 }

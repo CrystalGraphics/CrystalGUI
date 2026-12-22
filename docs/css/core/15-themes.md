@@ -1050,7 +1050,7 @@ to:**
 |---|---|---|
 | **a theme's variables** | you only want different colours, corners, gaps or movement | this lesson |
 | **a theme's rules** | you want to change something that no variable controls, everywhere the theme is used | the example above |
-| **a whole stylesheet** | you want a completely different look, such as drawing buttons with Minecraft's pictures. *Ore* does this | [Ore](01-stylesheets.md#ore) |
+| **a whole stylesheet** | you want a completely different look, such as drawing buttons with Minecraft's pictures. *Ore* does this | [Ore](01-stylesheets.md#ore-an-optional-stylesheet) |
 
 ### Colours for code
 

@@ -3,7 +3,7 @@
  *   projectfiletree
  *     .project-tree-content
  *       .project-tree               a treeview
- *         .project-tree-row         a tree row: widgets/tree.css. .decoration-* for a file's state: decorations.css
+ *         .project-tree-row         a tree row: widgets/tree.css. .decoration-* for a file's state: file-states.css
  *           .project-tree-icon      .noderole-* for a folder with a job in the project
  *           text                    its name
  *           .project-tree-editor    in place of the name while it's renamed. :state(conflict) if the name is taken
@@ -91,6 +91,7 @@ projectfiletree {
     flex-shrink: 0;
     margin-left: auto;
     padding-left: 8px;
+    font-size: var(--font-size-title);
 
     treeview:state(horizontal-scroll) & {
         margin-left: 8px;
@@ -112,11 +113,4 @@ projectfiletree {
     &:state(conflict) {
         border-color: var(--field-conflict-border);
     }
-}
-
-/* A file with an error, in the tree and in its tab */
-.project-tree-row.decoration-error text,
-tab.decoration-error {
-    text-decoration-line: underline;
-    text-decoration-color: var(--decoration-error);
 }

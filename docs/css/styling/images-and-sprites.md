@@ -477,4 +477,4 @@ slightly different position. To copy that, add `object-fit: none`, and change th
   shapes](draw-and-cut-shapes-with-overlays-masks-and-clip-path.md) shows how to keep a picture's shape.
 - [Add borders, round corners and outlines](add-borders-corners-and-outlines.md) shows how to use a picture as an
   outline.
-- [Stylesheets: add them to your app and split them up](../core/01-stylesheets.md#ore) shows how to give your whole app Ore's Minecraft look.
+- [Stylesheets: add them to your app and split them up](../core/01-stylesheets.md#ore-an-optional-stylesheet) shows how to give your whole app Ore's Minecraft look.
