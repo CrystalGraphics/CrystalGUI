@@ -221,7 +221,7 @@ later:
 4. [Give one panel its own theme](#give-one-panel-its-own-theme)
 
 After the steps, there's everything else you might need to look up, such as [the general theme
-variables](#the-variables-a-theme-gives-you), [how to choose a theme in Java](#choose-a-theme-in-java) and [what to check
+variables](#the-variables-a-theme-gives-you), [how your theme moves](#choose-how-your-theme-moves), [how to choose a theme in Java](#choose-a-theme-in-java) and [what to check
 when a theme doesn't work](#when-a-theme-doesnt-work).
 
 ---
@@ -855,8 +855,74 @@ These are the ones you'll use most:
 **Text you make doesn't use `--fg` by itself.** Until you give it a colour, it's white, even in a light theme. Set
 `color: var(--fg)` on your page's main container, and the text inside inherits it.
 
-[Theme variables](../reference/values/theme-variables.md) has all 42, with what CrystalGUI uses each one for. It also has the
-variables that decide how a theme moves.
+[Theme variables](../reference/values/theme-variables.md) has all 42, with what CrystalGUI uses each one for.
+
+---
+
+## Choose how your theme moves
+
+A theme decides more than colours. **It also decides how your app moves**: how fast a menu opens, whether a window
+bounces as it appears, and how long a colour takes to change. Each of these is a variable too, and it holds a time and an
+easing together, just as you'd write them in a `transition`.
+
+Here's one dropdown, with one stylesheet, in six versions of *Wolf den*. Only the lines above each one are different:
+
+<p><img src="../../../images/css/core/15-themes/motion.webp" alt="A clip of six dropdowns, whose menus open and close together. In Wolf den as it is, the menu grows into place quickly. With 900ms ease-in-out, it takes its time. With spring(0.3), it goes slightly past its size and settles. With spring(0.7), it bounces several times. With steps(5), it grows in five jumps. With 0ms, it's there at once" width="880"></p>
+
+| In the theme | How the menu opens |
+|---|---|
+| nothing | `300ms`: it sets off fast, then stops gently. Every theme starts with this |
+| `--motion-move: 900ms ease-in-out;` | slowly, with a soft start and a soft stop |
+| `--motion-move: 500ms spring(0.3);` | it grows a little too big, then settles |
+| `--motion-move: 900ms spring(0.7);` | it bounces a few times before it settles |
+| `--motion-move: 600ms steps(5);` | in five jumps, like an old game |
+| `--motion-move: 0ms linear;` and `--motion-fade: 0ms linear;` | it's there at once, for players who don't like movement |
+
+The dropdown's rule says **what** moves, and the theme says **how**. This is the whole stylesheet:
+
+```css
+dropdown::part(menu) {
+    width: 200px;
+    transform-origin: 50% 0;
+    transform: translateY(-20px) scale(0.5);
+    transition: transform var(--motion-move),
+                opacity var(--motion-fade),
+                display var(--motion-fade) allow-discrete;
+}
+
+dropdown::part(menu):open {
+    transform: translateY(0) scale(1);
+}
+```
+
+While the menu is closed, it's half its size and slightly higher up. When it opens, it moves to its full size and its own
+position, and `var(--motion-move)` decides how. At the same time, `var(--motion-fade)` decides how it fades in. The
+`display` part keeps the menu on the screen while it fades out. [Lesson 11, Parts:
+style the pieces inside an element](11-parts.md) explains `::part()`.
+
+To give *Wolf den* a bounce, add a line to the `theme` block in `wolf-den.css`:
+
+```css
+    --motion-move: 500ms spring(0.3);
+```
+
+These are the ones you'll use most:
+
+| Variable | Use it for |
+|---|---|
+| `--motion-move-fast` | something small that moves, such as an icon that grows when players point at it |
+| `--motion-move` | a menu, a panel or a card |
+| `--motion-move-slow` | something big. CrystalGUI uses it for windows as they open |
+| `--motion-fade-fast` | a colour that changes when players point at something |
+| `--motion-fade` | something that appears or disappears |
+
+- **Only use `spring()` in the ones with `move`.** A colour can't go past its final value, so a bouncing one flickers.
+- **They only work where a rule uses them.** Your board's progress bar has `transition: width 0.5s ease-out;`, so it
+  always takes half a second. Write `transition: width var(--motion-move);` to let the theme decide.
+- **CrystalGUI's own elements already use them**, so a theme changes your app's windows, menus and tooltips too.
+
+[Theme variables](../reference/values/theme-variables.md#motion) has all of them, with every theme's values and how to use
+one from Java.
 
 ---
 
@@ -948,7 +1014,8 @@ your rule. **To change a colour everywhere your theme is used, set it in the the
 ### The lines at the top
 
 Every theme needs `@theme`, `@id` and `@kind`, each on a line of its own. `@extends` is optional, but a theme without it
-has no variables except the ones you set. [Theme variables](../reference/values/theme-variables.md#the-lines-at-the-top-of-a-theme-file)
+has no variables except the ones you set and [the ones for motion](#choose-how-your-theme-moves).
+[Theme variables](../reference/values/theme-variables.md#the-lines-at-the-top-of-a-theme-file)
 lists every line and what it takes.
 
 ### Rules in a theme
@@ -980,7 +1047,7 @@ to:**
 
 | Use | When | Where to learn more |
 |---|---|---|
-| **a theme's variables** | you only want different colours, corners or gaps | this lesson |
+| **a theme's variables** | you only want different colours, corners, gaps or movement | this lesson |
 | **a theme's rules** | you want to change something that no variable controls, everywhere the theme is used | the example above |
 | **a whole stylesheet** | you want a completely different look, such as drawing buttons with Minecraft's pictures. *Ore* does this | [Ore](01-stylesheets.md#ore) |
 

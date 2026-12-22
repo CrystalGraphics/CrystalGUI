@@ -200,6 +200,47 @@ do = [["theme", ".panel", "wolfquest:winter-den"], ["away"]]
 crop = ".panel"
 around = 8
 
+# ── Choose how your theme moves: one dropdown's menu opening, in six versions of the theme ──────────────────────────
+
+[[picture]]
+name = "motion"
+on = ".scene"
+crop = ".scene"
+around = 0
+columns = 3
+scale = 3
+window = [20, 20, 480, 360]
+cursor = true
+theme = "wolfquest:wolf-den"
+stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "dropdown", class = "pet", state = { options = [{ label = "Wolf" }, { label = "Cat" }, { label = "Parrot" }], selected = 0 } }] }] }
+css = '''
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 236px; height: 150px; padding-top: 14px; align-items: center; border-radius: 12px; background: var(--surface-panel); }
+.pet { width: 200px; }
+
+dropdown::part(menu) {
+    width: 200px;
+    transform-origin: 50% 0;
+    transform: translateY(-20px) scale(0.5);
+    transition: transform var(--motion-move),
+                opacity var(--motion-fade),
+                display var(--motion-fade) allow-discrete;
+}
+
+dropdown::part(menu):open {
+    transform: translateY(0) scale(1);
+}
+'''
+panel = [
+    { label = "Wolf den, as it is" },
+    { label = "--motion-move: 900ms ease-in-out;", also = { "theme/wolfquest:wolf-den" = { file = "examples/css/core/15-themes/src/main/resources/assets/wolfquest/ui/themes/wolf-den.css", change = [["    --den-reward: #7be08a;\n", "    --den-reward: #7be08a;\n    --motion-move: 900ms ease-in-out;\n"]] } } },
+    { label = "--motion-move: 500ms spring(0.3);", also = { "theme/wolfquest:wolf-den" = { file = "examples/css/core/15-themes/src/main/resources/assets/wolfquest/ui/themes/wolf-den.css", change = [["    --den-reward: #7be08a;\n", "    --den-reward: #7be08a;\n    --motion-move: 500ms spring(0.3);\n"]] } } },
+    { label = "--motion-move: 900ms spring(0.7);", also = { "theme/wolfquest:wolf-den" = { file = "examples/css/core/15-themes/src/main/resources/assets/wolfquest/ui/themes/wolf-den.css", change = [["    --den-reward: #7be08a;\n", "    --den-reward: #7be08a;\n    --motion-move: 900ms spring(0.7);\n"]] } } },
+    { label = "--motion-move: 600ms steps(5);", also = { "theme/wolfquest:wolf-den" = { file = "examples/css/core/15-themes/src/main/resources/assets/wolfquest/ui/themes/wolf-den.css", change = [["    --den-reward: #7be08a;\n", "    --den-reward: #7be08a;\n    --motion-move: 600ms steps(5);\n"]] } } },
+    { label = "--motion-move: 0ms linear;\n--motion-fade: 0ms linear;", also = { "theme/wolfquest:wolf-den" = { file = "examples/css/core/15-themes/src/main/resources/assets/wolfquest/ui/themes/wolf-den.css", change = [["    --den-reward: #7be08a;\n", "    --den-reward: #7be08a;\n    --motion-move: 0ms linear;\n    --motion-fade: 0ms linear;\n"]] } } },
+]
+clip = { seconds = 3.2, fps = 30, start = [["point", ".pet"]], later = [[0.2, ["click", ".pet"]], [1.9, ["click", ".pet"]]] }
+
 # ── Try it yourself ─────────────────────────────────────────────────────────────────────────────────────────────────
 
 [[picture]]
