@@ -92,6 +92,8 @@ A host never writes that by hand: `CgUiViewport.frame(stage, content)` records i
 > its node, so a window off the edge, a minimise flight and a turn leave the picture as it is. A `Surface.Owner`
 > keeps it while unpainted: a minimised `WindowFrame`'s taskbar preview draws `Surface.drawThumbnail`, painting
 > nothing of the window. A surface past 4096 px a side, or under `withoutRetention`, is not kept.
+> **A box seen in perspective is kept too**, flat, as `Surface.plane` pictures of what it draws under and over its
+> children: a turn places them again, and only a change inside draws them.
 > `-Dcrystalgui.paint.damage=false` executes all of it; `-Dcrystalgui.paint.surfaces=false` draws into the frame.
 
 > **Every arm of the desktop draws at CrystalGraphics' GUI stages**: `CgRenderStage.HUD` over the in-game HUD and

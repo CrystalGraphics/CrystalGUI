@@ -620,8 +620,9 @@ transition: transform 160ms ease;        /* interpolatable */
 - Functions: `translate`/`translateX`/`translateY` (lengths or percentages of the element's own box),
   `scale`/`scaleX`/`scaleY`, `rotate`, `skew`/`skewX`/`skewY`, `matrix()`, the 3D forms and `perspective()`, `none`;
   `translate`, `rotate`, `scale` and `offset-path` compose before it.
-- **A box seen in perspective is drawn flat into a layer and projected** (`CgCanvas.projectedLayer`), and hit through
-  its plane's inverse (`Transform2D.flat`). Angles take `deg`/`rad`/`turn`/`grad`; a
+- **A box seen in perspective is drawn flat into a picture and projected**, and hit through its plane's inverse
+  (`Transform2D.flat`). The picture is kept while nothing inside it changes (`CgCanvas.kept` with a placement), so
+  turning a plane draws none of it again; one that changes every frame is drawn into `CgCanvas.projectedLayer`. Angles take `deg`/`rad`/`turn`/`grad`; a
   unitless non-zero angle is rejected.
 - **The value is an ordered function list** (`Transform`, `List<Op>`): `translate(10px) scale(2)` and
   `scale(2) translate(10px)` differ. `applyTo` walks it in order.

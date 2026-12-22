@@ -262,20 +262,67 @@ public final class BoxPainter {
         UIElement node = box.node();
         ComputedStyle style = node.computedStyle();
         if (!deep) {
-            inPlane(box, ctx, placement, reach, inner -> paintBoxIn(box, ctx, inner, asContext, opacity, false));
+            // Its opacity is the picture's, so a fade leaves the picture as it is
+            boolean kept = inKeptPlane(box, ctx, placement, reach, false, opacity,
+                    inner -> paintBoxIn(box, ctx, inner, asContext, 1f, true));
+            if (!kept) {
+                inPlane(box, ctx, placement, reach, inner -> paintBoxIn(box, ctx, inner, asContext, opacity, false));
+            }
             return;
         }
         Radii radii = radiiOf(style, box.width(), box.height(), new Radii());
         boolean shown = !box.turnedAway();
-        if (shown) inPlane(box, ctx, placement, reach, inner -> {
+        Consumer<Matrix4f> before = inner -> {
             pose(canvas, poseScratch.set(inner).mul(box.localToWorld()));
             paintOwnBefore(box, style, node, ctx, radii, true);
-        });
-        paintChildren(box, ctx, base, false, asContext);
-        if (shown) inPlane(box, ctx, placement, reach, inner -> {
+        };
+        Consumer<Matrix4f> after = inner -> {
             pose(canvas, poseScratch.set(inner).mul(box.localToWorld()));
             paintOwnAfter(box, style, node, ctx);
-        });
+        };
+        if (shown && !inKeptPlane(box, ctx, placement, reach, false, 1f, before)) {
+            inPlane(box, ctx, placement, reach, before);
+        }
+        paintChildren(box, ctx, base, false, asContext);
+        if (shown && !inKeptPlane(box, ctx, placement, reach, true, 1f, after)) {
+            inPlane(box, ctx, placement, reach, after);
+        }
+    }
+
+    /**
+     * As {@link #inPlane}, into a picture kept across frames and drawn again only when the box paints differently, so a
+     * still page under a moving picture, or a card being turned, costs a composite. False, having drawn nothing, for a
+     * box that may change unseen, or whose drawing needs what is behind it.
+     */
+    private boolean inKeptPlane(Box box, CgUiPaintContext ctx, Matrix3f placement, float[] reach, boolean over,
+                                float opacity, Consumer<Matrix4f> draw) {
+        if (!(reach[2] > reach[0] && reach[3] > reach[1])) return true;
+        if (!box.retainable() || box.hasBackdrop() || box.fadesOnCompositor()
+                || blendOf(box.node().computedStyle()) != PaintBlend.NORMAL) {
+            return false;
+        }
+        Surface surface = ctx.plane(box.planeKey(over));
+        if (surface == null) return false;
+        CgCanvas canvas = ctx.canvas();
+        canvas.save().setTransform(1f, 0f, 0f, 1f, 0f, 0f);
+        CgKeptLayer.Walk outer = walking;
+        projecting++;
+        // Its draws are placed in no surface: the whole picture is drawn, and the composite places itself
+        walking = null;
+        try (CgKeptLayer.Walk walk = surface.walk(ctx, box, box.innerRevision(), ctx.replayEpoch(),
+                box.tree().stackingEpoch(), reach[0], reach[1], reach[2], reach[3], placement)) {
+            if (walk == null) return true;
+            walk.opacity(opacity);
+            if (walk.draws()) {
+                Matrix4f inner = baseOf(ctx).mul(box.worldToLocal());
+                ctx.withoutRetention(() -> draw.accept(inner));
+            }
+        } finally {
+            walking = outer;
+            projecting--;
+            canvas.restore();
+        }
+        return true;
     }
 
     /** {@code draw} in {@code box}'s plane, given the base that carries world coordinates into it. */

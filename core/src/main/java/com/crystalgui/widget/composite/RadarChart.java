@@ -359,7 +359,7 @@ public class RadarChart extends UIElement {
             applyAxisColour(axes.size() - 1, axis.argb());
         }
         placeLabelsAfterLayout();
-        notifyStateChanged();
+        changed();
         return this;
     }
 
@@ -440,7 +440,7 @@ public class RadarChart extends UIElement {
             applyAxisColour(i, colors[i]);
             moved = true;
         }
-        if (moved) notifyStateChanged();
+        if (moved) changed();
         return this;
     }
 
@@ -478,9 +478,7 @@ public class RadarChart extends UIElement {
      * {@code setValue("SPI", 12)} also cannot be broken by an axis being inserted above it.</p>
      *
      * <p>The chart OWNS its data and a caller changes it through here, rather than handing over an
-     * observable for the chart to watch: the fill, the rim and the markers are all read from these
-     * values on the frame they are drawn, so there is nothing to notify and no subscription to outlive
-     * anything.</p>
+     * observable for the chart to watch, so there is no subscription to outlive anything.</p>
      *
      * @throws IllegalArgumentException if no axis carries that label. A name that is not there is a
      *         misspelling or a chart that has not been given its axes yet, and both are the kind of
@@ -509,7 +507,7 @@ public class RadarChart extends UIElement {
         Axis axis = axes.get(index);
         if (axis.value() == value) return this;
         axes.set(index, new Axis(axis.label(), value, axis.argb(), axis.detail()));
-        notifyStateChanged();
+        changed();
         return this;
     }
 
@@ -542,7 +540,7 @@ public class RadarChart extends UIElement {
         if (text.equals(axis.detail() == null ? "" : axis.detail())) return this;
         axes.set(index, new Axis(axis.label(), axis.value(), axis.argb(), detail));
         tips.get(index).setText(text);
-        notifyStateChanged();
+        changed();
         return this;
     }
 
@@ -551,7 +549,7 @@ public class RadarChart extends UIElement {
         double clamped = Math.max(0d, max);
         if (clamped == this.explicitMax) return this;
         this.explicitMax = clamped;
-        notifyStateChanged();
+        changed();
         return this;
     }
 
@@ -572,7 +570,7 @@ public class RadarChart extends UIElement {
         AxisGradient wanted = gradient == null ? AxisGradient.NONE : gradient;
         if (wanted == this.axisGradient) return this;
         this.axisGradient = wanted;
-        notifyStateChanged();
+        changed();
         return this;
     }
 
@@ -582,7 +580,10 @@ public class RadarChart extends UIElement {
 
     /** How many rings the web draws, the outermost included. Fewer than one draws no web. */
     public RadarChart setRings(int rings) {
-        this.rings = Math.max(0, rings);
+        int wanted = Math.max(0, rings);
+        if (wanted == this.rings) return this;
+        this.rings = wanted;
+        repaint();
         return this;
     }
 
@@ -623,6 +624,29 @@ public class RadarChart extends UIElement {
     }
 
     // ── Painting ────────────────────────────────────────────────────────────────────────────────
+
+    /** What it paints from its parts, as last painted: they change with no change to its own box. */
+    private float paintedRadius = -1f, paintedLine = -1f, paintedFill = -1f;
+
+    private void repaintIfPartsChanged(Box box) {
+        float radius = radiusIn(box), line = lineWidth(), strength = fillStrength();
+        if (radius == paintedRadius && line == paintedLine && strength == paintedFill) return;
+        paintedRadius = radius;
+        paintedLine = line;
+        paintedFill = strength;
+        repaint();
+    }
+
+    private void changed() {
+        repaint();
+        notifyStateChanged();
+    }
+
+    /** Its data repaints it as it is set, and its parts through {@link #repaintIfPartsChanged}. */
+    @Override
+    public boolean paintsDynamically() {
+        return false;
+    }
 
     @Override
     public void paintContent(CgUiPaintContext ctx, Box box) {
@@ -905,6 +929,7 @@ public class RadarChart extends UIElement {
             // inset writes no candidate (`replaceOrPutCandidate` no-ops), so a still chart costs six
             // comparisons a frame and nothing has to be told a value moved.
             placePoints(placedRadius, box.width() / 2f, box.height() / 2f);
+            repaintIfPartsChanged(box);
         });
     }
 
