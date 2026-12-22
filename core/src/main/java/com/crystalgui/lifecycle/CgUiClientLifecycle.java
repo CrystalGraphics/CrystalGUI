@@ -33,6 +33,7 @@ import com.crystalgui.render.texture.asset.FileIconTheme;
 import com.crystalgui.style.StyleEngine;
 import com.crystalgui.style.sheet.StyleSheetRegistry;
 import com.crystalgui.style.theme.UiThemeManager;
+import com.crystalgui.widget.svg.SvgElement;
 
 /**
  * CrystalGUI's client lifecycle: the desktop, the loading screen's tasks, resource reloads and teardown, in one
@@ -112,12 +113,13 @@ public final class CgUiClientLifecycle implements CgLifecycleListener, CgReloadL
         CgUiScreen.tick();
     }
 
-    /** F3+T and a resource pack change: re-reads the stylesheets and the themes. Icons, sprite sheets and fonts are CrystalGraphics'. */
+    /** F3+T and a resource pack change: re-reads the stylesheets, the themes and the drawings on pages. Icons, sprite sheets and fonts are CrystalGraphics'. */
     @Override
     public void onReload() {
         FileIconTheme.invalidateCache();
         int sheets = StyleEngine.reloadStylesheets();
         int themes = UiThemeManager.getInstance().reloadFromDisk();
+        SvgElement.reloadFiles();
         CrystalGuiCore.LOGGER.info("CrystalGUI resource reload: {} stylesheet(s) and {} theme(s) re-read", sheets, themes);
     }
 
