@@ -3,6 +3,7 @@ package com.crystalgui.render;
 import com.crystalgraphics.variable.CgVar;
 import com.crystalgraphics.api.canvas.CgCanvas;
 import com.crystalgraphics.api.canvas.CgPaintChunk;
+import com.crystalgraphics.svg.SvgPicture;
 import com.crystalgraphics.text.atlas.CgGlyphAtlas;
 import com.crystalgraphics.text.cache.CgFontRegistry;
 import com.crystalgraphics.trace.CgTrace;
@@ -36,17 +37,23 @@ final class PaintSegments {
     private int depth;
 
     private long epoch, seenFontGeneration, seenEvictions;
+    private int seenSvgs = SvgPicture.generation();
 
     /** What the last segment drew, x0, y0, x1, y1 in the device pixels of the node drawn in, and whether that is known. */
     private final float[] drawn = new float[4];
     private boolean drawnKnown;
 
-    /** At a frame's start: an evicted glyph page ends every kept surface. */
+    /** At a frame's start: an evicted glyph page ends every kept surface, and so does an svg file read again. */
     void beginFrame() {
         long evicted = CgFontRegistry.get().getAtlasEvictionGeneration();
         if (evicted != seenFontGeneration) {
             seenFontGeneration = evicted;
             invalidate("replay-epoch-evicted");
+        }
+        int svgs = SvgPicture.generation();
+        if (svgs != seenSvgs) {
+            seenSvgs = svgs;
+            invalidate("replay-epoch-svg");
         }
         depth = 0;
     }
