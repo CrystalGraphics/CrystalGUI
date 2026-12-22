@@ -137,11 +137,12 @@ panel = [
 
 [[picture]]
 name = "group"
-columns = 3
+columns = 2
 panel = [
     { label = "no rule" },
     { label = "animation-duration: 1s;\nanimation-timing-function:\n  ease-in-out;", rules = "::view-transition-group(opening) {\n    animation-duration: 1s;\n    animation-timing-function: ease-in-out;\n}" },
     { label = "animation-duration: 0.7s;\nanimation-timing-function:\n  cubic-bezier(0.3, 1.5, 0.6, 1);", rules = "::view-transition-group(opening) {\n    animation-duration: 0.7s;\n    animation-timing-function: cubic-bezier(0.3, 1.5, 0.6, 1);\n}" },
+    { label = "animation-duration: 0.7s;\nanimation-timing-function:\n  spring(0.4);", rules = "::view-transition-group(opening) {\n    animation-duration: 0.7s;\n    animation-timing-function: spring(0.4);\n}" },
 ]
 
 [[picture]]

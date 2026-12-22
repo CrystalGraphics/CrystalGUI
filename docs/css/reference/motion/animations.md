@@ -498,9 +498,9 @@ a `1s` animation runs for three seconds. An animation that follows a
 
 Sets how the speed changes as the animation goes from one moment to the next.
 
-The same slide with six timing functions, all started at once:
+The same slide with seven timing functions, all started at once:
 
-<p><img src="../../../../images/css/reference/motion/animations/timing.webp" alt="A clip of six cards sliding along their strips together. One moves at an even speed, one starts and ends slowly, one starts slowly, one ends slowly, one moves in four jumps and one goes past the end and comes back" width="570"></p>
+<p><img src="../../../../images/css/reference/motion/animations/timing.webp" alt="A clip of seven cards sliding along their strips together. One moves at an even speed, one starts and ends slowly, one starts slowly, one ends slowly, one moves in four jumps, one goes past the end and comes back, and the last, spring(0.4), sets off fastest, goes a little past the end and swings back" width="570"></p>
 
 <details>
 <summary>The CSS in these pictures</summary>
@@ -546,13 +546,16 @@ The pictures here have this CSS, as well as the CSS in their labels:
 | `ease-in-out` | starts and ends slowly | `animation-timing-function: ease-in-out` |
 | `steps(4)` | moves in four jumps instead of smoothly. `step-start` and `step-end` make one jump | `animation-timing-function: steps(4)` |
 | `cubic-bezier(…)` | your own curve, as four numbers. [cubic-bezier.com](https://cubic-bezier.com) draws one for you to copy | `animation-timing-function: cubic-bezier(0.3, 1.6, 0.6, 1)` |
+| `spring(0.4)` | moves as if a spring pulls it, and sets off fast, goes past the end, then swings back and settles. The number is the bounce: `0` has none and `1` swings the most. It's CrystalGUI's own, and no web browser has it. [transition](transitions.md#transition) shows four of them | `animation-timing-function: spring(0.4)` |
+| `linear(0, 0.8 20%, 1)` | goes in straight lines through the points you give. Each number is how much of the movement is done, and a percentage after it is when | `animation-timing-function: linear(0, 0.8 20%, 1)` |
 | `steps()` with `jump-end` or `end` | each jump comes at the end of its share of the time, so the last value is only reached as the animation finishes. This is what `steps(4)` does | `animation-timing-function: steps(4, jump-end)` |
 | `steps()` with `jump-start` or `start` | each jump comes at the start of its share, so the first one happens straight away | `animation-timing-function: steps(4, jump-start)` |
 | `steps()` with `jump-both` | a jump at the very start and another at the very end | `animation-timing-function: steps(4, jump-both)` |
 | `steps()` with `jump-none` | no jump at either end, so both the first and the last value are held for a while | `animation-timing-function: steps(4, jump-none)` |
 
 **How it combines:** it works on each step between two moments. With `ease` and a `50%` moment, the card slows
-down on its way to the middle, then speeds up again.
+down on its way to the middle, then speeds up again. A `spring()` settles at the middle too, then sets off again, so it looks best
+on an animation with only a start and an end.
 
 **Default:** `ease` · **Inherited:** no · **Animates:** no
 
@@ -608,12 +611,33 @@ The pictures here have this CSS, as well as the CSS in their labels:
 | a negative time | starts straight away, already that far in. With a `1.2s` animation, `-0.6s` starts halfway | `animation-delay: -0.6s` |
 | `0s` | starts straight away | `animation-delay: 0s` |
 
-**How it combines:** what the element looks like while it waits is up to [animation-fill-mode](#animation-fill-mode). Give
-several dots the same animation and delays `0.2s` apart, and they move one after another.
+**How it combines:** what the element looks like while it waits is up to [animation-fill-mode](#animation-fill-mode).
 
 **Default:** `0s` · **Inherited:** no · **Animates:** no
 
 **Used in:** no guides at the moment
+
+### Start each one a little after the last
+
+Give several elements the same animation, and make each one's delay from
+[sibling-index()](../values/units.md#an-elements-place-sibling-index-and-sibling-count), its place in the container. The first
+card waits `0.12s`, the second `0.24s`, and so on, so one rule works for any number of cards:
+
+<p><img src="../../../../images/css/reference/motion/animations/stagger.webp" alt="A clip of two rows of five gold cards. With animation-delay: 0s, all five rise into place together. With animation-delay: calc(sibling-index() * 0.12s), they rise one after another from left to right" width="570"></p>
+
+```css
+.card {
+    animation: rise 0.5s ease-out both;
+    animation-delay: calc(sibling-index() * 0.12s);
+}
+
+@keyframes rise {
+    from { opacity: 0; transform: translateY(24px); }
+}
+```
+
+`both` keeps each card hidden while it waits. Without it, every card would show, then jump back to rise. In the clip, the
+animation starts when the pointer reaches the row, so both lines are in a rule for `.track:hover .card` there.
 
 ---
 
@@ -931,6 +955,15 @@ when the name comes back.
 - **It wins over your other styles for the properties it changes,** even ones marked `!important`. A web browser lets
   `!important` win, so this is different.
 - **None of the animation properties can be animated** themselves, and none is inherited.
+- **Some animations stay smooth while your app is busy.** Building a page or laying out a long list can hold your app up for a
+  moment, and most animations wait with it. One that only changes [transform](transforms.md#transform),
+  [translate, rotate, scale](transforms.md) or [opacity](../images/filters.md#opacity) carries on, because CrystalGUI can move
+  and fade what it has already drawn. The same goes for transitions. There's nothing to turn on, but these need the app each
+  frame, so they wait with it:
+  - an animation that changes any other property as well, such as `opacity` and `width` together
+  - one with an [animation-composition](#animation-composition) of `add` or `accumulate`
+  - one that follows [scrolling](#animation-timeline), or starts from an [animation-trigger](#animation-trigger)
+  - two animations that change the same property of one element
 
 ---
 
@@ -1168,6 +1201,9 @@ toast.onAnimation.connect(event -> {
 `AnimationPhase` is `START`, `ITERATION`, `END` or `CANCEL`. An animation with `infinite` never ends. `CANCEL` is sent when
 an animation is taken away before it finishes, such as when its class is removed, or when its element leaves the document.
 One that has finished is not cancelled.
+
+If an element only has to fade out before it goes, as here, there's a shorter way:
+[Let an element finish leaving](animations-from-java.md#let-an-element-finish-leaving).
 
 An animation on `::view-transition-group(card)` or one of the other [view transition](view-transitions.md) pseudo-elements
 tells the element the transition runs on, and `event.pseudoElement()` says which, such as `::view-transition-old(card)`.

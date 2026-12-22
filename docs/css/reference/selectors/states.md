@@ -168,6 +168,7 @@ can't find the method, look in the class it extends. `UIElement` has all six too
 | State | An element has it while | Set by | Try |
 |---|---|---|---|
 | `:state(name)` | its own Java class says so. The name is yours | `setState("accepted", true)`, from inside that class. [Lesson 8](../../core/08-states.md#give-your-own-element-a-state) shows how | `.quest:state(accepted) { background: darkolivegreen; }` |
+| `:state(exiting)` | your Java has removed it, and it's playing its way out before it goes | CrystalGUI, on an element with `exitOnRemove(true)`. [Let an element finish leaving](../motion/animations-from-java.md#let-an-element-finish-leaving) shows how | `.note:state(exiting) { opacity: 0; }` |
 | `:link` | it has a link address | `set(Attribute.HREF, "https://...")` | `text:link { color: #7bb3ff; }` |
 | `:any-link` | the same. Stylesheets from the web also write it `:-webkit-any-link` | the same | `text:any-link { color: #7bb3ff; }` |
 | `:target` | it's the one your app is pointing the player at | `set(Attribute.TARGET, true)` | `.quest:target { outline: 2px solid gold; }` |

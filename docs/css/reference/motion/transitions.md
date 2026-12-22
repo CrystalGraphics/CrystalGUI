@@ -302,7 +302,10 @@ You can also write it inside the rule it belongs to:
 - **Its rules are only used on that first appearance.** A later change, such as a class added to an element already
   shown, doesn't go back to it.
 - **It needs a [transition](#transition)** on the properties it sets. Without one, you see no difference.
-- **Nothing happens when an element goes away.** It still disappears at once.
+- **It's only for the way in.** For the way out, it depends on how the element goes:
+  - **Your CSS hides it with `display: none`:** [transition-behavior](#transition-behavior) lets it fade out first.
+  - **Your Java removes it:** call `exitOnRemove(true)` on it, and write how it leaves in a `:state(exiting)` rule.
+    [Let an element finish leaving](animations-from-java.md#let-an-element-finish-leaving) shows both together.
 
 ---
 
