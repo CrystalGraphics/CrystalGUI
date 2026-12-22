@@ -21,7 +21,7 @@ The user's words always win. If they ask for a look this file warns about, make 
 
 ## It's a browser. Use it like one
 
-**CrystalGUI is built for full parity with Chromium's CSS, so write what you'd write for the web or Electron.** Grid, subgrid,
+**CrystalGUI is built for full parity with Chromium's CSS, so write what you'd write for the web or Electron.** Grid,
 container queries, `:has()`, `@layer`, `@scope`, nesting, anchor positioning, scroll-driven animations, view transitions,
 masks, blend modes, SVG, `color-mix()`: reach for the best tool, not the safest one. On top of that it has shaders, real
 glass and live Minecraft objects, which no browser has. **It's made to be pushed, so push it.** A timid design that sticks to
@@ -30,8 +30,8 @@ flexbox and round corners is wasting it.
 - **Try it before you doubt it.** Never leave something out, or build a workaround in Java, because you think a game's UI
   probably can't do it. Write it, draw it and read the log.
 - **What's different is short.** Elements start with `flex-direction: column`, `flex-shrink: 0` and `box-sizing: border-box`. The
-  tree is made in Java, not HTML. The few things that are missing are under *What CrystalGUI refuses*, at the end of
-  `docs/css/reference/web-compatibility.md`.
+  tree is made in Java, not HTML. The few known gaps are `subgrid`, and what's under *What CrystalGUI refuses* at the end of
+  `docs/css/reference/web-compatibility.md`. You may find another.
 - **If the web has something you need and it's missing or wrong here, bring it up.** Tell the user what you wrote, what
   Chromium does, what happened here and what it would have made better. Carry on with the nearest thing that works, but
   never quietly: a gap nobody hears about never gets fixed.
