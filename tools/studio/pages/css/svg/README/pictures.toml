@@ -1,0 +1,306 @@
+# The pictures in docs/css/svg/README.md, in order. The rest of the page's pictures belong to the pages they open.
+#   python tools/studio/studio.py take css/svg/README
+#
+# The potion is the one the six lessons draw. Everything in the last card repeats every 6 s, so the clip loops.
+
+page = "docs/css/svg/README.md"
+images = "images/css/svg/README"
+examples = []
+
+[defaults]
+window = [20, 20, 640, 400]
+crop = ".card"
+cursor = false
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { width: 250px; height: 190px; flex-direction: row; align-items: center; justify-content: center; gap: 14px; background: #22262d; }
+"""
+
+[[picture]]
+name = "made"
+columns = 3
+scale = 3
+moving = true
+cursor = true
+clip = { seconds = 6.0, fps = 30, start = [["point", ".stage", 20, 330]], later = [
+    [0.8, ["glide", ".card", 40, 170, 0.5]],
+    [4.2, ["glide", ".stage", 20, 330, 0.5]],
+] }
+panel = [
+    { label = "Any size", stage = { class = "stage", children = [{ class = "card", children = [{ svg = """
+<svg class="small" viewBox="0 0 120 120">
+  <defs>
+    <linearGradient id="liquid" x1="0" y1="0" x2="0" y2="1">
+      <stop class="liquid-top" offset="0" stop-color="#ff7ac6"/>
+      <stop class="liquid-bottom" offset="1" stop-color="#5b1fa8"/>
+    </linearGradient>
+    <linearGradient id="cork">
+      <stop offset="0" stop-color="#e0a868"/>
+      <stop offset="1" stop-color="#7a4a22"/>
+    </linearGradient>
+    <linearGradient id="heart" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff0f6"/>
+      <stop offset="1" stop-color="#ff9ccf"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop offset="0" class="light" stop-color="#c45cff"/>
+      <stop offset="1" class="light" stop-color="#c45cff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <circle class="glow" cx="60" cy="72" r="48" fill="url(#glow)"/>
+  <rect x="51" y="5" width="18" height="14" rx="3" fill="url(#cork)"/>
+  <rect x="42" y="16" width="36" height="9" rx="4" fill="#e8f4ff"/>
+  <path class="liquid" d="M30 68 Q45 60 60 68 T90 68 A31 31 0 1 1 30 68 Z" fill="url(#liquid)"/>
+  <g class="bubbles" fill="#f3c9ff">
+    <circle cx="42" cy="88" r="4"/>
+    <circle cx="79" cy="92" r="3"/>
+    <circle cx="72" cy="74" r="3.5"/>
+  </g>
+  <path class="heart" d="M60 98 C46 90 44 78 52 77 C56 76 60 79 60 83 C60 79 64 76 68 77 C76 78 74 90 60 98 Z" fill="url(#heart)"/>
+  <path d="M48 24 V42 A36 36 0 1 0 72 42 V24" fill="#cfe8ff" fill-opacity="0.15" stroke="#cfe8ff" stroke-width="5"/>
+  <line x1="36" y1="66" x2="33" y2="78" stroke="white" stroke-width="5" stroke-linecap="round"/>
+  <path class="sparkle" d="M98 20 L101 29 L110 32 L101 35 L98 44 L95 35 L86 32 L95 29 Z" fill="#ffd257"/>
+</svg>""" }, { svg = """
+<svg class="middle" viewBox="0 0 120 120">
+  <defs>
+    <linearGradient id="liquid" x1="0" y1="0" x2="0" y2="1">
+      <stop class="liquid-top" offset="0" stop-color="#ff7ac6"/>
+      <stop class="liquid-bottom" offset="1" stop-color="#5b1fa8"/>
+    </linearGradient>
+    <linearGradient id="cork">
+      <stop offset="0" stop-color="#e0a868"/>
+      <stop offset="1" stop-color="#7a4a22"/>
+    </linearGradient>
+    <linearGradient id="heart" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff0f6"/>
+      <stop offset="1" stop-color="#ff9ccf"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop offset="0" class="light" stop-color="#c45cff"/>
+      <stop offset="1" class="light" stop-color="#c45cff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <circle class="glow" cx="60" cy="72" r="48" fill="url(#glow)"/>
+  <rect x="51" y="5" width="18" height="14" rx="3" fill="url(#cork)"/>
+  <rect x="42" y="16" width="36" height="9" rx="4" fill="#e8f4ff"/>
+  <path class="liquid" d="M30 68 Q45 60 60 68 T90 68 A31 31 0 1 1 30 68 Z" fill="url(#liquid)"/>
+  <g class="bubbles" fill="#f3c9ff">
+    <circle cx="42" cy="88" r="4"/>
+    <circle cx="79" cy="92" r="3"/>
+    <circle cx="72" cy="74" r="3.5"/>
+  </g>
+  <path class="heart" d="M60 98 C46 90 44 78 52 77 C56 76 60 79 60 83 C60 79 64 76 68 77 C76 78 74 90 60 98 Z" fill="url(#heart)"/>
+  <path d="M48 24 V42 A36 36 0 1 0 72 42 V24" fill="#cfe8ff" fill-opacity="0.15" stroke="#cfe8ff" stroke-width="5"/>
+  <line x1="36" y1="66" x2="33" y2="78" stroke="white" stroke-width="5" stroke-linecap="round"/>
+  <path class="sparkle" d="M98 20 L101 29 L110 32 L101 35 L98 44 L95 35 L86 32 L95 29 Z" fill="#ffd257"/>
+</svg>""" }, { svg = """
+<svg class="large" viewBox="0 0 120 120">
+  <defs>
+    <linearGradient id="liquid" x1="0" y1="0" x2="0" y2="1">
+      <stop class="liquid-top" offset="0" stop-color="#ff7ac6"/>
+      <stop class="liquid-bottom" offset="1" stop-color="#5b1fa8"/>
+    </linearGradient>
+    <linearGradient id="cork">
+      <stop offset="0" stop-color="#e0a868"/>
+      <stop offset="1" stop-color="#7a4a22"/>
+    </linearGradient>
+    <linearGradient id="heart" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff0f6"/>
+      <stop offset="1" stop-color="#ff9ccf"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop offset="0" class="light" stop-color="#c45cff"/>
+      <stop offset="1" class="light" stop-color="#c45cff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <circle class="glow" cx="60" cy="72" r="48" fill="url(#glow)"/>
+  <rect x="51" y="5" width="18" height="14" rx="3" fill="url(#cork)"/>
+  <rect x="42" y="16" width="36" height="9" rx="4" fill="#e8f4ff"/>
+  <path class="liquid" d="M30 68 Q45 60 60 68 T90 68 A31 31 0 1 1 30 68 Z" fill="url(#liquid)"/>
+  <g class="bubbles" fill="#f3c9ff">
+    <circle cx="42" cy="88" r="4"/>
+    <circle cx="79" cy="92" r="3"/>
+    <circle cx="72" cy="74" r="3.5"/>
+  </g>
+  <path class="heart" d="M60 98 C46 90 44 78 52 77 C56 76 60 79 60 83 C60 79 64 76 68 77 C76 78 74 90 60 98 Z" fill="url(#heart)"/>
+  <path d="M48 24 V42 A36 36 0 1 0 72 42 V24" fill="#cfe8ff" fill-opacity="0.15" stroke="#cfe8ff" stroke-width="5"/>
+  <line x1="36" y1="66" x2="33" y2="78" stroke="white" stroke-width="5" stroke-linecap="round"/>
+  <path class="sparkle" d="M98 20 L101 29 L110 32 L101 35 L98 44 L95 35 L86 32 L95 29 Z" fill="#ffd257"/>
+</svg>""" }] }] }, rules = """
+.small { width: 24px; height: 24px; }
+.middle { width: 56px; height: 56px; }
+.large { width: 116px; height: 116px; }
+""" },
+    { label = "Any colour", stage = { class = "stage", children = [{ class = "card", children = [{ svg = """
+<svg class="healing" viewBox="0 0 120 120">
+  <defs>
+    <linearGradient id="liquid" x1="0" y1="0" x2="0" y2="1">
+      <stop class="liquid-top" offset="0" stop-color="#ff7ac6"/>
+      <stop class="liquid-bottom" offset="1" stop-color="#5b1fa8"/>
+    </linearGradient>
+    <linearGradient id="cork">
+      <stop offset="0" stop-color="#e0a868"/>
+      <stop offset="1" stop-color="#7a4a22"/>
+    </linearGradient>
+    <linearGradient id="heart" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff0f6"/>
+      <stop offset="1" stop-color="#ff9ccf"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop offset="0" class="light" stop-color="#c45cff"/>
+      <stop offset="1" class="light" stop-color="#c45cff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <circle class="glow" cx="60" cy="72" r="48" fill="url(#glow)"/>
+  <rect x="51" y="5" width="18" height="14" rx="3" fill="url(#cork)"/>
+  <rect x="42" y="16" width="36" height="9" rx="4" fill="#e8f4ff"/>
+  <path class="liquid" d="M30 68 Q45 60 60 68 T90 68 A31 31 0 1 1 30 68 Z" fill="url(#liquid)"/>
+  <g class="bubbles" fill="#f3c9ff">
+    <circle cx="42" cy="88" r="4"/>
+    <circle cx="79" cy="92" r="3"/>
+    <circle cx="72" cy="74" r="3.5"/>
+  </g>
+  <path class="heart" d="M60 98 C46 90 44 78 52 77 C56 76 60 79 60 83 C60 79 64 76 68 77 C76 78 74 90 60 98 Z" fill="url(#heart)"/>
+  <path d="M48 24 V42 A36 36 0 1 0 72 42 V24" fill="#cfe8ff" fill-opacity="0.15" stroke="#cfe8ff" stroke-width="5"/>
+  <line x1="36" y1="66" x2="33" y2="78" stroke="white" stroke-width="5" stroke-linecap="round"/>
+  <path class="sparkle" d="M98 20 L101 29 L110 32 L101 35 L98 44 L95 35 L86 32 L95 29 Z" fill="#ffd257"/>
+</svg>""" }, { svg = """
+<svg class="mana" viewBox="0 0 120 120">
+  <defs>
+    <linearGradient id="liquid" x1="0" y1="0" x2="0" y2="1">
+      <stop class="liquid-top" offset="0" stop-color="#ff7ac6"/>
+      <stop class="liquid-bottom" offset="1" stop-color="#5b1fa8"/>
+    </linearGradient>
+    <linearGradient id="cork">
+      <stop offset="0" stop-color="#e0a868"/>
+      <stop offset="1" stop-color="#7a4a22"/>
+    </linearGradient>
+    <linearGradient id="heart" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff0f6"/>
+      <stop offset="1" stop-color="#ff9ccf"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop offset="0" class="light" stop-color="#c45cff"/>
+      <stop offset="1" class="light" stop-color="#c45cff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <circle class="glow" cx="60" cy="72" r="48" fill="url(#glow)"/>
+  <rect x="51" y="5" width="18" height="14" rx="3" fill="url(#cork)"/>
+  <rect x="42" y="16" width="36" height="9" rx="4" fill="#e8f4ff"/>
+  <path class="liquid" d="M30 68 Q45 60 60 68 T90 68 A31 31 0 1 1 30 68 Z" fill="url(#liquid)"/>
+  <g class="bubbles" fill="#f3c9ff">
+    <circle cx="42" cy="88" r="4"/>
+    <circle cx="79" cy="92" r="3"/>
+    <circle cx="72" cy="74" r="3.5"/>
+  </g>
+  <path class="heart" d="M60 98 C46 90 44 78 52 77 C56 76 60 79 60 83 C60 79 64 76 68 77 C76 78 74 90 60 98 Z" fill="url(#heart)"/>
+  <path d="M48 24 V42 A36 36 0 1 0 72 42 V24" fill="#cfe8ff" fill-opacity="0.15" stroke="#cfe8ff" stroke-width="5"/>
+  <line x1="36" y1="66" x2="33" y2="78" stroke="white" stroke-width="5" stroke-linecap="round"/>
+  <path class="sparkle" d="M98 20 L101 29 L110 32 L101 35 L98 44 L95 35 L86 32 L95 29 Z" fill="#ffd257"/>
+</svg>""" }, { svg = """
+<svg class="poison" viewBox="0 0 120 120">
+  <defs>
+    <linearGradient id="liquid" x1="0" y1="0" x2="0" y2="1">
+      <stop class="liquid-top" offset="0" stop-color="#ff7ac6"/>
+      <stop class="liquid-bottom" offset="1" stop-color="#5b1fa8"/>
+    </linearGradient>
+    <linearGradient id="cork">
+      <stop offset="0" stop-color="#e0a868"/>
+      <stop offset="1" stop-color="#7a4a22"/>
+    </linearGradient>
+    <linearGradient id="heart" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff0f6"/>
+      <stop offset="1" stop-color="#ff9ccf"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop offset="0" class="light" stop-color="#c45cff"/>
+      <stop offset="1" class="light" stop-color="#c45cff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <circle class="glow" cx="60" cy="72" r="48" fill="url(#glow)"/>
+  <rect x="51" y="5" width="18" height="14" rx="3" fill="url(#cork)"/>
+  <rect x="42" y="16" width="36" height="9" rx="4" fill="#e8f4ff"/>
+  <path class="liquid" d="M30 68 Q45 60 60 68 T90 68 A31 31 0 1 1 30 68 Z" fill="url(#liquid)"/>
+  <g class="bubbles" fill="#f3c9ff">
+    <circle cx="42" cy="88" r="4"/>
+    <circle cx="79" cy="92" r="3"/>
+    <circle cx="72" cy="74" r="3.5"/>
+  </g>
+  <path class="heart" d="M60 98 C46 90 44 78 52 77 C56 76 60 79 60 83 C60 79 64 76 68 77 C76 78 74 90 60 98 Z" fill="url(#heart)"/>
+  <path d="M48 24 V42 A36 36 0 1 0 72 42 V24" fill="#cfe8ff" fill-opacity="0.15" stroke="#cfe8ff" stroke-width="5"/>
+  <line x1="36" y1="66" x2="33" y2="78" stroke="white" stroke-width="5" stroke-linecap="round"/>
+  <path class="sparkle" d="M98 20 L101 29 L110 32 L101 35 L98 44 L95 35 L86 32 L95 29 Z" fill="#ffd257"/>
+</svg>""" }] }] }, rules = """
+.card svg { width: 74px; height: 74px; }
+.mana .liquid-top { stop-color: #8fe9ff; }
+.mana .liquid-bottom { stop-color: #1f4fc4; }
+.mana .light { stop-color: #4aa8ff; }
+.poison .liquid-top { stop-color: #d8ff7a; }
+.poison .liquid-bottom { stop-color: #2f7d2a; }
+.poison .light { stop-color: #7ee04a; }
+""" },
+    { label = "Alive", stage = { class = "stage", children = [{ class = "card", children = [{ svg = """
+<svg class="alive" viewBox="0 0 120 120">
+  <defs>
+    <linearGradient id="liquid" x1="0" y1="0" x2="0" y2="1">
+      <stop class="liquid-top" offset="0" stop-color="#ff7ac6"/>
+      <stop class="liquid-bottom" offset="1" stop-color="#5b1fa8"/>
+    </linearGradient>
+    <linearGradient id="cork">
+      <stop offset="0" stop-color="#e0a868"/>
+      <stop offset="1" stop-color="#7a4a22"/>
+    </linearGradient>
+    <linearGradient id="heart" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff0f6"/>
+      <stop offset="1" stop-color="#ff9ccf"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop offset="0" class="light" stop-color="#c45cff"/>
+      <stop offset="1" class="light" stop-color="#c45cff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <circle class="glow" cx="60" cy="72" r="48" fill="url(#glow)"/>
+  <rect x="51" y="5" width="18" height="14" rx="3" fill="url(#cork)"/>
+  <rect x="42" y="16" width="36" height="9" rx="4" fill="#e8f4ff"/>
+  <path class="liquid" d="M30 68 Q45 60 60 68 T90 68 A31 31 0 1 1 30 68 Z" fill="url(#liquid)"/>
+  <g class="bubbles" fill="#f3c9ff">
+    <circle cx="42" cy="88" r="4"/>
+    <circle cx="79" cy="92" r="3"/>
+    <circle cx="72" cy="74" r="3.5"/>
+  </g>
+  <path class="heart" d="M60 98 C46 90 44 78 52 77 C56 76 60 79 60 83 C60 79 64 76 68 77 C76 78 74 90 60 98 Z" fill="url(#heart)"/>
+  <path d="M48 24 V42 A36 36 0 1 0 72 42 V24" fill="#cfe8ff" fill-opacity="0.15" stroke="#cfe8ff" stroke-width="5"/>
+  <line x1="36" y1="66" x2="33" y2="78" stroke="white" stroke-width="5" stroke-linecap="round"/>
+  <path class="sparkle" d="M98 20 L101 29 L110 32 L101 35 L98 44 L95 35 L86 32 L95 29 Z" fill="#ffd257"/>
+</svg>""" }] }] }, rules = """
+.alive { width: 170px; height: 170px; }
+.bubbles circle { animation: rise 2s linear infinite; }
+.bubbles circle:nth-child(2) { animation-delay: -0.7s; }
+.bubbles circle:nth-child(3) { animation-delay: -1.3s; }
+@keyframes rise { 0% { cy: 98px; opacity: 0; } 30% { opacity: 1; } 100% { cy: 72px; opacity: 0; } }
+.liquid { animation: slosh 1.5s ease-in-out infinite alternate; }
+@keyframes slosh { to { d: path("M30 68 Q45 76 60 68 T90 68 A31 31 0 1 1 30 68 Z"); } }
+.heart { transform-box: fill-box; transform-origin: center; animation: beat 1.2s ease-out infinite; }
+@keyframes beat { 0% { scale: 1; } 15% { scale: 1.25; } 45% { scale: 1; } }
+.glow, .sparkle { transition: opacity 0.4s; }
+.liquid-top { transition: stop-color 0.4s; }
+.glow { opacity: 0.35; }
+.sparkle { opacity: 0; }
+.card:hover .glow, .card:hover .sparkle { opacity: 1; }
+.card:hover .liquid-top { stop-color: #ffe3f4; }
+""" },
+]
+
+[[picture]]
+name = "coin"
+scale = 3
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { width: 200px; height: 200px; background: #22262d; }
+"""
+stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+  <circle cx="60" cy="60" r="50" fill="gold"/>
+  <circle cx="60" cy="60" r="40" fill="goldenrod"/>
+  <path d="M60 88 C32 70 28 42 46 38 C54 36 60 42 60 50 C60 42 66 36 74 38 C92 42 88 70 60 88 Z" fill="crimson"/>
+</svg>""" }] }

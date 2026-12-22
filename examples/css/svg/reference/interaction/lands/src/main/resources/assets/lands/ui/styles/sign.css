@@ -1,0 +1,20 @@
+.sign-page {
+    width: 100%;
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    background: #1b2434;
+}
+
+.sign-page > text {
+    font-size: 18px;
+}
+
+.sign {
+    width: 320px;
+}
+
+.sign a:hover path {
+    fill: #ffd257;
+}

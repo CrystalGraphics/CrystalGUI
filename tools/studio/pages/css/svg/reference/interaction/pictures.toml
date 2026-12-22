@@ -1,20 +1,17 @@
 # The pictures in docs/css/svg/reference/interaction.md, in order.
 #   python tools/studio/studio.py take css/svg/reference/interaction
 #
-# Each clip is one svg, drawn from the markup the page shows, with the pointer that starts the change.
+# Each clip is one svg, drawn from the markup the page shows, with the pointer that starts the change. click-land and link are
+# apps in examples/css/svg/reference/interaction/lands.
 
 page = "docs/css/svg/reference/interaction.md"
 images = "images/css/svg/reference/interaction"
-examples = []
+examples = ["css/svg/reference/interaction/lands"]
 
 [defaults]
 window = [20, 20, 640, 400]
 crop = ".card"
 cursor = false
-css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.card { width: 180px; height: 180px; background: #22262d; }
-"""
 
 [[picture]]
 name = "made"
@@ -105,8 +102,81 @@ panel = [
 ]
 
 [[picture]]
+name = "hover"
+columns = 2
+moving = true
+cursor = true
+scale = 2
+clip = { seconds = 4.0, fps = 30, start = [["point", ".stage", 20, 20]], later = [
+    [0.4, ["glide", ".card", 96, 48, 0.5]],
+    [1.8, ["press", ".card", 96, 48]],
+    [2.7, ["release"]],
+    [3.2, ["glide", ".stage", 20, 20, 0.5]],
+] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { width: 280px; height: 140px; background: #22262d; }
+.land path {
+    fill: #3f7a5a;
+    transition: fill 0.2s;
+}
+
+.name {
+    fill: white;
+    font-size: 14px;
+    font-weight: bold;
+    transition: fill 0.2s;
+}
+"""
+stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 240 120">
+  <rect fill="#1d3557" width="240" height="120"/>
+  <g class="land">
+    <path d="M40 40 L96 14 L168 20 L206 56 L186 98 L104 108 L48 84 Z"/>
+    <text class="name" x="120" y="68" text-anchor="middle">Whispering Wood</text>
+  </g>
+</svg>""" }] }
+panel = [
+    { label = ".land path:hover and :active", rules = """
+.land path:hover {
+    fill: #ffd257;
+}
+
+.land path:active {
+    fill: #ff8a3d;
+}
+""" },
+    { label = ".land:hover .name", rules = """
+.land {
+    cursor: pointer;
+}
+
+.land:hover .name {
+    fill: #ffd257;
+}
+""" },
+]
+
+[[picture]]
+name = "click-land"
+app = "lands:map"
+sheet = "lands:map"
+css_file = "examples/css/svg/reference/interaction/lands/src/main/resources/assets/lands/ui/styles/map.css"
+window = [400, 120, 420, 340]
+crop = "window"
+cursor = true
+scale = 2
+clip = { seconds = 4.6, fps = 30, start = [["point", "window", 40, 320]], later = [
+    [0.3, ["glide", ".map", 90, 80, 0.5]],
+    [1.1, ["click", ".map", 90, 80]],
+    [2.2, ["glide", ".map", 236, 80, 0.5]],
+    [3.0, ["click", ".map", 236, 80]],
+] }
+
+[[picture]]
 name = "hit-area"
-columns = 4
+wrap = true
+columns = 2
 moving = true
 cursor = true
 scale = 2
@@ -139,15 +209,16 @@ name = "tooltip"
 moving = true
 cursor = true
 scale = 2
+window = [20, 20, 420, 300]
 crop = ".stage"
 clip = { seconds = 4.6, fps = 30, start = [["point", ".stage", 20, 20]], later = [
-    [0.3, ["glide", ".card", 96, 100, 0.4]],
-    [2.3, ["glide", ".card", 270, 100, 0.4]],
+    [0.3, ["glide", ".card", 86, 84, 0.4]],
+    [2.3, ["glide", ".card", 238, 84, 0.4]],
     [4.1, ["glide", ".stage", 20, 20, 0.4]],
 ] }
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.card { width: 360px; height: 180px; background: #22262d; }
+.card { width: 320px; height: 160px; background: #22262d; }
 """
 stage = { class = "stage", children = [{ svg = """
 <svg class="card" viewBox="0 0 240 120">
@@ -161,10 +232,26 @@ stage = { class = "stage", children = [{ svg = """
 </svg>""" }] }
 
 [[picture]]
+name = "link"
+app = "lands:sign"
+sheet = "lands:sign"
+css_file = "examples/css/svg/reference/interaction/lands/src/main/resources/assets/lands/ui/styles/sign.css"
+window = [400, 120, 420, 340]
+crop = "window"
+cursor = true
+scale = 2
+clip = { seconds = 4.6, fps = 30, start = [["point", "window", 40, 320]], later = [
+    [0.3, ["glide", ".sign", 90, 54, 0.5]],
+    [1.1, ["click", ".sign", 90, 54]],
+    [2.2, ["glide", ".sign", 230, 104, 0.5]],
+    [3.0, ["click", ".sign", 230, 104]],
+] }
+
+[[picture]]
 name = "focus"
 moving = true
 scale = 2
-clip = { seconds = 3.6, fps = 30, start = [], later = [
+clip = { seconds = 3.6, fps = 30, start = [["click", "window", 20, 60]], later = [
     [0.4, ["key", "tab"]],
     [1.4, ["key", "tab"]],
     [2.4, ["key", "tab"]],
@@ -202,5 +289,5 @@ css = """
 stage = { class = "stage", children = [{ svg = """
 <svg class="card" viewBox="0 0 240 120">
   <path fill="#5c3b22" stroke="#d9a93f" stroke-width="4" d="M20 26 H220 V92 H20 Z"/>
-  <text fill="#ffe9b0" x="120" y="68" font-size="26" font-weight="bold" text-anchor="middle">Beware the wolf</text>
+  <text fill="#ffe9b0" x="120" y="67" font-size="23" font-weight="bold" text-anchor="middle">Beware the wolf</text>
 </svg>""" }] }

@@ -28,6 +28,10 @@
     color: #4a3418;
 }
 
+.note button {
+    font-size: 10px;
+}
+
 .seal {
     fill: #b3261e;
     transform-box: fill-box;

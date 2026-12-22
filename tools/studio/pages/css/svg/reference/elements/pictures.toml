@@ -81,7 +81,29 @@ panel = [
 ]
 
 [[picture]]
+name = "order"
+columns = 2
+scale = 3
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { width: 280px; height: 140px; background: #22262d; }
+"""
+panel = [
+    { label = 'the sun, then the hill', stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 240 120">
+  <circle fill="#ffd257" cx="120" cy="58" r="34"/>
+  <path fill="#3f7a5a" d="M0 120 V78 Q120 40 240 78 V120 Z"/>
+</svg>""" }] } },
+    { label = 'the hill, then the sun', stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 240 120">
+  <path fill="#3f7a5a" d="M0 120 V78 Q120 40 240 78 V120 Z"/>
+  <circle fill="#ffd257" cx="120" cy="58" r="34"/>
+</svg>""" }] } },
+]
+
+[[picture]]
 name = "group"
+wrap = true
 columns = 4
 panel = [
     { label = "fill=\"#ffb347\"", stage = { class = "stage", children = [{ svg = """
@@ -116,6 +138,7 @@ panel = [
 
 [[picture]]
 name = "transform"
+wrap = true
 columns = 3
 scale = 3
 css = """
@@ -134,8 +157,8 @@ panel = [
     <path d="M100 0 V120 M0 100 H120"/>
     <path d="M120 0 V120 M0 120 H120"/>
   </g>
-  <rect fill="none" stroke="#9aa4b5" stroke-width="1.5" stroke-dasharray="4 3" x="40" y="30" width="30" height="40"/>
-  <rect fill="#ffb347" fill-opacity="0.85" x="40" y="30" width="30" height="40" transform="translate(30 20)"/>
+  <path fill="none" stroke="#9aa4b5" stroke-width="1.5" stroke-dasharray="4 3" d="M40 30 H56 L70 50 L56 70 H40 Z"/>
+  <path fill="#ffb347" fill-opacity="0.85" d="M40 30 H56 L70 50 L56 70 H40 Z" transform="translate(30 20)"/>
   <circle fill="#ff5e5e" cx="0" cy="0" r="4"/>
 </svg>""" }] } },
     { label = "scale(1.5)", stage = { class = "stage", children = [{ svg = """
@@ -149,8 +172,8 @@ panel = [
     <path d="M100 0 V120 M0 100 H120"/>
     <path d="M120 0 V120 M0 120 H120"/>
   </g>
-  <rect fill="none" stroke="#9aa4b5" stroke-width="1.5" stroke-dasharray="4 3" x="40" y="30" width="30" height="40"/>
-  <rect fill="#ffb347" fill-opacity="0.85" x="40" y="30" width="30" height="40" transform="scale(1.5)"/>
+  <path fill="none" stroke="#9aa4b5" stroke-width="1.5" stroke-dasharray="4 3" d="M40 30 H56 L70 50 L56 70 H40 Z"/>
+  <path fill="#ffb347" fill-opacity="0.85" d="M40 30 H56 L70 50 L56 70 H40 Z" transform="scale(1.5)"/>
   <circle fill="#ff5e5e" cx="0" cy="0" r="4"/>
 </svg>""" }] } },
     { label = "rotate(20)", stage = { class = "stage", children = [{ svg = """
@@ -164,8 +187,8 @@ panel = [
     <path d="M100 0 V120 M0 100 H120"/>
     <path d="M120 0 V120 M0 120 H120"/>
   </g>
-  <rect fill="none" stroke="#9aa4b5" stroke-width="1.5" stroke-dasharray="4 3" x="40" y="30" width="30" height="40"/>
-  <rect fill="#ffb347" fill-opacity="0.85" x="40" y="30" width="30" height="40" transform="rotate(20)"/>
+  <path fill="none" stroke="#9aa4b5" stroke-width="1.5" stroke-dasharray="4 3" d="M40 30 H56 L70 50 L56 70 H40 Z"/>
+  <path fill="#ffb347" fill-opacity="0.85" d="M40 30 H56 L70 50 L56 70 H40 Z" transform="rotate(20)"/>
   <circle fill="#ff5e5e" cx="0" cy="0" r="4"/>
 </svg>""" }] } },
     { label = "rotate(20 55 50)", stage = { class = "stage", children = [{ svg = """
@@ -179,8 +202,8 @@ panel = [
     <path d="M100 0 V120 M0 100 H120"/>
     <path d="M120 0 V120 M0 120 H120"/>
   </g>
-  <rect fill="none" stroke="#9aa4b5" stroke-width="1.5" stroke-dasharray="4 3" x="40" y="30" width="30" height="40"/>
-  <rect fill="#ffb347" fill-opacity="0.85" x="40" y="30" width="30" height="40" transform="rotate(20 55 50)"/>
+  <path fill="none" stroke="#9aa4b5" stroke-width="1.5" stroke-dasharray="4 3" d="M40 30 H56 L70 50 L56 70 H40 Z"/>
+  <path fill="#ffb347" fill-opacity="0.85" d="M40 30 H56 L70 50 L56 70 H40 Z" transform="rotate(20 55 50)"/>
   <circle fill="#ff5e5e" cx="0" cy="0" r="4"/>
 </svg>""" }] } },
     { label = "skewX(20)", stage = { class = "stage", children = [{ svg = """
@@ -194,8 +217,8 @@ panel = [
     <path d="M100 0 V120 M0 100 H120"/>
     <path d="M120 0 V120 M0 120 H120"/>
   </g>
-  <rect fill="none" stroke="#9aa4b5" stroke-width="1.5" stroke-dasharray="4 3" x="40" y="30" width="30" height="40"/>
-  <rect fill="#ffb347" fill-opacity="0.85" x="40" y="30" width="30" height="40" transform="skewX(20)"/>
+  <path fill="none" stroke="#9aa4b5" stroke-width="1.5" stroke-dasharray="4 3" d="M40 30 H56 L70 50 L56 70 H40 Z"/>
+  <path fill="#ffb347" fill-opacity="0.85" d="M40 30 H56 L70 50 L56 70 H40 Z" transform="skewX(20)"/>
   <circle fill="#ff5e5e" cx="0" cy="0" r="4"/>
 </svg>""" }] } },
     { label = "scale(-1 1) translate(-110 0)", stage = { class = "stage", children = [{ svg = """
@@ -209,8 +232,8 @@ panel = [
     <path d="M100 0 V120 M0 100 H120"/>
     <path d="M120 0 V120 M0 120 H120"/>
   </g>
-  <rect fill="none" stroke="#9aa4b5" stroke-width="1.5" stroke-dasharray="4 3" x="40" y="30" width="30" height="40"/>
-  <rect fill="#ffb347" fill-opacity="0.85" x="40" y="30" width="30" height="40" transform="scale(-1 1) translate(-110 0)"/>
+  <path fill="none" stroke="#9aa4b5" stroke-width="1.5" stroke-dasharray="4 3" d="M40 30 H56 L70 50 L56 70 H40 Z"/>
+  <path fill="#ffb347" fill-opacity="0.85" d="M40 30 H56 L70 50 L56 70 H40 Z" transform="scale(-1 1) translate(-110 0)"/>
   <circle fill="#ff5e5e" cx="0" cy="0" r="4"/>
 </svg>""" }] } },
 ]
@@ -224,7 +247,7 @@ css = """
 .card { width: 220px; height: 220px; background: #22262d; }
 """
 panel = [
-    { label = "translate(40 20) rotate(30)", stage = { class = "stage", children = [{ svg = """
+    { label = "translate(30 0) rotate(30)", stage = { class = "stage", children = [{ svg = """
 <svg class="card" viewBox="0 0 120 120">
   <g stroke="#ffffff" stroke-opacity="0.12" stroke-width="0.75">
     <path d="M0 0 V120 M0 0 H120"/>
@@ -235,11 +258,11 @@ panel = [
     <path d="M100 0 V120 M0 100 H120"/>
     <path d="M120 0 V120 M0 120 H120"/>
   </g>
-  <rect fill="none" stroke="#9aa4b5" stroke-width="1.5" stroke-dasharray="4 3" x="40" y="30" width="30" height="40"/>
-  <rect fill="#ffb347" fill-opacity="0.85" x="40" y="30" width="30" height="40" transform="translate(40 20) rotate(30)"/>
+  <path fill="none" stroke="#9aa4b5" stroke-width="1.5" stroke-dasharray="4 3" d="M40 30 H56 L70 50 L56 70 H40 Z"/>
+  <path fill="#ffb347" fill-opacity="0.85" d="M40 30 H56 L70 50 L56 70 H40 Z" transform="translate(30 0) rotate(30)"/>
   <circle fill="#ff5e5e" cx="0" cy="0" r="4"/>
 </svg>""" }] } },
-    { label = "rotate(30) translate(40 20)", stage = { class = "stage", children = [{ svg = """
+    { label = "rotate(30) translate(30 0)", stage = { class = "stage", children = [{ svg = """
 <svg class="card" viewBox="0 0 120 120">
   <g stroke="#ffffff" stroke-opacity="0.12" stroke-width="0.75">
     <path d="M0 0 V120 M0 0 H120"/>
@@ -250,9 +273,36 @@ panel = [
     <path d="M100 0 V120 M0 100 H120"/>
     <path d="M120 0 V120 M0 120 H120"/>
   </g>
-  <rect fill="none" stroke="#9aa4b5" stroke-width="1.5" stroke-dasharray="4 3" x="40" y="30" width="30" height="40"/>
-  <rect fill="#ffb347" fill-opacity="0.85" x="40" y="30" width="30" height="40" transform="rotate(30) translate(40 20)"/>
+  <path fill="none" stroke="#9aa4b5" stroke-width="1.5" stroke-dasharray="4 3" d="M40 30 H56 L70 50 L56 70 H40 Z"/>
+  <path fill="#ffb347" fill-opacity="0.85" d="M40 30 H56 L70 50 L56 70 H40 Z" transform="rotate(30) translate(30 0)"/>
   <circle fill="#ff5e5e" cx="0" cy="0" r="4"/>
+</svg>""" }] } },
+]
+
+[[picture]]
+name = "defs"
+columns = 2
+scale = 3
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { width: 280px; height: 140px; background: #22262d; }
+"""
+panel = [
+    { label = 'with defs', stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 240 120">
+  <defs>
+    <path id="star" fill="#ffd257" d="M36 34 L42 52 L60 52 L46 63 L51 81 L36 70 L21 81 L26 63 L12 52 L30 52 Z"/>
+  </defs>
+  <use href="#star" x="52"/>
+  <use href="#star" x="104"/>
+  <use href="#star" x="156"/>
+</svg>""" }] } },
+    { label = 'without defs', stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 240 120">
+  <path id="star" fill="#ffd257" d="M36 34 L42 52 L60 52 L46 63 L51 81 L36 70 L21 81 L26 63 L12 52 L30 52 Z"/>
+  <use href="#star" x="52"/>
+  <use href="#star" x="104"/>
+  <use href="#star" x="156"/>
 </svg>""" }] } },
 ]
 
@@ -322,27 +372,29 @@ panel = [
 
 [[picture]]
 name = "image"
-columns = 4
+wrap = true
+columns = 2
+scale = 2
 panel = [
     { label = "xMidYMid meet", stage = { class = "stage", children = [{ svg = """
 <svg class="card" viewBox="0 0 120 120">
   <rect fill="none" stroke="#6b7486" stroke-dasharray="3 3" x="10" y="25" width="100" height="70"/>
-  <image href="mymod:textures/gui/crown.png" x="10" y="25" width="100" height="70"/>
+  <image href="mymod:textures/gui/healing-potion.png" x="10" y="25" width="100" height="70"/>
 </svg>""" }] } },
     { label = "xMidYMid slice", stage = { class = "stage", children = [{ svg = """
 <svg class="card" viewBox="0 0 120 120">
   <rect fill="none" stroke="#6b7486" stroke-dasharray="3 3" x="10" y="25" width="100" height="70"/>
-  <image href="mymod:textures/gui/crown.png" x="10" y="25" width="100" height="70" preserveAspectRatio="xMidYMid slice"/>
+  <image href="mymod:textures/gui/healing-potion.png" x="10" y="25" width="100" height="70" preserveAspectRatio="xMidYMid slice"/>
 </svg>""" }] } },
     { label = "none", stage = { class = "stage", children = [{ svg = """
 <svg class="card" viewBox="0 0 120 120">
   <rect fill="none" stroke="#6b7486" stroke-dasharray="3 3" x="10" y="25" width="100" height="70"/>
-  <image href="mymod:textures/gui/crown.png" x="10" y="25" width="100" height="70" preserveAspectRatio="none"/>
+  <image href="mymod:textures/gui/healing-potion.png" x="10" y="25" width="100" height="70" preserveAspectRatio="none"/>
 </svg>""" }] } },
     { label = "image-rendering=\"pixelated\"", stage = { class = "stage", children = [{ svg = """
 <svg class="card" viewBox="0 0 120 120">
   <rect fill="none" stroke="#6b7486" stroke-dasharray="3 3" x="10" y="25" width="100" height="70"/>
-  <image href="mymod:textures/gui/crown.png" x="10" y="25" width="100" height="70" image-rendering="pixelated"/>
+  <image href="mymod:textures/gui/healing-potion.png" x="10" y="25" width="100" height="70" image-rendering="pixelated"/>
 </svg>""" }] } },
 ]
 
@@ -352,14 +404,14 @@ columns = 3
 on = ".card"
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.card { width: 230px; height: 130px; background: #22262d; }
+.card { width: 240px; height: 120px; background: #22262d; }
 """
 scale = 3
 stage = { class = "stage", children = [{ class = "card" }] }
 panel = [
-    { css = "background: url(\"mymod:textures/gui/valley.svg\");" },
-    { css = "background: url(\"mymod:textures/gui/valley.svg#tower\");" },
-    { css = "background: url(\"mymod:textures/gui/valley.svg#camp\");" },
+    { label = "valley.svg", rules = ".card { background: url(\"mymod:textures/gui/valley.svg\"); }" },
+    { label = "valley.svg#tower", rules = ".card { background: url(\"mymod:textures/gui/valley.svg#tower\"); }" },
+    { label = "valley.svg#camp", rules = ".card { background: url(\"mymod:textures/gui/valley.svg#camp\"); }" },
 ]
 
 [[picture]]
@@ -388,5 +440,32 @@ panel = [
   <path class="wood" d="M44 58 H76 L70 70 H50 Z"/>
   <path class="fire" d="M60 58 C40 58 44 36 60 12 C76 36 80 58 60 58 Z"/>
   <path class="heart" d="M60 58 C50 58 52 44 60 32 C68 44 70 58 60 58 Z"/>
+</svg>""" }] } },
+]
+
+[[picture]]
+name = "switch"
+columns = 2
+scale = 3
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { width: 280px; height: 140px; background: #22262d; }
+"""
+panel = [
+    { label = 'switch', stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 240 120">
+  <switch fill="#ffe9b0" font-size="40" font-weight="bold" text-anchor="middle">
+    <text systemLanguage="fr" x="120" y="74">Bonjour</text>
+    <text systemLanguage="en" x="120" y="74">Hello</text>
+    <path fill="#ff5e8a" d="M120 34 L126 52 L144 52 L130 63 L135 81 L120 70 L105 81 L110 63 L96 52 L114 52 Z"/>
+  </switch>
+</svg>""" }] } },
+    { label = 'g', stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 240 120">
+  <g fill="#ffe9b0" font-size="40" font-weight="bold" text-anchor="middle">
+    <text systemLanguage="fr" x="120" y="74">Bonjour</text>
+    <text systemLanguage="en" x="120" y="74">Hello</text>
+    <path fill="#ff5e8a" d="M120 34 L126 52 L144 52 L130 63 L135 81 L120 70 L105 81 L110 63 L96 52 L114 52 Z"/>
+  </g>
 </svg>""" }] } },
 ]

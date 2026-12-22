@@ -1,0 +1,110 @@
+/* The quest panel's styles */
+
+.title {
+    color: #ffd257;
+    font-size: 28px;
+    font-weight: bold;
+}
+
+.panel {
+    width: 440px;
+    padding: 20px;
+    border: 2px solid #c9a15a;
+    border-radius: 14px;
+    margin: auto;
+    gap: 12px;
+    background: #2b2118;
+    color: #f4e9d8;
+}
+
+.bottom {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    padding: 10px;
+    border: 1px solid #5c4526;
+    border-radius: 10px;
+    background: #1b140e;
+}
+
+.item {
+    width: 96px;
+    height: 96px;
+    padding: 5px;
+    border: 1px solid #c9a15a;
+    border-radius: 8px;
+    background: #3d2e20;
+}
+
+.words {
+    flex-grow: 1;
+}
+
+.reward-label {
+    color: #b8a88f;
+    font-size: 14px;
+}
+
+.item-name {
+    color: #7be08a;
+}
+
+#accept {
+    width: 112px;
+    height: 40px;
+    border: 1px solid #ffe08a;
+    border-radius: 8px;
+    background: #d9a93f;
+    color: #2b1d0c;
+    font-weight: bold;
+    transition: background 0.2s ease-out;
+}
+
+#accept:hover {
+    background: #f0c865;
+}
+
+#accept:active {
+    background: #b8862b;
+}
+
+#accept:focus-visible {
+    outline: 2px solid #f4e9d8;
+    outline-offset: 2px;
+}
+
+.bottom:hover .item {
+    border: 1px solid #ffe08a;
+    background: #5a4430;
+}
+
+.glow {
+    opacity: 0.35;
+    transition: opacity 0.4s;
+}
+
+.sparkle {
+    opacity: 0;
+    transition: opacity 0.4s;
+}
+
+.bottom:hover .glow {
+    opacity: 1;
+}
+
+.bottom:hover .sparkle {
+    opacity: 1;
+}
+
+.bottom:hover .liquid-top {
+    stop-color: #ffe3f4;
+}
+
+.liquid-top {
+    stop-color: #8fe9ff;
+    transition: stop-color 0.4s;
+}
+
+.liquid-bottom {
+    stop-color: #1f4fc4;
+}

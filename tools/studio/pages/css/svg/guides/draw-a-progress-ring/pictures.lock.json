@@ -1,0 +1,24 @@
+{
+ "brew": {
+  "inputs": "cfccca3965c3aa50",
+  "file": "14e281fd51f62539",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "empties": {
+  "inputs": "a2c5152b3a964b29",
+  "file": "24077e63fb12fc59"
+ },
+ "gauge": {
+  "inputs": "2c9d9eaf1c99964f",
+  "file": "dc26d18b16b5c85b",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "glow": {
+  "inputs": "64a5a06bad2cabd2",
+  "file": "27e9a1550e9fcf41"
+ },
+ "offsets": {
+  "inputs": "7e8df9d91623983a",
+  "file": "3d905288fe8cd7ab"
+ }
+}

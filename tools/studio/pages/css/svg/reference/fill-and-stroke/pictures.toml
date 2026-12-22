@@ -63,6 +63,7 @@ panel = [
 
 [[picture]]
 name = "fill"
+wrap = true
 columns = 4
 on = ".liquid"
 panel = [{ css = "fill: #b04fd6;" }, { css = "fill: none; stroke: #b04fd6;" }, { css = "fill: #b04fd6; fill-opacity: 0.4;" }, { css = "fill: url(#brew), #b04fd6;" }]
@@ -81,6 +82,7 @@ stage = { class = "stage", children = [{ svg = """
 
 [[picture]]
 name = "stroke-width"
+wrap = true
 columns = 4
 on = ".edge"
 panel = [{ css = "stroke-width: 2px;" }, { css = "stroke-width: 10px;" }, { css = "stroke-width: 24px;" }, { css = "stroke-width: 24px; paint-order: stroke;" }]
@@ -120,7 +122,7 @@ on = ".line"
 panel = [{ css = "stroke-linecap: butt;" }, { css = "stroke-linecap: round;" }, { css = "stroke-linecap: square;" }]
 stage = { class = "stage", children = [{ svg = """
 <svg class="card" viewBox="0 0 120 120">
-  <circle class="line" fill="none" stroke="#6ec6ff" stroke-width="10" stroke-dasharray="14 15" cx="60" cy="60" r="44"/>
+  <circle class="line" fill="none" stroke="#6ec6ff" stroke-width="10" stroke-dasharray="15 15" cx="60" cy="60" r="43"/>
 </svg>""" }] }
 
 [[picture]]
@@ -135,6 +137,7 @@ stage = { class = "stage", children = [{ svg = """
 
 [[picture]]
 name = "dasharray"
+wrap = true
 columns = 3
 scale = 3
 on = ".line"
@@ -148,7 +151,7 @@ panel = [
 ]
 stage = { class = "stage", children = [{ svg = """
 <svg class="card" viewBox="0 0 120 120">
-  <rect class="line" fill="none" stroke="#ffd257" stroke-width="8" x="16" y="16" width="88" height="88" rx="14"/>
+  <rect class="line" fill="none" stroke="#ffd257" stroke-width="8" x="16" y="16" width="88" height="88" rx="10"/>
 </svg>""" }] }
 
 [[picture]]
@@ -170,6 +173,7 @@ stage = { class = "stage", children = [{ svg = """
 
 [[picture]]
 name = "dashoffset"
+wrap = true
 columns = 4
 on = ".line"
 css = """
@@ -247,18 +251,19 @@ stage = { class = "stage", children = [{ svg = """
 
 [[picture]]
 name = "fill-rule-ring"
+wrap = true
 columns = 3
 panel = [
-    { label = "nonzero, both clockwise", stage = { class = "stage", children = [{ svg = """
-<svg class="card" viewBox="0 0 120 120">
-  <path class="shape" fill="#6ec6ff" d="M60 14 A46 46 0 1 1 60 106 A46 46 0 1 1 60 14 Z M60 38 A22 22 0 1 1 60 82 A22 22 0 1 1 60 38 Z"/>
-</svg>""" }] } },
     { label = "evenodd, both clockwise", stage = { class = "stage", children = [{ svg = """
 <svg class="card" viewBox="0 0 120 120">
   <path class="shape" fill="#6ec6ff" d="M60 14 A46 46 0 1 1 60 106 A46 46 0 1 1 60 14 Z M60 38 A22 22 0 1 1 60 82 A22 22 0 1 1 60 38 Z"/>
 </svg>""" }] }, rules = """
 .shape { fill-rule: evenodd; }
 """ },
+    { label = "nonzero, both clockwise", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+  <path class="shape" fill="#6ec6ff" d="M60 14 A46 46 0 1 1 60 106 A46 46 0 1 1 60 14 Z M60 38 A22 22 0 1 1 60 82 A22 22 0 1 1 60 38 Z"/>
+</svg>""" }] } },
     { label = "nonzero, the inner one anticlockwise", stage = { class = "stage", children = [{ svg = """
 <svg class="card" viewBox="0 0 120 120">
   <path class="shape" fill="#6ec6ff" d="M60 14 A46 46 0 1 1 60 106 A46 46 0 1 1 60 14 Z M60 38 A22 22 0 1 0 60 82 A22 22 0 1 0 60 38 Z"/>
@@ -285,6 +290,7 @@ stage = { class = "stage", children = [{ svg = """
 
 [[picture]]
 name = "marker"
+wrap = true
 columns = 2
 scale = 3
 css = """
@@ -331,7 +337,9 @@ stage = { class = "stage", children = [{ svg = """
 
 [[picture]]
 name = "orient"
-columns = 4
+wrap = true
+columns = 2
+scale = 2
 panel = [
     { label = "orient=\"0\"", stage = { class = "stage", children = [{ svg = """
 <svg class="card" viewBox="0 0 120 120">

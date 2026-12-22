@@ -250,6 +250,7 @@ stage = { class = "stage", children = [{ svg = """
 
 [[picture]]
 name = "width-height"
+wrap = true
 columns = 4
 on = ".tile"
 panel = [
@@ -354,6 +355,7 @@ panel = [
 
 [[picture]]
 name = "commands"
+wrap = true
 columns = 3
 scale = 3
 panel = [
@@ -417,29 +419,29 @@ name = "arc-flags"
 columns = 2
 scale = 3
 panel = [
-    { label = "A34 34 0 0 0 86 40", stage = { class = "stage", children = [{ svg = """
+    { label = "A34 34 0 0 0 86 60", stage = { class = "stage", children = [{ svg = """
 <svg class="card" viewBox="0 0 120 120">
-  <path fill="none" stroke="#6b7482" stroke-width="1.5" stroke-dasharray="4 3" d="M34 40 A34 34 0 0 0 86 40 M34 40 A34 34 0 0 1 86 40 M34 40 A34 34 0 1 0 86 40 M34 40 A34 34 0 1 1 86 40"/>
-  <path fill="none" stroke="#ffd257" stroke-width="5" d="M34 40 A34 34 0 0 0 86 40"/>
-  <g fill="#f4e9d8"><circle cx="34" cy="40" r="4"/><circle cx="86" cy="40" r="4"/></g>
+  <path fill="none" stroke="#6b7482" stroke-width="1.5" stroke-dasharray="4 3" d="M34 60 A34 34 0 0 0 86 60 M34 60 A34 34 0 0 1 86 60 M34 60 A34 34 0 1 0 86 60 M34 60 A34 34 0 1 1 86 60"/>
+  <path fill="none" stroke="#ffd257" stroke-width="5" d="M34 60 A34 34 0 0 0 86 60"/>
+  <g fill="#f4e9d8"><circle cx="34" cy="60" r="4"/><circle cx="86" cy="60" r="4"/></g>
 </svg>""" }] } },
-    { label = "A34 34 0 0 1 86 40", stage = { class = "stage", children = [{ svg = """
+    { label = "A34 34 0 0 1 86 60", stage = { class = "stage", children = [{ svg = """
 <svg class="card" viewBox="0 0 120 120">
-  <path fill="none" stroke="#6b7482" stroke-width="1.5" stroke-dasharray="4 3" d="M34 40 A34 34 0 0 0 86 40 M34 40 A34 34 0 0 1 86 40 M34 40 A34 34 0 1 0 86 40 M34 40 A34 34 0 1 1 86 40"/>
-  <path fill="none" stroke="#ffd257" stroke-width="5" d="M34 40 A34 34 0 0 1 86 40"/>
-  <g fill="#f4e9d8"><circle cx="34" cy="40" r="4"/><circle cx="86" cy="40" r="4"/></g>
+  <path fill="none" stroke="#6b7482" stroke-width="1.5" stroke-dasharray="4 3" d="M34 60 A34 34 0 0 0 86 60 M34 60 A34 34 0 0 1 86 60 M34 60 A34 34 0 1 0 86 60 M34 60 A34 34 0 1 1 86 60"/>
+  <path fill="none" stroke="#ffd257" stroke-width="5" d="M34 60 A34 34 0 0 1 86 60"/>
+  <g fill="#f4e9d8"><circle cx="34" cy="60" r="4"/><circle cx="86" cy="60" r="4"/></g>
 </svg>""" }] } },
-    { label = "A34 34 0 1 0 86 40", stage = { class = "stage", children = [{ svg = """
+    { label = "A34 34 0 1 0 86 60", stage = { class = "stage", children = [{ svg = """
 <svg class="card" viewBox="0 0 120 120">
-  <path fill="none" stroke="#6b7482" stroke-width="1.5" stroke-dasharray="4 3" d="M34 40 A34 34 0 0 0 86 40 M34 40 A34 34 0 0 1 86 40 M34 40 A34 34 0 1 0 86 40 M34 40 A34 34 0 1 1 86 40"/>
-  <path fill="none" stroke="#ffd257" stroke-width="5" d="M34 40 A34 34 0 1 0 86 40"/>
-  <g fill="#f4e9d8"><circle cx="34" cy="40" r="4"/><circle cx="86" cy="40" r="4"/></g>
+  <path fill="none" stroke="#6b7482" stroke-width="1.5" stroke-dasharray="4 3" d="M34 60 A34 34 0 0 0 86 60 M34 60 A34 34 0 0 1 86 60 M34 60 A34 34 0 1 0 86 60 M34 60 A34 34 0 1 1 86 60"/>
+  <path fill="none" stroke="#ffd257" stroke-width="5" d="M34 60 A34 34 0 1 0 86 60"/>
+  <g fill="#f4e9d8"><circle cx="34" cy="60" r="4"/><circle cx="86" cy="60" r="4"/></g>
 </svg>""" }] } },
-    { label = "A34 34 0 1 1 86 40", stage = { class = "stage", children = [{ svg = """
+    { label = "A34 34 0 1 1 86 60", stage = { class = "stage", children = [{ svg = """
 <svg class="card" viewBox="0 0 120 120">
-  <path fill="none" stroke="#6b7482" stroke-width="1.5" stroke-dasharray="4 3" d="M34 40 A34 34 0 0 0 86 40 M34 40 A34 34 0 0 1 86 40 M34 40 A34 34 0 1 0 86 40 M34 40 A34 34 0 1 1 86 40"/>
-  <path fill="none" stroke="#ffd257" stroke-width="5" d="M34 40 A34 34 0 1 1 86 40"/>
-  <g fill="#f4e9d8"><circle cx="34" cy="40" r="4"/><circle cx="86" cy="40" r="4"/></g>
+  <path fill="none" stroke="#6b7482" stroke-width="1.5" stroke-dasharray="4 3" d="M34 60 A34 34 0 0 0 86 60 M34 60 A34 34 0 0 1 86 60 M34 60 A34 34 0 1 0 86 60 M34 60 A34 34 0 1 1 86 60"/>
+  <path fill="none" stroke="#ffd257" stroke-width="5" d="M34 60 A34 34 0 1 1 86 60"/>
+  <g fill="#f4e9d8"><circle cx="34" cy="60" r="4"/><circle cx="86" cy="60" r="4"/></g>
 </svg>""" }] } },
 ]
 
