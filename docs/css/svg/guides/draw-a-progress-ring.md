@@ -340,6 +340,6 @@ the whole glow show.
 
 - [Stroke-dasharray and stroke-dashoffset](../reference/fill-and-stroke.md#stroke-dasharray) have every way to dash a line,
   and pictures of what each number does.
-- [Animate the drawing](../introduction/06-animate-it.md) makes bubbles rise and a heart beat, which would suit this bottle.
+- [Animate the drawing](../introduction/09-animate-it.md) makes bubbles rise and a heart beat, which would suit this bottle.
 - [SVG in Java](../reference/java.md) builds, changes and measures shapes in code.
 - [Transitions](../../reference/motion/transitions.md) explains how to choose a different time or speed for the ring.

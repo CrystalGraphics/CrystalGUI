@@ -1,0 +1,105 @@
+# The pictures in docs/css/svg/introduction/09-animate-it.md, in order.
+#   python tools/studio/studio.py take css/svg/introduction/09-animate-it
+#
+# The bubbles repeat every 2 s, the liquid every 3 s (1.5 s while it snaps) and the heart every 1.2 s, so 6 s loops.
+# `finished` is also the picture that opens page 1.
+
+page = "docs/css/svg/introduction/09-animate-it.md"
+images = "images/css/svg/introduction/09-animate-it"
+examples = ["css/svg/introduction/09-animate-it"]
+
+[lesson]
+mod = "examples/css/svg/introduction/09-animate-it"
+after = "examples/css/svg/introduction/08-put-it-on-your-page"
+answers = "examples/css/svg/introduction/try-it-yourself/09-animate-it"
+sheet = "src/main/resources/assets/wolfquest/ui/styles/quest.css"
+last = true
+
+[defaults]
+app = "wolfquest:quest"
+sheet = "wolfquest:quest"
+window = [120, 60, 480, 360]
+crop = "window"
+around = 28
+
+[[picture]]
+name = "finished"
+step = 7
+scale = 3
+moving = true
+clip = { seconds = 6.0, fps = 30, start = [["point", "window", 60, 346]], later = [
+    [0.8, ["glide", ".bottom", 40, 104, 0.5]],
+    [4.2, ["glide", "window", 60, 346, 0.5]],
+] }
+
+[[picture]]
+name = "rise"
+step = 1
+crop = ".item"
+around = 20
+scale = 4
+moving = true
+clip = { seconds = 2.0, fps = 30, start = [] }
+
+[[picture]]
+name = "fade"
+step = 2
+crop = ".item"
+around = 20
+scale = 4
+moving = true
+clip = { seconds = 2.0, fps = 30, start = [] }
+
+[[picture]]
+name = "fizz"
+step = 3
+crop = ".item"
+around = 20
+scale = 4
+moving = true
+clip = { seconds = 2.0, fps = 30, start = [] }
+
+[[picture]]
+name = "snap"
+step = 4
+crop = ".item"
+around = 20
+scale = 4
+moving = true
+clip = { seconds = 6.0, fps = 30, start = [] }
+
+[[picture]]
+name = "slosh"
+step = 5
+crop = ".item"
+around = 20
+scale = 4
+moving = true
+clip = { seconds = 6.0, fps = 30, start = [] }
+
+[[picture]]
+name = "heart-jumps"
+step = 6
+crop = ".item"
+around = 20
+scale = 4
+moving = true
+clip = { seconds = 6.0, fps = 30, start = [] }
+
+[[picture]]
+name = "heart-beats"
+step = 7
+crop = ".item"
+around = 20
+scale = 4
+moving = true
+clip = { seconds = 6.0, fps = 30, start = [] }
+
+[[picture]]
+name = "answer-twinkle"
+answer = true
+crop = ".item"
+around = 20
+scale = 4
+moving = true
+clip = { seconds = 6.0, fps = 30, start = [["point", ".item", 74, 84]] }

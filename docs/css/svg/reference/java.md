@@ -22,9 +22,33 @@ it as a picture. That needs no Java at all.
 
 ## Make an SvgElement
 
-There are two ways, and you can mix them. The potion is read from text, and the target is built shape by shape:
+You can read a whole drawing, or build it shape by shape, and you can mix the two. Here, the potion is read from text, and the
+target is built:
 
 <p><img src="../../../../images/css/svg/reference/java/two-ways.webp" alt="Two drawings: a cream bottle with purple liquid in it, and a red and cream target with three rings" width="800"></p>
+
+### Read it from a file
+
+Give `SvgElement` the file's address, as you'd write it in `url()`:
+
+```java
+import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.widget.svg.SvgElement;
+
+public class LanternPage extends UIElement {
+    public LanternPage() {
+        SvgElement lantern = new SvgElement("mymod:textures/gui/lantern.svg");
+        lantern.addClass("lantern");
+        append(lantern);
+    }
+}
+```
+
+Your stylesheet and your Java can now reach every shape in the file. If there's no such file, or it isn't an SVG, the drawing is
+empty, and the log says which file it was. If nothing has to reach inside, a [background or a UIImage](files.md#use-a-file) costs
+less.
+
+---
 
 ### Read it from text
 
@@ -51,9 +75,6 @@ public class PotionPage extends UIElement {
 
 `find("liquid")` gives you the shape with that `id`, so you can change it later. If the text isn't an SVG, `parse` gives you
 `null`, and the log says what's wrong with it.
-
-To read a file from your mod, give `parse` the file's text:
-`SvgElement.parse(CgIO.loadSource("mymod:textures/gui/lantern.svg"))`. `CgIO` is in `com.crystalgraphics.util.io`.
 
 ---
 

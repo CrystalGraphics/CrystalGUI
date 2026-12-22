@@ -24,8 +24,8 @@ goes and how big it is. There are seven shapes, and everything you draw is made 
 | `polyline` | several straight lines, joined end to end | its corners: `points="20,90 60,30 100,90"` |
 | `polygon` | the same, but the last corner is joined back to the first | its corners, the same way |
 
-**New to SVG?** [Lesson 1 of *Introduction to SVG*](../introduction/01-introduction-to-svg.md) explains how a drawing is
-written, and puts one in your game. This page is for looking up a shape once you know that.
+**New to SVG?** [Introduction to SVG](../introduction/01-introduction-to-svg.md) explains how a drawing is written, and its
+lessons draw a whole one in your game. This page is for looking up a shape once you know that.
 
 ---
 

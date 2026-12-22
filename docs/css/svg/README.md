@@ -57,22 +57,30 @@ CSS takes a picture.
 
 ## Start here
 
-**New to SVG?** These six lessons draw the potion in the picture above, from an empty sheet of paper to a bottle that
-bubbles. They carry on from the quest panel in [Introduction to CSS](../introduction/01-introduction-to-css.md), so do that
-first. Each lesson needs the one before it:
+**New to SVG?** These nine pages draw the potion in the picture above, one line at a time, from an empty sheet of paper to
+a bottle that bubbles. You don't need to know any HTML or XML. They carry on from the quest panel in
+[Introduction to CSS](../introduction/01-introduction-to-css.md), so do that first. Each one needs the one before it:
 
 <table>
 <tr>
-<td width="50%" valign="top"><b><a href="introduction/01-introduction-to-svg.md">1. Introduction to SVG</a></b><br>What an SVG is, a drawing board to try it on, and your first circle.<br><br><a href="introduction/01-introduction-to-svg.md"><img src="../../../images/css/svg/introduction/01-introduction-to-svg/circle-map.webp" alt="A purple circle on a numbered grid, with its middle and its radius marked"></a></td>
-<td width="50%" valign="top"><b><a href="introduction/02-simple-shapes.md">2. Simple shapes</a></b><br>Bubbles, a glass neck and a cork, and which shape goes in front.<br><br><a href="introduction/02-simple-shapes.md"><img src="../../../images/css/svg/introduction/02-simple-shapes/shine.webp" alt="A flat bottle made of circles, rectangles and a line"></a></td>
+<td width="50%" valign="top"><b><a href="introduction/01-introduction-to-svg.md">1. Introduction to SVG</a></b><br>What an SVG is, and how to read one, even if you've never seen anything like it.<br><br><a href="introduction/01-introduction-to-svg.md"><img src="../../../images/css/svg/introduction/01-introduction-to-svg/circle-map.webp" alt="A purple circle on squared paper, with the numbers that say where it is"></a></td>
+<td width="50%" valign="top"><b><a href="introduction/02-your-first-circle.md">2. Your first circle</a></b><br>A drawing board in the game, one circle, and what each of its numbers does.<br><br><a href="introduction/02-your-first-circle.md"><img src="../../../images/css/svg/introduction/02-your-first-circle/moved-down.webp" alt="The drawing board with one purple circle on it"></a></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><b><a href="introduction/03-paths.md">3. Paths</a></b><br>A sparkle, the glass, the liquid and a heart: any outline you can think of.<br><br><a href="introduction/03-paths.md"><img src="../../../images/css/svg/introduction/03-paths/heart.webp" alt="The bottle with a wave of liquid, a heart and a sparkle"></a></td>
-<td width="50%" valign="top"><b><a href="introduction/04-colours-and-gradients.md">4. Colours and gradients</a></b><br>Glass you can see through, shaded liquid and a glow.<br><br><a href="introduction/04-colours-and-gradients.md"><img src="../../../images/css/svg/introduction/04-colours-and-gradients/glow.webp" alt="The same bottle with shading and a purple glow"></a></td>
+<td width="50%" valign="top"><b><a href="introduction/03-simple-shapes.md">3. Simple shapes</a></b><br>Bubbles, a neck and a cork, and which shape goes in front.<br><br><a href="introduction/03-simple-shapes.md"><img src="../../../images/css/svg/introduction/03-simple-shapes/shine.webp" alt="A flat bottle made of circles, rectangles and a line"></a></td>
+<td width="50%" valign="top"><b><a href="introduction/04-straight-lines.md">4. Straight lines</a></b><br>A pen that goes from corner to corner, and a gold sparkle.<br><br><a href="introduction/04-straight-lines.md"><img src="../../../images/css/svg/introduction/04-straight-lines/sparkle.webp" alt="The bottle with a gold star beside it"></a></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><b><a href="introduction/05-put-it-on-your-page.md">5. Put it on your page</a></b><br>Your stylesheet lights the potion up when a player points at it.<br><br><a href="introduction/05-put-it-on-your-page.md"><img src="../../../images/css/svg/introduction/05-put-it-on-your-page/smooth.webp" alt="The potion lights up as the pointer reaches it"></a></td>
-<td width="50%" valign="top"><b><a href="introduction/06-animate-it.md">6. Animate it</a></b><br>Bubbles rise, the liquid rocks and the heart beats.<br><br><a href="introduction/06-animate-it.md"><img src="../../../images/css/svg/introduction/06-animate-it/heart-beats.webp" alt="The potion with rising bubbles, rocking liquid and a beating heart"></a></td>
+<td width="50%" valign="top"><b><a href="introduction/05-curves.md">5. Curves</a></b><br>A magnet that bends a line, a wave, and a heart.<br><br><a href="introduction/05-curves.md"><img src="../../../images/css/svg/introduction/05-curves/heart-moved.webp" alt="The bottle with a wave across it and a heart in the middle"></a></td>
+<td width="50%" valign="top"><b><a href="introduction/06-round-lines.md">6. Round lines</a></b><br>The glass, drawn with one line, and the potion poured into it.<br><br><a href="introduction/06-round-lines.md"><img src="../../../images/css/svg/introduction/06-round-lines/liquid.webp" alt="A see-through glass bottle with purple liquid and a heart in it"></a></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><b><a href="introduction/07-colours-and-gradients.md">7. Colours and gradients</a></b><br>Glass you can see through, shaded liquid and a glow.<br><br><a href="introduction/07-colours-and-gradients.md"><img src="../../../images/css/svg/introduction/07-colours-and-gradients/glow.webp" alt="The same bottle with shading and a purple glow"></a></td>
+<td width="50%" valign="top"><b><a href="introduction/08-put-it-on-your-page.md">8. Put it on your page</a></b><br>Your stylesheet lights the potion up when a player points at it.<br><br><a href="introduction/08-put-it-on-your-page.md"><img src="../../../images/css/svg/introduction/08-put-it-on-your-page/smooth.webp" alt="The potion lights up as the pointer reaches it"></a></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><b><a href="introduction/09-animate-it.md">9. Animate it</a></b><br>Bubbles rise, the liquid rocks and the heart beats.<br><br><a href="introduction/09-animate-it.md"><img src="../../../images/css/svg/introduction/09-animate-it/heart-beats.webp" alt="The potion with rising bubbles, rocking liquid and a beating heart"></a></td>
+<td></td>
 </tr>
 </table>
 

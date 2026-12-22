@@ -1,0 +1,34 @@
+{
+ "answer-crescent": {
+  "inputs": "d6c813aad544f8a5",
+  "file": "dab8cfa72070103a"
+ },
+ "arc-routes": {
+  "inputs": "0af26c0719d2c8c8",
+  "file": "3d866089b972ef3d"
+ },
+ "glass": {
+  "inputs": "80e83dd988ae6958",
+  "file": "7a7af090dd8915ad"
+ },
+ "liquid": {
+  "inputs": "38967630bc31b8dd",
+  "file": "4a032fddde92b771"
+ },
+ "liquid-outline": {
+  "inputs": "821bd214d982bffe",
+  "file": "e0aebec5015de659"
+ },
+ "neck-lines": {
+  "inputs": "2ffa6878376e60a0",
+  "file": "fed2ed680a739a80"
+ },
+ "ring": {
+  "inputs": "e61f878ca832a09a",
+  "file": "1a2baae354d23544"
+ },
+ "short-way": {
+  "inputs": "59f57bc4010fc7bb",
+  "file": "a747abe6e110f539"
+ }
+}

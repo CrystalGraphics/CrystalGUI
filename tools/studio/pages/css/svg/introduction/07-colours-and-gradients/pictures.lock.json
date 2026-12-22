@@ -1,0 +1,54 @@
+{
+ "answer-star": {
+  "inputs": "2892b958ddc3fcd8",
+  "file": "ce964239c349c67f"
+ },
+ "bubbles": {
+  "inputs": "7fd579d644593b2a",
+  "file": "28282fad967d0b61"
+ },
+ "colours": {
+  "inputs": "5c0f28cc37f2246d",
+  "file": "6f768d41a5050da6"
+ },
+ "dark-edge": {
+  "inputs": "854c8e79be11e55d",
+  "file": "3565269bf98ebdeb"
+ },
+ "directions": {
+  "inputs": "4781a56ef162a85a",
+  "file": "5125175b7e6655e9"
+ },
+ "disc": {
+  "inputs": "5d92ce1fb4d93bd7",
+  "file": "5056358309a2c582"
+ },
+ "glow": {
+  "inputs": "35dad6496137fea5",
+  "file": "22d0dd46b4cd22cd"
+ },
+ "glow-edge": {
+  "inputs": "4178e551215fbbe6",
+  "file": "f301d13e2f29ee95"
+ },
+ "liquid": {
+  "inputs": "787406222cec5b18",
+  "file": "1437c31f4c91cbe7"
+ },
+ "mist": {
+  "inputs": "a7870ebf2128f748",
+  "file": "68f00e81f5db514f"
+ },
+ "own-colour": {
+  "inputs": "eb5c0a013c64c18c",
+  "file": "b29df0f6910dedd1"
+ },
+ "shaded": {
+  "inputs": "924fe11edfa99a10",
+  "file": "9f88ba400807bd93"
+ },
+ "sideways": {
+  "inputs": "c587b528c483ecfd",
+  "file": "37deab335cc40957"
+ }
+}
