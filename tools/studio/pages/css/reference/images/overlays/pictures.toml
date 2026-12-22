@@ -153,8 +153,8 @@ css = """
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
 panel = [
     { css = "color: gold;\noverlay: shape(\"checkmark\");" },
-    { css = "color: gold;\noverlay:\n  icon(\"crystalgui:trash\");" },
-    { css = "color: gold;\noverlay:\n  icon(\"crystalgui:trash\",\n    skyblue);" },
+    { css = "color: gold;\noverlay:\n  icon(\"crystalgui:actions/delete\");" },
+    { css = "color: gold;\noverlay:\n  icon(\"crystalgui:actions/delete\",\n    skyblue);" },
     { css = "color: gold;\noverlay:\n  shape(\"checkmark\"),\n  image(\"mymod:textures/gui/badge.png\");" },
 ]
 

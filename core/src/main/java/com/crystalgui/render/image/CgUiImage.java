@@ -20,7 +20,7 @@ import com.crystalgui.render.texture.asset.FileIconTheme;
  *
  * <pre>{@code
  * element.generalStyle(g -> g.background(CgUiImage.color(0xFF203040)));
- * element.generalStyle(g -> g.overlay(CgUiImage.icon("crystalgui:folder")));        // follows the theme's variant
+ * element.generalStyle(g -> g.overlay(CgUiImage.icon("crystalgui:files/folder")));        // follows the theme's variant
  * element.generalStyle(g -> g.background(CgUiImage.painted(new HueRing(hue))));    // drawn by hand
  * CgUiImage parsed = ImageValue.parse("linear-gradient(to right, #000, #FFF)");
  * String css = parsed.css();                                                       // the same text back

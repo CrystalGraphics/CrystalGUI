@@ -98,4 +98,5 @@ diffview {
 .editor-diff-chevron {
     z-index: 6;
     background: icon("crystalgui:actions/move-right");
+    color: var(--fg-secondary);
 }

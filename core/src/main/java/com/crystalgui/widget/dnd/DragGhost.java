@@ -20,7 +20,7 @@ import dev.vfyjxf.taffy.style.TaffyPosition;
  * shell over a window's client. Styled through {@code .drag-ghost} and its parts.
  *
  * <pre>{@code
- * ghost.apply(DragPreview.of("crystalgui:folder", "Problems").styled("row-ghost"));
+ * ghost.apply(DragPreview.of("crystalgui:files/folder", "Problems").styled("row-ghost"));
  * }</pre>
  *
  * <ul>

@@ -673,7 +673,7 @@ Every shipped kind splits:
 
 ```java
 workbench.newDocuments().contribute(workbench.owner(), NewDocumentKind.of("mymod:notes", "Notes")
-        .icon("crystalgui:file-text")
+        .icon("crystalgui:files/text")
         .suffix(".notes")
         .where(NewDocumentContext::outsideSourceRoots)
         .template(target -> "# " + target.typeName() + "\n"));
@@ -768,7 +768,7 @@ it, no taskbar entry), torn-out editors are peers. Without it they open on the w
 
   ```java
   Drag.startWithPayload(row, x, y, payload, listener)
-          .preview(DragPreview.of("crystalgui:folder", "Problems").styled("row-ghost"));
+          .preview(DragPreview.of("crystalgui:files/folder", "Problems").styled("row-ghost"));
   ```
 
   The drag owns the ghost and the host draws it: the shell while the document is a window's client, else

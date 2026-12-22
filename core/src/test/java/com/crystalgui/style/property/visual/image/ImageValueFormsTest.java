@@ -175,13 +175,13 @@ public class ImageValueFormsTest {
 
     @Test
     public void iconsResolveAndAMissingOneFails() {
-        assertTrue(ImageValue.parse("icon(\"crystalgui:folder\")") instanceof CgUiImage.Icon);
-        assertTrue("the namespace is optional", ImageValue.parse("icon(\"folder\")") instanceof CgUiImage.Icon);
-        assertTrue(ImageValue.parse("icon(\"crystalgui:folder\", monochrome, #FF0000)") instanceof CgUiImage.Icon);
+        assertTrue(ImageValue.parse("icon(\"crystalgui:files/folder\")") instanceof CgUiImage.Icon);
+        assertTrue("the namespace is optional", ImageValue.parse("icon(\"files/folder\")") instanceof CgUiImage.Icon);
+        assertTrue(ImageValue.parse("icon(\"crystalgui:files/folder\", monochrome, #FF0000)") instanceof CgUiImage.Icon);
         assertNull(ImageValue.parse("icon(\"crystalgui:no-such-icon\")"));
         assertNull(ImageValue.parse("icon()"));
         assertNull(ImageValue.parse("icon(\"\")"));
-        assertNull("an unknown trailing argument fails", ImageValue.parse("icon(\"crystalgui:folder\", wibble)"));
+        assertNull("an unknown trailing argument fails", ImageValue.parse("icon(\"crystalgui:files/folder\", wibble)"));
     }
 
     @Test
@@ -235,7 +235,7 @@ public class ImageValueFormsTest {
         assertTrue("an .svg tiles as a file", vector instanceof CgUiImage.Tiled);
         assertEquals(vector, ImageValue.parse(vector.css()));
         for (String bad : new String[]{"pattern(image(\"a.png\", \"0 0 8 8\"))", "pattern(image(\"a.png\", #ff0000))",
-                "pattern(linear-gradient(red, blue))", "pattern(icon(\"crystalgui:folder\"))", "pattern(url(a.png), 0)", "pattern(url(a.png), 50%)"}) {
+                "pattern(linear-gradient(red, blue))", "pattern(icon(\"crystalgui:files/folder\"))", "pattern(url(a.png), 0)", "pattern(url(a.png), 50%)"}) {
             assertNull(bad, ImageValue.parse(bad));
         }
     }

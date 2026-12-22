@@ -609,7 +609,7 @@ css = """
 name = "icon"
 panel = [{ css = """
 background-image:
-  icon("crystalgui:trash");""" }, { css = """
+  icon("crystalgui:actions/delete");""" }, { css = """
 background-image:
   icon("mymod:potion");""" }, { css = """
 background-image:

@@ -283,7 +283,7 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
         // HIDE_ON_CLOSE, so one window in the scene demonstrates the other half of the policy: its
         // close button minimises rather than destroys.
         welcome.setPolicy(WindowPolicy.HIDE_ON_CLOSE).setKey("desktop:welcome");
-        welcome.setIcon("crystalgui:package");
+        welcome.setIcon("crystalgui:symbols/package");
         welcome.moveTo(48, 48).resizeTo(500, 420);
         welcome.content().append(paragraph(
                 "CrystalOS — geometry, chrome, stacking.",
@@ -323,7 +323,7 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
         // A KEY IS WHAT A RECORD CAN NAME A WINDOW BY; without one a window is anonymous and comes back
         // at its default place every run.
         inspector.setKey("desktop:geometry");
-        inspector.setIcon("crystalgui:code");
+        inspector.setIcon("crystalgui:files/any");
         inspector.moveTo(300, 500).resizeTo(600, 300);
         readout = new UIText("");
         inspector.content().append(readout);
@@ -2415,7 +2415,7 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
     private void spawnCascadedWindow() {
         spawned++;
         WindowFrame window = desktop.addWindow(new WindowFrame("Window " + spawned));
-        window.setIcon("crystalgui:file-text");
+        window.setIcon("crystalgui:files/text");
         window.resizeTo(400, 240);
         window.content().append(new UIText("Cascaded, not placed."));
         window.content().append(focusRow("One", "Two"));

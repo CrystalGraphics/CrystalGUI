@@ -189,8 +189,8 @@ public class DockTabPresentationTest extends UiDocumentTestBase {
         assertEquals("File", bare.titleOf(new DockPanelRef(FILE_TYPE)));
 
         // An explicit ICON is the panel naming its own, and is read when no provider answers.
-        assertEquals("crystalgui:folder",
-                bare.iconOf(new DockPanelRef(FILE_TYPE).withState(DockPanelRef.ICON, "crystalgui:folder")));
+        assertEquals("crystalgui:files/folder",
+                bare.iconOf(new DockPanelRef(FILE_TYPE).withState(DockPanelRef.ICON, "crystalgui:files/folder")));
     }
 
     // ── The close affordance, at the DOCK level ───────────────────────────────────

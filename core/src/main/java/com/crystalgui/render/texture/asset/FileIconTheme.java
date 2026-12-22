@@ -28,12 +28,12 @@ import javax.annotation.Nullable;
  *
  * <pre>{@code
  * {
- *   "file": "crystalgui:file-text",
- *   "folder": "crystalgui:folder",
- *   "folderExpanded": "crystalgui:folder",
- *   "fileExtensions": { "java": "crystalgui:code", "png": "crystalgui:image" },
- *   "fileNames":      { "package.json": "crystalgui:package" },
- *   "folderNames":    { "src": "crystalgui:folder" }
+ *   "file": "crystalgui:files/text",
+ *   "folder": "crystalgui:files/folder",
+ *   "folderExpanded": "crystalgui:files/folder",
+ *   "fileExtensions": { "java": "crystalgui:files/any", "png": "crystalgui:files/image" },
+ *   "fileNames":      { "package.json": "crystalgui:symbols/package" },
+ *   "folderNames":    { "src": "crystalgui:files/folder" }
  * }
  * }</pre>
  *

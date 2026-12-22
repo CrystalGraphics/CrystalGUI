@@ -29,7 +29,7 @@ public final class CgSvgCanvasScene implements InteractiveSceneLifecycle {
             "javascript_dark", "json", "json_dark", "manifest", "manifest_dark", "markdown", "markdown_dark",
             "python", "python_dark", "shader", "text", "typescript", "typescript_dark", "xhtml", "xhtml_dark",
             "xml", "xml_dark", "yaml", "yaml_dark"};
-    private static final String[] CHROME = {"folder", "file-text", "image", "code", "package",
+    private static final String[] CHROME = {"files/folder", "files/text", "files/image", "files/any", "symbols/package",
             "actions/search", "apps/crystal-editor"};
 
     /** The strip: {@code cgui-svg-icon}'s, so the two captures crop alike. */

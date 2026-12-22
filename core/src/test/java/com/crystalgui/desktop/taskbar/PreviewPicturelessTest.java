@@ -83,7 +83,7 @@ public class PreviewPicturelessTest extends UiDocumentTestBase {
         // whole test. The previews being tested here are unaffected: they animate on hover, not on open.
         // @see TaskbarEntryMotion
         Desktop.setAnimationsEnabled(false);
-        WindowFrame frame = Desktop.of(document).addWindow(new WindowFrame(title).setIcon("crystalgui:code"));
+        WindowFrame frame = Desktop.of(document).addWindow(new WindowFrame(title).setIcon("crystalgui:files/any"));
         Desktop.setAnimationsEnabled(true);
         frame.resizeTo(width, height).moveTo(10, 10);
         frame();

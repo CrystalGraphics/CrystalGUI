@@ -1,7 +1,5 @@
-<!-- Drawn for CrystalGUI to Feather's geometry and stroke conventions, not copied from any icon set.
-     Filled rather than stroked: a stop control reads as a solid block everywhere, and an outlined square
-     at 16px is indistinguishable from a checkbox. -->
-<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="none"
-     xmlns="http://www.w3.org/2000/svg">
-  <rect x="6" y="6" width="12" height="12" rx="1.5"/>
+<!-- Copyright 2000-2023 JetBrains s.r.o. and contributors. Use of this source code is governed by the Apache 2.0 license. -->
+<!-- Changed for CrystalGUI: it follows color. -->
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect x="2.5" y="2.5" width="11" height="11" rx="1.5" fill="currentColor" fill-opacity="0.15" stroke="currentColor"/>
 </svg>

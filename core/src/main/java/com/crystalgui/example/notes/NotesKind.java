@@ -35,7 +35,7 @@ public final class NotesKind implements WorkbenchExtension {
      */
     public static final DocumentKind KIND = DocumentKind.of(ID, "Notes")
             .files(DocumentKind.FilePatterns.extension("notes"))
-            .icon("crystalgui:file-text")
+            .icon("crystalgui:files/text")
             .model((resource, bytes) -> NotesModel.decode(bytes))
             .editor(NotesView::new);
 
