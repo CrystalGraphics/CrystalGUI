@@ -5,8 +5,6 @@ import java.util.function.Consumer;
 
 import javax.annotation.Nullable;
 
-import com.crystalgraphics.easing.CgEasing;
-import com.crystalgraphics.easing.CgEasings;
 import com.crystalgui.desktop.manager.WindowManager;
 import com.crystalgui.desktop.motion.WindowAnimator;
 import com.crystalgui.desktop.window.SnapZones;
@@ -36,11 +34,6 @@ public final class SnapPreview {
 
     /** What the desktop's sheet addresses it by. */
     public static final String CLASS = "__snap-preview__";
-
-    /** Short: it answers a question the hand is still asking. */
-    private static final double MS = 150;
-    /** {@code OUT_QUAD}: a preview crosses much of the work area, and expo would cover a quarter of it in one frame. */
-    private static final CgEasing EASING = CgEasings.OUT_QUAD;
 
     private final UIElement layer;
     private final WindowManager manager;
@@ -135,7 +128,8 @@ public final class SnapPreview {
         }
         // The rect lands inline at once; the animation plays over it from where the preview was
         apply(to);
-        Animation next = preview.animate(Arrays.asList(rect(0, from), rect(1, to)), EffectTiming.of(MS).easing(EASING));
+        Animation next = preview.animate(Arrays.asList(rect(0, from), rect(1, to)), 
+                EffectTiming.of(preview, "--motion-move-fast", "150ms ease-out"));
         motion = next;
         next.finished().thenRun(() -> {
             if (motion != next) return;

@@ -4,8 +4,6 @@ import com.crystalgui.core.signal.Connection;
 import com.crystalgui.desktop.Desktop;
 import com.crystalgui.desktop.taskbar.Taskbar;
 import com.crystalgui.desktop.window.WindowFrame;
-import com.crystalgraphics.easing.CgEasing;
-import com.crystalgraphics.easing.CgEasings;
 import com.crystalgui.style.animation.Animation;
 import com.crystalgui.style.animation.EffectTiming;
 import com.crystalgui.style.animation.Keyframe;
@@ -46,11 +44,6 @@ public final class WindowAnimator {
     private static final float MINIMIZE_REACH = 0.55f;
     /** How small a minimise ends up when there is no taskbar button to aim at. @see #aimAtTaskbar */
     private static final float MINIMIZE_FALLBACK_SCALE = 0.02f;
-
-    /** {@code WINDOW_ANIMATION_TIME} (250ms): a window changing shape. @see #playShrink */
-    private static final long SIZE_NANOS = 250L * 1_000_000L;
-    /** {@code EASE_OUT_QUAD}. */
-    private static final CgEasing MOVING = CgEasings.OUT_QUAD;
 
     /**
      * Whether window animations play at all. @see Desktop#setAnimationsEnabled
@@ -251,12 +244,18 @@ public final class WindowAnimator {
         Animation started = frame.animate(Arrays.asList(
                         Keyframe.at(0).set("width", fromWidth + "px").set("height", fromHeight + "px"),
                         Keyframe.at(1).set("width", toWidth + "px").set("height", toHeight + "px")),
-                EffectTiming.of(SIZE_NANOS / 1e6).easing(MOVING));
+                reshapeTiming());
         shrinking = started;
         started.finished().thenRun(() -> {
             if (shrinking == started) shrinking = null;
         });
         return true;
+    }
+
+    /** As {@code ua/desktop.css} times a maximise, whose undoing this is. */
+    private EffectTiming reshapeTiming() {
+        EffectTiming curve = EffectTiming.of(frame, "--window-maximise-easing", "cubic-bezier(0.25, 0.46, 0.45, 0.94)");
+        return EffectTiming.of(frame, "--window-maximise-time", "250ms").easing(curve.easing());
     }
 
     /**

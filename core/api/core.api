@@ -11310,11 +11310,13 @@ com/crystalgui/style/animation/CompositorAnimation
   access public,final
   extends java/lang/Object
   field public,static,final COMPOSITABLE [Lcom/crystalgui/style/property/StyleProperty;
+  method public catchUp ()V
   method public isFinished (J)Z
   method public movesOpacity ()Z
   method public movesTransform ()Z
   method public opacityAt (J)F
   method public pending ()Z
+  method public skip (JJ)V
   method public startAt (J)V
   method public startNanos ()J
   method public target ()Lcom/crystalgui/style/Styleable;
@@ -11392,6 +11394,7 @@ com/crystalgui/style/animation/EffectTiming
   method public,final toString ()Ljava/lang/String;
   method public,static auto ()Lcom/crystalgui/style/animation/EffectTiming;
   method public,static of (D)Lcom/crystalgui/style/animation/EffectTiming;
+  method public,static of (Lcom/crystalgui/ui/dom/UIElement;Ljava/lang/String;Ljava/lang/String;)Lcom/crystalgui/style/animation/EffectTiming;
   method public,static spring (Lcom/crystalgraphics/easing/CgSpringEasing;)Lcom/crystalgui/style/animation/EffectTiming;
 com/crystalgui/style/animation/EffectTiming$Direction
   access public,final,enum

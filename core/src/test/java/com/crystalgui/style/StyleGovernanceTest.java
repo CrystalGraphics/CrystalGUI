@@ -6,6 +6,7 @@ import com.crystalgui.style.sheet.FontFaces;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.style.sheet.syntax.CssSyntax;
 import com.crystalgui.style.sheet.StyleSheetRegistry;
+import com.crystalgui.style.transition.TransitionSpec;
 import com.crystalgui.text.lang.SymbolKind;
 
 import org.junit.Test;
@@ -31,6 +32,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
@@ -311,6 +313,97 @@ public class StyleGovernanceTest {
 
     // ── rule 3: naming lint ─────────────────────────────────────────────────────────────────────
 
+    // ── motion: a theme decides how things move ─────────────────────────────────────────────────
+
+    /** The motion roles: base.css may derive into these as into the system vocabulary, and holds their values. */
+    private static final Set<String> MOTION_ROLES = Set.of(
+            "motion-fade-fast", "motion-fade", "motion-fade-slow",
+            "motion-move-fast", "motion-move", "motion-move-slow", "motion-leave");
+
+    /** Rules that keep times of their own: sequences timed against themselves, loops, and what a role cannot say. */
+    private static final Set<String> OWN_TIMES = Set.of(
+            "view-transition-group",                                    // the page's to set, as on the web
+            "window:state(fading-in)", "window:state(fading-out)",      // timed to the loading mark's growth
+            "window:state(restoring)",                                  // its fade lands before the window does
+            "taskbar:state(entering)", "taskbar:state(entering) .__edge__", "taskbar:state(entering) .__rising__",
+            "taskbar:state(leaving-screen)", "taskbar:state(leaving-screen) .__edge__",
+            "taskbar:state(leaving-screen) .__rising__",
+            "taskbar .__entry__.__attention__",
+            ".__loading-mark__.__growing-in__", ".__loading-cover__:state(leaving)",
+            ".__loading-cover__:state(leaving) > .__loading-mark__",
+            "taskbar > .__window-preview__", ".__preview-row__",        // WinUI's 83 ms flyout close
+            "taskbar > .__window-preview__:state(closing)", ".__preview-row__:state(closing)",
+            "sceneview::part(cycle)", ".__lab-shapes__");
+
+    private static final Pattern TIME = Pattern.compile("(?<![\\w.-])\\d*\\.?\\d+m?s\\b");
+
+    @Test
+    public void whatMovesTakesItsTimeFromTheTheme() {
+        List<String> offences = new ArrayList<>();
+        for (String sheet : STRUCTURE_SHEETS) {
+            for (CssSyntax.Rule rule : CssSyntax.rules(load(STYLES + sheet))) {
+                if (rule.selectors().stream().allMatch(s -> OWN_TIMES.contains(s.text()))) continue;
+                for (CssSyntax.Declaration each : rule.declarations()) {
+                    if (!each.name().startsWith("transition") && !each.name().startsWith("animation")) continue;
+                    for (String item : CssParsingUtil.splitTopLevelCommas(each.value())) {
+                        // Beside a motion variable, a time is its delay
+                        if (!item.contains("var(--") && TIME.matcher(item).find()) {
+                            offences.add(sheet + ": " + rule.selectors() + " " + each.name() + ": " + item.trim());
+                        }
+                    }
+                }
+            }
+        }
+        assertTrue("a time of a sheet's own: take a --motion-* role, or name the rule in OWN_TIMES:" + NL
+                + String.join(NL, offences), offences.isEmpty());
+    }
+
+    /** Past its end a colour or an opacity clamps, which reads as a flicker. */
+    @Test
+    public void aFadeNeverOvershoots() {
+        Map<String, String> base = definitionsOf(load(THEMES + "base.css"));
+        for (String role : MOTION_ROLES) {
+            String motion = base.get("--" + role);
+            assertNotNull("base.css has no --" + role, motion);
+            TransitionSpec read = TransitionSpec.parse(motion).get(0);
+            assertTrue("--" + role + " has no time: " + motion, read.durationNanos() > 0);
+            if (!role.startsWith("motion-fade")) continue;
+            for (int i = 0; i <= 100; i++) {
+                double at = read.easing().ease(i / 100.0);
+                assertTrue("--" + role + " overshoots: " + motion, at >= -1e-6 && at <= 1 + 1e-6);
+            }
+        }
+    }
+
+    /** A document with no theme moves as the shipped themes do. */
+    @Test
+    public void aMotionFallsBackToWhatBaseSays() {
+        Map<String, String> base = definitionsOf(load(THEMES + "base.css"));
+        List<String> offences = new ArrayList<>();
+        List<String> sheets = new ArrayList<>(STRUCTURE_SHEETS);
+        sheets.add("ore.css");
+        int uses = 0;
+        for (String sheet : sheets) {
+            String css = stripComments(load(STYLES + sheet));
+            Matcher use = Pattern.compile("var\\(\\s*(--[\\w-]*(?:motion|maximise)[\\w-]*)\\s*,").matcher(css);
+            while (use.find()) {
+                uses++;
+                int depth = 1, end = use.end();
+                for (; depth > 0; end++) {
+                    if (css.charAt(end) == '(') depth++;
+                    else if (css.charAt(end) == ')') depth--;
+                }
+                String fallback = css.substring(use.end(), end - 1).trim();
+                String value = base.getOrDefault(use.group(1), "").trim();
+                Matcher derived = VAR_ANY.matcher(value);
+                if (derived.find()) value = base.getOrDefault(derived.group(1), "").trim();
+                if (!fallback.equals(value)) offences.add(sheet + ": " + use.group(1) + " " + fallback + ", not " + value);
+            }
+        }
+        assertTrue("found no motion in any sheet", uses > 30);
+        assertTrue(String.join(NL, offences), offences.isEmpty());
+    }
+
     /** Token names are kebab-case, lower, no value words enforced socially — the shape at least
      * is mechanical: {@code --[a-z0-9]+(-[a-z0-9]+)*}. */
     @Test
@@ -341,12 +434,15 @@ public class StyleGovernanceTest {
             // a colour. It is what an element filling an island edge to edge must say so the island's
             // own fill draws the rounded corner instead of being squared off by it.
             if (value.trim().equalsIgnoreCase("#00000000")) return;
+            // A motion's value lives here, so a theme that names none still moves
+            if (name.contains("motion") && !value.contains("var(") || name.startsWith("--window-maximise-")) return;
             Matcher ref = VAR_ANY.matcher(value.trim());
             if (!ref.matches() && !value.trim().matches("var\\(\\s*--[\\w-]+\\s*\\)")) {
                 offences.add(name + ": " + value);
             } else {
                 Matcher m = VAR_ANY.matcher(value);
-                if (m.find() && !SYSTEM_VOCABULARY.contains(m.group(1).substring(2))) {
+                if (m.find() && !SYSTEM_VOCABULARY.contains(m.group(1).substring(2))
+                        && !MOTION_ROLES.contains(m.group(1).substring(2))) {
                     offences.add(name + " derives from a non-system token: " + value);
                 }
             }

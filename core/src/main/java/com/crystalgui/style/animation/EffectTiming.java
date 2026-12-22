@@ -3,6 +3,10 @@ package com.crystalgui.style.animation;
 import com.crystalgraphics.easing.CgEasing;
 import com.crystalgraphics.easing.CgEasings;
 import com.crystalgraphics.easing.CgSpringEasing;
+import com.crystalgui.style.transition.TransitionSpec;
+import com.crystalgui.ui.dom.UIElement;
+
+import java.util.List;
 
 /**
  * The timing of an effect, as the web's {@code EffectTiming} has it. Times are milliseconds.
@@ -55,6 +59,39 @@ public record EffectTiming(double delay, double endDelay, Fill fill, double iter
             throw new IllegalArgumentException(spring + " is timed by its item: use of(ms).easing(spring)");
         }
         return of(seconds * 1000).easing(spring);
+    }
+
+    /**
+     * The motion a CSS variable holds on {@code element}: a time, a curve and maybe a delay, written as a
+     * {@code transition} takes them. So an animation played from Java moves as the element's theme says.
+     *
+     * <pre>{@code
+     * panel.animate(frames, EffectTiming.of(panel, "--motion-move", "300ms ease-out"));
+     * }</pre>
+     *
+     * {@code otherwise} plays where nothing sets the variable, or what it holds is not a motion.
+     *
+     * @throws IllegalArgumentException when {@code otherwise} is not a motion
+     */
+    public static EffectTiming of(UIElement element, String variable, String otherwise) {
+        String motion = element.variable(variable);
+        if (motion != null) {
+            try {
+                return parse(motion);
+            } catch (IllegalArgumentException ignored) {
+                // Written wrong in a theme: the caller's own, as var()'s fallback is for a sheet
+            }
+        }
+        return parse(otherwise);
+    }
+
+    private static EffectTiming parse(String motion) {
+        List<TransitionSpec> items = TransitionSpec.parse(motion);
+        if (items.size() != 1 || !items.get(0).propertyNameOrAll().equals(TransitionSpec.ALL)) {
+            throw new IllegalArgumentException("'" + motion + "' is not one time and curve");
+        }
+        TransitionSpec item = items.get(0);
+        return of(item.durationNanos() / 1e6).delay(item.delayNanos() / 1e6).easing(item.easing());
     }
 
     /** The web's defaults, with {@code auto} for a duration. */

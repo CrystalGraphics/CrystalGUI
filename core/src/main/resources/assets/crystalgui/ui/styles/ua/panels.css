@@ -279,7 +279,7 @@ notificationsview .__notifications-empty__ {
     outline-width: 2px;
     outline-style: solid;
     outline-color: var(--balloon-border, #4E5254);
-    transition: opacity 150ms;
+    transition: opacity var(--motion-fade-fast, 150ms ease-out);
 }
 
 /* Fades in as it arrives, and out before it leaves: NotificationBalloons waits for the fade. */

@@ -1,8 +1,49 @@
 /* base.css — the component-token derivation table: every component token as var() of a system role.
  * A theme pins the system roles and only what cannot derive; docs/CGUI_THEMING.md lists them.
+ * The motions are here whole, so a theme that names none still moves.
  */
 
 theme {
+    /* Motion roles, a time and a curve each. A fade never bounces; a move may. Each names what plays it */
+
+    /* Hovers (taskbar, launcher, window switcher, galleries), tooltips, notifications, panel header buttons;
+       menus, dropdowns and popovers closing; a window's fade as it opens */
+    --motion-fade-fast: 150ms ease-out;
+
+    /* Dialogs; menus, dropdowns and popovers opening; the taskbar button of an open menu; the Crystal Editor's title bar */
+    --motion-fade: 250ms ease-out;
+
+    /* A taskbar button's attention flash ending, the text editor's zoom indicator */
+    --motion-fade-slow: 450ms ease-out;
+
+    /* A switch's knob, a taskbar button's indicator and its slide when reordered, the window snap preview,
+       a dialog's nudge, the emoji picker's tab mark */
+    --motion-move-fast: 150ms ease-out;
+
+    /* Taskbar previews and jump lists, a dialog's pulse, a scene view's camera */
+    --motion-move: 300ms cubic-bezier(0, 0, 0, 1);
+
+    /* Windows opening */
+    --motion-move-slow: 350ms cubic-bezier(0, 0, 0, 1);
+
+    /* Windows closing */
+    --motion-leave: 200ms cubic-bezier(0.333333, 0.666667, 0.666667, 1);
+
+    /* One window or taskbar motion alone */
+    --window-open-motion: var(--motion-move-slow);
+    --window-close-motion: var(--motion-leave);
+    --window-minimise-motion: 220ms cubic-bezier(0.333333, 0.666667, 0.666667, 1);
+    --window-restore-motion: 450ms cubic-bezier(0.3, 0, 0.15, 1);
+
+    /* Maximise, snap, restore from either, and dragging a maximised window loose.
+       Two, since a view transition's pictures inherit each property on its own */
+    --window-maximise-time: 250ms;
+    --window-maximise-easing: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+
+    /* A button arriving on the taskbar, and leaving it */
+    --taskbar-entry-open-motion: 400ms cubic-bezier(0.333333, 1, 0.666667, 1);
+    --taskbar-entry-close-motion: 280ms cubic-bezier(0.333333, 1, 0.666667, 1);
+
     --activitybar-badge-fg: var(--fg-on-accent);
     --activitybar-bg: var(--surface-base);
     --activitybar-separator: var(--border-strong);

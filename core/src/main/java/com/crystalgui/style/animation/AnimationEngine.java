@@ -838,8 +838,9 @@ public final class AnimationEngine {
         TransitionSpec spec = transitionSpec(element, property);
         // A property that cannot be blended changes at once unless the transition says `allow-discrete`
         boolean discrete = property.isDiscrete() || property.getInterpolator() == IValueInterpolator.BINARY;
-        if (spec == null || spec.durationNanos() <= 0 || discrete && !spec.allowDiscrete()) {
-            if (spec != null && spec.durationNanos() <= 0 && springOf(spec.easing()) != null) zeroSpring(property, spec);
+        if (spec != null && spec.durationNanos() <= 0 && springOf(spec.easing()) != null) zeroSpring(property, spec);
+        // One with no duration still waits out its delay, as CSS's combined duration has it
+        if (spec == null || spec.durationNanos() <= 0 && spec.delayNanos() <= 0 || discrete && !spec.allowDiscrete()) {
             cancelTransition(element, property);
             return false;
         }

@@ -4,8 +4,6 @@ import com.crystalgui.core.window.WindowState;
 import com.crystalgui.core.signal.Connection;
 import com.crystalgui.desktop.Desktop;
 import com.crystalgui.desktop.window.WindowFrame;
-import com.crystalgraphics.easing.CgEasing;
-import com.crystalgraphics.easing.CgEasings;
 import com.crystalgui.style.animation.Animation;
 import com.crystalgui.style.animation.EffectTiming;
 import com.crystalgui.style.animation.Keyframe;
@@ -65,16 +63,9 @@ public final class TaskbarPreviews {
     private static final long SWITCH_DELAY_NANOS = 250L * 1_000_000L;
 
     /**
-     * How long a move between entries takes: the slide, the pictures' cross-fade and, in the sheet, the picture's
-     * {@code width} transition. Keep the three equal.
-     */
-    private static final long SWITCH_NANOS = 300L * 1_000_000L;
-
-    /**
-     * How long a panel that has just appeared takes no pointer, while it rises. A move is {@link #SWITCH_NANOS}.
+     * How long a panel that has just appeared takes no pointer, while it rises. A move is {@link #move}.
      */
     private static final long TRAVEL_NANOS = 150L * 1_000_000L;
-    private static final CgEasing SLIDE_CURVE = CgEasings.OUT_QUAD;
 
     /** The gap between the panel and the bar's top edge, in logical pixels. The rise itself is the sheet's. */
     private static final float GAP = 2f;
@@ -142,6 +133,7 @@ public final class TaskbarPreviews {
     /** The panel's slide between entries, while it plays, and the distance it started from. */
     @Nullable
     private Animation slide;
+    private EffectTiming slideTiming;
     private float slideDx;
     private float slideDy;
     /** Holds the panel unhittable while it rises. */
@@ -415,7 +407,7 @@ public final class TaskbarPreviews {
                 morphLeft = origin.x + slideRemaining(slideDx);
                 morphTop = origin.y + slideRemaining(slideDy);
                 // The pictures cross-fade over the slide, as Windows' do.
-                preview.setFrame(hovered, Desktop.animationsEnabled() ? SWITCH_NANOS : 0L);
+                preview.setFrame(hovered, Desktop.animationsEnabled() ? (long) (move().duration() * 1e6) : 0L);
                 showing = hovered;
                 placeAndPlay(false);
             }
@@ -649,23 +641,29 @@ public final class TaskbarPreviews {
         // The slide is a translate from where it was drawn to nothing: no layout while it moves
         slideDx = dx;
         slideDy = dy;
+        slideTiming = move();
         Animation started = preview.animate(Arrays.asList(
                         Keyframe.at(0).set("translate", dx + "px " + dy + "px"),
                         Keyframe.at(1).set("translate", "0px 0px")),
-                EffectTiming.of(SWITCH_NANOS / 1e6).easing(SLIDE_CURVE));
+                slideTiming);
         slide = started;
         started.finished().thenRun(() -> {
             if (slide == started) motionFinished();
         });
     }
 
+    /**
+     * A move between entries: the slide, the pictures' cross-fade and, in the sheet, the picture's {@code width}
+     * transition, which plays the same variable.
+     */
+    private EffectTiming move() {
+        return EffectTiming.of(preview, "--motion-move", "300ms cubic-bezier(0, 0, 0, 1)");
+    }
+
     /** What is left of a slide still playing along one axis, in pixels; 0 with none. */
     private float slideRemaining(float distance) {
         Animation playing = slide;
-        if (playing == null) return 0f;
-        Double at = playing.currentTime();
-        double progress = at == null ? 1.0 : Math.min(1.0, at / (SWITCH_NANOS / 1e6));
-        return distance * (float) (1.0 - SLIDE_CURVE.ease(progress));
+        return playing == null ? 0f : distance * TaskbarReorder.left(playing, slideTiming);
     }
 
     /** Settled: the panel stops moving, so it can be aimed at again. */
