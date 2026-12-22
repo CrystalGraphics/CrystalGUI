@@ -3,7 +3,10 @@ package com.crystalgui.render;
 import com.crystalgraphics.variable.CgVar;
 import com.crystalgraphics.api.canvas.CgKeptLayer;
 import com.crystalgraphics.trace.CgTrace;
+import com.crystalgraphics.render.graph.CgGraphTexture;
 import com.crystalgui.core.trace.UiTrace;
+
+import javax.annotation.Nullable;
 
 /**
  * A box the compositor moves, drawn into a picture kept across frames: a {@link CgKeptLayer} walked when the box's
@@ -112,8 +115,27 @@ public final class Surface {
     /** What the kept layer is walked at: moved whenever the key above changes. */
     private long walked;
 
-    /** The box's border box in the picture's pixels, top-down, and its size in the box's own units. */
-    private float pictureX0, pictureY0, pictureX1, pictureY1, pictureWidth, pictureHeight;
+    /**
+     * Where the box lies in one picture: its border box in the picture's pixels, top-down, its size in its own units,
+     * and where the picture's corner is from the box's.
+     *
+     * @param replaces the texture shown before that picture: still the one shown while the layer holds it back
+     * @param last     what was shown before it
+     */
+    private record Pictured(float x0, float y0, float x1, float y1, float width, float height, float left, float top,
+                            @Nullable CgGraphTexture replaces, @Nullable Pictured last) {
+    }
+
+    private static final Pictured NOTHING = new Pictured(0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, null, null);
+
+    /** The last walk's, shown or held back. Another thread draws the picture. */
+    private volatile Pictured drawn = NOTHING;
+
+    /** The shown picture's: a layer keeps its picture while the next one's text is still generating. */
+    private Pictured shown() {
+        Pictured latest = drawn;
+        return latest.last != null && layer.texture() == latest.replaces ? latest.last : latest;
+    }
 
     Surface() {
     }
@@ -170,49 +192,49 @@ public final class Surface {
 
     /**
      * Where the box's border box lies in the picture, {@code x0, y0, x1, y1} in its device pixels from its top-left,
-     * and its size in the box's own units: what {@link #drawPicture} draws. Set with each walk that draws.
+     * and its size in the box's own units: what {@link #drawPicture} draws once the walk's picture is shown. Set within
+     * each walk that draws, after {@link #picturedFrom}.
      */
     public void pictured(float x0, float y0, float x1, float y1, float width, float height) {
-        pictureX0 = x0;
-        pictureY0 = y0;
-        pictureX1 = x1;
-        pictureY1 = y1;
-        pictureWidth = width;
-        pictureHeight = height;
+        Pictured was = shown();
+        // One back at most: what was shown needs nothing older
+        Pictured last = was.last == null ? was : new Pictured(was.x0, was.y0, was.x1, was.y1, was.width, was.height,
+                was.left, was.top, null, null);
+        drawn = new Pictured(x0, y0, x1, y1, width, height, fromLeft, fromTop, layer.texture(), last);
     }
 
     /** Whether it holds a picture to draw: drawn at least once, and not freed. */
     public boolean hasPicture() {
-        return layer.hasPicture() && pictureX1 > pictureX0 && pictureY1 > pictureY0;
+        Pictured at = shown();
+        return layer.hasPicture() && at.x1 > at.x0 && at.y1 > at.y0;
+    }
+
+    private float fromLeft, fromTop;
+
+    /** Where the picture's corner is from the box's: set within each walk that draws, before {@link #pictured}. */
+    public void picturedFrom(float left, float top) {
+        fromLeft = left;
+        fromTop = top;
     }
 
     /** Where the picture's corner is from the box's, in device pixels: 0 unless {@link Owner#picturesInk}. */
-    private float pictureLeft, pictureTop;
-
-    /** Set with each walk that draws, beside {@link #pictured}. */
-    public void picturedFrom(float left, float top) {
-        pictureLeft = left;
-        pictureTop = top;
-    }
-
-    /** @see #pictureLeft */
     public float pictureLeft() {
-        return pictureLeft;
+        return shown().left;
     }
 
     /** @see #pictureLeft */
     public float pictureTop() {
-        return pictureTop;
+        return shown().top;
     }
 
     /** The box's width when its picture was drawn, in its own units: what a thumbnail fits to. */
     public float pictureWidth() {
-        return pictureWidth;
+        return shown().width;
     }
 
     /** @see #pictureWidth */
     public float pictureHeight() {
-        return pictureHeight;
+        return shown().height;
     }
 
     /**
@@ -220,12 +242,14 @@ public final class Surface {
      * its own divides this by its scale, so a picture drawn at an older zoom shows at its true size until the next lands.
      */
     public float pictureDeviceWidth() {
-        return pictureX1 - pictureX0;
+        Pictured at = shown();
+        return at.x1 - at.x0;
     }
 
     /** @see #pictureDeviceWidth */
     public float pictureDeviceHeight() {
-        return pictureY1 - pictureY0;
+        Pictured at = shown();
+        return at.y1 - at.y0;
     }
 
     /**
@@ -239,8 +263,8 @@ public final class Surface {
      */
     public void drawPicture(CgUiPaintContext ctx, float x, float y, float width, float height) {
         if (!hasPicture()) return;
-        ctx.canvas().picture(layer, pictureX0, pictureY0, pictureX1 - pictureX0, pictureY1 - pictureY0, x, y, width,
-                height);
+        Pictured at = shown();
+        ctx.canvas().picture(layer, at.x0, at.y0, at.x1 - at.x0, at.y1 - at.y0, x, y, width, height);
     }
 
     /**
@@ -260,8 +284,8 @@ public final class Surface {
      */
     public void drawThumbnail(CgUiPaintContext ctx, float x, float y, float width, float height) {
         if (!hasPicture()) return;
-        ctx.canvas().thumbnail(layer, pictureX0, pictureY0, pictureX1 - pictureX0, pictureY1 - pictureY0, x, y, width,
-                height);
+        Pictured at = shown();
+        ctx.canvas().thumbnail(layer, at.x0, at.y0, at.x1 - at.x0, at.y1 - at.y0, x, y, width, height);
     }
 
     /** Whether the kept thumbnail trails the picture, so its owner asks to be painted again. */
