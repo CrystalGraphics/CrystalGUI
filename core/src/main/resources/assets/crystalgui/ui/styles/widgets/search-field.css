@@ -32,7 +32,7 @@ searchfield {
         height: 24px;
         flex-shrink: 0;
         margin-left: 6px;
-        overlay: icon("crystalgui:general/search/search");
+        overlay: icon("crystalgui:actions/search");
         overlay-size: contain;
         color: var(--search-field-icon-fg);
     }
@@ -59,7 +59,7 @@ searchfield {
         height: 12px;
         flex-shrink: 0;
         margin-right: 6px;
-        overlay: icon("crystalgui:x");
+        overlay: icon("crystalgui:actions/close");
         overlay-size: contain;
         color: var(--search-field-clear-fg);
         cursor: pointer;
@@ -106,7 +106,7 @@ searchfield {
     }
 }
 
-.search-option-match-case    { overlay: icon("crystalgui:general/search/matchCase"); }
-.search-option-words         { overlay: icon("crystalgui:general/search/exactWords"); }
-.search-option-regex         { overlay: icon("crystalgui:general/search/regex"); }
-.search-option-preserve-case { overlay: icon("crystalgui:general/search/preserveCase"); }
+.search-option-match-case    { overlay: icon("crystalgui:actions/match-case"); }
+.search-option-words         { overlay: icon("crystalgui:actions/exact-words"); }
+.search-option-regex         { overlay: icon("crystalgui:actions/regex"); }
+.search-option-preserve-case { overlay: icon("crystalgui:actions/preserve-case"); }

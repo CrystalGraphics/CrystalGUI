@@ -121,7 +121,7 @@ public class ViewContainer extends UIElement implements WindowChrome, DataProvid
 
         // IntelliJ's gear, as ⋮: the view's own options, then View Mode, which every tool window has.
         ToolWindowCommands.register();
-        options = ActionButton.menu("Options", this::optionsMenu).icon("crystalgui:more-vertical");
+        options = ActionButton.menu("Options", this::optionsMenu).icon("crystalgui:actions/more");
         options.setDropdownMark(false);
         options.addClass(OPTIONS_CLASS);
         trailing.append(options);

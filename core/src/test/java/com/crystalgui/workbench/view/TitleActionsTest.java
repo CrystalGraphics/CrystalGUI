@@ -82,12 +82,12 @@ public class TitleActionsTest extends UiDocumentTestBase {
             });
             append(tree);
             setFocusPolicy(FocusPolicy.CLICK);
-            add = ActionButton.menu("New Thing", NEW_MENU).icon("crystalgui:general/action/add").context(tree);
+            add = ActionButton.menu("New Thing", NEW_MENU).icon("crystalgui:actions/add").context(tree);
             expand = ActionButton.command(TreeViewCommands.EXPAND_SELECTED)
-                    .icon("crystalgui:general/action/expandAll").context(tree)
+                    .icon("crystalgui:actions/expand-all").context(tree)
                     .hint(TreeViewCommands.EXPAND_ALL, "Press {} to expand all nodes");
             collapse = ActionButton.command(TreeViewCommands.COLLAPSE_ALL)
-                    .icon("crystalgui:general/action/collapseAll").context(tree);
+                    .icon("crystalgui:actions/collapse-all").context(tree);
         }
 
         @Override
@@ -124,8 +124,8 @@ public class TitleActionsTest extends UiDocumentTestBase {
         boolean[] rows = {false};
         Commands.process().register(Command.of("test.titleActions.rows", "Show as Rows")
                 .toggledWhen(ctx -> rows[0]).run(() -> rows[0] = !rows[0]));
-        ActionButton toggle = ActionButton.command("test.titleActions.rows").icon("crystalgui:general/action/viewRows")
-                .whenToggled("crystalgui:general/action/viewCards", "Show as Cards");
+        ActionButton toggle = ActionButton.command("test.titleActions.rows").icon("crystalgui:actions/view-rows")
+                .whenToggled("crystalgui:actions/view-cards", "Show as Cards");
         document.append(toggle);
         settle();
         assertEquals("Show as Rows", toggle.tooltip().getBaseText());

@@ -56,7 +56,7 @@ menubarview {
     height: 32px;
     flex-shrink: 0;
     border-radius: var(--radius-control);
-    overlay: icon("crystalgui:menu");
+    overlay: icon("crystalgui:actions/menu");
     overlay-size: contain;
     color: var(--menu-bar-burger-fg);
     cursor: pointer;

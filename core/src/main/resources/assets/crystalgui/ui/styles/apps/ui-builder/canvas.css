@@ -90,7 +90,7 @@ artboard {
     border-radius: var(--radius-small);
     background: none;
     color: var(--tree-dimmed-fg);
-    overlay: icon("crystalgui:general/action/link-2");
+    overlay: icon("crystalgui:actions/link");
     overlay-size: contain;
     overlay-origin: content-box;
 

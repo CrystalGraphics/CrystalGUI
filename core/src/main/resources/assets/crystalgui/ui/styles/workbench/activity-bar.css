@@ -85,7 +85,7 @@ activitybar {
         top: -4px;
         width: 20px;
         height: 20px;
-        overlay: icon("crystalgui:general/modified");
+        overlay: icon("crystalgui:status/modified");
         overlay-size: contain;
         color: var(--activity-bar-dot-fg);
     }

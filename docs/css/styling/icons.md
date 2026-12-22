@@ -82,15 +82,15 @@ Put the styles in `src/main/resources/assets/mymod/ui/styles/jukebox.css`:
 }
 
 #play {
-    overlay: icon("crystalgui:play");      /* an icon that comes with CrystalGUI */
+    overlay: icon("crystalgui:actions/play");      /* an icon that comes with CrystalGUI */
 }
 
 #play.playing {
-    overlay: icon("crystalgui:pause");
+    overlay: icon("crystalgui:actions/pause");
 }
 
 #stop {
-    overlay: icon("crystalgui:stop");
+    overlay: icon("crystalgui:actions/stop");
 }
 ```
 
@@ -226,7 +226,7 @@ triangle comes back.
 |---|---|
 | `icon("mymod:note")` | `assets/mymod/ui/icons/note.svg` |
 | `icon("mymod:music/note")` | `assets/mymod/ui/icons/music/note.svg` |
-| `icon("crystalgui:play")` | `assets/crystalgui/ui/icons/play.svg` |
+| `icon("crystalgui:actions/play")` | `assets/crystalgui/ui/icons/actions/play.svg` |
 
 ### The overlay draws the icon
 
@@ -289,24 +289,24 @@ Each of these goes in `icon(...)` in the same way, such as `overlay: icon("cryst
 
 | Name | What it looks like | Its colour |
 |---|---|---|
-| `crystalgui:play` | a triangle that points right | the element's `color` |
-| `crystalgui:pause` | two upright bars | the element's `color` |
-| `crystalgui:stop` | a square | the element's `color` |
-| `crystalgui:repeat` | two arrows in a loop | the element's `color` |
-| `crystalgui:rotate-ccw` | an arrow that curves anticlockwise | the element's `color` |
+| `crystalgui:actions/play` | a triangle that points right | the element's `color` |
+| `crystalgui:actions/pause` | two upright bars | the element's `color` |
+| `crystalgui:actions/stop` | a square | the element's `color` |
+| `crystalgui:actions/loop` | two arrows in a loop | the element's `color` |
+| `crystalgui:actions/restart` | an arrow that curves anticlockwise | the element's `color` |
 | `crystalgui:trash` | a bin | the element's `color` |
-| `crystalgui:x` | an X | the element's `color` |
-| `crystalgui:general/action/add` | a plus sign | the element's `color` |
-| `crystalgui:general/show` | an eye | the element's `color` |
-| `crystalgui:general/hide` | an eye with a line through it | the element's `color` |
-| `crystalgui:general/warningDialog` | a triangle with an exclamation mark | the triangle is the element's `color`, and the exclamation mark is white |
-| `crystalgui:general/informationDialog` | a circle with an *i* | the circle is the element's `color`, and the *i* is white |
-| `crystalgui:general/search/search` | a magnifying glass | its own grey |
-| `crystalgui:general/greenCheckmark` | a tick | its own green |
+| `crystalgui:actions/close` | an X | the element's `color` |
+| `crystalgui:actions/add` | a plus sign | the element's `color` |
+| `crystalgui:actions/show` | an eye | the element's `color` |
+| `crystalgui:actions/hide` | an eye with a line through it | the element's `color` |
+| `crystalgui:status/warning` | a triangle with an exclamation mark | the triangle is the element's `color`, and the exclamation mark is white |
+| `crystalgui:status/info` | a circle with an *i* | the circle is the element's `color`, and the *i* is white |
+| `crystalgui:actions/search` | a magnifying glass | its own grey |
+| `crystalgui:status/success` | a tick | its own green |
 
 **To find the rest,** open CrystalGUI's jar as a ZIP file, and look in `assets/crystalgui/ui/icons`. An icon's name is
 `crystalgui:`, then its folders inside `icons`, then its file's name without `.svg`. For example,
-`icons/general/show.svg` is `crystalgui:general/show`. If there are two files with the same name and one ends in
+`icons/actions/show.svg` is `crystalgui:actions/show`. If there are two files with the same name and one ends in
 `_dark`, leave out `_dark`. CrystalGUI chooses between them.
 
 ---
@@ -327,7 +327,7 @@ To stop an icon matching the text's colour, put a colour after its name:
 
 ```css
 #stop {
-    overlay: icon("crystalgui:stop", tomato);
+    overlay: icon("crystalgui:actions/stop", tomato);
 }
 ```
 
@@ -366,7 +366,7 @@ for `stop`. Then change the CSS:
 
 #stop::part(label) {
     padding-left: 34px;
-    overlay: icon("crystalgui:stop");
+    overlay: icon("crystalgui:actions/stop");
     overlay-size: contain;
     overlay-position: left;
 }

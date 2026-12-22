@@ -123,7 +123,7 @@ A mask can be any image on [Images](image-values.md), or a colour.
 | a picture: [url()](image-values.md#url) or [image()](image-values.md#image) | keeps what the picture covers. An area chosen with `image()` is used on its own, and an animated picture masks as it moves | `mask: image("mymod:textures/gui/heart.png")` |
 | [sprite()](image-values.md#sprite) | the same, with the sprite's sides kept as it stretches | `mask: sprite("mymod:textures/gui/panel.png", "0 0 16 16", "4 4 4 4")` |
 | [asset()](image-values.md#asset) | the same, using that one entry of the sheet | `mask: asset("mymod:theme", "panel")` |
-| an SVG, or [icon()](image-values.md#icon) | keeps the shape of the drawing, without stretching it | `mask: icon("crystalgui:general/greenCheckmark")` |
+| an SVG, or [icon()](image-values.md#icon) | keeps the shape of the drawing, without stretching it | `mask: icon("crystalgui:status/success")` |
 | a [gradient](gradients.md#linear-gradient) | fades with the gradient's colours: solid colours keep, `transparent` hides | `mask: linear-gradient(90deg, black, transparent)` |
 | a colour | makes the whole element as see-through as the colour. Use a hex colour or a function such as `rgb()`, not a colour name | `mask: #ffffff80` |
 | [grid()](image-values.md#grid), [shape()](image-values.md#shape) or [paint()](image-values.md#paint) | keeps what they draw | `mask: grid(16px, white, 8px)` |

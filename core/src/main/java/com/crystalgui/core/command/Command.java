@@ -75,7 +75,7 @@ public final class Command {
      *
      * <pre>{@code
      * Command.of("edit.copy", "Copy").icon(ActionIcons.COPY);
-     * Command.of("new.button", "Button").icon("crystalgui:nodes/ui/button", GlyphRole.CONTROL.cssClass());
+     * Command.of("new.button", "Button").icon("crystalgui:elements/button", GlyphRole.CONTROL.cssClass());
      * }</pre>
      *
      * <p>A menu holding any row with an icon reserves the column on every row, so labels stay aligned —

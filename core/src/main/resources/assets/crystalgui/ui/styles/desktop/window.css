@@ -174,31 +174,31 @@ window:state(page-glass) {
     color: var(--glass-mark-fg);
 }
 
-.window-settings { overlay: icon("crystalgui:general/action/settings"); }
-.window-minimize { overlay: icon("crystalgui:window-minimize"); }
+.window-settings { overlay: icon("crystalgui:actions/settings"); }
+.window-minimize { overlay: icon("crystalgui:window/minimize"); }
 
 .window-maximize {
-    overlay: icon("crystalgui:window-maximize");
+    overlay: icon("crystalgui:window/maximize");
 
     window:state(maximized) & {
-        overlay: icon("crystalgui:window-restore");
+        overlay: icon("crystalgui:window/restore");
     }
 }
 
 .window-pin {
-    overlay: icon("crystalgui:general/action/pin");
+    overlay: icon("crystalgui:actions/pin");
 
     &:hover {
-        overlay: icon("crystalgui:general/action/pinHovered");
+        overlay: icon("crystalgui:actions/pin-hover");
     }
 
     window:state(pinned) & {
-        overlay: icon("crystalgui:general/action/pinSelected");
+        overlay: icon("crystalgui:actions/pin-on");
     }
 }
 
 .window-close {
-    overlay: icon("crystalgui:x");
+    overlay: icon("crystalgui:actions/close");
 }
 
 .window-action:hover,

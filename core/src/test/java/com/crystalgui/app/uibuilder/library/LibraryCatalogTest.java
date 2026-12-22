@@ -50,7 +50,7 @@ public class LibraryCatalogTest {
         UIElement snippet = new UIElement();
         LibraryCatalog.Entry panel = LibraryCatalog.Entry.starter("testmod:starters/panel", "Panel",
                 KindInfo.named("Panel").inCategory(LibraryStarters.FOLDER).synonyms("box")
-                        .glyph("testmod:nodes/ui/panel", GlyphRole.LAYOUT).starter(() -> snippet));
+                        .glyph("testmod:elements/panel", GlyphRole.LAYOUT).starter(() -> snippet));
         LibraryCatalog catalog = catalog(Map.of(GIZMO, KindInfo.derived())).withStarters(List.of(panel));
 
         LibraryCatalog.Node first = catalog.tree().get(0);
@@ -62,7 +62,7 @@ public class LibraryCatalogTest {
         assertSame(panel, catalog.entry("starter:testmod:starters/panel"));
         assertNull(panel.kind());
         assertSame(snippet, panel.build());
-        assertEquals("testmod:nodes/ui/panel", panel.glyph().icon());
+        assertEquals("testmod:elements/panel", panel.glyph().icon());
     }
 
     /** A starter that declares no glyph draws the component mark rather than failing wherever it is listed. */

@@ -86,7 +86,7 @@ desktop:state(screen-over-game) > taskbar {
     }
 
     &::part(pre-icon) {
-        overlay: icon("crystalgui:start");
+        overlay: icon("crystalgui:apps/launcher");
         overlay-size: contain;
         transition: overlay-tint var(--motion-fade-fast);
     }

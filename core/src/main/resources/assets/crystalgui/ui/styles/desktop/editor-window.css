@@ -40,7 +40,7 @@
 
 .window-dock {
     padding-inline: 8px;
-    overlay: icon("crystalgui:window-dock");
+    overlay: icon("crystalgui:window/dock");
 
     &:hover {
         background-color: var(--window-control-hover-bg);

@@ -68,21 +68,21 @@ vfxlab {
 .lab-play,
 .lab-play:hover {
     color: var(--run-live-fg);
-    overlay: icon("crystalgui:play");
+    overlay: icon("crystalgui:actions/play");
 }
 
 .lab-stop,
 .lab-stop:hover {
     color: var(--error);
-    overlay: icon("crystalgui:stop");
+    overlay: icon("crystalgui:actions/stop");
 }
 
-.lab-pause { overlay: icon("crystalgui:pause"); }
-.lab-restart { overlay: icon("crystalgui:rotate-ccw"); }
-.lab-loop { overlay: icon("crystalgui:repeat"); }
+.lab-pause { overlay: icon("crystalgui:actions/pause"); }
+.lab-restart { overlay: icon("crystalgui:actions/restart"); }
+.lab-loop { overlay: icon("crystalgui:actions/loop"); }
 .lab-copy { overlay: icon("crystalgui:copy"); }
 .lab-clear { overlay: icon("crystalgui:trash"); }
-.lab-camera { overlay: icon("crystalgui:crosshair"); }
+.lab-camera { overlay: icon("crystalgui:actions/center"); }
 
 .lab-separator {
     width: 2px;

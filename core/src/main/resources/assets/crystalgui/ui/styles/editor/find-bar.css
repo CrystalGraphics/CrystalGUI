@@ -148,7 +148,7 @@ searchreplacebar .find-bar-count {
 }
 
 .find-bar-mode {
-    overlay: icon("crystalgui:general/search/filter");
+    overlay: icon("crystalgui:actions/filter");
     color: var(--find-bar-toggle-fg);
 
     &:hover {
@@ -176,21 +176,21 @@ searchreplacebar .find-bar-count {
 }
 
 .find-bar-previous {
-    overlay: icon("crystalgui:general/search/up", var(--find-bar-icon), monochrome);
+    overlay: icon("crystalgui:actions/up", var(--find-bar-icon), monochrome);
 
-    &:state(off) { overlay: icon("crystalgui:general/search/up", var(--find-bar-icon-off), monochrome); }
-    &:hover { overlay: icon("crystalgui:general/search/up", var(--find-bar-icon-hover), monochrome); }
+    &:state(off) { overlay: icon("crystalgui:actions/up", var(--find-bar-icon-off), monochrome); }
+    &:hover { overlay: icon("crystalgui:actions/up", var(--find-bar-icon-hover), monochrome); }
 }
 
 .find-bar-next {
-    overlay: icon("crystalgui:general/search/down", var(--find-bar-icon), monochrome);
+    overlay: icon("crystalgui:actions/down", var(--find-bar-icon), monochrome);
 
-    &:state(off) { overlay: icon("crystalgui:general/search/down", var(--find-bar-icon-off), monochrome); }
-    &:hover { overlay: icon("crystalgui:general/search/down", var(--find-bar-icon-hover), monochrome); }
+    &:state(off) { overlay: icon("crystalgui:actions/down", var(--find-bar-icon-off), monochrome); }
+    &:hover { overlay: icon("crystalgui:actions/down", var(--find-bar-icon-hover), monochrome); }
 }
 
 .find-bar-close {
-    overlay: icon("crystalgui:x");
+    overlay: icon("crystalgui:actions/close");
     color: var(--find-bar-button-fg);
 
     &:hover {

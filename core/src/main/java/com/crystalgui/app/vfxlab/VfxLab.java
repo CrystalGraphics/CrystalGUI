@@ -114,7 +114,7 @@ public class VfxLab extends UIElement {
      * closed, it keeps playing.
      */
     public static final ApplicationKind KIND = ApplicationKind.define("crystalgui:vfx-lab").title("VFX Lab")
-            .icon("crystalgui:vfx-lab")
+            .icon("crystalgui:apps/vfx-lab")
             .keywords("vfx", "effects", "particles", "lab")
             // Closing it ends it, releasing its effects and meshes; minimised, it is kept and frozen.
             .screen(s -> s.destroyOnClose())

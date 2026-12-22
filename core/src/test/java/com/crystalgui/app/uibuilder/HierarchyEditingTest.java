@@ -316,13 +316,13 @@ public class HierarchyEditingTest extends UiDocumentTestBase {
     @Test
     public void aRowDrawsItsNodesGlyphAndFollowsALayoutChangeWithinAFrame() {
         KindGlyphs.Glyph text = hierarchy.glyphOnRow(title);
-        assertEquals("crystalgui:nodes/ui/text", text.icon());
-        assertEquals("crystalgui:nodes/ui/column", hierarchy.glyphOnRow(root).icon());
+        assertEquals("crystalgui:elements/text", text.icon());
+        assertEquals("crystalgui:elements/column", hierarchy.glyphOnRow(root).icon());
 
         // NOT THROUGH THE DOCUMENT, so nothing tells the panel: only the per-frame check can notice.
         root.layout(l -> l.flexDirection(FlexDirection.ROW));
         settle();
-        assertEquals("crystalgui:nodes/ui/row", hierarchy.glyphOnRow(root).icon());
+        assertEquals("crystalgui:elements/row", hierarchy.glyphOnRow(root).icon());
     }
 
     @Test

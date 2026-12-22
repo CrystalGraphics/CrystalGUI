@@ -37,7 +37,7 @@ public class LauncherButton extends Button {
 
     public LauncherButton() {
         super(NAME, "");
-        // The sheet draws the start mark into it, icon("crystalgui:start")
+        // The sheet draws the start mark into it, icon("crystalgui:apps/launcher")
         setPreIcon(new UIElement());
         append(launcher);
         attachListener(this::toggle);

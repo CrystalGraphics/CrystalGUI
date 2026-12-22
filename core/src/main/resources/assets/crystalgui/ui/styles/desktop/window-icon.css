@@ -29,7 +29,7 @@
 
 .window-icon:state(monogram),
 .taskbar-entry::part(pre-icon):state(monogram) {
-    overlay: icon("crystalgui:monogram-facets");
+    overlay: icon("crystalgui:apps/monogram");
     overlay-origin: border-box;
 }
 

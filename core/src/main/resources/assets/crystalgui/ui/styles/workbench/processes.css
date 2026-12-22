@@ -45,7 +45,7 @@ progressstatusitem {
     height: 24px;
     flex-shrink: 0;
     border-radius: var(--radius-small);
-    overlay: icon("crystalgui:x");
+    overlay: icon("crystalgui:actions/close");
     color: var(--status-bar-item-dim-fg);
     cursor: pointer;
 

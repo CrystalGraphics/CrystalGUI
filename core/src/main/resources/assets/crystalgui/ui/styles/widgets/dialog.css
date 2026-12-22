@@ -78,7 +78,7 @@ dialog {
             padding: 4px 8px;
             border-radius: 0;
             background: transparent;
-            overlay: icon("crystalgui:x");
+            overlay: icon("crystalgui:actions/close");
             overlay-origin: content-box;
             overlay-size: contain;
             color: var(--dialog-close-fg);

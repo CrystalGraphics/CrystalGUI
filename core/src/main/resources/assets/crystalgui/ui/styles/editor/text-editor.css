@@ -142,7 +142,7 @@ texteditor {
         z-index: 5;
         width: 24px;
         height: 24px;
-        overlay: icon("crystalgui:general/action/intentionBulb");
+        overlay: icon("crystalgui:actions/quick-fix");
         cursor: pointer;
     }
 

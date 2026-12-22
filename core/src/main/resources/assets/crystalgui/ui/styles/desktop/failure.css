@@ -48,7 +48,7 @@
     outline: var(--border-width) solid var(--failure-icon-rim);
     border-radius: 50%;
     background: var(--failure-icon-bg);
-    overlay: icon("crystalgui:x-bold");
+    overlay: icon("crystalgui:status/failure");
     overlay-size: contain;
     overlay-origin: content-box;
     color: var(--glass-mark-fg);

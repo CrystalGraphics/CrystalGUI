@@ -88,7 +88,7 @@ Put the styles in `src/main/resources/assets/mymod/ui/styles/home.css`:
 }
 
 .map .icon {
-    overlay: icon("crystalgui:crosshair");
+    overlay: icon("crystalgui:actions/center");
 }
 
 .bag .icon {

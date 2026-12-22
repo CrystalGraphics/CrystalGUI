@@ -305,7 +305,7 @@ public class DockTabPresentationTest extends UiDocumentTestBase {
      * <b>And a panel the provider declines still gets its name-based icon.</b>
      *
      * <p>The two paths coexist on purpose: a project file needs no semantics and resolves its picture
-     * from {@code document/icons/default.json}, which is exactly what a file-icon theme is for. Only a
+     * from {@code ui/icons/files.json}, which is exactly what a file-icon theme is for. Only a
      * declaration needs the richer answer.</p>
      */
     @Test

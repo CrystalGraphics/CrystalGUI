@@ -37,7 +37,7 @@ import java.util.Objects;
  *
  * <h3>A branded icon IS the tile</h3>
  *
- * <p>That later is now: {@code crystalgui:logo} ships as the filled, coloured rounded square itself. Put
+ * <p>That later is now: {@code crystalgui:apps/crystal-editor} ships as the filled, coloured rounded square itself. Put
  * a palette tile under it and there is a square behind a square; knock it out in the glyph colour and a
  * palette it was drawn with is tinted away. So artwork wears {@link #BRANDED_STATE} instead of a tile
  * class and paints into the slot's whole box. <b>Which of the two an icon is comes off the FILE</b>

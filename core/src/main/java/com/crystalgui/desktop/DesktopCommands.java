@@ -101,7 +101,7 @@ public final class DesktopCommands {
         // ONE ROW THAT NAMES WHAT IT WILL DO, Pin or Unpin, on a running window's entry and in the
         // application's menu alike.
         registry.register(Command.of(PIN_TO_TASKBAR, "Pin to taskbar")
-                .icon("crystalgui:general/action/pin")
+                .icon("crystalgui:actions/pin")
                 .menu(MenuId.APPLICATION, WindowCommands.GROUP_CLOSE, 5)
                 .menu(MenuId.TASKBAR_ENTRY, WindowCommands.GROUP_CLOSE, 5)
                 .run(context -> {
@@ -120,7 +120,7 @@ public final class DesktopCommands {
                     ApplicationKind kind = kindFor(context);
                     return desktop != null && kind != null && desktop.pins().isPinned(kind);
                 })
-                .whenToggled("crystalgui:general/action/pin", "Unpin from taskbar"));
+                .whenToggled("crystalgui:actions/pin", "Unpin from taskbar"));
 
         // THE SAME APPLICATION, ANOTHER FRAME: its view moves to a game screen and nothing in it is rebuilt.
         registry.register(Command.of(SHOW_AS_SCREEN, "Show as screen")

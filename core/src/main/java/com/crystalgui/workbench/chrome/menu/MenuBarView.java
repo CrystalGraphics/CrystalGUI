@@ -306,7 +306,7 @@ public class MenuBarView extends UIElement {
 
     private void buildBurger() {
         burger.addClass(BURGER_CLASS);
-        // THE MARK IS AN ICON, drawn by the sheet as `overlay: icon("crystalgui:menu")`.
+        // THE MARK IS AN ICON, drawn by the sheet as `overlay: icon("crystalgui:actions/menu")`.
         //
         // It was four styled boxes, on the reasoning that the bundled fonts have no U+2630 and it would
         // render as tofu -- true, and an argument against a GLYPH rather than for boxes. Boxes can only

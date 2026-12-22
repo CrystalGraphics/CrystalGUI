@@ -297,7 +297,7 @@ configurator.style-row {
 
 .style-row-eye {
     padding: 4px;
-    overlay: icon("crystalgui:general/show");
+    overlay: icon("crystalgui:actions/show");
     overlay-size: contain;
     overlay-origin: content-box;
 
@@ -306,7 +306,7 @@ configurator.style-row {
     }
 
     &:state(off) {
-        overlay: icon("crystalgui:general/hide");
+        overlay: icon("crystalgui:actions/hide");
         opacity: 1;
     }
 }

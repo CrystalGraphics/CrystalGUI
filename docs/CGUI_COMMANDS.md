@@ -15,39 +15,39 @@ called. Wiring it up was a data pass, not a feature.
 
 | Command | Mark |
 |---|---|
-| `blackboard.deleteProperty` — Delete Property | `crystalgui:general/action/delete` |
-| `console.removeScript` — Remove | `crystalgui:general/action/delete` |
-| `edit.copy` — Copy | `crystalgui:general/action/copy` |
-| `edit.cut` — Cut | `crystalgui:general/action/cut` |
-| `edit.paste` — Paste | `crystalgui:general/action/paste` |
-| `edit.redo` — Redo | `crystalgui:general/action/redo` |
-| `edit.undo` — Undo | `crystalgui:general/action/undo` |
-| `editor.deleteLines` — Delete Line | `crystalgui:general/action/delete` |
-| `editor.zoomReset` — Reset Zoom | `crystalgui:general/action/reset` |
-| `explorer.newFile` — New File… | `crystalgui:general/action/addFile` |
-| `explorer.newFolder` — New Folder… | `crystalgui:general/action/addDirectory` |
-| `explorer.refresh` — Reload from Disk | `crystalgui:general/action/refresh` |
-| `graph.delete` — Delete | `crystalgui:general/action/delete` |
-| `problems.jumpToSource` — Jump to Source | `crystalgui:general/action/edit` |
-| `problems.showQuickFixes` — Show Quick-Fixes | `crystalgui:general/action/intentionBulb` |
-| `surface.delete` — Delete | `crystalgui:general/action/delete` |
-| `tree.copy` — Copy | `crystalgui:general/action/copy` |
-| `tree.cut` — Cut | `crystalgui:general/action/cut` |
-| `tree.delete` — Delete | `crystalgui:general/action/delete` |
-| `tree.paste` — Paste | `crystalgui:general/action/paste` |
-| `uibuilder.copyAttributes` — Copy Attributes | `crystalgui:general/action/copy` |
-| `uibuilder.freeTransform` — Free Transform | `crystalgui:general/action/freeTransform` |
-| `uibuilder.insert` — Insert… | `crystalgui:general/action/add` |
-| `uibuilder.layers.remove` — Delete | `crystalgui:general/action/delete` |
-| `uibuilder.layers.visible` — Show | `crystalgui:general/show` |
-| `uibuilder.library.deleteGroup` — Delete Group | `crystalgui:general/action/delete` |
-| `uibuilder.library.removeFromGroup` — Remove from Group | `crystalgui:general/action/delete` |
-| `uibuilder.pasteAttributes` — Paste Attributes | `crystalgui:general/action/paste` |
-| `workbench.preferences` — Preferences… | `crystalgui:general/action/settings` |
-| `workbench.saveFile` — Save File | `crystalgui:general/action/save` |
+| `blackboard.deleteProperty` — Delete Property | `crystalgui:actions/delete` |
+| `console.removeScript` — Remove | `crystalgui:actions/delete` |
+| `edit.copy` — Copy | `crystalgui:actions/copy` |
+| `edit.cut` — Cut | `crystalgui:actions/cut` |
+| `edit.paste` — Paste | `crystalgui:actions/paste` |
+| `edit.redo` — Redo | `crystalgui:actions/redo` |
+| `edit.undo` — Undo | `crystalgui:actions/undo` |
+| `editor.deleteLines` — Delete Line | `crystalgui:actions/delete` |
+| `editor.zoomReset` — Reset Zoom | `crystalgui:actions/reset` |
+| `explorer.newFile` — New File… | `crystalgui:actions/add-file` |
+| `explorer.newFolder` — New Folder… | `crystalgui:actions/add-folder` |
+| `explorer.refresh` — Reload from Disk | `crystalgui:actions/refresh` |
+| `graph.delete` — Delete | `crystalgui:actions/delete` |
+| `problems.jumpToSource` — Jump to Source | `crystalgui:actions/edit` |
+| `problems.showQuickFixes` — Show Quick-Fixes | `crystalgui:actions/quick-fix` |
+| `surface.delete` — Delete | `crystalgui:actions/delete` |
+| `tree.copy` — Copy | `crystalgui:actions/copy` |
+| `tree.cut` — Cut | `crystalgui:actions/cut` |
+| `tree.delete` — Delete | `crystalgui:actions/delete` |
+| `tree.paste` — Paste | `crystalgui:actions/paste` |
+| `uibuilder.copyAttributes` — Copy Attributes | `crystalgui:actions/copy` |
+| `uibuilder.freeTransform` — Free Transform | `crystalgui:actions/free-transform` |
+| `uibuilder.insert` — Insert… | `crystalgui:actions/add` |
+| `uibuilder.layers.remove` — Delete | `crystalgui:actions/delete` |
+| `uibuilder.layers.visible` — Show | `crystalgui:actions/show` |
+| `uibuilder.library.deleteGroup` — Delete Group | `crystalgui:actions/delete` |
+| `uibuilder.library.removeFromGroup` — Remove from Group | `crystalgui:actions/delete` |
+| `uibuilder.pasteAttributes` — Paste Attributes | `crystalgui:actions/paste` |
+| `workbench.preferences` — Preferences… | `crystalgui:actions/settings` |
+| `workbench.saveFile` — Save File | `crystalgui:actions/save` |
 
 ```java
-Command.of(PREFIX + "copy", "Copy").icon("crystalgui:general/action/copy");
+Command.of(PREFIX + "copy", "Copy").icon("crystalgui:actions/copy");
 ```
 
 > A menu holding any row with an icon reserves the column on **every** row, so labels stay
@@ -56,25 +56,17 @@ Command.of(PREFIX + "copy", "Copy").icon("crystalgui:general/action/copy");
 
 ## What is already drawable
 
-228 SVGs ship under `assets/crystalgui/ui/icons/`, all `currentColor`:
+The icons in `assets/crystalgui/ui/icons/`, by folder:
 
-| Family | Count | For |
-|---|---:|---|
-| `general/action/` | 51 | verbs — copy, cut, paste, delete, edit, add, expandAll, refactor |
-| `nodes/ui/` | 47 | UI-builder widget kinds |
-| `nodes/java/` | 46 | Java symbol kinds |
-| `filetypes/` | 40 | per-extension file marks |
-| (root) | 18 | `menu`, `folder`, `file-text`, `code`, `image`, `window-*`, `trash`, `stop`, `x` |
-| `general/search/` | 10 | find, replace, match-case, regex |
-| `general/` | 9 | misc chrome |
-| `toolwindows/` | 7 | one per built-in panel |
+| Folder | For |
+|---|---|
+| `actions/` | what a button or a row does: copy, cut, paste, delete, expand all. **A command's icon comes from here** |
+| `status/` | error, warning, info, success |
+| `files/`, `symbols/`, `elements/`, `meshes/` | what a row makes: a file, a Java class, an element, a mesh |
+| `panels/`, `window/`, `apps/`, `emoji/` | side panels, a window's buttons, app logos, the emoji picker |
 
-`general/action/` is the best-stocked and the one that matters most here. 66 of the 228 files
-are `*_dark` companions, and they are **not** duplicates to be collapsed: a JetBrains icon
-carries its own palette, so the dark drawing is a genuinely different file rather than the
-light one recoloured. Nothing references them by name — a command names the base
-(`general/action/copy`) and `FileIconTheme.Variant` picks the drawing — so the pairing costs a
-caller nothing and the set is used exactly as it ships.
+An icon that follows `color` has one file. One with its own colours may have a `_dark` file too, for dark themes. A command
+names the first, as in `actions/quick-fix`, and `FileIconTheme.Variant` picks the drawing.
 
 ## How many rows should get one
 

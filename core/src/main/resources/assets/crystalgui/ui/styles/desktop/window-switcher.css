@@ -110,7 +110,7 @@
     padding: 6px;
     border-radius: var(--radius-control);
     background: none;
-    overlay: icon("crystalgui:x");
+    overlay: icon("crystalgui:actions/close");
     overlay-size: contain;
     overlay-origin: content-box;
     color: var(--switcher-fg);

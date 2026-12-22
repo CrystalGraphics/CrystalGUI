@@ -30,7 +30,7 @@ import dev.vfyjxf.taffy.style.TaffyPosition;
 /** The glyph a Hierarchy row draws: declared, borrowed, inherited, from layout, or the addon diamond. */
 public class KindGlyphsTest extends UiDocumentTestBase {
 
-    private static final String ICONS = "crystalgui:nodes/ui/";
+    private static final String ICONS = "crystalgui:elements/";
 
     @Before
     public void registry() {

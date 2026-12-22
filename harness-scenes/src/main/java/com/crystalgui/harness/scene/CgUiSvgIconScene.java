@@ -61,14 +61,14 @@ import java.util.List;
  * true-pixel crops this strip is judged against; {@code -Dcrystalgui.svgicon.uiScale} sets the scale.</p>
  *
  * <pre>{@code
- * -Dcrystalgui.svgicon.study=crystalgui:logo        # the strip's icon, by icon name
+ * -Dcrystalgui.svgicon.study=crystalgui:apps/crystal-editor        # the strip's icon, by icon name
  * -Dcrystalgui.svgicon.extra=scratch/a,scratch/b    # more files under ui/icons/ on the grid
  * }</pre>
  */
 public class CgUiSvgIconScene implements InteractiveSceneLifecycle, CgSystemInput.Mouse {
 
     /**
-     * Every file in {@code assets/crystalgui/ui/icons/filetypes/}.
+     * Every file in {@code assets/crystalgui/ui/icons/files/}.
      *
      * <p>Hand-written, and therefore able to go stale — which for a diagnostic scene is the right trade
      * only because a name that has been deleted shows up <b>red</b> rather than silently vanishing. There
@@ -76,19 +76,18 @@ public class CgUiSvgIconScene implements InteractiveSceneLifecycle, CgSystemInpu
      * to be authoritative.</p>
      */
     private static final String[] FILETYPES = {
-            "IntelliJ_IDEA_Icon", "anyType", "anyType_dark", "c", "c_dark", "css", "css_dark", "csv",
-            "csv_dark", "editorConfig", "editorConfig_dark", "folder", "folder_dark", "font",
-            "font_dark", "html", "html_dark", "image", "image_dark", "java", "javaScript",
-            "javaScript_dark", "java_dark", "json", "json_dark", "manifest", "manifest_dark", "markdown",
-            "markdown_dark", "python", "python_dark", "text", "text_dark", "typeScript",
-            "typeScript_dark", "xhtml", "xhtml_dark", "xml", "xml_dark", "yaml", "yaml_dark", "shader"};
+            "any", "any_dark", "c", "c_dark", "cgui", "config", "css", "css_dark", "csv", "csv_dark", "folder",
+            "folder_dark", "font", "html", "html_dark", "image", "image_dark", "java", "java_dark", "javascript",
+            "javascript_dark", "json", "json_dark", "manifest", "manifest_dark", "markdown", "markdown_dark",
+            "python", "python_dark", "shader", "text", "typescript", "typescript_dark", "xhtml", "xhtml_dark",
+            "xml", "xml_dark", "yaml", "yaml_dark"};
 
     /** Feather (MIT) — the stroked, {@code currentColor} set, kept so both cases are on one screen. */
     private static final String[] CHROME = {"folder", "file-text", "image", "code", "package",
-            "general/search/search", "logo"};
+            "actions/search", "apps/crystal-editor"};
 
     /** The icon under study, and the sizes the workbench draws it at. See {@code plan/svg-fix/}. */
-    private static final String STUDY_ICON = "crystalgui:nodes/java/package";
+    private static final String STUDY_ICON = "crystalgui:symbols/package";
     private static final int[] DEFAULT_STUDY_SIZES = {16, 14, 12, 10, 8};
     private static final float STUDY_GAP = 12f;
     private static final float STUDY_LABEL_HEIGHT = 16f;
@@ -169,7 +168,7 @@ public class CgUiSvgIconScene implements InteractiveSceneLifecycle, CgSystemInpu
         // capture that -- the interesting events are the ones a person triggers.
         profileInteractive = Boolean.getBoolean("crystalgui.svgicon.profileLive");
         if (profileFrames > 0 || profileInteractive) CgTrace.enable("crystalgraphics");
-        for (String name : FILETYPES) load("filetypes/" + name, name);
+        for (String name : FILETYPES) load("files/" + name, name);
         for (String name : CHROME) load(name, name + " (feather)");
         for (String name : System.getProperty("crystalgui.svgicon.extra", "").split(",")) {
             if (!name.isBlank()) load(name.trim(), name.trim());

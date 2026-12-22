@@ -44,7 +44,7 @@
 }
 
 .app-screen-to-window {
-    overlay: icon("crystalgui:window-restore");
+    overlay: icon("crystalgui:window/restore");
 }
 
 .screen-fault-host {

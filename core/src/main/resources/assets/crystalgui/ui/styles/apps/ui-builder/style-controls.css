@@ -202,7 +202,7 @@ lengthfield {
     border-radius: var(--radius-control);
     background: none;
     color: var(--fg-hint);
-    overlay: icon("crystalgui:general/action/link-2");
+    overlay: icon("crystalgui:actions/link");
     overlay-origin: content-box;
 
     &:hover {
@@ -553,13 +553,13 @@ layerstack {
 
 .layer-eye {
     padding: 4px;
-    overlay: icon("crystalgui:general/show");
+    overlay: icon("crystalgui:actions/show");
     overlay-size: contain;
     overlay-origin: content-box;
     cursor: pointer;
 
     &:state(off) {
-        overlay: icon("crystalgui:general/hide");
+        overlay: icon("crystalgui:actions/hide");
         opacity: 1;
     }
 }

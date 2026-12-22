@@ -60,8 +60,8 @@ public final class FileIconTheme {
 
     private static final ConcurrentHashMap<String, FileIconTheme> CACHE = new ConcurrentHashMap<>();
 
-    /** The theme a resource pack overrides by shipping {@code assets/{ns}/ui/icons/default.json}. */
-    public static final String DEFAULT_PATH = "crystalgui:default";
+    /** The theme a resource pack overrides by shipping {@code assets/{ns}/ui/icons/files.json}. */
+    public static final String DEFAULT_PATH = "crystalgui:files";
 
     private final String fileIcon;
     private final String folderIcon;

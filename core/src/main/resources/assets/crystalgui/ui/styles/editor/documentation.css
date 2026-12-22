@@ -207,7 +207,7 @@ documentationpopup {
     }
 
     .documentation-footer-edit {
-        background: icon("crystalgui:general/action/edit");
+        background: icon("crystalgui:actions/edit");
         cursor: pointer;
     }
 }

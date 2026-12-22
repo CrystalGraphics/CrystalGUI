@@ -157,7 +157,7 @@ assigned before dispatch, so `preventDefault()` cannot do this. Hand focus back 
 
   ```java
   UIElementRegistry.register(MachineGauge.NAME, MachineGauge::new, CONTRACT,
-          KindInfo.named("Machine Gauge").glyph(GlyphRole.CONTROL));   // ships mymod:nodes/ui/machinegauge.svg
+          KindInfo.named("Machine Gauge").glyph(GlyphRole.CONTROL));   // ships mymod:elements/machinegauge.svg
 
   KindInfo.named("Heat Field").glyphOf(Slider.NAME);                   // draws the slider's glyph and role
   KindInfo.named("Reactor").glyph("mymod:machines/reactor", GlyphRole.COLLECTION);   // a file named otherwise
@@ -252,17 +252,17 @@ IntelliJ's `ActionButton`: a `Button` by tag with `:state(action)`, not a focus 
 
 ```java
 ActionButton.command(TreeViewCommands.COLLAPSE_ALL)          // runs a command
-        .icon("crystalgui:general/action/collapseAll")
+        .icon("crystalgui:actions/collapse-all")
         .context(tree);                                       // what it resolves against
 
 ActionButton.menu("New File or Directory…", MenuId.EXPLORER_NEW)   // drops a menu down, gutter and all
-        .icon("crystalgui:general/action/add")
+        .icon("crystalgui:actions/add")
         .context(tree);
 
 expand.hint(TreeViewCommands.EXPAND_ALL, "Press {} to expand all nodes");   // second tooltip line
 
-ActionButton.command(TOGGLE_ROWS).icon("crystalgui:general/action/viewRows")   // "Show as Rows"
-        .whenToggled("crystalgui:general/action/viewCards", "Show as Cards");  // while the command is toggled
+ActionButton.command(TOGGLE_ROWS).icon("crystalgui:actions/view-rows")   // "Show as Rows"
+        .whenToggled("crystalgui:actions/view-cards", "Show as Cards");  // while the command is toggled
 ```
 
 - The tooltip is IntelliJ's help tooltip: the command's label, its live chord (`Tooltip.setShortcut`) and the
@@ -888,8 +888,8 @@ palette.showFor(button, button);
   (`:state(has-icons)`). A checkable row draws its check there instead.
 
   ```java
-  Command.of("new.button", "Button").icon("crystalgui:nodes/ui/button", GlyphRole.CONTROL.cssClass());
-  item.setIcon("crystalgui:general/action/add", null);   // on a MenuItem built by hand
+  Command.of("new.button", "Button").icon("crystalgui:elements/button", GlyphRole.CONTROL.cssClass());
+  item.setIcon("crystalgui:actions/add", null);   // on a MenuItem built by hand
   ```
 
 - **Submenus go through `Menu.addSubmenu(label, child)`**: the row does not close its parent, the child anchors to the
