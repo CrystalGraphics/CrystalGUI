@@ -696,6 +696,7 @@ developers choose between the same ways, and they pick by what the movement is f
 | to start it again at once, hold it, jump to a moment, run it backwards or change its speed | the `Animation`, from `getAnimations()` | step 13 |
 | a movement whose values only your Java knows, or one that should leave nothing to clean up | `animate()`, below | |
 | a piece of a page that arrives, such as a notification | make its elements again | the *Examples* app |
+| an element that moves or fades before your Java takes it away | `exitOnRemove(true)`, and a rule for `:state(exiting)`. [Let an element finish leaving](../reference/motion/animations-from-java.md#let-an-element-finish-leaving) shows how | |
 
 **Start with CSS.** A movement in a stylesheet can be changed without touching the Java, and anyone styling your mod can see it.
 Reach for Java when the movement depends on something only Java knows, or needs control that a class can't give.
@@ -764,6 +765,10 @@ note.onAnimation.connect(event -> {
     }
 });
 ```
+
+**If players can close a note early,** it's still in the middle of its visit, and removing it would make it vanish. Call
+`note.exitOnRemove(true)` when you make it, and it can slide out first:
+[Let an element finish leaving](../reference/motion/animations-from-java.md#let-an-element-finish-leaving) shows how.
 
 <details>
 <summary>All the CSS for the notifications</summary>

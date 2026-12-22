@@ -310,6 +310,9 @@ The whole example never waits for an end, because the ring never ends. An animat
 - **`finished()`** completes when it finishes. If it plays again, there's a new one to wait for. A cancel fails it.
 - **`onRemove`** fires when it's replaced (see below).
 
+If all you want is for an element to leave once it has faded out, you don't have to listen for the end yourself:
+[Let an element finish leaving](#let-an-element-finish-leaving) does it with one call.
+
 The `START`, `ITERATION` and `END` of a CSS animation also reach the element's `onAnimation`, which
 [Hear about an animation from Java](animations.md#hear-about-an-animation-from-java) explains.
 
@@ -895,6 +898,94 @@ its own `opacity: 0`.
   `IllegalStateException`, naming it.
 - **A text element has no `::before` or `::after`.** That's why the **+1** is on the row around the count, not on the count.
 
+
+### Let an element finish leaving
+
+When Java removes an element, it's gone by the next frame, so a movement for it to leave with never gets to play. **Call
+`exitOnRemove(true)` on the element, and a removal waits:** the element stays while it plays its way out, and only then
+leaves. Here, each player who's waiting has a button, and pressing one removes that player:
+
+```css
+.names {
+    flex-direction: row; gap: 10px;
+}
+
+.name {
+    animation: arrive 0.3s ease-out;
+}
+
+.name:state(exiting) {
+    animation: leave 0.4s ease-in forwards;
+}
+
+@keyframes arrive {
+    from { opacity: 0; transform: translateY(-16px); }
+}
+
+@keyframes leave {
+    to { opacity: 0; transform: translateY(28px); }
+}
+```
+
+```java
+        UIElement names = new UIElement();
+        names.addClass("names");
+        for (String who : Arrays.asList("Alex", "Mia", "Steve")) {
+            Button name = new Button(who);
+            name.addClass("name");
+            name.exitOnRemove(true);
+            name.onPressed.connect(() -> name.removeSelf());
+            names.append(name);
+        }
+
+        append(searching, count, names, buttons);
+```
+
+<img src="../../../../images/css/reference/motion/animations-from-java/leaving.webp" alt="A clip of the Lobby window with three buttons under the count: Alex, Mia and Steve. The pointer presses Mia, and that button drops and fades away while the other two stay still. Once it has gone, Alex and Steve move together to close the gap. The pointer presses Steve, and the same happens" width="520">
+
+From the moment you remove it, the element has the [state](../selectors/states.md#states-your-java-sets) `exiting`, and
+`.name:state(exiting)` chooses it. That rule plays `leave`, and when `leave` ends, CrystalGUI takes the element away. The
+movement and how long it lasts are all in the CSS, so Java never has to know either.
+
+`forwards` keeps the button at the end of `leave` until it's gone. Without it, the button could show for a frame as it
+was before.
+
+**A [transition](transitions.md#transition) works too.** The element glides to whatever the `exiting` rule says, and leaves
+when it gets there. With [@starting-style](transitions.md#starting-style) for the way in, a note fades both ways with no
+`@keyframes`:
+
+```css
+.note {
+    opacity: 1;
+    transition: opacity 0.3s;
+}
+
+@starting-style {
+    .note { opacity: 0; }
+}
+
+.note:state(exiting) {
+    opacity: 0;
+}
+```
+
+**So does an animation from Java.** Start it before you remove the element:
+
+```java
+        note.animate(Arrays.asList(Keyframe.at(1).set("opacity", "0")),
+                EffectTiming.of(300).fill(EffectTiming.Fill.FORWARDS));
+        note.removeSelf();
+```
+
+- **Players can't use an element that's leaving.** It doesn't answer the mouse or the keyboard, so a second press on
+  **Mia** does nothing.
+- **It waits for every animation and transition on the element and inside it,** and leaves when the last one ends. One
+  that repeats for ever doesn't hold it. With nothing to wait for, it leaves a frame or two later.
+- **A long animation inside it holds it too,** such as a line that runs down for seven seconds. Stop that one as the element
+  leaves: `.note:state(exiting) .line { animation: none; }`.
+- **`append` it again while it's leaving, and it stays,** back as it was. `isExiting()` says whether it's on its way out.
+- **Until it leaves, it still takes up its space,** and it's still in its container's `children()`.
+- **Only the element you remove waits.** Remove the container it's in, and everything inside goes with it at once.
 
 ### Play several as one
 

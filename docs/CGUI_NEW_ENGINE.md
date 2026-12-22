@@ -49,7 +49,7 @@ animation, style, layout, paint, input.
 ```java
 document.input()      // platform sink, hit test, three-phase dispatch, capture, cursor
 document.focus()      // one owner, traversal, focus scopes, modality
-document.animation()  // timelines and per-frame hooks
+document.scheduler()  // per-frame hooks and timers
 document.lifecycle()  // freeze / thaw / destroy
 
 Drag.start(source, surfaceX, surfaceY, listener);   // a live gesture is a mode: it pushes itself

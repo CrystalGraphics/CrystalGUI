@@ -218,17 +218,17 @@ They are in this order, and CSS on them works anywhere in it:
 ```
 
 Most of the time you only want the first one, and it changes how the whole thing feels. Here's the same app opening
-with no rule, then slower with a gentle start and end, then with a curve that overshoots a little and settles back, which
-makes it feel springy:
+with no rule, then slower with a gentle start and end, then with a curve that overshoots a little and settles back, and last
+with a [spring()](transitions.md#transition), which sets off faster, goes a little past its place and swings back:
 
 ```css
 ::view-transition-group(opening) {
     animation-duration: 0.7s;
-    animation-timing-function: cubic-bezier(0.3, 1.5, 0.6, 1);
+    animation-timing-function: spring(0.4);
 }
 ```
 
-<p><img src="../../../../images/css/reference/motion/view-transitions/group.webp" alt="A clip of the map icon opening three times side by side. With no rule, it opens in a quarter of a second. With one second and ease-in-out, it starts slowly and settles slowly. With a cubic-bezier that overshoots, it grows slightly past its final size and springs back" width="880"></p>
+<p><img src="../../../../images/css/reference/motion/view-transitions/group.webp" alt="A clip of the map icon opening four times. With no rule, it opens in a quarter of a second. With one second and ease-in-out, it starts slowly and settles slowly. With a cubic-bezier that overshoots, it grows slightly past its final size and comes back. With spring(0.4), it sets off faster, grows slightly past its final size and swings back" width="880"></p>
 
 ### One after another
 

@@ -532,6 +532,10 @@ write one or more of these values, with commas between them:
 
 CrystalGUI ignores any other name, and the log doesn't mention it.
 
+**You don't need it for an animation or a transition of `transform`.** CrystalGUI already moves the element without drawing it
+again, as [While an animation runs](animations.md#while-an-animation-runs) explains. It's for an element that your own Java
+moves often.
+
 **How it combines:** the order of the values doesn't matter, so `transform, opacity` and `opacity, transform` are the
 same.
 
