@@ -137,7 +137,7 @@ public final class SvgProperties {
             if (allowAuto && text.equalsIgnoreCase("auto")) return StyleValue.of(raw, LengthPercent.px(Float.NaN));
             LengthPercent length = LengthPercent.parse(text);
             return StyleValue.of(raw, length == null || length.value < 0f ? null : length);
-        }));
+        })).setWriter(length -> Float.isNaN(length.value) ? "auto" : length.toString());
     }
 
     private static StyleProperty<Float> opacity(String name) {

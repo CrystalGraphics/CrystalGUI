@@ -40,7 +40,8 @@ public record BoxReflect(@Nullable Direction direction, LengthPercent offset, Cg
     public static final BoxReflect NONE = new BoxReflect(null, LengthPercent.ZERO, CgUiImage.NONE);
 
     public static final StyleProperty<BoxReflect> PROPERTY = StylePropertyRegistry.create(
-            "-webkit-box-reflect", BoxReflect.class, NONE, raw -> StyleValue.of(raw, parse(raw)));
+            "-webkit-box-reflect", BoxReflect.class, NONE, raw -> StyleValue.of(raw, parse(raw)))
+            .setWriter(BoxReflect::css);
 
     public boolean isNone() {
         return direction == null;
@@ -74,6 +75,12 @@ public record BoxReflect(@Nullable Direction direction, LengthPercent offset, Cg
             if (mask == null) return null;
         }
         return new BoxReflect(direction, offset, mask);
+    }
+
+    private String css() {
+        if (direction == null) return "none";
+        String out = direction.name().toLowerCase(Locale.ROOT) + " " + offset;
+        return mask == CgUiImage.NONE ? out : out + " " + StylePropertyRegistry.MASK_IMAGE.write(mask);
     }
 
     /** Forces the class, so its property registers. */
