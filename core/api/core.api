@@ -10895,6 +10895,7 @@ com/crystalgui/style/TaffyBridge
   method public setGridAutoRows (Lcom/crystalgui/style/property/layout/grid/GridAuto;)V
   method public setGridColumn (Lcom/crystalgui/style/property/layout/grid/Grid;)V
   method public setGridRow (Lcom/crystalgui/style/property/layout/grid/Grid;)V
+  method public setGapNormal (ZZ)V
   method public setGridTemplateAreas (Lcom/crystalgui/style/property/layout/grid/GridTemplateAreas;)V
   method public setGridTemplateColumns (Lcom/crystalgui/style/property/layout/grid/GridTemplate;)V
   method public setGridTemplateRows (Lcom/crystalgui/style/property/layout/grid/GridTemplate;)V
@@ -12388,8 +12389,10 @@ com/crystalgui/style/property/layout/grid/GridTemplate
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
+  method public <init> (Ljava/util/List;Ljava/util/List;Ldev/vfyjxf/taffy/style/SubgridLineNames;)V
   method public,static interpolate (Lcom/crystalgui/style/property/layout/grid/GridTemplate;Lcom/crystalgui/style/property/layout/grid/GridTemplate;F)Lcom/crystalgui/style/property/layout/grid/GridTemplate;
 com/crystalgui/style/property/layout/grid/GridTemplateAreas
+  method public subgrid ()Ldev/vfyjxf/taffy/style/SubgridLineNames;
   access public,final,record
   extends java/lang/Record
   field public,static,final EMPTY Lcom/crystalgui/style/property/layout/grid/GridTemplateAreas;
@@ -12420,7 +12423,6 @@ com/crystalgui/style/property/layout/grid/GridTemplateValue
   method protected doCompute (Ljava/lang/String;)Lcom/crystalgui/style/property/layout/grid/GridTemplate;
   method public <init> (Ljava/lang/String;)V
   method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/property/layout/grid/GridTemplate;
-  method public,static toString (Lcom/crystalgui/style/property/layout/grid/GridTemplate;)Ljava/lang/String;
   method public,static write (Lcom/crystalgui/style/property/layout/grid/GridTemplate;)Ljava/lang/String;
 com/crystalgui/style/property/layout/grid/GridValue
   access public
@@ -12434,6 +12436,7 @@ com/crystalgui/style/property/layout/length/LPAProperty
   extends com/crystalgui/style/property/StyleProperty
   method public <init> (Ljava/lang/String;Ldev/vfyjxf/taffy/style/LengthPercentageAuto;)V
 com/crystalgui/style/property/layout/length/LPARect
+  method public,static write (Ldev/vfyjxf/taffy/style/GridPlacement;)Ljava/lang/String;
   access public,final,record
   extends java/lang/Record
   field public,static,final ZERO Lcom/crystalgui/style/property/layout/length/LPARect;
@@ -12473,6 +12476,9 @@ com/crystalgui/style/property/layout/length/LPSize
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
 com/crystalgui/style/property/layout/length/LPSizeProperty
+  method public <init> (Ldev/vfyjxf/taffy/geometry/TaffySize;ZZ)V
+  method public columnNormal ()Z
+  method public rowNormal ()Z
   access public
   extends com/crystalgui/style/property/StyleProperty
   method public <init> (Ljava/lang/String;Lcom/crystalgui/style/property/layout/length/LPSize;)V

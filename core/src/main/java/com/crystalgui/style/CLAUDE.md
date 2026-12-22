@@ -229,7 +229,7 @@ came out 166px tall with its rows in the top 43 and nothing errored.
 | `flex-direction` | `COLUMN` | `row` |
 | `flex-shrink` | `0` | `1` |
 | `box-sizing` | `BORDER_BOX` | `content-box` |
-| `align-content` | `FLEX_START` | `stretch` |
+| `align-content` | `FLEX_START` on a flexbox; a grid's is CSS's | `normal`, which stretches |
 | `min-size` | `0` both axes | `auto` |
 
 `border-box` is a project choice matching the common UI-framework convention (Bootstrap et al.) where

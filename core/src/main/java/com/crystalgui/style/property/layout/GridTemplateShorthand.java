@@ -19,6 +19,7 @@ import static com.crystalgui.style.property.layout.LayoutProperties.*;
  * grid-template: "head head" 40px "side main" 1fr / 120px 1fr;  // areas, each with its row's height
  * grid: auto-flow 32px / 1fr 1fr;                               // `grid` only: rows made as needed
  * grid: 1fr 1fr / auto-flow dense;                              // ...or columns
+ * grid-template: subgrid / subgrid;                             // the parent grid's own tracks
  * }</pre>
  */
 public final class GridTemplateShorthand implements Shorthand {
@@ -50,7 +51,7 @@ public final class GridTemplateShorthand implements Shorthand {
         if (first.indexOf('"') >= 0 || first.indexOf('\'') >= 0) return areas(out, important, first, second);
         if (second == null) return false;
         boolean rowsFlow = flows(first), columnsFlow = flows(second);
-        if (!rowsFlow && !columnsFlow) return add(out, important, unnamed(first), unnamed(second), "none", null, null);
+        if (!rowsFlow && !columnsFlow) return add(out, important, first, second, "none", null, null);
         if (!grid || rowsFlow && columnsFlow) return false;
         // `auto-flow` says which way items go; what is left on that side is the size of each track made for them
         String flowing = (rowsFlow ? first : second).toLowerCase(Locale.ROOT);
@@ -67,8 +68,8 @@ public final class GridTemplateShorthand implements Shorthand {
 
     /** {@code [names]? "a b" <height>? [names]?}, row after row, then the columns. */
     private boolean areas(List<StyleRule.Declaration> out, boolean important, String first, @Nullable String columns) {
-        // Beside areas the columns are written out: no `none`, and nothing repeated
-        if (columns != null && (columns.equalsIgnoreCase("none") || columns.toLowerCase(Locale.ROOT).contains("repeat("))) {
+        // Beside areas the columns are written out: no `none`, and nothing repeated or shared
+        if (columns != null && (columns.equalsIgnoreCase("none") || columns.toLowerCase(Locale.ROOT).matches("(?s).*repeat\\(.*|subgrid.*"))) {
             return false;
         }
         StringBuilder areas = new StringBuilder(), rows = new StringBuilder();
@@ -120,7 +121,7 @@ public final class GridTemplateShorthand implements Shorthand {
         if (height) rows.append(" auto");
         names(rows, names);
         if (areas.isEmpty() || sets > 1) return false;
-        return add(out, important, rows.toString().trim(), columns == null ? "none" : unnamed(columns), areas.toString(), null, null);
+        return add(out, important, rows.toString().trim(), columns == null ? "none" : columns, areas.toString(), null, null);
     }
 
     /** Names read since the last track, as one set before the next. */
@@ -128,11 +129,6 @@ public final class GridTemplateShorthand implements Shorthand {
         if (names.isEmpty()) return;
         rows.append(rows.isEmpty() ? "" : " ").append('[').append(String.join(" ", names)).append(']');
         names.clear();
-    }
-
-    /** CSS allows {@code []}, naming nothing. */
-    private static String unnamed(String tracks) {
-        return tracks.replaceAll("\\[\\s*\\]", " ").trim();
     }
 
     private boolean add(List<StyleRule.Declaration> out, boolean important, String rows, String columns, String areas,

@@ -227,47 +227,30 @@ public class TaffyBridge {
     // ==================== Grid Properties ====================
 
     public void setGridTemplateRows(GridTemplate value) {
-        var dirty = false;
-        // THE ORDERED LIST, which is the one Taffy reads: `gridTemplateRowsWithRepeat` takes precedence
-        // over the flat field whenever it is non-empty, so the flat one is cleared rather than kept in
-        // step with a projection nothing consults.
-        if (!Objects.equals(style.gridTemplateRowsWithRepeat, value.components())) {
-            style.gridTemplateRowsWithRepeat = value.components();
-            dirty = true;
-        }
-        if (!style.gridTemplateRows.isEmpty()) {
-            style.gridTemplateRows = List.of();
-            dirty = true;
-        }
-        if (!Objects.equals(style.gridTemplateRowNames, value.names())) {
-            style.gridTemplateRowNames = value.names();
-            dirty = true;
-        }
-        if (dirty) {
-            styleList.markTaffyStyleDirty();
-        }
+        if (style.gridTemplateRowsWithRepeat.equals(value.components()) && style.gridTemplateRowNames.equals(value.names())
+                && Objects.equals(style.gridTemplateRowsSubgrid, value.subgrid())) return;
+        style.gridTemplateRowsWithRepeat = value.components();
+        style.gridTemplateRowNames = value.names();
+        style.gridTemplateRowsSubgrid = value.subgrid();
+        styleList.markTaffyStyleDirty();
     }
 
     public void setGridTemplateColumns(GridTemplate value) {
-        var dirty = false;
-        // THE ORDERED LIST, which is the one Taffy reads: `gridTemplateColumnsWithRepeat` takes precedence
-        // over the flat field whenever it is non-empty, so the flat one is cleared rather than kept in
-        // step with a projection nothing consults.
-        if (!Objects.equals(style.gridTemplateColumnsWithRepeat, value.components())) {
-            style.gridTemplateColumnsWithRepeat = value.components();
-            dirty = true;
-        }
-        if (!style.gridTemplateColumns.isEmpty()) {
-            style.gridTemplateColumns = List.of();
-            dirty = true;
-        }
-        if (!Objects.equals(style.gridTemplateColumnNames, value.names())) {
-            style.gridTemplateColumnNames = value.names();
-            dirty = true;
-        }
-        if (dirty) {
-            styleList.markTaffyStyleDirty();
-        }
+        if (style.gridTemplateColumnsWithRepeat.equals(value.components())
+                && style.gridTemplateColumnNames.equals(value.names())
+                && Objects.equals(style.gridTemplateColumnsSubgrid, value.subgrid())) return;
+        style.gridTemplateColumnsWithRepeat = value.components();
+        style.gridTemplateColumnNames = value.names();
+        style.gridTemplateColumnsSubgrid = value.subgrid();
+        styleList.markTaffyStyleDirty();
+    }
+
+    /** Whether each gap is {@code normal}, which in a subgrid is its parent's gap. */
+    public void setGapNormal(boolean row, boolean column) {
+        if (style.rowGapNormal == row && style.columnGapNormal == column) return;
+        style.rowGapNormal = row;
+        style.columnGapNormal = column;
+        styleList.markTaffyStyleDirty();
     }
 
     public void setGridTemplateAreas(GridTemplateAreas value) {

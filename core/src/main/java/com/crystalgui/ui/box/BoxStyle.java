@@ -10,6 +10,8 @@ import org.jetbrains.annotations.Nullable;
 import dev.vfyjxf.taffy.geometry.TaffyLine;
 import com.crystalgui.style.property.layout.grid.GridValue;
 import com.crystalgui.style.property.layout.grid.Grid;
+import com.crystalgui.style.property.layout.grid.GridTemplate;
+import com.crystalgui.style.property.visual.ContainerType;
 import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.layout.LayoutProperties;
 import com.crystalgui.style.property.layout.LegacyBoxProperties;
@@ -17,6 +19,7 @@ import com.crystalgui.style.property.layout.length.LPSize;
 import dev.vfyjxf.taffy.style.AlignContent;
 import dev.vfyjxf.taffy.style.FlexDirection;
 import dev.vfyjxf.taffy.style.LengthPercentageAuto;
+import dev.vfyjxf.taffy.style.TaffyDisplay;
 import dev.vfyjxf.taffy.style.TaffyDimension;
 import dev.vfyjxf.taffy.style.TaffyPosition;
 
@@ -124,10 +127,13 @@ public final class BoxStyle {
         bridge.setFlexBasis(ZoomedLengths.of(c.get(LayoutProperties.FLEX_BASIS), z));
         bridge.setFlexGrow(c.get(LayoutProperties.FLEX_GROW));
 
-        // Alignment -- align-content back to CSS's `normal`.
+        // Alignment
         bridge.setAlignItems(c.get(LayoutProperties.ALIGN_ITEMS));
         bridge.setAlignSelf(c.get(LayoutProperties.ALIGN_SELF));
-        bridge.setAlignContent(c.get(LayoutProperties.ALIGN_CONTENT));
+        // `normal` stretches a grid's auto rows, as CSS does; a flexbox's lines start at the top here (style/CLAUDE.md)
+        AlignContent alignContent = c.get(LayoutProperties.ALIGN_CONTENT);
+        bridge.setAlignContent(alignContent != AlignContent.AUTO ? alignContent
+                : bridge.style.display == TaffyDisplay.GRID ? null : AlignContent.FLEX_START);
         bridge.setJustifyItems(c.get(LayoutProperties.JUSTIFY_ITEMS));
         bridge.setJustifySelf(c.get(LayoutProperties.JUSTIFY_SELF));
         // `normal` is Taffy's unset: flex-start in a flex line, and a grid's auto columns stretch
@@ -203,13 +209,19 @@ public final class BoxStyle {
         bridge.gap.setHorizontal(LengthPercentageAuto.AUTO);
         bridge.gap.setSize(LPSize.ZERO);
         if (c.isSet(LayoutProperties.GAP)) bridge.gap.setSize(ZoomedLengths.of(c.get(LayoutProperties.GAP), z));
-        if (c.isSet(LayoutProperties.ROW_GAP)) bridge.gap.setVertical(ZoomedLengths.of(c.get(LayoutProperties.ROW_GAP), z));
-        if (c.isSet(LayoutProperties.COLUMN_GAP)) bridge.gap.setHorizontal(ZoomedLengths.of(c.get(LayoutProperties.COLUMN_GAP), z));
+        LengthPercentageAuto rowGap = c.isSet(LayoutProperties.ROW_GAP) ? c.get(LayoutProperties.ROW_GAP) : null;
+        LengthPercentageAuto columnGap = c.isSet(LayoutProperties.COLUMN_GAP) ? c.get(LayoutProperties.COLUMN_GAP) : null;
+        // auto here is a written `normal`: no gap, whatever `gap` says
+        if (rowGap != null) bridge.gap.setVertical(rowGap.isAuto() ? LengthPercentageAuto.ZERO : ZoomedLengths.of(rowGap, z));
+        if (columnGap != null) bridge.gap.setHorizontal(columnGap.isAuto() ? LengthPercentageAuto.ZERO : ZoomedLengths.of(columnGap, z));
+        LPSize gap = c.isSet(LayoutProperties.GAP) ? c.get(LayoutProperties.GAP) : null;
+        bridge.setGapNormal(rowGap != null ? rowGap.isAuto() : gap == null || gap.rowNormal(),
+                columnGap != null ? columnGap.isAuto() : gap == null || gap.columnNormal());
 
         // Grid: written only when set -- the initial of a track list is nothing, and the bridge
         // converts what it is given.
-        if (c.isSet(LayoutProperties.GRID_TEMPLATE_ROWS)) bridge.setGridTemplateRows(ZoomedLengths.of(c.get(LayoutProperties.GRID_TEMPLATE_ROWS), z));
-        if (c.isSet(LayoutProperties.GRID_TEMPLATE_COLUMNS)) bridge.setGridTemplateColumns(ZoomedLengths.of(c.get(LayoutProperties.GRID_TEMPLATE_COLUMNS), z));
+        if (c.isSet(LayoutProperties.GRID_TEMPLATE_ROWS)) bridge.setGridTemplateRows(template(c, LayoutProperties.GRID_TEMPLATE_ROWS, z));
+        if (c.isSet(LayoutProperties.GRID_TEMPLATE_COLUMNS)) bridge.setGridTemplateColumns(template(c, LayoutProperties.GRID_TEMPLATE_COLUMNS, z));
         if (c.isSet(LayoutProperties.GRID_TEMPLATE_AREAS)) bridge.setGridTemplateAreas(c.get(LayoutProperties.GRID_TEMPLATE_AREAS));
         if (c.isSet(LayoutProperties.GRID_AUTO_ROWS)) bridge.setGridAutoRows(ZoomedLengths.of(c.get(LayoutProperties.GRID_AUTO_ROWS), z));
         if (c.isSet(LayoutProperties.GRID_AUTO_COLUMNS)) bridge.setGridAutoColumns(ZoomedLengths.of(c.get(LayoutProperties.GRID_AUTO_COLUMNS), z));
@@ -219,6 +231,14 @@ public final class BoxStyle {
         Grid column = gridLines(c, LayoutProperties.GRID_COLUMN, LayoutProperties.GRID_COLUMN_START,
                 LayoutProperties.GRID_COLUMN_END);
         if (column != null) bridge.setGridColumn(column);
+    }
+
+    /** A size container lays its contents out on their own, so {@code subgrid} on one is {@code none}. */
+    private static GridTemplate template(ComputedStyle c, StyleProperty<GridTemplate> property, float zoom) {
+        GridTemplate template = c.get(property);
+        if (template.subgrid() == null) return ZoomedLengths.of(template, zoom);
+        ContainerType container = c.get(StylePropertyRegistry.CONTAINER_TYPE);
+        return container == ContainerType.SIZE || container == ContainerType.INLINE_SIZE ? GridTemplate.EMPTY : template;
     }
 
     /** {@code pair} with whichever ends their own longhands say; null where nothing is set. */
