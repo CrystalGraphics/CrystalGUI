@@ -65,7 +65,7 @@ diffview {
 
 /* The divider is a gutter between the two editors, starting under their titles */
 .diff-panes,
-.__merge-panes__ {
+.merge-panes {
     > .split-divider,
     > .split-divider:hover,
     > .split-divider:active {

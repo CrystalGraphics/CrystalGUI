@@ -1,126 +1,158 @@
-.__view-container__ {
+/* Panels: the workbench's views beside the editor, such as the project's files or its problems.
+ *
+ *   viewcontainer
+ *     .panel-header                 :state(in-caption) while a window's title bar holds it
+ *       .panel-header-title
+ *       .panel-header-trailing      at the end of the row. A title bar can hold it alone, :state(in-caption)
+ *         .panel-header-actions     buttons the view adds
+ *         .panel-header-options     its ⋮ menu
+ *         .panel-header-hide
+ *     .panel-body                   the view, or a tabview with one tab for each
+ *
+ * A panel can be moved into a window, so rules start from .panel-header and not from viewcontainer.
+ * A theme sets --panel-*, --panel-header-* and --radius-panel.
+ */
+
+viewcontainer {
+    width: 100%;
+    height: 0;
+    min-height: var(--panel-min-height);
+    flex-grow: 1;
+    border-radius: var(--radius-panel);
+    background: var(--panel-bg);
+    backdrop-filter: var(--panel-glass);
+}
+
+.panel-body {
     width: 100%;
     height: 0;
     flex-grow: 1;
-
-    background: var(--panel-bg);
-
-    border-radius: var(--radius-panel);
-
-    min-height: var(--tool-window-min-h, 120px);
+    overflow: hidden;
 }
 
-.__panel-header__ {
-    flex-direction: row;
-    align-items: center;
-    flex-shrink: 0;
-    min-height: var(--panel-header-h, 44px);
-    padding: 0px 8px 0px 16px;
-    gap: 8px;
+/* What a panel's view, or a tab's, is built into */
+.panel-content {
+    width: 100%;
+    height: 0;
+    flex-direction: column;
+    flex-grow: 1;
 }
 
-.__view-content__ tabview > .tab-strip > .tab-strip-fade.fade-end {
-    right: 4px;
-}
-
-.__view-content__ tabview > .tab-strip > .tab-strip-fade.fade-start {
-    background: linear-gradient(to left, transparent, var(--panel-bg));
-}
-
-.__view-content__ tabview > .tab-strip > .tab-strip-fade.fade-end {
-    background: linear-gradient(to right, transparent, var(--panel-bg));
-}
-
-.__view-container__ > .__view-content__,
-dockgroup > tabview > .tab-panes,
-.__view-content__ tabview > .tab-panes {
-    border-width: 2px;
-    border-style: solid;
-    border-color: #00000000;
-    border-bottom-color: #00000000;
+/* The line under a header or a row of tabs. The other sides are clear, so nothing touches the panel's edge */
+viewcontainer > .panel-body,
+.panel-body tabview > .tab-panes,
+dockgroup > tabview > .tab-panes {
+    border: var(--border-width) solid transparent;
     border-top-color: var(--panel-header-sep);
 }
 
-.__panel-header__ .__title__ {
+/* ── Header ──────────────────────────────────────────────────────────── */
+
+.panel-header {
+    min-height: var(--panel-header-height);
+    flex-direction: row;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 8px;
+    padding: 0 8px 0 16px;
+}
+
+.panel-header-title {
     flex-grow: 0;
     flex-shrink: 0;
-    font-size: 20px;
-    font-weight: bold;
     color: var(--panel-header-fg);
+    font-size: var(--font-size-body);
+    font-weight: bold;
     white-space: nowrap;
     text-overflow: ellipsis;
 }
 
-.__panel-header__ .__hide__,
-.__panel-header__ button:state(action),
-.__title-trailing__:state(in-caption) button:state(action) {
+.panel-header-trailing,
+.panel-header-actions {
+    flex-direction: row;
+    flex-shrink: 0;
+    align-items: center;
+}
+
+.panel-header .panel-header-trailing {
+    margin-left: auto;
+}
+
+.panel-header-trailing:state(in-caption) {
+    align-self: center;
+}
+
+/* ── Icon buttons in a header, and at the end of a row of tabs ─────────── */
+
+.panel-header-hide,
+.panel-header button:state(action),
+.panel-header-trailing button:state(action),
+dockgroup .tab-strip-actions button:state(action) {
     width: 28px;
     height: 28px;
+    /* A button's own is taller */
+    min-height: 0;
     flex-shrink: 0;
-    min-height: 0px;
     padding: 4px;
     border-radius: var(--radius-control);
-    background: none;
-    background-color: transparent;
+    background: transparent;
     overlay-origin: content-box;
     overlay-size: contain;
     color: var(--panel-header-icon);
+
+    &:hover {
+        background: var(--panel-header-icon-hover-bg);
+        color: var(--panel-header-icon-hover);
+    }
+
+    &:disabled {
+        background: transparent;
+        color: var(--panel-header-icon);
+    }
+}
+
+.panel-header-hide {
+    padding: 0;
+    overlay: shape("minus");
+}
+
+/* A docked panel's buttons appear while the pointer is over it */
+.panel-header-hide,
+.panel-header button:state(action) {
     opacity: 0;
     transition: opacity var(--motion-fade-fast);
 }
 
-.__panel-header__ .__hide__ {
-    overlay: shape("minus");
-    padding: 0px;
-}
-
-.__panel-header__ .__title-trailing__,
-.__panel-header__ .__title-actions__,
-.__title-trailing__:state(in-caption),
-.__title-trailing__:state(in-caption) .__title-actions__ {
-    flex-direction: row;
-    align-items: center;
-    flex-shrink: 0;
-    gap: 0px;
-}
-
-.__panel-header__ .__title-trailing__ {
-    margin-left: auto;
-}
-
-.__view-container__:hover .__header__ .__hide__,
-.__view-container__:hover .__header__ button:state(action),
-.__header__:state(in-caption) button:state(action),
-.__title-trailing__:state(in-caption) button:state(action) {
+viewcontainer:hover .panel-header-hide,
+viewcontainer:hover .panel-header button:state(action),
+.panel-header:state(in-caption) button:state(action) {
     opacity: 1;
 }
 
-.__title-trailing__:state(in-caption) {
-    align-self: center;
-}
-
-.__panel-header__ .__hide__:hover,
-.__panel-header__ button:state(action):hover,
-.__title-trailing__:state(in-caption) button:state(action):hover {
-    color: var(--panel-header-icon-hover);
-    background: none;
-    background-color: var(--panel-header-icon-hover-bg);
-}
-
-.__panel-header__ button:state(action):disabled {
-    background: none;
-    background-color: transparent;
-    color: var(--panel-header-icon);
-}
-
-.__view-container__:hover .__header__ button:state(action):disabled {
+viewcontainer:hover .panel-header button:state(action):disabled {
     opacity: 0.4;
 }
 
-.__view-container__ .__view-content__ {
-    width: 100%;
-    height: 0;
-    flex-grow: 1;
+/* ── Tabs in a panel ─────────────────────────────────────────────────── */
 
-    overflow: hidden;
+.panel-body tabview > .tab-strip {
+    > .tab-strip-fade.fade-start {
+        background: linear-gradient(to left, transparent, var(--panel-bg));
+    }
+
+    > .tab-strip-fade.fade-end {
+        right: 4px;
+        background: linear-gradient(to right, transparent, var(--panel-bg));
+    }
+}
+
+/* The open tab of the panel that has the focus */
+dockgroup:focus-within tab:checked,
+viewcontainer:focus-within tab:checked,
+viewcontainer:focus-within .problems-tab:state(selected),
+.tool-window:focus-within tab:checked,
+.tool-window:focus-within .problems-tab:state(selected) {
+    border-color: var(--tab-focused-border);
+    background: var(--tab-focused-bg);
+    color: var(--tab-focused-fg);
 }

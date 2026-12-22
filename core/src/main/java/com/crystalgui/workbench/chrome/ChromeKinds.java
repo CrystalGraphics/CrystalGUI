@@ -12,6 +12,7 @@ import com.crystalgui.workbench.chrome.status.ProcessesPopover;
 import com.crystalgui.workbench.chrome.status.ProgressStatusItem;
 import com.crystalgui.workbench.chrome.status.StatusBarView;
 import com.crystalgui.core.command.Commands;
+import com.crystalgui.desktop.notification.NotificationCard;
 import com.crystalgui.ui.dom.KindInfo;
 import com.crystalgui.ui.dom.NodeContract;
 import com.crystalgui.ui.dom.NodeKinds;
@@ -53,6 +54,7 @@ public final class ChromeKinds implements NodeKinds {
         UIElementRegistry.register(ProcessesPopover.NAME, ProcessesPopover::new, NodeContract.INERT, KindInfo.hidden());
         UIElementRegistry.register(Breadcrumbs.NAME, Breadcrumbs::new, NodeContract.INERT, KindInfo.hidden());
         UIElementRegistry.register(NotificationsView.NAME, NotificationsView::new, NodeContract.INERT, KindInfo.hidden());
+        UIElementRegistry.registerTag(NotificationCard.NAME, NodeContract.INERT);
         UIElementRegistry.register(NotificationBalloons.NAME, NotificationBalloons::new, NodeContract.INERT, KindInfo.hidden());
         UIElementRegistry.register(ProblemsPanel.NAME, ProblemsPanel::new, NodeContract.INERT, KindInfo.hidden());
         UIElementRegistry.register(NavigatorView.NAME, NavigatorView::new, NodeContract.INERT, KindInfo.hidden());

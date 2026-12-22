@@ -311,7 +311,7 @@ public final class SaveActions {
         dialog.getContent().append(view);
 
         UIElement actions = new UIElement();
-        actions.addClass(MergeView.DIALOG_ACTIONS_CLASS);
+        actions.addClass(InputDialog.ACTIONS_CLASS);
         dialog.getContent().append(actions);
 
         Button apply = new Button("Save merged");

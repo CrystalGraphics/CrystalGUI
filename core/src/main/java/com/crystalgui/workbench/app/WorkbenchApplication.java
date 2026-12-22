@@ -97,8 +97,6 @@ public class WorkbenchApplication extends UIElement
     /** {@code workbench/workbench.css} names the tag. Was {@code crystaleditor}, when there was one product. */
     public static final Name NAME = Name.of("application");
 
-    /** UNIQUE, never the shared {@code "__content__"} — {@code CanvasView} uses that name for its
-     * transformed world plane, so a descendant rule naming it also styles every graph plane below. */
     public static final String CONTENT_CLASS = "application-content";
 
     public static final String USER_SETTINGS_FILE = "settings.json";

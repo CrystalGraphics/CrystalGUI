@@ -49,7 +49,7 @@
 }
 
 /* A panel's header, held by its window's title bar */
-.__header__:state(in-caption) {
+.panel-header:state(in-caption) {
     padding-left: 0;
     background: none;
 }

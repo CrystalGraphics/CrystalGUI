@@ -66,10 +66,10 @@ public final class Preferences {
     public static final String TITLE = "Preferences";
 
     /** The variant class on the dialog. @see Preferences the class note on why this is not a tag */
-    public static final String DIALOG_CLASS = "__preferences__";
+    public static final String DIALOG_CLASS = "preferences-dialog";
 
     /** On each page, so the sheet can size it without reaching through the navigator. */
-    public static final String PANEL_CLASS = "__preferences-panel__";
+    public static final String PANEL_CLASS = "preferences-panel";
 
     /** Shown for a category that holds no settings of its own. */
     public static final String EMPTY_PAGE_TEXT = "Select a category";

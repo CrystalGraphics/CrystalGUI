@@ -1,32 +1,40 @@
-dialog.__conflict__ {
+/* When a file changed in two places: the question, and the view that merges them.
+ *
+ *   dialog.conflict-dialog
+ *     .conflict-message
+ *     .conflict-editor            who else has the file open
+ *     .dialog-actions
+ *
+ *   mergeview
+ *     .merge-toolbar
+ *       .merge-status             how many conflicts are left
+ *       .merge-actions
+ *     .merge-panes                yours, the result and theirs: editor/diff.css has the lines' colours
+ *       .merge-pane
+ *         .merge-pane-title
+ *         .merge-editor
+ */
+
+.conflict-dialog {
     width: 680px;
 }
 
-dialog.__conflict__ .__conflict-message__ {
+.conflict-message {
     width: 100%;
     color: var(--dialog-fg);
 }
 
-dialog.__conflict__ .__conflict-who__ {
+.conflict-editor {
     width: 100%;
     color: var(--fg-secondary);
 }
 
-dialog.__conflict__ .__conflict-actions__ {
-    width: 100%;
-    flex-direction: row;
-    justify-content: flex-end;
-    align-items: center;
-    gap: 12px;
-    margin-top: 8px;
-}
-
-.__merge__ {
+mergeview {
     width: 1800px;
     height: 1040px;
 }
 
-.__merge__ .__merge-toolbar__ {
+.merge-toolbar {
     width: 100%;
     flex-direction: row;
     align-items: center;
@@ -34,43 +42,33 @@ dialog.__conflict__ .__conflict-actions__ {
     padding-bottom: 12px;
 }
 
-.__merge__ .__merge-status__ {
+.merge-status {
     width: 0;
     flex-grow: 1;
     color: var(--fg-secondary);
-    text-overflow: ellipsis;
     white-space: nowrap;
+    text-overflow: ellipsis;
 }
 
-.__merge__ .__merge-actions__ {
+.merge-actions {
     flex-direction: row;
     align-items: center;
     gap: 8px;
 }
 
-.__merge__ .__merge-panes__ {
+.merge-panes,
+.merge-pane,
+.merge-editor {
     width: 100%;
     height: 0;
     flex-grow: 1;
 }
 
-.__merge__ .__merge-pane__ {
-    width: 100%;
-    height: 0;
-    flex-grow: 1;
-}
-
-.__merge__ .__merge-pane-title__ {
+.merge-pane-title {
     width: 100%;
     height: 32px;
-    font-size: 20px;
-    color: var(--fg-secondary);
     padding-left: 8px;
     padding-bottom: 4px;
-}
-
-.__merge__ .__merge-editor__ {
-    width: 100%;
-    height: 0;
-    flex-grow: 1;
+    color: var(--fg-secondary);
+    font-size: var(--font-size-body);
 }

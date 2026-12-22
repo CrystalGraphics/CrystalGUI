@@ -362,7 +362,7 @@ public class ToolWindowFloatTest extends UiDocumentTestBase {
     /**
      * <b>The adopted header keeps its panel styling.</b>
      *
-     * <p>Every rule for it used to be scoped through {@code .__view-container__}, which stops matching
+     * <p>Every rule for it used to be scoped through {@code viewcontainer}, which stops matching
      * the instant {@code WindowChrome} moves the element into a caption — so a floated panel lost its
      * row direction and wrapped its tabs onto a second line, lost the title's weight and colour, and
      * lost the selected tab's focus tint. Nothing was wrong with any of those rules; they were

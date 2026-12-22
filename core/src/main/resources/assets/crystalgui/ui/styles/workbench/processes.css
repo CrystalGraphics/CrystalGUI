@@ -1,122 +1,135 @@
-.__progress-item__,
-.__progress-item__ .__cancel__ {
+/* Work that takes a while, such as indexing a project: one item in the status bar, and a popover with all of it.
+ *
+ *   progressstatusitem              press it to open the popover
+ *     .progress-label
+ *     progressbar
+ *     .progress-cancel
+ *     .progress-count               when there's more than one
+ *
+ *   processespopover
+ *     .processes-title
+ *     .process                      :state(cancelling)
+ *       .process-label
+ *       progressbar, .process-cancel
+ *       .process-detail
+ *     .processes-hide
+ *
+ * A theme sets --progress-*, and --menu-* for the popover.
+ */
+
+progressstatusitem {
+    flex-direction: row;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 12px;
     cursor: pointer;
 }
 
-.__progress-item__ {
-    flex-direction: row;
-    align-items: center;
-    gap: 12px;
-    flex-shrink: 0;
-}
-
-.__progress-item__ .__label__ {
-    font-size: 18px;
+.progress-label {
+    max-width: 480px;
     color: var(--status-bar-item-fg);
+    font-size: var(--font-size-label);
     white-space: nowrap;
     text-overflow: ellipsis;
-    max-width: 480px;
 }
 
-.__progress-item__ .__count__ {
-    font-size: 18px;
+.progress-count {
     color: var(--status-bar-item-dim-fg);
+    font-size: var(--font-size-label);
     white-space: nowrap;
 }
 
-.__progress-item__ .__cancel__ {
+.progress-cancel,
+.process-cancel {
     width: 24px;
     height: 24px;
     flex-shrink: 0;
+    border-radius: 4px;
     overlay: icon("crystalgui:x");
     color: var(--status-bar-item-dim-fg);
-    border-radius: 4px;
+    cursor: pointer;
+
+    &:hover {
+        background: var(--progress-cancel-hover-bg);
+        color: var(--progress-cancel-hover-fg);
+    }
 }
 
-.__progress-item__ .__cancel__:hover {
-    color: var(--progress-cancel-hover-fg);
-    background-color: var(--progress-cancel-hover-bg);
-}
+/* ── The popover ─────────────────────────────────────────────────────── */
 
-.__processes__ {
-    flex-direction: column;
+processespopover {
     min-width: 640px;
-    padding: 20px;
+    flex-direction: column;
     gap: 16px;
-    background-color: var(--menu-bg);
-    border-left-width: 2px;
-    border-left-style: solid;
-    border-color: var(--menu-border);
-    border-radius: 8px;
+    padding: 20px;
+    outline: var(--border-width) solid var(--menu-border);
+    border-radius: var(--menu-radius);
+    background: var(--menu-bg);
+    backdrop-filter: var(--menu-glass);
+    box-shadow: var(--menu-shadow);
 }
 
-.__processes__ .__title__ {
-    font-size: 18px;
-    color: var(--menu-fg);
+.processes-title,
+.processes-hide {
     width: 0;
     flex-grow: 1;
+    color: var(--menu-fg);
+    font-size: var(--font-size-label);
     text-align: center;
+}
+
+.processes-title {
     margin-bottom: 8px;
 }
 
-.__processes__ .__process-row__ {
+.processes-hide {
+    margin-top: 8px;
+    color: var(--progress-hide-fg);
+    cursor: pointer;
+
+    &:hover {
+        color: var(--progress-hide-hover-fg);
+    }
+}
+
+.process {
     flex-direction: column;
     gap: 6px;
     padding-top: 12px;
     padding-bottom: 12px;
+
+    progressbar {
+        width: 0;
+        flex-grow: 1;
+    }
+
+    &:state(cancelling) {
+        .process-label {
+            color: var(--status-bar-item-dim-fg);
+        }
+
+        .process-cancel {
+            color: var(--progress-cancelling-fg);
+        }
+    }
 }
 
-.__processes__ .__process-row__ .__label__ {
-    font-size: 18px;
+.process-label,
+.process-detail {
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.process-label {
     color: var(--menu-fg);
-    white-space: nowrap;
-    text-overflow: ellipsis;
+    font-size: var(--font-size-label);
 }
 
-.__processes__ .__process-row__ .__detail__ {
-    font-size: 16px;
+.process-detail {
     color: var(--status-bar-item-dim-fg);
-    white-space: nowrap;
-    text-overflow: ellipsis;
+    font-size: var(--font-size-small);
 }
 
-.__processes__ .__process-row__ progressbar {
-    width: 0;
-    flex-grow: 1;
-}
-
-.__processes__ .__process-row__ .__cancel__ {
-    width: 24px;
-    height: 24px;
-    flex-shrink: 0;
+.process-cancel {
     margin-left: 16px;
-    overlay: icon("crystalgui:x");
-    color: var(--status-bar-item-dim-fg);
-    border-radius: 4px;
-}
-
-.__processes__ .__process-row__ .__cancel__:hover {
-    color: var(--progress-cancel-hover-fg);
-    background-color: var(--progress-cancel-hover-bg);
-}
-
-.__processes__ .__process-row__.__cancelling__ .__label__ {
-    color: var(--status-bar-item-dim-fg);
-}
-
-.__processes__ .__process-row__.__cancelling__ .__cancel__ {
-    color: var(--progress-cancelling-fg);
-}
-
-.__processes__ .__hide__ {
-    font-size: 18px;
-    color: var(--progress-hide-fg);
-    width: 0;
-    flex-grow: 1;
-    text-align: center;
-    margin-top: 8px;
-}
-
-.__processes__ .__hide__:hover {
-    color: var(--progress-hide-hover-fg);
 }

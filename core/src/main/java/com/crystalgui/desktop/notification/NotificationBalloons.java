@@ -48,8 +48,7 @@ public class NotificationBalloons extends UIElement {
 
     public static final Name NAME = Name.of("notificationballoons");
 
-    public static final String LAYER_CLASS = "__balloons__";
-    public static final String BALLOON_CLASS = "__balloon__";
+    public static final String BALLOON_CLASS = "balloon";
 
 
     /**
@@ -99,7 +98,6 @@ public class NotificationBalloons extends UIElement {
 
     public NotificationBalloons() {
         super(NAME);
-        addClass(LAYER_CLASS);
         whileConnected(() -> NotificationService.current().onDidChange.subscribe(this::apply));
         // A wait is the layer's, so it goes with a detach: what is left of each is kept, read on the clock it was set on,
         // and moved to another window it runs on from there

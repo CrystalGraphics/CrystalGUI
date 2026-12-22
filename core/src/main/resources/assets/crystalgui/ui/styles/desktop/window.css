@@ -160,7 +160,7 @@ window:state(page-glass) {
 .window-minimize,
 .window-maximize,
 .window-close {
-    width: var(--activity-bar-w, 40px);
+    width: var(--activity-bar-width);
     min-width: 0;
     min-height: 0;
     flex-shrink: 0;

@@ -216,17 +216,24 @@ Islands Dark's own colours.
 | `--activity-bar-badge-fg` | `var(--fg-on-accent)` | base.css |
 | `--activity-bar-bg` | `var(--surface-base)` | base.css |
 | `--activity-bar-dot-fg` | `var(--accent)` | base.css |
+| `--activity-bar-glass` | `none` | base.css |
 | `--activity-bar-item-checked-bg` | `light-dark(#DCDCE2, #46484B)` | base.css |
 | `--activity-bar-item-fg` | `var(--fg)` | base.css |
 | `--activity-bar-item-focused-bg` | `var(--accent)` | base.css |
 | `--activity-bar-item-focused-fg` | `var(--fg-on-accent)` | base.css |
 | `--activity-bar-item-hover-bg` | `light-dark(#D5D5DB, #46484B)` | base.css |
+| `--activity-bar-item-radius` | `4px` | base.css |
+| `--activity-bar-named-width` | `88px` | base.css |
 | `--activity-bar-separator` | `var(--border-strong)` | base.css |
+| `--activity-bar-width` | `40px` | base.css |
 | `--attention` | `#C4621A` | base.css |
 | `--attention-mark` | `#F7A04A` | base.css |
 | `--balloon-bg` | `var(--surface-base)` | base.css |
 | `--balloon-border` | `var(--border-base)` | base.css |
+| `--balloon-glass` | `none` | base.css |
 | `--balloon-hover-bg` | `var(--hover-bg)` | base.css |
+| `--balloon-radius` | `var(--radius-control)` | base.css |
+| `--balloon-shadow` | `none` | base.css |
 | `--banner-border` | `var(--divider)` | base.css |
 | `--banner-error-bg` | `light-dark(#FAE4E4, #4A2D2D)` | base.css |
 | `--banner-error-fg` | `light-dark(#7A1F1F, #E5B4B4)` | base.css |
@@ -301,12 +308,17 @@ Islands Dark's own colours.
 | `--config-slider-fill` | `var(--success)` | base.css |
 | `--config-swatch-border` | `var(--border-base)` | base.css |
 | `--config-value-fg` | `var(--fg)` | base.css |
+| `--decoration-added` | `#81B88B` | base.css |
+| `--decoration-conflict` | `#E4676B` | base.css |
+| `--decoration-deleted` | `#C74E39` | base.css |
 | `--decoration-dirty` | `var(--modified)` | base.css |
 | `--decoration-error` | `var(--error)` | base.css |
 | `--decoration-ignored` | `var(--fg-disabled)` | base.css |
 | `--decoration-info` | `var(--info)` | base.css |
 | `--decoration-modified` | `var(--modified)` | base.css |
 | `--decoration-readonly` | `var(--fg-hint)` | base.css |
+| `--decoration-renamed` | `#73C991` | base.css |
+| `--decoration-untracked` | `#73C991` | base.css |
 | `--decoration-warning` | `var(--warning)` | base.css |
 | `--desktop-bg` | `none` | base.css |
 | `--desktop-glass` | `none` | base.css |
@@ -339,11 +351,11 @@ Islands Dark's own colours.
 | `--doc-owner-fg` | `var(--fg-hint)` | base.css |
 | `--doc-owner-note-fg` | `var(--fg-disabled)` | base.css |
 | `--doc-problem-bg` | `var(--surface-base)` | base.css |
-| `--dock-active-border` | `var(--accent-soft)` | base.css |
+| `--dock-active-outline` | `none` | base.css |
 | `--dock-bg` | `var(--surface-panel)` | base.css |
 | `--dock-drop-overlay` | `light-dark(#3574F033, #4A88C766)` | base.css |
 | `--dock-empty-bg` | `var(--surface-panel)` | base.css |
-| `--dock-floating-bg` | `light-dark(#F2F2F4F5, #1E1E1EF0)` | base.css |
+| `--dock-glass` | `none` | base.css |
 | `--dock-insertion-bg` | `light-dark(#3574F028, #7EB6FF30)` | base.css |
 | `--dock-insertion-border` | `var(--accent)` | base.css |
 | `--dock-missing-bg` | `var(--surface-raised)` | base.css |
@@ -587,6 +599,8 @@ Islands Dark's own colours.
 | `--menu-bar-burger-hover-fg` | `var(--fg)` | base.css |
 | `--menu-bar-disabled-fg` | `var(--fg-disabled)` | base.css |
 | `--menu-bar-fg` | `var(--fg)` | base.css |
+| `--menu-bar-glass` | `none` | base.css |
+| `--menu-bar-height` | `44px` | base.css |
 | `--menu-bar-hover-bg` | `var(--hover-bg)` | base.css |
 | `--menu-bar-open-fg` | `var(--fg)` | base.css |
 | `--menu-bg` | `var(--surface-base)` | base.css |
@@ -610,7 +624,6 @@ Islands Dark's own colours.
 | `--nav-arrow-fg` | `var(--fg-secondary)` | base.css |
 | `--nav-label-fg` | `var(--fg-secondary)` | base.css |
 | `--nav-sidebar-bg` | `var(--surface-panel)` | base.css |
-| `--notification-attribution-fg` | `var(--fg-secondary)` | base.css |
 | `--notification-bg` | `var(--surface-base)` | base.css |
 | `--notification-close-fg` | `var(--fg-hint)` | base.css |
 | `--notification-close-hover-bg` | `var(--hover-bg)` | base.css |
@@ -619,10 +632,11 @@ Islands Dark's own colours.
 | `--notification-error-fg` | `var(--error-icon)` | base.css |
 | `--notification-hover-bg` | `var(--hover-bg)` | base.css |
 | `--notification-info-fg` | `var(--info-icon)` | base.css |
-| `--notification-message-fg` | `var(--fg)` | base.css |
 | `--notification-secondary-fg` | `var(--fg-secondary)` | base.css |
 | `--notification-secondary-hover-fg` | `var(--fg)` | base.css |
+| `--notification-source-fg` | `var(--fg-secondary)` | base.css |
 | `--notification-time-fg` | `var(--fg-hint)` | base.css |
+| `--notification-title-fg` | `var(--fg)` | base.css |
 | `--notification-warning-fg` | `var(--warning-icon)` | base.css |
 | `--notifications-bg` | `#00000000` | base.css |
 | `--notifications-empty-fg` | `var(--fg)` | base.css |
@@ -636,6 +650,7 @@ Islands Dark's own colours.
 | `--palette-field-bg` | `var(--surface-recessed)` | base.css |
 | `--palette-field-border` | `var(--border-field)` | base.css |
 | `--palette-field-focus-border` | `var(--accent)` | base.css |
+| `--palette-glass` | `none` | base.css |
 | `--palette-hover-bg` | `var(--hover-bg)` | base.css |
 | `--palette-key-bg` | `var(--surface-raised)` | base.css |
 | `--palette-key-border` | `var(--border-base)` | base.css |
@@ -645,14 +660,19 @@ Islands Dark's own colours.
 | `--palette-key-sep-fg` | `var(--fg-hint)` | base.css |
 | `--palette-label-fg` | `var(--fg)` | base.css |
 | `--palette-match-fg` | `var(--accent)` | base.css |
+| `--palette-radius` | `var(--radius-control)` | base.css |
 | `--palette-selected-bg` | `var(--selection-bg)` | base.css |
+| `--palette-shadow` | `var(--shadow-popup)` | base.css |
 | `--panel-bg` | `var(--surface-panel)` | base.css |
 | `--panel-gap` | `6px` | base.css |
+| `--panel-glass` | `none` | base.css |
 | `--panel-header-fg` | `var(--fg)` | base.css |
+| `--panel-header-height` | `44px` | base.css |
 | `--panel-header-icon` | `var(--fg-secondary)` | base.css |
 | `--panel-header-icon-hover` | `var(--fg)` | base.css |
 | `--panel-header-icon-hover-bg` | `var(--border-base)` | base.css |
 | `--panel-header-sep` | `var(--surface-base)` | base.css |
+| `--panel-min-height` | `120px` | base.css |
 | `--pressed-bg` | `#35373B` | crystal-dark.css |
 | `--preview-close-hover-bg` | `var(--error)` | base.css |
 | `--preview-close-hover-fg` | `var(--fg-on-accent)` | base.css |
@@ -670,7 +690,6 @@ Islands Dark's own colours.
 | `--problems-options-hover-fg` | `var(--fg)` | base.css |
 | `--problems-tab-active-count-fg` | `var(--fg-secondary)` | base.css |
 | `--problems-tab-count-fg` | `var(--fg-hint)` | base.css |
-| `--problems-tree-line-fg` | `var(--fg-hint)` | base.css |
 | `--problems-warning-fg` | `var(--warning-icon)` | base.css |
 | `--profiler-badge-bg` | `var(--surface-raised)` | base.css |
 | `--profiler-bar-bad` | `var(--error-icon)` | base.css |
@@ -795,6 +814,8 @@ Islands Dark's own colours.
 | `--status-bar-crumb-fg` | `var(--fg-hint)` | base.css |
 | `--status-bar-error-fg` | `var(--error)` | base.css |
 | `--status-bar-fg` | `var(--fg-secondary)` | base.css |
+| `--status-bar-glass` | `none` | base.css |
+| `--status-bar-height` | `44px` | base.css |
 | `--status-bar-hover-fg` | `var(--fg)` | base.css |
 | `--status-bar-item-dim-fg` | `var(--fg-hint)` | base.css |
 | `--status-bar-item-fg` | `var(--fg-secondary)` | base.css |
@@ -948,6 +969,7 @@ Islands Dark's own colours.
 | `--tooltip-fg` | `var(--fg)` | base.css |
 | `--tooltip-glass` | `none` | base.css |
 | `--tooltip-shadow` | `none` | base.css |
+| `--tree-bg` | `transparent` | base.css |
 | `--tree-dimmed-fg` | `var(--fg-hint)` | base.css |
 | `--tree-drop-border` | `var(--accent)` | base.css |
 | `--tree-editor-bg` | `var(--surface-recessed)` | base.css |

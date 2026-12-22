@@ -40,10 +40,9 @@ public class ProgressStatusItem extends UIElement {
 
     public static final Name NAME = Name.of("progressstatusitem");
 
-    public static final String ITEM_CLASS = "__progress-item__";
-    public static final String LABEL_CLASS = "__label__";
-    public static final String COUNT_CLASS = "__count__";
-    public static final String CANCEL_CLASS = "__cancel__";
+    public static final String LABEL_CLASS = "progress-label";
+    public static final String COUNT_CLASS = "progress-count";
+    public static final String CANCEL_CLASS = "progress-cancel";
 
     private final UIText label = new UIText("");
     private final ProgressBar bar = new ProgressBar();
@@ -62,11 +61,10 @@ public class ProgressStatusItem extends UIElement {
 
     public ProgressStatusItem() {
         super(NAME);
-        addClass(ITEM_CLASS);
         // NOT StatusBarView.ITEM_CLASS. That class marks a REGISTRY ENTRY, and every query for the bar
         // contents collects by it -- so wearing it made this reserved slot count as an entry, shifting
         // every index and count in the bar. A reserved slot is styled by its own class, as breadcrumbs is.
-        addClass(StatusBarView.CLICKABLE_CLASS);
+        setState(StatusBarView.CLICKABLE_STATE, true);
         StyleGroup.defaultPipeline(getStyle().getLayoutGroup(),
                 l -> l.flexDirection(FlexDirection.ROW).alignItems(AlignItems.CENTER));
 

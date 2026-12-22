@@ -305,7 +305,7 @@ public final class TreeSearch<T> {
      *
      * <p>Declared rather than hidden in CSS, which is where these started. A sheet can only say "not here",
      * and it says it from a selector that has to know the host's tag — so `projectfiletree .find-bar-previous`
-     * and `navigatorview .__nav-search__ .find-bar-mode` were two hosts reaching into a component's parts
+     * and `navigatorview .nav-search .find-bar-mode` were two hosts reaching into a component's parts
      * by name. This is the same decision made where it belongs: the host owns which controls its search
      * has, the sheet owns what they look like.</p>
      *
@@ -419,7 +419,7 @@ public final class TreeSearch<T> {
         // ON THE BOX, not on the TextField inside it. The class names "the search input of a find bar",
         // and that is now a bordered control containing the text rather than the text itself -- left on the
         // inner field its `min-width: 60px` and `max-width: 320px` fought the box's own layout from one
-        // level down and squeezed the text to nothing. Same shape as the navigator's `__nav-search__`.
+        // level down and squeezed the text to nothing. Same shape as the navigator's `nav-search`.
         box.addClass(INPUT_CLASS);
         input.setPlaceholder("Search");
         // IMMEDIATE, because a search that waits for Enter is a filter you cannot feel. ON_COMMIT is the

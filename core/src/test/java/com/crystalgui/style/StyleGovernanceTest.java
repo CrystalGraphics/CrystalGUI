@@ -67,30 +67,11 @@ public class StyleGovernanceTest {
             // light theme inheriting these is the correct outcome, not an oversight.
             List.of("--filetype-", "--frame-stats-");
     private static final Set<String> FALLBACK_ONLY_EXACT = Set.of(
-            "--decoration-added", "--decoration-renamed", "--decoration-untracked",
-            "--decoration-deleted", "--decoration-conflict",
             // An ALPHA rather than a colour: how strongly a radar chart washes its wedges, with the
             // hue coming from the data. It derives from no system role because it is not a role --
             // there is no surface or foreground it could be a shade of -- and the same wash suits a
             // light theme as a dark one, which is the test this set exists to express.
             "--radar-fill");
-
-    /**
-     * <b>Offered hooks: defined by no theme, and that is the point.</b> Distinct from a palette —
-     * these have a <em>no-op</em> fallback (transparent, none, zero), so the engine's default is "do
-     * nothing" and a theme that wants the effect opts in by defining the token.
-     *
-     * <p>{@code --tree-bg} is the shape of it: the file tree paints no surface of its own now, so
-     * the island's fill draws the panel's rounded corners instead of being squared off by it — but a
-     * theme that genuinely wants a recessed well behind its file list still has a name to say so
-     * with. An undefined reference with a no-op fallback is an offer, not a typo.</p>
-     */
-    private static final Set<String> OPTIONAL_HOOK_TOKENS = Set.of(
-            "--tree-bg",
-            // The active-group ring: off at 0px, because a permanent rectangle round the pane you
-            // are working in says what its own tab already says. The token survives so a theme that
-            // wants the affordance back has a name for it — deleting the rule would take the hook.
-            "--dock-active-ring-width");
 
     /**
      * <b>Set by Java on one element as a motion starts</b>, never by a theme: where a minimising window flies (its
@@ -104,7 +85,7 @@ public class StyleGovernanceTest {
 
     private static boolean isFallbackOnly(String token) {
         if (SET_BY_JAVA.contains(token)) return true;
-        if (FALLBACK_ONLY_EXACT.contains(token) || OPTIONAL_HOOK_TOKENS.contains(token)) return true;
+        if (FALLBACK_ONLY_EXACT.contains(token)) return true;
         return FALLBACK_ONLY_PREFIXES.stream().anyMatch(token::startsWith);
     }
 

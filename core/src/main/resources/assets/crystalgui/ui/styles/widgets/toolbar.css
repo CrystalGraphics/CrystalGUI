@@ -12,7 +12,7 @@
 
 contexttoolbar {
     width: 100%;
-    height: var(--panel-header-h, 44px);
+    height: var(--panel-header-height);
     flex-direction: row;
     align-items: center;
     overflow: clip;

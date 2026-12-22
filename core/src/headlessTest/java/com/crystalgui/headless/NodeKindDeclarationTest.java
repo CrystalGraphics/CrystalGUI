@@ -23,7 +23,7 @@ import org.junit.Test;
  * <p>Thirteen classes did this at once: the whole workbench layer plus both editors. The Crystal Editor
  * came out as a menu bar, a 78px sliver and a status bar, because {@code crystaleditor > .application-content}
  * and every {@code workbench ...} rule in the user-agent sheet were addressing a tag no instance had.
- * The left rail is the clearest single symptom — {@code workbench .__activity-bar__} never matched, so
+ * The left rail is the clearest single symptom — {@code workbench activitybar} never matched, so
  * it laid out as a 582px-wide horizontal bar with full-width buttons instead of a 20px vertical rail
  * with 16px squares.</p>
  *

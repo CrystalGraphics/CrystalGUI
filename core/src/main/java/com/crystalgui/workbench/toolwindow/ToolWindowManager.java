@@ -328,7 +328,7 @@ public final class ToolWindowManager {
         //
         // It is also the only way the rail's own button can ever light up. Clicking the button focuses
         // THE BUTTON -- a rail button is an ordinary focusable Button -- which is in the stripe, not in
-        // the panel, so `__panel-focused__` was correctly false for the very gesture that opened it.
+        // the panel, so the panel-focused state was correctly false for the very gesture that opened it.
         // Focus follows the thing you asked for, not the control you asked with.
         //
         // requestPointerFocus, never requestFocus: the latter rings, and a panel outlined on every

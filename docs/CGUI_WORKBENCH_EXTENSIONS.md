@@ -234,7 +234,7 @@ The dock asks for a view once and keeps the answer, so a factory returning a pla
 something loads returns the placeholder for good. The factory overload is still there for a panel that
 needs the context or is worth building lazily — return the same instance every time.
 
-**Being docked sizes your panel.** The engine stamps `__panel-content__` on every registered view and
+**Being docked sizes your panel.** The engine stamps the class `panel-content` on every registered view and
 the sheet gives it the fill idiom. What goes *inside* is yours, and a list or tree in a column still
 needs `width: 100%; flex-basis: 0; flex-grow: 1` or it lays out at zero height — the rows exist, the
 panel is the right size, and it reads as "the panel is empty". Assert on the box, not the model: a test

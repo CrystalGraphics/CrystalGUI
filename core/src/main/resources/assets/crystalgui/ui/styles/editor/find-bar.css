@@ -250,7 +250,6 @@ searchreplacebar .find-bar-action:disabled text {
     text-decoration-line: line-through;
 }
 
-:state(search-match) .__label__,
 :state(search-match) text {
     color: var(--tree-match-fg);
 }

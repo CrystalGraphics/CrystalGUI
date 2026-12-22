@@ -1,31 +1,39 @@
-.__binary-file__ {
-    width: 100%;
-    height: 0;
-    flex-grow: 1;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    background-color: var(--surface-editor);
-}
+/* Open files.
+ *
+ *   .file-editor                a file's page in a tab, usually a texteditor. .file-viewer if it can't be edited
+ *   .binary-file                a file with no text to show
+ *     .binary-file-name
+ *     .binary-file-detail       its size and kind
+ */
 
-.__binary-file-name__ {
-    font-size: 26px;
-    color: var(--fg);
-}
-
-.__binary-file-detail__ {
-    font-size: 20px;
-    color: var(--fg-secondary);
-}
-
-.__file-editor__ {
-    overflow: hidden;
+.file-editor {
     border-radius: 0 0 var(--radius-panel) var(--radius-panel);
+    overflow: hidden;
 }
 
-texteditor.__file-editor__ {
+texteditor.file-editor {
     width: 100%;
     height: 0;
     flex-grow: 1;
     overflow: auto;
+}
+
+.binary-file {
+    width: 100%;
+    height: 0;
+    flex-grow: 1;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface-editor);
+}
+
+.binary-file-name {
+    color: var(--fg);
+    font-size: var(--font-size-heading);
+}
+
+.binary-file-detail {
+    color: var(--fg-secondary);
+    font-size: var(--font-size-body);
 }

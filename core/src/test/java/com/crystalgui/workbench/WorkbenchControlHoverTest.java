@@ -21,7 +21,7 @@ import com.crystalgui.widget.overlay.Dialog;
 /**
  * <b>A workbench control is an outline — and an outline still has to answer the pointer.</b>
  *
- * <p>{@code workbench button.__labelled__} strips the engine's fill so a toolbar reads as chrome. It is
+ * <p>{@code workbench button:state(labelled)} strips the engine's fill so a toolbar reads as chrome. It is
  * a compound of two types and a class, so it outweighs {@code button:hover} — which means the rule that
  * removed the fill also removed every hover in the shell, in dialogs as much as in toolbars.</p>
  */

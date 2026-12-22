@@ -7,6 +7,7 @@ import com.crystalgui.fs.Resource;
 import com.crystalgui.language.run.RunSessions;
 import com.crystalgui.language.run.RunState;
 import com.crystalgui.language.run.console.RunElapsed;
+import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.overlay.Tooltip;
 import com.crystalgui.widget.text.UIText;
@@ -47,13 +48,12 @@ import java.util.Map;
  */
 public final class RunRail extends UIElement {
 
-    public static final String RAIL_CLASS = "__run-rail__";
-    public static final String ROW_NAME_CLASS = "__run-rail-name__";
-    public static final String ROW_TIME_CLASS = "__run-rail-time__";
-    public static final String ROW_GLYPH_CLASS = "__run-rail-glyph__";
+    public static final Name NAME = Name.of("runrail");
 
-    /** On the glyph, so the sheet gives each state its own colour. One at a time. */
-    public static final String STATE_CLASS_PREFIX = "runstate-";
+    public static final String ROW_NAME_CLASS = "run-rail-name";
+    public static final String ROW_TIME_CLASS = "run-rail-time";
+    public static final String ROW_GLYPH_CLASS = "run-rail-icon";
+
 
     /** The first row: everything, whoever wrote it. Selected when no filter is set. */
     public static final String ALL_LABEL = "All output";
@@ -86,7 +86,7 @@ public final class RunRail extends UIElement {
     @Nullable private RunSessions sessions;
 
     public RunRail() {
-        addClass(RAIL_CLASS);
+        super(NAME);
         list.setRenderer(new Rows());
         list.setSelectionMode(SelectionMode.SINGLE);
         list.onSelectionChanged.connect(indices -> {
@@ -235,18 +235,10 @@ public final class RunRail extends UIElement {
         row.describe(describe(session));
     }
 
-    /**
-     * SWAPS the state class rather than adding it — a template is a different row every time the view
-     * reuses it, so adding {@code runstate-live} without removing {@code runstate-failed} leaves both on
-     * the element and the cascade resolves whichever rule happens to win. That reads as a random colour
-     * rather than as a stale class.
-     */
+    /** Gives a row's icon its script's state, such as {@code :state(running)}, and takes the last one away. */
     private void swapState(UIElement glyph, @Nullable RunState state) {
         for (RunState value : RunState.values()) {
-            glyph.removeClass(STATE_CLASS_PREFIX + value.name().toLowerCase(Locale.ROOT));
-        }
-        if (state != null) {
-            glyph.addClass(STATE_CLASS_PREFIX + state.name().toLowerCase(Locale.ROOT));
+            glyph.setState(value.name().toLowerCase(Locale.ROOT), value == state);
         }
     }
 

@@ -166,7 +166,7 @@ tabview:state(right) > .tab-strip > .tab-indicator {
 /* ── A tab ───────────────────────────────────────────────────────────── */
 
 tab,
-.__problem-tab__ {
+.problems-tab {
     flex-direction: row;
     justify-content: center;
     align-items: center;
@@ -186,7 +186,7 @@ tab,
     }
 
     &:checked,
-    &.__selected__ {
+    &:state(selected) {
         border-color: var(--tab-active-border);
         background: var(--tab-active-bg);
         color: var(--tab-active-fg);

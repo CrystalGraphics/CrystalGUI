@@ -66,10 +66,10 @@ public class DockGroup extends UIElement {
 
 
     /** The whole group, so a theme can frame the active one. */
-    public static final String ACTIVE_CLASS = "__active__";
+    public static final String ACTIVE_STATE = "active";
 
     /** The drop preview. Covers the pane it would take. */
-    public static final String OVERLAY_CLASS = "__drop-overlay__";
+    public static final String OVERLAY_CLASS = "dock-drop-overlay";
 
     /**
      * On a group holding no panels — which only the {@linkplain DockLeaf#isCentral() central} one can be.
@@ -79,10 +79,10 @@ public class DockGroup extends UIElement {
      * without something, an empty grey box is indistinguishable from a pane that failed to collapse, and
      * it gets reported as one.</p>
      */
-    public static final String EMPTY_CLASS = "__empty__";
+    public static final String EMPTY_STATE = "empty";
 
     /** The stable container a pane's view is moved into when its panel is the active one. */
-    public static final String PANE_HOST_CLASS = "__pane-host__";
+    public static final String PANE_HOST_CLASS = "dock-pane-host";
 
 
     private final DockArea area;
@@ -304,13 +304,7 @@ public class DockGroup extends UIElement {
         try {
             List<DockPanelRef> wanted = leaf.panels();
             refreshWatermark(wanted.isEmpty());
-            if (wanted.isEmpty() != hasClass(EMPTY_CLASS)) {
-                if (wanted.isEmpty()) {
-                    addClass(EMPTY_CLASS);
-                } else {
-                    removeClass(EMPTY_CLASS);
-                }
-            }
+            setState(EMPTY_STATE, wanted.isEmpty());
             List<DockPanelRef> current = new ArrayList<>(tabByPanel.keySet());
             if (!wanted.equals(current) && !reconcileStrip(wanted, current)) {
                 rebuildStrip(wanted);
@@ -839,7 +833,7 @@ public class DockGroup extends UIElement {
     }
 
     /** The banner column wrapping a panel's own content. Only present when something answered. */
-    public static final String BANNERED_CLASS = "__dock-bannered__";
+    public static final String BANNERED_CLASS = "dock-bannered";
 
     private UIElement buildContent(DockPanelRef ref) {
         // A pane-backed panel gets a stable EMPTY host of its own. The pane's view moves into
@@ -857,17 +851,12 @@ public class DockGroup extends UIElement {
         // behind it is visible and reportable, while a silently absent tab looks like the layout
         // failed to restore.
         UIElement placeholder = new UIElement();
-        placeholder.addClass("__missing__");
+        placeholder.addClass("dock-missing");
         return placeholder;
     }
 
     void setActive(boolean active) {
-        if (active == hasClass(ACTIVE_CLASS)) return;
-        if (active) {
-            addClass(ACTIVE_CLASS);
-        } else {
-            removeClass(ACTIVE_CLASS);
-        }
+        setState(ACTIVE_STATE, active);
     }
 
     // ── Tab strip geometry ──────────────────────────────────────────────────────────────────────

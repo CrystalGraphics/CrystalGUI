@@ -56,7 +56,7 @@ import java.util.Objects;
  */
 public final class RunConsoleView {
 
-    public static final String CONSOLE_CLASS = "__run-console__";
+    public static final String CONSOLE_CLASS = "run-console";
 
     /**
      * The capture a navigable span is painted with.
@@ -92,7 +92,7 @@ public final class RunConsoleView {
      * <p>A class rather than a {@code cursor} written from Java: the house rule puts appearance in the
      * sheet, so a theme can change what a link's pointer looks like without a recompile.</p>
      */
-    public static final String OVER_LINK_CLASS = "__over-link__";
+    public static final String OVER_LINK_STATE = "over-link";
 
     /**
      * Fired when a navigable span is clicked — the line it was on, and the span itself.
@@ -245,8 +245,7 @@ public final class RunConsoleView {
     private void setPointerOverLink(boolean over) {
         if (over == pointerOverLink) return;
         pointerOverLink = over;
-        if (over) editor.addClass(OVER_LINK_CLASS);
-        else editor.removeClass(OVER_LINK_CLASS);
+        editor.setState(OVER_LINK_STATE, over);
     }
 
     /**

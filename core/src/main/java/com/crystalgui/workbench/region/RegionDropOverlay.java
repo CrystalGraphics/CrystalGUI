@@ -53,11 +53,9 @@ public class RegionDropOverlay extends UIElement {
     public static final Name NAME = Name.of("regiondropoverlay");
 
 
-    /** The full-size, unhittable layer. */
-    public static final String OVERLAY_CLASS = "__region-drop-overlay__";
 
     /** The lit rectangle inside it — what a theme colours. */
-    public static final String PREVIEW_CLASS = "__region-drop-preview__";
+    public static final String PREVIEW_CLASS = "region-drop-preview";
 
     private final Workbench workbench;
     private final UIElement preview = new UIElement();
@@ -111,7 +109,6 @@ public class RegionDropOverlay extends UIElement {
     public RegionDropOverlay(Workbench workbench) {
         super(NAME);
         this.workbench = workbench;
-        addClass(OVERLAY_CLASS);
         setHitTest(false);
         // AND NOT THE ANSWER TO A PICK. `hit-test` keeps this out of ordinary DISPATCH, which is what
         // stops it swallowing clicks -- but a pick reaches through it deliberately, and this layer covers

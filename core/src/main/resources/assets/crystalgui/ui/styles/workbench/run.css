@@ -1,256 +1,38 @@
+/* Running a program: its output, and every script that has run. Only with the language mod.
+ *
+ *   runpanel
+ *     .run-notice                    why nothing can run, such as a missing language
+ *     .run-body
+ *       .run-sidebar
+ *         .run-toolbar               the .run-actions for a script: .run-rerun, .run-stop
+ *         .run-divider
+ *         runrail                    the scripts, in a listview
+ *           .list-row                :state(selected)
+ *             .run-rail-icon         :state(running | live | stopped | compiled | finished | failed)
+ *             .run-rail-name
+ *             .run-rail-time
+ *       .run-tools                   the .run-actions for the output: .run-wrap, .run-to-end, .run-clear
+ *       .run-console                 a texteditor. :state(over-link)
+ *     .run-input                     what's typed here goes to the program
+ *
+ *   .run-action                      :state(on), :disabled
+ *
+ * A theme sets --run-*.
+ */
+
 runpanel {
     width: 100%;
     height: 0;
-    flex-grow: 1;
     flex-direction: column;
+    flex-grow: 1;
     overflow: hidden;
+
+    .split-pane {
+        flex-direction: column;
+    }
 }
 
-runpanel .__run-body__ {
-    width: 100%;
-    height: 0;
-    flex-grow: 1;
-    flex-direction: row;
-    overflow: hidden;
-}
-
-runpanel .__run-left__ {
-    flex-direction: column;
-    width: 100%;
-    height: 100%;
-    min-width: 300px;
-    background-color: var(--run-rail-bg);
-}
-
-runpanel .__run-bar__ {
-    flex-direction: row;
-    align-items: center;
-    flex-shrink: 0;
-    width: 100%;
-    height: var(--panel-header-h, 44px);
-    padding-left: 4px;
-    gap: 0;
-}
-
-runpanel .__run-sep__ {
-    width: 100%;
-    height: 2px;
-    flex-shrink: 0;
-    background-color: var(--run-rail-border);
-}
-
-runpanel .__run-rerun__ {
-    overlay: icon("crystalgui:general/action/rerun");
-}
-
-runpanel .__run-rail__ {
-    width: 100%;
-    height: 0;
-    flex-grow: 1;
-    flex-direction: column;
-    overflow: hidden;
-}
-
-runpanel .__run-rail__ listview {
-    width: 100%;
-    height: 0;
-    flex-grow: 1;
-}
-
-runpanel .__run-rail__ .list-row {
-    flex-direction: row;
-    align-items: center;
-    width: 100%;
-    height: 44px;
-    padding-left: 12px;
-    padding-right: 12px;
-    gap: 12px;
-}
-
-runpanel .__run-rail__ .list-row:hover {
-    background-color: var(--run-rail-hover-bg);
-}
-
-runpanel .__run-rail__ .list-row:state(selected) {
-    background-color: var(--run-rail-selected-bg);
-}
-
-runpanel .__run-rail__ .__run-rail-glyph__ {
-    width: 24px;
-    height: 24px;
-    flex-shrink: 0;
-    overlay-size: contain;
-}
-
-runpanel .__run-rail__ .__run-rail-glyph__.runstate-running,
-runpanel .__run-rail__ .__run-rail-glyph__.runstate-live,
-runpanel .__run-rail__ .__run-rail-glyph__.runstate-stopped,
-runpanel .__run-rail__ .__run-rail-glyph__.runstate-compiled {
-    width: 12px;
-    height: 12px;
-    margin-left: 6px;
-    margin-right: 6px;
-    border-radius: 6px;
-    background-color: var(--run-rail-idle);
-}
-
-runpanel .__run-rail__ .__run-rail-glyph__.runstate-running,
-runpanel .__run-rail__ .__run-rail-glyph__.runstate-live {
-    background-color: var(--run-live-fg);
-}
-
-runpanel .__run-rail__ .__run-rail-glyph__.runstate-stopped {
-    background-color: var(--run-rail-stopped);
-}
-
-runpanel .__run-rail__ .__run-rail-glyph__.runstate-finished {
-    overlay: icon("crystalgui:general/greenCheckmark");
-}
-
-runpanel .__run-rail__ .__run-rail-glyph__.runstate-failed {
-    overlay: icon("crystalgui:general/statusError");
-    color: var(--run-rail-failed);
-}
-
-runpanel .__run-rail__ .__run-rail-name__ {
-    width: 0;
-    flex-grow: 1;
-    font-size: 18px;
-    color: var(--run-rail-fg);
-    white-space: nowrap;
-    text-overflow: ellipsis;
-}
-
-runpanel .__run-rail__ .__run-rail-time__ {
-    flex-shrink: 0;
-    font-size: 16px;
-    color: var(--run-rail-time-fg);
-    white-space: nowrap;
-}
-
-runpanel .__run-body__ > splitview {
-    width: 0;
-    flex-grow: 1;
-    height: 100%;
-}
-
-runpanel splitview .split-pane {
-    flex-direction: column;
-}
-
-runpanel .__run-console__ {
-    width: 100%;
-    height: 0;
-    flex-grow: 1;
-}
-
-runpanel .__run-console__ .inspection {
-    display: none;
-}
-
-runpanel .__run-console__.__over-link__ {
-    cursor: pointer;
-}
-
-runpanel .__run-console__ .syntax-text::highlight(link) {
-    color: var(--run-link-fg);
-    text-decoration-line: underline;
-}
-
-runpanel .__run-console__ .syntax-text::highlight(run.start) {
-    color: var(--run-boundary-fg);
-}
-
-runpanel .__run-console__ .syntax-text::highlight(run.input) {
-    color: var(--run-input-fg);
-    font-style: italic;
-}
-
-runpanel .__run-stripe__ {
-    flex-direction: column;
-    align-items: center;
-    flex-shrink: 0;
-    width: 40px;
-    height: 100%;
-    padding-top: 4px;
-    gap: 0;
-}
-
-runpanel .__run-action__ {
-    width: 36px;
-    height: 36px;
-    min-height: 0;
-    min-width: 0;
-    padding: 6px;
-    flex-shrink: 0;
-    background: none;
-    color: var(--run-action-fg);
-    overlay-origin: content-box;
-    overlay-size: contain;
-}
-
-runpanel .__run-action__:hover {
-    background: none;
-    background-color: var(--run-action-hover-bg);
-    color: var(--run-action-hover-fg);
-}
-
-runpanel .__run-action__:disabled,
-runpanel .__run-action__:disabled:hover {
-    background: none;
-    background-color: transparent;
-    color: var(--run-action-disabled-fg);
-}
-
-runpanel .__run-rerun__:disabled {
-    overlay: icon("crystalgui:general/action/rerunDisabled");
-}
-
-runpanel .__run-stop__:disabled {
-    overlay: icon("crystalgui:general/action/stopDisabled");
-}
-
-runpanel .__run-stop__ {
-    overlay: icon("crystalgui:general/action/stop");
-    overlay-size: contain;
-}
-
-runpanel .__run-clear__ {
-    overlay: icon("crystalgui:general/action/delete");
-}
-
-runpanel .__run-wrap__ {
-    overlay: icon("crystalgui:general/action/softWrap");
-    overlay-size: contain;
-}
-
-runpanel .__run-action__.__on__ {
-    background: none;
-    background-color: var(--run-action-hover-bg);
-    color: var(--run-action-hover-fg);
-}
-
-runpanel .__run-end__ {
-    overlay: icon("crystalgui:general/action/scrollDown");
-    overlay-size: contain;
-}
-
-runpanel .__run-input__ {
-    width: 100%;
-    flex-shrink: 0;
-    height: 40px;
-    min-height: 0;
-    font-family: "JetBrains Mono",
-                 "IBM Plex Sans";
-    font-size: 20px;
-    background-color: var(--field-bg);
-    color: var(--field-fg);
-    border-width: 2px;
-    border-style: solid;
-    border-color: var(--accent);
-}
-
-runpanel .__run-notice__ {
+.run-notice {
     width: 100%;
     flex-shrink: 0;
     padding-left: 12px;
@@ -258,4 +40,236 @@ runpanel .__run-notice__ {
     color: var(--run-notice-fg);
     white-space: nowrap;
     text-overflow: ellipsis;
+}
+
+.run-body {
+    width: 100%;
+    height: 0;
+    flex-direction: row;
+    flex-grow: 1;
+    overflow: hidden;
+
+    > splitview {
+        width: 0;
+        height: 100%;
+        flex-grow: 1;
+    }
+}
+
+/* ── Buttons ─────────────────────────────────────────────────────────── */
+
+.run-toolbar {
+    width: 100%;
+    height: var(--panel-header-height);
+    flex-direction: row;
+    flex-shrink: 0;
+    align-items: center;
+    padding-left: 4px;
+}
+
+.run-tools {
+    width: 40px;
+    height: 100%;
+    flex-direction: column;
+    flex-shrink: 0;
+    align-items: center;
+    padding-top: 4px;
+}
+
+.run-divider {
+    width: 100%;
+    height: 2px;
+    flex-shrink: 0;
+    background: var(--run-rail-border);
+}
+
+.run-action {
+    width: 36px;
+    height: 36px;
+    /* A button's own are larger */
+    min-width: 0;
+    min-height: 0;
+    flex-shrink: 0;
+    padding: 6px;
+    background: none;
+    overlay-origin: content-box;
+    overlay-size: contain;
+    color: var(--run-action-fg);
+
+    &:hover,
+    &:state(on) {
+        background: var(--run-action-hover-bg);
+        color: var(--run-action-hover-fg);
+    }
+
+    &:disabled {
+        background: none;
+        color: var(--run-action-disabled-fg);
+    }
+}
+
+.run-rerun {
+    overlay: icon("crystalgui:general/action/rerun");
+
+    &:disabled {
+        overlay: icon("crystalgui:general/action/rerunDisabled");
+    }
+}
+
+.run-stop {
+    overlay: icon("crystalgui:general/action/stop");
+
+    &:disabled {
+        overlay: icon("crystalgui:general/action/stopDisabled");
+    }
+}
+
+.run-wrap {
+    overlay: icon("crystalgui:general/action/softWrap");
+}
+
+.run-to-end {
+    overlay: icon("crystalgui:general/action/scrollDown");
+}
+
+.run-clear {
+    overlay: icon("crystalgui:general/action/delete");
+}
+
+/* ── The scripts ─────────────────────────────────────────────────────── */
+
+.run-sidebar {
+    width: 100%;
+    min-width: 300px;
+    height: 100%;
+    flex-direction: column;
+    background: var(--run-rail-bg);
+}
+
+runrail {
+    width: 100%;
+    height: 0;
+    flex-direction: column;
+    flex-grow: 1;
+    overflow: hidden;
+
+    listview {
+        width: 100%;
+        height: 0;
+        flex-grow: 1;
+    }
+
+    .list-row {
+        width: 100%;
+        height: 44px;
+        flex-direction: row;
+        align-items: center;
+        gap: 12px;
+        padding-left: 12px;
+        padding-right: 12px;
+
+        &:hover {
+            background: var(--run-rail-hover-bg);
+        }
+
+        &:state(selected) {
+            background: var(--run-rail-selected-bg);
+        }
+    }
+}
+
+.run-rail-icon {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    overlay-size: contain;
+
+    /* A dot, in the middle of the space an icon takes */
+    &:state(running),
+    &:state(live),
+    &:state(stopped),
+    &:state(compiled) {
+        width: 12px;
+        height: 12px;
+        margin-left: 6px;
+        margin-right: 6px;
+        border-radius: 6px;
+        background: var(--run-rail-idle);
+    }
+
+    &:state(running),
+    &:state(live) {
+        background: var(--run-live-fg);
+    }
+
+    &:state(stopped) {
+        background: var(--run-rail-stopped);
+    }
+
+    &:state(finished) {
+        overlay: icon("crystalgui:general/greenCheckmark");
+    }
+
+    &:state(failed) {
+        overlay: icon("crystalgui:general/statusError");
+        color: var(--run-rail-failed);
+    }
+}
+
+.run-rail-name {
+    width: 0;
+    flex-grow: 1;
+    color: var(--run-rail-fg);
+    font-size: var(--font-size-label);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.run-rail-time {
+    flex-shrink: 0;
+    color: var(--run-rail-time-fg);
+    font-size: var(--font-size-small);
+    white-space: nowrap;
+}
+
+/* ── The output ──────────────────────────────────────────────────────── */
+
+.run-console {
+    width: 100%;
+    height: 0;
+    flex-grow: 1;
+
+    &:state(over-link) {
+        cursor: pointer;
+    }
+
+    .inspection {
+        display: none;
+    }
+
+    .syntax-text::highlight(link) {
+        color: var(--run-link-fg);
+        text-decoration-line: underline;
+    }
+
+    .syntax-text::highlight(run.start) {
+        color: var(--run-boundary-fg);
+    }
+
+    .syntax-text::highlight(run.input) {
+        color: var(--run-input-fg);
+        font-style: italic;
+    }
+}
+
+.run-input {
+    width: 100%;
+    height: 40px;
+    min-height: 0;
+    flex-shrink: 0;
+    border: var(--border-width) solid var(--accent);
+    background: var(--field-bg);
+    color: var(--field-fg);
+    font-family: "JetBrains Mono", "IBM Plex Sans";
+    font-size: var(--font-size-body);
 }

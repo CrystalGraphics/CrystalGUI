@@ -37,10 +37,10 @@ public final class ToolWindowFloat {
     public static final String TOOL_WINDOW_CLASS = "tool-window";
 
     /** On a frame owned by the workbench's window. See {@link ToolWindowType#FLOATING}. */
-    public static final String FLOATING_CLASS = "__floating__";
+    public static final String FLOATING_CLASS = "tool-window-floating";
 
     /** On a top-level tool window frame. See {@link ToolWindowType#WINDOWED}. */
-    public static final String WINDOWED_CLASS = "__windowed__";
+    public static final String WINDOWED_CLASS = "tool-window-windowed";
 
     /** The "put it back in its region" affordance. */
     public static final String DOCK_CLASS = "window-dock";

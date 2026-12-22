@@ -243,7 +243,7 @@ public class SplitViewDragTest extends UiDocumentTestBase {
      *
      * <p>The test above styles {@code split.first()}, and {@code first()} is the {@code __split-pane__}
      * wrapper SplitView makes for itself. Nothing else does that: a caller puts its own element
-     * <em>inside</em> the pane, so every real rule — {@code workbench .__region-sidebar__ {'{'} min-width:
+     * <em>inside</em> the pane, so every real rule — {@code workbench regionhost:state(sidebar) {'{'} min-width:
      * 120px {'}'}} — lands one level below where the clamp was looking. The clamp read correct and reached
      * the wrong element, so it was as absent as before it was written.</p>
      *

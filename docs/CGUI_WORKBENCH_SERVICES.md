@@ -975,7 +975,7 @@ IntelliJ's `EditorNotificationProvider`: facts a tab cannot show itself (generat
 
 - Asked with the `DockPanelRef`, not a document, so it reaches panels that are not documents.
 - Wrapped in `DockGroup.contentFor`; nothing is wrapped when no provider answers (`DockBannerTest`).
-- Severity is a class (`__info__` / `__warning__` / `__error__`).
+- Severity is a state: `dockbannerbar:state(info)`, `:state(warning)` or `:state(error)`.
 - Every provider that answers gets its own strip.
 
 ### Rules
