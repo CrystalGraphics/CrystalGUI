@@ -6633,6 +6633,7 @@ com/crystalgui/desktop/motion/WindowGeometryTransition
   extends java/lang/Object
   field public,static,final CLASS Ljava/lang/String;
   method public,static play (Lcom/crystalgui/ui/dom/UIElement;Ljava/lang/Runnable;)Lcom/crystalgui/desktop/motion/WindowGeometryTransition$Handle;
+  method public,static play (Lcom/crystalgui/ui/dom/UIElement;Ljava/lang/Runnable;Ljava/util/function/BooleanSupplier;)Lcom/crystalgui/desktop/motion/WindowGeometryTransition$Handle;
 com/crystalgui/desktop/motion/WindowGeometryTransition$Handle
   access public,final
   extends java/lang/Object
@@ -6968,6 +6969,7 @@ com/crystalgui/desktop/window/WindowFrame
   method public clearSnappedZone ()V
   method public closeButton ()Lcom/crystalgui/widget/control/Button;
   method public content ()Lcom/crystalgui/ui/dom/UIElement;
+  method public contentDrawn (Ljava/util/function/BooleanSupplier;)Lcom/crystalgui/desktop/window/WindowFrame;
   method public controls ()Lcom/crystalgui/ui/dom/UIElement;
   method public desktop ()Lcom/crystalgui/desktop/Desktop;
   method public destroy ()V
@@ -6988,6 +6990,7 @@ com/crystalgui/desktop/window/WindowFrame
   method public isApplicationMain ()Z
   method public isBeingEvicted ()Z
   method public isClosing ()Z
+  method public isContentDrawn ()Z
   method public isDemandingAttention ()Z
   method public isFullscreen ()Z
   method public isGhosted ()Z
@@ -16004,10 +16007,10 @@ com/crystalgui/style/sheet/StyleSheet
   method public getOrigin ()Lcom/crystalgui/style/StyleOrigin;
   method public getRules ()Ljava/util/List;
   method public hostRules ()Ljava/util/List;
+  method public importedFiles ()Ljava/util/List;
   method public insertKeyframes (Ljava/lang/String;)Lcom/crystalgui/style/sheet/KeyframesRule;
   method public invalidation ()Lcom/crystalgui/style/invalidation/InvalidationSets;
   method public isEmpty ()Z
-  method public importedFiles ()Ljava/util/List;
   method public keyframes (Ljava/lang/String;)Lcom/crystalgui/style/animation/Keyframes;
   method public keyframesRule (Ljava/lang/String;)Lcom/crystalgui/style/sheet/KeyframesRule;
   method public layers ()Ljava/util/List;
@@ -19426,10 +19429,10 @@ com/crystalgui/ui/dom/UIElement
   method public,final setOpener (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/ui/dom/UIElement;
   method public,final setPressed (Z)V
   method public,final setScrollOffsets (FF)V
+  method public,final setState (Ljava/lang/String;Z)V
   method public,final shadowChildren ()Ljava/util/List;
   method public,final shadowHost ()Lcom/crystalgui/style/Styleable;
   method public,final shadowRoot ()Lcom/crystalgui/ui/dom/ShadowRoot;
-  method public,final setState (Ljava/lang/String;Z)V
   method public,final siblings ()Ljava/util/List;
   method public,final slottedInto ()Lcom/crystalgui/style/Styleable;
   method public,final styleEngine ()Lcom/crystalgui/style/StyleEngine;
@@ -19579,6 +19582,7 @@ com/crystalgui/ui/dom/ViewTransition
   method public liveCaptures ()Ljava/util/List;
   method public pending ()Ljava/util/List;
   method public photographed ()V
+  method public showNewOnce (Ljava/util/function/BooleanSupplier;)V
   method public skipTransition ()V
   method public transitionRoot ()Lcom/crystalgui/ui/dom/UIElement;
   method public types ()Ljava/util/Set;

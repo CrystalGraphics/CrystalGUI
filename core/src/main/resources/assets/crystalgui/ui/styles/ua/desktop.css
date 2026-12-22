@@ -58,6 +58,21 @@ desktop .__windows__ > view-transition {
     animation-timing-function: var(--window-maximise-easing, cubic-bezier(0.25, 0.46, 0.45, 0.94));
 }
 
+/* No crossfade: the window at its new size grows or shrinks into place. Its picture is made a frame or two after the
+   resize, and the old one stands in until then */
+::view-transition-old(*.window) {
+    animation: none;
+}
+
+::view-transition-old(*.window):not(:only-child) {
+    opacity: 0;
+}
+
+::view-transition-new(*.window) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+
 /* A window's motions, each a state WindowAnimator plays (UIElement.playState): GNOME Shell's numbers, tuned by eye
    (gnome-shell/js/ui/windowManager.js, shape only), and Fluent's entrance. Out-quad is
    cubic-bezier(0.333333, 0.666667, 0.666667, 1) and smoothstep cubic-bezier(0.333333, 0, 0.666667, 1), exactly. */

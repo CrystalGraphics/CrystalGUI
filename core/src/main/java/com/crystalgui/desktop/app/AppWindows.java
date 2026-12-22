@@ -125,8 +125,10 @@ public final class AppWindows {
         }
         frame.setTitleShown(spec.titleShown());
         if (spec.pinned()) frame.setPinned(true);
-        if (client != null) frame.setContent(new ClientPortal(document, client));
-        else if (spec.content() != null) frame.setContent(spec.content());
+        if (client != null) {
+            ClientPortal portal = new ClientPortal(document, client);
+            frame.setContent(portal).contentDrawn(portal::drawnToSize);
+        } else if (spec.content() != null) frame.setContent(spec.content());
         if (spec.owner() != null) frame.setOwnerWindow(spec.owner().frame());
         if (kind != null) {
             frame.setApplication(kind);
