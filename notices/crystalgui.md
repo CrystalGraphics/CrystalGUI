@@ -12,7 +12,7 @@ The repository-level index, with the full reasoning behind each entry, is
 
 | What | Where in this jar | Licence | Form |
 |---|---|---|---|
-| **Taffy** (`taffy-java`) | `com/crystalgui/shadow/dev/vfyjxf/taffy/` | MIT — © 2026 vfyjxf | Vendored, **modified**, relocated. Statement of changes: `taffy/MODIFICATIONS.md` |
+| **Taffy** (`taffy-java`) | `com/crystalgui/shadow/dev/vfyjxf/taffy/` | MIT — © 2026 vfyjxf; grid layout © 2018 Visly Inc., © 2026 Taffy Authors | Vendored, **modified**, relocated. Statement of changes: `taffy/MODIFICATIONS.md` |
 | **IntelliJ diff/merge algorithms** | `com/crystalgui/text/diff/` | Apache 2.0 — © 2000–2024 JetBrains s.r.o. | **Ported source, modified.** Each class names its upstream file and its modifications in its own javadoc, per § 4(b) |
 | **IntelliJ Platform icons** | `assets/crystalgui/ui/icons/` | Apache 2.0 — © 2000–2026 JetBrains s.r.o. and contributors | Most of the icons, some **modified**. See `assets/crystalgui/ui/icons/ATTRIBUTION.md`, which ships beside them |
 | **Feather icons** | `assets/crystalgui/ui/icons/` | MIT — © 2013–2023 Cole Bemis | `actions/center` and `panels/profiler`, **modified** (scaled) |

@@ -31,7 +31,7 @@ this split introduces, and nothing else detects it.
 | Feather icons | `core/src/main/resources/assets/crystalgui/ui/icons/` | MIT | © 2013–2023 Cole Bemis. `actions/center` and `panels/profiler`, scaled to 16 units |
 | JetBrains Mono | `core/src/main/resources/assets/crystalgui/ui/fonts/` | **SIL OFL 1.1** | `JetBrainsMono.ttf` and `JetBrainsMono-Italic.ttf`, JetBrains' **variable** JetBrains Mono and its italic (`JetBrainsMono[wght].ttf` and `JetBrainsMono-Italic[wght].ttf` upstream; weights 100 to 800 on their `wght` axes). The **code** face — the editor and anything carrying `.__syntax__`. See [Fonts](#fonts) |
 | IBM Plex Sans | `core/src/main/resources/assets/crystalgui/ui/fonts/`, and the bank example's own copy, `examples/bank/src/main/resources/assets/bank/ui/fonts/` | **SIL OFL 1.1** | `IBMPlexSans.ttf` and `IBMPlexSans-Italic.ttf`, IBM's **variable** IBM Plex Sans and its italic (`IBM Plex Sans Var-Roman.ttf` and `Var-Italic.ttf` upstream; weights 100 to 700 on its `wght` axis; the bank example's copy is `IBMPlexSans-Regular.ttf`), © 2017 IBM Corp., Reserved Font Name "Plex". The **UI** face. Its notice, `IBMPlexSans-OFL.txt`, ships beside it. See [Fonts](#fonts) |
-| **Taffy** (`taffy-java`) | `taffy/` | **MIT** | © 2026 vfyjxf. A pure-Java port of Rust [Taffy](https://github.com/DioxusLabs/taffy). **VENDORED AND MODIFIED** — the sources of `dev.vfyjxf:taffy:1.1.4`, checked in and forked, because its leaf-measure path is wrong under `flex-wrap: wrap` and the defect is one line inside the flexbox algorithm. [`taffy/MODIFICATIONS.md`](taffy/MODIFICATIONS.md) is the statement of changes MIT requires; `taffy/LICENSE` is the notice. The package stays `dev.vfyjxf.taffy` because `runtime/mc/1710` relocates it when shipping. The pre-fork sources remain at `research_repos/taffy/` as the diff baseline |
+| **Taffy** (`taffy-java`) | `taffy/` | **MIT** | © 2026 vfyjxf. A pure-Java port of Rust [Taffy](https://github.com/DioxusLabs/taffy). **VENDORED AND MODIFIED** — the sources of `dev.vfyjxf:taffy:1.1.4`, checked in and forked, because its leaf-measure path is wrong under `flex-wrap: wrap` and the defect is one line inside the flexbox algorithm. [`taffy/MODIFICATIONS.md`](taffy/MODIFICATIONS.md) is the statement of changes MIT requires; `taffy/LICENSE` is the notice. Its grid layout (`tree/grid`) is a later port of Rust Taffy's own, © 2018 Visly Inc., © 2026 Taffy Authors, also MIT. The package stays `dev.vfyjxf.taffy` because `runtime/mc/1710` relocates it when shipping. The pre-fork sources remain at `research_repos/taffy/` as the diff baseline |
 | ~~fastutil~~ | **no longer used** | Apache 2.0 | © 2002–2023 Sebastiano Vigna. Was Taffy's dependency for seven types, shaded and relocated — **19.65 MB of a 31.20 MB jar**, 12,808 of 15,892 entries. Reimplemented in `dev.vfyjxf.taffy.collection` on 2026-09-10 and the dependency dropped; the jar is 8.44 MB. Row kept because the version that used to sit in `gradle.properties` is the thing somebody will try to add back. See `taffy/MODIFICATIONS.md` §2 |
 | LDLib2 | `research_repos/LDLib2/` | — | In-repo checkout, read for pattern prior art. **Not** a dependency and nothing is copied from it |
 | Minecraft 1.20.1 sources | `research_repos/mc1201_sources/` | Proprietary | Decompiled reference. Not redistributed, not built |
@@ -348,6 +348,13 @@ it matches from, and sending a change up to the containers, are only their ideas
 
 `SelectorParserTest`, `SelectorMatchingTest`, `InvalidationReachTest`, `ScopeRuleTest`, `ShadowCascadeTest` and
 `HasSelectorTest` port cases from the Web Platform Tests — Copyright © web-platform-tests contributors, licensed BSD-3-Clause.
+
+## Layout tests recorded from a browser (MIT, BSD-3-Clause)
+
+`core/src/headlessTest/resources/browser-layout/grid.json` holds Rust [Taffy](https://github.com/DioxusLabs/taffy)'s grid
+test pages — Copyright © 2018 Visly Inc., © 2026 Taffy Authors, licensed MIT. `subgrid.json` holds the Web Platform Tests'
+`css/css-grid/subgrid` — Copyright © web-platform-tests contributors, licensed BSD-3-Clause. **Modified**: each page is
+kept as its elements, their styles and the boxes Chrome gave them, by `tools/browser-layout/record.py`. Neither ships.
 
 ## Chromium — `TableColumns` (BSD-3-Clause)
 

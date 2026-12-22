@@ -1,0 +1,108 @@
+// Runs in each page: turns it into what CrystalGUI has too (flex columns for blocks, a sized block for text), then records
+// every element's own CSS and where the browser put it.
+(function () {
+  const KEEP = /^(display|position|top|left|right|bottom|width|height|(min|max)-(width|height)|(min-|max-)?(inline|block)-size|margin-.*|padding-.*|border-(top|left|right|bottom)-width|box-sizing|flex-(direction|wrap|grow|shrink|basis)|order|(row|column)-gap|(align|justify)-(items|self|content)|grid-.*|overflow-[xy]|direction|aspect-ratio|container-type)$/;
+  const px = n => Math.round(n * 1000) / 1000;
+  const all = () => [...document.body.querySelectorAll('*')].filter(e => !/^(SCRIPT|STYLE|LINK|BR|TITLE|META|TEMPLATE)$/.test(e.tagName));
+  window.record = function (raw) {
+    const skip = [];
+    document.querySelectorAll('body > p, script, br').forEach(e => e.remove());
+    // Numbers from counter(), as text, which :nth-child() doesn't count
+    const counters = {};
+    for (const e of all()) {
+      for (const [, name, by] of getComputedStyle(e).counterIncrement.matchAll(/([\w-]+) (-?\d+)/g)) {
+        if (name !== 'list-item') counters[name] = (counters[name] || 0) + +by;
+      }
+      const from = /^counter\(([\w-]+)/.exec(getComputedStyle(e, '::before').content);
+      if (from) e.prepend(String(counters[from[1]] || 0));
+    }
+    document.head.insertAdjacentHTML('beforeend', '<style>*::before { content: none !important }</style>');
+    // Text: Ahem's shape, a square for each letter
+    const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), texts = [];
+    while (walk.nextNode()) texts.push(walk.currentNode);
+    for (const t of texts) {
+      const words = t.data.split(/[\s\u200b]+/).filter(w => w);
+      if (t.parentElement.closest('style')) continue;
+      if (!words.length) { t.remove(); continue; }
+      const size = parseFloat(getComputedStyle(t.parentElement).fontSize), line = document.createElement('div');
+      // Words that wrap: a row of blocks
+      line.style.cssText = 'display:flex;flex-flow:row wrap;align-content:flex-start;align-items:flex-start';
+      for (const w of words) {
+        const word = document.createElement('div');
+        word.style.cssText = `display:block;width:${size * w.length}px;height:${size}px`;
+        line.append(word);
+      }
+      t.replaceWith(line);
+    }
+    const old = new Map(all().map(e => [e, getComputedStyle(e).display]));
+    for (const [e, d] of old) {
+      const c = getComputedStyle(e);
+      if (c.float !== 'none') skip.push('float');
+      if (c.contain !== 'none') skip.push('contain');
+      if (c.writingMode !== 'horizontal-tb') skip.push('writing-mode');
+      if (/^(FIELDSET|BUTTON|INPUT|TABLE|IMG|CANVAS|TEXTAREA|LEGEND)$/.test(e.tagName)) skip.push(e.tagName.toLowerCase());
+      if (/scroll/.test(c.overflowX + c.overflowY + c.scrollbarGutter) || c.scrollbarGutter !== 'auto') skip.push('scrollbar');
+      if (/auto/.test(c.overflowX + c.overflowY)) skip.push('overflow auto');
+      if (c.position === 'sticky' || c.position === 'fixed') skip.push(c.position);
+      if (/table|list-item|contents/.test(d)) skip.push(d);
+    }
+    document.body.style.cssText = 'display:flex;flex-direction:column;flex-wrap:nowrap;margin:0;padding:0;width:800px;position:relative;align-items:stretch';
+    for (const [e, d] of old) {
+      if (/^inline/.test(d)) e.style.setProperty('align-self', 'flex-start', 'important');
+      if (/grid/.test(d)) e.style.setProperty('display', 'grid', 'important');
+      else if (/flex/.test(d)) e.style.setProperty('display', 'flex', 'important');
+      else if (d !== 'none') {
+        e.style.setProperty('display', 'flex', 'important');
+        e.style.setProperty('flex-direction', 'column', 'important');
+        for (const p of ['align-items', 'justify-content', 'align-content', 'row-gap', 'column-gap']) e.style.setProperty(p, 'normal', 'important');
+      }
+      e.style.setProperty('flex-shrink', '0', 'important');
+    }
+    const rules = [];
+    for (const sheet of document.styleSheets) { try { for (const r of sheet.cssRules) if (r.style) rules.push(r); } catch (x) {} }
+    const weight = s => (s.match(/#/g) || []).length * 100 + (s.match(/[.\[:]/g) || []).length * 10 + (s.match(/(^|[\s>+~])[a-z]/gi) || []).length;
+    const own = e => {
+      const out = {}, root = parseFloat(getComputedStyle(document.documentElement).fontSize), em = parseFloat(getComputedStyle(e).fontSize);
+      const put = (style, important) => {
+        for (const p of style) if (KEEP.test(p) && (style.getPropertyPriority(p) === 'important') === important) {
+          const v = style.getPropertyValue(p);
+          if (v) out[p.replace('inline-size', 'width').replace('block-size', 'height')] = v.replace(/(-?[\d.]+)(rem|em)\b/g, (m, n, unit) => px(n * (unit === 'em' ? em : root)) + 'px');
+        }
+      };
+      const hits = [];
+      rules.forEach((r, i) => { for (const s of r.selectorText.split(',')) { try { if (e.matches(s)) hits.push([weight(s), i, r]); } catch (x) {} } });
+      hits.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+      for (const important of [false, true]) { hits.forEach(h => put(h[2].style, important)); put(e.style, important); }
+      const c = getComputedStyle(e);
+      for (const side of ['top', 'right', 'bottom', 'left']) {
+        out[`border-${side}-width`] = c[`border-${side}-width`];
+      }
+      // What the browser's own stylesheet gives a heading or a paragraph
+      if (/^(P|H[1-6])$/.test(e.tagName)) for (const side of ['top', 'bottom']) out[`margin-${side}`] ||= c[`margin-${side}`];
+      const logical = { 'block-start': 'top', 'block-end': 'bottom', 'inline-start': c.direction === 'rtl' ? 'right' : 'left',
+        'inline-end': c.direction === 'rtl' ? 'left' : 'right' };
+      for (const [from, to] of Object.entries(logical)) {
+        for (const p of ['margin-', 'padding-']) {
+          if (out[p + from]) { out[p + to] = out[p + from]; delete out[p + from]; }
+        }
+      }
+      for (const p of Object.keys(out)) {
+        if (p !== 'display' && !(/^(margin|grid-template)/.test(p) && out[p] === 'auto') && /^(initial|unset|revert|normal|auto|none)$/.test(out[p]) || (out[p] === '0px' && /^(margin|padding|border)/.test(p))
+          || (out[p] === '0' && /^flex/.test(p)) || (out[p] === 'row' && p === 'grid-auto-flow') || (out[p] === 'nowrap' && p === 'flex-wrap')) delete out[p];
+      }
+      return out;
+    };
+    const origin = document.body.getBoundingClientRect();
+    const node = e => {
+      const r = e.getBoundingClientRect(), css = own(e), c = getComputedStyle(e);
+      const n = { css, box: [px(r.left - origin.left), px(r.top - origin.top), px(r.width), px(r.height)] };
+      if (e.id) n.id = e.id;
+      if (/grid/.test(c.display)) n.tracks = [c.gridTemplateColumns, c.gridTemplateRows];
+      const kids = [...e.children].filter(k => !/^(SCRIPT|STYLE|LINK|BR|TEMPLATE)$/.test(k.tagName)).map(node);
+      if (kids.length) n.kids = kids;
+      return n;
+    };
+    const kids = [...document.body.children].filter(k => !/^(SCRIPT|STYLE|LINK|BR|TEMPLATE)$/.test(k.tagName)).map(node);
+    return { skip: [...new Set(skip)], kids };
+  };
+})();

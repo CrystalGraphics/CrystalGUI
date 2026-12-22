@@ -3,33 +3,42 @@ package com.crystalgui.style.property.layout.grid;
 import dev.vfyjxf.taffy.style.GridRepetition;
 import dev.vfyjxf.taffy.style.GridTemplateComponent;
 import dev.vfyjxf.taffy.style.LengthPercentage;
-import dev.vfyjxf.taffy.style.NamedGridLine;
+import dev.vfyjxf.taffy.style.SubgridLineNames;
 import dev.vfyjxf.taffy.style.TrackSizingFunction;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * {@code grid-template-rows} / {@code -columns}: the tracks <b>in source order</b>, and the lines named
- * between them.
+ * {@code grid-template-rows} or {@code grid-template-columns}: a track list, {@code none} or {@code subgrid}.
  *
- * <p>{@code components} is the whole template — a plain track is a
- * {@link GridTemplateComponent#single} and a {@code repeat(...)} is a repetition, in the order they
- * were written. That ordering is the thing to preserve: {@code 100px repeat(2, 1fr) 50px} is three
- * components and is not the same grid as {@code 100px 50px repeat(2, 1fr)}.</p>
+ * <pre>{@code
+ * GridTemplateValue.parse("[start] 100px [middle] repeat(2, 1fr) [end]");
+ * // components: 100px, repeat(2, 1fr)      names: [start], [middle], [end]
  *
- * <p>It used to also carry a {@code simples} list of just the plain tracks, which was a lossy duplicate
- * of the same data — every reader that wanted the real template used the ordered list, Taffy included
- * ({@code gridTemplateRowsWithRepeat} takes precedence over its flat field), and the projection existed
- * only to be kept in step. A {@link NamedGridLine} carries the component index it sits before.</p>
+ * GridTemplateValue.parse("subgrid [name] [price]");   // subgrid: the names; no components
+ * }</pre>
+ *
+ * @param components the tracks and {@code repeat()}s, as written: {@code 100px repeat(2, 1fr)} isn't
+ *                   {@code repeat(2, 1fr) 100px}
+ * @param names      the names of the line before each component and of the last line; empty when none is named. Names
+ *                   inside a {@code repeat()} are the repetition's own
+ * @param subgrid    what follows {@code subgrid}, or null for a grid with its own tracks
  */
-public record GridTemplate(List<GridTemplateComponent> components, List<NamedGridLine> names) {
+public record GridTemplate(List<GridTemplateComponent> components, List<List<String>> names,
+                           @Nullable SubgridLineNames subgrid) {
 
     public GridTemplate {
         components = List.copyOf(components);
         names = List.copyOf(names);
     }
 
+    public GridTemplate(List<GridTemplateComponent> components, List<List<String>> names) {
+        this(components, names, null);
+    }
+
+    /** {@code none}. */
     public static final GridTemplate EMPTY = new GridTemplate(List.of(), List.of());
 
     /**
@@ -50,7 +59,7 @@ public record GridTemplate(List<GridTemplateComponent> components, List<NamedGri
         if (t <= 0f || from.equals(to)) return from;
         if (t >= 1f) return to;
         GridTemplate discrete = t < 0.5f ? from : to;
-        if (from.components.size() != to.components.size()) return discrete;
+        if (from.subgrid != null || to.subgrid != null || from.components.size() != to.components.size()) return discrete;
         List<GridTemplateComponent> out = new ArrayList<>(from.components.size());
         for (int i = 0; i < from.components.size(); i++) {
             GridTemplateComponent c = component(from.components.get(i), to.components.get(i), t);
@@ -76,11 +85,12 @@ public record GridTemplate(List<GridTemplateComponent> components, List<NamedGri
             if (track == null) return null;
             tracks.add(track);
         }
-        return GridTemplateComponent.repeat(switch (x.getType()) {
+        GridRepetition repeat = switch (x.getType()) {
             case AUTO_FILL -> GridRepetition.autoFill(tracks);
             case AUTO_FIT -> GridRepetition.autoFit(tracks);
             default -> GridRepetition.count(x.getCount(), tracks);
-        });
+        };
+        return GridTemplateComponent.repeat(repeat.named((t < 0.5f ? x : y).getLineNames()));
     }
 
     private static TrackSizingFunction track(TrackSizingFunction a, TrackSizingFunction b, float t) {

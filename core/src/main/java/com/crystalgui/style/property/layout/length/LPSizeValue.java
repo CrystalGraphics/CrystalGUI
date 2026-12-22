@@ -64,14 +64,15 @@ public class LPSizeValue extends StyleValue<LPSize> {
                 column = row;
             }
 
-            return new LPSize(new TaffySize<>(column, row));
+            return new LPSize(new TaffySize<>(column, row), parts[0].equalsIgnoreCase("normal"),
+                    parts[parts.length - 1].equalsIgnoreCase("normal"));
         } catch (Exception e) {
             return null;
         }
     }
 
     private static LengthPercentage parseLengthPercentage(String value) {
-        if (value == null || value.trim().isEmpty()) return LengthPercentage.ZERO;
+        if (value == null || value.trim().isEmpty() || value.equalsIgnoreCase("normal")) return LengthPercentage.ZERO;
         CssLength length = CssLength.parse(value);
         if (length == null) {
             CalcExpression mixed = CssMath.mixed(value);

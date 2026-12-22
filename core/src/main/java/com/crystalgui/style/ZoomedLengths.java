@@ -63,7 +63,8 @@ public final class ZoomedLengths {
 
     public static LPSize of(LPSize value, float zoom) {
         if (zoom == 1f) return value;
-        return new LPSize(new TaffySize<>(of(value.size().width, zoom), of(value.size().height, zoom)));
+        return new LPSize(new TaffySize<>(of(value.size().width, zoom), of(value.size().height, zoom)), value.rowNormal(),
+                value.columnNormal());
     }
 
     public static GridTemplate of(GridTemplate value, float zoom) {
@@ -93,11 +94,12 @@ public final class ZoomedLengths {
 
     private static GridRepetition of(GridRepetition repeat, float zoom) {
         List<TrackSizingFunction> tracks = tracks(repeat.getTracks(), zoom);
-        return switch (repeat.getType()) {
+        GridRepetition zoomed = switch (repeat.getType()) {
             case COUNT -> GridRepetition.count(repeat.getCount(), tracks);
             case AUTO_FILL -> GridRepetition.autoFill(tracks);
             case AUTO_FIT -> GridRepetition.autoFit(tracks);
         };
+        return zoomed.named(repeat.getLineNames());
     }
 
     private static List<TrackSizingFunction> tracks(List<TrackSizingFunction> tracks, float zoom) {

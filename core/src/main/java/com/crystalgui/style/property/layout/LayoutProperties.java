@@ -10,7 +10,6 @@ import com.crystalgui.style.property.StyleValue;
 import com.crystalgui.style.TaffyBridge;
 import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.layout.grid.GridTemplateValue;
-import dev.vfyjxf.taffy.style.GridPlacement;
 import dev.vfyjxf.taffy.style.LengthPercentage;
 import com.crystalgui.style.property.IValueInterpolator;
 import com.crystalgui.style.property.StylePropertyRegistry;
@@ -119,11 +118,9 @@ public class LayoutProperties {
     public static final StyleProperty<LPSize> GAP = create("gap", LPSize.ZERO)
             .refusing(raw -> CssParsingUtil.splitTopLevelSpaces(raw.trim()).size() > 2)
             // Row then column, as CSS reads it -- Taffy's width is the column gap. @see LPSizeValue
-            .setWriter(gap -> writeLengthPercentage(gap.size().height)
-                    + " " + writeLengthPercentage(gap.size().width))
-            .refusing(CssRefusals.NEGATIVE.or(CssRefusals.AUTO))
-            // normal is no gap, in either part
-            .parsing(parser -> raw -> parser.parse(raw.replaceAll("(?i)(?<![\\w-])normal(?![\\w-])", "0px")));
+            .setWriter(gap -> (gap.rowNormal() ? "normal" : writeLengthPercentage(gap.size().height))
+                    + " " + (gap.columnNormal() ? "normal" : writeLengthPercentage(gap.size().width)))
+            .refusing(CssRefusals.NEGATIVE.or(CssRefusals.AUTO));
 
     /**
      * A Taffy {@code LengthPercentage} as the CSS its parser reads — {@code 4px} or {@code 50%}.
@@ -161,7 +158,7 @@ public class LayoutProperties {
     public static final StyleProperty<AlignItems> ALIGN_SELF = positions(StylePropertyRegistry.create("align-self", AlignItems.class, AlignItems.AUTO, DEFAULT_ALIGN_ITEMS)
             // `normal` stretches, whatever `align-items` says: `auto` would take the parent's
             .parsing(parser -> raw -> parser.parse(raw.trim().equalsIgnoreCase("normal") ? "stretch" : raw)));
-    public static final StyleProperty<AlignContent> ALIGN_CONTENT = positions(normal(StylePropertyRegistry.create("align-content", AlignContent.class, AlignContent.FLEX_START)));
+    public static final StyleProperty<AlignContent> ALIGN_CONTENT = positions(normal(StylePropertyRegistry.create("align-content", AlignContent.class, AlignContent.AUTO)));
     public static final StyleProperty<AlignItems> JUSTIFY_ITEMS = positions(normal(StylePropertyRegistry.create("justify-items", AlignItems.class, AlignItems.AUTO, DEFAULT_ALIGN_ITEMS)));
     public static final StyleProperty<AlignItems> JUSTIFY_SELF = positions(StylePropertyRegistry.create("justify-self", AlignItems.class, AlignItems.AUTO, DEFAULT_ALIGN_ITEMS)
             .parsing(parser -> raw -> parser.parse(raw.trim().equalsIgnoreCase("normal") ? "auto" : raw)));
@@ -207,24 +204,10 @@ public class LayoutProperties {
      * two-sided thing a grid placement is.</p>
      */
     private static String writeGrid(Grid grid) {
-        return writePlacement(grid.grid().start) + " / " + writePlacement(grid.grid().end);
+        return GridValue.write(grid.grid().start) + " / " + GridValue.write(grid.grid().end);
     }
 
     /** One side of a placement: {@code auto}, a line number, {@code span n}, or a named line. */
-    private static String writePlacement(GridPlacement placement) {
-        return switch (placement.getType()) {
-            case AUTO -> "auto";
-            case LINE -> String.valueOf(placement.getValue());
-            case SPAN -> "span " + placement.getValue();
-            case NAMED_LINE -> placement.getNthIndex() == 1
-                    ? placement.getLineName()
-                    : placement.getLineName() + " " + placement.getNthIndex();
-            case NAMED_SPAN -> placement.getNthIndex() == 1
-                    ? "span " + placement.getLineName()
-                    : "span " + placement.getLineName() + " " + placement.getNthIndex();
-        };
-    }
-
     static {
         init();
     }
@@ -340,14 +323,8 @@ public class LayoutProperties {
         return property;
     }
 
-    /** CSS's track list: no negative size, one set of line names between tracks, never names alone; {@code []} is none. */
     private static StyleProperty<GridTemplate> tracks(StyleProperty<GridTemplate> property) {
-        return property
-                .parsing(parser -> raw -> parser.parse(raw.replaceAll("\\[\\s*\\]", " ").trim()))
-                .refusing(CssRefusals.NEGATIVE)
-                .refusing(raw -> raw.matches("(?s)(\\s*\\[[^\\]]*])+\\s*")
-                        || raw.matches("(?s).*\\[[^\\]]+]\\s*\\[[^\\]]+].*")
-                        || raw.matches("(?s).*\\[([^\\]]*\\s)?(auto|span)(\\s[^\\]]*)?].*"));
+        return property.refusing(CssRefusals.NEGATIVE);
     }
 
     /** A position's offset, which a size's keywords are not. */

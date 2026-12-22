@@ -96,8 +96,8 @@ public class GridValue extends StyleValue<Grid> {
         }
 
         TaffyLine<GridPlacement> line = grid.grid();
-        String startStr = placementToString(line.start);
-        String endStr = placementToString(line.end);
+        String startStr = write(line.start);
+        String endStr = write(line.end);
 
         // If end is auto, just return start
         if (line.end.isAuto()) {
@@ -108,31 +108,16 @@ public class GridValue extends StyleValue<Grid> {
         return startStr + " / " + endStr;
     }
 
-    private static String placementToString(GridPlacement placement) {
-        if (placement == null || placement.isAuto()) {
-            return "auto";
-        }
-
+    /** One end, as CSS writes it. {@code main 1} keeps its number: {@code main} alone can be an area's edge. */
+    public static String write(GridPlacement placement) {
         return switch (placement.getType()) {
             case AUTO -> "auto";
             case LINE -> String.valueOf(placement.getValue());
-            case NAMED_LINE -> {
-                int nthIndex = placement.getNthIndex();
-                if (nthIndex == 1) {
-                    yield placement.getLineName();
-                } else {
-                    yield placement.getLineName() + " " + nthIndex;
-                }
-            }
+            case NAMED_LINE -> placement.getNthIndex() == 0 ? placement.getLineName()
+                    : placement.getLineName() + " " + placement.getNthIndex();
             case SPAN -> "span " + placement.getValue();
-            case NAMED_SPAN -> {
-                int count = placement.getValue();
-                if (count == 1) {
-                    yield "span " + placement.getLineName();
-                } else {
-                    yield "span " + placement.getLineName() + " " + count;
-                }
-            }
+            case NAMED_SPAN -> placement.getValue() == 1 ? "span " + placement.getLineName()
+                    : "span " + placement.getLineName() + " " + placement.getValue();
         };
     }
 }
