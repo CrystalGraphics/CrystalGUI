@@ -1,18 +1,18 @@
-dockgroup:focus-within tab:checked,
-viewcontainer:focus-within tab:checked,
-viewcontainer:focus-within .__problem-tab__.__selected__,
-.tool-window:focus-within tab:checked,
-.tool-window:focus-within .__problem-tab__.__selected__ {
-    background: var(--tab-focused-bg);
-    color: var(--tab-focused-fg);
-    border-color: var(--tab-focused-border);
-}
-
-dockgroup texteditor {
-    width: 100%;
-    height: 0;
-    flex-grow: 1;
-}
+/* Docks: the workbench's tabs of open files, in groups you can split and drag between.
+ *
+ *   dockarea                     :state(dragging) while a tab is dragged
+ *     dockgroup                  :state(active) for the last one used, :state(empty) with no tabs
+ *       tabview                  its tabs: widgets/tabs.css
+ *         .dock-pane-host        an open file's page
+ *         .dock-bannered         the same, with banners above it
+ *           dockbannerbar        :state(info | warning | error)
+ *             .dock-banner-message
+ *             .dock-banner-action
+ *         .dock-missing          a tab whose content couldn't be made
+ *       .dock-drop-overlay       the half a dragged tab would take
+ *
+ * A theme sets --dock-*, --banner-* and --radius-panel. The buttons at the end of the tabs are in panel.css.
+ */
 
 dockarea {
     width: 100%;
@@ -20,315 +20,141 @@ dockarea {
     flex-direction: column;
 }
 
-.__panel-content__ {
-    width: 100%;
-    height: 0;
-    flex-grow: 1;
-    flex-direction: column;
-}
-
 dockgroup {
-    flex-direction: column;
-    background: var(--dock-bg);
+    position: relative;
     min-width: 220px;
     min-height: 140px;
-
+    flex-direction: column;
     border-radius: var(--radius-panel);
-    position: relative;
+    background: var(--dock-bg);
+    backdrop-filter: var(--dock-glass);
+
+    &:state(active) {
+        outline: var(--dock-active-outline);
+    }
+
+    &:state(empty) {
+        background: var(--dock-empty-bg);
+
+        .tab-strip {
+            opacity: 0.5;
+        }
+    }
+
+    texteditor {
+        width: 100%;
+        height: 0;
+        flex-grow: 1;
+    }
 }
 
-dockgroup .__drop-overlay__ {
+.dock-drop-overlay {
+    border-radius: 4px;
     background: var(--dock-drop-overlay);
-    border-radius: 4px;
 }
 
-insertionmarker {
-    background-color: var(--dock-insertion-bg);
-    outline: 2px var(--dock-insertion-border) solid;
-    border-radius: 4px;
-    flex-shrink: 0;
-}
-
-dockgroup.__active__ {
-    outline-width: var(--dock-active-ring-width, 0px);
-    outline-style: solid;
-    outline-color: var(--dock-active-border);
-}
-
-dockgroup .__missing__ {
+.dock-missing {
     flex-grow: 1;
     background: var(--dock-missing-bg);
 }
 
-dockgroup > tabview > .tab-strip > .tab-rail,
-.__view-content__ tabview > .tab-strip > .tab-rail {
-    height: 100%;
-    align-items: center;
-}
+/* ── Rows of tabs, here and in a panel ───────────────────────────────── */
 
 dockgroup > tabview > .tab-strip,
-.__view-content__ tabview > .tab-strip {
+.panel-body tabview > .tab-strip {
+    min-height: var(--panel-header-height);
     padding-left: 6px;
     padding-right: 6px;
+
+    > .tab-rail {
+        height: 100%;
+        align-items: center;
+    }
 }
 
 dockgroup > tabview > .tab-strip {
+    /* Room for the button at the end */
     padding-right: 40px;
+
+    > .tab-strip-actions {
+        right: 6px;
+    }
+
+    > .tab-strip-fade.fade-start {
+        border-radius: var(--radius-panel) 0 0 0;
+        background: linear-gradient(to left, transparent, var(--dock-bg));
+    }
+
+    > .tab-strip-fade.fade-end {
+        right: 38px;
+        background: linear-gradient(to right, transparent, var(--dock-bg));
+    }
+
+    > .tab-indicator {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+    }
 }
 
-dockgroup > tabview > .tab-strip > .tab-strip-actions {
-    right: 6px;
+/* Tabs on more than one line */
+dockgroup > tabview:state(wrap) > .tab-strip {
+    > .tab-rail {
+        height: auto;
+        flex-shrink: 0;
+
+        > tab {
+            margin-top: 5px;
+            margin-bottom: 5px;
+        }
+    }
+
+    > .tab-strip-actions {
+        bottom: auto;
+        height: var(--panel-header-height);
+    }
 }
 
-dockgroup > tabview > .tab-strip > .tab-strip-fade.fade-end {
-    right: 38px;
-}
+/* ── Banners ─────────────────────────────────────────────────────────── */
 
-dockgroup > tabview > .tab-strip > .tab-strip-actions button:state(action) {
-    width: 28px;
-    height: 28px;
-    flex-shrink: 0;
-    min-height: 0px;
-    padding: 4px;
-    border-radius: var(--radius-control);
-    background: none;
-    background-color: transparent;
-    overlay-origin: content-box;
-    overlay-size: contain;
-    color: var(--panel-header-icon);
-}
-
-dockgroup > tabview > .tab-strip > .tab-strip-actions button:state(action):hover {
-    color: var(--panel-header-icon-hover);
-    background-color: var(--panel-header-icon-hover-bg);
-}
-
-dockgroup > tabview:state(wrap) > .tab-strip > .tab-rail {
-    height: auto;
-    flex-shrink: 0;
-}
-
-dockgroup > tabview:state(wrap) > .tab-strip > .tab-rail > tab {
-    margin-top: 5px;
-    margin-bottom: 5px;
-}
-
-dockgroup > tabview:state(wrap) > .tab-strip > .tab-strip-actions {
-    bottom: auto;
-    height: var(--panel-header-h, 44px);
-}
-
-dockgroup > tabview > .tab-strip > .tab-strip-fade.fade-start {
-    background: linear-gradient(to left, transparent, var(--dock-bg));
-    border-radius: var(--radius-panel) 0px 0px 0px;
-}
-
-dockgroup > tabview > .tab-strip > .tab-strip-fade.fade-end {
-    background: linear-gradient(to right, transparent, var(--dock-bg));
-}
-
-dockgroup > tabview > .tab-strip,
-.__view-content__ tabview > .tab-strip {
-    min-height: var(--panel-header-h, 44px);
-}
-
-.__dock-bannered__ {
+.dock-bannered {
     flex-direction: column;
     flex-grow: 1;
 }
 
-.__dock-banner__ {
+dockbannerbar {
     flex-direction: row;
+    flex-shrink: 0;
     align-items: center;
     gap: 16px;
     padding: 8px 16px;
-    flex-shrink: 0;
-    border-width: 2px;
-    border-style: solid;
-    border-color: #00000000;
+    border: var(--border-width) solid transparent;
     border-bottom-color: var(--banner-border);
+
+    &:state(info) {
+        background: var(--banner-info-bg) padding-box;
+        color: var(--banner-info-fg);
+    }
+
+    &:state(warning) {
+        background: var(--banner-warning-bg) padding-box;
+        color: var(--banner-warning-fg);
+    }
+
+    &:state(error) {
+        background: var(--banner-error-bg) padding-box;
+        color: var(--banner-error-fg);
+    }
 }
 
-.__dock-banner__ .__message__ {
+.dock-banner-message {
     flex-grow: 1;
-    font-size: 22px;
+    font-size: var(--font-size-title);
 }
 
-.__dock-banner__ .__action__ {
+.dock-banner-action {
+    flex-shrink: 0;
     padding: 4px 16px;
-    font-size: 22px;
-    flex-shrink: 0;
-}
-
-.__dock-banner__.__info__ {
-    background: var(--banner-info-bg);
-    background-clip: padding-box;
-    color: var(--banner-info-fg);
-}
-
-.__dock-banner__.__warning__ {
-    background: var(--banner-warning-bg);
-    background-clip: padding-box;
-    color: var(--banner-warning-fg);
-}
-
-.__dock-banner__.__error__ {
-    background: var(--banner-error-bg);
-    background-clip: padding-box;
-    color: var(--banner-error-fg);
-}
-
-floatingdock {
-    background: var(--dock-floating-bg);
-    min-width: 320px;
-    min-height: 240px;
-}
-
-dockgroup.__empty__ {
-    background: var(--dock-empty-bg);
-}
-
-dockgroup.__empty__ .tab-strip {
-    opacity: 0.5;
-}
-
-.__region-half__ {
-    min-width: 0px;
-    min-height: var(--tool-window-min-h, 120px);
-}
-
-.__region-split__, .__region-half__ {
-    width: 100%;
-    height: 0;
-    flex-grow: 1;
-}
-
-dragghost {
-    width: 32px;
-    height: 32px;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    background-color: var(--ghost-bg);
-    border-radius: 4px;
-}
-
-dragghost::part(pre-icon) {
-    width: 24px;
-    height: 24px;
-    flex-shrink: 0;
-    overlay-size: contain;
-}
-
-dragghost::part(label) {
-    position: absolute;
-    left: 100%;
-    margin-left: 12px;
-    padding-top: 4px;
-    padding-bottom: 4px;
-    padding-left: 12px;
-    padding-right: 12px;
-    background-color: var(--ghost-label-bg);
-    border-radius: 6px;
-    color: var(--ghost-label-fg);
-    white-space: nowrap;
-}
-
-dragghost:state(flipped)::part(label) {
-    left: auto;
-    right: 100%;
-    margin-left: 0px;
-    margin-right: 12px;
-}
-
-dragghost:state(iconless) {
-    width: 0px;
-    background-color: transparent;
-}
-
-dragghost:state(iconless)::part(label) {
-    margin-left: 0px;
-}
-
-dragghost:state(unlabelled)::part(label) {
-    display: none;
-}
-
-dragghost.row-ghost,
-dragghost.row-ghost:state(iconless) {
-    width: auto;
-    height: auto;
-    flex-direction: row;
-    align-items: center;
-    gap: 10px;
-    padding-left: 12px;
-    padding-right: 16px;
-    padding-top: 4px;
-    padding-bottom: 4px;
-    border-radius: var(--radius-control);
-    border-width: 2px;
-    border-style: solid;
-    border-color: var(--accent);
-    background-color: var(--ghost-row-bg);
-}
-
-dragghost.row-ghost::part(label) {
-    position: relative;
-    left: 0;
-    margin-left: 0;
-    padding-left: 0;
-    padding-right: 0;
-    padding-top: 0;
-    padding-bottom: 0;
-    background-color: #00000000;
-    color: var(--fg);
-}
-
-.__region-drop-overlay__ {
-    background: none;
-}
-
-.__region-drop-preview__ {
-    background-color: var(--region-drop-bg);
-    outline: 2px var(--region-drop-border) solid;
-}
-
-dockgroup > tabview > .tab-strip > .tab-indicator {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-}
-
-dragghost.tab-ghost {
-    width: auto;
-    height: auto;
-    flex-direction: row;
-    align-items: center;
-    gap: 8px;
-    padding-left: 8px;
-    padding-right: 8px;
-    padding-top: 2px;
-    padding-bottom: 2px;
-    border-radius: var(--radius-control);
-    border-width: 2px;
-    border-style: solid;
-    border-color: var(--tab-active-border);
-    background-color: var(--tab-active-bg);
-}
-
-dragghost.tab-ghost::part(pre-icon) {
-    width: 24px;
-    height: 24px;
-}
-
-dragghost.tab-ghost::part(label) {
-    position: relative;
-    left: 0;
-    margin-left: 0;
-    padding-left: 0;
-    padding-right: 0;
-    padding-top: 0;
-    padding-bottom: 0;
-    background-color: #00000000;
+    font-size: var(--font-size-title);
 }

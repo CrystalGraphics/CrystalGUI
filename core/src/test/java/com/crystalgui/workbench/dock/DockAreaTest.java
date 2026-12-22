@@ -637,7 +637,7 @@ public class DockAreaTest extends UiDocumentTestBase {
     public void anAreaAlwaysHasAnActiveGroupOnceBuilt() {
         setUpTwoGroups();
         assertNotNull(area.activeGroup());
-        assertTrue(area.activeGroup().hasClass(DockGroup.ACTIVE_CLASS));
+        assertTrue(area.activeGroup().hasState(DockGroup.ACTIVE_STATE));
     }
 
     /** Activating one group deactivates the other — the class is a single-winner marker. */
@@ -650,8 +650,8 @@ public class DockAreaTest extends UiDocumentTestBase {
         area.setActiveGroup(left);
         area.setActiveGroup(right);
 
-        assertTrue(right.hasClass(DockGroup.ACTIVE_CLASS));
-        assertTrue(!left.hasClass(DockGroup.ACTIVE_CLASS));
+        assertTrue(right.hasState(DockGroup.ACTIVE_STATE));
+        assertTrue(!left.hasState(DockGroup.ACTIVE_STATE));
     }
 
     // ── Closing ─────────────────────────────────────────────────────────────────────────────────

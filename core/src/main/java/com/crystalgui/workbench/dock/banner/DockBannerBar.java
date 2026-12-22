@@ -1,5 +1,6 @@
 package com.crystalgui.workbench.dock.banner;
 
+import java.util.Locale;
 import com.crystalgui.core.notify.Notification;
 import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.UIElement;
@@ -15,8 +16,8 @@ import com.crystalgui.widget.text.UIText;
  *
  * <h3>Severity is a class, not a colour here</h3>
  *
- * <p>Per the project rule — no colours in Java. The bar carries {@code __info__}, {@code __warning__} or
- * {@code __error__} and {@code default.css} decides what each looks like, so a theme can restyle all
+ * <p>Per the project rule — no colours in Java. The bar is {@code :state(info)}, {@code :state(warning)}
+ * or {@code :state(error)}, and {@code workbench/dock.css} decides what each looks like, so a theme can restyle all
  * three without touching this.</p>
  */
 public class DockBannerBar extends UIElement {
@@ -24,19 +25,17 @@ public class DockBannerBar extends UIElement {
     public static final Name NAME = Name.of("dockbannerbar");
 
 
-    public static final String BANNER_CLASS = "__dock-banner__";
-    public static final String MESSAGE_CLASS = "__message__";
-    public static final String ACTION_CLASS = "__action__";
+    public static final String MESSAGE_CLASS = "dock-banner-message";
+    public static final String ACTION_CLASS = "dock-banner-action";
 
-    /** One per {@link Notification.Severity}, lower-cased — {@code __info__} and friends. */
-    public static String severityClass(Notification.Severity severity) {
-        return "__" + severity.name().toLowerCase(java.util.Locale.ROOT) + "__";
+    /** The state for a severity: {@code info}, {@code warning} or {@code error}. */
+    public static String severityState(Notification.Severity severity) {
+        return severity.name().toLowerCase(Locale.ROOT);
     }
 
     public DockBannerBar(Notification banner) {
         super(NAME);
-        addClass(BANNER_CLASS);
-        addClass(severityClass(banner.getSeverity()));
+        setState(severityState(banner.getSeverity()), true);
         UIText message = new UIText(banner.getMessage());
         message.addClass(MESSAGE_CLASS);
         // The bar is not a click target; only its buttons are. Without this the text eats presses that

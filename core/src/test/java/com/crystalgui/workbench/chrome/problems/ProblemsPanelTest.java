@@ -910,7 +910,7 @@ public class ProblemsPanelTest extends UiDocumentTestBase {
      * <p>Two failures with one symptom — "clicking does nothing, it does not even highlight". The panel
      * wired navigation to {@code onRowActivated}, whose javadoc says <em>Enter on the focused row</em>
      * and says the pointer half is the renderer's to raise; nobody raised it, so the panel was fully
-     * keyboard-navigable and inert to the mouse. And {@code ListView} put {@code __selected__} on the row
+     * keyboard-navigable and inert to the mouse. And {@code ListView} put {@code :state(selected)} on the row
      * while no stylesheet gave this panel a rule for it, so selection worked perfectly and painted
      * nothing — which is what made a wired-up widget look completely dead and sent the search to the
      * input layer twice.</p>

@@ -1,178 +1,187 @@
+/* Quick picks: a search box over a list, such as the command palette or Search Everywhere.
+ *
+ *   quickpick
+ *     .quick-pick-content
+ *       .quick-pick-header
+ *         .quick-pick-title
+ *         .quick-pick-header-spacer
+ *         .quick-pick-truncated        shown when there were too many results
+ *       .quick-pick-search             a searchfield
+ *       .quick-pick-results
+ *         .list-row                    :state(selected), :state(disabled)
+ *           .quick-pick-icon, .quick-pick-file-icon
+ *           .quick-pick-category
+ *           .quick-pick-label
+ *           .quick-pick-description
+ *           .quick-pick-spacer
+ *           .quick-pick-keys           its keyboard shortcut
+ *             .quick-pick-key, .quick-pick-key-separator
+ *     ::highlight(quickpick-match)     the letters that match the search
+ *
+ * A theme sets --palette-*.
+ */
+
 quickpick {
-    background: var(--palette-bg);
-    outline-width: 2px;
-    outline-style: solid;
-    outline-color: var(--palette-border);
     padding: 8px;
+    outline: var(--border-width) solid var(--palette-border);
+    border-radius: var(--palette-radius);
+    background: var(--palette-bg);
+    backdrop-filter: var(--palette-glass);
+    box-shadow: var(--palette-shadow);
     overflow: hidden;
+    resize: both;
+
+    ::highlight(quickpick-match) {
+        color: var(--palette-match-fg);
+    }
 }
 
-/* Child combinator: __content__ is a shared structural name, and a descendant rule would reach every one inside. */
-quickpick > .__content__ {
+.quick-pick-content {
     flex-direction: column;
-}
-
-quickpick .__search__ {
-    margin-bottom: 8px;
-}
-
-quickpick .__search__ textfield {
-    height: 44px;
-    border-radius: 6px;
-    padding-left: 12px;
-    padding-right: 12px;
-    outline-width: 2px;
-    outline-style: solid;
-    outline-color: var(--palette-field-border);
-    background: var(--palette-field-bg);
-}
-
-quickpick .__search__ textfield:focus {
-    outline-color: var(--palette-field-focus-border);
-}
-
-quickpick .__results__ {
-    overflow: auto;
-}
-
-quickpick .__content__ {
-    overflow: hidden;
     flex-grow: 1;
     flex-shrink: 1;
+    overflow: hidden;
 }
 
-quickpick .__qp-header__ {
+.quick-pick-header {
+    min-height: var(--panel-header-height);
     flex-direction: row;
+    flex-shrink: 0;
     align-items: center;
-    flex-shrink: 0;
-    min-height: var(--panel-header-h, 44px);
-    padding: 0px 8px 0px 16px;
+    padding: 0 8px 0 16px;
 }
 
-quickpick .__qp-header-spacer__ {
-    flex-grow: 1;
-}
-
-quickpick .__qp-truncated__ {
-    font-size: 20px;
-    color: var(--palette-category-fg);
-    white-space: nowrap;
-    flex-shrink: 0;
-}
-
-quickpick .__qp-title__ {
-    font-size: 20px;
-    font-weight: bold;
+.quick-pick-title {
     color: var(--panel-header-fg);
+    font-size: var(--font-size-body);
+    font-weight: bold;
     white-space: nowrap;
     text-overflow: ellipsis;
 }
 
-quickpick {
-    resize: both;
+.quick-pick-header-spacer,
+.quick-pick-spacer {
+    flex-grow: 1;
 }
 
-/* Paired with QuickPick.ROW_HEIGHT: a virtualised list needs its row height from Java. */
-quickpick .list-row {
-    flex-direction: row;
-    align-items: center;
-    height: 44px;
-    border-radius: var(--radius-control);
-    padding-left: 16px;
-    padding-right: 28px;
-}
-
-quickpick .list-row:state(selected) {
-    background-color: var(--palette-selected-bg);
-}
-
-quickpick .list-row:hover {
-    background-color: var(--palette-hover-bg);
-}
-
-quickpick .list-row:state(selected):hover {
-    background-color: var(--palette-selected-bg);
-}
-
-quickpick .list-row.__qp-disabled__ {
-    opacity: 0.4;
-}
-
-quickpick .__qp-category__ {
+.quick-pick-truncated {
+    flex-shrink: 0;
     color: var(--palette-category-fg);
-    margin-right: 12px;
+    font-size: var(--font-size-body);
+    white-space: nowrap;
 }
 
-quickpick .__qp-label__ {
+.quick-pick-search {
+    margin-bottom: 8px;
+
+    textfield {
+        height: 44px;
+        padding-left: 12px;
+        padding-right: 12px;
+        outline: var(--border-width) solid var(--palette-field-border);
+        border-radius: 6px;
+        background: var(--palette-field-bg);
+
+        &:focus {
+            outline-color: var(--palette-field-focus-border);
+        }
+    }
+}
+
+/* ── Results ─────────────────────────────────────────────────────────── */
+
+.quick-pick-results {
+    overflow: auto;
+
+    .list-row {
+        /* The same as QuickPick.ROW_HEIGHT */
+        height: 44px;
+        flex-direction: row;
+        align-items: center;
+        padding-left: 16px;
+        padding-right: 28px;
+        border-radius: var(--radius-control);
+
+        &:hover {
+            background: var(--palette-hover-bg);
+        }
+
+        &:state(selected),
+        &:state(selected):hover {
+            background: var(--palette-selected-bg);
+        }
+
+        &:state(disabled) {
+            opacity: 0.4;
+        }
+    }
+}
+
+.quick-pick-icon,
+.quick-pick-file-icon {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    margin-right: 0;
+}
+
+.quick-pick-category {
+    margin-right: 12px;
+    color: var(--palette-category-fg);
+}
+
+.quick-pick-label {
     color: var(--palette-label-fg);
 }
 
-quickpick .__qp-description__ {
-    color: var(--palette-category-fg);
-    margin-left: 12px;
-    flex-shrink: 1;
+.quick-pick-description {
     min-width: 0;
+    flex-shrink: 1;
+    margin-left: 12px;
+    color: var(--palette-category-fg);
     white-space: nowrap;
     text-overflow: ellipsis;
 }
 
-quickpick .__qp-icon__,
-quickpick .__qp-file-icon__ {
-    width: 24px;
-    height: 24px;
-    margin-right: 0px;
-    flex-shrink: 0;
-}
-
-quickpick .__qp-spacer__ {
-    flex-grow: 1;
-}
-
-quickpick .__qp-accelerator__ {
+.quick-pick-keys {
     flex-direction: row;
+    flex-shrink: 0;
     align-items: center;
     gap: 6px;
-    flex-shrink: 0;
 }
 
-quickpick .__qp-key__ {
+.quick-pick-key {
+    min-width: 32px;
+    height: 32px;
     flex-direction: row;
-    align-items: center;
-    justify-content: center;
     flex-shrink: 0;
-    background-color: var(--palette-key-bg);
-    outline-width: 2px;
-    outline-style: solid;
-    outline-color: var(--palette-key-border);
-    border-radius: 6px;
+    justify-content: center;
+    align-items: center;
     padding-left: 10px;
     padding-right: 10px;
-    height: 32px;
-    min-width: 32px;
+    outline: var(--border-width) solid var(--palette-key-border);
+    border-radius: 6px;
+    background: var(--palette-key-bg);
+
+    text {
+        color: var(--palette-key-fg);
+    }
+
+    /* On a filled row, the outline alone is enough */
+    .list-row:hover &,
+    .list-row:state(selected) & {
+        outline-color: var(--palette-key-hover-border);
+        background: transparent;
+
+        text {
+            color: var(--palette-key-hover-fg);
+        }
+    }
 }
 
-quickpick .__qp-key__ text {
-    color: var(--palette-key-fg);
-}
-
-quickpick .list-row:state(selected) .__qp-key__,
-quickpick .list-row:hover .__qp-key__ {
-    background-color: #00000000;
-    outline-color: var(--palette-key-hover-border);
-}
-
-quickpick .list-row:state(selected) .__qp-key__ text,
-quickpick .list-row:hover .__qp-key__ text {
-    color: var(--palette-key-hover-fg);
-}
-
-quickpick .__qp-key-sep__ {
-    color: var(--palette-key-sep-fg);
+.quick-pick-key-separator {
     width: 16px;
     flex-shrink: 0;
+    color: var(--palette-key-sep-fg);
     text-align: center;
-}
-
-quickpick ::highlight(quickpick-match) {
-    color: var(--palette-match-fg);
 }

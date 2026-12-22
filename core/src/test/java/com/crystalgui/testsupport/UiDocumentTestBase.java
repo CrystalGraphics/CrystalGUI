@@ -416,17 +416,12 @@ public abstract class UiDocumentTestBase extends UiTestBase {
         // single-token match at first, which silently answered NOTHING for any selector with a
         // combinator in it (`.nested .item` matched no node, because no node has a class of that
         // name) and read as the tree not containing what it plainly contained.
-        // A BARE `__x__` IS A CLASS, not a type. The ported tests inherited both spellings from the
-        // old engine's token matcher, which accepted either; the real selector engine parses an
-        // undotted token as a TYPE and rejects one starting with underscores outright -- twelve
-        // status-bar tests failed with `Unparseable selector fragment` rather than finding nothing.
-        String query = selector.startsWith("__") ? "." + selector : selector;
         LinkedHashSet<UIElement> out = new LinkedHashSet<>();
         try {
-            out.addAll(scope.querySelectorAll(query));
+            out.addAll(scope.querySelectorAll(selector));
             for (UIElement node : scope.composedSubtree()) {
                 ShadowRoot shadow = node.shadowRoot();
-                if (shadow != null) out.addAll(shadow.querySelectorAll(query));
+                if (shadow != null) out.addAll(shadow.querySelectorAll(selector));
             }
         } catch (RuntimeException unparseable) {
             // Anything the engine will not parse falls through to the token match below, which is
@@ -437,23 +432,8 @@ public abstract class UiDocumentTestBase extends UiTestBase {
         // selector is never second-guessed.
         if (selector.indexOf(' ') < 0 && selector.indexOf('>') < 0) {
             String want = selector.startsWith(".") ? selector.substring(1) : selector;
-            // ...AND THE SAME NAME WITHOUT ITS WRAPPER. The old engine's parts were internal children
-            // wearing a `__double-underscore__` class, and the port turned each into a part named by
-            // the bare word -- `__mark__` became `mark`. Every ported test still asks for the old
-            // spelling, and a query that answers nothing for it reads as the part having been dropped
-            // rather than renamed.
             for (UIElement node : scope.composedSubtree()) {
                 if (node != scope && want.equals(node.get(Attribute.PART))) out.add(node);
-            }
-            // The bare name is a LAST RESORT, never a widening. Part names are short and shared --
-            // `label`, `mark`, `items`, `content` belong to a dozen widgets each -- so matching
-            // `__label__` against every part called `label` turns one status item into every label in
-            // the bar. Only when nothing else answered at all, which is the case it was added for.
-            if (out.isEmpty() && want.startsWith("__") && want.endsWith("__") && want.length() > 4) {
-                String bare = want.substring(2, want.length() - 2);
-                for (UIElement node : scope.composedSubtree()) {
-                    if (node != scope && bare.equals(node.get(Attribute.PART))) out.add(node);
-                }
             }
         }
         return new ArrayList<>(out);

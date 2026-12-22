@@ -53,16 +53,13 @@ public final class MergeView extends UIElement {
     public static final Name NAME = Name.of("mergeview");
 
 
-    public static final String CLASS = "__merge__";
-    public static final String TOOLBAR_CLASS = "__merge-toolbar__";
-    public static final String STATUS_CLASS = "__merge-status__";
-    public static final String PANES_CLASS = "__merge-panes__";
-    public static final String PANE_CLASS = "__merge-pane__";
-    public static final String PANE_TITLE_CLASS = "__merge-pane-title__";
-    public static final String PANE_EDITOR_CLASS = "__merge-editor__";
-    /** A dialog button row that is not ConflictDialog's — see the sheet for why that distinction exists. */
-    public static final String DIALOG_ACTIONS_CLASS = "__dialog-actions__";
-    public static final String ACTIONS_CLASS = "__merge-actions__";
+    public static final String TOOLBAR_CLASS = "merge-toolbar";
+    public static final String STATUS_CLASS = "merge-status";
+    public static final String PANES_CLASS = "merge-panes";
+    public static final String PANE_CLASS = "merge-pane";
+    public static final String PANE_TITLE_CLASS = "merge-pane-title";
+    public static final String PANE_EDITOR_CLASS = "merge-editor";
+    public static final String ACTIONS_CLASS = "merge-actions";
 
     private final ThreeWayMerge merge;
 
@@ -92,9 +89,8 @@ public final class MergeView extends UIElement {
     public MergeView(ThreeWayMerge merge) {
         super(NAME);
         this.merge = merge;
-        addClass(CLASS);
         // NOT markAsInternal() on this: it makes the widget unstyleable as a SELECTOR SUBJECT, so
-        // .__merge__ would match nothing while .__merge__ .__merge-pane__ kept working -- a view with no
+        // mergeview would match nothing while .merge-pane kept working -- a view with no
         // geometry and correctly styled children. addInternalChild below is the correct half of the pair.
 
         UIElement toolbar = new UIElement();

@@ -48,13 +48,13 @@ import java.util.Map;
 public final class WorkbenchRegions {
 
     /** The frame itself, so a sheet can reach the whole arrangement. */
-    public static final String FRAME_CLASS = "__workbench-regions__";
+    public static final String FRAME_CLASS = "workbench-regions";
 
     /** The column holding the editor above the bottom panel. */
-    public static final String CENTRE_CLASS = "__workbench-centre__";
+    public static final String CENTRE_CLASS = "workbench-centre";
 
     /** Either split, when one is mounted at all. @see #single */
-    public static final String SPLIT_CLASS = "__workbench-split__";
+    public static final String SPLIT_CLASS = "workbench-split";
 
     private final SplitView frame = new SplitView();
     private final SplitView centre = new SplitView();

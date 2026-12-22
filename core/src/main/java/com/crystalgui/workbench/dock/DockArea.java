@@ -84,7 +84,7 @@ public class DockArea extends UIElement implements MinimumSize {
     }
 
     /** On the area while a dock drag is in flight, so a theme can dim or outline the whole thing. */
-    public static final String DRAGGING_CLASS = "__dock-dragging__";
+    public static final String DRAGGING_STATE = "dragging";
 
     /**
      * The one child this area owns, holding whatever the layout currently builds to.
@@ -1650,7 +1650,7 @@ public class DockArea extends UIElement implements MinimumSize {
             // (performDrop's focusPanel). Selecting on the press swapped a background tab's content in the
             // moment it was touched, so dragging it past the active one showed the wrong editor all the way.
             // The two lit tabs that once justified it cannot happen: a dragged tab leaves its strip.
-            addClass(DRAGGING_CLASS);
+            setState(DRAGGING_STATE, true);
             dragMoved = false;
             // THE SAME GHOST A RAIL BUTTON GETS, for the same reason: a drag with pointer capture pins
             // :hover to its source, so without one the only thing under the cursor is the tab strip the
@@ -1737,7 +1737,7 @@ public class DockArea extends UIElement implements MinimumSize {
     }
 
     private void endDragVisuals() {
-        removeClass(DRAGGING_CLASS);
+        setState(DRAGGING_STATE, false);
         clearPreview();
     }
 

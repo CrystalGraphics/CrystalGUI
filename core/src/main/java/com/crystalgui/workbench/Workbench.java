@@ -177,11 +177,10 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
      */
     public static final String PATH_STATE = DockPanelRef.PATH;
 
-    /** UNIQUE, never the shared "__content__" -- see ProjectFileTree.CONTENT_CLASS. */
-    public static final String CONTENT_CLASS = "__workbench-content__";
+    public static final String CONTENT_CLASS = "workbench-content";
 
     /** The dock, so the stylesheet can size it against the activity bar beside it. */
-    public static final String DOCK_CLASS = "__dock__";
+    public static final String DOCK_CLASS = "workbench-dock";
 
     /**
      * On every editor opened for a file, so the sheet can give it a size.
@@ -196,7 +195,7 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
      * default.css}. A bare {@code texteditor} rule would reach every editor in the engine, including the
      * ones a page deliberately gives a fixed height.</p>
      */
-    public static final String FILE_EDITOR_CLASS = "__file-editor__";
+    public static final String FILE_EDITOR_CLASS = "file-editor";
 
     /**
      * Marks an editor showing something the workspace does not contain -- a decompiled class.
@@ -205,7 +204,7 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
      * way a stylesheet cares about, and adding a second class rather than swapping the first is what
      * lets a theme leave it alone and still have it look right.</p>
      */
-    public static final String VIEWER_CLASS = "__viewer__";
+    public static final String VIEWER_CLASS = "file-viewer";
 
     /**
      * The decoration a viewer tab carries. @see #tabDecorationFor
@@ -1429,7 +1428,7 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
      * <p>A panel author states what goes <em>inside</em> their panel; that the panel itself fills the
      * dock is the dock's business and is no longer theirs to remember.</p>
      */
-    public static final String PANEL_CONTENT_CLASS = "__panel-content__";
+    public static final String PANEL_CONTENT_CLASS = "panel-content";
 
     /** What {@link #registerToolWindow} has built, so a rebuilt strip gets the same panel back. */
     private final Map<String, UIElement> toolWindowViews = new HashMap<>();

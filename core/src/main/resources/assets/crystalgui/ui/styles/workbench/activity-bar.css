@@ -1,154 +1,157 @@
-workbench .__activity-bar__ insertionmarker {
-    margin-bottom: 4px;
-}
+/* Activity bars: the columns of icons that open the workbench's panels, one along each side.
+ *
+ *   activitybar                    :state(left | right), :state(with-names) when each icon has its name under it
+ *     .activity-bar-item           a button. :checked while its panel is open, :state(panel-focused) while you're in it
+ *       ::part(pre-icon)           its icon
+ *       ::part(label)              its name
+ *       ::part(badge)              a number, or :state(dot). :state(running) while a script runs
+ *     .activity-bar-separator      between the panels of the top half and the bottom half
+ *     .activity-bar-spacer
+ *     .activity-bar-more           opens a menu of the hidden panels. :state(menu-open)
+ *     insertionmarker              where a dragged icon would land
+ *
+ * A theme sets --activity-bar-*.
+ */
 
-workbench .__activity-bar__ .__stripe-separator__ {
-    width: 24px;
-    height: 2px;
-    flex-shrink: 0;
-    margin-top: 6px;
-    margin-bottom: 10px;
-    background-color: var(--activity-bar-separator);
-}
-
-.__activity-bar__ .__stripe-spacer__ {
-    width: 100%;
-    height: 0;
-    flex-grow: 1;
-}
-
-.__activity-bar__ .__activity-item__::part(badge),
-.__activity-bar__ .__badge__ {
-    font-size: 18px;
-    color: var(--activity-bar-badge-fg);
-}
-
-.__activity-bar__ .__activity-item__::part(badge).__dot__,
-.__activity-bar__ .__badge__.__dot__ {
-    position: absolute;
-    right: -0px;
-    top: -4px;
-    width: 20px;
-    height: 20px;
-    overlay: icon("crystalgui:general/modified");
-    color: var(--activity-bar-dot-fg);
-    overlay-size: contain;
-}
-
-.__activity-bar__ .__activity-item__::part(badge).__dot__.__running__,
-.__activity-bar__ .__badge__.__dot__.__running__ {
-    color: var(--run-live-fg);
-}
-
-workbench .__activity-bar__ {
-    width: var(--activity-bar-w, 40px);
+activitybar {
+    width: var(--activity-bar-width);
     height: 100%;
     flex-shrink: 0;
     align-items: center;
     padding-top: 8px;
     background: var(--activity-bar-bg);
+    backdrop-filter: var(--activity-bar-glass);
+
+    insertionmarker {
+        margin-bottom: 4px;
+    }
+
+    /* The last icon sits 2px into the bar's bottom edge */
+    > .activity-bar-item:last-child {
+        margin-bottom: -2px;
+    }
 }
 
-/* The last icon sits 2px into the bar's bottom edge */
-workbench .__activity-bar__ > .__activity-item__:last-child {
-    margin-bottom: -2px;
-}
-
-workbench .__activity-item__ {
+.activity-bar-item,
+.activity-bar-more {
     width: 32px;
     height: 32px;
-    color: var(--activity-bar-item-fg);
     flex-shrink: 0;
     margin-bottom: 4px;
+    border-radius: var(--activity-bar-item-radius);
+    background: none;
+    color: var(--activity-bar-item-fg);
+
+    &::part(pre-icon) {
+        width: 24px;
+        height: 24px;
+        flex-shrink: 0;
+        overlay-size: contain;
+    }
+
+    &:hover {
+        background: var(--activity-bar-item-hover-bg);
+    }
+}
+
+.activity-bar-item {
     justify-content: center;
     align-items: center;
-    background: none;
-    border-radius: 4px;
+
+    &:checked {
+        background: var(--activity-bar-item-checked-bg);
+    }
+
+    &:checked:hover {
+        background: var(--activity-bar-item-hover-bg);
+    }
+
+    &:state(panel-focused),
+    &:state(panel-focused):hover {
+        background: var(--activity-bar-item-focused-bg);
+        color: var(--activity-bar-item-focused-fg);
+    }
+
+    /* ── Badges ──────────────────────────────────────────────────────── */
+
+    &::part(badge) {
+        font-size: var(--font-size-label);
+        color: var(--activity-bar-badge-fg);
+    }
+
+    &::part(badge):state(dot) {
+        position: absolute;
+        right: 0;
+        top: -4px;
+        width: 20px;
+        height: 20px;
+        overlay: icon("crystalgui:general/modified");
+        overlay-size: contain;
+        color: var(--activity-bar-dot-fg);
+    }
+
+    &::part(badge):state(running) {
+        color: var(--run-live-fg);
+    }
 }
 
-workbench .__activity-bar__ .__more__ {
-    width: 32px;
-    height: 32px;
-    flex-shrink: 0;
-    margin-bottom: 4px;
+.activity-bar-more {
     padding: 4px;
-    color: var(--activity-bar-item-fg);
-    background: none;
-    border-radius: 4px;
+    border-width: 0;
     overlay-origin: content-box;
     overlay-size: contain;
-    border-width: 0px;
+    /* Its three dots are drawn in a column */
     transform: rotate(90deg);
+
+    &::part(pre-icon) {
+        overlay-origin: content-box;
+    }
+
+    &:state(menu-open) {
+        background: var(--activity-bar-item-hover-bg);
+    }
 }
 
-workbench .__activity-bar__ .__more__::part(pre-icon),
-workbench .__activity-bar__ .__more__ .__pre-icon__ {
+.activity-bar-separator {
     width: 24px;
-    height: 24px;
+    height: 2px;
     flex-shrink: 0;
-    overlay-size: contain;
-    overlay-origin: content-box;
+    margin-top: 6px;
+    margin-bottom: 10px;
+    background: var(--activity-bar-separator);
 }
 
-workbench .__activity-bar__ .__more__:hover,
-workbench .__activity-bar__ .__more__.__menu-open__ {
-    background: var(--activity-bar-item-hover-bg);
-}
-
-workbench .__activity-bar__.__with-names__ {
-    width: auto;
-    min-width: var(--activity-bar-named-w, 88px);
-    padding-left: 4px;
-    padding-right: 4px;
-    padding-top: 4px;
-}
-
-workbench .__activity-bar__.__with-names__ .__activity-item__ {
+.activity-bar-spacer {
     width: 100%;
-    height: auto;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    padding-top: 4px;
-    padding-bottom: 4px;
-    margin-bottom: 2px;
-    gap: 2px;
-    /* Not background: a named rail button is __labelled__, which workbench dresses as an outlined control. */
-    border-width: 0px;
-    border-radius: 12px;
+    height: 0;
+    flex-grow: 1;
 }
 
-workbench .__activity-bar__.__with-names__ .__activity-item__::part(label),
-workbench .__activity-bar__.__with-names__ .__activity-item__ .__label__ {
-    font-size: 12px;
-    text-align: center;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-    color: var(--activity-bar-item-fg);
-}
+/* ── With names ──────────────────────────────────────────────────────── */
 
-workbench .__activity-item__::part(pre-icon),
-workbench .__activity-item__ .__pre-icon__ {
-    width: 24px;
-    height: 24px;
-    flex-shrink: 0;
-    overlay-size: contain;
-}
+activitybar:state(with-names) {
+    width: auto;
+    min-width: var(--activity-bar-named-width);
+    padding: 4px 4px 0;
 
-workbench .__activity-item__:hover {
-    background: var(--activity-bar-item-hover-bg);
-}
+    .activity-bar-item {
+        width: 100%;
+        height: auto;
+        flex-direction: column;
+        gap: 2px;
+        margin-bottom: 2px;
+        padding-top: 4px;
+        padding-bottom: 4px;
+        /* A name makes it :state(labelled), which has a border in a workbench */
+        border-width: 0;
+        border-radius: var(--radius-card);
 
-workbench .__activity-item__:checked {
-    background: var(--activity-bar-item-checked-bg);
-}
-
-workbench .__activity-item__:checked:hover {
-    background: var(--activity-bar-item-hover-bg);
-}
-
-workbench .__activity-item__.__panel-focused__,
-workbench .__activity-item__.__panel-focused__:hover {
-    background: var(--activity-bar-item-focused-bg);
-    color: var(--activity-bar-item-focused-fg);
+        &::part(label) {
+            color: var(--activity-bar-item-fg);
+            font-size: 12px;
+            text-align: center;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+        }
+    }
 }

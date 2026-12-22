@@ -188,7 +188,7 @@ final class FilesRenderer implements TreeRenderer<CgPath> {
         tree.find().applyMarks(template, parts, item, row.expandable());
         String name = tree.source().rowLabel(item);
         // No manual indent and no "+ "/"- " prefix any more: TreeView already writes padding-left from
-        // the depth and puts __expanded__/__collapsed__/__leaf__ on the row, so doing either here
+        // the depth and sets the row's expanded, collapsed or leaf state, so doing either here
         // indented every row TWICE and spelled the twisty in text where CSS can draw it.
         parts.label().setText(name);
 

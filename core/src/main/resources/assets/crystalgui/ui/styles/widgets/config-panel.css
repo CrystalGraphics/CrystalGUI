@@ -10,6 +10,7 @@
  *           .config-label
  *           .config-value           holds the control
  *     .config-separator
+ *   inspector                       the settings of what's chosen
  *   .config-toolbar                 settings side by side, in a toolbar
  *
  * Every control has :state(config-control), and a type of its own:
@@ -35,6 +36,12 @@
     --config-padding-y: 2px;
     /* How far each group inside another moves in */
     --config-indent: 16px;
+}
+
+inspector {
+    width: 100%;
+    height: 0;
+    flex-grow: 1;
 }
 
 configuratorpanel {

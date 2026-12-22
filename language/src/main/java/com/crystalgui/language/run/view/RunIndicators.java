@@ -47,7 +47,7 @@ import javax.annotation.Nullable;
 public final class RunIndicators {
 
     /** On the stripe button's badge while anything is live. @see #install */
-    public static final String RUNNING_BADGE_CLASS = "__running__";
+    public static final String RUNNING_BADGE_STATE = "running";
 
     private final RunSessions sessions;
     private final ViewContainerRegistry containers;
@@ -106,7 +106,7 @@ public final class RunIndicators {
 
     private void paint(boolean anyActive) {
         containers.setBadge(RunPanels.RUN_TYPE,
-                anyActive ? ViewContainerRegistry.DOT : null, RUNNING_BADGE_CLASS);
+                anyActive ? ViewContainerRegistry.DOT : null, RUNNING_BADGE_STATE);
         // THE TREE HAS TO BE TOLD. A FileDecorationProvider is pulled during bind, so a provider whose own
         // state moved and never said so is a provider that is right and invisible.
         if (decorations != null) decorations.invalidate();

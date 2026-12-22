@@ -683,7 +683,7 @@ public class SplitView extends UIElement implements MinimumSize {
      *
      * <p>A pane is not the element a caller styles. {@code addPaneInternal} makes its own
      * {@code .split-pane} wrapper and the caller's element goes <em>inside</em> it, so a rule like
-     * {@code workbench .__region-sidebar__ { min-width: 120px }} lands one level below what this was
+     * {@code workbench regionhost:state(sidebar) { min-width: 120px }} lands one level below what this was
      * asking. The wrapper declares nothing, this answered "no limit", and the clamp was exactly as absent
      * as before the CSS half was written — the code above read correct and reached the wrong element.</p>
      *

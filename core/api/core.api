@@ -6608,7 +6608,6 @@ com/crystalgui/desktop/notification/NotificationBalloons
   access public
   extends com/crystalgui/ui/dom/UIElement
   field public,static,final BALLOON_CLASS Ljava/lang/String;
-  field public,static,final LAYER_CLASS Ljava/lang/String;
   field public,static,final LINGER_SECONDS D
   field public,static,final MAX_VISIBLE I
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
@@ -6619,19 +6618,19 @@ com/crystalgui/desktop/notification/NotificationCard
   extends com/crystalgui/ui/dom/UIElement
   field public,static,final ACTIONS_CLASS Ljava/lang/String;
   field public,static,final ACTION_CLASS Ljava/lang/String;
-  field public,static,final ACTION_SECONDARY_CLASS Ljava/lang/String;
-  field public,static,final ATTRIBUTION_CLASS Ljava/lang/String;
-  field public,static,final ATTRIBUTION_DOT_CLASS Ljava/lang/String;
-  field public,static,final ATTRIBUTION_TEXT_CLASS Ljava/lang/String;
   field public,static,final CLOSE_CLASS Ljava/lang/String;
   field public,static,final DETAIL_CLASS Ljava/lang/String;
-  field public,static,final ENTRY_CLASS Ljava/lang/String;
-  field public,static,final ENTRY_HEAD_CLASS Ljava/lang/String;
-  field public,static,final HAS_ACTIONS_CLASS Ljava/lang/String;
+  field public,static,final HAS_ACTIONS_STATE Ljava/lang/String;
+  field public,static,final HEAD_CLASS Ljava/lang/String;
   field public,static,final ICON_CLASS Ljava/lang/String;
-  field public,static,final MESSAGE_CLASS Ljava/lang/String;
+  field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
+  field public,static,final SECONDARY_STATE Ljava/lang/String;
   field public,static,final SEVERITY_PREFIX Ljava/lang/String;
+  field public,static,final SOURCE_CLASS Ljava/lang/String;
+  field public,static,final SOURCE_DOT_CLASS Ljava/lang/String;
+  field public,static,final SOURCE_NAME_CLASS Ljava/lang/String;
   field public,static,final TIME_CLASS Ljava/lang/String;
+  field public,static,final TITLE_CLASS Ljava/lang/String;
   method public <init> (Lcom/crystalgui/core/notify/Notification;)V
   method public notification ()Lcom/crystalgui/core/notify/Notification;
   method public restate ()V
@@ -25798,13 +25797,12 @@ com/crystalgui/workbench/chrome/menu/MenuBarView
   access public
   extends com/crystalgui/ui/dom/UIElement
   field public,final onDidChangeOpenMenu Lcom/crystalgui/core/signal/Signal$Value;
-  field public,static,final BAR_CLASS Ljava/lang/String;
   field public,static,final BURGER_CLASS Ljava/lang/String;
-  field public,static,final COLLAPSED_CLASS Ljava/lang/String;
+  field public,static,final COLLAPSED_STATE Ljava/lang/String;
   field public,static,final MENU_BAR Lcom/crystalgui/core/data/DataKey;
   field public,static,final MNEMONIC_HIGHLIGHT Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
-  field public,static,final OPEN_CLASS Ljava/lang/String;
+  field public,static,final OPEN_STATE Ljava/lang/String;
   field public,static,final TITLE_CLASS Ljava/lang/String;
   method protected connected ()V
   method protected disconnected ()V
@@ -25824,27 +25822,11 @@ com/crystalgui/workbench/chrome/menu/MenuBarView
 com/crystalgui/workbench/chrome/notification/NotificationsView
   access public
   extends com/crystalgui/ui/dom/UIElement
-  field public,static,final ACTIONS_CLASS Ljava/lang/String;
-  field public,static,final ACTION_CLASS Ljava/lang/String;
-  field public,static,final ACTION_SECONDARY_CLASS Ljava/lang/String;
-  field public,static,final ATTRIBUTION_CLASS Ljava/lang/String;
-  field public,static,final ATTRIBUTION_DOT_CLASS Ljava/lang/String;
-  field public,static,final ATTRIBUTION_TEXT_CLASS Ljava/lang/String;
   field public,static,final CLEAR_CLASS Ljava/lang/String;
-  field public,static,final CLOSE_CLASS Ljava/lang/String;
-  field public,static,final DETAIL_CLASS Ljava/lang/String;
   field public,static,final EMPTY_CLASS Ljava/lang/String;
-  field public,static,final ENTRY_CLASS Ljava/lang/String;
-  field public,static,final ENTRY_HEAD_CLASS Ljava/lang/String;
-  field public,static,final HAS_ACTIONS_CLASS Ljava/lang/String;
   field public,static,final HEAD_CLASS Ljava/lang/String;
-  field public,static,final ICON_CLASS Ljava/lang/String;
   field public,static,final LIST_CLASS Ljava/lang/String;
-  field public,static,final MESSAGE_CLASS Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
-  field public,static,final PANEL_CLASS Ljava/lang/String;
-  field public,static,final SEVERITY_PREFIX Ljava/lang/String;
-  field public,static,final TIME_CLASS Ljava/lang/String;
   field public,static,final TITLE_CLASS Ljava/lang/String;
   method public <init> ()V
 com/crystalgui/workbench/chrome/palette/CommandPalette
@@ -25863,8 +25845,7 @@ com/crystalgui/workbench/chrome/palette/QuickPick
   field public,static,final CATEGORY_CLASS Ljava/lang/String;
   field public,static,final CONTENT_CLASS Ljava/lang/String;
   field public,static,final DESCRIPTION_CLASS Ljava/lang/String;
-  field public,static,final DISABLED_CLASS Ljava/lang/String;
-  field public,static,final EMPTY_CLASS Ljava/lang/String;
+  field public,static,final DISABLED_STATE Ljava/lang/String;
   field public,static,final FILE_ICON_CLASS Ljava/lang/String;
   field public,static,final HEADER_CLASS Ljava/lang/String;
   field public,static,final HEADER_SPACER_CLASS Ljava/lang/String;
@@ -25902,7 +25883,6 @@ com/crystalgui/workbench/chrome/preferences/NavigatorView
   access public
   extends com/crystalgui/ui/dom/UIElement
   field public,final onNavigated Lcom/crystalgui/core/signal/Signal$Value;
-  field public,static,final ARROW_CLASS Ljava/lang/String;
   field public,static,final BACK_CLASS Ljava/lang/String;
   field public,static,final DETAIL_CLASS Ljava/lang/String;
   field public,static,final FORWARD_CLASS Ljava/lang/String;
@@ -25962,9 +25942,10 @@ com/crystalgui/workbench/chrome/problems/ProblemsPanel
   field public,static,final BODY_CLASS Ljava/lang/String;
   field public,static,final CONTENT_CLASS Ljava/lang/String;
   field public,static,final COUNT_CLASS Ljava/lang/String;
+  field public,static,final DEPRECATED_STATE Ljava/lang/String;
   field public,static,final EMPTY_CLASS Ljava/lang/String;
   field public,static,final FILETYPE_PREFIX Ljava/lang/String;
-  field public,static,final FILE_CLASS Ljava/lang/String;
+  field public,static,final FILE_STATE Ljava/lang/String;
   field public,static,final FILE_TAB Ljava/lang/String;
   field public,static,final HEAD_CLASS Ljava/lang/String;
   field public,static,final ICON_CLASS Ljava/lang/String;
@@ -25972,17 +25953,15 @@ com/crystalgui/workbench/chrome/problems/ProblemsPanel
   field public,static,final LIST_CLASS Ljava/lang/String;
   field public,static,final MESSAGE_CLASS Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
-  field public,static,final PANEL_CLASS Ljava/lang/String;
   field public,static,final PROBLEMS_PANEL Lcom/crystalgui/core/data/DataKey;
   field public,static,final PROJECT_TAB Ljava/lang/String;
   field public,static,final ROW_CLASS Ljava/lang/String;
+  field public,static,final SELECTED_STATE Ljava/lang/String;
   field public,static,final SEVERITY_PREFIX Ljava/lang/String;
   field public,static,final TABS_CLASS Ljava/lang/String;
   field public,static,final TAB_CLASS Ljava/lang/String;
   field public,static,final TAB_COUNT_CLASS Ljava/lang/String;
-  field public,static,final TAB_SELECTED_CLASS Ljava/lang/String;
-  field public,static,final TAG_DEPRECATED Ljava/lang/String;
-  field public,static,final TAG_UNNECESSARY Ljava/lang/String;
+  field public,static,final UNNECESSARY_STATE Ljava/lang/String;
   field public,static,final VIEW_OPTIONS_CLASS Ljava/lang/String;
   implements com/crystalgui/core/data/DataProvider
   implements com/crystalgui/workbench/view/FocusableView
@@ -26014,7 +25993,7 @@ com/crystalgui/workbench/chrome/status/Breadcrumbs
   access public
   extends com/crystalgui/ui/dom/UIElement
   field public,final onSegmentChosen Lcom/crystalgui/core/signal/Signal$Value;
-  field public,static,final CURRENT_CLASS Ljava/lang/String;
+  field public,static,final CURRENT_STATE Ljava/lang/String;
   field public,static,final FILETYPE_PREFIX Ljava/lang/String;
   field public,static,final ICON_CLASS Ljava/lang/String;
   field public,static,final MAX_SEGMENTS I
@@ -26042,13 +26021,12 @@ com/crystalgui/workbench/chrome/status/Breadcrumbs$Crumb
 com/crystalgui/workbench/chrome/status/ProcessesPopover
   access public
   extends com/crystalgui/widget/overlay/Popover
-  field public,static,final CANCELLING_CLASS Ljava/lang/String;
+  field public,static,final CANCELLING_STATE Ljava/lang/String;
   field public,static,final CANCEL_CLASS Ljava/lang/String;
   field public,static,final DETAIL_CLASS Ljava/lang/String;
   field public,static,final HIDE_CLASS Ljava/lang/String;
   field public,static,final LABEL_CLASS Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
-  field public,static,final POPOVER_CLASS Ljava/lang/String;
   field public,static,final ROW_CLASS Ljava/lang/String;
   field public,static,final TITLE_CLASS Ljava/lang/String;
   method public <init> ()V
@@ -26058,7 +26036,6 @@ com/crystalgui/workbench/chrome/status/ProgressStatusItem
   extends com/crystalgui/ui/dom/UIElement
   field public,static,final CANCEL_CLASS Ljava/lang/String;
   field public,static,final COUNT_CLASS Ljava/lang/String;
-  field public,static,final ITEM_CLASS Ljava/lang/String;
   field public,static,final LABEL_CLASS Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   method protected connected ()V
@@ -26069,9 +26046,8 @@ com/crystalgui/workbench/chrome/status/ProgressStatusItem
 com/crystalgui/workbench/chrome/status/StatusBarView
   access public
   extends com/crystalgui/ui/dom/UIElement
-  field public,static,final BAR_CLASS Ljava/lang/String;
-  field public,static,final CLICKABLE_CLASS Ljava/lang/String;
-  field public,static,final FIRST_CLASS Ljava/lang/String;
+  field public,static,final CLICKABLE_STATE Ljava/lang/String;
+  field public,static,final FIRST_STATE Ljava/lang/String;
   field public,static,final ITEM_CLASS Ljava/lang/String;
   field public,static,final LEFT_CLASS Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
@@ -26134,7 +26110,6 @@ com/crystalgui/workbench/decoration/FileDecorations
 com/crystalgui/workbench/diff/ConflictDialog
   access public,final
   extends java/lang/Object
-  field public,static,final ACTIONS_CLASS Ljava/lang/String;
   field public,static,final CLASS Ljava/lang/String;
   field public,static,final MESSAGE_CLASS Ljava/lang/String;
   field public,static,final WHO_CLASS Ljava/lang/String;
@@ -26164,8 +26139,6 @@ com/crystalgui/workbench/diff/MergeView
   extends com/crystalgui/ui/dom/UIElement
   field public,final onChanged Lcom/crystalgui/core/signal/Signal$Action;
   field public,static,final ACTIONS_CLASS Ljava/lang/String;
-  field public,static,final CLASS Ljava/lang/String;
-  field public,static,final DIALOG_ACTIONS_CLASS Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   field public,static,final PANES_CLASS Ljava/lang/String;
   field public,static,final PANE_CLASS Ljava/lang/String;
@@ -26189,7 +26162,7 @@ com/crystalgui/workbench/dock/DockArea
   field public,final onDidChangeShownPanels Lcom/crystalgui/core/signal/Signal$Value;
   field public,final onDidClosePanel Lcom/crystalgui/core/signal/Signal$Value;
   field public,final onWillClosePanel Lcom/crystalgui/core/signal/Signal$Value;
-  field public,static,final DRAGGING_CLASS Ljava/lang/String;
+  field public,static,final DRAGGING_STATE Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   field public,static,final TAB_GHOST_CLASS Ljava/lang/String;
   implements com/crystalgui/widget/layout/MinimumSize
@@ -26294,9 +26267,9 @@ com/crystalgui/workbench/dock/DockCommands
 com/crystalgui/workbench/dock/DockGroup
   access public
   extends com/crystalgui/ui/dom/UIElement
-  field public,static,final ACTIVE_CLASS Ljava/lang/String;
+  field public,static,final ACTIVE_STATE Ljava/lang/String;
   field public,static,final BANNERED_CLASS Ljava/lang/String;
-  field public,static,final EMPTY_CLASS Ljava/lang/String;
+  field public,static,final EMPTY_STATE Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   field public,static,final OVERLAY_CLASS Ljava/lang/String;
   field public,static,final PANE_HOST_CLASS Ljava/lang/String;
@@ -26360,11 +26333,10 @@ com/crystalgui/workbench/dock/banner/DockBannerBar
   access public
   extends com/crystalgui/ui/dom/UIElement
   field public,static,final ACTION_CLASS Ljava/lang/String;
-  field public,static,final BANNER_CLASS Ljava/lang/String;
   field public,static,final MESSAGE_CLASS Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   method public <init> (Lcom/crystalgui/core/notify/Notification;)V
-  method public,static severityClass (Lcom/crystalgui/core/notify/Notification$Severity;)Ljava/lang/String;
+  method public,static severityState (Lcom/crystalgui/core/notify/Notification$Severity;)Ljava/lang/String;
 com/crystalgui/workbench/dock/banner/DockBannerProvider
   access public,abstract,interface
   extends java/lang/Object
@@ -27090,7 +27062,6 @@ com/crystalgui/workbench/region/RegionDropOverlay
   extends com/crystalgui/ui/dom/UIElement
   field public,final onDidChangeAim Lcom/crystalgui/core/signal/Signal$Value;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
-  field public,static,final OVERLAY_CLASS Ljava/lang/String;
   field public,static,final PREVIEW_CLASS Ljava/lang/String;
   method public <init> (Lcom/crystalgui/workbench/Workbench;)V
   method public clear ()V
@@ -27129,7 +27100,6 @@ com/crystalgui/workbench/region/RegionHost
   extends com/crystalgui/ui/dom/UIElement
   field public,static,final DEFAULT_SIDE_WEIGHT F
   field public,static,final HALF_CLASS Ljava/lang/String;
-  field public,static,final HOST_CLASS Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   field public,static,final SPLIT_CLASS Ljava/lang/String;
   implements com/crystalgui/widget/layout/MinimumSize
@@ -27242,20 +27212,16 @@ com/crystalgui/workbench/stripe/StripeRail
 com/crystalgui/workbench/stripe/StripeView
   access public
   extends com/crystalgui/ui/dom/UIElement
-  field public,static,final BADGE_CLASS Ljava/lang/String;
   field public,static,final BADGE_PART Ljava/lang/String;
-  field public,static,final BAR_CLASS Ljava/lang/String;
   field public,static,final BUTTON_TYPE Lcom/crystalgui/core/data/DataKey;
   field public,static,final COMMAND_PREFIX Ljava/lang/String;
-  field public,static,final DOT_CLASS Ljava/lang/String;
+  field public,static,final DOT_STATE Ljava/lang/String;
   field public,static,final ITEM_CLASS Ljava/lang/String;
-  field public,static,final LEFT_CLASS Ljava/lang/String;
   field public,static,final MORE_CLASS Ljava/lang/String;
-  field public,static,final MORE_OPEN_CLASS Ljava/lang/String;
+  field public,static,final MORE_OPEN_STATE Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
-  field public,static,final NAMES_CLASS Ljava/lang/String;
-  field public,static,final PANEL_FOCUSED_CLASS Ljava/lang/String;
-  field public,static,final RIGHT_CLASS Ljava/lang/String;
+  field public,static,final NAMES_STATE Ljava/lang/String;
+  field public,static,final PANEL_FOCUSED_STATE Ljava/lang/String;
   field public,static,final SEPARATOR_CLASS Ljava/lang/String;
   field public,static,final SPACER_CLASS Ljava/lang/String;
   method public <init> (Lcom/crystalgui/workbench/Workbench;Lcom/crystalgui/workbench/stripe/StripeRail;)V
@@ -27474,7 +27440,6 @@ com/crystalgui/workbench/view/ViewContainer
   access public
   extends com/crystalgui/ui/dom/UIElement
   field public,final onHideRequested Lcom/crystalgui/core/signal/Signal$Action;
-  field public,static,final CONTAINER_CLASS Ljava/lang/String;
   field public,static,final CONTENT_CLASS Ljava/lang/String;
   field public,static,final HEADER_CLASS Ljava/lang/String;
   field public,static,final HIDE_CLASS Ljava/lang/String;
@@ -27482,7 +27447,6 @@ com/crystalgui/workbench/view/ViewContainer
   field public,static,final KEY Lcom/crystalgui/core/data/DataKey;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   field public,static,final OPTIONS_CLASS Ljava/lang/String;
-  field public,static,final PANEL_HEADER_CLASS Ljava/lang/String;
   field public,static,final TITLE_ACTIONS_CLASS Ljava/lang/String;
   field public,static,final TITLE_CLASS Ljava/lang/String;
   field public,static,final TITLE_TRAILING_CLASS Ljava/lang/String;
@@ -27509,7 +27473,7 @@ com/crystalgui/workbench/view/ViewContainerRegistry
   method public addView (Ljava/lang/String;Lcom/crystalgui/workbench/view/ViewContainerRegistry$ViewEntry;)Lcom/crystalgui/workbench/view/ViewContainerRegistry;
   method public addView (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/function/Supplier;)Lcom/crystalgui/workbench/view/ViewContainerRegistry;
   method public badgeOf (Ljava/lang/String;)Ljava/lang/String;
-  method public badgeStyleOf (Ljava/lang/String;)Ljava/lang/String;
+  method public badgeStateOf (Ljava/lang/String;)Ljava/lang/String;
   method public hasViews (Ljava/lang/String;)Z
   method public setBadge (Ljava/lang/String;Ljava/lang/String;)V
   method public setBadge (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V

@@ -1,206 +1,198 @@
+/* Problems: every error and warning in a project, under the file it's in.
+ *
+ *   problemspanel
+ *     .problems-tabs                the header's two scopes, one file and the whole project
+ *       .problems-tab               looks like a tab: widgets/tabs.css. :state(selected)
+ *         .problems-tab-count
+ *     .find-bar
+ *     .problems-body
+ *       .problems-toolbar
+ *         .problems-view-options    chooses what's listed
+ *       .problems-content
+ *         .problems-list            a treeview
+ *           .problem                a tree row: widgets/tree.css. :state(file), :state(deprecated), :state(unnecessary)
+ *             .problem-icon         .severity-info, .severity-warning or .severity-error, or the file's icon
+ *             .problem-message
+ *             .problem-line         a problem's line, or a file's folder
+ *             .problem-count
+ *         .problems-empty
+ *
+ * A theme sets --problems-*.
+ */
+
 problemspanel {
     flex-grow: 1;
     background: var(--problems-bg);
+
+    > .find-bar {
+        flex-shrink: 0;
+    }
 }
 
-problemspanel .__problems-body__ {
+.problems-body {
+    flex: 1;
     flex-direction: row;
-    flex-grow: 1;
-    flex-basis: 0;
 }
 
-.__problem-tabs__ {
+.problems-content {
+    flex: 1;
+}
+
+/* ── Tabs ────────────────────────────────────────────────────────────── */
+
+.problems-tabs {
     flex-direction: row;
     flex-shrink: 0;
     align-items: center;
+    gap: 8px;
     padding-left: 12px;
-    padding-top: 0px;
-    padding-bottom: 0px;
-    gap: 8px;
 }
 
-.__problem-tab__ {
-    font-size: 14px;
+.problems-tab {
     gap: 8px;
-    cursor: pointer;
+    font-size: var(--font-size-caption);
+
+    &:state(selected) .problems-tab-count {
+        color: var(--problems-tab-active-count-fg);
+    }
 }
 
-.__problem-tab__ .__tab-count__ {
-    font-size: 14px;
-    color: var(--problems-tab-count-fg);
+.problems-tab-count {
     flex-shrink: 0;
+    color: var(--problems-tab-count-fg);
+    font-size: var(--font-size-caption);
 }
 
-.__problem-tab__.__selected__ .__tab-count__ {
-    color: var(--problems-tab-active-count-fg);
-}
+/* ── View options ────────────────────────────────────────────────────── */
 
-problemspanel .__problems-head__ {
+.problems-toolbar {
     width: 48px;
     flex-shrink: 0;
     align-items: center;
-    padding-top: 8px;
     gap: 12px;
+    padding-top: 8px;
 }
 
-problemspanel .__view-options__ {
+.problems-view-options {
     width: 24px;
     height: 24px;
-    min-height: 0px;
-    padding: 0px;
+    min-height: 0;
     flex-shrink: 0;
-    cursor: pointer;
-    background: none;
-    background-color: transparent;
+    padding: 0;
     overlay: icon("crystalgui:general/show");
     color: var(--problems-options-fg);
+    cursor: pointer;
+
+    &,
+    &:hover,
+    &:active {
+        background: none;
+    }
+
+    &:hover,
+    &:active {
+        color: var(--problems-options-hover-fg);
+    }
+
+    &::part(dropdown-gutter) {
+        left: 0;
+        top: 0;
+        width: 26px;
+        height: 26px;
+    }
 }
 
-problemspanel .__view-options__:hover,
-problemspanel .__view-options__:active {
-    background: none;
-    background-color: transparent;
-    color: var(--problems-options-hover-fg);
+/* ── The list ────────────────────────────────────────────────────────── */
+
+.problems-list,
+.problems-empty {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
 }
 
-problemspanel .__view-options__::part(dropdown-gutter) {
-    left: 0px;
-    top: 0px;
-    width: 26px;
-    height: 26px;
-}
-
-problemspanel .__problem-list__ {
+.problems-list {
+    height: 100%;
     padding-top: 8px;
 }
 
-problemspanel .__problems-body__ > .__content__ {
-    flex-grow: 1;
-    flex-basis: 0;
-}
-
-problemspanel .__problem-list__ {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 100%;
-    height: 100%;
-}
-
-problemspanel .__problems-empty__ {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 100%;
+.problems-empty {
     padding: 16px;
     color: var(--problems-empty-fg);
 }
 
-problemspanel .__problem__ {
+.problem {
+    width: 100%;
     flex-direction: row;
     align-items: center;
-    width: 100%;
     gap: 12px;
     padding-left: 16px;
     padding-right: 16px;
+
+    &:hover {
+        background: var(--list-hover-bg);
+    }
+
+    &:state(selected) {
+        background: var(--list-selected-inactive-bg);
+    }
+
+    problemspanel:focus-within &:state(selected) {
+        background: var(--list-selected-bg);
+    }
+
+    &:state(deprecated) .problem-message {
+        text-decoration-line: line-through;
+    }
 }
 
-problemspanel .__problem__:hover {
-    background: var(--list-hover-bg);
-}
-
-problemspanel .__problem__:state(selected),
-problemspanel .__problem__:state(selected):hover {
-    background: var(--list-selected-inactive-bg);
-}
-
-problemspanel:focus-within .__problem__:state(selected),
-problemspanel:focus-within .__problem__:state(selected):hover {
-    background: var(--list-selected-bg);
-}
-
-problemspanel .__problem__ .__severity__ {
+.problem-icon {
     width: 18px;
     height: 18px;
     flex-shrink: 0;
     overlay-size: contain;
+
+    &.severity-info {
+        overlay: icon("crystalgui:general/informationDialog");
+        color: var(--problems-info-fg);
+    }
+
+    &.severity-warning {
+        overlay: icon("crystalgui:general/warningDialog");
+        color: var(--problems-warning-fg);
+    }
+
+    &.severity-error {
+        overlay: icon("crystalgui:general/statusError");
+        color: var(--problems-error-fg);
+    }
 }
 
-problemspanel .__problem__ .__severity__.severity-info {
-    overlay: icon("crystalgui:general/informationDialog");
-    color: var(--problems-info-fg);
-}
-
-problemspanel .__problem__ .__severity__.severity-warning {
-    overlay: icon("crystalgui:general/warningDialog");
-    color: var(--problems-warning-fg);
-}
-
-problemspanel .__problem__ .__severity__.severity-error {
-    overlay: icon("crystalgui:general/statusError");
-    color: var(--problems-error-fg);
-}
-
-problemspanel .__problem__ .__message__ {
-    font-size: 14px;
-    color: var(--problems-message-fg);
-    flex-grow: 0;
+.problem-message {
+    min-width: 0;
     flex-shrink: 1;
-    min-width: 0px;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-problemspanel treeview:state(horizontal-scroll) .__problem__ .__message__ {
-    flex-shrink: 0;
-}
-
-problemspanel .__problem__ .__line__ {
-    font-size: 14px;
-    color: var(--problems-line-fg);
-    flex-shrink: 0;
-}
-
-.__problem__.tag-deprecated .__message__ {
-    text-decoration-line: line-through;
-}
-
-problemspanel .__problem__.__problem-file__ .__message__ {
     color: var(--problems-message-fg);
+    font-size: var(--font-size-caption);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+
+    /* Scrolls to the end of a long message, so it isn't cut short */
+    treeview:state(horizontal-scroll) & {
+        flex-shrink: 0;
+    }
 }
 
-problemspanel .__problem__ .__line__ {
-    font-size: 14px;
-    color: var(--problems-tree-line-fg);
+.problem-line {
     flex-shrink: 0;
     margin-left: -6px;
+    color: var(--problems-line-fg);
+    font-size: var(--font-size-caption);
 }
 
-problemspanel .__problem__ .__problem-count__ {
-    font-size: 14px;
-    color: var(--problems-count-fg);
+.problem-count {
     flex-shrink: 0;
     padding-left: 12px;
-}
-
-problemspanel .__problem__ .tree-twisty {
-    width: 24px;
-    height: 24px;
-    flex-shrink: 0;
-}
-
-problemspanel .__problem__:state(collapsed) .tree-twisty {
-    overlay: shape("chevron-right");
-}
-
-problemspanel .__problem__:state(expanded) .tree-twisty {
-    overlay: shape("chevron-down");
-}
-
-problemspanel .__problem__:state(leaf) .tree-twisty {
-    overlay: none;
-}
-
-problemspanel > .find-bar {
-    flex-shrink: 0;
+    color: var(--problems-count-fg);
+    font-size: var(--font-size-caption);
 }

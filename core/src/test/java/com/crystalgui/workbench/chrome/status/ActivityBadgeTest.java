@@ -30,17 +30,17 @@ public class ActivityBadgeTest {
         registry.setBadge("problems", "3");
 
         assertEquals("3", registry.badgeOf("problems"));
-        assertNull(registry.badgeStyleOf("problems"));
+        assertNull(registry.badgeStateOf("problems"));
     }
 
     /** A styled badge keeps both, which is what lets the rail colour one container and not the rest. */
     @Test
     public void aStyledBadgeKeepsItsClass() {
         ViewContainerRegistry registry = new ViewContainerRegistry();
-        registry.setBadge("run", ViewContainerRegistry.DOT, "__running__");
+        registry.setBadge("run", ViewContainerRegistry.DOT, "running");
 
         assertEquals(ViewContainerRegistry.DOT, registry.badgeOf("run"));
-        assertEquals("__running__", registry.badgeStyleOf("run"));
+        assertEquals("running", registry.badgeStateOf("run"));
     }
 
     /**
@@ -52,8 +52,8 @@ public class ActivityBadgeTest {
         ViewContainerRegistry registry = new ViewContainerRegistry();
         List<String> seen = record(registry);
 
-        registry.setBadge("run", ViewContainerRegistry.DOT, "__running__");
-        registry.setBadge("run", ViewContainerRegistry.DOT, "__running__");
+        registry.setBadge("run", ViewContainerRegistry.DOT, "running");
+        registry.setBadge("run", ViewContainerRegistry.DOT, "running");
 
         assertEquals(1, seen.size());
     }
@@ -69,13 +69,13 @@ public class ActivityBadgeTest {
     @Test
     public void aChangeOfStyleAloneIsStillAChange() {
         ViewContainerRegistry registry = new ViewContainerRegistry();
-        registry.setBadge("run", ViewContainerRegistry.DOT, "__running__");
+        registry.setBadge("run", ViewContainerRegistry.DOT, "running");
         List<String> seen = record(registry);
 
-        registry.setBadge("run", ViewContainerRegistry.DOT, "__attention__");
+        registry.setBadge("run", ViewContainerRegistry.DOT, "attention");
 
         assertEquals("the rail has to be told", 1, seen.size());
-        assertEquals("__attention__", registry.badgeStyleOf("run"));
+        assertEquals("attention", registry.badgeStateOf("run"));
     }
 
     /**
@@ -87,21 +87,21 @@ public class ActivityBadgeTest {
     @Test
     public void clearingDropsTheStyleAsWell() {
         ViewContainerRegistry registry = new ViewContainerRegistry();
-        registry.setBadge("run", ViewContainerRegistry.DOT, "__running__");
+        registry.setBadge("run", ViewContainerRegistry.DOT, "running");
         registry.setBadge("run", null);
 
         assertNull(registry.badgeOf("run"));
-        assertNull("a cleared badge must not keep its class", registry.badgeStyleOf("run"));
+        assertNull("a cleared badge must not keep its state", registry.badgeStateOf("run"));
     }
 
     /** An empty string clears, exactly as null does — a caller computing a count should not have to check. */
     @Test
     public void anEmptyBadgeClears() {
         ViewContainerRegistry registry = new ViewContainerRegistry();
-        registry.setBadge("run", ViewContainerRegistry.DOT, "__running__");
-        registry.setBadge("run", "", "__running__");
+        registry.setBadge("run", ViewContainerRegistry.DOT, "running");
+        registry.setBadge("run", "", "running");
 
         assertNull(registry.badgeOf("run"));
-        assertNull(registry.badgeStyleOf("run"));
+        assertNull(registry.badgeStateOf("run"));
     }
 }

@@ -1,95 +1,21 @@
-:root {
-    --panel-header-h: 44px;
-
-    --tool-window-min-h: 120px;
-}
-
-.__region-host__ {
-    flex-grow: 1;
-    overflow: hidden;
-}
-
-.__region-host__ {
-    width: 100%;
-    height: 0;
-}
-
-workbench button:state(labelled),
-workbench dropdown {
-    border-width: 2px;
-    border-style: solid;
-    border-color: var(--button-border);
-    padding-left: 12px;
-    padding-right: 12px;
-}
-
-/* A form's dropdown keeps its field's colour */
-workbench button:state(labelled),
-workbench dropdown:not(:state(config-control) dropdown) {
-    background: #00000000;
-}
-
-workbench button:state(labelled):hover,
-workbench dropdown:not(:state(config-control) dropdown):hover {
-    background: var(--workbench-control-hover-bg);
-}
-
-workbench button:state(labelled):active,
-workbench dropdown:not(:state(config-control) dropdown):active {
-    background: var(--workbench-control-pressed-bg);
-}
-
-workbench button:state(labelled):disabled,
-workbench dropdown:not(:state(config-control) dropdown):disabled {
-    background: #00000000;
-}
-
-workbench .config-toolbar :state(config-control) button:state(labelled),
-workbench .config-toolbar :state(config-control) dropdown {
-    background: #00000000;
-    border-width: 2px;
-    border-style: solid;
-    border-color: var(--button-border);
-    padding-left: 12px;
-    padding-right: 12px;
-}
-
-workbench .config-toolbar :state(config-control) button:state(labelled):hover,
-workbench .config-toolbar :state(config-control) dropdown:hover {
-    background: var(--workbench-control-hover-bg);
-}
-
-workbench .config-toolbar :state(config-control) button:state(labelled):active,
-workbench .config-toolbar :state(config-control) dropdown:active {
-    background: var(--workbench-control-pressed-bg);
-}
-
-workbench checkbox::part(mark) {
-    background: #00000000;
-    border-width: 2px;
-    border-style: solid;
-    border-color: var(--button-border);
-    border-radius: var(--radius-control);
-}
-
-workbench checkbox:checked::part(mark) {
-    background: #00000000;
-    color: var(--checkbox-checked-fg);
-    overlay: shape("checkmark");
-}
-
-workbench checkbox:hover::part(mark) {
-    background: var(--workbench-control-hover-bg);
-}
-
-workbench checkbox:active::part(mark) {
-    background: var(--workbench-control-pressed-bg);
-}
-
-workbench checkbox:disabled::part(mark) {
-    background: #00000000;
-    border-color: var(--button-border);
-}
+/* The workbench: an app with panels around an editor, such as the Crystal Editor.
+ *
+ *   workbench
+ *     .workbench-content                  a row: the activity bar, the regions, the other activity bar
+ *       activitybar                       activity-bar.css
+ *       .workbench-regions
+ *         .workbench-split                the editor and side panels above, the bottom panel below
+ *           .workbench-centre             left panel, editor, right panel
+ *             regionhost                  :state(sidebar | auxiliary | panel). Holds the panels on one side
+ *               .region-split             when both halves are open
+ *               .region-half              :state(primary | secondary)
+ *             .workbench-dock             the tabs: dock.css
+ *     regiondropoverlay                   while a panel is dragged
+ *       .region-drop-preview              where it would land
+ *
+ * Buttons and dropdowns in a workbench are outlines, so the panels stay calm.
+ * A theme sets --workbench-*, --region-drop-* and --panel-gap.
+ */
 
 workbench {
     width: 100%;
@@ -97,69 +23,127 @@ workbench {
     flex-basis: 0;
 }
 
-workbench .__workbench-content__ {
+.workbench-content {
     width: 100%;
     flex-grow: 1;
     flex-basis: 0;
     flex-direction: row;
-
     background: var(--workbench-bg);
 }
 
-workbench .__region-sidebar__, workbench .__region-auxiliary__ {
-    min-width: 48px;
+.workbench-regions {
+    width: 0;
+    height: 100%;
+    flex-grow: 1;
 }
 
-workbench .__region-panel__ {
-    min-height: 48px;
+.workbench-split,
+.workbench-centre,
+.workbench-dock,
+.region-split,
+.region-half,
+regionhost {
+    width: 100%;
+    height: 0;
+    flex-grow: 1;
 }
 
-workbench .__dock__ {
+.workbench-dock {
     min-width: 240px;
 }
 
-workbench splitview > .split-divider {
-    width: var(--panel-gap);
-    background: none;
+/* ── Regions ─────────────────────────────────────────────────────────── */
+
+regionhost {
+    overflow: hidden;
+
+    &:state(sidebar),
+    &:state(auxiliary) {
+        min-width: 48px;
+    }
+
+    &:state(panel) {
+        min-height: 48px;
+    }
 }
 
-workbench splitview > .split-divider:hover,
-workbench splitview > .split-divider:active,
-workbench splitview:state(vertical) > .split-divider:hover,
-workbench splitview:state(vertical) > .split-divider:active {
-    background: none;
+.region-half {
+    min-width: 0;
+    min-height: var(--panel-min-height);
 }
 
-workbench splitview:state(vertical) > .split-divider {
-    width: auto;
-    height: var(--panel-gap);
+/* The gap between two panels is what you drag to resize them */
+workbench splitview {
+    > .split-divider,
+    > .split-divider:hover,
+    > .split-divider:active {
+        width: var(--panel-gap);
+        background: none;
+    }
+
+    &:state(vertical) > .split-divider {
+        width: auto;
+        height: var(--panel-gap);
+    }
 }
 
-:root {
-    --activity-bar-w: 40px;
-    --activity-bar-named-w: 88px;
+.region-drop-preview {
+    outline: var(--border-width) solid var(--region-drop-border);
+    background: var(--region-drop-bg);
 }
 
-workbench .__dock__ {
-    flex-grow: 1;
-    width: 100%;
-    height: 0;
-}
+/* ── Controls ────────────────────────────────────────────────────────── */
 
-workbench .__workbench-regions__ {
-    flex-grow: 1;
-    width: 0;
-    height: 100%;
-}
+workbench {
+    button:state(labelled),
+    dropdown {
+        padding-left: 12px;
+        padding-right: 12px;
+        border: var(--border-width) solid var(--button-border);
+    }
 
-.__workbench-split__ {
-    flex-grow: 1;
-    width: 100%;
-    height: 0;
-}
+    /* A dropdown in a form keeps its field's colour, unless the form is a toolbar */
+    button:state(labelled),
+    dropdown:not(:state(config-control) dropdown),
+    .config-toolbar dropdown {
+        background: transparent;
 
-.__workbench-centre__ {
-    flex-grow: 1;
-    width: 100%;
-    height: 0;
+        &:hover {
+            background: var(--workbench-control-hover-bg);
+        }
+
+        &:active {
+            background: var(--workbench-control-pressed-bg);
+        }
+
+        &:disabled {
+            background: transparent;
+        }
+    }
+
+    checkbox {
+        &::part(mark) {
+            border: var(--border-width) solid var(--button-border);
+            border-radius: var(--radius-control);
+            background: transparent;
+        }
+
+        &:checked::part(mark) {
+            overlay: shape("checkmark");
+            color: var(--checkbox-checked-fg);
+        }
+
+        &:hover::part(mark) {
+            background: var(--workbench-control-hover-bg);
+        }
+
+        &:active::part(mark) {
+            background: var(--workbench-control-pressed-bg);
+        }
+
+        &:disabled::part(mark) {
+            border-color: var(--button-border);
+            background: transparent;
+        }
+    }
 }

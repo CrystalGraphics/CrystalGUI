@@ -80,11 +80,10 @@ public class MenuBarView extends UIElement {
     public static final DataKey<MenuBarView> MENU_BAR =
             DataKey.create("menuBar.new", MenuBarView.class);
 
-    public static final String BAR_CLASS = "__menu-bar__";
-    public static final String TITLE_CLASS = "__menu-title__";
+    public static final String TITLE_CLASS = "menu-bar-title";
 
     /** On the title whose menu is open. A class rather than {@code :active}, which means "pressed". */
-    public static final String OPEN_CLASS = "__open__";
+    public static final String OPEN_STATE = "open";
 
     /** The highlight name {@code ::highlight(mnemonic)} styles. @see com.crystalgui.ui.text.HighlightRegistry */
     public static final String MNEMONIC_HIGHLIGHT = "mnemonic";
@@ -108,7 +107,6 @@ public class MenuBarView extends UIElement {
         super(NAME);
         this.registry = registry;
         this.registry.contribute(MenuBarView.class, MainMenuCommands::register);
-        addClass(BAR_CLASS);
         buildBurger();
         // NOT markAsInternal(). Whether this part is internal to its host is the host's decision -- the
         // workbench adds it with addInternalChild -- and stamping it here RECURSES over a subtree whose
@@ -204,7 +202,7 @@ public class MenuBarView extends UIElement {
         openTitle = null;
         MenuBuilder.discard(live);
         if (closing == null) return;
-        closing.removeClass(OPEN_CLASS);
+        closing.setState(OPEN_STATE, false);
         onDidChangeOpenMenu.emit(null);
     }
 
@@ -253,7 +251,7 @@ public class MenuBarView extends UIElement {
         // THE NARROW ONE: this is a SWITCH, and a switch must not undo the reveal it is switching inside.
         closeMenu();
         openTitle = title;
-        title.addClass(OPEN_CLASS);
+        title.setState(OPEN_STATE, true);
         live.addAll(MenuBuilder.present(menu, this, window));
         menu.onClosed.connect(() -> {
             // Guarded on this still being the open one: close() detaches by calling hide(), which fires
@@ -283,10 +281,10 @@ public class MenuBarView extends UIElement {
     // ── The burger ──────────────────────────────────────────────────────────────────────────────
 
     /** On the single button that replaces the titles when the bar is collapsed. */
-    public static final String BURGER_CLASS = "__burger__";
+    public static final String BURGER_CLASS = "menu-bar-burger";
 
     /** On the bar itself while collapsed, so a theme can restyle the whole row at once. */
-    public static final String COLLAPSED_CLASS = "__collapsed__";
+    public static final String COLLAPSED_STATE = "collapsed";
 
     private final UIElement burger = new UIElement();
 
@@ -392,8 +390,7 @@ public class MenuBarView extends UIElement {
         this.collapsed = value;
         // A REAL EXPANSION ENDS A REVEAL, since there is nothing left to reveal into.
         if (!value) revealed = false;
-        if (value) addClass(COLLAPSED_CLASS);
-        else removeClass(COLLAPSED_CLASS);
+        setState(COLLAPSED_STATE, value);
         applyVisibility();
         if (changed && value) close();
     }

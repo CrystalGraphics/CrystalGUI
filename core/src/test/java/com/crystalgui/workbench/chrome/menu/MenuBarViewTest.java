@@ -247,9 +247,9 @@ public class MenuBarViewTest extends UiDocumentTestBase {
     @Test
     public void theOpenTitleCarriesItsClassAndGivesItUp() {
         press(titleAt(0));
-        assertTrue(titleAt(0).hasClass(MenuBarView.OPEN_CLASS));
+        assertTrue(titleAt(0).hasState(MenuBarView.OPEN_STATE));
         press(titleAt(0));
-        assertFalse(titleAt(0).hasClass(MenuBarView.OPEN_CLASS));
+        assertFalse(titleAt(0).hasState(MenuBarView.OPEN_STATE));
     }
 
     @Test
@@ -504,7 +504,7 @@ public class MenuBarViewTest extends UiDocumentTestBase {
         frame();
         assertTrue(bar.isCollapsed());
         assertTrue("the bar says so, so a theme can restyle the whole row",
-                bar.hasClass(MenuBarView.COLLAPSED_CLASS));
+                bar.hasState(MenuBarView.COLLAPSED_STATE));
         assertEquals("a collapsed title takes no space", 0f,
                 widthOf(titleAt(1)), 0.01f);
     }

@@ -53,12 +53,12 @@ public final class NewDocumentPrompt {
      */
     public static final float ROW_HEIGHT = 16f;
 
-    public static final String PROMPT_CLASS = "__new-class__";
-    public static final String NAME_ROW_CLASS = "__new-class-name__";
-    public static final String DIVIDER_CLASS = "__new-class-divider__";
-    public static final String KINDS_CLASS = "__new-class-kinds__";
-    public static final String ROW_CLASS = "__new-class-kind__";
-    public static final String LABEL_CLASS = "__new-class-label__";
+    public static final String PROMPT_CLASS = "new-file";
+    public static final String NAME_ROW_CLASS = "new-file-name";
+    public static final String DIVIDER_CLASS = "new-file-divider";
+    public static final String KINDS_CLASS = "new-file-kinds";
+    public static final String ROW_CLASS = "new-file-kind";
+    public static final String LABEL_CLASS = "new-file-kind-label";
 
     private NewDocumentPrompt() {
     }

@@ -1,56 +1,72 @@
+/* The project's files, as a tree.
+ *
+ *   projectfiletree
+ *     .project-tree-content
+ *       .project-tree               a treeview
+ *         .project-tree-row         a tree row: widgets/tree.css. .decoration-* for a file's state: decorations.css
+ *           .project-tree-icon      .noderole-* for a folder with a job in the project
+ *           text                    its name
+ *           .project-tree-editor    in place of the name while it's renamed. :state(conflict) if the name is taken
+ *           .project-tree-badge     a letter for the file's state, such as M
+ *
+ * A theme sets --tree-*.
+ */
+
 projectfiletree {
     flex-grow: 1;
-    background: var(--tree-bg, #00000000);
     padding: 8px;
-
+    background: var(--tree-bg);
     color: var(--tree-fg);
 }
 
-projectfiletree .__tree-content__ {
+.project-tree-content,
+.project-tree {
     width: 100%;
     flex-grow: 1;
     flex-basis: 0;
 }
 
-projectfiletree .__project-tree__ {
+.project-tree-row {
     width: 100%;
-    flex-grow: 1;
-    flex-basis: 0;
-    font-size: 14px;
-}
-
-projectfiletree .__project-row__ {
+    min-width: 0;
+    height: 40px;
     flex-direction: row;
     align-items: center;
-    height: 40px;
-
     padding-right: 8px;
+
+    text {
+        min-width: 0;
+        flex-shrink: 1;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    /* No :hover beside it: two filled rows would look like two chosen files */
+    &:state(selected) {
+        background: var(--tree-selected-inactive-bg);
+        color: var(--tree-selected-inactive-fg);
+    }
+
+    treeview:focus-within &:state(selected) {
+        background: var(--tree-selected-bg);
+        color: var(--tree-selected-fg);
+    }
+
+    &:state(editing) .project-tree-badge {
+        display: none;
+    }
+
+    /* Rows are as wide as their names, and the tree scrolls to the end of them */
+    treeview:state(horizontal-scroll) & {
+        min-width: 100%;
+
+        text {
+            flex-shrink: 0;
+        }
+    }
 }
 
-projectfiletree .__project-row__ .tree-twisty {
-    width: 24px;
-    height: 24px;
-    flex-shrink: 0;
-    color: var(--tree-twisty-fg);
-}
-
-projectfiletree .__project-row__ .tree-twisty:hover {
-    color: var(--tree-twisty-hover-fg);
-}
-
-projectfiletree .__project-row__:state(collapsed) .tree-twisty {
-    overlay: shape("chevron-right");
-}
-
-projectfiletree .__project-row__:state(expanded) .tree-twisty {
-    overlay: shape("chevron-down");
-}
-
-projectfiletree .__project-row__:state(leaf) .tree-twisty {
-    overlay: none;
-}
-
-projectfiletree .__project-row__ .__pre-icon__ {
+.project-tree-icon {
     width: 24px;
     height: 24px;
     flex-shrink: 0;
@@ -58,82 +74,49 @@ projectfiletree .__project-row__ .__pre-icon__ {
     overlay-size: contain;
 }
 
-projectfiletree .__project-row__ text {
-    flex-shrink: 1;
-    min-width: 0px;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+/* In breadcrumbs too */
+.noderole-module {
+    overlay: icon("crystalgui:nodes/java/module");
 }
 
-projectfiletree .__project-row__ {
-    width: 100%;
-    min-width: 0px;
-
-    border-radius: var(--radius-control);
+.noderole-source-root {
+    overlay: icon("crystalgui:nodes/java/sourceRoot");
 }
 
-projectfiletree treeview:state(horizontal-scroll) .__project-row__ text {
+.noderole-package {
+    overlay: icon("crystalgui:nodes/java/package");
+}
+
+.project-tree-badge {
     flex-shrink: 0;
-}
-
-projectfiletree treeview:state(horizontal-scroll) .__project-row__ {
-    min-width: 100%;
-}
-
-projectfiletree treeview:state(horizontal-scroll) .__project-row__ .__badge__ {
-    margin-left: 8px;
-}
-
-projectfiletree .__project-row__ .__badge__ {
     margin-left: auto;
-    flex-shrink: 0;
     padding-left: 8px;
+
+    treeview:state(horizontal-scroll) & {
+        margin-left: 8px;
+    }
 }
 
-/* No :hover beside selection, deliberately: two filled rows read as two selections. */
-projectfiletree .__project-row__:state(selected) {
-    background-color: var(--tree-selected-inactive-bg);
-    color: var(--tree-selected-inactive-fg);
+.project-tree-editor {
+    min-width: 0;
+    height: 32px;
+    flex-grow: 1;
+    flex-shrink: 1;
+    padding-left: 4px;
+    padding-right: 4px;
+    border: var(--border-width) solid var(--tree-editor-border);
+    border-radius: 4px;
+    background: var(--tree-editor-bg);
+    font-size: var(--font-size-body);
+
+    &:state(conflict) {
+        border-color: var(--field-conflict-border);
+    }
 }
 
-/* Brighter while the tree has the focus. */
-projectfiletree treeview:focus-within .__project-row__:state(selected) {
-    background-color: var(--tree-selected-bg);
-    color: var(--tree-selected-fg);
-}
-
-projectfiletree .__project-row__.decoration-error text,
+/* A file with an error, in the tree and in its tab */
+.project-tree-row.decoration-error text,
 tab.decoration-error {
     text-decoration-line: underline;
     text-decoration-color: var(--decoration-error);
-}
-
-.noderole-module      { overlay: icon("crystalgui:nodes/java/module"); }
-
-.noderole-source-root { overlay: icon("crystalgui:nodes/java/sourceRoot"); }
-
-.noderole-package     { overlay: icon("crystalgui:nodes/java/package"); }
-
-projectfiletree .__row-editor__ {
-    flex-grow: 1;
-    flex-shrink: 1;
-    min-width: 0px;
-    height: 32px;
-    padding-left: 4px;
-    padding-right: 4px;
-    margin-left: 0px;
-    font-size: 20px;
-    background-color: var(--tree-editor-bg);
-    border-width: 2px;
-    border-style: solid;
-    border-color: var(--tree-editor-border);
-    border-radius: 4px;
-}
-
-projectfiletree .__row-editor__:state(conflict) {
-    border-color: var(--field-conflict-border);
-}
-
-projectfiletree .__project-row__:state(editing) .__badge__ {
-    display: none;
 }

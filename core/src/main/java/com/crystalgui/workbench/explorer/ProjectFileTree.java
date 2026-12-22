@@ -111,16 +111,13 @@ public class ProjectFileTree extends UIElement
     // editor sharing the window. The explorer's chords (Mod+N, F5, Mod+P, Alt+Shift+S) are the opposite
     // case and are declared on the commands.
 
-    /** UNIQUE, never the shared "__content__". CanvasView uses that name for its transformed world
-     * plane, so any descendant rule naming it also styles every graph plane below -- and a flex rule on
-     * an absolutely positioned plane is what put layoutAbsoluteChildren in a hung thread dump. */
-    public static final String CONTENT_CLASS = "__tree-content__";
-    public static final String TREE_CLASS = "__project-tree__";
-    public static final String ROW_CLASS = "__project-row__";
-    /** The file-type icon slot. {@code __pre-icon__} is the engine's established name for this. */
-    public static final String ICON_CLASS = "__pre-icon__";
+    public static final String CONTENT_CLASS = "project-tree-content";
+    public static final String TREE_CLASS = "project-tree";
+    public static final String ROW_CLASS = "project-tree-row";
+    /** The file-type icon slot. */
+    public static final String ICON_CLASS = "project-tree-icon";
     /** The decoration letter at the row's trailing edge. */
-    public static final String BADGE_CLASS = "__badge__";
+    public static final String BADGE_CLASS = "project-tree-badge";
 
     /** Class prefixes the row swaps per bind; see {@link #swapPrefixedClass}. */
     static final String FILETYPE_PREFIX = "filetype-";
@@ -676,7 +673,7 @@ public class ProjectFileTree extends UIElement
     // What stays here is what a FILE adds: the sibling rule, and the placeholder a new entry is named in.
 
     /** On the row's inline input, hidden unless that row is being edited. */
-    public static final String EDITOR_CLASS = "__row-editor__";
+    public static final String EDITOR_CLASS = "project-tree-editor";
 
     /** On the row while it is being edited, so a theme can quiet the rest of it. */
     public static final String EDITING_CLASS = RowEditing.EDITING_STATE;

@@ -73,7 +73,7 @@ public final class DocumentTabs {
             Resource resource = document.resource();
             // The TAB goes too, and this is the half that is easy to forget: a document dropped with its
             // tab left behind leaves the dock asking the registry to rebuild a panel for a file that no
-            // longer exists, which comes back as the "__missing__" placeholder.
+            // longer exists, which comes back as the {@code .dock-missing} placeholder.
             workbench.dock.removePanel(workbench.refForResource(resource));
         });
         // AND WITH THE TAB, which is sooner. A document outlives its tab whenever something else holds it

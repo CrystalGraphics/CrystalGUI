@@ -235,6 +235,8 @@ theme {
     --tree-selected-inactive-fg: var(--fg);
     --tree-selected-bg: var(--accent-soft);
     --tree-selected-fg: var(--fg-on-accent);
+    /* The project tree. Clear, so the panel's own background shows */
+    --tree-bg: transparent;
     --tree-fg: var(--fg);
     --tree-twisty-fg: var(--fg-secondary);
     --tree-twisty-hover-fg: var(--fg);
@@ -478,7 +480,9 @@ theme {
     --workbench-bg: var(--surface-base);
     --workbench-control-hover-bg: var(--hover-bg);
     --workbench-control-pressed-bg: var(--pressed-bg);
+    --menu-bar-height: 44px;
     --menu-bar-bg: var(--surface-base);
+    --menu-bar-glass: none;
     --menu-bar-fg: var(--fg);
     --menu-bar-burger-fg: var(--fg-secondary);
     --menu-bar-burger-hover-fg: var(--fg);
@@ -491,7 +495,12 @@ theme {
 
     /* The activity bar */
     --activity-bar-badge-fg: var(--fg-on-accent);
+    /* Without names, and with them. A window's buttons are as wide, so they line up with it */
+    --activity-bar-width: 40px;
+    --activity-bar-named-width: 88px;
     --activity-bar-bg: var(--surface-base);
+    --activity-bar-glass: none;
+    --activity-bar-item-radius: 4px;
     --activity-bar-separator: var(--border-strong);
     --activity-bar-item-fg: var(--fg);
     --activity-bar-dot-fg: var(--accent);
@@ -501,13 +510,19 @@ theme {
     --activity-bar-item-checked-bg: light-dark(#DCDCE2, #46484B);
 
     /* Docked panels */
-    --dock-active-border: var(--accent-soft);
+    /* A header, a row of tabs and a toolbar */
+    --panel-header-height: 44px;
+    --panel-min-height: 120px;
+    /* A backdrop-filter, such as var(--glass), which needs a see-through --panel-bg and --dock-bg */
+    --panel-glass: none;
+    --dock-glass: none;
     --dock-bg: var(--surface-panel);
+    /* Around the group of tabs in use, such as 2px solid var(--accent-soft) */
+    --dock-active-outline: none;
     --dock-empty-bg: var(--surface-panel);
     --dock-insertion-border: var(--accent);
     --dock-missing-bg: var(--surface-raised);
     --dock-drop-overlay: light-dark(#3574F033, #4A88C766);
-    --dock-floating-bg: light-dark(#F2F2F4F5, #1E1E1EF0);
     --dock-insertion-bg: light-dark(#3574F028, #7EB6FF30);
     --region-drop-border: var(--accent);
     --region-drop-bg: light-dark(#3574F033, #3574F055);
@@ -526,6 +541,9 @@ theme {
 
     /* The command palette and prompts */
     --palette-bg: var(--surface-panel);
+    --palette-radius: var(--radius-control);
+    --palette-shadow: var(--shadow-popup);
+    --palette-glass: none;
     --palette-border: var(--border-base);
     --palette-category-fg: var(--fg-secondary);
     --palette-field-bg: var(--surface-recessed);
@@ -566,7 +584,9 @@ theme {
     --insert-menu-hint-fg: var(--fg-hint);
 
     /* The status bar */
+    --status-bar-height: 44px;
     --status-bar-bg: var(--surface-base);
+    --status-bar-glass: none;
     --status-bar-crumb-fg: var(--fg-hint);
     --status-bar-error-fg: var(--error);
     --status-bar-fg: var(--fg-secondary);
@@ -589,7 +609,6 @@ theme {
     --problems-options-hover-fg: var(--fg);
     --problems-tab-active-count-fg: var(--fg-secondary);
     --problems-tab-count-fg: var(--fg-hint);
-    --problems-tree-line-fg: var(--fg-hint);
     --run-action-disabled-fg: var(--fg-disabled);
     --run-action-fg: var(--fg-secondary);
     --run-action-hover-bg: var(--hover-bg);
@@ -611,7 +630,7 @@ theme {
 
     /* Notifications */
     --notification-bg: var(--surface-base);
-    --notification-attribution-fg: var(--fg-secondary);
+    --notification-source-fg: var(--fg-secondary);
     --notification-close-fg: var(--fg-hint);
     --notification-close-hover-bg: var(--hover-bg);
     --notification-close-hover-fg: var(--fg);
@@ -620,7 +639,7 @@ theme {
     --notification-info-fg: var(--info-icon);
     --notification-warning-fg: var(--warning-icon);
     --notification-hover-bg: var(--hover-bg);
-    --notification-message-fg: var(--fg);
+    --notification-title-fg: var(--fg);
     --notification-secondary-fg: var(--fg-secondary);
     --notification-secondary-hover-fg: var(--fg);
     --notification-time-fg: var(--fg-hint);
@@ -630,10 +649,18 @@ theme {
     --notifications-link-hover-fg: var(--accent-hover);
     --notifications-title-fg: var(--fg-secondary);
     --balloon-bg: var(--surface-base);
+    --balloon-radius: var(--radius-control);
+    --balloon-shadow: none;
+    --balloon-glass: none;
     --balloon-border: var(--border-base);
     --balloon-hover-bg: var(--hover-bg);
 
     /* Files, as the project tree marks them */
+    --decoration-added: #81B88B;
+    --decoration-deleted: #C74E39;
+    --decoration-renamed: #73C991;
+    --decoration-untracked: #73C991;
+    --decoration-conflict: #E4676B;
     --decoration-dirty: var(--modified);
     --decoration-error: var(--error);
     --decoration-ignored: var(--fg-disabled);

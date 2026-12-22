@@ -66,8 +66,7 @@ public class NodeKindsCoverageTest {
             // One element class stands for every svg tag: it declares no name of its own
             "com.crystalgui.widget.svg.SvgTwin",
             "com.crystalgui.widget.scene.tool.SceneToolButton",
-            "com.crystalgui.desktop.app.PopupLayer",
-            "com.crystalgui.desktop.notification.NotificationCard");
+            "com.crystalgui.desktop.app.PopupLayer");
 
     /**
      * Every {@link UIElement} subclass under a ported layer that declares a {@code public static final

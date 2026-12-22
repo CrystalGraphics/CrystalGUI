@@ -1,13 +1,14 @@
-/* decorations.css — the colours a FileDecorationProvider's styleClass resolves to.
- * A theme fragment, not geometry: add StyleSheetRegistry.of("crystalgui:decorations").
+/* The colours of files' states, for the class a FileDecorationProvider gives a row or a tab.
+ *
+ * An optional stylesheet: add StyleSheetRegistry.of("crystalgui:decorations"). A theme sets --decoration-*.
  */
 
 .decoration-modified   { color: var(--decoration-modified); }
-.decoration-added      { color: var(--decoration-added, #81B88B); }
-.decoration-deleted    { color: var(--decoration-deleted, #C74E39); text-decoration-line: line-through; }
-.decoration-renamed    { color: var(--decoration-renamed, #73C991); }
-.decoration-untracked  { color: var(--decoration-untracked, #73C991); }
-.decoration-conflict   { color: var(--decoration-conflict, #E4676B); }
+.decoration-added      { color: var(--decoration-added); }
+.decoration-deleted    { color: var(--decoration-deleted); text-decoration-line: line-through; }
+.decoration-renamed    { color: var(--decoration-renamed); }
+.decoration-untracked  { color: var(--decoration-untracked); }
+.decoration-conflict   { color: var(--decoration-conflict); }
 
 /* Dimmed, not tinted: a colour would make an ignored file stand out more than a tracked one. */
 .decoration-ignored    { color: var(--decoration-ignored); }
@@ -19,9 +20,9 @@
 .decoration-dirty      { color: var(--decoration-dirty); }
 .decoration-readonly   { color: var(--decoration-readonly); }
 
-/* One token, also read by the activity bar's dot in workbench/activity-bar.css. */
+/* The same colour as the activity bar's dot in workbench/activity-bar.css. */
 .decoration-running    { color: var(--run-live-fg); }
 
-.__project-row__ .__badge__ {
-    font-size: 22px;
+.project-tree-badge {
+    font-size: var(--font-size-title);
 }

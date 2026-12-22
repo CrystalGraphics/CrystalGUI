@@ -423,7 +423,7 @@ public class TreeSearchInstallTest extends UiDocumentTestBase {
      * <b>A host declares which controls its search has.</b>
      *
      * <p>These were hidden in the sheet — `projectfiletree .find-bar-previous` and
-     * `navigatorview .__nav-search__ .find-bar-count`, two hosts reaching into a component's parts by name
+     * `navigatorview .nav-search .find-bar-count`, two hosts reaching into a component's parts by name
      * from a selector that had to know the host's tag. A sheet can only say "not here"; this says it where
      * the decision lives. The sheet still owns what they look like.</p>
      */

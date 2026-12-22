@@ -23,6 +23,7 @@
 @import "widgets/tabs.css" layer(widgets);
 @import "widgets/markup.css" layer(widgets);
 @import "widgets/tree.css" layer(widgets);
+@import "widgets/drag-and-drop.css" layer(widgets);
 @import "widgets/scroll-view.css" layer(widgets);
 @import "widgets/table.css" layer(widgets);
 @import "widgets/text-field.css" layer(widgets);
@@ -71,18 +72,17 @@
 
 @import "workbench/dock.css" layer(workbench);
 @import "workbench/activity-bar.css" layer(workbench);
-@import "workbench/panel-header.css" layer(workbench);
+@import "workbench/panel.css" layer(workbench);
 @import "workbench/workbench.css" layer(workbench);
 @import "workbench/menu-bar.css" layer(workbench);
 @import "workbench/quick-pick.css" layer(workbench);
 @import "workbench/problems.css" layer(workbench);
 @import "workbench/file-editor.css" layer(workbench);
-@import "workbench/inspector.css" layer(workbench);
 @import "workbench/project-tree.css" layer(workbench);
-@import "workbench/new-file.css" layer(workbench);
-@import "workbench/conflict.css" layer(workbench);
+@import "workbench/prompt.css" layer(workbench);
+@import "workbench/merge.css" layer(workbench);
+@import "workbench/breadcrumbs.css" layer(workbench);
 @import "workbench/preferences.css" layer(workbench);
-@import "workbench/navigator.css" layer(workbench);
 @import "workbench/status-bar.css" layer(workbench);
 @import "workbench/notifications.css" layer(workbench);
 @import "workbench/run.css" layer(workbench);

@@ -1,0 +1,40 @@
+/* Breadcrumbs: the way to where you are, such as src > shaders > glow.shader.
+ *
+ *   breadcrumbs
+ *     .breadcrumb-icon
+ *     .breadcrumb                a link. :state(current) for the last one
+ *     .breadcrumb-separator
+ *
+ * A theme sets --breadcrumb-*.
+ */
+
+breadcrumbs {
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+}
+
+.breadcrumb-icon {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    margin-right: 2px;
+    overlay-size: contain;
+}
+
+.breadcrumb {
+    flex-shrink: 0;
+    color: var(--breadcrumb-link-fg);
+
+    &:state(current) {
+        color: var(--breadcrumb-current-fg);
+    }
+}
+
+.breadcrumb-separator {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    overlay: shape("chevron-right");
+    color: var(--breadcrumb-sep-fg);
+}

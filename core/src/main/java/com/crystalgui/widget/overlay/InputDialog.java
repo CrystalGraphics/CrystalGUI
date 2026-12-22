@@ -133,8 +133,6 @@ public final class InputDialog {
         }
 
         UIElement actions = new UIElement();
-        // THE SHARED ROW, not ConflictDialog's own class: that one is scoped to `dialog.__conflict__`
-        // and borrowing it matches nothing, which the sheet's own comment records as silent and total.
         actions.addClass(ACTIONS_CLASS);
         dialog.getContent().append(actions);
 
