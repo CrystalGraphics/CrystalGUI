@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 120" width="240" height="120">
-  <view id="tower" viewBox="150 14 72 72"/>
-  <view id="camp" viewBox="22 52 64 64"/>
+  <view id="tower" viewBox="104 20 136 68"/>
+  <view id="camp" viewBox="6 66 100 50"/>
   <rect width="240" height="120" fill="#2b2a5e"/>
   <circle cx="120" cy="30" r="13" fill="#fff1c4"/>
   <path fill="#3c3a78" d="M0 86 L50 46 L92 82 L130 52 L170 88 L240 60 V120 H0 Z"/>

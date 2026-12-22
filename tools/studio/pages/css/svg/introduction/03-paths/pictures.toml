@@ -1,0 +1,281 @@
+# The pictures in docs/css/svg/introduction/03-paths.md, in order.
+#   python tools/studio/studio.py take css/svg/introduction/03-paths
+#
+# The star, the arcs, the wave and the heart are the page's own numbers, drawn big on the drawing board's paper.
+
+page = "docs/css/svg/introduction/03-paths.md"
+images = "images/css/svg/introduction/03-paths"
+examples = ["css/svg/introduction/06-animate-it"]
+
+[lesson]
+mod = "examples/css/svg/introduction/03-paths"
+after = "examples/css/svg/introduction/02-simple-shapes"
+answers = "examples/css/svg/introduction/try-it-yourself/03-paths"
+sheet = "src/main/resources/assets/wolfquest/ui/styles/drawing.css"
+drawing = "src/main/resources/assets/wolfquest/textures/gui/potion.svg"
+steps = "tools/studio/pages/css/svg/introduction/03-paths"
+
+[defaults]
+app = "wolfquest:drawing"
+sheet = "wolfquest:drawing"
+window = [120, 80, 440, 440]
+crop = "window"
+around = 28
+
+[[picture]]
+name = "star-steps"
+window = [20, 20, 640, 460]
+crop = ".card"
+scale = 3
+around = 0
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { width: 200px; height: 200px; background: #1b140e; }
+"""
+columns = 4
+panel = [
+    { label = "M98 20", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="80 14 36 36">
+  <defs>
+    <pattern id="squares" width="10" height="10" patternUnits="userSpaceOnUse">
+      <path d="M10 0 H0 V10" fill="none" stroke="#4a3b2a" stroke-width="0.5"/>
+    </pattern>
+  </defs>
+  <rect width="120" height="120" fill="url(#squares)"/>
+  <g font-size="4.5" fill="#b8a88f">
+    <text x="0.8" y="4.5">0</text>
+    <text x="20.8" y="4.5">20</text>
+    <text x="40.8" y="4.5">40</text>
+    <text x="60.8" y="4.5">60</text>
+    <text x="80.8" y="4.5">80</text>
+    <text x="100.8" y="4.5">100</text>
+    <text x="0.8" y="24.5">20</text>
+    <text x="0.8" y="44.5">40</text>
+    <text x="0.8" y="64.5">60</text>
+    <text x="0.8" y="84.5">80</text>
+    <text x="0.8" y="104.5">100</text>
+  </g>
+  <path d="M98 20" fill="none" stroke="#ffd257" stroke-width="0.8"/>
+  <circle cx="98" cy="20" r="1" fill="#ffd257"/>
+</svg>""" }] } },
+    { label = "L101 29 L110 32", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="80 14 36 36">
+  <defs>
+    <pattern id="squares" width="10" height="10" patternUnits="userSpaceOnUse">
+      <path d="M10 0 H0 V10" fill="none" stroke="#4a3b2a" stroke-width="0.5"/>
+    </pattern>
+  </defs>
+  <rect width="120" height="120" fill="url(#squares)"/>
+  <g font-size="4.5" fill="#b8a88f">
+    <text x="0.8" y="4.5">0</text>
+    <text x="20.8" y="4.5">20</text>
+    <text x="40.8" y="4.5">40</text>
+    <text x="60.8" y="4.5">60</text>
+    <text x="80.8" y="4.5">80</text>
+    <text x="100.8" y="4.5">100</text>
+    <text x="0.8" y="24.5">20</text>
+    <text x="0.8" y="44.5">40</text>
+    <text x="0.8" y="64.5">60</text>
+    <text x="0.8" y="84.5">80</text>
+    <text x="0.8" y="104.5">100</text>
+  </g>
+  <path d="M98 20 L101 29 L110 32" fill="none" stroke="#ffd257" stroke-width="0.8"/>
+  <circle cx="98" cy="20" r="1" fill="#ffd257"/>
+  <circle cx="101" cy="29" r="1" fill="#ffd257"/>
+  <circle cx="110" cy="32" r="1" fill="#ffd257"/>
+</svg>""" }] } },
+    { label = "L101 35 L98 44 L95 35", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="80 14 36 36">
+  <defs>
+    <pattern id="squares" width="10" height="10" patternUnits="userSpaceOnUse">
+      <path d="M10 0 H0 V10" fill="none" stroke="#4a3b2a" stroke-width="0.5"/>
+    </pattern>
+  </defs>
+  <rect width="120" height="120" fill="url(#squares)"/>
+  <g font-size="4.5" fill="#b8a88f">
+    <text x="0.8" y="4.5">0</text>
+    <text x="20.8" y="4.5">20</text>
+    <text x="40.8" y="4.5">40</text>
+    <text x="60.8" y="4.5">60</text>
+    <text x="80.8" y="4.5">80</text>
+    <text x="100.8" y="4.5">100</text>
+    <text x="0.8" y="24.5">20</text>
+    <text x="0.8" y="44.5">40</text>
+    <text x="0.8" y="64.5">60</text>
+    <text x="0.8" y="84.5">80</text>
+    <text x="0.8" y="104.5">100</text>
+  </g>
+  <path d="M98 20 L101 29 L110 32 L101 35 L98 44 L95 35" fill="none" stroke="#ffd257" stroke-width="0.8"/>
+  <circle cx="98" cy="20" r="1" fill="#ffd257"/>
+  <circle cx="101" cy="29" r="1" fill="#ffd257"/>
+  <circle cx="110" cy="32" r="1" fill="#ffd257"/>
+  <circle cx="101" cy="35" r="1" fill="#ffd257"/>
+  <circle cx="98" cy="44" r="1" fill="#ffd257"/>
+  <circle cx="95" cy="35" r="1" fill="#ffd257"/>
+</svg>""" }] } },
+    { label = "L86 32 L95 29 Z", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="80 14 36 36">
+  <defs>
+    <pattern id="squares" width="10" height="10" patternUnits="userSpaceOnUse">
+      <path d="M10 0 H0 V10" fill="none" stroke="#4a3b2a" stroke-width="0.5"/>
+    </pattern>
+  </defs>
+  <rect width="120" height="120" fill="url(#squares)"/>
+  <g font-size="4.5" fill="#b8a88f">
+    <text x="0.8" y="4.5">0</text>
+    <text x="20.8" y="4.5">20</text>
+    <text x="40.8" y="4.5">40</text>
+    <text x="60.8" y="4.5">60</text>
+    <text x="80.8" y="4.5">80</text>
+    <text x="100.8" y="4.5">100</text>
+    <text x="0.8" y="24.5">20</text>
+    <text x="0.8" y="44.5">40</text>
+    <text x="0.8" y="64.5">60</text>
+    <text x="0.8" y="84.5">80</text>
+    <text x="0.8" y="104.5">100</text>
+  </g>
+  <path d="M98 20 L101 29 L110 32 L101 35 L98 44 L95 35 L86 32 L95 29 Z" fill="gold" stroke="#ffd257" stroke-width="0.8"/>
+  <circle cx="98" cy="20" r="1" fill="#ffd257"/>
+  <circle cx="101" cy="29" r="1" fill="#ffd257"/>
+  <circle cx="110" cy="32" r="1" fill="#ffd257"/>
+  <circle cx="101" cy="35" r="1" fill="#ffd257"/>
+  <circle cx="98" cy="44" r="1" fill="#ffd257"/>
+  <circle cx="95" cy="35" r="1" fill="#ffd257"/>
+  <circle cx="86" cy="32" r="1" fill="#ffd257"/>
+  <circle cx="95" cy="29" r="1" fill="#ffd257"/>
+</svg>""" }] } },
+]
+
+[[picture]]
+name = "sparkle"
+step = 1
+
+[[picture]]
+name = "arc-routes"
+window = [20, 20, 640, 460]
+crop = ".card"
+scale = 3
+around = 0
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { width: 200px; height: 200px; background: #1b140e; }
+"""
+columns = 4
+panel = [
+    { label = "0 0", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="16 16 88 88">
+  <g fill="none" stroke="#5c4526" stroke-width="1" stroke-dasharray="3 2">
+    <circle cx="60" cy="44" r="20"/>
+    <circle cx="60" cy="76" r="20"/>
+  </g>
+  <path d="M48 60 A20 20 0 0 0 72 60" fill="none" stroke="#ffd257" stroke-width="2.5"/>
+  <circle cx="48" cy="60" r="2" fill="#ffffff"/>
+  <circle cx="72" cy="60" r="2" fill="#ffffff"/>
+</svg>""" }] } },
+    { label = "0 1", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="16 16 88 88">
+  <g fill="none" stroke="#5c4526" stroke-width="1" stroke-dasharray="3 2">
+    <circle cx="60" cy="44" r="20"/>
+    <circle cx="60" cy="76" r="20"/>
+  </g>
+  <path d="M48 60 A20 20 0 0 1 72 60" fill="none" stroke="#ffd257" stroke-width="2.5"/>
+  <circle cx="48" cy="60" r="2" fill="#ffffff"/>
+  <circle cx="72" cy="60" r="2" fill="#ffffff"/>
+</svg>""" }] } },
+    { label = "1 1", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="16 16 88 88">
+  <g fill="none" stroke="#5c4526" stroke-width="1" stroke-dasharray="3 2">
+    <circle cx="60" cy="44" r="20"/>
+    <circle cx="60" cy="76" r="20"/>
+  </g>
+  <path d="M48 60 A20 20 0 1 1 72 60" fill="none" stroke="#ffd257" stroke-width="2.5"/>
+  <circle cx="48" cy="60" r="2" fill="#ffffff"/>
+  <circle cx="72" cy="60" r="2" fill="#ffffff"/>
+</svg>""" }] } },
+    { label = "1 0", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="16 16 88 88">
+  <g fill="none" stroke="#5c4526" stroke-width="1" stroke-dasharray="3 2">
+    <circle cx="60" cy="44" r="20"/>
+    <circle cx="60" cy="76" r="20"/>
+  </g>
+  <path d="M48 60 A20 20 0 1 0 72 60" fill="none" stroke="#ffd257" stroke-width="2.5"/>
+  <circle cx="48" cy="60" r="2" fill="#ffffff"/>
+  <circle cx="72" cy="60" r="2" fill="#ffffff"/>
+</svg>""" }] } },
+]
+
+[[picture]]
+name = "glass"
+step = 2
+
+[[picture]]
+name = "wave-map"
+window = [20, 20, 640, 460]
+crop = ".card"
+scale = 3
+around = 0
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { width: 480px; height: 220px; background: #1b140e; }
+"""
+stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="22 52 76 34.8">
+  <g fill="none" stroke="#b8a88f" stroke-width="0.4" stroke-dasharray="1.5 1">
+    <path d="M30 68 L45 60 L60 68"/>
+    <path d="M60 68 L75 76 L90 68"/>
+  </g>
+  <path d="M30 68 Q45 60 60 68 T90 68" fill="none" stroke="#ffd257" stroke-width="1.2"/>
+  <circle cx="30" cy="68" r="1" fill="#ffd257"/>
+  <circle cx="60" cy="68" r="1" fill="#ffd257"/>
+  <circle cx="90" cy="68" r="1" fill="#ffd257"/>
+  <circle cx="45" cy="60" r="1" fill="#ffffff"/>
+  <circle cx="75" cy="76" r="1" fill="#8d8272"/>
+  <g font-size="3.2" font-weight="bold" fill="#ffd257">
+    <text x="25" y="72.5">30 68</text>
+    <text x="56" y="73">60 68</text>
+    <text x="87" y="72.5">90 68</text>
+    <text x="41" y="58" fill="#ffffff">45 60</text>
+  </g>
+</svg>""" }] }
+
+[[picture]]
+name = "liquid"
+step = 3
+
+[[picture]]
+name = "heart-map"
+window = [20, 20, 640, 460]
+crop = ".card"
+scale = 3
+around = 0
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { width: 440px; height: 330px; background: #1b140e; }
+"""
+stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="34 72 40 30">
+  <path d="M60 98 C46 90 44 78 52 77 C56 76 60 79 60 83 C60 79 64 76 68 77 C76 78 74 90 60 98 Z" fill="hotpink" fill-opacity="0.45"/>
+  <g stroke="#ffffff" stroke-width="0.3" stroke-dasharray="1 0.8">
+    <path d="M60 98 L46 90"/>
+    <path d="M44 78 L52 77"/>
+  </g>
+  <path d="M60 98 C46 90 44 78 52 77" fill="none" stroke="#ffd257" stroke-width="0.9"/>
+  <circle cx="60" cy="98" r="0.7" fill="#ffd257"/>
+  <circle cx="52" cy="77" r="0.7" fill="#ffd257"/>
+  <circle cx="46" cy="90" r="0.7" fill="#ffffff"/>
+  <circle cx="44" cy="78" r="0.7" fill="#ffffff"/>
+  <g font-size="2.2" font-weight="bold" fill="#ffd257">
+    <text x="61.5" y="99.5">60 98</text>
+    <text x="50" y="75">52 77</text>
+    <text x="36" y="92" fill="#ffffff">1: 46 90</text>
+    <text x="36" y="76.5" fill="#ffffff">2: 44 78</text>
+  </g>
+</svg>""" }] }
+
+[[picture]]
+name = "heart"
+step = 4
+
+[[picture]]
+name = "answer-bolt"
+answer = true

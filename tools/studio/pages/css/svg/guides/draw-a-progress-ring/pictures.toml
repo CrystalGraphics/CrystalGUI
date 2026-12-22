@@ -1,0 +1,84 @@
+# The pictures in docs/css/svg/guides/draw-a-progress-ring.md, in order.
+#   python tools/studio/studio.py take css/svg/guides/draw-a-progress-ring
+#
+# The CSS comes from the page: `section = ""` is its whole example, and any other section is that with its CSS put in.
+
+page = "docs/css/svg/guides/draw-a-progress-ring.md"
+images = "images/css/svg/guides/draw-a-progress-ring"
+examples = ["css/svg/guides/draw-a-progress-ring/brew"]
+scene = "default"
+
+[defaults]
+app = "brew:brew"
+sheet = "brew:brew"
+section = ""
+window = [400, 120, 320, 380]
+crop = "window"
+
+[guide]
+whole = "The whole example"
+sheet = "src/main/resources/assets/brew/ui/styles/brew.css"
+example = "css/svg/guides/draw-a-progress-ring/brew"
+
+# Five presses bring the ring back to the quarter it starts with, so the clip loops
+
+[[picture]]
+name = "brew"
+scale = 3
+clip = { seconds = 6.4, fps = 30, start = [["point", "button @ Add an ingredient", 120, 24]], later = [
+    [0.7, ["click", "button @ Add an ingredient"]],
+    [1.8, ["click", "button @ Add an ingredient"]],
+    [2.9, ["click", "button @ Add an ingredient"]],
+    [4.6, ["click", "button @ Add an ingredient"]],
+    [5.3, ["click", "button @ Add an ingredient"]],
+] }
+
+[[picture]]
+name = "offsets"
+on = ".ring"
+panel = [
+    { css = "stroke-dashoffset: 100px;" },
+    { css = "stroke-dashoffset: 75px;" },
+    { css = "stroke-dashoffset: 50px;" },
+    { css = "stroke-dashoffset: 0;" },
+]
+columns = 4
+crop = ".picture"
+around = 0
+scale = 3
+
+[[picture]]
+name = "gauge"
+section = "Make it a gauge"
+scale = 3
+clip = { seconds = 6.4, fps = 30, start = [["point", "button @ Add an ingredient", 120, 24]], later = [
+    [0.7, ["click", "button @ Add an ingredient"]],
+    [1.8, ["click", "button @ Add an ingredient"]],
+    [2.9, ["click", "button @ Add an ingredient"]],
+    [4.6, ["click", "button @ Add an ingredient"]],
+    [5.3, ["click", "button @ Add an ingredient"]],
+] }
+
+# Only the ring: the words under it are about brewing, not waiting
+
+[[picture]]
+name = "empties"
+section = "Empty it instead"
+crop = ".picture"
+around = 20
+scale = 4
+clip = { seconds = 6.4, fps = 30, start = [["point", "button @ Add an ingredient", 120, 24]], later = [
+    [0.7, ["click", "button @ Add an ingredient"]],
+    [1.8, ["click", "button @ Add an ingredient"]],
+    [2.9, ["click", "button @ Add an ingredient"]],
+    [4.6, ["click", "button @ Add an ingredient"]],
+    [5.3, ["click", "button @ Add an ingredient"]],
+] }
+
+[[picture]]
+name = "glow"
+section = "Make it glow when it's ready"
+crop = ".picture"
+around = 20
+scale = 4
+do = [["click", "button @ Add an ingredient"], ["click", "button @ Add an ingredient"], ["click", "button @ Add an ingredient"], ["wait", 1.0], ["away"]]

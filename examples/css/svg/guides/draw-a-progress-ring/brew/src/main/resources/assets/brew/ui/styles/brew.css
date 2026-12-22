@@ -1,0 +1,51 @@
+.brew-page {
+    width: 100%;
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    color: #f4e9d8;
+    background: #1d1626;
+}
+
+.picture {
+    width: 200px;
+    height: 200px;
+}
+
+.track {
+    fill: none;
+    stroke: #3a2d4a;
+    stroke-width: 8px;
+}
+
+.ring {
+    fill: none;
+    stroke: #ffd257;
+    stroke-width: 8px;
+    stroke-linecap: round;                                /* round ends */
+    path-length: 100;                                     /* count the ring as 100 long */
+    stroke-dasharray: 100px;                              /* one dash that goes all the way round */
+    stroke-dashoffset: calc(100px - var(--brewed));       /* slide it back, so only some of it shows */
+    transition: stroke-dashoffset 0.6s, stroke 0.6s, stroke-width 0.2s;
+}
+
+.potion {
+    fill: #b04fd6;
+}
+
+.bottle {
+    fill: none;
+    stroke: #f4e9d8;
+    stroke-width: 3px;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.picture:hover .ring {
+    stroke-width: 12px;
+}
+
+.brew-page.ready .ring {
+    stroke: #7ee08a;
+}

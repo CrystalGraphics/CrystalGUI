@@ -1,0 +1,166 @@
+# The pictures in docs/css/svg/introduction/04-colours-and-gradients.md, in order.
+#   python tools/studio/studio.py take css/svg/introduction/04-colours-and-gradients
+#
+# `directions` fades the liquid's own shape.
+
+page = "docs/css/svg/introduction/04-colours-and-gradients.md"
+images = "images/css/svg/introduction/04-colours-and-gradients"
+examples = ["css/svg/introduction/06-animate-it"]
+
+[lesson]
+mod = "examples/css/svg/introduction/04-colours-and-gradients"
+after = "examples/css/svg/introduction/03-paths"
+answers = "examples/css/svg/introduction/try-it-yourself/04-colours-and-gradients"
+sheet = "src/main/resources/assets/wolfquest/ui/styles/drawing.css"
+drawing = "src/main/resources/assets/wolfquest/textures/gui/potion.svg"
+steps = "tools/studio/pages/css/svg/introduction/04-colours-and-gradients"
+
+[defaults]
+app = "wolfquest:drawing"
+sheet = "wolfquest:drawing"
+window = [120, 80, 440, 440]
+crop = "window"
+around = 28
+
+[[picture]]
+name = "colours"
+step = 1
+
+[[picture]]
+name = "bubbles"
+step = 2
+
+[[picture]]
+name = "directions"
+window = [20, 20, 640, 460]
+crop = ".card"
+scale = 3
+around = 0
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { width: 230px; height: 170px; background: #1b140e; }
+"""
+columns = 3
+panel = [
+    { label = "x1=\"0\" y1=\"0\" x2=\"1\" y2=\"0\"", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="22 56 76 56">
+  <defs>
+    <linearGradient id="fade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ff7ac6"/>
+      <stop offset="1" stop-color="#5b1fa8"/>
+    </linearGradient>
+  </defs>
+  <path d="M30 68 Q45 60 60 68 T90 68 A31 31 0 1 1 30 68 Z" fill="url(#fade)"/>
+  <path d="M38 86 H82 M77 81 L82 86 L77 91" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>""" }] } },
+    { label = "x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="22 56 76 56">
+  <defs>
+    <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ff7ac6"/>
+      <stop offset="1" stop-color="#5b1fa8"/>
+    </linearGradient>
+  </defs>
+  <path d="M30 68 Q45 60 60 68 T90 68 A31 31 0 1 1 30 68 Z" fill="url(#fade)"/>
+  <path d="M60 74 V100 M55 95 L60 100 L65 95" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>""" }] } },
+    { label = "x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="22 56 76 56">
+  <defs>
+    <linearGradient id="fade" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff7ac6"/>
+      <stop offset="1" stop-color="#5b1fa8"/>
+    </linearGradient>
+  </defs>
+  <path d="M30 68 Q45 60 60 68 T90 68 A31 31 0 1 1 30 68 Z" fill="url(#fade)"/>
+  <path d="M44 74 L74 100 M67 99.5 L74 100 L73 93" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>""" }] } },
+]
+
+[[picture]]
+name = "liquid"
+step = 3
+
+[[picture]]
+name = "shaded"
+step = 4
+
+[[picture]]
+name = "glow-edge"
+window = [20, 20, 640, 460]
+crop = ".card"
+scale = 3
+around = 0
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { width: 260px; height: 260px; background: #1b140e; }
+"""
+columns = 2
+panel = [
+    { label = "without stop-opacity", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+  <defs>
+    <pattern id="squares" width="10" height="10" patternUnits="userSpaceOnUse">
+      <path d="M10 0 H0 V10" fill="none" stroke="#4a3b2a" stroke-width="0.5"/>
+    </pattern>
+  </defs>
+  <rect width="120" height="120" fill="url(#squares)"/>
+  <g font-size="4.5" fill="#b8a88f">
+    <text x="0.8" y="4.5">0</text>
+    <text x="20.8" y="4.5">20</text>
+    <text x="40.8" y="4.5">40</text>
+    <text x="60.8" y="4.5">60</text>
+    <text x="80.8" y="4.5">80</text>
+    <text x="100.8" y="4.5">100</text>
+    <text x="0.8" y="24.5">20</text>
+    <text x="0.8" y="44.5">40</text>
+    <text x="0.8" y="64.5">60</text>
+    <text x="0.8" y="84.5">80</text>
+    <text x="0.8" y="104.5">100</text>
+  </g>
+  <defs>
+    <radialGradient id="light">
+      <stop offset="0" stop-color="#c45cff"/>
+      <stop offset="1" stop-color="#c45cff"/>
+    </radialGradient>
+  </defs>
+  <circle cx="60" cy="60" r="48" fill="url(#light)"/>
+</svg>""" }] } },
+    { label = "stop-opacity=\"0\"", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+  <defs>
+    <pattern id="squares" width="10" height="10" patternUnits="userSpaceOnUse">
+      <path d="M10 0 H0 V10" fill="none" stroke="#4a3b2a" stroke-width="0.5"/>
+    </pattern>
+  </defs>
+  <rect width="120" height="120" fill="url(#squares)"/>
+  <g font-size="4.5" fill="#b8a88f">
+    <text x="0.8" y="4.5">0</text>
+    <text x="20.8" y="4.5">20</text>
+    <text x="40.8" y="4.5">40</text>
+    <text x="60.8" y="4.5">60</text>
+    <text x="80.8" y="4.5">80</text>
+    <text x="100.8" y="4.5">100</text>
+    <text x="0.8" y="24.5">20</text>
+    <text x="0.8" y="44.5">40</text>
+    <text x="0.8" y="64.5">60</text>
+    <text x="0.8" y="84.5">80</text>
+    <text x="0.8" y="104.5">100</text>
+  </g>
+  <defs>
+    <radialGradient id="light">
+      <stop offset="0" stop-color="#c45cff"/>
+      <stop offset="1" stop-color="#c45cff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <circle cx="60" cy="60" r="48" fill="url(#light)"/>
+</svg>""" }] } },
+]
+
+[[picture]]
+name = "glow"
+step = 5
+
+[[picture]]
+name = "answer-star"
+answer = true

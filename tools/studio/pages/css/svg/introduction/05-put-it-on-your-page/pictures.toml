@@ -1,0 +1,70 @@
+# The pictures in docs/css/svg/introduction/05-put-it-on-your-page.md, in order.
+#   python tools/studio/studio.py take css/svg/introduction/05-put-it-on-your-page
+#
+# The pointer enters the strip from under the panel, away from any words.
+
+page = "docs/css/svg/introduction/05-put-it-on-your-page.md"
+images = "images/css/svg/introduction/05-put-it-on-your-page"
+examples = ["css/svg/introduction/05-put-it-on-your-page"]
+
+[lesson]
+mod = "examples/css/svg/introduction/05-put-it-on-your-page"
+after = "examples/css/svg/introduction/04-colours-and-gradients"
+answers = "examples/css/svg/introduction/try-it-yourself/05-put-it-on-your-page"
+sheet = "src/main/resources/assets/wolfquest/ui/styles/quest.css"
+in = { 1 = [".panel"] }
+
+[defaults]
+app = "wolfquest:quest"
+sheet = "wolfquest:quest"
+window = [120, 60, 480, 360]
+crop = "window"
+around = 28
+
+[[picture]]
+name = "wakes-up"
+step = 4
+scale = 3
+clip = { seconds = 3.6, fps = 30, start = [["point", "window", 60, 346]], later = [
+    [0.4, ["glide", ".bottom", 40, 104, 0.5]],
+    [2.2, ["glide", "window", 60, 346, 0.5]],
+] }
+
+[[picture]]
+name = "reward"
+step = 1
+scale = 3
+
+[[picture]]
+name = "asleep"
+step = 2
+crop = ".item"
+around = 20
+scale = 4
+
+[[picture]]
+name = "awake"
+step = 3
+crop = ".item"
+around = 20
+scale = 4
+do = [["point", ".bottom", 150, 100]]
+cursor = false
+
+[[picture]]
+name = "smooth"
+step = 4
+crop = ".item"
+around = 24
+scale = 4
+clip = { seconds = 3.2, fps = 30, start = [["point", "window", 60, 346]], later = [
+    [0.4, ["glide", ".item", 74, 78, 0.4]],
+    [1.8, ["glide", "window", 60, 346, 0.4]],
+] }
+
+[[picture]]
+name = "answer-mana"
+answer = true
+crop = ".item"
+around = 20
+scale = 4

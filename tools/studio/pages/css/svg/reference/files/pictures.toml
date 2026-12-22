@@ -19,6 +19,7 @@ css = """
 [[picture]]
 name = "made"
 columns = 2
+moving = true
 scale = 3
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
@@ -38,9 +39,9 @@ panel = [
 .icon { width: 52px; height: 52px; background: url("mymod:textures/gui/lantern.svg"); }
 """ },
     { label = "big, and half off the card", stage = { class = "stage", children = [{ class = "card", children = [{ kind = "text", text = "Night market" }] }] }, rules = """
-.card { background: url("mymod:textures/gui/lantern.svg") 230px 50% / 220px no-repeat #1b1a38; align-items: flex-start; padding-left: 20px; }
+.card { background: url("mymod:textures/gui/lantern.svg") 170px 50% / 220px no-repeat #1b1a38; align-items: flex-start; padding-left: 20px; }
 """ },
-    { label = "scattered", stage = { class = "stage", children = [{ class = "card", children = [{ kind = "text", text = "Night market" }] }] }, rules = """
+    { label = "scattered", stage = { class = "stage", children = [{ class = "card", children = [] }] }, rules = """
 .card { background: pattern(url("mymod:textures/gui/star.svg"), 30deg) #2a1c3f; }
 """ },
     { label = "cutting a picture", stage = { class = "stage", children = [{ class = "card", children = [] }] }, rules = """
@@ -51,6 +52,7 @@ panel = [
 [[picture]]
 name = "sizes"
 scale = 3
+moving = true
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
 .row { flex-direction: row; gap: 26px; align-items: flex-end; padding: 16px 24px; background: #22262d; }
@@ -62,6 +64,66 @@ css = """
 """
 crop = ".row"
 stage = { class = "stage", children = [{ class = "row", children = [{ class = "a" }, { class = "b" }, { class = "c" }, { class = "d" }] }] }
+
+[[picture]]
+name = "shapes"
+columns = 4
+scale = 3
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { width: 180px; height: 180px; background: #22262d; }
+.glass { fill: #ffb347; }
+.iron { fill: #3a3f4b; }
+.flame { fill: #fff1c4; }
+"""
+panel = [
+    { label = "the first path", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 48 48">
+  <path fill="none" stroke="#3a3f4b" stroke-width="3" d="M16 12 A8 8 0 0 1 32 12"/>
+</svg>""" }] } },
+    { label = "then the rect", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 48 48">
+  <path fill="none" stroke="#3a3f4b" stroke-width="3" d="M16 12 A8 8 0 0 1 32 12"/>
+  <rect class="glass" x="14" y="16" width="20" height="22" rx="4"/>
+</svg>""" }] } },
+    { label = "then the flame", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 48 48">
+  <path fill="none" stroke="#3a3f4b" stroke-width="3" d="M16 12 A8 8 0 0 1 32 12"/>
+  <rect class="glass" x="14" y="16" width="20" height="22" rx="4"/>
+  <path class="flame" d="M24 34 C18 34 19 27 24 21 C29 27 30 34 24 34 Z"/>
+</svg>""" }] } },
+    { label = "then the iron", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 48 48">
+  <path fill="none" stroke="#3a3f4b" stroke-width="3" d="M16 12 A8 8 0 0 1 32 12"/>
+  <rect class="glass" x="14" y="16" width="20" height="22" rx="4"/>
+  <path class="flame" d="M24 34 C18 34 19 27 24 21 C29 27 30 34 24 34 Z"/>
+  <path class="iron" d="M11 12 H37 L34 17 H14 Z M12 37 H36 V42 H12 Z"/>
+</svg>""" }] } },
+]
+
+[[picture]]
+name = "used"
+columns = 3
+moving = true
+scale = 3
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { width: 200px; height: 130px; background: #22262d; align-items: center; justify-content: center; border-radius: 10px; }
+"""
+panel = [
+    { label = "url()", stage = { class = "stage", children = [{ class = "card", children = [{ kind = "text", text = "Night market" }] }] }, rules = """
+.card { background: url("mymod:textures/gui/lantern.svg") 8px 50% / 70px no-repeat #1b1a38; padding-left: 64px; }
+.card text { font-size: 16px; font-weight: bold; color: #f4e9d8; }
+""" },
+    { label = "icon()", stage = { class = "stage", children = [{ class = "card", children = [{ class = "brew", children = [{ class = "mark" }, { kind = "text", text = "Brew" }] }] }] }, rules = """
+.brew { flex-direction: row; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 8px; background: #3a4150; }
+.mark { width: 28px; height: 28px; overlay: icon("mymod:potion"); color: #f4e9d8; }
+.brew text { font-size: 18px; font-weight: bold; color: #f4e9d8; }
+""" },
+    { label = "new UIImage()", stage = { class = "stage", children = [{ class = "card", children = [{ kind = "image", class = "photo", state = { src = "mymod:textures/gui/lantern.svg" } }] }] }, rules = """
+.photo { width: 104px; height: 104px; }
+""" },
+]
 
 [[picture]]
 name = "fit"
@@ -157,8 +219,8 @@ css = """
 scale = 3
 stage = { class = "stage", children = [{ class = "card" }] }
 panel = [
-    { css = "background: url(\"mymod:textures/gui/loot.svg\");" },
-    { css = "background: url(\"mymod:textures/gui/loot.svg#coin\");" },
-    { css = "background: url(\"mymod:textures/gui/loot.svg#gem\");" },
-    { css = "background: url(\"mymod:textures/gui/loot.svg#heart\");" },
+    { label = "loot.svg", rules = ".card { background: url(\"mymod:textures/gui/loot.svg\"); }" },
+    { label = "loot.svg#coin", rules = ".card { background: url(\"mymod:textures/gui/loot.svg#coin\"); }" },
+    { label = "loot.svg#gem", rules = ".card { background: url(\"mymod:textures/gui/loot.svg#gem\"); }" },
+    { label = "loot.svg#heart", rules = ".card { background: url(\"mymod:textures/gui/loot.svg#heart\"); }" },
 ]

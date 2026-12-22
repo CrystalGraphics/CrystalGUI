@@ -1,0 +1,107 @@
+# The pictures in docs/css/svg/introduction/01-introduction-to-svg.md, in order.
+#   python tools/studio/studio.py take css/svg/introduction/01-introduction-to-svg
+#
+# The clip at the top is the last lesson's `finished`.
+
+page = "docs/css/svg/introduction/01-introduction-to-svg.md"
+images = "images/css/svg/introduction/01-introduction-to-svg"
+examples = ["css/svg/introduction/06-animate-it"]
+
+[lesson]
+mod = "examples/css/svg/introduction/01-introduction-to-svg"
+answers = "examples/css/svg/introduction/try-it-yourself/01-introduction-to-svg"
+sheet = "src/main/resources/assets/wolfquest/ui/styles/drawing.css"
+drawing = "src/main/resources/assets/wolfquest/textures/gui/potion.svg"
+steps = "tools/studio/pages/css/svg/introduction/01-introduction-to-svg"
+
+[defaults]
+app = "wolfquest:drawing"
+sheet = "wolfquest:drawing"
+window = [120, 80, 440, 440]
+crop = "window"
+around = 28
+
+[[picture]]
+name = "png-or-svg"
+window = [20, 20, 640, 400]
+crop = ".pair"
+scale = 3
+around = 0
+columns = 2
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.pair {
+    flex-direction: row; align-items: center; justify-content: space-between;
+    width: 330px; height: 270px; padding: 0 18px 0 20px;
+    background: #22262d;
+}
+.small { width: 32px; height: 32px; }
+.big { width: 240px; height: 240px; }
+.png { background: url("mymod:textures/gui/healing-potion.png") 0 0 / 100% 100%; image-rendering: pixelated; }
+.svg { background: url("mymod:textures/gui/healing-potion.svg"); }
+"""
+panel = [
+    { label = "PNG", stage = { class = "stage", children = [{ class = "pair", children = [{ class = "small png" }, { class = "big png" }] }] } },
+    { label = "SVG", stage = { class = "stage", children = [{ class = "pair", children = [{ class = "small svg" }, { class = "big svg" }] }] } },
+]
+
+[[picture]]
+name = "circle-map"
+window = [20, 20, 640, 460]
+crop = ".paper"
+scale = 3
+around = 0
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.paper { width: 400px; height: 400px; background: #1b140e; }
+"""
+stage = { class = "stage", children = [{ svg = """
+<svg class="paper" viewBox="0 0 120 120">
+  <defs>
+    <pattern id="squares" width="10" height="10" patternUnits="userSpaceOnUse">
+      <path d="M10 0 H0 V10" fill="none" stroke="#4a3b2a" stroke-width="0.5"/>
+    </pattern>
+  </defs>
+  <rect width="120" height="120" fill="url(#squares)"/>
+  <g font-size="4.5" fill="#b8a88f">
+    <text x="0.8" y="4.5">0</text>
+    <text x="20.8" y="4.5">20</text>
+    <text x="40.8" y="4.5">40</text>
+    <text x="60.8" y="4.5">60</text>
+    <text x="80.8" y="4.5">80</text>
+    <text x="100.8" y="4.5">100</text>
+    <text x="0.8" y="24.5">20</text>
+    <text x="0.8" y="44.5">40</text>
+    <text x="0.8" y="64.5">60</text>
+    <text x="0.8" y="84.5">80</text>
+    <text x="0.8" y="104.5">100</text>
+  </g>
+  <circle cx="60" cy="60" r="40" fill="purple"/>
+  <g fill="none" stroke="#ffd257" stroke-width="1" stroke-dasharray="3 2">
+    <path d="M0 60 H60"/>
+    <path d="M60 0 V60"/>
+  </g>
+  <path d="M60 60 L88.3 88.3" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="60" cy="60" r="1.8" fill="#ffffff"/>
+  <g font-size="6" font-weight="bold">
+    <text x="24" y="57" fill="#ffd257">cx = 60</text>
+    <text x="62" y="32" fill="#ffd257">cy = 60</text>
+    <text x="76" y="72" fill="#ffffff">r = 40</text>
+  </g>
+</svg>""" }] }
+
+[[picture]]
+name = "empty-board"
+step = 1
+
+[[picture]]
+name = "first-circle"
+step = 2
+
+[[picture]]
+name = "moved-down"
+step = 3
+
+[[picture]]
+name = "answer-moon"
+answer = true

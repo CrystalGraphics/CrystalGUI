@@ -176,6 +176,7 @@ panel = [
 
 [[picture]]
 name = "steps"
+wrap = true
 columns = 4
 panel = [
     { label = "no filter", stage = { class = "stage", children = [{ svg = """
@@ -238,6 +239,7 @@ panel = [
 
 [[picture]]
 name = "region"
+wrap = true
 columns = 2
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
@@ -347,6 +349,7 @@ panel = [
 
 [[picture]]
 name = "drop-shadow"
+wrap = true
 columns = 3
 panel = [
     { label = "dx=\"0\" dy=\"6\" stdDeviation=\"4\"", stage = { class = "stage", children = [{ svg = """
@@ -392,6 +395,7 @@ panel = [
 
 [[picture]]
 name = "offset"
+wrap = true
 columns = 2
 panel = [
     { label = "dx=\"14\" dy=\"8\"", stage = { class = "stage", children = [{ svg = """
@@ -556,6 +560,7 @@ panel = [
 
 [[picture]]
 name = "morphology"
+wrap = true
 columns = 3
 panel = [
     { label = "operator=\"dilate\" radius=\"4\"", stage = { class = "stage", children = [{ svg = """
@@ -677,6 +682,7 @@ panel = [
 
 [[picture]]
 name = "transfer"
+wrap = true
 columns = 2
 scale = 3
 css = """
@@ -768,6 +774,7 @@ panel = [
 
 [[picture]]
 name = "turbulence"
+wrap = true
 columns = 3
 scale = 3
 panel = [
@@ -961,7 +968,9 @@ panel = [
 [[picture]]
 name = "convolve"
 columns = 2
-scale = 3
+scale = 1
+zoom = 3
+label_size = 30
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
 .card { width: 280px; height: 140px; background: #22262d; }
@@ -1030,6 +1039,7 @@ panel = [
 
 [[picture]]
 name = "tile"
+wrap = true
 columns = 2
 scale = 3
 panel = [
@@ -1059,6 +1069,7 @@ panel = [
 
 [[picture]]
 name = "image"
+wrap = true
 columns = 2
 scale = 3
 panel = [
@@ -1176,6 +1187,7 @@ stage = { class = "stage", children = [{ svg = """
 
 [[picture]]
 name = "lighting-color"
+wrap = true
 columns = 3
 on = ".lamp"
 panel = [
@@ -1199,6 +1211,7 @@ stage = { class = "stage", children = [{ svg = """
 
 [[picture]]
 name = "interpolation"
+wrap = true
 columns = 2
 scale = 3
 on = "filter"

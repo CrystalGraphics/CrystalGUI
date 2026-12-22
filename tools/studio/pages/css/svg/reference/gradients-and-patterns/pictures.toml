@@ -160,6 +160,7 @@ panel = [
 
 [[picture]]
 name = "linear"
+wrap = true
 columns = 4
 panel = [
     { label = "x1=\"0\" y1=\"0\" x2=\"1\" y2=\"0\"", stage = { class = "stage", children = [{ svg = """
@@ -218,6 +219,7 @@ panel = [
 
 [[picture]]
 name = "radial"
+wrap = true
 columns = 4
 panel = [
     { label = "cx=\"0.5\" cy=\"0.5\" r=\"0.5\"", stage = { class = "stage", children = [{ svg = """
@@ -393,6 +395,7 @@ stage = { class = "stage", children = [{ svg = """
 
 [[picture]]
 name = "spread"
+wrap = true
 columns = 3
 panel = [
     { label = "spreadMethod=\"pad\"", stage = { class = "stage", children = [{ svg = """
@@ -498,6 +501,7 @@ panel = [
 
 [[picture]]
 name = "transform"
+wrap = true
 columns = 3
 panel = [
     { label = "no gradientTransform", stage = { class = "stage", children = [{ svg = """
@@ -620,6 +624,7 @@ panel = [
 
 [[picture]]
 name = "pattern-options"
+wrap = true
 columns = 3
 scale = 3
 panel = [
