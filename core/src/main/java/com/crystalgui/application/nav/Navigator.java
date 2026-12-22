@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 
 import java.util.Objects;
+import java.util.function.Function;
 import javax.annotation.Nullable;
 
 import com.crystalgraphics.job.reply.CgPendingReply;
@@ -62,6 +63,7 @@ public final class Navigator extends UIElement implements DataProvider {
     public static final DataKey<Navigator> DATA_KEY = DataKey.create("navigator", Navigator.class);
 
     static final String CLASS = "navigator-view";
+    static final String FRAME_CLASS = "navigator-frame";
     static final String PAGES_CLASS = "navigator-pages";
     static final String DIALOGS_CLASS = "navigator-dialogs";
     static final String DIALOG_CLASS = "navigator-dialog";
@@ -122,6 +124,24 @@ public final class Navigator extends UIElement implements DataProvider {
             });
         }
         go(new Entry(start), false);
+    }
+
+    /**
+     * Puts what {@code frame} answers round the pages, under the dialogs. Once, before it is shown; a kind's is
+     * {@code ApplicationKind.Builder.frame}.
+     *
+     * @param frame handed the element the pages show in, which it must place somewhere inside its answer
+     * @throws IllegalStateException when it did not, or there is a frame already
+     */
+    public void useFrame(Function<UIElement, ? extends UIElement> frame) {
+        if (pageLayer.parentElement() != this) throw new IllegalStateException("'" + app.kind().id() + "' has a frame already");
+        remove(pageLayer);
+        UIElement around = frame.apply(pageLayer);
+        if (around == null || around == pageLayer || !around.contains(pageLayer)) {
+            throw new IllegalStateException("the frame of '" + app.kind().id() + "' does not place the pages it is handed");
+        }
+        around.addClass(FRAME_CLASS);
+        insertAt(0, around);
     }
 
     /** The navigator over {@code element}, the innermost; null outside an application's view. */
