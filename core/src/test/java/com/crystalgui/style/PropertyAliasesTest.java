@@ -47,6 +47,7 @@ public class PropertyAliasesTest extends UiDocumentTestBase {
         assertSame("-webkit-border-top-left-radius", "border-top-left-radius");
         assertSame("-webkit-flex-grow", "flex-grow");
         assertSame("word-wrap", "overflow-wrap");
+        assertSame("font-stretch", "font-width");
         assertSame("-webkit-column-count", "column-count");
     }
 

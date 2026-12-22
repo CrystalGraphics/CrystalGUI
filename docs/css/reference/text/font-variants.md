@@ -671,7 +671,8 @@ The pictures here have this CSS, as well as the CSS in their labels:
 
 ## font-width
 
-Makes the letters narrower or wider. It needs a variable font with a **width axis**.
+Makes the letters narrower or wider. It needs a variable font with a **width axis**. Older stylesheets call it
+`font-stretch`, which works the same.
 
 *Wolves* at three widths:
 
