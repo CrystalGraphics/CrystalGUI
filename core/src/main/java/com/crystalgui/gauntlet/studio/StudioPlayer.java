@@ -1028,6 +1028,8 @@ public final class StudioPlayer {
                     () -> !card.failed.isEmpty() || card.elements.look(on) != null);
             // As the page's Java does, such as feedPanel.setTheme(...): ["theme", ".panel", "mymod:winter-den"]
             case "theme" -> forCard(card, name, () -> card.elements.setTheme(on, action.get(2).getAsString()));
+            // As Java does: svg.setCurrentTime(0): ["svgtime", ".loader", 0]
+            case "svgtime" -> forCard(card, name, () -> card.elements.setSvgTime(on, action.get(2).getAsFloat()));
             // As Java does: textField.setEmojiButton(true)
             case "emojibutton" -> forCard(card, name, () -> card.elements.showEmojiButton(on));
             // As Java does: document.startViewTransition(() -> card.addClass("big")), toggling the class.
