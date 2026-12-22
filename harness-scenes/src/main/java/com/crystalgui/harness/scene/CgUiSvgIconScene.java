@@ -82,7 +82,7 @@ public class CgUiSvgIconScene implements InteractiveSceneLifecycle, CgSystemInpu
             "python", "python_dark", "shader", "text", "typescript", "typescript_dark", "xhtml", "xhtml_dark",
             "xml", "xml_dark", "yaml", "yaml_dark"};
 
-    /** Feather (MIT) — the stroked, {@code currentColor} set, kept so both cases are on one screen. */
+    /** Icons from other folders, some that follow {@code color}, so both cases are on one screen. */
     private static final String[] CHROME = {"files/folder", "files/text", "files/image", "files/any", "symbols/package",
             "actions/search", "apps/crystal-editor"};
 
@@ -169,7 +169,7 @@ public class CgUiSvgIconScene implements InteractiveSceneLifecycle, CgSystemInpu
         profileInteractive = Boolean.getBoolean("crystalgui.svgicon.profileLive");
         if (profileFrames > 0 || profileInteractive) CgTrace.enable("crystalgraphics");
         for (String name : FILETYPES) load("files/" + name, name);
-        for (String name : CHROME) load(name, name + " (feather)");
+        for (String name : CHROME) load(name, name);
         for (String name : System.getProperty("crystalgui.svgicon.extra", "").split(",")) {
             if (!name.isBlank()) load(name.trim(), name.trim());
         }
