@@ -9,33 +9,33 @@
 .cue-selector-chip-scroll { width: 100%; height: 60px; flex-shrink: 0; overflow-x: auto; overflow-y: hidden; }
 .cue-selector-chips { flex-direction: row; gap: 12px; height: 48px; }
 .cue-selector-chip { flex-direction: row; align-items: center; gap: 12px; height: 48px; padding: 0 20px; border-radius: 24px;
-    background-color: var(--surface-recessed, #131416); color: var(--fg-secondary, #9DA0A8); font-size: 22px; cursor: pointer;
+    background-color: var(--surface-recessed); color: var(--fg-secondary); font-size: 22px; cursor: pointer;
     border-width: 2px;
-    border-style: solid; border-color: var(--border-base, #2B2D31); }
-.cue-selector-chip:hover { background-color: var(--hover-bg, #2E3033); color: var(--fg, #DFE1E5); }
-.cue-selector-chip.cue-selector-chip-on { background-color: var(--accent-soft, #2E436E); border-color: var(--accent, #4C8DFF);
-    color: var(--fg, #DFE1E5); }
+    border-style: solid; border-color: var(--border-base); }
+.cue-selector-chip:hover { background-color: var(--hover-bg); color: var(--fg); }
+.cue-selector-chip.cue-selector-chip-on { background-color: var(--accent-soft); border-color: var(--accent);
+    color: var(--fg); }
 .cue-selector-chip.cue-selector-chip-empty { opacity: 0.4; }
-.cue-selector-chip-count { font-size: 20px; color: var(--fg-secondary, #9DA0A8); }
+.cue-selector-chip-count { font-size: 20px; color: var(--fg-secondary); }
 
 .cue-selector-columns { width: 100%; height: 0px; flex-grow: 1; flex-direction: row; gap: 20px; }
 .cue-selector-panel { width: 0px; flex-grow: 1; height: 100%; flex-direction: column; border-radius: 20px;
-    background-color: var(--surface-recessed, #131416); border-width: 2px; border-style: solid; border-color: var(--border-base, #2B2D31); }
-.cue-selector-header { width: 100%; padding: 20px 28px 12px 28px; color: var(--accent, #4C8DFF); font-size: 24px; }
+    background-color: var(--surface-recessed); border-width: 2px; border-style: solid; border-color: var(--border-base); }
+.cue-selector-header { width: 100%; padding: 20px 28px 12px 28px; color: var(--accent); font-size: 24px; }
 /* Three rows at the window's smallest: a picker showing no cue is no picker. */
 .cue-selector-tree { width: 100%; height: 0px; flex-grow: 1; min-height: 160px; background: none; padding: 8px 12px 12px 12px; }
-.cue-selector-row { flex-direction: column; height: 48px; color: var(--fg, #DFE1E5); font-size: 24px; cursor: pointer; border-radius: 12px; }
+.cue-selector-row { flex-direction: column; height: 48px; color: var(--fg); font-size: 24px; cursor: pointer; border-radius: 12px; }
 .cue-selector-line { width: 100%; height: 0px; flex-grow: 1; flex-direction: row; align-items: center; gap: 8px; padding-left: 8px; }
-.cue-selector-row:hover { background-color: var(--hover-bg, #2E3033); }
-.cue-selector-row.cue-selector-folder { color: var(--fg-secondary, #9DA0A8); }
-.cue-selector-row.cue-selector-lit { color: var(--warning, #CCA700); }
-.cue-selector-row.cue-selector-current { color: var(--warning-icon, #FFAF0F); background-color: var(--accent-soft, #2E436E); }
-.cue-selector-row.cue-selector-failed { color: var(--error, #F14C4C); }
+.cue-selector-row:hover { background-color: var(--hover-bg); }
+.cue-selector-row.cue-selector-folder { color: var(--fg-secondary); }
+.cue-selector-row.cue-selector-lit { color: var(--warning); }
+.cue-selector-row.cue-selector-current { color: var(--warning-icon); background-color: var(--accent-soft); }
+.cue-selector-row.cue-selector-failed { color: var(--error); }
 .cue-selector-row .__twisty__ { width: 24px; height: 24px; flex-shrink: 0; }
 .cue-selector-row.__collapsed__ .__twisty__ { overlay: shape("chevron-right"); }
 .cue-selector-row.__expanded__ .__twisty__ { overlay: shape("chevron-down"); }
-.cue-selector-prefix { color: var(--fg-secondary, #9DA0A8); }
-.cue-selector-count { margin-left: auto; margin-right: 12px; color: var(--fg-secondary, #9DA0A8); font-size: 20px; }
+.cue-selector-prefix { color: var(--fg-secondary); }
+.cue-selector-count { margin-left: auto; margin-right: 12px; color: var(--fg-secondary); font-size: 20px; }
 /* Elides rather than wraps, so the window's smallest height does not depend on its width. */
-.cue-selector-status { color: var(--fg-secondary, #9DA0A8); font-size: 22px; align-self: center; max-width: 100%; white-space: nowrap;
+.cue-selector-status { color: var(--fg-secondary); font-size: 22px; align-self: center; max-width: 100%; white-space: nowrap;
     text-overflow: ellipsis; }

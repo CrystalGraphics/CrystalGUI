@@ -9,6 +9,7 @@ import com.crystalgui.style.StyleEngine;
 import com.crystalgui.style.sheet.StyleSheet;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -47,7 +48,12 @@ public final class UiThemeManager {
     /** As {@link #DEFAULT_THEME}, for the editor scheme: the one drawn to match it. */
     public static final String DEFAULT_SCHEME = "crystalgui:islands-dark";
 
-    private static final String BASE_TABLE = "crystalgui:ui/themes/base.css";
+    /** The two of the light kind: what a light theme, or a light scheme, that sets only some variables starts from. */
+    static final String LIGHT_THEME = "crystalgui:crystal-light";
+    static final String LIGHT_SCHEME = "crystalgui:islands-light";
+
+    /** What every theme and every scheme starts from. */
+    private static final List<String> BASE_TABLES = List.of("crystalgui:ui/themes/base.css", "crystalgui:ui/schemes/base.css");
 
     private static final UiThemeManager INSTANCE = new UiThemeManager();
 
@@ -99,7 +105,7 @@ public final class UiThemeManager {
     @Nullable
     private Connection following;
 
-    /** {@code themes/base.css}, the derivations under every theme; null until the first theme is registered. */
+    /** The base tables, the derivations under every theme; null until the first theme is registered. */
     @Nullable
     private Map<String, String> base;
 
@@ -199,7 +205,7 @@ public final class UiThemeManager {
      * @return whether it was read and accepted; false for a file that is no registered theme's
      */
     public boolean reload(String assetId) {
-        boolean isBase = BASE_TABLE.equals(assetId);
+        boolean isBase = BASE_TABLES.contains(assetId);
         if (!isBase && !ThemeRegistry.reload(assetId)) return false;
         publish(isBase);
         return true;
@@ -252,15 +258,24 @@ public final class UiThemeManager {
         ThemeSet.PUBLISHED.update(was -> was.with(registered, under, chosenTheme, chosenScheme, overrides));
     }
 
-    /**
-     * The table under every theme, which lets a theme say only what differs. Without it (a stripped-down consumer)
-     * themes lose those derivations and nothing else: every engine sheet carries fallbacks.
-     */
+    /** The tables under every theme, which let one say only what differs. One that is missing leaves {@code otherwise}'s. */
     private static Map<String, String> readBase(Map<String, String> otherwise) {
-        String css = CgIO.loadSource(BASE_TABLE);
-        if (css != null) return Map.copyOf(StyleSheet.themeVariables(css));
-        CrystalGuiCore.LOGGER.warn("UiThemeManager: themes/base.css not found — {}", otherwise.isEmpty()
-                ? "component-token derivations unavailable" : "keeping the derivations already loaded");
-        return otherwise;
+        Map<String, String> read = new HashMap<>(otherwise);
+        for (String table : BASE_TABLES) {
+            String css = CgIO.loadSource(table);
+            if (css == null) CrystalGuiCore.LOGGER.warn("UiThemeManager: {} not found", table);
+            else read.putAll(StyleSheet.themeVariables(css));
+        }
+        return Map.copyOf(read);
+    }
+
+    /** What a document has while no theme is in force: the base tables, Crystal Dark and Islands Dark. */
+    static Map<String, String> unthemedVariables() {
+        Map<String, String> read = new HashMap<>(readBase(Map.of()));
+        for (String file : List.of("crystalgui:ui/themes/crystal-dark.css", "crystalgui:ui/schemes/islands-dark.css")) {
+            String css = CgIO.loadSource(file);
+            if (css != null) read.putAll(StyleSheet.themeVariables(css));
+        }
+        return read;
     }
 }

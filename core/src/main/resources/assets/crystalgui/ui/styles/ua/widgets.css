@@ -12,10 +12,10 @@ button, dropdown {
     padding-bottom: 4px;
     justify-content: center;
     align-items: center;
-    background: var(--button-bg, #9A9A9A);
-    color: var(--button-fg, #222222);
+    background: var(--button-bg);
+    color: var(--button-fg);
     text-shadow: none;
-    border-radius: var(--radius-control, 4px);
+    border-radius: var(--radius-control);
 }
 button text, dropdown text,
 button::part(label), dropdown::part(label) {
@@ -26,14 +26,14 @@ button::part(label), dropdown::part(label) {
     text-overflow: ellipsis;
 }
 button:hover, dropdown:hover {
-    background: var(--button-hover-bg, #B4B4B4);
+    background: var(--button-hover-bg);
 }
 button:active, dropdown:active {
-    background: var(--button-pressed-bg, #7A7A7A);
+    background: var(--button-pressed-bg);
 }
 button:disabled, dropdown:disabled {
-    background: var(--button-disabled-bg, #6E6E6E);
-    color: var(--button-disabled-fg, #4A4A4A);
+    background: var(--button-disabled-bg);
+    color: var(--button-disabled-fg);
 }
 button::part(dropdown-gutter) {
     position: absolute;
@@ -56,21 +56,21 @@ checkbox .__mark__,
 checkbox::part(mark) {
     width: 24px;
     height: 24px;
-    background: var(--checkbox-mark-bg, #9A9A9A);
+    background: var(--checkbox-mark-bg);
     border-radius: 4px;
 }
 checkbox:hover .__mark__,
 checkbox:hover::part(mark) {
-    background: var(--checkbox-mark-hover-bg, #B4B4B4);
+    background: var(--checkbox-mark-hover-bg);
 }
 checkbox:checked .__mark__,
 checkbox:checked::part(mark) {
-    background: var(--checkbox-checked-bg, #3C8527);
+    background: var(--checkbox-checked-bg);
     overlay: shape("checkmark");
 }
 checkbox:disabled .__mark__,
 checkbox:disabled::part(mark) {
-    background: var(--checkbox-disabled-bg, #6E6E6E);
+    background: var(--checkbox-disabled-bg);
 }
 
 switch {
@@ -78,17 +78,17 @@ switch {
     height: 24px;
     padding: 0;
     align-items: center;
-    background: var(--switch-bg, #6E6E6E);
+    background: var(--switch-bg);
     /* Half the height: a pill. Change it with height. */
     border-radius: 14px;
 }
 switch:checked {
-    background: var(--switch-checked-bg, #3C8527);
+    background: var(--switch-checked-bg);
 }
 switch .__spacer__,
 switch::part(spacer) {
     flex-grow: 0;
-    transition: flex-grow var(--motion-move-fast, 150ms ease-out);
+    transition: flex-grow var(--motion-move-fast);
 }
 switch:checked .__spacer__,
 switch:checked::part(spacer) {
@@ -98,12 +98,12 @@ switch .__knob__,
 switch::part(knob) {
     height: 100%;
     aspect-ratio: 1;
-    background: var(--switch-knob, #D0D1D4);
+    background: var(--switch-knob);
     border-radius: 50%;
 }
 switch:disabled .__knob__,
 switch:disabled::part(knob) {
-    background: var(--switch-disabled-knob, #8C8C8C);
+    background: var(--switch-disabled-knob);
 }
 
 slider {
@@ -117,13 +117,13 @@ slider {
 slider .__fill__,
 slider::part(fill) {
     height: 12px;
-    background: var(--slider-fill, #3C8527);
+    background: var(--slider-fill);
     border-radius: 6px;
 }
 slider .__spacer__,
 slider::part(spacer) {
     height: 12px;
-    background: var(--slider-track, #6E6E6E);
+    background: var(--slider-track);
     border-radius: 6px;
 }
 slider .__thumb__,
@@ -134,23 +134,23 @@ slider::part(thumb) {
     margin-right: -10px;
     /* Required: painter's order is insertion order, so __spacer__ would draw over the thumb. */
     z-index: 1;
-    background: var(--slider-thumb, #D0D1D4);
+    background: var(--slider-thumb);
     border-radius: 50%;
     border-width: 4px;
     border-style: solid;
-    border-color: var(--slider-thumb-ring, #FFFFFF);
+    border-color: var(--slider-thumb-ring);
 }
 slider:hover .__thumb__,
 slider:hover::part(thumb) {
-    background: var(--slider-thumb-hover, #E4E5E8);
+    background: var(--slider-thumb-hover);
 }
 slider:disabled .__fill__,
 slider:disabled::part(fill) {
-    background: var(--slider-disabled-fill, #5A6E5A);
+    background: var(--slider-disabled-fill);
 }
 slider:disabled .__thumb__,
 slider:disabled::part(thumb) {
-    background: var(--slider-disabled-thumb, #8C8C8C);
+    background: var(--slider-disabled-thumb);
 }
 
 splitview {
@@ -160,13 +160,13 @@ splitview {
 /* Child combinators: a SplitView nests, and a descendant rule would reach the inner one's parts. */
 splitview > .__divider__ {
     width: 8px;
-    background: var(--splitter-bg, #777777);
+    background: var(--splitter-bg);
 }
 splitview > .__divider__:hover {
-    background: var(--splitter-hover-bg, #AAAAAA);
+    background: var(--splitter-hover-bg);
 }
 splitview > .__divider__:active {
-    background: var(--splitter-pressed-bg, #DDDDDD);
+    background: var(--splitter-pressed-bg);
 }
 splitview.__vertical__ > .__divider__ {
     width: auto;
@@ -198,7 +198,7 @@ contexttoolbar > .__context-overflow__ {
     align-items: flex-start;
     gap: 8px;
     padding: 8px;
-    background: var(--panel-bg, #191A1C);
+    background: var(--panel-bg);
 }
 
 contexttoolbar text,
@@ -227,7 +227,7 @@ contexttoolbar .__config-control__ textfield,
 .__context-separator-line__ {
     width: 2px;
     height: 28px;
-    background-color: var(--statusbar-sep, #3C3F41);
+    background-color: var(--status-bar-sep);
 }
 
 .__context-overflow-panel__ > .__context-separator__ {
@@ -249,7 +249,7 @@ tabview {
 }
 tabview .__strip__ {
     flex-grow: 0;
-    background: var(--tab-strip-bg, #2A2A2A);
+    background: var(--tab-strip-bg);
 }
 tabview .__strip__.__empty__ {
     display: none;
@@ -274,11 +274,11 @@ tabview .__strip-fade__ {
 }
 tabview .__strip-fade__.__start__ {
     left: 0;
-    background: linear-gradient(to left, transparent, var(--tab-strip-bg, #2A2A2A));
+    background: linear-gradient(to left, transparent, var(--tab-strip-bg));
 }
 tabview .__strip-fade__.__end__ {
     right: 0;
-    background: linear-gradient(to right, transparent, var(--tab-strip-bg, #2A2A2A));
+    background: linear-gradient(to right, transparent, var(--tab-strip-bg));
 }
 tabview .__strip__.__clipped-start__ > .__strip-fade__.__start__,
 tabview .__strip__.__clipped-end__ > .__strip-fade__.__end__ {
@@ -336,13 +336,13 @@ tabview.__left__ > .__strip__ > .__strip-fade__.__start__,
 tabview.__right__ > .__strip__ > .__strip-fade__.__start__ {
     top: 0;
     bottom: auto;
-    background: linear-gradient(to top, transparent, var(--tab-strip-bg, #2A2A2A));
+    background: linear-gradient(to top, transparent, var(--tab-strip-bg));
 }
 tabview.__left__ > .__strip__ > .__strip-fade__.__end__,
 tabview.__right__ > .__strip__ > .__strip-fade__.__end__ {
     top: auto;
     bottom: 0;
-    background: linear-gradient(to bottom, transparent, var(--tab-strip-bg, #2A2A2A));
+    background: linear-gradient(to bottom, transparent, var(--tab-strip-bg));
 }
 /* A side rail's bar lies over the rail's outer edge, between its header and footer (TabView places top and bottom) */
 tabview.__left__ .__strip-bar__,
@@ -355,7 +355,7 @@ tabview.__left__ .__strip-bar__ { right: 0; }
 tabview.__right__ .__strip-bar__ { left: 0; }
 
 tabview .__panes__ {
-    background: var(--tab-pane-bg, #3A3A3A);
+    background: var(--tab-pane-bg);
     background-clip: padding-box;
 }
 tabview .__pane__ {
@@ -366,7 +366,7 @@ tabview .__pane__ {
 
 tabview .__pane__ > graphview,
 tabview .__pane__ > canvasview {
-    border-radius: var(--radius-panel, 0px);
+    border-radius: var(--radius-panel);
 }
 
 tab,
@@ -378,10 +378,10 @@ tab,
     justify-content: center;
     align-items: center;
     flex-direction: row;
-    background: var(--tab-bg, #6E6E6E);
+    background: var(--tab-bg);
     background-clip: padding-box;
-    color: var(--tab-fg, #DDDDDD);
-    border-radius: var(--radius-control, 0px);
+    color: var(--tab-fg);
+    border-radius: var(--radius-control);
     text-shadow: none;
 
     /* A transparent border at rest, so selecting a tab changes its colour and not its layout. */
@@ -414,7 +414,7 @@ tab::part(close) {
     background-color: #00000000;
     overlay: shape("cross");
     cursor: pointer;
-    color: var(--tab-close-fg, #5A5D63);
+    color: var(--tab-close-fg);
 }
 tab:hover .__close__,
 tab:checked .__close__,
@@ -424,38 +424,38 @@ tab:checked::part(close) {
 }
 tab .__close__:hover,
 tab::part(close):hover {
-    color: var(--tab-close-hover-fg, #DDDDDD);
+    color: var(--tab-close-hover-fg);
 }
 
 tab:hover,
 .__problem-tab__:hover {
-    background: var(--tab-hover-bg, #8C8C8C);
+    background: var(--tab-hover-bg);
     background-clip: padding-box;
 }
 tab:checked,
 .__problem-tab__.__selected__ {
-    background: var(--tab-active-bg, #3A3A3A);
-    color: var(--tab-active-fg, #FFFFFF);
-    border-color: var(--tab-active-border, #4A4A4A);
+    background: var(--tab-active-bg);
+    color: var(--tab-active-fg);
+    border-color: var(--tab-active-border);
 }
 dockgroup:focus-within tab:checked,
 viewcontainer:focus-within tab:checked,
 viewcontainer:focus-within .__problem-tab__.__selected__,
 window.__tool-window__:focus-within tab:checked,
 window.__tool-window__:focus-within .__problem-tab__.__selected__ {
-    background: var(--tab-focused-bg, #2F5F9E);
-    color: var(--tab-focused-fg, #FFFFFF);
-    border-color: var(--tab-focused-border, #4A88C7);
+    background: var(--tab-focused-bg);
+    color: var(--tab-focused-fg);
+    border-color: var(--tab-focused-border);
 }
 
 .decoration-library {
-    background: var(--tab-library-bg, #281F1C);
+    background: var(--tab-library-bg);
 }
 
 tab:disabled {
-    background: var(--tab-disabled-bg, #4A4A4A);
+    background: var(--tab-disabled-bg);
     background-clip: padding-box;
-    color: var(--tab-disabled-fg, #6E6E6E);
+    color: var(--tab-disabled-fg);
 }
 
 markupview {
@@ -472,8 +472,8 @@ markupview .__markup-paragraph__ {
 markupview .__markup-paragraph__::highlight(markup-code),
 markupview .__markup-heading__::highlight(markup-code),
 markupview .__markup-bullet__::highlight(markup-code) {
-    color: var(--markup-code-fg, #C9D1D9);
-    background-color: var(--markup-code-bg, #2E3033);
+    color: var(--markup-code-fg);
+    background-color: var(--markup-code-bg);
     padding-left: 6px;
     padding-right: 6px;
     border-radius: 6px;
@@ -490,13 +490,13 @@ markupview .__markup-heading__::highlight(markup-emphasis) {
 }
 
 markupview .__markup-paragraph__::highlight(markup-link) {
-    color: var(--markup-link-fg, #548AF7);
+    color: var(--markup-link-fg);
 }
 
 markupview .__markup-paragraph__::highlight(markup-link-hover) {
-    color: var(--markup-link-fg, #548AF7);
+    color: var(--markup-link-fg);
     text-decoration-line: underline;
-    text-decoration-color: var(--markup-link-fg, #548AF7);
+    text-decoration-color: var(--markup-link-fg);
 }
 
 markupview .__markup-link-hover__ {
@@ -507,7 +507,7 @@ markupview .__markup-heading__ {
     width: 100%;
     white-space: normal;
     font-weight: bold;
-    color: var(--markup-heading-fg, #DFE1E5);
+    color: var(--markup-heading-fg);
     margin-top: 4px;
 }
 
@@ -521,18 +521,18 @@ markupview .__markup-h6__ { font-size: 20px; }
 markupview .__markup-code__ {
     flex-direction: column;
     width: 100%;
-    background-color: var(--markup-pre-bg, #2B2B2B);
+    background-color: var(--markup-pre-bg);
     padding: 12px;
     border-radius: 6px;
     overflow: auto;
     outline-width: 2px;
     outline-style: solid;
-    outline-color: var(--markup-pre-border, #393B40);
+    outline-color: var(--markup-pre-border);
 }
 
 markupview .__markup-code__ > text {
     white-space: nowrap;
-    color: var(--markup-pre-fg, #C9D1D9);
+    color: var(--markup-pre-fg);
     font-family: "JetBrains Mono";
 }
 
@@ -551,7 +551,7 @@ markupview .__markup-item__ {
 
 markupview .__markup-bullet__ {
     flex-shrink: 0;
-    color: var(--markup-bullet-fg, #9DA0A8);
+    color: var(--markup-bullet-fg);
 }
 
 markupview .__markup-item-body__ {
@@ -570,7 +570,7 @@ markupview .__markup-quote__ {
 markupview .__markup-quote-rule__ {
     width: 4px;
     flex-shrink: 0;
-    background-color: var(--markup-quote-rule, #4A4D52);
+    background-color: var(--markup-quote-rule);
 }
 
 markupview .__markup-definitions__ {
@@ -590,7 +590,7 @@ markupview .__markup-term__ {
     flex-shrink: 0;
     white-space: normal;
     max-width: 264px;
-    color: var(--markup-term-fg, #9DA0A8);
+    color: var(--markup-term-fg);
 }
 
 markupview .__markup-detail__ {
@@ -609,7 +609,7 @@ markupview .__markup-table__ {
 markupview .__markup-caption__ {
     white-space: normal;
     padding-bottom: 4px;
-    color: var(--markup-term-fg, #9DA0A8);
+    color: var(--markup-term-fg);
 }
 
 markupview .__markup-row__ {
@@ -629,18 +629,18 @@ markupview .__markup-cell__ {
 
 markupview .__markup-header-cell__ {
     font-weight: bold;
-    color: var(--markup-term-fg, #9DA0A8);
+    color: var(--markup-term-fg);
 }
 
 /* Stroked, not boxes: MarkupView.TableGrid reads these two colours. */
 markupview .__markup-table__ {
-    border-color: var(--markup-table-rule, #3A3D42);
+    border-color: var(--markup-table-rule);
 }
 
 .__twisty__ {
-    color: var(--tree-twisty-fg, #9AA0AA);
+    color: var(--tree-twisty-fg);
 }
 
 .__twisty__:hover {
-    color: var(--tree-twisty-hover-fg, #FFFFFF);
+    color: var(--tree-twisty-hover-fg);
 }

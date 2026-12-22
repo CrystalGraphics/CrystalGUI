@@ -101,7 +101,7 @@
     color: var(--cfg-value-text);
     border-width: 2px;
     border-style: solid;
-    border-color: var(--configkit-field-border, #343434);
+    border-color: var(--config-field-border);
     border-top-color: var(--cfg-field-border-top);
     border-bottom-color: var(--cfg-field-border-bottom);
     border-radius: 8px;
@@ -113,14 +113,14 @@
 }
 .__config-control__ button:hover,
 .__config-control__ dropdown:hover {
-    background: var(--configkit-dropdown-hover-bg, #5A5A5A);
+    background: var(--config-dropdown-hover-bg);
 }
 .__config-control__ button:active,
 .__config-control__ dropdown:active {
-    background: var(--configkit-dropdown-pressed-bg, #3D3D3D);
+    background: var(--config-dropdown-pressed-bg);
 }
 .__config-control__.__slider__ slider .__fill__,
-.__config-control__.__slider__ slider::part(fill) { background: var(--configkit-slider-fill, #3C8527); }
+.__config-control__.__slider__ slider::part(fill) { background: var(--config-slider-fill); }
 .__config-control__.__slider__ slider .__track__ { background: var(--cfg-field); }
 .__config-control__.__boolean__ { flex-grow: 0; flex-direction: row; }
 .__config-control__.__boolean__ checkbox,
@@ -135,24 +135,24 @@
     background: #00000000;
     border-width: 2px;
     border-style: solid;
-    border-color: var(--button-border, #393B40);
-    border-radius: var(--radius-control, 4px);
+    border-color: var(--button-border);
+    border-radius: var(--radius-control);
 }
 .__config-control__.__boolean__ checkbox:checked .__mark__,
 .__config-control__.__boolean__ checkbox:checked::part(mark) {
     background: #00000000;
-    color: var(--checkbox-checked-fg, #5FAD65);
+    color: var(--checkbox-checked-fg);
     overlay: shape("checkmark");
 }
 .__config-control__.__boolean__ checkbox:hover .__mark__,
-.__config-control__.__boolean__ checkbox:hover::part(mark) { background: var(--configkit-check-hover-bg, #3A3A3A); }
+.__config-control__.__boolean__ checkbox:hover::part(mark) { background: var(--config-check-hover-bg); }
 
 .__config-control__.__color__ .__swatch__ {
     width: 100%;
     height: var(--cfg-ctrl-h);
     flex-direction: column;
     border-radius: 4px;
-    outline: 2px var(--configkit-swatch-border, #1A1A1A) solid;
+    outline: 2px var(--config-swatch-border) solid;
     outline-offset: 0px;
     cursor: pointer;
 }
@@ -164,11 +164,11 @@
 .__config-control__.__color__ .__alpha-bar__ {
     width: 100%;
     height: 6px;
-    background: var(--configkit-alpha-bg, #14140F);
+    background: var(--config-alpha-bg);
 }
 .__config-control__.__color__ .__alpha-fill__ {
     height: 6px;
-    background: var(--configkit-alpha-fill, #FFFFFF);
+    background: var(--config-alpha-fill);
 }
 .__config-control__.__color__ .__color-hex__ { display: none; }
 
@@ -201,12 +201,12 @@
 }
 .__config-control__.__mask__ .__mask-row__ .__mark__ { background: var(--cfg-field); }
 .__config-control__.__mask__ .__mask-row__:checked .__mark__ { overlay: shape("checkmark"); }
-.__config-control__.__mask__ .__mask-row__:hover .__mark__ { background: var(--configkit-check-hover-bg, #3A3A3A); }
-.__config-control__.__mask__ .__mask-row__:checked:hover .__mark__ { background: var(--configkit-check-hover-bg, #3A3A3A); }
+.__config-control__.__mask__ .__mask-row__:hover .__mark__ { background: var(--config-check-hover-bg); }
+.__config-control__.__mask__ .__mask-row__:checked:hover .__mark__ { background: var(--config-check-hover-bg); }
 .__config-control__.__mask__ .__mask-row__::part(mark) { background: var(--cfg-field); }
 .__config-control__.__mask__ .__mask-row__:checked::part(mark) { overlay: shape("checkmark"); }
-.__config-control__.__mask__ .__mask-row__:hover::part(mark) { background: var(--configkit-check-hover-bg, #3A3A3A); }
-.__config-control__.__mask__ .__mask-row__:checked:hover::part(mark) { background: var(--configkit-check-hover-bg, #3A3A3A); }
+.__config-control__.__mask__ .__mask-row__:hover::part(mark) { background: var(--config-check-hover-bg); }
+.__config-control__.__mask__ .__mask-row__:checked:hover::part(mark) { background: var(--config-check-hover-bg); }
 
 .__config-control__.__classchips__ { flex-direction: column; }
 .__config-control__.__classchips__ .__chips__ {
@@ -221,7 +221,7 @@
     background: var(--cfg-field);
     border-width: 2px;
     border-style: solid;
-    border-color: var(--configkit-field-border, #343434);
+    border-color: var(--config-field-border);
     border-top-color: var(--cfg-field-border-top);
     border-bottom-color: var(--cfg-field-border-bottom);
     border-radius: 8px;
@@ -233,27 +233,27 @@
     height: 28px;
     padding-left: 10px;
     padding-right: 4px;
-    border-radius: var(--radius-control, 6px);
+    border-radius: var(--radius-control);
     background: var(--cfg-field);
-    outline: 2px var(--button-border, #393B40) solid;
+    outline: 2px var(--button-border) solid;
 }
-.__config-control__.__classchips__ .__chip__.__flagged__ { outline: 2px var(--warning, #CCA700) solid; }
-.__config-control__.__classchips__ .__chip-label__ { color: var(--fg, #DFE1E5); }
+.__config-control__.__classchips__ .__chip__.__flagged__ { outline: 2px var(--warning) solid; }
+.__config-control__.__classchips__ .__chip-label__ { color: var(--fg); }
 .__config-control__.__classchips__ .__chip-remove__ {
     width: 24px;
     height: 24px;
     flex-shrink: 0;
     padding: 4px;
-    border-radius: var(--radius-control, 6px);
+    border-radius: var(--radius-control);
     overlay: icon("crystalgui:x");
     overlay-size: contain;
     overlay-origin: content-box;
-    color: var(--fg-secondary, #9DA0A8);
+    color: var(--fg-secondary);
     cursor: pointer;
 }
 .__config-control__.__classchips__ .__chip-remove__:hover {
-    background: var(--configkit-check-hover-bg, #3A3A3A);
-    color: var(--fg, #DFE1E5);
+    background: var(--config-check-hover-bg);
+    color: var(--fg);
 }
 .__config-control__.__classchips__ .__chip-prompt__ {
     width: 0;
@@ -268,16 +268,16 @@
     position: absolute;
     left: 12px;
     top: 6px;
-    color: var(--fg-hint, #7A7A7A);
+    color: var(--fg-hint);
 }
 .__chip-suggestions__ { padding: 4px; min-width: 240px; }
 .__chip-suggestions__ .__chip-suggestion__ {
     padding: 4px 12px;
-    border-radius: var(--radius-control, 6px);
-    color: var(--fg, #DFE1E5);
+    border-radius: var(--radius-control);
+    color: var(--fg);
 }
 .__chip-suggestions__ .__chip-suggestion__:hover,
-.__chip-suggestions__ .__chip-suggestion__.__active__ { background: var(--accent-soft, #2E436E); }
+.__chip-suggestions__ .__chip-suggestion__.__active__ { background: var(--accent-soft); }
 .__chip-suggestions__ scrollerview { max-height: 480px; }
 .__chip-suggestions__ .__suggestion-separator__ {
     height: 2px;
@@ -285,7 +285,7 @@
     margin-bottom: 8px;
     margin-left: 12px;
     margin-right: 12px;
-    background: var(--fg-hint, #7A7A7A);
+    background: var(--fg-hint);
 }
 
 .__config-control__.__matrix__ { flex-direction: column; gap: 2px; }
@@ -347,7 +347,7 @@ configuratorpanel.__scroll-view__.__v-gutter__ {
     padding-right: var(--cfg-pad-x);
     margin-top: 4px;
     margin-bottom: 2px;
-    border-radius: var(--radius-control, 4px);
+    border-radius: var(--radius-control);
 }
 .__configurator-group__ > .__head__ > .__title__ {
     width: auto;
@@ -394,7 +394,7 @@ configuratorpanel.__scroll-view__.__v-gutter__ {
     color: var(--cfg-label-text);
     padding-left: var(--cfg-pad-x);
     padding-right: var(--cfg-pad-x);
-    border-radius: var(--radius-control, 4px);
+    border-radius: var(--radius-control);
 }
 .__config-control__.__header__ .__title__ {
     font-size: var(--cfg-font);
@@ -436,7 +436,7 @@ configuratorpanel.__scroll-view__.__v-gutter__ {
     height: 2px;
     margin-top: 6px;
     margin-bottom: 6px;
-    background-color: var(--statusbar-sep, #3C3F41);
+    background-color: var(--status-bar-sep);
 }
 
 .__config-control__.__anchor__ {
@@ -452,15 +452,15 @@ configuratorpanel.__scroll-view__.__v-gutter__ {
 .__config-control__.__anchor__ .__anchor-cell__ {
     width: 8px;
     height: 8px;
-    background-color: var(--border-strong, #55607A);
+    background-color: var(--border-strong);
     cursor: pointer;
 }
 .__config-control__.__anchor__ .__anchor-cell__.__on__ {
-    background-color: var(--accent, #3574F0);
+    background-color: var(--accent);
 }
 
 .__config-control__.__boolean__ .__toggle__.__on__ {
-    background: var(--configkit-dropdown-pressed-bg, #3D3D3D);
+    background: var(--config-dropdown-pressed-bg);
 }
 
 .__config-control__.__array__ { flex-direction: column; }
@@ -532,7 +532,7 @@ configuratorpanel.__scroll-view__.__v-gutter__ {
 }
 .__config-control__.__array__.__inline-list__ .__empty__ {
     padding-left: 0px;
-    color: var(--fg-hint, #7A7A7A);
+    color: var(--fg-hint);
 }
 .__config-control__.__array__.__inline-list__ > .__foot__ {
     align-self: flex-start;
@@ -611,7 +611,7 @@ configuratorpanel.__scroll-view__.__v-gutter__ {
 }
 .__blackboard__ .__empty__ {
     font-size: var(--cfg-font);
-    color: var(--blackboard-empty-fg, #7A7A7A);
+    color: var(--blackboard-empty-fg);
     padding-left: var(--cfg-pad-x);
     padding-top: 8px;
     white-space: nowrap;
@@ -684,15 +684,15 @@ configuratorpanel.__scroll-view__.__v-gutter__ {
 }
 
 treeview .__drop-target__ {
-    outline: 2px var(--tree-drop-border, #4A90D9) solid;
+    outline: 2px var(--tree-drop-border) solid;
 }
 treeview .__drop-before__ {
     outline: 0 none;
-    outline-image: linear-gradient(to bottom, var(--tree-drop-border, #4A90D9) 0%, var(--tree-drop-border, #4A90D9) 9%, transparent 9%);
+    outline-image: linear-gradient(to bottom, var(--tree-drop-border) 0%, var(--tree-drop-border) 9%, transparent 9%);
 }
 treeview .__drop-after__ {
     outline: 0 none;
-    outline-image: linear-gradient(to top, var(--tree-drop-border, #4A90D9) 0%, var(--tree-drop-border, #4A90D9) 9%, transparent 9%);
+    outline-image: linear-gradient(to top, var(--tree-drop-border) 0%, var(--tree-drop-border) 9%, transparent 9%);
 }
 
 treeview .__cut__ {
@@ -709,7 +709,7 @@ treeview .__cut__ {
 }
 .__property-pill__ .__name__ {
     font-size: var(--cfg-font);
-    color: var(--pill-name-fg, #E4E4E4);
+    color: var(--pill-name-fg);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -719,7 +719,7 @@ treeview .__cut__ {
     /* No shrink: a shrinkable item adds nothing to its row's min-content width. */
     flex-shrink: 0;
     font-size: 16px;
-    color: var(--pill-type-fg, #8C8C8C);
+    color: var(--pill-type-fg);
     text-align: right;
     white-space: nowrap;
     overflow: hidden;

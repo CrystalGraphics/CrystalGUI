@@ -8,27 +8,41 @@
 /* ── The frame ─────────────────────────────────────────────────────────────────────────── */
 
 gallery {
+    --gallery-chip-bg: light-dark(#0000000F, #FFFFFF14);
+    --gallery-chip-code-bg: light-dark(#3574F024, #3574F02E);
+    --gallery-chip-soon-bg: light-dark(#0000000A, #FFFFFF0D);
+    --gallery-summary-bg: light-dark(#0000000F, #00000040);
+    --gallery-cell-pair-bg: light-dark(#3574F014, #3574F01A);
+    --gallery-pass-bg: light-dark(#3C852726, #5FAD6526);
+    --gallery-fail-bg: light-dark(#E5576526, #F14C4C26);
+    --gallery-not-run-bg: light-dark(#0000000A, #FFFFFF0F);
+    --gallery-hero-start: light-dark(#DCE6FA, #2A3A5E);
+    --gallery-hero-end: light-dark(#F7F8FA, #1E1F22);
+    --gallery-code-fg: light-dark(#2D5BC4, #B8C9F5);
+    --gallery-stage-top: light-dark(#F2F3F5, #1A1C20);
+    --gallery-slot-edge: light-dark(#D3D5DB, #2F3237);
+
     flex-direction: row;
     width: 100%;
     height: 100%;
     min-width: 640px;
     min-height: 400px;
     font-size: 18px;
-    color: var(--fg, #DFE1E5);
-    background-color: var(--surface-panel, #191A1C);
+    color: var(--fg);
+    background-color: var(--surface-panel);
 }
 
 /* The rail: its brand and check runner pinned, its pages scrolling between them at any zoom */
 gallery tabview.gg-tabs {
-    --tab-strip-bg: var(--surface-base, #26282B);
+    --tab-strip-bg: var(--surface-base);
 }
 
 gallery tabview.gg-tabs > .__strip__ {
     width: 272px;
     flex-shrink: 0;
     padding: 20px 14px 16px 14px;
-    background-color: var(--surface-base, #26282B);
-    border-right: 1px var(--divider, #2B2D30) solid;
+    background-color: var(--surface-base);
+    border-right: 1px var(--divider) solid;
 }
 
 gallery tabview.gg-tabs .__rail__ {
@@ -36,7 +50,7 @@ gallery tabview.gg-tabs .__rail__ {
 }
 
 gallery tabview.gg-tabs .__panes__ {
-    background: var(--surface-panel, #191A1C);
+    background: var(--surface-panel);
 }
 
 /* Each page's own scroller */
@@ -58,7 +72,7 @@ gallery .gg-brand {
     gap: 12px;
     padding: 4px 8px 20px 8px;
     margin-bottom: 8px;
-    border-bottom: 1px var(--divider, #2B2D30) solid;
+    border-bottom: 1px var(--divider) solid;
 }
 
 gallery .gg-brand-logo {
@@ -68,7 +82,7 @@ gallery .gg-brand-logo {
     justify-content: center;
     align-items: center;
     border-radius: 12px;
-    background: linear-gradient(135deg, var(--gg-brand-start, #2FB36F), var(--gg-brand-end, #1C6FBF));
+    background: linear-gradient(135deg, var(--gallery-brand-start, #2FB36F), var(--gallery-brand-end, #1C6FBF));
 }
 
 gallery pictureview.gg-brand-icon {
@@ -90,14 +104,14 @@ gallery .gg-brand-title {
 
 gallery .gg-brand-sub {
     font-size: 14px;
-    color: var(--fg-secondary, #9DA0A8);
+    color: var(--fg-secondary);
 }
 
 gallery .gg-nav-group {
     padding: 16px 10px 6px 10px;
     font-size: 13px;
     font-weight: bold;
-    color: var(--fg-hint, #7A7A7A);
+    color: var(--fg-hint);
 }
 
 gallery .gg-nav-item {
@@ -109,22 +123,22 @@ gallery .gg-nav-item {
     min-height: 40px;
     flex-shrink: 0;
     padding: 4px 12px 4px 10px;
-    color: var(--fg-secondary, #9DA0A8);
+    color: var(--fg-secondary);
     background: #00000000;
     border: 0px;
-    border-radius: var(--radius-control, 8px);
+    border-radius: var(--radius-control);
     cursor: pointer;
-    transition: background-color var(--motion-fade-fast, 150ms ease-out), color var(--motion-fade-fast, 150ms ease-out);
+    transition: background-color var(--motion-fade-fast), color var(--motion-fade-fast);
 }
 
 gallery .gg-nav-item:hover {
-    background-color: var(--hover-bg, #2E3033);
-    color: var(--fg, #DFE1E5);
+    background-color: var(--hover-bg);
+    color: var(--fg);
 }
 
 gallery tab.gg-nav-item:checked {
-    background-color: var(--accent-soft, #2E436E);
-    color: var(--fg, #DFE1E5);
+    background-color: var(--accent-soft);
+    color: var(--fg);
 }
 
 gallery tab.gg-nav-item::part(label) {
@@ -140,13 +154,13 @@ gallery tab.gg-nav-item::part(pre-icon) {
 }
 
 gallery .gg-nav-item.gg-soon {
-    color: var(--fg-disabled, #5A5D63);
+    color: var(--fg-disabled);
     cursor: default;
 }
 
 gallery .gg-nav-item.gg-soon:hover {
     background-color: #00000000;
-    color: var(--fg-disabled, #5A5D63);
+    color: var(--fg-disabled);
 }
 
 gallery .gg-nav-title {
@@ -170,30 +184,30 @@ gallery .gg-sidebar-foot {
     flex-direction: column;
     gap: 8px;
     padding-top: 16px;
-    border-top: 1px var(--divider, #2B2D30) solid;
+    border-top: 1px var(--divider) solid;
 }
 
 gallery button.gg-run {
     width: 100%;
     min-height: 40px;
-    background: var(--accent, #3574F0);
-    color: var(--fg-on-accent, #FFFFFF);
+    background: var(--accent);
+    color: var(--fg-on-accent);
     font-weight: bold;
-    transition: background-color var(--motion-fade-fast, 150ms ease-out);
+    transition: background-color var(--motion-fade-fast);
 }
 
 gallery button.gg-run:hover {
-    background: var(--accent-hover, #4A82F2);
+    background: var(--accent-hover);
 }
 
 gallery button.gg-run:disabled {
-    background: var(--accent-soft, #2E436E);
-    color: var(--fg-secondary, #9DA0A8);
+    background: var(--accent-soft);
+    color: var(--fg-secondary);
 }
 
 gallery .gg-running {
     font-size: 13px;
-    color: var(--fg-hint, #7A7A7A);
+    color: var(--fg-hint);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -217,10 +231,10 @@ gallery .gg-header {
     flex-direction: column;
     gap: 10px;
     padding: 28px 32px 28px 32px;
-    border-radius: var(--radius-panel, 16px);
-    background: linear-gradient(120deg, var(--gg-hero-start, #2A3A5E), var(--gg-hero-end, #1E1F22));
+    border-radius: var(--radius-panel);
+    background: linear-gradient(120deg, var(--gallery-hero-start, #2A3A5E), var(--gallery-hero-end, #1E1F22));
     background-origin: border-box;
-    border: 1px var(--border-base, #393B40) solid;
+    border: 1px var(--border-base) solid;
 }
 
 gallery .gg-heading {
@@ -238,7 +252,7 @@ gallery .gg-heading-title {
 
 gallery .gg-heading-lead {
     font-size: 18px;
-    color: var(--fg-secondary, #9DA0A8);
+    color: var(--fg-secondary);
 }
 
 gallery .gg-chips {
@@ -252,23 +266,23 @@ gallery .gg-chip {
     padding: 3px 10px 4px 10px;
     border-radius: 999px;
     font-size: 14px;
-    color: var(--fg, #DFE1E5);
-    background-color: var(--gg-chip-bg, #FFFFFF14);
+    color: var(--fg);
+    background-color: var(--gallery-chip-bg, #FFFFFF14);
     white-space: nowrap;
 }
 
 gallery .gg-chip-code {
     font-family: "JetBrains Mono";
     font-size: 13px;
-    color: var(--gg-code-fg, #B8C9F5);
-    background-color: var(--gg-chip-code-bg, #3574F02E);
+    color: var(--gallery-code-fg, #B8C9F5);
+    background-color: var(--gallery-chip-code-bg, #3574F02E);
 }
 
 gallery .gg-chip-soon {
     padding: 1px 8px 2px 8px;
     font-size: 12px;
-    color: var(--fg-hint, #7A7A7A);
-    background-color: var(--gg-chip-soon-bg, #FFFFFF0D);
+    color: var(--fg-hint);
+    background-color: var(--gallery-chip-soon-bg, #FFFFFF0D);
 }
 
 /* A page's checks: a dot and the words, or the dot alone in the sidebar */
@@ -279,7 +293,7 @@ gallery .gg-summary {
     padding: 5px 12px 6px 10px;
     border-radius: 999px;
     font-size: 14px;
-    background-color: var(--gg-summary-bg, #00000040);
+    background-color: var(--gallery-summary-bg, #00000040);
     flex-shrink: 0;
 }
 
@@ -287,19 +301,19 @@ gallery .gg-summary-dot {
     width: 8px;
     height: 8px;
     border-radius: 4px;
-    background-color: var(--fg-hint, #7A7A7A);
+    background-color: var(--fg-hint);
 }
 
 gallery .gg-summary.gg-pass .gg-summary-dot {
-    background-color: var(--success-icon, #5FAD65);
+    background-color: var(--success-icon);
 }
 
 gallery .gg-summary.gg-fail .gg-summary-dot {
-    background-color: var(--error, #F14C4C);
+    background-color: var(--error);
 }
 
 gallery .gg-summary.gg-fail {
-    color: var(--error, #F14C4C);
+    color: var(--error);
 }
 
 gallery .gg-summary.gg-summary-compact {
@@ -313,9 +327,9 @@ gallery .gg-card {
     flex-direction: column;
     gap: 18px;
     padding: 22px 24px 24px 24px;
-    border-radius: var(--radius-panel, 16px);
-    background-color: var(--surface-base, #26282B);
-    border: 1px var(--divider, #2B2D30) solid;
+    border-radius: var(--radius-panel);
+    background-color: var(--surface-base);
+    border: 1px var(--divider) solid;
 }
 
 gallery .gg-card-head {
@@ -330,7 +344,7 @@ gallery .gg-card-title {
 
 gallery .gg-card-sub {
     font-size: 15px;
-    color: var(--fg-secondary, #9DA0A8);
+    color: var(--fg-secondary);
 }
 
 gallery .gg-tiles {
@@ -359,9 +373,9 @@ gallery .gg-stage {
     min-height: 120px;
     padding: 20px;
     border-radius: 12px;
-    background: linear-gradient(180deg, var(--gg-stage-top, #1A1C20), var(--surface-recessed, #131416));
+    background: linear-gradient(180deg, var(--gallery-stage-top, #1A1C20), var(--surface-recessed));
     background-origin: border-box;
-    border: 1px var(--divider, #2B2D30) solid;
+    border: 1px var(--divider) solid;
 }
 
 /* A picture that frames itself fills its stage, clipped by the stage's edge alone */
@@ -380,7 +394,7 @@ gallery .gg-tile-caption {
 
 gallery .gg-tile-detail {
     font-size: 14px;
-    color: var(--fg-secondary, #9DA0A8);
+    color: var(--fg-secondary);
 }
 
 /* ── Controls ──────────────────────────────────────────────────────────────────────────── */
@@ -391,9 +405,9 @@ gallery .gg-toolbar {
     flex-wrap: wrap;
     gap: 14px;
     padding: 14px 16px;
-    border-radius: var(--radius-panel, 16px);
-    background-color: var(--surface-base, #26282B);
-    border: 1px var(--divider, #2B2D30) solid;
+    border-radius: var(--radius-panel);
+    background-color: var(--surface-base);
+    border: 1px var(--divider) solid;
 }
 
 gallery .gg-search {
@@ -404,26 +418,26 @@ gallery .gg-segmented {
     flex-direction: row;
     gap: 2px;
     padding: 3px;
-    border-radius: var(--radius-control, 8px);
-    background-color: var(--surface-recessed, #131416);
+    border-radius: var(--radius-control);
+    background-color: var(--surface-recessed);
 }
 
 gallery button.gg-segment {
     min-width: 64px;
     padding: 2px 12px 4px 12px;
     background: #00000000;
-    color: var(--fg-secondary, #9DA0A8);
+    color: var(--fg-secondary);
     border-radius: 6px;
-    transition: background-color var(--motion-fade-fast, 150ms ease-out), color var(--motion-fade-fast, 150ms ease-out);
+    transition: background-color var(--motion-fade-fast), color var(--motion-fade-fast);
 }
 
 gallery button.gg-segment:hover {
-    color: var(--fg, #DFE1E5);
+    color: var(--fg);
 }
 
 gallery button.gg-segment.gg-on {
-    background: var(--accent, #3574F0);
-    color: var(--fg-on-accent, #FFFFFF);
+    background: var(--accent);
+    color: var(--fg-on-accent);
 }
 
 gallery .gg-labelled {
@@ -434,7 +448,7 @@ gallery .gg-labelled {
 
 gallery .gg-label {
     font-size: 16px;
-    color: var(--fg-secondary, #9DA0A8);
+    color: var(--fg-secondary);
 }
 
 gallery .gg-controls {
@@ -449,7 +463,7 @@ gallery slider.gg-layers {
 
 gallery .gg-status-line {
     font-size: 14px;
-    color: var(--fg-secondary, #9DA0A8);
+    color: var(--fg-secondary);
     font-family: "JetBrains Mono";
 }
 
@@ -467,17 +481,17 @@ gallery .gg-cell {
     gap: 4px;
     padding: 6px;
     border-radius: 8px;
-    background-color: var(--surface-recessed, #131416);
-    border: 1px var(--gg-slot-edge, #2F3237) solid;
-    transition: background-color var(--motion-fade-fast, 150ms ease-out);
+    background-color: var(--surface-recessed);
+    border: 1px var(--gallery-slot-edge, #2F3237) solid;
+    transition: background-color var(--motion-fade-fast);
 }
 
 gallery .gg-cell:hover {
-    background-color: var(--hover-bg, #2E3033);
+    background-color: var(--hover-bg);
 }
 
 gallery .gg-cell.gg-cell-pair {
-    background-color: var(--gg-cell-pair-bg, #3574F01A);
+    background-color: var(--gallery-cell-pair-bg, #3574F01A);
 }
 
 gallery pictureview.gg-icon-16 {
@@ -541,13 +555,13 @@ gallery .gg-tip-row {
     align-items: flex-start;
     gap: 20px;
     padding: 14px 0px;
-    border-top: 1px var(--divider, #2B2D30) solid;
+    border-top: 1px var(--divider) solid;
 }
 
 gallery .gg-column-head {
     font-size: 13px;
     font-weight: bold;
-    color: var(--fg-hint, #7A7A7A);
+    color: var(--fg-hint);
 }
 
 gallery .gg-tip-slot {
@@ -591,8 +605,8 @@ gallery .gg-themed-tip {
     gap: 2px;
     font-size: 17px;
     border-radius: 10px;
-    background-color: var(--surface-overlay, #2B2D30);
-    border: 1px var(--border-strong, #5A5D63) solid;
+    background-color: var(--surface-overlay);
+    border: 1px var(--border-strong) solid;
 }
 
 /* ── Scenes ────────────────────────────────────────────────────────────────────────────── */
@@ -614,7 +628,7 @@ gallery .gg-scene-stage {
     padding: 0px;
     border-radius: 12px;
     overflow: hidden;
-    border: 1px var(--divider, #2B2D30) solid;
+    border: 1px var(--divider) solid;
 }
 
 gallery sceneview.gg-guidebook {
@@ -650,12 +664,12 @@ gallery .gg-stat {
     min-width: 150px;
     padding: 16px 20px;
     border-radius: 14px;
-    background-color: var(--surface-base, #26282B);
-    border: 1px var(--divider, #2B2D30) solid;
+    background-color: var(--surface-base);
+    border: 1px var(--divider) solid;
 }
 
 gallery .gg-card .gg-stat {
-    background-color: var(--surface-recessed, #131416);
+    background-color: var(--surface-recessed);
 }
 
 gallery .gg-stat-value {
@@ -665,7 +679,7 @@ gallery .gg-stat-value {
 
 gallery .gg-stat-label {
     font-size: 14px;
-    color: var(--fg-secondary, #9DA0A8);
+    color: var(--fg-secondary);
 }
 
 gallery .gg-checks {
@@ -678,7 +692,7 @@ gallery .gg-check {
     align-items: flex-start;
     width: 100%;
     padding: 12px 0px;
-    border-top: 1px var(--divider, #2B2D30) solid;
+    border-top: 1px var(--divider) solid;
 }
 
 gallery .gg-check-words {
@@ -695,12 +709,12 @@ gallery .gg-check-id {
 
 gallery .gg-check-claim {
     font-size: 15px;
-    color: var(--fg-secondary, #9DA0A8);
+    color: var(--fg-secondary);
 }
 
 gallery .gg-check-value {
     font-size: 14px;
-    color: var(--fg-hint, #7A7A7A);
+    color: var(--fg-hint);
 }
 
 gallery .gg-pill {
@@ -712,27 +726,27 @@ gallery .gg-pill {
 }
 
 gallery .gg-pass {
-    color: var(--success-icon, #5FAD65);
+    color: var(--success-icon);
 }
 
 gallery .gg-pill.gg-pass {
-    background-color: var(--gg-pass-bg, #5FAD6526);
+    background-color: var(--gallery-pass-bg, #5FAD6526);
 }
 
 gallery .gg-fail {
-    color: var(--error, #F14C4C);
+    color: var(--error);
 }
 
 gallery .gg-pill.gg-fail {
-    background-color: var(--gg-fail-bg, #F14C4C26);
+    background-color: var(--gallery-fail-bg, #F14C4C26);
 }
 
 gallery .gg-skipped,
 gallery .gg-not-run {
-    color: var(--fg-secondary, #9DA0A8);
+    color: var(--fg-secondary);
 }
 
 gallery .gg-pill.gg-skipped,
 gallery .gg-pill.gg-not-run {
-    background-color: var(--gg-not-run-bg, #FFFFFF0F);
+    background-color: var(--gallery-not-run-bg, #FFFFFF0F);
 }

@@ -1,9 +1,37 @@
-/* base.css — the component-token derivation table: every component token as var() of a system role.
- * A theme pins the system roles and only what cannot derive; docs/CGUI_THEMING.md lists them.
- * The motions are here whole, so a theme that names none still moves.
+/* What every theme starts from: the variables all themes share, and one for each piece of a component.
+ *
+ * A theme sets its main colours, which themes/crystal-dark.css lists, and everything here follows them. It can set
+ * any variable here too. light-dark(a, b) is a in a light theme and b in a dark one.
+ *
+ * Main variables come first, then the components, in the order of the folders in ui/styles/.
  */
 
 theme {
+    /* ── Shared by every theme ─────────────────────────────────────────────────────────────────────────── */
+
+    /* Text and icons on the accent, or on any other strong colour */
+    --fg-on-accent: #FFFFFF;
+    /* Buttons, links and selections that stand out, and every focused field */
+    --accent: #3574F0;
+    /* The outline of what the keyboard is on */
+    --focus-ring: #0060DF;
+    --warning-icon: #FFAF0F;
+    /* A taskbar button flashing for a window that wants attention, and its mark */
+    --attention: #C4621A;
+    --attention-mark: #F7A04A;
+
+    /* Buttons, fields, menu rows */
+    --radius-control: 8px;
+    /* The workbench's panels */
+    --radius-panel: 16px;
+    /* Between the workbench's panels */
+    --panel-gap: 6px;
+
+    /* Menus, dropdowns, popovers and tooltips */
+    --shadow-popup: 0 15px 30px #0000003D;
+
+    /* ── Motion ────────────────────────────────────────────────────────────────────────────────────────── */
+
     /* Motion roles, a time and a curve each. A fade never bounces; a move may. Each names what plays it */
 
     /* Hovers (taskbar, launcher, window switcher, galleries), tooltips, notifications, panel header buttons;
@@ -44,39 +72,9 @@ theme {
     --taskbar-entry-open-motion: 400ms cubic-bezier(0.333333, 1, 0.666667, 1);
     --taskbar-entry-close-motion: 280ms cubic-bezier(0.333333, 1, 0.666667, 1);
 
-    --activitybar-badge-fg: var(--fg-on-accent);
-    --activitybar-bg: var(--surface-base);
-    --activitybar-separator: var(--border-strong);
+    /* ── widgets/ ──────────────────────────────────────────────────────────────────────────────────────────── */
 
-    --balloon-bg: var(--surface-base);
-    --balloon-border: var(--border-base);
-    --balloon-hover-bg: var(--hover-bg);
-
-    --banner-border: var(--divider);
-
-    --blackboard-arrow-fg: var(--fg-hint);
-    --blackboard-arrow-hover-fg: var(--fg);
-    --blackboard-empty-fg: var(--fg-hint);
-    --blackboard-subtitle-fg: var(--fg-hint);
-    --blackboard-type-fg: var(--fg-hint);
-
-    --builder-surface-bg: var(--surface-recessed);
-    --builder-page-bg: var(--surface-editor);
-    --builder-page-edge: var(--border-base);
-
-    --builder-hover: var(--accent-hover);
-    --builder-selected: var(--accent);
-    --builder-selected-parent: var(--border-strong);
-    --builder-tag-fg: var(--fg-on-accent);
-    --builder-handle-bg: var(--fg-on-accent);
-    --builder-guide: var(--error);
-
-    --lab-stop-bg: var(--fg-on-accent);
-
-    --breadcrumb-current-fg: var(--fg);
-    --breadcrumb-link-fg: var(--link);
-    --breadcrumb-sep-fg: var(--fg-hint);
-
+    /* Buttons */
     --button-bg: var(--surface-raised);
     --button-border: var(--border-base);
     --button-disabled-bg: var(--surface-raised);
@@ -85,43 +83,79 @@ theme {
     --button-hover-bg: var(--pressed-bg);
     --button-pressed-bg: var(--pressed-bg);
 
+    /* Checkboxes, switches and sliders */
     --checkbox-checked-bg: var(--success);
     --checkbox-checked-fg: var(--success-icon);
     --checkbox-disabled-bg: var(--surface-raised);
     --checkbox-mark-bg: var(--surface-raised);
     --checkbox-mark-hover-bg: var(--hover-bg);
+    --switch-bg: var(--surface-raised);
+    --switch-checked-bg: var(--success);
+    --switch-disabled-knob: var(--fg-disabled);
+    --switch-knob: var(--fg);
+    --slider-disabled-fill: var(--fg-disabled);
+    --slider-disabled-thumb: var(--fg-disabled);
+    --slider-fill: var(--success);
+    --slider-thumb: var(--fg);
+    --slider-thumb-hover: var(--fg);
+    --slider-thumb-ring: var(--fg-on-accent);
+    --slider-track: var(--surface-raised);
 
-    --colorpicker-channel-fg: var(--fg-secondary);
-    --colorpicker-handle-ring: var(--fg-on-accent);
-    --colorpicker-thumb: var(--fg-on-accent);
-    --colorpicker-thumb-ring: var(--border-strong);
+    /* Text boxes */
+    --field-bg: var(--surface-recessed);
+    --field-conflict-border: var(--error);
+    --field-disabled-bg: var(--surface-base);
+    --field-disabled-fg: var(--fg-disabled);
+    --field-fg: var(--fg);
+    --field-invalid-fg: var(--error);
+    --field-placeholder: var(--fg-hint);
+    --field-invalid-bg: light-dark(#FBE9E9, #4A2A2A);
 
-    --configkit-alpha-fill: var(--fg-on-accent);
-    --configkit-band-bg: var(--surface-raised);
-    --configkit-check-hover-bg: var(--hover-bg);
-    --configkit-dropdown-hover-bg: var(--hover-bg);
-    --configkit-dropdown-pressed-bg: var(--pressed-bg);
-    --configkit-field-bg: var(--surface-recessed);
-    --configkit-field-border: var(--border-field);
-    --configkit-field-border-bottom: var(--border-base);
-    --configkit-field-border-top: var(--border-field);
-    --configkit-label-fg: var(--fg);
-    --configkit-list-body-bg: var(--surface-panel);
-    --configkit-list-head-bg: var(--surface-raised);
-    --configkit-panel-bg: var(--surface-panel);
-    --configkit-popup-bg: var(--surface-overlay);
-    --configkit-slider-fill: var(--success);
-    --configkit-swatch-border: var(--border-base);
-    --configkit-value-fg: var(--fg);
+    /* Search fields */
+    --search-field-bg: var(--surface-recessed);
+    --search-field-border: var(--border-field);
+    --search-field-caret: var(--fg);
+    --search-field-clear-fg: var(--fg-disabled);
+    --search-field-clear-hover-bg: var(--hover-bg);
+    --search-field-clear-hover-fg: var(--fg);
+    --search-field-error-fg: var(--error);
+    --search-field-fg: var(--fg);
+    --search-field-focus-border: var(--accent);
+    --search-field-icon-fg: var(--fg-secondary);
+    --search-field-option-fg: var(--fg-secondary);
+    --search-field-option-hover-bg: var(--hover-bg);
+    --search-field-option-hover-fg: var(--fg);
+    --search-field-option-on-bg: var(--accent);
+    --search-field-option-on-fg: var(--fg-on-accent);
+    --search-field-option-on-hover-bg: var(--accent-hover);
 
-    --decoration-dirty: var(--modified);
-    --decoration-error: var(--error);
-    --decoration-ignored: var(--fg-disabled);
-    --decoration-info: var(--info);
-    --decoration-modified: var(--modified);
-    --decoration-readonly: var(--fg-hint);
-    --decoration-warning: var(--warning);
+    /* Labels, breadcrumbs, pills and pages */
+    --label-fg: var(--fg);
+    --breadcrumb-current-fg: var(--fg);
+    --breadcrumb-link-fg: var(--link);
+    --breadcrumb-sep-fg: var(--fg-hint);
+    --pill-name-fg: var(--fg);
+    --pill-type-fg: var(--fg-secondary);
+    --page-stack-empty-fg: var(--fg-hint);
+    --panel-bg: var(--surface-panel);
 
+    /* Menus */
+    --menu-accelerator: var(--fg-hint);
+    --menu-arrow: var(--fg-secondary);
+    --menu-bg: var(--surface-base);
+    --menu-border: light-dark(#C4C4C8, #323438);
+    --menu-fg: var(--fg);
+    --menu-item-disabled-fg: var(--fg-disabled);
+    --menu-item-focus-bg: var(--hover-bg);
+    --menu-mark: var(--fg);
+    --menu-separator: var(--menu-border);
+
+    /* Tooltips */
+    --tooltip-fg: var(--fg);
+    --tooltip-bg: light-dark(#FFFFFFF5, #2B2D30);
+    --tooltip-border: light-dark(#00000030, #323438);
+
+    /* Dialogs */
     --dialog-bg: var(--surface-panel);
     --dialog-border: var(--border-base);
     --dialog-edge: var(--surface-base);
@@ -132,50 +166,197 @@ theme {
     --dialog-fg: var(--fg);
     --dialog-title-bg: var(--surface-base);
     --dialog-title-fg: var(--fg);
+    --dialog-backdrop: light-dark(#00000040, #00000080);
+    --dialog-picker-bg: light-dark(#F2F2F4D0, #2E2E2E76);
 
-    --dock-active-border: var(--accent-soft);
-    --dock-bg: var(--surface-panel);
-    --dock-empty-bg: var(--surface-panel);
-    --dock-insertion-border: var(--accent);
-    --dock-missing-bg: var(--surface-raised);
+    /* Tabs */
+    --tab-active-bg: var(--surface-raised);
+    --tab-active-fg: var(--fg);
+    --tab-bg: #00000000;
+    --tab-close-fg: var(--fg-disabled);
+    --tab-close-hover-fg: var(--fg);
+    --tab-disabled-bg: var(--surface-raised);
+    --tab-disabled-fg: var(--fg-disabled);
+    --tab-fg: var(--fg-secondary);
+    --tab-hover-bg: var(--hover-bg);
+    --tab-library-bg: var(--surface-borrowed);
+    --tab-pane-bg: #00000000;
+    --tab-strip-bg: #00000000;
+    --tab-active-border: var(--border-base);
+    --tab-focused-bg: var(--accent-soft);
+    --tab-focused-border: var(--accent);
+    --tab-focused-fg: var(--fg);
 
-    --editorfind-bg: var(--surface-panel);
-    --editorfind-border: var(--surface-base);
+    /* Splitters and scrollbars */
+    --splitter-bg: var(--divider);
+    --splitter-hover-bg: var(--border-strong);
+    --splitter-pressed-bg: var(--fg);
+    --scrollbar-corner: #00000000;
+    --scrollbar-track: #00000000;
+    --scrollbar-thumb: light-dark(#5A5D6355, #8C8C8C55);
+    --scrollbar-thumb-hover: rgb(from var(--scrollbar-thumb) r g b / 60%);
+    --scrollbar-thumb-pressed: rgb(from var(--scrollbar-thumb) r g b / 80%);
+    --scrollbar-tail: #00000000;
+    --scrollbar-tail-hover: rgb(from var(--scrollbar-thumb) r g b / 20%);
 
-    --field-bg: var(--surface-recessed);
-    --field-conflict-border: var(--error);
-    --field-disabled-bg: var(--surface-base);
-    --field-disabled-fg: var(--fg-disabled);
-    --field-fg: var(--fg);
-    --field-invalid-fg: var(--error);
-    --field-placeholder: var(--fg-hint);
+    /* Lists and trees */
+    --list-hover-bg: var(--hover-bg);
+    --list-selected-bg: var(--selection-bg);
+    --list-selected-inactive-bg: var(--selection-inactive-bg);
+    --tree-dimmed-fg: var(--fg-hint);
+    --tree-drop-border: var(--accent);
+    --tree-editor-bg: var(--surface-recessed);
+    --tree-editor-border: var(--accent);
+    --tree-match-fg: var(--fg);
+    --tree-selected-inactive-bg: var(--selection-inactive-bg);
+    --tree-selected-inactive-fg: var(--fg);
+    --tree-selected-bg: var(--accent-soft);
+    --tree-selected-fg: var(--fg-on-accent);
+    --tree-fg: var(--fg);
+    --tree-twisty-fg: var(--fg-secondary);
+    --tree-twisty-hover-fg: var(--fg);
 
-    --findbar-action-bg: #00000000;
-    --findbar-action-focus-border: var(--accent);
-    --findbar-action-border: var(--border-base);
-    --findbar-action-disabled-bg: #00000000;
-    --findbar-action-disabled-fg: var(--fg-disabled);
-    --findbar-action-fg: var(--fg);
-    --findbar-arrow-fg: var(--fg-secondary);
-    --findbar-bg: var(--surface-panel);
-    --findbar-border: var(--divider);
-    --findbar-button-fg: var(--fg-secondary);
-    --findbar-button-hover-bg: var(--hover-bg);
-    --findbar-button-hover-fg: var(--fg);
-    --findbar-close-hover-bg: var(--hover-bg);
-    --findbar-count-fg: var(--fg-hint);
-    --findbar-error-fg: var(--error);
-    --findbar-fg: var(--fg);
-    --findbar-icon: var(--fg-secondary);
-    --findbar-icon-hover: var(--fg);
-    --findbar-icon-off: var(--fg-disabled);
-    --findbar-toggle-fg: var(--fg-secondary);
-    --findbar-toggle-hover-fg: var(--fg);
-    --findbar-toggle-on-bg: var(--accent);
-    --findbar-toggle-on-fg: var(--fg-on-accent);
+    /* Progress bars and charts */
+    --progress-track-bg: var(--border-base);
+    --progress-fill-bg: var(--accent);
+    --progress-cancelling-fg: var(--fg-disabled);
+    --progress-cancel-hover-fg: var(--fg);
+    --progress-cancel-hover-bg: var(--hover-bg);
+    --progress-hide-fg: var(--link);
+    --progress-hide-hover-fg: var(--accent-hover);
+    --radar-web: var(--border-base);
 
+    /* The colour picker */
+    --color-picker-channel-fg: var(--fg-secondary);
+    --color-picker-handle-ring: var(--fg-on-accent);
+    --color-picker-thumb: var(--fg-on-accent);
+    --color-picker-thumb-ring: var(--border-strong);
+    --color-picker-bg: light-dark(#FFFFFFEE, #1E1E1EDD);
+    --color-picker-handle-shadow: light-dark(#00000040, #00000080);
+
+    /* Config panels */
+    --config-alpha-fill: var(--fg-on-accent);
+    --config-band-bg: var(--surface-raised);
+    --config-check-hover-bg: var(--hover-bg);
+    --config-dropdown-hover-bg: var(--hover-bg);
+    --config-dropdown-pressed-bg: var(--pressed-bg);
+    --config-field-bg: var(--surface-recessed);
+    --config-field-border: var(--border-field);
+    --config-field-border-bottom: var(--border-base);
+    --config-field-border-top: var(--border-field);
+    --config-label-fg: var(--fg);
+    --config-list-body-bg: var(--surface-panel);
+    --config-list-head-bg: var(--surface-raised);
+    --config-panel-bg: var(--surface-panel);
+    --config-popup-bg: var(--surface-overlay);
+    --config-slider-fill: var(--success);
+    --config-swatch-border: var(--border-base);
+    --config-value-fg: var(--fg);
+    --config-alpha-bg: light-dark(#3A3A32, #14140F);
+
+    /* Markup, as documentation and messages use it */
+    --markup-bullet-fg: var(--fg-hint);
+    --markup-term-fg: var(--fg-secondary);
+    --markup-table-rule: var(--border-base);
+    --markup-code-bg: var(--hover-bg);
+    --markup-code-fg: var(--fg);
+    --markup-heading-fg: var(--fg);
+    --markup-link-fg: var(--link);
+    --markup-pre-bg: var(--surface-raised);
+    --markup-pre-fg: var(--fg);
+    --markup-pre-border: var(--border-base);
+    --markup-quote-rule: var(--divider);
+
+    /* Elements being dragged */
     --ghost-label-fg: var(--fg-on-accent);
+    --ghost-bg: light-dark(#B9CCF5D0, #2F5F9EC0);
+    --ghost-label-bg: light-dark(#55565BF0, #3C3F41F0);
+    --ghost-row-bg: rgb(from var(--surface-panel) r g b / 62.7%);
 
+    /* ── editor/ ───────────────────────────────────────────────────────────────────────────────────────────── */
+
+    /* The find bar */
+    --find-bar-editor-bg: light-dark(#F7F8FA, #191A1C);
+    --find-bar-editor-border: var(--surface-base);
+    --find-bar-action-bg: #00000000;
+    --find-bar-action-focus-border: var(--accent);
+    --find-bar-action-border: var(--border-base);
+    --find-bar-action-disabled-bg: #00000000;
+    --find-bar-action-disabled-fg: var(--fg-disabled);
+    --find-bar-action-fg: var(--fg);
+    --find-bar-arrow-fg: var(--fg-secondary);
+    --find-bar-bg: var(--surface-panel);
+    --find-bar-border: var(--divider);
+    --find-bar-button-fg: var(--fg-secondary);
+    --find-bar-button-hover-bg: var(--hover-bg);
+    --find-bar-button-hover-fg: var(--fg);
+    --find-bar-close-hover-bg: var(--hover-bg);
+    --find-bar-count-fg: var(--fg-hint);
+    --find-bar-error-fg: var(--error);
+    --find-bar-fg: var(--fg);
+    --find-bar-icon: var(--fg-secondary);
+    --find-bar-icon-hover: var(--fg);
+    --find-bar-icon-off: var(--fg-disabled);
+    --find-bar-toggle-fg: var(--fg-secondary);
+    --find-bar-toggle-hover-fg: var(--fg);
+    --find-bar-toggle-on-bg: var(--accent);
+    --find-bar-toggle-on-fg: var(--fg-on-accent);
+    --search-match-fg: var(--modified);
+
+    /* Completions */
+    --completion-deprecated: var(--fg-hint);
+    --completion-params: var(--fg-hint);
+    --completion-selected-bg: var(--accent-soft);
+    --completion-detail: var(--fg-hint);
+    --completion-hint: var(--fg-hint);
+    --completion-options-hover-bg: var(--hover-bg);
+    --completion-label: var(--fg);
+    --completion-match: var(--link);
+
+    /* Documentation pop-ups */
+    --doc-bg: var(--surface-panel);
+    --doc-border: var(--border-base);
+    --doc-problem-bg: var(--surface-base);
+    --doc-owner-fg: var(--fg-hint);
+    --doc-owner-note-fg: var(--fg-disabled);
+    --doc-body-fg: light-dark(#3A3B40, #C6C8CE);
+    --doc-footer-fg: var(--fg-hint);
+
+    /* Problems in the text */
+    --squiggle-error: var(--error);
+    --squiggle-info: var(--info);
+    --squiggle-warning: var(--warning);
+    --stripe-error: var(--error);
+    --stripe-info: var(--info);
+    --stripe-warning: var(--warning);
+    --inspection-arrow-fg: var(--fg-secondary);
+    --inspection-arrow-hover-bg: var(--border-base);
+    --inspection-arrow-hover-fg: var(--fg);
+    --inspection-clean-fg: var(--success);
+    --inspection-error-fg: var(--error);
+    --inspection-warning-fg: var(--warning);
+    --inspection-info-fg: var(--info);
+
+    /* Changed lines */
+    --diff-added-bg: light-dark(#2DA44E26, #2EA04326);
+    --diff-added-fg: rgb(from var(--diff-added-bg) r g b / 35%);
+    --diff-removed-bg: light-dark(#CF222E26, #F8514926);
+    --diff-removed-fg: rgb(from var(--diff-removed-bg) r g b / 35%);
+    --diff-changed-bg: light-dark(#0969DA1F, #58A6FF1F);
+    --diff-changed-fg: rgb(from var(--diff-changed-bg) r g b / 30%);
+
+    /* Banners over an editor */
+    --banner-border: var(--divider);
+    --banner-error-bg: light-dark(#FAE4E4, #4A2D2D);
+    --banner-error-fg: light-dark(#7A1F1F, #E5B4B4);
+    --banner-info-bg: light-dark(#DCE8F5, #2D3A4A);
+    --banner-info-fg: light-dark(#1B4568, #C8D6E5);
+    --banner-warning-bg: light-dark(#F7EEDA, #4A3F2D);
+    --banner-warning-fg: light-dark(#5C4708, #E5D6A8);
+
+    /* ── graph/ ────────────────────────────────────────────────────────────────────────────────────────────── */
+
+    /* Graphs, their nodes and ports */
     --graph-canvas: var(--surface-editor);
     --graph-collapse-fg: var(--fg-secondary);
     --graph-collapse-hover-fg: var(--fg);
@@ -193,97 +374,80 @@ theme {
     --graph-seam: var(--surface-base);
     --graph-text: var(--fg-secondary);
     --graph-text-bright: var(--fg);
+    --graph-control-row-bg: var(--graph-title-bg);
+    --graph-exposed-dot: light-dark(#4E9E2B, #7BD64B);
+    --graph-exposed-ring: var(--graph-exposed-dot);
+    --graph-inline-editor-bg: var(--graph-title-bg);
+    --graph-inputs-bg: light-dark(#D4D4DA76, #53535376);
+    --graph-marquee-bg: light-dark(#3574F028, #2C79C433);
+    --graph-marquee-border: var(--graph-selection-ring);
+    --graph-node-hover-ring: light-dark(#8FB4D8, #327090);
+    --graph-outputs-bg: light-dark(#C0C0C876, #35353576);
+    --graph-ports-bg: light-dark(#E0E0E676, #26262676);
+    --graph-selection-ring: light-dark(#3574F0, #44C0FF);
+    --graph-title-bg: light-dark(#C8C8CE76, #56565676);
 
-    --inspection-arrow-fg: var(--fg-secondary);
-    --inspection-arrow-hover-bg: var(--border-base);
-    --inspection-arrow-hover-fg: var(--fg);
-    --inspection-clean-fg: var(--success);
-    --inspection-error-fg: var(--error);
-    --inspection-warning-fg: var(--warning);
-    --inspection-info-fg: var(--info);
+    /* The blackboard */
+    --blackboard-arrow-fg: var(--fg-hint);
+    --blackboard-arrow-hover-fg: var(--fg);
+    --blackboard-empty-fg: var(--fg-hint);
+    --blackboard-subtitle-fg: var(--fg-hint);
+    --blackboard-type-fg: var(--fg-hint);
+    --blackboard-drop-line: var(--graph-selection-ring);
 
-    --insertmenu-bg: var(--surface-panel);
-    --insertmenu-border: var(--border-strong);
-    --insertmenu-title-fg: var(--fg-secondary);
-    --insertmenu-band-bg: var(--surface-base);
-    --insertmenu-divider: var(--border-base);
-    --insertmenu-relation-fg: var(--fg-secondary);
-    --insertmenu-target-fg: var(--fg);
-    --insertmenu-key-bg: var(--surface-raised);
-    --insertmenu-key-border: var(--border-strong);
-    --insertmenu-key-fg: var(--fg-secondary);
-    --insertmenu-count-fg: var(--fg-hint);
-    --insertmenu-field-bg: var(--surface-recessed);
-    --insertmenu-field-border: var(--border-field);
-    --insertmenu-field-focus-border: var(--accent);
-    --insertmenu-hover-bg: var(--hover-bg);
-    --insertmenu-icon-fg: var(--fg-secondary);
-    --insertmenu-selected-bg: var(--selection-bg);
-    --insertmenu-hint-fg: var(--fg-hint);
+    /* ── workbench/ ────────────────────────────────────────────────────────────────────────────────────────── */
 
-    --label-fg: var(--fg);
+    /* The window it fills */
+    --workbench-bg: var(--surface-base);
+    --workbench-control-hover-bg: var(--hover-bg);
+    --workbench-control-pressed-bg: var(--pressed-bg);
+    --menu-bar-bg: var(--surface-base);
+    --menu-bar-fg: var(--fg);
+    --menu-bar-burger-fg: var(--fg-secondary);
+    --menu-bar-burger-hover-fg: var(--fg);
+    --menu-bar-disabled-fg: var(--fg-disabled);
+    --menu-bar-hover-bg: var(--hover-bg);
+    --menu-bar-open-fg: var(--fg);
+    --empty-state-fg: var(--fg-hint);
+    --empty-state-chord-fg: var(--fg-hint);
+    --editor-watermark-fg: var(--fg);
 
-    --list-hover-bg: var(--hover-bg);
-    --list-selected-bg: var(--selection-bg);
-    --list-selected-inactive-bg: var(--selection-inactive-bg);
+    /* The activity bar */
+    --activity-bar-badge-fg: var(--fg-on-accent);
+    --activity-bar-bg: var(--surface-base);
+    --activity-bar-separator: var(--border-strong);
+    --activity-bar-item-fg: var(--fg);
+    --activity-bar-dot-fg: var(--accent);
+    --activity-bar-item-focused-bg: var(--accent);
+    --activity-bar-item-focused-fg: var(--fg-on-accent);
+    --activity-bar-item-hover-bg: light-dark(#D5D5DB, #46484B);
+    --activity-bar-item-checked-bg: light-dark(#DCDCE2, #46484B);
 
-    --markup-bullet-fg: var(--fg-hint);
-    --markup-term-fg: var(--fg-secondary);
-    --markup-table-rule: var(--border-base);
-    --markup-code-bg: var(--hover-bg);
-    --markup-code-fg: var(--fg);
-    --markup-heading-fg: var(--fg);
-    --markup-link-fg: var(--link);
-    --markup-pre-bg: var(--surface-raised);
-    --markup-pre-fg: var(--fg);
-    --markup-pre-border: var(--border-base);
-    --markup-quote-rule: var(--divider);
+    /* Docked panels */
+    --dock-active-border: var(--accent-soft);
+    --dock-bg: var(--surface-panel);
+    --dock-empty-bg: var(--surface-panel);
+    --dock-insertion-border: var(--accent);
+    --dock-missing-bg: var(--surface-raised);
+    --dock-drop-overlay: light-dark(#3574F033, #4A88C766);
+    --dock-floating-bg: light-dark(#F2F2F4F5, #1E1E1EF0);
+    --dock-insertion-bg: light-dark(#3574F028, #7EB6FF30);
+    --region-drop-border: var(--accent);
+    --region-drop-bg: light-dark(#3574F033, #3574F055);
+    --panel-header-fg: var(--fg);
+    --panel-header-icon: var(--fg-secondary);
+    --panel-header-icon-hover: var(--fg);
+    --panel-header-icon-hover-bg: var(--border-base);
+    --panel-header-sep: var(--surface-base);
+    --hidden-veil: rgb(from var(--surface-panel) r g b / 60%);
+    --hidden-veil-recessed: rgb(from var(--surface-recessed) r g b / 60%);
 
-    --menu-accelerator: var(--fg-hint);
-    --menu-arrow: var(--fg-secondary);
-    --menu-bg: var(--surface-base);
-    --menu-border: var(--border-base);
-    --menu-fg: var(--fg);
-    --menu-item-disabled-fg: var(--fg-disabled);
-    --menu-item-focus-bg: var(--hover-bg);
-    --menu-mark: var(--fg);
-    --menu-separator: var(--border-base);
-
-    --menubar-bg: var(--surface-base);
-    --menubar-fg: var(--fg);
-    --menubar-burger-fg: var(--fg-secondary);
-    --menubar-burger-hover-fg: var(--fg);
-    --menubar-disabled-fg: var(--fg-disabled);
-    --menubar-hover-bg: var(--hover-bg);
-    --menubar-open-fg: var(--fg);
-
+    /* The sidebar of a settings page */
     --nav-arrow-fg: var(--fg-secondary);
     --nav-label-fg: var(--fg-secondary);
     --nav-sidebar-bg: var(--surface-panel);
 
-    --notification-bg: var(--surface-base);
-    --notification-attribution-fg: var(--fg-secondary);
-    --notification-close-fg: var(--fg-hint);
-    --notification-close-hover-bg: var(--hover-bg);
-    --notification-close-hover-fg: var(--fg);
-    --notification-detail-fg: var(--fg);
-    --notification-error-fg: var(--error-icon);
-    --notification-info-fg: var(--info-icon);
-    --notification-warning-fg: var(--warning-icon);
-    --notification-hover-bg: var(--hover-bg);
-    --notification-message-fg: var(--fg);
-    --notification-secondary-fg: var(--fg-secondary);
-    --notification-secondary-hover-fg: var(--fg);
-    --notification-time-fg: var(--fg-hint);
-
-    --notifications-bg: #00000000;
-    --notifications-empty-fg: var(--fg);
-    --notifications-link-fg: var(--link);
-    --notifications-link-hover-fg: var(--accent-hover);
-    --notifications-title-fg: var(--fg-secondary);
-
-    --pagestack-empty-fg: var(--fg-hint);
-
+    /* The command palette and prompts */
     --palette-bg: var(--surface-panel);
     --palette-border: var(--border-base);
     --palette-category-fg: var(--fg-secondary);
@@ -300,17 +464,42 @@ theme {
     --palette-label-fg: var(--fg);
     --palette-match-fg: var(--accent);
     --palette-selected-bg: var(--selection-bg);
+    --prompt-bg: var(--surface-panel);
+    --prompt-border: var(--border-base);
+    --prompt-caption-fg: var(--fg);
+    --prompt-field-bg: var(--surface-recessed);
+    --prompt-field-fg: var(--fg);
+    --insert-menu-bg: var(--surface-panel);
+    --insert-menu-border: var(--border-strong);
+    --insert-menu-title-fg: var(--fg-secondary);
+    --insert-menu-band-bg: var(--surface-base);
+    --insert-menu-divider: var(--border-base);
+    --insert-menu-relation-fg: var(--fg-secondary);
+    --insert-menu-target-fg: var(--fg);
+    --insert-menu-key-bg: var(--surface-raised);
+    --insert-menu-key-border: var(--border-strong);
+    --insert-menu-key-fg: var(--fg-secondary);
+    --insert-menu-count-fg: var(--fg-hint);
+    --insert-menu-field-bg: var(--surface-recessed);
+    --insert-menu-field-border: var(--border-field);
+    --insert-menu-field-focus-border: var(--accent);
+    --insert-menu-hover-bg: var(--hover-bg);
+    --insert-menu-icon-fg: var(--fg-secondary);
+    --insert-menu-selected-bg: var(--selection-bg);
+    --insert-menu-hint-fg: var(--fg-hint);
 
-    --panel-header-fg: var(--fg);
-    --panel-header-icon: var(--fg-secondary);
-    --panel-header-icon-hover: var(--fg);
-    --panel-header-icon-hover-bg: var(--border-base);
+    /* The status bar */
+    --status-bar-bg: var(--surface-base);
+    --status-bar-crumb-fg: var(--fg-hint);
+    --status-bar-error-fg: var(--error);
+    --status-bar-fg: var(--fg-secondary);
+    --status-bar-hover-fg: var(--fg);
+    --status-bar-item-fg: var(--fg-secondary);
+    --status-bar-item-dim-fg: var(--fg-hint);
+    --status-bar-sep: var(--border-base);
+    --status-bar-warning-fg: var(--warning);
 
-    --pill-name-fg: var(--fg);
-    --pill-type-fg: var(--fg-secondary);
-
-    --preview-surface-bg: var(--surface-editor);
-
+    /* Problems, and running a program */
     --problems-bg: #00000000;
     --problems-count-fg: var(--fg-hint);
     --problems-empty-fg: var(--fg);
@@ -324,25 +513,12 @@ theme {
     --problems-tab-active-count-fg: var(--fg-secondary);
     --problems-tab-count-fg: var(--fg-hint);
     --problems-tree-line-fg: var(--fg-hint);
-    --problems-unnecessary-fg: var(--fg-hint);
-
-    --prompt-bg: var(--surface-panel);
-    --prompt-border: var(--border-base);
-    --prompt-caption-fg: var(--fg);
-    --prompt-field-bg: var(--surface-recessed);
-    --prompt-field-fg: var(--fg);
-
-    --region-drop-border: var(--accent);
-
     --run-action-disabled-fg: var(--fg-disabled);
     --run-action-fg: var(--fg-secondary);
     --run-action-hover-bg: var(--hover-bg);
     --run-action-hover-fg: var(--fg);
     --run-link-fg: var(--link);
     --run-live-fg: var(--success-icon);
-    --empty-state-fg: var(--fg-hint);
-    --empty-state-chord-fg: var(--fg-hint);
-    --editor-watermark-fg: var(--fg);
     --run-boundary-fg: var(--accent);
     --run-input-fg: var(--success);
     --run-notice-fg: var(--fg-hint);
@@ -352,81 +528,164 @@ theme {
     --run-rail-hover-bg: var(--hover-bg);
     --run-rail-idle: var(--fg-disabled);
     --run-rail-selected-bg: var(--selection-bg);
-    --run-stripe-bg: var(--surface-panel);
     --run-rail-failed: var(--error-icon);
     --run-rail-stopped: var(--warning-icon);
     --run-rail-time-fg: var(--fg-hint);
 
-    --scrollbar-corner: #00000000;
-    --scrollbar-track: #00000000;
+    /* Notifications */
+    --notification-bg: var(--surface-base);
+    --notification-attribution-fg: var(--fg-secondary);
+    --notification-close-fg: var(--fg-hint);
+    --notification-close-hover-bg: var(--hover-bg);
+    --notification-close-hover-fg: var(--fg);
+    --notification-detail-fg: var(--fg);
+    --notification-error-fg: var(--error-icon);
+    --notification-info-fg: var(--info-icon);
+    --notification-warning-fg: var(--warning-icon);
+    --notification-hover-bg: var(--hover-bg);
+    --notification-message-fg: var(--fg);
+    --notification-secondary-fg: var(--fg-secondary);
+    --notification-secondary-hover-fg: var(--fg);
+    --notification-time-fg: var(--fg-hint);
+    --notifications-bg: #00000000;
+    --notifications-empty-fg: var(--fg);
+    --notifications-link-fg: var(--link);
+    --notifications-link-hover-fg: var(--accent-hover);
+    --notifications-title-fg: var(--fg-secondary);
+    --balloon-bg: var(--surface-base);
+    --balloon-border: var(--border-base);
+    --balloon-hover-bg: var(--hover-bg);
 
-    --search-match-fg: var(--modified);
+    /* Files, as the project tree marks them */
+    --decoration-dirty: var(--modified);
+    --decoration-error: var(--error);
+    --decoration-ignored: var(--fg-disabled);
+    --decoration-info: var(--info);
+    --decoration-modified: var(--modified);
+    --decoration-readonly: var(--fg-hint);
+    --decoration-warning: var(--warning);
 
-    --searchfield-bg: var(--surface-recessed);
-    --searchfield-border: var(--border-field);
-    --searchfield-caret: var(--fg);
-    --searchfield-clear-fg: var(--fg-disabled);
-    --searchfield-clear-hover-bg: var(--hover-bg);
-    --searchfield-clear-hover-fg: var(--fg);
-    --searchfield-error-fg: var(--error);
-    --searchfield-fg: var(--fg);
-    --searchfield-focus-border: var(--accent);
-    --searchfield-icon-fg: var(--fg-secondary);
-    --searchfield-option-fg: var(--fg-secondary);
-    --searchfield-option-hover-bg: var(--hover-bg);
-    --sample-block-bg: var(--surface-editor);
-    --sample-block-border: var(--border-strong);
-    --sample-line-fg: var(--fg-hint);
+    /* ── desktop/ ──────────────────────────────────────────────────────────────────────────────────────────── */
 
-    --searchfield-option-hover-fg: var(--fg);
-    --searchfield-option-on-bg: var(--accent);
-    --searchfield-option-on-fg: var(--fg-on-accent);
-    --searchfield-option-on-hover-bg: var(--accent-hover);
+    /* Windows */
+    --window-bg: var(--surface-panel);
+    --window-fg: var(--fg);
+    --window-title-bg: var(--surface-base);
+    --window-title-active-fg: var(--fg);
+    --window-icon-glyph: var(--fg-on-accent);
+    --window-icon-mono-fg: var(--fg-on-accent);
+    --window-control-hover-fg: var(--fg);
+    --window-control-hover-bg: var(--pressed-bg);
+    --window-close-hover-bg: var(--error);
+    --window-close-hover-fg: var(--fg-on-accent);
+    /* Strong enough for the title to be read over any backdrop */
+    --window-glass-tint: light-dark(#F3F3F3A6, #16171A66);
+    --window-title-glass-tint: #FFFFFF1C;
+    /* The six colours an app's icon takes when it has no picture, from its id */
+    --window-icon-tile-1: light-dark(#3568C8, #4A7CE0);
+    --window-icon-tile-2: light-dark(#2E8C58, #3FA36B);
+    --window-icon-tile-3: light-dark(#C2762A, #D98A3A);
+    --window-icon-tile-4: light-dark(#7550C4, #8B63D9);
+    --window-icon-tile-5: light-dark(#2490A0, #2FA7B8);
+    --window-icon-tile-6: light-dark(#C24A68, #D85A7A);
+    --window-icon-tile-1-end: light-dark(#3D2EAC, #3E26DA);
+    --window-icon-tile-2-end: light-dark(#287871, #368C84);
+    --window-icon-tile-3-end: light-dark(#A73624, #C63C26);
+    --window-icon-tile-4-end: light-dark(#983CB2, #B43FD0);
+    --window-icon-tile-5-end: light-dark(#1F4A8A, #28599E);
+    --window-icon-tile-6-end: light-dark(#AC3A81, #D03796);
+    --window-icon-mono-bg: #DE2A4D;
+    --window-icon-mono-bg-end: #C51E7C;
+    --window-icon-monogram-shadow: #000000C0;
+    --loading-wash: #0E0F1199;
+    --failure-bg: #16171A66;
+    --failure-title-bg: #FFFFFF1C;
+    --failure-icon-bg: #E8483F;
+    --failure-icon-rim: #B3261E;
+    --failure-button-hover-bg: #FFFFFF33;
+    --failure-button-active-bg: #FFFFFF44;
 
-    --slider-disabled-fill: var(--fg-disabled);
-    --slider-disabled-thumb: var(--fg-disabled);
-    --slider-fill: var(--success);
-    --slider-thumb: var(--fg);
-    --slider-thumb-hover: var(--fg);
-    --slider-thumb-ring: var(--fg-on-accent);
-    --slider-track: var(--surface-raised);
+    /* The taskbar */
+    --taskbar-bg: var(--surface-overlay);
+    --taskbar-border: light-dark(#00000033, #00000040);
+    --taskbar-entry-fg: var(--fg);
+    --taskbar-entry-hover-fg: var(--fg);
+    /* White or black at a low alpha, never a grey, so the blurred bar shows through */
+    --taskbar-entry-hover-bg: light-dark(#00000009, #FFFFFF1A);
+    --taskbar-entry-active-fg: var(--fg);
+    --taskbar-entry-hidden-fg: var(--fg);
+    --taskbar-indicator: var(--fg-secondary);
+    --taskbar-indicator-active: var(--accent);
+    --taskbar-indicator-hidden: var(--fg-disabled);
+    --taskbar-entry-attention-fg: var(--fg-on-accent);
+    --taskbar-entry-attention-bg: var(--attention);
+    --taskbar-indicator-attention: var(--attention-mark);
+    --taskbar-entry-attention-off-bg: rgb(from var(--attention) r g b / 0%);
+    --taskbar-entry-attention-held-bg: rgb(from var(--attention) r g b / 80%);
+    --taskbar-entry-badge-fg: var(--fg-on-accent);
+    --taskbar-entry-badge-bg: var(--error);
+    --taskbar-entry-progress: var(--accent-soft);
+    --taskbar-edge-end: light-dark(#0000000A, #FFFFFF0A);
+    /* The bright line along the bar's top edge, from its middle out */
+    --taskbar-edge-mid: light-dark(#00000024, #FFFFFF73);
+    --taskbar-focus-ring: light-dark(#000000E4, #FFFFFF);
+    --taskbar-tooltip-bg: #F9F9F9;
+    --taskbar-tooltip-border: #0000001A;
+    --taskbar-tooltip-fg: #1A1A1A;
+    --taskbar-glass-tint: light-dark(#F3F3F300, #20202013);
+    --taskbar-entry-active-bg: light-dark(#00000012, #FFFFFF33);
+    --taskbar-entry-active-hover-bg: light-dark(#0000001A, #FFFFFF4D);
+    --taskbar-start-hover-tint: #D4E2FF;
+    --taskbar-start-pressed-tint: #B7CDF7;
+    --jump-list-disabled-fg: light-dark(#0000005C, #FFFFFF5D);
 
-    --splitter-bg: var(--divider);
-    --splitter-hover-bg: var(--border-strong);
-    --splitter-pressed-bg: var(--fg);
+    /* Window previews and the window switcher */
+    --preview-surface-bg: var(--surface-editor);
+    --preview-fg: var(--fg);
+    --preview-close-hover-bg: var(--error);
+    --preview-close-hover-fg: var(--fg-on-accent);
+    --preview-thumbnail-bg: var(--surface-base);
+    --switcher-fg: var(--fg);
+    /* See-through, not absent, so selecting an entry changes a colour and never the layout */
+    --switcher-entry-border: #00000000;
+    /* It has to be seen against a picture of any window. There is no fill: one would hide that picture */
+    --switcher-selected-ring: light-dark(#1E1F22, #FFFFFF);
+    --switcher-close-hover-bg: var(--error);
+    --switcher-close-hover-fg: var(--fg-on-accent);
 
-    --completion-deprecated: var(--fg-hint);
-    --completion-params: var(--fg-hint);
-    --completion-selected-bg: var(--accent-soft);
-    --completion-detail: var(--fg-hint);
-    --completion-grip: var(--border-strong);
-    --completion-hint: var(--fg-hint);
-    --completion-icon: var(--fg-hint);
-    --completion-options-hover-bg: var(--hover-bg);
-    --completion-label: var(--fg);
-    --completion-match: var(--link);
+    /* Snapping, and a game screen behind an app */
+    --snap-preview-bg: light-dark(#5A5F6640, #9AA0A640);
+    --snap-preview-border: light-dark(#3C4046AA, #C8CDD2AA);
+    --screen-scrim: #0000008C;
+    --screen-scrim-blur: #00000059;
+    --glass-mark-fg: #FFFFFF;
 
-    --doc-bg: var(--surface-panel);
-    --doc-border: var(--border-base);
-    --doc-problem-bg: var(--surface-base);
-    --doc-owner-fg: var(--fg-hint);
-    --doc-owner-note-fg: var(--fg-disabled);
-    --doc-body-fg: var(--fg);
-    --doc-footer-fg: var(--fg-hint);
+    /* ── apps/ ─────────────────────────────────────────────────────────────────────────────────────────────── */
 
-    --squiggle-error: var(--error);
-    --squiggle-info: var(--info);
-    --squiggle-warning: var(--warning);
+    /* The UI Builder */
+    --builder-surface-bg: var(--surface-recessed);
+    --builder-page-bg: var(--surface-editor);
+    --builder-page-edge: var(--border-base);
+    --builder-hover: var(--accent-hover);
+    --builder-selected: var(--accent);
+    --builder-selected-parent: var(--border-strong);
+    --builder-tag-fg: var(--fg-on-accent);
+    --builder-handle-bg: var(--fg-on-accent);
+    --builder-guide: var(--error);
+    --kind-glyph-layout: light-dark(#8C8780, #AEA79C);
+    --kind-glyph-text: #CAA875;
+    --kind-glyph-control: light-dark(#4E93DE, #75B1ED);
+    --kind-glyph-collection: light-dark(#9A6FCB, #B38FD8);
+    --kind-glyph-overlay: light-dark(#3AA39C, #68C4BE);
+    --kind-glyph-addon: light-dark(#4FA27D, #7AC0A0);
+    --kind-glyph-layout-selected: light-dark(#6F6A63, #E2D9CB);
+    --kind-glyph-text-selected: light-dark(#946C28, #FFDA98);
+    --kind-glyph-control-selected: light-dark(#2F6FC0, #92E8FF);
+    --kind-glyph-collection-selected: light-dark(#7B51AE, #E9BAFF);
+    --kind-glyph-overlay-selected: light-dark(#237F79, #8CEFE8);
+    --kind-glyph-addon-selected: light-dark(#357F5E, #9EF2CB);
 
-    --statusbar-bg: var(--surface-base);
-    --statusbar-crumb-fg: var(--fg-hint);
-    --statusbar-error-fg: var(--error);
-    --statusbar-fg: var(--fg-secondary);
-    --statusbar-hover-fg: var(--fg);
-    --statusbar-item-fg: var(--fg-secondary);
-    --statusbar-item-dim-fg: var(--fg-hint);
-
-    --profiler-toolbar-bg: var(--surface-panel);
+    /* The profiler */
     --profiler-strip-bg: var(--surface-recessed);
     --profiler-timeline-bg: var(--surface-base);
     --profiler-panel-bg: var(--surface-panel);
@@ -434,16 +693,13 @@ theme {
     --profiler-bar-good: var(--fg-disabled);
     --profiler-bar-warn: var(--warning-icon);
     --profiler-bar-bad: var(--error-icon);
-    --profiler-budget-line: var(--divider);
     --profiler-playhead: var(--accent);
     --profiler-scroll-thumb: var(--fg-disabled);
     --profiler-worse-fg: var(--error);
     --profiler-better-fg: var(--success);
     --profiler-hint-code-fg: var(--warning-icon);
-    --profiler-zone-border: var(--border-base);
     --profiler-zone-text: var(--fg-on-accent);
     --profiler-zone-ring: var(--fg);
-    --profiler-gap: var(--fg-disabled);
     --profiler-pending: var(--fg-hint);
     --profiler-heading-fg: var(--fg-secondary);
     --profiler-caption-fg: var(--fg-hint);
@@ -456,122 +712,8 @@ theme {
     --profiler-row-selected-bg: var(--selection-bg);
     --profiler-untracked-fg: var(--warning-icon);
 
-    --progress-track-bg: var(--border-base);
-    --progress-fill-bg: var(--accent);
-    --progress-cancelling-fg: var(--fg-disabled);
-    --progress-cancel-hover-fg: var(--fg);
-    --progress-cancel-hover-bg: var(--hover-bg);
-
-    --radar-web: var(--border-base);
-    /* No --radar-fill: it is an alpha, not a colour, and derives from no role. */
-    --progress-hide-fg: var(--link);
-    --progress-hide-hover-fg: var(--accent-hover);
-    --statusbar-sep: var(--border-base);
-    --statusbar-warning-fg: var(--warning);
-
-    --stripe-error: var(--error);
-    --stripe-info: var(--info);
-    --stripe-warning: var(--warning);
-
-    --switch-bg: var(--surface-raised);
-    --switch-checked-bg: var(--success);
-    --switch-disabled-knob: var(--fg-disabled);
-    --switch-knob: var(--fg);
-
-    --tab-active-bg: var(--surface-raised);
-    --tab-active-fg: var(--fg);
-    --tab-bg: #00000000;
-    --tab-close-fg: var(--fg-disabled);
-    --tab-close-hover-fg: var(--fg);
-    --tab-disabled-bg: var(--surface-raised);
-    --tab-disabled-fg: var(--fg-disabled);
-    --tab-fg: var(--fg-secondary);
-    --tab-hover-bg: var(--hover-bg);
-    --tab-library-bg: var(--surface-borrowed);
-    --tab-pane-bg: #00000000;
-    --tab-strip-bg: #00000000;
-
-    --tooltip-fg: var(--fg);
-
-    --tree-dimmed-fg: var(--fg-hint);
-    --tree-drop-border: var(--accent);
-    --tree-editor-bg: var(--surface-recessed);
-    --tree-editor-border: var(--accent);
-    --tree-match-fg: var(--fg);
-    --tree-selected-inactive-bg: var(--selection-inactive-bg);
-    --tree-selected-inactive-fg: var(--fg);
-    --tree-selected-bg: var(--accent-soft);
-    --tree-selected-fg: var(--fg-on-accent);
-    --panel-bg: var(--surface-panel);
-    --tree-fg: var(--fg);
-    --tree-twisty-fg: var(--fg-secondary);
-    --tree-twisty-hover-fg: var(--fg);
-    --workbench-bg: var(--surface-base);
-    --workbench-control-hover-bg: var(--hover-bg);
-    --workbench-control-pressed-bg: var(--pressed-bg);
-    --panel-header-sep: var(--surface-base);
-
-    --tab-active-border: var(--border-base);
-
-    --tab-focused-bg: var(--accent-soft);
-    --tab-focused-border: var(--accent);
-    --tab-focused-fg: var(--fg);
-
-    --activitybar-item-fg: var(--fg);
-    --activitybar-dot-fg: var(--accent);
-    --activitybar-item-focused-bg: var(--accent);
-    --activitybar-item-focused-fg: var(--fg-on-accent);
-
-    --window-bg: var(--surface-panel);
-    --window-fg: var(--fg);
-    /* The same as active, on purpose: a caption does not change colour when its window loses focus. */
-    --window-title-bg: var(--surface-base);
-    --window-title-fg: var(--fg-secondary);
-    --window-title-active-bg: var(--surface-base);
-    --window-title-active-fg: var(--fg);
-
-    --taskbar-bg: var(--surface-overlay);
-    --taskbar-border: var(--border-base);
-    --taskbar-entry-fg: var(--fg);
-    --taskbar-entry-hover-fg: var(--fg);
-    --taskbar-entry-hover-bg: var(--hover-bg);
-    --taskbar-entry-active-fg: var(--fg);
-    --taskbar-entry-hidden-fg: var(--fg);
-    --taskbar-indicator: var(--fg-secondary);
-    --taskbar-indicator-active: var(--accent);
-    --taskbar-indicator-hidden: var(--fg-disabled);
-    --taskbar-entry-attention-fg: var(--fg-on-accent);
-    --taskbar-entry-attention-bg: var(--attention);
-    --taskbar-indicator-attention: var(--attention-mark);
-    --taskbar-entry-attention-off-bg: var(--attention-clear);
-    --taskbar-entry-attention-held-bg: var(--attention-held);
-    --taskbar-entry-badge-fg: var(--fg-on-accent);
-    --taskbar-entry-badge-bg: var(--error);
-    --taskbar-entry-progress: var(--accent-soft);
-
-    --window-icon-glyph: var(--fg-on-accent);
-    --window-icon-mono-fg: var(--fg-on-accent);
-    /* No snap-preview derivation, on purpose: it is a translucent wash only a theme can choose. */
-    --window-control-fg: var(--fg-secondary);
-    --window-control-hover-fg: var(--fg);
-    --window-control-hover-bg: var(--pressed-bg);
-    --window-close-hover-bg: var(--error);
-    --window-close-hover-fg: var(--fg-on-accent);
-
-    --preview-fg: var(--fg);
-    --preview-close-hover-bg: var(--error);
-    --preview-close-hover-fg: var(--fg-on-accent);
-
-    --preview-thumbnail-bg: var(--surface-base);
-
-    --switcher-fg: var(--fg);
-
-    /* Transparent, not absent: the border must exist unselected, so selecting changes its colour, not the layout. */
-    --switcher-entry-border: #00000000;
-
-    /* A ring and no fill token: a darker fill would hide the window picture it selects. */
-    --switcher-selected-ring: var(--fg);
-
-    --switcher-close-hover-bg: var(--error);
-    --switcher-close-hover-fg: var(--fg-on-accent);
+    /* The sample reports */
+    --sample-block-bg: var(--surface-editor);
+    --sample-block-border: var(--border-strong);
+    --sample-line-fg: var(--fg-hint);
 }

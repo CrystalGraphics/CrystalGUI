@@ -303,7 +303,7 @@ public class ConfigKitTest extends UiDocumentTestBase {
                 CTRL_H, height(row.control()), 0.5f);
         assertEquals("a header takes the SAME band a group's head uses — one language for 'a section "
                         + "starts here', not two",
-                0xFF383838, backgroundOf(row.control()));
+                0xFF2B2B2B, backgroundOf(row.control()));
 
         int[] emits = { 0 };
         row.control().changed.connect(v -> emits[0]++);
@@ -508,24 +508,18 @@ public class ConfigKitTest extends UiDocumentTestBase {
         frame();
 
         assertEquals("a dropdown must take the RAISED popup face, not the base sheet's button grey",
-                0xFF4B4B4B, backgroundOf(deepAll(select.control(), "dropdown").get(0)));
+                0xFF2B2D30, backgroundOf(deepAll(select.control(), "dropdown").get(0)));
         assertEquals("a text field must take the RECESSED field face",
-                0xFF1E1E1E, backgroundOf(deepAll(text.control(), "textfield").get(0)));
+                0xFF131416, backgroundOf(deepAll(text.control(), "textfield").get(0)));
 
-        // The inset bevel: this is the property most likely to resolve-but-not-paint, since
-        // border-top-color/border-bottom-color only DO anything when border-width is also non-zero —
-        // a theme could set the colours and forget the width (or vice versa) and nothing would warn.
+        // A border's colours only do anything with a width, and nothing warns about one without the other.
         UIElement field = deepAll(text.control(), "textfield").get(0);
-        assertEquals("the field must carry a non-zero border for the bevel colours to have anything "
+        assertEquals("the field must carry a non-zero border for the colours to have anything "
                         + "to stroke", 2f, field.box().border().left, 0.01f);
-        assertEquals("top edge must be the DARK bevel colour",
-                0xFF121212, field.getStyle().getGeneralGroup().borderTopColor());
-        assertEquals("bottom edge must be the LIGHT bevel colour",
-                0xFF545454, field.getStyle().getGeneralGroup().borderBottomColor());
-        assertNotEquals("top and bottom must actually differ, or the split-border shader path never "
-                        + "engages and this is just a slower way to draw a uniform border",
-                field.getStyle().getGeneralGroup().borderTopColor(),
-                field.getStyle().getGeneralGroup().borderBottomColor());
+        assertEquals("the top edge's colour",
+                0xFF393B40, field.getStyle().getGeneralGroup().borderTopColor());
+        assertEquals("the bottom edge's",
+                0xFF393B40, field.getStyle().getGeneralGroup().borderBottomColor());
         // NOT the base sheet's green FACE, which is the half of this that has always been true; what
         // changed is the neutral it lands on. The mark is an outline now -- an empty face with the
         // shell's own control border -- so the assertion is that nothing FILLS it, rather than that it
@@ -556,7 +550,7 @@ public class ConfigKitTest extends UiDocumentTestBase {
         UIElement maskMark = deepAll(maskRow, "." + Checkbox.MARK_PART).get(0);
         assertEquals("a checked mask row must match BooleanControl's neutral field colour, not the "
                         + "base sheet's green",
-                0xFF1E1E1E, backgroundOf(maskMark));
+                0xFF131416, backgroundOf(maskMark));
         var maskOverlay = maskMark.getStyle().getGeneralGroup().overlay();
         assertTrue("a mask row's on/off distinction must also be the vector checkmark",
                 maskOverlay instanceof CgUiImage.Mark m && m.mark() == CgUiMark.CHECKMARK);

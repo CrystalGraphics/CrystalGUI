@@ -2,7 +2,7 @@
  * A theme fragment, not geometry: add StyleSheetRegistry.of("crystalgui:decorations").
  */
 
-.decoration-modified   { color: var(--decoration-modified, #E2C08D); }
+.decoration-modified   { color: var(--decoration-modified); }
 .decoration-added      { color: var(--decoration-added, #81B88B); }
 .decoration-deleted    { color: var(--decoration-deleted, #C74E39); text-decoration-line: line-through; }
 .decoration-renamed    { color: var(--decoration-renamed, #73C991); }
@@ -10,17 +10,17 @@
 .decoration-conflict   { color: var(--decoration-conflict, #E4676B); }
 
 /* Dimmed, not tinted: a colour would make an ignored file stand out more than a tracked one. */
-.decoration-ignored    { color: var(--decoration-ignored, #6B6B6B); }
+.decoration-ignored    { color: var(--decoration-ignored); }
 
-.decoration-error      { color: var(--decoration-error, #F14C4C); }
-.decoration-warning    { color: var(--decoration-warning, #CCA700); }
-.decoration-info       { color: var(--decoration-info, #3794FF); }
+.decoration-error      { color: var(--decoration-error); }
+.decoration-warning    { color: var(--decoration-warning); }
+.decoration-info       { color: var(--decoration-info); }
 
-.decoration-dirty      { color: var(--decoration-dirty, #E2C08D); }
-.decoration-readonly   { color: var(--decoration-readonly, #8A9199); }
+.decoration-dirty      { color: var(--decoration-dirty); }
+.decoration-readonly   { color: var(--decoration-readonly); }
 
 /* One token, also read by the activity bar's dot in ua/workbench.css. */
-.decoration-running    { color: var(--run-live-fg, #5FAD65); }
+.decoration-running    { color: var(--run-live-fg); }
 
 .__project-row__ .__badge__ {
     font-size: 22px;

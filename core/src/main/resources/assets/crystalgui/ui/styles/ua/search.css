@@ -12,15 +12,15 @@ projectfiletree .__row-editor__ {
     padding-right: 4px;
     margin-left: 0px;
     font-size: 20px;
-    background-color: var(--tree-editor-bg, #1E1F22);
+    background-color: var(--tree-editor-bg);
     border-width: 2px;
     border-style: solid;
-    border-color: var(--tree-editor-border, #4A88C7);
+    border-color: var(--tree-editor-border);
     border-radius: 4px;
 }
 
 projectfiletree .__row-editor__.__conflict__ {
-    border-color: var(--field-conflict-border, #F14C4C);
+    border-color: var(--field-conflict-border);
 }
 
 projectfiletree .__project-row__.__editing__ .__badge__ {
@@ -37,24 +37,24 @@ projectfiletree .__project-row__.__editing__ .__badge__ {
     height: 40px;
     padding-left: 12px;
     padding-right: 8px;
-    background-color: var(--findbar-bg, #2F3033);
+    background-color: var(--find-bar-bg);
     border-bottom-width: 2px;
     border-bottom-style: solid;
-    border-bottom-color: var(--findbar-border, #3C3F41);
+    border-bottom-color: var(--find-bar-border);
 }
 
 .__find-bar__ text {
     font-size: 20px;
-    color: var(--findbar-fg, #D0D2D6);
+    color: var(--find-bar-fg);
     white-space: nowrap;
 }
 
 .__find-bar__ .__find-count__.__not-found__ {
-    color: var(--findbar-error-fg, #E06C6C);
+    color: var(--find-bar-error-fg);
 }
 
 .__find-bar__ .__find-count__ {
-    color: var(--findbar-count-fg, #8A8A8A);
+    color: var(--find-bar-count-fg);
     overflow: hidden;
     /* The only thing in the row that may shrink: flex-shrink defaults to 0 here. */
     flex-shrink: 1;
@@ -74,14 +74,14 @@ projectfiletree .__project-row__.__editing__ .__badge__ {
     background-color: transparent;
     overlay: icon("crystalgui:x");
     overlay-size: contain;
-    color: var(--findbar-button-fg, #8A8A8A);
+    color: var(--find-bar-button-fg);
     background: none;
     border-radius: 4px;
 }
 
 .__find-bar__ .__find-close__:hover {
-    color: var(--findbar-button-hover-fg, #E0E0E0);
-    background-color: var(--findbar-close-hover-bg, #4B4D50);
+    color: var(--find-bar-button-hover-fg);
+    background-color: var(--find-bar-close-hover-bg);
 }
 
 .__find-bar__ .__find-mode__ {
@@ -95,19 +95,19 @@ projectfiletree .__project-row__.__editing__ .__badge__ {
     overlay-size: contain;
     background: none;
     background-color: transparent;
-    color: var(--findbar-toggle-fg, #9A9A9A);
+    color: var(--find-bar-toggle-fg);
 }
 
 .__find-bar__ .__find-mode__:hover {
-    color: var(--findbar-toggle-hover-fg, #E0E0E0);
+    color: var(--find-bar-toggle-hover-fg);
     background: none;
-    background-color: var(--findbar-button-hover-bg, #4E5157);
+    background-color: var(--find-bar-button-hover-bg);
 }
 
 .__find-bar__ .__find-mode__.__on__ {
-    color: var(--findbar-toggle-on-fg, #FFFFFF);
+    color: var(--find-bar-toggle-on-fg);
     background: none;
-    background-color: var(--findbar-toggle-on-bg, #3574F0);
+    background-color: var(--find-bar-toggle-on-bg);
 }
 
 .__find-bar__ .__find-prev__,
@@ -121,51 +121,51 @@ projectfiletree .__project-row__.__editing__ .__badge__ {
     overlay-size: contain;
     background: none;
     background-color: transparent;
-    color: var(--findbar-arrow-fg, #9A9A9A);
+    color: var(--find-bar-arrow-fg);
 }
 
-.__find-bar__ .__find-prev__ { overlay: icon("crystalgui:general/search/up", var(--findbar-icon, #9A9A9A), monochrome); }
-.__find-bar__ .__find-next__ { overlay: icon("crystalgui:general/search/down", var(--findbar-icon, #9A9A9A), monochrome); }
+.__find-bar__ .__find-prev__ { overlay: icon("crystalgui:general/search/up", var(--find-bar-icon), monochrome); }
+.__find-bar__ .__find-next__ { overlay: icon("crystalgui:general/search/down", var(--find-bar-icon), monochrome); }
 
 .__find-bar__ .__find-prev__:hover,
 .__find-bar__ .__find-next__:hover {
-    color: var(--findbar-button-hover-fg, #E0E0E0);
+    color: var(--find-bar-button-hover-fg);
     background: none;
-    background-color: var(--findbar-button-hover-bg, #4E5157);
+    background-color: var(--find-bar-button-hover-bg);
 }
 
 .__find-bar__ .__find-prev__.__off__ {
     background: none;
     background-color: transparent;
-    overlay: icon("crystalgui:general/search/up", var(--findbar-icon-off, #5A5D63), monochrome);
+    overlay: icon("crystalgui:general/search/up", var(--find-bar-icon-off), monochrome);
 }
 
 .__find-bar__ .__find-next__.__off__ {
     background: none;
     background-color: transparent;
-    overlay: icon("crystalgui:general/search/down", var(--findbar-icon-off, #5A5D63), monochrome);
+    overlay: icon("crystalgui:general/search/down", var(--find-bar-icon-off), monochrome);
 }
 
 .__find-bar__ .__find-prev__:hover {
-    overlay: icon("crystalgui:general/search/up", var(--findbar-icon-hover, #E0E0E0), monochrome);
+    overlay: icon("crystalgui:general/search/up", var(--find-bar-icon-hover), monochrome);
 }
 
 .__find-bar__ .__find-next__:hover {
-    overlay: icon("crystalgui:general/search/down", var(--findbar-icon-hover, #E0E0E0), monochrome);
+    overlay: icon("crystalgui:general/search/down", var(--find-bar-icon-hover), monochrome);
 }
 
 ::highlight(find-match) {
-    background-color: var(--find-match-bg, #C8873C);
-    color: var(--find-match-fg, #1B1B1B);
+    background-color: var(--find-match-bg);
+    color: var(--find-match-fg);
 }
 
 .__match__ .__label__,
 .__match__ text {
-    color: var(--tree-match-fg, #FFFFFF);
+    color: var(--tree-match-fg);
 }
 
 .__dimmed__ text {
-    color: var(--tree-dimmed-fg, #6A6A6A);
+    color: var(--tree-dimmed-fg);
 }
 
 .__find-bar__ .__find-input__ {
@@ -187,15 +187,15 @@ problemspanel > .__find-bar__ {
     gap: 6px;
     padding-left: 8px;
     padding-right: 6px;
-    border-radius: var(--radius-control, 4px);
-    background: var(--searchfield-bg, #1B1B1B);
+    border-radius: var(--radius-control);
+    background: var(--search-field-bg);
     outline-width: 2px;
     outline-style: solid;
-    outline-color: var(--searchfield-border, #3C3C3C);
+    outline-color: var(--search-field-border);
 }
 
 .__search-field__:focus-within {
-    outline-color: var(--searchfield-focus-border, #4A88C7);
+    outline-color: var(--search-field-focus-border);
 }
 
 .__search-field__ .__icon__,
@@ -205,7 +205,7 @@ problemspanel > .__find-bar__ {
     flex-shrink: 0;
     overlay: icon("crystalgui:general/search/search");
     overlay-size: contain;
-    color: var(--searchfield-icon-fg, #8A8A8A);
+    color: var(--search-field-icon-fg);
 }
 
 .__search-field__ .__field__,
@@ -217,13 +217,13 @@ problemspanel > .__find-bar__ {
     background: none;
     outline-width: 0px;
     font-size: 20px;
-    color: var(--searchfield-fg, #D0D2D6);
+    color: var(--search-field-fg);
 }
 
 .__search-field__.__not-found__ .__field__,
 .__search-field__.__not-found__::part(field) {
-    color: var(--searchfield-error-fg, #E06C6C);
-    caret-color: var(--searchfield-caret, #D0D2D6);
+    color: var(--search-field-error-fg);
+    caret-color: var(--search-field-caret);
 }
 
 .__search-field__ .__clear__,
@@ -233,13 +233,13 @@ problemspanel > .__find-bar__ {
     flex-shrink: 0;
     overlay: icon("crystalgui:x");
     overlay-size: contain;
-    color: var(--searchfield-clear-fg, #5F6265);
+    color: var(--search-field-clear-fg);
 }
 
 .__search-field__ .__clear__:hover,
 .__search-field__::part(clear):hover {
-    color: var(--searchfield-clear-hover-fg, #E0E0E0);
-    background-color: var(--searchfield-clear-hover-bg, #393b40);
+    color: var(--search-field-clear-hover-fg);
+    background-color: var(--search-field-clear-hover-bg);
 }
 
 .__search-field__ .__options__,
@@ -262,22 +262,22 @@ problemspanel > .__find-bar__ {
     overlay-size: contain;
     background: none;
     background-color: transparent;
-    color: var(--searchfield-option-fg, #9A9A9A);
+    color: var(--search-field-option-fg);
 }
 
 .__search-option__:hover {
-    color: var(--searchfield-option-hover-fg, #393b40);
-    background-color: var(--searchfield-option-hover-bg, #393b40);
+    color: var(--search-field-option-hover-fg);
+    background-color: var(--search-field-option-hover-bg);
 }
 
 .__search-option__.__on__ {
-    color: var(--searchfield-option-on-fg, #FFFFFF);
-    background-color: var(--searchfield-option-on-bg, #375fad);
+    color: var(--search-field-option-on-fg);
+    background-color: var(--search-field-option-on-bg);
 }
 
 .__search-option__.__on__:hover {
     background: none;
-    background-color: var(--searchfield-option-on-hover-bg, #4A82F2);
+    background-color: var(--search-field-option-on-hover-bg);
 }
 
 .__option-match-case__ { overlay: icon("crystalgui:general/search/matchCase"); }
@@ -320,7 +320,7 @@ problemspanel > .__find-bar__ {
     background-color: transparent;
     overlay: shape("chevron-right");
     overlay-size: contain;
-    color: var(--findbar-toggle-fg, #9A9A9A);
+    color: var(--find-bar-toggle-fg);
 }
 
 .__find-bar__ .__find-chevron__.__expanded__ {
@@ -328,9 +328,9 @@ problemspanel > .__find-bar__ {
 }
 
 .__find-bar__ .__find-chevron__:hover {
-    color: var(--findbar-toggle-hover-fg, #E0E0E0);
+    color: var(--find-bar-toggle-hover-fg);
     background: none;
-    background-color: var(--findbar-button-hover-bg, #4E5157);
+    background-color: var(--find-bar-button-hover-bg);
 }
 
 .__find-bar__ .__find-action__ {
@@ -341,48 +341,48 @@ problemspanel > .__find-bar__ {
     padding-top: 0px;
     padding-bottom: 0px;
     flex-shrink: 0;
-    border-radius: var(--radius-control, 6px);
+    border-radius: var(--radius-control);
     background: none;
-    background-color: var(--findbar-action-bg, #3C3F41);
+    background-color: var(--find-bar-action-bg);
     outline-width: 2px;
     outline-style: solid;
-    outline-color: var(--findbar-action-border, #4A4D50);
+    outline-color: var(--find-bar-action-border);
 }
 
 /* On the text element: * { font-size } is a candidate on every element, so it does not inherit. */
 .__find-bar__ .__find-action__ text {
     font-size: 18px;
-    color: var(--findbar-action-fg, #C8C8C8);
+    color: var(--find-bar-action-fg);
 }
 
 .__find-bar__ .__find-action__:hover {
     background: none;
-    background-color: var(--findbar-button-hover-bg, #4E5157);
+    background-color: var(--find-bar-button-hover-bg);
 }
 
 .__find-bar__ .__find-action__:disabled {
     background: none;
-    background-color: var(--findbar-action-disabled-bg, #2E3033);
+    background-color: var(--find-bar-action-disabled-bg);
 }
 
 .__find-bar__ .__find-action__:disabled text {
-    color: var(--findbar-action-disabled-fg, #5A5D63);
+    color: var(--find-bar-action-disabled-fg);
 }
 
 .__find-bar__ .__find-action__:focus {
-    outline-color: var(--findbar-action-focus-border, #3574F0);
+    outline-color: var(--find-bar-action-focus-border);
 }
 
 .__option-preserve-case__ { overlay: icon("crystalgui:general/search/preserveCase"); }
 
 ::highlight(search) {
-    background-color: var(--find-match-bg, #C8873C);
-    color: var(--find-match-fg, #1B1B1B);
+    background-color: var(--find-match-bg);
+    color: var(--find-match-fg);
 }
 
 ::highlight(search-excluded) {
     text-decoration-line: line-through;
-    color: var(--search-excluded-fg, #7A7A7A);
+    color: var(--search-excluded-fg);
 }
 
 .__editor-find__ {
@@ -393,14 +393,14 @@ problemspanel > .__find-bar__ {
     padding-left: 12px;
     padding-right: 12px;
     gap: 8px;
-    background-color: var(--editorfind-bg, #303235);
+    background-color: var(--find-bar-editor-bg);
     background-clip: padding-box;
     border-radius: 0px;
 
     border-width: 2px;
     border-style: solid;
-    border-color: var(--editorfind-bg, #303235);
-    border-bottom-color: var(--editorfind-border, #00000000);
+    border-color: var(--find-bar-editor-bg);
+    border-bottom-color: var(--find-bar-editor-border);
     z-index: 20;
 }
 

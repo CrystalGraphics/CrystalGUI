@@ -25,7 +25,7 @@ final class AccentColor {
 
     /** The built-in controls' own fills, which a theme sets apart from its accent. */
     private static final List<String> CONTROL_FILLS = List.of("--checkbox-checked-bg", "--switch-checked-bg",
-            "--slider-fill", "--configkit-slider-fill", "--progress-fill-bg");
+            "--slider-fill", "--config-slider-fill", "--progress-fill-bg");
 
     private AccentColor() {
     }

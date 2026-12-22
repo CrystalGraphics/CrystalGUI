@@ -1,223 +1,53 @@
 /* @theme  Crystal Dark
  * @id     crystalgui:crystal-dark
  * @kind   dark
- * @extends —
  * @editor-scheme crystalgui:islands-dark
  * @author crystalgui
  *
- * The engine's default look.
- * Pins only what base.css cannot derive from the system roles.
+ * The look CrystalGUI has until a player chooses another. These are the main colours: themes/base.css works out the rest from them.
  */
 
 theme {
-    --surface-base: #26282B;
-    --surface-panel: #191A1C;
-    --surface-raised: #2B2B2B;
-    --surface-recessed: #131416;
-    --surface-editor: #191A1C;
-    --surface-overlay: #2B2D30;
-    /* Translucent by design: an opaque tint discards the blur under it. Hex is #RRGGBBAA, alpha last. */
-    --surface-glass: #2B2D3066;
-    --surface-borrowed: #281F1C;
+    /* Surfaces, by depth */
+    --surface-base: #26282B;      /* Behind everything: title bars, the status bar */
+    --surface-panel: #191A1C;     /* Panels, dialogs, windows */
+    --surface-raised: #2B2B2B;    /* Buttons, headers, the open tab */
+    --surface-recessed: #131416;  /* Text boxes */
+    --surface-editor: #191A1C;    /* The editor and the graph */
+    --surface-overlay: #2B2D30;   /* The taskbar without glass */
+    --surface-glass: #2B2D3066;   /* Over a blurred backdrop, so it has to be see-through */
+    --surface-borrowed: #281F1C;  /* A file that is open to read only, from a library */
+
+    /* Lines */
     --border-base: #393B40;
     --border-strong: #5A5D63;
     --border-field: #393B40;
     --divider: #2B2D30;
-    --fg: #DFE1E5;
-    --fg-secondary: #9DA0A8;
 
-    --fg-hint: #7A7A7A;
+    /* Text */
+    --fg: #DFE1E5;
+    --fg-secondary: #9DA0A8;  /* Labels, icons */
+    --fg-hint: #7A7A7A;       /* What an empty text box says, counts, shortcuts */
     --fg-disabled: #5A5D63;
-    --fg-on-accent: #FFFFFF;
-    --accent: #3574F0;
+    --link: #4A88C7;
+
+    /* The accent */
     --accent-hover: #4A82F2;
-    --accent-soft: #2E436E;
+    --accent-soft: #2E436E;   /* A selection that has focus */
+
+    /* A row or a button under the pointer, pressed and selected */
     --hover-bg: #2E3033;
     --pressed-bg: #35373B;
     --selection-bg: #04395E;
-    --selection-inactive-bg: #46484B;
-    --focus-ring: #0060DF;
+    --selection-inactive-bg: #46484B;  /* A selection whose list lost focus */
+
+    /* Messages: as words, then as icons and marks */
     --error: #F14C4C;
     --warning: #CCA700;
     --info: #3794FF;
     --success: #3C8527;
     --modified: #E2C08D;
     --error-icon: #E55765;
-    --warning-icon: #FFAF0F;
     --info-icon: #548AF7;
     --success-icon: #5FAD65;
-    --attention: #C4621A;
-    --attention-mark: #F7A04A;
-    --attention-clear: #C4621A00;
-    --attention-held: #C4621ACC;
-
-    --link: #4A88C7;
-
-    --radius-panel: 16px;
-    --radius-control: 8px;
-    --panel-gap: 6px;
-
-    /* The galleries: their washes and surfaces (ua/gallery.css) */
-    --gg-chip-bg: #FFFFFF14;
-    --gg-chip-code-bg: #3574F02E;
-    --gg-chip-soon-bg: #FFFFFF0D;
-    --gg-summary-bg: #00000040;
-    --gg-cell-pair-bg: #3574F01A;
-    --gg-pass-bg: #5FAD6526;
-    --gg-fail-bg: #F14C4C26;
-    --gg-not-run-bg: #FFFFFF0F;
-    --gg-hero-start: #2A3A5E;
-    --gg-hero-end: #1E1F22;
-    --gg-code-fg: #B8C9F5;
-    --gg-stage-top: #1A1C20;
-    --gg-slot-edge: #2F3237;
-}
-
-theme {
-    --banner-error-bg: #4A2D2D;
-    --banner-error-fg: #E5B4B4;
-    --banner-info-bg: #2D3A4A;
-    --banner-info-fg: #C8D6E5;
-    --banner-warning-bg: #4A3F2D;
-    --banner-warning-fg: #E5D6A8;
-
-    --blackboard-drop-line: #44C0FF;
-
-    --snap-preview-bg: #9AA0A640;
-    --snap-preview-border: #C8CDD2AA;
-
-    --taskbar-border: #00000040;
-    --taskbar-edge-end: #FFFFFF0A;
-    --taskbar-edge-mid: #FFFFFF73;
-    --taskbar-focus-ring: #FFFFFF;
-    --taskbar-tooltip-bg: #F9F9F9;
-    --taskbar-tooltip-border: #0000001A;
-    --taskbar-tooltip-fg: #1A1A1A;
-    --taskbar-glass-tint: #20202013;
-    --window-glass-tint: #16171A66;
-    --window-title-glass-tint: #FFFFFF1C;
-    --hidden-veil: #191A1C99;
-    --hidden-veil-recessed: #13141699;
-    --loading-wash: #0E0F1199;
-    --failure-bg: #16171A66;
-    --failure-title-bg: #FFFFFF1C;
-    --failure-icon-bg: #E8483F;
-    --failure-icon-rim: #B3261E;
-    --failure-button-hover-bg: #FFFFFF33;
-    --failure-button-active-bg: #FFFFFF44;
-    --screen-scrim: #0000008C;
-    --screen-scrim-blur: #00000059;
-    --glass-mark-fg: #FFFFFF;
-    /* White at low alpha, not grey, so they composite with the blurred bar rather than replace it. */
-    --taskbar-entry-hover-bg: #FFFFFF1A;
-    --taskbar-entry-active-bg: #FFFFFF33;
-    --taskbar-entry-active-hover-bg: #FFFFFF4D;
-    --taskbar-start-hover-tint: #D4E2FF;
-    --taskbar-start-pressed-tint: #B7CDF7;
-
-    --window-icon-tile-1: #4A7CE0;
-    --window-icon-tile-2: #3FA36B;
-    --window-icon-tile-3: #D98A3A;
-    --window-icon-tile-4: #8B63D9;
-    --window-icon-tile-5: #2FA7B8;
-    --window-icon-tile-6: #D85A7A;
-    --window-icon-tile-1-end: #3E26DA;
-    --window-icon-tile-2-end: #368C84;
-    --window-icon-tile-3-end: #C63C26;
-    --window-icon-tile-4-end: #B43FD0;
-    --window-icon-tile-5-end: #28599E;
-    --window-icon-tile-6-end: #D03796;
-    --window-icon-mono-bg: #DE2A4D;
-    --window-icon-mono-bg-end: #C51E7C;
-    --window-icon-monogram-shadow: #000000C0;
-    --colorpicker-bg: #1E1E1EDD;
-    --colorpicker-handle-shadow: #00000080;
-
-    --configkit-alpha-bg: #14140F;
-
-    --dialog-backdrop: #00000080;
-    --dialog-picker-bg: #2E2E2E76;
-
-    --editorfind-bg: #191A1C;
-
-    --doc-body-fg: #C6C8CE;
-    --dock-drop-overlay: #4A88C766;
-    --dock-floating-bg: #1E1E1EF0;
-    --dock-insertion-bg: #7EB6FF30;
-
-    --field-invalid-bg: #4A2A2A;
-
-    --ghost-bg: #2F5F9EC0;
-    --ghost-label-bg: #3C3F41F0;
-    --ghost-row-bg: #191A1CA0;
-
-    --graph-control-row-bg: #56565676;
-    --graph-exposed-dot: #7BD64B;
-    --graph-exposed-ring: #7BD64B;
-    --graph-inline-editor-bg: #56565676;
-    --graph-inputs-bg: #53535376;
-    --graph-marquee-bg: #2C79C433;
-    --graph-marquee-border: #44C0FF;
-    --graph-node-hover-ring: #327090;
-    --graph-outputs-bg: #35353576;
-    --graph-ports-bg: #26262676;
-    --graph-selection-ring: #44C0FF;
-    --graph-title-bg: #56565676;
-
-    --region-drop-bg: #3574F055;
-
-    --tooltip-bg: #2B2D30;
-    --tooltip-border: #323438;
-
-    --scrollbar-thumb: #8C8C8C55;
-    --scrollbar-thumb-hover: #8C8C8C99;
-    --scrollbar-thumb-pressed: #8C8C8CCC;
-    --scrollbar-tail: #00000000;
-    --scrollbar-tail-hover: #8C8C8C33;
-
-    --activitybar-item-hover-bg: #46484b;
-
-    /* Brighter than --fg on purpose: it has to read against a screenshot of anything. */
-    --switcher-selected-ring: #FFFFFF;
-    --jump-list-disabled-fg: #FFFFFF5D;
-    --activitybar-item-checked-bg: #46484b;
-    --menu-border: #323438;
-    --menu-separator: #323438;
-    --popup-shadow: #0000003D;
-    --popup-shadow-blur: 30px;
-
-    --diff-added-bg: #2EA04326;
-    --diff-added-fg: #2EA04359;
-    --diff-removed-bg: #F8514926;
-    --diff-removed-fg: #F8514959;
-    --diff-changed-bg: #58A6FF1F;
-    --diff-changed-fg: #58A6FF4D;
-
-    --kind-glyph-layout: #AEA79C;
-    --kind-glyph-text: #CAA875;
-    --kind-glyph-control: #75B1ED;
-    --kind-glyph-collection: #B38FD8;
-    --kind-glyph-overlay: #68C4BE;
-    --kind-glyph-addon: #7AC0A0;
-    --kind-glyph-layout-selected: #E2D9CB;
-    --kind-glyph-text-selected: #FFDA98;
-    --kind-glyph-control-selected: #92E8FF;
-    --kind-glyph-collection-selected: #E9BAFF;
-    --kind-glyph-overlay-selected: #8CEFE8;
-    --kind-glyph-addon-selected: #9EF2CB;
-
-    --lab-ground-dark: #000000;
-    --lab-ground-light: #FFFFFF;
-    --lab-specimen-bg: #FFFFFF14;
-    --lab-specimen-on-light: #00000014;
-    --lab-mark: #DFE1E5;
-    --lab-mark-on-light: #1E1F22;
-    --lab-ghost: #7A7A7A;
-    --lab-ghost-on-light: #8C8F94;
-    --lab-shape-1: #E0398A;
-    --lab-shape-2: #F08A24;
-    --lab-shape-3: #2BC7A8;
-    --lab-shape-4: #3C5BF0;
-    --lab-shape-5: #8B3CF0;
-    --lab-stop-border: #00000088;
 }

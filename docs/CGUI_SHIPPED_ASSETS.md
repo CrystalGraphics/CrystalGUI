@@ -12,7 +12,7 @@
 | Path | Notes |
 |---|---|
 | `ui/styles/crystal.css`, `ui/styles/ua/*.css` | **The user-agent sheet**, `StyleSheet.DEFAULT`: `crystal.css` imports every other file, in order. They share one variable scope, and order across files matters as much as within one. Geometry for every widget with no theme loaded; every colour is `var(--token, #fallback)`. |
-| `ui/themes/base.css`, `crystal-dark.css`, `crystal-light.css` | The token tables: component→system derivations, and the two themes. See `CGUI_THEMING.md`. |
+| `ui/themes/base.css`, `crystal-dark.css`, `crystal-light.css` | What every theme starts from, and the two themes. `ui/schemes/base.css` is the same for schemes. See `CGUI_THEMING.md`. |
 | `ui/schemes/*.css` | Editor colour schemes, the second, independent axis. `islands-dark` is the default. |
 | `ui/styles/ore.css` | The Ore theme, ported from LDLib2's `ore.lss`; sprites in `ui/sprites/ore.json`, atlas `textures/gui/ore_styles.png`. |
 | `ui/styles/filetypes.css`, `decorations.css` | Colour palettes keyed on the `.filetype-*` class `FileIconTheme.classFor` returns and the `decoration-*` class a `FileDecoration` names. Not in the user-agent sheet, which carries geometry only. |

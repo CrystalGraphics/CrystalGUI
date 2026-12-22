@@ -13,8 +13,8 @@ statusbarview {
     padding-right: 48px;
     gap: 16px;
     overflow: hidden;
-    background: var(--statusbar-bg, #2B2B2B);
-    color: var(--statusbar-fg, #9DA0A8);
+    background: var(--status-bar-bg);
+    color: var(--status-bar-fg);
 }
 
 statusbarview .__left__,
@@ -35,19 +35,19 @@ statusbarview .__status-item__ {
     flex-shrink: 0;
     white-space: nowrap;
     font-size: 14px;
-    color: var(--statusbar-item-fg, #9DA0A8);
+    color: var(--status-bar-item-fg);
 }
 
 statusbarview .__status-sep__ {
     width: 2px;
     height: 24px;
     flex-shrink: 0;
-    background-color: var(--statusbar-sep, #3C3F41);
+    background-color: var(--status-bar-sep);
 }
 
 statusbarview .__left__ breadcrumbs .__crumb__ {
     font-size: 14px;
-    color: var(--statusbar-crumb-fg, #8A8D94);
+    color: var(--status-bar-crumb-fg);
 }
 
 statusbarview .__left__ breadcrumbs {
@@ -70,7 +70,7 @@ statusbarview .__left__ breadcrumbs .__crumb-sep__ {
 notificationsview {
     flex-direction: column;
     flex-grow: 1;
-    background: var(--notifications-bg, #1E1E1E);
+    background: var(--notifications-bg);
     padding: 12px;
 }
 
@@ -84,7 +84,7 @@ notificationsview > .__head__ {
 
 notificationsview > .__head__ > .__title__ {
     font-size: 14px;
-    color: var(--notifications-title-fg, #9DA0A8);
+    color: var(--notifications-title-fg);
     flex-grow: 1;
     flex-shrink: 1;
     min-width: 0px;
@@ -94,12 +94,12 @@ notificationsview > .__head__ > .__title__ {
 
 notificationsview .__clear__ {
     font-size: 14px;
-    color: var(--notifications-link-fg, #4A88C7);
+    color: var(--notifications-link-fg);
     flex-shrink: 0;
 }
 
 notificationsview .__clear__:hover {
-    color: var(--notifications-link-hover-fg, #6BA5DE);
+    color: var(--notifications-link-hover-fg);
 }
 
 notificationsview > .__notification-list__ {
@@ -118,14 +118,14 @@ notificationsview .__notification__ {
     flex-direction: column;
     width: 100%;
     flex-shrink: 0;
-    background: var(--notification-bg, #2B2B2B);
+    background: var(--notification-bg);
     border-radius: 8px;
     padding: 10px;
     gap: 8px;
 }
 
 .__notification__:hover {
-    background: var(--notification-hover-bg, #323232);
+    background: var(--notification-hover-bg);
 }
 
 .__notification__ .__entry-head__ {
@@ -138,7 +138,7 @@ notificationsview .__notification__ {
 .__notification__ .__message__ {
     font-size: 16px;
     font-weight: bold;
-    color: var(--notification-message-fg, #DFE1E5);
+    color: var(--notification-message-fg);
     flex-grow: 1;
     flex-shrink: 1;
     min-width: 0px;
@@ -148,14 +148,14 @@ notificationsview .__notification__ {
 
 .__notification__ .__time__ {
     font-size: 12px;
-    color: var(--notification-time-fg, #787A80);
+    color: var(--notification-time-fg);
     flex-shrink: 0;
     padding-right: 8px;
 }
 
 .__notification__ .__detail__ {
     font-size: 14px;
-    color: var(--notification-detail-fg, #9DA0A8);
+    color: var(--notification-detail-fg);
     width: 100%;
     padding-left: 28px;
     margin-bottom: 6px;
@@ -175,12 +175,12 @@ notificationsview .__notification__ {
     height: 6px;
     border-radius: 4px;
     flex-shrink: 0;
-    background-color: var(--notification-attribution-fg, #8A8D95);
+    background-color: var(--notification-attribution-fg);
 }
 
 .__notification__ .__attribution-text__ {
     font-size: 14px;
-    color: var(--notification-attribution-fg, #8A8D95);
+    color: var(--notification-attribution-fg);
 }
 
 .__notification__ .__actions__ {
@@ -197,23 +197,23 @@ notificationsview .__notification__ {
 /* Padding is load-bearing: a UIText with no size of its own computes 0x0 and is never measured. */
 .__notification__ .__action__ {
     font-size: 14px;
-    color: var(--notifications-link-fg, #4A88C7);
+    color: var(--notifications-link-fg);
     flex-shrink: 0;
     padding-bottom: 4px;
     cursor: pointer;
 }
 
 .__notification__ .__action__:hover {
-    color: var(--notifications-link-hover-fg, #6BA5DE);
+    color: var(--notifications-link-hover-fg);
     text-decoration-line: underline;
 }
 
 .__notification__ .__action__.__action-secondary__ {
-    color: var(--notification-secondary-fg, #8A8D94);
+    color: var(--notification-secondary-fg);
 }
 
 .__notification__ .__action__.__action-secondary__:hover {
-    color: var(--notification-secondary-hover-fg, #B4B7BE);
+    color: var(--notification-secondary-hover-fg);
 }
 
 .__notification__ .__severity__ {
@@ -224,11 +224,11 @@ notificationsview .__notification__ {
 }
 
 .__status-bar__ .__status-item__.severity-error {
-    color: var(--statusbar-error-fg, #C75450);
+    color: var(--status-bar-error-fg);
 }
 
 .__status-bar__ .__status-item__.severity-warning {
-    color: var(--statusbar-warning-fg, #C7A54A);
+    color: var(--status-bar-warning-fg);
 }
 
 .__status-bar__ .__status-item__.__clickable__ {
@@ -236,27 +236,27 @@ notificationsview .__notification__ {
 }
 
 .__status-bar__ .__status-item__.__clickable__:hover {
-    color: var(--statusbar-hover-fg, #D5D7DB);
+    color: var(--status-bar-hover-fg);
 }
 
 .__notification__ .__severity__.severity-info {
     overlay: icon("crystalgui:general/informationDialog");
-    color: var(--notification-info-fg, #4682FA);
+    color: var(--notification-info-fg);
 }
 
 .__notification__ .__severity__.severity-warning {
     overlay: icon("crystalgui:general/warningDialog");
-    color: var(--notification-warning-fg, #FFAF0F);
+    color: var(--notification-warning-fg);
 }
 
 .__notification__ .__severity__.severity-error {
     overlay: icon("crystalgui:general/errorDialog");
-    color: var(--notification-error-fg, #C75450);
+    color: var(--notification-error-fg);
 }
 
 notificationsview .__notifications-empty__ {
     font-size: 14px;
-    color: var(--notifications-empty-fg, #6E7076);
+    color: var(--notifications-empty-fg);
     padding: 16px;
 }
 
@@ -275,11 +275,11 @@ notificationsview .__notifications-empty__ {
     min-width: 180px;
     flex-shrink: 0;
     opacity: 1;
-    background: var(--balloon-bg, #3C3F41);
+    background: var(--balloon-bg);
     outline-width: 2px;
     outline-style: solid;
-    outline-color: var(--balloon-border, #4E5254);
-    transition: opacity var(--motion-fade-fast, 150ms ease-out);
+    outline-color: var(--balloon-border);
+    transition: opacity var(--motion-fade-fast);
 }
 
 /* Fades in as it arrives, and out before it leaves: NotificationBalloons waits for the fade. */
@@ -310,12 +310,12 @@ notificationsview .__notification__ .__message__ {
 }
 
 .__balloons__ > .__balloon__:hover {
-    background: var(--balloon-hover-bg, #4A4E50);
+    background: var(--balloon-hover-bg);
 }
 
 .__notification__ .__close__:hover {
-    color: var(--notification-close-hover-fg, #FFFFFF);
-    background-color: var(--notification-close-hover-bg, #5A5F62);
+    color: var(--notification-close-hover-fg);
+    background-color: var(--notification-close-hover-bg);
     border-radius: 4px;
 }
 
@@ -323,7 +323,7 @@ notificationsview .__notification__ .__message__ {
     overlay: shape("cross");
     width: 24px;
     height: 24px;
-    color: var(--notification-close-fg, #787A80);
+    color: var(--notification-close-fg);
     flex-shrink: 0;
     margin-left: 8px;
 }
@@ -343,17 +343,17 @@ problemspanel .__problem__ {
 }
 
 problemspanel .__problem__:hover {
-    background: var(--list-hover-bg, #2A2D2E);
+    background: var(--list-hover-bg);
 }
 
 problemspanel .__problem__.__selected__,
 problemspanel .__problem__.__selected__:hover {
-    background: var(--list-selected-inactive-bg, #2E3033);
+    background: var(--list-selected-inactive-bg);
 }
 
 problemspanel:focus-within .__problem__.__selected__,
 problemspanel:focus-within .__problem__.__selected__:hover {
-    background: var(--list-selected-bg, #04395E);
+    background: var(--list-selected-bg);
 }
 
 problemspanel .__problem__ .__severity__ {
@@ -365,22 +365,22 @@ problemspanel .__problem__ .__severity__ {
 
 problemspanel .__problem__ .__severity__.severity-info {
     overlay: icon("crystalgui:general/informationDialog");
-    color: var(--problems-info-fg, #4682FA);
+    color: var(--problems-info-fg);
 }
 
 problemspanel .__problem__ .__severity__.severity-warning {
     overlay: icon("crystalgui:general/warningDialog");
-    color: var(--problems-warning-fg, #FFAF0F);
+    color: var(--problems-warning-fg);
 }
 
 problemspanel .__problem__ .__severity__.severity-error {
     overlay: icon("crystalgui:general/statusError");
-    color: var(--problems-error-fg, #DB5C5C);
+    color: var(--problems-error-fg);
 }
 
 problemspanel .__problem__ .__message__ {
     font-size: 14px;
-    color: var(--problems-message-fg, #DFE1E5);
+    color: var(--problems-message-fg);
     flex-grow: 0;
     flex-shrink: 1;
     min-width: 0px;
@@ -394,7 +394,7 @@ problemspanel .__h-scroll__ .__problem__ .__message__ {
 
 problemspanel .__problem__ .__line__ {
     font-size: 14px;
-    color: var(--problems-line-fg, #6E7076);
+    color: var(--problems-line-fg);
     flex-shrink: 0;
 }
 
@@ -403,19 +403,19 @@ problemspanel .__problem__ .__line__ {
 }
 
 problemspanel .__problem__.__problem-file__ .__message__ {
-    color: var(--problems-message-fg, #DFE1E5);
+    color: var(--problems-message-fg);
 }
 
 problemspanel .__problem__ .__line__ {
     font-size: 14px;
-    color: var(--problems-tree-line-fg, #6B6E76);
+    color: var(--problems-tree-line-fg);
     flex-shrink: 0;
     margin-left: -6px;
 }
 
 problemspanel .__problem__ .__problem-count__ {
     font-size: 14px;
-    color: var(--problems-count-fg, #6B6E76);
+    color: var(--problems-count-fg);
     flex-shrink: 0;
     padding-left: 12px;
 }
@@ -459,7 +459,7 @@ runpanel .__run-left__ {
     width: 100%;
     height: 100%;
     min-width: 300px;
-    background-color: var(--run-rail-bg, #191A1C);
+    background-color: var(--run-rail-bg);
 }
 
 runpanel .__run-bar__ {
@@ -476,7 +476,7 @@ runpanel .__run-sep__ {
     width: 100%;
     height: 2px;
     flex-shrink: 0;
-    background-color: var(--run-rail-border, #303236);
+    background-color: var(--run-rail-border);
 }
 
 runpanel .__run-rerun__ {
@@ -508,11 +508,11 @@ runpanel .__run-rail__ .__row__ {
 }
 
 runpanel .__run-rail__ .__row__:hover {
-    background-color: var(--run-rail-hover-bg, #2E3033);
+    background-color: var(--run-rail-hover-bg);
 }
 
 runpanel .__run-rail__ .__row__.__selected__ {
-    background-color: var(--run-rail-selected-bg, #2E436E);
+    background-color: var(--run-rail-selected-bg);
 }
 
 runpanel .__run-rail__ .__run-rail-glyph__ {
@@ -531,16 +531,16 @@ runpanel .__run-rail__ .__run-rail-glyph__.runstate-compiled {
     margin-left: 6px;
     margin-right: 6px;
     border-radius: 6px;
-    background-color: var(--run-rail-idle, #6B6B6B);
+    background-color: var(--run-rail-idle);
 }
 
 runpanel .__run-rail__ .__run-rail-glyph__.runstate-running,
 runpanel .__run-rail__ .__run-rail-glyph__.runstate-live {
-    background-color: var(--run-live-fg, #5FAD65);
+    background-color: var(--run-live-fg);
 }
 
 runpanel .__run-rail__ .__run-rail-glyph__.runstate-stopped {
-    background-color: var(--run-rail-stopped, #FFAF0F);
+    background-color: var(--run-rail-stopped);
 }
 
 runpanel .__run-rail__ .__run-rail-glyph__.runstate-finished {
@@ -549,14 +549,14 @@ runpanel .__run-rail__ .__run-rail-glyph__.runstate-finished {
 
 runpanel .__run-rail__ .__run-rail-glyph__.runstate-failed {
     overlay: icon("crystalgui:general/statusError");
-    color: var(--run-rail-failed, #DB5C5C);
+    color: var(--run-rail-failed);
 }
 
 runpanel .__run-rail__ .__run-rail-name__ {
     width: 0;
     flex-grow: 1;
     font-size: 18px;
-    color: var(--run-rail-fg, #BCBEC4);
+    color: var(--run-rail-fg);
     white-space: nowrap;
     text-overflow: ellipsis;
 }
@@ -564,7 +564,7 @@ runpanel .__run-rail__ .__run-rail-name__ {
 runpanel .__run-rail__ .__run-rail-time__ {
     flex-shrink: 0;
     font-size: 16px;
-    color: var(--run-rail-time-fg, #6B6B6B);
+    color: var(--run-rail-time-fg);
     white-space: nowrap;
 }
 
@@ -593,16 +593,16 @@ runpanel .__run-console__.__over-link__ {
 }
 
 runpanel .__run-console__ .__syntax__::highlight(link) {
-    color: var(--run-link-fg, #4A88C7);
+    color: var(--run-link-fg);
     text-decoration-line: underline;
 }
 
 runpanel .__run-console__ .__syntax__::highlight(run.start) {
-    color: var(--run-boundary-fg, #3574F0);
+    color: var(--run-boundary-fg);
 }
 
 runpanel .__run-console__ .__syntax__::highlight(run.input) {
-    color: var(--run-input-fg, #6A9955);
+    color: var(--run-input-fg);
     font-style: italic;
 }
 
@@ -624,22 +624,22 @@ runpanel .__run-action__ {
     padding: 6px;
     flex-shrink: 0;
     background: none;
-    color: var(--run-action-fg, #9DA0A8);
+    color: var(--run-action-fg);
     overlay-origin: content-box;
     overlay-size: contain;
 }
 
 runpanel .__run-action__:hover {
     background: none;
-    background-color: var(--run-action-hover-bg, #2E3033);
-    color: var(--run-action-hover-fg, #DFE1E5);
+    background-color: var(--run-action-hover-bg);
+    color: var(--run-action-hover-fg);
 }
 
 runpanel .__run-action__:disabled,
 runpanel .__run-action__:disabled:hover {
     background: none;
     background-color: transparent;
-    color: var(--run-action-disabled-fg, #5A5D63);
+    color: var(--run-action-disabled-fg);
 }
 
 runpanel .__run-rerun__:disabled {
@@ -666,8 +666,8 @@ runpanel .__run-wrap__ {
 
 runpanel .__run-action__.__on__ {
     background: none;
-    background-color: var(--run-action-hover-bg, #2E3033);
-    color: var(--run-action-hover-fg, #DFE1E5);
+    background-color: var(--run-action-hover-bg);
+    color: var(--run-action-hover-fg);
 }
 
 runpanel .__run-end__ {
@@ -683,11 +683,11 @@ runpanel .__run-input__ {
     font-family: "JetBrains Mono",
                  "IBM Plex Sans";
     font-size: 20px;
-    background-color: var(--field-bg, #131416);
-    color: var(--field-fg, #DFE1E5);
+    background-color: var(--field-bg);
+    color: var(--field-fg);
     border-width: 2px;
     border-style: solid;
-    border-color: var(--accent, #3574F0);
+    border-color: var(--accent);
 }
 
 emptystate {
@@ -722,14 +722,14 @@ dockgroup emptystate.__start-aligned__::part(heading) {
 emptystate::part(heading),
 emptystate::part(line) {
     font-size: 18px;
-    color: var(--empty-state-fg, #6B6B6B);
+    color: var(--empty-state-fg);
     white-space: nowrap;
 }
 
 dockgroup emptystate::part(heading),
 dockgroup emptystate::part(line) {
     font-size: 20px;
-    color: var(--editor-watermark-fg, #DFE1E5);
+    color: var(--editor-watermark-fg);
 }
 
 emptystate::part(line) {
@@ -740,7 +740,7 @@ emptystate::part(line) {
 
 emptystate::part(chord) {
     font-size: 18px;
-    color: var(--empty-state-chord-fg, #6B6B6B);
+    color: var(--empty-state-chord-fg);
     white-space: nowrap;
 }
 
@@ -753,7 +753,7 @@ runpanel .__run-notice__ {
     flex-shrink: 0;
     padding-left: 12px;
     padding-right: 12px;
-    color: var(--run-notice-fg, #7A7A7A);
+    color: var(--run-notice-fg);
     white-space: nowrap;
     text-overflow: ellipsis;
 }
@@ -772,7 +772,7 @@ runpanel .__run-notice__ {
 
 .__progress-item__ .__label__ {
     font-size: 18px;
-    color: var(--statusbar-item-fg, #9DA0A8);
+    color: var(--status-bar-item-fg);
     white-space: nowrap;
     text-overflow: ellipsis;
     max-width: 480px;
@@ -780,7 +780,7 @@ runpanel .__run-notice__ {
 
 .__progress-item__ .__count__ {
     font-size: 18px;
-    color: var(--statusbar-item-dim-fg, #6E7178);
+    color: var(--status-bar-item-dim-fg);
     white-space: nowrap;
 }
 
@@ -788,7 +788,7 @@ progressbar {
     width: 240px;
     height: 8px;
     flex-shrink: 0;
-    background-color: var(--progress-track-bg, #3C3F41);
+    background-color: var(--progress-track-bg);
     border-radius: 4px;
     overflow: hidden;
 }
@@ -796,14 +796,14 @@ progressbar {
 progressbar .__fill__,
 progressbar::part(fill) {
     height: 100%;
-    background-color: var(--progress-fill-bg, #3D7AB8);
+    background-color: var(--progress-fill-bg);
     border-radius: 4px;
 }
 
 radarchart {
     width: 320px;
     height: 320px;
-    border-color: var(--radar-web, #3C3F41);
+    border-color: var(--radar-web);
 }
 /* Not drawn: its height carries the web's stroke thickness. */
 radarchart::part(web) {
@@ -831,13 +831,13 @@ radarchart::part(axis-label) {
     height: 24px;
     flex-shrink: 0;
     overlay: icon("crystalgui:x");
-    color: var(--statusbar-item-dim-fg, #6E7178);
+    color: var(--status-bar-item-dim-fg);
     border-radius: 4px;
 }
 
 .__progress-item__ .__cancel__:hover {
-    color: var(--progress-cancel-hover-fg, #FFFFFF);
-    background-color: var(--progress-cancel-hover-bg, #5A5F62);
+    color: var(--progress-cancel-hover-fg);
+    background-color: var(--progress-cancel-hover-bg);
 }
 
 .__processes__ {
@@ -845,16 +845,16 @@ radarchart::part(axis-label) {
     min-width: 640px;
     padding: 20px;
     gap: 16px;
-    background-color: var(--menu-bg, #3C3F41);
+    background-color: var(--menu-bg);
     border-left-width: 2px;
     border-left-style: solid;
-    border-color: var(--menu-border, #4E5254);
+    border-color: var(--menu-border);
     border-radius: 8px;
 }
 
 .__processes__ .__title__ {
     font-size: 18px;
-    color: var(--menu-fg, #BBBBBB);
+    color: var(--menu-fg);
     width: 0;
     flex-grow: 1;
     text-align: center;
@@ -870,14 +870,14 @@ radarchart::part(axis-label) {
 
 .__processes__ .__process-row__ .__label__ {
     font-size: 18px;
-    color: var(--menu-fg, #BBBBBB);
+    color: var(--menu-fg);
     white-space: nowrap;
     text-overflow: ellipsis;
 }
 
 .__processes__ .__process-row__ .__detail__ {
     font-size: 16px;
-    color: var(--statusbar-item-dim-fg, #6E7178);
+    color: var(--status-bar-item-dim-fg);
     white-space: nowrap;
     text-overflow: ellipsis;
 }
@@ -893,26 +893,26 @@ radarchart::part(axis-label) {
     flex-shrink: 0;
     margin-left: 16px;
     overlay: icon("crystalgui:x");
-    color: var(--statusbar-item-dim-fg, #6E7178);
+    color: var(--status-bar-item-dim-fg);
     border-radius: 4px;
 }
 
 .__processes__ .__process-row__ .__cancel__:hover {
-    color: var(--progress-cancel-hover-fg, #FFFFFF);
-    background-color: var(--progress-cancel-hover-bg, #5A5F62);
+    color: var(--progress-cancel-hover-fg);
+    background-color: var(--progress-cancel-hover-bg);
 }
 
 .__processes__ .__process-row__.__cancelling__ .__label__ {
-    color: var(--statusbar-item-dim-fg, #6E7178);
+    color: var(--status-bar-item-dim-fg);
 }
 
 .__processes__ .__process-row__.__cancelling__ .__cancel__ {
-    color: var(--progress-cancelling-fg, #4E5254);
+    color: var(--progress-cancelling-fg);
 }
 
 .__processes__ .__hide__ {
     font-size: 18px;
-    color: var(--progress-hide-fg, #548AF7);
+    color: var(--progress-hide-fg);
     width: 0;
     flex-grow: 1;
     text-align: center;
@@ -920,5 +920,5 @@ radarchart::part(axis-label) {
 }
 
 .__processes__ .__hide__:hover {
-    color: var(--progress-hide-hover-fg, #6B9BF8);
+    color: var(--progress-hide-hover-fg);
 }

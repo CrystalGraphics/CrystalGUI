@@ -29,16 +29,16 @@
     --cfg-indent: 16px;
     --cfg-font: 20px;
 
-    --cfg-panel: var(--configkit-panel-bg, #2E2E2E);
-    --cfg-band: var(--configkit-band-bg, #383838);
-    --cfg-field: var(--configkit-field-bg, #1E1E1E);
-    --cfg-field-border-top: var(--configkit-field-border-top, #121212);
-    --cfg-field-border-bottom: var(--configkit-field-border-bottom, #545454);
-    --cfg-popup: var(--configkit-popup-bg, #4B4B4B);
-    --cfg-label-text: var(--configkit-label-fg, #D2D2D2);
-    --cfg-value-text: var(--configkit-value-fg, #E4E4E4);
-    --cfg-list-head: var(--configkit-list-head-bg, #353535);
-    --cfg-list-body: var(--configkit-list-body-bg, #414141);
+    --cfg-panel: var(--config-panel-bg);
+    --cfg-band: var(--config-band-bg);
+    --cfg-field: var(--config-field-bg);
+    --cfg-field-border-top: var(--config-field-border-top);
+    --cfg-field-border-bottom: var(--config-field-border-bottom);
+    --cfg-popup: var(--config-popup-bg);
+    --cfg-label-text: var(--config-label-fg);
+    --cfg-value-text: var(--config-value-fg);
+    --cfg-list-head: var(--config-list-head-bg);
+    --cfg-list-body: var(--config-list-body-bg);
     --cfg-check: 26px;
 }
 
@@ -250,7 +250,7 @@ searchtree > .__items__ {
     flex-shrink: 1;
 }
 ::highlight(search-match) {
-    color: var(--search-match-fg, #E0A040);
+    color: var(--search-match-fg);
 }
 
 searchfield {
@@ -266,7 +266,7 @@ searchfield::part(icon) {
     margin-left: 6px;
     overlay: icon("crystalgui:general/search/search");
     overlay-size: contain;
-    color: var(--searchfield-icon-fg, #8A8A8A);
+    color: var(--search-field-icon-fg);
 }
 searchfield .__field__,
 searchfield::part(field) {
@@ -292,12 +292,12 @@ searchfield::part(clear) {
     resize: both;
     overflow: hidden;
     flex-direction: column;
-    background: var(--insertmenu-bg, #191A1C);
+    background: var(--insert-menu-bg);
     outline-width: 2px;
     outline-style: solid;
-    outline-color: var(--insertmenu-border, #5A5D63);
+    outline-color: var(--insert-menu-border);
     border-radius: 12px;
-    color: var(--insertmenu-target-fg, #DFE1E5);
+    color: var(--insert-menu-target-fg);
 }
 .__quick-input__ .__title-bar__ {
     flex-direction: row;
@@ -310,7 +310,7 @@ searchfield::part(clear) {
 }
 .__quick-input__ .__title__ {
     font-weight: bold;
-    color: var(--insertmenu-title-fg, #9DA0A8);
+    color: var(--insert-menu-title-fg);
 }
 .__quick-input__ .__insert-header__ {
     flex-direction: row;
@@ -320,12 +320,12 @@ searchfield::part(clear) {
     padding-left: 20px;
     padding-right: 16px;
     gap: 10px;
-    background: var(--insertmenu-band-bg, #26282B);
+    background: var(--insert-menu-band-bg);
     border-top-width: 2px;
     border-top-style: solid;
     border-bottom-width: 2px;
     border-bottom-style: solid;
-    border-color: var(--insertmenu-divider, #393B40);
+    border-color: var(--insert-menu-divider);
 }
 .__quick-input__ searchtree {
     padding: 12px;
@@ -338,11 +338,11 @@ searchfield::part(clear) {
     padding-right: 10px;
     gap: 8px;
     border-radius: 8px;
-    background: var(--insertmenu-field-bg, #131416);
-    outline-color: var(--insertmenu-field-border, #393B40);
+    background: var(--insert-menu-field-bg);
+    outline-color: var(--insert-menu-field-border);
 }
 .__quick-input__ .__search__:focus-within {
-    outline-color: var(--insertmenu-field-focus-border, #3574F0);
+    outline-color: var(--insert-menu-field-focus-border);
 }
 /* No height or padding-left: ListView and TreeView write a virtualised row's geometry, and a sheet would beat them. */
 .__quick-input__ .__entry__ {
@@ -356,15 +356,15 @@ searchfield::part(clear) {
     overflow: hidden;
     cursor: pointer;
 }
-.__quick-input__ .__entry__:hover { background: var(--insertmenu-hover-bg, #2E3033); }
-.__quick-input__ .__entry__.__selected__ { background: var(--insertmenu-selected-bg, #04395E); }
+.__quick-input__ .__entry__:hover { background: var(--insert-menu-hover-bg); }
+.__quick-input__ .__entry__.__selected__ { background: var(--insert-menu-selected-bg); }
 .__quick-input__ .__twisty__ {
     width: 24px;
     height: 24px;
     flex-shrink: 0;
-    color: var(--tree-twisty-fg, #FFFFFF);
+    color: var(--tree-twisty-fg);
 }
-.__quick-input__ .__twisty__:hover { color: var(--tree-twisty-hover-fg, #FFFFFF); }
+.__quick-input__ .__twisty__:hover { color: var(--tree-twisty-hover-fg); }
 .__quick-input__ .__collapsed__ > .__twisty__ { overlay: shape("chevron-right"); }
 .__quick-input__ .__expanded__ > .__twisty__ { overlay: shape("chevron-down"); }
 .__quick-input__ .__leaf__ > .__twisty__ { overlay: none; }
@@ -373,7 +373,7 @@ searchfield::part(clear) {
     height: 28px;
     flex-shrink: 0;
     overlay-size: contain;
-    color: var(--insertmenu-icon-fg, #9DA0A8);
+    color: var(--insert-menu-icon-fg);
 }
 .__quick-input__ .__entry__ .__label__ {
     flex-grow: 1;
@@ -385,7 +385,7 @@ searchfield::part(clear) {
 }
 .__quick-input__ .__entry__.__category__ .__label__ {
     font-weight: bold;
-    color: var(--tree-fg, #FFFFFF);
+    color: var(--tree-fg);
 }
 .__quick-input__ .__entry__ .__entry-category__ {
     flex-direction: row;
@@ -399,7 +399,7 @@ searchfield::part(clear) {
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
-    color: var(--insertmenu-hint-fg, #7A7A7A);
+    color: var(--insert-menu-hint-fg);
 }
 .__quick-input__ .__entry__ .__category-separator__ {
     width: 16px;
@@ -408,18 +408,18 @@ searchfield::part(clear) {
     margin-left: 4px;
     margin-right: 4px;
     overlay: shape("triangle-right");
-    color: var(--insertmenu-hint-fg, #7A7A7A);
+    color: var(--insert-menu-hint-fg);
 }
 .__quick-input__ .__entry__ .__entry-hint__ {
     flex-shrink: 0;
     margin-left: 12px;
     font-size: 18px;
     white-space: nowrap;
-    color: var(--insertmenu-hint-fg, #7A7A7A);
+    color: var(--insert-menu-hint-fg);
 }
 .__quick-input__ .__empty__ {
     padding: 16px;
-    color: var(--insertmenu-hint-fg, #7A7A7A);
+    color: var(--insert-menu-hint-fg);
 }
 .__quick-input__ .__insert-footer__ {
     flex-shrink: 0;
@@ -429,11 +429,11 @@ searchfield::part(clear) {
     padding-right: 20px;
     border-top-width: 2px;
     border-top-style: solid;
-    border-color: var(--insertmenu-divider, #393B40);
+    border-color: var(--insert-menu-divider);
     white-space: nowrap;
     text-overflow: ellipsis;
     overflow: hidden;
-    color: var(--insertmenu-hint-fg, #7A7A7A);
+    color: var(--insert-menu-hint-fg);
 }
 
 button, checkbox, switch, tab, dropdown, menuitem { cursor: pointer; }
@@ -445,24 +445,24 @@ texteditor .__fold-column__ {
 texteditor .__fold__ {
     justify-content: center;
     align-items: center;
-    color: var(--editor-fold, #4A515C);
+    color: var(--editor-fold);
     cursor: pointer;
     z-index: 5;
     overlay: shape("chevron-down");
 }
 
 texteditor .__fold__:hover {
-    color: var(--editor-fold-active, #A9B2BF);
+    color: var(--editor-fold-active);
 }
 
 texteditor .__fold__.__collapsed__ {
-    color: var(--editor-fold-active, #A9B2BF);
+    color: var(--editor-fold-active);
     overlay: shape("chevron-right");
 }
 
 texteditor .__fold-placeholder__ {
-    color: var(--editor-fold-placeholder-fg, #8A94A3);
-    background-color: var(--editor-fold-placeholder-bg, #2A303A);
+    color: var(--editor-fold-placeholder-fg);
+    background-color: var(--editor-fold-placeholder-bg);
     justify-content: center;
     align-items: center;
     white-space: nowrap;
@@ -471,8 +471,8 @@ texteditor .__fold-placeholder__ {
 }
 
 texteditor .__fold-placeholder__:hover {
-    color: var(--editor-fold-placeholder-hover-fg, #DCE1E8);
-    background-color: var(--editor-fold-placeholder-hover-bg, #3C4553);
+    color: var(--editor-fold-placeholder-hover-fg);
+    background-color: var(--editor-fold-placeholder-hover-bg);
 }
 
 colorselector {
@@ -482,7 +482,7 @@ colorselector {
     gap: 12px;
     padding: 6px;
     border-radius: 10px;
-    background: var(--colorpicker-bg, #1E1E1EDD);
+    background: var(--color-picker-bg);
 }
 
 colorselector text,
@@ -541,7 +541,7 @@ colorselector .__ring-handle__{
     border-radius: 10px;
     border-width: 2px;
     border-style: solid;
-    border-color: var(--colorpicker-handle-ring, #FFFFFF);
+    border-color: var(--color-picker-handle-ring);
 }
 colorselector .__square-handle__{
     position: absolute;
@@ -552,7 +552,7 @@ colorselector .__square-handle__{
     border-radius: 6px;
     border-width: 2px;
     border-style: solid;
-    border-color: var(--colorpicker-handle-ring, #FFFFFF);
+    border-color: var(--color-picker-handle-ring);
 }
 
 colorselector .__side__ dropdown {
@@ -626,9 +626,9 @@ colorselector .__channel-row__ slider::part(thumb) {
     margin-right: -3px;
     border-width: 2px;
     border-style: solid;
-    border-color: var(--colorpicker-thumb-ring, #C1C2C2);
+    border-color: var(--color-picker-thumb-ring);
     border-radius: 3px;
-    background: var(--colorpicker-thumb, #FFFFFF);
+    background: var(--color-picker-thumb);
 }
 colorselector .__channel-row__ textfield {
     width: 44px;
