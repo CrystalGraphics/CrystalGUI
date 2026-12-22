@@ -358,6 +358,7 @@ class SeriesLesson(Lesson):
                 out.append(f"{file} isn't the same as {what}:\n" + difference(text, read(file)))
 
         compare(self.mod / sheet, self.css(max(self.steps)), "what the steps add up to")
+        out += whole_drawing(self.page, self.mod)
         real = {p.relative_to(example).as_posix(): read(p) for p in (Path(example) / "src").rglob("*")
                 if p.is_file() and p.relative_to(example).as_posix() not in DESCRIPTORS}
         for path, text in real.items():
@@ -397,12 +398,12 @@ class DrawingLesson(Lesson):
     """A lesson whose steps change an .svg file, which a stylesheet shows: `step` and `answer` are that stylesheet, with
     the drawing as it is then written into it.
 
-        mod = "examples/css/svg/introduction/02-simple-shapes"
-        after = "examples/css/svg/introduction/01-introduction-to-svg"
-        answers = "examples/css/svg/introduction/try-it-yourself/02-simple-shapes"
+        mod = "examples/css/svg/introduction/03-simple-shapes"
+        after = "examples/css/svg/introduction/02-your-first-circle"
+        answers = "examples/css/svg/introduction/try-it-yourself/03-simple-shapes"
         sheet = "src/main/resources/assets/wolfquest/ui/styles/drawing.css"
         drawing = "src/main/resources/assets/wolfquest/textures/gui/potion.svg"
-        steps = "tools/studio/pages/css/svg/introduction/02-simple-shapes"     # step-1.svg is the drawing after step 1
+        steps = "tools/studio/pages/css/svg/introduction/03-simple-shapes"     # step-1.svg is the drawing after step 1
 
     A step without a file changes nothing in the drawing. Each line the page shows in a step has to be in that step's
     file, each line a step adds has to be on the page, and the last step's file has to be the mod's.
@@ -457,6 +458,7 @@ class DrawingLesson(Lesson):
             answer = re.search(r"<details>(.*)</details>", practice[1] if practice else "", re.S)
             compare(answer[1] if answer else "", finished,
                     read(self.root / self.settings["answers"] / self.settings["drawing"]), "Try it yourself")
+        out += whole_drawing(self.page, self.mod)
         # A whole file on the page is the mod's
         for path, text in whole_files(self.page).items():
             if path != self.settings["drawing"] and read(self.mod / path) != text:
@@ -520,6 +522,14 @@ class EpisodeLesson(Lesson):
             raise PageError("the starter's stylesheet has to be a comment, then rules, with an empty line between them:\n"
                             + difference(joined(comment, found), sheet))
         return comment, found
+
+
+def whole_drawing(page, mod):
+    """What's wrong with `## Your whole drawing`, where a lesson shows its files as they are at its end."""
+    section = re.search(r"^## Your whole drawing\n(.*?)(?=^## |\Z)", page, re.S | re.M)
+    real = {read(file) for kind in ("*.svg", "*.css") for file in (mod / "src").rglob(kind)}
+    return [f"Your whole drawing has a {kind} block that isn't one of {mod.name}'s files"
+            for kind, body in FENCE.findall(section[1] if section else "") if body not in real]
 
 
 def whole_files(text):
