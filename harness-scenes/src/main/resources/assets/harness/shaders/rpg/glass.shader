@@ -16,12 +16,12 @@ Properties {
 const int TAPS = 16;
 
 // The backdrop round a point, averaged over a disc: a spiral, so a few reads cover it evenly.
-vec3 soft(in CgUiInput i, vec2 from, float radius) {
+vec3 soft(in CgUiInput i, mat2 pixel, vec2 from, float radius) {
     vec3 sum = vec3(0.0);
     for (int k = 0; k < TAPS; k++) {
         float turn = float(k) * 2.39996;
         vec2 at = from + radius * sqrt((float(k) + 0.5) / float(TAPS)) * vec2(cos(turn), sin(turn));
-        sum += texture(_MainTex, cg_ui_uv_offset(i, clamp(at, vec2(1.0), i.size - 1.0) - i.local)).rgb;
+        sum += textureLod(_MainTex, i.uv + pixel * (clamp(at, vec2(1.0), i.size - 1.0) - i.local), 0.0).rgb;
     }
     return sum / float(TAPS);
 }
@@ -30,13 +30,16 @@ void surface(in CgUiInput i, inout CgUiSurface s) {
     float tilt = radians(_Eye.y);
     float horizon = _Centre - _Eye.x * cos(tilt) / sin(tilt);
     float below = i.local.y - horizon;
+    // A pixel right and a pixel down in the backdrop. Measured before the branch: it compares neighbouring pixels, and
+    // inside one the row along the horizon has none to compare with, which drew a dark line there at some window sizes
+    mat2 pixel = mat2(cg_ui_uv_offset(i, vec2(1.0, 0.0)) - i.uv, cg_ui_uv_offset(i, vec2(0.0, 1.0)) - i.uv);
     if (below > 0.0) {
         float deep = i.size.y - horizon, near = clamp(below / deep, 0.0, 1.0);
         // A picture lying on the floor, joined to the wall along the horizon
         float fan = _Lean / (_Lean + below);
         float middle = i.size.x * 0.5 + _Across;
         vec2 from = vec2(middle + (i.local.x - middle) * fan, horizon + _Depth * (deep + _Lean) * below / (below + _Lean));
-        vec3 seen = soft(i, from, mix(_Soft.x, _Soft.y, near));
+        vec3 seen = soft(i, pixel, from, mix(_Soft.x, _Soft.y, near));
         float light = dot(seen, vec3(0.3, 0.59, 0.11));
         // It starts as nothing at the horizon and builds fast, so the floor begins there with no line drawn
         float glass = smoothstep(0.0, 110.0, below);
