@@ -358,7 +358,7 @@ public final class AppScreenTest extends CgGauntletController {
 
     private void faultShown() {
         UIElement layer = screenLayer();
-        boolean said = layer != null && find(layer, "__screen-fault__") != null;
+        boolean said = layer != null && find(layer, "screen-fault") != null;
         check("app-screen.couldnt-start", said, "a launch that threw is said in a screen, and the game carries on");
         CgUiScreen.closeScreen();
     }
@@ -385,7 +385,7 @@ public final class AppScreenTest extends CgGauntletController {
     private static UIElement screenLayer() {
         Desktop desktop = CgUiScreen.desktop();
         if (desktop == null) return null;
-        for (UIElement child : desktop.windowLayer().children()) if (child.hasClass("__app-screen__")) return child;
+        for (UIElement child : desktop.windowLayer().children()) if (child.hasClass("app-screen")) return child;
         return null;
     }
 

@@ -33,7 +33,7 @@ import com.crystalgui.ui.dom.UIElement;
 public final class SnapPreview {
 
     /** What the desktop's sheet addresses it by. */
-    public static final String CLASS = "__snap-preview__";
+    public static final String CLASS = "snap-preview";
 
     private final UIElement layer;
     private final WindowManager manager;
@@ -77,7 +77,7 @@ public final class SnapPreview {
         this.zone = zone;
         showing = true;
         host.accept(preview);
-        // Out-of-flow is the sheet's (`desktop .__snap-preview__`); the rect is inline, where a timeline writes it.
+        // Out-of-flow is the sheet's (`.snap-preview`); the rect is inline, where a timeline writes it.
         stackUnder(source);
         preview.setDisplayed(true);
         animate(from, to, null);

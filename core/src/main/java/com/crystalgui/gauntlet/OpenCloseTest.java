@@ -122,8 +122,8 @@ public final class OpenCloseTest extends DesktopRun {
     private static char handoverPhase(Desktop desktop) {
         boolean starter = false, cover = false, handover = false;
         for (WindowFrame frame : desktop.windowManager().windows()) {
-            if (frame.hasClass(WindowFrame.HANDOVER_CLASS)) handover = true;
-            if (!frame.content().hasClass(Desktop.LOADING_CLASS)) continue;
+            if (frame.hasState(WindowFrame.HANDOVER_STATE)) handover = true;
+            if (!frame.content().hasState(Desktop.LOADING_STATE)) continue;
             starter = true;
             for (UIElement child : frame.content().children()) {
                 if (child.hasClass(LoadingMark.COVER_CLASS)) cover = true;

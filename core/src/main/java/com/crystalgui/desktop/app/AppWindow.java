@@ -160,7 +160,7 @@ public final class AppWindow {
         onShell(() -> {
             ClientPortal portal = barRoot == null ? null : new ClientPortal(document, barRoot, true);
             ClientPortal actionsPortal = actionsRoot == null ? null : new ClientPortal(document, actionsRoot, true);
-            frame.addClass(WindowFrame.ADOPTED_CLASS);
+            frame.setState(WindowFrame.ADOPTED_STATE, true);
             frame.adoptChrome(new WindowChrome() {
                 @Override
                 public UIElement captionChrome() {
@@ -178,7 +178,7 @@ public final class AppWindow {
     private ClientRoot captionClient(UIElement content) {
         ClientRoot client = new ClientRoot();
         client.asCaption(this.client);
-        content.addClass(WindowFrame.ADOPTED_CHROME_CLASS);
+        content.setState(WindowFrame.ADOPTED_CHROME_STATE, true);
         client.setContent(content);
         document.addClient(client);
         return client;
@@ -365,7 +365,7 @@ public final class AppWindow {
      * main window's actions come from its content's {@code WindowChrome.captionActions()}.
      *
      * <pre>{@code
-     * window.addCaptionAction("__dock__", "Dock", () -> dockBack());
+     * window.addCaptionAction("window-dock", "Dock", () -> dockBack());
      * }</pre>
      */
     public void addCaptionAction(String partClass, String tooltip, Runnable onPress) {

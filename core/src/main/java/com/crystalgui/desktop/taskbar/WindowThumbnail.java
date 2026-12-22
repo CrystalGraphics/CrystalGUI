@@ -50,10 +50,10 @@ public class WindowThumbnail extends UIElement {
     public static final Name NAME = DesktopKinds.WINDOW_THUMBNAIL;
 
     /** On the element, so a theme can letterbox, border or round the picture. */
-    public static final String THUMBNAIL_CLASS = "__thumbnail__";
+    public static final String THUMBNAIL_CLASS = "window-thumbnail";
 
     /** On the icon tile drawn in place of a picture. @see #isShowingPlaceholder */
-    public static final String PLACEHOLDER_CLASS = "__placeholder__";
+    public static final String PLACEHOLDER_CLASS = "window-thumbnail-icon";
 
     @Nullable
     private WindowFrame frame;

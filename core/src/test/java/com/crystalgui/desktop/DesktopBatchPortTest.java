@@ -63,7 +63,7 @@ public class DesktopBatchPortTest extends UiDocumentTestBase {
 
     /** AND PUT IT BACK. The flag is STATIC, so leaving it off leaks into every later test in the
      *  run -- a governance test that asks whether every shipped rule still matches something then
-     *  finds `taskbar .__entry__.__animating__` matching nothing, because nothing animates. */
+     *  finds `.taskbar-entry:state(animating)` matching nothing, because nothing animates. */
 
 
     private Desktop desktop;
@@ -133,7 +133,7 @@ public class DesktopBatchPortTest extends UiDocumentTestBase {
         assertNotNull("the desktop has no box at all", box);
         assertEquals("an empty desktop claimed width", 0f, box.width(), 0.01f);
         assertEquals("an empty desktop claimed height", 0f, box.height(), 0.01f);
-        assertFalse("the live class is on an empty desktop", d.hasClass(Desktop.LIVE_CLASS));
+        assertFalse("the live class is on an empty desktop", d.hasState(Desktop.LIVE_STATE));
     }
 
     /**
@@ -146,12 +146,12 @@ public class DesktopBatchPortTest extends UiDocumentTestBase {
     public void theSurfaceComesBackWhenTheLastWindowIsDestroyed() {
         Desktop d = desktop();
         WindowFrame frame = open("One");
-        assertTrue("a live desktop is not marked live", d.hasClass(Desktop.LIVE_CLASS));
+        assertTrue("a live desktop is not marked live", d.hasState(Desktop.LIVE_STATE));
         assertTrue("a live desktop claimed no width", widthOf(d) > 0f);
 
         frame.destroy();
         frame();
-        assertFalse("the class survived the last window", d.hasClass(Desktop.LIVE_CLASS));
+        assertFalse("the class survived the last window", d.hasState(Desktop.LIVE_STATE));
         assertEquals("the surface was not given back", 0f, d.box().width(), 0.01f);
     }
 
@@ -169,7 +169,7 @@ public class DesktopBatchPortTest extends UiDocumentTestBase {
         frame.hide();
         frame();
         assertEquals("a hidden window is not HIDDEN", WindowState.HIDDEN, frame.state());
-        assertTrue("hiding the only window collapsed the desktop", d.hasClass(Desktop.LIVE_CLASS));
+        assertTrue("hiding the only window collapsed the desktop", d.hasState(Desktop.LIVE_STATE));
         assertTrue("the work area went to zero", widthOf(d) > 0f);
     }
 
@@ -295,7 +295,7 @@ public class DesktopBatchPortTest extends UiDocumentTestBase {
     /**
      * A closed owned dialog leaves NOTHING over the window it belonged to.
      *
-     * <p>The property the {@code __overlays__} slot existed to provide, asserted against the mechanism
+     * <p>The property the {@code desktop-overlays} slot existed to provide, asserted against the mechanism
      * that provides it now. The slot took a full-size box from an {@code __occupied__} class that Java
      * toggled from a set of what was showing, so a dialog that closed without the matching release left
      * a transparent sheet over the whole window — reported as a window whose caption buttons and

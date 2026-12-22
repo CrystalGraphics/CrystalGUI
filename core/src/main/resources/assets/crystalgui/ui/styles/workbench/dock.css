@@ -1,8 +1,8 @@
 dockgroup:focus-within tab:checked,
 viewcontainer:focus-within tab:checked,
 viewcontainer:focus-within .__problem-tab__.__selected__,
-window.__tool-window__:focus-within tab:checked,
-window.__tool-window__:focus-within .__problem-tab__.__selected__ {
+.tool-window:focus-within tab:checked,
+.tool-window:focus-within .__problem-tab__.__selected__ {
     background: var(--tab-focused-bg);
     color: var(--tab-focused-fg);
     border-color: var(--tab-focused-border);

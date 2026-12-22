@@ -1,37 +1,38 @@
-window.__failure__ {
+/* Failure window: says that an app stopped working, and why.
+ *
+ *   window.failure                  .failure-report when it shows the whole error
+ *     .failure-body
+ *       .failure-icon
+ *       .failure-text
+ *         .failure-message
+ *         .failure-scroll           around the error, in a report
+ *           .failure-detail
+ *     .failure-footer
+ *       button                      .failure-default is the one Enter presses
+ *
+ * A theme sets --failure-*. After window.css, whose rules these change.
+ */
+
+.failure {
     width: 640px;
     resize: none;
     background: var(--failure-bg);
-    outline: 0px #00000000 solid;
-    --glass-fallback: var(--window-bg);
+
+    > .window-title-bar {
+        background: var(--failure-title-bg);
+    }
+
+    > .window-content {
+        background: none;
+    }
+
+    .window-title-icon,
+    .window-pin {
+        display: none;
+    }
 }
 
-window.__failure__ > .__title-bar__,
-window.__failure__.__active__ > .__title-bar__ {
-    background: var(--failure-title-bg);
-    color: var(--window-title-active-fg);
-}
-
-window.__failure__ .__title-bar__ .__close__ {
-    color: var(--glass-mark-fg);
-}
-
-window.__failure__ > .__content__ {
-    background: none;
-    outline: 0px #00000000 solid;
-    padding: 0px;
-}
-
-window.__failure__ .__failure-footer__ {
-    width: 100%;
-    flex-direction: row;
-    justify-content: flex-end;
-    align-items: center;
-    margin-top: 0px;
-    padding: 8px 24px 12px 24px;
-}
-
-window.__failure__ .__failure-body__ {
+.failure-body {
     width: 100%;
     flex-direction: row;
     align-items: center;
@@ -39,111 +40,103 @@ window.__failure__ .__failure-body__ {
     padding: 20px 28px 8px 24px;
 }
 
-window.__failure__ .__failure-icon__ {
+.failure-icon {
     width: 54px;
     height: 54px;
     flex-shrink: 0;
     padding: 8px;
+    outline: var(--border-width) solid var(--failure-icon-rim);
     border-radius: 28px;
     background: var(--failure-icon-bg);
-    outline: 2px var(--failure-icon-rim) solid;
     overlay: icon("crystalgui:x-bold");
-    overlay-origin: content-box;
     overlay-size: contain;
+    overlay-origin: content-box;
     color: var(--glass-mark-fg);
 }
 
-window.__failure__ .__failure-text__ {
+.failure-text {
     width: 0;
     flex-grow: 1;
     gap: 8px;
 }
 
-window.__failure__ .__failure-message__ {
+.failure-message,
+.failure-detail {
     width: 100%;
-    font-size: 18px;
     color: var(--glass-mark-fg);
 }
 
-window.__failure__ .__failure-detail__ {
+.failure-message { font-size: var(--font-size-label); }
+.failure-detail { font-size: var(--font-size-small); }
+
+.failure-footer {
     width: 100%;
-    font-size: 16px;
-    color: var(--glass-mark-fg);
+    flex-direction: row;
+    justify-content: flex-end;
+    align-items: center;
+    padding: 8px 24px 12px;
+
+    button {
+        width: 144px;
+        min-width: 0;
+        height: 32px;
+        min-height: 0;
+        flex-shrink: 0;
+        margin-left: 12px;
+        padding: 0;
+        background: var(--failure-title-bg);
+        font-size: var(--font-size-label);
+
+        &:hover {
+            background: var(--failure-button-hover-bg);
+        }
+
+        &:active {
+            background: var(--failure-button-active-bg);
+        }
+
+        &.failure-default {
+            outline: var(--border-width) solid var(--accent);
+        }
+    }
 }
 
-window.__failure__.__failure-report__ {
+/* ── With the whole error, which scrolls ───────────────────────────────────────────────────────────────── */
+
+.failure-report {
     width: 920px;
     min-width: 520px;
     resize: both;
+
+    .failure-body {
+        min-height: 120px;
+        flex-grow: 1;
+        flex-shrink: 1;
+        align-items: stretch;
+    }
+
+    .failure-icon {
+        align-self: flex-start;
+    }
+
+    .failure-text {
+        min-height: 0;
+    }
+
+    .failure-detail {
+        width: auto;
+        white-space: nowrap;
+    }
+
+    .failure-footer {
+        flex-shrink: 0;
+    }
 }
 
-window.__failure__.__failure-report__ .__failure-body__ {
-    flex-grow: 1;
-    flex-shrink: 1;
-    min-height: 120px;
-    align-items: stretch;
-}
-
-window.__failure__.__failure-report__ .__failure-text__ {
-    min-height: 0px;
-}
-
-window.__failure__.__failure-report__ .__failure-footer__ {
-    flex-shrink: 0;
-}
-
-window.__failure__.__failure-report__ .__failure-icon__ {
-    align-self: flex-start;
-}
-
-window.__failure__.__failure-report__ .__failure-scroll__ {
+.failure-scroll {
     width: 100%;
+    min-height: 80px;
     flex-grow: 1;
     flex-shrink: 1;
-    min-height: 80px;
     overflow: auto;
-}
-
-window.__failure__.__failure-report__ .__failure-detail__ {
-    width: auto;
-    white-space: nowrap;
-}
-
-window.__failure__ .__failure-footer__ button {
-    width: 144px;
-    height: 32px;
-    min-width: 0px;
-    min-height: 0px;
-    flex-shrink: 0;
-    margin-left: 12px;
-    font-size: 18px;
-    padding: 0px;
-    justify-content: center;
-    align-items: center;
-    background: none;
-    background-color: var(--failure-title-bg);
-}
-
-window.__failure__ .__failure-footer__ button:hover {
-    background: none;
-    background-color: var(--failure-button-hover-bg);
-}
-
-window.__failure__ .__failure-footer__ button:active {
-    background: none;
-    background-color: var(--failure-button-active-bg);
-}
-
-window.__failure__ .__failure-footer__ button.__default__,
-window.__failure__ .__failure-footer__ button.__default__:hover,
-window.__failure__ .__failure-footer__ button.__default__:active {
-    outline: 2px var(--accent) solid;
-}
-
-window.__failure__ .__title-bar__ > .__icon__ {
-    display: none;
-}
-
-window.__failure__ .__title-bar__ .__pin__ {
-    display: none;
 }

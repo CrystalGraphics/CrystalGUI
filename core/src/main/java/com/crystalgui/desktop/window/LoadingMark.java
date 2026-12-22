@@ -37,14 +37,14 @@ public final class LoadingMark extends UIElement {
 
     public static final Name NAME = DesktopKinds.LOADING_MARK;
 
-    /** On the mark; its icon is the {@code __window-icon__} child. */
-    public static final String MARK_CLASS = "__loading-mark__";
+    /** On the mark; its icon is the {@code window-icon} child. */
+    public static final String MARK_CLASS = "loading-mark";
     /** The starter's backdrop and mark laid over its successor's content while they leave. */
-    public static final String COVER_CLASS = "__loading-cover__";
+    public static final String COVER_CLASS = "loading-cover";
     /** On a cover that is a loading view of its own, over content already built: it carries the wash. */
-    public static final String VIEW_CLASS = "__loading-view__";
+    public static final String VIEW_CLASS = "loading-view";
     /** On a mark that grows in once attached, which the sheet animates. */
-    public static final String GROWING_IN_CLASS = "__growing-in__";
+    public static final String GROWING_IN_STATE = "growing-in";
     /** The cover's state while it and its mark leave, which the sheet animates. */
     public static final String LEAVING_STATE = "leaving";
     /** Drawn, barely, through the entry delay: its first draw (layer, icon raster) lands while nothing else changes. */
@@ -64,7 +64,7 @@ public final class LoadingMark extends UIElement {
         addClass(MARK_CLASS);
         append(new WindowIcon().show(icon, title));
         // Its growth is the sheet's, played each time it joins a tree
-        if (settles) addClass(GROWING_IN_CLASS);
+        if (settles) setState(GROWING_IN_STATE, true);
     }
 
     /** Its icon is its own part, made by its constructor: a description holds none. */

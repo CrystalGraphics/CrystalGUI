@@ -1,9 +1,18 @@
-::part(monogram) {
-    font-size: 18px;
-    text-shadow: 0 2px 3px var(--window-icon-monogram-shadow);
-}
+/* A window's icon, wherever it shows: its title bar, the taskbar, previews, the launcher and the loading mark.
+ *
+ *   .window-icon                    :state(monogram | branded), and a tile
+ *     ::part(monogram)              the first letter of its title, when it has no icon
+ *     ::part(item)                  a Minecraft item, when that is its icon
+ *
+ * An icon in one colour sits on a tile: tile-mono, or tile-1 to tile-6, chosen from its name. One with colours of its
+ * own (branded) and an item have none. Its size is set where it's used. A taskbar button's is a part of the button, so
+ * every rule names it too.
+ *
+ * A theme sets --window-icon-* (themes/base.css, Windows).
+ */
 
-.__window-icon__ {
+.window-icon,
+.taskbar-entry::part(pre-icon) {
     flex-shrink: 0;
     justify-content: center;
     align-items: center;
@@ -12,37 +21,40 @@
     color: var(--window-icon-glyph);
 }
 
-.__window-icon__.__branded__ {
+/* Fills its box, where a glyph keeps to the padding */
+.window-icon:state(branded),
+.taskbar-entry::part(pre-icon):state(branded) {
     overlay-origin: border-box;
 }
 
-.__window-icon__::part(item) {
+.window-icon:state(monogram),
+.taskbar-entry::part(pre-icon):state(monogram) {
+    overlay: icon("crystalgui:monogram-facets");
+    overlay-origin: border-box;
+}
+
+.window-icon::part(monogram) {
+    color: var(--window-icon-mono-fg);
+}
+
+/* Through any button that holds an icon as its part */
+::part(monogram) {
+    font-size: var(--font-size-label);
+    text-shadow: 0 2px 3px var(--window-icon-monogram-shadow);
+}
+
+.window-icon::part(item) {
     position: absolute;
-    left: 0px;
-    top: 0px;
+    top: 0;
+    left: 0;
     width: 100%;
     height: 100%;
 }
 
-.__window-icon__::part(monogram) {
-    color: var(--window-icon-mono-fg);
-}
-
-.__window-icon__.__tile-mono__ { background: linear-gradient(135deg, var(--window-icon-mono-bg), var(--window-icon-mono-bg-end)); }
-
-.__window-icon__.__tile-1__ { background: linear-gradient(135deg, var(--window-icon-tile-1), var(--window-icon-tile-1-end)); }
-
-.__window-icon__.__tile-2__ { background: linear-gradient(135deg, var(--window-icon-tile-2), var(--window-icon-tile-2-end)); }
-
-.__window-icon__.__tile-3__ { background: linear-gradient(135deg, var(--window-icon-tile-3), var(--window-icon-tile-3-end)); }
-
-.__window-icon__.__tile-4__ { background: linear-gradient(135deg, var(--window-icon-tile-4), var(--window-icon-tile-4-end)); }
-
-.__window-icon__.__tile-5__ { background: linear-gradient(135deg, var(--window-icon-tile-5), var(--window-icon-tile-5-end)); }
-
-.__window-icon__.__tile-6__ { background: linear-gradient(135deg, var(--window-icon-tile-6), var(--window-icon-tile-6-end)); }
-
-.__window-icon__.__monogram__ {
-    overlay: icon("crystalgui:monogram-facets");
-    overlay-origin: border-box;
-}
+.window-icon.tile-mono, .taskbar-entry::part(pre-icon).tile-mono { background: var(--window-icon-tile-mono); }
+.window-icon.tile-1, .taskbar-entry::part(pre-icon).tile-1 { background: var(--window-icon-tile-1); }
+.window-icon.tile-2, .taskbar-entry::part(pre-icon).tile-2 { background: var(--window-icon-tile-2); }
+.window-icon.tile-3, .taskbar-entry::part(pre-icon).tile-3 { background: var(--window-icon-tile-3); }
+.window-icon.tile-4, .taskbar-entry::part(pre-icon).tile-4 { background: var(--window-icon-tile-4); }
+.window-icon.tile-5, .taskbar-entry::part(pre-icon).tile-5 { background: var(--window-icon-tile-5); }
+.window-icon.tile-6, .taskbar-entry::part(pre-icon).tile-6 { background: var(--window-icon-tile-6); }

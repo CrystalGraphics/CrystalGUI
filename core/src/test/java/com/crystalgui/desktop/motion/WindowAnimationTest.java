@@ -59,7 +59,7 @@ public class WindowAnimationTest extends UiDocumentTestBase {
 
     /** AND PUT IT BACK. The flag is STATIC, so leaving it off leaks into every later test in the
      *  run -- a governance test that asks whether every shipped rule still matches something then
-     *  finds `taskbar .__entry__.__animating__` matching nothing, because nothing animates. */
+     *  finds `.taskbar-entry:state(animating)` matching nothing, because nothing animates. */
     @After
     public void restoreAnimationsAfterTheFixture() {
         Desktop.setAnimationsEnabled(true);

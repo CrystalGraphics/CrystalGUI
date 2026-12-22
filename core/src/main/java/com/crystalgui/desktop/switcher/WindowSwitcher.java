@@ -103,14 +103,14 @@ public class WindowSwitcher extends UIElement {
      */
     public static final Name NAME = DesktopKinds.WINDOW_SWITCHER;
 
-    public static final String SWITCHER_CLASS = "__window-switcher__";
-    public static final String PANEL_CLASS = "__switcher-panel__";
-    public static final String ENTRY_CLASS = "__switcher-entry__";
-    public static final String HEADER_CLASS = "__switcher-header__";
-    public static final String TITLE_CLASS = "__switcher-title__";
-    public static final String CLOSE_CLASS = "__switcher-close__";
-    public static final String SELECTED_CLASS = "__selected__";
-    public static final String ICON_CLASS = "__icon__";
+    public static final String SWITCHER_CLASS = "window-switcher";
+    public static final String PANEL_CLASS = "window-switcher-panel";
+    public static final String ENTRY_CLASS = "window-switcher-entry";
+    public static final String HEADER_CLASS = "window-switcher-header";
+    public static final String TITLE_CLASS = "window-switcher-title";
+    public static final String CLOSE_CLASS = "window-switcher-close";
+    public static final String SELECTED_STATE = "selected";
+    public static final String ICON_CLASS = "window-switcher-icon";
 
     /**
      * How long the panel stays invisible after the chord is pressed — GNOME's {@code POPUP_DELAY_TIMEOUT}.
@@ -541,8 +541,8 @@ public class WindowSwitcher extends UIElement {
     private void markSelection() {
         for (int index = 0; index < entries.size(); index++) {
             Tile tile = entries.get(index);
-            if (index == selected) tile.addClass(SELECTED_CLASS);
-            else tile.removeClass(SELECTED_CLASS);
+            if (index == selected) tile.setState(SELECTED_STATE, true);
+            else tile.setState(SELECTED_STATE, false);
         }
     }
 

@@ -55,7 +55,7 @@
     color: var(--menu-bar-burger-hover-fg);
 }
 
-.__menu-bar__.__caption-adopted__ {
+.__menu-bar__:state(in-caption) {
     background: none;
     background-color: transparent;
     padding-left: 8px;

@@ -57,7 +57,7 @@ public final class SystemMenu {
      * the strip's point of view a jump list and a hover preview are the same object — a panel belonging
      * to one entry, floating above it — and they read as one idea only if they are drawn as one.</p>
      */
-    public static final String JUMP_LIST_CLASS = "__jump-list__";
+    public static final String JUMP_LIST_CLASS = "jump-list";
 
     /**
      * On a jump list for the one frame before it is placed — its <b>starting</b> values, not its resting
@@ -68,7 +68,7 @@ public final class SystemMenu {
      * transitionable, so the engine eases toward it and the cleanup retargets it back — nothing animates,
      * and nothing reports that nothing did.</p>
      */
-    public static final String RISING_CLASS = "__rising__";
+    public static final String RISING_STATE = "rising";
 
     private SystemMenu() {
     }
@@ -173,7 +173,7 @@ public final class SystemMenu {
         // STARTING ones are the class -- never the other way round. A one-frame write from Java is
         // itself transitionable, so the engine eases toward it and the cleanup retargets it back:
         // nothing animates, and no test sees it.
-        menu.addClass(RISING_CLASS);
+        menu.setState(RISING_STATE, true);
 
         // ANCHORED TO THE ENTRY, not to the pointer -- showFor rather than showAt.
         //
@@ -226,7 +226,7 @@ public final class SystemMenu {
             // DROPPED ONCE IT IS PLACED, which starts the rise. Doing it before the placement would
             // animate from wherever the unmeasured first frame put it, which is a rise from the wrong
             // place -- the panel would slide sideways as well as up.
-            menu.removeClass(RISING_CLASS);
+            menu.setState(RISING_STATE, false);
             { self.disconnect(); return; }
         });
         return menu;

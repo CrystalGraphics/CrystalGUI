@@ -45,7 +45,7 @@ public class TaskbarEntryMotionTest extends UiDocumentTestBase {
 
     /** AND PUT IT BACK. The flag is STATIC, so leaving it off leaks into every later test in the
      *  run -- a governance test that asks whether every shipped rule still matches something then
-     *  finds `taskbar .__entry__.__animating__` matching nothing, because nothing animates. */
+     *  finds `.taskbar-entry:state(animating)` matching nothing, because nothing animates. */
     @After
     public void restoreAnimationsAfterTheFixture() {
         Desktop.setAnimationsEnabled(true);
@@ -87,7 +87,7 @@ public class TaskbarEntryMotionTest extends UiDocumentTestBase {
 
     private long collapsing() {
         return taskbar().entries().children().stream()
-                .filter(child -> child.hasClass(Taskbar.EXITING_CLASS))
+                .filter(child -> child.hasState(Taskbar.EXITING_STATE))
                 .count();
     }
 
@@ -119,7 +119,7 @@ public class TaskbarEntryMotionTest extends UiDocumentTestBase {
         // It is out of the taskbar's map, so a press on it would resolve against a document the strip no
         // longer lists — and a dying button that still swallows presses is worse than one that vanished.
         assertFalse("a collapsing entry must stop hit-testing", entry.isHitTest());
-        assertTrue(entry.hasClass(Taskbar.EXITING_CLASS));
+        assertTrue(entry.hasState(Taskbar.EXITING_STATE));
     }
 
     @Test

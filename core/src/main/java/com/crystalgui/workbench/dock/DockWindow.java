@@ -34,7 +34,7 @@ import com.crystalgui.workbench.dock.layout.DockLeaf;
 public final class DockWindow {
 
     /** On the frame, so a sheet can tell a document window from a tool window's. */
-    public static final String DOCK_WINDOW_CLASS = "__dock-window__";
+    public static final String DOCK_WINDOW_CLASS = "dock-window";
 
     /** Where a torn-out editor appears when nothing says otherwise, in logical pixels. */
     public static final float DEFAULT_WIDTH = 480f;

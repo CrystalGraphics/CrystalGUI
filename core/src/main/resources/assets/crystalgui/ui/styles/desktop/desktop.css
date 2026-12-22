@@ -1,56 +1,59 @@
+/* Desktop: the shell every window, the taskbar and the overlays are laid on.
+ *
+ *   desktop                         :state(live | screen-over-game)
+ *     .desktop-windows              the work area
+ *       window                      window.css
+ *       .snap-preview               where a dragged window would land
+ *     taskbar                       taskbar.css
+ *     .desktop-overlays             the window switcher, notifications
+ *
+ * A theme sets --desktop-* and --snap-preview-* (themes/base.css, Desktop).
+ */
+
+/* No size until it has something to show, so it never covers a game screen it is laid over */
 desktop {
     position: absolute;
-    left: 0;
     top: 0;
+    left: 0;
     width: 0;
     height: 0;
+
+    &:state(live) {
+        width: 100%;
+        height: 100%;
+    }
+
+    /* Under an app's full screen there is a scrim of its own: game-screen.css */
+    &:state(live):not(:state(screen-over-game)) {
+        background: var(--desktop-bg);
+        backdrop-filter: var(--desktop-glass);
+    }
 }
 
-desktop.__live__ {
-    width: 100%;
-    height: 100%;
-}
-
-desktop .__snap-preview__ {
-    position: absolute;
-}
-
-desktop .__windows__ {
+.desktop-windows {
     width: 100%;
     height: 0;
     flex-grow: 1;
     overflow: visible;
-    /* A stacking context: a raise writes an ever-growing z-index, which would otherwise order windows over the taskbar. */
+    /* Raising a window writes an ever-growing z-index, which must stay under the taskbar's */
     isolation: isolate;
-}
-
-desktop .__windows__ > window {
-    will-change: transform;
-}
-
-/* Maximise, restore and snaps are view transitions on the layer (WindowGeometryTransition): only the named window is
-   photographed, never the layer as root, and its picture moves on GNOME's 250 ms ease-out-quad. */
-desktop .__windows__ {
+    /* A window that is resized moves as a picture of itself: window-motion.css */
     view-transition-scope: all;
 }
 
-desktop .__overlays__ {
+.desktop-overlays {
     position: absolute;
-    left: 0;
     top: 0;
+    left: 0;
     width: 100%;
     height: 100%;
     overflow: visible;
 }
 
-/* No transition on window, ever: WindowAnimator drives open, close, minimise and maximise at ANIMATION origin. */
-
-/* Transparency in the colours, never opacity: opacity dims the border with the fill. */
-.__snap-preview__ {
+.snap-preview {
+    position: absolute;
+    border: var(--border-width) solid var(--snap-preview-border);
+    border-radius: var(--radius-panel);
     background-color: var(--snap-preview-bg);
     background-clip: padding-box;
-    border-width: 2px;
-    border-style: solid;
-    border-color: var(--snap-preview-border);
-    border-radius: var(--radius-panel);
 }

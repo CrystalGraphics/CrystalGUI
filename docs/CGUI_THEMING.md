@@ -186,6 +186,11 @@ a boolean is a keyword's, so a scheme sets its palette, then only what differs. 
 - **No `!important`, no `asset()`, no bare hex** in the built-in styles — a hex may appear
   only in a variable's own value, or as a hook's fallback. A theme's variable has no fallback. `StyleGovernanceTest`
   enforces all of it.
+- **Glass is one variable**, `--glass`, a whole `backdrop-filter`. The taskbar, windows, what opens over the desktop and an
+  app's screen each have their own (`--taskbar-glass`, `--window-glass`, `--flyout-glass`, `--screen-glass`), which start
+  from it, so a theme can change all of them or one. `none` turns it off: set an opaque background with it
+  (`--window-glass-tint`). `--desktop-glass` and `--desktop-bg` are for the game behind everything, and Crystal has none.
+- **A size used by several components is a variable too**: `--font-size-*`, `--radius-*`, `--border-width`.
 - **A window's glass has its own tints**, `--window-glass-tint` and `--window-title-glass-tint`, and the failure window has
   its own (`--failure-*`). A light theme's window tint has to be strong enough for its dark title to read over a black
   backdrop: 4.5:1 for text, 3:1 for icons.
@@ -238,6 +243,7 @@ Islands Dark's own colours.
 | `--border-base` | `#393B40` | crystal-dark.css |
 | `--border-field` | `#393B40` | crystal-dark.css |
 | `--border-strong` | `#5A5D63` | crystal-dark.css |
+| `--border-width` | `2px` | base.css |
 | `--breadcrumb-current-fg` | `var(--fg)` | base.css |
 | `--breadcrumb-link-fg` | `var(--link)` | base.css |
 | `--breadcrumb-sep-fg` | `var(--fg-hint)` | base.css |
@@ -301,6 +307,8 @@ Islands Dark's own colours.
 | `--decoration-modified` | `var(--modified)` | base.css |
 | `--decoration-readonly` | `var(--fg-hint)` | base.css |
 | `--decoration-warning` | `var(--warning)` | base.css |
+| `--desktop-bg` | `none` | base.css |
+| `--desktop-glass` | `none` | base.css |
 | `--dialog-backdrop` | `light-dark(#00000040, #00000080)` | base.css |
 | `--dialog-bg` | `var(--surface-panel)` | base.css |
 | `--dialog-border` | `var(--border-base)` | base.css |
@@ -410,12 +418,24 @@ Islands Dark's own colours.
 | `--find-bar-toggle-on-fg` | `var(--fg-on-accent)` | base.css |
 | `--find-match-bg` | `#C87D2E` | islands-dark.css |
 | `--find-match-fg` | `#1E1F22` | islands-dark.css |
+| `--flyout-bg` | `var(--taskbar-bg)` | base.css |
+| `--flyout-border` | `light-dark(#00000033, #00000040)` | base.css |
+| `--flyout-glass` | `var(--glass)` | base.css |
+| `--flyout-radius` | `var(--radius-panel)` | base.css |
 | `--focus-ring` | `#0060DF` | base.css |
+| `--font-size-body` | `20px` | base.css |
+| `--font-size-caption` | `14px` | base.css |
+| `--font-size-heading` | `28px` | base.css |
+| `--font-size-label` | `18px` | base.css |
+| `--font-size-small` | `16px` | base.css |
+| `--font-size-title` | `22px` | base.css |
 | `--ghost-bg` | `light-dark(#B9CCF5D0, #2F5F9EC0)` | base.css |
 | `--ghost-label-bg` | `light-dark(#55565BF0, #3C3F41F0)` | base.css |
 | `--ghost-label-fg` | `var(--fg-on-accent)` | base.css |
 | `--ghost-row-bg` | `rgb(from var(--surface-panel) r g b / 62.7%)` | base.css |
+| `--glass` | `blur(16px) saturate(1.25) luminosity(0.3) tint(var(--glass-tint)) noise(0.02)` | base.css |
 | `--glass-mark-fg` | `#FFFFFF` | base.css |
+| `--glass-tint` | `light-dark(#F3F3F300, #20202013)` | base.css |
 | `--graph-canvas` | `var(--surface-editor)` | base.css |
 | `--graph-collapse-fg` | `var(--fg-secondary)` | base.css |
 | `--graph-collapse-hover-fg` | `var(--fg)` | base.css |
@@ -634,6 +654,7 @@ Islands Dark's own colours.
 | `--prompt-field-bg` | `var(--surface-recessed)` | base.css |
 | `--prompt-field-fg` | `var(--fg)` | base.css |
 | `--radar-web` | `var(--border-base)` | base.css |
+| `--radius-card` | `12px` | base.css |
 | `--radius-control` | `8px` | base.css |
 | `--radius-panel` | `16px` | base.css |
 | `--region-drop-bg` | `light-dark(#3574F033, #3574F055)` | base.css |
@@ -659,6 +680,7 @@ Islands Dark's own colours.
 | `--sample-block-bg` | `var(--surface-editor)` | base.css |
 | `--sample-block-border` | `var(--border-strong)` | base.css |
 | `--sample-line-fg` | `var(--fg-hint)` | base.css |
+| `--screen-glass` | `var(--glass)` | base.css |
 | `--screen-scrim` | `#0000008C` | base.css |
 | `--screen-scrim-blur` | `#00000059` | base.css |
 | `--scrollbar-corner` | `#00000000` | base.css |
@@ -721,7 +743,6 @@ Islands Dark's own colours.
 | `--surface-base` | `#26282B` | crystal-dark.css |
 | `--surface-borrowed` | `#281F1C` | crystal-dark.css |
 | `--surface-editor` | `#191A1C` | crystal-dark.css |
-| `--surface-glass` | `#2B2D3066` | crystal-dark.css |
 | `--surface-overlay` | `#2B2D30` | crystal-dark.css |
 | `--surface-panel` | `#191A1C` | crystal-dark.css |
 | `--surface-raised` | `#2B2B2B` | crystal-dark.css |
@@ -732,7 +753,6 @@ Islands Dark's own colours.
 | `--switch-knob` | `var(--fg)` | base.css |
 | `--switcher-close-hover-bg` | `var(--error)` | base.css |
 | `--switcher-close-hover-fg` | `var(--fg-on-accent)` | base.css |
-| `--switcher-entry-border` | `#00000000` | base.css |
 | `--switcher-fg` | `var(--fg)` | base.css |
 | `--switcher-selected-ring` | `light-dark(#1E1F22, #FFFFFF)` | base.css |
 | `--syntax-attribute` | `#B3AE60` | islands-dark.css |
@@ -815,7 +835,6 @@ Islands Dark's own colours.
 | `--tab-pane-bg` | `#00000000` | base.css |
 | `--tab-strip-bg` | `#00000000` | base.css |
 | `--taskbar-bg` | `var(--surface-overlay)` | base.css |
-| `--taskbar-border` | `light-dark(#00000033, #00000040)` | base.css |
 | `--taskbar-edge-end` | `light-dark(#0000000A, #FFFFFF0A)` | base.css |
 | `--taskbar-edge-mid` | `light-dark(#00000024, #FFFFFF73)` | base.css |
 | `--taskbar-entry-active-bg` | `light-dark(#00000012, #FFFFFF33)` | base.css |
@@ -834,8 +853,10 @@ Islands Dark's own colours.
 | `--taskbar-entry-hover-fg` | `var(--fg)` | base.css |
 | `--taskbar-entry-open-motion` | `400ms cubic-bezier(0.333333, 1, 0.666667, 1)` | base.css |
 | `--taskbar-entry-progress` | `var(--accent-soft)` | base.css |
+| `--taskbar-entry-radius` | `var(--radius-control)` | base.css |
 | `--taskbar-focus-ring` | `light-dark(#000000E4, #FFFFFF)` | base.css |
-| `--taskbar-glass-tint` | `light-dark(#F3F3F300, #20202013)` | base.css |
+| `--taskbar-glass` | `var(--glass)` | base.css |
+| `--taskbar-height` | `68px` | base.css |
 | `--taskbar-indicator` | `var(--fg-secondary)` | base.css |
 | `--taskbar-indicator-active` | `var(--accent)` | base.css |
 | `--taskbar-indicator-attention` | `var(--attention-mark)` | base.css |
@@ -869,32 +890,30 @@ Islands Dark's own colours.
 | `--window-control-hover-bg` | `var(--pressed-bg)` | base.css |
 | `--window-control-hover-fg` | `var(--fg)` | base.css |
 | `--window-fg` | `var(--fg)` | base.css |
+| `--window-glass` | `var(--glass)` | base.css |
 | `--window-glass-tint` | `light-dark(#F3F3F3A6, #16171A66)` | base.css |
 | `--window-icon-glyph` | `var(--fg-on-accent)` | base.css |
-| `--window-icon-mono-bg` | `#DE2A4D` | base.css |
-| `--window-icon-mono-bg-end` | `#C51E7C` | base.css |
 | `--window-icon-mono-fg` | `var(--fg-on-accent)` | base.css |
 | `--window-icon-monogram-shadow` | `#000000C0` | base.css |
-| `--window-icon-tile-1` | `light-dark(#3568C8, #4A7CE0)` | base.css |
-| `--window-icon-tile-1-end` | `light-dark(#3D2EAC, #3E26DA)` | base.css |
-| `--window-icon-tile-2` | `light-dark(#2E8C58, #3FA36B)` | base.css |
-| `--window-icon-tile-2-end` | `light-dark(#287871, #368C84)` | base.css |
-| `--window-icon-tile-3` | `light-dark(#C2762A, #D98A3A)` | base.css |
-| `--window-icon-tile-3-end` | `light-dark(#A73624, #C63C26)` | base.css |
-| `--window-icon-tile-4` | `light-dark(#7550C4, #8B63D9)` | base.css |
-| `--window-icon-tile-4-end` | `light-dark(#983CB2, #B43FD0)` | base.css |
-| `--window-icon-tile-5` | `light-dark(#2490A0, #2FA7B8)` | base.css |
-| `--window-icon-tile-5-end` | `light-dark(#1F4A8A, #28599E)` | base.css |
-| `--window-icon-tile-6` | `light-dark(#C24A68, #D85A7A)` | base.css |
-| `--window-icon-tile-6-end` | `light-dark(#AC3A81, #D03796)` | base.css |
+| `--window-icon-tile-1` | `linear-gradient(135deg, light-dark(#3568C8, #4A7CE0), light-dark(#3D2EAC, #3E26DA))` | base.css |
+| `--window-icon-tile-2` | `linear-gradient(135deg, light-dark(#2E8C58, #3FA36B), light-dark(#287871, #368C84))` | base.css |
+| `--window-icon-tile-3` | `linear-gradient(135deg, light-dark(#C2762A, #D98A3A), light-dark(#A73624, #C63C26))` | base.css |
+| `--window-icon-tile-4` | `linear-gradient(135deg, light-dark(#7550C4, #8B63D9), light-dark(#983CB2, #B43FD0))` | base.css |
+| `--window-icon-tile-5` | `linear-gradient(135deg, light-dark(#2490A0, #2FA7B8), light-dark(#1F4A8A, #28599E))` | base.css |
+| `--window-icon-tile-6` | `linear-gradient(135deg, light-dark(#C24A68, #D85A7A), light-dark(#AC3A81, #D03796))` | base.css |
+| `--window-icon-tile-mono` | `linear-gradient(135deg, #DE2A4D, #C51E7C)` | base.css |
 | `--window-maximise-easing` | `cubic-bezier(0.25, 0.46, 0.45, 0.94)` | base.css |
 | `--window-maximise-time` | `250ms` | base.css |
 | `--window-minimise-motion` | `220ms cubic-bezier(0.333333, 0.666667, 0.666667, 1)` | base.css |
 | `--window-open-motion` | `var(--motion-move-slow)` | base.css |
+| `--window-outline` | `none` | base.css |
+| `--window-radius` | `0` | base.css |
 | `--window-restore-motion` | `450ms cubic-bezier(0.3, 0, 0.15, 1)` | base.css |
+| `--window-shadow` | `none` | base.css |
 | `--window-title-active-fg` | `var(--fg)` | base.css |
 | `--window-title-bg` | `var(--surface-base)` | base.css |
 | `--window-title-glass-tint` | `#FFFFFF1C` | base.css |
+| `--window-title-height` | `40px` | base.css |
 | `--workbench-bg` | `var(--surface-base)` | base.css |
 | `--workbench-control-hover-bg` | `var(--hover-bg)` | base.css |
 | `--workbench-control-pressed-bg` | `var(--pressed-bg)` | base.css |

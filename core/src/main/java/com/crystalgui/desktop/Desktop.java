@@ -76,17 +76,17 @@ public class Desktop extends UIElement implements DataProvider {
     public static final Name NAME = DesktopKinds.DESKTOP;
 
     /** The layer frames live on, and the work area they are bounded by. */
-    public static final String WINDOW_LAYER_CLASS = "__windows__";
+    public static final String WINDOW_LAYER_CLASS = "desktop-windows";
 
     private final WindowLayer windows = new WindowLayer();
 
     /** @see #overlayLayer() */
     private final UIElement overlayLayer = new UIElement();
 
-    /** The geometry class for the dialog band — {@code desktop .__overlays__}. */
-    public static final String OVERLAY_LAYER_CLASS = "__overlays__";
+    /** The geometry class for the dialog band — {@code .desktop-overlays}. */
+    public static final String OVERLAY_LAYER_CLASS = "desktop-overlays";
     /** While an application's screen is up over the game, with the desktop's own screen closed. */
-    public static final String SCREEN_OVER_GAME_CLASS = "__screen-over-game__";
+    public static final String SCREEN_OVER_GAME_STATE = "screen-over-game";
 
     /**
      * The one compositor on {@code document}, attached on first use. The compositor names the document, never
@@ -140,7 +140,7 @@ public class Desktop extends UIElement implements DataProvider {
         whileConnected(() -> document().focus().onDidChangeFocus.connect(this::focusMoved));
         StyleGroup.defaultPipeline(getStyle().getLayoutGroup(),
                 l -> l.flexDirection(FlexDirection.COLUMN));
-        // THE CLASS IS THE WHOLE OF THE LAYER'S GEOMETRY. Without it `desktop .__windows__` matches
+        // THE CLASS IS THE WHOLE OF THE LAYER'S GEOMETRY. Without it `.desktop-windows` matches
         // nothing, the work area sizes to content, and its children are all absolutely positioned --
         // so it measures 0x0 and every rule that reads the work area quietly stands down instead of
         // failing: no clamp, no cascade, windows written wherever they were asked to go.
@@ -205,7 +205,7 @@ public class Desktop extends UIElement implements DataProvider {
     }
 
     // Live (full size) while any window exists, or when the desktop is the surface; see syncPresence.
-    // The geometry is the sheet's (desktop/desktop.css `desktop`, `desktop.__live__`), never a stylesheet's to move
+    // The geometry is the sheet's (desktop/desktop.css `desktop`, `desktop:state(live)`), never a stylesheet's to move
     // beyond that: a theme styles what the desktop paints, not where the compositor sits.
     // Live is the REGISTRY, not the window layer: the layer holds only visible windows, so minimising the
     // last one would collapse the desktop and its taskbar.
@@ -221,14 +221,15 @@ public class Desktop extends UIElement implements DataProvider {
     @Nullable
     private UIDocument suspendedIn;
 
-    public static final String LIVE_CLASS = "__live__";
+    /** On a desktop with something to show, which the sheet sizes full. */
+    public static final String LIVE_STATE = "live";
 
     /** Whether this desktop is being painted as the whole surface rather than over someone's screen. */
     private boolean coversSurface;
 
     /**
      * Whether the desktop is painted as the whole surface, taskbar and all, rather than its window layer over another
-     * screen: what its live class answers. Its host says so each frame. On the document.
+     * screen: what its live state answers. Its host says so each frame. On the document.
      */
     public void setCoversSurface(boolean covers) {
         if (covers == coversSurface) return;
@@ -237,17 +238,12 @@ public class Desktop extends UIElement implements DataProvider {
     }
 
     private void syncPresence() {
-        // A class, not a size: desktop/desktop.css sizes `desktop.__live__` full and the base rule takes no space,
+        // A state, not a size: desktop/desktop.css sizes `desktop:state(live)` full and the base rule takes no space,
         // so forgetting it fails safe. Live when the desktop is the surface (its taskbar always shows) or
         // holds a window or an application's screen; one laid over a game screen with none stays zero-sized.
-        setClass(this, LIVE_CLASS, coversSurface || isLive() || showsScreen());
+        setState(LIVE_STATE, coversSurface || isLive() || showsScreen());
         // AN APPLICATION'S SCREEN OVER THE GAME IS THE WHOLE WINDOW: the taskbar, not drawn there, takes no space.
-        setClass(this, SCREEN_OVER_GAME_CLASS, !coversSurface && showsScreen());
-    }
-
-    private static void setClass(UIElement node, String className, boolean on) {
-        if (on) node.addClass(className);
-        else node.removeClass(className);
+        setState(SCREEN_OVER_GAME_STATE, !coversSurface && showsScreen());
     }
 
     /** The window manager: stacking, the active window, placement, snapping, the HUD. */
@@ -693,7 +689,7 @@ public class Desktop extends UIElement implements DataProvider {
     private final List<WindowFrame> hideAfterRestore = new ArrayList<>();
 
     /** On a loading window's content: what an application's window shows until it has built. */
-    public static final String LOADING_CLASS = "__loading__";
+    public static final String LOADING_STATE = "loading";
 
     /** Each launching application's loading window, by its kind's id. @see #openLoadingWindow */
     private final Map<String, WindowFrame> loading = new HashMap<>();
@@ -725,7 +721,7 @@ public class Desktop extends UIElement implements DataProvider {
         // its window takes this one's place.
         frame.setApplication(kind).markApplicationMain();
         frame.setTheme(kind.theme());
-        frame.content().addClass(LOADING_CLASS);
+        frame.content().setState(LOADING_STATE, true);
         UIElement own = kind.makeLoadingView();
         frame.content().append(own != null ? own : new LoadingMark(kind.icon(), kind.displayName()));
         SessionRecord.Placement remembered = placementOfApplication(kind.id());
@@ -820,7 +816,7 @@ public class Desktop extends UIElement implements DataProvider {
         starter.setStackOrder(WindowManager.PINNED_BAND - 1);
         // THE APPLICATION IS NOT SEEN UNTIL THE VIEW COMES UP: beneath the glass it showed through as a dark ghost from the
         // swap, a crossfade begun long before the mark had moved.
-        successor.addClass(WindowFrame.HANDOVER_CLASS);
+        successor.setState(WindowFrame.HANDOVER_STATE, true);
         int[] state = { 0, 0 };   // smooth frames in a row, frames waited
         boolean[] over = { false }, fading = { false };
         // EITHER WINDOW GOING ENDS IT, heard as a signal: a hook goes with its owner, and with a desktop put away
@@ -858,7 +854,7 @@ public class Desktop extends UIElement implements DataProvider {
                 LoadingMark.leaveInPlace(starter);
                 // The cross-fade comes up 100 ms into the mark's growth, the sheet's delay; the application stays barely
                 // drawn until then
-                successor.playFadeIn(() -> successor.removeClass(WindowFrame.HANDOVER_CLASS));
+                successor.playFadeIn(() -> successor.setState(WindowFrame.HANDOVER_STATE, false));
                 fading[0] = true;
                 starter.playTakeoverFade(() -> {
                     over[0] = true;

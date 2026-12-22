@@ -69,7 +69,7 @@ import java.util.function.DoubleSupplier;
 public final class TaskbarDesigner {
 
     /** Class on the designer's own window, so a theme can style it out of the way. */
-    public static final String WINDOW_CLASS = "__taskbar-designer__";
+    public static final String WINDOW_CLASS = "taskbar-designer";
 
     private final Taskbar taskbar;
     private final UIElement island;
@@ -84,7 +84,7 @@ public final class TaskbarDesigner {
      * The sheet's own {@code min-width} on the island, kept so "Width follows content" can hand it back.
      *
      * <p><b>A floor beats a width, so the designer has to own both.</b> {@code min-width} is a DIFFERENT
-     * property from {@code width}, and `taskbar .__entries__` carries {@code min-width: 380px} to hide
+     * property from {@code width}, and `.taskbar-entries` carries {@code min-width: 380px} to hide
      * the hotbar -- so an IMPORTANT {@code width} below that resolved to 380 and the Width slider was
      * dead across the whole 80..380 third of its travel. It moved, the readout changed, nothing did.
      * Worse, the emitted rule had the same problem in the sheet it was pasted into, four lines under the
@@ -152,12 +152,12 @@ public final class TaskbarDesigner {
         seedFromCascade();
 
         UIElement content = new UIElement();
-        content.addClass("__designer__");
+        content.addClass("taskbar-designer-content");
 
         // A ConfiguratorPanel, which is a ScrollerView -- FOR THE BARS. This window opens clamped to the
         // work area, so on a short desktop it is scrolled from the moment it appears, and a scrollable
         // region with no bar reads as ENDING where it is cut off.
-        body.addClass("__designer-body__");
+        body.addClass("taskbar-designer-form");
         PanelForm form = body.form();
 
         form.header("Shape");
@@ -235,7 +235,7 @@ public final class TaskbarDesigner {
         // Copy CSS with it whenever the panel was short.
         form.header("CSS");
         refreshReadout();
-        form.prop(ConfigDescriptor.note("css"), readout).addClass("__designer-readout__");
+        form.prop(ConfigDescriptor.note("css"), readout).addClass("taskbar-designer-readout");
 
         content.append(body);
         content.append(actions());
@@ -244,7 +244,7 @@ public final class TaskbarDesigner {
 
     private UIElement actions() {
         UIElement row = new UIElement();
-        row.addClass("__designer-actions__");
+        row.addClass("taskbar-designer-actions");
 
         Button copy = new Button("Copy CSS");
         copy.onPressed.connect(() -> {
@@ -304,7 +304,7 @@ public final class TaskbarDesigner {
         // moment the tuner opens -- the exact failure the javadoc above warns about, reached without
         // touching a slider. The bar ships SQUARE and the field defaulted to 8, so merely opening the
         // designer rounded the corners of a full-width bar: at each end the glass's arc cut away from
-        // the screen edge and the raw, unblurred world showed through the notch, with the __edge__
+        // the screen edge and the raw, unblurred world showed through the notch, with the highlight
         // hairline -- square and full width -- running straight over the top of it.
         //
         // NULL MEANS ZERO, never "keep the default": getComputed answers null for a property nothing

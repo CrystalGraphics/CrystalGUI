@@ -25,7 +25,7 @@ import java.util.List;
 public final class WindowPreviewRow extends UIElement {
 
     public static final Name NAME = DesktopKinds.WINDOW_PREVIEW_ROW;
-    public static final String ROW_CLASS = "__preview-row__";
+    public static final String ROW_CLASS = "window-preview-row";
 
     /** A card was clicked: its window should come forward. */
     public final Signal.Value<WindowFrame> onPicked = new Signal.Value<>();

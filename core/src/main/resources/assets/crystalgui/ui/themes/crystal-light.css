@@ -15,7 +15,6 @@ theme {
     --surface-recessed: #FFFFFF;  /* Text boxes */
     --surface-editor: #FFFFFF;    /* The editor and the graph */
     --surface-overlay: #FFFFFF;   /* The taskbar without glass */
-    --surface-glass: #FFFFFF66;   /* Over a blurred backdrop, so it has to be see-through */
     --surface-borrowed: #FBF3E8;  /* A file that is open to read only, from a library */
 
     /* Lines */

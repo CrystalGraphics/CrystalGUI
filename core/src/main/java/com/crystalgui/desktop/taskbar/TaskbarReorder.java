@@ -144,7 +144,7 @@ final class TaskbarReorder {
         Box box = entry.box();
         // ABOVE ITS NEIGHBOURS, which it passes over
         if (box != null) box.setZIndex(1);
-        row.addClass(Taskbar.REORDERING_CLASS);
+        row.setState(Taskbar.REORDERING_STATE, true);
         UIDocument document = row.document();
         if (document != null) {
             document.scheduler().everyIfAbsent(row, reorderHook);
@@ -189,7 +189,7 @@ final class TaskbarReorder {
         boolean busy = live || !slides.isEmpty();
         if (!busy) {
             last.clear();
-            row.removeClass(Taskbar.REORDERING_CLASS);
+            row.setState(Taskbar.REORDERING_STATE, false);
         }
         { if (!(busy)) self.disconnect(); return; }
     }
@@ -273,7 +273,7 @@ final class TaskbarReorder {
             if (box != null) box.setZIndex(null);
             if (slides.isEmpty() && !live) {
                 last.clear();
-                row.removeClass(Taskbar.REORDERING_CLASS);
+                row.setState(Taskbar.REORDERING_STATE, false);
             }
         });
     }

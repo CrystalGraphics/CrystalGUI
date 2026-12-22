@@ -1,274 +1,229 @@
-.__window__.__handover__ {
-    opacity: 0.003;
-}
+/* Window: what an app opens in on the desktop.
+ *
+ *   window                          :state(active | maximized | fullscreen | pinned | glass | page-glass | adopted | ...)
+ *                                   .app-<id>, and .dock-window or .tool-window for the editor's own
+ *     .window-title-bar
+ *       .window-title-icon  .window-title
+ *       .window-caption             the app's menu bar, when it gives one
+ *       .window-controls
+ *         .window-action            an app's own button, :state(on)
+ *         .window-pin  .window-minimize  .window-maximize  .window-close
+ *     .window-content               the app's page
+ *     .__resizer-<edge>__           what a player drags to resize it
+ *
+ * What the app gave the title bar has :state(in-caption) while it's there. How windows move: window-motion.css.
+ * A theme sets --window-* (themes/base.css, Windows).
+ */
 
-.__window__ {
+window {
     min-width: 240px;
-    min-height: 96px;
     max-width: 100%;
+    min-height: 96px;
     max-height: 100%;
     resize: both;
+    outline: var(--window-outline);
+    border-radius: var(--window-radius);
+    box-shadow: var(--window-shadow);
     background: var(--window-glass-tint);
-    --glass-fallback: var(--window-bg);
+    backdrop-filter: var(--window-glass) fallback(var(--window-bg));
     color: var(--window-fg);
+
+    &:state(maximized) {
+        resize: none;
+        border-radius: 0;
+    }
+
+    &:state(fullscreen) {
+        border-width: 0;
+        border-radius: 0;
+    }
+
+    /* WindowGeometryTransition may take it past the work area on its way */
+    &:state(resizing) {
+        max-width: none;
+        max-height: none;
+    }
+
+    /* Drawn, but barely: one hidden outright would have no picture to fade in from */
+    &:state(handover) {
+        opacity: 0.003;
+    }
 }
 
-.__window__ > .__resizer-top__,
-.__window__ > .__resizer-bottom__ { height: 12px; }
-
-.__window__ > .__resizer-left__,
-.__window__ > .__resizer-right__ { width: 12px; }
-
-.__window__ > .__resizer-top__    { top: -8px; }
-
-.__window__ > .__resizer-bottom__ { bottom: -8px; }
-
-.__window__ > .__resizer-left__   { left: -8px; }
-
-.__window__ > .__resizer-right__  { right: -8px; }
-
-.__window__ > .__resizer-top-left__     { top: -8px;    left: -8px; }
-
-.__window__ > .__resizer-top-right__    { top: -8px;    right: -8px; }
-
-.__window__ > .__resizer-bottom-left__  { bottom: -8px; left: -8px; }
-
-.__window__ > .__resizer-bottom-right__ { bottom: -8px; right: -8px; }
-
-.__window__.__resizing__ {
-    max-width: none;
-    max-height: none;
+/* Its own picture, so moving one repaints nothing */
+.desktop-windows > window {
+    will-change: transform;
 }
 
-.__window__ > .__title-bar__ {
-    min-height: 40px;
-    width: 100%;
-    flex-direction: row;
-    align-items: center;
-    flex-shrink: 0;
-    padding-left: 10px;
-    background: var(--window-title-glass-tint);
-    color: var(--window-title-active-fg);
-}
-
-.__window__.__active__ > .__title-bar__ {
-    background: var(--window-title-glass-tint);
-    color: var(--window-title-active-fg);
-}
-
-.__window__ > .__title-bar__ > .__caption-chrome__ {
-    flex-direction: row;
-    align-items: center;
-    flex-shrink: 1;
-    min-width: 0px;
-    overflow: clip;
-}
-
-.__window__ > .__title-bar__ > .__caption-chrome__ > clientportal {
-    overflow: clip;
-}
-
-.__window__ > .__title-bar__ > .__icon__ {
-    width: 24px;
-    height: 24px;
-    padding: 4px;
-    border-radius: 6px;
-    flex-shrink: 0;
-    margin-right: 8px;
-}
-
-.__dock-window__ > .__title-bar__ {
-    background: var(--surface-panel);
-}
-
-.__window__ > .__title-bar__ > .__title__ {
-    flex-grow: 1;
-    flex-basis: 0;
-    min-width: 0;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    font-size: 16px;
-}
-
-.__dock-window__ > .__title-bar__ > .__title__ {
-    font-size: 16px;
-}
-
-/* The host's mark on an application from a server's files: in the shell's chrome, where its documents cannot reach */
-.__server-mark__ {
-    flex-shrink: 0;
-    padding: 1px 6px;
-    margin-right: 6px;
-    border-radius: var(--radius-control);
-    font-size: 12px;
-    color: var(--fg-secondary);
-    border: 1px solid var(--accent);
-}
-
-.__window__ .__controls__ {
-    flex-direction: row;
-    align-self: stretch;
-    align-items: stretch;
-    flex-shrink: 0;
-    gap: 0px;
-}
-
-.__window__ .__controls__ > clientportal {
-    align-self: center;
-}
-
-.__window__ .__title-bar__ .__caption-action__,
-.__caption-adopted__ .__caption-action__,
-.__window__ .__title-bar__ .__pin__,
-.__window__ .__title-bar__ .__minimize__,
-.__window__ .__title-bar__ .__maximize__,
-.__window__ .__title-bar__ .__close__ {
-    width: var(--activity-bar-w, 40px);
-    align-self: stretch;
-    min-height: 0px;
-    min-width: 0px;
-    padding-left: 10px;
-    padding-right: 10px;
-    padding-top: 4px;
-    padding-bottom: 4px;
-    flex-shrink: 0;
-    border-radius: 0px;
-    background: none;
-    background-color: transparent;
-    overlay-origin: content-box;
-    overlay-size: contain;
-    color: var(--glass-mark-fg);
-}
-
-.__window__ .__title-bar__ .__minimize__ { overlay: icon("crystalgui:window-minimize"); }
-
-.__window__ .__title-bar__ .__maximize__ { overlay: icon("crystalgui:window-maximize"); }
-
-.__window__ .__title-bar__ .__close__    { overlay: icon("crystalgui:x"); }
-
-/* An application's own actions, adopted from its content into the caption: the same buttons, in its document. */
-.__window__ .__title-bar__ .__settings__,
-.__caption-adopted__ .__settings__             { overlay: icon("crystalgui:general/action/settings"); }
-
-.__window__ .__title-bar__ .__caption-action__:hover,
-.__window__ .__title-bar__ .__caption-action__.__on__,
-.__caption-adopted__ .__caption-action__:hover,
-.__caption-adopted__ .__caption-action__.__on__ {
-    background-color: var(--hover-bg);
-}
-
-.__window__ .__title-bar__ .__pin__          { overlay: icon("crystalgui:general/action/pin"); }
-
-.__window__ .__title-bar__ .__pin__:hover    { overlay: icon("crystalgui:general/action/pinHovered"); }
-
-.__window__.__pinned__ .__title-bar__ .__pin__ { overlay: icon("crystalgui:general/action/pinSelected"); }
-
-.__window__.__maximized__ .__title-bar__ .__maximize__ {
-    overlay: icon("crystalgui:window-restore");
-}
-
-.__window__ .__title-bar__ .__pin__:hover,
-.__window__ .__title-bar__ .__minimize__:hover,
-.__window__ .__title-bar__ .__maximize__:hover {
-    color: var(--window-control-hover-fg);
-    background: none;
-    background-color: var(--window-control-hover-bg);
-}
-
-.__window__ .__title-bar__ .__close__:hover {
-    color: var(--window-close-hover-fg);
-    background: none;
-    background-color: var(--window-close-hover-bg);
-}
-
-.__window__.__maximized__ {
-    resize: none;
-}
-
-/* Child combinator: window .__content__ would zero the height of every __content__ inside an application. */
-.__window__ > .__content__ {
-    background: var(--window-bg);
+.window-content {
     width: 100%;
     flex-grow: 1;
     flex-shrink: 1;
     overflow: auto;
+    border-radius: 0 0 var(--window-radius) var(--window-radius);
+    background: var(--window-bg);
+
+    window:is(:state(glass), :state(page-glass)) > & {
+        background: none;
+    }
+
+    window:is(:state(maximized), :state(fullscreen)) > & {
+        border-radius: 0;
+    }
 }
 
-.__window__.__glass__ > .__content__ {
+/* The page has a backdrop-filter of its own, so only the title bar keeps the window's */
+window:state(page-glass) {
     background: none;
-    background-color: transparent;
+
+    > .window-title-bar {
+        background: linear-gradient(180deg, var(--window-title-glass-tint), var(--window-title-glass-tint))
+                    var(--window-glass-tint);
+        backdrop-filter: var(--window-glass) fallback(var(--window-bg));
+    }
 }
 
-/* The frame shows its page's own backdrop-filter: nothing of the window's under the page, and the title bar as it was */
-.__window__.__page-glass__,
-.__window__.__page-glass__ > .__content__ {
-    background: none;
-    background-color: transparent;
-}
+/* ── The title bar ─────────────────────────────────────────────────────────────────────────────────────── */
 
-.__window__.__page-glass__ > .__title-bar__ {
-    background: linear-gradient(180deg, var(--window-title-glass-tint), var(--window-title-glass-tint));
-    background-color: var(--window-glass-tint);
-}
-
-/* Not the fill idiom: a networked window arrives unsized, and a zero basis would leave it a strip. */
-.__window__.__tool-window__ {
-    min-width: 280px;
-    min-height: 160px;
-    background: var(--panel-bg);
-}
-
-.__window__.__tool-window__ > .__title-bar__,
-.__window__.__tool-window__.__active__ > .__title-bar__ {
-    background: var(--panel-bg);
-}
-
-.__header__.__caption-adopted__ {
-    background: none;
-    background-color: transparent;
-    padding-left: 0px;
-}
-
-.__window__.__tool-window__ > .__title-bar__ > .__caption-chrome__ {
-    flex-grow: 0;
-}
-
-.__window__.__tool-window__ .__title-bar__ .__dock__ {
-    width: var(--activity-bar-w, 40px);
-    align-self: stretch;
-    min-height: 0px;
-    min-width: 0px;
-    padding-left: 8px;
-    padding-right: 8px;
-    padding-top: 4px;
-    padding-bottom: 4px;
+.window-title-bar {
+    width: 100%;
+    min-height: var(--window-title-height);
+    flex-direction: row;
     flex-shrink: 0;
-    border-radius: 0px;
+    align-items: center;
+    padding-left: 10px;
+    border-radius: var(--window-radius) var(--window-radius) 0 0;
+    background: var(--window-title-glass-tint);
+    color: var(--window-title-active-fg);
+
+    window:is(:state(maximized), :state(fullscreen)) > & {
+        border-radius: 0;
+    }
+}
+
+.window-title-icon {
+    width: 24px;
+    height: 24px;
+    margin-right: 8px;
+    padding: 4px;
+    border-radius: 6px;
+}
+
+.window-title {
+    min-width: 0;
+    flex: 1 0 0;
+    overflow: hidden;
+    font-size: var(--font-size-small);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.window-caption {
+    min-width: 0;
+    flex-direction: row;
+    flex-shrink: 1;
+    align-items: center;
+    overflow: clip;
+
+    > clientportal {
+        overflow: clip;
+    }
+}
+
+/* The host's mark on an app from a server, in the shell's own title bar, where the app can't reach it */
+.server-mark {
+    flex-shrink: 0;
+    margin-right: 6px;
+    padding: 1px 6px;
+    border: 1px solid var(--accent);
+    border-radius: var(--radius-control);
+    color: var(--fg-secondary);
+    font-size: var(--font-size-caption);
+}
+
+/* ── Its buttons ───────────────────────────────────────────────────────────────────────────────────────── */
+
+.window-controls {
+    flex-direction: row;
+    flex-shrink: 0;
+    align-self: stretch;
+    align-items: stretch;
+    gap: 0;
+
+    > clientportal {
+        align-self: center;
+    }
+}
+
+.window-action,
+.window-pin,
+.window-minimize,
+.window-maximize,
+.window-close {
+    width: var(--activity-bar-w, 40px);
+    min-width: 0;
+    min-height: 0;
+    flex-shrink: 0;
+    align-self: stretch;
+    padding: 4px 10px;
+    border-radius: 0;
     background: none;
-    background-color: transparent;
-    overlay: icon("crystalgui:window-dock");
-    overlay-origin: content-box;
     overlay-size: contain;
+    overlay-origin: content-box;
     color: var(--glass-mark-fg);
 }
 
-.__window__.__tool-window__ .__title-bar__ .__dock__:hover {
-    color: var(--window-control-hover-fg);
-    background: none;
+.window-settings { overlay: icon("crystalgui:general/action/settings"); }
+.window-minimize { overlay: icon("crystalgui:window-minimize"); }
+
+.window-maximize {
+    overlay: icon("crystalgui:window-maximize");
+
+    window:state(maximized) & {
+        overlay: icon("crystalgui:window-restore");
+    }
+}
+
+.window-pin {
+    overlay: icon("crystalgui:general/action/pin");
+
+    &:hover {
+        overlay: icon("crystalgui:general/action/pinHovered");
+    }
+
+    window:state(pinned) & {
+        overlay: icon("crystalgui:general/action/pinSelected");
+    }
+}
+
+.window-close {
+    overlay: icon("crystalgui:x");
+}
+
+.window-action:hover,
+.window-action:state(on) {
+    background-color: var(--hover-bg);
+}
+
+.window-pin:hover,
+.window-minimize:hover,
+.window-maximize:hover {
     background-color: var(--window-control-hover-bg);
+    color: var(--window-control-hover-fg);
 }
 
-.__window__.__tool-window__ .__title-bar__ .__close__,
-.__window__.__tool-window__ .__title-bar__ .__maximize__ {
-    display: none;
+.window-close:hover {
+    background-color: var(--window-close-hover-bg);
+    color: var(--window-close-hover-fg);
 }
 
-.__window__.__dock-window__ .__strip__ {
-    padding-left: 8px;
-}
+/* ── Resizing: 12px to grab, 8px of it outside the window ──────────────────────────────────────────────── */
+window {
+    > .__resizer-top__, > .__resizer-bottom__ { height: 12px; }
+    > .__resizer-left__, > .__resizer-right__ { width: 12px; }
 
-.__window__.__fullscreen__ {
-    border-width: 0;
-    border-radius: 0;
+    > .__resizer-top__, > .__resizer-top-left__, > .__resizer-top-right__ { top: -8px; }
+    > .__resizer-bottom__, > .__resizer-bottom-left__, > .__resizer-bottom-right__ { bottom: -8px; }
+    > .__resizer-left__, > .__resizer-top-left__, > .__resizer-bottom-left__ { left: -8px; }
+    > .__resizer-right__, > .__resizer-top-right__, > .__resizer-bottom-right__ { right: -8px; }
 }

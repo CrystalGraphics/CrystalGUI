@@ -1,4 +1,13 @@
-.__taskbar-designer__ .__designer__ {
+/* Taskbar designer: a window that changes the bar's shape and glass, and writes the CSS for it.
+ *
+ *   window.taskbar-designer
+ *     .taskbar-designer-content
+ *       .taskbar-designer-form      its controls
+ *         .taskbar-designer-readout the CSS
+ *       .taskbar-designer-actions   its buttons
+ */
+
+.taskbar-designer-content {
     width: 100%;
     height: 0;
     flex-grow: 1;
@@ -6,21 +15,21 @@
     padding: 16px;
 }
 
-.__designer-body__ {
+.taskbar-designer-form {
     width: 100%;
     height: 0;
     flex-grow: 1;
     overflow: auto;
 }
 
-.__designer-actions__ {
-    flex-direction: row;
-    gap: 12px;
-    width: 100%;
+.taskbar-designer-readout > .__inline__ > .__config-control__ {
+    padding: 12px;
+    border-radius: var(--radius-control);
+    background-color: var(--surface-panel);
 }
 
-.__designer-readout__ > .__inline__ > .__config-control__ {
-    background-color: var(--surface-panel);
-    padding: 12px;
-    border-radius: 8px;
+.taskbar-designer-actions {
+    width: 100%;
+    flex-direction: row;
+    gap: 12px;
 }

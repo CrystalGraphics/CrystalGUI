@@ -152,7 +152,7 @@ public class PreviewSizingTest extends UiDocumentTestBase {
         until = System.nanoTime() + 700L * 1_000_000L;
         while (System.nanoTime() < until) {
             frame();
-            if (Float.isNaN(first) && panel.box() != null && !panel.hasClass(TaskbarPreviews.PLACING_CLASS)) {
+            if (Float.isNaN(first) && panel.box() != null && !panel.hasState(TaskbarPreviews.PLACING_STATE)) {
                 first = panel.thumbnailBox().width();
             }
         }

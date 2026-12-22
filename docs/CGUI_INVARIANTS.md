@@ -55,7 +55,7 @@ A rule stated in `AGENTS.md` or a package guide is not repeated here.
 
 | Invariant | Consequence if violated |
 |---|---|
-| **The desktop's window layer means something only once it is `.__windows__`** | without the class it measures 0×0 and every guarded rule quietly stands down |
+| **The desktop's window layer means something only once it is `.desktop-windows`** | without the class it measures 0×0 and every guarded rule quietly stands down |
 | **A desktop-scoped close watcher is unreachable while a window is active**: the active frame answers Escape first | Escape aimed at desktop chrome minimises the window. Desktop-level Escape belongs on the live-drag rung |
 | **Elements whose ancestor chains agree share one match** (`StyleEngine.SharingKey`): what else a selector can read (a position, a sibling, `:empty`) must go into `SharingTests` or `ChainKey` | siblings silently take each other's styles. `-Dcrystalgui.style.share=false` rules it out |
 | **A large round is matched on workers and applied on the document's thread** (`StyleEngine.prematch`); anything matching reads stays pure and thread-safe; `StyleValue.compute` is once-only | a drawable compares by identity, so two copies read as a changed style. `-Dcrystalgui.style.parallelMin=0` and `-Dcrystalgui.style.warm=false` turn the workers off |
