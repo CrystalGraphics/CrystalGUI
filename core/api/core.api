@@ -3265,6 +3265,7 @@ com/crystalgui/application/ApplicationKind$Builder
   method public container (Lcom/crystalgui/container/ContainerType;)Lcom/crystalgui/application/ApplicationKind$Builder;
   method public content (Ljava/util/function/Function;)Lcom/crystalgui/application/ApplicationKind$Builder;
   method public floor (Ljava/lang/String;I)Lcom/crystalgui/application/ApplicationKind$Builder;
+  method public frame (Ljava/util/function/BiFunction;)Lcom/crystalgui/application/ApplicationKind$Builder;
   method public fromServer (Ljava/lang/String;)Lcom/crystalgui/application/ApplicationKind$Builder;
   method public historyLimit (I)Lcom/crystalgui/application/ApplicationKind$Builder;
   method public icon (Lcom/crystalgraphics/mc/item/CgItemStack;)Lcom/crystalgui/application/ApplicationKind$Builder;
@@ -3338,12 +3339,15 @@ com/crystalgui/application/ApplicationKind$Screen
   method public background (Lcom/crystalgui/application/ApplicationKind$Screen$Background;)Lcom/crystalgui/application/ApplicationKind$Screen;
   method public closedBy ([I)Lcom/crystalgui/application/ApplicationKind$Screen;
   method public closesOn (I)Z
+  method public designScale (II)F
+  method public designedFor (FF)Lcom/crystalgui/application/ApplicationKind$Screen;
   method public destroyOnClose ()Lcom/crystalgui/application/ApplicationKind$Screen;
   method public destroysOnClose ()Z
   method public filling ()Z
   method public fills ()Lcom/crystalgui/application/ApplicationKind$Screen;
   method public followsGameScale ()Z
   method public gameScale ()Lcom/crystalgui/application/ApplicationKind$Screen;
+  method public hasDesignSize ()Z
   method public neverTimesOut ()Lcom/crystalgui/application/ApplicationKind$Screen;
   method public neverTimesOutWhenHidden ()Z
   method public pausesGame ()Z
@@ -3571,6 +3575,7 @@ com/crystalgui/application/nav/Navigator
   method public restore (Lcom/crystalgraphics/serialization/CgStateMap;)V
   method public routes ()Ljava/util/List;
   method public save (Lcom/crystalgraphics/serialization/CgStateMap;)V
+  method public useFrame (Ljava/util/function/Function;)V
   method public,static location (Ljava/lang/Object;)Ljava/lang/String;
   method public,static of (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/application/nav/Navigator;
 com/crystalgui/application/nav/Page
