@@ -295,7 +295,7 @@ class Lesson:
         if not found:
             raise PageError("there's no section called The finished files")
         files = {}
-        for m in re.finditer(r"<summary>(.*?)</summary>\s*\n```\w*\n(.*?)^```", found[1], re.S | re.M):
+        for m in re.finditer(r"<summary>(.*?)</summary>\s*\n(?:<!--[^\n]*-->\n)?```\w*\n(.*?)^```", found[1], re.S | re.M):
             files[re.sub(r"</?code>", "", m[1]).strip()] = m[2]
         return files
 

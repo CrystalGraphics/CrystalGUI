@@ -344,8 +344,9 @@ class Page:
     def css(self, picture, panel):
         picture = {**self.defaults, **picture}
         css = None
-        if "step" in picture:
-            css = self.lesson.css(picture["step"], picture.get("before_deleting", False))
+        step = panel.get("step", picture.get("step"))
+        if step is not None:
+            css = self.lesson.css(step, picture.get("before_deleting", False))
         if "css_file" in picture:
             css = read(ROOT / picture["css_file"])
         section = {**picture, **panel}.get("section")
