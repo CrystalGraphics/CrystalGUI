@@ -36,6 +36,7 @@ pages/css/styling/frosted-glass/
 | Transitions | [`pages/css/reference/motion/transitions/`](pages/css/reference/motion/transitions/) |
 | Tooltips | [`pages/css/reference/motion/tooltips/`](pages/css/reference/motion/tooltips/) |
 | Blend modes | [`pages/css/reference/images/blend-modes/`](pages/css/reference/images/blend-modes/) |
+| CrystalGUI's icons | [`pages/css/reference/images/icons/`](pages/css/reference/images/icons/) |
 | Gradients | [`pages/css/reference/images/gradients/`](pages/css/reference/images/gradients/) |
 | Text gradients | [`pages/css/reference/text/gradients/`](pages/css/reference/text/gradients/) |
 
@@ -93,6 +94,8 @@ Chrome or Chromium. It runs Forge 1.20.1.
   back, with the count of reads that changed logged beside each shot, to see it again.
   A clip costs frames, so give one the length of its loop: `clip.seconds` of a walking player is 1.2 (its cycle is
   1.18 s), not 3.36.
+- **A take that dies leaves nothing waiting.** Its job counts only while the script that sent it runs, so the next take goes on
+  without it (`test_busy.py`).
 - **A game left open is never stale.** Before each `take`, `keepopen.py` compares everything the game was made from with
   what it was made from at the start. A changed Java file, engine file, example or build script opens a new game. A changed
   file in `assets/`, such as a shader or a material, is copied over and read again, and the shots wait until what it
