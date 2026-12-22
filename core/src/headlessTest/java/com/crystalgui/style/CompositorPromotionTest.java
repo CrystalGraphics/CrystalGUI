@@ -103,6 +103,39 @@ public class CompositorPromotionTest {
     }
 
     @Test
+    public void aStallTheCompositorGivesBackHoldsTheDocumentToo() {
+        slide();
+        frame(0);
+        engine().promoted(card).startAt(now);
+        frame(0.1);
+        // 60 ms of the 100 ms between presents nobody saw: 40 ms played
+        engine().promoted(card).skip(60_000_000L, now);
+        frame(0);
+        assertEquals(0.2f + 0.6f * 0.16f, shownOpacity(), 1e-3f);
+        for (int i = 1; i <= 4; i++) {
+            frame(0.05);
+            CompositorAnimation picture = engine().promoted(card);
+            assertEquals("the same frame on both sides at " + i, shownOpacity(), picture.opacityAt(now), 1e-5f);
+        }
+    }
+
+    @Test
+    public void aSeekAfterAStallIsTheDocuments() {
+        Animation slide = slide();
+        frame(0);
+        engine().promoted(card).startAt(now);
+        frame(0.1);
+        engine().promoted(card).skip(60_000_000L, now);
+        frame(0);
+        slide.currentTime(500);
+        frame(0);
+        CompositorAnimation picture = engine().promoted(card);
+        picture.catchUp();
+        assertEquals("the seek, not the stall", shownOpacity(), picture.opacityAt(now), 1e-5f);
+        assertEquals(0.8f + 0.2f * (0.25f / 0.75f), shownOpacity(), 1e-3f);
+    }
+
+    @Test
     public void aTransitionWithACarriedSpeedSamplesTheSameToo() {
         card.addClass("moved");
         frame(0);

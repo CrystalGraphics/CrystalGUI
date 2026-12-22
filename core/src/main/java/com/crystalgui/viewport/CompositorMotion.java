@@ -43,6 +43,14 @@ final class CompositorMotion {
     static final int CALM_GAPS = 3;
     /** The longest a flight waits to start, as Chrome's paint holding times out. */
     static final long REVEAL_TIMEOUT_NANOS = 500_000_000L;
+    /**
+     * The most a started flight advances in one present, three frames at 60 Hz. A gap past {@link #STALL_NANOS} is a
+     * stall, nothing shown across it, and advances it by nothing: a flight plays over the frames that are shown, so a
+     * new window's heavy frames after it starts cannot spend its open.
+     */
+    static final long MAX_STEP_NANOS = 50_000_000L;
+    /** @see #MAX_STEP_NANOS */
+    static final long STALL_NANOS = 100_000_000L;
 
     /** The pointer as the render thread last saw it, in surface pixels. */
     private volatile float pointerX, pointerY;
@@ -58,6 +66,8 @@ final class CompositorMotion {
     /** When a flight first waited to start, 0 when none waits; and the calm gaps since, in a row. */
     private long waitingSince;
     private int calmGaps;
+    /** The document's time at the last {@link #animate}, for the gap a stall left. */
+    private long lastAnimated = Long.MIN_VALUE;
     private final Matrix4f motionAt = new Matrix4f(), motionNode = new Matrix4f();
 
     /** Where the pointer is now, from the event the host just offered. Render thread. */
@@ -175,11 +185,18 @@ final class CompositorMotion {
         long host = System.nanoTime();
         long now = commit.time().at(DocumentTimeline.hostNanos());
         boolean start = readyToStart(motions, host, now);
+        // In the document's time, which a fixed step advances evenly whatever the wall does
+        long gap = lastAnimated == Long.MIN_VALUE ? 0L : now - lastAnimated;
+        lastAnimated = now;
+        long unseen = gap > STALL_NANOS ? gap : Math.max(0L, gap - MAX_STEP_NANOS);
         boolean finished = true;
         for (int i = 0; i < motions.size(); i++) {
             UiCommit.Motion motion = motions.get(i);
             CompositorAnimation animation = motion.animation();
+            animation.catchUp();
+            boolean running = !animation.pending();
             if (start || !revealsTarget(motions, animation.target(), now)) animation.startAt(now);
+            if (running && !animation.isFinished(now)) animation.skip(unseen, now);
             finished &= animation.isFinished(now);
             if (motion.moved() == 0) continue;
             // Only what it moves: another promoted animation may move the rest of the same box
