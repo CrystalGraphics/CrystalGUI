@@ -91,6 +91,16 @@ The first cards have this:
 
 </details>
 
+| To | Where it is |
+|---|---|
+| save a drawing as a file | [Write a file](#write-a-file) |
+| show it as a background, an icon or an element | [Use a file](#use-a-file) |
+| choose what happens when its space has another shape | [Fit a file into its element](#fit-a-file-into-its-element) |
+| change its colour from your stylesheet | [Colour a file from CSS](#colour-a-file-from-css) |
+| make it move | [Use CSS and animations in a file](#use-css-and-animations-in-a-file) |
+| keep all your icons together | [Keep several drawings in one file](#keep-several-drawings-in-one-file) |
+| use one you've downloaded, or find out why part of it is missing | [Files from drawing programs and the web](#files-from-drawing-programs-and-the-web) |
+
 ---
 
 ## Write a file

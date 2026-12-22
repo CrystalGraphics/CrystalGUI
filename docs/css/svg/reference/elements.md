@@ -199,7 +199,7 @@ grid. Each line of the grid is `20` units from the next:
 | `rotate(20 55 50)` | turns it round the point `55 50`, which is the middle of this sign |
 | `skewX(20)`, `skewY(20)` | slants it by `20` degrees |
 | `scale(-1 1) translate(-110 0)` | flips it, left to right. `110` is twice the sign's middle, so it lands where it was, but points left |
-| `matrix(a b c d e f)` | all of them at once, as six numbers. Drawing programs often write this one |
+| `matrix(a b c d e f)` | all of them at once, as six numbers. [Read a matrix](#read-a-matrix) explains each one |
 
 **It resizes and turns from `0 0`,** not from the shape's middle. So a shape far from the corner moves a long way when you
 turn it. Give `rotate` the shape's middle, or draw the shape round `0 0` first and `translate` it into place, as
@@ -220,6 +220,30 @@ They need units, such as `20deg` and `30px`. A `transform` in a rule replaces th
     rotate: 20deg;
 }
 ```
+
+### Read a matrix
+
+A `matrix` is six numbers that can hold any mix of the others. Drawing programs often write one, so you may meet it in a file you
+didn't make. `matrix(1 0 0 1 0 0)` changes nothing. Here, one number is different in each card:
+
+<p><img src="../../../../images/css/svg/reference/elements/matrix.webp" alt="Six cards with an orange sign over its dashed outline. It gets wider, its level edges slope down, its upright edges lean, it gets taller, it moves right, and it moves down" width="880"></p>
+
+| Number | What it does |
+|---|---|
+| `a`, the first | makes everything that many times as wide |
+| `b` | moves each point down by that much for every unit it is to the right, so level lines slope |
+| `c` | moves each point right by that much for every unit it is down, so upright lines lean |
+| `d` | makes everything that many times as tall |
+| `e` | moves it that many units right |
+| `f`, the last | moves it that many units down |
+
+To see where a point goes, put it in these two sums. This is the point `20 10`, with `matrix(1.5 0 0 1.5 10 20)`:
+
+- **across:** `a` × 20 + `c` × 10 + `e`, which is 30 + 0 + 10 = `40`
+- **down:** `b` × 20 + `d` × 10 + `f`, which is 0 + 15 + 20 = `35`
+
+So that matrix is the same as `translate(10 20) scale(1.5)`. A turn uses the first four numbers together: `rotate(90)` is
+`matrix(0 1 -1 0 0 0)`. When you're writing one yourself, use the names. They're much easier to read, and to change later.
 
 ---
 

@@ -17,6 +17,20 @@ curve, stand each letter in its own place, or fill a clock's face with numbers:
 **An SVG `text` never wraps.** It's one line until you start another one yourself. For a paragraph, use ordinary
 [text](../../reference/text/lines-and-wrapping.md) beside the drawing.
 
+| To | Where it is |
+|---|---|
+| put words at a point | [text](#text-put-words-at-a-point) |
+| choose their colour, size and font | [Style it with CSS](#style-it-with-css) |
+| change only some of the words, or start a second line | [tspan](#tspan-change-some-of-the-words) |
+| move or turn each letter | [x, y, dx, dy and rotate](#x-y-dx-dy-and-rotate-place-each-letter) |
+| make words an exact width | [textLength](#textlength-fit-words-into-a-width) |
+| bend words along a curve | [textPath](#textpath-follow-a-curve) |
+| centre words, or line up their right end | [text-anchor](#text-anchor) |
+| line up their middle or their top, instead of the line they stand on | [dominant-baseline](#dominant-baseline) and [alignment-baseline](#alignment-baseline) |
+| raise or lower some of them, as in x² | [baseline-shift](#baseline-shift) |
+| turn the order of the letters round | [unicode-bidi](#unicode-bidi) |
+| write downwards | [Write from top to bottom](#write-from-top-to-bottom) |
+
 <details>
 <summary>The SVG in these pictures</summary>
 
@@ -168,6 +182,10 @@ check `y` first.
   the text stops that.
 
 ### Style it with CSS
+
+**Your stylesheet only reaches a drawing that's on your page as an [SvgElement](java.md#make-an-svgelement).** A background or an
+icon is a picture, so your rules do nothing to the shapes in it. Put that drawing's CSS
+[in the file itself](files.md#use-css-and-animations-in-a-file) instead.
 
 **In a stylesheet, its type is written `svg|text`,** and a `tspan`'s is `svg|tspan`. The `svg|` part tells it apart from
 `text`, which is the ordinary text on your page. A class is simpler:

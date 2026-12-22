@@ -168,6 +168,10 @@ They're all in an `svg` with this CSS:
 
 **So use a clip path if sharp edges are enough,** and a mask when you need a fade.
 
+**Your stylesheet only reaches a drawing that's on your page as an [SvgElement](java.md#make-an-svgelement).** A background or an
+icon is a picture, so your rules do nothing to the shapes in it. Put that drawing's CSS
+[in the file itself](files.md#use-css-and-animations-in-a-file) instead.
+
 ---
 
 ## clipPath: cut to a shape
@@ -316,6 +320,40 @@ These are its attributes:
 | `x`, `y`, `width` and `height` | the area the mask covers. Everything outside it is hidden | it reaches a tenth of the drawing's size past each of its sides |
 | `maskUnits` | with `userSpaceOnUse`, that area is in the drawing's units | it's in parts of what's masked, so `width="0.5"` is half of it |
 | `maskContentUnits` | with `objectBoundingBox`, the shapes in the mask are in parts of what's masked too | they're in the drawing's units |
+
+### Fit a mask to what it fades
+
+Each of these cards has two rectangles with the same mask on both. The dashed lines show where the rectangles are:
+
+<p><img src="../../../../images/css/svg/reference/clipping-and-masks/mask-units.webp" alt="Three cards with a blue square and a yellow rectangle. In the first, the blue one fades to the right and the yellow one is gone. In the second, both fade to the right. In the third, both fade and are cut off halfway across" width="880"></p>
+
+- **First card:** the mask's shape is drawn round the blue square, in the drawing's own units. The yellow rectangle is somewhere else,
+  so nothing of it is left.
+- **Second card:** with `maskContentUnits="objectBoundingBox"`, `0` is the left or top edge of whatever is masked, and `1` is its
+  right or bottom edge. So a rectangle that's `1` wide and `1` tall covers each of them exactly.
+- **Third card:** the mask also has `x="0" y="0" width="0.5" height="1"`. That's its area, and it stops halfway across. Everything
+  past it is hidden, whatever the mask has drawn there.
+
+This is the second one:
+
+```xml
+<svg class="card" viewBox="0 0 240 120">
+  <defs>
+    <linearGradient id="ramp">
+      <stop offset="0.2" stop-color="white"/>
+      <stop offset="1" stop-color="black"/>
+    </linearGradient>
+    <mask id="fade" maskContentUnits="objectBoundingBox">
+      <rect fill="url(#ramp)" width="1" height="1"/>
+    </mask>
+  </defs>
+  <rect fill="#6ec6ff" x="16" y="20" width="88" height="80" mask="url(#fade)"/>
+  <rect fill="#ffd257" x="124" y="35" width="100" height="50" mask="url(#fade)"/>
+  <g fill="none" stroke="#9aa3b2" stroke-dasharray="4 3"><rect x="16" y="20" width="88" height="80"/><rect x="124" y="35" width="100" height="50"/></g>
+</svg>
+```
+
+The first has no `maskContentUnits`, and its mask holds `<rect fill="url(#ramp)" x="16" y="20" width="88" height="80"/>`.
 
 ---
 

@@ -140,6 +140,16 @@ They're all in an `svg` with this CSS:
 
 </details>
 
+| To | Where it is |
+|---|---|
+| light a shape up while the pointer is on it | [Change a shape when players point at it](#change-a-shape-when-players-point-at-it) |
+| run some Java when it's clicked | [Do something when players click a shape](#do-something-when-players-click-a-shape) |
+| make a ring's empty middle count, or a thin line easier to hit | [Choose which part of a shape counts](#pointer-events-on-a-shape) |
+| show a tooltip | [title](#title-show-a-tooltip) |
+| make a link | [a](#a-make-a-link) |
+| let players reach a shape with the keyboard | [tabindex](#tabindex-reach-a-shape-with-the-keyboard) |
+| let players select words, or stop them | [Let players select text](#let-players-select-text) |
+
 ---
 
 ## Change a shape when players point at it
@@ -211,39 +221,31 @@ The second picture has these rules instead of the two above:
 
 ## Do something when players click a shape
 
-Give the shape an `id`, and find it in Java. `element(...)` gives you the element that stands for it, which has the same
-events as any other. Here, clicking a land writes its name under the map:
+Give the shape an `id`, then say in Java what a click on it does. Here, clicking a land writes its name under the map:
 
 <p><img src="../../../../images/css/svg/reference/interaction/click-land.webp" alt="A window called Map with a green land and a brown one, and the words Choose a land. The pointer clicks the green one, and the words change to The Whispering Wood. Then it clicks the brown one, and they change to The Copper Hills" width="640"></p>
 
 ```java
-import com.crystalgraphics.svg.SvgNode;
 import com.crystalgui.ui.dom.UIElement;
-import com.crystalgui.ui.event.MouseEvent;
 import com.crystalgui.widget.svg.SvgElement;
 import com.crystalgui.widget.text.UIText;
 
 public final class MapPage extends UIElement {
 
     private final UIText chosen = new UIText("Choose a land");
-    private final SvgElement map = SvgElement.parse(
-            "<svg class=\"map\" viewBox=\"0 0 240 120\">"
-            + "<path id=\"wood\" fill=\"#3f7a5a\" d=\"M20 40 L60 18 L108 28 L112 80 L60 104 L22 78 Z\"/>"
-            + "<path id=\"hills\" fill=\"#9a7b4f\" d=\"M136 34 L186 20 L222 48 L212 88 L160 106 L132 78 Z\"/>"
-            + "</svg>");
 
     public MapPage() {
         addClass("map-page");
+
+        SvgElement map = SvgElement.parse(
+                "<svg class=\"map\" viewBox=\"0 0 240 120\">"
+                + "<path id=\"wood\" fill=\"#3f7a5a\" d=\"M20 40 L60 18 L108 28 L112 80 L60 104 L22 78 Z\"/>"
+                + "<path id=\"hills\" fill=\"#9a7b4f\" d=\"M136 34 L186 20 L222 48 L212 88 L160 106 L132 78 Z\"/>"
+                + "</svg>");
+        map.onClick("wood", () -> chosen.setText("The Whispering Wood"));
+        map.onClick("hills", () -> chosen.setText("The Copper Hills"));
+
         append(map, chosen);
-
-        sayWhenClicked("wood", "The Whispering Wood");
-        sayWhenClicked("hills", "The Copper Hills");
-    }
-
-    private void sayWhenClicked(String id, String name) {
-        SvgNode land = map.find(id);
-        map.element(land).events.getGroup(MouseEvent.Down.class)
-                .attachListener((element, event) -> chosen.setText(name), false, true);
     }
 }
 ```
@@ -281,8 +283,12 @@ public final class MapPage extends UIElement {
 
 </details>
 
-`false, true` are the usual answers to two questions about how the
-event travels: hear it on the way down to the shape, and on the way back up.
+`onClick("wood", …)` means *"when somebody clicks the shape whose id is `wood`, do this"*.
+
+- **It works on a `g` too.** Clicking any shape in the group counts, so a land with a name on it can be one group.
+- **It counts as a click** when the left mouse button goes down and comes up on the same shape, as it does for a `Button`.
+- **If the id is spelled wrong,** the log says `svg: onClick("wod"): nothing in the drawing has that id`. <!-- wrong -->
+- **For a shape you made in Java,** give it the shape instead of an id: `picture.onClick(dot, () -> …)`.
 
 **An animation in the drawing can wait for a click** with no Java at all:
 [Choose when it starts and stops](animation.md#choose-when-it-starts-and-stops).
@@ -441,7 +447,8 @@ styled like a [g](elements.md#g), so `.sign a:hover path` lights up an arrow whi
 
 - **The ring is `2px` wide,** and its colour is [outline-color](../../reference/borders/outlines.md#outline-color).
 - **`tabindex="-1"`** gives a shape focus when it's clicked, but Tab doesn't stop there.
-- **To do something when players press a key,** listen for it on the shape's element, as with a click.
+- **Enter and Space click it.** While a shape has focus, they run what you gave [onClick](#do-something-when-players-click-a-shape),
+  so a drawing you can click also works from the keyboard.
 
 ---
 

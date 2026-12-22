@@ -9,8 +9,8 @@ kind: overview
 
 <!-- remake: python tools/studio/studio.py take css/svg/README -->
 
-An **SVG** is a picture that you write instead of paint. It's a list of shapes, such as *"a gold circle here, a red heart on
-top of it"*, and CrystalGUI draws the picture by following the list. This is a whole one:
+An **SVG** is a picture that you write instead of paint. It's a list of shapes, such as *"a big gold circle here, a smaller,
+darker one on top of it"*, and CrystalGUI draws the picture by following the list. This is a whole one:
 
 <table>
 <tr>
@@ -20,14 +20,17 @@ top of it"*, and CrystalGUI draws the picture by following the list. This is a w
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
   <circle cx="60" cy="60" r="50" fill="gold"/>
   <circle cx="60" cy="60" r="40" fill="goldenrod"/>
-  <path d="M60 88 C32 70 28 42 46 38 C54 36 60 42 60 50 C60 42 66 36 74 38 C92 42 88 70 60 88 Z" fill="crimson"/>
+  <rect x="52" y="34" width="16" height="52" fill="gold"/>
 </svg>
 ```
 
 </td>
-<td width="34%"><img src="../../../images/css/svg/README/coin.webp" alt="A gold coin with a red heart on it"></td>
+<td width="34%"><img src="../../../images/css/svg/README/coin.webp" alt="A gold coin with a darker middle and a gold bar down the centre of it"></td>
 </tr>
 </table>
+
+Three lines, three shapes: a gold circle, a darker one, and a bar. The numbers say where each one goes and how big it is. You don't
+have to understand them yet. The first lesson below takes them one at a time.
 
 Because it's a list of shapes and not a grid of pixels, one drawing can do what would take a whole folder of PNGs:
 
@@ -84,8 +87,8 @@ a bottle that bubbles. You don't need to know any HTML or XML. They carry on fro
 </tr>
 </table>
 
-**Already know the basics?** [Draw a progress ring](guides/draw-a-progress-ring.md) is something a game can use straight
-away: a potion that brews, a skill that recharges, or experience that fills up.
+**Already know the basics?** [Draw a progress ring](guides/draw-a-progress-ring.md) puts a line round that same potion, and
+lets it grow while the potion brews. It works for a skill that recharges too, or for experience that fills up.
 
 **Only want to use an icon you have?** [Files](reference/files.md) is the page for that, and
 [Icons](../styling/icons.md) shows how to colour one to match your text.
@@ -98,23 +101,23 @@ Once you know your way round, these pages have every shape, every property and e
 
 <table>
 <tr>
-<td width="50%" valign="top"><b><a href="reference/shapes.md">Shapes</a></b><br>Circles, rectangles, lines and paths, and the CSS that moves and reshapes them.<br><br><a href="reference/shapes.md"><img src="../../../images/css/svg/reference/shapes/kinds.webp" alt="Examples from the shapes page"></a></td>
-<td width="50%" valign="top"><b><a href="reference/fill-and-stroke.md">Fill and stroke</a></b><br>Colours, holes, dashes, round ends and arrowheads.<br><br><a href="reference/fill-and-stroke.md"><img src="../../../images/css/svg/reference/fill-and-stroke/looks.webp" alt="Examples from the fill and stroke page"></a></td>
-</tr>
-<tr>
-<td width="50%" valign="top"><b><a href="reference/gradients-and-patterns.md">Gradients and patterns</a></b><br>Colours that blend, and small drawings that repeat.<br><br><a href="reference/gradients-and-patterns.md"><img src="../../../images/css/svg/reference/gradients-and-patterns/made.webp" alt="Examples from the gradients and patterns page"></a></td>
-<td width="50%" valign="top"><b><a href="reference/clipping-and-masks.md">Clipping and masks</a></b><br>Cut a drawing to a shape, or fade part of it out. It works on your panels too.<br><br><a href="reference/clipping-and-masks.md"><img src="../../../images/css/svg/reference/clipping-and-masks/made.webp" alt="Examples from the clipping and masks page"></a></td>
-</tr>
-<tr>
-<td width="50%" valign="top"><b><a href="reference/filters.md">Filters</a></b><br>Glows, light, smoke, water and metal, made from small steps.<br><br><a href="reference/filters.md"><img src="../../../images/css/svg/reference/filters/made.webp" alt="Examples from the filters page"></a></td>
-<td width="50%" valign="top"><b><a href="reference/text.md">Text</a></b><br>Words in a drawing, lined up on a point or bent along a curve.<br><br><a href="reference/text.md"><img src="../../../images/css/svg/reference/text/made.webp" alt="Examples from the text page"></a></td>
-</tr>
-<tr>
-<td width="50%" valign="top"><b><a href="reference/animation.md">Animation</a></b><br>Everything that can move, and animations that are part of the file.<br><br><a href="reference/animation.md"><img src="../../../images/css/svg/reference/animation/made.webp" alt="Examples from the animation page"></a></td>
-<td width="50%" valign="top"><b><a href="reference/interaction.md">Interaction</a></b><br>Shapes that players can point at, click, and reach with the keyboard.<br><br><a href="reference/interaction.md"><img src="../../../images/css/svg/reference/interaction/made.webp" alt="Examples from the interaction page"></a></td>
-</tr>
-<tr>
 <td width="50%" valign="top"><b><a href="reference/elements.md">Elements</a></b><br>Groups, copies, moves and turns, and a list of every element there is.<br><br><a href="reference/elements.md"><img src="../../../images/css/svg/reference/elements/made.webp" alt="Examples from the elements page"></a></td>
+<td width="50%" valign="top"><b><a href="reference/shapes.md">Shapes</a></b><br>Circles, rectangles, lines and paths, and the CSS that moves and reshapes them.<br><br><a href="reference/shapes.md"><img src="../../../images/css/svg/reference/shapes/kinds.webp" alt="Examples from the shapes page"></a></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><b><a href="reference/fill-and-stroke.md">Fill and stroke</a></b><br>Colours, holes, dashes, round ends and arrowheads.<br><br><a href="reference/fill-and-stroke.md"><img src="../../../images/css/svg/reference/fill-and-stroke/looks.webp" alt="Examples from the fill and stroke page"></a></td>
+<td width="50%" valign="top"><b><a href="reference/gradients-and-patterns.md">Gradients and patterns</a></b><br>Colours that blend, and small drawings that repeat.<br><br><a href="reference/gradients-and-patterns.md"><img src="../../../images/css/svg/reference/gradients-and-patterns/made.webp" alt="Examples from the gradients and patterns page"></a></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><b><a href="reference/clipping-and-masks.md">Clipping and masks</a></b><br>Cut a drawing to a shape, or fade part of it out. It works on your panels too.<br><br><a href="reference/clipping-and-masks.md"><img src="../../../images/css/svg/reference/clipping-and-masks/made.webp" alt="Examples from the clipping and masks page"></a></td>
+<td width="50%" valign="top"><b><a href="reference/filters.md">Filters</a></b><br>Glows, light, smoke, water and metal, made from small steps.<br><br><a href="reference/filters.md"><img src="../../../images/css/svg/reference/filters/made.webp" alt="Examples from the filters page"></a></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><b><a href="reference/text.md">Text</a></b><br>Words in a drawing, lined up on a point or bent along a curve.<br><br><a href="reference/text.md"><img src="../../../images/css/svg/reference/text/made.webp" alt="Examples from the text page"></a></td>
+<td width="50%" valign="top"><b><a href="reference/animation.md">Animation</a></b><br>Everything that can move, and animations that are part of the file.<br><br><a href="reference/animation.md"><img src="../../../images/css/svg/reference/animation/made.webp" alt="Examples from the animation page"></a></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><b><a href="reference/interaction.md">Interaction</a></b><br>Shapes that players can point at, click, and reach with the keyboard.<br><br><a href="reference/interaction.md"><img src="../../../images/css/svg/reference/interaction/made.webp" alt="Examples from the interaction page"></a></td>
 <td width="50%" valign="top"><b><a href="reference/files.md">Files</a></b><br>.svg files: where they go, how they fit, and several pictures in one file.<br><br><a href="reference/files.md"><img src="../../../images/css/svg/reference/files/made.webp" alt="Examples from the files page"></a></td>
 </tr>
 <tr>

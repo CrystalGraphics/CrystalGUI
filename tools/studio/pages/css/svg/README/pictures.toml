@@ -302,5 +302,5 @@ stage = { class = "stage", children = [{ svg = """
 <svg class="card" viewBox="0 0 120 120">
   <circle cx="60" cy="60" r="50" fill="gold"/>
   <circle cx="60" cy="60" r="40" fill="goldenrod"/>
-  <path d="M60 88 C32 70 28 42 46 38 C54 36 60 42 60 50 C60 42 66 36 74 38 C92 42 88 70 60 88 Z" fill="crimson"/>
+  <rect x="52" y="34" width="16" height="52" fill="gold"/>
 </svg>""" }] }
