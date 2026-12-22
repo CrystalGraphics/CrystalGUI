@@ -8,7 +8,6 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.Collection;
 import java.util.List;
-import java.util.TreeMap;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -19,46 +18,11 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class StyleSheetRegistry {
 
-    /** The key {@link StyleSheet#DEFAULT} is built from — named so the two cannot drift apart. */
-    static final String DEFAULT_SHEET = "crystalgui:default";
-
     /**
-     * The user-agent sheet's parts, in concatenation order — <b>the one manifest</b>, read by
-     * {@link #fetchSource} and by {@code StyleGovernanceTest}, so the build fails if a part is
-     * renamed without both following.
-     *
-     * <p>default.css was split at its own section boundaries once it passed 6,000 lines
-     * (plan/style-overhaul.md step 8) — a pure move, contiguous by construction so rule order across the
-     * parts is exactly the old file's order. <b>Order here is load-bearing</b> the same way order
-     * within a file is: equal-specificity ties fall to source order, and the concatenation IS the
-     * source ({@code :disabled} after {@code :hover} being the classic casualty of a reorder).</p>
+     * The key of {@link StyleSheet#DEFAULT}: {@code ui/styles/crystal.css}, which holds no rules of its own. It imports
+     * one file for each component, in order.
      */
-    public static final List<String> DEFAULT_SHEET_PARTS = List.of(
-            "crystalgui:ua/fonts",
-            "crystalgui:ua/core",
-            "crystalgui:ua/widgets",
-            "crystalgui:ua/editor",
-            "crystalgui:ua/overlays",
-            "crystalgui:ua/config-kit",
-            "crystalgui:ua/inspector",
-            "crystalgui:ua/graph",
-            "crystalgui:ua/workbench",
-            "crystalgui:ua/panels",
-            "crystalgui:ua/search",
-            "crystalgui:ua/samples",
-            "crystalgui:ua/uibuilder",
-            "crystalgui:ua/profiler",
-            "crystalgui:ua/vfxlab",
-            "crystalgui:ua/cues",
-            "crystalgui:ua/game",
-            "crystalgui:ua/gallery",
-            "crystalgui:ua/scene",
-            // LAST, and deliberately: CrystalOS's window chrome contains widgets from every part above
-            // it, so an equal-specificity tie between a frame's own rule and something inside the frame
-            // resolves in favour of the frame. Nothing depends on that today -- every rule in the part is
-            // tag- or child-scoped -- but `dialog .__close__` records what an accidental tie costs.
-            "crystalgui:ua/desktop"
-    );
+    static final String DEFAULT_SHEET = "crystalgui:crystal";
     
     private static final ConcurrentHashMap<String, StyleSheet> CACHE = new ConcurrentHashMap<>();
 
@@ -93,40 +57,12 @@ public final class StyleSheetRegistry {
         return List.copyOf(CACHE.values());
     }
 
-    /**
-     * The source text behind a registry key — one file for everything except {@link #DEFAULT_SHEET},
-     * which is the concatenation of {@link #DEFAULT_SHEET_PARTS} in manifest order.
-     *
-     * <p>A missing <em>part</em> warns and is skipped rather than blanking the whole sheet: every file
-     * in the manifest is another chance for a packaging slip, and all-but-one of a user-agent sheet
-     * keeps most of the UI functional while the log names what is gone — where an empty sheet lays
-     * every widget out at 0x0 and points at nothing. (Counted "nine" until CrystalOS added a tenth,
-     * which is the kind of number not worth restating in prose.)</p>
-     */
+    /** The text of the file {@code namespacedPath} names, or null when there is none. */
     @Nullable
     static StyleSheet.Source sourceOf(String namespacedPath) {
-        if (!DEFAULT_SHEET.equals(namespacedPath)) {
-            String css = CgIO.loadSource(toResourcePath(namespacedPath));
-            return css == null ? null : StyleSheet.Source.of(css, namespacedPath, toResourcePath(namespacedPath));
-        }
-        StringBuilder joined = new StringBuilder();
-        TreeMap<Integer, String> names = new TreeMap<>(), files = new TreeMap<>();
-        int line = 1;
-        for (String part : DEFAULT_SHEET_PARTS) {
-            String css = CgIO.loadSource(toResourcePath(part));
-            if (css == null) {
-                CrystalGuiCore.LOGGER.warn("StyleSheetRegistry: user-agent part '{}' is missing", part);
-                continue;
-            }
-            names.put(line, part);
-            files.put(line, toResourcePath(part));
-            joined.append(css).append('\n');
-            for (int i = 0; i < css.length(); i++) {
-                if (css.charAt(i) == '\n') line++;
-            }
-            line++;
-        }
-        return names.isEmpty() ? null : new StyleSheet.Source(joined.toString(), names, files);
+        String file = toResourcePath(namespacedPath);
+        String css = CgIO.loadSource(file);
+        return css == null ? null : StyleSheet.Source.of(css, namespacedPath, file);
     }
 
     /**
@@ -136,11 +72,11 @@ public final class StyleSheetRegistry {
      * without any of them re-registering.</p>
      *
      * <p><b>{@link StyleSheet#DEFAULT} needs refilling separately, and that is easy to get wrong.</b> It
-     * looks like the cached {@code crystalgui:default} instance — {@code loadUserAgentSheet} does fetch it
+     * looks like the cached {@code crystalgui:crystal} instance — {@code loadUserAgentSheet} does fetch it
      * from here — but it returns a <em>copy</em> of those rules at {@link com.crystalgui.style.StyleOrigin
      * #USER_AGENT}, because the cache holds sheets at the ordinary author origin. So refilling the cache
      * alone leaves the user-agent sheet on its original rules, and a reload would appear to work for every
-     * theme while silently ignoring edits to {@code default.css} — the one file this is most often pointed
+     * theme while silently ignoring edits to the built-in files — the one file this is most often pointed
      * at. Caught by {@code StyleSheetHotReloadTest}, which asserted the identity that does not hold.</p>
      *
      * <p><b>This only re-reads the files. It does not restyle anything</b> — a sheet does not know which
@@ -177,18 +113,16 @@ public final class StyleSheetRegistry {
      * @return whether a sheet was; false for a file no loaded sheet is made from, or one that does not parse
      */
     public static boolean reload(String assetId) {
-        boolean userAgent = false;
-        for (String part : DEFAULT_SHEET_PARTS) userAgent |= toResourcePath(part).equals(assetId);
-        boolean reloaded = userAgent && rereadUserAgent();
+        boolean reloaded = isFrom(assetId, DEFAULT_SHEET, StyleSheet.DEFAULT) && rereadUserAgent();
         for (var entry : CACHE.entrySet()) {
-            String key = entry.getKey();
-            if (DEFAULT_SHEET.equals(key) ? userAgent
-                    : toResourcePath(key).equals(assetId) || entry.getValue().imports(assetId)) {
-                reloaded |= reread(key, entry.getValue());
-            }
+            if (isFrom(assetId, entry.getKey(), entry.getValue())) reloaded |= reread(entry.getKey(), entry.getValue());
         }
         if (reloaded) ThemeSet.PUBLISHED.update(ThemeSet::renewed);
         return reloaded;
+    }
+
+    private static boolean isFrom(String assetId, String key, StyleSheet sheet) {
+        return toResourcePath(key).equals(assetId) || sheet.imports(assetId);
     }
 
     private static boolean reread(String key, StyleSheet sheet) {

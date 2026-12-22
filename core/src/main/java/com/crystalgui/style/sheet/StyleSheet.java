@@ -86,9 +86,13 @@ import java.util.function.Consumer;
  */
 public final class StyleSheet {
 
+    // Above DEFAULT, whose reading uses it
+    private static final Pattern IMPORT_LAYER =
+            Pattern.compile("(?i)\\s+layer(?:\\(\\s*([\\w.-]+)\\s*\\))?\\s*;?\\s*$");
+
     /**
-     * The engine's user-agent stylesheet: the {@code assets/crystalgui/ui/styles/ua/*.css} parts,
-     * concatenated in {@link StyleSheetRegistry#DEFAULT_SHEET_PARTS} order.
+     * The built-in styles: {@code assets/crystalgui/ui/styles/crystal.css} and every file it imports, one for each
+     * component. {@link #importedFiles} lists them.
      *
      * <p>Gives every widget functional (deliberately unthemed) geometry, plus a few generic layout
      * helpers. <b>Not applied automatically</b> — hand it to the engine like any other sheet:</p>
@@ -563,9 +567,6 @@ public final class StyleSheet {
         }
     }
 
-    private static final Pattern IMPORT_LAYER =
-            Pattern.compile("(?i)\\s+layer(?:\\(\\s*([\\w.-]+)\\s*\\))?\\s*;?\\s*$");
-
     /** Past this, an {@code @import} chain is not a design. */
     private static final int MAX_IMPORT_DEPTH = 16;
 
@@ -932,6 +933,13 @@ public final class StyleSheet {
         return imported.contains(file);
     }
 
+    /**
+     * The files its {@code @import}s read, and those files' own, in order: {@code crystalgui:ui/styles/ua/core.css}.
+     */
+    public List<String> importedFiles() {
+        return List.copyOf(imported);
+    }
+
     private static CssSyntax.Declaration withUrls(CssSyntax.Declaration declared, @Nullable String file) {
         String value = SheetUrls.resolve(declared.value(), file);
         return value.equals(declared.value()) ? declared : new CssSyntax.Declaration(declared.name(), value,
@@ -997,7 +1005,7 @@ public final class StyleSheet {
         return ofHost;
     }
 
-    /** Re-reads the {@code ua/} parts at {@link StyleOrigin#USER_AGENT}.
+    /** Reads {@code crystal.css} at {@link StyleOrigin#USER_AGENT}.
      *
      * <p>Shouts if it comes back empty rather than failing quietly: {@code StyleSheetRegistry.of}
      * returns an empty sheet for a missing resource, and because {@link #DEFAULT} holds the result
@@ -1009,8 +1017,8 @@ public final class StyleSheet {
                 StyleOrigin.USER_AGENT);
         if (sheet.rules.isEmpty()) {
             CrystalGuiCore.LOGGER.error(
-                    "StyleSheet.DEFAULT is EMPTY — every 'assets/crystalgui/ui/styles/ua/*.css' part is "
-                            + "missing or failed to parse. Widgets have no default geometry and will lay "
+                    "StyleSheet.DEFAULT is EMPTY — 'assets/crystalgui/ui/styles/crystal.css' or every file "
+                            + "it imports is missing or failed to parse. Widgets have no default geometry and will lay "
                             + "out at zero size.");
         }
         return sheet;

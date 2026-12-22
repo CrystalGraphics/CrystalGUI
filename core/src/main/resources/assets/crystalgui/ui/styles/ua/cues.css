@@ -1,6 +1,6 @@
 /* ua/cues.css — one part of StyleSheet.DEFAULT, the user-agent sheet.
  * The cue picker (app.cues.CueSelector): filter, kit chips, a panel per open kit, a status line.
- * Parts join in StyleSheetRegistry.DEFAULT_SHEET_PARTS order; rule order across them matters.
+ * crystal.css imports the parts; rule order across them matters.
  */
 .cue-selector { width: 100%; height: 100%; flex-direction: column; padding: 24px; gap: 20px; }
 .cue-selector-search { width: 100%; }

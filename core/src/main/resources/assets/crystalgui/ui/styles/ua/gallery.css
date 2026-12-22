@@ -2,7 +2,7 @@
  * The gallery apps' shell (app.gallery: the Game Gallery): a TabView rail that stays put, the page
  * shown scrolling beside it. The game
  * widgets' own geometry is ua/game.css.
- * Parts join in StyleSheetRegistry.DEFAULT_SHEET_PARTS order; rule order across them matters.
+ * crystal.css imports the parts; rule order across them matters.
  */
 
 /* ── The frame ─────────────────────────────────────────────────────────────────────────── */

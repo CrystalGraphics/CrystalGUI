@@ -5,7 +5,6 @@ import com.crystalgui.style.sheet.FontFaceRule;
 import com.crystalgui.style.sheet.FontFaces;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.style.sheet.syntax.CssSyntax;
-import com.crystalgui.style.sheet.StyleSheetRegistry;
 import com.crystalgui.style.transition.TransitionSpec;
 import com.crystalgui.text.lang.SymbolKind;
 
@@ -125,8 +124,8 @@ public class StyleGovernanceTest {
     }
 
     /** The engine's structure sheets — every colour in them must be a token reference. The
-     * user-agent parts come from {@link StyleSheetRegistry#DEFAULT_SHEET_PARTS}, the one manifest,
-     * so renaming a part without updating it fails here rather than silently shrinking coverage.
+     * built-in files are the ones crystal.css imports,
+     * so renaming one without updating it fails here rather than silently shrinking coverage.
      * ore.css is deliberately absent: it is a full sprite SKIN awaiting its move to {@code themes/}
      * (plan/style-overhaul.md §3.2), where hex is legal — holding it to the token rule now would demand
      * tokenizing a file whose whole content is theme-side. */
@@ -138,11 +137,11 @@ public class StyleGovernanceTest {
         return sheets;
     }
 
-    /** {@code "crystalgui:ua/core"} → {@code "ua/core.css"}, relative to {@link #STYLES}. */
+    /** {@code "crystalgui:ui/styles/ua/core.css"} → {@code "ua/core.css"}, relative to {@link #STYLES}. */
     private static List<String> userAgentParts() {
         List<String> parts = new ArrayList<>();
-        for (String key : StyleSheetRegistry.DEFAULT_SHEET_PARTS) {
-            parts.add(key.substring(key.indexOf(':') + 1) + ".css");
+        for (String file : StyleSheet.DEFAULT.importedFiles()) {
+            parts.add(file.substring("crystalgui:ui/styles/".length()));
         }
         return parts;
     }

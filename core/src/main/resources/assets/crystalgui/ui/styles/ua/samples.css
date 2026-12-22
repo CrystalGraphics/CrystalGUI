@@ -1,6 +1,6 @@
 /* ua/samples.css — one part of StyleSheet.DEFAULT, the user-agent sheet.
  * What a widget wears as a picker sample: the blocks, lines and small parts drawn in its place.
- * Parts join in StyleSheetRegistry.DEFAULT_SHEET_PARTS order; rule order across them matters.
+ * crystal.css imports the parts; rule order across them matters.
  */
 
 .__sample-block__ {

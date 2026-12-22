@@ -1,6 +1,6 @@
 /* ua/workbench.css — one part of StyleSheet.DEFAULT, the user-agent sheet.
  * The workbench: dock and editor groups, tool windows and rails, banners, the main menu bar, quick pick, diagnostics, the Problems panel, file trees, prompts, preferences, navigators, diff and merge.
- * Parts join in StyleSheetRegistry.DEFAULT_SHEET_PARTS order; rule order across them matters.
+ * crystal.css imports the parts; rule order across them matters.
  */
 
 dockarea {

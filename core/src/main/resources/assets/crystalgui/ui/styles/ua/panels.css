@@ -1,6 +1,6 @@
 /* ua/panels.css — one part of StyleSheet.DEFAULT, the user-agent sheet.
  * The status bar, notifications and their balloons, the Problems panel, the Run console, empty states, progress and the radar chart.
- * Parts join in StyleSheetRegistry.DEFAULT_SHEET_PARTS order; rule order across them matters.
+ * crystal.css imports the parts; rule order across them matters.
  */
 
 statusbarview {

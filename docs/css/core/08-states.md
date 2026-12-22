@@ -879,8 +879,8 @@ of each accepted quest:
 }
 ```
 
-- **Only the element's own class can call `setState(...)`.** Other code calls a method you write, such as
-  `setAccepted(true)`. That's the difference from a class, which any code can add.
+- **Only set states on your own elements, and on elements your code made.** For anyone else's element, call the method
+  its class has, such as `setAccepted(true)`.
 - **The name is up to you**, but it has to be a CSS name: letters, numbers, `-` and `_`, starting with a letter.
 - **It has nothing to do with CrystalGUI's states.** `setState("hover", true)` starts `:state(hover)`, not `:hover`.
 - **`:state(accepted)` counts as many points as a class.** CrystalGUI finds the rules again by itself, so you don't

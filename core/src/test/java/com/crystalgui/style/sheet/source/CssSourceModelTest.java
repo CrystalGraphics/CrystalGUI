@@ -13,7 +13,6 @@ import org.junit.Test;
 import com.crystalgraphics.util.io.CgIO;
 import com.crystalgui.style.sheet.StyleRule;
 import com.crystalgui.style.sheet.StyleSheet;
-import com.crystalgui.style.sheet.StyleSheetRegistry;
 
 /**
  * <b>L3.3 — a sheet's text, and where every part of it is.</b>
@@ -24,11 +23,8 @@ import com.crystalgui.style.sheet.StyleSheetRegistry;
  */
 public class CssSourceModelTest {
 
-    private static String sourceOf(String part) {
-        int colon = part.indexOf(':');
-        String namespace = part.substring(0, colon);
-        String path = part.substring(colon + 1);
-        return CgIO.loadSource(namespace + ":ui/styles/" + path + ".css");
+    private static String sourceOf(String file) {
+        return CgIO.loadSource(file);
     }
 
     /**
@@ -40,7 +36,7 @@ public class CssSourceModelTest {
     @Test
     public void everyPositionRoundTripsAgainstEveryShippedPart() {
         int rules = 0;
-        for (String part : StyleSheetRegistry.DEFAULT_SHEET_PARTS) {
+        for (String part : StyleSheet.DEFAULT.importedFiles()) {
             String source = sourceOf(part);
             assertNotNull("the shipped part loads: " + part, source);
             CssSourceModel model = CssSourceModel.parse(source);

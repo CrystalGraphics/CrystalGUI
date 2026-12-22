@@ -12,7 +12,6 @@ import com.crystalgraphics.util.io.CgIO;
 import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.sheet.StyleRule;
 import com.crystalgui.style.sheet.StyleSheet;
-import com.crystalgui.style.sheet.StyleSheetRegistry;
 import com.crystalgui.ui.dom.UIElementRegistry;
 
 /**
@@ -103,8 +102,7 @@ public class ShippedStyleRoundTripTest {
 
     /** The user-agent parts, the themes, and the app sheets — everything shipped. */
     private static List<String> sheets() {
-        List<String> paths = new ArrayList<>(StyleSheetRegistry.DEFAULT_SHEET_PARTS.stream()
-                .map(part -> part.replace("crystalgui:", "crystalgui:ui/styles/") + ".css").toList());
+        List<String> paths = new ArrayList<>(StyleSheet.DEFAULT.importedFiles());
         paths.add("crystalgui:ui/themes/base.css");
         paths.add("crystalgui:ui/themes/crystal-dark.css");
         paths.add("crystalgui:ui/styles/ore.css");

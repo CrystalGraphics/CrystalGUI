@@ -45,6 +45,10 @@ public class ShippedSheetsParseTest {
             }
         }
         assertTrue("the shipped sheets are not being read: " + sheets.keySet(), sheets.size() >= 15);
+        // Java sets these, on each taskbar button
+        for (String index : List.of("--taskbar-rise-index", "--taskbar-sink-index", "--taskbar-sink-gaps")) {
+            definitions.putIfAbsent(index, VarText.parse("1"));
+        }
         StyleEnvironment environment = StyleEnvironment.EMPTY.with(definitions);
 
         List<String> failures = new ArrayList<>();
@@ -85,8 +89,7 @@ public class ShippedSheetsParseTest {
 
     /** The user-agent parts, the themes, and the app sheets, as ShippedStyleRoundTripTest reads them. */
     private static List<String> sheets() {
-        List<String> paths = new ArrayList<>(StyleSheetRegistry.DEFAULT_SHEET_PARTS.stream()
-                .map(StyleSheetRegistry::toResourcePath).toList());
+        List<String> paths = new ArrayList<>(StyleSheet.DEFAULT.importedFiles());
         paths.add("crystalgui:ui/themes/base.css");
         paths.add("crystalgui:ui/themes/crystal-dark.css");
         paths.add("crystalgui:ui/styles/ore.css");

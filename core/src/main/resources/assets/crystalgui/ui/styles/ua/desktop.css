@@ -1,6 +1,6 @@
 /* ua/desktop.css — one part of StyleSheet.DEFAULT, the user-agent sheet.
  * CrystalOS: the desktop and work area, the taskbar and launcher, window icon tiles, windows and their controls, previews, the switcher, the taskbar designer and game screens.
- * Parts join in StyleSheetRegistry.DEFAULT_SHEET_PARTS order; rule order across them matters.
+ * crystal.css imports the parts; rule order across them matters.
  */
 
 desktop {

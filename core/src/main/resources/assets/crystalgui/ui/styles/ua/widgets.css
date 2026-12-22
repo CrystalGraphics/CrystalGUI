@@ -1,6 +1,6 @@
 /* ua/widgets.css — one part of StyleSheet.DEFAULT, the user-agent sheet.
  * The atomic widgets: button, checkbox, switch, slider, split view, context toolbar, tabs, MarkupView, tree twisties.
- * Parts join in StyleSheetRegistry.DEFAULT_SHEET_PARTS order; rule order across them matters.
+ * crystal.css imports the parts; rule order across them matters.
  */
 
 /* dropdown beside button throughout: a Dropdown is a Button in Java, but the cascade matches tags. */

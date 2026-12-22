@@ -4,7 +4,7 @@ import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgraphics.util.io.CgIO;
 import com.crystalgui.core.property.ObservableList;
-import com.crystalgui.style.sheet.StyleSheetRegistry;
+import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.testsupport.UiDocumentTestBase;
 import com.crystalgui.core.collection.list.FixedHeightStrategy;
 import com.crystalgraphics.platform.input.CgKeyCodes;
@@ -772,11 +772,9 @@ public class ListViewTest extends UiDocumentTestBase {
      */
     @Test
     public void theScrollbarSizingRuleIsKeyedByClassNotByTag() {
-        // The user-agent sheet is nine ua/ parts now — read the same concatenation the engine loads,
-        // through the one manifest, so a part rename cannot silently shrink this test's coverage.
         StringBuilder joined = new StringBuilder();
-        for (String part : StyleSheetRegistry.DEFAULT_SHEET_PARTS) {
-            String css = CgIO.loadSource(part.replace(":", ":ui/styles/") + ".css");
+        for (String part : StyleSheet.DEFAULT.importedFiles()) {
+            String css = CgIO.loadSource(part);
             if (css != null) joined.append(css).append('\n');
         }
         String sheet = joined.toString();

@@ -97,8 +97,8 @@ with ordinary calls, then calls this at the end of construction so any sheet ove
   `:modal`, `:occluded` and `:root`. `:read-only` is every element that isn't `:read-write`, panels included, and
   `:valid` is only for elements that check what's entered (`checksInput()`), as in the HTML spec. `:required`,
   `:optional`, `:default`, `:user-valid`, `:user-invalid`, `:in-range` and `:out-of-range` are refused, each with why.
-- **`:state(name)` is a state the element's own class sets**, with the protected `UIElement.setState(name, on)`. It is
-  never saved or sent.
+- **`:state(name)` is a state its own class, or the element that made it, sets** with `UIElement.setState(name, on)`. It
+  is never saved or sent.
 - **Positions count light-tree children in order**, hidden and frozen ones too. The engine's own resize handles don't
   count. A virtualised list has only the rows it is showing. What is at the top of a shadow tree are siblings.
 - **`:empty` is no children and no text of its own.** A `UIText` or `Button` with words isn't empty, and a shadow tree

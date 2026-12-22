@@ -1,6 +1,6 @@
 /* ua/inspector.css — one part of StyleSheet.DEFAULT, the user-agent sheet.
  * The configurator and its control kit: rows, groups, headers, lists, the Main Preview and the Blackboard.
- * Parts join in StyleSheetRegistry.DEFAULT_SHEET_PARTS order; rule order across them matters.
+ * crystal.css imports the parts; rule order across them matters.
  */
 
 .__configurator-panel__ {

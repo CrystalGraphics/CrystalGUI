@@ -1,6 +1,6 @@
 /* ua/editor.css — one part of StyleSheet.DEFAULT, the user-agent sheet.
  * Scrollers, the text editor and its gutter, the syntax vocabulary, the zoom indicator, tables, the completion popup, Quick Documentation and difference decorations.
- * Parts join in StyleSheetRegistry.DEFAULT_SHEET_PARTS order; rule order across them matters.
+ * crystal.css imports the parts; rule order across them matters.
  */
 
 .__scroll-view__ {

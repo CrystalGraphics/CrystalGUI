@@ -1,6 +1,6 @@
 /* ua/overlays.css — one part of StyleSheet.DEFAULT, the user-agent sheet.
  * Text fields, layout helpers, tooltips, dialogs, popovers and menus, the modal scrim, resize handles, cursors, Paste Attributes and the frame stats plate.
- * Parts join in StyleSheetRegistry.DEFAULT_SHEET_PARTS order; rule order across them matters.
+ * crystal.css imports the parts; rule order across them matters.
  */
 
 textfield {
