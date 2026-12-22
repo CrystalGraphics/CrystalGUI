@@ -778,13 +778,24 @@ public final class Box {
     }
 
     /**
-     * Whether a box above it keeps its picture: then what this box draws lands in that picture, which a compositor
+     * Whether a box above it keeps its picture, a surface's or that of a plane seen in perspective: then what this box draws lands in that picture, which a compositor
      * cannot move a part of, so its animations stay on the document and repaint the picture.
      */
     public boolean insideKeptSurface() {
-        for (Box above = host(); above != null; above = above.host()) if (above.keepsSurface()) return true;
+        for (Box above = host(); above != null; above = above.host()) {
+            if (above.keepsSurface() || above.spatial && !above.preserves3d()) return true;
+        }
         return false;
     }
+
+    /** What the pictures of its own plane are kept under: what it draws under its children, and over them. */
+    Object planeKey(boolean over) {
+        if (planeKeys == null) planeKeys = new Object[] {new Object(), new Object()};
+        return planeKeys[over ? 1 : 0];
+    }
+
+    @Nullable
+    private Object[] planeKeys;
 
     /** Whether the compositor plays an animation the engine promoted on this box: moved and faded. */
     public boolean animatesOnCompositor() {

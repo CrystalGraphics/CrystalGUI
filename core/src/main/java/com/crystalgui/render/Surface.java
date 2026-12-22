@@ -8,6 +8,8 @@ import com.crystalgui.core.trace.UiTrace;
 
 import javax.annotation.Nullable;
 
+import org.joml.Matrix3fc;
+
 /**
  * A box the compositor moves, drawn into a picture kept across frames: a {@link CgKeptLayer} walked when the box's
  * key changes and composited as it is otherwise, so a move or a fade is the node's value. DWM's redirection surface; a
@@ -147,6 +149,31 @@ public final class Surface {
      */
     public CgKeptLayer.Walk walk(CgUiPaintContext ctx, Object box, long revision, long epoch, long stacking, float x0,
                                  float y0, float x1, float y1) {
+        key(box, revision, epoch, stacking, x0, y0, x1, y1);
+        CgKeptLayer.Walk walk = ctx.canvas().kept(layer, x0, y0, x1 - x0, y1 - y0, walked);
+        pictureX = walk.x();
+        pictureY = walk.y();
+        CgTrace.add(UiTrace.FRAME, walk.draws() ? "surfaces-painted" : "surfaces-kept", 1);
+        if (walk.draws() && !DAMAGE.get()) walk.damage(x0, y0, x1 - x0, y1 - y0);
+        return walk;
+    }
+
+    /**
+     * As {@link #walk(CgUiPaintContext, Object, long, long, long, float, float, float, float)}, for a box seen in
+     * perspective: the rect is in the box's own units and {@code placement} says where it shows. Turning the box holds
+     * its picture. Null where none of it can show.
+     */
+    @Nullable
+    public CgKeptLayer.Walk walk(CgUiPaintContext ctx, Object box, long revision, long epoch, long stacking, float x0,
+                                 float y0, float x1, float y1, Matrix3fc placement) {
+        key(box, revision, epoch, stacking, x0, y0, x1, y1);
+        CgKeptLayer.Walk walk = ctx.canvas().kept(layer, x0, y0, x1 - x0, y1 - y0, placement, walked);
+        if (walk != null) CgTrace.add(UiTrace.FRAME, walk.draws() ? "planes-painted" : "planes-kept", 1);
+        return walk;
+    }
+
+    /** Moves {@link #walked} when anything of the key changed. */
+    private void key(Object box, long revision, long epoch, long stacking, float x0, float y0, float x1, float y1) {
         boolean holds = !walkAgain && this.box == box && this.revision == revision && this.epoch == epoch
                 && this.stacking == stacking && this.x0 == x0 && this.y0 == y0 && this.x1 == x1 && this.y1 == y1;
         if (!holds) {
@@ -162,12 +189,6 @@ public final class Surface {
             this.x1 = x1;
             this.y1 = y1;
         }
-        CgKeptLayer.Walk walk = ctx.canvas().kept(layer, x0, y0, x1 - x0, y1 - y0, walked);
-        pictureX = walk.x();
-        pictureY = walk.y();
-        CgTrace.add(UiTrace.FRAME, walk.draws() ? "surfaces-painted" : "surfaces-kept", 1);
-        if (walk.draws() && !DAMAGE.get()) walk.damage(x0, y0, x1 - x0, y1 - y0);
-        return walk;
     }
 
     /**

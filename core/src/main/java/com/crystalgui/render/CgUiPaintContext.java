@@ -304,17 +304,33 @@ public final class CgUiPaintContext {
                 || y1 - y0 > MAX_SIDE) {
             return null;
         }
+        Surface surface = surfaceFor(key);
+        if (key instanceof Surface.Owner owner) {
+            surface.layer.keep(owner.keepsSurface()).seeThrough(owner.seeThrough())
+                    .reserve(owner.reserveWidth(), owner.reserveHeight());
+            owner.surface(surface);
+        }
+        return surface;
+    }
+
+    /**
+     * The surface a box seen in perspective is drawn flat into, kept so that turning it draws nothing again: walked
+     * with its placement. Null inside a copy drawn elsewhere and with surfaces off. @see Surface
+     *
+     * @param key what it is kept under, by identity: never one {@link #surface} is given
+     */
+    @Nullable
+    public Surface plane(Object key) {
+        return SURFACES.get() && !retentionSuspended ? surfaceFor(key) : null;
+    }
+
+    private Surface surfaceFor(Object key) {
         Surface surface = surfaces.get(key);
         if (surface == null) {
             surfaces.put(key, surface = new Surface());
             CgTrace.add(UiTrace.FRAME, "surfaces-new", 1);
         }
         surface.lastFrame = frameId;
-        if (key instanceof Surface.Owner owner) {
-            surface.layer.keep(owner.keepsSurface()).seeThrough(owner.seeThrough())
-                    .reserve(owner.reserveWidth(), owner.reserveHeight());
-            owner.surface(surface);
-        }
         return surface;
     }
 
