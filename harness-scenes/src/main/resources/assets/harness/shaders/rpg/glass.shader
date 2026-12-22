@@ -7,7 +7,7 @@ Properties {
     _Across  ("The turntable from the middle, in pixels", float) = 0
     _Centre  ("The turntable from the top, in pixels", float) = 880
     _Eye     ("perspective() in pixels, and rotateX() in degrees", vec2) = (1500, 70)
-    _Soft    ("How far out of focus the floor is, at the horizon and at the bottom, in pixels", vec2) = (8, 46)
+    _Soft    ("How far out of focus the floor is, at the horizon and at the bottom, in pixels", vec2) = (0, 34)
     _Tint    ("The glass", color) = #1c7488
 }
 
@@ -35,13 +35,13 @@ void surface(in CgUiInput i, inout CgUiSurface s) {
         // The wall upside down, squeezed so it never runs out above
         float up = horizon * 0.9 * (1.0 - exp(-below / (horizon * 0.9)));
         vec3 mirrored = soft(i, vec2(0.0, -below - up), radius);
-        vec3 under = soft(i, vec2(0.0), radius) * 0.8;
-        float shine = 0.12 + 0.88 * pow(1.0 - near, 3.0);
+        vec3 under = soft(i, vec2(0.0), radius);
+        float shine = 0.06 + 0.94 * pow(1.0 - near, 4.0);
         vec3 seen = mix(under, mirrored, shine);
 
         float light = dot(seen, vec3(0.3, 0.59, 0.11));
-        // It takes its tint over the first of the floor, so the horizon is a soft edge and not a cut
-        float glass = 0.35 + 0.65 * smoothstep(0.0, 110.0, below);
-        s.color.rgb = mix(seen, light * _Tint.rgb * 2.8, 0.66 * glass) * mix(1.0, 0.8, glass);
+        // It starts as nothing at the horizon and builds, so the wall runs into the floor with no seam
+        float glass = smoothstep(0.0, 300.0, below);
+        s.color.rgb = mix(seen, light * _Tint.rgb * 2.8, 0.52 * glass) * mix(1.0, 0.88, glass);
     }
 }

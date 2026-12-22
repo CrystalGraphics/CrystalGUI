@@ -211,7 +211,7 @@
             .menu-room::after {
                 content: "";
                 backdrop-filter: saturate(0.85) brightness(1.2) blur(7px) material(harness:rpg_glass, _Across 47, _Tint var(--haze));
-                background: material(harness:rpg_room, _Across 47, _Turn var(--room-turn), _World 0.74, _Glass 0.66,
+                background: material(harness:rpg_room, _Across 47, _Turn var(--room-turn), _World 0.74, _Glass 0.78,
                         _Night var(--night), _Floor var(--floor), _Haze var(--haze), _Line var(--line));
             }
         }

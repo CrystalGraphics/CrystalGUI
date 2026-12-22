@@ -68,8 +68,8 @@ void surface(in CgUiInput i, inout CgUiSurface s) {
         lit += _Line.rgb * lines * (0.16 + 0.55 * exp(-away / 1500.0)) * near;
         float fog = 1.0 - exp(-max(-forward, 0.0) / 5200.0);
         colour = mix(lit, far, fog);
-        open = max(_World * smoothstep(1200.0, 12000.0, -forward), _Glass * (1.0 - 0.85 * pool));
-        open *= 1.0 - 0.8 * clamp(lines * 2.5, 0.0, 1.0);
+        open = mix(_Glass * (1.0 - 0.75 * pool), _World, smoothstep(1200.0, 12000.0, -forward));
+        open *= 1.0 - 0.8 * clamp(lines * 2.5, 0.0, 1.0) * (1.0 - fog);
     }
 
     // Under a step of eight-bit colour, so the long fades don't band
