@@ -48,7 +48,7 @@ import preview
 import prove
 import raws
 import scenes
-from lesson import FENCE, EpisodeLesson, Guide, Lesson, PageError, SeriesLesson, quoted, read
+from lesson import FENCE, DrawingLesson, EpisodeLesson, Guide, Lesson, PageError, SeriesLesson, quoted, read
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -253,7 +253,8 @@ class Page:
         self.examples = self.list.get("examples", [])
         self.defaults = self.list.get("defaults", {})
         settings = self.list.get("lesson")
-        self.lesson = (None if not settings else SeriesLesson(self.text, settings, ROOT) if "mod" in settings
+        self.lesson = (None if not settings else DrawingLesson(self.text, settings, ROOT) if "drawing" in settings
+                       else SeriesLesson(self.text, settings, ROOT) if "mod" in settings
                        else EpisodeLesson(self.text, settings, ROOT) if "starter" in settings
                        else Lesson(self.text, settings))
         self.guide = Guide(self.text, self.list["guide"]) if "guide" in self.list else None
@@ -421,7 +422,7 @@ def assets_in(text):
 
 
 NOT_SHOT = {"name", "panel", "css", "css_file", "step", "answer", "on", "columns", "outline", "numbered", "four_parts", "same_as", "of", "measure",
-            "moment", "start", "change", "section", "setup", "zoom", "cursor", "cursor_size", "label_size", "list_columns", "label_rule", "moments", "also", "before_deleting",
+            "moment", "start", "change", "section", "setup", "zoom", "cursor", "cursor_size", "label_size", "wrap", "list_columns", "label_rule", "moments", "also", "before_deleting",
             "edges", "lossy", "lossless", "narrow", "identical", "rules"}
 
 
@@ -1466,7 +1467,7 @@ def make(page, picture, shots, out, results):
         if picture.get("identical"):
             alike(panels, lambda frame: f" at frame {frame}")
         frames = panels[0] if len(shots) == 1 else [
-            compose.comparison([panel[i] for panel in panels], labels(picture), picture.get("columns"), label_size(picture, shots)) for i in range(count)]
+            compose.comparison([panel[i] for panel in panels], fitted(picture, shots, panels[0][0]), picture.get("columns"), label_size(picture, shots)) for i in range(count)]
         if picture.get("lossy") and picture.get("lossless"):
             raise ValueError("a clip is lossy or lossless, not both")
         clips.save(frames, fps, file, quality=picture.get("lossy", clips.QUALITY), lossless=bool(picture.get("lossless")))
@@ -1480,7 +1481,7 @@ def make(page, picture, shots, out, results):
         for i in range(len(panels) - 1):
             if not picture.get("identical") and compose.same(panels[i], panels[i + 1]):
                 raise ValueError(f"panels {i + 1} and {i + 2} are exactly the same")
-        done = compose.comparison(panels, labels(picture), picture.get("columns"), label_size(picture, shots))
+        done = compose.comparison(panels, fitted(picture, shots, panels[0]), picture.get("columns"), label_size(picture, shots))
     elif "outline" in picture:
         places = results[shots[0]["id"]]["places"]
         done = (compose.numbered(panels[0], places, picture["outline"], picture.get("list_columns", 1)) if picture.get("numbered")
@@ -1546,6 +1547,28 @@ def labels(picture):
             return f"{panel['on']} {{ {css} }}"
         return panel["on"] if "on" in panel else css
     return [label(panel) for panel in picture["panel"]]
+
+
+def fitted(picture, shots, panel):
+    """The panels' labels. With `wrap`, one that's wider than its panel goes over several lines, a declaration to a line
+    where that's enough and at its spaces where it isn't, so a long label never makes the cards small."""
+    if not picture.get("wrap"):
+        return labels(picture)
+    face, room = compose.font(label_size(picture, shots), code=True), panel.size[0] - 12 * compose.SCALE
+
+    def lines(line):
+        if compose.width_of(line, face) <= room:
+            return [line]
+        out = []
+        for part in re.split(r"(?<=;) ", line):
+            for i, word in enumerate(part.split(" ")):
+                longer = f"{out[-1]} {word}" if out and i else word
+                if i and compose.width_of(longer, face) <= room:
+                    out[-1] = longer
+                else:
+                    out.append(word)
+        return out
+    return ["\n".join(fit for line in label.split("\n") for fit in lines(line)) for label in labels(picture)]
 
 
 def scenery(out, shots, results):

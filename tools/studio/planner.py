@@ -65,6 +65,16 @@ def host_input(shot):
                and (action[1] == "window" or action[1].startswith("desktop ")) for action in actions(shot))
 
 
+def typing(shot):
+    """Whether it types or presses keys, which go to whatever has the focus."""
+    return any(verb in KEYS for verb in verbs(shot))
+
+
+def presses(shot):
+    """Whether it takes the focus: a press anywhere does."""
+    return bool(verbs(shot) & {"press", "click"})
+
+
 def alone(shot):
     """Why this shot can't share the screen, or None."""
     if shot.get("solo"):
@@ -159,11 +169,15 @@ class _Open:
 
     def __init__(self, area, step):
         self.screen, self.batch, self.input, self.fps = _Screen(area, step), Batch(), False, None
+        self.typing, self.presses = False, False
 
     def add(self, shot):
         """Puts the shot on this screen if it may and can, and says whether it did."""
         fps = rate(shot)
         if host_input(shot) and self.input or fps is not None and self.fps not in (None, fps):
+            return False
+        # A press in another card would take the focus from the one whose keys need it
+        if typing(shot) and self.presses or presses(shot) and self.typing:
             return False
         box = footprint(shot)
         at = self.screen.place(box)
@@ -172,6 +186,8 @@ class _Open:
         self.screen.use(box, at)
         self.batch.cards.append(Card(shot, *at))
         self.input |= host_input(shot)
+        self.typing |= typing(shot)
+        self.presses |= presses(shot)
         self.fps = self.fps or fps
         return True
 
