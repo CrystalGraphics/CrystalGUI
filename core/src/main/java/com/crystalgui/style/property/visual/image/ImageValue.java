@@ -572,7 +572,20 @@ public class ImageValue extends StyleValue<CgUiImage> {
     @Nullable
     static CgUiImage parseUrl(String args) {
         String path = unquote(args.trim());
-        if (path.isEmpty()) return null;
+        return path.isEmpty() ? null : ofAddress(path);
+    }
+
+    /**
+     * The picture at an address, as {@code url()} reads it: an {@code .svg} is drawn as shapes, sharp at any size, and
+     * anything else is a picture made of pixels.
+     *
+     * <pre>{@code
+     * CgUiImage lantern = ImageValue.ofAddress("mymod:textures/gui/lantern.svg");
+     * CgUiImage gem = ImageValue.ofAddress("mymod:textures/gui/loot.svg#gem");       // one drawing in the file
+     * CgUiImage avatar = ImageValue.ofAddress("https://example.com/avatar.webp");
+     * }</pre>
+     */
+    public static CgUiImage ofAddress(String path) {
         // An SVG is a vector, drawn through the icon path: a file or address named .svg, or a data: URL of its type
         int end = path.length();
         for (char mark : new char[] {'?', '#'}) {

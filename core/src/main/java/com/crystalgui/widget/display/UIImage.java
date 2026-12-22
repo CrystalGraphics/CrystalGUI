@@ -42,6 +42,7 @@ import java.util.regex.Pattern;
  *
  * <pre>{@code
  * panel.append(new UIImage("mymod:textures/gui/mario.png"));   // as big as the file
+ * panel.append(new UIImage("mymod:textures/gui/lantern.svg"));
  * }</pre>
  * <pre>{@code
  * UIImage portrait = new UIImage("mymod:textures/gui/mario.png").addClass("portrait");
@@ -153,7 +154,7 @@ public class UIImage extends UIElement implements Measurable, GeneratedBox {
 
     private static CgUiImage parse(String src) {
         if (src.isBlank()) return CgUiImage.NONE;
-        if (!FUNCTION.matcher(src).matches()) return CgUiImage.Picture.of(src.trim());
+        if (!FUNCTION.matcher(src).matches()) return ImageValue.ofAddress(src.trim());
         try {
             CgUiImage parsed = ImageValue.parse(src);
             if (parsed != null) return parsed;
