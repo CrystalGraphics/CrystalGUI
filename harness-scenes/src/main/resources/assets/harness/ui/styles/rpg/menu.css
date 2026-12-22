@@ -12,25 +12,18 @@
 
 @layer rpgcore {
     .rpg-menu {
-        /* The room */
-        --rpg-room: #04151e;
-        --rpg-room-lit: #0f5a6c;
-        --rpg-grid: rgb(108 214 232 / 0.2);
-
-        /* Plates and lines */
+        /* Lines, and what a control stands on */
         --rpg-steel: #5f7f8b;
-        --rpg-line: rgb(168 214 226 / 0.2);
-        --rpg-plate: rgb(5 20 28 / 0.72);
-        --rpg-raised: rgb(140 200 216 / 0.13);
-        --rpg-cut: 18px;
+        --rpg-line: rgb(200 236 244 / 0.16);
+        --rpg-raised: rgb(200 236 244 / 0.12);
 
         /* Words */
         --rpg-text: #f2fafc;
         --rpg-text-quiet: #9dbac3;
 
-        /* Chosen, points to spend, and the line under the tabs */
-        --rpg-chosen: #45f08c;
-        --rpg-on-chosen: #03190d;
+        /* Chosen, points to spend, and a point just spent */
+        --rpg-chosen: #f2fafc;
+        --rpg-on-chosen: #04151e;
         --rpg-points: #ffb52e;
         --rpg-on-points: #1f1300;
         --rpg-gold: #ffdea2;
@@ -42,18 +35,18 @@
         width: 100%;
         height: 100%;
         overflow: hidden;
-        background: var(--rpg-room);
+        background: #020d14;
         color: var(--rpg-text);
         font-size: 20px;
     }
 
     .rpg-menu text { color: inherit; font-size: inherit; }
 
+    /* The fighter's stage sets --room-turn: the floor turns under them */
     .menu-room {
+        --room-turn: 0;
         position: absolute; inset: 0;
-        background:
-            radial-gradient(900px 620px at 50% 62%, rgb(38 150 172 / 0.55), rgb(38 150 172 / 0) 100%),
-            linear-gradient(to bottom, #03121a, #083341 58%, #04161f 100%);
+        background: material(harness:rpg_room, _Turn var(--room-turn));
     }
 
     .menu-body { position: absolute; inset: 0; }
@@ -63,8 +56,6 @@
         position: absolute; left: 0; top: 0; right: 0; height: 104px;
         padding: 0 80px;
         flex-direction: row; align-items: center; justify-content: space-between;
-        background: linear-gradient(to bottom, rgb(2 12 17 / 0.9), rgb(2 12 17 / 0.35));
-        border-bottom: 2px solid var(--rpg-gold);
     }
 
     .menu-tabs { flex-direction: row; align-items: center; gap: 6px; }
@@ -74,7 +65,7 @@
         background: transparent;
         color: var(--rpg-text-quiet);
         font-size: 24px; font-weight: 600;
-        border-radius: 0 14px 0 14px; corner-shape: bevel;
+        border-radius: 3px;
 
         &:hover { background: var(--rpg-raised); color: var(--rpg-text); }
         &:active { background: var(--rpg-line); }
@@ -101,22 +92,6 @@
     .menu-points.spent .menu-lamp { background: var(--rpg-steel); box-shadow: none; }
     .rpg-menu .menu-points-value { font-family: var(--rpg-font-big); font-weight: 800; font-width: 60%; font-size: 44px; }
     .rpg-menu .menu-points-unit { font-size: 20px; font-weight: 600; color: var(--rpg-text-quiet); }
-
-    /* A steel plate with two cut corners, and its title on a ribbon */
-    .plate {
-        width: 100%;
-        padding: 0 28px 24px;
-        background: var(--rpg-plate);
-        border: 2px solid var(--rpg-steel);
-        border-radius: 0 var(--rpg-cut) 0 var(--rpg-cut); corner-shape: bevel;
-    }
-    .rpg-menu .plate-title {
-        align-self: flex-start;
-        height: 44px; margin: 0 0 8px -28px; padding: 0 44px 0 28px; line-height: 44px;
-        background: var(--rpg-steel);
-        border-radius: 0 0 22px 0; corner-shape: bevel;
-        font-size: 22px; font-weight: 700;
-    }
 
     .unbuilt { width: 100%; height: 100%; align-items: center; justify-content: center; gap: 16px; }
 }

@@ -1,0 +1,3 @@
+# The V menu's room. menu.css hands it the fighter's turn: material(harness:rpg_room, _Turn var(--room-turn))
+_v: 1
+shader: harness:shaders/rpg/room.shader

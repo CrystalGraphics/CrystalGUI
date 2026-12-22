@@ -1,10 +1,16 @@
 /* The Status page: what the player raises, the fighter on their attributes, and what those add up to. */
 
 @layer rpgcore {
-    .status { width: 100%; height: 100%; }
+    /* Dark at the sides, where the words are, and clear round the fighter */
+    .status {
+        width: 100%; height: 100%;
+        background:
+            linear-gradient(90deg, rgb(1 9 14 / 0.62), rgb(1 9 14 / 0.46) 400px, rgb(1 9 14 / 0) 760px),
+            linear-gradient(270deg, rgb(1 9 14 / 0.62), rgb(1 9 14 / 0.46) 400px, rgb(1 9 14 / 0) 760px);
+    }
 
-    .status-side { position: absolute; top: 140px; bottom: 60px; width: 500px; justify-content: space-between; }
-    .status-side .plate { height: 640px; }
+    .status-side { position: absolute; top: 140px; bottom: 60px; width: 460px; justify-content: space-between; }
+    .status-list { width: 100%; height: 600px; }
     .status-left { left: 80px; }
     .status-right { right: 80px; }
 
@@ -18,7 +24,8 @@
     .rpg-menu .status-power.raised { color: var(--rpg-points); }
     .rpg-menu .status-race { font-size: 26px; color: var(--rpg-text-quiet); }
     .rpg-menu .status-hint { font-size: 18px; color: var(--rpg-text-quiet); }
-    .status-who { gap: 10px; }
+    .status-who { height: 206px; justify-content: flex-end; gap: 10px; }
+    .rpg-menu .status-power { font-size: min(132px, calc(1150px / var(--letters))); }
 
     /* An attribute, and the button that raises it */
     .row {
@@ -26,7 +33,7 @@
         width: 100%; height: 0; flex-grow: 1;
         border-bottom: 1px solid var(--rpg-line);
     }
-    .row-colour { width: 6px; height: 26px; margin-right: 16px; }
+    .row-colour { width: 4px; height: 24px; margin-right: 16px; }
     .rpg-menu .row-name { width: 0; flex-grow: 1; font-size: 24px; font-weight: 500; }
     .rpg-menu .row-value { font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; }
     .rpg-menu .row-next {
@@ -38,14 +45,13 @@
 
     .row-raise {
         width: 84px; height: 42px; margin-left: 22px;
-        background: transparent;
-        border: 2px solid var(--rpg-points);
-        border-radius: 0 10px 0 10px; corner-shape: bevel;
-        color: var(--rpg-points); font-size: 20px; font-weight: 700;
+        background: var(--rpg-raised);
+        border-radius: 3px;
+        color: var(--rpg-text); font-size: 20px; font-weight: 700;
 
         &:hover { background: var(--rpg-points); color: var(--rpg-on-points); }
         &:active { background: var(--rpg-gold); }
-        &:disabled { background: transparent; border-color: var(--rpg-line); color: var(--rpg-steel); }
+        &:disabled { background: transparent; color: var(--rpg-steel); }
         &::part(label) { color: inherit; font-size: inherit; font-weight: inherit; }
     }
 
@@ -55,7 +61,7 @@
     .status-amount {
         height: 34px; padding: 0 12px;
         background: var(--rpg-raised); color: var(--rpg-text);
-        border-radius: 0; font-size: 18px; font-weight: 600;
+        border-radius: 3px; font-size: 18px; font-weight: 600;
 
         &:hover { background: var(--rpg-line); }
         &.chosen { background: var(--rpg-chosen); color: var(--rpg-on-chosen); }
@@ -77,7 +83,7 @@
     .stat { width: 50%; }
     .rpg-menu .stat-value { font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; }
 
-    /* The fighter, on their attributes. The floor's perspective is close to the view's own */
+    /* The fighter, on their attributes. The floor's perspective is close to the view's own, and rpg/room.shader's too */
     .stage { position: absolute; left: 50%; top: 100px; width: 900px; height: 920px; margin-left: -450px; }
     .stage-view, .stage-hand { position: absolute; inset: 0; background: transparent; }
     .stage-view { pointer-events: none; }
@@ -88,13 +94,6 @@
         position: absolute; left: 50%; top: 780px; width: 0; height: 0;
         transform-style: preserve-3d;
         transform: perspective(1500px) rotateX(70deg) rotateZ(var(--turn));
-    }
-    .stage-grid {
-        position: absolute; left: -1050px; top: -1050px; width: 2100px; height: 2100px;
-        background:
-            repeating-linear-gradient(0deg, var(--rpg-grid) 0 2px, transparent 2px 70px),
-            repeating-linear-gradient(90deg, var(--rpg-grid) 0 2px, transparent 2px 70px);
-        mask: radial-gradient(closest-side, #000 33%, transparent);
     }
     .stage-disc {
         position: absolute; left: -300px; top: -300px; width: 600px; height: 600px; border-radius: 300px;
@@ -119,11 +118,5 @@
         position: absolute; left: -40px; top: -16px; width: 80px; text-align: center;
         font-size: 24px; font-weight: 700;
         transform: rotate(var(--at)) translateY(-338px) rotate(calc(-1 * var(--at) - var(--turn))) rotateX(-70deg);
-    }
-
-    .stage-light {
-        position: absolute; left: 50%; bottom: 130px; width: 640px; height: 700px; margin-left: -320px;
-        background: linear-gradient(to top, rgb(96 226 246 / 0.28), rgb(96 226 246 / 0));
-        mask: linear-gradient(90deg, transparent, #000 25% 75%, transparent);
     }
 }
