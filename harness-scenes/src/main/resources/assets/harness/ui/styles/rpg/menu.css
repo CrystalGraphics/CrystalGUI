@@ -30,6 +30,8 @@
         --rpg-bad: #ff7a66;
 
         --rpg-font-big: "Roboto Flex";
+        /* What an icon is drawn in */
+        --ink: var(--rpg-text);
 
         position: relative;
         width: 100%;
@@ -50,6 +52,16 @@
     }
 
     .menu-body { position: absolute; inset: 0; }
+
+    /* A page's icon and the open page's title, for a look that shows them */
+    .page-status { --icon: icon("harness:rpg/status", var(--ink)); }
+    .page-skills { --icon: icon("harness:rpg/skills", var(--ink)); }
+    .page-abilities { --icon: icon("harness:rpg/abilities", var(--ink)); }
+    .page-forms { --icon: icon("harness:rpg/forms", var(--ink)); }
+    .page-styles { --icon: icon("harness:rpg/styles", var(--ink)); }
+    .page-slots { --icon: icon("harness:rpg/slots", var(--ink)); }
+    .page-options { --icon: icon("harness:rpg/options", var(--ink)); }
+    .menu-title, .menu-level { display: none; }
 
     /* Tabs */
     .menu-head {

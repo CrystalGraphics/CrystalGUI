@@ -1,5 +1,6 @@
 package com.crystalgui.harness.scene.rpg;
 
+import java.util.List;
 import java.util.Locale;
 
 import org.joml.Vector2f;
@@ -16,6 +17,7 @@ import com.crystalgui.style.StyleEngine;
 import com.crystalgui.style.sheet.StyleSheetRegistry;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.viewport.CgUiViewport;
 
 /**
  * RPG-Core's V menu, designed here before it goes to the mod: its frame and its Status page, on a sample character, with
@@ -27,7 +29,7 @@ import com.crystalgui.ui.dom.UIElement;
  * }</pre>
  *
  * <ul>
- *   <li>1, 2 and 3 change its look, and {@code -Dcrystalgui.rpg.look=scouter} opens it in one. Q and E change tab, dragging turns the fighter, and Ctrl+R reads its stylesheets again:
+ *   <li>1 to 5 change its look, and {@code -Dcrystalgui.rpg.look=scouter} opens it in one. Q and E change tab, dragging turns the fighter, and Ctrl+R reads its stylesheets again:
  *       {@code assets/harness/ui/styles/rpg/}.</li>
  *   <li>Its attributes are bought for real, so the points run out.</li>
  *   <li>{@code -Dcrystalgui.rpg.profile=true}, with {@code -Dcrystalgraphics.harness.profile.ring=<frames>} at least its
@@ -48,6 +50,7 @@ public final class RpgConsoleScene extends UiDocumentScene {
     private static final long PROFILE_FROM_NANOS = 2_000_000_000L, PROFILE_TO_NANOS = 3_500_000_000L;
     /** Frames between two pictures: enough for a transition to end. */
     private static final int SHOT_FRAMES = 22;
+    private static final int OPENING_FRAMES = 50;
 
     private RpgMenu menu;
     private StandInFighter fighter;
@@ -63,11 +66,17 @@ public final class RpgConsoleScene extends UiDocumentScene {
         return scale;
     }
 
+    /** A picture is of its own frame: on a busy machine the document's own thread would be several behind. */
+    @Override
+    protected CgUiViewport.Threading threading() {
+        return SHOTS ? CgUiViewport.Threading.INLINE : super.threading();
+    }
+
     @Override
     protected void style(StyleEngine styles) {
         styles.addStylesheet(StyleSheetRegistry.of("harness:rpg/menu"));
         styles.addStylesheet(StyleSheetRegistry.of("harness:rpg/status"));
-        for (RpgMenu.Look look : RpgMenu.Look.values()) styles.addStylesheet(StyleSheetRegistry.of("harness:rpg/" + look.id()));
+        for (String look : List.of("room", "scouter", "hexagon", "slash")) styles.addStylesheet(StyleSheetRegistry.of("harness:rpg/" + look));
     }
 
     @Override
@@ -144,10 +153,10 @@ public final class RpgConsoleScene extends UiDocumentScene {
 
     private void shoot(HarnessContext ctx) {
         int step = shotFrame / SHOT_FRAMES, at = shotFrame++ % SHOT_FRAMES;
-        // Two rests first: the scouter's picture of the world is still loading
-        String[] names = {null, null, "status", "focused", "pointed-at", "bought", "short", "unbuilt"};
+        // Four rests first: the picture of the world is still loading, and he is left out until his shaders are built
+        String[] names = {null, null, null, null, "status", "focused", "pointed-at", "bought", "short", "page", "unbuilt", null};
         if (step >= names.length) {
-            finish();
+            open(ctx, shotFrame - names.length * SHOT_FRAMES);
             return;
         }
         StatusPage status = menu.status();
@@ -155,19 +164,32 @@ public final class RpgConsoleScene extends UiDocumentScene {
             inDocument(() -> {
                 switch (step) {
                     // Before any press: a press hides the focus ring
-                    case 3 -> document().focus().requestFocus(status.raiseButton(1));
-                    case 4 -> {
+                    case 5 -> document().focus().requestFocus(status.raiseButton(1));
+                    case 6 -> {
                         document().focus().requestFocus(null);
                         point(status.raiseButton(4), false);
                     }
-                    case 5 -> point(status.raiseButton(4), true);
-                    case 6 -> point(status.amountButton(2), true);
-                    case 7 -> menu.open(RpgMenu.Tab.SKILLS);
+                    case 7 -> point(status.raiseButton(4), true);
+                    case 8 -> point(status.amountButton(2), true);
+                    case 9 -> point(menu.tab(RpgMenu.Tab.SKILLS), false);
+                    case 10 -> menu.open(RpgMenu.Tab.SKILLS);
+                    case 11 -> {
+                        menu.open(RpgMenu.Tab.STATUS);
+                        pointer(new Vector2f(5f, 5f), CgMouseCodes.NONE, false);
+                        menu.addClass("closed");
+                    }
                     default -> { }
                 }
             });
         }
         if (at == SHOT_FRAMES - 2 && names[step] != null) ctx.getArtifactService().requestCapture(LOOK + "-" + names[step]);
+    }
+
+    /** The menu opened, every frame of it. */
+    private void open(HarnessContext ctx, int frame) {
+        if (frame == 1) inDocument(() -> menu.removeClass("closed"));
+        if (frame <= OPENING_FRAMES) ctx.getArtifactService().requestClipFrame(String.format(Locale.ROOT, "%s-opening-%02d", LOOK, frame));
+        else finish();
     }
 
     /** Moves the pointer to the middle of {@code element}, and presses it. On the document. */

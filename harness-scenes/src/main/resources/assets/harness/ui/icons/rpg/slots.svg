@@ -1,0 +1,7 @@
+<!-- Slots: four of them, and one is empty. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" fill="currentColor">
+    <rect x="5" y="5" width="17.500" height="17.500" rx="3"/>
+    <rect x="25.500" y="5" width="17.500" height="17.500" rx="3"/>
+    <rect x="5" y="25.500" width="17.500" height="17.500" rx="3"/>
+    <path d="M28.500 25.500H40A3 3 0 0 1 43 28.500V40A3 3 0 0 1 40 43H28.500A3 3 0 0 1 25.500 40V28.500A3 3 0 0 1 28.500 25.500ZM29 29V39.500H39.500V29Z" fill-rule="evenodd"/>
+</svg>
