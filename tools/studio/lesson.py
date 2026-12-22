@@ -6,6 +6,7 @@
     lesson.problems(example)       # what the steps or the example's files don't match
 
     SeriesLesson(page_text, shots["lesson"], root)   # the same, for a lesson that starts where the last one ended
+    DrawingLesson(page_text, shots["lesson"], root)  # a lesson whose steps change an .svg file
 
 A step's CSS block shows each rule it adds or changes, whole. A rule that's already there is replaced where it is (the
 last one with that selector, which is the one a reader just wrote), and a new one goes at the end, unless the shot list
@@ -30,6 +31,7 @@ order they're added; `@import "…";` always goes there. `lines` changes one lin
 only an excerpt of the rule it fixes: `lines = { 2 = [[".note#2", "colour: red;", "color: red;"]] }`, with `""` to
 delete the line. The step's excerpt is then left out with `not_sheet`.
 """
+import base64
 import re
 from pathlib import Path
 
@@ -389,6 +391,77 @@ class SeriesLesson(Lesson):
             compare(file, self.answer(name), "what the page's answer makes")
             files.discard(file)
         return out + [f"{file} isn't part of an answer" for file in sorted(files)]
+
+
+class DrawingLesson(Lesson):
+    """A lesson whose steps change an .svg file, which a stylesheet shows: `step` and `answer` are that stylesheet, with
+    the drawing as it is then written into it.
+
+        mod = "examples/css/svg/introduction/02-simple-shapes"
+        after = "examples/css/svg/introduction/01-introduction-to-svg"
+        answers = "examples/css/svg/introduction/try-it-yourself/02-simple-shapes"
+        sheet = "src/main/resources/assets/wolfquest/ui/styles/drawing.css"
+        drawing = "src/main/resources/assets/wolfquest/textures/gui/potion.svg"
+        steps = "tools/studio/pages/css/svg/introduction/02-simple-shapes"     # step-1.svg is the drawing after step 1
+
+    A step without a file changes nothing in the drawing. Each line the page shows in a step has to be in that step's
+    file, each line a step adds has to be on the page, and the last step's file has to be the mod's.
+    """
+
+    def __init__(self, page, settings, root):
+        self.root, self.mod = root, root / settings["mod"]
+        super().__init__(page, settings)
+
+    def _build(self):
+        before = self.root / self.settings["after"] / self.settings["drawing"] if "after" in self.settings else None
+        drawn = {0: read(before) if before else ""}
+        for number in self.steps:
+            file = self.root / self.settings["steps"] / f"step-{number}.svg"
+            drawn[number] = read(file) if file.is_file() else drawn[number - 1]
+        self.drawn = drawn
+        return {number: self.shown(text) for number, text in drawn.items()}
+
+    def shown(self, drawing):
+        """The stylesheet, with the drawing's address holding `drawing` itself."""
+        sheet, path = read(self.mod / self.settings["sheet"]), self.settings["drawing"].split("assets/", 1)[1]
+        address = path.replace("/", ":", 1)
+        if sheet.count(address) != 1:
+            raise PageError(f"{self.settings['sheet']} names {address} {sheet.count(address)} times, not once")
+        return sheet.replace(address, "data:image/svg+xml;base64," + base64.b64encode(drawing.encode()).decode())
+
+    def answer(self, name=""):
+        return self.shown(read(self.root / self.settings["answers"] / self.settings["drawing"]))
+
+    def problems(self, example):
+        out = []
+
+        def lines(text):
+            return [line.strip() for line in text.split("\n") if line.strip()]
+
+        # Another drawing that readers copy whole, such as a background, isn't part of this one
+        others = {read(file) for file in (self.mod / "src").rglob("*.svg")} - {read(self.mod / self.settings["drawing"])}
+
+        def compare(page, before, now, what):
+            shown = [line for kind, body in FENCE.findall(page) if kind == "xml" and body not in others for line in lines(body)]
+            out.extend(f"{what} shows {line!r}, which isn't in its file" for line in shown if line not in lines(now))
+            out.extend(f"{what} doesn't show {line!r}, which it adds" for line in lines(now)
+                       if line not in lines(before) and line not in shown)
+
+        for number in self.steps:
+            compare(self.texts[number], self.drawn[number - 1], self.drawn[number], f"step {number}")
+        finished = self.drawn[max(self.steps)]
+        if read(self.mod / self.settings["drawing"]) != finished:
+            out.append(f"the last step's drawing isn't {self.mod.name}'s")
+        practice = re.search(r"^## Try it yourself\n(.*?)(?=^## |\Z)", self.page, re.S | re.M)
+        if "answers" in self.settings:
+            answer = re.search(r"<details>(.*)</details>", practice[1] if practice else "", re.S)
+            compare(answer[1] if answer else "", finished,
+                    read(self.root / self.settings["answers"] / self.settings["drawing"]), "Try it yourself")
+        # A whole file on the page is the mod's
+        for path, text in whole_files(self.page).items():
+            if path != self.settings["drawing"] and read(self.mod / path) != text:
+                out.append(f"{path} isn't the same as on the page:\n" + difference(text, read(self.mod / path)))
+        return out
 
 
 class EpisodeLesson(Lesson):

@@ -131,7 +131,7 @@ own, on one clock. `planner.py` groups and packs them. The harness draws into a 
 
 - **Cards that point, click or hover share a batch**: each has its own pointer, sent into its application.
 - **One card a batch has the real pointer or the keyboard**: it types, presses keys, or points at its window's frame or
-  the desktop.
+  the desktop. One that types or presses keys never shares with one that presses or clicks, which would take its focus.
 - **A shot is a batch of its own** if it is a game screen or a picture of the desktop, uses `wait`, `command` or
   `theme`, changes a theme file or a stylesheet other apps read, expects a warning, or says `solo = true`.
 - **A batch with a failure or a warning is taken again one card at a time**, which says which shot it was.
@@ -316,6 +316,9 @@ from another stylesheet listed before the picture's own, such as a shared one, s
 is whole rules of the panel's own, at-rules too, such as `@layer kit { * { … } }`, added after the picture's CSS so they
 win its ties. They're the panel's label, exactly, unless it has a `label`. A picture can have `rules` too, for all its panels.
 
+**A label that's longer than its card** widens every card's column, which shows the whole picture smaller.
+`wrap = true` breaks it over lines as wide as the card instead, one declaration to a line where that's enough.
+
 **A grid of whole windows** is shown much smaller than it was taken, so give it `columns = 2`, crop each panel to what it
 compares, such as `crop = ".board"`, and make its labels bigger with `label_size = 30`, in CSS pixels (13 unless you change
 it). A panel can also name its own `on`, to compare the same CSS on different selectors; its label is then that selector. For CSS that's too long
@@ -408,6 +411,22 @@ sheet = "src/main/resources/assets/wolfquest/ui/styles/quest.css"
   folder, such as `cherry-grove` for *Cherry Grove*.
 - **The rest of the example's files**, which is what the game runs, and `mod`'s. With `last = true`, the stylesheets have
   to match too. The first lesson's page also has to show all the example's files whole.
+
+**In a lesson that draws an SVG, each step changes an `.svg` file, not a stylesheet.** The page shows only the lines that
+change, so the whole drawing after each step is a file beside the shot list, such as `step-2.svg`:
+
+```toml
+[lesson]
+mod = "examples/css/svg/introduction/02-simple-shapes"
+after = "examples/css/svg/introduction/01-introduction-to-svg"
+answers = "examples/css/svg/introduction/try-it-yourself/02-simple-shapes"
+sheet = "src/main/resources/assets/wolfquest/ui/styles/drawing.css"         # the stylesheet that shows the drawing
+drawing = "src/main/resources/assets/wolfquest/textures/gui/potion.svg"
+steps = "tools/studio/pages/css/svg/introduction/02-simple-shapes"          # the folder with step-1.svg, step-2.svg...
+```
+
+`step` and `answer` then show the drawing as it is after that step, or with the answer. No pictures are taken if a line
+on the page isn't in its step's file, if a step adds a line the page doesn't show, or if the last drawing isn't `mod`'s.
 
 ## How a task page's CSS works
 

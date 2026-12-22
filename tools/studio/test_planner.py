@@ -48,6 +48,13 @@ class PlannerTest(unittest.TestCase):
         self.assertEqual(3, len(batches))
         self.assertTrue(all(sum(planner.host_input(c.shot) for c in b.cards) == 1 for b in batches))
 
+    def test_a_press_never_shares_a_batch_with_keys(self):
+        shots = [shot("tab", do=[["click", "window", 5, 5], ["key", "tab"]]), shot("press", do=[["press", ".card"]]),
+                 shot("still"), shot("hover", do=[["point", ".card"]])]
+        batches = planner.plan(shots, AREA)
+        self.assertEqual(2, len(batches))
+        self.assertTrue(all({"tab", "press"} - {c.shot["id"] for c in b.cards} for b in batches))
+
     def test_pointing_in_an_application_shares_a_batch(self):
         shots = [shot(str(i), do=[["click", ".card"]]) for i in range(3)]
         self.assertEqual(1, len(planner.plan(shots, AREA)))
