@@ -235,7 +235,7 @@ Each card has a picture of a moon gate, and this CSS:
 ```css
 .card {
     padding: 12px;
-    overlay: icon("crystalgui:trash");
+    overlay: icon("crystalgui:actions/delete");
     overlay-origin: content-box;
 }
 ```
@@ -358,7 +358,7 @@ Each card has a picture of a moon gate, and this CSS:
 
 ```css
 .card {
-    overlay: icon("crystalgui:trash");
+    overlay: icon("crystalgui:actions/delete");
     overlay-size: auto;
     overlay-position: top right;
 }

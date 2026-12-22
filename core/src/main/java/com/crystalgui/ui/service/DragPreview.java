@@ -10,7 +10,7 @@ import javax.annotation.Nullable;
  *
  * <pre>{@code
  * Drag.start(row, x, y, button, payload, Drag.DEFAULT_THRESHOLD_PX, listener)
- *         .preview(DragPreview.of("crystalgui:folder", "Problems").styled("row-ghost"));
+ *         .preview(DragPreview.of("crystalgui:files/folder", "Problems").styled("row-ghost"));
  *
  * // a tab or a rail button is carried at its own size, from where it was grabbed
  * DragPreview.of(icon, null).styled("tab-ghost").grabbing();

@@ -92,11 +92,11 @@ Put the styles in `src/main/resources/assets/mymod/ui/styles/home.css`:
 }
 
 .bag .icon {
-    overlay: icon("crystalgui:package");
+    overlay: icon("crystalgui:symbols/package");
 }
 
 .quests .icon {
-    overlay: icon("crystalgui:file-text");
+    overlay: icon("crystalgui:files/text");
 }
 
 .name {

@@ -194,7 +194,7 @@ documentationpopup {
     }
 
     .documentation-footer-icon {
-        background: icon("crystalgui:file-text");
+        background: icon("crystalgui:files/text");
     }
 
     .documentation-footer-text {

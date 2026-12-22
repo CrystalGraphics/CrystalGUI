@@ -285,7 +285,7 @@ write one by hand.
 
 ### More icons come with CrystalGUI
 
-Each of these goes in `icon(...)` in the same way, such as `overlay: icon("crystalgui:trash")`:
+Each of these goes in `icon(...)` in the same way, such as `overlay: icon("crystalgui:actions/delete")`:
 
 | Name | What it looks like | Its colour |
 |---|---|---|
@@ -294,7 +294,7 @@ Each of these goes in `icon(...)` in the same way, such as `overlay: icon("cryst
 | `crystalgui:actions/stop` | a square | the element's `color` |
 | `crystalgui:actions/loop` | two arrows in a loop | the element's `color` |
 | `crystalgui:actions/restart` | an arrow that curves anticlockwise | the element's `color` |
-| `crystalgui:trash` | a bin | the element's `color` |
+| `crystalgui:actions/delete` | a bin | the element's `color` |
 | `crystalgui:actions/close` | an X | the element's `color` |
 | `crystalgui:actions/add` | a plus sign | the element's `color` |
 | `crystalgui:actions/show` | an eye | the element's `color` |

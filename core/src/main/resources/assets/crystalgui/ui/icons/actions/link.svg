@@ -1,1 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 7 L18 7 A5 5 0 0 1 23 12 A5 5 0 0 1 18 17 L15 17"/><path d="M9 17 L6 17 A5 5 0 0 1 1 12 A5 5 0 0 1 6 7 L9 7"/><path d="M8 12 L16 12"/></svg>
+<!-- Copyright 2000-2026 JetBrains s.r.o. and contributors. Use of this source code is governed by the Apache 2.0 license. -->
+<!-- Changed for CrystalGUI: its add-link icon without the plus, with both links closed; it follows color. -->
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M4.5 6.5L3.55 7.45A3.536 3.536 0 0 0 8.55 12.45L9.5 11.5" stroke="currentColor" stroke-linecap="round"/>
+<path d="M6.5 4.5L7.45 3.55A3.536 3.536 0 0 1 12.45 8.55L11.5 9.5" stroke="currentColor" stroke-linecap="round"/>
+<path d="M6 10L10 6" stroke="currentColor" stroke-linecap="round"/>
+</svg>

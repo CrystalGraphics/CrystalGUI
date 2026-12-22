@@ -261,7 +261,7 @@ public final class NotesKind implements WorkbenchExtension {
     /** Data, so a launcher and an "open with" lookup can read it without activating anything. */
     public static final DocumentKind KIND = DocumentKind.of(ID, "Notes")
             .files(DocumentKind.FilePatterns.extension("notes"))
-            .icon("crystalgui:file-text")
+            .icon("crystalgui:files/text")
             .model((resource, bytes) -> NotesModel.decode(bytes))
             .editor(NotesView::new);
 
@@ -319,7 +319,7 @@ public Disposable activate(WorkbenchContext workbench) {
     return Disposable.of(
             workbench.kinds().contribute(workbench.owner(), KIND),
             workbench.newDocuments().contribute(workbench.owner(), NewDocumentKind.of(ID, "Notes")
-                    .icon("crystalgui:file-text")
+                    .icon("crystalgui:files/text")
                     .suffix(".notes")
                     // What a brand new one starts out as. Omit it and the file is empty.
                     .template(target -> "# " + target.typeName() + "\n")));

@@ -83,7 +83,7 @@ public class CgUiSvgIconScene implements InteractiveSceneLifecycle, CgSystemInpu
             "xml", "xml_dark", "yaml", "yaml_dark"};
 
     /** Feather (MIT) — the stroked, {@code currentColor} set, kept so both cases are on one screen. */
-    private static final String[] CHROME = {"folder", "file-text", "image", "code", "package",
+    private static final String[] CHROME = {"files/folder", "files/text", "files/image", "files/any", "symbols/package",
             "actions/search", "apps/crystal-editor"};
 
     /** The icon under study, and the sizes the workbench draws it at. See {@code plan/svg-fix/}. */

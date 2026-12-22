@@ -153,7 +153,7 @@ image becomes draws**; `BoxPainter` owns one.
 
 ```java
 CgUiImage.color(0xFF2B2D30);                         // a flat colour
-CgUiImage.icon("crystalgui:folder");                  // a named icon: its light or dark drawing chosen as it draws
+CgUiImage.icon("crystalgui:files/folder");                  // a named icon: its light or dark drawing chosen as it draws
 CgUiImage.findIcon(name);                             // the same, or null when the file will not draw
 CgUiImage.Picture.of("mymod:textures/gui/panel.png").reference(256, 256).region(29, 1, 13, 13).slices(1, 1, 11, 11);
 CgUiImage.mark(CgUiMark.CHEVRON_DOWN);                // a mark, in the element's `color`

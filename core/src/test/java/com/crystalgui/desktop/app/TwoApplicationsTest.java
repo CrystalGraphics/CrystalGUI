@@ -78,7 +78,7 @@ public class TwoApplicationsTest {
 
     /** A second product over the same engine: the same window, a shorter list. */
     private static final ApplicationKind GRAPHS_ONLY = ApplicationKind.define("test:graphs").title("Graphs").multiInstance().needs(WorkspaceClient.class)
-            .icon("crystalgui:package")
+            .icon("crystalgui:symbols/package")
             .opens(DocumentKind.FilePatterns.extension("shadergraph"))
             .launch(context -> WorkbenchApplication.of(context)
                     .with("crystalgui:shadergraph")

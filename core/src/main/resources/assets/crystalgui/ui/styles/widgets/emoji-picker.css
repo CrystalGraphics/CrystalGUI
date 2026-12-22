@@ -75,7 +75,7 @@ popover:state(emoji-picker) {
             width: 20px;
             height: 20px;
             margin-left: 0;
-            overlay: icon("crystalgui:search");
+            overlay: icon("crystalgui:actions/search");
         }
 
         &::part(field) {

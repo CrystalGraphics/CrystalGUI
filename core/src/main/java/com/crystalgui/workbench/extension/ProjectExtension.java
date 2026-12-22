@@ -77,7 +77,7 @@ public final class ProjectExtension implements WorkbenchExtension {
         Live live = new Live(workbench, tree);
         Disposable panel = workbench.registerToolWindow(
                 ToolWindowKind.of(TYPE, "Project")
-                        .icon("crystalgui:folder")
+                        .icon("crystalgui:files/folder")
                         .anchor(DockDropZone.SPLIT_LEFT)
                         .view(tree)
                         .openByDefault());

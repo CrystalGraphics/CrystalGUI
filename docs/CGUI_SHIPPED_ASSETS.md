@@ -15,7 +15,7 @@
 | `ui/themes/base.css`, `crystal-dark.css`, `crystal-light.css` | What every theme starts from, and the two themes. `ui/schemes/base.css` is the same for schemes. See `CGUI_THEMING.md`. |
 | `ui/schemes/*.css` | Editor colour schemes, the second, independent axis. `islands-dark` is the default. |
 | `ui/styles/ore.css`, and `ore/` beside it | The Ore look, optional, ported from LDLib2's `ore.lss`. An index and a folder as `crystal.css` is: a file in `ore/` restyles what Crystal's file of the same name does, in the layer `ore.<folder's>`. Sprites in `ui/sprites/ore.json`, atlas `textures/gui/ore_styles.png`. |
-| `ui/icons/*.svg` | Feather icons (MIT), stroked `currentColor` chrome marks: `icon("crystalgui:folder")` in CSS. |
+| `ui/icons/` | The icon library, by meaning (`docs/CGUI_COMMANDS.md` lists the folders). 16 units with 1-unit lines, mostly IntelliJ's; what follows `color` uses `currentColor`: `icon("crystalgui:actions/delete")` in CSS. |
 | `ui/icons/files/*.svg` | What a file is, in the file tree and on tabs: IntelliJ Platform icons (Apache 2.0) and ours, 16 units, with their own colours. |
 | `ui/icons/files.json` | The default file-icon theme: extension or name → icon. Colour is not in it. |
 | `ui/icons/ATTRIBUTION.md` | **An obligation**: MIT and Apache 2.0 require the notices to travel with the jar. Indexed from `THIRD-PARTY.md`. |

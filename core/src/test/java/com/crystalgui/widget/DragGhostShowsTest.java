@@ -60,7 +60,7 @@ public class DragGhostShowsTest extends UiDocumentTestBase {
         UIElement source = source();
         frame();
 
-        Drag drag = drag(source, DragPreview.of("crystalgui:folder", "carrying"));
+        Drag drag = drag(source, DragPreview.of("crystalgui:files/folder", "carrying"));
         DragGhost ghost = ghost();
         frame();
         assertNull("a ghost takes a box before any drag has activated", ghost.box());
@@ -85,7 +85,7 @@ public class DragGhostShowsTest extends UiDocumentTestBase {
         UIElement source = source();
         frame();
 
-        Drag drag = drag(source, DragPreview.of("crystalgui:folder", "carrying"));
+        Drag drag = drag(source, DragPreview.of("crystalgui:files/folder", "carrying"));
         drag.pointerMoved(300f, 200f);
         frame();
 
@@ -119,7 +119,7 @@ public class DragGhostShowsTest extends UiDocumentTestBase {
         UIElement source = source();
         frame();
 
-        DragPreview preview = DragPreview.of("crystalgui:folder", "carrying");
+        DragPreview preview = DragPreview.of("crystalgui:files/folder", "carrying");
         Drag drag = drag(source, preview);
         document.input().handOverGhost(true);
         drag.pointerMoved(60f, 60f);

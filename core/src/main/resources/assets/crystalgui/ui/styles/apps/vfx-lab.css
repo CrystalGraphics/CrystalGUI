@@ -80,8 +80,8 @@ vfxlab {
 .lab-pause { overlay: icon("crystalgui:actions/pause"); }
 .lab-restart { overlay: icon("crystalgui:actions/restart"); }
 .lab-loop { overlay: icon("crystalgui:actions/loop"); }
-.lab-copy { overlay: icon("crystalgui:copy"); }
-.lab-clear { overlay: icon("crystalgui:trash"); }
+.lab-copy { overlay: icon("crystalgui:actions/copy"); }
+.lab-clear { overlay: icon("crystalgui:actions/delete"); }
 .lab-camera { overlay: icon("crystalgui:actions/center"); }
 
 .lab-separator {
