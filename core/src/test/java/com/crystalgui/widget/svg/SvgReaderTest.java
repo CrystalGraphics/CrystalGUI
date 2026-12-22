@@ -201,7 +201,7 @@ public class SvgReaderTest extends UiDocumentTestBase {
         owner = svg;
         frame();
         var filter = (SvgFilter) svg.find("f");
-        assertEquals("one graph step of blur, matrix and flood", 3, filter.compile(null, 10f, 10f).ops().get(0).graph().nodes().size());
+        assertEquals("one graph step of blur, matrix, flood and the cut to its region", 4, filter.compile(null, 10f, 10f).ops().get(0).graph().nodes().size());
         assertEquals("f", el(((SvgShape) svg.find("a"))).computedStyle().get(StylePropertyRegistry.FILTER).get(0).referenceId());
     }
 
@@ -276,7 +276,7 @@ public class SvgReaderTest extends UiDocumentTestBase {
         var graph = filter.compile(null, 10f, 10f).ops().get(0).graph();
         assertEquals(List.of(CgFilterGraph.Kind.BLUR,
                 CgFilterGraph.Kind.OFFSET, CgFilterGraph.Kind.FLOOD,
-                CgFilterGraph.Kind.COMPOSITE, CgFilterGraph.Kind.MERGE),
+                CgFilterGraph.Kind.COMPOSITE, CgFilterGraph.Kind.MERGE, CgFilterGraph.Kind.CROP),
                 graph.nodes().stream().map(CgFilterGraph.Node::kind).toList());
         assertEquals("the offset reads the blur by name", 0, graph.nodes().get(1).inputs()[0]);
         assertEquals("the blur reads SourceAlpha", CgFilterGraph.SOURCE_ALPHA, graph.nodes().get(0).inputs()[0]);
@@ -298,6 +298,7 @@ public class SvgReaderTest extends UiDocumentTestBase {
                 .map(CgFilterGraph.Node::kind).toList();
         assertEquals(List.of(CgFilterGraph.Kind.CONVERT,
                 CgFilterGraph.Kind.BLUR,
+                CgFilterGraph.Kind.CROP,
                 CgFilterGraph.Kind.CONVERT), kinds);
     }
 

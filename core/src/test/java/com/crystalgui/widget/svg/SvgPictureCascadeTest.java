@@ -2,7 +2,9 @@ package com.crystalgui.widget.svg;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNotSame;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 import org.junit.BeforeClass;
@@ -12,6 +14,7 @@ import com.crystalgraphics.platform.CgPlatform;
 import com.crystalgraphics.svg.SvgDocument;
 import com.crystalgraphics.svg.SvgPicture;
 import com.crystalgraphics.svg.SvgPictureEngine;
+import com.crystalgui.core.async.UiSequence;
 
 /** An SVG file that needs more than the basic reader, drawn by the cascade. */
 public class SvgPictureCascadeTest {
@@ -73,6 +76,24 @@ public class SvgPictureCascadeTest {
         long limit = System.nanoTime() + 10_000_000_000L;
         while (fill(live.frame(100, 100), "r") != 0xFF0000FF && System.nanoTime() < limit) Thread.sleep(10);
         assertEquals(0xFF0000FF, fill(live.frame(100, 100), "r"));
+    }
+
+    /** An animation's events belong to the application that runs it, so a second one drawing the file needs its own. */
+    @Test
+    public void twoApplicationsDrawTheSameMovingFile() {
+        SvgPicture picture = SvgPicture.parse(OPEN + "<style>@keyframes go { to { fill: #0000ff; } }"
+                + "rect { animation: go 1s infinite; }</style><rect id='r' width='10' height='10'/></svg>");
+        SvgPictureEngine.Live live = picture.live();
+        UiSequence one = UiSequence.create("one"), two = UiSequence.create("two");
+        SvgDocument[] drawn = new SvgDocument[3];
+        one.runNow(() -> drawn[0] = live.frame(100, 100));
+        two.runNow(() -> drawn[1] = live.frame(100, 100));
+        one.runNow(() -> drawn[2] = live.frame(100, 100));
+        assertNotNull(drawn[1]);
+        assertNotSame(drawn[0], drawn[1]);
+        assertSame(drawn[0], drawn[2]);
+        one.close();
+        two.close();
     }
 
     @Test

@@ -161,4 +161,31 @@ public class SvgStructureTest extends UiDocumentTestBase {
         assertNotNull(tile.matrix());
         assertSame(svg.find("dots"), tile.content());
     }
+
+    /** Every element of an svg turns about the corner of the drawing, and the svg itself about its own middle. */
+    @Test
+    public void everythingInAnSvgTurnsAboutTheCornerOfTheDrawing() {
+        SvgElement svg = load("<g id='g'><path id='p' d='M0 0 H9'/></g><use id='u' href='#p'/><text id='t'>a</text>"
+                + "<image id='i'/><a id='a'/><svg id='s'/><clipPath id='c'/>");
+        for (String id : new String[] {"g", "p", "u", "t", "i", "a", "s", "c"}) {
+            UIElement twin = svg.element(svg.find(id));
+            assertEquals(id, 0f, twin.computedStyle().get(StylePropertyRegistry.TRANSFORM_ORIGIN_X).resolve(100f), 0f);
+            assertEquals(id, 0f, twin.computedStyle().get(StylePropertyRegistry.TRANSFORM_ORIGIN_Y).resolve(100f), 0f);
+        }
+        assertEquals(50f, svg.computedStyle().get(StylePropertyRegistry.TRANSFORM_ORIGIN_X).resolve(100f), 0f);
+    }
+
+    /** Ordinary text in a foreignObject is painted with its own color, as it is outside a drawing. */
+    @Test
+    public void aDrawingsPaintStopsAtItsForeignObjects() {
+        SvgElement svg = load("<foreignObject id='f' width='9' height='9'/>");
+        UIElement text = new UIElement();
+        svg.element(svg.find("f")).append(text);
+        document.update(100, 100);
+        UIElement outside = new UIElement();
+        document.append(outside);
+        document.update(100, 100);
+        assertEquals(outside.computedStyle().get(StylePropertyRegistry.FILL_COLOR), text.computedStyle().get(StylePropertyRegistry.FILL_COLOR));
+        assertFalse(svg.computedStyle().get(StylePropertyRegistry.FILL_COLOR).equals(text.computedStyle().get(StylePropertyRegistry.FILL_COLOR)));
+    }
 }

@@ -168,6 +168,12 @@ final class CascadeSvgStyle implements SvgStyle {
     }
 
     @Override
+    public boolean ownBox() {
+        TransformBox space = cs().get(StylePropertyRegistry.TRANSFORM_BOX);
+        return (space == TransformBox.FILL_BOX || space == TransformBox.STROKE_BOX) && !Transform.composed(cs()).isIdentity();
+    }
+
+    @Override
     public SvgPointerEvents pointerEvents() {
         return switch (cs().get(StylePropertyRegistry.POINTER_EVENTS)) {
             case NONE -> SvgPointerEvents.NONE;
