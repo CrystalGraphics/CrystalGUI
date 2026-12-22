@@ -59,19 +59,18 @@ desktop .__windows__ > view-transition {
 }
 
 /* A window's motions, each a state WindowAnimator plays (UIElement.playState): GNOME Shell's numbers, tuned by eye
-   (gnome-shell/js/ui/windowManager.js, shape only). Out-quad is cubic-bezier(0.333333, 0.666667, 0.666667, 1) and
-   smoothstep cubic-bezier(0.333333, 0, 0.666667, 1), exactly. */
+   (gnome-shell/js/ui/windowManager.js, shape only), and Fluent's entrance. Out-quad is
+   cubic-bezier(0.333333, 0.666667, 0.666667, 1) and smoothstep cubic-bezier(0.333333, 0, 0.666667, 1), exactly. */
 
-/* Opening: the close's way back, growing from 80% about its centre as it fades in, on the close's out-quad. Not
-   `reverse`, which reverses the easing too: in-quad held the window near invisible until its last frames */
+/* Opening: grows from 95% about its centre on Fluent's fast-out-slow-in as it fades in, much faster */
 window:state(opening) {
     transform-origin: 50% 50%;
-    animation: window-open 200ms cubic-bezier(0.333333, 0.666667, 0.666667, 1) both;
+    animation: window-open 350ms cubic-bezier(0, 0, 0, 1) both, window-fade-in 120ms linear both;
 }
 
 @keyframes window-open {
-    from { transform: scale(0.8, 0.8); opacity: 0; }
-    to { transform: scale(1, 1); opacity: 1; }
+    from { transform: scale(0.95, 0.95); }
+    to { transform: scale(1, 1); }
 }
 
 @keyframes window-fade-in {
