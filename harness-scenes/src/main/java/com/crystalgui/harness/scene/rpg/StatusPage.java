@@ -32,6 +32,12 @@ final class StatusPage extends UIElement {
         chart = new AttributeChart(fighter, "status-radar");
         UIElement charts = new UIElement().addClass("status-chart");
         charts.append(chart.next, chart.now);
+        for (int i = 0; i < fighter.attributes.size(); i++) {
+            SampleFighter.Attribute a = fighter.attributes.get(i);
+            UIText label = text(a.alias, "chart-label");
+            label.setVariable("--at", 360f * i / fighter.attributes.size() + "deg").setVariable("--stat", hex(a.argb));
+            charts.append(label);
+        }
         append(charts, stage, who(), power(), attributes(), foot(), scroller("resources", resources()), scroller("stats", stats()));
         refresh();
         whileConnected(() -> fighter.changed.connect(this::refresh));
@@ -146,7 +152,7 @@ final class StatusPage extends UIElement {
             this.attribute = attribute;
             addClass("row");
             // Registry data: a mod may register an attribute in any colour
-            setVariable("--stat", String.format(Locale.ROOT, "#%06x", attribute.argb & 0xFFFFFF));
+            setVariable("--stat", hex(attribute.argb));
             raise.addClass("row-raise");
             raise.attachListener(() -> {
                 fighter.buy(attribute, amount);
@@ -183,6 +189,10 @@ final class StatusPage extends UIElement {
         UIText made = new UIText(text);
         made.addClass(name);
         return made;
+    }
+
+    private static String hex(int argb) {
+        return String.format(Locale.ROOT, "#%06x", argb & 0xFFFFFF);
     }
 
     static String number(int n) {

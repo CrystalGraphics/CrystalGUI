@@ -125,6 +125,26 @@
             content: ""; position: absolute; inset: 0;
             background: rgb(1 14 20 / 0.6); clip-path: polygon(25% 6.7%, 75% 6.7%, 100% 50%, 75% 93.3%, 25% 93.3%, 0 50%);
         }
+        /* The other place for it: upright behind the fighter, its corners just clear of the lists */
+        &.chart-behind {
+            --reach: 370px;
+
+            .status-chart {
+                left: calc(50% + 47px - var(--reach)); top: calc(560px - var(--reach));
+                width: calc(2 * var(--reach)); height: calc(2 * var(--reach));
+            }
+            .status-chart::before { background: rgb(1 12 18 / 0.55); }
+            .status-radar::part(fill) { background: rgb(255 255 255 / 0.74); }
+        }
+        &.chart-named {
+            --reach: 340px;
+
+            .chart-label {
+                display: flex; position: absolute; left: calc(50% - 40px); top: calc(50% - 15px); width: 80px; line-height: 30px; text-align: center;
+                font-size: 24px; font-weight: 700; color: color-mix(in oklab, var(--stat) 62%, white);
+                transform: rotate(calc(var(--at) - 30deg)) translateY(calc(-34px - var(--reach))) rotate(calc(30deg - var(--at)));
+            }
+        }
         .attributes { position: absolute; left: 285px; top: 550px; width: 300px; height: 384px; }
         .row { border: none; }
         .row-colour { display: none; }
