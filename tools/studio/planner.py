@@ -236,9 +236,11 @@ def shifted(card, picture=(2048, 1280)):
             shot["under"] = [0, 0, picture[0], picture[1], 0, 0]
         return shot
     left, top, right, bottom = footprint(card.shot)
-    left, top, right, bottom = max(left, 0), max(top, 0), min(right, picture[0]), min(bottom, picture[1])
-    if right > left and bottom > top:
-        shot["under"] = [left, top, right - left, bottom - top, card.dx, card.dy]
+    if picture != (0, 0):
+        # Slid, not cut: with nothing behind part of a window, its glass has a dark patch
+        across, down = min(right - left, picture[0]), min(bottom - top, picture[1])
+        x, y = max(0, min(left, picture[0] - across)), max(0, min(top, picture[1] - down))
+        shot["under"] = [x, y, across, down, left - x + card.dx, top - y + card.dy]
     if not card.dx and not card.dy:
         return shot
     scale = shot.get("scale", SCALE)

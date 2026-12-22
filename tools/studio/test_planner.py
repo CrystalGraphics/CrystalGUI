@@ -81,9 +81,9 @@ class PlannerTest(unittest.TestCase):
         self.assertEqual([176, 96, 1264, 944], planner.footprint(shot(around=32)))
         self.assertEqual([0, 0, 1200, 880], planner.footprint(shot(crop=[0, 0, 100, 100])))
 
-    def test_under_is_cut_to_the_scenes_picture(self):
+    def test_under_slides_to_stay_on_the_scenes_picture(self):
         moved = planner.shifted(planner.Card(shot(window=(900, 500, 480, 360), around=8), 48, 0))
-        self.assertEqual([1784, 984, 264, 296, 48, 0], moved["under"])
+        self.assertEqual([1056, 528, 992, 752, 776, 456], moved["under"])
 
     def test_shifted_moves_the_window_in_the_desktops_units(self):
         card = planner.Card(shot(crop=[130, 90, 10, 10], scale=1.5), 96, 48)
