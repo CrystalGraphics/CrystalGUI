@@ -1,0 +1,848 @@
+# The pictures in docs/svg/core/03-downloaded-drawings.md, in order.
+#   python tools/studio/studio.py take svg/core/03-downloaded-drawings
+#
+# The app after each step. The game runs the finished mod, and each step's drawings are beside this list.
+
+page = "docs/svg/core/03-downloaded-drawings.md"
+images = "images/svg/core/03-downloaded-drawings"
+examples = ["svg/core/03-downloaded-drawings-finished"]
+
+[defaults]
+app = "wolfquest:notes"
+sheet = "wolfquest:notes"
+window = [60, 60, 460, 360]
+cursor = false
+scale = 2
+
+[lesson]
+starter = "examples/svg/core/03-downloaded-drawings"
+sheet = "src/main/resources/assets/wolfquest/ui/styles/notes.css"
+remove = { 8 = [".heart"] }
+
+[[picture]]
+name = "opening"
+columns = 1
+label_size = 18
+app = ""
+allows = "reaches past its window's content"
+crop = ".page"
+window = [40, 40, 520, 156]
+stage = { class = "page", children = [{ class = "toolbar", children = [{ kind = "button", class = "tool", children = [{ class = "icon save" }] }, { kind = "button", class = "tool", children = [{ class = "icon undo" }] }, { kind = "button", class = "tool", children = [{ class = "icon search" }] }, { kind = "button", class = "tool", children = [{ class = "icon settings" }] }, { kind = "button", class = "tool", children = [{ class = "icon heart" }] }] }] }
+panel = [
+    { label = "as they were downloaded", rules = """
+/* The notes app */
+
+.page {
+    width: 100%;
+    height: 100%;
+    padding: 0 24px 24px;
+    gap: 12px;
+    background: #1b1e25;
+    color: #e6e9ef;
+}
+
+.toolbar {
+    flex-direction: row;
+    gap: 4px;
+    padding: 8px 0;
+}
+
+.title {
+    font-size: 32px;
+    font-weight: bold;
+}
+
+.tool {
+    width: 48px;
+    height: 48px;
+    border: none;
+    border-radius: 8px;
+    background: none;
+}
+
+.icon {
+    width: 24px;
+    height: 24px;
+}
+
+.save {
+    background: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+CiAgPHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMmY5ZTQ0IiBzdHJva2Utd2lkdGg9IjMiIGQ9Ik00IDQgSDE2IEwyMCA4IFYyMCBINCBaIE04IDQgVjkgSDE1IFY0IE04IDIwIFYxNCBIMTYgVjIwIi8+Cjwvc3ZnPgo=");
+}
+
+.undo {
+    background: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+CiAgPHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZjc2NzA3IiBzdHJva2Utd2lkdGg9IjEiIGQ9Ik04IDUgTDMuNSA5LjUgTDggMTQgTTQgOS41IEgxNCBBNS41IDUuNSAwIDAgMSAxNCAyMC41IEg5Ii8+Cjwvc3ZnPgo=");
+}
+
+.search {
+    background: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KICA8cGF0aCBzdHlsZT0iZmlsbDpub25lOyBzdHJva2U6IzRkYWJmNzsgc3Ryb2tlLXdpZHRoOjI0IiBkPSJNMjI0IDg1IEExMzkgMTM5IDAgMSAwIDIyNCAzNjMgQTEzOSAxMzkgMCAxIDAgMjI0IDg1IE0zMzEgMzMxIEw0NDggNDQ4Ii8+Cjwvc3ZnPgo=");
+}
+
+.settings {
+    background: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+CiAgPHN0eWxlPgogICAgLmxpbmUgeyBmaWxsOiBub25lOyBzdHJva2U6ICM5Nzc1ZmE7IHN0cm9rZS13aWR0aDogMS40OyB9CiAgPC9zdHlsZT4KICA8cGF0aCBjbGFzcz0ibGluZSIgZD0iTTQgNyBINi40IE0xMS42IDcgSDIwIE00IDE3IEgxMi40IE0xNy42IDE3IEgyMCIvPgogIDxjaXJjbGUgY2xhc3M9ImxpbmUiIGN4PSI5IiBjeT0iNyIgcj0iMi42Ii8+CiAgPGNpcmNsZSBjbGFzcz0ibGluZSIgY3g9IjE1IiBjeT0iMTciIHI9IjIuNiIvPgo8L3N2Zz4K");
+}
+
+.heart {
+    background: url("data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4MDAiIGhlaWdodD0iODAwIiB2aWV3Qm94PSIwIDAgMjQgMjQiPgogIDx0aXRsZT5oZWFydDwvdGl0bGU+CiAgPCEtLSBNYWRlIHdpdGggYSBkcmF3aW5nIHByb2dyYW0gLS0+CiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTIgNi40KSI+CiAgICA8cGF0aCBmaWxsPSJub25lIiBzdHJva2U9IiMwMDAwMDAiIHN0cm9rZS13aWR0aD0iMiIgZD0ibTAgMTQuMWMtOC01LjUtOS41LTkuNS05LjUtMTIuM2E0LjkgNC45IDAgMCAxIDkuNS0xLjhhNC45IDQuOSAwIDAgMSA5LjUgMS44YzAgMi44LTEuNSA2LjgtOS41IDEyLjN6Ii8+CiAgPC9nPgo8L3N2Zz4K");
+}
+ .page { padding: 12px 18px; } .tool { width: 88px; height: 88px; } .icon { width: 52px; height: 52px; }
+""" },
+    { label = "after this lesson, in a dark theme", rules = """
+/* The notes app */
+
+.page {
+    width: 100%;
+    height: 100%;
+    padding: 0 24px 24px;
+    gap: 12px;
+    background: var(--surface-panel);
+    color: var(--fg);
+}
+
+.toolbar {
+    flex-direction: row;
+    gap: 4px;
+    padding: 8px 0;
+}
+
+.title {
+    font-size: 32px;
+    font-weight: bold;
+}
+
+.tool {
+    width: 48px;
+    height: 48px;
+    border: none;
+    border-radius: 8px;
+    background: none;
+    color: var(--fg);
+}
+
+.icon {
+    width: 24px;
+    height: 24px;
+}
+
+.save {
+    overlay: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+CiAgPHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMiIgZD0iTTQgNCBIMTYgTDIwIDggVjIwIEg0IFogTTggNCBWOSBIMTUgVjQgTTggMjAgVjE0IEgxNiBWMjAiLz4KPC9zdmc+Cg==");
+}
+
+.undo {
+    overlay: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+CiAgPHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMiIgZD0iTTggNSBMMy41IDkuNSBMOCAxNCBNNCA5LjUgSDE0IEE1LjUgNS41IDAgMCAxIDE0IDIwLjUgSDkiLz4KPC9zdmc+Cg==");
+}
+
+.search {
+    overlay: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KICA8cGF0aCBzdHlsZT0iZmlsbDpub25lOyBzdHJva2U6Y3VycmVudENvbG9yOyBzdHJva2Utd2lkdGg6NDMiIGQ9Ik0yMjQgODUgQTEzOSAxMzkgMCAxIDAgMjI0IDM2MyBBMTM5IDEzOSAwIDEgMCAyMjQgODUgTTMzMSAzMzEgTDQ0OCA0NDgiLz4KPC9zdmc+Cg==");
+}
+
+.settings {
+    overlay: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+CiAgPHN0eWxlPgogICAgLmxpbmUgeyBmaWxsOiBub25lOyBzdHJva2U6IGN1cnJlbnRDb2xvcjsgc3Ryb2tlLXdpZHRoOiAyOyB9CiAgPC9zdHlsZT4KICA8cGF0aCBjbGFzcz0ibGluZSIgZD0iTTQgNyBINi40IE0xMS42IDcgSDIwIE00IDE3IEgxMi40IE0xNy42IDE3IEgyMCIvPgogIDxjaXJjbGUgY2xhc3M9ImxpbmUiIGN4PSI5IiBjeT0iNyIgcj0iMi42Ii8+CiAgPGNpcmNsZSBjbGFzcz0ibGluZSIgY3g9IjE1IiBjeT0iMTciIHI9IjIuNiIvPgo8L3N2Zz4K");
+}
+
+.tool:hover {
+    background: #ffffff1f;
+    color: var(--accent);
+}
+
+.liked .icon {
+    color: #ff4d6d;
+}
+
+.liked path {
+    fill: #ff4d6d;
+}
+
+.heart {
+    overlay: url("data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4MDAiIGhlaWdodD0iODAwIiB2aWV3Qm94PSIwIDAgMjQgMjQiPgogIDx0aXRsZT5oZWFydDwvdGl0bGU+CiAgPCEtLSBNYWRlIHdpdGggYSBkcmF3aW5nIHByb2dyYW0gLS0+CiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTIgNi40KSI+CiAgICA8cGF0aCBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBkPSJtMCAxNC4xYy04LTUuNS05LjUtOS41LTkuNS0xMi4zYTQuOSA0LjkgMCAwIDEgOS41LTEuOGE0LjkgNC45IDAgMCAxIDkuNSAxLjhjMCAyLjgtMS41IDYuOC05LjUgMTIuM3oiLz4KICA8L2c+Cjwvc3ZnPgo=");
+}
+ .page { padding: 12px 18px; } .tool { width: 88px; height: 88px; } .icon { width: 52px; height: 52px; }
+""", theme = "crystalgui:crystal-dark" },
+    { label = "and in a light one", rules = """
+/* The notes app */
+
+.page {
+    width: 100%;
+    height: 100%;
+    padding: 0 24px 24px;
+    gap: 12px;
+    background: var(--surface-panel);
+    color: var(--fg);
+}
+
+.toolbar {
+    flex-direction: row;
+    gap: 4px;
+    padding: 8px 0;
+}
+
+.title {
+    font-size: 32px;
+    font-weight: bold;
+}
+
+.tool {
+    width: 48px;
+    height: 48px;
+    border: none;
+    border-radius: 8px;
+    background: none;
+    color: var(--fg);
+}
+
+.icon {
+    width: 24px;
+    height: 24px;
+}
+
+.save {
+    overlay: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+CiAgPHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMiIgZD0iTTQgNCBIMTYgTDIwIDggVjIwIEg0IFogTTggNCBWOSBIMTUgVjQgTTggMjAgVjE0IEgxNiBWMjAiLz4KPC9zdmc+Cg==");
+}
+
+.undo {
+    overlay: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+CiAgPHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMiIgZD0iTTggNSBMMy41IDkuNSBMOCAxNCBNNCA5LjUgSDE0IEE1LjUgNS41IDAgMCAxIDE0IDIwLjUgSDkiLz4KPC9zdmc+Cg==");
+}
+
+.search {
+    overlay: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KICA8cGF0aCBzdHlsZT0iZmlsbDpub25lOyBzdHJva2U6Y3VycmVudENvbG9yOyBzdHJva2Utd2lkdGg6NDMiIGQ9Ik0yMjQgODUgQTEzOSAxMzkgMCAxIDAgMjI0IDM2MyBBMTM5IDEzOSAwIDEgMCAyMjQgODUgTTMzMSAzMzEgTDQ0OCA0NDgiLz4KPC9zdmc+Cg==");
+}
+
+.settings {
+    overlay: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+CiAgPHN0eWxlPgogICAgLmxpbmUgeyBmaWxsOiBub25lOyBzdHJva2U6IGN1cnJlbnRDb2xvcjsgc3Ryb2tlLXdpZHRoOiAyOyB9CiAgPC9zdHlsZT4KICA8cGF0aCBjbGFzcz0ibGluZSIgZD0iTTQgNyBINi40IE0xMS42IDcgSDIwIE00IDE3IEgxMi40IE0xNy42IDE3IEgyMCIvPgogIDxjaXJjbGUgY2xhc3M9ImxpbmUiIGN4PSI5IiBjeT0iNyIgcj0iMi42Ii8+CiAgPGNpcmNsZSBjbGFzcz0ibGluZSIgY3g9IjE1IiBjeT0iMTciIHI9IjIuNiIvPgo8L3N2Zz4K");
+}
+
+.tool:hover {
+    background: #ffffff1f;
+    color: var(--accent);
+}
+
+.liked .icon {
+    color: #ff4d6d;
+}
+
+.liked path {
+    fill: #ff4d6d;
+}
+
+.heart {
+    overlay: url("data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4MDAiIGhlaWdodD0iODAwIiB2aWV3Qm94PSIwIDAgMjQgMjQiPgogIDx0aXRsZT5oZWFydDwvdGl0bGU+CiAgPCEtLSBNYWRlIHdpdGggYSBkcmF3aW5nIHByb2dyYW0gLS0+CiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTIgNi40KSI+CiAgICA8cGF0aCBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBkPSJtMCAxNC4xYy04LTUuNS05LjUtOS41LTkuNS0xMi4zYTQuOSA0LjkgMCAwIDEgOS41LTEuOGE0LjkgNC45IDAgMCAxIDkuNSAxLjhjMCAyLjgtMS41IDYuOC05LjUgMTIuM3oiLz4KICA8L2c+Cjwvc3ZnPgo=");
+}
+ .page { padding: 12px 18px; } .tool { width: 88px; height: 88px; } .icon { width: 52px; height: 52px; }
+""", theme = "crystalgui:crystal-light" },
+]
+
+[[picture]]
+name = "uses"
+allows = "reaches past its window's content"
+app = ""
+css = """
+.uses { width: 866px; height: 422px; padding: 14px; flex-direction: row; flex-wrap: wrap; gap: 14px; background: #0e1014; color: white; font-size: 16px; }
+.cell { width: 270px; height: 190px; border-radius: 10px; background: #1b1e25; overflow: hidden; } .i { width: 24px; height: 24px; }
+.player { justify-content: flex-end; background: linear-gradient(#0000 40%, #000c), image("studio:textures/fountain.png") center / cover; } .keys { flex-direction: row; align-items: center; justify-content: center; gap: 26px; padding: 0 0 16px; } .keys .big { width: 34px; height: 34px; }
+.share { align-items: center; justify-content: center; gap: 16px; background: #f5f6f8; color: #1b1e25; } .row { flex-direction: row; gap: 12px; } .round { width: 50px; height: 50px; border-radius: 25px; align-items: center; justify-content: center; background: #e3e7ee; } .q { font-size: 19px; font-weight: bold; }
+.code { flex-direction: row; background: #1f1f1f; } .side { width: 52px; height: 100%; background: #181818; align-items: center; gap: 20px; padding: 16px 0; color: #868686; } .on { color: white; } .lines { padding: 20px 16px; gap: 12px; } .l { height: 7px; border-radius: 3px; background: #3c3c3c; } .cc586c0 { background: #c586c0; } .c4ec9b0 { background: #4ec9b0; } .cdcdcaa { background: #dcdcaa; }
+.phone { background: image("studio:textures/cottage.png") center / cover; justify-content: flex-end; } .tabs { flex-direction: row; height: 62px; background: white; color: #8b93a1; align-items: center; justify-content: space-around; } .tabs .on { color: #0a66ff; }
+.set { justify-content: center; background: #2b2d31; } .line { flex-direction: row; align-items: center; gap: 14px; height: 42px; padding: 0 20px; color: #dbdee1; } .line text { flex-grow: 1; } .line.on { background: #404249; color: white; }
+.friends { justify-content: center; gap: 10px; padding: 0 18px; background: #10231f; } .f { flex-direction: row; align-items: center; gap: 12px; } .f text { flex-grow: 1; } .face { width: 38px; height: 38px; border-radius: 19px; } .a1 { background: image("studio:textures/bridge.png") center / cover; } .a2 { background: image("studio:textures/rotunda.png") center / cover; } .a3 { background: image("studio:textures/moon-gate.png") center / cover; } .g { color: #6fdc8c; } .d { color: #ffffff60; }
+"""
+stage = { class = "uses", children = [{ class = "cell player", children = [{ class = "keys", children = [{ svg = '<svg class="i" viewBox="0 0 24 24"><g fill="none" stroke="currentcolor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 5.5 L9 12 L18 18.5 Z"/><path d="M5.5 5.5 V18.5"/></g></svg>' }, { svg = '<svg class="i big" viewBox="0 0 24 24"><g fill="none" stroke="currentcolor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 5 V19 M15.5 5 V19"/></g></svg>' }, { svg = '<svg class="i" viewBox="0 0 24 24"><g fill="none" stroke="currentcolor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5.5 L15 12 L6 18.5 Z"/><path d="M18.5 5.5 V18.5"/></g></svg>' }] }] }, { class = "cell share", children = [{ kind = "text", class = "q", text = "Share this map" }, { class = "row", children = [{ class = "round", children = [{ svg = '<svg class="i" viewBox="0 0 24 24"><g fill="none" stroke="currentcolor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15 V3.5 M8 7 L12 3.5 L16 7"/><path d="M5 12 V20 H19 V12"/></g></svg>' }] }, { class = "round", children = [{ svg = '<svg class="i" viewBox="0 0 24 24"><g fill="none" stroke="currentcolor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5 H20 V16 H12 L7.5 20 V16 H4 Z"/></g></svg>' }] }, { class = "round", children = [{ svg = '<svg class="i" viewBox="0 0 24 24"><g fill="none" stroke="currentcolor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 V15 M7.5 11 L12 15.5 L16.5 11 M5 20 H19"/></g></svg>' }] }, { class = "round", children = [{ svg = '<svg class="i" viewBox="0 0 24 24"><g fill="none" stroke="currentcolor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 L14.7 9 L21 9.7 L16.3 14 L17.6 20.5 L12 17.2 L6.4 20.5 L7.7 14 L3 9.7 L9.3 9 Z"/></g></svg>' }] }] }] }, { class = "cell code", children = [{ class = "side", children = [{ svg = '<svg class="i on" viewBox="0 0 24 24"><g fill="none" stroke="currentcolor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11 L12 4 L20.5 11 M6 9.5 V20 H18 V9.5"/></g></svg>' }, { svg = '<svg class="i" viewBox="0 0 24 24"><g fill="none" stroke="currentcolor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 L21 21"/></g></svg>' }, { svg = '<svg class="i" viewBox="0 0 24 24"><g fill="none" stroke="currentcolor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 V4 M4 20 H20"/><path d="M8.5 16 V11 M13 16 V7 M17.5 16 V13"/></g></svg>' }, { svg = '<svg class="i" viewBox="0 0 24 24"><g fill="none" stroke="currentcolor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7 H20 M4 17 H20"/><circle cx="9" cy="7" r="2.6"/><circle cx="15" cy="17" r="2.6"/></g></svg>' }] }, { class = "lines", children = [{ class = "l cc586c0", style = { width = "120px" } }, { class = "l ", style = { width = "160px" } }, { class = "l c4ec9b0", style = { width = "90px" } }, { class = "l ", style = { width = "140px" } }, { class = "l cdcdcaa", style = { width = "60px" } }, { class = "l ", style = { width = "110px" } }] }] }, { class = "cell phone", children = [{ class = "tabs", children = [{ svg = '<svg class="i on" viewBox="0 0 24 24"><g fill="none" stroke="currentcolor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11 L12 4 L20.5 11 M6 9.5 V20 H18 V9.5"/></g></svg>' }, { svg = '<svg class="i" viewBox="0 0 24 24"><g fill="none" stroke="currentcolor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 L21 21"/></g></svg>' }, { svg = '<svg class="i" viewBox="0 0 24 24"><g fill="none" stroke="currentcolor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5 C4 15 2.5 11 2.5 8.2 A4.9 4.9 0 0 1 12 6.4 A4.9 4.9 0 0 1 21.5 8.2 C21.5 11 20 15 12 20.5 Z"/></g></svg>' }, { svg = '<svg class="i" viewBox="0 0 24 24"><g fill="none" stroke="currentcolor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20.5 C4 15 8 14 12 14 C16 14 20 15 20 20.5"/></g></svg>' }] }] }, { class = "cell set", children = [{ class = "line on", children = [{ svg = '<svg class="i" viewBox="0 0 24 24"><g fill="none" stroke="currentcolor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16.5 V11 A6 6 0 0 1 18 11 V16.5 L20 18.5 H4 Z"/><path d="M10 21 H14"/></g></svg>' }, { kind = "text", text = "Notifications" }] }, { class = "line", children = [{ svg = '<svg class="i" viewBox="0 0 24 24"><g fill="none" stroke="currentcolor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12 C6 5.5 18 5.5 21.5 12 C18 18.5 6 18.5 2.5 12 Z"/><circle cx="12" cy="12" r="3"/></g></svg>' }, { kind = "text", text = "Display" }] }, { class = "line", children = [{ svg = '<svg class="i" viewBox="0 0 24 24"><g fill="none" stroke="currentcolor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 A13 13 0 0 1 21 9.5 M6 13 A8.5 8.5 0 0 1 18 13 M9 16.5 A4.5 4.5 0 0 1 15 16.5"/><circle cx="12" cy="19.5" r="0.6"/></g></svg>' }, { kind = "text", text = "Network" }] }, { class = "line", children = [{ svg = '<svg class="i" viewBox="0 0 24 24"><g fill="none" stroke="currentcolor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 11 H18.5 V20.5 H5.5 Z"/><path d="M8.5 11 V7.5 A3.5 3.5 0 0 1 15.5 7.5 V11"/></g></svg>' }, { kind = "text", text = "Privacy" }] }] }, { class = "cell friends", children = [{ class = "f", children = [{ class = "face a1" }, { kind = "text", text = "Maple" }, { svg = '<svg class="i g" viewBox="0 0 24 24"><g fill="none" stroke="currentcolor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4.5 L19.5 12 L7 19.5 Z"/></g></svg>' }] }, { class = "f", children = [{ class = "face a2" }, { kind = "text", text = "Juniper" }, { svg = '<svg class="i g" viewBox="0 0 24 24"><g fill="none" stroke="currentcolor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4.5 L19.5 12 L7 19.5 Z"/></g></svg>' }] }, { class = "f", children = [{ class = "face a3" }, { kind = "text", text = "Fern" }, { svg = '<svg class="i d" viewBox="0 0 24 24"><g fill="none" stroke="currentcolor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 5 V19 M15.5 5 V19"/></g></svg>' }] }] }] }
+crop = ".uses"
+window = [20, 20, 900, 480]
+
+[[picture]]
+name = "glass"
+allows = "reaches past its window's content"
+app = ""
+css = ".gl { width: 860px; height: 330px; background: #0e1014; }"
+stage = { children = [{ svg = """
+<svg class="gl" viewBox="0 0 860 330">
+  <defs><clipPath id="half"><rect x="0" y="0" width="24" height="12"/></clipPath></defs>
+  <rect x="16" y="16" width="406" height="298" rx="12" fill="#1d2431"/><rect x="438" y="16" width="406" height="298" rx="12" fill="#1d2431"/>
+  <rect x="86" y="56" width="220" height="220" fill="#0e1014" stroke="#8a6a3c" stroke-width="12"/>
+  <g transform="translate(118 86) scale(6.6)" fill="none" stroke="white" stroke-width="2"><path d="M12 20.5 C4 15 2.5 11 2.5 8.2 A4.9 4.9 0 0 1 12 6.4 A4.9 4.9 0 0 1 21.5 8.2 C21.5 11 20 15 12 20.5 Z"/></g>
+  <path d="M92 62 H190 L92 200 Z" fill="white" fill-opacity="0.13"/><path d="M230 270 L300 172 V212 L258 270 Z" fill="white" fill-opacity="0.1"/>
+  <path d="M250 150 C262 132 290 136 294 152 C300 170 286 176 290 196 C290 206 280 206 280 196 C278 184 262 186 256 174 C250 166 246 160 250 150 Z" fill="#e0245e"/><g transform="translate(300 168) rotate(38)"><path d="M-9 0 C-10 -14 -4 -24 0 -34 C4 -24 10 -14 9 0 Z" fill="#e0245e"/><rect x="-10" y="0" width="20" height="16" fill="#c9d1dc"/><path d="M-8 16 H8 L5 92 A5 5 0 0 1 -5 92 Z" fill="#d9963a"/></g>
+  <g transform="translate(530 76) scale(7.6)"><g clip-path="url(#half)" fill="#e0245e" stroke="#e0245e" stroke-width="2"><path d="M12 20.5 C4 15 2.5 11 2.5 8.2 A4.9 4.9 0 0 1 12 6.4 A4.9 4.9 0 0 1 21.5 8.2 C21.5 11 20 15 12 20.5 Z"/></g><g fill="none" stroke="white" stroke-width="2"><path d="M12 20.5 C4 15 2.5 11 2.5 8.2 A4.9 4.9 0 0 1 12 6.4 A4.9 4.9 0 0 1 21.5 8.2 C21.5 11 20 15 12 20.5 Z"/></g></g><g transform="translate(706 176) rotate(38)"><path d="M-9 0 C-10 -14 -4 -24 0 -34 C4 -24 10 -14 9 0 Z" fill="#e0245e"/><rect x="-10" y="0" width="20" height="16" fill="#c9d1dc"/><path d="M-8 16 H8 L5 92 A5 5 0 0 1 -5 92 Z" fill="#d9963a"/></g>
+</svg>
+""" }] }
+crop = ".gl"
+window = [20, 20, 900, 400]
+
+[[picture]]
+name = "start"
+crop = "window"
+css = """
+/* The notes app */
+
+.page {
+    width: 100%;
+    height: 100%;
+    padding: 0 24px 24px;
+    gap: 12px;
+    background: #1b1e25;
+    color: #e6e9ef;
+}
+
+.toolbar {
+    flex-direction: row;
+    gap: 4px;
+    padding: 8px 0;
+}
+
+.title {
+    font-size: 32px;
+    font-weight: bold;
+}
+
+.tool {
+    width: 48px;
+    height: 48px;
+    border: none;
+    border-radius: 8px;
+    background: none;
+}
+
+.icon {
+    width: 24px;
+    height: 24px;
+}
+
+.save {
+    background: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+CiAgPHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMmY5ZTQ0IiBzdHJva2Utd2lkdGg9IjMiIGQ9Ik00IDQgSDE2IEwyMCA4IFYyMCBINCBaIE04IDQgVjkgSDE1IFY0IE04IDIwIFYxNCBIMTYgVjIwIi8+Cjwvc3ZnPgo=");
+}
+
+.undo {
+    background: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+CiAgPHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZjc2NzA3IiBzdHJva2Utd2lkdGg9IjEiIGQ9Ik04IDUgTDMuNSA5LjUgTDggMTQgTTQgOS41IEgxNCBBNS41IDUuNSAwIDAgMSAxNCAyMC41IEg5Ii8+Cjwvc3ZnPgo=");
+}
+
+.search {
+    background: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KICA8cGF0aCBzdHlsZT0iZmlsbDpub25lOyBzdHJva2U6IzRkYWJmNzsgc3Ryb2tlLXdpZHRoOjI0IiBkPSJNMjI0IDg1IEExMzkgMTM5IDAgMSAwIDIyNCAzNjMgQTEzOSAxMzkgMCAxIDAgMjI0IDg1IE0zMzEgMzMxIEw0NDggNDQ4Ii8+Cjwvc3ZnPgo=");
+}
+
+.settings {
+    background: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+CiAgPHN0eWxlPgogICAgLmxpbmUgeyBmaWxsOiBub25lOyBzdHJva2U6ICM5Nzc1ZmE7IHN0cm9rZS13aWR0aDogMS40OyB9CiAgPC9zdHlsZT4KICA8cGF0aCBjbGFzcz0ibGluZSIgZD0iTTQgNyBINi40IE0xMS42IDcgSDIwIE00IDE3IEgxMi40IE0xNy42IDE3IEgyMCIvPgogIDxjaXJjbGUgY2xhc3M9ImxpbmUiIGN4PSI5IiBjeT0iNyIgcj0iMi42Ii8+CiAgPGNpcmNsZSBjbGFzcz0ibGluZSIgY3g9IjE1IiBjeT0iMTciIHI9IjIuNiIvPgo8L3N2Zz4K");
+}
+
+.toolbar svg { opacity: 0; }
+"""
+
+[[picture]]
+name = "step-1"
+css = """
+/* The notes app */
+
+.page {
+    width: 100%;
+    height: 100%;
+    padding: 0 24px 24px;
+    gap: 12px;
+    background: #1b1e25;
+    color: #e6e9ef;
+}
+
+.toolbar {
+    flex-direction: row;
+    gap: 4px;
+    padding: 8px 0;
+}
+
+.title {
+    font-size: 32px;
+    font-weight: bold;
+}
+
+.tool {
+    width: 48px;
+    height: 48px;
+    border: none;
+    border-radius: 8px;
+    background: none;
+}
+
+.icon {
+    width: 24px;
+    height: 24px;
+}
+
+.save {
+    background: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+CiAgPHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMmY5ZTQ0IiBzdHJva2Utd2lkdGg9IjMiIGQ9Ik00IDQgSDE2IEwyMCA4IFYyMCBINCBaIE04IDQgVjkgSDE1IFY0IE04IDIwIFYxNCBIMTYgVjIwIi8+Cjwvc3ZnPgo=");
+}
+
+.undo {
+    background: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+CiAgPHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZjc2NzA3IiBzdHJva2Utd2lkdGg9IjEiIGQ9Ik04IDUgTDMuNSA5LjUgTDggMTQgTTQgOS41IEgxNCBBNS41IDUuNSAwIDAgMSAxNCAyMC41IEg5Ii8+Cjwvc3ZnPgo=");
+}
+
+.search {
+    background: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KICA8cGF0aCBzdHlsZT0iZmlsbDpub25lOyBzdHJva2U6IzRkYWJmNzsgc3Ryb2tlLXdpZHRoOjI0IiBkPSJNMjI0IDg1IEExMzkgMTM5IDAgMSAwIDIyNCAzNjMgQTEzOSAxMzkgMCAxIDAgMjI0IDg1IE0zMzEgMzMxIEw0NDggNDQ4Ii8+Cjwvc3ZnPgo=");
+}
+
+.settings {
+    background: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+CiAgPHN0eWxlPgogICAgLmxpbmUgeyBmaWxsOiBub25lOyBzdHJva2U6ICM5Nzc1ZmE7IHN0cm9rZS13aWR0aDogMS40OyB9CiAgPC9zdHlsZT4KICA8cGF0aCBjbGFzcz0ibGluZSIgZD0iTTQgNyBINi40IE0xMS42IDcgSDIwIE00IDE3IEgxMi40IE0xNy42IDE3IEgyMCIvPgogIDxjaXJjbGUgY2xhc3M9ImxpbmUiIGN4PSI5IiBjeT0iNyIgcj0iMi42Ii8+CiAgPGNpcmNsZSBjbGFzcz0ibGluZSIgY3g9IjE1IiBjeT0iMTciIHI9IjIuNiIvPgo8L3N2Zz4K");
+}
+
+.heart {
+    background: url("data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4MDAiIGhlaWdodD0iODAwIiB2aWV3Qm94PSIwIDAgMjQgMjQiPgogIDx0aXRsZT5oZWFydDwvdGl0bGU+CiAgPCEtLSBNYWRlIHdpdGggYSBkcmF3aW5nIHByb2dyYW0gLS0+CiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTIgNi40KSI+CiAgICA8cGF0aCBmaWxsPSJub25lIiBzdHJva2U9IiMwMDAwMDAiIHN0cm9rZS13aWR0aD0iMiIgZD0ibTAgMTQuMWMtOC01LjUtOS41LTkuNS05LjUtMTIuM2E0LjkgNC45IDAgMCAxIDkuNS0xLjhhNC45IDQuOSAwIDAgMSA5LjUgMS44YzAgMi44LTEuNSA2LjgtOS41IDEyLjN6Ii8+CiAgPC9nPgo8L3N2Zz4K");
+}
+ .page { padding: 12px 18px; } .tool { width: 88px; height: 88px; } .icon { width: 52px; height: 52px; }
+"""
+stage = { class = "page", children = [{ class = "toolbar", children = [{ kind = "button", class = "tool", children = [{ class = "icon save" }] }, { kind = "button", class = "tool", children = [{ class = "icon undo" }] }, { kind = "button", class = "tool", children = [{ class = "icon search" }] }, { kind = "button", class = "tool", children = [{ class = "icon settings" }] }, { kind = "button", class = "tool", children = [{ class = "icon heart" }] }] }] }
+app = ""
+allows = "reaches past its window's content"
+crop = ".page"
+window = [40, 40, 520, 156]
+
+[[picture]]
+name = "step-3"
+css = """
+/* The notes app */
+
+.page {
+    width: 100%;
+    height: 100%;
+    padding: 0 24px 24px;
+    gap: 12px;
+    background: #1b1e25;
+    color: #e6e9ef;
+}
+
+.toolbar {
+    flex-direction: row;
+    gap: 4px;
+    padding: 8px 0;
+}
+
+.title {
+    font-size: 32px;
+    font-weight: bold;
+}
+
+.tool {
+    width: 48px;
+    height: 48px;
+    border: none;
+    border-radius: 8px;
+    background: none;
+}
+
+.icon {
+    width: 24px;
+    height: 24px;
+}
+
+.save {
+    background: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+CiAgPHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMmY5ZTQ0IiBzdHJva2Utd2lkdGg9IjMiIGQ9Ik00IDQgSDE2IEwyMCA4IFYyMCBINCBaIE04IDQgVjkgSDE1IFY0IE04IDIwIFYxNCBIMTYgVjIwIi8+Cjwvc3ZnPgo=");
+}
+
+.undo {
+    background: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+CiAgPHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZjc2NzA3IiBzdHJva2Utd2lkdGg9IjEiIGQ9Ik04IDUgTDMuNSA5LjUgTDggMTQgTTQgOS41IEgxNCBBNS41IDUuNSAwIDAgMSAxNCAyMC41IEg5Ii8+Cjwvc3ZnPgo=");
+}
+
+.search {
+    background: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KICA8cGF0aCBzdHlsZT0iZmlsbDpub25lOyBzdHJva2U6IzRkYWJmNzsgc3Ryb2tlLXdpZHRoOjI0IiBkPSJNMjI0IDg1IEExMzkgMTM5IDAgMSAwIDIyNCAzNjMgQTEzOSAxMzkgMCAxIDAgMjI0IDg1IE0zMzEgMzMxIEw0NDggNDQ4Ii8+Cjwvc3ZnPgo=");
+}
+
+.settings {
+    background: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+CiAgPHN0eWxlPgogICAgLmxpbmUgeyBmaWxsOiBub25lOyBzdHJva2U6ICM5Nzc1ZmE7IHN0cm9rZS13aWR0aDogMS40OyB9CiAgPC9zdHlsZT4KICA8cGF0aCBjbGFzcz0ibGluZSIgZD0iTTQgNyBINi40IE0xMS42IDcgSDIwIE00IDE3IEgxMi40IE0xNy42IDE3IEgyMCIvPgogIDxjaXJjbGUgY2xhc3M9ImxpbmUiIGN4PSI5IiBjeT0iNyIgcj0iMi42Ii8+CiAgPGNpcmNsZSBjbGFzcz0ibGluZSIgY3g9IjE1IiBjeT0iMTciIHI9IjIuNiIvPgo8L3N2Zz4K");
+}
+
+.heart {
+    background: url("data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4MDAiIGhlaWdodD0iODAwIiB2aWV3Qm94PSIwIDAgMjQgMjQiPgogIDx0aXRsZT5oZWFydDwvdGl0bGU+CiAgPCEtLSBNYWRlIHdpdGggYSBkcmF3aW5nIHByb2dyYW0gLS0+CiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTIgNi40KSI+CiAgICA8cGF0aCBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBkPSJtMCAxNC4xYy04LTUuNS05LjUtOS41LTkuNS0xMi4zYTQuOSA0LjkgMCAwIDEgOS41LTEuOGE0LjkgNC45IDAgMCAxIDkuNSAxLjhjMCAyLjgtMS41IDYuOC05LjUgMTIuM3oiLz4KICA8L2c+Cjwvc3ZnPgo=");
+}
+ .page { padding: 12px 18px; } .tool { width: 88px; height: 88px; } .icon { width: 52px; height: 52px; }
+"""
+stage = { class = "page", children = [{ class = "toolbar", children = [{ kind = "button", class = "tool", children = [{ class = "icon save" }] }, { kind = "button", class = "tool", children = [{ class = "icon undo" }] }, { kind = "button", class = "tool", children = [{ class = "icon search" }] }, { kind = "button", class = "tool", children = [{ class = "icon settings" }] }, { kind = "button", class = "tool", children = [{ class = "icon heart" }] }] }] }
+app = ""
+allows = "reaches past its window's content"
+crop = ".page"
+window = [40, 40, 520, 156]
+
+[[picture]]
+name = "step-4"
+css = """
+/* The notes app */
+
+.page {
+    width: 100%;
+    height: 100%;
+    padding: 0 24px 24px;
+    gap: 12px;
+    background: #1b1e25;
+    color: #e6e9ef;
+}
+
+.toolbar {
+    flex-direction: row;
+    gap: 4px;
+    padding: 8px 0;
+}
+
+.title {
+    font-size: 32px;
+    font-weight: bold;
+}
+
+.tool {
+    width: 48px;
+    height: 48px;
+    border: none;
+    border-radius: 8px;
+    background: none;
+    color: #e6e9ef;
+}
+
+.icon {
+    width: 24px;
+    height: 24px;
+}
+
+.save {
+    background: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+CiAgPHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMmY5ZTQ0IiBzdHJva2Utd2lkdGg9IjMiIGQ9Ik00IDQgSDE2IEwyMCA4IFYyMCBINCBaIE04IDQgVjkgSDE1IFY0IE04IDIwIFYxNCBIMTYgVjIwIi8+Cjwvc3ZnPgo=");
+}
+
+.undo {
+    background: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+CiAgPHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZjc2NzA3IiBzdHJva2Utd2lkdGg9IjEiIGQ9Ik04IDUgTDMuNSA5LjUgTDggMTQgTTQgOS41IEgxNCBBNS41IDUuNSAwIDAgMSAxNCAyMC41IEg5Ii8+Cjwvc3ZnPgo=");
+}
+
+.search {
+    background: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KICA8cGF0aCBzdHlsZT0iZmlsbDpub25lOyBzdHJva2U6IzRkYWJmNzsgc3Ryb2tlLXdpZHRoOjI0IiBkPSJNMjI0IDg1IEExMzkgMTM5IDAgMSAwIDIyNCAzNjMgQTEzOSAxMzkgMCAxIDAgMjI0IDg1IE0zMzEgMzMxIEw0NDggNDQ4Ii8+Cjwvc3ZnPgo=");
+}
+
+.settings {
+    background: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+CiAgPHN0eWxlPgogICAgLmxpbmUgeyBmaWxsOiBub25lOyBzdHJva2U6ICM5Nzc1ZmE7IHN0cm9rZS13aWR0aDogMS40OyB9CiAgPC9zdHlsZT4KICA8cGF0aCBjbGFzcz0ibGluZSIgZD0iTTQgNyBINi40IE0xMS42IDcgSDIwIE00IDE3IEgxMi40IE0xNy42IDE3IEgyMCIvPgogIDxjaXJjbGUgY2xhc3M9ImxpbmUiIGN4PSI5IiBjeT0iNyIgcj0iMi42Ii8+CiAgPGNpcmNsZSBjbGFzcz0ibGluZSIgY3g9IjE1IiBjeT0iMTciIHI9IjIuNiIvPgo8L3N2Zz4K");
+}
+
+.heart {
+    overlay: url("data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4MDAiIGhlaWdodD0iODAwIiB2aWV3Qm94PSIwIDAgMjQgMjQiPgogIDx0aXRsZT5oZWFydDwvdGl0bGU+CiAgPCEtLSBNYWRlIHdpdGggYSBkcmF3aW5nIHByb2dyYW0gLS0+CiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTIgNi40KSI+CiAgICA8cGF0aCBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBkPSJtMCAxNC4xYy04LTUuNS05LjUtOS41LTkuNS0xMi4zYTQuOSA0LjkgMCAwIDEgOS41LTEuOGE0LjkgNC45IDAgMCAxIDkuNSAxLjhjMCAyLjgtMS41IDYuOC05LjUgMTIuM3oiLz4KICA8L2c+Cjwvc3ZnPgo=");
+}
+
+.tool:hover {
+    background: #ffffff1f;
+    color: #ffd257;
+}
+ .page { padding: 12px 18px; } .tool { width: 88px; height: 88px; } .icon { width: 52px; height: 52px; }
+"""
+stage = { class = "page", children = [{ class = "toolbar", children = [{ kind = "button", class = "tool", children = [{ class = "icon save" }] }, { kind = "button", class = "tool", children = [{ class = "icon undo" }] }, { kind = "button", class = "tool", children = [{ class = "icon search" }] }, { kind = "button", class = "tool", children = [{ class = "icon settings" }] }, { kind = "button", class = "tool", children = [{ class = "icon heart" }] }] }] }
+app = ""
+allows = "reaches past its window's content"
+crop = ".page"
+window = [40, 40, 520, 156]
+cursor = true
+clip = { seconds = 4.6, fps = 30, start = [["point", "window", 8, 146]], later = [[0.2, ["glide", ".tool:nth-child(1)", 44, 60, 0.45]], [0.8999999999999999, ["glide", ".tool:nth-child(2)", 44, 60, 0.45]], [1.5999999999999999, ["glide", ".tool:nth-child(3)", 44, 60, 0.45]], [2.3, ["glide", ".tool:nth-child(4)", 44, 60, 0.45]], [3.0, ["glide", ".tool:nth-child(5)", 44, 60, 0.45]], [4.0, ["glide", "window", 8, 146, 0.5]]] }
+
+[[picture]]
+name = "step-5"
+css = """
+/* The notes app */
+
+.page {
+    width: 100%;
+    height: 100%;
+    padding: 0 24px 24px;
+    gap: 12px;
+    background: #1b1e25;
+    color: #e6e9ef;
+}
+
+.toolbar {
+    flex-direction: row;
+    gap: 4px;
+    padding: 8px 0;
+}
+
+.title {
+    font-size: 32px;
+    font-weight: bold;
+}
+
+.tool {
+    width: 48px;
+    height: 48px;
+    border: none;
+    border-radius: 8px;
+    background: none;
+    color: #e6e9ef;
+}
+
+.icon {
+    width: 24px;
+    height: 24px;
+}
+
+.save {
+    overlay: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+CiAgPHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMyIgZD0iTTQgNCBIMTYgTDIwIDggVjIwIEg0IFogTTggNCBWOSBIMTUgVjQgTTggMjAgVjE0IEgxNiBWMjAiLz4KPC9zdmc+Cg==");
+}
+
+.undo {
+    overlay: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+CiAgPHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMSIgZD0iTTggNSBMMy41IDkuNSBMOCAxNCBNNCA5LjUgSDE0IEE1LjUgNS41IDAgMCAxIDE0IDIwLjUgSDkiLz4KPC9zdmc+Cg==");
+}
+
+.search {
+    overlay: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KICA8cGF0aCBzdHlsZT0iZmlsbDpub25lOyBzdHJva2U6Y3VycmVudENvbG9yOyBzdHJva2Utd2lkdGg6MjQiIGQ9Ik0yMjQgODUgQTEzOSAxMzkgMCAxIDAgMjI0IDM2MyBBMTM5IDEzOSAwIDEgMCAyMjQgODUgTTMzMSAzMzEgTDQ0OCA0NDgiLz4KPC9zdmc+Cg==");
+}
+
+.settings {
+    overlay: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+CiAgPHN0eWxlPgogICAgLmxpbmUgeyBmaWxsOiBub25lOyBzdHJva2U6IGN1cnJlbnRDb2xvcjsgc3Ryb2tlLXdpZHRoOiAxLjQ7IH0KICA8L3N0eWxlPgogIDxwYXRoIGNsYXNzPSJsaW5lIiBkPSJNNCA3IEg2LjQgTTExLjYgNyBIMjAgTTQgMTcgSDEyLjQgTTE3LjYgMTcgSDIwIi8+CiAgPGNpcmNsZSBjbGFzcz0ibGluZSIgY3g9IjkiIGN5PSI3IiByPSIyLjYiLz4KICA8Y2lyY2xlIGNsYXNzPSJsaW5lIiBjeD0iMTUiIGN5PSIxNyIgcj0iMi42Ii8+Cjwvc3ZnPgo=");
+}
+
+.heart {
+    overlay: url("data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4MDAiIGhlaWdodD0iODAwIiB2aWV3Qm94PSIwIDAgMjQgMjQiPgogIDx0aXRsZT5oZWFydDwvdGl0bGU+CiAgPCEtLSBNYWRlIHdpdGggYSBkcmF3aW5nIHByb2dyYW0gLS0+CiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTIgNi40KSI+CiAgICA8cGF0aCBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBkPSJtMCAxNC4xYy04LTUuNS05LjUtOS41LTkuNS0xMi4zYTQuOSA0LjkgMCAwIDEgOS41LTEuOGE0LjkgNC45IDAgMCAxIDkuNSAxLjhjMCAyLjgtMS41IDYuOC05LjUgMTIuM3oiLz4KICA8L2c+Cjwvc3ZnPgo=");
+}
+
+.tool:hover {
+    background: #ffffff1f;
+    color: #ffd257;
+}
+ .page { padding: 12px 18px; } .tool { width: 88px; height: 88px; } .icon { width: 52px; height: 52px; }
+"""
+stage = { class = "page", children = [{ class = "toolbar", children = [{ kind = "button", class = "tool", children = [{ class = "icon save" }] }, { kind = "button", class = "tool", children = [{ class = "icon undo" }] }, { kind = "button", class = "tool", children = [{ class = "icon search" }] }, { kind = "button", class = "tool", children = [{ class = "icon settings" }] }, { kind = "button", class = "tool", children = [{ class = "icon heart" }] }] }] }
+app = ""
+allows = "reaches past its window's content"
+crop = ".page"
+window = [40, 40, 520, 156]
+
+[[picture]]
+name = "step-6"
+css = """
+/* The notes app */
+
+.page {
+    width: 100%;
+    height: 100%;
+    padding: 0 24px 24px;
+    gap: 12px;
+    background: #1b1e25;
+    color: #e6e9ef;
+}
+
+.toolbar {
+    flex-direction: row;
+    gap: 4px;
+    padding: 8px 0;
+}
+
+.title {
+    font-size: 32px;
+    font-weight: bold;
+}
+
+.tool {
+    width: 48px;
+    height: 48px;
+    border: none;
+    border-radius: 8px;
+    background: none;
+    color: #e6e9ef;
+}
+
+.icon {
+    width: 24px;
+    height: 24px;
+}
+
+.save {
+    overlay: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+CiAgPHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMiIgZD0iTTQgNCBIMTYgTDIwIDggVjIwIEg0IFogTTggNCBWOSBIMTUgVjQgTTggMjAgVjE0IEgxNiBWMjAiLz4KPC9zdmc+Cg==");
+}
+
+.undo {
+    overlay: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+CiAgPHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMiIgZD0iTTggNSBMMy41IDkuNSBMOCAxNCBNNCA5LjUgSDE0IEE1LjUgNS41IDAgMCAxIDE0IDIwLjUgSDkiLz4KPC9zdmc+Cg==");
+}
+
+.search {
+    overlay: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KICA8cGF0aCBzdHlsZT0iZmlsbDpub25lOyBzdHJva2U6Y3VycmVudENvbG9yOyBzdHJva2Utd2lkdGg6NDMiIGQ9Ik0yMjQgODUgQTEzOSAxMzkgMCAxIDAgMjI0IDM2MyBBMTM5IDEzOSAwIDEgMCAyMjQgODUgTTMzMSAzMzEgTDQ0OCA0NDgiLz4KPC9zdmc+Cg==");
+}
+
+.settings {
+    overlay: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+CiAgPHN0eWxlPgogICAgLmxpbmUgeyBmaWxsOiBub25lOyBzdHJva2U6IGN1cnJlbnRDb2xvcjsgc3Ryb2tlLXdpZHRoOiAyOyB9CiAgPC9zdHlsZT4KICA8cGF0aCBjbGFzcz0ibGluZSIgZD0iTTQgNyBINi40IE0xMS42IDcgSDIwIE00IDE3IEgxMi40IE0xNy42IDE3IEgyMCIvPgogIDxjaXJjbGUgY2xhc3M9ImxpbmUiIGN4PSI5IiBjeT0iNyIgcj0iMi42Ii8+CiAgPGNpcmNsZSBjbGFzcz0ibGluZSIgY3g9IjE1IiBjeT0iMTciIHI9IjIuNiIvPgo8L3N2Zz4K");
+}
+
+.heart {
+    overlay: url("data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4MDAiIGhlaWdodD0iODAwIiB2aWV3Qm94PSIwIDAgMjQgMjQiPgogIDx0aXRsZT5oZWFydDwvdGl0bGU+CiAgPCEtLSBNYWRlIHdpdGggYSBkcmF3aW5nIHByb2dyYW0gLS0+CiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTIgNi40KSI+CiAgICA8cGF0aCBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBkPSJtMCAxNC4xYy04LTUuNS05LjUtOS41LTkuNS0xMi4zYTQuOSA0LjkgMCAwIDEgOS41LTEuOGE0LjkgNC45IDAgMCAxIDkuNSAxLjhjMCAyLjgtMS41IDYuOC05LjUgMTIuM3oiLz4KICA8L2c+Cjwvc3ZnPgo=");
+}
+
+.tool:hover {
+    background: #ffffff1f;
+    color: #ffd257;
+}
+ .page { padding: 12px 18px; } .tool { width: 88px; height: 88px; } .icon { width: 52px; height: 52px; }
+"""
+stage = { class = "page", children = [{ class = "toolbar", children = [{ kind = "button", class = "tool", children = [{ class = "icon save" }] }, { kind = "button", class = "tool", children = [{ class = "icon undo" }] }, { kind = "button", class = "tool", children = [{ class = "icon search" }] }, { kind = "button", class = "tool", children = [{ class = "icon settings" }] }, { kind = "button", class = "tool", children = [{ class = "icon heart" }] }] }] }
+app = ""
+allows = "reaches past its window's content"
+crop = ".page"
+window = [40, 40, 520, 156]
+
+[[picture]]
+name = "step-7"
+columns = 2
+label_size = 22
+crop = "window"
+css = """
+/* The notes app */
+
+.page {
+    width: 100%;
+    height: 100%;
+    padding: 0 24px 24px;
+    gap: 12px;
+    background: var(--surface-panel);
+    color: var(--fg);
+}
+
+.toolbar {
+    flex-direction: row;
+    gap: 4px;
+    padding: 8px 0;
+}
+
+.title {
+    font-size: 32px;
+    font-weight: bold;
+}
+
+.tool {
+    width: 48px;
+    height: 48px;
+    border: none;
+    border-radius: 8px;
+    background: none;
+    color: var(--fg);
+}
+
+.icon {
+    width: 24px;
+    height: 24px;
+}
+
+.save {
+    overlay: url("wolfquest:textures/gui/save.svg");
+}
+
+.undo {
+    overlay: url("wolfquest:textures/gui/undo.svg");
+}
+
+.search {
+    overlay: url("wolfquest:textures/gui/search.svg");
+}
+
+.settings {
+    overlay: url("wolfquest:textures/gui/settings.svg");
+}
+
+.tool:hover {
+    background: #ffffff1f;
+    color: var(--accent);
+}
+
+.liked .icon {
+    color: #ff4d6d;
+}
+
+.liked path {
+    fill: #ff4d6d;
+}
+"""
+panel = [
+    { label = "Light theme not ticked" },
+    { label = "Light theme ticked", do = [["click", "checkbox"], ["away", ""]] },
+]
+
+[[picture]]
+name = "step-8"
+css = """
+/* The notes app */
+
+.page {
+    width: 100%;
+    height: 100%;
+    padding: 0 24px 24px;
+    gap: 12px;
+    background: var(--surface-panel);
+    color: var(--fg);
+}
+
+.toolbar {
+    flex-direction: row;
+    gap: 4px;
+    padding: 8px 0;
+}
+
+.title {
+    font-size: 32px;
+    font-weight: bold;
+}
+
+.tool {
+    width: 48px;
+    height: 48px;
+    border: none;
+    border-radius: 8px;
+    background: none;
+    color: var(--fg);
+}
+
+.icon {
+    width: 24px;
+    height: 24px;
+}
+
+.save {
+    overlay: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+CiAgPHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMiIgZD0iTTQgNCBIMTYgTDIwIDggVjIwIEg0IFogTTggNCBWOSBIMTUgVjQgTTggMjAgVjE0IEgxNiBWMjAiLz4KPC9zdmc+Cg==");
+}
+
+.undo {
+    overlay: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+CiAgPHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMiIgZD0iTTggNSBMMy41IDkuNSBMOCAxNCBNNCA5LjUgSDE0IEE1LjUgNS41IDAgMCAxIDE0IDIwLjUgSDkiLz4KPC9zdmc+Cg==");
+}
+
+.search {
+    overlay: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KICA8cGF0aCBzdHlsZT0iZmlsbDpub25lOyBzdHJva2U6Y3VycmVudENvbG9yOyBzdHJva2Utd2lkdGg6NDMiIGQ9Ik0yMjQgODUgQTEzOSAxMzkgMCAxIDAgMjI0IDM2MyBBMTM5IDEzOSAwIDEgMCAyMjQgODUgTTMzMSAzMzEgTDQ0OCA0NDgiLz4KPC9zdmc+Cg==");
+}
+
+.settings {
+    overlay: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+CiAgPHN0eWxlPgogICAgLmxpbmUgeyBmaWxsOiBub25lOyBzdHJva2U6IGN1cnJlbnRDb2xvcjsgc3Ryb2tlLXdpZHRoOiAyOyB9CiAgPC9zdHlsZT4KICA8cGF0aCBjbGFzcz0ibGluZSIgZD0iTTQgNyBINi40IE0xMS42IDcgSDIwIE00IDE3IEgxMi40IE0xNy42IDE3IEgyMCIvPgogIDxjaXJjbGUgY2xhc3M9ImxpbmUiIGN4PSI5IiBjeT0iNyIgcj0iMi42Ii8+CiAgPGNpcmNsZSBjbGFzcz0ibGluZSIgY3g9IjE1IiBjeT0iMTciIHI9IjIuNiIvPgo8L3N2Zz4K");
+}
+
+.tool:hover {
+    background: #ffffff1f;
+    color: var(--accent);
+}
+
+.liked .icon {
+    color: #ff4d6d;
+}
+
+.liked path {
+    fill: #ff4d6d;
+}
+ .page { padding: 12px 18px; } .tool { width: 88px; height: 88px; } .icon { width: 52px; height: 52px; }
+"""
+stage = { class = "page", children = [{ class = "toolbar", children = [{ kind = "button", class = "tool", children = [{ class = "icon save" }] }, { kind = "button", class = "tool", children = [{ class = "icon undo" }] }, { kind = "button", class = "tool", children = [{ class = "icon search" }] }, { kind = "button", class = "tool", children = [{ class = "icon settings" }] }, { kind = "button", class = "tool", children = [{ svg = """
+<svg class="icon" width="800" height="800" viewBox="0 0 24 24">
+  <title>heart</title>
+  <!-- Made with a drawing program -->
+  <g transform="translate(12 6.4)">
+    <path fill="none" stroke="currentColor" stroke-width="2" d="m0 14.1c-8-5.5-9.5-9.5-9.5-12.3a4.9 4.9 0 0 1 9.5-1.8a4.9 4.9 0 0 1 9.5 1.8c0 2.8-1.5 6.8-9.5 12.3z"/>
+  </g>
+</svg>
+""" }] }] }] }
+app = ""
+allows = "reaches past its window's content"
+crop = ".page"
+window = [40, 40, 520, 156]
+cursor = true
+clip = { seconds = 4.2, fps = 30, start = [["point", "window", 8, 146]], later = [[0.2, ["glide", ".tool:nth-child(5)", 44, 60, 0.5]], [1.0, ["click", ".tool:nth-child(5)", 44, 60]], [2.3, ["click", ".tool:nth-child(5)", 44, 60]], [3.3, ["glide", "window", 8, 146, 0.5]]] }
+
+[[picture]]
+name = "tiny"
+columns = 3
+label_size = 20
+app = ""
+crop = ".t"
+scale = 1
+zoom = 5
+window = [40, 40, 260, 220]
+css = ".t { width: 48px; height: 48px; align-items: center; justify-content: center; background: #1b1e25; color: #e6e9ef; } "
+panel = [
+    { label = "48px", rules = ".i { width: 48px; height: 48px; }", stage = { class = "t", children = [{ svg = '<svg class="i" viewBox="0 0 24 24"><g fill="none" stroke="currentcolor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6.5 V12 L15.5 14"/></g><g class="ticks" stroke="currentcolor" stroke-width="1"><path d="M12.0 4.8 L12.0 3.4"/><path d="M15.6 5.8 L16.3 4.6"/><path d="M18.2 8.4 L19.4 7.7"/><path d="M19.2 12.0 L20.6 12.0"/><path d="M18.2 15.6 L19.4 16.3"/><path d="M15.6 18.2 L16.3 19.4"/><path d="M12.0 19.2 L12.0 20.6"/><path d="M8.4 18.2 L7.7 19.4"/><path d="M5.8 15.6 L4.6 16.3"/><path d="M4.8 12.0 L3.4 12.0"/><path d="M5.8 8.4 L4.6 7.7"/><path d="M8.4 5.8 L7.7 4.6"/></g></svg>' }] } },
+    { label = "16px", rules = ".i { width: 16px; height: 16px; }", stage = { class = "t", children = [{ svg = '<svg class="i" viewBox="0 0 24 24"><g fill="none" stroke="currentcolor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6.5 V12 L15.5 14"/></g><g class="ticks" stroke="currentcolor" stroke-width="1"><path d="M12.0 4.8 L12.0 3.4"/><path d="M15.6 5.8 L16.3 4.6"/><path d="M18.2 8.4 L19.4 7.7"/><path d="M19.2 12.0 L20.6 12.0"/><path d="M18.2 15.6 L19.4 16.3"/><path d="M15.6 18.2 L16.3 19.4"/><path d="M12.0 19.2 L12.0 20.6"/><path d="M8.4 18.2 L7.7 19.4"/><path d="M5.8 15.6 L4.6 16.3"/><path d="M4.8 12.0 L3.4 12.0"/><path d="M5.8 8.4 L4.6 7.7"/><path d="M8.4 5.8 L7.7 4.6"/></g></svg>' }] } },
+    { label = "16px, no ticks", rules = ".i { width: 16px; height: 16px; } .ticks { display: none; }", stage = { class = "t", children = [{ svg = '<svg class="i" viewBox="0 0 24 24"><g fill="none" stroke="currentcolor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6.5 V12 L15.5 14"/></g><g class="ticks" stroke="currentcolor" stroke-width="1"><path d="M12.0 4.8 L12.0 3.4"/><path d="M15.6 5.8 L16.3 4.6"/><path d="M18.2 8.4 L19.4 7.7"/><path d="M19.2 12.0 L20.6 12.0"/><path d="M18.2 15.6 L19.4 16.3"/><path d="M15.6 18.2 L16.3 19.4"/><path d="M12.0 19.2 L12.0 20.6"/><path d="M8.4 18.2 L7.7 19.4"/><path d="M5.8 15.6 L4.6 16.3"/><path d="M4.8 12.0 L3.4 12.0"/><path d="M5.8 8.4 L4.6 7.7"/><path d="M8.4 5.8 L7.7 4.6"/></g></svg>' }] } },
+]
