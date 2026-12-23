@@ -11,7 +11,7 @@
     width: 360px;
 }
 
-.rope {
+#rope {
     fill: none;
     stroke: #6b5a45;
     stroke-width: 3px;

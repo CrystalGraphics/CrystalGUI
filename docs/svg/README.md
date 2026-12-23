@@ -97,6 +97,9 @@ lets it grow while the potion brews. It works for a skill that recharges too, or
 
 ## Look something up
 
+**Know what you want, and only forgot how it's written?** The [cheat sheet](reference/cheat-sheet.md) has the same shape, colour, move or
+animation in the file, in CSS and in Java, side by side.
+
 Once you know your way round, these pages have every shape, every property and every value:
 
 <table>
@@ -122,6 +125,6 @@ Once you know your way round, these pages have every shape, every property and e
 </tr>
 <tr>
 <td width="50%" valign="top"><b><a href="reference/java.md">Java</a></b><br>Build a drawing from your game's own numbers, such as a chart or a compass.<br><br><a href="reference/java.md"><img src="../../images/svg/reference/java/prices.webp" alt="A chart from the Java page"></a></td>
-<td></td>
+<td width="50%" valign="top"><b><a href="reference/performance.md">Performance</a></b><br>What makes a drawing slow, measured, and how to keep yours fast.<br><br><a href="reference/performance.md"><img src="../../images/svg/reference/performance/costs.webp" alt="A picture from the performance page"></a></td>
 </tr>
 </table>

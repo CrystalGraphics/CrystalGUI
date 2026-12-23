@@ -52,8 +52,9 @@ less.
 animations start again. This is only for you, while you're making your mod:
 
 - **Shapes that your Java appended to the drawing stay,** in front of the file's.
-- **A shape you got from `find(...)` is the old one,** so changing it does nothing until you open the page again. `onClick("liquid", …)`
-  goes by the id, so it carries on working.
+- **A shape you kept in a field is the old one,** so changing it does nothing. Ask for it by its id each time instead, as
+  [Change a shape that's on the page](#change-a-shape-that-is-on-the-page) does. `onClick("liquid", …)` goes by the id too, so it carries on working.
+- **What your Java had changed on the file's shapes is gone.** `lantern.onReload(() -> …)` runs after each save, so do it again there.
 - **If the file has a mistake in it,** the drawing stays as it was, and the log says which line is wrong.
 
 ---
@@ -76,12 +77,12 @@ public class PotionPage extends UIElement {
                 + "</svg>");
         append(potion);
 
-        potion.find("liquid").addClass("bubbling");
+        potion.shape("liquid").addClass("bubbling");
     }
 }
 ```
 
-`find("liquid")` gives you the shape with that `id`, so you can change it later. If the text isn't an SVG, `parse` gives you
+`shape("liquid")` gives you the shape with that `id`, so you can change it. If the text isn't an SVG, `parse` gives you
 `null`, and the log says what's wrong with it.
 
 ---
@@ -133,7 +134,7 @@ The classes are in `com.crystalgraphics.svg.element`, unless the table says othe
 
 | In an SVG | In Java |
 |---|---|
-| [path](shapes.md) | `SvgShape.path("M10 10 L50 50")` |
+| [path](shapes.md) | `SvgShape.path("M10 10 L50 50")`, or `SvgShape.path(p -> p.move(10, 10).line(50, 50))` |
 | [circle](shapes.md) | `SvgShape.circle(cx, cy, r)` |
 | [ellipse](shapes.md) | `SvgShape.ellipse(cx, cy, rx, ry)` |
 | [rect](shapes.md) | `SvgShape.rect(x, y, width, height)`, and `.corners(rx, ry)` for round corners |
@@ -300,9 +301,11 @@ The needle glides because of its [transition](../../css/reference/motion/transit
 ### Change a shape's numbers
 
 Each number has a method to read it and one to set it, such as `circle.r()` and `circle.r(20)`. `d(...)` gives a path a whole
-new outline, which is how the chart at the top of the page works:
+new outline. There's a method for each letter that you'd write in the file, such as `move` for `M` and `line` for `L`, and
+[d](shapes.md#d) lists them all. That's how the chart at the top of the page works:
 
 ```java
+import com.crystalgraphics.svg.element.SvgPathBuilder;
 import com.crystalgraphics.svg.element.SvgShape;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.control.Button;
@@ -335,12 +338,16 @@ public final class PricesPage extends UIElement {
     }
 
     private void draw() {
-        StringBuilder points = new StringBuilder();
-        for (int day = 0; day < prices.length; day++) {
-            points.append(day == 0 ? "M" : " L").append(day * 40).append(' ').append(150 - prices[day] * 3);
+        line.d(this::plot);
+        area.d(p -> plot(p).line(360, 160).line(0, 160).close());                 // the same line, closed at the bottom
+    }
+
+    private SvgPathBuilder plot(SvgPathBuilder p) {
+        p.move(0, 150 - prices[0] * 3);
+        for (int day = 1; day < prices.length; day++) {
+            p.line(day * 40, 150 - prices[day] * 3);
         }
-        line.d(points.toString());
-        area.d(points + " L360 160 L0 160 Z");                                    // the same line, closed at the bottom
+        return p;
     }
 }
 ```
@@ -378,10 +385,38 @@ one to its new place. [d](shapes.md#change-one-shape-into-another) says when tha
 
 ---
 
+<a id="change-a-shape-that-is-on-the-page"></a>
+### Change a shape that's on the page
+
+Ask for a shape by its `id` whenever you need it. This makes a health bar's red part as wide as the player's health:
+
+```java
+health.shape("fill").width(hearts * 10);
+health.text("number").content(hearts + " / 10");
+```
+
+| Write | You get |
+|---|---|
+| `drawing.shape("fill")` | a circle, a rectangle, a path or another shape |
+| `drawing.text("number")` | a `text` or a `tspan`. `content(...)` changes its words |
+| `drawing.animation("glow")` | an [animation](animation.md#start-it-from-java-and-hear-it-end) |
+| `drawing.find("wood")` | whatever has that id, such as a `g` or a `use`. It's `null` if nothing has it |
+
+- **If the id is spelled wrong,** the log says `shape("fil"): nothing in the drawing has that id`. <!-- wrong --> The rest of your page
+  carries on, and nothing in the drawing changes.
+- **A rule in your stylesheet wins over a number you set here.** If a shape won't change, look for a rule that sets the same one.
+- **`moveTo(x, y)`, `turn(degrees)` and `resize(times)`** work on every shape and group.
+  [The transform attribute](elements.md#the-transform-attribute) shows them.
+
+---
+
 ### Add and remove shapes
 
-`picture.append(light)` and `picture.remove(light)` work at any time. `remove` finds the shape even if it's in a group. To put a
-shape *into* a group, use the group's own `append(...)`.
+| Write | What it does |
+|---|---|
+| `drawing.append(light)` | adds it to the drawing, in front of what's there |
+| `drawing.append("sky", light)` | adds it to the `g`, `mask` or `defs` whose id is `sky` |
+| `drawing.remove(light)`, `drawing.remove("moon")` | takes it out, wherever it is |
 
 ---
 
@@ -393,24 +428,117 @@ shape *into* a group, use the group's own `append(...)`.
 
 ---
 
+### Show another file
+
+`lantern.src("mymod:textures/gui/lantern-lit.svg")` shows a different file in the same element. It's the same as saving the file: the old
+file's shapes go, and the ones that your Java appended stay.
+
+---
+
 ### Play an animation
 
-`element(shape)` gives you the element that stands for a shape, with everything that elements have, such as its events and
-[animate(...)](../../css/reference/motion/animations-from-java.md). The drawing also has a clock for its
-[own animations](animation.md): `pauseAnimations()` stops it, `unpauseAnimations()` starts it again, and
-`setCurrentTime(1.5f)` moves it to a second and a half.
+`drawing.play("open")` starts the animation whose id is `open`.
+[Start it from Java, and hear it end](animation.md#start-it-from-java-and-hear-it-end) has the rest.
+
+For one that your Java describes, `element(shape)` gives you the element that stands for a shape, with
+[animate(...)](../../css/reference/motion/animations-from-java.md) and everything else that elements have.
+
+---
+
+<a id="show-a-part-of-a-drawing"></a>
+## Show a part of a drawing
+
+`zoomTo("wood")` moves in until that shape or group fills the element, and `showAll()` goes back. This map has a button for each,
+and players can also use the mouse wheel, and drag the map about:
+
+<p><img src="../../../images/svg/reference/java/atlas.webp" alt="A window called Island map, with a wood and some hills on blue water. The pointer presses The wood and the map glides in until the wood fills it, then The hills, then Everything" width="640"></p>
+
+```java
+import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.widget.control.Button;
+import com.crystalgui.widget.svg.SvgElement;
+
+public final class AtlasPage extends UIElement {
+
+    public AtlasPage() {
+        addClass("atlas-page");
+
+        SvgElement map = SvgElement.parse(
+                "<svg class=\"map\" viewBox=\"0 0 240 120\">"
+                + "<g id=\"wood\"><path fill=\"#3f7a5a\" d=\"M20 40 L60 18 L108 28 L112 80 L60 104 L22 78 Z\"/>"
+                + "<path fill=\"#2c5a41\" d=\"M50 74 L62 44 L74 74 Z M72 82 L82 58 L92 82 Z M36 66 L44 46 L52 66 Z\"/></g>"
+                + "<g id=\"hills\"><path fill=\"#9a7b4f\" d=\"M136 34 L186 20 L222 48 L212 88 L160 106 L132 78 Z\"/>"
+                + "<path fill=\"#c9a66b\" d=\"M148 82 Q164 44 180 82 Z M172 76 Q190 34 206 76 Z\"/></g>"
+                + "</svg>");
+        map.playersCanZoom(true);                              // the wheel and dragging
+
+        append(map, buttons(map));
+    }
+
+    private static UIElement buttons(SvgElement map) {
+        Button wood = new Button("The wood");
+        wood.onPressed.connect(() -> map.zoomTo("wood"));
+        Button hills = new Button("The hills");
+        hills.onPressed.connect(() -> map.zoomTo("hills"));
+        Button all = new Button("Everything");
+        all.onPressed.connect(() -> map.showAll());
+
+        UIElement row = new UIElement();
+        row.addClass("buttons");
+        row.append(wood, hills, all);
+        return row;
+    }
+}
+```
+
+<details>
+<summary>The CSS in this picture</summary>
+
+```css
+.atlas-page {
+    width: 100%;
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    background: #14202e;
+}
+
+.map {
+    width: 360px;
+    background: #1d3557;
+}
+
+.buttons {
+    flex-direction: row;
+    gap: 10px;
+}
+```
+
+</details>
+
+| Write | What it does |
+|---|---|
+| `map.zoomTo("wood")` | glides until the shape fills the element, with a little room round it |
+| `map.showAll()` | glides back to the whole drawing |
+| `map.zoom(2)` | shows everything at twice the size, at once. `1` is the size that fits, and `zoom()` says what it is now |
+| `map.pan(20, 0)` | looks `20` units further to the right, at once. The second number is how much further down |
+| `map.playersCanZoom(true)` | the wheel zooms round the pointer, up to 8 times, and dragging moves the drawing |
+| `map.showView("tower")` | shows the part that a [view](elements.md#view) in the file names |
+
+**The drawing itself doesn't change.** Its numbers stay the same, and so does what `onClick` and the others tell you.
 
 ---
 
 ## Measure a shape
 
-`SvgGeometry` answers questions about shapes. Here, it says where to hang each light, so they're always the same distance apart
-along the rope:
+A drawing can tell you where its shapes are, and how long their lines are. Here, it says where to hang each light, so they're
+always the same distance apart along the rope:
 
 <p><img src="../../../images/svg/reference/java/lights.webp" alt="A window called Festival lights with coloured lights on a sagging rope. Each press of Another light adds one, and the others move along the rope to make room" width="640"></p>
 
 ```java
-import com.crystalgraphics.svg.SvgGeometry;
+import com.crystalgraphics.svg.SvgPoint;
 import com.crystalgraphics.svg.element.SvgShape;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.control.Button;
@@ -422,14 +550,12 @@ import java.util.List;
 public final class LightsPage extends UIElement {
 
     private final SvgElement picture = new SvgElement().viewBox(0, 0, 360, 140);
-    private final SvgShape rope = SvgShape.path("M10 20 Q95 150 180 40 Q265 150 350 20");
     private final List<SvgShape> lights = new ArrayList<>();
 
     public LightsPage() {
         addClass("lights-page");
         picture.addClass("picture");
-        rope.addClass("rope");
-        picture.append(rope);
+        picture.append(SvgShape.path("M10 20 Q95 150 180 40 Q265 150 350 20").id("rope"));
 
         Button another = new Button("Another light");
         another.onPressed.connect(this::hangOne);
@@ -446,10 +572,10 @@ public final class LightsPage extends UIElement {
         lights.add(light);
         picture.append(light);
 
-        float length = SvgGeometry.totalLength(rope);
+        float gap = picture.lengthOf("rope") / (lights.size() + 1);
         for (int i = 0; i < lights.size(); i++) {
-            float[] spot = SvgGeometry.pointAtLength(rope, length * (i + 1) / (lights.size() + 1));
-            lights.get(i).cx(spot[0]).cy(spot[1]);             // spot[2] is the rope's angle there
+            SvgPoint spot = picture.pointAt("rope", gap * (i + 1));
+            lights.get(i).cx(spot.x()).cy(spot.y());
         }
     }
 }
@@ -469,7 +595,7 @@ public final class LightsPage extends UIElement {
     width: 360px;
 }
 
-.rope {
+#rope {
     fill: none;
     stroke: #6b5a45;
     stroke-width: 3px;
@@ -492,15 +618,22 @@ public final class LightsPage extends UIElement {
 
 | Ask | You get |
 |---|---|
-| `SvgGeometry.totalLength(path)` | how long its outline is |
-| `SvgGeometry.pointAtLength(path, 40)` | the point 40 units along it: `x`, `y`, and its angle there in radians |
-| `SvgGeometry.bounds(shape)` | the smallest rectangle round it: `x`, `y`, `width` and `height` |
-| `SvgGeometry.isPointInFill(path, x, y)` | whether that point's inside it |
-| `SvgGeometry.isPointInStroke(path, x, y)` | whether that point's on its line |
-| `SvgGeometry.computedTextLength(text)` | how wide a `text` is |
-| `SvgGeometry.toDocument(shape, x, y)` | where a point of the shape is on the drawing's grid, after every `transform` around it. `fromDocument` goes the other way |
+| `drawing.lengthOf("rope")` | how long its line is, or how wide a `text` is |
+| `drawing.pointAt("rope", 40)` | the point `40` units along it: its `x()`, its `y()`, and its `angle()`, which is the way the line goes there, in degrees |
+| `drawing.boundsOf("wood")` | the smallest rectangle round it: `left()`, `top()`, `right()`, `bottom()`, `width()`, `height()`, `middleX()` and `middleY()` |
+| `drawing.isOn("road", x, y)` | whether that point's on it, where it's painted |
+| `drawing.shapeAt(x, y)` | the shape at that point, the one in front, or `null` |
 
 They're all in the drawing's units, not pixels.
+
+**For something that follows the line, use all three of the point's numbers:**
+
+```java
+SvgPoint place = drawing.pointAt("road", drawing.lengthOf("road") * 0.6f);
+drawing.find("car").moveTo(place.x(), place.y()).turn(place.angle());
+```
+
+Draw the car round `0 0`, facing right, and it sits on the road and faces along it.
 
 ---
 
@@ -611,5 +744,6 @@ public final class NotePage extends UIElement {
 | hear a click on a [link](interaction.md#a-make-a-link) | `picture.onLink(href -> ...)` |
 | get the words players have selected | `picture.selectedText()` |
 | select some letters yourself, here the first five | `picture.selectSubString(text, 0, 5)`, and `picture.deselectAll()` to clear them |
+| hear the pointer move, or drag a shape | [Follow the pointer](interaction.md#follow-the-pointer) and [Let players drag a shape](interaction.md#let-players-drag-a-shape) |
 | find where a point of a shape is on the screen | `picture.screenCTM(shape)`, a matrix from the shape's units to the screen's |
-| move and zoom what's shown | `picture.svgDocument().currentScale(2)` and `currentTranslate(x, y)` |
+| measure more, such as one letter of a `text` | `SvgGeometry`, in `com.crystalgraphics.svg` |

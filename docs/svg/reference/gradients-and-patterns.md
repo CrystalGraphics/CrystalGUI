@@ -222,6 +222,9 @@ They're all in an `svg` with this CSS:
 | One gradient across several shapes | [gradientUnits](#gradientunits-share-one-gradient-between-shapes) |
 | A drawing that repeats | [pattern](#pattern-repeat-a-drawing) |
 
+**Many entries show the same thing in Java too.** There, `drawing` is your [SvgElement](java.md), and a shape you make is black until your
+CSS gives it a colour, such as by its class.
+
 ---
 
 ## linearGradient: blend along a line
@@ -274,9 +277,19 @@ The other pictures on this page use the same `.card`, unless they say so.
 
 </details>
 
-**A `line` that's perfectly level or upright can't have a gradient.** It's drawn in its own
-[color](../../css/reference/text/effects.md#color) instead, because the gradient has no height or width to measure. Use a thin
-`rect`.
+**A `line` that's perfectly level or upright can't have a gradient.** It isn't drawn at all, because
+the gradient has no height or width to measure. Use a thin `rect`, or
+[gradientUnits](#gradientunits-share-one-gradient-between-shapes), which measures the drawing instead.
+
+**In Java:**
+
+```java
+SvgGradient brew = SvgGradient.linear().id("brew").line(0, 0, 0, 1);      // x1, y1, x2, y2
+brew.stop(0, 0xFFFFD257).stop(1, 0xFFB04FD6);
+drawing.append(brew);
+```
+
+`0xFFFFD257` is the colour `#ffd257` as Java writes it: `0x`, then `FF` for solid, then the six letters and digits.
 
 ---
 
@@ -319,6 +332,14 @@ Only the `radialGradient`'s attributes and the dashed circle and dots change. Th
 
 </details>
 
+**In Java:**
+
+```java
+SvgGradient ball = SvgGradient.radial().id("ball").circle(0.5f, 0.5f, 0.5f).focus(0.3f, 0.3f);
+ball.stop(0, 0xFFFFF3A0).stop(0.5f, 0xFFFF8A3D).stop(1, 0xFF8A1F3D);
+drawing.append(ball);
+```
+
 ---
 
 <a id="stop-position"></a>
@@ -340,6 +361,8 @@ Each `stop` is one colour. Its `offset` says how far along the gradient it is, f
 - **Write them in order.** A stop with a smaller `offset` than the one before it is moved up to match it.
 - **One stop** fills the shape with that colour. A gradient with no stops isn't used.
 - **`offset` is only an attribute,** so CSS can't change it. Its colour can change, as the next section shows.
+- **In Java,** `brew.stop(0.2f, 0xFFFF5E8A)` adds one. To give it a class instead of a colour, append
+  `new SvgStop(0.2f).addClass("middle")`.
 
 <details>
 <summary>The SVG in these pictures</summary>
@@ -498,6 +521,8 @@ of these gradients covers only a small strip, or a small circle, in the middle:
 | `reflect` | runs the gradient backwards, then forwards again, so there are no hard edges |
 | `repeat` | starts it again from the first colour |
 
+**In Java,** it's `bands.spread("reflect")`.
+
 With two [stops in the same place](#stop-place-each-colour), `repeat` makes stripes and rings, such as the target at the
 top of this page.
 
@@ -560,6 +585,8 @@ the drawing once, and every shape shows the part it covers:
 **Its numbers are then the drawing's own units,** as they are for a shape. This line goes from `12` to `228`, from the left
 edge of the first circle to the right edge of the last. A percentage is part of the `viewBox`.
 
+**In Java,** it's `shine.userSpace(true).line(12, 0, 228, 0)`.
+
 ---
 
 ## gradientTransform: turn a gradient
@@ -585,6 +612,8 @@ Moves, turns, stretches or slants the gradient, without changing the shape:
 It takes [the same list as a shape's transform attribute](elements.md#the-transform-attribute). With no `gradientUnits`, its
 numbers are parts of the shape: `rotate(45 0.5 0.5)` turns it round the shape's middle, and `rotate(45)` round its top left
 corner.
+
+**In Java,** it's `stripe.gradientTransform("rotate(45)")`.
 
 ---
 
@@ -615,6 +644,8 @@ uses them changes:
 `liquid` goes from top to bottom and `bubble` goes outwards, both from yellow to pink. **It only takes the stops.** Write
 the line or the circle, and `spreadMethod`, on each one.
 
+**In Java,** it's `SvgGradient.linear().href("potion")`.
+
 ---
 
 ## pattern: repeat a drawing
@@ -639,6 +670,15 @@ A pattern is one **tile**, a small drawing with a size. It's repeated side by si
 
 **`patternUnits="userSpaceOnUse"` means the tile's size is in the drawing's own units,** so it's nearly always what you
 want. Without it, `width` and `height` are parts of the shape, and `24` would mean 24 times its width.
+
+**In Java:**
+
+```java
+SvgPattern dots = new SvgPattern().id("dots").tile(0, 0, 24, 24).userSpace(true);      // x, y, width, height
+dots.append(SvgShape.rect(0, 0, 24, 24).addClass("leaf"));
+dots.append(SvgShape.circle(8, 8, 6).addClass("dot"));
+drawing.append(dots);
+```
 
 These are its attributes:
 

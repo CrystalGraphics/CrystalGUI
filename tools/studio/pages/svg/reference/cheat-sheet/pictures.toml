@@ -1,0 +1,202 @@
+# The pictures in docs/svg/reference/cheat-sheet.md, in order.
+#   python tools/studio/studio.py take svg/reference/cheat-sheet
+#
+# A label is the code that a card shows.
+
+page = "docs/svg/reference/cheat-sheet.md"
+images = "images/svg/reference/cheat-sheet"
+examples = []
+
+[defaults]
+window = [20, 20, 640, 400]
+crop = ".card"
+cursor = false
+scale = 3
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { width: 180px; height: 180px; background: #22262d; }
+"""
+
+[[picture]]
+name = "both-ways"
+columns = 2
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { width: 360px; height: 180px; background: #22262d; }
+"""
+panel = [
+    { label = '''r="40"  or  r: 40px''', stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 240 120">
+<g transform="translate(60 0)"><circle cx="60" cy="60" r="40" fill="gold"/></g>
+</svg>""" }] } },
+    { label = '''stroke-dasharray="14 8"  or  stroke-dasharray: 14px 8px''', stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 240 120">
+<path fill="none" stroke="#6ec6ff" stroke-width="8" stroke-dasharray="14 8" d="M24 90 L74 30 L124 90 L174 30 L216 80"/>
+</svg>""" }] } },
+    { label = '''transform="rotate(20 60 60)"  or  rotate: 20deg''', stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 240 120">
+<g transform="translate(60 0)"><path fill="none" stroke="#9aa4b5" stroke-width="1.5" stroke-dasharray="4 3" d="M34 48 H64 V32 L94 60 L64 88 V72 H34 Z"/><path fill="#ffb347" d="M34 48 H64 V32 L94 60 L64 88 V72 H34 Z" transform="rotate(20 60 60)"/></g>
+</svg>""" }] } },
+    { label = '''fill="url(#brew)"  or  fill: url(#brew)''', stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 240 120">
+<defs><linearGradient id="brew" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd257"/><stop offset="1" stop-color="#b04fd6"/></linearGradient></defs><g transform="translate(60 0)"><path fill="url(#brew)" d="M37 66 H83 L94 90 Q100 106 84 106 H36 Q20 106 26 90 Z"/><path fill="none" stroke="#f4e9d8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" d="M46 14 H74 M50 14 V40 L26 90 Q20 106 36 106 H84 Q100 106 94 90 L70 40 V14"/></g>
+</svg>""" }] } },
+]
+
+[[picture]]
+name = "shapes"
+columns = 4
+panel = [
+    { label = '''circle''', stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+<circle fill="#6ec6ff" cx="60" cy="60" r="40"/>
+</svg>""" }] } },
+    { label = '''ellipse''', stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+<ellipse fill="#6ec6ff" cx="60" cy="60" rx="50" ry="28"/>
+</svg>""" }] } },
+    { label = '''rect''', stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+<rect fill="#6ec6ff" x="15" y="30" width="90" height="60"/>
+</svg>""" }] } },
+    { label = '''rect with rx="16"''', stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+<rect fill="#6ec6ff" x="15" y="30" width="90" height="60" rx="16"/>
+</svg>""" }] } },
+    { label = '''line''', stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+<line fill="none" stroke="#6ec6ff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" x1="20" y1="95" x2="100" y2="25"/>
+</svg>""" }] } },
+    { label = '''polyline''', stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+<polyline fill="none" stroke="#6ec6ff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" points="15,90 45,35 75,85 105,30"/>
+</svg>""" }] } },
+    { label = '''polygon''', stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+<polygon fill="#6ec6ff" points="60,20 105,95 15,95"/>
+</svg>""" }] } },
+    { label = '''path''', stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+<path fill="none" stroke="#6ec6ff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" d="M15 70 Q37 20 60 70 T105 70"/>
+</svg>""" }] } },
+]
+
+[[picture]]
+name = "lines"
+columns = 4
+panel = [
+    { label = '''fill: gold''', stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+<path fill="gold" d="M60 14 L74 46 L108 48 L82 70 L91 104 L60 85 L29 104 L38 70 L12 48 L46 46 Z"/>
+</svg>""" }] } },
+    { label = '''stroke: gold''', stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+<path fill="none" stroke="gold" stroke-width="3" d="M60 14 L74 46 L108 48 L82 70 L91 104 L60 85 L29 104 L38 70 L12 48 L46 46 Z"/>
+</svg>""" }] } },
+    { label = '''stroke-width: 16px''', stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+<path fill="none" stroke="#6ec6ff" stroke-width="16" d="M18 88 L46 34 L74 88 L102 34"/>
+</svg>""" }] } },
+    { label = '''stroke-linecap: round''', stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+<path fill="none" stroke="#6ec6ff" stroke-width="16" stroke-linecap="round" d="M18 88 L46 34 L74 88 L102 34"/>
+</svg>""" }] } },
+    { label = '''stroke-linejoin: round''', stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+<path fill="none" stroke="#6ec6ff" stroke-width="16" stroke-linejoin="round" d="M18 88 L46 34 L74 88 L102 34"/>
+</svg>""" }] } },
+    { label = '''stroke-dasharray: 14px 8px''', stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+<path fill="none" stroke="#6ec6ff" stroke-width="7" stroke-dasharray="14 8" d="M18 88 L46 34 L74 88 L102 34"/>
+</svg>""" }] } },
+    { label = '''fill-opacity: 0.3''', stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+<rect fill="#ff5e8a" x="14" y="50" width="92" height="20"/><circle fill="#ffd257" stroke="#ffd257" stroke-width="4" fill-opacity="0.3" cx="60" cy="60" r="38"/>
+</svg>""" }] } },
+    { label = '''fill-rule: evenodd''', stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+<path fill="#7ee08a" fill-rule="evenodd" d="M60 16 A44 44 0 1 0 60 104 A44 44 0 1 0 60 16 Z M60 40 A20 20 0 1 0 60 80 A20 20 0 1 0 60 40 Z"/>
+</svg>""" }] } },
+]
+
+[[picture]]
+name = "moves"
+columns = 3
+panel = [
+    { label = '''translate(30 40)''', stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+<path fill="none" stroke="#9aa4b5" stroke-width="1.5" stroke-dasharray="4 3" d="M20 36 H40 V24 L62 44 L40 64 V52 H20 Z"/><path fill="#ffb347" d="M20 36 H40 V24 L62 44 L40 64 V52 H20 Z" transform="translate(30 40)"/>
+</svg>""" }] } },
+    { label = '''rotate(40)''', stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+<path fill="none" stroke="#9aa4b5" stroke-width="1.5" stroke-dasharray="4 3" d="M20 36 H40 V24 L62 44 L40 64 V52 H20 Z"/><path fill="#ffb347" d="M20 36 H40 V24 L62 44 L40 64 V52 H20 Z" transform="rotate(40)"/>
+</svg>""" }] } },
+    { label = '''scale(1.7)''', stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+<path fill="none" stroke="#9aa4b5" stroke-width="1.5" stroke-dasharray="4 3" d="M20 36 H40 V24 L62 44 L40 64 V52 H20 Z"/><path fill="#ffb347" d="M20 36 H40 V24 L62 44 L40 64 V52 H20 Z" transform="scale(1.7)"/>
+</svg>""" }] } },
+    { label = '''rotate(90 60 60)''', stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+<path fill="none" stroke="#9aa4b5" stroke-width="1.5" stroke-dasharray="4 3" d="M20 36 H40 V24 L62 44 L40 64 V52 H20 Z"/><path fill="#ffb347" d="M20 36 H40 V24 L62 44 L40 64 V52 H20 Z" transform="rotate(90 60 60)"/>
+</svg>""" }] } },
+    { label = '''translate(120 0) scale(-1 1)''', stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+<path fill="none" stroke="#9aa4b5" stroke-width="1.5" stroke-dasharray="4 3" d="M20 36 H40 V24 L62 44 L40 64 V52 H20 Z"/><path fill="#ffb347" d="M20 36 H40 V24 L62 44 L40 64 V52 H20 Z" transform="translate(120 0) scale(-1 1)"/>
+</svg>""" }] } },
+    { label = '''use, three times''', stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+<defs><path id="arrow" d="M20 36 H40 V24 L62 44 L40 64 V52 H20 Z"/></defs><use href="#arrow" fill="#ffb347" x="-12" y="-14"/><use href="#arrow" fill="#7df9ff" x="20" y="22"/><use href="#arrow" fill="#ff7ac6" x="50" y="58"/>
+</svg>""" }] } },
+]
+
+[[picture]]
+name = "effects"
+columns = 3
+panel = [
+    { label = '''linearGradient''', stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+<defs><linearGradient id="brew" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd257"/><stop offset="1" stop-color="#b04fd6"/></linearGradient></defs><path fill="url(#brew)" d="M37 66 H83 L94 90 Q100 106 84 106 H36 Q20 106 26 90 Z"/><path fill="none" stroke="#f4e9d8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" d="M46 14 H74 M50 14 V40 L26 90 Q20 106 36 106 H84 Q100 106 94 90 L70 40 V14"/>
+</svg>""" }] } },
+    { label = '''radialGradient''', stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+<defs><radialGradient id="ball" fx="0.3" fy="0.3"><stop offset="0" stop-color="#fff3a0"/><stop offset="0.5" stop-color="#ff8a3d"/><stop offset="1" stop-color="#8a1f3d"/></radialGradient></defs><circle fill="url(#ball)" cx="60" cy="60" r="44"/>
+</svg>""" }] } },
+    { label = '''pattern''', stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+<defs><pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><rect fill="#2f5a41" width="16" height="16"/><circle fill="#7ee08a" cx="8" cy="8" r="4.5"/></pattern></defs><path fill="url(#dots)" d="M60 8 L74 44 L112 46 L82 70 L93 108 L60 86 L27 108 L38 70 L8 46 L46 44 Z"/>
+</svg>""" }] } },
+    { label = '''clipPath''', stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+<defs><clipPath id="star"><path d="M60 8 L74 44 L112 46 L82 70 L93 108 L60 86 L27 108 L38 70 L8 46 L46 44 Z"/></clipPath></defs><g clip-path="url(#star)"><rect fill="#b04fd6" x="0" y="0" width="120" height="20"/><rect fill="#ffd257" x="0" y="20" width="120" height="20"/><rect fill="#b04fd6" x="0" y="40" width="120" height="20"/><rect fill="#ffd257" x="0" y="60" width="120" height="20"/><rect fill="#b04fd6" x="0" y="80" width="120" height="20"/><rect fill="#ffd257" x="0" y="100" width="120" height="20"/></g>
+</svg>""" }] } },
+    { label = '''mask''', stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+<defs><linearGradient id="r"><stop offset="0.1" stop-color="white"/><stop offset="0.9" stop-color="black"/></linearGradient><mask id="fade"><rect fill="url(#r)" width="120" height="120"/></mask></defs><g mask="url(#fade)"><rect fill="#b04fd6" x="0" y="0" width="120" height="20"/><rect fill="#ffd257" x="0" y="20" width="120" height="20"/><rect fill="#b04fd6" x="0" y="40" width="120" height="20"/><rect fill="#ffd257" x="0" y="60" width="120" height="20"/><rect fill="#b04fd6" x="0" y="80" width="120" height="20"/><rect fill="#ffd257" x="0" y="100" width="120" height="20"/></g>
+</svg>""" }] } },
+    { label = '''filter''', stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+<defs><filter id="glow" x="-0.4" y="-0.4" width="1.8" height="1.8"><feDropShadow dx="0" dy="0" stdDeviation="7" flood-color="#7df9ff"/><feDropShadow dx="0" dy="0" stdDeviation="3" flood-color="#7df9ff"/></filter></defs><path filter="url(#glow)" fill="#eaffff" d="M60 24 L70 48 L96 50 L76 66 L82 92 L60 78 L38 92 L44 66 L24 50 L50 48 Z"/>
+</svg>""" }] } },
+]
+
+[[picture]]
+name = "text"
+columns = 4
+panel = [
+    { label = '''nothing more''', stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+<path stroke="#6ec6ff" stroke-width="1.5" stroke-dasharray="4 3" d="M60 10 V110 M10 60 H110"/><text x="60" y="60" font-size="34" font-weight="bold" fill="#ffd257" >Paw</text>
+</svg>""" }] } },
+    { label = '''text-anchor: middle''', stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+<path stroke="#6ec6ff" stroke-width="1.5" stroke-dasharray="4 3" d="M60 10 V110 M10 60 H110"/><text x="60" y="60" font-size="34" font-weight="bold" fill="#ffd257" text-anchor="middle">Paw</text>
+</svg>""" }] } },
+    { label = '''text-anchor: end''', stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+<path stroke="#6ec6ff" stroke-width="1.5" stroke-dasharray="4 3" d="M60 10 V110 M10 60 H110"/><text x="60" y="60" font-size="34" font-weight="bold" fill="#ffd257" text-anchor="end">Paw</text>
+</svg>""" }] } },
+    { label = '''and dominant-baseline: central''', stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+<path stroke="#6ec6ff" stroke-width="1.5" stroke-dasharray="4 3" d="M60 10 V110 M10 60 H110"/><text x="60" y="60" font-size="34" font-weight="bold" fill="#ffd257" text-anchor="middle" dominant-baseline="central">Paw</text>
+</svg>""" }] } },
+]

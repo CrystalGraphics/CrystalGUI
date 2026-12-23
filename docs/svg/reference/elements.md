@@ -100,6 +100,9 @@ They're all in an `svg` with this CSS:
 
 </details>
 
+**Many entries show the same thing in Java too.** There, `drawing` is your [SvgElement](java.md), and a shape you make is black until your
+CSS gives it a colour, such as by its class.
+
 ---
 
 ## Every element
@@ -164,6 +167,15 @@ Keeps shapes together, so you can colour, move or fade them all at once. It's sh
   change the whole group too.**
 - **Groups can go inside groups,** such as a wheel inside a cart. The wheel's turn is added to the cart's move.
 
+**In Java:**
+
+```java
+SvgGroup snail = new SvgGroup().addClass("snail");
+snail.append(SvgShape.circle(50, 50, 26));
+snail.append(SvgShape.path("M22 74 H84 L96 56 V44 H104 V60 Q100 84 84 86 H22 Z"));
+drawing.append(snail);
+```
+
 ---
 
 <a id="the-transform-attribute"></a>
@@ -208,6 +220,17 @@ the bats and stars on this page are.
 **The order matters.** Each step also moves the grid for the steps after it:
 
 <p><img src="../../../images/svg/reference/elements/transform-order.webp" alt="Two grids. With translate first, the sign is turned, then moved straight to the right. With rotate first, it's moved along a tilted line, so it ends up lower down" width="640"></p>
+
+**In Java,** `transform` takes the same text. For one move or turn, there's a method for each:
+
+```java
+sign.transform("rotate(20 55 50)");
+
+bat.moveTo(60, 40).turn(20).resize(1.5f);
+```
+
+`moveTo`, `turn` and `resize` keep each other, whichever comes first, so `bat.turn(40)` later leaves the bat where it is. They
+turn and resize it round its own `0 0`. If the file already gave it a `transform`, that stays, and these are added to it.
 
 **From CSS,** use [transform](../../css/reference/motion/transforms.md#transform), or [translate, rotate and scale](../../css/reference/motion/transforms.md#translate-rotate-scale).
 They need units, such as `20deg` and `30px`. A `transform` in a rule replaces the attribute, and `translate`, `rotate` and
@@ -303,6 +326,16 @@ Draws an element again. `href` is `#` and the `id` of what it copies:
 something outside the copy, such as `.sky .star`, doesn't. To let the page choose a colour inside, use a
 [CSS variable](../../css/core/13-variables.md), which does reach it.
 
+**In Java:**
+
+```java
+SvgShape star = SvgShape.path("M0 -20 L6 -7 L20 -6 L9 3 L13 17 L0 9 L-13 17 L-9 3 L-20 -6 L-6 -7 Z").id("star");
+drawing.append(new SvgDefs().append(star));
+
+drawing.append(new SvgUse("star").at(40, 40).addClass("gold"));
+drawing.append(new SvgUse("star").moveTo(190, 40).resize(1.7f).addClass("pink"));
+```
+
 ---
 
 ## symbol
@@ -322,6 +355,16 @@ A drawing inside your drawing, with a grid of its own, that's only drawn by [use
   <use href="#gem" x="140" y="4" width="92" height="92"/>
   <use href="#gem" x="246" y="50" width="24" height="24"/>
 </svg>
+```
+
+**In Java:**
+
+```java
+SvgSymbol gem = new SvgSymbol().id("gem").viewBox(0, 0, 32, 32);
+gem.append(SvgShape.path("M9 5 H23 L29 13 L16 29 L3 13 Z"));
+drawing.append(gem);
+
+drawing.append(new SvgUse("gem").at(60, 30).size(64, 64));
 ```
 
 | | A `g` in `defs` | A `symbol` |
@@ -357,6 +400,14 @@ Makes a window in the drawing, with a grid of its own. What sticks out is cut of
 outer grid, and its `viewBox` sets the inner one. Here, the inner grid is `40` units across, and fills `80` of the outer one's,
 so a circle with a radius of `9` is drawn with one of `18`.
 
+**In Java:**
+
+```java
+SvgViewport window = new SvgViewport().x(20).y(20).width(80).height(80).viewBox(0, 0, 40, 40);
+window.append(SvgShape.circle(36, 20, 14));
+drawing.append(window);
+```
+
 ---
 
 ## image
@@ -381,6 +432,15 @@ only `32` pixels wide, so it's blurry at this size until the last one keeps its 
 | `image-rendering="pixelated"` | keeps the pixels square and sharp, as [image-rendering](../../css/reference/images/image-values.md#image-rendering) does |
 
 An `.svg` file works too. A picture from a website doesn't. In CSS, its type is written `svg|image`.
+
+**In Java:**
+
+```java
+SvgImage potion = new SvgImage("mymod:textures/gui/healing-potion.png").at(10, 25, 100, 70);
+drawing.append(potion);
+
+potion.href("mymod:textures/gui/empty-bottle.png");        // another file, whenever you like
+```
 
 ---
 
@@ -449,8 +509,8 @@ Its other shapes come after the sky's `rect`. Put `#` and the view's id after th
 }
 ```
 
-In Java, `picture.svgDocument().showView("tower")` does the same to a drawing on the page, and `showView(null)` shows all of it
-again. It changes at once, without a transition.
+In Java, `drawing.showView("tower")` does the same to a drawing on the page, and `drawing.showView(null)` shows all of it again. It
+changes at once. To glide to a part of a drawing instead, use [zoomTo](java.md#show-a-part-of-a-drawing).
 
 ---
 

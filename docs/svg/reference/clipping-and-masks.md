@@ -172,6 +172,9 @@ They're all in an `svg` with this CSS:
 icon is a picture, so your rules do nothing to the shapes in it. Put that drawing's CSS
 [in the file itself](files.md#use-css-and-animations-in-a-file) instead.
 
+**Many entries show the same thing in Java too.** There, `drawing` is your [SvgElement](java.md), and a shape you make is black until your
+CSS gives it a colour, such as by its class.
+
 ---
 
 ## clipPath: cut to a shape
@@ -210,9 +213,17 @@ The other pictures on this page use the same `.card`, unless they say so.
   [clip-path: url(#star)](../../css/reference/images/masks-and-clipping.md#clip-path).
 - **A `clipPath` can hold several shapes, text, and a [use](elements.md#use) of a shape.** Everything inside any of them
   is kept. A group inside a `clipPath` is ignored.
-- **An empty `clipPath` hides everything.** If no `clipPath` has that id, nothing is cut.
+- **An empty `clipPath` hides everything.** If no `clipPath` has that id, nothing is cut, and the log says so.
 - **To cut a hole,** give the shape [clip-rule: evenodd](fill-and-stroke.md#clip-rule).
 - **A `clipPath` can have a `clip-path` of its own.** Only what's inside both is kept.
+
+**In Java:**
+
+```java
+SvgClipPath star = new SvgClipPath().id("star");
+star.append(SvgShape.path("M60 8 L74 44 L112 46 L82 70 L93 108 L60 86 L27 108 L38 70 L8 46 L46 44 Z"));
+drawing.append(star);
+```
 
 ### Fit the shape to what it cuts
 
@@ -239,6 +250,8 @@ right or bottom edge. So it moves and stretches to fit each one:
 
 On the left, the `clipPath` has no `clipPathUnits`, and its circle is `cx="60" cy="60" r="40"`. The second rectangle is
 nowhere near it, so nothing of it is left.
+
+**In Java,** it's `new SvgClipPath().id("round").boundingBox(true)`.
 
 ### Move the cutter
 
@@ -310,8 +323,23 @@ hides it, and grey is in between:
 ```
 
 - **Where the mask has nothing drawn,** nothing shows, just as with black.
-- **If no `mask` has that id,** the drawing isn't masked. An ordinary element with a `mask` like that is hidden instead.
+- **If no `mask` has that id,** the drawing isn't masked, and the log says so. An ordinary element with a `mask` like that is hidden instead.
 - **A see-through white** works like a grey.
+
+**In Java,** `append` with an id puts a shape into a mask that's already in the drawing. So this shows more of a map each time a
+player finds a place:
+
+```java
+drawing.append("found", SvgShape.circle(80, 40, 30).addClass("light"));      // <mask id="found">
+```
+
+```css
+.light {
+    fill: white;
+}
+```
+
+It needs the colour, because a shape is black until you say otherwise, and black hides.
 
 These are its attributes:
 
@@ -354,6 +382,8 @@ This is the second one:
 ```
 
 The first has no `maskContentUnits`, and its mask holds `<rect fill="url(#ramp)" x="16" y="20" width="88" height="80"/>`.
+
+**In Java,** it's `mask.contentBoundingBox(true)`, and the area is `mask.region(0, 0, 0.5f, 1, false)`.
 
 ---
 

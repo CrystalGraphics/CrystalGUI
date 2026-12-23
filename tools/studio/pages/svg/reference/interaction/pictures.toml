@@ -174,6 +174,37 @@ clip = { seconds = 4.6, fps = 30, start = [["point", "window", 40, 320]], later 
 ] }
 
 [[picture]]
+name = "forecast"
+app = "lands:forecast"
+sheet = "lands:forecast"
+css_file = "examples/svg/reference/interaction/lands/src/main/resources/assets/lands/ui/styles/forecast.css"
+window = [400, 120, 420, 340]
+crop = "window"
+cursor = true
+scale = 2
+clip = { seconds = 5.0, fps = 30, start = [["point", ".chart", 10, 100]], later = [
+    [0.4, ["glide", ".chart", 330, 100, 2.0]],
+    [2.8, ["glide", ".chart", 10, 100, 1.8]],
+] }
+
+[[picture]]
+name = "curve"
+app = "lands:curve"
+sheet = "lands:curve"
+css_file = "examples/svg/reference/interaction/lands/src/main/resources/assets/lands/ui/styles/curve.css"
+window = [400, 120, 420, 340]
+crop = "window"
+cursor = true
+scale = 2
+clip = { seconds = 5.4, fps = 30, start = [["point", ".graph", 90, 75]], later = [
+    [0.4, ["press", ".graph", 90, 75]],
+    [0.6, ["glide", ".graph", 250, 190, 1.0]],
+    [1.9, ["glide", ".graph", 300, 60, 0.9]],
+    [3.1, ["glide", ".graph", 90, 75, 1.1]],
+    [4.5, ["release"]],
+] }
+
+[[picture]]
 name = "hit-area"
 wrap = true
 columns = 2

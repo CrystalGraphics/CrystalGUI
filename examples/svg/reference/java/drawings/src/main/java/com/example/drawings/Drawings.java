@@ -9,6 +9,7 @@ public final class Drawings {
 
     public static final ApplicationKind PRICES = app("drawings:prices", "Emerald prices", PricesPage::new);
     public static final ApplicationKind COMPASS = app("drawings:compass", "Compass", CompassPage::new);
+    public static final ApplicationKind ATLAS = app("drawings:atlas", "Island map", AtlasPage::new);
     public static final ApplicationKind LIGHTS = app("drawings:lights", "Festival lights", LightsPage::new);
     public static final ApplicationKind NOTE = app("drawings:note", "Quest", NotePage::new);
 
