@@ -970,7 +970,6 @@ Find what you see, then check what might be causing it:
 | **The rule never works, and the game's log has a message with `Dropping the rule for` in it** | the spelling of the state. CrystalGUI doesn't know that name, so it skips the selector, and the message ends with the reason. If it's in a comma list, the other selectors still work |
 | **The rule never works, and there's no message** | the spaces. `.panel:hover` chooses the panel, but `.panel :hover` chooses elements inside it. If the spaces are right, look for a rule that beats yours with [When the wrong rule wins](06-cascade.md#when-the-wrong-rule-wins) |
 | **One state hides another** | their points and order. [Put your states in order](#put-your-states-in-order) shows which ones to put last |
-| **Pressing a panel doesn't start its `:active`** | which element players press. Only that exact element has `:active`, not the panel around it |
 | **`:focus` never starts** | whether the element can have focus. [Focus](../reference/selectors/states.md#focus) shows how to let it |
 | **An outline appears when players click a button** | the state's name. Use `:focus-visible` instead of `:focus` |
 | **A state on one element should change another, but doesn't** | which element is inside which. The element that changes has to be inside the one with the state. If it isn't, start from a container around both of them with [:has()](../reference/selectors/selectors.md#has), as in step 8 |

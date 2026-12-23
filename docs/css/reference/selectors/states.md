@@ -50,7 +50,7 @@ because that's usually the question.
 | State | An element has it while | Set by | Try |
 |---|---|---|---|
 | `:hover` | the mouse is over it, or over an element inside it | the player | `button:hover { background: #b8862b; }` |
-| `:active` | it's being pressed, with the left mouse button, or with Space or Enter while it has focus | the player | `button:active { background: #70542f; }` |
+| `:active` | it's being pressed, or something inside it is, with the left mouse button, or with Space or Enter while it has focus | the player | `button:active { background: #70542f; }` |
 
 ---
 

@@ -1465,7 +1465,25 @@ public final class BoxPainter {
             canvas.clip(ClipGeometry.path(shape.inner() != null ? shape.inner() : shape.outer(), box, clipPathRect));
             return;
         }
-        Radii r = radiiOf(style, box.width(), box.height());
+        cornerClip(box, radiiOf(style, box.width(), box.height()), canvas);
+    }
+
+    /**
+     * Clips to the inner corners of {@code box}'s border, where it has round ones: what an element whose
+     * {@link UIElement#paintContent} fills it calls, as its children are clipped without asking. The transform now is the
+     * box's own.
+     *
+     * <pre>{@code
+     * canvas.save();
+     * if (box.clips()) BoxPainter.clipCorners(box, computedStyle(), canvas);
+     * }</pre>
+     */
+    public static void clipCorners(Box box, ComputedStyle style, CgCanvas canvas) {
+        Radii r = radiiOf(style, box.width(), box.height(), new Radii());
+        if (!r.isZero()) cornerClip(box, r, canvas);
+    }
+
+    private static void cornerClip(Box box, Radii r, CgCanvas canvas) {
         FloatRect b = box.overflowEdges();
         if (r.shaped()) {
             canvas.clip(CornerShapes.inner(box.width(), box.height(), r, b.top, b.right, b.bottom, b.left));

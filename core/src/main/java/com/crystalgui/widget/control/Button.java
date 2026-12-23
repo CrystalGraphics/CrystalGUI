@@ -13,7 +13,10 @@ import com.crystalgui.ui.contract.WidgetContracts;
 import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.ShadowRoot;
+import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.ui.event.MouseEvent;
+import com.crystalgui.ui.event.PropagationPhase;
 import com.crystalgui.ui.input.FocusPolicy;
 import dev.vfyjxf.taffy.style.FlexDirection;
 import javax.annotation.Nullable;
@@ -195,12 +198,31 @@ public class Button extends UIElement {
             // Keyboard activation is unaffected: Space and Enter synthesize this pair with button 0,
             // so they are left presses by construction -- which is the whole reason the input service
             // fakes a click rather than calling into Button.
-            if (event.getButtonId() != CgMouseCodes.LEFT_BUTTON) return;
-            if (event.isWasPressTarget() && isEnabled()) {
-                CgSounds.play2D("button_click");
-                onPressed.emit();
-            }
+            if (event.isWasPressTarget()) press(event);
         });
+        // A press on what a caller put inside, such as an icon, is the button's too
+        onMouseUp.attachListener((node, event) -> {
+            if (event.getPhase() == PropagationPhase.BUBBLE && !event.isDefaultPrevented() && isOnPlainContents(event)) press(event);
+        }, false, true);
+    }
+
+    private void press(MouseEvent.Up event) {
+        if (event.getButtonId() != CgMouseCodes.LEFT_BUTTON || !isEnabled()) return;
+        CgSounds.play2D("button_click");
+        onPressed.emit();
+    }
+
+    /**
+     * Whether a click landed on something appended to this button that takes no press of its own. What can have focus does,
+     * such as another button or a menu, and a part's press reaches here as this button's own, which isn't it either.
+     */
+    private boolean isOnPlainContents(MouseEvent.Up event) {
+        UIDocument document = document();
+        if (document == null || !document.input().pressBeganIn(this) || document.input().releaseEndedDrag()) return false;
+        UIElement at = event.getTarget() instanceof UIElement element ? element : null;
+        if (at == this) return false;
+        for (; at != null && at != this; at = at.composedParent()) if (at.focusPolicy().isFocusable()) return false;
+        return at == this;
     }
 
     public String getText() {
