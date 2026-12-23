@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 196">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="context-stroke"/>
+    </marker>
+    <marker id="dot" viewBox="0 0 10 10" refX="5" refY="5">
+      <circle cx="5" cy="5" r="5" fill="context-stroke"/>
+    </marker>
+  </defs>
+
+  <!-- the steps -->
+  <rect class="box done" x="20" y="24" width="80" height="40" rx="8"/>
+  <text x="60" y="44">Paid</text>
+  <rect class="box done" x="140" y="24" width="80" height="40" rx="8"/>
+  <text x="180" y="44">Packed</text>
+  <rect class="box done" x="260" y="24" width="80" height="40" rx="8"/>
+  <text x="300" y="44">Sent</text>
+  <rect class="box" x="260" y="110" width="80" height="40" rx="8"/>
+  <text x="300" y="130">Delivered</text>
+  <text class="note" x="180" y="166">sent back</text>
+
+  <!-- the lines between the steps -->
+  <g id="links">
+  </g>
+</svg>
