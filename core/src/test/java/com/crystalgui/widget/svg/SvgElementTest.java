@@ -8,6 +8,7 @@ import com.crystalgraphics.svg.element.SvgShape;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 import org.joml.Matrix4f;
@@ -268,6 +269,43 @@ public class SvgElementTest extends UiDocumentTestBase {
         Matrix4f m = el(object).computedStyle().get(StylePropertyRegistry.TRANSFORM)
                 .applyTo(new Matrix4f(), 0f, 0f, 1f, 1f, 0f, 0f);
         assertTrue("scaled up by the viewBox: a 25-unit viewBox in 100x50", m.m00() > 1f);
+    }
+
+    @Test
+    public void aForeignObjectLeavesTheDrawingItsOwnSize() {
+        document.styles().addStylesheet(StyleSheet.parse(".wide { width: 200px; align-self: flex-start; }"));
+        SvgElement svg = SvgElement.parse("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 50'/>");
+        owner = svg;
+        svg.addClass("wide");
+        SvgForeignObject object = new SvgForeignObject().at(10, 10, 80, 30);
+        svg.append(object);
+        el(object).append(new UIText("hi"));
+        document.append(svg);
+        frame();
+        frame();
+        assertEquals(200f, svg.box().width(), 0.5f);
+        assertEquals("the viewBox's shape", 100f, svg.box().height(), 0.5f);
+        assertEquals("laid out in it", 80f, el(object).box().width(), 0.5f);
+    }
+
+    @Test
+    public void aPatternsTileCutsItsDrawingUnlessToldNotTo() {
+        SvgElement svg = SvgElement.parse("<svg xmlns='http://www.w3.org/2000/svg'><pattern id='cut'/>"
+                + "<pattern id='spills' overflow='visible'/></svg>");
+        document.append(svg);
+        frame();
+        assertFalse(svg.find("cut").svgStyle().overflowVisible());
+        assertTrue(svg.find("spills").svgStyle().overflowVisible());
+    }
+
+    @Test
+    public void aFilterStepsStyleIsReadFromItsAttributes() {
+        SvgElement svg = SvgElement.parse("<svg xmlns='http://www.w3.org/2000/svg'><filter id='f'>"
+                + "<feDiffuseLighting id='light' lighting-color='#ffd257' color-interpolation-filters='sRGB'/></filter></svg>");
+        document.append(svg);
+        frame();
+        assertEquals(0xFFFFD257, svg.find("light").svgStyle().lightingColor());
+        assertFalse(svg.find("light").svgStyle().linearRgb());
     }
 
     @Test

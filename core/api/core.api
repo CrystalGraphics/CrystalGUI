@@ -18628,6 +18628,7 @@ com/crystalgui/ui/box/Measurable
   access public,abstract,interface
   extends java/lang/Object
   method public baseline (F)F
+  method public replaced ()Z
   method public,abstract measure (Lcom/crystalgui/ui/box/Measurable$Constraints;)Lcom/crystalgui/ui/box/Measurable$Size;
 com/crystalgui/ui/box/Measurable$Constraints
   access public,final,record
@@ -24618,6 +24619,7 @@ com/crystalgui/widget/svg/SvgElement
   method public preserveAspectRatio (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgElement;
   method public refineHit (FF)Lcom/crystalgui/ui/dom/UIElement;
   method public remove (Lcom/crystalgraphics/svg/SvgNode;)Lcom/crystalgui/widget/svg/SvgElement;
+  method public replaced ()Z
   method public selectSubString (Lcom/crystalgraphics/svg/element/SvgText;II)Lcom/crystalgui/widget/svg/SvgElement;
   method public screenCTM (Lcom/crystalgraphics/svg/SvgNode;)Lorg/joml/Matrix4f;
   method public selectedText ()Ljava/lang/String;
