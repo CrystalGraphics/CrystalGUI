@@ -273,6 +273,7 @@ part after the decimal point.)
 
 Two things in the drawing can use it. There's a glow behind the head that you haven't seen yet, because its `opacity` is `0`. And there are the eyes:
 
+<!-- sets --rage: 0.5 -->
 ```css
 .glow {
     opacity: var(--rage);
@@ -557,6 +558,7 @@ public final class BossPage extends UIElement {
 <details>
 <summary><code>src/main/resources/assets/wolfquest/ui/styles/boss.css</code></summary>
 
+<!-- sets --rage: 0.5 -->
 ```css
 /* The boss fight */
 

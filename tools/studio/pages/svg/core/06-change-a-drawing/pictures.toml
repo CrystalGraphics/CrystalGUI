@@ -144,7 +144,7 @@ name = "step-7"
 step = 7
 rules = " .buttons button:nth-child(2) { display: none; }"
 do = [["click", ".buttons button:nth-child(1)"], ["click", ".buttons button:nth-child(1)"], ["click", ".buttons button:nth-child(1)"], ["wait", 1.2]]
-crop = [200, 330, 360, 110]
+crop = [140, 432, 480, 64]
 around = 0
 
 [[picture]]
