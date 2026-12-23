@@ -71,7 +71,7 @@ Put this in the trophy's group, before its `</g>`:
     <animateTransform attributeName="transform" type="translate" values="0 -230;0 0" dur="1s" fill="freeze"/>
 ```
 
-It starts 230 *above* its place, where nobody can see it, and comes down to where it's drawn. It does that once, and stays.
+Each value is *how far across*, then *how far down*. So `0 -230` is 230 *above* its place, where nobody can see it, and `0 0` is where it's drawn. It does that once, and stays.
 
 **You should see:** the trophy comes down, and stops.
 

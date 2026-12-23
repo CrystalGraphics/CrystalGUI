@@ -666,10 +666,11 @@ outside the mod.
 
 ## Next
 
-That's the end of these lessons, and a good potion to show a friend. To make something that a game can use straight away,
-try [Dashes: show how much of a line is done](../core/10-dashes.md), where your Java decides how full a ring is.
+That's the end of these lessons, and a good potion to show a friend.
+
+What you make next is up to you. A chart? A map to click? A spinner? [The core ideas of SVG](../core/README.md) has 22 more lessons, and you can open
+them in any order. Not sure? Then start with [SVG and CSS: who decides what](../core/01-svg-and-css.md). You'll give one button four different looks, and never
+again wonder why a colour won't change.
 
 When you want to know everything one shape or one property can do, look it up in the
-[SVG reference](../README.md#look-something-up). It has everything these lessons left out, such as
-[masks](../reference/clipping-and-masks.md), [filters](../reference/filters.md) and
-[text on a curve](../reference/text.md).
+[SVG reference](../README.md#look-something-up).

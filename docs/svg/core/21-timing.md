@@ -11,9 +11,9 @@ kind: lesson
 
 You press *Pay*, and there's that moment. Did it work? Then a ring closes, a tick is drawn in it, and something sparkles. You didn't have to read a word:
 
-<p><img src="../../../images/svg/core/21-timing/finished.webp" alt="A clip of a window called Tickets, with a blue button that says Pay 18.00. The pointer presses it, and three dots blink over it while the words say: asking your bank. Then a green ring draws itself, a tick follows in it, yellow lines burst out, and the words change to: thank you, see you at seven" width="540"></p>
+<p><img src="../../../images/svg/core/21-timing/finished.webp" alt="A clip of a window called Tickets, with a blue button that says Pay 18.00. The pointer presses it. The button goes, and three dots blink while the words say: asking your bank. Then a green ring draws itself, a tick follows in it, yellow lines burst out, and the words change to: thank you, see you at seven" width="540"></p>
 
-That's four small animations, one after another. In the last lesson, you'd have counted: the ring takes `0.6s`, so the tick starts at `0.6s`, so the burst starts at `0.8s`... **They can listen to each other instead.** Then nobody has to count.
+That's four small animations, one after another. You could count: the ring takes `0.6s`, so the tick starts at `0.6s`, so the burst starts at `0.8s`... **They can listen to each other instead.** Then nobody has to count.
 
 **Get ready to:**
 
@@ -112,6 +112,8 @@ The sparkle should go off *just before* the tick is finished. It feels more aliv
     <animateTransform attributeName="transform" type="scale" values="0.8;1.08" dur="0.5s" begin="burst.begin"/>
 ```
 
+The first line fades it. The second makes it grow, from a bit too small to a bit too big, with `animateTransform`. ([Lesson 19, Movement: turn, grow and follow a path](19-movement.md) is about that one.) What's new is when they begin:
+
 - **`tick.end - 0.1s`** is a tenth of a second before the tick ends. With a `+`, it would be after.
 - **`burst.begin`** is *at the same time as `burst`*. So these two always go together.
 
@@ -149,7 +151,7 @@ You changed *one* word. The tick and the burst don't care why the ring started.
 
 ### 5. Only once
 
-Press the button twice, quickly. The ring starts again from the beginning, while the tick from last time is still there. And this is money! It should only work once:
+Wait for the tick, and press the button again. The ring starts from the beginning, while the tick from last time is still there. And this is money! It should only work once:
 
 ```xml
     <animate id="ring" attributeName="stroke-dashoffset" values="100;0" dur="0.6s" begin="pay.click" restart="never" fill="freeze"/>
@@ -167,7 +169,7 @@ Press the button twice, quickly. The ring starts again from the beginning, while
 
 **If you don't:** the quotes matter, and it's one word with a small `n`.
 
-**This is a good place to stop for today.** All of this works in any drawing, with no Java at all.
+**This is a good place to stop for today.** So far, it's all in the drawing, with no Java at all.
 
 ---
 
@@ -201,6 +203,7 @@ This one waits for Java too. Then, in `TicketsPage.java`, at the end of the cons
 
 ```java
         checkout.onClick("pay", () -> {
+            checkout.remove("pay");
             words.setText("Asking your bank...");
             checkout.play("wait");
         });
@@ -209,6 +212,7 @@ This one waits for Java too. Then, in `TicketsPage.java`, at the end of the cons
 ```
 
 - **`onClick("pay", …)`** runs when somebody clicks that shape.
+- **`checkout.remove("pay")`** takes the button away. While the bank's thinking, nobody should be able to pay again.
 - **`checkout.play("wait")`** starts the animation that's called `wait`.
 - **`checkout.animation("wait").onEnd(…)`** runs something when it's over.
 
@@ -216,9 +220,9 @@ We don't have a bank. So we pretend that the answer comes when the dots have fin
 
 Start the game again, and press the button.
 
-**You should see:** dots that blink three times, and then the ring, the tick and the burst.
+**You should see:** the button goes, dots blink three times, and then the ring, the tick and the burst.
 
-<p><img src="../../../images/svg/core/21-timing/step-6.webp" alt="A clip of the Tickets window. The pointer presses the button, the words change to asking your bank, three dots blink, and then the ring and the tick appear" width="500"></p>
+<p><img src="../../../images/svg/core/21-timing/step-6.webp" alt="A clip of the Tickets window. The pointer presses the button, the button goes, the words change to asking your bank, three dots blink, and then the ring and the tick appear" width="500"></p>
 
 **If you don't:** if the ring starts at once, its `begin` is still `pay.click`.
 
@@ -394,6 +398,7 @@ public final class TicketsPage extends UIElement {
         append(words, checkout);
 
         checkout.onClick("pay", () -> {
+            checkout.remove("pay");
             words.setText("Asking your bank...");
             checkout.play("wait");
         });

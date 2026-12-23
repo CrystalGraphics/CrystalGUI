@@ -1,0 +1,231 @@
+# The pictures in docs/svg/core/README.md, in order.
+#   python tools/studio/studio.py take svg/core/README
+#
+# The hub's one picture: a potion that goes through four of the lessons. The last panel moves.
+
+page = "docs/svg/core/README.md"
+images = "images/svg/core/README"
+examples = []
+
+[defaults]
+window = [20, 20, 900, 300]
+cursor = false
+
+[[picture]]
+name = "build-up"
+allows = "reaches past its window's content"
+app = ""
+moving = true
+scale = 2
+lossy = 88
+clip = { seconds = 4, fps = 30, start = [], later = [] }
+css = ".all { width: 880px; height: 262px; flex-direction: row; gap: 8px; padding: 8px; background: #10131c; } .c { width: 210px; height: 246px; align-items: center; justify-content: center; gap: 8px; border-radius: 12px; background: #1b2030; } .p { width: 200px; height: 200px; } .c text { font-size: 13px; color: #cfd8ec; }"
+stage = { class = "all", children = [{ class = "c", children = [{ svg = """
+<svg class="p" viewBox="46 40 108 108">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1d2b64"/>
+      <stop offset="1" stop-color="#8a3f8f"/>
+    </linearGradient>
+    <linearGradient id="liquid" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ff7ac6"/>
+      <stop offset="1" stop-color="#5b1fa8"/>
+    </linearGradient>
+    <clipPath id="six">
+      <path d="M100 38 L154 69 V131 L100 162 L46 131 V69 Z"/>
+    </clipPath>
+    <path id="round" d="M10 100 A90 90 0 0 1 190 100"/>
+    <filter id="light" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="5" result="soft"/>
+      <feMerge>
+        <feMergeNode in="soft"/>
+        <feMergeNode in="soft"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- the potion -->
+  <g transform="translate(58 50) scale(0.7)">
+      <path d="M48 24 V42 A36 36 0 1 0 72 42 V24" fill="#cfe8ff" fill-opacity="0.15" stroke="#cfe8ff" stroke-width="5"/>
+      <rect x="51" y="5" width="18" height="14" rx="3" fill="#b07a44"/>
+      <rect x="42" y="16" width="36" height="9" rx="4" fill="#e8f4ff"/>
+      <path d="M30 68 Q45 60 60 68 T90 68 A31 31 0 1 1 30 68" fill="url(#liquid)"/>
+      <g fill="#ffd9f3">
+        <circle cx="46" cy="92" r="4"/>
+        <circle cx="74" cy="95" r="3.5"/>
+        <circle cx="61" cy="98" r="3"/>
+      </g>
+  </g>
+</svg>
+""" }, { kind = "text", text = "1. the potion you drew" }] }, { class = "c", children = [{ svg = """
+<svg class="p" viewBox="28 28 144 144">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1d2b64"/>
+      <stop offset="1" stop-color="#8a3f8f"/>
+    </linearGradient>
+    <linearGradient id="liquid" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ff7ac6"/>
+      <stop offset="1" stop-color="#5b1fa8"/>
+    </linearGradient>
+    <clipPath id="six">
+      <path d="M100 38 L154 69 V131 L100 162 L46 131 V69 Z"/>
+    </clipPath>
+    <path id="round" d="M10 100 A90 90 0 0 1 190 100"/>
+    <filter id="light" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="5" result="soft"/>
+      <feMerge>
+        <feMergeNode in="soft"/>
+        <feMergeNode in="soft"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- the night behind it, cut to a hexagon -->
+  <g clip-path="url(#six)">
+    <rect x="40" y="30" width="120" height="140" fill="url(#sky)"/>
+    <path d="M40 142 L74 104 L96 128 L126 92 L160 134 V170 H40 Z" fill="#141a3c"/>
+    <circle cx="70" cy="66" r="1.8" fill="white"/>
+    <circle cx="136" cy="72" r="1.8" fill="white"/>
+    <circle cx="92" cy="52" r="1.4" fill="white"/>
+  </g>
+  <path d="M100 38 L154 69 V131 L100 162 L46 131 V69 Z" fill="none" stroke="#d9a93f" stroke-width="4"/>
+
+  <!-- the potion -->
+  <g transform="translate(58 50) scale(0.7)">
+      <path d="M48 24 V42 A36 36 0 1 0 72 42 V24" fill="#cfe8ff" fill-opacity="0.15" stroke="#cfe8ff" stroke-width="5"/>
+      <rect x="51" y="5" width="18" height="14" rx="3" fill="#b07a44"/>
+      <rect x="42" y="16" width="36" height="9" rx="4" fill="#e8f4ff"/>
+      <path d="M30 68 Q45 60 60 68 T90 68 A31 31 0 1 1 30 68" fill="url(#liquid)"/>
+      <g fill="#ffd9f3">
+        <circle cx="46" cy="92" r="4"/>
+        <circle cx="74" cy="95" r="3.5"/>
+        <circle cx="61" cy="98" r="3"/>
+      </g>
+  </g>
+</svg>
+""" }, { kind = "text", text = "2. cut to a shape" }] }, { class = "c", children = [{ svg = """
+<svg class="p" viewBox="-8 -8 216 216">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1d2b64"/>
+      <stop offset="1" stop-color="#8a3f8f"/>
+    </linearGradient>
+    <linearGradient id="liquid" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ff7ac6"/>
+      <stop offset="1" stop-color="#5b1fa8"/>
+    </linearGradient>
+    <clipPath id="six">
+      <path d="M100 38 L154 69 V131 L100 162 L46 131 V69 Z"/>
+    </clipPath>
+    <path id="round" d="M10 100 A90 90 0 0 1 190 100"/>
+    <filter id="light" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="5" result="soft"/>
+      <feMerge>
+        <feMergeNode in="soft"/>
+        <feMergeNode in="soft"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- the night behind it, cut to a hexagon -->
+  <g clip-path="url(#six)">
+    <rect x="40" y="30" width="120" height="140" fill="url(#sky)"/>
+    <path d="M40 142 L74 104 L96 128 L126 92 L160 134 V170 H40 Z" fill="#141a3c"/>
+    <circle cx="70" cy="66" r="1.8" fill="white"/>
+    <circle cx="136" cy="72" r="1.8" fill="white"/>
+    <circle cx="92" cy="52" r="1.4" fill="white"/>
+  </g>
+  <path d="M100 38 L154 69 V131 L100 162 L46 131 V69 Z" fill="none" stroke="#d9a93f" stroke-width="4"/>
+
+  <!-- the ring, and the words round it -->
+  <circle cx="100" cy="100" r="76" fill="none" stroke="#2c3448" stroke-width="9"/>
+  <circle cx="100" cy="100" r="76" fill="none" stroke="#ffb52e" stroke-width="9" stroke-linecap="round"
+      pathLength="100" stroke-dasharray="70 100"/>
+  <text font-size="17" font-weight="bold" letter-spacing="2" fill="#f3e6c8" text-anchor="middle">
+    <textPath href="#round" startOffset="50%">MOONLIGHT TONIC</textPath>
+  </text>
+
+  <!-- the potion -->
+  <g transform="translate(58 50) scale(0.7)">
+      <path d="M48 24 V42 A36 36 0 1 0 72 42 V24" fill="#cfe8ff" fill-opacity="0.15" stroke="#cfe8ff" stroke-width="5"/>
+      <rect x="51" y="5" width="18" height="14" rx="3" fill="#b07a44"/>
+      <rect x="42" y="16" width="36" height="9" rx="4" fill="#e8f4ff"/>
+      <path d="M30 68 Q45 60 60 68 T90 68 A31 31 0 1 1 30 68" fill="url(#liquid)"/>
+      <g fill="#ffd9f3">
+        <circle cx="46" cy="92" r="4"/>
+        <circle cx="74" cy="95" r="3.5"/>
+        <circle cx="61" cy="98" r="3"/>
+      </g>
+  </g>
+</svg>
+""" }, { kind = "text", text = "3. a ring, and words on a curve" }] }, { class = "c", children = [{ svg = """
+<svg class="p" viewBox="-8 -8 216 216">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1d2b64"/>
+      <stop offset="1" stop-color="#8a3f8f"/>
+    </linearGradient>
+    <linearGradient id="liquid" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ff7ac6"/>
+      <stop offset="1" stop-color="#5b1fa8"/>
+    </linearGradient>
+    <clipPath id="six">
+      <path d="M100 38 L154 69 V131 L100 162 L46 131 V69 Z"/>
+    </clipPath>
+    <path id="round" d="M10 100 A90 90 0 0 1 190 100"/>
+    <filter id="light" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="5" result="soft"/>
+      <feMerge>
+        <feMergeNode in="soft"/>
+        <feMergeNode in="soft"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- the night behind it, cut to a hexagon -->
+  <g clip-path="url(#six)">
+    <rect x="40" y="30" width="120" height="140" fill="url(#sky)"/>
+    <path d="M40 142 L74 104 L96 128 L126 92 L160 134 V170 H40 Z" fill="#141a3c"/>
+    <circle cx="70" cy="66" r="1.8" fill="white"/>
+    <circle cx="136" cy="72" r="1.8" fill="white"/>
+    <circle cx="92" cy="52" r="1.4" fill="white"/>
+  </g>
+  <path d="M100 38 L154 69 V131 L100 162 L46 131 V69 Z" fill="none" stroke="#d9a93f" stroke-width="4"/>
+
+  <!-- the ring, and the words round it -->
+  <circle cx="100" cy="100" r="76" fill="none" stroke="#2c3448" stroke-width="9"/>
+  <circle cx="100" cy="100" r="76" fill="none" stroke="#ffb52e" stroke-width="9" stroke-linecap="round"
+      pathLength="100" stroke-dasharray="0 100" filter="url(#light)">
+    <animate attributeName="stroke-dasharray" values="0 100;100 100;100 100" keyTimes="0;0.8;1" dur="4s" repeatCount="indefinite"/>
+  </circle>
+  <text font-size="17" font-weight="bold" letter-spacing="2" fill="#f3e6c8" text-anchor="middle">
+    <textPath href="#round" startOffset="50%">MOONLIGHT TONIC</textPath>
+  </text>
+
+  <!-- the potion -->
+  <g transform="translate(58 50) scale(0.7)">
+      <path d="M48 24 V42 A36 36 0 1 0 72 42 V24" fill="#cfe8ff" fill-opacity="0.15" stroke="#cfe8ff" stroke-width="5"/>
+      <rect x="51" y="5" width="18" height="14" rx="3" fill="#b07a44"/>
+      <rect x="42" y="16" width="36" height="9" rx="4" fill="#e8f4ff"/>
+      <path d="M30 68 Q45 60 60 68 T90 68 A31 31 0 1 1 30 68" fill="url(#liquid)"/>
+      <g fill="#ffd9f3">
+        <circle cx="46" cy="92" r="4">
+          <animate attributeName="cy" values="92;68" dur="2s" begin="0s" repeatCount="indefinite"/>
+        </circle>
+        <circle cx="74" cy="95" r="3.5">
+          <animate attributeName="cy" values="95;71" dur="2s" begin="0s" repeatCount="indefinite"/>
+        </circle>
+        <circle cx="61" cy="98" r="3">
+          <animate attributeName="cy" values="98;74" dur="2s" begin="0s" repeatCount="indefinite"/>
+        </circle>
+        <animate attributeName="opacity" values="0;1;1;0" dur="2s" repeatCount="indefinite"/>
+      </g>
+  </g>
+</svg>
+""" }, { kind = "text", text = "4. light, and movement" }] }] }
+crop = ".all"

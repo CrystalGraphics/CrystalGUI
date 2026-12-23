@@ -32,7 +32,7 @@ There are two more animations, made just for moving. With them, one small file i
 
 ## Three ways to move
 
-You know them already, from [Lesson 8, Groups and transforms: move shapes together](08-groups-and-transforms.md): shapes can be **moved**, **turned** and made **bigger or smaller**. That's what `transform` does, once.
+A shape can be **moved**, **turned**, and made **bigger or smaller**. That's what its `transform` does, once. ([Lesson 8, Groups and transforms: move shapes together](08-groups-and-transforms.md) has more about it, but you can do without.)
 
 **`animateTransform`** does the same over time. And **`animateMotion`** is for a movement that's not a straight line. You draw the way, and the shape follows it.
 
@@ -145,7 +145,7 @@ A dot could be anything. An arrow is a ship, but it has to point where it sails.
   </path>
 ```
 
-**`rotate="auto"`** turns it along the path, just like `orient="auto"` turns an arrowhead on a line.
+**`rotate="auto"`** turns it along the path.
 
 **You should see:** a small ship that steers through every bend.
 
@@ -228,8 +228,9 @@ Then a method in `RadarPage.java`. It makes a ship, gives it a movement, and put
 
 - **`animateMotion(route)`** is the `<animateMotion>`, and `route` is its `path`.
 - **The rest are the attributes** that you wrote in the drawing.
+- **`radar.append("found", ship)`** puts the ship in the group with the `id` `found`.
 
-And two calls, at the end of the constructor:
+And two calls, at the end of the constructor. Each route is written like the way you drew, with a `Z` at the end, so it's a loop:
 
 ```java
         ship("M36 104 C36 60 104 56 100 96 S36 148 36 104 Z", "8s");
@@ -262,7 +263,7 @@ If the drawing is on your page, and your stylesheet should decide, CSS can do al
 
 | Here | In CSS |
 |---|---|
-| **`animateTransform`** | `rotate`, `scale` and `translate` in a `@keyframes`, as your clock's hands did |
+| **`animateTransform`** | `rotate`, `scale` and `translate` in a `@keyframes` |
 | **`animateMotion`** | [offset-path](../../css/reference/motion/motion-paths.md), with `offset-distance` from `0%` to `100%` |
 
 What it can't do is go along with the file. [SVG animation](../reference/animation.md) has the rest: waiting on the way, sailing backwards, and leaning a shape over.

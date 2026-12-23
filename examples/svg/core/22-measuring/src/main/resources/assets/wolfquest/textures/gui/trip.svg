@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200">
+  <defs>
+    <path id="road" pathLength="1" d="M40 168 C40 96 108 176 122 112 S60 44 136 38 S226 84 212 128 S276 184 274 56"/>
+  </defs>
+
+  <!-- the land -->
+  <rect width="320" height="200" rx="12" fill="#cfe6b8"/>
+  <path d="M0 74 Q60 60 70 0 H12 Q0 0 0 12 Z" fill="#7fc3e8"/>
+  <path d="M232 200 Q236 164 270 170 T320 150 V188 Q320 200 308 200 Z" fill="#a8d08d"/>
+
+  <!-- the road -->
+  <use href="#road" class="way"/>
+  <g id="stops" fill="white" stroke="#4a5568" stroke-width="3"/>
+
+  <!-- the car, drawn round 0 0 -->
+  <g id="car">
+    <rect x="-14" y="-8" width="28" height="16" rx="4" fill="#ff7043"/>
+    <rect x="3" y="-6" width="7" height="12" rx="2" fill="#2b3340"/>
+    <rect x="-11" y="-6" width="10" height="12" rx="2" fill="#ffab91"/>
+  </g>
+</svg>

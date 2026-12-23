@@ -44,7 +44,7 @@ They don't wrap, either. A long line just goes on, over the edge of the drawing.
 
 ## What you need
 
-- **[Lesson 3, Downloaded drawings: use a picture somebody else drew](03-downloaded-drawings.md)** helps, because we'll write along an arc. You don't need its code.
+- **[Round lines](../introduction/06-round-lines.md), from the introduction,** where you met the letter `A`. We'll write along an arc like that.
 - **A fresh copy of [this lesson's mod](../../../examples/svg/core/17-text/),** open in the game. Copy the whole folder to a new place, such as `wolfquest-badges`, start the game from there, and open *Badges* from the launcher.
 - **Three of its files open in your editor:**
   - `src/main/resources/assets/wolfquest/textures/gui/badge.svg`, the drawing
@@ -156,7 +156,7 @@ A title on a badge goes round it. For that, you draw the line that the letters s
     <path id="over" d="M46 120 A74 74 0 0 1 194 120"/>
 ```
 
-It starts on the left, at `46 120`, and goes over the top to the right, at `194 120`. Then have some words stand on it. Add this under the number:
+It's half a circle with a radius of `74`. The badge's middle is at 120, so the path starts 74 to the left of it, at `46`, goes over the top, and ends 74 to the right, at `194`. Then have some words stand on it. Add this under the number:
 
 ```xml
   <text class="rim">
