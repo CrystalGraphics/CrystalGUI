@@ -666,6 +666,14 @@ These are the `marker` element's attributes:
 | `orient` | which way it's turned, as the next picture shows | it's `0`, so it doesn't turn |
 | `markerUnits` | with `userSpaceOnUse`, its size is in the drawing's units, and doesn't follow the line's thickness | it follows the line |
 
+**In Java:**
+
+```java
+SvgMarker arrow = new SvgMarker().id("arrow").viewBox(0, 0, 10, 10).ref(5, 5).size(4, 4).orient("auto");
+arrow.append(SvgShape.path("M0 0 L10 5 L0 10 Z").addClass("arrowhead"));
+drawing.append(arrow);
+```
+
 **Anything outside its `markerWidth` and `markerHeight` is cut off.** If an arrowhead looks sliced, make its `viewBox`
 bigger, or write [overflow: visible](../../css/reference/layout/scrolling/scrolling.md#overflow) on the marker.
 

@@ -8,6 +8,8 @@ import java.util.function.Supplier;
 public final class Lands {
 
     public static final ApplicationKind MAP = app("lands:map", "Map", MapPage::new);
+    public static final ApplicationKind CURVE = app("lands:curve", "Speed curve", CurvePage::new);
+    public static final ApplicationKind FORECAST = app("lands:forecast", "Today", ForecastPage::new);
     public static final ApplicationKind SIGN = app("lands:sign", "Signpost", SignPage::new);
 
     private Lands() {

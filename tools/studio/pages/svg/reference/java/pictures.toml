@@ -128,6 +128,21 @@ clip = { seconds = 6.0, fps = 30, start = [["point", "window", 40, 320]], later 
 ] }
 
 [[picture]]
+name = "atlas"
+app = "drawings:atlas"
+sheet = "drawings:atlas"
+css_file = "examples/svg/reference/java/drawings/src/main/resources/assets/drawings/ui/styles/atlas.css"
+clip = { seconds = 7.0, fps = 30, start = [["point", "window", 40, 320]], later = [
+    [0.3, ["glide", "button @ The wood", 0.5]],
+    [1.0, ["click", "button @ The wood"]],
+    [2.2, ["glide", "button @ The hills", 0.4]],
+    [2.8, ["click", "button @ The hills"]],
+    [4.0, ["glide", "button @ Everything", 0.4]],
+    [4.6, ["click", "button @ Everything"]],
+    [5.8, ["glide", "window", 40, 320, 0.5]],
+] }
+
+[[picture]]
 name = "lights"
 app = "drawings:lights"
 sheet = "drawings:lights"

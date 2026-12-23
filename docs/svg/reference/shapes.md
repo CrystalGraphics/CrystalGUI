@@ -27,6 +27,9 @@ goes and how big it is. There are seven shapes, and everything you draw is made 
 **New to SVG?** [Introduction to SVG](../introduction/01-introduction-to-svg.md) explains how a drawing is written, and its
 lessons draw a whole one in your game. This page is for looking up a shape once you know that.
 
+**Many entries show the same thing in Java too.** There, `drawing` is your [SvgElement](java.md), and a shape you make is black until your
+CSS gives it a colour, such as by its class.
+
 ---
 
 ## How the numbers work
@@ -172,6 +175,8 @@ The knob moves from `44` to `76`, which is `32` units. This `svg` is `240px` wid
 - **Past the edge:** the `svg` cuts off anything outside it, as the third picture shows. Write
   [overflow: visible](../../css/reference/layout/scrolling/scrolling.md#overflow) on the `svg` to keep it.
 - **On other shapes:** nothing happens. A `rect` uses [x and y](#x), and a `path` only has [d](#d).
+- **In Java:** `dot.cx(90).cy(30)`, on a [shape](java.md#change-a-shape-that-is-on-the-page). It sets the attribute, so a rule in your
+  stylesheet wins over it.
 
 **Default:** `0`, the left or top edge of the grid · **Inherited:** no · **Animates:** yes
 
@@ -248,6 +253,7 @@ diagonal of about `223.6`, and `223.6 ÷ 1.414` is about `158`. So `r: 50%` is `
 - **On an `ellipse` or a `rect`:** nothing happens. They use [rx and ry](#rx).
 - **At the moment, two kinds of value don't work:** an `em` length, and a `calc()` that takes a length away from a
   percentage, such as `calc(50% - 20px)`. CrystalGUI skips the line, and says so in the log.
+- **In Java:** `dot.r(24)`.
 
 **Default:** `0`, so nothing is drawn · **Inherited:** no · **Animates:** yes
 
@@ -300,6 +306,7 @@ size too: `x: calc(50% - 25px)` for one that's `50` units wide.
   [image](elements.md#image) only has them as attributes.
 - **On `text`:** use the `x` and `y` attributes instead. [SVG text](text.md) explains why they can hold several numbers.
 - **On elements outside an SVG:** nothing happens. Use [left and top](../../css/reference/layout/positioning/position.md#left) there.
+- **In Java:** `tile.x(60).y(20)`. A `use` and a `text` have `at(60, 20)` instead.
 
 **Default:** `0`, the left or top edge of the grid · **Inherited:** no · **Animates:** yes
 
@@ -336,6 +343,7 @@ This `rect` starts as `50` units wide and `30` tall:
 - **At the moment, `calc()`, `min()` and `max()` draw nothing when they mix a percentage with a length**, such as
   `width: calc(50% - 10px)`. If they only use lengths, such as `calc(20px + 10px)`, they work.
 - **[min-width](../../css/reference/layout/basics/size.md#min-width) and the other limits do nothing** to a shape.
+- **In Java:** `bar.width(80).height(12)`.
 
 ---
 
@@ -400,6 +408,7 @@ direction. So the oval is twice `rx` wide and twice `ry` tall:
   CSS.
 - **At the moment, two kinds of value don't work:** an `em` length, and a `calc()` that takes a length away from a
   percentage. CrystalGUI skips the line, and says so in the log.
+- **In Java:** `tile.corners(12, 12)` for a `rect`, and `oval.rx(40).ry(20)` for an `ellipse`.
 
 **Default:** `auto` · **Inherited:** no · **Animates:** yes
 
@@ -470,6 +479,16 @@ to the start.
     d: path("M70 8 L28 68 H56 L48 112 L92 50 H62 Z");
 }
 ```
+
+**In Java,** `d` takes the same text, or a method for each letter, which is clearer when your code works out the numbers:
+
+```java
+bolt.d("M70 8 L28 68 H56 L48 112 L92 50 H62 Z");
+
+SvgShape hills = SvgShape.path(p -> p.move(0, 80).line(40, 30).curve(60, 30, 80, 70, 120, 60));
+```
+
+The methods are `move` for `M`, `line` for `L`, `curve` for `C`, `quad` for `Q`, `arc` for `A` and `close` for `Z`.
 
 ---
 

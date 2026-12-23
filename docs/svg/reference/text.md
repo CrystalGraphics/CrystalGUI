@@ -146,6 +146,9 @@ They're all in an `svg` with this CSS:
 
 </details>
 
+**Many entries show the same thing in Java too.** There, `drawing` is your [SvgElement](java.md), and a shape you make is black until your
+CSS gives it a colour, such as by its class.
+
 ---
 
 ## text: put words at a point
@@ -180,6 +183,17 @@ check `y` first.
   [white-space: pre](../../css/reference/text/lines-and-wrapping.md#white-space), keeps them.
 - **Players can select it and copy it,** as on a web page. [user-select: none](../../css/reference/text/text-boxes.md#user-select) on
   the text stops that.
+
+**In Java:**
+
+```java
+SvgText name = SvgText.text("Paw").at(40, 80).addClass("name");
+drawing.append(name);
+
+name.content("Claw");                      // other words, whenever you like
+```
+
+For words that are in a file, give the `text` an `id`, and write `drawing.text("name").content("Claw")`.
 
 ### Style it with CSS
 
@@ -267,6 +281,15 @@ them a place of their own:
 </svg>
 ```
 
+**In Java:**
+
+```java
+SvgText note = SvgText.text("").addClass("note");
+note.append(SvgText.span("Bring 3 fangs").at(16, 52));
+note.append(SvgText.span("to the witch").at(16, 90).addClass("quiet"));
+drawing.append(note);
+```
+
 ---
 
 ## x, y, dx, dy and rotate: place each letter
@@ -305,6 +328,9 @@ Makes the words exactly as wide as you say. With no `lengthAdjust`, the gaps bet
 </svg>
 ```
 
+**In Java,** it's `name.textLength(200)`, or `name.textLength(200, true)` to stretch the letters too. To only squeeze words that are
+too long, ask how wide they are first: `if (drawing.lengthOf("name") > 200) drawing.text("name").textLength(200);`.
+
 ---
 
 ## textPath: follow a curve
@@ -336,6 +362,14 @@ A `textPath` goes inside a `text`, and puts its letters along a `path`. Name the
   where the path starts, and go the same way.
 
 You can write the curve here instead of naming one, with `path="M20 90 Q70 10 120 62"`.
+
+**In Java:**
+
+```java
+SvgText words = SvgText.text("").addClass("words");
+words.append(SvgText.onPath("Over the hill", "hill").startOffset("50%"));      // the id of the path
+drawing.append(words);
+```
 
 ---
 

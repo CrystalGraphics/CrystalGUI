@@ -1,6 +1,6 @@
 ---
 title: SVG interaction
-description: How to make each shape in a drawing answer to the pointer and the keyboard, with hover styles, clicks, tooltips and links.
+description: How to make each shape in a drawing answer to the pointer and the keyboard, with hover styles, clicks, dragging, tooltips and links.
 sidebar_position: 9
 kind: reference
 ---
@@ -144,6 +144,8 @@ They're all in an `svg` with this CSS:
 |---|---|
 | light a shape up while the pointer is on it | [Change a shape when players point at it](#change-a-shape-when-players-point-at-it) |
 | run some Java when it's clicked | [Do something when players click a shape](#do-something-when-players-click-a-shape) |
+| know where the pointer is, such as on a chart | [Follow the pointer](#follow-the-pointer) |
+| let players move a shape | [Let players drag a shape](#let-players-drag-a-shape) |
 | make a ring's empty middle count, or a thin line easier to hit | [Choose which part of a shape counts](#pointer-events-on-a-shape) |
 | show a tooltip | [title](#title-show-a-tooltip) |
 | make a link | [a](#a-make-a-link) |
@@ -287,11 +289,203 @@ public final class MapPage extends UIElement {
 
 - **It works on a `g` too.** Clicking any shape in the group counts, so a land with a name on it can be one group.
 - **It counts as a click** when the left mouse button goes down and comes up on the same shape, as it does for a `Button`.
-- **If the id is spelled wrong,** the log says `svg: onClick("wod"): nothing in the drawing has that id`. <!-- wrong -->
-- **For a shape you made in Java,** give it the shape instead of an id: `picture.onClick(dot, () -> …)`.
+- **If the id is spelled wrong,** the log says `onClick("wod"): nothing in the drawing has that id`. <!-- wrong -->
+- **To know where they clicked,** ask for two numbers: `map.onClick("wood", (x, y) -> …)`. They're in the drawing's units.
+- **To do something when the pointer reaches a shape, and when it leaves,** use
+  `map.onHover("wood", () -> …, () -> …)`. If only its looks change, `:hover` is enough.
+- **For a shape you made in Java,** give it the shape instead of an id: `picture.onClick(dot, () -> …)`. `onHover` and `onDrag` take one too.
 
 **An animation in the drawing can wait for a click** with no Java at all:
 [Choose when it starts and stops](animation.md#choose-when-it-starts-and-stops).
+
+---
+
+## Follow the pointer
+
+`onMove` tells you where the pointer is each time it moves over the drawing. This chart shows the temperature at the hour that's
+pointed at:
+
+<p><img src="../../../images/svg/reference/interaction/forecast.webp" alt="A window called Today with an orange line that rises and falls. As the pointer crosses the chart, a white dot slides along the line, and the words below say the hour and its temperature" width="640"></p>
+
+```java
+import com.crystalgraphics.svg.element.SvgShape;
+import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.widget.svg.SvgElement;
+import com.crystalgui.widget.text.UIText;
+
+public final class ForecastPage extends UIElement {
+
+    private final int[] degrees = {8, 9, 11, 14, 17, 20, 22, 23, 22, 19, 16, 13, 10};      // every hour from 6:00
+
+    private final SvgShape line = SvgShape.path("");
+    private final SvgShape dot = SvgShape.circle(0, 0, 6);
+    private final UIText reading = new UIText("Point at the line");
+
+    public ForecastPage() {
+        addClass("forecast-page");
+        line.addClass("temperature");
+        dot.addClass("dot");
+        line.d(p -> {
+            p.move(0, height(0));
+            for (int hour = 1; hour < degrees.length; hour++) p.line(hour * 20, height(hour));
+        });
+
+        SvgElement chart = new SvgElement().viewBox(0, 0, 240, 120);
+        chart.addClass("chart");
+        chart.append(line).append(dot);
+        chart.onMove((x, y) -> read(Math.round(x / 20)));      // the hours are 20 units apart
+
+        append(chart, reading);
+    }
+
+    private void read(int hour) {
+        int h = Math.max(0, Math.min(degrees.length - 1, hour));
+        dot.moveTo(h * 20, height(h));
+        reading.setText((6 + h) + ":00, " + degrees[h] + " degrees");
+    }
+
+    private float height(int hour) {
+        return 120 - degrees[hour] * 4;
+    }
+}
+```
+
+<details>
+<summary>The CSS in this picture</summary>
+
+```css
+.forecast-page {
+    width: 100%;
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    background: #1b1f2a;
+}
+
+.forecast-page > text {
+    font-size: 18px;
+}
+
+.chart {
+    width: 340px;
+    background: #12151d;
+}
+
+.temperature {
+    fill: none;
+    stroke: #ffb347;
+    stroke-width: 4px;
+    stroke-linejoin: round;
+}
+
+.dot {
+    fill: white;
+    opacity: 0;
+}
+
+.chart:hover .dot {
+    opacity: 1;
+}
+```
+
+</details>
+
+**`x` and `y` are in the drawing's units,** the same ones its shapes are drawn with. The hours are `20` units apart, so `x / 20` is
+which hour it is. That stays true if the chart is drawn bigger, or if it's [zoomed](java.md#show-a-part-of-a-drawing).
+
+---
+
+## Let players drag a shape
+
+`onDrag` tells you where the pointer is while it's holding a shape. **Moving the shape is up to you,** so you decide how far it can go.
+Dragging this dot bends the line:
+
+<p><img src="../../../images/svg/reference/interaction/curve.webp" alt="A window called Speed curve with a blue curve and a yellow dot. The pointer takes the dot and drags it, and the curve bends to follow it" width="640"></p>
+
+```java
+import com.crystalgraphics.svg.element.SvgShape;
+import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.widget.svg.SvgElement;
+
+public final class CurvePage extends UIElement {
+
+    private final SvgShape arms = SvgShape.path("");
+    private final SvgShape curve = SvgShape.path("");
+    private final SvgShape handle = SvgShape.circle(0, 0, 9);
+
+    public CurvePage() {
+        addClass("curve-page");
+        arms.addClass("arms");
+        curve.addClass("curve");
+        handle.addClass("handle");
+
+        SvgElement graph = new SvgElement().viewBox(0, 0, 240, 160);
+        graph.addClass("graph");
+        graph.append(arms).append(curve).append(handle);
+        graph.onDrag(handle, this::bend);                    // each time the handle's dragged somewhere
+
+        append(graph);
+        bend(60, 50);
+    }
+
+    private void bend(float x, float y) {
+        float hx = Math.max(10, Math.min(230, x));           // no further than the graph's edges
+        float hy = Math.max(10, Math.min(150, y));
+        handle.moveTo(hx, hy);
+        arms.d(p -> p.move(20, 140).line(hx, hy).line(220, 20));
+        curve.d(p -> p.move(20, 140).quad(hx, hy, 220, 20));
+    }
+}
+```
+
+<details>
+<summary>The CSS in this picture</summary>
+
+```css
+.curve-page {
+    width: 100%;
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+    background: #1b1f2a;
+}
+
+.graph {
+    width: 360px;
+    background: #12151d;
+}
+
+.arms {
+    fill: none;
+    stroke: #4b5563;
+    stroke-width: 1.5px;
+    stroke-dasharray: 4px 3px;
+}
+
+.curve {
+    fill: none;
+    stroke: #6ec6ff;
+    stroke-width: 4px;
+    stroke-linecap: round;
+}
+
+.handle {
+    fill: #ffd257;
+    cursor: grab;
+}
+
+.handle:hover {
+    fill: white;
+}
+```
+
+</details>
+
+- **Draw the shape round `0 0`,** as this circle is, so that `moveTo(x, y)` puts its middle under the pointer.
+- **It keeps hearing the pointer outside the drawing too,** until the button's let go. That's why `bend` stops at the edges.
+- **To know when they let go,** add something to run: `graph.onDrag(handle, this::bend, () -> save())`. `save` is a method of yours.
+- **Pressing without moving is still a click.**
 
 ---
 

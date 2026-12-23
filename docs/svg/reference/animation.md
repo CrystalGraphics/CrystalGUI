@@ -154,6 +154,9 @@ They're all in an `svg` with this CSS:
 
 </details>
 
+**Many entries show the same thing in Java too.** There, `drawing` is your [SvgElement](java.md), and a shape you make is black until your
+CSS gives it a colour, such as by its class.
+
 ---
 
 ## Move a drawing with CSS
@@ -272,7 +275,16 @@ For only two values, you can write `from="14" to="52"`. If you leave `from` out,
 `by="38"` adds that much to it.
 
 **An attribute that isn't in CSS can't be animated at the moment,** such as a stop's `offset` or a blur's `stdDeviation`. It
-does nothing, and there's no message.
+does nothing, and the log says it `can't be animated`. <!-- wrong -->
+
+**In Java:**
+
+```java
+SvgShape ring = SvgShape.circle(60, 60, 14).addClass("ring");
+ring.append(SvgAnimation.animate("r").values("14", "52").dur("2s").repeatIndefinitely());
+ring.append(SvgAnimation.animate("opacity").values("1", "0").dur("2s").repeatIndefinitely());
+drawing.append(ring);
+```
 
 ---
 
@@ -300,6 +312,13 @@ Changes the shape's `transform`. `type` says which kind, and the values are what
 **It replaces the shape's own `transform`.** To keep both, add `additive="sum"`, or put the shape in a `g` and give the
 `transform` to that.
 
+**In Java:**
+
+```java
+star.append(SvgAnimation.animateTransform("rotate")
+        .values("-30 60 60", "30 60 60", "-30 60 60").dur("2s").repeatIndefinitely());
+```
+
 ---
 
 ## animateMotion: follow a path
@@ -324,6 +343,15 @@ Moves a shape along a path. The shape's own `0`, `0` is the point that stays on 
 - **`keyPoints="0;1;1"`** says how far along the path to be at each of the `keyTimes`, where `1` is its end. The dot on the
   treasure map uses it to wait at the cross.
 
+**In Java:**
+
+```java
+plane.append(SvgAnimation.animateMotion("M20 60 C20 10 100 10 120 60 S220 110 220 60")
+        .rotate("auto").dur("4s").repeatIndefinitely());
+
+plane.append(SvgAnimation.animateMotion("").motionPath("track").dur("4s"));      // or a path in the drawing, by its id
+```
+
 CSS has [offset-path](../../css/reference/motion/motion-paths.md) for the same job.
 
 ---
@@ -341,6 +369,8 @@ Gives a value from one time until another, with nothing in between. It's how to 
 ```
 
 Without an `end` or a `dur`, it stays.
+
+**In Java,** it's `light.append(SvgAnimation.set("fill", "#6ec6ff").begin("0.6s").end("3.2s"))`.
 
 ---
 
@@ -396,7 +426,7 @@ click. `click` by itself means the shape the animation is in, which needs an `id
 | `chest.click` | when a player clicks `chest`. `mousedown`, `mouseup`, `mouseover` and `mouseout` work too |
 | `first.end + 0.5s` | any of those, and a time later. `- 0.5s` is earlier |
 | `1s; chest.click` | several of them. It starts at each one |
-| `indefinite` | never by itself. [Java](java.md#move-a-drawing-from-java) can start it |
+| `indefinite` | never by itself. [Java starts it](#start-it-from-java-and-hear-it-end) |
 
 These decide what happens at the end, and in between:
 
@@ -408,6 +438,29 @@ These decide what happens at the end, and in between:
 | `min` and `max` | the shortest and longest it can take in all | nothing limits it |
 
 **`fill` has two jobs.** On a shape, it's a colour. On an animation, it's what happens at the end.
+
+### Start it from Java, and hear it end
+
+Give the animation an `id`, and `begin="indefinite"`, so that it waits for you:
+
+```xml
+<animate id="open" attributeName="height" values="0;60" dur="0.5s" begin="indefinite" fill="freeze"/>
+```
+
+```java
+door.onPressed.connect(() -> drawing.play("open"));
+drawing.animation("open").onEnd(() -> title.setText("Come in"));
+```
+
+| Write | What it does |
+|---|---|
+| `drawing.play("open")` | starts it now. If it's running already, `restart` decides what happens |
+| `drawing.stop("open")` | ends it now |
+| `drawing.animation("open")` | the animation itself, for `onBegin`, `onRepeat` and `onEnd` |
+| `drawing.pauseAnimations()` | stops the drawing's clock, so all of its animations stand still. `unpauseAnimations()` starts it again |
+| `drawing.setCurrentTime(1.5f)` | moves the clock to a second and a half. `currentTime()` says where it is |
+
+`onEnd` runs once an animation has finished all its runs, so one that repeats for ever never gets there.
 
 ---
 
@@ -450,6 +503,8 @@ These decide what happens at the end, and in between:
 
 </details>
 
+**In Java,** it's `.calcMode("spline").keySplines("0.4 0 0.2 1; 0.4 0 0.2 1")`, on the same line as `values`.
+
 ### Give each value its own time
 
 Normally, each step takes the same time. `keyTimes` says when each value is reached instead, as a part of the whole run: `0` is its
@@ -478,9 +533,12 @@ values have three steps between them, so there are three groups:
     calcMode="spline" keySplines="0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1" dur="2s" repeatCount="indefinite"/>
 ```
 
+**In Java,** it's `.keyTimes(0, 0.2f, 0.8f, 1)`.
+
 - **`keyTimes` needs as many numbers as `values` has,** and starts with `0`.
 - **`keySplines` needs one group fewer.**
-- **If the numbers don't match up, the animation does nothing,** and there's no message. So if one won't start, count these first.
+- **If the numbers don't match up, the animation does nothing,** and the log says which ones, such as
+  `values has 3 and keyTimes has 2`. <!-- wrong -->
 
 <details>
 <summary>The SVG in these pictures</summary>

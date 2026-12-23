@@ -249,6 +249,9 @@ Four CSS properties change how they look: [flood-color](#flood-color), [flood-op
 icon is a picture, so your rules do nothing to the shapes in it. Put that drawing's CSS
 [in the file itself](files.md#use-css-and-animations-in-a-file) instead.
 
+**Many entries show the same thing in Java too.** There, `drawing` is your [SvgElement](java.md), and a shape you make is black until your
+CSS gives it a colour, such as by its class.
+
 ---
 
 ## How a filter works
@@ -288,6 +291,14 @@ The other pictures on this page use the same `.card`, unless they say so.
 - **`<feGaussianBlur …/>`** is the step. All their names start with `fe`, which is short for *filter effect*.
 - **`filter="url(#soft)"`** puts it on the potion, just as `fill="url(#brew)"` puts a gradient on a shape. In a stylesheet, it's
   `filter: url(#soft)`.
+
+**In Java,** a step is a `SvgFilterPrimitive`, and its attributes are written as they are in the SVG:
+
+```java
+SvgFilter soft = new SvgFilter().id("soft");
+soft.append(new SvgFilterPrimitive("feGaussianBlur").attribute("stdDeviation", "3"));
+drawing.append(soft);
+```
 
 ### Join steps into an effect
 
@@ -340,8 +351,8 @@ Every step can say what it uses with `in`. Steps that join two pictures have an 
 | `SourceAlpha` | the drawing's shape in solid black. It's what you want for shadows and glows |
 | a name | what the step with that `result` made |
 
-If you use a name that no earlier step has, you get what the step before made, with no warning. So if one looks wrong,
-check that both names match, capital letters included.
+If you use a name that no earlier step has, you get what the step before made instead, and the log names the filter, the step
+and the name. Capital letters have to match too.
 
 ### Give a glow more room
 
@@ -361,6 +372,7 @@ to reach three tenths past the other side.
 - **A step can have an `x`, `y`, `width` and `height` of its own,** which cut off only what that step makes. They're in the
   drawing's units, or parts of it with `primitiveUnits="objectBoundingBox"` on the filter.
 - **A bigger region takes longer to draw,** so don't make it much bigger than the glow.
+- **In Java,** it's `soft.region(-0.3f, -0.3f, 1.6f, 1.6f, false)`. With `true`, they're in the drawing's units.
 
 ---
 

@@ -1,5 +1,6 @@
 package com.example.drawings;
 
+import com.crystalgraphics.svg.element.SvgPathBuilder;
 import com.crystalgraphics.svg.element.SvgShape;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.control.Button;
@@ -32,11 +33,15 @@ public final class PricesPage extends UIElement {
     }
 
     private void draw() {
-        StringBuilder points = new StringBuilder();
-        for (int day = 0; day < prices.length; day++) {
-            points.append(day == 0 ? "M" : " L").append(day * 40).append(' ').append(150 - prices[day] * 3);
+        line.d(this::plot);
+        area.d(p -> plot(p).line(360, 160).line(0, 160).close());                 // the same line, closed at the bottom
+    }
+
+    private SvgPathBuilder plot(SvgPathBuilder p) {
+        p.move(0, 150 - prices[0] * 3);
+        for (int day = 1; day < prices.length; day++) {
+            p.line(day * 40, 150 - prices[day] * 3);
         }
-        line.d(points.toString());
-        area.d(points + " L360 160 L0 160 Z");                                    // the same line, closed at the bottom
+        return p;
     }
 }

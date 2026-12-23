@@ -324,13 +324,16 @@ the grid, which is the gem. To give a place a name, use a [view](elements.md#vie
 own notes. If its letters look different in the game, turn the text into paths before you save it, since players may not have your
 font.
 
-**What isn't drawn has a message in the log:**
+**What isn't drawn has a message in the log.** Each one that's about something inside a drawing starts with its file's name, such as
+`svg mymod:textures/gui/lantern.svg:`.
 
 | The log says | What it means |
 |---|---|
 | `svg is not well formed: mymod:textures/gui/lantern.svg: line 4: …` | there's a mistake in the text, such as a missing `"` or `/>`, on that line or the one above it. Nothing in the file is drawn |
 | `svg: no 'something' element yet, skipped with what is inside it` <!-- wrong --> | CrystalGUI doesn't know that element. The rest is drawn |
 | `svg: the content of a foreignObject is not read from text; append elements in Java` <!-- wrong --> | [foreignObject](elements.md#foreignobject) needs Java |
+| `a fill names #brew, and nothing in the drawing has that id` <!-- wrong --> | an id is spelled wrong, or its gradient is missing. It says *a use*, *a mask*, *a filter* and so on for those. What it names isn't drawn, or does nothing |
+| `<animate> glow does nothing: keySplines has 1 and it needs 2` <!-- wrong --> | an animation's numbers [don't match up](animation.md#give-each-value-its-own-time) |
 | `svg: an image of a web address is not drawn` <!-- wrong --> | an [image](elements.md#image) in the file is on a website. Put that picture in your mod |
 
 A `<script>` never runs.
