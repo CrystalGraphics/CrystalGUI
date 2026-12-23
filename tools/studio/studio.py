@@ -320,6 +320,10 @@ class Page:
                 step = moment_step(picture)
                 last = max(at for at, _ in picture["moments"])
                 shot["clip"] = {"seconds": last + step, "fps": 1 / step, "start": picture["start"]}
+            if "drawings" in shot:
+                # Each of these svgs, as it is after a step: its file is beside the shot list
+                drawn = [["drawing", on, read(self.file.parent / file)] for on, file in shot.pop("drawings").items()]
+                shot["do"] = drawn + shot.get("do", [])
             css = self.css(picture, panel)
             sheet = "studio:stage" if "stage" in shot else shot.pop("sheet", None)
             shot.pop("sheet", None)

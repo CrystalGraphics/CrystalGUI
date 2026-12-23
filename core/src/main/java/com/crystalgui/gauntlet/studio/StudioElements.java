@@ -27,6 +27,11 @@ import dev.vfyjxf.taffy.geometry.FloatRect;
 import org.joml.Vector2f;
 
 import javax.annotation.Nullable;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -165,6 +170,22 @@ final class StudioElements {
         return document != null && document.ask(() -> {
             if (!(select(document.document(), name) instanceof SvgElement svg)) return false;
             svg.setCurrentTime(seconds);
+            return true;
+        });
+    }
+
+    boolean setDrawing(String name, String markup) {
+        ApplicationDocument document = document();
+        return document != null && document.ask(() -> {
+            if (!(select(document.document(), name) instanceof SvgElement svg)) return false;
+            try {
+                Path file = Files.createTempFile("studio-drawing", ".svg");
+                Files.write(file, markup.getBytes(StandardCharsets.UTF_8));
+                svg.src(file.toString());
+                file.toFile().deleteOnExit();
+            } catch (IOException problem) {
+                throw new UncheckedIOException(problem);
+            }
             return true;
         });
     }
