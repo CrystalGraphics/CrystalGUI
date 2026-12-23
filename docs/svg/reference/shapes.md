@@ -633,7 +633,7 @@ With the same dashes, a bigger number fits more of them:
 <p><img src="../../../images/svg/reference/shapes/path-length-values.webp" alt="Four yellow rings, made of 3 long dashes, 8 dashes, 12 dashes and 30 short dashes" width="880"></p>
 
 **A useful one is `path-length: 100`.** Dash lengths are then percentages of the outline, whatever its size, so
-`stroke-dasharray: 25px 75px` always draws a quarter of it. [Draw a progress ring](../guides/draw-a-progress-ring.md) uses
+`stroke-dasharray: 25px 75px` always draws a quarter of it. [Draw a progress ring](../core/10-dashes.md) uses
 this for a potion that brews.
 
 **Values**

@@ -1,6 +1,6 @@
 # Brewing: the mod for the progress ring lesson
 
-This is the mod you start from in [Draw a progress ring](../../../../docs/svg/guides/draw-a-progress-ring.md). Its app,
+This is the mod you start from in [Draw a progress ring](../../../../docs/svg/core/10-dashes.md). Its app,
 *Brewing*, shows a potion, a line of words, and a button that counts from `0%` to `100%`. **It has no ring yet**, because that's
 what you draw. The finished files are at the end of the lesson.
 
