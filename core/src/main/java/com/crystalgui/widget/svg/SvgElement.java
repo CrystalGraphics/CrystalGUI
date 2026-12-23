@@ -27,7 +27,9 @@ import com.crystalgui.core.command.ClipboardCommands;
 import com.crystalgraphics.svg.element.SvgText;
 import com.crystalgraphics.platform.input.CgMouseCodes;
 import org.joml.Vector2f;
+import com.crystalgui.style.ComputedStyle;
 import com.crystalgui.style.property.StylePropertyRegistry;
+import com.crystalgui.style.property.visual.border.LengthPercent;
 import com.crystalgraphics.api.paint.CgPaint;
 import com.crystalgraphics.api.vector.CgStroke;
 import com.crystalgraphics.api.vector.CgVectorPath;
@@ -98,7 +100,7 @@ import dev.vfyjxf.taffy.geometry.FloatRect;
  *   <li>With one side set, the other follows the {@code viewBox}'s shape.</li>
  *   <li>{@code preserveAspectRatio} says where a {@code viewBox} of another shape sits ({@code xMidYMid meet}, the web's
  *       initial) and whether it is fitted inside or covers the box ({@code slice}).</li>
- *   <li>A {@code <title>} is the tooltip of what it is in.</li>
+ *   <li>A {@code <title>} is the tooltip of what it is in, and shows by the pointer.</li>
  *   <li>What spills past the box is cut, as the web does for an {@code svg} that is not the root of a page.</li>
  *   <li>With no {@code viewBox}, one unit is one pixel, from the box's top-left.</li>
  * </ul>
@@ -1214,20 +1216,27 @@ public final class SvgElement extends UIElement implements Measurable, DataProvi
         if (!node.id().isEmpty()) document.dispatchEvent(node.id(), name);
     }
 
-    /** The focus ring: a line round the bounds of the focused node, in its {@code outline-color}. */
+    /** The focus ring: a line round the bounds of the focused node, from its {@code outline}'s width and colour. */
     private void paintFocus(CgCanvas canvas, float left, float top, float width, float height) {
         for (SvgNode node : focusable) {
             if (!(node.host() instanceof UIElement twin) || !twin.isFocusVisible()) continue;
+            float ring = focusRing(twin.computedStyle());
+            if (ring <= 0f) continue;
             float[] box = SvgGeometry.bounds(node);
             float[] at = SvgGeometry.toDocument(node, box[0], box[1]);
             float[] fit = fitted(width, height, left, top);
             float x = fit[0] + at[0] * fit[2], y = fit[1] + at[1] * fit[3];
-            float ring = 2f;
             canvas.stroke(CgVectorPath.builder()
                     .addRect(x - ring, y - ring, box[2] * fit[2] + 2 * ring, box[3] * fit[3] + 2 * ring).build(),
                     CgStroke.of(ring),
                     CgPaint.color(twin.computedStyle().argb(StylePropertyRegistry.OUTLINE_COLOR)));
         }
+    }
+
+    /** How thick a focused node's ring is; 0 for {@code outline: none}. */
+    static float focusRing(ComputedStyle style) {
+        LengthPercent width = style.get(StylePropertyRegistry.OUTLINE_WIDTH);
+        return width == null || !style.get(StylePropertyRegistry.OUTLINE_STYLE).draws() ? 0f : width.resolve(0f);
     }
 
     /** The classes this element has from the drawing's root. */
@@ -1267,7 +1276,7 @@ public final class SvgElement extends UIElement implements Measurable, DataProvi
                 if (ui != null) ui.scheduler().afterLayoutIfAbsent(SvgElement.this, fit);
             }
             if (node instanceof SvgInfo info && "title".equals(info.tag())) {
-                if (titles == null) titles = Tooltip.attach(SvgElement.this, "");
+                if (titles == null) titles = Tooltip.attach(SvgElement.this, "").setAtPointer(true);
                 titles.setText(titleOf(document));
             }
             element.setId(node.id());

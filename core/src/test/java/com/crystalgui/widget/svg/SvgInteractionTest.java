@@ -139,6 +139,14 @@ public class SvgInteractionTest extends UiDocumentTestBase {
     }
 
     @Test
+    public void aFocusedShapesRingIsItsOutline() {
+        SvgElement svg = load("<rect id='a' width='10' height='10' tabindex='0' style='outline: 3px solid red'/>"
+                + "<rect id='b' width='10' height='10' tabindex='0' style='outline: none'/>");
+        assertEquals(3f, SvgElement.focusRing(((UIElement) svg.find("a").host()).computedStyle()), 0f);
+        assertEquals(0f, SvgElement.focusRing(((UIElement) svg.find("b").host()).computedStyle()), 0f);
+    }
+
+    @Test
     public void aTitleIsTheTooltipOfWhatItIsIn() {
         SvgElement svg = load("<title>Whole</title><rect width='50' height='50' fill='red'><title>Red</title></rect>");
         float x = svg.box().x(), y = svg.box().y();
@@ -148,6 +156,9 @@ public class SvgInteractionTest extends UiDocumentTestBase {
         move(x + 80, y + 80);
         frame();
         assertEquals("Whole", tip().getLabel().text());
+        frame();
+        assertTrue("it is below the pointer, not the picture", tip().box().worldY() < y + 105);
+        assertEquals(x + 80, tip().box().worldX(), 1f);
     }
 
     private Tooltip tip() {

@@ -26,6 +26,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import com.crystalgui.ui.service.Drag;
+import org.joml.Vector2f;
 
 /**
  * A tooltip — an element promoted into the {@linkplain UIElement#document().isPromoted(this) top layer} and kept
@@ -195,6 +196,26 @@ public class Tooltip extends UIElement {
      */
     public Tooltip setEdgeOf(@Nullable UIElement bar) {
         this.edgeOf = bar;
+        return this;
+    }
+
+    /** How far the pointer's own picture reaches below its tip, which {@link #setAtPointer} keeps clear of. */
+    private static final float POINTER_REACH = 18f;
+
+    private boolean atPointer;
+
+    /**
+     * Sits by the pointer and moves with it, rather than against the anchor's edge: for an anchor whose parts each say
+     * something, such as a map. Off by default.
+     *
+     * <pre>{@code
+     * Tooltip.attach(map, "The Whispering Wood").setAtPointer(true);
+     * }</pre>
+     *
+     * <p>{@link #setSide} is then a side of the pointer, and {@link #setEdgeOf} has no effect.</p>
+     */
+    public Tooltip setAtPointer(boolean on) {
+        this.atPointer = on;
         return this;
     }
 
@@ -986,7 +1007,11 @@ public class Tooltip extends UIElement {
             clear += arrow.protrusion() * box().zoom() / document.box().zoom();
         }
         AnchoredPlacement.Placed placed = null;
-        if (edgeOf != null && against != null && document != null) {
+        if (atPointer && document != null) {
+            ReadOnlyVec2f pointer = document.input().pointer();
+            Vector2f at = AnchoredPlacement.pointerToRoot(document, pointer.x(), pointer.y());
+            placed = AnchoredPlacement.placeInRect(this, new AnchoredPlacement.Rect(at.x(), at.y(), 0f, POINTER_REACH), side, clear, cross);
+        } else if (edgeOf != null && against != null && document != null) {
             AnchoredPlacement.Rect own = AnchoredPlacement.anchorRectInRoot(against, document);
             AnchoredPlacement.Rect edge = AnchoredPlacement.anchorRectInRoot(edgeOf, document);
             if (own != null && edge != null) {
