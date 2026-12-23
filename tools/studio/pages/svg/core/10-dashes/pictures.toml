@@ -1,15 +1,15 @@
-# The pictures in docs/svg/guides/draw-a-progress-ring.md, in order.
-#   python tools/studio/studio.py take svg/guides/draw-a-progress-ring
+# The pictures in docs/svg/core/10-dashes.md, in order.
+#   python tools/studio/studio.py take svg/core/10-dashes
 #
 # The game runs the finished mod. Until step 2 the page has no gold ring, so those pictures hide it.
 
-page = "docs/svg/guides/draw-a-progress-ring.md"
-images = "images/svg/guides/draw-a-progress-ring"
-examples = ["svg/guides/draw-a-progress-ring-finished"]
+page = "docs/svg/core/10-dashes.md"
+images = "images/svg/core/10-dashes"
+examples = ["svg/core/10-dashes-finished"]
 scene = "default"
 
 [lesson]
-starter = "examples/svg/guides/draw-a-progress-ring"
+starter = "examples/svg/core/10-dashes"
 sheet = "src/main/resources/assets/wolfquest/ui/styles/brew.css"
 
 [defaults]

@@ -87,7 +87,7 @@ a bottle that bubbles. You don't need to know any HTML or XML. They carry on fro
 </tr>
 </table>
 
-**Already know the basics?** [Draw a progress ring](guides/draw-a-progress-ring.md) puts a line round that same potion, and
+**Already know the basics?** [Draw a progress ring](core/10-dashes.md) puts a line round that same potion, and
 lets it grow while the potion brews. It works for a skill that recharges too, or for experience that fills up.
 
 **Only want to use an icon you have?** [Files](reference/files.md) is the page for that, and

@@ -7,13 +7,13 @@ kind: lesson
 
 # Draw a progress ring
 
-<!-- remake: python tools/studio/studio.py take svg/guides/draw-a-progress-ring -->
+<!-- remake: python tools/studio/studio.py take svg/core/10-dashes -->
 
 The potion you drew in [Introduction to SVG](../introduction/01-introduction-to-svg.md) is ready the moment it's on the screen.
 Real potions take a while, and players like to see how long is left. So let's draw a line round the bottle that grows as it
 brews:
 
-<p><img src="../../../images/svg/guides/draw-a-progress-ring/brew.webp" alt="A Brewing window with a glowing potion inside a dark ring. Each press of Add an ingredient makes a gold line grow round the ring by a quarter. When it closes, it turns green and the words say Ready to drink. One more press empties it" width="480"></p>
+<p><img src="../../../images/svg/core/10-dashes/brew.webp" alt="A Brewing window with a glowing potion inside a dark ring. Each press of Add an ingredient makes a gold line grow round the ring by a quarter. When it closes, it turns green and the words say Ready to drink. One more press empties it" width="480"></p>
 
 A line that fills up like this is called a **progress ring**. It's a progress bar bent into a circle, which leaves its middle
 free for a picture. You could use one for a skill that's recharging, or for the experience left until the next level.
@@ -36,7 +36,7 @@ There are three parts, and each one ends with something that works, so stop for 
 ## What you need
 
 - **[Introduction to SVG](../introduction/01-introduction-to-svg.md), finished.** You'll use circles, lines and classes from it.
-- **A fresh copy of [this lesson's mod](../../../examples/svg/guides/draw-a-progress-ring/),** open in the game. Copy the
+- **A fresh copy of [this lesson's mod](../../../examples/svg/core/10-dashes/),** open in the game. Copy the
   whole folder to a new place, such as `wolfquest-brewing`, start the game from there, and open *Brewing* from the launcher.
 - **Three of its files open in your editor:**
   - `src/main/resources/assets/wolfquest/textures/gui/brew.svg`, the drawing
@@ -47,7 +47,7 @@ There are three parts, and each one ends with something that works, so stop for 
 
 This is what *Brewing* looks like now:
 
-<p><img src="../../../images/svg/guides/draw-a-progress-ring/start.webp" alt="The Brewing window with a glowing potion, the words 25% brewed and a button called Add an ingredient. There's no ring" width="400"></p>
+<p><img src="../../../images/svg/core/10-dashes/start.webp" alt="The Brewing window with a glowing potion, the words 25% brewed and a button called Add an ingredient. There's no ring" width="400"></p>
 
 Press the button a few times. The words count up from *25% brewed* to *Ready to drink!*, then go back to *0% brewed*. That's
 `show(...)` in `BrewPage.java`. It puts the number in a field called `brewed`, and changes the words. Nothing else happens yet.
@@ -79,7 +79,7 @@ In `brew.svg`, find `</svg>` at the very end. Add these lines above it:
 
 **Where do 60 and 70 come from?** Here's the ring on the drawing's grid:
 
-<p><img src="../../../images/svg/guides/draw-a-progress-ring/ring-map.webp" alt="The potion and a ring on a grid whose numbers go from -20 to 140 in both directions. A red dot at 60, 60 is in the middle of the ring, and a white line from it to the ring is labelled r = 70" width="560"></p>
+<p><img src="../../../images/svg/core/10-dashes/ring-map.webp" alt="The potion and a ring on a grid whose numbers go from -20 to 140 in both directions. A red dot at 60, 60 is in the middle of the ring, and a white line from it to the ring is labelled r = 70" width="560"></p>
 
 - **`cx="60"` and `cy="60"`:** the grid goes from `-20` to `140`, and `60` is halfway between them.
 - **`r="70"`:** from the middle to the edge of the grid is `80`. Stopping at `70` leaves room for the line's own thickness.
@@ -101,7 +101,7 @@ Save both files, and look at the *Brewing* window. It changes by itself.
 
 **You should see:** the potion inside a dark ring.
 
-<p><img src="../../../images/svg/guides/draw-a-progress-ring/track.webp" alt="The Brewing window with a dark purple ring round the potion" width="400"></p>
+<p><img src="../../../images/svg/core/10-dashes/track.webp" alt="The Brewing window with a dark purple ring round the potion" width="400"></p>
 
 **If you don't:** if there's a big black disc over the potion, the drawing has changed and the CSS hasn't reached it. Check that
 `.track` has its dot, and that you've saved `brew.css`.
@@ -134,7 +134,7 @@ Now save both files.
 **You should see:** a gold ring, all the way round. The dark one is still there, but shapes that come later in the drawing go in
 front, so the gold one covers all of it.
 
-<p><img src="../../../images/svg/guides/draw-a-progress-ring/gold.webp" alt="The same window with a whole gold ring round the potion" width="400"></p>
+<p><img src="../../../images/svg/core/10-dashes/gold.webp" alt="The same window with a whole gold ring round the potion" width="400"></p>
 
 **If you don't:** if the potion is behind a black disc again, look for `class="ring"` in the drawing and `.ring` in the
 stylesheet. They have to match.
@@ -170,7 +170,7 @@ Save it. You only changed CSS, so you can watch it happen.
 
 **You should see:** eleven gold dashes, with the dark ring showing in the gaps.
 
-<p><img src="../../../images/svg/guides/draw-a-progress-ring/dashes.webp" alt="The ring is now eleven short gold dashes, with the dark ring between them" width="400"></p>
+<p><img src="../../../images/svg/core/10-dashes/dashes.webp" alt="The ring is now eleven short gold dashes, with the dark ring between them" width="400"></p>
 
 **If you don't:** if the gold ring is still whole, check the spelling of `stroke-dasharray`, and that its line ends with `;`.
 
@@ -217,7 +217,7 @@ Save it.
 
 **Now guess, then try it:** what would you write for half of the ring? And for all of it?
 
-<p><img src="../../../images/svg/guides/draw-a-progress-ring/amounts.webp" alt="Four rings. With 25px, a quarter is gold. With 50px, half is. With 75px, three quarters are, and with 100px the ring is whole" width="880"></p>
+<p><img src="../../../images/svg/core/10-dashes/amounts.webp" alt="Four rings. With 25px, a quarter is gold. With 50px, half is. With 75px, three quarters are, and with 100px the ring is whole" width="880"></p>
 
 **The first number is the percentage.** You've turned a dashed line into a progress ring. Put it back to `25px` before you go on.
 
@@ -266,7 +266,7 @@ You changed the Java, so start the game again. Open *Brewing*, and press **Add a
 
 **You should see:** the ring jumps to a half, then to three quarters, then closes. One more press empties it.
 
-<p><img src="../../../images/svg/guides/draw-a-progress-ring/jumps.webp" alt="The button is pressed again and again, and the gold line jumps a quarter further each time" width="400"></p>
+<p><img src="../../../images/svg/core/10-dashes/jumps.webp" alt="The button is pressed again and again, and the gold line jumps a quarter further each time" width="400"></p>
 
 **If you don't:** if the ring is always full, your CSS can't find the variable. Check that `--brewed` is the same in both files,
 hyphens and all. If it is, the game is still running your old Java, so close it and start it again.
@@ -299,7 +299,7 @@ Save it, and press the button again.
 
 **You should see:** the gold line run round to its new place, instead of jumping there.
 
-<p><img src="../../../images/svg/guides/draw-a-progress-ring/glides.webp" alt="The button is pressed again and again, and the gold line glides a quarter further each time" width="400"></p>
+<p><img src="../../../images/svg/core/10-dashes/glides.webp" alt="The button is pressed again and again, and the gold line glides a quarter further each time" width="400"></p>
 
 **If you don't:** if it still jumps, check the comma between the two parts of `transition`, and that `stroke-dasharray` is spelled
 the same on both lines.
@@ -328,7 +328,7 @@ Save it, and press the button until you're back at *0% brewed*. **Look at the to
 
 **You should see:** nicer ends, and a new problem. The potion is 0% brewed, and there's still a gold dot:
 
-<p><img src="../../../images/svg/guides/draw-a-progress-ring/ends.webp" alt="Three close-ups of the ring. The first has flat ends, the second has round ones, and the third is at 0 percent, with a small gold dot left at the top" width="880"></p>
+<p><img src="../../../images/svg/core/10-dashes/ends.webp" alt="Three close-ups of the ring. The first has flat ends, the second has round ones, and the third is at 0 percent, with a small gold dot left at the top" width="880"></p>
 
 **The dot is right, in a way.** `round` adds half a circle to each end of a dash. At 0%, the dash is `0` long, but it still has two
 ends, and two half circles make a dot.
@@ -379,7 +379,7 @@ Start the game again, open *Brewing*, and brew yourself a potion.
 
 **You should see:** the ring close, and turn green as it does. Press once more, and it empties completely. The dot is gone.
 
-<p><img src="../../../images/svg/guides/draw-a-progress-ring/states.webp" alt="Three rings. The empty one is all dark, with no dot. The half full one is gold, and the full one is green" width="880"></p>
+<p><img src="../../../images/svg/core/10-dashes/states.webp" alt="Three rings. The empty one is all dark, with no dot. The half full one is gold, and the full one is green" width="880"></p>
 
 **If you don't:** if it never turns green, check that there's no space in `.brew-page.ready`, and that the game is running your new
 Java.
@@ -442,11 +442,11 @@ It works, but the gap is at the top left. **So turn both circles round:**
 You used the first two lines to make your heart beat: they put the middle of the turn in the middle of the circle. `225deg` is
 how far to turn. From the top, clockwise, `180` takes the start of the line to the bottom, and `45` more takes it to the bottom left.
 
-<p><img src="../../../images/svg/guides/draw-a-progress-ring/gauge-turn.webp" alt="Two gauges at 50 percent. In the first, the gap is at the top left. In the second, the whole thing is turned, so the gap is at the bottom" width="640"></p>
+<p><img src="../../../images/svg/core/10-dashes/gauge-turn.webp" alt="Two gauges at 50 percent. In the first, the gap is at the top left. In the second, the whole thing is turned, so the gap is at the bottom" width="640"></p>
 
 Here it is at work:
 
-<p><img src="../../../images/svg/guides/draw-a-progress-ring/gauge.webp" alt="A gauge round the potion. The gold line starts at the bottom left and grows clockwise with each press, and turns green at the bottom right" width="400"></p>
+<p><img src="../../../images/svg/core/10-dashes/gauge.webp" alt="A gauge round the potion. The gold line starts at the bottom left and grows clockwise with each press, and turns green at the bottom right" width="400"></p>
 
 ---
 
@@ -467,7 +467,7 @@ When a skill recharges, a ring that *disappears* looks better than one that fill
 [stroke-dashoffset](../reference/fill-and-stroke.md#stroke-dashoffset) slides the dashes. A number below zero slides them forwards, so
 the `calc()` turns `25px` into `-25px`. The first quarter of the ring is empty then, and at `100` all of it is.
 
-<p><img src="../../../images/svg/guides/draw-a-progress-ring/empties.webp" alt="A whole gold ring that empties clockwise from the top, a quarter for each press, until only the dark ring is left" width="400"></p>
+<p><img src="../../../images/svg/core/10-dashes/empties.webp" alt="A whole gold ring that empties clockwise from the top, a quarter for each press, until only the dark ring is left" width="400"></p>
 
 ---
 
@@ -490,7 +490,7 @@ You already have a rule for a ring that's ready. A shadow that isn't moved to an
 
 **`overflow: visible`** is there because a drawing cuts off whatever sticks out of it, and the glow reaches past the grid.
 
-<p><img src="../../../images/svg/guides/draw-a-progress-ring/glow.webp" alt="The finished green ring with a soft green glow on both sides of its line" width="400"></p>
+<p><img src="../../../images/svg/core/10-dashes/glow.webp" alt="The finished green ring with a soft green glow on both sides of its line" width="400"></p>
 
 ---
 
@@ -524,7 +524,7 @@ The ring is `70` from the middle, and the edge is `80`. So `10` fits outside, wh
 }
 ```
 
-<p><img src="../../../images/svg/guides/draw-a-progress-ring/answer.webp" alt="The pointer moves onto the potion, and the gold line gets thicker. When it leaves, the line goes back" width="400"></p>
+<p><img src="../../../images/svg/core/10-dashes/answer.webp" alt="The pointer moves onto the potion, and the gold line gets thicker. When it leaves, the line goes back" width="400"></p>
 
 It's `.picture:hover`, not `.ring:hover`, so that players can point anywhere on the picture and not only at the thin line. Without the
 new part of `transition`, it still gets thicker, but all at once.
@@ -536,7 +536,7 @@ new part of `transition`, it still gets thicker, but all at once.
 ## The finished files
 
 If something isn't working, compare your files with these. They're how everything looks after step 8, without the extras. You can also
-open them all in [the finished mod](../../../examples/svg/guides/draw-a-progress-ring-finished/).
+open them all in [the finished mod](../../../examples/svg/core/10-dashes-finished/).
 
 <details>
 <summary><code>src/main/resources/assets/wolfquest/ui/styles/brew.css</code></summary>

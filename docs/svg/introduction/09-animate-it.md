@@ -667,7 +667,7 @@ outside the mod.
 ## Next
 
 That's the end of these lessons, and a good potion to show a friend. To make something that a game can use straight away,
-try [Draw a progress ring](../guides/draw-a-progress-ring.md), where your Java decides how full the ring is.
+try [Draw a progress ring](../core/10-dashes.md), where your Java decides how full the ring is.
 
 When you want to know everything one shape or one property can do, look it up in the
 [SVG reference](../README.md#look-something-up). It has everything these lessons left out, such as
