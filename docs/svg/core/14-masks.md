@@ -32,7 +32,7 @@ That can't be done with scissors. The land shouldn't stop at a hard edge. It sho
 
 ## A stencil that you can shade
 
-A clip path was a sheet of paper with a hole. Something shows, or it doesn't.
+A [clip path](13-holes-and-clipping.md) is a sheet of paper with a hole. Something shows, or it doesn't.
 
 A **mask** is a sheet that you can *shade*. **Where it's white, you see the picture. Where it's black, you don't. And where it's grey, you see it faintly.**
 

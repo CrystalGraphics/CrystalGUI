@@ -1,6 +1,6 @@
 ---
 title: Get the drawing board
-description: Copy the drawing board that the core lessons start from, with one drawing on it that your CSS and your Java can reach.
+description: Copy an empty drawing board to try your own ideas on, with one drawing that your CSS and your Java can reach.
 sidebar_position: 1
 kind: task
 ---
@@ -15,15 +15,14 @@ The **drawing board** is a small Minecraft mod with one app in it: a window with
 potion on in [Introduction to SVG](../introduction/01-introduction-to-svg.md), with one change that makes all the difference. **The drawing
 is on the page now,** so your stylesheet and your Java can reach the shapes inside it.
 
-Many of [the core lessons](README.md) start from a fresh copy of it. Each one changes it, and leaves nothing that another lesson needs, so
-you can open them in any order. The other lessons build something of their own, and come with their own small mod.
+**It's for playing.** Each of [the core lessons](README.md) has a small mod of its own, so you don't need this board for them. But when you think
+*what if I tried that with my own drawing?*, this is the place.
 
 ---
 
 ## What you need
 
-- **[Introduction to SVG](../introduction/01-introduction-to-svg.md), finished.** The lessons use the shapes, paths and gradients it
-  teaches.
+- **[Introduction to SVG](../introduction/01-introduction-to-svg.md), finished.** It teaches the shapes, paths and gradients that you'll draw with.
 - **A Minecraft mod project that can run CrystalGUI,** such as the Introduction's. The board's
   [README](../../../examples/svg/core/starter/README.md) says which version it's set up for.
 
@@ -31,8 +30,8 @@ you can open them in any order. The other lessons build something of their own, 
 
 ## The whole example
 
-The board is in its own folder: [starter](../../../examples/svg/core/starter/). **Copy the whole folder to a new place before you start a
-lesson,** such as `wolfquest-viewbox`, so that each one starts from a copy with nothing else in it.
+The board is in its own folder: [starter](../../../examples/svg/core/starter/). **Copy the whole folder to a new place,** such as
+`wolfquest-board`, so that you always have an empty one to come back to.
 
 You'll only change three of its files:
 
@@ -42,7 +41,7 @@ You'll only change three of its files:
 | `drawing.css` | the stylesheet |
 | `BoardPage.java` | the page that the drawing is on |
 
-Here they are, whole. Each lesson uses only their names from here on:
+Here they are, whole:
 
 <details>
 <summary><code>src/main/resources/assets/wolfquest/textures/gui/drawing.svg</code></summary>
@@ -231,7 +230,7 @@ point at the circle.
 
 ### Where your Java goes
 
-Some lessons write Java too. There are only two places for it, and they're both in `BoardPage.java`:
+If you want to write some Java too, there are only two places for it, and they're both in `BoardPage.java`:
 
 - **What happens once, when the window opens,** goes in `public BoardPage()`. That's the page's **constructor**: Java runs it from top to
   bottom to make the page.
@@ -253,7 +252,7 @@ Some lessons write Java too. There are only two places for it, and they're both 
 |---|---|---|
 | the drawing was a `background` | it's an `SvgElement`, in front of the grid | CSS and Java can reach its shapes |
 | the page was an empty element, made in `DrawingBoard.java` | it's a class of its own, `BoardPage` | there's a place for your Java |
-| the drawing was `potion.svg` | it's `drawing.svg`, with one circle in it | each lesson draws something else |
+| the drawing was `potion.svg` | it's `drawing.svg`, with one circle in it | what you draw is up to you |
 | the mod had the quest panel too | it only has the board | there's less in the way |
 
 ---

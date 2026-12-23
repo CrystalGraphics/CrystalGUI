@@ -236,7 +236,7 @@ And in `skills.css`, say what each looks like:
 
 **If you don't:** if they're all black, the frame has no `fill`, which is right, and the classes aren't there yet. If nothing changed, the frame still has its `fill`.
 
-This is the gap that you left in lesson 3's icons. A shape with no colour of its own takes the one it's given.
+A shape with no colour of its own leaves a gap, and the copy's colour fills it.
 
 ---
 
@@ -408,7 +408,7 @@ A new skill is one more line. And if you'd rather have circles after all, you kn
 
 **Let players learn a skill.** When they click one that's ready, it should turn gold.
 
-You know both halves of this. From lesson 7, `tree.onClick(skill, () -> …)` works with a shape that you've made. From lesson 6, a different look is a different class. Which class goes, and which one comes?
+`tree.onClick(skill, () -> …)` runs what's after the arrow when somebody clicks that skill. ([Lesson 7, Clicks and pointing: let people choose a shape](07-clicks-and-pointing.md) is all about it.) And a different look is a different class. Which class goes, and which one comes?
 
 <details>
 <summary>Show the answer</summary>
