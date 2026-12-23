@@ -196,7 +196,7 @@ drawing.append(SvgGradient.linear().id("brew").line(0, 0, 0, 1).stop(0, 0xFFFFD2
 | change smoothly when something else changes | – | `transition: fill 0.3s;` |
 | change one value over time | `<animate attributeName="r" values="14;52" dur="2s"/>` | `animation: grow 2s;`, with `@keyframes` |
 | move, turn or resize it over time | `<animateTransform attributeName="transform" type="rotate" …/>` | the same, with `rotate` in the `@keyframes` |
-| follow a path | `<animateMotion path="M20 60 …" dur="4s"/>` | `offset-path: path("M20 60 …");` |
+| follow a path | `<animateMotion path="M20 60 H200" dur="4s"/>` | `offset-path: path("M20 60 H200");` |
 | never stop | `repeatCount="indefinite"` | `infinite` |
 | keep the last value | `fill="freeze"` | `forwards` |
 
