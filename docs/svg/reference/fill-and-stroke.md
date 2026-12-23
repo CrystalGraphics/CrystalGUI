@@ -474,7 +474,7 @@ the movement never jumps:
 }
 ```
 
-[Draw a progress ring](../core/10-dashes.md) uses one long dash to show how far along something is.
+[Dashes: show how much of a line is done](../core/10-dashes.md) uses one long dash to show how far along something is.
 
 ---
 
