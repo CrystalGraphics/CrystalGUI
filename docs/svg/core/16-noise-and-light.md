@@ -83,7 +83,7 @@ Put this in the `defs` of `tools.svg`:
 - **`baseFrequency="0.04"`** is how fine it is. Divide 1 by it, and you have the size of a patch: 1 ÷ 0.04 is 25 pixels.
 - **`numOctaves="4"`** is how much detail it has. The second layer is finer than the first, the third is finer again, and so on.
 
-Then use it, in `notes.css`:
+Then use it, in `notes.css`. The rule for `.paper` is there already, so only the last line is new:
 
 ```css
 .paper {
@@ -103,7 +103,7 @@ Then use it, in `notes.css`:
 
 **If you don't:** if the paper has gone altogether, look at the name. It's `paper` in both files.
 
-It isn't pretty yet, and it isn't meant to be. It has separate noise in its red, its green, its blue and how solid it is. The next steps use one each.
+It isn't pretty yet, and it isn't meant to be. It has separate noise in its red, its green, its blue and how solid it is. The next steps use all but one of them.
 
 **Try `0.01`, and `0.3`,** and put it back to `0.04`:
 
@@ -250,7 +250,7 @@ You've seen that the same steps make stone and wood. Here's what's different in 
 
 | For | Its noise | What to do with it |
 |---|---|---|
-| **stone** | `baseFrequency="0.05"`, with `numOctaves="5"` | light it, with a `surfaceScale` of `5`, over grey |
+| **stone** | `baseFrequency="0.05"`, with `numOctaves="5"` | light it, with a `surfaceScale` of `4` or `5`, over grey |
 | **wood** | two numbers, `"0.006 0.14"`: long across, and thin up and down | no lamp. Colour it dark brown, and lay it over a lighter brown |
 | **brushed metal** | `"0.004 0.8"`, so the lines are longer and much finer | light it from the top, with a `surfaceScale` of `1.4` |
 | **clouds** | `"0.011 0.02"`, with `numOctaves="5"` | no lamp. Colour it white, over blue |

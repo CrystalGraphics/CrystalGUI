@@ -17,6 +17,7 @@ public final class TicketsPage extends UIElement {
         append(words, checkout);
 
         checkout.onClick("pay", () -> {
+            checkout.remove("pay");
             words.setText("Asking your bank...");
             checkout.play("wait");
         });

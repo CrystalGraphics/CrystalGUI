@@ -87,11 +87,27 @@ a bottle that bubbles. You don't need to know any HTML or XML. They carry on fro
 </tr>
 </table>
 
-**Already know the basics?** [Dashes: show how much of a line is done](core/10-dashes.md) puts a line round that same potion, and
-lets it grow while the potion brews. It works for a skill that recharges too, or for experience that fills up.
-
 **Only want to use an icon you have?** [Files](reference/files.md) is the page for that, and
 [Icons](../css/styling/icons.md) shows how to colour one to match your text.
+
+---
+
+## Then learn the rest, one idea at a time
+
+Once you've drawn the potion, these 22 lessons show you everything else. You can open them in any order. Each one builds something you could put
+in your own app or game: a toolbar, a bar chart, a map to click, a loading spinner, a hologram.
+
+<p><a href="core/README.md"><img src="../../images/svg/core/README/build-up.webp" alt="One potion in four steps. First the bottle on its own. Then it stands in front of a night sky that's cut to a gold hexagon. Then there's a ring round it that's seventy percent full, with the words moonlight tonic along its curve. In the last, the ring fills up and glows, and bubbles rise in the bottle" width="880"></a></p>
+
+[The core ideas of SVG](core/README.md) has them all, and a list to find the one you need by what's bothering you. A few that people want first:
+
+| You want | Open |
+|---|---|
+| your own icons, in your own colours | [3. Downloaded drawings](core/03-downloaded-drawings.md) |
+| a chart of your numbers | [5. Build a drawing in Java](core/05-build-in-java.md) |
+| a bar or a ring that fills up | [6. Change a drawing](core/06-change-a-drawing.md) or [10. Dashes](core/10-dashes.md) |
+| a map, or anything else with parts to click | [7. Clicks and pointing](core/07-clicks-and-pointing.md) |
+| a spinner while something loads | [18. animate and set](core/18-animate-and-set.md) |
 
 ---
 

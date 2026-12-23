@@ -46,7 +46,7 @@ This way of animating is called **SMIL**, said like *smile*. You'll see that nam
 
 ## What you need
 
-- **[Lesson 6, Change a drawing: show a number that moves](06-change-a-drawing.md)** isn't needed, but it's the other way to do this, with CSS.
+- **[Introduction to SVG](../introduction/01-introduction-to-svg.md), finished.** Its last page moved a potion with CSS. This lesson is the other way to do it.
 - **A fresh copy of [this lesson's mod](../../../examples/svg/core/18-animate-and-set/),** open in the game. Copy the whole folder to a new place, such as `wolfquest-sync`, start the game from there, and open *Sync* from the launcher.
 - **Two of its files open in your editor:**
   - `src/main/resources/assets/wolfquest/textures/gui/spinner.svg`, the drawing
