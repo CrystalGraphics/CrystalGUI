@@ -14,6 +14,7 @@ import com.crystalgui.harness.scene.CgUiSequenceHudScene;
 import com.crystalgui.harness.scene.CgUiSpringInterruptionScene;
 import com.crystalgui.harness.scene.CgWptCssScene;
 import com.crystalgui.harness.scene.CgWptSvgScene;
+import com.crystalgui.harness.scene.CgUiSvgCostScene;
 import com.crystalgui.harness.scene.CgUiSvgScene;
 import com.crystalgui.harness.scene.CgSceneBlendScene;
 import com.crystalgui.harness.scene.CgUiBlendScene;
@@ -212,6 +213,18 @@ public final class CrystalGuiHarness implements HarnessExtension {
                 .clearColor(0.1f, 0.1f, 0.1f, 1.0f)
                 .build(),
             () -> new CgUiSvgScene()
+        );
+
+        reg.register(
+            SceneDescriptor.builder("cgui-svg-cost")
+                .description("What an svg costs a frame, still and moving, plain and filtered; prints a table and ends")
+                .lifecycleMode(SceneDescriptor.LifecycleMode.INTERACTIVE)
+                .category(SceneDescriptor.Category.SCENE)
+                .needsFbo(false)
+                .needsDepthBuffer(false)
+                .clearColor(0.1f, 0.1f, 0.1f, 1.0f)
+                .build(),
+            () -> new CgUiSvgCostScene()
         );
 
         reg.register(
