@@ -1,0 +1,53 @@
+/* The boss fight */
+
+.page {
+    width: 100%;
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    background: linear-gradient(#1c1722, #0d0b11);
+    color: #f1ece2;
+}
+
+.name {
+    font-size: 26px;
+}
+
+.boss {
+    width: 540px;
+    height: 360px;
+}
+
+.buttons {
+    flex-direction: row;
+    gap: 12px;
+}
+
+.health {
+    transition: width 0.15s;
+}
+
+.lost {
+    transition: width 0.5s 0.4s;
+}
+
+.low .health {
+    fill: #ff3d3d;
+}
+
+.glow {
+    opacity: var(--rage);
+    transition: opacity 0.5s;
+}
+
+.eyes {
+    opacity: calc(0.25 + var(--rage));
+    transition: opacity 0.5s;
+}
+
+.crack {
+    fill: none;
+    stroke: white;
+    stroke-width: 1px;
+}

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160">
+  <defs>
+    <radialGradient id="fire">
+      <stop offset="0" stop-color="#ff5a1f"/>
+      <stop offset="1" stop-color="#ff5a1f" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <circle class="glow" cx="120" cy="72" r="72" fill="url(#fire)" opacity="0"/>
+
+  <!-- the dragon -->
+  <g class="dragon">
+    <polygon fill="#454058" points="136,70 150,86 139,92 120,92"/>
+    <polygon fill="#454058" points="104,70 90,86 101,92 120,92"/>
+    <polygon fill="#8d8799" points="132,42 146,16 170,2 166,26 152,50"/>
+    <polygon fill="#8d8799" points="108,42 94,16 70,2 74,26 88,50"/>
+    <polygon fill="#6f6a7d" points="152,52 180,38 162,66"/>
+    <polygon fill="#6f6a7d" points="88,52 60,38 78,66"/>
+    <polygon fill="#5a5568" points="160,70 184,68 162,84"/>
+    <polygon fill="#5a5568" points="80,70 56,68 78,84"/>
+    <polygon fill="#4b4660" points="120,26 134,40 152,50 160,72 150,86 136,70 120,60"/>
+    <polygon fill="#4b4660" points="120,26 106,40 88,50 80,72 90,86 104,70 120,60"/>
+    <polygon fill="#5d5776" points="120,26 134,40 136,70 120,60"/>
+    <polygon fill="#5d5776" points="120,26 106,40 104,70 120,60"/>
+    <polygon fill="#3d394f" points="160,72 162,94 148,108 138,92 150,86"/>
+    <polygon fill="#3d394f" points="80,72 78,94 92,108 102,92 90,86"/>
+    <polygon fill="#6a6486" points="120,60 136,70 139,92 120,96"/>
+    <polygon fill="#6a6486" points="120,60 104,70 101,92 120,96"/>
+    <polygon fill="#544f6c" points="120,96 139,92 133,118 120,124"/>
+    <polygon fill="#544f6c" points="120,96 101,92 107,118 120,124"/>
+    <polygon fill="#2b283a" points="126,72 146,64 152,74 142,84 130,82"/>
+    <polygon fill="#2b283a" points="114,72 94,64 88,74 98,84 110,82"/>
+    <polygon fill="#1d1a28" points="125,110 131,105 130,113"/>
+    <polygon fill="#1d1a28" points="115,110 109,105 110,113"/>
+  </g>
+  <g class="eyes" fill="#ffb02e" opacity="0.25">
+    <polygon points="131,78 147,70 141,80"/>
+    <polygon points="109,78 93,70 99,80"/>
+  </g>
+
+  <!-- the bar: the empty part, what the last hit took, and what's left -->
+  <rect class="empty" x="20" y="138" width="200" height="12" fill="#2a2530"/>
+  <rect id="lost" class="lost" x="20" y="138" width="200" height="12" fill="white"/>
+  <rect id="health" class="health" x="20" y="138" width="200" height="12" fill="#e0a83a"/>
+</svg>
