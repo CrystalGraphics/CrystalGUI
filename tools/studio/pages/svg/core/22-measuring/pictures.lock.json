@@ -1,0 +1,51 @@
+{
+ "answer": {
+  "inputs": "04e0c8eac7c8a6bd",
+  "file": "170a31873e62e091"
+ },
+ "finished": {
+  "inputs": "e4a07de80e078328",
+  "file": "eed774d6b9476a54",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "ruler": {
+  "inputs": "e1835ef008b8204b",
+  "file": "25c0678d3c39aae3"
+ },
+ "start": {
+  "inputs": "9ceab08404430190",
+  "file": "a9364d047ae63bc8"
+ },
+ "step-1": {
+  "inputs": "1499ec1d3f2bf51c",
+  "file": "e762260de31c5d0c"
+ },
+ "step-2": {
+  "inputs": "0f7428c02f95d6a3",
+  "file": "7754a6e95eb580c3"
+ },
+ "step-3": {
+  "inputs": "c69e9a328c0242a3",
+  "file": "03ca970d5584da70"
+ },
+ "step-4": {
+  "inputs": "9679ac061aa5af20",
+  "file": "866aea564262059b"
+ },
+ "step-5": {
+  "inputs": "06dab550b6ae7c52",
+  "file": "1d6e339926d54f99"
+ },
+ "step-6": {
+  "inputs": "750c33ee26264c23",
+  "file": "e63a1039391978b0"
+ },
+ "step-7": {
+  "inputs": "d0309640afa4ebe6",
+  "file": "460111baeadec799"
+ },
+ "uses": {
+  "inputs": "aeb8bc62b077ca52",
+  "file": "c457c687df378160"
+ }
+}
