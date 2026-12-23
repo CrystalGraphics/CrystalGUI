@@ -1,6 +1,6 @@
 ---
 name: doc-review
-description: Read a guide, reference or README as the beginner it's for, and give an honest, critical review of where it loses them. Use it when the user asks for a review of documentation pages, asks whether a guide is too hard, rough or cutthroat, or types /doc-review. It reports and changes nothing until the user says so. Not for writing pages, or for checking code.
+description: Read a guide, reference or README, or the design of one, as the beginner it's for, and give an honest, critical review of where it loses them and whether it's what they need. Use it when the user asks for a review of documentation pages, asks whether a guide is too hard, rough or cutthroat, or types /doc-review. It reports and changes nothing until the user says so. Not for writing pages, or for checking code.
 ---
 
 # Reviewing docs as a beginner
@@ -14,8 +14,10 @@ checking whether the pages follow the rules, and you aren't defending them.
 guide had friendly sentences, a picture for each step and no failed checks. It also taught seven new numbers in one line, and
 never said what a `<` was. Its writer had passed it.
 
-What to review, who the reader is and what the user suspects are all in their message. A suspicion such as *"isn't it a bit
-cutthroat?"* is a question. Answer it with a yes or a no, and evidence.
+What to review, who the reader is and what the user suspects are all in their message. It can be a design that has no pages yet. Then read its
+lessons as steps: what does each one assume, and which earlier one taught it?
+
+A suspicion such as *"isn't it a bit cutthroat?"* is a question. Answer it with a yes or a no, and evidence.
 
 ## 1. Decide who's reading
 
@@ -24,6 +26,9 @@ Write two lists in a scratch file, outside the repository:
 - **What they know:** only what the user said they've read. If the user didn't say, use what the pages tell readers to do first.
 - **What they don't:** everything else. That's the subject, and whatever near it a programmer forgets is hard. For SVG, that was
   tags, nesting and coordinates that count downwards.
+
+Then add **what they came for.** Unless the user says otherwise, they're making a mod. They want its UI to look good, to show their game's numbers
+and to react to players. They can write enough Java for a mod, and that's all the programming they bring. They aren't an artist.
 
 Open each guide they've read, in either project, and see what it really taught. Don't assume, above all if they've only *"read a
 bit of"* it.
@@ -62,6 +67,8 @@ Write down each place you had to supply something yourself, with the exact words
 | **Reference** | someone with a question. Make up three real ones for each page, and look them up. Then take the value that's hardest to write, and write a different one using only the page. Never ask a reference page to be a lesson |
 | **README** | a stranger with a minute. What is this, do they need it, and where do they start? Is the first code they see the hardest? |
 
+**Then ask of everything they build: *would I use this in my mod?*** Answer as the reader, and write down any *"that's pretty, but no"*.
+
 **Last, look at the pages together.** Is one lesson a cliff after an easy one? Does an idea come late only because the story got
 there late? Do the lists agree with the sidebar?
 
@@ -79,6 +86,10 @@ Go back through the pages with them. They do three jobs:
 
 **Finding nothing here never cancels a finding from step 2.** If a page follows every rule and still loses the reader, that's the
 most useful thing you can report: it may be a kind of mistake no learning has.
+
+**Put each main build through article 21's six tests,** and check the evidence for it. If the guide's plan has none, find some before you judge:
+what people ask about the subject, and three real mods or games that have such a thing. Your own idea of what's useful isn't evidence, and
+neither is the writer's. Look for the opposite mistake too: something that people keep asking for, and no page answers.
 
 Then check what you're about to say:
 
@@ -104,11 +115,12 @@ Write it to the user in plain words, and **change nothing**.
 | Not a finding | A finding |
 |---|---|
 | *Lesson 3 could be clearer about paths* | *Lesson 3's step 2 teaches `fill="none"`, `V`, `H` and `A` for one line. `A` alone has seven numbers, and two are on/off switches. By here I'm copying* |
+| *The solar system isn't useful* | *I'm making a shop. Nothing in this lesson's solar system goes in it. A clock or a compass teaches the same turn, and I could use one today* |
 | *This breaks L8* | *I've never seen `<` and `>`. Why does a circle end with `/>`, but the drawing with `</svg>`?* |
 
 - **Be as hard as the pages deserve, and no harder.** Never soften a real problem, and never invent one to fill the list. *"This is
   good, and here's the one thing I'd fix"* is a complete review.
-- **Leave out taste.** If the reader wouldn't get stuck, misunderstand or give up, it isn't a finding.
+- **Leave out taste.** If the reader wouldn't get stuck, misunderstand, give up, or finish with something they can't use, it isn't a finding.
 - **Say what you didn't read or check.**
 
 End by asking whether to go ahead, naming what you'd change.
