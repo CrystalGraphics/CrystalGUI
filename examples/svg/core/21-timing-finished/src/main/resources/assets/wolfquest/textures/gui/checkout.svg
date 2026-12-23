@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 200">
+  <!-- the ring, and the tick in it -->
+  <circle cx="120" cy="74" r="50" fill="none" stroke="#37d07f" stroke-width="8" stroke-linecap="round"
+      pathLength="100" stroke-dasharray="100" stroke-dashoffset="100">
+    <animate id="ring" attributeName="stroke-dashoffset" values="100;0" dur="0.6s" begin="indefinite" restart="never" fill="freeze"/>
+  </circle>
+  <path d="M97 76 L113 92 L145 58" fill="none" stroke="#37d07f" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"
+      pathLength="100" stroke-dasharray="100" stroke-dashoffset="100">
+    <animate id="tick" attributeName="stroke-dashoffset" values="100;0" dur="0.3s" begin="ring.end" fill="freeze"/>
+  </path>
+
+  <!-- the burst, drawn round 0 0 -->
+  <g transform="translate(120 74)">
+    <path d="M55 18 L64 20 M34 47 L40 54 M0 58 L0 67 M-34 47 L-39 54 M-55 18 L-64 21 M-55 -18 L-64 -20 M-34 -47 L-40 -54 M0 -58 L0 -67 M34 -47 L39 -54 M55 -18 L64 -21" stroke="#ffd257" stroke-width="5" stroke-linecap="round" opacity="0">
+      <animate id="burst" attributeName="opacity" values="1;0" dur="0.5s" begin="tick.end - 0.1s"/>
+      <animateTransform attributeName="transform" type="scale" values="0.8;1.08" dur="0.5s" begin="burst.begin"/>
+    </path>
+  </g>
+
+  <!-- while we wait -->
+  <g fill="#8fb3ff" opacity="0">
+    <circle cx="100" cy="74" r="6"/>
+    <circle cx="120" cy="74" r="6"/>
+    <circle cx="140" cy="74" r="6"/>
+    <animate id="wait" attributeName="opacity" values="0;1;0;1;0;1;0" dur="1.8s" begin="indefinite"/>
+  </g>
+
+  <!-- the button -->
+  <g id="pay">
+    <rect x="55" y="148" width="130" height="40" rx="20" fill="#3f7cf4"/>
+    <text x="120" y="168" font-size="18" font-weight="bold" fill="white" text-anchor="middle" dominant-baseline="central">Pay 18.00</text>
+  </g>
+</svg>

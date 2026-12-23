@@ -1,0 +1,24 @@
+/* The last page of a shop */
+
+.page {
+    width: 100%;
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    background: #171d2c;
+    color: #dbe4f7;
+}
+
+.words {
+    font-size: 22px;
+}
+
+.checkout {
+    width: 360px;
+    height: 300px;
+}
+
+#pay {
+    cursor: pointer;
+}
