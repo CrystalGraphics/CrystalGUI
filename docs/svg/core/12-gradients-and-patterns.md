@@ -181,7 +181,7 @@ Stripes that lean look faster. You could draw a leaning stripe, but then its end
 
 ### 5. Make them slide
 
-Everything in a tile is an ordinary shape, so your CSS can move it. If the stripe slides by exactly one tile, it ends where the next tile's stripe began, and nobody can tell that it started again. That's how your dashes walked, too.
+Everything in a tile is an ordinary shape, so your CSS can move it. If the stripe slides by exactly one tile, it ends where the next tile's stripe began, and nobody can tell that it started again. The walking route in [Lesson 10, Dashes: show how much of a line is done](10-dashes.md) does the same.
 
 There's one catch. A tile cuts off whatever leaves it. As the stripe goes out on the right, the left would be empty. So have a second stripe wait one tile to the left:
 
@@ -205,7 +205,7 @@ It goes under the first one, in the pattern. Then in `level.css`:
 }
 ```
 
-`14px` is the width of one tile. You know the rest from your potion's bubbles.
+`14px` is the width of one tile. The rest is an ordinary CSS animation: one second, at an even speed, for ever.
 
 **You should see:** stripes that slide along the bonus, and never stop.
 
@@ -233,7 +233,9 @@ Add this method to `LevelPage.java`:
     }
 ```
 
-- **`bar.remove("sweep")`** takes the old one out.
+`bar` is the drawing, and `from` and `to` are the two colours.
+
+- **`bar.remove("sweep")`** takes the old gradient out.
 - **`SvgGradient.linear()`** makes a new one, and `.id("sweep")` gives it the same name.
 - **`.userSpace(true).line(0, 0, 300, 0)`** is step 2: measure it on the drawing, from `0 0` to `300 0`.
 - **`.stop(0, from)`** is a `<stop>`: where, and which colour.

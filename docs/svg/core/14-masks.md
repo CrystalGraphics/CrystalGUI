@@ -158,9 +158,9 @@ Since black hides, you can take something *away* again. There's a mine on that m
 
 ### 5. Fade your guide into the strip
 
-Otis is in a box. His picture ends with a hard edge, and then the brown begins. It'd look much nicer if he faded into it.
+Otis's picture is a square. It ends with a hard edge, and then the brown begins. It'd look much nicer if he faded into it.
 
-He isn't in the drawing. He's an ordinary element with a background. But as with the hexagon, CSS can use what's in your drawing. Add a second mask to the `defs`:
+He isn't in the drawing. He's an ordinary element with a background. But CSS can use a mask from your drawing on anything. Add a second mask to the `defs`:
 
 ```xml
     <linearGradient id="ramp">
@@ -174,7 +174,7 @@ He isn't in the drawing. He's an ordinary element with a background. But as with
 
 - **The gradient** goes from white on the left to black on the right.
 - **The mask** has one rectangle, filled with it.
-- **`maskContentUnits="objectBoundingBox"`** measures in parts, like last time. So a rectangle that's `1` wide and `1` tall covers whatever it's put on.
+- **`maskContentUnits="objectBoundingBox"`** measures in parts of whatever it's put on: `0` is one edge and `1` is the other. So a rectangle that's `1` wide and `1` tall covers whatever it's put on.
 
 Then use it in `explore.css`:
 
@@ -210,7 +210,10 @@ Now let people walk. First, clearing *one* place. That's a circle, in the group 
     }
 ```
 
-You know `append` with an `id` from your clock's marks. Here it puts the circle in the *mask*. Nobody will see it, but they'll see what it uncovers.
+- **`SvgShape.circle(…)`** makes a circle: how far across, how far down, and how big. So `26` is how far you can see.
+- **`map.append("places", place)`** puts it at the end of the group called `places`. `map` is the drawing.
+
+That group is in the *mask*. Nobody will see it, but they'll see what it uncovers.
 
 It needs `import com.crystalgraphics.svg.element.SvgShape;`, and a look. A circle from Java is black until you say something else, and black hides. So give it the soft white, at the end of `explore.css`:
 
@@ -254,7 +257,7 @@ Then listen to the island, at the end of the constructor:
         map.onClick("island", (toX, toY) -> walk(toX, toY));
 ```
 
-It's the `onClick` from your map in lesson 7, with two numbers: *where* they clicked. **It hears clicks on the parts that you can't see, too.** A mask changes what people see, and not where they can click. And here's the walk:
+`onClick` runs when somebody clicks the shape with that `id`, and hands you two numbers: *where* they clicked. [Lesson 7, Clicks and pointing: let people choose a shape](07-clicks-and-pointing.md) has more about it. **It hears clicks on the parts that you can't see, too.** A mask changes what people see, and not where they can click. And here's the walk:
 
 ```java
     private void walk(float toX, float toY) {
@@ -533,4 +536,4 @@ public final class ExplorePage extends UIElement {
 
 ## Next
 
-So far, you've decided how much of a picture people see. Next, you'll change the picture itself. [Lesson 15, Filters: join small steps into an effect](15-filters.md) turns Otis into a hologram, or anybody else who isn't there.
+So far, you've decided how much of a picture people see. Next, you'll change the picture itself. [Lesson 15, Filters: join small steps into an effect](15-filters.md) turns somebody who's far away into a hologram.

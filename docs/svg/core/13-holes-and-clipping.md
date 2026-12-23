@@ -95,7 +95,7 @@ Now for the paper with the hole. Put this in the `defs`, under the gradient that
     </clipPath>
 ```
 
-A **`clipPath`** holds the shape of the hole. This one's a hexagon, 120 tall, in the same place as the portrait. Nothing shows yet, because it's in the `defs`. So lay it on the portrait:
+A **`clipPath`** holds the shape of the hole. This one's a hexagon with six corners, each written as *across,down*. The portrait goes from 10 to 130, so its middle is at 70. That's why the first corner is `70,10`: in the middle, right at the top. Nothing shows yet, because it's in the `defs`. So lay it on the portrait:
 
 ```xml
   <image id="portrait" href="wolfquest:textures/gui/mira.svg" x="10" y="10" width="120" height="120" clip-path="url(#hexagon)"/>
@@ -146,6 +146,8 @@ The portrait needs a gold frame. A frame is a hexagon with a smaller hexagon cut
 **You should see:** a big gold hexagon, and no portrait at all.
 
 <p><img src="../../../images/svg/core/13-holes-and-clipping/step-4-solid.webp" alt="A solid gold hexagon covers the portrait" width="600"></p>
+
+Its numbers are the same hexagon again, twice. The top corner was at `70,10`. Pushed out a little it's `70 1`, and pulled in a little it's `70 11`.
 
 The pen drew two hexagons, and both of them were filled in. We have to say that the inner one is a *hole*. Add one attribute at the end of that tag:
 
@@ -205,7 +207,7 @@ We don't want to say *how big* the hexagon is. We want to say *as big as whateve
 ```
 
 - **`clipPathUnits="objectBoundingBox"`** says that the numbers are parts of whatever it cuts.
-- **The first corner is `0.5,0`:** halfway across, and right at the top. The next is `0.933,0.25`: nearly at the right edge, and a quarter of the way down.
+- **The first corner is `0.5,0`:** halfway across, and right at the top. The next is `0.933,0.25`: nearly at the right edge, and a quarter of the way down. It was `122`, which is 112 across a portrait that's 120 wide, and 112 ÷ 120 is 0.933.
 
 **You should see:** four small hexagons, and the big one looks as it did.
 
@@ -247,7 +249,7 @@ Back in step 3, the hole moved and the picture didn't. Now let the hole follow t
 
 <p><img src="../../../images/svg/core/13-holes-and-clipping/spyglass.webp" alt="A clip of a black window. A brass ring follows the pointer, and inside it there's a night sky: stars, a constellation, a planet with a ring, and a blue whale. Outside the ring everything is dark" width="640"></p>
 
-The whole sky is always there, in a group that's cut by a circle. All Java does is move the circle:
+The whole sky is always there, in a group that's cut by a circle. All Java does is move the circle. `night` is the drawing:
 
 ```java
         night.onMove((x, y) -> {
@@ -256,7 +258,7 @@ The whole sky is always there, in a group that's cut by a circle. All Java does 
         });
 ```
 
-`onMove` is from lesson 7: it says where the pointer is, each time it moves. The `hole` is the circle in the `clipPath`, and the `ring` is the brass one that you can see. It's in your mod already, as an app of its own: open *Spyglass*
+`onMove` says where the pointer is, each time it moves. The `hole` is the circle in the `clipPath`, and the `ring` is the brass one that you can see. It's in your mod already, as an app of its own: open *Spyglass*
 from the launcher, and look for the whale.
 
 ---
@@ -289,7 +291,7 @@ It's still measured in parts, from `0` to `1`. Write its five corners first: top
 
 <p><img src="../../../images/svg/core/13-holes-and-clipping/answer.webp" alt="The four friends and the large portrait are cut to a shield, flat at the top and pointed at the bottom. The gold frame is still a hexagon" width="600"></p>
 
-All five pictures change at once. The gold frame doesn't, because it's a path of its own. It would need the same five corners, twice.
+All five pictures change at once. The gold frame doesn't, so the large portrait sticks out of it now. The frame is a path of its own. It would need the same five corners, twice.
 
 </details>
 
