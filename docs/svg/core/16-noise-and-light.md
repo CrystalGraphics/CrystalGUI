@@ -400,4 +400,4 @@ These are the files you changed. The rest are the same as in the mod you started
 
 ## Next
 
-Your words are on a panel, in ordinary elements. But a drawing can have words of its own: a number in the middle of a badge, or a title that bends round it. [Lesson 17, Text: put words exactly where you want them](17-text.md) does both.
+Your words are on a panel, in ordinary elements. But a drawing can have words of its own: a number in the middle of a badge, or a title that bends round it. [Lesson 17, Text: put words on a point or round a curve](17-text.md) does both.

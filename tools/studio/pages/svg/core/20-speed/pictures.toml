@@ -1,0 +1,513 @@
+# The pictures in docs/svg/core/20-speed.md, in order.
+#   python tools/studio/studio.py take svg/core/20-speed
+#
+# The drawing at each step, on a stage, going round so that it can be watched.
+
+page = "docs/svg/core/20-speed.md"
+images = "images/svg/core/20-speed"
+examples = ["svg/core/20-speed-finished"]
+
+[defaults]
+app = "wolfquest:award"
+sheet = "wolfquest:award"
+window = [60, 20, 520, 470]
+crop = "window"
+cursor = false
+scale = 2
+
+[lesson]
+starter = "examples/svg/core/20-speed"
+sheet = "src/main/resources/assets/wolfquest/ui/styles/award.css"
+
+[[picture]]
+name = "finished"
+allows = "reaches past its window's content"
+app = ""
+css = ".tw { width: 760px; height: 380px; flex-direction: row; align-items: center; justify-content: center; gap: 24px; background: radial-gradient(#57304a, #1c0f1f); } .award { width: 340px; height: 340px; }"
+stage = { class = "tw", children = [{ svg = """
+<svg class="award" viewBox="0 0 240 240">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffe59a"/>
+      <stop offset="1" stop-color="#d79a2b"/>
+    </linearGradient>
+  </defs>
+
+  <g id="shelf">
+    <path d="M52 202 V214 M188 202 V214" stroke="#5a3c29" stroke-width="8"/>
+    <rect x="26" y="190" width="188" height="13" rx="3" fill="#8a5d3c"/>
+  </g>
+
+  <g id="cup">
+    <path d="M90 104 C64 100 68 134 96 134 M150 104 C176 100 172 134 144 134" fill="none" stroke="#d79a2b" stroke-width="7"/>
+    <path d="M86 94 H154 C154 130 144 150 120 150 C96 150 86 130 86 94 Z" fill="url(#gold)"/>
+    <path d="M113 148 H127 L130 170 H110 Z" fill="#d79a2b"/>
+    <rect x="98" y="168" width="44" height="22" rx="3" fill="#4b3325"/>
+    <path d="M120 102 L124.5 114 L137 114.5 L127 122.5 L130.5 135 L120 128 L109.5 135 L113 122.5 L103 114.5 L115.5 114 Z" fill="#fff6d8"/>
+    <animateTransform attributeName="transform" type="translate" values="0 -230;0 -230;0 -230;0 0;0 0;0 0" keyTimes="0.0000;0.1154;0.1154;0.5000;0.5000;1.0000" calcMode="spline" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" dur="2.6s" repeatCount="indefinite"/>
+  </g>
+
+  <text x="120" y="232" font-size="20" font-weight="bold" fill="#ffe9b8" text-anchor="middle">First place</text>
+</svg>
+""" }, { svg = """
+<svg class="award" viewBox="0 0 240 240">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffe59a"/>
+      <stop offset="1" stop-color="#d79a2b"/>
+    </linearGradient>
+  </defs>
+
+  <g id="shelf">
+    <path d="M52 202 V214 M188 202 V214" stroke="#5a3c29" stroke-width="8"/>
+    <rect x="26" y="190" width="188" height="13" rx="3" fill="#8a5d3c"/>
+    <animateTransform attributeName="transform" type="translate" values="0 0;0 0;0 0;0 6;0 -4;0 2;0 0;0 0;0 0" keyTimes="0.0000;0.3077;0.3077;0.3365;0.3654;0.3942;0.4231;0.4231;1.0000" calcMode="spline" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" dur="2.6s" repeatCount="indefinite"/>
+  </g>
+
+  <path d="M88 184 L62 172 M92 172 L74 150 M152 184 L178 172 M148 172 L166 150" stroke="#fff3c4" stroke-width="5" stroke-linecap="round" opacity="0">
+    <animate attributeName="opacity" values="0;0;1;0;0;0" keyTimes="0.0000;0.3077;0.3077;0.4615;0.4615;1.0000" calcMode="spline" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" dur="2.6s" repeatCount="indefinite"/>
+  </path>
+  <g id="cup">
+    <path d="M90 104 C64 100 68 134 96 134 M150 104 C176 100 172 134 144 134" fill="none" stroke="#d79a2b" stroke-width="7"/>
+    <path d="M86 94 H154 C154 130 144 150 120 150 C96 150 86 130 86 94 Z" fill="url(#gold)"/>
+    <path d="M113 148 H127 L130 170 H110 Z" fill="#d79a2b"/>
+    <rect x="98" y="168" width="44" height="22" rx="3" fill="#4b3325"/>
+    <path d="M120 102 L124.5 114 L137 114.5 L127 122.5 L130.5 135 L120 128 L109.5 135 L113 122.5 L103 114.5 L115.5 114 Z" fill="#fff6d8"/>
+    <animateTransform attributeName="transform" type="translate" values="0 -230;0 -230;0 -230;0 0;0 -30;0 0;0 0;0 0" keyTimes="0.0000;0.1154;0.1154;0.3077;0.4038;0.5000;0.5000;1.0000" calcMode="spline" keySplines="0 0 1 1;0 0 1 1;0.5 0 1 0.5;0 0.5 0.5 1;0.5 0 1 0.5;0 0 1 1;0 0 1 1" dur="2.6s" repeatCount="indefinite"/>
+  </g>
+
+  <text x="120" y="232" font-size="20" font-weight="bold" fill="#ffe9b8" text-anchor="middle" opacity="0">First place
+    <animate attributeName="opacity" values="0;0;0;1;1;1" keyTimes="0.0000;0.5000;0.5000;0.6154;0.6154;1.0000" calcMode="spline" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" dur="2.6s" repeatCount="indefinite"/>
+  </text>
+</svg>
+""" }] }
+crop = ".tw"
+window = [20, 20, 800, 440]
+moving = true
+scale = 1.6
+lossy = 88
+clip = { seconds = 2.6, fps = 30, start = [], later = [] }
+
+[[picture]]
+name = "start"
+step = 0
+app = ""
+allows = "reaches past its window's content"
+stage = { class = "page", children = [{ svg = """
+<svg class="award" viewBox="0 0 240 240">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffe59a"/>
+      <stop offset="1" stop-color="#d79a2b"/>
+    </linearGradient>
+  </defs>
+
+  <g id="shelf">
+    <path d="M52 202 V214 M188 202 V214" stroke="#5a3c29" stroke-width="8"/>
+    <rect x="26" y="190" width="188" height="13" rx="3" fill="#8a5d3c"/>
+  </g>
+
+  <g id="cup">
+    <path d="M90 104 C64 100 68 134 96 134 M150 104 C176 100 172 134 144 134" fill="none" stroke="#d79a2b" stroke-width="7"/>
+    <path d="M86 94 H154 C154 130 144 150 120 150 C96 150 86 130 86 94 Z" fill="url(#gold)"/>
+    <path d="M113 148 H127 L130 170 H110 Z" fill="#d79a2b"/>
+    <rect x="98" y="168" width="44" height="22" rx="3" fill="#4b3325"/>
+    <path d="M120 102 L124.5 114 L137 114.5 L127 122.5 L130.5 135 L120 128 L109.5 135 L113 122.5 L103 114.5 L115.5 114 Z" fill="#fff6d8"/>
+  </g>
+
+  <text x="120" y="232" font-size="20" font-weight="bold" fill="#ffe9b8" text-anchor="middle">First place</text>
+</svg>
+""" }, { kind = "button", text = "Again" }] }
+crop = ".page"
+
+[[picture]]
+name = "step-1"
+step = 1
+app = ""
+allows = "reaches past its window's content"
+stage = { class = "page", children = [{ svg = """
+<svg class="award" viewBox="0 0 240 240">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffe59a"/>
+      <stop offset="1" stop-color="#d79a2b"/>
+    </linearGradient>
+  </defs>
+
+  <g id="shelf">
+    <path d="M52 202 V214 M188 202 V214" stroke="#5a3c29" stroke-width="8"/>
+    <rect x="26" y="190" width="188" height="13" rx="3" fill="#8a5d3c"/>
+  </g>
+
+  <g id="cup">
+    <path d="M90 104 C64 100 68 134 96 134 M150 104 C176 100 172 134 144 134" fill="none" stroke="#d79a2b" stroke-width="7"/>
+    <path d="M86 94 H154 C154 130 144 150 120 150 C96 150 86 130 86 94 Z" fill="url(#gold)"/>
+    <path d="M113 148 H127 L130 170 H110 Z" fill="#d79a2b"/>
+    <rect x="98" y="168" width="44" height="22" rx="3" fill="#4b3325"/>
+    <path d="M120 102 L124.5 114 L137 114.5 L127 122.5 L130.5 135 L120 128 L109.5 135 L113 122.5 L103 114.5 L115.5 114 Z" fill="#fff6d8"/>
+    <animateTransform attributeName="transform" type="translate" values="0 -230;0 -230;0 -230;0 0;0 0;0 0" keyTimes="0.0000;0.1154;0.1154;0.5000;0.5000;1.0000" calcMode="spline" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" dur="2.6s" repeatCount="indefinite"/>
+  </g>
+
+  <text x="120" y="232" font-size="20" font-weight="bold" fill="#ffe9b8" text-anchor="middle">First place</text>
+</svg>
+""" }, { kind = "button", text = "Again" }] }
+crop = ".award"
+moving = true
+scale = 2
+lossy = 88
+clip = { seconds = 2.6, fps = 30, start = [], later = [] }
+
+[[picture]]
+name = "step-2"
+step = 2
+app = ""
+allows = "reaches past its window's content"
+stage = { class = "page", children = [{ svg = """
+<svg class="award" viewBox="0 0 240 240">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffe59a"/>
+      <stop offset="1" stop-color="#d79a2b"/>
+    </linearGradient>
+  </defs>
+
+  <g id="shelf">
+    <path d="M52 202 V214 M188 202 V214" stroke="#5a3c29" stroke-width="8"/>
+    <rect x="26" y="190" width="188" height="13" rx="3" fill="#8a5d3c"/>
+  </g>
+
+  <g id="cup">
+    <path d="M90 104 C64 100 68 134 96 134 M150 104 C176 100 172 134 144 134" fill="none" stroke="#d79a2b" stroke-width="7"/>
+    <path d="M86 94 H154 C154 130 144 150 120 150 C96 150 86 130 86 94 Z" fill="url(#gold)"/>
+    <path d="M113 148 H127 L130 170 H110 Z" fill="#d79a2b"/>
+    <rect x="98" y="168" width="44" height="22" rx="3" fill="#4b3325"/>
+    <path d="M120 102 L124.5 114 L137 114.5 L127 122.5 L130.5 135 L120 128 L109.5 135 L113 122.5 L103 114.5 L115.5 114 Z" fill="#fff6d8"/>
+    <animateTransform attributeName="transform" type="translate" values="0 -230;0 -230;0 -230;0 0;0 -30;0 0;0 0;0 0" keyTimes="0.0000;0.1154;0.1154;0.2436;0.3718;0.5000;0.5000;1.0000" calcMode="spline" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" dur="2.6s" repeatCount="indefinite"/>
+  </g>
+
+  <text x="120" y="232" font-size="20" font-weight="bold" fill="#ffe9b8" text-anchor="middle">First place</text>
+</svg>
+""" }, { kind = "button", text = "Again" }] }
+crop = ".award"
+moving = true
+scale = 2
+lossy = 88
+clip = { seconds = 2.6, fps = 30, start = [], later = [] }
+
+[[picture]]
+name = "step-3"
+step = 3
+app = ""
+allows = "reaches past its window's content"
+stage = { class = "page", children = [{ svg = """
+<svg class="award" viewBox="0 0 240 240">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffe59a"/>
+      <stop offset="1" stop-color="#d79a2b"/>
+    </linearGradient>
+  </defs>
+
+  <g id="shelf">
+    <path d="M52 202 V214 M188 202 V214" stroke="#5a3c29" stroke-width="8"/>
+    <rect x="26" y="190" width="188" height="13" rx="3" fill="#8a5d3c"/>
+  </g>
+
+  <g id="cup">
+    <path d="M90 104 C64 100 68 134 96 134 M150 104 C176 100 172 134 144 134" fill="none" stroke="#d79a2b" stroke-width="7"/>
+    <path d="M86 94 H154 C154 130 144 150 120 150 C96 150 86 130 86 94 Z" fill="url(#gold)"/>
+    <path d="M113 148 H127 L130 170 H110 Z" fill="#d79a2b"/>
+    <rect x="98" y="168" width="44" height="22" rx="3" fill="#4b3325"/>
+    <path d="M120 102 L124.5 114 L137 114.5 L127 122.5 L130.5 135 L120 128 L109.5 135 L113 122.5 L103 114.5 L115.5 114 Z" fill="#fff6d8"/>
+    <animateTransform attributeName="transform" type="translate" values="0 -230;0 -230;0 -230;0 0;0 -30;0 0;0 0;0 0" keyTimes="0.0000;0.1154;0.1154;0.3077;0.4038;0.5000;0.5000;1.0000" calcMode="spline" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" dur="2.6s" repeatCount="indefinite"/>
+  </g>
+
+  <text x="120" y="232" font-size="20" font-weight="bold" fill="#ffe9b8" text-anchor="middle">First place</text>
+</svg>
+""" }, { kind = "button", text = "Again" }] }
+crop = ".award"
+moving = true
+scale = 2
+lossy = 88
+clip = { seconds = 2.6, fps = 30, start = [], later = [] }
+
+[[picture]]
+name = "step-4"
+step = 4
+app = ""
+allows = "reaches past its window's content"
+stage = { class = "page", children = [{ svg = """
+<svg class="award" viewBox="0 0 240 240">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffe59a"/>
+      <stop offset="1" stop-color="#d79a2b"/>
+    </linearGradient>
+  </defs>
+
+  <g id="shelf">
+    <path d="M52 202 V214 M188 202 V214" stroke="#5a3c29" stroke-width="8"/>
+    <rect x="26" y="190" width="188" height="13" rx="3" fill="#8a5d3c"/>
+  </g>
+
+  <g id="cup">
+    <path d="M90 104 C64 100 68 134 96 134 M150 104 C176 100 172 134 144 134" fill="none" stroke="#d79a2b" stroke-width="7"/>
+    <path d="M86 94 H154 C154 130 144 150 120 150 C96 150 86 130 86 94 Z" fill="url(#gold)"/>
+    <path d="M113 148 H127 L130 170 H110 Z" fill="#d79a2b"/>
+    <rect x="98" y="168" width="44" height="22" rx="3" fill="#4b3325"/>
+    <path d="M120 102 L124.5 114 L137 114.5 L127 122.5 L130.5 135 L120 128 L109.5 135 L113 122.5 L103 114.5 L115.5 114 Z" fill="#fff6d8"/>
+    <animateTransform attributeName="transform" type="translate" values="0 -230;0 -230;0 -230;0 0;0 -30;0 0;0 0;0 0" keyTimes="0.0000;0.1154;0.1154;0.3077;0.4038;0.5000;0.5000;1.0000" calcMode="spline" keySplines="0 0 1 1;0 0 1 1;0.5 0 1 0.5;0 0.5 0.5 1;0.5 0 1 0.5;0 0 1 1;0 0 1 1" dur="2.6s" repeatCount="indefinite"/>
+  </g>
+
+  <text x="120" y="232" font-size="20" font-weight="bold" fill="#ffe9b8" text-anchor="middle">First place</text>
+</svg>
+""" }, { kind = "button", text = "Again" }] }
+crop = ".award"
+moving = true
+scale = 2
+lossy = 88
+clip = { seconds = 2.6, fps = 30, start = [], later = [] }
+
+[[picture]]
+name = "step-5"
+step = 5
+app = ""
+allows = "reaches past its window's content"
+stage = { class = "page", children = [{ svg = """
+<svg class="award" viewBox="0 0 240 240">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffe59a"/>
+      <stop offset="1" stop-color="#d79a2b"/>
+    </linearGradient>
+  </defs>
+
+  <g id="shelf">
+    <path d="M52 202 V214 M188 202 V214" stroke="#5a3c29" stroke-width="8"/>
+    <rect x="26" y="190" width="188" height="13" rx="3" fill="#8a5d3c"/>
+    <animateTransform attributeName="transform" type="translate" values="0 0;0 0;0 0;0 6;0 -4;0 2;0 0;0 0;0 0" keyTimes="0.0000;0.3077;0.3077;0.3365;0.3654;0.3942;0.4231;0.4231;1.0000" calcMode="spline" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" dur="2.6s" repeatCount="indefinite"/>
+  </g>
+
+  <g id="cup">
+    <path d="M90 104 C64 100 68 134 96 134 M150 104 C176 100 172 134 144 134" fill="none" stroke="#d79a2b" stroke-width="7"/>
+    <path d="M86 94 H154 C154 130 144 150 120 150 C96 150 86 130 86 94 Z" fill="url(#gold)"/>
+    <path d="M113 148 H127 L130 170 H110 Z" fill="#d79a2b"/>
+    <rect x="98" y="168" width="44" height="22" rx="3" fill="#4b3325"/>
+    <path d="M120 102 L124.5 114 L137 114.5 L127 122.5 L130.5 135 L120 128 L109.5 135 L113 122.5 L103 114.5 L115.5 114 Z" fill="#fff6d8"/>
+    <animateTransform attributeName="transform" type="translate" values="0 -230;0 -230;0 -230;0 0;0 -30;0 0;0 0;0 0" keyTimes="0.0000;0.1154;0.1154;0.3077;0.4038;0.5000;0.5000;1.0000" calcMode="spline" keySplines="0 0 1 1;0 0 1 1;0.5 0 1 0.5;0 0.5 0.5 1;0.5 0 1 0.5;0 0 1 1;0 0 1 1" dur="2.6s" repeatCount="indefinite"/>
+  </g>
+
+  <text x="120" y="232" font-size="20" font-weight="bold" fill="#ffe9b8" text-anchor="middle">First place</text>
+</svg>
+""" }, { kind = "button", text = "Again" }] }
+crop = ".award"
+moving = true
+scale = 2
+lossy = 88
+clip = { seconds = 2.6, fps = 30, start = [], later = [] }
+
+[[picture]]
+name = "step-6"
+step = 6
+app = ""
+allows = "reaches past its window's content"
+stage = { class = "page", children = [{ svg = """
+<svg class="award" viewBox="0 0 240 240">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffe59a"/>
+      <stop offset="1" stop-color="#d79a2b"/>
+    </linearGradient>
+  </defs>
+
+  <g id="shelf">
+    <path d="M52 202 V214 M188 202 V214" stroke="#5a3c29" stroke-width="8"/>
+    <rect x="26" y="190" width="188" height="13" rx="3" fill="#8a5d3c"/>
+    <animateTransform attributeName="transform" type="translate" values="0 0;0 0;0 0;0 6;0 -4;0 2;0 0;0 0;0 0" keyTimes="0.0000;0.3077;0.3077;0.3365;0.3654;0.3942;0.4231;0.4231;1.0000" calcMode="spline" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" dur="2.6s" repeatCount="indefinite"/>
+  </g>
+
+  <path d="M88 184 L62 172 M92 172 L74 150 M152 184 L178 172 M148 172 L166 150" stroke="#fff3c4" stroke-width="5" stroke-linecap="round" opacity="0">
+    <animate attributeName="opacity" values="0;0;1;0;0;0" keyTimes="0.0000;0.3077;0.3077;0.4615;0.4615;1.0000" calcMode="spline" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" dur="2.6s" repeatCount="indefinite"/>
+  </path>
+  <g id="cup">
+    <path d="M90 104 C64 100 68 134 96 134 M150 104 C176 100 172 134 144 134" fill="none" stroke="#d79a2b" stroke-width="7"/>
+    <path d="M86 94 H154 C154 130 144 150 120 150 C96 150 86 130 86 94 Z" fill="url(#gold)"/>
+    <path d="M113 148 H127 L130 170 H110 Z" fill="#d79a2b"/>
+    <rect x="98" y="168" width="44" height="22" rx="3" fill="#4b3325"/>
+    <path d="M120 102 L124.5 114 L137 114.5 L127 122.5 L130.5 135 L120 128 L109.5 135 L113 122.5 L103 114.5 L115.5 114 Z" fill="#fff6d8"/>
+    <animateTransform attributeName="transform" type="translate" values="0 -230;0 -230;0 -230;0 0;0 -30;0 0;0 0;0 0" keyTimes="0.0000;0.1154;0.1154;0.3077;0.4038;0.5000;0.5000;1.0000" calcMode="spline" keySplines="0 0 1 1;0 0 1 1;0.5 0 1 0.5;0 0.5 0.5 1;0.5 0 1 0.5;0 0 1 1;0 0 1 1" dur="2.6s" repeatCount="indefinite"/>
+  </g>
+
+  <text x="120" y="232" font-size="20" font-weight="bold" fill="#ffe9b8" text-anchor="middle" opacity="0">First place
+    <animate attributeName="opacity" values="0;0;0;1;1;1" keyTimes="0.0000;0.5000;0.5000;0.6154;0.6154;1.0000" calcMode="spline" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" dur="2.6s" repeatCount="indefinite"/>
+  </text>
+</svg>
+""" }, { kind = "button", text = "Again" }] }
+crop = ".award"
+moving = true
+scale = 2
+lossy = 88
+clip = { seconds = 2.6, fps = 30, start = [], later = [] }
+
+[[picture]]
+name = "answer"
+step = 6
+app = ""
+allows = "reaches past its window's content"
+stage = { class = "page", children = [{ svg = """
+<svg class="award" viewBox="0 0 240 240">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffe59a"/>
+      <stop offset="1" stop-color="#d79a2b"/>
+    </linearGradient>
+  </defs>
+
+  <g id="shelf">
+    <path d="M52 202 V214 M188 202 V214" stroke="#5a3c29" stroke-width="8"/>
+    <rect x="26" y="190" width="188" height="13" rx="3" fill="#8a5d3c"/>
+    <animateTransform attributeName="transform" type="translate" values="0 0;0 0;0 0;0 6;0 -4;0 2;0 0;0 0;0 0" keyTimes="0.0000;0.3077;0.3077;0.3365;0.3654;0.3942;0.4231;0.4231;1.0000" calcMode="spline" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" dur="2.6s" repeatCount="indefinite"/>
+  </g>
+
+  <path d="M88 184 L62 172 M92 172 L74 150 M152 184 L178 172 M148 172 L166 150" stroke="#fff3c4" stroke-width="5" stroke-linecap="round" opacity="0">
+    <animate attributeName="opacity" values="0;0;1;0;0;0" keyTimes="0.0000;0.3077;0.3077;0.4615;0.4615;1.0000" calcMode="spline" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" dur="2.6s" repeatCount="indefinite"/>
+  </path>
+  <g id="cup">
+    <path d="M90 104 C64 100 68 134 96 134 M150 104 C176 100 172 134 144 134" fill="none" stroke="#d79a2b" stroke-width="7"/>
+    <path d="M86 94 H154 C154 130 144 150 120 150 C96 150 86 130 86 94 Z" fill="url(#gold)"/>
+    <path d="M113 148 H127 L130 170 H110 Z" fill="#d79a2b"/>
+    <rect x="98" y="168" width="44" height="22" rx="3" fill="#4b3325"/>
+    <path d="M120 102 L124.5 114 L137 114.5 L127 122.5 L130.5 135 L120 128 L109.5 135 L113 122.5 L103 114.5 L115.5 114 Z" fill="#fff6d8"/>
+    <animateTransform attributeName="transform" type="translate" values="0 -230;0 -230;0 -230;0 0;0 -70;0 0;0 -20;0 0;0 0;0 0" keyTimes="0.0000;0.1154;0.1154;0.3038;0.4115;0.5192;0.5892;0.6538;0.6538;1.0000" calcMode="spline" keySplines="0 0 1 1;0 0 1 1;0.5 0 1 0.5;0 0.5 0.5 1;0.5 0 1 0.5;0 0.5 0.5 1;0.5 0 1 0.5;0 0 1 1;0 0 1 1" dur="2.6s" repeatCount="indefinite"/>
+  </g>
+
+  <text x="120" y="232" font-size="20" font-weight="bold" fill="#ffe9b8" text-anchor="middle" opacity="0">First place
+    <animate attributeName="opacity" values="0;0;0;1;1;1" keyTimes="0.0000;0.5000;0.5000;0.6154;0.6154;1.0000" calcMode="spline" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" dur="2.6s" repeatCount="indefinite"/>
+  </text>
+</svg>
+""" }, { kind = "button", text = "Again" }] }
+crop = ".award"
+moving = true
+scale = 2
+lossy = 88
+clip = { seconds = 2.6, fps = 30, start = [], later = [] }
+
+[[picture]]
+name = "graphs"
+allows = "reaches past its window's content"
+app = ""
+css = ".gr { width: 866px; height: 262px; background: #2a1626; }"
+stage = { children = [{ svg = """
+<svg class="gr" viewBox="0 0 866 262"><path d="M42 22 V220 H254" fill="none" stroke="#a58aa0" stroke-width="2"/><text x="142.0" y="244" font-size="15" fill="#c9b3c5" text-anchor="middle">time</text><text x="34" y="38" font-size="15" fill="#c9b3c5" text-anchor="end">high</text><text x="34" y="220" font-size="15" fill="#c9b3c5" text-anchor="end">low</text><path d="M42.0 30.0 C42.0 30.0 242.0 220.0 242.0 220.0" fill="none" stroke="#ffd257" stroke-width="3.5"/><circle cx="42" cy="30.0" r="7" fill="#ff4d6d">    <animate attributeName="cy" values="30.0;30.0;30.0;220.0;220.0;220.0" keyTimes="0.0000;0.1154;0.1154;0.5000;0.5000;1.0000" calcMode="spline" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" dur="2.6s" repeatCount="indefinite"/>
+    <animate attributeName="cx" values="42;42;42;242;242;242" keyTimes="0.0000;0.1154;0.1154;0.5000;0.5000;1.0000" calcMode="spline" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" dur="2.6s" repeatCount="indefinite"/>
+</circle><svg x="262" y="24" width="160" height="206" viewBox="26 -140 188 346">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffe59a"/>
+      <stop offset="1" stop-color="#d79a2b"/>
+    </linearGradient>
+  </defs>
+
+  <g id="shelf">
+    <path d="M52 202 V214 M188 202 V214" stroke="#5a3c29" stroke-width="8"/>
+    <rect x="26" y="190" width="188" height="13" rx="3" fill="#8a5d3c"/>
+  </g>
+
+  <g id="cup">
+    <path d="M90 104 C64 100 68 134 96 134 M150 104 C176 100 172 134 144 134" fill="none" stroke="#d79a2b" stroke-width="7"/>
+    <path d="M86 94 H154 C154 130 144 150 120 150 C96 150 86 130 86 94 Z" fill="url(#gold)"/>
+    <path d="M113 148 H127 L130 170 H110 Z" fill="#d79a2b"/>
+    <rect x="98" y="168" width="44" height="22" rx="3" fill="#4b3325"/>
+    <path d="M120 102 L124.5 114 L137 114.5 L127 122.5 L130.5 135 L120 128 L109.5 135 L113 122.5 L103 114.5 L115.5 114 Z" fill="#fff6d8"/>
+    <animateTransform attributeName="transform" type="translate" values="0 -230;0 -230;0 -230;0 0;0 0;0 0" keyTimes="0.0000;0.1154;0.1154;0.5000;0.5000;1.0000" calcMode="spline" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" dur="2.6s" repeatCount="indefinite"/>
+  </g>
+
+
+</svg><path d="M474 22 V220 H686" fill="none" stroke="#a58aa0" stroke-width="2"/><text x="574.0" y="244" font-size="15" fill="#c9b3c5" text-anchor="middle">time</text><text x="466" y="38" font-size="15" fill="#c9b3c5" text-anchor="end">high</text><text x="466" y="220" font-size="15" fill="#c9b3c5" text-anchor="end">low</text><path d="M474.0 30.0 C524.0 30.0 574.0 125.0 574.0 220.0 C574.0 207.6 599.0 195.2 624.0 195.2 C649.0 195.2 674.0 207.6 674.0 220.0" fill="none" stroke="#ffd257" stroke-width="3.5"/><circle cx="474" cy="30.0" r="7" fill="#ff4d6d">    <animate attributeName="cy" values="30.0;30.0;30.0;220.0;195.2;220.0;220.0;220.0" keyTimes="0.0000;0.1154;0.1154;0.3077;0.4038;0.5000;0.5000;1.0000" calcMode="spline" keySplines="0 0 1 1;0 0 1 1;0.5 0 1 0.5;0 0.5 0.5 1;0.5 0 1 0.5;0 0 1 1;0 0 1 1" dur="2.6s" repeatCount="indefinite"/>
+    <animate attributeName="cx" values="474;474;474;674;674;674" keyTimes="0.0000;0.1154;0.1154;0.5000;0.5000;1.0000" calcMode="spline" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" dur="2.6s" repeatCount="indefinite"/>
+</circle><svg x="694" y="24" width="160" height="206" viewBox="26 -140 188 346">
+
+  <g id="shelf">
+    <path d="M52 202 V214 M188 202 V214" stroke="#5a3c29" stroke-width="8"/>
+    <rect x="26" y="190" width="188" height="13" rx="3" fill="#8a5d3c"/>
+  </g>
+
+  <g id="cup">
+    <path d="M90 104 C64 100 68 134 96 134 M150 104 C176 100 172 134 144 134" fill="none" stroke="#d79a2b" stroke-width="7"/>
+    <path d="M86 94 H154 C154 130 144 150 120 150 C96 150 86 130 86 94 Z" fill="url(#gold)"/>
+    <path d="M113 148 H127 L130 170 H110 Z" fill="#d79a2b"/>
+    <rect x="98" y="168" width="44" height="22" rx="3" fill="#4b3325"/>
+    <path d="M120 102 L124.5 114 L137 114.5 L127 122.5 L130.5 135 L120 128 L109.5 135 L113 122.5 L103 114.5 L115.5 114 Z" fill="#fff6d8"/>
+    <animateTransform attributeName="transform" type="translate" values="0 -230;0 -230;0 -230;0 0;0 -30;0 0;0 0;0 0" keyTimes="0.0000;0.1154;0.1154;0.3077;0.4038;0.5000;0.5000;1.0000" calcMode="spline" keySplines="0 0 1 1;0 0 1 1;0.5 0 1 0.5;0 0.5 0.5 1;0.5 0 1 0.5;0 0 1 1;0 0 1 1" dur="2.6s" repeatCount="indefinite"/>
+  </g>
+
+
+</svg></svg>
+""" }] }
+crop = ".gr"
+window = [20, 20, 900, 320]
+moving = true
+scale = 2
+lossy = 88
+clip = { seconds = 2.6, fps = 30, start = [], later = [] }
+
+[[picture]]
+name = "bends"
+allows = "reaches past its window's content"
+app = ""
+css = ".bn { width: 866px; height: 196px; }"
+stage = { children = [{ svg = '<svg class="bn" viewBox="0 0 866 196"><rect width="866" height="196" fill="#2a1626"/><rect x="30" y="14" width="164" height="110" fill="#3a2036"/><path d="M30 124 C112 124 194 69 194 14" fill="none" stroke="#ffd257" stroke-width="4"/><text x="112" y="152" font-size="16" font-family="monospace" fill="#ffe9b8" text-anchor="middle">0.5 0 1 0.5</text><text x="112" y="178" font-size="16" fill="#c9b3c5" text-anchor="middle">falling</text><rect x="244" y="14" width="164" height="110" fill="#3a2036"/><path d="M244 124 C244 69 326 14 408 14" fill="none" stroke="#ffd257" stroke-width="4"/><text x="326" y="152" font-size="16" font-family="monospace" fill="#ffe9b8" text-anchor="middle">0 0.5 0.5 1</text><text x="326" y="178" font-size="16" fill="#c9b3c5" text-anchor="middle">rising, or arriving</text><rect x="458" y="14" width="164" height="110" fill="#3a2036"/><path d="M458 124 C524 124 556 14 622 14" fill="none" stroke="#ffd257" stroke-width="4"/><text x="540" y="152" font-size="16" font-family="monospace" fill="#ffe9b8" text-anchor="middle">0.4 0 0.6 1</text><text x="540" y="178" font-size="16" fill="#c9b3c5" text-anchor="middle">a door</text><rect x="672" y="14" width="164" height="110" fill="#3a2036"/><path d="M672 124 C672 124 836 14 836 14" fill="none" stroke="#ffd257" stroke-width="4"/><text x="754" y="152" font-size="16" font-family="monospace" fill="#ffe9b8" text-anchor="middle">0 0 1 1</text><text x="754" y="178" font-size="16" fill="#c9b3c5" text-anchor="middle">a lift</text></svg>' }] }
+crop = ".bn"
+window = [20, 20, 900, 250]
+
+[[picture]]
+name = "ways"
+allows = "reaches past its window's content"
+app = ""
+css = ".wy { width: 866px; height: 250px; }"
+stage = { children = [{ svg = """
+<svg class="wy" viewBox="0 0 866 250"><rect width="866" height="250" fill="#2a1626"/><g transform="translate(8 0)"><g><rect x="16" y="190" width="172" height="12" rx="3" fill="#8a5d3c"/></g><g><g transform="translate(102 0)"><rect x="-26" y="134" width="52" height="56" rx="3" fill="#8fa3b8"/><path d="M0 134 V-120 M0 142 V184" stroke="#5c6c7e" stroke-width="3"/></g>    <animateTransform attributeName="transform" type="translate" values="0 -230;0 -230;0 -230;0 0;0 0;0 0" keyTimes="0.0000;0.0682;0.0682;0.3409;0.3409;1.0000" calcMode="spline" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" dur="4.4s" repeatCount="indefinite"/>
+</g><text x="102" y="232" font-size="17" fill="#e6cfe0" text-anchor="middle">a lift</text></g><g transform="translate(222 0)"><g><rect x="16" y="190" width="172" height="12" rx="3" fill="#8a5d3c"/>    <animateTransform attributeName="transform" type="translate" values="0 0;0 0;0 0;0 12;0 -7;0 3;0 0;0 0;0 0" keyTimes="0.0000;0.1818;0.1818;0.2074;0.2330;0.2585;0.2841;0.2841;1.0000" calcMode="spline" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" dur="4.4s" repeatCount="indefinite"/>
+</g><g><g transform="translate(102 0)"><circle cy="164" r="26" fill="#2b2f36"/><circle cx="-9" cy="154" r="6" fill="#5b626e"/></g>    <animateTransform attributeName="transform" type="translate" values="0 -230;0 -230;0 -230;0 0;0 0;0 0" keyTimes="0.0000;0.0682;0.0682;0.1818;0.1818;1.0000" calcMode="spline" keySplines="0 0 1 1;0 0 1 1;0.5 0 1 0.5;0 0 1 1;0 0 1 1" dur="4.4s" repeatCount="indefinite"/>
+</g><text x="102" y="232" font-size="17" fill="#e6cfe0" text-anchor="middle">a cannonball</text></g><g transform="translate(436 0)"><g><rect x="16" y="190" width="172" height="12" rx="3" fill="#8a5d3c"/></g><g><g transform="translate(102 0)"><circle cy="166" r="24" fill="#ff5c7a"/><path d="M-22 158 Q0 172 22 158" fill="none" stroke="#fff" stroke-width="5"/></g>    <animateTransform attributeName="transform" type="translate" values="0 -230;0 -230;0 -230;0 0;0 -110;0 0;0 -50;0 0;0 -20;0 0;0 0;0 0" keyTimes="0.0000;0.0682;0.0682;0.1773;0.2755;0.3736;0.4391;0.5045;0.5591;0.6136;0.6136;1.0000" calcMode="spline" keySplines="0 0 1 1;0 0 1 1;0.5 0 1 0.5;0 0.5 0.5 1;0.5 0 1 0.5;0 0.5 0.5 1;0.5 0 1 0.5;0 0.5 0.5 1;0.5 0 1 0.5;0 0 1 1;0 0 1 1" dur="4.4s" repeatCount="indefinite"/>
+</g><text x="102" y="232" font-size="17" fill="#e6cfe0" text-anchor="middle">a rubber ball</text></g><g transform="translate(650 0)"><g><rect x="16" y="190" width="172" height="12" rx="3" fill="#8a5d3c"/></g><g><g transform="translate(102 0)"><path d="M-34 186 C-20 160 14 150 38 156 C30 178 -4 188 -34 186 Z" fill="#e9f0ff"/><path d="M-40 189 C-14 184 14 172 36 158" fill="none" stroke="#9fb2d8" stroke-width="2.5"/></g>    <animateTransform attributeName="transform" type="translate" values="-30 -230;-30 -230;-30 -230;34 -170;-34 -112;26 -56;0 0;0 0;0 0" keyTimes="0.0000;0.0682;0.0682;0.2727;0.4773;0.6818;0.8864;0.8864;1.0000" calcMode="spline" keySplines="0 0 1 1;0 0 1 1;0.4 0 0.6 1;0.4 0 0.6 1;0.4 0 0.6 1;0.4 0 0.6 1;0 0 1 1;0 0 1 1" dur="4.4s" repeatCount="indefinite"/>
+</g><text x="102" y="232" font-size="17" fill="#e6cfe0" text-anchor="middle">a feather</text></g></svg>
+""" }] }
+crop = ".wy"
+window = [20, 20, 900, 310]
+moving = true
+scale = 1.6
+lossy = 88
+clip = { seconds = 4.4, fps = 30, start = [], later = [] }
+
+[[picture]]
+name = "uses"
+allows = "reaches past its window's content"
+app = ""
+css = ".uses { width: 868px; height: 422px; padding: 14px; flex-direction: row; flex-wrap: wrap; gap: 14px; background: #0e1014; } .cell { width: 270px; height: 190px; border-radius: 10px; background: #1b1e25; overflow: hidden; } .g { width: 270px; height: 190px; }"
+stage = { class = "uses", children = [{ class = "cell", children = [{ svg = """
+<svg class="g" viewBox="0 0 270 190"><rect width="270" height="190" fill="#1d2a3f"/><g transform="translate(135 95)"><g><rect x="-86" y="-30" width="172" height="60" rx="18" fill="#3f8cff"/><text x="0" y="7" font-size="21" font-weight="bold" fill="white" text-anchor="middle">On my way!</text>    <animateTransform attributeName="transform" type="scale" values="0;0;0;1.12;0.96;1;1;1" keyTimes="0.0000;0.0833;0.0833;0.1875;0.2396;0.2917;0.2917;1.0000" calcMode="spline" keySplines="0 0 1 1;0 0 1 1;0 0.5 0.5 1;0.4 0 0.6 1;0.4 0 0.6 1;0 0 1 1;0 0 1 1" dur="2.4s" repeatCount="indefinite"/>
+</g></g></svg>
+""" }] }, { class = "cell", children = [{ svg = """
+<svg class="g" viewBox="0 0 270 190"><rect width="270" height="190" fill="#2d1020"/><g transform="translate(135 98)"><path d="M0 44 C-70 0 -46 -50 -18 -44 C-6 -42 0 -30 0 -26 C0 -30 6 -42 18 -44 C46 -50 70 0 0 44 Z" fill="#ff4d6d">    <animateTransform attributeName="transform" type="scale" values="1;1.18;1;1.12;1;1;1" keyTimes="0.0000;0.1100;0.2250;0.3500;0.5000;0.5000;1.0000" calcMode="spline" keySplines="0 0.5 0.5 1;0.5 0 1 0.5;0 0.5 0.5 1;0.4 0 0.6 1;0 0 1 1;0 0 1 1" dur="1.2s" repeatCount="indefinite"/>
+</path></g></svg>
+""" }] }, { class = "cell", children = [{ svg = """
+<svg class="g" viewBox="0 0 270 190"><rect width="270" height="190" fill="#e8ecf3"/><g><rect x="55" y="42" width="160" height="106" rx="10" fill="white" stroke="#ccd4e0"/><rect x="71" y="60" width="128" height="28" rx="5" fill="#eef1f6"/><rect x="71" y="100" width="128" height="28" rx="5" fill="#ffe5e8" stroke="#e5405e" stroke-width="2"/><circle cx="86" cy="114" r="4" fill="#e5405e"/><circle cx="99" cy="114" r="4" fill="#e5405e"/><circle cx="112" cy="114" r="4" fill="#e5405e"/><circle cx="125" cy="114" r="4" fill="#e5405e"/><circle cx="138" cy="114" r="4" fill="#e5405e"/><circle cx="151" cy="114" r="4" fill="#e5405e"/>    <animateTransform attributeName="transform" type="translate" values="0 0;0 0;0 0;-14 0;12 0;-9 0;6 0;0 0;0 0;0 0" keyTimes="0.0000;0.2500;0.2500;0.2917;0.3333;0.3750;0.4167;0.4583;0.4583;1.0000" calcMode="spline" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" dur="2.4s" repeatCount="indefinite"/>
+</g></svg>
+""" }] }, { class = "cell", children = [{ svg = """
+<svg class="g" viewBox="0 0 270 190"><rect width="270" height="190" fill="#3b4a5e"/><rect x="92" y="18" width="86" height="162" fill="#ffe8a8"/><g transform="translate(92 0)"><g><path d="M0 18 H86 V180 H0 Z" fill="#8a5a38"/><path d="M12 32 H74 V88 H12 Z M12 100 H74 V166 H12 Z" fill="#74492c"/><circle cx="76" cy="104" r="5" fill="#ffd257"/>    <animateTransform attributeName="transform" type="scale" values="0.12 1;0.12 1;0.12 1;1 1;0.93 1;1 1;1 1;1 1" keyTimes="0.0000;0.1667;0.1667;0.3500;0.4167;0.5000;0.5000;1.0000" calcMode="spline" keySplines="0 0 1 1;0 0 1 1;0.5 0 1 0.5;0 0.5 0.5 1;0.5 0 1 0.5;0 0 1 1;0 0 1 1" dur="2.4s" repeatCount="indefinite"/>
+</g></g></svg>
+""" }] }, { class = "cell", children = [{ svg = """
+<svg class="g" viewBox="0 0 270 190"><rect width="270" height="190" fill="#0f2a22"/><defs><clipPath id="pc"><rect x="70" y="58" width="130" height="62"/></clipPath></defs><text x="135" y="42" font-size="16" font-weight="normal" fill="#8fd9b8" text-anchor="middle">Harbour Bank</text><g clip-path="url(#pc)"><g><text x="135" y="108" font-size="50" font-weight="bold" fill="white" text-anchor="middle">41.20</text><text x="135" y="170" font-size="50" font-weight="bold" fill="white" text-anchor="middle">42.65</text><text x="135" y="232" font-size="50" font-weight="bold" fill="white" text-anchor="middle">43.90</text>    <animateTransform attributeName="transform" type="translate" values="0 0;0 0;0 0;0 -124;0 -124;0 -124" keyTimes="0.0000;0.1667;0.1667;0.5417;0.5417;1.0000" calcMode="spline" keySplines="0 0 1 1;0 0 1 1;0.1 0.7 0.3 1;0 0 1 1;0 0 1 1" dur="2.4s" repeatCount="indefinite"/>
+</g></g><text x="135" y="152" font-size="18" font-weight="normal" fill="#4be39c" text-anchor="middle">▲ 6.5% today</text></svg>
+""" }] }, { class = "cell", children = [{ svg = """
+<svg class="g" viewBox="0 0 270 190"><rect width="270" height="190" fill="#22262f"/><rect x="80" y="64" width="110" height="60" rx="30" fill="#454d5e"/><rect x="80" y="64" width="110" height="60" rx="30" fill="#37c871" opacity="0">    <animate attributeName="opacity" values="0;0;0;1;1;1" keyTimes="0.0000;0.2083;0.2083;0.3333;0.3333;1.0000" calcMode="spline" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" dur="2.4s" repeatCount="indefinite"/>
+</rect><circle cx="110" cy="94" r="24" fill="white">    <animate attributeName="cx" values="110;110;110;164;160;160;160" keyTimes="0.0000;0.2083;0.2083;0.3250;0.3750;0.3750;1.0000" calcMode="spline" keySplines="0 0 1 1;0 0 1 1;0.4 0 0.2 1;0.4 0 0.6 1;0 0 1 1;0 0 1 1" dur="2.4s" repeatCount="indefinite"/>
+</circle></svg>
+""" }] }] }
+crop = ".uses"
+window = [20, 20, 900, 480]
+moving = true
+scale = 1.6
+lossy = 88
+clip = { seconds = 2.4, fps = 30, start = [], later = [] }

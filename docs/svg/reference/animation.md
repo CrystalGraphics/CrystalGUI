@@ -376,7 +376,8 @@ Without an `end` or a `dur`, it stays.
 
 ## Choose when it starts and stops
 
-**`begin` says when an animation starts.** With a time, it counts from when the drawing appears. It can also wait for
+**`begin` says when an animation starts.** With a time, it counts from when the drawing appears, or from when your Java added
+the animation, if that was later. With no `begin`, that's when it starts. It can also wait for
 another animation. These balls go one after another:
 
 <p><img src="../../../images/svg/reference/animation/chain.webp" alt="A yellow ball rolls along the top line. When it arrives, a pink ball starts along the middle line, and half a second later a blue ball starts along the bottom one" width="800"></p>

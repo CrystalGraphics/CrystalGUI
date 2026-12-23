@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60">
+  <g id="dots" fill="#7db4ff">
+    <circle cx="30" cy="8" r="5"/>
+    <circle cx="46" cy="14" r="5"/>
+    <circle cx="52" cy="30" r="5"/>
+    <circle cx="46" cy="46" r="5"/>
+    <circle cx="30" cy="52" r="5"/>
+    <circle cx="14" cy="46" r="5"/>
+    <circle cx="8" cy="30" r="5"/>
+    <circle cx="14" cy="14" r="5"/>
+  </g>
+</svg>
