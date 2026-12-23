@@ -258,6 +258,24 @@ Some lessons write Java too. There are only two places for it, and they're both 
 
 ---
 
+## Variations
+
+### Look at the drawing without the grid
+
+The grid is only there to count with. To see your drawing on its own, take it out of `drawing.css`, and leave the dark brown:
+
+```css
+.board {
+    width: 100%;
+    height: 100%;
+    background: #1b140e;
+}
+```
+
+Put the old rule back when you want to count again.
+
+---
+
 ## Related guides
 
 - [Put the drawing on your page and style it with CSS](../introduction/08-put-it-on-your-page.md) is where you first used an `SvgElement`.
