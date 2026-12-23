@@ -1,0 +1,98 @@
+{
+ "blend": {
+  "inputs": "0a7a355b8bd76fb0",
+  "file": "102b6e21d926de30"
+ },
+ "blur": {
+  "inputs": "87a805ca5a7a44fd",
+  "file": "42d6d2cb6d8ea846"
+ },
+ "colour-matrix": {
+  "inputs": "19576ebebac548c5",
+  "file": "71b172f09b7068cc"
+ },
+ "composite": {
+  "inputs": "41fc7d52a1288d2d",
+  "file": "351ea004a9bec26c"
+ },
+ "convolve": {
+  "inputs": "6a69ae1cec1c871b",
+  "file": "79f72c79165b12c6"
+ },
+ "displacement": {
+  "inputs": "170324a713a9b85e",
+  "file": "76b7cda60bb428db"
+ },
+ "drop-shadow": {
+  "inputs": "30007cb8320983e7",
+  "file": "aba7d7f9c4594126"
+ },
+ "elements": {
+  "inputs": "9634e465c5082dc5",
+  "file": "b097b83dbe3b8320"
+ },
+ "first": {
+  "inputs": "dd492ff27ba819d3",
+  "file": "15b98ff6fb747894"
+ },
+ "flood-color": {
+  "inputs": "f9047bc826aad5f2",
+  "file": "f6ccfae4d3ec5361"
+ },
+ "flood-opacity": {
+  "inputs": "acfbe91a85a8c239",
+  "file": "daced4d6262fa017"
+ },
+ "glow-moves": {
+  "inputs": "7da386cb09293cf1",
+  "file": "6805df67e34541ae"
+ },
+ "image": {
+  "inputs": "2b9b03969fc1cfd5",
+  "file": "c694a9ce614ca27e"
+ },
+ "interpolation": {
+  "inputs": "999d8ba91512c724",
+  "file": "bf5476f4af4c5362"
+ },
+ "lighting": {
+  "inputs": "6cd7eee0576ec066",
+  "file": "bdf33e12d1bab903"
+ },
+ "lighting-color": {
+  "inputs": "1d93b54c4404c9f6",
+  "file": "89df699366b746d8"
+ },
+ "made": {
+  "inputs": "c1f319ab70fc1818",
+  "file": "9bafbb8b69acd833"
+ },
+ "morphology": {
+  "inputs": "10403ae80b0b161b",
+  "file": "68b5665ea216a49e"
+ },
+ "offset": {
+  "inputs": "ce20c23aa9c22edb",
+  "file": "284a83ac46db7180"
+ },
+ "region": {
+  "inputs": "688ae243e1f4b5c6",
+  "file": "0c55554c09391974"
+ },
+ "steps": {
+  "inputs": "3dcdd1a6ab710927",
+  "file": "732cafa9d6214c4b"
+ },
+ "tile": {
+  "inputs": "d3831718be9580f9",
+  "file": "ab1225a6e6af726a"
+ },
+ "transfer": {
+  "inputs": "69c0ca4aed6f4e2d",
+  "file": "fbb969186d690f44"
+ },
+ "turbulence": {
+  "inputs": "ef820ff01dbe198f",
+  "file": "12fdf3ed206e2633"
+ }
+}

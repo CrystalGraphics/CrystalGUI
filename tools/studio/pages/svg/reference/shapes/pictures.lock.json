@@ -1,0 +1,76 @@
+{
+ "arc-flags": {
+  "inputs": "0eba33e860446db2",
+  "file": "5306f8fd99028df3"
+ },
+ "attribute-or-css": {
+  "inputs": "fb4bbd5e1390dd26",
+  "file": "74889c37c52a1e80"
+ },
+ "commands": {
+  "inputs": "ec644ac6d0000254",
+  "file": "279c497666ecb996"
+ },
+ "cx-cy": {
+  "inputs": "b92c71861d0442db",
+  "file": "1064144636590077"
+ },
+ "d-make": {
+  "inputs": "8ae6021adc79a065",
+  "file": "f9edf38fceb500b9"
+ },
+ "d-morph": {
+  "inputs": "1c6605304605f290",
+  "file": "be4b5b11b2e42fe8",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "ellipse": {
+  "inputs": "898127b8d828c6df",
+  "file": "afb02314c57f3ec3"
+ },
+ "grid": {
+  "inputs": "a2789fd007322183",
+  "file": "9792648a08cf2745"
+ },
+ "kinds": {
+  "inputs": "a0a8a6b54fe403d2",
+  "file": "e3b7c85b85a87adb"
+ },
+ "path-length": {
+  "inputs": "bddfeaef9df4ef82",
+  "file": "4a239df0cad371c6"
+ },
+ "path-length-values": {
+  "inputs": "0a0ac68fc9c07551",
+  "file": "2d652d2752251e85"
+ },
+ "pulse": {
+  "inputs": "e4c80be7bddd62dd",
+  "file": "596aec947d306efd"
+ },
+ "r": {
+  "inputs": "7ef70b80e84390ae",
+  "file": "2d2d21dc55cc9cbb"
+ },
+ "rx-ry": {
+  "inputs": "bdc086efec519e58",
+  "file": "9c3fcbdf934fdf20"
+ },
+ "switch": {
+  "inputs": "40f3858b30dbcb58",
+  "file": "3f447557b0e01b32",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "viewbox": {
+  "inputs": "d5f45d4e24cb6bf2",
+  "file": "5d4b8ad319a804c7"
+ },
+ "width-height": {
+  "inputs": "aa2204ca019c0c5e",
+  "file": "a85cbe78b8ea875f"
+ },
+ "x-y": {
+  "inputs": "1c3fe168745b9904",
+  "file": "501ac5955168a31b"
+ }
+}

@@ -124,7 +124,7 @@ A mask can be any image on [Images](image-values.md), or a colour.
 | [sprite()](image-values.md#sprite) | the same, with the sprite's sides kept as it stretches | `mask: sprite("mymod:textures/gui/panel.png", "0 0 16 16", "4 4 4 4")` |
 | [asset()](image-values.md#asset) | the same, using that one entry of the sheet | `mask: asset("mymod:theme", "panel")` |
 | an SVG, or [icon()](image-values.md#icon) | keeps the shape of the drawing, without stretching it | `mask: icon("crystalgui:status/success")` |
-| `url(#id)` | uses a `<mask>` you've drawn yourself, from an SVG on the same page. [Cut or fade any element on your page](../../svg/reference/clipping-and-masks.md#cut-or-fade-any-element-on-your-page) shows how. If no mask has that id, the element is hidden | `mask: url(#fade)` |
+| `url(#id)` | uses a `<mask>` you've drawn yourself, from an SVG on the same page. [Cut or fade any element on your page](../../../svg/reference/clipping-and-masks.md#cut-or-fade-any-element-on-your-page) shows how. If no mask has that id, the element is hidden | `mask: url(#fade)` |
 | a [gradient](gradients.md#linear-gradient) | fades with the gradient's colours: solid colours keep, `transparent` hides | `mask: linear-gradient(90deg, black, transparent)` |
 | a colour | makes the whole element as see-through as the colour. Use a hex colour or a function such as `rgb()`, not a colour name | `mask: #ffffff80` |
 | [grid()](image-values.md#grid), [shape()](image-values.md#shape) or [paint()](image-values.md#paint) | keeps what they draw | `mask: grid(16px, white, 8px)` |
@@ -911,7 +911,7 @@ shapes](../../styling/draw-and-cut-shapes-with-overlays-masks-and-clip-path.md)
 Cuts an element down to a shape, like cropping a photo: a rectangle, a [circle or an oval](#cut-to-a-circle-or-an-oval),
 [any shape with straight sides](#cut-to-any-shape-with-straight-sides), [a curved one](#cut-to-a-curved-shape) or
 [one that grows with the element](#cut-to-a-curved-shape-that-grows-with-the-element). It can also be a drawing of your
-own, [from an SVG on the same page](../../svg/reference/clipping-and-masks.md#cut-or-fade-any-element-on-your-page), with
+own, [from an SVG on the same page](../../../svg/reference/clipping-and-masks.md#cut-or-fade-any-element-on-your-page), with
 `clip-path: url(#id)`.
 Only the part inside the shape is drawn, for the element and everything inside it. The rest isn't drawn, and players can't click it.
 
@@ -1064,8 +1064,8 @@ A heart, a speech bubble and a ring, on a card that's `150px` wide and `100px` t
   `polygon()` with percentages.
 - **`path(evenodd, "...")`** makes a shape drawn inside another one a hole, as in the ring.
 - **To make your own,** draw a shape in a vector program such as [Inkscape](https://inkscape.org), save it as SVG, and
-  copy the `d` of its `<path>`. To write one by hand, start with [the lesson on paths](../../svg/introduction/04-straight-lines.md),
-  or look a letter up in [the table of commands](../../svg/reference/shapes.md#the-commands).
+  copy the `d` of its `<path>`. To write one by hand, start with [the lesson on paths](../../../svg/introduction/04-straight-lines.md),
+  or look a letter up in [the table of commands](../../../svg/reference/shapes.md#the-commands).
 - **Players can't click outside the shape.**
 
 ---

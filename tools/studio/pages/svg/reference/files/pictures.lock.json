@@ -1,0 +1,34 @@
+{
+ "current-color": {
+  "inputs": "a396a47a0165a30d",
+  "file": "c32a037a64305108"
+ },
+ "fit": {
+  "inputs": "cc5ef1b97e931d46",
+  "file": "0fb5bc18a7d4ddfc"
+ },
+ "made": {
+  "inputs": "0242c1212ff494ff",
+  "file": "fe743b4833650776"
+ },
+ "moving": {
+  "inputs": "83e68dcef85e2815",
+  "file": "7d04cecbcc47f1fd"
+ },
+ "shapes": {
+  "inputs": "ac80ce604394cde3",
+  "file": "895c0e8950a36c2b"
+ },
+ "sizes": {
+  "inputs": "fec41f4d2d46ecc2",
+  "file": "21dbe12eb5b27e35"
+ },
+ "symbols": {
+  "inputs": "a3e12a4423438730",
+  "file": "82abe76b02d7e725"
+ },
+ "used": {
+  "inputs": "db486a28ad534b94",
+  "file": "a294af5cad20936e"
+ }
+}

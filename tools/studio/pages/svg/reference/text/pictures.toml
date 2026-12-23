@@ -1,0 +1,410 @@
+# The pictures in docs/svg/reference/text.md, in order.
+#   python tools/studio/studio.py take svg/reference/text
+#
+# Each card is one svg, drawn from the markup the page shows. The blue lines and dots mark x and y.
+
+page = "docs/svg/reference/text.md"
+images = "images/svg/reference/text"
+examples = []
+
+[defaults]
+window = [20, 20, 640, 400]
+crop = ".card"
+cursor = false
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { width: 180px; height: 180px; background: #22262d; }
+"""
+
+[[picture]]
+name = "made"
+columns = 2
+scale = 3
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { width: 280px; height: 140px; background: #22262d; }
+"""
+panel = [
+    { label = "a sign on a curve", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 240 120">
+  <defs>
+    <path id="arch" d="M34 78 Q120 22 206 78"/>
+  </defs>
+  <path fill="#5c3b22" stroke="#d9a93f" stroke-width="3" d="M14 72 Q120 0 226 72 L214 104 Q120 40 26 104 Z"/>
+  <text fill="#ffe9b0" font-size="17" font-weight="bold" text-anchor="middle">
+    <textPath href="#arch" startOffset="50%">MOONLIGHT TAVERN</textPath>
+  </text>
+  <text fill="#d9a93f" x="120" y="104" font-size="18" text-anchor="middle">est. 1204</text>
+</svg>""" }] } },
+    { label = "a ring of words", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 240 120">
+  <defs>
+    <path id="ring" d="M120 98 A38 38 0 0 1 120 22 A38 38 0 0 1 120 98"/>
+  </defs>
+  <circle fill="none" stroke="#b04fd6" stroke-width="2" cx="120" cy="60" r="32"/>
+  <circle fill="none" stroke="#b04fd6" stroke-width="2" cx="120" cy="60" r="54"/>
+  <text fill="#e6b8ff" font-size="15" font-weight="bold">
+    <textPath href="#ring">WAKE THE WOLF AT MIDNIGHT *</textPath>
+  </text>
+  <path fill="#e6b8ff" d="M128 40 A22 22 0 1 0 140 72 A18 18 0 1 1 128 40 Z"/>
+</svg>""" }] } },
+    { label = "a game's title", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 240 120">
+  <text class="title" x="120" y="82" font-size="52" font-weight="bold" text-anchor="middle">Moonfall</text>
+</svg>""" }] }, rules = """
+.title {
+    fill: linear-gradient(#fffbe6 20%, #ffc46b 50%, #b5542f 90%);
+    stroke: #2a1030;
+    stroke-width: 4px;
+    stroke-align: outset;
+    text-shadow: 0 3px 6px #ff5e3a;
+}
+""" },
+    { label = "a hit in a fight", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 240 120">
+  <polygon fill="#ffd257" points="120,4 138,32 176,14 166,44 214,50 174,66 198,104 152,88 136,118 116,90 78,112 82,80 26,78 72,56 44,24 92,34"/>
+  <text class="hit" x="122" y="76" font-size="46" font-weight="bold" text-anchor="middle" rotate="-12 8 -8 14">128!</text>
+</svg>""" }] }, rules = """
+.hit {
+    fill: #d9303a;
+    stroke: white;
+    stroke-width: 4px;
+    stroke-align: outset;
+}
+""" },
+    { label = "a clock", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 240 120">
+  <circle fill="#f4e9d8" stroke="#8a5a2b" stroke-width="6" cx="120" cy="60" r="54"/>
+  <g fill="#3a2a1c" font-size="13" font-weight="bold" text-anchor="middle" dominant-baseline="middle">
+    <text x="140.0" y="25.4">1</text>
+    <text x="154.6" y="40.0">2</text>
+    <text x="160.0" y="60.0">3</text>
+    <text x="154.6" y="80.0">4</text>
+    <text x="140.0" y="94.6">5</text>
+    <text x="120.0" y="100.0">6</text>
+    <text x="100.0" y="94.6">7</text>
+    <text x="85.4" y="80.0">8</text>
+    <text x="80.0" y="60.0">9</text>
+    <text x="85.4" y="40.0">10</text>
+    <text x="100.0" y="25.4">11</text>
+    <text x="120.0" y="20.0">12</text>
+  </g>
+  <path fill="none" stroke="#3a2a1c" stroke-width="4" stroke-linecap="round" d="M120 60 L120 34 M120 60 L138 70"/>
+</svg>""" }] } },
+    { label = "a shop's banner", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 240 120">
+  <path fill="#a8263a" d="M96 0 H144 V112 L120 98 L96 112 Z"/>
+  <text fill="#ffe9b0" x="120" y="18" font-size="28" font-weight="bold" writing-mode="vertical-rl">薬屋</text>
+  <text fill="#9aa3b2" x="160" y="66" font-size="16">potions</text>
+</svg>""" }] } },
+]
+
+[[picture]]
+name = "start"
+scale = 3
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { width: 360px; height: 180px; background: #22262d; }
+"""
+stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 240 120">
+  <text fill="#ffd257" x="40" y="80" font-size="60">Paw</text>
+  <path stroke="#6ec6ff" stroke-width="1" stroke-dasharray="4 3" d="M40 0 V120 M0 80 H240"/>
+  <circle fill="#6ec6ff" cx="40" cy="80" r="4"/>
+</svg>""" }] }
+
+[[picture]]
+name = "text-anchor"
+columns = 3
+on = ".word"
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { width: 200px; height: 100px; background: #22262d; }
+"""
+panel = [
+    { css = "text-anchor: start;" },
+    { css = "text-anchor: middle;" },
+    { css = "text-anchor: end;" },
+]
+stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 240 120">
+  <text class="word" fill="#ffd257" x="120" y="78" font-size="52">Paw</text>
+  <path stroke="#6ec6ff" stroke-width="1" stroke-dasharray="4 3" d="M120 0 V120 M0 78 H240"/>
+  <circle fill="#6ec6ff" cx="120" cy="78" r="4"/>
+</svg>""" }] }
+
+[[picture]]
+name = "dominant-baseline"
+wrap = true
+columns = 3
+on = ".word"
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { width: 200px; height: 100px; background: #22262d; }
+"""
+panel = [
+    { css = "dominant-baseline: auto;" },
+    { css = "dominant-baseline: middle;" },
+    { css = "dominant-baseline: central;" },
+    { css = "dominant-baseline: hanging;" },
+    { css = "dominant-baseline: text-top;" },
+    { css = "dominant-baseline: text-bottom;" },
+]
+stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 240 120">
+  <text class="word" fill="#ffd257" x="120" y="60" font-size="52" text-anchor="middle">Paw</text>
+  <path stroke="#6ec6ff" stroke-width="1" stroke-dasharray="4 3" d="M120 0 V120 M0 60 H240"/>
+  <circle fill="#6ec6ff" cx="120" cy="60" r="4"/>
+</svg>""" }] }
+
+[[picture]]
+name = "tspan"
+columns = 2
+scale = 3
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { width: 280px; height: 140px; background: #22262d; }
+"""
+panel = [
+    { label = "a colour of its own", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 240 120">
+  <text fill="#f4e9d8" x="16" y="70" font-size="30">
+    Bring <tspan fill="#ffd257" font-weight="bold">3 fangs</tspan>
+  </text>
+</svg>""" }] } },
+    { label = "x=\"16\" dy=\"38\"", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 240 120">
+  <text fill="#f4e9d8" x="16" y="52" font-size="30">
+    <tspan>Bring 3 fangs</tspan>
+    <tspan x="16" dy="38" fill="#9aa3b2">to the witch</tspan>
+  </text>
+</svg>""" }] } },
+]
+
+[[picture]]
+name = "lists"
+columns = 2
+scale = 3
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { width: 280px; height: 140px; background: #22262d; }
+"""
+panel = [
+    { label = "x=\"20 62 104 146 188\"", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 240 120">
+  <text fill="#ffd257" x="20 62 104 146 188" y="74" font-size="40">HOWLS</text>
+</svg>""" }] } },
+    { label = "dy=\"0 -14 14 14 -14\"", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 240 120">
+  <text fill="#ffd257" x="44" y="74" dy="0 -14 14 14 -14" font-size="48">HOWLS</text>
+</svg>""" }] } },
+    { label = "rotate=\"20\"", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 240 120">
+  <text fill="#ffd257" x="44" y="74" rotate="20" font-size="48">HOWLS</text>
+</svg>""" }] } },
+    { label = "rotate=\"-20 -10 0 10 20\"", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 240 120">
+  <text fill="#ffd257" x="44" y="74" rotate="-20 -10 0 10 20" font-size="48">HOWLS</text>
+</svg>""" }] } },
+]
+
+[[picture]]
+name = "text-length"
+wrap = true
+columns = 3
+label_size = 10
+scale = 3
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { width: 200px; height: 100px; background: #22262d; }
+"""
+panel = [
+    { label = "no textLength", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 240 120">
+  <text fill="#ffd257" x="20" y="70" font-size="44">Howl</text>
+  <path stroke="#6ec6ff" stroke-width="2" d="M20 90 H220 M20 84 V96 M220 84 V96"/>
+</svg>""" }] } },
+    { label = "textLength=\"200\"", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 240 120">
+  <text fill="#ffd257" x="20" y="70" font-size="44" textLength="200">Howl</text>
+  <path stroke="#6ec6ff" stroke-width="2" d="M20 90 H220 M20 84 V96 M220 84 V96"/>
+</svg>""" }] } },
+    { label = "lengthAdjust=\"spacingAndGlyphs\"", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 240 120">
+  <text fill="#ffd257" x="20" y="70" font-size="44" textLength="200" lengthAdjust="spacingAndGlyphs">Howl</text>
+  <path stroke="#6ec6ff" stroke-width="2" d="M20 90 H220 M20 84 V96 M220 84 V96"/>
+</svg>""" }] } },
+]
+
+[[picture]]
+name = "text-path"
+wrap = true
+columns = 2
+scale = 3
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { width: 280px; height: 140px; background: #22262d; }
+"""
+panel = [
+    { label = "no startOffset", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 240 120">
+  <defs>
+    <path id="hill" d="M20 90 Q70 10 120 62 T220 40"/>
+  </defs>
+  <use href="#hill" fill="none" stroke="#4b5563" stroke-width="2" stroke-dasharray="5 4"/>
+  <text fill="#ffd257" font-size="26">
+    <textPath href="#hill">Over the hill</textPath>
+  </text>
+</svg>""" }] } },
+    { label = "startOffset=\"50%\" text-anchor=\"middle\"", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 240 120">
+  <defs>
+    <path id="hill" d="M20 90 Q70 10 120 62 T220 40"/>
+  </defs>
+  <use href="#hill" fill="none" stroke="#4b5563" stroke-width="2" stroke-dasharray="5 4"/>
+  <text fill="#ffd257" font-size="26" text-anchor="middle">
+    <textPath href="#hill" startOffset="50%">Over the hill</textPath>
+  </text>
+</svg>""" }] } },
+    { label = "startOffset=\"90\"", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 240 120">
+  <defs>
+    <path id="hill" d="M20 90 Q70 10 120 62 T220 40"/>
+  </defs>
+  <use href="#hill" fill="none" stroke="#4b5563" stroke-width="2" stroke-dasharray="5 4"/>
+  <text fill="#ffd257" font-size="26">
+    <textPath href="#hill" startOffset="90">Over the hill</textPath>
+  </text>
+</svg>""" }] } },
+    { label = "side=\"right\"", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 240 120">
+  <defs>
+    <path id="hill" d="M20 90 Q70 10 120 62 T220 40"/>
+  </defs>
+  <use href="#hill" fill="none" stroke="#4b5563" stroke-width="2" stroke-dasharray="5 4"/>
+  <text fill="#ffd257" font-size="26">
+    <textPath href="#hill" side="right">Over the hill</textPath>
+  </text>
+</svg>""" }] } },
+]
+
+[[picture]]
+name = "css-text"
+columns = 2
+scale = 3
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { width: 280px; height: 140px; background: #22262d; }
+"""
+panel = [
+    { label = "a gradient", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 240 120">
+  <text class="title" x="120" y="82" font-size="60" font-weight="bold" text-anchor="middle">WOLF</text>
+</svg>""" }] }, rules = """
+.title { fill: linear-gradient(#fff0a8, #d9a93f 50%, #8a5a1c); }
+""" },
+    { label = "an outline", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 240 120">
+  <text class="title" x="120" y="82" font-size="60" font-weight="bold" text-anchor="middle">WOLF</text>
+</svg>""" }] }, rules = """
+.title { fill: #22262d; stroke: #6ec6ff; stroke-width: 3px; stroke-align: outset; }
+""" },
+    { label = "a shadow", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 240 120">
+  <text class="title" x="120" y="82" font-size="60" font-weight="bold" text-anchor="middle">WOLF</text>
+</svg>""" }] }, rules = """
+.title { fill: #f4e9d8; text-shadow: 0 5px 5px black; }
+""" },
+    { label = "a glow", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 240 120">
+  <text class="title" x="120" y="82" font-size="60" font-weight="bold" text-anchor="middle">WOLF</text>
+</svg>""" }] }, rules = """
+.title { fill: #fff; text-shadow: 0 0 6px #ff4fd8, 0 0 16px #ff4fd8; }
+""" },
+]
+
+[[picture]]
+name = "baseline-shift"
+columns = 3
+on = ".up"
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { width: 200px; height: 100px; background: #22262d; }
+"""
+panel = [
+    { css = "baseline-shift: 0;" },
+    { css = "baseline-shift: sub;" },
+    { css = "baseline-shift: super;" },
+    { css = "baseline-shift: 14px;" },
+    { css = "baseline-shift: -14px;" },
+    { css = "baseline-shift: 50%;" },
+]
+stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 240 120">
+  <path stroke="#6ec6ff" stroke-dasharray="4 3" d="M0 72 H240"/>
+  <text fill="#f4e9d8" x="60" y="72" font-size="48">
+    XP<tspan class="up" fill="#ffd257" font-size="28">+5</tspan>
+  </text>
+</svg>""" }] }
+
+[[picture]]
+name = "alignment-baseline"
+wrap = true
+columns = 3
+on = ".small"
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { width: 200px; height: 100px; background: #22262d; }
+"""
+panel = [
+    { css = "alignment-baseline: baseline;" },
+    { css = "alignment-baseline: middle;" },
+    { css = "alignment-baseline: central;" },
+    { css = "alignment-baseline: text-top;" },
+    { css = "alignment-baseline: text-bottom;" },
+]
+stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 240 120">
+  <path stroke="#6ec6ff" stroke-dasharray="4 3" d="M0 72 H240"/>
+  <text fill="#f4e9d8" x="30" y="72" font-size="56">
+    Boss<tspan class="small" fill="#ffd257" font-size="22">level</tspan>
+  </text>
+</svg>""" }] }
+
+[[picture]]
+name = "writing-mode"
+wrap = true
+columns = 3
+label_size = 10
+panel = [
+    { label = "no writing-mode", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+  <text fill="#ffd257" x="12" y="68" font-size="26">Inn 宿屋</text>
+</svg>""" }] } },
+    { label = "writing-mode=\"vertical-rl\"", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+  <text fill="#ffd257" x="50" y="10" font-size="26" writing-mode="vertical-rl">Inn 宿屋</text>
+</svg>""" }] } },
+    { label = "text-orientation=\"upright\"", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+  <text fill="#ffd257" x="48" y="20" font-size="26" writing-mode="vertical-rl" text-orientation="upright">Inn</text>
+</svg>""" }] } },
+]
+
+[[picture]]
+name = "unicode-bidi"
+columns = 2
+on = ".rune"
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { width: 280px; height: 80px; background: #22262d; }
+.rune { direction: rtl; }
+"""
+panel = [
+    { css = "unicode-bidi: normal;" },
+    { css = "unicode-bidi: bidi-override;" },
+]
+stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 240 68">
+  <text class="rune" fill="#ffd257" x="225" y="44" font-size="30">Moon gate</text>
+</svg>""" }] }

@@ -65,7 +65,9 @@ public class IconLibraryTest {
         for (String from : List.of("core/src/main", "language/src/main")) {
             for (Path file : under(ROOT.resolve(from), ".java", ".css", ".json")) SOURCES.put(file, text(file));
         }
-        for (Path file : under(ROOT.resolve("docs/css"), ".md")) WIKI.put(file, text(file));
+        for (String from : List.of("docs/css", "docs/svg")) {
+            for (Path file : under(ROOT.resolve(from), ".md")) WIKI.put(file, text(file));
+        }
     }
 
     @Test

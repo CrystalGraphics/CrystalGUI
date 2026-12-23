@@ -1,0 +1,203 @@
+# The pictures in docs/svg/introduction/04-straight-lines.md, in order.
+#   python tools/studio/studio.py take svg/introduction/04-straight-lines
+#
+# The sparkle after each step, drawn big on the drawing board's paper, then on the board itself.
+
+page = "docs/svg/introduction/04-straight-lines.md"
+images = "images/svg/introduction/04-straight-lines"
+examples = ["svg/introduction/09-animate-it"]
+
+[lesson]
+mod = "examples/svg/introduction/04-straight-lines"
+after = "examples/svg/introduction/03-simple-shapes"
+answers = "examples/svg/introduction/try-it-yourself/04-straight-lines"
+sheet = "src/main/resources/assets/wolfquest/ui/styles/drawing.css"
+drawing = "src/main/resources/assets/wolfquest/textures/gui/potion.svg"
+steps = "tools/studio/pages/svg/introduction/04-straight-lines"
+
+[defaults]
+app = "wolfquest:drawing"
+sheet = "wolfquest:drawing"
+window = [120, 80, 440, 440]
+crop = "window"
+around = 28
+
+[[picture]]
+name = "star-steps"
+window = [20, 20, 640, 460]
+crop = ".card"
+scale = 3
+around = 0
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { width: 200px; height: 200px; background: #1b140e; }
+"""
+columns = 3
+panel = [
+    { label = '1. a line', stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="80 14 36 36">
+  <defs>
+    <pattern id="squares" width="10" height="10" patternUnits="userSpaceOnUse">
+      <path d="M10 0 H0 V10" fill="none" stroke="#4a3b2a" stroke-width="0.5"/>
+    </pattern>
+  </defs>
+  <rect width="120" height="120" fill="url(#squares)"/>
+  <path d="M98 20 L110 32" fill="none" stroke="gold" stroke-width="1.6"/>
+</svg>""" }] } },
+    { label = '2. three sides', stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="80 14 36 36">
+  <defs>
+    <pattern id="squares" width="10" height="10" patternUnits="userSpaceOnUse">
+      <path d="M10 0 H0 V10" fill="none" stroke="#4a3b2a" stroke-width="0.5"/>
+    </pattern>
+  </defs>
+  <rect width="120" height="120" fill="url(#squares)"/>
+  <path d="M98 20 L110 32 L98 44 L86 32" fill="none" stroke="gold" stroke-width="1.6"/>
+</svg>""" }] } },
+    { label = '3. closed', stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="80 14 36 36">
+  <defs>
+    <pattern id="squares" width="10" height="10" patternUnits="userSpaceOnUse">
+      <path d="M10 0 H0 V10" fill="none" stroke="#4a3b2a" stroke-width="0.5"/>
+    </pattern>
+  </defs>
+  <rect width="120" height="120" fill="url(#squares)"/>
+  <path d="M98 20 L110 32 L98 44 L86 32 Z" fill="none" stroke="gold" stroke-width="1.6"/>
+</svg>""" }] } },
+    { label = '4. filled', stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="80 14 36 36">
+  <defs>
+    <pattern id="squares" width="10" height="10" patternUnits="userSpaceOnUse">
+      <path d="M10 0 H0 V10" fill="none" stroke="#4a3b2a" stroke-width="0.5"/>
+    </pattern>
+  </defs>
+  <rect width="120" height="120" fill="url(#squares)"/>
+  <path d="M98 20 L110 32 L98 44 L86 32 Z" fill="gold"/>
+</svg>""" }] } },
+    { label = '5. one side in', stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="80 14 36 36">
+  <defs>
+    <pattern id="squares" width="10" height="10" patternUnits="userSpaceOnUse">
+      <path d="M10 0 H0 V10" fill="none" stroke="#4a3b2a" stroke-width="0.5"/>
+    </pattern>
+  </defs>
+  <rect width="120" height="120" fill="url(#squares)"/>
+  <path d="M98 20 L101 29 L110 32 L98 44 L86 32 Z" fill="gold"/>
+</svg>""" }] } },
+    { label = '6. a star', stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="80 14 36 36">
+  <defs>
+    <pattern id="squares" width="10" height="10" patternUnits="userSpaceOnUse">
+      <path d="M10 0 H0 V10" fill="none" stroke="#4a3b2a" stroke-width="0.5"/>
+    </pattern>
+  </defs>
+  <rect width="120" height="120" fill="url(#squares)"/>
+  <path d="M98 20 L101 29 L110 32 L101 35 L98 44 L95 35 L86 32 L95 29 Z" fill="gold"/>
+</svg>""" }] } },
+]
+
+[[picture]]
+name = "first-line"
+step = 1
+
+[[picture]]
+name = "line-map"
+window = [20, 20, 640, 460]
+crop = ".card"
+scale = 3
+around = 0
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { width: 480px; height: 320px; background: #1b140e; }
+"""
+stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="64.4 9.5 70.5 47">
+  <defs>
+    <pattern id="squares" width="10" height="10" patternUnits="userSpaceOnUse">
+      <path d="M10 0 H0 V10" fill="none" stroke="#4a3b2a" stroke-width="0.5"/>
+    </pattern>
+  </defs>
+  <rect width="120" height="120" fill="url(#squares)"/>
+  <path d="M98 20 L110 32" fill="none" stroke="gold" stroke-width="1.6"/>
+  <circle cx="98" cy="20" r="1.2" fill="#ffffff"/>
+  <circle cx="110" cy="32" r="1.2" fill="#ffffff"/>
+  <text x="98" y="17" font-size="3.6" font-weight="bold" fill="#ffd257" text-anchor="middle">M98 20</text>
+  <text x="112.5" y="33.3" font-size="3.6" font-weight="bold" fill="#ffd257" text-anchor="start">L110 32</text>
+</svg>""" }] }
+
+[[picture]]
+name = "diamond-map"
+window = [20, 20, 640, 460]
+crop = ".card"
+scale = 3
+around = 0
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { width: 480px; height: 320px; background: #1b140e; }
+"""
+stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="64.4 9.5 70.5 47">
+  <defs>
+    <pattern id="squares" width="10" height="10" patternUnits="userSpaceOnUse">
+      <path d="M10 0 H0 V10" fill="none" stroke="#4a3b2a" stroke-width="0.5"/>
+    </pattern>
+  </defs>
+  <rect width="120" height="120" fill="url(#squares)"/>
+  <path d="M98 20 L110 32 L98 44 L86 32" fill="none" stroke="gold" stroke-width="1.6"/>
+  <circle cx="98" cy="20" r="1.2" fill="#ffffff"/>
+  <circle cx="110" cy="32" r="1.2" fill="#ffffff"/>
+  <circle cx="98" cy="44" r="1.2" fill="#ffffff"/>
+  <circle cx="86" cy="32" r="1.2" fill="#ffffff"/>
+  <text x="98" y="17" font-size="3.6" font-weight="bold" fill="#ffd257" text-anchor="middle">1. M98 20</text>
+  <text x="112.5" y="33.3" font-size="3.6" font-weight="bold" fill="#ffd257" text-anchor="start">2. L110 32</text>
+  <text x="98" y="50" font-size="3.6" font-weight="bold" fill="#ffd257" text-anchor="middle">3. L98 44</text>
+  <text x="83.5" y="33.3" font-size="3.6" font-weight="bold" fill="#ffd257" text-anchor="end">4. L86 32</text>
+</svg>""" }] }
+
+[[picture]]
+name = "closed"
+step = 3
+
+[[picture]]
+name = "diamond"
+step = 4
+
+[[picture]]
+name = "star-map"
+window = [20, 20, 640, 460]
+crop = ".card"
+scale = 3
+around = 0
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { width: 480px; height: 320px; background: #1b140e; }
+"""
+stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="64.4 9.5 70.5 47">
+  <defs>
+    <pattern id="squares" width="10" height="10" patternUnits="userSpaceOnUse">
+      <path d="M10 0 H0 V10" fill="none" stroke="#4a3b2a" stroke-width="0.5"/>
+    </pattern>
+  </defs>
+  <rect width="120" height="120" fill="url(#squares)"/>
+  <path d="M98 20 L110 32 L98 44 L86 32 Z" fill="none" stroke="#b8a88f" stroke-width="0.5" stroke-dasharray="1.5 1"/>
+  <path d="M98 20 L101 29 L110 32 L101 35 L98 44 L95 35 L86 32 L95 29 Z" fill="gold"/>
+  <circle cx="98" cy="32" r="1" fill="#7a2e00"/>
+  <circle cx="101" cy="29" r="1.2" fill="#ffffff"/>
+  <text x="104.5" y="24.5" font-size="4" font-weight="bold" fill="#ffffff" text-anchor="start">101 29</text>
+  <text x="96.8" y="49.5" font-size="4" font-weight="bold" fill="#ffffff" text-anchor="middle">the middle: 98 32</text>
+  <path d="M98 45.5 V34" stroke="#ffffff" stroke-width="0.4"/>
+  <path d="M104.2 25 L101.8 28" stroke="#ffffff" stroke-width="0.4"/>
+</svg>""" }] }
+
+[[picture]]
+name = "one-corner"
+step = 5
+
+[[picture]]
+name = "sparkle"
+step = 6
+
+[[picture]]
+name = "answer-bolt"
+answer = true

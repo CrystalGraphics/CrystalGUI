@@ -207,11 +207,11 @@ page**, so nothing has to be loaded. Three properties can use one:
 
 | Property | What the name has to belong to | Example |
 |---|---|---|
-| [filter](../images/filters.md#filter) | a `<filter>`. [Use a filter on any element](../../svg/reference/filters.md#use-a-filter-on-any-element) shows it | `filter: url(#wobble)` |
-| [clip-path](../images/masks-and-clipping.md#clip-path) | a `<clipPath>`. [Cut or fade any element on your page](../../svg/reference/clipping-and-masks.md#cut-or-fade-any-element-on-your-page) shows it | `clip-path: url(#hexagon)` |
+| [filter](../images/filters.md#filter) | a `<filter>`. [Use a filter on any element](../../../svg/reference/filters.md#use-a-filter-on-any-element) shows it | `filter: url(#wobble)` |
+| [clip-path](../images/masks-and-clipping.md#clip-path) | a `<clipPath>`. [Cut or fade any element on your page](../../../svg/reference/clipping-and-masks.md#cut-or-fade-any-element-on-your-page) shows it | `clip-path: url(#hexagon)` |
 | [mask](../images/masks-and-clipping.md#mask) | a `<mask>`, shown in the same place | `mask: url(#fade)` |
 
-A shape inside an SVG can use them too, and [its fill and stroke](../../svg/reference/fill-and-stroke.md#colour-a-shape) can use a gradient or a
+A shape inside an SVG can use them too, and [its fill and stroke](../../../svg/reference/fill-and-stroke.md#colour-a-shape) can use a gradient or a
 pattern from the same drawing in this way.
 
 ---

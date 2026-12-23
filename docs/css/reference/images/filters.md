@@ -499,7 +499,7 @@ before it.
   because the `4` needs a unit. The game's log has a message that ends with
   `is 'blur(4)', which the property does not take — skipping declaration`.
 - **`url(#glow)` uses a filter you've made yourself,** from an SVG on the same page: its `<filter>` element with the id
-  `glow`. [Use a filter on any element](../../svg/reference/filters.md#use-a-filter-on-any-element) shows how. If no filter
+  `glow`. [Use a filter on any element](../../../svg/reference/filters.md#use-a-filter-on-any-element) shows how. If no filter
   has that id, the element looks as it did.
 - **Filters are extra work for the game,** because CrystalGUI has to make a picture of the element first. Use them only
   where you need them, especially blurs on big elements.
