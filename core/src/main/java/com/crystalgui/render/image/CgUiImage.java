@@ -14,6 +14,8 @@ import com.crystalgraphics.svg.SvgPicture;
 import com.crystalgraphics.api.paint.CgColor;
 import com.crystalgui.render.texture.asset.FileIconTheme;
 
+import dev.vfyjxf.taffy.style.CalcExpression;
+
 /**
  * What a {@code background}, {@code overlay}, {@code mask} or {@code outline} holds: CSS's {@code <image>}. An
  * immutable value, compared by value, that writes itself back as the CSS it came from.
@@ -197,15 +199,32 @@ public sealed interface CgUiImage permits CgUiImage.None, CgUiImage.Color, CgUiI
         /**
          * One colour at a fraction of the gradient's length, {@code NaN} spreading it evenly as CSS does; or, with
          * {@code pixels}, that many pixels along it. A {@code hint} is no colour: CSS's midpoint between the two beside
-         * it, where they are half mixed.
+         * it, where they are half mixed. A {@code calc} of both units is worked out along the gradient's length instead.
          */
-        public record Stop(float position, int argb, boolean pixels, boolean hint) {
+        public record Stop(float position, int argb, boolean pixels, boolean hint, @Nullable CalcExpression calc) {
             public Stop(float position, int argb) {
-                this(position, argb, false, false);
+                this(position, argb, false, false, null);
             }
 
             public Stop(float position, int argb, boolean pixels) {
-                this(position, argb, pixels, false);
+                this(position, argb, pixels, false, null);
+            }
+
+            /** This place, for another colour. */
+            public Stop withArgb(int next) {
+                return new Stop(position, next, pixels, hint, calc);
+            }
+
+            /** This place, as the midpoint between the colours beside it. */
+            public Stop asHint() {
+                return new Stop(position, 0, pixels, true, calc);
+            }
+
+            /** How far along a gradient {@code line} pixels long, as a fraction of it. */
+            float along(float line) {
+                // An unmeasured gradient asks with an endless line, which a sum cannot be worked out on
+                if (calc != null) return calc.resolve(Math.min(line, 1e6f)) / Math.min(line, 1e6f);
+                return pixels ? position / line : position;
             }
         }
 
@@ -290,7 +309,7 @@ public sealed interface CgUiImage permits CgUiImage.None, CgUiImage.Color, CgUiI
             this.conic = conic;
             this.declared = List.copyOf(stops);
             boolean px = false;
-            for (Stop stop : declared) px |= stop.pixels() && stop.position() != 0f;
+            for (Stop stop : declared) px |= stop.calc() != null || stop.pixels() && stop.position() != 0f;
             this.measured = px;
             Ramp ramp = ramp(Float.MAX_VALUE);
             this.positions = ramp.at;
@@ -559,7 +578,7 @@ public sealed interface CgUiImage permits CgUiImage.None, CgUiImage.Color, CgUiI
         /** CSS's rule for missing positions: first 0, last 1, the rest evenly between neighbours; never backwards. */
         private static float[] spread(List<Stop> in, float line) {
             float[] pos = new float[in.size()];
-            for (int i = 0; i < pos.length; i++) pos[i] = in.get(i).pixels() ? in.get(i).position() / line : in.get(i).position();
+            for (int i = 0; i < pos.length; i++) pos[i] = in.get(i).along(line);
             if (Float.isNaN(pos[0])) pos[0] = 0f;
             if (Float.isNaN(pos[pos.length - 1])) pos[pos.length - 1] = 1f;
             for (int i = 1; i < pos.length - 1; ) {
@@ -609,7 +628,8 @@ public sealed interface CgUiImage permits CgUiImage.None, CgUiImage.Color, CgUiI
                     if (Float.isNaN(s.position())) continue;
                     out.append(' ');
                 }
-                if (s.pixels()) out.append(number(s.position())).append("px");
+                if (s.calc() != null) out.append(s.calc());
+                else if (s.pixels()) out.append(number(s.position())).append("px");
                 else out.append(percent(s.position())).append('%');
             }
             return out.append(')').toString();

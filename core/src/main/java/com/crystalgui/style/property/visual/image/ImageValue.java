@@ -18,9 +18,13 @@ import com.crystalgui.render.image.CgUiMark;
 import com.crystalgui.render.image.CgUiPainter;
 import com.crystalgui.render.image.PaintInput;
 import com.crystalgui.style.CssAngle;
+import com.crystalgui.style.CssLength;
+import com.crystalgui.style.CssMath;
 import com.crystalgui.style.CssParsingUtil;
 import com.crystalgui.style.property.StyleValue;
 import com.crystalgui.style.property.visual.color.ColorValue;
+
+import dev.vfyjxf.taffy.style.CalcExpression;
 
 /**
  * Parses an image property ({@code background}, {@code overlay}, {@code mask}, {@code outline}) into a
@@ -435,9 +439,32 @@ public class ImageValue extends StyleValue<CgUiImage> {
         return stops(parts, first, end, false);
     }
 
-    /** Where a stop is, its colour unset: a percentage, pixels, a bare 0, or on a conic gradient an angle. */
+    /** The last space outside every bracket: {@code calc(50% + 4px)} and {@code rgba(...)} have their own. */
+    private static int lastSpace(String text) {
+        for (int i = text.length() - 1, depth = 0; i >= 0; i--) {
+            char c = text.charAt(i);
+            if (c == ')') depth++;
+            else if (c == '(') depth--;
+            else if (c == ' ' && depth == 0) return i;
+        }
+        return -1;
+    }
+
+    /** Where a stop is, its colour unset: a percentage, pixels, a {@code calc()} of them, a bare 0, or on a conic gradient an angle. */
     @Nullable
     private static Gradient.Stop stopAt(String token, boolean angles) {
+        if (token.endsWith(")") && !angles) {
+            CssLength length = CssLength.parse(token);
+            if (length != null) {
+                return switch (length.unit()) {
+                    case PERCENT -> new Gradient.Stop(length.fraction(), 0);
+                    case PX -> new Gradient.Stop(length.value(), 0, true);
+                    default -> null;
+                };
+            }
+            CalcExpression sum = CssMath.mixed(token);
+            return sum == null ? null : new Gradient.Stop(0f, 0, false, false, sum);
+        }
         if (token.endsWith("%")) {
             Float share = fraction(token.substring(0, token.length() - 1).trim());
             return share == null ? null : new Gradient.Stop(share, 0);
@@ -461,15 +488,15 @@ public class ImageValue extends StyleValue<CgUiImage> {
         List<Gradient.Stop> stops = new ArrayList<>();
         for (int i = first; i < end; i++) {
             String stop = parts.get(i).trim();
-            Gradient.Stop hint = stop.indexOf(' ') < 0 ? stopAt(stop, angles) : null;
+            Gradient.Stop hint = lastSpace(stop) < 0 ? stopAt(stop, angles) : null;
             if (hint != null) {
-                stops.add(new Gradient.Stop(hint.position(), 0, hint.pixels(), true));
+                stops.add(hint.asHint());
                 continue;
             }
             // Up to CSS's two positions, `red 10px 20px`: two stops of one colour
             Gradient.Stop last = null, before = null;
             for (int n = 0; n < 2; n++) {
-                int space = stop.lastIndexOf(' ');
+                int space = lastSpace(stop);
                 if (space <= 0) break;
                 Gradient.Stop at = stopAt(stop.substring(space + 1), angles);
                 if (at == null) break;
@@ -479,9 +506,8 @@ public class ImageValue extends StyleValue<CgUiImage> {
             }
             Integer color = ColorValue.parseCssColor(stop);
             if (color == null) return null;
-            if (before != null) stops.add(new Gradient.Stop(before.position(), color, before.pixels()));
-            stops.add(last == null ? new Gradient.Stop(Float.NaN, color)
-                    : new Gradient.Stop(last.position(), color, last.pixels()));
+            if (before != null) stops.add(before.withArgb(color));
+            stops.add(last == null ? new Gradient.Stop(Float.NaN, color) : last.withArgb(color));
         }
         return stops;
     }

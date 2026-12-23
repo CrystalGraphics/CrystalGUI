@@ -9584,12 +9584,15 @@ com/crystalgui/render/image/CgUiImage$Gradient$Stop
   extends java/lang/Record
   method public <init> (FI)V
   method public <init> (FIZ)V
-  method public <init> (FIZZ)V
+  method public <init> (FIZZLdev/vfyjxf/taffy/style/CalcExpression;)V
   method public argb ()I
   method public hint ()Z
+  method public asHint ()Lcom/crystalgui/render/image/CgUiImage$Gradient$Stop;
+  method public calc ()Ldev/vfyjxf/taffy/style/CalcExpression;
   method public pixels ()Z
   method public position ()F
   method public,final equals (Ljava/lang/Object;)Z
+  method public withArgb (I)Lcom/crystalgui/render/image/CgUiImage$Gradient$Stop;
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
 com/crystalgui/render/image/CgUiImage$Gradient$Variant
