@@ -9,7 +9,7 @@ kind: lesson
 
 <!-- remake: python tools/studio/studio.py take svg/core/15-filters -->
 
-You've drawn pictures, moved them, cut them and faded them. But the picture itself always stayed the same. Now we'll change every dot of it, without opening the file.
+You can move a picture, cut it and fade it. But the picture itself always stays the same. Now we'll change every dot of it, without opening the file.
 
 Juno's calling from a train. She isn't here. So she shouldn't look as if she were:
 
@@ -232,7 +232,7 @@ The glow stops in a straight line. A filter only works in a rectangle round the 
     <filter id="hologram" color-interpolation-filters="sRGB" x="-0.3" y="-0.3" width="1.6" height="1.6">
 ```
 
-They're parts of the picture, like the hexagon's corners in lesson 13. It starts `0.3` of its width to the left of it, and it's `1.6` times as wide. So there are three tenths of room on every side.
+They're parts of the picture, where `1` is all of it. It starts `0.3` of its width to the left of it, and it's `1.6` times as wide. So there are three tenths of room on every side.
 
 **You should see:** a glow that fades out softly all round.
 

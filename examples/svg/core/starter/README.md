@@ -1,11 +1,11 @@
-# The drawing board: the starter for the core ideas of SVG
+# The drawing board: an empty place to try the core ideas of SVG
 
-This is the drawing board that many of the lessons in [the core ideas of SVG](../../../../docs/svg/core/) start from.
+This is a drawing board for trying anything from [the core ideas of SVG](../../../../docs/svg/core/README.md) on. The lessons have mods of their own.
 [Get the drawing board](../../../../docs/svg/core/00-get-the-drawing-board.md) shows what's in it.
 
 It's the board from [Introduction to SVG](../../../../docs/svg/introduction/01-introduction-to-svg.md), with one change: the drawing
-is on the page, in front of the grid, so your stylesheet and your Java can reach its shapes. **Copy this folder fresh for each
-lesson**, because no lesson needs another one's changes.
+is on the page, in front of the grid, so your stylesheet and your Java can reach its shapes. **Copy this folder to
+a new place**, so that you always have an empty one.
 
 ## Before you run it
 

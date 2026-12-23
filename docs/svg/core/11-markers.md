@@ -35,7 +35,7 @@ Arrowheads are the famous ones, but anything small can go on a line:
 
 ## A small drawing that sits on a line
 
-A **marker** is a small drawing with its own paper, like the symbols in your skill tree. The difference is who decides where it goes. *You* placed each symbol. **A marker is placed by the line,** on its end, its start or its corners.
+A **marker** is a small drawing with its own paper. You never say where it goes. **The line places it,** on its end, its start or its corners.
 
 You only have to say one thing: *which point of the marker's paper goes on the line?*
 

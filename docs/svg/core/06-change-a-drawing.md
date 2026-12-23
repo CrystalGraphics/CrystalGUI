@@ -9,7 +9,7 @@ kind: lesson
 
 <!-- remake: python tools/studio/studio.py take svg/core/06-change-a-drawing -->
 
-The chart you made was right on the day you opened it. But health drops, downloads fill up and batteries run out. A drawing has to keep up with them, while somebody's watching.
+A drawing is right at the moment you make it. But health drops, downloads fill up and batteries run out. A drawing has to keep up with them, while somebody's watching.
 
 Here's a dragon having a bad day:
 
@@ -309,7 +309,7 @@ You changed one number, and two parts of the drawing followed. [Let Java choose 
 
 ### 7. Crack the bar
 
-Every hit should leave a mark. That isn't a change to a shape that's there: it's a **new** shape, for as many hits as there are. You know how to do that from the chart. Add this method:
+Every hit should leave a mark. That isn't a change to a shape that's there: it's a **new** shape, for as many hits as there are. Java can make one, and put it in the drawing. Add this method:
 
 ```java
     // A crack in the bar, where the last hit stopped
@@ -322,7 +322,7 @@ Every hit should leave a mark. That isn't a change to a shape that's there: it's
 ```
 
 - **`20 + health`** is where the gold ends, because the bar starts 20 across.
-- **The path** starts there, at the top of the bar, and zigzags down it. The small `l`s count from where the pen is, so the zigzag has the same shape wherever it starts.
+- **`SvgShape.path(…)`** makes a `<path>`, and the words in the brackets are its `d`. It starts there, at the top of the bar, and zigzags down it. The small `l`s count from where the pen is, so the zigzag has the same shape wherever it starts.
 
 It needs `import com.crystalgraphics.svg.element.SvgShape;`, and a look:
 

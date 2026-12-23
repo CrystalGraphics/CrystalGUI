@@ -11,7 +11,7 @@ kind: lesson
 
 A button is a rectangle. That's fine for *Save*. But what if somebody should choose a country, or a seat in a theatre, or which arm the armour goes on? None of those are rectangles.
 
-Every shape in a drawing can be a button, whatever its outline. Here's your island from [Lesson 4, viewBox: fit a drawing into any space](04-viewbox.md), and now you can go there:
+Every shape in a drawing can be a button, whatever its outline. Here's the island from [Lesson 4, viewBox: fit a drawing into any space](04-viewbox.md), and now you can go there:
 
 <p><img src="../../../images/svg/core/07-clicks-and-pointing/finished.webp" alt="A clip of a map of an island. The pointer crosses the lands, and each one gets lighter. It clicks the Copper Hills, the map glides in until they fill the window, and the words under it say The Copper Hills. Bring a coat, and a pickaxe. Then Whole map is pressed, and the map glides back out" width="640"></p>
 
@@ -72,7 +72,7 @@ The others are `hills`, `sands`, `marsh`, `fields`, `town`, and a small ring cal
 
 ### 1. Light up the land
 
-You know this one from your flame. A shape can have `:hover`, like anything else. Add these at the end of `travel.css`:
+A shape can have `:hover`, like anything else on your page. Add these at the end of `travel.css`:
 
 ```css
 .land:hover {
@@ -320,7 +320,7 @@ Some people don't use a mouse, and some are on a sofa with a controller. They mo
 
 **`tabindex="0"`** means *stop here too, in the usual order*. And **Enter** on a land is a click, so your Java works already.
 
-People have to see where they are. That's a state you've met on buttons, `:focus-visible`:
+People have to see where they are. There's a state for that, `:focus-visible`:
 
 ```css
 .land:focus-visible {

@@ -94,7 +94,7 @@ stops at 240, and there's nothing drawn after that.
 
 ### 2. Make the frame smaller
 
-Let's go and look at the mountains. They're about 90 across and 20 down, so start there. What happens if the frame is only half as wide, and half as high?
+Let's go closer to the middle of the island, where the mountains and the town are. Start the frame 90 across and 20 down. What happens if it's only half as wide, and half as high?
 
 ```xml
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="90 20 120 60">
