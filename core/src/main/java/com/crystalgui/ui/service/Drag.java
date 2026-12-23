@@ -389,6 +389,8 @@ public final class Drag implements InputMode {
     public boolean pointerButton(int pressedButton, boolean pressed, float x, float y) {
         if (pressed || pressedButton != button) return false;
         if (activated) input.markReleaseEndedDrag();
+        // It never travelled, so this is a click: the release is for what is under it, and not for what held the pointer
+        else if (input.pointerCaptureTarget() == source) input.releasePointerCapture();
         end(x, y);
         // NOT consumed: the release must still reach whatever it landed on, which is what lets a
         // click complete when a drag never passed its threshold.
