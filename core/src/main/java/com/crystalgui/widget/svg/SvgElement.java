@@ -53,6 +53,7 @@ import com.crystalgraphics.svg.SvgListener;
 import com.crystalgraphics.svg.SvgLog;
 import com.crystalgraphics.svg.SvgNode;
 import com.crystalgraphics.svg.paint.SvgMarker;
+import com.crystalgraphics.svg.paint.SvgPattern;
 import com.crystalgraphics.svg.render.SvgPainter;
 import com.crystalgraphics.svg.element.SvgSymbol;
 import com.crystalgraphics.svg.element.SvgViewport;
@@ -239,6 +240,11 @@ public final class SvgElement extends UIElement implements Measurable, DataProvi
         inside.remove(inside.size() - 1);
     }
 
+    /** Whether what overflows {@code node} is cut unless the author says otherwise: a viewport, or a tile. */
+    private static boolean clipsOverflow(SvgNode node) {
+        return node instanceof SvgViewport || node instanceof SvgSymbol || node instanceof SvgMarker || node instanceof SvgPattern;
+    }
+
     private void copyNode(SvgNode node, UINode parent, Map<SvgNode, SvgTwin> drawn, List<SvgNode> inside) {
         // Only what is styled: an animation reaches copies through its property, and a sheet installs once
         if (!(node.host() instanceof SvgTwin own) || node instanceof SvgAnimation || node instanceof SvgInfo) return;
@@ -248,7 +254,7 @@ public final class SvgElement extends UIElement implements Measurable, DataProvi
         copy.setId(node.id());
         if (!node.lang().isEmpty()) copy.set(Attribute.LANG, node.lang());
         for (String each : node.classes()) copy.addClass(each);
-        if (node instanceof SvgViewport || node instanceof SvgSymbol || node instanceof SvgMarker) {
+        if (clipsOverflow(node)) {
             CascadeDeclarations.presentation(copy, "overflow", "hidden");
         }
         CascadeDeclarations.apply(copy, node);
@@ -506,6 +512,12 @@ public final class SvgElement extends UIElement implements Measurable, DataProvi
                 fitForeignObjects(child, width, height);
             }
         }
+    }
+
+    /** Its size is its own, from its {@code viewBox}, whatever a {@code foreignObject} in it holds. */
+    @Override
+    public boolean replaced() {
+        return true;
     }
 
     @Override
@@ -782,8 +794,7 @@ public final class SvgElement extends UIElement implements Measurable, DataProvi
             if (node == document.target()) element.set(Attribute.TARGET, true);
             for (String each : node.classes()) element.addClass(each);
             if (node == document) rootClasses = new HashSet<>(node.classes());
-            // A viewport clips what overflows it unless the author says otherwise
-            if (node instanceof SvgViewport || node instanceof SvgSymbol || node instanceof SvgMarker) {
+            if (clipsOverflow(node)) {
                 CascadeDeclarations.presentation(element, "overflow", "hidden");
             }
             CascadeDeclarations.apply(element, node);

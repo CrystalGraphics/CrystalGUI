@@ -653,8 +653,8 @@ These are its attributes:
 | `patternTransform` | moves, turns, stretches or slants all the tiles together | they line up with the drawing |
 | `href` | takes everything you don't write here from another pattern, its drawing too | the pattern only has what's written in it |
 
-- **A tile doesn't cut off its drawing.** If a circle sticks out of the tile, it's drawn over the next one. In a web browser,
-  it would be cut off. To cut it off here, keep your shapes inside the tile.
+- **A tile cuts off its drawing at its edges.** If a circle sticks out of the tile, that part isn't drawn. To let it reach over
+  the next tile, write `overflow="visible"` on the `pattern`.
 - **A pattern that needs more than 4,096 tiles isn't drawn,** and the log says
   `svg: a pattern needing over 4096 tiles is not drawn`. <!-- wrong --> Draw several copies of your picture in one bigger tile instead.
 - **Its shapes can be styled and animated** like any others, so a pattern can move.

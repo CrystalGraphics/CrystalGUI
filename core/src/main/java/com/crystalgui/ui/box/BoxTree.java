@@ -875,6 +875,11 @@ public final class BoxTree {
                 public float firstBaseline(float contentWidth) {
                     return measurable.baseline(contentWidth / box.zoom) * box.zoom;
                 }
+
+                @Override
+                public boolean replaced() {
+                    return measurable.replaced();
+                }
             });
         }
         return id;

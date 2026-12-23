@@ -205,8 +205,8 @@ icon is a picture, so your rules do nothing to the shapes in it. Put that drawin
 It takes everything on [Text effects](../../css/reference/text/effects.md): gradients, pictures, outlines, shadows and
 materials. It takes the [font properties](../../css/reference/text/fonts.md) too.
 
-- **A gradient from the SVG doesn't work on it at the moment.** Instead of `fill="url(#gold)"`, use a CSS one, as this
-  example does.
+- **It can use a gradient or a pattern from the SVG too,** with `fill="url(#gold)"`, as a shape does. The gradient goes across
+  the whole text once, its `tspan`s included.
 - **These do nothing here at the moment:** [letter-spacing](../../css/reference/text/lines-and-wrapping.md#letter-spacing),
   [word-spacing](../../css/reference/text/lines-and-wrapping.md#word-spacing),
   [text-transform](../../css/reference/text/fonts.md#text-transform) and

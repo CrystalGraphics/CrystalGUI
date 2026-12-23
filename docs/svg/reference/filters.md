@@ -1038,7 +1038,7 @@ Sets the colour of the light in [feDiffuseLighting and feSpecularLighting](#fedi
 **How it combines:**
 
 - **It goes on the lighting step,** not on the light inside it.
-- **At the moment, `lighting-color="gold"` as an attribute does nothing.** Use a rule, or `style="lighting-color: gold"`.
+- **It works as an attribute too,** such as `lighting-color="gold"`. A rule in your stylesheet wins over it.
 
 **Default:** `white` · **Inherited:** no · **Animates:** yes
 
@@ -1090,7 +1090,7 @@ filter {
 
 - **If the colours look paler than you asked for, use `srgb`.** The numbers in `feColorMatrix` and `feComponentTransfer` mean
   different things in each one, and most examples you'll find are written for `srgb`.
-- **As an attribute, put it on the `filter`,** written `color-interpolation-filters="sRGB"`. On one step, the attribute does
-  nothing at the moment, so use a rule or `style=""` there.
+- **As an attribute, it's written `color-interpolation-filters="sRGB"`.** On the `filter`, it's for every step. On one step, it's
+  only for that one.
 
 **Default:** `linearrgb` · **Inherited:** yes · **Animates:** no

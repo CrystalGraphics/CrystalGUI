@@ -169,8 +169,6 @@ shows how big the element is:
 | only one of them | the other follows the `viewBox`'s shape, so a square drawing `160px` wide is `160px` tall, as in the second picture |
 | neither | one pixel for each unit of the `viewBox`, as in the third picture, or `300px` by `150px` if there isn't one |
 
-- **Set both if there's a [foreignObject](elements.md#foreignobject) in the drawing.** At the moment, a drawing
-  that has one doesn't work out its own height.
 - **Anything outside the `viewBox` is cut off** at the element's edges.
 
 ---

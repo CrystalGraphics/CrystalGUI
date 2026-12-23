@@ -70,4 +70,12 @@ public interface Measurable {
     default float baseline(float width) {
         return Float.NaN;
     }
+
+    /**
+     * Whether it keeps its measured size with elements inside it, as an {@code svg} holding a {@code foreignObject} does.
+     * They are laid out in that size and never change it. Otherwise an element with children is sized by them.
+     */
+    default boolean replaced() {
+        return false;
+    }
 }
