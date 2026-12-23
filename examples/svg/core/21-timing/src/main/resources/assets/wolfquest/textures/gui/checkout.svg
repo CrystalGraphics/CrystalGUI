@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 200">
+  <!-- the ring, and the tick in it -->
+  <circle cx="120" cy="74" r="50" fill="none" stroke="#37d07f" stroke-width="8" stroke-linecap="round"
+      pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/>
+  <path d="M97 76 L113 92 L145 58" fill="none" stroke="#37d07f" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"
+      pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/>
+
+  <!-- the burst, drawn round 0 0 -->
+  <g transform="translate(120 74)">
+    <path d="M55 18 L64 20 M34 47 L40 54 M0 58 L0 67 M-34 47 L-39 54 M-55 18 L-64 21 M-55 -18 L-64 -20 M-34 -47 L-40 -54 M0 -58 L0 -67 M34 -47 L39 -54 M55 -18 L64 -21" stroke="#ffd257" stroke-width="5" stroke-linecap="round" opacity="0"/>
+  </g>
+
+  <!-- the button -->
+  <g id="pay">
+    <rect x="55" y="148" width="130" height="40" rx="20" fill="#3f7cf4"/>
+    <text x="120" y="168" font-size="18" font-weight="bold" fill="white" text-anchor="middle" dominant-baseline="central">Pay 18.00</text>
+  </g>
+</svg>
