@@ -399,7 +399,7 @@ stage = { class = "page", children = [{ svg = """
   <image id="caller" href="wolfquest:textures/gui/juno.svg" x="34" y="22" width="112" height="128" filter="url(#hologram)"/>
 </svg>
 """ }, { class = "card", children = [{ kind = "text", class = "name", text = "Juno" }, { kind = "text", text = "Calling from the night train" }, { class = "buttons", children = [{ kind = "button", text = "Talk" }, { kind = "button", text = "Hang up" }] }] }] }
-crop = ".page"
+crop = ".stage-light"
 
 [[picture]]
 name = "step-6"
@@ -440,7 +440,7 @@ stage = { class = "page", children = [{ svg = """
   <image id="caller" href="wolfquest:textures/gui/juno.svg" x="34" y="22" width="112" height="128" filter="url(#hologram)"/>
 </svg>
 """ }, { class = "card", children = [{ kind = "text", class = "name", text = "Juno" }, { kind = "text", text = "Calling from the night train" }, { class = "buttons", children = [{ kind = "button", text = "Talk" }, { kind = "button", text = "Hang up" }] }] }] }
-crop = ".page"
+crop = ".stage-light"
 
 [[picture]]
 name = "step-7"

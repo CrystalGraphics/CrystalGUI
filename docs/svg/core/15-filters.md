@@ -218,7 +218,7 @@ Light shines past its edges. A glow is a *blurred copy at the back*. You know ho
 
 **You should see:** Juno shines. **Look closely at her shoulders, though.**
 
-<p><img src="../../../images/svg/core/15-filters/step-5.webp" alt="Juno has a soft glow round her now, but it's cut off in a straight line on the left, on the right and at the bottom" width="600"></p>
+<p><img src="../../../images/svg/core/15-filters/step-5.webp" alt="Juno has a soft glow round her now, but it's cut off in a straight line on the left, on the right and at the bottom" width="420"></p>
 
 **If you don't:** if she's all blurry, `glow` is last in the stack. It should be first.
 
@@ -236,7 +236,7 @@ They're parts of the picture, like the hexagon's corners in lesson 13. It starts
 
 **You should see:** a glow that fades out softly all round.
 
-<p><img src="../../../images/svg/core/15-filters/step-6.webp" alt="Juno's glow fades out softly on every side" width="600"></p>
+<p><img src="../../../images/svg/core/15-filters/step-6.webp" alt="Juno's glow fades out softly on every side" width="420"></p>
 
 **If you don't:** if she's cut in half, there's a minus missing.
 

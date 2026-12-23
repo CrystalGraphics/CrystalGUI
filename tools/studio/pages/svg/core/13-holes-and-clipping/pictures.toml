@@ -361,14 +361,13 @@ do = [["click", ".friend.juno"], ["wait", 0.6]]
 
 [[picture]]
 name = "spyglass"
-step = 7
 app = "wolfquest:night"
 sheet = "wolfquest:night"
 cursor = false
 scale = 1.6
 lossy = 88
 window = [60, 40, 640, 436]
-clip = { seconds = 7.0, fps = 30, start = [["point", ".night", 150, 90]], later = [[0.4, ["glide", ".night", 230, 110, 1.2]], [2.0, ["glide", ".night", 455, 118, 1.4]], [3.8, ["glide", ".night", 150, 205, 1.6]], [5.8, ["glide", ".night", 150, 90, 1.0]]] }
+clip = { seconds = 7.0, fps = 30, start = [["point", ".night", 150, 90]], later = [[0.4, ["glide", ".night", 230, 110, 1.2]], [2.0, ["glide", ".night", 474, 118, 1.4]], [3.8, ["glide", ".night", 150, 205, 1.6]], [5.8, ["glide", ".night", 150, 90, 1.0]]] }
 
 [[picture]]
 name = "answer"
