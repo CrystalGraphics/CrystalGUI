@@ -69,7 +69,7 @@ Put a mask in the `<defs>`, with one white circle in it:
 
 ```xml
     <mask id="seen">
-      <circle cx="70" cy="80" r="34" fill="white"/>
+      <circle cx="70" cy="80" r="44" fill="white"/>
     </mask>
 ```
 
@@ -103,7 +103,7 @@ White shows and black hides, so the circle needs to go from one to the other *sl
 It's white from the middle to halfway out, because the first stop is at `0.5`. From there, it fades away until there's nothing left at the edge. Then use it in the mask:
 
 ```xml
-      <circle cx="70" cy="80" r="34" fill="url(#soft)"/>
+      <circle cx="70" cy="80" r="44" fill="url(#soft)"/>
 ```
 
 **You should see:** land that melts into the paper.
@@ -121,7 +121,7 @@ It's white from the middle to halfway out, because the first stop is at `0.5`. F
 You've been to the hills as well. A mask can hold as many shapes as you like. Add another circle under the first:
 
 ```xml
-      <circle cx="138" cy="44" r="34" fill="url(#soft)"/>
+      <circle cx="130" cy="48" r="44" fill="url(#soft)"/>
 ```
 
 **You should see:** two places, which run into each other where they meet.
@@ -139,8 +139,8 @@ Since black hides, you can take something *away* again. There's a mine on that m
 ```xml
     <mask id="seen">
       <g id="places">
-        <circle cx="70" cy="80" r="34" fill="url(#soft)"/>
-        <circle cx="138" cy="44" r="34" fill="url(#soft)"/>
+        <circle cx="70" cy="80" r="44" fill="url(#soft)"/>
+        <circle cx="130" cy="48" r="44" fill="url(#soft)"/>
       </g>
       <circle cx="149" cy="28" r="9" fill="black"/>
     </mask>
@@ -357,8 +357,8 @@ These are the files you changed. The rest are the same as in the mod you started
     </radialGradient>
     <mask id="seen">
       <g id="places">
-        <circle cx="70" cy="80" r="34" fill="url(#soft)"/>
-        <circle cx="138" cy="44" r="34" fill="url(#soft)"/>
+        <circle cx="70" cy="80" r="44" fill="url(#soft)"/>
+        <circle cx="130" cy="48" r="44" fill="url(#soft)"/>
       </g>
       <circle cx="149" cy="28" r="9" fill="black"/>
     </mask>

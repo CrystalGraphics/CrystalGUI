@@ -440,6 +440,19 @@ what you want for stripes:
 }
 ```
 
+**It can be both, with [calc()](../values/units.md#sums-calc-min-max-and-clamp).** `calc(100% - 20px)` is `20px` before the end, however wide the element is. So this is gold, with a red strip
+`20px` wide at its right edge, on a narrow card and on a wide one:
+
+<p><img src="../../../../images/css/reference/images/gradients/calc-stops.webp" alt="Two gold cards, one narrow and one wide. Both have a red strip of the same width at their right edge" width="700"></p>
+
+```css
+.card {
+    background: linear-gradient(to right, gold calc(100% - 20px), #c0392b calc(100% - 20px));
+}
+```
+
+You can't use `em` here.
+
 Pixels work in linear and radial gradients. A conic gradient goes round, so it takes percentages and angles.
 
 **A position on its own, between two colours, moves the middle of their blend.** It's called a **hint**. Without one,
@@ -499,8 +512,8 @@ Blends colours into each other in a straight line. Write these parts inside the 
   orange-red.
 - **To get a sharp line instead of a blend, give two colours the same percentage.**
   `linear-gradient(to right, gold 50%, tomato 50%)` is gold on the left half and orange-red on the right half.
-- **A colour's position can only use `%`**, not `px`. If it's lower than the one before it, CrystalGUI uses the earlier
-  colour's position instead. Anything below `0%` counts as `0%`, and anything above `100%` counts as `100%`.
+- **A colour's position is a percentage, a number of `px`, or a `calc()` of both.** [Colour stops](#colour-stops) shows each one. If it's lower than
+  the one before it, CrystalGUI uses the earlier colour's position instead. Anything below `0%` counts as `0%`, and anything above `100%` counts as `100%`.
 - **A colour that fades out can be `transparent`.** You can't use `currentcolor`.
 
 ### A direction says where the gradient ends

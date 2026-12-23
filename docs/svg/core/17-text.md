@@ -326,7 +326,7 @@ Both have the class `rim`, so it takes one rule and one `@keyframes`. What do th
     font-weight: bold;
     text-anchor: middle;
     transform-origin: 120px 120px;
-    animation: round 12s linear infinite;
+    animation: round 8s linear infinite;
 }
 
 @keyframes round {

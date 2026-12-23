@@ -340,7 +340,7 @@ css = """
     font-weight: bold;
     text-anchor: middle;
     transform-origin: 120px 120px;
-    animation: round 12s linear infinite;
+    animation: round 8s linear infinite;
 }
 
 .name {
@@ -386,4 +386,4 @@ crop = ".badge"
 moving = true
 scale = 1.6
 lossy = 88
-clip = { seconds = 12.0, fps = 25, start = [], later = [] }
+clip = { seconds = 8.0, fps = 20, start = [], later = [] }

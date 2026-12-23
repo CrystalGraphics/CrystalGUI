@@ -15,7 +15,7 @@ Here's a potion that meets a few of them:
 
 <p><img src="../../../images/svg/core/README/build-up.webp" alt="One potion in four steps. First the bottle on its own. Then it stands in front of a night sky that's cut to a gold hexagon. Then there's a ring round it that's seventy percent full, with the words moonlight tonic along its curve. In the last, the ring fills up and glows, and bubbles rise in the bottle" width="880"></p>
 
-It's one small file, and the last one has no stylesheet and no Java:
+The last one is a single small file, with no stylesheet and no Java:
 
 <details>
 <summary>The last drawing in this picture</summary>
@@ -67,22 +67,22 @@ It's one small file, and the last one has no stylesheet and no Java:
 
   <!-- the potion -->
   <g transform="translate(58 50) scale(0.7)">
-      <path d="M48 24 V42 A36 36 0 1 0 72 42 V24" fill="#cfe8ff" fill-opacity="0.15" stroke="#cfe8ff" stroke-width="5"/>
-      <rect x="51" y="5" width="18" height="14" rx="3" fill="#b07a44"/>
-      <rect x="42" y="16" width="36" height="9" rx="4" fill="#e8f4ff"/>
-      <path d="M30 68 Q45 60 60 68 T90 68 A31 31 0 1 1 30 68" fill="url(#liquid)"/>
-      <g fill="#ffd9f3">
-        <circle cx="46" cy="92" r="4">
-          <animate attributeName="cy" values="92;68" dur="2s" begin="0s" repeatCount="indefinite"/>
-        </circle>
-        <circle cx="74" cy="95" r="3.5">
-          <animate attributeName="cy" values="95;71" dur="2s" begin="0s" repeatCount="indefinite"/>
-        </circle>
-        <circle cx="61" cy="98" r="3">
-          <animate attributeName="cy" values="98;74" dur="2s" begin="0s" repeatCount="indefinite"/>
-        </circle>
-        <animate attributeName="opacity" values="0;1;1;0" dur="2s" repeatCount="indefinite"/>
-      </g>
+    <path d="M48 24 V42 A36 36 0 1 0 72 42 V24" fill="#cfe8ff" fill-opacity="0.15" stroke="#cfe8ff" stroke-width="5"/>
+    <rect x="51" y="5" width="18" height="14" rx="3" fill="#b07a44"/>
+    <rect x="42" y="16" width="36" height="9" rx="4" fill="#e8f4ff"/>
+    <path d="M30 68 Q45 60 60 68 T90 68 A31 31 0 1 1 30 68" fill="url(#liquid)"/>
+    <g fill="#ffd9f3">
+      <circle cx="46" cy="92" r="4">
+        <animate attributeName="cy" values="92;68" dur="2s" begin="0s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="74" cy="95" r="3.5">
+        <animate attributeName="cy" values="95;71" dur="2s" begin="0s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="61" cy="98" r="3">
+        <animate attributeName="cy" values="98;74" dur="2s" begin="0s" repeatCount="indefinite"/>
+      </circle>
+      <animate attributeName="opacity" values="0;1;1;0" dur="2s" repeatCount="indefinite"/>
+    </g>
   </g>
 </svg>
 ```
@@ -136,7 +136,7 @@ Want to try something of your own? [The drawing board](00-get-the-drawing-board.
 
 ## Get started
 
-Four short ones. After them, no drawing will puzzle you for long.
+These four save you the most time. After them, no drawing will puzzle you for long.
 
 <table>
 <tr>
