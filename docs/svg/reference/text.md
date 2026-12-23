@@ -328,8 +328,8 @@ Makes the words exactly as wide as you say. With no `lengthAdjust`, the gaps bet
 </svg>
 ```
 
-**In Java,** it's `name.textLength(200)`, or `name.textLength(200, true)` to stretch the letters too. To only squeeze words that are
-too long, ask how wide they are first: `if (drawing.lengthOf("name") > 200) drawing.text("name").textLength(200);`.
+**In Java,** it's `name.textLength(200)`, or `name.textLength(200, true)` to stretch the letters too. To only squeeze
+words that are too long, write `name.fitWithin(200)`. Shorter words stay as they are. There's nothing like it in the file or in CSS.
 
 ---
 

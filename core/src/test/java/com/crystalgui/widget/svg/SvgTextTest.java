@@ -53,6 +53,34 @@ public class SvgTextTest extends UiDocumentTestBase {
     }
 
     @Test
+    public void onlyWordsThatAreTooWideAreSqueezed() {
+        SvgElement svg = load("<text id='t' x='10' y='20' font-size='20'>Bartholomew Fitzgerald-Jones</text>");
+        SvgText text = svg.text("t").fitWithin(80f);
+        assertEquals(80f, svg.lengthOf("t"), 0f);
+        int last = SvgGeometry.numberOfChars(text) - 1;
+        assertEquals(90f, SvgGeometry.endPositionOfChar(text, last)[0], 0.5f);
+
+        text.content("Al");
+        assertTrue(svg.lengthOf("t") < 80f);
+        assertEquals(10f + svg.lengthOf("t"), SvgGeometry.endPositionOfChar(text, 1)[0], 0.5f);
+    }
+
+    @Test
+    public void aSpaceAfterTheLastRunIsDropped() {
+        SvgText text = (SvgText) load("<text id='t'>\n one <tspan>two</tspan> three <tspan>four</tspan>\n </text>").find("t");
+        assertEquals("one two three four", text.plainText());
+    }
+
+    @Test
+    public void hangingLettersHangFromTheirPoint() {
+        SvgElement svg = load("<text id='t' x='10' y='50' font-size='20' dominant-baseline='hanging'>Pay</text>"
+                + "<text id='c' x='10' y='50' font-size='20' dominant-baseline='central'>Pay</text>");
+        // The box of the line starts just above the point, where a centred one starts half a line above
+        assertTrue(svg.boundsOf("t").top() > 50f - 20f * 0.3f);
+        assertTrue(svg.boundsOf("c").top() < 50f - 20f * 0.4f);
+    }
+
+    @Test
     public void aTextLengthIsMeasuredFromWhereTheTextStarts() {
         for (String adjust : new String[] {"spacing", "spacingAndGlyphs"}) {
             SvgText text = (SvgText) load("<text id='t' x='40' y='20' textLength='123' lengthAdjust='" + adjust + "'>abc</text>")
