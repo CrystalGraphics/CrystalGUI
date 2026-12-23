@@ -1,0 +1,62 @@
+{
+ "color-interpolation": {
+  "inputs": "56f6bdf9fdde8ac4",
+  "file": "d7e76e9567026d03"
+ },
+ "href": {
+  "inputs": "328835234cd9857a",
+  "file": "9b98ed3429bb3e5e"
+ },
+ "linear": {
+  "inputs": "1ade3058456cd648",
+  "file": "7d0a88e13aed2b55"
+ },
+ "made": {
+  "inputs": "4d1d17e7b0c0b92d",
+  "file": "e66534b7405d793f"
+ },
+ "pattern-options": {
+  "inputs": "21116596d98dc134",
+  "file": "d560f22b198f8522"
+ },
+ "pattern-stroke": {
+  "inputs": "ca9ba38fb2609a77",
+  "file": "9b19f2221a3ae1a3"
+ },
+ "radial": {
+  "inputs": "05a7bd2f0d450eb6",
+  "file": "688fe70b45719514"
+ },
+ "spread": {
+  "inputs": "c76fbd17cbf1d928",
+  "file": "73cfb3cdf1a7dbc8"
+ },
+ "stop-color": {
+  "inputs": "7da816267573d40f",
+  "file": "0a7d90895b1b5e4a"
+ },
+ "stop-color-moves": {
+  "inputs": "912cfdaf095611b6",
+  "file": "ba6726f9d06de7c8"
+ },
+ "stop-opacity": {
+  "inputs": "830f02703092b0de",
+  "file": "36ab8784db74a25a"
+ },
+ "stops": {
+  "inputs": "2f91aef4d683f6b4",
+  "file": "1d61f32bc6b0fc41"
+ },
+ "tile": {
+  "inputs": "fa79da52ffbffc92",
+  "file": "672dc93fb60fc058"
+ },
+ "transform": {
+  "inputs": "184629ef464ce26d",
+  "file": "26dd9068b2a1f687"
+ },
+ "units": {
+  "inputs": "b4eadd49671f851a",
+  "file": "c1961ea95ed973a9"
+ }
+}

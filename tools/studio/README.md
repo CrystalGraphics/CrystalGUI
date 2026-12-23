@@ -417,12 +417,12 @@ change, so the whole drawing after each step is a file beside the shot list, suc
 
 ```toml
 [lesson]
-mod = "examples/css/svg/introduction/03-simple-shapes"
-after = "examples/css/svg/introduction/02-your-first-circle"
-answers = "examples/css/svg/introduction/try-it-yourself/03-simple-shapes"
+mod = "examples/svg/introduction/03-simple-shapes"
+after = "examples/svg/introduction/02-your-first-circle"
+answers = "examples/svg/introduction/try-it-yourself/03-simple-shapes"
 sheet = "src/main/resources/assets/wolfquest/ui/styles/drawing.css"         # the stylesheet that shows the drawing
 drawing = "src/main/resources/assets/wolfquest/textures/gui/potion.svg"
-steps = "tools/studio/pages/css/svg/introduction/03-simple-shapes"          # the folder with step-1.svg, step-2.svg...
+steps = "tools/studio/pages/svg/introduction/03-simple-shapes"          # the folder with step-1.svg, step-2.svg...
 ```
 
 `step` and `answer` then show the drawing as it is after that step, or with the answer. No pictures are taken if a line

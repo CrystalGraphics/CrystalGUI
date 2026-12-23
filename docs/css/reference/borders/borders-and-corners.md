@@ -771,7 +771,7 @@ built-in styles also make the marker see-through while it's behind a block.
 |---|---|---|
 | A colour | colours the lines | `stroke: gold` |
 | `currentcolor` | uses the marker's own [color](../text/effects.md#color), even if the marker inherited it | `stroke: currentcolor` |
-| `context-fill` | for a shape in an SVG that's drawn for another one, such as [an arrowhead](../../svg/reference/fill-and-stroke.md#give-arrowheads-the-lines-colour) on the end of a line: it takes that other shape's fill. On a marker it means nothing | `stroke: context-fill` |
+| `context-fill` | for a shape in an SVG that's drawn for another one, such as [an arrowhead](../../../svg/reference/fill-and-stroke.md#give-arrowheads-the-lines-colour) on the end of a line: it takes that other shape's fill. On a marker it means nothing | `stroke: context-fill` |
 | `context-stroke` | the same, taking the other shape's stroke. It's how one arrowhead matches the colour of every line it's put on | `stroke: context-stroke` |
 
 To hide the lines, use `stroke: none` or `stroke: transparent`.

@@ -398,12 +398,12 @@ class DrawingLesson(Lesson):
     """A lesson whose steps change an .svg file, which a stylesheet shows: `step` and `answer` are that stylesheet, with
     the drawing as it is then written into it.
 
-        mod = "examples/css/svg/introduction/03-simple-shapes"
-        after = "examples/css/svg/introduction/02-your-first-circle"
-        answers = "examples/css/svg/introduction/try-it-yourself/03-simple-shapes"
+        mod = "examples/svg/introduction/03-simple-shapes"
+        after = "examples/svg/introduction/02-your-first-circle"
+        answers = "examples/svg/introduction/try-it-yourself/03-simple-shapes"
         sheet = "src/main/resources/assets/wolfquest/ui/styles/drawing.css"
         drawing = "src/main/resources/assets/wolfquest/textures/gui/potion.svg"
-        steps = "tools/studio/pages/css/svg/introduction/03-simple-shapes"     # step-1.svg is the drawing after step 1
+        steps = "tools/studio/pages/svg/introduction/03-simple-shapes"     # step-1.svg is the drawing after step 1
 
     A step without a file changes nothing in the drawing. Each line the page shows in a step has to be in that step's
     file, each line a step adds has to be on the page, and the last step's file has to be the mod's.

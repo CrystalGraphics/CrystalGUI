@@ -1,0 +1,214 @@
+# The pictures in docs/svg/introduction/01-introduction-to-svg.md, in order.
+#   python tools/studio/studio.py take svg/introduction/01-introduction-to-svg
+#
+# The clip at the top is the last lesson's `finished`.
+
+page = "docs/svg/introduction/01-introduction-to-svg.md"
+images = "images/svg/introduction/01-introduction-to-svg"
+examples = []
+
+[defaults]
+window = [20, 20, 640, 460]
+cursor = false
+
+[[picture]]
+name = "png-or-svg"
+window = [20, 20, 640, 400]
+crop = ".pair"
+scale = 3
+around = 0
+columns = 2
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.pair {
+    flex-direction: row; align-items: center; justify-content: space-between;
+    width: 330px; height: 270px; padding: 0 18px 0 20px;
+    background: #22262d;
+}
+.small { width: 32px; height: 32px; }
+.big { width: 240px; height: 240px; }
+.png { background: url("mymod:textures/gui/healing-potion.png") 0 0 / 100% 100%; image-rendering: pixelated; }
+.svg { background: url("mymod:textures/gui/healing-potion.svg"); }
+"""
+panel = [
+    { label = "PNG", stage = { class = "stage", children = [{ class = "pair", children = [{ class = "small png" }, { class = "big png" }] }] } },
+    { label = "SVG", stage = { class = "stage", children = [{ class = "pair", children = [{ class = "small svg" }, { class = "big svg" }] }] } },
+]
+
+
+[[picture]]
+name = "circle-map"
+window = [20, 20, 640, 460]
+crop = ".card"
+scale = 3
+around = 0
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { width: 400px; height: 400px; background: #1b140e; }
+"""
+stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+  <defs>
+    <pattern id="squares" width="10" height="10" patternUnits="userSpaceOnUse">
+      <path d="M10 0 H0 V10" fill="none" stroke="#4a3b2a" stroke-width="0.5"/>
+    </pattern>
+  </defs>
+  <rect width="120" height="120" fill="url(#squares)"/>
+  <g font-size="4.5" fill="#b8a88f">
+    <text x="0.8" y="4.5">0</text>
+    <text x="20.8" y="4.5">20</text>
+    <text x="40.8" y="4.5">40</text>
+    <text x="60.8" y="4.5">60</text>
+    <text x="80.8" y="4.5">80</text>
+    <text x="100.8" y="4.5">100</text>
+    <text x="0.8" y="24.5">20</text>
+    <text x="0.8" y="44.5">40</text>
+    <text x="0.8" y="64.5">60</text>
+    <text x="0.8" y="84.5">80</text>
+    <text x="0.8" y="104.5">100</text>
+  </g>
+  <circle cx="60" cy="60" r="40" fill="purple"/>
+  <g fill="none" stroke="#ffd257" stroke-width="1" stroke-dasharray="3 2">
+    <path d="M0 60 H60"/>
+    <path d="M60 0 V60"/>
+  </g>
+  <path d="M60 60 L88.3 88.3" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="60" cy="60" r="1.8" fill="#ffffff"/>
+  <text x="22" y="57" font-size="6" font-weight="bold" fill="#ffd257" text-anchor="start">60 across</text>
+  <text x="62" y="32" font-size="6" font-weight="bold" fill="#ffd257" text-anchor="start">60 down</text>
+  <text x="76" y="73" font-size="6" font-weight="bold" fill="#ffffff" text-anchor="start">40</text>
+</svg>""" }] }
+
+[[picture]]
+name = "paper"
+window = [20, 20, 640, 460]
+crop = ".card"
+scale = 3
+around = 0
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { width: 300px; height: 300px; background: #1b140e; }
+"""
+columns = 2
+panel = [
+    { label = 'the whole sheet', stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+  <defs>
+    <pattern id="squares" width="10" height="10" patternUnits="userSpaceOnUse">
+      <path d="M10 0 H0 V10" fill="none" stroke="#4a3b2a" stroke-width="0.5"/>
+    </pattern>
+  </defs>
+  <rect width="120" height="120" fill="url(#squares)"/>
+  <g font-size="4.5" fill="#b8a88f">
+    <text x="0.8" y="4.5">0</text>
+    <text x="20.8" y="4.5">20</text>
+    <text x="40.8" y="4.5">40</text>
+    <text x="60.8" y="4.5">60</text>
+    <text x="80.8" y="4.5">80</text>
+    <text x="100.8" y="4.5">100</text>
+    <text x="0.8" y="24.5">20</text>
+    <text x="0.8" y="44.5">40</text>
+    <text x="0.8" y="64.5">60</text>
+    <text x="0.8" y="84.5">80</text>
+    <text x="0.8" y="104.5">100</text>
+  </g>
+  <rect x="60" y="40" width="10" height="10" fill="#ffd257" fill-opacity="0.35" stroke="#ffd257" stroke-width="1"/>
+</svg>""" }] } },
+    { label = 'one of its squares', stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="-0.8 -0.8 11.6 11.6">
+  <rect width="10" height="10" fill="#3a2b12"/>
+  <g fill="none" stroke="#8a6f3a" stroke-width="0.05">
+    <path d="M0 0 V10 M0 0 H10"/>
+    <path d="M1 0 V10 M0 1 H10"/>
+    <path d="M2 0 V10 M0 2 H10"/>
+    <path d="M3 0 V10 M0 3 H10"/>
+    <path d="M4 0 V10 M0 4 H10"/>
+    <path d="M5 0 V10 M0 5 H10"/>
+    <path d="M6 0 V10 M0 6 H10"/>
+    <path d="M7 0 V10 M0 7 H10"/>
+    <path d="M8 0 V10 M0 8 H10"/>
+    <path d="M9 0 V10 M0 9 H10"/>
+    <path d="M10 0 V10 M0 10 H10"/>
+  </g>
+  <rect width="10" height="10" fill="none" stroke="#ffd257" stroke-width="0.14"/>
+</svg>""" }] } },
+]
+
+[[picture]]
+name = "anatomy"
+crop = ".sheet"
+scale = 3
+around = 0
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.sheet { flex-direction: row; gap: 5px; padding: 26px 16px; background: #22262d; }
+.piece { gap: 12px; align-items: center; }
+.code { font-family: monospace; font-size: 15px; padding: 8px 7px; border-radius: 6px; background: #3a4150; color: #f4e9d8; }
+.what { width: 88px; font-size: 13px; color: #c9cfda; text-align: center; }
+.p0 .code, .p5 .code { background: #6b2f86; }
+.p1 .code, .p2 .code { background: #2f5f86; }
+.p3 .code { background: #2f7a55; }
+.p4 .code { background: #8a5a24; }
+"""
+stage = { class = "stage", children = [{ class = "sheet", children = [
+    { class = "piece p0", children = [{ kind = "text", class = "code", text = "<circle" }, { kind = "text", class = "what", text = "Start a tag. It is about a circle" }] },
+    { class = "piece p1", children = [{ kind = "text", class = "code", text = "cx=\"60\"" }, { kind = "text", class = "what", text = "How far across its middle is" }] },
+    { class = "piece p2", children = [{ kind = "text", class = "code", text = "cy=\"60\"" }, { kind = "text", class = "what", text = "How far down its middle is" }] },
+    { class = "piece p3", children = [{ kind = "text", class = "code", text = "r=\"40\"" }, { kind = "text", class = "what", text = "From its middle to its edge" }] },
+    { class = "piece p4", children = [{ kind = "text", class = "code", text = "fill=\"purple\"" }, { kind = "text", class = "what", text = "Its colour" }] },
+    { class = "piece p5", children = [{ kind = "text", class = "code", text = "/>" }, { kind = "text", class = "what", text = "The tag ends here" }] },
+] }] }
+
+[[picture]]
+name = "inside"
+crop = ".pair"
+scale = 3
+around = 0
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.pair { flex-direction: row; gap: 26px; padding: 18px; background: #22262d; }
+.side { gap: 10px; }
+.heading { font-family: monospace; font-size: 14px; color: #c9cfda; }
+.outer { width: 250px; padding: 14px; gap: 10px; border: 2px solid #6ec6ff; border-radius: 10px; background: #1b2434; }
+.name { font-family: monospace; font-size: 15px; font-weight: bold; color: #6ec6ff; }
+.inner { padding: 10px 12px; border: 2px solid #ffd257; border-radius: 8px; background: #3a2f18; font-family: monospace; font-size: 15px; color: #ffe9b0; }
+"""
+stage = { class = "stage", children = [{ class = "pair", children = [
+    { class = "side", children = [{ kind = "text", class = "heading", text = "in your Java" }, { class = "outer", children = [{ kind = "text", class = "name", text = "panel" }, { kind = "text", class = "inner", text = "title" }, { kind = "text", class = "inner", text = "accept" }] }] },
+    { class = "side", children = [{ kind = "text", class = "heading", text = "in an SVG" }, { class = "outer", children = [{ kind = "text", class = "name", text = "svg" }, { kind = "text", class = "inner", text = "circle" }, { kind = "text", class = "inner", text = "circle" }] }] },
+] }] }
+
+[[picture]]
+name = "egg"
+window = [20, 20, 640, 460]
+crop = ".card"
+scale = 3
+around = 0
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { width: 400px; height: 400px; background: #1b140e; }
+"""
+stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+  <defs>
+    <pattern id="squares" width="10" height="10" patternUnits="userSpaceOnUse">
+      <path d="M10 0 H0 V10" fill="none" stroke="#4a3b2a" stroke-width="0.5"/>
+    </pattern>
+  </defs>
+  <rect width="120" height="120" fill="url(#squares)"/>
+  <g font-size="4.5" fill="#b8a88f">
+    <text x="0.8" y="4.5">0</text>
+    <text x="20.8" y="4.5">20</text>
+    <text x="40.8" y="4.5">40</text>
+    <text x="60.8" y="4.5">60</text>
+    <text x="80.8" y="4.5">80</text>
+    <text x="100.8" y="4.5">100</text>
+    <text x="0.8" y="24.5">20</text>
+    <text x="0.8" y="44.5">40</text>
+    <text x="0.8" y="64.5">60</text>
+    <text x="0.8" y="84.5">80</text>
+    <text x="0.8" y="104.5">100</text>
+  </g>
+  <circle cx="60" cy="60" r="50" fill="white"/>
+  <circle cx="60" cy="60" r="22" fill="gold"/>
+</svg>""" }] }

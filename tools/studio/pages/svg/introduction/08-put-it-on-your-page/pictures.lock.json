@@ -1,0 +1,44 @@
+{
+ "answer-mana": {
+  "inputs": "32ab5ac25c5ea605",
+  "file": "0e5324f86bb4cbc3"
+ },
+ "asleep": {
+  "inputs": "15c4a9e0bb0d3806",
+  "file": "4e0304e5340615ff"
+ },
+ "awake": {
+  "inputs": "04f1cba58f4f902d",
+  "file": "c36a2ce8e93f7079"
+ },
+ "dim": {
+  "inputs": "d68dde84d1aef989",
+  "file": "e55809d3f6d35d2e"
+ },
+ "lit": {
+  "inputs": "b42d57265ea202f6",
+  "file": "11cf989137744d06"
+ },
+ "reward": {
+  "inputs": "7bc0780f601262fb",
+  "file": "24e27544b8e3a156"
+ },
+ "smooth": {
+  "inputs": "d0ed16cf03dd516a",
+  "file": "493ad667e3cea0e3",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "sticks-out": {
+  "inputs": "bb0b27650b3e66ca",
+  "file": "a1fa4886ca72ba06"
+ },
+ "tiny": {
+  "inputs": "30a3e6ad003f1beb",
+  "file": "8378f9965a114a9f"
+ },
+ "wakes-up": {
+  "inputs": "a70167c81fd40d7a",
+  "file": "4c05f2f52a9a106b",
+  "cursor": "40b74ba2c589d5ac"
+ }
+}

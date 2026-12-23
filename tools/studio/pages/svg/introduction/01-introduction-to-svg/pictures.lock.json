@@ -1,0 +1,26 @@
+{
+ "anatomy": {
+  "inputs": "530cfc1a48ce2fc1",
+  "file": "92f84b50074f5bb1"
+ },
+ "circle-map": {
+  "inputs": "513af29e24a0a09d",
+  "file": "88872b9cefd3d277"
+ },
+ "egg": {
+  "inputs": "ada08a106c30186f",
+  "file": "f481c002956ce6d7"
+ },
+ "inside": {
+  "inputs": "f9f793206b57deca",
+  "file": "bdafb591b46ab25c"
+ },
+ "paper": {
+  "inputs": "4dcdbef999d36876",
+  "file": "5ebdde42cb17ce4b"
+ },
+ "png-or-svg": {
+  "inputs": "39e2299007bb6135",
+  "file": "9297d052422d0d75"
+ }
+}
