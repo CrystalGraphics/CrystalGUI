@@ -354,7 +354,7 @@ public final class ElementStyle {
     void resolveInline(StyleEnvironment environment) {
         if (deferred == null) return;
         for (Map.Entry<StyleProperty<?>, Deferred> each : new ArrayList<>(deferred.entrySet())) {
-            resolveInline(each.getKey(), each.getValue(), environment, environment.theme() != ResolvedTheme.NONE);
+            resolveInline(each.getKey(), each.getValue(), environment, environment.theme() != ResolvedTheme.NONE && !host.isTemplate());
         }
     }
 

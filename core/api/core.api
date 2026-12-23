@@ -10826,6 +10826,7 @@ com/crystalgui/style/Styleable
   method public isTargetBefore ()Z
   method public isTargetCurrent ()Z
   method public laidOut ()Z
+  method public isTemplate ()Z
   method public markContents (Lcom/crystalgui/style/StyleEngine;)Z
   method public matchesOpen ()Z
   method public matchesType (Ljava/lang/String;)Z
@@ -24691,6 +24692,7 @@ com/crystalgui/widget/svg/SvgTwin
   method public filter (FF)Lcom/crystalgraphics/api/paint/effect/CgFilter;
   method public hasLayoutBox ()Z
   method public mask (Lcom/crystalgraphics/api/canvas/CgCanvas;FFLjava/lang/Runnable;)Z
+  method public isTemplate ()Z
   method public node ()Lcom/crystalgraphics/svg/SvgNode;
   method public repaint ()V
   method public takesOuterRules ()Z

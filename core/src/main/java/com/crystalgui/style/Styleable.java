@@ -189,6 +189,14 @@ public interface Styleable extends StyleScope {
         return false;
     }
 
+    /**
+     * Whether this is only ever copied and never shown itself, as what is in an svg's {@code defs} is: a variable it
+     * has no value for is one its copies set, so nothing is said of it.
+     */
+    default boolean isTemplate() {
+        return false;
+    }
+
     /** The language here, a BCP 47 tag, or empty: what {@code :lang()} asks. */
     default String contentLanguage() {
         return "";
