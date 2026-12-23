@@ -1,11 +1,11 @@
 ---
-title: "Text: put words exactly where you want them"
+title: "Text: put words on a point or round a curve"
 description: Put a number in the exact middle of a badge, bend a title round its edge, and squeeze in a name that's far too long.
 sidebar_position: 18
 kind: lesson
 ---
 
-# Text: put words exactly where you want them
+# Text: put words on a point or round a curve
 
 <!-- remake: python tools/studio/studio.py take svg/core/17-text -->
 
