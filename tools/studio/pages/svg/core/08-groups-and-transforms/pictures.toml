@@ -1,0 +1,539 @@
+# The pictures in docs/svg/core/08-groups-and-transforms.md, in order.
+#   python tools/studio/studio.py take svg/core/08-groups-and-transforms
+#
+# The drawing after each step, on a stage with the page's classes: the finished mod shows the real time, so no two takes of it would match.
+
+page = "docs/svg/core/08-groups-and-transforms.md"
+images = "images/svg/core/08-groups-and-transforms"
+examples = ["svg/core/08-groups-and-transforms-finished"]
+
+[defaults]
+app = ""
+sheet = "wolfquest:clock"
+window = [60, 40, 480, 480]
+crop = ".page"
+cursor = false
+scale = 2
+
+[lesson]
+starter = "examples/svg/core/08-groups-and-transforms"
+sheet = "src/main/resources/assets/wolfquest/ui/styles/clock.css"
+
+[[picture]]
+name = "finished"
+allows = "reaches past its window's content"
+step = 9
+moving = true
+rules = "#hour, #minute, #moon path { animation: none; }"
+stage = { class = "page", children = [{ svg = """
+<svg class="clock" viewBox="0 0 200 200">
+  <defs>
+    <radialGradient id="night">
+      <stop offset="0" stop-color="#2d3a78"/>
+      <stop offset="1" stop-color="#121738"/>
+    </radialGradient>
+  </defs>
+
+    <circle cx="100" cy="100" r="96" fill="url(#night)" stroke="#d9c9a3" stroke-width="3"/>
+  <g fill="white">
+    <circle cx="48" cy="46" r="1"/>
+    <circle cx="70" cy="28" r="0.7"/>
+    <circle cx="150" cy="40" r="1"/>
+    <circle cx="160" cy="66" r="0.7"/>
+    <circle cx="36" cy="92" r="0.7"/>
+    <circle cx="166" cy="118" r="1"/>
+    <circle cx="142" cy="158" r="0.7"/>
+    <circle cx="52" cy="142" r="1"/>
+    <circle cx="84" cy="166" r="0.7"/>
+    <circle cx="112" cy="150" r="0.7"/>
+    <circle cx="74" cy="74" r="0.7"/>
+    <circle cx="128" cy="82" r="0.7"/>
+  </g>
+
+    <g id="marks" transform="translate(100 100)"><rect class="mark" x="-1.5" y="-90" width="3" height="9" transform="rotate(0)"/><rect class="mark" x="-1.5" y="-90" width="3" height="9" transform="rotate(30)"/><rect class="mark" x="-1.5" y="-90" width="3" height="9" transform="rotate(60)"/><rect class="mark" x="-1.5" y="-90" width="3" height="9" transform="rotate(90)"/><rect class="mark" x="-1.5" y="-90" width="3" height="9" transform="rotate(120)"/><rect class="mark" x="-1.5" y="-90" width="3" height="9" transform="rotate(150)"/><rect class="mark" x="-1.5" y="-90" width="3" height="9" transform="rotate(180)"/><rect class="mark" x="-1.5" y="-90" width="3" height="9" transform="rotate(210)"/><rect class="mark" x="-1.5" y="-90" width="3" height="9" transform="rotate(240)"/><rect class="mark" x="-1.5" y="-90" width="3" height="9" transform="rotate(270)"/><rect class="mark" x="-1.5" y="-90" width="3" height="9" transform="rotate(300)"/><rect class="mark" x="-1.5" y="-90" width="3" height="9" transform="rotate(330)"/></g>
+
+    <g transform="translate(100 100)">
+    <g id="hour" transform="rotate(300)">
+      <rect x="-3" y="-48" width="6" height="48" rx="3" fill="#f4ead2"/>
+      <g id="moon" transform="translate(0 -60) rotate(-300)">
+        <path d="M3 -8 A8.5 8.5 0 1 0 3 8 A7 7 0 0 1 3 -8 Z" fill="#ffe08a"/>
+      </g>
+    </g>
+    <rect id="minute" x="-2" y="-72" width="4" height="72" rx="2" fill="#f4ead2" transform="rotate(60)"/>
+    <rect id="second" x="-1" y="-80" width="2" height="96" rx="1" fill="#ffb02e"/>
+    <circle r="5" fill="#f4ead2"/>
+  </g>
+</svg>
+""" }] }
+scale = 1.6
+lossy = 86
+clip = { seconds = 60.0, fps = 10, start = [], later = [] }
+
+[[picture]]
+name = "uses"
+allows = "reaches past its window's content"
+css = '.uses { width: 866px; height: 422px; padding: 14px; flex-direction: row; flex-wrap: wrap; gap: 14px; background: #0e1014; } .cell { width: 270px; height: 190px; border-radius: 10px; background: #1b1e25; overflow: hidden; } .g { width: 270px; height: 190px; } .w { background: #f5f6f8; } .f { background: image("studio:textures/bridge.png") center / cover; } .y { background: #fff3d6; }'
+stage = { class = "uses", children = [{ class = "cell", children = [{ svg = '<svg class="g" viewBox="0 0 270 190"><path d="M72.6 148.0 A72 72 0 1 1 197.4 148.0" fill="none" stroke="#39414f" stroke-width="10" stroke-linecap="round"/><path d="M72.6 148.0 A72 72 0 0 1 147.5 41.1" fill="none" stroke="#4dd0e1" stroke-width="10" stroke-linecap="round"/><g transform="translate(135 112) rotate(10)"><path d="M-4 6 L0 -56 L4 6 Z" fill="white"/></g><circle cx="135" cy="112" r="7" fill="white"/><text x="135" y="150" font-size="26" font-weight="bold" fill="white" text-anchor="middle">84</text><text x="135" y="168" font-size="13" font-weight="normal" fill="#9aa4b5" text-anchor="middle">km/h</text></svg>' }] }, { class = "cell f", children = [{ svg = '<svg class="g" viewBox="0 0 270 190"><g transform="translate(135 95)"><circle r="72" fill="#f4ead2" stroke="#7a5a34" stroke-width="6"/><rect x="-1" y="-64" width="2" height="8" fill="#7a5a34" transform="rotate(0)"/><rect x="-1" y="-64" width="2" height="8" fill="#7a5a34" transform="rotate(15)"/><rect x="-1" y="-64" width="2" height="8" fill="#7a5a34" transform="rotate(30)"/><rect x="-1" y="-64" width="2" height="8" fill="#7a5a34" transform="rotate(45)"/><rect x="-1" y="-64" width="2" height="8" fill="#7a5a34" transform="rotate(60)"/><rect x="-1" y="-64" width="2" height="8" fill="#7a5a34" transform="rotate(75)"/><rect x="-1" y="-64" width="2" height="8" fill="#7a5a34" transform="rotate(90)"/><rect x="-1" y="-64" width="2" height="8" fill="#7a5a34" transform="rotate(105)"/><rect x="-1" y="-64" width="2" height="8" fill="#7a5a34" transform="rotate(120)"/><rect x="-1" y="-64" width="2" height="8" fill="#7a5a34" transform="rotate(135)"/><rect x="-1" y="-64" width="2" height="8" fill="#7a5a34" transform="rotate(150)"/><rect x="-1" y="-64" width="2" height="8" fill="#7a5a34" transform="rotate(165)"/><rect x="-1" y="-64" width="2" height="8" fill="#7a5a34" transform="rotate(180)"/><rect x="-1" y="-64" width="2" height="8" fill="#7a5a34" transform="rotate(195)"/><rect x="-1" y="-64" width="2" height="8" fill="#7a5a34" transform="rotate(210)"/><rect x="-1" y="-64" width="2" height="8" fill="#7a5a34" transform="rotate(225)"/><rect x="-1" y="-64" width="2" height="8" fill="#7a5a34" transform="rotate(240)"/><rect x="-1" y="-64" width="2" height="8" fill="#7a5a34" transform="rotate(255)"/><rect x="-1" y="-64" width="2" height="8" fill="#7a5a34" transform="rotate(270)"/><rect x="-1" y="-64" width="2" height="8" fill="#7a5a34" transform="rotate(285)"/><rect x="-1" y="-64" width="2" height="8" fill="#7a5a34" transform="rotate(300)"/><rect x="-1" y="-64" width="2" height="8" fill="#7a5a34" transform="rotate(315)"/><rect x="-1" y="-64" width="2" height="8" fill="#7a5a34" transform="rotate(330)"/><rect x="-1" y="-64" width="2" height="8" fill="#7a5a34" transform="rotate(345)"/><g transform="rotate(-28)"><path d="M-9 0 L0 -50 L9 0 Z" fill="#c8402f"/><path d="M-9 0 L0 50 L9 0 Z" fill="#5b6472"/></g><circle r="5" fill="#7a5a34"/></g></svg>' }] }, { class = "cell", children = [{ svg = '<svg class="g" viewBox="0 0 270 190"><g transform="translate(104 82)" fill="#f0a63a"><rect x="-6" y="-49" width="12" height="16" rx="2" transform="rotate(0.0)"/><rect x="-6" y="-49" width="12" height="16" rx="2" transform="rotate(30.0)"/><rect x="-6" y="-49" width="12" height="16" rx="2" transform="rotate(60.0)"/><rect x="-6" y="-49" width="12" height="16" rx="2" transform="rotate(90.0)"/><rect x="-6" y="-49" width="12" height="16" rx="2" transform="rotate(120.0)"/><rect x="-6" y="-49" width="12" height="16" rx="2" transform="rotate(150.0)"/><rect x="-6" y="-49" width="12" height="16" rx="2" transform="rotate(180.0)"/><rect x="-6" y="-49" width="12" height="16" rx="2" transform="rotate(210.0)"/><rect x="-6" y="-49" width="12" height="16" rx="2" transform="rotate(240.0)"/><rect x="-6" y="-49" width="12" height="16" rx="2" transform="rotate(270.0)"/><rect x="-6" y="-49" width="12" height="16" rx="2" transform="rotate(300.0)"/><rect x="-6" y="-49" width="12" height="16" rx="2" transform="rotate(330.0)"/><circle r="40"/><circle r="14" fill="#1b1e25"/></g><g transform="translate(182 120)" fill="#8fa3bf"><rect x="-6" y="-35" width="12" height="16" rx="2" transform="rotate(4.0)"/><rect x="-6" y="-35" width="12" height="16" rx="2" transform="rotate(49.0)"/><rect x="-6" y="-35" width="12" height="16" rx="2" transform="rotate(94.0)"/><rect x="-6" y="-35" width="12" height="16" rx="2" transform="rotate(139.0)"/><rect x="-6" y="-35" width="12" height="16" rx="2" transform="rotate(184.0)"/><rect x="-6" y="-35" width="12" height="16" rx="2" transform="rotate(229.0)"/><rect x="-6" y="-35" width="12" height="16" rx="2" transform="rotate(274.0)"/><rect x="-6" y="-35" width="12" height="16" rx="2" transform="rotate(319.0)"/><circle r="26"/><circle r="9" fill="#1b1e25"/></g></svg>' }] }, { class = "cell y", children = [{ svg = '<svg class="g" viewBox="0 0 270 190"><g transform="translate(135 98)"><path d="M0 0 L0.0 -76.0 A76 76 0 0 1 53.7 -53.7 Z" fill="#ff6b6b"/><path d="M0 0 L53.7 -53.7 A76 76 0 0 1 76.0 -0.0 Z" fill="#ffd257"/><path d="M0 0 L76.0 -0.0 A76 76 0 0 1 53.7 53.7 Z" fill="#6fdc8c"/><path d="M0 0 L53.7 53.7 A76 76 0 0 1 0.0 76.0 Z" fill="#6db7ff"/><path d="M0 0 L0.0 76.0 A76 76 0 0 1 -53.7 53.7 Z" fill="#ff6b6b"/><path d="M0 0 L-53.7 53.7 A76 76 0 0 1 -76.0 0.0 Z" fill="#ffd257"/><path d="M0 0 L-76.0 0.0 A76 76 0 0 1 -53.7 -53.7 Z" fill="#6fdc8c"/><path d="M0 0 L-53.7 -53.7 A76 76 0 0 1 -0.0 -76.0 Z" fill="#6db7ff"/><g transform="rotate(22.5)"><text y="-52" font-size="15" font-weight="bold" fill="#1b1e25" text-anchor="middle">10</text></g><g transform="rotate(67.5)"><text y="-52" font-size="15" font-weight="bold" fill="#1b1e25" text-anchor="middle">50</text></g><g transform="rotate(112.5)"><text y="-52" font-size="15" font-weight="bold" fill="#1b1e25" text-anchor="middle">5</text></g><g transform="rotate(157.5)"><text y="-52" font-size="15" font-weight="bold" fill="#1b1e25" text-anchor="middle">20</text></g><g transform="rotate(202.5)"><text y="-52" font-size="15" font-weight="bold" fill="#1b1e25" text-anchor="middle">100</text></g><g transform="rotate(247.5)"><text y="-52" font-size="15" font-weight="bold" fill="#1b1e25" text-anchor="middle">5</text></g><g transform="rotate(292.5)"><text y="-52" font-size="15" font-weight="bold" fill="#1b1e25" text-anchor="middle">25</text></g><g transform="rotate(337.5)"><text y="-52" font-size="15" font-weight="bold" fill="#1b1e25" text-anchor="middle">10</text></g><circle r="11" fill="white"/></g><path d="M125 12 H145 L135 32 Z" fill="#1b1e25"/></svg>' }] }, { class = "cell", children = [{ svg = '<svg class="g" viewBox="0 0 270 190"><g transform="translate(135 95)" fill="none" stroke="#2f9e62"><circle r="76" fill="#0b2016" stroke-width="2"/><circle r="50"/><circle r="25"/><path d="M-76 0 H76 M0 -76 V76"/></g><g transform="translate(135 95) rotate(40)"><path d="M0 0 V-76 A76 76 0 0 0 -53.7 -53.7 Z" fill="#3ddc84" fill-opacity="0.35"/><path d="M0 0 V-76" stroke="#7dffb4" stroke-width="2"/></g><circle cx="160" cy="58" r="4" fill="#7dffb4"/><circle cx="98" cy="120" r="4" fill="#7dffb4" fill-opacity="0.5"/></svg>' }] }, { class = "cell w", children = [{ svg = '<svg class="g" viewBox="0 0 270 190"><text x="24" y="38" font-size="15" font-weight="normal" fill="#5b6472" text-anchor="start">Wind</text><text x="24" y="150" font-size="24" font-weight="bold" fill="#1b1e25" text-anchor="start">12 km/h</text><text x="24" y="170" font-size="13" font-weight="normal" fill="#5b6472" text-anchor="start">from the south west</text><g transform="translate(182 82) rotate(45)"><circle r="42" fill="#dceafe"/><path d="M0 -30 L15 4 H5 V28 H-5 V4 H-15 Z" fill="#2f6fde"/></g></svg>' }] }] }
+crop = ".uses"
+window = [20, 20, 900, 480]
+
+[[picture]]
+name = "paper"
+allows = "reaches past its window's content"
+css = ".two { width: 860px; height: 340px; background: #14172a; }"
+stage = { children = [{ svg = '<svg class="two" viewBox="0 0 860 340" style="height: 340px"><g transform="translate(125 50)"><circle cx="100" cy="100" r="96" fill="#1d2450" stroke="#d9c9a3" stroke-opacity="0.6" stroke-width="2"/><g transform="rotate(0)"><rect width="200" height="200" fill="#6db7ff" fill-opacity="0.22" stroke="#9fd0ff" stroke-width="1.5"/><path d="M20 0 V200 M0 20 H200 M40 0 V200 M0 40 H200 M60 0 V200 M0 60 H200 M80 0 V200 M0 80 H200 M100 0 V200 M0 100 H200 M120 0 V200 M0 120 H200 M140 0 V200 M0 140 H200 M160 0 V200 M0 160 H200 M180 0 V200 M0 180 H200 " stroke="#9fd0ff" stroke-opacity="0.3" stroke-width="0.7"/><rect x="97" y="52" width="6" height="48" rx="3" fill="#f4ead2"/><circle r="6" fill="#ff4d4d" stroke="white" stroke-width="1.5"/></g><text x="100" y="-20" font-family="monospace" font-size="15" fill="#e6e9f0" text-anchor="middle">no transform</text></g><g transform="translate(545 50)"><circle cx="100" cy="100" r="96" fill="#1d2450" stroke="#d9c9a3" stroke-opacity="0.6" stroke-width="2"/><g transform="rotate(30)"><rect width="200" height="200" fill="#6db7ff" fill-opacity="0.22" stroke="#9fd0ff" stroke-width="1.5"/><path d="M20 0 V200 M0 20 H200 M40 0 V200 M0 40 H200 M60 0 V200 M0 60 H200 M80 0 V200 M0 80 H200 M100 0 V200 M0 100 H200 M120 0 V200 M0 120 H200 M140 0 V200 M0 140 H200 M160 0 V200 M0 160 H200 M180 0 V200 M0 180 H200 " stroke="#9fd0ff" stroke-opacity="0.3" stroke-width="0.7"/><rect x="97" y="52" width="6" height="48" rx="3" fill="#f4ead2"/><circle r="6" fill="#ff4d4d" stroke="white" stroke-width="1.5"/></g><text x="100" y="-20" font-family="monospace" font-size="15" fill="#e6e9f0" text-anchor="middle">rotate(30)</text></g></svg>' }] }
+crop = ".two"
+window = [20, 20, 900, 400]
+
+[[picture]]
+name = "pinned"
+allows = "reaches past its window's content"
+css = ".two { width: 860px; height: 340px; background: #14172a; }"
+stage = { children = [{ svg = '<svg class="two" viewBox="0 0 860 440" style="height: 440px"><g transform="translate(125 50)"><circle cx="100" cy="100" r="96" fill="#1d2450" stroke="#d9c9a3" stroke-opacity="0.6" stroke-width="2"/><g transform="translate(100 100)"><rect width="200" height="200" fill="#6db7ff" fill-opacity="0.22" stroke="#9fd0ff" stroke-width="1.5"/><path d="M20 0 V200 M0 20 H200 M40 0 V200 M0 40 H200 M60 0 V200 M0 60 H200 M80 0 V200 M0 80 H200 M100 0 V200 M0 100 H200 M120 0 V200 M0 120 H200 M140 0 V200 M0 140 H200 M160 0 V200 M0 160 H200 M180 0 V200 M0 180 H200 " stroke="#9fd0ff" stroke-opacity="0.3" stroke-width="0.7"/><rect x="-3" y="-48" width="6" height="48" rx="3" fill="#f4ead2"/><circle r="6" fill="#ff4d4d" stroke="white" stroke-width="1.5"/></g><text x="100" y="-20" font-family="monospace" font-size="15" fill="#e6e9f0" text-anchor="middle">translate(100 100)</text></g><g transform="translate(545 50)"><circle cx="100" cy="100" r="96" fill="#1d2450" stroke="#d9c9a3" stroke-opacity="0.6" stroke-width="2"/><g transform="translate(100 100) rotate(30)"><rect width="200" height="200" fill="#6db7ff" fill-opacity="0.22" stroke="#9fd0ff" stroke-width="1.5"/><path d="M20 0 V200 M0 20 H200 M40 0 V200 M0 40 H200 M60 0 V200 M0 60 H200 M80 0 V200 M0 80 H200 M100 0 V200 M0 100 H200 M120 0 V200 M0 120 H200 M140 0 V200 M0 140 H200 M160 0 V200 M0 160 H200 M180 0 V200 M0 180 H200 " stroke="#9fd0ff" stroke-opacity="0.3" stroke-width="0.7"/><rect x="-3" y="-48" width="6" height="48" rx="3" fill="#f4ead2"/><circle r="6" fill="#ff4d4d" stroke="white" stroke-width="1.5"/></g><text x="100" y="-20" font-family="monospace" font-size="15" fill="#e6e9f0" text-anchor="middle">translate(100 100) rotate(30)</text></g></svg>' }] }
+crop = ".two"
+window = [20, 20, 900, 500]
+
+[[picture]]
+name = "order"
+allows = "reaches past its window's content"
+css = ".ord { width: 870px; height: 520px; background: #14172a; }"
+stage = { children = [{ svg = '<svg class="ord" viewBox="0 0 870 520"><g transform="translate(45 20)"><circle cx="100" cy="100" r="96" fill="#1d2450" stroke="#d9c9a3" stroke-opacity="0.6" stroke-width="2"/><g transform="translate(100 100) rotate(300)"><rect x="-3" y="-48" width="6" height="48" rx="3" fill="#f4ead2" fill-opacity="0.45"/><g transform=""><rect x="-21" y="-21" width="42" height="42" fill="#6db7ff" fill-opacity="0.28" stroke="#9fd0ff" stroke-width="1.2"/><path d="M3 -8 A8.5 8.5 0 1 0 3 8 A7 7 0 0 1 3 -8 Z" fill="#ffe08a"/><path d="M0 -24 V-36 M-4 -31 L0 -37 L4 -31" fill="none" stroke="#ff8a8a" stroke-width="2.5"/></g></g><text x="100" y="222" font-family="monospace" font-size="15" fill="#e6e9f0" text-anchor="middle">start</text></g><g transform="translate(335 20)"><circle cx="100" cy="100" r="96" fill="#1d2450" stroke="#d9c9a3" stroke-opacity="0.6" stroke-width="2"/><g transform="translate(100 100) rotate(300)"><rect x="-3" y="-48" width="6" height="48" rx="3" fill="#f4ead2" fill-opacity="0.45"/><g transform="translate(0 -60)"><rect x="-21" y="-21" width="42" height="42" fill="#6db7ff" fill-opacity="0.28" stroke="#9fd0ff" stroke-width="1.2"/><path d="M3 -8 A8.5 8.5 0 1 0 3 8 A7 7 0 0 1 3 -8 Z" fill="#ffe08a"/><path d="M0 -24 V-36 M-4 -31 L0 -37 L4 -31" fill="none" stroke="#ff8a8a" stroke-width="2.5"/></g></g><text x="100" y="222" font-family="monospace" font-size="15" fill="#e6e9f0" text-anchor="middle">translate(0 -60)</text></g><path d="M298 120 h18 m-7 -7 l7 7 l-7 7" fill="none" stroke="#ffd257" stroke-width="3"/><g transform="translate(625 20)"><circle cx="100" cy="100" r="96" fill="#1d2450" stroke="#d9c9a3" stroke-opacity="0.6" stroke-width="2"/><g transform="translate(100 100) rotate(300)"><rect x="-3" y="-48" width="6" height="48" rx="3" fill="#f4ead2" fill-opacity="0.45"/><g transform="translate(0 -60) rotate(-300)"><rect x="-21" y="-21" width="42" height="42" fill="#6db7ff" fill-opacity="0.28" stroke="#9fd0ff" stroke-width="1.2"/><path d="M3 -8 A8.5 8.5 0 1 0 3 8 A7 7 0 0 1 3 -8 Z" fill="#ffe08a"/><path d="M0 -24 V-36 M-4 -31 L0 -37 L4 -31" fill="none" stroke="#ff8a8a" stroke-width="2.5"/></g></g><text x="100" y="222" font-family="monospace" font-size="15" fill="#e6e9f0" text-anchor="middle">then rotate(-300)</text></g><path d="M588 120 h18 m-7 -7 l7 7 l-7 7" fill="none" stroke="#ffd257" stroke-width="3"/><g transform="translate(45 275)"><circle cx="100" cy="100" r="96" fill="#1d2450" stroke="#d9c9a3" stroke-opacity="0.6" stroke-width="2"/><g transform="translate(100 100) rotate(300)"><rect x="-3" y="-48" width="6" height="48" rx="3" fill="#f4ead2" fill-opacity="0.45"/><g transform=""><rect x="-21" y="-21" width="42" height="42" fill="#6db7ff" fill-opacity="0.28" stroke="#9fd0ff" stroke-width="1.2"/><path d="M3 -8 A8.5 8.5 0 1 0 3 8 A7 7 0 0 1 3 -8 Z" fill="#ffe08a"/><path d="M0 -24 V-36 M-4 -31 L0 -37 L4 -31" fill="none" stroke="#ff8a8a" stroke-width="2.5"/></g></g><text x="100" y="222" font-family="monospace" font-size="15" fill="#e6e9f0" text-anchor="middle">start</text></g><g transform="translate(335 275)"><circle cx="100" cy="100" r="96" fill="#1d2450" stroke="#d9c9a3" stroke-opacity="0.6" stroke-width="2"/><g transform="translate(100 100) rotate(300)"><rect x="-3" y="-48" width="6" height="48" rx="3" fill="#f4ead2" fill-opacity="0.45"/><g transform="rotate(-300)"><rect x="-21" y="-21" width="42" height="42" fill="#6db7ff" fill-opacity="0.28" stroke="#9fd0ff" stroke-width="1.2"/><path d="M3 -8 A8.5 8.5 0 1 0 3 8 A7 7 0 0 1 3 -8 Z" fill="#ffe08a"/><path d="M0 -24 V-36 M-4 -31 L0 -37 L4 -31" fill="none" stroke="#ff8a8a" stroke-width="2.5"/></g></g><text x="100" y="222" font-family="monospace" font-size="15" fill="#e6e9f0" text-anchor="middle">rotate(-300)</text></g><path d="M298 375 h18 m-7 -7 l7 7 l-7 7" fill="none" stroke="#ffd257" stroke-width="3"/><g transform="translate(625 275)"><circle cx="100" cy="100" r="96" fill="#1d2450" stroke="#d9c9a3" stroke-opacity="0.6" stroke-width="2"/><g transform="translate(100 100) rotate(300)"><rect x="-3" y="-48" width="6" height="48" rx="3" fill="#f4ead2" fill-opacity="0.45"/><g transform="rotate(-300) translate(0 -60)"><rect x="-21" y="-21" width="42" height="42" fill="#6db7ff" fill-opacity="0.28" stroke="#9fd0ff" stroke-width="1.2"/><path d="M3 -8 A8.5 8.5 0 1 0 3 8 A7 7 0 0 1 3 -8 Z" fill="#ffe08a"/><path d="M0 -24 V-36 M-4 -31 L0 -37 L4 -31" fill="none" stroke="#ff8a8a" stroke-width="2.5"/></g></g><text x="100" y="222" font-family="monospace" font-size="15" fill="#e6e9f0" text-anchor="middle">then translate(0 -60)</text></g><path d="M588 375 h18 m-7 -7 l7 7 l-7 7" fill="none" stroke="#ffd257" stroke-width="3"/></svg>' }] }
+crop = ".ord"
+window = [20, 20, 900, 580]
+
+[[picture]]
+name = "start"
+allows = "reaches past its window's content"
+step = 0
+stage = { class = "page", children = [{ svg = """
+<svg class="clock" viewBox="0 0 200 200">
+  <defs>
+    <radialGradient id="night">
+      <stop offset="0" stop-color="#2d3a78"/>
+      <stop offset="1" stop-color="#121738"/>
+    </radialGradient>
+  </defs>
+
+    <circle cx="100" cy="100" r="96" fill="url(#night)" stroke="#d9c9a3" stroke-width="3"/>
+  <g fill="white">
+    <circle cx="48" cy="46" r="1"/>
+    <circle cx="70" cy="28" r="0.7"/>
+    <circle cx="150" cy="40" r="1"/>
+    <circle cx="160" cy="66" r="0.7"/>
+    <circle cx="36" cy="92" r="0.7"/>
+    <circle cx="166" cy="118" r="1"/>
+    <circle cx="142" cy="158" r="0.7"/>
+    <circle cx="52" cy="142" r="1"/>
+    <circle cx="84" cy="166" r="0.7"/>
+    <circle cx="112" cy="150" r="0.7"/>
+    <circle cx="74" cy="74" r="0.7"/>
+    <circle cx="128" cy="82" r="0.7"/>
+  </g>
+
+    <rect id="hour" x="97" y="52" width="6" height="48" rx="3" fill="#f4ead2"/>
+</svg>
+""" }] }
+
+[[picture]]
+name = "step-1"
+allows = "reaches past its window's content"
+step = 1
+stage = { class = "page", children = [{ svg = """
+<svg class="clock" viewBox="0 0 200 200">
+  <defs>
+    <radialGradient id="night">
+      <stop offset="0" stop-color="#2d3a78"/>
+      <stop offset="1" stop-color="#121738"/>
+    </radialGradient>
+  </defs>
+
+    <circle cx="100" cy="100" r="96" fill="url(#night)" stroke="#d9c9a3" stroke-width="3"/>
+  <g fill="white">
+    <circle cx="48" cy="46" r="1"/>
+    <circle cx="70" cy="28" r="0.7"/>
+    <circle cx="150" cy="40" r="1"/>
+    <circle cx="160" cy="66" r="0.7"/>
+    <circle cx="36" cy="92" r="0.7"/>
+    <circle cx="166" cy="118" r="1"/>
+    <circle cx="142" cy="158" r="0.7"/>
+    <circle cx="52" cy="142" r="1"/>
+    <circle cx="84" cy="166" r="0.7"/>
+    <circle cx="112" cy="150" r="0.7"/>
+    <circle cx="74" cy="74" r="0.7"/>
+    <circle cx="128" cy="82" r="0.7"/>
+  </g>
+
+    <rect id="hour" x="97" y="52" width="6" height="48" rx="3" fill="#f4ead2" transform="rotate(30)"/>
+</svg>
+""" }] }
+
+[[picture]]
+name = "step-3"
+allows = "reaches past its window's content"
+step = 3
+stage = { class = "page", children = [{ svg = """
+<svg class="clock" viewBox="0 0 200 200">
+  <defs>
+    <radialGradient id="night">
+      <stop offset="0" stop-color="#2d3a78"/>
+      <stop offset="1" stop-color="#121738"/>
+    </radialGradient>
+  </defs>
+
+    <circle cx="100" cy="100" r="96" fill="url(#night)" stroke="#d9c9a3" stroke-width="3"/>
+  <g fill="white">
+    <circle cx="48" cy="46" r="1"/>
+    <circle cx="70" cy="28" r="0.7"/>
+    <circle cx="150" cy="40" r="1"/>
+    <circle cx="160" cy="66" r="0.7"/>
+    <circle cx="36" cy="92" r="0.7"/>
+    <circle cx="166" cy="118" r="1"/>
+    <circle cx="142" cy="158" r="0.7"/>
+    <circle cx="52" cy="142" r="1"/>
+    <circle cx="84" cy="166" r="0.7"/>
+    <circle cx="112" cy="150" r="0.7"/>
+    <circle cx="74" cy="74" r="0.7"/>
+    <circle cx="128" cy="82" r="0.7"/>
+  </g>
+
+    <g transform="translate(100 100)">
+    <rect id="hour" x="-3" y="-48" width="6" height="48" rx="3" fill="#f4ead2" transform="rotate(300)"/>
+    <rect id="minute" x="-2" y="-72" width="4" height="72" rx="2" fill="#f4ead2" transform="rotate(60)"/>
+    <circle r="5" fill="#f4ead2"/>
+  </g>
+</svg>
+""" }] }
+
+[[picture]]
+name = "step-4"
+allows = "reaches past its window's content"
+step = 4
+stage = { class = "page", children = [{ svg = """
+<svg class="clock" viewBox="0 0 200 200">
+  <defs>
+    <radialGradient id="night">
+      <stop offset="0" stop-color="#2d3a78"/>
+      <stop offset="1" stop-color="#121738"/>
+    </radialGradient>
+  </defs>
+
+    <circle cx="100" cy="100" r="96" fill="url(#night)" stroke="#d9c9a3" stroke-width="3"/>
+  <g fill="white">
+    <circle cx="48" cy="46" r="1"/>
+    <circle cx="70" cy="28" r="0.7"/>
+    <circle cx="150" cy="40" r="1"/>
+    <circle cx="160" cy="66" r="0.7"/>
+    <circle cx="36" cy="92" r="0.7"/>
+    <circle cx="166" cy="118" r="1"/>
+    <circle cx="142" cy="158" r="0.7"/>
+    <circle cx="52" cy="142" r="1"/>
+    <circle cx="84" cy="166" r="0.7"/>
+    <circle cx="112" cy="150" r="0.7"/>
+    <circle cx="74" cy="74" r="0.7"/>
+    <circle cx="128" cy="82" r="0.7"/>
+  </g>
+
+    <g transform="translate(100 100)">
+    <g id="hour" transform="rotate(300)">
+      <rect x="-3" y="-48" width="6" height="48" rx="3" fill="#f4ead2"/>
+      <g id="moon" transform="translate(0 -60)">
+        <path d="M3 -8 A8.5 8.5 0 1 0 3 8 A7 7 0 0 1 3 -8 Z" fill="#ffe08a"/>
+      </g>
+    </g>
+    <rect id="minute" x="-2" y="-72" width="4" height="72" rx="2" fill="#f4ead2" transform="rotate(60)"/>
+    <circle r="5" fill="#f4ead2"/>
+  </g>
+</svg>
+""" }] }
+
+[[picture]]
+name = "step-5"
+allows = "reaches past its window's content"
+step = 5
+stage = { class = "page", children = [{ svg = """
+<svg class="clock" viewBox="0 0 200 200">
+  <defs>
+    <radialGradient id="night">
+      <stop offset="0" stop-color="#2d3a78"/>
+      <stop offset="1" stop-color="#121738"/>
+    </radialGradient>
+  </defs>
+
+    <circle cx="100" cy="100" r="96" fill="url(#night)" stroke="#d9c9a3" stroke-width="3"/>
+  <g fill="white">
+    <circle cx="48" cy="46" r="1"/>
+    <circle cx="70" cy="28" r="0.7"/>
+    <circle cx="150" cy="40" r="1"/>
+    <circle cx="160" cy="66" r="0.7"/>
+    <circle cx="36" cy="92" r="0.7"/>
+    <circle cx="166" cy="118" r="1"/>
+    <circle cx="142" cy="158" r="0.7"/>
+    <circle cx="52" cy="142" r="1"/>
+    <circle cx="84" cy="166" r="0.7"/>
+    <circle cx="112" cy="150" r="0.7"/>
+    <circle cx="74" cy="74" r="0.7"/>
+    <circle cx="128" cy="82" r="0.7"/>
+  </g>
+
+    <g transform="translate(100 100)">
+    <g id="hour" transform="rotate(300)">
+      <rect x="-3" y="-48" width="6" height="48" rx="3" fill="#f4ead2"/>
+      <g id="moon" transform="translate(0 -60) rotate(-300)">
+        <path d="M3 -8 A8.5 8.5 0 1 0 3 8 A7 7 0 0 1 3 -8 Z" fill="#ffe08a"/>
+      </g>
+    </g>
+    <rect id="minute" x="-2" y="-72" width="4" height="72" rx="2" fill="#f4ead2" transform="rotate(60)"/>
+    <circle r="5" fill="#f4ead2"/>
+  </g>
+</svg>
+""" }] }
+
+[[picture]]
+name = "step-6"
+allows = "reaches past its window's content"
+step = 6
+stage = { class = "page", children = [{ svg = """
+<svg class="clock" viewBox="0 0 200 200">
+  <defs>
+    <radialGradient id="night">
+      <stop offset="0" stop-color="#2d3a78"/>
+      <stop offset="1" stop-color="#121738"/>
+    </radialGradient>
+  </defs>
+
+    <circle cx="100" cy="100" r="96" fill="url(#night)" stroke="#d9c9a3" stroke-width="3"/>
+  <g fill="white">
+    <circle cx="48" cy="46" r="1"/>
+    <circle cx="70" cy="28" r="0.7"/>
+    <circle cx="150" cy="40" r="1"/>
+    <circle cx="160" cy="66" r="0.7"/>
+    <circle cx="36" cy="92" r="0.7"/>
+    <circle cx="166" cy="118" r="1"/>
+    <circle cx="142" cy="158" r="0.7"/>
+    <circle cx="52" cy="142" r="1"/>
+    <circle cx="84" cy="166" r="0.7"/>
+    <circle cx="112" cy="150" r="0.7"/>
+    <circle cx="74" cy="74" r="0.7"/>
+    <circle cx="128" cy="82" r="0.7"/>
+  </g>
+
+    <g transform="translate(100 100)">
+    <g id="hour" transform="rotate(300)">
+      <rect x="-3" y="-48" width="6" height="48" rx="3" fill="#f4ead2"/>
+      <g id="moon" transform="rotate(-300) translate(0 -60)">
+        <path d="M3 -8 A8.5 8.5 0 1 0 3 8 A7 7 0 0 1 3 -8 Z" fill="#ffe08a"/>
+      </g>
+    </g>
+    <rect id="minute" x="-2" y="-72" width="4" height="72" rx="2" fill="#f4ead2" transform="rotate(60)"/>
+    <circle r="5" fill="#f4ead2"/>
+  </g>
+</svg>
+""" }] }
+
+[[picture]]
+name = "step-7"
+allows = "reaches past its window's content"
+step = 7
+rules = "#second, #hour, #minute, #moon path { animation: none; }"
+stage = { class = "page", children = [{ svg = """
+<svg class="clock" viewBox="0 0 200 200">
+  <defs>
+    <radialGradient id="night">
+      <stop offset="0" stop-color="#2d3a78"/>
+      <stop offset="1" stop-color="#121738"/>
+    </radialGradient>
+  </defs>
+
+    <circle cx="100" cy="100" r="96" fill="url(#night)" stroke="#d9c9a3" stroke-width="3"/>
+  <g fill="white">
+    <circle cx="48" cy="46" r="1"/>
+    <circle cx="70" cy="28" r="0.7"/>
+    <circle cx="150" cy="40" r="1"/>
+    <circle cx="160" cy="66" r="0.7"/>
+    <circle cx="36" cy="92" r="0.7"/>
+    <circle cx="166" cy="118" r="1"/>
+    <circle cx="142" cy="158" r="0.7"/>
+    <circle cx="52" cy="142" r="1"/>
+    <circle cx="84" cy="166" r="0.7"/>
+    <circle cx="112" cy="150" r="0.7"/>
+    <circle cx="74" cy="74" r="0.7"/>
+    <circle cx="128" cy="82" r="0.7"/>
+  </g>
+
+    <g transform="translate(100 100)">
+    <g id="hour" transform="rotate(300)">
+      <rect x="-3" y="-48" width="6" height="48" rx="3" fill="#f4ead2"/>
+      <g id="moon" transform="translate(0 -60) rotate(-300)">
+        <path d="M3 -8 A8.5 8.5 0 1 0 3 8 A7 7 0 0 1 3 -8 Z" fill="#ffe08a"/>
+      </g>
+    </g>
+    <rect id="minute" x="-2" y="-72" width="4" height="72" rx="2" fill="#f4ead2" transform="rotate(60)"/>
+    <rect id="second" transform="rotate(210)" x="-1" y="-80" width="2" height="96" rx="1" fill="#ffb02e"/>
+    <circle r="5" fill="#f4ead2"/>
+  </g>
+</svg>
+""" }] }
+
+[[picture]]
+name = "step-8"
+allows = "reaches past its window's content"
+step = 8
+rules = "#second, #hour, #minute, #moon path { animation: none; }"
+stage = { class = "page", children = [{ svg = """
+<svg class="clock" viewBox="0 0 200 200">
+  <defs>
+    <radialGradient id="night">
+      <stop offset="0" stop-color="#2d3a78"/>
+      <stop offset="1" stop-color="#121738"/>
+    </radialGradient>
+  </defs>
+
+    <circle cx="100" cy="100" r="96" fill="url(#night)" stroke="#d9c9a3" stroke-width="3"/>
+  <g fill="white">
+    <circle cx="48" cy="46" r="1"/>
+    <circle cx="70" cy="28" r="0.7"/>
+    <circle cx="150" cy="40" r="1"/>
+    <circle cx="160" cy="66" r="0.7"/>
+    <circle cx="36" cy="92" r="0.7"/>
+    <circle cx="166" cy="118" r="1"/>
+    <circle cx="142" cy="158" r="0.7"/>
+    <circle cx="52" cy="142" r="1"/>
+    <circle cx="84" cy="166" r="0.7"/>
+    <circle cx="112" cy="150" r="0.7"/>
+    <circle cx="74" cy="74" r="0.7"/>
+    <circle cx="128" cy="82" r="0.7"/>
+  </g>
+
+    <g id="marks" transform="translate(100 100)"><rect class="mark" x="-1.5" y="-90" width="3" height="9" transform="rotate(0)"/><rect class="mark" x="-1.5" y="-90" width="3" height="9" transform="rotate(30)"/><rect class="mark" x="-1.5" y="-90" width="3" height="9" transform="rotate(60)"/><rect class="mark" x="-1.5" y="-90" width="3" height="9" transform="rotate(90)"/><rect class="mark" x="-1.5" y="-90" width="3" height="9" transform="rotate(120)"/><rect class="mark" x="-1.5" y="-90" width="3" height="9" transform="rotate(150)"/><rect class="mark" x="-1.5" y="-90" width="3" height="9" transform="rotate(180)"/><rect class="mark" x="-1.5" y="-90" width="3" height="9" transform="rotate(210)"/><rect class="mark" x="-1.5" y="-90" width="3" height="9" transform="rotate(240)"/><rect class="mark" x="-1.5" y="-90" width="3" height="9" transform="rotate(270)"/><rect class="mark" x="-1.5" y="-90" width="3" height="9" transform="rotate(300)"/><rect class="mark" x="-1.5" y="-90" width="3" height="9" transform="rotate(330)"/></g>
+
+    <g transform="translate(100 100)">
+    <g id="hour" transform="rotate(300)">
+      <rect x="-3" y="-48" width="6" height="48" rx="3" fill="#f4ead2"/>
+      <g id="moon" transform="translate(0 -60) rotate(-300)">
+        <path d="M3 -8 A8.5 8.5 0 1 0 3 8 A7 7 0 0 1 3 -8 Z" fill="#ffe08a"/>
+      </g>
+    </g>
+    <rect id="minute" x="-2" y="-72" width="4" height="72" rx="2" fill="#f4ead2" transform="rotate(60)"/>
+    <rect id="second" transform="rotate(210)" x="-1" y="-80" width="2" height="96" rx="1" fill="#ffb02e"/>
+    <circle r="5" fill="#f4ead2"/>
+  </g>
+</svg>
+""" }] }
+
+[[picture]]
+name = "step-9"
+allows = "reaches past its window's content"
+step = 9
+rules = "#second, #hour, #minute, #moon path { animation: none; }"
+stage = { class = "page", children = [{ svg = """
+<svg class="clock" viewBox="0 0 200 200">
+  <defs>
+    <radialGradient id="night">
+      <stop offset="0" stop-color="#2d3a78"/>
+      <stop offset="1" stop-color="#121738"/>
+    </radialGradient>
+  </defs>
+
+    <circle cx="100" cy="100" r="96" fill="url(#night)" stroke="#d9c9a3" stroke-width="3"/>
+  <g fill="white">
+    <circle cx="48" cy="46" r="1"/>
+    <circle cx="70" cy="28" r="0.7"/>
+    <circle cx="150" cy="40" r="1"/>
+    <circle cx="160" cy="66" r="0.7"/>
+    <circle cx="36" cy="92" r="0.7"/>
+    <circle cx="166" cy="118" r="1"/>
+    <circle cx="142" cy="158" r="0.7"/>
+    <circle cx="52" cy="142" r="1"/>
+    <circle cx="84" cy="166" r="0.7"/>
+    <circle cx="112" cy="150" r="0.7"/>
+    <circle cx="74" cy="74" r="0.7"/>
+    <circle cx="128" cy="82" r="0.7"/>
+  </g>
+
+    <g id="marks" transform="translate(100 100)"><rect class="mark" x="-1.5" y="-90" width="3" height="9" transform="rotate(0)"/><rect class="mark" x="-1.5" y="-90" width="3" height="9" transform="rotate(30)"/><rect class="mark" x="-1.5" y="-90" width="3" height="9" transform="rotate(60)"/><rect class="mark" x="-1.5" y="-90" width="3" height="9" transform="rotate(90)"/><rect class="mark" x="-1.5" y="-90" width="3" height="9" transform="rotate(120)"/><rect class="mark" x="-1.5" y="-90" width="3" height="9" transform="rotate(150)"/><rect class="mark" x="-1.5" y="-90" width="3" height="9" transform="rotate(180)"/><rect class="mark" x="-1.5" y="-90" width="3" height="9" transform="rotate(210)"/><rect class="mark" x="-1.5" y="-90" width="3" height="9" transform="rotate(240)"/><rect class="mark" x="-1.5" y="-90" width="3" height="9" transform="rotate(270)"/><rect class="mark" x="-1.5" y="-90" width="3" height="9" transform="rotate(300)"/><rect class="mark" x="-1.5" y="-90" width="3" height="9" transform="rotate(330)"/></g>
+
+    <g transform="translate(100 100)">
+    <g id="hour" transform="rotate(107.5)">
+      <rect x="-3" y="-48" width="6" height="48" rx="3" fill="#f4ead2"/>
+      <g id="moon" transform="translate(0 -60) rotate(-107.5)">
+        <path d="M3 -8 A8.5 8.5 0 1 0 3 8 A7 7 0 0 1 3 -8 Z" fill="#ffe08a"/>
+      </g>
+    </g>
+    <rect id="minute" x="-2" y="-72" width="4" height="72" rx="2" fill="#f4ead2" transform="rotate(210)"/>
+    <rect id="second" transform="rotate(135)" x="-1" y="-80" width="2" height="96" rx="1" fill="#ffb02e"/>
+    <circle r="5" fill="#f4ead2"/>
+  </g>
+</svg>
+""" }] }
+
+[[picture]]
+name = "answer"
+allows = "reaches past its window's content"
+step = 9
+rules = "#second, #hour, #minute, #moon path { animation: none; }"
+stage = { class = "page", children = [{ svg = """
+<svg class="clock" viewBox="0 0 200 200">
+  <defs>
+    <radialGradient id="night">
+      <stop offset="0" stop-color="#2d3a78"/>
+      <stop offset="1" stop-color="#121738"/>
+    </radialGradient>
+  </defs>
+
+    <circle cx="100" cy="100" r="96" fill="url(#night)" stroke="#d9c9a3" stroke-width="3"/>
+  <g fill="white">
+    <circle cx="48" cy="46" r="1"/>
+    <circle cx="70" cy="28" r="0.7"/>
+    <circle cx="150" cy="40" r="1"/>
+    <circle cx="160" cy="66" r="0.7"/>
+    <circle cx="36" cy="92" r="0.7"/>
+    <circle cx="166" cy="118" r="1"/>
+    <circle cx="142" cy="158" r="0.7"/>
+    <circle cx="52" cy="142" r="1"/>
+    <circle cx="84" cy="166" r="0.7"/>
+    <circle cx="112" cy="150" r="0.7"/>
+    <circle cx="74" cy="74" r="0.7"/>
+    <circle cx="128" cy="82" r="0.7"/>
+  </g>
+
+    <g id="marks" transform="translate(100 100)"><rect class="mark" x="-0.5" y="-90" width="1" height="4" transform="rotate(6)"/><rect class="mark" x="-0.5" y="-90" width="1" height="4" transform="rotate(12)"/><rect class="mark" x="-0.5" y="-90" width="1" height="4" transform="rotate(18)"/><rect class="mark" x="-0.5" y="-90" width="1" height="4" transform="rotate(24)"/><rect class="mark" x="-0.5" y="-90" width="1" height="4" transform="rotate(36)"/><rect class="mark" x="-0.5" y="-90" width="1" height="4" transform="rotate(42)"/><rect class="mark" x="-0.5" y="-90" width="1" height="4" transform="rotate(48)"/><rect class="mark" x="-0.5" y="-90" width="1" height="4" transform="rotate(54)"/><rect class="mark" x="-0.5" y="-90" width="1" height="4" transform="rotate(66)"/><rect class="mark" x="-0.5" y="-90" width="1" height="4" transform="rotate(72)"/><rect class="mark" x="-0.5" y="-90" width="1" height="4" transform="rotate(78)"/><rect class="mark" x="-0.5" y="-90" width="1" height="4" transform="rotate(84)"/><rect class="mark" x="-0.5" y="-90" width="1" height="4" transform="rotate(96)"/><rect class="mark" x="-0.5" y="-90" width="1" height="4" transform="rotate(102)"/><rect class="mark" x="-0.5" y="-90" width="1" height="4" transform="rotate(108)"/><rect class="mark" x="-0.5" y="-90" width="1" height="4" transform="rotate(114)"/><rect class="mark" x="-0.5" y="-90" width="1" height="4" transform="rotate(126)"/><rect class="mark" x="-0.5" y="-90" width="1" height="4" transform="rotate(132)"/><rect class="mark" x="-0.5" y="-90" width="1" height="4" transform="rotate(138)"/><rect class="mark" x="-0.5" y="-90" width="1" height="4" transform="rotate(144)"/><rect class="mark" x="-0.5" y="-90" width="1" height="4" transform="rotate(156)"/><rect class="mark" x="-0.5" y="-90" width="1" height="4" transform="rotate(162)"/><rect class="mark" x="-0.5" y="-90" width="1" height="4" transform="rotate(168)"/><rect class="mark" x="-0.5" y="-90" width="1" height="4" transform="rotate(174)"/><rect class="mark" x="-0.5" y="-90" width="1" height="4" transform="rotate(186)"/><rect class="mark" x="-0.5" y="-90" width="1" height="4" transform="rotate(192)"/><rect class="mark" x="-0.5" y="-90" width="1" height="4" transform="rotate(198)"/><rect class="mark" x="-0.5" y="-90" width="1" height="4" transform="rotate(204)"/><rect class="mark" x="-0.5" y="-90" width="1" height="4" transform="rotate(216)"/><rect class="mark" x="-0.5" y="-90" width="1" height="4" transform="rotate(222)"/><rect class="mark" x="-0.5" y="-90" width="1" height="4" transform="rotate(228)"/><rect class="mark" x="-0.5" y="-90" width="1" height="4" transform="rotate(234)"/><rect class="mark" x="-0.5" y="-90" width="1" height="4" transform="rotate(246)"/><rect class="mark" x="-0.5" y="-90" width="1" height="4" transform="rotate(252)"/><rect class="mark" x="-0.5" y="-90" width="1" height="4" transform="rotate(258)"/><rect class="mark" x="-0.5" y="-90" width="1" height="4" transform="rotate(264)"/><rect class="mark" x="-0.5" y="-90" width="1" height="4" transform="rotate(276)"/><rect class="mark" x="-0.5" y="-90" width="1" height="4" transform="rotate(282)"/><rect class="mark" x="-0.5" y="-90" width="1" height="4" transform="rotate(288)"/><rect class="mark" x="-0.5" y="-90" width="1" height="4" transform="rotate(294)"/><rect class="mark" x="-0.5" y="-90" width="1" height="4" transform="rotate(306)"/><rect class="mark" x="-0.5" y="-90" width="1" height="4" transform="rotate(312)"/><rect class="mark" x="-0.5" y="-90" width="1" height="4" transform="rotate(318)"/><rect class="mark" x="-0.5" y="-90" width="1" height="4" transform="rotate(324)"/><rect class="mark" x="-0.5" y="-90" width="1" height="4" transform="rotate(336)"/><rect class="mark" x="-0.5" y="-90" width="1" height="4" transform="rotate(342)"/><rect class="mark" x="-0.5" y="-90" width="1" height="4" transform="rotate(348)"/><rect class="mark" x="-0.5" y="-90" width="1" height="4" transform="rotate(354)"/><rect class="mark" x="-1.5" y="-90" width="3" height="9" transform="rotate(0)"/><rect class="mark" x="-1.5" y="-90" width="3" height="9" transform="rotate(30)"/><rect class="mark" x="-1.5" y="-90" width="3" height="9" transform="rotate(60)"/><rect class="mark" x="-1.5" y="-90" width="3" height="9" transform="rotate(90)"/><rect class="mark" x="-1.5" y="-90" width="3" height="9" transform="rotate(120)"/><rect class="mark" x="-1.5" y="-90" width="3" height="9" transform="rotate(150)"/><rect class="mark" x="-1.5" y="-90" width="3" height="9" transform="rotate(180)"/><rect class="mark" x="-1.5" y="-90" width="3" height="9" transform="rotate(210)"/><rect class="mark" x="-1.5" y="-90" width="3" height="9" transform="rotate(240)"/><rect class="mark" x="-1.5" y="-90" width="3" height="9" transform="rotate(270)"/><rect class="mark" x="-1.5" y="-90" width="3" height="9" transform="rotate(300)"/><rect class="mark" x="-1.5" y="-90" width="3" height="9" transform="rotate(330)"/></g>
+
+    <g transform="translate(100 100)">
+    <g id="hour" transform="rotate(107.5)">
+      <rect x="-3" y="-48" width="6" height="48" rx="3" fill="#f4ead2"/>
+      <g id="moon" transform="translate(0 -60) rotate(-107.5)">
+        <path d="M3 -8 A8.5 8.5 0 1 0 3 8 A7 7 0 0 1 3 -8 Z" fill="#ffe08a"/>
+      </g>
+    </g>
+    <rect id="minute" x="-2" y="-72" width="4" height="72" rx="2" fill="#f4ead2" transform="rotate(210)"/>
+    <rect id="second" transform="rotate(135)" x="-1" y="-80" width="2" height="96" rx="1" fill="#ffb02e"/>
+    <circle r="5" fill="#f4ead2"/>
+  </g>
+</svg>
+""" }] }
+
+[[picture]]
+name = "space"
+allows = "reaches past its window's content"
+moving = true
+css = ".space { width: 600px; height: 400px; background: #0d1024; } .year { animation: round 8s linear infinite; } .month { animation: round 2s linear infinite; } @keyframes round { to { rotate: 360deg; } } "
+stage = { children = [{ svg = """
+<svg class="space" viewBox="0 0 240 160">
+  <g transform="translate(120 80)">
+    <circle r="17" fill="#ffb02e"/>
+    <g class="year">
+      <g transform="translate(58 0)">
+        <circle r="9" fill="#4d9de0"/>
+        <g class="month">
+          <circle cx="17" r="3.5" fill="#e6e9f0"/>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>
+""" }] }
+crop = ".space"
+window = [20, 20, 640, 460]
+scale = 1.6
+lossy = 86
+clip = { seconds = 8.0, fps = 30, start = [], later = [] }
