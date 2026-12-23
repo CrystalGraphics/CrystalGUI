@@ -11,7 +11,7 @@ kind: lesson
 
 A button is a rectangle. That's fine for *Save*. But what if somebody should choose a country, or a seat in a theatre, or which arm the armour goes on? None of those are rectangles.
 
-Every shape in a drawing can be a button, whatever its outline. Here's your island from [Lesson 4](04-viewbox.md), and now you can go there:
+Every shape in a drawing can be a button, whatever its outline. Here's your island from [Lesson 4, viewBox: fit a drawing into any space](04-viewbox.md), and now you can go there:
 
 <p><img src="../../../images/svg/core/07-clicks-and-pointing/finished.webp" alt="A clip of a map of an island. The pointer crosses the lands, and each one gets lighter. It clicks the Copper Hills, the map glides in until they fill the window, and the words under it say The Copper Hills. Bring a coat, and a pickaxe. Then Whole map is pressed, and the map glides back out" width="640"></p>
 
@@ -271,6 +271,8 @@ It needs `import com.crystalgui.widget.control.Button;`, and a place:
     top: 16px;
 }
 ```
+
+`position: absolute` lets it lie on top of the map, `16px` from the left and the top.
 
 **You should see:** the map glides in when you click a land, and out again when you press *Whole map*.
 

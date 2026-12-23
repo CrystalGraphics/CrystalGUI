@@ -110,7 +110,7 @@ Replace the hand with this:
 
 <p><img src="../../../images/svg/core/08-groups-and-transforms/pinned.webp" alt="Two pictures of the clock's square. In the first, the corner of the see-through paper, with its red pin, has moved to the middle of the clock, and the hand goes straight up from the pin. In the second, the paper has turned round the pin, and the hand leans, with its end still in the middle" width="860"></p>
 
-It's fine that the hand is off the edge of its paper. There's no edge, really. You can draw as far as you like in every direction.
+The second picture is what we'll do next, and you can see that the hand stays put. It's fine that it's off the edge of its paper. There's no edge, really. You can draw as far as you like in every direction.
 
 **You should see:** the hand back in the middle, at twelve.
 
@@ -141,7 +141,8 @@ Add it to the hand. Then give the clock a longer, thinner hand for the minutes, 
   </g>
 ```
 
-There are 60 minutes in a turn, so each one is `360 ÷ 60`, which is `6` degrees. Ten minutes is `60`.
+- **The minute hand's angle:** there are 60 minutes in a turn, so each one is `360 ÷ 60`, which is `6` degrees. Ten minutes is `60`.
+- **The cap has no `cx` or `cy`.** Without them, a circle's middle is at `0 0`, and that's where the pin is.
 
 **You should see:** ten past ten.
 
@@ -188,7 +189,7 @@ You haven't told the moon where ten o'clock is. *Up* means up **on its own paper
 
 ### 5. Stand the moon up
 
-Look at the moon at `180`, though, and it's upside down. It's stuck to the hand, so it leans as the hand leans. It'd be nicer if it stayed upright, like the seats on a big wheel.
+When you tried `180`, the moon was upside down. It's stuck to the hand, so it leans as the hand leans. It'd be nicer if it stayed upright, like the seats on a big wheel.
 
 **Turns add up.** The hand's group turns by 300, and anything you add to the moon comes on top of that. So how far should the moon turn, to end up at 0?
 
@@ -288,7 +289,7 @@ Then, at the end of the constructor in `ClockPage.java`:
         }
 ```
 
-- **The mark** is drawn round the middle, like the hands. It starts 90 up, and it's 9 long.
+- **`SvgShape.rect(…)`** takes the numbers in the same order as the drawing: `x`, `y`, `width` and `height`. So a mark starts 90 up, and it's 9 long. (Java wants an `f` after a number like `-1.5`.)
 - **`mark.turn(30 * hour)`** is `rotate(…)`, from Java. For hour 0 it's `0`, for hour 1 it's `30`, and so on.
 - **`clock.append("marks", mark)`** puts it in the group with that `id`, so the group's `translate` works for all of them.
 
@@ -318,6 +319,9 @@ All that's missing is the truth. Java knows what time it is, so let it set the h
 | `<g id="moon" transform="translate(0 -60) rotate(-300)">` | `<g id="moon" transform="translate(0 -60)">` |
 | `<rect id="minute" … transform="rotate(60)"/>` | the same, without its `transform` |
 
+Your twelve marks disappear when you save it. The file is read again, and they were never in it. They'll be back when the game starts again, and
+[Lesson 6, Change a drawing while it's on the screen](06-change-a-drawing.md#when-you-save-the-drawing) has a line that saves you the restart.
+
 Now add this method under the constructor, and call it with `setTime();`, as the constructor's last line:
 
 ```java
@@ -337,6 +341,7 @@ Now add this method under the constructor, and call it with `setTime();`, as the
 
 - **`LocalTime.now()`** is the time on your computer. It needs `import java.time.LocalTime;`.
 - **`minutes`** has the seconds in it as well, and `hours` has the minutes. At half past ten, the hour hand should be *between* ten and eleven.
+- **`clock.find(…)`** is like `shape(…)`, but it finds groups as well.
 - **Then come the four turns,** with the sums you know: 6 for each second and minute, 30 for each hour. The moon goes the other way, so it stands up.
 
 `turn` keeps the `translate` that the moon has in the file, and turns it there.
@@ -407,7 +412,7 @@ A moon goes round a planet, which goes round a sun. You've built that already: s
 }
 ```
 
-Read it from the outside in. The first group puts the pin in the middle. `year` turns everything in it round the sun. The next group is a planet, 58 to the right, and `month` turns the moon round *that*.
+Read it from the outside in. The first group puts the pin in the middle. `year` turns everything in it round the sun. The next group is a planet, 58 to the right, and `month` turns the moon round *that*. It's a whole drawing of its own, so you can try it in [the starter drawing board](00-get-the-drawing-board.md).
 
 ---
 
