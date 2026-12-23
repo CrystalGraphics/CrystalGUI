@@ -249,6 +249,7 @@ On the page, give each picture alt text, and say once how to remake them all:
 | `also = { "wolfquest:tip" = { file = "examples/…/tip.css", change = [["a", "b"]] } }` | another stylesheet for the shot, from a `file` or its own `css`, such as one a class brings with it. A panel can have its own |
 | `also = { "theme/wolfquest:wolf-den" = { … } }` | a theme file instead of a stylesheet, such as a step's version of it. The id after `theme/` is the theme's. Put the finished themes in `[defaults]`, so every shot puts them back |
 | `class = "studio-scoped"`, on a stage element | gives that element's shadow root the sheet `studio:scoped`, as Java gives a widget a scoped stylesheet. Fill it with `also = { "studio:scoped" = { css = "…" } }` |
+| `drawings = { ".drawing" = "step-2.svg" }` | gives an app's `SvgElement` another drawing before anything else happens, as saving its file does. The file is beside the shot list. A panel can have its own |
 | `do = [["point", "#accept"]]` | what happens before the picture is taken. `["theme", ".panel", "mymod:winter-den"]` gives an element a theme, as `setTheme(...)` does in Java |
 | `settle = 5` | how many seconds of animation to skip to the end of. It's 3 unless the shot needs longer. |
 | `moment = 1.0` | a still picture, exactly that many seconds after `start`, such as partway through a transition: `start = [["point", "#accept"]]` |

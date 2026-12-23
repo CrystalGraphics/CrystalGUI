@@ -139,7 +139,7 @@ public final class StudioPlayer {
     /** Where the pointer waits: the screen's own corner, which no window covers. */
     private static final int AWAY = 1;
 
-    private static final List<String> PRESSES = Arrays.asList("press", "release", "click", "type", "key", "keydown", "keyup");
+    private static final List<String> PRESSES = Arrays.asList("press", "release", "click", "type", "key", "keydown", "keyup", "drawing");
     private static final Map<String, Integer> KEYS = Map.ofEntries(Map.entry("enter", CgKeyCodes.KEY_RETURN),
             Map.entry("escape", CgKeyCodes.KEY_ESCAPE), Map.entry("tab", CgKeyCodes.KEY_TAB),
             Map.entry("space", CgKeyCodes.KEY_SPACE), Map.entry("backspace", CgKeyCodes.KEY_BACK),
@@ -1033,6 +1033,8 @@ public final class StudioPlayer {
             case "theme" -> forCard(card, name, () -> card.elements.setTheme(on, action.get(2).getAsString()));
             // As Java does: svg.setCurrentTime(0): ["svgtime", ".loader", 0]
             case "svgtime" -> forCard(card, name, () -> card.elements.setSvgTime(on, action.get(2).getAsFloat()));
+            // As saving the drawing's file does: ["drawing", ".drawing", "<svg ...>...</svg>"]
+            case "drawing" -> forCard(card, name, () -> card.elements.setDrawing(on, action.get(2).getAsString()));
             // As Java does: textField.setEmojiButton(true)
             case "emojibutton" -> forCard(card, name, () -> card.elements.showEmojiButton(on));
             // As Java does: document.startViewTransition(() -> card.addClass("big")), toggling the class.
