@@ -1,0 +1,26 @@
+{
+ "both-ways": {
+  "inputs": "355572fdd6a2997e",
+  "file": "000e129bb4c4697c"
+ },
+ "effects": {
+  "inputs": "db92d8ff99804396",
+  "file": "6c12ee766f8cb4e6"
+ },
+ "lines": {
+  "inputs": "c23fb4485f4dde66",
+  "file": "4cf3dceae94d8f73"
+ },
+ "moves": {
+  "inputs": "4db7f63b41ff3f38",
+  "file": "bfa8a4b7e101de97"
+ },
+ "shapes": {
+  "inputs": "05f643d4303dd95d",
+  "file": "cc0cfdc5dea62c89"
+ },
+ "text": {
+  "inputs": "4f6233da96cf1b25",
+  "file": "bcdb91b4bb6f34de"
+ }
+}
