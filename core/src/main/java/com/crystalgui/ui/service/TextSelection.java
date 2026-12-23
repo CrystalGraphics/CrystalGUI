@@ -38,6 +38,9 @@ import com.crystalgui.ui.event.MouseEvent;
  */
 public final class TextSelection {
 
+    /** How far a press may wander and still be a click. */
+    private static final float STILL_PX = 2f;
+
     private final UIDocument document;
     @Nullable
     private SelectableText anchor, focus;
@@ -76,9 +79,10 @@ public final class TextSelection {
         // A word or the whole, taken by a second or third press, stays until the pointer leaves where it was pressed
         boolean whole = event.getDetail() > 1;
         boolean[] moved = {false};
-        Drag.start(element, x, y, (toX, toY, startX, startY, dx, dy) -> {
+        // Until it has moved a little it's a click, which whatever the text is in may be waiting for
+        Drag.start(element, x, y, CgMouseCodes.LEFT_BUTTON, null, STILL_PX, (toX, toY, startX, startY, dx, dy) -> {
             Box box = element.box();
-            moved[0] |= Math.abs(dx) + Math.abs(dy) > 2f;
+            moved[0] |= Math.abs(dx) + Math.abs(dy) > STILL_PX;
             if (box == null || anchor != on || whole && !moved[0]) return;
             // A drag answers in the source's own space
             Vector2f at = Transform2D.apply(box.localToWorld(), toX, toY);

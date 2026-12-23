@@ -17,6 +17,7 @@ import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.testsupport.UiDocumentTestBase;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.dom.UINode;
+import com.crystalgraphics.svg.element.SvgText;
 import com.crystalgui.ui.input.FocusPolicy;
 import com.crystalgui.widget.control.Button;
 import com.crystalgui.widget.overlay.Tooltip;
@@ -81,6 +82,23 @@ public class SvgInteractionTest extends UiDocumentTestBase {
         press(x, y);
         release(x + 60, y);
         assertEquals(List.of(), heard);
+    }
+
+    @Test
+    public void aClickOnTextIsAClickUntilThePointerHasSelectedSome() {
+        SvgElement svg = load("<g id='pay'><rect width='100' height='50' fill='red'/>"
+                + "<text x='0' y='40' font-size='50' fill='white'>Pay</text></g>");
+        List<String> heard = new ArrayList<>();
+        svg.onClick("pay", () -> heard.add("pay"));
+        float x = svg.box().x() + 8, y = svg.box().y() + 25;
+        assertTrue(svg.shapeAt(8, 25) instanceof SvgText);
+        click(x, y);
+        assertEquals(List.of("pay"), heard);
+
+        press(x, y);
+        move(x + 40, y);
+        release(x + 40, y);
+        assertEquals("that was a selection", 1, heard.size());
     }
 
     @Test
