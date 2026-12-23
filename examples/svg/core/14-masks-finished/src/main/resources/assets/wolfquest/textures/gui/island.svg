@@ -6,8 +6,8 @@
     </radialGradient>
     <mask id="seen">
       <g id="places">
-        <circle cx="70" cy="80" r="34" fill="url(#soft)"/>
-        <circle cx="138" cy="44" r="34" fill="url(#soft)"/>
+        <circle cx="70" cy="80" r="44" fill="url(#soft)"/>
+        <circle cx="130" cy="48" r="44" fill="url(#soft)"/>
       </g>
       <circle cx="149" cy="28" r="9" fill="black"/>
     </mask>

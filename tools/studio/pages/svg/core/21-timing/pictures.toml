@@ -216,10 +216,6 @@ stage = { class = "page", children = [{ kind = "text", class = "words", text = "
     <animate attributeName="opacity" values="0;0;0;1;1;1" keyTimes="0.0000;0.2083;0.2083;0.2167;0.2167;1.0000" calcMode="spline" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" dur="2.4s" repeatCount="indefinite"/>
     <animateTransform attributeName="transform" type="translate" values="0;0;0;-10;9;-7;5;0;0;0" keyTimes="0.0000;0.2083;0.2083;0.2500;0.2917;0.3333;0.3750;0.4167;0.4167;1.0000" calcMode="spline" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1;0 0 1 1" dur="2.4s" repeatCount="indefinite"/>
   </g>
-  <g id="pay">
-    <rect x="55" y="148" width="130" height="40" rx="20" fill="#3f7cf4"/>
-    <text x="120" y="168" font-size="18" font-weight="bold" fill="white" text-anchor="middle" dominant-baseline="central">Pay 18.00</text>
-  </g>
 </svg>
 """ }] }
 crop = ".checkout"

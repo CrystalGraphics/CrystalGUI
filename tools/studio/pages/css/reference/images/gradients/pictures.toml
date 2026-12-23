@@ -711,6 +711,22 @@ panel = [
     { css = "background:\n  repeating-linear-gradient(\n    #e2b34a 0 2px, transparent 2px 12px);" },
 ]
 
+# The same calc() on a narrow and a wide card
+[[picture]]
+name = "calc-stops"
+setup = ""
+columns = 2
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
+css = '''
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 300px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
+.card { height: 90px; background: linear-gradient(to right, gold calc(100% - 20px), #c0392b calc(100% - 20px)); }
+'''
+panel = [
+    { css = "width: 110px;" },
+    { css = "width: 270px;" },
+]
+
 # A hint moves the half-way mix
 [[picture]]
 name = "stops-hint"

@@ -138,7 +138,7 @@ stage = { class = "page", children = [{ svg = """
 <svg class="map" viewBox="0 0 240 120">
   <defs>
     <mask id="seen">
-      <circle cx="70" cy="80" r="34" fill="white"/>
+      <circle cx="70" cy="80" r="44" fill="white"/>
     </mask>
   </defs>
 
@@ -187,7 +187,7 @@ stage = { class = "page", children = [{ svg = """
       <stop offset="1" stop-color="white" stop-opacity="0"/>
     </radialGradient>
     <mask id="seen">
-      <circle cx="70" cy="80" r="34" fill="url(#soft)"/>
+      <circle cx="70" cy="80" r="44" fill="url(#soft)"/>
     </mask>
   </defs>
 
@@ -236,8 +236,8 @@ stage = { class = "page", children = [{ svg = """
       <stop offset="1" stop-color="white" stop-opacity="0"/>
     </radialGradient>
     <mask id="seen">
-      <circle cx="70" cy="80" r="34" fill="url(#soft)"/>
-      <circle cx="138" cy="44" r="34" fill="url(#soft)"/>
+      <circle cx="70" cy="80" r="44" fill="url(#soft)"/>
+      <circle cx="130" cy="48" r="44" fill="url(#soft)"/>
     </mask>
   </defs>
 
@@ -287,8 +287,8 @@ stage = { class = "page", children = [{ svg = """
     </radialGradient>
     <mask id="seen">
       <g id="places">
-        <circle cx="70" cy="80" r="34" fill="url(#soft)"/>
-        <circle cx="138" cy="44" r="34" fill="url(#soft)"/>
+        <circle cx="70" cy="80" r="44" fill="url(#soft)"/>
+        <circle cx="130" cy="48" r="44" fill="url(#soft)"/>
       </g>
       <circle cx="149" cy="28" r="9" fill="black"/>
     </mask>
@@ -340,8 +340,8 @@ stage = { class = "page", children = [{ svg = """
     </radialGradient>
     <mask id="seen">
       <g id="places">
-        <circle cx="70" cy="80" r="34" fill="url(#soft)"/>
-        <circle cx="138" cy="44" r="34" fill="url(#soft)"/>
+        <circle cx="70" cy="80" r="44" fill="url(#soft)"/>
+        <circle cx="130" cy="48" r="44" fill="url(#soft)"/>
       </g>
       <circle cx="149" cy="28" r="9" fill="black"/>
     </mask>
@@ -401,8 +401,8 @@ stage = { class = "page", children = [{ svg = """
     </radialGradient>
     <mask id="seen">
       <g id="places">
-        <circle cx="70" cy="80" r="34" fill="url(#soft)"/>
-        <circle cx="138" cy="44" r="34" fill="url(#soft)"/>
+        <circle cx="70" cy="80" r="44" fill="url(#soft)"/>
+        <circle cx="130" cy="48" r="44" fill="url(#soft)"/>
         <circle class="place" cx="170" cy="80" r="26"/>
       </g>
       <circle cx="149" cy="28" r="9" fill="black"/>
@@ -528,8 +528,8 @@ stage = { class = "page", children = [{ svg = """
     </radialGradient>
     <mask id="seen">
       <g id="places">
-        <circle cx="70" cy="80" r="34" fill="url(#soft)"/>
-        <circle cx="138" cy="44" r="34" fill="url(#soft)"/>
+        <circle cx="70" cy="80" r="44" fill="url(#soft)"/>
+        <circle cx="130" cy="48" r="44" fill="url(#soft)"/>
         <circle class="place" cx="86.8" cy="76.5" r="26" opacity="0.4"/>
         <circle class="place" cx="103.5" cy="73.0" r="26" opacity="0.4"/>
         <circle class="place" cx="120.2" cy="69.5" r="26" opacity="0.4"/>

@@ -128,8 +128,10 @@ panel = [
     <pattern id="scales" width="24" height="24" patternUnits="userSpaceOnUse">
       <rect fill="#17503f" width="24" height="24"/>
       <g fill="#2f9e74" stroke="#17503f" stroke-width="2">
-        <circle cx="0" cy="12" r="12"/><circle cx="24" cy="12" r="12"/>
-        <circle cx="12" cy="0" r="12"/>
+        <circle cx="0" cy="24" r="12"/><circle cx="24" cy="24" r="12"/>
+        <circle cx="12" cy="12" r="12"/>
+        <circle cx="0" cy="0" r="12"/><circle cx="24" cy="0" r="12"/>
+        <circle cx="12" cy="-12" r="12"/>
       </g>
     </pattern>
   </defs>
