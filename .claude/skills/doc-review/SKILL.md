@@ -27,8 +27,9 @@ Write two lists in a scratch file, outside the repository:
 - **What they don't:** everything else. That's the subject, and whatever near it a programmer forgets is hard. For SVG, that was
   tags, nesting and coordinates that count downwards.
 
-Then add **what they came for.** Unless the user says otherwise, they're making a mod. They want its UI to look good, to show their game's numbers
-and to react to players. They can write enough Java for a mod, and that's all the programming they bring. They aren't an artist.
+Then add **what they came for.** Unless the user says otherwise, they're making a UI with CrystalGUI: an app, a tool, a game or a Minecraft mod. They
+want it to look good, to show their own numbers, and to react to the people using it. They can write some Java, and that's all the programming they
+bring. They aren't an artist.
 
 Open each guide they've read, in either project, and see what it really taught. Don't assume, above all if they've only *"read a
 bit of"* it.
@@ -67,7 +68,7 @@ Write down each place you had to supply something yourself, with the exact words
 | **Reference** | someone with a question. Make up three real ones for each page, and look them up. Then take the value that's hardest to write, and write a different one using only the page. Never ask a reference page to be a lesson |
 | **README** | a stranger with a minute. What is this, do they need it, and where do they start? Is the first code they see the hardest? |
 
-**Then ask of everything they build: *would I use this in my mod?*** Answer as the reader, and write down any *"that's pretty, but no"*.
+**Then ask of everything they build: *would I use this in what I'm making?*** Answer as the reader, and write down any *"that's pretty, but no"*.
 
 **Last, look at the pages together.** Is one lesson a cliff after an easy one? Does an idea come late only because the story got
 there late? Do the lists agree with the sidebar?
@@ -88,7 +89,7 @@ Go back through the pages with them. They do three jobs:
 most useful thing you can report: it may be a kind of mistake no learning has.
 
 **Put each main build through article 21's six tests,** and check the evidence for it. If the guide's plan has none, find some before you judge:
-what people ask about the subject, and three real mods or games that have such a thing. Your own idea of what's useful isn't evidence, and
+what people ask about the subject, and three good games, apps or websites that have such a thing. Your own idea of what's useful isn't evidence, and
 neither is the writer's. Look for the opposite mistake too: something that people keep asking for, and no page answers.
 
 Then check what you're about to say:
