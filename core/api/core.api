@@ -18565,6 +18565,7 @@ com/crystalgui/ui/box/BoxPainter
   access public,final
   extends java/lang/Object
   method public,static contentCorners (Lcom/crystalgui/ui/box/Box;Lcom/crystalgui/style/ComputedStyle;Lcom/crystalgraphics/api/vector/CgCornerRadii;)Lcom/crystalgraphics/api/vector/CgCornerRadii;
+  method public,static clipCorners (Lcom/crystalgui/ui/box/Box;Lcom/crystalgui/style/ComputedStyle;Lcom/crystalgraphics/api/canvas/CgCanvas;)V
   method public,static fitTiles (Lcom/crystalgui/style/property/visual/BackgroundRepeat;[F[F[F)V
   method public,static maskPosition (Lcom/crystalgui/style/ComputedStyle;I)Lcom/crystalgui/style/property/visual/DrawableAlign;
   method public,static paintSubtree (Lcom/crystalgui/ui/box/Box;Lcom/crystalgui/render/CgUiPaintContext;)V
@@ -20215,6 +20216,7 @@ com/crystalgui/ui/service/Input
   method public presenter ()Lcom/crystalgui/ui/service/DragPresenter;
   method public presentsCursor (Z)Lcom/crystalgui/ui/service/Input;
   method public pushMode (Lcom/crystalgui/ui/service/InputMode;)V
+  method public pressBeganIn (Lcom/crystalgui/ui/dom/UIElement;)Z
   method public reconcile (I)V
   method public releaseEndedDrag ()Z
   method public releasePointerCapture ()V

@@ -18,6 +18,7 @@ import com.crystalgui.testsupport.UiDocumentTestBase;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.dom.UINode;
 import com.crystalgui.ui.input.FocusPolicy;
+import com.crystalgui.widget.control.Button;
 import com.crystalgui.widget.overlay.Tooltip;
 
 /** What a pointer does to an svg: links, focus, and the events a picture's animation can begin on. */
@@ -99,6 +100,33 @@ public class SvgInteractionTest extends UiDocumentTestBase {
         assertTrue(group.children().isEmpty());
         click(svg.box().x() + 10, svg.box().y() + 10);
         assertEquals(1, heard.size());
+    }
+
+    @Test
+    public void aClickOnAPictureInAButtonPressesTheButton() {
+        SvgElement svg = load("<rect id='a' width='50' height='100' fill='red'/><rect id='b' x='50' width='50' height='100' fill='blue'/>");
+        Button outer = new Button(), inner = new Button("x");
+        document.remove(svg);
+        outer.append(svg, inner);
+        document.append(outer);
+        frame();
+        List<String> heard = new ArrayList<>();
+        outer.onPressed.connect(() -> heard.add("outer"));
+        inner.onPressed.connect(() -> heard.add("inner"));
+        int[] middle = centreOf(svg), inside = centreOf(inner);
+
+        press(middle[0] - 20, middle[1]);
+        assertTrue("what is round the pressed shape is :active", outer.isPressed() && svg.isPressed());
+        release(middle[0] + 20, middle[1]);
+        assertTrue(!outer.isPressed() && !svg.isPressed());
+        assertEquals("one shape to another is still the button", List.of("outer"), heard);
+
+        click(inside[0], inside[1]);
+        assertEquals("a button inside takes its own", List.of("outer", "inner"), heard);
+
+        press(middle[0], middle[1] + 300);
+        release(middle[0], middle[1]);
+        assertEquals("a press that began outside is no click", 2, heard.size());
     }
 
     @Test

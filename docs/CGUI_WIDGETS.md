@@ -234,7 +234,8 @@ b.setEnabled(false);                        // inherited from UINode
 ```
 
 Activates on press-then-release over the same element (dragging off cancels), and on Space/Enter when focused. Plays
-`button_click` through `CgSounds.play2D`, silent where the host has none.
+`button_click` through `CgSounds.play2D`, silent where the host has none. A click on what is appended to it, such as a
+picture, presses it too, unless that can take focus itself: `button.append(new SvgElement("…"))`.
 
 - Tag `button` · parts `pre-icon`, `post-icon` · pseudo `:hover :active :focus :focus-visible :disabled`
 - Scene: `cgui-gallery` (Button page)

@@ -68,6 +68,7 @@ import com.crystalgraphics.svg.element.SvgViewport;
 import com.crystalgui.render.CgUiPaintContext;
 import com.crystalgui.render.InkOverflow;
 import com.crystalgui.ui.box.Box;
+import com.crystalgui.ui.box.BoxPainter;
 import com.crystalgui.ui.box.Measurable;
 import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.UIElement;
@@ -1002,7 +1003,10 @@ public final class SvgElement extends UIElement implements Measurable, DataProvi
         CgCanvas canvas = ctx.canvas();
         canvas.save();
         try {
-            if (box.clips()) canvas.clip(border.left + padding.left, border.top + padding.top, width, height);
+            if (box.clips()) {
+                canvas.clip(border.left + padding.left, border.top + padding.top, width, height);
+                BoxPainter.clipCorners(box, computedStyle(), canvas);
+            }
             SvgPainter painter = new SvgPainter(canvas, document);
             if (!selection.isEmpty()) {
                 int color = computedStyle().get(StylePropertyRegistry.SELECTION_COLOR);
