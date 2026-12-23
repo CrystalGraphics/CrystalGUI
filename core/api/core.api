@@ -24615,6 +24615,7 @@ com/crystalgui/widget/svg/SvgElement
   method public find (Ljava/lang/String;)Lcom/crystalgraphics/svg/SvgNode;
   method public getData (Lcom/crystalgui/core/data/DataKey;)Ljava/lang/Object;
   method public inkOverflow ()Lcom/crystalgui/render/InkOverflow;
+  method public image (Ljava/lang/String;)Lcom/crystalgraphics/svg/element/SvgImage;
   method public isOn (Ljava/lang/String;FF)Z
   method public lengthOf (Ljava/lang/String;)F
   method public measure (Lcom/crystalgui/ui/box/Measurable$Constraints;)Lcom/crystalgui/ui/box/Measurable$Size;

@@ -8,6 +8,11 @@ svg {
     fill-color: black;
 }
 
+/* Cut at their own frame, unless a rule shows the rest. */
+svg :is(symbol, marker, pattern), svg|image {
+    overflow: hidden;
+}
+
 /* What's inside is ordinary elements again: the drawing's paint isn't their text's. */
 foreignobject {
     fill: initial;
