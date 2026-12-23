@@ -1588,7 +1588,8 @@ SMIL has the web's timing model (`SmilTiming`, a port of Blink's): lists of `beg
 `values`, `from`/`to`/`by`, `keyTimes`, `keySplines`, `keyPoints`, `calcMode`, `additive`, `accumulate`. `d` morphs between paths of
 one shape. It writes through the style's animation slot, above every rule. Of the attributes that are not style, `viewBox`, `points` and
 `class` animate. The clock is the `svg`'s: `currentTime()`, `setCurrentTime`, `pauseAnimations`, `unpauseAnimations`. From Java,
-`SvgAnimation.onEvent(...)` hears begin, repeat and end, and `beginElement()` and `endElement()` start and stop one.
+`svg.play("lid")` and `svg.stop("lid")` start and end one by its id, and `svg.animation("lid")` is the `SvgAnimation`, with
+`onBegin`, `onRepeat` and `onEnd`.
 
 **Interaction**
 
@@ -1599,10 +1600,14 @@ one shape. It writes through the style's animation slot, above every rule. Of th
   `mouseout`).
 - `svg.onClick("wood", () -> ...)` hears a click on the shape or group with that id, or Enter and Space while it has focus;
   `onClick(node, ...)` takes a node made in Java. A click is the left button let go where it went down, for links and SMIL too.
-- `svg.remove(node)` takes a node out, whichever group it is in.
+  `onClick("wood", (x, y) -> ...)` is told where, in the drawing's units.
+- `svg.onMove((x, y) -> ...)`, `onHover("wood", in, out)` and `onDrag("gem", (x, y) -> ..., dropped)` are the rest of the pointer.
+  A drag is no click, and a press that doesn't move is.
+- `svg.playersCanZoom(true)`: the wheel zooms round the pointer, up to 8 times, and a drag moves the drawing, never past its edge.
 - `new SvgElement(path)` reads its file again when it is saved, or when a resource reload changes it (`SvgDocument.reload`): the
   file's nodes are replaced, what Java appended or set on the root stays, a file not well formed changes nothing. Any file it named
-  (`<?xml-stylesheet?>`) counts. One made with `parse` has no file.
+  (`<?xml-stylesheet?>`) counts. One made with `parse` has no file. `svg.src(path)` shows another file by the same rules, and
+  `svg.onReload(() -> ...)` runs after either, for what Java had set on the old shapes.
 - `svg.onLink(href -> ...)` receives a click on an `a`; `onLinkNode` gets the `a` itself. Nothing happens without one.
 - `tabindex` makes a node focusable (a negative one by click only), set before the node is appended. The focused node gets a ring
   in its `outline-color`.
@@ -1611,10 +1616,34 @@ one shape. It writes through the style's animation slot, above every rule. Of th
 
 **From Java, without script**
 
-- Measuring: `SvgGeometry` (`bounds`, `totalLength`, `pointAtLength`, `isPointInFill`, `isPointInStroke`, `ctm`, a text's characters
-  one by one, `intersectionList`), and `svg.screenCTM(node)`.
-- Views: `svg.svgDocument().showView("left")`, `currentScale`, `currentTranslate`, and `target(id)` for `:target`.
-- Editing: `SvgShape.getPathData`/`setPathData`, typed setters on each node, `inlineStyle`, `removeClass`.
+**A name is looked up each time it is used**, so what takes an id works again after the file is read again. One nothing has
+warns, and does nothing: `shape("x")` and its kin then give a node of a drawing nobody sees, never null.
+
+```java
+bar.shape("fill").width(health * 2);                 // SvgShape; text("name") is a SvgText, animation("lid") an SvgAnimation
+map.append("seen", SvgShape.circle(80, 40, 30));     // into the group or mask with that id
+map.remove("fog");
+hand.turn(90).moveTo(50, 50).resize(1.2f);           // on any node: each keeps the others, after the file's own transform
+map.zoom(2).pan(20, 0);                              // at once, round the middle, in the drawing's units
+map.zoomTo("wood");                                  // glides; showAll() goes back
+map.showView("tower");                               // the file's <view id="tower">
+float all = trip.lengthOf("road");
+SvgPoint at = trip.pointAt("road", all * 0.6f);      // x, y, angle in degrees
+SvgBounds wood = map.boundsOf("wood");               // isOn("road", x, y), shapeAt(x, y)
+SvgShape.path(p -> p.move(0, 40).line(20, 30));      // a path from numbers
+defs.append(SvgGradient.linear().id("hot").stop(0f, 0xFFFF5A4E).stop(1f, 0xFFFFD257));
+```
+
+- **Zooming is a camera** (`SvgCamera`, over `SvgDocument.view`): it looks at a part of the drawing, whose `viewBox` stays. A
+  changed `viewBox` or a `showView` changes what the whole drawing is, and the camera then looks at part of that.
+- Measuring more: `SvgGeometry` (`isPointInFill`, `isPointInStroke`, `ctm`, a text's characters one by one, `intersectionList`), and
+  `svg.screenCTM(node)`. `svgDocument().target(id)` is `:target`.
+- Editing: `SvgShape.getPathData`/`setPathData`, typed setters on each node, `inlineStyle`, `removeClass`. A setter of `SvgNode`'s
+  gives back the node's own kind (`SvgTypedNode`), so a chain goes on.
+
+**What a drawing gets wrong is logged once, by its file**: a `url(#id)`, `href`, `begin` or `end` that names nothing, a filter's `in`
+no step made, `keyTimes`, `keyPoints` or `keySplines` of the wrong length. A paint that names nothing paints nothing, as in a browser. They are
+checked as the drawing is painted, so what Java puts in first counts.
 
 **`.svg` files.** The picture an `.svg` draws as a CSS image, a file icon or a window icon is the same engine (CrystalGraphics'
 `SvgPicture`). A file that needs more than attributes and simple `<style>` rules (`@media`, `var()`, animation, `foreignObject`...) is

@@ -1,5 +1,13 @@
 package com.crystalgui.widget.svg;
 
+import com.crystalgui.ui.service.Input;
+import com.crystalgui.ui.service.Drag;
+import com.crystalgraphics.svg.style.SvgBasicStyleSource;
+import com.crystalgraphics.svg.element.SvgShape;
+import com.crystalgraphics.svg.SvgPoint;
+import com.crystalgraphics.svg.SvgBounds;
+import java.util.function.BooleanSupplier;
+import com.crystalgui.core.data.ReadOnlyVec2f;
 import com.crystalgui.ui.service.SelectableText;
 import com.crystalgui.core.signal.Connection;
 import com.crystalgui.ui.dom.UINode;
@@ -167,9 +175,13 @@ public final class SvgElement extends UIElement implements Measurable, DataProvi
     private void readAgain() {
         if (!stale) return;
         stale = false;
+        reread(document::reload);
+    }
+
+    private void reread(BooleanSupplier read) {
         built = false;
         rereading = true;
-        boolean changed = document.reload();
+        boolean changed = read.getAsBoolean();
         rereading = false;
         built = true;
         CgAssetReloader.track(saved, document.files());
@@ -178,6 +190,42 @@ public final class SvgElement extends UIElement implements Measurable, DataProvi
         Box box = box();
         if (box != null) box.markLayoutDirty();
         repaint();
+        for (Runnable each : new ArrayList<>(reread)) each.run();
+    }
+
+    /** What {@link #onReload} was given. */
+    private final List<Runnable> reread = new ArrayList<>(0);
+
+    /**
+     * Shows the drawing in another file, as {@code UIImage}'s {@code src} does. What Java appended stays, in front of the
+     * new file's shapes, and so do {@link #onClick} and the rest that name a shape by id.
+     *
+     * <pre>{@code
+     * portrait.src("mymod:textures/gui/wolf.svg");
+     * }</pre>
+     *
+     * A file that is missing or is not SVG changes nothing, with a warning naming it.
+     */
+    public SvgElement src(String path) {
+        Objects.requireNonNull(path, "path");
+        FROM_FILES.add(this);
+        reread(() -> document.open(path));
+        return this;
+    }
+
+    /**
+     * Runs {@code action} each time the file's shapes are put in again: it was saved while the game runs, or
+     * {@link #src} named another. The new shapes have only what the file says, so this is where Java sets them up again.
+     *
+     * <pre>{@code
+     * Runnable dress = () -> bar.shape("fill").width(health * 2);
+     * dress.run();
+     * bar.onReload(dress);
+     * }</pre>
+     */
+    public SvgElement onReload(Runnable action) {
+        reread.add(Objects.requireNonNull(action, "action"));
+        return this;
     }
 
     /** Over a document already read, which it takes as its own. */
@@ -187,7 +235,8 @@ public final class SvgElement extends UIElement implements Measurable, DataProvi
         document.source(CascadeSvgSource.INSTANCE);
         document.listener(hear);
         selection = new SvgSelection(document);
-        events.getGroup(MouseEvent.Down.class).attachListener((el, event) -> pressText(event), false, true);
+        camera = new SvgCamera(this, document);
+        events.getGroup(MouseEvent.Down.class).attachListener((el, event) -> pressed(event), false, true);
         built = true;
         copyUses();
     }
@@ -299,12 +348,20 @@ public final class SvgElement extends UIElement implements Measurable, DataProvi
         return this;
     }
 
-    /** A press on a character begins a selection, unless {@code user-select} says otherwise. */
-    private void pressText(MouseEvent.Down event) {
+    /** A press drags the shape it is on, or the drawing a player may move, or selects the text it is on. */
+    private void pressed(MouseEvent.Down event) {
         if (event.getButtonId() != CgMouseCodes.LEFT_BUTTON) return;
         Box box = box();
         Vector2f local = toLocal(event.getPosition().x(), event.getPosition().y());
         SvgNode hit = box == null ? null : hitAt(box, local.x, local.y);
+        UIElement on = hit != null && hit.host() instanceof UIElement twin ? twin : this;
+        if (dragShape(event, hit, on)) return;
+        if (camera.players() && camera.zoom() > 1f) camera.grab(event, on);
+        else pressText(event, hit);
+    }
+
+    /** A press on a character begins a selection, unless {@code user-select} says otherwise. */
+    private void pressText(MouseEvent.Down event, @Nullable SvgNode hit) {
         if (!(hit instanceof SvgText) || !(hit.host() instanceof UIElement element)) return;
         UIDocument ui = document();
         UserSelect select = element.computedStyle().get(StylePropertyRegistry.USER_SELECT);
@@ -374,7 +431,7 @@ public final class SvgElement extends UIElement implements Measurable, DataProvi
     private float[] fitted(float width, float height, float left, float top) {
         float[] vb = document.viewBox();
         return document.panned(vb == null ? new float[] {left, top, 1f, 1f}
-                : SvgPainter.fit(vb[0], vb[1], vb[2], vb[3], document.aspect(), left, top, width, height), left, top);
+                : SvgPainter.fit(vb[0], vb[1], vb[2], vb[3], document.aspect(), left, top, width, height), left, top, width, height);
     }
 
     @Nullable
@@ -430,6 +487,25 @@ public final class SvgElement extends UIElement implements Measurable, DataProvi
         return this;
     }
 
+    /**
+     * Puts {@code node} into the group, mask or other element whose id is {@code id}, after what it holds.
+     *
+     * <pre>{@code
+     * map.append("seen", SvgShape.circle(80, 40, 30));     // <mask id="seen">: a bigger part of the map shows
+     * }</pre>
+     */
+    public SvgElement append(String id, SvgNode node) {
+        SvgNode into = named(id, "append");
+        if (into != null) into.append(node);
+        return this;
+    }
+
+    /** Takes the shape or group whose id is {@code id} out of the drawing. */
+    public SvgElement remove(String id) {
+        SvgNode node = named(id, "remove");
+        return node == null ? this : remove(node);
+    }
+
     /** The element that stands for {@code node} in this document: what selectors match and the cascade styles. */
     @Nullable
     public UIElement element(SvgNode node) {
@@ -477,6 +553,368 @@ public final class SvgElement extends UIElement implements Measurable, DataProvi
         return document.find(id);
     }
 
+    /** The node with {@code id}, or null with a warning that {@code call} asked for it. */
+    @Nullable
+    private SvgNode named(String id, String call) {
+        SvgNode node = find(id);
+        if (node == null) SvgLog.warn("svg {}: {}(\"{}\"): nothing in the drawing has that id", document.name(), call, id);
+        return node;
+    }
+
+    private <T extends SvgNode> T kind(String id, Class<T> kind, String call, String called, T spare) {
+        SvgNode node = named(id, call);
+        if (kind.isInstance(node)) return kind.cast(node);
+        if (node != null) SvgLog.warn("svg {}: {}(\"{}\"): that is a <{}>, not {}", document.name(), call, id, node.tag(), called);
+        // In a drawing nobody sees, so whatever it is asked has an answer
+        new SvgDocument().source(new SvgBasicStyleSource()).append(spare);
+        return spare;
+    }
+
+    /**
+     * The shape whose id is {@code id}, to change while it is on the screen: a {@code circle}, {@code rect},
+     * {@code path} and so on.
+     *
+     * <pre>{@code
+     * health.shape("fill").width(health * 2);
+     * health.shape("skull").addClass("lit");
+     * }</pre>
+     *
+     * <ul>
+     *   <li>With no such shape it warns, and gives one that is in no drawing: changing it does nothing.</li>
+     *   <li>Ask again after the file is read again ({@link #onReload}): a shape kept in a field is the old one.</li>
+     *   <li>A group, a {@code use} or a {@code text} is no shape: {@link #find}, or {@link #text}.</li>
+     * </ul>
+     */
+    public SvgShape shape(String id) {
+        return kind(id, SvgShape.class, "shape", "a shape", SvgShape.path(""));
+    }
+
+    /**
+     * The {@code text} or {@code tspan} whose id is {@code id}, to write in it.
+     *
+     * <pre>{@code
+     * badge.text("name").content(player.name());
+     * }</pre>
+     *
+     * With no such text it warns, and gives one that is in no drawing.
+     */
+    public SvgText text(String id) {
+        return kind(id, SvgText.class, "text", "a text", SvgText.text(""));
+    }
+
+    /**
+     * The {@code animate}, {@code set}, {@code animateTransform} or {@code animateMotion} whose id is {@code id}.
+     *
+     * <pre>{@code
+     * done.animation("burst").onEnd(() -> page.close());
+     * }</pre>
+     *
+     * With none it warns, and gives one that animates nothing.
+     */
+    public SvgAnimation animation(String id) {
+        return kind(id, SvgAnimation.class, "animation", "an animation", SvgAnimation.set("opacity", "1").begin("indefinite"));
+    }
+
+    /**
+     * Begins the animation whose id is {@code id} now, whatever its {@code begin} says. One written
+     * {@code begin="indefinite"} waits for this.
+     *
+     * <pre>{@code
+     * pay.onPressed.connect(() -> done.play("ring"));   // <animate id="ring" begin="indefinite" ...>
+     * }</pre>
+     *
+     * Its {@code restart} decides what playing it again while it runs does.
+     */
+    public SvgElement play(String id) {
+        animation(id).beginElement();
+        wakeClock();
+        return this;
+    }
+
+    /** Ends the animation whose id is {@code id} now, if it is running. */
+    public SvgElement stop(String id) {
+        animation(id).endElement();
+        return this;
+    }
+
+    // -- which part of it shows
+
+    private final SvgCamera camera;
+
+    /**
+     * Shows the drawing {@code times} the size that fits, round the middle of what shows now. {@code 1} fits it again.
+     *
+     * <pre>{@code
+     * map.zoom(2).pan(20, 0);       // twice as big, 20 units further right
+     * map.zoomTo("wood");           // glides until that shape fills it
+     * map.showAll();                // and back
+     * }</pre>
+     *
+     * <ul>
+     *   <li>It changes what shows and not the drawing: every number in it stays as it is, and so does its {@code viewBox}.</li>
+     *   <li>What no longer fits is cut off at the element's edges.</li>
+     * </ul>
+     */
+    public SvgElement zoom(float times) {
+        camera.zoom(times);
+        return this;
+    }
+
+    /** How many times the size that fits it is shown at, or is gliding to. */
+    public float zoom() {
+        return camera.zoom();
+    }
+
+    /** Looks {@code x} units further right and {@code y} further down than now. @see #zoom */
+    public SvgElement pan(float x, float y) {
+        camera.pan(x, y);
+        return this;
+    }
+
+    /**
+     * Glides until the shape or group whose id is {@code id} fills the drawing's element, with a little room round it.
+     *
+     * <pre>{@code
+     * map.onClick("wood", () -> map.zoomTo("wood"));
+     * }</pre>
+     *
+     * Before the element has been laid out it shows it at once. {@link #showAll} goes back.
+     */
+    public SvgElement zoomTo(String id) {
+        SvgNode node = named(id, "zoomTo");
+        return node == null ? this : zoomTo(node);
+    }
+
+    /** As {@link #zoomTo(String)}, for a shape made in Java. */
+    public SvgElement zoomTo(SvgNode node) {
+        SvgBounds box = SvgGeometry.box(node);
+        if (!box.isEmpty()) camera.showing(box, SvgCamera.GLIDE_SECONDS);
+        return this;
+    }
+
+    /** Glides back to all of the drawing: the end of {@link #zoom}, {@link #pan} and {@link #zoomTo}. */
+    public SvgElement showAll() {
+        camera.showAll(SvgCamera.GLIDE_SECONDS);
+        return this;
+    }
+
+    /**
+     * Lets a player zoom with the wheel, round the pointer, and move the drawing by dragging it: what a map wants.
+     *
+     * <pre>{@code
+     * SvgElement map = new SvgElement("mymod:textures/gui/map.svg").playersCanZoom(true);
+     * }</pre>
+     *
+     * They zoom between all of it and 8 times that, and can't drag its edge inside the element's.
+     */
+    public SvgElement playersCanZoom(boolean on) {
+        camera.players(on);
+        return this;
+    }
+
+    /**
+     * Shows the part that the file's {@code <view id="...">} names, or all of it again for null.
+     *
+     * <pre>{@code
+     * castle.showView("tower");     // <view id="tower" viewBox="60 0 40 40"/>
+     * }</pre>
+     */
+    public SvgElement showView(@Nullable String id) {
+        if (!document.showView(id)) SvgLog.warn("svg {}: showView(\"{}\"): no <view> in the drawing has that id", document.name(), id);
+        return this;
+    }
+
+    // -- measuring
+
+    /**
+     * How long the line of the shape whose id is {@code id} is, in the drawing's units, or how wide a {@code text} is.
+     *
+     * <pre>{@code
+     * float all = trip.lengthOf("road");
+     * SvgPoint at = trip.pointAt("road", all * 0.6f);
+     * trip.find("car").moveTo(at.x(), at.y()).turn(at.angle());
+     * }</pre>
+     */
+    public float lengthOf(String id) {
+        if (find(id) instanceof SvgText text) return SvgGeometry.computedTextLength(text);
+        return SvgGeometry.totalLength(shape(id));
+    }
+
+    /** The place {@code distance} units along the line of the shape whose id is {@code id}, and which way it goes there. */
+    public SvgPoint pointAt(String id, float distance) {
+        return SvgGeometry.pointAt(shape(id), distance);
+    }
+
+    /** The box round the shape, group or text whose id is {@code id}, in the drawing's units, strokes left out. */
+    public SvgBounds boundsOf(String id) {
+        SvgNode node = named(id, "boundsOf");
+        return node == null ? new SvgBounds(0f, 0f, 0f, 0f) : SvgGeometry.box(node);
+    }
+
+    /**
+     * Whether {@code x y}, in the drawing's units, is on the shape or group whose id is {@code id}, where it is painted.
+     *
+     * <pre>{@code
+     * field.onClick("grass", (x, y) -> { if (!field.isOn("road", x, y)) buildAt(x, y); });
+     * }</pre>
+     *
+     * What covers it there doesn't matter.
+     */
+    public boolean isOn(String id, float x, float y) {
+        SvgNode node = named(id, "isOn");
+        return node != null && SvgHit.isOn(document, node, x, y);
+    }
+
+    /** What is painted at {@code x y} in the drawing's units, the front one, or null: what a click there would reach. */
+    @Nullable
+    public SvgNode shapeAt(float x, float y) {
+        return SvgHit.shapeAt(document, x, y);
+    }
+
+    // -- the pointer
+
+    /** Where the pointer is, in the drawing's units. */
+    record Pointer(float x, float y) {
+    }
+
+    /** Null before it is laid out, or outside a document. */
+    @Nullable
+    Pointer pointer() {
+        UIDocument ui = document();
+        return ui == null ? null : pointer(ui.input().pointer());
+    }
+
+    @Nullable
+    private Pointer pointer(ReadOnlyVec2f surface) {
+        Box box = box();
+        if (box == null) return null;
+        Vector2f local = toLocal(surface.x(), surface.y());
+        float[] at = inViewBox(box, local.x, local.y);
+        return new Pointer(at[0], at[1]);
+    }
+
+    /**
+     * Runs {@code listener} each time the pointer moves over the drawing, with where it is in the drawing's units.
+     *
+     * <pre>{@code
+     * sky.onMove((x, y) -> lens.moveTo(x, y));
+     * }</pre>
+     */
+    public SvgElement onMove(SvgPointListener listener) {
+        Objects.requireNonNull(listener, "listener");
+        events.getGroup(MouseEvent.Move.class).attachListener((el, event) -> {
+            Pointer at = pointer(event.getPosition());
+            if (at != null) listener.at(at.x(), at.y());
+        }, false, true);
+        return this;
+    }
+
+    private record Hover(Runnable in, Runnable out) {
+    }
+
+    /** What {@link #onHover} and {@link #onDrag} were given, by id or by node. */
+    private final Map<Object, List<Hover>> hovers = new HashMap<>();
+    private final Map<Object, Dragging> drags = new HashMap<>();
+
+    private record Dragging(SvgPointListener moved, @Nullable Runnable dropped) {
+    }
+
+    /**
+     * Runs {@code in} when the pointer comes onto the shape or group whose id is {@code id}, and {@code out} when it
+     * leaves. For a change of looks, CSS's {@code :hover} needs no Java.
+     *
+     * <pre>{@code
+     * map.onHover("wood", () -> name.setText("The Whispering Wood"), () -> name.setText(""));
+     * }</pre>
+     */
+    public SvgElement onHover(String id, Runnable in, Runnable out) {
+        named(id, "onHover");
+        return hover(id, in, out);
+    }
+
+    /** As {@link #onHover(String, Runnable, Runnable)}, for a shape made in Java. */
+    public SvgElement onHover(SvgNode shape, Runnable in, Runnable out) {
+        return hover(shape, in, out);
+    }
+
+    private SvgElement hover(Object to, Runnable in, Runnable out) {
+        hovers.computeIfAbsent(Objects.requireNonNull(to), key -> new ArrayList<>(1))
+                .add(new Hover(Objects.requireNonNull(in, "in"), Objects.requireNonNull(out, "out")));
+        return this;
+    }
+
+    private void hovered(SvgNode node, boolean in) {
+        if (hovers.isEmpty()) return;
+        hovered(hovers.get(node), in);
+        if (!node.id().isEmpty()) hovered(hovers.get(node.id()), in);
+    }
+
+    private static void hovered(@Nullable List<Hover> those, boolean in) {
+        if (those != null) for (Hover each : new ArrayList<>(those)) (in ? each.in() : each.out()).run();
+    }
+
+    /**
+     * Runs {@code moved} each time the pointer moves while it holds the shape or group whose id is {@code id}, with where
+     * it is in the drawing's units. Moving the shape there is up to {@code moved}.
+     *
+     * <pre>{@code
+     * SvgShape gem = ring.shape("gem");                       // drawn round 0 0, so its middle goes where the pointer is
+     * ring.onDrag("gem", (x, y) -> gem.moveTo(x, y));
+     * dial.onDrag("knob", (x, y) -> knob.turn((float) Math.toDegrees(Math.atan2(y - 50, x - 50))));
+     * }</pre>
+     *
+     * It hears the pointer wherever it goes until the button is let go, outside the drawing too. A press that doesn't
+     * move is still a click.
+     */
+    public SvgElement onDrag(String id, SvgPointListener moved) {
+        return onDrag(id, moved, null);
+    }
+
+    /** As {@link #onDrag(String, SvgPointListener)}, running {@code dropped} when it is let go. */
+    public SvgElement onDrag(String id, SvgPointListener moved, @Nullable Runnable dropped) {
+        named(id, "onDrag");
+        drags.put(id, new Dragging(Objects.requireNonNull(moved, "moved"), dropped));
+        return this;
+    }
+
+    /** As {@link #onDrag(String, SvgPointListener, Runnable)}, for a shape made in Java. */
+    public SvgElement onDrag(SvgNode shape, SvgPointListener moved, @Nullable Runnable dropped) {
+        drags.put(Objects.requireNonNull(shape, "shape"), new Dragging(Objects.requireNonNull(moved, "moved"), dropped));
+        return this;
+    }
+
+    private boolean dragShape(MouseEvent.Down event, @Nullable SvgNode hit, UIElement on) {
+        if (drags.isEmpty()) return false;
+        for (SvgNode node = hit; node != null; node = node.parent()) {
+            Dragging held = drags.get(node);
+            if (held == null && !node.id().isEmpty()) held = drags.get(node.id());
+            if (held == null) continue;
+            Dragging drag = held;
+            Drag.start(on, event.getPosition().x(), event.getPosition().y(), CgMouseCodes.LEFT_BUTTON, null, 2f, new Drag.Listener() {
+                private boolean moved;
+
+                @Override
+                public void onDragUpdate(float x, float y, float startX, float startY, float deltaX, float deltaY) {
+                    moved = true;
+                    Pointer at = pointer();
+                    if (at != null) drag.moved().at(at.x(), at.y());
+                }
+
+                @Override
+                public void onDragEnd(float x, float y) {
+                    if (moved && drag.dropped() != null) drag.dropped().run();
+                }
+
+                @Override
+                public void onDragCancel() {
+                    onDragEnd(0f, 0f);
+                }
+            });
+            return true;
+        }
+        return false;
+    }
+
     /** Starts the clock where an animation was added; it stops by itself when the {@code svg} has none. */
     private void wakeClock() {
         UIDocument ui = document();
@@ -493,6 +931,7 @@ public final class SvgElement extends UIElement implements Measurable, DataProvi
         wakeClock();
         UIDocument ui = document();
         if (stale && ui != null) ui.post(this::readAgain);
+        camera.connected();
         if (ui != null && foreign > 0) ui.scheduler().afterLayoutIfAbsent(this, fit);
     }
 
@@ -612,7 +1051,7 @@ public final class SvgElement extends UIElement implements Measurable, DataProvi
     private int foreign;
 
     /** What {@link #onClick} was given, by id or by node. */
-    private final Map<Object, List<Runnable>> clicks = new HashMap<>();
+    private final Map<Object, List<SvgPointListener>> clicks = new HashMap<>();
 
     /**
      * Runs {@code action} when a player clicks the shape or group whose id is {@code id}, or anything in it: the left
@@ -625,10 +1064,24 @@ public final class SvgElement extends UIElement implements Measurable, DataProvi
      * }</pre>
      *
      * A shape is clicked where it is painted: one with {@code fill: none} has no middle, unless {@code pointer-events}
-     * says so. An id nothing has yet is warned about, and answers once a shape has it.
+     * says so. An id nothing has yet is warned about, and answers once a shape has it. A drag is no click.
      */
     public SvgElement onClick(String id, Runnable action) {
-        if (find(id) == null) SvgLog.warn("svg: onClick(\"{}\"): nothing in the drawing has that id", id);
+        Objects.requireNonNull(action, "action");
+        return onClick(id, (x, y) -> action.run());
+    }
+
+    /**
+     * As {@link #onClick(String, Runnable)}, told where: in the drawing's units.
+     *
+     * <pre>{@code
+     * field.onClick("grass", (x, y) -> field.append(new SvgUse("tower").at(x, y)));
+     * }</pre>
+     *
+     * From the keyboard it is the shape's middle.
+     */
+    public SvgElement onClick(String id, SvgPointListener action) {
+        named(id, "onClick");
         return listen(id, action);
     }
 
@@ -641,22 +1094,37 @@ public final class SvgElement extends UIElement implements Measurable, DataProvi
      * }</pre>
      */
     public SvgElement onClick(SvgNode shape, Runnable action) {
+        Objects.requireNonNull(action, "action");
+        return listen(shape, (x, y) -> action.run());
+    }
+
+    /** As {@link #onClick(String, SvgPointListener)}, for a shape made in Java. */
+    public SvgElement onClick(SvgNode shape, SvgPointListener action) {
         return listen(shape, action);
     }
 
-    private SvgElement listen(Object to, Runnable action) {
+    private SvgElement listen(Object to, SvgPointListener action) {
         clicks.computeIfAbsent(Objects.requireNonNull(to), key -> new ArrayList<>(1)).add(Objects.requireNonNull(action, "action"));
         return this;
     }
 
-    private void clicked(@Nullable Object what) {
-        List<Runnable> actions = clicks.get(what);
-        if (actions != null) for (Runnable action : new ArrayList<>(actions)) action.run();
+    private void clicked(SvgNode node, MouseEvent.Up event) {
+        List<SvgPointListener> byNode = clicks.get(node), byId = node.id().isEmpty() ? null : clicks.get(node.id());
+        if (byNode == null && byId == null) return;
+        Pointer at = event.getDetail() == Input.KEYBOARD_DETAIL ? null : pointer(event.getPosition());
+        if (at == null) {
+            SvgBounds box = SvgGeometry.box(node);
+            at = new Pointer(box.middleX(), box.middleY());
+        }
+        if (byNode != null) for (SvgPointListener each : new ArrayList<>(byNode)) each.at(at.x(), at.y());
+        if (byId != null) for (SvgPointListener each : new ArrayList<>(byId)) each.at(at.x(), at.y());
     }
 
-    /** As a {@code Button}'s press, and a browser's {@code click}: the left button, let go where it went down. */
-    private static boolean isClick(MouseEvent.Up event) {
-        return event.getButtonId() == CgMouseCodes.LEFT_BUTTON && event.isWasPressTarget();
+    /** As a {@code Button}'s press, and a browser's {@code click}: the left button, let go where it went down, no drag between. */
+    private boolean isClick(MouseEvent.Up event) {
+        UIDocument ui = document();
+        return event.getButtonId() == CgMouseCodes.LEFT_BUTTON && event.isWasPressTarget()
+                && (ui == null || !ui.input().releaseEndedDrag());
     }
 
     /**
@@ -707,13 +1175,17 @@ public final class SvgElement extends UIElement implements Measurable, DataProvi
                 smilEvent(node, "mouseup");
                 if (isClick(event)) smilEvent(node, "click");
             }, false, true);
-            element.events.getGroup(MouseEvent.Enter.class).attachListener((el, event) -> smilEvent(node, "mouseover"), false, true);
-            element.events.getGroup(MouseEvent.Leave.class).attachListener((el, event) -> smilEvent(node, "mouseout"), false, true);
+            element.events.getGroup(MouseEvent.Enter.class).attachListener((el, event) -> {
+                smilEvent(node, "mouseover");
+                hovered(node, true);
+            }, false, true);
+            element.events.getGroup(MouseEvent.Leave.class).attachListener((el, event) -> {
+                smilEvent(node, "mouseout");
+                hovered(node, false);
+            }, false, true);
         }
         element.events.getGroup(MouseEvent.Up.class).attachListener((el, event) -> {
-            if (!isClick(event)) return;
-            clicked(node);
-            if (!node.id().isEmpty()) clicked(node.id());
+            if (isClick(event)) clicked(node, event);
         }, false, true);
         if (node instanceof SvgGroup link && !link.href().isEmpty()) {
             element.events.getGroup(MouseEvent.Up.class).attachListener((el, event) -> {

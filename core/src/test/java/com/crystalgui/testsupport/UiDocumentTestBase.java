@@ -244,7 +244,12 @@ public abstract class UiDocumentTestBase extends UiTestBase {
     }
 
     protected final void wheel(float notches) {
-        document.input().consumeMouseEvent(mouse(0f, 0f, -1, false, notches));
+        wheel(0f, 0f, notches);
+    }
+
+    /** The wheel turned with the pointer at {@code x y}. */
+    protected final void wheel(float x, float y, float notches) {
+        document.input().consumeMouseEvent(mouse(x, y, -1, false, notches));
     }
 
     /**

@@ -87,6 +87,40 @@ public class SvgFileTest extends UiDocumentTestBase {
         }
     }
 
+    @Test
+    public void anotherFileTakesItsPlaceAndJavaIsToldToDressItAgain() throws IOException {
+        Path one = Files.createTempFile("one", ".svg"), two = Files.createTempFile("two", ".svg");
+        try {
+            save(one, "<svg viewBox='0 0 10 10'><rect id='bar' width='1' height='10'/></svg>");
+            save(two, "<svg viewBox='0 0 10 20'><rect id='bar' width='2' height='10'/></svg>");
+            document.styles().addStylesheet(StyleSheet.DEFAULT);
+            document.styles().addStylesheet(StyleSheet.parse(".photo { width: 100px; }"));
+            SvgElement drawing = new SvgElement(one.toString());
+            drawing.addClass("photo");
+            SvgShape mine = SvgShape.circle(1, 1, 1);
+            List<Float> heard = new ArrayList<>();
+            drawing.append(mine).onReload(() -> heard.add(drawing.shape("bar").width()));
+            document.append(drawing);
+            frame();
+
+            drawing.src(two.toString());
+            frame();
+            assertEquals(List.of(2f), heard);
+            assertEquals(200f, drawing.box().height(), 0.01f);
+            assertTrue("what Java added stays", drawing.svgDocument().children().contains(mine));
+
+            drawing.src("cguitest:ui/nothing-here.svg");
+            assertEquals("one that isn't there changes nothing", 2f, drawing.shape("bar").width(), 0f);
+            save(two, "<svg viewBox='0 0 10 20'><rect id='bar' width='3' height='10'/></svg>");
+            SvgElement.reloadFiles();
+            frame();
+            assertEquals("and the last good one is still followed", List.of(2f, 3f), heard);
+        } finally {
+            Files.deleteIfExists(one);
+            Files.deleteIfExists(two);
+        }
+    }
+
     /** As the game's file watcher does it: by the asset's name, for a file that was not there when the page was made. */
     @Test
     public void hotReloadFindsItByName() throws Exception {

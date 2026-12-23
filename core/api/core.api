@@ -24600,41 +24600,71 @@ com/crystalgui/widget/svg/SvgElement
   implements com/crystalgui/ui/service/SelectableText
   method public <init> ()V
   method public <init> (Ljava/lang/String;)V
+  method public animation (Ljava/lang/String;)Lcom/crystalgraphics/svg/anim/SvgAnimation;
   method public append (Lcom/crystalgraphics/svg/SvgNode;)Lcom/crystalgui/widget/svg/SvgElement;
-  method public currentTime ()F
+  method public append (Ljava/lang/String;Lcom/crystalgraphics/svg/SvgNode;)Lcom/crystalgui/widget/svg/SvgElement;
+  method public boundsOf (Ljava/lang/String;)Lcom/crystalgraphics/svg/SvgBounds;
   method public caretAt (FF)I
+  method public currentTime ()F
   method public deselectAll ()Lcom/crystalgui/widget/svg/SvgElement;
   method public element (Lcom/crystalgraphics/svg/SvgNode;)Lcom/crystalgui/ui/dom/UIElement;
   method public find (Ljava/lang/String;)Lcom/crystalgraphics/svg/SvgNode;
   method public getData (Lcom/crystalgui/core/data/DataKey;)Ljava/lang/Object;
   method public inkOverflow ()Lcom/crystalgui/render/InkOverflow;
+  method public isOn (Ljava/lang/String;FF)Z
+  method public lengthOf (Ljava/lang/String;)F
   method public measure (Lcom/crystalgui/ui/box/Measurable$Constraints;)Lcom/crystalgui/ui/box/Measurable$Size;
+  method public onClick (Lcom/crystalgraphics/svg/SvgNode;Lcom/crystalgui/widget/svg/SvgPointListener;)Lcom/crystalgui/widget/svg/SvgElement;
   method public onClick (Lcom/crystalgraphics/svg/SvgNode;Ljava/lang/Runnable;)Lcom/crystalgui/widget/svg/SvgElement;
+  method public onClick (Ljava/lang/String;Lcom/crystalgui/widget/svg/SvgPointListener;)Lcom/crystalgui/widget/svg/SvgElement;
   method public onClick (Ljava/lang/String;Ljava/lang/Runnable;)Lcom/crystalgui/widget/svg/SvgElement;
+  method public onDrag (Lcom/crystalgraphics/svg/SvgNode;Lcom/crystalgui/widget/svg/SvgPointListener;Ljava/lang/Runnable;)Lcom/crystalgui/widget/svg/SvgElement;
+  method public onDrag (Ljava/lang/String;Lcom/crystalgui/widget/svg/SvgPointListener;)Lcom/crystalgui/widget/svg/SvgElement;
+  method public onDrag (Ljava/lang/String;Lcom/crystalgui/widget/svg/SvgPointListener;Ljava/lang/Runnable;)Lcom/crystalgui/widget/svg/SvgElement;
+  method public onHover (Lcom/crystalgraphics/svg/SvgNode;Ljava/lang/Runnable;Ljava/lang/Runnable;)Lcom/crystalgui/widget/svg/SvgElement;
+  method public onHover (Ljava/lang/String;Ljava/lang/Runnable;Ljava/lang/Runnable;)Lcom/crystalgui/widget/svg/SvgElement;
   method public onLink (Ljava/util/function/Consumer;)Lcom/crystalgui/widget/svg/SvgElement;
-  method public paintContent (Lcom/crystalgui/render/CgUiPaintContext;Lcom/crystalgui/ui/box/Box;)V
   method public onLinkNode (Ljava/util/function/Consumer;)Lcom/crystalgui/widget/svg/SvgElement;
+  method public onMove (Lcom/crystalgui/widget/svg/SvgPointListener;)Lcom/crystalgui/widget/svg/SvgElement;
+  method public onReload (Ljava/lang/Runnable;)Lcom/crystalgui/widget/svg/SvgElement;
+  method public paintContent (Lcom/crystalgui/render/CgUiPaintContext;Lcom/crystalgui/ui/box/Box;)V
   method public paintsDynamically ()Z
+  method public pan (FF)Lcom/crystalgui/widget/svg/SvgElement;
   method public pauseAnimations ()Lcom/crystalgui/widget/svg/SvgElement;
+  method public play (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgElement;
+  method public playersCanZoom (Z)Lcom/crystalgui/widget/svg/SvgElement;
+  method public pointAt (Ljava/lang/String;F)Lcom/crystalgraphics/svg/SvgPoint;
   method public preserveAspectRatio (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgElement;
   method public refineHit (FF)Lcom/crystalgui/ui/dom/UIElement;
   method public remove (Lcom/crystalgraphics/svg/SvgNode;)Lcom/crystalgui/widget/svg/SvgElement;
+  method public remove (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgElement;
   method public replaced ()Z
-  method public selectSubString (Lcom/crystalgraphics/svg/element/SvgText;II)Lcom/crystalgui/widget/svg/SvgElement;
   method public screenCTM (Lcom/crystalgraphics/svg/SvgNode;)Lorg/joml/Matrix4f;
+  method public selectSubString (Lcom/crystalgraphics/svg/element/SvgText;II)Lcom/crystalgui/widget/svg/SvgElement;
   method public selectedText ()Ljava/lang/String;
   method public selectsText ()Z
   method public setCurrentTime (F)Lcom/crystalgui/widget/svg/SvgElement;
+  method public shape (Ljava/lang/String;)Lcom/crystalgraphics/svg/element/SvgShape;
+  method public shapeAt (FF)Lcom/crystalgraphics/svg/SvgNode;
+  method public showAll ()Lcom/crystalgui/widget/svg/SvgElement;
   method public showSelection (II)V
+  method public showView (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgElement;
+  method public src (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgElement;
+  method public stop (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgElement;
   method public svgDocument ()Lcom/crystalgraphics/svg/SvgDocument;
+  method public text (Ljava/lang/String;)Lcom/crystalgraphics/svg/element/SvgText;
   method public textBetween (II)Ljava/lang/String;
   method public textLength ()I
   method public unpauseAnimations ()Lcom/crystalgui/widget/svg/SvgElement;
   method public viewBox (FFFF)Lcom/crystalgui/widget/svg/SvgElement;
   method public wordAt (I)[I
+  method public zoom ()F
+  method public zoom (F)Lcom/crystalgui/widget/svg/SvgElement;
+  method public zoomTo (Lcom/crystalgraphics/svg/SvgNode;)Lcom/crystalgui/widget/svg/SvgElement;
+  method public zoomTo (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgElement;
   method public,static parse (Ljava/lang/String;)Lcom/crystalgui/widget/svg/SvgElement;
-com/crystalgui/widget/svg/SvgForeignObjectElement
   method public,static reloadFiles ()V
+com/crystalgui/widget/svg/SvgForeignObjectElement
   access public,final
   extends com/crystalgui/ui/dom/UIElement
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
@@ -24643,6 +24673,10 @@ com/crystalgui/widget/svg/SvgKinds
   access public,final
   extends java/lang/Object
   method public,static register ()V
+com/crystalgui/widget/svg/SvgPointListener
+  access public,abstract,interface
+  extends java/lang/Object
+  method public,abstract at (FF)V
 com/crystalgui/widget/svg/SvgTwin
   access public,final
   extends com/crystalgui/ui/dom/UIElement
