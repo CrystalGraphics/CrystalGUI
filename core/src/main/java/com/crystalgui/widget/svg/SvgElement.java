@@ -3,6 +3,7 @@ package com.crystalgui.widget.svg;
 import com.crystalgui.ui.service.Input;
 import com.crystalgui.ui.service.Drag;
 import com.crystalgraphics.svg.style.SvgBasicStyleSource;
+import com.crystalgraphics.svg.element.SvgImage;
 import com.crystalgraphics.svg.element.SvgShape;
 import com.crystalgraphics.svg.SvgPoint;
 import com.crystalgraphics.svg.SvgBounds;
@@ -603,6 +604,19 @@ public final class SvgElement extends UIElement implements Measurable, DataProvi
      */
     public SvgText text(String id) {
         return kind(id, SvgText.class, "text", "a text", SvgText.text(""));
+    }
+
+    /**
+     * The {@code image} whose id is {@code id}, to show another file in it.
+     *
+     * <pre>{@code
+     * profile.image("portrait").href("mymod:textures/gui/mira.png");
+     * }</pre>
+     *
+     * With no such image it warns, and gives one that is in no drawing.
+     */
+    public SvgImage image(String id) {
+        return kind(id, SvgImage.class, "image", "an image", new SvgImage(""));
     }
 
     /**

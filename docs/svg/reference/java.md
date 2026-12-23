@@ -399,6 +399,7 @@ health.text("number").content(hearts + " / 10");
 |---|---|
 | `drawing.shape("fill")` | a circle, a rectangle, a path or another shape |
 | `drawing.text("number")` | a `text` or a `tspan`. `content(...)` changes its words |
+| `drawing.image("portrait")` | an `image`. `href(...)` shows another file |
 | `drawing.animation("glow")` | an [animation](animation.md#start-it-from-java-and-hear-it-end) |
 | `drawing.find("wood")` | whatever has that id, such as a `g` or a `use`. It's `null` if nothing has it |
 

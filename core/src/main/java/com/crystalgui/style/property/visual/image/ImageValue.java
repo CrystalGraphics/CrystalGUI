@@ -1,5 +1,6 @@
 package com.crystalgui.style.property.visual.image;
 
+import com.crystalgraphics.svg.SvgPicture;
 import com.crystalgui.render.image.MaterialArguments;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -587,14 +588,7 @@ public class ImageValue extends StyleValue<CgUiImage> {
      */
     public static CgUiImage ofAddress(String path) {
         // An SVG is a vector, drawn through the icon path: a file or address named .svg, or a data: URL of its type
-        int end = path.length();
-        for (char mark : new char[] {'?', '#'}) {
-            int at = path.indexOf(mark);
-            if (at >= 0 && at < end) end = at;
-        }
-        boolean svg = path.regionMatches(true, 0, "data:", 0, 5) ? path.regionMatches(true, 5, "image/svg+xml", 0, 13)
-                : path.substring(0, end).toLowerCase(Locale.ROOT).endsWith(".svg");
-        if (svg) {
+        if (SvgPicture.named(path)) {
             return new CgUiImage.Icon(path, false, 0xFFFFFFFF, false, 0f, null);
         }
         return CgUiImage.Picture.of(path);

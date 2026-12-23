@@ -104,6 +104,7 @@ public class SvgElementApiTest extends UiDocumentTestBase {
         svg.shape("land");
         warned("shape(\"land\"): that is a <g>, not a shape");
         svg.text("bra").content("x");
+        svg.image("bra").href("x.png");
         svg.play("bra").stop("bra").zoomTo("bra").remove("bra").append("bra", SvgShape.circle(0, 0, 1));
         assertEquals(1f, svg.zoom(), 0f);
     }

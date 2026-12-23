@@ -440,6 +440,7 @@ SvgImage potion = new SvgImage("mymod:textures/gui/healing-potion.png").at(10, 2
 drawing.append(potion);
 
 potion.href("mymod:textures/gui/empty-bottle.png");        // another file, whenever you like
+drawing.image("bottle").href("mymod:textures/gui/empty-bottle.png");      // or one that's in the file, by its id
 ```
 
 ---
