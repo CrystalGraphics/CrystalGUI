@@ -7,6 +7,8 @@ import javax.annotation.Nullable;
 import com.crystalgraphics.api.canvas.CgCanvas;
 import com.crystalgraphics.api.paint.effect.CgFilter;
 import com.crystalgraphics.api.vector.CgVectorPath;
+import com.crystalgraphics.svg.element.SvgDefs;
+import com.crystalgraphics.svg.element.SvgSymbol;
 import com.crystalgraphics.svg.paint.SvgClipPath;
 import com.crystalgraphics.svg.paint.SvgFilter;
 import com.crystalgraphics.svg.paint.SvgMask;
@@ -56,6 +58,15 @@ public final class SvgTwin extends UIElement implements BoxReference {
     @Override
     public boolean takesOuterRules() {
         return copy;
+    }
+
+    @Override
+    public boolean isTemplate() {
+        if (copy) return false;
+        for (SvgNode at = node; at != null; at = at.parent()) {
+            if (at instanceof SvgDefs || at instanceof SvgSymbol) return true;
+        }
+        return false;
     }
 
     /** A twin of type {@code name}, bound to its node by the {@code svg}. */

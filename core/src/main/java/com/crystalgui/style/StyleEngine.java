@@ -1480,7 +1480,7 @@ public final class StyleEngine {
                     slots.add(each.slot());
                     continue;
                 }
-                StyleValue<?> value = valueIn(each.value(), environment);
+                StyleValue<?> value = valueIn(element, each.value(), environment);
                 // An if(media()) or a function that may ask is worked out again when the document's size changes
                 if (each.value() instanceof DeferredValue<?> asking && asking.readsScreen()) {
                     sized = true;
@@ -1539,7 +1539,7 @@ public final class StyleEngine {
                 Map<StyleProperty<?>, Object> values = new HashMap<>();
                 for (Matched each : named.getValue().values()) {
                     // NaN: an `em` in a highlight stays at its reference size, as it has no element of its own.
-                    StyleValue<?> value = each.value() == null ? null : valueIn(each.value(), environment);
+                    StyleValue<?> value = each.value() == null ? null : valueIn(element, each.value(), environment);
                     StyleSlot<?> slot = each.value() == null ? each.slot() : fill(each.slot(), value, Float.NaN);
                     // `currentcolor` there is the element's own colour
                     if (value instanceof CurrentColorValue colour) {
@@ -1589,11 +1589,11 @@ public final class StyleEngine {
 
     /** {@code value} with {@code environment}'s variables; null, and said why, when that comes to nothing. */
     @Nullable
-    private static StyleValue<?> valueIn(StyleValue<?> value, StyleEnvironment environment) {
+    private static StyleValue<?> valueIn(Styleable element, StyleValue<?> value, StyleEnvironment environment) {
         if (!(value instanceof DeferredValue<?> deferred)) return value;
         StyleValue<?> resolved = deferred.resolve(environment);
         // Away from any document there are no variables to miss
-        if (resolved == null && environment.theme() != ResolvedTheme.NONE) deferred.reportInvalid(environment);
+        if (resolved == null && environment.theme() != ResolvedTheme.NONE && !element.isTemplate()) deferred.reportInvalid(environment);
         return resolved;
     }
 

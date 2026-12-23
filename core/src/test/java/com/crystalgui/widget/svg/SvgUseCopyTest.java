@@ -1,7 +1,9 @@
 package com.crystalgui.widget.svg;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertSame;
+import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
 
@@ -46,6 +48,16 @@ public class SvgUseCopyTest {
         assertEquals(0xFF0000FF, copy(svg, "u", "r").fill().argb());
         ((SvgUse) svg.find("u")).href("#s");
         assertEquals(0xFF000000, copy(svg, "u", "s").fill().argb());
+    }
+
+    @Test
+    public void whatIsInDefsIsATemplateAndItsCopyIsNot() {
+        SvgElement svg = svg("<defs><g><rect id='r' width='1' height='1'/></g></defs><use id='u' href='#r'/>");
+        document.update(400, 300);
+        SvgTwin drawn = (SvgTwin) svg.element(svg.find("r"));
+        assertTrue(drawn.isTemplate());
+        assertFalse(drawn.copies.get(0).isTemplate());
+        assertFalse(((SvgTwin) svg.element(svg.find("u"))).isTemplate());
     }
 
     @Test
