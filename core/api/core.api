@@ -23465,6 +23465,7 @@ com/crystalgui/widget/overlay/Tooltip
   method public reposition ()V
   method public setArrow (Z)Lcom/crystalgui/widget/overlay/Tooltip;
   method public setDelay (F)Lcom/crystalgui/widget/overlay/Tooltip;
+  method public setAtPointer (Z)Lcom/crystalgui/widget/overlay/Tooltip;
   method public setDescription (Ljava/lang/String;)Lcom/crystalgui/widget/overlay/Tooltip;
   method public setEdgeOf (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/widget/overlay/Tooltip;
   method public setGap (F)Lcom/crystalgui/widget/overlay/Tooltip;

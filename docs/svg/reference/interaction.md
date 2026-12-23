@@ -553,7 +553,7 @@ Put a `title` first inside a shape or a `g`, and its words appear when players p
 </svg>
 ```
 
-It's CrystalGUI's ordinary [tooltip](../../css/reference/motion/tooltips.md), so your theme styles it. If a shape has none, it
+**It stays under the pointer as they move.** It's CrystalGUI's ordinary [tooltip](../../css/reference/motion/tooltips.md), so your theme styles it. If a shape has none, it
 shows the one from the closest `g` around it, or the `svg`'s own.
 
 ---
@@ -639,7 +639,8 @@ styled like a [g](elements.md#g), so `.sign a:hover path` lights up an arrow whi
 }
 ```
 
-- **The ring is `2px` wide,** and its colour is [outline-color](../../css/reference/borders/outlines.md#outline-color).
+- **The ring is the shape's [outline](../../css/reference/borders/outlines.md#outline).** `outline: 3px solid gold` makes it thicker and gold, and `outline: none`
+  takes it away, such as when your own `:focus-visible` already shows it.
 - **`tabindex="-1"`** gives a shape focus when it's clicked, but Tab doesn't stop there.
 - **Enter and Space click it.** While a shape has focus, they run what you gave [onClick](#do-something-when-players-click-a-shape),
   so a drawing you can click also works from the keyboard.
