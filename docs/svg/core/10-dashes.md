@@ -251,7 +251,7 @@ middle.
 ### 5. Let Java choose the number
 
 The button already changes a number in your Java, and your CSS has a number that needs changing. They only have to meet. They can do that in a **CSS variable**: a name that Java puts a value in, and CSS reads it from.
-The dragon's `--rage` was one, in [Lesson 6](06-change-a-drawing.md#6-make-it-angry).
+The dragon's `--rage` was one, in [Lesson 6, Change a drawing while it's on the screen](06-change-a-drawing.md#6-make-it-angry).
 
 Start with the Java. In `BrewPage.java`, find `show`, and add the line in the middle:
 

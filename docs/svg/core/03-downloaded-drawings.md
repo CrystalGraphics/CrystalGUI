@@ -142,7 +142,7 @@ It looks like a lot, but nearly all of it can stay as it is:
 | `width="800" height="800"` | the size it asks for in other programs. CrystalGUI goes by the `viewBox` if there is one |
 | `<title>heart</title>` | its name |
 | `<!-- … -->` | a note, as in your own drawings |
-| `<g transform="translate(12 6.4)">` | moves everything in the group 12 across and 6.4 down. [Lesson 8](08-groups-and-transforms.md) is all about these |
+| `<g transform="translate(12 6.4)">` | moves everything in the group 12 across and 6.4 down. [Lesson 8, Groups and transforms: move shapes together](08-groups-and-transforms.md) is all about these |
 | the small letters in `d`, such as `c` and `a` | the same as `C` and `A`, but **each number counts from where the pen is**, and not from the corner of the paper |
 
 There's only one thing we want to change, and it's `stroke="#000000"`. Change it to this:

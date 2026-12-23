@@ -134,7 +134,7 @@ It's black for the reason you'd expect: nobody has coloured it.
 
 ### 2. Give it a class
 
-You could set its colour in Java. **But its looks are the stylesheet's job,** as they were in [Lesson 1](01-svg-and-css.md). Java gives it a class. Add this line between the two you have:
+You could set its colour in Java. **But its looks are the stylesheet's job,** as they were in [Lesson 1, SVG and CSS: who decides what](01-svg-and-css.md). Java gives it a class. Add this line between the two you have:
 
 ```java
         bar.addClass("bar");

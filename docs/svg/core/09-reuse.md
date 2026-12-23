@@ -329,6 +329,8 @@ They're 16 by 16. So to be in the middle of a node, each starts 8 to the left of
 }
 ```
 
+A picture has two classes, and both of them choose a `fill`. The later rule wins, so keep `.icon` below the other three.
+
 **You should see:** a heart, a sword and a flame on the first three.
 
 <p><img src="../../../images/svg/core/09-reuse/step-7.webp" alt="The bottom of the tree, close up, with a heart, a sword and a flame on three gold nodes" width="560"></p>

@@ -269,7 +269,7 @@ The dragon should get angrier with *every* hit, bit by bit. A class can only be 
 ```
 
 `setVariable` makes a **CSS variable**: a name that your stylesheet can look up. This one is how much of its health is gone. At the start that's `0`, halfway it's `0.5`, and at the end it's `1`. (The `f` tells Java to keep the
-part after the decimal point.)
+part after the decimal point, and the `"" +` turns the number into text, which is what a variable holds.)
 
 Two things in the drawing can use it. There's a glow behind the head that you haven't seen yet, because its `opacity` is `0`. And there are the eyes:
 
@@ -446,7 +446,7 @@ The button turns it round, and shows it:
         buttons.append(block);
 ```
 
-`hurt` asks about it, in its first line:
+`hurt` asks about it, in its first line. Read the brackets as *10 if it's blocking, and all of the damage if it isn't*:
 
 ```java
         health = Math.max(0, health - (blocking ? 10 : damage));
