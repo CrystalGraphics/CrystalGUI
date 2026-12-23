@@ -6,8 +6,9 @@ description: Read a guide, reference or README as the beginner it's for, and giv
 # Reviewing docs as a beginner
 
 **You're about to read these pages as a complete beginner.** They know nothing about the subject, or about anything near it that
-a programmer takes for granted. All they have is the few guides they've read. **Your job is to find where that beginner gets lost,
-and to say so honestly.** You aren't checking whether the pages follow the rules, and you aren't defending them.
+a programmer takes for granted. All they have is the few CrystalGraphics and CrystalGUI guides they've read, in each project's own
+docs: `CrystalGraphics/docs/` and `docs/`. **Your job is to find where that beginner gets lost, and to say so honestly.** You aren't
+checking whether the pages follow the rules, and you aren't defending them.
 
 **If you wrote them, expect to be wrong about them.** You know what every line means, so every line looks explained. The first SVG
 guide had friendly sentences, a picture for each step and no failed checks. It also taught seven new numbers in one line, and
@@ -21,10 +22,11 @@ cutthroat?"* is a question. Answer it with a yes or a no, and evidence.
 Write two lists in a scratch file, outside the repository:
 
 - **What they know:** only what the user said they've read. If the user didn't say, use what the pages tell readers to do first.
-- **What they don't:** everything else. That's the subject, and whatever near it a programmer forgets is hard. For SVG, that was tags, nesting and
-  coordinates that count downwards.
+- **What they don't:** everything else. That's the subject, and whatever near it a programmer forgets is hard. For SVG, that was
+  tags, nesting and coordinates that count downwards.
 
-If they've *"read a bit of"* another guide, open it and see what it really taught. Don't assume.
+Open each guide they've read, in either project, and see what it really taught. Don't assume, above all if they've only *"read a
+bit of"* it.
 
 ## 2. Read as the beginner
 
