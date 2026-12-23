@@ -145,7 +145,7 @@ panel = [
 </svg>""" }] } },
     { label = '''use, three times''', stage = { class = "stage", children = [{ svg = """
 <svg class="card" viewBox="0 0 120 120">
-<defs><path id="arrow" d="M20 36 H40 V24 L62 44 L40 64 V52 H20 Z"/></defs><use href="#arrow" fill="#ffb347" x="-12" y="-14"/><use href="#arrow" fill="#7df9ff" x="20" y="22"/><use href="#arrow" fill="#ff7ac6" x="50" y="58"/>
+<defs><path id="arrow" d="M20 36 H40 V24 L62 44 L40 64 V52 H20 Z"/></defs><use href="#arrow" fill="#ffb347" x="-12" y="-14"/><use href="#arrow" fill="#7df9ff" x="18" y="18"/><use href="#arrow" fill="#ff7ac6" x="48" y="50"/>
 </svg>""" }] } },
 ]
 
@@ -185,18 +185,18 @@ columns = 4
 panel = [
     { label = '''nothing more''', stage = { class = "stage", children = [{ svg = """
 <svg class="card" viewBox="0 0 120 120">
-<path stroke="#6ec6ff" stroke-width="1.5" stroke-dasharray="4 3" d="M60 10 V110 M10 60 H110"/><text x="60" y="60" font-size="34" font-weight="bold" fill="#ffd257" >Paw</text>
+<path stroke="#6ec6ff" stroke-width="1.5" stroke-dasharray="4 3" d="M60 10 V110 M10 60 H110"/><text x="60" y="60" font-size="24" font-weight="bold" fill="#ffd257" >Paw</text>
 </svg>""" }] } },
     { label = '''text-anchor: middle''', stage = { class = "stage", children = [{ svg = """
 <svg class="card" viewBox="0 0 120 120">
-<path stroke="#6ec6ff" stroke-width="1.5" stroke-dasharray="4 3" d="M60 10 V110 M10 60 H110"/><text x="60" y="60" font-size="34" font-weight="bold" fill="#ffd257" text-anchor="middle">Paw</text>
+<path stroke="#6ec6ff" stroke-width="1.5" stroke-dasharray="4 3" d="M60 10 V110 M10 60 H110"/><text x="60" y="60" font-size="24" font-weight="bold" fill="#ffd257" text-anchor="middle">Paw</text>
 </svg>""" }] } },
     { label = '''text-anchor: end''', stage = { class = "stage", children = [{ svg = """
 <svg class="card" viewBox="0 0 120 120">
-<path stroke="#6ec6ff" stroke-width="1.5" stroke-dasharray="4 3" d="M60 10 V110 M10 60 H110"/><text x="60" y="60" font-size="34" font-weight="bold" fill="#ffd257" text-anchor="end">Paw</text>
+<path stroke="#6ec6ff" stroke-width="1.5" stroke-dasharray="4 3" d="M60 10 V110 M10 60 H110"/><text x="60" y="60" font-size="24" font-weight="bold" fill="#ffd257" text-anchor="end">Paw</text>
 </svg>""" }] } },
     { label = '''and dominant-baseline: central''', stage = { class = "stage", children = [{ svg = """
 <svg class="card" viewBox="0 0 120 120">
-<path stroke="#6ec6ff" stroke-width="1.5" stroke-dasharray="4 3" d="M60 10 V110 M10 60 H110"/><text x="60" y="60" font-size="34" font-weight="bold" fill="#ffd257" text-anchor="middle" dominant-baseline="central">Paw</text>
+<path stroke="#6ec6ff" stroke-width="1.5" stroke-dasharray="4 3" d="M60 10 V110 M10 60 H110"/><text x="60" y="60" font-size="24" font-weight="bold" fill="#ffd257" text-anchor="middle" dominant-baseline="central">Paw</text>
 </svg>""" }] } },
 ]
