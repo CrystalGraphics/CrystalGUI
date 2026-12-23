@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 200">
+  <defs>
+    <linearGradient id="beam" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#4fd8ff" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#4fd8ff" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="hologram" color-interpolation-filters="sRGB" x="-0.3" y="-0.3" width="1.6" height="1.6">
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer result="blue">
+        <feFuncR type="table" tableValues="0.02 0.45"/>
+        <feFuncG type="table" tableValues="0.12 1"/>
+        <feFuncB type="table" tableValues="0.35 1"/>
+      </feComponentTransfer>
+      <feOffset dx="-8"/>
+      <feComponentTransfer result="ghost">
+        <feFuncA type="linear" slope="0.4"/>
+      </feComponentTransfer>
+      <feGaussianBlur in="blue" stdDeviation="9" result="glow"/>
+      <feMerge>
+        <feMergeNode in="glow"/>
+        <feMergeNode in="ghost"/>
+        <feMergeNode in="blue"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- the projector -->
+  <ellipse cx="90" cy="176" rx="52" ry="13" fill="#1a2233" stroke="#33415f" stroke-width="2"/>
+  <ellipse cx="90" cy="173" rx="38" ry="8" fill="#4fd8ff"/>
+  <path d="M52 173 L22 30 H158 L128 173 Z" fill="url(#beam)"/>
+
+  <!-- whoever is calling -->
+  <image id="caller" href="wolfquest:textures/gui/juno.svg" x="34" y="22" width="112" height="128" filter="url(#hologram)"/>
+</svg>

@@ -1,0 +1,627 @@
+# The pictures in docs/svg/core/15-filters.md, in order.
+#   python tools/studio/studio.py take svg/core/15-filters
+#
+# The window after each step, on a stage with the page's classes. The finished one is the mod's own window.
+
+page = "docs/svg/core/15-filters.md"
+images = "images/svg/core/15-filters"
+examples = ["svg/core/15-filters-finished"]
+
+[defaults]
+app = "wolfquest:call"
+sheet = "wolfquest:call"
+window = [60, 30, 700, 440]
+crop = "window"
+cursor = false
+scale = 2
+
+[lesson]
+starter = "examples/svg/core/15-filters"
+sheet = "src/main/resources/assets/wolfquest/ui/styles/call.css"
+
+[[picture]]
+name = "finished"
+step = 8
+moving = true
+scale = 1.6
+lossy = 88
+clip = { seconds = 3.0, fps = 30, start = [], later = [] }
+
+[[picture]]
+name = "uses"
+allows = "reaches past its window's content"
+app = ""
+css = ".uses { width: 866px; height: 422px; padding: 14px; flex-direction: row; flex-wrap: wrap; gap: 14px; background: #0e1014; } .cell { width: 270px; height: 190px; border-radius: 10px; background: #1b1e25; overflow: hidden; } .g { width: 270px; height: 190px; }"
+stage = { class = "uses", children = [{ class = "cell", children = [{ svg = '<svg class="g" viewBox="0 0 270 190"><defs><filter id="u-two" color-interpolation-filters="sRGB" x="0" y="0" width="1" height="1"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="table" tableValues="0.06 1"/><feFuncG type="table" tableValues="0.08 0.66"/><feFuncB type="table" tableValues="0.34 0.32"/></feComponentTransfer></filter></defs><image href="studio:textures/bridge.png" width="270" height="190" preserveAspectRatio="xMidYMid slice" filter="url(#u-two)"/></svg>' }] }, { class = "cell", children = [{ svg = '<svg class="g" viewBox="0 0 270 190"><defs><filter id="u-hit" color-interpolation-filters="sRGB" x="0" y="0" width="1" height="1"><feColorMatrix values="1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0" result="r0"/><feOffset dx="-7" result="r"/><feColorMatrix in="SourceGraphic" values="0 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 1 0"/><feOffset dx="7" result="b"/><feBlend in="r" in2="b" mode="screen"/></filter></defs><image href="studio:textures/bridge.png" width="270" height="190" preserveAspectRatio="xMidYMid slice" filter="url(#u-hit)"/></svg>' }] }, { class = "cell", children = [{ svg = '<svg class="g" viewBox="0 0 270 190"><defs><filter id="u-sea" color-interpolation-filters="sRGB" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.045" numOctaves="2" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="22" xChannelSelector="R" yChannelSelector="G"/><feColorMatrix values="0.25 0.1 0.05 0 0 0.1 0.6 0.2 0 0.05 0.1 0.35 0.7 0 0.18 0 0 0 1 0"/></filter></defs><image href="studio:textures/bridge.png" width="270" height="190" preserveAspectRatio="xMidYMid slice" filter="url(#u-sea)"/></svg>' }] }, { class = "cell", children = [{ svg = '<svg class="g" viewBox="0 0 270 190"><defs><filter id="u-night" color-interpolation-filters="sRGB" x="0" y="0" width="1" height="1"><feColorMatrix type="saturate" values="0"/><feComponentTransfer result="g"><feFuncR type="table" tableValues="0 0.45"/><feFuncG type="table" tableValues="0.08 1"/><feFuncB type="table" tableValues="0 0.35"/></feComponentTransfer></filter></defs><image href="studio:textures/bridge.png" width="270" height="190" preserveAspectRatio="xMidYMid slice" filter="url(#u-night)"/><g fill="none" stroke="#b6ffb0" stroke-width="2"><circle cx="135" cy="95" r="34"/><path d="M135 40 V76 M135 114 V150 M80 95 H116 M154 95 H190"/></g></svg>' }] }, { class = "cell", children = [{ svg = '<svg class="g" viewBox="0 0 270 190"><defs><filter id="u-film" color-interpolation-filters="sRGB" x="0" y="0" width="1" height="1"><feColorMatrix values="0.39 0.77 0.19 0 0 0.35 0.69 0.17 0 0 0.27 0.53 0.13 0 0 0 0 0 1 0" result="s"/><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2"/><feColorMatrix values="0 0 0 0 0.15 0 0 0 0 0.1 0 0 0 0 0.05 0 0 0 1.4 -0.45" result="grain"/><feMerge><feMergeNode in="s"/><feMergeNode in="grain"/></feMerge></filter></defs><image href="studio:textures/bridge.png" width="270" height="190" preserveAspectRatio="xMidYMid slice" filter="url(#u-film)"/></svg>' }] }, { class = "cell", children = [{ svg = '<svg class="g" viewBox="0 0 270 190"><defs><filter id="u-ice" color-interpolation-filters="sRGB" x="0" y="0" width="1" height="1"><feColorMatrix type="saturate" values="0.25"/><feComponentTransfer><feFuncR type="table" tableValues="0.3 0.93"/><feFuncG type="table" tableValues="0.47 0.99"/><feFuncB type="table" tableValues="0.62 1"/></feComponentTransfer></filter></defs><image href="studio:textures/bridge.png" width="270" height="190" preserveAspectRatio="xMidYMid slice" filter="url(#u-ice)"/></svg>' }] }] }
+crop = ".uses"
+window = [20, 20, 900, 480]
+
+[[picture]]
+name = "line"
+allows = "reaches past its window's content"
+app = ""
+css = ".line { width: 880px; height: 184px; background: #0d1222; }"
+stage = { children = [{ svg = """
+<svg class="line" viewBox="0 0 880 184"><svg x="8" y="14" width="132" height="132" viewBox="-14 -8 148 148"><g>
+  <path d="M32 66 C26 30 42 16 60 16 C80 16 94 30 88 66 L88 84 H32 Z" fill="#20242e"/>
+  <path d="M14 120 C16 98 36 92 60 92 C84 92 104 98 106 120 Z" fill="#e85d8a"/>
+  <path d="M50 80 H70 V94 C70 101 50 101 50 94 Z" fill="#b98059"/>
+  <ellipse cx="60" cy="60" rx="22" ry="26" fill="#dba67c"/>
+  <circle cx="38" cy="62" r="5" fill="#dba67c"/>
+  <circle cx="82" cy="62" r="5" fill="#dba67c"/>
+  <circle cx="51" cy="61" r="2.6" fill="#241c1c"/>
+  <circle cx="69" cy="61" r="2.6" fill="#241c1c"/>
+  <path d="M46 53 Q51 50 55 53 M65 53 Q69 50 74 53" fill="none" stroke="#20242e" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M60 62 L57.5 70 H61.5" fill="none" stroke="#b98059" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M53 77 Q60 81 67 77" fill="none" stroke="#8a3b3b" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M37 62 V40 C40 30 80 30 83 40 V62 L80 50 H40 Z" fill="#2b3040"/>
+  <path d="M36 100 C44 88 50 92 60 97 C70 92 76 88 84 100" fill="none" stroke="#ffd257" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="38" cy="70" r="2.6" fill="#ffd257"/>
+  <circle cx="82" cy="70" r="2.6" fill="#ffd257"/>
+
+</g></svg><text x="74" y="168" font-size="14" fill="#b9c4dc" text-anchor="middle">the picture</text><svg x="155" y="14" width="132" height="132" viewBox="-14 -8 148 148"><defs>    <filter id="q1" color-interpolation-filters="sRGB">
+      <feColorMatrix type="saturate" values="0"/>
+    </filter>
+</defs><g filter="url(#q1)">
+  <path d="M32 66 C26 30 42 16 60 16 C80 16 94 30 88 66 L88 84 H32 Z" fill="#20242e"/>
+  <path d="M14 120 C16 98 36 92 60 92 C84 92 104 98 106 120 Z" fill="#e85d8a"/>
+  <path d="M50 80 H70 V94 C70 101 50 101 50 94 Z" fill="#b98059"/>
+  <ellipse cx="60" cy="60" rx="22" ry="26" fill="#dba67c"/>
+  <circle cx="38" cy="62" r="5" fill="#dba67c"/>
+  <circle cx="82" cy="62" r="5" fill="#dba67c"/>
+  <circle cx="51" cy="61" r="2.6" fill="#241c1c"/>
+  <circle cx="69" cy="61" r="2.6" fill="#241c1c"/>
+  <path d="M46 53 Q51 50 55 53 M65 53 Q69 50 74 53" fill="none" stroke="#20242e" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M60 62 L57.5 70 H61.5" fill="none" stroke="#b98059" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M53 77 Q60 81 67 77" fill="none" stroke="#8a3b3b" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M37 62 V40 C40 30 80 30 83 40 V62 L80 50 H40 Z" fill="#2b3040"/>
+  <path d="M36 100 C44 88 50 92 60 97 C70 92 76 88 84 100" fill="none" stroke="#ffd257" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="38" cy="70" r="2.6" fill="#ffd257"/>
+  <circle cx="82" cy="70" r="2.6" fill="#ffd257"/>
+
+</g></svg><text x="221" y="168" font-size="14" fill="#b9c4dc" text-anchor="middle">no colour</text><svg x="302" y="14" width="132" height="132" viewBox="-14 -8 148 148"><defs>    <filter id="q2" color-interpolation-filters="sRGB">
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer>
+        <feFuncR type="table" tableValues="0.02 0.45"/>
+        <feFuncG type="table" tableValues="0.12 1"/>
+        <feFuncB type="table" tableValues="0.35 1"/>
+      </feComponentTransfer>
+    </filter>
+</defs><g filter="url(#q2)">
+  <path d="M32 66 C26 30 42 16 60 16 C80 16 94 30 88 66 L88 84 H32 Z" fill="#20242e"/>
+  <path d="M14 120 C16 98 36 92 60 92 C84 92 104 98 106 120 Z" fill="#e85d8a"/>
+  <path d="M50 80 H70 V94 C70 101 50 101 50 94 Z" fill="#b98059"/>
+  <ellipse cx="60" cy="60" rx="22" ry="26" fill="#dba67c"/>
+  <circle cx="38" cy="62" r="5" fill="#dba67c"/>
+  <circle cx="82" cy="62" r="5" fill="#dba67c"/>
+  <circle cx="51" cy="61" r="2.6" fill="#241c1c"/>
+  <circle cx="69" cy="61" r="2.6" fill="#241c1c"/>
+  <path d="M46 53 Q51 50 55 53 M65 53 Q69 50 74 53" fill="none" stroke="#20242e" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M60 62 L57.5 70 H61.5" fill="none" stroke="#b98059" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M53 77 Q60 81 67 77" fill="none" stroke="#8a3b3b" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M37 62 V40 C40 30 80 30 83 40 V62 L80 50 H40 Z" fill="#2b3040"/>
+  <path d="M36 100 C44 88 50 92 60 97 C70 92 76 88 84 100" fill="none" stroke="#ffd257" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="38" cy="70" r="2.6" fill="#ffd257"/>
+  <circle cx="82" cy="70" r="2.6" fill="#ffd257"/>
+
+</g></svg><text x="368" y="168" font-size="14" fill="#b9c4dc" text-anchor="middle">blue</text><svg x="449" y="14" width="132" height="132" viewBox="-14 -8 148 148"><defs>    <filter id="q3" color-interpolation-filters="sRGB">
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer>
+        <feFuncR type="table" tableValues="0.02 0.45"/>
+        <feFuncG type="table" tableValues="0.12 1"/>
+        <feFuncB type="table" tableValues="0.35 1"/>
+      </feComponentTransfer>
+      <feOffset dx="-8"/>
+      <feComponentTransfer>
+        <feFuncA type="linear" slope="0.4"/>
+      </feComponentTransfer>
+    </filter>
+</defs><g filter="url(#q3)">
+  <path d="M32 66 C26 30 42 16 60 16 C80 16 94 30 88 66 L88 84 H32 Z" fill="#20242e"/>
+  <path d="M14 120 C16 98 36 92 60 92 C84 92 104 98 106 120 Z" fill="#e85d8a"/>
+  <path d="M50 80 H70 V94 C70 101 50 101 50 94 Z" fill="#b98059"/>
+  <ellipse cx="60" cy="60" rx="22" ry="26" fill="#dba67c"/>
+  <circle cx="38" cy="62" r="5" fill="#dba67c"/>
+  <circle cx="82" cy="62" r="5" fill="#dba67c"/>
+  <circle cx="51" cy="61" r="2.6" fill="#241c1c"/>
+  <circle cx="69" cy="61" r="2.6" fill="#241c1c"/>
+  <path d="M46 53 Q51 50 55 53 M65 53 Q69 50 74 53" fill="none" stroke="#20242e" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M60 62 L57.5 70 H61.5" fill="none" stroke="#b98059" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M53 77 Q60 81 67 77" fill="none" stroke="#8a3b3b" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M37 62 V40 C40 30 80 30 83 40 V62 L80 50 H40 Z" fill="#2b3040"/>
+  <path d="M36 100 C44 88 50 92 60 97 C70 92 76 88 84 100" fill="none" stroke="#ffd257" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="38" cy="70" r="2.6" fill="#ffd257"/>
+  <circle cx="82" cy="70" r="2.6" fill="#ffd257"/>
+
+</g></svg><text x="515" y="168" font-size="14" fill="#b9c4dc" text-anchor="middle">ghost</text><svg x="596" y="14" width="132" height="132" viewBox="-14 -8 148 148"><defs>    <filter id="q4" color-interpolation-filters="sRGB">
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer result="blue">
+        <feFuncR type="table" tableValues="0.02 0.45"/>
+        <feFuncG type="table" tableValues="0.12 1"/>
+        <feFuncB type="table" tableValues="0.35 1"/>
+      </feComponentTransfer>
+      <feOffset dx="-8"/>
+      <feComponentTransfer result="ghost">
+        <feFuncA type="linear" slope="0.4"/>
+      </feComponentTransfer>
+      <feMerge>
+        <feMergeNode in="ghost"/>
+        <feMergeNode in="blue"/>
+      </feMerge>
+    </filter>
+</defs><g filter="url(#q4)">
+  <path d="M32 66 C26 30 42 16 60 16 C80 16 94 30 88 66 L88 84 H32 Z" fill="#20242e"/>
+  <path d="M14 120 C16 98 36 92 60 92 C84 92 104 98 106 120 Z" fill="#e85d8a"/>
+  <path d="M50 80 H70 V94 C70 101 50 101 50 94 Z" fill="#b98059"/>
+  <ellipse cx="60" cy="60" rx="22" ry="26" fill="#dba67c"/>
+  <circle cx="38" cy="62" r="5" fill="#dba67c"/>
+  <circle cx="82" cy="62" r="5" fill="#dba67c"/>
+  <circle cx="51" cy="61" r="2.6" fill="#241c1c"/>
+  <circle cx="69" cy="61" r="2.6" fill="#241c1c"/>
+  <path d="M46 53 Q51 50 55 53 M65 53 Q69 50 74 53" fill="none" stroke="#20242e" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M60 62 L57.5 70 H61.5" fill="none" stroke="#b98059" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M53 77 Q60 81 67 77" fill="none" stroke="#8a3b3b" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M37 62 V40 C40 30 80 30 83 40 V62 L80 50 H40 Z" fill="#2b3040"/>
+  <path d="M36 100 C44 88 50 92 60 97 C70 92 76 88 84 100" fill="none" stroke="#ffd257" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="38" cy="70" r="2.6" fill="#ffd257"/>
+  <circle cx="82" cy="70" r="2.6" fill="#ffd257"/>
+
+</g></svg><text x="662" y="168" font-size="14" fill="#b9c4dc" text-anchor="middle">stacked</text><svg x="743" y="14" width="132" height="132" viewBox="-14 -8 148 148"><defs>    <filter id="q5" color-interpolation-filters="sRGB" x="-0.3" y="-0.3" width="1.6" height="1.6">
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer result="blue">
+        <feFuncR type="table" tableValues="0.02 0.45"/>
+        <feFuncG type="table" tableValues="0.12 1"/>
+        <feFuncB type="table" tableValues="0.35 1"/>
+      </feComponentTransfer>
+      <feOffset dx="-8"/>
+      <feComponentTransfer result="ghost">
+        <feFuncA type="linear" slope="0.4"/>
+      </feComponentTransfer>
+      <feGaussianBlur in="blue" stdDeviation="9" result="glow"/>
+      <feMerge>
+        <feMergeNode in="glow"/>
+        <feMergeNode in="ghost"/>
+        <feMergeNode in="blue"/>
+      </feMerge>
+    </filter>
+</defs><g filter="url(#q5)">
+  <path d="M32 66 C26 30 42 16 60 16 C80 16 94 30 88 66 L88 84 H32 Z" fill="#20242e"/>
+  <path d="M14 120 C16 98 36 92 60 92 C84 92 104 98 106 120 Z" fill="#e85d8a"/>
+  <path d="M50 80 H70 V94 C70 101 50 101 50 94 Z" fill="#b98059"/>
+  <ellipse cx="60" cy="60" rx="22" ry="26" fill="#dba67c"/>
+  <circle cx="38" cy="62" r="5" fill="#dba67c"/>
+  <circle cx="82" cy="62" r="5" fill="#dba67c"/>
+  <circle cx="51" cy="61" r="2.6" fill="#241c1c"/>
+  <circle cx="69" cy="61" r="2.6" fill="#241c1c"/>
+  <path d="M46 53 Q51 50 55 53 M65 53 Q69 50 74 53" fill="none" stroke="#20242e" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M60 62 L57.5 70 H61.5" fill="none" stroke="#b98059" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M53 77 Q60 81 67 77" fill="none" stroke="#8a3b3b" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M37 62 V40 C40 30 80 30 83 40 V62 L80 50 H40 Z" fill="#2b3040"/>
+  <path d="M36 100 C44 88 50 92 60 97 C70 92 76 88 84 100" fill="none" stroke="#ffd257" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="38" cy="70" r="2.6" fill="#ffd257"/>
+  <circle cx="82" cy="70" r="2.6" fill="#ffd257"/>
+
+</g></svg><text x="809" y="168" font-size="14" fill="#b9c4dc" text-anchor="middle">with a glow</text><path d="M141 82 h12 m-6 -6 l6 6 l-6 6" fill="none" stroke="#ffd257" stroke-width="2.5"/><path d="M288 82 h12 m-6 -6 l6 6 l-6 6" fill="none" stroke="#ffd257" stroke-width="2.5"/><path d="M435 82 h12 m-6 -6 l6 6 l-6 6" fill="none" stroke="#ffd257" stroke-width="2.5"/><path d="M582 82 h12 m-6 -6 l6 6 l-6 6" fill="none" stroke="#ffd257" stroke-width="2.5"/><path d="M729 82 h12 m-6 -6 l6 6 l-6 6" fill="none" stroke="#ffd257" stroke-width="2.5"/></svg>
+""" }] }
+crop = ".line"
+window = [20, 20, 920, 250]
+
+[[picture]]
+name = "start"
+step = 0
+app = ""
+allows = "reaches past its window's content"
+stage = { class = "page", children = [{ svg = """
+<svg class="stage-light" viewBox="0 0 180 200">
+  <defs>
+    <linearGradient id="beam" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#4fd8ff" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#4fd8ff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <ellipse cx="90" cy="176" rx="52" ry="13" fill="#1a2233" stroke="#33415f" stroke-width="2"/>
+  <ellipse cx="90" cy="173" rx="38" ry="8" fill="#4fd8ff"/>
+  <path d="M52 173 L22 30 H158 L128 173 Z" fill="url(#beam)"/>
+
+  <image id="caller" href="wolfquest:textures/gui/juno.svg" x="34" y="22" width="112" height="128"/>
+</svg>
+""" }, { class = "card", children = [{ kind = "text", class = "name", text = "Juno" }, { kind = "text", text = "Calling from the night train" }, { class = "buttons", children = [{ kind = "button", text = "Talk" }, { kind = "button", text = "Hang up" }] }] }] }
+crop = ".page"
+
+[[picture]]
+name = "step-1"
+step = 1
+app = ""
+allows = "reaches past its window's content"
+stage = { class = "page", children = [{ svg = """
+<svg class="stage-light" viewBox="0 0 180 200">
+  <defs>
+    <linearGradient id="beam" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#4fd8ff" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#4fd8ff" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="hologram" color-interpolation-filters="sRGB">
+      <feColorMatrix type="saturate" values="0"/>
+    </filter>
+  </defs>
+
+  <ellipse cx="90" cy="176" rx="52" ry="13" fill="#1a2233" stroke="#33415f" stroke-width="2"/>
+  <ellipse cx="90" cy="173" rx="38" ry="8" fill="#4fd8ff"/>
+  <path d="M52 173 L22 30 H158 L128 173 Z" fill="url(#beam)"/>
+
+  <image id="caller" href="wolfquest:textures/gui/juno.svg" x="34" y="22" width="112" height="128" filter="url(#hologram)"/>
+</svg>
+""" }, { class = "card", children = [{ kind = "text", class = "name", text = "Juno" }, { kind = "text", text = "Calling from the night train" }, { class = "buttons", children = [{ kind = "button", text = "Talk" }, { kind = "button", text = "Hang up" }] }] }] }
+crop = ".page"
+
+[[picture]]
+name = "step-2"
+step = 2
+app = ""
+allows = "reaches past its window's content"
+stage = { class = "page", children = [{ svg = """
+<svg class="stage-light" viewBox="0 0 180 200">
+  <defs>
+    <linearGradient id="beam" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#4fd8ff" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#4fd8ff" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="hologram" color-interpolation-filters="sRGB">
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer>
+        <feFuncR type="table" tableValues="0.02 0.45"/>
+        <feFuncG type="table" tableValues="0.12 1"/>
+        <feFuncB type="table" tableValues="0.35 1"/>
+      </feComponentTransfer>
+    </filter>
+  </defs>
+
+  <ellipse cx="90" cy="176" rx="52" ry="13" fill="#1a2233" stroke="#33415f" stroke-width="2"/>
+  <ellipse cx="90" cy="173" rx="38" ry="8" fill="#4fd8ff"/>
+  <path d="M52 173 L22 30 H158 L128 173 Z" fill="url(#beam)"/>
+
+  <image id="caller" href="wolfquest:textures/gui/juno.svg" x="34" y="22" width="112" height="128" filter="url(#hologram)"/>
+</svg>
+""" }, { class = "card", children = [{ kind = "text", class = "name", text = "Juno" }, { kind = "text", text = "Calling from the night train" }, { class = "buttons", children = [{ kind = "button", text = "Talk" }, { kind = "button", text = "Hang up" }] }] }] }
+crop = ".page"
+
+[[picture]]
+name = "step-3"
+step = 3
+app = ""
+allows = "reaches past its window's content"
+stage = { class = "page", children = [{ svg = """
+<svg class="stage-light" viewBox="0 0 180 200">
+  <defs>
+    <linearGradient id="beam" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#4fd8ff" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#4fd8ff" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="hologram" color-interpolation-filters="sRGB">
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer>
+        <feFuncR type="table" tableValues="0.02 0.45"/>
+        <feFuncG type="table" tableValues="0.12 1"/>
+        <feFuncB type="table" tableValues="0.35 1"/>
+      </feComponentTransfer>
+      <feOffset dx="-8"/>
+      <feComponentTransfer>
+        <feFuncA type="linear" slope="0.4"/>
+      </feComponentTransfer>
+    </filter>
+  </defs>
+
+  <ellipse cx="90" cy="176" rx="52" ry="13" fill="#1a2233" stroke="#33415f" stroke-width="2"/>
+  <ellipse cx="90" cy="173" rx="38" ry="8" fill="#4fd8ff"/>
+  <path d="M52 173 L22 30 H158 L128 173 Z" fill="url(#beam)"/>
+
+  <image id="caller" href="wolfquest:textures/gui/juno.svg" x="34" y="22" width="112" height="128" filter="url(#hologram)"/>
+</svg>
+""" }, { class = "card", children = [{ kind = "text", class = "name", text = "Juno" }, { kind = "text", text = "Calling from the night train" }, { class = "buttons", children = [{ kind = "button", text = "Talk" }, { kind = "button", text = "Hang up" }] }] }] }
+crop = ".page"
+
+[[picture]]
+name = "step-4"
+step = 4
+app = ""
+allows = "reaches past its window's content"
+stage = { class = "page", children = [{ svg = """
+<svg class="stage-light" viewBox="0 0 180 200">
+  <defs>
+    <linearGradient id="beam" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#4fd8ff" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#4fd8ff" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="hologram" color-interpolation-filters="sRGB">
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer result="blue">
+        <feFuncR type="table" tableValues="0.02 0.45"/>
+        <feFuncG type="table" tableValues="0.12 1"/>
+        <feFuncB type="table" tableValues="0.35 1"/>
+      </feComponentTransfer>
+      <feOffset dx="-8"/>
+      <feComponentTransfer result="ghost">
+        <feFuncA type="linear" slope="0.4"/>
+      </feComponentTransfer>
+      <feMerge>
+        <feMergeNode in="ghost"/>
+        <feMergeNode in="blue"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <ellipse cx="90" cy="176" rx="52" ry="13" fill="#1a2233" stroke="#33415f" stroke-width="2"/>
+  <ellipse cx="90" cy="173" rx="38" ry="8" fill="#4fd8ff"/>
+  <path d="M52 173 L22 30 H158 L128 173 Z" fill="url(#beam)"/>
+
+  <image id="caller" href="wolfquest:textures/gui/juno.svg" x="34" y="22" width="112" height="128" filter="url(#hologram)"/>
+</svg>
+""" }, { class = "card", children = [{ kind = "text", class = "name", text = "Juno" }, { kind = "text", text = "Calling from the night train" }, { class = "buttons", children = [{ kind = "button", text = "Talk" }, { kind = "button", text = "Hang up" }] }] }] }
+crop = ".page"
+
+[[picture]]
+name = "step-5"
+step = 5
+app = ""
+allows = "reaches past its window's content"
+stage = { class = "page", children = [{ svg = """
+<svg class="stage-light" viewBox="0 0 180 200">
+  <defs>
+    <linearGradient id="beam" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#4fd8ff" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#4fd8ff" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="hologram" color-interpolation-filters="sRGB">
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer result="blue">
+        <feFuncR type="table" tableValues="0.02 0.45"/>
+        <feFuncG type="table" tableValues="0.12 1"/>
+        <feFuncB type="table" tableValues="0.35 1"/>
+      </feComponentTransfer>
+      <feOffset dx="-8"/>
+      <feComponentTransfer result="ghost">
+        <feFuncA type="linear" slope="0.4"/>
+      </feComponentTransfer>
+      <feGaussianBlur in="blue" stdDeviation="9" result="glow"/>
+      <feMerge>
+        <feMergeNode in="glow"/>
+        <feMergeNode in="ghost"/>
+        <feMergeNode in="blue"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <ellipse cx="90" cy="176" rx="52" ry="13" fill="#1a2233" stroke="#33415f" stroke-width="2"/>
+  <ellipse cx="90" cy="173" rx="38" ry="8" fill="#4fd8ff"/>
+  <path d="M52 173 L22 30 H158 L128 173 Z" fill="url(#beam)"/>
+
+  <image id="caller" href="wolfquest:textures/gui/juno.svg" x="34" y="22" width="112" height="128" filter="url(#hologram)"/>
+</svg>
+""" }, { class = "card", children = [{ kind = "text", class = "name", text = "Juno" }, { kind = "text", text = "Calling from the night train" }, { class = "buttons", children = [{ kind = "button", text = "Talk" }, { kind = "button", text = "Hang up" }] }] }] }
+crop = ".page"
+
+[[picture]]
+name = "step-6"
+step = 6
+app = ""
+allows = "reaches past its window's content"
+stage = { class = "page", children = [{ svg = """
+<svg class="stage-light" viewBox="0 0 180 200">
+  <defs>
+    <linearGradient id="beam" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#4fd8ff" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#4fd8ff" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="hologram" color-interpolation-filters="sRGB" x="-0.3" y="-0.3" width="1.6" height="1.6">
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer result="blue">
+        <feFuncR type="table" tableValues="0.02 0.45"/>
+        <feFuncG type="table" tableValues="0.12 1"/>
+        <feFuncB type="table" tableValues="0.35 1"/>
+      </feComponentTransfer>
+      <feOffset dx="-8"/>
+      <feComponentTransfer result="ghost">
+        <feFuncA type="linear" slope="0.4"/>
+      </feComponentTransfer>
+      <feGaussianBlur in="blue" stdDeviation="9" result="glow"/>
+      <feMerge>
+        <feMergeNode in="glow"/>
+        <feMergeNode in="ghost"/>
+        <feMergeNode in="blue"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <ellipse cx="90" cy="176" rx="52" ry="13" fill="#1a2233" stroke="#33415f" stroke-width="2"/>
+  <ellipse cx="90" cy="173" rx="38" ry="8" fill="#4fd8ff"/>
+  <path d="M52 173 L22 30 H158 L128 173 Z" fill="url(#beam)"/>
+
+  <image id="caller" href="wolfquest:textures/gui/juno.svg" x="34" y="22" width="112" height="128" filter="url(#hologram)"/>
+</svg>
+""" }, { class = "card", children = [{ kind = "text", class = "name", text = "Juno" }, { kind = "text", text = "Calling from the night train" }, { class = "buttons", children = [{ kind = "button", text = "Talk" }, { kind = "button", text = "Hang up" }] }] }] }
+crop = ".page"
+
+[[picture]]
+name = "step-7"
+step = 7
+app = ""
+allows = "reaches past its window's content"
+stage = { class = "page", children = [{ svg = """
+<svg class="stage-light" viewBox="0 0 180 200">
+  <defs>
+    <linearGradient id="beam" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#4fd8ff" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#4fd8ff" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="hologram" color-interpolation-filters="sRGB" x="-0.3" y="-0.3" width="1.6" height="1.6">
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer result="blue">
+        <feFuncR type="table" tableValues="0.02 0.45"/>
+        <feFuncG type="table" tableValues="0.12 1"/>
+        <feFuncB type="table" tableValues="0.35 1"/>
+      </feComponentTransfer>
+      <feOffset dx="-8"/>
+      <feComponentTransfer result="ghost">
+        <feFuncA type="linear" slope="0.4"/>
+      </feComponentTransfer>
+      <feGaussianBlur in="blue" stdDeviation="9" result="glow"/>
+      <feMerge>
+        <feMergeNode in="glow"/>
+        <feMergeNode in="ghost"/>
+        <feMergeNode in="blue"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <ellipse cx="90" cy="176" rx="52" ry="13" fill="#1a2233" stroke="#33415f" stroke-width="2"/>
+  <ellipse cx="90" cy="173" rx="38" ry="8" fill="#4fd8ff"/>
+  <path d="M52 173 L22 30 H158 L128 173 Z" fill="url(#beam)"/>
+
+  <image id="caller" href="wolfquest:textures/gui/juno.svg" x="34" y="22" width="112" height="128" filter="url(#hologram)"/>
+</svg>
+""" }, { class = "card", children = [{ kind = "text", class = "name", text = "Juno" }, { kind = "text", text = "Calling from the night train" }, { class = "buttons", children = [{ kind = "button", text = "Talk" }, { kind = "button", text = "Hang up" }] }] }] }
+crop = ".page"
+
+[[picture]]
+name = "others"
+allows = "reaches past its window's content"
+app = ""
+css = ".ot { width: 880px; height: 200px; background: #0a0f1e; }"
+stage = { children = [{ svg = """
+<svg class="ot" viewBox="0 0 880 200"><defs>    <filter id="oh" color-interpolation-filters="sRGB" x="-0.3" y="-0.3" width="1.6" height="1.6">
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer result="blue">
+        <feFuncR type="table" tableValues="0.02 0.45"/>
+        <feFuncG type="table" tableValues="0.12 1"/>
+        <feFuncB type="table" tableValues="0.35 1"/>
+      </feComponentTransfer>
+      <feOffset dx="-8"/>
+      <feComponentTransfer result="ghost">
+        <feFuncA type="linear" slope="0.4"/>
+      </feComponentTransfer>
+      <feGaussianBlur in="blue" stdDeviation="9" result="glow"/>
+      <feMerge>
+        <feMergeNode in="glow"/>
+        <feMergeNode in="ghost"/>
+        <feMergeNode in="blue"/>
+      </feMerge>
+    </filter>
+</defs><g transform="translate(40 24)"><g filter="url(#oh)"><g transform="scale(1.25)">
+  <circle cx="60" cy="42" r="32" fill="#1e1614"/>
+  <path d="M14 120 C16 98 36 92 60 92 C84 92 104 98 106 120 Z" fill="#23614f"/>
+  <path d="M50 80 H70 V94 C70 101 50 101 50 94 Z" fill="#5c3522"/>
+  <ellipse cx="60" cy="60" rx="22" ry="26" fill="#7a4a30"/>
+  <circle cx="38" cy="62" r="5" fill="#7a4a30"/>
+  <circle cx="82" cy="62" r="5" fill="#7a4a30"/>
+  <circle cx="51" cy="61" r="2.6" fill="#241c1c"/>
+  <circle cx="69" cy="61" r="2.6" fill="#241c1c"/>
+  <path d="M46 53 Q51 50 55 53 M65 53 Q69 50 74 53" fill="none" stroke="#1e1614" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M60 62 L57.5 70 H61.5" fill="none" stroke="#5c3522" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M51 76 Q60 85 69 76" fill="none" stroke="#8a3b3b" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M37 58 C36 40 46 33 60 33 C74 33 84 40 83 58 C82 48 76 43 60 43 C44 43 38 48 37 58 Z" fill="#1e1614"/>
+  <g fill="none" stroke="#f4ead2" stroke-width="2.2"><circle cx="51" cy="61" r="7.5"/><circle cx="69" cy="61" r="7.5"/><path d="M58.5 60 H61.5"/></g>
+  <path d="M50 93 L60 104 L70 93" fill="none" stroke="#f4ead2" stroke-width="4"/>
+
+</g></g></g><g transform="translate(250 24)"><g filter="url(#oh)"><g transform="scale(1.25)">
+  
+  <defs>
+    <linearGradient id="liquid" x1="0" y1="0" x2="0" y2="1">
+      <stop class="liquid-top" offset="0" stop-color="#ff7ac6"/>
+      <stop class="liquid-bottom" offset="1" stop-color="#5b1fa8"/>
+    </linearGradient>
+    <linearGradient id="cork">
+      <stop offset="0" stop-color="#e0a868"/>
+      <stop offset="1" stop-color="#7a4a22"/>
+    </linearGradient>
+    <linearGradient id="heart" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff0f6"/>
+      <stop offset="1" stop-color="#ff9ccf"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop offset="0" stop-color="#c45cff"/>
+      <stop offset="1" stop-color="#c45cff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  
+  <circle class="glow" cx="60" cy="72" r="48" fill="url(#glow)"/>
+
+  
+  <rect x="51" y="5" width="18" height="14" rx="3" fill="url(#cork)"/>
+
+  
+  <path d="M48 24 V42 A36 36 0 1 0 72 42 V24" fill="#cfe8ff" fill-opacity="0.15" stroke="#cfe8ff" stroke-width="5"/>
+
+  
+  <rect x="42" y="16" width="36" height="9" rx="4" fill="#e8f4ff"/>
+
+  
+  <path class="liquid" d="M30 68 Q45 60 60 68 T90 68 A31 31 0 1 1 30 68" fill="url(#liquid)"/>
+
+  
+  <g class="bubbles" fill="#f3c9ff">
+    <circle cx="42" cy="88" r="4"/>
+    <circle cx="79" cy="92" r="3"/>
+    <circle cx="72" cy="74" r="3.5"/>
+  </g>
+
+  
+  <path class="heart" d="M60 98 C46 90 44 78 52 77 C56 76 60 79 60 83 C60 79 64 76 68 77 C76 78 74 90 60 98 Z" fill="url(#heart)"/>
+
+  
+  <line x1="36" y1="66" x2="33" y2="78" stroke="white" stroke-width="5" stroke-linecap="round"/>
+
+  
+  <path class="sparkle" d="M98 20 L101 29 L110 32 L101 35 L98 44 L95 35 L86 32 L95 29 Z" fill="#ffd257"/>
+
+</g></g></g><g transform="translate(460 24)"><g filter="url(#oh)"><image href="studio:textures/bridge.png" y="14" width="180" height="120" preserveAspectRatio="xMidYMid slice"/></g></g><g transform="translate(690 24)"><g filter="url(#oh)"><rect y="46" width="150" height="54" rx="10" fill="#e0245e"/><text x="75" y="81" font-size="24" font-weight="bold" fill="white" text-anchor="middle">Launch</text></g></g></svg>
+""" }] }
+crop = ".ot"
+window = [20, 20, 920, 260]
+
+[[picture]]
+name = "answer"
+step = 7
+app = ""
+allows = "reaches past its window's content"
+stage = { class = "page", children = [{ svg = """
+<svg class="stage-light" viewBox="0 0 180 200">
+  <defs>
+    <linearGradient id="beam" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#4fd8ff" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#4fd8ff" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="hologram" color-interpolation-filters="sRGB" x="-0.3" y="-0.3" width="1.6" height="1.6">
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer result="blue">
+        <feFuncR type="table" tableValues="0.02 0.45"/>
+        <feFuncG type="table" tableValues="0.12 1"/>
+        <feFuncB type="table" tableValues="0.35 1"/>
+      </feComponentTransfer>
+      <feOffset dx="-8"/>
+      <feComponentTransfer result="ghost">
+        <feFuncA type="linear" slope="0.4"/>
+      </feComponentTransfer>
+      <feOffset in="blue" dx="8"/>
+      <feComponentTransfer result="ghost2">
+        <feFuncA type="linear" slope="0.4"/>
+      </feComponentTransfer>
+      <feGaussianBlur in="blue" stdDeviation="9" result="glow"/>
+      <feMerge>
+        <feMergeNode in="glow"/>
+        <feMergeNode in="ghost"/>
+        <feMergeNode in="ghost2"/>
+        <feMergeNode in="blue"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <ellipse cx="90" cy="176" rx="52" ry="13" fill="#1a2233" stroke="#33415f" stroke-width="2"/>
+  <ellipse cx="90" cy="173" rx="38" ry="8" fill="#4fd8ff"/>
+  <path d="M52 173 L22 30 H158 L128 173 Z" fill="url(#beam)"/>
+
+  <image id="caller" href="wolfquest:textures/gui/juno.svg" x="34" y="22" width="112" height="128" filter="url(#hologram)"/>
+</svg>
+""" }, { class = "card", children = [{ kind = "text", class = "name", text = "Juno" }, { kind = "text", text = "Calling from the night train" }, { class = "buttons", children = [{ kind = "button", text = "Talk" }, { kind = "button", text = "Hang up" }] }] }] }
+crop = ".page"

@@ -1,0 +1,48 @@
+/* Exploring an island */
+
+.page {
+    width: 100%;
+    height: 100%;
+    background: #2a2118;
+}
+
+.map {
+    width: 720px;
+    height: 360px;
+}
+
+.strip {
+    height: 100px;
+    flex-direction: row;
+    align-items: center;
+    gap: 14px;
+    color: #c9b893;
+}
+
+.guide {
+    width: 150px;
+    height: 100px;
+    background: url("wolfquest:textures/gui/otis.svg") center 30% / cover;
+    mask: url(#fade);
+}
+
+.name {
+    color: #f6ead0;
+    font-size: 22px;
+    font-weight: bold;
+}
+
+.place {
+    fill: url(#soft);
+    animation: clear 1s ease-out;
+}
+
+@keyframes clear {
+    from {
+        r: 0px;
+    }
+}
+
+#me {
+    transition: cx 1s, cy 1s;
+}

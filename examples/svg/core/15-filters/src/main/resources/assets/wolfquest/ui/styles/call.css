@@ -1,0 +1,36 @@
+/* Somebody's calling */
+
+.page {
+    width: 100%;
+    height: 100%;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 28px;
+    background: radial-gradient(#1a2440, #070a14);
+    color: #b9c4dc;
+}
+
+.stage-light {
+    width: 342px;
+    height: 380px;
+}
+
+.card {
+    gap: 6px;
+    padding: 18px 22px;
+    border-radius: 8px;
+    background: #232c44;
+}
+
+.name {
+    color: white;
+    font-size: 32px;
+    font-weight: bold;
+}
+
+.buttons {
+    flex-direction: row;
+    gap: 10px;
+    margin-top: 10px;
+}

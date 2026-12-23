@@ -1,0 +1,49 @@
+/* The level bar */
+
+.page {
+    width: 100%;
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: linear-gradient(#241a33, #110c1a);
+    color: white;
+}
+
+.level {
+    font-size: 30px;
+    font-weight: bold;
+}
+
+.next {
+    color: #b9aecb;
+}
+
+.bar {
+    width: 600px;
+    height: 88px;
+}
+
+.piece {
+    fill: #ffffff1f;
+}
+
+.full, .bonus {
+    fill: url(#sweep);
+}
+
+.stripe {
+    animation: slide 1s linear infinite;
+}
+
+@keyframes slide {
+    to {
+        translate: 14px 0;
+    }
+}
+
+.choices {
+    flex-direction: row;
+    gap: 10px;
+    margin-top: 12px;
+}
