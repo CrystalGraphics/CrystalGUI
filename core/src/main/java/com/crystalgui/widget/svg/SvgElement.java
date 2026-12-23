@@ -877,6 +877,11 @@ public final class SvgElement extends UIElement implements Measurable, DataProvi
         return this;
     }
 
+    /** As {@link #onDrag(String, SvgPointListener)}, for a shape made in Java. */
+    public SvgElement onDrag(SvgNode shape, SvgPointListener moved) {
+        return onDrag(shape, moved, null);
+    }
+
     /** As {@link #onDrag(String, SvgPointListener, Runnable)}, for a shape made in Java. */
     public SvgElement onDrag(SvgNode shape, SvgPointListener moved, @Nullable Runnable dropped) {
         drags.put(Objects.requireNonNull(shape, "shape"), new Dragging(Objects.requireNonNull(moved, "moved"), dropped));

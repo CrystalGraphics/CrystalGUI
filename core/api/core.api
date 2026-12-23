@@ -24618,6 +24618,7 @@ com/crystalgui/widget/svg/SvgElement
   method public onClick (Lcom/crystalgraphics/svg/SvgNode;Ljava/lang/Runnable;)Lcom/crystalgui/widget/svg/SvgElement;
   method public onClick (Ljava/lang/String;Lcom/crystalgui/widget/svg/SvgPointListener;)Lcom/crystalgui/widget/svg/SvgElement;
   method public onClick (Ljava/lang/String;Ljava/lang/Runnable;)Lcom/crystalgui/widget/svg/SvgElement;
+  method public onDrag (Lcom/crystalgraphics/svg/SvgNode;Lcom/crystalgui/widget/svg/SvgPointListener;)Lcom/crystalgui/widget/svg/SvgElement;
   method public onDrag (Lcom/crystalgraphics/svg/SvgNode;Lcom/crystalgui/widget/svg/SvgPointListener;Ljava/lang/Runnable;)Lcom/crystalgui/widget/svg/SvgElement;
   method public onDrag (Ljava/lang/String;Lcom/crystalgui/widget/svg/SvgPointListener;)Lcom/crystalgui/widget/svg/SvgElement;
   method public onDrag (Ljava/lang/String;Lcom/crystalgui/widget/svg/SvgPointListener;Ljava/lang/Runnable;)Lcom/crystalgui/widget/svg/SvgElement;

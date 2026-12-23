@@ -25,6 +25,8 @@ import com.crystalgraphics.svg.anim.SvgAnimation;
 import com.crystalgraphics.svg.element.SvgShape;
 import com.crystalgraphics.svg.element.SvgText;
 import com.crystalgraphics.svg.element.SvgUse;
+import com.crystalgraphics.svg.paint.SvgFilter;
+import com.crystalgraphics.svg.paint.SvgFilterPrimitive;
 import com.crystalgraphics.svg.paint.SvgGradient;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.testsupport.UiDocumentTestBase;
@@ -347,6 +349,10 @@ public class SvgElementApiTest extends UiDocumentTestBase {
                 .calcMode("spline").keySplines("0 0 1 1")));
         frame(0.1f);
         warned("in <circle c> does nothing: keySplines has 1 and it needs 2");
+        svg.append(new SvgFilter().append(new SvgFilterPrimitive("feGaussianBlur").attribute("stdDeviation", "2")
+                .append(SvgAnimation.animate("stdDeviation").values("1", "5").dur("1s"))));
+        frame(0.1f);
+        warned("stdDeviation can't be animated");
     }
 
     @Test

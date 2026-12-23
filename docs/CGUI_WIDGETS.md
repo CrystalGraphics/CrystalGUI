@@ -1654,7 +1654,7 @@ moves, and nothing in it is hovered or clicked. `CrystalGraphics/docs/SVG.md` ha
 `svg` text; `unicode-bidi: isolate` acts as `embed`; `requiredExtensions` always fails, and `systemLanguage` is matched against
 `en-US`. Accessible names and roles are kept (`accessibleName()`) and nothing reads them aloud.
 
-Harness: `cgui-svg` shows every kind above; `cgui-svg-icon` every shipped icon.
+Harness: `cgui-svg` shows every kind above; `cgui-svg-icon` every shipped icon; `cgui-svg-cost` prints what a drawing costs a frame.
 
 ---
 
