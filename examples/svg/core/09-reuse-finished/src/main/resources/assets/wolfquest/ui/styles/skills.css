@@ -1,0 +1,40 @@
+/* The skill tree */
+
+.page {
+    width: 100%;
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(#262d55, #0c0f20);
+}
+
+.tree {
+    width: 640px;
+    height: 400px;
+}
+
+.done {
+    fill: #ffcf5a;
+    --inside: #7a4a12;
+    --icon: #fff3cf;
+}
+
+.ready {
+    fill: #7fd4ff;
+    --inside: #1b4a6b;
+    --icon: #d9f3ff;
+}
+
+.locked {
+    fill: #39426a;
+    --inside: #191e3a;
+    --icon: #5a6799;
+}
+
+.inside {
+    fill: var(--inside);
+}
+
+.icon {
+    fill: var(--icon);
+}

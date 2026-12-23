@@ -1,22 +1,23 @@
 ---
-title: "Draw a progress ring"
-description: Make a ring that fills up as something gets done, such as a potion brewing, a skill recharging or a level going up.
-sidebar_position: 1
+title: "Dashes: show how much of a line is done"
+description: Make a ring that fills up as something gets done, then a route that walks and a name that writes itself.
+sidebar_position: 11
 kind: lesson
 ---
 
-# Draw a progress ring
+# Dashes: show how much of a line is done
 
 <!-- remake: python tools/studio/studio.py take svg/core/10-dashes -->
 
-The potion you drew in [Introduction to SVG](../introduction/01-introduction-to-svg.md) is ready the moment it's on the screen.
-Real potions take a while, and players like to see how long is left. So let's draw a line round the bottle that grows as it
-brews:
+Dashes sound dull: a line with gaps in it, as on a road. But one dash can do something surprising. It can show **how much of a line is done**.
+
+Take the potion you drew in [Introduction to SVG](../introduction/01-introduction-to-svg.md). It's ready the moment it's on the screen, and real potions take a while. So let's draw a line round the bottle that
+grows as it brews:
 
 <p><img src="../../../images/svg/core/10-dashes/brew.webp" alt="A Brewing window with a glowing potion inside a dark ring. Each press of Add an ingredient makes a gold line grow round the ring by a quarter. When it closes, it turns green and the words say Ready to drink. One more press empties it" width="480"></p>
 
 A line that fills up like this is called a **progress ring**. It's a progress bar bent into a circle, which leaves its middle
-free for a picture. You could use one for a skill that's recharging, or for the experience left until the next level.
+free for a picture.
 
 It looks like something that needs a lot of maths. It doesn't. **The ring is one circle with a dashed line,** and you'll see how
 far a single dash can go.
@@ -33,9 +34,28 @@ There are three parts, and each one ends with something that works, so stop for 
 
 ---
 
+## Where you'd use it
+
+A line can do more than fill up. It can walk along, or write itself:
+
+<p><img src="../../../images/svg/core/10-dashes/uses.webp" alt="Six small pieces of UI: a download with a ring round an arrow, three abilities with one recharging, three rings for a day's goals, a gauge for petrol, a route across a map, and a signature on a dotted line" width="866"></p>
+
+---
+
+## One long dash
+
+This is the whole idea, before we build anything. A dashed line is a dash, a gap, a dash, a gap, and so on. **What if the first gap is so long that there's never a second dash?**
+
+<p><img src="../../../images/svg/core/10-dashes/one-dash.webp" alt="Three lines, each with a ring beside it. The first has many short dashes. The second has one dash that's a quarter of the line, and the rest is empty, so a quarter of the ring is gold. In the third, the one dash is three quarters of the line, and so is the gold on the ring" width="860"></p>
+
+Then all you see is one dash, and how long it is says how much is done. The line doesn't have to be straight. Bend it into a circle, and you have a ring.
+
+---
+
 ## What you need
 
 - **[Introduction to SVG](../introduction/01-introduction-to-svg.md), finished.** You'll use circles, lines and classes from it.
+- **[Lesson 6, Change a drawing while it's on the screen](06-change-a-drawing.md)** helps for the last part, where Java sends a number to CSS. You don't need its code.
 - **A fresh copy of [this lesson's mod](../../../examples/svg/core/10-dashes/),** open in the game. Copy the
   whole folder to a new place, such as `wolfquest-brewing`, start the game from there, and open *Brewing* from the launcher.
 - **Three of its files open in your editor:**
@@ -230,8 +250,8 @@ middle.
 
 ### 5. Let Java choose the number
 
-The button already changes a number in your Java, and your CSS has a number that needs changing. They only have to meet. The place
-where they meet is a **CSS variable**: a name that your Java puts a value in, and your CSS reads it from.
+The button already changes a number in your Java, and your CSS has a number that needs changing. They only have to meet. They can do that in a **CSS variable**: a name that Java puts a value in, and CSS reads it from.
+The dragon's `--rage` was one, in [Lesson 6](06-change-a-drawing.md#6-make-it-angry).
 
 Start with the Java. In `BrewPage.java`, find `show`, and add the line in the middle:
 
@@ -404,7 +424,7 @@ everything after the decimal point when it divides whole numbers.
 
 ## Make it a gauge
 
-These last three are extras. Each one only changes `brew.css`, and starts from the ring you've finished. So take one out again before
+The rest of this page is extras. The ones for your ring only change `brew.css`, and start from the ring you've finished. So take one out again before
 you try the next.
 
 A gauge has a gap at the bottom, like the dial in a car. So it uses three quarters of the circle, which is `75` of our 100. Let's do
@@ -468,6 +488,78 @@ When a skill recharges, a ring that *disappears* looks better than one that fill
 the `calc()` turns `25px` into `-25px`. The first quarter of the ring is empty then, and at `100` all of it is.
 
 <p><img src="../../../images/svg/core/10-dashes/empties.webp" alt="A whole gold ring that empties clockwise from the top, a quarter for each press, until only the dark ring is left" width="400"></p>
+
+---
+
+## Make a line walk
+
+That slide can go on for ever, too. Give a line ordinary dashes, and slide them by **exactly one dash and one gap**. When it starts again, every dash is where the one before it was, so nobody can see a jump:
+
+<p><img src="../../../images/svg/core/10-dashes/walks.webp" alt="A clip of a dashed white line that winds from a white dot to a red one, over a green map. Its dashes walk along it without stopping" width="560"></p>
+
+```xml
+<svg class="card" viewBox="0 0 280 140">
+  <path class="route" d="M24 112 C70 112 60 52 104 52 S150 104 190 96 S226 40 256 34"/>
+  <circle cx="24" cy="112" r="6" fill="white"/>
+  <circle cx="256" cy="34" r="6" fill="#ff5a5a"/>
+</svg>
+```
+
+```css
+.route {
+    fill: none;
+    stroke: white;
+    stroke-width: 4px;
+    stroke-dasharray: 10px 8px;
+    animation: walk 1s linear infinite;
+}
+
+@keyframes walk {
+    to {
+        stroke-dashoffset: -18px;
+    }
+}
+```
+
+`10px` and `8px` are `18px` together. It's a minus, so they walk forwards, from the path's `M` to its end. This is a drawing of its own, so you can try it in [the starter drawing board](00-get-the-drawing-board.md).
+
+---
+
+## Make a line write itself
+
+And if the dash is as long as the whole line, slide it all the way off, then let it come back. It looks as if somebody's writing:
+
+<p><img src="../../../images/svg/core/10-dashes/writes.webp" alt="A clip of a signature that writes itself in dark blue ink on cream paper, from left to right, and then starts again" width="560"></p>
+
+```xml
+<svg class="card" viewBox="0 0 280 140">
+  <path class="name" d="M30 96 C36 40 70 18 72 44 C74 70 38 78 52 98 C62 112 78 74 92 74 C104 74 86 100 98 100 C110 100 112 72 122 74 C130 76 116 100 128 100 C140 100 140 72 150 72 C160 72 150 100 162 100 C178 100 182 40 172 40 C160 40 164 100 180 100 C194 100 206 84 246 78"/>
+</svg>
+```
+
+```css
+.name {
+    fill: none;
+    stroke: #1d2a5e;
+    stroke-width: 4px;
+    stroke-linecap: round;
+    path-length: 100;
+    stroke-dasharray: 100px;
+    animation: write 3s ease-in-out infinite;
+}
+
+@keyframes write {
+    from {
+        stroke-dashoffset: 100px;
+    }
+
+    70% {
+        stroke-dashoffset: 0px;
+    }
+}
+```
+
+`path-length: 100` is what makes this work for *any* line, however long. At `100px` the dash hasn't started, and at `0px` it's all there. It gets there at `70%`, and rests until the three seconds are over.
 
 ---
 
@@ -753,10 +845,10 @@ com.example.wolfquest.WolfQuestPlugin
 - send a number from Java to CSS with `setVariable(...)` and `var()`
 - change how something looks with a class that comes and goes
 - turn a ring into a gauge
+- make dashes walk, and a line write itself
 
 ---
 
 ## Next
 
-Your ring has one number behind it. [SVG in Java](../reference/java.md) shows what a drawing can do with a whole list of them, such as a
-chart that moves when the prices change.
+Now your lines can fill up and walk along. What they can't do yet is point at anything. [Lesson 11, Markers: put arrows and dots on a line](11-markers.md) gives them arrowheads that always turn the right way.

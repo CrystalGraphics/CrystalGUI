@@ -34,6 +34,28 @@ clip = { seconds = 6.4, fps = 30, start = [["point", "button @ Add an ingredient
 ] }
 
 [[picture]]
+name = "uses"
+app = ""
+allows = "reaches past its window's content"
+cursor = false
+css = '.uses { width: 866px; height: 422px; padding: 14px; flex-direction: row; flex-wrap: wrap; gap: 14px; background: #0e1014; } .cell { width: 270px; height: 190px; border-radius: 10px; background: #1b1e25; overflow: hidden; } .g { width: 270px; height: 190px; } .w { background: #f5f6f8; } .k { background: black; } .p { background: #fdf8ea; } .f { background: image("studio:textures/bridge.png") center / cover; }'
+stage = { class = "uses", children = [{ class = "cell", children = [{ svg = '<svg class="g" viewBox="0 0 270 190"><circle cx="70" cy="95" r="38" fill="none" stroke="#ffffff22" stroke-width="8"/><circle cx="70" cy="95" r="38" fill="none" stroke="#4d7cfe" stroke-width="8" stroke-linecap="round" pathLength="100" stroke-dasharray="64 100" transform="rotate(0 70 95)"/><path d="M70 78 V108 M58 97 L70 109 L82 97" fill="none" stroke="white" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><text x="130" y="90" font-size="14" font-weight="bold" fill="white" text-anchor="start">field-recording</text><text x="130" y="112" font-size="11.5" font-weight="normal" fill="#9aa4b5" text-anchor="start">64%, 3 MB a second</text></svg>' }] }, { class = "cell f", children = [{ svg = '<svg class="g" viewBox="0 0 270 190"><rect x="22" y="66" width="62" height="62" rx="10" fill="#000000a0"/><g transform="translate(37 81) scale(1.33)"><path d="M14 2 L5 13.5 H11 L10 22 L19 10 H13 Z" fill="#7fd4ff" fill-opacity="1"/></g><rect x="104" y="66" width="62" height="62" rx="10" fill="#000000a0"/><g transform="translate(119 81) scale(1.33)"><path d="M14 2 L5 13.5 H11 L10 22 L19 10 H13 Z" fill="#ffcf5a" fill-opacity="0.35"/></g><rect x="186" y="66" width="62" height="62" rx="10" fill="#000000a0"/><g transform="translate(201 81) scale(1.33)"><path d="M14 2 L5 13.5 H11 L10 22 L19 10 H13 Z" fill="#ff8fa3" fill-opacity="1"/></g><circle cx="135" cy="97" r="24" fill="none" stroke="#ffffff30" stroke-width="5"/><circle cx="135" cy="97" r="24" fill="none" stroke="#ffcf5a" stroke-width="5" stroke-linecap="round" pathLength="100" stroke-dasharray="60 100" transform="rotate(0 135 97)"/></svg>' }] }, { class = "cell k", children = [{ svg = '<svg class="g" viewBox="0 0 270 190"><circle cx="80" cy="95" r="60" fill="none" stroke="#ff3b6b38" stroke-width="14"/><circle cx="80" cy="95" r="60" fill="none" stroke="#ff3b6b" stroke-width="14" stroke-linecap="round" pathLength="100" stroke-dasharray="78 100" transform="rotate(0 80 95)"/><circle cx="80" cy="95" r="43" fill="none" stroke="#8fe33a38" stroke-width="14"/><circle cx="80" cy="95" r="43" fill="none" stroke="#8fe33a" stroke-width="14" stroke-linecap="round" pathLength="100" stroke-dasharray="92 100" transform="rotate(0 80 95)"/><circle cx="80" cy="95" r="26" fill="none" stroke="#2fd3e838" stroke-width="14"/><circle cx="80" cy="95" r="26" fill="none" stroke="#2fd3e8" stroke-width="14" stroke-linecap="round" pathLength="100" stroke-dasharray="55 100" transform="rotate(0 80 95)"/><text x="160" y="66" font-size="15" font-weight="bold" fill="#ff6d90" text-anchor="start">Move 78%</text><text x="160" y="98" font-size="15" font-weight="bold" fill="#a6ee5c" text-anchor="start">Train 92%</text><text x="160" y="130" font-size="15" font-weight="bold" fill="#5fe0f0" text-anchor="start">Stand 55%</text></svg>' }] }, { class = "cell w", children = [{ svg = '<svg class="g" viewBox="0 0 270 190"><g transform="rotate(225 135 104)"><circle cx="135" cy="104" r="66" fill="none" stroke="#dfe3ea" stroke-width="13" stroke-linecap="round" pathLength="100" stroke-dasharray="75 100"/><circle cx="135" cy="104" r="66" fill="none" stroke="#ff8a3d" stroke-width="13" stroke-linecap="round" pathLength="100" stroke-dasharray="20 100"/></g><text x="135" y="112" font-size="30" font-weight="bold" fill="#1b1e25" text-anchor="middle">27%</text><text x="135" y="134" font-size="14" font-weight="normal" fill="#5b6472" text-anchor="middle">fuel</text></svg>' }] }, { class = "cell", children = [{ svg = '<svg class="g" viewBox="0 0 270 190"><g transform="scale(1.36) translate(-41 0)"><rect width="280" height="140" fill="#8fc27a"/><path d="M0 0 H110 C90 30 60 24 40 44 S10 60 0 58 Z" fill="#6fae66"/><path d="M280 140 H150 C170 116 210 126 230 104 S266 84 280 88 Z" fill="#74b3d8"/><path d="M150 0 L176 30 L196 12 L214 34 L236 0 Z" fill="#c2a878"/><path d="M24 112 C70 112 60 52 104 52 S150 104 190 96 S226 40 256 34" fill="none" stroke="white" stroke-width="4" stroke-dasharray="10 8"/><circle cx="104" cy="52" r="0"/><circle cx="24" cy="112" r="6" fill="white"/><circle cx="222" cy="62" r="7" fill="#ff5a5a" stroke="white" stroke-width="2"/></g></svg>' }] }, { class = "cell p", children = [{ svg = '<svg class="g" viewBox="0 0 270 190"><path d="M30 96 C36 40 70 18 72 44 C74 70 38 78 52 98 C62 112 78 74 92 74 C104 74 86 100 98 100 C110 100 112 72 122 74 C130 76 116 100 128 100 C140 100 140 72 150 72 C160 72 150 100 162 100 C178 100 182 40 172 40 C160 40 164 100 180 100 C194 100 206 84 246 78" fill="none" stroke="#1d2a5e" stroke-width="4" stroke-linecap="round" transform="translate(-4 22)"/><path d="M24 140 H246" stroke="#9aa0ad" stroke-width="2" stroke-dasharray="2 5"/><text x="24" y="162" font-size="13" font-weight="normal" fill="#5b6472" text-anchor="start">Sign here</text></svg>' }] }] }
+crop = ".uses"
+window = [20, 20, 900, 480]
+scale = 2
+
+[[picture]]
+name = "one-dash"
+app = ""
+allows = "reaches past its window's content"
+cursor = false
+css = ".od { width: 860px; height: 330px; background: #1d1626; }"
+stage = { children = [{ svg = '<svg class="od" viewBox="0 0 860 330"><path d="M40 60 H620" stroke="#3a2d4a" stroke-width="12"/><path d="M40 60 H620" stroke="#ffd257" stroke-width="12" pathLength="100" stroke-dasharray="4 4"/><text x="40" y="92" font-size="16" fill="#cbbfd8">short dashes</text><circle cx="750" cy="60" r="38" fill="none" stroke="#3a2d4a" stroke-width="10"/><circle cx="750" cy="60" r="38" fill="none" stroke="#ffd257" stroke-width="10" stroke-linecap="butt" pathLength="100" stroke-dasharray="4 4" transform="rotate(0 750 60)"/><path d="M40 165 H620" stroke="#3a2d4a" stroke-width="12"/><path d="M40 165 H620" stroke="#ffd257" stroke-width="12" pathLength="100" stroke-dasharray="25 100"/><text x="40" y="197" font-size="16" fill="#cbbfd8">one dash: 25 of 100</text><circle cx="750" cy="165" r="38" fill="none" stroke="#3a2d4a" stroke-width="10"/><circle cx="750" cy="165" r="38" fill="none" stroke="#ffd257" stroke-width="10" stroke-linecap="butt" pathLength="100" stroke-dasharray="25 100" transform="rotate(0 750 165)"/><path d="M40 270 H620" stroke="#3a2d4a" stroke-width="12"/><path d="M40 270 H620" stroke="#ffd257" stroke-width="12" pathLength="100" stroke-dasharray="75 100"/><text x="40" y="302" font-size="16" fill="#cbbfd8">one dash: 75 of 100</text><circle cx="750" cy="270" r="38" fill="none" stroke="#3a2d4a" stroke-width="10"/><circle cx="750" cy="270" r="38" fill="none" stroke="#ffd257" stroke-width="10" stroke-linecap="butt" pathLength="100" stroke-dasharray="75 100" transform="rotate(0 750 270)"/></svg>' }] }
+crop = ".od"
+window = [20, 20, 900, 400]
+scale = 2
+
+[[picture]]
 name = "start"
 step = 0
 cursor = false
@@ -41,6 +63,7 @@ rules = ".track, .ring { display: none; }"
 
 [[picture]]
 name = "ring-map"
+allows = "reaches past its window's content"
 app = ""
 window = [20, 20, 640, 640]
 crop = ".card"
@@ -153,6 +176,7 @@ panel = [
 
 [[picture]]
 name = "states"
+allows = "reaches past its window's content"
 step = 8
 cursor = false
 crop = ".picture"
@@ -239,6 +263,40 @@ clip = { seconds = 6.4, fps = 30, start = [["point", "button @ Add an ingredient
     [4.6, ["click", "button @ Add an ingredient"]],
     [5.3, ["click", "button @ Add an ingredient"]],
 ] }
+
+[[picture]]
+name = "walks"
+app = ""
+cursor = false
+moving = true
+css = ".card { width: 560px; height: 280px; } .route { fill: none; stroke: white; stroke-width: 4px; stroke-dasharray: 10px 8px; animation: walk 1s linear infinite; } @keyframes walk { to { stroke-dashoffset: -18px; } } "
+stage = { children = [{ svg = """
+<svg class="card" viewBox="0 0 280 140"><rect width="280" height="140" fill="#8fc27a"/><path d="M0 0 H110 C90 30 60 24 40 44 S10 60 0 58 Z" fill="#6fae66"/><path d="M280 140 H150 C170 116 210 126 230 104 S266 84 280 88 Z" fill="#74b3d8"/><path d="M150 0 L176 30 L196 12 L214 34 L236 0 Z" fill="#c2a878"/>
+  <path class="route" d="M24 112 C70 112 60 52 104 52 S150 104 190 96 S226 40 256 34"/>
+  <circle cx="24" cy="112" r="6" fill="white"/>
+  <circle cx="256" cy="34" r="6" fill="#ff5a5a"/>
+</svg>
+""" }] }
+crop = ".card"
+window = [20, 20, 600, 340]
+scale = 2
+clip = { seconds = 2.0, fps = 30, start = [], later = [] }
+
+[[picture]]
+name = "writes"
+app = ""
+cursor = false
+moving = true
+css = ".card { width: 560px; height: 280px; background: #fdf8ea; } .name { fill: none; stroke: #1d2a5e; stroke-width: 4px; stroke-linecap: round; path-length: 100; stroke-dasharray: 100px; animation: write 3s ease-in-out infinite; } @keyframes write { from { stroke-dashoffset: 100px; } 70% { stroke-dashoffset: 0px; } } "
+stage = { children = [{ svg = """
+<svg class="card" viewBox="0 0 280 140">
+  <path class="name" d="M30 96 C36 40 70 18 72 44 C74 70 38 78 52 98 C62 112 78 74 92 74 C104 74 86 100 98 100 C110 100 112 72 122 74 C130 76 116 100 128 100 C140 100 140 72 150 72 C160 72 150 100 162 100 C178 100 182 40 172 40 C160 40 164 100 180 100 C194 100 206 84 246 78"/>
+</svg>
+""" }] }
+crop = ".card"
+window = [20, 20, 600, 340]
+scale = 2
+clip = { seconds = 3.0, fps = 30, start = [], later = [] }
 
 [[picture]]
 name = "glow"
