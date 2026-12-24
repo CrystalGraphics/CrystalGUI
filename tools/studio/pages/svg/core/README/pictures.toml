@@ -143,7 +143,7 @@ stage = { class = "all", children = [{ class = "c", children = [{ svg = """
 
   <!-- the ring, and the words round it -->
   <circle cx="100" cy="100" r="76" fill="none" stroke="#2c3448" stroke-width="9"/>
-  <circle cx="100" cy="100" r="76" fill="none" stroke="#ffb52e" stroke-width="9" stroke-linecap="round"
+  <circle cx="100" cy="100" r="76" fill="none" transform="rotate(-90 100 100)" stroke="#ffb52e" stroke-width="9" stroke-linecap="round"
       pathLength="100" stroke-dasharray="70 100"/>
   <text font-size="17" font-weight="bold" letter-spacing="2" fill="#f3e6c8" text-anchor="middle">
     <textPath href="#round" startOffset="50%">MOONLIGHT TONIC</textPath>
@@ -199,7 +199,7 @@ stage = { class = "all", children = [{ class = "c", children = [{ svg = """
 
   <!-- the ring, and the words round it -->
   <circle cx="100" cy="100" r="76" fill="none" stroke="#2c3448" stroke-width="9"/>
-  <circle cx="100" cy="100" r="76" fill="none" stroke="#ffb52e" stroke-width="9" stroke-linecap="round"
+  <circle cx="100" cy="100" r="76" fill="none" transform="rotate(-90 100 100)" stroke="#ffb52e" stroke-width="9" stroke-linecap="round"
       pathLength="100" stroke-dasharray="0 100" filter="url(#light)">
     <animate attributeName="stroke-dasharray" values="0 100;100 100;100 100" keyTimes="0;0.8;1" dur="4s" repeatCount="indefinite"/>
   </circle>

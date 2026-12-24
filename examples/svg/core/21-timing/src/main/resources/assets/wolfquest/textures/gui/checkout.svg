@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 200">
   <!-- the ring, and the tick in it -->
   <circle cx="120" cy="74" r="50" fill="none" stroke="#37d07f" stroke-width="8" stroke-linecap="round"
-      pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/>
+      pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" transform="rotate(-90 120 74)"/>
   <path d="M97 76 L113 92 L145 58" fill="none" stroke="#37d07f" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"
       pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/>
 

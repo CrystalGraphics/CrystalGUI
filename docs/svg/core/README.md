@@ -57,7 +57,7 @@ The last one is a single small file, with no stylesheet and no Java:
 
   <!-- the ring, and the words round it -->
   <circle cx="100" cy="100" r="76" fill="none" stroke="#2c3448" stroke-width="9"/>
-  <circle cx="100" cy="100" r="76" fill="none" stroke="#ffb52e" stroke-width="9" stroke-linecap="round"
+  <circle cx="100" cy="100" r="76" fill="none" transform="rotate(-90 100 100)" stroke="#ffb52e" stroke-width="9" stroke-linecap="round"
       pathLength="100" stroke-dasharray="0 100" filter="url(#light)">
     <animate attributeName="stroke-dasharray" values="0 100;100 100;100 100" keyTimes="0;0.8;1" dur="4s" repeatCount="indefinite"/>
   </circle>
