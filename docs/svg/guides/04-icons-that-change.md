@@ -49,6 +49,8 @@ All five files start with this. It's a pen that's `2` thick, on paper 24 squares
     stroke-linecap="round" stroke-linejoin="round">
 ```
 
+`currentColor` is the colour of the text around the icon. So these are white in a dark window and dark in a light one, and nobody has to draw them twice. When a shape should be solid, it says `fill="currentColor"` for itself.
+
 ---
 
 ## Menu to close
@@ -63,24 +65,41 @@ Three lines, each with a class for all three and one of its own. In `menu.svg`, 
 
 **How do three lines become a cross?** A cross is two lines through one point. So the top and bottom ones meet in the middle, each of them tips over, and the middle one gets out of the way:
 
-<p><img src="../../../images/svg/guides/04-icons-that-change/menu.webp" alt="Four sheets of squared paper. Three level lines. Then arrows on the top and bottom ones, which point to the middle. Then all of them on the same level. Then the top one tipped one way and the bottom one the other, as a cross" width="880"></p>
+<p><img src="../../../images/svg/guides/04-icons-that-change/menu.webp" alt="Five sheets of squared paper. Three level lines. Then arrows on the top and bottom ones, which point to the middle. Then all of them on the same level. Then the top one tipped one way and the bottom one the other, with a level line still between them. Then only the cross" width="880"></p>
 
-The top line is at `6` and the middle is at `12`, so it has `6` to go. The bottom one has `6` to go the other way. At the end of `settings.css`:
+**First, bring them together.** The top line is at `6` and the middle is at `12`, so it has `6` to go. The bottom one has `6` to go the other way. At the end of `settings.css`:
+
+```css
+.menu .line {
+    transition: translate 0.25s;
+}
+
+.menu.open .top-line {
+    translate: 0 6px;
+}
+
+.menu.open .bottom-line {
+    translate: 0 -6px;
+}
+```
+
+- **`.menu.open .top-line`** is *the top line, in a menu icon that's open*. The Java gives the drawing the class `menu`, and adds `open` when it's pressed.
+- **`translate: 0 6px`** moves it down by 6. In a drawing, `6px` is six squares of its paper, however big the icon is on the screen.
+
+**You should see:** three lines at the top left of the window. Press them, and they slide together into one, while a row of links opens below. Press again, and they come apart.
+
+**Next, tip them over.** One goes 45 degrees one way, and one goes 45 the other way. `.menu .line` gets two new lines and a longer `transition`, and each of the other rules gets a `rotate`:
 
 ```css
 .menu .line {
     transform-box: fill-box;
     transform-origin: center;
-    transition: translate 0.25s, rotate 0.25s, opacity 0.25s;
+    transition: translate 0.25s, rotate 0.25s;
 }
 
 .menu.open .top-line {
     translate: 0 6px;
     rotate: 45deg;
-}
-
-.menu.open .middle-line {
-    opacity: 0;
 }
 
 .menu.open .bottom-line {
@@ -89,13 +108,29 @@ The top line is at `6` and the middle is at `12`, so it has `6` to go. The botto
 }
 ```
 
-- **`.menu.open .top-line`** is *the top line, in a menu icon that's open*. The Java gives the drawing the class `menu`, and adds `open` when it's pressed.
-- **`translate: 0 6px`** moves it down by 6. In a drawing, `6px` is six squares of its paper, however big the icon is on the screen.
-- **`transform-box: fill-box` and `transform-origin: center`** make each line turn round its own middle. Without them, it would swing round the corner of the paper.
+**`transform-box: fill-box` and `transform-origin: center`** make each line turn round its own middle. Without them, it would swing round the corner of the paper. And the `transition` has `rotate` in it now, so the turn glides as well.
 
-**You should see:** three lines at the top left of the window. Press them, and they fold into a cross while a row of links opens below. Press the cross, and it unfolds.
+**You should see:** a cross when you press, with a level line still going through it.
 
-**If you don't:** if you get a cross that isn't in the middle, look at the two `translate`s. One is `6px`, and the other is `-6px`.
+**Last, get the middle one out of the way.** Fade it, and add `opacity` to the `transition`:
+
+```css
+.menu .line {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: translate 0.25s, rotate 0.25s, opacity 0.25s;
+}
+
+.menu.open .middle-line {
+    opacity: 0;
+}
+```
+
+**You should see:** a clean cross. Press it, and it unfolds into three lines.
+
+**If you don't:** if the cross isn't in the middle, look at the two `translate`s. One is `6px`, and the other is `-6px`.
+
+> **Change it:** make the two turns `225deg` and `-225deg`. That's half a turn more, so it ends as the same cross. What's different on the way there? Guess, then press it.
 
 ---
 
@@ -135,6 +170,8 @@ Now `stroke-dashoffset` can slide that dash along. At `0` it covers the line. At
 **You should see:** an open eye beside *Savings*. Press it: a line is drawn across it, and the money turns into dots. [Lesson 10: Dashes](../core/10-dashes.md) uses the same slide for a ring that fills up.
 
 **If you don't:** if the line's always there, check `pathLength`, with its capital `L`. Without it, `1` is one square of the paper, and you'd see a row of small dashes.
+
+> **Change it:** make the line come from the other end. Which part of `d="M4 20 L20 4"` decides that? It starts at the `M`, so swap the two points: `M20 4 L4 20`.
 
 ---
 
@@ -226,26 +263,30 @@ A variable's value is always text, and `"" +` turns the number into some.
 
 **The red isn't enough by itself.** Some people can't tell it from green, so the number's there too.
 
+> **Change it:** stand it up, like the one on a phone, with one rule: `.battery { rotate: -90deg; }`. The charge drains downwards now, and nothing inside has changed.
+
 ---
 
 ## Sun to moon
 
-A moon is a disc with a bite out of it. A sun is a smaller disc with rays round it. So this has three moving parts: **the disc, the bite and the rays.**
+A sun is a disc with rays round it. A moon is a bigger disc with a bite out of it. So three parts have to change: **the disc, the rays and the bite.** Take them one at a time.
 
-The bite comes from a mask, as it does on [the bell in page 2](02-status-icons.md#bell): white shows a part of the drawing, and black hides it. In `theme.svg`:
+### The sun
+
+In `theme.svg`:
 
 ```xml
-  <mask id="all-but-the-shadow">
-    <rect width="24" height="24" fill="white" stroke="none"/>
-    <circle class="shadow" cx="16" cy="8" r="7" fill="black" stroke="none"/>
-  </mask>
-  <g mask="url(#all-but-the-shadow)">
-    <circle class="ball" cx="12" cy="12" r="5" fill="currentColor" stroke="none"/>
-  </g>
+  <circle class="ball" cx="12" cy="12" r="5" fill="currentColor" stroke="none"/>
   <path class="rays" d="M12 2 V3.5 M12 20.5 V22 M2 12 H3.5 M20.5 12 H22 M5 5 L6 6 M18 18 L19 19 M19 5 L18 6 M6 18 L5 19"/>
 ```
 
-Everything but the rays is solid, so it has `stroke="none"`, as the battery's charge does. There are eight rays in one path, so they can turn together. Now the two states. For a sun, the bite waits outside the disc, up and to the right:
+The disc is solid, so it has `stroke="none"`, as the battery's charge does. There are eight rays in one path, so they can turn together.
+
+**You should see:** a sun beside *Dark mode*. Press it, and the window goes light, but the sun stays as it is.
+
+### A full moon
+
+The Java gives the drawing the class `night` when the window is dark. So first, the disc grows at night:
 
 ```css
 .theme .ball {
@@ -253,26 +294,19 @@ Everything but the rays is solid, so it has `stroke="none"`, as the battery's ch
     transition: r 0.4s;
 }
 
-.theme .shadow {
-    translate: 12px -12px;
-    transition: translate 0.4s;
-}
-
-.theme .rays {
-    transform-origin: 12px 12px;
-    transition: scale 0.4s, rotate 0.4s, opacity 0.4s;
-}
-```
-
-At night the disc grows, the bite slides in, and the rays shrink, turn and fade:
-
-```css
 .theme.night .ball {
     r: 9px;
 }
+```
 
-.theme.night .shadow {
-    translate: 0 0;
+**You should see:** a big disc with the tips of the rays sticking out, because the window starts dark. Press it, and the disc shrinks to a sun's.
+
+Then send the rays away. They shrink, turn and fade, all at once:
+
+```css
+.theme .rays {
+    transform-origin: 12px 12px;
+    transition: scale 0.4s, rotate 0.4s, opacity 0.4s;
 }
 
 .theme.night .rays {
@@ -282,13 +316,46 @@ At night the disc grows, the bite slides in, and the rays shrink, turn and fade:
 }
 ```
 
+**You should see:** a plain disc. Press it, and it shrinks into a sun as the rays come out.
+
+### The bite
+
+The bite comes from a **mask**: a second drawing that says which parts of the first one show. **White shows it, and black hides it.** This one is all white, with a black disc that slides over the moon. It goes at the top of the file, and the ball goes into a group that uses it:
+
+```xml
+  <mask id="all-but-the-shadow">
+    <rect width="24" height="24" fill="white" stroke="none"/>
+    <circle class="shadow" cx="16" cy="8" r="7" fill="black" stroke="none"/>
+  </mask>
+  <g mask="url(#all-but-the-shadow)">
+    <circle class="ball" cx="12" cy="12" r="5" fill="currentColor" stroke="none"/>
+  </g>
+```
+
+The rays stay where they are, under the group. Then the black disc needs two places: outside the sun, up and to the right, and over the moon:
+
+```css
+.theme .shadow {
+    translate: 12px -12px;
+    transition: translate 0.4s;
+}
+
+.theme.night .shadow {
+    translate: 0 0;
+}
+```
+
 <p><img src="../../../images/svg/guides/04-icons-that-change/theme.webp" alt="Four moments of one change on squared paper, with the mask's black disc drawn as a dashed circle. At first a sun, with the dashed circle outside it. Then the disc is bigger, the rays are smaller and fainter, and the circle touches it. Then it takes a bite. At last a moon, with no rays" width="880"></p>
 
-**Nothing here is hard by itself.** There are three small changes, and each of them is something you've done on this page. They look clever because they happen *together*, in the same `0.4s`.
+**Nothing here is hard by itself.** There are three small changes, and you've done each kind on this page. They look clever because they happen *together*, in the same `0.4s`.
 
 **You should see:** a moon beside *Dark mode*. Press it: it swells into a sun, and the whole window goes light.
 
-**If you don't:** if the moon has no bite, check that the group says `mask="url(#all-but-the-shadow)"`, with the same name as the mask's `id`.
+**If you don't:** if the moon has no bite, check that the group says `mask="url(#all-but-the-shadow)"`, with the same name as the mask's `id`. [Lesson 14: Masks](../core/14-masks.md) has more about them.
+
+Here are this page's three changes:
+
+<p><img src="../../../images/svg/guides/04-icons-that-change/changes.webp" alt="A clip of three icons on squared paper. Three lines spin more than half way round as they fold into a cross. An eye is crossed out from its top right corner. An upright battery drains downwards and fills up again" width="660"></p>
 
 ---
 
@@ -309,14 +376,126 @@ Every one of these is a few parts and a class:
 
 <p><img src="../../../images/svg/guides/04-icons-that-change/more.webp" alt="Six more icons, each in its two states. A padlock that's shut, and open. A heart that's empty, and full. A folder arrow that points right, and down. A microphone, and one that's crossed out. A star with no fill, and a gold one. A signal with one of its four bars lit, and with all four" width="880"></p>
 
-| Icon | What changes |
-|---|---|
-| **lock** | the bow on top: `rotate: 20deg`, round the end of its right leg |
-| **like** | a second, filled heart on top, from `scale: 0` to `1` |
-| **unfold** | the whole arrow: `rotate: 90deg` |
-| **microphone** | the eye's line again |
-| **star** | `fill`, from `transparent` to `gold` |
-| **signal** | the `opacity` of each bar, with a class for each strength |
+<details>
+<summary>The code of these six</summary>
+
+Each has its drawing, which goes in a file between the same two tags as the others, and then its rules, for your stylesheet. In your Java, give the `SvgElement` the icon's name as a class, such as `addClass("lock")`.
+
+**lock**. The class `open` opens it: the bow turns by 20 degrees, round the end of its right leg.
+
+```xml
+  <path class="bow" d="M8 11 V7.5 A4 4 0 0 1 16 7.5 V11"/>
+  <rect x="5" y="11" width="14" height="10" rx="2.5" fill="currentColor" fill-opacity="0.2"/>
+```
+
+```css
+.lock .bow {
+    transform-origin: 16px 11px;
+    transition: rotate 0.2s;
+}
+
+.lock.open .bow {
+    rotate: 20deg;
+}
+```
+
+**like**. The class `on` fills it: there are two hearts, and the full one on top grows from nothing.
+
+```xml
+  <path d="M12 20.5 C4 15 2.5 11 2.5 8.5 A4.7 4.7 0 0 1 12 6.8 A4.7 4.7 0 0 1 21.5 8.5 C21.5 11 20 15 12 20.5 Z"/>
+  <path class="full" d="M12 20.5 C4 15 2.5 11 2.5 8.5 A4.7 4.7 0 0 1 12 6.8 A4.7 4.7 0 0 1 21.5 8.5 C21.5 11 20 15 12 20.5 Z"
+      fill="#ff5a6e" stroke="#ff5a6e"/>
+```
+
+```css
+.like .full {
+    scale: 0;
+    transform-origin: 12px 12px;
+    transition: scale 0.25s;
+}
+
+.like.on .full {
+    scale: 1;
+}
+```
+
+**unfold**. The class `open` turns the whole arrow.
+
+```xml
+  <path class="arrow" d="M9 5 L16 12 L9 19"/>
+```
+
+```css
+.unfold .arrow {
+    transform-origin: 12px 12px;
+    transition: rotate 0.2s;
+}
+
+.unfold.open .arrow {
+    rotate: 90deg;
+}
+```
+
+**microphone**. The class `off` crosses it out, with the eye's line.
+
+```xml
+  <rect x="9" y="2.5" width="6" height="11" rx="3"/>
+  <path d="M5 11 A7 7 0 0 0 19 11 M12 18 V21.5"/>
+  <path class="slash" d="M4 20 L20 4" pathLength="1" stroke-dasharray="1"/>
+```
+
+```css
+.microphone .slash {
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 0.25s;
+}
+
+.microphone.off .slash {
+    stroke-dashoffset: 0;
+}
+```
+
+**star**. The class `on` colours it in: its `fill` goes from `transparent` to `gold`.
+
+```xml
+  <path class="shape" d="M12 3 L14.7 8.8 L21 9.5 L16.3 13.8 L17.6 20 L12 16.9 L6.4 20 L7.7 13.8 L3 9.5 L9.3 8.8 Z"/>
+```
+
+```css
+.star .shape {
+    fill: transparent;
+    transition: fill 0.2s, stroke 0.2s;
+}
+
+.star.on .shape {
+    fill: gold;
+    stroke: gold;
+}
+```
+
+**signal**. It has four classes, `one` to `four`, and each lights a bar. For three bars, give it `one`, `two` and `three`, as a loud speaker is both `quiet` and `loud`.
+
+```xml
+  <g stroke-width="3">
+    <path class="first" d="M4 20 V16"/>
+    <path class="second" d="M9.3 20 V12"/>
+    <path class="third" d="M14.6 20 V8"/>
+    <path class="fourth" d="M19.9 20 V4"/>
+  </g>
+```
+
+```css
+.signal path {
+    opacity: 0.25;
+    transition: opacity 0.2s;
+}
+
+.signal.one .first, .signal.two .second, .signal.three .third, .signal.four .fourth {
+    opacity: 1;
+}
+```
+
+</details>
 
 ---
 

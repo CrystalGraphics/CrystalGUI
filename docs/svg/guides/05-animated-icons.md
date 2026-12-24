@@ -29,13 +29,20 @@ They come in two kinds. The first two never stop, and the *file* does everything
 
 ## What you need
 
-- **[Introduction to SVG](../introduction/01-introduction-to-svg.md), as far as [Lesson 7: Colours and gradients](../introduction/07-colours-and-gradients.md).** Its last lesson moves things with CSS. Here the movement is written in the file itself, and you'll meet that from the start.
+- **[Introduction to SVG](../introduction/01-introduction-to-svg.md), as far as [Lesson 8: Put the drawing on your page](../introduction/08-put-it-on-your-page.md).** You'll use a class and a `transition` once, at the end. The rest of the movement is written in the files themselves, and you'll meet that from the start.
 - **A fresh copy of [this guide's mod](../../../examples/svg/guides/05-animated-icons/),** open in the game. Copy the whole folder to a new place, start the game from there, and open *Radio* from the launcher.
 - **These, open in your editor.** They're all in `src/main/resources/assets/wolfquest`:
   - `ui/icons`, with `live.svg` and `playing.svg`
   - `textures/gui`, with `bell.svg`, `copy.svg` and `download.svg`
 
-All five are empty, and start with the same pen as [the icons on page 4](04-icons-that-change.md): paper that's 24 squares wide, and a line that's `2` thick with round ends.
+All five are empty, and start with the same pen:
+
+```xml
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+    stroke-linecap="round" stroke-linejoin="round">
+```
+
+The paper is 24 squares wide. Every shape is a line, `2` thick with round ends, and nothing is filled. **`currentColor` is the colour that your CSS gives the icon.** In this app, `radio.css` makes the live dot red and the bars gold.
 
 ---
 
@@ -48,7 +55,9 @@ A solid dot, and a ring that spreads out from it and fades. First draw both of t
   <circle cx="12" cy="12" r="4"/>
 ```
 
-You can't see the ring yet, because it's the same size as the dot. Now make it grow. **An `animate` tag goes *inside* the shape that it changes.** So the circle can't end with `/>` any more. It gets a closing tag, and the animation goes in between:
+The dot is solid, so it has a `fill` of its own, and `stroke="none"` takes the pen's line off it. The ring is only the pen's line.
+
+You can't tell them apart yet, because they're the same size. Now make it grow. **An `animate` tag goes *inside* the shape that it changes.** So the circle can't end with `/>` any more. It gets a closing tag, and the animation goes in between:
 
 ```xml
   <circle cx="12" cy="12" r="4">
@@ -71,6 +80,8 @@ That snap is ugly. If the ring has faded to nothing by the time it gets to the e
 **Both take `1.6s`,** so they always start over together. That's the trick to every loop: end somewhere that nobody can see, or where you began.
 
 **If you don't see it:** if the dot's there and nothing moves, check that the `animate` is between `<circle …>` and `</circle>`, and not after them.
+
+> **Change it:** add a second ring that starts half way through the first one's turn. Copy the whole ring, and give both of the copy's `animate`s a `begin`. When should it be? Half of `1.6s` is `begin="0.8s"`.
 
 ---
 
@@ -123,7 +134,7 @@ The bell hangs still until something happens. Then it swings, less and less, and
 
 ```xml
   <g>
-    <path d="M12 3 C8.5 3 6 5.5 6 9 V14 L4 18 H20 L18 14 V9 C18 5.5 15.5 3 12 3 Z"/>
+    <path d="M12 3 C8.5 3 6 5.5 6 9 V14 L4.5 18 H19.5 L18 14 V9 C18 5.5 15.5 3 12 3 Z"/>
     <path d="M10 21.5 H14"/>
   </g>
 ```
@@ -132,12 +143,12 @@ To turn something, there's `animateTransform`. Put it in the group, after the tw
 
 ```xml
     <animateTransform id="ring" attributeName="transform" type="rotate"
-        values="0 12 3;16 12 3;-14 12 3;10 12 3;-7 12 3;4 12 3;0 12 3" dur="0.9s" begin="indefinite"/>
+        values="0 12 3;14 12 3;-12 12 3;9 12 3;-6 12 3;3 12 3;0 12 3" dur="0.9s" begin="indefinite"/>
 ```
 
 Each stop has three numbers: **how far it's turned, then the point it turns round.** That point is `12 3` every time, the very top of the bell, because that's what a bell hangs from. Look only at the first number of each:
 
-> `0` · `16` · `-14` · `10` · `-7` · `4` · `0`
+> `0` · `14` · `-12` · `9` · `-6` · `3` · `0`
 
 One way, then the other, and each swing is smaller than the one before. That's how anything that hangs comes to rest.
 
@@ -161,7 +172,15 @@ One more thing makes it feel real. The clapper, the short line underneath, is lo
 
 The first bell in the clip turns round `12 12`, the middle of the paper. Watch its top: it slides about, as if nobody had hung it up. That's why the point matters.
 
-**You should see:** a bell at the top right that doesn't move. It rings when a download has finished, so you'll hear from it at the end of this page. **To see it now,** change `begin="indefinite"` to `begin="0s;ring.end + 1s"`: it rings straight away, and again a second after each time. Put it back when you've seen enough.
+**You should see:** a bell at the top right that doesn't move. It rings when a download has finished, so you'll hear from it at the end of this page. **To see it now,** change `begin="indefinite"` to `begin="0s;ring.end + 1s"`: it rings straight away, and again a second after each time.
+
+> **Change it:** while it's ringing by itself, turn it into an alarm. The swings can stay as they are: it only has to go twice as fast. Make both `dur`s `0.45s`, the bell's and the clapper's, or they come apart.
+
+Then put `begin="indefinite"` back.
+
+Here are both changes:
+
+<p><img src="../../../images/svg/guides/05-animated-icons/changes.webp" alt="A clip of two icons on squared paper. A red dot with two rings that spread out one after the other. A bell that rings fast, again and again" width="440"></p>
 
 ---
 
@@ -317,7 +336,7 @@ private void downloaded(float part) {
 
 ## In the file, or in CSS?
 
-You've used both on this page, and in [page 4](04-icons-that-change.md). This is how to choose:
+You've used both on this page. This is how to choose:
 
 | Use | When |
 |---|---|
@@ -342,16 +361,81 @@ The core lessons have more about all of this: [Lesson 18: animate and set](../co
 
 ## More icons like these
 
-<p><img src="../../../images/svg/guides/05-animated-icons/more.webp" alt="A clip of six more icons. Three dots that bob one after another, for somebody typing. A heart that beats. Two arrows that go round while something's syncing. A battery that fills up again and again. A cloud with an arrow that rises out of it. A magnifying glass that looks about" width="880"></p>
+<p><img src="../../../images/svg/guides/05-animated-icons/more.webp" alt="A clip of six more icons. Three dots that bob one after another, for somebody typing. A red heart that beats. Two arrows that go round while something's syncing. A battery that fills up again and again. A cloud with an arrow that rises out of it. A magnifying glass that looks about" width="880"></p>
 
-| Icon | How it moves |
-|---|---|
-| **typing** | three dots, with the same `animate` on each `cy`. The second has `begin="0.15s"` and the third `begin="0.3s"` |
-| **heart** | `animateTransform`, `type="scale"`, with two beats close together and then a rest |
-| **syncing** | `type="rotate"`, from `0 12 12` to `360 12 12` |
-| **charging** | the `width` of a `rect`, from `0` to full |
-| **uploading** | the arrow's `translate`, with its `opacity`, as the live dot does it |
-| **searching** | `animateMotion`, along a small circle |
+<details>
+<summary>The code of these six</summary>
+
+Each goes in a file of its own, between the same two tags as the others. They never stop, so they work in an `overlay`, as the live dot does.
+
+**typing**. Three dots, with the same `animate`. The second starts a little later than the first, and the third a little later again.
+
+```xml
+  <circle cx="5" cy="13" r="2" fill="currentColor" stroke="none">
+    <animate attributeName="cy" values="13;8;13;13" keyTimes="0;0.25;0.5;1" dur="1.2s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="12" cy="13" r="2" fill="currentColor" stroke="none">
+    <animate attributeName="cy" values="13;8;13;13" keyTimes="0;0.25;0.5;1" dur="1.2s" begin="0.15s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="19" cy="13" r="2" fill="currentColor" stroke="none">
+    <animate attributeName="cy" values="13;8;13;13" keyTimes="0;0.25;0.5;1" dur="1.2s" begin="0.3s" repeatCount="indefinite"/>
+  </circle>
+```
+
+**heartbeat**, in `#ff5a6e`. Two beats close together, then a rest. `scale` grows a shape away from `0 0`, so the heart is drawn round `0 0`, and a group puts it in the middle.
+
+```xml
+  <g transform="translate(12 12)">
+    <g>
+      <path transform="translate(-12 -12)" fill="currentColor" d="M12 20.5 C4 15 2.5 11 2.5 8.5 A4.7 4.7 0 0 1 12 6.8 A4.7 4.7 0 0 1 21.5 8.5 C21.5 11 20 15 12 20.5 Z"/>
+      <animateTransform attributeName="transform" type="scale" values="1;1.12;1;1.08;1;1"
+          keyTimes="0;0.12;0.25;0.37;0.5;1" dur="1.2s" repeatCount="indefinite"/>
+    </g>
+  </g>
+```
+
+**syncing**. One whole turn, round the middle.
+
+```xml
+  <g>
+    <path d="M20 12 A8 8 0 0 1 5.5 16.7 M4 12 A8 8 0 0 1 18.5 7.3"/>
+    <path d="M19 3.5 V7.8 H14.7 M5 20.5 V16.2 H9.3"/>
+    <animateTransform attributeName="transform" type="rotate" values="0 12 12;360 12 12" dur="1.2s" repeatCount="indefinite"/>
+  </g>
+```
+
+**charging**. The `width` of a `rect`. The last quarter of the time it stays full.
+
+```xml
+  <rect x="2" y="7" width="17" height="10" rx="3"/>
+  <path d="M22.5 11 V13"/>
+  <rect x="5" y="10" width="0" height="4" rx="1" fill="#35d08a" stroke="none">
+    <animate attributeName="width" values="0;11;11" keyTimes="0;0.75;1" dur="2.4s" repeatCount="indefinite"/>
+  </rect>
+```
+
+**uploading**. The arrow rises, and fades in and out, so nobody sees it go back down.
+
+```xml
+  <path d="M7 18 A4.5 4.5 0 0 1 6.5 9 A6 6 0 0 1 18 8.5 A4.8 4.8 0 0 1 17.5 18"/>
+  <g>
+    <path d="M12 20 V12 M8.8 15 L12 11.8 L15.2 15"/>
+    <animateTransform attributeName="transform" type="translate" values="0 3;0 -1;0 -3" dur="1.2s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="0;1;0" dur="1.2s" repeatCount="indefinite"/>
+  </g>
+```
+
+**searching**. `animateMotion` takes it along a path: here, a small circle.
+
+```xml
+  <g transform="translate(-1.5 -1.5)">
+    <circle cx="11" cy="11" r="6"/>
+    <path d="M15.5 15.5 L20 20"/>
+    <animateMotion path="M0 -1.8 A1.8 1.8 0 1 1 -0.01 -1.8 Z" dur="2.4s" repeatCount="indefinite"/>
+  </g>
+```
+
+</details>
 
 ---
 

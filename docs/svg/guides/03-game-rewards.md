@@ -91,6 +91,8 @@ bit smaller and `3` lower. What's left of the dark one is the shadow. These go a
 
 **If you don't:** if you only see a brown disc, its line comes after the others. It has to be the first.
 
+> **Change it:** what if the *pale* star is the lower one? Guess, then try it: swap what's in the two stars' `d`s, and leave their colours where they are. The dark part shows above it now, so the star has been pressed into the coin.
+
 ---
 
 ## Key
@@ -107,29 +109,45 @@ So draw it **once**, in `defs`, where nothing shows until somebody asks for it. 
 
 There are four strokes of the pen in it, and each starts with an `M`: the long shaft, two teeth that stick out to the right, and a ring made of two half circles.
 
-It has no colour and no thickness yet. `use` draws it, and says both. **Each `use` can be different:**
+Save it. Nothing shows, and that's right: it's only been put away. **`use` takes it out and draws it.** It finds the path by its `id`, with a `#` in front, and it can say what colour and how thick:
 
 ```xml
-  <g transform="rotate(45 60 60)" fill="none" stroke-linecap="round" stroke-linejoin="round">
-    <use href="#key" stroke="#8f5215" stroke-width="13" x="4"/>
-    <use href="#key" stroke="#ffc93c" stroke-width="13"/>
-    <use href="#key" stroke="#fff0b3" stroke-width="3" x="-3"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <use href="#key" stroke="#ffc93c" stroke-width="2"/>
   </g>
 ```
 
-1. **The deep one goes first,** moved a little by `x="4"`. That's the key's side.
-2. **The gold one** goes over it, just as thick.
-3. **The shine** is a thin line, moved the other way.
+**You should see:** a thin gold key that stands upright, on Day 2. The group only holds what every line of it needs: no filling, and round ends.
+
+**Make it thick.** Change the `2` to `13`. That's a gold bar bent into a key.
+
+**Give it a side and a shine.** This is what `use` is for. Draw the same path twice more, each in its own way. The deep one goes *before* the gold one, and the shine goes *after* it:
+
+```xml
+    <use href="#key" stroke="#8f5215" stroke-width="13" x="4"/>
+    <use href="#key" stroke="#ffc93c" stroke-width="13"/>
+    <use href="#key" stroke="#fff0b3" stroke-width="3" x="-3"/>
+```
+
+`x` moves the whole copy sideways: `4` to the right for the key's side, and `3` to the left for the shine.
+
+**Turn it.** Give the group a `transform`:
+
+```xml
+  <g transform="rotate(45 60 60)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+```
+
+`rotate` has three numbers here: how far to turn, `45` degrees, then the point to turn round, `60 60`, which is the middle of the paper. Everything in the group turns, and the side with it. So *a bit to the right* becomes *a bit down and to the right*: away from the light, where a shadow belongs.
 
 <p><img src="../../../images/svg/guides/03-game-rewards/key.webp" alt="Four sheets. The key as one thin upright line. The key as a thick gold line. The key with a brown side to the right of it and a pale shine along its left. The finished key, turned so that it slants" width="880"></p>
-
-The group holds what all three share, and turns them by 45 degrees round the middle of the paper. It turns everything inside it, so *a bit to the right* becomes *a bit down and to the right*: away from the light, where a shadow belongs.
 
 [Lesson 9: Reuse](../core/09-reuse.md) shows how far one shape can go.
 
 **You should see:** a slanted gold key on Day 2.
 
 **If you don't:** if there's nothing at all, check that `href` has its `#`, and that the name after it is the path's `id`.
+
+> **Change it:** make the last tooth longer. Change `H74` to `H86` in the path. You've changed one number, and the side, the gold and the shine all have it.
 
 ---
 
@@ -206,7 +224,7 @@ Then the next one. When one side's done, the other is its mirror.
 
 **If you don't:** if a half is missing its curve, compare its numbers with the end of the first path. They're the same points, in the other direction.
 
-> **Change it:** it's your shield. Take out the crown, and put the coin's star there, or the first letter of your game.
+> **Change it:** it's your shield. Take out the crown, and put the coin's two stars there, or the first letter of your game.
 
 ---
 
@@ -223,9 +241,9 @@ The last one is worth more than the others, so it has more in it. But look at th
   <rect x="12" y="60" width="96" height="16" fill="#96532a"/>
 ```
 
-There's a gap between them, from `50` to `60`. Leave it for now.
+There's a gap between them, from `50` to `60`. Leave it for now, and save after each part, so you can see it grow.
 
-**The metal.** Two straps go over the lid and down the front. The left one is light, and the right one is dark. Then there's a lock:
+**The metal.** Two straps go over the lid and down the front. The left one is light, and the right one is dark. They start at `17` on the outside and `14` on the inside, because the lid's corner is still curving there. Then there's a lock:
 
 ```xml
   <path d="M26 17 L40 14 V50 H26 Z M26 60 H40 V108 H26 Z" fill="#ffc93c"/>
@@ -254,6 +272,10 @@ The rectangle is the light in the crack. The circle is the glow in the air: gold
 **You should see:** a chest on Day 5, and you want to know what's in it.
 
 **If you don't:** if the chest has a hard gold disc behind it, `stop-opacity="0"` is missing from the second `stop`.
+
+Here are the three changes on this page:
+
+<p><img src="../../../images/svg/guides/03-game-rewards/changes.webp" alt="Three drawings. The coin with its star pressed in, so the dark edge is above it. The key, whose last tooth is twice as long. The shield with a pale star in place of its crown" width="660"></p>
 
 ---
 

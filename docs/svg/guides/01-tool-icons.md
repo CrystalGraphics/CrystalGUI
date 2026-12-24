@@ -68,10 +68,12 @@ Nothing says how thick the line is, so it's `1`: one square.
 You're about to write `2.5` and `3.5` a lot. Here's why. A line has a middle, and it's half a square wide on each side of it. **Put its middle in the middle of a
 square, and it fills that square exactly.** Put it on the edge between two squares, and it covers half of each:
 
-<p><img src="../../../images/svg/guides/01-tool-icons/half.webp" alt="Two upright lines on squared paper, and below each one the same line as the screen shows it, enlarged. The line at 4.5 fills one column of squares, and on the screen it's one sharp white column. The line at 4 covers half of two columns, and on the screen it's two grey columns" width="720"></p>
+<p><img src="../../../images/svg/guides/01-tool-icons/half.webp" alt="Two upright lines on squared paper, and beside each one the same line as the screen shows it, enlarged. The line at 4.5 fills one column of squares, and on the screen it's one sharp white column. The line at 4 covers half of two columns, and on the screen it's two grey columns" width="720"></p>
 
-At its real size, each square of an icon is one dot on the screen. A dot can't be half white, so it goes grey, and the icon looks smudged. So straight lines go
-on the halves.
+On a screen at 100%, each square of a `16px` icon is one dot. A dot can't be half white, so it goes grey, and the icon looks smudged. So straight lines go on the halves.
+
+Plenty of computers make everything bigger, though. At 200%, a square is two dots wide, and a line is sharp in both places. At 150%, it's a dot and a half, so any thin line is a little soft, whatever you do. **The halves are as good
+or better on every screen,** so use them and don't think about it again.
 
 ---
 
@@ -167,7 +169,7 @@ The two pages never touch. There are `2` empty squares between them, and that ga
 
 **If you don't:** if the corner bulges the wrong way, look at the `1` before `14.5`. It's the switch that says which way round `A` goes.
 
-> **Change it:** take the back page out, make the rectangle `x="3.5" y="2.5" width="9" height="12"`, and add a clip on top: `<path d="M6.5 1.5 H9.5 V3.5 H6.5 Z"/>`. Move the writing up by one. That's **paste**.
+> **Change it:** take the back page out, make the rectangle `x="3.5" y="2.5" width="9" height="12"`, and add a clip on top: `<path d="M6.5 1.5 H9.5 V3.5 H6.5 Z"/>`. Move the writing up by one, and right by one, so that it's in the middle of the page again. That's **paste**.
 
 ---
 
@@ -211,6 +213,49 @@ The handle turns right at each corner. Going down the left side of the bin and a
 Here are all five changes:
 
 <p><img src="../../../images/svg/guides/01-tool-icons/changes.webp" alt="Five more icons on squared paper: a square for stop, a triangle and a bar for next, a magnifying glass with a plus in it for zoom in, a clipboard for paste, and a bin with a cross on it for delete for good" width="880"></p>
+
+---
+
+## Three more to draw by yourself
+
+Nearly every app needs these as well: a house for *home*, a person for *account*, and an arrow for *back*. Each is two or three shapes that you've drawn already.
+
+<p><img src="../../../images/svg/guides/01-tool-icons/everyday.webp" alt="Three icons on squared paper. A house with a roof that sticks out on both sides, two walls, a floor and a door. A person: a round head over shoulders with round corners. An arrow that points left" width="660"></p>
+
+**Read the numbers off the squares, and try one before you open the code.** To see it while you draw, borrow `pause.svg`: its sheet is the first one. When you like it, save it under a name of its own, such as `home.svg`, and put the two bars back.
+
+- **The house** is a roof, a wall that goes down, along and up, and a door that does the same.
+- **The person** is a circle, and the handle of your bin's lid, only wider.
+- **The arrow** is one line, and one corner.
+
+Yours don't have to match these. If they look right, they are right.
+
+<details>
+<summary>The code of these three</summary>
+
+**The house**
+
+```xml
+  <path d="M1.5 8 L8 2 L14.5 8"/>
+  <path d="M3.5 6.5 V13.5 H12.5 V6.5"/>
+  <path d="M6.5 13.5 V9.5 H9.5 V13.5"/>
+```
+
+**The person**
+
+```xml
+  <circle cx="8" cy="5" r="2.5"/>
+  <path d="M2.5 14.5 V13 A2.5 2.5 0 0 1 5 10.5 H11 A2.5 2.5 0 0 1 13.5 13 V14.5"/>
+```
+
+**The arrow**
+
+```xml
+  <path d="M13.5 7.5 H2.5"/>
+  <path d="M7 3 L2.5 7.5 L7 12"/>
+```
+
+</details>
 
 ---
 
@@ -270,8 +315,7 @@ The Java adds the class `playing` to a note when it starts, and takes it away wh
 
 - **The colour is `color`,** as if the icon were a word. That's what `currentColor` in the file is for.
 - **The size is what's left inside the padding,** because of [overlay-origin: content-box](../../css/reference/images/overlays.md#overlay-origin). `32px` with `8px` on each side leaves `16px`.
-- **`16px` is the size it was drawn for:** one square, one pixel. It's just as sharp at `32px` and `48px`, where each square is two or three pixels. At `20px`, a square is a pixel and a quarter, and the lines go
-  a little soft.
+- **`16px` is the size it was drawn for:** one square for each `px`. It's just as good at `32px` and `48px`, where each square is two or three. At `20px`, a square is one and a quarter, and the lines go a little soft.
 
 All of it is in the [finished mod](../../../examples/svg/guides/01-tool-icons-finished/), beside the one you copied.
 

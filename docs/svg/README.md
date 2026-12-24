@@ -118,7 +118,7 @@ you can open them in any order. You only need the [Introduction](introduction/01
 
 <table>
 <tr>
-<td width="50%" valign="top"><b><a href="guides/01-tool-icons.md">1. Tool icons</a></b><br>Play, pause, search, copy and delete, for a toolbar or a list.<br><br><a href="guides/01-tool-icons.md"><img src="../../images/svg/guides/01-tool-icons/five.webp" alt="Five thin white icons on squared paper"></a></td>
+<td width="50%" valign="top"><b><a href="guides/01-tool-icons.md">1. Tool icons</a></b><br>Play, pause, search, copy and delete, for a toolbar or a list. Then a house, a person and a back arrow.<br><br><a href="guides/01-tool-icons.md"><img src="../../images/svg/guides/01-tool-icons/five.webp" alt="Five thin white icons on squared paper"></a></td>
 <td width="50%" valign="top"><b><a href="guides/02-status-icons.md">2. Status icons</a></b><br>A tick, an error, info, a warning, and a bell with a red dot.<br><br><a href="guides/02-status-icons.md"><img src="../../images/svg/guides/02-status-icons/five.webp" alt="Four round and triangular icons in colour, and a bell"></a></td>
 </tr>
 <tr>
