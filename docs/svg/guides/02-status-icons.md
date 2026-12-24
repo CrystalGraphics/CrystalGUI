@@ -85,6 +85,8 @@ Everything has `14` across, so it's all on one upright line down the middle. The
 
 **You should see:** a red disc beside *Can't reach the server*.
 
+> **Change it:** it doesn't have to be a disc. Take the first line out, and put `<rect x="2" y="2" width="24" height="24" rx="6"/>` there. The mark doesn't have to move, because `14 14` is the middle of both.
+
 ---
 
 ## Info
@@ -140,7 +142,9 @@ Then it needs its mark. It's the one from `error.svg`, moved down by `1`. A tria
 
 **If you don't:** if the corners are still sharp, look for `stroke-linejoin` on the triangle, and not on the mark.
 
-> **Remember this one.** It rounds the corners of *any* shape made of straight lines: a star, an arrow, a play button.
+> **Change it:** what does a thicker line do? Guess, then make the `3` a `5`. The corners get rounder, and the whole triangle gets bigger, because the line reaches further out.
+
+**Remember this one.** It rounds the corners of *any* shape made of straight lines: a star, an arrow, a play button.
 
 ---
 
@@ -197,6 +201,19 @@ Like a gradient, a mask is never drawn itself. It waits until something asks for
 
 - **The bell's gone, and the dot's still there:** the white rectangle is missing. Where a mask has nothing in it, nothing shows.
 - **There's no gap:** the name has to be the same twice: `id="around-the-dot"`, and `url(#around-the-dot)`.
+
+> **Change it:** put the dot on the *left* of the bell. It's `20.5` from the left edge now, and the paper is `28` wide. So what's its `cx` on the other side?
+>
+> <details>
+> <summary>Check your number</summary>
+>
+> It has to be as far from the left as it was from the right, and `28` minus `20.5` is `7.5`. Change it in **both** circles, or the bite stays behind.
+>
+> </details>
+
+Here are all three changes:
+
+<p><img src="../../../images/svg/guides/02-status-icons/changes.webp" alt="Three icons on squared paper: the white exclamation mark on a red square with round corners, an orange triangle that's bigger and has rounder corners, and the bell with its red dot and the gap on its left side" width="660"></p>
 
 ---
 
