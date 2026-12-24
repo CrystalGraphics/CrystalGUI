@@ -4,7 +4,7 @@
 
 It reads `cuts.toml` beside that page's `pictures.toml`:
 
-    images = "images/css/animations/README/lessons"
+    images = "images/css/animations/lessons"
     width = 600
     [[cut]]
     of = "images/css/animations/core/01-transitions/opening.webp"

@@ -44,7 +44,7 @@ The one in the middle is what a browser does, in JavaScript. Ours is the same th
 
 ## What you need
 
-- **[Lesson 5: Keyframes: draw a movement that plays by itself](05-keyframes.md), read.** [Lesson 10: Control animations from Java: pause, rewind and hear the end](10-control-animations.md) helps, too.
+- **[Lesson 5: Keyframes: draw a movement that plays by itself](05-keyframes.md), read.** [Lesson 10: Control animations from Java: pause, rewind and hear the end](10-control-animations.md) helps, too, but you can do without it.
 - **A fresh copy of [this lesson's mod](../../../../examples/css/animations/core/11-make-animations/),** open in the game. Copy the whole folder to a new place, such as
   `my-chest`, start the game from there, and open *A chest* from the launcher.
 - **`src/main/java/com/example/mymod/ChestPage.java`,** open in your editor. Everything happens in there. Start the game again after each step.
@@ -103,7 +103,7 @@ And this goes in `take`:
 
 <p><img src="../../../../images/css/animations/core/11-make-animations/step-1.webp" alt="A clip of the chest. The ruby is pressed three times. Each time, the number on the backpack goes up by one, and flashes yellow and large before it settles" width="560"></p>
 
-**If you don't:** if nothing flashes, are both the property and the value in quotes?
+**If you don't:** if the number changes and nothing flashes, the `animate` lines aren't in `landed()`. If the game doesn't start, look at the quotes: the property and the value each have their own.
 
 **What did it leave behind? Nothing.** Remember [lesson 6](06-timing.md#9-take-the-class-off-when-its-over), where the number needed a class, and the class had to come off again? Here there's no class. When the movement's over, it's gone.
 
@@ -137,7 +137,7 @@ Where does it start? In the middle of the ruby. Where does it go? To the middle 
 - **`box("flying " + name)`** makes an element with the classes `flying` and, say, `ruby`. The second one gives it its picture.
 - Then two keyframes: *be here*, and *be there*.
 
-**You should see:** the ruby glides into the backpack. And then half of a ruby sits in the top left corner of the window, and stays there. **That's right, for now.** Can you say why?
+**You should see:** the ruby glides into the backpack. And then a corner of a ruby sits in the top left corner of the window, and stays there. **That's right, for now.** Can you say why?
 
 <p><img src="../../../../images/css/animations/core/11-make-animations/step-2.webp" alt="A clip of the chest. The ruby is pressed. A ruby glides in a straight line down to the backpack, and then appears in the top left corner of the window, cut off by its edges, and stays there" width="560"></p>
 
@@ -149,7 +149,7 @@ The movement's over, so it left nothing behind. The copy is where its CSS has it
 
 ### 3. Clean up when it lands
 
-You know how to hear the end: `onFinish`. And look at the number. It goes up when you press, before the ruby's there. So let both wait for the landing. The end of `take` becomes this:
+`animate` gives you something back: the **`Animation`** itself. It can tell you when it's over, with **`onFinish`**. And look at the number. It goes up when you press, before the ruby's there. So let both wait for the landing. The end of `take` becomes this:
 
 ```java
         Animation flight = copy.animate(450,
@@ -192,7 +192,7 @@ Put it below the flight. Now two movements play on the copy at the same time. On
 
 <p><img src="../../../../images/css/animations/core/11-make-animations/step-4.webp" alt="Two pictures of the chest with the ruby drawn at many moments of its flight. On the left, a straight dotted line of rubies from the chest to the backpack. On the right, the rubies go up first and then down, in an arc" width="866"></p>
 
-**If you don't:** if it still goes straight, is the property `transform` in this one? With `translate`, it would replace the flight, and hop in the corner.
+**If you don't:** if it still goes straight, is this one below the flight, and on `copy`? If a press does nothing at all, the property is `translate` in here. It has to be `transform`, because only that one knows `translateY(…)`, and the log says so.
 
 ---
 
@@ -216,13 +216,13 @@ import com.crystalgui.style.animation.Composite;
 
 There's no `Keyframe.at(0)`. If you leave it out, it starts from wherever the backpack is.
 
-And what's **`Composite.ADD`**? Three things can land right after each other, while the backpack's still bobbing. Usually, the last movement wins, and the others don't count. **`ADD`** says *add mine to whatever's going on already*. Three quick ones push it further down than one.
+And what's **`Composite.ADD`**? Three things can land right after each other, while the backpack's still bobbing. Usually, the last movement wins, and the others don't count. **`ADD`** says *add mine to whatever's going on already*. Several quick ones push it further down than one.
 
-**You should see:** a bump for each landing, and a bigger one if you're quick.
+**You should see:** a bump for each landing. By hand, you can't be quick enough to see what `ADD` is for. Here are six that land almost together, as they will after the next step:
 
-<p><img src="../../../../images/css/animations/core/11-make-animations/step-5.webp" alt="A clip of two backpacks, close up. Three things fall into each, quickly. The one without ADD bobs the same small way each time, with a jerk. The one with ADD is pushed further down by each one, and comes back up smoothly" width="640"></p>
+<p><img src="../../../../images/css/animations/core/11-make-animations/step-5.webp" alt="A clip of two backpacks, close up. Six things fall into each, quickly. The one without ADD bobs the same small way each time, with a jerk. The one with ADD is pushed further down by each one, and comes back up smoothly" width="640"></p>
 
-**If you don't:** it's `composite`, and both keyframes have it.
+**If you don't:** if the backpack jumps out of its place and back, one of the two keyframes has no `composite`.
 
 ---
 
@@ -259,7 +259,7 @@ A delay isn't a length. It needs a bit more than `450`: an **`EffectTiming`**, w
 ```
 
 - **`EffectTiming.of(450)`** is what `450` was. **`.delay(wait)`** comes on top.
-- **`.fill(EffectTiming.Fill.BOTH)`** you know from CSS, as `both`. *Show the first keyframe while you wait.* Without it, where would all the copies wait? In the corner!
+- **`.fill(EffectTiming.Fill.BOTH)`** is CSS' `both`, from [lesson 6](06-timing.md). It says *show the first keyframe while you wait*. Without it, where would all the copies wait? In the corner!
 - **`Arrays.asList(…)`** puts the keyframes in a list. `animate` wants them like that when there's a timing.
 
 And the button:
@@ -471,8 +471,12 @@ public final class ChestPage extends UIElement {
         }
     }
 
-    /** Puts all six back, and empties the backpack. */
+    /** Puts all six back, and empties the backpack. Not while one is still on its way. */
     private void fill() {
+        boolean flying = carried + left.size() < LOOT.length;
+        if (flying && !chest.children().isEmpty()) {
+            return;
+        }
         chest.removeAll();
         left.clear();
         for (String name : LOOT) {

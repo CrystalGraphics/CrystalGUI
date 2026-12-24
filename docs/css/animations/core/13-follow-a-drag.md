@@ -87,7 +87,7 @@ There's no `to`. It ends where it is now. In `.drawer`, let it play, for a momen
 
 <p><img src="../../../../images/css/animations/core/13-follow-a-drag/step-1.webp" alt="A clip of the map. The drawer slides up from the bottom of the window at an even speed, and stops when it's open" width="420"></p>
 
-**If you don't:** it has played already. Save the file again.
+**If you don't:** it only takes a second, and saving again doesn't play it again. Close the window and open it: it plays each time the window opens.
 
 That's the whole way, from `0` to `1`. Now take the clock out.
 
@@ -129,7 +129,7 @@ import com.crystalgui.style.animation.DrivenTimeline;
 
 <p><img src="../../../../images/css/animations/core/13-follow-a-drag/step-2.webp" alt="The map with the drawer standing exactly halfway, so that its name, its photos and half of the map can be seen" width="420"></p>
 
-**If you don't:** if it's open, or shut, the two names aren't the same. Look at the hyphens.
+**If you don't:** if it's all the way open, the two names aren't the same. Look at the hyphens. If it's shut, the line with `follow` is missing.
 
 What do you think `0.1f` looks like? Try it. **You're holding the movement in your hand now,** only that your hand is a number in a file.
 
@@ -158,7 +158,7 @@ Read it as ***"follow a drag on the grip, up and down. 320 pixels upwards are th
 
 <p><img src="../../../../images/css/animations/core/13-follow-a-drag/step-3.webp" alt="A clip of the map. The pointer pulls the drawer up a little and lets go, and it springs back down. Then the pointer pulls it past the middle and lets go, and it springs open" width="420"></p>
 
-**If you don't:** if it runs the other way from your hand, the minus is missing.
+**If you don't:** if it won't move when you pull it up, the minus is missing. Then up is *less*, and it can't go below shut.
 
 Now **throw it**. Take it only a bit of the way, but quickly, and let go while you're still moving:
 
@@ -215,7 +215,7 @@ Only the last two lines in `.shade` and in `.arrow` are new. The shade is an ele
 
 <p><img src="../../../../images/css/animations/core/13-follow-a-drag/step-4.webp" alt="A clip of the map. As the pointer pulls the drawer up and down, the map behind it gets darker and lighter, and the arrow at the top right turns over and back" width="420"></p>
 
-**If you don't:** if the drawer itself gets dark, look at `.shade`. It's the map's neighbour, not the drawer's.
+**If you don't:** if the drawer goes dark and doesn't move any more, the two lines are in `.drawer`. They took the place of its own `pull`. They belong in `.shade`.
 
 ---
 

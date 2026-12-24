@@ -184,7 +184,7 @@ You know what to do. Its height changes, so give it a transition:
 
 <p><img src="../../../../images/css/animations/core/01-transitions/step-4.webp" alt="A clip of the lower half of the panel. The pointer presses Speakers, and two rows, Volume and Output, appear under it at once" width="520"></p>
 
-**If you don't:** if it doesn't open at all any more, look for a missing `;` at the end of a line.
+**If you don't:** if it's open all the time now, look for the `;` after `height: 0`.
 
 Think about what CrystalGUI has to do. It has to draw every height between `0` and `auto`. What's halfway between a number and a *word*?
 

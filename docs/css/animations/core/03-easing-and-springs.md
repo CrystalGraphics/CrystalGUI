@@ -9,7 +9,7 @@ kind: lesson
 
 <!-- remake: python tools/studio/studio.py take css/animations/core/03-easing-and-springs -->
 
-You've got a menu to glide open. It takes its `0.4s`, it doesn't jump, and it still feels like a lift arriving at a floor.
+You can make a menu glide open now. It takes its `0.4s`, it doesn't jump, and it still feels like a lift arriving at a floor.
 
 Here's the same menu three times. Each one goes the same way, in the same time:
 
@@ -263,7 +263,7 @@ What you want is to write `0.4s spring(0.3)` once, give it a name, and use the n
 
 **You should see:** the same as before. **That's right:** the numbers are the same, and they live in one place now. Try `0.6s spring(0.6)` on the page, and everything that uses it follows.
 
-**If you don't:** if it opens without a bounce, the two names aren't the same. Check the hyphens as well.
+**If you don't:** the two names aren't the same. Check the hyphens as well. If it jumps open, it's the one in `var(…)` that's wrong. If it opens without a bounce, it's the one on the page.
 
 Why that name, and not `--bouncy`? Any would do. But every CrystalGUI theme has a `--motion-move` of its own. So if you leave the line out of `.page`, your menu moves the way the player's theme does. [Lesson 15 of the core ideas](../../core/15-themes.md) has the rest of them.
 
