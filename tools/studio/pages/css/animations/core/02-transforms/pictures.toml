@@ -1,0 +1,253 @@
+# The pictures in docs/css/animations/core/02-transforms.md, in order.
+#   python tools/studio/studio.py take css/animations/core/02-transforms
+#
+# The app after each step, on the harness.
+
+page = "docs/css/animations/core/02-transforms.md"
+images = "images/css/animations/core/02-transforms"
+examples = ["css/animations/core/02-transforms"]
+
+[defaults]
+app = "mymod:flash_cards"
+sheet = "mymod:flash-cards"
+window = [400, 60, 460, 500]
+crop = "window"
+lossy = 88
+
+[lesson]
+starter = "examples/css/animations/core/02-transforms"
+sheet = "src/main/resources/assets/mymod/ui/styles/flash-cards.css"
+remove = { 2 = [".place:hover"] }
+in = { 4 = [".card"], 6 = [".card"], 7 = [".face"], 8 = [".card"], 9 = [".place"] }
+
+[[picture]]
+name = "opening"
+step = 9
+crop = ".desk"
+scale = 2.4
+clip = { seconds = 4.8, fps = 30, start = [["point", ".desk", 30, 420]], later = [[0.4, ["glide", ".place", 205, 262, 0.5]], [1.5, ["click", ".place", 205, 262]], [3.1, ["click", ".place", 205, 262]], [4.0, ["glide", ".desk", 30, 420, 0.5]]] }
+
+[[picture]]
+name = "uses"
+app = ""
+window = [20, 10, 900, 620]
+stage = { class = "shot", children = [{ class = "uses", children = [{ class = "use photos", children = [{ class = "grid", children = [{ class = "ph i1" }, { class = "ph i2" }, { class = "ph i3" }, { class = "ph i4" }, { class = "ph i5 big" }, { class = "ph i2" }] }, { class = "mouse", style = { left = "160px", top = "120px" }, children = [{ svg = "<svg class=\"mouse-art\" viewBox=\"0 0 13 20\"><path d=\"M1 1 V17.2 L4.8 13.7 L7.3 19.4 L10.1 18.2 L7.6 12.7 H12.6 Z\" fill=\"white\" stroke=\"black\" stroke-width=\"1\" stroke-linejoin=\"round\"/></svg>" }] }] }, { class = "use shop", children = [{ svg = "<svg class=\"mug\" viewBox=\"0 0 110 100\"><path d=\"M82 34 h10 a14 14 0 0 1 0 34 h-10\" fill=\"none\" stroke=\"#3a7d7c\" stroke-width=\"9\"/><path d=\"M20 22 h64 v52 a16 16 0 0 1 -16 16 h-32 a16 16 0 0 1 -16 -16 Z\" fill=\"#4fa3a1\"/><path d=\"M20 40 h64\" stroke=\"#ffffff\" stroke-width=\"5\"/></svg>" }, { class = "tag", children = [{ class = "hole" }, { kind = "text", text = "12.50" }] }, { class = "mouse", style = { left = "200px", top = "80px" }, children = [{ svg = "<svg class=\"mouse-art\" viewBox=\"0 0 13 20\"><path d=\"M1 1 V17.2 L4.8 13.7 L7.3 19.4 L10.1 18.2 L7.6 12.7 H12.6 Z\" fill=\"white\" stroke=\"black\" stroke-width=\"1\" stroke-linejoin=\"round\"/></svg>" }] }] }, { class = "use app", children = [{ class = "burger", children = [{ class = "bar" }, { class = "bar" }, { class = "bar" }] }, { class = "words", children = [{ class = "ln" }, { class = "ln" }, { class = "ln" }, { class = "ln" }, { class = "ln" }] }, { class = "drawer", children = [{ kind = "text", text = "Home" }, { kind = "text", text = "Recipes" }, { kind = "text", text = "Shopping" }, { kind = "text", text = "Settings" }] }, { class = "mouse", style = { left = "24px", top = "26px" }, children = [{ svg = "<svg class=\"mouse-art\" viewBox=\"0 0 13 20\"><path d=\"M1 1 V17.2 L4.8 13.7 L7.3 19.4 L10.1 18.2 L7.6 12.7 H12.6 Z\" fill=\"white\" stroke=\"black\" stroke-width=\"1\" stroke-linejoin=\"round\"/></svg>" }] }] }, { class = "use wear", children = [{ class = "coat", children = [{ class = "side", children = [{ svg = "<svg viewBox=\"0 0 140 150\"><path d=\"M44 12 L70 22 L96 12 L118 24 L134 78 L114 86 L108 66 V138 H32 V66 L26 86 L6 78 L22 24 Z\" fill=\"#3f6fb5\" stroke=\"#2c5290\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M70 24 V138\" stroke=\"#f3c64b\" stroke-width=\"4\"/><path d=\"M42 92 H60 M80 92 H98\" stroke=\"#2c5290\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M46 13 L70 40 L94 13\" fill=\"none\" stroke=\"#2c5290\" stroke-width=\"5\" stroke-linejoin=\"round\"/></svg>" }] }, { class = "side rear", children = [{ svg = "<svg viewBox=\"0 0 140 150\"><path d=\"M44 12 L70 22 L96 12 L118 24 L134 78 L114 86 L108 66 V138 H32 V66 L26 86 L6 78 L22 24 Z\" fill=\"#3f6fb5\" stroke=\"#2c5290\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M34 44 H106\" stroke=\"#2c5290\" stroke-width=\"3\"/><path d=\"M70 54 L77 72 L96 73 L81 85 L86 104 L70 93 L54 104 L59 85 L44 73 L63 72 Z\" fill=\"#f3c64b\"/></svg>" }] }] }, { class = "mouse", style = { left = "196px", top = "120px" }, children = [{ svg = "<svg class=\"mouse-art\" viewBox=\"0 0 13 20\"><path d=\"M1 1 V17.2 L4.8 13.7 L7.3 19.4 L10.1 18.2 L7.6 12.7 H12.6 Z\" fill=\"white\" stroke=\"black\" stroke-width=\"1\" stroke-linejoin=\"round\"/></svg>" }] }] }, { class = "use map", children = [{ class = "way", style = { left = "0px", top = "60px", width = "280px", height = "14px" } }, { class = "way", style = { left = "90px", top = "0px", width = "14px", height = "190px" } }, { class = "way", style = { left = "200px", top = "60px", width = "12px", height = "130px" } }, { class = "way", style = { left = "0px", top = "140px", width = "204px", height = "12px" } }, { svg = "<svg class=\"pinup\" viewBox=\"0 0 40 54\"><path d=\"M20 52 C8 34 3 28 3 19 a17 17 0 0 1 34 0 C37 28 32 34 20 52 Z\" fill=\"#e0453a\" stroke=\"#ffffff\" stroke-width=\"2.5\"/><circle cx=\"20\" cy=\"19\" r=\"6.5\" fill=\"#ffffff\"/></svg>" }, { class = "shade" }, { class = "mouse", style = { left = "152px", top = "100px" }, children = [{ svg = "<svg class=\"mouse-art\" viewBox=\"0 0 13 20\"><path d=\"M1 1 V17.2 L4.8 13.7 L7.3 19.4 L10.1 18.2 L7.6 12.7 H12.6 Z\" fill=\"white\" stroke=\"black\" stroke-width=\"1\" stroke-linejoin=\"round\"/></svg>" }] }] }, { class = "use lap", children = [{ class = "lid", children = [{ class = "stick", children = [{ svg = "<svg class=\"sf\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 160 140\">  <path d=\"M22 14 L64 40 L30 74 Z\" fill=\"#d9622b\" stroke=\"#d9622b\" stroke-width=\"10\" stroke-linejoin=\"round\"/>  <path d=\"M138 14 L96 40 L130 74 Z\" fill=\"#d9622b\" stroke=\"#d9622b\" stroke-width=\"10\" stroke-linejoin=\"round\"/>  <path d=\"M31 27 L52 42 L36 58 Z\" fill=\"#4a2a20\"/>  <path d=\"M129 27 L108 42 L124 58 Z\" fill=\"#4a2a20\"/>  <path d=\"M80 34 C118 34 146 62 142 84 C128 100 98 128 80 128 C62 128 32 100 18 84 C14 62 42 34 80 34 Z\" fill=\"#f07f3c\"/>  <path d=\"M18 84 C38 76 58 82 72 104 C75 112 78 128 80 128 C62 128 32 100 18 84 Z\" fill=\"#fff4e6\"/>  <path d=\"M142 84 C122 76 102 82 88 104 C85 112 82 128 80 128 C98 128 128 100 142 84 Z\" fill=\"#fff4e6\"/>  <ellipse cx=\"54\" cy=\"76\" rx=\"6\" ry=\"7.5\" fill=\"#2b1d18\"/>  <ellipse cx=\"106\" cy=\"76\" rx=\"6\" ry=\"7.5\" fill=\"#2b1d18\"/>  <circle cx=\"56\" cy=\"73\" r=\"2\" fill=\"#ffffff\"/>  <circle cx=\"108\" cy=\"73\" r=\"2\" fill=\"#ffffff\"/>  <ellipse cx=\"80\" cy=\"121\" rx=\"10\" ry=\"7.5\" fill=\"#2b1d18\"/></svg>" }] }] }, { class = "mouse", style = { left = "170px", top = "120px" }, children = [{ svg = "<svg class=\"mouse-art\" viewBox=\"0 0 13 20\"><path d=\"M1 1 V17.2 L4.8 13.7 L7.3 19.4 L10.1 18.2 L7.6 12.7 H12.6 Z\" fill=\"white\" stroke=\"black\" stroke-width=\"1\" stroke-linejoin=\"round\"/></svg>" }] }] }] }] }
+css = '''
+.shot { width: 100%; height: 100%; align-items: center; justify-content: center; background: #0f1218; color: #e8ecf6; font-size: 16px; }
+.use { position: relative; }
+.mouse { position: absolute; z-index: 9; width: 16px; height: 24px; translate: 40px 90px; opacity: 0; transition: translate 0.45s ease-in, opacity 0.2s 0.2s; }
+.mouse-art { width: 16px; height: 24px; }
+.uses:hover .mouse { translate: 0 0; opacity: 1; transition: translate 0.45s ease-out, opacity 0.1s; }
+.uses { flex-direction: row; flex-wrap: wrap; width: 868px; gap: 14px; }
+.use { width: 280px; height: 190px; border-radius: 16px; overflow: hidden; align-items: center; justify-content: center; }
+.photos { background: #f2f0ea; }
+.grid { flex-direction: row; flex-wrap: wrap; width: 232px; gap: 8px; }
+.ph { width: 72px; height: 72px; border-radius: 6px; transition: scale 0.35s 0.45s ease-out, rotate 0.35s 0.45s ease-out; }
+.i1 { background: image("studio:textures/rotunda.png") center / cover; }
+.i2 { background: image("studio:textures/bridge.png") center / cover; }
+.i3 { background: image("studio:textures/cottage.png") center / cover; }
+.i4 { background: image("studio:textures/fountain.png") center / cover; }
+.i5 { background: image("studio:textures/moon-gate.png") center / cover; }
+.uses:hover .big { scale: 1.75; z-index: 1; box-shadow: 0 6px 16px #00000066; }
+.shop { background: #ffe3d3; }
+.mug { width: 110px; height: 100px; }
+.tag { position: absolute; left: 150px; top: 34px; width: 86px; height: 38px; padding-left: 14px; border-radius: 8px; justify-content: center; align-items: center; background: #d6334f; color: #ffffff; font-weight: bold; font-size: 17px; transform-origin: 9px 19px; rotate: 0deg; }
+.hole { position: absolute; left: 6px; top: 15px; width: 8px; height: 8px; border-radius: 4px; background: #ffe3d3; }
+@keyframes dangle { 0% { rotate: 0deg; } 20% { rotate: 32deg; } 40% { rotate: 8deg; } 60% { rotate: 26deg; } 80% { rotate: 16deg; } to { rotate: 20deg; } }
+.uses:hover .tag { animation: dangle 1.3s 0.45s ease-in-out forwards; }
+.app { background: #eef2f8; align-items: flex-start; }
+.drawer { position: absolute; left: 0; top: 0; width: 132px; height: 190px; padding: 18px 16px; gap: 14px; background: #2b3a67; color: #ffffff; font-size: 15px; translate: -132px 0; transition: translate 0.35s 0.45s ease-out; }
+.uses:hover .drawer { translate: 0 0; }
+.burger { position: absolute; left: 16px; top: 16px; gap: 4px; }
+.burger .bar { width: 22px; height: 3px; border-radius: 2px; background: #2b3a67; }
+.words { position: absolute; left: 60px; top: 18px; width: 200px; gap: 12px; }
+.words .ln { height: 12px; border-radius: 6px; background: #cdd6e6; }
+.wear { background: #e8e4f4; perspective: 700px; }
+.coat { width: 140px; height: 150px; transform-style: preserve-3d; transition: rotate 0.8s 0.45s ease-in-out; }
+.uses:hover .coat { rotate: y 180deg; }
+.side { position: absolute; left: 0; top: 0; width: 140px; height: 150px; backface-visibility: hidden; }
+.rear { rotate: y 180deg; }
+.side svg { width: 140px; height: 150px; }
+.map { background: #dbe8d2; }
+.way { position: absolute; background: #ffffff; }
+.pinup { width: 40px; height: 54px; transition: translate 0.25s 0.45s ease-out, scale 0.25s 0.45s ease-out; transform-origin: bottom center; }
+.uses:hover .pinup { translate: 0 -16px; scale: 1.2; }
+.shade { width: 22px; height: 8px; margin-top: -3px; border-radius: 11px; background: #4a5a4455; transition: scale 0.25s 0.45s; }
+.uses:hover .shade { scale: 0.6; }
+.lap { background: #c9ced8; }
+.lid { width: 230px; height: 140px; border-radius: 12px; background: linear-gradient(160deg, #6d7686, #4d5564); align-items: center; justify-content: center; }
+.stick { width: 100px; height: 92px; padding: 8px; border-radius: 14px; align-items: center; justify-content: center; background: #ffffff; rotate: -16deg; transition: rotate 0.35s 0.45s ease-out, scale 0.35s 0.45s ease-out; }
+.stick .sf { width: 84px; height: 74px; }
+.uses:hover .stick { rotate: 0deg; scale: 1.1; }
+'''
+crop = ".uses"
+cursor = false
+scale = 1.6
+clip = { seconds = 4.8, fps = 30, start = [["point", "window", 2, 600]], later = [[0.4, ["point", ".uses"]], [2.9, ["point", "window", 2, 600]]] }
+
+[[picture]]
+name = "margin-or-translate"
+app = ""
+window = [20, 10, 900, 620]
+stage = { class = "shot", children = [{ class = "rows", children = [{ class = "panel", children = [{ kind = "text", class = "lab", text = "margin-top: 34px" }, { class = "three", children = [{ class = "slot", children = [{ class = "c", children = [{ kind = "text", text = "Hund" }] }] }, { class = "slot pushed", children = [{ class = "c", children = [{ kind = "text", text = "Fuchs" }] }] }, { class = "slot", children = [{ class = "c", children = [{ kind = "text", text = "Bär" }] }] }] }, { kind = "text", class = "under", text = "Three animals you met this week" }] }, { class = "panel", children = [{ kind = "text", class = "lab", text = "translate: 0 34px" }, { class = "three", children = [{ class = "slot", children = [{ class = "c", children = [{ kind = "text", text = "Hund" }] }] }, { class = "slot ghost", children = [{ class = "c", children = [{ kind = "text", text = "Fuchs" }] }] }, { class = "slot", children = [{ class = "c", children = [{ kind = "text", text = "Bär" }] }] }] }, { kind = "text", class = "under", text = "Three animals you met this week" }] }] }] }
+css = '''
+.shot { width: 100%; height: 100%; align-items: center; justify-content: center; background: #0f1218; color: #e8ecf6; font-size: 16px; }
+.rows { gap: 18px; }
+.panel { width: 700px; padding: 18px; gap: 12px; border-radius: 16px; background: #1a1f2b; }
+.panel .lab { color: #ffd257; }
+.three { flex-direction: row; justify-content: center; gap: 22px; }
+.slot { width: 120px; height: 90px; border-radius: 10px; }
+.slot .c { width: 100%; height: 100%; border-radius: 10px; align-items: center; justify-content: center; background: #fffaf0; color: #2b1d18; font-weight: bold; }
+.pushed { margin-top: 34px; }
+.ghost { outline: 2px dashed #9fb4d6; outline-offset: 0; }
+.ghost .c { translate: 0 34px; }
+.under { align-self: center; color: #b8c7de; font-size: 15px; }
+'''
+crop = ".rows"
+
+[[picture]]
+name = "start"
+step = 0
+cursor = false
+
+[[picture]]
+name = "step-1"
+step = 1
+before_deleting = false
+crop = ".desk"
+clip = { seconds = 2.6, fps = 30, start = [["point", ".desk", 30, 420]], later = [[0.2, ["glide", ".place", 205, 262, 0.4]], [1.7, ["glide", ".desk", 30, 420, 0.4]]] }
+
+[[picture]]
+name = "step-2"
+step = 2
+before_deleting = true
+crop = ".desk"
+clip = { seconds = 2.6, fps = 30, start = [["point", ".desk", 30, 420]], later = [[0.2, ["glide", ".place", 205, 262, 0.4]], [1.7, ["glide", ".desk", 30, 420, 0.4]]] }
+
+[[picture]]
+name = "step-3"
+step = 3
+before_deleting = false
+crop = ".desk"
+clip = { seconds = 2.6, fps = 30, start = [["point", ".desk", 30, 420]], later = [[0.2, ["glide", ".place", 205, 262, 0.4]], [1.7, ["glide", ".desk", 30, 420, 0.4]]] }
+
+[[picture]]
+name = "origins"
+app = ""
+window = [20, 10, 900, 620]
+stage = { class = "shot", children = [{ class = "pair", children = [{ class = "o col", children = [{ class = "pinned", children = [{ class = "fcard t1", children = [{ svg = "<svg class=\"fx\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 160 140\">  <path d=\"M22 14 L64 40 L30 74 Z\" fill=\"#d9622b\" stroke=\"#d9622b\" stroke-width=\"10\" stroke-linejoin=\"round\"/>  <path d=\"M138 14 L96 40 L130 74 Z\" fill=\"#d9622b\" stroke=\"#d9622b\" stroke-width=\"10\" stroke-linejoin=\"round\"/>  <path d=\"M31 27 L52 42 L36 58 Z\" fill=\"#4a2a20\"/>  <path d=\"M129 27 L108 42 L124 58 Z\" fill=\"#4a2a20\"/>  <path d=\"M80 34 C118 34 146 62 142 84 C128 100 98 128 80 128 C62 128 32 100 18 84 C14 62 42 34 80 34 Z\" fill=\"#f07f3c\"/>  <path d=\"M18 84 C38 76 58 82 72 104 C75 112 78 128 80 128 C62 128 32 100 18 84 Z\" fill=\"#fff4e6\"/>  <path d=\"M142 84 C122 76 102 82 88 104 C85 112 82 128 80 128 C98 128 128 100 142 84 Z\" fill=\"#fff4e6\"/>  <ellipse cx=\"54\" cy=\"76\" rx=\"6\" ry=\"7.5\" fill=\"#2b1d18\"/>  <ellipse cx=\"106\" cy=\"76\" rx=\"6\" ry=\"7.5\" fill=\"#2b1d18\"/>  <circle cx=\"56\" cy=\"73\" r=\"2\" fill=\"#ffffff\"/>  <circle cx=\"108\" cy=\"73\" r=\"2\" fill=\"#ffffff\"/>  <ellipse cx=\"80\" cy=\"121\" rx=\"10\" ry=\"7.5\" fill=\"#2b1d18\"/></svg>" }, { kind = "text", text = "der Fuchs" }] }, { class = "pin p1" }] }, { kind = "text", class = "lab", text = "its middle" }] }, { class = "o col", children = [{ class = "pinned", children = [{ class = "fcard t2", children = [{ svg = "<svg class=\"fx\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 160 140\">  <path d=\"M22 14 L64 40 L30 74 Z\" fill=\"#d9622b\" stroke=\"#d9622b\" stroke-width=\"10\" stroke-linejoin=\"round\"/>  <path d=\"M138 14 L96 40 L130 74 Z\" fill=\"#d9622b\" stroke=\"#d9622b\" stroke-width=\"10\" stroke-linejoin=\"round\"/>  <path d=\"M31 27 L52 42 L36 58 Z\" fill=\"#4a2a20\"/>  <path d=\"M129 27 L108 42 L124 58 Z\" fill=\"#4a2a20\"/>  <path d=\"M80 34 C118 34 146 62 142 84 C128 100 98 128 80 128 C62 128 32 100 18 84 C14 62 42 34 80 34 Z\" fill=\"#f07f3c\"/>  <path d=\"M18 84 C38 76 58 82 72 104 C75 112 78 128 80 128 C62 128 32 100 18 84 Z\" fill=\"#fff4e6\"/>  <path d=\"M142 84 C122 76 102 82 88 104 C85 112 82 128 80 128 C98 128 128 100 142 84 Z\" fill=\"#fff4e6\"/>  <ellipse cx=\"54\" cy=\"76\" rx=\"6\" ry=\"7.5\" fill=\"#2b1d18\"/>  <ellipse cx=\"106\" cy=\"76\" rx=\"6\" ry=\"7.5\" fill=\"#2b1d18\"/>  <circle cx=\"56\" cy=\"73\" r=\"2\" fill=\"#ffffff\"/>  <circle cx=\"108\" cy=\"73\" r=\"2\" fill=\"#ffffff\"/>  <ellipse cx=\"80\" cy=\"121\" rx=\"10\" ry=\"7.5\" fill=\"#2b1d18\"/></svg>" }, { kind = "text", text = "der Fuchs" }] }, { class = "pin p2" }] }, { kind = "text", class = "lab", text = "transform-origin: bottom center" }] }] }] }
+css = '''
+.shot { width: 100%; height: 100%; align-items: center; justify-content: center; background: #0f1218; color: #e8ecf6; font-size: 16px; }
+.fcard { width: 120px; height: 150px; border-radius: 12px; align-items: center; justify-content: center; gap: 10px; background: #fffaf0; color: #2b1d18; font-size: 15px; font-weight: bold; }
+.fx { width: 80px; height: 70px; }
+.desk { flex-direction: row; justify-content: center; border-radius: 18px; background: linear-gradient(160deg, #3d5a80, #22304a); }
+.lab { font-size: 14px; color: #dbe6f7; }
+.o { padding: 50px 30px 24px 30px; gap: 26px; width: 330px; align-items: center; }
+.pinned { width: 120px; height: 150px; }
+.pin { position: absolute; width: 14px; height: 14px; border-radius: 7px; background: #ff4d4d; border: 2px solid #ffffff; }
+.p1 { left: 53px; top: 68px; }
+.p2 { left: 53px; top: 143px; }
+@keyframes tip { from, 8% { rotate: 0deg; } 33%, 58% { rotate: 14deg; } 83%, to { rotate: 0deg; } }
+.t1, .t2 { animation: tip 2.4s ease-in-out infinite; }
+.t2 { transform-origin: bottom center; }
+.pair { flex-direction: row; gap: 16px; }
+.col { flex-direction: column; border-radius: 18px; background: linear-gradient(160deg, #3d5a80, #22304a); }
+'''
+crop = ".pair"
+cursor = false
+moving = true
+clip = { seconds = 2.4, fps = 30, start = [], later = [] }
+
+[[picture]]
+name = "step-4"
+step = 4
+before_deleting = false
+crop = ".desk"
+clip = { seconds = 2.6, fps = 30, start = [["point", ".desk", 30, 420]], later = [[0.2, ["glide", ".place", 205, 262, 0.4]], [1.7, ["glide", ".desk", 30, 420, 0.4]]] }
+
+[[picture]]
+name = "order"
+app = ""
+window = [20, 10, 900, 620]
+stage = { class = "shot", children = [{ class = "pair", children = [{ class = "ord", children = [{ class = "spot", children = [{ class = "fcard a", children = [{ svg = "<svg class=\"fx\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 160 140\">  <path d=\"M22 14 L64 40 L30 74 Z\" fill=\"#d9622b\" stroke=\"#d9622b\" stroke-width=\"10\" stroke-linejoin=\"round\"/>  <path d=\"M138 14 L96 40 L130 74 Z\" fill=\"#d9622b\" stroke=\"#d9622b\" stroke-width=\"10\" stroke-linejoin=\"round\"/>  <path d=\"M31 27 L52 42 L36 58 Z\" fill=\"#4a2a20\"/>  <path d=\"M129 27 L108 42 L124 58 Z\" fill=\"#4a2a20\"/>  <path d=\"M80 34 C118 34 146 62 142 84 C128 100 98 128 80 128 C62 128 32 100 18 84 C14 62 42 34 80 34 Z\" fill=\"#f07f3c\"/>  <path d=\"M18 84 C38 76 58 82 72 104 C75 112 78 128 80 128 C62 128 32 100 18 84 Z\" fill=\"#fff4e6\"/>  <path d=\"M142 84 C122 76 102 82 88 104 C85 112 82 128 80 128 C98 128 128 100 142 84 Z\" fill=\"#fff4e6\"/>  <ellipse cx=\"54\" cy=\"76\" rx=\"6\" ry=\"7.5\" fill=\"#2b1d18\"/>  <ellipse cx=\"106\" cy=\"76\" rx=\"6\" ry=\"7.5\" fill=\"#2b1d18\"/>  <circle cx=\"56\" cy=\"73\" r=\"2\" fill=\"#ffffff\"/>  <circle cx=\"108\" cy=\"73\" r=\"2\" fill=\"#ffffff\"/>  <ellipse cx=\"80\" cy=\"121\" rx=\"10\" ry=\"7.5\" fill=\"#2b1d18\"/></svg>" }, { kind = "text", text = "der Fuchs" }] }] }, { kind = "text", class = "lab", text = "translateX(120px) rotate(40deg)" }] }, { class = "ord", children = [{ class = "spot", children = [{ class = "fcard b", children = [{ svg = "<svg class=\"fx\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 160 140\">  <path d=\"M22 14 L64 40 L30 74 Z\" fill=\"#d9622b\" stroke=\"#d9622b\" stroke-width=\"10\" stroke-linejoin=\"round\"/>  <path d=\"M138 14 L96 40 L130 74 Z\" fill=\"#d9622b\" stroke=\"#d9622b\" stroke-width=\"10\" stroke-linejoin=\"round\"/>  <path d=\"M31 27 L52 42 L36 58 Z\" fill=\"#4a2a20\"/>  <path d=\"M129 27 L108 42 L124 58 Z\" fill=\"#4a2a20\"/>  <path d=\"M80 34 C118 34 146 62 142 84 C128 100 98 128 80 128 C62 128 32 100 18 84 C14 62 42 34 80 34 Z\" fill=\"#f07f3c\"/>  <path d=\"M18 84 C38 76 58 82 72 104 C75 112 78 128 80 128 C62 128 32 100 18 84 Z\" fill=\"#fff4e6\"/>  <path d=\"M142 84 C122 76 102 82 88 104 C85 112 82 128 80 128 C98 128 128 100 142 84 Z\" fill=\"#fff4e6\"/>  <ellipse cx=\"54\" cy=\"76\" rx=\"6\" ry=\"7.5\" fill=\"#2b1d18\"/>  <ellipse cx=\"106\" cy=\"76\" rx=\"6\" ry=\"7.5\" fill=\"#2b1d18\"/>  <circle cx=\"56\" cy=\"73\" r=\"2\" fill=\"#ffffff\"/>  <circle cx=\"108\" cy=\"73\" r=\"2\" fill=\"#ffffff\"/>  <ellipse cx=\"80\" cy=\"121\" rx=\"10\" ry=\"7.5\" fill=\"#2b1d18\"/></svg>" }, { kind = "text", text = "der Fuchs" }] }] }, { kind = "text", class = "lab", text = "rotate(40deg) translateX(120px)" }] }] }] }
+css = '''
+.shot { width: 100%; height: 100%; align-items: center; justify-content: center; background: #0f1218; color: #e8ecf6; font-size: 16px; }
+.fcard { width: 120px; height: 150px; border-radius: 12px; align-items: center; justify-content: center; gap: 10px; background: #fffaf0; color: #2b1d18; font-size: 15px; font-weight: bold; }
+.fx { width: 80px; height: 70px; }
+.desk { flex-direction: row; justify-content: center; border-radius: 18px; background: linear-gradient(160deg, #3d5a80, #22304a); }
+.lab { font-size: 14px; color: #dbe6f7; }
+.pair { flex-direction: row; gap: 16px; }
+.ord { width: 340px; height: 270px; padding: 26px; border-radius: 18px; background: linear-gradient(160deg, #3d5a80, #22304a); }
+.ord .lab { position: absolute; left: 18px; bottom: 14px; font-family: monospace; }
+.spot { width: 84px; height: 105px; outline: 2px dashed #9fb4d6; outline-offset: 0; border-radius: 8px; }
+.spot .fcard { width: 84px; height: 105px; gap: 4px; border-radius: 8px; font-size: 12px; }
+.spot .fx { width: 54px; height: 48px; }
+@keyframes a { from, 8% { transform: translateX(0px) rotate(0deg); } 32% { transform: translateX(120px) rotate(0deg); } 56%, 84% { transform: translateX(120px) rotate(40deg); } to { transform: translateX(0px) rotate(0deg); } }
+@keyframes b { from, 8% { transform: rotate(0deg) translateX(0px); } 32% { transform: rotate(40deg) translateX(0px); } 56%, 84% { transform: rotate(40deg) translateX(120px); } to { transform: rotate(0deg) translateX(0px); } }
+.a { animation: a 4s ease-in-out infinite; }
+.b { animation: b 4s ease-in-out infinite; }
+'''
+crop = ".pair"
+cursor = false
+moving = true
+clip = { seconds = 4, fps = 30, start = [], later = [] }
+
+[[picture]]
+name = "step-6"
+step = 6
+before_deleting = false
+crop = ".desk"
+clip = { seconds = 3.0, fps = 30, start = [["point", ".place", 205, 262]], later = [[0.4, ["click", ".place", 205, 262]], [1.8, ["click", ".place", 205, 262]]] }
+
+[[picture]]
+name = "perspective"
+app = ""
+window = [20, 10, 900, 620]
+stage = { class = "shot", children = [{ class = "pair", children = [{ class = "per", children = [{ class = "hold v300", children = [{ class = "fcard ", children = [{ svg = "<svg class=\"fx\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 160 140\">  <path d=\"M22 14 L64 40 L30 74 Z\" fill=\"#d9622b\" stroke=\"#d9622b\" stroke-width=\"10\" stroke-linejoin=\"round\"/>  <path d=\"M138 14 L96 40 L130 74 Z\" fill=\"#d9622b\" stroke=\"#d9622b\" stroke-width=\"10\" stroke-linejoin=\"round\"/>  <path d=\"M31 27 L52 42 L36 58 Z\" fill=\"#4a2a20\"/>  <path d=\"M129 27 L108 42 L124 58 Z\" fill=\"#4a2a20\"/>  <path d=\"M80 34 C118 34 146 62 142 84 C128 100 98 128 80 128 C62 128 32 100 18 84 C14 62 42 34 80 34 Z\" fill=\"#f07f3c\"/>  <path d=\"M18 84 C38 76 58 82 72 104 C75 112 78 128 80 128 C62 128 32 100 18 84 Z\" fill=\"#fff4e6\"/>  <path d=\"M142 84 C122 76 102 82 88 104 C85 112 82 128 80 128 C98 128 128 100 142 84 Z\" fill=\"#fff4e6\"/>  <ellipse cx=\"54\" cy=\"76\" rx=\"6\" ry=\"7.5\" fill=\"#2b1d18\"/>  <ellipse cx=\"106\" cy=\"76\" rx=\"6\" ry=\"7.5\" fill=\"#2b1d18\"/>  <circle cx=\"56\" cy=\"73\" r=\"2\" fill=\"#ffffff\"/>  <circle cx=\"108\" cy=\"73\" r=\"2\" fill=\"#ffffff\"/>  <ellipse cx=\"80\" cy=\"121\" rx=\"10\" ry=\"7.5\" fill=\"#2b1d18\"/></svg>" }, { kind = "text", text = "der Fuchs" }] }] }, { kind = "text", class = "lab", text = "300px" }] }, { class = "per", children = [{ class = "hold v800", children = [{ class = "fcard ", children = [{ svg = "<svg class=\"fx\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 160 140\">  <path d=\"M22 14 L64 40 L30 74 Z\" fill=\"#d9622b\" stroke=\"#d9622b\" stroke-width=\"10\" stroke-linejoin=\"round\"/>  <path d=\"M138 14 L96 40 L130 74 Z\" fill=\"#d9622b\" stroke=\"#d9622b\" stroke-width=\"10\" stroke-linejoin=\"round\"/>  <path d=\"M31 27 L52 42 L36 58 Z\" fill=\"#4a2a20\"/>  <path d=\"M129 27 L108 42 L124 58 Z\" fill=\"#4a2a20\"/>  <path d=\"M80 34 C118 34 146 62 142 84 C128 100 98 128 80 128 C62 128 32 100 18 84 C14 62 42 34 80 34 Z\" fill=\"#f07f3c\"/>  <path d=\"M18 84 C38 76 58 82 72 104 C75 112 78 128 80 128 C62 128 32 100 18 84 Z\" fill=\"#fff4e6\"/>  <path d=\"M142 84 C122 76 102 82 88 104 C85 112 82 128 80 128 C98 128 128 100 142 84 Z\" fill=\"#fff4e6\"/>  <ellipse cx=\"54\" cy=\"76\" rx=\"6\" ry=\"7.5\" fill=\"#2b1d18\"/>  <ellipse cx=\"106\" cy=\"76\" rx=\"6\" ry=\"7.5\" fill=\"#2b1d18\"/>  <circle cx=\"56\" cy=\"73\" r=\"2\" fill=\"#ffffff\"/>  <circle cx=\"108\" cy=\"73\" r=\"2\" fill=\"#ffffff\"/>  <ellipse cx=\"80\" cy=\"121\" rx=\"10\" ry=\"7.5\" fill=\"#2b1d18\"/></svg>" }, { kind = "text", text = "der Fuchs" }] }] }, { kind = "text", class = "lab", text = "800px" }] }, { class = "per", children = [{ class = "hold ", children = [{ class = "fcard ", children = [{ svg = "<svg class=\"fx\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 160 140\">  <path d=\"M22 14 L64 40 L30 74 Z\" fill=\"#d9622b\" stroke=\"#d9622b\" stroke-width=\"10\" stroke-linejoin=\"round\"/>  <path d=\"M138 14 L96 40 L130 74 Z\" fill=\"#d9622b\" stroke=\"#d9622b\" stroke-width=\"10\" stroke-linejoin=\"round\"/>  <path d=\"M31 27 L52 42 L36 58 Z\" fill=\"#4a2a20\"/>  <path d=\"M129 27 L108 42 L124 58 Z\" fill=\"#4a2a20\"/>  <path d=\"M80 34 C118 34 146 62 142 84 C128 100 98 128 80 128 C62 128 32 100 18 84 C14 62 42 34 80 34 Z\" fill=\"#f07f3c\"/>  <path d=\"M18 84 C38 76 58 82 72 104 C75 112 78 128 80 128 C62 128 32 100 18 84 Z\" fill=\"#fff4e6\"/>  <path d=\"M142 84 C122 76 102 82 88 104 C85 112 82 128 80 128 C98 128 128 100 142 84 Z\" fill=\"#fff4e6\"/>  <ellipse cx=\"54\" cy=\"76\" rx=\"6\" ry=\"7.5\" fill=\"#2b1d18\"/>  <ellipse cx=\"106\" cy=\"76\" rx=\"6\" ry=\"7.5\" fill=\"#2b1d18\"/>  <circle cx=\"56\" cy=\"73\" r=\"2\" fill=\"#ffffff\"/>  <circle cx=\"108\" cy=\"73\" r=\"2\" fill=\"#ffffff\"/>  <ellipse cx=\"80\" cy=\"121\" rx=\"10\" ry=\"7.5\" fill=\"#2b1d18\"/></svg>" }, { kind = "text", text = "der Fuchs" }] }] }, { kind = "text", class = "lab", text = "no perspective" }] }] }] }
+css = '''
+.shot { width: 100%; height: 100%; align-items: center; justify-content: center; background: #0f1218; color: #e8ecf6; font-size: 16px; }
+.fcard { width: 120px; height: 150px; border-radius: 12px; align-items: center; justify-content: center; gap: 10px; background: #fffaf0; color: #2b1d18; font-size: 15px; font-weight: bold; }
+.fx { width: 80px; height: 70px; }
+.desk { flex-direction: row; justify-content: center; border-radius: 18px; background: linear-gradient(160deg, #3d5a80, #22304a); }
+.lab { font-size: 14px; color: #dbe6f7; }
+.pair { flex-direction: row; gap: 14px; }
+.per { width: 256px; padding: 30px 20px 20px 20px; gap: 26px; align-items: center; border-radius: 18px; background: linear-gradient(160deg, #3d5a80, #22304a); }
+.per .fcard { width: 130px; height: 162px; animation: swing 4s ease-in-out infinite; }
+@keyframes swing { from, to { rotate: y -60deg; } 50% { rotate: y 60deg; } }
+.v300 { perspective: 300px; }
+.v800 { perspective: 800px; }
+'''
+crop = ".pair"
+cursor = false
+moving = true
+clip = { seconds = 4, fps = 30, start = [], later = [] }
+
+[[picture]]
+name = "step-8"
+step = 8
+before_deleting = false
+crop = ".desk"
+clip = { seconds = 3.0, fps = 30, start = [["point", ".place", 205, 262]], later = [[0.4, ["click", ".place", 205, 262]], [1.8, ["click", ".place", 205, 262]]] }
+
+[[picture]]
+name = "step-9"
+step = 9
+before_deleting = false
+crop = ".desk"
+clip = { seconds = 3.0, fps = 30, start = [["point", ".place", 205, 262]], later = [[0.4, ["click", ".place", 205, 262]], [1.8, ["click", ".place", 205, 262]]] }
+
+[[picture]]
+name = "hand"
+app = "mymod:hand"
+sheet = "mymod:hand"
+css_file = "examples/css/animations/core/02-transforms/src/main/resources/assets/mymod/ui/styles/hand.css"
+window = [300, 60, 560, 380]
+crop = ".table"
+scale = 2.4
+clip = { seconds = 4.4, fps = 30, start = [["point", ".table", 20, 330]], later = [[0.2, ["glide", ".table", 120, 170, 0.4]], [0.9, ["glide", ".table", 440, 170, 1.8]], [3.2, ["glide", ".table", 540, 330, 0.4]]] }
+
+[[picture]]
+name = "answer"
+answer = true
+crop = ".desk"
+clip = { seconds = 3.0, fps = 30, start = [["point", ".place", 205, 262]], later = [[0.4, ["click", ".place", 205, 262]], [1.8, ["click", ".place", 205, 262]]] }

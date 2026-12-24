@@ -1,0 +1,132 @@
+# The pictures in docs/css/animations/core/12-groups-and-sequences.md, in order.
+#   python tools/studio/studio.py take css/animations/core/12-groups-and-sequences
+#
+# The game runs the finished race, and one mod with the race after steps 1 to 3.
+
+page = "docs/css/animations/core/12-groups-and-sequences.md"
+images = "images/css/animations/core/12-groups-and-sequences"
+examples = ["css/animations/core/12-groups-and-sequences-finished", "css/animations/core/steps/racesteps"]
+
+[defaults]
+app = "mymod:race"
+sheet = "mymod:race"
+window = [280, 50, 640, 460]
+crop = "window"
+lossy = 88
+
+[lesson]
+starter = "examples/css/animations/core/12-groups-and-sequences"
+sheet = "src/main/resources/assets/mymod/ui/styles/race.css"
+
+[[picture]]
+name = "opening"
+scale = 1.75
+clip = { seconds = 5.6, fps = 30, start = [["point", "button @ Once more"]], later = [[0.2, ["click", "button @ Once more"]], [3.2, ["click", "button @ Once more"]], [3.4, ["glide", ".page", 470, 250, 0.5]], [4.2, ["click", ".page", 470, 250]]] }
+crop = ".page"
+
+[[picture]]
+name = "uses"
+app = ""
+window = [20, 10, 900, 620]
+stage = { class = "shot", children = [{ class = "uses", children = [{ class = "use u1", children = [{ class = "p1", children = [{ svg = "<svg class='ic' viewBox='0 0 54 54'><circle cx='27' cy='27' r='26' fill='#2fae74'/><path d='M15 28 L24 37 L40 19' fill='none' stroke='#ffffff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/></svg>" }] }, { class = "i2", children = [{ kind = "text", class = "h", text = "Lesson 12, done" }] }, { class = "i3", children = [{ kind = "text", text = "9 of 10 right" }] }, { class = "btn i4", children = [{ kind = "text", text = "Next" }] }] }, { class = "use u2", children = [{ class = "p1", children = [{ kind = "text", class = "h", text = "Paid, thank you" }] }, { class = "rc i2", children = [{ class = "rw i2", children = [{ kind = "text", text = "Rain jacket" }, { kind = "text", text = "48.00" }] }, { class = "rw i3", children = [{ kind = "text", text = "Two mugs" }, { kind = "text", text = "17.50" }] }, { class = "rw i4", children = [{ kind = "text", text = "Together" }, { kind = "text", text = "65.50" }] }] }] }, { class = "use u3", children = [{ class = "i1", children = [{ kind = "text", class = "h", text = "Hello!" }] }, { class = "i2", children = [{ kind = "text", text = "Your recipes, all in one place" }] }, { class = "i3", children = [{ kind = "text", text = "and none of them lost" }] }, { class = "btn i4", children = [{ kind = "text", text = "Let's cook" }] }] }, { class = "use u4", children = [{ class = "pl i1", children = [{ class = "fc", children = [{ kind = "text", text = "A" }] }, { kind = "text", text = "Ada Holm" }] }, { class = "p3", children = [{ kind = "text", class = "vs", text = "vs" }] }, { class = "pl i2", children = [{ class = "fc", children = [{ kind = "text", text = "N" }] }, { kind = "text", text = "Noah Finch" }] }] }, { class = "use u5", children = [{ class = "i1", children = [{ kind = "text", class = "h", text = "Which one is a planet?" }] }, { class = "an i2", children = [{ kind = "text", text = "Titan" }] }, { class = "an ok p2", children = [{ kind = "text", text = "Neptune" }] }, { class = "an i3", children = [{ kind = "text", text = "Pluto" }] }] }, { class = "use u6", children = [{ svg = "<svg class='rg' viewBox='0 0 92 92'><circle cx='46' cy='46' r='38' fill='none' stroke='#2a3347' stroke-width='11'/><path d='M46 8 A38 38 0 0 1 46 84 A38 38 0 0 1 46 8' pathLength='100' class='arc'/></svg>" }, { class = "p3", children = [{ kind = "text", class = "h", text = "10,000 steps" }] }, { class = "i4", children = [{ kind = "text", text = "Five days in a row" }] }] }] }] }
+css = '''
+.shot { width: 100%; height: 100%; align-items: center; justify-content: center; background: #0f1218; color: #e8ecf6; font-size: 16px; }
+.uses { flex-direction: row; flex-wrap: wrap; width: 868px; gap: 14px; }
+.use { width: 280px; height: 190px; border-radius: 16px; overflow: hidden; align-items: center; justify-content: center; gap: 8px; }
+.use text { font-size: 15px; }
+@keyframes in { 0% { opacity: 0; translate: 0px 14px; } 9%, 88% { opacity: 1; translate: 0px 0px; } 95%, 100% { opacity: 0; translate: 0px 0px; } }
+@keyframes pop { 0% { opacity: 0; scale: 0.3; animation-timing-function: spring(0.4); } 14%, 88% { opacity: 1; scale: 1; } 95%, 100% { opacity: 0; scale: 1; } }
+.i1 { animation: in 5s ease-out infinite backwards; } .i2 { animation: in 5s 0.35s ease-out infinite backwards; } .i3 { animation: in 5s 0.7s ease-out infinite backwards; } .i4 { animation: in 5s 1.05s ease-out infinite backwards; }
+.p1 { animation: pop 5s infinite backwards; } .p2 { animation: pop 5s 0.5s infinite backwards; } .p3 { animation: pop 5s 1.1s infinite backwards; }
+.use .h { font-size: 21px; font-weight: bold; }
+.btn { padding: 7px 22px; border-radius: 17px; background: #ffffff; }
+.btn text { font-weight: bold; }
+.ic { width: 54px; height: 54px; }
+.u1 { background: #e6f7ea; color: #22563a; } .u1 .btn { background: #2fae74; } .u1 .btn text { color: #ffffff; }
+.u2 { background: #f4f1ec; color: #33405e; }
+.rc { width: 190px; padding: 12px 16px; gap: 6px; border-radius: 10px; background: #ffffff; }
+.rw { flex-direction: row; justify-content: space-between; }
+.u3 { background: linear-gradient(160deg, #6b7cff, #b05ae0); color: #ffffff; } .u3 .btn text { color: #5b45c0; }
+.u4 { background: linear-gradient(100deg, #14243f 50%, #7a2136 50.5%); color: #ffffff; flex-direction: row; gap: 26px; }
+.pl { align-items: center; gap: 8px; } .fc { width: 62px; height: 62px; border-radius: 31px; border: 3px solid #ffffff; align-items: center; justify-content: center; }
+.fc text { font-size: 26px; font-weight: bold; } .u4 .vs { font-size: 26px; font-weight: bold; font-style: italic; color: #ffd257; }
+.u5 { background: #2b2350; color: #ffffff; }
+.an { width: 210px; height: 32px; padding: 0 14px; justify-content: center; border-radius: 9px; background: #433875; }
+.ok { background: #2fae74; }
+.u6 { background: #11161f; color: #ffffff; }
+.rg { width: 92px; height: 92px; }
+.arc { fill: none; stroke: #ff8b5e; stroke-width: 11; stroke-linecap: round; stroke-dasharray: 100 100; animation: arc 5s ease-out infinite; }
+@keyframes arc { 0% { stroke-dashoffset: 100; opacity: 1; } 26%, 88% { stroke-dashoffset: 0; opacity: 1; } 95%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+'''
+crop = ".uses"
+cursor = false
+moving = true
+scale = 1.6
+clip = { seconds = 5, fps = 30, start = [], later = [] }
+
+[[picture]]
+name = "bars"
+app = ""
+window = [20, 10, 900, 620]
+stage = { class = "shot", children = [{ class = "two", children = [{ class = "ch", children = [{ kind = "text", class = "big", text = "The scene", style = { left = "22px", top = "14px" } }, { class = "fr", style = { left = "28px", top = "66px", width = "541px", height = "150px" } }, { kind = "text", class = "ls", text = "SequenceEffect: one after another", style = { left = "28px", top = "42px" } }, { class = "b r", style = { left = "44px", top = "82px", width = "150px", height = "26px" }, children = [{ kind = "text", text = "title" }] }, { class = "gr", style = { left = "198px", top = "112px", width = "368px", height = "96px" } }, { class = "b n", style = { left = "202px", top = "118px", width = "270px", height = "26px" }, children = [{ kind = "text", text = "speed" }] }, { class = "b n", style = { left = "247px", top = "147px", width = "270px", height = "26px" }, children = [{ kind = "text", text = "drifting" }] }, { class = "b n", style = { left = "292px", top = "176px", width = "270px", height = "26px" }, children = [{ kind = "text", text = "points" }] }, { kind = "text", class = "lg", text = "GroupEffect: side by side", style = { left = "206px", top = "88px" } }, { class = "b y", style = { left = "461px", top = "82px", width = "96px", height = "26px" }, children = [{ kind = "text", text = "stamp" }] }] }, { class = "ch", children = [{ kind = "text", class = "big", text = "With a title that takes twice as long", style = { left = "22px", top = "14px" } }, { class = "fr", style = { left = "28px", top = "66px", width = "691px", height = "150px" } }, { kind = "text", class = "ls", text = "SequenceEffect: one after another", style = { left = "28px", top = "42px" } }, { class = "b r", style = { left = "44px", top = "82px", width = "300px", height = "26px" }, children = [{ kind = "text", text = "title" }] }, { class = "gr", style = { left = "348px", top = "112px", width = "368px", height = "96px" } }, { class = "b n", style = { left = "352px", top = "118px", width = "270px", height = "26px" }, children = [{ kind = "text", text = "speed" }] }, { class = "b n", style = { left = "397px", top = "147px", width = "270px", height = "26px" }, children = [{ kind = "text", text = "drifting" }] }, { class = "b n", style = { left = "442px", top = "176px", width = "270px", height = "26px" }, children = [{ kind = "text", text = "points" }] }, { kind = "text", class = "lg", text = "GroupEffect: side by side", style = { left = "356px", top = "88px" } }, { class = "b y", style = { left = "611px", top = "82px", width = "96px", height = "26px" }, children = [{ kind = "text", text = "stamp" }] }] }] }] }
+css = '''
+.shot { width: 100%; height: 100%; align-items: center; justify-content: center; background: #0f1218; color: #e8ecf6; font-size: 16px; }
+.two { width: 866px; gap: 14px; }
+.ch { width: 866px; height: 232px; border-radius: 16px; background: #1a1f2b; }
+.ch * { position: absolute; }
+.fr { border-radius: 12px; border: 2px dashed #ffd257; }
+.gr { border-radius: 10px; border: 2px solid #7ec4ff; background: #7ec4ff18; }
+.b { border-radius: 6px; }
+.b text { left: 10px; top: 3px; font-size: 14px; font-weight: bold; color: #10141d; white-space: nowrap; }
+.r { background: #ff7a5c; } .n { background: #7fe0a8; } .y { background: #ffd257; }
+.ls { font-size: 15px; color: #ffd257; font-weight: bold; white-space: nowrap; } .lg { font-size: 15px; color: #7ec4ff; font-weight: bold; white-space: nowrap; }
+.big { font-size: 15px; font-weight: bold; color: #ffffff; white-space: nowrap; }
+'''
+crop = ".two"
+
+[[picture]]
+name = "start"
+do = [["click", ".page", 470, 250], ["away"]]
+cursor = false
+
+[[picture]]
+name = "step-1"
+app = "racesteps:race1"
+sheet = "racesteps:race"
+columns = 2
+label_size = 24
+panel = [{ label = "a title of 500" }, { label = "a title of 1200", app = "racesteps:slow1" }]
+clip = { seconds = 2.6, fps = 30, start = [["point", "button @ Once more"]], later = [[0.2, ["click", "button @ Once more"]]] }
+crop = ".page"
+
+[[picture]]
+name = "step-2"
+app = "racesteps:race2"
+sheet = "racesteps:race"
+columns = 2
+label_size = 24
+panel = [{ label = "a title of 500" }, { label = "a title of 1200", app = "racesteps:slow2" }]
+clip = { seconds = 2.6, fps = 30, start = [["point", "button @ Once more"]], later = [[0.2, ["click", "button @ Once more"]]] }
+crop = ".page"
+
+[[picture]]
+name = "step-3"
+app = "racesteps:race3"
+sheet = "racesteps:race"
+clip = { seconds = 2.4, fps = 30, start = [["point", "button @ Once more"]], later = [[0.2, ["click", "button @ Once more"]]] }
+crop = ".page"
+
+[[picture]]
+name = "step-4"
+clip = { seconds = 2.8, fps = 30, start = [["point", "button @ Once more"]], later = [[0.2, ["click", "button @ Once more"]]] }
+crop = ".page"
+
+[[picture]]
+name = "step-5"
+clip = { seconds = 2.6, fps = 30, start = [["point", "button @ Once more"]], later = [[0.2, ["click", "button @ Once more"]], [0.35, ["glide", ".page", 470, 250, 0.4]], [1.2, ["click", ".page", 470, 250]]] }
+crop = ".page"
+
+[[picture]]
+name = "step-6"
+clip = { seconds = 4.6, fps = 30, start = [["point", "button @ Continue"]], later = [[0.4, ["click", "button @ Continue"]], [1.8, ["glide", "button @ Once more", 50, 20, 0.4]], [2.4, ["click", "button @ Once more"]]] }
+crop = ".page"

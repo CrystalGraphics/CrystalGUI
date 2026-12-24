@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 520">
+  <rect width="420" height="520" fill="#ece7da"/>
+  <path d="M0 0 H150 C170 60 130 110 160 170 S120 300 150 360 S110 470 130 520 H0 Z" fill="#a9d3e6"/>
+  <path d="M150 0 C170 60 130 110 160 170 S120 300 150 360 S110 470 130 520" fill="none" stroke="#dcd3bd" stroke-width="12"/>
+  <path d="M262 40 h108 a16 16 0 0 1 16 16 v74 a16 16 0 0 1 -16 16 h-108 a16 16 0 0 1 -16 -16 v-74 a16 16 0 0 1 16 -16 Z" fill="#b9dba4"/>
+  <circle cx="284" cy="72" r="12" fill="#94c27e"/><circle cx="318" cy="112" r="14" fill="#94c27e"/><circle cx="352" cy="70" r="11" fill="#94c27e"/>
+  <g fill="none" stroke="#ffffff" stroke-linecap="round">
+    <path d="M160 178 H420 M150 344 H420 M220 0 V520 M330 164 V520" stroke-width="16"/>
+    <path d="M172 90 H236 M160 260 H420 M276 178 V344 M380 178 V344 M150 430 H420" stroke-width="8"/>
+  </g>
+  <g fill="#d9d0bb">
+    <path d="M234 194 h30 v24 h-30 Z M234 228 h30 v20 h-30 Z M290 194 h26 v52 h-26 Z M346 194 h22 v24 h-22 Z M346 228 h22 v18 h-22 Z M394 194 h26 v52 h-26 Z"/>
+    <path d="M234 276 h30 v50 h-30 Z M290 276 h26 v22 h-26 Z M290 306 h26 v20 h-26 Z M346 276 h22 v50 h-22 Z M394 276 h26 v50 h-26 Z"/>
+    <path d="M236 362 h78 v26 h-78 Z M236 396 h40 v24 h-40 Z M346 362 h74 v58 h-74 Z"/>
+  </g>
+  <path d="M110 120 l16 -6 v12 Z M88 128 h36 l-6 10 h-24 Z M54 236 l16 -6 v12 Z M34 244 h36 l-6 10 h-24 Z" fill="#ffffff"/>
+  <path d="M192 214 C170 188 176 164 196 164 S222 188 200 214 L196 220 Z" fill="#d6334f"/><circle cx="196" cy="184" r="8" fill="#ffffff"/>
+</svg>

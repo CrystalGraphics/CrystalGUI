@@ -1,0 +1,374 @@
+# The pictures in docs/css/animations/core/03-easing-and-springs.md, in order.
+#   python tools/studio/studio.py take css/animations/core/03-easing-and-springs
+#
+# The app after each step, on the harness. The comparisons are menus with the same rules, on a stage.
+
+page = "docs/css/animations/core/03-easing-and-springs.md"
+images = "images/css/animations/core/03-easing-and-springs"
+examples = ["css/animations/core/03-easing-and-springs"]
+
+[defaults]
+app = "mymod:notes"
+sheet = "mymod:notes"
+window = [380, 80, 440, 460]
+crop = "window"
+lossy = 88
+
+[lesson]
+starter = "examples/css/animations/core/03-easing-and-springs"
+sheet = "src/main/resources/assets/mymod/ui/styles/notes.css"
+in = { 1 = [".menu"], 2 = [".menu"], 3 = [".menu"], 4 = [".menu"], 6 = [".menu"], 7 = [".menu"], 8 = [".page"] }
+
+[[picture]]
+name = "opening"
+columns = 3
+label_size = 26
+crop = ".page"
+scale = 1.6
+panel = [{ label = "linear", step = 8, rules = ".add.open .menu { transition: scale 0.7s linear, opacity 0.7s linear; } .menu { transition: scale 0.2s ease-in, opacity 0.2s ease-in; }" }, { label = "ease-out", step = 8, rules = ".add.open .menu { transition: scale 0.7s ease-out, opacity 0.7s ease-out; } .menu { transition: scale 0.2s ease-in, opacity 0.2s ease-in; }" }, { label = "spring(0.3)", step = 8, rules = ".add.open .menu { transition: scale 0.7s spring(0.3), opacity 0.15s linear; } .menu { transition: scale 0.2s ease-in, opacity 0.2s ease-in; }" }]
+clip = { seconds = 2.8, fps = 30, start = [["point", ".plus", 30, 50]], later = [[0.3, ["click", ".plus", 30, 50]], [1.9, ["click", ".plus", 30, 50]]] }
+
+[[picture]]
+name = "uses"
+app = ""
+window = [20, 10, 900, 620]
+stage = { class = "shot", children = [{ class = "uses", children = [{ class = "use dlg", children = [{ class = "d", children = [{ kind = "text", text = "Delete this photo?" }, { class = "ab", children = [{ class = "bt", children = [{ kind = "text", text = "Keep it" }] }, { class = "bt go", children = [{ kind = "text", text = "Delete" }] }] }] }] }, { class = "use like", children = [{ svg = "<svg class='ht' viewBox='0 0 76 70'><path d='M38 66 C10 46 2 34 2 21 A18 18 0 0 1 38 14 A18 18 0 0 1 74 21 C74 34 66 46 38 66 Z'/></svg>" }, { kind = "text", text = "Priya, by the lake" }, { class = "mouse", style = { left = "140px", top = "74px" }, children = [{ svg = "<svg class=\"mouse-art\" viewBox=\"0 0 13 20\"><path d=\"M1 1 V17.2 L4.8 13.7 L7.3 19.4 L10.1 18.2 L7.6 12.7 H12.6 Z\" fill=\"white\" stroke=\"black\" stroke-width=\"1\" stroke-linejoin=\"round\"/></svg>" }] }] }, { class = "use tip", children = [{ class = "tt", children = [{ kind = "text", text = "Save, Ctrl+S" }] }, { class = "kn" }, { class = "mouse", style = { left = "144px", top = "116px" }, children = [{ svg = "<svg class=\"mouse-art\" viewBox=\"0 0 13 20\"><path d=\"M1 1 V17.2 L4.8 13.7 L7.3 19.4 L10.1 18.2 L7.6 12.7 H12.6 Z\" fill=\"white\" stroke=\"black\" stroke-width=\"1\" stroke-linejoin=\"round\"/></svg>" }] }] }, { class = "use sw", children = [{ class = "tr", children = [{ class = "wt" }] }, { class = "mouse", style = { left = "136px", top = "96px" }, children = [{ svg = "<svg class=\"mouse-art\" viewBox=\"0 0 13 20\"><path d=\"M1 1 V17.2 L4.8 13.7 L7.3 19.4 L10.1 18.2 L7.6 12.7 H12.6 Z\" fill=\"white\" stroke=\"black\" stroke-width=\"1\" stroke-linejoin=\"round\"/></svg>" }] }] }, { class = "use nt", children = [{ svg = "<svg class='bell' viewBox='0 0 80 80'><path d='M40 10 a22 22 0 0 1 22 22 v16 l8 12 H10 l8 -12 V32 a22 22 0 0 1 22 -22 Z' fill='#4b6cb7'/><path d='M31 65 a9 9 0 0 0 18 0 Z' fill='#33508f'/></svg>" }, { class = "bdg", children = [{ kind = "text", text = "3" }] }] }, { class = "use dr", children = [{ class = "fr", children = [{ class = "leaf", children = [{ class = "pl", style = { top = "12px" } }, { class = "pl", style = { top = "82px" } }, { class = "hd" }] }] }, { class = "mouse", style = { left = "178px", top = "110px" }, children = [{ svg = "<svg class=\"mouse-art\" viewBox=\"0 0 13 20\"><path d=\"M1 1 V17.2 L4.8 13.7 L7.3 19.4 L10.1 18.2 L7.6 12.7 H12.6 Z\" fill=\"white\" stroke=\"black\" stroke-width=\"1\" stroke-linejoin=\"round\"/></svg>" }] }] }] }] }
+css = '''
+.shot { width: 100%; height: 100%; align-items: center; justify-content: center; background: #0f1218; color: #e8ecf6; font-size: 16px; }
+.use { position: relative; }
+.mouse { position: absolute; z-index: 9; width: 16px; height: 24px; translate: 40px 90px; opacity: 0; transition: translate 0.45s ease-in, opacity 0.2s 0.2s; }
+.mouse-art { width: 16px; height: 24px; }
+.uses:hover .mouse { translate: 0 0; opacity: 1; transition: translate 0.45s ease-out, opacity 0.1s; }
+.uses { flex-direction: row; flex-wrap: wrap; width: 868px; gap: 14px; }
+.use { width: 280px; height: 180px; border-radius: 16px; overflow: hidden; align-items: center; justify-content: center; font-size: 15px; }
+.dlg { background: #6f7fa3; }
+.d { width: 210px; padding: 16px; gap: 14px; align-items: center; border-radius: 14px; background: #ffffff; color: #26304a; opacity: 0; translate: 0 -120px; transition: translate 0.6s 0.45s spring(0.25), opacity 0.15s 0.45s; }
+.uses:hover .d { opacity: 1; translate: 0 0; }
+.ab { flex-direction: row; gap: 10px; }
+.bt { padding: 7px 18px; border-radius: 8px; background: #e4e8f1; }
+.bt.go { background: #e0453a; color: #ffffff; }
+.like { background: #fff1f3; color: #7a4450; gap: 8px; }
+.ht { width: 76px; height: 70px; scale: 0.8; transition: scale 0.6s 0.45s spring(0.6); }
+.ht path { fill: #e3c3c9; transition: fill 0.1s 0.45s; }
+.uses:hover .ht { scale: 1; }
+.uses:hover .ht path { fill: #f0355b; }
+.tip { background: #20242e; gap: 10px; }
+.tt { padding: 8px 14px; border-radius: 8px; background: #ffffff; color: #20242e; font-size: 14px; transform-origin: bottom center; scale: 0.4; opacity: 0; transition: scale 0.45s 0.5s spring(0.4), opacity 0.1s 0.5s; }
+.uses:hover .tt { scale: 1; opacity: 1; }
+.kn { width: 48px; height: 48px; padding: 13px; border-radius: 12px; background: #3a4152; color: #ffffff; overlay: icon("crystalgui:actions/save"); overlay-origin: content-box; }
+.sw { background: #e9e4d8; }
+.tr { width: 128px; height: 66px; padding: 7px; border-radius: 33px; background: #b8b0a0; transition: background 0.3s 0.5s; }
+.wt { width: 52px; height: 52px; border-radius: 26px; background: #ffffff; box-shadow: 0 4px 8px #00000044; transition: translate 0.7s 0.45s cubic-bezier(0.7, 0, 0.3, 1); }
+.uses:hover .tr { background: #2fae74; }
+.uses:hover .wt { translate: 62px 0; }
+.nt { background: #dfe7fb; }
+.bell { width: 80px; height: 80px; }
+.bdg { position: absolute; left: 146px; top: 44px; width: 34px; height: 34px; align-items: center; justify-content: center; border-radius: 17px; background: #f0355b; color: #ffffff; font-weight: bold; scale: 0; transition: scale 0.5s 0.45s spring(0.55); }
+.uses:hover .bdg { scale: 1; }
+.dr { background: #cfd8c8; perspective: 600px; }
+.fr { width: 104px; height: 150px; padding: 5px; background: #2a3328; }
+.leaf { width: 94px; height: 140px; background: #9c5f3a; transform-origin: 0 50%; rotate: y -72deg; transition: rotate 0.8s 0.45s ease-in; }
+.uses:hover .leaf { rotate: y 0deg; }
+.hd { position: absolute; left: 76px; top: 70px; width: 9px; height: 9px; border-radius: 5px; background: #ffd257; }
+.pl { position: absolute; left: 14px; width: 54px; height: 44px; border: 2px solid #7a4526; border-radius: 3px; }
+'''
+crop = ".uses"
+cursor = false
+scale = 1.6
+clip = { seconds = 4.6, fps = 30, start = [["point", "window", 2, 600]], later = [[0.4, ["point", ".uses"]], [2.8, ["point", "window", 2, 600]]] }
+
+[[picture]]
+name = "curve"
+app = ""
+window = [20, 10, 900, 620]
+stage = { class = "shot", children = [{ class = "big", children = [{ class = "board", children = [{ svg = "<svg class='bg' viewBox='-6 -4 342 238'><path d='M0 0 H330' stroke='#5b6478' stroke-width='1' stroke-dasharray='4 4'/><path d='M0 0 V230 H330' fill='none' stroke='#8a93a8' stroke-width='1.5'/><path d='M0.0 230.0 L3.3 226.1 L6.6 222.3 L9.9 218.5 L13.2 214.8 L16.5 211.1 L19.8 207.4 L23.1 203.8 L26.4 200.2 L29.7 196.6 L33.0 193.1 L36.3 189.6 L39.6 186.1 L42.9 182.6 L46.2 179.2 L49.5 175.8 L52.8 172.4 L56.1 169.0 L59.4 165.7 L62.7 162.4 L66.0 159.1 L69.3 155.8 L72.6 152.6 L75.9 149.4 L79.2 146.2 L82.5 143.0 L85.8 139.9 L89.1 136.8 L92.4 133.7 L95.7 130.6 L99.0 127.6 L102.3 124.6 L105.6 121.6 L108.9 118.7 L112.2 115.7 L115.5 112.8 L118.8 109.9 L122.1 107.1 L125.4 104.3 L128.7 101.5 L132.0 98.7 L135.3 96.0 L138.6 93.2 L141.9 90.5 L145.2 87.9 L148.5 85.3 L151.8 82.7 L155.1 80.1 L158.4 77.5 L161.7 75.0 L165.0 72.5 L168.3 70.1 L171.6 67.7 L174.9 65.3 L178.2 62.9 L181.5 60.6 L184.8 58.3 L188.1 56.0 L191.4 53.8 L194.7 51.6 L198.0 49.4 L201.3 47.3 L204.6 45.2 L207.9 43.1 L211.2 41.1 L214.5 39.1 L217.8 37.2 L221.1 35.3 L224.4 33.4 L227.7 31.6 L231.0 29.8 L234.3 28.1 L237.6 26.4 L240.9 24.7 L244.2 23.1 L247.5 21.5 L250.8 20.0 L254.1 18.5 L257.4 17.1 L260.7 15.7 L264.0 14.3 L267.3 13.0 L270.6 11.8 L273.9 10.6 L277.2 9.5 L280.5 8.4 L283.8 7.4 L287.1 6.4 L290.4 5.5 L293.7 4.7 L297.0 3.9 L300.3 3.2 L303.6 2.6 L306.9 2.0 L310.2 1.5 L313.5 1.0 L316.8 0.7 L320.1 0.4 L323.4 0.2 L326.7 0.0 L330.0 0.0' fill='none' stroke='#ffd257' stroke-width='3' stroke-linejoin='round' stroke-linecap='round'/></svg>" }, { class = "vx" }, { class = "hy" }, { class = "bdx", children = [{ class = "bd" }] }, { kind = "text", class = "axis", text = "time", style = { left = "290px", top = "240px" } }, { kind = "text", class = "axis", text = "how far along", style = { left = "0px", top = "-30px" } }] }, { class = "right", children = [{ class = "menu ", children = [{ class = "choice", children = [{ class = "dot yellow" }, { kind = "text", text = "Note" }] }, { class = "choice", children = [{ class = "dot green" }, { kind = "text", text = "Checklist" }] }, { class = "choice", children = [{ class = "dot blue" }, { kind = "text", text = "Photo" }] }, { class = "choice", children = [{ class = "dot red" }, { kind = "text", text = "Voice memo" }] }] }] }] }] }
+css = '''
+.shot { width: 100%; height: 100%; align-items: center; justify-content: center; background: #0f1218; color: #e8ecf6; font-size: 16px; }
+.menu { width: 176px; padding: 8px; border-radius: 16px; background: #2e2a23; color: #fff8ea; transform-origin: bottom right; }
+.choice { flex-direction: row; align-items: center; gap: 12px; padding: 8px 12px; font-size: 16px; }
+.dot { width: 14px; height: 14px; border-radius: 7px; }
+.yellow { background: #ffd257; }
+.green { background: #67cf94; }
+.blue { background: #6db8ff; }
+.red { background: #ff8b7a; }
+.plus { width: 48px; height: 48px; align-items: center; justify-content: center; border-radius: 24px; background: #e8663d; color: #ffffff; font-size: 28px; }
+.pair { flex-direction: row; gap: 16px; }
+.col { align-items: center; padding: 18px 20px 16px 20px; gap: 14px; border-radius: 18px; background: #f3efe6; }
+.top { width: 210px; height: 236px; align-items: flex-end; justify-content: flex-end; gap: 10px; }
+.lab { font-family: monospace; font-size: 14px; color: #ffd257; }
+.under { width: 100%; align-items: center; padding: 14px 10px; gap: 10px; border-radius: 12px; background: #1a1f2b; }
+.plot { width: 180px; height: 104px; }
+.graph { position: absolute; left: 0; top: 0; }
+.runx { position: absolute; left: 6px; width: 12px; height: 12px; margin-left: -6px; }
+.ball { width: 12px; height: 12px; border-radius: 6px; background: #ffffff; }
+.big { flex-direction: row; width: 800px; height: 330px; padding: 40px 40px 30px 60px; gap: 60px; border-radius: 18px; background: #1a1f2b; }
+.bg { width: 342px; height: 238px; margin-left: -6px; margin-top: -4px; }
+.board { width: 330px; height: 230px; }
+.vx { position: absolute; left: 0; top: 0; width: 1px; height: 230px; border-left: 2px dashed #6b7690; }
+.hy { position: absolute; left: 0; top: 230px; width: 640px; height: 1px; border-top: 2px dashed #6b7690; }
+.bdx { position: absolute; left: -9px; top: 221px; width: 18px; height: 18px; }
+.bd { width: 18px; height: 18px; border-radius: 9px; background: #ffffff; }
+.axis { position: absolute; color: #98a2ba; font-size: 15px; }
+.right { width: 240px; height: 230px; align-items: flex-end; justify-content: flex-end; }
+.right .menu { width: 200px; }
+@keyframes x { from, 10% { translate: 0px 0; } 60%, 90% { translate: 330px 0; } 90.1%, to { translate: 0px 0; } }
+@keyframes y { from, 10% { translate: 0 0px; animation-timing-function: ease-out; } 60%, 90% { translate: 0 -230px; } 90.1%, to { translate: 0 0px; } }
+@keyframes grow { from, 10% { scale: 0.2; animation-timing-function: ease-out; } 60%, 90% { scale: 1; } 90.1%, to { scale: 0.2; } }
+.vx, .bdx { animation: x 4s linear infinite; }
+.hy, .bd { animation: y 4s linear infinite; }
+.right .menu { animation: grow 4s linear infinite; }
+'''
+crop = ".big"
+cursor = false
+moving = true
+clip = { seconds = 4, fps = 30, start = [], later = [] }
+
+[[picture]]
+name = "start"
+step = 0
+cursor = false
+do = [["click", ".plus", 30, 50]]
+
+[[picture]]
+name = "step-1"
+step = 1
+clip = { seconds = 2.2, fps = 30, start = [["point", ".plus", 30, 50]], later = [[0.3, ["click", ".plus", 30, 50]], [1.2, ["click", ".plus", 30, 50]]] }
+crop = ".page"
+
+[[picture]]
+name = "step-2"
+app = ""
+window = [20, 10, 900, 620]
+stage = { class = "shot", children = [{ class = "pair", children = [{ class = "col", children = [{ class = "top", children = [{ class = "menu m0", children = [{ class = "choice", children = [{ class = "dot yellow" }, { kind = "text", text = "Note" }] }, { class = "choice", children = [{ class = "dot green" }, { kind = "text", text = "Checklist" }] }, { class = "choice", children = [{ class = "dot blue" }, { kind = "text", text = "Photo" }] }, { class = "choice", children = [{ class = "dot red" }, { kind = "text", text = "Voice memo" }] }] }, { class = "plus", children = [{ kind = "text", text = "+" }] }] }, { class = "under", children = [{ class = "plot", children = [{ svg = "<svg class='graph' viewBox='-6 -4 180 120'><path d='M0 42 H168' stroke='#5b6478' stroke-width='1' stroke-dasharray='4 4'/><path d='M0 42 V112 H168' fill='none' stroke='#8a93a8' stroke-width='1.5'/><path d='M0.0 112.0 L1.7 111.3 L3.4 110.6 L5.0 109.9 L6.7 109.2 L8.4 108.5 L10.1 107.8 L11.8 107.1 L13.4 106.4 L15.1 105.7 L16.8 105.0 L18.5 104.3 L20.2 103.6 L21.8 102.9 L23.5 102.2 L25.2 101.5 L26.9 100.8 L28.6 100.1 L30.2 99.4 L31.9 98.7 L33.6 98.0 L35.3 97.3 L37.0 96.6 L38.6 95.9 L40.3 95.2 L42.0 94.5 L43.7 93.8 L45.4 93.1 L47.0 92.4 L48.7 91.7 L50.4 91.0 L52.1 90.3 L53.8 89.6 L55.4 88.9 L57.1 88.2 L58.8 87.5 L60.5 86.8 L62.2 86.1 L63.8 85.4 L65.5 84.7 L67.2 84.0 L68.9 83.3 L70.6 82.6 L72.2 81.9 L73.9 81.2 L75.6 80.5 L77.3 79.8 L79.0 79.1 L80.6 78.4 L82.3 77.7 L84.0 77.0 L85.7 76.3 L87.4 75.6 L89.0 74.9 L90.7 74.2 L92.4 73.5 L94.1 72.8 L95.8 72.1 L97.4 71.4 L99.1 70.7 L100.8 70.0 L102.5 69.3 L104.2 68.6 L105.8 67.9 L107.5 67.2 L109.2 66.5 L110.9 65.8 L112.6 65.1 L114.2 64.4 L115.9 63.7 L117.6 63.0 L119.3 62.3 L121.0 61.6 L122.6 60.9 L124.3 60.2 L126.0 59.5 L127.7 58.8 L129.4 58.1 L131.0 57.4 L132.7 56.7 L134.4 56.0 L136.1 55.3 L137.8 54.6 L139.4 53.9 L141.1 53.2 L142.8 52.5 L144.5 51.8 L146.2 51.1 L147.8 50.4 L149.5 49.7 L151.2 49.0 L152.9 48.3 L154.6 47.6 L156.2 46.9 L157.9 46.2 L159.6 45.5 L161.3 44.8 L163.0 44.1 L164.6 43.4 L166.3 42.7 L168.0 42.0' fill='none' stroke='#ffd257' stroke-width='3' stroke-linejoin='round' stroke-linecap='round'/></svg>" }, { class = "runx", children = [{ class = "ball b0" }] }] }, { kind = "text", class = "lab", text = "linear" }] }] }, { class = "col", children = [{ class = "top", children = [{ class = "menu m1", children = [{ class = "choice", children = [{ class = "dot yellow" }, { kind = "text", text = "Note" }] }, { class = "choice", children = [{ class = "dot green" }, { kind = "text", text = "Checklist" }] }, { class = "choice", children = [{ class = "dot blue" }, { kind = "text", text = "Photo" }] }, { class = "choice", children = [{ class = "dot red" }, { kind = "text", text = "Voice memo" }] }] }, { class = "plus", children = [{ kind = "text", text = "+" }] }] }, { class = "under", children = [{ class = "plot", children = [{ svg = "<svg class='graph' viewBox='-6 -4 180 120'><path d='M0 42 H168' stroke='#5b6478' stroke-width='1' stroke-dasharray='4 4'/><path d='M0 42 V112 H168' fill='none' stroke='#8a93a8' stroke-width='1.5'/><path d='M0.0 112.0 L1.7 110.8 L3.4 109.7 L5.0 108.5 L6.7 107.4 L8.4 106.2 L10.1 105.1 L11.8 104.0 L13.4 102.9 L15.1 101.8 L16.8 100.8 L18.5 99.7 L20.2 98.6 L21.8 97.6 L23.5 96.5 L25.2 95.5 L26.9 94.5 L28.6 93.4 L30.2 92.4 L31.9 91.4 L33.6 90.4 L35.3 89.4 L37.0 88.4 L38.6 87.5 L40.3 86.5 L42.0 85.5 L43.7 84.6 L45.4 83.6 L47.0 82.7 L48.7 81.8 L50.4 80.8 L52.1 79.9 L53.8 79.0 L55.4 78.1 L57.1 77.2 L58.8 76.3 L60.5 75.5 L62.2 74.6 L63.8 73.7 L65.5 72.9 L67.2 72.0 L68.9 71.2 L70.6 70.4 L72.2 69.6 L73.9 68.7 L75.6 67.9 L77.3 67.2 L79.0 66.4 L80.6 65.6 L82.3 64.8 L84.0 64.1 L85.7 63.3 L87.4 62.6 L89.0 61.9 L90.7 61.1 L92.4 60.4 L94.1 59.7 L95.8 59.0 L97.4 58.4 L99.1 57.7 L100.8 57.0 L102.5 56.4 L104.2 55.8 L105.8 55.1 L107.5 54.5 L109.2 53.9 L110.9 53.3 L112.6 52.7 L114.2 52.2 L115.9 51.6 L117.6 51.1 L119.3 50.5 L121.0 50.0 L122.6 49.5 L124.3 49.0 L126.0 48.5 L127.7 48.1 L129.4 47.6 L131.0 47.2 L132.7 46.8 L134.4 46.4 L136.1 46.0 L137.8 45.6 L139.4 45.2 L141.1 44.9 L142.8 44.6 L144.5 44.3 L146.2 44.0 L147.8 43.7 L149.5 43.4 L151.2 43.2 L152.9 43.0 L154.6 42.8 L156.2 42.6 L157.9 42.4 L159.6 42.3 L161.3 42.2 L163.0 42.1 L164.6 42.1 L166.3 42.0 L168.0 42.0' fill='none' stroke='#ffd257' stroke-width='3' stroke-linejoin='round' stroke-linecap='round'/></svg>" }, { class = "runx", children = [{ class = "ball b1" }] }] }, { kind = "text", class = "lab", text = "ease-out" }] }] }] }] }
+css = '''
+.shot { width: 100%; height: 100%; align-items: center; justify-content: center; background: #0f1218; color: #e8ecf6; font-size: 16px; }
+.menu { width: 176px; padding: 8px; border-radius: 16px; background: #2e2a23; color: #fff8ea; transform-origin: bottom right; }
+.choice { flex-direction: row; align-items: center; gap: 12px; padding: 8px 12px; font-size: 16px; }
+.dot { width: 14px; height: 14px; border-radius: 7px; }
+.yellow { background: #ffd257; }
+.green { background: #67cf94; }
+.blue { background: #6db8ff; }
+.red { background: #ff8b7a; }
+.plus { width: 48px; height: 48px; align-items: center; justify-content: center; border-radius: 24px; background: #e8663d; color: #ffffff; font-size: 28px; }
+.pair { flex-direction: row; gap: 16px; }
+.col { align-items: center; padding: 18px 20px 16px 20px; gap: 14px; border-radius: 18px; background: #f3efe6; }
+.top { width: 210px; height: 236px; align-items: flex-end; justify-content: flex-end; gap: 10px; }
+.lab { font-family: monospace; font-size: 14px; color: #ffd257; }
+.under { width: 100%; align-items: center; padding: 14px 10px; gap: 10px; border-radius: 12px; background: #1a1f2b; }
+.plot { width: 180px; height: 104px; }
+.graph { position: absolute; left: 0; top: 0; }
+.runx { position: absolute; left: 6px; width: 12px; height: 12px; margin-left: -6px; }
+.ball { width: 12px; height: 12px; border-radius: 6px; background: #ffffff; }
+@keyframes along { from, 8% { translate: 0px 0; } 45%, 88% { translate: 168px 0; } 88.1%, to { translate: 0px 0; } }
+.runx { top: 110px; animation: along 3s linear infinite; }
+.graph { width: 180px; height: 120px; }
+.plot { width: 180px; height: 120px; }
+@keyframes open0 { from, 8% { scale: 0.5; animation-timing-function: linear; } 45%, 80% { scale: 1; animation-timing-function: ease-in; } 88%, to { scale: 0.5; } }
+@keyframes fade0 { from, 8% { opacity: 0; animation-timing-function: linear; } 45%, 80% { opacity: 1; animation-timing-function: ease-in; } 88%, to { opacity: 0; } }
+@keyframes up0 { from, 8% { translate: 0 0px; animation-timing-function: linear; } 45%, 88% { translate: 0 -70px; } 88.1%, to { translate: 0 0px; } }
+.m0 { animation: open0 3s linear infinite, fade0 3s linear infinite; }
+.b0 { animation: up0 3s linear infinite; }
+@keyframes open1 { from, 8% { scale: 0.5; animation-timing-function: ease-out; } 45%, 80% { scale: 1; animation-timing-function: ease-in; } 88%, to { scale: 0.5; } }
+@keyframes fade1 { from, 8% { opacity: 0; animation-timing-function: ease-out; } 45%, 80% { opacity: 1; animation-timing-function: ease-in; } 88%, to { opacity: 0; } }
+@keyframes up1 { from, 8% { translate: 0 0px; animation-timing-function: ease-out; } 45%, 88% { translate: 0 -70px; } 88.1%, to { translate: 0 0px; } }
+.m1 { animation: open1 3s linear infinite, fade1 3s linear infinite; }
+.b1 { animation: up1 3s linear infinite; }
+'''
+crop = ".pair"
+cursor = false
+moving = true
+clip = { seconds = 3, fps = 30, start = [], later = [] }
+
+[[picture]]
+name = "handles"
+app = ""
+window = [20, 10, 900, 620]
+stage = { class = "shot", children = [{ class = "four", children = [{ class = "h", children = [{ svg = "<svg class='hg' viewBox='-6 -4 172 264'><path d='M0 96 H160' stroke='#5b6478' stroke-width='1' stroke-dasharray='4 4'/><path d='M0 96 V256 H160' fill='none' stroke='#8a93a8' stroke-width='1.5'/><path d='M0 256 L0.0 256.0 M160 96 L92.8 96.0' stroke='#ff8b7a' stroke-width='1.5'/><circle cx='0.0' cy='256.0' r='5' fill='#ff8b7a'/><circle cx='92.8' cy='96.0' r='5' fill='#ff8b7a'/><path d='M0.0 256.0 L1.6 253.3 L3.2 250.6 L4.8 248.0 L6.4 245.4 L8.0 242.8 L9.6 240.3 L11.2 237.8 L12.8 235.3 L14.4 232.8 L16.0 230.3 L17.6 227.9 L19.2 225.4 L20.8 223.0 L22.4 220.6 L24.0 218.3 L25.6 215.9 L27.2 213.6 L28.8 211.2 L30.4 208.9 L32.0 206.7 L33.6 204.4 L35.2 202.1 L36.8 199.9 L38.4 197.7 L40.0 195.5 L41.6 193.3 L43.2 191.2 L44.8 189.0 L46.4 186.9 L48.0 184.8 L49.6 182.7 L51.2 180.6 L52.8 178.5 L54.4 176.5 L56.0 174.5 L57.6 172.5 L59.2 170.5 L60.8 168.5 L62.4 166.6 L64.0 164.7 L65.6 162.8 L67.2 160.9 L68.8 159.0 L70.4 157.1 L72.0 155.3 L73.6 153.5 L75.2 151.7 L76.8 149.9 L78.4 148.2 L80.0 146.5 L81.6 144.7 L83.2 143.1 L84.8 141.4 L86.4 139.8 L88.0 138.1 L89.6 136.5 L91.2 135.0 L92.8 133.4 L94.4 131.9 L96.0 130.4 L97.6 128.9 L99.2 127.4 L100.8 126.0 L102.4 124.6 L104.0 123.2 L105.6 121.9 L107.2 120.5 L108.8 119.2 L110.4 118.0 L112.0 116.7 L113.6 115.5 L115.2 114.3 L116.8 113.2 L118.4 112.0 L120.0 111.0 L121.6 109.9 L123.2 108.9 L124.8 107.9 L126.4 106.9 L128.0 106.0 L129.6 105.1 L131.2 104.2 L132.8 103.4 L134.4 102.6 L136.0 101.9 L137.6 101.1 L139.2 100.5 L140.8 99.8 L142.4 99.3 L144.0 98.7 L145.6 98.2 L147.2 97.8 L148.8 97.4 L150.4 97.0 L152.0 96.7 L153.6 96.5 L155.2 96.3 L156.8 96.1 L158.4 96.0 L160.0 96.0' fill='none' stroke='#ffd257' stroke-width='3' stroke-linejoin='round' stroke-linecap='round'/></svg>" }, { kind = "text", class = "lab", text = "ease-out" }] }, { class = "h", children = [{ svg = "<svg class='hg' viewBox='-6 -4 172 264'><path d='M0 96 H160' stroke='#5b6478' stroke-width='1' stroke-dasharray='4 4'/><path d='M0 96 V256 H160' fill='none' stroke='#8a93a8' stroke-width='1.5'/><path d='M0 256 L67.2 256.0 M160 96 L160.0 96.0' stroke='#ff8b7a' stroke-width='1.5'/><circle cx='67.2' cy='256.0' r='5' fill='#ff8b7a'/><circle cx='160.0' cy='96.0' r='5' fill='#ff8b7a'/><path d='M0.0 256.0 L1.6 256.0 L3.2 255.9 L4.8 255.7 L6.4 255.5 L8.0 255.3 L9.6 255.0 L11.2 254.6 L12.8 254.2 L14.4 253.8 L16.0 253.3 L17.6 252.7 L19.2 252.2 L20.8 251.5 L22.4 250.9 L24.0 250.1 L25.6 249.4 L27.2 248.6 L28.8 247.8 L30.4 246.9 L32.0 246.0 L33.6 245.1 L35.2 244.1 L36.8 243.1 L38.4 242.1 L40.0 241.0 L41.6 240.0 L43.2 238.8 L44.8 237.7 L46.4 236.5 L48.0 235.3 L49.6 234.0 L51.2 232.8 L52.8 231.5 L54.4 230.1 L56.0 228.8 L57.6 227.4 L59.2 226.0 L60.8 224.6 L62.4 223.1 L64.0 221.6 L65.6 220.1 L67.2 218.6 L68.8 217.0 L70.4 215.5 L72.0 213.9 L73.6 212.2 L75.2 210.6 L76.8 208.9 L78.4 207.3 L80.0 205.5 L81.6 203.8 L83.2 202.1 L84.8 200.3 L86.4 198.5 L88.0 196.7 L89.6 194.9 L91.2 193.0 L92.8 191.1 L94.4 189.2 L96.0 187.3 L97.6 185.4 L99.2 183.5 L100.8 181.5 L102.4 179.5 L104.0 177.5 L105.6 175.5 L107.2 173.5 L108.8 171.4 L110.4 169.3 L112.0 167.2 L113.6 165.1 L115.2 163.0 L116.8 160.8 L118.4 158.7 L120.0 156.5 L121.6 154.3 L123.2 152.1 L124.8 149.9 L126.4 147.6 L128.0 145.3 L129.6 143.1 L131.2 140.8 L132.8 138.4 L134.4 136.1 L136.0 133.7 L137.6 131.4 L139.2 129.0 L140.8 126.6 L142.4 124.1 L144.0 121.7 L145.6 119.2 L147.2 116.7 L148.8 114.2 L150.4 111.7 L152.0 109.2 L153.6 106.6 L155.2 104.0 L156.8 101.4 L158.4 98.7 L160.0 96.0' fill='none' stroke='#ffd257' stroke-width='3' stroke-linejoin='round' stroke-linecap='round'/></svg>" }, { kind = "text", class = "lab", text = "ease-in" }] }, { class = "h", children = [{ svg = "<svg class='hg' viewBox='-6 -4 172 264'><path d='M0 96 H160' stroke='#5b6478' stroke-width='1' stroke-dasharray='4 4'/><path d='M0 96 V256 H160' fill='none' stroke='#8a93a8' stroke-width='1.5'/><path d='M0 256 L54.4 6.4 M160 96 L102.4 96.0' stroke='#ff8b7a' stroke-width='1.5'/><circle cx='54.4' cy='6.4' r='5' fill='#ff8b7a'/><circle cx='102.4' cy='96.0' r='5' fill='#ff8b7a'/><path d='M0.0 256.0 L1.6 248.7 L3.2 241.7 L4.8 234.8 L6.4 228.1 L8.0 221.5 L9.6 215.1 L11.2 208.9 L12.8 202.9 L14.4 197.1 L16.0 191.4 L17.6 185.9 L19.2 180.5 L20.8 175.3 L22.4 170.3 L24.0 165.4 L25.6 160.7 L27.2 156.2 L28.8 151.8 L30.4 147.6 L32.0 143.5 L33.6 139.6 L35.2 135.8 L36.8 132.2 L38.4 128.7 L40.0 125.4 L41.6 122.2 L43.2 119.2 L44.8 116.2 L46.4 113.5 L48.0 110.8 L49.6 108.3 L51.2 105.9 L52.8 103.7 L54.4 101.5 L56.0 99.5 L57.6 97.6 L59.2 95.8 L60.8 94.2 L62.4 92.6 L64.0 91.2 L65.6 89.8 L67.2 88.6 L68.8 87.4 L70.4 86.4 L72.0 85.5 L73.6 84.6 L75.2 83.8 L76.8 83.1 L78.4 82.5 L80.0 82.0 L81.6 81.6 L83.2 81.2 L84.8 80.9 L86.4 80.7 L88.0 80.5 L89.6 80.4 L91.2 80.4 L92.8 80.4 L94.4 80.4 L96.0 80.5 L97.6 80.7 L99.2 80.9 L100.8 81.2 L102.4 81.5 L104.0 81.8 L105.6 82.2 L107.2 82.5 L108.8 83.0 L110.4 83.4 L112.0 83.9 L113.6 84.4 L115.2 84.9 L116.8 85.4 L118.4 85.9 L120.0 86.5 L121.6 87.0 L123.2 87.6 L124.8 88.1 L126.4 88.7 L128.0 89.2 L129.6 89.7 L131.2 90.3 L132.8 90.8 L134.4 91.3 L136.0 91.8 L137.6 92.3 L139.2 92.7 L140.8 93.2 L142.4 93.6 L144.0 94.0 L145.6 94.3 L147.2 94.7 L148.8 95.0 L150.4 95.2 L152.0 95.5 L153.6 95.6 L155.2 95.8 L156.8 95.9 L158.4 96.0 L160.0 96.0' fill='none' stroke='#ffd257' stroke-width='3' stroke-linejoin='round' stroke-linecap='round'/></svg>" }, { kind = "text", class = "lab", text = "0.34, 1.56, 0.64, 1" }] }, { class = "h", children = [{ svg = "<svg class='hg' viewBox='-6 -4 172 264'><path d='M0 96 H160' stroke='#5b6478' stroke-width='1' stroke-dasharray='4 4'/><path d='M0 96 V256 H160' fill='none' stroke='#8a93a8' stroke-width='1.5'/><path d='M0 256 L112.0 256.0 M160 96 L48.0 96.0' stroke='#ff8b7a' stroke-width='1.5'/><circle cx='112.0' cy='256.0' r='5' fill='#ff8b7a'/><circle cx='48.0' cy='96.0' r='5' fill='#ff8b7a'/><path d='M0.0 256.0 L1.6 256.0 L3.2 256.0 L4.8 255.9 L6.4 255.8 L8.0 255.7 L9.6 255.6 L11.2 255.4 L12.8 255.2 L14.4 255.0 L16.0 254.8 L17.6 254.5 L19.2 254.2 L20.8 253.8 L22.4 253.4 L24.0 253.0 L25.6 252.5 L27.2 252.0 L28.8 251.5 L30.4 250.9 L32.0 250.2 L33.6 249.5 L35.2 248.8 L36.8 247.9 L38.4 247.1 L40.0 246.1 L41.6 245.1 L43.2 244.0 L44.8 242.8 L46.4 241.5 L48.0 240.2 L49.6 238.7 L51.2 237.1 L52.8 235.4 L54.4 233.6 L56.0 231.6 L57.6 229.5 L59.2 227.2 L60.8 224.8 L62.4 222.1 L64.0 219.2 L65.6 216.1 L67.2 212.7 L68.8 209.1 L70.4 205.2 L72.0 200.9 L73.6 196.4 L75.2 191.6 L76.8 186.5 L78.4 181.3 L80.0 176.0 L81.6 170.7 L83.2 165.5 L84.8 160.4 L86.4 155.6 L88.0 151.1 L89.6 146.8 L91.2 142.9 L92.8 139.3 L94.4 135.9 L96.0 132.8 L97.6 129.9 L99.2 127.2 L100.8 124.8 L102.4 122.5 L104.0 120.4 L105.6 118.4 L107.2 116.6 L108.8 114.9 L110.4 113.3 L112.0 111.8 L113.6 110.5 L115.2 109.2 L116.8 108.0 L118.4 106.9 L120.0 105.9 L121.6 104.9 L123.2 104.1 L124.8 103.2 L126.4 102.5 L128.0 101.8 L129.6 101.1 L131.2 100.5 L132.8 100.0 L134.4 99.5 L136.0 99.0 L137.6 98.6 L139.2 98.2 L140.8 97.8 L142.4 97.5 L144.0 97.2 L145.6 97.0 L147.2 96.8 L148.8 96.6 L150.4 96.4 L152.0 96.3 L153.6 96.2 L155.2 96.1 L156.8 96.0 L158.4 96.0 L160.0 96.0' fill='none' stroke='#ffd257' stroke-width='3' stroke-linejoin='round' stroke-linecap='round'/></svg>" }, { kind = "text", class = "lab", text = "0.7, 0, 0.3, 1" }] }] }] }
+css = '''
+.shot { width: 100%; height: 100%; align-items: center; justify-content: center; background: #0f1218; color: #e8ecf6; font-size: 16px; }
+.four { flex-direction: row; gap: 14px; }
+.h { width: 206px; padding: 16px 12px; gap: 12px; align-items: center; border-radius: 16px; background: #1a1f2b; }
+.hg { width: 172px; height: 264px; }
+.lab { font-family: monospace; font-size: 14px; color: #ffd257; }
+'''
+crop = ".four"
+cursor = false
+
+[[picture]]
+name = "step-3"
+step = 3
+clip = { seconds = 2.2, fps = 30, start = [["point", ".plus", 30, 50]], later = [[0.3, ["click", ".plus", 30, 50]], [1.2, ["click", ".plus", 30, 50]]] }
+crop = ".page"
+
+[[picture]]
+name = "step-4"
+app = ""
+window = [20, 10, 900, 620]
+stage = { class = "shot", children = [{ class = "pair", children = [{ class = "col", children = [{ class = "top", children = [{ class = "menu m0", children = [{ class = "choice", children = [{ class = "dot yellow" }, { kind = "text", text = "Note" }] }, { class = "choice", children = [{ class = "dot green" }, { kind = "text", text = "Checklist" }] }, { class = "choice", children = [{ class = "dot blue" }, { kind = "text", text = "Photo" }] }, { class = "choice", children = [{ class = "dot red" }, { kind = "text", text = "Voice memo" }] }] }, { class = "plus", children = [{ kind = "text", text = "+" }] }] }, { class = "under", children = [{ class = "plot", children = [{ svg = "<svg class='graph' viewBox='-6 -4 180 120'><path d='M0 42 H168' stroke='#5b6478' stroke-width='1' stroke-dasharray='4 4'/><path d='M0 42 V112 H168' fill='none' stroke='#8a93a8' stroke-width='1.5'/><path d='M0.0 112.0 L1.7 111.7 L3.4 110.9 L5.0 109.7 L6.7 108.2 L8.4 106.4 L10.1 104.4 L11.8 102.2 L13.4 99.9 L15.1 97.6 L16.8 95.2 L18.5 92.8 L20.2 90.4 L21.8 88.0 L23.5 85.7 L25.2 83.4 L26.9 81.2 L28.6 79.0 L30.2 77.0 L31.9 74.9 L33.6 73.0 L35.3 71.2 L37.0 69.4 L38.6 67.7 L40.3 66.1 L42.0 64.6 L43.7 63.2 L45.4 61.8 L47.0 60.5 L48.7 59.3 L50.4 58.2 L52.1 57.1 L53.8 56.1 L55.4 55.1 L57.1 54.2 L58.8 53.4 L60.5 52.6 L62.2 51.9 L63.8 51.2 L65.5 50.5 L67.2 49.9 L68.9 49.4 L70.6 48.8 L72.2 48.3 L73.9 47.9 L75.6 47.5 L77.3 47.1 L79.0 46.7 L80.6 46.3 L82.3 46.0 L84.0 45.7 L85.7 45.5 L87.4 45.2 L89.0 45.0 L90.7 44.7 L92.4 44.5 L94.1 44.3 L95.8 44.2 L97.4 44.0 L99.1 43.8 L100.8 43.7 L102.5 43.6 L104.2 43.5 L105.8 43.3 L107.5 43.2 L109.2 43.1 L110.9 43.1 L112.6 43.0 L114.2 42.9 L115.9 42.8 L117.6 42.8 L119.3 42.7 L121.0 42.7 L122.6 42.6 L124.3 42.6 L126.0 42.5 L127.7 42.5 L129.4 42.4 L131.0 42.4 L132.7 42.4 L134.4 42.3 L136.1 42.3 L137.8 42.3 L139.4 42.3 L141.1 42.2 L142.8 42.2 L144.5 42.2 L146.2 42.2 L147.8 42.2 L149.5 42.2 L151.2 42.1 L152.9 42.1 L154.6 42.1 L156.2 42.1 L157.9 42.1 L159.6 42.1 L161.3 42.1 L163.0 42.1 L164.6 42.1 L166.3 42.1 L168.0 42.0' fill='none' stroke='#ffd257' stroke-width='3' stroke-linejoin='round' stroke-linecap='round'/></svg>" }, { class = "runx", children = [{ class = "ball b0" }] }] }, { kind = "text", class = "lab", text = "spring(0)" }] }] }, { class = "col", children = [{ class = "top", children = [{ class = "menu m1", children = [{ class = "choice", children = [{ class = "dot yellow" }, { kind = "text", text = "Note" }] }, { class = "choice", children = [{ class = "dot green" }, { kind = "text", text = "Checklist" }] }, { class = "choice", children = [{ class = "dot blue" }, { kind = "text", text = "Photo" }] }, { class = "choice", children = [{ class = "dot red" }, { kind = "text", text = "Voice memo" }] }] }, { class = "plus", children = [{ kind = "text", text = "+" }] }] }, { class = "under", children = [{ class = "plot", children = [{ svg = "<svg class='graph' viewBox='-6 -4 180 120'><path d='M0 42 H168' stroke='#5b6478' stroke-width='1' stroke-dasharray='4 4'/><path d='M0 42 V112 H168' fill='none' stroke='#8a93a8' stroke-width='1.5'/><path d='M0.0 112.0 L1.7 111.6 L3.4 110.6 L5.0 109.1 L6.7 107.1 L8.4 104.7 L10.1 102.0 L11.8 99.1 L13.4 96.0 L15.1 92.8 L16.8 89.5 L18.5 86.1 L20.2 82.8 L21.8 79.6 L23.5 76.4 L25.2 73.2 L26.9 70.2 L28.6 67.4 L30.2 64.6 L31.9 62.0 L33.6 59.6 L35.3 57.3 L37.0 55.1 L38.6 53.2 L40.3 51.3 L42.0 49.7 L43.7 48.1 L45.4 46.8 L47.0 45.5 L48.7 44.4 L50.4 43.4 L52.1 42.6 L53.8 41.8 L55.4 41.2 L57.1 40.6 L58.8 40.2 L60.5 39.8 L62.2 39.5 L63.8 39.2 L65.5 39.0 L67.2 38.9 L68.9 38.8 L70.6 38.8 L72.2 38.8 L73.9 38.8 L75.6 38.9 L77.3 39.0 L79.0 39.1 L80.6 39.2 L82.3 39.3 L84.0 39.4 L85.7 39.6 L87.4 39.7 L89.0 39.9 L90.7 40.0 L92.4 40.2 L94.1 40.3 L95.8 40.5 L97.4 40.6 L99.1 40.8 L100.8 40.9 L102.5 41.0 L104.2 41.1 L105.8 41.2 L107.5 41.3 L109.2 41.4 L110.9 41.5 L112.6 41.6 L114.2 41.7 L115.9 41.7 L117.6 41.8 L119.3 41.9 L121.0 41.9 L122.6 42.0 L124.3 42.0 L126.0 42.0 L127.7 42.0 L129.4 42.1 L131.0 42.1 L132.7 42.1 L134.4 42.1 L136.1 42.1 L137.8 42.1 L139.4 42.1 L141.1 42.1 L142.8 42.1 L144.5 42.1 L146.2 42.1 L147.8 42.1 L149.5 42.1 L151.2 42.1 L152.9 42.1 L154.6 42.1 L156.2 42.1 L157.9 42.1 L159.6 42.1 L161.3 42.1 L163.0 42.1 L164.6 42.1 L166.3 42.1 L168.0 42.0' fill='none' stroke='#ffd257' stroke-width='3' stroke-linejoin='round' stroke-linecap='round'/></svg>" }, { class = "runx", children = [{ class = "ball b1" }] }] }, { kind = "text", class = "lab", text = "spring(0.3)" }] }] }, { class = "col", children = [{ class = "top", children = [{ class = "menu m2", children = [{ class = "choice", children = [{ class = "dot yellow" }, { kind = "text", text = "Note" }] }, { class = "choice", children = [{ class = "dot green" }, { kind = "text", text = "Checklist" }] }, { class = "choice", children = [{ class = "dot blue" }, { kind = "text", text = "Photo" }] }, { class = "choice", children = [{ class = "dot red" }, { kind = "text", text = "Voice memo" }] }] }, { class = "plus", children = [{ kind = "text", text = "+" }] }] }, { class = "under", children = [{ class = "plot", children = [{ svg = "<svg class='graph' viewBox='-6 -4 180 120'><path d='M0 42 H168' stroke='#5b6478' stroke-width='1' stroke-dasharray='4 4'/><path d='M0 42 V112 H168' fill='none' stroke='#8a93a8' stroke-width='1.5'/><path d='M0.0 112.0 L1.7 108.0 L3.4 97.2 L5.0 81.7 L6.7 63.8 L8.4 45.8 L10.1 29.7 L11.8 17.0 L13.4 8.8 L15.1 5.3 L16.8 6.3 L18.5 11.2 L20.2 18.8 L21.8 28.0 L23.5 37.6 L25.2 46.5 L26.9 53.6 L28.6 58.6 L30.2 61.1 L31.9 61.1 L33.6 59.1 L35.3 55.3 L37.0 50.6 L38.6 45.6 L40.3 40.8 L42.0 36.7 L43.7 33.8 L45.4 32.2 L47.0 31.8 L48.7 32.6 L50.4 34.4 L52.1 36.8 L53.8 39.4 L55.4 42.0 L57.1 44.3 L58.8 46.0 L60.5 47.0 L62.2 47.4 L63.8 47.1 L65.5 46.3 L67.2 45.1 L68.9 43.7 L70.6 42.3 L72.2 41.1 L73.9 40.1 L75.6 39.5 L77.3 39.2 L79.0 39.2 L80.6 39.6 L82.3 40.2 L84.0 40.9 L85.7 41.6 L87.4 42.3 L89.0 42.9 L90.7 43.3 L92.4 43.5 L94.1 43.5 L95.8 43.3 L97.4 43.0 L99.1 42.7 L100.8 42.3 L102.5 41.9 L104.2 41.6 L105.8 41.4 L107.5 41.2 L109.2 41.2 L110.9 41.3 L112.6 41.4 L114.2 41.6 L115.9 41.8 L117.6 42.0 L119.3 42.2 L121.0 42.3 L122.6 42.4 L124.3 42.4 L126.0 42.4 L127.7 42.3 L129.4 42.2 L131.0 42.1 L132.7 42.0 L134.4 41.9 L136.1 41.9 L137.8 41.8 L139.4 41.8 L141.1 41.8 L142.8 41.8 L144.5 41.9 L146.2 41.9 L147.8 42.0 L149.5 42.0 L151.2 42.1 L152.9 42.1 L154.6 42.1 L156.2 42.1 L157.9 42.1 L159.6 42.1 L161.3 42.1 L163.0 42.0 L164.6 42.0 L166.3 42.0 L168.0 42.0' fill='none' stroke='#ffd257' stroke-width='3' stroke-linejoin='round' stroke-linecap='round'/></svg>" }, { class = "runx", children = [{ class = "ball b2" }] }] }, { kind = "text", class = "lab", text = "spring(0.8)" }] }] }] }] }
+css = '''
+.shot { width: 100%; height: 100%; align-items: center; justify-content: center; background: #0f1218; color: #e8ecf6; font-size: 16px; }
+.menu { width: 176px; padding: 8px; border-radius: 16px; background: #2e2a23; color: #fff8ea; transform-origin: bottom right; }
+.choice { flex-direction: row; align-items: center; gap: 12px; padding: 8px 12px; font-size: 16px; }
+.dot { width: 14px; height: 14px; border-radius: 7px; }
+.yellow { background: #ffd257; }
+.green { background: #67cf94; }
+.blue { background: #6db8ff; }
+.red { background: #ff8b7a; }
+.plus { width: 48px; height: 48px; align-items: center; justify-content: center; border-radius: 24px; background: #e8663d; color: #ffffff; font-size: 28px; }
+.pair { flex-direction: row; gap: 16px; }
+.col { align-items: center; padding: 18px 20px 16px 20px; gap: 14px; border-radius: 18px; background: #f3efe6; }
+.top { width: 210px; height: 236px; align-items: flex-end; justify-content: flex-end; gap: 10px; }
+.lab { font-family: monospace; font-size: 14px; color: #ffd257; }
+.under { width: 100%; align-items: center; padding: 14px 10px; gap: 10px; border-radius: 12px; background: #1a1f2b; }
+.plot { width: 180px; height: 104px; }
+.graph { position: absolute; left: 0; top: 0; }
+.runx { position: absolute; left: 6px; width: 12px; height: 12px; margin-left: -6px; }
+.ball { width: 12px; height: 12px; border-radius: 6px; background: #ffffff; }
+@keyframes along { from, 8% { translate: 0px 0; } 45%, 88% { translate: 168px 0; } 88.1%, to { translate: 0px 0; } }
+.runx { top: 110px; animation: along 3s linear infinite; }
+.graph { width: 180px; height: 120px; }
+.plot { width: 180px; height: 120px; }
+@keyframes open0 { from, 8% { scale: 0.5; animation-timing-function: spring(0); } 45%, 80% { scale: 1; animation-timing-function: ease-in; } 88%, to { scale: 0.5; } }
+@keyframes fade0 { from, 8% { opacity: 0; animation-timing-function: spring(0); } 45%, 80% { opacity: 1; animation-timing-function: ease-in; } 88%, to { opacity: 0; } }
+@keyframes up0 { from, 8% { translate: 0 0px; animation-timing-function: spring(0); } 45%, 88% { translate: 0 -70px; } 88.1%, to { translate: 0 0px; } }
+.m0 { animation: open0 3s linear infinite, fade0 3s linear infinite; }
+.b0 { animation: up0 3s linear infinite; }
+@keyframes open1 { from, 8% { scale: 0.5; animation-timing-function: spring(0.3); } 45%, 80% { scale: 1; animation-timing-function: ease-in; } 88%, to { scale: 0.5; } }
+@keyframes fade1 { from, 8% { opacity: 0; animation-timing-function: spring(0.3); } 45%, 80% { opacity: 1; animation-timing-function: ease-in; } 88%, to { opacity: 0; } }
+@keyframes up1 { from, 8% { translate: 0 0px; animation-timing-function: spring(0.3); } 45%, 88% { translate: 0 -70px; } 88.1%, to { translate: 0 0px; } }
+.m1 { animation: open1 3s linear infinite, fade1 3s linear infinite; }
+.b1 { animation: up1 3s linear infinite; }
+@keyframes open2 { from, 8% { scale: 0.5; animation-timing-function: spring(0.8); } 45%, 80% { scale: 1; animation-timing-function: ease-in; } 88%, to { scale: 0.5; } }
+@keyframes fade2 { from, 8% { opacity: 0; animation-timing-function: spring(0.8); } 45%, 80% { opacity: 1; animation-timing-function: ease-in; } 88%, to { opacity: 0; } }
+@keyframes up2 { from, 8% { translate: 0 0px; animation-timing-function: spring(0.8); } 45%, 88% { translate: 0 -70px; } 88.1%, to { translate: 0 0px; } }
+.m2 { animation: open2 3s linear infinite, fade2 3s linear infinite; }
+.b2 { animation: up2 3s linear infinite; }
+'''
+crop = ".pair"
+cursor = false
+moving = true
+clip = { seconds = 3, fps = 30, start = [], later = [] }
+
+[[picture]]
+name = "step-5"
+app = ""
+window = [20, 10, 900, 620]
+stage = { class = "shot", children = [{ class = "pair", children = [{ class = "col", children = [{ class = "top", children = [{ class = "menu c1", children = [{ class = "choice", children = [{ class = "dot yellow" }, { kind = "text", text = "Note" }] }, { class = "choice", children = [{ class = "dot green" }, { kind = "text", text = "Checklist" }] }, { class = "choice", children = [{ class = "dot blue" }, { kind = "text", text = "Photo" }] }, { class = "choice", children = [{ class = "dot red" }, { kind = "text", text = "Voice memo" }] }] }, { class = "plus", children = [{ kind = "text", text = "+" }] }] }, { kind = "text", class = "lab", text = "cubic-bezier" }] }, { class = "col", children = [{ class = "top", children = [{ class = "menu c2", children = [{ class = "choice", children = [{ class = "dot yellow" }, { kind = "text", text = "Note" }] }, { class = "choice", children = [{ class = "dot green" }, { kind = "text", text = "Checklist" }] }, { class = "choice", children = [{ class = "dot blue" }, { kind = "text", text = "Photo" }] }, { class = "choice", children = [{ class = "dot red" }, { kind = "text", text = "Voice memo" }] }] }, { class = "plus", children = [{ kind = "text", text = "+" }] }] }, { kind = "text", class = "lab", text = "spring(0.3)" }] }] }] }
+css = '''
+.shot { width: 100%; height: 100%; align-items: center; justify-content: center; background: #0f1218; color: #e8ecf6; font-size: 16px; }
+.menu { width: 176px; padding: 8px; border-radius: 16px; background: #2e2a23; color: #fff8ea; transform-origin: bottom right; }
+.choice { flex-direction: row; align-items: center; gap: 12px; padding: 8px 12px; font-size: 16px; }
+.dot { width: 14px; height: 14px; border-radius: 7px; }
+.yellow { background: #ffd257; }
+.green { background: #67cf94; }
+.blue { background: #6db8ff; }
+.red { background: #ff8b7a; }
+.plus { width: 48px; height: 48px; align-items: center; justify-content: center; border-radius: 24px; background: #e8663d; color: #ffffff; font-size: 28px; }
+.pair { flex-direction: row; gap: 16px; }
+.col { align-items: center; padding: 18px 20px 16px 20px; gap: 14px; border-radius: 18px; background: #f3efe6; }
+.top { width: 210px; height: 236px; align-items: flex-end; justify-content: flex-end; gap: 10px; }
+.lab { font-family: monospace; font-size: 14px; color: #ffd257; }
+.under { width: 100%; align-items: center; padding: 14px 10px; gap: 10px; border-radius: 12px; background: #1a1f2b; }
+.plot { width: 180px; height: 104px; }
+.graph { position: absolute; left: 0; top: 0; }
+.runx { position: absolute; left: 6px; width: 12px; height: 12px; margin-left: -6px; }
+.ball { width: 12px; height: 12px; border-radius: 6px; background: #ffffff; }
+.pair { padding: 0; }
+.menu { scale: 0.4; opacity: 1; }
+.c1 { transition: scale 2.2s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.c2 { transition: scale 2.2s spring(0.3); }
+.pair:hover .menu { scale: 1; }
+.lab { color: #8a4a2c; }
+'''
+crop = ".pair"
+cursor = false
+clip = { seconds = 4, fps = 30, start = [["point", "window", 2, 600]], later = [[0.3, ["point", ".pair"]], [0.85, ["point", "window", 2, 600]]] }
+
+[[picture]]
+name = "step-6"
+app = ""
+window = [20, 10, 900, 620]
+stage = { class = "shot", children = [{ class = "pair", children = [{ class = "col", children = [{ class = "pg", children = [{ class = "paper", children = [{ class = "n", children = [{ kind = "text", text = "Packing" }] }, { class = "n", children = [{ kind = "text", text = "Ideas" }] }, { class = "n", children = [{ kind = "text", text = "Soup" }] }, { class = "n", children = [{ kind = "text", text = "Films to see" }] }] }, { class = "menu f1", children = [{ class = "choice", children = [{ class = "dot yellow" }, { kind = "text", text = "Note" }] }, { class = "choice", children = [{ class = "dot green" }, { kind = "text", text = "Checklist" }] }, { class = "choice", children = [{ class = "dot blue" }, { kind = "text", text = "Photo" }] }, { class = "choice", children = [{ class = "dot red" }, { kind = "text", text = "Voice memo" }] }] }] }, { kind = "text", class = "lab", text = "opacity: spring(0.8)" }] }, { class = "col", children = [{ class = "pg", children = [{ class = "paper", children = [{ class = "n", children = [{ kind = "text", text = "Packing" }] }, { class = "n", children = [{ kind = "text", text = "Ideas" }] }, { class = "n", children = [{ kind = "text", text = "Soup" }] }, { class = "n", children = [{ kind = "text", text = "Films to see" }] }] }, { class = "menu f2", children = [{ class = "choice", children = [{ class = "dot yellow" }, { kind = "text", text = "Note" }] }, { class = "choice", children = [{ class = "dot green" }, { kind = "text", text = "Checklist" }] }, { class = "choice", children = [{ class = "dot blue" }, { kind = "text", text = "Photo" }] }, { class = "choice", children = [{ class = "dot red" }, { kind = "text", text = "Voice memo" }] }] }] }, { kind = "text", class = "lab", text = "opacity: linear" }] }] }] }
+css = '''
+.shot { width: 100%; height: 100%; align-items: center; justify-content: center; background: #0f1218; color: #e8ecf6; font-size: 16px; }
+.menu { width: 176px; padding: 8px; border-radius: 16px; background: #2e2a23; color: #fff8ea; transform-origin: bottom right; }
+.choice { flex-direction: row; align-items: center; gap: 12px; padding: 8px 12px; font-size: 16px; }
+.dot { width: 14px; height: 14px; border-radius: 7px; }
+.yellow { background: #ffd257; }
+.green { background: #67cf94; }
+.blue { background: #6db8ff; }
+.red { background: #ff8b7a; }
+.plus { width: 48px; height: 48px; align-items: center; justify-content: center; border-radius: 24px; background: #e8663d; color: #ffffff; font-size: 28px; }
+.pair { flex-direction: row; gap: 16px; }
+.col { align-items: center; padding: 18px 20px 16px 20px; gap: 14px; border-radius: 18px; background: #f3efe6; }
+.top { width: 210px; height: 236px; align-items: flex-end; justify-content: flex-end; gap: 10px; }
+.lab { font-family: monospace; font-size: 14px; color: #ffd257; }
+.under { width: 100%; align-items: center; padding: 14px 10px; gap: 10px; border-radius: 12px; background: #1a1f2b; }
+.plot { width: 180px; height: 104px; }
+.graph { position: absolute; left: 0; top: 0; }
+.runx { position: absolute; left: 6px; width: 12px; height: 12px; margin-left: -6px; }
+.ball { width: 12px; height: 12px; border-radius: 6px; background: #ffffff; }
+.paper { position: absolute; left: 14px; top: 16px; width: 222px; gap: 10px; }
+.n { height: 44px; border-radius: 10px; background: #ffffff; padding: 10px 12px; color: #2e2a23; font-size: 14px; font-weight: bold; }
+.pg { width: 250px; height: 250px; align-items: flex-end; justify-content: flex-end; padding: 0 14px 14px 0; }
+.lab { color: #8a4a2c; }
+.col { padding: 0 0 16px 0; }
+@keyframes op { from, 6% { scale: 0.5; animation-timing-function: spring(0.8); } 72%, 88% { scale: 1; } 94%, to { scale: 0.5; } }
+@keyframes f1 { from, 6% { opacity: 0; animation-timing-function: spring(0.8); } 72%, 88% { opacity: 1; } 94%, to { opacity: 0; } }
+@keyframes f2 { from, 6% { opacity: 0; } 14%, 88% { opacity: 1; } 94%, to { opacity: 0; } }
+.f1 { animation: op 3s linear infinite, f1 3s linear infinite; }
+.f2 { animation: op 3s linear infinite, f2 3s linear infinite; }
+'''
+crop = ".pair"
+cursor = false
+moving = true
+clip = { seconds = 3, fps = 30, start = [], later = [] }
+
+[[picture]]
+name = "step-7"
+step = 7
+clip = { seconds = 2.2, fps = 30, start = [["point", ".plus", 30, 50]], later = [[0.3, ["click", ".plus", 30, 50]], [1.3, ["click", ".plus", 30, 50]]] }
+crop = ".page"
+
+[[picture]]
+name = "drops"
+app = ""
+window = [20, 10, 900, 620]
+stage = { class = "shot", children = [{ class = "five", children = [{ class = "lane", children = [{ class = "d0", children = [{ svg = "<svg class='th' viewBox='0 0 50 50'><path d='M8 44 C10 20 24 6 44 5 C44 24 32 38 14 38 Z' fill='#e9eef8'/><path d='M6 47 L34 16 M18 33 L32 32 M24 27 L24 14' stroke='#9aa8c4' stroke-width='2' stroke-linecap='round'/></svg>" }] }, { class = "ground", children = [{ kind = "text", text = "Feather" }] }] }, { class = "lane", children = [{ class = "d1", children = [{ svg = "<svg class='th' viewBox='0 0 50 50'><circle cx='25' cy='27' r='22' fill='#4a5164'/><circle cx='18' cy='19' r='5' fill='#8b94aa'/></svg>" }] }, { class = "ground", children = [{ kind = "text", text = "Cannonball" }] }] }, { class = "lane", children = [{ class = "d2", children = [{ svg = "<svg class='th' viewBox='0 0 50 50'><circle cx='25' cy='27' r='22' fill='#ff8b5e'/><path d='M3 27 H47 M25 5 V49 M10 11 C20 20 20 34 10 43 M40 11 C30 20 30 34 40 43' fill='none' stroke='#8a3f22' stroke-width='2'/></svg>" }] }, { class = "ground", children = [{ kind = "text", text = "Ball" }] }] }, { class = "lane", children = [{ class = "d3", children = [{ svg = "<svg class='th' viewBox='0 0 50 50'><ellipse cx='25' cy='20' rx='16' ry='19' fill='#ff6f91'/><path d='M22 40 L28 40 L25 37 Z' fill='#ff6f91'/><path d='M25 40 C22 44 28 46 25 50' fill='none' stroke='#dfe5f2' stroke-width='1.5'/></svg>" }] }, { class = "ground", children = [{ kind = "text", text = "Balloon" }] }] }, { class = "lane", children = [{ class = "d4", children = [{ svg = "<svg class='th' viewBox='0 0 11 11'><path d='M2 1h1v1h1v1h3v-1h1v-1h1v1h-1v1h1v1h1v1h1v3h-1v-2h-1v2h-1v1h-2v-1h2v-1h-5v1h2v1h-2v-1h-1v-2h-1v2h-1v-3h1v-1h1v-1h1v-1h-1Z M3 4v1h1v-1Z M7 4v1h1v-1Z' fill='#7dea9a' fill-rule='evenodd'/></svg>" }] }, { class = "ground", children = [{ kind = "text", text = "Alien" }] }] }] }] }
+css = '''
+.shot { width: 100%; height: 100%; align-items: center; justify-content: center; background: #0f1218; color: #e8ecf6; font-size: 16px; }
+.five { flex-direction: row; gap: 12px; }
+.lane { width: 163px; height: 290px; padding-top: 16px; align-items: center; border-radius: 16px; background: linear-gradient(#26304a, #171c2b); overflow: hidden; }
+.th { width: 50px; height: 50px; }
+.ground { position: absolute; left: 0; bottom: 0; width: 163px; height: 44px; align-items: center; justify-content: center; background: #39435c; font-size: 15px; }
+@keyframes d0 { from, 8% { translate: 0 0px; animation-timing-function: cubic-bezier(0.1, 0.8, 0.3, 1); } 72%, 96% { translate: 0 180px; } 96.1%, to { translate: 0 0px; } }
+.d0 { animation: d0 3s linear infinite; }
+@keyframes d1 { from, 8% { translate: 0 0px; animation-timing-function: ease-in; } 72%, 96% { translate: 0 180px; } 96.1%, to { translate: 0 0px; } }
+.d1 { animation: d1 3s linear infinite; }
+@keyframes d2 { from, 8% { translate: 0 0px; animation-timing-function: linear(0, 0.25 18%, 1 36%, 0.75 54%, 1 73%, 0.94 82%, 1 91%, 1); } 72%, 96% { translate: 0 180px; } 96.1%, to { translate: 0 0px; } }
+.d2 { animation: d2 3s linear infinite; }
+@keyframes d3 { from, 8% { translate: 0 0px; animation-timing-function: ease-in-out; } 72%, 96% { translate: 0 180px; } 96.1%, to { translate: 0 0px; } }
+.d3 { animation: d3 3s linear infinite; }
+@keyframes d4 { from, 8% { translate: 0 0px; animation-timing-function: steps(5); } 72%, 96% { translate: 0 180px; } 96.1%, to { translate: 0 0px; } }
+.d4 { animation: d4 3s linear infinite; }
+'''
+crop = ".five"
+cursor = false
+moving = true
+clip = { seconds = 3, fps = 30, start = [], later = [] }
+
+[[picture]]
+name = "tools"
+app = "mymod:tools"
+sheet = "mymod:tools"
+css_file = "examples/css/animations/core/03-easing-and-springs/src/main/resources/assets/mymod/ui/styles/tools.css"
+window = [290, 140, 620, 260]
+crop = ".table"
+scale = 2.2
+clip = { seconds = 4.2, fps = 30, start = [["point", ".table", 20, 190]], later = [[0.2, ["glide", ".table", 86, 115, 0.4]], [0.8, ["glide", ".table", 534, 115, 1.3]], [2.2, ["glide", ".table", 86, 115, 1.0]], [3.3, ["glide", ".table", 20, 190, 0.3]]] }
+
+[[picture]]
+name = "answer"
+answer = true
+clip = { seconds = 3.2, fps = 30, start = [["point", ".plus"]], later = [[0.3, ["click", ".plus"]], [0.45, ["glide", ".page", 250, 400, 0.3]], [1.5, ["glide", ".plus", 0.3]], [2.0, ["click", ".plus"]], [2.15, ["glide", ".page", 250, 400, 0.3]]] }
+crop = ".page"

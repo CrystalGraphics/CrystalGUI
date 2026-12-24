@@ -1,0 +1,188 @@
+# The pictures in docs/css/animations/core/01-transitions.md, in order.
+#   python tools/studio/studio.py take css/animations/core/01-transitions
+#
+# The app after each step, on the harness.
+
+page = "docs/css/animations/core/01-transitions.md"
+images = "images/css/animations/core/01-transitions"
+examples = ["css/animations/core/01-transitions"]
+
+[defaults]
+app = "mymod:settings"
+sheet = "mymod:settings"
+window = [400, 120, 400, 490]
+crop = "window"
+lossy = 88
+
+[lesson]
+starter = "examples/css/animations/core/01-transitions"
+sheet = "src/main/resources/assets/mymod/ui/styles/settings.css"
+in = { 5 = [".page"] }
+
+# The mod as it starts, beside the finished one, pressed by the same pointer at the same moment
+[[picture]]
+name = "opening"
+columns = 2
+panel = [{ label = "before", step = 0 }, { label = "after", step = 8 }]
+scale = 1.6
+clip = { seconds = 5.6, fps = 30, start = [["point", ".row @ Game sounds"]], later = [[0.5, ["click", ".row @ Game sounds"]], [1.0, ["glide", ".row @ Speakers", 0.4]], [1.7, ["click", ".row @ Speakers"]], [3.0, ["click", ".row @ Speakers"]], [3.5, ["glide", ".row @ Game sounds", 0.4]], [4.2, ["click", ".row @ Game sounds"]]] }
+
+[[picture]]
+name = "uses"
+app = ""
+window = [20, 10, 900, 620]
+stage = { class = "shot", children = [{ class = "uses", children = [{ class = "use faq", children = [{ class = "q", children = [{ kind = "text", text = "Can I play offline?" }, { class = "chev" }] }, { class = "a", children = [{ kind = "text", text = "Yes, all of it." }] }, { class = "q", children = [{ kind = "text", text = "Can I share it?" }, { class = "chev x" }] }, { class = "mouse", style = { left = "180px", top = "62px" }, children = [{ svg = "<svg class=\"mouse-art\" viewBox=\"0 0 13 20\"><path d=\"M1 1 V17.2 L4.8 13.7 L7.3 19.4 L10.1 18.2 L7.6 12.7 H12.6 Z\" fill=\"white\" stroke=\"black\" stroke-width=\"1\" stroke-linejoin=\"round\"/></svg>" }] }] }, { class = "use side", children = [{ class = "bar", children = [{ class = "item", children = [{ class = "ico" }, { kind = "text", text = "Inbox" }] }, { class = "item", children = [{ class = "ico" }, { kind = "text", text = "Drafts" }] }, { class = "item", children = [{ class = "ico" }, { kind = "text", text = "Sent" }] }, { class = "item", children = [{ class = "ico" }, { kind = "text", text = "Archive" }] }] }, { class = "body", children = [{ class = "line" }, { class = "line" }, { class = "line" }, { class = "line" }] }, { class = "mouse", style = { left = "60px", top = "150px" }, children = [{ svg = "<svg class=\"mouse-art\" viewBox=\"0 0 13 20\"><path d=\"M1 1 V17.2 L4.8 13.7 L7.3 19.4 L10.1 18.2 L7.6 12.7 H12.6 Z\" fill=\"white\" stroke=\"black\" stroke-width=\"1\" stroke-linejoin=\"round\"/></svg>" }] }] }, { class = "use tabs", children = [{ kind = "text", class = "big", text = "8,214 steps" }, { class = "names", children = [{ kind = "text", text = "Day" }, { kind = "text", text = "Week" }, { kind = "text", text = "Month" }] }, { class = "rail", children = [{ class = "now" }] }, { class = "mouse", style = { left = "218px", top = "112px" }, children = [{ svg = "<svg class=\"mouse-art\" viewBox=\"0 0 13 20\"><path d=\"M1 1 V17.2 L4.8 13.7 L7.3 19.4 L10.1 18.2 L7.6 12.7 H12.6 Z\" fill=\"white\" stroke=\"black\" stroke-width=\"1\" stroke-linejoin=\"round\"/></svg>" }] }] }, { class = "use seats", children = [{ class = "screen" }, { class = "line", children = [{ class = "seat" }, { class = "seat" }, { class = "seat" }, { class = "seat" }, { class = "seat" }, { class = "seat" }] }, { class = "line", children = [{ class = "seat" }, { class = "seat" }, { class = "seat mine" }, { class = "seat mine" }, { class = "seat" }, { class = "seat" }] }, { class = "line", children = [{ class = "seat" }, { class = "seat" }, { class = "seat" }, { class = "seat" }, { class = "seat" }, { class = "seat" }] }, { class = "mouse", style = { left = "150px", top = "112px" }, children = [{ svg = "<svg class=\"mouse-art\" viewBox=\"0 0 13 20\"><path d=\"M1 1 V17.2 L4.8 13.7 L7.3 19.4 L10.1 18.2 L7.6 12.7 H12.6 Z\" fill=\"white\" stroke=\"black\" stroke-width=\"1\" stroke-linejoin=\"round\"/></svg>" }] }] }, { class = "use vol", children = [{ class = "full", children = [{ class = "back", children = [{ class = "on" }] }] }, { kind = "text", text = "2:14 of 3:38" }, { class = "mouse", style = { left = "170px", top = "84px" }, children = [{ svg = "<svg class=\"mouse-art\" viewBox=\"0 0 13 20\"><path d=\"M1 1 V17.2 L4.8 13.7 L7.3 19.4 L10.1 18.2 L7.6 12.7 H12.6 Z\" fill=\"white\" stroke=\"black\" stroke-width=\"1\" stroke-linejoin=\"round\"/></svg>" }] }] }, { class = "use find", children = [{ class = "well", children = [{ class = "ring" }, { kind = "text", text = "Search your recipes" }] }, { class = "mouse", style = { left = "142px", top = "96px" }, children = [{ svg = "<svg class=\"mouse-art\" viewBox=\"0 0 13 20\"><path d=\"M1 1 V17.2 L4.8 13.7 L7.3 19.4 L10.1 18.2 L7.6 12.7 H12.6 Z\" fill=\"white\" stroke=\"black\" stroke-width=\"1\" stroke-linejoin=\"round\"/></svg>" }] }] }] }] }
+css = '''
+.shot { width: 100%; height: 100%; align-items: center; justify-content: center; background: #0f1218; color: #e8ecf6; font-size: 16px; }
+.use { position: relative; }
+.mouse { position: absolute; z-index: 9; width: 16px; height: 24px; translate: 40px 90px; opacity: 0; transition: translate 0.45s ease-in, opacity 0.2s 0.2s; }
+.mouse-art { width: 16px; height: 24px; }
+.uses:hover .mouse { translate: 0 0; opacity: 1; transition: translate 0.45s ease-out, opacity 0.1s; }
+.uses { flex-direction: row; flex-wrap: wrap; width: 868px; gap: 14px; }
+.use { width: 280px; height: 180px; border-radius: 16px; overflow: hidden; align-items: center; justify-content: center; }
+.faq { background: #f4f1ea; color: #2c2620; align-items: stretch; padding: 0 18px; gap: 6px; interpolate-size: allow-keywords; }
+.faq .q { flex-direction: row; justify-content: space-between; align-items: center; padding: 8px 14px; border-radius: 10px; background: #ffffff; font-weight: bold; font-size: 15px; }
+.faq .chev { width: 16px; height: 16px; overlay: icon("crystalgui:emoji/chevron-right"); transition: rotate 0.35s 0.45s; }
+.faq .a { height: 0; overflow: hidden; opacity: 0; padding: 0 14px; font-size: 14px; transition: height 0.35s 0.45s, opacity 0.25s 0.55s; }
+.uses:hover .faq .a { height: auto; opacity: 1; }
+.uses:hover .faq .chev { rotate: 90deg; }
+.side { flex-direction: row; justify-content: flex-start; align-items: stretch; background: #e9edf5; }
+.side .bar { width: 138px; padding: 14px 12px; gap: 12px; background: #24304d; overflow: hidden; transition: width 0.4s 0.45s; }
+.side .item { flex-direction: row; gap: 12px; align-items: center; }
+.side .ico { width: 20px; height: 20px; border-radius: 6px; background: #7fa7ff; }
+.side .item text { white-space: nowrap; color: #ffffff; font-size: 14px; transition: opacity 0.2s 0.45s; }
+.side .body { flex-grow: 1; padding: 16px; gap: 10px; }
+.side .line { height: 12px; border-radius: 6px; background: #c9d2e4; }
+.uses:hover .side .bar { width: 44px; }
+.uses:hover .side .item text { opacity: 0; }
+.tabs { background: #ffffff; color: #3a4257; }
+.tabs .big { font-size: 34px; font-weight: bold; margin-bottom: 14px; color: #232a3b; }
+.tabs .names { flex-direction: row; }
+.tabs .names text { width: 78px; text-align: center; font-size: 15px; font-weight: bold; }
+.tabs .rail { width: 234px; height: 4px; margin-top: 10px; border-radius: 2px; background: #e5e9f2; }
+.tabs .now { width: 78px; height: 4px; border-radius: 2px; background: #5b6cff; transition: translate 0.35s 0.45s; }
+.uses:hover .tabs .now { translate: 156px 0; }
+.seats { background: #1b1430; gap: 10px; }
+.seats .screen { width: 170px; height: 5px; border-radius: 3px; margin-bottom: 8px; background: #cbb8ff; }
+.seats .line { flex-direction: row; gap: 10px; }
+.seat { width: 28px; height: 26px; border-radius: 8px 8px 4px 4px; background: #453a66; transition: background-color 0.3s 0.45s, scale 0.3s 0.45s; }
+.uses:hover .seat.mine { background: #46c2ff; scale: 1.12; }
+.vol { background: #101318; gap: 14px; }
+.vol .full { width: 210px; height: 20px; justify-content: center; }
+.vol .back { width: 210px; height: 5px; border-radius: 9px; background: #39414f; overflow: hidden; transition: height 0.25s 0.45s; }
+.vol .on { width: 62%; height: 100%; background: #ffffff; }
+.uses:hover .vol .back { height: 18px; }
+.vol text { color: #a7b0c2; font-size: 14px; }
+.find { background: linear-gradient(160deg, #ffd9b8, #ffb59a); }
+.find .well { flex-direction: row; justify-content: flex-start; align-items: center; gap: 10px; width: 44px; height: 44px; padding: 0 13px; border-radius: 22px; background: #ffffff; overflow: hidden; transition: width 0.4s 0.45s; }
+.find .ring { width: 18px; height: 18px; border: 3px solid #d2603a; border-radius: 9px; }
+.find text { white-space: nowrap; color: #7a4a38; opacity: 0; font-size: 15px; transition: opacity 0.2s 0.7s; }
+.uses:hover .find .well { width: 220px; }
+.uses:hover .find text { opacity: 1; }
+.uses:hover .faq .x { rotate: 0deg; }
+'''
+crop = ".uses"
+cursor = false
+scale = 1.6
+clip = { seconds = 4.6, fps = 30, start = [["point", "window", 2, 600]], later = [[0.5, ["point", ".uses"]], [2.7, ["point", "window", 2, 600]]] }
+
+[[picture]]
+name = "between"
+app = ""
+window = [20, 10, 900, 620]
+stage = { class = "shot", children = [{ class = "strip", children = [{ class = "cell", children = [{ class = "toggle t0", children = [{ class = "knob" }] }, { kind = "text", class = "you", text = "you wrote this" }] }, { class = "cell", children = [{ class = "toggle t1", children = [{ class = "knob" }] }, { kind = "text", text = "CrystalGUI" }] }, { class = "cell", children = [{ class = "toggle t2", children = [{ class = "knob" }] }, { kind = "text", text = "CrystalGUI" }] }, { class = "cell", children = [{ class = "toggle t3", children = [{ class = "knob" }] }, { kind = "text", text = "CrystalGUI" }] }, { class = "cell", children = [{ class = "toggle t4", children = [{ class = "knob" }] }, { kind = "text", text = "CrystalGUI" }] }, { class = "cell", children = [{ class = "toggle t5", children = [{ class = "knob" }] }, { kind = "text", text = "CrystalGUI" }] }, { class = "cell", children = [{ class = "toggle t6", children = [{ class = "knob" }] }, { kind = "text", class = "you", text = "you wrote this" }] }] }] }
+css = '''
+.shot { width: 100%; height: 100%; align-items: center; justify-content: center; background: #0f1218; color: #e8ecf6; font-size: 16px; }
+.toggle { justify-content: center; width: 92px; height: 56px; padding: 0 8px; border-radius: 28px; }
+.knob { width: 40px; height: 40px; border-radius: 20px; }
+.strip { flex-direction: row; gap: 14px; padding: 26px 22px; border-radius: 18px; background: #1a1f2b; }
+.cell { width: 104px; align-items: center; gap: 14px; }
+.cell text { font-size: 14px; color: #98a2ba; text-align: center; }
+.cell .you { color: #ffd257; font-weight: bold; }
+.t0 { background: #8a93a8; }
+.t0 .knob { translate: 0px 0; background: #d4d9e4; }
+.t1 { background: #7b989f; }
+.t1 .knob { translate: 6px 0; background: #dbdfe8; }
+.t2 { background: #6c9c97; }
+.t2 .knob { translate: 12px 0; background: #e2e6ed; }
+.t3 { background: #5ca08e; }
+.t3 .knob { translate: 18px 0; background: #eaecf2; }
+.t4 { background: #4da585; }
+.t4 .knob { translate: 24px 0; background: #f1f2f6; }
+.t5 { background: #3eaa7d; }
+.t5 .knob { translate: 30px 0; background: #f8f9fa; }
+.t6 { background: #2fae74; }
+.t6 .knob { translate: 36px 0; background: #ffffff; }
+'''
+crop = ".strip"
+
+[[picture]]
+name = "start"
+step = 0
+cursor = false
+
+[[picture]]
+name = "step-1"
+step = 1
+crop = ".row @ Game sounds"
+around = 8
+scale = 3
+clip = { seconds = 2.7, fps = 30, start = [["point", ".row @ Game sounds"]], later = [[0.4, ["click", ".row @ Game sounds"]], [1.6, ["click", ".row @ Game sounds"]]] }
+
+[[picture]]
+name = "step-2"
+step = 2
+crop = ".row @ Game sounds"
+around = 8
+scale = 3
+clip = { seconds = 2.7, fps = 30, start = [["point", ".row @ Game sounds"]], later = [[0.4, ["click", ".row @ Game sounds"]], [1.6, ["click", ".row @ Game sounds"]]] }
+
+[[picture]]
+name = "step-3"
+step = 3
+crop = ".row @ Game sounds"
+around = 8
+scale = 3
+clip = { seconds = 2.7, fps = 30, start = [["point", ".row @ Game sounds"]], later = [[0.4, ["click", ".row @ Game sounds"]], [1.6, ["click", ".row @ Game sounds"]]] }
+
+[[picture]]
+name = "step-4"
+step = 4
+crop = [400, 384, 400, 226]
+clip = { seconds = 3.1, fps = 30, start = [["point", ".row @ Speakers"]], later = [[0.5, ["click", ".row @ Speakers"]], [2.0, ["click", ".row @ Speakers"]]] }
+
+[[picture]]
+name = "step-5"
+step = 5
+crop = [400, 384, 400, 226]
+clip = { seconds = 3.1, fps = 30, start = [["point", ".row @ Speakers"]], later = [[0.5, ["click", ".row @ Speakers"]], [2.0, ["click", ".row @ Speakers"]]] }
+
+[[picture]]
+name = "spill"
+step = 6
+change = [["    overflow: hidden;\n    opacity: 0;", "    opacity: 1;"]]
+crop = [400, 384, 400, 226]
+cursor = false
+
+[[picture]]
+name = "step-6"
+step = 6
+crop = [400, 384, 400, 226]
+clip = { seconds = 3.1, fps = 30, start = [["point", ".row @ Speakers"]], later = [[0.5, ["click", ".row @ Speakers"]], [2.0, ["click", ".row @ Speakers"]]] }
+
+[[picture]]
+name = "step-7"
+step = 7
+crop = [400, 384, 400, 226]
+clip = { seconds = 3.1, fps = 30, start = [["point", ".row @ Speakers"]], later = [[0.5, ["click", ".row @ Speakers"]], [2.0, ["click", ".row @ Speakers"]]] }
+
+[[picture]]
+name = "step-8"
+step = 8
+crop = [400, 384, 400, 226]
+clip = { seconds = 3.1, fps = 30, start = [["point", ".row @ Speakers"]], later = [[0.5, ["click", ".row @ Speakers"]], [2.0, ["click", ".row @ Speakers"]]] }
+
+[[picture]]
+name = "answer"
+answer = true
+clip = { seconds = 4.4, fps = 30, start = [["point", ".row @ Night mode"]], later = [[0.5, ["click", ".row @ Night mode"]], [2.6, ["click", ".row @ Night mode"]]] }

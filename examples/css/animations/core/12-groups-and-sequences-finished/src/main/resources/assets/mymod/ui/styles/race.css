@@ -1,0 +1,119 @@
+/* The end of a race, as it looks when everything has come. Java brings it in */
+
+.page {
+    width: 100%;
+    height: 100%;
+    background: url("mymod:textures/gui/road.svg") center / cover;
+}
+
+.page * {
+    color: #ffffff;
+    font-size: 16px;
+}
+
+.shade {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, #120c20e0 20%, #120c2050 75%, #120c2010);
+}
+
+.title {
+    position: absolute;
+    left: 40px;
+    top: 34px;
+    flex-direction: row;
+    align-items: baseline;
+    gap: 14px;
+    transform-origin: 90px 60px;
+}
+
+.page .place {
+    font-size: 104px;
+    font-weight: bold;
+    font-style: italic;
+}
+
+.page .of {
+    color: #ffd257;
+    font-size: 30px;
+    font-weight: bold;
+    font-style: italic;
+}
+
+.stats {
+    position: absolute;
+    left: 44px;
+    top: 196px;
+    flex-direction: row;
+    gap: 34px;
+}
+
+@property --shown {
+    syntax: "<integer>";
+    inherits: true;
+    initial-value: 0;
+}
+
+.stat {
+    width: 118px;
+    padding-top: 10px;
+    border-top: 3px solid #ff7a5c;
+}
+
+.stat::before {
+    font-size: 48px;
+    font-weight: bold;
+    counter-reset: shown var(--shown);
+    content: counter(shown);
+}
+
+.speed {
+    --shown: 214;
+}
+
+.drift {
+    --shown: 38;
+}
+
+.points {
+    --shown: 460;
+}
+
+.stamp {
+    position: absolute;
+    right: 34px;
+    top: 52px;
+    padding: 8px 16px;
+    border: 5px solid #ffd257;
+    border-radius: 8px;
+    rotate: 12deg;
+}
+
+.page .stamp text {
+    color: #ffd257;
+    font-size: 24px;
+    font-weight: bold;
+}
+
+.buttons {
+    position: absolute;
+    left: 44px;
+    bottom: 30px;
+    flex-direction: row;
+    gap: 12px;
+}
+
+.buttons button {
+    height: 40px;
+    padding: 0 22px;
+    border: none;
+    border-radius: 6px;
+    background: #ffffff26;
+}
+
+.buttons .leave {
+    background: #d6334f;
+}

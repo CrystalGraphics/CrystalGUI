@@ -1,0 +1,220 @@
+# The pictures in docs/css/animations/core/05-keyframes.md, in order.
+#   python tools/studio/studio.py take css/animations/core/05-keyframes
+#
+# The app after each step, on the harness.
+
+page = "docs/css/animations/core/05-keyframes.md"
+images = "images/css/animations/core/05-keyframes"
+examples = ["css/animations/core/05-keyframes"]
+
+[defaults]
+app = "mymod:chat"
+sheet = "mymod:chat"
+window = [400, 30, 400, 560]
+crop = "window"
+lossy = 88
+
+[lesson]
+starter = "examples/css/animations/core/05-keyframes"
+sheet = "src/main/resources/assets/mymod/ui/styles/chat.css"
+in = { 1 = [".ring"], 2 = [".ring"], 3 = [".ring"], 4 = [".line"], 5 = [".line"], 6 = [".dot"], 7 = [".ring"], 8 = [".bubble"] }
+
+[[picture]]
+name = "opening"
+step = 8
+scale = 2
+crop = ".page"
+clip = { seconds = 5.2, fps = 30, start = [["point", ".page", 330, 470]], later = [[1.6, ["glide", "button @ Arrive", 0.6]], [2.6, ["click", "button @ Arrive"]]] }
+
+[[picture]]
+name = "uses"
+app = ""
+window = [20, 10, 900, 620]
+stage = { class = "shot", children = [{ class = "uses", children = [{ class = "use rec", children = [{ class = "red" }, { kind = "text", text = "00:42" }] }, { class = "use bat", children = [{ class = "body", children = [{ class = "cell" }] }, { class = "cap" }] }, { class = "use live", children = [{ class = "bd", children = [{ class = "rg" }, { class = "rg r2" }, { kind = "text", text = "live" }] }] }, { class = "use tel", children = [{ class = "ph", children = [{ svg = "<svg class='ic ' viewBox='0 0 60 60'><path d='M14 8 L23 8 L27 21 L21 26 C24 33 28 37 35 40 L40 34 L52 38 L52 47 C52 51 49 53 45 53 C26 52 9 34 9 15 C9 11 11 8 14 8 Z' fill='#ffffff'/></svg>" }] }, { kind = "text", text = "Noah is calling" }] }, { class = "use srch", children = [{ class = "pp", children = [{ class = "ln" }, { class = "ln" }, { class = "ln" }, { class = "ln" }, { class = "ln" }, { class = "ln" }] }, { svg = "<svg class='gl' viewBox='0 0 64 64'><circle cx='26' cy='26' r='18' fill='#8fc4ff55' stroke='#26304a' stroke-width='6'/><path d='M40 40 L56 56' stroke='#26304a' stroke-width='8' stroke-linecap='round'/></svg>" }] }, { class = "use map", children = [{ class = "way", style = { left = "0px", top = "54px", width = "280px", height = "14px" } }, { class = "way", style = { left = "84px", top = "0px", width = "14px", height = "180px" } }, { class = "way", style = { left = "204px", top = "54px", width = "12px", height = "130px" } }, { class = "way", style = { left = "0px", top = "140px", width = "204px", height = "12px" } }, { class = "drop" }, { class = "drop d2" }, { svg = "<svg class='pin' viewBox='0 0 40 54'><path d='M20 52 C8 34 3 28 3 19 a17 17 0 0 1 34 0 C37 28 32 34 20 52 Z' fill='#e0453a' stroke='#ffffff' stroke-width='2.5'/><circle cx='20' cy='19' r='6.5' fill='#ffffff'/></svg>" }] }] }] }
+css = '''
+.shot { width: 100%; height: 100%; align-items: center; justify-content: center; background: #0f1218; color: #e8ecf6; font-size: 16px; }
+.uses { flex-direction: row; flex-wrap: wrap; width: 868px; gap: 14px; }
+.use { width: 280px; height: 180px; border-radius: 16px; overflow: hidden; align-items: center; justify-content: center; font-size: 15px; }
+.rec { background: #16181f; flex-direction: row; gap: 14px; }
+.red { width: 22px; height: 22px; border-radius: 11px; background: #f0353f; animation: bk 1s step-end infinite; }
+@keyframes bk { 50% { opacity: 0.15; } }
+.rec text { font-size: 34px; color: #ffffff; }
+.bat { background: #20242e; flex-direction: row; gap: 4px; }
+.body { width: 130px; height: 62px; padding: 6px; border: 4px solid #dfe5f2; border-radius: 12px; }
+.cell { width: 22px; height: 46px; border-radius: 5px; background: #f0353f; animation: gl 1s ease-in-out infinite alternate; }
+@keyframes gl { to { background: #6b2430; } }
+.cap { width: 8px; height: 26px; border-radius: 0 5px 5px 0; background: #dfe5f2; }
+.live { background: #f6f0ff; }
+.bd { padding: 12px 26px; border-radius: 26px; background: #7a42e8; }
+.bd text { color: #ffffff; font-size: 22px; font-weight: bold; }
+.rg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; border-radius: 26px; background: #7a42e8; animation: sp 2s ease-out infinite; }
+.r2 { animation-delay: 1s; }
+@keyframes sp { from { opacity: 0.5; } to { scale: 1.5 1.9; opacity: 0; } }
+.tel { background: linear-gradient(160deg, #1f5e52, #123a36); gap: 14px; }
+.ph { width: 74px; height: 74px; border-radius: 37px; background: #37c480; align-items: center; justify-content: center; animation: rn 1s infinite; }
+@keyframes rn { 10%, 30%, 50% { rotate: -12deg; } 20%, 40% { rotate: 12deg; } 60% { rotate: 0deg; } }
+.ic { width: 60px; height: 60px; }
+.ph .ic { width: 38px; height: 38px; }
+.srch { background: #e6edf7; }
+.pp { width: 120px; height: 130px; padding: 14px; gap: 10px; border-radius: 8px; background: #ffffff; }
+.ln { height: 8px; border-radius: 4px; background: #cdd6e6; }
+.gl { position: absolute; left: 118px; top: 62px; width: 64px; height: 64px; animation: ci 2s linear infinite; }
+@keyframes ci { from { transform: rotate(0deg) translateX(26px) rotate(0deg); } to { transform: rotate(360deg) translateX(26px) rotate(-360deg); } }
+.map { background: #dbe8d2; }
+.way { position: absolute; background: #ffffff; }
+.pin { position: absolute; left: 118px; top: 50px; width: 44px; height: 60px; }
+.drop { position: absolute; left: 120px; top: 100px; width: 40px; height: 18px; border-radius: 50%; border: 3px solid #e0453a; animation: dp 2s ease-out infinite; }
+.d2 { animation-delay: 1s; }
+@keyframes dp { from { scale: 0.3; } to { scale: 3; opacity: 0; } }
+'''
+crop = ".uses"
+cursor = false
+moving = true
+scale = 1.6
+clip = { seconds = 4, fps = 30, start = [], later = [] }
+
+[[picture]]
+name = "moments"
+app = ""
+window = [20, 10, 900, 620]
+stage = { class = "shot", children = [{ class = "strip", children = [{ class = "pg", children = [{ class = "sheet", children = [{ class = "fl" }, { class = "b", style = { top = "58px" } }] }, { kind = "text", class = "lab", text = "0%" }] }, { class = "pg", children = [{ class = "sheet pale", children = [{ class = "fl" }, { class = "b", style = { top = "35px" } }] }, { kind = "text", class = "lab", text = " " }] }, { class = "pg", children = [{ class = "sheet", children = [{ class = "fl" }, { class = "b", style = { top = "12px" } }] }, { kind = "text", class = "lab", text = "20%" }] }, { class = "pg", children = [{ class = "sheet pale", children = [{ class = "fl" }, { class = "b", style = { top = "35px" } }] }, { kind = "text", class = "lab", text = " " }] }, { class = "pg", children = [{ class = "sheet", children = [{ class = "fl" }, { class = "b", style = { top = "58px" } }] }, { kind = "text", class = "lab", text = "40%" }] }, { class = "pg", children = [{ class = "sheet pale", children = [{ class = "fl" }, { class = "b", style = { top = "58px" } }] }, { kind = "text", class = "lab", text = " " }] }, { class = "pg", children = [{ class = "sheet pale", children = [{ class = "fl" }, { class = "b", style = { top = "58px" } }] }, { kind = "text", class = "lab", text = " " }] }, { class = "pg", children = [{ class = "sheet pale", children = [{ class = "fl" }, { class = "b", style = { top = "58px" } }] }, { kind = "text", class = "lab", text = " " }] }, { class = "pg", children = [{ class = "sheet", children = [{ class = "fl" }, { class = "b", style = { top = "58px" } }] }, { kind = "text", class = "lab", text = "100%" }] }] }] }
+css = '''
+.shot { width: 100%; height: 100%; align-items: center; justify-content: center; background: #0f1218; color: #e8ecf6; font-size: 16px; }
+.strip { flex-direction: row; gap: 10px; padding: 26px 24px 20px 24px; border-radius: 18px; background: #1a1f2b; }
+.pg { width: 82px; align-items: center; gap: 10px; }
+.sheet { width: 82px; height: 104px; border-radius: 8px; background: #eef1f8; }
+.fl { position: absolute; left: 14px; top: 78px; width: 54px; height: 3px; border-radius: 2px; background: #b9c2d6; }
+.b { position: absolute; left: 31px; width: 20px; height: 20px; border-radius: 10px; background: #26304a; }
+.pale { opacity: 0.35; }
+.lab { height: 20px; color: #ffd257; font-size: 16px; }
+'''
+crop = ".strip"
+
+[[picture]]
+name = "start"
+step = 0
+cursor = false
+
+[[picture]]
+name = "step-1"
+step = 1
+clip = { seconds = 2.4, fps = 30, start = [["click", "button @ Arrive"]], later = [[0.2, ["click", "button @ Arrive"]]] }
+crop = ".photo"
+cursor = false
+
+[[picture]]
+name = "step-2"
+step = 2
+moving = true
+clip = { seconds = 2, fps = 30, start = [], later = [] }
+crop = ".photo"
+cursor = false
+
+[[picture]]
+name = "step-3"
+step = 3
+moving = true
+clip = { seconds = 2, fps = 30, start = [], later = [] }
+crop = ".photo"
+cursor = false
+
+[[picture]]
+name = "step-4"
+step = 4
+moving = true
+crop = ".waiting"
+around = 14
+cursor = false
+clip = { seconds = 2, fps = 30, start = [], later = [] }
+
+[[picture]]
+name = "step-6"
+step = 6
+moving = true
+crop = ".typing"
+around = 14
+cursor = false
+scale = 3
+clip = { seconds = 2.4, fps = 30, start = [], later = [] }
+
+[[picture]]
+name = "step-7"
+step = 7
+moving = true
+clip = { seconds = 2.4, fps = 30, start = [["click", "button @ Arrive"]], later = [[0.2, ["click", "button @ Arrive"]]] }
+crop = ".photo"
+cursor = false
+
+[[picture]]
+name = "step-8"
+step = 8
+moving = true
+crop = ".page"
+clip = { seconds = 2.4, fps = 30, start = [["point", "button @ Arrive"]], later = [[0.6, ["click", "button @ Arrive"]]] }
+
+[[picture]]
+name = "six"
+app = ""
+window = [20, 10, 900, 620]
+stage = { class = "shot", children = [{ class = "row6", children = [{ class = "c6", children = [{ class = "hold", children = [{ svg = "<svg class='ic blink' viewBox='0 0 60 60'><circle cx='30' cy='30' r='17' fill='#f0353f'/></svg>" }] }, { kind = "text", text = "blink" }] }, { class = "c6", children = [{ class = "hold", children = [{ svg = "<svg class='ic beat' viewBox='0 0 60 60'><path d='M30 52 C8 36 4 27 4 18 A13 13 0 0 1 30 14 A13 13 0 0 1 56 18 C56 27 52 36 30 52 Z' fill='#ff5c7c'/></svg>" }] }, { kind = "text", text = "beat" }] }, { class = "c6", children = [{ class = "hold", children = [{ svg = "<svg class='ic shake' viewBox='0 0 60 60'><path d='M18 28 V20 a12 12 0 0 1 24 0 V28' fill='none' stroke='#aeb9cf' stroke-width='6'/><rect x='11' y='27' width='38' height='28' rx='6' fill='#ffd257'/><circle cx='30' cy='39' r='4' fill='#7a5a10'/><path d='M30 40 V47' stroke='#7a5a10' stroke-width='4'/></svg>" }] }, { kind = "text", text = "shake" }] }, { class = "c6", children = [{ class = "hold", children = [{ svg = "<svg class='ic float' viewBox='0 0 60 60'><ellipse cx='30' cy='22' rx='17' ry='20' fill='#6db8ff'/><path d='M27 43 L33 43 L30 40 Z' fill='#6db8ff'/><path d='M30 43 C26 48 34 53 30 59' fill='none' stroke='#dfe5f2' stroke-width='2'/></svg>" }] }, { kind = "text", text = "float" }] }, { class = "c6", children = [{ class = "hold", children = [{ svg = "<svg class='ic bell' viewBox='0 0 60 60'><path d='M30 6 a16 16 0 0 1 16 16 v12 l6 10 H8 l6 -10 V22 a16 16 0 0 1 16 -16 Z' fill='#ffd257'/><path d='M23 48 a7 7 0 0 0 14 0 Z' fill='#e0a92f'/></svg>" }] }, { kind = "text", text = "bell" }] }, { class = "c6", children = [{ class = "hold", children = [{ svg = "<svg class='ic wave' viewBox='0 0 60 60'><path d='M18 56 C10 46 8 36 8 28 C8 24 14 24 15 28 L17 34 L15 14 C15 9 22 9 23 14 L25 28 L26 9 C26 4 33 4 33 9 L34 28 L37 12 C38 7 45 8 44 13 L42 31 L46 24 C49 19 55 22 53 27 C50 40 46 50 40 56 Z' fill='#ffc48a'/></svg>" }] }, { kind = "text", text = "wave" }] }] }] }
+css = '''
+.shot { width: 100%; height: 100%; align-items: center; justify-content: center; background: #0f1218; color: #e8ecf6; font-size: 16px; }
+.row6 { flex-direction: row; gap: 12px; }
+.c6 { width: 134px; height: 140px; align-items: center; justify-content: center; gap: 14px; border-radius: 16px; background: #1f2534; }
+.c6 .hold { width: 64px; height: 64px; align-items: center; justify-content: center; }
+.ic { width: 60px; height: 60px; }
+.c6 text { font-family: monospace; color: #ffd257; font-size: 15px; }
+@keyframes shakeloop { 0%, 20%, to { translate: 0px 0; } 4%, 12% { translate: -6px 0; } 8%, 16% { translate: 6px 0; } }
+.blink { animation: blink 1s step-end infinite; }
+.beat { animation: beat 1s infinite; }
+.shake { animation: shakeloop 2s infinite; }
+.float { animation: float 2s ease-in-out infinite alternate; }
+.bell { animation: swing 2s infinite; transform-origin: top center; }
+.wave { animation: wave 2s infinite; transform-origin: bottom center; }
+
+@keyframes blink {
+    50% { opacity: 0; }
+}
+
+@keyframes beat {
+    0%, 30%, 60% { scale: 1; }
+    15%, 45% { scale: 1.2; }
+}
+
+@keyframes shake {
+    20%, 60% { translate: -6px 0; }
+    40%, 80% { translate: 6px 0; }
+}
+
+@keyframes float {
+    to { translate: 0 -10px; }
+}
+
+@keyframes swing {
+    0% { rotate: 0deg; }
+    10% { rotate: 18deg; }
+    20% { rotate: -14deg; }
+    30% { rotate: 9deg; }
+    40% { rotate: -5deg; }
+    50% { rotate: 0deg; }
+}
+
+@keyframes wave {
+    0%, 60% { rotate: 0deg; }
+    15%, 45% { rotate: 16deg; }
+    30% { rotate: -10deg; }
+}
+'''
+crop = ".row6"
+cursor = false
+moving = true
+clip = { seconds = 4, fps = 30, start = [], later = [] }
+
+[[picture]]
+name = "answer"
+answer = true
+moving = true
+crop = [400, 68, 200, 60]
+cursor = false
+scale = 4
+clip = { seconds = 3.2, fps = 30, start = [], later = [] }
