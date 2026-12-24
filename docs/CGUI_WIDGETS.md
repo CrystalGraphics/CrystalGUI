@@ -1541,14 +1541,14 @@ SvgElement icon = SvgElement.parse("<svg viewBox='0 0 24 24'><path d='M3 12 L10 
   setter (`SvgShape.rect(...)`, `.presentation(...)`) are declarations of no specificity written before every rule, so a sheet's
   rule beats them and the built-in styles do not. `style="..."` is an inline declaration.
 - **Geometry is style too** (`d`, `x`, `y`, `cx`, `cy`, `r`, `rx`, `ry`, `width`, `height`), so a rule can set it and a
-  transition can animate it. `line`'s ends and a poly's points are not style: they are set from Java, or animated by SMIL (`points`).
+  transition can animate it. `line`'s ends and a poly's points are not style: they are set from Java, or animated by SMIL.
 - **`new SvgElement(path)`** reads a file, as `url()` names one; a missing or broken one is an empty `svg` and a warning naming it.
 - **`SvgElement.parse(text)`** reads an SVG document into elements, or returns null with a warning. An element it does not
   read is skipped with what is inside it, **named once in a warning**.
 - **Size**: its `viewBox`'s, or 300 by 150; with one side set the other follows the `viewBox`'s shape. What spills past the box
   is cut. With no `viewBox` one unit is one pixel.
 - **Bare numbers** are pixels in an attribute, in `style=""` and in an `svg`'s own `<style>` (`stroke-width: 4`). A sheet of the
-  app's writes units.
+  app's writes units, except on `stroke-width`, `stroke-dasharray` and `stroke-dashoffset`, as on the web (`LengthPercent.parseOrNumber`).
 
 **What draws, by element**
 
@@ -1587,8 +1587,8 @@ SvgElement icon = SvgElement.parse("<svg viewBox='0 0 24 24'><path d='M3 12 L10 
 SMIL has the web's timing model (`SmilTiming`, a port of Blink's): lists of `begin` and `end` with offsets, other animations'
 `id.begin`/`id.end`/`id.repeat(n)` and events (`id.click`), `min`, `max`, `restart`, `repeatCount`, `repeatDur`, `fill`;
 `values`, `from`/`to`/`by`, `keyTimes`, `keySplines`, `keyPoints`, `calcMode`, `additive`, `accumulate`. `d` morphs between paths of
-one shape. It writes through the style's animation slot, above every rule. Of the attributes that are not style, `viewBox`, `points` and
-`class` animate. The clock is the `svg`'s: `currentTime()`, `setCurrentTime`, `pauseAnimations`, `unpauseAnimations`. From Java,
+one shape. It writes through the style's animation slot, above every rule. Of the attributes that are not style, `viewBox`, `points`,
+`class` and a `line`'s `x1 y1 x2 y2` animate. The clock is the `svg`'s: `currentTime()`, `setCurrentTime`, `pauseAnimations`, `unpauseAnimations`. From Java,
 `svg.play("lid")` and `svg.stop("lid")` start and end one by its id, and `svg.animation("lid")` is the `SvgAnimation`, with
 `onBegin`, `onRepeat` and `onEnd`.
 
@@ -1621,7 +1621,7 @@ one shape. It writes through the style's animation slot, above every rule. Of th
 warns, and does nothing: `shape("x")` and its kin then give a node of a drawing nobody sees, never null.
 
 ```java
-bar.shape("fill").width(health * 2);                 // SvgShape; text("name") is a SvgText, animation("lid") an SvgAnimation
+bar.shape("fill").width(health * 2);                 // SvgShape; text("name") is a SvgText, image("face") a SvgImage, animation("lid") an SvgAnimation
 map.append("seen", SvgShape.circle(80, 40, 30));     // into the group or mask with that id
 map.remove("fog");
 hand.turn(90).moveTo(50, 50).resize(1.2f);           // on any node: each keeps the others, after the file's own transform
@@ -1649,7 +1649,7 @@ checked as the drawing is painted, so what Java puts in first counts.
 **`.svg` files.** The picture an `.svg` draws as a CSS image, a file icon or a window icon is the same engine (CrystalGraphics'
 `SvgPicture`). A file that needs more than attributes and simple `<style>` rules (`@media`, `var()`, animation, `foreignObject`...) is
 styled by this cascade through `SvgPictureEngine`: only the built-in styles reach it, `@media` asks the size it is drawn at, it
-moves, and nothing in it is hovered or clicked. `CrystalGraphics/docs/SVG.md` has the limits on files from outside the game.
+moves, and nothing in it is hovered or clicked. Its `currentColor` is the colour it is drawn in, as a still one's is. `CrystalGraphics/docs/SVG.md` has the limits on files from outside the game.
 
 **Not there**: `script`, and the `on...` attributes; `xml:base`; `:hover` and a click inside a `use`'s copy; `text-rendering` on
 `svg` text; `unicode-bidi: isolate` acts as `embed`; `requiredExtensions` always fails, and `systemLanguage` is matched against
