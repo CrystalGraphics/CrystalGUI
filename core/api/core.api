@@ -11097,6 +11097,7 @@ com/crystalgui/style/animation/AnimationEngine
   method public isAnimating ()Z
   method public keyframesChanged ()V
   method public now ()J
+  method public onElementAttached (Lcom/crystalgui/style/Styleable;)V
   method public onElementDetached (Lcom/crystalgui/style/Styleable;)V
   method public promoted ()Ljava/util/List;
   method public promoted (Lcom/crystalgui/style/Styleable;)Lcom/crystalgui/style/animation/CompositorAnimation;

@@ -26,6 +26,7 @@ import com.crystalgui.style.transition.TransitionPhase;
 import com.crystalgui.style.transition.TransitionSpec;
 import dev.vfyjxf.taffy.style.LengthPercentageAuto;
 import dev.vfyjxf.taffy.style.TaffyDimension;
+import dev.vfyjxf.taffy.style.TaffyDisplay;
 import com.crystalgui.style.CssLength;
 import com.crystalgui.style.Styleable;
 import com.crystalgui.style.property.StyleProperty;
@@ -199,6 +200,8 @@ public final class AnimationEngine {
         final List<Running> parked = new ArrayList<>();
         /** Its styles were read again since it was last sampled. */
         boolean stale = true;
+        /** It is not displayed, so its CSS animations are cancelled, to start again once it is. */
+        boolean hidden;
         /** It names an animation that has no {@code @keyframes}, which a stylesheet may still bring. */
         boolean waiting;
         long waitingSince;
@@ -1390,6 +1393,12 @@ public final class AnimationEngine {
         return false;
     }
 
+    /** One put back keeps the styles it had, so matching it again changes nothing: its animations start again from here. */
+    public void onElementAttached(Styleable element) {
+        List<String> names = element.getStyle().getComputed(StylePropertyRegistry.ANIMATION_NAME);
+        if (names != null && !names.isEmpty()) changed.add(element);
+    }
+
     public void onElementDetached(Styleable element) {
         changed.remove(element);
         // Mid-tick (an END listener removing its element) the loop's iterator drops the emptied entry instead
@@ -1419,6 +1428,10 @@ public final class AnimationEngine {
 
     public void tick() {
         long now = time.getAsLong();
+        for (var entry : active.entrySet()) {
+            Animated animated = entry.getValue();
+            if (animated.hidden != hidden(entry.getKey(), animated)) changed.add(entry.getKey());
+        }
         if (!changed.isEmpty()) {
             for (Styleable element : changed) read(element, now);
             changed.clear();
@@ -1449,7 +1462,7 @@ public final class AnimationEngine {
                 apply(entry.getKey(), animated, now);
                 promote(entry.getKey(), animated, now);
                 if (animated.transitions.isEmpty() && animated.running.isEmpty() && animated.parked.isEmpty()
-                        && animated.shown.isEmpty() && !animated.waiting) {
+                        && animated.shown.isEmpty() && !animated.waiting && !animated.hidden) {
                     entries.remove();
                 }
             }
@@ -1545,6 +1558,12 @@ public final class AnimationEngine {
         Animated had = active.get(element);
         if (had == null && specs.isEmpty()) return;
         Animated animated = had == null ? new Animated() : had;
+        boolean wasHidden = animated.hidden;
+        animated.hidden = !specs.isEmpty() && hidden(element, animated);
+        // One that moves `display` starts on an element going out of sight, which it keeps there: a leaving
+        if (animated.hidden && !wasHidden && !undisplayedParent(element) && movesDisplay(specs)) animated.hidden = false;
+        // As Blink: `display: none` cancels them, and shown again they are new ones
+        if (animated.hidden) specs = Collections.emptyList();
         List<Running> before = new ArrayList<>();
         List<Running> scripted = new ArrayList<>();
         for (Running each : animated.running) (each.scripted ? scripted : before).add(each);
@@ -1599,6 +1618,38 @@ public final class AnimationEngine {
         animated.running.addAll(scripted);
         animated.stale = true;
         active.put(element, animated);
+    }
+
+    /** Whether {@code element}, or anything it is in, is {@code display: none}: not where its own animation moves {@code display}. */
+    private static boolean hidden(Styleable element, Animated animated) {
+        return undisplayed(element) && !movesDisplay(animated) || undisplayedParent(element);
+    }
+
+    private static boolean undisplayedParent(Styleable element) {
+        for (Styleable each = element.getParent(); each != null; each = each.getParent()) {
+            if (undisplayed(each)) return true;
+        }
+        return false;
+    }
+
+    private static boolean undisplayed(Styleable element) {
+        return element.getStyle().getComputed(LayoutProperties.DISPLAY) == TaffyDisplay.NONE;
+    }
+
+    private boolean movesDisplay(List<AnimationSpec> specs) {
+        for (int i = 0; i < specs.size(); i++) {
+            Keyframes frames = keyframes.apply(specs.get(i).name());
+            if (frames != null && Arrays.asList(named(frames)).contains(LayoutProperties.DISPLAY)) return true;
+        }
+        return false;
+    }
+
+    private static boolean movesDisplay(Animated animated) {
+        for (int i = 0; i < animated.running.size(); i++) {
+            Running one = animated.running.get(i);
+            if (!one.ended && moves(one, LayoutProperties.DISPLAY)) return true;
+        }
+        return false;
     }
 
     private static void cancelled(Styleable element, Running one) {

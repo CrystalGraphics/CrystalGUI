@@ -5,9 +5,11 @@ import static org.junit.Assert.assertEquals;
 import java.util.ArrayList;
 import java.util.List;
 
+import dev.vfyjxf.taffy.style.TaffyDisplay;
 import org.junit.Test;
 
 import com.crystalgui.style.sheet.StyleSheet;
+import com.crystalgui.style.property.layout.LayoutProperties;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 
@@ -54,6 +56,56 @@ public class KeyframeAnimationTest {
         assertEquals(25f, at(1.5), 0.5f);
         assertEquals(20f, at(2.5), 0.5f);
         assertEquals(List.of("grow START", "grow END"), events);
+    }
+
+    /** css-animations: display none ends an element's animations, and showing it again starts them from the beginning. */
+    @Test
+    public void itStartsAgainWhenShownAgain() {
+        play(".card { animation: grow 2s linear; } .card.gone { display: none; }");
+        assertEquals(20f, at(1), 0.5f);
+        at(3);
+        card.addClass("gone");
+        hiddenAt(4);
+        card.removeClass("gone");
+        assertEquals(10f, at(5), 0.5f);
+        assertEquals(20f, at(6), 0.5f);
+        assertEquals(20f, at(8), 0.5f);
+        assertEquals(List.of("grow START", "grow END", "grow START", "grow END"), events);
+    }
+
+    /** The same for one that is hidden by what it is inside. */
+    @Test
+    public void itStartsAgainWhenItsContainerIsShownAgain() {
+        play(".card { animation: grow 2s linear infinite; } .gone { display: none; }");
+        UIElement holder = new UIElement();
+        card.removeSelf();
+        holder.append(card);
+        document.append(holder);
+        assertEquals(10f, at(1), 0.5f);
+        assertEquals(20f, at(2), 0.5f);
+        holder.addClass("gone");
+        hiddenAt(2.5);
+        holder.removeClass("gone");
+        assertEquals("from the beginning, not where it left off", 10f, at(3.7), 0.5f);
+    }
+
+    /** One that keeps its element displayed plays as the element is hidden, then lets it go. */
+    @Test
+    public void oneThatMovesDisplayPlaysOnTheWayOut() {
+        play(".card.gone { display: none; animation: leave 2s linear; }"
+                + " @keyframes leave { from { display: flex; width: 20px; } to { display: flex; width: 40px; } }");
+        card.addClass("gone");
+        hiddenAt(1);
+        assertEquals("still shown halfway", 30f, at(2), 0.5f);
+        hiddenAt(3.5);
+        assertEquals(TaffyDisplay.NONE, card.getStyle().getComputed(LayoutProperties.DISPLAY));
+        assertEquals(List.of("leave START", "leave END"), events);
+    }
+
+    /** As {@link #at}, for a moment when the card has no box. */
+    private void hiddenAt(double seconds) {
+        now = 1_000_000_000L + (long) (seconds * 1e9);
+        document.update(200f, 200f);
     }
 
     @Test

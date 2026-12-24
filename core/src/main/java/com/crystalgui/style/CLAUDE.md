@@ -455,7 +455,8 @@ shared stack, `com.crystalgraphics.easing`: `CgEasing`, the library `CgEasings` 
 `style/animation/` — `@keyframes` (kept per sheet, the last sheet's wins) and the `animation-*` longhands.
 `AnimationEngine` writes the same `ANIMATION` slot transitions do, after them, so an animation wins a property both
 move. It is told of a change by `ElementStyle.resolveTouched`, and `UIElement.onAnimation` says start, iteration and
-end.
+end. `display: none` on the element or anything it is in cancels its CSS animations (`Animated.hidden`, looked at each tick), and shown
+or attached again they are new ones; one whose keyframes move `display` is left to play.
 
 **From Java**: `UIElement.animate(keyframes, timing)` and `getAnimations()` give `Animation` objects (play, pause, seek,
 rate, reverse, finish, cancel, `commitStyles`). An `Animation` holds the engine's own state for it (`Running`), so a CSS
