@@ -1,11 +1,13 @@
 package com.crystalgui.ui.dom;
 
 import com.crystalgui.style.animation.Animation;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.BooleanSupplier;
 import java.util.Locale;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgraphics.api.canvas.CgKeptLayer;
+import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.core.signal.Signal;
 import com.crystalgui.render.CgUiPaintContext;
 import com.crystalgui.style.StyleGroup;
@@ -202,6 +204,7 @@ public final class ViewTransition {
     private final Map<String, Capture> captures = new LinkedHashMap<>();
     private final UIElement overlay = new UIElement(OVERLAY);
     private State state = State.CAPTURING;
+    private boolean captured;
     private boolean photographed;
     private int waited;
     /** How many frames the new pictures may take before the move goes on without one: an element that paints nothing. */
@@ -227,18 +230,27 @@ public final class ViewTransition {
             typeNames.add(type);
         }
         for (String each : states) scope.setState(each, true);
+        document.scheduler().every(document, (delta, self) -> { if (!beforeStyle()) self.disconnect(); });
+        document.scheduler().afterLayout(document, (delta, self) -> { if (!afterLayout()) self.disconnect(); });
+    }
+
+    /**
+     * The old state, once the next frame's style and layout are done, as the web captures it: a class added just
+     * before the call can be what names an element.
+     */
+    private void captureOld() {
+        captured = true;
         Map<String, Named> before = named();
         duplicated = duplicate;
+        if (duplicated) return;
         for (Map.Entry<String, Named> each : before.entrySet()) {
             UIElement element = each.getValue().element();
             AnchoredPlacement.Rect rect = AnchoredPlacement.anchorRectInRoot(element, document);
-            if (rect != null && !duplicated) {
+            if (rect != null) {
                 captures.put(each.getKey(), new Capture(each.getKey(), element, rect, each.getValue().parent(),
                         element == scope));
             }
         }
-        document.scheduler().every(document, (delta, self) -> { if (!beforeStyle()) self.disconnect(); });
-        document.scheduler().afterLayout(document, (delta, self) -> { if (!afterLayout()) self.disconnect(); });
     }
 
     /** Stops animating: the update still runs. */
@@ -362,7 +374,7 @@ public final class ViewTransition {
 
     /** What the painter has to photograph now, empty once it has. */
     public List<Capture> pending() {
-        return state == State.CAPTURING && !photographed ? new ArrayList<>(captures.values()) : List.of();
+        return state == State.CAPTURING && captured && !photographed ? new ArrayList<>(captures.values()) : List.of();
     }
 
     /** The painter has taken every {@link #pending} picture. */
@@ -534,7 +546,9 @@ public final class ViewTransition {
     }
 
     private boolean afterLayout() {
-        if (state == State.SWAPPED && started == 0L) {
+        if (state == State.CAPTURING && !captured) {
+            captureOld();
+        } else if (state == State.SWAPPED && started == 0L) {
             Map<String, Named> after = named();
             if (duplicate) {
                 skipped();
@@ -555,17 +569,13 @@ public final class ViewTransition {
             }
             started = document.timeline().nanos();
             move();
-            hideNamed();
         } else if (state == State.RUNNING) {
             if (!aligned) align();
-            hideNamed();
             // Over when nothing on its pseudo-elements still runs, as Chromium's
             if (!running()) {
                 done = true;
                 if (waitingFor == 0) finish();
             }
-        } else if (state == State.SWAPPED) {
-            hideNamed();
         }
         return state != State.DONE;
     }
@@ -641,16 +651,6 @@ public final class ViewTransition {
         return false;
     }
 
-    /** A named element is shown by its picture: until its new picture is drawn, the element itself is hidden. */
-    private void hideNamed() {
-        for (Capture capture : captures.values()) {
-            Box live = capture.element == null ? null : capture.element.box();
-            // The root is the whole surface: it fades under its old picture, and never moves
-            if (live == null || capture.element == scope) continue;
-            if (capture.incoming == null && capture.before == null) live.setOpacity(0f);
-        }
-    }
-
     private void finish() {
         if (state == State.DONE) return;
         state = State.DONE;
@@ -659,9 +659,6 @@ public final class ViewTransition {
         for (Capture capture : captures.values()) {
             if (capture.picture != null) capture.picture.keep(false);
             if (capture.live != null) capture.live.keep(false);
-            Box live = capture.element == null ? null : capture.element.box();
-            if (live == null || capture.element == scope) continue;
-            live.setOpacity(null);
         }
         if (overlay.parent() != null) {
             if (scope == document) document.demote(overlay);
@@ -684,6 +681,16 @@ public final class ViewTransition {
 
     /** The names this transition made up for elements that are followed by themselves. */
     private final Map<UIElement, Integer> matched = new IdentityHashMap<>();
+    private static final Set<String> SHARED = ConcurrentHashMap.newKeySet();
+
+    /** Says once a name why its transition doesn't run, as browsers do: the page only shows that nothing moved. */
+    private static void shared(String name, UIElement first, UIElement second) {
+        if (SHARED.size() < 256 && SHARED.add(name)) {
+            CrystalGuiCore.LOGGER.warn("view-transition-name '{}' is on two elements at once, {} and {}, so the change isn't animated",
+                    name, first, second);
+        }
+    }
+
     /** Whether the last {@link #named} found one name on two elements. */
     private boolean duplicate;
     /** The old state had one: this runs no animation. */
@@ -708,7 +715,11 @@ public final class ViewTransition {
                     parent = each[0];
                 }
             }
-            if (out.putIfAbsent(name, new Named(element, parent)) != null) duplicate = true;
+            Named first = out.putIfAbsent(name, new Named(element, parent));
+            if (first != null) {
+                duplicate = true;
+                shared(name, first.element(), element);
+            }
             above.add(new String[] {name, mode});
         }
         // What lies in another scope is that scope's own to transition

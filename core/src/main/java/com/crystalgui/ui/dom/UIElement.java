@@ -9,6 +9,7 @@ import com.crystalgui.style.property.visual.BackgroundAttachment;
 import com.crystalgui.style.property.visual.ContainerType;
 import com.crystalgui.ui.box.ScrollState;
 import com.crystalgui.style.HighlightStyle;
+import com.crystalgui.style.property.visual.text.CounterChanges;
 import com.crystalgui.style.property.visual.text.GeneratedContent;
 import com.crystalgui.ui.box.Measurable;
 import com.crystalgui.core.signal.Signal;
@@ -1047,12 +1048,36 @@ public class UIElement extends UINode implements EventTarget, Styleable {
         return true;
     }
 
+    @Nullable
+    private UIElement generatedBox(String pseudo) {
+        return GeneratedContent.BEFORE.equals(pseudo) ? generatedBefore
+                : GeneratedContent.AFTER.equals(pseudo) ? generatedAfter : generatedMarker;
+    }
+
+    /** {@code pseudo}'s {@code content} now: what an animation on its box shows, else what the rules in {@code style} say. */
+    final GeneratedContent pseudoContent(String pseudo, HighlightStyle style) {
+        if (style.isEmpty()) return GeneratedContent.NONE;
+        UIElement box = generatedBox(pseudo);
+        if (box != null && box.getStyle().isAnimated(StylePropertyRegistry.CONTENT)) {
+            GeneratedContent shown = box.computedStyle().get(StylePropertyRegistry.CONTENT);
+            // Taking the box away would end the animation that said so
+            if (shown != GeneratedContent.NONE) return shown;
+        }
+        return style.get(StylePropertyRegistry.CONTENT, GeneratedContent.NONE);
+    }
+
+    /** One of {@code pseudo}'s {@code counter-*} now: its box's own, whose variables can be animated, once it has been styled. */
+    final CounterChanges pseudoCounters(String pseudo, HighlightStyle style, StyleProperty<CounterChanges> property) {
+        UIElement box = generatedBox(pseudo);
+        return box != null && box.getStyle().containsCandidate(property, slot -> true) ? box.computedStyle().get(property)
+                : style.get(property, CounterChanges.NONE);
+    }
+
     /** {@code had}, made, kept or removed as {@code pseudo}'s {@code content} now says. */
     @Nullable
     private UIElement generate(@Nullable UIElement had, String pseudo) {
         HighlightStyle style = document.styles().highlightStyle(this, pseudo);
-        GeneratedContent wanted = style.isEmpty() ? GeneratedContent.NONE
-                : style.get(StylePropertyRegistry.CONTENT, GeneratedContent.NONE);
+        GeneratedContent wanted = pseudoContent(pseudo, style);
         String picture = wanted.picture();
         String content = picture != null ? picture : generatedString(pseudo, wanted);
         if (GeneratedContent.MARKER.equals(pseudo)) {
@@ -1788,6 +1813,13 @@ public class UIElement extends UINode implements EventTarget, Styleable {
             if (engine != null) {
                 for (UIElement node : composedSubtree()) engine.markWeightRelative(node);
             }
+        }
+        // A generated box's own animation can change what its owner writes in it
+        if (pseudoName != null && oldValue != null && document != null && generatedFor() instanceof UIElement owner) {
+            boolean content = property == StylePropertyRegistry.CONTENT;
+            if (content) owner.generatedContentChanged();
+            if (content || property == StylePropertyRegistry.COUNTER_RESET || property == StylePropertyRegistry.COUNTER_SET
+                    || property == StylePropertyRegistry.COUNTER_INCREMENT) document.countersStale();
         }
         // display: none is a structural fact -- a box exists or it does not.
         if (property == LayoutProperties.DISPLAY) displayChanged();

@@ -138,4 +138,25 @@ public class GeneratedCounterTest extends UiDocumentTestBase {
         assertEquals("aa", CounterStyle.LOWER_ALPHA.format(27));
         assertEquals("07", CounterStyle.DECIMAL_LEADING_ZERO.format(7));
     }
+
+    /** A {@code ::before} whose own animation drives its number, or its text. */
+    @Test
+    public void aPseudoElementsAnimationChangesItsOwnContent() {
+        long[] now = {1_000_000_000L};
+        document.timeline().virtualClock(() -> now[0]);
+        build("@property --second { syntax: \"<integer>\"; inherits: false; initial-value: 10; }"
+                + " .clock::before { counter-reset: second var(--second); content: \"88:\" counter(second); animation: clock 6s linear both; }"
+                + " @keyframes clock { to { --second: 22; } }"
+                + " .score::before { content: \"1 : 1\"; animation: score 6s step-end both; }"
+                + " @keyframes score { 72% { content: \"2 : 1\"; } to { content: \"2 : 1\"; } }");
+        UIElement clock = new UIElement().addClass("clock"), score = new UIElement().addClass("score");
+        list.append(clock);
+        list.append(score);
+        update();
+        assertEquals("88:10", ((UIText) clock.composedChildren().get(0)).getText());
+        now[0] += 5_000_000_000L;
+        update();
+        assertEquals("88:20", ((UIText) clock.composedChildren().get(0)).getText());
+        assertEquals("2 : 1", ((UIText) score.composedChildren().get(0)).getText());
+    }
 }
