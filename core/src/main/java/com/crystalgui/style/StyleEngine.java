@@ -617,6 +617,7 @@ public final class StyleEngine {
     /** Called when an element joins the tree: it is matched, and its theme, if it has one, starts there. */
     public void onElementAttached(Styleable element) {
         if (element.themeId() != null) themeStarts.add(element);
+        animationEngine.onElementAttached(element);
         markDirty(element);
     }
 
