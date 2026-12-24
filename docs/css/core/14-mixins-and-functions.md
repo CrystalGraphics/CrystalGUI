@@ -225,6 +225,11 @@ both changes before you save: the `@mixin` goes at the **very top** of `loot.css
 }
 ```
 
+The three lines are the card's frame, its light and its glow. The light is the
+[radial-gradient()](../reference/images/gradients.md#radial-gradient): a blend that starts in the middle and spreads out in a `circle`. The first
+colour is in the middle, and the second is at the edges, so this one goes from blue to nearly black. The glow is
+the [box-shadow](../reference/borders/box-shadow.md#box-shadow): `0 0` keeps it right behind the card, and `16px` is how softly it spreads.
+
 `@mixin --rarity` says *here's a set of styles, and it's called `--rarity`*. You make the name up, and it has to start with two
 hyphens. `@apply --rarity;` says *put all of those lines here*. The mixin goes at the top because CSS has to have read it
 before anybody can use it.
@@ -390,7 +395,8 @@ mixin:
 }
 ```
 
-Read it as *to work out the shine, take the level and multiply it by 9 pixels*. `result` is the answer. Now you can write
+Read it as *to work out the shine, take the level and multiply it by 9 pixels*. [calc()](../reference/values/units.md#sums-calc-min-max-and-clamp) is
+how CSS does a sum: it works out what's in its brackets, and `*` means *times*. `result` is the answer. Now you can write
 `--shine(2)` anywhere a size goes, and CSS puts `18px` there. Use it in the mixin, and give the cards levels:
 
 ```css
@@ -422,7 +428,7 @@ gets a small glow of its own.
 
 **If you don't:** if there are no glows at all, look for a space between `--shine` and its bracket. There can't be one.
 
-Why bother? Because the day you decide the whole game should glow more, you change one `9`. Try `16` and see.
+Why bother? Because the day you decide the whole game should glow more, you change one `9`. Try `16`, look at the dragon, and put the `9` back.
 
 ### 7. Make a colour with a function
 
