@@ -404,7 +404,27 @@ nothing changes, and that's the rest. `ease-out` starts fast and slows down, lik
 ### 8. Make a streak of light
 
 Tilt a trading card under a lamp, and a streak of light slides across it. Before ours can slide, we have to make it. Put it in the
-middle of the card for now, where you can see it:
+middle of the card for now, where you can see it. It takes three goes, so save after each one.
+
+**First, a strip:**
+
+```css
+.shine {
+    position: absolute; left: 232px; top: -220px;
+    width: 90px; height: 720px;
+    background: #ffffff66;
+    pointer-events: none;
+}
+```
+
+It's `90px` wide and `720px` tall. The card is only `274px` tall, but the strip is about to lean, and its ends mustn't show. `face`
+cuts off whatever sticks out. You'll have a flat, pale strip standing in the middle of the card. It looks like a strip of tape.
+
+**Then soft sides,** because real light has no hard edges. Change its `background` to
+`linear-gradient(to right, #ffffff00, #ffffff66, #ffffff00)`. That goes from see-through, to white you can partly see through, and
+back to see-through. Now it's a strip of light, but it stands there like a post.
+
+**And last, a lean.** Add a `transform`, and the whole rule is:
 
 ```css
 .shine {
@@ -416,15 +436,9 @@ middle of the card for now, where you can see it:
 }
 ```
 
-It's only a white strip, and three lines turn it into light. Here they are, one at a time:
+Here are all three:
 
 <img src="../../../images/css/core/18-animations/shine.webp" alt="The card three times. First with a plain white strip standing in the middle of it. Then the strip's two sides fade away, so only its middle is bright. Then it leans to the right, like a streak of light" width="880">
-
-1. **A strip:** `90px` wide and `720px` tall. The card is only `274px` tall, but the strip is about to lean, and its ends mustn't
-   show. `face` cuts off whatever sticks out.
-2. **Soft sides:** the `linear-gradient` goes from see-through, to white you can partly see through, and back to see-through. Real light
-   has no hard edges.
-3. **A lean:** `rotate(20deg)`. An upright strip looks like a post. A leaning one looks like a reflection.
 
 `pointer-events: none` is for the mouse. The streak is in front of everything, so without that line it could catch a click meant for
 **Join**.

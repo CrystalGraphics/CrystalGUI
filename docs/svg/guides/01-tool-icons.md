@@ -105,15 +105,20 @@ read.
 A triangle. In `play.svg`:
 
 ```xml
-  <path d="M4.5 2.5 L14 8 L4.5 13.5 Z" fill="currentColor" fill-opacity="0.15"/>
+  <path d="M4.5 2.5 L14 8 L4.5 13.5 Z"/>
 ```
-
-<p><img src="../../../images/svg/guides/01-tool-icons/play.webp" alt="Three sheets. First, an empty triangle that points right. Then the same triangle with a faint grey inside. Then two triangles, one in the middle of its paper and one moved a little to the right, with a dashed line down the middle of the paper" width="660"></p>
 
 The pen starts at the top left, goes to the tip, comes back to the bottom left, and `Z` closes it. The tip is at `8`, halfway down.
 
-`fill="currentColor"` is only on this shape, and it wins over the `fill="none"` at the top. By itself, it would fill the whole triangle with solid white. `fill-opacity="0.15"` lets only 15
-percent of that through, so the inside gets a faint tint. Without it, a big empty triangle looks unfinished.
+Save it, and look at the sheet. A big empty triangle looks unfinished, doesn't it? So give it a faint tint:
+
+```xml
+  <path d="M4.5 2.5 L14 8 L4.5 13.5 Z" fill="currentColor" fill-opacity="0.15"/>
+```
+
+`fill="currentColor"` is only on this shape, and it wins over the `fill="none"` at the top. By itself, it would fill the whole triangle with solid white. `fill-opacity="0.15"` lets only 15 percent of that through.
+
+<p><img src="../../../images/svg/guides/01-tool-icons/play.webp" alt="Three sheets. First, an empty triangle that points right. Then the same triangle with a faint grey inside. Then two triangles, one in the middle of its paper and one moved a little to the right, with a dashed line down the middle of the paper" width="660"></p>
 
 **Why isn't it in the middle?** It has `4.5` squares on its left and `2` on its right. But a triangle is heavy at one end. Put it exactly in the middle, as in the last picture,
 and it looks as if it's slipped to the left. So nudge it towards its tip until it looks right. Your eye is the judge, and not the numbers.
