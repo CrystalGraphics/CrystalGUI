@@ -89,7 +89,8 @@ A host never writes that by hand: `CgUiViewport.frame(stage, content)` records i
 > node and the replay and stacking epochs. **A surface walked again executes only its damage**: each segment's
 > placement (`CgKeptLayer.Placement`) damages its old and new places when it drew anew, moved or vanished. **A surface
 > holds the whole window at rest**, not cut to the screen and without the box's own `transform`, which is drawn over
-> its node, so a window off the edge, a minimise flight and a turn leave the picture as it is. A `Surface.Owner`
+> its node, so a window off the edge, a minimise flight and a turn leave the picture as it is: sized from
+> `BoxTree.restInk`, never from the box's ink, which bounds it as turned and so is another size at each angle. A `Surface.Owner`
 > keeps it while unpainted: a minimised `WindowFrame`'s taskbar preview draws `Surface.drawThumbnail`, painting
 > nothing of the window. A surface past 4096 px a side, or under `withoutRetention`, is not kept.
 > **A box seen in perspective is kept too**, flat, as `Surface.plane` pictures of what it draws under and over its

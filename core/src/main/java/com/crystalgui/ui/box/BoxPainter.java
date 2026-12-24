@@ -419,6 +419,9 @@ public final class BoxPainter {
             canvas.save().setTransform(1f, 0f, 0f, 1f, 0f, 0f);
             try {
                 Matrix4f inner = new Matrix4f(base).translateLocal(-x, -y, 0f);
+                // Its pose at rest in the node, and what turns it from there: a kept picture is drawn at the first and
+                // composited through the second, so a turn moves nothing in it
+                Matrix4f rest = null, turn = null, unturned = inner;
                 int node;
                 if (box.isTransformed()) {
                     // DRAWN FROM ITS REST, the move on the node: glyphs snap to the pose they are recorded under, so drawn
@@ -434,14 +437,20 @@ public final class BoxPainter {
                         a = d = 1f;
                         b = c = 0f;
                     }
-                    node = canvas.movable(1f, 0f, 0f, 1f, Math.round(delta.m00() * x + delta.m10() * y + delta.m30()),
-                            Math.round(delta.m01() * x + delta.m11() * y + delta.m31()));
-                    inner.mul(box.restToWorld()).mul(nodeRestInverse.set(box.localToWorld()).invert())
-                            .mulLocal(nodeDelta.identity().m00(a).m01(b).m10(c).m11(d));
-                    box.noteMovedNode(node, ctx.frameId(), movedWorld, x, y, a, b, c, d);
+                    float toX = delta.m00() * x + delta.m10() * y + delta.m30(), toY = delta.m01() * x + delta.m11() * y + delta.m31();
+                    float nodeX = Math.round(toX), nodeY = Math.round(toY);
+                    node = canvas.movable(1f, 0f, 0f, 1f, nodeX, nodeY);
+                    rest = new Matrix4f(origin).translateLocal(-x, -y, 0f);
+                    inner.mul(box.restToWorld()).mul(nodeRestInverse.set(box.localToWorld()).invert());
+                    if (a != 1f || b != 0f || c != 0f || d != 1f) {
+                        // With what the node's rounding dropped, or a turning box shakes by half a pixel
+                        turn = new Matrix4f().m00(a).m01(b).m10(c).m11(d).m30(toX - nodeX).m31(toY - nodeY);
+                        inner = new Matrix4f(turn).mul(inner);
+                    }
+                    box.noteMovedNode(node, ctx.frameId(), movedWorld, x, y, turn);
                 } else {
                     node = canvas.movable(1f, 0f, 0f, 1f, x, y);
-                    box.noteMovedNode(node, ctx.frameId(), movedWorld, x, y, 1f, 0f, 0f, 1f);
+                    box.noteMovedNode(node, ctx.frameId(), movedWorld, x, y, null);
                 }
                 // GLASS IN IT: drawn into the frame as any box, where its backdrop is the frame behind it -- a surface
                 // holds only the box. Unless its picture is all that is shown of it
@@ -453,12 +462,12 @@ public final class BoxPainter {
                 // as Chromium draws a layer with no render surface. A surface of its own costs a pass and a picture
                 inFrame |= owner == null && !box.keepsPicture() && (!box.fadesOnCompositor()
                         || foldsOpacity(box, box.node().computedStyle(), box.node()));
-                if (inFrame || !paintSurface(box, ctx, inner, asContext, opacity, true)) {
+                if (inFrame || !paintSurface(box, ctx, unturned, rest, turn, asContext, opacity, true)) {
                     paintBoxIn(box, ctx, inner, asContext, opacity, false);
                 }
                 // ITS PICTURE TOO, while something wants it: drawn beside the frame, with only itself behind its glass.
                 if (inFrame && owner != null && owner.wantsPicture()) {
-                    paintSurface(box, ctx, inner, asContext, opacity, false);
+                    paintSurface(box, ctx, unturned, rest, turn, asContext, opacity, false);
                 }
             } finally {
                 canvas.restore();
@@ -525,21 +534,22 @@ public final class BoxPainter {
      * A box the compositor moves, drawn into its surface and composited from it under its node, its opacity and any
      * compositor fade applied there: false, having drawn nothing, where it has none. {@code composite} false draws its
      * picture alone, composited nowhere: the frame has the box already.
+     *
+     * @param base what its world is drawn through, its own {@code transform} undone
+     * @param rest its pose at rest where it has a {@code transform}, else null
+     * @param turn what its picture is composited through, or null: never drawn into it
      */
-    private boolean paintSurface(Box box, CgUiPaintContext ctx, Matrix4f base, boolean asContext, float opacity,
-                                 boolean composite) {
-        // AT REST: its own transform goes into the composite, so a flight or a turn keeps the picture. Where it has one,
-        // `base` becomes base x turn^-1, turn being the transform in world space, and the composite base x turn x base^-1.
-        Matrix4f turn = null;
-        if (box.isTransformed()) {
-            // Fresh, not scratch: the walk below may reach another surface while these are still wanted.
-            Matrix4f world = new Matrix4f(box.restToWorld()).invert().mulLocal(box.localToWorld());
-            turn = new Matrix4f(base).mul(world).mul(surfaceScratch.set(base).invert());
-            base = new Matrix4f(base).mul(world.invert());
+    private boolean paintSurface(Box box, CgUiPaintContext ctx, Matrix4f base, @Nullable Matrix4f rest,
+                                 @Nullable Matrix4f turn, boolean asContext, float opacity, boolean composite) {
+        if (rest == null) {
+            inkThrough(box, base);
+        } else {
+            // Its ink is bounded as it stands, turned: taken back, that is bigger than what it paints and another size
+            // at each angle
+            box.tree().restInk(box, ink);
+            boundsThrough(ink[0], ink[1], ink[2], ink[3], rest);
         }
-        inkThrough(box, base);
-        // Whole pixels, out: a turning box's rest is base x (rest^-1 x local)^-1, exact only to the float, and a region
-        // that moves in its last bits never holds its picture
+        // Whole pixels, out: a region that moves in its last bits never holds its picture
         float x0 = (float) Math.floor(ink[0] + REGION_SLACK), y0 = (float) Math.floor(ink[1] + REGION_SLACK);
         float x1 = (float) Math.ceil(ink[2] - REGION_SLACK), y1 = (float) Math.ceil(ink[3] - REGION_SLACK);
         // KEYED BY ITS NODE, so a window shown again finds its picture; a mirror's box is not its node's.
