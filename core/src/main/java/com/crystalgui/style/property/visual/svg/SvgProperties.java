@@ -82,7 +82,8 @@ public final class SvgProperties {
             DashArray.class, DashArray.NONE, raw -> StyleValue.of(raw, DashArray.parse(raw)))
             .setInheritable(true).setWriter(DashArray::css).setAllowTransition(true).setInterpolator(DashArray::interpolate);
     public static final StyleProperty<LengthPercent> STROKE_DASHOFFSET =
-            length("stroke-dashoffset", LengthPercent.ZERO).setInheritable(true);
+            StylePropertyRegistry.create(new LengthPercentProperty("stroke-dashoffset", LengthPercent.ZERO,
+                    raw -> StyleValue.of(raw, LengthPercent.parseOrNumber(raw)))).setInheritable(true);
     public static final StyleProperty<ShapeRendering> SHAPE_RENDERING =
             StylePropertyRegistry.create("shape-rendering", ShapeRendering.class, ShapeRendering.AUTO).setInheritable(true);
     public static final StyleProperty<VectorEffect> VECTOR_EFFECT =

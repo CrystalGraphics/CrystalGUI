@@ -21,6 +21,7 @@ import java.util.List;
  * <ul>
  *   <li>A percentage is of the font size, not of the viewport as the spec has it:
  *       on text, a stroke that scales with the letters is what a percentage is for.</li>
+ *   <li>A plain number is pixels, as SVG lets it be written.</li>
  *   <li>Negative widths are refused; a zero width draws no stroke for its layer.</li>
  * </ul>
  */
@@ -74,6 +75,7 @@ public record StrokeWidthList(List<LengthPercent> widths) {
             List<LengthPercent> out = new ArrayList<>();
             for (String part : CssParsingUtil.splitTopLevelCommas(raw.trim())) {
                 LengthPercent w = new FontRelativeLengthValue(part.trim()).compute();
+                if (w == null) w = LengthPercent.parseOrNumber(part);
                 if (w == null || w.value < 0f) throw new IllegalArgumentException("not a stroke width: " + part.trim());
                 out.add(w);
             }

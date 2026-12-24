@@ -33,8 +33,7 @@ public record DashArray(List<LengthPercent> items) {
         for (String word : CssParsingUtil.splitTopLevelSpaces(text.replace(",", " "))) {
             if (word.isBlank()) continue;
             // A bare number is user units, which are pixels
-            LengthPercent length = word.matches("[+-]?(\\d+\\.?\\d*|\\.\\d+)") ? LengthPercent.px(Float.parseFloat(word))
-                    : LengthPercent.parse(word.toLowerCase(Locale.ROOT));
+            LengthPercent length = LengthPercent.parseOrNumber(word.toLowerCase(Locale.ROOT));
             if (length == null || length.value < 0f) return null;
             out.add(length);
         }
