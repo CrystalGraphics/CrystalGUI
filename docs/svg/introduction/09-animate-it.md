@@ -672,5 +672,8 @@ What you make next is up to you. A chart? A map to click? A spinner? [The core i
 them in any order. Not sure? Then start with [SVG and CSS: who decides what](../core/01-svg-and-css.md). You'll give one button four different looks, and never
 again wonder why a colour won't change.
 
+**You can read other people's drawings now, too.** [CrystalGUI's icons](../../css/reference/images/icons.md) shows all 185 that come with it, and
+[Learn from real drawings](../core/README.md#learn-from-real-drawings) picks seven whose files are worth opening.
+
 When you want to know everything one shape or one property can do, look it up in the
 [SVG reference](../README.md#look-something-up).

@@ -87,8 +87,8 @@ a bottle that bubbles. You don't need to know any HTML or XML. They carry on fro
 </tr>
 </table>
 
-**Only want to use an icon you have?** [Files](reference/files.md) is the page for that, and
-[Icons](../css/styling/icons.md) shows how to colour one to match your text.
+**Only want an icon?** CrystalGUI comes with [185 of them](../css/reference/images/icons.md), and that page has a picture of each. If you have one of
+your own, [Files](reference/files.md) says where to put it. [Icons](../css/styling/icons.md) shows how to colour either kind to match your text.
 
 ---
 
@@ -108,6 +108,19 @@ in your own app or game: a toolbar, a bar chart, a map to click, a loading spinn
 | a bar or a ring that fills up | [6. Change a drawing](core/06-change-a-drawing.md) or [10. Dashes](core/10-dashes.md) |
 | a map, or anything else with parts to click | [7. Clicks and pointing](core/07-clicks-and-pointing.md) |
 | a spinner while something loads | [18. animate and set](core/18-animate-and-set.md) |
+
+---
+
+## Read real drawings
+
+A good way to get better at SVG is to read drawings that already work. CrystalGUI draws all its own icons with SVG, and you can open every one of them:
+
+<p><img src="../../images/css/reference/images/icons/in-use.webp" alt="Six pieces of UI made with CrystalGUI's icons: player controls, a toolbar with a red bin, three messages, a file list, a search box and a row of tabs" width="880"></p>
+
+- **To see them all,** open [CrystalGUI's icons](../css/reference/images/icons.md). Each has its picture, and the name that uses it in your own app.
+- **To read how one is drawn,** open its file in [the icons' folder](../../core/src/main/resources/assets/crystalgui/ui/icons/). `actions/delete` on that page is
+  [delete.svg](../../core/src/main/resources/assets/crystalgui/ui/icons/actions/delete.svg) in the folder `actions`.
+- **Not sure where to begin?** [Learn from real drawings](core/README.md#learn-from-real-drawings) has seven to start with, and what each one can teach you.
 
 ---
 

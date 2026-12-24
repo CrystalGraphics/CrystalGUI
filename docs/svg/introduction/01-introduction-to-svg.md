@@ -261,7 +261,8 @@ An SVG is the better choice for some pictures, and a PNG for others:
 | a picture you need at several sizes | screenshots and photos, which have far too many colours to write down |
 | a picture that has to change colour or move | |
 
-You also don't have to write every SVG yourself. You can download icons, or draw in a program that saves SVGs. It still
+You also don't have to write every SVG yourself. CrystalGUI comes with [185 icons](../../css/reference/images/icons.md), and you can download
+more, or draw in a program that saves SVGs. It still
 helps to be able to read them, because then you can change a colour or a size without opening anything but a text editor.
 
 ---

@@ -254,6 +254,38 @@ The last one, and the cleverest.
 
 ---
 
+## Learn from real drawings
+
+CrystalGUI draws its own icons with SVG: the bins, the bells, the arrows. There are 185, and each is a small file that you can open and read:
+
+<p><img src="../../../images/css/reference/images/icons/in-use.webp" alt="Six pieces of UI made with CrystalGUI's icons: player controls, a toolbar with a red bin, three messages, a file list, a search box and a row of tabs" width="880"></p>
+
+[CrystalGUI's icons](../../css/reference/images/icons.md) has a picture of every one. Their files are in [this folder](../../../core/src/main/resources/assets/crystalgui/ui/icons/), with the
+same names. If a file opens as a picture, look for the button that shows its code, or open it in a text editor.
+
+These seven are good ones to start with, the simplest first:
+
+| Open | What you'll see in it | Where it's taught |
+|---|---|---|
+| [actions/add](../../../core/src/main/resources/assets/crystalgui/ui/icons/actions/add.svg) | a plus sign, made of two lines with round ends | [Straight lines](../introduction/04-straight-lines.md) |
+| [meshes/cube](../../../core/src/main/resources/assets/crystalgui/ui/icons/meshes/cube.svg) | a cube that looks solid, though every line in it is flat | [Straight lines](../introduction/04-straight-lines.md) |
+| [status/warning](../../../core/src/main/resources/assets/crystalgui/ui/icons/status/warning.svg) | two colours: the triangle takes your text's colour, and the mark on it is always white | [1. SVG and CSS](01-svg-and-css.md) |
+| [actions/delete](../../../core/src/main/resources/assets/crystalgui/ui/icons/actions/delete.svg) | a whole bin from one path, with a line of the file for each part: handle, lid, body and bars | [Round lines](../introduction/06-round-lines.md) |
+| [panels/notifications](../../../core/src/main/resources/assets/crystalgui/ui/icons/panels/notifications.svg) | a bell, whose two sides are the same curve, facing opposite ways | [Curves](../introduction/05-curves.md) |
+| [apps/launcher](../../../core/src/main/resources/assets/crystalgui/ui/icons/apps/launcher.svg) | a gem cut into six flat pieces, and a shadow made by a filter | [15. Filters](15-filters.md) |
+| [apps/vfx-lab](../../../core/src/main/resources/assets/crystalgui/ui/icons/apps/vfx-lab.svg) | a glowing ball made of gradients, with two rings tilted round it | [12. Gradients and patterns](12-gradients-and-patterns.md) |
+
+**Try changing one.** Copy it onto [the drawing board](00-get-the-drawing-board.md), and take a line away to see what it drew. Most of them take the
+colour of your text, so give `.drawing` a `color` in `drawing.css`, such as `gold`.
+
+Some of the others, such as [actions/settings](../../../core/src/main/resources/assets/crystalgui/ui/icons/actions/settings.svg), are one very long path full of decimals. A drawing program saved those, so don't
+worry if you can't follow the numbers. They aren't meant for people.
+
+**Want to put a changed one in your own app?** Keep the comment with the copyright at the top of its file. [Who drew these icons](../../../core/src/main/resources/assets/crystalgui/ui/icons/ATTRIBUTION.md)
+says whose each one is. To use one as it is, you don't need to copy it: write its name, as in `overlay: icon("crystalgui:actions/delete")`.
+
+---
+
 ## When you only need to look something up
 
 The lessons teach an idea from the start. To check how something is written, go to the [cheat-sheet](../reference/cheat-sheet.md). It has the same thing in the file, in CSS and in Java, side by side. For every value there is, go to its reference page:
