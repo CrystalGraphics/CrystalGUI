@@ -190,14 +190,21 @@ very bright side is what makes something look like glass or stone, and not like 
 
 A shield is one curved shape, and a fold down its middle. The left side faces the lamp, and the right side doesn't.
 
-You only need two paths for that. **Draw the whole shield in the darker shade, then draw its left half again in the lighter one.** In `shield.svg`:
+You only need two paths for that. **First, the whole shield, in the darker shade.** In `shield.svg`:
 
 ```xml
   <path d="M60 6 C76 17 92 21 108 21 V56 C108 86 87 105 60 116 C33 105 12 86 12 56 V21 C28 21 44 17 60 6 Z" fill="#e0a02e"/>
+```
+
+It goes all the way round. It starts at the top point, goes down the right side to the tip, and comes back up the left. Save it: it's a shield, and it's flat.
+
+**Then its left half again, in the lighter shade:**
+
+```xml
   <path d="M60 6 C44 17 28 21 12 21 V56 C12 86 33 105 60 116 Z" fill="#ffd257"/>
 ```
 
-The first path goes all the way round. It starts at the top point, goes down the right side to the tip, and comes back up the left. The second one goes down the left side only, and its `Z` closes it with a straight line up the middle. That line is the fold.
+This one goes down the left side only, and its `Z` closes it with a straight line up the middle. That line is the fold. Save again, and the shield bends.
 
 Then do it again, about `10` further in, with two reds. The gold that still shows is the rim:
 
