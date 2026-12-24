@@ -1,0 +1,75 @@
+{
+ "bars": {
+  "inputs": "8f057acbd8a9b56b",
+  "file": "15c12df1289e2fbd"
+ },
+ "line": {
+  "inputs": "c7b80a24bccaa3bf",
+  "file": "51eb2a157625f8c5"
+ },
+ "opening": {
+  "inputs": "ac649628f66e5f21",
+  "file": "e8fd404f9f40ef37",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "start": {
+  "inputs": "043dc2996f41b7db",
+  "file": "887fd04fe6865794"
+ },
+ "step-1": {
+  "inputs": "baa8da812106de2d",
+  "file": "de9886458c5d265d",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "step-2": {
+  "inputs": "652af124cce47ca7",
+  "file": "f7a30a4b4d10b981",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "step-3": {
+  "inputs": "8f50b8a38e438f44",
+  "file": "229c1f7da29078e8",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "step-4": {
+  "inputs": "c568997ea9e8c080",
+  "file": "1a7d9bd1de9942e4",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "step-5": {
+  "inputs": "9136e18f8c040f24",
+  "file": "9ebaf5f25df0b261"
+ },
+ "step-6": {
+  "inputs": "fc460aa010193269",
+  "file": "9004226df6b6bece"
+ },
+ "step-7": {
+  "inputs": "b9862fbc2d5e7337",
+  "file": "5460dc89d8fdaadb",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "step-8": {
+  "inputs": "019788f1dae573bf",
+  "file": "418771838ae7870e",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "step-9": {
+  "inputs": "ad345e0e37fa97f7",
+  "file": "528b66f99a3dee0a",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "stretches": {
+  "inputs": "94d047efd70544a5",
+  "file": "368554b8eef698f5"
+ },
+ "uses": {
+  "inputs": "7cff40f1948e7329",
+  "file": "657b39f980910614"
+ },
+ "year": {
+  "inputs": "e71b236b63643484",
+  "file": "f331eb6db5b3b19b",
+  "cursor": "40b74ba2c589d5ac"
+ }
+}

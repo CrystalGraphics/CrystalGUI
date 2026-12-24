@@ -1,0 +1,105 @@
+# Each lesson's opening clip, cut to its best few seconds for the home page.
+#   python tools/studio/cut.py css/animations/README
+
+images = "images/css/animations/README/lessons"
+width = 640
+
+[[cut]]
+of = "images/css/animations/core/01-transitions/opening.webp"
+name = "01-transitions"
+start = 0.2
+seconds = 2.6
+
+[[cut]]
+of = "images/css/animations/core/02-transforms/opening.webp"
+name = "02-transforms"
+start = 0.2
+seconds = 2.4
+crop = [0, 0.12, 1, 0.660]
+
+[[cut]]
+of = "images/css/animations/core/03-easing-and-springs/opening.webp"
+name = "03-easing-and-springs"
+start = 0.2
+seconds = 2.4
+
+[[cut]]
+of = "images/css/animations/core/04-appear-and-leave/opening.webp"
+name = "04-appear-and-leave"
+start = 0.3
+seconds = 3
+
+[[cut]]
+of = "images/css/animations/core/05-keyframes/opening.webp"
+name = "05-keyframes"
+start = 0.4
+seconds = 2.4
+crop = [0, 0.0, 1, 0.508]
+
+[[cut]]
+of = "images/css/animations/core/06-timing/opening.webp"
+name = "06-timing"
+start = 0.2
+seconds = 2.8
+crop = [0, 0.0, 1, 0.519]
+
+[[cut]]
+of = "images/css/animations/core/07-numbers-and-gradients/opening.webp"
+name = "07-numbers-and-gradients"
+start = 0.2
+seconds = 2.6
+crop = [0, 0.1, 1, 0.533]
+
+[[cut]]
+of = "images/css/animations/core/08-scroll-animations/opening.webp"
+name = "08-scroll-animations"
+start = 0.2
+seconds = 2.6
+crop = [0, 0.05, 1, 0.634]
+
+[[cut]]
+of = "images/css/animations/core/09-view-transitions/opening.webp"
+name = "09-view-transitions"
+start = 0.3
+seconds = 3.2
+crop = [0, 0.0, 1, 0.711]
+
+[[cut]]
+of = "images/css/animations/core/10-control-animations/opening.webp"
+name = "10-control-animations"
+start = 0.2
+seconds = 2.6
+crop = [0, 0.05, 1, 0.746]
+
+[[cut]]
+of = "images/css/animations/core/11-make-animations/opening.webp"
+name = "11-make-animations"
+start = 0.2
+seconds = 2.2
+crop = [0, 0.1, 1, 0.840]
+
+[[cut]]
+of = "images/css/animations/core/12-groups-and-sequences/opening.webp"
+name = "12-groups-and-sequences"
+start = 0.2
+seconds = 2.4
+
+[[cut]]
+of = "images/css/animations/core/13-follow-a-drag/opening.webp"
+name = "13-follow-a-drag"
+start = 0.3
+seconds = 2.7
+crop = [0, 0.28, 1, 0.533]
+
+[[cut]]
+of = "images/css/animations/core/14-animated-values/opening.webp"
+name = "14-animated-values"
+start = 0.3
+seconds = 2.6
+crop = [0, 0.1, 1, 0.900]
+
+[[cut]]
+of = "images/css/animations/core/15-mistakes/opening.webp"
+name = "15-mistakes"
+start = 0.4
+seconds = 3.2

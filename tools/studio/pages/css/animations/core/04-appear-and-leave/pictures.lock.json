@@ -1,0 +1,54 @@
+{
+ "answer": {
+  "inputs": "88853ed38b8a7fc6",
+  "file": "f624d352877c724f",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "call": {
+  "inputs": "a4868cfd50f56a38",
+  "file": "795aa9afcb53042b",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "life": {
+  "inputs": "415b588bed002915",
+  "file": "fbf2aa8b8ed63394"
+ },
+ "opening": {
+  "inputs": "ddd06e21161e524a",
+  "file": "d8c15ae8d1a7c8d9",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "start": {
+  "inputs": "0439e7eac229422b",
+  "file": "f93e508c2bfe9dd0"
+ },
+ "step-1": {
+  "inputs": "f4165b3266a2828f",
+  "file": "b132f3f755cce8e0",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "step-2": {
+  "inputs": "95e3eda4495133a1",
+  "file": "7523cefe5d08ce96",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "step-4": {
+  "inputs": "765c3f1ef801d0dd",
+  "file": "28a33e39f1378cf6",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "step-5": {
+  "inputs": "e2fced047c0a1177",
+  "file": "6d8cb40f86c1b7e2",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "step-6": {
+  "inputs": "21eff572b0c4e273",
+  "file": "a477af741885dee1",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "uses": {
+  "inputs": "8f3556670cf882be",
+  "file": "e92d7832c0ac3dfa"
+ }
+}

@@ -1,0 +1,17 @@
+/* The page, and the tab beside it. The pictures add the lesson's stylesheet, as it is after a step */
+
+.both {
+    width: 100%;
+    height: 100%;
+    flex-direction: row;
+}
+
+.beside {
+    width: 420px;
+    height: 100%;
+}
+
+animationstab {
+    width: 480px;
+    height: 100%;
+}

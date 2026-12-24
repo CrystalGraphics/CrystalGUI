@@ -1,0 +1,61 @@
+/* Five cards, all turned round the same point far below them */
+
+.table {
+    width: 100%;
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(#2f7d62, #174635);
+}
+
+.hand {
+    width: 130px;
+    height: 180px;
+}
+
+.place {
+    position: absolute;
+    left: 0;
+    top: 30px;
+    width: 130px;
+    height: 180px;
+    transform-origin: 65px 520px;
+    cursor: pointer;
+}
+
+.place:nth-child(1) { rotate: -20deg; }
+.place:nth-child(2) { rotate: -10deg; }
+.place:nth-child(3) { rotate: 0deg; }
+.place:nth-child(4) { rotate: 10deg; }
+.place:nth-child(5) { rotate: 20deg; }
+
+.card {
+    width: 100%;
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    border-radius: 14px;
+    background: #fffaf0;
+    box-shadow: 0 4px 14px #0b1f1866;
+    transition: translate 0.2s ease-out, scale 0.2s ease-out;
+}
+
+.place:hover {
+    z-index: 1;
+}
+
+.place:hover .card {
+    translate: 0 -34px;
+    scale: 1.08;
+}
+
+.card text {
+    color: #2b1d18;
+    font-size: 20px;
+    font-weight: bold;
+}
+
+.card .animal {
+    font-size: 52px;
+}

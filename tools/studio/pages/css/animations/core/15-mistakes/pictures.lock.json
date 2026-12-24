@@ -1,0 +1,50 @@
+{
+ "opening": {
+  "inputs": "e2ffdb06e220a7b2",
+  "file": "b4acfdd4aa985c9a",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "pairs": {
+  "inputs": "06eb29b3c9ff354d",
+  "file": "77c1f65bfff4334d"
+ },
+ "questions": {
+  "inputs": "4735f6c12361ca3e",
+  "file": "6ad8ecdd2edf57fc"
+ },
+ "start": {
+  "inputs": "009b5b01fd723282",
+  "file": "f470e1c55b709650"
+ },
+ "step-1": {
+  "inputs": "902b39cf5aba1374",
+  "file": "67803bb7073d17a2"
+ },
+ "step-2": {
+  "inputs": "66ddf09865a27136",
+  "file": "807e4058494f312f"
+ },
+ "step-3": {
+  "inputs": "7c19233b352171fc",
+  "file": "89bef9857a138d03",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "step-4": {
+  "inputs": "41d5102c1a916d6c",
+  "file": "8e03377cbbeac719",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "step-5": {
+  "inputs": "f544bbfd8f2c6295",
+  "file": "bfe0f542615a7b57",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "step-6": {
+  "inputs": "47c56aa99764129c",
+  "file": "f1f5c35ccb48a0da"
+ },
+ "tab-before": {
+  "inputs": "ac456b91544b715f",
+  "file": "2044fb48bd7b7193"
+ }
+}
