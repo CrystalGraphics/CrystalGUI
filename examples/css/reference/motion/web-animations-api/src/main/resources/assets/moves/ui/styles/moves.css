@@ -16,3 +16,9 @@
 .buttons { flex-direction: row; gap: 10px; margin-top: 8px; }
 .sets { gap: 26px; }
 .set { gap: 10px; }
+
+.games { width: 320px; height: 230px; }
+.game { height: 64px; margin-bottom: 10px; padding: 0 18px; justify-content: center; border-radius: 12px; background: #232833; }
+
+.light { width: 46px; height: 46px; border-radius: 23px; animation: blink 0.6s ease-in-out infinite alternate; }
+@keyframes blink { from { background-color: #f2c55c; } to { background-color: #232833; } }

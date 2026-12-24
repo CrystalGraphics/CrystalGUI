@@ -19,6 +19,8 @@ opening into its details and the highlight on a tab bar sliding to the tab you c
 
 <p><img src="../../../../images/css/reference/motion/view-transitions/view-transition.webp" alt="Three clips side by side. A map icon among other app icons is clicked and grows to fill the screen. A diamond among three shop items is clicked and grows into a large card. A gold highlight behind the Items tab slides across to the Friends tab when it's clicked. Then each one goes back" width="880"></p>
 
+**To learn it step by step,** open [Animations: everything that moves](../../animations/README.md). **To hold or rewind one from Java,** its animations are part of the [Web Animations API](web-animations-api.md).
+
 ### How it works
 
 Let's make the first one, in three steps.
@@ -185,7 +187,7 @@ from one order to the other:
 
 **Default:** `none` · **Inherited:** no · **Animates:** no
 
-**Used in:** no guides at the moment
+**Used in:** [Lesson 9: View transitions: turn one view into another](../../animations/core/09-view-transitions.md)
 
 ---
 
@@ -496,4 +498,4 @@ transition.waitUntil(loadImages());       // the animation's pictures stay up un
 An animation on the pseudo-elements reaches the transition's element, with `pseudoElement()` saying which: see
 [Hear about an animation from Java](animations.md#hear-about-an-animation-from-java).
 
-**Used in:** no guides at the moment
+**Used in:** [Lesson 9: View transitions: turn one view into another](../../animations/core/09-view-transitions.md)

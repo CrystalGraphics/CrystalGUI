@@ -16,6 +16,8 @@ moves to the right while players point at the dark strip. Without [transition](#
 
 To make something move on its own, without a style change to start it, use an [animation](animations.md).
 
+**To learn it step by step,** open [Animations: everything that moves](../../animations/README.md). **To steer one from Java,** it's the [Web Animations API](web-animations-api.md).
+
 <details>
 <summary>The rest of the CSS in this clip</summary>
 
@@ -253,7 +255,8 @@ shader: mymod:shaders/ui/wipe.shader
 
 **Default:** `none` · **Inherited:** no, so set it on the element that changes · **Animates:** no
 
-**Used in:** [Use transitions to make style changes smooth](../../styling/smooth-style-changes-with-transitions.md)
+**Used in:** [Lesson 1: Transitions: glide from one look to another](../../animations/core/01-transitions.md) and
+[Lesson 3: Easing and springs: decide how a movement feels](../../animations/core/03-easing-and-springs.md)
 
 ---
 
@@ -305,7 +308,7 @@ You can also write it inside the rule it belongs to:
 - **It's only for the way in.** For the way out, it depends on how the element goes:
   - **Your CSS hides it with `display: none`:** [transition-behavior](#transition-behavior) lets it fade out first.
   - **Your Java removes it:** call `exitOnRemove(true)` on it, and write how it leaves in a `:state(exiting)` rule.
-    [Let an element finish leaving](animations-from-java.md#let-an-element-finish-leaving) shows both together.
+    [Let an element finish leaving](animations.md#let-an-element-finish-leaving) shows how, and [Lesson 4: Appear and leave: animate elements as they're added and removed](../../animations/core/04-appear-and-leave.md) does both.
 
 ---
 
@@ -347,7 +350,7 @@ more slowly:
 
 **Default:** none of them is set, so `transition` decides · **Inherited:** no · **Animates:** no
 
-**Used in:** no guides at the moment
+**Used in:** [Lesson 1: Transitions: glide from one look to another](../../animations/core/01-transitions.md)
 
 ---
 
@@ -500,5 +503,5 @@ panel.onTransition.connect(event -> {
 - **A transition turned around** is cancelled and a new one runs from where the value is now, so you get `CANCEL`, then `RUN`.
 - **A transition with no delay** sends `RUN` and `START` together.
 
-To hold a transition, seek it, or cancel it, see [Control animations from Java](animations-from-java.md): a transition is an
-animation there.
+To hold a transition, seek it, or cancel it, see the [Web Animations API](web-animations-api.md): a transition is an
+`Animation` there.

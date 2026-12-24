@@ -433,7 +433,7 @@ players can use whatever is behind an overlay. In a real app, put the overlay on
 - [Use images and Minecraft's sprites](images-and-sprites.md) shows how to use your own pictures, and find Minecraft's.
 - [Add borders, round corners and outlines](add-borders-corners-and-outlines.md) shows how to round an element's corners
   without cutting anything off.
-- [Use transitions to make style changes smooth](smooth-style-changes-with-transitions.md) has more about smooth
+- [Lesson 1: Transitions: glide from one look to another](../animations/core/01-transitions.md) has more about smooth
   changes.
 - [Use overflow to scroll contents that don't fit](../layout/scroll-contents-with-overflow.md) shows how to make a list
   that players can scroll.

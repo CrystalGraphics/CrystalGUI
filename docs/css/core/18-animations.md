@@ -21,6 +21,9 @@ Now here's the same card, with the same Java and the same picture, after this le
 **It's still only CSS.** You'll build all of it yourself, one layer at a time: the line of light, its glow, the moving picture, the ring
 and the streak. Each one works on its own, so you can use any of them in your own mod.
 
+This lesson gives you `@keyframes` and seven looks to take. [Animations: everything that moves](../animations/README.md) has 15 more lessons, on
+everything else that moves: transitions, springs, scrolling, dragging, and steering all of it from Java.
+
 **Get ready to:**
 
 - draw a movement with `@keyframes`, and play it with `animation`
@@ -86,6 +89,7 @@ CrystalGUI fills in every page between.
 - **One property that you may not have met: [transform](../reference/motion/transforms.md#transform).** It moves, turns or grows an
   element, without pushing anything beside it. `translateY(40px)` moves it 40 pixels down, `rotate(360deg)` turns it all the way
   round, and `scale(1.12)` makes it 1.12 times as big.
+  [Lesson 2: Transforms: move, turn, grow and flip an element](../animations/core/02-transforms.md) teaches it from the start.
 - **A fresh copy of [this lesson's mod](../../../examples/css/core/18-animations/),** open in the game. This lesson leaves the
   quest board behind: its mod has an app of its own, called *Card*. Copy the whole folder to a new place, such as
   `wolfquest-animations`, start the game from there, and open *Card* from the launcher.
@@ -234,7 +238,7 @@ The last line in `.light` plays it, and it's the only new one there. Read it as 
 <img src="../../../images/css/core/18-animations/step-2.webp" alt="A clip of the big wheel of colour turning steadily behind the card" width="480">
 
 **If you don't:** compare the name in `animation` with the name after `@keyframes`. They have to be spelled the same. If no
-drawings have that name, nothing plays, and CSS doesn't complain.
+drawings have that name, nothing plays, and the log says so after a second.
 
 ### 3. Cut it down to a thin line
 
@@ -708,32 +712,32 @@ developers choose between the same ways, and they pick by what the movement is f
 | What you want | Use | In this lesson |
 |---|---|---|
 | a look that lasts as long as something is true, such as a panel being open | a class or a [state](08-states.md), and a [transition](../reference/motion/transitions.md) to glide between the two looks | |
-| a movement that plays once each time something happens | a class whose rule plays it, taken off at `END` | steps 11 and 12 |
-| to start it again at once, hold it, jump to a moment, run it backwards or change its speed | the `Animation`, from `getAnimations()` | step 13 |
+| a movement that plays once each time something happens | a class whose rule plays it, taken off at `END`. [Lesson 6: Timing: decide when an animation starts, stops and what it leaves](../animations/core/06-timing.md) has more | steps 11 and 12 |
+| to start it again at once, hold it, jump to a moment, run it backwards or change its speed | the `Animation`, from `getAnimations()`. [Lesson 10: Control animations from Java: pause, rewind and hear the end](../animations/core/10-control-animations.md) has more | step 13 |
 | a movement whose values only your Java knows, or one that should leave nothing to clean up | `animate()`, below | |
 | a piece of a page that arrives, such as a notification | make its elements again | the *Examples* app |
-| an element that moves or fades before your Java takes it away | `exitOnRemove(true)`, and a rule for `:state(exiting)`. [Let an element finish leaving](../reference/motion/animations-from-java.md#let-an-element-finish-leaving) shows how | |
+| an element that moves or fades before your Java takes it away | `exitOnRemove(true)`, and a rule for `:state(exiting)`. [Lesson 4: Appear and leave: animate elements as they're added and removed](../animations/core/04-appear-and-leave.md) shows how | |
 
 **Start with CSS.** A movement in a stylesheet can be changed without touching the Java, and anyone styling your mod can see it.
 Reach for Java when the movement depends on something only Java knows, or needs control that a class can't give.
 
 **`animate()` makes an animation in Java, with no CSS at all.** In
-[Control animations from Java](../reference/motion/animations-from-java.md), a lobby counts its players, and the count flashes
-yellow when someone joins, so players notice. The new number only exists once your Java has it, so the movement is made there
-too. `count` is the `UIText` that shows the number:
+[Lesson 11: Make animations in Java: animate(), for when only Java knows where](../animations/core/11-make-animations.md), treasure flies from a chest into a
+backpack, and the number on the backpack flashes. The new number only exists once your Java has it, so the movement is made there too. `count` is
+the `UIText` that shows it:
 
 ```java
-            count.setText(players + " of 10 players");
-            count.animate(
-                    Arrays.asList(Keyframe.at(0).set("color", "#ffd60a"), Keyframe.at(1).set("color", "#d6d6dc")),
-                    EffectTiming.of(900));
+        count.setText("" + carried);
+        count.animate(600,
+                Keyframe.at(0).set("background", "#ffd257").set("scale", "1.5"),
+                Keyframe.at(1).set("background", "#16131c").set("scale", "1"));
 ```
 
-<img src="../../../images/css/reference/motion/animations-from-java/someone-joins.webp" alt="A clip of a small dark window. The pointer presses Someone joins, and the words 7 of 10 players become 8 of 10 players, flashing bright yellow, then fading back to grey" width="520">
+<img src="../../../images/css/animations/core/11-make-animations/step-1.webp" alt="A clip of a chest. The ruby in it is pressed three times. Each time, the number on the backpack goes up by one, and flashes yellow and large before it settles" width="560">
 
 Each `Keyframe` is a drawing: `at(0)` is the start and `at(1)` the end, with the property and its value as you'd write them in CSS.
-`EffectTiming.of(900)` makes it last `900` milliseconds. Each call makes a new animation, and it's gone when it ends, so there's no
-class to take off. That page has the whole lobby, with its imports, and everything else an `Animation` can do.
+`600` makes it last `600` milliseconds. Each call makes a new animation, and it's gone when it ends, so there's no
+class to take off.
 
 ---
 
@@ -784,7 +788,7 @@ note.onAnimation.connect(event -> {
 
 **If players can close a note early,** it's still in the middle of its visit, and removing it would make it vanish. Call
 `note.exitOnRemove(true)` when you make it, and it can slide out first:
-[Let an element finish leaving](../reference/motion/animations-from-java.md#let-an-element-finish-leaving) shows how.
+[Lesson 4: Appear and leave: animate elements as they're added and removed](../animations/core/04-appear-and-leave.md) shows how.
 
 <details>
 <summary>All the CSS for the notifications</summary>
@@ -1914,4 +1918,5 @@ public final class CardPage extends UIElement {
 ## Next
 
 Your card moves like it's alive. Its letters still look like everybody else's. [Lesson 19, Fonts: use your own](19-fonts.md) gives
-your words a look of their own, from carved wood to glowing neon.
+your words a look of their own, from carved wood to glowing neon. **Or stay with what moves:** [Animations: everything that moves](../animations/README.md)
+has a lesson for each kind, from a panel that folds open to a drawer that people can throw.

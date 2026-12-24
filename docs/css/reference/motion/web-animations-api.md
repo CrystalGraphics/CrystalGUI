@@ -68,7 +68,7 @@ The classes are in `com.crystalgui.style.animation`, and every time is in millis
 | `bar.animate(effect, timeline)` | the same, following a [timeline](#timelines) such as a scroll |
 
 - **It starts with the next frame,** which is the next time CrystalGUI draws your page. Until then the element shows the first keyframe.
-- **It can be called before the element is on the screen,** such as in your page's constructor. It waits, and starts when the element first appears.
+- **It can be called before the element is on the screen,** such as in your page's constructor. It waits, and starts when the element first appears. So do the calls you make on its `Animation` until then, such as `pause()` or `currentTime(500)`.
 - **It plays on top of the element's CSS animations.** If both change the same property, this one wins.
 - **It leaves nothing behind when it ends,** unless its [fill](#effecttiming) holds it.
 
@@ -116,7 +116,8 @@ One movement, and everything you can do to it while it plays.
 
 **A CSS animation that you play or pause stays as you left it.** A change to
 [animation-play-state](animations.md#animation-play-state) doesn't move it again. After `cancel()`, it stays off until you `play()`
-it, or its name leaves the rule and comes back.
+it, or its name leaves the rule and comes back. **A transition that you touch** keeps its own time from then on: run it back to its start, and it
+shows where it began until you `play()` or `cancel()` it.
 
 ---
 
@@ -364,6 +365,7 @@ Either can hold the other. `EffectTiming.auto()` lasts as long as the effects ne
 | `timing()`, `updateTiming(timing)` | the group's own timing. A `delay` moves everything in it, and `iterations(2)` plays it all twice |
 
 - **An effect that has to hold its end needs its own `fill`.** The group's `fill` only holds the ones that end with it.
+- **A `spring()` as a group's easing** takes everything in it past its end and back, so an effect that ends with the group needs its own `fill` too.
 - **`getAnimations()` on any of the elements** gives the one animation, so pausing it there pauses them all.
 
 The web has these as a proposal, and most browsers don't have them yet.
@@ -426,7 +428,9 @@ them alone. [Scroll-driven animations](scroll-driven-animations.md) has the same
 
 ### DrivenTimeline
 
-A number from `0` to `1` that your Java moves. Your `@keyframes` say what it looks like at each point.
+A number from `0` to `1` that your Java moves. Your `@keyframes` say what it looks like at each point. Here, it's how far a drawer is open:
+
+<p><img src="../../../../images/css/animations/core/13-follow-a-drag/throw.webp" alt="A clip of a drawer at the bottom of a map. The pointer pulls it up a little and lets go while it's still moving, and the drawer carries on to the top by itself" width="420"></p>
 
 | Call | What it does |
 |---|---|
@@ -434,7 +438,7 @@ A number from `0` to `1` that your Java moves. Your `@keyframes` say what it loo
 | `DrivenTimeline.published(sidebar, "--drawer")` | the timeline with that name on that element, or `null` |
 | `open.followDrag(grip, Axis.Y, -320)` | lets players drag `grip`. `320` pixels up are the whole way. Let go, and it springs to the nearer end, or on in the direction it was thrown. It gives back a `Connection`, whose `disconnect()` stops it |
 | `open.follow(0.4f)` | puts it exactly there, for a drag you work out yourself |
-| `open.release(1, speed)` | springs it to `1`, starting at that speed. `1` is the whole way in a second |
+| `open.release(1, speed)` | springs it to `1`, starting at that speed. `1` is the whole way in a second. So for a drag, divide the pixels a second by the pixels of the whole way: `900` pixels a second in a `300px` drawer is `3` |
 | `open.animateTo(1, 0.3, CgEasings.EASE_OUT)` | takes it there in `0.3` seconds. This one is in seconds |
 | `open.animateTo(1, AnimatedValue.SPRING)` | springs it there, keeping any speed it already has |
 | `open.at()` | where it is |
@@ -471,12 +475,17 @@ cue.follow(new Animation(subtitles));
 
 ## TimelineTrigger
 
-Plays an animation when a timeline reaches some part of it. [animation-trigger](animations.md#animation-trigger) does the same in CSS.
+Plays an animation when a timeline reaches some part of it. [animation-trigger](animations.md#animation-trigger) does the same in CSS. Here, each
+card slides in once all of it has scrolled into view:
+
+<p><img src="../../../../images/css/reference/motion/web-animations-api/trigger.webp" alt="A clip of a list of games being scrolled. As soon as the whole of a card is in view, it slides in from the left and stays there" width="420"></p>
 
 ```java
+Animation arrive = card.animate(keyframes, EffectTiming.of(400));
+
 TimelineTrigger seen = new TimelineTrigger(new ViewTimeline(card, AnimationTimeline.Axis.BLOCK, null, null),
         AnimationRange.parse("contain"), AnimationRange.NORMAL);
-seen.addAnimation(rise, AnimationTrigger.Action.PLAY_ONCE, AnimationTrigger.Action.NONE);
+seen.addAnimation(arrive, AnimationTrigger.Action.PLAY_ONCE, AnimationTrigger.Action.NONE);
 ```
 
 It switches on when the timeline is in the first range. It stays on until the timeline leaves the second one, and
@@ -484,8 +493,8 @@ It switches on when the timeline is in the first range. It stays on until the ti
 
 | Call | What it does |
 |---|---|
-| `addAnimation(rise, in, out)` | `rise` does `in` when the trigger switches on, and `out` when it switches off. Until it first switches on, `rise` is held |
-| `removeAnimation(rise)` | lets it go |
+| `addAnimation(arrive, in, out)` | `arrive`, an `Animation`, does `in` when the trigger switches on, and `out` when it switches off. Until it first switches on, it's held |
+| `removeAnimation(arrive)` | lets it go |
 | `getAnimations()` | the ones it plays |
 | `source()`, `activationRange()`, `activeRange()` | what you made it with |
 
@@ -507,6 +516,9 @@ a `Phase`: `COVER`, `CONTAIN`, `ENTRY`, `EXIT`, `ENTRY_CROSSING` and `EXIT_CROSS
 ## KeyframesRule
 
 A stylesheet's `@keyframes`, which you can change while your app runs. Every animation that plays it changes at once, without starting again.
+Here, three lights blink in gold until a press turns their first keyframe red:
+
+<p><img src="../../../../images/css/reference/motion/web-animations-api/recolour.webp" alt="A clip of three round lights blinking gold together. The pointer presses Alert, and all three carry on blinking, in red" width="420"></p>
 
 ```java
 StyleSheetRegistry.of("mymod:quests")
@@ -560,4 +572,5 @@ animation, `EffectTiming.spring`, timing from a theme's variable, `DrivenTimelin
 For the ideas behind it, [MDN's guide to the Web Animations API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Animations_API)
 works here too, once you write its JavaScript as the first table shows.
 
-**Used in:** no guides at the moment.
+**Used in:** the lessons on animations: [Lesson 10](../../animations/core/10-control-animations.md) steers one, [Lesson 11](../../animations/core/11-make-animations.md)
+makes one, [Lesson 12](../../animations/core/12-groups-and-sequences.md) plays several as one, and [Lesson 13](../../animations/core/13-follow-a-drag.md) follows a drag.

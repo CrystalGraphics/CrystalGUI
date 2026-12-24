@@ -54,7 +54,7 @@ zoom.animateTo(AnimatedValue.SPRING, 2f);
 | `snapTo(2f)` | jumps there, for following a drag |
 | `stop()` | stops where it is |
 | `shift(10f)` | moves where it is and where it's going by `10`, without changing how it moves |
-| `threshold(0.5f)` | how close is close enough for a spring to stop. It's `0.01` unless you change it, and `0.5f` suits pixels |
+| `threshold(0.5f)` | how close is close enough for a spring to stop. It's `0.01` unless you change it. That suits a number from `0` to `1`. For pixels, `0.5f` lets it stop as soon as nobody could see it moving |
 
 With two numbers, give two to each call: `animateTo(AnimatedValue.SPRING, 120f, 80f)`.
 
@@ -95,6 +95,10 @@ AnimatedValue pan = new AnimatedValue(map, new AnimatedValue.Listener() {
 ---
 
 ### Describe a spring
+
+Three springs, sent to the same place at the same moment. The first settles without a bounce. The second has less damping, so it shoots past and comes back. The third is stiffer, so it's there sooner:
+
+<p><img src="../../../../images/css/animations/core/13-follow-a-drag/springs.webp" alt="A clip of three drawers opening side by side, each with its spring written on it: physics(1, 170, 26, 0) rises and settles, physics(1, 170, 10, 0) goes past the top and swings back, and physics(1, 600, 40, 0) is there first" width="866"></p>
 
 | Spring | How it's described |
 |---|---|
@@ -167,4 +171,5 @@ void startDrifting() {
 
 `FrameScheduler.Hook` is the kind that only takes `delta`, and `StoppingHook` takes its `Connection` too.
 
-**Used in:** no guides at the moment.
+**Used in:** [Lesson 14: Animated values: move what CSS can't reach](../../animations/core/14-animated-values.md), and
+[Lesson 13](../../animations/core/13-follow-a-drag.md) for springs.

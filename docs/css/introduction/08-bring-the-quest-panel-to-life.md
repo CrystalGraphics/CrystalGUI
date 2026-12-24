@@ -120,7 +120,8 @@ mouse away, the gold takes one second to change back in the same way.
 **If you don't:**
 
 - **The gold still changes all at once:** check that `transition` is in the `#accept` rule, and that you spelled
-  `background` correctly. CrystalGUI doesn't check that name, so the log won't mention a mistake in it.
+  `background` correctly. If you didn't, the log has a line that starts with `transition names`, then what you
+  wrote.
 - **The log says `Expected a duration like '200ms' or '0.3s'`:** check that the time comes straight after `background`,
   and that there's no space between its number and `s`.
 
@@ -137,8 +138,8 @@ gold would change back all at once.
 A button feels better when it reacts quickly, so change `1s` back to `0.2s`, and save. Point at the button again. The
 change is quicker now, but it's still smooth. That's all we need to know about transitions for now. The
 [transition entry](../reference/motion/transitions.md#transition) lists every kind of easing, and
-[Use transitions to make style changes smooth](../styling/smooth-style-changes-with-transitions.md) has more about
-using transitions.
+[Lesson 1: Transitions: glide from one look to another](../animations/core/01-transitions.md)
+takes them further.
 
 ---
 

@@ -17,6 +17,8 @@ Here's the same card moved, resized, turned and slanted. The white outline is wh
 
 <p><img src="../../../../images/css/reference/motion/transforms/overview.webp" alt="Four gold cards with the word Card, each beside a white outline of its original place. The first has moved right and down. The second is bigger. The third is turned. The fourth leans to the left" width="700"></p>
 
+**To learn it step by step,** open [Animations: everything that moves](../../animations/README.md). **To move one from Java,** use the [Web Animations API](web-animations-api.md).
+
 <details>
 <summary>The rest of the CSS in this picture</summary>
 
@@ -189,8 +191,7 @@ through the change. Some functions with different names still match:
 Each distance in `translate` also has to use the same unit before and after the change. A distance that you leave out,
 or write as `0` with no unit, counts as `0px`.
 
-**Used in:** [Use opacity and transforms to fade, move, turn and scale
-elements](../../styling/fade-move-and-turn-with-opacity-and-transforms.md)
+**Used in:** [Lesson 2: Transforms: move, turn, grow and flip an element](../../animations/core/02-transforms.md)
 
 ---
 
@@ -236,7 +237,7 @@ comma.
 **Default:** `none` · **Inherited:** no, but they also move, turn and resize the elements inside · **Animates:** yes,
 from `none` too
 
-**Used in:** no guides at the moment
+**Used in:** [Lesson 2: Transforms: move, turn, grow and flip an element](../../animations/core/02-transforms.md)
 
 ---
 
@@ -313,8 +314,8 @@ how far down and how far out. You can't set only one of them, because their own 
 if it uses the same unit before and after the change. If it doesn't, only that direction switches all at once, halfway
 through the change
 
-**Used in:** [Use opacity and transforms to fade, move, turn and scale
-elements](../../styling/fade-move-and-turn-with-opacity-and-transforms.md)
+**Used in:** [Lesson 2: Transforms: move, turn, grow and flip an element](../../animations/core/02-transforms.md) and
+[Lesson 3: Easing and springs: decide how a movement feels](../../animations/core/03-easing-and-springs.md)
 
 ---
 
@@ -381,7 +382,7 @@ are turned or moved in depth, and any value except `none` makes the element a st
 
 **Default:** `none` · **Inherited:** no · **Animates:** yes
 
-**Used in:** no guides at the moment
+**Used in:** [Lesson 2: Transforms: move, turn, grow and flip an element](../../animations/core/02-transforms.md)
 
 ---
 
@@ -470,7 +471,7 @@ or clipping flattens the children anyway.
 
 **Default:** `flat` · **Inherited:** no · **Animates:** no
 
-**Used in:** no guides at the moment
+**Used in:** [Lesson 2: Transforms: move, turn, grow and flip an element](../../animations/core/02-transforms.md)
 
 ---
 
@@ -498,7 +499,7 @@ turned element, a child counts as turned with it only under [transform-style](#t
 
 **Default:** `visible` · **Inherited:** no · **Animates:** no
 
-**Used in:** no guides at the moment
+**Used in:** [Lesson 2: Transforms: move, turn, grow and flip an element](../../animations/core/02-transforms.md)
 
 ---
 
@@ -552,5 +553,4 @@ same.
 
 **Default:** `auto` · **Inherited:** no · **Animates:** no
 
-**Used in:** [Use opacity and transforms to fade, move, turn and scale
-elements](../../styling/fade-move-and-turn-with-opacity-and-transforms.md)
+**Used in:** no guides at the moment

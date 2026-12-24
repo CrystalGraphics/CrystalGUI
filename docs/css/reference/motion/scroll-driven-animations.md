@@ -17,6 +17,8 @@ The classic one is a bar that shows how far through a long page of patch notes a
 
 <p><img src="../../../../images/css/reference/motion/animations/scroll-timeline.webp" alt="A gold bar above a list of names grows as the list is scrolled down and shrinks as it is scrolled up" width="480"></p>
 
+**To learn it step by step,** open [Animations: everything that moves](../../animations/README.md). **From Java,** the [Web Animations API](web-animations-api.md#timelines) has the same timelines.
+
 ### The three pieces
 
 There are always three pieces, and two of them you already know:
@@ -128,7 +130,7 @@ It sets `scroll-timeline-name` and `scroll-timeline-axis`, which you can also wr
 
 **Default:** `none`, with the axis at `block` · **Inherited:** no · **Animates:** no
 
-**Used in:** no guides at the moment
+**Used in:** [Lesson 8: Scroll animations: move things as people read](../../animations/core/08-scroll-animations.md)
 
 ---
 
@@ -181,7 +183,7 @@ It sets `view-timeline-name`, `view-timeline-axis` and `view-timeline-inset`, wh
 
 **Default:** `none`, with the axis at `block` and the inset at `auto` · **Inherited:** no · **Animates:** no
 
-**Used in:** no guides at the moment
+**Used in:** [Lesson 8: Scroll animations: move things as people read](../../animations/core/08-scroll-animations.md)
 
 ---
 
@@ -235,7 +237,7 @@ scroll `800px`, `animation-range-end: 25%` finishes the animation after `200px`.
 
 **Default:** `normal` · **Inherited:** no · **Animates:** no
 
-**Used in:** no guides at the moment
+**Used in:** [Lesson 8: Scroll animations: move things as people read](../../animations/core/08-scroll-animations.md)
 
 ---
 
@@ -303,7 +305,7 @@ it changes nothing.
 
 **Default:** `none` · **Inherited:** no · **Animates:** no
 
-**Used in:** no guides at the moment
+**Used in:** [Lesson 8: Scroll animations: move things as people read](../../animations/core/08-scroll-animations.md)
 
 ---
 
@@ -365,7 +367,7 @@ Write the name, then what to watch, then the range.
 
 **Default:** `none` · **Inherited:** no · **Animates:** no
 
-**Used in:** no guides at the moment
+**Used in:** [Lesson 8: Scroll animations: move things as people read](../../animations/core/08-scroll-animations.md)
 
 ---
 

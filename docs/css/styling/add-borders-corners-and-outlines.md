@@ -456,7 +456,7 @@ The [outline](../reference/borders/outlines.md#outline) entry explains each part
 - [Use images and Minecraft's sprites](images-and-sprites.md) has more about using pictures of your own.
 - [drop-shadow()](../reference/images/filters.md#the-drop-shadow-function) adds a shadow in the same shape as an
   element, including its round corners.
-- [Use transitions to make style changes smooth](smooth-style-changes-with-transitions.md) shows how to make other
+- [Lesson 1: Transitions: glide from one look to another](../animations/core/01-transitions.md) shows how to make other
   changes gradual.
 - [States: style elements when they're hovered, pressed or disabled](../core/08-states.md) explains `:hover`, `:focus-visible` and all the
   other states.

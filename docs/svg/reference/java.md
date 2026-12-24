@@ -442,7 +442,7 @@ file's shapes go, and the ones that your Java appended stay.
 [Start it from Java, and hear it end](animation.md#start-it-from-java-and-hear-it-end) has the rest.
 
 For one that your Java describes, `element(shape)` gives you the element that stands for a shape, with
-[animate(...)](../../css/reference/motion/animations-from-java.md) and everything else that elements have.
+[animate(...)](../../css/reference/motion/web-animations-api.md#animate) and everything else that elements have.
 
 ---
 

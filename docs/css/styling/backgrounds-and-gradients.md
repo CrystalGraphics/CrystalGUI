@@ -349,7 +349,7 @@ the text is easy to read. Towards the bottom, it gets more see-through, so playe
 - [Make frosted glass](frosted-glass.md) blurs the game behind your window.
 - [Add borders, round corners and outlines](add-borders-corners-and-outlines.md) shows how to frame an element, or round
   its background.
-- [Use transitions to make style changes smooth](smooth-style-changes-with-transitions.md) has more about making changes
+- [Lesson 1: Transitions: glide from one look to another](../animations/core/01-transitions.md) has more about making changes
   gradual.
 - [Choose colours and sizes](../introduction/04-choose-colours-and-sizes.md#1-mix-your-own-colours) shows how to mix your
   own hex colours.
