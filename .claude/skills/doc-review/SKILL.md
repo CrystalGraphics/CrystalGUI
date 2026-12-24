@@ -92,6 +92,9 @@ most useful thing you can report: it may be a kind of mistake no learning has.
 what people ask about the subject, and three good games, apps or websites that have such a thing. Your own idea of what's useful isn't evidence, and
 neither is the writer's. Look for the opposite mistake too: something that people keep asking for, and no page answers.
 
+**For the design of a core guide, go down article 22's eight steps too.** Say which ones the plan has really done, and which it only claims. Judge the list of file names by itself:
+cover the plan, and say what each page teaches and which one you'd open first.
+
 Then check what you're about to say:
 
 - **Open the code** for anything you think is false, or that silently does nothing.
