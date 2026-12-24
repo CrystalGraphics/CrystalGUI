@@ -73,6 +73,9 @@ The fifth button is there too. It has no picture yet, so you can't see it.
 > **Where do icons like these come from?** [Lucide](https://lucide.dev), [Tabler](https://tabler.io/icons) and [Heroicons](https://heroicons.com) each have hundreds, all drawn
 > in one style. Look for the **licence** before you use one: it's a page that says what you're allowed to do. Those three let you use theirs in anything, even something you sell,
 > as long as you keep a copy of the licence with your code. The five in this mod were made for this lesson, in the way that drawing programs save them.
+>
+> **Look at [CrystalGUI's own icons](../../css/reference/images/icons.md) first.** There are 185, they match each other, and you don't have to download
+> anything: `overlay: icon("crystalgui:actions/save")` is all it takes.
 
 ---
 

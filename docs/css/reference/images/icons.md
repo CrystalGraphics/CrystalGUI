@@ -499,5 +499,6 @@ use the element's `color`.
 
 - [icon()](image-values.md#icon) has every part you can write in its brackets.
 - [Add icons](../../styling/icons.md) is a guide to using icons, and drawing your own.
+- [Learn from real drawings](../../../svg/core/README.md#learn-from-real-drawings) shows how some of these are drawn, and has their files.
 - [overlay](overlays.md#overlay) has the properties for an icon's size and position.
 - [shape()](image-values.md#shape) has 16 simple shapes, such as a tick and arrowheads, that don't need a file.
