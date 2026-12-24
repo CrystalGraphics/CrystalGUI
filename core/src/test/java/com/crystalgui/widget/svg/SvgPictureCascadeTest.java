@@ -1,6 +1,7 @@
 package com.crystalgui.widget.svg;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNotSame;
 import static org.junit.Assert.assertNull;
@@ -63,6 +64,19 @@ public class SvgPictureCascadeTest {
         SvgDocument document = live.frame(100, 100);
         document.setCurrentTime(5f);
         assertEquals(50f, live.frame(100, 100).find("r").svgStyle().x(100f), 0.01f);
+    }
+
+    @Test
+    public void aMovingIconKeepsTheColourItIsDrawnIn() {
+        String moves = "<animate attributeName='opacity' values='1;0' dur='1s'/>";
+        SvgPicture picture = SvgPicture.parse("<svg viewBox='0 0 100 100' stroke='currentColor'>"
+                + "<path id='line' d='M0 0 H9'>" + moves + "</path>"
+                + "<path id='own' d='M0 0 H9' color='red'/><path id='fixed' d='M0 0 H9' stroke='blue'/></svg>");
+        SvgDocument document = picture.live().frame(100, 100);
+        assertTrue(document.find("line").svgStyle().stroke().current());
+        assertFalse(document.find("own").svgStyle().stroke().current());
+        assertFalse(document.find("fixed").svgStyle().stroke().current());
+        assertEquals(0xFFFF0000, document.find("own").svgStyle().stroke().argb());
     }
 
     @Test

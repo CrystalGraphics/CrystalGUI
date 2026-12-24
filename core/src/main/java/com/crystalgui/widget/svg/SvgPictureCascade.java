@@ -36,8 +36,8 @@ final class SvgPictureCascade implements SvgPictureEngine {
     @Nullable
     public Live open(SvgPicture picture) {
         Supplier<Running> open = () -> {
-            SvgDocument styled = picture.styled(CascadeSvgSource.INSTANCE);
-            return styled == null ? null : new Running(new SvgElement(styled), picture.asksSize());
+            SvgDocument styled = picture.styled(CascadeSvgSource.PICTURE);
+            return styled == null ? null : new Running(new SvgElement(styled, CascadeSvgSource.PICTURE), picture.asksSize());
         };
         Running first = open.get();
         return first == null ? null : new PerOwner(open, first);
@@ -92,7 +92,8 @@ final class SvgPictureCascade implements SvgPictureEngine {
             this.sized = sized;
             svg.addClass(ROOT);
             ui.styles().addStylesheet(StyleSheet.DEFAULT);
-            ui.styles().addStylesheet(StyleSheet.parse("." + ROOT + " { width: 100%; height: 100%; }"));
+            ui.styles().addStylesheet(StyleSheet.parse("." + ROOT + " { width: 100%; height: 100%; color: "
+                    + String.format("#%06x", CascadeSvgStyle.AMBIENT & 0xFFFFFF) + "; }"));
             ui.append(svg);
         }
 

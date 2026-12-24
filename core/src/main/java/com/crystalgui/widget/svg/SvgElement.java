@@ -234,9 +234,13 @@ public final class SvgElement extends UIElement implements Measurable, DataProvi
 
     /** Over a document already read, which it takes as its own. */
     SvgElement(SvgDocument document) {
+        this(document, CascadeSvgSource.INSTANCE);
+    }
+
+    SvgElement(SvgDocument document, CascadeSvgSource source) {
         super(NAME);
         this.document = document;
-        document.source(CascadeSvgSource.INSTANCE);
+        document.source(source);
         document.listener(hear);
         selection = new SvgSelection(document);
         camera = new SvgCamera(this, document);
