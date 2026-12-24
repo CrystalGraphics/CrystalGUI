@@ -344,9 +344,8 @@ Read that as *"draw 20, skip 8, draw 4, skip 8, then start again"*:
 - **With [path-length](shapes.md#path-length):** the numbers count against that length instead of the real one, so you can
   ask for exactly 12 dashes.
 - **Where the first dash starts:** a `path` or a `line` starts where you started drawing it. A `rect` starts at its top
-  left, and a `circle` or an `ellipse` at its top, and they go clockwise. **In a web browser, a circle starts at its
-  right instead.** So a ring copied from the web, with a `rotate(-90)` that turns its start to the top, starts at its left
-  here. Take the `rotate` out.
+  left, and a `circle` or an `ellipse` at its right, and they go clockwise. **To start a ring at its top,** turn it back by
+  a quarter, round its own middle: `transform="rotate(-90 60 60)"` for a circle whose middle is at `60 60`.
 - **When it changes,** each length slides to the one in the same place in the new list. From or to `none`, it switches
   halfway.
 
@@ -358,9 +357,9 @@ Read that as *"draw 20, skip 8, draw 4, skip 8, then start again"*:
 
 Slides the dashes along the line, without moving the line.
 
-This ring counts as `100` long, and its dash is `25`, so a quarter of it is green. The red dot is where the ring starts, at its top:
+This ring counts as `100` long, and its dash is `25`, so a quarter of it is green. The red dot is where the ring starts, at its right:
 
-<p><img src="../../../images/svg/reference/fill-and-stroke/dashoffset.webp" alt="Four grey rings with a quarter in green and a red dot at the top. The green part goes from the dot to the right, from the right to the bottom, from the left to the dot, and across the top with the dot in its middle" width="880"></p>
+<p><img src="../../../images/svg/reference/fill-and-stroke/dashoffset.webp" alt="Four grey rings with a quarter in green and a red dot at the right. The green part goes from the dot to the bottom, from the bottom to the left, from the top to the dot, and down the right side with the dot in its middle" width="880"></p>
 
 <details>
 <summary>The SVG and CSS in these pictures</summary>
@@ -369,7 +368,7 @@ This ring counts as `100` long, and its dash is `25`, so a quarter of it is gree
 <svg class="card" viewBox="0 0 120 120">
   <circle fill="none" stroke="#3a404b" stroke-width="10" cx="60" cy="60" r="46"/>
   <circle class="line" fill="none" stroke="#7ee08a" stroke-width="10" cx="60" cy="60" r="46"/>
-  <circle fill="#ff6b5e" cx="60" cy="14" r="4"/>
+  <circle fill="#ff6b5e" cx="106" cy="60" r="4"/>
 </svg>
 ```
 

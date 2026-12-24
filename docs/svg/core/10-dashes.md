@@ -233,7 +233,7 @@ of the rule, and add one above it:
 
 Save it.
 
-**You should see:** one gold line, from the top of the ring to its right side. That's exactly a quarter.
+**You should see:** one gold line, from the right side of the ring down to its bottom. That's exactly a quarter.
 
 **Now guess, then try it:** what would you write for half of the ring? And for all of it?
 
@@ -246,9 +246,44 @@ middle.
 
 ---
 
+### 5. Start it at the top
+
+It's a quarter, but it's an odd place to begin. People expect a ring to start at the top and go round like the hands of a clock.
+
+**A circle's line always starts at its right,** where a clock has its 3, and goes round clockwise. There's no property to change that. But a
+circle looks the same however you turn it. So we can turn the whole circle until its start is at the top, and nobody will know.
+
+**How far is that?** A whole turn is 360 degrees, so think about it first: from the right, back up to the top.
+
+It's a quarter of a turn, which is 90 degrees. Add this rule at the end of `brew.css`:
+
+```css
+.track, .ring {
+    transform-box: fill-box;
+    transform-origin: center;
+    rotate: -90deg;
+}
+```
+
+- **`rotate: -90deg`** is the turn. Without the minus, it would go clockwise, and the line would start at the bottom.
+- **The first two lines** hold the circle by its own middle, as they held your heart when it beat. So it turns on the spot.
+- **`.track, .ring`** is both circles. The dark one is whole, so you can't see it turn. But they belong together, and
+  [a gauge](#make-it-a-gauge) needs both.
+
+**You should see:** the same quarter, from the top of the ring to its right side.
+
+<p><img src="../../../images/svg/core/10-dashes/turned.webp" alt="Two rings with a quarter in gold. In the first, it goes from the right to the bottom. In the second, turned by minus 90 degrees, it goes from the top to the right" width="640"></p>
+
+**If you don't:** if the gold line starts at the bottom, the minus is missing. If both rings have left the potion, look for
+`transform-origin: center`. Without it, they swing round their corner.
+
+You'll need this every time you make a ring, so remember it: **turn it back by 90.**
+
+---
+
 ## Let Java fill it
 
-### 5. Let Java choose the number
+### 6. Let Java choose the number
 
 The button already changes a number in your Java, and your CSS has a number that needs changing. They only have to meet. They can do that in a **CSS variable**: a name that Java puts a value in, and CSS reads it from.
 ([Lesson 6, Change a drawing while it's on the screen](06-change-a-drawing.md#6-make-it-angry) uses one to make a dragon angry.)
@@ -295,7 +330,7 @@ It works! Your Java says how far along the potion is, and never has to know what
 
 ---
 
-### 6. Make it glide
+### 7. Make it glide
 
 Jumping a quarter at a time is a bit sudden. In the Introduction, a `transition` made your potion light up gently, and it works here
 too. Add one more line to `.ring`:
@@ -313,7 +348,7 @@ too. Add one more line to `.ring`:
 ```
 
 Read it as *"when the dashes change, take 0.6 seconds over it, and the same when the colour changes"*. The colour doesn't change
-yet. That's for step 8.
+yet. That's for step 9.
 
 Save it, and press the button again.
 
@@ -326,7 +361,7 @@ the same on both lines.
 
 ---
 
-### 7. Give it round ends
+### 8. Give it round ends
 
 The gold line is cut off flat at both ends. You've fixed that before, on the shine on your bottle, with `stroke-linecap: round`. Add it
 to the rule:
@@ -359,7 +394,7 @@ We only want round ends when there's a line to put them on. For that, CSS has to
 
 ---
 
-### 8. Tell CSS when it's empty, and when it's ready
+### 9. Tell CSS when it's empty, and when it's ready
 
 Your Java can say so with a class, like the ones you've been giving your elements all along. This time, the class comes and goes. Add two
 lines to `show`:
@@ -391,7 +426,7 @@ Now each class can have a rule. Add these at the end of `brew.css`:
 
 - **`.brew-page.empty .ring`** means *the ring, inside a page that has both classes*. There's no space between `.brew-page` and
   `.empty`, because they're on the same element.
-- **`butt`** is the flat end that you had before step 7. With flat ends, a dash that's `0` long is nothing at all.
+- **`butt`** is the flat end that you had before step 8. With flat ends, a dash that's `0` long is nothing at all.
 - **The second rule** makes the ring green when the potion's ready. You've already given `stroke` a transition, so the colour glides
   too.
 
@@ -449,18 +484,18 @@ The dark ring gets the same trick as the gold one: one dash, `75` long. The gold
 is only `75` long. [calc()](../../css/reference/values/units.md#sums-calc-min-max-and-clamp) does a sum inside CSS, and here it makes each number three
 quarters of what it was. At 100% it's `75`, and at 50% it's `37.5`, which is half of the way.
 
-It works, but the gap is at the top left. **So turn both circles round:**
+It works, but the gap is at the top left. **So turn both circles further.** In your `.track, .ring` rule, change the angle:
 
 ```css
 .track, .ring {
     transform-box: fill-box;
     transform-origin: center;
-    rotate: 225deg;
+    rotate: 135deg;
 }
 ```
 
-You used the first two lines to make your heart beat: they put the middle of the turn in the middle of the circle. `225deg` is
-how far to turn. From the top, clockwise, `180` takes the start of the line to the bottom, and `45` more takes it to the bottom left.
+Where does `135` come from? A circle's line starts at its right. From there, clockwise, `90` takes the start to the bottom, and `45` more takes it to the
+bottom left.
 
 <p><img src="../../../images/svg/core/10-dashes/gauge-turn.webp" alt="Two gauges at 50 percent. In the first, the gap is at the top left. In the second, the whole thing is turned, so the gap is at the bottom" width="640"></p>
 
@@ -627,7 +662,7 @@ new part of `transition`, it still gets thicker, but all at once.
 
 ## The finished files
 
-If something isn't working, compare your files with these. They're how everything looks after step 8, without the extras. You can also
+If something isn't working, compare your files with these. They're how everything looks after step 9, without the extras. You can also
 open them all in [the finished mod](../../../examples/svg/core/10-dashes-finished/).
 
 <details>
@@ -666,6 +701,12 @@ open them all in [the finished mod](../../../examples/svg/core/10-dashes-finishe
     path-length: 100;
     stroke-dasharray: var(--brewed) 100px;
     transition: stroke-dasharray 0.6s, stroke 0.6s;
+}
+
+.track, .ring {
+    transform-box: fill-box;
+    transform-origin: center;
+    rotate: -90deg;
 }
 
 .brew-page.empty .ring {
@@ -842,6 +883,7 @@ com.example.wolfquest.WolfQuestPlugin
 ## You can now
 
 - show any part of a line, with one dash and `path-length: 100`
+- start a ring at its top
 - send a number from Java to CSS with `setVariable(...)` and `var()`
 - change how something looks with a class that comes and goes
 - turn a ring into a gauge

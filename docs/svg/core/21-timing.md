@@ -57,6 +57,7 @@ Make the ring longer, and the others wait for it. You only ever say *who comes a
 <p><img src="../../../images/svg/core/21-timing/start.webp" alt="The Tickets window. The words two tickets for the harbour lights, a lot of empty space, and a blue button that says Pay 18.00" width="500"></p>
 
 The ring, the tick and the burst are there too, but you can't see them. The ring and the tick are each one long dash that's been pushed out of sight, with `stroke-dashoffset="100"`. Bring that down to `0`, and the line draws itself.
+A circle's line starts at its right, so the ring's `transform` turns it back by 90 degrees, round its own middle at `120 74`. Now it starts at the top.
 [Lesson 10, Dashes: show how much of a line is done](10-dashes.md) has more about that.
 
 ---
@@ -341,7 +342,7 @@ These are the files you changed. The rest are the same as in the mod you started
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 200">
   <!-- the ring, and the tick in it -->
   <circle cx="120" cy="74" r="50" fill="none" stroke="#37d07f" stroke-width="8" stroke-linecap="round"
-      pathLength="100" stroke-dasharray="100" stroke-dashoffset="100">
+      pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" transform="rotate(-90 120 74)">
     <animate id="ring" attributeName="stroke-dashoffset" values="100;0" dur="0.6s" begin="indefinite" restart="never" fill="freeze"/>
   </circle>
   <path d="M97 76 L113 92 L145 58" fill="none" stroke="#37d07f" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"

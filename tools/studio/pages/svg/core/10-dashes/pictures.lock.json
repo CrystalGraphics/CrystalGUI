@@ -1,46 +1,46 @@
 {
  "amounts": {
   "inputs": "f76786c80c9182c7",
-  "file": "dfe01def67babd4d"
+  "file": "79ef8048f4669780"
  },
  "answer": {
-  "inputs": "5d9cd69c131f86cf",
-  "file": "a6107197654e21dd",
+  "inputs": "8a8c2a88e5a0dd2b",
+  "file": "3fc21d34574ff603",
   "cursor": "40b74ba2c589d5ac"
  },
  "brew": {
-  "inputs": "ef3ae248999f1913",
-  "file": "6f01f19d52ab21fd",
+  "inputs": "4064541cc044479a",
+  "file": "3a5e7d8ea7b577bd",
   "cursor": "40b74ba2c589d5ac"
  },
  "dashes": {
   "inputs": "3b87ac8cbbad4a24",
-  "file": "037164e44df8464a"
+  "file": "57136abc712f44f9"
  },
  "empties": {
-  "inputs": "5e0267be0a07f53b",
-  "file": "05851138558dbc57"
+  "inputs": "a62cd5aa9c04414b",
+  "file": "679317c8234248e3"
  },
  "ends": {
-  "inputs": "4fe9d995c89cc45f",
-  "file": "b209f9c4149d2233"
+  "inputs": "f869ecd6f4d4dd9c",
+  "file": "e37f3eaf4cf29427"
  },
  "gauge": {
-  "inputs": "ccd32665e1048b78",
-  "file": "37fd7dbf75004fef",
+  "inputs": "291581816b9a5b50",
+  "file": "362f850f684eb6cd",
   "cursor": "40b74ba2c589d5ac"
  },
  "gauge-turn": {
-  "inputs": "714c869c8492e2e6",
-  "file": "f4e78d952a18f7c9"
+  "inputs": "112ea068714ce4cb",
+  "file": "bdd59098ae4dc205"
  },
  "glides": {
-  "inputs": "c743020a52bdb7ea",
-  "file": "a00a197329bb9c4d",
+  "inputs": "d4b299f8d9352648",
+  "file": "b00be7f3c6fb7804",
   "cursor": "40b74ba2c589d5ac"
  },
  "glow": {
-  "inputs": "7b93622aba79f927",
+  "inputs": "bdfdcaa7b5ed0c44",
   "file": "37a152aff0e47486"
  },
  "gold": {
@@ -48,12 +48,12 @@
   "file": "43a2fbd28e1d397a"
  },
  "jumps": {
-  "inputs": "57d7f42e72a033e4",
-  "file": "e84143233536f838",
+  "inputs": "586719f804a01577",
+  "file": "3eb4b3595192fdbb",
   "cursor": "40b74ba2c589d5ac"
  },
  "one-dash": {
-  "inputs": "cc7e649e0c665a2f",
+  "inputs": "f98ea2c69b6d601f",
   "file": "cf56a44474c1068a"
  },
  "ring-map": {
@@ -62,18 +62,22 @@
  },
  "start": {
   "inputs": "428b2c4bfa87dedd",
-  "file": "0a0b316065f7e8d6"
+  "file": "00b496246ca208ac"
  },
  "states": {
-  "inputs": "d1b19da6dbdd2d79",
+  "inputs": "1a668ee439b7f9d5",
   "file": "91999026404ab675"
  },
  "track": {
   "inputs": "b6f2b4886355f07e",
   "file": "6d60729894d20484"
  },
+ "turned": {
+  "inputs": "d829f67a6c1a51c2",
+  "file": "8881b9ac36e8bedf"
+ },
  "uses": {
-  "inputs": "c7bc17c68d979d45",
+  "inputs": "56d1fa1533a63013",
   "file": "0147bce9ddabb803"
  },
  "walks": {
