@@ -71,7 +71,7 @@ public abstract class AnimationEffect {
 
     /** Its whole length in milliseconds, delays included, as the web's end time: never below 0. */
     double endTime() {
-        double active = iterationDuration() * timing.iterations();
+        double active = EffectTiming.active(iterationDuration(), timing.iterations());
         if (Double.isNaN(active)) active = 0;
         return Math.max(0, timing.delay() + active + timing.endDelay());
     }
@@ -83,7 +83,7 @@ public abstract class AnimationEffect {
 
     public Computed computedTiming() {
         double duration = iterationDuration();
-        double active = duration * timing.iterations();
+        double active = EffectTiming.active(duration, timing.iterations());
         Double local = localTime == null || localTime.getAsLong() == AnimationEngine.UNRESOLVED ? null
                 : localTime.getAsLong() / 1e6;
         Double progress = null, iteration = null;

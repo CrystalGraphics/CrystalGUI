@@ -11,6 +11,7 @@ import com.crystalgraphics.platform.input.CgKeyCodes;
 import com.crystalgraphics.platform.input.CgSystemInput;
 import com.crystalgraphics.platform.io.CgAtomicFile;
 import com.crystalgraphics.platform.service.CgScreens;
+import com.crystalgraphics.render.CgFrameClock;
 import com.crystalgraphics.render.precache.CgPipelinePrecache;
 import com.crystalgraphics.serialization.format.CgJsonOps;
 import com.crystalgraphics.variable.CgVar;
@@ -823,6 +824,11 @@ public final class StudioPlayer {
             want[0] = theme != null ? theme : StudioElements.applications().kindOf(card.application).theme();
             if (!Objects.equals(context.theme(), want[0])) context.setTheme(want[0]);
             from[0] = card.elements.document() instanceof AppDocument document ? document.presentedFrames() : 0;
+            // A drag's speed on the studio's time, as what it moves
+            card.elements.document().ask(() -> {
+                card.elements.document().document().input().useClock(() -> (long) (CgFrameClock.seconds() * 1000));
+                return true;
+            });
             return true;
         });
         card.steps.until("the theme is drawn", () -> card.elements.document() instanceof AppDocument document

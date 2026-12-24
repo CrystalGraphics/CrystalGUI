@@ -223,4 +223,28 @@ public class GroupEffectTest {
         frame(150);
         assertEquals("forwards again", 0.5f, opacity(a), 0.01f);
     }
+
+    /** A page that plays its scene from its constructor, before it is on the screen. */
+    @Test
+    public void aSceneOnElementsNotYetInTheDocumentPlaysOnceTheyAre() {
+        UIElement page = new UIElement(), title = new UIElement(), stat = new UIElement();
+        page.append(title, stat);
+        EffectTiming half = EffectTiming.of(500).fill(EffectTiming.Fill.BOTH);
+        Animation scene = new Animation(new SequenceEffect(List.of(fade(title, half),
+                new GroupEffect(List.of(fade(stat, half)), EffectTiming.auto().fill(EffectTiming.Fill.BOTH))),
+                EffectTiming.auto().fill(EffectTiming.Fill.BOTH)));
+        scene.play();
+        document.append(page);
+        frame(0);
+        frame(0);
+        frame(250);
+        assertEquals(0.5f, opacity(title), 0.05f);
+        assertEquals("before its turn, at its first keyframe", 0f, opacity(stat), 0f);
+        frame(500);
+        assertEquals(0.5f, opacity(stat), 0.05f);
+        frame(500);
+        frame(0);
+        assertEquals(Animation.PlayState.FINISHED, scene.playState());
+        assertFalse(scene.pending());
+    }
 }

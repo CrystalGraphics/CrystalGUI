@@ -630,10 +630,10 @@ public final class AnimationEngine {
     /** As {@link #endNanos(Running)}, from its spec alone. */
     static long endNanos(AnimationSpec spec) {
         if (spec.timeline().kind() != AnimationTimeline.Kind.AUTO || spec.trigger() != null
-                || Double.isInfinite(spec.iterations())) {
+                || spec.duration() > 0 && Double.isInfinite(spec.iterations())) {
             return Long.MAX_VALUE;
         }
-        return spec.delay() + (long) (spec.duration() * spec.iterations()) + spec.delayEnd();
+        return spec.delay() + (long) EffectTiming.active(spec.duration(), spec.iterations()) + spec.delayEnd();
     }
 
     void cancel(Styleable element, Running one) {
@@ -1857,7 +1857,7 @@ public final class AnimationEngine {
         long elapsed = cur(one, now) - spec.delay();
         if (elapsed < 0) return -1;
         // Past its end it stays there
-        return Math.min(elapsed, spec.duration() * spec.iterations() + spec.delayEnd());
+        return Math.min(elapsed, EffectTiming.active(spec.duration(), spec.iterations()) + spec.delayEnd());
     }
 
     /** Whether everything shown is still on the element: a transition may have taken a slot. */
@@ -1904,7 +1904,7 @@ public final class AnimationEngine {
         }
         if (position >= iterations) {
             // The end event, and the animation being over, wait out `animation-delay-end`
-            if (!one.ended && elapsed >= spec.duration() * iterations + spec.delayEnd()) {
+            if (!one.ended && elapsed >= EffectTiming.active(spec.duration(), iterations) + spec.delayEnd()) {
                 one.ended = true;
                 element.animationEvent(spec.name(), AnimationPhase.END);
             }
@@ -1950,8 +1950,8 @@ public final class AnimationEngine {
     /** Moves a triggered animation to {@code now} and acts on its trigger: the nanoseconds it is in. */
     private static long triggered(Styleable element, Running one, long now) {
         AnimationSpec spec = one.spec;
-        long total = Double.isInfinite(spec.iterations()) ? Long.MAX_VALUE
-                : spec.delay() + (long) (spec.duration() * spec.iterations()) + spec.delayEnd();
+        double active = EffectTiming.active(spec.duration(), spec.iterations());
+        long total = Double.isInfinite(active) ? Long.MAX_VALUE : spec.delay() + (long) active + spec.delayEnd();
         if (one.direction != 0 && !spec.paused()) {
             one.held = Math.max(0, Math.min(total, one.held + (now - one.moved) * one.direction));
             if (one.direction > 0 && one.held >= total || one.direction < 0 && one.held <= 0) one.direction = 0;
