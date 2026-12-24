@@ -393,6 +393,7 @@ public class SvgElementTest extends UiDocumentTestBase {
                 + "<animate attributeName='viewBox' values='0 0 100 100;0 0 50 50' dur='2s' fill='freeze'/>"
                 + "<polygon id='p' points='0,0 10,0 10,10'><animate attributeName='points' to='0,0 30,0 30,30' dur='2s' fill='freeze'/></polygon>"
                 + "<rect id='r' class='a'><set attributeName='class' to='b c' begin='1s'/></rect>"
+                + "<line id='l' x1='5' y1='20' x2='5' y2='14'><animate attributeName='y2' values='14;6' dur='2s' fill='freeze'/></line>"
                 + "<circle id='c' display='none'><set attributeName='display' to='inline' begin='1s'/></circle></svg>");
         document.styles().addStylesheet(StyleSheet.DEFAULT);
         document.append(svg);
@@ -402,6 +403,8 @@ public class SvgElementTest extends UiDocumentTestBase {
         assertEquals(50f, svg.svgDocument().viewBox()[2], 0.01f);
         assertEquals(30f, ((SvgShape) svg.find("p")).pointList()[2], 0.01f);
         assertEquals("[b, c]", svg.find("r").classes().toString());
+        assertEquals(6f, ((SvgShape) svg.find("l")).y2(), 0.01f);
+        assertEquals(20f, ((SvgShape) svg.find("l")).y1(), 0.01f);
         assertTrue(!svg.find("c").svgStyle().hidden());
     }
 

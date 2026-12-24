@@ -10,14 +10,19 @@ import com.crystalgraphics.svg.style.SvgStyleSource;
 /** The SVG engine's styles from CrystalGUI's cascade: each node's twin element, read as it is styled. */
 final class CascadeSvgSource implements SvgStyleSource {
 
-    static final CascadeSvgSource INSTANCE = new CascadeSvgSource();
+    static final CascadeSvgSource INSTANCE = new CascadeSvgSource(false);
+    /** For a file drawn as a picture, whose {@code currentcolor} is the brush's colour: {@link CascadeSvgStyle#AMBIENT}. */
+    static final CascadeSvgSource PICTURE = new CascadeSvgSource(true);
 
-    private CascadeSvgSource() {
+    private final boolean picture;
+
+    private CascadeSvgSource(boolean picture) {
+        this.picture = picture;
     }
 
     @Override
     public SvgStyle styleOf(SvgNode node) {
-        return new CascadeSvgStyle(node);
+        return new CascadeSvgStyle(node, picture);
     }
 
     @Override

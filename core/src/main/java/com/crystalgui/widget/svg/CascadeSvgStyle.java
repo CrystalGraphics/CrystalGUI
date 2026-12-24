@@ -68,13 +68,22 @@ final class CascadeSvgStyle implements SvgStyle {
     @Nullable
     private final UIElement copied;
 
-    CascadeSvgStyle(SvgNode node) {
-        this(node, null);
+    /**
+     * The {@code color} a picture's root starts with. A paint that comes to it was {@code currentcolor}, with no colour set
+     * in the file, so it is whatever colour the picture is drawn in. Black, near enough, for what cannot follow that.
+     */
+    static final int AMBIENT = 0xFF000001;
+
+    private final boolean picture;
+
+    CascadeSvgStyle(SvgNode node, boolean picture) {
+        this(node, null, picture);
     }
 
-    private CascadeSvgStyle(SvgNode node, @Nullable UIElement copied) {
+    private CascadeSvgStyle(SvgNode node, @Nullable UIElement copied, boolean picture) {
         this.node = node;
         this.copied = copied;
+        this.picture = picture;
     }
 
     @Override
@@ -83,7 +92,7 @@ final class CascadeSvgStyle implements SvgStyle {
         if (!(element() instanceof SvgTwin use) || use.drawn == null) return null;
         SvgTwin copy = use.drawn.get(inside);
         if (copy == null) return null;
-        if (copy.copyStyle == null) copy.copyStyle = new CascadeSvgStyle(inside, copy);
+        if (copy.copyStyle == null) copy.copyStyle = new CascadeSvgStyle(inside, copy, picture);
         return copy.copyStyle;
     }
 
@@ -264,14 +273,19 @@ final class CascadeSvgStyle implements SvgStyle {
         // fill: url(#x) leaves fill-color at its initial value, the text's colour, which is no fallback: a name nothing has
         // paints nothing, as in a browser
         boolean none = server != null && style.get(StylePropertyRegistry.FILL_COLOR).isCurrentColor();
-        return new Paint(none ? 0 : style.argb(StylePropertyRegistry.FILL_COLOR), server);
+        return paint(none ? 0 : style.argb(StylePropertyRegistry.FILL_COLOR), server);
     }
 
     @Override
     public Paint stroke() {
         ComputedStyle style = cs();
         int argb = style.get(StylePropertyRegistry.STROKE_COLOR).colors().get(0).resolve(style.get(StylePropertyRegistry.COLOR));
-        return new Paint(argb, server(style.get(StylePropertyRegistry.STROKE_IMAGE)));
+        return paint(argb, server(style.get(StylePropertyRegistry.STROKE_IMAGE)));
+    }
+
+    /** A child has its parent's {@code currentcolor} as a colour already, so the colour is what tells. */
+    private Paint paint(int argb, @Nullable String server) {
+        return new Paint(argb, server, picture && argb == AMBIENT);
     }
 
     /** The id a {@code url(#id)} picture names, or null for any other picture. */
