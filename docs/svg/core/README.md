@@ -130,6 +130,8 @@ Each lesson has a small mod of its own that you copy, and leaves nothing behind 
 
 **If you'd rather be told: 1, 2, 3, 6 and 7.** With those five, you can use anybody's icon, show your own numbers, and have people click on it. Come back for the others when you catch yourself thinking one of the lines above.
 
+**Need a set of icons, and not an idea?** [The five guides](../README.md#draw-something-you-need-today) draw 25 of them, from a pause button to a treasure chest.
+
 Want to try something of your own? [The drawing board](00-get-the-drawing-board.md) is an empty window with one drawing in it, for playing with any of these ideas.
 
 ---

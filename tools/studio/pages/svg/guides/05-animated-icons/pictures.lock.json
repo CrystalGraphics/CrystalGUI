@@ -1,0 +1,35 @@
+{
+ "bell": {
+  "inputs": "45aa0b68e28f9aae",
+  "file": "87af9b1827823fac"
+ },
+ "copy": {
+  "inputs": "b200f731f136e516",
+  "file": "a56cd95742811464"
+ },
+ "copy-times": {
+  "inputs": "f7035fff01aedb1b",
+  "file": "cd3240bc7a4771ac"
+ },
+ "download": {
+  "inputs": "30741d06274cf4e8",
+  "file": "a63e52c3419342a8"
+ },
+ "live": {
+  "inputs": "5b3f5cc218f3d070",
+  "file": "c8d9c41854f7448a"
+ },
+ "more": {
+  "inputs": "d630c40a8aca201f",
+  "file": "b695798af3d379d9"
+ },
+ "playing": {
+  "inputs": "b4efe52fd4fa5340",
+  "file": "af24d70421ab9f50"
+ },
+ "used": {
+  "inputs": "ad01743dcd0934f1",
+  "file": "984906b366ff000e",
+  "cursor": "40b74ba2c589d5ac"
+ }
+}

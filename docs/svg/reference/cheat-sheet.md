@@ -232,7 +232,7 @@ Some names are written differently in a stylesheet:
 | `pathLength="100"` | `path-length: 100;` |
 | `<linearGradient>`, `<clipPath>` and every other element with capitals | `lineargradient`, `clippath`: all in lowercase |
 | `<text>`, `<tspan>` and `<image>` | `svg\|text`, `svg\|tspan` and `svg\|image` |
-| `r="40"` | `r: 40px;`. A length in CSS needs its unit |
+| `r="40"` | `r: 40px;`. A length in CSS needs its unit. Only a stroke's width, dashes and offset can leave it out |
 | `transform="rotate(20)"` | `rotate: 20deg;`. An angle in CSS needs `deg` |
 | `fill="url(#brew) gold"`, with a second colour in case `brew` is missing | `fill: url(#brew), gold;`, with a comma |
 

@@ -81,7 +81,8 @@ icon is a picture, so your rules do nothing to the shapes in it. Put that drawin
 [in the file itself](files.md#use-css-and-animations-in-a-file) instead.
 
 - **In your stylesheet, a number needs its unit:** <!-- wrong --> `r: 45px`, not `r: 45`. In an SVG, that `px` is one unit
-  of the grid, not one pixel on the screen. In an attribute, you can leave it out.
+  of the grid, not one pixel on the screen. In an attribute, you can leave it out. In CSS, only [stroke-width](fill-and-stroke.md#how-thick-the-line-is),
+  [stroke-dasharray](fill-and-stroke.md#stroke-dasharray) and [stroke-dashoffset](fill-and-stroke.md#stroke-dashoffset) let you.
 - **These are only attributes, so CSS can't change them:** a `line`'s `x1`, `y1`, `x2` and `y2`, and the `points` of a
   `polyline` or `polygon`. If you want to change a line's shape in CSS, draw it as a [path](#d) instead.
 

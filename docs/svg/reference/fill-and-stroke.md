@@ -160,6 +160,7 @@ write [paint-order: stroke](../../css/reference/text/effects.md#paint-order), as
 the fill on top, so only the outer half shows.
 
 - **Without a `stroke-width`, a line is `1px` thick.** `0` draws no line.
+- **You can leave out `px` here:** `stroke-width: 8` means the same as `8px`.
 - **A percentage** is part of the `viewBox`, worked out the same way as [r](shapes.md#r).
 
 ---
@@ -391,6 +392,8 @@ This ring counts as `100` long, and its dash is `25`, so a quarter of it is gree
 | `0` | starts the first dash where the line starts | `stroke-dashoffset: 0` |
 | A percentage | is part of the `viewBox`, worked out the same way as [r](shapes.md#r) | `stroke-dashoffset: 10%` |
 | `calc()` | works out a length, such as from a variable that Java sets | `stroke-dashoffset: calc(100px - 40px)` |
+
+**You can leave out `px` here:** `-25` means the same as `-25px`. In a `calc()`, leave it out of every number or none of them.
 
 **How it combines:** it needs a [stroke-dasharray](#stroke-dasharray). Without dashes, nothing changes.
 [path-length](shapes.md#path-length) changes what its numbers count against, too.

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <defs>
+    <path id="key" d="M60 52 V108 M60 88 H78 M60 104 H74 M60 12 A20 20 0 1 0 60 52 A20 20 0 1 0 60 12"/>
+  </defs>
+  <g transform="rotate(45 60 60)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <use href="#key" stroke="#8f5215" stroke-width="13" x="4"/>
+    <use href="#key" stroke="#ffc93c" stroke-width="13"/>
+    <use href="#key" stroke="#fff0b3" stroke-width="3" x="-3"/>
+  </g>
+</svg>

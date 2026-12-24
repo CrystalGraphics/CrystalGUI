@@ -1,0 +1,47 @@
+{
+ "changes": {
+  "inputs": "4d053561ead3cebd",
+  "file": "f3cb5e226065db13"
+ },
+ "copy": {
+  "inputs": "0564ba7c54774406",
+  "file": "002286fee0d707bd"
+ },
+ "delete": {
+  "inputs": "2f85bcd112231bd9",
+  "file": "a5a611a5bfdfcaad"
+ },
+ "five": {
+  "inputs": "0e903f78a4e282ff",
+  "file": "5b32c407028cd055"
+ },
+ "half": {
+  "inputs": "c7785a0879ab70bf",
+  "file": "ee38b2ff5f8ea7eb"
+ },
+ "more": {
+  "inputs": "3813b6cd80c82dbd",
+  "file": "fc0e7a8755d5bf35"
+ },
+ "pause": {
+  "inputs": "2914c382ab310f84",
+  "file": "d2465f1aab1b4bcb"
+ },
+ "play": {
+  "inputs": "8366af4bf93fb3e3",
+  "file": "83ac15cde38cf992"
+ },
+ "search": {
+  "inputs": "5c3f6fd972b8e9fe",
+  "file": "8387e4e8e9cdd3cc"
+ },
+ "start": {
+  "inputs": "91a52e9c29fcafa6",
+  "file": "f6f81e079581132f"
+ },
+ "used": {
+  "inputs": "23d4a4c2de8d766b",
+  "file": "23a61d166f3a856e",
+  "cursor": "40b74ba2c589d5ac"
+ }
+}

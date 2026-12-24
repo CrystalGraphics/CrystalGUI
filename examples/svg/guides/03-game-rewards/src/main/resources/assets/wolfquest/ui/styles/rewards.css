@@ -1,0 +1,72 @@
+/* Daily Rewards */
+
+.page {
+    width: 100%;
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+    gap: 22px;
+    background: radial-gradient(ellipse at 50% 0%, #2a3350, #0d1019 75%);
+    color: #eef1f8;
+}
+
+.title {
+    font-size: 24px;
+}
+
+.row {
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+}
+
+.day {
+    width: 152px;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 0;
+    border-bottom: 3px solid transparent;
+    background: rgba(255, 255, 255, 0.06);
+    transition: background 0.2s;
+}
+
+.picture {
+    width: 112px;
+    height: 112px;
+}
+
+.number {
+    color: #98a3bf;
+    font-size: 15px;
+}
+
+.what {
+    font-size: 17px;
+}
+
+.today {
+    border-bottom: 3px solid white;
+    background: rgba(255, 255, 255, 0.16);
+}
+
+.claimed .picture {
+    filter: grayscale(1);
+    opacity: 0.35;
+}
+
+.claim {
+    width: 200px;
+    padding: 12px 0;
+    border: none;
+    border-radius: 3px;
+    background: white;
+    color: #0d1019;
+}
+
+.claim:hover {
+    background: #d6def2;
+}
+
+.claim:disabled {
+    opacity: 0.3;
+}
