@@ -257,6 +257,8 @@ public final class WebCompat {
 
     /** Whether a {@code contain} value contains paint: {@code paint}, {@code strict} or {@code content}. */
     public static boolean containsPaint(String contain) {
+        // Asked of every box on every compose
+        if (contain.equals("none")) return false;
         for (String word : contain.trim().split("\\s+")) {
             if (word.equals("paint") || word.equals("strict") || word.equals("content")) return true;
         }

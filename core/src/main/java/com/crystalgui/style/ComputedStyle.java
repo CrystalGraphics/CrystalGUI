@@ -158,7 +158,7 @@ public final class ComputedStyle {
      * answer saves a repaint.
      */
     public static boolean sameExcept(ComputedStyle a, ComputedStyle b, StyleProperty<?>[] except) {
-        if (a.effectiveZoom != b.effectiveZoom || !Arrays.equals(a.inherited, b.inherited)) return false;
+        if (a.effectiveZoom != b.effectiveZoom) return false;
         int skippedA = 0, skippedB = 0;
         for (StyleProperty<?> each : except) {
             if (a.values.containsKey(each)) skippedA++;

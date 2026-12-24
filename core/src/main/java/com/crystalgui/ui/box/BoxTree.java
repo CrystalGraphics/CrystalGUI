@@ -14,6 +14,7 @@ import com.crystalgui.core.trace.UiTrace;
 import com.crystalgui.render.CgUiPaintContext;
 import com.crystalgui.style.ComputedStyle;
 import com.crystalgui.style.animation.CompositorAnimation;
+import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.visual.WebkitAxisProperties;
 import com.crystalgui.style.property.layout.LayoutProperties;
@@ -954,6 +955,18 @@ public final class BoxTree {
     }
 
     /**
+     * What a box can change with no layout: Blink's paint and compositing style differences, for the properties that move
+     * on every frame of an animation or a hover. A property is only added once nothing under {@code ui.box}, and no
+     * {@code Measurable}, reads it for a size or a place.
+     */
+    private static final StyleProperty<?>[] DRAWN_ONLY = {
+            StylePropertyRegistry.OPACITY, StylePropertyRegistry.TRANSFORM, StylePropertyRegistry.TRANSLATE,
+            StylePropertyRegistry.ROTATE, StylePropertyRegistry.SCALE, StylePropertyRegistry.COLOR,
+            StylePropertyRegistry.BACKGROUND_COLOR, StylePropertyRegistry.BORDER_TOP_COLOR,
+            StylePropertyRegistry.BORDER_RIGHT_COLOR, StylePropertyRegistry.BORDER_BOTTOM_COLOR,
+            StylePropertyRegistry.BORDER_LEFT_COLOR, StylePropertyRegistry.OUTLINE_COLOR};
+
+    /**
      * Brings {@code box}'s applied style up to its computed one, then its children's. {@code changedOnly} stops at
      * a box whose style did not move: its children's answers are keyed on its, so they hold too unless they
      * dropped themselves, and then they are in the dropped set on their own.
@@ -964,7 +977,16 @@ public final class BoxTree {
         // BoxStyle.apply(.., hosted). Promoting a node changes no style of its own, so comparing the
         // computed style alone would leave a freshly promoted popup in flow.
         boolean hosted = box.hostOverride != null;
-        if (computed != box.appliedStyle || hosted != box.appliedHosted) {
+        if (computed != box.appliedStyle && hosted == box.appliedHosted && box.appliedStyle != null
+                && ComputedStyle.sameExcept(box.appliedStyle, computed, DRAWN_ONLY)) {
+            // Nothing layout reads moved, so what it wrote and its pins stand
+            box.appliedStyle = computed;
+            // A transform makes a box the one its fixed descendants are laid out in
+            if (!fixed.isEmpty() && box.containsFixed() != box.containedFixed) fixedStale = true;
+            restyledBoxes++;
+            transformsChanged(box);
+            box.reclassify();
+        } else if (computed != box.appliedStyle || hosted != box.appliedHosted) {
             box.appliedHosted = hosted;
             BoxStyle.apply(box.bridge, computed, hosted, box.mirrorRoot);
             if (box.zoom != computed.effectiveZoom()) {

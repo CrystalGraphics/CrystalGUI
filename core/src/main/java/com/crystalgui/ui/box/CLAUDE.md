@@ -69,6 +69,12 @@ drawn by the container, so an item's text paints nothing itself (`Box.isInline`)
 **A `@position-try` rule takes only what `AnchorLayout` can apply** (`position-area`, margins). Anything that changes a
 size would need a layout inside the placement.
 
+### A restyle lays out unless only `DRAWN_ONLY` moved
+
+`BoxTree.refreshStyles` marks a restyled box for layout, unless the two styles differ only in `DRAWN_ONLY` (opacity, the
+transforms, the colours): then it recomposes and nothing is laid out. **Reading one of those for a size or a place, here or in a
+`Measurable`, takes it off that list.** `DrawnOnlyRestyleTest`.
+
 ### The engine writes nothing into the cascade
 
 `BoxStyle` READS `ComputedStyle`. Where the old engine pushed geometry back at `IMPORTANT` origin — 117
