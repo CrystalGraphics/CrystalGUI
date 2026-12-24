@@ -432,5 +432,5 @@ use it in your mod. Then open the file in a text editor, and check these:
 - [Use images and Minecraft's sprites](images-and-sprites.md) shows how to use pictures instead, such as Minecraft's
   own.
 - [States: style elements when they're hovered, pressed or disabled](../core/08-states.md) has more states that can change an icon.
-- [Use transitions to make style changes smooth](smooth-style-changes-with-transitions.md) shows how to make other
+- [Lesson 1: Transitions: glide from one look to another](../animations/core/01-transitions.md) shows how to make other
   changes smooth.

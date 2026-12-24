@@ -13,6 +13,8 @@ An animation changes how an element looks over time, on its own: a loading icon 
 pulses, a warning that fades in and out. A [transition](transitions.md) is different. It only runs when a style changes,
 such as when players point at a button.
 
+**To learn it step by step,** open [Animations: everything that moves](../../animations/README.md). **To steer one from Java,** it's the [Web Animations API](web-animations-api.md).
+
 Six cards with six animations, started by pointing at the strip:
 
 <p><img src="../../../../images/css/reference/motion/animations/overview.webp" alt="A clip of six cards: one grows and shrinks, one spins, one hops up and down, one changes colour, one fades out and back, and one shakes from side to side" width="640"></p>
@@ -372,10 +374,13 @@ Write the parts in any order, with spaces between them.
 
 - **A part you leave out goes back to its default,** so `animation: spin 1s` after `animation-delay: 2s` has no delay.
 - **Commas make several animations at once.** If two of them change the same property, the later one in the list wins.
+- **It starts when the element appears,** and again each time it's shown after `display: none`, or put back in the window. Hiding the element, or
+  anything it's inside, ends the animation there. One whose keyframes move `display` themselves still plays to its end.
 
 **Default:** each part's own · **Inherited:** no · **Animates:** no
 
-**Used in:** no guides at the moment
+**Used in:** [Lesson 5: Keyframes: draw a movement that plays by itself](../../animations/core/05-keyframes.md) and
+[Lesson 6: Timing: decide when an animation starts, stops and what it leaves](../../animations/core/06-timing.md)
 
 ---
 
@@ -434,7 +439,7 @@ The pictures here have this CSS, as well as the CSS in their labels:
 
 **Default:** `none` · **Inherited:** no · **Animates:** no
 
-**Used in:** no guides at the moment
+**Used in:** [Lesson 5: Keyframes: draw a movement that plays by itself](../../animations/core/05-keyframes.md)
 
 ---
 
@@ -490,7 +495,7 @@ a `1s` animation runs for three seconds. An animation that follows a
 
 **Default:** `0s` · **Inherited:** no · **Animates:** no
 
-**Used in:** no guides at the moment
+**Used in:** [Lesson 5: Keyframes: draw a movement that plays by itself](../../animations/core/05-keyframes.md)
 
 ---
 
@@ -559,7 +564,8 @@ on an animation with only a start and an end.
 
 **Default:** `ease` · **Inherited:** no · **Animates:** no
 
-**Used in:** no guides at the moment
+**Used in:** [Lesson 3: Easing and springs: decide how a movement feels](../../animations/core/03-easing-and-springs.md) and
+[Lesson 5: Keyframes: draw a movement that plays by itself](../../animations/core/05-keyframes.md)
 
 ---
 
@@ -615,7 +621,7 @@ The pictures here have this CSS, as well as the CSS in their labels:
 
 **Default:** `0s` · **Inherited:** no · **Animates:** no
 
-**Used in:** no guides at the moment
+**Used in:** [Lesson 6: Timing: decide when an animation starts, stops and what it leaves](../../animations/core/06-timing.md)
 
 ### Start each one a little after the last
 
@@ -779,7 +785,8 @@ like.
 
 **Default:** `1` · **Inherited:** no · **Animates:** no
 
-**Used in:** no guides at the moment
+**Used in:** [Lesson 5: Keyframes: draw a movement that plays by itself](../../animations/core/05-keyframes.md) and
+[Lesson 6: Timing: decide when an animation starts, stops and what it leaves](../../animations/core/06-timing.md)
 
 ---
 
@@ -836,7 +843,7 @@ more to show, since one play only goes one way.
 
 **Default:** `normal` · **Inherited:** no · **Animates:** no
 
-**Used in:** no guides at the moment
+**Used in:** [Lesson 5: Keyframes: draw a movement that plays by itself](../../animations/core/05-keyframes.md)
 
 ---
 
@@ -898,7 +905,7 @@ animation ends, so not with `infinite`.
 
 **Default:** `none` · **Inherited:** no · **Animates:** no
 
-**Used in:** no guides at the moment
+**Used in:** [Lesson 6: Timing: decide when an animation starts, stops and what it leaves](../../animations/core/06-timing.md)
 
 ---
 
@@ -946,7 +953,8 @@ when the name comes back.
 
 **Default:** `running` · **Inherited:** no · **Animates:** no
 
-**Used in:** no guides at the moment
+**Used in:** [Lesson 6: Timing: decide when an animation starts, stops and what it leaves](../../animations/core/06-timing.md) and
+[Lesson 10: Control animations from Java: pause, rewind and hear the end](../../animations/core/10-control-animations.md)
 
 ---
 
@@ -1047,7 +1055,7 @@ add to the first.
 
 **Default:** `replace` · **Inherited:** no · **Animates:** no
 
-**Used in:** no guides at the moment
+**Used in:** [Lesson 11: Make animations in Java: animate(), for when only Java knows where](../../animations/core/11-make-animations.md)
 
 ---
 
@@ -1096,7 +1104,7 @@ scrolling decides how far it has got.
 
 **Default:** `auto` · **Inherited:** no · **Animates:** no
 
-**Used in:** no guides at the moment
+**Used in:** [Lesson 8: Scroll animations: move things as people read](../../animations/core/08-scroll-animations.md)
 
 ---
 
@@ -1140,7 +1148,7 @@ Each quest has finished fading in by the time all of it is on screen.
 
 **Default:** `normal` · **Inherited:** no · **Animates:** no
 
-**Used in:** no guides at the moment
+**Used in:** [Lesson 8: Scroll animations: move things as people read](../../animations/core/08-scroll-animations.md)
 
 ---
 
@@ -1183,7 +1191,7 @@ this element or on one around it.
 
 **Default:** `none` · **Inherited:** no · **Animates:** no
 
-**Used in:** no guides at the moment
+**Used in:** [Lesson 8: Scroll animations: move things as people read](../../animations/core/08-scroll-animations.md)
 
 ---
 
@@ -1233,7 +1241,7 @@ note.removeSelf();          // now, or whenever it should go
 }
 ```
 
-<p><img src="../../../../images/css/reference/motion/animations/leaving.webp" alt="A clip of three buttons with players' names. The pointer presses Mia, and that button drops and fades away while the other two stay still. Once it has gone, the other two move together to close the gap" width="520"></p>
+<p><img src="../../../../images/css/reference/motion/animations/leaving.webp" alt="A clip of three buttons with the names Leo, Mia and Noah. The pointer presses Mia, and that button drops and fades away while the other two stay still. Once it has gone, the other two move together to close the gap. Then Noah leaves the same way" width="520"></p>
 
 `forwards` holds the end of `leave` until the element is gone. Without it, the element could show for a frame as it was before.
 
@@ -1243,6 +1251,8 @@ animation that your Java [started](web-animations-api.md#animate) before the rem
 - **Players can't use an element that's leaving.** It ignores the mouse and the keyboard.
 - **It waits for every animation and transition on it and inside it.** One that repeats for ever doesn't hold it. If there's nothing to wait for, it
   leaves a frame or two later.
+- **A long one inside it holds it too,** such as a line that runs down for seven seconds. Stop that one as the element leaves:
+  `.note:state(exiting) .line { animation: none; }`.
 - **It still takes up its space until it's gone,** and it's still in its container's `children()`.
 - **`append` it again, and it stays,** back as it was. `isExiting()` says whether it's on its way out.
 - **Only the element you remove waits.** If you remove the container it's in, everything goes at once.

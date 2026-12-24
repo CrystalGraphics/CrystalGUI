@@ -47,3 +47,19 @@ name = "together"
 app = "moves:together"
 window = [300, 60, 700, 480]
 clip = { seconds = 4.2, fps = 30, start = [["point", "button @ Play"]], later = [[0.5, ["click", "button @ Play"]]] }
+
+[[picture]]
+name = "trigger"
+app = "moves:trigger"
+window = [400, 90, 420, 300]
+clip = { seconds = 4.0, fps = 30, start = [["point", ".games", 160, 120]], later = [
+    [0.8, ["scroll", ".games", 1]], [1.2, ["scroll", ".games", 1]], [1.6, ["scroll", ".games", 1]], [2.0, ["scroll", ".games", 1]],
+] }
+
+[[picture]]
+name = "recolour"
+app = "moves:recolour"
+window = [400, 120, 420, 240]
+clip = { seconds = 4.8, fps = 30, start = [["point", "window", 60, 215]], later = [
+    [0.8, ["glide", "button @ Alert", 0.5]], [2.4, ["click", "button @ Alert"]],
+] }

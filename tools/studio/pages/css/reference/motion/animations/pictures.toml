@@ -5,7 +5,7 @@
 
 page = "docs/css/reference/motion/animations.md"
 images = "images/css/reference/motion/animations"
-examples = ["css/reference/motion/animations/queue", "css/reference/motion/animations-from-java/lobbyvariations"]
+examples = ["css/reference/motion/animations/queue", "css/reference/motion/animations/leaving"]
 
 [defaults]
 stage = { class = "stage", children = [{ class = "track", children = [{ class = "card" }] }] }
@@ -431,15 +431,17 @@ clip = { seconds = 6.0, fps = 30, start = [] }
 
 [[picture]]
 name = "leaving"
-app = "lobbyvariations:leaving"
-sheet = "lobby:lobby"
-window = [400, 120, 480, 400]
-crop = "window"
+app = "leaving:leaving"
+stage = false
+sheet = "leaving:leaving"
+window = [400, 120, 480, 220]
+crop = ".players"
 around = 0
+scale = 2.2
 lossy = 85
-clip = { seconds = 4.5, fps = 30, start = [["point", "window", 240, 385]], later = [
-    [0.3, ["glide", "button @ Mia", 0.5]],
-    [1.0, ["click", "button @ Mia"]],
-    [2.1, ["glide", "button @ Steve", 0.4]],
-    [2.7, ["click", "button @ Steve"]],
+clip = { seconds = 4.5, fps = 30, start = [["point", ".players", 240, 160]], later = [
+    [0.3, ["glide", ".name @ Mia", 0.5]],
+    [1.0, ["click", ".name @ Mia"]],
+    [2.1, ["glide", ".name @ Noah", 0.4]],
+    [2.7, ["click", ".name @ Noah"]],
 ] }

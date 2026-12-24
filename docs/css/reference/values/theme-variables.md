@@ -316,7 +316,7 @@ theme {
 - **You can set one on an element too**, as in `.shelf { --motion-move: 700ms spring(0.5); }`. It changes that element and
   everything inside it.
 - **In Java, use `EffectTiming.of(drawer, "--motion-move", "300ms ease-out")`** as the timing of an
-  [animation you start yourself](../motion/animations-from-java.md). It gives you the variable's value on `drawer`, or
+  [animation you start yourself](../motion/web-animations-api.md#animate). It gives you the variable's value on `drawer`, or
   `300ms ease-out` if nothing sets it.
 - **CrystalGUI has a variable for each of its windows' motions too**, such as `--window-open-motion`. They're in
   [base.css](../../../../core/src/main/resources/assets/crystalgui/ui/themes/base.css), with a comment that says what uses

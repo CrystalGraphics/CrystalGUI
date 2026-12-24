@@ -10,15 +10,22 @@ import com.crystalgraphics.easing.CgSpringEasing;
 import com.crystalgui.style.animation.AnimatedValue;
 import com.crystalgui.style.animation.Animation;
 import com.crystalgui.style.animation.AnimationEffect;
+import com.crystalgui.style.animation.AnimationRange;
+import com.crystalgui.style.animation.AnimationTimeline;
+import com.crystalgui.style.animation.AnimationTrigger;
 import com.crystalgui.style.animation.Composite;
 import com.crystalgui.style.animation.EffectTiming;
 import com.crystalgui.style.animation.GroupEffect;
 import com.crystalgui.style.animation.Keyframe;
 import com.crystalgui.style.animation.KeyframeEffect;
 import com.crystalgui.style.animation.SequenceEffect;
+import com.crystalgui.style.animation.TimelineTrigger;
+import com.crystalgui.style.animation.ViewTimeline;
 import com.crystalgui.style.property.visual.transform.Transform;
+import com.crystalgui.style.sheet.StyleSheetRegistry;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.control.Button;
+import com.crystalgui.widget.scroll.ScrollerView;
 import com.crystalgui.widget.text.UIText;
 
 /** The pages the reference's clips are taken from. */
@@ -138,6 +145,40 @@ final class Pages {
             });
         }
         return page(sets, buttons(play));
+    }
+
+    /** Each game rises once all of it has scrolled into view, and stays. */
+    static UIElement trigger() {
+        ScrollerView games = new ScrollerView();
+        games.addClass("games");
+        for (String name : new String[] {"Moon Gate", "Riverside", "Cherry Grove", "Old Mill", "Frost Peak", "Lantern Bay"}) {
+            UIElement card = new UIElement();
+            card.addClass("game");
+            card.append(new UIText(name));
+            games.append(card);
+            Animation arrive = card.animate(Arrays.asList(
+                    Keyframe.at(0).set("transform", "translateX(-80px)").set("opacity", "0"), Keyframe.at(1)),
+                    EffectTiming.of(500).easing("ease-out").fill(EffectTiming.Fill.BOTH));
+            TimelineTrigger seen = new TimelineTrigger(new ViewTimeline(card, AnimationTimeline.Axis.BLOCK, null, null),
+                    AnimationRange.parse("contain"), AnimationRange.NORMAL);
+            seen.addAnimation(arrive, AnimationTrigger.Action.PLAY_ONCE, AnimationTrigger.Action.NONE);
+        }
+        return page(games);
+    }
+
+    /** One blink on two dots, recoloured while it plays. */
+    static UIElement recolour() {
+        UIElement dots = new UIElement();
+        dots.addClass("buttons");
+        for (int i = 0; i < 3; i++) {
+            UIElement light = new UIElement();
+            light.addClass("light");
+            dots.append(light);
+        }
+        Button alert = new Button("Alert");
+        alert.onPressed.connect(() -> StyleSheetRegistry.of("moves:moves")
+                .keyframesRule("blink").findRule("from").setProperty("background-color", "#ff4b4b"));
+        return page(dots, buttons(alert));
     }
 
     /** Three numbers sent the same way, each writing its dot's place. */

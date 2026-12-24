@@ -123,8 +123,8 @@ child looks the same as an element with an `opacity` of `0.25`.
 
 **Default:** `1` · **Inherited:** no, but it makes the elements inside see-through too · **Animates:** yes
 
-**Used in:** [Use opacity and transforms to fade, move, turn and scale
-elements](../../styling/fade-move-and-turn-with-opacity-and-transforms.md)
+**Used in:** [Lesson 1: Transitions: glide from one look to another](../../animations/core/01-transitions.md) and
+[Lesson 4: Appear and leave: animate elements as they're added and removed](../../animations/core/04-appear-and-leave.md)
 
 ---
 
