@@ -176,7 +176,7 @@ from one order to the other:
 
 - **If two elements have the same name, there is no animation.** CrystalGUI can't tell which went where, so your change
   still happens, at once, and the transition is skipped (see `onSkipped` in [From Java](#from-java)). This is how a
-  browser does it. It checks before your change and after.
+  browser does it. It checks before your change and after, and the log says which two they are.
 - **Everything without a name fades together.** Your app's root element has the name `root` already, and that's what
   does it.
 - **What moves is a picture of the element,** drawn again each frame, while the real one isn't painted. So a container that

@@ -305,7 +305,8 @@ ranges without wrapping them in elements. It never matches the originating eleme
 `matchesOriginating` is for), and `StyleEngine` cascades it into a `HighlightStyle` kept apart from
 `ElementStyle`. **`::before` and `::after` are two reserved highlight names that also take `content`** (`GeneratedContent`): a text
 element shapes the string around its own text. `counter()` and the quote words are written by `ui.dom.CounterWalk`, a
-walk of the whole flat tree after a style pass, made only once a pseudo has used one.
+walk of the whole flat tree after a style pass, made only once a pseudo has used one. A box's own animation of `content`
+or of a variable its `counter-*` reads wins over the rules (`UIElement.pseudoContent`, `pseudoCounters`).
 
 **On a container the two are real elements** (`GeneratedBox`, a `UIText`), in a second shadow root, so no program
 walking `children()` sees them and their events are retargeted. `composedChildren()` is `[before, flat, after]`. They

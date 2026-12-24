@@ -118,12 +118,12 @@ final class CounterWalk implements GeneratedContent.Counting {
         HighlightStyle style = document.styles().highlightStyle(element, name);
         String text = null;
         if (!style.isEmpty()) {
-            GeneratedContent content = style.get(StylePropertyRegistry.CONTENT, GeneratedContent.NONE);
+            GeneratedContent content = element.pseudoContent(name, style);
             if (content.pieces() != null) {
                 depth = at;
-                change(style.get(StylePropertyRegistry.COUNTER_RESET, CounterChanges.NONE),
-                        style.get(StylePropertyRegistry.COUNTER_INCREMENT, CounterChanges.NONE),
-                        style.get(StylePropertyRegistry.COUNTER_SET, CounterChanges.NONE));
+                change(element.pseudoCounters(name, style, StylePropertyRegistry.COUNTER_RESET),
+                        element.pseudoCounters(name, style, StylePropertyRegistry.COUNTER_INCREMENT),
+                        element.pseudoCounters(name, style, StylePropertyRegistry.COUNTER_SET));
                 if (content.counts()) {
                     quotes = element.computedStyle().get(StylePropertyRegistry.QUOTES);
                     text = content.text(element::attributeText, this);

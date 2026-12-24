@@ -95,6 +95,38 @@ public class ViewTransitionTest {
         assertEquals(100f, shownX(), 0.5f);
     }
 
+    /** The old state is taken after the next frame's styles, as the web's: a press can name what it pressed. */
+    @Test
+    public void aClassAddedJustBeforeTheCallNamesAnElement() {
+        lay(".thumb, .big { width: 10px; height: 10px; align-self: flex-start; } .pressed, .big { view-transition-name: cover; }"
+                + " ::view-transition-group(cover) { animation-duration: 1s; animation-timing-function: linear; }");
+        UIElement thumb = new UIElement().addClass("thumb");
+        document.append(thumb);
+        frame(0);
+        UIElement big = new UIElement().addClass("big");
+        big.getStyle().getLayoutGroup().marginLeft(100f);
+        thumb.addClass("pressed");
+        document.startViewTransition(() -> {
+            thumb.removeSelf();
+            document.append(big);
+        });
+        for (int i = 0; i < 4; i++) frame(1);
+        frame(500);
+        UIElement group = (UIElement) document.querySelector("view-transition-group._vt-cover");
+        assertEquals("halfway from the thumb to the big one", 50f, group.box().localToWorld().m30(), 4f);
+    }
+
+    /** An element that only the new state has: its picture shows it, so nothing may make the element itself see-through. */
+    @Test
+    public void anElementThatOnlyComesIsLeftToItsPicture() {
+        lay(".big { width: 10px; height: 10px; view-transition-name: cover; }");
+        UIElement big = new UIElement().addClass("big");
+        document.startViewTransition(() -> document.append(big));
+        for (int i = 0; i < 4; i++) frame(1);
+        assertEquals(true, document.viewTransition().hiddenBoxes().contains(big.box()));
+        assertEquals(1f, big.box().opacity(), 0f);
+    }
+
     /** Two elements with one name: Chromium skips the transition, and the update still runs. */
     @Test
     public void oneNameOnTwoElementsSkipsTheTransitionButNotTheUpdate() {
