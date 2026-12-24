@@ -1,5 +1,6 @@
 package com.crystalgui.style.animation;
 
+import com.crystalgui.style.variable.VariableProperty;
 import com.crystalgraphics.easing.CgEasing;
 import com.crystalgraphics.easing.CgEasings;
 import com.crystalgui.style.Styleable;
@@ -31,7 +32,7 @@ import java.util.List;
  */
 public final class KeyframeEffect extends AnimationEffect {
 
-    private final Styleable target;
+    private Styleable target;
     @Nullable
     private String pseudoElement;
     /** Its keyframes were set from Java: a transition playing it plays them, as the web's. */
@@ -65,6 +66,17 @@ public final class KeyframeEffect extends AnimationEffect {
         this.compiled = compile(this.keyframes, composite);
     }
 
+    /** A copy of {@code source}, whose changes are its own: the web's {@code new KeyframeEffect(source)}. */
+    public KeyframeEffect(KeyframeEffect source) {
+        super(source.timing());
+        this.target = source.target;
+        this.pseudoElement = source.pseudoElement;
+        this.composite = source.composite;
+        this.iterationComposite = source.iterationComposite;
+        this.keyframes = source.keyframes == null ? null : new ArrayList<>(source.keyframes);
+        this.compiled = source.compiled;
+    }
+
     /** An effect over frames already read from {@code @keyframes}: what a CSS animation has. */
     static KeyframeEffect over(Styleable target, Keyframes frames, EffectTiming timing) {
         KeyframeEffect out = new KeyframeEffect(target, List.of(), timing);
@@ -75,6 +87,30 @@ public final class KeyframeEffect extends AnimationEffect {
 
     public Styleable target() {
         return target;
+    }
+
+    /** Animates another element: from its next play, or at once where {@code Animation.effect(this)} gives it to one. */
+    public void target(Styleable value) {
+        this.target = value;
+    }
+
+    /** What each new iteration starts from: the keyframes again, or the end of the one before. */
+    private Composite iterationComposite = Composite.REPLACE;
+
+    public Composite iterationComposite() {
+        return iterationComposite;
+    }
+
+    /**
+     * {@link Composite#ACCUMULATE} builds each iteration on the end of the one before, as the web's
+     * {@code iterationComposite} does: three turns of 90 degrees come to 270.
+     *
+     * @throws IllegalArgumentException for {@link Composite#ADD}, which the web does not have here
+     */
+    public void iterationComposite(Composite value) {
+        if (value == Composite.ADD) throw new IllegalArgumentException("iterationComposite is REPLACE or ACCUMULATE");
+        this.iterationComposite = value;
+        fireChanged();
     }
 
     /** The pseudo-element it animates, {@code "::before"}, {@code "::after"} or {@code "::marker"}, or null for the target. */
@@ -132,6 +168,7 @@ public final class KeyframeEffect extends AnimationEffect {
         List<Keyframe> out = new ArrayList<>(compiled.frames().size());
         for (Keyframes.Frame frame : compiled.frames()) {
             Keyframe each = Keyframe.at(frame.offset());
+            each.phase = frame.phase();
             if (frame.easing() != null) each.easing(frame.easing());
             if (frame.composition() != null) each.composite(Composite.valueOf(frame.composition().toUpperCase(java.util.Locale.ROOT)));
             for (StyleRule.Declaration declaration : frame.declarations()) {
@@ -162,7 +199,10 @@ public final class KeyframeEffect extends AnimationEffect {
     // ── compiling ───────────────────────────────────────────────────────────────────────────────────────────────
 
     /** The engine's frames for {@code keyframes}: offsets spread, values parsed, in order. */
-    private static Keyframes compile(List<Keyframe> keyframes, Composite composite) {
+    private static Keyframes compile(List<Keyframe> all, Composite composite) {
+        // One placed by a part of its timeline has no place among the others until the timeline has one
+        List<Keyframe> keyframes = new ArrayList<>(all);
+        keyframes.removeIf(each -> each.phase != null);
         int count = keyframes.size();
         double[] offsets = new double[count];
         Double[] given = new Double[count];
@@ -188,17 +228,19 @@ public final class KeyframeEffect extends AnimationEffect {
             given[i] = offsets[i];
         }
         List<Keyframes.Frame> out = new ArrayList<>(count);
-        for (int i = 0; i < count; i++) {
-            Keyframe each = keyframes.get(i);
-            List<StyleRule.Declaration> declarations = new ArrayList<>();
-            each.text().forEach((name, value) -> declare(declarations, name, value));
-            each.typed().forEach((property, value) -> declarations.add(typed(property, value)));
-            String mode = each.composite() == null ? null : each.composite().name().toLowerCase(java.util.Locale.ROOT);
-            CgEasing easing = each.easing() == null ? CgEasings.LINEAR : each.easing();
-            out.add(new Keyframes.Frame((float) offsets[i], List.copyOf(declarations), easing, mode, null));
-        }
+        for (Keyframe each : all) if (each.phase != null) out.add(frame(each, each.offset(), each.phase));
+        for (int i = 0; i < count; i++) out.add(frame(keyframes.get(i), offsets[i], null));
         out.sort(Comparator.comparingDouble(Keyframes.Frame::offset));
         return new Keyframes("", List.copyOf(out));
+    }
+
+    private static Keyframes.Frame frame(Keyframe each, double offset, @Nullable AnimationRange.Phase phase) {
+        List<StyleRule.Declaration> declarations = new ArrayList<>();
+        each.text().forEach((name, value) -> declare(declarations, name, value));
+        each.typed().forEach((property, value) -> declarations.add(typed(property, value)));
+        String mode = each.composite() == null ? null : each.composite().name().toLowerCase(java.util.Locale.ROOT);
+        CgEasing easing = each.easing() == null ? CgEasings.LINEAR : each.easing();
+        return new Keyframes.Frame((float) offset, List.copyOf(declarations), easing, mode, phase);
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
@@ -207,6 +249,10 @@ public final class KeyframeEffect extends AnimationEffect {
     }
 
     private static void declare(List<StyleRule.Declaration> into, String name, String value) {
+        if (VariableProperty.isName(name)) {
+            into.add(new StyleRule.Declaration(VariableProperty.of(name), StyleValue.of(value, value.trim()), false));
+            return;
+        }
         Shorthand shorthand = Shorthands.byName(name);
         if (shorthand != null) {
             if (!shorthand.expand(into, value, false)) throw new IllegalArgumentException("'" + value + "' is no " + name);

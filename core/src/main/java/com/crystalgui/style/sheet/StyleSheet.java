@@ -1,5 +1,6 @@
 package com.crystalgui.style.sheet;
 
+import com.crystalgui.style.variable.VariableProperty;
 import java.util.regex.Pattern;
 import java.util.regex.Matcher;
 import com.crystalgui.style.animation.AnimationRange;
@@ -521,7 +522,13 @@ public final class StyleSheet {
             List<StyleRule.Declaration> declarations = new ArrayList<>();
             for (CssSyntax.Declaration declared : frame.declarations()) {
                 // `!important` is ignored in a frame, as CSS has it
-                if (!declared.isCustom() && !declared.important()) DeclarationParser.parse(declarations, declared, place);
+                if (declared.important()) continue;
+                if (declared.isCustom()) {
+                    declarations.add(new StyleRule.Declaration(VariableProperty.of(declared.name()),
+                            StyleValue.of(declared.value(), declared.value().trim()), false));
+                } else {
+                    DeclarationParser.parse(declarations, declared, place);
+                }
             }
             for (CssSyntax.Selector selector : frame.selectors()) {
                 FrameKey key = keyOf(selector.text());

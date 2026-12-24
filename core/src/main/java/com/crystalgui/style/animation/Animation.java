@@ -1,5 +1,6 @@
 package com.crystalgui.style.animation;
 
+import com.crystalgui.ui.dom.UIElement;
 import com.crystalgraphics.easing.CgEasing;
 import com.crystalgui.core.signal.Signal;
 import com.crystalgui.style.StyleEngine;
@@ -74,6 +75,22 @@ public final class Animation {
     /** Fires when it becomes {@link ReplaceState#REMOVED}. */
     public final Signal.Value<Animation> onRemove = new Signal.Value<>();
 
+    /**
+     * Fires once for each frame on which {@link #currentTime()} has moved, after the elements show it, and at its end just
+     * before {@link #onFinish}.
+     *
+     * <pre>{@code
+     * run.onUpdate.connect(now -> bar.setValue((float) (now.currentTime() / 6000)));
+     * }</pre>
+     *
+     * <ul>
+     *   <li>Nothing while it is paused, but for a {@code currentTime(ms)} that moves it.</li>
+     *   <li>Seek it from here and it does not fire again until its time moves on.</li>
+     * </ul>
+     */
+    public final Signal.Value<Animation> onUpdate = new Signal.Value<>();
+    private long updatedAt = Long.MIN_VALUE;
+
     /** One the engine already plays. */
     Animation(AnimationEngine engine, Styleable element, AnimationEngine.Running one) {
         this.engine = engine;
@@ -102,6 +119,44 @@ public final class Animation {
         this.one.cancelled = true;
         this.one.handle = this;
         this.ready = CompletableFuture.completedFuture(this);
+    }
+
+    /** As {@link #Animation(AnimationEffect, AnimationTimeline)}, on the document's clock. */
+    public Animation(AnimationEffect effect) {
+        this(effect, AnimationTimeline.AUTO);
+    }
+
+    /** Asked to play before its target was in a document: it plays once that is. */
+    private boolean waitsForDocument;
+
+    /** Leaves the play to when the target joins a document; whether it did. */
+    private boolean waitForDocument() {
+        Styleable target = one.effect != null ? one.effect.target() : element;
+        if (engine != null || target.styleEngine() != null || !(target instanceof UIElement joining)) return false;
+        if (waitsForDocument) return true;
+        waitsForDocument = true;
+        if (ready.isDone()) ready = new CompletableFuture<>();
+        joining.onConnected(() -> {
+            if (!waitsForDocument) return;
+            // A pseudo-element is made by the frame that first reads the element's rules
+            if (one.effect != null && one.effect.pseudoElement() != null) {
+                joining.document().scheduler().nextFrame(joining, this::playInDocument);
+            } else {
+                playInDocument();
+            }
+        });
+        return true;
+    }
+
+    private void playInDocument() {
+        if (!waitsForDocument) return;
+        waitsForDocument = false;
+        play();
+    }
+
+    /** One of nothing on {@code element}: what a name it does not play now answers. It has no keyframes and stays idle. */
+    public static Animation idle(UIElement element) {
+        return new Animation(new KeyframeEffect(element, List.of(), EffectTiming.of(0)), AnimationTimeline.AUTO);
     }
 
     /** The engine, found through the target's document the first time one made with {@code new} plays. */
@@ -342,6 +397,7 @@ public final class Animation {
     }
 
     public PlayState playState() {
+        if (waitsForDocument) return PlayState.RUNNING;
         if (one.cancelled) return PlayState.IDLE;
         if (one.pausePending) return PlayState.PAUSED;
         if (one.playPending) return PlayState.RUNNING;
@@ -360,7 +416,7 @@ public final class Animation {
      * {@code pending}. {@link #ready()} resolves when it is false again.
      */
     public boolean pending() {
-        return one.playPending || one.pausePending || !Double.isNaN(one.pendingRate) || one.waitsFor != null;
+        return waitsForDocument || one.playPending || one.pausePending || !Double.isNaN(one.pendingRate) || one.waitsFor != null;
     }
 
     public ReplaceState replaceState() {
@@ -368,8 +424,12 @@ public final class Animation {
         return one.replaced ? ReplaceState.REMOVED : ReplaceState.ACTIVE;
     }
 
-    /** Runs it: from where it is, from the start if it was finished, cancelled or never played. */
+    /**
+     * Runs it: from where it is, from the start if it was finished, cancelled or never played. Before its target is in a
+     * document it waits, and plays as that is first shown.
+     */
     public void play() {
+        if (waitForDocument()) return;
         AnimationEngine engine = engine();
         if (one.cancelled) {
             engine.restart(element, one);
@@ -388,6 +448,7 @@ public final class Animation {
     }
 
     public void pause() {
+        waitsForDocument = false;
         AnimationEngine engine = engine();
         if (one.cancelled) {
             engine.restart(element, one);
@@ -399,6 +460,10 @@ public final class Animation {
 
     /** Takes it off the element, the CSS or script that made it forgotten: nothing it showed stays. */
     public void cancel() {
+        if (waitsForDocument) {
+            waitsForDocument = false;
+            cancelledByEngine();
+        }
         if (one.cancelled) return;
         engine().cancel(element, one);
         cancelledByEngine();
@@ -481,6 +546,14 @@ public final class Animation {
     /** Called by the engine after each frame's sampling: sends what it reached. */
     public void poll() {
         if (one.cancelled) return;
+        long at = timeNanos();
+        if (at != updatedAt) {
+            updatedAt = at;
+            onUpdate.emit(this);
+            if (one.cancelled) return;
+            // What a listener sought to has been heard of
+            updatedAt = timeNanos();
+        }
         boolean over = reachedEnd() && one.pausedAt < 0;
         if (over && !finishSent) {
             finishSent = true;

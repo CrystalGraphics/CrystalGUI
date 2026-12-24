@@ -1,5 +1,6 @@
 package com.crystalgui.ui.dom;
 
+import com.crystalgui.style.animation.Animation;
 import com.crystalgui.style.PseudoClasses;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -52,6 +53,15 @@ public final class ShadowRoot extends UINode {
 
     private boolean slotsDirty = true;
     private List<UISlot> slots = List.of();
+
+    /** Every animation on the elements in here, in tree order: the web's {@code shadowRoot.getAnimations()}. */
+    public List<Animation> getAnimations() {
+        List<Animation> out = new ArrayList<>();
+        for (UINode child : children()) {
+            if (child instanceof UIElement element) out.addAll(element.getAnimations(true));
+        }
+        return out;
+    }
 
     ShadowRoot(UIElement host, boolean delegatesFocus) {
         super(NAME);

@@ -1,5 +1,7 @@
 package com.crystalgui.style.animation;
 
+import java.util.Locale;
+import com.crystalgui.style.transition.TransitionSpec;
 import com.crystalgraphics.easing.CgEasing;
 import com.crystalgui.style.property.StyleProperty;
 import org.jetbrains.annotations.Nullable;
@@ -18,6 +20,8 @@ import java.util.TreeMap;
  * Keyframe.at(0).set("opacity", "0").set("transform", "translateY(8px)");
  * Keyframe.at(1).set(StylePropertyRegistry.OPACITY, 1f).easing(CgEasings.cubicBezier(0.2, 0, 0, 1));
  * Keyframe.of().set("color", "gold");           // no offset: spaced evenly with the others that have none
+ * Keyframe.at("entry 50%").set("opacity", "1");  // on a ViewTimeline: when half of it has come in
+ * Keyframe.at(1).set("--hours", "212");         // a variable, which @property has to give a type
  * }</pre>
  *
  * <p>A value is CSS text, a longhand or a shorthand, or typed for a longhand. Not a copy: each setter changes this keyframe.</p>
@@ -26,6 +30,9 @@ public final class Keyframe {
 
     @Nullable
     private Double offset;
+    /** The part of a view timeline {@link #offset} is a share of, or null for the animation's own. */
+    @Nullable
+    AnimationRange.Phase phase;
     @Nullable
     private CgEasing easing;
     @Nullable
@@ -48,6 +55,32 @@ public final class Keyframe {
         return new Keyframe(offset);
     }
 
+    /**
+     * A keyframe where {@code @keyframes} would write {@code place}: {@code "from"}, {@code "to"}, {@code "50%"}, or a part of a
+     * {@link ViewTimeline} and how far through it, {@code "entry 25%"}.
+     *
+     * @throws IllegalArgumentException when it is no such place
+     */
+    public static Keyframe at(String place) {
+        String[] words = place.trim().toLowerCase(Locale.ROOT).split("\\s+");
+        AnimationRange.Phase phase = words.length == 2 ? AnimationRange.phase(words[0]) : null;
+        String share = words[words.length - 1];
+        if (words.length == 1 || phase != null) {
+            if (phase == null && share.equals("from")) return at(0);
+            if (phase == null && share.equals("to")) return at(1);
+            if (share.endsWith("%")) {
+                try {
+                    Keyframe out = at(Double.parseDouble(share.substring(0, share.length() - 1)) / 100);
+                    out.phase = phase;
+                    return out;
+                } catch (NumberFormatException ignored) {
+                    // Said below, with the rest
+                }
+            }
+        }
+        throw new IllegalArgumentException("'" + place + "' is no keyframe: from, to, a percentage, or a part of a timeline and one");
+    }
+
     @Nullable
     public Double offset() {
         return offset;
@@ -68,6 +101,11 @@ public final class Keyframe {
     public Keyframe easing(@Nullable CgEasing value) {
         this.easing = value;
         return this;
+    }
+
+    /** As {@link #easing(CgEasing)}, written as CSS does: {@code "ease-in"}. */
+    public Keyframe easing(String css) {
+        return easing(TransitionSpec.parseTimingFunction(css));
     }
 
     @Nullable

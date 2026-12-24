@@ -1,5 +1,6 @@
 package com.crystalgui.ui.dom;
 
+import java.util.Arrays;
 import com.crystalgui.ui.box.ScrollStates;
 import com.crystalgui.ui.box.ScrollTimelines;
 import com.crystalgui.style.animation.AnimationRange;
@@ -197,21 +198,35 @@ public class UIElement extends UINode implements EventTarget, Styleable {
      *
      * <p>It plays after the CSS animations, so it wins a property both move. With no fill it leaves nothing behind when it ends.</p>
      *
-     * <p>Call it once the element is in a document, as from {@code connected()} or after {@code append}: before that it
-     * throws {@link IllegalStateException}, so never from a constructor.</p>
+     * <p>Before the element is in a document, as in a page's constructor, it waits: it plays as the element is first
+     * shown.</p>
      */
     public Animation animate(List<Keyframe> keyframes, EffectTiming timing) {
         return animate(new KeyframeEffect(this, keyframes, timing));
     }
 
+    /** As {@link #animate(List, EffectTiming)}, once over {@code ms} milliseconds. */
+    public Animation animate(List<Keyframe> keyframes, double ms) {
+        return animate(keyframes, EffectTiming.of(ms));
+    }
+
+    /**
+     * As {@link #animate(List, EffectTiming)}, once over {@code ms} milliseconds, its keyframes one after another.
+     *
+     * <pre>{@code
+     * count.animate(600, Keyframe.at(0).set("color", "gold"), Keyframe.at(1).set("color", "white"));
+     * }</pre>
+     */
+    public Animation animate(double ms, Keyframe... keyframes) {
+        return animate(Arrays.asList(keyframes), EffectTiming.of(ms));
+    }
+
     /**
      * As {@link #animate(List, EffectTiming)}, for an effect already made: on its target, or the pseudo-element it
-     * names ({@link KeyframeEffect#pseudoElement()}). Throws if the element is in no document.
+     * names ({@link KeyframeEffect#pseudoElement()}).
      */
     public Animation animate(KeyframeEffect effect) {
-        UIDocument owner = document();
-        if (owner == null) throw new IllegalStateException("<" + name + "> is not in a document");
-        return owner.styles().animate(effect.effectTarget(), effect);
+        return animate(effect, AnimationTimeline.AUTO);
     }
 
     /**
@@ -223,9 +238,64 @@ public class UIElement extends UINode implements EventTarget, Styleable {
      * }</pre>
      */
     public Animation animate(KeyframeEffect effect, Timeline timeline) {
+        return timeline.adopt(animate(effect, timeline.spec()));
+    }
+
+    private Animation animate(KeyframeEffect effect, AnimationTimeline timeline) {
         UIDocument owner = document();
-        if (owner == null) throw new IllegalStateException("<" + name + "> is not in a document");
-        return timeline.adopt(owner.styles().animate(effect.effectTarget(), effect, timeline.spec()));
+        if (owner != null) return owner.styles().animate(effect.effectTarget(), effect, timeline);
+        Animation waiting = new Animation(effect, timeline);
+        waiting.play();
+        return waiting;
+    }
+
+    /**
+     * The CSS animation {@code name} on this element: what {@code @keyframes} calls it.
+     *
+     * <pre>{@code
+     * ball.getAnimation("run").pause();
+     * ball.getAnimation("run").currentTime(1200);
+     * }</pre>
+     *
+     * <ul>
+     *   <li>Where the element does not play it now, an idle one that shows nothing whatever is asked of it, never null.</li>
+     *   <li>A name no {@code @keyframes} has is said once in the log.</li>
+     *   <li>Ask for it each time: the CSS can start another by that name.</li>
+     * </ul>
+     */
+    public Animation getAnimation(String name) {
+        List<Animation> all = getAnimations();
+        for (int i = all.size() - 1; i >= 0; i--) {
+            if (name.equals(all.get(i).animationName())) return all.get(i);
+        }
+        UIDocument owner = document();
+        if (owner != null && owner.styles().keyframes(name) == null) owner.styles().animations().unknownKeyframes(this, name);
+        return Animation.idle(this);
+    }
+
+    /** As {@link #getAnimations()}, for {@code "::before"}, {@code "::after"} or {@code "::marker"} of this element. */
+    public List<Animation> getAnimations(String pseudoElement) {
+        for (Object child : composedChildren()) {
+            if (child instanceof UIElement made && made.generatedFor() == this && pseudoElement.equals(made.generatedName())) {
+                return made.getAnimations();
+            }
+        }
+        return List.of();
+    }
+
+    /**
+     * Where this element's middle is, in {@code other}'s own pixels from its top-left corner: what it takes to send one
+     * element to another.
+     *
+     * <pre>{@code
+     * Vector2f from = item.centreIn(page), to = bag.centreIn(page);
+     * copy.animate(450, Keyframe.at(1).set("translate", (to.x - from.x) + "px " + (to.y - from.y) + "px"));
+     * }</pre>
+     *
+     * <p>{@code (0, 0)} until both have been laid out: ask in a press or later, never in a constructor.</p>
+     */
+    public Vector2f centreIn(UIElement other) {
+        return Box.centreIn(box(), other.box());
     }
 
     /** Every animation on this element, in the web's order: CSS animations, then those made from Java. */

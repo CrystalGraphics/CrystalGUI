@@ -349,6 +349,10 @@ it matches from, and sending a change up to the containers, are only their ideas
 `SelectorParserTest`, `SelectorMatchingTest`, `InvalidationReachTest`, `ScopeRuleTest`, `ShadowCascadeTest` and
 `HasSelectorTest` port cases from the Web Platform Tests — Copyright © web-platform-tests contributors, licensed BSD-3-Clause.
 
+`core/src/headlessTest/resources/com/crystalgui/style/custom-property-animation.tsv` holds the cases of the Web Platform Tests'
+`css/css-properties-values-api/animation` — Copyright © web-platform-tests contributors, licensed BSD-3-Clause. **Modified**: each
+call of its helpers is one row. It does not ship.
+
 ## Layout tests recorded from a browser (MIT, BSD-3-Clause)
 
 `core/src/headlessTest/resources/browser-layout/grid.json` holds Rust [Taffy](https://github.com/DioxusLabs/taffy)'s grid

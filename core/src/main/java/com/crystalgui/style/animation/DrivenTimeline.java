@@ -1,5 +1,8 @@
 package com.crystalgui.style.animation;
 
+import com.crystalgraphics.platform.input.CgMouseCodes;
+import com.crystalgui.ui.service.Drag;
+import com.crystalgui.core.signal.Connection;
 import com.crystalgraphics.easing.CgEasing;
 import com.crystalgraphics.easing.CgSpringEasing;
 import com.crystalgui.ui.dom.UIElement;
@@ -100,6 +103,56 @@ public final class DrivenTimeline implements Timeline {
     public void release(float target, float velocity) {
         progress.withVelocity(velocity).animateTo(AnimatedValue.SPRING, target);
     }
+
+    /**
+     * Lets {@code handle} be dragged to move this: {@code distance} pixels along {@code axis} are the whole way from 0 to 1,
+     * and below 0 the way is up or left. Let go, it springs to whichever end is nearer once the hand's speed is
+     * counted, so a throw carries on.
+     *
+     * <pre>{@code
+     * DrivenTimeline open = new DrivenTimeline(drawer);
+     * DrivenTimeline.publish(drawer, "--drawer", open);
+     * open.followDrag(grip, AnimationTimeline.Axis.Y, -320);      // up opens it
+     * grip.onPressed.connect(() -> open.animateTo(open.at() < 0.5f ? 1 : 0, AnimatedValue.SPRING));
+     * }</pre>
+     *
+     * <ul>
+     *   <li>A press that does not move is still a click, so a {@code Button} can be the handle.</li>
+     *   <li>The distance is in the timeline's owner's pixels, whatever the handle does on the way.</li>
+     *   <li>Disconnect it, and dragging does nothing. A drag under way ends as it would have.</li>
+     * </ul>
+     */
+    public Connection followDrag(UIElement handle, AnimationTimeline.Axis axis, float distance) {
+        if (distance == 0) throw new IllegalArgumentException("a drag of 0 pixels has no way to go");
+        return handle.onMouseDown.subscribe((element, press) -> {
+            if (press.getButtonId() != CgMouseCodes.LEFT_BUTTON) return;
+            float from = at();
+            boolean[] moved = {false};
+            Drag.start(handle, press.getPosition().x(), press.getPosition().y(), CgMouseCodes.LEFT_BUTTON, null, 3f,
+                    new Drag.Listener() {
+                        @Override
+                        public void onDragUpdate(float x, float y, float startX, float startY, float dx, float dy) {
+                            moved[0] = true;
+                            follow(Math.max(0, Math.min(1, from + (axis.horizontal() ? dx : dy) / distance)));
+                        }
+
+                        @Override
+                        public void onDragEnd(float x, float y, float velocityX, float velocityY) {
+                            if (!moved[0]) return;
+                            float speed = (axis.horizontal() ? velocityX : velocityY) / distance;
+                            release(at() + speed * THROW_SECONDS > 0.5f ? 1 : 0, speed);
+                        }
+
+                        @Override
+                        public void onDragCancel() {
+                            if (moved[0]) release(from > 0.5f ? 1 : 0, 0);
+                        }
+                    }).measuredIn(owner);
+        }, false, true);
+    }
+
+    /** How much of a second the hand's speed carries on for, in choosing an end. */
+    private static final float THROW_SECONDS = 0.2f;
 
     /** Moves to {@code target} over {@code seconds} by {@code easing}, keeping the speed it has. */
     public void animateTo(float target, double seconds, CgEasing easing) {

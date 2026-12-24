@@ -20,7 +20,8 @@ import java.util.Optional;
  *
  * <ul>
  *   <li>{@code syntax} and {@code inherits} are needed, and {@code initial-value} unless the syntax is {@code "*"}.</li>
- *   <li>A value is not checked against the syntax, and a registered property does not transition.</li>
+ *   <li>A value that is not of the syntax is refused where it is used: the property is what it would be with none set.</li>
+ *   <li>One of a type that blends transitions and animates, as {@code VariableProperty}.</li>
  * </ul>
  *
  * @param initial null only for a {@code "*"} one with no initial value

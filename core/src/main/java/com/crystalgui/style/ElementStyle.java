@@ -745,6 +745,16 @@ public final class ElementStyle {
         return parent == null ? StyleEnvironment.of(ThemeSet.current().player()) : parent.getStyle().environment();
     }
 
+    /** Whether Java has set {@code p} on it, which wins over the rules about to be put here. */
+    boolean isSetByJava(StyleProperty<?> p) {
+        List<StyleSlot<?>> given = candidates.get(p);
+        if (given == null) return false;
+        for (StyleSlot<?> slot : given) {
+            if (slot.origin() == StyleOrigin.INLINE || slot.origin() == StyleOrigin.IMPORTANT) return true;
+        }
+        return false;
+    }
+
     /** The environment the engine last worked out, or null before it has. */
     @Nullable
     StyleEnvironment resolvedEnvironment() {
@@ -753,6 +763,36 @@ public final class ElementStyle {
 
     void setEnvironment(StyleEnvironment environment) {
         this.environment = environment;
+    }
+
+    /** What the cascade alone makes of its variables, while an animation shows others; null while none does. */
+    @Nullable
+    private StyleEnvironment settledEnvironment;
+    /** The variables its animations show now, by name; null for the nearly all that animate none. */
+    @Nullable
+    private Map<String, String> animatedVariables;
+
+    /** Its environment before what its animations show is put over it. */
+    @Nullable
+    public StyleEnvironment settledEnvironment() {
+        return settledEnvironment != null ? settledEnvironment : environment;
+    }
+
+    /** {@code settled} as it is shown: its animated variables over it. */
+    StyleEnvironment shown(StyleEnvironment settled) {
+        settledEnvironment = animatedVariables == null ? null : settled;
+        return animatedVariables == null ? settled : settled.showing(animatedVariables);
+    }
+
+    /** Shows {@code value} for {@code name} over its rules' own, or with null those again. Whether that changed it. */
+    public boolean animateVariable(String name, @Nullable String value) {
+        if (value == null) {
+            if (animatedVariables == null || animatedVariables.remove(name) == null) return false;
+            if (animatedVariables.isEmpty()) animatedVariables = null;
+            return true;
+        }
+        if (animatedVariables == null) animatedVariables = new HashMap<>(4);
+        return !value.equals(animatedVariables.put(name, value));
     }
 
     // ── The frozen answer ────────────────────────────────────────────────────
