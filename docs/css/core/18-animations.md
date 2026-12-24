@@ -82,8 +82,10 @@ CrystalGUI fills in every page between.
 
 ## What you need
 
-- **[Introduction to CSS](../introduction/01-introduction-to-css.md), finished.** You'll use
-  [transform](../reference/motion/transforms.md#transform), which it teaches.
+- **[Introduction to CSS](../introduction/01-introduction-to-css.md), finished.**
+- **One property that you may not have met: [transform](../reference/motion/transforms.md#transform).** It moves, turns or grows an
+  element, without pushing anything beside it. `translateY(40px)` moves it 40 pixels down, `rotate(360deg)` turns it all the way
+  round, and `scale(1.12)` makes it 1.12 times as big.
 - **A fresh copy of [this lesson's mod](../../../examples/css/core/18-animations/),** open in the game. This lesson leaves the
   quest board behind: its mod has an app of its own, called *Card*. Copy the whole folder to a new place, such as
   `wolfquest-animations`, start the game from there, and open *Card* from the launcher.
