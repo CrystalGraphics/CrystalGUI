@@ -1316,13 +1316,13 @@ public final class BoxTree {
      * compared by identity.</p>
      */
     /**
-     * Whether its style changed what it paints. A box the compositor animates is restyled every frame its animation
-     * ticks, in its transform and opacity alone, and those only move its composite: Blink's compositing-only difference,
-     * so its kept picture holds.
+     * Whether its style changed what it paints. A box the compositor animates, or one that keeps its picture, is
+     * restyled as it moves in its transform and opacity alone, and those only move its composite: Blink's
+     * compositing-only difference, so its kept picture holds. Drawn in place, each segment's key has both.
      */
     private static boolean restyled(Box box, ComputedStyle style) {
         if (box.wasStyle == style) return false;
-        return box.wasStyle == null || !box.animatesOnCompositor()
+        return box.wasStyle == null || !(box.keepsPicture() || box.animatesOnCompositor())
                 || !ComputedStyle.sameExcept(box.wasStyle, style, CompositorAnimation.COMPOSITABLE);
     }
 
@@ -1395,7 +1395,7 @@ public final class BoxTree {
 
     /** {@link #composeInkBounds} before the box's own {@code filter}, which takes in its {@code overflow} clip. */
     private void composeSourceBounds(Box box) {
-        worldAabb(box, box.localInkL, box.localInkT, box.localInkR, box.localInkB, inkLocal);
+        aabb(box.localToWorld, box.localInkL, box.localInkT, box.localInkR, box.localInkB, inkLocal);
         box.inkX0 = inkLocal[0];
         box.inkY0 = inkLocal[1];
         box.inkX1 = inkLocal[2];
@@ -1417,7 +1417,7 @@ public final class BoxTree {
             // The PADDING box, which is what both clip paths use -- BoxPainter's scissor and the
             // default `overflow: hidden` mask alike -- or further under `overflow-clip-margin`.
             FloatRect b = box.overflowEdges();
-            worldAabb(box, b.left, b.top,
+            aabb(box.localToWorld, b.left, b.top,
                     Math.max(b.left, box.width() - b.right), Math.max(b.top, box.height() - b.bottom), inkClip);
             x0 = Math.max(x0, inkClip[0]);
             y0 = Math.max(y0, inkClip[1]);
@@ -1431,9 +1431,72 @@ public final class BoxTree {
         box.inkY1 = Math.max(box.inkY1, y1);
     }
 
-    /** The world-space axis-aligned bound of a rect given in {@code box}'s own space. */
-    private static void worldAabb(Box box, float left, float top, float right, float bottom, float[] out) {
-        Matrix4f m = box.localToWorld;
+    /**
+     * What {@code box} and its subtree paint, as {@code left, top, right, bottom} in the box's own space: the same however
+     * it is turned, where {@link Box#inkX0() its ink} bounds it as it stands. Found again only once something in it changed.
+     */
+    void restInk(Box box, float[] out) {
+        if (box.restInkRevision != box.innerRevision) {
+            inkIn(box, new Matrix4f(box.localToWorld).invert(), out);
+            box.restInkX0 = out[0];
+            box.restInkY0 = out[1];
+            box.restInkX1 = out[2];
+            box.restInkY1 = out[3];
+            box.restInkRevision = box.innerRevision;
+        }
+        out[0] = box.restInkX0;
+        out[1] = box.restInkY0;
+        out[2] = box.restInkX1;
+        out[3] = box.restInkY1;
+    }
+
+    private final Matrix4f inkPose = new Matrix4f();
+
+    /** {@link #composeInkBounds}'s answer in the space {@code toSpace} takes the world to, for a whole subtree. */
+    private void inkIn(Box box, Matrix4f toSpace, float[] out) {
+        Matrix4f m = inkPose.set(toSpace).mul(box.localToWorld);
+        aabb(m, box.localInkL, box.localInkT, box.localInkR, box.localInkB, out);
+        float x0 = out[0], y0 = out[1], x1 = out[2], y1 = out[3];
+        if (!box.hosted.isEmpty()) {
+            float clipX0 = -Float.MAX_VALUE, clipY0 = -Float.MAX_VALUE, clipX1 = Float.MAX_VALUE, clipY1 = Float.MAX_VALUE;
+            if (box.clips() && !box.letsFixedOut) {
+                FloatRect b = box.overflowEdges();
+                aabb(m, b.left, b.top, Math.max(b.left, box.width() - b.right), Math.max(b.top, box.height() - b.bottom), out);
+                clipX0 = out[0];
+                clipY0 = out[1];
+                clipX1 = out[2];
+                clipY1 = out[3];
+            }
+            for (int ci = 0; ci < box.hosted.size(); ci++) {
+                Box child = box.hosted.get(ci);
+                if (!child.hasInk()) continue;
+                inkIn(child, toSpace, out);
+                float cx0 = Math.max(out[0], clipX0), cy0 = Math.max(out[1], clipY0);
+                float cx1 = Math.min(out[2], clipX1), cy1 = Math.min(out[3], clipY1);
+                if (cx1 <= cx0 || cy1 <= cy0) continue;
+                x0 = Math.min(x0, cx0);
+                y0 = Math.min(y0, cy0);
+                x1 = Math.max(x1, cx1);
+                y1 = Math.max(y1, cy1);
+            }
+        }
+        CgFilter filter = box.filter(box.node.computedStyle());
+        if (!filter.isNone() && x1 > x0 && y1 > y0) {
+            inkPose.set(toSpace).mul(box.localToWorld);
+            filter.reach(inkPose.m00(), inkPose.m01(), inkPose.m10(), inkPose.m11(), out);
+            x0 -= out[0];
+            y0 -= out[1];
+            x1 += out[2];
+            y1 += out[3];
+        }
+        out[0] = x0;
+        out[1] = y0;
+        out[2] = x1;
+        out[3] = y1;
+    }
+
+    /** The axis-aligned bound of a rectangle seen through {@code m}. */
+    private static void aabb(Matrix4f m, float left, float top, float right, float bottom, float[] out) {
         float m00 = m.m00(), m10 = m.m10(), m30 = m.m30();
         float m01 = m.m01(), m11 = m.m11(), m31 = m.m31();
         float ax = m00 * left + m10 * top + m30, ay = m01 * left + m11 * top + m31;

@@ -1,5 +1,6 @@
 package com.crystalgui.ui.box;
 
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotEquals;
@@ -250,6 +251,62 @@ public class PaintDamageTest extends UiDocumentTestBase {
                 wasFaded, faded.box().innerRevision());
         assertNotEquals("what contains it composites it differently",
                 wasRoot, root.box().innerRevision());
+    }
+
+    /**
+     * What {@code will-change: transform} promises, whoever moves it: a turn or a fade written in its style moves its
+     * kept picture, and anything else in that style draws it again.
+     */
+    @Test
+    public void turningAKeptBoxKeepsItsPicture() {
+        document.styles().addStylesheet(StyleSheet.parse("""
+                .kept { will-change: transform; width: 10px; height: 10px; }
+                .turned { rotate: 40deg; opacity: 0.5; }
+                .red { background-color: red; }
+                """, "kept"));
+        UIElement kept = new UIElement().addClass("kept"), plain = new UIElement().layout(l -> l.width(10).height(10));
+        document.append(kept);
+        document.append(plain);
+        document.update(W, H);
+
+        long wasKept = kept.box().innerRevision(), wasPlain = plain.box().innerRevision();
+        kept.addClass("turned");
+        plain.addClass("turned");
+        document.update(W, H);
+        assertEquals("a turn drew a kept picture again", wasKept, kept.box().innerRevision());
+        assertNotEquals("a box with no picture of its own is drawn where it turned to", wasPlain, plain.box().innerRevision());
+
+        kept.addClass("red");
+        document.update(W, H);
+        assertNotEquals("its new background never reached its picture", wasKept, kept.box().innerRevision());
+    }
+
+    /** A kept picture is as big as what it paints, at any angle: a size of its own at each would draw it again. */
+    @Test
+    public void whatAKeptBoxPaintsIsTheSameSizeAtEveryAngle() {
+        document.styles().addStylesheet(StyleSheet.parse("""
+                .kept { will-change: transform; width: 100px; height: 20px; }
+                .child { position: absolute; left: 90px; top: 5px; width: 30px; height: 10px; background-color: red; }
+                .turned { rotate: 40deg; }
+                .bigger { width: 50px; }
+                """, "turning"));
+        UIElement kept = new UIElement().addClass("kept"), child = new UIElement().addClass("child");
+        kept.append(child);
+        document.append(kept);
+        document.update(W, H);
+        float[] ink = new float[4];
+        kept.box().tree().restInk(kept.box(), ink);
+        assertArrayEquals(new float[] {0f, 0f, 120f, 20f}, ink, 0.01f);
+
+        kept.addClass("turned");
+        document.update(W, H);
+        kept.box().tree().restInk(kept.box(), ink);
+        assertArrayEquals("the turn reached its size", new float[] {0f, 0f, 120f, 20f}, ink, 0.01f);
+
+        child.addClass("bigger");
+        document.update(W, H);
+        kept.box().tree().restInk(kept.box(), ink);
+        assertArrayEquals("found once, and never again", new float[] {0f, 0f, 140f, 20f}, ink, 0.01f);
     }
 
     private static final class HandPainted extends UIElement {

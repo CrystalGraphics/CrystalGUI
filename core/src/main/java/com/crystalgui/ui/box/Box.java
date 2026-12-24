@@ -214,6 +214,10 @@ public final class Box {
     /** {@link #inkX0 Its ink} before its {@code filter} reached past it: what is drawn for the filter to work on. */
     float sourceX0, sourceY0, sourceX1, sourceY1;
 
+    /** Its ink in its own space, found at {@link #restInkRevision}. @see BoxTree#restInk */
+    float restInkX0, restInkY0, restInkX1, restInkY1;
+    long restInkRevision = -1L;
+
     /**
      * When this box's own content last changed -- its style, its size or a {@link UIElement#repaint} -- ignoring where
      * it is: what a replayed segment is keyed on, so a scroll or a move is not a change. @see BoxReplay
@@ -506,19 +510,18 @@ public final class Box {
         return fadedFrame == frame ? fadedNode : 0;
     }
 
-    void noteMovedNode(int node, long frame, Matrix4f world, float cornerX, float cornerY, float m00, float m01,
-                       float m10, float m11) {
+    void noteMovedNode(int node, long frame, Matrix4f world, float cornerX, float cornerY, @Nullable Matrix4f baked) {
         movedNode = node;
         movedFrame = frame;
         movedWorld.set(world);
         movedCornerX = cornerX;
         movedCornerY = cornerY;
-        movedBaked.identity().m00(m00).m01(m01).m10(m10).m11(m11);
+        if (baked == null) movedBaked.identity(); else movedBaked.set(baked);
     }
 
     /**
-     * The scale or turn drawn into what the moved node holds, about its corner: none at rest or within half a pixel of
-     * it, where the node carries the whole move. Read with {@link #movedNode}.
+     * The scale or turn drawn into what the moved node holds, about its corner, and the part of a pixel its move left
+     * over: none at rest or within half a pixel of it, where the node carries the whole move. Read with {@link #movedNode}.
      */
     public Matrix4f movedBaked() {
         return movedBaked;
