@@ -13428,6 +13428,7 @@ com/crystalgui/style/property/visual/border/LengthPercent
   method public toString ()Ljava/lang/String;
   method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/border/LengthPercent;
   method public,static percent (F)Lcom/crystalgui/style/property/visual/border/LengthPercent;
+  method public,static parseOrNumber (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/border/LengthPercent;
   method public,static px (F)Lcom/crystalgui/style/property/visual/border/LengthPercent;
 com/crystalgui/style/property/visual/border/LengthPercentProperty
   access public

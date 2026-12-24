@@ -61,6 +61,24 @@ public final class LengthPercent {
     }
 
     /**
+     * {@link #parse}, and a plain number as pixels: SVG's stroke lengths, which CSS lets be written without a unit.
+     *
+     * <pre>{@code
+     * LengthPercent.parseOrNumber("calc(1 - 0.25)");      // 0.75px
+     * }</pre>
+     */
+    public static @Nullable LengthPercent parseOrNumber(String rawValue) {
+        LengthPercent length = parse(rawValue);
+        if (length != null) return length;
+        try {
+            float number = Float.parseFloat(CssMath.fold(rawValue.trim()));
+            return Float.isFinite(number) ? px(number) : null;
+        } catch (NumberFormatException word) {
+            return null;
+        }
+    }
+
+    /**
      * Value equality, and it is load-bearing rather than a convenience.
      *
      * <p>{@code ElementStyle.resolveOne} decides whether a computed value actually changed with

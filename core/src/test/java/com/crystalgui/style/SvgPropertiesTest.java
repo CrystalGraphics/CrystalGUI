@@ -7,6 +7,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 import com.crystalgraphics.api.vector.CgFillRule;
+import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.visual.border.LengthPercent;
 import com.crystalgui.style.property.visual.svg.DashArray;
 import com.crystalgui.style.property.visual.svg.SvgPath;
@@ -52,6 +53,15 @@ public class SvgPropertiesTest extends UiDocumentTestBase {
         assertNull(DashArray.parse("-1 2"));
         assertNull(DashArray.parse("a b"));
         assertEquals(0, DashArray.NONE.items().size());
+    }
+
+    @Test
+    public void strokeLengthsMayBePlainNumbers() {
+        UIElement a = styled(".a { --done: 0.25; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--done)); stroke-width: 2; }");
+        assertEquals(LengthPercent.px(0.75f), a.computedStyle().get(SvgProperties.STROKE_DASHOFFSET));
+        assertEquals(LengthPercent.px(2f), a.computedStyle().get(StylePropertyRegistry.STROKE_WIDTH).at(0));
+        // A shape's own size still needs its unit, as in a browser
+        assertNull(LengthPercent.parse("5"));
     }
 
     @Test
