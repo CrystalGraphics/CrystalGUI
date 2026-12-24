@@ -37,6 +37,9 @@ shape had a fill and a line round it, and a shape with only one of them takes le
 
 - **Move one shape over the others,** not the others under it. For a radar, turn the beam and leave the map alone.
 - **Turning or resizing a group counts as moving everything in it.** Take what doesn't have to move out of the group.
+- **To turn or move the whole drawing, turn or move its `SvgElement`,** not a group inside it, and give that element
+  [will-change: transform](../../css/reference/motion/transforms.md#will-change). CrystalGUI then draws the shapes once, saves the picture, and
+  turns that. The 200 shapes that took `20` ms take less than `0.5` ms this way.
 - **An animation that never stops makes its shape move on every frame.** Let it stop when it has done its job. For one that's written in the
   file, `drawing.pauseAnimations()` stops it while it isn't needed.
 - **A shape wider or taller than 256 pixels on the screen isn't kept,** so it's drawn again on every frame. A few of those don't matter. Hundreds do.

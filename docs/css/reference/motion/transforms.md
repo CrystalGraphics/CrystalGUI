@@ -541,6 +541,7 @@ same.
 
 - **When the element changes how it looks, CrystalGUI has to draw its picture again.** The same happens when an element
   inside it does. So `will-change: transform` helps most with an element that moves a lot but always looks the same.
+- **A saved picture isn't drawn again as it grows,** so with a `scale` above `1`, its text and edges look a little soft.
 - **Each saved picture uses graphics memory,** so only use `will-change: transform` on elements that move a lot.
 - **CrystalGUI can't move a saved picture of an element if it, or an element inside it, has
   [backdrop-filter](../images/filters.md#backdrop-filter).** CrystalGUI has to draw the glass and its backdrop
