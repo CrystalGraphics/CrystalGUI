@@ -266,7 +266,7 @@ Put an `animate` **inside** the shape it changes. This ring grows and fades at t
 Read the first one like this: *change `r` from 14 to 52, take 2 seconds, and never stop repeating.*
 
 - **`attributeName`** is what changes. It can be any property a shape's CSS can have, such as `r`, `opacity`, `fill` or
-  `stroke-dashoffset`, and also `viewBox`, `points` and `class`.
+  `stroke-dashoffset`, and also `viewBox`, `points`, `class`, and the ends of a `line`: `x1`, `y1`, `x2` and `y2`.
 - **`values`** is a list of what it changes to, with `;` between them. There can be as many as you like.
 - **`dur`** is how long one run takes.
 - **`repeatCount`** is how many runs there are. `indefinite` never stops.

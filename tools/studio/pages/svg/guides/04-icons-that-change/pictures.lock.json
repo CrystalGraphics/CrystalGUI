@@ -1,0 +1,35 @@
+{
+ "battery": {
+  "inputs": "61b9a08d9a5796a6",
+  "file": "b39ad308586292e1"
+ },
+ "eye": {
+  "inputs": "f070ff0657737ddd",
+  "file": "1f8addbab898380d"
+ },
+ "menu": {
+  "inputs": "961db122048ab4ab",
+  "file": "cb36aab3ac3fd5d2"
+ },
+ "more": {
+  "inputs": "f086b1c12a5e5314",
+  "file": "bc629b3a0e7e935a"
+ },
+ "states": {
+  "inputs": "1df552ba7bb8baae",
+  "file": "61bec0ee0a159904"
+ },
+ "theme": {
+  "inputs": "024d38f7d7ad956a",
+  "file": "296df242ac619265"
+ },
+ "used": {
+  "inputs": "c7d802f11dcc95c6",
+  "file": "4e79db906f91931c",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "volume": {
+  "inputs": "7623e6ad8bd39462",
+  "file": "1a627c3232228bc9"
+ }
+}

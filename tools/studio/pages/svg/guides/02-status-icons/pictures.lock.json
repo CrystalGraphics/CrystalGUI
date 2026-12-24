@@ -1,0 +1,35 @@
+{
+ "bell": {
+  "inputs": "f69d414b0fa41492",
+  "file": "188ad92cab7cd5c2"
+ },
+ "error": {
+  "inputs": "992f4deb93fee7a9",
+  "file": "f6619fc39d89ef21"
+ },
+ "five": {
+  "inputs": "faf38582d639fb69",
+  "file": "3985902e187a7b7d"
+ },
+ "info": {
+  "inputs": "e42886b7056ffebe",
+  "file": "1c093ca3a70f7349"
+ },
+ "more": {
+  "inputs": "abfb8270a65ee853",
+  "file": "4742bfd258c9d065"
+ },
+ "success": {
+  "inputs": "28d39039bd55a4ed",
+  "file": "efb4704a46cb7a5f"
+ },
+ "used": {
+  "inputs": "037427c8b2f99d4c",
+  "file": "94d6b117986e81e7",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "warning": {
+  "inputs": "3718bc6a1e3adc1f",
+  "file": "97de8ff4ac713113"
+ }
+}

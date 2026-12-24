@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+    stroke-linecap="round" stroke-linejoin="round">
+  <g>
+    <path d="M12 3 C8.5 3 6 5.5 6 9 V14 L4 18 H20 L18 14 V9 C18 5.5 15.5 3 12 3 Z"/>
+    <path d="M10 21.5 H14">
+      <animateTransform attributeName="transform" type="translate" values="0;3;-3;2;-2;1;0" dur="0.9s" begin="ring.begin"/>
+    </path>
+    <animateTransform id="ring" attributeName="transform" type="rotate"
+        values="0 12 3;16 12 3;-14 12 3;10 12 3;-7 12 3;4 12 3;0 12 3" dur="0.9s" begin="indefinite"/>
+  </g>
+</svg>

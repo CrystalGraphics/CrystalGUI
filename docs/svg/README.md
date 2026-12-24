@@ -111,6 +111,28 @@ in your own app or game: a toolbar, a bar chart, a map to click, a loading spinn
 
 ---
 
+## Draw something you need today
+
+Each of these five guides draws one family of icons, and puts them to work in a small app. They go from two rectangles to a download button that waits for real progress, but
+you can open them in any order. You only need the [Introduction](introduction/01-introduction-to-svg.md) first:
+
+<table>
+<tr>
+<td width="50%" valign="top"><b><a href="guides/01-tool-icons.md">1. Tool icons</a></b><br>Play, pause, search, copy and delete, for a toolbar or a list.<br><br><a href="guides/01-tool-icons.md"><img src="../../images/svg/guides/01-tool-icons/five.webp" alt="Five thin white icons on squared paper"></a></td>
+<td width="50%" valign="top"><b><a href="guides/02-status-icons.md">2. Status icons</a></b><br>A tick, an error, info, a warning, and a bell with a red dot.<br><br><a href="guides/02-status-icons.md"><img src="../../images/svg/guides/02-status-icons/five.webp" alt="Four round and triangular icons in colour, and a bell"></a></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><b><a href="guides/03-game-rewards.md">3. Game rewards</a></b><br>A coin, a key, a gem, a shield and a chest that look solid.<br><br><a href="guides/03-game-rewards.md"><img src="../../images/svg/guides/03-game-rewards/five.webp" alt="A coin, a key, a gem, a shield and a treasure chest"></a></td>
+<td width="50%" valign="top"><b><a href="guides/04-icons-that-change.md">4. Icons that change</a></b><br>A menu, an eye, a speaker, a battery and a sun, each with several states.<br><br><a href="guides/04-icons-that-change.md"><img src="../../images/svg/guides/04-icons-that-change/states.webp" alt="The five icons in all of their states"></a></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><b><a href="guides/05-animated-icons.md">5. Animated icons</a></b><br>A live dot, music bars, a bell, copy and download.<br><br><a href="guides/05-animated-icons.md"><img src="../../images/svg/guides/05-animated-icons/download.webp" alt="The five stages of a download icon"></a></td>
+<td></td>
+</tr>
+</table>
+
+---
+
 ## Read real drawings
 
 A good way to get better at SVG is to read drawings that already work. CrystalGUI draws all its own icons with SVG, and you can open every one of them:
