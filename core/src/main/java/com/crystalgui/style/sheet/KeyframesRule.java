@@ -60,12 +60,12 @@ public final class KeyframesRule {
         }
 
         public void setProperty(String property, String value) {
-            style.put(property.toLowerCase(Locale.ROOT), value);
+            style.put(named(property), value);
             changed();
         }
 
         public void removeProperty(String property) {
-            if (style.remove(property.toLowerCase(Locale.ROOT)) != null) changed();
+            if (style.remove(named(property)) != null) changed();
         }
 
         public String cssText() {
@@ -108,7 +108,7 @@ public final class KeyframesRule {
         }
         Frame frame = new Frame(key);
         for (CssSyntax.Declaration each : block.declarations()) {
-            if (!each.isCustom() && !each.important()) frame.style.put(each.name().toLowerCase(Locale.ROOT), each.value());
+            if (!each.important()) frame.style.put(named(each.name()), each.value());
         }
         rules.add(frame);
         changed();
@@ -150,6 +150,11 @@ public final class KeyframesRule {
         return out.append("\n}").toString();
     }
 
+    /** A property's name is any case, a variable's the one it was given. */
+    private static String named(String property) {
+        return property.startsWith("--") ? property : property.toLowerCase(Locale.ROOT);
+    }
+
     private void changed() {
         sheet.keyframesEdited(this);
     }
@@ -166,7 +171,7 @@ public final class KeyframesRule {
                 if (!key.endsWith("%") || !validPercent(key)) continue;
                 Frame frame = out.new Frame(key);
                 for (CssSyntax.Declaration each : block.declarations()) {
-                    if (!each.isCustom() && !each.important()) frame.style.put(each.name().toLowerCase(Locale.ROOT), each.value());
+                    if (!each.important()) frame.style.put(named(each.name()), each.value());
                 }
                 out.rules.add(frame);
             }

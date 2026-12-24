@@ -132,8 +132,8 @@ frame.
   UI pool thread.
 - **Buffers** is live: every buffer a compute pass binds; pick one and its elements are read after that pass and
   decoded by the kernel's declaration (`CgBufferInspector`); **Follow** keeps reading.
-- **Animations** is live, after Chrome DevTools' Animations panel: every animation in the profiler's document (the
-  desktop's) but its own window's, with what made it (CSS animation, transition, Java), its state, time and curve (a
+- **Animations** is live, after Chrome DevTools' Animations panel: every animation in the document picked at its top (the
+  desktop's, or an open app's) but its own window's, with what made it (CSS animation, transition, Java), its state, time and curve (a
   spring shows its bounce) and the speeds an interrupted transition carried. A row's slider scrubs it, pausing it
   there; **Pause all** and 100% / 25% / 10% act on the document's time (`DocumentTimeline`).
 - **Export** writes the range to `<cache>/trace-exports/` (opens in `ui.perfetto.dev`; Compare's **Load trace as B**
