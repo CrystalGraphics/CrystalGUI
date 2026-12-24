@@ -9,7 +9,7 @@ kind: lesson
 
 <!-- remake: python tools/studio/studio.py take css/animations/core/08-scroll-animations -->
 
-You've written a page of news about your game. It's long, it's good, and it just lies there. People scroll through it, and nothing on it notices them.
+Suppose you've written a page of news about your game. It's long, it's good, and it just lies there. People scroll through it, and nothing on it notices them.
 
 Here's the same page, paying attention:
 
@@ -86,7 +86,7 @@ And in `.harbour`:
 
 <p><img src="../../../../images/css/animations/core/08-scroll-animations/step-1.webp" alt="A clip of the top of the page. The picture of the harbour slides slowly down inside its frame, with dark blue behind it, and jumps back to its place" width="480"></p>
 
-**If you don't:** it only plays when the page opens, or when you save. Save the file again.
+**If you don't:** it plays once, for three seconds. Close the window and open it again, and watch the picture.
 
 ---
 

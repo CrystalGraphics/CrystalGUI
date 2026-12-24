@@ -36,7 +36,8 @@ Both do exactly the same. Only on the right can you *see* it.
 | something that moves by itself | an **animation**, drawn with **keyframes** | [Lesson 5: Keyframes: draw a movement that plays by itself](core/05-keyframes.md) |
 | something that moves as people scroll | a **scroll animation** | [Lesson 8: Scroll animations: move things as people read](core/08-scroll-animations.md) |
 | one view that becomes another | a **view transition** | [Lesson 9: View transitions: turn one view into another](core/09-view-transitions.md) |
-| to pause, rewind, make or steer any of them from Java | the **Web Animations API** | [Lesson 10: Control animations from Java: pause, rewind and hear the end](core/10-control-animations.md) |
+| to pause, rewind or steer any of them from Java | the **Web Animations API** | [Lesson 10: Control animations from Java: pause, rewind and hear the end](core/10-control-animations.md) |
+| a movement that only your Java knows the numbers for | the **Web Animations API**, with `animate()` | [Lesson 11: Make animations in Java: animate(), for when only Java knows where](core/11-make-animations.md) |
 | something that follows a hand | a **`DrivenTimeline`** | [Lesson 13: Follow a drag: let people hold the movement](core/13-follow-a-drag.md) |
 | a number that isn't CSS at all | an **`AnimatedValue`** | [Lesson 14: Animated values: move what CSS can't reach](core/14-animated-values.md) |
 
@@ -70,7 +71,8 @@ spin.onFinish.connect(done -> card.removeSelf());
 | **Written another way** | a property is a method, `animation.currentTime(0)`. An event is a signal, `onFinish.connect(…)`. A promise is a `CompletionStage` |
 | **Extra** | `spring()` as a timing function, sequences and groups, a movement that follows a drag, and elements that finish leaving before they're removed |
 
-- **To learn it:** [Lesson 10: Control animations from Java: pause, rewind and hear the end](core/10-control-animations.md)
+- **To make them with `animate()`:** [Lesson 11: Make animations in Java: animate(), for when only Java knows where](core/11-make-animations.md)
+- **To pause, seek and reverse them:** [Lesson 10: Control animations from Java: pause, rewind and hear the end](core/10-control-animations.md)
 - **To look something up:** [the whole API, class by class](../reference/motion/web-animations-api.md)
 - **For the web's own guides:** [Web Animations API on MDN](https://developer.mozilla.org/en-US/docs/Web/API/Web_Animations_API)
 
@@ -86,12 +88,12 @@ The four that nearly everybody needs. Each starts from something that jumps.
 
 <table>
 <tr>
-<td width="50%" valign="top"><a href="core/01-transitions.md"><img src="../../../images/css/animations/README/lessons/01-transitions.webp" alt="A clip of a dark settings panel. Speakers folds open under the pointer" width="100%"></a><br><a href="core/01-transitions.md">Lesson 1: Transitions: glide from one look to another</a><br>Fold open a settings panel, and let a switch slide across.</td>
-<td width="50%" valign="top"><a href="core/02-transforms.md"><img src="../../../images/css/animations/README/lessons/02-transforms.webp" alt="A clip of a flash card with a fox on it, turning over" width="100%"></a><br><a href="core/02-transforms.md">Lesson 2: Transforms: move, turn, grow and flip an element</a><br>Turn over a flash card, front to back.</td>
+<td width="50%" valign="top"><a href="core/01-transitions.md"><img src="../../../images/css/animations/lessons/01-transitions.webp" alt="A clip of a dark settings panel. Speakers folds open under the pointer" width="100%"></a><br><a href="core/01-transitions.md">Lesson 1: Transitions: glide from one look to another</a><br>Fold open a settings panel, and let a switch slide across.</td>
+<td width="50%" valign="top"><a href="core/02-transforms.md"><img src="../../../images/css/animations/lessons/02-transforms.webp" alt="A clip of a flash card with a fox on it, turning over" width="100%"></a><br><a href="core/02-transforms.md">Lesson 2: Transforms: move, turn, grow and flip an element</a><br>Turn over a flash card, front to back.</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="core/03-easing-and-springs.md"><img src="../../../images/css/animations/README/lessons/03-easing-and-springs.webp" alt="A clip of a round button whose menu springs open" width="100%"></a><br><a href="core/03-easing-and-springs.md">Lesson 3: Easing and springs: decide how a movement feels</a><br>Open a menu that springs from its button.</td>
-<td width="50%" valign="top"><a href="core/04-appear-and-leave.md"><img src="../../../images/css/animations/README/lessons/04-appear-and-leave.webp" alt="A clip of notifications sliding in and stacking up" width="100%"></a><br><a href="core/04-appear-and-leave.md">Lesson 4: Appear and leave: animate elements as they're added and removed</a><br>Let notifications slide in, stack and go.</td>
+<td width="50%" valign="top"><a href="core/03-easing-and-springs.md"><img src="../../../images/css/animations/lessons/03-easing-and-springs.webp" alt="A clip of a round button whose menu springs open" width="100%"></a><br><a href="core/03-easing-and-springs.md">Lesson 3: Easing and springs: decide how a movement feels</a><br>Open a menu that springs from its button.</td>
+<td width="50%" valign="top"><a href="core/04-appear-and-leave.md"><img src="../../../images/css/animations/lessons/04-appear-and-leave.webp" alt="A clip of notifications sliding in and stacking up" width="100%"></a><br><a href="core/04-appear-and-leave.md">Lesson 4: Appear and leave: animate elements as they're added and removed</a><br>Let notifications slide in, stack and go.</td>
 </tr>
 </table>
 
@@ -101,11 +103,11 @@ For what nobody has to touch.
 
 <table>
 <tr>
-<td width="50%" valign="top"><a href="core/05-keyframes.md"><img src="../../../images/css/animations/README/lessons/05-keyframes.webp" alt="A clip of a chat with a turning ring and three jumping dots" width="100%"></a><br><a href="core/05-keyframes.md">Lesson 5: Keyframes: draw a movement that plays by itself</a><br>Bring a chat to life: a loading ring, grey shapes and three dots.</td>
-<td width="50%" valign="top"><a href="core/06-timing.md"><img src="../../../images/css/animations/README/lessons/06-timing.webp" alt="A clip of a leaderboard whose rows arrive from the bottom up" width="100%"></a><br><a href="core/06-timing.md">Lesson 6: Timing: decide when an animation starts, stops and what it leaves</a><br>Reveal a leaderboard row by row, the winner last.</td>
+<td width="50%" valign="top"><a href="core/05-keyframes.md"><img src="../../../images/css/animations/lessons/05-keyframes.webp" alt="A clip of a chat with a turning ring and three jumping dots" width="100%"></a><br><a href="core/05-keyframes.md">Lesson 5: Keyframes: draw a movement that plays by itself</a><br>Bring a chat to life: a loading ring, grey shapes and three dots.</td>
+<td width="50%" valign="top"><a href="core/06-timing.md"><img src="../../../images/css/animations/lessons/06-timing.webp" alt="A clip of a leaderboard whose rows arrive from the bottom up" width="100%"></a><br><a href="core/06-timing.md">Lesson 6: Timing: decide when an animation starts, stops and what it leaves</a><br>Reveal a leaderboard row by row, the winner last.</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="core/07-numbers-and-gradients.md"><img src="../../../images/css/animations/README/lessons/07-numbers-and-gradients.webp" alt="A clip of a number counting up to 212 as a yellow ring fills round it" width="100%"></a><br><a href="core/07-numbers-and-gradients.md">Lesson 7: Numbers and gradients: count up and fill a ring</a><br>Count up a year's reading, inside a ring that fills.</td>
+<td width="50%" valign="top"><a href="core/07-numbers-and-gradients.md"><img src="../../../images/css/animations/lessons/07-numbers-and-gradients.webp" alt="A clip of a number counting up to 212 as a yellow ring fills round it" width="100%"></a><br><a href="core/07-numbers-and-gradients.md">Lesson 7: Numbers and gradients: count up and fill a ring</a><br>Count up a year's reading, inside a ring that fills.</td>
 <td width="50%"></td>
 </tr>
 </table>
@@ -116,8 +118,8 @@ For scrolling, and for one view that turns into another.
 
 <table>
 <tr>
-<td width="50%" valign="top"><a href="core/08-scroll-animations.md"><img src="../../../images/css/animations/README/lessons/08-scroll-animations.webp" alt="A clip of a page about a frozen harbour being scrolled" width="100%"></a><br><a href="core/08-scroll-animations.md">Lesson 8: Scroll animations: move things as people read</a><br>Let a harbour drift past, and cards rise, as people read.</td>
-<td width="50%" valign="top"><a href="core/09-view-transitions.md"><img src="../../../images/css/animations/README/lessons/09-view-transitions.webp" alt="A clip of an album cover that grows out of a grid into its own page" width="100%"></a><br><a href="core/09-view-transitions.md">Lesson 9: View transitions: turn one view into another</a><br>Grow an album's cover into its own page.</td>
+<td width="50%" valign="top"><a href="core/08-scroll-animations.md"><img src="../../../images/css/animations/lessons/08-scroll-animations.webp" alt="A clip of a page about a frozen harbour being scrolled" width="100%"></a><br><a href="core/08-scroll-animations.md">Lesson 8: Scroll animations: move things as people read</a><br>Let a harbour drift past, and cards rise, as people read.</td>
+<td width="50%" valign="top"><a href="core/09-view-transitions.md"><img src="../../../images/css/animations/lessons/09-view-transitions.webp" alt="A clip of an album cover that grows out of a grid into its own page" width="100%"></a><br><a href="core/09-view-transitions.md">Lesson 9: View transitions: turn one view into another</a><br>Grow an album's cover into its own page.</td>
 </tr>
 </table>
 
@@ -127,11 +129,11 @@ For your Java: hold a movement, make one, or put several together.
 
 <table>
 <tr>
-<td width="50%" valign="top"><a href="core/10-control-animations.md"><img src="../../../images/css/animations/README/lessons/10-control-animations.webp" alt="A clip of a goal seen from above, with a bar that runs along" width="100%"></a><br><a href="core/10-control-animations.md">Lesson 10: Control animations from Java: pause, rewind and hear the end</a><br>Give a goal its replay, with a bar to drag.</td>
-<td width="50%" valign="top"><a href="core/11-make-animations.md"><img src="../../../images/css/animations/README/lessons/11-make-animations.webp" alt="A clip of a ruby, a key and a map flying from a chest into a backpack" width="100%"></a><br><a href="core/11-make-animations.md">Lesson 11: Make animations in Java: animate(), for when only Java knows where</a><br>Throw treasure into a backpack.</td>
+<td width="50%" valign="top"><a href="core/10-control-animations.md"><img src="../../../images/css/animations/lessons/10-control-animations.webp" alt="A clip of a goal seen from above, with a bar that runs along" width="100%"></a><br><a href="core/10-control-animations.md">Lesson 10: Control animations from Java: pause, rewind and hear the end</a><br>Give a goal its replay, with a bar to drag.</td>
+<td width="50%" valign="top"><a href="core/11-make-animations.md"><img src="../../../images/css/animations/lessons/11-make-animations.webp" alt="A clip of a ruby, a key and a map flying from a chest into a backpack" width="100%"></a><br><a href="core/11-make-animations.md">Lesson 11: Make animations in Java: animate(), for when only Java knows where</a><br>Throw treasure into a backpack.</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="core/12-groups-and-sequences.md"><img src="../../../images/css/animations/README/lessons/12-groups-and-sequences.webp" alt="A clip of 2nd of 8 landing, and three numbers counting up" width="100%"></a><br><a href="core/12-groups-and-sequences.md">Lesson 12: Groups and sequences: play a whole scene as one</a><br>Play the end of a race, and let a press skip it.</td>
+<td width="50%" valign="top"><a href="core/12-groups-and-sequences.md"><img src="../../../images/css/animations/lessons/12-groups-and-sequences.webp" alt="A clip of 2nd of 8 landing, and three numbers counting up" width="100%"></a><br><a href="core/12-groups-and-sequences.md">Lesson 12: Groups and sequences: play a whole scene as one</a><br>Play the end of a race, and let a press skip it.</td>
 <td width="50%"></td>
 </tr>
 </table>
@@ -142,8 +144,8 @@ For what the web leaves to a library.
 
 <table>
 <tr>
-<td width="50%" valign="top"><a href="core/13-follow-a-drag.md"><img src="../../../images/css/animations/README/lessons/13-follow-a-drag.webp" alt="A clip of a drawer being pulled up over a map" width="100%"></a><br><a href="core/13-follow-a-drag.md">Lesson 13: Follow a drag: let people hold the movement</a><br>Pull up a drawer, let go of it, or throw it.</td>
-<td width="50%" valign="top"><a href="core/14-animated-values.md"><img src="../../../images/css/animations/README/lessons/14-animated-values.webp" alt="A clip of a green line bending from one shape into another" width="100%"></a><br><a href="core/14-animated-values.md">Lesson 14: Animated values: move what CSS can't reach</a><br>Bend a chart from a week into a year.</td>
+<td width="50%" valign="top"><a href="core/13-follow-a-drag.md"><img src="../../../images/css/animations/lessons/13-follow-a-drag.webp" alt="A clip of a drawer being pulled up over a map" width="100%"></a><br><a href="core/13-follow-a-drag.md">Lesson 13: Follow a drag: let people hold the movement</a><br>Pull up a drawer, let go of it, or throw it.</td>
+<td width="50%" valign="top"><a href="core/14-animated-values.md"><img src="../../../images/css/animations/lessons/14-animated-values.webp" alt="A clip of a green line bending from one shape into another" width="100%"></a><br><a href="core/14-animated-values.md">Lesson 14: Animated values: move what CSS can't reach</a><br>Bend a chart from a week into a year.</td>
 </tr>
 </table>
 
@@ -153,7 +155,7 @@ For the day when nothing moves.
 
 <table>
 <tr>
-<td width="50%" valign="top"><a href="core/15-mistakes.md"><img src="../../../images/css/animations/README/lessons/15-mistakes.webp" alt="A clip of a bakery's page, still on the left and moving on the right" width="100%"></a><br><a href="core/15-mistakes.md">Lesson 15: Mistakes: find out why it doesn't move, or stutters</a><br>Mend a page that's broken in six places.</td>
+<td width="50%" valign="top"><a href="core/15-mistakes.md"><img src="../../../images/css/animations/lessons/15-mistakes.webp" alt="A clip of a bakery's page, still on the left and moving on the right" width="100%"></a><br><a href="core/15-mistakes.md">Lesson 15: Mistakes: find out why it doesn't move, or stutters</a><br>Mend a page that's broken in six places.</td>
 <td width="50%"></td>
 </tr>
 </table>

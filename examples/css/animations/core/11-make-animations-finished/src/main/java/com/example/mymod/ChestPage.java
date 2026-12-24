@@ -82,8 +82,12 @@ public final class ChestPage extends UIElement {
         }
     }
 
-    /** Puts all six back, and empties the backpack. */
+    /** Puts all six back, and empties the backpack. Not while one is still on its way. */
     private void fill() {
+        boolean flying = carried + left.size() < LOOT.length;
+        if (flying && !chest.children().isEmpty()) {
+            return;
+        }
         chest.removeAll();
         left.clear();
         for (String name : LOOT) {

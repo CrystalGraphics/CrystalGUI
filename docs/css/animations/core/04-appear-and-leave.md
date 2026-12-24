@@ -9,7 +9,7 @@ kind: lesson
 
 <!-- remake: python tools/studio/studio.py take css/animations/core/04-appear-and-leave -->
 
-You gave your notification a lovely fade. Then your Java removes it, and it's gone before it could.
+Suppose you give a notification a lovely fade for when it goes. Then your Java removes it, and it's gone before it could.
 
 It makes sense, really. You can't watch somebody leave a room if they're not in it any more. They have to walk out first. So let's teach a notification to walk in, and to walk out:
 
@@ -140,7 +140,7 @@ Add a line above it:
 
 **You should see:** no change yet. **That's right:** nothing on it moves when it leaves, so it has nothing to wait for.
 
-**If you don't:** if it doesn't close at all, look at the order. The `removeSelf` line is still needed.
+**If you don't:** if it doesn't close at all, the line with `removeSelf` is missing. You need both.
 
 ---
 
@@ -198,7 +198,7 @@ And in `.corner`, the line that lets it start from a height without a number:
 
 <p><img src="../../../../images/css/animations/core/04-appear-and-leave/step-5.webp" alt="A clip of two photo editors, each with three notifications, slowed down. The middle one is closed in both. On the left, the last one waits and then jumps up. On the right, it glides up while the closed one is still leaving" width="720"></p>
 
-**If you don't:** if they still jump, look at the `interpolate-size`. It belongs on the corner, so that it's there before the note leaves.
+**If you don't:** if they still jump, look for the `interpolate-size`. On the corner, it works for every note in it.
 
 **That's the whole trick.** Close two at once, or send one while another's leaving. It holds up.
 

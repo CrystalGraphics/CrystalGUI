@@ -161,7 +161,7 @@ import com.crystalgraphics.easing.CgSpringEasing;
 
 ### 4. Bend it
 
-What's a line? For the mod, it's 30 heights. So to bend it, 30 numbers have to travel. Do you need 30 `AnimatedValue`s? One will do. It can hold as many as you like, and they travel together:
+What's a line? For the mod, it's 30 heights. So to bend it, 30 numbers have to travel. Do you need 30 `AnimatedValue`s? One will do. It can hold as many as you like, and they travel together. Put this one **below** `chart`, because that's what it draws on:
 
 ```java
     private final AnimatedValue shape = new AnimatedValue(chart,
@@ -180,7 +180,7 @@ Now you see why the mod has a `spread`. A week has 7 days, and a month has 30. B
 
 <p><img src="../../../../images/css/animations/core/14-animated-values/step-4.webp" alt="A clip of the chart. Month is pressed, and the line bends into a new shape. Then Year is pressed, and the line shoots up and out of the top of the chart, while the scale says 300,000" width="560"></p>
 
-**If you don't:** if it comes out flat, look at `all(now)`. It has to be all the numbers, not only the first.
+**If you don't:** if Java says `illegal forward reference`, the new field is above `chart`. If the line still jumps from one shape to the next, the old call to `drawLine` is still in `show`.
 
 A week and a month have the same scale. A year is counted in steps a *month*: hundreds of thousands. But you're drawing with a top of `15000`, whatever's shown. *(If two lines have as many points as each other and share a scale, CSS can bend one into the other by itself, with `transition: d`. [Shapes](../../../svg/reference/shapes.md#change-one-shape-into-another) shows how. From here on, it couldn't.)*
 
@@ -211,7 +211,7 @@ The heights are numbers `0` to `29`. So number `30`, which is `POINTS`, is the t
 
 <p><img src="../../../../images/css/animations/core/14-animated-values/step-5.webp" alt="A clip of the chart. Year is pressed. The line bends calmly into the shape of the year while the scale counts from 15,000 up to 300,000 beside it" width="560"></p>
 
-**If you don't:** if the line's flat at the bottom, `goal[POINTS] = top` is missing.
+**If you don't:** if the numbers beside it say `0`, `goal[POINTS] = top` is missing. Then the line has nothing to measure itself against, and it's gone as well.
 
 Why not a second `AnimatedValue` for the top? They'd set off together. But one might arrive a frame before the other. Then the line and its scale wouldn't agree. **What belongs together travels together.**
 
@@ -271,7 +271,7 @@ It's never late, and it never jerks. **`after(this, 3, …)`** is the third of t
 | **`AnimatedValue`** | it isn't CSS. It's a number of yours, with somewhere to go |
 | **the scheduler** | it has nowhere to go: it's for ever, or for later |
 
-Take the first one that can do it. CSS goes on moving smoothly even when your Java's busy. The last two can't, because they *are* your Java.
+Take the first one that can do it. The first two can go on moving smoothly even when your Java's busy, if they only move, turn, stretch or fade something: [Lesson 15](15-mistakes.md#6-take-the-load-off-the-bar) shows it. The last two never can, because they *are* your Java.
 
 ---
 

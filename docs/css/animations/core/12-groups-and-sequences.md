@@ -163,7 +163,7 @@ import com.crystalgui.style.animation.SequenceEffect;
 
 <p><img src="../../../../images/css/animations/core/12-groups-and-sequences/step-2.webp" alt="Two clips of the scene side by side. On the left, the title lands in half a second. On the right, it takes over a second. In both, the number only starts to count once the title has landed" width="866"></p>
 
-**If you don't:** if the title's there already before it falls, look for the `fill` in `land()`. Everyone in the row shows their first keyframe until it's their turn. That's lesson 6's `both`, and each one needs its own.
+**If you don't:** if the number's there already while the title falls, look for the `fill` in `count()`. Everyone in the row shows their first keyframe until it's their turn. That's lesson 6's `both`, and each one needs its own.
 
 ---
 
@@ -239,11 +239,14 @@ The first time, it's lovely. The tenth time, they want to race. So a press anywh
 
 That goes at the end of the constructor. **`finish()`** you've seen on the ruler in lesson 10: it moves an animation to its end. This animation is the whole scene.
 
+- **`onMouseDown`** hears a press on the page. `el` is the element that heard it, and `press` is the press itself. You don't need either of them here, but they have to be there.
+- **`false, true`** say when to listen. A press on something *inside* the page is passed on from there to everything round it, and `true` hears it as it comes by. So a press on a number counts, too. `false` is the other direction, and you'll seldom want it.
+
 **You should see:** press while it's playing, and everything's in its place at once. No number is half counted.
 
 <p><img src="../../../../images/css/animations/core/12-groups-and-sequences/step-5.webp" alt="A clip of the scene. The title has landed and the numbers have begun to count when the pointer presses. All at once, every number is at its end, and the stamp is there" width="640"></p>
 
-**If you don't:** the line has to be in the constructor, below `append(…)`.
+**If you don't:** the line has to be in the constructor, between its brackets, and not in `play()`.
 
 **Every scene that people see more than once needs this.** It costs you one line.
 
@@ -255,12 +258,15 @@ That goes at the end of the constructor. **`finish()`** you've seen on the ruler
 
 ```java
     private void leave() {
-        scene.playbackRate(-2);
-        scene.play();
+        if (scene.playbackRate() > 0) {
+            scene.playbackRate(-2);
+            scene.play();
+        }
     }
 ```
 
-**`playbackRate(-2)`** is *backwards, and twice as fast*. `play()` starts from the end, because it's backwards.
+- **`playbackRate(-2)`** is *backwards, and twice as fast*. `play()` starts from the end, because it's backwards.
+- **The `if`** is for people who press twice. Once it runs backwards, its rate is below zero, and there's nothing left to pack away.
 
 **You should see:** the stamp lifts off, the numbers run down to nothing, and the title flies back to where it came from. The road's still there, and you can drive on.
 
@@ -417,8 +423,10 @@ public final class FinishPage extends UIElement {
 
     /** Packs it all away again. */
     private void leave() {
-        scene.playbackRate(-2);
-        scene.play();
+        if (scene.playbackRate() > 0) {
+            scene.playbackRate(-2);
+            scene.play();
+        }
     }
 
     private static UIText text(String name, String words) {

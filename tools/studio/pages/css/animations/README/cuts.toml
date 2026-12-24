@@ -1,7 +1,7 @@
 # Each lesson's opening clip, cut to its best few seconds for the home page.
 #   python tools/studio/cut.py css/animations/README
 
-images = "images/css/animations/README/lessons"
+images = "images/css/animations/lessons"
 width = 640
 
 [[cut]]

@@ -34,7 +34,7 @@ link has the CSS and pictures of it, so open the page before writing any. Paths 
   rest. In a UI with a look of its own, `spring()` is worth trying on position and size, never on a colour.
 - **On its own:** an `animation` (`motion/animations.md`), for one thing at a time.
 - **Between two layouts:** a view transition (`motion/view-transitions.md`) moves a chosen card into its details.
-- **From Java**, for something with a start and an end, such as a reward: `motion/animations-from-java.md`.
+- **From Java**, for something with a start and an end, such as a reward: `motion/web-animations-api.md`.
 - **Move `transform` and `opacity`**, so nothing round it is laid out again. Move a picture or a shape and not words:
   letters that keep growing look rough.
 - **Nothing tells you that a player wants less movement.** `prefers-reduced-motion` always answers *no preference*. So never

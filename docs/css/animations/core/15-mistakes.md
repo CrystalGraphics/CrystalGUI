@@ -36,7 +36,7 @@ It's broken in six places, **on purpose.** Each one is a different kind of mista
 
 Think of a race. You're at the finish, and nobody comes. What could it be?
 
-<p><img src="../../../../images/css/animations/core/15-mistakes/questions.webp" alt="Three cards. 1, did it start? A runner stands at the line, and nobody has fired the pistol. 2, does it have somewhere to go? The finish line is right where the runner stands. 3, is something else winning? Two hands pull at one lever" width="866"></p>
+<p><img src="../../../../images/css/animations/core/15-mistakes/questions.webp" alt="Three cards. 1, did it start? A runner is ready to go, beside a traffic light that's red. 2, does it have somewhere to go? The finish is right where the runner stands. 3, is something else winning? A lever with one arrow pulling to the left, and one to the right" width="866"></p>
 
 1. **Did it start?** Perhaps nobody told them to run.
 2. **Does it have somewhere to go?** If the finish is where they stand, they've arrived, and you've seen nothing.
@@ -69,7 +69,7 @@ A bakery's page about your order: four stops with a van, what's in the bag, a bu
 The van should drive from the oven to you. It stands still. So ask the first question. There's a list you can look at, of **everything that's moving**. Press **F9**. That opens the *Frame Profiler*, one of CrystalGUI's own
 tools. Choose its tab **Animations**, and then *Your order* in the row at the top.
 
-<p><img src="../../../../images/css/animations/core/15-mistakes/tab-before.webp" alt="The Animations tab. It lists CSS animations with their names, what they're on, whether they're running, and a slider each. There's one called load on the bar, one called arrive on the button, and one called beat on the dot. None is called drive" width="520"></p>
+<p><img src="../../../../images/css/animations/core/15-mistakes/tab-before.webp" alt="The Animations tab. It lists three CSS animations with their names, what they're on and whether they're running: beat on the dot, load on the bar, and arrive on the button. Arrive has a slider. None is called drive" width="520"></p>
 
 Each row's a movement: its name, what it's on, and how far it is. One that has an end has a slider, and you can pull it back and forth. Now look for the van. In the CSS, its movement is called `drive`.
 
@@ -187,7 +187,7 @@ It was `display: none` until now. So one frame ago, it didn't exist. **A transit
 
 <p><img src="../../../../images/css/animations/core/15-mistakes/step-4.webp" alt="A clip of the order page. The pointer presses Pay, and a green note, paid, thank you, fades in and rises beside the button" width="460"></p>
 
-**If you don't:** the selector has to be the one that shows it, `.paid.shown`.
+**If you don't:** it takes two pieces. The `transition` in `.paid` was there already. The block at the end has two closing brackets, one for each of its opening ones.
 
 ---
 
@@ -203,7 +203,7 @@ It moved when the window opened, though. It grew into its place, with `arrive`. 
 finished  ·  400 / 400 ms  ·  linear
 ```
 
-It's finished. So why's it still in the list? Because it's **holding on**:
+It's finished. But has it **let go**? The list doesn't say. The rule does:
 
 ```css
     animation: arrive 0.4s ease-out both;
@@ -226,7 +226,7 @@ Does it have to hold the end? No. The button looks like that by itself. It only 
 
 <p><img src="../../../../images/css/animations/core/15-mistakes/step-5.webp" alt="A clip of the order page. The pointer moves onto the orange button, call the bakery, and it grows a little. The pointer leaves, and it shrinks back" width="460"></p>
 
-**If you don't:** look at the list again. `arrive` should be gone from it.
+**If you don't:** is it `backwards` now, in the rule for `.page .call`? Don't let the list worry you: `arrive` stays in there, finished, for as long as a rule plays it. What's changed is that it isn't holding anything.
 
 **Only hold what you need to hold.** If your keyframes end where the element is anyway, you never need `forwards` or `both`.
 
@@ -262,11 +262,11 @@ Only **[translate, rotate, scale, transform](../../reference/motion/transforms.m
 }
 ```
 
-**You should see:** the same bar as before. That's right: it looks the same, and it doesn't wait for your app any more.
+**You should see:** the same bar as before. That's right: it looks the same. But look at its row in the list. It says **`compositor`** at the end now, like the van's, so it doesn't wait for your app any more.
 
 <p><img src="../../../../images/css/animations/core/15-mistakes/step-6.webp" alt="A clip of the lower part of the order page. The orange bar under loading the map fills evenly from left to right, and starts again" width="460"></p>
 
-**If you don't:** if it grows from the middle, the `transform-origin` is missing.
+**If you don't:** if it grows from the middle, the `transform-origin` is missing. If its row doesn't say `compositor`, there's still a `width` in the keyframes.
 
 **That's all six.** The page is alive.
 
@@ -295,7 +295,7 @@ There's a list like this for the rest of CSS, too: [Find and fix mistakes](../..
 
 ## Try it yourself
 
-**Break it again.** Put a mistake of your own in the van's rule, and find it with only the list. Which of these three can you tell apart?
+**Break it again.** Put each of these in the van's rule, one after another. Close the window after each and open it again, so that everything starts from its beginning. Can you tell the three apart with only the list?
 
 1. `animation: drive 2.4s paused;`
 2. `animation: drive 2.4s 60s;`
@@ -305,8 +305,8 @@ There's a list like this for the rest of CSS, too: [Find and fix mistakes](../..
 <summary>Show the answer</summary>
 
 1. It's in the list, and it says **`paused`**. There's a **Play** button beside it.
-2. It's in the list, it says **`running`**, and its time goes up. But it's waiting for its delay, which is a whole minute.
-3. It's in the list, it's running, and its slider moves. Only the van doesn't. So it has nowhere to go. That's the second question.
+2. It's in the list, it says **`running`**, and its time goes up. But look at where it's going: **`62400 ms`**. That's its `2.4s`, and a delay of a whole minute before it.
+3. It's in the list, it's running, and its time goes up. Only the van doesn't move. So it has nowhere to go. That's the second question.
 
 All three look the same on the page. In the list, they don't.
 

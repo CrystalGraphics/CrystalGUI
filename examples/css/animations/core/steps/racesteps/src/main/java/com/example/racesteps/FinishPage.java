@@ -80,8 +80,10 @@ public final class FinishPage extends UIElement {
 
     /** Packs it all away again. */
     private void leave() {
-        scene.playbackRate(-2);
-        scene.play();
+        if (scene.playbackRate() > 0) {
+            scene.playbackRate(-2);
+            scene.play();
+        }
     }
 
     private static UIText text(String name, String words) {
