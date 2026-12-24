@@ -17,7 +17,7 @@ lossy = 88
 [lesson]
 starter = "examples/css/animations/core/08-scroll-animations"
 sheet = "src/main/resources/assets/mymod/ui/styles/patch-notes.css"
-in = { 1 = [".harbour"], 2 = [".harbour"], 3 = [".harbour"], 4 = [".notes"], 5 = [".title"], 6 = [".card"], 7 = [".card", ".stamp"] }
+in = { 1 = [".harbour"], 2 = [".harbour"], 3 = [".harbour"], 4 = [".notes"], 5 = [".title"], 6 = [".card"], 7 = [".stamp"] }
 
 [[picture]]
 name = "opening"

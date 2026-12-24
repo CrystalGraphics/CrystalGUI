@@ -75,13 +75,15 @@ Press the button. The sunset turns into night, all at once. Its two skies are in
 
 <p><img src="../../../../images/css/animations/core/07-numbers-and-gradients/step-1.webp" alt="A clip of the card. The pointer presses Show my year, and the orange and pink sky darkens slowly into a deep blue night" width="420"></p>
 
-**If you don't:** count the colours. Both skies need the same number of them, because the first glides to the first, the second to the second, and so on.
+**If you don't:** the line goes in `.card`, the look that the card always has.
+
+Both skies have three colours, and that helps: the first glides to the first, the second to the second, and so on. If one had two, the whole pictures would fade into each other instead.
 
 So what can glide, and what can't? It comes down to one question: **is there anything in between?**
 
 | Glides | Jumps |
 |---|---|
-| a colour, a length, an angle, `opacity`, a gradient with as many colours | a word, such as `flex` or `bold`, and **any variable of yours** |
+| a colour, a length, an angle, `opacity`, a gradient | a word, such as `flex` or `bold`, and **any variable of yours** |
 
 ---
 

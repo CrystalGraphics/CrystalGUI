@@ -180,7 +180,7 @@ Now you see why the mod has a `spread`. A week has 7 days, and a month has 30. B
 
 <p><img src="../../../../images/css/animations/core/14-animated-values/step-4.webp" alt="A clip of the chart. Month is pressed, and the line bends into a new shape. Then Year is pressed, and the line shoots up and out of the top of the chart, while the scale says 300,000" width="560"></p>
 
-**If you don't:** if Java says `illegal forward reference`, the new field is above `chart`. If the line still jumps from one shape to the next, the old call to `drawLine` is still in `show`.
+**If you don't:** if Java says `illegal forward reference`, the new field is above `chart`. If the new shape flashes up before the line bends into it, the old call to `drawLine` is still in `show`.
 
 A week and a month have the same scale. A year is counted in steps a *month*: hundreds of thousands. But you're drawing with a top of `15000`, whatever's shown. *(If two lines have as many points as each other and share a scale, CSS can bend one into the other by itself, with `transition: d`. [Shapes](../../../svg/reference/shapes.md#change-one-shape-into-another) shows how. From here on, it couldn't.)*
 

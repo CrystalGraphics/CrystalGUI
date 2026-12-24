@@ -38,7 +38,7 @@ You know how to draw a movement: the places in it, and how long it takes. In Jav
 
 <p><img src="../../../../images/css/animations/core/11-make-animations/three.webp" alt="One movement in three languages, with the same part in the same colour in each. CSS: keyframes from translate 0 0 to translate 200px 0, and 0.4s. JavaScript: ruby.animate with a list of two translates, and 400. CrystalGUI's Java: ruby.animate with 400, Keyframe.at(0) and Keyframe.at(1), each with a translate" width="866"></p>
 
-The one in the middle is what a browser does, in JavaScript. Ours is the same thing under the same name. And it gives you the same `Animation` that you held in [Lesson 10](10-control-animations.md).
+The one in the middle is what a browser does, in JavaScript. Ours is the same thing under the same name. And it gives you an `Animation`, to pause or rewind as in [Lesson 10](10-control-animations.md).
 
 ---
 
@@ -105,7 +105,7 @@ And this goes in `take`:
 
 **If you don't:** if the number changes and nothing flashes, the `animate` lines aren't in `landed()`. If the game doesn't start, look at the quotes: the property and the value each have their own.
 
-**What did it leave behind? Nothing.** Remember [lesson 6](06-timing.md#9-take-the-class-off-when-its-over), where the number needed a class, and the class had to come off again? Here there's no class. When the movement's over, it's gone.
+**What did it leave behind? Nothing.** In CSS, a flash like this needs a class, and [the class has to come off again](06-timing.md#9-take-the-class-off-when-its-over) before it can flash twice. Here there's no class. When the movement's over, it's gone.
 
 ---
 
@@ -192,7 +192,7 @@ Put it below the flight. Now two movements play on the copy at the same time. On
 
 <p><img src="../../../../images/css/animations/core/11-make-animations/step-4.webp" alt="Two pictures of the chest with the ruby drawn at many moments of its flight. On the left, a straight dotted line of rubies from the chest to the backpack. On the right, the rubies go up first and then down, in an arc" width="866"></p>
 
-**If you don't:** if it still goes straight, is this one below the flight, and on `copy`? If a press does nothing at all, the property is `translate` in here. It has to be `transform`, because only that one knows `translateY(…)`, and the log says so.
+**If you don't:** if it still goes straight, is this one below the flight, and on `copy`? If a press stops the app with an error, the property is `translate` in here. It has to be `transform`, because only that one knows `translateY(…)`.
 
 ---
 
@@ -222,7 +222,7 @@ And what's **`Composite.ADD`**? Three things can land right after each other, wh
 
 <p><img src="../../../../images/css/animations/core/11-make-animations/step-5.webp" alt="A clip of two backpacks, close up. Six things fall into each, quickly. The one without ADD bobs the same small way each time, with a jerk. The one with ADD is pushed further down by each one, and comes back up smoothly" width="640"></p>
 
-**If you don't:** if the backpack jumps out of its place and back, one of the two keyframes has no `composite`.
+**If you don't:** if the backpack stays where it is, these lines aren't in `landed()`. If you've forgotten a `composite`, you won't see it yet. You will after step 6, when the bumps don't add up.
 
 ---
 

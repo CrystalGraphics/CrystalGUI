@@ -129,7 +129,7 @@ That goes in `.harbour` too. The frame is `240px` tall. So by the time it has sc
 
 <p><img src="../../../../images/css/animations/core/08-scroll-animations/step-3.webp" alt="A clip of the page being scrolled. The words and the frame go up, and the harbour inside goes up at half the speed, so it seems to lie further back" width="480"></p>
 
-**If you don't:** if it moves at first and then jumps back, look for `both` in the line above. It has to stay on its last drawing after `240px`.
+**If you don't:** if it goes up as fast as the words, look at the order of the three lines. `animation` has to be the first of them.
 
 ---
 
@@ -280,10 +280,21 @@ No! A stamp that comes down slowly, because you scroll slowly, isn't a stamp. It
 }
 ```
 
-When should it land? Once the whole **card** is in. Before that, the card's still rising, and pale. So the card says when. In `.card`:
+When should it land? Once the whole **card** is in. Before that, the card's still rising, and pale. So the card says when. That's the last line here:
 
 ```css
+.card {
+    width: 432px;
+    margin: 0 24px 14px 24px;
+    padding: 18px 20px;
+    gap: 6px;
+    border-radius: 14px;
+    background: #1f3059;
+    animation: arrive linear both;
+    animation-timeline: view();
+    animation-range: entry;
     timeline-trigger: --seen view() contain;
+}
 ```
 
 And in `.stamp`, the part that listens:
@@ -301,7 +312,7 @@ And in `.stamp`, the part that listens:
 
 <p><img src="../../../../images/css/animations/core/08-scroll-animations/step-7.webp" alt="A clip of the page being scrolled. As soon as the whole card called Ice fishing is in the window, a stamp slams down on it from three times its size: new. It stays there when the page is scrolled away and back" width="480"></p>
 
-**If you don't:** if it never comes, the name isn't the same in both lines, or the first one isn't in `.card`. If it's there already, the `animation-trigger` line is missing. To see it land again, open the window again.
+**If you don't:** if it never comes, the name isn't the same in both lines. If it lands while its card is still pale, the first line is in `.stamp` and not in `.card`. If it's there from the start, the `animation-trigger` line is missing. To see it land again, open the window again.
 
 **And that's a page that people will scroll through twice.**
 
@@ -364,6 +375,7 @@ And one more thing to think about: `leave` shouldn't touch the card before its t
     animation: arrive linear both, leave linear forwards;
     animation-timeline: view();
     animation-range: entry, exit;
+    timeline-trigger: --seen view() contain;
 }
 ```
 
@@ -458,11 +470,10 @@ This is the file you changed. The rest are the same as in the mod you started wi
     gap: 6px;
     border-radius: 14px;
     background: #1f3059;
-    animation: slam 0.3s ease-in both;
+    animation: arrive linear both;
     animation-timeline: view();
     animation-range: entry;
     timeline-trigger: --seen view() contain;
-    animation-trigger: --seen play-once;
 }
 
 .name {
@@ -479,7 +490,6 @@ This is the file you changed. The rest are the same as in the mod you started wi
     border: 3px solid #ff7a6b;
     border-radius: 8px;
     rotate: 12deg;
-    timeline-trigger: --seen view() contain;
     animation: slam 0.3s ease-in both;
     animation-trigger: --seen play-once;
 }
