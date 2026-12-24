@@ -46,7 +46,7 @@ You know how to say what something looks like at each point on a way: that's `@k
 
 ## What you need
 
-- **[Lesson 5: Keyframes: draw a movement that plays by itself](05-keyframes.md), read.** In [Lesson 8: Scroll animations: move things as people read](08-scroll-animations.md), you gave a movement another timeline, and here you'll do it again.
+- **[Lesson 5: Keyframes: draw a movement that plays by itself](05-keyframes.md), read.** [Lesson 8: Scroll animations: move things as people read](08-scroll-animations.md) gives a movement another timeline as well. It helps, but you can do without it.
 - **A fresh copy of [this lesson's mod](../../../../examples/css/animations/core/13-follow-a-drag/),** open in the game. Copy the whole folder to a new place, such as
   `my-town`, start the game from there, and open *Town map* from the launcher.
 - **Two of its files open in your editor:**
@@ -102,7 +102,7 @@ In the CSS, the timeline gets a name, and the seconds go. Both lines are in `.dr
     animation-timeline: --drawer;
 ```
 
-You choose the name, and it starts with two hyphens. In lesson 8, somebody's scrolling was called that. Here, it'll be a number in Java. In `TownPage.java`, make one, next to `grip`:
+You choose the name, and it starts with two hyphens. A **timeline** is whatever decides how far along a movement is. Usually it's a clock. Here, it'll be a number in Java. In `TownPage.java`, make one, next to `grip`:
 
 ```java
     /** How far the drawer is open, from 0 to 1. */
@@ -164,7 +164,7 @@ Now **throw it**. Take it only a bit of the way, but quickly, and let go while y
 
 <p><img src="../../../../images/css/animations/core/13-follow-a-drag/throw.webp" alt="A clip of the map. The pointer flicks the drawer up a short way, very quickly, and lets go. Though it's nowhere near the middle, the drawer flies all the way open" width="420"></p>
 
-It goes on in your direction, though the other end was nearer. That one line knows how fast your hand was when it let go. The spring starts at that speed, so you can't see where your hand stops and the spring begins. Do you remember the spring that keeps its speed, from [lesson 3](03-easing-and-springs.md)? It's that one.
+It goes on in your direction, though the other end was nearer. That one line knows how fast your hand was when it let go. The spring starts at that speed, so you can't see where your hand stops and the spring begins. [Lesson 3](03-easing-and-springs.md#5-change-your-mind-halfway) has more about springs that keep their speed.
 
 ---
 
@@ -215,7 +215,7 @@ Only the last two lines in `.shade` and in `.arrow` are new. The shade is an ele
 
 <p><img src="../../../../images/css/animations/core/13-follow-a-drag/step-4.webp" alt="A clip of the map. As the pointer pulls the drawer up and down, the map behind it gets darker and lighter, and the arrow at the top right turns over and back" width="420"></p>
 
-**If you don't:** if the drawer goes dark and doesn't move any more, the two lines are in `.drawer`. They took the place of its own `pull`. They belong in `.shade`.
+**If you don't:** if the drawer turns see-through and doesn't move any more, the two lines are in `.drawer`. They took the place of its own `pull`. They belong in `.shade`.
 
 ---
 
@@ -306,7 +306,7 @@ It's in the mod as *Volume*. There, the knob, its mark and its number all follow
 
 **Let the photos wait.** They should only fade in during the second half of the way.
 
-It's a new `@keyframes`, on `.photos`, with the same timeline. In lesson 8, you told a movement which part of the scrolling was its own, with `animation-range`. Here, the whole way is `100%`.
+It's a new `@keyframes`, on `.photos`, with the same timeline. **`animation-range`** tells a movement which part of the way is its own: `animation-range: 20% 60%` starts at a fifth, and is done before two thirds. The whole way is `100%`.
 
 <details>
 <summary>Show the answer</summary>

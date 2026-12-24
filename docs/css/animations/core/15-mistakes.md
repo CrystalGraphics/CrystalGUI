@@ -187,7 +187,7 @@ It was `display: none` until now. So one frame ago, it didn't exist. **A transit
 
 <p><img src="../../../../images/css/animations/core/15-mistakes/step-4.webp" alt="A clip of the order page. The pointer presses Pay, and a green note, paid, thank you, fades in and rises beside the button" width="460"></p>
 
-**If you don't:** it takes two pieces. The `transition` in `.paid` was there already. The block at the end has two closing brackets, one for each of its opening ones.
+**If you don't:** it takes two pieces. The `transition` in `.paid` was there already, and it has to stay. And in the new block, the two lines are inside a rule, and that rule is inside `@starting-style`.
 
 ---
 

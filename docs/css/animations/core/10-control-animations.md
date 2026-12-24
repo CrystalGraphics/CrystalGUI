@@ -196,20 +196,21 @@ So whoever takes the bar should stop the replay, and whoever lets go should set 
         if (held) {
             wasRunning = ball.getAnimation("ball").playState() == Animation.PlayState.RUNNING;
         }
+        boolean goesOn = !held && wasRunning && bar.getValue() < 1;
         for (Animation each : scene.getAnimations(true)) {
             if (held) {
                 each.pause();
-            } else if (wasRunning) {
+            } else if (goesOn) {
                 each.play();
             }
         }
-        goes(!held && wasRunning);
+        goes(goesOn);
     }
 ```
 
 - **`held`** is `true` when a hand takes the bar, and `false` when it lets go. The same `onDragging` calls this.
 - **`wasRunning`** remembers how things were when the hand came. It's at the top of the file already.
-- **`!held && wasRunning`** is *let go, and it was running*. Only then does it go on.
+- **`goesOn`** is three things at once: they've let go, it was running, and the bar isn't at its right end. Only then does it go on. At the end, there's nothing left to play, and `play()` would start again from the beginning.
 
 **You should see:** take the handle, and the whole match freezes. Stop just before the ball goes in, for as long as you like. Let go, and it goes in.
 
@@ -378,7 +379,7 @@ And one bit of Java: when the line's animation has ended, the note goes.
         });
 ```
 
-Why the last rule in the CSS? As you know from [lesson 4](04-appear-and-leave.md#3-ask-it-to-wait), a note that leaves waits for everything on it that still moves. If somebody took the note away early, it'd wait for its own line, for up to four seconds.
+Why the last rule in the CSS? A note that leaves [waits](04-appear-and-leave.md#3-ask-it-to-wait) for everything on it that still moves. If somebody took the note away early, it'd wait for its own line, for up to four seconds.
 
 ---
 
@@ -414,8 +415,11 @@ And one method for both:
         for (Animation each : scene.getAnimations(true)) {
             each.currentTime(Math.max(0, each.currentTime() + milliseconds));
         }
+        goes(ball.getAnimation("ball").playState() == Animation.PlayState.RUNNING);
     }
 ```
+
+Why the last line? If the replay was over, a second back sets it going again, and the first button has to know.
 
 At the other end, there's nothing to do. If you go past `6000`, it's finished.
 
@@ -520,14 +524,15 @@ public final class ReplayPage extends UIElement {
         if (held) {
             wasRunning = ball.getAnimation("ball").playState() == Animation.PlayState.RUNNING;
         }
+        boolean goesOn = !held && wasRunning && bar.getValue() < 1;
         for (Animation each : scene.getAnimations(true)) {
             if (held) {
                 each.pause();
-            } else if (wasRunning) {
+            } else if (goesOn) {
                 each.play();
             }
         }
-        goes(!held && wasRunning);
+        goes(goesOn);
     }
 
     /** The replay has begun, so there's an animation to listen to. */

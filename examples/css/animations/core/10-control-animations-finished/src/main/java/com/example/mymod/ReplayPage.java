@@ -86,14 +86,15 @@ public final class ReplayPage extends UIElement {
         if (held) {
             wasRunning = ball.getAnimation("ball").playState() == Animation.PlayState.RUNNING;
         }
+        boolean goesOn = !held && wasRunning && bar.getValue() < 1;
         for (Animation each : scene.getAnimations(true)) {
             if (held) {
                 each.pause();
-            } else if (wasRunning) {
+            } else if (goesOn) {
                 each.play();
             }
         }
-        goes(!held && wasRunning);
+        goes(goesOn);
     }
 
     /** The replay has begun, so there's an animation to listen to. */
