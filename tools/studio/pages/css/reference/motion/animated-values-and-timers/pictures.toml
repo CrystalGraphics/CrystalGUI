@@ -1,0 +1,21 @@
+# The clip in docs/css/reference/motion/animated-values-and-timers.md. Its app is in the Web Animations API page's mod.
+#   python tools/studio/studio.py take css/reference/motion/animated-values-and-timers
+
+page = "docs/css/reference/motion/animated-values-and-timers.md"
+images = "images/css/reference/motion/animated-values-and-timers"
+examples = ["css/reference/motion/web-animations-api"]
+scene = "default"
+
+[defaults]
+sheet = "moves:moves"
+crop = "window"
+around = 0
+lossy = 85
+
+[[picture]]
+name = "values"
+app = "moves:values"
+window = [300, 120, 700, 270]
+clip = { seconds = 4.6, fps = 30, start = [["point", "button @ Go"]], later = [
+    [0.5, ["click", "button @ Go"]], [2.2, ["click", "button @ Go"]], [2.5, ["click", "button @ Go"]],
+] }

@@ -120,6 +120,17 @@ public class AnimatedVariableTest {
     }
 
     @Test
+    public void editingItsKeyframesKeepsIt() {
+        show("");
+        StyleSheet sheet = StyleSheet.parse(registers("--myNumber", "<number>", false, "0")
+                + "@keyframes run { from { --myNumber: 0; } to { --myNumber: 10; } } .card { animation: run 1s linear both; }");
+        document.styles().addStylesheet(sheet);
+        at(0, "--myNumber");
+        sheet.keyframesRule("run").findRule("to").setProperty("--myNumber", "20");
+        assertEquals("10", at(0.5, "--myNumber"));
+    }
+
+    @Test
     public void compositionAddsToTheElementsOwn() {
         show(registers("--n", "<number>", false, "0") + "@keyframes more { from { --n: 0; } to { --n: 10; } }"
                 + ".card { --n: 100; animation: more 1s linear both; animation-composition: add; }");

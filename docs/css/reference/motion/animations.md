@@ -1203,10 +1203,60 @@ an animation is taken away before it finishes, such as when its class is removed
 One that has finished is not cancelled.
 
 If an element only has to fade out before it goes, as here, there's a shorter way:
-[Let an element finish leaving](animations-from-java.md#let-an-element-finish-leaving).
+[Let an element finish leaving](#let-an-element-finish-leaving).
 
 An animation on `::view-transition-group(card)` or one of the other [view transition](view-transitions.md) pseudo-elements
 tells the element the transition runs on, and `event.pseudoElement()` says which, such as `::view-transition-old(card)`.
 It is `null` for an animation on the element itself.
 
-To play, pause, seek or cancel an animation, or to start one from Java, see [Control animations from Java](animations-from-java.md).
+To play, pause, seek or cancel an animation, or to start one from Java, see the [Web Animations API](web-animations-api.md).
+
+---
+
+## Let an element finish leaving
+
+When Java removes an element, it's gone by the next frame, so it has no time to fade out. **Call `exitOnRemove(true)` on it, and a removal waits.** The
+element gets the [state](../selectors/states.md#states-your-java-sets) `exiting`, plays whatever your CSS gives that state, and then leaves:
+
+```java
+note.exitOnRemove(true);
+note.removeSelf();          // now, or whenever it should go
+```
+
+```css
+.note:state(exiting) {
+    animation: leave 0.4s ease-in forwards;
+}
+
+@keyframes leave {
+    to { opacity: 0; transform: translateY(28px); }
+}
+```
+
+<p><img src="../../../../images/css/reference/motion/animations/leaving.webp" alt="A clip of three buttons with players' names. The pointer presses Mia, and that button drops and fades away while the other two stay still. Once it has gone, the other two move together to close the gap" width="520"></p>
+
+`forwards` holds the end of `leave` until the element is gone. Without it, the element could show for a frame as it was before.
+
+**A [transition](transitions.md#transition) works too:** `.note:state(exiting) { opacity: 0; }` is enough if `.note` has `transition: opacity 0.3s`. So does an
+animation that your Java [started](web-animations-api.md#animate) before the removal.
+
+- **Players can't use an element that's leaving.** It ignores the mouse and the keyboard.
+- **It waits for every animation and transition on it and inside it.** One that repeats for ever doesn't hold it. If there's nothing to wait for, it
+  leaves a frame or two later.
+- **It still takes up its space until it's gone,** and it's still in its container's `children()`.
+- **`append` it again, and it stays,** back as it was. `isExiting()` says whether it's on its way out.
+- **Only the element you remove waits.** If you remove the container it's in, everything goes at once.
+
+---
+
+## Run Java when a state's animation is over
+
+`playState("closing", done)` is for an element that stays. It gives the element `:state(closing)`, and runs `done` when the animations that the state started are over:
+
+```java
+Connection closing = drawer.playState("closing", () -> drawer.setHidden(true));
+```
+
+- **The state stays after `done` has run,** so an animation with `forwards` holds its end. `closing.disconnect()` takes the state away. If you call it
+  before the end, `done` never runs.
+- **If your CSS plays nothing for that state,** `done` runs almost at once, so it's safe with a theme that has no movement.

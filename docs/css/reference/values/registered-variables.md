@@ -100,6 +100,10 @@ bar gets the class `full`:
 }
 ```
 
+<p><img src="../../../../images/css/reference/values/registered-variables/gradually.webp" alt="A clip of two bars, a fifth full. The pointer moves onto them, and the first fills smoothly while the second jumps to nearly full. When the pointer leaves, the first empties smoothly and the second jumps back" width="640"></p>
+
+Both bars have the same `transition`. The second one's variable has no `@property`, so it jumps.
+
 | `syntax` | Halfway between two values |
 |---|---|
 | `"<number>"` | `0` and `5` give `2.5` |
