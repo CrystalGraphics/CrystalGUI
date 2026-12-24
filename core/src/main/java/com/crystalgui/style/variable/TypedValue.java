@@ -438,7 +438,30 @@ public final class TypedValue {
 
     private static final Pattern QUANTITY = Pattern.compile("([+-]?(?:\\d+\\.?\\d*|\\.\\d+)(?:[eE][+-]?\\d+)?)([a-zA-Z%]*)");
 
+    private static final long[] TENS = {1, 10, 100, 1_000, 10_000, 100_000, 1_000_000, 10_000_000, 100_000_000, 1_000_000_000};
+
+    /** To seven significant digits, never as an exponent. */
     private static String number(double value) {
+        double size = Math.abs(value);
+        if (size < 1e7 && value == Math.rint(value)) return Integer.toString((int) value);
+        if (size >= 1e-3 && size < 1e6) {
+            int places = 6 - (int) Math.floor(Math.log10(size));
+            long digits = Math.round(size * TENS[places]);
+            while (digits % 10 == 0 && places > 0) {
+                digits /= 10;
+                places--;
+            }
+            StringBuilder out = new StringBuilder(12);
+            if (value < 0) out.append('-');
+            out.append(digits / TENS[places]);
+            if (places > 0) {
+                out.append('.');
+                String after = Long.toString(digits % TENS[places]);
+                for (int i = after.length(); i < places; i++) out.append('0');
+                out.append(after);
+            }
+            return out.toString();
+        }
         java.math.BigDecimal exact = new java.math.BigDecimal(value).round(new java.math.MathContext(7));
         String out = exact.stripTrailingZeros().toPlainString();
         return out.equals("-0") ? "0" : out;
