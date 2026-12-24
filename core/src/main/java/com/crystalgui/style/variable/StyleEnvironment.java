@@ -104,6 +104,18 @@ public final class StyleEnvironment {
         return with(all);
     }
 
+    /** {@code text} with each {@code var()} in it worked out here, or null where one comes to nothing. */
+    @Nullable
+    public String work(String text) {
+        if (!VarText.mayReference(text)) return text;
+        return VariableResolver.resolve(Collections.singletonMap("--", VarText.parse(text)), this::get).get("--");
+    }
+
+    /** This with {@code values} over it, worked out already: what animations show of the element's variables. */
+    public StyleEnvironment showing(Map<String, String> values) {
+        return values.isEmpty() ? this : and(values);
+    }
+
     /** This, with {@code name} having no value; this instance when it has none. */
     public StyleEnvironment without(String name) {
         return and(Collections.singletonMap(name, null));

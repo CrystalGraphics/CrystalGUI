@@ -3,7 +3,6 @@ package com.crystalgui.style;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
 import java.util.ArrayList;
@@ -274,9 +273,10 @@ public class AnimationObjectsTest {
     }
 
     @Test
-    public void aTargetInNoDocumentCannotPlay() {
+    public void aTargetInNoDocumentWaitsToPlay() {
         Animation made = new Animation(widen(new UIElement()), AnimationTimeline.AUTO);
-        assertThrows(IllegalStateException.class, made::play);
+        made.play();
+        assertTrue(made.pending());
     }
 
     @Test

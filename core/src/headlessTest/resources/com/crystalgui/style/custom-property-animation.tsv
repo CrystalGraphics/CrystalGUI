@@ -1,0 +1,236 @@
+animation	animation-angle-comma-list	<angle>#	0deg	100deg, 150deg ;; 200deg, 250deg	replace	150deg, 200deg
+animation	animation-angle-comma-list	<angle>#	100deg, 150deg	200deg, 250deg	replace	150deg, 200deg
+animation	animation-angle-comma-list	<angle>#	50deg, 100deg	150deg, 200deg ;; 250deg, 300deg	add	250deg, 350deg
+animation	animation-angle-comma-list	<angle>#	50deg, 100deg	150deg, 200deg	add	125deg, 200deg
+animation	animation-angle-comma-list	<angle>#	0deg, 0deg	0deg, 50deg ;; 100deg, 100deg	iteration	250deg, 275deg
+discrete	animation-angle-comma-list	<angle>#	10deg, 20deg	30deg	normal	undefined
+animation	animation-angle-space-list	<angle>+	0deg	100deg 150deg ;; 200deg 250deg	replace	150deg 200deg
+animation	animation-angle-space-list	<angle>+	100deg 150deg	200deg 250deg	replace	150deg 200deg
+animation	animation-angle-space-list	<angle>+	50deg 100deg	150deg 200deg ;; 250deg 300deg	add	250deg 350deg
+animation	animation-angle-space-list	<angle>+	50deg 100deg	150deg 200deg	add	125deg 200deg
+animation	animation-angle-space-list	<angle>+	0deg 0deg	0deg 50deg ;; 100deg 100deg	iteration	250deg 275deg
+discrete	animation-angle-space-list	<angle>+	10deg 20deg	30deg	normal	undefined
+animation	animation-angle	<angle>	0deg	100deg ;; 200deg	replace	150deg
+animation	animation-angle	<angle>	100deg	200deg	replace	150deg
+animation	animation-angle	<angle>	100deg	200deg ;; 300deg	add	350deg
+animation	animation-angle	<angle>	100deg	300deg	add	250deg
+animation	animation-angle	<angle>	100deg	0deg ;; 100deg	iteration	250deg
+animation	animation-color-comma-list	<color>#	black	rgb(100, 100, 100), rgb(150, 150, 150) ;; rgb(200, 200, 200), rgb(250, 250, 250)	replace	rgb(150, 150, 150), rgb(200, 200, 200)
+animation	animation-color-comma-list	<color>#	rgb(100, 100, 100), rgb(150, 150, 150)	rgb(200, 200, 200), rgb(250, 250, 250)	replace	rgb(150, 150, 150), rgb(200, 200, 200)
+animation	animation-color-comma-list	<color>#	rgb(100, 100, 100), rgb(150, 150, 150)	rgb(25, 25, 25), rgb(50, 50, 50) ;; rgb(75, 75, 75), rgb(100, 100, 100)	add	rgb(150, 150, 150), rgb(225, 225, 225)
+animation	animation-color-comma-list	<color>#	rgb(100, 100, 100), rgb(150, 150, 150)	rgb(50, 50, 50), rgb(100, 100, 100)	add	rgb(125, 125, 125), rgb(200, 200, 200)
+animation	animation-color-comma-list	<color>#	black	rgb(0, 0, 0), rgb(0, 0, 0) ;; rgb(50, 50, 50), rgb(100, 100, 100)	iteration	rgb(125, 125, 125), rgb(250, 250, 250)
+discrete	animation-color-comma-list	<color>#	rgb(255, 0, 0), rgb(0, 255, 0)	rgb(0, 0, 255)	normal	undefined
+animation	animation-color-space-list	<color>+	black	rgb(100, 100, 100) rgb(150, 150, 150) ;; rgb(200, 200, 200) rgb(250, 250, 250)	replace	rgb(150, 150, 150) rgb(200, 200, 200)
+animation	animation-color-space-list	<color>+	rgb(100, 100, 100) rgb(150, 150, 150)	rgb(200, 200, 200) rgb(250, 250, 250)	replace	rgb(150, 150, 150) rgb(200, 200, 200)
+animation	animation-color-space-list	<color>+	rgb(100, 100, 100) rgb(150, 150, 150)	rgb(25, 25, 25) rgb(50, 50, 50) ;; rgb(75, 75, 75) rgb(100, 100, 100)	add	rgb(150, 150, 150) rgb(225, 225, 225)
+animation	animation-color-space-list	<color>+	rgb(100, 100, 100) rgb(150, 150, 150)	rgb(50, 50, 50) rgb(100, 100, 100)	add	rgb(125, 125, 125) rgb(200, 200, 200)
+animation	animation-color-space-list	<color>+	black	rgb(0, 0, 0) rgb(0, 0, 0) ;; rgb(50, 50, 50) rgb(100, 100, 100)	iteration	rgb(125, 125, 125) rgb(250, 250, 250)
+discrete	animation-color-space-list	<color>+	rgb(255, 0, 0) rgb(0, 255, 0)	rgb(0, 0, 255)	normal	undefined
+animation	animation-color	<color>	black	rgb(100, 100, 100) ;; rgb(200, 200, 200)	replace	rgb(150, 150, 150)
+animation	animation-color	<color>	rgb(100, 100, 100)	rgb(200, 200, 200)	replace	rgb(150, 150, 150)
+animation	animation-color	<color>	rgb(100, 100, 100)	rgb(50, 50, 50) ;; rgb(150, 150, 150)	add	rgb(200, 200, 200)
+animation	animation-color	<color>	rgb(100, 100, 100)	rgb(150, 150, 150)	add	rgb(175, 175, 175)
+animation	animation-color	<color>	black	rgb(0, 0, 0) ;; rgb(100, 100, 100)	iteration	rgb(250, 250, 250)
+animation	animation-color	<color>	contrast-color(white)	white	replace	rgb(128, 128, 128)
+discrete	animation-custom-ident	<custom-ident>	from	to	normal	undefined
+discrete	animation-custom-ident	<custom-ident>+	from1 from2	to1 to2	normal	undefined
+discrete	animation-custom-ident	<custom-ident>#	from1, from2	to1, to2	normal	undefined
+discrete	animation-image	<image>	url("https://example.com/from")	url("https://example.com/to")	normal	undefined
+discrete	animation-image	<image>+	url("https://example.com/from1") url("https://example.com/from2")	url("https://example.com/to1") url("https://example.com/to2")	normal	undefined
+discrete	animation-image	<image>#	url("https://example.com/from1"), url("https://example.com/from2")	url("https://example.com/to1"), url("https://example.com/to2")	normal	undefined
+animation	animation-integer-comma-list	<integer>#	0	100, 150 ;; 200, 250	replace	150, 200
+animation	animation-integer-comma-list	<integer>#	100, 150	200, 250	replace	150, 200
+animation	animation-integer-comma-list	<integer>#	50, 100	150, 200 ;; 250, 300	add	250, 350
+animation	animation-integer-comma-list	<integer>#	50, 100	150, 200	add	125, 200
+animation	animation-integer-comma-list	<integer>#	0, 0	0, 50 ;; 100, 100	iteration	250, 275
+discrete	animation-integer-comma-list	<integer>#	10, 20	30	normal	undefined
+animation	animation-integer-space-list	<integer>+	0	100 150 ;; 200 250	replace	150 200
+animation	animation-integer-space-list	<integer>+	100 150	200 250	replace	150 200
+animation	animation-integer-space-list	<integer>+	50 100	150 200 ;; 250 300	add	250 350
+animation	animation-integer-space-list	<integer>+	50 100	150 200	add	125 200
+animation	animation-integer-space-list	<integer>+	0 0	0 50 ;; 100 100	iteration	250 275
+discrete	animation-integer-space-list	<integer>+	10 20	30	normal	undefined
+animation	animation-integer	<integer>	0	100 ;; 200	replace	150
+animation	animation-integer	<integer>	100	200	replace	150
+animation	animation-integer	<integer>	100	200 ;; 300	add	350
+animation	animation-integer	<integer>	100	300	add	250
+animation	animation-integer	<integer>	100	0 ;; 100	iteration	250
+animation	animation-length-comma-list	<length>#	0px	100px, 150px ;; 200px, 250px	replace	150px, 200px
+animation	animation-length-comma-list	<length>#	100px, 150px	200px, 250px	replace	150px, 200px
+animation	animation-length-comma-list	<length>#	50px, 100px	150px, 200px ;; 250px, 300px	add	250px, 350px
+animation	animation-length-comma-list	<length>#	50px, 100px	150px, 200px	add	125px, 200px
+animation	animation-length-comma-list	<length>#	0px, 0px	0px, 50px ;; 100px, 100px	iteration	250px, 275px
+discrete	animation-length-comma-list	<length>#	10px, 20px	30px	normal	undefined
+animation	animation-length-percentage-comma-list	<length-percentage>#	0px	100px, 150% ;; 200%, 250px	replace	calc(100% + 50px), calc(75% + 125px)
+animation	animation-length-percentage-comma-list	<length-percentage>#	100px, 150%	200%, 250px	replace	calc(100% + 50px), calc(75% + 125px)
+animation	animation-length-percentage-comma-list	<length-percentage>#	50px, 100%	150%, 200px ;; 250%, 300px	add	calc(200% + 50px), calc(100% + 250px)
+animation	animation-length-percentage-comma-list	<length-percentage>#	50px, 100%	150%, 200px	add	calc(75% + 50px), calc(100% + 100px)
+animation	animation-length-percentage-comma-list	<length-percentage>#	0px, 0px	0px, 50% ;; 100%, 100px	iteration	250%, calc(25% + 50px)
+discrete	animation-length-percentage-comma-list	<length-percentage>#	10px, 20%	30px	normal	undefined
+animation	animation-length-percentage-space-list	<length-percentage>+	0px	100px 150% ;; 200% 250px	replace	calc(100% + 50px) calc(75% + 125px)
+animation	animation-length-percentage-space-list	<length-percentage>+	100px 150%	200% 250px	replace	calc(100% + 50px) calc(75% + 125px)
+animation	animation-length-percentage-space-list	<length-percentage>+	50px 100%	150% 200px ;; 250% 300px	add	calc(200% + 50px) calc(100% + 250px)
+animation	animation-length-percentage-space-list	<length-percentage>+	50px 100%	150% 200px	add	calc(75% + 50px) calc(100% + 100px)
+animation	animation-length-percentage-space-list	<length-percentage>+	0px 0px	0px 50% ;; 100% 100px	iteration	250% calc(25% + 50px)
+discrete	animation-length-percentage-space-list	<length-percentage>+	10px 20%	30px	normal	undefined
+animation	animation-length-percentage	<length-percentage>	0px	100px ;; 100%	replace	calc(50% + 50px)
+animation	animation-length-percentage	<length-percentage>	100px	100%	replace	calc(50% + 50px)
+animation	animation-length-percentage	<length-percentage>	100px	200% ;; 300%	add	calc(250% + 100px)
+animation	animation-length-percentage	<length-percentage>	100px	300%	add	calc(150% + 100px)
+animation	animation-length-percentage	<length-percentage>	100px	50px ;; 100%	iteration	calc(250% + 25px)
+animation	animation-length-space-list	<length>+	0px	100px 150px ;; 200px 250px	replace	150px 200px
+animation	animation-length-space-list	<length>+	100px 150px	200px 250px	replace	150px 200px
+animation	animation-length-space-list	<length>+	50px 100px	150px 200px ;; 250px 300px	add	250px 350px
+animation	animation-length-space-list	<length>+	50px 100px	150px 200px	add	125px 200px
+animation	animation-length-space-list	<length>+	0px 0px	0px 50px ;; 100px 100px	iteration	250px 275px
+discrete	animation-length-space-list	<length>+	10px 20px	30px	normal	undefined
+animation	animation-length	<length>	0px	100px ;; 200px	replace	150px
+animation	animation-length	<length>	100px	200px	replace	150px
+animation	animation-length	<length>	100px	200px ;; 300px	add	350px
+animation	animation-length	<length>	100px	300px	add	250px
+animation	animation-length	<length>	100px	0px ;; 100px	iteration	250px
+animation	animation-list-type-mismatch	<number>+ | <transform-list>	translateX(100px)	200	replace	200
+animation	animation-list-type-mismatch	<number>+ | <transform-list>	translateX(100px)	100 ;; 200	add	150
+animation	animation-list-type-mismatch	<number>+ | <transform-list>	100	translateX(100px) ;; translateX(200px)	add	translateX(150px)
+animation	animation-list-type-mismatch	<transform-function> | <transform-list>	translateX(100px) scale(2)	translateX(200px) ;; translateX(300px)	add	translateX(250px)
+animation	animation-list-type-mismatch	<length># | <transform-function>#	10px, 20px	translateX(100px), scale(2) ;; translateX(200px), scale(4)	add	translateX(150px), scale(3)
+animation	animation-list-type-mismatch	<transform-function># | none	none	translateX(100px), scale(2) ;; translateX(200px), scale(4)	add	translateX(150px), scale(3)
+animation	animation-number-comma-list	<number>#	0	100, 150 ;; 200, 250	replace	150, 200
+animation	animation-number-comma-list	<number>#	100, 150	200, 250	replace	150, 200
+animation	animation-number-comma-list	<number>#	50, 100	150, 200 ;; 250, 300	add	250, 350
+animation	animation-number-comma-list	<number>#	50, 100	150, 200	add	125, 200
+animation	animation-number-comma-list	<number>#	0, 0	0, 50 ;; 100, 100	iteration	250, 275
+discrete	animation-number-comma-list	<number>#	10, 20	30	normal	undefined
+animation	animation-number-space-list	<number>+	0	100 150 ;; 200 250	replace	150 200
+animation	animation-number-space-list	<number>+	100 150	200 250	replace	150 200
+animation	animation-number-space-list	<number>+	50 100	150 200 ;; 250 300	add	250 350
+animation	animation-number-space-list	<number>+	50 100	150 200	add	125 200
+animation	animation-number-space-list	<number>+	0 0	0 50 ;; 100 100	iteration	250 275
+discrete	animation-number-space-list	<number>+	10 20	30	normal	undefined
+animation	animation-number	<number>	0	100 ;; 200	replace	150
+animation	animation-number	<number>	100	200	replace	150
+animation	animation-number	<number>	100	200 ;; 300	add	350
+animation	animation-number	<number>	100	300	add	250
+animation	animation-number	<number>	100	0 ;; 100	iteration	250
+animation	animation-percentage-comma-list	<percentage>#	0%	100%, 150% ;; 200%, 250%	replace	150%, 200%
+animation	animation-percentage-comma-list	<percentage>#	100%, 150%	200%, 250%	replace	150%, 200%
+animation	animation-percentage-comma-list	<percentage>#	50%, 100%	150%, 200% ;; 250%, 300%	add	250%, 350%
+animation	animation-percentage-comma-list	<percentage>#	50%, 100%	150%, 200%	add	125%, 200%
+animation	animation-percentage-comma-list	<percentage>#	0%, 0%	0%, 50% ;; 100%, 100%	iteration	250%, 275%
+discrete	animation-percentage-comma-list	<percentage>#	10%, 20%	30%	normal	undefined
+animation	animation-percentage-space-list	<percentage>+	0%	100% 150% ;; 200% 250%	replace	150% 200%
+animation	animation-percentage-space-list	<percentage>+	100% 150%	200% 250%	replace	150% 200%
+animation	animation-percentage-space-list	<percentage>+	50% 100%	150% 200% ;; 250% 300%	add	250% 350%
+animation	animation-percentage-space-list	<percentage>+	50% 100%	150% 200%	add	125% 200%
+animation	animation-percentage-space-list	<percentage>+	0% 0%	0% 50% ;; 100% 100%	iteration	250% 275%
+discrete	animation-percentage-space-list	<percentage>+	10% 20%	30%	normal	undefined
+animation	animation-percentage	<percentage>	0%	100% ;; 200%	replace	150%
+animation	animation-percentage	<percentage>	100%	200%	replace	150%
+animation	animation-percentage	<percentage>	100%	200% ;; 300%	add	350%
+animation	animation-percentage	<percentage>	100%	300%	add	250%
+animation	animation-percentage	<percentage>	100%	0% ;; 100%	iteration	250%
+animation	animation-resolution-comma-list	<resolution>#	0dppx	100dppx, 150dppx ;; 200dppx, 250dppx	replace	150dppx, 200dppx
+animation	animation-resolution-comma-list	<resolution>#	100dppx, 150dppx	200dppx, 250dppx	replace	150dppx, 200dppx
+animation	animation-resolution-comma-list	<resolution>#	50dppx, 100dppx	150dppx, 200dppx ;; 250dppx, 300dppx	add	250dppx, 350dppx
+animation	animation-resolution-comma-list	<resolution>#	50dppx, 100dppx	150dppx, 200dppx	add	125dppx, 200dppx
+animation	animation-resolution-comma-list	<resolution>#	0dppx, 0dppx	0dppx, 50dppx ;; 100dppx, 100dppx	iteration	250dppx, 275dppx
+discrete	animation-resolution-comma-list	<resolution>#	10dppx, 20dppx	30dppx	normal	undefined
+animation	animation-resolution-space-list	<resolution>+	0dppx	100dppx 150dppx ;; 200dppx 250dppx	replace	150dppx 200dppx
+animation	animation-resolution-space-list	<resolution>+	100dppx 150dppx	200dppx 250dppx	replace	150dppx 200dppx
+animation	animation-resolution-space-list	<resolution>+	50dppx 100dppx	150dppx 200dppx ;; 250dppx 300dppx	add	250dppx 350dppx
+animation	animation-resolution-space-list	<resolution>+	50dppx 100dppx	150dppx 200dppx	add	125dppx 200dppx
+animation	animation-resolution-space-list	<resolution>+	0dppx 0dppx	0dppx 50dppx ;; 100dppx 100dppx	iteration	250dppx 275dppx
+discrete	animation-resolution-space-list	<resolution>+	10dppx 20dppx	30dppx	normal	undefined
+animation	animation-resolution	<resolution>	0dppx	100dppx ;; 200dppx	replace	150dppx
+animation	animation-resolution	<resolution>	100dppx	200dppx	replace	150dppx
+animation	animation-resolution	<resolution>	100dppx	200dppx ;; 300dppx	add	350dppx
+animation	animation-resolution	<resolution>	100dppx	300dppx	add	250dppx
+animation	animation-resolution	<resolution>	100dppx	0dppx ;; 100dppx	iteration	250dppx
+animation	animation-time-comma-list	<time>#	0s	100s, 150s ;; 200s, 250s	replace	150s, 200s
+animation	animation-time-comma-list	<time>#	100s, 150s	200s, 250s	replace	150s, 200s
+animation	animation-time-comma-list	<time>#	50s, 100s	150s, 200s ;; 250s, 300s	add	250s, 350s
+animation	animation-time-comma-list	<time>#	50s, 100s	150s, 200s	add	125s, 200s
+animation	animation-time-comma-list	<time>#	0s, 0s	0s, 50s ;; 100s, 100s	iteration	250s, 275s
+discrete	animation-time-comma-list	<time>#	10s, 20s	30s	normal	undefined
+animation	animation-time-space-list	<time>+	0s	100s 150s ;; 200s 250s	replace	150s 200s
+animation	animation-time-space-list	<time>+	100s 150s	200s 250s	replace	150s 200s
+animation	animation-time-space-list	<time>+	50s 100s	150s 200s ;; 250s 300s	add	250s 350s
+animation	animation-time-space-list	<time>+	50s 100s	150s 200s	add	125s 200s
+animation	animation-time-space-list	<time>+	0s 0s	0s 50s ;; 100s 100s	iteration	250s 275s
+discrete	animation-time-space-list	<time>+	10s 20s	30s	normal	undefined
+animation	animation-time	<time>	0s	100s ;; 200s	replace	150s
+animation	animation-time	<time>	100s	200s	replace	150s
+animation	animation-time	<time>	100s	200s ;; 300s	add	350s
+animation	animation-time	<time>	100s	300s	add	250s
+animation	animation-time	<time>	100s	0s ;; 100s	iteration	250s
+animation	animation-transform-function	<transform-function>	translateX(0px)	translateX(100px) ;; translateX(200px)	replace	translateX(150px)
+animation	animation-transform-function	<transform-function>	translateX(100px)	translateX(200px)	replace	translateX(150px)
+animation	animation-transform-function	<transform-function>	translateX(100px)	translateX(200px) ;; translateX(300px)	add	translateX(350px)
+animation	animation-transform-function	<transform-function>	translateX(100px)	translateX(300px)	add	translateX(250px)
+animation	animation-transform-function	<transform-function>	translateX(100px)	translateX(0px) ;; translateX(100px)	iteration	translateX(250px)
+animation	animation-transform-list-multiple-values	<transform-list>	translateX(0px)	translateX(100px) scale(2) ;; translateX(200px) scale(4)	replace	translateX(150px) scale(3)
+animation	animation-transform-list-multiple-values	<transform-list>	translateX(100px) scale(2)	translateX(200px) scale(4)	replace	translateX(150px) scale(3)
+animation	animation-transform-list-multiple-values	<transform-list>	translateX(100px) scale(2)	translateX(200px) scale(3) ;; translateX(300px) scale(4)	add	translateX(100px) scale(2) translateX(250px) scale(3.5)
+animation	animation-transform-list-multiple-values	<transform-list>	translateX(100px) scale(2)	translateX(300px) scale(3)	add	translateX(100px) scale(2) translateX(150px) scale(2)
+animation	animation-transform-list-multiple-values	<transform-list>	translateX(100px) scale(2)	translateX(0px) scale(3) ;; translateX(100px) scale(4)	iteration	translateX(250px) scale(9.5)
+animation	animation-transform-list-single-values	<transform-list>	translateX(0px)	translateX(100px) ;; translateX(200px)	replace	translateX(150px)
+animation	animation-transform-list-single-values	<transform-list>	translateX(100px)	translateX(200px)	replace	translateX(150px)
+animation	animation-transform-list-single-values	<transform-list>	translateX(100px)	translateX(200px) ;; translateX(300px)	add	translateX(100px) translateX(250px)
+animation	animation-transform-list-single-values	<transform-list>	translateX(100px)	translateX(300px)	add	translateX(100px) translateX(150px)
+animation	animation-transform-list-single-values	<transform-list>	translateX(100px)	translateX(0px) ;; translateX(100px)	iteration	translateX(250px)
+animation	animation-transform-none.tentative	<transform-list>|none	none	translateX(200px)	replace	translateX(200px)
+animation	animation-transform-none.tentative	<transform-function>|none	none	translateX(200px)	replace	translateX(200px)
+discrete	animation-url	<url>	url("https://example.com/from")	url("https://example.com/to")	normal	undefined
+discrete	animation-url	<url>+	url("https://example.com/from1") url("https://example.com/from2")	url("https://example.com/to1") url("https://example.com/to2")	normal	undefined
+discrete	animation-url	<url>#	url("https://example.com/from1"), url("https://example.com/from2")	url("https://example.com/to1"), url("https://example.com/to2")	normal	undefined
+animation	animation-with-zoom	<length>	0px	100px ;; 200px	replace	150px
+animation	animation-with-zoom	<transform-function>	translateX(0px)	translateX(100px) ;; translateX(200px)	replace	translateX(150px)
+animation	animation-with-zoom	<transform-list>	translateX(0px)	translateY(100px) scale(2) ;; translateY(200px) scale(4)	replace	translateY(150px) scale(3)
+transition	transition-angle	<angle>	100deg	200deg	normal	150deg
+transition	transition-color	<color>	rgb(100, 100, 100)	rgb(200, 200, 200)	normal	rgb(150, 150, 150)
+transition	transition-custom-ident	<custom-ident>	from	to	allow-discrete	to
+transition	transition-image	<image>	url("https://example.com/from")	url("https://example.com/to")	allow-discrete	url("https://example.com/to")
+transition	transition-integer	<integer>	100	200	normal	150
+transition	transition-length-percentage	<length-percentage>	100px	100%	normal	calc(50% + 50px)
+transition	transition-length	<length>	100px	200px	normal	150px
+transition	transition-mismatched-list	<angle>#	100deg, 200deg	300deg	allow-discrete	300deg
+transition	transition-mismatched-list	<angle>+	100deg 200deg	300deg	allow-discrete	300deg
+transition	transition-mismatched-list	<color>#	rgb(100, 100, 100), rgb(150, 150, 150)	rgb(200, 200, 200)	allow-discrete	rgb(200, 200, 200)
+transition	transition-mismatched-list	<color>+	rgb(100, 100, 100) rgb(150, 150, 150)	rgb(200, 200, 200)	allow-discrete	rgb(200, 200, 200)
+transition	transition-mismatched-list	<custom-ident>#	foo, bar	baz	allow-discrete	baz
+transition	transition-mismatched-list	<custom-ident>+	foo bar	baz	allow-discrete	baz
+transition	transition-mismatched-list	<image>#	url("https://example.com/foo"), url("https://example.com/bar")	url("https://example.com/to")	allow-discrete	url("https://example.com/to")
+transition	transition-mismatched-list	<image>+	url("https://example.com/foo") url("https://example.com/bar")	url("https://example.com/to")	allow-discrete	url("https://example.com/to")
+transition	transition-mismatched-list	<integer>#	100, 200	300	allow-discrete	300
+transition	transition-mismatched-list	<integer>+	100 200	300	allow-discrete	300
+transition	transition-mismatched-list	<length-percentage>#	100px, 200px	300%	allow-discrete	300%
+transition	transition-mismatched-list	<length-percentage>+	100px 200px	300%	allow-discrete	300%
+transition	transition-mismatched-list	<length>#	100px, 200px	300px	allow-discrete	300px
+transition	transition-mismatched-list	<length>+	100px 200px	300px	allow-discrete	300px
+transition	transition-mismatched-list	<number>#	100, 200	300	allow-discrete	300
+transition	transition-mismatched-list	<number>+	100 200	300	allow-discrete	300
+transition	transition-mismatched-list	<percentage>#	100%, 200%	300%	allow-discrete	300%
+transition	transition-mismatched-list	<percentage>+	100% 200%	300%	allow-discrete	300%
+transition	transition-mismatched-list	<resolution>#	100dppx, 200dppx	300dppx	allow-discrete	300dppx
+transition	transition-mismatched-list	<resolution>+	100dppx 200dppx	300dppx	allow-discrete	300dppx
+transition	transition-mismatched-list	<time>#	100s, 200s	300s	allow-discrete	300s
+transition	transition-mismatched-list	<time>+	100s 200s	300s	allow-discrete	300s
+transition	transition-mismatched-list	<url>#	url("https://example.com/foo"), url("https://example.com/bar")	url("https://example.com/to")	allow-discrete	url("https://example.com/to")
+transition	transition-mismatched-list	<url>+	url("https://example.com/foo") url("https://example.com/bar")	url("https://example.com/to")	allow-discrete	url("https://example.com/to")
+transition	transition-number-percentage	<number>|<percentage>	100	200%	allow-discrete	200%
+transition	transition-number	<number>	100	200	normal	150
+transition	transition-percentage	<percentage>	100%	200%	normal	150%
+transition	transition-property-all	<length>	100px	200px	normal	150px
+transition	transition-resolution	<resolution>	100dppx	200dppx	normal	150dppx
+transition	transition-time	<time>	100s	200s	normal	150s
+transition	transition-transform-function-box-size.tentative	<transform-function>	translateX(50%)	scale(4)	allow-discrete	mix(50%; translateX(50%); scale(4))
+transition	transition-transform-function-matrix	<transform-function>	translateZ(100px)	scale(4)	allow-discrete	matrix3d(2.5, 0, 0, 0, 0, 2.5, 0, 0, 0, 0, 1, 0, 0, 0, 50, 1)
+transition	transition-transform-function-none.tentative	<transform-function>|none	none	translateX(200px)	allow-discrete	translateX(200px)
+transition	transition-transform-function-to-list	<transform-function>|<transform-list>	translateX(100px)	translateX(200px) rotate(90deg)	allow-discrete	translateX(200px) rotate(90deg)
+transition	transition-transform-function	<transform-function>	translateX(100px)	translateX(200px)	allow-discrete	translateX(150px)
+transition	transition-transform-list-box-size.tentative	<transform-list>	translateX(50%)	scale(4)	allow-discrete	mix(50%; translateX(50%); scale(4))
+transition	transition-transform-list-matrix	<transform-list>	translateZ(100px)	scale(4)	allow-discrete	matrix3d(2.5, 0, 0, 0, 0, 2.5, 0, 0, 0, 0, 1, 0, 0, 0, 50, 1)
+transition	transition-transform-list-none.tentative	<transform-list>|none	none	translateX(200px)	allow-discrete	translateX(200px)
+transition	transition-transform-list	<transform-list>	translateX(100px) scale(2)	translateX(200px) scale(4)	allow-discrete	translateX(150px) scale(3)
+transition	transition-url	<url>	url("https://example.com/from")	url("https://example.com/to")	allow-discrete	url("https://example.com/to")

@@ -1,5 +1,8 @@
 package com.crystalgui.style;
 
+import com.crystalgui.style.transition.TransitionSpec;
+import com.crystalgui.style.variable.TypedValue;
+import com.crystalgui.style.variable.VariableProperty;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.style.property.visual.inline.InlineDisplay;
 import com.crystalgui.style.property.layout.LayoutProperties;
@@ -217,6 +220,20 @@ public final class StyleEngine {
         animationEngine.resolve(request, pixels);
     }
     private final AnimationEngine animationEngine = new AnimationEngine(this::keyframes, timeline::nanos);
+    /** The element {@link #restyle} is on, which takes what an animation makes of its variables in the same go. */
+    @Nullable
+    private Styleable restyling;
+    /** An animation moved a variable since the last drain: what uses it is worked out before the frame goes on. */
+    private boolean variablesMoved;
+
+    {
+        animationEngine.variables(name -> asked().registered().get(name), element -> {
+            if (element == restyling) return;
+            variablesMoved = true;
+            markUnresolved(element);
+        });
+        animationEngine.animationPlace(this::placeOfAnimation);
+    }
 
     /** The {@code @keyframes} named {@code name}: the last sheet's that defines it, as CSS has it. */
     @Nullable
@@ -567,6 +584,24 @@ public final class StyleEngine {
         return index < sheets.size() ? sheets.get(index).sheet() : themeRules.get(index - sheets.size());
     }
 
+    /** Where the last rule that gives {@code element} the animation {@code name} was written, or null for none. For a warning. */
+    @Nullable
+    String placeOfAnimation(Styleable element, String name) {
+        for (int i = reachingSheets() - 1; i >= 0; i--) {
+            List<StyleRule> rules = reachingSheet(i).getRules();
+            for (int r = rules.size() - 1; r >= 0; r--) {
+                StyleRule rule = rules.get(r);
+                for (StyleRule.Declaration each : rule.declarations()) {
+                    if (each.property() == StylePropertyRegistry.ANIMATION_NAME && each.value().compute() instanceof List<?> names
+                            && names.contains(name) && rule.selector().matches(element)) {
+                        return rule.place().of("animation");
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
     /** Called from {@link Styleable#invalidateStyleMatch()} — marks an element for re-matching. */
     public void markDirty(Styleable element) {
         treeChanged = true;
@@ -703,6 +738,12 @@ public final class StyleEngine {
         timed = CgTrace.stamp(UiTrace.FRAME);
         animationEngine.tick();
         CgTrace.zoneDone(UiTrace.FRAME, "style:animations", timed);
+        if (variablesMoved) {
+            variablesMoved = false;
+            timed = CgTrace.stamp(UiTrace.FRAME);
+            drainDirtyMatch();
+            CgTrace.zoneDone(UiTrace.FRAME, "style:animatedVariables", timed);
+        }
     }
 
     /**
@@ -1118,7 +1159,15 @@ public final class StyleEngine {
         long done = timed ? System.nanoTime() : 0L;
 
         StyleEnvironment had = style.resolvedEnvironment();
-        StyleEnvironment environment = environmentOf(above, own, parent == null, matched, style.inlineDefinitions());
+        StyleEnvironment settled = environmentOf(above, own, parent == null, matched, style.inlineDefinitions());
+        boolean starts = match && asked().starts() && appearing(element, before, matched, settled);
+        Match starting = starts ? startingMatch(element, theme) : null;
+        if (!asked().registered().isEmpty()) {
+            StyleEnvironment from = starts ? environmentOf(above, own, parent == null, starting, style.inlineDefinitions())
+                    : style.cascaded && !style.arriving ? style.settledEnvironment() : null;
+            if (from != null) glide(element, from, settled, matched);
+        }
+        StyleEnvironment environment = style.shown(settled);
         boolean moved = !environment.equals(had);
         if (moved) {
             style.setEnvironment(environment);
@@ -1130,9 +1179,7 @@ public final class StyleEngine {
         // On the root itself a `rem` is the initial size, or `font-size: 2rem` there would never settle
         rem = parent == null ? FontRelative.REFERENCE_FONT_SIZE : rootFontSize;
         if (match || resolve || moved && !matched.isReady()) {
-            if (match && asked().starts() && appearing(element, before, matched, environment)) {
-                start(element, theme, environment);
-            }
+            if (starts) start(element, starting, environment);
             apply(element, matched, environment);
         }
         if (parent == null) {
@@ -1167,14 +1214,7 @@ public final class StyleEngine {
      * Puts {@code element}'s starting style on it: its rules with {@code @starting-style}'s among them, set without a
      * transition. The rules it matches then are applied over this, and transition from it.
      */
-    private void start(Styleable element, ResolvedTheme theme, StyleEnvironment environment) {
-        matchingStart = true;
-        Match from;
-        try {
-            from = match(element, theme, matcher);
-        } finally {
-            matchingStart = false;
-        }
+    private void start(Styleable element, Match from, StyleEnvironment environment) {
         ElementStyle style = element.getStyle();
         style.starting = true;
         try {
@@ -1182,6 +1222,59 @@ public final class StyleEngine {
         } finally {
             style.starting = false;
         }
+    }
+
+    private Match startingMatch(Styleable element, ResolvedTheme theme) {
+        matchingStart = true;
+        try {
+            return match(element, theme, matcher);
+        } finally {
+            matchingStart = false;
+        }
+    }
+
+    /**
+     * Offers each registered variable that {@code element}'s rules now give another value to its {@code transition}, as
+     * they now have it. One that starts shows where it starts from at once.
+     */
+    private void glide(Styleable element, StyleEnvironment from, StyleEnvironment to, Match matched) {
+        if (from.equals(to)) return;
+        List<TransitionSpec> specs = null;
+        restyling = element;
+        try {
+            for (PropertyRule rule : asked().registered().values()) {
+                String was = from.get(rule.name()), now = to.get(rule.name());
+                if (rule.syntax().equals("*") || Objects.equals(was, now)) continue;
+                if (specs == null) specs = transitionsOf(element, matched, to);
+                animationEngine.transition(element, VariableProperty.of(rule.name(), rule.syntax()), was, now, specs);
+            }
+        } finally {
+            restyling = null;
+        }
+    }
+
+    /** What {@code transition} and its longhands come to on {@code element} once {@code match} is on it. */
+    private List<TransitionSpec> transitionsOf(Styleable element, Match match, StyleEnvironment environment) {
+        List<StyleSlot<?>> next = resolutionOf(match, environment, element.getStyle().getGeneralGroup().fontSize(),
+                element).slots();
+        return TransitionSpec.overlay(upcoming(element, next, StylePropertyRegistry.TRANSITION),
+                upcoming(element, next, StylePropertyRegistry.TRANSITION_PROPERTY),
+                upcoming(element, next, StylePropertyRegistry.TRANSITION_DURATION),
+                upcoming(element, next, StylePropertyRegistry.TRANSITION_TIMING_FUNCTION),
+                upcoming(element, next, StylePropertyRegistry.TRANSITION_DELAY),
+                upcoming(element, next, StylePropertyRegistry.TRANSITION_BEHAVIOR));
+    }
+
+    /** {@code property} among the slots about to be put on {@code element}, or where Java set it, that. */
+    @Nullable
+    @SuppressWarnings("unchecked")
+    private static <T> T upcoming(Styleable element, List<StyleSlot<?>> next, StyleProperty<T> property) {
+        StyleSlot<?> found = null;
+        for (StyleSlot<?> slot : next) {
+            if (slot.property() == property && (found == null || slot.compareTo(found) > 0)) found = slot;
+        }
+        if (element.getStyle().isSetByJava(property)) return element.getStyle().getComputed(property);
+        return found == null ? null : (T) found.value();
     }
 
     /** Set on the document's thread while {@link #start} matches, when no worker is matching. */
@@ -1229,23 +1322,48 @@ public final class StyleEngine {
     private StyleEnvironment environmentOf(StyleEnvironment above, @Nullable ResolvedTheme own, boolean atTop,
                                            Match match, @Nullable Map<String, VarText> inline) {
         StyleEnvironment defined = definedIn(above, own, atTop, match, inline);
-        return asked().registered().isEmpty() ? defined : registeredIn(defined, match, inline);
+        return asked().registered().isEmpty() ? defined : registeredIn(defined, above, match, inline);
     }
 
     /** {@code @property}: its initial value where nothing here sets it and none is inherited, or it does not inherit. */
-    private StyleEnvironment registeredIn(StyleEnvironment environment, Match match,
+    private StyleEnvironment registeredIn(StyleEnvironment environment, StyleEnvironment above, Match match,
                                           @Nullable Map<String, VarText> inline) {
         Map<String, VarText> initial = new HashMap<>();
         for (PropertyRule each : asked().registered().values()) {
             if (match.variables().containsKey(each.name()) || inline != null && inline.containsKey(each.name())
                     || each.inherits() && environment.get(each.name()) != null) {
-                continue;
+                if (isOf(each, environment.get(each.name()))) continue;
             }
-            if (each.initial() != null) initial.put(each.name(), each.initial());
+            // One refused is as if it were not set, so an inherited one is what it is above
+            String inherited = each.inherits() ? above.get(each.name()) : null;
+            if (inherited != null && isOf(each, inherited)) {
+                environment = environment.showing(Collections.singletonMap(each.name(), inherited));
+            } else if (each.initial() != null) initial.put(each.name(), each.initial());
             else environment = environment.without(each.name());
         }
         return environment.with(initial);
     }
+
+    /** Whether {@code value} is of the variable's syntax, as CSS checks it; one that is not is said once in the log. */
+    private boolean isOf(PropertyRule rule, @Nullable String value) {
+        if (value == null) return false;
+        if (rule.syntax().equals("*")) return true;
+        Map<String, Boolean> known = typedValues.computeIfAbsent(rule, r -> new HashMap<>());
+        Boolean is = known.get(value);
+        if (is == null) {
+            // A function is worked out where it is used, a calc() among them
+            is = value.indexOf('(') >= 0 || TypedValue.compute(rule.syntax(), value) != null;
+            // A moving value is another each frame
+            if (known.size() >= 256) known.clear();
+            known.put(value, is);
+            if (!is) {
+                CrystalGuiCore.LOGGER.warn("{}: '{}' is no {}, so it is ignored", rule.name(), value, rule.syntax());
+            }
+        }
+        return is;
+    }
+
+    private final Map<PropertyRule, Map<String, Boolean>> typedValues = new HashMap<>();
 
     private StyleEnvironment definedIn(StyleEnvironment above, @Nullable ResolvedTheme own, boolean atTop,
                                        Match match, @Nullable Map<String, VarText> inline) {

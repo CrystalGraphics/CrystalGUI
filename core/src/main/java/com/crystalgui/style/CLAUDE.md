@@ -468,6 +468,11 @@ so (`userPlayState`) until the CSS stops asking for it. Times are milliseconds a
 `animation-timeline` and `timeline-trigger`: an `AnimationTimeline` with a `source` element is what the engine reads. A
 `KeyframesRule` (`StyleSheet.keyframesRule`) edits `@keyframes` live.
 
+**A registered variable moves too**: `VariableProperty` is a custom property as a `StyleProperty<String>`, blended by its `@property`
+syntax (`TypedValue.mix`). It has no slot: what an animation shows is `ElementStyle.animateVariable`, laid over the environment the
+cascade settled (`settledEnvironment()`), and `StyleEngine` drains once more after the tick so what uses it has this frame's
+value. A transition starts in `StyleEngine.glide`, before the match is applied, from the `transition` the match brings.
+
 **Groups** (`GroupEffect`, `SequenceEffect`: Web Animations Level 2) play several effects as one `Animation`. The engine
 keeps a group's root `Running` in its own list (`groups`), settled each tick before anything samples, and a keyframe leaf on
 each element whose time is its parent's transformed time (`cur` through `parent`; `UNRESOLVED` where the group clips it). A

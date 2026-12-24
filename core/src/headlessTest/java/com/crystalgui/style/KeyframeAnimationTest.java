@@ -114,4 +114,13 @@ public class KeyframeAnimationTest {
         card.removeClass("on");
         assertEquals(20f, at(1.2), 0.5f);
     }
+
+    /** What the log names when no {@code @keyframes} has an animation's name. */
+    @Test
+    public void aMisspelledNameIsPlacedInItsStylesheet() {
+        play("\n.card { animation: rse 1s; }");
+        String place = document.styles().placeOfAnimation(card, "rse");
+        assertEquals(true, place.contains(".card { animation }"));
+        assertEquals(null, document.styles().placeOfAnimation(card, "rise"));
+    }
 }

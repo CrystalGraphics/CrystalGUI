@@ -115,6 +115,15 @@ public record EffectTiming(double delay, double endDelay, Fill fill, double iter
         return new EffectTiming(delay, endDelay, fill, value, iterations, duration, direction, easing);
     }
 
+    /**
+     * The timing function as CSS writes it: {@code "ease-out"}, {@code "steps(4)"}, {@code "spring(0.3)"}.
+     *
+     * @throws IllegalArgumentException when it is not one
+     */
+    public EffectTiming easing(String css) {
+        return easing(TransitionSpec.parseTimingFunction(css));
+    }
+
     /** {@code Double.POSITIVE_INFINITY} for {@code Infinity}. */
     public EffectTiming iterations(double value) {
         return new EffectTiming(delay, endDelay, fill, iterationStart, value, duration, direction, easing);

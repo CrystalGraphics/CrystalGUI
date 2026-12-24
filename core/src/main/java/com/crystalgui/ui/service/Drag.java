@@ -104,6 +104,8 @@ public final class Drag implements InputMode {
     private final float startX;
     private final float startY;
 
+    /** Whose units its distances and speed are in. */
+    private UIElement measured;
     private boolean activated;
     private @Nullable DragPreview preview;
     /** Where the press landed within the source, in surface pixels: what a {@linkplain DragPreview#grabbing grabbing} preview keeps. */
@@ -118,6 +120,7 @@ public final class Drag implements InputMode {
                  @Nullable Object payload, float threshold, Listener listener) {
         this.input = input;
         this.source = source;
+        this.measured = source;
         this.listener = listener;
         this.payload = payload;
         this.button = button;
@@ -276,6 +279,15 @@ public final class Drag implements InputMode {
     // ── The preview ──────────────────────────────────────────────────────────
 
     /**
+     * Reports how far and how fast the pointer went in {@code space}'s units and directions, not the source's: for a source
+     * that turns or grows as it is dragged, whose own would turn with it. Its place stays the source's.
+     */
+    public Drag measuredIn(UIElement space) {
+        measured = space;
+        return this;
+    }
+
+    /**
      * What this drag looks like under the pointer, drawn by the host from activation to the end: the shell while the
      * document is a window's client, so it is never cut off at the window's edge, else the document.
      *
@@ -378,7 +390,7 @@ public final class Drag implements InputMode {
         // rotation, so the answer is in the source's units and independent of where the source is.
         // Every earlier consumer was a Slider, a Scroller or a TextField, none of which moves; the
         // Dialog is the first drag whose source travels, and SplitView's divider is the second.
-        float[] delta = toLocalVector(source, x - pressSurfaceX, y - pressSurfaceY);
+        float[] delta = toLocalVector(measured, x - pressSurfaceX, y - pressSurfaceY);
         listener.onDragUpdate(local[0], local[1],
                 local[0] - delta[0], local[1] - delta[1], delta[0], delta[1]);
         if (payload != null) updateDropTarget(x, y);
@@ -413,7 +425,7 @@ public final class Drag implements InputMode {
         tracker.add(now, x, y);
         tracker.estimate(now);
         // A speed is a vector: its frame drops the source's place and keeps its scale and turn
-        float[] speed = toLocalVector(source, (float) tracker.velocityX(), (float) tracker.velocityY());
+        float[] speed = toLocalVector(measured, (float) tracker.velocityX(), (float) tracker.velocityY());
         listener.onDragEnd(local[0], local[1], speed[0], speed[1]);
     }
 

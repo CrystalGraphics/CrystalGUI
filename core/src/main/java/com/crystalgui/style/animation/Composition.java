@@ -1,5 +1,7 @@
 package com.crystalgui.style.animation;
 
+import com.crystalgui.style.variable.TypedValue;
+import com.crystalgui.style.variable.VariableProperty;
 import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.visual.border.LengthPercent;
 import com.crystalgui.style.property.visual.color.ColorProperty;
@@ -45,6 +47,11 @@ final class Composition {
         boolean accumulate = mode == Mode.ACCUMULATE;
         if (under == null) return over;
         if (over instanceof Float f && under instanceof Float u) return u + f;
+        if (property instanceof VariableProperty variable) {
+            String sum = accumulate ? TypedValue.accumulate(variable.syntax, (String) under, (String) over)
+                    : TypedValue.add(variable.syntax, (String) under, (String) over);
+            return sum != null ? sum : over;
+        }
         if (property instanceof ColorProperty && over instanceof Integer c && under instanceof Integer u) {
             int sum = 0;
             for (int shift = 0; shift < 32; shift += 8) {

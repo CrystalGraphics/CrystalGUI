@@ -1,5 +1,12 @@
 package com.crystalgui.style.animation;
 
+import java.util.function.BiFunction;
+import java.util.function.Consumer;
+import com.crystalgui.style.sheet.PropertyRule;
+import com.crystalgui.style.variable.StyleEnvironment;
+import com.crystalgui.style.variable.TypedValue;
+import com.crystalgui.style.variable.VarText;
+import com.crystalgui.style.variable.VariableProperty;
 import com.crystalgraphics.easing.CgEasing;
 import com.crystalgraphics.easing.CgEasings;
 import com.crystalgraphics.easing.CgSpringEasing;
@@ -122,6 +129,10 @@ public final class AnimationEngine {
         /** CSS Transitions' reversing-adjusted start value and shortening factor, as Blink keeps them. */
         Object reversingStart;
         double shortening = 1;
+        /** Whether {@link #readFrom}'s values name a variable. */
+        boolean reads;
+        @Nullable
+        Keyframes readFrom;
         /** Its picture on the compositor while promoted; null while the document alone plays it. */
         @Nullable
         CompositorAnimation promoted;
@@ -190,6 +201,10 @@ public final class AnimationEngine {
         boolean stale = true;
         /** It names an animation that has no {@code @keyframes}, which a stylesheet may still bring. */
         boolean waiting;
+        long waitingSince;
+        /** The names it waits for, until they have been said. */
+        @Nullable
+        List<String> missing;
         /** What is on the element now, by property, so a still frame writes nothing. */
         final Map<StyleProperty<?>, Object> shown = new HashMap<>();
         /** Its element was detached by a listener during this apply: nothing more is written to it. */
@@ -217,6 +232,97 @@ public final class AnimationEngine {
     public AnimationEngine(Function<String, Keyframes> keyframes, LongSupplier nanos) {
         this.keyframes = keyframes;
         this.time = nanos;
+    }
+
+    // ── Variables ───────────────────────────────────────────────────────────────────────────────────────────────
+
+    /** Whether some of {@code running} read variables and others move them, and no property is moved by both kinds. */
+    private static boolean partsByVariables(List<Running> running) {
+        if (running.size() < 2) return false;
+        boolean reads = false, moves = false;
+        for (int i = 0; i < running.size(); i++) {
+            Running one = running.get(i);
+            if (readsVariables(one)) reads = true;
+            else if (one.named != null) for (StyleProperty<?> each : one.named) moves |= each instanceof VariableProperty;
+        }
+        if (!reads || !moves) return false;
+        for (Running one : running) {
+            if (!readsVariables(one) || one.named == null) continue;
+            for (Running other : running) {
+                if (readsVariables(other) || other.named == null) continue;
+                for (StyleProperty<?> each : one.named) if (Arrays.asList(other.named).contains(each)) return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean readsVariables(Running one) {
+        if (one.readFrom != one.frames) {
+            one.readFrom = one.frames;
+            one.reads = false;
+            if (one.frames != null) {
+                for (Keyframes.Frame frame : one.frames.frames()) {
+                    for (StyleRule.Declaration each : frame.declarations()) {
+                        one.reads |= each.value() instanceof DeferredValue<?>
+                                || each.property() instanceof VariableProperty && VarText.mayReference(each.value().rawValue);
+                    }
+                }
+            }
+        }
+        return one.reads;
+    }
+
+    /** {@code element}'s variables as this pass leaves them so far: its rules', with those sampled already over them, but {@code reading} itself. */
+    private StyleEnvironment environmentNow(Styleable element, String reading) {
+        StyleEnvironment settled = element.getStyle().settledEnvironment();
+        if (settled == null) return element.getStyle().environment();
+        Map<String, String> moved = null;
+        for (int i = 0; i < sampled.size(); i++) {
+            if (!(sampled.get(i) instanceof VariableProperty) || sampled.get(i).name.equals(reading)) continue;
+            if (moved == null) moved = new HashMap<>(4);
+            moved.put(sampled.get(i).name, (String) settled(sampled.get(i), sampledValues.get(i)));
+        }
+        return moved == null ? settled : settled.showing(moved);
+    }
+
+    private Function<String, PropertyRule> registered = name -> null;
+    private Consumer<Styleable> variableMoved = element -> {
+    };
+
+    /**
+     * Lets this engine move custom properties: {@code registered} is a name's {@code @property}, or null, and
+     * {@code moved} hears of each element one of whose variables shows another value now. Set by the style engine.
+     */
+    public void variables(Function<String, PropertyRule> registered, Consumer<Styleable> moved) {
+        this.registered = registered;
+        this.variableMoved = moved;
+    }
+
+    /** A keyframe's property as this document types it: a variable by its {@code @property}, any other as it is. */
+    private StyleProperty<?> typed(StyleProperty<?> property) {
+        if (!(property instanceof VariableProperty)) return property;
+        PropertyRule rule = registered.apply(property.name);
+        String syntax = rule == null ? "*" : rule.syntax();
+        VariableProperty known = typedVariables.get(property.name);
+        if (known != null && known.syntax.equals(syntax)) return known;
+        known = VariableProperty.of(property.name, syntax);
+        typedVariables.put(property.name, known);
+        return known;
+    }
+
+    /** What {@link #typed} last made of each name: it is asked for every frame. */
+    private final Map<String, VariableProperty> typedVariables = new HashMap<>();
+
+    /** {@code property} as {@code element} shows it: a variable from its environment, any other from its slots. */
+    @Nullable
+    private static Object showing(Styleable element, StyleProperty<?> property) {
+        return property instanceof VariableProperty ? element.getStyle().environment().get(property.name)
+                : element.getStyle().getComputed(property);
+    }
+
+    /** As it is put on an element: a whole number for an {@code <integer>}. */
+    private static Object settled(StyleProperty<?> property, Object value) {
+        return property instanceof VariableProperty variable ? TypedValue.settle(variable.syntax, (String) value) : value;
     }
 
     // ── The compositor ──────────────────────────────────────────────────────────────────────────────────────────
@@ -580,7 +686,11 @@ public final class AnimationEngine {
         Animated animated = active.get(element);
         if (animated == null) return;
         for (StyleProperty property : one.named) {
-            Object value = animated.shown.get(property);
+            Object value = animated.shown.get(typed(property));
+            if (value != null && property instanceof VariableProperty) {
+                element.getStyle().setInlineVariable(property.name, (String) settled(typed(property), value));
+                continue;
+            }
             if (value != null) element.getStyle().getGeneralGroup().setInline(property, value);
         }
     }
@@ -830,14 +940,21 @@ public final class AnimationEngine {
      * from the value it shows. Where none starts, the caller shows {@code to} at once.
      */
     public <T> boolean transition(Styleable element, StyleProperty<T> property, @Nullable T from, @Nullable T to) {
+        return transition(element, property, from, to, null);
+    }
+
+    /** As the four-argument form, by {@code specs} where the element's own {@code transition} is not on it yet. */
+    public <T> boolean transition(Styleable element, StyleProperty<T> property, @Nullable T from, @Nullable T to,
+                                  @Nullable List<TransitionSpec> specs) {
         // Nothing to blend with an unset end: the caller shows the new value, and a stale transition stops
         if (from == null || to == null) {
             cancelTransition(element, property);
             return false;
         }
-        TransitionSpec spec = transitionSpec(element, property);
+        TransitionSpec spec = specs == null ? transitionSpec(element, property) : specFor(specs, property);
         // A property that cannot be blended changes at once unless the transition says `allow-discrete`
-        boolean discrete = property.isDiscrete() || property.getInterpolator() == IValueInterpolator.BINARY;
+        boolean discrete = property.isDiscrete() || property.getInterpolator() == IValueInterpolator.BINARY
+                || property instanceof VariableProperty variable && TypedValue.mix(variable.syntax, (String) from, (String) to, 0.5f) == null;
         if (spec != null && spec.durationNanos() <= 0 && springOf(spec.easing()) != null) zeroSpring(property, spec);
         // One with no duration still waits out its delay, as CSS's combined duration has it
         if (spec == null || spec.durationNanos() <= 0 && spec.delayNanos() <= 0 || discrete && !spec.allowDiscrete()) {
@@ -1114,6 +1231,10 @@ public final class AnimationEngine {
      */
     static boolean adds(StyleProperty<?> property, Object a, Object b) {
         if (a instanceof Float && b instanceof Float) return true;
+        if (property instanceof VariableProperty variable) {
+            String between = TypedValue.mix(variable.syntax, (String) a, (String) b, 0.5f);
+            return between != null && !between.contains("calc(");
+        }
         if (property instanceof ColorProperty && a instanceof Integer && b instanceof Integer) return true;
         if (a instanceof TaffyDimension x && b instanceof TaffyDimension y) {
             return x.isLength() && y.isLength() || x.isPercent() && y.isPercent();
@@ -1149,15 +1270,27 @@ public final class AnimationEngine {
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
-    private static void startSlot(Styleable element, StyleProperty<?> property, Object value) {
+    private void startSlot(Styleable element, StyleProperty<?> property, Object value) {
+        if (property instanceof VariableProperty) {
+            if (element.getStyle().animateVariable(property.name, (String) settled(property, value))) variableMoved.accept(element);
+            return;
+        }
         element.getStyle().startAnimationSlot((StyleProperty) property, value, 0);
     }
 
     /** {@code property} back to the cascade at once, and the element's animations sampled again at the next tick. */
-    private static void endSlot(Styleable element, Animated animated, StyleProperty<?> property) {
-        element.getStyle().endAnimationSlot(property);
+    private void endSlot(Styleable element, Animated animated, StyleProperty<?> property) {
+        end(element, property);
         animated.shown.remove(property);
         animated.stale = true;
+    }
+
+    private void end(Styleable element, StyleProperty<?> property) {
+        if (!(property instanceof VariableProperty)) {
+            element.getStyle().endAnimationSlot(property);
+        } else if (element.getStyle().animateVariable(property.name, null)) {
+            variableMoved.accept(element);
+        }
     }
 
     /** The images a transition's {@code material()} can change one into another. */
@@ -1176,7 +1309,11 @@ public final class AnimationEngine {
                 style.getComputed(StylePropertyRegistry.TRANSITION_TIMING_FUNCTION),
                 style.getComputed(StylePropertyRegistry.TRANSITION_DELAY),
                 style.getComputed(StylePropertyRegistry.TRANSITION_BEHAVIOR));
-        if (specs.isEmpty()) return null;
+        return specFor(specs, property);
+    }
+
+    @Nullable
+    private static TransitionSpec specFor(List<TransitionSpec> specs, StyleProperty<?> property) {
         TransitionSpec all = null;
         for (TransitionSpec spec : specs) {
             if (spec.propertyNameOrAll().equals(property.name)) return spec;
@@ -1276,7 +1413,7 @@ public final class AnimationEngine {
         }
         gone.running.clear();
         gone.parked.clear();
-        for (StyleProperty<?> property : gone.shown.keySet()) element.getStyle().endAnimationSlot(property);
+        for (StyleProperty<?> property : gone.shown.keySet()) end(element, property);
         gone.shown.clear();
     }
 
@@ -1301,6 +1438,10 @@ public final class AnimationEngine {
             while (entries.hasNext()) {
                 var entry = entries.next();
                 Animated animated = entry.getValue();
+                if (animated.missing != null && now - animated.waitingSince > LATE) {
+                    if (animated.waiting) for (String name : animated.missing) unknownKeyframes(entry.getKey(), name);
+                    animated.missing = null;
+                }
                 settle(animated.transitions, now);
                 settle(animated.running, now);
                 awaitCompositor(animated.transitions, now);
@@ -1410,11 +1551,16 @@ public final class AnimationEngine {
         before.addAll(animated.parked);
         animated.parked.clear();
         animated.running.clear();
+        // Read again while it waits, it waits from when it first did
+        if (!animated.waiting) animated.waitingSince = now;
         animated.waiting = false;
+        animated.missing = null;
         for (AnimationSpec spec : specs) {
             Keyframes frames = keyframes.apply(spec.name());
             if (frames == null) {
+                if (animated.missing == null) animated.missing = new ArrayList<>(1);
                 animated.waiting = true;
+                animated.missing.add(spec.name());
                 continue;
             }
             Running one = null;
@@ -1506,9 +1652,14 @@ public final class AnimationEngine {
             Running one = animated.transitions.get(i);
             sampleTransition(element, one, one.pausedAt >= 0 ? one.pausedAt : now);
         }
-        for (int i = 0; i < animated.running.size(); i++) {
-            Running one = animated.running.get(i);
-            sample(element, one, one.pausedAt >= 0 ? one.pausedAt : now);
+        // One whose keyframes read a variable goes after those that may move it, so it has this frame's
+        boolean parted = partsByVariables(animated.running);
+        for (int pass = 0; pass < (parted ? 2 : 1); pass++) {
+            for (int i = 0; i < animated.running.size(); i++) {
+                Running one = animated.running.get(i);
+                if (parted && readsVariables(one) != (pass == 1)) continue;
+                sample(element, one, one.pausedAt >= 0 ? one.pausedAt : now);
+            }
         }
         pollHandles(animated);
         if (animated.gone) return;
@@ -1527,7 +1678,8 @@ public final class AnimationEngine {
                 var had = shown.next();
                 if (sampled.contains(had.getKey())) continue;
                 shown.remove();
-                element.getStyle().endAnimationSlot(had.getKey());
+                end(element, had.getKey());
+                if (had.getKey() instanceof VariableProperty) continue;
                 notify(element, had.getKey(), had.getValue(), element.getStyle().getComputed(had.getKey()));
             }
         }
@@ -1536,12 +1688,38 @@ public final class AnimationEngine {
             Object value = sampledValues.get(i);
             // another writer of the slot, a transition, may have taken it since: write again then
             if (Objects.equals(animated.shown.get(property), value)
-                    && Objects.equals(element.getStyle().getComputed(property), value)) continue;
+                    && Objects.equals(showing(element, property), settled(property, value))) continue;
+            if (property instanceof VariableProperty) {
+                animated.shown.put(property, value);
+                startSlot(element, property, value);
+                continue;
+            }
             Object was = element.getStyle().getComputed(property);
             animated.shown.put(property, value);
             write(element, property, was, value);
         }
     }
+
+    private BiFunction<Styleable, String, String> animationPlace = (element, name) -> null;
+
+    /** Set by the style engine: where the rule that gives an element an animation of a name was written, or null. */
+    public void animationPlace(BiFunction<Styleable, String, String> place) {
+        this.animationPlace = place;
+    }
+
+    private static final Set<String> UNKNOWN = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    /** Says once that no {@code @keyframes} is called {@code name}: CSS plays nothing and says nothing. */
+    public void unknownKeyframes(Styleable element, String name) {
+        if (UNKNOWN.size() < 256 && UNKNOWN.add(name)) {
+            String place = animationPlace.apply(element, name);
+            CrystalGuiCore.LOGGER.warn("{}{} plays '{}', and no @keyframes has that name", place == null ? "" : place + ": ",
+                    element, name);
+        }
+    }
+
+    /** How long a stylesheet that brings a missing {@code @keyframes} has before it is called missing. */
+    private static final long LATE = 1_000_000_000L;
 
     /** The handles to poll once this tick's loop is done, so what their promises run cannot change what it walks. */
     private final List<Animation> polling = new ArrayList<>();
@@ -1634,7 +1812,7 @@ public final class AnimationEngine {
     /** Whether everything shown is still on the element: a transition may have taken a slot. */
     private static boolean holds(Styleable element, Animated animated) {
         for (Map.Entry<StyleProperty<?>, Object> shown : animated.shown.entrySet()) {
-            if (!Objects.equals(element.getStyle().getComputed(shown.getKey()), shown.getValue())) return false;
+            if (!Objects.equals(showing(element, shown.getKey()), settled(shown.getKey(), shown.getValue()))) return false;
         }
         return true;
     }
@@ -1820,13 +1998,30 @@ public final class AnimationEngine {
 
     private void values(Styleable element, Running one, double at) {
         at = effectEased(one.spec, at);
-        for (StyleProperty<?> property : one.named) {
+        for (StyleProperty<?> named : one.named) {
+            StyleProperty<?> property = typed(named);
             int had = sampled.indexOf(property);
             Object under = had < 0 ? underlying(element, property) : sampledValues.get(had);
             Object value = between(element, one.resolved != null ? one.resolved : one.frames, one.spec, property, at, under);
             if (value == null) continue;
+            if (one.iteration > 0 && one.effect != null && one.effect.iterationComposite() == Composite.ACCUMULATE) {
+                value = accumulated(element, one, property, value);
+            }
             show(property, value, had);
         }
+    }
+
+    /** {@code value} on the end of each iteration before this one. */
+    private Object accumulated(Styleable element, Running one, StyleProperty<?> property, Object value) {
+        Object end = null;
+        for (Keyframes.Frame frame : (one.resolved != null ? one.resolved : one.frames).frames()) {
+            Object at = declared(element, frame, property);
+            if (at != null) end = at;
+        }
+        if (end == null) return value;
+        // No screen shows the difference past here, and an animation that repeats for ever has no other end
+        for (long i = Math.min(one.iteration, 1000); i > 0; i--) value = Composition.combine(Composition.Mode.ACCUMULATE, property, end, value);
+        return value;
     }
 
     /** {@code value} for {@code property} this pass, at {@code had} in {@link #sampled} or added: a later animation wins. */
@@ -1845,7 +2040,7 @@ public final class AnimationEngine {
      * interval it starts eases by that frame's {@code animation-timing-function}.
      */
     @Nullable
-    private static <T> T between(Styleable element, Keyframes frames, AnimationSpec spec, StyleProperty<T> property,
+    private <T> T between(Styleable element, Keyframes frames, AnimationSpec spec, StyleProperty<T> property,
                                  double at, @Nullable Object under) {
         float fromAt = 0, toAt = 1;
         T from = null, to = null;
@@ -1884,6 +2079,10 @@ public final class AnimationEngine {
     }
 
     private static <T> T underlying(Styleable element, StyleProperty<T> property) {
+        if (property instanceof VariableProperty) {
+            StyleEnvironment settled = element.getStyle().settledEnvironment();
+            return settled == null ? null : (T) settled.get(property.name);
+        }
         return element.getStyle().getSettled(property);
     }
 
@@ -2113,7 +2312,7 @@ public final class AnimationEngine {
     }
 
     /** {@code property}'s keyframes in {@code one}, the element's own value at each end a frame leaves open. */
-    private static CompositorAnimation.Track track(Styleable element, Running one, StyleProperty<?> property) {
+    private CompositorAnimation.Track track(Styleable element, Running one, StyleProperty<?> property) {
         Object base = underlying(element, property);
         boolean moves = twoValued(one) ? one.transitioned == property : Arrays.asList(one.named).contains(property);
         if (!moves || twoValued(one)) return CompositorAnimation.Track.held(property, base);
@@ -2144,12 +2343,18 @@ public final class AnimationEngine {
         return new CompositorAnimation.Track(property, at, values.toArray(), easings.toArray(new CgEasing[0]), base);
     }
 
-    private static <T> T declared(Styleable element, Keyframes.Frame frame, StyleProperty<T> property) {
+    private <T> T declared(Styleable element, Keyframes.Frame frame, StyleProperty<T> property) {
         T found = null;
         for (StyleRule.Declaration declaration : frame.declarations()) {
+            if (declaration.property() instanceof VariableProperty && declaration.property().name.equals(property.name)) {
+                String raw = declaration.value().rawValue;
+                String worked = VarText.mayReference(raw) ? environmentNow(element, property.name).work(raw) : raw;
+                if (worked != null) found = (T) TypedValue.compute(((VariableProperty) (StyleProperty<?>) property).syntax, worked);
+                continue;
+            }
             if (declaration.property() != property) continue;
             StyleValue<?> value = declaration.value();
-            if (value instanceof DeferredValue<?> deferred) value = deferred.resolve(element.getStyle().environment());
+            if (value instanceof DeferredValue<?> deferred) value = deferred.resolve(environmentNow(element, property.name));
             if (value == null) continue;
             if (value instanceof FontRelative<?> relative && relative.isFontRelative()) {
                 Float size = element.getStyle().getComputed(StylePropertyRegistry.FONT_SIZE);
