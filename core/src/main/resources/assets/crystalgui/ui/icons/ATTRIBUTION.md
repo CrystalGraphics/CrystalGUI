@@ -20,6 +20,8 @@ Apache 2.0 § 4(b) asks for this. In IntelliJ's icons:
   marks on the page.
 - **`actions/rerun-disabled` and `actions/stop-disabled`** are its rerun and stop in one colour.
 - **`actions/link`** is its add-link icon without the plus.
+- **`actions/add`, `actions/copy`, `actions/delete`, `actions/paste`, `actions/play`, `panels/notifications`, `status/error`,
+  `status/info` and `status/warning`** look the same, but are written as lines and arcs, so people can read them.
 - **Names and folders** are ours.
 
 Everything else is as JetBrains drew it. Most files come from <https://intellij-icons.jetbrains.design/>, and those that say
