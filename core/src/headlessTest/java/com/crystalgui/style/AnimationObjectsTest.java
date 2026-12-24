@@ -49,6 +49,41 @@ public class AnimationObjectsTest {
                 EffectTiming.of(ms));
     }
 
+    /** A page's constructor makes its animation and holds it halfway, before the page is on the screen. */
+    @Test
+    public void whatIsAskedBeforeItsElementIsInADocumentIsDoneInOrderOnceItIs() {
+        play("");
+        UIElement early = new UIElement().addClass("card");
+        Animation held = early.animate(Arrays.asList(Keyframe.at(0).set("width", "10px"), Keyframe.at(1).set("width", "30px")),
+                EffectTiming.of(1000));
+        held.pause();
+        held.currentTime(500);
+        assertEquals(Animation.PlayState.PAUSED, held.playState());
+        UIElement cancelled = new UIElement().addClass("card");
+        Animation gone = cancelled.animate(Arrays.asList(Keyframe.at(0).set("width", "10px"), Keyframe.at(1)), EffectTiming.of(1000));
+        gone.cancel();
+        document.append(early, cancelled);
+        at(0.1);
+        at(0.6);
+        assertEquals(20f, early.box().width(), 0.01f);
+        assertEquals(Animation.PlayState.PAUSED, held.playState());
+        assertEquals("nothing left of a cancelled one", 20f, cancelled.box().width(), 0f);
+        held.play();
+        at(0.61);
+        at(0.86);
+        assertEquals(25f, early.box().width(), 0.3f);
+    }
+
+    /** {@code animation: grow infinite}: no time is none however often it repeats, as the web counts it. */
+    @Test
+    public void anAnimationWithNoTimeIsOverAtOnceEvenForEver() {
+        play(".card { animation: grow linear infinite both; }");
+        at(0.1);
+        assertEquals("held at its end", 30f, card.box().width(), 0f);
+        assertEquals(Animation.PlayState.FINISHED, card.getAnimations().get(0).playState());
+        assertEquals(0d, card.getAnimations().get(0).effect().timing().endTime(), 0d);
+    }
+
     /**
      * What a finished promise runs comes after the frame's animations are written, as the web settles promises after
      * the update: here it starts another element's animation, which the engine was walking its list of.

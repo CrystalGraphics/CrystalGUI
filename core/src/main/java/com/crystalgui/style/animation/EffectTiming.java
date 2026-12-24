@@ -143,7 +143,12 @@ public record EffectTiming(double delay, double endDelay, Fill fill, double iter
 
     /** {@code delay + duration x iterations + endDelay}: when the effect is over. */
     public double endTime() {
-        double active = Double.isNaN(duration) ? 0 : duration * iterations;
+        double active = Double.isNaN(duration) ? 0 : active(duration, iterations);
         return Math.max(0, delay + active + endDelay);
+    }
+
+    /** How long all the plays take. None of no length, even for ever. */
+    static double active(double duration, double iterations) {
+        return duration == 0 ? 0 : duration * iterations;
     }
 }

@@ -265,14 +265,16 @@ public class AnimationsTab extends UIElement {
 
     private static Entry entry(Animation animation) {
         double end = 0;
+        // A group's own timing has no length: its children's counts
+        double total = animation.effect().computedTiming().endTime();
+        boolean endless = Double.isInfinite(total);
         Double progress = animation.overallProgress();
         if (progress != null) {
-            double total = animation.effect().timing().endTime();
             if (Double.isFinite(total) && total > 0) end = total;
         }
         double time = animation.currentTime();
         String state = animation.playState().name().toLowerCase(Locale.ROOT);
-        String timing = end > 0 ? String.format(Locale.ROOT, "%.0f / %.0f ms", time, end)
+        String timing = !endless ? String.format(Locale.ROOT, "%.0f / %.0f ms", time, end)
                 : String.format(Locale.ROOT, "%.0f ms, no end", time);
         String title = animation.effect() instanceof GroupEffect group
                 ? kind(animation) + "  " + label(animation) + ":  " + children(group)

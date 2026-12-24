@@ -126,32 +126,42 @@ public final class Animation {
         this(effect, AnimationTimeline.AUTO);
     }
 
-    /** Asked to play before its target was in a document: it plays once that is. */
-    private boolean waitsForDocument;
+    /** What was asked of it before its target was in a document, in order: done once that is. */
+    @Nullable
+    private List<Runnable> askedEarly;
+    /** Asked to play or pause then, and the last of the two: what {@link #playState} answers meanwhile. */
+    private boolean waitsForDocument, waitsPaused;
 
-    /** Leaves the play to when the target joins a document; whether it did. */
-    private boolean waitForDocument() {
-        Styleable target = one.effect != null ? one.effect.target() : element;
+    /** Leaves {@code call} to when the target joins a document; whether it did. */
+    private boolean early(Runnable call) {
+        Styleable target = one.effect != null ? one.effect.target() : one.leaves != null ? one.leaves.get(0).effect.target() : element;
         if (engine != null || target.styleEngine() != null || !(target instanceof UIElement joining)) return false;
-        if (waitsForDocument) return true;
-        waitsForDocument = true;
-        if (ready.isDone()) ready = new CompletableFuture<>();
-        joining.onConnected(() -> {
-            if (!waitsForDocument) return;
-            // A pseudo-element is made by the frame that first reads the element's rules
-            if (one.effect != null && one.effect.pseudoElement() != null) {
-                joining.document().scheduler().nextFrame(joining, this::playInDocument);
-            } else {
-                playInDocument();
-            }
-        });
+        if (askedEarly == null) {
+            askedEarly = new ArrayList<>();
+            joining.onConnected(() -> {
+                // A pseudo-element is made by the frame that first reads the element's rules
+                if (one.effect != null && one.effect.pseudoElement() != null) {
+                    joining.document().scheduler().nextFrame(joining, this::doAskedEarly);
+                } else {
+                    doAskedEarly();
+                }
+            });
+        }
+        askedEarly.add(call);
         return true;
     }
 
-    private void playInDocument() {
-        if (!waitsForDocument) return;
+    private void doAskedEarly() {
+        List<Runnable> calls = askedEarly;
+        askedEarly = null;
         waitsForDocument = false;
-        play();
+        if (calls != null) calls.forEach(Runnable::run);
+    }
+
+    private void waitForDocument(boolean paused) {
+        waitsForDocument = true;
+        waitsPaused = paused;
+        if (ready.isDone()) ready = new CompletableFuture<>();
     }
 
     /** One of nothing on {@code element}: what a name it does not play now answers. It has no keyframes and stays idle. */
@@ -293,6 +303,7 @@ public final class Animation {
 
     /** Runs it over {@code range} of its timeline: {@code animation.range(AnimationRange.parse("entry"))}. */
     public void range(AnimationRange range) {
+        if (early(() -> range(range))) return;
         engine().range(element, one, range);
     }
 
@@ -314,6 +325,7 @@ public final class Animation {
 
     /** Hands it to {@code trigger}, or to none: the engine plays it by what the trigger does. */
     void trigger(@Nullable AnimationTrigger trigger) {
+        if (early(() -> trigger(trigger))) return;
         engine().trigger(element, one, trigger);
     }
 
@@ -337,6 +349,7 @@ public final class Animation {
 
     /** Seeks to {@code ms}. A paused animation stays paused there; an idle one is held there, paused. */
     public void currentTime(double ms) {
+        if (early(() -> currentTime(ms))) return;
         AnimationEngine engine = engine();
         if (one.cancelled) {
             engine.holdIdle(element, one);
@@ -366,6 +379,7 @@ public final class Animation {
      * }</pre>
      */
     public void startTime(@Nullable Double ms) {
+        if (early(() -> startTime(ms))) return;
         engine().startAt(element, one, ms == null ? null : (long) (ms * 1e6));
         cancelSent = false;
         readyIfSettled();
@@ -392,12 +406,13 @@ public final class Animation {
         if (rate == 0 || Double.isNaN(rate) || Double.isInfinite(rate)) {
             throw new IllegalArgumentException("playbackRate " + rate + ": pause() holds an animation");
         }
+        if (early(() -> updatePlaybackRate(rate))) return;
         engine().pendingRate(element, one, rate);
         renewReady();
     }
 
     public PlayState playState() {
-        if (waitsForDocument) return PlayState.RUNNING;
+        if (waitsForDocument) return waitsPaused ? PlayState.PAUSED : PlayState.RUNNING;
         if (one.cancelled) return PlayState.IDLE;
         if (one.pausePending) return PlayState.PAUSED;
         if (one.playPending) return PlayState.RUNNING;
@@ -429,7 +444,10 @@ public final class Animation {
      * document it waits, and plays as that is first shown.
      */
     public void play() {
-        if (waitForDocument()) return;
+        if (early(this::play)) {
+            waitForDocument(false);
+            return;
+        }
         AnimationEngine engine = engine();
         if (one.cancelled) {
             engine.restart(element, one);
@@ -448,7 +466,10 @@ public final class Animation {
     }
 
     public void pause() {
-        waitsForDocument = false;
+        if (early(this::pause)) {
+            waitForDocument(true);
+            return;
+        }
         AnimationEngine engine = engine();
         if (one.cancelled) {
             engine.restart(element, one);
@@ -460,6 +481,7 @@ public final class Animation {
 
     /** Takes it off the element, the CSS or script that made it forgotten: nothing it showed stays. */
     public void cancel() {
+        if (askedEarly != null) askedEarly.clear();
         if (waitsForDocument) {
             waitsForDocument = false;
             cancelledByEngine();
@@ -500,6 +522,7 @@ public final class Animation {
         if (one.rate > 0 && end == Long.MAX_VALUE) {
             throw new IllegalStateException("an animation that repeats for ever has no end to finish at");
         }
+        if (early(this::finish)) return;
         AnimationEngine engine = engine();
         if (one.cancelled) {
             engine.restart(element, one);
