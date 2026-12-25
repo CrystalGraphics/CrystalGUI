@@ -43,12 +43,17 @@ def cut(one, folder, width):
             frames.append(frame.resize((width, round(width * frame.height / frame.width)), Image.LANCZOS))
             times.append(round(shown))
         at += lasts
+        if at >= end:
+            break
     if not frames:
         raise SystemExit(f"{one['of']} is only {at / 1000:.1f} seconds long")
     # Rests on its last frame, so its end can be told from its beginning
     times[-1] += 700
     out = folder / f"{one['name']}.webp"
-    frames[0].save(out, save_all=True, append_images=frames[1:], duration=times, loop=0, quality=82, method=6)
+    # Beside it first, so a run that's stopped leaves the old clip
+    part = out.with_suffix(".part")
+    frames[0].save(part, format="WEBP", save_all=True, append_images=frames[1:], duration=times, loop=0, quality=82, method=6)
+    part.replace(out)
     print(f"{out.relative_to(ROOT).as_posix()}: {len(frames)} frames, {out.stat().st_size // 1024} KB")
 
 
