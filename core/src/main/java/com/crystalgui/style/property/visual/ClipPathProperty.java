@@ -31,46 +31,30 @@ public final class ClipPathProperty extends StyleProperty<ClipPath> {
             }
             List<LengthPercent> corners = new ArrayList<>(p.corners().size());
             for (int i = 0; i < p.corners().size(); i++) {
-                LengthPercent each = lerp(p.corners().get(i), q.corners().get(i), t);
-                if (each == null) return t < 0.5f ? from : to;
+                LengthPercent each = LengthPercent.lerp(p.corners().get(i), q.corners().get(i), t);
                 corners.add(each);
             }
-            LengthPercent radius = lerp(p.round(), q.round(), t);
-            if (radius == null) return t < 0.5f ? from : to;
+            LengthPercent radius = LengthPercent.lerp(p.round(), q.round(), t);
             return ClipPath.polygon(new ClipPath.Polygon(p.evenOdd(), corners, p.outlines(), null, radius)).in(from.box());
         }
         ClipPath.Ellipse a = from.ellipse(), b = to.ellipse();
         if (a != null || b != null) {
             if (a == null || b == null || a.circle() != b.circle() || a.radiusX() == null || b.radiusX() == null
                     || a.radiusY() == null || b.radiusY() == null) return t < 0.5f ? from : to;
-            LengthPercent rx = lerp(a.radiusX(), b.radiusX(), t), ry = lerp(a.radiusY(), b.radiusY(), t);
-            LengthPercent x = lerp(a.centreX(), b.centreX(), t), y = lerp(a.centreY(), b.centreY(), t);
-            if (rx == null || ry == null || x == null || y == null) return t < 0.5f ? from : to;
+            LengthPercent rx = LengthPercent.lerp(a.radiusX(), b.radiusX(), t), ry = LengthPercent.lerp(a.radiusY(), b.radiusY(), t);
+            LengthPercent x = LengthPercent.lerp(a.centreX(), b.centreX(), t), y = LengthPercent.lerp(a.centreY(), b.centreY(), t);
             return ClipPath.ellipse(new ClipPath.Ellipse(a.circle(), rx, ry, a.extentX(), a.extentY(), x, y)).in(from.box());
         }
         // `inset()` and `rect()` measure from different sides, so there is nothing between them
         if (from.reading() != to.reading()) return t < 0.5f ? from : to;
-        LengthPercent top = lerp(from.top(), to.top(), t), right = lerp(from.right(), to.right(), t);
-        LengthPercent bottom = lerp(from.bottom(), to.bottom(), t), left = lerp(from.left(), to.left(), t);
+        LengthPercent top = LengthPercent.lerp(from.top(), to.top(), t), right = LengthPercent.lerp(from.right(), to.right(), t);
+        LengthPercent bottom = LengthPercent.lerp(from.bottom(), to.bottom(), t), left = LengthPercent.lerp(from.left(), to.left(), t);
         List<LengthPercent> radii = new ArrayList<>(8);
         for (int i = 0; i < 8; i++) {
-            LengthPercent each = lerp(from.round().radii().get(i), to.round().radii().get(i), t);
-            if (each == null) return t < 0.5f ? from : to;
+            LengthPercent each = LengthPercent.lerp(from.round().radii().get(i), to.round().radii().get(i), t);
             radii.add(each);
         }
-        if (top == null || right == null || bottom == null || left == null) return t < 0.5f ? from : to;
         return ClipPath.edges(from.reading(), top, right, bottom, left, new ClipPath.Corners(radii)).in(from.box());
-    }
-
-    /** Null when the units differ: a px and a % have no one intermediate. */
-    @Nullable
-    private static LengthPercent lerp(LengthPercent from, LengthPercent to, float t) {
-        // Zero is zero in either unit, so `0` against `50%` still eases
-        boolean fromZero = from.value == 0f, toZero = to.value == 0f;
-        if (from.percent != to.percent && !fromZero && !toZero) return null;
-        boolean percent = fromZero ? to.percent : from.percent;
-        float value = from.value + (to.value - from.value) * t;
-        return percent ? LengthPercent.percent(value) : LengthPercent.px(value);
     }
 
     private static final class Value extends StyleValue<ClipPath> implements FontRelative<ClipPath> {

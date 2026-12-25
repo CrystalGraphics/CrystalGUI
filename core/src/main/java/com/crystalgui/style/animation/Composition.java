@@ -72,9 +72,7 @@ final class Composition {
         if (over instanceof LengthPercentageAuto d && under instanceof LengthPercentageAuto u && d.isLength() && u.isLength()) {
             return LengthPercentageAuto.length(u.getValue() + d.getValue());
         }
-        if (over instanceof LengthPercent d && under instanceof LengthPercent u && d.percent == u.percent) {
-            return d.percent ? LengthPercent.percent(u.value + d.value) : LengthPercent.px(u.value + d.value);
-        }
+        if (over instanceof LengthPercent d && under instanceof LengthPercent u) return u.plus(d);
         return over;
     }
 
@@ -109,8 +107,7 @@ final class Composition {
         if (a.kind() != b.kind()) return null;
         switch (a.kind()) {
             case TRANSLATE:
-                if (a.lx().percent != b.lx().percent || a.ly().percent != b.ly().percent) return null;
-                return Transform.Op.translate(sum(a.lx(), b.lx()), sum(a.ly(), b.ly()));
+                return Transform.Op.translate(a.lx().plus(b.lx()), a.ly().plus(b.ly()));
             case SCALE:
                 return Transform.Op.scale(a.fx() + b.fx() - 1f, a.fy() + b.fy() - 1f);
             case SCALE_Z:
@@ -132,9 +129,5 @@ final class Composition {
             default:
                 return null;
         }
-    }
-
-    private static LengthPercent sum(LengthPercent a, LengthPercent b) {
-        return a.percent ? LengthPercent.percent(a.value + b.value) : LengthPercent.px(a.value + b.value);
     }
 }

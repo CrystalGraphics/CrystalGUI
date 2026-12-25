@@ -43,8 +43,8 @@ public class TransformProperty extends StyleProperty<Transform> {
             Transform.Op toOp = b.get(i);
             if (fromOp.kind() != toOp.kind()) return snap(from, to, t);
 
-            LengthPercent lx = lerp(fromOp.lx(), toOp.lx(), t);
-            LengthPercent ly = lerp(fromOp.ly(), toOp.ly(), t);
+            LengthPercent lx = LengthPercent.lerp(fromOp.lx(), toOp.lx(), t);
+            LengthPercent ly = LengthPercent.lerp(fromOp.ly(), toOp.ly(), t);
             // About another axis, or sixteen numbers: nothing between them
             if (fromOp.kind() == Transform.Kind.MATRIX_3D && !fromOp.equals(toOp)) return snap(from, to, t);
             if (fromOp.kind() == Transform.Kind.ROTATE_AXIS && !(fromOp.lx().equals(toOp.lx())
@@ -55,10 +55,6 @@ public class TransformProperty extends StyleProperty<Transform> {
                 out.add(Transform.Op.perspective(near == 0f ? 0f : 1f / near));
                 continue;
             }
-            // A px<->% translation has no single well-defined intermediate (CSS would emit a calc()),
-            // so one incommensurable pair snaps the whole transform rather than half of it.
-            if (lx == null || ly == null) return snap(from, to, t);
-
             out.add(new Transform.Op(fromOp.kind(), lx, ly,
                     lerp(fromOp.fx(), toOp.fx(), t),
                     lerp(fromOp.fy(), toOp.fy(), t), fromOp.cells()));
@@ -102,12 +98,5 @@ public class TransformProperty extends StyleProperty<Transform> {
 
     private static float lerp(float from, float to, float t) {
         return from + (to - from) * t;
-    }
-
-    /** @return {@code null} when the two differ in unit, which the caller turns into a snap. */
-    private static LengthPercent lerp(LengthPercent from, LengthPercent to, float t) {
-        if (from.percent != to.percent) return null;
-        float value = from.value + (to.value - from.value) * t;
-        return from.percent ? LengthPercent.percent(value) : LengthPercent.px(value);
     }
 }

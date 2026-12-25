@@ -17,16 +17,6 @@ public class LengthPercentProperty extends StyleProperty<LengthPercent> {
                                  ValueParser<LengthPercent> valueParser) {
         super(name, LengthPercent.class, initialValue, valueParser);
         setAllowTransition(true);
-        setInterpolator(this::interpolate);
-    }
-
-    private LengthPercent interpolate(LengthPercent from, LengthPercent to, float t) {
-        // Same-unit interpolation only (matches LPAProperty's precedent) — mixing a px and a %
-        // value has no single well-defined intermediate, so fall back to a binary snap.
-        if (from.percent == to.percent) {
-            float value = from.value + (to.value - from.value) * t;
-            return from.percent ? LengthPercent.percent(value) : LengthPercent.px(value);
-        }
-        return t < 0.5f ? from : to;
+        setInterpolator(LengthPercent::lerp);
     }
 }
