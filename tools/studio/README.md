@@ -235,7 +235,7 @@ On the page, give each picture alt text, and say once how to remake them all:
 | `section = "Put glass on a panel"` | in a task page, its whole example's stylesheet with that section's CSS put in. `""` is only the whole example |
 | `presents = "screen"` | opens the app as a game screen, like Minecraft's inventory. There's no window, so use `crop = "screen"` or a part of the screen. Elements inside it can't be pointed at or measured |
 | `step = 8` | in a lesson, the whole stylesheet as it is after step 8, read from the page. `0` is before step 1 |
-| `css_file = "examples/…/quest.css"` | a whole stylesheet from the repository, such as another lesson's |
+| `css_file = "examples/…/quest.css"` | a whole stylesheet from the repository, such as another lesson's. For an app with several, give a list, and they're joined in that order |
 | `change = [["0.2s", "2s"]]` | changes that text in the picture's stylesheet, such as a value the page asks readers to try. Each one has to be there exactly once. A panel can have its own, such as two orders of the same rules |
 | `answer = true` | in a lesson, the finished stylesheet with the rules in *Try it yourself*'s answer. If it has more than one, use part of the right one's `<summary>`, such as `answer = "Frozen"` |
 | `window = [120, 80, 480, 360]` | the window's left, top, width and height, in CSS pixels |

@@ -352,7 +352,8 @@ class Page:
         if step is not None:
             css = self.lesson.css(step, picture.get("before_deleting", False))
         if "css_file" in picture:
-            css = read(ROOT / picture["css_file"])
+            files = picture["css_file"]
+            css = "\n".join(read(ROOT / file) for file in ([files] if isinstance(files, str) else files))
         section = {**picture, **panel}.get("section")
         if section is not None:
             css = self.guide.css(section)
@@ -521,6 +522,21 @@ MOD_ID = re.compile(r'modId\s*=\s*"([a-z][a-z0-9_]*)"')
 PLUGINS = "resources/META-INF/services/com.crystalgui.CrystalGuiPlugin"
 
 
+def uncompiled():
+    """The first line of each shader error the game's log has."""
+    lines = Path(LOG["file"]).read_text(encoding="utf-8", errors="replace").splitlines()
+    return list(dict.fromkeys(line.split("ERROR ", 1)[-1][:300] for line in lines if "Compile failed for '" in line))
+
+
+def lay_materials(mod):
+    """A mod's materials and shaders, laid in the run's assets: a namespace's assets are read from the first folder that
+    has it, and the studio's own `mymod` would hide the mod's."""
+    for space in (mod / "src/main/resources/assets").glob("*"):
+        for folder in ("materials", "shaders"):
+            if (space / folder).is_dir():
+                shutil.copytree(space / folder, WORK / "assets" / space.name / folder, dirs_exist_ok=True)
+
+
 def mod_id(mod):
     """A mod's id: its own mods.toml's, else its folder's name, as examples/build.gradle.kts reads it."""
     own = mod / "src/main/resources/META-INF/mods.toml"
@@ -537,6 +553,8 @@ def aliases(page):
     m = re.match(r"(\d+)-", page.name.rsplit("/", 1)[-1])
     parts = page.name.split("/")
     own = re.sub(r"[^a-z0-9_]", "_", (parts[-2] if len(parts) > 1 else "") + (m[1] if m else "_" + parts[-1]))
+    # Two pages can have the same folder and number, such as css/core/10 and css/animations/core/10
+    own += "_" + hashlib.sha256(page.name.encode()).hexdigest()[:4]
     out = {}
     for example in page.examples:
         old = mod_id(ROOT / "examples" / example)
@@ -816,6 +834,8 @@ def start(page, backend="minecraft"):
     keepopen.save(WORK / "stamp.json", stamp)
     for example, old, new, ids in copies:
         copy_mod(ROOT / "examples" / example, old, new, WORK / "mods" / new, dict(ids))
+    for mod in [WORK / "mods" / new for _, _, new, _ in copies] if copies else [ROOT / "examples" / e for e in page.examples]:
+        lay_materials(mod)
     if backend == "minecraft":
         prepare_game_folder(place)
     (WORK / "started.json").write_text(json.dumps(wanted), encoding="utf-8")
@@ -1069,6 +1089,11 @@ def job(scene_, batches, sent=None, done=None):
         time.sleep(0.05)
     took = time.monotonic() - began
     mark(f"job of {len(shots)} shots finished")
+    broken = uncompiled()
+    if broken:
+        # Its pictures have nothing where the shader draws. The next take opens the game again, as this one's log keeps the error
+        (WORK / "stamp.json").unlink(missing_ok=True)
+        raise Trouble("a shader didn't compile, so no picture was changed:" + "".join(f"{chr(10)}  {each}" for each in broken))
     print(f"{len(shots)} shots in {len(batches)} batches in {took:.1f} s ({took / len(shots):.2f} s a shot)")
     # Each result says where its files are, since a picture's shots can come from more than one job
     results = {shot: {**result, "dir": str(out)} for shot, result in answer.items()}
