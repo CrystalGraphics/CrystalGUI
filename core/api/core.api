@@ -19670,6 +19670,7 @@ com/crystalgui/ui/event/EventListenerGroup
   method public attachDefaultListener (Lcom/crystalgui/ui/event/UIEvent$Listener;)V
   method public attachListener (Lcom/crystalgui/ui/event/UIEvent$Listener;ZZ)Lcom/crystalgui/ui/event/EventTarget;
   method public disconnectAll (ZZ)V
+  method public connect (Ljava/util/function/Consumer;)Lcom/crystalgui/core/signal/Connection;
   method public emitTarget (Lcom/crystalgui/ui/event/UIEvent;)V
   method public emitTargetDom (Lcom/crystalgui/ui/event/UIEvent;)V
   method public subscribe (Lcom/crystalgui/ui/event/UIEvent$Listener;ZZ)Lcom/crystalgui/core/signal/Connection;
