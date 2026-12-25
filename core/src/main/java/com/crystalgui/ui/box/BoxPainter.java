@@ -959,8 +959,9 @@ public final class BoxPainter {
                                Radii radii, boolean shaped, boolean square, boolean asContext, boolean glass) {
         CgCanvas canvas = ctx.canvas();
         pose(canvas, base);
-        try (CgCanvasLayer layer = canvas.layer(box.sourceX0, box.sourceY0, box.sourceX1 - box.sourceX0,
-                box.sourceY1 - box.sourceY0)) {
+        // In a projected plane the source bounds, which are the world's, would cut the picture off
+        try (CgCanvasLayer layer = projecting > 0 ? canvas.layer() : canvas.layer(box.sourceX0, box.sourceY0,
+                box.sourceX1 - box.sourceX0, box.sourceY1 - box.sourceY0)) {
             pose(canvas, poseScratch.set(base).mul(box.localToWorld()));
             layer.filter(filter);
             paintContents(box, style, ctx, base, radii, shaped, square, asContext, glass);
