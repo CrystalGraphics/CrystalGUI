@@ -169,7 +169,7 @@ Now lay the cover over the button, in `menu.css`:
 
 **You should see:** restart the game, because you've changed the Java. *Settings* and *Credits* are both white, with dark words.
 
-Now cut the cover away. **`clip-path: inset(…)`** says how much to cut off each side: the top, the right, the bottom and the left. If you cut off the whole width from the right, nothing's left:
+Now cut the cover away. **`clip-path`** with **`inset(…)`** says how much to cut off each side: the top, the right, the bottom and the left. If you cut off the whole width from the right, nothing's left:
 
 ```css
 .cover {
@@ -201,8 +201,8 @@ Draw the circle first:
 ```css
 .ripple {
     position: absolute;
-    left: var(--x);
-    top: var(--y);
+    left: var(--x, 0px);
+    top: var(--y, 0px);
     width: 20px;
     height: 20px;
     margin: -10px 0 0 -10px;
@@ -224,7 +224,7 @@ Draw the circle first:
 }
 ```
 
-- **`--x` and `--y`** are the spot. Your Java will fill them in.
+- **`--x` and `--y`** are the spot. Your Java will fill them in. The `0px` is for when it hasn't.
 - **`margin: -10px`** moves it back by half its size, so its *middle* is on the spot, and not its corner.
 - **`spread`** makes it eleven times as big, and fades it on the way. When it's as wide as the tile, there's nothing left to see.
 
