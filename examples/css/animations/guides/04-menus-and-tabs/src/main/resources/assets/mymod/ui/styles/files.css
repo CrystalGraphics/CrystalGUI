@@ -1,0 +1,246 @@
+/* Files: a sidebar, some tools, four tabs and their pages */
+
+.page {
+    width: 100%;
+    height: 100%;
+    flex-direction: row;
+    background: #26292c;
+}
+
+.page text {
+    font-size: 16px;
+    color: #dfe2e4;
+}
+
+.icon {
+    width: 22px;
+    height: 22px;
+}
+
+.sidebar { background: url("mymod:textures/gui/sidebar.svg") center / cover; }
+.home { background: url("mymod:textures/gui/home.svg") center / cover; }
+.clock { background: url("mymod:textures/gui/clock.svg") center / cover; }
+.star { background: url("mymod:textures/gui/star.svg") center / cover; }
+.people { background: url("mymod:textures/gui/people.svg") center / cover; }
+.bin { background: url("mymod:textures/gui/bin.svg") center / cover; }
+.plus { background: url("mymod:textures/gui/plus.svg") center / cover; }
+.copy { background: url("mymod:textures/gui/copy.svg") center / cover; }
+.move { background: url("mymod:textures/gui/move.svg") center / cover; }
+.pen { background: url("mymod:textures/gui/pen.svg") center / cover; }
+.share { background: url("mymod:textures/gui/share.svg") center / cover; }
+
+.lake { background: url("mymod:textures/gui/lake.svg") center / cover; }
+.cat { background: url("mymod:textures/gui/cat.svg") center / cover; }
+.kite { background: url("mymod:textures/gui/kite.svg") center / cover; }
+.cake { background: url("mymod:textures/gui/cake.svg") center / cover; }
+.paper { background: url("mymod:textures/gui/paper.svg") center / cover; }
+
+/* The sidebar */
+
+.side {
+    width: 168px;
+    height: 100%;
+    padding: 10px 8px;
+    overflow: hidden;
+    background: #1c1e20;
+}
+
+.narrow .side {
+    width: 52px;
+}
+
+.narrow .word {
+    opacity: 0;
+}
+
+.fold, .place {
+    width: 152px;
+    height: 36px;
+    padding: 7px;
+    flex-direction: row;
+    align-items: center;
+    gap: 14px;
+}
+
+.fold {
+    width: 36px;
+    margin-bottom: 8px;
+    border-radius: 4px;
+}
+
+.fold:hover, .tool:hover, .sort:hover {
+    background: #ffffff14;
+}
+
+/* The tools, and the menu */
+
+.main {
+    width: 0;
+    height: 100%;
+    flex-grow: 1;
+}
+
+.bar {
+    height: 56px;
+    padding: 0 18px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 1;
+}
+
+.tools {
+    flex-direction: row;
+    gap: 4px;
+}
+
+.tool {
+    width: 38px;
+    height: 36px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+}
+
+.tip {
+    position: absolute;
+    left: 0;
+    top: 42px;
+    padding: 5px 10px;
+    border-radius: 4px;
+    background: #e9ebec;
+    pointer-events: none;
+    opacity: 0;
+}
+
+.tool:hover .tip {
+    opacity: 1;
+}
+
+.page .tip-words {
+    white-space: nowrap;
+    font-size: 15px;
+    color: #1c1e20;
+}
+
+.sort {
+    height: 36px;
+    padding: 0 12px;
+    flex-direction: row;
+    align-items: center;
+    gap: 7px;
+    border-radius: 4px;
+}
+
+.by {
+    opacity: 0.65;
+}
+
+.arrow {
+    width: 9px;
+    height: 6px;
+    background: #dfe2e4;
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
+.menu {
+    position: absolute;
+    right: 0;
+    top: 42px;
+    width: 150px;
+    padding: 5px;
+    border-radius: 6px;
+    background: #383d41;
+    box-shadow: 0 10px 26px #00000073;
+    pointer-events: none;
+    opacity: 0;
+}
+
+.open .menu {
+    pointer-events: auto;
+    opacity: 1;
+}
+
+.choice {
+    z-index: 1;
+    height: 32px;
+    padding: 0 10px;
+    justify-content: center;
+}
+
+.light {
+    position: absolute;
+    left: 5px;
+    top: 5px;
+    width: 140px;
+    height: 32px;
+    border-radius: 4px;
+    background: #2f7f86;
+    translate: 0 calc(var(--row, 0) * 32px);
+}
+
+/* The tabs, and their pages */
+
+.tabs {
+    height: 38px;
+    margin: 0 18px;
+    flex-direction: row;
+    gap: 26px;
+    border-bottom: 1px solid #ffffff1f;
+}
+
+.tab {
+    height: 36px;
+    justify-content: center;
+}
+
+.tab-words {
+    opacity: 0.65;
+}
+
+.on .tab-words {
+    opacity: 1;
+}
+
+.line {
+    position: absolute;
+    left: var(--left, 0px);
+    right: var(--right, 440px);
+    bottom: 0;
+    height: 3px;
+    border-radius: 2px;
+    background: #52b9bf;
+}
+
+.sheets {
+    height: 0;
+    flex-grow: 1;
+    overflow: hidden;
+}
+
+.sheet {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    padding: 18px;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 14px 12px;
+}
+
+.before, .after {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.file {
+    width: 112px;
+    gap: 6px;
+}
+
+.picture {
+    width: 112px;
+    height: 78px;
+    border-radius: 4px;
+}

@@ -29,7 +29,7 @@ Your buttons work. But when you press one, nothing on the screen says *I felt th
 
 ## What you need
 
-- **[Lesson 1: Transitions](../core/01-transitions.md) and [Lesson 5: Keyframes](../core/05-keyframes.md).** Every line of CSS on this page comes from those two. *Ripple* and *Hold to confirm* have a few lines of Java as well, and they're explained here.
+- **[Lesson 1: Transitions](../core/01-transitions.md) and [Lesson 5: Keyframes](../core/05-keyframes.md).** They have most of the CSS on this page. Whatever they don't have, such as `clip-path`, is explained where you need it, and so are the few lines of Java.
 - **A fresh copy of [this guide's mod](../../../../examples/css/animations/guides/01-buttons/),** open in the game. Copy the whole folder to a new place, start the game from there, and open *The Frozen Harbour* from the launcher.
 - **These two, open in your editor:**
   - `src/main/resources/assets/mymod/ui/styles/menu.css`

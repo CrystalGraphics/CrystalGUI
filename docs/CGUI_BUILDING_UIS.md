@@ -91,7 +91,8 @@ a sequence of its own while the render thread presents; `INLINE` runs on the hos
 button.attachListener(() -> …);              // pressed
 checkbox.attachListener(checked -> …);       // Boolean
 slider.attachListener(value -> …);           // Float
-field.attachListener(text -> …);             // String, per keystroke
+field.attachListener(text -> …);             // String, when they've finished: Enter, or a press elsewhere
+field.onTextChanged.connect(text -> …);      // String, per keystroke
 field.onSubmit.connect(text -> …);           // String, on Enter or blur
 dropdown.onSelectionChanged.connect(i -> …); // Integer
 picker.onColorChanged.connect(argb -> …);    // Integer
