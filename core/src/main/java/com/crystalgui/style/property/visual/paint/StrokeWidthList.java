@@ -55,10 +55,7 @@ public record StrokeWidthList(List<LengthPercent> widths) {
         if (from.widths.size() != to.widths.size()) return t < 0.5f ? from : to;
         List<LengthPercent> out = new ArrayList<>(from.widths.size());
         for (int i = 0; i < from.widths.size(); i++) {
-            LengthPercent a = from.widths.get(i), b = to.widths.get(i);
-            if (a.percent != b.percent) return t < 0.5f ? from : to;
-            float v = a.value + (b.value - a.value) * t;
-            out.add(a.percent ? LengthPercent.percent(v) : LengthPercent.px(v));
+            out.add(LengthPercent.lerp(from.widths.get(i), to.widths.get(i), t));
         }
         return new StrokeWidthList(out);
     }

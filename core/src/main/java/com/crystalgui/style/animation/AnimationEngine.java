@@ -1245,7 +1245,7 @@ public final class AnimationEngine {
         if (a instanceof LengthPercentageAuto x && b instanceof LengthPercentageAuto y) {
             return x.getType() == y.getType() && (x.isLength() || x.isPercent());
         }
-        if (a instanceof LengthPercent x && b instanceof LengthPercent y) return x.percent == y.percent;
+        if (a instanceof LengthPercent x && b instanceof LengthPercent y) return x.sameUnit(y);
         if (a instanceof Transform x && b instanceof Transform y) {
             List<Transform.Op> p = x.ops(), q = y.ops();
             if (p.size() != q.size()) return false;
@@ -1253,7 +1253,7 @@ public final class AnimationEngine {
                 Transform.Kind kind = p.get(i).kind();
                 if (kind != q.get(i).kind() || kind == Transform.Kind.MATRIX_3D || kind == Transform.Kind.PERSPECTIVE
                         || kind == Transform.Kind.ROTATE_AXIS) return false;
-                if (p.get(i).lx().percent != q.get(i).lx().percent || p.get(i).ly().percent != q.get(i).ly().percent) {
+                if (!p.get(i).lx().sameUnit(q.get(i).lx()) || !p.get(i).ly().sameUnit(q.get(i).ly())) {
                     return false;
                 }
             }

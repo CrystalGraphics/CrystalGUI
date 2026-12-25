@@ -49,6 +49,52 @@ public final class LengthPercent {
         return percent ? value * axisSize : value;
     }
 
+    /**
+     * The length {@code t} of the way from {@code from} to {@code to}, as a browser mixes them: two of one unit stay in it,
+     * and a length with a percentage, or a {@code calc()}, becomes a sum that {@link #resolve} works out.
+     *
+     * <pre>{@code
+     * LengthPercent.lerp(px(0f), percent(1f), 0.25f);     // 25%: zero is zero in either unit
+     * LengthPercent.lerp(px(20f), percent(1f), 0.5f);     // 10px + 50%
+     * }</pre>
+     */
+    public static LengthPercent lerp(LengthPercent from, LengthPercent to, float t) {
+        if (t == 0f || from.equals(to)) return from;
+        if (t == 1f) return to;
+        if (from.mixed == null && to.mixed == null) {
+            boolean fromZero = from.value == 0f, toZero = to.value == 0f;
+            if (from.percent == to.percent || fromZero || toZero) {
+                float value = from.value + (to.value - from.value) * t;
+                return (fromZero ? to.percent : from.percent) ? percent(value) : px(value);
+            }
+        }
+        return new LengthPercent(new Blend(from, 1f - t, to, t));
+    }
+
+    /** This and {@code other} together: {@code 10px} and {@code 50%} are {@code calc(10px + 50%)}. */
+    public LengthPercent plus(LengthPercent other) {
+        if (sameUnit(other)) return percent ? percent(value + other.value) : px(value + other.value);
+        return new LengthPercent(new Blend(this, 1f, other, 1f));
+    }
+
+    /** Whether both are plain numbers of one unit, so arithmetic on {@link #value} is arithmetic on them. */
+    public boolean sameUnit(LengthPercent other) {
+        return mixed == null && other.mixed == null && percent == other.percent;
+    }
+
+    /** {@code calc(a * share + b * otherShare)}. */
+    private record Blend(LengthPercent a, float share, LengthPercent b, float otherShare) implements CalcExpression {
+        @Override
+        public float resolve(float basis) {
+            return a.resolve(basis) * share + b.resolve(basis) * otherShare;
+        }
+
+        @Override
+        public String toString() {
+            return "calc((" + a + ") * " + share + " + (" + b + ") * " + otherShare + ")";
+        }
+    }
+
     /** {@code 12px}, {@code 50%} or a bare {@code 0}; null for anything else. */
     public static @Nullable LengthPercent parse(String rawValue) {
         CssLength length = CssLength.parse(rawValue);
