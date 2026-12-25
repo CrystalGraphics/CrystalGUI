@@ -8,6 +8,7 @@ import com.crystalgraphics.asset.registry.CgAssetRegistry;
 import com.crystalgraphics.platform.input.CgKeyCodes;
 import com.crystalgraphics.platform.input.CgModifiers;
 import com.crystalgraphics.platform.input.CgSystemInput;
+import com.crystalgui.core.settings.PreferencesStore;
 import com.crystalgui.testsupport.TestPlatformService;
 import com.crystalgui.testsupport.UiDocumentTestBase;
 import com.crystalgui.ui.dom.UIElement;
@@ -50,6 +51,8 @@ public class PackEmojiTest extends UiDocumentTestBase {
         pack("alpha", "kek", "pog");
         pack("beta", "kek");
         EmojiCommands.register();
+        // An app test before this one leaves its store attached, and the memory would be read back from it
+        PreferencesStore.detachForTesting();
         EmojiMemory.forgetForTesting();
         modifiers = 0;
         TestPlatformService.install().devices(TestPlatformService.holding(() -> modifiers, button -> false));
