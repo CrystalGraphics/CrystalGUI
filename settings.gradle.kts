@@ -94,10 +94,16 @@ if (!embedded || harnessRequested) include("gl-debug-harness", "harness-scenes")
 if (!embedded || harnessRequested) {
     val examplesDir = file("examples")
     // try-it-yourself holds only the files a lesson's answer changes, so none of it is a whole mod
-    val skipped = setOf("build", "src", "gradle", ".gradle", "run", "runs", "try-it-yourself")
+    val skipped = setOf("build", "src", "gradle", ".gradle", "run", "runs", "try-it-yourself", "crystalgraphics", "crystalgui")
     fun modsUnder(dir: File): List<File> = dir.listFiles().orEmpty().filter { it.isDirectory && it.name !in skipped }
         .sorted().flatMap { if (it.resolve("src/main").isDirectory) listOf(it) else modsUnder(it) }
-    for (mod in modsUnder(examplesDir)) {
+    // A harness run loads the mods it names and no other: each is a project to set up, and a page's mod being written
+    // would throw away the configuration cache of every other run.
+    val named = startParameter.projectProperties["cgExample"].orEmpty().split(",").map { it.trim() }.filter { it.isNotEmpty() }
+    val harnessRun = singlejar.enginesOnly && "cgNodes" !in startParameter.projectProperties
+    val mods = if (harnessRun) named.map { examplesDir.resolve(it) }.filter { it.resolve("src/main").isDirectory }
+        else modsUnder(examplesDir)
+    for (mod in mods) {
         val path = ":examples:" + mod.relativeTo(examplesDir).invariantSeparatorsPath.replace('/', ':')
         include(path)
         if (mod.parentFile != examplesDir) project(path).buildFileName = "crystalgui-example.gradle.kts"

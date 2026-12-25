@@ -109,7 +109,8 @@ python runtime/mc/legacy/server_smoke.py --java <java8> 1.12.2 1.10.2 1.8.9  # l
 A build creates every Minecraft node (about 100 projects) before any task runs, and that is a third of a harness
 run's time. `./gradlew :gl-debug-harness:runHarness …` as the only task creates none: a warm run takes about 9 s
 instead of 13, a new Gradle process about 25 s instead of 45. Any other task, or one mixed with it, gets every node.
-`-PcgNodes=none` does the same for another engine-only task, such as `:core:compileJava`.
+`-PcgNodes=none` does the same for another engine-only task, such as `:core:compileJava`. A harness run also loads no
+example mod but those `-PcgExample` names.
 
 **A task of one node loads only that node**: `:runtime:mc:modern:forge:1.20.1:runClient` configures that node, its
 common node and the engines, and skips the 1.7.10 host and every other version. A warm launch of 1.20.1 reaches the
@@ -125,6 +126,11 @@ not act on.
 
 - **A modern node's `runClient` reads the build folders, not a copy** (the copy's folder is named when the build is set
   up, which a cache hit would reuse): do not rebuild under an open game, or run it with `--no-configuration-cache`.
+- **Never read a folder a run writes to while the build is set up** (`listFiles`, `walkTopDown` over the checkout,
+  `harness-output/`, `crystalgraphics/`, `runs/`): Gradle records each file it saw, and one that changed throws the
+  set-up away, about 40 s a run. `Calculating task graph as configuration cache cannot be reused because …` names it.
+- **The harness's `-D` flags are read as it starts**, so a changed flag reaches it and keeps the set-up. A changed
+  `--args` or `-P` is another set-up.
 - The scripts (`output-locks`, `run-copies`, `cpu-ceiling`) keep their actions in classes holding no script reference,
   which is what the cache can store; the lock service is called through a JDK type, since the cache can restore it from
   another load of the same script.
