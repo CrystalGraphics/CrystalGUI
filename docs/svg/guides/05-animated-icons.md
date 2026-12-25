@@ -330,7 +330,7 @@ private void downloaded(float part) {
 
 **You should see:** the whole story. The arrow drops, the tray fills, and a tick is drawn. And then the bell at the top rings: that's `page.ring()`.
 
-<p><img src="../../../images/svg/guides/05-animated-icons/downloading.webp" alt="A clip of the download icon on squared paper. The arrow lifts, drops into the tray and fades. Green fills the tray from left to right, and a green tick is drawn over it" width="280"></p>
+<p><img src="../../../images/svg/guides/05-animated-icons/downloading.webp" alt="A clip of the download icon on squared paper. The arrow lifts, drops into the tray and fades. Green fills the tray from left to right, and a green tick is drawn over it. A label under it goes from ready to started, counts --done up to 1, and ends at done" width="280"></p>
 
 **If you don't:** if the tray never turns green, look at the rule in `radio.css`. It's `.bar`, with its dot. If the tick's there from the start, its path has lost `stroke-dashoffset="1"`.
 
