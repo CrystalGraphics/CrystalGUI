@@ -1,6 +1,6 @@
 ---
 title: "Animations: everything that moves"
-description: What animations are for, which kind you need, and 15 lessons that each build something you'd want in your own app.
+description: What animations are for, which kind you need, 15 lessons that teach them, and ten guides that build buttons, cards, a game HUD and more.
 sidebar_position: 1
 kind: overview
 ---
@@ -80,7 +80,7 @@ spin.onFinish.connect(done -> card.removeSelf());
 
 ## Start here
 
-**Open the one you need.** Each lesson builds something of its own, from a small mod that's ready to copy.
+**Open the one you need.** Each lesson builds something of its own, from a small mod that's ready to copy. If you'd rather start with a thing than with an idea, such as buttons, cards or a health bar, go to [the ten guides](#make-something-for-your-app).
 
 ### Change smoothly
 
@@ -157,6 +157,35 @@ For the day when nothing moves.
 <tr>
 <td width="50%" valign="top"><a href="core/15-mistakes.md"><img src="../../../images/css/animations/lessons/15-mistakes.webp" alt="A clip of a bakery's page, still on the left and moving on the right" width="100%"></a><br><a href="core/15-mistakes.md">Lesson 15: Mistakes: find out why it doesn't move, or stutters</a><br>Mend a page that's broken in six places.</td>
 <td width="50%"></td>
+</tr>
+</table>
+
+---
+
+## Make something for your app
+
+**These ten guides go straight to what you'd want in an app or a game.** Each one builds five things and puts them to work in something small and finished, and has the code of six more. They start easy: the first three need only a lesson or two, and the last three are for when you know most of them. You can open them in any order.
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="guides/01-buttons.md"><img src="../../../images/css/animations/lessons/guide-01-buttons.webp" alt="A clip of a game menu whose Play button goes down like a key" width="100%"></a><br><a href="guides/01-buttons.md">Guide 1: Buttons</a><br>Keys that go down, arrows that nudge, a ripple, and one you have to hold.</td>
+<td width="50%" valign="top"><a href="guides/02-loading.md"><img src="../../../images/css/animations/lessons/guide-02-loading.webp" alt="A clip of a button that shrinks to a turning ring and then to a green tick" width="100%"></a><br><a href="guides/02-loading.md">Guide 2: Loading</a><br>A logo, a running bar, a shimmer, real progress and a tick.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="guides/03-messages.md"><img src="../../../images/css/animations/lessons/guide-03-messages.webp" alt="A clip of six digits that are typed and turn green one after another" width="100%"></a><br><a href="guides/03-messages.md">Guide 3: Messages</a><br>From a small badge to a question that stops everything.</td>
+<td width="50%" valign="top"><a href="guides/04-menus-and-tabs.md"><img src="../../../images/css/animations/lessons/guide-04-menus-and-tabs.webp" alt="A clip of a file manager whose photos slide in from the right" width="100%"></a><br><a href="guides/04-menus-and-tabs.md">Guide 4: Menus and tabs</a><br>A sidebar, a sliding line, tips, a menu with one light, and pages with a direction.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="guides/05-lists.md"><img src="../../../images/css/animations/lessons/guide-05-lists.webp" alt="A clip of a row that is carried to the top of a list" width="100%"></a><br><a href="guides/05-lists.md">Guide 5: Lists</a><br>Add, tick, filter, swipe and drag, and nothing ever jumps.</td>
+<td width="50%" valign="top"><a href="guides/06-cards.md"><img src="../../../images/css/animations/lessons/guide-06-cards.webp" alt="A clip of a card with a bird that flies to the middle and leans towards the pointer" width="100%"></a><br><a href="guides/06-cards.md">Guide 6: Cards</a><br>Deal them, fan them out, lean them, flick through them and hold one up.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="guides/07-text.md"><img src="../../../images/css/animations/lessons/guide-07-text.webp" alt="A clip of an old woman on a pier whose words are typed letter by letter" width="100%"></a><br><a href="guides/07-text.md">Guide 7: Text</a><br>Words that rise, type themselves, roll like a counter, hum and shiver.</td>
+<td width="50%" valign="top"><a href="guides/08-backgrounds.md"><img src="../../../images/css/animations/lessons/guide-08-backgrounds.webp" alt="A clip of Lisbon as its sky goes from day to night and its windows light up" width="100%"></a><br><a href="guides/08-backgrounds.md">Guide 8: Backgrounds</a><br>Drifting colours, layers with depth, rain, snow, and a day that turns into night.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="guides/09-game-hud.md"><img src="../../../images/css/animations/lessons/guide-09-game-hud.webp" alt="A clip of a hit on a giant of ice, with a golden number and a shake" width="100%"></a><br><a href="guides/09-game-hud.md">Guide 9: Game HUD</a><br>A health bar, cooldowns, damage numbers, a shake and a combo, for a boss fight.</td>
+<td width="50%" valign="top"><a href="guides/10-big-reveals.md"><img src="../../../images/css/animations/lessons/guide-10-big-reveals.webp" alt="A clip of a golden crab with light behind it, confetti, and a badge that goes to 5" width="100%"></a><br><a href="guides/10-big-reveals.md">Guide 10: Big reveals</a><br>A prize wheel, a pack that tears, turning light, a level-up and confetti.</td>
 </tr>
 </table>
 

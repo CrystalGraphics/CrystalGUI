@@ -558,3 +558,5 @@ public final class MusicPage extends UIElement {
 ## Next
 
 You've had CSS do nearly everything so far. But CSS can't pause, and it can't rewind. In [Lesson 10: Control animations from Java: pause, rewind and hear the end](10-control-animations.md), you'll build a replay of a goal, with a bar that you can drag.
+
+**There's another way:** [the cards guide](../guides/06-cards.md#a-card-that-comes-to-the-middle) flies a card to the middle by itself, so that it can lean on its way.

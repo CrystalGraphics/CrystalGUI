@@ -638,3 +638,5 @@ public final class QuizPage extends UIElement {
 ## Next
 
 Leo's score goes from `760` to `770` in one jump. Wouldn't it be better if it counted? [Lesson 7: Numbers and gradients: count up and fill a ring](07-numbers-and-gradients.md) makes a number run, and fills a ring from it.
+
+**Use it today:** in [the text guide](../guides/07-text.md), every word and every letter waits for its turn.
