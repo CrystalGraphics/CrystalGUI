@@ -1,0 +1,374 @@
+# The pictures in docs/css/animations/guides/09-game-hud.md, in order.
+#   python tools/studio/studio.py take css/animations/guides/09-game-hud
+
+page = "docs/css/animations/guides/09-game-hud.md"
+images = "images/css/animations/guides/09-game-hud"
+examples = ["css/animations/guides/09-game-hud-finished"]
+
+[defaults]
+app = "mymod:keeper"
+sheet = "mymod:keeper"
+css_file = "examples/css/animations/guides/09-game-hud-finished/src/main/resources/assets/mymod/ui/styles/keeper.css"
+window = [20, 20, 780, 520]
+crop = "window"
+lossy = 86
+
+[[picture]]
+name = "opening"
+moving = true
+opening = true
+clip = { seconds = 15.5, fps = 30, start = [["point", ".page", 540, 440]], later = [
+    [0.6, ["click", ".page", 540, 440]], [1.4, ["click", ".page", 540, 440]], [2.2, ["click", ".page", 540, 440]], [2.6, ["glide", ".page", 605, 440, 0.2]], [3.0, ["click", ".page", 605, 440]],
+    [3.5, ["glide", ".page", 740, 440, 0.3]], [4.0, ["click", ".page", 740, 440]], [5.2, ["glide", ".page", 540, 440, 0.3]], [5.6, ["click", ".page", 540, 440]], [6.6, ["click", ".page", 540, 440]],
+    [7.2, ["glide", ".page", 605, 440, 0.2]], [7.6, ["click", ".page", 605, 440]], [8.4, ["glide", ".page", 540, 440, 0.2]], [8.7, ["click", ".page", 540, 440]], [9.5, ["click", ".page", 540, 440]],
+    [10.3, ["glide", ".page", 605, 440, 0.2]], [10.7, ["click", ".page", 605, 440]], [11.3, ["glide", ".page", 740, 440, 0.3]], [12.1, ["click", ".page", 740, 440]],
+] }
+
+[[picture]]
+name = "hit"
+app = ""
+allows = "reaches past its window's content"
+css = ".board { width: 820px; height: 270px; }"
+cursor = false
+window = [20, 20, 860, 350]
+crop = ".board"
+stage = { children = [{ svg = '''<svg class="board" viewBox="0 0 820 270"><rect width="820" height="270" fill="#16233c"/><text x="180" y="43" font-size="17" fill="#f2f6fc" text-anchor="end">the red bar</text><path d="M200 37 H760" stroke="#ffffff1a" stroke-width="1.5"/><rect x="200.0" y="26" width="11.2" height="22" rx="3" fill="#e0453a"/><text x="180" y="81" font-size="17" fill="#f2f6fc" text-anchor="end">the shake</text><path d="M200 75 H760" stroke="#ffffff1a" stroke-width="1.5"/><rect x="200.0" y="64" width="224.0" height="22" rx="3" fill="#8fb2d8"/><text x="180" y="119" font-size="17" fill="#f2f6fc" text-anchor="end">the number</text><path d="M200 113 H760" stroke="#ffffff1a" stroke-width="1.5"/><rect x="200.0" y="102" width="151.2" height="22" rx="3" fill="#ffd257"/><rect x="351.2" y="102" width="176.4" height="22" rx="3" fill="#ffd25799"/><rect x="527.6" y="102" width="176.4" height="22" rx="3" fill="#ffd25740"/><text x="180" y="157" font-size="17" fill="#f2f6fc" text-anchor="end">the counter</text><path d="M200 151 H760" stroke="#ffffff1a" stroke-width="1.5"/><rect x="200.0" y="140" width="112.0" height="22" rx="3" fill="#ff7a3c"/><text x="180" y="195" font-size="17" fill="#f2f6fc" text-anchor="end">the pale bar</text><path d="M200 189 H760" stroke="#ffffff1a" stroke-width="1.5"/><rect x="480.0" y="178" width="224.0" height="22" rx="3" fill="#ffd9b0"/><path d="M200 189 H474.0" stroke="#ffd9b080" stroke-width="2" stroke-dasharray="5 5"/><text x="340.0" y="181" font-size="14" fill="#ffd9b0" text-anchor="middle">waits</text><text x="440.79999999999995" y="118" font-size="14" fill="#16233c" text-anchor="middle" font-weight="bold">time to read it</text><path d="M200 224 H760" stroke="#ffffff80" stroke-width="2"/><path d="M200.0 224 v7" stroke="#ffffff80" stroke-width="2"/><text x="200.0" y="250" font-size="15" fill="#f2f6fc" text-anchor="middle">0s</text><path d="M340.0 224 v7" stroke="#ffffff80" stroke-width="2"/><text x="340.0" y="250" font-size="15" fill="#f2f6fc" text-anchor="middle">0.25s</text><path d="M480.0 224 v7" stroke="#ffffff80" stroke-width="2"/><text x="480.0" y="250" font-size="15" fill="#f2f6fc" text-anchor="middle">0.5s</text><path d="M620.0 224 v7" stroke="#ffffff80" stroke-width="2"/><text x="620.0" y="250" font-size="15" fill="#f2f6fc" text-anchor="middle">0.75s</text><path d="M760.0 224 v7" stroke="#ffffff80" stroke-width="2"/><text x="760.0" y="250" font-size="15" fill="#f2f6fc" text-anchor="middle">1s</text></svg>''' }] }
+
+[[picture]]
+name = "bars"
+app = ""
+allows = "reaches past its window's content"
+window = [20, 20, 740, 250]
+crop = ".board"
+cursor = false
+scale = 2
+stage = { class = "page board", children = [{ class = "lane plain", children = [{ kind = "text", class = "cap", text = "one bar" }, { class = "bar", children = [{ class = "pale" }, { class = "red" }] }] }, { class = "lane both", children = [{ kind = "text", class = "cap", text = "with a pale one behind it" }, { class = "bar", children = [{ class = "pale" }, { class = "red" }] }] }] }
+rules = '''
+.board.page { width: 700px; height: 170px; background: #16233c; }
+.page.board { padding: 18px 30px; }
+.lane { height: 70px; }
+.cap { margin-bottom: 7px; opacity: 0.8; }
+.lane .bar { width: 640px; height: 18px; }
+.lane .red { animation: red 5.2s linear infinite; }
+.lane .pale { transition: none; animation: pale 5.2s linear infinite; }
+.plain .pale { opacity: 0; }
+@keyframes red { 0% { scale: 1 1; } 11.54% { scale: 1 1; animation-timing-function: step-end; } 11.73% { scale: 0.86 1; } 34.62% { scale: 0.86 1; animation-timing-function: step-end; } 34.81% { scale: 0.6 1; } 57.69% { scale: 0.6 1; animation-timing-function: step-end; } 57.88% { scale: 0.42 1; } 100% { scale: 0.42 1; } }
+@keyframes pale { 0% { scale: 1 1; } 21.15% { scale: 1 1; animation-timing-function: ease-in; } 28.85% { scale: 0.86 1; } 44.23% { scale: 0.86 1; animation-timing-function: ease-in; } 51.92% { scale: 0.6 1; } 67.31% { scale: 0.6 1; animation-timing-function: ease-in; } 75.00% { scale: 0.42 1; } 100% { scale: 0.42 1; } }
+'''
+moving = true
+clip = { seconds = 5.2, fps = 30 }
+
+[[picture]]
+name = "cooldown"
+app = ""
+allows = "reaches past its window's content"
+window = [20, 20, 420, 240]
+crop = ".board"
+cursor = false
+stage = { class = "page board", children = [{ class = "skill cooling", children = [{ class = "icon heavy" }, { class = "shade" }, { class = "flash" }] }] }
+rules = '''
+.board.page { width: 120px; height: 96px; background: #40587f; }
+.page.board { align-items: center; justify-content: center; padding: 0; } .board .shade { animation: none; }
+'''
+columns = 5
+panel = [{ label = "0s", rules = ".board .shade { --turn: 0deg; }" }, { label = "0.75s", rules = ".board .shade { --turn: 90deg; }" }, { label = "1.5s", rules = ".board .shade { --turn: 180deg; }" }, { label = "2.25s", rules = ".board .shade { --turn: 270deg; }" }, { label = "3s", rules = ".board .shade { opacity: 0; } .board .flash { opacity: 0.8; scale: 1.08; }" }]
+
+[[picture]]
+name = "number"
+app = ""
+allows = "reaches past its window's content"
+window = [20, 20, 420, 240]
+crop = ".board"
+cursor = false
+stage = { class = "page board", children = [{ kind = "text", class = "number heavy", text = "214" }] }
+rules = '''
+.board.page { width: 150px; height: 140px; background: #2f4a70; }
+.page .number.heavy { left: 30px; top: 58px; }
+'''
+columns = 5
+panel = [{ label = "0.02s", rules = ".page .number { animation-play-state: paused; animation-delay: -0.02s; }" }, { label = "0.16s", rules = ".page .number { animation-play-state: paused; animation-delay: -0.16s; }" }, { label = "0.4s", rules = ".page .number { animation-play-state: paused; animation-delay: -0.4s; }" }, { label = "0.72s", rules = ".page .number { animation-play-state: paused; animation-delay: -0.72s; }" }, { label = "0.82s", rules = ".page .number { animation-play-state: paused; animation-delay: -0.82s; }" }]
+
+[[picture]]
+name = "shake"
+app = ""
+allows = "reaches past its window's content"
+css = ".board { width: 820px; height: 270px; }"
+cursor = false
+window = [20, 20, 860, 350]
+crop = ".board"
+stage = { children = [{ svg = '''<svg class="board" viewBox="0 0 820 270"><rect width="820" height="270" fill="#16233c"/><path d="M60 120 H760" stroke="#ffffff40" stroke-width="1.5"/><path d="M60 120.0 L130 208.0 L235 49.6 L340 164.0 L445 89.2 L585 133.2 L760 120.0" fill="none" stroke="#ffd257" stroke-width="3.500" stroke-linejoin="round"/><path d="M600 31 h26" stroke="#ffd257" stroke-width="4"/><text x="636" y="36" font-size="17" fill="#f2f6fc">Heavy, 1</text><path d="M60 120.0 L130 142.0 L235 102.4 L340 131.0 L445 112.3 L585 123.3 L760 120.0" fill="none" stroke="#ff7a3c" stroke-width="3.500" stroke-linejoin="round"/><path d="M600 57 h26" stroke="#ff7a3c" stroke-width="4"/><text x="636" y="62" font-size="17" fill="#f2f6fc">Flare, 0.5</text><path d="M60 120.0 L130 130.8 L235 111.4 L340 125.4 L445 116.2 L585 121.6 L760 120.0" fill="none" stroke="#8fb2d8" stroke-width="3.500" stroke-linejoin="round"/><path d="M600 83 h26" stroke="#8fb2d8" stroke-width="4"/><text x="636" y="88" font-size="17" fill="#f2f6fc">Strike, 0.35</text><text x="60" y="30" font-size="15" fill="#f2f6fc" opacity="0.8">to the right</text><text x="60" y="226" font-size="15" fill="#f2f6fc" opacity="0.8">to the left</text><path d="M60 236 H760" stroke="#ffffff80" stroke-width="2"/><path d="M60 236 v7" stroke="#ffffff80" stroke-width="2"/><text x="60" y="261" font-size="15" fill="#f2f6fc" text-anchor="middle">0s</text><path d="M235 236 v7" stroke="#ffffff80" stroke-width="2"/><text x="235" y="261" font-size="15" fill="#f2f6fc" text-anchor="middle">0.1s</text><path d="M410 236 v7" stroke="#ffffff80" stroke-width="2"/><text x="410" y="261" font-size="15" fill="#f2f6fc" text-anchor="middle">0.2s</text><path d="M585 236 v7" stroke="#ffffff80" stroke-width="2"/><text x="585" y="261" font-size="15" fill="#f2f6fc" text-anchor="middle">0.3s</text><path d="M760 236 v7" stroke="#ffffff80" stroke-width="2"/><text x="760" y="261" font-size="15" fill="#f2f6fc" text-anchor="middle">0.4s</text></svg>''' }] }
+
+[[picture]]
+name = "combo"
+crop = [630, 160, 150, 130]
+cursor = false
+scale = 3
+moving = true
+clip = { seconds = 9.4, fps = 30, start = [["point", ".page", 540, 440]], later = [[0.4, ["click", ".page", 540, 440]], [1.2, ["click", ".page", 540, 440]], [2.0, ["click", ".page", 540, 440]], [2.8, ["click", ".page", 740, 440]], [4.3, ["click", ".page", 540, 440]], [5.1, ["click", ".page", 540, 440]], [5.9, ["click", ".page", 605, 440]]] }
+
+[[picture]]
+name = "last"
+cursor = false
+moving = true
+columns = 2
+do = [["click", ".page", 605, 440], ["wait", 3.2], ["click", ".page", 605, 440], ["wait", 3.2], ["click", ".page", 605, 440], ["wait", 3.2], ["click", ".page", 605, 440], ["wait", 3.2], ["click", ".page", 605, 440], ["wait", 3.2], ["click", ".page", 605, 440], ["wait", 3.2], ["click", ".page", 605, 440], ["wait", 2]]
+start = [["click", ".page", 740, 440], ["away"]]
+moments = [[0.033, "the last hit"], [0.3, "0.3s after it"], [0.6, "0.6s"], [1.0, "1s"]]
+
+[[picture]]
+name = "more"
+app = ""
+allows = "reaches past its window's content"
+window = [20, 20, 700, 360]
+crop = ".board"
+cursor = false
+scale = 2
+stage = { class = "board", children = [{ class = "cell", children = [{ class = "danger" }] }, { class = "cell", children = [{ class = "ammo", children = [{ class = "bullet" }, { class = "bullet" }, { class = "bullet" }, { class = "bullet" }, { class = "bullet" }, { class = "bullet" }] }] }, { class = "cell", children = [{ class = "shield", children = [{ class = "part" }, { class = "part" }, { class = "part" }, { class = "part" }] }] }, { class = "cell", children = [{ class = "compass", children = [{ class = "strip", children = [{ kind = "text", class = "way", text = "N" }, { kind = "text", class = "way", text = "NE" }, { kind = "text", class = "way", text = "E" }, { kind = "text", class = "way", text = "SE" }] }, { class = "needle" }] }] }, { class = "cell", children = [{ class = "feed", children = [{ class = "lines", children = [{ kind = "text", class = "news", text = "Noah found a key" }, { kind = "text", class = "news", text = "Priya is here" }, { kind = "text", class = "news", text = "Leo fell in" }] }] }] }, { class = "cell", children = [{ class = "quest", children = [{ class = "tick-box", children = [{ class = "fill" }] }, { class = "aim", children = [{ kind = "text", class = "aim-words", text = "Light the lamp" }, { class = "through" }] }] }] }] }
+css = '''
+.board { width: 660px; height: 280px; background: #16233c; }
+.board { flex-direction: row; flex-wrap: wrap; gap: 4px; }
+.cell { width: 217px; height: 138px; align-items: center; justify-content: center; background: #22365a; overflow: hidden; }
+.board text { font-size: 17px; color: #f2f6fc; }
+.danger {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(ellipse, #d81f1f00 45%, #d81f1fcc 100%);
+    animation: heart 1.2s ease-out infinite;
+}
+
+@keyframes heart {
+    0%, 30%, 100% {
+        opacity: 0.35;
+    }
+
+    10%, 42% {
+        opacity: 1;
+    }
+}
+
+.ammo {
+    flex-direction: row-reverse;
+    gap: 6px;
+}
+
+.bullet {
+    width: 10px;
+    height: 28px;
+    border-radius: 5px 5px 1px 1px;
+    background: #ffd257;
+    animation: shot 3.6s linear infinite;
+    animation-delay: calc((sibling-index() - 1) * 0.35s);
+}
+
+@keyframes shot {
+    0% {
+        translate: 0 0;
+        opacity: 1;
+    }
+
+    5%, 40% {
+        translate: 0 -16px;
+        opacity: 0;
+    }
+
+    41% {
+        translate: 0 10px;
+        opacity: 0;
+    }
+
+    46%, 100% {
+        translate: 0 0;
+        opacity: 1;
+    }
+}
+
+.shield {
+    width: 66px;
+    height: 76px;
+}
+
+.part {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 66px;
+    height: 76px;
+    background: linear-gradient(120deg, #a9c6e4, #5a7eab);
+    clip-path: polygon(0 0, 52% 0, 44% 48%, 0 40%);
+    animation: burst 3.6s ease-out infinite;
+    --go: -26px -18px;
+}
+
+.part:nth-child(2) {
+    clip-path: polygon(52% 0, 100% 0, 100% 46%, 44% 48%);
+    --go: 26px -20px;
+}
+
+.part:nth-child(3) {
+    clip-path: polygon(0 40%, 44% 48%, 50% 100%, 6% 70%);
+    --go: -20px 24px;
+}
+
+.part:nth-child(4) {
+    clip-path: polygon(100% 46%, 94% 70%, 50% 100%, 44% 48%);
+    --go: 22px 22px;
+}
+
+@keyframes burst {
+    0%, 25% {
+        translate: 0 0;
+        scale: 1;
+        opacity: 1;
+    }
+
+    27%, 50% {
+        translate: 0 0;
+        scale: 0.95;
+        opacity: 1;
+    }
+
+    75%, 95% {
+        translate: var(--go);
+        scale: 0.8;
+        opacity: 0;
+    }
+}
+
+.compass {
+    width: 160px;
+    height: 34px;
+    overflow: hidden;
+    background: #0a1220b3;
+}
+
+.strip {
+    width: 320px;
+    flex-direction: row;
+    animation: swing 3.6s ease-in-out infinite;
+}
+
+.way {
+    width: 80px;
+    line-height: 34px;
+    text-align: center;
+}
+
+.needle {
+    position: absolute;
+    left: 79px;
+    top: 0;
+    width: 2px;
+    height: 8px;
+    background: #ffd257;
+}
+
+@keyframes swing {
+    0%, 15% {
+        translate: 40px 0;
+    }
+
+    38% {
+        translate: -136px 0;
+    }
+
+    46% {
+        translate: -112px 0;
+    }
+
+    54%, 80% {
+        translate: -120px 0;
+    }
+
+    100% {
+        translate: 40px 0;
+    }
+}
+
+.feed {
+    width: 170px;
+    height: 66px;
+    overflow: hidden;
+}
+
+.lines {
+    animation: push 3.6s ease-out infinite;
+}
+
+.news {
+    line-height: 22px;
+}
+
+@keyframes push {
+    0%, 10% {
+        translate: 0 66px;
+    }
+
+    18%, 33% {
+        translate: 0 44px;
+    }
+
+    41%, 56% {
+        translate: 0 22px;
+    }
+
+    64%, 100% {
+        translate: 0 0;
+    }
+}
+
+.quest {
+    flex-direction: row;
+    align-items: center;
+    gap: 9px;
+}
+
+.tick-box {
+    width: 18px;
+    height: 18px;
+    border: 2px solid #ffd257;
+}
+
+.fill {
+    width: 100%;
+    height: 100%;
+    background: #ffd257;
+    animation: fill-in 3.6s ease-out infinite;
+}
+
+@keyframes fill-in {
+    0%, 25% {
+        scale: 0;
+    }
+
+    33%, 100% {
+        scale: 1;
+    }
+}
+
+.through {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: 100%;
+    height: 2px;
+    background: #ffd257;
+    transform-origin: left center;
+    animation: run-through 3.6s ease-out infinite;
+}
+
+@keyframes run-through {
+    0%, 33% {
+        scale: 0 1;
+    }
+
+    48%, 100% {
+        scale: 1 1;
+    }
+}
+
+'''
+moving = true
+clip = { seconds = 7.2, fps = 30 }
