@@ -625,3 +625,5 @@ public final class ReadingPage extends UIElement {
 ## Next
 
 Everything you've made so far moves on a clock. But what if it should move as fast as somebody *reads*? In [Lesson 8: Scroll animations: move things as people read](08-scroll-animations.md), the page itself is the clock.
+
+**Use it today:** [the game HUD guide](../guides/09-game-hud.md) makes a cooldown and a combo ring with it, and [the backgrounds guide](../guides/08-backgrounds.md) a whole day.

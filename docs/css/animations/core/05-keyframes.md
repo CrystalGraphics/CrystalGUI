@@ -628,3 +628,5 @@ This is the file you changed. The rest are the same as in the mod you started wi
 ## Next
 
 Your bubbles rose all at once. Wouldn't it be nicer one after another? And what does an element look like before its animation starts, and after it's over? [Lesson 6: Timing: decide when an animation starts, stops and what it leaves](06-timing.md) has the answers, and a crown for the winner.
+
+**Use it today:** [the loading guide](../guides/02-loading.md) makes five things to look at while people wait.

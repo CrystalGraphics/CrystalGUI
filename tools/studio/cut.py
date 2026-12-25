@@ -13,10 +13,11 @@ It reads `cuts.toml` beside that page's `pictures.toml`:
     seconds = 2.5
     crop = [0, 0.1, 1, 0.8]      # if you want one: left, top, width and height, as shares of the picture
 
-Run it again after its pages' pictures are retaken.
+Run it again after its pages' pictures are retaken. `--only 01-transitions,05-keyframes` cuts only those.
 """
 import sys
 import tomllib
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 from PIL import Image
@@ -52,12 +53,24 @@ def cut(one, folder, width):
 
 
 def main():
-    for page in sys.argv[1:]:
-        settings = tomllib.loads((ROOT / "tools/studio/pages" / page / "cuts.toml").read_text(encoding="utf-8"))
-        folder = ROOT / settings["images"]
-        folder.mkdir(parents=True, exist_ok=True)
-        for one in settings["cut"]:
-            cut(one, folder, settings["width"])
+    pages = sys.argv[1:]
+    only = None
+    if "--only" in pages:
+        at = pages.index("--only")
+        only = set(pages[at + 1].split(","))
+        del pages[at:at + 2]
+    # Half the cores: each clip is one core's work
+    with ProcessPoolExecutor(4) as pool:
+        for page in pages:
+            settings = tomllib.loads((ROOT / "tools/studio/pages" / page / "cuts.toml").read_text(encoding="utf-8"))
+            if only is not None and only - {one["name"] for one in settings["cut"]}:
+                raise SystemExit(f"{page} has no {', '.join(sorted(only - {one['name'] for one in settings['cut']}))}")
+            folder = ROOT / settings["images"]
+            folder.mkdir(parents=True, exist_ok=True)
+            cuts = [pool.submit(cut, one, folder, settings["width"]) for one in settings["cut"]
+                    if only is None or one["name"] in only]
+            for each in cuts:
+                each.result()
 
 
 if __name__ == "__main__":

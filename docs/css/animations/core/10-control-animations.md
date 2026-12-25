@@ -848,3 +848,5 @@ The stylesheet is just as you got it:
 ## Next
 
 CSS wrote this goal long before anybody pressed a button. But what if only Java knows where something should go, such as from the chest you clicked to the backpack in the corner? [Lesson 11: Make animations in Java: animate(), for when only Java knows where](11-make-animations.md) writes the keyframes while the app runs.
+
+**Use it today:** [the big reveals guide](../guides/10-big-reveals.md) skips a whole scene with one line of this.

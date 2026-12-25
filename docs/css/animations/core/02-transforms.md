@@ -501,3 +501,5 @@ This is the file you changed. The rest are the same as in the mod you started wi
 ## Next
 
 Your card lifts and turns at an even, polite speed. [Lesson 3: Easing and springs: decide how a movement feels](03-easing-and-springs.md) is about the other half: the same movement can feel heavy, nervous or alive, and it only takes one word.
+
+**Use it today:** in [the cards guide](../guides/06-cards.md), you deal cards, fan them out and lean them towards the pointer.

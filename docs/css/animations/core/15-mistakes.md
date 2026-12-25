@@ -546,5 +546,5 @@ This is the file you changed. The Java is the same as in the mod you started wit
 
 ## Next
 
-That's the whole series. You can make things glide, turn, spring, count, follow a finger and wait for each other, and you can mend them. When you need the exact name of something, it's in the [reference](../../reference/motion/transitions.md). And the
-best next step is one of yours: open something you've made, find the place where it jumps, and let it move.
+That's the whole series. You can make things glide, turn, spring, count, follow a finger and wait for each other, and you can mend them. When you need the exact name of something, it's in the [reference](../../reference/motion/transitions.md). If you'd like
+to make something with all of it, [ten guides](../README.md#make-something-for-your-app) are waiting. And the best next step is one of yours: open something you've made, find the place where it jumps, and let it move.

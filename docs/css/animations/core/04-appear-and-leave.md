@@ -622,3 +622,5 @@ public final class EditorPage extends UIElement {
 ## Next
 
 Everything so far moved because somebody pressed something. But what about a message that's being typed right now, or a red dot that wants to be noticed? [Lesson 5: Keyframes: draw a movement that plays by itself](05-keyframes.md) is about movement that needs nobody at all.
+
+**Use it today:** [the messages guide](../guides/03-messages.md) has a badge, a dialog and a message that runs out.

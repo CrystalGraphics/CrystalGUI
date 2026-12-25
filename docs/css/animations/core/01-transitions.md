@@ -551,3 +551,5 @@ This is the file you changed. The rest are the same as in the mod you started wi
 ## Next
 
 You've already moved a knob and turned an arrow. [Lesson 2: Transforms: move, turn, grow and flip an element](02-transforms.md) goes the whole way: you'll lift a card, tilt it, and turn it over to see what's on its back.
+
+**Use it today:** [the buttons guide](../guides/01-buttons.md) makes five kinds of button with it, and [the menus guide](../guides/04-menus-and-tabs.md) a sidebar, tabs and a menu.

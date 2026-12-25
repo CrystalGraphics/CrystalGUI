@@ -562,3 +562,5 @@ public final class TownPage extends UIElement {
 
 Everything you've moved so far was CSS: a place, a colour, a turn. But what about something that CSS has never heard of, such as the line in a chart? In [Lesson 14: Animated values: move what CSS can't reach](14-animated-values.md), you'll let Java
 draw it, and still have it glide.
+
+**Use it today:** in [the lists guide](../guides/05-lists.md), you swipe rows away and carry them to another place.
