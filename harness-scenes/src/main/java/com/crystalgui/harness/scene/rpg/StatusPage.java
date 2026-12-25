@@ -157,10 +157,10 @@ final class StatusPage extends UIElement {
                 fighter.buy(attribute, amount);
                 preview(attribute, true);
             });
-            raise.onMouseEnter.attachListener((e, event) -> preview(attribute, true), false, true);
-            raise.onMouseLeave.attachListener((e, event) -> preview(attribute, false), false, true);
-            raise.onFocus.attachListener((e, event) -> preview(attribute, true), false, true);
-            raise.onBlur.attachListener((e, event) -> preview(attribute, false), false, true);
+            raise.onMouseEnter.connect(event -> preview(attribute, true));
+            raise.onMouseLeave.connect(event -> preview(attribute, false));
+            raise.onFocus.connect(event -> preview(attribute, true));
+            raise.onBlur.connect(event -> preview(attribute, false));
             append(new UIElement().addClass("row-colour"), text(attribute.name, "row-name"), value, next, raise, xp, xpText);
         }
 

@@ -228,10 +228,10 @@ public class ListView<T> extends ScrollerView implements ClipboardActions, DataP
         // Arrow keys on the view itself, matching TabView's idiom rather than the keymap: a keymap
         // binding names a command id, and command ids are global to the window — two lists on one screen
         // would need two sets of ids for identical behaviour. Widget-local keys belong on the widget.
-        this.events.getGroup(KeyboardEvent.Down.class).attachListener((el, event) -> {
+        this.events.getGroup(KeyboardEvent.Down.class).connect(event -> {
             if (!isEnabled() || model.isEmpty()) return;
             if (handleNavigationKey(event)) event.stopPropagation();
-        }, false, true);
+        });
 
     }
 
@@ -740,11 +740,11 @@ public class ListView<T> extends ScrollerView implements ClipboardActions, DataP
             // the inherited one with nothing to report. Found by a focus test whose index drifted
             // from 3 to 7 while the focused element showed item 5.
             final UIElement tracked = row;
-            tracked.onFocus.attachListener((el, event) -> {
+            tracked.onFocus.connect(event -> {
                 int index2 = indexOfRowElement(tracked);
                 if (index2 < 0) return;
                 focusedIndex = index2;
-            }, false, true);
+            });
             // THE POINTER SELECTS HERE, not in the focus listener above, and the difference is the whole
             // of Ctrl-click, Shift-click and dragging a multi-selection.
             //
@@ -762,7 +762,7 @@ public class ListView<T> extends ScrollerView implements ClipboardActions, DataP
             // explicit half in handleNavigationKey. Letting a synthesized press through means Enter runs
             // the modifier logic against whatever keys happen to be held and re-decides a selection the
             // arrow keys just made.
-            tracked.onMouseDown.attachListener((el, event) -> {
+            tracked.onMouseDown.connect(event -> {
                 if (event.getDetail() == Input.KEYBOARD_DETAIL) return;
                 // THE PRIMARY BUTTON CHOOSES; the secondary one only asks. A right-click opens a menu
                 // ABOUT a row and must leave the selection alone — otherwise the menu destroys the very
@@ -784,13 +784,13 @@ public class ListView<T> extends ScrollerView implements ClipboardActions, DataP
                 // idempotent consumer (TextField's select-word) is unharmed by the loose test and keeps
                 // it; anything that flips state cannot be.
                 if (event.getDetail() == 2) onRowActivated.emit(index2);
-            }, false, true);
-            tracked.onMouseUp.attachListener((el, event) -> {
+            });
+            tracked.onMouseUp.connect(event -> {
                 if (event.getDetail() == Input.KEYBOARD_DETAIL) return;
                 if (event.getButtonId() != CgMouseCodes.LEFT_BUTTON) return;
                 int index2 = indexOfRowElement(tracked);
                 if (index2 >= 0) releaseRow(index2);
-            }, false, true);
+            });
             // Absolute, so a row sits at its true content offset and the scroll translate moves it for
             // free — the realised set changes, the positions never do.
             StyleGroup.defaultPipeline(row.getStyle().getLayoutGroup(),

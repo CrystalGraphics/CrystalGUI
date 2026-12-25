@@ -22,9 +22,9 @@ import java.util.function.Supplier;
  * <pre>{@code
  * ContainerInteraction input = new ContainerInteraction(view::menu, slot -> true, view::act, System::currentTimeMillis);
  *
- * slotElement.onMouseDown.subscribe((el, e) -> input.press(slotIndex, e.getButtonId(), shift), false, true);
- * slotElement.onMouseEnter.subscribe((el, e) -> { if (held) input.move(slotIndex); }, false, true);
- * slotElement.onMouseUp.subscribe((el, e) -> input.release(slotIndex, e.getButtonId(), shift), false, true);
+ * slotElement.onMouseDown.connect(e -> input.press(slotIndex, e.getButtonId(), shift));
+ * slotElement.onMouseEnter.connect(e -> { if (held) input.move(slotIndex); });
+ * slotElement.onMouseUp.connect(e -> input.release(slotIndex, e.getButtonId(), shift));
  * // outside the panel: press/release with CgContainers.OUTSIDE; inside it but over no slot: ContainerInteraction.NONE
  * input.hotbarKey(hoveredSlot, 2);                                // number key 3
  * input.dropKey(hoveredSlot, ctrl);

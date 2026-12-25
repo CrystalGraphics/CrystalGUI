@@ -173,7 +173,7 @@ public final class ContainerExamples {
     // A button's press, or a press on any other element the document laid out as one
     private static void onPress(UIElement element, Runnable action) {
         if (element instanceof Button button) button.attachListener(action);
-        else if (element != null) element.onMouseDown.subscribe((el, e) -> action.run(), false, true);
+        else if (element != null) element.onMouseDown.connect(e -> action.run());
     }
 
     private static void turn(Archive archive, int page) {

@@ -108,7 +108,7 @@ public class ItemSlot extends ItemView {
         shadowRoot().append(highlight);
         bind.changed.connect((was, now) -> notifyStateChanged());
         slot.changed.connect((was, now) -> notifyStateChanged());
-        onMouseDown.subscribe((el, e) -> onPressed.emit(e.getButtonId()), false, true);
+        onMouseDown.connect(e -> onPressed.emit(e.getButtonId()));
         // A SLOT THAT NAMES ONE joins its application's menu as it joins the tree: any page, any dialog
         whileConnected(() -> {
             String named = bind.get();

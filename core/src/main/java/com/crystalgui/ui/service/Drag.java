@@ -187,7 +187,7 @@ public final class Drag implements InputMode {
      */
     public static void scrub(UIElement handle, UIElement focus, DragScrub.Target target) {
         handle.setHitTest(true);
-        handle.onMouseDown.attachListener((element, event) -> {
+        handle.onMouseDown.connect(event -> {
             float rawX = event.getPosition().x(), rawY = event.getPosition().y();
             // A synthesized activation press carries the cursor's position, nowhere near this handle.
             if (!handle.containsSurfacePoint(rawX, rawY)) return;
@@ -222,7 +222,7 @@ public final class Drag implements InputMode {
                 }
             });
             event.stopPropagation();
-        }, false, true);
+        });
     }
 
     public static Drag start(UIElement source, float surfaceX, float surfaceY, Listener listener) {

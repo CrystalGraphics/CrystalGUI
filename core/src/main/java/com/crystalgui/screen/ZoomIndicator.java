@@ -49,14 +49,14 @@ final class ZoomIndicator {
                 button("−", "zoom-step", () -> UiScale.zoomOut(app)),
                 button("+", "zoom-step", () -> UiScale.zoomIn(app)),
                 button("Reset", "zoom-reset", () -> UiScale.resetZoom(app)));
-        panel.onMouseEnter.attachListener((el, event) -> {
+        panel.onMouseEnter.connect(event -> {
             hovered = true;
             shows++;   // the hold under way no longer hides it
-        }, false, true);
-        panel.onMouseLeave.attachListener((el, event) -> {
+        });
+        panel.onMouseLeave.connect(event -> {
             hovered = false;
             hold();
-        }, false, true);
+        });
         panel.setHitTest(false);
     }
 

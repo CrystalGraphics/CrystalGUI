@@ -431,7 +431,7 @@ public final class TreeSearch<T> {
             case CgKeyCodes.KEY_ESCAPE -> escapeHasWork();
             default -> false;
         });
-        input.onKeyDown.attachListener((element, event) -> {
+        input.onKeyDown.connect(event -> {
             // THE FIELD OWNS EVERY CARET KEY. Left, Right, Home and End all move a caret in a real text
             // field, so navigation takes only the pair that means nothing in a single line -- Up and
             // Down -- plus Enter.
@@ -461,7 +461,7 @@ public final class TreeSearch<T> {
                 default -> false;
             };
             if (handled) event.stopPropagation();
-        }, false, true);
+        });
         input.attachListener(typed -> {
             // GUARDED, because apply() writes the field back: without this, setQuery -> apply -> setText
             // -> this listener -> setQuery is a loop that only stops because Property.set drops a
@@ -717,11 +717,11 @@ public final class TreeSearch<T> {
         // on the tree: these must not be taken from the rest of the application, and they only mean
         // anything while there is a query to apply them to.
         input.claimKeys((pressed, typed, modifiers) -> pressed == key && CgModifiers.hasAlt(modifiers));
-        input.onKeyDown.attachListener((element, event) -> {
+        input.onKeyDown.connect(event -> {
             if (!CgModifiers.hasAlt(event.getModifiers()) || event.getKeyCode() != key) return;
             option.onPressed.emit();
             event.stopPropagation();
-        }, false, true);
+        });
     }
 
     /** Whether Escape in the box has something to close or clear, rather than belonging to what is outside. */
@@ -1113,7 +1113,7 @@ public final class TreeSearch<T> {
             if (key == CgKeyCodes.KEY_BACK) return !query.isEmpty();
             return typed >= ' ' && typed != 127;
         });
-        tree.onKeyDown.attachListener((element, event) -> {
+        tree.onKeyDown.connect(event -> {
             // CTRL+F BELONGS TO THE COMPONENT, not to each host. It was bound once, on the explorer's own
             // command, so every other tree that installed this had a search box reachable only by typing
             // into it -- which is exactly the "you can only get there by already being there" problem the
@@ -1154,6 +1154,6 @@ public final class TreeSearch<T> {
                 focusInput();
                 event.stopPropagation();
             }
-        }, false, true);
+        });
     }
 }

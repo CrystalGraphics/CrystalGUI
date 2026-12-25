@@ -245,10 +245,10 @@ public class VfxLab extends UIElement {
         resetAll.addClass("lab-reset");
         resetAll.addClass("lab-reset-all");
         Tooltip.attach(resetAll, "Reset every value to the effect's own");
-        resetAll.onMouseDown.attachListener((element, event) -> {
+        resetAll.onMouseDown.connect(event -> {
             resetEverything();
             event.stopPropagation();
-        }, false, true);
+        });
         resetAll.setDisplayed(false);
         head.append(names, resetAll);
         inspector.append(head);
@@ -576,10 +576,10 @@ public class VfxLab extends UIElement {
         UIElement mark = new UIElement();
         mark.addClass("lab-reset");
         Tooltip.attach(mark, "Reset to the engine's default");
-        mark.onMouseDown.attachListener((element, event) -> {
+        mark.onMouseDown.connect(event -> {
             pending.add(reset);
             event.stopPropagation();
-        }, false, true);
+        });
         row.inline().append(mark);
         mark.setDisplayed(changed.getAsBoolean());
         renderMarks.add(mark);
@@ -753,13 +753,13 @@ public class VfxLab extends UIElement {
 
     private void withReset(Configurator row, UIElement reset, Value value) {
         reset.addClass("lab-reset");
-        reset.onMouseDown.attachListener((element, event) -> {
+        reset.onMouseDown.connect(event -> {
             CgVfxValues edited = values, original = defaults;
             if (edited == null || original == null) return;
             value.copy(original, edited);
             edited(value, reset);
             event.stopPropagation();
-        }, false, true);
+        });
         row.inline().append(reset);
         reset.setDisplayed(false);
         markedValues.add(value);

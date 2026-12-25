@@ -229,7 +229,7 @@ public class MainPreviewPanel extends UIElement implements Disposable {
     private void installGestures() {
         // The MOVE gesture is not here: CanvasOverlayMove installs it from the field initializer, which is
         // the whole of what this panel needs to say about dragging its own title bar now.
-        surface.onMouseDown.attachListener((element, event) -> {
+        surface.onMouseDown.connect(event -> {
             float rawX = event.getPosition().x(), rawY = event.getPosition().y();
             if (!surface.containsSurfacePoint(rawX, rawY)) return;
 
@@ -273,14 +273,14 @@ public class MainPreviewPanel extends UIElement implements Disposable {
                         }
                     });
             event.stopPropagation();
-        }, false, true);
+        });
 
-        surface.onMouseScroll.attachListener((element, event) -> {
+        surface.onMouseScroll.connect(event -> {
             // A POSITIVE notch means the wheel rolled DOWN — the one sign in this engine that is
             // routinely taken at face value and inverted. ScrollerView is the statement of it.
             zoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, zoom * (event.getScroll() > 0 ? 0.9f : 1.1f)));
             event.stopPropagation();
-        }, false, true);
+        });
     }
 
     /**

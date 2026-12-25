@@ -90,12 +90,12 @@ public class CreateMenu<N, T> extends Popover {
         titleLabel.addClass(TITLE_CLASS);
         titleLabel.setHitTest(false);
         titleBar.append(titleLabel);
-        titleBar.onMouseDown.attachListener((element, event) -> {
+        titleBar.onMouseDown.connect(event -> {
             beginMove(event.getPosition().x(), event.getPosition().y());
             // Or the surface underneath takes it as a press on empty background and starts a marquee —
             // the menu is a promoted child, so its input still travels through whatever opened it.
             event.stopPropagation();
-        }, false, true);
+        });
 
         body.setRefocusAfterPress(this::isOpen);
         body.onChosen.connect(chosen -> {

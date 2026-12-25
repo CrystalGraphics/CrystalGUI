@@ -165,10 +165,10 @@ public class NotificationCard extends UIElement {
         link.addClass(ACTION_CLASS);
         link.setState(SECONDARY_STATE, secondary);
         link.setFocusPolicy(FocusPolicy.CLICK);
-        link.onMouseDown.attachListener((element, event) -> {
+        link.onMouseDown.connect(event -> {
             event.stopPropagation();
             run.run();
-        }, false, true);
+        });
         return link;
     }
 
@@ -186,10 +186,10 @@ public class NotificationCard extends UIElement {
         UIElement close = new UIElement();
         close.addClass(CLOSE_CLASS);
         close.setFocusPolicy(FocusPolicy.CLICK);
-        close.onMouseDown.attachListener((element, event) -> {
+        close.onMouseDown.connect(event -> {
             event.stopPropagation();
             onClose.run();
-        }, false, true);
+        });
         head.append(close);
         return this;
     }

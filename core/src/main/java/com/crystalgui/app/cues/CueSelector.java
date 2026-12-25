@@ -271,11 +271,11 @@ public final class CueSelector {
             UIText count = new UIText("");
             count.addClass("cue-chip-count");
             chip.append(name, count);
-            chip.onMouseDown.attachListener((element, event) -> {
+            chip.onMouseDown.connect(event -> {
                 column.on = !column.on;
                 applyVisibility();
                 event.stopPropagation();
-            }, false, true);
+            });
             column.chip = chip;
             column.chipCount = count;
             return chip;
@@ -400,11 +400,11 @@ public final class CueSelector {
                 Row row = new Row();
                 // A press acts, as a game's list does: a cue plays, a folder folds. A cue with cues under it plays, and
                 // its chevron folds it
-                row.twisty.onMouseDown.attachListener((element, event) -> {
+                row.twisty.onMouseDown.connect(event -> {
                     if (row.node != null && !row.node.children.isEmpty()) tree.requestToggle(row.node);
                     event.stopPropagation();
-                }, false, true);
-                row.onMouseDown.attachListener((element, event) -> {
+                });
+                row.onMouseDown.connect(event -> {
                     Node node = row.node;
                     if (node == null) return;
                     if (node.cue != null) {
@@ -413,7 +413,7 @@ public final class CueSelector {
                     }
                     else if (!node.children.isEmpty()) tree.requestToggle(node);
                     event.stopPropagation();
-                }, false, true);
+                });
                 return row;
             }
 

@@ -1521,7 +1521,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
         // Safe to widen: these handlers read `event.getPosition()`, which is surface pixels and says
         // nothing about what was hit, and the Down handler ends by stopping propagation -- so a control
         // INSIDE the editor that wants its own press still takes it first and this never sees it.
-        events.getGroup(MouseEvent.Down.class).attachListener((el, event) -> {
+        events.getGroup(MouseEvent.Down.class).connect(event -> {
             if (!isEnabled()) return;
             if (shortcodes != null) shortcodes.hide();
             // and its picker, which light dismiss spares as it was opened for this editor
@@ -1607,27 +1607,27 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
             if (window != null) window.input().setPointerCapture(this);
             requestFocusHere();
             event.stopPropagation();
-        }, false, true);
+        });
 
-        events.getGroup(MouseEvent.Move.class).attachListener((el, event) -> {
+        events.getGroup(MouseEvent.Move.class).connect(event -> {
             rememberPointer(event.getPosition().x(), event.getPosition().y());
             langFeatures.hover().pointerMoved();
             if (!selecting) return;
             extendDragTo(offsetAt(event.getPosition().x(), event.getPosition().y()));
-        }, false, true);
+        });
 
         // THE POINTER LEFT THE TEXT, which is not the same as it having left the popup -- the box sits
         // below the token, so reaching for it fires this immediately. The grace in the ticker is what
         // makes that survivable; hiding here would make the popup unreachable.
         onMouseLeave.attachListener((el, event) -> langFeatures.hover().cancel(), false, false);
 
-        events.getGroup(MouseEvent.Up.class).attachListener((el, event) -> {
+        events.getGroup(MouseEvent.Up.class).connect(event -> {
             selecting = false;
             columnAnchor = -1;
             dragGranularity = 1;
             dragAnchor = null;
             draggingAddedCaret = false;
-        }, false, true);
+        });
     }
 
     /** Records the pointer in this element's own space, for the autoscroll to steer by. */

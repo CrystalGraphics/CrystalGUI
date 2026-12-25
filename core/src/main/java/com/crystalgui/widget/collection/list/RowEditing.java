@@ -246,7 +246,7 @@ public final class RowEditing<T> {
         field.onSubmit.connect(text -> {
             if (field == primedField) commit(field.getText());
         });
-        field.onBlur.attachListener((element, event) -> {
+        field.onBlur.connect(event -> {
             // BLUR COMMITS, as VS Code's does: cancelling on blur throws away a name finished and clicked away
             // from, the more expensive of the two mistakes.
             //
@@ -256,14 +256,14 @@ public final class RowEditing<T> {
             if (list.isRecyclingRow() || asking) return;
             Edit<T> current = editing;
             if (current != null && Objects.equals(itemForRow.apply(row), current.item())) commit(field.getText());
-        }, false, true);
+        });
         field.claimKeys((key, typed, modifiers) -> key == CgKeyCodes.KEY_ESCAPE && editing != null);
-        field.onKeyDown.attachListener((element, event) -> {
+        field.onKeyDown.connect(event -> {
             if (event.getKeyCode() == CgKeyCodes.KEY_ESCAPE && editing != null) {
                 cancel();
                 event.stopPropagation();
             }
-        }, false, true);
+        });
     }
 
     private void markConflict(TextField field, String typed) {

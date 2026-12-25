@@ -173,7 +173,7 @@ public class PropertyPill extends UIElement {
      * has to stay selectable, and a drag that armed immediately would make selecting one impossible.</p>
      */
     private void installPress() {
-        capsule.onMouseDown.attachListener((element, event) -> {
+        capsule.onMouseDown.connect(event -> {
             // Reported FIRST, so the host has selected and focused before a drag can begin -- dragging
             // an unselected pill should still act on that pill.
             onPressed.emit(event);
@@ -181,7 +181,7 @@ public class PropertyPill extends UIElement {
             // Kept off the panel behind us, which would otherwise clear the selection we just made. Safe
             // to set here because this is the only listener on this group -- see onPressed.
             event.stopPropagation();
-        }, false, true);
+        });
     }
 
     /**

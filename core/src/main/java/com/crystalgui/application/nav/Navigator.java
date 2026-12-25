@@ -109,11 +109,11 @@ public final class Navigator extends UIElement implements DataProvider {
         dialogLayer.setDisplayed(false);
         append(pageLayer, dialogLayer);
         // MOUSE 4 AND 5, back and forward, as a browser takes them
-        onMouseDown.attachListener((element, event) -> {
+        onMouseDown.connect(event -> {
             int button = event.getButtonId();
             if (button == 3 && innermostBack()) event.stopPropagation();
             else if (button == 4 && innermostForward()) event.stopPropagation();
-        }, false, true);
+        });
         if (parent == null) {
             whileConnected(() -> {
                 UIDocument document = document();

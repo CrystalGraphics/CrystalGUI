@@ -21,9 +21,9 @@ import java.util.function.Supplier;
  * SuggestionList<String> list = new SuggestionList<>(field, new Popover(), name -> new UIText(name), this::accept);
  * list.popover().addClass("my-suggestions");
  * field.claimKeys((key, typed, modifiers) -> list.claims(key));
- * field.onKeyDown.attachListener((element, event) -> {
+ * field.onKeyDown.connect(event -> {
  *     if (list.handle(event.getKeyCode())) { event.stopPropagation(); event.preventDefault(); }
- * }, false, true);
+ * });
  *
  * list.show(matchesFor(field.getText()));      // after each keystroke; an empty list closes it
  * }</pre>
@@ -100,10 +100,10 @@ public final class SuggestionList<T> {
         rows = new ChildList.Keyed<>(container, this::row);
         // A WHEEL OVER THE LIST NEVER SCROLLS WHAT IS UNDER IT. The scroller's overscroll-behavior keeps one at a long
         // list's end, but a list too short to scroll passes it on, as CSS has it: the popover takes what is left.
-        popover.onMouseScroll.attachListener((element, event) -> {
+        popover.onMouseScroll.connect(event -> {
             event.preventDefault();
             event.stopPropagation();
-        }, false, true);
+        });
     }
 
     /** The first row starts active, so Enter takes it without an arrow first. */
@@ -227,10 +227,10 @@ public final class SuggestionList<T> {
         T item = (T) key;
         UIElement row = rowFor.apply(item);
         row.setHitTest(true);
-        row.onMouseDown.attachListener((element, event) -> {
+        row.onMouseDown.connect(event -> {
             take(item);
             event.preventDefault();
-        }, false, true);
+        });
         return row;
     }
 

@@ -120,14 +120,15 @@ public final class ErrorStripePart extends EditorViewPart {
 
     public ErrorStripePart(TextEditor editor) {
         super(editor);
-        editor.verticalScroller().track().onMouseDown.attachListener((element, event) -> {
-            if (goToNearestMark(element, event.getPosition().x(), event.getPosition().y())) {
+        UIElement track = editor.verticalScroller().track();
+        track.onMouseDown.connect(event -> {
+            if (goToNearestMark(track, event.getPosition().x(), event.getPosition().y())) {
                 // CONSUMED so the groove does not also jump. The Scroller's own handler is on the
                 // Scroller and fires in the BUBBLE phase for a press whose target is the track, so
                 // stopping here in the target phase is what keeps the two from both acting.
                 event.stopPropagation();
             }
-        }, false, true);
+        });
     }
 
     /**
@@ -262,13 +263,13 @@ public final class ErrorStripePart extends EditorViewPart {
                 // instead of on top of it.
                 editor.langFeatures().showProblemPopupAt(problem, element);
             }, false, false);
-            mark.onMouseDown.attachListener((element, event) -> {
+            mark.onMouseDown.connect(event -> {
                 Diagnostic problem = marked.get(slot);
                 if (problem == null) return;
                 editor.goToDiagnostic(problem);
                 // CONSUMED, so the press does not also reach the groove and jump the thumb to the pointer.
                 event.stopPropagation();
-            }, false, true);
+            });
             editor.verticalScroller().track().append(mark);
             marks.add(mark);
             marked.add(null);

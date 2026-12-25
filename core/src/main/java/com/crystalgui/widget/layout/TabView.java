@@ -291,7 +291,7 @@ public class TabView extends UIElement {
 
         // BUBBLE, not target-phase: the focused element is a Tab *child*, so a (false, false)
         // listener on this root would never fire. Shape otherwise copied from SplitView.
-        this.events.getGroup(KeyboardEvent.Down.class).attachListener((el, event) -> {
+        this.events.getGroup(KeyboardEvent.Down.class).connect(event -> {
             if (!isEnabled() || tabs.isEmpty()) return;
             // ...AND ONLY WHILE THE KEYBOARD IS IN THE STRIP, which is the other half of bubbling here:
             // this root holds the PANES too, so a key pressed in a tab's content arrives exactly as one
@@ -323,7 +323,7 @@ public class TabView extends UIElement {
             focusAndSelect(tabs.get(next));
             // Consume, so Tab-traversal/activation doesn't also act on a key we handled.
             event.stopPropagation();
-        }, false, true);
+        });
     }
 
     /** Which way an arrow moves along the strip: -1, 1, or 0 for the cross axis. */

@@ -85,31 +85,31 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
             });
         });
         if (!caption) onConnected(this::showGlass);
-        onMouseMove.attachListener((element, event) -> pointer(event.getPosition(), -1, false, 0f), false, true);
+        onMouseMove.connect(event -> pointer(event.getPosition(), -1, false, 0f));
         // A PRESS CAPTURES THE POINTER, so a drag that leaves the window keeps its moves and its release, as in any window.
-        onMouseDown.attachListener((element, event) -> {
+        onMouseDown.connect(event -> {
             pointer(event.getPosition(), event.getButtonId(), true, 0f);
             UIDocument shell = document();
             if (shell != null) shell.input().setPointerCapture(this);
-        }, false, true);
-        onMouseUp.attachListener((element, event) -> {
+        });
+        onMouseUp.connect(event -> {
             pointer(event.getPosition(), event.getButtonId(), false, 0f);
             UIDocument shell = document();
             if (shell != null && shell.input().pointerCaptureTarget() == this) shell.input().releasePointerCapture();
-        }, false, true);
+        });
         // THE APPLICATION'S WHEEL: what it leaves goes back to the game from its own document, so the shell's is taken
-        onMouseScroll.attachListener((element, event) -> {
+        onMouseScroll.connect(event -> {
             event.preventDefault();
             pointer(event.getPosition(), -1, false, event.getScroll());
-        }, false, true);
-        onMouseLeave.attachListener((element, event) -> pointer(event.getPosition(), -1, false, 0f), false, true);
+        });
+        onMouseLeave.connect(event -> pointer(event.getPosition(), -1, false, 0f));
         // The run an input method is composing belongs to the application's field, not to the shell's focus owner.
-        events.getGroup(CompositionEvent.class).attachListener((element, event) -> {
+        events.getGroup(CompositionEvent.class).connect(event -> {
             event.stopPropagation();
             appDocument.composition(event.getText(), event.getCaret());
-        }, false, true);
-        onKeyDown.attachListener((element, event) -> key(event, true), false, true);
-        onKeyUp.attachListener((element, event) -> key(event, false), false, true);
+        });
+        onKeyDown.connect(event -> key(event, true));
+        onKeyUp.connect(event -> key(event, false));
     }
 
     /** The pointer looks as the application's document says it does over what this shows. */

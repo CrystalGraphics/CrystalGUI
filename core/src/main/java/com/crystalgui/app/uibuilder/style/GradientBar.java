@@ -91,7 +91,7 @@ public final class GradientBar extends ValueControl<Gradient> {
         // claimed by the stop, so only an empty place reaches here.
         for (UIElement strip : new UIElement[] {ramp, track}) {
             strip.setHitTest(true);
-            strip.onMouseDown.attachListener((element, event) -> {
+            strip.onMouseDown.connect(event -> {
                 if (!(event instanceof MouseEvent.Down down) || down.getButtonId() != CgMouseCodes.LEFT_BUTTON
                         || down.isDefaultPrevented()) {
                     return;
@@ -101,11 +101,11 @@ public final class GradientBar extends ValueControl<Gradient> {
                 commitAndShow(now.withStopAt(where));
                 selected.set(now.indexAt(where));
                 event.preventDefault();
-            }, false, true);
+            });
         }
 
         setFocusPolicy(FocusPolicy.CLICK);
-        onKeyDown.attachListener((element, event) -> {
+        onKeyDown.connect(event -> {
             if (!(event instanceof KeyboardEvent.Down down)) return;
             int key = down.getKeyCode();
             int at = picked();
@@ -122,7 +122,7 @@ public final class GradientBar extends ValueControl<Gradient> {
                 selected.set(Math.max(0, at - 1));
                 event.preventDefault();
             }
-        }, false, true);
+        });
         PropertyWatch.follow(this, selected, index -> paintSelection());
     }
 

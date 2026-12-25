@@ -314,7 +314,7 @@ public class SceneView extends UIElement {
         camera.projection().changed.connect((was, now) -> cameraMoved = true);
         camera.fov().changed.connect((was, now) -> cameraMoved = true);
 
-        onMouseMove.attachListener((element, event) -> {
+        onMouseMove.connect(event -> {
             Box b = box();
             if (b == null) return;
             pointerInside = true;
@@ -324,31 +324,31 @@ public class SceneView extends UIElement {
             pointerX = local.x;
             pointerY = local.y;
             pointerMoved = true;
-        }, false, true);
-        onMouseLeave.attachListener((element, event) -> {
+        });
+        onMouseLeave.connect(event -> {
             pointerInside = false;
             if (pressButton < 0) {
                 hovered.set(null);
                 SceneTool t = tool.get();
                 if (t != null) call(() -> t.hover(ctx, null));
             }
-        }, false, true);
-        onMouseDown.attachListener((element, event) -> {
+        });
+        onMouseDown.connect(event -> {
             if (event.getDetail() == Input.KEYBOARD_DETAIL || pressButton >= 0) return;
             UIDocument document = document();
             if (document != null) document.focus().requestFocus(this);
             Vector2f local = toLocal(event.getPosition().x(), event.getPosition().y());
             press(event.getButtonId(), Input.modifiersNow(), local.x, local.y, event.getPosition().x(), event.getPosition().y());
             event.stopPropagation();
-        }, false, true);
-        onMouseScroll.attachListener((element, event) -> {
+        });
+        onMouseScroll.connect(event -> {
             float s = event.getScroll() > 0 ? WHEEL_SCALE : 1f / WHEEL_SCALE;
             camera.dolly(s, pointerX, pointerY, widthUnits, heightUnits);
             event.stopPropagation();
-        }, false, true);
-        onKeyDown.attachListener((element, event) -> {
+        });
+        onKeyDown.connect(event -> {
             if (key(event.getKeyCode(), event.getModifiers())) event.stopPropagation();
-        }, false, true);
+        });
 
         onConnected(() -> {
             UIDocument document = document();

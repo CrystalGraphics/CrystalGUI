@@ -467,12 +467,12 @@ public final class StyleLab {
                 () -> zoomLabel.setText(String.format(Locale.ROOT, "%.2fx", stage.getZoom())));
 
         // RIGHT-CLICK IS HOME, as the gallery's text-lab canvas does it.
-        stage.onMouseDown.attachListener((element, event) -> {
+        stage.onMouseDown.connect(event -> {
             if (event.getButtonId() == CgMouseCodes.RIGHT_BUTTON) {
                 home();
                 event.preventDefault();
             }
-        }, false, true);
+        });
     }
 
     private UIElement pick(String tone) {
@@ -480,11 +480,11 @@ public final class StyleLab {
         pick.addClass(PICK_CLASS);
         pick.setState(tone, true);
         pick.setHitTest(true);
-        pick.onMouseDown.attachListener((element, event) -> {
+        pick.onMouseDown.connect(event -> {
             UIDocument window = stage.document();
             if (window != null) window.local(LABS).ground.set(tone);
             event.preventDefault();
-        }, false, true);
+        });
         picks.add(pick);
         return pick;
     }

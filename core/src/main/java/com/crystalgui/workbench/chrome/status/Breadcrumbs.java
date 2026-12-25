@@ -135,11 +135,11 @@ public class Breadcrumbs extends UIElement {
             // READ PER EVENT is unnecessary here -- a slot's index never changes, unlike a pooled list
             // row whose index moves as the view scrolls. Capturing it is correct precisely because these
             // slots are positional rather than recycled across different contents.
-            segment.onMouseDown.attachListener((element, event) -> {
+            segment.onMouseDown.connect(event -> {
                 if (index >= trail.size() - 1) return;   // the last segment is not a link
                 event.stopPropagation();
                 onSegmentChosen.emit(index);
-            }, false, true);
+            });
             segments.add(segment);
             append(segment);
         }

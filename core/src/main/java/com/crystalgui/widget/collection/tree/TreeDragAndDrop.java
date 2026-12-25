@@ -146,7 +146,7 @@ final class TreeDragAndDrop<T> {
     void installRow(UIElement row, @Nullable UIElement icon, UIElement label, UIElement field) {
         // BUBBLING, as the list's own selection does: a press lands on the row's label or icon as often as on the
         // row, and a renderer need not make its parts unhittable for the row to drag.
-        row.events.getGroup(MouseEvent.Down.class).attachListener((element, event) -> {
+        row.events.getGroup(MouseEvent.Down.class).connect(event -> {
             // NEVER FROM THE KEYBOARD: Enter and Space arrive as a synthesized press at the resting cursor, and
             // a drag armed by one can never be released.
             if (event.getButtonId() != CgMouseCodes.LEFT_BUTTON || event.getDetail() == Input.KEYBOARD_DETAIL) return;
@@ -165,7 +165,7 @@ final class TreeDragAndDrop<T> {
             Drag.start(row, event.getPosition().x(), event.getPosition().y(), CgMouseCodes.LEFT_BUTTON,
                     new Payload(editing, carried, model.transfer(carried)), Drag.DEFAULT_THRESHOLD_PX,
                     (x, y, sx, sy, dx, dy) -> { }).preview(preview.styled(ROW_GHOST_CLASS));
-        }, false, true);
+        });
     }
 
     /** The pressed row's icon as it is drawn now, and its words. */
@@ -186,7 +186,7 @@ final class TreeDragAndDrop<T> {
     /** Makes the tree take drops from its own rows. Once. */
     void installDropTarget() {
         TreeView<T> tree = editing.tree();
-        tree.events.getGroup(DragEvent.Over.class).attachListener((element, event) -> {
+        tree.events.getGroup(DragEvent.Over.class).connect(event -> {
             TreeEditModel<T> model = editing.model();
             Object payload = event.getPayload();
             List<T> items = carried(payload);
@@ -206,15 +206,15 @@ final class TreeDragAndDrop<T> {
             startHovering();
             // ACCEPTED BY preventDefault, re-asked on every move, so wandering over a refusal stops accepting.
             if (accepted) event.preventDefault();
-        }, false, true);
-        tree.events.getGroup(DragEvent.Leave.class).attachListener((element, event) -> {
+        });
+        tree.events.getGroup(DragEvent.Leave.class).connect(event -> {
             // FROM THE TREE ITSELF, not a row: a Leave from each row the pointer crosses would stop the hook
             // on every move.
             if (event.getTarget() != tree) return;
             stopHovering();
             mark(null);
-        }, false, true);
-        tree.events.getGroup(DragEvent.Drop.class).attachListener((element, event) -> {
+        });
+        tree.events.getGroup(DragEvent.Drop.class).connect(event -> {
             stopHovering();
             mark(null);
             List<T> items = carried(event.getPayload());
@@ -234,7 +234,7 @@ final class TreeDragAndDrop<T> {
             boolean copy = (Input.modifiersNow() & model.copyModifier()) != 0;
             if (copy) model.copy(items, spot.target());
             else model.move(items, spot.target());
-        }, false, true);
+        });
     }
 
     // ── While a drag is over the tree ───────────────────────────────────────────────────────────

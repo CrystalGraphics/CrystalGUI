@@ -127,7 +127,7 @@ public class SearchReplaceBar extends UIElement {
         // ON THE MOUSE-DOWN, which is the frame the blur happens in. `emitMouseDown` blurs before it
         // dispatches, and a Button's onPressed fires on the mouse-UP -- so restoring focus there left the
         // field drawn unfocused for every frame in between, which is the flicker. Same frame, no gap.
-        chevron.onMouseDown.attachListener((element, event) -> focus(findBox.field()), false, true);
+        chevron.onMouseDown.connect(event -> focus(findBox.field()));
         chevron.onPressed.connect(() -> {
             setReplaceShown(!replaceShown);
             // Focus was restored on the down; opening the row must not move it. Opening replace is not the
@@ -175,7 +175,7 @@ public class SearchReplaceBar extends UIElement {
             case CgKeyCodes.KEY_ESCAPE -> !findBox.getText().isEmpty() || isOpen();
             default -> false;
         });
-        findBox.field().onKeyDown.attachListener((element, event) -> {
+        findBox.field().onKeyDown.connect(event -> {
             boolean handled = switch (event.getKeyCode()) {
                 case CgKeyCodes.KEY_RETURN -> CgModifiers.hasShift(event.getModifiers())
                         ? step(-1) : step(1);
@@ -200,7 +200,7 @@ public class SearchReplaceBar extends UIElement {
                 default -> false;
             };
             if (handled) event.stopPropagation();
-        }, false, true);
+        });
 
         matchCaseToggle = option(findBox, "search-option-match-case", "Match Case", "editor.toggleMatchCase",
                 () -> options.matchCase(), on -> options = options.withMatchCase(on));
@@ -479,7 +479,7 @@ public class SearchReplaceBar extends UIElement {
     private void bindTab(UIElement element) {
         element.claimKeys((key, typed, modifiers) -> key == CgKeyCodes.KEY_TAB && !CgModifiers.hasCtrl(modifiers)
                 && !CgModifiers.hasSuper(modifiers) && !CgModifiers.hasAlt(modifiers));
-        element.onKeyDown.attachListener((el, event) -> {
+        element.onKeyDown.connect(event -> {
             if (event.getKeyCode() != CgKeyCodes.KEY_TAB) return;
             // THE RING IS Tab AND Shift+Tab, so a Ctrl-held Tab belongs to somebody else -- the desktop's
             // window switcher, today. The keymap resolves only on an UNCONSUMED event, so stopping
@@ -490,7 +490,7 @@ public class SearchReplaceBar extends UIElement {
                 return;
             }
             if (moveTab(CgModifiers.hasShift(event.getModifiers()) ? -1 : 1)) event.stopPropagation();
-        }, false, true);
+        });
     }
 
     /**

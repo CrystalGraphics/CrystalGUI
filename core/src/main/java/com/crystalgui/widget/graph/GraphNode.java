@@ -197,18 +197,18 @@ public class GraphNode extends UIElement {
         // learned this lesson first (a node with nothing to show used to still reserve 78px of empty box);
         // controls just never got the same treatment until the phantom seam surfaced it.
 
-        collapseToggle.events.getGroup(MouseEvent.Down.class).attachListener((el, event) -> {
+        collapseToggle.events.getGroup(MouseEvent.Down.class).connect(event -> {
             setCollapsed(!collapsed);
             // Or the press falls through and also selects/drags the node, so collapsing would always
             // start a move of the thing that just changed size under the cursor.
             event.stopPropagation();
-        }, false, true);
+        });
 
         // Clicking a node focuses it, which is what makes it a thing you have selected rather than a
         // picture you pressed — Delete, arrow-nudge and the inspector in 6.2.4 all key off focus.
         setFocusPolicy(FocusPolicy.CLICK);
 
-        this.events.getGroup(MouseEvent.Down.class).attachListener((el, event) -> {
+        this.events.getGroup(MouseEvent.Down.class).connect(event -> {
             if (!isEnabled() || event.getButtonId() != CgMouseCodes.LEFT_BUTTON) return;
             if (isInsideControls(((UIElement) event.getTarget()))) return;
 
@@ -222,7 +222,7 @@ public class GraphNode extends UIElement {
 
             if (!movable) return;
             if (beginMoveDrag(event.getPosition().x(), event.getPosition().y())) event.stopPropagation();
-        }, false, true);
+        });
     }
 
     /**

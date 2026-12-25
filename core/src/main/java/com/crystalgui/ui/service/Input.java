@@ -1033,9 +1033,9 @@ public final class Input implements CgSystemInput.Mouse, CgSystemInput.Keyboard 
      * release that only ended there.
      *
      * <pre>{@code
-     * card.onMouseUp.attachListener((el, event) -> {
+     * card.onMouseUp.connect(event -> {
      *     if (document().input().pressBeganIn(card)) open();
-     * }, false, true);
+     * });
      * }</pre>
      */
     public boolean pressBeganIn(UIElement element) {

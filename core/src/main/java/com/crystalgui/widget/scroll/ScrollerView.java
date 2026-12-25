@@ -283,7 +283,7 @@ public class ScrollerView extends UIElement implements ViewState {
         // target so notches spun in quick succession accumulate instead of each restarting the ease.
         // A BUBBLE listener, not attachDefaultListener: the wheel's target is whichever row is under
         // the cursor, not this view, and default listeners only fire in the TARGET phase.
-        this.events.getGroup(MouseEvent.Scroll.class).attachListener((el, event) -> {
+        this.events.getGroup(MouseEvent.Scroll.class).connect(event -> {
             if (!isEnabled()) return;
             // Mod+wheel is NOT scrolling. Declining it here is what lets it fall through to the keymap,
             // where `editor.zoomIn` and anything else can bind it -- and declining is the only way, since
@@ -334,7 +334,7 @@ public class ScrollerView extends UIElement implements ViewState {
                 event.preventDefault();
                 event.stopPropagation();
             }
-        }, false, true);
+        });
     }
 
     private boolean isComposedAncestor(UIElement candidate) {

@@ -209,10 +209,10 @@ public class ProblemsPanel extends UIElement implements DataProvider, HeaderCont
      */
     private void buildHead() {
         viewOptions.addClass(VIEW_OPTIONS_CLASS);
-        viewOptions.onMouseDown.attachListener((element, event) -> {
+        viewOptions.onMouseDown.connect(event -> {
             event.stopPropagation();
             openViewMenu(event.getPosition().x(), event.getPosition().y());
-        }, false, true);
+        });
         // THE CORNER MARK says the eye opens a menu instead of toggling something.
         viewOptions.setDropdownMark(true);
 
@@ -265,10 +265,10 @@ public class ProblemsPanel extends UIElement implements DataProvider, HeaderCont
         UIText text = new UIText(label);
         text.setHitTest(false);
         tab.append(text);
-        tab.onMouseDown.attachListener((element, event) -> {
+        tab.onMouseDown.connect(event -> {
             event.stopPropagation();
             setFileScope(fileScope);
-        }, false, true);
+        });
         return tab;
     }
 

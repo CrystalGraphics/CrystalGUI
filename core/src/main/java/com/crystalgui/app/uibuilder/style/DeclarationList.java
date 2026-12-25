@@ -169,10 +169,10 @@ final class DeclarationList extends UIElement {
         button.addClass(BuilderStyleSections.ROW_ACTION_CLASS);
         button.setHitTest(true);
         button.append(new UIText(glyph));
-        button.onMouseDown.attachListener((element, event) -> {
+        button.onMouseDown.connect(event -> {
             done.run();
             event.preventDefault();
-        }, false, true);
+        });
         return button;
     }
 
@@ -186,10 +186,10 @@ final class DeclarationList extends UIElement {
         // NOT A HIT TARGET: a press on the glyphs selects them. The row takes the press instead.
         label.setHitTest(false);
         row.append(label);
-        row.onMouseDown.attachListener((element, event) -> {
+        row.onMouseDown.connect(event -> {
             PropertyPalette.open(row, name -> fields.declared(name) != null, this::pick);
             event.preventDefault();
-        }, false, true);
+        });
         return row;
     }
 

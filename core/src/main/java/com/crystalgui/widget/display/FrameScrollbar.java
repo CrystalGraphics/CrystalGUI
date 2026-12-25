@@ -63,7 +63,7 @@ public class FrameScrollbar extends UIElement implements Measurable {
         refusePublicChildren();
         target.onViewChanged(this::repaint);
 
-        onMouseDown.attachListener((element, event) -> {
+        onMouseDown.connect(event -> {
             if (event.getButtonId() != CgMouseCodes.LEFT_BUTTON || target.frames() == 0) return;
             UIDocument document = document();
             if (document != null) document.input().setPointerCapture(this);
@@ -80,8 +80,8 @@ public class FrameScrollbar extends UIElement implements Measurable {
             fromAtPress = target.viewFrom();
             spanAtPress = target.visible();
             event.stopPropagation();
-        }, false, true);
-        onMouseMove.attachListener((element, event) -> {
+        });
+        onMouseMove.connect(event -> {
             float x = localX(event);
             if (grab == Grab.NONE) {
                 Grab over = grabAt(x);
@@ -103,25 +103,25 @@ public class FrameScrollbar extends UIElement implements Measurable {
                 default -> {
                 }
             }
-        }, false, true);
-        onMouseUp.attachListener((element, event) -> {
+        });
+        onMouseUp.connect(event -> {
             if (grab == Grab.NONE || event.getButtonId() != CgMouseCodes.LEFT_BUTTON) return;
             grab = Grab.NONE;
             UIDocument document = document();
             if (document != null) document.input().releasePointerCapture();
             repaint();
-        }, false, true);
-        onMouseLeave.attachListener((element, event) -> {
+        });
+        onMouseLeave.connect(event -> {
             if (grab != Grab.NONE || hover == Grab.NONE) return;
             hover = Grab.NONE;
             repaint();
-        }, false, true);
-        onMouseScroll.attachListener((element, event) -> {
+        });
+        onMouseScroll.connect(event -> {
             if (!target.isZoomed() || event.getScroll() == 0f) return;
             // A POSITIVE notch is the wheel rolled DOWN, which reads as LATER along a horizontal bar.
             target.panBy(event.getScroll() * target.visible() * 0.1d);
             event.stopPropagation();
-        }, false, true);
+        });
     }
 
     /** Hears a press, before anything moves — what lets an owner that follows the newest frame stop. */

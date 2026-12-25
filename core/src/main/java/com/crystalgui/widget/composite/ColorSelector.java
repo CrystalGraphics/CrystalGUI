@@ -402,7 +402,7 @@ public class ColorSelector extends UIElement {
         // Decomposed, like a hex edit and unlike a slider drag: restoring the original names a colour
         // outright, so the hue it implies is the one wanted — including when the original is a grey,
         // whose retained hue would otherwise survive a reset that is supposed to undo everything.
-        originalSwatch.onMouseDown.attachListener((el, event) -> setColor(originalColor), false, true);
+        originalSwatch.onMouseDown.connect(event -> setColor(originalColor));
         // Both halves stay HITTABLE, including the right one, which has no click behaviour at all: a
         // tooltip is driven by hover, so setHitTest(false) would silently take the label away with the
         // click. Pressing it does nothing, which is the correct response to "make it the colour it

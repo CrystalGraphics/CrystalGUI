@@ -43,7 +43,7 @@ public final class StyleGizmos {
         handle.addClass(HANDLE_CLASS);
         // A gesture needs the press, and a plain element is scenery with hit-testing off by default.
         handle.setHitTest(true);
-        handle.onMouseDown.attachListener((element, event) -> {
+        handle.onMouseDown.connect(event -> {
             // THE PRIMARY BUTTON ONLY: a right press on a gizmo is its reset, never a drag.
             if (!(event instanceof MouseEvent.Down down) || down.getButtonId() != CgMouseCodes.LEFT_BUTTON) return;
             press.run();
@@ -64,7 +64,7 @@ public final class StyleGizmos {
                 }
             });
             event.preventDefault();
-        }, false, true);
+        });
     }
 
     /**
@@ -77,7 +77,7 @@ public final class StyleGizmos {
     public static void aim(UIElement dial, Runnable press, Consumer<Float> aimed, Runnable release) {
         dial.addClass(HANDLE_CLASS);
         dial.setHitTest(true);
-        dial.onMouseDown.attachListener((element, event) -> {
+        dial.onMouseDown.connect(event -> {
             if (!(event instanceof MouseEvent.Down down) || down.getButtonId() != CgMouseCodes.LEFT_BUTTON) return;
             press.run();
             aimed.accept(angleAt(dial, down.getPosition().x(), down.getPosition().y()));
@@ -100,7 +100,7 @@ public final class StyleGizmos {
                 }
             });
             event.preventDefault();
-        }, false, true);
+        });
     }
 
     /** Degrees clockwise from up, of the pointer about {@code element}'s centre. */

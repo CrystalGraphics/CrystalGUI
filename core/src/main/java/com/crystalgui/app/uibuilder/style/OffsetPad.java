@@ -126,11 +126,11 @@ public final class OffsetPad extends ValueControl<double[]> {
         } else {
             dragByPixels();
         }
-        pad.onMouseDown.attachListener((element, event) -> {
+        pad.onMouseDown.connect(event -> {
             if (event.getButtonId() != CgMouseCodes.RIGHT_BUTTON) return;
             commitAndShow(origin());
             event.preventDefault();
-        }, false, true);
+        });
 
         // THE NUMBERS, for a value too exact to drag to: one X/Y vector, as every other pair in the kit.
         // COMMITTED AS TYPED, so the dot follows each digit rather than waiting for Enter.

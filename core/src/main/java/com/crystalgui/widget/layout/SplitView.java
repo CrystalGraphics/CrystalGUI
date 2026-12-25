@@ -191,7 +191,7 @@ public class SplitView extends UIElement implements MinimumSize {
         // is package-private to com.crystalgui.ui and this class lives in ui.elements. Listening on
         // the bubble path and filtering on the target gets both: the divider stays the hit-test
         // target (so its :hover works), and a press anywhere in a pane is ignored.
-        this.events.getGroup(MouseEvent.Down.class).attachListener((el, event) -> {
+        this.events.getGroup(MouseEvent.Down.class).connect(event -> {
             if (!isEnabled()) return;
             // Resolved from the event, never captured: dividers are inserted and removed as panes come
             // and go, so an index closed over at construction would move the wrong one the moment the
@@ -199,7 +199,7 @@ public class SplitView extends UIElement implements MinimumSize {
             int index = dividers.indexOf(((UIElement) event.getTarget()));
             if (index < 0) return;
             beginDrag(index, event.getPosition().x(), event.getPosition().y());
-        }, false, true);
+        });
 
         this.events.getGroup(KeyboardEvent.Down.class).attachListener((el, event) -> {
             if (!isEnabled()) return;

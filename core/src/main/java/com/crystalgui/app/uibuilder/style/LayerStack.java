@@ -333,7 +333,7 @@ public final class LayerStack extends ValueControl<List<String>> {
         Row row = new Row(index);
         row.addClass(ROW_CLASS);
         row.setHitTest(true);
-        row.onMouseDown.attachListener((element, event) -> selected.set(index), false, true);
+        row.onMouseDown.connect(event -> selected.set(index));
 
         row.sample.addClass(SAMPLE_CLASS);
         if (sampleBuilder != null) {
@@ -353,12 +353,12 @@ public final class LayerStack extends ValueControl<List<String>> {
         // THE EYE, as a design tool's layer row has one: hides without deleting, and stays up while hidden.
         row.eye.addClass(EYE_CLASS);
         row.eye.setHitTest(true);
-        row.eye.onMouseDown.attachListener((element, event) -> {
+        row.eye.onMouseDown.connect(event -> {
             if (event.getButtonId() != CgMouseCodes.LEFT_BUTTON) return;
             toggleVisible(index);
             event.preventDefault();
             event.stopPropagation();
-        }, false, true);
+        });
         row.append(row.eye);
 
         if (reorderable) {

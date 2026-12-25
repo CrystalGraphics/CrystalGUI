@@ -110,10 +110,10 @@ public class WindowPreview extends UIElement {
         // A PRESS ANYWHERE THAT IS NOT THE CLOSE BUTTON activates the window. On the bubble phase, so a
         // press on the button itself is that button's -- the two booleans are additive, and target-only
         // would never hear a press that landed on a child at all.
-        events.getGroup(MouseEvent.Down.class).attachListener((element, event) -> {
+        events.getGroup(MouseEvent.Down.class).connect(event -> {
             if (isWithin(((UIElement) event.getTarget()), close)) return;
             onActivated.emit();
-        }, false, true);
+        });
     }
 
     private static boolean isWithin(@Nullable UIElement element, UIElement ancestor) {

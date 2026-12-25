@@ -589,12 +589,12 @@ public class CgUiGalleryScene extends UiDocumentScene {
         view.onViewChanged.connect(() ->
                 hint.setText(String.format(Locale.ROOT, "%.2fx", view.getZoom())));
 
-        view.onMouseDown.attachListener((el, event) -> {
+        view.onMouseDown.connect(event -> {
             if (event.getButtonId() == CgMouseCodes.RIGHT_BUTTON) {
                 view.setZoom(1f).setPan(0f, 0f);
                 event.preventDefault();
             }
-        }, false, true);
+        });
         return view;
     }
 
@@ -814,10 +814,10 @@ public class CgUiGalleryScene extends UiDocumentScene {
             chip.addClass("tl-chip");
             StyleGroup.inlinePipeline(chip.getStyle().getGeneralGroup(),
                     g -> g.background(CgUiImage.color(argb)));
-            chip.onMouseDown.attachListener((el, event) -> {
+            chip.onMouseDown.connect(event -> {
                 pick.accept(argb);
                 applyTextLab();
-            }, false, true);
+            });
             row.append(chip);
         }
         pick.accept(colors[initial]);

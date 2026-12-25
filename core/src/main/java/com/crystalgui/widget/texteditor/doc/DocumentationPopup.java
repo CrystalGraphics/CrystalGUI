@@ -399,10 +399,10 @@ public final class DocumentationPopup extends Popover {
         footerEdit.addClass(FOOTER_EDIT_CLASS);
         // ON THE MOUSE-DOWN, for the reason the problem actions are: this popup is light-dismissable, so
         // a press closes it and the row is gone before any mouse-up could arrive.
-        footerEdit.onMouseDown.attachListener((element, event) -> {
+        footerEdit.onMouseDown.connect(event -> {
             onGoToDeclaration.emit();
             event.stopPropagation();
-        }, false, true);
+        });
         footerRow.append(footerIcon);
         footerRow.append(footerText);
         footerRow.append(footerEdit);
@@ -432,17 +432,17 @@ public final class DocumentationPopup extends Popover {
         problemRow.setDisplayed(false);
         // ON THE MOUSE-DOWN rather than a press pair, because this popup is light-dismissable: a press
         // outside an AUTO popover closes it, and the row would be gone before any mouse-up arrived.
-        primaryAction.onMouseDown.attachListener((element, event) -> {
+        primaryAction.onMouseDown.connect(event -> {
             // WHAT THE SLOT IS SHOWING, not a second run of the rule that chose it. Re-deciding here was
             // harmless only while the rule depended on the action list alone; it now depends on whether
             // there is a problem too, which this listener cannot see.
             if (primaryShown != null) onActionChosen.emit(primaryShown);
             event.stopPropagation();
-        }, false, true);
-        moreActions.onMouseDown.attachListener((element, event) -> {
+        });
+        moreActions.onMouseDown.connect(event -> {
             onMoreActions.emit();
             event.stopPropagation();
-        }, false, true);
+        });
 
         // PRESS TO PIN, AND THE SAME PRESS BEGINS A MOVE. Target AND bubble, because the press lands on
         // whatever is under it -- a paragraph, the owner row, the empty space beside the definition -- and
@@ -452,7 +452,7 @@ public final class DocumentationPopup extends Popover {
         // The three links above take their own presses and stop propagation, so they never reach here and
         // a click on "More actions..." is still a click. The resizer and the scrollbars do NOT stop
         // propagation, so they are excluded by hand below.
-        onMouseDown.attachListener((element, event) -> {
+        onMouseDown.connect(event -> {
             float rawX = event.getPosition().x();
             float rawY = event.getPosition().y();
             // A synthesized activation press (Space/Enter on a focused element) carries the cursor's
@@ -467,7 +467,7 @@ public final class DocumentationPopup extends Popover {
             setState(PINNED_STATE, true);
             if (ownsItsOwnPress(((UIElement) event.getTarget()))) return;
             beginMove(rawX, rawY);
-        }, false, true);
+        });
 
         // ABOVE the owner, which is IntelliJ's order and is not arbitrary: the problem is why you looked,
         // the declaration is what you were looking at. A popup that shows one instead of the other

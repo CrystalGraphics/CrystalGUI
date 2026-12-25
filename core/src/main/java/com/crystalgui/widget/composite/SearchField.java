@@ -151,7 +151,7 @@ public class SearchField extends UIElement {
         });
 
         clear.set(Attribute.PART, CLEAR_PART);
-        clear.onMouseDown.attachListener((element, event) -> {
+        clear.onMouseDown.connect(event -> {
             setText("");
             // AND PUT THE CARET BACK. `emitMouseDown` blurs the focus owner BEFORE it dispatches, and this
             // element is not focusable, so the press cleared the query and left the box dead -- you had to
@@ -161,7 +161,7 @@ public class SearchField extends UIElement {
             UIDocument window = document();
             if (window != null) window.focus().requestPointerFocus(field);
             event.stopPropagation();
-        }, false, true);
+        });
 
         shadow.append(icon);
         shadow.append(field);
