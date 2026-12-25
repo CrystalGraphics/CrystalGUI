@@ -1,0 +1,324 @@
+/* Night Birds: a green table, cards, and one card held up */
+
+.page {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 35%, #2d6350, #17392f);
+}
+
+.title {
+    position: absolute;
+    left: 26px;
+    top: 16px;
+    font-size: 27px;
+    font-weight: bold;
+    color: #f3e9d2;
+}
+
+/* A card, at any size: everything on it is a part of its width and height */
+
+.card {
+    width: 100%;
+    height: 100%;
+    padding: 5% 5% 0 5%;
+    border-radius: 9px;
+    background: #f3e9d2;
+    box-shadow: 0 5px 14px #0000004d;
+}
+
+.art {
+    width: 100%;
+    height: 80%;
+    border-radius: 5px;
+    overflow: hidden;
+}
+
+.barn-owl { background: linear-gradient(#1d2c4d, #51688a); }
+.nightjar { background: linear-gradient(#3b2340, #b0674f); }
+.potoo { background: linear-gradient(#143a3e, #4c8a72); }
+.tawny-owl { background: linear-gradient(#1c2430, #7a6a4e); }
+.night-heron { background: linear-gradient(#20344a, #7fa3a6); }
+.little-owl { background: linear-gradient(#402a26, #c98a4a); }
+
+.moon, .bird, .grass, .shine {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.moon { background: url("mymod:textures/gui/moon.svg") 78% 6% / 52% no-repeat; }
+.grass { background: url("mymod:textures/gui/grass.svg") center bottom / 116% no-repeat; }
+.barn-owl .bird { background: url("mymod:textures/gui/barn-owl.svg") center 72% / 100% no-repeat; }
+.nightjar .bird { background: url("mymod:textures/gui/nightjar.svg") center 72% / 100% no-repeat; }
+.potoo .bird { background: url("mymod:textures/gui/potoo.svg") center 100% / 100% no-repeat; }
+.tawny-owl .bird { background: url("mymod:textures/gui/tawny-owl.svg") center 72% / 100% no-repeat; }
+.night-heron .bird { background: url("mymod:textures/gui/night-heron.svg") center 72% / 100% no-repeat; }
+.little-owl .bird { background: url("mymod:textures/gui/little-owl.svg") center 72% / 100% no-repeat; }
+
+.name {
+    margin-top: 5%;
+    font-size: 15px;
+    font-weight: bold;
+    color: #2a2018;
+    text-align: center;
+}
+
+/* The row. Each card lies 118px from the next, and --at says which is in the middle */
+
+.row {
+    position: absolute;
+    left: 0;
+    top: 62px;
+    width: 100%;
+    height: 200px;
+    perspective: 700px;
+    cursor: grab;
+}
+
+.slot {
+    --off: calc(var(--i, 0) - var(--at, 0));
+    position: absolute;
+    left: 298px;
+    top: 14px;
+    width: 124px;
+    height: 174px;
+    translate: calc(var(--off) * 118px) 0;
+}
+
+/* The hand, and the deck */
+
+.hand {
+    position: absolute;
+    left: 0;
+    bottom: 20px;
+    width: 100%;
+    height: 200px;
+}
+
+.place {
+    position: absolute;
+    left: 305px;
+    top: 34px;
+    width: 110px;
+    height: 154px;
+    translate: calc((var(--n, 0) - 2) * 70px) 0;
+}
+
+.deck {
+    position: absolute;
+    right: 28px;
+    bottom: 44px;
+    width: 84px;
+    height: 118px;
+    cursor: pointer;
+}
+
+.back {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 84px;
+    height: 118px;
+    border-radius: 7px;
+    border: 4px solid #f3e9d2;
+    background: repeating-linear-gradient(45deg, #a8432f 0 6px, #8c3323 6px 12px);
+}
+
+.back:nth-child(2) { left: 2px; top: -3px; }
+.back:nth-child(3) { left: 4px; top: -6px; }
+
+.deal {
+    position: absolute;
+    right: 50px;
+    bottom: 15px;
+    font-size: 16px;
+    color: #f3e9d2;
+}
+
+/* The card that's held up, over everything else */
+
+.veil {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+    background: #06130fb3;
+}
+
+.leaving {
+    background: #06130f00;
+}
+
+.big, .lean {
+    width: 270px;
+    height: 392px;
+}
+
+.big .card {
+    border-radius: 16px;
+}
+
+.big .art {
+    height: 62%;
+    border-radius: 9px;
+}
+
+.big .name {
+    margin-top: 10px;
+    font-size: 26px;
+}
+
+.facts {
+    margin-top: 8px;
+    padding: 0 6px;
+    gap: 3px;
+}
+
+.fact {
+    flex-direction: row;
+    justify-content: space-between;
+}
+
+.fact text {
+    font-size: 15px;
+    color: #2a2018;
+}
+
+.what {
+    opacity: 0.65;
+}
+
+/* 1. Dealt from the deck */
+
+.place .card {
+    animation: deal 0.4s ease-out backwards;
+    animation-delay: calc(var(--n, 0) * 0.09s);
+}
+
+@keyframes deal {
+    from {
+        translate: calc(302px - (var(--n, 0) - 2) * 70px) 10px;
+        rotate: 60deg;
+        scale: 0.77;
+    }
+}
+
+/* 2. A hand that makes room */
+
+.place .card {
+    --side: calc(var(--n, 0) - 2);
+    rotate: calc(var(--side) * 6deg + var(--crooked, 0deg));
+    translate: 0 calc(var(--side) * var(--side) * 6px);
+    transition: translate 0.2s ease-out, rotate 0.2s ease-out, scale 0.2s ease-out;
+}
+
+.place:hover .card {
+    rotate: 0deg;
+    translate: 0 -30px;
+    scale: 1.12;
+}
+
+.place:hover {
+    z-index: 1;
+}
+
+.place:has(~ .place:hover) .card {
+    translate: -26px calc(var(--side) * var(--side) * 6px);
+}
+
+.place:hover ~ .place .card {
+    translate: 26px calc(var(--side) * var(--side) * 6px);
+}
+
+/* 3. It leans towards the pointer, and the light runs over it */
+
+.lean {
+    perspective: 800px;
+}
+
+.lean .card {
+    transform: rotateY(calc(var(--x, 0) * 14deg)) rotateX(calc(var(--y, 0) * -14deg));
+    transition: transform 0.4s ease-out;
+}
+
+.touched .card {
+    transition: transform 0.08s linear;
+}
+
+.lean .shine {
+    background: radial-gradient(circle, #ffffff73, #ffffff00 55%);
+    opacity: 0;
+    translate: calc(var(--x, 0) * -90px) calc(var(--y, 0) * -90px);
+    transition: opacity 0.3s;
+}
+
+.touched .shine {
+    opacity: 1;
+}
+
+.lean .moon {
+    translate: calc(var(--x, 0) * 14px) calc(var(--y, 0) * 14px);
+}
+
+.lean .bird {
+    scale: 1.06;
+    translate: calc(var(--x, 0) * -5px) calc(var(--y, 0) * -5px);
+}
+
+.lean .grass {
+    scale: 1.12;
+    translate: calc(var(--x, 0) * -12px) calc(var(--y, 0) * -8px);
+}
+
+/* 4. A row to flick through */
+
+.slot {
+    --turned: clamp(-1, var(--off, 0), 1);
+    transform: rotateY(calc(var(--turned, 0) * -48deg)) scale(calc(1.12 - 0.2 * abs(var(--turned, 0))));
+    transition: translate 0.5s ease-out, transform 0.5s ease-out;
+}
+
+.pulled .slot {
+    transition: none;
+}
+
+/* 5. A card that comes to the middle */
+
+.veil {
+    animation: darken 0.25s ease-out;
+    transition: background 0.25s;
+}
+
+@keyframes darken {
+    from {
+        background: #06130f00;
+    }
+}
+
+.big {
+    animation: come 0.35s ease-out;
+    transition: translate 0.3s ease-in-out, scale 0.3s ease-in-out;
+}
+
+@keyframes come {
+    from {
+        translate: var(--from-x, 0px) var(--from-y, 0px);
+        scale: 0.41;
+    }
+}
+
+.leaving .big {
+    translate: var(--from-x, 0px) var(--from-y, 0px);
+    scale: 0.41;
+}
+
+.empty .card {
+    opacity: 0;
+}

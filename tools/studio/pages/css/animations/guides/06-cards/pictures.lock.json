@@ -1,0 +1,38 @@
+{
+ "deal": {
+  "inputs": "81bc6cf262b1759a",
+  "file": "35ecb633df91cb30"
+ },
+ "flick": {
+  "inputs": "fd689ab12b8ca835",
+  "file": "435d52befed76a34",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "hand": {
+  "inputs": "1b57e417a899d910",
+  "file": "4b8c8fe2013998b3",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "lean": {
+  "inputs": "821fcd4a07f08bdc",
+  "file": "602e5b341708f2e7"
+ },
+ "light": {
+  "inputs": "3b2f6064a2f36acc",
+  "file": "a2821527f85495d3"
+ },
+ "middle": {
+  "inputs": "ebec8885008ade4b",
+  "file": "4b985a675f8e24d3"
+ },
+ "more": {
+  "inputs": "a14d29bfa8a5a69b",
+  "file": "368ef56c40dddefd",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "opening": {
+  "inputs": "7c26f1b91a50ebe7",
+  "file": "2baf72419875ebda",
+  "cursor": "40b74ba2c589d5ac"
+ }
+}
