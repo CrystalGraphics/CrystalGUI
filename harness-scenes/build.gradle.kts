@@ -56,10 +56,9 @@ harness.tasks.named<JavaExec>("runHarness") {
         project(":language").layout.buildDirectory.dir("engines").get().asFile.absolutePath)
 
     // CrystalGUI's own debug flags (crystalgui.keymap.trace), forwarded as the harness forwards
-    // crystalgraphics.*: set on the Gradle daemon they would reach nothing.
-    System.getProperties().stringPropertyNames()
-        .filter { it.startsWith("crystalgui.") }
-        .forEach { systemProperty(it, System.getProperty(it)) }
+    // crystalgraphics.*: set on the Gradle daemon they would reach nothing. Read as the run starts, as there.
+    val flags = providers.systemPropertiesPrefixedBy("crystalgui.")
+    jvmArgumentProviders.add(CommandLineArgumentProvider { flags.get().map { (name, value) -> "-D$name=$value" } })
 }
 
 // -PcgExample=<name>,<name>: the example mods on a run, as on a Minecraft dev run (a path under examples/, or
