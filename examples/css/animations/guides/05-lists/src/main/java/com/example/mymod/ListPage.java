@@ -127,8 +127,10 @@ public final class ListPage extends UIElement {
             public void onDragUpdate(float nowX, float nowY, float startX, float startY, float across, float down) {
                 double now = document().timeline().currentTime();
                 float to = Math.min(0, across);
-                speed = (float) ((pulled - to) / Math.max(1, now - last));       // pixels in a millisecond
-                last = now;
+                if (now > last) {
+                    speed = (float) ((pulled - to) / (now - last));       // pixels in a millisecond
+                    last = now;
+                }
                 pulled = to;
                 row.addClass("pulled");
                 row.toggleClass("enough", -pulled > half);
@@ -138,6 +140,9 @@ public final class ListPage extends UIElement {
             @Override
             public void onDragEnd(float nowX, float nowY) {
                 row.removeClass("pulled");
+                if (document().timeline().currentTime() - last > 80) {
+                    speed = 0;       // It stood still before it was let go
+                }
                 if (-pulled > half || speed > 1.2f && pulled < -30) {
                     row.addClass("gone");
                     open.remove(row);
