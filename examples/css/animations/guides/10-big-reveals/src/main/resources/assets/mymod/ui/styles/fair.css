@@ -1,0 +1,321 @@
+/* Summer Fair: a wheel, a pack of stickers and an album */
+
+.page {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: linear-gradient(#fbe7b4, #f9d58e);
+}
+
+.page text {
+    font-size: 16px;
+    color: #3a2b28;
+}
+
+.awning {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 46px;
+    background: repeating-linear-gradient(90deg, #f25f4c 0 38px, #fffaf0 38px 76px);
+    box-shadow: 0 6px 12px #3a2b2840;
+}
+
+.page .tickets {
+    position: absolute;
+    left: 60px;
+    top: 46px;
+    width: 300px;
+    font-size: 19px;
+    font-weight: bold;
+    text-align: center;
+}
+
+/* The wheel. --at is how many times it has turned */
+
+.stand {
+    position: absolute;
+    left: 60px;
+    top: 86px;
+    width: 300px;
+    align-items: center;
+    gap: 8px;
+}
+
+.turning {
+    width: 300px;
+    height: 300px;
+}
+
+.wheel {
+    width: 300px;
+    height: 300px;
+    border-radius: 50%;
+    border: 9px solid #7a4a2c;
+    background: conic-gradient(#f25f4c 45deg, #fffaf0 0 90deg, #2aa198 0 135deg, #ffd23f 0 180deg, #f25f4c 0 225deg, #fffaf0 0 270deg, #2aa198 0 315deg, #ffd23f 0);
+    rotate: calc(var(--at, 0) * 360deg);
+}
+
+.slice, .peg {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 282px;
+    height: 282px;
+    align-items: center;
+    /* Turned, their corners reach over the button */
+    pointer-events: none;
+}
+
+.slice {
+    rotate: calc((var(--i, 0) + 0.5) * 45deg);
+}
+
+.peg {
+    rotate: calc(var(--i, 0) * 45deg);
+}
+
+.peg::before {
+    content: "";
+    width: 11px;
+    height: 11px;
+    margin-top: -10px;
+    border-radius: 50%;
+    background: #ffe9b8;
+}
+
+.page .prize {
+    width: 72px;
+    margin-top: 16px;
+    font-size: 14px;
+    line-height: 1.1;
+    font-weight: bold;
+    text-align: center;
+}
+
+.hand {
+    position: absolute;
+    left: 137px;
+    top: -14px;
+    width: 26px;
+    height: 40px;
+    background: #3a2b28;
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    transform-origin: center 6px;
+}
+
+.page button {
+    width: 130px;
+    height: 42px;
+    border: 0;
+    border-radius: 21px;
+    background: #3a2b28;
+}
+
+.page button::part(label) {
+    font-size: 18px;
+    color: #fffaf0;
+}
+
+.page button:disabled {
+    opacity: 0.35;
+}
+
+/* The table, on the right */
+
+.table {
+    position: absolute;
+    right: 24px;
+    top: 92px;
+    width: 356px;
+    height: 340px;
+    align-items: center;
+    justify-content: center;
+}
+
+.pack {
+    width: 160px;
+    height: 220px;
+    cursor: grab;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.won .pack {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.opened .pack {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.lower, .strip, .flap {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 160px;
+    height: 220px;
+    background: url("mymod:textures/gui/pack.svg") center / cover;
+}
+
+.lower {
+    clip-path: inset(34px 0 0 0);
+}
+
+.strip {
+    clip-path: inset(0 0 186px 0);
+}
+
+.flap, .glow {
+    display: none;
+}
+
+.stickers {
+    position: absolute;
+    left: 0;
+    top: 95px;
+    width: 356px;
+    flex-direction: row;
+    justify-content: space-between;
+    /* Keeps the crab's -1 in here, or it would go behind the page */
+    isolation: isolate;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.opened .stickers {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.sticker {
+    width: 110px;
+    height: 143px;
+    perspective: 600px;
+    cursor: pointer;
+}
+
+.crab {
+    z-index: -1;
+}
+
+.turner, .side {
+    width: 110px;
+    height: 143px;
+}
+
+.turner {
+    transform-style: preserve-3d;
+}
+
+.shown .turner {
+    rotate: y 180deg;
+}
+
+.side {
+    position: absolute;
+    left: 0;
+    top: 0;
+    backface-visibility: hidden;
+}
+
+.back { background: url("mymod:textures/gui/back.svg") center / cover; }
+.front { rotate: y 180deg; }
+.goose .front { background: url("mymod:textures/gui/goose.svg") center / cover; }
+.ice .front { background: url("mymod:textures/gui/ice.svg") center / cover; }
+.crab .front { background: url("mymod:textures/gui/crab.svg") center / cover; }
+
+.rays {
+    display: none;
+}
+
+/* The album, and its level */
+
+.album {
+    position: absolute;
+    left: 60px;
+    right: 24px;
+    bottom: 18px;
+    height: 44px;
+    flex-direction: row;
+    align-items: center;
+    gap: 14px;
+}
+
+.track {
+    width: 0;
+    height: 16px;
+    flex-grow: 1;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #3a2b2833;
+}
+
+.full {
+    width: 100%;
+    height: 100%;
+    background: #2aa198;
+    transform-origin: left center;
+    scale: 0.7 1;
+}
+
+.badge {
+    width: 44px;
+    height: 44px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #3a2b28;
+}
+
+.page .level {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 44px;
+    line-height: 44px;
+    font-size: 21px;
+    font-weight: bold;
+    color: #ffd23f;
+    text-align: center;
+}
+
+.new {
+    opacity: 0;
+}
+
+.party .new {
+    opacity: 1;
+}
+
+.party .old {
+    opacity: 0;
+}
+
+.sky {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.piece {
+    position: absolute;
+    bottom: 0;
+    width: 9px;
+    height: 14px;
+    background: var(--colour, #f25f4c);
+}
+
+.left {
+    left: 0;
+}
+
+.right {
+    right: 0;
+}
