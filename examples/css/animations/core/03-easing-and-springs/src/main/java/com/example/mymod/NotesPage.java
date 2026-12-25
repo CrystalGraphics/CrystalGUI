@@ -14,7 +14,7 @@ public final class NotesPage extends UIElement {
 
         // The button and its menu together, so that one class on them says whether it's open
         UIElement add = box("add", menu, plus);
-        plus.onMouseDown.attachListener((el, press) -> add.toggleClass("open", !add.hasClass("open")), false, true);
+        plus.onMouseDown.connect(press -> add.toggleClass("open", !add.hasClass("open")));
 
         append(note("Packing for the lake", "Tent, torch, two jumpers, the good mugs"),
                 note("Ideas for Priya's birthday", "A picnic, if it doesn't rain"),

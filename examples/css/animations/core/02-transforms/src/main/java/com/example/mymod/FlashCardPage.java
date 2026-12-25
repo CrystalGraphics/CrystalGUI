@@ -15,7 +15,7 @@ public final class FlashCardPage extends UIElement {
 
         // The place stays still. Only the card in it moves
         UIElement place = box("place", box("card", front, back));
-        place.onMouseDown.attachListener((el, press) -> place.toggleClass("turned", !place.hasClass("turned")), false, true);
+        place.onMouseDown.connect(press -> place.toggleClass("turned", !place.hasClass("turned")));
 
         append(place, text("count", "Card 4 of 12"));
     }

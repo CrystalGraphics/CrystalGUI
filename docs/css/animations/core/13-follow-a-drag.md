@@ -282,7 +282,7 @@ A drawer is open or shut. A volume knob isn't. It shouldn't spring anywhere. The
 <p><img src="../../../../images/css/animations/core/13-follow-a-drag/knob.webp" alt="A clip of a round volume knob with a yellow mark, and the number 30 under it. The pointer takes it and moves upwards. The knob turns to the right, and the number goes up to 80. When it's let go, it stays there" width="300"></p>
 
 ```java
-        knob.onMouseDown.attachListener((el, press) -> {
+        knob.onMouseDown.connect(press -> {
             float from = volume.at();
             Drag.start(knob, press.getPosition().x(), press.getPosition().y(), new Drag.Listener() {
                 @Override
@@ -290,7 +290,7 @@ A drawer is open or shut. A volume knob isn't. It shouldn't spring anywhere. The
                     volume.follow(Math.max(0, Math.min(1, from - down / 200)));
                 }
             }).measuredIn(this);
-        }, false, true);
+        });
 ```
 
 - **`from`** is where the knob was when you took it.

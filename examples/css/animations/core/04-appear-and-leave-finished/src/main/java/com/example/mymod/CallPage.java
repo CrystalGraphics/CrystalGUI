@@ -32,7 +32,7 @@ public final class CallPage extends UIElement {
         face.append(new UIText(name.substring(0, 1)));
 
         face.exitOnRemove(true);
-        face.onMouseDown.attachListener((el, press) -> face.removeSelf(), false, true);
+        face.onMouseDown.connect(press -> face.removeSelf());
         return face;
     }
 }
