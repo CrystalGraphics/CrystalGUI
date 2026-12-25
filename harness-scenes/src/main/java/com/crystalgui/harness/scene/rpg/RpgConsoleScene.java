@@ -1,5 +1,6 @@
 package com.crystalgui.harness.scene.rpg;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 
@@ -26,6 +27,8 @@ import com.crystalgui.viewport.CgUiViewport;
  * <pre>{@code
  * ./gradlew :gl-debug-harness:runHarness --args="--mode=rpg-console"
  * ./gradlew :gl-debug-harness:runHarness --args="--mode=rpg-console" -Dcrystalgui.rpg.shots=true   // one look's pictures, then exits
+ * ... -Dcrystalgui.rpg.shots=true -Dcrystalgui.rpg.look=slash,scouter                              // two looks', in one run
+ * ... -Dcrystalgui.rpg.shots=true -Dcrystalgui.rpg.look=all                                        // every look's
  * }</pre>
  *
  * <ul>
@@ -45,21 +48,31 @@ public final class RpgConsoleScene extends UiDocumentScene {
 
     private static final float WIDTH = 1920f, HEIGHT = 1080f;
     private static final String LOOK = System.getProperty("crystalgui.rpg.look", "slash_horizon");
+    /** The first is what the menu opens in; the rest are for {@code shots}. */
+    private static final List<RpgMenu.Look> LOOKS = LOOK.equals("all") ? List.of(RpgMenu.Look.values())
+            : Arrays.stream(LOOK.split(",")).map(name -> RpgMenu.Look.valueOf(name.trim().toUpperCase(Locale.ROOT))).toList();
     private static final boolean SHOTS = Boolean.getBoolean("crystalgui.rpg.shots");
     private static final boolean CLIP = Boolean.getBoolean("crystalgui.rpg.clip");
     private static final boolean PROFILE = Boolean.getBoolean("crystalgui.rpg.profile");
     private static final boolean DRAG = Boolean.getBoolean("crystalgui.rpg.drag");
     /** From the fighter standing there to the profile's first frame and its last. */
     private static final long PROFILE_FROM_NANOS = 2_000_000_000L, PROFILE_TO_NANOS = 3_500_000_000L;
-    /** Frames between two pictures: enough for a transition to end. */
-    private static final int SHOT_FRAMES = 22;
+    /**
+     * Frames between two pictures: enough for the menu's longest transition, 320 ms, to end. Fewer under a long
+     * {@code -Dcrystalgraphics.harness.fixedDelta}, which makes a quicker run of the same pictures.
+     */
+    private static final int SHOT_FRAMES = shotFrames(Float.parseFloat(System.getProperty("crystalgraphics.harness.fixedDelta", "0")));
+    /** Before the first picture: the world's own is still loading. */
+    private static final int REST_FRAMES = 44;
     private static final int OPENING_FRAMES = 50;
+    private static final int LANDING_FRAMES = 8;
 
+    private final SampleFighter character = new SampleFighter();
     private RpgMenu menu;
     private StandInFighter fighter;
     private CgDirectionalLights.Light light;
     private float scale = 1f;
-    private int shotFrame;
+    private int rested, shotLook, shotFrame;
     private long settledAt;
     private boolean profiling, dragging;
     private float least, most;
@@ -85,8 +98,8 @@ public final class RpgConsoleScene extends UiDocumentScene {
 
     @Override
     protected UIElement build(HarnessContext ctx) {
-        menu = new RpgMenu(new SampleFighter());
-        menu.look(RpgMenu.Look.valueOf(LOOK.toUpperCase(Locale.ROOT)));
+        menu = new RpgMenu(character);
+        menu.look(LOOKS.get(0));
         return new UIElement().addClass("minecraft").append(menu);
     }
 
@@ -114,7 +127,7 @@ public final class RpgConsoleScene extends UiDocumentScene {
             scale = fitted;
             inDocument(() -> document().styles().setZoom(fitted, 1f));
         }
-        if (SHOTS && fighter.settled()) shoot(ctx);
+        if (SHOTS && fighter.settled() && rested++ >= REST_FRAMES) shoot(ctx);
         if (PROFILE && fighter.settled()) profile(ctx);
         if (DRAG && fighter.settled()) drag(ctx);
     }
@@ -155,33 +168,54 @@ public final class RpgConsoleScene extends UiDocumentScene {
         }
     }
 
+    private static int shotFrames(float delta) {
+        return delta <= 0f ? 22 : 2 + (int) Math.ceil(0.36f / delta);
+    }
+
+    /** One look's pictures, a step of {@link #SHOT_FRAMES} each, then the next look's. */
     private void shoot(HarnessContext ctx) {
         int step = shotFrame / SHOT_FRAMES, at = shotFrame++ % SHOT_FRAMES;
-        // Four rests first: the picture of the world is still loading, and he is left out until his shaders are built
-        String[] names = {null, null, null, null, "status", "focused", "pointed-at", "bought", "short", "page", "unbuilt", null};
+        // Two rests first: he is left out until his shaders are built
+        String[] names = {null, null, "status", "focused", "pointed-at", "bought", "short", "page", "unbuilt", null};
+        String look = LOOKS.get(Math.min(shotLook, LOOKS.size() - 1)).name().toLowerCase(Locale.ROOT);
+        if (shotLook == LOOKS.size()) {
+            // The last picture is still on its way back from the GPU
+            if (at == LANDING_FRAMES) finish();
+            return;
+        }
         if (step == names.length - 1 && !CLIP) {
-            finish();
+            next();
             return;
         }
         if (step >= names.length) {
-            open(ctx, shotFrame - names.length * SHOT_FRAMES);
+            open(ctx, look, shotFrame - names.length * SHOT_FRAMES);
             return;
         }
         StatusPage status = menu.status();
         if (at == 0) {
             inDocument(() -> {
                 switch (step) {
-                    // Before any press: a press hides the focus ring
-                    case 5 -> document().focus().requestFocus(status.raiseButton(1));
-                    case 6 -> {
-                        document().focus().requestFocus(null);
+                    // A later look's first: the page is back on the screen, so its button can be pressed
+                    case 0 -> {
+                        if (shotLook == 0) return;
+                        point(status.amountButton(1), true);
+                        pointer(new Vector2f(5f, 5f), CgMouseCodes.NONE, false);
+                        document().focus().clear();
+                    }
+                    case 3 -> {
+                        document().focus().requestFocus(status.raiseButton(1));
+                        // As a key would leave it: the last look's presses hid the ring
+                        status.raiseButton(1).setFocusVisible(true);
+                    }
+                    case 4 -> {
+                        document().focus().clear();
                         point(status.raiseButton(4), false);
                     }
-                    case 7 -> point(status.raiseButton(4), true);
-                    case 8 -> point(status.amountButton(2), true);
-                    case 9 -> point(menu.tab(RpgMenu.Tab.SKILLS), false);
-                    case 10 -> menu.open(RpgMenu.Tab.SKILLS);
-                    case 11 -> {
+                    case 5 -> point(status.raiseButton(4), true);
+                    case 6 -> point(status.amountButton(2), true);
+                    case 7 -> point(menu.tab(RpgMenu.Tab.SKILLS), false);
+                    case 8 -> menu.open(RpgMenu.Tab.SKILLS);
+                    case 9 -> {
                         menu.open(RpgMenu.Tab.STATUS);
                         pointer(new Vector2f(5f, 5f), CgMouseCodes.NONE, false);
                         menu.addClass("closed");
@@ -190,14 +224,26 @@ public final class RpgConsoleScene extends UiDocumentScene {
                 }
             });
         }
-        if (at == SHOT_FRAMES - 2 && names[step] != null) ctx.getArtifactService().requestCapture(LOOK + "-" + names[step]);
+        if (at == SHOT_FRAMES - 2 && names[step] != null) ctx.getArtifactService().requestClipFrame(look + "-" + names[step]);
+    }
+
+    /** On to the next look, as the menu began. */
+    private void next() {
+        shotLook++;
+        shotFrame = 0;
+        if (shotLook == LOOKS.size()) return;
+        inDocument(() -> {
+            menu.open(RpgMenu.Tab.STATUS);
+            character.reset();
+            menu.look(LOOKS.get(shotLook));
+        });
     }
 
     /** The menu opened, every frame of it. */
-    private void open(HarnessContext ctx, int frame) {
+    private void open(HarnessContext ctx, String look, int frame) {
         if (frame == 1) inDocument(() -> menu.removeClass("closed"));
-        if (frame <= OPENING_FRAMES) ctx.getArtifactService().requestClipFrame(String.format(Locale.ROOT, "%s-opening-%02d", LOOK, frame));
-        else finish();
+        if (frame <= OPENING_FRAMES) ctx.getArtifactService().requestClipFrame(String.format(Locale.ROOT, "%s-opening-%02d", look, frame));
+        else next();
     }
 
     /** Moves the pointer to the middle of {@code element}, and presses it. On the document. */
