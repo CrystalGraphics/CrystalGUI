@@ -1,0 +1,303 @@
+/* Send files: which part shows, and what it looks like */
+
+.page {
+    width: 100%;
+    height: 100%;
+    padding: 26px 28px;
+    background: #f4f2ed;
+}
+
+.page text {
+    color: #22211f;
+}
+
+.title {
+    font-size: 27px;
+    font-weight: bold;
+}
+
+.status {
+    font-size: 16px;
+    opacity: 0.7;
+}
+
+.files, .ghosts {
+    margin-top: 22px;
+    gap: 14px;
+}
+
+.file, .ghost {
+    flex-direction: row;
+    align-items: center;
+    gap: 16px;
+}
+
+.picture, .ghost-picture {
+    width: 84px;
+    height: 63px;
+    border-radius: 6px;
+}
+
+.holiday { background: url("mymod:textures/gui/holiday.svg") center / cover; }
+.menu { background: url("mymod:textures/gui/menu.svg") center / cover; }
+.tiles { background: url("mymod:textures/gui/tiles.svg") center / cover; }
+
+.file-name {
+    font-size: 18px;
+}
+
+.size {
+    font-size: 14px;
+    opacity: 0.6;
+}
+
+.track, .progress {
+    height: 6px;
+    border-radius: 3px;
+    overflow: hidden;
+    background: #dcd8cf;
+}
+
+.track {
+    margin-top: 14px;
+}
+
+.progress {
+    height: 12px;
+    border-radius: 6px;
+    margin-top: 24px;
+}
+
+.sent {
+    width: 100%;
+    height: 100%;
+    background: #2f5bea;
+}
+
+.send {
+    position: absolute;
+    left: 28px;
+    bottom: 26px;
+    width: 384px;
+    height: 48px;
+    align-items: center;
+}
+
+.send button {
+    width: 384px;
+    height: 48px;
+    border: 0;
+    border-radius: 24px;
+    background: #2f5bea;
+}
+
+.send button::part(label) {
+    font-size: 18px;
+    color: #ffffff;
+}
+
+.send svg {
+    position: absolute;
+    left: 178px;
+    top: 10px;
+    width: 28px;
+    height: 28px;
+    pointer-events: none;
+    opacity: 0;
+}
+
+.grey {
+    border-radius: 6px;
+    background: #dcd8cf;
+}
+
+.ghost-name {
+    width: 150px;
+    height: 15px;
+}
+
+.ghost-size {
+    width: 60px;
+    height: 11px;
+    margin-top: 9px;
+}
+
+.splash {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+    background: #f4f2ed;
+}
+
+.logo {
+    width: 84px;
+    height: 84px;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.fold {
+    width: 40px;
+    height: 40px;
+    border-radius: 6px;
+    background: #2f5bea;
+}
+
+.fold:nth-child(2) { background: #f0a43a; }
+.fold:nth-child(3) { background: #1f9d61; }
+.fold:nth-child(4) { background: #d8503f; }
+
+.ghosts, .track, .progress, .splash, .opening .files, .looking .files {
+    display: none;
+}
+
+.opening .splash, .looking .ghosts, .looking .track, .sending .progress, .done .progress {
+    display: flex;
+}
+
+.looking .send, .opening .send {
+    opacity: 0.35;
+}
+
+/* 1. A logo that folds */
+
+.logo {
+    perspective: 300px;
+}
+
+.fold {
+    animation: fold 1.6s ease-in-out infinite;
+    animation-delay: calc((sibling-index() - 1) * 0.15s);
+}
+
+@keyframes fold {
+    50%, 100% {
+        rotate: y 180deg;
+    }
+}
+
+/* 2. A bar with no end in sight */
+
+.runner {
+    width: 100%;
+    height: 100%;
+    border-radius: 3px;
+    background: #2f5bea;
+    transform-origin: left center;
+    animation: run 1.5s ease-in-out infinite;
+}
+
+@keyframes run {
+    from {
+        translate: -30% 0;
+        scale: 0.3 1;
+    }
+
+    50% {
+        translate: 20% 0;
+        scale: 0.6 1;
+    }
+
+    to {
+        translate: 100% 0;
+        scale: 0.3 1;
+    }
+}
+
+/* 3. A shimmer */
+
+.ghosts {
+    overflow: hidden;
+}
+
+.light {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 50%;
+    height: 100%;
+    background: linear-gradient(100deg, #f4f2ed00 20%, #f4f2ed 50%, #f4f2ed00 80%);
+    animation: cross 1.4s linear infinite;
+}
+
+@keyframes cross {
+    from {
+        translate: -100% 0;
+    }
+
+    to {
+        translate: 200% 0;
+    }
+}
+
+/* 4. Real progress */
+
+.sent {
+    clip-path: inset(0 calc(100% - var(--sent, 0) * 100%) 0 0 round 6px);
+    transition: clip-path 0.5s linear;
+}
+
+.stripes {
+    width: 120%;
+    height: 100%;
+    background: repeating-linear-gradient(115deg, #ffffff00 0 10px, #ffffff40 10px 20px);
+    animation: back 0.8s linear infinite;
+}
+
+@keyframes back {
+    to {
+        translate: -22.07px 0;
+    }
+}
+
+/* 5. A button, a spinner, a tick */
+
+.send button {
+    transition: width 0.3s ease-in-out, background 0.3s;
+}
+
+.send button::part(label) {
+    transition: opacity 0.1s;
+}
+
+.sending .send button, .done .send button {
+    width: 48px;
+}
+
+.sending .send button::part(label), .done .send button::part(label) {
+    opacity: 0;
+}
+
+.sending .send svg:nth-child(2) {
+    opacity: 1;
+    transition: opacity 0.2s 0.25s;
+    animation: turn 0.8s linear infinite;
+}
+
+@keyframes turn {
+    to {
+        rotate: 360deg;
+    }
+}
+
+.done .send button {
+    background: #1f9d61;
+}
+
+.stroke {
+    stroke-dashoffset: 1;
+}
+
+.done .send svg:nth-child(3) {
+    opacity: 1;
+}
+
+.done .stroke {
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 0.35s ease-out 0.1s;
+}

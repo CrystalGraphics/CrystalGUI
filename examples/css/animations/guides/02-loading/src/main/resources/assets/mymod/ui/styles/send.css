@@ -1,0 +1,165 @@
+/* Send files: which part shows, and what it looks like */
+
+.page {
+    width: 100%;
+    height: 100%;
+    padding: 26px 28px;
+    background: #f4f2ed;
+}
+
+.page text {
+    color: #22211f;
+}
+
+.title {
+    font-size: 27px;
+    font-weight: bold;
+}
+
+.status {
+    font-size: 16px;
+    opacity: 0.7;
+}
+
+.files, .ghosts {
+    margin-top: 22px;
+    gap: 14px;
+}
+
+.file, .ghost {
+    flex-direction: row;
+    align-items: center;
+    gap: 16px;
+}
+
+.picture, .ghost-picture {
+    width: 84px;
+    height: 63px;
+    border-radius: 6px;
+}
+
+.holiday { background: url("mymod:textures/gui/holiday.svg") center / cover; }
+.menu { background: url("mymod:textures/gui/menu.svg") center / cover; }
+.tiles { background: url("mymod:textures/gui/tiles.svg") center / cover; }
+
+.file-name {
+    font-size: 18px;
+}
+
+.size {
+    font-size: 14px;
+    opacity: 0.6;
+}
+
+.track, .progress {
+    height: 6px;
+    border-radius: 3px;
+    overflow: hidden;
+    background: #dcd8cf;
+}
+
+.track {
+    margin-top: 14px;
+}
+
+.progress {
+    height: 12px;
+    border-radius: 6px;
+    margin-top: 24px;
+}
+
+.sent {
+    width: 100%;
+    height: 100%;
+    background: #2f5bea;
+}
+
+.send {
+    position: absolute;
+    left: 28px;
+    bottom: 26px;
+    width: 384px;
+    height: 48px;
+    align-items: center;
+}
+
+.send button {
+    width: 384px;
+    height: 48px;
+    border: 0;
+    border-radius: 24px;
+    background: #2f5bea;
+}
+
+.send button::part(label) {
+    font-size: 18px;
+    color: #ffffff;
+}
+
+.send svg {
+    position: absolute;
+    left: 178px;
+    top: 10px;
+    width: 28px;
+    height: 28px;
+    pointer-events: none;
+    opacity: 0;
+}
+
+.grey {
+    border-radius: 6px;
+    background: #dcd8cf;
+}
+
+.ghost-name {
+    width: 150px;
+    height: 15px;
+}
+
+.ghost-size {
+    width: 60px;
+    height: 11px;
+    margin-top: 9px;
+}
+
+.splash {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+    background: #f4f2ed;
+}
+
+.logo {
+    width: 84px;
+    height: 84px;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.fold {
+    width: 40px;
+    height: 40px;
+    border-radius: 6px;
+    background: #2f5bea;
+}
+
+.fold:nth-child(2) { background: #f0a43a; }
+.fold:nth-child(3) { background: #1f9d61; }
+.fold:nth-child(4) { background: #d8503f; }
+
+.ghosts, .track, .progress, .splash, .opening .files, .looking .files {
+    display: none;
+}
+
+.opening .splash, .looking .ghosts, .looking .track, .sending .progress, .done .progress {
+    display: flex;
+}
+
+.looking .send, .opening .send {
+    opacity: 0.35;
+}
