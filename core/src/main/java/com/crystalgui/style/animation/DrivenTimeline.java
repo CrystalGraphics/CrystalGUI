@@ -124,7 +124,7 @@ public final class DrivenTimeline implements Timeline {
      */
     public Connection followDrag(UIElement handle, AnimationTimeline.Axis axis, float distance) {
         if (distance == 0) throw new IllegalArgumentException("a drag of 0 pixels has no way to go");
-        return handle.onMouseDown.subscribe((element, press) -> {
+        return handle.onMouseDown.connect(press -> {
             if (press.getButtonId() != CgMouseCodes.LEFT_BUTTON) return;
             float from = at();
             boolean[] moved = {false};
@@ -148,7 +148,7 @@ public final class DrivenTimeline implements Timeline {
                             if (moved[0]) release(from > 0.5f ? 1 : 0, 0);
                         }
                     }).measuredIn(owner);
-        }, false, true);
+        });
     }
 
     /** How much of a second the hand's speed carries on for, in choosing an end. */

@@ -203,7 +203,7 @@ public final class HierarchyPanel extends UIElement implements DataProvider, Und
         // the double-click that will open a template.
         whileConnected(() -> tree.onSelectionChanged.connect(this::chooseRows));
         // BUBBLING, after the row's own release: under pointer capture the release reaches the pressed row.
-        tree.onMouseUp.attachListener((element, event) -> chooseOnRelease(), false, true);
+        tree.onMouseUp.connect(event -> chooseOnRelease());
         whileConnected(() -> builder.builderSelection().onChanged.connect(this::followSelection));
         whileConnected(() -> builder.getDocument().onChanged().connect(this::followSelection));
         // WHAT IT MISSED WHILE IT WAS OUT: the document may have been edited and the canvas selection

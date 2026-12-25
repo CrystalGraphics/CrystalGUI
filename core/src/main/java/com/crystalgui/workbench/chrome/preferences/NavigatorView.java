@@ -553,13 +553,13 @@ public class NavigatorView<T> extends UIElement {
 
             UIElement arrow = new UIElement();
             arrow.addClass(TreeView.TWISTY_CLASS);
-            arrow.onMouseDown.attachListener((element, event) -> {
+            arrow.onMouseDown.connect(event -> {
                 if (tree == null) return;
-                int at = tree.indexOfRowElement(element.parentElement());
+                int at = tree.indexOfRowElement(arrow.parentElement());
                 if (at < 0) return;
                 event.stopPropagation();
                 tree.requestToggleAt(at);
-            }, false, true);
+            });
             row.append(arrow);
 
             UIText label = new UIText("");

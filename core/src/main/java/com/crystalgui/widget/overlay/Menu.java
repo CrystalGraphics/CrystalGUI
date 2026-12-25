@@ -157,7 +157,7 @@ public class Menu extends Popover {
         // menu, so the container itself must stay out of the tab sequence exactly like its items do.
         setFocusPolicy(FocusPolicy.CLICK_NOT_TABBABLE);
 
-        this.events.getGroup(KeyboardEvent.Down.class).attachListener((el, event) -> {
+        this.events.getGroup(KeyboardEvent.Down.class).connect(event -> {
             if (!isOpen() || itemList.isEmpty()) return;
             boolean handled = true;
             switch (event.getKeyCode()) {
@@ -185,7 +185,7 @@ public class Menu extends Popover {
             }
             // Only for a key we actually handled, so arrows keep working elsewhere.
             if (handled) event.stopPropagation();
-        }, false, true);
+        });
     }
 
     /**

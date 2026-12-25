@@ -196,7 +196,7 @@ public class CanvasView extends UIElement {
 
         // Bubble, not capture: a scroller *inside* the canvas keeps its own wheel. Zooming out from
         // under a list the user was scrolling is the worse failure of the two.
-        this.events.getGroup(MouseEvent.Scroll.class).attachListener((el, event) -> {
+        this.events.getGroup(MouseEvent.Scroll.class).connect(event -> {
             if (!zoomEnabled || !isEnabled()) return;
             // A wheel over a popup we own is the popup's, even when the popup declined it. A ScrollerView
             // only claims the wheel while it actually scrolls -- deliberately, so a list at its end chains
@@ -217,7 +217,7 @@ public class CanvasView extends UIElement {
             // wheel to fall through and scroll an ancestor, so holding the wheel at max zoom would
             // start dragging the whole panel out from under the canvas.
             event.stopPropagation();
-        }, false, true);
+        });
     }
 
     /**

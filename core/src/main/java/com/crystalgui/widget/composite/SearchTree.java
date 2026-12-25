@@ -210,13 +210,13 @@ public class SearchTree<N, T> extends UIElement {
         // would stop you typing, and it would silently do nothing anyway — a list takes no focus policy
         // of its own, and requestFocus refuses a FocusPolicy.NONE element without reporting it.
         search.field().claimKeys((key, typed, modifiers) -> claimsListKey(key));
-        search.field().onKeyDown.attachListener((element, event) -> {
+        search.field().onKeyDown.connect(event -> {
             if (!handleListKey(event.getKeyCode())) return;
             event.stopPropagation();
             // Stops the field's own caret handling for these keys; Left/Right are deliberately NOT taken,
             // because they belong to the text you are editing.
             event.preventDefault();
-        }, false, true);
+        });
     }
 
     /** Says what this lists. */
@@ -411,14 +411,14 @@ public class SearchTree<N, T> extends UIElement {
                 tree.requestToggleAt(index);
                 if (refocusAfterPress.getAsBoolean()) focusSearch();
             }, false, false);
-            row.onMouseDown.attachListener((element, event) -> {
-                int index = tree.indexOfRowElement(element);
+            row.onMouseDown.connect(event -> {
+                int index = tree.indexOfRowElement(row);
                 if (index >= 0) activateRow(index);
                 // A press blurs whatever was focused and a row is not click-focusable, which would leave
                 // nothing focused and every key this answers hangs off the search field.
                 if (refocusAfterPress.getAsBoolean()) focusSearch();
                 event.stopPropagation();
-            }, false, true);
+            });
             return row;
         }
 

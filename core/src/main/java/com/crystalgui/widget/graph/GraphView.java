@@ -346,7 +346,7 @@ public class GraphView extends SurfaceEditor implements GraphContext {
         setCullExempt(wireLayer, true);
         installContextMenus();
 
-        this.events.getGroup(MouseEvent.Down.class).attachListener((el, event) -> {
+        this.events.getGroup(MouseEvent.Down.class).connect(event -> {
             if (!isEnabled() || event.getButtonId() != CgMouseCodes.LEFT_BUTTON) return;
             // Not a real pointer press. Space/Enter on a focused element synthesize a mouse press so
             // Button and friends get keyboard activation for free, and this view has to be focusable for
@@ -376,12 +376,12 @@ public class GraphView extends SurfaceEditor implements GraphContext {
             if (beginMarqueeOrPickWire(event.getPosition().x(), event.getPosition().y())) {
                 event.stopPropagation();
             }
-        }, false, true);
+        });
 
         // A wire is painted, not laid out, so nothing in the hit-test tree knows where it is and it can
         // never receive a :hover of its own — the same trade that makes pickWire exist for presses. The
         // pointer position has to be re-tested against the curves each time it moves.
-        this.events.getGroup(MouseEvent.Move.class).attachListener((el, event) -> {
+        this.events.getGroup(MouseEvent.Move.class).connect(event -> {
             GraphConnection was = hoveredWire;
             hoveredWire = isBackgroundGestureExempt(((UIElement) event.getTarget()))
                     ? null
@@ -389,7 +389,7 @@ public class GraphView extends SurfaceEditor implements GraphContext {
             // Nothing to invalidate — the layer repaints every frame and reads this directly. Kept as a
             // field rather than recomputed in paint so the pick runs once per move, not once per frame.
             if (was != hoveredWire) markTreeDirty();
-        }, false, true);
+        });
         // LAST, and see ensureExtensions: an extension activated any earlier gets a GraphView whose
         // wire layer, ports and library are all still null.
         ensureExtensions();

@@ -198,7 +198,7 @@ public class QuickPick extends Popover {
         truncation.addClass(TRUNCATION_CLASS);
         truncation.setHitTest(false);
         header.append(truncation);
-        header.onMouseDown.attachListener((el, event) -> beginMove(event), false, true);
+        header.onMouseDown.connect(event -> beginMove(event));
         content.append(header);
         // Marked internal exactly ONCE, while empty. markAsInternal() RECURSES, so stamping a populated
         // subtree marks every descendant internal too -- and removeChild silently refuses internal
@@ -709,8 +709,8 @@ public class QuickPick extends Popover {
             // A single click accepts. VS Code's palette does the same -- there is nothing else a click on
             // a palette row could mean, and requiring a double-click would be a second gesture for the
             // only gesture available.
-            row.onMouseDown.attachListener((el, event) -> {
-                int clicked = ((Row) el).index;
+            row.onMouseDown.connect(event -> {
+                int clicked = row.index;
                 if (clicked < 0 || clicked >= results.size()) return;
                 // Consumed either way, including for a dimmed row: letting the press through would reach
                 // light dismiss and close the palette, so clicking an unavailable command would look like
@@ -719,7 +719,7 @@ public class QuickPick extends Popover {
                 if (!results.get(clicked).item().enabled()) return;
                 list.setFocusedIndex(clicked);
                 accept();
-            }, false, true);
+            });
             return row;
         }
 

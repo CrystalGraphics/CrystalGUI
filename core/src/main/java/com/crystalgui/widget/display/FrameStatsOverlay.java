@@ -319,7 +319,7 @@ public class FrameStatsOverlay extends UIElement {
             // ONLY THE SPARKLINE TAKES A CLICK, and only once something can open a frame: the rest of the
             // readout stays transparent to the pointer, over whatever it is measuring.
             row.setHitTest(false);
-            row.onMouseDown.attachListener((element, event) -> openBarUnder(row, event), false, true);
+            row.onMouseDown.connect(event -> openBarUnder(row, event));
             rows.add(row);
             appendStructural(row);
         }

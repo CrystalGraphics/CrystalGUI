@@ -583,10 +583,10 @@ public class WindowSwitcher extends UIElement {
             onMouseEnter.attachListener((element, event) -> hoverTile(this), false, false);
             // AND A PRESS ACTIVATES -- on the DOWN, because a switcher is dismissed by the press itself,
             // so waiting for the release would mean waiting for a click that lands on nothing.
-            onMouseDown.attachListener((element, event) -> {
+            onMouseDown.connect(event -> {
                 if (isWithinClose(((UIElement) event.getTarget()))) return;
                 activateTile(this);
-            }, false, true);
+            });
         }
 
         /**

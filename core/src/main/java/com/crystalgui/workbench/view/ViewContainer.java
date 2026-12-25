@@ -150,9 +150,9 @@ public class ViewContainer extends UIElement implements WindowChrome, DataProvid
         // A PRESS ON THE HEADER ACTIVATES THE TOOL WINDOW, as in IntelliJ: the keys go into the view, so its
         // selection shows focused. Title actions are on the header, so pressing one does it too. Bubbling,
         // so it runs after the press has focused whatever it landed on.
-        header.events.getGroup(MouseEvent.Down.class).attachListener((element, event) -> {
+        header.events.getGroup(MouseEvent.Down.class).connect(event -> {
             if (event.getButtonId() == CgMouseCodes.LEFT_BUTTON) focusView();
-        }, false, true);
+        });
 
         // ── A TOOL WINDOW TAKES FOCUS WHEN YOU CLICK IT ──────────────────────────────────────────
         //

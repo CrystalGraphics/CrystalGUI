@@ -596,26 +596,26 @@ public final class LibraryPanel extends UIElement implements DataProvider {
                 event.preventDefault();
                 tree().requestToggleAt(index);
             }, false, false);
-            row.onMouseDown.attachListener((element, event) -> {
+            row.onMouseDown.connect(event -> {
                 if (bound instanceof Item item) press(item.entry(), row, event);
-            }, false, true);
+            });
             row.append(twisty, glyph.element(), label, strip);
 
             // A CARD DRAGGED ONTO A USER'S GROUP joins it. The same payload a canvas places, read for its kind.
-            row.events.getGroup(DragEvent.Over.class).attachListener((element, event) -> {
+            row.events.getGroup(DragEvent.Over.class).connect(event -> {
                 boolean lands = landsHere(event.getPayload());
                 row.setState(DROP_STATE, lands);
                 if (lands) event.preventDefault();
-            }, false, true);
+            });
             row.events.getGroup(DragEvent.Leave.class).attachListener((element, event) -> {
                 if (event.getTarget() == row) row.setState(DROP_STATE, false);
             }, false, false);
-            row.events.getGroup(DragEvent.Drop.class).attachListener((element, event) -> {
+            row.events.getGroup(DragEvent.Drop.class).connect(event -> {
                 row.setState(DROP_STATE, false);
                 if (landsHere(event.getPayload()) && bound instanceof Folder folder && folder.group() != null) {
                     user.addToGroup(folder.group().label(), ((NewNode) event.getPayload()).kind());
                 }
-            }, false, true);
+            });
         }
 
         /** Whether {@code payload} is a kind this row's user group does not hold yet. */
@@ -693,13 +693,13 @@ public final class LibraryPanel extends UIElement implements DataProvider {
     /** The entry's card in {@code folder}, made on first sight. @see #cards */
     private PreviewCard cardFor(String folder, LibraryCatalog.Entry entry, UIDocument window) {
         String key = folder + "|" + entry.id();
-        PreviewCard card = cards.get(key);
-        if (card != null) return card;
-        card = new PreviewCard(PreviewStyles.of(window).group());
-        card.onMouseDown.attachListener((element, event) -> {
-            LibraryCatalog.Entry shown = ((PreviewCard) element).entry();
-            if (shown != null) press(shown, element, event);
-        }, false, true);
+        PreviewCard made = cards.get(key);
+        if (made != null) return made;
+        PreviewCard card = new PreviewCard(PreviewStyles.of(window).group());
+        card.onMouseDown.connect(event -> {
+            LibraryCatalog.Entry shown = card.entry();
+            if (shown != null) press(shown, card, event);
+        });
         card.show(entry);
         card.setState(PreviewCard.SELECTED_STATE, same(entry, selected));
         cards.put(key, card);

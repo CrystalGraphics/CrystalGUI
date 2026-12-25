@@ -188,7 +188,7 @@ public class TextControl extends ValueControl<String> {
         UIElement arrow = new UIElement();
         arrow.addClass(SUGGEST_ARROW_CLASS);
         arrow.setHitTest(true);
-        arrow.onMouseDown.attachListener((element, event) -> {
+        arrow.onMouseDown.connect(event -> {
             event.preventDefault();
             event.stopPropagation();
             if (suggestions.isOpen()) {
@@ -198,14 +198,14 @@ public class TextControl extends ValueControl<String> {
             UIDocument window = document();
             if (window != null) window.focus().requestPointerFocus(field);
             refreshSuggestions("");
-        }, false, true);
+        });
         append(arrow);
         field.setUpdateMode(TextField.UpdateMode.IMMEDIATE);
         field.setEmojiShortcodes(false);   // its own list takes the field's keys
-        field.onFocus.attachListener((element, event) -> refreshSuggestions(""), false, true);
-        field.onBlur.attachListener((element, event) -> suggestions.hide(), false, true);
+        field.onFocus.connect(event -> refreshSuggestions(""));
+        field.onBlur.connect(event -> suggestions.hide());
         field.claimKeys((key, typed, modifiers) -> suggestions.claims(key));
-        field.onKeyDown.attachListener((element, event) -> {
+        field.onKeyDown.connect(event -> {
             if (suggestions.handle(event.getKeyCode())) {
                 event.stopPropagation();
                 event.preventDefault();
@@ -216,7 +216,7 @@ public class TextControl extends ValueControl<String> {
                     { self.disconnect(); return; }
                 });
             }
-        }, false, true);
+        });
     }
 
     private static boolean isTyping(int key) {

@@ -220,10 +220,10 @@ public final class BuilderStyleSections {
                 where.addClass("style-target-sheet");
                 chip.append(where);
             }
-            chip.onMouseDown.attachListener((element, event) -> {
+            chip.onMouseDown.connect(event -> {
                 selection.selectStyleTarget(target.key());
                 event.preventDefault();
-            }, false, true);
+            });
             return chip;
         }
     }

@@ -339,8 +339,8 @@ public final class ScrollControls {
     }
 
     private static void onPress(UIElement element, Runnable action) {
-        element.events.getGroup(MouseEvent.Up.class).attachListener((el, event) -> {
+        element.events.getGroup(MouseEvent.Up.class).connect(event -> {
             if (event.isWasPressTarget() && event.getButtonId() == 0) action.run();
-        }, false, true);
+        });
     }
 }

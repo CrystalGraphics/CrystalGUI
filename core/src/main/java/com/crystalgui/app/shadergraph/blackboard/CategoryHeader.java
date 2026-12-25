@@ -83,12 +83,12 @@ public class CategoryHeader extends UIElement {
         rename.onCommitted.connect(onRenamed::emit);
         rename.onEnded.connect(onRenameEnded::emit);
 
-        onMouseDown.attachListener((element, event) -> {
+        onMouseDown.connect(event -> {
             onPressed.emit(event);
             // Kept off the panel behind, which would otherwise clear the property selection. Safe here
             // because this is the only listener on the group -- the same constraint PropertyPill records.
             event.stopPropagation();
-        }, false, true);
+        });
     }
 
     public String category() {

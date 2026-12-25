@@ -314,11 +314,11 @@ public class MenuBarView extends UIElement {
         // put on the device grid at all: at 2x every number was doubled, and asking for a 2px gap got 4.
         // An SVG is rasterised to the device pixels it will actually occupy, so the mark
         // is the same shape at any scale and its proportions live in one file instead of four rules.
-        burger.onMouseDown.attachListener((element, event) -> {
+        burger.onMouseDown.connect(event -> {
             if (event.getButtonId() != CgMouseCodes.LEFT_BUTTON) return;
             toggleMainMenu();
             event.stopPropagation();
-        }, false, true);
+        });
         // REACHABLE AND NAMED. The titles beside it are FocusPolicy.NONE and can be: each one is a word
         // you can read. A burger is a picture standing for the whole menu, so the two things that say
         // what it is -- a tooltip, and a key that opens it -- are the whole of its discoverability.
@@ -333,13 +333,13 @@ public class MenuBarView extends UIElement {
         // lives can reach it -- which is what widgets/menu.css records after both its siblings tried.
         Tooltip.attach(burger, BURGER_TOOLTIP).addClass(Tooltip.WAIT_CLASS);
         burger.claimKeys((key, typed, modifiers) -> key == CgKeyCodes.KEY_RETURN || key == CgKeyCodes.KEY_SPACE);
-        burger.onKeyDown.attachListener((element, event) -> {
+        burger.onKeyDown.connect(event -> {
             int key = event.getKeyCode();
             if (key != CgKeyCodes.KEY_RETURN && key != CgKeyCodes.KEY_SPACE) return;
             toggleMainMenu();
             event.stopPropagation();
             event.preventDefault();
-        }, false, true);
+        });
         append(burger);
         // THE BURGER IS THE DEFAULT, which is the whole of what "collapsed" means now. A workbench's
         // menu lives in a caption beside the window's own furniture, and a row of words there is the
@@ -352,10 +352,10 @@ public class MenuBarView extends UIElement {
         // on none of them -- and with a menu open and the bar REVEALED, falling through meant the menu
         // stayed up and the burger never came back. Clicking the strip beside File looked like it had
         // broken the chrome.
-        onMouseDown.attachListener((element, event) -> {
+        onMouseDown.connect(event -> {
             if (event.getButtonId() != CgMouseCodes.LEFT_BUTTON) return;
             close();
-        }, false, true);
+        });
     }
 
     /** What the burger's tooltip says. IntelliJ's wording for the same button. */
@@ -638,7 +638,7 @@ public class MenuBarView extends UIElement {
         // what reaches here is only what it declined, which is precisely when "move to the next menu" is
         // the right answer. A capture listener would steal Right from every submenu in the bar.
         current.events.getGroup(KeyboardEvent.Down.class)
-                .attachListener((element, event) -> {
+                .connect(event -> {
                     if (document() != current || openTitle == null) return;
                     boolean moved = switch (event.getKeyCode()) {
                         case CgKeyCodes.KEY_LEFT -> moveAlongBar(-1);
@@ -646,7 +646,7 @@ public class MenuBarView extends UIElement {
                         default -> false;
                     };
                     if (moved) event.stopPropagation();
-                }, false, true);
+                });
         // DISARMS THE DRAG-RELEASE on any release, wherever it lands. Without it a press that opened a
         // menu and released over nothing would leave the chain armed, and the NEXT unrelated release
         // inside it -- a plain click somewhere else entirely -- would activate a row. One-shot arming is
@@ -656,9 +656,9 @@ public class MenuBarView extends UIElement {
         // root-to-target, so it would clear the flag before the row it was released over ever gets to
         // read it. Bubble runs after the target phase, which is where MenuItem's own handler lives.
         current.events.getGroup(MouseEvent.Up.class)
-                .attachListener((element, event) -> {
+                .connect(event -> {
                     for (Menu menu : new ArrayList<>(live)) menu.disarmForRelease();
-                }, false, true);
+                });
         // A REGISTRATION PER WINDOW, ending itself once the bar is elsewhere. There is deliberately no
         // unregisterTicker -- a ticker leaves only by returning false -- so a shared `this` registration
         // could never say which window it was done with. Same idiom as NotificationBalloons, and for the
@@ -753,20 +753,20 @@ public class MenuBarView extends UIElement {
             text.setHitTest(false);
             append(text);
 
-            onMouseDown.attachListener((element, event) -> {
+            onMouseDown.connect(event -> {
                 if (event.getButtonId() != CgMouseCodes.LEFT_BUTTON) return;
                 if (openTitle == Title.this) close();
                 else show(Title.this, true);   // still held -- see Menu#armForRelease
                 // CONSUMED, or the press also reaches light dismiss for the menu we just opened.
                 event.stopPropagation();
-            }, false, true);
+            });
 
             // HOVER-SWITCHING, and the guard is what makes it a switch rather than an opener: hovering a
             // title with nothing open does nothing at all, which is what every native bar does and the
             // thing people notice instantly when it is missing.
-            onMouseEnter.attachListener((element, event) -> {
+            onMouseEnter.connect(event -> {
                 if (openTitle != null && openTitle != Title.this) show(Title.this);
-            }, false, true);
+            });
         }
 
         /** Whether the registry had any rows for this title, as of the last {@link #refreshOpenable}. */

@@ -173,7 +173,7 @@ public class NotificationBalloons extends UIElement {
         card.withClose(() -> beginLeaving(entry));
         // A CLICK ON THE TOAST GOES TO WHO SAID IT: its links and close mark stop the press, so what reaches the card
         // is a click on the message itself.
-        card.onMouseDown.attachListener((element, event) -> activateSource(notification), false, true);
+        card.onMouseDown.connect(event -> activateSource(notification));
         card.addClass(BALLOON_CLASS);
         card.exitOnRemove(true);
         // NOT WHILE THE POINTER IS ON IT. Ten seconds is enough to read a title and not always enough to read a detail

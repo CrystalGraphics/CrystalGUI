@@ -1811,7 +1811,7 @@ public class DockArea extends UIElement implements MinimumSize {
     private void registerDropHandling() {
         // Over and Drop bubble, so listening on the area alone covers every group inside it. Doing it per
         // group would mean re-attaching a listener on every strip rebuild for no gain.
-        events.getGroup(DragEvent.Over.class).attachListener((el, event) -> {
+        events.getGroup(DragEvent.Over.class).connect(event -> {
             DockDragPayload payload = payloadOf(event.getPayload());
             if (payload == null) return;
             if (!updatePreview(payload, event.getPosition().x(), event.getPosition().y())) {
@@ -1822,11 +1822,11 @@ public class DockArea extends UIElement implements MinimumSize {
             // THIS event, never a latched flag. A latched accept keeps accepting after the pointer has
             // moved somewhere that should refuse.
             event.preventDefault();
-        }, false, true);
+        });
 
         events.getGroup(DragEvent.Leave.class).attachListener((el, event) -> clearPreview(), false, false);
 
-        events.getGroup(DragEvent.Drop.class).attachListener((el, event) -> {
+        events.getGroup(DragEvent.Drop.class).connect(event -> {
             DockDragPayload payload = payloadOf(event.getPayload());
             resolvedDrag = null;
             resolvedPayload = null;
@@ -1843,7 +1843,7 @@ public class DockArea extends UIElement implements MinimumSize {
             if (landed != null && drop != null && TransferData.find(event.getPayload(), DockDragPayload.class) == null) {
                 drop.opened(payload.panels());
             }
-        }, false, true);
+        });
     }
 
     /**

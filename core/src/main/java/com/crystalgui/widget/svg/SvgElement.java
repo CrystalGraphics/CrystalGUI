@@ -244,7 +244,7 @@ public final class SvgElement extends UIElement implements Measurable, DataProvi
         document.listener(hear);
         selection = new SvgSelection(document);
         camera = new SvgCamera(this, document);
-        events.getGroup(MouseEvent.Down.class).attachListener((el, event) -> pressed(event), false, true);
+        events.getGroup(MouseEvent.Down.class).connect(event -> pressed(event));
         built = true;
         copyUses();
     }
@@ -823,10 +823,10 @@ public final class SvgElement extends UIElement implements Measurable, DataProvi
      */
     public SvgElement onMove(SvgPointListener listener) {
         Objects.requireNonNull(listener, "listener");
-        events.getGroup(MouseEvent.Move.class).attachListener((el, event) -> {
+        events.getGroup(MouseEvent.Move.class).connect(event -> {
             Pointer at = pointer(event.getPosition());
             if (at != null) listener.at(at.x(), at.y());
-        }, false, true);
+        });
         return this;
     }
 
@@ -1190,38 +1190,38 @@ public final class SvgElement extends UIElement implements Measurable, DataProvi
      */
     private void wire(SvgNode node, UIElement element) {
         if (element != this) {
-            element.events.getGroup(MouseEvent.Enter.class).attachListener((el, event) -> {
+            element.events.getGroup(MouseEvent.Enter.class).connect(event -> {
                 if (titles != null) titles.setText(titleOf(node));
-            }, false, true);
-            element.events.getGroup(MouseEvent.Leave.class).attachListener((el, event) -> {
+            });
+            element.events.getGroup(MouseEvent.Leave.class).connect(event -> {
                 if (titles != null) titles.setText(titleOf(node.parent()));
-            }, false, true);
+            });
         }
         // The id is read at the event: one given after the node joined answers too
         if (element != this) {
-            element.events.getGroup(MouseEvent.Down.class).attachListener((el, event) -> smilEvent(node, "mousedown"), false, true);
-            element.events.getGroup(MouseEvent.Up.class).attachListener((el, event) -> {
+            element.events.getGroup(MouseEvent.Down.class).connect(event -> smilEvent(node, "mousedown"));
+            element.events.getGroup(MouseEvent.Up.class).connect(event -> {
                 smilEvent(node, "mouseup");
                 if (isClick(event)) smilEvent(node, "click");
-            }, false, true);
-            element.events.getGroup(MouseEvent.Enter.class).attachListener((el, event) -> {
+            });
+            element.events.getGroup(MouseEvent.Enter.class).connect(event -> {
                 smilEvent(node, "mouseover");
                 hovered(node, true);
-            }, false, true);
-            element.events.getGroup(MouseEvent.Leave.class).attachListener((el, event) -> {
+            });
+            element.events.getGroup(MouseEvent.Leave.class).connect(event -> {
                 smilEvent(node, "mouseout");
                 hovered(node, false);
-            }, false, true);
+            });
         }
-        element.events.getGroup(MouseEvent.Up.class).attachListener((el, event) -> {
+        element.events.getGroup(MouseEvent.Up.class).connect(event -> {
             if (isClick(event)) clicked(node, event);
-        }, false, true);
+        });
         if (node instanceof SvgGroup link && !link.href().isEmpty()) {
-            element.events.getGroup(MouseEvent.Up.class).attachListener((el, event) -> {
+            element.events.getGroup(MouseEvent.Up.class).connect(event -> {
                 if (!isClick(event)) return;
                 if (linkHandler != null) linkHandler.accept(link.href());
                 if (linkNodeHandler != null) linkNodeHandler.accept(link);
-            }, false, true);
+            });
         }
         Integer tab = node.tabIndex();
         if (tab != null) {

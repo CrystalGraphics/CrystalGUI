@@ -61,10 +61,10 @@ public final class AngleDial extends ValueControl<Double> {
             if (degrees >= 0) {
                 cell.setHitTest(true);
                 LiveEdits.setInline(cell, StylePropertyRegistry.TRANSFORM, "rotate(" + degrees + "deg)");
-                cell.onMouseDown.attachListener((element, event) -> {
+                cell.onMouseDown.connect(event -> {
                     commitAndShow((double) degrees);
                     event.preventDefault();
-                }, false, true);
+                });
                 presets[i] = cell;
             }
             grid.append(cell);

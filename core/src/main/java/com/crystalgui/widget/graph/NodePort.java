@@ -228,7 +228,7 @@ public class NodePort extends UIElement {
             append(dot);
         }
 
-        this.events.getGroup(MouseEvent.Down.class).attachListener((el, event) -> {
+        this.events.getGroup(MouseEvent.Down.class).connect(event -> {
             if (!isEnabled() || event.getButtonId() != CgMouseCodes.LEFT_BUTTON) return;
             // The default editor is no longer a descendant of this port — it floats on the plane as its
             // own element — so a press on it never reaches here at all, and the click-vs-drag conflict
@@ -238,19 +238,19 @@ public class NodePort extends UIElement {
                 // move-drag and the pointer drags the node it was trying to wire up.
                 event.stopPropagation();
             }
-        }, false, true);
+        });
 
-        this.events.getGroup(DragEvent.Over.class).attachListener((el, event) -> {
+        this.events.getGroup(DragEvent.Over.class).connect(event -> {
             // Rejection is the default and acceptance is re-read every frame — so a port that stops
             // being a legal target mid-drag stops accepting, with no state to unwind.
             if (accepts(event.getPayload())) event.preventDefault();
-        }, false, true);
+        });
 
-        this.events.getGroup(DragEvent.Drop.class).attachListener((el, event) -> {
+        this.events.getGroup(DragEvent.Drop.class).connect(event -> {
             if (!accepts(event.getPayload())) return;
             GraphView view = graphView();
             if (view != null) view.connect((NodePort) event.getPayload(), this);
-        }, false, true);
+        });
     }
 
     /**

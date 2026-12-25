@@ -274,10 +274,10 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
 
     public UIText(@Nullable String initialText) {
         super(NAME);
-        events.getGroup(MouseEvent.Down.class).attachListener((el, event) -> {
+        events.getGroup(MouseEvent.Down.class).connect(event -> {
             UIDocument ui = document();
             if (ui != null && selectsText()) ui.selection().press(this, event);
-        }, false, true);
+        });
         text.set(initialText == null ? "" : initialText);
         setHasText(!text.get().isEmpty());
         text.changed.connect((from, to) -> {

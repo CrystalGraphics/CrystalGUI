@@ -105,7 +105,7 @@ public final class BoxModelEditor extends UIElement implements Refillable<BoxMod
             hint.setDescription(contentSize
                     ? "The content box. Double-click to set the " + property.name + ", padding and border included."
                     : "Drag to scrub, or double-click to type. Up and Down step by 1, Shift by 10, Alt by 0.1.");
-            text.onMouseDown.attachListener((element, event) -> {
+            text.onMouseDown.connect(event -> {
                 if (!(event instanceof MouseEvent.Down down)) return;
                 if (down.getDetail() >= 2) {
                     beginEdit(this);
@@ -113,7 +113,7 @@ public final class BoxModelEditor extends UIElement implements Refillable<BoxMod
                     scrub.begin(down.getPosition().x(), down.getPosition().y());
                 }
                 event.preventDefault();
-            }, false, true);
+            });
         }
 
         private void rescrub() {
@@ -340,13 +340,13 @@ public final class BoxModelEditor extends UIElement implements Refillable<BoxMod
         input.setText(cell.text.getText());
         input.claimKeys((key, typed, modifiers) -> key == CgKeyCodes.KEY_RETURN || key == CgKeyCodes.KEY_ESCAPE
                 || key == CgKeyCodes.KEY_UP || key == CgKeyCodes.KEY_DOWN);
-        input.onKeyDown.attachListener((element, event) -> {
+        input.onKeyDown.connect(event -> {
             if (handleKey(event)) {
                 event.stopPropagation();
                 event.preventDefault();
             }
-        }, false, true);
-        input.onBlur.attachListener((element, event) -> commit(), false, true);
+        });
+        input.onBlur.connect(event -> commit());
         field = input;
 
         UIElement row = cell.text.parentElement();

@@ -201,9 +201,9 @@ public class Button extends UIElement {
             if (event.isWasPressTarget()) press(event);
         });
         // A press on what a caller put inside, such as an icon, is the button's too
-        onMouseUp.attachListener((node, event) -> {
+        onMouseUp.connect(event -> {
             if (event.getPhase() == PropagationPhase.BUBBLE && !event.isDefaultPrevented() && isOnPlainContents(event)) press(event);
-        }, false, true);
+        });
     }
 
     private void press(MouseEvent.Up event) {

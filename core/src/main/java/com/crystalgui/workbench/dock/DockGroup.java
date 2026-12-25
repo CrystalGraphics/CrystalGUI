@@ -163,8 +163,7 @@ public class DockGroup extends UIElement {
         // -- and focus activates it when nobody pressed anything, which is a real path here: the Problems
         // panel calls requestFocus on an editor to jump to a diagnostic, and the pane holding that editor
         // has to become the one Ctrl+W acts on. FocusEvent bubbles, so this sees focus anywhere inside.
-        this.events.getGroup(FocusEvent.Focus.class).attachListener(
-                (element, event) -> area.setActiveGroup(this), false, true);
+        this.events.getGroup(FocusEvent.Focus.class).connect(event -> area.setActiveGroup(this));
 
         tabs.attachListener(tab -> {
             // ONLY a user's selection writes back. See the field's note: the strip emits selections while

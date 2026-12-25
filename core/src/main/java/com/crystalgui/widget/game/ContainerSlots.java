@@ -320,10 +320,10 @@ public final class ContainerSlots {
     private <E extends UIElement> E adopt(int index, E made) {
         slots.put(index, made);
         indexOf.put(made, index);
-        made.onMouseEnter.subscribe((el, e) -> hovered = index, false, true);
-        made.onMouseLeave.subscribe((el, e) -> {
+        made.onMouseEnter.connect(e -> hovered = index);
+        made.onMouseLeave.connect(e -> {
             if (hovered == index) hovered = ContainerInteraction.NONE;
-        }, false, true);
+        });
         made.whileConnected(() -> {
             listen(made.document());
             return this::unlisten;
@@ -457,28 +457,28 @@ public final class ContainerSlots {
         for (Connection c : listeners) c.disconnect();
         listening = document;
         listeners = new Connection[] {
-                document.onMouseDown.subscribe((el, e) -> {
+                document.onMouseDown.connect(e -> {
                     int slot = slotAt(e.getTarget());
                     if (ownGestures.contains(slot)) return;
                     input.press(slot, e.getButtonId(), shift());
                     preview();
-                }, false, true),
-                document.onMouseUp.subscribe((el, e) -> {
+                }),
+                document.onMouseUp.connect(e -> {
                     int slot = slotAt(e.getTarget());
                     if (ownGestures.contains(slot)) return;
                     input.release(slot, e.getButtonId(), shift());
                     preview();
-                }, false, true),
-                document.onMouseMove.subscribe((el, e) -> {
+                }),
+                document.onMouseMove.connect(e -> {
                     int slot = slotAt(e.getTarget());
                     if (ownGestures.contains(slot)) return;
                     input.move(slot);
                     preview();
-                }, false, true),
+                }),
                 // A key a slot acted on is handled: left unhandled, it reaches the host's screen, which acts on it again
-                document.onKeyDown.subscribe((el, e) -> {
+                document.onKeyDown.connect(e -> {
                     if (key(e.getKeyCode())) e.preventDefault();
-                }, false, true),
+                }),
         };
     }
 

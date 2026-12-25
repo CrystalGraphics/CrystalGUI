@@ -155,16 +155,16 @@ public class SurfaceEditor extends CanvasView
      * that drifts is the one that is wrong by the pan.</p>
      */
     private void installDropDispatch() {
-        events.getGroup(DragEvent.Over.class).attachListener((element, event) -> {
+        events.getGroup(DragEvent.Over.class).connect(event -> {
             for (DropHandler handler : dropHandlers) {
                 if (handler.accepts(event.getPayload())) {
                     event.preventDefault();
                     return;
                 }
             }
-        }, false, true);
+        });
 
-        events.getGroup(DragEvent.Drop.class).attachListener((element, event) -> {
+        events.getGroup(DragEvent.Drop.class).connect(event -> {
             Vector2f world = screenToWorld(event.getPosition().x(), event.getPosition().y());
             for (DropHandler handler : dropHandlers) {
                 if (!handler.accepts(event.getPayload())) continue;
@@ -173,7 +173,7 @@ public class SurfaceEditor extends CanvasView
                     return;
                 }
             }
-        }, false, true);
+        });
     }
 
     /** @param enabled the extension ids this surface wants, or null for everything contributed */

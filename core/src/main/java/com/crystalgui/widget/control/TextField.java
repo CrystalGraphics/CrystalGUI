@@ -343,7 +343,7 @@ public class TextField extends UIElement implements Measurable, DataProvider {
             }
         });
 
-        this.events.getGroup(MouseEvent.Down.class).attachListener((el, event) -> {
+        this.events.getGroup(MouseEvent.Down.class).connect(event -> {
             if (!isEnabled()) return;
             if (shortcodes != null) shortcodes.hide();
             // A RIGHT PRESS KEEPS THE SELECTION, as a browser's does, so the menu it opens can copy it
@@ -383,7 +383,7 @@ public class TextField extends UIElement implements Measurable, DataProvider {
             Drag.start(this,
                     event.getPosition().x(), event.getPosition().y(),
                     (mouseX, mouseY, startX, startY, dx, dy) -> moveCaret(indexAt(mouseX), true));
-        }, false, true);
+        });
 
         this.events.getGroup(KeyboardEvent.Down.class).attachListener((el, event) -> {
             if (!isEnabled()) return;
@@ -426,14 +426,14 @@ public class TextField extends UIElement implements Measurable, DataProvider {
         // Wheel-to-step, like a browser's number input. Gated on FOCUS so a wheel passing over a
         // field inside a scrolling list doesn't silently rewrite a value the user never touched —
         // the same reason browsers require focus for this.
-        this.events.getGroup(MouseEvent.Scroll.class).attachListener((el, event) -> {
+        this.events.getGroup(MouseEvent.Scroll.class).connect(event -> {
             if (!isFocused()) return;
             // NEGATED on purpose. getScroll() uses the SCROLLING convention — positive means "further
             // down the document", so a wheel push away from you arrives negative. A value spinner uses
             // the opposite convention: wheel up means MORE. Passing the raw sign through here would
             // make the field count down when you scroll up.
             if (stepBy(-Math.round(event.getScroll()))) event.stopPropagation();
-        }, false, true);
+        });
 
         // The first widget in the codebase to listen to its own focus. On a CLICK the Focus event is
         // emitted BEFORE MouseEvent.Down, so caret-to-end lands first and click-to-caret then

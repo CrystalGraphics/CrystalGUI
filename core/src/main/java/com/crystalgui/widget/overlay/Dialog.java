@@ -246,10 +246,10 @@ public class Dialog extends UIElement {
      * two cannot both fire.</p>
      */
     private void installEscapeToClose() {
-        onKeyDown.attachListener((element, event) -> {
+        onKeyDown.connect(event -> {
             if (!open || event.getKeyCode() != CgKeyCodes.KEY_ESCAPE) return;
             if (requestClose()) event.stopPropagation();
-        }, false, true);
+        });
     }
 
     /**
@@ -262,12 +262,12 @@ public class Dialog extends UIElement {
      * this dialog for a button inside its structure.</p>
      */
     private void installArrowsBetweenButtons() {
-        onKeyDown.attachListener((element, event) -> {
+        onKeyDown.connect(event -> {
             Button next = arrowTarget(event.getKeyCode());
             if (next == null) return;
             next.document().focus().requestFocus(next);
             event.stopPropagation();
-        }, false, true);
+        });
     }
 
     /** The button an arrow moves focus to among the focused button's siblings, or null when it moves nothing. */

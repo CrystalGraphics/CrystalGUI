@@ -197,7 +197,7 @@ public class Configurator extends UIElement implements DataProvider {
      *
      * <pre>{@code
      * Configurator row = form.prop(descriptor, value);
-     * row.decorations().add(row.label().onMouseDown.subscribe(this::scrub, false, true));
+     * row.decorations().add(row.label().onMouseDown.connect(this::scrub));
      * row.decorations().add(row.whileConnected(() -> source.changed.connect(this::follow)));
      * }</pre>
      *

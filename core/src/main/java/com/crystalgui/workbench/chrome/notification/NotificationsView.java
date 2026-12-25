@@ -84,10 +84,10 @@ public class NotificationsView extends UIElement {
         title.setHitTest(false);
         clearAll.addClass(CLEAR_CLASS);
         clearAll.setFocusPolicy(FocusPolicy.CLICK);
-        clearAll.onMouseDown.attachListener((element, event) -> {
+        clearAll.onMouseDown.connect(event -> {
             event.stopPropagation();
             NotificationService.current().clear();
-        }, false, true);
+        });
         head.append(title);
         head.append(clearAll);
 

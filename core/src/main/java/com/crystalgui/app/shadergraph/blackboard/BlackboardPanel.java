@@ -331,10 +331,10 @@ public class BlackboardPanel extends UIElement implements DataProvider {
 
         setDocumentName(documentName);
         move = CanvasOverlayMove.install(this, head, this::parentElement);
-        add.onMouseDown.attachListener((element, event) -> {
+        add.onMouseDown.connect(event -> {
             openTypeMenu();
             event.stopPropagation();
-        }, false, true);
+        });
 
         // A press anywhere on the panel focuses it, not only a press on a pill -- otherwise clicking the
         // empty area below the list silently drops the board out of key scope.
@@ -343,11 +343,11 @@ public class BlackboardPanel extends UIElement implements DataProvider {
         // focusing the panel from it moved focus OFF the field -- which blurs it, which commits and
         // closes the rename. Clicking into the box you are typing in shut it, which reads as the field
         // refusing to be clicked rather than as a focus fight two elements apart.
-        onMouseDown.attachListener((element, event) -> {
+        onMouseDown.connect(event -> {
             UIElement target = ((UIElement) event.getTarget());
             if (target != null && target.consumesTextInput()) return;
             focusSelf();
-        }, false, true);
+        });
 
         // Built once and parked, not per drag: it is hidden by the stylesheet rather than by being
         // absent, so there is nothing to attach at the moment a drag starts.
@@ -740,13 +740,13 @@ public class BlackboardPanel extends UIElement implements DataProvider {
      * over. Stopping both keeps exactly one target live at a time.</p>
      */
     private void installReorderDrop() {
-        body.events.getGroup(DragEvent.Over.class).attachListener((element, event) -> {
+        body.events.getGroup(DragEvent.Over.class).connect(event -> {
             if (!(event.getPayload() instanceof PropertyPill.Payload)) return;
             // REJECTION IS THE DEFAULT: accepting is this call, re-read every frame and never latched.
             event.preventDefault();
             showDropLine(dropIndexAt(event.getPosition().x(), event.getPosition().y()));
             event.stopPropagation();
-        }, false, true);
+        });
 
         // Leave does not bubble -- it is chain-dispatched -- so this fires on the body itself as the
         // pointer goes out to the canvas, which is exactly when the line should stop claiming the drop.
@@ -757,16 +757,15 @@ public class BlackboardPanel extends UIElement implements DataProvider {
         // to the root first, and this body is on that chain. Escape mid-hover therefore arrives here as
         // an ordinary Leave. Without that the line would simply stay, pointing at a drop that was called
         // off, until the next drag happened to redraw it.
-        body.events.getGroup(DragEvent.Leave.class).attachListener(
-                (element, event) -> hideDropLine(), false, true);
+        body.events.getGroup(DragEvent.Leave.class).connect(event -> hideDropLine());
 
-        body.events.getGroup(DragEvent.Drop.class).attachListener((element, event) -> {
+        body.events.getGroup(DragEvent.Drop.class).connect(event -> {
             hideDropLine();
             if (!(event.getPayload() instanceof PropertyPill.Payload dropped)) return;
             event.stopPropagation();
             Slot slot = slotFor(dropIndexAt(event.getPosition().x(), event.getPosition().y()));
             dropProperty(dropped.propertyId(), slot.index(), slot.category());
-        }, false, true);
+        });
     }
 
     /**

@@ -98,7 +98,7 @@ public final class MenuPage {
             if (id.startsWith(MENU_BUTTON)) {
                 Action button = new Action.Button(Integer.parseInt(id.substring(MENU_BUTTON.length())));
                 if (e instanceof Button b) b.attachListener(() -> view.act(button));
-                else e.onMouseDown.subscribe((el, ev) -> view.act(button), false, true);
+                else e.onMouseDown.connect(ev -> view.act(button));
             } else if (id.startsWith(MENU_DATA) && e instanceof LabelView label) {
                 String name = id.substring(MENU_DATA.length());
                 view.onUpdate.connect(update -> {

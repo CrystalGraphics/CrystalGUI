@@ -46,11 +46,11 @@ final class FighterStage extends UIElement {
         view.camera().pitch().set((float) Math.toRadians(PITCH));
         view.camera().target().set(new Vector3f(0f, StandInFighter.HEIGHT / 2f, 0f));
         UIElement hand = new UIElement().addClass("stage-hand");
-        hand.onMouseDown.attachListener((element, event) -> {
+        hand.onMouseDown.connect(event -> {
             float from = yaw;
             Drag.start(hand, event.getPosition().x(), event.getPosition().y(),
                     (x, y, startX, startY, dx, dy) -> turn(from - (x - startX) * DEGREES_PER_UNIT));
-        }, false, true);
+        });
         append(floor, view, hand);
         turn(START_YAW);
         whileConnected(() -> fighter.changed.connect(chart::refresh));

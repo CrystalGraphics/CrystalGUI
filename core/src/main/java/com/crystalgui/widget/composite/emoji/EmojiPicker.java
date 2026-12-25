@@ -279,17 +279,17 @@ public final class EmojiPicker extends Popover implements DataProvider {
         EmojiCommands.register();
 
         // ESCAPE CLOSES IT HERE, before it bubbles on: attached beside an editor, the editor's own keys took it first
-        events.getGroup(KeyboardEvent.Down.class).attachListener((element, event) -> {
+        events.getGroup(KeyboardEvent.Down.class).connect(event -> {
             // An emoji's menu closes itself, and only itself
             if (event.getKeyCode() != CgKeyCodes.KEY_ESCAPE || !isOpen() || inMenu((UIElement) event.getTarget())) return;
             if (tones != null && tones.isOpen()) tones.hide();
             else hide();
             event.preventDefault();
             event.stopPropagation();
-        }, false, true);
+        });
         // A press on the picker's own scenery leaves the caret in the search box
         setRetainsFocus(true);
-        events.getGroup(KeyboardEvent.Down.class).attachListener((element, event) -> typeIntoSearch(event), false, true);
+        events.getGroup(KeyboardEvent.Down.class).connect(event -> typeIntoSearch(event));
     }
 
     private static boolean inMenu(@Nullable UIElement at) {
@@ -510,11 +510,11 @@ public final class EmojiPicker extends Popover implements DataProvider {
     /** A left press runs {@code action} and takes nothing else: focus stays in the search box. */
     private static void press(UIElement element, Runnable action) {
         element.setHitTest(true);
-        element.onMouseDown.attachListener((target, event) -> {
+        element.onMouseDown.connect(event -> {
             if (event.getButtonId() != CgMouseCodes.LEFT_BUTTON) return;
             event.preventDefault();
             action.run();
-        }, false, true);
+        });
     }
 
     private void toggleTones() {
@@ -522,7 +522,7 @@ public final class EmojiPicker extends Popover implements DataProvider {
             tones = new Popover().restoresFocus(false);
             tones.setRetainsFocus(true);
             tones.events.getGroup(KeyboardEvent.Down.class)
-                    .attachListener((element, event) -> typeIntoSearch(event), false, true);
+                    .connect(event -> typeIntoSearch(event));
             tones.setMode(Mode.AUTO);
             tones.addClass(TONES_CLASS);
             tones.setOffset(4f);
@@ -731,12 +731,12 @@ public final class EmojiPicker extends Popover implements DataProvider {
                 press(cell, () -> {
                     if (row.shown[at] != null) pick(row.shown[at]);
                 });
-                cell.onMouseEnter.attachListener((element, event) -> {
+                cell.onMouseEnter.connect(event -> {
                     if (row.shown[at] == null) return;
                     preview(row.shown[at]);
                     search.setPlaceholder(":" + row.shown[at].name() + ":");
-                }, false, true);
-                cell.onMouseLeave.attachListener((element, event) -> search.setPlaceholder(PLACEHOLDER), false, true);
+                });
+                cell.onMouseLeave.connect(event -> search.setPlaceholder(PLACEHOLDER));
                 row.cells[column] = cell;
                 row.append(cell);
             }

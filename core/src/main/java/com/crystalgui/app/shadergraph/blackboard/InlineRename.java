@@ -94,7 +94,7 @@ public final class InlineRename {
         // changed. Splitting the two is bug (1) in the class note -- they are not the same event.
         editor.attachListener(this::apply);
         editor.claimKeys((key, typed, modifiers) -> key == CgKeyCodes.KEY_RETURN || key == CgKeyCodes.KEY_ESCAPE);
-        editor.events.getGroup(KeyboardEvent.Down.class).attachListener((element, event) -> {
+        editor.events.getGroup(KeyboardEvent.Down.class).connect(event -> {
             if (event.getKeyCode() == CgKeyCodes.KEY_RETURN) {
                 apply(editor == null ? null : editor.getText());
                 end();
@@ -105,11 +105,11 @@ public final class InlineRename {
                 end();
                 event.stopPropagation();
             }
-        }, false, true);
-        editor.events.getGroup(FocusEvent.Blur.class).attachListener((element, event) -> {
+        });
+        editor.events.getGroup(FocusEvent.Blur.class).connect(event -> {
             apply(editor == null ? null : editor.getText());
             end();
-        }, false, true);
+        });
 
         host.setState(renamingState, true);
         host.append(editor);

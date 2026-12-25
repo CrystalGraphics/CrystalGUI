@@ -208,7 +208,7 @@ public class Launcher extends Popover {
             row.addClass(ROW_CLASS);
             // A SINGLE LEFT PRESS LAUNCHES, as Start does and the command palette's rows: the list's own activation is
             // Enter or a double-click. Read from the row at press time, as a template is a different row each bind.
-            row.onMouseDown.attachListener((el, event) -> {
+            row.onMouseDown.connect(event -> {
                 if (event.getButtonId() != CgMouseCodes.LEFT_BUTTON || row.kind == null) return;
                 // The row's context menu is its child, so a press on one of ITS items bubbles here: only a press on the row.
                 for (UIElement at = event.getTarget() instanceof UIElement t ? t : null; at != null && at != row; at = at.parentElement()) {
@@ -216,7 +216,7 @@ public class Launcher extends Popover {
                 }
                 event.stopPropagation();
                 launch(row.kind);
-            }, false, true);
+            });
             // OPEN AND PIN, the application's own menu, as Windows' Start offers on a right-click
             ContextMenu.attach(row, Commands.process(), pressed -> ContextMenu.of(MenuId.APPLICATION));
             row.append(new WindowIcon());

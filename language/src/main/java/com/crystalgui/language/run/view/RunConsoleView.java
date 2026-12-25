@@ -210,7 +210,7 @@ public final class RunConsoleView {
         // The symptom was precise and misleading: the caret moved and double-click selected a word --
         // every sign that events were arriving -- while the press handler recorded nothing, so the release
         // had no press to match and refused silently. Two rounds went to the offsets before the phase.
-        editor.onMouseUp.attachListener((element, event) -> {
+        editor.onMouseUp.connect(event -> {
             int offset = offsetOf(event);
             ConsoleFilter.Link link = linkAt(offset);
             if (link != null) {
@@ -227,12 +227,11 @@ public final class RunConsoleView {
             }
             // AND UNMARKED TEXT NEEDS A DELIBERATE ONE. @see #activateOrigin
             if (event.getDetail() >= 2) activateOrigin(offset);
-        }, false, true);
+        });
         // THE ONLY THING HOVER CHANGES. The underline is permanent, as IntelliJ's console hyperlinks are,
         // because the token cache is per row and cleared wholesale -- restyling one span on hover would
         // discard every realised row's tokens on every pointer move.
-        editor.onMouseMove.attachListener(
-                (element, event) -> setPointerOverLink(linkAt(offsetOf(event)) != null), false, true);
+        editor.onMouseMove.connect(event -> setPointerOverLink(linkAt(offsetOf(event)) != null));
         // TARGET PHASE IS RIGHT HERE. Leave does not bubble, but it is dispatched to every element in the
         // chain being left, so the editor receives its own.
         editor.onMouseLeave.attachListener((element, event) -> setPointerOverLink(false), false, false);

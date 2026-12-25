@@ -104,17 +104,17 @@ public class ClassChips extends ValueControl<List<String>> implements Refillable
             return row;
         }, this::accept).firstActive(true).tabAccepts(true);
         prompt.claimKeys((key, typed, modifiers) -> claimsPromptKey(key));
-        prompt.onKeyDown.attachListener((element, event) -> {
+        prompt.onKeyDown.connect(event -> {
             if (handleKey(event)) {
                 event.stopPropagation();
                 event.preventDefault();
             }
-        }, false, true);
-        prompt.onBlur.attachListener((element, event) -> {
+        });
+        prompt.onBlur.connect(event -> {
             suggestions.hide();
             showHint();
-        }, false, true);
-        prompt.onFocus.attachListener((element, event) -> showHint(), false, true);
+        });
+        prompt.onFocus.connect(event -> showHint());
         hint.addClass(HINT_CLASS);
         hint.set(Attribute.HIT_TEST, false);
 
@@ -296,10 +296,10 @@ public class ClassChips extends ValueControl<List<String>> implements Refillable
         label.addClass(CHIP_LABEL_CLASS);
         UIElement cross = new UIElement();
         cross.addClass(REMOVE_CLASS);
-        cross.onMouseDown.attachListener((element, event) -> {
+        cross.onMouseDown.connect(event -> {
             remove(name);
             event.preventDefault();
-        }, false, true);
+        });
         chip.append(label);
         chip.append(cross);
         return chip;

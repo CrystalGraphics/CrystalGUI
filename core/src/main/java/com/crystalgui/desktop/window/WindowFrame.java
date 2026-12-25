@@ -567,9 +567,9 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
         // Bubbled, so it sees focus landing anywhere inside the frame, and it deliberately does NOT
         // record the frame ITSELF: a press on the title bar focuses the frame (the ancestor walk above),
         // so recording that would let dragging a window forget the field you were typing in.
-        onFocus.attachListener((element, event) -> {
+        onFocus.connect(event -> {
             if (((UIElement) event.getTarget()) != null && ((UIElement) event.getTarget()) != this) lastFocused = ((UIElement) event.getTarget());
-        }, false, true);
+        });
     }
 
     /** A window owns its chrome; put content in {@link #content()}. */

@@ -157,7 +157,7 @@ public final class CornerBox extends ValueControl<double[]> {
             commitAndShow(next);
         }, this::endInteraction);
 
-        puck.onMouseDown.attachListener((element, event) -> {
+        puck.onMouseDown.connect(event -> {
             if (event.getButtonId() != CgMouseCodes.RIGHT_BUTTON) return;
             double[] next = radii().clone();
             boolean all = Boolean.TRUE.equals(linked.get());
@@ -169,7 +169,7 @@ public final class CornerBox extends ValueControl<double[]> {
             }
             commitAndShow(next);
             event.preventDefault();
-        }, false, true);
+        });
         return puck;
     }
 
@@ -229,7 +229,7 @@ public final class CornerBox extends ValueControl<double[]> {
             }
             widths.set(next);
         }, this::endInteraction);
-        puck.onMouseDown.attachListener((element, event) -> {
+        puck.onMouseDown.connect(event -> {
             if (event.getButtonId() != CgMouseCodes.RIGHT_BUTTON) return;
             double[] next = sideWidths().clone();
             boolean all = Boolean.TRUE.equals(linked.get());
@@ -238,7 +238,7 @@ public final class CornerBox extends ValueControl<double[]> {
             }
             widths.set(next);
             event.preventDefault();
-        }, false, true);
+        });
         return puck;
     }
 

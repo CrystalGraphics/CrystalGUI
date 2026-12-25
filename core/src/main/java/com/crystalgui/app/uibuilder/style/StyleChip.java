@@ -107,10 +107,10 @@ public class StyleChip extends ValueControl<String> {
         append(swatch);
         append(valueBox);
         setHitTest(true);
-        onMouseDown.attachListener((element, event) -> {
+        onMouseDown.connect(event -> {
             if (open != null) open.run();
             event.preventDefault();
-        }, false, true);
+        });
     }
 
     /**

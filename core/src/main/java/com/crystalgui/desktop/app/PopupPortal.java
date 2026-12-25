@@ -83,8 +83,8 @@ final class PopupPortal extends UIElement {
             // A press here is a press in the application: the shell must not clear the focus its window holds.
             setFocusPolicy(FocusPolicy.NONE);
             setRetainsFocus(true);
-            onMouseMove.attachListener((element, event) -> pointer(event.getPosition(), -1, false, 0f), false, true);
-            onMouseDown.attachListener((element, event) -> {
+            onMouseMove.connect(event -> pointer(event.getPosition(), -1, false, 0f));
+            onMouseDown.connect(event -> {
                 pointer(event.getPosition(), event.getButtonId(), true, 0f);
                 UIDocument shell = document();
                 if (shell == null) return;
@@ -92,14 +92,13 @@ final class PopupPortal extends UIElement {
                 ClientPortal window = appDocument.active();
                 if (window != null) shell.focus().requestPointerFocus(window);
                 shell.input().setPointerCapture(this);
-            }, false, true);
-            onMouseUp.attachListener((element, event) -> {
+            });
+            onMouseUp.connect(event -> {
                 pointer(event.getPosition(), event.getButtonId(), false, 0f);
                 UIDocument shell = document();
                 if (shell != null && shell.input().pointerCaptureTarget() == this) shell.input().releasePointerCapture();
-            }, false, true);
-            onMouseScroll.attachListener((element, event) -> pointer(event.getPosition(), -1, false, event.getScroll()),
-                    false, true);
+            });
+            onMouseScroll.connect(event -> pointer(event.getPosition(), -1, false, event.getScroll()));
         }
 
         @Override

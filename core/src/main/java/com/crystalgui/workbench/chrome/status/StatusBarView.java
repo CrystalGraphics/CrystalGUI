@@ -172,7 +172,7 @@ public class StatusBarView extends UIElement {
             String id = menuIds.get(item);
             if (id != null) model.setHidden(id, !model.isHidden(id));
         });
-        events.getGroup(MouseEvent.Down.class).attachListener((element, event) -> {
+        events.getGroup(MouseEvent.Down.class).connect(event -> {
             if (event.getButtonId() != CgMouseCodes.RIGHT_BUTTON) return;
             UIDocument window = document();
             if (window == null) return;
@@ -181,7 +181,7 @@ public class StatusBarView extends UIElement {
             var at = AnchoredPlacement.pointerToRoot(window,
                     event.getPosition().x(), event.getPosition().y());
             hideMenu.showAt(at.x(), at.y(), null);
-        }, false, true);
+        });
     }
 
     /** One checkable row per registered entry, hidden ones included — or there is no way back. */
@@ -347,7 +347,7 @@ public class StatusBarView extends UIElement {
                 label.setState(CLICKABLE_STATE, true);
                 if (!listening) {
                     listening = true;
-                    label.onMouseDown.attachListener((element, event) -> {
+                    label.onMouseDown.connect(event -> {
                         if (command == null) return;
                         event.stopPropagation();
                         // RUN FROM THE ELEMENT PRESSED, never contextless. `run(id)` builds an EMPTY data
@@ -360,8 +360,8 @@ public class StatusBarView extends UIElement {
                         // The element is what makes the walk work: a data context resolves by walking up
                         // the tree and then asking the window, and the workbench registers itself as a
                         // provider there.
-                        Commands.process().run(command, CommandContext.of(element));
-                    }, false, true);
+                        Commands.process().run(command, CommandContext.of(label));
+                    });
                 }
             } else {
                 label.setState(CLICKABLE_STATE, false);

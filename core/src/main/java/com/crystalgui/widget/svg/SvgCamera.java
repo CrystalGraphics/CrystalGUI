@@ -164,9 +164,9 @@ final class SvgCamera {
         players = on;
         if (!on || wired) return;
         wired = true;
-        svg.events.getGroup(MouseEvent.Scroll.class).attachListener((el, event) -> {
+        svg.events.getGroup(MouseEvent.Scroll.class).connect(event -> {
             if (players && wheel(event.getScroll(), svg.pointer())) event.stopPropagation();
-        }, false, true);
+        });
     }
 
     boolean players() {

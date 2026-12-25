@@ -240,9 +240,9 @@ public class FrameProfilerPanel extends UIElement implements WindowChrome {
         });
         model.onChanged.connect(this::render);
 
-        onKeyDown.attachListener((element, event) -> {
+        onKeyDown.connect(event -> {
             if (handleKey(event)) event.stopPropagation();
-        }, false, true);
+        });
 
         onConnected(() -> {
             model.refresh();

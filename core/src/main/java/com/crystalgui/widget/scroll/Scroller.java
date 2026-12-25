@@ -177,13 +177,13 @@ public class Scroller extends UIElement {
         // The track and the scroller's own body both mean "jump to here": one listener, on the host,
         // reached by a press on the track that nothing above consumed and by a press on the scroller
         // outside the track.
-        this.events.getGroup(MouseEvent.Down.class).attachListener((el, event) -> {
+        this.events.getGroup(MouseEvent.Down.class).connect(event -> {
             if (!isEnabled()) return;
             // Jump to where you clicked, centring the thumb there, rather than paging by a
             // screenful. Absolute rather than relative on purpose: setValue routes through the
             // container's normal (eased) path, so the thumb glides to the spot.
             setValue(valueForThumbCentredAt(event));
-        }, false, true);
+        });
     }
 
     private UIElement newPart(String partName) {
