@@ -32,7 +32,7 @@ public final class FinishPage extends UIElement {
         leave.onPressed.connect(() -> leave());
 
         append(box("shade"), title, box("stats", speed, drift, points), stamp, box("buttons", again, leave));
-        onMouseDown.attachListener((el, press) -> scene.finish(), false, true);
+        onMouseDown.connect(press -> scene.finish());
         play();
     }
 

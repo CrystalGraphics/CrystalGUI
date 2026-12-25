@@ -50,11 +50,11 @@ public final class ChestPage extends UIElement {
         left.clear();
         for (String name : LOOT) {
             UIElement item = box("item " + name);
-            item.onMouseDown.attachListener((el, press) -> {
+            item.onMouseDown.connect(press -> {
                 if (left.containsKey(name)) {
                     take(name);
                 }
-            }, false, true);
+            });
             left.put(name, item);
             chest.append(item);
         }

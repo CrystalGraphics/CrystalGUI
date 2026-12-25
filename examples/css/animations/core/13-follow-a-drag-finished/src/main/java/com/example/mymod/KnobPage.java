@@ -22,7 +22,7 @@ public final class KnobPage extends UIElement {
         DrivenTimeline.publish(this, "--volume", volume);
         volume.follow(0.3f);
 
-        knob.onMouseDown.attachListener((el, press) -> {
+        knob.onMouseDown.connect(press -> {
             float from = volume.at();
             Drag.start(knob, press.getPosition().x(), press.getPosition().y(), new Drag.Listener() {
                 @Override
@@ -30,6 +30,6 @@ public final class KnobPage extends UIElement {
                     volume.follow(Math.max(0, Math.min(1, from - down / 200)));
                 }
             }).measuredIn(this);
-        }, false, true);
+        });
     }
 }

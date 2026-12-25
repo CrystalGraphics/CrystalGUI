@@ -58,12 +58,12 @@ final class Pages {
         UIElement card = new UIElement();
         card.addClass("card");
         card.append(new UIText("Press me"));
-        card.onMouseDown.attachListener((el, press) -> {
+        card.onMouseDown.connect(press -> {
             Animation spin = card.animate(Arrays.asList(
                     Keyframe.at(0).set("transform", "rotate(0deg)"), Keyframe.at(1).set("transform", "rotate(360deg)")),
                     EffectTiming.of(800).easing("ease-out"));
             spin.onFinish.connect(done -> card.removeSelf());
-        }, false, true);
+        });
         return page(card);
     }
 

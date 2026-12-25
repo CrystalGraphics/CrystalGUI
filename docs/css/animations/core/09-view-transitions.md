@@ -462,10 +462,10 @@ public final class MusicPage extends UIElement {
                 cover.addClass("last");
             }
             UIElement tile = box("tile", cover, text("title", album.title), text("small", album.by + ", " + album.year));
-            tile.onMouseDown.attachListener((el, press) -> {
+            tile.onMouseDown.connect(press -> {
                 markLast(grid, cover, album);
                 document().startViewTransition(() -> showAlbum(album));
-            }, false, true);
+            });
             grid.append(tile);
         }
 

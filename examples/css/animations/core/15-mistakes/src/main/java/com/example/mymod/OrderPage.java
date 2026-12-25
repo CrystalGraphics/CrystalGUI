@@ -12,7 +12,7 @@ public final class OrderPage extends UIElement {
 
         UIElement bag = box("bag", box("row", new UIText("What's in the bag"), box("arrow")),
                 box("list", line("Two loaves of rye", "4.20"), line("Three cinnamon buns", "5.40")));
-        bag.onMouseDown.attachListener((el, press) -> bag.toggleClass("open", !bag.hasClass("open")), false, true);
+        bag.onMouseDown.connect(press -> bag.toggleClass("open", !bag.hasClass("open")));
 
         UIElement paid = box("paid", new UIText("Paid, thank you"));
         Button pay = new Button("Pay 9.60");

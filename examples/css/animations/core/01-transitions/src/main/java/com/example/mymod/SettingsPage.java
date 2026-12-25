@@ -13,11 +13,11 @@ public final class SettingsPage extends UIElement {
 
         // Night mode switches a class on the whole page as well as its own
         UIElement night = row("Night mode", true);
-        night.onMouseDown.attachListener((el, press) -> flip(this, "night"), false, true);
+        night.onMouseDown.connect(press -> flip(this, "night"));
 
         UIElement speakers = box("speakers");
         UIElement head = box("row", new UIText("Speakers"), box("arrow"));
-        head.onMouseDown.attachListener((el, press) -> flip(speakers, "open"), false, true);
+        head.onMouseDown.connect(press -> flip(speakers, "open"));
         speakers.append(head, box("drawer", detail("Volume", "70%"), detail("Output", "Headphones")));
 
         append(sky, night, row("Game sounds", true), row("Friends can join", false), speakers);
@@ -28,7 +28,7 @@ public final class SettingsPage extends UIElement {
         UIElement toggle = box("toggle", box("knob"));
         toggle.toggleClass("on", on);
         UIElement row = box("row", new UIText(name), toggle);
-        row.onMouseDown.attachListener((el, press) -> flip(toggle, "on"), false, true);
+        row.onMouseDown.connect(press -> flip(toggle, "on"));
         return row;
     }
 

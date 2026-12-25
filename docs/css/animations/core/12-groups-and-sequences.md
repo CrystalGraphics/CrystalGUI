@@ -234,13 +234,13 @@ In a sequence, `delay(-350)` means *start 350 milliseconds before it's your turn
 The first time, it's lovely. The tenth time, they want to race. So a press anywhere should bring them to the end. What would you have to do, with five movements? Here, there's only one:
 
 ```java
-        onMouseDown.attachListener((el, press) -> scene.finish(), false, true);
+        onMouseDown.connect(press -> scene.finish());
 ```
 
 That goes at the end of the constructor. **`finish()`** moves an animation to its end. This animation is the whole scene.
 
-- **`onMouseDown`** hears a press on the page. `el` is the element that heard it, and `press` is the press itself. You don't need either of them here, but they have to be there.
-- **`false, true`** say when to listen. A press on something *inside* the page is passed on from there to everything round it, and `true` hears it as it comes by. So a press on a number counts, too. `false` is the other direction, and you'll seldom want it.
+- **`onMouseDown.connect(…)`** runs your code when the page is pressed, or anything inside it. So a press on a number counts, too.
+- **`press`** is the press itself, such as where it was. You don't need it here, but the name has to be there.
 
 **You should see:** press while it's playing, and everything's in its place at once. No number is half counted.
 
@@ -382,7 +382,7 @@ public final class FinishPage extends UIElement {
         leave.onPressed.connect(() -> leave());
 
         append(box("shade"), title, box("stats", speed, drift, points), stamp, box("buttons", again, leave));
-        onMouseDown.attachListener((el, press) -> scene.finish(), false, true);
+        onMouseDown.connect(press -> scene.finish());
         play();
     }
 
