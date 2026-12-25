@@ -1,0 +1,293 @@
+# The pictures in docs/css/animations/guides/02-loading.md, in order.
+#   python tools/studio/studio.py take css/animations/guides/02-loading
+
+page = "docs/css/animations/guides/02-loading.md"
+images = "images/css/animations/guides/02-loading"
+examples = ["css/animations/guides/02-loading-finished"]
+
+[defaults]
+app = "mymod:send"
+sheet = "mymod:send"
+css_file = "examples/css/animations/guides/02-loading-finished/src/main/resources/assets/mymod/ui/styles/send.css"
+window = [20, 20, 440, 500]
+crop = "window"
+lossy = 88
+
+[[picture]]
+name = "opening"
+moving = true
+opening = true
+clip = { seconds = 12.4, fps = 30, start = [["point", "window", 330, 200]], later = [[5.6, ["glide", "window", 220, 438, 0.5]], [6.4, ["click", "window", 220, 438]], [6.8, ["glide", "window", 380, 300, 0.6]]] }
+
+[[picture]]
+name = "kinds"
+app = ""
+allows = "reaches past its window's content"
+window = [20, 20, 740, 440]
+crop = ".board"
+cursor = false
+stage = { class = "board looking opening sending", children = [{ class = "row", children = [{ kind = "text", class = "know", text = "Nothing yet" }, { class = "show", children = [{ class = "logo", children = [{ class = "fold" }, { class = "fold" }, { class = "fold" }, { class = "fold" }] }] }] }, { class = "row", children = [{ kind = "text", class = "know", text = "It's coming" }, { class = "show", children = [{ class = "track", children = [{ class = "runner" }] }] }] }, { class = "row", children = [{ kind = "text", class = "know", text = "What it'll look like" }, { class = "show", children = [{ class = "ghosts", children = [{ class = "ghost", children = [{ class = "grey ghost-picture" }, { class = "about", children = [{ class = "grey ghost-name" }, { class = "grey ghost-size" }] }] }, { class = "light" }] }] }] }, { class = "row", children = [{ kind = "text", class = "know", text = "How much is left" }, { class = "show", children = [{ class = "progress", children = [{ class = "sent", children = [{ class = "stripes" }] }] }] }] }] }
+rules = '''
+.board { width: 700px; height: 360px; background: #f4f2ed; }
+.board text { color: #22211f; font-size: 17px; }
+.row { height: 90px; flex-direction: row; align-items: center; padding: 0 28px; }
+.know { width: 230px; }
+.show { width: 384px; }
+.board .logo { width: 56px; height: 56px; }
+.board .fold { width: 26px; height: 26px; }
+.board .ghosts, .board .track, .board .progress { display: flex; margin: 0; }
+.board .sent { animation: fill-up 5.6s linear infinite; }
+@keyframes fill-up { from { clip-path: inset(0 100% 0 0 round 6px); } 80%, 100% { clip-path: inset(0 0 0 0 round 6px); } }
+'''
+moving = true
+clip = { seconds = 5.6, fps = 30 }
+
+[[picture]]
+name = "fold"
+app = ""
+allows = "reaches past its window's content"
+window = [20, 20, 420, 260]
+crop = ".board"
+cursor = false
+stage = { class = "board looking opening sending", children = [{ class = "logo", children = [{ class = "fold" }, { class = "fold" }, { class = "fold" }, { class = "fold" }] }] }
+rules = '''
+.board { width: 140px; height: 130px; background: #f4f2ed; }
+.board text { color: #22211f; font-size: 17px; }
+.board { align-items: center; justify-content: center; }
+'''
+columns = 5
+panel = [{ label = "0s", rules = ".fold:nth-child(1) { animation-play-state: paused; animation-delay: -0s; } .fold:nth-child(2) { animation-play-state: paused; animation-delay: 0.15s; } .fold:nth-child(3) { animation-play-state: paused; animation-delay: 0.3s; } .fold:nth-child(4) { animation-play-state: paused; animation-delay: 0.45s; }" }, { label = "0.25s", rules = ".fold:nth-child(1) { animation-play-state: paused; animation-delay: -0.25s; } .fold:nth-child(2) { animation-play-state: paused; animation-delay: -0.1s; } .fold:nth-child(3) { animation-play-state: paused; animation-delay: 0.05s; } .fold:nth-child(4) { animation-play-state: paused; animation-delay: 0.2s; }" }, { label = "0.45s", rules = ".fold:nth-child(1) { animation-play-state: paused; animation-delay: -0.45s; } .fold:nth-child(2) { animation-play-state: paused; animation-delay: -0.3s; } .fold:nth-child(3) { animation-play-state: paused; animation-delay: -0.15s; } .fold:nth-child(4) { animation-play-state: paused; animation-delay: 0s; }" }, { label = "0.7s", rules = ".fold:nth-child(1) { animation-play-state: paused; animation-delay: -0.7s; } .fold:nth-child(2) { animation-play-state: paused; animation-delay: -0.55s; } .fold:nth-child(3) { animation-play-state: paused; animation-delay: -0.4s; } .fold:nth-child(4) { animation-play-state: paused; animation-delay: -0.25s; }" }, { label = "1.3s", rules = ".fold:nth-child(1) { animation-play-state: paused; animation-delay: -1.3s; } .fold:nth-child(2) { animation-play-state: paused; animation-delay: -1.15s; } .fold:nth-child(3) { animation-play-state: paused; animation-delay: -1s; } .fold:nth-child(4) { animation-play-state: paused; animation-delay: -0.85s; }" }]
+
+[[picture]]
+name = "run"
+app = ""
+allows = "reaches past its window's content"
+window = [20, 20, 424, 106]
+crop = ".board"
+cursor = false
+stage = { class = "board looking opening sending", children = [{ class = "track", children = [{ class = "runner" }] }] }
+rules = '''
+.board { width: 384px; height: 26px; background: #f4f2ed; }
+.board text { color: #22211f; font-size: 17px; }
+.board .track { display: flex; margin-top: 10px; }
+'''
+columns = 1
+label_size = 9
+panel = [{ label = "0.15s", rules = ".runner { animation-play-state: paused; animation-delay: -0.15s; }" }, { label = "0.45s", rules = ".runner { animation-play-state: paused; animation-delay: -0.45s; }" }, { label = "0.75s", rules = ".runner { animation-play-state: paused; animation-delay: -0.75s; }" }, { label = "1.05s", rules = ".runner { animation-play-state: paused; animation-delay: -1.05s; }" }, { label = "1.35s", rules = ".runner { animation-play-state: paused; animation-delay: -1.35s; }" }]
+
+[[picture]]
+name = "shimmer"
+app = ""
+allows = "reaches past its window's content"
+window = [20, 20, 800, 370]
+crop = ".board"
+cursor = false
+stage = { class = "board looking opening sending", children = [{ class = "half", children = [{ kind = "text", class = "", text = "a light for each" }, { class = "ghosts", children = [{ class = "ghost", children = [{ class = "grey own ghost-picture" }, { class = "about", children = [{ class = "grey own ghost-name" }, { class = "grey own ghost-size" }] }] }, { class = "ghost", children = [{ class = "grey own ghost-picture" }, { class = "about", children = [{ class = "grey own ghost-name" }, { class = "grey own ghost-size" }] }] }, { class = "ghost", children = [{ class = "grey own ghost-picture" }, { class = "about", children = [{ class = "grey own ghost-name" }, { class = "grey own ghost-size" }] }] }] }] }, { class = "half", children = [{ kind = "text", class = "", text = "one light for all" }, { class = "ghosts", children = [{ class = "ghost", children = [{ class = "grey ghost-picture" }, { class = "about", children = [{ class = "grey ghost-name" }, { class = "grey ghost-size" }] }] }, { class = "ghost", children = [{ class = "grey ghost-picture" }, { class = "about", children = [{ class = "grey ghost-name" }, { class = "grey ghost-size" }] }] }, { class = "ghost", children = [{ class = "grey ghost-picture" }, { class = "about", children = [{ class = "grey ghost-name" }, { class = "grey ghost-size" }] }] }, { class = "light" }] }] }] }
+rules = '''
+.board { width: 760px; height: 290px; background: #f4f2ed; }
+.board text { color: #22211f; font-size: 17px; }
+.board { flex-direction: row; }
+.half { width: 380px; padding: 20px 28px; }
+.half .ghosts { display: flex; width: 320px; }
+.own { overflow: hidden; }
+.own::before { content: ""; position: absolute; left: 0; top: 0; width: 60%; height: 100%; background: linear-gradient(100deg, #f4f2ed00 20%, #f4f2ed 50%, #f4f2ed00 80%); animation: cross 1s linear infinite; }
+.ghost:nth-child(2) .own::before { animation-delay: -0.35s; }
+.ghost:nth-child(3) .own::before { animation-delay: -0.7s; }
+.ghost-name.own::before { animation-duration: 1.2s; }
+.ghost-size.own::before { animation-duration: 0.8s; }
+'''
+moving = true
+clip = { seconds = 4.2, fps = 30 }
+
+[[picture]]
+name = "glide"
+app = ""
+allows = "reaches past its window's content"
+window = [20, 20, 800, 330]
+crop = ".board"
+cursor = false
+stage = { class = "board looking opening sending", children = [{ class = "lane jumps", children = [{ kind = "text", class = "", text = "jumps" }, { class = "progress", children = [{ class = "sent", children = [{ class = "stripes" }] }] }] }, { class = "lane forth", children = [{ kind = "text", class = "", text = "glides, stripes forwards" }, { class = "progress", children = [{ class = "sent", children = [{ class = "stripes" }] }] }] }, { class = "lane back", children = [{ kind = "text", class = "", text = "glides, stripes backwards" }, { class = "progress", children = [{ class = "sent", children = [{ class = "stripes" }] }] }] }] }
+rules = '''
+.board { width: 760px; height: 250px; background: #f4f2ed; }
+.board text { color: #22211f; font-size: 17px; }
+.board { padding: 14px 28px; }
+.lane { height: 74px; }
+.lane .progress { display: flex; margin-top: 8px; width: 700px; height: 16px; }
+.lane .sent { animation: numbers 4.5s linear infinite; }
+.jumps .sent { animation-timing-function: step-end; }
+.jumps .stripes { animation: none; background: none; }
+.forth .stripes { animation-direction: reverse; }
+@keyframes numbers { 0% { clip-path: inset(0 100% 0 0 round 6px); } 11.11% { clip-path: inset(0 83% 0 0 round 6px); } 22.22% { clip-path: inset(0 66% 0 0 round 6px); } 33.33% { clip-path: inset(0 49% 0 0 round 6px); } 44.44% { clip-path: inset(0 32% 0 0 round 6px); } 55.56% { clip-path: inset(0 15% 0 0 round 6px); } 66.67% { clip-path: inset(0 0% 0 0 round 6px); } 100% { clip-path: inset(0 0 0 0 round 6px); } }
+'''
+moving = true
+clip = { seconds = 4.5, fps = 30 }
+
+[[picture]]
+name = "button"
+crop = ".send"
+around = 12
+moving = true
+do = [["wait", 5.8]]
+clip = { seconds = 6.4, fps = 30, start = [["point", "window", 260, 440]], later = [[0.5, ["click", "window", 260, 440]], [0.7, ["glide", "window", 330, 300, 0.4]]] }
+
+[[picture]]
+name = "more"
+app = ""
+allows = "reaches past its window's content"
+window = [20, 20, 700, 200]
+crop = ".board"
+cursor = false
+scale = 2.6
+moving = true
+stage = { class = "board", children = [{ class = "cell", children = [{ class = "cup", children = [{ class = "coffee" }] }] }, { class = "cell", children = [{ class = "map", children = [{ class = "square" }, { class = "square" }, { class = "square" }, { class = "square" }, { class = "square" }, { class = "square" }, { class = "square" }, { class = "square" }, { class = "square" }] }] }, { class = "cell", children = [{ class = "sky", children = [{ class = "plane" }] }] }, { class = "cell", children = [{ class = "printer", children = [{ class = "slot" }, { class = "tray", children = [{ class = "sheet" }] }] }] }, { class = "cell", children = [{ class = "hourglass" }] }, { class = "cell", children = [{ class = "clock", children = [{ class = "hand" }] }] }] }
+css = '''
+.board { width: 660px; height: 120px; flex-direction: row; background: #f4f2ed; }
+.cell { width: 110px; height: 120px; align-items: center; justify-content: center; }
+.cup {
+    width: 50px;
+    height: 46px;
+    border: 3px solid #22211f;
+    border-top: 0;
+    border-radius: 0 0 14px 14px;
+    overflow: hidden;
+}
+
+.coffee {
+    width: 100%;
+    height: 100%;
+    background: #8a5a38;
+    animation: pour 2.4s ease-in-out infinite;
+}
+
+@keyframes pour {
+    from {
+        clip-path: inset(100% 0 0 0);
+    }
+
+    70%, 100% {
+        clip-path: inset(15% 0 0 0);
+    }
+}
+
+.map {
+    width: 60px;
+    height: 60px;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 3px;
+}
+
+.square {
+    width: 18px;
+    height: 18px;
+    background: #1f9d61;
+    animation: arrive 2s ease-out infinite both;
+    animation-delay: calc(sibling-index() * 0.08s);
+}
+
+@keyframes arrive {
+    from {
+        opacity: 0;
+        scale: 0.4;
+    }
+
+    20%, 80% {
+        opacity: 1;
+        scale: 1;
+    }
+
+    to {
+        opacity: 0;
+    }
+}
+
+.sky {
+    width: 70px;
+    height: 70px;
+}
+
+.plane {
+    width: 20px;
+    height: 16px;
+    background: #2f5bea;
+    clip-path: polygon(0 0, 100% 50%, 0 100%, 25% 50%);
+    offset-path: circle(26px at 35px 35px);
+    animation: fly 1.8s linear infinite;
+}
+
+@keyframes fly {
+    to {
+        offset-distance: 100%;
+    }
+}
+
+.printer {
+    align-items: center;
+}
+
+.slot {
+    width: 66px;
+    height: 12px;
+    border-radius: 3px;
+    background: #22211f;
+}
+
+.tray {
+    width: 44px;
+    height: 50px;
+    overflow: hidden;
+}
+
+.sheet {
+    width: 44px;
+    height: 48px;
+    background: repeating-linear-gradient(#ffffff 0 7px, #c9c4b8 7px 9px);
+    animation: print 2s steps(5) infinite;
+}
+
+@keyframes print {
+    from {
+        translate: 0 -100%;
+    }
+}
+
+.hourglass {
+    width: 36px;
+    height: 52px;
+    background: #d08a2a;
+    clip-path: polygon(0 0, 100% 0, 50% 50%, 100% 100%, 0 100%, 50% 50%);
+    animation: over 1.8s ease-in-out infinite;
+}
+
+@keyframes over {
+    40%, 100% {
+        rotate: 180deg;
+    }
+}
+
+.clock {
+    width: 54px;
+    height: 54px;
+    border: 3px solid #22211f;
+    border-radius: 50%;
+}
+
+.hand {
+    position: absolute;
+    left: 22px;
+    top: 6px;
+    width: 4px;
+    height: 20px;
+    border-radius: 2px;
+    background: #d8503f;
+    transform-origin: center bottom;
+    animation: tell 1.6s linear infinite;
+}
+
+@keyframes tell {
+    to {
+        rotate: 360deg;
+    }
+}
+'''
+clip = { seconds = 7.2, fps = 30 }
