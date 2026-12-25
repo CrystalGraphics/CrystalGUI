@@ -7,6 +7,7 @@ import static com.crystalgui.ui.service.ServiceFixtures.press;
 import static org.junit.Assert.assertEquals;
 
 import com.crystalgui.core.data.ReadOnlyVec2f;
+import com.crystalgui.core.signal.Connection;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.event.MouseEvent;
@@ -56,6 +57,27 @@ public class StopPropagationTest {
         press(document, 50, 50);
         assertEquals("the second listener on the same node still runs; the ancestor does not",
                 List.of("widget-own", "attached-later"), log);
+    }
+
+    @Test
+    public void connectHearsTheElementAndWhatIsInsideItOnceEach() {
+        UIDocument document = new UIDocument();
+        UIElement parent = at("parent", 0, 0, 200, 200);
+        UIElement child = at("child", 10, 10, 100, 100);
+        parent.append(child);
+        document.append(parent);
+        frame(document);
+        List<UIElement> pressed = new ArrayList<>();
+        Connection listening = parent.onMouseDown.connect(press -> pressed.add((UIElement) press.getTarget()));
+
+        press(document, 50, 50);
+        press(document, 150, 150);
+        assertEquals(List.of(child, parent), pressed);
+
+        listening.disconnect();
+        press(document, 50, 50);
+        press(document, 150, 150);
+        assertEquals("disconnected from both phases", List.of(child, parent), pressed);
     }
 
     @Test

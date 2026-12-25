@@ -147,6 +147,8 @@ assigned before dispatch, so `preventDefault()` cannot do this. Hand focus back 
 
 ### Listeners, hooks, tags
 
+- **`onMouseDown.connect(press -> …)`** hears an event on the element and on anything inside it. Reach for it first: it
+  answers a `Connection`.
 - **`attachListener(l, capture, bubble)` always subscribes the target phase**; the booleans are additive.
 - **Per-frame work is a `FrameScheduler` hook owned by the node** (`document.scheduler()`), stopping when it leaves the
   tree (`Scroller`'s press-and-hold, `ScrollerView`, `TextField`'s caret blink).
