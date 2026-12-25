@@ -126,7 +126,7 @@ you can open them in any order. You only need the [Introduction](introduction/01
 <td width="50%" valign="top"><b><a href="guides/04-icons-that-change.md">4. Icons that change</a></b><br>A menu, an eye, a speaker, a battery and a sun, each with several states.<br><br><a href="guides/04-icons-that-change.md"><img src="../../images/svg/guides/04-icons-that-change/states.webp" alt="The five icons in all of their states"></a></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><b><a href="guides/05-animated-icons.md">5. Animated icons</a></b><br>A live dot, music bars, a bell, copy and download.<br><br><a href="guides/05-animated-icons.md"><img src="../../images/svg/guides/05-animated-icons/download.webp" alt="The five stages of a download icon"></a></td>
+<td width="50%" valign="top"><b><a href="guides/05-animated-icons.md">5. Animated icons</a></b><br>A live dot, music bars, a bell, copy and download.<br><br><a href="guides/05-animated-icons.md"><img src="../../images/svg/guides/05-animated-icons/download.webp" alt="The five stages of a download icon"></a><br><br><a href="guides/05-animated-icons.md"><img src="../../images/svg/guides/05-animated-icons/used.webp" alt="A clip of a small radio app where all five move: the dot pulses, the bars bounce, copy turns into a tick, a song downloads, and the bell rings"></a></td>
 <td></td>
 </tr>
 </table>
