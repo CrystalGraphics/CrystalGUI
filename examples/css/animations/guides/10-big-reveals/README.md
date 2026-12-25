@@ -1,6 +1,6 @@
-# Summer Fair: the mod for Big reveals
+# The Bay Calls: the mod for Big reveals
 
-A prize stand where everything can be won, and nothing's exciting. This is the mod you start from in [Big reveals](../../../../../docs/css/animations/guides/10-big-reveals.md).
+Calls into the sky over a frozen bay, and nothing moves yet. This is the mod you start from in [Big reveals](../../../../../docs/css/animations/guides/10-big-reveals.md).
 The one with all five animations is [here](../10-big-reveals-finished/).
 
 ## Before you run it

@@ -1,4 +1,4 @@
-# Summer Fair: the finished mod for Big reveals
+# The Bay Calls: the finished mod for Big reveals
 
 The mod for [Big reveals](../../../../../docs/css/animations/guides/10-big-reveals.md), with all five animations done. To make them yourself, start
 from [the guide's mod](../10-big-reveals/).

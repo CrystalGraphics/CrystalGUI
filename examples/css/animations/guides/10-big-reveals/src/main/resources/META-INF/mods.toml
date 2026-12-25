@@ -5,7 +5,7 @@ license = "All Rights Reserved"
 [[mods]]
 modId = "mymod"
 version = "1.0.0"
-displayName = "Summer Fair"
+displayName = "The Bay Calls"
 
 [[dependencies.mymod]]
 modId = "crystalgui"

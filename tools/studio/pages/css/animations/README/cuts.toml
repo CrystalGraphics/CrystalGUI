@@ -169,8 +169,8 @@ seconds = 2.8
 crop = [0, 0.06, 1, 0.9375]
 
 [[cut]]
-of = "images/css/animations/guides/10-big-reveals/opening.webp"
+of = "images/css/animations/guides/10-big-reveals/film.webp"
 name = "guide-10-big-reveals"
-start = 11.9
-seconds = 3.0
-crop = [0, 0.06, 1, 0.88]
+start = 17.0
+seconds = 4.0
+crop = [0, 0, 1, 1]
