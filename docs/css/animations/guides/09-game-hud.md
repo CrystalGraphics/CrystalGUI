@@ -724,4 +724,4 @@ box("quest", box("tick-box", box("fill")), box("aim", text("aim-words", "Light t
 
 ## Next
 
-[Guide 10: Big reveals](10-big-reveals.md) is the last one, and the loudest: turning light, a wheel, a pack that tears, and confetti.
+[Guide 10: Big reveals](10-big-reveals.md) is the last one, and the loudest: a comet that gives a secret away, a shadow that turns into somebody, and ten cards that catch fire.

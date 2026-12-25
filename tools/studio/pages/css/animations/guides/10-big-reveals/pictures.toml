@@ -1,26 +1,27 @@
-# The pictures in docs/css/animations/guides/10-big-reveals.md, in order.
-#   python tools/studio/studio.py take css/animations/guides/10-big-reveals
+# The pictures in docs/css/animations/guides/10-big-reveals.md, in order. The summer fair's are in 10-big-reveals-fair.
+#   python tools/studio/studio.py take css/animations/guides/10-big-reveals css/animations/guides/10-big-reveals-fair
 
 page = "docs/css/animations/guides/10-big-reveals.md"
 images = "images/css/animations/guides/10-big-reveals"
 examples = ["css/animations/guides/10-big-reveals-finished"]
 
 [defaults]
-app = "mymod:fair"
-sheet = "mymod:fair"
-css_file = "examples/css/animations/guides/10-big-reveals-finished/src/main/resources/assets/mymod/ui/styles/fair.css"
-window = [20, 20, 760, 540]
-crop = "window"
-lossy = 86
+app = "mymod:calls"
+sheet = "mymod:calls"
+css_file = ["examples/css/animations/guides/10-big-reveals-finished/src/main/resources/assets/mymod/ui/styles/bay.css", "examples/css/animations/guides/10-big-reveals-finished/src/main/resources/assets/mymod/ui/styles/calls.css"]
+window = [20, 20, 1200, 712]
+crop = ".page"
+lossy = 84
 
 [[picture]]
-name = "opening"
+name = "film"
+scale = 1.25
+lossy = 66
 moving = true
-clip = { seconds = 16.4, fps = 30, start = [["point", ".page", 300, 470]], later = [
-    [0.2, ["glide", ".page", 210, 413, 0.4]], [0.7, ["click", ".page", 210, 413]], [1.2, ["glide", ".page", 340, 440, 0.4]],
-    [6.2, ["glide", ".page", 484, 170, 0.5]], [6.8, ["press", ".page", 484, 170]], [6.9, ["glide", ".page", 630, 172, 1.1]], [8.1, ["release"]],
-    [9.0, ["glide", ".page", 435, 262, 0.4]], [9.5, ["click", ".page", 435, 262]], [10.0, ["glide", ".page", 558, 262, 0.3]], [10.4, ["click", ".page", 558, 262]],
-    [10.9, ["glide", ".page", 681, 262, 0.3]], [11.7, ["click", ".page", 681, 262]], [12.2, ["glide", ".page", 700, 400, 0.4]],
+clip = { seconds = 26.5, fps = 30, start = [["point", ".page", 640, 330]], later = [
+    [0.3, ["glide", ".page", 1010, 560, 1.0]], [1.5, ["glide", ".page", 1050, 620, 0.35]], [2.0, ["click", ".page", 1050, 620]], [2.5, ["glide", ".page", 860, 560, 0.6]],
+    [10.6, ["click", ".page", 860, 560]], [12.6, ["click", ".page", 860, 560]], [15.4, ["glide", ".page", 1106, 46, 0.4]], [16.0, ["click", ".page", 1106, 46]],
+    [16.4, ["glide", ".page", 940, 520, 0.7]], [21.0, ["glide", ".page", 1106, 46, 0.5]], [21.7, ["click", ".page", 1106, 46]], [22.2, ["glide", ".page", 1040, 632, 0.6]],
 ] }
 
 [[picture]]
@@ -31,362 +32,179 @@ css = ".board { width: 880px; height: 290px; }"
 cursor = false
 window = [20, 20, 920, 370]
 crop = ".board"
-stage = { children = [{ svg = '''<svg class="board" viewBox="0 0 880 290"><rect width="880" height="290" fill="#fbe0a4"/><rect x="40" y="24" width="330" height="196" fill="#2aa19826"/><text x="205.0" y="248" font-size="19" font-weight="bold" fill="#3a2b28" text-anchor="middle">wait</text><text x="205.0" y="272" font-size="14.5" fill="#3a2b28" text-anchor="middle" opacity="0.85">the wheel turns</text><rect x="370" y="24" width="170" height="196" fill="#ffb30040"/><text x="455.0" y="248" font-size="19" font-weight="bold" fill="#3a2b28" text-anchor="middle">hint</text><text x="455.0" y="272" font-size="14.5" fill="#3a2b28" text-anchor="middle" opacity="0.85">gold in the gap</text><rect x="540" y="24" width="120" height="196" fill="#f25f4c4d"/><text x="600.0" y="248" font-size="19" font-weight="bold" fill="#3a2b28" text-anchor="middle">burst</text><text x="600.0" y="272" font-size="14.5" fill="#3a2b28" text-anchor="middle" opacity="0.85">the crab, and confetti</text><rect x="660" y="24" width="180" height="196" fill="#4a7fd426"/><text x="750.0" y="248" font-size="19" font-weight="bold" fill="#3a2b28" text-anchor="middle">rest</text><text x="750.0" y="272" font-size="14.5" fill="#3a2b28" text-anchor="middle" opacity="0.85">the light goes on</text><path d="M40 206 C160 200 280 180 370 160 C430 146 490 130 536 108 C556 90 566 40 590 38 C626 36 650 92 700 122 C750 150 800 160 840 164" fill="none" stroke="#c9433a" stroke-width="5" stroke-linecap="round"/><path d="M40 220 H846" stroke="#3a2b28" stroke-width="2"/><text x="52" y="46" font-size="15" fill="#3a2b28" opacity="0.8">how exciting it is</text></svg>''' }] }
+stage = { children = [{ svg = '''<svg class="board" viewBox="0 0 880 290"><rect width="880" height="290" fill="#151d56"/><rect x="40" y="24" width="330" height="196" fill="#62b6ff2e"/><text x="205.0" y="248" font-size="19" font-weight="bold" fill="#ffffff" text-anchor="middle">wait</text><text x="205.0" y="272" font-size="14.5" fill="#ffffff" text-anchor="middle" opacity="0.85">a comet falls</text><rect x="370" y="24" width="170" height="196" fill="#ffc4484d"/><text x="455.0" y="248" font-size="19" font-weight="bold" fill="#ffffff" text-anchor="middle">hint</text><text x="455.0" y="272" font-size="14.5" fill="#ffffff" text-anchor="middle" opacity="0.85">it turns gold</text><rect x="540" y="24" width="120" height="196" fill="#ff7a3c66"/><text x="600.0" y="248" font-size="19" font-weight="bold" fill="#ffffff" text-anchor="middle">burst</text><text x="600.0" y="272" font-size="14.5" fill="#ffffff" text-anchor="middle" opacity="0.85">it lights up</text><rect x="660" y="24" width="180" height="196" fill="#b06cff33"/><text x="750.0" y="248" font-size="19" font-weight="bold" fill="#ffffff" text-anchor="middle">rest</text><text x="750.0" y="272" font-size="14.5" fill="#ffffff" text-anchor="middle" opacity="0.85">his name and his stars</text><path d="M40 206 C160 200 280 180 370 160 C430 146 490 130 536 108 C556 90 566 40 590 38 C626 36 650 92 700 122 C750 150 800 160 840 164" fill="none" stroke="#ffd66e" stroke-width="5" stroke-linecap="round"/><path d="M40 220 H846" stroke="#ffffff" stroke-width="2"/><text x="52" y="46" font-size="15" fill="#ffffff" opacity="0.8">how exciting it is</text></svg>''' }] }
 
 [[picture]]
-name = "rays"
+name = "dials"
 app = ""
 allows = "reaches past its window's content"
-window = [20, 20, 420, 380]
+window = [20, 20, 640, 418]
 crop = ".board"
 cursor = false
-scale = 1.8
-stage = { class = "page board", children = [{ class = "sticker crab rare shown", children = [{ class = "rays one" }, { class = "rays two" }, { class = "turner", children = [{ class = "side back" }, { class = "side front" }] }] }] }
+scale = 1.5
+stage = { class = "page board", children = [{ class = "mini", children = [{ class = "sky" }, { class = "world", children = [{ class = "bank left", children = [{ class = "lit" }] }, { class = "bank right", children = [{ class = "lit" }] }] }, { class = "comet" }] }] }
 rules = '''
-.board.page { width: 330px; height: 300px; background: #e9b765; }
-.page.board { align-items: center; justify-content: center; overflow: hidden; }
-.board .crab { z-index: 0; }
-.board .rays { animation-play-state: paused; }
+.board.page { width: 600px; height: 338px; }
+.mini { position: absolute; left: 0; top: 0; width: 1200px; height: 676px; overflow: hidden; transform-origin: 0 0; }
+.mini { scale: 0.5; } .board .comet { display: flex; } .board { --age: 1.3; --tilt: 0.1; --lit: 0.4; }
+'''
+moving = true
+columns = 3
+label_size = 13
+panel = [{ label = "_Gold 0", rules = ".board { --gold: 0; }" }, { label = "_Gold 0.5", rules = ".board { --gold: 0.5; }" }, { label = "_Gold 1", rules = ".board { --gold: 1; }" }, { label = "_Gold 1 and _Ring 0.5", rules = ".board { --gold: 1; --ring: 0.5; }" }, { label = "_Gold 1, _Ring 1 and _Flare 1.6", rules = ".board { --gold: 1; --ring: 1; --flare: 1.6; }" }, { label = "and _Burst 0.4", rules = ".board { --gold: 1; --ring: 1; --flare: 1.6; --burst: 0.4; }" }]
+
+[[picture]]
+name = "comets"
+app = ""
+allows = "reaches past its window's content"
+window = [20, 20, 1252, 306]
+crop = ".board"
+cursor = false
+scale = 1.5
+stage = { class = "page board", children = [{ class = "mini one calling best3", children = [{ class = "sky" }, { class = "world", children = [{ class = "bank left", children = [{ class = "lit" }] }, { class = "bank right", children = [{ class = "lit" }] }] }, { class = "comet" }] }, { class = "mini two calling best4", children = [{ class = "sky" }, { class = "world", children = [{ class = "bank left", children = [{ class = "lit" }] }, { class = "bank right", children = [{ class = "lit" }] }] }, { class = "comet" }] }, { class = "mini three calling best5", children = [{ class = "sky" }, { class = "world", children = [{ class = "bank left", children = [{ class = "lit" }] }, { class = "bank right", children = [{ class = "lit" }] }] }, { class = "comet" }] }] }
+rules = '''
+.board.page { width: 1212px; height: 226px; }
+.mini { position: absolute; left: 0; top: 0; width: 1200px; height: 676px; overflow: hidden; transform-origin: 0 0; }
+.mini { scale: 0.3334; }
+.mini.two { left: 406px; } .mini.three { left: 812px; } .board.page { background: #0d1238; }
+.mini.calling { animation-delay: 0s; animation-iteration-count: infinite; }
+.mini .comet { animation: whip-loop 2.3s infinite; }
+@keyframes whip-loop { 0% { scale: 7; translate: 260px 420px; animation-timing-function: cubic-bezier(0.12, 0.75, 0.2, 1); } 24%, 100% { scale: 1; translate: 0 0; } }
+'''
+moving = true
+clip = { seconds = 2.3, fps = 30 }
+
+[[picture]]
+name = "ten"
+app = ""
+allows = "reaches past its window's content"
+window = [20, 20, 640, 418]
+crop = ".board"
+cursor = false
+scale = 1.5
+stage = { class = "page board", children = [{ class = "mini", children = [{ class = "fall", children = [{ class = "run behind", children = [{ class = "lit" }] }, { class = "shock" }, { class = "run", children = [{ class = "lit" }] }, { class = "blaze" }] }, { class = "plunge", children = [{ class = "floor" }] }] }] }
+rules = '''
+.board.page { width: 600px; height: 338px; }
+.mini { position: absolute; left: 0; top: 0; width: 1200px; height: 676px; overflow: hidden; transform-origin: 0 0; }
+.mini { scale: 0.5; }
+'''
+moving = true
+columns = 3
+label_size = 13
+panel = [{ label = "the flash is nearly gone", rules = ".board .fall { display: flex; } .board { --split: 0.1; --white: 0.45; }" }, { label = "0.4s", rules = ".board .fall { display: flex; } .board { --split: 0.38; --white: 0.04; }" }, { label = "1.4s", rules = ".board .fall { display: flex; } .board { --split: 1.05; --white: 0; }" }, { label = "2.3s", rules = ".board .plunge { display: flex; } .board { --dive: 0.55; } .board .floor { translate: 0 20px; }" }, { label = "3.2s", rules = ".board .plunge { display: flex; } .board { --dive: 1.45; } .board .floor { translate: 0 150px; }" }, { label = "3.7s", rules = ".board .plunge { display: flex; } .board { --dive: 1.86; } .board .floor { translate: 0 210px; }" }]
+
+[[picture]]
+name = "shadow"
+app = ""
+allows = "reaches past its window's content"
+window = [20, 20, 800, 508]
+crop = ".board"
+cursor = false
+scale = 1.5
+stage = { class = "page board", children = [{ class = "mini stage tier4 go", children = [{ class = "backdrop" }, { class = "figure wolf" }, { class = "spikes" }] }] }
+rules = '''
+.board.page { width: 760px; height: 428px; }
+.mini { position: absolute; left: 0; top: 0; width: 1200px; height: 676px; overflow: hidden; transform-origin: 0 0; }
+.mini { scale: 0.6334; } .board .stage { display: flex; } .board .backdrop { animation: none; } .board .spikes { display: none; }
+@keyframes g4 { 0.0% { scale: 3.4; opacity: 1; filter: brightness(0); animation-timing-function: cubic-bezier(0.05, 0.75, 0.25, 1); } 8.333% { scale: 1; opacity: 1; filter: brightness(0); animation-timing-function: linear; } 40.0% { scale: 1.0123; filter: brightness(0); animation-timing-function: linear; } 40.278% { scale: 1.1; animation-timing-function: cubic-bezier(0.1, 0.8, 0.2, 1); } 42.5% { filter: brightness(1.05); animation-timing-function: cubic-bezier(0.1, 0.8, 0.2, 1); } 52.778% { scale: 1; } 100.0% { scale: 1; opacity: 1; filter: brightness(1.05); } }
+.tier4.go .figure { animation: g4 3.6s infinite; transition: none; }
+
+'''
+moving = true
+clip = { seconds = 3.6, fps = 30 }
+
+[[picture]]
+name = "bursts"
+app = ""
+allows = "reaches past its window's content"
+window = [20, 20, 640, 418]
+crop = ".board"
+cursor = false
+scale = 1.5
+stage = { class = "page board", children = [{ class = "mini stage tier4", children = [{ class = "backdrop" }, { class = "spikes" }] }] }
+rules = '''
+.board.page { width: 600px; height: 338px; }
+.mini { position: absolute; left: 0; top: 0; width: 1200px; height: 676px; overflow: hidden; transform-origin: 0 0; }
+.mini { scale: 0.5; } .board .stage { display: flex; } .board .backdrop { animation: none; } .board .spikes { display: flex; }
+'''
+moving = true
+columns = 3
+label_size = 13
+panel = [{ label = "_First 0.1", rules = ".board { --first: 0.1; --second: -1; }" }, { label = "_First 0.4", rules = ".board { --first: 0.4; --second: -1; }" }, { label = "_First 1.2", rules = ".board { --first: 1.2; --second: -1; }" }, { label = "_Second 0.05", rules = ".board { --first: 1.4; --second: 0.05; }" }, { label = "_Second 0.3", rules = ".board { --first: 1.65; --second: 0.3; }" }, { label = "_Second 1.5", rules = ".board { --first: 2.85; --second: 1.5; }" }]
+
+[[picture]]
+name = "tiers"
+app = ""
+allows = "reaches past its window's content"
+window = [20, 20, 1252, 306]
+crop = ".board"
+cursor = false
+scale = 1.5
+stage = { class = "page board", children = [{ class = "mini stage one tier3 go", children = [{ class = "backdrop" }, { class = "figure sword" }, { class = "spikes" }] }, { class = "mini stage two tier4 go", children = [{ class = "backdrop" }, { class = "figure wolf" }, { class = "spikes" }] }, { class = "mini stage three tier5 go", children = [{ class = "backdrop" }, { class = "figure keeper" }, { class = "spikes" }, { class = "black" }] }] }
+rules = '''
+.board.page { width: 1212px; height: 226px; }
+.mini { position: absolute; left: 0; top: 0; width: 1200px; height: 676px; overflow: hidden; transform-origin: 0 0; }
+.mini { scale: 0.3334; } .mini.two { left: 406px; } .mini.three { left: 812px; } .board.page { background: #0d1238; } .board .stage { display: flex; }
+@keyframes f3 { 0.0% { --first: -0.12; --second: -1.2000000000000002; } 100.0% { --first: 4.68; --second: 3.5999999999999996; } }
+.tier3.go { animation: f3 4.8s linear infinite; } .tier3.go .backdrop { animation: none; } .tier3.go .spikes { display: flex; }
+@keyframes g3 { 0.0% { scale: 3.4; opacity: 1; filter: brightness(0); animation-timing-function: cubic-bezier(0.05, 0.75, 0.25, 1); } 6.25% { scale: 1; opacity: 1; filter: brightness(0); animation-timing-function: linear; } 24.792% { scale: 1.0093; filter: brightness(0); animation-timing-function: linear; } 25.0% { scale: 1.1; animation-timing-function: cubic-bezier(0.1, 0.8, 0.2, 1); } 26.667% { filter: brightness(1.05); animation-timing-function: cubic-bezier(0.1, 0.8, 0.2, 1); } 34.375% { scale: 1; } 100.0% { scale: 1; opacity: 1; filter: brightness(1.05); } }
+.tier3.go .figure { animation: g3 4.8s infinite; transition: none; }
+@keyframes f4 { 0.0% { --first: -0.14; --second: -1.4500000000000002; } 100.0% { --first: 4.66; --second: 3.3499999999999996; } }
+.tier4.go { animation: f4 4.8s linear infinite; } .tier4.go .backdrop { animation: none; } .tier4.go .spikes { display: flex; }
+@keyframes g4 { 0.0% { scale: 3.4; opacity: 1; filter: brightness(0); animation-timing-function: cubic-bezier(0.05, 0.75, 0.25, 1); } 6.25% { scale: 1; opacity: 1; filter: brightness(0); animation-timing-function: linear; } 30.0% { scale: 1.0123; filter: brightness(0); animation-timing-function: linear; } 30.208% { scale: 1.1; animation-timing-function: cubic-bezier(0.1, 0.8, 0.2, 1); } 31.875% { filter: brightness(1.05); animation-timing-function: cubic-bezier(0.1, 0.8, 0.2, 1); } 39.583% { scale: 1; } 100.0% { scale: 1; opacity: 1; filter: brightness(1.05); } }
+.tier4.go .figure { animation: g4 4.8s infinite; transition: none; }
+@keyframes f5 { 0.0% { --first: -0.58; --second: -2.45; } 100.0% { --first: 4.22; --second: 2.3499999999999996; } }
+.tier5.go { animation: f5 4.8s linear infinite; } .tier5.go .backdrop { animation: none; } .tier5.go .spikes { display: flex; }
+@keyframes g5 { 0.0% { scale: 3.4; opacity: 0; filter: brightness(0); animation-timing-function: step-end; } 5.417% { scale: 3.4; opacity: 1; filter: brightness(0); animation-timing-function: cubic-bezier(0.05, 0.75, 0.25, 1); } 11.667% { scale: 1; opacity: 1; filter: brightness(0); animation-timing-function: linear; } 50.833% { scale: 1.0209; filter: brightness(0); animation-timing-function: linear; } 51.042% { scale: 1.1; animation-timing-function: cubic-bezier(0.1, 0.8, 0.2, 1); } 52.708% { filter: brightness(1.05); animation-timing-function: cubic-bezier(0.1, 0.8, 0.2, 1); } 60.417% { scale: 1; } 100.0% { scale: 1; opacity: 1; filter: brightness(1.05); } }
+.tier5.go .figure { animation: g5 4.8s infinite; transition: none; }
+@keyframes dark { 0.0% { opacity: 1; } 6.25% { opacity: 1; } 11.042% { opacity: 0.62; } 14.167% { opacity: 0; } 100.0% { opacity: 0; } }
+.tier5.go .black { animation: dark 4.8s linear infinite; }
+'''
+moving = true
+clip = { seconds = 4.8, fps = 30 }
+
+[[picture]]
+name = "stars"
+app = ""
+allows = "reaches past its window's content"
+window = [20, 20, 640, 330]
+crop = ".board"
+cursor = false
+scale = 2
+stage = { class = "page board", children = [{ class = "mini stage tier5 shown", children = [{ class = "backdrop" }, { class = "figure keeper" }, { class = "spikes" }, { class = "name-veil" }, { class = "name-plate", children = [{ class = "frost" }, { class = "who", children = [{ kind = "text", class = "prize-name", text = "Hrímgarð" }, { kind = "text", class = "prize-kind", text = "The Bay's Keeper" }, { class = "stars", children = [{ class = "star" }, { class = "star" }, { class = "star" }, { class = "star" }, { class = "star" }] }] }] }] }] }
+rules = '''
+.board.page { width: 600px; height: 250px; }
+.mini { position: absolute; left: 0; top: 0; width: 1200px; height: 676px; overflow: hidden; transform-origin: 0 0; }
+.mini { top: -350px; } .board .stage { display: flex; --first: 3; --second: 1.4; animation: none; } .board .backdrop, .board .figure, .board .name-plate, .board .name-veil, .board .name-plate .frost { animation: none; } .board .spikes { display: none; }
 '''
 moving = true
 columns = 2
-panel = [{ label = "one set of rays", rules = ".board .rays { mask: none; } .board .rays.two { opacity: 0; }" }, { label = "fading at the edge", rules = ".board .rays.two { opacity: 0; }" }, { label = "two sets", rules = ".board .crab { opacity: 1; }" }, { label = "2 seconds later", rules = ".board .rays { animation-delay: -2s; }" }]
+label_size = 13
+panel = [{ label = "0.65s", rules = ".board .tier5 .star { animation-play-state: paused; animation-delay: calc(0.7s + (sibling-index() - 1) * 0.17s - 0.65s); }" }, { label = "1.1s", rules = ".board .tier5 .star { animation-play-state: paused; animation-delay: calc(0.7s + (sibling-index() - 1) * 0.17s - 1.12s); }" }, { label = "1.45s", rules = ".board .tier5 .star { animation-play-state: paused; animation-delay: calc(0.7s + (sibling-index() - 1) * 0.17s - 1.46s); }" }, { label = "1.8s", rules = ".board .tier5 .star { animation-play-state: paused; animation-delay: calc(0.7s + (sibling-index() - 1) * 0.17s - 1.8s); }" }]
 
 [[picture]]
-name = "level"
+name = "card"
 app = ""
 allows = "reaches past its window's content"
-window = [20, 20, 660, 240]
+window = [20, 20, 440, 720]
 crop = ".board"
 cursor = false
-stage = { class = "page board party", children = [{ class = "album", children = [{ class = "track", children = [{ class = "full" }] }, { class = "badge", children = [{ kind = "text", class = "level old", text = "4" }, { kind = "text", class = "level new", text = "5" }] }] }] }
+scale = 1.5
+stage = { class = "page board", children = [{ class = "hold", children = [{ class = "card tier5", children = [{ class = "flame" }, { class = "shape", children = [{ class = "art keeper" }, { class = "shade" }, { class = "emblem ice" }, { class = "sheen" }] }, { class = "frame" }, { class = "stars", children = [{ class = "star" }, { class = "star" }, { class = "star" }, { class = "star" }, { class = "star" }] }, { class = "seed" }, { kind = "text", class = "new", text = "New" }] }] }] }
 rules = '''
-.board.page { width: 620px; height: 84px; background: #f9d58e; }
-.board .album { left: 24px; right: 24px; bottom: 20px; } .board .level { transition: none; }
-'''
-label_size = 11
-columns = 1
-panel = [{ label = "0s", rules = ".board .full { animation-play-state: paused; animation-delay: -0s; } .board .badge { animation: pop 0.45s ease-out paused; animation-delay: 0.82s; } .board .old { opacity: 1; } .board .new { opacity: 0; }" }, { label = "0.65s", rules = ".board .full { animation-play-state: paused; animation-delay: -0.65s; } .board .badge { animation: pop 0.45s ease-out paused; animation-delay: 0.17s; } .board .old { opacity: 1; } .board .new { opacity: 0; }" }, { label = "1s", rules = ".board .full { animation-play-state: paused; animation-delay: -1s; } .board .badge { animation: pop 0.45s ease-out paused; animation-delay: -0.18s; } .board .old { opacity: 0; } .board .new { opacity: 1; }" }, { label = "1.25s", rules = ".board .full { animation-play-state: paused; animation-delay: -1.25s; } .board .badge { animation: pop 0.45s ease-out paused; animation-delay: -0.43s; } .board .old { opacity: 0; } .board .new { opacity: 1; }" }, { label = "1.8s", rules = ".board .full { animation-play-state: paused; animation-delay: -1.8s; } .board .badge { animation: pop 0.45s ease-out paused; animation-delay: -0.98s; } .board .old { opacity: 0; } .board .new { opacity: 1; }" }]
-
-[[picture]]
-name = "curves"
-app = ""
-allows = "reaches past its window's content"
-window = [20, 20, 800, 370]
-crop = ".board"
-cursor = false
-scale = 2
-stage = { class = "page board", children = [{ class = "one w0", children = [{ class = "turning", children = [{ class = "wheel", children = [{ class = "slice s0", children = [{ kind = "text", class = "prize", text = "Sticker pack" }] }, { class = "slice s1", children = [{ kind = "text", class = "prize", text = "Lemonade" }] }, { class = "slice s2", children = [{ kind = "text", class = "prize", text = "Try again" }] }, { class = "slice s3", children = [{ kind = "text", class = "prize", text = "Balloon" }] }, { class = "slice s4", children = [{ kind = "text", class = "prize", text = "Sticker pack" }] }, { class = "slice s5", children = [{ kind = "text", class = "prize", text = "Pinwheel" }] }, { class = "slice s6", children = [{ kind = "text", class = "prize", text = "Try again" }] }, { class = "slice s7", children = [{ kind = "text", class = "prize", text = "Popcorn" }] }, { class = "peg p0" }, { class = "peg p1" }, { class = "peg p2" }, { class = "peg p3" }, { class = "peg p4" }, { class = "peg p5" }, { class = "peg p6" }, { class = "peg p7" }] }, { class = "hand" }] }, { kind = "text", class = "cap", text = "even" }] }, { class = "one w1", children = [{ class = "turning", children = [{ class = "wheel", children = [{ class = "slice s0", children = [{ kind = "text", class = "prize", text = "Sticker pack" }] }, { class = "slice s1", children = [{ kind = "text", class = "prize", text = "Lemonade" }] }, { class = "slice s2", children = [{ kind = "text", class = "prize", text = "Try again" }] }, { class = "slice s3", children = [{ kind = "text", class = "prize", text = "Balloon" }] }, { class = "slice s4", children = [{ kind = "text", class = "prize", text = "Sticker pack" }] }, { class = "slice s5", children = [{ kind = "text", class = "prize", text = "Pinwheel" }] }, { class = "slice s6", children = [{ kind = "text", class = "prize", text = "Try again" }] }, { class = "slice s7", children = [{ kind = "text", class = "prize", text = "Popcorn" }] }, { class = "peg p0" }, { class = "peg p1" }, { class = "peg p2" }, { class = "peg p3" }, { class = "peg p4" }, { class = "peg p5" }, { class = "peg p6" }, { class = "peg p7" }] }, { class = "hand" }] }, { kind = "text", class = "cap", text = "slower and slower" }] }, { class = "one w2", children = [{ class = "turning", children = [{ class = "wheel", children = [{ class = "slice s0", children = [{ kind = "text", class = "prize", text = "Sticker pack" }] }, { class = "slice s1", children = [{ kind = "text", class = "prize", text = "Lemonade" }] }, { class = "slice s2", children = [{ kind = "text", class = "prize", text = "Try again" }] }, { class = "slice s3", children = [{ kind = "text", class = "prize", text = "Balloon" }] }, { class = "slice s4", children = [{ kind = "text", class = "prize", text = "Sticker pack" }] }, { class = "slice s5", children = [{ kind = "text", class = "prize", text = "Pinwheel" }] }, { class = "slice s6", children = [{ kind = "text", class = "prize", text = "Try again" }] }, { class = "slice s7", children = [{ kind = "text", class = "prize", text = "Popcorn" }] }, { class = "peg p0" }, { class = "peg p1" }, { class = "peg p2" }, { class = "peg p3" }, { class = "peg p4" }, { class = "peg p5" }, { class = "peg p6" }, { class = "peg p7" }] }, { class = "hand" }] }, { kind = "text", class = "cap", text = "fast, then a crawl" }] }] }
-rules = '''
-.board.page { width: 760px; height: 290px; background: #f9d58e; }
-.page.board { flex-direction: row; }
-.one { width: 253px; height: 290px; align-items: center; padding-top: 22px; }
-.one .turning { scale: 0.72; margin: -42px -42px; }
-.page .cap { margin-top: 8px; font-size: 18px; }
-.s0, .p0 { --i: 0; } .s1, .p1 { --i: 1; } .s2, .p2 { --i: 2; } .s3, .p3 { --i: 3; } .s4, .p4 { --i: 4; } .s5, .p5 { --i: 5; } .s6, .p6 { --i: 6; } .s7, .p7 { --i: 7; }
-.one .turning { animation: go0 6.6s infinite; }
-.w1 .turning { animation-name: go1; }
-.w2 .turning { animation-name: go2; }
-@keyframes go0 { 0%, 5% { --at: 0; animation-timing-function: linear; } 81%, 100% { --at: 5.4725; } }
-@keyframes go1 { 0%, 5% { --at: 0; animation-timing-function: ease-out; } 81%, 100% { --at: 5.4725; } }
-@keyframes go2 { 0%, 5% { --at: 0; animation-timing-function: cubic-bezier(0.12, 0.7, 0.12, 1); } 81%, 100% { --at: 5.4725; } }
+.board.page { width: 400px; height: 640px; }
+.mini { position: absolute; left: 0; top: 0; width: 1200px; height: 676px; overflow: hidden; transform-origin: 0 0; }
+.board .card { --seed: 0; } .hold { position: absolute; left: 82px; top: 85px; } .board.page { background: radial-gradient(#23263c, #14151f); } .board .card, .board .card > * { animation-play-state: paused; }
 '''
 moving = true
-clip = { seconds = 6.6, fps = 30 }
+columns = 3
+label_size = 13
+panel = [{ label = "0.04s", rules = ".board .card { --turn: -0.045s; }" }, { label = "0.12s", rules = ".board .card { --turn: -0.13s; }" }, { label = "0.3s", rules = ".board .card { --turn: -0.32s; }" }, { label = "0.4s", rules = ".board .card { --turn: -0.42s; }" }, { label = "0.7s", rules = ".board .card { --turn: -0.71s; }" }, { label = "1.5s", rules = ".board .card { --turn: -1.5s; }" }]
 
 [[picture]]
-name = "tear"
-app = ""
-allows = "reaches past its window's content"
-window = [20, 20, 420, 390]
-crop = ".board"
-cursor = false
-scale = 2
-stage = { class = "page board", children = [{ class = "pack", children = [{ class = "glow" }, { class = "lower" }, { class = "strip" }, { class = "flap" }] }] }
-rules = '''
-.board.page { width: 230px; height: 310px; background: #e9b765; }
-.page.board { align-items: center; justify-content: flex-end; padding-bottom: 10px; } .board .pack { opacity: 1; scale: 1; transition: none; }
-'''
-columns = 4
-panel = [{ label = "closed", rules = ".board .pack { --tear: 0; }" }, { label = "a third", rules = ".board .pack { --tear: 0.33; }" }, { label = "two thirds", rules = ".board .pack { --tear: 0.66; }" }, { label = "nearly open", rules = ".board .pack { --tear: 0.84; }" }]
-
-[[picture]]
-name = "path"
-app = ""
-allows = "reaches past its window's content"
-css = ".board { width: 640px; height: 330px; }"
-cursor = false
-window = [20, 20, 680, 410]
-crop = ".board"
-stage = { children = [{ svg = '''<svg class="board" viewBox="0 0 640 330"><rect width="640" height="330" fill="#fbe0a4"/><path d="M30 300 H610" stroke="#3a2b28" stroke-width="2"/><path d="M60.0 280.0 L108.9 262.0 L147.7 244.8 L179.8 228.2 L207.1 212.2 L230.8 196.8 L251.6 181.9 L270.1 167.7 L286.8 154.0 L301.7 140.9 L315.4 128.5 L327.8 116.7 L339.2 105.7 L349.6 95.4 L359.2 85.9 L368.1 77.3 L376.3 69.7 L383.9 63.1 L391.0 57.7 L397.6 53.6 L403.7 50.9 L409.4 50.0 L414.8 50.3 L419.7 51.2 L424.4 52.6 L428.7 54.5 L432.7 56.8 L436.5 59.6 L440.1 62.8 L443.4 66.3 L446.4 70.2 L449.3 74.5 L452.0 79.0 L454.5 83.9 L456.9 89.0 L459.0 94.5 L461.1 100.2 L463.0 106.1 L464.7 112.3 L466.3 118.8 L467.9 125.4 L469.2 132.3 L470.5 139.4 L471.7 146.7 L472.8 154.2 L473.8 161.9 L474.7 169.8 L475.5 177.9 L476.2 186.2 L476.9 194.6 L477.5 203.3 L478.0 212.1 L478.4 221.1 L478.8 230.3 L479.1 239.6 L479.4 249.1 L479.6 258.9 L479.8 268.8 L479.9 278.9 L480.0 289.3 L480.0 300.0" fill="none" stroke="#c9433a" stroke-width="2" stroke-dasharray="5 5"/><rect x="54.0" y="271.0" width="12" height="18" fill="#f25f4c" transform="rotate(0 60.0 280.0)"/><rect x="245.6" y="172.9" width="12" height="18" fill="#2aa198" transform="rotate(47 251.6 181.9)"/><rect x="333.2" y="96.7" width="12" height="18" fill="#4a7fd4" transform="rotate(94 339.2 105.7)"/><rect x="385.0" y="48.7" width="12" height="18" fill="#f25f4c" transform="rotate(141 391.0 57.7)"/><rect x="418.4" y="43.6" width="12" height="18" fill="#2aa198" transform="rotate(188 424.4 52.6)"/><rect x="440.4" y="61.2" width="12" height="18" fill="#4a7fd4" transform="rotate(235 446.4 70.2)"/><rect x="455.1" y="91.2" width="12" height="18" fill="#f25f4c" transform="rotate(282 461.1 100.2)"/><rect x="464.5" y="130.4" width="12" height="18" fill="#2aa198" transform="rotate(329 470.5 139.4)"/><rect x="470.2" y="177.2" width="12" height="18" fill="#4a7fd4" transform="rotate(376 476.2 186.2)"/><rect x="473.1" y="230.6" width="12" height="18" fill="#f25f4c" transform="rotate(423 479.1 239.6)"/><rect x="474.0" y="291.0" width="12" height="18" fill="#2aa198" transform="rotate(470 480.0 300.0)"/><text x="150" y="250" font-size="16" fill="#3a2b28">quick</text><text x="330" y="36" font-size="16" fill="#3a2b28">it hangs in the air</text><text x="500" y="210" font-size="16" fill="#3a2b28">faster and faster</text></svg>''' }] }
-
-[[picture]]
-name = "skip"
+name = "cards"
+scale = 1.25
+lossy = 78
 moving = true
-clip = { seconds = 4.4, fps = 30, start = [["point", ".page", 210, 413]], later = [[0.4, ["click", ".page", 210, 413]], [0.9, ["glide", ".page", 420, 400, 0.4]], [2.0, ["click", ".page", 420, 400]]] }
-
-[[picture]]
-name = "more"
-app = ""
-allows = "reaches past its window's content"
-window = [20, 20, 700, 380]
-crop = ".board"
-cursor = false
-scale = 2
-stage = { class = "board", children = [{ class = "cell", children = [{ class = "crate", children = [{ class = "inner-light" }, { class = "crate-box" }, { class = "lid" }] }] }, { class = "cell", children = [{ class = "scratch", children = [{ class = "under" }, { class = "grey" }] }] }, { class = "cell", children = [{ class = "medal", children = [{ class = "band" }, { class = "gold" }] }] }, { class = "cell", children = [{ class = "curtain", children = [{ class = "show" }, { class = "cloth" }, { class = "cloth right-cloth" }] }] }, { class = "cell", children = [{ class = "cups", children = [{ class = "cup" }, { class = "cup" }, { class = "cup" }] }] }, { class = "cell", children = [{ class = "firework", children = [{ class = "rocket" }, { class = "spark" }, { class = "spark" }, { class = "spark" }, { class = "spark" }, { class = "spark" }, { class = "spark" }, { class = "spark" }, { class = "spark" }, { class = "spark" }, { class = "spark" }, { class = "spark" }, { class = "spark" }] }] }] }
-css = '''
-.board { width: 660px; height: 300px; background: #fffaf0; }
-.board { flex-direction: row; flex-wrap: wrap; gap: 4px; }
-.cell { width: 217px; height: 148px; align-items: center; justify-content: center; background: #f9d58e; overflow: hidden; }
-.cell:nth-child(6) { background: #1c2440; }
-.crate {
-    width: 84px;
-    height: 70px;
-}
-
-.crate-box, .lid, .inner-light {
-    position: absolute;
-    left: 0;
-    width: 84px;
-}
-
-.crate-box {
-    top: 18px;
-    height: 52px;
-    background: repeating-linear-gradient(#a86a3a 0 11px, #7a4a2c 11px 13px);
-}
-
-.lid {
-    left: -4px;
-    top: 6px;
-    width: 92px;
-    height: 13px;
-    background: #7a4a2c;
-    animation: rattle 3.6s linear infinite;
-}
-
-.inner-light {
-    top: -34px;
-    height: 56px;
-    background: radial-gradient(ellipse at 50% 100%, #fff3b0, #ffc93c00 70%);
-    animation: come-on 3.6s linear infinite;
-}
-
-@keyframes rattle {
-    0%, 12%, 24%, 32%, 52% {
-        rotate: 0deg;
-        translate: 0 0;
-        opacity: 1;
-    }
-    15%, 21% { rotate: -3deg; }
-    18% { rotate: 3deg; }
-    35%, 41%, 47% { rotate: -7deg; translate: 0 -4px; }
-    38%, 44%, 50% { rotate: 7deg; translate: 0 -4px; }
-    68%, 100% {
-        rotate: 70deg;
-        translate: 60px -70px;
-        opacity: 0;
-    }
-}
-
-@keyframes come-on {
-    0%, 52% { opacity: 0; }
-    62%, 95% { opacity: 1; }
-    100% { opacity: 0; }
-}
-
-.scratch, .under, .grey {
-    width: 96px;
-    height: 64px;
-    border-radius: 6px;
-}
-
-.under {
-    background: #ffd23f;
-}
-
-.under::before {
-    content: "";
-    position: absolute;
-    left: 26px;
-    top: 10px;
-    width: 44px;
-    height: 44px;
-    background: #f25f4c;
-    clip-path: polygon(50% 0, 62% 35%, 100% 38%, 70% 60%, 80% 97%, 50% 75%, 20% 97%, 30% 60%, 0 38%, 38% 35%);
-}
-
-.grey {
-    position: absolute;
-    left: 0;
-    top: 0;
-    background: repeating-linear-gradient(115deg, #a9b0b5 0 4px, #9aa1a6 4px 8px);
-    animation: scratch 3.6s ease-in-out infinite;
-}
-
-@keyframes scratch {
-    0%, 12% { clip-path: polygon(0% 0%, 100% 0%, 100% 0%, 0% 0%, 0% 100%, 100% 100%, 100% 0%); }
-    30% { clip-path: polygon(0% 34%, 100% 12%, 100% 12%, 0% 34%, 0% 100%, 100% 100%, 100% 12%); }
-    45% { clip-path: polygon(0% 40%, 100% 62%, 100% 62%, 0% 40%, 0% 100%, 100% 100%, 100% 62%); }
-    60%, 100% { clip-path: polygon(0% 100%, 100% 88%, 100% 88%, 0% 100%, 0% 100%, 100% 100%, 100% 88%); }
-}
-
-.medal {
-    width: 50px;
-    height: 104px;
-    align-items: center;
-    transform-origin: center top;
-    animation: hang 3.6s ease-in-out infinite;
-}
-
-.band {
-    width: 24px;
-    height: 60px;
-    background: linear-gradient(90deg, #f25f4c 33%, #fffaf0 0 66%, #2aa198 0);
-}
-
-.gold {
-    width: 46px;
-    height: 46px;
-    margin-top: -4px;
-    border-radius: 50%;
-    border: 4px solid #e8931e;
-    background: radial-gradient(circle at 35% 30%, #fff3b8, #ffc93c 60%);
-}
-
-@keyframes hang {
-    from { translate: 0 -130px; rotate: 34deg; }
-    22% { translate: 0 0; rotate: -24deg; }
-    38% { rotate: 15deg; }
-    52% { rotate: -8deg; }
-    65% { rotate: 3deg; }
-    76%, 92% { translate: 0 0; rotate: 0deg; }
-    to { translate: 0 -130px; rotate: 0deg; }
-}
-
-.curtain, .show {
-    width: 140px;
-    height: 90px;
-}
-
-.curtain {
-    overflow: hidden;
-}
-
-.show {
-    background: radial-gradient(circle at 50% 80%, #fff3b0 24px, #4a7fd4 60px);
-}
-
-.cloth {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 71px;
-    height: 90px;
-    background: repeating-linear-gradient(90deg, #c9433a 0 7px, #f25f4c 7px 14px);
-    transform-origin: left center;
-    animation: open-up 3.6s ease-in-out infinite;
-}
-
-.right-cloth {
-    left: 69px;
-    transform-origin: right center;
-}
-
-@keyframes open-up {
-    0%, 15% { scale: 1 1; }
-    50%, 85% { scale: 0.16 1; }
-    100% { scale: 1 1; }
-}
-
-.cups {
-    width: 160px;
-    height: 60px;
-}
-
-.cup {
-    position: absolute;
-    left: 0;
-    top: 8px;
-    width: 42px;
-    height: 48px;
-    background: linear-gradient(90deg, #f25f4c, #c9433a);
-    clip-path: polygon(16% 0, 84% 0, 100% 100%, 0 100%);
-    animation: swap-one 3.6s ease-in-out infinite;
-}
-
-.cup:nth-child(2) { left: 58px; animation-name: swap-two; }
-.cup:nth-child(3) { left: 116px; animation-name: swap-three; }
-
-@keyframes swap-one {
-    0%, 10% { translate: 0 0; scale: 1; }
-    20% { translate: 29px 6px; scale: 1.12; }
-    30%, 70% { translate: 58px 0; scale: 1; }
-    80% { translate: 29px -8px; scale: 0.88; }
-    90%, 100% { translate: 0 0; scale: 1; }
-}
-
-@keyframes swap-two {
-    0%, 10% { translate: 0 0; scale: 1; }
-    20% { translate: -29px -8px; scale: 0.88; }
-    30%, 40% { translate: -58px 0; scale: 1; }
-    50% { translate: 0 6px; scale: 1.12; }
-    60%, 70% { translate: 58px 0; scale: 1; }
-    80% { translate: 29px 6px; scale: 1.12; }
-    90%, 100% { translate: 0 0; scale: 1; }
-}
-
-@keyframes swap-three {
-    0%, 40% { translate: 0 0; scale: 1; }
-    50% { translate: -58px -8px; scale: 0.88; }
-    60%, 90% { translate: -116px 0; scale: 1; }
-    100% { translate: 0 0; scale: 1; }
-}
-
-.firework {
-    width: 130px;
-    height: 120px;
-}
-
-.rocket, .spark {
-    position: absolute;
-    left: 63px;
-    top: 48px;
-    width: 4px;
-    height: 12px;
-    border-radius: 2px;
-    background: #ffd23f;
-}
-
-.rocket {
-    animation: up 3.6s ease-out infinite;
-}
-
-.spark {
-    background: #f25f4c;
-    rotate: calc((sibling-index() - 2) * 30deg);
-    transform: translateY(0px);
-    opacity: 0;
-    animation: spark 3.6s ease-out infinite;
-}
-
-.spark:nth-child(odd) {
-    background: #ffd23f;
-}
-
-@keyframes up {
-    from { translate: 0 80px; opacity: 1; }
-    30% { translate: 0 0; opacity: 1; }
-    31%, 100% { translate: 0 0; opacity: 0; }
-}
-
-@keyframes spark {
-    0%, 30% { transform: translateY(0px); opacity: 0; }
-    31% { transform: translateY(-4px); opacity: 1; }
-    60% { transform: translateY(-48px); opacity: 1; }
-    80%, 100% { transform: translateY(-54px); opacity: 0; }
-}
-
-'''
-moving = true
-clip = { seconds = 7.2, fps = 30 }
+do = [["click", ".page", 1050, 620], ["wait", "0.5"], ["click", ".page", 1106, 46], ["wait", "4"]]
+clip = { seconds = 4.5, fps = 30, start = [["click", ".page", 1106, 46]], later = [[0.3, ["glide", ".page", 1040, 632, 0.6]]] }
