@@ -19,12 +19,13 @@ final class SampleFighter {
         final int argb;
         /** {@link #xp} is what training this one alone has earned toward its next point. */
         int value, xp;
+        private final int first;
 
         Attribute(String alias, String name, int argb, int value, int xp) {
             this.alias = alias;
             this.name = name;
             this.argb = argb;
-            this.value = value;
+            this.value = this.first = value;
             this.xp = xp;
         }
 
@@ -58,7 +59,8 @@ final class SampleFighter {
 
     /** After the points or an attribute changed. */
     final Signal.Action changed = new Signal.Action();
-    int points = 1340;
+    private static final int POINTS = 1340;
+    int points = POINTS;
 
     int cost(int amount) {
         return amount * COST_PER_POINT;
@@ -79,6 +81,13 @@ final class SampleFighter {
         int gain = gain(attribute, amount);
         points -= cost(gain);
         attribute.value += gain;
+        changed.emit();
+    }
+
+    /** As it began, nothing bought. */
+    void reset() {
+        points = POINTS;
+        for (Attribute a : attributes) a.value = a.first;
         changed.emit();
     }
 
