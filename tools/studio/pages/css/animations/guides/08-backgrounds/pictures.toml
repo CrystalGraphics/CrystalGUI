@@ -1,0 +1,324 @@
+# The pictures in docs/css/animations/guides/08-backgrounds.md, in order.
+#   python tools/studio/studio.py take css/animations/guides/08-backgrounds
+
+page = "docs/css/animations/guides/08-backgrounds.md"
+images = "images/css/animations/guides/08-backgrounds"
+examples = ["css/animations/guides/08-backgrounds-finished"]
+
+[defaults]
+app = "mymod:outside"
+sheet = "mymod:outside"
+css_file = "examples/css/animations/guides/08-backgrounds-finished/src/main/resources/assets/mymod/ui/styles/outside.css"
+window = [20, 20, 760, 500]
+crop = "window"
+lossy = 86
+
+[[picture]]
+name = "opening"
+moving = true
+clip = { seconds = 14, fps = 30, start = [["point", ".page", 380, 250]], later = [
+    [0.2, ["glide", ".page", 100, 260, 0.8]], [1.2, ["glide", ".page", 690, 200, 1.0]],
+    [2.4, ["glide", ".hours slider", 105, 10, 0.5]], [3.0, ["press", ".hours slider", 105, 10]], [3.1, ["glide", ".hours slider", 176, 10, 2.6]], [5.9, ["release"]],
+    [6.4, ["glide", ".choice:nth-child(1)", 30, 14, 0.5]], [7.0, ["click", ".choice:nth-child(1)", 30, 14]],
+    [9.4, ["glide", ".choice:nth-child(2)", 30, 14, 0.4]], [9.9, ["click", ".choice:nth-child(2)", 30, 14]],
+    [12.2, ["glide", ".choice:nth-child(4)", 30, 14, 0.4]], [12.7, ["click", ".choice:nth-child(4)", 30, 14]],
+] }
+
+[[picture]]
+name = "layers"
+app = ""
+allows = "reaches past its window's content"
+window = [20, 20, 920, 380]
+crop = ".board"
+cursor = false
+stage = { class = "page board", children = [{ class = "leaf l0", children = [{ class = "sky" }] }, { class = "leaf l1", children = [{ class = "far" }] }, { class = "leaf l2", children = [{ class = "town town-lisbon", children = [{ class = "houses" }] }] }, { class = "leaf l3", children = [{ class = "street", children = [{ class = "ground" }] }] }, { kind = "text", class = "say s0", text = "the sky: 0px" }, { kind = "text", class = "say s1", text = "the hills: 3px" }, { kind = "text", class = "say s2", text = "the town: 8px" }, { kind = "text", class = "say s3", text = "the street: 16px" }] }
+rules = '''
+.page.board { width: 880px; height: 300px; background: #22303a; perspective: 1400px; --day: 1; --evening: 0; }
+.leaf { position: absolute; top: 14px; width: 380px; height: 238px; transform: rotateY(38deg); border: 1.5px solid #ffffff73; overflow: hidden; background: #ffffff14; }
+.l0 { left: 0px; } .l1 { left: 150px; } .l2 { left: 310px; } .l3 { left: 480px; }
+.leaf > * { position: absolute; left: 0 !important; top: 0 !important; width: 800px !important; height: 500px !important; transform-origin: left top; scale: 0.475; opacity: 1; translate: 0 0 !important; }
+.say { position: absolute; top: 268px; width: 200px; font-size: 17px; text-align: center; color: #f4f1e6; }
+.s0 { left: 60px; } .s1 { left: 235px; } .s2 { left: 420px; } .s3 { left: 610px; }
+'''
+
+[[picture]]
+name = "drift"
+app = ""
+allows = "reaches past its window's content"
+window = [20, 20, 660, 400]
+crop = ".board"
+cursor = false
+scale = 1.6
+stage = { class = "page board", children = [{ class = "scene", children = [{ class = "sky" }, { class = "patch" }, { class = "patch" }, { class = "patch" }] }] }
+rules = '''
+.board.page { width: 620px; height: 320px; background: #79b2dc; }
+.board .scene { width: 620px; height: 320px; }
+.board .patch { animation-duration: 1.9s; }
+.board .patch:nth-child(3) { animation-duration: 2.6s; }
+.board .patch:nth-child(4) { animation-duration: 3.1s; }
+'''
+moving = true
+clip = { seconds = 7.8, fps = 30 }
+
+[[picture]]
+name = "rain"
+app = ""
+allows = "reaches past its window's content"
+window = [20, 20, 862, 380]
+crop = ".board"
+cursor = false
+scale = 1.8
+stage = { class = "page board", children = [{ class = "third bergen", children = [{ class = "scene", children = [{ class = "sky" }, { class = "far" }, { class = "town town-bergen", children = [{ class = "houses" }] }, { class = "street", children = [{ class = "ground" }] }, { class = "rain", children = [{ class = "drops front" }] }] }, { kind = "text", class = "cap", text = "one sheet" }] }, { class = "third bergen", children = [{ class = "scene", children = [{ class = "sky" }, { class = "far" }, { class = "town town-bergen", children = [{ class = "houses" }] }, { class = "street", children = [{ class = "ground" }] }, { class = "rain", children = [{ class = "drops front" }, { class = "drops middle" }] }] }, { kind = "text", class = "cap", text = "two" }] }, { class = "third bergen", children = [{ class = "scene", children = [{ class = "sky" }, { class = "far" }, { class = "town town-bergen", children = [{ class = "houses" }] }, { class = "street", children = [{ class = "ground" }] }, { class = "rain", children = [{ class = "drops front" }, { class = "drops middle" }, { class = "drops back" }] }] }, { kind = "text", class = "cap", text = "three" }] }] }
+rules = '''
+.board.page { width: 822px; height: 300px; background: #13232e; }
+.page.board { flex-direction: row; gap: 6px; }
+.third { width: 270px; height: 300px; overflow: hidden; }
+.third .scene { left: -250px; top: -170px; width: 760px; height: 470px; }
+.cap { position: absolute; left: 10px; bottom: 8px; font-size: 16px; color: #f4f1e6; }
+.board text { color: #ffffff; }
+'''
+moving = true
+clip = { seconds = 7.15, fps = 30 }
+
+[[picture]]
+name = "snow"
+app = ""
+allows = "reaches past its window's content"
+window = [20, 20, 806, 380]
+crop = ".board"
+cursor = false
+scale = 1.8
+stage = { class = "page board", children = [{ class = "third sapporo", children = [{ class = "scene", children = [{ class = "sky" }, { class = "far" }, { class = "town town-sapporo", children = [{ class = "houses" }] }, { class = "street", children = [{ class = "ground" }] }, { class = "snow", children = [{ class = "still", children = [{ class = "flakes back" }] }, { class = "still", children = [{ class = "flakes middle" }] }, { class = "still", children = [{ class = "flakes front" }] }] }] }, { kind = "text", class = "cap", text = "straight down" }] }, { class = "third sapporo", children = [{ class = "scene", children = [{ class = "sky" }, { class = "far" }, { class = "town town-sapporo", children = [{ class = "houses" }] }, { class = "street", children = [{ class = "ground" }] }, { class = "snow", children = [{ class = "sway", children = [{ class = "flakes back" }] }, { class = "sway", children = [{ class = "flakes middle" }] }, { class = "sway", children = [{ class = "flakes front" }] }] }] }, { kind = "text", class = "cap", text = "swaying" }] }] }
+rules = '''
+.board.page { width: 766px; height: 300px; background: #13232e; }
+.page.board { flex-direction: row; gap: 6px; }
+.third { width: 380px; height: 300px; overflow: hidden; }
+.third .scene { left: -150px; top: -150px; width: 760px; height: 470px; }
+.still { position: absolute; left: -40px; top: 0; width: 860px; height: 100%; }
+.cap { position: absolute; left: 10px; bottom: 8px; font-size: 16px; }
+.board text { color: #ffffff; }
+'''
+moving = true
+clip = { seconds = 8, fps = 30 }
+
+[[picture]]
+name = "hours"
+app = ""
+allows = "reaches past its window's content"
+window = [20, 20, 920, 380]
+crop = ".board"
+cursor = false
+scale = 2
+stage = { class = "page board", children = [{ class = "fifth lisbon h70", children = [{ class = "scene", children = [{ class = "sky" }, { class = "dusk" }, { class = "night" }, { class = "sun" }, { class = "far" }, { class = "town town-lisbon", children = [{ class = "houses" }, { class = "windows" }] }, { class = "street", children = [{ class = "ground" }, { class = "lamps" }] }] }, { kind = "text", class = "cap", text = "7:00" }] }, { class = "fifth lisbon h130", children = [{ class = "scene", children = [{ class = "sky" }, { class = "dusk" }, { class = "night" }, { class = "sun" }, { class = "far" }, { class = "town town-lisbon", children = [{ class = "houses" }, { class = "windows" }] }, { class = "street", children = [{ class = "ground" }, { class = "lamps" }] }] }, { kind = "text", class = "cap", text = "13:00" }] }, { class = "fifth lisbon h185", children = [{ class = "scene", children = [{ class = "sky" }, { class = "dusk" }, { class = "night" }, { class = "sun" }, { class = "far" }, { class = "town town-lisbon", children = [{ class = "houses" }, { class = "windows" }] }, { class = "street", children = [{ class = "ground" }, { class = "lamps" }] }] }, { kind = "text", class = "cap", text = "18:30" }] }, { class = "fifth lisbon h200", children = [{ class = "scene", children = [{ class = "sky" }, { class = "dusk" }, { class = "night" }, { class = "sun" }, { class = "far" }, { class = "town town-lisbon", children = [{ class = "houses" }, { class = "windows" }] }, { class = "street", children = [{ class = "ground" }, { class = "lamps" }] }] }, { kind = "text", class = "cap", text = "20:00" }] }, { class = "fifth lisbon h230", children = [{ class = "scene", children = [{ class = "sky" }, { class = "dusk" }, { class = "night" }, { class = "sun" }, { class = "far" }, { class = "town town-lisbon", children = [{ class = "houses" }, { class = "windows" }] }, { class = "street", children = [{ class = "ground" }, { class = "lamps" }] }] }, { kind = "text", class = "cap", text = "23:00" }] }] }
+rules = '''
+.board.page { width: 880px; height: 300px; background: #13232e; }
+.page.board { flex-direction: row; gap: 5px; }
+.fifth { width: 172px; height: 300px; overflow: hidden; }
+.fifth .scene { top: -60px; width: 760px; height: 470px; }
+.h70 { --hour: 7; } .h70 .scene { left: -14px; } .h130 { --hour: 13; } .h130 .scene { left: -318px; } .h185 { --hour: 18.5; } .h185 .scene { left: -560px; } .h200 { --hour: 20; } .h200 .scene { left: -480px; } .h230 { --hour: 23; } .h230 .scene { left: -480px; }
+.cap { position: absolute; left: 10px; bottom: 8px; padding: 3px 9px; border-radius: 4px; font-size: 17px; background: #13232ecc; }
+.board text { color: #ffffff; }
+'''
+
+
+[[picture]]
+name = "more"
+app = ""
+allows = "reaches past its window's content"
+window = [20, 20, 700, 360]
+crop = ".board"
+cursor = false
+scale = 2
+stage = { class = "board", children = [{ class = "cell c0", children = [{ class = "stars", children = [{ class = "some" }, { class = "others" }] }] }, { class = "cell c1", children = [{ class = "clouds", children = [{ class = "cloud" }, { class = "cloud near-cloud" }] }] }, { class = "cell c2", children = [{ class = "beam", children = [{ class = "dust" }] }] }, { class = "cell c3", children = [{ class = "waves", children = [{ class = "wave" }, { class = "wave front-wave" }] }] }, { class = "cell c4", children = [{ class = "flies", children = [{ class = "fly" }, { class = "fly" }, { class = "fly" }, { class = "fly" }] }] }, { class = "cell c5", children = [{ class = "storm", children = [{ class = "bolt" }, { class = "thick" }] }] }] }
+css = '''
+.board { width: 660px; height: 280px; background: #13232e; }
+.board { flex-direction: row; flex-wrap: wrap; gap: 4px; }
+.cell { width: 217px; height: 138px; overflow: hidden; }
+.c0 { background: #101a33; } .c1 { background: #7db6dd; } .c2 { background: #2a2018; } .c3 { background: #cfe3ea; } .c4 { background: #14261f; } .c5 { background: #0c101c; }
+.stars, .some, .others {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.some {
+    background: radial-gradient(circle at 20% 30%, #ffffff 1.2px, #ffffff00 2px) 0 0 / 53px 47px,
+            radial-gradient(circle at 70% 60%, #ffffff 0.8px, #ffffff00 1.6px) 0 0 / 37px 61px;
+    animation: twinkle 2.6s ease-in-out infinite alternate;
+}
+
+.others {
+    background: radial-gradient(circle at 40% 70%, #ffe9b0 1.4px, #ffe9b000 2.2px) 0 0 / 71px 59px,
+            radial-gradient(circle at 80% 20%, #ffffff 0.9px, #ffffff00 1.7px) 0 0 / 43px 67px;
+    animation: twinkle 3.7s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes twinkle {
+    from {
+        opacity: 0.25;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+.cloud {
+    position: absolute;
+    left: -90px;
+    top: 26px;
+    width: 90px;
+    height: 40px;
+    opacity: 0.75;
+    background: radial-gradient(circle at 28px 26px, #ffffff 13px, #ffffff00 14px),
+            radial-gradient(circle at 48px 18px, #ffffff 17px, #ffffff00 18px),
+            radial-gradient(circle at 68px 26px, #ffffff 12px, #ffffff00 13px),
+            linear-gradient(#ffffff, #ffffff) 28px 26px / 40px 13px no-repeat;
+    animation: pass 7.2s linear infinite;
+}
+
+.near-cloud {
+    top: 62px;
+    opacity: 1;
+    scale: 1.4;
+    animation: pass 3.6s linear -1.4s infinite;
+}
+
+@keyframes pass {
+    to {
+        translate: 400px 0;
+    }
+}
+
+.beam {
+    position: absolute;
+    left: 30px;
+    top: 0;
+    width: 150px;
+    height: 100%;
+    background: linear-gradient(#ffe6a866, #ffe6a81a);
+    clip-path: polygon(20% 0, 48% 0, 100% 100%, 30% 100%);
+}
+
+.dust {
+    width: 100%;
+    height: 260px;
+    background: radial-gradient(circle at 30% 40%, #fff6da 1.3px, #fff6da00 2px) 0 0 / 31px 43px,
+            radial-gradient(circle at 70% 80%, #fff6da 0.9px, #fff6da00 1.6px) 0 0 / 23px 65px;
+    animation: rise 7.2s linear infinite;
+}
+
+@keyframes rise {
+    to {
+        translate: 8px -130px;
+    }
+}
+
+.waves {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 60px;
+}
+
+.wave {
+    position: absolute;
+    left: -60px;
+    top: 0;
+    width: 340px;
+    height: 60px;
+    background: radial-gradient(ellipse at 50% 100%, #3f7fa6 70%, #3f7fa600 71%) 0 0 / 60px 60px;
+    animation: roll 2.4s linear infinite;
+}
+
+.front-wave {
+    top: 18px;
+    background: radial-gradient(ellipse at 50% 100%, #245878 70%, #24587800 71%) 0 0 / 60px 60px;
+    animation: roll 1.8s linear infinite reverse;
+}
+
+@keyframes roll {
+    to {
+        translate: 60px 0;
+    }
+}
+
+.flies {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.fly {
+    position: absolute;
+    left: calc(24px + (sibling-index() - 1) * 46px);
+    top: calc(76px - 16px * mod(sibling-index(), 2));
+    width: 14px;
+    height: 14px;
+    background: radial-gradient(circle, #f6ffb0 2px, #d8f56a73 3px, #d8f56a00 7px);
+    animation: wander-off 3.6s ease-in-out infinite alternate, glow 1.2s ease-in-out infinite alternate;
+    animation-delay: calc(sibling-index() * -0.9s), calc(sibling-index() * -0.35s);
+}
+
+@keyframes wander-off {
+    30% {
+        translate: 16px -26px;
+    }
+
+    60% {
+        translate: -12px -10px;
+    }
+
+    to {
+        translate: 14px 18px;
+    }
+}
+
+@keyframes glow {
+    from {
+        opacity: 0.1;
+    }
+}
+
+.storm, .bolt, .thick {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.bolt {
+    background: radial-gradient(circle at 60% 35%, #dfe8ff, #8fa4e600 60%);
+    opacity: 0;
+    animation: bolt 3.6s linear infinite;
+}
+
+.thick {
+    background: radial-gradient(circle at 20% 20%, #20263a 38px, #20263a00 60px),
+            radial-gradient(circle at 80% 10%, #1b2132 44px, #1b213200 66px),
+            radial-gradient(circle at 48% 0%, #242b42 34px, #242b4200 58px);
+}
+
+@keyframes bolt {
+    0%, 50%, 54%, 66%, 100% {
+        opacity: 0;
+    }
+
+    52% {
+        opacity: 0.7;
+    }
+
+    56% {
+        opacity: 1;
+    }
+}
+
+'''
+moving = true
+clip = { seconds = 7.2, fps = 30 }
