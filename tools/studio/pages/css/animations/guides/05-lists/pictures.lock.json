@@ -1,0 +1,42 @@
+{
+ "drag": {
+  "inputs": "e35228cefa454268",
+  "file": "611e3d3ef954c05b",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "filter": {
+  "inputs": "4dbc7c79e2492482",
+  "file": "d60452e8350ea20d"
+ },
+ "more": {
+  "inputs": "755b24788e65c70c",
+  "file": "1307e0fa1164f98c",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "new": {
+  "inputs": "cbac56d75f7c4ed2",
+  "file": "ea5caad471f556db"
+ },
+ "opening": {
+  "inputs": "b253d699b40c85de",
+  "file": "02d99e96f8a66dd0",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "room": {
+  "inputs": "2d4c01d0c06d9440",
+  "file": "7b757c2bb6f5e3d2"
+ },
+ "shuffle": {
+  "inputs": "d6af4edf8f1acba9",
+  "file": "d7f44b4a5098a6b7",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "swipe": {
+  "inputs": "87be2165b5e3ee38",
+  "file": "2726eff4ae0c9475"
+ },
+ "tick": {
+  "inputs": "0be8d44ebef3fd8a",
+  "file": "d310b1dccb134cac"
+ }
+}

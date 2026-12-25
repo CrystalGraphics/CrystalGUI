@@ -114,7 +114,7 @@ We're looking for Priya, and nobody knows how long that takes. So don't pretend.
 }
 ```
 
-- The runner is as long as the line, and **`scale: 0.3 1`** makes it a third of that. `transform-origin: left center` keeps its left end in place while it does.
+- The runner is as long as the line. **`scale: 0.3 1`** is its width, then its height: about a third as long, and just as high. `transform-origin: left center` keeps its left end in place while it does.
 - **`translate: -30% 0`** starts it just off the left end, and **`100%`** ends it just off the right one. The line cuts off what sticks out. That's how a loop hides its seam.
 
 **You should see:** a blue piece that runs along the line, again and again.
@@ -223,7 +223,9 @@ There's a full bar already. Cut off the part that isn't done yet, from the right
 }
 ```
 
-Read the sum with a number in it. At `0.4`, it's `100% - 40%`, so `60%` is cut off, and you see `40%`. **`round 6px`** makes the cut end round.
+**`inset(…)`** cuts something off each side: the top, the right, the bottom, then the left. Only the right one isn't `0`.
+
+Read its sum with a number in it. At `0.4`, it's `100% - 40%`, so `60%` is cut off, and you see `40%`. **`round 6px`** makes the cut end round.
 
 **You should see:** press *Send 3 files*, and the bar fills up. But it goes in jumps, because the network only tells us twice a second.
 
@@ -256,11 +258,11 @@ Last, stripes. They lie in the bar already, waiting for a colour and a push:
 ```
 
 - The pattern is `10px` of nothing, then `10px` of pale white, and it's slanted.
-- **`-22.07px` is one stripe further.** Straight stripes would come again after `20px`. These lie at a slant, so along the bar they're a little further apart. After exactly one, it looks the same as at the start, and nobody sees the loop.
+- **`-22.07px` is one stripe further.** Straight stripes would come again after `20px`. These lie at a slant, so along the bar they're a little further apart. After exactly one, it looks the same as at the start, and nobody sees the loop. **Do you want other stripes?** Upright ones, with `90deg`, need no odd number: `20px` of pattern moves by `20px`.
 
 <p><img src="../../../../images/css/animations/guides/02-loading/glide.webp" alt="A clip of three bars that are given the same numbers. The first fills in jumps. The second glides, with stripes that run to the right. The third glides, with stripes that run to the left" width="760"></p>
 
-All three bars get the same numbers at the same moments. **Which one's fastest?** Most people say the last one. Stripes that run *against* the bar make it look as if it's rushing past them. It isn't faster at all, and that's the nicest trick on this page.
+All three bars get the same numbers at the same moments. **Which one's fastest?** Many people say the last one. Stripes that run *against* the bar make it look as if it's rushing past them. It isn't faster at all, and that's the nicest trick on this page.
 
 **You should see:** a bar that fills smoothly, with stripes that run the other way.
 
@@ -296,7 +298,7 @@ The words are gone in `0.1s`, before the button gets too narrow for them. It's `
 
 **You should see:** press it, and it shrinks to a blue dot.
 
-Then the ring. It's a small drawing, three quarters of a circle, and it's lying on the button already. It waits until the button's small, fades in, and turns for as long as it takes:
+Then the ring. Three things lie on the same spot already: the button, a ring and a tick. The ring is a small drawing, and it's the second of the three, so it's `svg:nth-child(2)`. It waits until the button's small, fades in, and turns for as long as it takes:
 
 ```css
 .sending .send svg:nth-child(2) {
@@ -314,7 +316,7 @@ Then the ring. It's a small drawing, three quarters of a circle, and it's lying 
 
 **`0.2s 0.25s`** is *take 0.2 seconds, but wait 0.25 seconds first*.
 
-And at the end, a tick. It's drawn as with a pen. In the drawing, the line has a dash that's as long as the whole line. Push the dash away by its own length, and there's nothing to see. Pull it back, and the line is drawn:
+And at the end, the third one: a tick. It's drawn as with a pen. In the drawing, the line has a dash that's as long as the whole line. Push the dash away by its own length, and there's nothing to see. Pull it back, and the line is drawn:
 
 ```css
 .stroke {
@@ -346,6 +348,16 @@ And at the end, a tick. It's drawn as with a pen. In the drawing, the line has a
 ---
 
 ## Use them in your own app
+
+Your Java only has to say which part of the story you're in, and it says so with a class. Put one on when the waiting starts, and take it off when the answer's there:
+
+```java
+addClass("looking");                  // the bar and the shimmer
+friends.find("Priya", friend -> {     // your own code, which answers later
+    removeClass("looking");
+    addClass("ready");                // the files
+});
+```
 
 - **Wait before you show anything.** If it takes less than half a second, show nothing at all. A loader that flashes up makes a fast app feel slow. One `animation-delay: 0.5s` on the loader does it.
 - **Take turns.** In this app, the running bar, the shimmer and the ring are never there at the same time for the same thing. One wait, one loader.
