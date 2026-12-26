@@ -8229,43 +8229,8 @@ css/css-masking/parsing/clip-path-valid.html
   takes clip-path: url("https://example.com/")
 css/css-masking/parsing/mask-repeat-invalid.html
   refuses mask-repeat: repeat; round
-css/css-mixins/functions/dashed-function-named-arg.tentative.html
-  refuses top: --func(--myident:)
-  refuses top: --func( --myident:)
-  refuses top: --func(--myident :)
-  refuses top: --func(--myident: )
-  refuses top: --func( --myident : )
-  refuses top: --func(10px, --myident : )
 css/css-mixins/functions/dashed-function-parsing.html
-  refuses top: --func(!)
-  refuses top: --func( !)
-  refuses top: --func( ! )
-  refuses top: --func(! )
-  refuses top: --func(;)
   refuses top: --func(url(\ ))
-  refuses top: --func(red !important)
-  refuses top: --func({red !important})
-  refuses top: --func({red} !important)
-  refuses top: --func(asdf,)
-  refuses top: --func(,)
-  refuses top: --func(, )
-  refuses top: --func( ,)
-  refuses top: --func( , )
-  refuses top: --func(a,,b)
-  refuses top: --func(a, ,b)
-  refuses top: --func(123 {})
-  refuses top: --func(1{})
-  refuses top: --func({}1)
-  refuses top: --func( {}1)
-  refuses top: --func({}1 )
-  refuses top: --func({} 1)
-  refuses top: --func(1, 2{})
-  refuses top: --func(1,2{})
-  refuses top: --func(1,2{} )
-  refuses top: --func(1, {}2)
-  refuses top: --func({})
-  refuses top: --func(1, {})
-  refuses top: --func(1, { })
 css/css-multicol/inheritance.html
   column-rule-color isn't inherited
   column-rule-width isn't inherited

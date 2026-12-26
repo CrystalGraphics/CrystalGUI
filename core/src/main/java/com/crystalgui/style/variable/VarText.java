@@ -339,35 +339,59 @@ public final class VarText {
         return -1;
     }
 
-    /** A call's arguments, {@code tokens} left on its {@code )}; a trailing comma adds none. Null when one is malformed. */
+    /**
+     * A call's arguments, {@code tokens} left on its {@code )}. Null when one is malformed: empty, holding a {@code !} or
+     * {@code ;} of its own, starting {@code --name:} (which CSS keeps for named arguments), or with braces that are not
+     * around all of it.
+     */
     @Nullable
     private static List<VarText> arguments(String value, CssTokenizer tokens, int nesting) {
         List<VarText> out = new ArrayList<>();
         int start = tokens.end();
         int depth = 0;
+        // {...} is one argument whatever commas it holds, and is written without its braces
+        boolean braced = false, closed = false, any = false;
         while (true) {
             tokens.next();
             if (tokens.type() == CssToken.EOF) return null;
             boolean end = tokens.type() == CssToken.RIGHT_PARENTHESIS && depth == 0;
             if (end || tokens.type() == CssToken.COMMA && depth == 0) {
                 String text = value.substring(start, tokens.start()).trim();
-                // {...} is one argument whatever commas it holds, and is written without its braces
-                if (text.length() >= 2 && text.charAt(0) == '{' && text.charAt(text.length() - 1) == '}') {
-                    text = text.substring(1, text.length() - 1).trim();
+                if (!any) return end && out.isEmpty() ? out : null;
+                if (braced) {
+                    if (!closed) return null;
+                    text = text.substring(text.indexOf('{') + 1, text.lastIndexOf('}')).trim();
+                    if (text.isEmpty()) return null;
+                } else if (NAMED_ARGUMENT.matcher(text).lookingAt()) {
+                    return null;
                 }
-                if (!(end && text.isEmpty() && out.isEmpty())) {
-                    VarText argument = parse(text, nesting + 1);
-                    if (argument == null) return null;
-                    out.add(argument);
-                }
-                start = tokens.end();
+                VarText argument = parse(text, nesting + 1);
+                if (argument == null) return null;
+                out.add(argument);
                 if (end) return out;
+                start = tokens.end();
+                braced = closed = any = false;
                 continue;
             }
+            if (!tokens.type().blank()) {
+                char c = value.charAt(tokens.start());
+                if (closed) return null;
+                if (c == '{' && depth == 0) {
+                    if (any) return null;
+                    braced = true;
+                }
+                if (depth == 0 && (c == '!' || c == ';') || braced && depth == 1 && c == '!') return null;
+                any = true;
+            }
             if (tokens.type().opens()) depth++;
-            else if (tokens.type().closes()) depth--;
+            else if (tokens.type().closes()) {
+                depth--;
+                if (braced && depth == 0 && value.charAt(tokens.start()) == '}') closed = true;
+            }
         }
     }
+
+    private static final java.util.regex.Pattern NAMED_ARGUMENT = java.util.regex.Pattern.compile("--[\\w-]+\\s*:");
 
     /** {@code light-dark(}'s two halves, {@code tokens} left on its {@code )}; null when there aren't exactly two. */
     @Nullable
