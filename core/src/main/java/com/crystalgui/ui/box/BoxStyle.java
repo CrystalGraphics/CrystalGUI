@@ -1,5 +1,8 @@
 package com.crystalgui.ui.box;
 
+import com.crystalgui.style.property.layout.FlexShorthand;
+import dev.vfyjxf.taffy.style.TableStyle;
+import com.crystalgui.style.property.visual.table.TableDisplay;
 import com.crystalgui.style.property.visual.inline.InlineDisplay;
 import com.crystalgui.style.property.layout.FlowDisplay;
 import com.crystalgui.style.property.visual.scroll.PositionScheme;
@@ -66,7 +69,6 @@ public final class BoxStyle {
     private BoxStyle() {
     }
 
-    /** Writes every layout-facing value of {@code computed} into {@code bridge}'s style. */
     /** {@code position: static}: said outright, or the web's set with no {@code position} written from a sheet or Java. */
     static boolean isStatic(ComputedStyle c) {
         return c.get(StylePropertyRegistry.POSITION_SCHEME) == PositionScheme.STATIC
@@ -75,6 +77,7 @@ public final class BoxStyle {
                 && (c.isSet(StylePropertyRegistry.POSITION_SCHEME) || !c.isSet(LayoutProperties.POSITION));
     }
 
+    /** Writes every layout-facing value of {@code computed} into {@code bridge}'s style. */
     public static void apply(TaffyBridge bridge, ComputedStyle c) {
         apply(bridge, c, false);
     }
@@ -140,7 +143,10 @@ public final class BoxStyle {
         bridge.setFlexShrink(c.get(LayoutProperties.FLEX_SHRINK));
         bridge.setFlexWrap(c.get(LayoutProperties.FLEX_WRAP));
         bridge.setFlexLineCount(c.get(LayoutProperties.FLEX_LINE_COUNT));
-        bridge.setFlexBasis(ZoomedLengths.of(c.get(LayoutProperties.FLEX_BASIS), z));
+        TaffyDimension basis = c.get(LayoutProperties.FLEX_BASIS);
+        // The 0% that `flex: 1` leaves out is 0px to today's layout
+        if (!c.webDefaults() && FlexShorthand.isOmitted(basis)) basis = TaffyDimension.length(0f);
+        bridge.setFlexBasis(ZoomedLengths.of(basis, z));
         bridge.setFlexGrow(c.get(LayoutProperties.FLEX_GROW));
 
         bridge.setWebLayout(c.webDefaults());
@@ -159,6 +165,7 @@ public final class BoxStyle {
         AlignContent justify = c.get(LayoutProperties.JUSTIFY_CONTENT);
         bridge.setJustifyContent(justify == AlignContent.AUTO ? null : justify);
         bridge.setAspectRate(c.isSet(LayoutProperties.ASPECT_RATIO) ? c.get(LayoutProperties.ASPECT_RATIO) : Float.NaN);
+        table(bridge, c);
 
         // Box -- min-size back to CSS's `auto`.
         // A MIRROR ROOT TAKES NO INSETS FROM ITS SOURCE. It shares the source node, so it shares the
@@ -277,4 +284,19 @@ public final class BoxStyle {
                 last.isEmpty() ? lines.grid().end : GridValue.parse(last).grid().start));
     }
 
+    /** In the web layout a table's parts are blocks that taffy's table computer lays out. */
+    private static void table(TaffyBridge bridge, ComputedStyle c) {
+        TableDisplay role = c.get(StylePropertyRegistry.TABLE_DISPLAY);
+        TableStyle table = bridge.style.webLayout ? TableLayout.web(c, role) : null;
+        bridge.setTable(table);
+        if (table == null) {
+            // A column says how wide cells are and shows nothing of its own
+            if (role == TableDisplay.COLUMN) bridge.setDisplay(TaffyDisplay.NONE);
+            return;
+        }
+        bridge.setDisplay(TaffyDisplay.BLOCK);
+        if (role != TableDisplay.CELL) return;
+        String align = c.get(StylePropertyRegistry.VERTICAL_ALIGN).keyword();
+        bridge.setAlignContent("middle".equals(align) ? AlignContent.CENTER : "bottom".equals(align) ? AlignContent.END : null);
+    }
 }

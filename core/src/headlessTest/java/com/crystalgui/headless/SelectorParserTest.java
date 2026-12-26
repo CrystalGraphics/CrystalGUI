@@ -121,13 +121,13 @@ public class SelectorParserTest {
     @Test
     public void whatIsNotSupportedSaysSo() {
         refused("[rarity=]", "isn't an attribute selector");
-        refused("[class=a]", "'.name'");
+        refused("[id=a]", "'#name'");
         refused("&.a", "'&'");
         refused("|text", "'|' isn't expected there");
         refused(":nth-col(2)", ":nth-col()");
         refused(":locked", ":state(locked)");
         refused("text::unheard-of", "::highlight");
-        refused(".a\\:b", "\\");
+        assertEquals("a:b", Selector.parse(".a\\:b").subject().simple().get(0).name());
     }
 
     @Test

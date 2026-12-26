@@ -1,5 +1,7 @@
 package com.crystalgui.conformance;
 
+import com.crystalgui.style.property.visual.shadow.ShadowList;
+import com.crystalgui.style.property.visual.shadow.Shadow;
 import com.crystalgui.style.property.visual.rule.RuleList;
 import com.crystalgui.style.property.visual.color.StyleColor;
 import com.crystalgui.style.property.visual.ClipPath;
@@ -286,6 +288,11 @@ public class MovementConformanceTest {
             return differs(Integer.toHexString(a.resolve(moved.computedStyle().get(StylePropertyRegistry.COLOR))),
                     Integer.toHexString(b.resolve(wanted.computedStyle().get(StylePropertyRegistry.COLOR))));
         }
+        if (is instanceof ShadowList a && should instanceof ShadowList b) {
+            String x = resolved(a, moved.computedStyle().get(StylePropertyRegistry.COLOR)),
+                    y = resolved(b, wanted.computedStyle().get(StylePropertyRegistry.COLOR));
+            if (x.equals(y)) return null;
+        }
         // `rect()`, `xywh()` and `inset()` are three ways to say one rectangle
         ClipPath cut = is instanceof OffsetPath path ? path.shape() : is instanceof ClipPath clip ? clip : null;
         ClipPath wantedCut = should instanceof OffsetPath path ? path.shape() : should instanceof ClipPath clip ? clip : null;
@@ -304,6 +311,9 @@ public class MovementConformanceTest {
             // Not read back as a matrix, but one at two sizes says whether two spellings move the same distance
             String wrong = differs(matrix((Transform) is, 100f, 70f), matrix((Transform) should, 100f, 70f));
             return wrong != null ? wrong : differs(matrix((Transform) is, 1000f, 700f), matrix((Transform) should, 1000f, 700f));
+        }
+        if (box != null && property.name.equals("perspective-origin")) {
+            return differs(position(written, box), position(wantedWritten, box));
         }
         if (box != null && property.name.startsWith("transform-origin-")) {
             float basis = property.name.endsWith("x") ? box.width() : box.height();
@@ -325,6 +335,23 @@ public class MovementConformanceTest {
             return wrong != null ? wrong : differs(worked(written, 1000f), worked(wantedWritten, 1000f));
         }
         return differs(written, wantedWritten);
+    }
+
+    /** A shadow list with each {@code currentcolor} share read in the element's {@code color}. */
+    private static String resolved(ShadowList list, int color) {
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < list.size(); i++) {
+            Shadow each = list.get(i);
+            out.append(rounded(each.x() + "px " + each.y() + "px " + each.blur() + "px " + each.spread() + "px "))
+                    .append(Integer.toHexString(each.color().resolve(color))).append(each.inset() ? " inset, " : ", ");
+        }
+        return out.toString();
+    }
+
+    /** A position's two lengths in pixels of {@code box}, without the sides it names them from the start of. */
+    private static String position(String written, Box box) {
+        String[] parts = written.replaceAll("\\b(left|top) ", "").trim().split(" ");
+        return parts.length == 2 ? worked(parts[0], box.width()) + " " + worked(parts[1], box.height()) : written;
     }
 
     /** {@code written} with each percentage taken of {@code basis} and its math worked out. */

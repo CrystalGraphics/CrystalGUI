@@ -32,7 +32,7 @@ public record PositionTryRule(String name, @Nullable PositionArea area, float[] 
     private static final String[] SIDES = {"margin-top", "margin-right", "margin-bottom", "margin-left"};
 
     static Optional<PositionTryRule> parse(String name, List<CssSyntax.Declaration> declarations, SourcePlace place) {
-        if (!name.startsWith("--")) {
+        if (!name.startsWith("--") || name.matches("(?s).*[\\s,].*")) {
             CrystalGuiCore.LOGGER.warn("{} is skipped: its name starts with --", place.of("@position-try " + name));
             return Optional.empty();
         }

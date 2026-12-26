@@ -100,7 +100,7 @@ final class CounterWalk implements GeneratedContent.Counting {
         if (format == null) format = CounterStyles.resolve("decimal");
         if (format instanceof CounterStyleRule rule) return rule.prefix() + format.format(value) + rule.suffix();
         boolean bullet = type.equals("disc") || type.equals("circle") || type.equals("square")
-                || type.startsWith("disclosure");
+                || type.startsWith("disclosure") || type.startsWith("symbols(");
         return format.format(value) + (bullet ? " " : ". ");
     }
 

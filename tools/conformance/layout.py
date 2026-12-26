@@ -2,7 +2,7 @@
 
     python -I -X utf8 tools/conformance/layout.py grid        # or any other name in SUITES
 
-subgrid and css_flexbox are the web platform tests' pages, and the rest are Taffy's, the layout library. Each set is downloaded once, opened in
+subgrid, css_flexbox and css_tables are the web platform tests' pages, and the rest are Taffy's, the layout library. Each set is downloaded once, opened in
 headless Chrome, rewritten into CSS both have (layout.js says how), and its boxes written down in
 core/src/test/resources/conformance/<suite>.json. --out <folder> writes it somewhere else.
 """
@@ -25,7 +25,7 @@ TAFFY = "35996e71c7bf3aaccdd94eb1d446398f7a07ad57"
 # Taffy's pages leave their base stylesheet to a link
 BASE = ("<style>div{display:flex;box-sizing:border-box;position:relative;border:0 solid}"
         "#test-root{align-self:flex-start;font-size:10px}</style>")
-WEB = {"subgrid": "css/css-grid/subgrid", "css_flexbox": "css/css-flexbox"}
+WEB = {"subgrid": "css/css-grid/subgrid", "css_flexbox": "css/css-flexbox", "css_tables": "css/css-tables"}
 SUITES = {"grid": "test_fixtures/grid", "flexbox": "test_fixtures/flex", **WEB,
           **{name: "test_fixtures/" + name for name in ("block", "blockflex", "blockgrid", "gridflex", "grid_lanes", "float")}}
 # Folders of a web platform set that hold no test of their own, and those whose tests only a script can judge
@@ -135,7 +135,7 @@ def main():
     options = options.parse_args()
     root = wpt.here() if options.suite in WEB else taffy()
     folder = root / SUITES[options.suite]
-    if options.suite == "css_flexbox":
+    if options.suite.startswith("css_"):
         pages = web_tests(root, folder)
     else:
         pages = {file.stem: file.read_text(encoding="utf-8") for file in sorted(folder.glob("*.html"))

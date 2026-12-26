@@ -51,9 +51,6 @@ final class SelectorParser {
             "grammar-error", "interest-button", "permission-icon", "picker-icon", "search-text",
             "spelling-error", "target-text", "select-listbox");
 
-    private static final Set<String> NEVER_ELEMENT_FUNCTIONS = Set.of(
-            "picker");
-
     /** A state name no {@code setState} can set, since a CSS name has no space: what a never-matching state is. */
     private static SimpleSelector never(String name) {
         return SimpleSelector.named(SimpleSelector.Kind.STATE, "unsupported " + name);
@@ -133,6 +130,11 @@ final class SelectorParser {
             // In brackets it stays a pseudo-element nothing there can name: :is() drops it, :not() and :has() are refused
             if (depth > 0) continue;
             checkViewTransition(selector, found);
+            // A part has no transition of its own: read as a pseudo-element that is never there
+            if (selector.lastIndexOf("::part(", found.start()) > selector.lastIndexOf(',', found.start())) {
+                found.appendReplacement(out, "::-webkit-resizer");
+                continue;
+            }
             // The temporary elements are inside the root, so what was tested on it is tested on an ancestor
             boolean onCompound = found.start() > 0 && " \t\r\n\f,>+~(".indexOf(selector.charAt(found.start() - 1)) < 0;
             StringBuilder element = new StringBuilder(onCompound ? " view-transition" : "view-transition");
@@ -282,14 +284,10 @@ final class SelectorParser {
         List<SimpleSelector> simple = new ArrayList<>();
         List<SimpleSelector> after = new ArrayList<>();
         SimpleSelector pseudoElement = null;
+        boolean inert = false;
         int first = at;
         while (at < end && types.get(at) != CssToken.WHITESPACE && !isDelimiter(at, '>') && !isDelimiter(at, '+')
                 && !isDelimiter(at, '~')) {
-            if (pseudoElement != null && pseudoElement.kind() != SimpleSelector.Kind.PART
-                    && !pseudoElement.name().startsWith("::scroll-")) {
-                throw wrong("nothing can follow '::" + (pseudoElement.kind() == SimpleSelector.Kind.SLOTTED
-                        ? "slotted" : "highlight") + "()'");
-            }
             if (types.get(at) == CssToken.IDENT || isDelimiter(at, '*')) {
                 if (at > first) throw wrong("'" + textOf(at) + "' has to come before any class, id or state");
                 if (place == Place.BRACKETS_AFTER_PART) throw wrong("after '::part()', a type can't be tested");
@@ -298,7 +296,12 @@ final class SelectorParser {
             }
             SimpleSelector next = simple(end, place, pseudoElement != null, nesting);
             if (!next.isPseudoElement()) {
+                if (pseudoElement != null && !takesState(pseudoElement, next, after)) {
+                    throw wrong("'" + textOf(at - 1) + "' can't follow '" + written(pseudoElement) + "'");
+                }
                 (pseudoElement == null ? simple : after).add(next);
+            } else if (pseudoElement != null && inert(pseudoElement, next)) {
+                inert = true;
             } else if (pseudoElement == null) {
                 pseudoElement = next;
             } else if (pseudoElement.kind() == SimpleSelector.Kind.PART && next.kind() == SimpleSelector.Kind.HIGHLIGHT
@@ -309,7 +312,74 @@ final class SelectorParser {
             }
         }
         if (at == first) throw at < end ? unexpected() : wrong("a selector is missing");
+        if (inert) {
+            simple.add(never("pseudo-element"));
+            // Filed as an ordinary rule, which the state above keeps from matching
+            if (pseudoElement.kind() != SimpleSelector.Kind.HIGHLIGHT) {
+                pseudoElement = SimpleSelector.named(SimpleSelector.Kind.HIGHLIGHT, "::never");
+            }
+        }
         return new CompoundSelector(simple, pseudoElement, after);
+    }
+
+    /** A pseudo-element as a sheet writes it, for a message. */
+    private static String written(SimpleSelector pseudoElement) {
+        return switch (pseudoElement.kind()) {
+            case PART -> "::part()";
+            case SLOTTED -> "::slotted()";
+            default -> pseudoElement.name().startsWith("::") ? pseudoElement.name() : "::highlight()";
+        };
+    }
+
+    /** Whether {@code next} can be written after {@code first}, both pseudo-elements, though nothing draws the pair. */
+    private static boolean inert(SimpleSelector first, SimpleSelector next) {
+        String name = next.name();
+        if (first.kind() == SimpleSelector.Kind.PART) {
+            return name.equals(BACKDROP) || name.equals("::-webkit-resizer");
+        }
+        if (first.kind() == SimpleSelector.Kind.SLOTTED) {
+            return next.kind() == SimpleSelector.Kind.HIGHLIGHT && !name.equals(BACKDROP)
+                    && (name.startsWith("::") || name.equals("placeholder"))
+                    // A slotted element's first letter and line are not its to style
+                    && !name.startsWith("::first-");
+        }
+        return switch (first.name()) {
+            case "::picker" -> name.equals("::before") || name.equals("::after") || name.equals("::picker")
+                    || name.equals("placeholder") || name.equals(GeneratedContent.MARKER);
+            case "::before", "::after" -> name.equals(GeneratedContent.MARKER);
+            case "::column" -> name.equals("::scroll-marker");
+            default -> false;
+        };
+    }
+
+    /** Whether the state or class {@code next} can follow {@code pseudoElement}, with {@code after} already there. */
+    private static boolean takesState(SimpleSelector pseudoElement, SimpleSelector next, List<SimpleSelector> after) {
+        if (pseudoElement.kind() == SimpleSelector.Kind.PART) {
+            // `::part(a)::before:state(x)`: the generated element is no custom element
+            return next.kind() != SimpleSelector.Kind.STATE || next.name().startsWith("unsupported ")
+                    || after.stream().noneMatch(each -> each.kind() == SimpleSelector.Kind.HIGHLIGHT);
+        }
+        String name = pseudoElement.name();
+        if (pseudoElement.kind() == SimpleSelector.Kind.SLOTTED) {
+            // `:is()` and `:where()` of nothing, which match nothing
+            return (next.kind() == SimpleSelector.Kind.IS || next.kind() == SimpleSelector.Kind.WHERE)
+                    && next.list().selectors().isEmpty();
+        }
+        boolean state = next.kind() != SimpleSelector.Kind.CLASS && next.kind() != SimpleSelector.Kind.ID
+                && next.kind() != SimpleSelector.Kind.ATTRIBUTE;
+        // A search's text takes one state: whether it is the current find, or not
+        if (name.equals("::search-text")) return after.isEmpty() && isCurrent(next);
+        return name.startsWith("::scroll-") || name.equals("::file-selector-button") && state;
+    }
+
+    private static boolean isCurrent(SimpleSelector test) {
+        if (test.kind() == SimpleSelector.Kind.NOT) {
+            List<Selector> of = test.list().selectors();
+            return of.size() == 1 && of.get(0).compounds().size() == 1
+                    && of.get(0).compounds().get(0).simple().size() == 1
+                    && isCurrent(of.get(0).compounds().get(0).simple().get(0));
+        }
+        return test.kind() == SimpleSelector.Kind.STATE && test.name().equals("unsupported current");
     }
 
     private SimpleSelector type() {
@@ -365,9 +435,8 @@ final class SelectorParser {
         Matcher read = ATTRIBUTE.matcher(inside);
         if (!read.matches()) throw wrong("'[" + inside + "]' isn't an attribute selector");
         String name = read.group(1);
-        if (name.equalsIgnoreCase("class") || name.equalsIgnoreCase("id")) {
-            throw wrong("write a class as '.name' and an id as '#name'");
-        }
+        if (name.equalsIgnoreCase("id")) throw wrong("write an id as '#name'");
+        if (name.equalsIgnoreCase("class")) name = "class";
         if (read.group(2) == null) return SimpleSelector.attribute(name, null);
         String value = read.group(3) != null ? read.group(3) : read.group(4) != null ? read.group(4) : read.group(5);
         return SimpleSelector.attribute(name,
@@ -405,6 +474,12 @@ final class SelectorParser {
                 return SimpleSelector.named(SimpleSelector.Kind.HIGHLIGHT, "::" + name.toLowerCase(Locale.ROOT));
             }
             if (element) throw unsupportedElement(name);
+            boolean ofPart = afterPart || place == Place.BRACKETS_AFTER_PART;
+            // A printed page's sides, which a part is not
+            if (ofPart && (name.equalsIgnoreCase("first") || name.equalsIgnoreCase("left")
+                    || name.equalsIgnoreCase("right"))) {
+                throw notOfPart(name);
+            }
             return pseudoClass(name, afterPart || place == Place.BRACKETS_AFTER_PART);
         }
         String called = name(at).toLowerCase(Locale.ROOT);
@@ -534,7 +609,10 @@ final class SelectorParser {
                 return SimpleSelector.named(SimpleSelector.Kind.LANG, codes.toString());
             }
             // No host is above a tree, so this asks about nothing
-            case "host-context": return never(name);
+            case "host-context":
+                if (inside == Place.BRACKETS_AFTER_PART) throw notOfPart(name);
+                oneCompound(":host-context(.dark)", from, close, inside, nesting);
+                return never(name);
             case "state": return SimpleSelector.named(SimpleSelector.Kind.STATE, onlyName(":state(locked)", from, close));
             default: throw wrong("':" + name + "()' isn't supported");
         }
@@ -633,7 +711,12 @@ final class SelectorParser {
             return SimpleSelector.named(SimpleSelector.Kind.PART, names("::part(label)", from, close));
         }
         if (name.equals("scroll-button")) return scrollButton(from, close);
-        if (NEVER_ELEMENT_FUNCTIONS.contains(name)) return SimpleSelector.named(SimpleSelector.Kind.HIGHLIGHT, "::" + name);
+        if (name.equals("picker")) {
+            if (!onlyName("::picker(select)", from, close).equalsIgnoreCase("select")) {
+                throw wrong("'::picker()' takes 'select'");
+            }
+            return SimpleSelector.named(SimpleSelector.Kind.HIGHLIGHT, "::picker");
+        }
         if (!name.equals("highlight")) throw unsupportedElement(name);
         // NOT A CSS NAME: it is a tree-sitter capture, and those have dots ("function.builtin"). Refusing one once lost
         // the whole user-agent sheet, so no element had a size and the window was black.
@@ -641,6 +724,8 @@ final class SelectorParser {
         if (argument.indexOf('\\') >= 0) {
             return SimpleSelector.named(SimpleSelector.Kind.HIGHLIGHT, onlyName("::highlight(keyword)", from, close));
         }
+        // `*` is every highlight, which no registered name is
+        if (argument.equals("*")) return SimpleSelector.named(SimpleSelector.Kind.HIGHLIGHT, argument);
         boolean valid = !argument.isEmpty();
         for (int i = 0; i < argument.length(); i++) {
             valid &= CssTokenizer.isNameChar(argument.charAt(i)) || argument.charAt(i) == '.';

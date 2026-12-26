@@ -394,6 +394,10 @@ public final class VarText {
 
     private static final Pattern NAMED_ARGUMENT = Pattern.compile("--[\\w-]+\\s*:");
 
+    private static boolean isString(String half) {
+        return half.startsWith("\"") || half.startsWith("'");
+    }
+
     /** {@code light-dark(}'s two halves, {@code tokens} left on its {@code )}; null when there aren't exactly two. */
     @Nullable
     private static Choice choice(String value, CssTokenizer tokens, int nesting) {
@@ -415,6 +419,8 @@ public final class VarText {
         VarText light = parse(value.substring(start, comma).trim(), nesting + 1);
         VarText dark = parse(value.substring(comma + 1, tokens.start()).trim(), nesting + 1);
         if (light == null || dark == null || light.text.isEmpty() || dark.text.isEmpty()) return null;
+        // A colour or a picture, never a bare string
+        if (isString(light.text) || isString(dark.text)) return null;
         return new Choice(light, dark);
     }
 

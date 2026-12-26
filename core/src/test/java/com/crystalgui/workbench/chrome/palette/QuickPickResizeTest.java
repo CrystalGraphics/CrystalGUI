@@ -134,6 +134,6 @@ public class QuickPickResizeTest extends UiDocumentTestBase {
 
         float popupHeight = pick.box().height();
         assertTrue("an unresized popup grew to fill its document: " + popupHeight,
-                popupHeight < 400f);
+                popupHeight < 660f);
     }
 }

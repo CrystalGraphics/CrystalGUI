@@ -17,7 +17,6 @@ color-rendering
 column-height
 column-wrap
 dynamic-range-limit
-flex-line-count
 forced-color-adjust
 frame-sizing
 image-orientation
@@ -31,9 +30,6 @@ object-view-box
 orphans
 overscroll-container-type
 print-color-adjust
-ruby-align
-ruby-overhang
-ruby-position
 scroll-axis-lock
 shape-image-threshold
 shape-margin
@@ -45,7 +41,6 @@ text-fit
 text-orientation
 text-rendering
 text-size-adjust
-tooltip-delay
 touch-action
 widows
 window-drag

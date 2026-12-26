@@ -32,7 +32,8 @@ import java.util.Set;
  * CSS anchor positioning. {@link #place} moves each absolutely positioned box that has a {@code position-area} to that
  * region of its anchor: between layout and compose, so it follows a scroll with no relayout, keeping the size layout
  * gave it. {@link #apply} works out {@code anchor()} and {@code anchor-size()} after a layout and writes them for
- * another one, so those follow a scroll at the next layout.
+ * another one; until that next layout, {@code place} moves a box with an {@code anchor()} inset as far as its anchor has
+ * moved since.
  *
  * <p>Positions are read from layout and scroll offsets, not transforms. The box fits if it lies inside its containing
  * block, the padding box of the box it is placed in; margins are the gap, and are flipped with a flipped area.</p>
@@ -41,8 +42,19 @@ final class AnchorLayout {
 
     private final Set<Box> named = new LinkedHashSet<>();
     private final Set<Box> placed = new LinkedHashSet<>();
-    /** Boxes with an {@code anchor()} or {@code anchor-size()}, and what was last written for each property. */
-    private final Map<Box, float[]> measured = new LinkedHashMap<>();
+    /** Boxes with an {@code anchor()} or {@code anchor-size()}. */
+    private final Map<Box, Measured> measured = new LinkedHashMap<>();
+
+    private static final Edge[] EDGES = Edge.values();
+    private static final Size[] SIZES = Size.values();
+
+    private static final class Measured {
+        /** What was last written for each property. */
+        final float[] written = new float[EDGES.length + SIZES.length];
+        /** Each way's anchor, where it was from the containing block then, and how far the box was moved since. */
+        Box anchorX, anchorY;
+        float fromX, fromY, shiftX, shiftY;
+    }
 
     /** Where a candidate area puts the box, kept to allocate nothing while something animates. */
     private float x, y;
@@ -56,11 +68,11 @@ final class AnchorLayout {
         else named.add(box);
         if (AnchorExpression.anyParsed() && measures(style)) {
             // The style has just overwritten whatever was written, so all of it is written again
-            float[] written = new float[Edge.values().length + Size.values().length];
-            Arrays.fill(written, Float.NEGATIVE_INFINITY);
-            measured.put(box, written);
+            Measured fresh = new Measured();
+            Arrays.fill(fresh.written, Float.NEGATIVE_INFINITY);
+            unshift(box, measured.put(box, fresh));
         } else {
-            measured.remove(box);
+            unshift(box, measured.remove(box));
         }
         boolean asks = !style.get(StylePropertyRegistry.POSITION_AREA).isNone()
                 && (box.hostOverride != null || style.get(LayoutProperties.POSITION) == TaffyPosition.ABSOLUTE);
@@ -73,8 +85,17 @@ final class AnchorLayout {
         }
     }
 
+    /** Whether {@link #place} has nothing to move. */
     boolean isEmpty() {
-        return placed.isEmpty();
+        return placed.isEmpty() && measured.isEmpty();
+    }
+
+    /** Has layout read a moved box again; true if it had been moved. */
+    private static boolean unshift(Box box, @Nullable Measured was) {
+        if (was == null || was.shiftX == 0f && was.shiftY == 0f) return false;
+        was.shiftX = was.shiftY = 0f;
+        box.read = false;
+        return true;
     }
 
     boolean measuresNothing() {
@@ -91,27 +112,29 @@ final class AnchorLayout {
     /** After a layout. True where a value moved and another layout is needed. */
     boolean apply(TaffyTree taffy) {
         boolean again = false;
-        for (Map.Entry<Box, float[]> entry : measured.entrySet()) {
+        for (Map.Entry<Box, Measured> entry : measured.entrySet()) {
             Box box = entry.getKey();
             ComputedStyle style = box.node.computedStyle();
-            float[] written = entry.getValue();
+            Measured state = entry.getValue();
+            float[] written = state.written;
             float zoom = box.zoom();
-            boolean moved = false;
-            for (Edge edge : Edge.values()) {
+            boolean moved = unshift(box, state);
+            state.anchorX = state.anchorY = null;
+            for (Edge edge : EDGES) {
                 AnchorExpression expression = expression(style.get(edge.property));
                 if (expression == null) continue;
-                float value = evaluate(box, style, expression, edge.horizontal, edge.inset, edge.fromEnd);
+                float value = evaluate(box, style, expression, edge.horizontal, edge.inset, edge.fromEnd, state);
                 if (Float.compare(value, written[edge.ordinal()]) == 0) continue;
                 written[edge.ordinal()] = value;
                 edge.write.accept(box.bridge, !Float.isNaN(value) ? LengthPercentageAuto.length(value * zoom)
                         : edge.inset ? LengthPercentageAuto.auto() : LengthPercentageAuto.length(0f));
                 moved = true;
             }
-            for (Size size : Size.values()) {
+            for (Size size : SIZES) {
                 AnchorExpression expression = expression(style.get(size.property));
                 if (expression == null) continue;
-                float value = evaluate(box, style, expression, size.horizontal, false, false);
-                int at = Edge.values().length + size.ordinal();
+                float value = evaluate(box, style, expression, size.horizontal, false, false, state);
+                int at = EDGES.length + size.ordinal();
                 if (Float.compare(value, written[at]) == 0) continue;
                 written[at] = value;
                 size.write.accept(box.bridge,
@@ -128,7 +151,7 @@ final class AnchorLayout {
 
     /** In CSS pixels against {@code box}'s containing block, or NaN where it has no anchor and no fallback. */
     private float evaluate(Box box, ComputedStyle style, AnchorExpression expression, boolean horizontal,
-                           boolean inset, boolean fromEnd) {
+                           boolean inset, boolean fromEnd, Measured state) {
         Box host = box.placedIn();
         if (host == null) return Float.NaN;
         float zoom = box.zoom();
@@ -146,16 +169,27 @@ final class AnchorLayout {
             }
             float side = inset ? side(function, horizontal, fromEnd) : Float.NaN;
             if (Float.isNaN(side)) return null;
-            // From the containing block's padding edge; a fixed box does not move with what scrolls
-            float from = horizontal
-                    ? absoluteX(anchor) - absoluteX(host) - host.border.left
-                    + (box.fixedIn != null ? 0f : host.scrollLeft() * host.zoom())
-                    : absoluteY(anchor) - absoluteY(host) - host.border.top
-                    + (box.fixedIn != null ? 0f : host.scrollTop() * host.zoom());
+            float from = from(box, host, anchor, horizontal);
+            if (horizontal && state.anchorX == null) {
+                state.anchorX = anchor;
+                state.fromX = from;
+            } else if (!horizontal && state.anchorY == null) {
+                state.anchorY = anchor;
+                state.fromY = from;
+            }
             float coordinate = (from + side * (horizontal ? anchor.width : anchor.height)) / zoom;
             return fromEnd ? (horizontal ? width : height) - coordinate : coordinate;
         }, horizontal || !inset ? width : height);
         return value == null ? Float.NaN : value;
+    }
+
+    /** Where {@code anchor} is from the containing block's padding edge; a fixed box does not move with what scrolls. */
+    private static float from(Box box, Box host, Box anchor, boolean horizontal) {
+        return horizontal
+                ? absoluteX(anchor) - absoluteX(host) - host.border.left
+                + (box.screenFixed ? 0f : host.scrollLeft() * host.zoom())
+                : absoluteY(anchor) - absoluteY(host) - host.border.top
+                + (box.screenFixed ? 0f : host.scrollTop() * host.zoom());
     }
 
     /** The side as a fraction from the anchor's start, or NaN for one of the other axis. */
@@ -175,10 +209,10 @@ final class AnchorLayout {
     }
 
     private static boolean measures(ComputedStyle style) {
-        for (Edge edge : Edge.values()) {
+        for (Edge edge : EDGES) {
             if (expression(style.get(edge.property)) != null) return true;
         }
-        for (Size size : Size.values()) {
+        for (Size size : SIZES) {
             if (expression(style.get(size.property)) != null) return true;
         }
         return false;
@@ -238,6 +272,7 @@ final class AnchorLayout {
     }
 
     void place(BoxTree tree) {
+        for (Map.Entry<Box, Measured> entry : measured.entrySet()) follow(tree, entry.getKey(), entry.getValue());
         for (Box box : placed) {
             Box host = box.placedIn();
             ComputedStyle style = box.node.computedStyle();
@@ -252,6 +287,19 @@ final class AnchorLayout {
             }
             place(tree, box, host, anchor, style);
         }
+    }
+
+    private static void follow(BoxTree tree, Box box, Measured state) {
+        Box host = box.placedIn();
+        if (host == null) return;
+        float x = state.anchorX == null ? 0f : from(box, host, state.anchorX, true) - state.fromX;
+        float y = state.anchorY == null ? 0f : from(box, host, state.anchorY, false) - state.fromY;
+        if (x == state.shiftX && y == state.shiftY) return;
+        box.x += x - state.shiftX;
+        box.y += y - state.shiftY;
+        state.shiftX = x;
+        state.shiftY = y;
+        tree.transformsChanged(box);
     }
 
     private void place(BoxTree tree, Box box, Box host, Box anchor, ComputedStyle style) {

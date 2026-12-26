@@ -1,10 +1,4 @@
-taffy/grid/grid_absolute_hoisted_descendant_auto_placement.html
-  every element is where Chrome puts it
-taffy/grid/grid_absolute_hoisted_descendant_grid_area.html
-  every element is where Chrome puts it
 taffy/grid/grid_absolute_safe_static_outer_cb_tentative.html
-  every element is where Chrome puts it
-taffy/grid/grid_absolute_static_container_static_position_content_box.html
   every element is where Chrome puts it
 taffy/grid/grid_aspect_ratio_fill_child_max_height.html
   every element is where Chrome puts it
@@ -25,8 +19,6 @@ css/css-grid/subgrid/grid-gap-008.html
 css/css-grid/subgrid/grid-gap-009.html
   every element is where Chrome puts it
 css/css-grid/subgrid/independent-formatting-context.html
-  every element is where Chrome puts it
-css/css-grid/subgrid/line-names-007.html
   every element is where Chrome puts it
 css/css-grid/subgrid/orthogonal-writing-mode-001.html
   every element is where Chrome puts it
