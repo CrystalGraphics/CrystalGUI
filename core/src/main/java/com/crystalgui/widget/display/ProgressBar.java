@@ -1,6 +1,7 @@
 package com.crystalgui.widget.display;
 
 import com.crystalgui.ui.service.FrameScheduler;
+import com.crystalgui.style.CssDefaults;
 import com.crystalgui.core.signal.Connection;
 import com.crystalgui.style.property.visual.transform.Transform;
 import com.crystalgui.ui.box.Box;
@@ -88,6 +89,11 @@ public class ProgressBar extends UIElement {
 
     /** Held, so the service can tell it is already live. @see FrameScheduler#afterLayoutIfAbsent */
     private final FrameScheduler.StoppingHook sweepHook = this::tickFrame;
+
+    @Override
+    public CssDefaults widgetDefaults() {
+        return CssDefaults.WEB;
+    }
 
     public ProgressBar() {
         super(NAME);
