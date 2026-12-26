@@ -100,4 +100,45 @@ public class VerticalWritingLayoutTest extends UiDocumentTestBase {
         document.update(800f, 600f);
         assertEquals("two to a column", 0f, third.box().y(), 0.5f);
     }
+
+    /** A box its parent does not contain is laid out in the one that does, whichever way that one's lines run. */
+    @Test
+    public void anAbsoluteBoxLeavesAVerticalParent() {
+        document.styles().addStylesheet(StyleSheet.parse(".page { display: block; width: 300px; height: 200px; } "
+                + ".v { display: block; position: static; writing-mode: vertical-rl; height: 100px; } "
+                + ".out { display: block; position: absolute; } .corner { right: 10px; bottom: 0; } "
+                + ".line { display: block; width: 20px; height: 40px; }"));
+        UIElement page = element(document, "page");
+        UIElement vertical = element(page, "v");
+        element(vertical, "line");
+        UIElement corner = element(vertical, "out");
+        corner.addClass("corner");
+        element(corner, "line");
+        element(corner, "line");
+        UIElement stays = element(vertical, "out");
+        element(stays, "line");
+        document.update(800f, 600f);
+        assertEquals("250,160 40x40", rect(corner));
+        assertEquals("20,0 20x40", rect(corner.children().get(0)));
+        assertEquals("where the flow would have put it", "260,0 20x40", rect(stays));
+    }
+
+    @Test
+    public void linesThatStackLeftwardsScrollToNegativeOffsets() {
+        document.styles().addStylesheet(StyleSheet.parse(".v { display: block; writing-mode: vertical-rl; "
+                + "width: 100px; height: 50px; overflow: hidden; } .line { display: block; width: 40px; height: 40px; }"));
+        UIElement scroller = element(document, "v");
+        UIElement first = element(scroller, "line");
+        for (int i = 1; i < 5; i++) element(scroller, "line");
+        document.update(800f, 600f);
+        assertEquals("starts at its right edge", "60,0 40x40", rect(first));
+        assertEquals(-100f, scroller.box().minScrollLeft(), 0.5f);
+        assertEquals(0f, scroller.box().maxScrollLeft(), 0f);
+        scroller.box().setScroll(-60f, 0f);
+        assertEquals(-60f, scroller.scrollLeft(), 0f);
+        document.update(800f, 600f);
+        assertEquals(-60f, scroller.scrollLeft(), 0f);
+        scroller.box().setScroll(-500f, 0f);
+        assertEquals(-100f, scroller.scrollLeft(), 0f);
+    }
 }
