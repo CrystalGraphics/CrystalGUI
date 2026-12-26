@@ -13,7 +13,7 @@ import java.util.function.Function;
 import org.junit.Test;
 
 import com.crystalgui.text.Graphemes;
-import com.crystalgui.text.PageWords;
+import com.crystalgraphics.text.unicode.CgWords;
 
 /**
  * The caret's characters and a text box's words against Unicode's own test files, after
@@ -33,14 +33,15 @@ public class TextConformanceTest {
     }
 
     /**
-     * The words of a page and a text box, as Chrome's are. The code editor's are VS Code's
-     * ({@link com.crystalgui.text.WordOperations}), on purpose, and are not scored here.
+     * Unicode's word boundaries, which {@link com.crystalgui.text.PageWords} starts from, changing what Chrome
+     * changes. The code editor's words are VS Code's ({@link com.crystalgui.text.WordOperations}), on purpose, and
+     * are not scored here.
      */
     @Test
     public void words() throws IOException {
         play("text-words", "WordBreakTest.txt", text -> {
             BitSet at = new BitSet();
-            for (int boundary : PageWords.boundaries(text)) at.set(boundary);
+            for (int boundary : CgWords.boundaries(text)) at.set(boundary);
             return at;
         });
     }

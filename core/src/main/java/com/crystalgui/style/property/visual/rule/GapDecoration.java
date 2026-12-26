@@ -64,7 +64,18 @@ public final class GapDecoration {
 
     private static StyleProperty<RuleInset> inset(String name) {
         return StylePropertyRegistry.create(name, RuleInset.class, RuleInset.ZERO,
-                raw -> StyleValue.of(raw, RuleInset.parse(raw)));
+                        raw -> StyleValue.of(raw, RuleInset.parse(raw)))
+                .setAllowTransition(true).setInterpolator(GapDecoration::blend);
+    }
+
+    /** Two insets of one unit, or either of them zero; anything else changes halfway. */
+    private static RuleInset blend(RuleInset from, RuleInset to, float t) {
+        CssLength a = from.length(), b = to.length();
+        boolean mixes = !from.overlapJoin() && !to.overlapJoin()
+                && (a.unit() == b.unit() || a.value() == 0f || b.value() == 0f);
+        if (!mixes) return t < 0.5f ? from : to;
+        CssLength.Unit unit = a.value() == 0f ? b.unit() : a.unit();
+        return new RuleInset(new CssLength(a.value() + (b.value() - a.value()) * t, unit), false);
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
