@@ -1,5 +1,7 @@
 package com.crystalgui.ui.box;
 
+import com.crystalgui.style.property.visual.inline.InlineDisplay;
+import com.crystalgui.style.property.layout.FlowDisplay;
 import com.crystalgui.style.property.visual.scroll.PositionScheme;
 import com.crystalgui.style.ComputedStyle;
 import com.crystalgui.style.TaffyBridge;
@@ -112,6 +114,10 @@ public final class BoxStyle {
         // Taffy lays out in device pixels: every length at the box's effective zoom, as Blink resolves them
         float z = c.effectiveZoom();
         bridge.setDisplay(c.get(LayoutProperties.DISPLAY));
+        bridge.setFloat(c.get(LayoutProperties.FLOAT));
+        bridge.setClear(c.get(LayoutProperties.CLEAR));
+        bridge.setFlowRoot(c.get(LayoutProperties.FLOW_DISPLAY) == FlowDisplay.FLOW_ROOT
+                || c.get(StylePropertyRegistry.INLINE_DISPLAY) == InlineDisplay.INLINE_BLOCK);
         bridge.setOverflow(StylePropertyRegistry.toTaffyOverflow(c.get(StylePropertyRegistry.OVERFLOW_X)),
                 StylePropertyRegistry.toTaffyOverflow(c.get(StylePropertyRegistry.OVERFLOW_Y)));
         bridge.setDirection(c.get(LayoutProperties.DIRECTION));

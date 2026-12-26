@@ -77,8 +77,17 @@ public class LayoutProperties {
             .create("display", TaffyDisplay.class, TaffyDisplay.FLEX)
             .setAllowTransition(true).setDiscrete(true)
             .setInterpolator(DISPLAY_ALLOW_DISCRETE)
-            // A block is every formatting root here
+            // What makes a flow-root one is FLOW_DISPLAY's
             .parsing(parser -> raw -> parser.parse(raw.trim().matches("(?i)flow|flow-root") ? "block" : raw));
+    /** {@code display: flow-root}: a block that keeps its floats and margins to itself. Written by {@code display}. */
+    public static final StyleProperty<FlowDisplay> FLOW_DISPLAY = StylePropertyRegistry
+            .create("flow-display", FlowDisplay.class, FlowDisplay.NONE).setAuthoredThrough("display");
+    /** Block layout places it; text beside it in the same container goes round it. */
+    public static final StyleProperty<TaffyFloat> FLOAT = StylePropertyRegistry.create("float", TaffyFloat.class, TaffyFloat.NONE)
+            // Chromium reads these and floats nothing
+            .parsing(parser -> raw -> parser.parse(raw.trim().matches("(?i)top|bottom|start|end") ? "none" : raw));
+    /** Starts a block below the floats on these sides. */
+    public static final StyleProperty<TaffyClear> CLEAR = StylePropertyRegistry.create("clear", TaffyClear.class, TaffyClear.NONE);
     public static final StyleProperty<TaffyDirection> DIRECTION = StylePropertyRegistry.create("direction", TaffyDirection.class, TaffyDirection.INHERIT);
     public static final StyleProperty<TaffyDimension> FLEX_BASIS = create("flex-basis", TaffyDimension.auto())
             .refusing(CssRefusals.NEGATIVE)

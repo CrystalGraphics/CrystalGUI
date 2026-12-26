@@ -272,10 +272,6 @@ public final class WebCompat {
 
     // ── boxes and floats ──
 
-    public static final StyleProperty<String> FLOAT = keyword("float", "none", false,
-            "none", "left", "right", "inline-start", "inline-end", "top", "bottom", "start", "end");
-    public static final StyleProperty<String> CLEAR = keyword("clear", "none", false,
-            "none", "left", "right", "both", "inline-start", "inline-end");
     public static final StyleProperty<String> BOX_DECORATION_BREAK = keyword("box-decoration-break", "slice", false,
             "slice", "clone");
     public static final StyleProperty<String> ORPHANS = prop("orphans", "2", true, v -> integer(v, 1))

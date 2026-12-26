@@ -5,9 +5,9 @@ web-platform-tests `0a65532a3871`.
 | Suite | Right | Of | | Left out |
 |---|---|---|---|---|
 | block | 297 | 327 | 90.8% |  |
-| css_flexbox | 701 | 1,321 | 53.0% | 35: form controls, which only a web page has; 7: frames and video, which aren't CSS; 124: needs JavaScript to run |
+| css_flexbox | 778 | 1,321 | 58.8% | 35: form controls, which only a web page has; 7: frames and video, which aren't CSS; 124: needs JavaScript to run |
 | flexbox | 707 | 711 | 99.4% | 11: scrollbars that take up room, as a browser's own do |
-| float | 0 | 63 | 0.0% |  |
+| float | 61 | 63 | 96.8% |  |
 | grid | 676 | 713 | 94.8% | 1: Chrome fails it too; 3: form controls, which only a web page has; 2: needs JavaScript to run; 13: scrollbars that take up room, as a browser's own do; 2: the page can't be recorded |
 | grid_lanes | 115 | 119 | 96.6% |  |
 | movement | 42,046 | 53,980 | 77.8% | 3318: Chrome fails it too; 28: not a moment: the reading suite has it |

@@ -33,7 +33,7 @@ public final class DisplayShorthand implements Shorthand {
     @Override
     public List<StyleProperty<?>> longhands() {
         return List.of(LayoutProperties.DISPLAY, StylePropertyRegistry.TABLE_DISPLAY, GridLanes.DISPLAY,
-                StylePropertyRegistry.INLINE_DISPLAY);
+                StylePropertyRegistry.INLINE_DISPLAY, LayoutProperties.FLOW_DISPLAY);
     }
 
     @Override
@@ -79,6 +79,8 @@ public final class DisplayShorthand implements Shorthand {
         out.add(Shorthand.declaration(GridLanes.DISPLAY, lanes, important));
         out.add(Shorthand.declaration(StylePropertyRegistry.INLINE_DISPLAY, level.name().toLowerCase(Locale.ROOT).replace('_', '-'),
                 important));
+        out.add(Shorthand.declaration(LayoutProperties.FLOW_DISPLAY,
+                value.trim().equalsIgnoreCase("flow-root") ? "flow-root" : "none", important));
         return true;
     }
 }

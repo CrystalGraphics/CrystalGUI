@@ -61,6 +61,8 @@ public class LayoutConformanceTest {
         // #body keeps the height of its pages, as Chrome's does: stretched, it would make theirs definite
         StringBuilder css = new StringBuilder("* { ").append(INITIAL).append("} #body { align-self: flex-start; flex-direction: column; width: 800px; "
                 + "align-items: stretch; }\n");
+        // A page with floats was recorded as blocks
+        if (page.has("flows") && page.get("flows").getAsBoolean()) css.append("#body { display: flow-root; }\n");
         UIDocument document = new UIDocument();
         UIElement body = new UIElement();
         body.setId("body");

@@ -174,7 +174,7 @@ public class InlineLayoutTest {
         UIElement row = new UIElement().addClass("row"), left = new UIElement().addClass("l"),
                 right = new UIElement().addClass("r"), next = new UIElement().addClass("l");
         row.append(left).append(right).append(next);
-        styled(".row { display: block; width: 100px; } .l { float: left; width: 40px; height: 10px; }"
+        styled(".row { display: flow-root; width: 100px; } .l { float: left; width: 40px; height: 10px; }"
                 + " .r { float: right; width: 30px; height: 10px; }", row);
         assertEquals(70f, right.box().x(), 0.5f);
         // No room beside the two: below them, at the left

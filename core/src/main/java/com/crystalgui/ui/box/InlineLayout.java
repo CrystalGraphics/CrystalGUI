@@ -1,7 +1,6 @@
 package com.crystalgui.ui.box;
 
 import javax.annotation.Nullable;
-import com.crystalgui.style.property.visual.compat.WebCompat;
 import com.crystalgraphics.api.text.CgLineShape;
 import com.crystalgui.style.property.layout.LegacyBoxProperties;
 import com.crystalgui.style.property.visual.text.WhiteSpace;
@@ -12,6 +11,8 @@ import dev.vfyjxf.taffy.geometry.FloatRect;
 import com.crystalgraphics.api.font.CgFontMetrics;
 import java.util.Arrays;
 import java.util.TreeMap;
+import dev.vfyjxf.taffy.style.TaffyClear;
+import dev.vfyjxf.taffy.style.TaffyFloat;
 import dev.vfyjxf.taffy.style.TaffyDimension;
 import com.crystalgui.render.text.ElementFont;
 import com.crystalgraphics.api.text.CgInlineBox;
@@ -170,8 +171,7 @@ final class InlineLayout {
     }
 
     private static boolean floated(Box box) {
-        String side = box.node.computedStyle().get(WebCompat.FLOAT);
-        return !side.equals("none") && !outOfFlow(box);
+        return box.node.computedStyle().get(LayoutProperties.FLOAT) != TaffyFloat.NONE && !outOfFlow(box);
     }
 
     private static boolean inlineLevel(Box box) {
@@ -252,7 +252,7 @@ final class InlineLayout {
         List<NodeId> out = new ArrayList<>(under.size());
         boolean block = formsRuns(box);
         for (int i = 0; i < under.size(); ) {
-            int end = i, inline = 0;
+            int end = i, inline = 0, floats = 0;
             // A block cutting its text short does it line by line, so even a lone text is a run
             boolean asked = block && (truncates(box) || ColumnLayout.columned(box.node.computedStyle()));
             while (block && end < under.size() && (inlineLevel(under.get(end)) || inline > 0 && outOfFlow(under.get(end)))) {
@@ -260,11 +260,13 @@ final class InlineLayout {
                     InlineDisplay level = under.get(end).node.computedStyle().get(StylePropertyRegistry.INLINE_DISPLAY);
                     asked |= floated(under.get(end)) || level == InlineDisplay.INLINE || level == InlineDisplay.INLINE_BLOCK;
                     inline++;
+                    if (floated(under.get(end))) floats++;
                 }
                 end++;
             }
             // Columns deal out words: without any, their boxes are the column pass's to move
-            if (inline == 0 || inline < 2 && !asked || ColumnLayout.columned(box.node.computedStyle())
+            // Floats with nothing to flow round them are block layout's to place
+            if (inline == floats || inline < 2 && !asked || ColumnLayout.columned(box.node.computedStyle())
                     && under.subList(i, end).stream().noneMatch(b -> b.node instanceof InlineText || opens(b))) {
                 out.add(under.get(i++).taffyId);
                 continue;
@@ -391,12 +393,13 @@ final class InlineLayout {
             float zoom = box.zoom;
             float w = (box.width + box.margin.left + box.margin.right) / zoom;
             float h = (box.height + box.margin.top + box.margin.bottom) / zoom;
-            boolean right = box.node.computedStyle().get(WebCompat.FLOAT).matches("right|inline-end");
-            String clear = box.node.computedStyle().get(WebCompat.CLEAR);
+            TaffyFloat side = box.node.computedStyle().get(LayoutProperties.FLOAT).physical(false);
+            boolean right = side == TaffyFloat.RIGHT;
+            TaffyClear clear = box.node.computedStyle().get(LayoutProperties.CLEAR).physical(false);
             float y = floor;
-            if (!clear.equals("none")) {
+            if (clear != TaffyClear.NONE) {
                 for (CgLineShape.Cut cut : cuts) {
-                    if (clear.equals("both") || clear.matches(cut.right() ? "right|inline-end" : "left|inline-start")) {
+                    if (clear == TaffyClear.BOTH || clear == (cut.right() ? TaffyClear.RIGHT : TaffyClear.LEFT)) {
                         y = Math.max(y, cut.bottom());
                     }
                 }

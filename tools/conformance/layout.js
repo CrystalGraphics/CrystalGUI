@@ -1,7 +1,7 @@
 // Runs in each page: turns it into what CrystalGUI has too (flex columns for blocks, a sized block for text), then records
 // every element's own CSS and where the browser put it.
 (function () {
-  const KEEP = /^(display|position|top|left|right|bottom|width|height|(min|max)-(width|height)|(min-|max-)?(inline|block)-size|margin-.*|padding-.*|border-(top|left|right|bottom)-width|box-sizing|flex-(direction|wrap|grow|shrink|basis|line-count)|order|(row|column)-gap|(align|justify)-(items|self|content)|grid-.*|overflow-[xy]|direction|aspect-ratio|container-type|contain)$/;
+  const KEEP = /^(display|position|top|left|right|bottom|width|height|(min|max)-(width|height)|(min-|max-)?(inline|block)-size|margin-.*|padding-.*|border-(top|left|right|bottom)-width|box-sizing|flex-(direction|wrap|grow|shrink|basis|line-count)|order|(row|column)-gap|(align|justify)-(items|self|content)|grid-.*|overflow-[xy]|direction|aspect-ratio|container-type|contain|float|clear)$/;
   const px = n => Math.round(n * 1000) / 1000;
   const all = () => [...document.body.querySelectorAll('*')].filter(e => !/^(SCRIPT|STYLE|LINK|BR|TITLE|META|TEMPLATE)$/.test(e.tagName));
   // In shrinking pages (flexbox's own tests) items keep their flex-shrink; elsewhere none shrinks, there or here
@@ -36,9 +36,10 @@
       t.replaceWith(line);
     }
     const old = new Map(all().map(e => [e, getComputedStyle(e).display]));
+    // Floats only do anything among blocks, so a page with one keeps its blocks. CrystalGUI has both
+    const flows = [...old.keys()].some(e => getComputedStyle(e).float !== 'none');
     for (const [e, d] of old) {
       const c = getComputedStyle(e);
-      if (c.float !== 'none') skip.push('float');
       if (c.writingMode !== 'horizontal-tb') skip.push('writing-mode');
       if (/^(FIELDSET|BUTTON|INPUT|SELECT|TABLE|IMG|CANVAS|TEXTAREA|LEGEND|IFRAME|VIDEO)$/.test(e.tagName)) skip.push(e.tagName.toLowerCase());
       if (/scroll/.test(c.overflowX + c.overflowY + c.scrollbarGutter) || c.scrollbarGutter !== 'auto') skip.push('scrollbar');
@@ -46,12 +47,18 @@
       if (c.position === 'fixed') skip.push(c.position);
       if (/table|list-item|contents/.test(d)) skip.push(d);
     }
-    document.body.style.cssText = 'display:flex;flex-direction:column;flex-wrap:nowrap;margin:0;padding:0;width:800px;position:relative;align-items:stretch';
+    // A flow-root body, so no child's margin moves the whole page
+    document.body.style.cssText = (flows ? 'display:flow-root'
+      : 'display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch') + ';margin:0;padding:0;width:800px;position:relative';
     for (const [e, d] of old) {
       if (/^inline/.test(d)) e.style.setProperty('align-self', 'flex-start', 'important');
       if (/grid/.test(d)) e.style.setProperty('display', 'grid', 'important');
       else if (/flex/.test(d)) e.style.setProperty('display', 'flex', 'important');
-      else if (d !== 'none') {
+      else if (d !== 'none' && flows) {
+        e.style.setProperty('display', /^(flow-root|inline-block)$/.test(d) ? 'flow-root' : 'block', 'important');
+        // An inline box took no width, and was as wide as its content
+        if (d === 'inline') e.style.setProperty('width', 'fit-content', 'important');
+      } else if (d !== 'none') {
         e.style.setProperty('display', 'flex', 'important');
         e.style.setProperty('flex-direction', 'column', 'important');
         for (const p of ['align-items', 'justify-content', 'align-content', 'row-gap', 'column-gap']) e.style.setProperty(p, 'normal', 'important');
@@ -107,6 +114,6 @@
       return n;
     };
     const kids = [...document.body.children].filter(k => !/^(SCRIPT|STYLE|LINK|BR|TEMPLATE)$/.test(k.tagName)).map(node);
-    return { skip: [...new Set(skip)], kids };
+    return { skip: [...new Set(skip)], flows, kids };
   };
 })();
