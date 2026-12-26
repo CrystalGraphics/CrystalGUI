@@ -1,7 +1,7 @@
-# The Bay Calls: the finished mod for Big reveals
+# The Bay Calls: the finished mod for A gacha pull
 
-The mod for [Big reveals](../../../../../docs/css/animations/guides/10-big-reveals.md), with all five animations done. To make them yourself, start
-from [the guide's mod](../10-big-reveals/).
+The mod for [A gacha pull](../../../../../docs/css/animations/guides/10-gacha-pull.md), with all five animations done. To make them yourself, start
+from [the guide's mod](../10-gacha-pull/).
 
 ## Before you run it
 

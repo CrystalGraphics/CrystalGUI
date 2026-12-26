@@ -1,14 +1,14 @@
-# The summer fair's pictures in docs/css/animations/guides/10-big-reveals.md, in order.
-#   python tools/studio/studio.py take css/animations/guides/10-big-reveals css/animations/guides/10-big-reveals-fair
+# The summer fair's pictures in docs/css/animations/guides/10-gacha-pull.md, in order.
+#   python tools/studio/studio.py take css/animations/guides/10-gacha-pull css/animations/guides/10-gacha-pull-fair
 
-page = "docs/css/animations/guides/10-big-reveals.md"
-images = "images/css/animations/guides/10-big-reveals-fair"
-examples = ["css/animations/guides/10-big-reveals-fair"]
+page = "docs/css/animations/guides/10-gacha-pull.md"
+images = "images/css/animations/guides/10-gacha-pull-fair"
+examples = ["css/animations/guides/10-gacha-pull-fair"]
 
 [defaults]
 app = "mymod:fair"
 sheet = "mymod:fair"
-css_file = "examples/css/animations/guides/10-big-reveals-fair/src/main/resources/assets/mymod/ui/styles/fair.css"
+css_file = "examples/css/animations/guides/10-gacha-pull-fair/src/main/resources/assets/mymod/ui/styles/fair.css"
 window = [20, 20, 760, 540]
 crop = "window"
 lossy = 86

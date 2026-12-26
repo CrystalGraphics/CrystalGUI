@@ -1,7 +1,7 @@
-# Summer Fair: a second app for Big reveals
+# The Bay Calls: the mod for A gacha pull
 
-A prize stand with a wheel, a pack that tears, confetti and an album that levels up. Its code is explained at the end of
-[Big reveals](../../../../../docs/css/animations/guides/10-big-reveals.md#five-more-from-a-summer-fair).
+Calls into the sky over a frozen bay, and nothing moves yet. This is the mod you start from in [A gacha pull](../../../../../docs/css/animations/guides/10-gacha-pull.md).
+The one with all five animations is [here](../10-gacha-pull-finished/).
 
 ## Before you run it
 
