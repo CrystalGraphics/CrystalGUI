@@ -2185,7 +2185,7 @@ public final class AnimationEngine {
         if (value instanceof Float number) {
             float held = number;
             if (property instanceof FloatProperty ranged) held = Math.max(ranged.getMin(), Math.min(ranged.getMax(), held));
-            if (held < 0f && neverNegative(property, "1")) held = 0f;
+            if (held < 0f && !property.isNegativeCoded() && neverNegative(property, "1")) held = 0f;
             return held == number ? value : (T) Float.valueOf(held);
         }
         if (value instanceof TaffyDimension size && (size.isLength() || size.getType() == TaffyDimension.Type.PERCENT)

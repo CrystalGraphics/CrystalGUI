@@ -17,6 +17,7 @@ public class LineHeightProperty extends StyleProperty<Float> {
         super(name, Float.class, initialValue, LineHeightValue::new);
         setAllowTransition(true);
         setInterpolator(LineHeightProperty::interpolate);
+        setNegativeCoded(true);
     }
 
     private static float interpolate(float from, float to, float interpolation) {
@@ -26,6 +27,8 @@ public class LineHeightProperty extends StyleProperty<Float> {
         if (LineHeightValue.isNormal(from) || LineHeightValue.isNormal(to) || (from < 0f) != (to < 0f)) {
             return interpolation < 0.5f ? from : to;
         }
-        return from + (to - from) * interpolation;
+        float mixed = from + (to - from) * interpolation;
+        // An overshoot stops at no height, on whichever side of zero this kind is kept
+        return from < 0f ? Math.min(-0f, mixed) : Math.max(0f, mixed);
     }
 }
