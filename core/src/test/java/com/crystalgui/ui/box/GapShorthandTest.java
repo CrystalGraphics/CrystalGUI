@@ -1,5 +1,6 @@
 package com.crystalgui.ui.box;
 
+import com.crystalgui.style.sheet.StyleSheet;
 import static org.junit.Assert.assertEquals;
 
 import org.junit.Test;
@@ -31,6 +32,19 @@ public class GapShorthandTest extends UiDocumentTestBase {
                         dev.vfyjxf.taffy.style.LengthPercentage.length(10f))))), 0.01f);
         assertEquals("gap", 40f, secondChildX(g -> g.gapAll(10f)), 0.01f);
         assertEquals("column-gap", 40f, secondChildX(g -> g.gapColumn(10f)), 0.01f);
+    }
+
+    /** As CSS, {@code gap} is its two longhands, so what is written later wins. */
+    @Test
+    public void aLaterDeclarationWins() {
+        document.styles().addStylesheet(StyleSheet.parse("#later { column-gap: 2px; gap: 10px; }"
+                + " #earlier { gap: 2px; column-gap: 10px; }"));
+        for (String id : new String[]{"later", "earlier"}) {
+            UIElement row = row(g -> { });
+            row.setId(id);
+            document.update(W, H);
+            assertEquals(id, 40f, row.children().get(1).box().x(), 0.01f);
+        }
     }
 
     /** A withdrawn gap is withdrawn — only `gap` was reset before, so a longhand lingered. */

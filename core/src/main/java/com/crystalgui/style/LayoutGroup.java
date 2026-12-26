@@ -677,9 +677,7 @@ public class LayoutGroup extends StyleGroup<LayoutGroup> {
 
     /** Both axes, which is what CSS's one-value {@code gap} means. */
     public LayoutGroup gapAll(float value) {
-        LengthPercentage both = LengthPercentage.length(value);
-        set(LayoutProperties.GAP, new LPSize(new TaffySize<>(both, both)));
-        return this;
+        return gapRow(value).gapColumn(value);
     }
 
     public LayoutGroup gapColumnPercent(float percent) {
@@ -693,9 +691,7 @@ public class LayoutGroup extends StyleGroup<LayoutGroup> {
     }
 
     public LayoutGroup gapAllPercent(float percent) {
-        LengthPercentage both = LengthPercentage.percent(percent / 100f);
-        set(LayoutProperties.GAP, new LPSize(new TaffySize<>(both, both)));
-        return this;
+        return gapRowPercent(percent).gapColumnPercent(percent);
     }
 
     public LayoutGroup display(TaffyDisplay display) {
