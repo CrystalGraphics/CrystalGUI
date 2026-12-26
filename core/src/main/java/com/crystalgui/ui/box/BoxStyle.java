@@ -1,5 +1,7 @@
 package com.crystalgui.ui.box;
 
+import dev.vfyjxf.taffy.style.TableStyle;
+import com.crystalgui.style.property.visual.table.TableDisplay;
 import com.crystalgui.style.property.visual.inline.InlineDisplay;
 import com.crystalgui.style.property.layout.FlowDisplay;
 import com.crystalgui.style.property.visual.scroll.PositionScheme;
@@ -149,6 +151,7 @@ public final class BoxStyle {
         AlignContent justify = c.get(LayoutProperties.JUSTIFY_CONTENT);
         bridge.setJustifyContent(justify == AlignContent.AUTO ? null : justify);
         bridge.setAspectRate(c.isSet(LayoutProperties.ASPECT_RATIO) ? c.get(LayoutProperties.ASPECT_RATIO) : Float.NaN);
+        table(bridge, c);
 
         // Box -- min-size back to CSS's `auto`.
         // A MIRROR ROOT TAKES NO INSETS FROM ITS SOURCE. It shares the source node, so it shares the
@@ -267,4 +270,15 @@ public final class BoxStyle {
                 last.isEmpty() ? lines.grid().end : GridValue.parse(last).grid().start));
     }
 
+    /** In the web layout a table's parts are blocks that taffy's table computer lays out. */
+    private static void table(TaffyBridge bridge, ComputedStyle c) {
+        TableDisplay role = c.get(StylePropertyRegistry.TABLE_DISPLAY);
+        TableStyle table = bridge.style.webLayout ? TableLayout.web(c, role) : null;
+        bridge.setTable(table);
+        if (table == null) return;
+        bridge.setDisplay(TaffyDisplay.BLOCK);
+        if (role != TableDisplay.CELL) return;
+        String align = c.get(StylePropertyRegistry.VERTICAL_ALIGN).keyword();
+        bridge.setAlignContent("middle".equals(align) ? AlignContent.CENTER : "bottom".equals(align) ? AlignContent.END : null);
+    }
 }

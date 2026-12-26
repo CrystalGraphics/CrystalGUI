@@ -10943,6 +10943,7 @@ com/crystalgui/style/TaffyBridge
   method public setPaddingTop (Ldev/vfyjxf/taffy/style/LengthPercentageAuto;)V
   method public setPosition (Ldev/vfyjxf/taffy/style/TaffyPosition;)V
   method public setRight (Ldev/vfyjxf/taffy/style/LengthPercentageAuto;)V
+  method public setTable (Ldev/vfyjxf/taffy/style/TableStyle;)V
   method public setTop (Ldev/vfyjxf/taffy/style/LengthPercentageAuto;)V
   method public setWebLayout (Z)V
   method public setWidth (Ldev/vfyjxf/taffy/style/TaffyDimension;)V

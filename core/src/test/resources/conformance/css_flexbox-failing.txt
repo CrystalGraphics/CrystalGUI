@@ -534,8 +534,6 @@ css/css-flexbox/intrinsic-width-orthogonal-writing-mode.html
   every element is where Chrome puts it
 css/css-flexbox/item-with-max-height-and-scrollbar.html
   every element is where Chrome puts it
-css/css-flexbox/item-with-table-with-infinite-max-intrinsic-width.html
-  every element is where Chrome puts it
 css/css-flexbox/justify-content-sideways-001.html
   every element is where Chrome puts it
 css/css-flexbox/layout-algorithm_algo-cross-line-001.html
@@ -626,53 +624,19 @@ css/css-flexbox/svg-root-as-flex-item-007.html
   every element is where Chrome puts it
 css/css-flexbox/synthesize-vrl-baseline.html
   every element is where Chrome puts it
-css/css-flexbox/table-as-flex-item-max-content.html
-  every element is where Chrome puts it
-css/css-flexbox/table-as-item-auto-min-width.html
-  every element is where Chrome puts it
-css/css-flexbox/table-as-item-change-cell.html
-  every element is where Chrome puts it
-css/css-flexbox/table-as-item-cross-size.html
-  every element is where Chrome puts it
 css/css-flexbox/table-as-item-fixed-min-width-3.html
-  every element is where Chrome puts it
-css/css-flexbox/table-as-item-fixed-min-width.html
-  every element is where Chrome puts it
-css/css-flexbox/table-as-item-flex-cross-size.html
   every element is where Chrome puts it
 css/css-flexbox/table-as-item-inflexible-in-column-2.html
   every element is where Chrome puts it
 css/css-flexbox/table-as-item-inflexible-in-row-2.html
   every element is where Chrome puts it
-css/css-flexbox/table-as-item-large-intrinsic-size.html
-  every element is where Chrome puts it
-css/css-flexbox/table-as-item-min-content-height-1.tentative.html
-  every element is where Chrome puts it
-css/css-flexbox/table-as-item-min-content-height-2.tentative.html
-  every element is where Chrome puts it
-css/css-flexbox/table-as-item-min-height-1.html
-  every element is where Chrome puts it
 css/css-flexbox/table-as-item-percent-width-cell-001.html
   every element is where Chrome puts it
 css/css-flexbox/table-as-item-specified-width-vertical.html
   every element is where Chrome puts it
-css/css-flexbox/table-as-item-stretch-cross-size-2.html
-  every element is where Chrome puts it
 css/css-flexbox/table-as-item-stretch-cross-size-3.html
   every element is where Chrome puts it
-css/css-flexbox/table-as-item-stretch-cross-size-4.html
-  every element is where Chrome puts it
 css/css-flexbox/table-as-item-stretch-cross-size-5.html
-  every element is where Chrome puts it
-css/css-flexbox/table-as-item-stretch-cross-size.html
-  every element is where Chrome puts it
-css/css-flexbox/table-as-item-wide-content.html
-  every element is where Chrome puts it
-css/css-flexbox/table-flex-item-min-width-001.html
-  every element is where Chrome puts it
-css/css-flexbox/table-with-infinite-max-intrinsic-width.html
-  every element is where Chrome puts it
-css/css-flexbox/table-with-percent-intrinsic-width.html
   every element is where Chrome puts it
 css/css-flexbox/webkit-box-vertical-writing-mode.html
   every element is where Chrome puts it

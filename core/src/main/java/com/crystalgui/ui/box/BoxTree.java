@@ -1,5 +1,6 @@
 package com.crystalgui.ui.box;
 
+import com.crystalgui.widget.display.UIImage;
 import com.crystalgui.style.property.visual.scroll.PositionScheme;
 import com.crystalgui.style.property.visual.DrawableAlign;
 import org.joml.Matrix3f;
@@ -857,6 +858,8 @@ public final class BoxTree {
 
     private NodeId newLeaf(Box box) {
         NodeId id = taffy.newLeaf(box.bridge.style);
+        // A picture is a replaced element, which CSS never stretches across its block
+        box.bridge.style.itemIsReplaced = box.bridge.style.webLayout && box.node instanceof UIImage;
         if (box.node instanceof Measurable) {
             Measurable measurable = (Measurable) box.node;
             // Author code, as a page's script: asked and answering in its own CSS pixels, laid out in device pixels
