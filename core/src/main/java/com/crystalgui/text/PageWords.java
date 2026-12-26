@@ -26,9 +26,29 @@ public final class PageWords {
     private PageWords() {
     }
 
-    /** The offsets between one segment and the next, without 0 and the text's length. */
+    /**
+     * The offsets between one segment and the next, without 0 and the text's length: Unicode's, but {@code .} joins
+     * digits and not letters and {@code :} joins nothing, as in Chrome's ICU. So {@code example.com} is three.
+     */
     public static int[] boundaries(CharSequence text) {
-        return CgWords.boundaries(text);
+        return CgWords.boundaries(tailored(text));
+    }
+
+    /** {@code text} with a stand-in of the class Chrome gives each character it reclasses, offsets unchanged. */
+    private static CharSequence tailored(CharSequence text) {
+        StringBuilder out = null;
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            char as = switch (c) {
+                case '.', '\uFF0E' -> ',';
+                case ':', '\uFE55', '\uFF1A' -> '!';
+                default -> c;
+            };
+            if (as == c) continue;
+            if (out == null) out = new StringBuilder(text.length()).append(text);
+            out.setCharAt(i, as);
+        }
+        return out == null ? text : out;
     }
 
     /** Where moving right by a word lands, from {@code offset}. */
