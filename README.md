@@ -169,6 +169,12 @@ built masonry, tables, columns, floats and anchored popups around it.
 
 ## A full animation engine, where every change flows
 
+<!-- DRAFT PICTURE, music player: start -->
+
+<img src="docs/images/readme/player.avif" width="880" alt="A music player. A cover lifts off a wall of albums and its gold floods the window. A song is dragged up the queue. The cover grows into the page of the song’s words, and the next song turns the gold into dark water with a swan">
+
+<!-- DRAFT PICTURE, music player: end -->
+
 Without animation, a UI jumps from one look to the next: a menu is closed, and then it's open. Here, the menu slides out, a
 card flips over, and one page turns into another, so people can see what changed and where it went. We check our
 animations against Chrome's with [the tests that browser makers share](https://github.com/web-platform-tests/wpt), at 53,980 moments partway
