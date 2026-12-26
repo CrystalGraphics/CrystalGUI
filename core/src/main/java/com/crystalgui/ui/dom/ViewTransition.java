@@ -61,9 +61,14 @@ public final class ViewTransition {
         /** How it looked, null for a name only the new tree has. */
         @Nullable
         final CgKeptLayer picture;
-        /** How it looks now, drawn again each frame while it runs; null for the root, which is drawn live. */
+        /**
+         * How it looks now, drawn again each frame while it runs. Null for the root unless a sheet styles its new
+         * picture: it is then drawn where it lies.
+         */
         @Nullable
         final CgKeptLayer live;
+        /** The element the transition covers. */
+        final boolean root;
         /** {@link #live}'s version when last asked. @see #newPicturesShown */
         long liveVersion;
         @Nullable
@@ -82,14 +87,15 @@ public final class ViewTransition {
         AnchoredPlacement.Rect written;
 
         Capture(String name, UIElement element, @Nullable AnchoredPlacement.Rect before, @Nullable String parent,
-                boolean root) {
+                boolean root, boolean stylesRoot) {
             this.name = name;
             this.element = element;
             this.before = before;
             this.parent = parent;
             this.classes = element.computedStyle().get(StylePropertyRegistry.VIEW_TRANSITION_CLASS);
             this.picture = before == null ? null : new CgKeptLayer().keep(true);
-            this.live = root ? null : new CgKeptLayer().keep(true);
+            this.live = root && !stylesRoot ? null : new CgKeptLayer().keep(true);
+            this.root = root;
         }
 
         /** The element as it is now; during the capture, the one being photographed. */
@@ -102,6 +108,11 @@ public final class ViewTransition {
         @Nullable
         public UIElement group() {
             return group;
+        }
+
+        /** The element the transition covers, drawn into {@link #live} in place of the screen. */
+        public boolean isRoot() {
+            return root;
         }
 
         /** Where its old picture is drawn. */
@@ -247,10 +258,26 @@ public final class ViewTransition {
             UIElement element = each.getValue().element();
             AnchoredPlacement.Rect rect = AnchoredPlacement.anchorRectInRoot(element, document);
             if (rect != null) {
-                captures.put(each.getKey(), new Capture(each.getKey(), element, rect, each.getValue().parent(),
-                        element == scope));
+                captures.put(each.getKey(), capture(each.getKey(), element, rect, each.getValue().parent()));
             }
         }
+    }
+
+    /**
+     * A root's new picture costs a surface the size of the screen, so it has one only where a sheet could style it: a
+     * document's transition with a {@code ::view-transition-new()} rule for it.
+     */
+    private Capture capture(String name, UIElement element, @Nullable AnchoredPlacement.Rect before,
+                            @Nullable String parent) {
+        boolean root = element == scope;
+        boolean styled = root && scope == document && document.styles()
+                .stylesViewTransitionNew(name, element.computedStyle().get(StylePropertyRegistry.VIEW_TRANSITION_CLASS));
+        return new Capture(name, element, before, parent, root, styled);
+    }
+
+    /** The {@code ::view-transition} element, which a picture of the root leaves out. */
+    public UIElement overlay() {
+        return overlay;
     }
 
     /** Stops animating: the update still runs. */
@@ -561,8 +588,7 @@ public final class ViewTransition {
                 if (rect == null) continue;
                 Capture capture = captures.get(each.getKey());
                 if (capture == null) {
-                    captures.put(each.getKey(), capture = new Capture(each.getKey(), element, null,
-                            each.getValue().parent(), element == scope));
+                    captures.put(each.getKey(), capture = capture(each.getKey(), element, null, each.getValue().parent()));
                 }
                 capture.element = element;
                 capture.after = rect;

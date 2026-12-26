@@ -209,7 +209,6 @@ public class UIImage extends UIElement implements Measurable, GeneratedBox {
 
     /** Reads the picture's natural size; whether it moved. */
     private boolean readNaturalSize() {
-        images.in(getStyle().environment().theme());
         Size natural = naturalSize();
         float w = natural.width(), h = natural.height();
         if (w == knownWidth && h == knownHeight) return false;

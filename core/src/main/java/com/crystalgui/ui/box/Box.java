@@ -124,6 +124,14 @@ public final class Box {
     /** The inline runs among this box's children, or null. */
     @Nullable List<InlineLayout.Run> inlineRuns;
 
+    /**
+     * Whether {@code text-box-trim} cuts above this box's first line ({@code start}) or below its last: its own, or
+     * that of a {@code display: block} container it is the first or last child in the flow of.
+     */
+    public boolean trimsText(boolean start) {
+        return InlineLayout.trimmed(this, start);
+    }
+
     /** Whether this box is part of a line among its siblings: its text is drawn by their paragraph, not by itself. */
     public boolean isInline() {
         return inlineRun != null;
@@ -465,6 +473,8 @@ public final class Box {
                 || style.get(StylePropertyRegistry.MASK_IMAGE) != CgUiImage.NONE
                 || style.get(StylePropertyRegistry.ISOLATION) == Isolation.ISOLATE
                 || style.get(StylePropertyRegistry.MIX_BLEND_MODE) != PaintBlend.NORMAL
+                // Its picture is the element alone, with what is in it
+                || !"none".equals(style.get(StylePropertyRegistry.VIEW_TRANSITION_NAME))
                 || willChange(style, WillChange.TRANSFORM) || willChange(style, WillChange.OPACITY)
                 || willChange(style, WillChange.FILTER)
                 || followsPointer() || animatesOnCompositor();

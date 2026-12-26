@@ -965,6 +965,10 @@ public final class AnimationEngine {
             cancelTransition(element, property);
             return false;
         }
+        if (!property.isAllowTransition() && !transitionsDiscretely(element, property)) {
+            cancelTransition(element, property);
+            return false;
+        }
         TransitionSpec spec = specs == null ? transitionSpec(element, property) : specFor(specs, property);
         // A property that cannot be blended changes at once unless the transition says `allow-discrete`
         boolean discrete = property.isDiscrete() || property.getInterpolator() == IValueInterpolator.BINARY
@@ -1325,6 +1329,25 @@ public final class AnimationEngine {
                 style.getComputed(StylePropertyRegistry.TRANSITION_DELAY),
                 style.getComputed(StylePropertyRegistry.TRANSITION_BEHAVIOR));
         return specFor(specs, property);
+    }
+
+    /**
+     * Whether a property with no transition of its own can still change at the middle of one: any but the
+     * {@code transition} and {@code animation} ones can, where the element says {@code allow-discrete}. Asked before
+     * the specs are built, as it is asked of every such property that changes.
+     */
+    private static boolean transitionsDiscretely(Styleable element, StyleProperty<?> property) {
+        if (property.name.startsWith("transition") || property.name.startsWith("animation")
+                || property == StylePropertyRegistry.INTERPOLATE_SIZE) return false;
+        ElementStyle style = element.getStyle();
+        List<TransitionSpec> specs = style.getComputed(StylePropertyRegistry.TRANSITION);
+        if (specs != null) {
+            for (TransitionSpec spec : specs) {
+                if (spec.allowDiscrete()) return true;
+            }
+        }
+        List<String> behaviors = style.getComputed(StylePropertyRegistry.TRANSITION_BEHAVIOR);
+        return behaviors != null && behaviors.contains("allow-discrete");
     }
 
     @Nullable
@@ -1946,7 +1969,12 @@ public final class AnimationEngine {
             if (!spec.forwards()) return Double.NaN;
             // The end of the last iteration, part of one for a fractional count
             double total = iterations + spec.iterationStart();
-            long last = Double.isInfinite(total) ? 0 : (long) Math.max(0, Math.ceil(total) - 1);
+            if (Double.isInfinite(total)) {
+                // No time, repeated for ever: the end of an iteration, and an alternating one runs forwards there
+                double part = spec.iterationStart() % 1;
+                return directed(spec, spec.alternate() && spec.reverse() ? 1 : 0, part == 0 ? 1 : part);
+            }
+            long last = (long) Math.max(0, Math.ceil(total) - 1);
             return directed(spec, last, total == 0 ? 0 : total - last);
         }
         double begun = position + spec.iterationStart();
@@ -2157,7 +2185,7 @@ public final class AnimationEngine {
         if (value instanceof Float number) {
             float held = number;
             if (property instanceof FloatProperty ranged) held = Math.max(ranged.getMin(), Math.min(ranged.getMax(), held));
-            if (held < 0f && neverNegative(property, "1")) held = 0f;
+            if (held < 0f && !property.isNegativeCoded() && neverNegative(property, "1")) held = 0f;
             return held == number ? value : (T) Float.valueOf(held);
         }
         if (value instanceof TaffyDimension size && (size.isLength() || size.getType() == TaffyDimension.Type.PERCENT)
@@ -2473,8 +2501,8 @@ public final class AnimationEngine {
                 found = keyword(element, property, wide.keyword());
             } else if (value instanceof FontRelative<?> relative && relative.isFontRelative()) {
                 Float size = element.getStyle().getComputed(StylePropertyRegistry.FONT_SIZE);
-                if (size == null) continue;
-                found = (T) relative.resolveAgainst(size);
+                // Null where nothing sets one, which is the initial size and not a value to leave out
+                found = (T) relative.resolveAgainst(size != null ? size : StylePropertyRegistry.FONT_SIZE.initialValue);
             } else {
                 found = (T) value.compute();
             }

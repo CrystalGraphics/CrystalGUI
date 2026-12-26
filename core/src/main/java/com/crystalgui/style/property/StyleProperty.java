@@ -37,6 +37,12 @@ public class StyleProperty<VALUE> {
     /** Whether the values cannot be blended, so a transition of it needs {@code transition-behavior: allow-discrete}. */
     @Setter @Getter
     private boolean discrete = false;
+    /**
+     * Whether a negative {@code Float} of this property is no number below zero but stands for something else, as
+     * {@code line-height} keeps a height: an animation then leaves it alone, and the interpolator keeps the limits.
+     */
+    @Setter @Getter
+    private boolean negativeCoded = false;
     /** Whether an element with no candidate at any origin for this property falls back to its
      * parent's computed value instead of {@link #initialValue} — e.g. {@code color} in real CSS.
      * Most properties (anything box-model/layout: width, margin, display, position, ...) do not

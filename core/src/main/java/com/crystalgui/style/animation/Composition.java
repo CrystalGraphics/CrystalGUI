@@ -1,9 +1,16 @@
 package com.crystalgui.style.animation;
 
+import com.crystalgui.style.property.visual.motion.OffsetPoint;
+import com.crystalgui.style.property.visual.motion.OffsetPath;
+import com.crystalgui.style.property.visual.LayerList;
+import com.crystalgui.style.property.visual.DrawableFit;
+import com.crystalgui.style.property.visual.DrawableAlign;
 import com.crystalgui.style.property.StylePropertyRegistry;
+import com.crystalgui.style.property.layout.grid.GridTemplate;
 import com.crystalgui.style.property.visual.ClipPath;
+import com.crystalgui.style.property.visual.ClipPathProperty;
+import com.crystalgui.style.property.visual.compat.WebCompat;
 import com.crystalgraphics.api.paint.effect.CgBackdropFilter;
-import com.crystalgraphics.api.paint.effect.CgFilter;
 import com.crystalgui.style.CssLength;
 import com.crystalgui.style.property.visual.backdrop.BackdropFilterValue;
 import com.crystalgui.style.property.visual.border.image.BorderImageSides;
@@ -65,6 +72,12 @@ final class Composition {
             return new ClipPath(u.top().plus(d.top()), u.right().plus(d.right()), u.bottom().plus(d.bottom()),
                     u.left().plus(d.left()), d.round(), null, null, d.reading(), null, d.box(), d.ownsBox(), null);
         }
+        if (over instanceof GridTemplate d && under instanceof GridTemplate u) return GridTemplate.add(u, d);
+        if (over instanceof ClipPath d && under instanceof ClipPath u) {
+            ClipPath sum = ClipPathProperty.add(u, d);
+            return sum != null ? sum : over;
+        }
+        if (property == WebCompat.SHAPE_OUTSIDE) return WebCompat.addShape((String) under, (String) over);
         if (property instanceof TransformPartProperty) return part(property.name, accumulate, (Transform) under, (Transform) over);
         if (over instanceof Integer i && under instanceof Integer u && !(property instanceof ColorProperty)) return u + i;
         if (over instanceof CssLength d && under instanceof CssLength u && d.unit() == u.unit() && d.value() >= 0f
@@ -92,12 +105,32 @@ final class Composition {
             return new BorderImageSlice(offset(u.top(), d.top()), offset(u.right(), d.right()),
                     offset(u.bottom(), d.bottom()), offset(u.left(), d.left()), d.fill());
         }
+        if (over instanceof DrawableAlign d && under instanceof DrawableAlign u) return sum(u, d);
+        if (over instanceof DrawableAlign.Axis d && under instanceof DrawableAlign.Axis u) {
+            return new DrawableAlign.Axis(u.factor() + d.factor(), u.offset() + d.offset());
+        }
+        if (over instanceof OffsetPoint d && under instanceof OffsetPoint u && d.at() != null && u.at() != null) {
+            return new OffsetPoint(sum(u.at(), d.at()), false);
+        }
+        if (over instanceof DrawableFit d && under instanceof DrawableFit u && d.mode() == u.mode() && d.width() != null
+                && u.width() != null && (d.height() == null) == (u.height() == null)) {
+            return new DrawableFit(d.mode(), u.width().plus(d.width()),
+                    d.height() == null ? null : u.height().plus(d.height()));
+        }
+        // Layer by layer onto the value added, which says how many there are; the one under repeats to fit
+        if (over instanceof LayerList<?> d && under instanceof LayerList<?> u) {
+            int count = d.values().size();
+            List<Object> layers = new ArrayList<>(count);
+            for (int i = 0; i < count; i++) layers.add(combine(mode, property, u.at(i), d.at(i)));
+            return new LayerList<>(layers);
+        }
+        if (over instanceof OffsetPath d && under instanceof OffsetPath u && d.ray() != null && u.ray() != null
+                && OffsetPath.pairsUp(u, d)) {
+            return d.turned(u.ray().degrees());
+        }
         // Adding filter lists puts one after the other; glass keeps the lens and fallback on top
-        if (over instanceof CgBackdropFilter d && under instanceof CgBackdropFilter u && !accumulate
-                && !BackdropFilterValue.solid(u) && !BackdropFilterValue.solid(d)) {
-            List<CgFilter.Step> steps = new ArrayList<>(u.filter().steps());
-            steps.addAll(d.filter().steps());
-            return CgBackdropFilter.of(CgFilter.of(steps)).lens(d.lens()).fallback(d.fallback());
+        if (over instanceof CgBackdropFilter d && under instanceof CgBackdropFilter u) {
+            return BackdropFilterValue.combine(u, d, accumulate);
         }
         if (property instanceof VariableProperty variable) {
             String sum = accumulate ? TypedValue.accumulate(variable.syntax, (String) under, (String) over)
@@ -126,6 +159,11 @@ final class Composition {
         }
         if (over instanceof LengthPercent d && under instanceof LengthPercent u) return u.plus(d);
         return over;
+    }
+
+    private static DrawableAlign sum(DrawableAlign under, DrawableAlign over) {
+        return DrawableAlign.of(under.xFactor() + over.xFactor(), under.xOffset() + over.xOffset(),
+                under.yFactor() + over.yFactor(), under.yOffset() + over.yOffset());
     }
 
     /** Whether no edge is {@code auto}, which is a percentage here and has nothing to add. */
@@ -203,7 +241,9 @@ final class Composition {
                 return Transform.Op.rotateY(a.fx() + b.fx());
             case ROTATE_AXIS:
                 // The same axis turns further; another axis cannot be added without a matrix
-                if (!a.lx().equals(b.lx()) || !a.ly().equals(b.ly()) || a.fy() != b.fy()) return null;
+                // Within rounding: an axis is kept at unit length, so 1 2 3 and 2 4 6 differ in the last bit
+                if (Math.abs(a.lx().value - b.lx().value) > 1e-4f || Math.abs(a.ly().value - b.ly().value) > 1e-4f
+                        || Math.abs(a.fy() - b.fy()) > 1e-4f) return null;
                 return new Transform.Op(a.kind(), a.lx(), a.ly(), a.fx() + b.fx(), a.fy());
             default:
                 return null;

@@ -88,7 +88,7 @@ public class LayoutProperties {
             .parsing(parser -> raw -> parser.parse(raw.trim().matches("(?i)top|bottom|start|end") ? "none" : raw));
     /** Starts a block below the floats on these sides. */
     public static final StyleProperty<TaffyClear> CLEAR = StylePropertyRegistry.create("clear", TaffyClear.class, TaffyClear.NONE);
-    public static final StyleProperty<TaffyDirection> DIRECTION = StylePropertyRegistry.create("direction", TaffyDirection.class, TaffyDirection.INHERIT);
+    public static final StyleProperty<TaffyDirection> DIRECTION = StylePropertyRegistry.create("direction", TaffyDirection.class, TaffyDirection.INHERIT).setInheritable(true);
     public static final StyleProperty<TaffyDimension> FLEX_BASIS = create("flex-basis", TaffyDimension.auto())
             .refusing(CssRefusals.NEGATIVE)
             .parsing(parser -> raw -> raw.trim().equalsIgnoreCase("content") ? contentBasis(raw) : parser.parse(raw));

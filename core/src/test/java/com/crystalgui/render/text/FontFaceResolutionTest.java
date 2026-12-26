@@ -69,6 +69,28 @@ public class FontFaceResolutionTest {
                 bold.syntheticBold());
     }
 
+    @Test
+    public void fontStretchChoosesTheFaceBeforeAnythingElse() {
+        StyleSheet.parse("""
+                @font-face { font-family: Duo; src: url("crystalgui:ui/fonts/IBMPlexSans.ttf"); font-stretch: condensed; }
+                @font-face { font-family: Duo; src: url("crystalgraphics:ui/fonts/Minecraft.otf"); font-stretch: expanded; }
+                """, SHEET);
+        for (float[] asked : new float[][]{{0.5f, 0}, {1f, 0}, {1.25f, 1}, {2f, 1}}) {
+            String file = primary(FontFamilyCache.resolveGroup(List.of("Duo"), 16, asked[0]).resolve(400f, false, 0f));
+            assertTrue(asked[0] + " drew " + file, file.endsWith(asked[1] == 0 ? "IBMPlexSans.ttf" : "Minecraft.otf"));
+        }
+    }
+
+    /** Chrome draws an angle under 14 degrees upright; here it leans, so that a lean can animate from nothing. */
+    @Test
+    public void aSlightObliqueLeansByItsAngle() {
+        StyleSheet.parse(DUO, SHEET);
+        CgFontFamilyGroup group = FontFamilyCache.resolveGroup(List.of("Duo"), 16);
+        for (float angle : new float[]{-10f, 2f, 10f, 14f}) {
+            assertEquals((float) Math.tan(Math.toRadians(angle)), group.resolve(400f, false, angle).syntheticSkew(), 1e-6f);
+        }
+    }
+
     /** The built-in sheet declares the shipped fonts as families, with their italic files. */
     @Test
     public void theShippedFamiliesDrawRealItalicsAndWeights() {

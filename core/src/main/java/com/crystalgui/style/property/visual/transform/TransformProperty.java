@@ -82,7 +82,7 @@ public class TransformProperty extends StyleProperty<Transform> {
     }
 
     /** The axis a rotation turns about, or null for any other function. */
-    private static float[] turnAxis(Transform.Op op) {
+    static float[] turnAxis(Transform.Op op) {
         return switch (op.kind()) {
             case ROTATE -> new float[] {0f, 0f, 1f};
             case ROTATE_X -> new float[] {1f, 0f, 0f};
@@ -92,7 +92,7 @@ public class TransformProperty extends StyleProperty<Transform> {
         };
     }
 
-    private static boolean sameAxis(float[] a, float[] b) {
+    static boolean sameAxis(float[] a, float[] b) {
         return Math.abs(a[0] - b[0]) < 1e-5f && Math.abs(a[1] - b[1]) < 1e-5f && Math.abs(a[2] - b[2]) < 1e-5f;
     }
 

@@ -276,6 +276,16 @@ which Blink does not parse; outside `drop-shadow()`, a number with no unit is a 
 `ShadowData`'s two rules — sigma is half the radius, and the `ceil(3σ)` outset — are Blink's too, but that
 file is LGPL and they are implemented from the spec sentence and from Skia instead.
 
+## Chromium — underline position and letter-spaced ligatures (BSD-3-Clause)
+
+`core/src/main/java/com/crystalgui/widget/text/UIText.java`'s `underlineAt` follows Blink's
+`TextDecorationOffset` (`third_party/blink/renderer/core/layout/text_decoration_offset.cc`): where `under`,
+`from-font` and `text-underline-offset` put an underline. `render/text/ElementFont.java` turns `liga`, `clig` and
+`calt` off under `letter-spacing`, as `platform/fonts/shaping/font_features.cc` does. Copyright The Chromium Authors,
+licensed BSD-3-Clause.
+
+**Modified**: rewritten over this engine's font metrics, with no vertical writing.
+
 ## Chromium — CSS `border-image` (BSD-3-Clause)
 
 `core/src/main/java/com/crystalgui/render/image/BorderImageGrid.java` ports Blink's `NinePieceImageGrid` and the tiling
@@ -418,6 +428,16 @@ subscribed from — and none of its code.
 `at_rule_names.json5` and `navigation_query.cc` were read for their lists of names and for what `(preview)` answers
 (`NavigationState::IsInPreview`); the explainer for `max-content-sizing` was the spec for `ShrinkToFit`. No line of
 them is here.
+
+## Chromium — font-stretch matching (BSD-2-Clause)
+
+`core/src/main/java/com/crystalgui/render/text/FontFamilyCache.java` chooses a declared family's faces by `font-stretch`
+as `StretchDistance` does in `platform/fonts/font_selection_algorithm.cc`. Copyright 2017 Apple Inc., licensed BSD-2-Clause.
+
+## Chromium — which characters take an emphasis mark (BSD-3-Clause)
+
+`UIText.takesEmphasis` in `core/src/main/java/com/crystalgui/widget/text/UIText.java` is `CanReceiveTextEmphasis` of
+`platform/text/character.cc`. Copyright The Chromium Authors, licensed BSD-3-Clause.
 
 ## Fonts
 

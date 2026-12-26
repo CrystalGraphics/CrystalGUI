@@ -1,5 +1,8 @@
 package com.crystalgui.style.property.visual.compat;
 
+import com.crystalgui.style.property.FontRelative;
+import java.util.regex.Pattern;
+import java.util.regex.Matcher;
 import com.crystalgui.style.property.visual.ClipPath;
 import com.crystalgui.style.property.visual.ClipPathProperty;
 import javax.annotation.Nullable;
@@ -17,6 +20,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import java.util.regex.Pattern;
 import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
 
@@ -36,10 +40,12 @@ import java.util.function.UnaryOperator;
  *   <li><b>No such thing here</b>: {@code orphans}, {@code widows}, {@code page},
  *       {@code box-decoration-break} (no pages; an inline box is always sliced);
  *       {@code writing-mode}, {@code text-orientation}, {@code text-combine-upright}, {@code ruby-*},
- *       {@code unicode-bidi}, {@code initial-letter}, {@code math-*} (no vertical, ruby, bidi or math layout);
+ *       {@code initial-letter}, {@code math-*} (no vertical, ruby or math layout);
  *       {@code shape-outside}, {@code shape-margin}, {@code shape-image-threshold}, {@code object-view-box},
  *       {@code link-parameters}, {@code window-drag},
  *       {@code frame-sizing}, {@code touch-action}.</li>
+ *   <li><b>Bidi on inline elements</b>: {@code unicode-bidi} reorders an inline element's words; on a block it does
+ *       nothing.</li>
  *   <li><b>Paint containment</b>: {@code contain: paint}, {@code strict} and {@code content} clip what the box hosts to
  *       its border box, as {@code overflow: clip} does. It and {@code contain: layout} stop a grid being a subgrid; the rest
  *       of {@code contain} does nothing.</li>
@@ -109,17 +115,6 @@ public final class WebCompat {
         return Arrays.asList(names).contains(v.substring(0, open));
     }
 
-    /** {@code path([nonzero | evenodd,] "<svg path>")}: a path that starts with a move. */
-    private static boolean path(String v) {
-        if (!v.startsWith("path(") || !v.endsWith(")")) return false;
-        List<String> args = CssParsingUtil.splitTopLevelCommas(v.substring(5, v.length() - 1));
-        if (args.isEmpty() || args.size() > 2) return false;
-        if (args.size() == 2 && !args.get(0).trim().equals("nonzero") && !args.get(0).trim().equals("evenodd")) return false;
-        String data = args.get(args.size() - 1).trim();
-        return data.length() > 2 && (data.charAt(0) == '"' || data.charAt(0) == '\'') && data.charAt(data.length() - 1) == data.charAt(0)
-                && data.substring(1, data.length() - 1).trim().matches("[Mm].*");
-    }
-
     /** {@code symbols([cyclic | numeric | alphabetic | symbolic | fixed] <string>+)}: a counting system needs its symbols. */
     private static boolean symbols(String v) {
         if (!v.startsWith("symbols(") || !v.endsWith(")")) return false;
@@ -135,87 +130,62 @@ public final class WebCompat {
         return type == null || !(type.equals("numeric") || type.equals("alphabetic")) || symbols.size() >= 2;
     }
 
-    private static boolean coordinate(String v, String... keywords) {
-        return v.startsWith("calc(") || Arrays.asList(keywords).contains(v) || CssLength.parse(v) != null;
-    }
-
-    /** {@code shape([nonzero | evenodd]? from <x> <y>, <command>#)}: the commands a path is drawn with. */
-    private static boolean shapeFunction(String v) {
-        if (!v.startsWith("shape(") || !v.endsWith(")")) return false;
-        List<String> parts = CssParsingUtil.splitTopLevelCommas(v.substring(6, v.length() - 1));
-        if (parts.size() < 2) return false;
-        List<String> from = CssParsingUtil.splitTopLevelSpaces(parts.get(0).trim());
-        int i = !from.isEmpty() && words("nonzero", "evenodd").test(from.get(0)) ? 1 : 0;
-        String[] xs = {"left", "center", "right", "x-start", "x-end"}, ys = {"top", "center", "bottom", "y-start", "y-end"};
-        if (from.size() != i + 3 || !from.get(i).equals("from") || !coordinate(from.get(i + 1), xs)
-                || !coordinate(from.get(i + 2), ys)) {
-            return false;
-        }
-        for (String part : parts.subList(1, parts.size())) {
-            List<String> t = CssParsingUtil.splitTopLevelSpaces(part.trim());
-            if (t.isEmpty()) return false;
-            String c = t.get(0);
-            if (c.equals("close")) {
-                if (t.size() != 1) return false;
-                continue;
-            }
-            if (t.size() < 3 || !words("to", "by").test(t.get(1))) return false;
-            boolean ok = switch (c) {
-                case "move", "line" -> t.size() == 4 && coordinate(t.get(2), xs) && coordinate(t.get(3), ys);
-                case "hline" -> t.size() == 3 && coordinate(t.get(2), xs);
-                case "vline" -> t.size() == 3 && coordinate(t.get(2), ys);
-                case "smooth", "curve" -> controls(t, xs, ys, c.equals("smooth"));
-                case "arc" -> arc(t, xs, ys);
-                default -> false;
-            };
-            if (!ok) return false;
-        }
-        return true;
-    }
-
-    /** {@code smooth to X Y [with X Y]} and {@code curve to X Y with X Y [/ X Y]}. */
-    private static boolean controls(List<String> t, String[] xs, String[] ys, boolean smooth) {
-        if (t.size() < 4 || !coordinate(t.get(2), xs) || !coordinate(t.get(3), ys)) return false;
-        int w = t.indexOf("with");
-        if (w < 0) return smooth && t.size() == 4;
-        if (w != 4) return false;
-        String rest = String.join(" ", t.subList(5, t.size()));
-        String[] sets = rest.split(" / ", -1);
-        if (sets.length > (smooth ? 1 : 2)) return false;
-        for (String pair : sets) {
-            List<String> xy = CssParsingUtil.splitTopLevelSpaces(pair.trim());
-            if (xy.size() != 2 || !coordinate(xy.get(0), xs) || !coordinate(xy.get(1), ys)) return false;
-        }
-        return true;
-    }
-
-    /** {@code arc to X Y of R [R]? [cw | ccw]? [small | large]? [rotate <angle>]?}, each at most once. */
-    private static boolean arc(List<String> t, String[] xs, String[] ys) {
-        if (t.size() < 6 || !coordinate(t.get(2), xs) || !coordinate(t.get(3), ys) || !t.get(4).equals("of")
-                || !length(t.get(5), true)) {
-            return false;
-        }
-        int k = 6;
-        if (k < t.size() && length(t.get(k), true)) k++;
-        boolean sweep = false, size = false, rotate = false;
-        for (; k < t.size(); k++) {
-            String o = t.get(k);
-            if (words("cw", "ccw").test(o) && !sweep) sweep = true;
-            else if (words("small", "large").test(o) && !size) size = true;
-            else if (o.equals("rotate") && !rotate && k + 1 < t.size() && t.get(k + 1).matches("[+-]?[0-9.]+(deg|grad|rad|turn)")) {
-                rotate = true;
-                k++;
-            } else return false;
-        }
-        return true;
-    }
-
     private static boolean image(String v) {
         return v.startsWith("url(") && v.endsWith(")") || function(v, "image-set", "linear-gradient", "radial-gradient",
                 "conic-gradient", "repeating-linear-gradient", "repeating-radial-gradient", "cross-fade", "image", "element");
     }
 
-    /** A property holding the text it was written as, lower case, when {@code valid} accepts it. */
+    /** One of the named basic shapes, written as {@code clip-path} takes it. */
+    private static boolean basicShape(String value, String... names) {
+        if (!function(value, names)) return false;
+        String read = FontRelative.mentionsEm(value) ? FontRelative.inPixels(value, FontRelative.REFERENCE_FONT_SIZE) : value;
+        return ClipPath.parse(read) != null;
+    }
+
+    private static final String SYNTAX_TYPE = "<(?:length|number|percentage|length-percentage|color|image|url|integer|angle"
+            + "|time|resolution|transform-function|transform-list|custom-ident|string)>";
+    private static final Pattern LINK_PARAMETER = Pattern.compile("(?s)(?:--[\\w-]*|[a-z][a-z-]*)"
+            + "(?:\\s+(?:" + SYNTAX_TYPE + "|type\\(\\s*" + SYNTAX_TYPE + "(?:\\s*\\|\\s*" + SYNTAX_TYPE + ")*\\s*\\)))?\\s*:.*");
+
+    /** {@code param(name [type]: value?)#} */
+    private static boolean linkParameters(String value) {
+        for (String item : CssParsingUtil.splitTopLevelCommas(value)) {
+            String each = item.trim();
+            if (!each.startsWith("param(") || !each.endsWith(")")) return false;
+            String inside = each.substring("param(".length(), each.length() - 1);
+            int depth = 0;
+            for (int i = 0; i < inside.length(); i++) {
+                if (inside.charAt(i) == '(') depth++;
+                else if (inside.charAt(i) == ')' && --depth < 0) return false;
+            }
+            if (depth != 0 || !LINK_PARAMETER.matcher(inside.trim()).matches()) return false;
+        }
+        return true;
+    }
+
+    /** {@code dynamic-range-limit-mix([<limit> <percentage>]#{2,})}, the percentages not all nothing. */
+    private static boolean rangeLimitMix(String value) {
+        if (!function(value, "dynamic-range-limit-mix")) return false;
+        List<String> items = CssParsingUtil.splitTopLevelCommas(
+                value.substring("dynamic-range-limit-mix(".length(), value.length() - 1));
+        if (items.size() < 2) return false;
+        float total = 0f;
+        for (String item : items) {
+            List<String> t = CssParsingUtil.splitTopLevelSpaces(item);
+            if (t.size() != 2 || !(t.get(0).equals("standard") || t.get(0).equals("no-limit")
+                    || t.get(0).equals("constrained") || rangeLimitMix(t.get(0)))) return false;
+            String percent = t.get(1);
+            // Math that waits for the element is worked out there
+            if (percent.startsWith("calc(")) total += 1f;
+            else if (percent.endsWith("%") && number(percent.substring(0, percent.length() - 1))) {
+                float amount = Float.parseFloat(percent.substring(0, percent.length() - 1));
+                if (amount < 0f || amount > 100f) return false;
+                total += amount;
+            } else return false;
+        }
+        return total > 0f;
+    }
+
     private static StyleProperty<String> prop(String name, String initial, boolean inherited, Predicate<String> valid) {
         return prop(name, initial, inherited, valid, UnaryOperator.identity());
     }
@@ -225,7 +195,7 @@ public final class WebCompat {
         StyleProperty<String> p = StylePropertyRegistry.create(name, String.class, initial, raw -> {
             String v = raw.trim();
             // Case is the keywords' alone: a quoted string or a name a sheet picked keeps its own
-            String text = v.startsWith("\"") || v.startsWith("'") || v.startsWith("url(") ? v : v.toLowerCase(Locale.ROOT);
+            String text = v.startsWith("url(") ? v : lowerOutsideStrings(v);
             return StyleValue.of(raw, valid.test(text) ? kept.apply(text) : null);
         });
         return p.setInheritable(inherited);
@@ -238,6 +208,48 @@ public final class WebCompat {
         return String.valueOf(Math.max(1, Math.round(a + (b - a) * t)));
     }
 
+    private static final Pattern NUMBER_AND_UNIT = Pattern.compile("([+-]?(?:\\d*\\.)?\\d+)([a-z%]*)");
+
+    /**
+     * Word by word, numbers of one unit blended and never below zero, which none of these take; a {@code 0} needs no
+     * unit. Any other difference changes the whole value halfway.
+     */
+    private static String blendNumbers(String from, String to, float t) {
+        String[] a = from.trim().split("\\s+"), b = to.trim().split("\\s+");
+        String nearer = t < 0.5f ? from : to;
+        if (a.length != b.length) return nearer;
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < a.length; i++) {
+            if (i > 0) out.append(' ');
+            if (a[i].equals(b[i])) {
+                out.append(a[i]);
+                continue;
+            }
+            Matcher x = NUMBER_AND_UNIT.matcher(a[i]), y = NUMBER_AND_UNIT.matcher(b[i]);
+            if (!x.matches() || !y.matches()) return nearer;
+            float p = Float.parseFloat(x.group(1)), q = Float.parseFloat(y.group(1));
+            String unit = p == 0f && x.group(2).isEmpty() ? y.group(2) : x.group(2);
+            if (!unit.equals(q == 0f && y.group(2).isEmpty() ? unit : y.group(2))) return nearer;
+            float value = Math.max(0f, p + (q - p) * t);
+            out.append(value == Math.rint(value) ? String.valueOf((long) value) : String.valueOf(value)).append(unit);
+        }
+        return out.toString();
+    }
+
+    /** As {@link #blendNumbers}, held to 1: the threshold is a fraction, and an easing can overshoot it. */
+    private static String blendThreshold(String from, String to, float t) {
+        String mixed = blendNumbers(from, to, t);
+        return !mixed.endsWith("%") && Float.parseFloat(mixed) > 1f ? "1" : mixed;
+    }
+
+    private static String blendContentVisibility(String from, String to, float t) {
+        if (t <= 0f) return from;
+        if (t >= 1f) return to;
+        if (from.equals("hidden")) return to;
+        if (to.equals("hidden")) return from;
+        return t < 0.5f ? from : to;
+    }
+
     private static String blendShape(String from, String to, float t) {
         ClipPath a = shapeOf(from), b = shapeOf(to);
         if (a != null && b != null) {
@@ -247,6 +259,13 @@ public final class WebCompat {
             }
         }
         return t < 0.5f ? from : to;
+    }
+
+    /** {@code shape-outside: under} with {@code over} added to it, or {@code over} where nothing adds. */
+    public static String addShape(String under, String over) {
+        ClipPath a = shapeOf(under), b = shapeOf(over);
+        ClipPath sum = a == null || b == null ? null : ClipPathProperty.add(a, b);
+        return sum == null ? over : written(sum);
     }
 
     /** A basic shape in the one form a blend writes, and anything else as it was. */
@@ -264,6 +283,19 @@ public final class WebCompat {
     private static ClipPath shapeOf(String value) {
         ClipPath read = ClipPath.parse(value.replace(" margin-box", ""));
         return read == null || read.isNone() || read.ownsBox() ? null : read;
+    }
+
+    /** Keywords are read in any case; what is quoted keeps its own, as a {@code path()}'s commands must. */
+    private static String lowerOutsideStrings(String value) {
+        StringBuilder out = new StringBuilder(value.length());
+        char quote = 0;
+        for (int i = 0; i < value.length(); i++) {
+            char c = value.charAt(i);
+            if (quote == 0 && (c == '"' || c == '\'')) quote = c;
+            else if (c == quote) quote = 0;
+            out.append(quote == 0 ? Character.toLowerCase(c) : c);
+        }
+        return out.toString();
     }
 
     private static StyleProperty<String> keyword(String name, String initial, boolean inherited, String... accepted) {
@@ -285,8 +317,7 @@ public final class WebCompat {
     public static final StyleProperty<String> BASELINE_SOURCE = keyword("baseline-source", "auto", false,
             "auto", "first", "last");
     public static final StyleProperty<String> MARGIN_TRIM = prop("margin-trim", "none", false,
-            v -> v.equals("none") || v.equals("block") || v.equals("inline")
-                    || some("block-start", "block-end", "inline-start", "inline-end").test(v));
+            v -> v.equals("none") || v.equals("block") || some("block-start", "block-end").test(v));
     public static final StyleProperty<String> FRAME_SIZING = keyword("frame-sizing", "auto", false,
             "auto", "content-width", "content-height", "content-block-size", "content-inline-size");
 
@@ -317,7 +348,9 @@ public final class WebCompat {
     }
 
     public static final StyleProperty<String> CONTENT_VISIBILITY = keyword("content-visibility", "visible", false,
-            "visible", "auto", "hidden");
+            "visible", "auto", "hidden")
+            // The contents stay shown throughout a change to or from `hidden`; `auto` and `visible` swap halfway
+            .setAllowTransition(true).setDiscrete(true).setInterpolator(WebCompat::blendContentVisibility);
     public static final StyleProperty<String> CONTAIN_INTRINSIC_WIDTH = intrinsic("contain-intrinsic-width");
     public static final StyleProperty<String> CONTAIN_INTRINSIC_HEIGHT = intrinsic("contain-intrinsic-height");
 
@@ -327,7 +360,8 @@ public final class WebCompat {
             if (!v.startsWith("auto ")) return false;
             String rest = v.substring(5).trim();
             return rest.equals("none") || length(rest, false);
-        });
+        })
+                .setAllowTransition(true).setInterpolator(WebCompat::blendNumbers);
     }
 
     // ── lists ──
@@ -365,7 +399,8 @@ public final class WebCompat {
     public static final StyleProperty<String> TEXT_RENDERING = keyword("text-rendering", "auto", true,
             "auto", "optimizespeed", "optimizelegibility", "geometricprecision");
     public static final StyleProperty<String> TEXT_SIZE_ADJUST = prop("text-size-adjust", "auto", true,
-            v -> v.equals("none") || v.equals("auto") || v.endsWith("%") && length(v, true) || v.startsWith("calc("));
+            v -> v.equals("none") || v.equals("auto") || v.endsWith("%") && length(v, true) || v.startsWith("calc("))
+            .setAllowTransition(true).setInterpolator(WebCompat::blendNumbers);
     public static final StyleProperty<String> TEXT_FIT = prop("text-fit", "none", true, v -> {
         if (v.equals("none")) return true;
         List<String> t = CssParsingUtil.splitTopLevelSpaces(v);
@@ -396,19 +431,21 @@ public final class WebCompat {
         boolean shape = false, box = false;
         for (String t : CssParsingUtil.splitTopLevelSpaces(v)) {
             if (words("margin-box", "border-box", "padding-box", "content-box", "half-border-box").test(t) && !box) box = true;
-            else if (!shape && (function(t, "inset", "circle", "ellipse", "polygon", "rect", "xywh") || path(t) || shapeFunction(t) || image(t))) shape = true;
+            else if (!shape && (basicShape(t, "inset", "circle", "ellipse", "polygon", "rect", "xywh", "path", "shape") || image(t))) shape = true;
             else return false;
         }
         return shape || box;
     }, WebCompat::canonical).setAllowTransition(true).setInterpolator(WebCompat::blendShape);
-    public static final StyleProperty<String> SHAPE_MARGIN = prop("shape-margin", "0px", false, v -> length(v, true));
+    public static final StyleProperty<String> SHAPE_MARGIN = prop("shape-margin", "0px", false, v -> length(v, true))
+            .setAllowTransition(true).setInterpolator(WebCompat::blendNumbers);
     public static final StyleProperty<String> SHAPE_IMAGE_THRESHOLD = prop("shape-image-threshold", "0", false,
-            v -> number(v) || v.endsWith("%") && number(v.substring(0, v.length() - 1)));
+            v -> number(v) || v.endsWith("%") && number(v.substring(0, v.length() - 1)))
+            .setAllowTransition(true).setInterpolator(WebCompat::blendThreshold);
     public static final StyleProperty<String> OBJECT_VIEW_BOX = prop("object-view-box", "none", false,
-            v -> v.equals("none") || function(v, "inset", "rect", "xywh"), WebCompat::canonical)
+            v -> v.equals("none") || basicShape(v, "inset", "rect", "xywh"), WebCompat::canonical)
             .setAllowTransition(true).setInterpolator(WebCompat::blendShape);
     public static final StyleProperty<String> LINK_PARAMETERS = prop("link-parameters", "none", false,
-            v -> v.equals("none") || v.matches("[a-z-]+\\(.*\\)"));
+            v -> v.equals("none") || linkParameters(v));
     public static final StyleProperty<String> WINDOW_DRAG = keyword("window-drag", "none", true,
             "none", "move", "no-drag");
 
@@ -439,7 +476,7 @@ public final class WebCompat {
             "none", "from-image");
     public static final StyleProperty<String> DYNAMIC_RANGE_LIMIT = prop("dynamic-range-limit", "no-limit", true,
             v -> v.equals("standard") || v.equals("no-limit") || v.equals("constrained")
-                    || function(v, "dynamic-range-limit-mix"));
+                    || rangeLimitMix(v));
     public static final StyleProperty<String> TOUCH_ACTION = prop("touch-action", "auto", false, v -> {
         if (v.equals("auto") || v.equals("none") || v.equals("manipulation")) return true;
         boolean x = false, y = false, pinch = false;

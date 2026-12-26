@@ -1,18 +1,36 @@
 package com.crystalgui.style.property.visual.text;
 
 import com.crystalgui.style.CssLength;
+import com.crystalgui.style.CssMath;
 import com.crystalgui.style.property.FontRelative;
 import com.crystalgui.style.property.StyleValue;
 import org.jetbrains.annotations.Nullable;
 
+import java.math.BigDecimal;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
 /**
- * {@code text-decoration-thickness} and {@code text-underline-offset}: a length, or {@code auto} (and for the
- * thickness, {@code from-font}), held as {@code NaN}, for the font's own.
+ * {@code text-decoration-thickness} and {@code text-underline-offset}: a length, a percentage of the font size, or
+ * {@code auto}, held as {@code NaN}. {@code from-font} is {@code NaN} too; the thickness holds its own as -1.
  */
 public final class DecorationLengthValue extends StyleValue<Float> implements FontRelative<Float> {
 
+    private static final Pattern PERCENT = Pattern.compile("(\\d*\\.?\\d+)%");
+
     public DecorationLengthValue(String raw) {
-        super(raw);
+        super(percentAsEm(raw));
+    }
+
+    /** A percentage here is of the font size, which is what {@code em} counts. */
+    private static String percentAsEm(String raw) {
+        if (raw.indexOf('%') < 0) return raw;
+        Matcher percent = PERCENT.matcher(raw);
+        StringBuffer out = new StringBuffer();
+        while (percent.find()) {
+            percent.appendReplacement(out, new BigDecimal(percent.group(1)).movePointLeft(2).toPlainString() + "em");
+        }
+        return percent.appendTail(out).toString();
     }
 
     @Override
@@ -20,18 +38,24 @@ public final class DecorationLengthValue extends StyleValue<Float> implements Fo
     protected Float doCompute(String raw) {
         String text = raw.trim();
         if (text.equalsIgnoreCase("auto") || text.equalsIgnoreCase("from-font")) return Float.NaN;
-        CssLength length = CssLength.parse(text);
-        if (length == null || length.unit() == CssLength.Unit.PERCENT) return null;
-        return length.unit() == CssLength.Unit.EM ? length.value() * REFERENCE_FONT_SIZE : length.value();
+        return pixels(text, REFERENCE_FONT_SIZE);
+    }
+
+    @Nullable
+    private static Float pixels(String text, float fontSize) {
+        // Folded again, as a calc() mixing units is one length once its em and percentages are pixels
+        CssLength length = CssLength.parse(FontRelative.mentionsEm(text)
+                ? CssMath.fold(FontRelative.inPixels(text, fontSize)) : text);
+        return length == null || length.unit() == CssLength.Unit.PERCENT ? null : length.value();
     }
 
     @Override
     public boolean isFontRelative() {
-        return !Float.isNaN(FontRelative.multipleIn(rawValue));
+        return FontRelative.mentionsEm(rawValue);
     }
 
     @Override
     public Float resolveAgainst(float fontSize) {
-        return FontRelative.multipleIn(rawValue) * fontSize;
+        return pixels(rawValue.trim(), fontSize);
     }
 }

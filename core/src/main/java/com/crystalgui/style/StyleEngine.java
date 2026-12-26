@@ -1,5 +1,6 @@
 package com.crystalgui.style;
 
+import com.crystalgui.style.selector.CompoundSelector;
 import com.crystalgui.style.transition.TransitionSpec;
 import com.crystalgui.style.variable.TypedValue;
 import com.crystalgui.style.variable.VariableProperty;
@@ -190,6 +191,32 @@ public final class StyleEngine {
     @Getter
     private final DocumentTimeline timeline = DocumentTimeline.forDocument();
 
+
+    /**
+     * Whether a sheet of an author's has a rule that can choose the new picture of the element named {@code name} with
+     * {@code classes}: {@code ::view-transition-new()} of that name, of {@code *}, or of classes it has.
+     */
+    public boolean stylesViewTransitionNew(String name, List<String> classes) {
+        for (StyleSheet sheet : getSheets()) {
+            if (sheet.origin() == StyleOrigin.USER_AGENT) continue;
+            for (StyleRule rule : sheet.getRules()) {
+                if (choosesNewPicture(rule.selector().subject(), name, classes)) return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean choosesNewPicture(CompoundSelector subject, String name, List<String> classes) {
+        boolean picture = false;
+        for (SimpleSelector each : subject.simple()) {
+            if (each.kind() == SimpleSelector.Kind.TYPE) picture = each.name().endsWith("view-transition-new");
+            if (each.kind() != SimpleSelector.Kind.CLASS) continue;
+            String of = each.name();
+            if (of.startsWith("_vt-") && !of.equals("_vt-" + name)) return false;
+            if (of.startsWith("_vtc-") && !classes.contains(of.substring(5))) return false;
+        }
+        return picture;
+    }
 
     /** What the sheets' {@code @view-transition} says: the last that has one decides. */
     public ViewTransitionRule navigationViewTransition() {
@@ -649,6 +676,22 @@ public final class StyleEngine {
     public void markColorRelative(Styleable element) {
         Applied applied = element.getStyle().applied;
         if (applied != null && applied.resolved().currentColor() != null) dirtyResolve.add(element);
+    }
+
+    /** Set once a value in {@code ex} or {@code ch} has been resolved: until then a change of font moves nothing. */
+    private boolean fontUnitsUsed;
+
+    /** Whether anything in this document is sized in {@code ex} or {@code ch}. */
+    public boolean usesFontUnits() {
+        return fontUnitsUsed;
+    }
+
+    /** Resolves {@code element} again if it holds an {@code ex} or a {@code ch}, after its font changed. */
+    public void markFontUnits(Styleable element) {
+        Applied applied = element.getStyle().applied;
+        if (applied != null && (applied.resolved().fontUnits() != 0 || applied.resolved().parentUnits() != 0)) {
+            dirtyResolve.add(element);
+        }
     }
 
     /** As {@link #markUnresolved}, unless nothing it matched is in {@code em}. */
@@ -1123,7 +1166,7 @@ public final class StyleEngine {
     record Resolved(StyleEnvironment environment, int fontBits, boolean fontRelative, List<StyleSlot<?>> slots,
                     @Nullable Map<String, HighlightStyle> highlights, @Nullable float[] container, boolean measured,
                     int inheritedBits, @Nullable FontWeight inheritedWeight, @Nullable Long currentColor,
-                    boolean scrollButtons, long siblings) {
+                    boolean scrollButtons, long siblings, long fontUnits, long parentUnits) {
     }
 
     /** One drain's environments and resolutions, shared by the elements that would work out the same. */
@@ -1541,6 +1584,8 @@ public final class StyleEngine {
             Resolved each = made.get(i);
             if ((each.environment() == environment || match.isReady())
                     && (!each.fontRelative() || each.fontBits() == fontBits)
+                    && (each.fontUnits() == 0 || each.fontUnits() == FontUnits.of(element))
+                    && (each.parentUnits() == 0 || each.parentUnits() == FontUnits.of(element.inheritsFrom()))
                     && (each.inheritedBits() == 0 || each.inheritedBits() == Float.floatToIntBits(inheritedSize(element)))
                     && (each.inheritedWeight() == null || each.inheritedWeight().equals(inheritedWeight(element)))
                     && (each.currentColor() == null || each.currentColor() == colours(element))
@@ -1630,6 +1675,7 @@ public final class StyleEngine {
         float[] container = null;
         boolean sized = false;
         long siblings = -1L;
+        long fontUnits = 0L, parentUnits = 0L;
         List<StyleSlot<?>> slots = match.ready();
         if (slots == null) {
             slots = new ArrayList<>(match.declarations().size());
@@ -1667,6 +1713,17 @@ public final class StyleEngine {
                     }
                 }
                 fontRelative |= isFontRelative(value);
+                if (isFontRelative(value) && FontUnits.written(value.rawValue)) {
+                    // `ex` and `ch` are of the element's font, and in `font-size` of the one around it
+                    long units;
+                    fontUnitsUsed = true;
+                    if (each.slot().property() == StylePropertyRegistry.FONT_SIZE) {
+                        units = parentUnits = FontUnits.of(element.inheritsFrom());
+                    } else {
+                        units = fontUnits = FontUnits.of(element);
+                    }
+                    value = each.slot().property().valueParser.parse(FontUnits.inEm(value.rawValue, units));
+                }
                 float against = fontSize;
                 // `font-size` itself is of the size around the element, not of its own
                 if (each.slot().property() == StylePropertyRegistry.FONT_SIZE && isFontRelative(value)) {
@@ -1711,7 +1768,7 @@ public final class StyleEngine {
             }
         }
         return new Resolved(environment, Float.floatToIntBits(fontSize), fontRelative, slots, highlights, container, sized,
-                inheritedBits, inheritedWeight, currentColor, scrollButtons(highlights), siblings);
+                inheritedBits, inheritedWeight, currentColor, scrollButtons(highlights), siblings, fontUnits, parentUnits);
     }
 
     /** The list {@link #siblingsOf} last counted, and each element's place in it. */

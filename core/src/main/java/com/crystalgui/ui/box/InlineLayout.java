@@ -4,6 +4,9 @@ import com.crystalgui.ui.dom.UIElement;
 import java.util.Comparator;
 import com.crystalgui.style.property.visual.text.VerticalAlign;
 import com.crystalgui.style.property.visual.text.LineHeightValue;
+import com.crystalgui.style.property.visual.compat.WebCompat;
+import com.crystalgui.style.property.visual.text.TextBoxEdge;
+import com.crystalgui.style.property.visual.text.TextBoxTrim;
 import javax.annotation.Nullable;
 import com.crystalgraphics.api.text.CgLineShape;
 import com.crystalgui.style.property.layout.LegacyBoxProperties;
@@ -34,6 +37,7 @@ import dev.vfyjxf.taffy.geometry.TaffySize;
 import dev.vfyjxf.taffy.style.AvailableSpace;
 import dev.vfyjxf.taffy.style.LengthPercentage;
 import dev.vfyjxf.taffy.style.LengthPercentageAuto;
+import dev.vfyjxf.taffy.style.TaffyDirection;
 import dev.vfyjxf.taffy.style.TaffyDisplay;
 import dev.vfyjxf.taffy.style.TaffyPosition;
 import dev.vfyjxf.taffy.style.TaffyStyle;
@@ -89,8 +93,11 @@ final class InlineLayout {
         }
     }
 
-    /** A text or a box in the line, and the room the inline elements around it open and close with there. */
-    private record Part(Box box, float before, float after) {
+    /**
+     * A text or a box in the line, the room the inline elements around it open and close with there, and the bidi
+     * controls their {@code unicode-bidi} and its own put before and after it.
+     */
+    private record Part(Box box, float before, float after, String open, String close) {
     }
 
     /** A run laid out: its lines, where its floats went (x, y in CSS pixels, margin box), and the room both take. */
@@ -196,6 +203,45 @@ final class InlineLayout {
         return box.bridge.style.position == TaffyPosition.ABSOLUTE || box.fixedIn != null;
     }
 
+    /**
+     * Whether {@code text-box-trim} cuts above the first line of {@code box} ({@code start}) or below its last: its
+     * own, or that of a block it is at that edge of.
+     */
+    static boolean trimmed(Box box, boolean start) {
+        for (Box at = box; at != null; ) {
+            TextBoxTrim trim = at.node.computedStyle().get(StylePropertyRegistry.TEXT_BOX_TRIM);
+            if (trim == TextBoxTrim.TRIM_BOTH || trim == (start ? TextBoxTrim.TRIM_START : TextBoxTrim.TRIM_END)) {
+                return true;
+            }
+            Box block = at.host();
+            // A flex or grid container's items are formatting contexts of their own
+            if (block == null || block.bridge.style.display != TaffyDisplay.BLOCK || edge(block, start) != at) break;
+            at = block;
+        }
+        return false;
+    }
+
+    /** The first child of {@code block} in its flow ({@code start}), or the last; null if it has none. */
+    @Nullable
+    private static Box edge(Box block, boolean start) {
+        for (int i = 0, n = block.hosted.size(); i < n; i++) {
+            Box child = block.hosted.get(start ? i : n - 1 - i);
+            if (child.bridge.style.display != TaffyDisplay.NONE && !outOfFlow(child) && !floated(child)) return child;
+        }
+        return null;
+    }
+
+    /** What {@code text-box-trim} takes from above ({@code start}) or below a run's lines. */
+    private static float trim(Run run, @Nullable CgTextLayout laid, boolean start) {
+        if (laid == null) return 0f;
+        Box edge = edge(run.container, start);
+        if (edge == null || !run.items.contains(edge) || !trimmed(run.container, start)) return 0f;
+        TextBoxEdge cut = run.container.node.computedStyle().get(StylePropertyRegistry.TEXT_BOX_EDGE);
+        CgFontMetrics font = laid.metrics();
+        return start ? cut.above(halfLeading(run, laid), font.getAscender(), font.getCapHeight(), font.getXHeight())
+                : cut.below(laid.baked().lineHeight()[0], halfLeading(run, laid), font.getAscender(), font.getDescender());
+    }
+
     private static boolean atomic(Box box) {
         return !(box.node instanceof InlineText) || floated(box);
     }
@@ -212,16 +258,24 @@ final class InlineLayout {
         return true;
     }
 
-    private static void collect(Box box, float before, float after, List<Part> out) {
+    private static void collect(Box box, float before, float after, String open, String close, List<Part> out) {
+        ComputedStyle computed = box.node.computedStyle();
+        String bidi = computed.get(WebCompat.UNICODE_BIDI);
+        if (!bidi.equals("normal")) {
+            open += opening(bidi, computed.get(LayoutProperties.DIRECTION) == TaffyDirection.RTL);
+            close = closing(bidi) + close;
+        }
         if (!opens(box)) {
-            out.add(new Part(box, before, after));
+            out.add(new Part(box, before, after, open, close));
             return;
         }
         TaffyStyle style = box.bridge.style;
         float left = length(style.margin.left) + length(style.border.left) + length(style.padding.left);
         float right = length(style.margin.right) + length(style.border.right) + length(style.padding.right);
         for (int i = 0; i < box.hosted.size(); i++) {
-            collect(box.hosted.get(i), i == 0 ? before + left : 0f, i == box.hosted.size() - 1 ? after + right : 0f, out);
+            boolean first = i == 0, last = i == box.hosted.size() - 1;
+            collect(box.hosted.get(i), first ? before + left : 0f, last ? after + right : 0f,
+                    first ? open : "", last ? close : "", out);
         }
     }
 
@@ -287,7 +341,7 @@ final class InlineLayout {
                 else run.items.add(item);
             }
             List<Part> parts = new ArrayList<>();
-            for (Box item : run.items) collect(item, 0f, 0f, parts);
+            for (Box item : run.items) collect(item, 0f, 0f, "", "", parts);
             if (!run.parts.equals(parts)) {
                 run.parts.clear();
                 run.parts.addAll(parts);
@@ -332,7 +386,7 @@ final class InlineLayout {
                 CgTextLayout laid = flow(run, contentWidth / container.zoom).text();
                 if (laid == null || laid.lines().isEmpty()) return Float.NaN;
                 float half = halfLeading(run, laid);
-                return (half + ascent(laid, 0, half)) * container.zoom;
+                return (half + ascent(laid, 0, half) - trim(run, laid, true)) * container.zoom;
             }
 
             @Override
@@ -350,7 +404,7 @@ final class InlineLayout {
         int last = laid.lines().size() - 1;
         float half = halfLeading(run, laid), above = 0f;
         for (int i = 0; i < last; i++) above += laid.baked().lineHeight()[i];
-        return above + half + ascent(laid, last, half);
+        return above + half + ascent(laid, last, half) - trim(run, laid, true);
     }
 
     private void drop(TaffyTree taffy, Run run) {
@@ -439,7 +493,9 @@ final class InlineLayout {
         CgTextLayout laid = run.shaped == null ? null : run.shaped.layout(room, 0f, new CgLineShape(cuts));
         float textWidth = laid == null ? 0f : laid.totalWidth();
         return new Flowed(laid, floats, cuts.isEmpty() || run.text.isEmpty() ? Math.max(textWidth, across)
-                : textWidth + (room > 0f ? 0f : across), Math.max(laid == null ? 0f : laid.totalHeight(), bottom), null);
+                : textWidth + (room > 0f ? 0f : across),
+                Math.max(laid == null ? 0f : laid.totalHeight() - trim(run, laid, true) - trim(run, laid, false), bottom),
+                null);
     }
 
     private static void shape(Run run) {
@@ -453,13 +509,22 @@ final class InlineLayout {
             Box item = part.box();
             float zoom = item.zoom;
             run.styles.add(item.node.computedStyle());
+            text.append(part.open());
             run.starts[i] = text.length();
-            if (floated(item)) continue;
+            if (floated(item)) {
+                text.append(part.close());
+                continue;
+            }
             if (item.node instanceof InlineText content) {
                 if (lead == null) lead = content;
-                char last = text.length() == 0 ? ' ' : text.charAt(text.length() - 1);
+                int end = text.length();
+                while (end > 0 && isBidiControl(text.charAt(end - 1))) end--;
+                char last = end == 0 ? ' ' : text.charAt(end - 1);
                 String piece = content.inlineContent(last == ' ' || last == '\n');
-                if (piece.isEmpty()) continue;
+                if (piece.isEmpty()) {
+                    text.append(part.close());
+                    continue;
+                }
                 padded(content.inlineSpans(text.length(), piece), part.before() / zoom, part.after() / zoom, spans);
                 text.append(piece);
             } else {
@@ -467,6 +532,7 @@ final class InlineLayout {
                         .startSpace(part.before() / zoom).endSpace(part.after() / zoom).build());
                 text.append(OBJECT);
             }
+            text.append(part.close());
         }
         run.starts[run.parts.size()] = text.length();
         run.text = text.toString();
@@ -494,6 +560,31 @@ final class InlineLayout {
         run.lineHeight = lead != null ? lead.inlineLineHeight() : lineHeight(run.container.node);
         run.shaped = cut(run, lead != null ? lead.inlineRequest(paragraph)
                 : CgTextLayout.of(paragraph, run.font.group(run.container.node)).lineHeightOverride(run.lineHeight));
+    }
+
+    /** The controls {@code unicode-bidi} stands for, put around an inline element's words, as Blink does. */
+    private static String opening(String bidi, boolean rtl) {
+        return switch (bidi) {
+            case "embed" -> rtl ? "\u202B" : "\u202A";
+            case "bidi-override" -> rtl ? "\u202E" : "\u202D";
+            case "isolate" -> rtl ? "\u2067" : "\u2066";
+            case "isolate-override" -> rtl ? "\u2068\u202E" : "\u2068\u202D";
+            case "plaintext" -> "\u2068";
+            default -> "";
+        };
+    }
+
+    private static String closing(String bidi) {
+        return switch (bidi) {
+            case "embed", "bidi-override" -> "\u202C";
+            case "isolate", "plaintext" -> "\u2069";
+            case "isolate-override" -> "\u202C\u2069";
+            default -> "";
+        };
+    }
+
+    private static boolean isBidiControl(char c) {
+        return c >= '\u202A' && c <= '\u202E' || c >= '\u2066' && c <= '\u2069';
     }
 
     /** {@code spans} with room before the first and after the last. */
@@ -535,7 +626,7 @@ final class InlineLayout {
     private static float lineHeight(UIElement node) {
         float times = node.computedStyle().get(StylePropertyRegistry.LINE_HEIGHT);
         return LineHeightValue.isNormal(times) ? 0f
-                : Math.max(0f, times * node.computedStyle().get(StylePropertyRegistry.FONT_SIZE));
+                : Math.max(0f, LineHeightValue.pixels(times, node.computedStyle().get(StylePropertyRegistry.FONT_SIZE)));
     }
 
     /** How far an atomic box reaches above the baseline: to its first line's baseline, else its whole margin box. */
@@ -581,6 +672,7 @@ final class InlineLayout {
      */
     void measureBoxes(TaffyTree taffy, BoxReader reader) {
         TaffySize<AvailableSpace> content = TaffySize.of(AvailableSpace.maxContent(), AvailableSpace.maxContent());
+        if (!anyUnmeasured(taffy)) return;
         // The innermost first: an inline-block of inline-blocks is as wide as what they measure
         List<Box> inner = new ArrayList<>(containers);
         inner.sort(Comparator.comparingInt(InlineLayout::depth).reversed());
@@ -588,13 +680,28 @@ final class InlineLayout {
             for (Run run : container.inlineRuns) {
                 for (Part part : run.parts) {
                     Box item = part.box();
-                    if (!atomic(item) || !taffy.isDirty(item.taffyId) && item.read) continue;
+                    if (!unmeasured(taffy, item)) continue;
                     taffy.computeLayout(item.taffyId, content);
                     reader.read(item);
                     changed(taffy, run);
                 }
             }
         }
+    }
+
+    private boolean anyUnmeasured(TaffyTree taffy) {
+        for (Box container : containers) {
+            for (Run run : container.inlineRuns) {
+                for (Part part : run.parts) {
+                    if (unmeasured(taffy, part.box())) return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static boolean unmeasured(TaffyTree taffy, Box item) {
+        return atomic(item) && (taffy.isDirty(item.taffyId) || !item.read);
     }
 
     private static int depth(Box box) {
@@ -655,7 +762,7 @@ final class InlineLayout {
         List<TreeMap<Integer, float[]>> rects = new ArrayList<>();
         for (int i = 0; i < run.parts.size(); i++) rects.add(new TreeMap<>());
         float half = laid == null ? 0f : halfLeading(run, laid);
-        float lineTop = half;
+        float lineTop = laid == null ? 0f : half - trim(run, laid, true);
         int paragraph = 0, last = -1;
         for (int line = 0; laid != null && line < laid.lines().size(); line++) {
             List<CgShapedRun> runs = laid.lines().get(line);
@@ -867,7 +974,8 @@ final class InlineLayout {
         Flowed flowed = flow(run, leaf.size().width / zoom);
         CgTextLayout laid = flowed.text();
         return laid == null || run.lead == null ? null : new Drawn(laid, run.lead, run.shadows,
-                leaf.location().x / zoom, leaf.location().y / zoom + halfLeading(run, laid), flowed.columns());
+                leaf.location().x / zoom, leaf.location().y / zoom + halfLeading(run, laid)
+                - (flowed.columns() == null ? trim(run, laid, true) : 0f), flowed.columns());
     }
 
     /** Reads one box's subtree out of the engine, as the tree does after a compute. */

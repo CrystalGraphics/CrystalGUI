@@ -1,7 +1,17 @@
-css/css-align/parsing/column-gap-valid.html
-  takes column-gap: 5vmin
-css/css-align/parsing/grid-column-gap-valid.html
-  takes grid-column-gap: 5vmin
+css/css-align/inheritance.html
+  column-gap isn't inherited
+  justify-items isn't inherited
+  row-gap isn't inherited
+css/css-align/parsing/gap-shorthand.html
+  expands gap: normal
+  expands gap: 10px 20%
+  expands gap: 10px normal
+  expands gap: normal calc(20% + 10px)
+css/css-align/parsing/grid-gap-shorthand.html
+  expands gap: normal
+  expands gap: 10px 20%
+  expands gap: 10px normal
+  expands gap: normal calc(20% + 10px)
 css/css-anchor-position/anchor-center-001.html
   takes align-self: anchor-center
   takes justify-self: anchor-center
@@ -6671,1005 +6681,24 @@ css/css-anchor-position/anchor-size-parse-valid.html
   takes margin-left: calc(anchor-size(--foo width, 1px) + 10%)
   takes width: anchor-size(--foo width, 0)
   takes width: calc(anchor-size(--foo width, 0))
+css/css-anchor-position/at-position-try-parse.html
+  takes rule @position-try --foo { top: 1px; }
+  refuses rule @position-try --foo --bar { }
+  refuses rule @position-try --foo, --bar { }
+  takes rule @position-try --foo { backround-color: green; }
 css/css-anchor-position/container-queries/container-type-anchored-parsing.html
   takes container-type: anchored
   takes container-type: size anchored
   takes container-type: anchored inline-size
 css/css-anchor-position/parsing/position-try-fallbacks-parsing.html
   takes position-try-fallbacks: flip-start flip-inline flip-y flip-block flip-x
-css/css-anchor-position/position-area-parsing.html
-  refuses position-area: left block-start
-  refuses position-area: block-start left
-  refuses position-area: left block-end
-  refuses position-area: block-end left
-  refuses position-area: left span-block-start
-  refuses position-area: span-block-start left
-  refuses position-area: left span-block-end
-  refuses position-area: span-block-end left
-  refuses position-area: right block-start
-  refuses position-area: block-start right
-  refuses position-area: right block-end
-  refuses position-area: block-end right
-  refuses position-area: right span-block-start
-  refuses position-area: span-block-start right
-  refuses position-area: right span-block-end
-  refuses position-area: span-block-end right
-  refuses position-area: span-left block-start
-  refuses position-area: block-start span-left
-  refuses position-area: span-left block-end
-  refuses position-area: block-end span-left
-  refuses position-area: span-left span-block-start
-  refuses position-area: span-block-start span-left
-  refuses position-area: span-left span-block-end
-  refuses position-area: span-block-end span-left
-  refuses position-area: span-right block-start
-  refuses position-area: block-start span-right
-  refuses position-area: span-right block-end
-  refuses position-area: block-end span-right
-  refuses position-area: span-right span-block-start
-  refuses position-area: span-block-start span-right
-  refuses position-area: span-right span-block-end
-  refuses position-area: span-block-end span-right
-  refuses position-area: x-start block-start
-  refuses position-area: block-start x-start
-  refuses position-area: x-start block-end
-  refuses position-area: block-end x-start
-  refuses position-area: x-start span-block-start
-  refuses position-area: span-block-start x-start
-  refuses position-area: x-start span-block-end
-  refuses position-area: span-block-end x-start
-  refuses position-area: x-end block-start
-  refuses position-area: block-start x-end
-  refuses position-area: x-end block-end
-  refuses position-area: block-end x-end
-  refuses position-area: x-end span-block-start
-  refuses position-area: span-block-start x-end
-  refuses position-area: x-end span-block-end
-  refuses position-area: span-block-end x-end
-  refuses position-area: span-x-start block-start
-  refuses position-area: block-start span-x-start
-  refuses position-area: span-x-start block-end
-  refuses position-area: block-end span-x-start
-  refuses position-area: span-x-start span-block-start
-  refuses position-area: span-block-start span-x-start
-  refuses position-area: span-x-start span-block-end
-  refuses position-area: span-block-end span-x-start
-  refuses position-area: span-x-end block-start
-  refuses position-area: block-start span-x-end
-  refuses position-area: span-x-end block-end
-  refuses position-area: block-end span-x-end
-  refuses position-area: span-x-end span-block-start
-  refuses position-area: span-block-start span-x-end
-  refuses position-area: span-x-end span-block-end
-  refuses position-area: span-block-end span-x-end
-  refuses position-area: self-x-start block-start
-  refuses position-area: block-start self-x-start
-  refuses position-area: self-x-start block-end
-  refuses position-area: block-end self-x-start
-  refuses position-area: self-x-start span-block-start
-  refuses position-area: span-block-start self-x-start
-  refuses position-area: self-x-start span-block-end
-  refuses position-area: span-block-end self-x-start
-  refuses position-area: self-x-end block-start
-  refuses position-area: block-start self-x-end
-  refuses position-area: self-x-end block-end
-  refuses position-area: block-end self-x-end
-  refuses position-area: self-x-end span-block-start
-  refuses position-area: span-block-start self-x-end
-  refuses position-area: self-x-end span-block-end
-  refuses position-area: span-block-end self-x-end
-  refuses position-area: span-self-x-start block-start
-  refuses position-area: block-start span-self-x-start
-  refuses position-area: span-self-x-start block-end
-  refuses position-area: block-end span-self-x-start
-  refuses position-area: span-self-x-start span-block-start
-  refuses position-area: span-block-start span-self-x-start
-  refuses position-area: span-self-x-start span-block-end
-  refuses position-area: span-block-end span-self-x-start
-  refuses position-area: span-self-x-end block-start
-  refuses position-area: block-start span-self-x-end
-  refuses position-area: span-self-x-end block-end
-  refuses position-area: block-end span-self-x-end
-  refuses position-area: span-self-x-end span-block-start
-  refuses position-area: span-block-start span-self-x-end
-  refuses position-area: span-self-x-end span-block-end
-  refuses position-area: span-block-end span-self-x-end
-  refuses position-area: left self-block-start
-  refuses position-area: self-block-start left
-  refuses position-area: left self-block-end
-  refuses position-area: self-block-end left
-  refuses position-area: left span-self-block-start
-  refuses position-area: span-self-block-start left
-  refuses position-area: left span-self-block-end
-  refuses position-area: span-self-block-end left
-  refuses position-area: right self-block-start
-  refuses position-area: self-block-start right
-  refuses position-area: right self-block-end
-  refuses position-area: self-block-end right
-  refuses position-area: right span-self-block-start
-  refuses position-area: span-self-block-start right
-  refuses position-area: right span-self-block-end
-  refuses position-area: span-self-block-end right
-  refuses position-area: span-left self-block-start
-  refuses position-area: self-block-start span-left
-  refuses position-area: span-left self-block-end
-  refuses position-area: self-block-end span-left
-  refuses position-area: span-left span-self-block-start
-  refuses position-area: span-self-block-start span-left
-  refuses position-area: span-left span-self-block-end
-  refuses position-area: span-self-block-end span-left
-  refuses position-area: span-right self-block-start
-  refuses position-area: self-block-start span-right
-  refuses position-area: span-right self-block-end
-  refuses position-area: self-block-end span-right
-  refuses position-area: span-right span-self-block-start
-  refuses position-area: span-self-block-start span-right
-  refuses position-area: span-right span-self-block-end
-  refuses position-area: span-self-block-end span-right
-  refuses position-area: x-start self-block-start
-  refuses position-area: self-block-start x-start
-  refuses position-area: x-start self-block-end
-  refuses position-area: self-block-end x-start
-  refuses position-area: x-start span-self-block-start
-  refuses position-area: span-self-block-start x-start
-  refuses position-area: x-start span-self-block-end
-  refuses position-area: span-self-block-end x-start
-  refuses position-area: x-end self-block-start
-  refuses position-area: self-block-start x-end
-  refuses position-area: x-end self-block-end
-  refuses position-area: self-block-end x-end
-  refuses position-area: x-end span-self-block-start
-  refuses position-area: span-self-block-start x-end
-  refuses position-area: x-end span-self-block-end
-  refuses position-area: span-self-block-end x-end
-  refuses position-area: span-x-start self-block-start
-  refuses position-area: self-block-start span-x-start
-  refuses position-area: span-x-start self-block-end
-  refuses position-area: self-block-end span-x-start
-  refuses position-area: span-x-start span-self-block-start
-  refuses position-area: span-self-block-start span-x-start
-  refuses position-area: span-x-start span-self-block-end
-  refuses position-area: span-self-block-end span-x-start
-  refuses position-area: span-x-end self-block-start
-  refuses position-area: self-block-start span-x-end
-  refuses position-area: span-x-end self-block-end
-  refuses position-area: self-block-end span-x-end
-  refuses position-area: span-x-end span-self-block-start
-  refuses position-area: span-self-block-start span-x-end
-  refuses position-area: span-x-end span-self-block-end
-  refuses position-area: span-self-block-end span-x-end
-  refuses position-area: self-x-start self-block-start
-  refuses position-area: self-block-start self-x-start
-  refuses position-area: self-x-start self-block-end
-  refuses position-area: self-block-end self-x-start
-  refuses position-area: self-x-start span-self-block-start
-  refuses position-area: span-self-block-start self-x-start
-  refuses position-area: self-x-start span-self-block-end
-  refuses position-area: span-self-block-end self-x-start
-  refuses position-area: self-x-end self-block-start
-  refuses position-area: self-block-start self-x-end
-  refuses position-area: self-x-end self-block-end
-  refuses position-area: self-block-end self-x-end
-  refuses position-area: self-x-end span-self-block-start
-  refuses position-area: span-self-block-start self-x-end
-  refuses position-area: self-x-end span-self-block-end
-  refuses position-area: span-self-block-end self-x-end
-  refuses position-area: span-self-x-start self-block-start
-  refuses position-area: self-block-start span-self-x-start
-  refuses position-area: span-self-x-start self-block-end
-  refuses position-area: self-block-end span-self-x-start
-  refuses position-area: span-self-x-start span-self-block-start
-  refuses position-area: span-self-block-start span-self-x-start
-  refuses position-area: span-self-x-start span-self-block-end
-  refuses position-area: span-self-block-end span-self-x-start
-  refuses position-area: span-self-x-end self-block-start
-  refuses position-area: self-block-start span-self-x-end
-  refuses position-area: span-self-x-end self-block-end
-  refuses position-area: self-block-end span-self-x-end
-  refuses position-area: span-self-x-end span-self-block-start
-  refuses position-area: span-self-block-start span-self-x-end
-  refuses position-area: span-self-x-end span-self-block-end
-  refuses position-area: span-self-block-end span-self-x-end
-  refuses position-area: left start
-  refuses position-area: start left
-  refuses position-area: left end
-  refuses position-area: end left
-  refuses position-area: left span-start
-  refuses position-area: span-start left
-  refuses position-area: left span-end
-  refuses position-area: span-end left
-  refuses position-area: right start
-  refuses position-area: start right
-  refuses position-area: right end
-  refuses position-area: end right
-  refuses position-area: right span-start
-  refuses position-area: span-start right
-  refuses position-area: right span-end
-  refuses position-area: span-end right
-  refuses position-area: span-left start
-  refuses position-area: start span-left
-  refuses position-area: span-left end
-  refuses position-area: end span-left
-  refuses position-area: span-left span-start
-  refuses position-area: span-start span-left
-  refuses position-area: span-left span-end
-  refuses position-area: span-end span-left
-  refuses position-area: span-right start
-  refuses position-area: start span-right
-  refuses position-area: span-right end
-  refuses position-area: end span-right
-  refuses position-area: span-right span-start
-  refuses position-area: span-start span-right
-  refuses position-area: span-right span-end
-  refuses position-area: span-end span-right
-  refuses position-area: x-start start
-  refuses position-area: start x-start
-  refuses position-area: x-start end
-  refuses position-area: end x-start
-  refuses position-area: x-start span-start
-  refuses position-area: span-start x-start
-  refuses position-area: x-start span-end
-  refuses position-area: span-end x-start
-  refuses position-area: x-end start
-  refuses position-area: start x-end
-  refuses position-area: x-end end
-  refuses position-area: end x-end
-  refuses position-area: x-end span-start
-  refuses position-area: span-start x-end
-  refuses position-area: x-end span-end
-  refuses position-area: span-end x-end
-  refuses position-area: span-x-start start
-  refuses position-area: start span-x-start
-  refuses position-area: span-x-start end
-  refuses position-area: end span-x-start
-  refuses position-area: span-x-start span-start
-  refuses position-area: span-start span-x-start
-  refuses position-area: span-x-start span-end
-  refuses position-area: span-end span-x-start
-  refuses position-area: span-x-end start
-  refuses position-area: start span-x-end
-  refuses position-area: span-x-end end
-  refuses position-area: end span-x-end
-  refuses position-area: span-x-end span-start
-  refuses position-area: span-start span-x-end
-  refuses position-area: span-x-end span-end
-  refuses position-area: span-end span-x-end
-  refuses position-area: self-x-start start
-  refuses position-area: start self-x-start
-  refuses position-area: self-x-start end
-  refuses position-area: end self-x-start
-  refuses position-area: self-x-start span-start
-  refuses position-area: span-start self-x-start
-  refuses position-area: self-x-start span-end
-  refuses position-area: span-end self-x-start
-  refuses position-area: self-x-end start
-  refuses position-area: start self-x-end
-  refuses position-area: self-x-end end
-  refuses position-area: end self-x-end
-  refuses position-area: self-x-end span-start
-  refuses position-area: span-start self-x-end
-  refuses position-area: self-x-end span-end
-  refuses position-area: span-end self-x-end
-  refuses position-area: span-self-x-start start
-  refuses position-area: start span-self-x-start
-  refuses position-area: span-self-x-start end
-  refuses position-area: end span-self-x-start
-  refuses position-area: span-self-x-start span-start
-  refuses position-area: span-start span-self-x-start
-  refuses position-area: span-self-x-start span-end
-  refuses position-area: span-end span-self-x-start
-  refuses position-area: span-self-x-end start
-  refuses position-area: start span-self-x-end
-  refuses position-area: span-self-x-end end
-  refuses position-area: end span-self-x-end
-  refuses position-area: span-self-x-end span-start
-  refuses position-area: span-start span-self-x-end
-  refuses position-area: span-self-x-end span-end
-  refuses position-area: span-end span-self-x-end
-  refuses position-area: left self-start
-  refuses position-area: self-start left
-  refuses position-area: left self-end
-  refuses position-area: self-end left
-  refuses position-area: left span-self-start
-  refuses position-area: span-self-start left
-  refuses position-area: left span-self-end
-  refuses position-area: span-self-end left
-  refuses position-area: right self-start
-  refuses position-area: self-start right
-  refuses position-area: right self-end
-  refuses position-area: self-end right
-  refuses position-area: right span-self-start
-  refuses position-area: span-self-start right
-  refuses position-area: right span-self-end
-  refuses position-area: span-self-end right
-  refuses position-area: span-left self-start
-  refuses position-area: self-start span-left
-  refuses position-area: span-left self-end
-  refuses position-area: self-end span-left
-  refuses position-area: span-left span-self-start
-  refuses position-area: span-self-start span-left
-  refuses position-area: span-left span-self-end
-  refuses position-area: span-self-end span-left
-  refuses position-area: span-right self-start
-  refuses position-area: self-start span-right
-  refuses position-area: span-right self-end
-  refuses position-area: self-end span-right
-  refuses position-area: span-right span-self-start
-  refuses position-area: span-self-start span-right
-  refuses position-area: span-right span-self-end
-  refuses position-area: span-self-end span-right
-  refuses position-area: x-start self-start
-  refuses position-area: self-start x-start
-  refuses position-area: x-start self-end
-  refuses position-area: self-end x-start
-  refuses position-area: x-start span-self-start
-  refuses position-area: span-self-start x-start
-  refuses position-area: x-start span-self-end
-  refuses position-area: span-self-end x-start
-  refuses position-area: x-end self-start
-  refuses position-area: self-start x-end
-  refuses position-area: x-end self-end
-  refuses position-area: self-end x-end
-  refuses position-area: x-end span-self-start
-  refuses position-area: span-self-start x-end
-  refuses position-area: x-end span-self-end
-  refuses position-area: span-self-end x-end
-  refuses position-area: span-x-start self-start
-  refuses position-area: self-start span-x-start
-  refuses position-area: span-x-start self-end
-  refuses position-area: self-end span-x-start
-  refuses position-area: span-x-start span-self-start
-  refuses position-area: span-self-start span-x-start
-  refuses position-area: span-x-start span-self-end
-  refuses position-area: span-self-end span-x-start
-  refuses position-area: span-x-end self-start
-  refuses position-area: self-start span-x-end
-  refuses position-area: span-x-end self-end
-  refuses position-area: self-end span-x-end
-  refuses position-area: span-x-end span-self-start
-  refuses position-area: span-self-start span-x-end
-  refuses position-area: span-x-end span-self-end
-  refuses position-area: span-self-end span-x-end
-  refuses position-area: self-x-start self-start
-  refuses position-area: self-start self-x-start
-  refuses position-area: self-x-start self-end
-  refuses position-area: self-end self-x-start
-  refuses position-area: self-x-start span-self-start
-  refuses position-area: span-self-start self-x-start
-  refuses position-area: self-x-start span-self-end
-  refuses position-area: span-self-end self-x-start
-  refuses position-area: self-x-end self-start
-  refuses position-area: self-start self-x-end
-  refuses position-area: self-x-end self-end
-  refuses position-area: self-end self-x-end
-  refuses position-area: self-x-end span-self-start
-  refuses position-area: span-self-start self-x-end
-  refuses position-area: self-x-end span-self-end
-  refuses position-area: span-self-end self-x-end
-  refuses position-area: span-self-x-start self-start
-  refuses position-area: self-start span-self-x-start
-  refuses position-area: span-self-x-start self-end
-  refuses position-area: self-end span-self-x-start
-  refuses position-area: span-self-x-start span-self-start
-  refuses position-area: span-self-start span-self-x-start
-  refuses position-area: span-self-x-start span-self-end
-  refuses position-area: span-self-end span-self-x-start
-  refuses position-area: span-self-x-end self-start
-  refuses position-area: self-start span-self-x-end
-  refuses position-area: span-self-x-end self-end
-  refuses position-area: self-end span-self-x-end
-  refuses position-area: span-self-x-end span-self-start
-  refuses position-area: span-self-start span-self-x-end
-  refuses position-area: span-self-x-end span-self-end
-  refuses position-area: span-self-end span-self-x-end
-  refuses position-area: top inline-start
-  refuses position-area: inline-start top
-  refuses position-area: top inline-end
-  refuses position-area: inline-end top
-  refuses position-area: top span-inline-start
-  refuses position-area: span-inline-start top
-  refuses position-area: top span-inline-end
-  refuses position-area: span-inline-end top
-  refuses position-area: bottom inline-start
-  refuses position-area: inline-start bottom
-  refuses position-area: bottom inline-end
-  refuses position-area: inline-end bottom
-  refuses position-area: bottom span-inline-start
-  refuses position-area: span-inline-start bottom
-  refuses position-area: bottom span-inline-end
-  refuses position-area: span-inline-end bottom
-  refuses position-area: span-top inline-start
-  refuses position-area: inline-start span-top
-  refuses position-area: span-top inline-end
-  refuses position-area: inline-end span-top
-  refuses position-area: span-top span-inline-start
-  refuses position-area: span-inline-start span-top
-  refuses position-area: span-top span-inline-end
-  refuses position-area: span-inline-end span-top
-  refuses position-area: span-bottom inline-start
-  refuses position-area: inline-start span-bottom
-  refuses position-area: span-bottom inline-end
-  refuses position-area: inline-end span-bottom
-  refuses position-area: span-bottom span-inline-start
-  refuses position-area: span-inline-start span-bottom
-  refuses position-area: span-bottom span-inline-end
-  refuses position-area: span-inline-end span-bottom
-  refuses position-area: y-start inline-start
-  refuses position-area: inline-start y-start
-  refuses position-area: y-start inline-end
-  refuses position-area: inline-end y-start
-  refuses position-area: y-start span-inline-start
-  refuses position-area: span-inline-start y-start
-  refuses position-area: y-start span-inline-end
-  refuses position-area: span-inline-end y-start
-  refuses position-area: y-end inline-start
-  refuses position-area: inline-start y-end
-  refuses position-area: y-end inline-end
-  refuses position-area: inline-end y-end
-  refuses position-area: y-end span-inline-start
-  refuses position-area: span-inline-start y-end
-  refuses position-area: y-end span-inline-end
-  refuses position-area: span-inline-end y-end
-  refuses position-area: span-y-start inline-start
-  refuses position-area: inline-start span-y-start
-  refuses position-area: span-y-start inline-end
-  refuses position-area: inline-end span-y-start
-  refuses position-area: span-y-start span-inline-start
-  refuses position-area: span-inline-start span-y-start
-  refuses position-area: span-y-start span-inline-end
-  refuses position-area: span-inline-end span-y-start
-  refuses position-area: span-y-end inline-start
-  refuses position-area: inline-start span-y-end
-  refuses position-area: span-y-end inline-end
-  refuses position-area: inline-end span-y-end
-  refuses position-area: span-y-end span-inline-start
-  refuses position-area: span-inline-start span-y-end
-  refuses position-area: span-y-end span-inline-end
-  refuses position-area: span-inline-end span-y-end
-  refuses position-area: self-y-start inline-start
-  refuses position-area: inline-start self-y-start
-  refuses position-area: self-y-start inline-end
-  refuses position-area: inline-end self-y-start
-  refuses position-area: self-y-start span-inline-start
-  refuses position-area: span-inline-start self-y-start
-  refuses position-area: self-y-start span-inline-end
-  refuses position-area: span-inline-end self-y-start
-  refuses position-area: self-y-end inline-start
-  refuses position-area: inline-start self-y-end
-  refuses position-area: self-y-end inline-end
-  refuses position-area: inline-end self-y-end
-  refuses position-area: self-y-end span-inline-start
-  refuses position-area: span-inline-start self-y-end
-  refuses position-area: self-y-end span-inline-end
-  refuses position-area: span-inline-end self-y-end
-  refuses position-area: span-self-y-start inline-start
-  refuses position-area: inline-start span-self-y-start
-  refuses position-area: span-self-y-start inline-end
-  refuses position-area: inline-end span-self-y-start
-  refuses position-area: span-self-y-start span-inline-start
-  refuses position-area: span-inline-start span-self-y-start
-  refuses position-area: span-self-y-start span-inline-end
-  refuses position-area: span-inline-end span-self-y-start
-  refuses position-area: span-self-y-end inline-start
-  refuses position-area: inline-start span-self-y-end
-  refuses position-area: span-self-y-end inline-end
-  refuses position-area: inline-end span-self-y-end
-  refuses position-area: span-self-y-end span-inline-start
-  refuses position-area: span-inline-start span-self-y-end
-  refuses position-area: span-self-y-end span-inline-end
-  refuses position-area: span-inline-end span-self-y-end
-  refuses position-area: top self-inline-start
-  refuses position-area: self-inline-start top
-  refuses position-area: top self-inline-end
-  refuses position-area: self-inline-end top
-  refuses position-area: top span-self-inline-start
-  refuses position-area: span-self-inline-start top
-  refuses position-area: top span-self-inline-end
-  refuses position-area: span-self-inline-end top
-  refuses position-area: bottom self-inline-start
-  refuses position-area: self-inline-start bottom
-  refuses position-area: bottom self-inline-end
-  refuses position-area: self-inline-end bottom
-  refuses position-area: bottom span-self-inline-start
-  refuses position-area: span-self-inline-start bottom
-  refuses position-area: bottom span-self-inline-end
-  refuses position-area: span-self-inline-end bottom
-  refuses position-area: span-top self-inline-start
-  refuses position-area: self-inline-start span-top
-  refuses position-area: span-top self-inline-end
-  refuses position-area: self-inline-end span-top
-  refuses position-area: span-top span-self-inline-start
-  refuses position-area: span-self-inline-start span-top
-  refuses position-area: span-top span-self-inline-end
-  refuses position-area: span-self-inline-end span-top
-  refuses position-area: span-bottom self-inline-start
-  refuses position-area: self-inline-start span-bottom
-  refuses position-area: span-bottom self-inline-end
-  refuses position-area: self-inline-end span-bottom
-  refuses position-area: span-bottom span-self-inline-start
-  refuses position-area: span-self-inline-start span-bottom
-  refuses position-area: span-bottom span-self-inline-end
-  refuses position-area: span-self-inline-end span-bottom
-  refuses position-area: y-start self-inline-start
-  refuses position-area: self-inline-start y-start
-  refuses position-area: y-start self-inline-end
-  refuses position-area: self-inline-end y-start
-  refuses position-area: y-start span-self-inline-start
-  refuses position-area: span-self-inline-start y-start
-  refuses position-area: y-start span-self-inline-end
-  refuses position-area: span-self-inline-end y-start
-  refuses position-area: y-end self-inline-start
-  refuses position-area: self-inline-start y-end
-  refuses position-area: y-end self-inline-end
-  refuses position-area: self-inline-end y-end
-  refuses position-area: y-end span-self-inline-start
-  refuses position-area: span-self-inline-start y-end
-  refuses position-area: y-end span-self-inline-end
-  refuses position-area: span-self-inline-end y-end
-  refuses position-area: span-y-start self-inline-start
-  refuses position-area: self-inline-start span-y-start
-  refuses position-area: span-y-start self-inline-end
-  refuses position-area: self-inline-end span-y-start
-  refuses position-area: span-y-start span-self-inline-start
-  refuses position-area: span-self-inline-start span-y-start
-  refuses position-area: span-y-start span-self-inline-end
-  refuses position-area: span-self-inline-end span-y-start
-  refuses position-area: span-y-end self-inline-start
-  refuses position-area: self-inline-start span-y-end
-  refuses position-area: span-y-end self-inline-end
-  refuses position-area: self-inline-end span-y-end
-  refuses position-area: span-y-end span-self-inline-start
-  refuses position-area: span-self-inline-start span-y-end
-  refuses position-area: span-y-end span-self-inline-end
-  refuses position-area: span-self-inline-end span-y-end
-  refuses position-area: self-y-start self-inline-start
-  refuses position-area: self-inline-start self-y-start
-  refuses position-area: self-y-start self-inline-end
-  refuses position-area: self-inline-end self-y-start
-  refuses position-area: self-y-start span-self-inline-start
-  refuses position-area: span-self-inline-start self-y-start
-  refuses position-area: self-y-start span-self-inline-end
-  refuses position-area: span-self-inline-end self-y-start
-  refuses position-area: self-y-end self-inline-start
-  refuses position-area: self-inline-start self-y-end
-  refuses position-area: self-y-end self-inline-end
-  refuses position-area: self-inline-end self-y-end
-  refuses position-area: self-y-end span-self-inline-start
-  refuses position-area: span-self-inline-start self-y-end
-  refuses position-area: self-y-end span-self-inline-end
-  refuses position-area: span-self-inline-end self-y-end
-  refuses position-area: span-self-y-start self-inline-start
-  refuses position-area: self-inline-start span-self-y-start
-  refuses position-area: span-self-y-start self-inline-end
-  refuses position-area: self-inline-end span-self-y-start
-  refuses position-area: span-self-y-start span-self-inline-start
-  refuses position-area: span-self-inline-start span-self-y-start
-  refuses position-area: span-self-y-start span-self-inline-end
-  refuses position-area: span-self-inline-end span-self-y-start
-  refuses position-area: span-self-y-end self-inline-start
-  refuses position-area: self-inline-start span-self-y-end
-  refuses position-area: span-self-y-end self-inline-end
-  refuses position-area: self-inline-end span-self-y-end
-  refuses position-area: span-self-y-end span-self-inline-start
-  refuses position-area: span-self-inline-start span-self-y-end
-  refuses position-area: span-self-y-end span-self-inline-end
-  refuses position-area: span-self-inline-end span-self-y-end
-  refuses position-area: top start
-  refuses position-area: start top
-  refuses position-area: top end
-  refuses position-area: end top
-  refuses position-area: top span-start
-  refuses position-area: span-start top
-  refuses position-area: top span-end
-  refuses position-area: span-end top
-  refuses position-area: bottom start
-  refuses position-area: start bottom
-  refuses position-area: bottom end
-  refuses position-area: end bottom
-  refuses position-area: bottom span-start
-  refuses position-area: span-start bottom
-  refuses position-area: bottom span-end
-  refuses position-area: span-end bottom
-  refuses position-area: span-top start
-  refuses position-area: start span-top
-  refuses position-area: span-top end
-  refuses position-area: end span-top
-  refuses position-area: span-top span-start
-  refuses position-area: span-start span-top
-  refuses position-area: span-top span-end
-  refuses position-area: span-end span-top
-  refuses position-area: span-bottom start
-  refuses position-area: start span-bottom
-  refuses position-area: span-bottom end
-  refuses position-area: end span-bottom
-  refuses position-area: span-bottom span-start
-  refuses position-area: span-start span-bottom
-  refuses position-area: span-bottom span-end
-  refuses position-area: span-end span-bottom
-  refuses position-area: y-start start
-  refuses position-area: start y-start
-  refuses position-area: y-start end
-  refuses position-area: end y-start
-  refuses position-area: y-start span-start
-  refuses position-area: span-start y-start
-  refuses position-area: y-start span-end
-  refuses position-area: span-end y-start
-  refuses position-area: y-end start
-  refuses position-area: start y-end
-  refuses position-area: y-end end
-  refuses position-area: end y-end
-  refuses position-area: y-end span-start
-  refuses position-area: span-start y-end
-  refuses position-area: y-end span-end
-  refuses position-area: span-end y-end
-  refuses position-area: span-y-start start
-  refuses position-area: start span-y-start
-  refuses position-area: span-y-start end
-  refuses position-area: end span-y-start
-  refuses position-area: span-y-start span-start
-  refuses position-area: span-start span-y-start
-  refuses position-area: span-y-start span-end
-  refuses position-area: span-end span-y-start
-  refuses position-area: span-y-end start
-  refuses position-area: start span-y-end
-  refuses position-area: span-y-end end
-  refuses position-area: end span-y-end
-  refuses position-area: span-y-end span-start
-  refuses position-area: span-start span-y-end
-  refuses position-area: span-y-end span-end
-  refuses position-area: span-end span-y-end
-  refuses position-area: self-y-start start
-  refuses position-area: start self-y-start
-  refuses position-area: self-y-start end
-  refuses position-area: end self-y-start
-  refuses position-area: self-y-start span-start
-  refuses position-area: span-start self-y-start
-  refuses position-area: self-y-start span-end
-  refuses position-area: span-end self-y-start
-  refuses position-area: self-y-end start
-  refuses position-area: start self-y-end
-  refuses position-area: self-y-end end
-  refuses position-area: end self-y-end
-  refuses position-area: self-y-end span-start
-  refuses position-area: span-start self-y-end
-  refuses position-area: self-y-end span-end
-  refuses position-area: span-end self-y-end
-  refuses position-area: span-self-y-start start
-  refuses position-area: start span-self-y-start
-  refuses position-area: span-self-y-start end
-  refuses position-area: end span-self-y-start
-  refuses position-area: span-self-y-start span-start
-  refuses position-area: span-start span-self-y-start
-  refuses position-area: span-self-y-start span-end
-  refuses position-area: span-end span-self-y-start
-  refuses position-area: span-self-y-end start
-  refuses position-area: start span-self-y-end
-  refuses position-area: span-self-y-end end
-  refuses position-area: end span-self-y-end
-  refuses position-area: span-self-y-end span-start
-  refuses position-area: span-start span-self-y-end
-  refuses position-area: span-self-y-end span-end
-  refuses position-area: span-end span-self-y-end
-  refuses position-area: top self-start
-  refuses position-area: self-start top
-  refuses position-area: top self-end
-  refuses position-area: self-end top
-  refuses position-area: top span-self-start
-  refuses position-area: span-self-start top
-  refuses position-area: top span-self-end
-  refuses position-area: span-self-end top
-  refuses position-area: bottom self-start
-  refuses position-area: self-start bottom
-  refuses position-area: bottom self-end
-  refuses position-area: self-end bottom
-  refuses position-area: bottom span-self-start
-  refuses position-area: span-self-start bottom
-  refuses position-area: bottom span-self-end
-  refuses position-area: span-self-end bottom
-  refuses position-area: span-top self-start
-  refuses position-area: self-start span-top
-  refuses position-area: span-top self-end
-  refuses position-area: self-end span-top
-  refuses position-area: span-top span-self-start
-  refuses position-area: span-self-start span-top
-  refuses position-area: span-top span-self-end
-  refuses position-area: span-self-end span-top
-  refuses position-area: span-bottom self-start
-  refuses position-area: self-start span-bottom
-  refuses position-area: span-bottom self-end
-  refuses position-area: self-end span-bottom
-  refuses position-area: span-bottom span-self-start
-  refuses position-area: span-self-start span-bottom
-  refuses position-area: span-bottom span-self-end
-  refuses position-area: span-self-end span-bottom
-  refuses position-area: y-start self-start
-  refuses position-area: self-start y-start
-  refuses position-area: y-start self-end
-  refuses position-area: self-end y-start
-  refuses position-area: y-start span-self-start
-  refuses position-area: span-self-start y-start
-  refuses position-area: y-start span-self-end
-  refuses position-area: span-self-end y-start
-  refuses position-area: y-end self-start
-  refuses position-area: self-start y-end
-  refuses position-area: y-end self-end
-  refuses position-area: self-end y-end
-  refuses position-area: y-end span-self-start
-  refuses position-area: span-self-start y-end
-  refuses position-area: y-end span-self-end
-  refuses position-area: span-self-end y-end
-  refuses position-area: span-y-start self-start
-  refuses position-area: self-start span-y-start
-  refuses position-area: span-y-start self-end
-  refuses position-area: self-end span-y-start
-  refuses position-area: span-y-start span-self-start
-  refuses position-area: span-self-start span-y-start
-  refuses position-area: span-y-start span-self-end
-  refuses position-area: span-self-end span-y-start
-  refuses position-area: span-y-end self-start
-  refuses position-area: self-start span-y-end
-  refuses position-area: span-y-end self-end
-  refuses position-area: self-end span-y-end
-  refuses position-area: span-y-end span-self-start
-  refuses position-area: span-self-start span-y-end
-  refuses position-area: span-y-end span-self-end
-  refuses position-area: span-self-end span-y-end
-  refuses position-area: self-y-start self-start
-  refuses position-area: self-start self-y-start
-  refuses position-area: self-y-start self-end
-  refuses position-area: self-end self-y-start
-  refuses position-area: self-y-start span-self-start
-  refuses position-area: span-self-start self-y-start
-  refuses position-area: self-y-start span-self-end
-  refuses position-area: span-self-end self-y-start
-  refuses position-area: self-y-end self-start
-  refuses position-area: self-start self-y-end
-  refuses position-area: self-y-end self-end
-  refuses position-area: self-end self-y-end
-  refuses position-area: self-y-end span-self-start
-  refuses position-area: span-self-start self-y-end
-  refuses position-area: self-y-end span-self-end
-  refuses position-area: span-self-end self-y-end
-  refuses position-area: span-self-y-start self-start
-  refuses position-area: self-start span-self-y-start
-  refuses position-area: span-self-y-start self-end
-  refuses position-area: self-end span-self-y-start
-  refuses position-area: span-self-y-start span-self-start
-  refuses position-area: span-self-start span-self-y-start
-  refuses position-area: span-self-y-start span-self-end
-  refuses position-area: span-self-end span-self-y-start
-  refuses position-area: span-self-y-end self-start
-  refuses position-area: self-start span-self-y-end
-  refuses position-area: span-self-y-end self-end
-  refuses position-area: self-end span-self-y-end
-  refuses position-area: span-self-y-end span-self-start
-  refuses position-area: span-self-start span-self-y-end
-  refuses position-area: span-self-y-end span-self-end
-  refuses position-area: span-self-end span-self-y-end
-  refuses position-area: inline-start self-block-start
-  refuses position-area: self-block-start inline-start
-  refuses position-area: inline-start self-block-end
-  refuses position-area: self-block-end inline-start
-  refuses position-area: inline-start span-self-block-start
-  refuses position-area: span-self-block-start inline-start
-  refuses position-area: inline-start span-self-block-end
-  refuses position-area: span-self-block-end inline-start
-  refuses position-area: inline-end self-block-start
-  refuses position-area: self-block-start inline-end
-  refuses position-area: inline-end self-block-end
-  refuses position-area: self-block-end inline-end
-  refuses position-area: inline-end span-self-block-start
-  refuses position-area: span-self-block-start inline-end
-  refuses position-area: inline-end span-self-block-end
-  refuses position-area: span-self-block-end inline-end
-  refuses position-area: span-inline-start self-block-start
-  refuses position-area: self-block-start span-inline-start
-  refuses position-area: span-inline-start self-block-end
-  refuses position-area: self-block-end span-inline-start
-  refuses position-area: span-inline-start span-self-block-start
-  refuses position-area: span-self-block-start span-inline-start
-  refuses position-area: span-inline-start span-self-block-end
-  refuses position-area: span-self-block-end span-inline-start
-  refuses position-area: span-inline-end self-block-start
-  refuses position-area: self-block-start span-inline-end
-  refuses position-area: span-inline-end self-block-end
-  refuses position-area: self-block-end span-inline-end
-  refuses position-area: span-inline-end span-self-block-start
-  refuses position-area: span-self-block-start span-inline-end
-  refuses position-area: span-inline-end span-self-block-end
-  refuses position-area: span-self-block-end span-inline-end
-  refuses position-area: inline-start start
-  refuses position-area: start inline-start
-  refuses position-area: inline-start end
-  refuses position-area: end inline-start
-  refuses position-area: inline-start span-start
-  refuses position-area: span-start inline-start
-  refuses position-area: inline-start span-end
-  refuses position-area: span-end inline-start
-  refuses position-area: inline-end start
-  refuses position-area: start inline-end
-  refuses position-area: inline-end end
-  refuses position-area: end inline-end
-  refuses position-area: inline-end span-start
-  refuses position-area: span-start inline-end
-  refuses position-area: inline-end span-end
-  refuses position-area: span-end inline-end
-  refuses position-area: span-inline-start start
-  refuses position-area: start span-inline-start
-  refuses position-area: span-inline-start end
-  refuses position-area: end span-inline-start
-  refuses position-area: span-inline-start span-start
-  refuses position-area: span-start span-inline-start
-  refuses position-area: span-inline-start span-end
-  refuses position-area: span-end span-inline-start
-  refuses position-area: span-inline-end start
-  refuses position-area: start span-inline-end
-  refuses position-area: span-inline-end end
-  refuses position-area: end span-inline-end
-  refuses position-area: span-inline-end span-start
-  refuses position-area: span-start span-inline-end
-  refuses position-area: span-inline-end span-end
-  refuses position-area: span-end span-inline-end
-  refuses position-area: inline-start self-start
-  refuses position-area: self-start inline-start
-  refuses position-area: inline-start self-end
-  refuses position-area: self-end inline-start
-  refuses position-area: inline-start span-self-start
-  refuses position-area: span-self-start inline-start
-  refuses position-area: inline-start span-self-end
-  refuses position-area: span-self-end inline-start
-  refuses position-area: inline-end self-start
-  refuses position-area: self-start inline-end
-  refuses position-area: inline-end self-end
-  refuses position-area: self-end inline-end
-  refuses position-area: inline-end span-self-start
-  refuses position-area: span-self-start inline-end
-  refuses position-area: inline-end span-self-end
-  refuses position-area: span-self-end inline-end
-  refuses position-area: span-inline-start self-start
-  refuses position-area: self-start span-inline-start
-  refuses position-area: span-inline-start self-end
-  refuses position-area: self-end span-inline-start
-  refuses position-area: span-inline-start span-self-start
-  refuses position-area: span-self-start span-inline-start
-  refuses position-area: span-inline-start span-self-end
-  refuses position-area: span-self-end span-inline-start
-  refuses position-area: span-inline-end self-start
-  refuses position-area: self-start span-inline-end
-  refuses position-area: span-inline-end self-end
-  refuses position-area: self-end span-inline-end
-  refuses position-area: span-inline-end span-self-start
-  refuses position-area: span-self-start span-inline-end
-  refuses position-area: span-inline-end span-self-end
-  refuses position-area: span-self-end span-inline-end
-  refuses position-area: block-start self-inline-start
-  refuses position-area: self-inline-start block-start
-  refuses position-area: block-start self-inline-end
-  refuses position-area: self-inline-end block-start
-  refuses position-area: block-start span-self-inline-start
-  refuses position-area: span-self-inline-start block-start
-  refuses position-area: block-start span-self-inline-end
-  refuses position-area: span-self-inline-end block-start
-  refuses position-area: block-end self-inline-start
-  refuses position-area: self-inline-start block-end
-  refuses position-area: block-end self-inline-end
-  refuses position-area: self-inline-end block-end
-  refuses position-area: block-end span-self-inline-start
-  refuses position-area: span-self-inline-start block-end
-  refuses position-area: block-end span-self-inline-end
-  refuses position-area: span-self-inline-end block-end
-  refuses position-area: span-block-start self-inline-start
-  refuses position-area: self-inline-start span-block-start
-  refuses position-area: span-block-start self-inline-end
-  refuses position-area: self-inline-end span-block-start
-  refuses position-area: span-block-start span-self-inline-start
-  refuses position-area: span-self-inline-start span-block-start
-  refuses position-area: span-block-start span-self-inline-end
-  refuses position-area: span-self-inline-end span-block-start
-  refuses position-area: span-block-end self-inline-start
-  refuses position-area: self-inline-start span-block-end
-  refuses position-area: span-block-end self-inline-end
-  refuses position-area: self-inline-end span-block-end
-  refuses position-area: span-block-end span-self-inline-start
-  refuses position-area: span-self-inline-start span-block-end
-  refuses position-area: span-block-end span-self-inline-end
-  refuses position-area: span-self-inline-end span-block-end
-  refuses position-area: block-start start
-  refuses position-area: start block-start
-  refuses position-area: block-start end
-  refuses position-area: end block-start
-  refuses position-area: block-start span-start
-  refuses position-area: span-start block-start
-  refuses position-area: block-start span-end
-  refuses position-area: span-end block-start
-  refuses position-area: block-end start
-  refuses position-area: start block-end
-  refuses position-area: block-end end
-  refuses position-area: end block-end
-  refuses position-area: block-end span-start
-  refuses position-area: span-start block-end
-  refuses position-area: block-end span-end
-  refuses position-area: span-end block-end
-  refuses position-area: span-block-start start
-  refuses position-area: start span-block-start
-  refuses position-area: span-block-start end
-  refuses position-area: end span-block-start
-  refuses position-area: span-block-start span-start
-  refuses position-area: span-start span-block-start
-  refuses position-area: span-block-start span-end
-  refuses position-area: span-end span-block-start
-  refuses position-area: span-block-end start
-  refuses position-area: start span-block-end
-  refuses position-area: span-block-end end
-  refuses position-area: end span-block-end
-  refuses position-area: span-block-end span-start
-  refuses position-area: span-start span-block-end
-  refuses position-area: span-block-end span-end
-  refuses position-area: span-end span-block-end
-  refuses position-area: block-start self-start
-  refuses position-area: self-start block-start
-  refuses position-area: block-start self-end
-  refuses position-area: self-end block-start
-  refuses position-area: block-start span-self-start
-  refuses position-area: span-self-start block-start
-  refuses position-area: block-start span-self-end
-  refuses position-area: span-self-end block-start
-  refuses position-area: block-end self-start
-  refuses position-area: self-start block-end
-  refuses position-area: block-end self-end
-  refuses position-area: self-end block-end
-  refuses position-area: block-end span-self-start
-  refuses position-area: span-self-start block-end
-  refuses position-area: block-end span-self-end
-  refuses position-area: span-self-end block-end
-  refuses position-area: span-block-start self-start
-  refuses position-area: self-start span-block-start
-  refuses position-area: span-block-start self-end
-  refuses position-area: self-end span-block-start
-  refuses position-area: span-block-start span-self-start
-  refuses position-area: span-self-start span-block-start
-  refuses position-area: span-block-start span-self-end
-  refuses position-area: span-self-end span-block-start
-  refuses position-area: span-block-end self-start
-  refuses position-area: self-start span-block-end
-  refuses position-area: span-block-end self-end
-  refuses position-area: self-end span-block-end
-  refuses position-area: span-block-end span-self-start
-  refuses position-area: span-self-start span-block-end
-  refuses position-area: span-block-end span-self-end
-  refuses position-area: span-self-end span-block-end
-  refuses position-area: start self-start
-  refuses position-area: self-start start
-  refuses position-area: start self-end
-  refuses position-area: self-end start
-  refuses position-area: start span-self-start
-  refuses position-area: span-self-start start
-  refuses position-area: start span-self-end
-  refuses position-area: span-self-end start
-  refuses position-area: end self-start
-  refuses position-area: self-start end
-  refuses position-area: end self-end
-  refuses position-area: self-end end
-  refuses position-area: end span-self-start
-  refuses position-area: span-self-start end
-  refuses position-area: end span-self-end
-  refuses position-area: span-self-end end
-  refuses position-area: span-start self-start
-  refuses position-area: self-start span-start
-  refuses position-area: span-start self-end
-  refuses position-area: self-end span-start
-  refuses position-area: span-start span-self-start
-  refuses position-area: span-self-start span-start
-  refuses position-area: span-start span-self-end
-  refuses position-area: span-self-end span-start
-  refuses position-area: span-end self-start
-  refuses position-area: self-start span-end
-  refuses position-area: span-end self-end
-  refuses position-area: self-end span-end
-  refuses position-area: span-end span-self-start
-  refuses position-area: span-self-start span-end
-  refuses position-area: span-end span-self-end
-  refuses position-area: span-self-end span-end
+css/css-animations/parsing/animation-range-shorthand.html
+  expands animation-range: normal entry 100%
+  expands animation-range: entry 0%, exit
+  expands animation-range: exit calc(10% + 50px)
+css/css-animations/parsing/animation-shorthand.html
+  expands animation: anim paused both reverse, 4 1s -3s cubic-bezier(0, -2, 1, 3)
+  expands animation: 4 1s -3s cubic-bezier(0, -2, 1, 3), anim paused both reverse
 css/css-backgrounds/parsing/background-clip-valid.html
   takes background-clip: border-area
   takes background-clip: border-area text
@@ -7679,6 +6708,10 @@ css/css-backgrounds/parsing/background-clip-valid.html
 css/css-backgrounds/parsing/background-image-invalid.html
   refuses background-image: light-dark("light.png", "dark.png")
   refuses background-image: image-set(light-dark("light.png", "dark.png") 1x)
+css/css-backgrounds/parsing/background-valid.html
+  expands background: url("https://example.com/") 1px 2px / 3px 4px space round local padding-box content-box, rgb(5, 6, 7) url("https://example.com/") 1px 2px / 3px 4px space round local padding-box content-box
+  expands background: border-area
+  expands background: border-area text
 css/css-backgrounds/parsing/box-shadow-invalid.html
   refuses box-shadow: 1 2
 css/css-backgrounds/parsing/box-shadow-valid.html
@@ -7688,8 +6721,10 @@ css/css-borders/corner-shape/corner-invalid.html
   refuses corner: 10px round / 20px bevel
   refuses corner: round 10px round
   refuses corner: 10px round 5px
+  refuses corner: round 10% / 2rem squircle
 css/css-borders/corner-shape/corner-top-invalid.html
   refuses corner-top: 10px round / 20px bevel
+  refuses corner-top: round 10% / 2rem squircle
   refuses corner-top: 10px round 5px
 css/css-borders/corner-shape/corner-top-left-invalid.html
   refuses corner-top-left: 10px round 5px
@@ -7697,12 +6732,8 @@ css/css-borders/parsing/border-image-invalid.html
   refuses border-image: 1 / none / 1px
 css/css-borders/parsing/border-image-source-invalid.html
   refuses border-image-source: none, url("http://www.example.com/")
-css/css-box/parsing/margin-trim.html
-  refuses margin-trim: inline
-  refuses margin-trim: inline-start
-  refuses margin-trim: inline-end
-  refuses margin-trim: inline-start inline-end
-  refuses margin-trim: block-start inline-start
+css/css-break/inheritance.html
+  break-before isn't inherited
 css/css-break/parsing/break-after-valid.html
   takes break-after: avoid-page
   takes break-after: page
@@ -7719,534 +6750,16 @@ css/css-break/parsing/break-before-valid.html
   takes break-before: verso
 css/css-break/parsing/break-inside-valid.html
   takes break-inside: avoid-page
-css/css-color-hdr/parsing.html
-  refuses dynamic-range-limit: dynamic-range-limit-mix(no-limit 80%, standard 20%, )
-  refuses dynamic-range-limit: dynamic-range-limit-mix(no-limit, standard 20%)
-  refuses dynamic-range-limit: dynamic-range-limit-mix(constrained, no-limit, 80%)
-  refuses dynamic-range-limit: dynamic-range-limit-mix(no-limit 80% standard 20%)
-  refuses dynamic-range-limit: dynamic-range-limit-mix(low, no-limit, 10%)
-  refuses dynamic-range-limit: dynamic-range-limit-mix(no-limit 101%, standard 1%)
-  refuses dynamic-range-limit: dynamic-range-limit-mix(no-limit -1%, standard 1%)
-  refuses dynamic-range-limit: dynamic-range-limit-mix(standard, no-limit, 0.1)
-  refuses dynamic-range-limit: dynamic-range-limit-mix(no-limit 0%, standard 0%)
-  refuses dynamic-range-limit: dynamic-range-limit-mix(dynamic-range-limit-mix(no-limit 1%, standard 2%) 3%, dynamic-range-limit-mix(constrained 0%, no-limit 0%) 6%)
-css/css-color/parsing/alpha-color-parsing-valid.html
-  takes color: alpha(from red / 0.5)
-  takes color: alpha(from blue / 1)
-  takes color: alpha(from green / 0)
-  takes color: alpha(from rgba(0, 0, 0, 0.5) / 1)
-  takes color: alpha(from currentcolor / 1)
-  takes color: alpha(from currentcolor / 100%)
-  takes color: alpha(from alpha(from currentcolor / 0.5) / 1)
-  takes color: alpha(from red / 50%)
-  takes color: alpha(from red / 0%)
-  takes color: alpha(from red / 100%)
-  takes color: alpha(from red / none)
-  takes color: alpha(from currentcolor / alpha)
-  takes color: alpha(from currentcolor / calc(alpha * 0.5))
-  takes color: alpha(from currentcolor / calc(alpha + 0.1))
-  takes color: color-mix(in srgb, alpha(from red / 0.5), blue)
-  takes color: rgb(from alpha(from currentcolor / 0.5) r g b)
-  takes color: alpha(from color-mix(in srgb, red, blue) / 0.5)
-  takes color: alpha(from rgb(from red r g b) / 0.8)
-  takes color: alpha(from color(display-p3 1 0 0) / 0.5)
-  takes color: alpha(from lab(50 20 -30) / 0.5)
-  takes color: alpha(from oklch(0.5 0.2 120) / 0.5)
-  takes color: alpha(from currentcolor / 0.5)
-  takes color: alpha(from red / 2)
-  takes color: alpha(from red / -1)
-  takes color: alpha(from rgba(255, 0, 0, 0.8) / alpha)
-  takes color: alpha(from color(srgb 1 0 0) / 50%)
-  takes color: alpha(from oklab(0.5 0.2 -0.3) / 0.5)
-  takes color: alpha(from lch(50% 20 30) / 0.5)
-  takes color: alpha(from hsl(120 50% 50%) / 0.5)
-  takes color: alpha(from hwb(120 0% 0%) / 0.5)
-  takes color: alpha(from ActiveText / 0.5)
-  takes color: alpha(from green / sibling-index())
-  takes color: alpha(from green / sibling-count())
-  takes color: alpha(from green / calc(sibling-index() * 0.2))
-  takes color: alpha(from alpha(from currentcolor / 0.5) / alpha)
-  takes color: alpha(from alpha(from currentcolor / 0.5) / calc(alpha + 0.25))
-  takes color: rgb(from alpha(from red / 0.5) r g b / alpha)
-  takes color: hsl(from alpha(from currentcolor / 0.5) h s l / alpha)
-  takes color: hwb(from alpha(from currentcolor / 0.5) h w b / alpha)
-  takes color: lab(from alpha(from currentcolor / 0.5) l a b / alpha)
-  takes color: lch(from alpha(from currentcolor / 0.5) l c h / alpha)
-  takes color: oklab(from alpha(from currentcolor / 0.5) l a b / alpha)
-  takes color: oklch(from alpha(from currentcolor / 0.5) l c h / alpha)
-  takes color: color(from alpha(from currentcolor / 0.5) display-p3 r g b / alpha)
-css/css-color/parsing/color-invalid-hsl.html
-  refuses color: hsl(none, none, none)
-  refuses color: hsl(none, 100%, 50%)
-  refuses color: hsl(10, 50%, 0)
-  refuses color: hsl(0, 0% 0%)
-  refuses color: hsl(0, 50, 30%)
-  refuses color: hsl(0, 50%, 30)
-  refuses color: hsla(10, 50%, 0, 1)
-  refuses color: hsla(0, 0% 0%, 1)
-  refuses color: hsl(0, 50, 30%, 1)
-  refuses color: hsl(0, 50%, 30, 1)
-css/css-color/parsing/color-invalid-hwb.html
-  refuses color: hwb(90deg, 50%, 50%)
-  refuses color: hwb(90, 50%, 50%)
-css/css-color/parsing/color-invalid-lab.html
-  refuses color: oklab(0% 0 0 1)
-  refuses color: oklab(0% 0 0 10%)
-  refuses color: oklch(20% 10 10deg 10)
-css/css-color/parsing/color-invalid-named-color.html
-  refuses color: blacK
-  refuses color: cornsilK
-  refuses color: darKblue
-  refuses color: darKcyan
-  refuses color: darKgoldenrod
-  refuses color: darKgray
-  refuses color: darKgreen
-  refuses color: darKgrey
-  refuses color: darKkhaki
-  refuses color: darKmagenta
-  refuses color: darKolivegreen
-  refuses color: darKorange
-  refuses color: darKorchid
-  refuses color: darKred
-  refuses color: darKsalmon
-  refuses color: darKseagreen
-  refuses color: darKslateblue
-  refuses color: darKslategray
-  refuses color: darKslategrey
-  refuses color: darKturquoise
-  refuses color: darKviolet
-  refuses color: deeppinK
-  refuses color: deepsKyblue
-  refuses color: firebricK
-  refuses color: hotpinK
-  refuses color: Khaki
-  refuses color: lightpinK
-  refuses color: lightsKyblue
-  refuses color: pinK
-  refuses color: sKyblue
-  refuses color: whitesmoKe
-css/css-color/parsing/color-invalid-relative-color.html
-  refuses color: rgb(from rebeccapurple, r, g, b)
-  refuses color: rgb(from rebeccapurple calc(r + 1%) g b)
-  refuses color: hsl(from rebeccapurple, h, s, l)
-  refuses color: hsl(from rebeccapurple calc(h + 1deg) s l)
-  refuses color: hsl(from rebeccapurple calc(h + 1%) s l)
-  refuses color: hwb(from rebeccapurple calc(h + 1deg) w b)
-  refuses color: hwb(from rebeccapurple calc(h + 1%) w b)
-  refuses color: lab(from lab(.25 20 50) l calc(a + 1%) b)
-  refuses color: oklab(from oklab(.25 20 50) l calc(a + 1%) b)
-  refuses color: lch(from lch(.70 45 30) l c calc(h + 1%))
-  refuses color: lch(from lch(.70 45 30) l c calc(h + 1deg))
-  refuses color: oklch(from oklch(.70 45 30) l c calc(h + 1%))
-  refuses color: oklch(from oklch(.70 45 30) l c calc(h + 1deg))
-  refuses color: color(from color(srgb 0.7 0.5 0.3) srgb calc(r + 1%) g b)
-  refuses color: color(from color(srgb-linear 0.7 0.5 0.3) srgb-linear calc(r + 1%) g b)
-  refuses color: color(from color(a98-rgb 0.7 0.5 0.3) a98-rgb calc(r + 1%) g b)
-  refuses color: color(from color(rec2020 0.7 0.5 0.3) rec2020 calc(r + 1%) g b)
-  refuses color: color(from color(prophoto-rgb 0.7 0.5 0.3) prophoto-rgb calc(r + 1%) g b)
-  refuses color: color(from color(display-p3 0.7 0.5 0.3) display-p3 calc(r + 1%) g b)
-  refuses color: color(from color(xyz 7 -20.5 100) xyz calc(x + 1%) y z)
-  refuses color: color(from color(xyz-d50 7 -20.5 100) xyz-d50 calc(x + 1%) y z)
-  refuses color: color(from color(xyz-d65 7 -20.5 100) xyz-d65 calc(x + 1%) y z)
-css/css-color/parsing/color-invalid-rgb.html
-  refuses color: rgb(none, none, none)
-  refuses color: rgb(128, 0, none)
-  refuses color: rgb(0, 0 0)
-  refuses color: rgb(0 0, 0)
-  refuses color: rgb(0, 0, 0,)
-  refuses color: rgb(0, 0,, 0)
-  refuses color: rgba(0, 0, 0 0)
-  refuses color: rgb(257, 0, 5 / 0)
-css/css-color/parsing/color-valid-color-function.html
-  takes color: color(srgb 0 calc(infinity) 0)
-  takes color: color(srgb 0 calc(-infinity) 0)
-  takes color: color(srgb calc(NaN) 0 0)
-  takes color: color(srgb calc(0 / 0) 0 0)
-  takes color: color(srgb calc(50% + (sign(1em - 10px) * 10%)) 0 0 / 0.5)
-  takes color: color(srgb 0.5 0 0 / calc(50% + (sign(1em - 10px) * 10%)))
-  takes color: color(srgb-linear 0 calc(infinity) 0)
-  takes color: color(srgb-linear 0 calc(-infinity) 0)
-  takes color: color(srgb-linear calc(NaN) 0 0)
-  takes color: color(srgb-linear calc(0 / 0) 0 0)
-  takes color: color(srgb-linear calc(50% + (sign(1em - 10px) * 10%)) 0 0 / 0.5)
-  takes color: color(srgb-linear 0.5 0 0 / calc(50% + (sign(1em - 10px) * 10%)))
-  takes color: color(a98-rgb 0 calc(infinity) 0)
-  takes color: color(a98-rgb 0 calc(-infinity) 0)
-  takes color: color(a98-rgb calc(NaN) 0 0)
-  takes color: color(a98-rgb calc(0 / 0) 0 0)
-  takes color: color(a98-rgb calc(50% + (sign(1em - 10px) * 10%)) 0 0 / 0.5)
-  takes color: color(a98-rgb 0.5 0 0 / calc(50% + (sign(1em - 10px) * 10%)))
-  takes color: color(rec2020 0 calc(infinity) 0)
-  takes color: color(rec2020 0 calc(-infinity) 0)
-  takes color: color(rec2020 calc(NaN) 0 0)
-  takes color: color(rec2020 calc(0 / 0) 0 0)
-  takes color: color(rec2020 calc(50% + (sign(1em - 10px) * 10%)) 0 0 / 0.5)
-  takes color: color(rec2020 0.5 0 0 / calc(50% + (sign(1em - 10px) * 10%)))
-  takes color: color(prophoto-rgb 0 calc(infinity) 0)
-  takes color: color(prophoto-rgb 0 calc(-infinity) 0)
-  takes color: color(prophoto-rgb calc(NaN) 0 0)
-  takes color: color(prophoto-rgb calc(0 / 0) 0 0)
-  takes color: color(prophoto-rgb calc(50% + (sign(1em - 10px) * 10%)) 0 0 / 0.5)
-  takes color: color(prophoto-rgb 0.5 0 0 / calc(50% + (sign(1em - 10px) * 10%)))
-  takes color: color(display-p3 0 calc(infinity) 0)
-  takes color: color(display-p3 0 calc(-infinity) 0)
-  takes color: color(display-p3 calc(NaN) 0 0)
-  takes color: color(display-p3 calc(0 / 0) 0 0)
-  takes color: color(display-p3 calc(50% + (sign(1em - 10px) * 10%)) 0 0 / 0.5)
-  takes color: color(display-p3 0.5 0 0 / calc(50% + (sign(1em - 10px) * 10%)))
-  takes color: color(display-p3-linear 0% 0% 0%)
-  takes color: color(display-p3-linear 10% 10% 10%)
-  takes color: color(display-p3-linear .2 .2 25%)
-  takes color: color(display-p3-linear 0 0 0 / 1)
-  takes color: color(display-p3-linear 0% 0 0 / 0.5)
-  takes color: color(display-p3-linear 20% 0 10/0.5)
-  takes color: color(display-p3-linear 20% 0 10/50%)
-  takes color: color(display-p3-linear 400% 0 10/50%)
-  takes color: color(display-p3-linear 50% -160 160)
-  takes color: color(display-p3-linear 50% -200 200)
-  takes color: color(display-p3-linear 0 0 0 / -10%)
-  takes color: color(display-p3-linear 0 0 0 / 110%)
-  takes color: color(display-p3-linear 0 0 0 / 300%)
-  takes color: color(display-p3-linear 200 200 200)
-  takes color: color(display-p3-linear 200 200 200 / 200)
-  takes color: color(display-p3-linear -200 -200 -200)
-  takes color: color(display-p3-linear -200 -200 -200 / -200)
-  takes color: color(display-p3-linear 200% 200% 200%)
-  takes color: color(display-p3-linear 200% 200% 200% / 200%)
-  takes color: color(display-p3-linear -200% -200% -200% / -200%)
-  takes color: color(display-p3-linear calc(0.5 + 1) calc(0.5 - 1) calc(0.5) / calc(-0.5 + 1))
-  takes color: color(display-p3-linear calc(50% * 3) calc(-150% / 3) calc(50%) / calc(-50% * 3))
-  takes color: color(display-p3-linear calc(50%) 50% 0.5)
-  takes color: color(display-p3-linear none none none / none)
-  takes color: color(display-p3-linear none none none)
-  takes color: color(display-p3-linear 10% none none / none)
-  takes color: color(display-p3-linear none none none / 0.5)
-  takes color: color(display-p3-linear 0 0 0 / none)
-  takes color: color(display-p3-linear 0 calc(infinity) 0)
-  takes color: color(display-p3-linear 0 calc(-infinity) 0)
-  takes color: color(display-p3-linear calc(NaN) 0 0)
-  takes color: color(display-p3-linear calc(0 / 0) 0 0)
-  takes color: color(display-p3-linear calc(50% + (sign(1em - 10px) * 10%)) 0 0 / 0.5)
-  takes color: color(display-p3-linear 0.5 0 0 / calc(50% + (sign(1em - 10px) * 10%)))
-  takes color: color(xyz 0 calc(infinity) 0)
-  takes color: color(xyz 0 calc(-infinity) 0)
-  takes color: color(xyz calc(NaN) 0 0)
-  takes color: color(xyz calc(0 / 0) 0 0)
-  takes color: color(xyz calc(50% + (sign(1em - 10px) * 10%)) 0 0 / 0.5)
-  takes color: color(xyz 0.5 0 0 / calc(50% + (sign(1em - 10px) * 10%)))
-  takes color: color(xyz-d50 0 calc(infinity) 0)
-  takes color: color(xyz-d50 0 calc(-infinity) 0)
-  takes color: color(xyz-d50 calc(NaN) 0 0)
-  takes color: color(xyz-d50 calc(0 / 0) 0 0)
-  takes color: color(xyz-d50 calc(50% + (sign(1em - 10px) * 10%)) 0 0 / 0.5)
-  takes color: color(xyz-d50 0.5 0 0 / calc(50% + (sign(1em - 10px) * 10%)))
-  takes color: color(xyz-d65 0 calc(infinity) 0)
-  takes color: color(xyz-d65 0 calc(-infinity) 0)
-  takes color: color(xyz-d65 calc(NaN) 0 0)
-  takes color: color(xyz-d65 calc(0 / 0) 0 0)
-  takes color: color(xyz-d65 calc(50% + (sign(1em - 10px) * 10%)) 0 0 / 0.5)
-  takes color: color(xyz-d65 0.5 0 0 / calc(50% + (sign(1em - 10px) * 10%)))
-css/css-color/parsing/color-valid-color-mix-function.html
-  takes color: color-mix(in hsl, red calc(50% * sign(100em - 1px)), blue)
-  takes color: color-mix(in hsl, hsl(120deg 10% 20%) 0%, hsl(30deg 30% 40%) 0%)
-  takes color: color-mix(in hsl, hsl(120deg 10% 20% / .4) 0%, hsl(30deg 30% 40% / .8) 0%)
-  takes color: color-mix(hsl(120deg 10% 20%), hsl(30deg 30% 40%))
-  takes color: color-mix(in hwb, hwb(120deg 10% 20%) 0%, hwb(30deg 30% 40%) 0%)
-  takes color: color-mix(in hwb, hwb(120deg 10% 20% / 0.4) 0%, hwb(30deg 30% 40% / 0.8) 0%)
-  takes color: color-mix(hwb(120deg 10% 20%), hwb(30deg 30% 40%))
-  takes color: color-mix(in lch, lch(10% 20 30deg) 0%, lch(50% 60 70deg) 0%)
-  takes color: color-mix(in lch, lch(10% 20 30deg / .4) 0%, lch(50% 60 70deg / .8) 0%)
-  takes color: color-mix(lch(10 20 30), lch(50 60 70))
-  takes color: color-mix(in oklch, oklch(10% 20 30deg) 0%, oklch(50% 60 70deg) 0%)
-  takes color: color-mix(in oklch, oklch(10% 20 30deg / .4) 0%, oklch(50% 60 70deg / .8) 0%)
-  takes color: color-mix(oklch(0.1 20 30), oklch(0.5 60 70))
-  takes color: color-mix(in lab, lab(10% 20 30) 0%, lab(50% 60 70) 0%)
-  takes color: color-mix(in lab, lab(10% 20 30 / .4) 0%, lab(50% 60 70 / .8) 0%)
-  takes color: color-mix(lab(10 20 30), lab(50 60 70))
-  takes color: color-mix(in oklab, oklab(10% 20 30) 0%, oklab(50% 60 70) 0%)
-  takes color: color-mix(in oklab, oklab(10% 20 30 / .4) 0%, oklab(50% 60 70 / .8) 0%)
-  takes color: color-mix(oklab(0.1 0.2 0.3), oklab(0.5 0.6 0.7))
-  takes color: color-mix(in srgb, color(srgb .1 .2 .3) 0%, color(srgb .5 .6 .7) 0%)
-  takes color: color-mix(in srgb, color(srgb .1 .2 .3 / .4) 0%, color(srgb .5 .6 .7 / .8) 0%)
-  takes color: color-mix(color(srgb .1 .2 .3), color(srgb .5 .6 .7))
-  takes color: color-mix(in srgb-linear, color(srgb-linear .1 .2 .3) 0%, color(srgb-linear .5 .6 .7) 0%)
-  takes color: color-mix(in srgb-linear, color(srgb-linear .1 .2 .3 / .4) 0%, color(srgb-linear .5 .6 .7 / .8) 0%)
-  takes color: color-mix(color(srgb-linear .1 .2 .3), color(srgb-linear .5 .6 .7))
-  takes color: color-mix(in display-p3, color(display-p3 .1 .2 .3) 0%, color(display-p3 .5 .6 .7) 0%)
-  takes color: color-mix(in display-p3, color(display-p3 .1 .2 .3 / .4) 0%, color(display-p3 .5 .6 .7 / .8) 0%)
-  takes color: color-mix(color(display-p3 .1 .2 .3), color(display-p3 .5 .6 .7))
-  takes color: color-mix(in display-p3-linear, color(display-p3-linear .1 .2 .3), color(display-p3-linear .5 .6 .7))
-  takes color: color-mix(in display-p3-linear, 50% color(display-p3-linear .1 .2 .3), color(display-p3-linear .5 .6 .7))
-  takes color: color-mix(in display-p3-linear, color(display-p3-linear .1 .2 .3), 50% color(display-p3-linear .5 .6 .7))
-  takes color: color-mix(in display-p3-linear, color(display-p3-linear .1 .2 .3) 25%, color(display-p3-linear .5 .6 .7))
-  takes color: color-mix(in display-p3-linear, color(display-p3-linear .1 .2 .3), color(display-p3-linear .5 .6 .7) 25%)
-  takes color: color-mix(in display-p3-linear, color(display-p3-linear .1 .2 .3) 25%, color(display-p3-linear .5 .6 .7) 75%)
-  takes color: color-mix(in display-p3-linear, color(display-p3-linear .1 .2 .3) 30%, color(display-p3-linear .5 .6 .7) 90%)
-  takes color: color-mix(in display-p3-linear, color(display-p3-linear .1 .2 .3) 12.5%, color(display-p3-linear .5 .6 .7) 37.5%)
-  takes color: color-mix(in display-p3-linear, color(display-p3-linear .1 .2 .3) 0%, color(display-p3-linear .5 .6 .7))
-  takes color: color-mix(in display-p3-linear, color(display-p3-linear .1 .2 .3 / .5), color(display-p3-linear .5 .6 .7 / .8))
-  takes color: color-mix(in display-p3-linear, color(display-p3-linear .1 .2 .3 / .4) 25%, color(display-p3-linear .5 .6 .7 / .8))
-  takes color: color-mix(in display-p3-linear, color(display-p3-linear .1 .2 .3 / .4), color(display-p3-linear .5 .6 .7 / .8) 25%)
-  takes color: color-mix(in display-p3-linear, color(display-p3-linear .1 .2 .3 / .4) 25%, color(display-p3-linear .5 .6 .7 / .8) 75%)
-  takes color: color-mix(in display-p3-linear, color(display-p3-linear .1 .2 .3 / .4) 30%, color(display-p3-linear .5 .6 .7 / .8) 90%)
-  takes color: color-mix(in display-p3-linear, color(display-p3-linear .1 .2 .3 / .4) 12.5%, color(display-p3-linear .5 .6 .7 / .8) 37.5%)
-  takes color: color-mix(in display-p3-linear, color(display-p3-linear .1 .2 .3 / .4) 0%, color(display-p3-linear .5 .6 .7 / .8))
-  takes color: color-mix(in display-p3-linear, color(display-p3-linear 2 3 4 / 5), color(display-p3-linear 4 6 8 / 10))
-  takes color: color-mix(in display-p3-linear, color(display-p3-linear -2 -3 -4), color(display-p3-linear -4 -6 -8))
-  takes color: color-mix(in display-p3-linear, color(display-p3-linear -2 -3 -4 / -5), color(display-p3-linear -4 -6 -8 / -10))
-  takes color: color-mix(in display-p3-linear, color(display-p3-linear none none none), color(display-p3-linear none none none))
-  takes color: color-mix(in display-p3-linear, color(display-p3-linear none none none), color(display-p3-linear .5 .6 .7))
-  takes color: color-mix(in display-p3-linear, color(display-p3-linear .1 .2 .3), color(display-p3-linear none none none))
-  takes color: color-mix(in display-p3-linear, color(display-p3-linear .1 .2 none), color(display-p3-linear .5 .6 .7))
-  takes color: color-mix(in display-p3-linear, color(display-p3-linear .1 .2 .3), color(display-p3-linear .5 .6 none))
-  takes color: color-mix(in display-p3-linear, color(display-p3-linear none .2 .3), color(display-p3-linear .5 none .7))
-  takes color: color-mix(in display-p3-linear, color(display-p3-linear .1 .2 .3 / none), color(display-p3-linear .5 .6 .7))
-  takes color: color-mix(in display-p3-linear, color(display-p3-linear .1 .2 .3 / none), color(display-p3-linear .5 .6 .7 / 0.5))
-  takes color: color-mix(in display-p3-linear, color(display-p3-linear .1 .2 .3 / none), color(display-p3-linear .5 .6 .7 / none))
-  takes color: color-mix(in display-p3-linear, color(display-p3-linear .1 .2 .3) 0%, color(display-p3-linear .5 .6 .7) 0%)
-  takes color: color-mix(in display-p3-linear, color(display-p3-linear .1 .2 .3 / .4) 0%, color(display-p3-linear .5 .6 .7 / .8) 0%)
-  takes color: color-mix(color(display-p3-linear .1 .2 .3), color(display-p3-linear .5 .6 .7))
-  takes color: color-mix(in a98-rgb, color(a98-rgb .1 .2 .3) 0%, color(a98-rgb .5 .6 .7) 0%)
-  takes color: color-mix(in a98-rgb, color(a98-rgb .1 .2 .3 / .4) 0%, color(a98-rgb .5 .6 .7 / .8) 0%)
-  takes color: color-mix(color(a98-rgb .1 .2 .3), color(a98-rgb .5 .6 .7))
-  takes color: color-mix(in prophoto-rgb, color(prophoto-rgb .1 .2 .3) 0%, color(prophoto-rgb .5 .6 .7) 0%)
-  takes color: color-mix(in prophoto-rgb, color(prophoto-rgb .1 .2 .3 / .4) 0%, color(prophoto-rgb .5 .6 .7 / .8) 0%)
-  takes color: color-mix(color(prophoto-rgb .1 .2 .3), color(prophoto-rgb .5 .6 .7))
-  takes color: color-mix(in rec2020, color(rec2020 .1 .2 .3) 0%, color(rec2020 .5 .6 .7) 0%)
-  takes color: color-mix(in rec2020, color(rec2020 .1 .2 .3 / .4) 0%, color(rec2020 .5 .6 .7 / .8) 0%)
-  takes color: color-mix(color(rec2020 .1 .2 .3), color(rec2020 .5 .6 .7))
-  takes color: color-mix(in xyz, color(xyz .1 .2 .3) 0%, color(xyz .5 .6 .7) 0%)
-  takes color: color-mix(in xyz, color(xyz .1 .2 .3 / .4) 0%, color(xyz .5 .6 .7 / .8) 0%)
-  takes color: color-mix(color(xyz .1 .2 .3), color(xyz .5 .6 .7))
-  takes color: color-mix(in xyz-d50, color(xyz-d50 .1 .2 .3) 0%, color(xyz-d50 .5 .6 .7) 0%)
-  takes color: color-mix(in xyz-d50, color(xyz-d50 .1 .2 .3 / .4) 0%, color(xyz-d50 .5 .6 .7 / .8) 0%)
-  takes color: color-mix(color(xyz-d50 .1 .2 .3), color(xyz-d50 .5 .6 .7))
-  takes color: color-mix(in xyz-d65, color(xyz-d65 .1 .2 .3) 0%, color(xyz-d65 .5 .6 .7) 0%)
-  takes color: color-mix(in xyz-d65, color(xyz-d65 .1 .2 .3 / .4) 0%, color(xyz-d65 .5 .6 .7 / .8) 0%)
-  takes color: color-mix(color(xyz-d65 .1 .2 .3), color(xyz-d65 .5 .6 .7))
-  takes color: color-mix(in srgb, red 0% , blue 0%)
-css/css-color/parsing/color-valid-contrast-color-function.html
-  takes background-color: color-mix(contrast-color(blue) 100%, purple 0%)
-  takes background-color: contrast-color(color-mix(blue, green))
-css/css-color/parsing/color-valid-hsl.html
-  takes color: hsl(calc(infinity) 100% 50%)
-  takes color: hsl(calc(-infinity) 100% 50%)
-  takes color: hsl(calc(0 / 0) 100% 50%)
-  takes color: hsl(90 50% 50% / calc(infinity))
-  takes color: hsl(90 50% 50% / calc(-infinity))
-  takes color: hsl(90 50% 50% / calc(0 / 0))
-  takes color: hsl(90 50% 50% / calc(NaN))
-  takes color: hsl(calc(50deg + (sign(1em - 10px) * 10deg)), 0%, 0%, 50%)
-  takes color: hsla(calc(50deg + (sign(1em - 10px) * 10deg)), 0%, 0%, 50%)
-  takes color: hsl(calc(50 + (sign(1em - 10px) * 10)), 0%, 0%, 50%)
-  takes color: hsla(calc(50 + (sign(1em - 10px) * 10)), 0%, 0%, 50%)
-  takes color: hsl(0deg, 0%, 0%, calc(50% + (sign(1em - 10px) * 10%)))
-  takes color: hsla(0deg, 0%, 0%, calc(50% + (sign(1em - 10px) * 10%)))
-  takes color: hsl(0, 0%, 0%, calc(50% + (sign(1em - 10px) * 10%)))
-  takes color: hsla(0, 0%, 0%, calc(50% + (sign(1em - 10px) * 10%)))
-  takes color: hsl(calc(50deg + (sign(1em - 10px) * 10deg)) 0% 0% / 50%)
-  takes color: hsla(calc(50deg + (sign(1em - 10px) * 10deg)) 0% 0% / 50%)
-  takes color: hsl(calc(50 + (sign(1em - 10px) * 10)) 0 0 / 0.5)
-  takes color: hsla(calc(50 + (sign(1em - 10px) * 10)) 0 0 / 0.5)
-  takes color: hsl(0deg 0% 0% / calc(50% + (sign(1em - 10px) * 10%)))
-  takes color: hsla(0deg 0% 0% / calc(50% + (sign(1em - 10px) * 10%)))
-  takes color: hsl(0 0 0 / calc(0.75 + (sign(1em - 10px) * 0.1)))
-  takes color: hsla(0 0 0 / calc(0.75 + (sign(1em - 10px) * 0.1)))
-  takes color: hsla(calc(50deg + (sign(1em - 10px) * 10deg)) -100 300 / 0.5)
-  takes color: hsla(calc(50deg + (sign(1em - 10px) * 10deg)) -100% 300% / 0.5)
-css/css-color/parsing/color-valid-hwb.html
-  takes color: hwb(calc(infinity) 20% 10%)
-  takes color: hwb(calc(-infinity) 20% 10%)
-  takes color: hwb(calc(0 / 0) 20% 10%)
-  takes color: hwb(90 20% 10% / calc(infinity))
-  takes color: hwb(90 20% 10% / calc(-infinity))
-  takes color: hwb(90 20% 10% / calc(0 / 0))
-  takes color: hwb(90 20% 10% / calc(NaN))
-  takes color: hwb(calc(110deg + (sign(1em - 10px) * 10deg)) 30% 50% / 50%)
-  takes color: hwb(calc(110 + (sign(1em - 10px) * 10)) 30 50 / 0.5)
-  takes color: hwb(120deg 30% 50% / calc(50% + (sign(1em - 10px) * 10%)))
-  takes color: hwb(120 30 50 / calc(0.75 + (sign(1em - 10px) * 0.1)))
-css/css-color/parsing/color-valid-lab.html
-  takes color: lab(calc(infinity) 0 0)
-  takes color: lab(50 calc(infinity) 0)
-  takes color: lab(50 calc(-infinity) 0)
-  takes color: lab(calc(NaN) 0 0)
-  takes color: lab(calc(0 / 0) 0 0)
-  takes color: oklab(calc(infinity) 0 0)
-  takes color: oklab(0.5 calc(infinity) 0)
-  takes color: oklab(0.5 calc(-infinity) 0)
-  takes color: oklab(calc(NaN) 0 0)
-  takes color: oklab(calc(0 / 0) 0 0)
-  takes color: lch(calc(infinity) 0 0)
-  takes color: lch(50 calc(infinity) 0)
-  takes color: lch(50 calc(-infinity) 0)
-  takes color: lch(50 10 calc(infinity))
-  takes color: lch(50 10 calc(-infinity))
-  takes color: lch(calc(NaN) 0 0)
-  takes color: lch(calc(0 / 0) 0 0)
-  takes color: lch(50 10 calc(0 / 0))
-  takes color: lch(50 10 calc(NaN))
-  takes color: oklch(calc(infinity) 0 0)
-  takes color: oklch(0.5 calc(infinity) 0)
-  takes color: oklch(0.5 calc(-infinity) 0)
-  takes color: oklch(0.5 0.1 calc(infinity))
-  takes color: oklch(0.5 0.1 calc(-infinity))
-  takes color: oklch(calc(NaN) 0 0)
-  takes color: oklch(calc(0 / 0) 0 0)
-  takes color: oklch(0.5 0.1 calc(0 / 0))
-  takes color: oklch(0.5 0.1 calc(NaN))
-  takes color: lab(calc(50 + (sign(1em - 10px) * 10)) 30 50 / 50%)
-  takes color: oklab(calc(0.5 + (sign(1em - 10px) * 0.1)) 0.3 0.5 / 50%)
-  takes color: lab(60 30 50 / calc(50% + (sign(1em - 10px) * 10%)))
-  takes color: oklab(0.6 0.3 0.5 / calc(50% + (sign(1em - 10px) * 10%)))
-  takes color: lch(calc(50 + (sign(1em - 10px) * 10)) 30 50deg / 50%)
-  takes color: oklch(calc(0.5 + (sign(1em - 10px) * 0.1)) 0.3 50deg / 50%)
-  takes color: lch(60 30 50deg / calc(50% + (sign(1em - 10px) * 10%)))
-  takes color: oklch(0.6 0.3 50deg / calc(50% + (sign(1em - 10px) * 10%)))
-css/css-color/parsing/color-valid-relative-color.html
-  takes color: color(from color(display-p3-linear 0.7 0.5 0.3) display-p3-linear r g b)
-  takes color: color(from color(display-p3-linear 0.7 0.5 0.3) display-p3-linear r g b / alpha)
-  takes color: color(from color(display-p3-linear 0.7 0.5 0.3 / 40%) display-p3-linear r g b)
-  takes color: color(from color(display-p3-linear 0.7 0.5 0.3 / 40%) display-p3-linear r g b / alpha)
-  takes color: color(from color(from color(display-p3-linear 0.7 0.5 0.3) display-p3-linear r g b) display-p3-linear r g b)
-  takes color: color(from color(display-p3-linear 0.7 0.5 0.3) display-p3-linear 0 0 0)
-  takes color: color(from color(display-p3-linear 0.7 0.5 0.3) display-p3-linear 0 0 0 / 0)
-  takes color: color(from color(display-p3-linear 0.7 0.5 0.3) display-p3-linear 0 g b / alpha)
-  takes color: color(from color(display-p3-linear 0.7 0.5 0.3) display-p3-linear r 0 b / alpha)
-  takes color: color(from color(display-p3-linear 0.7 0.5 0.3) display-p3-linear r g 0 / alpha)
-  takes color: color(from color(display-p3-linear 0.7 0.5 0.3) display-p3-linear r g b / 0)
-  takes color: color(from color(display-p3-linear 0.7 0.5 0.3 / 40%) display-p3-linear 0 g b / alpha)
-  takes color: color(from color(display-p3-linear 0.7 0.5 0.3 / 40%) display-p3-linear r 0 b / alpha)
-  takes color: color(from color(display-p3-linear 0.7 0.5 0.3 / 40%) display-p3-linear r g 0 / alpha)
-  takes color: color(from color(display-p3-linear 0.7 0.5 0.3 / 40%) display-p3-linear r g b / 0)
-  takes color: color(from color(display-p3-linear 0.7 0.5 0.3) display-p3-linear 0.2 g b / alpha)
-  takes color: color(from color(display-p3-linear 0.7 0.5 0.3) display-p3-linear 20% g b / alpha)
-  takes color: color(from color(display-p3-linear 0.7 0.5 0.3) display-p3-linear r 0.2 b / alpha)
-  takes color: color(from color(display-p3-linear 0.7 0.5 0.3) display-p3-linear r 20% b / alpha)
-  takes color: color(from color(display-p3-linear 0.7 0.5 0.3) display-p3-linear r g 0.2 / alpha)
-  takes color: color(from color(display-p3-linear 0.7 0.5 0.3) display-p3-linear r g 20% / alpha)
-  takes color: color(from color(display-p3-linear 0.7 0.5 0.3) display-p3-linear r g b / 0.2)
-  takes color: color(from color(display-p3-linear 0.7 0.5 0.3) display-p3-linear r g b / 20%)
-  takes color: color(from color(display-p3-linear 0.7 0.5 0.3 / 40%) display-p3-linear 0.2 g b / alpha)
-  takes color: color(from color(display-p3-linear 0.7 0.5 0.3 / 40%) display-p3-linear 20% g b / alpha)
-  takes color: color(from color(display-p3-linear 0.7 0.5 0.3 / 40%) display-p3-linear r 0.2 b / alpha)
-  takes color: color(from color(display-p3-linear 0.7 0.5 0.3 / 40%) display-p3-linear r 20% b / alpha)
-  takes color: color(from color(display-p3-linear 0.7 0.5 0.3 / 40%) display-p3-linear r g 0.2 / alpha)
-  takes color: color(from color(display-p3-linear 0.7 0.5 0.3 / 40%) display-p3-linear r g 20% / alpha)
-  takes color: color(from color(display-p3-linear 0.7 0.5 0.3 / 40%) display-p3-linear r g b / 0.2)
-  takes color: color(from color(display-p3-linear 0.7 0.5 0.3 / 40%) display-p3-linear r g b / 20%)
-  takes color: color(from color(display-p3-linear 0.7 0.5 0.3) display-p3-linear 2 3 4)
-  takes color: color(from color(display-p3-linear 0.7 0.5 0.3) display-p3-linear 2 3 4 / 5)
-  takes color: color(from color(display-p3-linear 0.7 0.5 0.3) display-p3-linear -2 -3 -4)
-  takes color: color(from color(display-p3-linear 0.7 0.5 0.3) display-p3-linear -2 -3 -4 / -5)
-  takes color: color(from color(display-p3-linear 0.7 0.5 0.3) display-p3-linear 200% 300% 400%)
-  takes color: color(from color(display-p3-linear 0.7 0.5 0.3) display-p3-linear 200% 300% 400% / 500%)
-  takes color: color(from color(display-p3-linear 0.7 0.5 0.3) display-p3-linear -200% -300% -400%)
-  takes color: color(from color(display-p3-linear 0.7 0.5 0.3) display-p3-linear -200% -300% -400% / -500%)
-  takes color: color(from color(display-p3-linear 0.7 0.5 0.3) display-p3-linear g b r)
-  takes color: color(from color(display-p3-linear 0.7 0.5 0.3) display-p3-linear b alpha r / g)
-  takes color: color(from color(display-p3-linear 0.7 0.5 0.3) display-p3-linear r r r / r)
-  takes color: color(from color(display-p3-linear 0.7 0.5 0.3) display-p3-linear alpha alpha alpha / alpha)
-  takes color: color(from color(display-p3-linear 0.7 0.5 0.3 / 40%) display-p3-linear g b r)
-  takes color: color(from color(display-p3-linear 0.7 0.5 0.3 / 40%) display-p3-linear b alpha r / g)
-  takes color: color(from color(display-p3-linear 0.7 0.5 0.3 / 40%) display-p3-linear r r r / r)
-  takes color: color(from color(display-p3-linear 0.7 0.5 0.3 / 40%) display-p3-linear alpha alpha alpha / alpha)
-  takes color: color(from color(display-p3-linear 1.7 1.5 1.3) display-p3-linear r g b)
-  takes color: color(from color(display-p3-linear 1.7 1.5 1.3) display-p3-linear r g b / alpha)
-  takes color: color(from color(display-p3-linear 1.7 1.5 1.3 / 140%) display-p3-linear r g b)
-  takes color: color(from color(display-p3-linear 1.7 1.5 1.3 / 140%) display-p3-linear r g b / alpha)
-  takes color: color(from color(display-p3-linear -0.7 -0.5 -0.3) display-p3-linear r g b)
-  takes color: color(from color(display-p3-linear -0.7 -0.5 -0.3) display-p3-linear r g b / alpha)
-  takes color: color(from color(display-p3-linear -0.7 -0.5 -0.3 / -40%) display-p3-linear r g b)
-  takes color: color(from color(display-p3-linear -0.7 -0.5 -0.3 / -40%) display-p3-linear r g b / alpha)
-  takes color: color(from color(display-p3-linear 0.7 0.5 0.3) display-p3-linear calc(r) calc(g) calc(b))
-  takes color: color(from color(display-p3-linear 0.7 0.5 0.3 / 40%) display-p3-linear calc(r) calc(g) calc(b) / calc(alpha))
-  takes color: color(from color(display-p3-linear 0.7 0.5 0.3) display-p3-linear none none none)
-  takes color: color(from color(display-p3-linear 0.7 0.5 0.3) display-p3-linear none none none / none)
-  takes color: color(from color(display-p3-linear 0.7 0.5 0.3) display-p3-linear r g none)
-  takes color: color(from color(display-p3-linear 0.7 0.5 0.3) display-p3-linear r g none / alpha)
-  takes color: color(from color(display-p3-linear 0.7 0.5 0.3) display-p3-linear r g b / none)
-  takes color: color(from color(display-p3-linear 0.7 0.5 0.3 / 40%) display-p3-linear r g none / alpha)
-  takes color: color(from color(display-p3-linear 0.7 0.5 0.3 / 40%) display-p3-linear r g b / none)
-  takes color: color(from color(display-p3-linear none none none) display-p3-linear r g b)
-  takes color: color(from color(display-p3-linear none none none / none) display-p3-linear r g b / alpha)
-  takes color: color(from color(display-p3-linear 0.7 none 0.3) display-p3-linear r g b)
-  takes color: color(from color(display-p3-linear 0.7 0.5 0.3 / none) display-p3-linear r g b / alpha)
-  takes color: color(from currentColor display-p3-linear r g b)
-  takes color: color(from color-mix(in display-p3-linear, color(display-p3-linear 0.7 0.5 0.3), color(display-p3-linear 0.7 0.5 0.3)) display-p3-linear r g b / alpha)
-css/css-color/parsing/color-valid-rgb.html
-  takes color: rgb(calc(infinity), 0, 0)
-  takes color: rgb(0, calc(infinity), 0)
-  takes color: rgb(0, 0, calc(infinity))
-  takes color: rgba(0, 0, 0, calc(infinity))
-  takes color: rgb(calc(-infinity), 0, 0)
-  takes color: rgb(0, calc(-infinity), 0)
-  takes color: rgb(0, 0, calc(-infinity))
-  takes color: rgba(0, 0, 0, calc(-infinity))
-  takes color: rgb(calc(NaN), 0, 0)
-  takes color: rgb(0, calc(NaN), 0)
-  takes color: rgb(0, 0, calc(NaN))
-  takes color: rgba(0, 0, 0, calc(NaN))
-  takes color: rgb(calc(0 / 0), 0, 0)
-  takes color: rgb(0, calc(0 / 0), 0)
-  takes color: rgb(0, 0, calc(0 / 0))
-  takes color: rgba(0, 0, 0, calc(0 / 0))
-  takes color: rgb(calc(50% + (sign(1em - 10px) * 10%)), 0%, 0%, 50%)
-  takes color: rgba(calc(50% + (sign(1em - 10px) * 10%)), 0%, 0%, 50%)
-  takes color: rgb(calc(50 + (sign(1em - 10px) * 10)), 0, 0, 0.5)
-  takes color: rgba(calc(50 + (sign(1em - 10px) * 10)), 0, 0, 0.5)
-  takes color: rgb(0%, 0%, 0%, calc(50% + (sign(1em - 10px) * 10%)))
-  takes color: rgba(0%, 0%, 0%, calc(50% + (sign(1em - 10px) * 10%)))
-  takes color: rgb(0, 0, 0, calc(0.75 + (sign(1em - 10px) * 0.1)))
-  takes color: rgba(0, 0, 0, calc(0.75 + (sign(1em - 10px) * 0.1)))
-  takes color: rgb(calc(50% + (sign(1em - 10px) * 10%)) 0% 0% / 50%)
-  takes color: rgba(calc(50% + (sign(1em - 10px) * 10%)) 0% 0% / 50%)
-  takes color: rgb(calc(50 + (sign(1em - 10px) * 10)) 0 0 / 0.5)
-  takes color: rgba(calc(50 + (sign(1em - 10px) * 10)) 0 0 / 0.5)
-  takes color: rgb(0% 0% 0% / calc(50% + (sign(1em - 10px) * 10%)))
-  takes color: rgba(0% 0% 0% / calc(50% + (sign(1em - 10px) * 10%)))
-  takes color: rgb(0 0 0 / calc(0.75 + (sign(1em - 10px) * 0.1)))
-  takes color: rgba(0 0 0 / calc(0.75 + (sign(1em - 10px) * 0.1)))
-  takes color: rgba(calc(50% + (sign(1em - 10px) * 10%)) 0 0% / 0.5)
-  takes color: rgba(0% 0 0% / calc(0.75 + (sign(1em - 10px) * 0.1)))
-  takes color: rgba(calc(50 + (sign(1em - 10px) * 10)) 400 -400 / 0.5)
-  takes color: rgba(calc(50% + (sign(1em - 10px) * 10%)) 400% -400% / 0.5)
-  takes color: rgba(calc(50 + (sign(1em - 10px) * 10)), 400, -400, 0.5)
-  takes color: rgba(calc(50% + (sign(1em - 10px) * 10%)), 400%, -400%, 0.5)
+css/css-cascade/parsing/layer.html
+  refuses rule @layer;
+  refuses rule @layer A . A;
+  refuses rule @layer A . B { }
+  refuses rule @layer A, B, C { }
+css/css-color/inheritance.html
+  color is inherited
 css/css-color/parsing/color-valid-system-color.html
   takes color: AccentColor
   takes color: AccentColorText
-css/css-color/parsing/contrast-color-function-calc-container.html
-  takes background-color: contrast-color(color(srgb calc(0.5) calc(1 + (sign(20cqw - 10px) * 0.5)) 1 / .5))
-css/css-conditional/container-queries/container-name-parsing.html
-  refuses container-name: none none
-  refuses container-name: foo, bar
-  refuses container-name: #fff
-  refuses container-name: 1px
-  refuses container-name: default
-  refuses container-name: "initial"
-  refuses container-name: "inherit"
-  refuses container-name: "unset"
-  refuses container-name: "revert"
-  refuses container-name: "none"
-  refuses container-name: "foo"
-  refuses container-name: not
-  refuses container-name: and
-  refuses container-name: or
-  refuses container-name: Not
-  refuses container-name: aNd
-  refuses container-name: oR
-css/css-conditional/container-queries/container-parsing.html
-  refuses container: none none
-  refuses container: none inline-size
-  refuses container: none, none
-  refuses container: none, normal
-  refuses container: #fff
-  refuses container: 1px
-  refuses container: default
-  refuses container: 10px / inline-size
-  refuses container: #fefefe / inline-size
-  refuses container: calc(3px) / inline-size
 css/css-conditional/container-queries/scroll-state/container-type-scroll-state-parsing.html
   takes container-type: size scroll-state
   takes container-type: scroll-state inline-size
@@ -8275,6 +6788,8 @@ css/css-content/parsing/content-valid.html
   takes content: counter(\}) / "alt text"
   takes content: counters(\}, ".")
   takes content: counters(\}, ".") / "alt text"
+css/css-display/inheritance.html
+  display isn't inherited
 css/css-display/parsing/display-valid.html
   takes display: contents
   takes display: ruby
@@ -8337,16 +6852,11 @@ css/css-display/parsing/display-valid.html
   takes display: list-item flow-root inline
 css/css-display/reading-flow/reading-order-valid.html
   takes reading-order: calc(34.1)
-css/css-easing/linear-timing-functions-syntax-percentage-first.html
-  refuses animation-timing-function: linear(0% 0 50%, 1)
 css/css-easing/linear-timing-functions-syntax.html
   takes animation-timing-function: linear(0, 0.5 25% 75%, 1 100% 100%)
   takes animation-timing-function: linear(0, 1.3, 1, 0.92, 1, 0.99, 1, 0.998, 1 100% 100%)
   takes animation-timing-function: linear(0, 1.3, 1, 0.92, 1, 0.99, 1, 1.004, 0.998, 1 100% 100%)
   takes animation-timing-function: linear(calc(0/0), 1)
-  refuses animation-timing-function: linear(0% 1 50%)
-  refuses animation-timing-function: linear(0 0% 100%)
-  refuses animation-timing-function: linear(0% 100% 0)
 css/css-easing/timing-functions-syntax-valid.html
   takes animation-timing-function: steps(calc(-10), start)
   takes animation-timing-function: steps(calc(5 / 2), start)
@@ -8355,207 +6865,75 @@ css/css-env/env-parsing.html
   takes width: env(safe-area-inset-top)
   takes width: env(safe-area-inset-top,)
   takes width: env(safe-area-inset-top, )
-css/css-flexbox/balance/flex-flow-valid.html
-  takes flex-flow: balance
-  takes flex-flow: row balance
-  takes flex-flow: row wrap balance
-  takes flex-flow: balance wrap row
-  takes flex-flow: column balance
-  takes flex-flow: balance column
-  takes flex-flow: wrap-reverse balance
-  takes flex-flow: column wrap-reverse balance
-  takes flex-flow: balance wrap-reverse row-reverse
-css/css-flexbox/balance/flex-wrap-valid.html
-  takes flex-wrap: balance
-  takes flex-wrap: wrap balance
-  takes flex-wrap: wrap-reverse balance
-  takes flex-wrap: balance wrap
-  takes flex-wrap: balance wrap-reverse
+css/css-flexbox/balance/flex-flow-shorthand.html
+  expands flex-flow: balance
+css/css-flexbox/flex-shorthand-calc.html
+  expands flex: sign(1em - 1px) sibling-index()
+css/css-flexbox/inheritance.html
+  flex-direction isn't inherited
+  flex-shrink isn't inherited
 css/css-flexbox/parsing/flex-invalid.html
   refuses flex: 1 2 calc(0)
   refuses flex: 1 2 calc(3 - 3)
+css/css-flexbox/parsing/flex-shorthand.html
+  expands flex: 1
+  expands flex: 2 3
+  expands flex: 2
+  expands flex: 2 2
 css/css-flexbox/parsing/flex-valid.html
   takes flex: 1 1 calc(-10em)
-  takes flex: calc(10 + (sign(20cqw - 10px) * 5)) calc(10 + (sign(20cqw - 10px) * 5)) 1px
-  takes flex: 1 1 calc(10px + (sign(20cqw - 10px) * 5px))
   takes flex: calc(-1) calc(-1) 0
   takes flex: 1 2 calc(10px + 50%)
   takes flex: calc(20px + 40%) 4 3
 css/css-fonts/font-variation-settings-calc.html
   takes font-variation-settings: "wght" sign(1em - 1px)
-  takes font-variation-settings: "wght" sibling-index()
 css/css-fonts/parsing/font-feature-settings-valid.html
   takes font-feature-settings: "\22\7d\2f\2a"
   takes font-feature-settings: "\22\22\22\22"
-css/css-fonts/parsing/font-palette-valid.html
-  takes font-palette: --
 css/css-fonts/parsing/font-size-adjust-valid.html
   takes font-size-adjust: cap-height calc(-0.5)
-  takes font-size-adjust: cap-height calc(10 + (sign(20cqw - 10px) * 5))
-css/css-fonts/parsing/font-size-valid.html
-  takes font-size: calc(30% - 40px)
 css/css-fonts/parsing/font-style-valid.html
   takes font-style: oblique calc(100deg)
   takes font-style: oblique calc(-100deg)
-  takes font-style: oblique calc(30deg + (sign(2cqw - 10px) * 5deg))
-css/css-fonts/parsing/font-valid.html
-  takes font: normal normal normal larger/calc(120% + 1.2em) fantasy
-  takes font: normal normal normal bold calc(30% - 40px)/calc(120% + 1.2em) serif
-  takes font: normal normal oblique small-caps larger/calc(120% + 1.2em) monospace
-  takes font: normal normal small-caps normal calc(30% - 40px)/calc(120% + 1.2em) sans-serif
-  takes font: normal normal 100 larger/calc(120% + 1.2em) Menu
-  takes font: normal normal lighter semi-condensed calc(30% - 40px)/calc(120% + 1.2em) cursive
-  takes font: normal normal ultra-expanded small-caps larger/calc(120% + 1.2em) FB Armada
-  takes font: normal oblique normal normal calc(30% - 40px)/calc(120% + 1.2em) fantasy
-  takes font: normal oblique small-caps larger/calc(120% + 1.2em) serif
-  takes font: normal oblique bolder calc(30% - 40px)/calc(120% + 1.2em) monospace
-  takes font: normal oblique semi-expanded larger/calc(120% + 1.2em) sans-serif
-  takes font: normal small-caps calc(30% - 40px)/calc(120% + 1.2em) Menu
-  takes font: normal small-caps normal bolder larger/calc(120% + 1.2em) cursive
-  takes font: normal small-caps italic lighter calc(30% - 40px)/calc(120% + 1.2em) FB Armada
-  takes font: normal small-caps bold italic larger/calc(120% + 1.2em) fantasy
-  takes font: normal small-caps expanded oblique calc(30% - 40px)/calc(120% + 1.2em) serif
-  takes font: normal bold normal normal larger/calc(120% + 1.2em) monospace
-  takes font: normal 900 oblique calc(30% - 40px)/calc(120% + 1.2em) sans-serif
-  takes font: normal 100 small-caps larger/calc(120% + 1.2em) Menu
-  takes font: normal lighter condensed calc(30% - 40px)/calc(120% + 1.2em) cursive
-  takes font: normal extra-expanded larger/calc(120% + 1.2em) FB Armada
-  takes font: normal condensed normal small-caps calc(30% - 40px)/calc(120% + 1.2em) fantasy
-  takes font: normal extra-expanded italic small-caps larger/calc(120% + 1.2em) serif
-  takes font: normal condensed small-caps italic calc(30% - 40px)/calc(120% + 1.2em) monospace
-  takes font: normal extra-expanded bolder oblique larger/calc(120% + 1.2em) sans-serif
-  takes font: italic normal normal calc(30% - 40px)/calc(120% + 1.2em) Menu
-  takes font: italic normal normal ultra-condensed larger/calc(120% + 1.2em) cursive
-  takes font: italic normal small-caps extra-condensed calc(30% - 40px)/calc(120% + 1.2em) FB Armada
-  takes font: italic normal 100 condensed larger/calc(120% + 1.2em) fantasy
-  takes font: italic normal extra-expanded 900 calc(30% - 40px)/calc(120% + 1.2em) serif
-  takes font: italic small-caps normal bold larger/calc(120% + 1.2em) monospace
-  takes font: italic small-caps 100 ultra-condensed calc(30% - 40px)/calc(120% + 1.2em) sans-serif
-  takes font: italic bold larger/calc(120% + 1.2em) Menu
-  takes font: italic 900 normal semi-expanded calc(30% - 40px)/calc(120% + 1.2em) cursive
-  takes font: italic 100 extra-expanded larger/calc(120% + 1.2em) FB Armada
-  takes font: italic condensed normal calc(30% - 40px)/calc(120% + 1.2em) fantasy
-  takes font: italic extra-expanded small-caps larger/calc(120% + 1.2em) serif
-  takes font: italic condensed 900 normal calc(30% - 40px)/calc(120% + 1.2em) monospace
-  takes font: small-caps normal normal larger/calc(120% + 1.2em) sans-serif
-  takes font: small-caps normal normal semi-expanded calc(30% - 40px)/calc(120% + 1.2em) Menu
-  takes font: small-caps normal italic expanded larger/calc(120% + 1.2em) cursive
-  takes font: small-caps normal bolder extra-expanded calc(30% - 40px)/calc(120% + 1.2em) FB Armada
-  takes font: small-caps normal condensed lighter larger/calc(120% + 1.2em) fantasy
-  takes font: small-caps italic normal 100 calc(30% - 40px)/calc(120% + 1.2em) serif
-  takes font: small-caps italic bolder semi-expanded larger/calc(120% + 1.2em) monospace
-  takes font: small-caps 100 calc(30% - 40px)/calc(120% + 1.2em) sans-serif
-  takes font: small-caps lighter normal ultra-condensed larger/calc(120% + 1.2em) Menu
-  takes font: small-caps bolder condensed calc(30% - 40px)/calc(120% + 1.2em) cursive
-  takes font: small-caps extra-expanded normal larger/calc(120% + 1.2em) FB Armada
-  takes font: small-caps condensed italic calc(30% - 40px)/calc(120% + 1.2em) fantasy
-  takes font: small-caps extra-expanded lighter normal larger/calc(120% + 1.2em) serif
-  takes font: bolder normal normal calc(30% - 40px)/calc(120% + 1.2em) monospace
-  takes font: bold normal normal ultra-condensed larger/calc(120% + 1.2em) sans-serif
-  takes font: 900 normal italic extra-condensed calc(30% - 40px)/calc(120% + 1.2em) Menu
-  takes font: 100 normal small-caps condensed larger/calc(120% + 1.2em) cursive
-  takes font: lighter normal extra-expanded small-caps calc(30% - 40px)/calc(120% + 1.2em) FB Armada
-  takes font: bolder italic normal small-caps larger/calc(120% + 1.2em) fantasy
-  takes font: bold italic small-caps ultra-condensed calc(30% - 40px)/calc(120% + 1.2em) serif
-  takes font: 900 small-caps larger/calc(120% + 1.2em) monospace
-  takes font: 100 small-caps normal semi-expanded calc(30% - 40px)/calc(120% + 1.2em) sans-serif
-  takes font: lighter small-caps extra-expanded larger/calc(120% + 1.2em) Menu
-  takes font: bolder condensed normal calc(30% - 40px)/calc(120% + 1.2em) cursive
-  takes font: bold extra-expanded italic larger/calc(120% + 1.2em) FB Armada
-  takes font: 900 condensed small-caps normal calc(30% - 40px)/calc(120% + 1.2em) fantasy
-  takes font: extra-expanded normal normal larger/calc(120% + 1.2em) serif
-  takes font: condensed normal normal bolder calc(30% - 40px)/calc(120% + 1.2em) monospace
-  takes font: extra-expanded normal italic lighter larger/calc(120% + 1.2em) sans-serif
-  takes font: condensed normal small-caps 100 calc(30% - 40px)/calc(120% + 1.2em) Menu
-  takes font: extra-expanded normal lighter small-caps larger/calc(120% + 1.2em) cursive
-  takes font: condensed italic normal small-caps calc(30% - 40px)/calc(120% + 1.2em) FB Armada
-  takes font: extra-expanded italic small-caps 900 larger/calc(120% + 1.2em) fantasy
-  takes font: condensed small-caps calc(30% - 40px)/calc(120% + 1.2em) serif
-  takes font: extra-expanded small-caps normal 100 larger/calc(120% + 1.2em) monospace
-  takes font: condensed small-caps bold calc(30% - 40px)/calc(120% + 1.2em) sans-serif
-  takes font: extra-expanded 900 normal larger/calc(120% + 1.2em) Menu
-  takes font: condensed 100 italic calc(30% - 40px)/calc(120% + 1.2em) cursive
-  takes font: extra-expanded lighter small-caps normal larger/calc(120% + 1.2em) FB Armada
 css/css-fonts/parsing/font-weight-valid.html
   takes font-weight: calc(0)
   takes font-weight: calc(-100)
-  takes font-weight: calc(100 + (sign(20cqw - 10px) * 5))
 css/css-fonts/parsing/font-width-valid.html
   takes font-stretch: calc(-100%)
-  takes font-stretch: calc(100% + (sign(20cqw - 10px) * 5%))
-css/css-fonts/parsing/palette-mix-valid.html
-  takes font-palette: palette-mix(in oklab, light 30%, dark)
-  takes font-palette: palette-mix(in oklab, 30% light, dark)
-  takes font-palette: palette-mix(in oklab, light 30%, light)
-  takes font-palette: palette-mix(in oklab, light 30%, normal)
-  takes font-palette: palette-mix(in oklab, --foo 30%, normal)
-  takes font-palette: palette-mix(in oklab, 30% --foo, normal)
-  takes font-palette: palette-mix(in srgb, light 10%, dark)
-  takes font-palette: palette-mix(in srgb-linear, light 10%, dark)
-  takes font-palette: palette-mix(in display-p3, light 10%, dark)
-  takes font-palette: palette-mix(in display-p3-linear, light 10%, dark)
-  takes font-palette: palette-mix(in a98-rgb, light 10%, dark)
-  takes font-palette: palette-mix(in prophoto-rgb, light 10%, dark)
-  takes font-palette: palette-mix(in rec2020, light 10%, dark)
-  takes font-palette: palette-mix(in lab, light 10%, dark)
-  takes font-palette: palette-mix(in xyz, light 10%, dark)
-  takes font-palette: palette-mix(in xyz-d50, light 10%, dark)
-  takes font-palette: palette-mix(in xyz-d65, light 10%, dark)
-  takes font-palette: palette-mix(in hsl, light 10%, dark)
-  takes font-palette: palette-mix(in hsl shorter hue, light 10%, dark)
-  takes font-palette: palette-mix(in hsl longer hue, light 10%, dark)
-  takes font-palette: palette-mix(in hsl increasing hue, light 10%, dark)
-  takes font-palette: palette-mix(in hsl decreasing hue, light 10%, dark)
-  takes font-palette: palette-mix(in hwb, light 10%, dark)
-  takes font-palette: palette-mix(in hwb shorter hue, light 10%, dark)
-  takes font-palette: palette-mix(in hwb longer hue, light 10%, dark)
-  takes font-palette: palette-mix(in hwb increasing hue, light 10%, dark)
-  takes font-palette: palette-mix(in hwb decreasing hue, light 10%, dark)
-  takes font-palette: palette-mix(in lch, light 10%, dark)
-  takes font-palette: palette-mix(in lch shorter hue, light 10%, dark)
-  takes font-palette: palette-mix(in lch longer hue, light 10%, dark)
-  takes font-palette: palette-mix(in lch increasing hue, light 10%, dark)
-  takes font-palette: palette-mix(in lch decreasing hue, light 10%, dark)
-  takes font-palette: palette-mix(in oklch, light 10%, dark)
-  takes font-palette: palette-mix(in oklch shorter hue, light 10%, dark)
-  takes font-palette: palette-mix(in oklch longer hue, light 10%, dark)
-  takes font-palette: palette-mix(in oklch increasing hue, light 10%, dark)
-  takes font-palette: palette-mix(in oklch decreasing hue, light 10%, dark)
-  takes font-palette: palette-mix(in srgb, light 50%, dark 50%)
-  takes font-palette: palette-mix(in srgb, light 10%, dark 90%)
-  takes font-palette: palette-mix(in srgb, light 50%, dark 40%)
-  takes font-palette: palette-mix(in srgb, light 40%, dark 50%)
-  takes font-palette: palette-mix(in srgb, light 30%, dark 40%)
-  takes font-palette: palette-mix(in srgb, light 75%, dark 75%)
-  takes font-palette: palette-mix(in srgb, light 0% , dark 0%)
-  takes font-palette: palette-mix(in srgb, light calc(10%), dark 50%)
-  takes font-palette: palette-mix(in srgb, light 50%, dark calc(10%))
-  takes font-palette: palette-mix(in srgb, light calc(10%), dark calc(90%))
-  takes font-palette: palette-mix(in srgb, light 50%, dark)
-  takes font-palette: palette-mix(in srgb, light 10%, dark)  #2
-  takes font-palette: palette-mix(in srgb, light calc(50%), dark)
-  takes font-palette: palette-mix(in srgb, light, dark 50%)
-  takes font-palette: palette-mix(in srgb, light, dark 90%)
-  takes font-palette: palette-mix(in srgb, light, dark calc(50%))
-  takes font-palette: palette-mix(in srgb, light, dark)
-css/css-gaps/parsing/rule-inset-cap-junction-valid.html
-  takes column-rule-inset-cap: 10vmin
-  takes row-rule-inset-cap: 10vmin
-  takes column-rule-inset-junction: 10vmin
-  takes row-rule-inset-junction: 10vmin
-  takes rule-inset-cap: 10vmin
-  takes rule-inset-junction: 10vmin
-css/css-gaps/parsing/rule-inset-start-end-valid.html
-  takes column-rule-inset-start: 10vmin
-  takes column-rule-inset-end: 10vmin
-  takes row-rule-inset-start: 10vmin
-  takes row-rule-inset-end: 10vmin
-  takes rule-inset-start: 10vmin
-  takes rule-inset-end: 10vmin
-css/css-gaps/parsing/rule-inset-valid.html
-  takes column-rule-inset: 10vmin
-  takes row-rule-inset: 10vmin
-  takes rule-inset: 10vmin
+css/css-forms/parsing/checkmark-pseudo-element.html
+  takes selector ::slotted(*)::checkmark
+css/css-forms/parsing/picker-icon-pseudo-element.html
+  takes selector ::slotted(*)::picker-icon
+css/css-forms/parsing/picker-select-pseudo-element.html
+  refuses selector ::picker(foo)
+  refuses selector ::picker()
+  takes selector ::picker(select)::picker(select)
+  takes selector ::picker(select)::before
+  takes selector ::picker(select)::after
+  takes selector ::picker(select)::marker
+  takes selector ::picker(select)::placeholder
+  takes selector ::slotted(*)::picker(select)
+css/css-grid/inheritance.html
+  grid-auto-columns isn't inherited
+  grid-auto-rows isn't inherited
+  grid-column-end isn't inherited
+  grid-column-start isn't inherited
+  grid-row-end isn't inherited
+  grid-row-start isn't inherited
+css/css-grid/parsing/grid-area-shorthand.html
+  expands grid-area: auto
+  expands grid-area: --a
+  expands grid-area: a / b
+  expands grid-area: a / b / c
+  expands grid-area: a / b / c / d
+  expands grid-area: +90 -a- / 2 i span
+  expands grid-area: 1 / 2 / 3 / 4
+  expands grid-row: auto
+  expands grid-row: one / 2
+  expands grid-row: 1 two / four 3
+  expands grid-column: 5 span
+  expands grid-column: 1 / two
+  expands grid-column: span 1 two / four 3 span
 css/css-grid/parsing/grid-area-valid.html
   takes grid-column-start: span calc(-2)
   takes grid-column-start: span min(-1, 6)
@@ -8565,68 +6943,91 @@ css/css-grid/parsing/grid-area-valid.html
   takes grid-column: \31st / \31 st
 css/css-grid/parsing/grid-auto-columns-invalid.html
   refuses grid-auto-columns: none
-css/css-grid/parsing/grid-auto-columns-valid.html
-  takes grid-auto-columns: minmax(5vmin, 1px)
 css/css-grid/parsing/grid-auto-rows-invalid.html
   refuses grid-auto-rows: none
-css/css-grid/parsing/grid-auto-rows-valid.html
-  takes grid-auto-rows: minmax(5vmin, 1px)
+css/css-grid/parsing/grid-column-shorthand.html
+  expands grid-column: auto / auto
+  expands grid-column: auto
+  expands grid-column: 10 / auto
+  expands grid-column: 10
+  expands grid-column: -10 / auto
+  expands grid-column: -10
+  expands grid-column: span 2 / auto
+  expands grid-column: span 2
+  expands grid-column: 3 last / auto
+  expands grid-column: 3 last
+  expands grid-column: span first / auto
+  expands grid-column: span first
+  expands grid-column: span 2 first / auto
+  expands grid-column: span 2 first
+  expands grid-column: last / last
+  expands grid-column: last
+css/css-grid/parsing/grid-row-shorthand.html
+  expands grid-row: auto / auto
+  expands grid-row: auto
+  expands grid-row: 10 / auto
+  expands grid-row: 10
+  expands grid-row: -10 / auto
+  expands grid-row: -10
+  expands grid-row: span 2 / auto
+  expands grid-row: span 2
+  expands grid-row: 3 last / auto
+  expands grid-row: 3 last
+  expands grid-row: span first / auto
+  expands grid-row: span first
+  expands grid-row: span 2 first / auto
+  expands grid-row: span 2 first
+  expands grid-row: last / last
+  expands grid-row: last
+css/css-grid/parsing/grid-shorthand.html
+  expands grid: none
+  expands grid: 10px / 20%
+  expands grid: none / 10px
+  expands grid: fit-content(calc(-0.5em + 10px)) / fit-content(calc(0.5em + 10px))
+  expands grid: [header-top] "a a a" [header-bottom] [main-top] "b b b" 1fr [main-bottom] / auto 1fr auto
+  expands grid: "a a a" "b b b" 1fr/ auto 1fr auto
+  expands grid: [] "a a a" [] [] "b b b" 1fr [] / [] auto 1fr [] auto []
+  expands grid: 10px / auto-flow dense 20px
+  expands grid: auto-flow dense 30px / 40px
 css/css-grid/parsing/grid-template-columns-valid.html
   takes grid-template-columns: calc(-0.5em + 10px)
   takes grid-template-columns: calc(0.5em + 10px)
-  takes grid-template-columns: calc(30% + 40vw)
   takes grid-template-columns: minmax(calc(-0.5em + 10px), min-content)
   takes grid-template-columns: minmax(calc(0.5em + 10px), 5fr)
-  takes grid-template-columns: minmax(calc(30% + 40vw), 10px)
   takes grid-template-columns: minmax(max-content, calc(-0.5em + 10px))
   takes grid-template-columns: minmax(auto, calc(0.5em + 10px))
   takes grid-template-columns: fit-content(calc(-0.5em + 10px))
   takes grid-template-columns: fit-content(calc(0.5em + 10px))
-  takes grid-template-columns: fit-content(calc(30% + 40vw))
   takes grid-template-columns: repeat(auto-fit, [three] minmax(max-content, 6em) [four])
 css/css-grid/parsing/grid-template-rows-valid.html
   takes grid-template-rows: calc(-0.5em + 10px)
   takes grid-template-rows: calc(0.5em + 10px)
-  takes grid-template-rows: calc(30% + 40vw)
   takes grid-template-rows: minmax(calc(-0.5em + 10px), min-content)
   takes grid-template-rows: minmax(calc(0.5em + 10px), 5fr)
-  takes grid-template-rows: minmax(calc(30% + 40vw), 10px)
   takes grid-template-rows: minmax(max-content, calc(-0.5em + 10px))
   takes grid-template-rows: minmax(auto, calc(0.5em + 10px))
   takes grid-template-rows: fit-content(calc(-0.5em + 10px))
   takes grid-template-rows: fit-content(calc(0.5em + 10px))
-  takes grid-template-rows: fit-content(calc(30% + 40vw))
   takes grid-template-rows: repeat(auto-fit, [three] minmax(max-content, 6em) [four])
+css/css-grid/parsing/grid-template-shorthand.html
+  expands grid-template: fit-content(calc(-0.5em + 10px)) / fit-content(calc(0.5em + 10px))
+css/css-highlight-api/custom-highlight-universal-parsing-and-computed-style.html
+  takes selector ::highlight(*)
+  takes selector div::highlight(*)
+  takes selector :root::highlight(*)
 css/css-images/image-set/image-set-parsing.html
-  takes background-image: -webkit-image-set(url(example.png) 1x)
-  takes background-image: -webkit-image-set('example.jpg' 1x)
-  takes background-image: -webkit-image-set(url(example.png) 1x, 'example.png' 2x)
-  takes background-image: -webkit-image-set(url(example.png) 1dpcm, 'example.png' 2x)
-  takes background-image: -webkit-image-set('example.jpeg' 222dpi, url(example.png) 3.5x)
   takes content: image-set(url("example.png") 1x)
   takes content: -webkit-image-set(url("example.png") 1x)
   takes content: image-set(url("example.png") 1x, "example.png" 3x)
   takes content: -webkit-image-set(url("example.png") 1x, "example.png" 3x)
-  takes border-image-source: -webkit-image-set(url("example.png") 1x)
-  takes border-image-source: -webkit-image-set(url("example.png") 1x, "example.png" 3x)
-  takes background-image: -webkit-image-set(url(foo))
-  takes background-image: -webkit-image-set(url(foo), url(bar) 1x)
-  takes background-image: -webkit-image-set(url(foo) 1x, url(bar))
-  takes background-image: -webkit-image-set(url(foo), url(bar))
-  takes background-image: -webkit-image-set(url(foo) 1x, url(bar), url(baz) 2x)
-  takes background-image: -webkit-image-set(url("example.png") 1x)
   takes background-image: image-set(url("example.png") calc(2x * 3))
   takes background-image: -webkit-image-set(url("example.png") calc(2x * 3))
-  takes background-image: -webkit-image-set(url("example.png") 1dppx)
   takes background-image: image-set(url("example.png") calc(1dppx * 1))
   takes background-image: -webkit-image-set(url("example.png") calc(1dppx * 1))
-  takes background-image: -webkit-image-set(url("example.png") 1dpi)
   takes background-image: image-set(url("example.png") calc(96dpi * 2))
   takes background-image: -webkit-image-set(url("example.png") calc(96dpi * 2))
-  takes background-image: -webkit-image-set(url("example.png") 1dpcm)
   takes background-image: image-set(url("example.png") calc(1dpcm * 96/2.54))
   takes background-image: -webkit-image-set(url("example.png") calc(1dpcm * 96/2.54))
-  takes background-image: -webkit-image-set(url("example.png") 1x, url("example.png") 2dppx, "example.png" 250dpi, "example.png" 1dpcm)
   takes content: image-set(url("example.png") 1dpi)
   takes content: -webkit-image-set(url("example.png") 1dpi)
   takes content: image-set(url("example.png") calc(1 * 96dpi))
@@ -8645,17 +7046,10 @@ css/css-images/image-set/image-set-parsing.html
   takes background-image: -webkit-image-set(url("example.png") calc(-1 * 1x))
   takes background-image: image-set(url("example.png") calc(1x + -1x))
   takes background-image: -webkit-image-set(url("example.png") calc(1x + -1x))
-  takes background-image: -webkit-image-set(linear-gradient(black, white) 1x)
-  takes background-image: -webkit-image-set(repeating-linear-gradient(red, blue 25%) 1x)
-  takes background-image: -webkit-image-set(radial-gradient(black, white) 1x)
-  takes background-image: -webkit-image-set(repeating-radial-gradient(red, blue 25%) 1x)
-  takes background-image: -webkit-image-set(conic-gradient(black, white) 1x)
-  takes background-image: -webkit-image-set(repeating-conic-gradient(red, blue 25%) 1x)
   takes content: image-set(linear-gradient(black, white) 1x, url("example.png") 4x)
   takes content: -webkit-image-set(linear-gradient(black, white) 1x, url("example.png") 4x)
   takes content: image-set(url("example.png") 192dpi, linear-gradient(black, white) 1x)
   takes content: -webkit-image-set(url("example.png") 192dpi, linear-gradient(black, white) 1x)
-  takes background-image: -webkit-image-set(linear-gradient(red) 1x)
   takes background-image: -webkit-image-set(url("example.png") 1x type("image/png"))
   takes background-image: -webkit-image-set(url(example.png) type('image/png'))
   takes background-image: -webkit-image-set(url(example.png) type('image/png') 1x)
@@ -8665,8 +7059,6 @@ css/css-images/image-set/image-set-parsing.html
   refuses background-image: image-set(url(example.png) type('image/png' 'image/png'))
   refuses background-image: image-set(url(example.png) type(url('image/png')))
   refuses background-image: image-set(image(image-set(url(example.png)) 2x) 2x)
-css/css-images/object-view-box-parsing.html
-  refuses object-view-box: xywh(1px 10%)
 css/css-images/parsing/conic-gradient-calc-angle-percentage-valid.html
   takes background-image: conic-gradient(red, calc(0deg + 100%), blue)
   takes background-image: conic-gradient(red calc(0deg + 100%), blue)
@@ -8674,568 +7066,36 @@ css/css-images/parsing/conic-gradient-calc-angle-percentage-valid.html
   takes background-image: conic-gradient(red calc(90deg + 0%), blue)
   takes background-image: conic-gradient(red calc(100% - 45deg), blue)
   takes background-image: repeating-conic-gradient(red calc(90deg + 50%), blue)
-css/css-images/parsing/gradient-interpolation-method-valid.html
-  takes background-image: radial-gradient(50px, red, blue)
-  takes background-image: radial-gradient(ellipse 50% 40em, red, blue)
-  takes background-image: radial-gradient(50px, red, 50%, blue)
-  takes background-image: radial-gradient(ellipse 50% 40em, red, 50%, blue)
-  takes background-image: radial-gradient(50px, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(ellipse 50% 40em, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(50px in lab, red, blue)
-  takes background-image: radial-gradient(in lab 50px, red, blue)
-  takes background-image: radial-gradient(ellipse 50% 40em in lab, red, blue)
-  takes background-image: radial-gradient(in lab ellipse 50% 40em, red, blue)
-  takes background-image: radial-gradient(50px in lab, red, 50%, blue)
-  takes background-image: radial-gradient(in lab 50px, red, 50%, blue)
-  takes background-image: radial-gradient(ellipse 50% 40em in lab, red, 50%, blue)
-  takes background-image: radial-gradient(in lab ellipse 50% 40em, red, 50%, blue)
-  takes background-image: radial-gradient(50px in lab, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(in lab 50px, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(ellipse 50% 40em in lab, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(in lab ellipse 50% 40em, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(50px in oklab, red, blue)
-  takes background-image: radial-gradient(in oklab 50px, red, blue)
-  takes background-image: radial-gradient(ellipse 50% 40em in oklab, red, blue)
-  takes background-image: radial-gradient(in oklab ellipse 50% 40em, red, blue)
-  takes background-image: radial-gradient(50px in oklab, red, 50%, blue)
-  takes background-image: radial-gradient(in oklab 50px, red, 50%, blue)
-  takes background-image: radial-gradient(ellipse 50% 40em in oklab, red, 50%, blue)
-  takes background-image: radial-gradient(in oklab ellipse 50% 40em, red, 50%, blue)
-  takes background-image: radial-gradient(50px in oklab, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(in oklab 50px, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(ellipse 50% 40em in oklab, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(in oklab ellipse 50% 40em, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(50px in srgb, red, blue)
-  takes background-image: radial-gradient(in srgb 50px, red, blue)
-  takes background-image: radial-gradient(ellipse 50% 40em in srgb, red, blue)
-  takes background-image: radial-gradient(in srgb ellipse 50% 40em, red, blue)
-  takes background-image: radial-gradient(50px in srgb, red, 50%, blue)
-  takes background-image: radial-gradient(in srgb 50px, red, 50%, blue)
-  takes background-image: radial-gradient(ellipse 50% 40em in srgb, red, 50%, blue)
-  takes background-image: radial-gradient(in srgb ellipse 50% 40em, red, 50%, blue)
-  takes background-image: radial-gradient(50px in srgb, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(in srgb 50px, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(ellipse 50% 40em in srgb, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(in srgb ellipse 50% 40em, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(50px in srgb-linear, red, blue)
-  takes background-image: radial-gradient(in srgb-linear 50px, red, blue)
-  takes background-image: radial-gradient(ellipse 50% 40em in srgb-linear, red, blue)
-  takes background-image: radial-gradient(in srgb-linear ellipse 50% 40em, red, blue)
-  takes background-image: radial-gradient(50px in srgb-linear, red, 50%, blue)
-  takes background-image: radial-gradient(in srgb-linear 50px, red, 50%, blue)
-  takes background-image: radial-gradient(ellipse 50% 40em in srgb-linear, red, 50%, blue)
-  takes background-image: radial-gradient(in srgb-linear ellipse 50% 40em, red, 50%, blue)
-  takes background-image: radial-gradient(50px in srgb-linear, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(in srgb-linear 50px, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(ellipse 50% 40em in srgb-linear, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(in srgb-linear ellipse 50% 40em, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(50px in xyz, red, blue)
-  takes background-image: radial-gradient(in xyz 50px, red, blue)
-  takes background-image: radial-gradient(ellipse 50% 40em in xyz, red, blue)
-  takes background-image: radial-gradient(in xyz ellipse 50% 40em, red, blue)
-  takes background-image: radial-gradient(50px in xyz, red, 50%, blue)
-  takes background-image: radial-gradient(in xyz 50px, red, 50%, blue)
-  takes background-image: radial-gradient(ellipse 50% 40em in xyz, red, 50%, blue)
-  takes background-image: radial-gradient(in xyz ellipse 50% 40em, red, 50%, blue)
-  takes background-image: radial-gradient(50px in xyz, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(in xyz 50px, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(ellipse 50% 40em in xyz, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(in xyz ellipse 50% 40em, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(50px in xyz-d50, red, blue)
-  takes background-image: radial-gradient(in xyz-d50 50px, red, blue)
-  takes background-image: radial-gradient(ellipse 50% 40em in xyz-d50, red, blue)
-  takes background-image: radial-gradient(in xyz-d50 ellipse 50% 40em, red, blue)
-  takes background-image: radial-gradient(50px in xyz-d50, red, 50%, blue)
-  takes background-image: radial-gradient(in xyz-d50 50px, red, 50%, blue)
-  takes background-image: radial-gradient(ellipse 50% 40em in xyz-d50, red, 50%, blue)
-  takes background-image: radial-gradient(in xyz-d50 ellipse 50% 40em, red, 50%, blue)
-  takes background-image: radial-gradient(50px in xyz-d50, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(in xyz-d50 50px, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(ellipse 50% 40em in xyz-d50, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(in xyz-d50 ellipse 50% 40em, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(50px in xyz-d65, red, blue)
-  takes background-image: radial-gradient(in xyz-d65 50px, red, blue)
-  takes background-image: radial-gradient(ellipse 50% 40em in xyz-d65, red, blue)
-  takes background-image: radial-gradient(in xyz-d65 ellipse 50% 40em, red, blue)
-  takes background-image: radial-gradient(50px in xyz-d65, red, 50%, blue)
-  takes background-image: radial-gradient(in xyz-d65 50px, red, 50%, blue)
-  takes background-image: radial-gradient(ellipse 50% 40em in xyz-d65, red, 50%, blue)
-  takes background-image: radial-gradient(in xyz-d65 ellipse 50% 40em, red, 50%, blue)
-  takes background-image: radial-gradient(50px in xyz-d65, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(in xyz-d65 50px, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(ellipse 50% 40em in xyz-d65, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(in xyz-d65 ellipse 50% 40em, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(50px in hsl, red, blue)
-  takes background-image: radial-gradient(in hsl 50px, red, blue)
-  takes background-image: radial-gradient(ellipse 50% 40em in hsl, red, blue)
-  takes background-image: radial-gradient(in hsl ellipse 50% 40em, red, blue)
-  takes background-image: radial-gradient(50px in hsl, red, 50%, blue)
-  takes background-image: radial-gradient(in hsl 50px, red, 50%, blue)
-  takes background-image: radial-gradient(ellipse 50% 40em in hsl, red, 50%, blue)
-  takes background-image: radial-gradient(in hsl ellipse 50% 40em, red, 50%, blue)
-  takes background-image: radial-gradient(50px in hsl, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(in hsl 50px, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(ellipse 50% 40em in hsl, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(in hsl ellipse 50% 40em, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(50px in hsl shorter hue, red, blue)
-  takes background-image: radial-gradient(in hsl shorter hue 50px, red, blue)
-  takes background-image: radial-gradient(ellipse 50% 40em in hsl shorter hue, red, blue)
-  takes background-image: radial-gradient(in hsl shorter hue ellipse 50% 40em, red, blue)
-  takes background-image: radial-gradient(50px in hsl shorter hue, red, 50%, blue)
-  takes background-image: radial-gradient(in hsl shorter hue 50px, red, 50%, blue)
-  takes background-image: radial-gradient(ellipse 50% 40em in hsl shorter hue, red, 50%, blue)
-  takes background-image: radial-gradient(in hsl shorter hue ellipse 50% 40em, red, 50%, blue)
-  takes background-image: radial-gradient(50px in hsl shorter hue, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(in hsl shorter hue 50px, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(ellipse 50% 40em in hsl shorter hue, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(in hsl shorter hue ellipse 50% 40em, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(50px in hsl longer hue, red, blue)
-  takes background-image: radial-gradient(in hsl longer hue 50px, red, blue)
-  takes background-image: radial-gradient(ellipse 50% 40em in hsl longer hue, red, blue)
-  takes background-image: radial-gradient(in hsl longer hue ellipse 50% 40em, red, blue)
-  takes background-image: radial-gradient(50px in hsl longer hue, red, 50%, blue)
-  takes background-image: radial-gradient(in hsl longer hue 50px, red, 50%, blue)
-  takes background-image: radial-gradient(ellipse 50% 40em in hsl longer hue, red, 50%, blue)
-  takes background-image: radial-gradient(in hsl longer hue ellipse 50% 40em, red, 50%, blue)
-  takes background-image: radial-gradient(50px in hsl longer hue, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(in hsl longer hue 50px, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(ellipse 50% 40em in hsl longer hue, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(in hsl longer hue ellipse 50% 40em, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(50px in hsl increasing hue, red, blue)
-  takes background-image: radial-gradient(in hsl increasing hue 50px, red, blue)
-  takes background-image: radial-gradient(ellipse 50% 40em in hsl increasing hue, red, blue)
-  takes background-image: radial-gradient(in hsl increasing hue ellipse 50% 40em, red, blue)
-  takes background-image: radial-gradient(50px in hsl increasing hue, red, 50%, blue)
-  takes background-image: radial-gradient(in hsl increasing hue 50px, red, 50%, blue)
-  takes background-image: radial-gradient(ellipse 50% 40em in hsl increasing hue, red, 50%, blue)
-  takes background-image: radial-gradient(in hsl increasing hue ellipse 50% 40em, red, 50%, blue)
-  takes background-image: radial-gradient(50px in hsl increasing hue, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(in hsl increasing hue 50px, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(ellipse 50% 40em in hsl increasing hue, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(in hsl increasing hue ellipse 50% 40em, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(50px in hsl decreasing hue, red, blue)
-  takes background-image: radial-gradient(in hsl decreasing hue 50px, red, blue)
-  takes background-image: radial-gradient(ellipse 50% 40em in hsl decreasing hue, red, blue)
-  takes background-image: radial-gradient(in hsl decreasing hue ellipse 50% 40em, red, blue)
-  takes background-image: radial-gradient(50px in hsl decreasing hue, red, 50%, blue)
-  takes background-image: radial-gradient(in hsl decreasing hue 50px, red, 50%, blue)
-  takes background-image: radial-gradient(ellipse 50% 40em in hsl decreasing hue, red, 50%, blue)
-  takes background-image: radial-gradient(in hsl decreasing hue ellipse 50% 40em, red, 50%, blue)
-  takes background-image: radial-gradient(50px in hsl decreasing hue, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(in hsl decreasing hue 50px, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(ellipse 50% 40em in hsl decreasing hue, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(in hsl decreasing hue ellipse 50% 40em, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(50px in hwb, red, blue)
-  takes background-image: radial-gradient(in hwb 50px, red, blue)
-  takes background-image: radial-gradient(ellipse 50% 40em in hwb, red, blue)
-  takes background-image: radial-gradient(in hwb ellipse 50% 40em, red, blue)
-  takes background-image: radial-gradient(50px in hwb, red, 50%, blue)
-  takes background-image: radial-gradient(in hwb 50px, red, 50%, blue)
-  takes background-image: radial-gradient(ellipse 50% 40em in hwb, red, 50%, blue)
-  takes background-image: radial-gradient(in hwb ellipse 50% 40em, red, 50%, blue)
-  takes background-image: radial-gradient(50px in hwb, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(in hwb 50px, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(ellipse 50% 40em in hwb, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(in hwb ellipse 50% 40em, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(50px in hwb shorter hue, red, blue)
-  takes background-image: radial-gradient(in hwb shorter hue 50px, red, blue)
-  takes background-image: radial-gradient(ellipse 50% 40em in hwb shorter hue, red, blue)
-  takes background-image: radial-gradient(in hwb shorter hue ellipse 50% 40em, red, blue)
-  takes background-image: radial-gradient(50px in hwb shorter hue, red, 50%, blue)
-  takes background-image: radial-gradient(in hwb shorter hue 50px, red, 50%, blue)
-  takes background-image: radial-gradient(ellipse 50% 40em in hwb shorter hue, red, 50%, blue)
-  takes background-image: radial-gradient(in hwb shorter hue ellipse 50% 40em, red, 50%, blue)
-  takes background-image: radial-gradient(50px in hwb shorter hue, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(in hwb shorter hue 50px, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(ellipse 50% 40em in hwb shorter hue, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(in hwb shorter hue ellipse 50% 40em, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(50px in hwb longer hue, red, blue)
-  takes background-image: radial-gradient(in hwb longer hue 50px, red, blue)
-  takes background-image: radial-gradient(ellipse 50% 40em in hwb longer hue, red, blue)
-  takes background-image: radial-gradient(in hwb longer hue ellipse 50% 40em, red, blue)
-  takes background-image: radial-gradient(50px in hwb longer hue, red, 50%, blue)
-  takes background-image: radial-gradient(in hwb longer hue 50px, red, 50%, blue)
-  takes background-image: radial-gradient(ellipse 50% 40em in hwb longer hue, red, 50%, blue)
-  takes background-image: radial-gradient(in hwb longer hue ellipse 50% 40em, red, 50%, blue)
-  takes background-image: radial-gradient(50px in hwb longer hue, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(in hwb longer hue 50px, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(ellipse 50% 40em in hwb longer hue, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(in hwb longer hue ellipse 50% 40em, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(50px in hwb increasing hue, red, blue)
-  takes background-image: radial-gradient(in hwb increasing hue 50px, red, blue)
-  takes background-image: radial-gradient(ellipse 50% 40em in hwb increasing hue, red, blue)
-  takes background-image: radial-gradient(in hwb increasing hue ellipse 50% 40em, red, blue)
-  takes background-image: radial-gradient(50px in hwb increasing hue, red, 50%, blue)
-  takes background-image: radial-gradient(in hwb increasing hue 50px, red, 50%, blue)
-  takes background-image: radial-gradient(ellipse 50% 40em in hwb increasing hue, red, 50%, blue)
-  takes background-image: radial-gradient(in hwb increasing hue ellipse 50% 40em, red, 50%, blue)
-  takes background-image: radial-gradient(50px in hwb increasing hue, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(in hwb increasing hue 50px, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(ellipse 50% 40em in hwb increasing hue, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(in hwb increasing hue ellipse 50% 40em, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(50px in hwb decreasing hue, red, blue)
-  takes background-image: radial-gradient(in hwb decreasing hue 50px, red, blue)
-  takes background-image: radial-gradient(ellipse 50% 40em in hwb decreasing hue, red, blue)
-  takes background-image: radial-gradient(in hwb decreasing hue ellipse 50% 40em, red, blue)
-  takes background-image: radial-gradient(50px in hwb decreasing hue, red, 50%, blue)
-  takes background-image: radial-gradient(in hwb decreasing hue 50px, red, 50%, blue)
-  takes background-image: radial-gradient(ellipse 50% 40em in hwb decreasing hue, red, 50%, blue)
-  takes background-image: radial-gradient(in hwb decreasing hue ellipse 50% 40em, red, 50%, blue)
-  takes background-image: radial-gradient(50px in hwb decreasing hue, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(in hwb decreasing hue 50px, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(ellipse 50% 40em in hwb decreasing hue, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(in hwb decreasing hue ellipse 50% 40em, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(50px in lch, red, blue)
-  takes background-image: radial-gradient(in lch 50px, red, blue)
-  takes background-image: radial-gradient(ellipse 50% 40em in lch, red, blue)
-  takes background-image: radial-gradient(in lch ellipse 50% 40em, red, blue)
-  takes background-image: radial-gradient(50px in lch, red, 50%, blue)
-  takes background-image: radial-gradient(in lch 50px, red, 50%, blue)
-  takes background-image: radial-gradient(ellipse 50% 40em in lch, red, 50%, blue)
-  takes background-image: radial-gradient(in lch ellipse 50% 40em, red, 50%, blue)
-  takes background-image: radial-gradient(50px in lch, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(in lch 50px, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(ellipse 50% 40em in lch, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(in lch ellipse 50% 40em, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(50px in lch shorter hue, red, blue)
-  takes background-image: radial-gradient(in lch shorter hue 50px, red, blue)
-  takes background-image: radial-gradient(ellipse 50% 40em in lch shorter hue, red, blue)
-  takes background-image: radial-gradient(in lch shorter hue ellipse 50% 40em, red, blue)
-  takes background-image: radial-gradient(50px in lch shorter hue, red, 50%, blue)
-  takes background-image: radial-gradient(in lch shorter hue 50px, red, 50%, blue)
-  takes background-image: radial-gradient(ellipse 50% 40em in lch shorter hue, red, 50%, blue)
-  takes background-image: radial-gradient(in lch shorter hue ellipse 50% 40em, red, 50%, blue)
-  takes background-image: radial-gradient(50px in lch shorter hue, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(in lch shorter hue 50px, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(ellipse 50% 40em in lch shorter hue, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(in lch shorter hue ellipse 50% 40em, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(50px in lch longer hue, red, blue)
-  takes background-image: radial-gradient(in lch longer hue 50px, red, blue)
-  takes background-image: radial-gradient(ellipse 50% 40em in lch longer hue, red, blue)
-  takes background-image: radial-gradient(in lch longer hue ellipse 50% 40em, red, blue)
-  takes background-image: radial-gradient(50px in lch longer hue, red, 50%, blue)
-  takes background-image: radial-gradient(in lch longer hue 50px, red, 50%, blue)
-  takes background-image: radial-gradient(ellipse 50% 40em in lch longer hue, red, 50%, blue)
-  takes background-image: radial-gradient(in lch longer hue ellipse 50% 40em, red, 50%, blue)
-  takes background-image: radial-gradient(50px in lch longer hue, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(in lch longer hue 50px, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(ellipse 50% 40em in lch longer hue, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(in lch longer hue ellipse 50% 40em, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(50px in lch increasing hue, red, blue)
-  takes background-image: radial-gradient(in lch increasing hue 50px, red, blue)
-  takes background-image: radial-gradient(ellipse 50% 40em in lch increasing hue, red, blue)
-  takes background-image: radial-gradient(in lch increasing hue ellipse 50% 40em, red, blue)
-  takes background-image: radial-gradient(50px in lch increasing hue, red, 50%, blue)
-  takes background-image: radial-gradient(in lch increasing hue 50px, red, 50%, blue)
-  takes background-image: radial-gradient(ellipse 50% 40em in lch increasing hue, red, 50%, blue)
-  takes background-image: radial-gradient(in lch increasing hue ellipse 50% 40em, red, 50%, blue)
-  takes background-image: radial-gradient(50px in lch increasing hue, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(in lch increasing hue 50px, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(ellipse 50% 40em in lch increasing hue, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(in lch increasing hue ellipse 50% 40em, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(50px in lch decreasing hue, red, blue)
-  takes background-image: radial-gradient(in lch decreasing hue 50px, red, blue)
-  takes background-image: radial-gradient(ellipse 50% 40em in lch decreasing hue, red, blue)
-  takes background-image: radial-gradient(in lch decreasing hue ellipse 50% 40em, red, blue)
-  takes background-image: radial-gradient(50px in lch decreasing hue, red, 50%, blue)
-  takes background-image: radial-gradient(in lch decreasing hue 50px, red, 50%, blue)
-  takes background-image: radial-gradient(ellipse 50% 40em in lch decreasing hue, red, 50%, blue)
-  takes background-image: radial-gradient(in lch decreasing hue ellipse 50% 40em, red, 50%, blue)
-  takes background-image: radial-gradient(50px in lch decreasing hue, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(in lch decreasing hue 50px, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(ellipse 50% 40em in lch decreasing hue, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(in lch decreasing hue ellipse 50% 40em, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(50px in oklch, red, blue)
-  takes background-image: radial-gradient(in oklch 50px, red, blue)
-  takes background-image: radial-gradient(ellipse 50% 40em in oklch, red, blue)
-  takes background-image: radial-gradient(in oklch ellipse 50% 40em, red, blue)
-  takes background-image: radial-gradient(50px in oklch, red, 50%, blue)
-  takes background-image: radial-gradient(in oklch 50px, red, 50%, blue)
-  takes background-image: radial-gradient(ellipse 50% 40em in oklch, red, 50%, blue)
-  takes background-image: radial-gradient(in oklch ellipse 50% 40em, red, 50%, blue)
-  takes background-image: radial-gradient(50px in oklch, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(in oklch 50px, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(ellipse 50% 40em in oklch, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(in oklch ellipse 50% 40em, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(50px in oklch shorter hue, red, blue)
-  takes background-image: radial-gradient(in oklch shorter hue 50px, red, blue)
-  takes background-image: radial-gradient(ellipse 50% 40em in oklch shorter hue, red, blue)
-  takes background-image: radial-gradient(in oklch shorter hue ellipse 50% 40em, red, blue)
-  takes background-image: radial-gradient(50px in oklch shorter hue, red, 50%, blue)
-  takes background-image: radial-gradient(in oklch shorter hue 50px, red, 50%, blue)
-  takes background-image: radial-gradient(ellipse 50% 40em in oklch shorter hue, red, 50%, blue)
-  takes background-image: radial-gradient(in oklch shorter hue ellipse 50% 40em, red, 50%, blue)
-  takes background-image: radial-gradient(50px in oklch shorter hue, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(in oklch shorter hue 50px, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(ellipse 50% 40em in oklch shorter hue, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(in oklch shorter hue ellipse 50% 40em, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(50px in oklch longer hue, red, blue)
-  takes background-image: radial-gradient(in oklch longer hue 50px, red, blue)
-  takes background-image: radial-gradient(ellipse 50% 40em in oklch longer hue, red, blue)
-  takes background-image: radial-gradient(in oklch longer hue ellipse 50% 40em, red, blue)
-  takes background-image: radial-gradient(50px in oklch longer hue, red, 50%, blue)
-  takes background-image: radial-gradient(in oklch longer hue 50px, red, 50%, blue)
-  takes background-image: radial-gradient(ellipse 50% 40em in oklch longer hue, red, 50%, blue)
-  takes background-image: radial-gradient(in oklch longer hue ellipse 50% 40em, red, 50%, blue)
-  takes background-image: radial-gradient(50px in oklch longer hue, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(in oklch longer hue 50px, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(ellipse 50% 40em in oklch longer hue, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(in oklch longer hue ellipse 50% 40em, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(50px in oklch increasing hue, red, blue)
-  takes background-image: radial-gradient(in oklch increasing hue 50px, red, blue)
-  takes background-image: radial-gradient(ellipse 50% 40em in oklch increasing hue, red, blue)
-  takes background-image: radial-gradient(in oklch increasing hue ellipse 50% 40em, red, blue)
-  takes background-image: radial-gradient(50px in oklch increasing hue, red, 50%, blue)
-  takes background-image: radial-gradient(in oklch increasing hue 50px, red, 50%, blue)
-  takes background-image: radial-gradient(ellipse 50% 40em in oklch increasing hue, red, 50%, blue)
-  takes background-image: radial-gradient(in oklch increasing hue ellipse 50% 40em, red, 50%, blue)
-  takes background-image: radial-gradient(50px in oklch increasing hue, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(in oklch increasing hue 50px, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(ellipse 50% 40em in oklch increasing hue, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(in oklch increasing hue ellipse 50% 40em, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(50px in oklch decreasing hue, red, blue)
-  takes background-image: radial-gradient(in oklch decreasing hue 50px, red, blue)
-  takes background-image: radial-gradient(ellipse 50% 40em in oklch decreasing hue, red, blue)
-  takes background-image: radial-gradient(in oklch decreasing hue ellipse 50% 40em, red, blue)
-  takes background-image: radial-gradient(50px in oklch decreasing hue, red, 50%, blue)
-  takes background-image: radial-gradient(in oklch decreasing hue 50px, red, 50%, blue)
-  takes background-image: radial-gradient(ellipse 50% 40em in oklch decreasing hue, red, 50%, blue)
-  takes background-image: radial-gradient(in oklch decreasing hue ellipse 50% 40em, red, 50%, blue)
-  takes background-image: radial-gradient(50px in oklch decreasing hue, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(in oklch decreasing hue 50px, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(ellipse 50% 40em in oklch decreasing hue, color(srgb 1 0 0), blue)
-  takes background-image: radial-gradient(in oklch decreasing hue ellipse 50% 40em, color(srgb 1 0 0), blue)
-  takes background-image: conic-gradient(at left 10px top 50em, red, blue)
-  takes background-image: conic-gradient(at left 10px top 50em, red, 50%, blue)
-  takes background-image: conic-gradient(at left 10px top 50em, color(srgb 1 0 0), blue)
-  takes background-image: conic-gradient(at left 10px top 50em in lab, red, blue)
-  takes background-image: conic-gradient(in lab at left 10px top 50em, red, blue)
-  takes background-image: conic-gradient(at left 10px top 50em in lab, red, 50%, blue)
-  takes background-image: conic-gradient(in lab at left 10px top 50em, red, 50%, blue)
-  takes background-image: conic-gradient(at left 10px top 50em in lab, color(srgb 1 0 0), blue)
-  takes background-image: conic-gradient(in lab at left 10px top 50em, color(srgb 1 0 0), blue)
-  takes background-image: conic-gradient(at left 10px top 50em in oklab, red, blue)
-  takes background-image: conic-gradient(in oklab at left 10px top 50em, red, blue)
-  takes background-image: conic-gradient(at left 10px top 50em in oklab, red, 50%, blue)
-  takes background-image: conic-gradient(in oklab at left 10px top 50em, red, 50%, blue)
-  takes background-image: conic-gradient(at left 10px top 50em in oklab, color(srgb 1 0 0), blue)
-  takes background-image: conic-gradient(in oklab at left 10px top 50em, color(srgb 1 0 0), blue)
-  takes background-image: conic-gradient(at left 10px top 50em in srgb, red, blue)
-  takes background-image: conic-gradient(in srgb at left 10px top 50em, red, blue)
-  takes background-image: conic-gradient(at left 10px top 50em in srgb, red, 50%, blue)
-  takes background-image: conic-gradient(in srgb at left 10px top 50em, red, 50%, blue)
-  takes background-image: conic-gradient(at left 10px top 50em in srgb, color(srgb 1 0 0), blue)
-  takes background-image: conic-gradient(in srgb at left 10px top 50em, color(srgb 1 0 0), blue)
-  takes background-image: conic-gradient(at left 10px top 50em in srgb-linear, red, blue)
-  takes background-image: conic-gradient(in srgb-linear at left 10px top 50em, red, blue)
-  takes background-image: conic-gradient(at left 10px top 50em in srgb-linear, red, 50%, blue)
-  takes background-image: conic-gradient(in srgb-linear at left 10px top 50em, red, 50%, blue)
-  takes background-image: conic-gradient(at left 10px top 50em in srgb-linear, color(srgb 1 0 0), blue)
-  takes background-image: conic-gradient(in srgb-linear at left 10px top 50em, color(srgb 1 0 0), blue)
-  takes background-image: conic-gradient(at left 10px top 50em in xyz, red, blue)
-  takes background-image: conic-gradient(in xyz at left 10px top 50em, red, blue)
-  takes background-image: conic-gradient(at left 10px top 50em in xyz, red, 50%, blue)
-  takes background-image: conic-gradient(in xyz at left 10px top 50em, red, 50%, blue)
-  takes background-image: conic-gradient(at left 10px top 50em in xyz, color(srgb 1 0 0), blue)
-  takes background-image: conic-gradient(in xyz at left 10px top 50em, color(srgb 1 0 0), blue)
-  takes background-image: conic-gradient(at left 10px top 50em in xyz-d50, red, blue)
-  takes background-image: conic-gradient(in xyz-d50 at left 10px top 50em, red, blue)
-  takes background-image: conic-gradient(at left 10px top 50em in xyz-d50, red, 50%, blue)
-  takes background-image: conic-gradient(in xyz-d50 at left 10px top 50em, red, 50%, blue)
-  takes background-image: conic-gradient(at left 10px top 50em in xyz-d50, color(srgb 1 0 0), blue)
-  takes background-image: conic-gradient(in xyz-d50 at left 10px top 50em, color(srgb 1 0 0), blue)
-  takes background-image: conic-gradient(at left 10px top 50em in xyz-d65, red, blue)
-  takes background-image: conic-gradient(in xyz-d65 at left 10px top 50em, red, blue)
-  takes background-image: conic-gradient(at left 10px top 50em in xyz-d65, red, 50%, blue)
-  takes background-image: conic-gradient(in xyz-d65 at left 10px top 50em, red, 50%, blue)
-  takes background-image: conic-gradient(at left 10px top 50em in xyz-d65, color(srgb 1 0 0), blue)
-  takes background-image: conic-gradient(in xyz-d65 at left 10px top 50em, color(srgb 1 0 0), blue)
-  takes background-image: conic-gradient(at left 10px top 50em in hsl, red, blue)
-  takes background-image: conic-gradient(in hsl at left 10px top 50em, red, blue)
-  takes background-image: conic-gradient(at left 10px top 50em in hsl, red, 50%, blue)
-  takes background-image: conic-gradient(in hsl at left 10px top 50em, red, 50%, blue)
-  takes background-image: conic-gradient(at left 10px top 50em in hsl, color(srgb 1 0 0), blue)
-  takes background-image: conic-gradient(in hsl at left 10px top 50em, color(srgb 1 0 0), blue)
-  takes background-image: conic-gradient(at left 10px top 50em in hsl shorter hue, red, blue)
-  takes background-image: conic-gradient(in hsl shorter hue at left 10px top 50em, red, blue)
-  takes background-image: conic-gradient(at left 10px top 50em in hsl shorter hue, red, 50%, blue)
-  takes background-image: conic-gradient(in hsl shorter hue at left 10px top 50em, red, 50%, blue)
-  takes background-image: conic-gradient(at left 10px top 50em in hsl shorter hue, color(srgb 1 0 0), blue)
-  takes background-image: conic-gradient(in hsl shorter hue at left 10px top 50em, color(srgb 1 0 0), blue)
-  takes background-image: conic-gradient(at left 10px top 50em in hsl longer hue, red, blue)
-  takes background-image: conic-gradient(in hsl longer hue at left 10px top 50em, red, blue)
-  takes background-image: conic-gradient(at left 10px top 50em in hsl longer hue, red, 50%, blue)
-  takes background-image: conic-gradient(in hsl longer hue at left 10px top 50em, red, 50%, blue)
-  takes background-image: conic-gradient(at left 10px top 50em in hsl longer hue, color(srgb 1 0 0), blue)
-  takes background-image: conic-gradient(in hsl longer hue at left 10px top 50em, color(srgb 1 0 0), blue)
-  takes background-image: conic-gradient(at left 10px top 50em in hsl increasing hue, red, blue)
-  takes background-image: conic-gradient(in hsl increasing hue at left 10px top 50em, red, blue)
-  takes background-image: conic-gradient(at left 10px top 50em in hsl increasing hue, red, 50%, blue)
-  takes background-image: conic-gradient(in hsl increasing hue at left 10px top 50em, red, 50%, blue)
-  takes background-image: conic-gradient(at left 10px top 50em in hsl increasing hue, color(srgb 1 0 0), blue)
-  takes background-image: conic-gradient(in hsl increasing hue at left 10px top 50em, color(srgb 1 0 0), blue)
-  takes background-image: conic-gradient(at left 10px top 50em in hsl decreasing hue, red, blue)
-  takes background-image: conic-gradient(in hsl decreasing hue at left 10px top 50em, red, blue)
-  takes background-image: conic-gradient(at left 10px top 50em in hsl decreasing hue, red, 50%, blue)
-  takes background-image: conic-gradient(in hsl decreasing hue at left 10px top 50em, red, 50%, blue)
-  takes background-image: conic-gradient(at left 10px top 50em in hsl decreasing hue, color(srgb 1 0 0), blue)
-  takes background-image: conic-gradient(in hsl decreasing hue at left 10px top 50em, color(srgb 1 0 0), blue)
-  takes background-image: conic-gradient(at left 10px top 50em in hwb, red, blue)
-  takes background-image: conic-gradient(in hwb at left 10px top 50em, red, blue)
-  takes background-image: conic-gradient(at left 10px top 50em in hwb, red, 50%, blue)
-  takes background-image: conic-gradient(in hwb at left 10px top 50em, red, 50%, blue)
-  takes background-image: conic-gradient(at left 10px top 50em in hwb, color(srgb 1 0 0), blue)
-  takes background-image: conic-gradient(in hwb at left 10px top 50em, color(srgb 1 0 0), blue)
-  takes background-image: conic-gradient(at left 10px top 50em in hwb shorter hue, red, blue)
-  takes background-image: conic-gradient(in hwb shorter hue at left 10px top 50em, red, blue)
-  takes background-image: conic-gradient(at left 10px top 50em in hwb shorter hue, red, 50%, blue)
-  takes background-image: conic-gradient(in hwb shorter hue at left 10px top 50em, red, 50%, blue)
-  takes background-image: conic-gradient(at left 10px top 50em in hwb shorter hue, color(srgb 1 0 0), blue)
-  takes background-image: conic-gradient(in hwb shorter hue at left 10px top 50em, color(srgb 1 0 0), blue)
-  takes background-image: conic-gradient(at left 10px top 50em in hwb longer hue, red, blue)
-  takes background-image: conic-gradient(in hwb longer hue at left 10px top 50em, red, blue)
-  takes background-image: conic-gradient(at left 10px top 50em in hwb longer hue, red, 50%, blue)
-  takes background-image: conic-gradient(in hwb longer hue at left 10px top 50em, red, 50%, blue)
-  takes background-image: conic-gradient(at left 10px top 50em in hwb longer hue, color(srgb 1 0 0), blue)
-  takes background-image: conic-gradient(in hwb longer hue at left 10px top 50em, color(srgb 1 0 0), blue)
-  takes background-image: conic-gradient(at left 10px top 50em in hwb increasing hue, red, blue)
-  takes background-image: conic-gradient(in hwb increasing hue at left 10px top 50em, red, blue)
-  takes background-image: conic-gradient(at left 10px top 50em in hwb increasing hue, red, 50%, blue)
-  takes background-image: conic-gradient(in hwb increasing hue at left 10px top 50em, red, 50%, blue)
-  takes background-image: conic-gradient(at left 10px top 50em in hwb increasing hue, color(srgb 1 0 0), blue)
-  takes background-image: conic-gradient(in hwb increasing hue at left 10px top 50em, color(srgb 1 0 0), blue)
-  takes background-image: conic-gradient(at left 10px top 50em in hwb decreasing hue, red, blue)
-  takes background-image: conic-gradient(in hwb decreasing hue at left 10px top 50em, red, blue)
-  takes background-image: conic-gradient(at left 10px top 50em in hwb decreasing hue, red, 50%, blue)
-  takes background-image: conic-gradient(in hwb decreasing hue at left 10px top 50em, red, 50%, blue)
-  takes background-image: conic-gradient(at left 10px top 50em in hwb decreasing hue, color(srgb 1 0 0), blue)
-  takes background-image: conic-gradient(in hwb decreasing hue at left 10px top 50em, color(srgb 1 0 0), blue)
-  takes background-image: conic-gradient(at left 10px top 50em in lch, red, blue)
-  takes background-image: conic-gradient(in lch at left 10px top 50em, red, blue)
-  takes background-image: conic-gradient(at left 10px top 50em in lch, red, 50%, blue)
-  takes background-image: conic-gradient(in lch at left 10px top 50em, red, 50%, blue)
-  takes background-image: conic-gradient(at left 10px top 50em in lch, color(srgb 1 0 0), blue)
-  takes background-image: conic-gradient(in lch at left 10px top 50em, color(srgb 1 0 0), blue)
-  takes background-image: conic-gradient(at left 10px top 50em in lch shorter hue, red, blue)
-  takes background-image: conic-gradient(in lch shorter hue at left 10px top 50em, red, blue)
-  takes background-image: conic-gradient(at left 10px top 50em in lch shorter hue, red, 50%, blue)
-  takes background-image: conic-gradient(in lch shorter hue at left 10px top 50em, red, 50%, blue)
-  takes background-image: conic-gradient(at left 10px top 50em in lch shorter hue, color(srgb 1 0 0), blue)
-  takes background-image: conic-gradient(in lch shorter hue at left 10px top 50em, color(srgb 1 0 0), blue)
-  takes background-image: conic-gradient(at left 10px top 50em in lch longer hue, red, blue)
-  takes background-image: conic-gradient(in lch longer hue at left 10px top 50em, red, blue)
-  takes background-image: conic-gradient(at left 10px top 50em in lch longer hue, red, 50%, blue)
-  takes background-image: conic-gradient(in lch longer hue at left 10px top 50em, red, 50%, blue)
-  takes background-image: conic-gradient(at left 10px top 50em in lch longer hue, color(srgb 1 0 0), blue)
-  takes background-image: conic-gradient(in lch longer hue at left 10px top 50em, color(srgb 1 0 0), blue)
-  takes background-image: conic-gradient(at left 10px top 50em in lch increasing hue, red, blue)
-  takes background-image: conic-gradient(in lch increasing hue at left 10px top 50em, red, blue)
-  takes background-image: conic-gradient(at left 10px top 50em in lch increasing hue, red, 50%, blue)
-  takes background-image: conic-gradient(in lch increasing hue at left 10px top 50em, red, 50%, blue)
-  takes background-image: conic-gradient(at left 10px top 50em in lch increasing hue, color(srgb 1 0 0), blue)
-  takes background-image: conic-gradient(in lch increasing hue at left 10px top 50em, color(srgb 1 0 0), blue)
-  takes background-image: conic-gradient(at left 10px top 50em in lch decreasing hue, red, blue)
-  takes background-image: conic-gradient(in lch decreasing hue at left 10px top 50em, red, blue)
-  takes background-image: conic-gradient(at left 10px top 50em in lch decreasing hue, red, 50%, blue)
-  takes background-image: conic-gradient(in lch decreasing hue at left 10px top 50em, red, 50%, blue)
-  takes background-image: conic-gradient(at left 10px top 50em in lch decreasing hue, color(srgb 1 0 0), blue)
-  takes background-image: conic-gradient(in lch decreasing hue at left 10px top 50em, color(srgb 1 0 0), blue)
-  takes background-image: conic-gradient(at left 10px top 50em in oklch, red, blue)
-  takes background-image: conic-gradient(in oklch at left 10px top 50em, red, blue)
-  takes background-image: conic-gradient(at left 10px top 50em in oklch, red, 50%, blue)
-  takes background-image: conic-gradient(in oklch at left 10px top 50em, red, 50%, blue)
-  takes background-image: conic-gradient(at left 10px top 50em in oklch, color(srgb 1 0 0), blue)
-  takes background-image: conic-gradient(in oklch at left 10px top 50em, color(srgb 1 0 0), blue)
-  takes background-image: conic-gradient(at left 10px top 50em in oklch shorter hue, red, blue)
-  takes background-image: conic-gradient(in oklch shorter hue at left 10px top 50em, red, blue)
-  takes background-image: conic-gradient(at left 10px top 50em in oklch shorter hue, red, 50%, blue)
-  takes background-image: conic-gradient(in oklch shorter hue at left 10px top 50em, red, 50%, blue)
-  takes background-image: conic-gradient(at left 10px top 50em in oklch shorter hue, color(srgb 1 0 0), blue)
-  takes background-image: conic-gradient(in oklch shorter hue at left 10px top 50em, color(srgb 1 0 0), blue)
-  takes background-image: conic-gradient(at left 10px top 50em in oklch longer hue, red, blue)
-  takes background-image: conic-gradient(in oklch longer hue at left 10px top 50em, red, blue)
-  takes background-image: conic-gradient(at left 10px top 50em in oklch longer hue, red, 50%, blue)
-  takes background-image: conic-gradient(in oklch longer hue at left 10px top 50em, red, 50%, blue)
-  takes background-image: conic-gradient(at left 10px top 50em in oklch longer hue, color(srgb 1 0 0), blue)
-  takes background-image: conic-gradient(in oklch longer hue at left 10px top 50em, color(srgb 1 0 0), blue)
-  takes background-image: conic-gradient(at left 10px top 50em in oklch increasing hue, red, blue)
-  takes background-image: conic-gradient(in oklch increasing hue at left 10px top 50em, red, blue)
-  takes background-image: conic-gradient(at left 10px top 50em in oklch increasing hue, red, 50%, blue)
-  takes background-image: conic-gradient(in oklch increasing hue at left 10px top 50em, red, 50%, blue)
-  takes background-image: conic-gradient(at left 10px top 50em in oklch increasing hue, color(srgb 1 0 0), blue)
-  takes background-image: conic-gradient(in oklch increasing hue at left 10px top 50em, color(srgb 1 0 0), blue)
-  takes background-image: conic-gradient(at left 10px top 50em in oklch decreasing hue, red, blue)
-  takes background-image: conic-gradient(in oklch decreasing hue at left 10px top 50em, red, blue)
-  takes background-image: conic-gradient(at left 10px top 50em in oklch decreasing hue, red, 50%, blue)
-  takes background-image: conic-gradient(in oklch decreasing hue at left 10px top 50em, red, 50%, blue)
-  takes background-image: conic-gradient(at left 10px top 50em in oklch decreasing hue, color(srgb 1 0 0), blue)
-  takes background-image: conic-gradient(in oklch decreasing hue at left 10px top 50em, color(srgb 1 0 0), blue)
 css/css-images/parsing/image-function-valid.html
   takes background-image: image(currentcolor)
+css/css-inline/inheritance.html
+  baseline-shift isn't inherited
 css/css-inline/initial-letter/initial-letter-valid.html
   takes initial-letter: 1.23 calc(45.6)
   takes initial-letter: drop 1.23
   takes initial-letter: raise 1.23
-css/css-inline/parsing/alignment-baseline-invalid.html
-  refuses alignment-baseline: top
-  refuses alignment-baseline: center
-  refuses alignment-baseline: bottom
 css/css-inline/parsing/alignment-baseline-valid.html
   takes alignment-baseline: hanging
 css/css-inline/parsing/baseline-shift-valid.html
   takes baseline-shift: calc(2em + 3ex)
-css/css-inline/parsing/line-height-valid.html
-  takes line-height: calc(200% + 10px)
-css/css-inline/parsing/vertical-align-valid.html
-  takes vertical-align: calc(20% - 10px)
-css/css-link-params/link-parameters-invalid.html
-  refuses link-parameters: param(--a: red) param(--b: blue)
-  refuses link-parameters: param(-a)
-  refuses link-parameters: param(-a: )
-  refuses link-parameters: param(-a: blue)
-  refuses link-parameters: para(--a)
-  refuses link-parameters: param(--a red)
-  refuses link-parameters: param(--a)
-  refuses link-parameters: param(--a), param(--b)
-  refuses link-parameters: param(--a, red)
-  refuses link-parameters: param(--)
-css/css-link-params/link-parameters-typed.html
-  refuses link-parameters: param(--a <notatype>: orange)
-  refuses link-parameters: param(--a <color> <length>: orange)
-  refuses link-parameters: param(<color>: orange)
 css/css-link-params/url-modifier-param-typed.html
   refuses background-image: url("icon.svg" param(--c <notatype>: green))
-css/css-lists/parsing/content-invalid.html
-  refuses content: counter(foo, unset)
-  refuses content: counters(foo, "", unset)
-  refuses content: counter(foo, initial)
-  refuses content: counters(foo, "", initial)
-  refuses content: counter(foo, inherit)
-  refuses content: counters(foo, "", inherit)
-  refuses content: "z" counter(foo, unset)
-  refuses content: "z" counters(foo, "", unset)
-  refuses content: "z" counter(foo, initial)
-  refuses content: "z" counters(foo, "", initial)
-  refuses content: "z" counter(foo, inherit)
-  refuses content: "z" counters(foo, "", inherit)
-  refuses content: counter(foo, unset) "z"
-  refuses content: counters(foo, "", unset) "z"
-  refuses content: counter(foo, initial) "z"
-  refuses content: counters(foo, "", initial) "z"
-  refuses content: counter(foo, inherit) "z"
-  refuses content: counters(foo, "", inherit) "z"
 css/css-lists/parsing/counter-increment-valid.html
   takes counter-increment: section calc(-2.5)
-  takes counter-increment: section calc(10 + (5 * sign(2cqw - 10px)))
   takes counter-increment: a\ 8 9
 css/css-lists/parsing/counter-reset-valid.html
   takes counter-reset: section calc(-2.5)
-  takes counter-reset: section calc(10 + (5 * sign(2cqw - 10px)))
   takes counter-reset: a\ 8 9
 css/css-lists/parsing/counter-set-valid.html
   takes counter-set: section calc(-2.5)
-  takes counter-set: section calc(10 + (5 * sign(2cqw - 10px)))
   takes counter-set: a\ 8 9
+css/css-logical/inheritance.html
+  block-size isn't inherited
+  border-block-end-width isn't inherited
+  border-block-start-width isn't inherited
+  border-inline-end-width isn't inherited
+  border-inline-start-width isn't inherited
+  inline-size isn't inherited
 css/css-logical/parsing/border-block-valid.html
   takes border-block-end: calc(10px - 0.5em) dotted red
 css/css-logical/parsing/border-block-width-invalid.html
@@ -9250,183 +7110,92 @@ css/css-masking/parsing/clip-invalid.html
   refuses clip: rect(10px 20px, 30px 40px)
 css/css-masking/parsing/clip-path-invalid.html
   refuses clip-path: path(nonzero, 'M0 0, L100 0, L0 100, L 0 0');
-css/css-masking/parsing/clip-path-shape-parsing.html
-  takes clip-path: shape(from 1ch 50px, line to 10rem 10vh)
-  takes clip-path: shape(from 10px 10px, hline by 10px, vline to 5rem)
-  takes clip-path: shape(from 10px 10px, vline by 5%, hline to 1vw)
-  takes clip-path: shape(from 10px 10px, curve to 50px 20px with 10rem 1%)
-  takes clip-path: shape(from 10px 10px, curve to 50px 20px with 10rem 1px / 20vh 1ch)
-  takes clip-path: shape(from 10px 10px, curve by 50px 20px with 10rem 1px / 20vh 1ch)
-  takes clip-path: shape(from 10px 10px, smooth to 50px 20px with 10rem 1%)
-  takes clip-path: shape(from 10% 1rem, arc to 50px 1pt of 20% cw large rotate 25deg)
 css/css-masking/parsing/clip-path-valid.html
   takes clip-path: url(https://example.com/)
   takes clip-path: url("https://example.com/")
 css/css-masking/parsing/mask-repeat-invalid.html
   refuses mask-repeat: repeat; round
-css/css-mixins/functions/dashed-function-named-arg.tentative.html
-  refuses top: --func(--myident:)
-  refuses top: --func( --myident:)
-  refuses top: --func(--myident :)
-  refuses top: --func(--myident: )
-  refuses top: --func( --myident : )
-  refuses top: --func(10px, --myident : )
 css/css-mixins/functions/dashed-function-parsing.html
-  refuses top: --func(!)
-  refuses top: --func( !)
-  refuses top: --func( ! )
-  refuses top: --func(! )
-  refuses top: --func(;)
   refuses top: --func(url(\ ))
-  refuses top: --func(red !important)
-  refuses top: --func({red !important})
-  refuses top: --func({red} !important)
-  refuses top: --func(asdf,)
-  refuses top: --func(,)
-  refuses top: --func(, )
-  refuses top: --func( ,)
-  refuses top: --func( , )
-  refuses top: --func(a,,b)
-  refuses top: --func(a, ,b)
-  refuses top: --func(123 {})
-  refuses top: --func(1{})
-  refuses top: --func({}1)
-  refuses top: --func( {}1)
-  refuses top: --func({}1 )
-  refuses top: --func({} 1)
-  refuses top: --func(1, 2{})
-  refuses top: --func(1,2{})
-  refuses top: --func(1,2{} )
-  refuses top: --func(1, {}2)
-  refuses top: --func({})
-  refuses top: --func(1, {})
-  refuses top: --func(1, { })
-css/css-multicol/parsing/columns-valid.html
-  takes columns: 10px 2 / 100px
-  takes columns: 2 10px / 100px
-  takes columns: 10px / 100px
-  takes columns: auto / 100px
-  takes columns: 10px 2 / auto
-  takes columns: 2 10px / auto
-  takes columns: 10px / auto
-  takes columns: 2 / auto
-  takes columns: auto / auto
+css/css-multicol/inheritance.html
+  column-rule-color isn't inherited
+  column-rule-width isn't inherited
+css/css-multicol/parsing/column-pseudo-valid.html
+  takes selector ::column::scroll-marker
+css/css-navigation/tentative/parsing/location-invalid-001.html
+  refuses rule @location --r1 --r2 { }
 css/css-overflow/parsing/max-lines-invalid.html
   refuses max-lines: none
 css/css-overflow/parsing/webkit-line-clamp-invalid.html
   refuses -webkit-line-clamp: 1 no-ellipsis
   refuses -webkit-line-clamp: 1 "~"
+css/css-page/parsing/page-rules-001.html
+  refuses rule @page , { }
+  refuses rule @page a, { }
+  refuses rule @page ,a { }
 css/css-paint-api/parsing/paint-function-valid.https.html
   takes background-image: paint(mypaint
   takes background-image: paint( mypaint
+css/css-position/inheritance.html
+  position isn't inherited
 css/css-position/overlay/overlay-valid.html
   takes overlay: auto
-css/css-position/parsing/inset-valid.html
-  takes inset-block-start: 1rem
-  takes inset-block-end: 1rem
-  takes inset-inline-start: 1rem
-  takes inset-inline-end: 1rem
-  takes inset-block: 1rem
-  takes inset-block: 1rem calc(0px)
-  takes inset-inline: 1rem
-  takes inset-inline: 1rem calc(0px)
 css/css-position/parsing/position-valid.html
   takes position: static
+css/css-pseudo/parsing/highlight-pseudos-search-text.tentative.html
+  takes selector ::search-text:current
+  takes selector .a::search-text:current
+  takes selector div ::search-text:current
+  takes selector ::search-text:not(:current)
+  takes selector .a::search-text:not(:current)
+  takes selector div ::search-text:not(:current)
+css/css-pseudo/parsing/tree-abiding-pseudo-elements.html
+  takes selector ::file-selector-button:hover
+  takes selector ::file-selector-button:focus
+  takes selector ::file-selector-button:active
+  takes selector ::file-selector-button:is(:hover)
+  takes selector ::before::marker
+  takes selector ::after::marker
 css/css-scrollbars/scrollbar-color-parsing.html
   takes scrollbar-color: currentcolor currentcolor
-css/css-shapes/parsing/shape-outside-invalid-position.html
-  refuses shape-outside: circle(at center left 1px)
-  refuses shape-outside: circle(at center top 2px)
-  refuses shape-outside: circle(at right 3% center)
-  refuses shape-outside: circle(at left 4px top)
-  refuses shape-outside: circle(at right 5px top)
-  refuses shape-outside: ellipse(at right top 5px)
-  refuses shape-outside: ellipse(at bottom 6% center)
-  refuses shape-outside: ellipse(at bottom 7% left)
-  refuses shape-outside: ellipse(at bottom right 8%)
-  refuses shape-outside: ellipse(at right 10px top)
-css/css-shapes/shape-functions/circle-function-invalid.html
-  refuses shape-outside: circle(123)
-  refuses shape-outside: circle(at)
-  refuses shape-outside: circle(4% 20%)
-  refuses shape-outside: circle(4% 20% at center)
-  refuses shape-outside: circle(4px 20px)
-  refuses shape-outside: circle(4px, 20px)
-  refuses shape-outside: circle(at 4px, 20px)
-  refuses shape-outside: circle(-10px at 20px 30px)
-  refuses shape-outside: circle(-10% at 20% 30%)
-  refuses shape-outside: circle(1% 2% at 0% 100%)
-css/css-shapes/shape-functions/ellipse-function-invalid.html
-  refuses shape-outside: ellipse(10px)
-  refuses shape-outside: ellipse(10px -20px)
-  refuses shape-outside: ellipse(20px, 40px at center)
-  refuses shape-outside: ellipse(farthest-side at)
-  refuses shape-outside: ellipse(1% 2% top right)
-  refuses shape-outside: ellipse(3% at 100% 0%)
-  refuses shape-outside: ellipse(closest-side)
-  refuses shape-outside: ellipse(farthest-side at 100% 0%)
-  refuses shape-outside: ellipse(10% -20% at 30% 40%)
-  refuses shape-outside: ellipse(-50px 60px at 70% 80%)
-css/css-shapes/shape-functions/inset-function-invalid.html
-  refuses shape-outside: inset(0px, 1px)
-  refuses shape-outside: inset(0px round 0px, 1px)
-  refuses shape-outside: inset()
-  refuses shape-outside: inset(123)
-  refuses shape-outside: inset(1% 2% 3% 4% 5%)
-  refuses shape-outside: inset(round 0)
-  refuses shape-outside: inset(0px round)
-  refuses shape-outside: inset(0px round 123)
-  refuses shape-outside: inset(0px round 1% 2% 3% 4% 5%)
-  refuses shape-outside: inset(0px round / 1px)
-  refuses shape-outside: inset(10px round -20px)
-  refuses shape-outside: inset(30% round -40%)
-css/css-shapes/shape-functions/path-function-invalid.html
-  refuses clip-path: path(evenodd, 'not-a-path')
-css/css-shapes/shape-functions/polygon-function-invalid.html
-  refuses shape-outside: polygon(100px)
-  refuses shape-outside: polygon(1%)
-  refuses shape-outside: polygon(evenodd, 1px, 2px, 3em 4em, 5pt 6%)
-css/css-shapes/shape-functions/polygon-function-round-invalid.html
-  refuses shape-outside: polygon(round, 1px 2px)
-  refuses shape-outside: polygon(round 1, 1px 2px)
-  refuses shape-outside: polygon(round -1px, 1px 2px)
-  refuses shape-outside: polygon(round 1%, 1px 2px)
-  refuses shape-outside: polygon(round 45deg, 1px 2px)
-  refuses shape-outside: polygon(round 1px 1px 2px)
-  refuses shape-outside: polygon(1px 2px, round 1px)
-  refuses shape-outside: polygon(round 1px round 2px, 1px 2px)
-  refuses shape-outside: polygon(round 1px nonzero, 1px 2px)
-css/css-shapes/shape-functions/shape-function-invalid.html
-  refuses clip-path: shape(from 20px 40px, arc by 20px 20px of 10% 20% rotate 12deg rotate 13deg)
-  refuses clip-path: shape(from 20px 40px, arc by 20px 20px of 10% 20% small large)
-  refuses clip-path: shape(from 20px 40px, arc by 20px 20px of 10% 20% cw ccw)
-css/css-shapes/shape-functions/shape-function-valid.html
-  takes clip-path: shape(from 20px 40px, move to 20px 30px, hline to x-start, vline to y-start)
-  takes clip-path: shape(from 20px 40px, move to 20px 30px, vline to y-start, vline to y-end)
-  takes clip-path: shape(from 20px 40px, curve to 20em 20pt with 10vw 30vh)
-  takes clip-path: shape(from 20px 40px, curve to top left with 10px 30px / 12px 32px)
-  takes clip-path: shape(from 20% 40%, curve to center with center right / bottom center)
-  takes clip-path: shape(from bottom right, curve to left with center right / bottom center)
-  takes clip-path: shape(from 20px 40px, curve to bottom left with 10px 30px from end)
-  takes clip-path: shape(from 20px 40px, curve to right center with 10px 30px from start / 12px 32px from end)
-  takes clip-path: shape(from 20px 40px, curve to right center with 10px 30px from start/12px 32px from end)
-  takes clip-path: shape(from 20px 40px, curve to right center with 10px 30px from end / 12px 32px from origin)
-  takes clip-path: shape(from 20px 40px, curve to right center with 10px 30px from origin / 12px 32px from start)
-  takes clip-path: shape(from 20px 40px, curve by 20px 20px with 10px 30px from origin)
-  takes clip-path: shape(from 20px 40px, curve by 20% 20em with 10px 30px from start / 12px 32px from end)
-  takes clip-path: shape(from 20px 40px, curve by 20% 20em with 10.3% 30px from origin / 12pt 5.4% from start)
-  takes clip-path: shape(from top left, smooth to top right)
-  takes clip-path: shape(from 20px 40px, smooth by 20pt 20px with 12px 32px from start)
-  takes clip-path: shape(from center 40px, smooth by 20% 20% with 12px 32px from end)
-  takes clip-path: shape(from center, smooth by 20px 20px with 12px 32px from origin)
-  takes clip-path: shape(from 20px 40px, arc to top right of 10%)
-css/css-shapes/shape-functions/xywh-function-invalid.html
-  refuses shape-outside: xywh(0px 1px -2% 3em)
-  refuses shape-outside: xywh(0px 1px 2% -3em)
-  refuses shape-outside: xywh(10px 20px)
-  refuses shape-outside: xywh(10px 20px 30px)
-  refuses shape-outside: xywh(10px 20px, 30px 25px)
-  refuses shape-outside: xywh(10px 20px 30px 25px round 0px -1px 2%)
+css/css-shadow/host-context-parsing.html
+  refuses selector :host-context()
+  refuses selector :host-context(.a, .b)
+  refuses selector :host-context(.a + .b)
+  refuses selector :host-context(.a + .b, #c > #d)
+css/css-shadow/part/pseudo-classes-after-part.html
+  refuses selector ::part(mypart):left
+  refuses selector ::part(mypart):right
+  refuses selector ::part(mypart):first
+  refuses selector ::part(mypart):host-context(:hover)
+css/css-shadow/part/pseudo-elements-after-part.html
+  takes selector ::part(mypart)::backdrop
+  takes selector ::part(mypart)::view-transition
+  takes selector ::part(mypart)::view-transition-group(*)
+  takes selector ::part(mypart)::view-transition-image-pair(*)
+  takes selector ::part(mypart)::view-transition-new(*)
+  takes selector ::part(mypart)::view-transition-old(*)
+css/css-shadow/slotted-parsing.html
+  takes selector ::slotted(*):is()
+  takes selector ::slotted(*):where()
+  takes selector ::slotted(*)::before
+  takes selector ::slotted(*)::after
+  takes selector ::slotted(*)::details-content
+  takes selector ::slotted(*)::file-selector-button
+  takes selector ::slotted(*)::placeholder
+  takes selector ::slotted(*)::marker
+  takes selector ::slotted(select)::picker(select)
+  takes selector ::slotted(*)::picker-icon
+  takes selector ::slotted(*)::scroll-marker-group
+  takes selector ::slotted(*)::scroll-marker
+  takes selector ::slotted(*)::scroll-button(up)
+css/css-sizing/inheritance-001.html
+  box-sizing isn't inherited
+  min-height isn't inherited
+  min-width isn't inherited
+css/css-sizing/inheritance-002.html
+  height isn't inherited
+  width isn't inherited
 css/css-sizing/parsing/size-valid.html
   takes size: initial
   takes size: inherit
@@ -9438,6 +7207,8 @@ css/css-sizing/parsing/size-valid.html
   takes size: 3in 10in
   takes size: auto
   takes size: 100px 100px
+css/css-sizing/stretch/parsing.html
+  expands flex: 1 0 stretch
 css/css-tables/parsing/border-spacing-valid.html
   takes border-spacing: calc(10px + 0.5em) calc(10px - 0.5em)
 css/css-text-decor/parsing/text-decoration-inset-valid.html
@@ -9447,33 +7218,17 @@ css/css-text-decor/parsing/text-decoration-inset-valid.html
   takes text-decoration-inset: 10px -20%
   takes text-decoration-inset: calc(10% - 1em) 0
   takes text-decoration-inset: calc(10% + 1ch) calc(-20%)
-css/css-text-decor/text-decoration-thickness-valid.html
-  takes text-decoration-thickness: calc(40em - 10px)
-  takes text-decoration-thickness: calc(-50em + 13px)
-  takes text-decoration-thickness: 10%
-  takes text-decoration-thickness: -27%
-  takes text-decoration-thickness: calc(40% - 20px)
-  takes text-decoration-thickness: calc(100% - 40em)
 css/css-text-decor/text-shadow/parsing/text-shadow-invalid.html
   refuses text-shadow: 10px 20px 30px 40px
 css/css-text-decor/text-shadow/parsing/text-shadow-valid.html
   takes text-shadow: calc(1em + 2px) calc(3em + 4px) calc(5em + 6px)
-css/css-text-decor/text-underline-offset-invalid.html
-  refuses text-underline-offset: from-font
-css/css-text-decor/text-underline-offset-valid.html
-  takes text-underline-offset: 5%
-  takes text-underline-offset: 89%
-  takes text-underline-offset: -30%
-  takes text-underline-offset: 187%
-  takes text-underline-offset: calc(45% - 0.3em)
-  takes text-underline-offset: calc(40em - 10px)
-  takes text-underline-offset: calc(-13em + 50px)
+css/css-text/inheritance.html
+  overflow-wrap is inherited
+  white-space-collapse is inherited
+  word-wrap is inherited
 css/css-text/parsing/letter-spacing-valid.html
   takes letter-spacing: calc(2ch - 30%)
   takes letter-spacing: calc(40% + 50px)
-css/css-text/parsing/text-spacing-invalid.html
-  refuses text-spacing: auto space-first
-  refuses text-spacing: space-first auto
 css/css-text/parsing/text-transform-valid.html
   takes text-transform: math-auto
 css/css-text/parsing/text-wrap-mode-valid.html
@@ -9487,10 +7242,12 @@ css/css-text/parsing/white-space-collapse-valid.html
 css/css-text/parsing/word-spacing-valid.html
   takes word-spacing: calc(2ch - 30%)
   takes word-spacing: calc(40% + 50px)
+css/css-transforms/inheritance.html
+  perspective-origin isn't inherited
+  transform-origin isn't inherited
 css/css-transforms/parsing/perspective-valid.html
   takes perspective: calc(-10px)
   takes perspective: calc(-10em)
-  takes perspective: calc(10px + (5px * sign(2cqw - 10px)))
 css/css-transforms/parsing/transform-origin-valid.html
   takes transform-origin: calc(2em + 3ex)
 css/css-transforms/parsing/webkit-perspective-valid.tentative.html
@@ -9501,57 +7258,15 @@ css/css-transforms/parsing/webkit-transform-valid.tentative.html
   takes -webkit-transform: revert-layer
   takes -webkit-transform: perspective(1000)
   takes -webkit-transform: perspective(25)
-css/css-transitions/parsing/transition-property-invalid.html
-  refuses transition-property: top, initial
-  refuses transition-property: initial, top
-  refuses transition-property: initial, initial
-  refuses transition-property: initial, inherit
-  refuses transition-property: initial, unset
-  refuses transition-property: initial, revert
-  refuses transition-property: initial, revert-layer
-  refuses transition-property: initial, default
-  refuses transition-property: top, inherit
-  refuses transition-property: inherit, top
-  refuses transition-property: inherit, initial
-  refuses transition-property: inherit, inherit
-  refuses transition-property: inherit, unset
-  refuses transition-property: inherit, revert
-  refuses transition-property: inherit, revert-layer
-  refuses transition-property: inherit, default
-  refuses transition-property: top, unset
-  refuses transition-property: unset, top
-  refuses transition-property: unset, initial
-  refuses transition-property: unset, inherit
-  refuses transition-property: unset, unset
-  refuses transition-property: unset, revert
-  refuses transition-property: unset, revert-layer
-  refuses transition-property: unset, default
-  refuses transition-property: top, revert
-  refuses transition-property: revert, top
-  refuses transition-property: revert, initial
-  refuses transition-property: revert, inherit
-  refuses transition-property: revert, unset
-  refuses transition-property: revert, revert
-  refuses transition-property: revert, revert-layer
-  refuses transition-property: revert, default
-  refuses transition-property: top, revert-layer
-  refuses transition-property: revert-layer, top
-  refuses transition-property: revert-layer, initial
-  refuses transition-property: revert-layer, inherit
-  refuses transition-property: revert-layer, unset
-  refuses transition-property: revert-layer, revert
-  refuses transition-property: revert-layer, revert-layer
-  refuses transition-property: revert-layer, default
-  refuses transition-property: top, default
-  refuses transition-property: default, top
-  refuses transition-property: default, initial
-  refuses transition-property: default, inherit
-  refuses transition-property: default, unset
-  refuses transition-property: default, revert
-  refuses transition-property: default, revert-layer
-  refuses transition-property: default, default
-css/css-transitions/parsing/transition-timing-function-valid.html
-  takes transition-timing-function: steps(sibling-index(), jump-none)
+css/css-transitions/inheritance.html
+  transition-delay isn't inherited
+  transition-duration isn't inherited
+  transition-property isn't inherited
+  transition-timing-function isn't inherited
+css/css-transitions/parsing/transition-shorthand.html
+  expands transition: 1s -3s cubic-bezier(0, -2, 1, 3) top
+  expands transition: 1s -3s, cubic-bezier(0, -2, 1, 3) top
+  expands transition: cubic-bezier(0, -2, 1, 3) top, 1s -3s
 css/css-ui/parsing/caret-color-valid.html
   takes caret-color: revert-layer
 css/css-ui/parsing/cursor-invalid.html
@@ -9565,58 +7280,19 @@ css/css-ui/parsing/cursor-valid.html
 css/css-ui/parsing/outline-offset-invalid.html
   refuses outline-offset: 1%
   refuses outline-offset: 2px 3px
-css/css-ui/parsing/outline-offset-valid.html
-  takes outline-offset: calc(3rem + 4vw)
 css/css-ui/parsing/outline-width-invalid.html
   refuses outline-width: 1%
 css/css-values/calc-size/calc-size-parsing.html
   refuses max-height: calc-size(auto, size)
   refuses max-width: calc-size(auto, size)
   takes width: calc-size(any, 25em)
-  takes width: calc-size(any, 40%)
-  takes width: calc-size(any, 50px + 30%)
-  takes width: calc-size(calc-size(any, 30px), size)
   takes width: calc-size(10px, sign(size) * size)
   takes width: calc-size(30px, 25em)
   takes width: calc-size(calc-size(any, 30px), 25em)
   takes width: calc-size(calc-size(2in, 30px), 25em)
   takes width: calc-size(calc-size(min-content, 30px), 25em)
-  takes width: calc-size(calc-size(min-content, size), size)
-  takes flex-basis: calc-size(any, 50px)
   takes flex-basis: calc-size(content, size)
   refuses width: calc-size(0, 0px)
-css/css-values/clamp-length-serialize.html
-  takes margin-top: clamp(1px, 1em, 1vh)
-  takes margin-top: calc(clamp(1px, 1em, 1vh))
-  takes margin-top: clamp(-18px, 3vw, -3vw)
-  takes margin-top: calc(clamp(-18px, 3vw, -3vw))
-  takes margin-top: calc(0px + clamp(1px, 1em, 1vh))
-  takes margin-top: calc(calc(0px + clamp(1px, 1em, 1vh)))
-  takes margin-top: calc(0px - clamp(1px, 1em, 1vh))
-  takes margin-top: calc(calc(0px - clamp(1px, 1em, 1vh)))
-  takes margin-top: clamp(none, 33px, 30px)
-  takes margin-top: calc(clamp(none, 33px, 30px))
-  takes margin-top: clamp(33px, 30px, none)
-  takes margin-top: calc(clamp(33px, 30px, none))
-  takes margin-top: clamp(none, 30px, none)
-  takes margin-top: calc(clamp(none, 30px, none))
-css/css-values/clamp-partial-serialize.tentative.html
-  takes margin-top: clamp(none, 2px, 3em)
-  takes margin-top: calc(clamp(none, 2px, 3em))
-  takes margin-top: clamp(1em, 2px, none)
-  takes margin-top: calc(clamp(1em, 2px, none))
-  takes margin-top: clamp(1px, 2px, clamp(none, 4px, 5em))
-  takes margin-top: calc(clamp(1px, 2px, clamp(none, 4px, 5em)))
-  takes margin-top: clamp(1px, 2px, clamp(3em, 4px, none))
-  takes margin-top: calc(clamp(1px, 2px, clamp(3em, 4px, none)))
-  takes margin-top: clamp(clamp(none, 2em, 3px), 4px, clamp(none, 6px, 7em))
-  takes margin-top: calc(clamp(clamp(none, 2em, 3px), 4px, clamp(none, 6px, 7em)))
-  takes margin-top: clamp(clamp(1em, 2px, none), 4px, clamp(none, 6px, 7em))
-  takes margin-top: calc(clamp(clamp(1em, 2px, none), 4px, clamp(none, 6px, 7em)))
-  takes margin-top: clamp(clamp(none, 2em, 3px), 4px, clamp(5em, 6px, none))
-  takes margin-top: calc(clamp(clamp(none, 2em, 3px), 4px, clamp(5em, 6px, none)))
-  takes margin-top: clamp(clamp(none, 2em, none), 4px, clamp(none, 6em, none))
-  takes margin-top: calc(clamp(clamp(none, 2em, none), 4px, clamp(none, 6em, none)))
 css/css-values/minmax-angle-invalid.html
   refuses transform: rotate(min(0))
   refuses transform: rotate(max(0))
@@ -9714,195 +7390,34 @@ css/css-values/random-serialize.tentative.html
   takes width: random(--foo ua-x element-scoped, 10px, 20%)
 css/css-values/signs-abs-invalid.html
   refuses tab-size: calc(1px * sign(10%))
-css/css-values/tree-counting/calc-sibling-function-parsing.html
-  takes left: calc(1px * sibling-index())
-  takes left: calc(1px * sibling-index( ))
-  takes left: calc(1em * sibling-index())
-  takes left: calc(1rem * sibling-count())
-  takes left: calc(1vh * sibling-index())
-  takes left: calc(1ch * sibling-count())
-  takes left: calc(1% * sibling-index())
-  takes left: calc(5% * sibling-count())
-  takes rotate: calc(10deg * sibling-index())
-  takes rotate: calc(sibling-index() * 2rad * pi)
-  takes rotate: calc(1turn * sibling-count())
-  takes rotate: calc(sibling-count() * 1rad * pi)
-  takes z-index: sibling-index()
-  takes z-index: sibling-count()
-  takes z-index: calc(2 * sibling-index())
-  takes z-index: calc(sibling-index())
-  takes z-index: calc(sibling-count())
-  takes opacity: calc(0.1 * sibling-index())
-  takes opacity: calc(0.5 * sibling-count())
-  takes scale: calc(2 * sibling-index())
-  takes scale: calc(0.5 * sibling-count())
-  takes animation-duration: calc(1s * sibling-index())
-  takes animation-duration: calc(1s * sibling-count( ))
-  takes animation-duration: calc(100ms * sibling-count())
-  takes animation-duration: calc(0.5s * sibling-index())
-  takes animation-duration: calc(250ms * sibling-index())
-  takes color: color(srgb calc(0.1 * sibling-index()) 0.5 0.5)
-  takes color: color(srgb 0 calc(0.1 * sibling-count()) 0.5)
-  takes color: color(srgb 0 0 calc(0.1 * sibling-index()))
-  takes color: color(srgb 0.5 0.5 0.5 / calc(0.1 * sibling-count()))
-  takes color: oklch(calc(0.1 * sibling-index()) 0.2 180)
-  takes color: oklch(0.5 calc(0.05 * sibling-count()) 180)
-  takes color: oklch(0.5 0.2 calc(30deg * sibling-index()))
-  takes color: oklch(0.5 0.2 180 / calc(0.1 * sibling-index()))
-css/css-values/viewport-units-parsing.html
-  takes width: 1vw
-  takes width: 1vh
-  takes width: 1vi
-  takes width: 1vb
-  takes width: 1vmin
-  takes width: 1vmax
-  takes width: 1svw
-  takes width: 1svh
-  takes width: 1svi
-  takes width: 1svb
-  takes width: 1svmin
-  takes width: 1svmax
-  takes width: 1lvw
-  takes width: 1lvh
-  takes width: 1lvi
-  takes width: 1lvb
-  takes width: 1lvmin
-  takes width: 1lvmax
-  takes width: 1dvw
-  takes width: 1dvh
-  takes width: 1dvi
-  takes width: 1dvb
-  takes width: 1dvmin
-  takes width: 1dvmax
-css/css-will-change/parsing/will-change-invalid.html
-  refuses will-change: transform, initial
-  refuses will-change: initial, transform
-  refuses will-change: initial, initial
-  refuses will-change: initial, inherit
-  refuses will-change: initial, unset
-  refuses will-change: initial, revert
-  refuses will-change: initial, revert-layer
-  refuses will-change: initial, revert-rule
-  refuses will-change: initial, default
-  refuses will-change: transform, inherit
-  refuses will-change: inherit, transform
-  refuses will-change: inherit, initial
-  refuses will-change: inherit, inherit
-  refuses will-change: inherit, unset
-  refuses will-change: inherit, revert
-  refuses will-change: inherit, revert-layer
-  refuses will-change: inherit, revert-rule
-  refuses will-change: inherit, default
-  refuses will-change: transform, unset
-  refuses will-change: unset, transform
-  refuses will-change: unset, initial
-  refuses will-change: unset, inherit
-  refuses will-change: unset, unset
-  refuses will-change: unset, revert
-  refuses will-change: unset, revert-layer
-  refuses will-change: unset, revert-rule
-  refuses will-change: unset, default
-  refuses will-change: transform, revert
-  refuses will-change: revert, transform
-  refuses will-change: revert, initial
-  refuses will-change: revert, inherit
-  refuses will-change: revert, unset
-  refuses will-change: revert, revert
-  refuses will-change: revert, revert-layer
-  refuses will-change: revert, revert-rule
-  refuses will-change: revert, default
-  refuses will-change: transform, revert-layer
-  refuses will-change: revert-layer, transform
-  refuses will-change: revert-layer, initial
-  refuses will-change: revert-layer, inherit
-  refuses will-change: revert-layer, unset
-  refuses will-change: revert-layer, revert
-  refuses will-change: revert-layer, revert-layer
-  refuses will-change: revert-layer, revert-rule
-  refuses will-change: revert-layer, default
-  refuses will-change: transform, revert-rule
-  refuses will-change: revert-rule, transform
-  refuses will-change: revert-rule, initial
-  refuses will-change: revert-rule, inherit
-  refuses will-change: revert-rule, unset
-  refuses will-change: revert-rule, revert
-  refuses will-change: revert-rule, revert-layer
-  refuses will-change: revert-rule, revert-rule
-  refuses will-change: revert-rule, default
-  refuses will-change: transform, default
-  refuses will-change: default, transform
-  refuses will-change: default, initial
-  refuses will-change: default, inherit
-  refuses will-change: default, unset
-  refuses will-change: default, revert
-  refuses will-change: default, revert-layer
-  refuses will-change: default, revert-rule
-  refuses will-change: default, default
-css/filter-effects/parsing/backdrop-filter-parsing-valid.html
-  takes backdrop-filter: drop-shadow(1px 2px)
-  takes backdrop-filter: drop-shadow(1px 2px 3px)
-  takes backdrop-filter: drop-shadow(0 0 0)
-  takes backdrop-filter: drop-shadow(rgb(4, 5, 6) 1px 2px)
-  takes backdrop-filter: drop-shadow(1px 2px rgb(4, 5, 6))
-  takes backdrop-filter: drop-shadow(rgba(4, 5, 6, 0.75) 1px 2px 3px)
-  takes backdrop-filter: drop-shadow(red 1px 2px 3px)
-  takes backdrop-filter: drop-shadow(1px 2px 3px red)
-  takes backdrop-filter: drop-shadow(#abc 0 0 0)
-  takes backdrop-filter: url("picture.svg#f")
-  takes backdrop-filter: url("https://www.example.com/picture.svg#f")
-  takes backdrop-filter: url(#a)
-  takes backdrop-filter: url('#a')
-  takes backdrop-filter: url('#a') url('#b')
+css/css-writing-modes/inheritance.html
+  direction is inherited
 css/filter-effects/parsing/filter-parsing-invalid.html
   refuses filter: drop-shadow(1px 2px 3px 4px)
   refuses filter: drop-shadow(red 1px 2px 3px 4px)
 css/filter-effects/parsing/filter-parsing-valid.html
-  takes filter: blur(calc(100px + (50px * sign(2cqw - 10px))))
   takes filter: brightness(calc(-10))
   takes filter: brightness(calc(-10%))
-  takes filter: brightness(calc(10 + (5 * sign(2cqw - 10px))))
-  takes filter: brightness(calc(100% + (50% * sign(2cqw - 10px))))
   takes filter: contrast(calc(-10))
   takes filter: contrast(calc(-10%))
-  takes filter: contrast(calc(10 + (5 * sign(2cqw - 10px))))
-  takes filter: contrast(calc(100% + (50% * sign(2cqw - 10px))))
-  takes filter: drop-shadow(rgb(4, 5, 6) calc(10px + (5px * sign(2cqw - 10px))) 2px 0px)
   takes filter: grayscale(calc(101% * sign(1em - 1px)))
   takes filter: grayscale(calc(-10))
   takes filter: grayscale(calc(-10%))
-  takes filter: grayscale(calc(10 + (5 * sign(2cqw - 10px))))
-  takes filter: grayscale(calc(100% + (50% * sign(2cqw - 10px))))
-  takes filter: hue-rotate(calc(90deg + (45deg * sign(2cqw - 10px))))
   takes filter: invert(calc(-10))
   takes filter: invert(calc(-10%))
-  takes filter: invert(calc(10 + (5 * sign(2cqw - 10px))))
-  takes filter: invert(calc(100% + (50% * sign(2cqw - 10px))))
   takes filter: opacity(calc(-10))
   takes filter: opacity(calc(-10%))
-  takes filter: opacity(calc(10 + (5 * sign(2cqw - 10px))))
-  takes filter: opacity(calc(100% + (50% * sign(2cqw - 10px))))
   takes filter: saturate(calc(-10))
   takes filter: saturate(calc(-10%))
-  takes filter: saturate(calc(10 + (5 * sign(2cqw - 10px))))
-  takes filter: saturate(calc(100% + (50% * sign(2cqw - 10px))))
   takes filter: sepia(calc(-10))
   takes filter: sepia(calc(-10%))
-  takes filter: sepia(calc(10 + (5 * sign(2cqw - 10px))))
-  takes filter: sepia(calc(100% + (50% * sign(2cqw - 10px))))
   takes filter: url(picture.svg#f)
   takes filter: url("https://www.example.com/picture.svg#f")
   takes filter: blur(10px) url("picture.svg#f") contrast(20) brightness(30)
-css/motion/parsing/offset-path-parsing-invalid.html
-  refuses offset-path: path("M 20 30 A 60 70 80")
 css/motion/parsing/offset-path-parsing-valid.html
   takes offset-path: url("http://www.example.com/index.html#polyline1")
-css/motion/parsing/offset-path-shape-parsing.html
-  takes offset-path: shape(from 1ch 50px, line to 10rem 10vh)
-  takes offset-path: shape(from 10px 10px, hline by 10px, vline to 5rem)
-  takes offset-path: shape(from 10px 10px, vline by 5%, hline to 1vw)
-  takes offset-path: shape(from 10px 10px, curve to 50px 20px with 10rem 1%)
-  takes offset-path: shape(from 10px 10px, curve to 50px 20px with 10rem 1px / 20vh 1ch)
-  takes offset-path: shape(from 10px 10px, curve by 50px 20px with 10rem 1px / 20vh 1ch)
-  takes offset-path: shape(from 10px 10px, smooth to 50px 20px with 10rem 1%)
-  takes offset-path: shape(from 10% 1rem, arc to 50px 1pt of 20% cw large rotate 25deg)
-  takes offset-path: shape(from 10px 10px, curve to 50px 20px with 10rem center)
+css/selectors/parsing/parse-attribute.html
+  takes selector span[class='example']
+css/selectors/parsing/parse-state.html
+  refuses selector ::part(inner):state(bar)::before:state(foo)
+  refuses selector ::part(inner):state(bar)::after:state(foo)

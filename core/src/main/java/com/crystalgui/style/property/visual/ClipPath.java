@@ -8,8 +8,10 @@ import com.crystalgui.style.CssParsingUtil;
 import com.crystalgui.style.property.visual.border.LengthPercent;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import javax.annotation.Nullable;
 
 /**
@@ -117,7 +119,7 @@ public record ClipPath(@Nullable LengthPercent top, @Nullable LengthPercent righ
             LengthPercent[] read = new LengthPercent[words.length];
             for (int i = 0; i < words.length; i++) {
                 read[i] = LengthPercent.parse(words[i]);
-                if (read[i] == null || read[i].value < 0f) return null;
+                if (read[i] == null || negative(read[i])) return null;
             }
             LengthPercent a = read[0], b = words.length > 1 ? read[1] : a;
             return new LengthPercent[]{a, b, words.length > 2 ? read[2] : a, words.length > 3 ? read[3] : b};
@@ -231,7 +233,11 @@ public record ClipPath(@Nullable LengthPercent top, @Nullable LengthPercent righ
         public record Step(char command, List<Number> numbers) {
         }
 
-        /** A length against the width (0), height (1) or diagonal (2); or, with no length, a plain value. */
+        /**
+         * A length against the width (0), height (1) or diagonal (2); or, with no length, a plain value. A length's
+         * {@code value} is what a control point is measured {@code from}: 0 as its command has it, 1 the start,
+         * 2 the end, 3 the origin.
+         */
         public record Number(@Nullable LengthPercent length, int axis, float value) {
             float resolve(float width, float height) {
                 if (length == null) return value;
@@ -242,9 +248,37 @@ public record ClipPath(@Nullable LengthPercent top, @Nullable LengthPercent righ
 
         Outlines resolve(float width, float height) {
             StringBuilder data = new StringBuilder();
+            float x = 0f, y = 0f, startX = 0f, startY = 0f;
             for (Step step : steps) {
+                char command = Character.toUpperCase(step.command());
                 data.append(step.command());
-                for (Number number : step.numbers()) data.append(' ').append(number.resolve(width, height));
+                if (command == 'Z') {
+                    x = startX;
+                    y = startY;
+                    continue;
+                }
+                List<Number> numbers = step.numbers();
+                float[] v = new float[numbers.size()];
+                for (int i = 0; i < v.length; i++) v[i] = numbers.get(i).resolve(width, height);
+                boolean by = command != step.command();
+                float ox = by ? x : 0f, oy = by ? y : 0f;
+                float endX = command == 'V' ? x : ox + v[command == 'H' ? 0 : v.length - 2];
+                float endY = command == 'H' ? y : oy + v[v.length - 1];
+                if (command == 'C' || command == 'S' || command == 'Q') {
+                    for (int i = 0; i < v.length - 2; i += 2) {
+                        int from = (int) numbers.get(i).value();
+                        if (from == 0) continue;
+                        v[i] += (from == 1 ? x : from == 2 ? endX : 0f) - ox;
+                        v[i + 1] += (from == 1 ? y : from == 2 ? endY : 0f) - oy;
+                    }
+                }
+                for (float each : v) data.append(' ').append(each);
+                x = endX;
+                y = endY;
+                if (command == 'M') {
+                    startX = x;
+                    startY = y;
+                }
             }
             List<float[]> points = new ArrayList<>();
             List<Integer> ends = new ArrayList<>();
@@ -289,8 +323,8 @@ public record ClipPath(@Nullable LengthPercent top, @Nullable LengthPercent righ
                 out.append(way).append(' ');
                 switch (command) {
                     case 'H', 'V' -> out.append(n.get(0).length());
-                    case 'C' -> out.append(pairAt(n, 4)).append(" with ").append(pairAt(n, 0)).append(" / ").append(pairAt(n, 2));
-                    case 'Q', 'S' -> out.append(pairAt(n, 2)).append(" with ").append(pairAt(n, 0));
+                    case 'C' -> out.append(pairAt(n, 4)).append(" with ").append(control(n, 0)).append(" / ").append(control(n, 2));
+                    case 'Q', 'S' -> out.append(pairAt(n, 2)).append(" with ").append(control(n, 0));
                     case 'A' -> {
                         out.append(pairAt(n, 5)).append(" of ").append(n.get(0).length());
                         if (n.get(0).axis() != 2) out.append(' ').append(n.get(1).length());
@@ -308,6 +342,12 @@ public record ClipPath(@Nullable LengthPercent top, @Nullable LengthPercent righ
             return numbers.get(at).length() + " " + numbers.get(at + 1).length();
         }
 
+        /** A control point, with what it is measured from where that isn't the command's own default. */
+        private static String control(List<Number> numbers, int at) {
+            int from = (int) numbers.get(at).value();
+            return pairAt(numbers, at) + (from == 0 ? "" : from == 1 ? " from start" : from == 2 ? " from end" : " from origin");
+        }
+
         /** Whether the two have the same commands, so that one morphs into the other. */
         boolean pairsUp(Shape other) {
             if (evenOdd != other.evenOdd || steps.size() != other.steps.size()) return false;
@@ -317,6 +357,8 @@ public record ClipPath(@Nullable LengthPercent top, @Nullable LengthPercent righ
                 for (int k = 0; k < a.numbers().size(); k++) {
                     Number x = a.numbers().get(k), y = b.numbers().get(k);
                     if ((x.length() == null) != (y.length() == null)) return false;
+                    // A control measured from elsewhere is another point
+                    if (x.length() != null && x.value() != y.value()) return false;
                     // Against another axis, a percentage is a different number
                     if (x.axis() != y.axis() && x.length() != null && x.length().percent && y.length().percent) return false;
                 }
@@ -334,7 +376,7 @@ public record ClipPath(@Nullable LengthPercent top, @Nullable LengthPercent righ
                     Number x = a.numbers().get(k), y = b.numbers().get(k);
                     if (x.length() != null) {
                         int axis = x.length().percent ? x.axis() : y.axis();
-                        numbers.add(new Number(LengthPercent.lerp(x.length(), y.length(), t), axis, 0f));
+                        numbers.add(new Number(LengthPercent.lerp(x.length(), y.length(), t), axis, x.value()));
                     } else {
                         boolean flag = Character.toUpperCase(a.command()) == 'A' && k >= 3;
                         float value = flag ? (t < 0.5f ? x : y).value() : x.value() + (y.value() - x.value()) * t;
@@ -352,119 +394,115 @@ public record ClipPath(@Nullable LengthPercent top, @Nullable LengthPercent righ
             List<String> parts = CssParsingUtil.splitTopLevelCommas(
                     text.substring("shape(".length(), text.length() - 1));
             if (parts.size() < 2) return null;
-            String[] head = words(parts.get(0));
-            boolean ruled = head.length > 0 && (head[0].equals("evenodd") || head[0].equals("nonzero"));
-            int at = ruled ? 1 : 0;
-            if (head.length != at + 3 || !head[at].equals("from")) return null;
+            Words head = new Words(parts.get(0));
+            boolean evenOdd = head.take("evenodd");
+            if (!evenOdd) head.take("nonzero");
+            if (!head.take("from")) return null;
+            List<Number> start = head.position();
+            if (start == null || !head.done()) return null;
             List<Step> steps = new ArrayList<>();
-            List<Number> start = pair(head, at + 1);
-            if (start == null) return null;
             steps.add(new Step('M', start));
             for (int i = 1; i < parts.size(); i++) {
-                Step step = step(words(parts.get(i)));
-                if (step == null) return null;
+                Words words = new Words(parts.get(i));
+                Step step = step(words);
+                if (step == null || !words.done()) return null;
                 steps.add(step);
             }
-            return of(ruled && head[0].equals("evenodd"), steps);
+            return of(evenOdd, steps);
         }
 
         @Nullable
-        private static Step step(String[] w) {
-            if (w.length == 1 && w[0].equals("close")) return new Step('Z', List.of());
-            if (w.length < 3 || !w[1].equals("to") && !w[1].equals("by")) return null;
-            boolean by = w[1].equals("by");
-            return switch (w[0]) {
-                case "move" -> positioned('M', by, w, 4);
-                case "line" -> positioned('L', by, w, 4);
-                case "hline" -> along('H', by, w, 0, "left", "right");
-                case "vline" -> along('V', by, w, 1, "top", "bottom");
-                case "curve" -> curve(by, w);
-                case "smooth" -> smooth(by, w);
-                case "arc" -> arc(by, w);
+        private static Step step(Words words) {
+            String name = words.next();
+            if (name == null) return null;
+            if (name.equals("close")) return new Step('Z', List.of());
+            boolean by = words.take("by");
+            if (!by && !words.take("to")) return null;
+            return switch (name) {
+                case "move" -> command('M', by, words.end(by));
+                case "line" -> command('L', by, words.end(by));
+                case "hline" -> command('H', by, words.along(by, 0, "left", "right", "x-"));
+                case "vline" -> command('V', by, words.along(by, 1, "top", "bottom", "y-"));
+                case "curve" -> curve(by, words);
+                case "smooth" -> smooth(by, words);
+                case "arc" -> arc(by, words);
                 default -> null;
             };
         }
 
-        private static Step command(char letter, boolean by, List<Number> numbers) {
-            return new Step(by ? Character.toLowerCase(letter) : letter, List.copyOf(numbers));
-        }
-
         @Nullable
-        private static Step positioned(char letter, boolean by, String[] w, int length) {
-            if (w.length != length) return null;
-            List<Number> to = pair(w, 2);
-            return to == null ? null : command(letter, by, to);
-        }
-
-        @Nullable
-        private static Step along(char letter, boolean by, String[] w, int axis, String start, String end) {
-            if (w.length != 3) return null;
-            LengthPercent length = by ? LengthPercent.parse(w[2]) : side(w[2], start, end);
-            return length == null ? null : command(letter, by, List.of(new Number(length, axis, 0f)));
+        private static Step command(char letter, boolean by, @Nullable List<Number> numbers) {
+            return numbers == null ? null : new Step(by ? Character.toLowerCase(letter) : letter, List.copyOf(numbers));
         }
 
         /** {@code curve to <p> with <c> [/ <c>]}: one control a quadratic, two a cubic. */
         @Nullable
-        private static Step curve(boolean by, String[] w) {
-            if (w.length != 7 && w.length != 10 || !w[4].equals("with") || w.length == 10 && !w[7].equals("/")) {
-                return null;
+        private static Step curve(boolean by, Words words) {
+            List<Number> to = words.end(by);
+            if (to == null || !words.take("with")) return null;
+            List<Number> numbers = words.control(by);
+            if (numbers == null) return null;
+            boolean two = words.take("/");
+            if (two) {
+                List<Number> second = words.control(by);
+                if (second == null) return null;
+                numbers.addAll(second);
             }
-            List<Number> to = pair(w, 2), first = pair(w, 5), second = w.length == 10 ? pair(w, 8) : null;
-            if (to == null || first == null || w.length == 10 && second == null) return null;
-            List<Number> numbers = new ArrayList<>(first);
-            if (second != null) numbers.addAll(second);
             numbers.addAll(to);
-            return command(second != null ? 'C' : 'Q', by, numbers);
+            return command(two ? 'C' : 'Q', by, numbers);
         }
 
         /** {@code smooth to <p> [with <c>]}: the previous curve's control mirrored. */
         @Nullable
-        private static Step smooth(boolean by, String[] w) {
-            if (w.length != 4 && (w.length != 7 || !w[4].equals("with"))) return null;
-            List<Number> to = pair(w, 2), control = w.length == 7 ? pair(w, 5) : null;
-            if (to == null || w.length == 7 && control == null) return null;
-            List<Number> numbers = new ArrayList<>();
-            if (control != null) numbers.addAll(control);
+        private static Step smooth(boolean by, Words words) {
+            List<Number> to = words.end(by);
+            if (to == null) return null;
+            if (!words.take("with")) return command('T', by, to);
+            List<Number> numbers = words.control(by);
+            if (numbers == null) return null;
             numbers.addAll(to);
-            return command(control != null ? 'S' : 'T', by, numbers);
+            return command('S', by, numbers);
         }
 
-        /** {@code arc to <p> of <r> [<r>] [cw | ccw] [large | small] [rotate <angle>]}. */
+        /** {@code arc to <p> of <r> [<r>]}, with {@code cw | ccw}, {@code large | small} and {@code rotate} in any order. */
         @Nullable
-        private static Step arc(boolean by, String[] w) {
-            if (w.length < 6 || !w[4].equals("of")) return null;
-            List<Number> to = pair(w, 2);
-            LengthPercent rx = LengthPercent.parse(w[5]);
-            if (to == null || rx == null) return null;
-            int at = 6;
-            LengthPercent ry = at < w.length ? LengthPercent.parse(w[at]) : null;
-            boolean two = ry != null;
-            if (two) at++;
-            float sweep = 0f, large = 0f, angle = 0f;
-            while (at < w.length) {
-                switch (w[at]) {
-                    case "cw" -> sweep = 1f;
-                    case "ccw" -> sweep = 0f;
-                    case "large" -> large = 1f;
-                    case "small" -> large = 0f;
+        private static Step arc(boolean by, Words words) {
+            List<Number> to = words.end(by);
+            if (to == null) return null;
+            LengthPercent rx = null, ry = null;
+            Float sweep = null, large = null, angle = null;
+            while (!words.done()) {
+                String word = words.next();
+                switch (word) {
+                    case "of" -> {
+                        if (rx != null || (rx = words.length()) == null) return null;
+                        ry = words.length();
+                    }
+                    case "cw", "ccw" -> {
+                        if (sweep != null) return null;
+                        sweep = word.equals("cw") ? 1f : 0f;
+                    }
+                    case "large", "small" -> {
+                        if (large != null) return null;
+                        large = word.equals("large") ? 1f : 0f;
+                    }
                     case "rotate" -> {
-                        if (++at >= w.length) return null;
-                        Float read = degrees(w[at]);
-                        if (read == null) return null;
-                        angle = read;
+                        String written = words.next();
+                        if (angle != null || written == null || (angle = degrees(written)) == null) return null;
                     }
                     default -> {
                         return null;
                     }
                 }
-                at++;
             }
+            if (rx == null) return null;
+            boolean two = ry != null;
             List<Number> numbers = new ArrayList<>();
             numbers.add(new Number(rx, two ? 0 : 2, 0f));
             numbers.add(new Number(two ? ry : rx, two ? 1 : 2, 0f));
-            numbers.add(new Number(null, 0, angle));
-            numbers.add(new Number(null, 0, large));
-            numbers.add(new Number(null, 0, sweep));
+            numbers.add(new Number(null, 0, angle == null ? 0f : angle));
+            numbers.add(new Number(null, 0, large == null ? 0f : large));
+            numbers.add(new Number(null, 0, sweep == null ? 0f : sweep));
             numbers.addAll(to);
             return command('A', by, numbers);
         }
@@ -487,12 +525,167 @@ public record ClipPath(@Nullable LengthPercent top, @Nullable LengthPercent righ
             }
         }
 
-        @Nullable
-        private static List<Number> pair(String[] w, int at) {
-            if (at + 1 >= w.length) return null;
-            LengthPercent x = side(w[at], "left", "right"), y = side(w[at + 1], "top", "bottom");
-            return x == null || y == null ? null : List.of(new Number(x, 0, 0f), new Number(y, 1, 0f));
+        /** One comma part of {@code shape()}, read a word at a time; a {@code /} is a word of its own. */
+        private static final class Words {
+            private final List<String> words = new ArrayList<>();
+            private int at;
+
+            Words(String part) {
+                for (String word : ClipPath.words(part)) {
+                    int depth = 0, from = 0;
+                    for (int i = 0; i < word.length(); i++) {
+                        char c = word.charAt(i);
+                        if (c == '(') depth++;
+                        else if (c == ')') depth--;
+                        else if (c == '/' && depth == 0) {
+                            if (i > from) words.add(word.substring(from, i));
+                            words.add("/");
+                            from = i + 1;
+                        }
+                    }
+                    if (from < word.length()) words.add(word.substring(from));
+                }
+            }
+
+            /** The words as CSS writes them back: a command's default {@code from} is left out. */
+            @Override
+            public String toString() {
+                return String.join(" ", words);
+            }
+
+            boolean done() {
+                return at >= words.size();
+            }
+
+            @Nullable
+            String next() {
+                return done() ? null : words.get(at++);
+            }
+
+            boolean take(String word) {
+                if (done() || !words.get(at).equals(word)) return false;
+                at++;
+                return true;
+            }
+
+            /** The next word as a length, or null, leaving it. */
+            @Nullable
+            LengthPercent length() {
+                LengthPercent read = done() ? null : LengthPercent.parse(words.get(at));
+                if (read != null) at++;
+                return read;
+            }
+
+            /** A {@code <position>}: the words up to the next one that is part of the command. */
+            @Nullable
+            List<Number> position() {
+                int from = at;
+                while (!done() && !ENDS_POSITION.contains(words.get(at))) at++;
+                LengthPercent[] read = ClipPath.position(words.subList(from, at));
+                return read == null ? null : pair(read[0], read[1], 0);
+            }
+
+            /** Where a command goes: {@code to <position>}, or {@code by <x> <y>}. */
+            @Nullable
+            List<Number> end(boolean by) {
+                if (!by) return position();
+                LengthPercent x = length(), y = length();
+                return x == null || y == null ? null : pair(x, y, 0);
+            }
+
+            /** A control point: after {@code to}, a position; or a pair, {@code from start | end | origin}. */
+            @Nullable
+            List<Number> control(boolean by) {
+                int start = at;
+                LengthPercent x = length(), y = length();
+                if (x != null && y != null) {
+                    if (take("from")) {
+                        // The command's own default is dropped: one shape, however it is spelled
+                        if (take(by ? "start" : "origin")) {
+                            words.subList(at - 2, at).clear();
+                            at -= 2;
+                            return pair(x, y, 0);
+                        }
+                        if (take("start")) return pair(x, y, 1);
+                        if (take("end")) return pair(x, y, 2);
+                        return take("origin") ? pair(x, y, 3) : null;
+                    }
+                    if (by) return pair(x, y, 0);
+                }
+                if (by) return null;
+                at = start;
+                return position();
+            }
+
+            /** {@code hline}'s or {@code vline}'s one number; a side only after {@code to}. */
+            @Nullable
+            List<Number> along(boolean by, int axis, String start, String end, String logical) {
+                String word = next();
+                if (word == null) return null;
+                if (!by && word.equals(logical + "start")) word = start;
+                if (!by && word.equals(logical + "end")) word = end;
+                LengthPercent length = by ? LengthPercent.parse(word) : side(word, start, end);
+                return length == null ? null : new ArrayList<>(List.of(new Number(length, axis, 0f)));
+            }
+
+            private static List<Number> pair(LengthPercent x, LengthPercent y, int from) {
+                return new ArrayList<>(List.of(new Number(x, 0, from), new Number(y, 1, from)));
+            }
         }
+    }
+
+    private static final Set<String> ENDS_POSITION = Set.of("with", "of", "/", "cw", "ccw", "large", "small", "rotate");
+
+    /**
+     * CSS's {@code <position>} as a shape takes it, across then down: one, two or four words; null for anything else.
+     */
+    @Nullable
+    private static LengthPercent[] position(List<String> words) {
+        String[] w = new String[words.size()];
+        for (int i = 0; i < w.length; i++) {
+            w[i] = switch (words.get(i)) {
+                case "x-start" -> "left";
+                case "x-end" -> "right";
+                case "y-start" -> "top";
+                case "y-end" -> "bottom";
+                default -> words.get(i);
+            };
+        }
+        LengthPercent x = null, y = null;
+        if (w.length == 1) {
+            boolean down = w[0].equals("top") || w[0].equals("bottom");
+            x = down ? LengthPercent.percent(0.5f) : side(w[0], "left", "right");
+            y = down ? side(w[0], "top", "bottom") : LengthPercent.percent(0.5f);
+        } else if (w.length == 2) {
+            // Two keywords go either way round
+            boolean swap = keyword(w[0]) && keyword(w[1])
+                    && (w[0].equals("top") || w[0].equals("bottom") || w[1].equals("left") || w[1].equals("right"));
+            x = side(w[swap ? 1 : 0], "left", "right");
+            y = side(w[swap ? 0 : 1], "top", "bottom");
+        } else if (w.length == 4) {
+            for (int i = 0; i < 4; i += 2) {
+                boolean across = w[i].equals("left") || w[i].equals("right");
+                if (!across && !w[i].equals("top") && !w[i].equals("bottom")) return null;
+                LengthPercent offset = LengthPercent.parse(w[i + 1]);
+                if (offset != null && (w[i].equals("right") || w[i].equals("bottom"))) {
+                    offset = LengthPercent.parse("calc(100% - " + w[i + 1] + ")");
+                }
+                if (offset == null || (across ? x : y) != null) return null;
+                if (across) x = offset;
+                else y = offset;
+            }
+        }
+        return x == null || y == null ? null : new LengthPercent[] {x, y};
+    }
+
+    private static boolean keyword(String word) {
+        return word.equals("left") || word.equals("right") || word.equals("top") || word.equals("bottom")
+                || word.equals("center");
+    }
+
+    /** Below zero as written. A {@code calc()}'s result is clamped where it is used, not refused. */
+    private static boolean negative(LengthPercent length) {
+        return length.sameUnit(length) && length.value < 0f;
     }
 
     /** How far a {@code circle()} or {@code ellipse()} with no length reaches. */
@@ -688,6 +881,7 @@ public record ClipPath(@Nullable LengthPercent top, @Nullable LengthPercent righ
                     ? LengthPercent.percent(i == 1 || i == 2 ? 1f : 0f) : LengthPercent.parse(parts[i]);
             if (values[i] == null) return null;
         }
+        if (reading == Reading.XYWH && (negative(values[2]) || negative(values[3]))) return null;
         LengthPercent top = values[0];
         LengthPercent right = parts.length > 1 ? values[1] : top;
         LengthPercent bottom = parts.length > 2 ? values[2] : top;
@@ -710,6 +904,10 @@ public record ClipPath(@Nullable LengthPercent top, @Nullable LengthPercent righ
         String before = body.substring(0, quote).replace(",", "").trim().toLowerCase(Locale.ROOT);
         if (!before.isEmpty() && !before.equals("evenodd") && !before.equals("nonzero")) return null;
         String data = body.substring(quote + 1, body.lastIndexOf(body.charAt(quote)));
+        // The web takes the whole of the data or none of it: a move first, and every command readable
+        String trimmed = data.trim();
+        if (trimmed.isEmpty() || Character.toUpperCase(trimmed.charAt(0)) != 'M'
+                || SvgPathData.mix(data, data, 0f) == null) return null;
         List<LengthPercent> corners = new ArrayList<>();
         List<Integer> outlines = new ArrayList<>();
         for (CgSvgPath.Polyline line : CgSvgPath.parse(data)) {
@@ -720,7 +918,7 @@ public record ClipPath(@Nullable LengthPercent top, @Nullable LengthPercent righ
                 corners.add(LengthPercent.px(point[1]));
             }
         }
-        return corners.isEmpty() ? null : polygon(new Polygon(before.equals("evenodd"), List.copyOf(corners),
+        return polygon(new Polygon(before.equals("evenodd"), List.copyOf(corners),
                 List.copyOf(outlines), data, LengthPercent.ZERO));
     }
 
@@ -728,6 +926,45 @@ public record ClipPath(@Nullable LengthPercent top, @Nullable LengthPercent righ
     static String spaced(String data) {
         String plain = SvgPathData.mix(data, data, 0f);
         return plain == null ? data : plain.replaceAll("([MmLlHhVvCcSsQqTtAaZz])", " $1 ").trim().replaceAll(" +", " ");
+    }
+
+    /** Path data with every command in its absolute form, as a browser blends it; unreadable data is itself. */
+    static String absolute(String data) {
+        String plain = SvgPathData.mix(data, data, 0f);
+        if (plain == null) return data;
+        StringBuilder out = new StringBuilder();
+        float x = 0f, y = 0f, startX = 0f, startY = 0f;
+        Matcher command = COMMAND.matcher(plain);
+        while (command.find()) {
+            char letter = command.group(1).charAt(0), upper = Character.toUpperCase(letter);
+            out.append(upper);
+            if (upper == 'Z') {
+                x = startX;
+                y = startY;
+                continue;
+            }
+            String[] given = command.group(2).trim().split(" +");
+            float toX = x, toY = y;
+            for (int i = 0; i < given.length; i++) {
+                float value = Float.parseFloat(given[i]);
+                // An arc's radii, angle and flags are not places
+                boolean place = upper != 'A' || i >= 5;
+                boolean vertical = upper == 'V' || upper != 'H' && i % 2 == (upper == 'A' ? 0 : 1);
+                if (place && Character.isLowerCase(letter)) value += vertical ? y : x;
+                if (place && vertical) toY = value;
+                else if (place) toX = value;
+                out.append(i > 0 ? " " : "");
+                if (upper == 'A' && (i == 3 || i == 4)) out.append(value != 0f ? '1' : '0');
+                else out.append(value);
+            }
+            x = toX;
+            y = toY;
+            if (upper == 'M') {
+                startX = x;
+                startY = y;
+            }
+        }
+        return out.toString();
     }
 
     /** {@code [nonzero | evenodd] [round <radius>], <x> <y>, <x> <y>, ...}. */
@@ -747,7 +984,7 @@ public record ClipPath(@Nullable LengthPercent top, @Nullable LengthPercent righ
                 if (head.length != at + 2 || !head[at].equals("round")) return null;
                 // A length: CSS takes no percentage here
                 round = head[at + 1].contains("%") ? null : LengthPercent.parse(head[at + 1]);
-                if (round == null || round.value < 0f) return null;
+                if (round == null || negative(round)) return null;
             }
         }
         List<LengthPercent> corners = new ArrayList<>();
@@ -770,7 +1007,8 @@ public record ClipPath(@Nullable LengthPercent top, @Nullable LengthPercent righ
         String[] words = words(body);
         int at = 0;
         while (at < words.length && !words[at].equals("at")) at++;
-        if (at > (circle ? 1 : 2)) return null;
+        // A circle takes one radius or none, an ellipse two or none
+        if (circle ? at > 1 : at != 0 && at != 2) return null;
         LengthPercent[] radius = new LengthPercent[2];
         Extent[] extent = {Extent.CLOSEST_SIDE, Extent.CLOSEST_SIDE};
         for (int i = 0; i < at; i++) {
@@ -779,28 +1017,19 @@ public record ClipPath(@Nullable LengthPercent top, @Nullable LengthPercent righ
                 extent[i] = named;
             } else {
                 radius[i] = LengthPercent.parse(words[i]);
-                if (radius[i] == null || radius[i].value < 0f) return null;
+                if (radius[i] == null || negative(radius[i])) return null;
             }
         }
-        // One radius is both ways
-        if (at == 1) {
+        if (circle && at == 1) {
             radius[1] = radius[0];
             extent[1] = extent[0];
         }
         LengthPercent x = LengthPercent.percent(0.5f), y = LengthPercent.percent(0.5f);
         if (at < words.length) {
-            int given = words.length - at - 1;
-            if (given < 1 || given > 2) return null;
-            String first = words[at + 1], second = given == 2 ? words[at + 2] : "center";
-            // `top` or `bottom` first names the other axis
-            if (first.equals("top") || first.equals("bottom") || second.equals("left") || second.equals("right")) {
-                String swap = first;
-                first = second;
-                second = swap;
-            }
-            x = side(first, "left", "right");
-            y = side(second, "top", "bottom");
-            if (x == null || y == null) return null;
+            LengthPercent[] centre = position(Arrays.asList(words).subList(at + 1, words.length));
+            if (centre == null) return null;
+            x = centre[0];
+            y = centre[1];
         }
         return ellipse(new Ellipse(circle, radius[0], radius[1], extent[0], extent[1], x, y));
     }
