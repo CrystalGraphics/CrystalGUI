@@ -440,6 +440,11 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
     }
 
     @Override
+    public float inlineLineHeight() {
+        return lineHeightPx();
+    }
+
+    @Override
     public CgTextLayout.Request inlineRequest(CgStyledText paragraph) {
         return styled(CgTextLayout.of(paragraph, resolveGroup()));
     }

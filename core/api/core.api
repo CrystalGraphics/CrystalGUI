@@ -18712,6 +18712,7 @@ com/crystalgui/ui/box/InlineText
   extends java/lang/Object
   method public,abstract inlineContent (Z)Ljava/lang/String;
   method public,abstract inlineDraw (Lcom/crystalgui/render/CgUiPaintContext;Lcom/crystalgraphics/api/text/CgTextLayout;FFLjava/util/List;)V
+  method public,abstract inlineLineHeight ()F
   method public,abstract inlineRequest (Lcom/crystalgraphics/api/text/CgStyledText;)Lcom/crystalgraphics/api/text/CgTextLayout$Request;
   method public,abstract inlineShadow ()Lcom/crystalgui/style/property/visual/shadow/ShadowList;
   method public,abstract inlineSpans (ILjava/lang/String;)Ljava/util/List;
@@ -24899,6 +24900,7 @@ com/crystalgui/widget/text/UIText
   method public inkOverflow ()Lcom/crystalgui/render/InkOverflow;
   method public inlineContent (Z)Ljava/lang/String;
   method public inlineDraw (Lcom/crystalgui/render/CgUiPaintContext;Lcom/crystalgraphics/api/text/CgTextLayout;FFLjava/util/List;)V
+  method public inlineLineHeight ()F
   method public inlineRequest (Lcom/crystalgraphics/api/text/CgStyledText;)Lcom/crystalgraphics/api/text/CgTextLayout$Request;
   method public inlineShadow ()Lcom/crystalgui/style/property/visual/shadow/ShadowList;
   method public inlineSpans (ILjava/lang/String;)Ljava/util/List;

@@ -170,6 +170,28 @@ public class InlineLayoutTest {
     }
 
     @Test
+    public void aNestedInlineBlockIsAsWideAsItsBoxes() {
+        UIElement row = new UIElement().addClass("row"), outer = new UIElement().addClass("o"),
+                a = new UIElement().addClass("c"), b = new UIElement().addClass("c");
+        row.append(outer.append(a).append(b));
+        styled("* { font-size: 10px; } .row { display: block; width: 300px; line-height: 2; } .o { display: inline-block; }"
+                + " .c { display: inline-block; width: 40px; height: 10px; }", row);
+        assertEquals(80f, outer.box().width(), 0.5f);
+        // A line of boxes is held open by line-height, and the outer one sits on its baseline: one line, not two
+        assertEquals(20f, row.box().height(), 1.5f);
+    }
+
+    @Test
+    public void verticalAlignTopPutsABoxAtTheLinesTop() {
+        UIElement row = new UIElement().addClass("row"), tall = new UIElement().addClass("a"),
+                top = new UIElement().addClass("b");
+        row.append(tall).append(top);
+        styled(".row { display: block; width: 300px; } .a { display: inline-block; width: 40px; height: 50px; }"
+                + " .b { display: inline-block; width: 40px; height: 20px; vertical-align: top; }", row);
+        assertEquals(0f, top.box().y(), 0.5f);
+    }
+
+    @Test
     public void floatsSitAtTheirSides() {
         UIElement row = new UIElement().addClass("row"), left = new UIElement().addClass("l"),
                 right = new UIElement().addClass("r"), next = new UIElement().addClass("l");
