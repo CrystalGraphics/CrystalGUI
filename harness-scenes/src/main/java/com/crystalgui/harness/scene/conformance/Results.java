@@ -22,13 +22,14 @@ import javax.annotation.Nullable;
  * {@code index, status, differs, inked cells, frames, chrome}. Writes only the pictures that don't match, as
  * {@code t<index>.png}.
  *
- * <p>A test that names references is judged against them ({@link References}): {@code match} or {@code off}, with
+ * <p>A test that names references is judged against them ({@link References}): {@code match}, {@code off} or
+ * {@code near}, an {@code off} by so little that it should be drawn again alone, with
  * {@code differs} in pixels, and {@code chrome} its verdict against Chrome's picture, {@code -} where there is none. A
  * page that is only a reference gets the line {@code drawn}. A test that names none is judged against Chrome's alone.
  * Chrome's are {@code t<k>.png} and, for CSS, {@code r<k>.png} of its reference, {@code k} from {@link #chromeIndex}.</p>
  *
  * <pre>{@code
- * results.picture(page.index(), page.comparison(), rgb, frames);   // any thread
+ * results.picture(page.index(), page.comparison(), rgb, frames, false);   // any thread; true if it stood in
  * results.failed(index, "a parse threw");
  * results.close();                                                // waits for what is queued
  * }</pre>
@@ -68,14 +69,14 @@ final class Results implements AutoCloseable {
     }
 
     /** {@code raw} is RGBA bytes, premultiplied, bottom row first. Waits while the workers are far behind. */
-    void picture(int index, Comparison comparison, byte[] raw, int frames) {
+    void picture(int index, Comparison comparison, byte[] raw, int frames, boolean stoodIn) {
         long asked = System.nanoTime();
         room.acquireUninterruptibly();
         waited.addAndGet(System.nanoTime() - asked);
         workers.execute(() -> {
             long begun = System.nanoTime();
             try {
-                judge(index, comparison, pixels(raw), frames);
+                judge(index, comparison, pixels(raw), frames, stoodIn);
             } catch (IOException | RuntimeException e) {
                 line(index, "failed", 0, 0, frames);
                 e.printStackTrace();
@@ -92,7 +93,7 @@ final class Results implements AutoCloseable {
         if (references.isReference(index)) workers.execute(() -> references.lost(index).forEach(this::judged));
     }
 
-    private void judge(int index, Comparison comparison, int[] pixels, int frames) throws IOException {
+    private void judge(int index, Comparison comparison, int[] pixels, int frames, boolean stoodIn) throws IOException {
         if (comparison == Comparison.CSS) {
             // The index the page draws in cells: a picture of another test shows another number
             int drawn = 0;
@@ -108,7 +109,7 @@ final class Results implements AutoCloseable {
         unstamp(pixels);
         comparisons.put(index, comparison);
         if (references.isTest(index) || references.isReference(index)) {
-            references.drawn(index, pixels, frames).forEach(this::judged);
+            references.drawn(index, pixels, frames, stoodIn).forEach(this::judged);
             if (!references.isTest(index)) line(index, "drawn", 0, 0, frames);
             return;
         }
@@ -125,7 +126,7 @@ final class Results implements AutoCloseable {
         try {
             if (test.missing() != null) System.out.println("[conformance] " + test.test() + " failed: " + test.missing());
             Comparison.Verdict chromes = against(test.test(), comparisons.get(test.test()), test.pixels());
-            line(test.test(), test.passed() ? "match" : "off", test.differs(), 0, test.frames(),
+            line(test.test(), test.passed() ? "match" : test.near() ? "near" : "off", test.differs(), 0, test.frames(),
                     chromes == null ? "-" : chromes.status());
             if (!test.passed() || chromes != null && !chromes.status().equals("match")
                     && !chromes.status().equals("chrome-fails")) write(test.test(), test.pixels());

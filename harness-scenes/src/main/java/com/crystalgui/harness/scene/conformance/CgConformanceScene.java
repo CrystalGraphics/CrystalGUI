@@ -28,8 +28,9 @@ import com.crystalgui.ui.dom.UIDocument;
  * {@code index<TAB>svg<TAB>path<TAB>kind<TAB>margin}, a path from {@code .root}; either may end in {@code refs=} and the
  * pages it is judged against ({@link References}), a page of them on a line of its own, and {@code chrome=} and the number
  * Chrome's picture is filed under. {@code .chrome}: the folder of Chrome's pictures; {@code .out}: where {@code results.tsv} and the pictures that don't match go; {@code .active} (2 pages drawing at
- * once: with more, edges come out a level different from run to run, and verdicts flip); {@code .slots} (16, so a page
- * waiting on what it loads stands aside instead of holding one of those).</p>
+ * once: more only contend); {@code .slots} (16, so a page
+ * waiting on what it loads stands aside instead of holding one of those). {@code .alone}: true to draw one page at a
+ * time, each from an empty glyph atlas, so its letters land in the same places in every run.</p>
  */
 public class CgConformanceScene implements InteractiveSceneLifecycle {
 
@@ -59,7 +60,8 @@ public class CgConformanceScene implements InteractiveSceneLifecycle {
     }
 
     private final ArrayDeque<Page> waiting = new ArrayDeque<>();
-    private final Slot[] slots = new Slot[Integer.getInteger(FLAG + "slots", 16)];
+    private final boolean alone = Boolean.getBoolean(FLAG + "alone");
+    private final Slot[] slots = new Slot[alone ? 1 : Integer.getInteger(FLAG + "slots", 16)];
     private final int active = Integer.getInteger(FLAG + "active", 2);
     private Results results;
     private Path root;
@@ -134,6 +136,7 @@ public class CgConformanceScene implements InteractiveSceneLifecycle {
     private void load(Slot slot) {
         Page page = waiting.poll();
         try {
+            if (alone) CgFontRegistry.get().releaseAll();
             UIDocument document = new UIDocument();
             document.styles().setZoom(1f, 1f);
             page.build(document);
@@ -177,7 +180,7 @@ public class CgConformanceScene implements InteractiveSceneLifecycle {
                 if (slot.age >= FLOOR) slot.paintAt = System.nanoTime() + REPAINT_NANOS;
                 return;
             }
-            if (done) read(stage, frame, page.index(), page.comparison(), slot.age);
+            if (done) read(stage, frame, page.index(), page.comparison(), slot.age, !sharp);
             else results.failed(page.index(), "never came complete");
         } catch (RuntimeException | StackOverflowError e) {
             results.failed(page.index(), e.toString());
@@ -193,7 +196,8 @@ public class CgConformanceScene implements InteractiveSceneLifecycle {
                 || waited >= STAND_IN_NANOS && CgFontRegistry.get().getPendingAsyncGlyphCount() == 0;
     }
 
-    private void read(CgStageFrame stage, CgCanvasFrame frame, int index, Comparison comparison, int age) {
+    private void read(CgStageFrame stage, CgCanvasFrame frame, int index, Comparison comparison, int age,
+            boolean stoodIn) {
         reading++;
         stage.recording().readback(frame.picture(), 0, 0, 0, 800, 600, data -> {
             reading--;
@@ -206,7 +210,7 @@ public class CgConformanceScene implements InteractiveSceneLifecycle {
             // Only copied here: turning it into a picture is a worker's
             byte[] raw = new byte[Comparison.WIDTH * Comparison.HEIGHT * 4];
             data.get(data.position(), raw);
-            results.picture(index, comparison, raw, age);
+            results.picture(index, comparison, raw, age, stoodIn);
         });
     }
 

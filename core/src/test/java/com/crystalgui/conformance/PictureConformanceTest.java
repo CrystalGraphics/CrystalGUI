@@ -8,6 +8,7 @@ import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -243,7 +244,8 @@ public class PictureConformanceTest {
 
     /**
      * Each test's verdict by number. A harness that dies is started again on what is left; a page that was next when it
-     * died twice is failed, and the tests that name it.
+     * died twice is failed, and the tests that name it. A test the harness calls {@code near} is drawn again at the
+     * end, alone: its verdict then is the same in every run.
      */
     private static void draw(Path out, Path recording, Map<Integer, Drawing> references, Map<Integer, Drawing> tests,
             String flag, Map<Integer, String> verdicts, Map<Integer, String> chromes) throws IOException, InterruptedException {
@@ -251,8 +253,17 @@ public class PictureConformanceTest {
         List<String> launch = Files.readAllLines(Path.of(LAUNCH), StandardCharsets.UTF_8);
         Map<Integer, Integer> died = new HashMap<>();
         Set<Integer> dead = new HashSet<>();
-        Map<Integer, Drawing> left = new LinkedHashMap<>(tests);
-        while (!left.isEmpty()) {
+        Map<Integer, Drawing> left = new LinkedHashMap<>(tests), near = new LinkedHashMap<>();
+        boolean alone = false;
+        while (!left.isEmpty() || !near.isEmpty()) {
+            if (left.isEmpty()) {
+                PROGRESS.println("  drawing again, alone, the " + near.size() + " that all but match or were taken with stand-ins");
+                left.putAll(near);
+                near.clear();
+                alone = true;
+                // Kept for whoever reads the run: the next launch starts the file again
+                Files.copy(results, out.resolve("results-first.tsv"), StandardCopyOption.REPLACE_EXISTING);
+            }
             Map<Integer, Drawing> todo = new LinkedHashMap<>();
             // Each page it names just before its first test: the harness keeps a reference only while tests still want it
             for (Drawing test : left.values()) {
@@ -272,6 +283,11 @@ public class PictureConformanceTest {
             args.add("-Dcrystalgraphics.harness.background=true");
             args.add("-Dcrystalgraphics.harness.fps=0");
             if (flag != null) args.add(flag);
+            if (alone) {
+                args.add(property + "alone=true");
+                // Glyphs then finish in the order they were asked for
+                args.add("-Dcrystalgraphics.job.threads=1");
+            }
             args.add("-Dcrystalgraphics.resourceOverrideDirs=" + out.resolve("assets"));
             args.addAll(launch.subList(2, launch.size()));
             // An argument file: the class path alone is longer than a Windows command line may be
@@ -293,13 +309,17 @@ public class PictureConformanceTest {
                     if (row.length < 6) continue;
                     int index = Integer.parseInt(row[0]);
                     drawn.add(index);
-                    if (left.remove(index) != null) {
-                        verdicts.put(index, row[1]);
-                        chromes.put(index, row[5]);
+                    Drawing test = left.remove(index);
+                    if (test == null) continue;
+                    if (row[1].equals("near") && !alone) {
+                        near.put(index, test);
+                        continue;
                     }
+                    verdicts.put(index, row[1].equals("near") ? "off" : row[1]);
+                    chromes.put(index, row[5]);
                 }
             }
-            if (left.isEmpty()) break;
+            if (left.isEmpty()) continue;
             if (drawn.isEmpty()) throw new IOException("the harness drew nothing (exit " + code + "); see " + log);
             PROGRESS.println("  the harness stopped (exit " + code + "); " + left.size() + " tests left");
             for (int page : todo.keySet()) {

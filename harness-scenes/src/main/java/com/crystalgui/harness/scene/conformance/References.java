@@ -20,20 +20,27 @@ import java.util.zip.Inflater;
  *
  * <pre>{@code
  * references.expect(test, "=40:0,0,0,0;!41:0,2,0,100");   // from the manifest, before anything is drawn
- * references.drawn(index, pixels).forEach(...);            // any thread; the tests this one completes
+ * references.drawn(index, pixels, frames, false).forEach(...);   // any thread; the tests this one completes
  * }</pre>
  */
 final class References {
+
+    /** A letter drawn from another place in the glyph atlas moves a few of its edge pixels by one level. */
+    private static final int NEAR_DIFFERENCE = 1, NEAR_PIXELS = 16;
 
     /** How one page must compare: the fuzzy ranges are of the largest channel difference and of the pixels that differ. */
     record Want(int page, boolean match, int minDifference, int maxDifference, int minPixels, int maxPixels) {
     }
 
-    /** A test's verdict: whether it passed, and how many pixels differ from the first page it names. */
-    record Judged(int test, boolean passed, int differs, int frames, int[] pixels, String missing) {
+    /**
+     * A test's verdict: whether it passed, and how many pixels differ from the first page it names. {@code near}: it
+     * failed by no more than glyph placement can move, or a picture it rests on was taken with stand-in glyphs, so it
+     * is worth drawing again.
+     */
+    record Judged(int test, boolean passed, boolean near, int differs, int frames, int[] pixels, String missing) {
     }
 
-    private record Picture(byte[] deflated, int frames) {
+    private record Picture(byte[] deflated, int frames, boolean stoodIn) {
     }
 
     private final Map<Integer, List<Want>> wants = new HashMap<>();
@@ -65,8 +72,8 @@ final class References {
     }
 
     /** Takes a page's picture and gives the tests that can now be judged. */
-    List<Judged> drawn(int index, int[] pixels, int frames) {
-        Picture picture = new Picture(deflate(pixels), frames);
+    List<Judged> drawn(int index, int[] pixels, int frames, boolean stoodIn) {
+        Picture picture = new Picture(deflate(pixels), frames, stoodIn);
         List<Integer> ready = new ArrayList<>();
         synchronized (this) {
             if (wants.containsKey(index)) {
@@ -117,10 +124,11 @@ final class References {
             }
             int[] pixels = inflate(own.deflated());
             if (missing != null) {
-                judged.add(new Judged(test, false, 0, own.frames(), pixels, missing));
+                judged.add(new Judged(test, false, false, 0, own.frames(), pixels, missing));
                 continue;
             }
-            boolean anyMatch = false, matched = false, told = true;
+            boolean anyMatch = false, matched = false, told = true, near = false;
+            boolean stoodIn = own.stoodIn() || others.stream().anyMatch(Picture::stoodIn);
             int differs = 0;
             for (int i = 0; i < list.size(); i++) {
                 Want want = list.get(i);
@@ -141,11 +149,13 @@ final class References {
                 if (want.match()) {
                     anyMatch = true;
                     matched |= same;
+                    near |= most <= NEAR_DIFFERENCE && count <= NEAR_PIXELS;
                 } else {
                     told &= !same;
                 }
             }
-            judged.add(new Judged(test, told && (!anyMatch || matched), differs, own.frames(), pixels, null));
+            boolean passed = told && (!anyMatch || matched);
+            judged.add(new Judged(test, passed, !passed && (stoodIn || told && near), differs, own.frames(), pixels, null));
         }
         return judged;
     }

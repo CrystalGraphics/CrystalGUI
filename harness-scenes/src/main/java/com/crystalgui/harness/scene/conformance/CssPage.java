@@ -12,6 +12,8 @@ import java.util.Map;
 
 import javax.annotation.Nullable;
 
+import com.crystalgui.ui.dom.Attribute;
+import com.crystalgui.style.CssDefaults;
 import com.crystalgui.style.StyleEngine;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.sheet.StyleSheet;
@@ -27,15 +29,14 @@ import com.crystalgui.widget.text.UIText;
  */
 final class CssPage implements Page {
 
-    /** A browser's defaults, at no specificity so a test's rules beat them. */
+    /**
+     * What a browser's own sheet adds to CSS's initial values, which {@code CssDefaults.WEB} gives the page; at no
+     * specificity so a test's rules beat them.
+     */
     private static final String BROWSER = """
-            :where(.wpt) { box-sizing: content-box; flex-shrink: 1; flex-direction: row; }
-            :where(html, body, div, p, h1, h2, h3, h4, h5, h6, ul, ol, li, dl, dt, dd, pre, blockquote, figure, hr,
-                   section, article, header, footer, nav, main, aside, address, center, form, fieldset, legend, menu,
-                   br, caption, x, y, z) { display: block; }
             :where(span, a, b, i, em, strong, code, sup, sub, small, big, abbr, font, u, s, label, q, cite, var, kbd,
                    samp, mark, time, nobr, bdi, bdo, dfn, ins, del, tt) { display: inline; }
-            :where(html) { width: 800px; height: 600px; color: #000000; font-size: 16px; font-family: "Times New Roman";
+            :where(html) { display: flow-root; width: 800px; height: 600px; color: #000000; font-size: 16px; font-family: "Times New Roman";
                            white-space-collapse: collapse; }
             :where(body) { margin: 8px; }
             :where(p, dl, ul, ol, menu) { margin-top: 1em; margin-bottom: 1em; }
@@ -64,6 +65,7 @@ final class CssPage implements Page {
             :where(sup) { vertical-align: super; font-size: smaller; }
             :where(small) { font-size: smaller; }
             :where(big) { font-size: larger; }
+            :where(.wpt-text) { display: inline; }
             :where(br[data-wpt-line]) { height: 1lh; }
             :where(ruby) { display: ruby; }
             :where(rt) { display: ruby-text; font-size: 50%; line-height: normal; }
@@ -146,6 +148,7 @@ final class CssPage implements Page {
         styles.addStylesheet(BROWSER_SHEET);
         UIElement top = new UIElement();
         stage = new UIElement().addClass("wpt-stage");
+        stage.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         top.append(stage);
         UIElement bits = new UIElement().addClass("wpt-bits");
         for (int b = 0; b < BITS; b++) {
@@ -176,7 +179,7 @@ final class CssPage implements Page {
                     while (open.size() > depth) open.remove(open.size() - 1);
                     UIElement parent = open.isEmpty() ? stage : open.get(open.size() - 1);
                     if (part[0].equals("T")) {
-                        parent.append(new UIText(text(part[2])).addClass("wpt"));
+                        parent.append(new UIText(text(part[2])).addClass("wpt").addClass("wpt-text"));
                     } else {
                         last = new Tag(part[2]);
                         last.addClass("wpt");
