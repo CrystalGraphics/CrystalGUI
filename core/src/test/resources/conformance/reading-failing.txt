@@ -45,54 +45,20 @@ css/css-backgrounds/parsing/box-shadow-invalid.html
   refuses box-shadow: 1 2
 css/css-backgrounds/parsing/box-shadow-valid.html
   takes box-shadow: 1px 1px calc(-1px)
-css/css-borders/corner-shape/corner-invalid.html
-  refuses corner: 10px round / 20px bevel
-  refuses corner: round 10px round
-  refuses corner: 10px round 5px
-  refuses corner: round 10% / 2rem squircle
-css/css-borders/corner-shape/corner-top-invalid.html
-  refuses corner-top: 10px round / 20px bevel
-  refuses corner-top: round 10% / 2rem squircle
-  refuses corner-top: 10px round 5px
-css/css-borders/corner-shape/corner-top-left-invalid.html
-  refuses corner-top-left: 10px round 5px
 css/css-borders/parsing/border-image-invalid.html
   refuses border-image: 1 / none / 1px
 css/css-borders/parsing/border-image-source-invalid.html
   refuses border-image-source: none, url("http://www.example.com/")
-css/css-break/inheritance.html
-  break-before isn't inherited
-css/css-break/parsing/break-after-valid.html
-  takes break-after: avoid-page
-  takes break-after: page
-  takes break-after: left
-  takes break-after: right
-  takes break-after: recto
-  takes break-after: verso
-css/css-break/parsing/break-before-valid.html
-  takes break-before: avoid-page
-  takes break-before: page
-  takes break-before: left
-  takes break-before: right
-  takes break-before: recto
-  takes break-before: verso
 css/css-break/parsing/break-inside-valid.html
   takes break-inside: avoid-page
 css/css-color/inheritance.html
   color is inherited
-css/css-color/parsing/color-valid-system-color.html
-  takes color: AccentColor
-  takes color: AccentColorText
 css/css-conditional/container-queries/scroll-state/container-type-scroll-state-parsing.html
   takes container-type: size scroll-state
   takes container-type: scroll-state inline-size
 css/css-content/parsing/content-valid.html
   takes content: url("picture.svg") "hello"
   takes content: url("picture.svg") "hello" / "alt text"
-  takes content: counter(\})
-  takes content: counter(\}) / "alt text"
-  takes content: counters(\}, ".")
-  takes content: counters(\}, ".") / "alt text"
 css/css-display/inheritance.html
   display isn't inherited
 css/css-display/parsing/display-valid.html
@@ -158,9 +124,6 @@ css/css-display/parsing/display-valid.html
 css/css-display/reading-flow/reading-order-valid.html
   takes reading-order: calc(34.1)
 css/css-easing/linear-timing-functions-syntax.html
-  takes animation-timing-function: linear(0, 0.5 25% 75%, 1 100% 100%)
-  takes animation-timing-function: linear(0, 1.3, 1, 0.92, 1, 0.99, 1, 0.998, 1 100% 100%)
-  takes animation-timing-function: linear(0, 1.3, 1, 0.92, 1, 0.99, 1, 1.004, 0.998, 1 100% 100%)
   takes animation-timing-function: linear(calc(0/0), 1)
 css/css-easing/timing-functions-syntax-valid.html
   takes animation-timing-function: steps(calc(-10), start)
@@ -241,30 +204,6 @@ css/css-grid/parsing/grid-auto-columns-invalid.html
   refuses grid-auto-columns: none
 css/css-grid/parsing/grid-auto-rows-invalid.html
   refuses grid-auto-rows: none
-css/css-grid/parsing/grid-shorthand.html
-  expands grid: fit-content(calc(-0.5em + 10px)) / fit-content(calc(0.5em + 10px))
-css/css-grid/parsing/grid-template-columns-valid.html
-  takes grid-template-columns: calc(-0.5em + 10px)
-  takes grid-template-columns: calc(0.5em + 10px)
-  takes grid-template-columns: minmax(calc(-0.5em + 10px), min-content)
-  takes grid-template-columns: minmax(calc(0.5em + 10px), 5fr)
-  takes grid-template-columns: minmax(max-content, calc(-0.5em + 10px))
-  takes grid-template-columns: minmax(auto, calc(0.5em + 10px))
-  takes grid-template-columns: fit-content(calc(-0.5em + 10px))
-  takes grid-template-columns: fit-content(calc(0.5em + 10px))
-  takes grid-template-columns: repeat(auto-fit, [three] minmax(max-content, 6em) [four])
-css/css-grid/parsing/grid-template-rows-valid.html
-  takes grid-template-rows: calc(-0.5em + 10px)
-  takes grid-template-rows: calc(0.5em + 10px)
-  takes grid-template-rows: minmax(calc(-0.5em + 10px), min-content)
-  takes grid-template-rows: minmax(calc(0.5em + 10px), 5fr)
-  takes grid-template-rows: minmax(max-content, calc(-0.5em + 10px))
-  takes grid-template-rows: minmax(auto, calc(0.5em + 10px))
-  takes grid-template-rows: fit-content(calc(-0.5em + 10px))
-  takes grid-template-rows: fit-content(calc(0.5em + 10px))
-  takes grid-template-rows: repeat(auto-fit, [three] minmax(max-content, 6em) [four])
-css/css-grid/parsing/grid-template-shorthand.html
-  expands grid-template: fit-content(calc(-0.5em + 10px)) / fit-content(calc(0.5em + 10px))
 css/css-images/image-set/image-set-parsing.html
   takes content: image-set(url("example.png") 1x)
   takes content: -webkit-image-set(url("example.png") 1x)
@@ -433,10 +372,6 @@ css/css-ui/parsing/cursor-invalid.html
   refuses cursor: light-dark(linear-gradient(red), none), pointer
   refuses cursor: light-dark(url("https://example.com/"), linear-gradient(red)), pointer
   refuses cursor: light-dark(radial-gradient(red), url("https://example.com/")), pointer
-css/css-ui/parsing/cursor-valid.html
-  takes cursor: image-set("https://example.com/" 1x) 5 6, grab
-  takes cursor: image-set("https://example.com/" 1x, "https://example.com/highres" 2x) 5 6, grab
-  takes cursor: image-set(url("https://example.com/") 0.3x, url("https://example.com/5x") 5x) 6 5, url("https://example.com/") 1 2, pointer
 css/css-ui/parsing/outline-offset-invalid.html
   refuses outline-offset: 1%
   refuses outline-offset: 2px 3px
