@@ -9,6 +9,10 @@ beyond them.
 CrystalGUI also runs your apps off the render thread, keeps them in sync across a network, and gives them a whole desktop to
 live in. And you can build it all in an IDE that works inside your running program.
 
+<p><a href="docs/css/animations/guides/06-cards.md"><img src="images/css/animations/guides/06-cards/opening.webp" alt="A clip of an app called Night Birds. Five cards with birds on them are dealt into a hand, one flies to the middle and leans towards the pointer, then a row of cards is flicked through" width="720"></a></p>
+
+**This is a real CrystalGUI app,** and [one of our guides](docs/css/animations/guides/06-cards.md) shows you how to make it.
+
 There's no browser hidden inside. Build an app, a tool or a game's interface in plain Java and real CSS, on Java 8 or
 anything newer.
 
@@ -51,13 +55,16 @@ All of it is drawn on the graphics card, through Vulkan or OpenGL.
 |---|---|
 | **100%** (837 of 837) | of the CSS property names in Chromium's source are accepted |
 | **100%** (395 of 395) | of the test values for animations, transitions and view transitions are accepted or refused as a browser should |
+| **96%** (662 of 687) | of the grid layout tests put every element where Chrome does, to within a pixel |
 | **97%** (710 of 731) | of the SVG test pictures match Chrome, or come close |
 | **100%** (74 of 74) | of the SMIL test animations match Chrome, or come close |
 | **198** | pages of [guides to its CSS and SVG](#guides-that-teach-you-to-make-your-own-ui-from-nothing), with more than 2,400 pictures and clips |
 
 **The tests are public.** They're from [web-platform-tests](https://github.com/web-platform-tests/wpt), which the makers of
 Chrome, Firefox and Safari share. For SVG, we draw the ones that are a plain drawing with no scripts, and compare each with
-what Chrome draws.
+what Chrome draws. For grids, we add the tests of [Taffy](https://github.com/DioxusLabs/taffy), a layout library, and compare
+the size and position of every element with Chrome's. Tests that need vertical writing, or a
+browser's own scrollbars and buttons, are left out.
 
 ---
 
@@ -66,6 +73,10 @@ what Chrome draws.
 This isn't a small language that looks like CSS. It's the CSS you'd write for Chrome, read and drawn by an engine written in
 Java. **CrystalGUI accepts all 837 CSS property names in Chromium's source,** and we check features against the browsers' own
 tests.
+
+**Here's one card,** first with no CSS, then with five different stylesheets. Its Java never changes:
+
+<p><img src="images/css/README/looks.webp" alt="The same card six times. With no CSS it's four lines of plain text and a grey button. The others look like a travel app, a magazine, a game, a work tool and a poster" width="880"></p>
 
 - **Every kind of layout,** from flexbox and grid to masonry, with
   [an engine of its own](#a-full-dom-and-layout-engine-built-like-a-browsers)
@@ -86,8 +97,9 @@ tests.
 single panel or everything at once.
 
 About 60 of those 837 names do nothing here, mostly because they're for things such as touch screens and printing, and a few
-values are missing. [One page lists every difference](docs/css/reference/web-compatibility.md), and
-[the CSS guides](docs/css/README.md) teach the rest from the start.
+values are missing. [One page lists them all](docs/css/reference/web-compatibility.md). A few things also
+[start out differently](docs/css/README.md#you-know-css-already) from the web, such as a flexbox, which is a column until you
+make it a row. [The CSS guides](docs/css/README.md) teach the rest from the start.
 
 ## A full DOM and layout engine, built like a browser's
 
@@ -119,6 +131,10 @@ too. On the web, you'd write those elements in HTML. Here, they're Java objects:
 **Layout that does the maths for you.** You say how your elements relate to each other, and the engine works out where each one
 goes. When the window, the words or the font change, it works it out again.
 
+**Here's a bag of items getting its layout,** one idea at a time:
+
+<p><a href="docs/css/reference/layout/README.md"><img src="images/css/reference/layout/README/build-up.webp" alt="One bag screen in four steps. First a title, a close button and six items in a column. Then flexbox puts the title and close button at two ends of a row. Then grid puts the items in slots. Then position pins a green 3 on the corner of the potion" width="520"></a></p>
+
 - **Rows, columns and both together:** flexbox, grid, and subgrid, which lines up the insides of separate cards
 - **And the less usual ones:** masonry, tables, text in columns, and words that wrap around a picture
 - **Sizes that fit:** as wide as the words, a share of what's left, a fixed shape, or anything between two limits
@@ -129,6 +145,10 @@ goes. When the window, the words or the font change, it works it out again.
 
 **And it only redoes what it has to.** When a button changes colour, nothing is laid out again, and whatever looks the same as
 before is reused instead of being worked out from the start.
+
+**Our layout engine grew out of [Taffy](https://github.com/DioxusLabs/taffy),** an excellent open-source layout library written
+in Rust, and [its Java port](https://github.com/vfyjxf/taffy-java). Flexbox and grid come from there. We added subgrid, and
+built masonry, tables, columns, floats and anchored popups around it.
 
 [The layout guide](docs/css/reference/layout/README.md) starts from what you're trying to make, and takes you to the right page.
 
@@ -144,6 +164,10 @@ values** we check are accepted or refused as a browser should.
 follows the scroll bar and one you make in Java are all the same `Animation` object. So you can pause, rewind, speed up or wait
 for any of them in the same way, even one that your CSS started, or put a whole app in slow motion. CrystalGUI's own windows
 and taskbar move with the same engine.
+
+**Here's one list twice,** without animations and with them:
+
+<p><a href="docs/css/animations/README.md"><img src="images/css/animations/README/today.webp" alt="A clip of two lists called Today, side by side. A task is ticked in both. On the left everything jumps. On the right a line is drawn through it, it slides away, the others close up, and a ring fills from 3 to 4" width="720"></a></p>
 
 - **Glide from one look to another,** with transitions. It even works for a panel that opens to fit its contents, or an
   element that's only just appearing.
@@ -169,6 +193,10 @@ Most UI libraries can load an SVG as a picture. Here, every shape in it is a rea
 click. CrystalGUI takes nearly every SVG element that Chromium does, and we compare what it draws with Chrome, using the
 browsers' own test pictures. **97% of the still pictures** (710 of 731) and **100% of the SMIL animations** (74 of 74) match
 or come close.
+
+**This potion is one drawing,** and it stays sharp, changes colour and moves:
+
+<p><a href="docs/svg/README.md"><img src="images/svg/README/made.webp" alt="One potion bottle in three cards. Any size: tiny, small and big, all with sharp edges. Any colour: pink, blue and green liquid. Alive: bubbles rise, the liquid rocks, a heart beats, and the bottle glows when the pointer reaches it" width="880"></a></p>
 
 - **Draw anything:** paths, gradients, patterns, markers, masks, clipping, nested drawings, and shapes you reuse
 - **All of SVG's filter effects:** blur, lighting, noise, distortion and the rest, joined together however you like. Any
@@ -197,12 +225,18 @@ Everything here goes further than the web's CSS, and it's still only CSS: put it
 **Glass that behaves like glass.** It bends what's behind it at the edges, splits the light into coloured fringes, catches a
 highlight and has a fine grain. Mix your own, or copy one of seven recipes, such as frosted, liquid, acrylic and mica.
 
+<p><a href="docs/css/reference/images/filters.md#backdrop-filter"><img src="images/css/reference/images/filters/backdrop-filter-presets.webp" alt="Seven sheets of glass in front of a garden rotunda: Default, Clear, Frosted, Liquid, Acrylic, Mica and Prism" width="880"></a></p>
+
 **Photoshop's layer styles, as CSS.** They follow the real outline of what you can see, not the rectangle around it:
 
 - **Strokes** inside, outside or along the edge, painted with a colour, a gradient, a picture or a shader
 - **Glows and shadows** inside or out, as many as you like, with noise and falloff you control
 - **Bevel, emboss and satin,** lit from one light that you can move
 - They work on **text, icons, photos and animated pictures**, and follow the shape as it moves
+
+**Six looks, each with the CSS that makes it:**
+
+<p><a href="docs/css/reference/images/effects-2.md"><img src="images/css/reference/images/effects-2/looks-wall.webp" alt="A gold medal with a gleaming rim, a glossy red heart, a pressed-in blue badge, a faceted gem with a green glow, a silver crown, and a shield with a white outline and blue neon light, each with its CSS" width="600"></a></p>
 
 **All 27 blend modes, the web's and Photoshop's own.** A blend mode mixes an element's colours with whatever is behind it in
 your app, so a title can burn into a photo, or a glow can light up the picture under it. Browsers stop at the web's modes.
@@ -221,6 +255,10 @@ fire can grow when somebody points at it.
 
 Blurry, uneven text gives a UI away. CrystalGUI shapes its letters with **HarfBuzz, the same library that Chrome
 uses**, and draws them on the graphics card, so a word stays crisp whether it's a tiny label or fills the whole screen.
+
+**Each of these titles has a font of its own,** and the rest is CSS:
+
+<p><a href="docs/css/core/19-fonts.md"><img src="images/css/core/19-fonts/finished.webp" alt="Four title cards. Iron Fang in carved gold letters, Wolf Craft in pixels, Neon Howl glowing pink, and Wolf GP in heavy slanted letters on red" width="640"></a></p>
 
 - **Any font:** the ones installed on the computer, or your own TrueType, OpenType, WOFF or WOFF2 files. If a font doesn't
   have a letter, another one fills in for it.
@@ -440,7 +478,7 @@ CrystalGUI keeps the first part and leaves out the second:
 |---|---|---|
 | **You write** | HTML, CSS and JavaScript | Java and CSS |
 | **How it looks** | Chromium's CSS | practically all of Chromium's CSS, and effects that go beyond it |
-| **What's underneath** | a full copy of Chromium and Node.js | CSS, layout, animation and SVG engines written in Java, HarfBuzz for shaping text, and Crystal Graphics, our renderer, which draws it all with Vulkan or OpenGL |
+| **What's underneath** | a full copy of Chromium and Node.js | CSS, layout, animation and SVG engines written in Java, with Taffy at the heart of the layout, HarfBuzz for shaping text, and Crystal Graphics, our renderer, which draws it all with Vulkan or OpenGL |
 | **Ten apps need** | ten copies, [usually 80 to 100 MB each](https://www.electronjs.org/docs/latest/why-electron) when zipped | one library that they all share |
 | **Where it runs** | on its own, as a desktop program | inside a Java program |
 
