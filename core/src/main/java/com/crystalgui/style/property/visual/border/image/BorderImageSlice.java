@@ -106,4 +106,19 @@ public record BorderImageSlice(Offset top, Offset right, Offset bottom, Offset l
             return raw.trim().equalsIgnoreCase("none") ? NONE : BorderImageSlice.parse(raw);
         }
     }
+
+    /** Partway between two slices. Numbers against percentages, or a change of {@code fill}, change halfway. */
+    public static BorderImageSlice interpolate(BorderImageSlice from, BorderImageSlice to, float t) {
+        if (from.isNone() || to.isNone() || from.fill() != to.fill() || from.top().percent() != to.top().percent()
+                || from.right().percent() != to.right().percent() || from.bottom().percent() != to.bottom().percent()
+                || from.left().percent() != to.left().percent()) {
+            return t < 0.5f ? from : to;
+        }
+        return new BorderImageSlice(between(from.top(), to.top(), t), between(from.right(), to.right(), t),
+                between(from.bottom(), to.bottom(), t), between(from.left(), to.left(), t), from.fill());
+    }
+
+    private static Offset between(Offset from, Offset to, float t) {
+        return new Offset(Math.max(0f, from.value() + (to.value() - from.value()) * t), from.percent());
+    }
 }

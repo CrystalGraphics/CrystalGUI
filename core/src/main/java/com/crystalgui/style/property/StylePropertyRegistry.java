@@ -282,18 +282,18 @@ public class StylePropertyRegistry {
      */
     public static final StyleProperty<LayerList<DrawableFit>> BACKGROUND_SIZE = create(
             LayerList.property("background-size", DrawableFit.NONE, DrawableFit.Size::new, DrawableFit::write))
-            .setAllowTransition(true).setInterpolator(layers(StylePropertyRegistry::blendFit))
+            .setAllowTransition(true).setInterpolator(LayerList.interpolating(DrawableFit::interpolate))
             .elideReset();
     /** CSS {@code background-position-x}, initially the area's left edge. {@code background-position} sets it and -y. */
     public static final StyleProperty<LayerList<DrawableAlign.Axis>> BACKGROUND_POSITION_X = create(
             LayerList.property("background-position-x", DrawableAlign.Axis.START,
                     raw -> StyleValue.of(raw, DrawableAlign.Axis.parse(raw, true)), a -> DrawableAlign.Axis.write(a, true)))
-            .setAllowTransition(true).setInterpolator(layers(StylePropertyRegistry::blendAxis))
+            .setAllowTransition(true).setInterpolator(LayerList.interpolating(DrawableAlign.Axis::interpolate))
             .elideReset();
     public static final StyleProperty<LayerList<DrawableAlign.Axis>> BACKGROUND_POSITION_Y = create(
             LayerList.property("background-position-y", DrawableAlign.Axis.START,
                     raw -> StyleValue.of(raw, DrawableAlign.Axis.parse(raw, false)), a -> DrawableAlign.Axis.write(a, false)))
-            .setAllowTransition(true).setInterpolator(layers(StylePropertyRegistry::blendAxis))
+            .setAllowTransition(true).setInterpolator(LayerList.interpolating(DrawableAlign.Axis::interpolate))
             .elideReset();
     /** CSS {@code background-repeat}, initially {@code repeat}. One per layer. */
     public static final StyleProperty<LayerList<BackgroundRepeat>> BACKGROUND_REPEAT = create(
@@ -324,11 +324,7 @@ public class StylePropertyRegistry {
      */
     public static final StyleProperty<Float> ZOOM = create("zoom", 1f).setRange(0.01f, 100f)
             .parsing(CssNumbers::zoom)
-            // A zoom that overshoots to nothing is 1, as a written 0 is
-            .setInterpolator((from, to, t) -> {
-                float zoom = from + (to - from) * t;
-                return zoom > 0f ? zoom : 1f;
-            });
+            .setInterpolator(CssNumbers::blendZoom);
     // Matches real CSS: `color` inherits by default. Layout/box-model properties below (z-index,
     // clip, and everything in LayoutProperties) do not — none of them are inherited in real CSS either.
     public static final StyleProperty<Integer> COLOR = create(new ColorProperty("color", -1)).setInheritable(true);
@@ -496,104 +492,6 @@ public class StylePropertyRegistry {
                     // parses, and an editor adding the property at its initial value wrote exactly that.
                     .setWriter(value -> LineHeightValue.isNormal((Float) value) ? "normal"
                             : StylePropertyRegistry.plainNumber((Float) value));
-    /**
-     * Layer by layer, the shorter list repeating, as CSS does: {@code one} returns null for two values with nothing
-     * between them, and the whole list then changes halfway.
-     */
-    private static <T> IValueInterpolator<LayerList<T>> layers(IValueInterpolator<T> one) {
-        return (from, to, t) -> {
-            int a = from.values().size(), b = to.values().size(), gcd = a;
-            for (int rest = b; rest != 0; ) {
-                int next = gcd % rest;
-                gcd = rest;
-                rest = next;
-            }
-            int count = a / gcd * b;
-            List<T> mixed = new ArrayList<>(count);
-            for (int i = 0; i < count; i++) {
-                T value = one.interpolate(from.at(i), to.at(i), t);
-                if (value == null) return t < 0.5f ? from : to;
-                mixed.add(value);
-            }
-            return new LayerList<>(mixed);
-        };
-    }
-
-    private static DrawableAlign.Axis blendAxis(DrawableAlign.Axis from, DrawableAlign.Axis to, float t) {
-        return new DrawableAlign.Axis(mix(from.factor(), to.factor(), t), mix(from.offset(), to.offset(), t));
-    }
-
-    private static DrawableAlign blendAlign(DrawableAlign from, DrawableAlign to, float t) {
-        return DrawableAlign.of(mix(from.xFactor(), to.xFactor(), t), mix(from.xOffset(), to.xOffset(), t),
-                mix(from.yFactor(), to.yFactor(), t), mix(from.yOffset(), to.yOffset(), t));
-    }
-
-    private static float mix(float from, float to, float t) {
-        return from + (to - from) * t;
-    }
-
-    /** {@code contain}, {@code cover} and {@code auto} have nothing between them and a length. */
-    private static DrawableFit blendFit(DrawableFit from, DrawableFit to, float t) {
-        if (from.equals(to)) return from;
-        if (from.mode() == DrawableFit.Mode.CONTAIN || from.mode() == DrawableFit.Mode.COVER
-                || to.mode() == DrawableFit.Mode.CONTAIN || to.mode() == DrawableFit.Mode.COVER) return null;
-        boolean fromFill = from.mode() == DrawableFit.Mode.FILL, toFill = to.mode() == DrawableFit.Mode.FILL;
-        LengthPercent width = fromFill ? LengthPercent.percent(1f) : from.width();
-        LengthPercent height = fromFill ? LengthPercent.percent(1f) : from.height();
-        LengthPercent toWidth = toFill ? LengthPercent.percent(1f) : to.width();
-        LengthPercent toHeight = toFill ? LengthPercent.percent(1f) : to.height();
-        if ((width == null) != (toWidth == null) || (height == null) != (toHeight == null)) return null;
-        return DrawableFit.sized(blendSize(width, toWidth, t), blendSize(height, toHeight, t));
-    }
-
-    private static LengthPercent blendSize(LengthPercent from, LengthPercent to, float t) {
-        if (from == null) return null;
-        LengthPercent mixed = LengthPercent.lerp(from, to, t);
-        if (mixed.value >= 0f) return mixed;
-        return mixed.percent ? LengthPercent.percent(0f) : LengthPercent.px(0f);
-    }
-
-    private static CssLength blendColumnWidth(CssLength from, CssLength to, float t) {
-        if (from.value() < 0f || to.value() < 0f || from.unit() != to.unit()) return t < 0.5f ? from : to;
-        return new CssLength(Math.max(0f, from.value() + (to.value() - from.value()) * t), from.unit());
-    }
-
-    private static FontSizeAdjust blendSizeAdjust(FontSizeAdjust from, FontSizeAdjust to, float t) {
-        if (!from.metric().equals(to.metric()) || Float.isNaN(from.value()) || Float.isNaN(to.value())) {
-            return t < 0.5f ? from : to;
-        }
-        float value = Math.max(0f, from.value() + (to.value() - from.value()) * t);
-        return FontSizeAdjust.parse(from.metric() + " " + String.format(Locale.ROOT, "%.6f", value));
-    }
-
-    /** Every side must keep its kind, or the whole value changes halfway. */
-    private static BorderImageSides blendSides(BorderImageSides from, BorderImageSides to, float t) {
-        if (from.top().kind() != to.top().kind() || from.right().kind() != to.right().kind()
-                || from.bottom().kind() != to.bottom().kind() || from.left().kind() != to.left().kind()) {
-            return t < 0.5f ? from : to;
-        }
-        return new BorderImageSides(blendSide(from.top(), to.top(), t), blendSide(from.right(), to.right(), t),
-                blendSide(from.bottom(), to.bottom(), t), blendSide(from.left(), to.left(), t));
-    }
-
-    private static BorderImageSides.Side blendSide(BorderImageSides.Side from, BorderImageSides.Side to, float t) {
-        return new BorderImageSides.Side(from.kind(), Math.max(0f, from.value() + (to.value() - from.value()) * t));
-    }
-
-    private static BorderImageSlice blendSlice(BorderImageSlice from, BorderImageSlice to, float t) {
-        if (from.isNone() || to.isNone() || from.fill() != to.fill() || from.top().percent() != to.top().percent()
-                || from.right().percent() != to.right().percent() || from.bottom().percent() != to.bottom().percent()
-                || from.left().percent() != to.left().percent()) {
-            return t < 0.5f ? from : to;
-        }
-        return new BorderImageSlice(blendOffset(from.top(), to.top(), t), blendOffset(from.right(), to.right(), t),
-                blendOffset(from.bottom(), to.bottom(), t), blendOffset(from.left(), to.left(), t), from.fill());
-    }
-
-    private static BorderImageSlice.Offset blendOffset(BorderImageSlice.Offset from, BorderImageSlice.Offset to, float t) {
-        return new BorderImageSlice.Offset(Math.max(0f, from.value() + (to.value() - from.value()) * t), from.percent());
-    }
-
     /** {@code 1.5} rather than {@code 1.5f}'s {@code 1.5}, and {@code 2} rather than {@code 2.0}. */
     static String plainNumber(float value) {
         return value == Math.rint(value) ? String.valueOf((long) value) : String.valueOf(value);
@@ -906,7 +804,7 @@ public class StylePropertyRegistry {
             create("font-size-adjust", FontSizeAdjust.class, FontSizeAdjust.NONE,
                     raw -> StyleValue.of(raw, FontSizeAdjust.parse(raw))).setInheritable(true)
                     .setWriter(FontSizeAdjust::toString).setAllowTransition(true)
-                    .setInterpolator(StylePropertyRegistry::blendSizeAdjust);
+                    .setInterpolator(FontSizeAdjust::interpolate);
     /** CSS {@code font-language-override}: an OpenType language tag, or {@code normal}. Inherited. */
     public static final StyleProperty<String> FONT_LANGUAGE_OVERRIDE =
             create("font-language-override", String.class, "normal",
@@ -1103,10 +1001,10 @@ public class StylePropertyRegistry {
     /** CSS {@code mask-size}, initially {@code auto}, as {@link #BACKGROUND_SIZE}. */
     public static final StyleProperty<LayerList<DrawableFit>> MASK_SIZE = create(
             LayerList.property("mask-size", DrawableFit.NONE, DrawableFit.Size::new, DrawableFit::write))
-            .setAllowTransition(true).setInterpolator(layers(StylePropertyRegistry::blendFit));
+            .setAllowTransition(true).setInterpolator(LayerList.interpolating(DrawableFit::interpolate));
     public static final StyleProperty<LayerList<DrawableAlign>> MASK_POSITION = create(
             LayerList.property("mask-position", DrawableAlign.TOP_LEFT, DrawableAlign.Value::new, DrawableAlign::write))
-            .setAllowTransition(true).setInterpolator(layers(StylePropertyRegistry::blendAlign));
+            .setAllowTransition(true).setInterpolator(LayerList.interpolating(DrawableAlign::interpolate));
     /** CSS {@code mask-repeat}, initially {@code repeat}. */
     public static final StyleProperty<LayerList<BackgroundRepeat>> MASK_REPEAT = create(
             LayerList.property("mask-repeat", BackgroundRepeat.REPEAT, BackgroundRepeat.Value::new, String::valueOf));
@@ -1146,15 +1044,15 @@ public class StylePropertyRegistry {
     public static final StyleProperty<BorderImageSlice> BORDER_IMAGE_SLICE =
             create("border-image-slice", BorderImageSlice.class, BorderImageSlice.INITIAL, BorderImageSlice.Value::new)
                     .setWriter(BorderImageSlice::write).setAllowTransition(true)
-                    .setInterpolator(StylePropertyRegistry::blendSlice);
+                    .setInterpolator(BorderImageSlice::interpolate);
     public static final StyleProperty<BorderImageSides> BORDER_IMAGE_WIDTH =
             create("border-image-width", BorderImageSides.class, BorderImageSides.WIDTH, BorderImageSides.Width::new)
                     .setWriter(BorderImageSides::write).setAllowTransition(true)
-                    .setInterpolator(StylePropertyRegistry::blendSides);
+                    .setInterpolator(BorderImageSides::interpolate);
     public static final StyleProperty<BorderImageSides> BORDER_IMAGE_OUTSET =
             create("border-image-outset", BorderImageSides.class, BorderImageSides.OUTSET, BorderImageSides.Outset::new)
                     .setWriter(BorderImageSides::write).setAllowTransition(true)
-                    .setInterpolator(StylePropertyRegistry::blendSides);
+                    .setInterpolator(BorderImageSides::interpolate);
     public static final StyleProperty<BorderImageRepeat> BORDER_IMAGE_REPEAT =
             create("border-image-repeat", BorderImageRepeat.class, BorderImageRepeat.INITIAL, BorderImageRepeat.Value::new)
                     .setWriter(BorderImageRepeat::write);
@@ -1336,7 +1234,7 @@ public class StylePropertyRegistry {
         return StyleValue.of(raw, length == null || length.unit() == CssLength.Unit.PERCENT || length.value() < 0f ? null : length);
     }).setWriter(length -> length.value() < 0f ? "auto"
             : plainNumber(length.value()) + (length.unit() == CssLength.Unit.EM ? "em" : "px"))
-            .setAllowTransition(true).setInterpolator(StylePropertyRegistry::blendColumnWidth));
+            .setAllowTransition(true).setInterpolator(CssLength::interpolate));
     public static final StyleProperty<ColumnFill> COLUMN_FILL = create("column-fill", ColumnFill.class, ColumnFill.BALANCE);
     public static final StyleProperty<ColumnSpan> COLUMN_SPAN = create("column-span", ColumnSpan.class, ColumnSpan.NONE);
     public static final StyleProperty<ColumnBreak> BREAK_BEFORE = create("break-before", ColumnBreak.class, ColumnBreak.AUTO);
