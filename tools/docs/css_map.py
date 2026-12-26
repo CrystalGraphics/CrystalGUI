@@ -134,6 +134,7 @@ secs = [
  K('Sums|', V+'units#sums-calc-min-max-and-clamp', 'calc()', 'min()', 'max()', 'clamp()'),
  K('An element\'s place among the others|', V+'units#an-elements-place-sibling-index-and-sibling-count', 'sibling-index()', 'sibling-count()'),
  K('Sums with auto|', M+'transitions#calc-size', 'calc-size()'),
+ K('An edge or a size of another element|', L+'positioning/anchor-positioning#anchor', 'anchor()', 'anchor-size()'),
  K('Colours|, and all 148 names', V+'colours', '#d9a93f', 'rgb()', 'rgba()', 'hsl()', 'hwb()', 'lab()', 'lch()', 'oklab()', 'oklch()', 'color()', 'color-mix()', 'light-dark()', 'currentcolor'),
  K('Files|', V+'url', 'url()'),
  K('Variables|', 'core/13-variables', '--name', 'var()'),
