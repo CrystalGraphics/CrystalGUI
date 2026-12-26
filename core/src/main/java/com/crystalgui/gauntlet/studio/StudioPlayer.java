@@ -1398,7 +1398,8 @@ public final class StudioPlayer {
         JsonElement pointer = pointer(card, crop[0], crop[1]);
         // The cursor's own pixels follow from its name
         if (pointer.isJsonObject()) pointer.getAsJsonObject().remove("art");
-        return "crop\t0\t" + Arrays.toString(crop) + "\t" + CgJsonOps.toText(pointer) + "\n" + card.elements.numbers();
+        String at = CgJsonOps.toText(pointer).replaceAll("\\s*\\n\\s*", " ");
+        return "crop\t0\t" + Arrays.toString(crop) + "\t" + at + "\n" + card.elements.numbers();
     }
 
     /** The first line of two dumps that isn't the same, for saying what never settles. */

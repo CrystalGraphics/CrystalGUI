@@ -5,6 +5,8 @@
 Exits 1 if anything differs, including a shot or an element only one side has.
 """
 import argparse
+import gzip
+import json
 import sys
 from collections import Counter
 from pathlib import Path
@@ -15,13 +17,20 @@ FIELDS = ("tree", "path", "element", "box", "on top", "text")
 def load(file):
     """{(frame, tree, path): the line's cells} for one shot."""
     out, frame = {}, ""
-    for line in file.read_text(encoding="utf-8").split("\n"):
+    for line in gzip.decompress(file.read_bytes()).decode("utf-8").split("\n"):
         if line.startswith("# frame "):
             frame = line[8:]
         elif line:
             cells = line.rstrip("\t").split("\t")
             out[frame, cells[0], cells[1]] = cells
     return out
+
+
+def failures(root):
+    """{shot: why} for each shot a run couldn't write."""
+    return {f"{file.parent.relative_to(root).as_posix()}/{shot}": said.get("error", "")
+            for file in root.rglob("result.json")
+            for shot, said in json.loads(file.read_text(encoding="utf-8")).items() if not said["ok"]}
 
 
 def differences(before, after):
@@ -42,11 +51,14 @@ def main():
     parser.add_argument("--show", type=int, default=20, help="differing elements printed")
     args = parser.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")
-    before, after = ({file.relative_to(root).as_posix(): file for file in root.rglob("*.numbers")}
+    before, after = ({file.relative_to(root).as_posix(): file for file in root.rglob("*.numbers.gz")}
                      for root in (args.before, args.after))
     if not before:
         sys.exit(f"nothing to compare: no dumps in {args.before}")
     elements, moved, shown, whats = 0, 0, 0, Counter()
+    failed = {**failures(args.before), **failures(args.after)}
+    for name, why in sorted(failed.items()):
+        print(f"failed: {name}: {why[:300]}")
     for name in sorted(before.keys() ^ after.keys()):
         print(f"only {'before' if name in before else 'after'}: {name}")
     for name in sorted(before.keys() & after.keys()):
@@ -68,10 +80,10 @@ def main():
                 for what, old, new in found[:8]:
                     print(f"    {what}: {old} -> {new}")
     missing = len(before.keys() ^ after.keys())
-    print(f"{len(before.keys() & after.keys())} shots, {elements} elements, {moved} differ, {missing} shots on one side only")
+    print(f"{len(before.keys() & after.keys())} shots, {elements} elements, {moved} differ, {missing} shots on one side only, {len(failed)} failed")
     if whats:
         print("by what:", ", ".join(f"{what} {count}" for what, count in whats.most_common(15)))
-    sys.exit(1 if moved or missing else 0)
+    sys.exit(1 if moved or missing or failed else 0)
 
 
 if __name__ == "__main__":
