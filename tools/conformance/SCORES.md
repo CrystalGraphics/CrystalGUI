@@ -1,0 +1,8 @@
+# Scores
+
+web-platform-tests `0a65532a3871`.
+
+| Suite | Right | Of | | Left out |
+|---|---|---|---|---|
+| movement | 22,676 | 37,497 | 60.5% | 3318: Chrome fails it too; 28: not a moment: the reading suite has it; 13424: not played yet: animate(); 2877: not played yet: composition; 182: not played yet: not-animatable |
+| reading | 17,061 | 26,825 | 63.6% | 1252: Chrome fails it too; 16129: not played yet: computed; 34: not played yet: forgiving-selector; 88: not played yet: inherited; 54: not played yet: invalid-rule; 957: not played yet: invalid-selector; 3: not played yet: no-interpolation; 223: not played yet: not-inherited; 454: not played yet: shorthand; 111: not played yet: valid-rule; 811: not played yet: valid-selector |

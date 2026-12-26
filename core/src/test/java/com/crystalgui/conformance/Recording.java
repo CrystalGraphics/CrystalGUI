@@ -1,0 +1,84 @@
+package com.crystalgui.conformance;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.Locale;
+import java.util.function.BiConsumer;
+
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+
+/**
+ * Public test pages as {@code tools/conformance/record.py} heard them played in Chrome: each page's CSS and elements, and
+ * its cases in order, with Chrome's own answer to each.
+ *
+ * <pre>{@code
+ * Recording.open("reading").forEach((page, test) -> {
+ *     if (test.kind().equals("valid")) ... test.property(), test.value(), test.chrome() ...
+ * });
+ * }</pre>
+ */
+final class Recording {
+
+    /** One page. {@code css} and {@code body} are "" where it has none. */
+    record Page(String path, String css, String body) {
+    }
+
+    /** One call to a helper of the tests. {@code all} has everything heard, for what has no method here. */
+    record Case(JsonObject all) {
+
+        String kind() {
+            return text("kind");
+        }
+
+        /** As CSS spells it: some pages write {@code backgroundColor}. */
+        String property() {
+            String name = text("property");
+            return name.startsWith("--") ? name : name.replaceAll("([A-Z])", "-$1").toLowerCase(Locale.ROOT);
+        }
+
+        String value() {
+            return text("value");
+        }
+
+        /** Whether Chrome passes it. */
+        boolean chrome() {
+            return all.has("chrome") && all.get("chrome").getAsBoolean();
+        }
+
+        /** What was heard under {@code name}, or null. */
+        String text(String name) {
+            JsonElement found = all.get(name);
+            return found == null || found.isJsonNull() || !found.isJsonPrimitive() ? null : found.getAsString();
+        }
+    }
+
+    private final JsonObject pages;
+
+    private Recording(JsonObject pages) {
+        this.pages = pages;
+    }
+
+    static Recording open(String suite) throws IOException {
+        try (InputStream in = Recording.class.getResourceAsStream("/conformance/" + suite + ".json")) {
+            if (in == null) throw new IOException("no recording of " + suite + ": python tools/conformance/record.py " + suite);
+            return new Recording(JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject()
+                    .getAsJsonObject("pages"));
+        }
+    }
+
+    void forEach(BiConsumer<Page, Case> play) {
+        for (var each : pages.entrySet()) {
+            JsonObject page = each.getValue().getAsJsonObject();
+            Page at = new Page(each.getKey(), text(page, "css"), text(page, "body"));
+            for (JsonElement test : page.getAsJsonArray("cases")) play.accept(at, new Case(test.getAsJsonObject()));
+        }
+    }
+
+    private static String text(JsonObject from, String name) {
+        return from.has(name) ? from.get(name).getAsString() : "";
+    }
+}

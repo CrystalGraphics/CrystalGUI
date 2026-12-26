@@ -360,6 +360,12 @@ test pages — Copyright © 2018 Visly Inc., © 2026 Taffy Authors, licensed MIT
 `css/css-grid/subgrid` — Copyright © web-platform-tests contributors, licensed BSD-3-Clause. **Modified**: each page is
 kept as its elements, their styles and the boxes Chrome gave them, by `tools/browser-layout/record.py`. Neither ships.
 
+## Conformance tests recorded from a browser (BSD-3-Clause)
+
+`core/src/test/resources/conformance/` holds cases of the [Web Platform Tests](https://github.com/web-platform-tests/wpt)'
+`css` pages — Copyright © web-platform-tests contributors, licensed BSD-3-Clause. **Modified**: each page is kept as its CSS, its
+elements and the calls it makes to the tests' helpers, with what Chrome answered, by `tools/conformance/record.py`. None of it ships.
+
 ## Chromium — `TableColumns` (BSD-3-Clause)
 
 `core/src/main/java/com/crystalgui/widget/text/TableColumns.java` is a port of Blink's table column

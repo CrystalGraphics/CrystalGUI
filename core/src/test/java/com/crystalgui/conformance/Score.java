@@ -1,0 +1,126 @@
+package com.crystalgui.conformance;
+
+import static org.junit.Assert.fail;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.TreeSet;
+import java.util.concurrent.Callable;
+
+import com.google.gson.GsonBuilder;
+
+/**
+ * How many of a suite's checks come out as Chrome has them. A score can only go up: the checks that fail are listed beside
+ * the recording, in {@code <name>-failing.txt}, and {@link #hold} fails on one that isn't there.
+ *
+ * <pre>{@code
+ * Score score = new Score("reading");
+ * score.check(page.path(), "color: gold", () -> reads("color", "gold") ? null : "refused");   // null is right
+ * score.leaveOut("Chrome fails it too");                                                      // counted, and published
+ * score.hold();
+ * }</pre>
+ *
+ * <ul>
+ *   <li>Leave a check out only for a reason the README of {@code tools/conformance} lists. A feature that isn't here yet fails.</li>
+ *   <li>{@link #hold} writes the results to {@code build/conformance}. When the list is out of date,
+ *       {@code python tools/conformance/scores.py --accept} takes the new one.</li>
+ * </ul>
+ */
+final class Score {
+
+    private final String name;
+    private int run, passed;
+    private final Map<String, Integer> leftOut = new TreeMap<>();
+    /** By page, in the order played: each failing check, and what came out. */
+    private final Map<String, Map<String, String>> failing = new LinkedHashMap<>();
+    private final Map<String, Integer> named = new HashMap<>();
+
+    Score(String name) {
+        this.name = name;
+    }
+
+    /** Plays one check. {@code problem} answers null when it comes out right, and otherwise what came out; so does throwing. */
+    void check(String page, String what, Callable<String> problem) {
+        run++;
+        String wrong;
+        try {
+            wrong = problem.call();
+        } catch (Exception | StackOverflowError e) {
+            wrong = "threw " + e;
+        }
+        String line = what.replaceAll("\\s+", " ").trim();
+        // A page can ask the same thing twice
+        int times = named.merge(page + '\n' + line, 1, Integer::sum);
+        if (times > 1) line += "  #" + times;
+        if (wrong == null) passed++;
+        else failing.computeIfAbsent(page, p -> new LinkedHashMap<>()).put(line, wrong.replaceAll("\\s+", " "));
+    }
+
+    void leaveOut(String reason) {
+        leftOut.merge(reason, 1, Integer::sum);
+    }
+
+    /** Prints and writes the score, and fails if a check that used to come out right doesn't, or the list is out of date. */
+    void hold() throws IOException {
+        System.out.printf("CONFORMANCE %s: %d of %d (%.1f%%), left out %s%n", name, passed, run, 100.0 * passed / run, leftOut);
+        Path out = root().resolve("build").resolve("conformance");
+        Files.createDirectories(out);
+        StringBuilder list = new StringBuilder();
+        failing.forEach((page, checks) -> {
+            list.append(page).append('\n');
+            checks.keySet().forEach(each -> list.append("  ").append(each).append('\n'));
+        });
+        Files.writeString(out.resolve(name + "-failing.txt"), list);
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("suite", name);
+        result.put("passed", passed);
+        result.put("run", run);
+        result.put("leftOut", leftOut);
+        result.put("failing", failing);
+        Files.writeString(out.resolve(name + ".json"), new GsonBuilder().disableHtmlEscaping().setPrettyPrinting().create().toJson(result));
+
+        TreeSet<String> known = keys(known()), now = keys(list.toString());
+        List<String> worse = new ArrayList<>(now), better = new ArrayList<>(known);
+        worse.removeAll(known);
+        better.removeAll(now);
+        if (!worse.isEmpty()) {
+            fail(name + ": " + worse.size() + " that came out right no longer do. Every failure is in build/conformance/" + name + ".json\n"
+                    + String.join("\n", worse.subList(0, Math.min(40, worse.size()))));
+        }
+        if (!better.isEmpty()) {
+            fail(name + ": " + better.size() + " come out right now. Take the new list: python tools/conformance/scores.py --accept");
+        }
+    }
+
+    /** The repository's folder: a test runs in its module's. */
+    private static Path root() {
+        Path at = Path.of("").toAbsolutePath();
+        while (at.getParent() != null && !Files.exists(at.resolve("settings.gradle.kts"))) at = at.getParent();
+        return at;
+    }
+
+    private String known() throws IOException {
+        try (InputStream in = Score.class.getResourceAsStream("/conformance/" + name + "-failing.txt")) {
+            return in == null ? "" : new String(in.readAllBytes(), StandardCharsets.UTF_8);
+        }
+    }
+
+    private static TreeSet<String> keys(String list) {
+        TreeSet<String> out = new TreeSet<>();
+        String page = "";
+        for (String line : list.split("\r?\n")) {
+            if (line.startsWith("  ")) out.add(page + " | " + line.substring(2));
+            else page = line;
+        }
+        return out;
+    }
+}
