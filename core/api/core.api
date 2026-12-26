@@ -10996,6 +10996,7 @@ com/crystalgui/style/TaffyBridge
   method public setPaddingTop (Ldev/vfyjxf/taffy/style/LengthPercentageAuto;)V
   method public setPosition (Ldev/vfyjxf/taffy/style/TaffyPosition;)V
   method public setRight (Ldev/vfyjxf/taffy/style/LengthPercentageAuto;)V
+  method public setTable (Ldev/vfyjxf/taffy/style/TableStyle;)V
   method public setTop (Ldev/vfyjxf/taffy/style/LengthPercentageAuto;)V
   method public setWebLayout (Z)V
   method public setWidth (Ldev/vfyjxf/taffy/style/TaffyDimension;)V
@@ -12306,6 +12307,7 @@ com/crystalgui/style/property/layout/FlexShorthand
   method public expand (Ljava/util/List;Ljava/lang/String;Z)Z
   method public longhands ()Ljava/util/List;
   method public name ()Ljava/lang/String;
+  method public,static isOmitted (Ldev/vfyjxf/taffy/style/TaffyDimension;)Z
 com/crystalgui/style/property/layout/FlowDisplay
   access public,final,enum
   extends java/lang/Enum
@@ -13746,7 +13748,13 @@ com/crystalgui/style/property/visual/column/ColumnBreak
   field public,static,final AUTO Lcom/crystalgui/style/property/visual/column/ColumnBreak;
   field public,static,final AVOID Lcom/crystalgui/style/property/visual/column/ColumnBreak;
   field public,static,final AVOID_COLUMN Lcom/crystalgui/style/property/visual/column/ColumnBreak;
+  field public,static,final AVOID_PAGE Lcom/crystalgui/style/property/visual/column/ColumnBreak;
   field public,static,final COLUMN Lcom/crystalgui/style/property/visual/column/ColumnBreak;
+  field public,static,final LEFT Lcom/crystalgui/style/property/visual/column/ColumnBreak;
+  field public,static,final PAGE Lcom/crystalgui/style/property/visual/column/ColumnBreak;
+  field public,static,final RECTO Lcom/crystalgui/style/property/visual/column/ColumnBreak;
+  field public,static,final RIGHT Lcom/crystalgui/style/property/visual/column/ColumnBreak;
+  field public,static,final VERSO Lcom/crystalgui/style/property/visual/column/ColumnBreak;
   method public forces ()Z
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/column/ColumnBreak;
   method public,static values ()[Lcom/crystalgui/style/property/visual/column/ColumnBreak;

@@ -1,6 +1,7 @@
 package com.crystalgui.style.property.visual.cursor;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.StringJoiner;
@@ -48,9 +49,13 @@ public record CursorImages(List<CursorPicture> pictures) {
         List<String> tokens = CssParsingUtil.splitTopLevelSpaces(part);
         if (tokens.size() != 1 && tokens.size() != 3) return null;
         String url = tokens.get(0);
-        if (!url.regionMatches(true, 0, "url(", 0, 4) || !url.endsWith(")")) return null;
+        String named = url.toLowerCase(Locale.ROOT);
+        boolean set = named.startsWith("image-set(") || named.startsWith("-webkit-image-set(");
+        if (!set && !named.startsWith("url(") || !url.endsWith(")")) return null;
         // An SVG is drawn, not a file of pixels a cursor can be made of
-        if (!(ImageValue.parse(url) instanceof CgUiImage.Picture file)) return null;
+        CgUiImage image = ImageValue.parse(url);
+        if (image instanceof CgUiImage.ImageSet options) image = actualSize(options);
+        if (!(image instanceof CgUiImage.Picture file)) return null;
         if (tokens.size() == 1) return new CursorPicture(file.path(), 0, 0);
         try {
             return new CursorPicture(file.path(), Math.round(Float.parseFloat(tokens.get(1))),
@@ -58,6 +63,13 @@ public record CursorImages(List<CursorPicture> pictures) {
         } catch (NumberFormatException notNumbers) {
             return null;
         }
+    }
+
+    /** A cursor is shown at its file's pixels, so the option nearest 1x. */
+    private static CgUiImage actualSize(CgUiImage.ImageSet set) {
+        return set.options().stream()
+                .min(Comparator.comparingDouble(option -> Math.abs(Math.log(option.resolution()))))
+                .orElseThrow().image();
     }
 
     public String write() {

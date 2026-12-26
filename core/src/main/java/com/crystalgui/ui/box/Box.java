@@ -162,6 +162,9 @@ public final class Box {
     NodeId stand;
     @Nullable
     ComputedStyle standFor;
+    /** The style of the stand-in's parent when it was last fitted, whose padding places it in a grid. */
+    @Nullable
+    ComputedStyle standHostFor;
     float standWidth, standHeight, standX, standY;
     /** The fixed boxes laid out against this one, or null. */
     @Nullable

@@ -48,7 +48,7 @@ public class SmallValueFormsTest extends UiDocumentTestBase {
         computes("flex-wrap: balance wrap-reverse;", LayoutProperties.FLEX_WRAP, FlexWrap.WRAP_REVERSE_BALANCE);
         computes("flex-flow: row wrap balance;", LayoutProperties.FLEX_WRAP, FlexWrap.BALANCE);
         computes("flex-line-count: 0;", LayoutProperties.FLEX_LINE_COUNT, 1);
-        computes("justify-content: right;", LayoutProperties.JUSTIFY_CONTENT, AlignContent.END);
+        computes("justify-content: right;", LayoutProperties.JUSTIFY_CONTENT, AlignContent.RIGHT);
         computes("justify-content: flow-end;", LayoutProperties.JUSTIFY_CONTENT, AlignContent.FLEX_END);
         computes("place-content: last baseline unsafe center;", LayoutProperties.ALIGN_CONTENT, AlignContent.END);
         computes("place-content: last baseline unsafe center;", LayoutProperties.JUSTIFY_CONTENT, AlignContent.CENTER);

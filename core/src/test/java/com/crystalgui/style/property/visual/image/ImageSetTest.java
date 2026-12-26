@@ -2,6 +2,7 @@ package com.crystalgui.style.property.visual.image;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertSame;
 
 import org.junit.Test;
 
@@ -56,10 +57,12 @@ public class ImageSetTest {
 
     @Test
     public void whatIsNotOne() {
-        for (String bad : new String[] {"image-set()", "image-set(\"a:a.png\" 0x)", "image-set(\"a:a.png\" 1x 2x)",
+        for (String bad : new String[] {"image-set()", "image-set(\"a:a.png\" -1x)", "image-set(\"a:a.png\" 1x 2x)",
                 "image-set(\"a:a.png\" wide)", "image-set(image-set(\"a:a.png\") 2x)", "image-set(none 1x)"}) {
             assertNull(bad, ImageValue.parse(bad));
         }
+        // Valid CSS, and a candidate of no resolution is never drawn
+        assertSame(CgUiImage.NONE, ImageValue.parse("image-set(\"a:a.png\" 0x)"));
     }
 
     @Test

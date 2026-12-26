@@ -127,7 +127,7 @@ public class SelectorParserTest {
         refused(":nth-col(2)", ":nth-col()");
         refused(":locked", ":state(locked)");
         refused("text::unheard-of", "::highlight");
-        refused(".a\\:b", "\\");
+        assertEquals("a:b", Selector.parse(".a\\:b").subject().simple().get(0).name());
     }
 
     @Test

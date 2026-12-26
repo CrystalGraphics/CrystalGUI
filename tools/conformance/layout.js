@@ -41,19 +41,23 @@
     for (const [e, d] of old) {
       const c = getComputedStyle(e);
       if (c.writingMode !== 'horizontal-tb') skip.push('writing-mode');
-      if (/^(FIELDSET|BUTTON|INPUT|SELECT|TABLE|TEXTAREA|LEGEND|IFRAME|VIDEO)$/.test(e.tagName)) skip.push(e.tagName.toLowerCase());
+      if (/^(FIELDSET|BUTTON|INPUT|SELECT|TEXTAREA|LEGEND|IFRAME|VIDEO)$/.test(e.tagName)) skip.push(e.tagName.toLowerCase());
       if (/scroll/.test(c.overflowX + c.overflowY + c.scrollbarGutter) || c.scrollbarGutter !== 'auto') skip.push('scrollbar');
       // `auto` lays out as `hidden` does until something overflows and a scrollbar takes room
       if (/auto/.test(c.overflowX + c.overflowY) && (e.scrollWidth > e.clientWidth || e.scrollHeight > e.clientHeight)) skip.push('overflow auto');
       if (c.position === 'fixed') skip.push(c.position);
-      if (/table|list-item|contents/.test(d)) skip.push(d);
+      if (/list-item|contents/.test(d)) skip.push(d);
     }
     // A flow-root body, so no child's margin moves the whole page
     document.body.style.cssText = (flows ? 'display:flow-root'
       : 'display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch') + ';margin:0;padding:0;width:800px;position:relative';
     for (const [e, d] of old) {
-      if (/^inline/.test(d)) e.style.setProperty('align-self', 'flex-start', 'important');
-      if (/grid/.test(d)) e.style.setProperty('display', 'grid', 'important');
+      const table = /table/.test(d);
+      // A table is as wide as its content where a block around it, rewritten as a column, would stretch it
+      if (/^inline/.test(d) || (table && /^(inline-)?table$/.test(d) && !/flex|grid/.test(old.get(e.parentElement) || '')))
+        e.style.setProperty('align-self', 'flex-start', 'important');
+      if (table) e.style.setProperty('display', d, 'important');
+      else if (/grid/.test(d)) e.style.setProperty('display', 'grid', 'important');
       else if (/flex/.test(d)) e.style.setProperty('display', 'flex', 'important');
       else if (d !== 'none' && flows) {
         e.style.setProperty('display', /^(flow-root|inline-block)$/.test(d) ? 'flow-root' : 'block', 'important');
@@ -101,8 +105,13 @@
           || (out[p] === '0' && /^flex/.test(p)) || (out[p] === 'row' && p === 'grid-auto-flow') || (out[p] === 'nowrap' && p === 'flex-wrap')) delete out[p];
       }
       if (shrinking && c.flexShrink !== '0') out['flex-shrink'] = c.flexShrink;
-      // The width and height attributes of a picture are CSS no rule wrote
-      if (e.tagName === 'IMG') for (const side of ['width', 'height']) {
+      // What the browser's own stylesheet and HTML's attributes give a table's parts
+      if (/table/.test(old.get(e) || '')) {
+        for (const p of ['box-sizing', 'border-spacing', 'border-collapse', 'table-layout', 'caption-side', 'empty-cells',
+          'vertical-align', 'padding-top', 'padding-right', 'padding-bottom', 'padding-left']) out[p] = c.getPropertyValue(p);
+      }
+      // The width and height attributes of a picture or a table's part are CSS no rule wrote
+      if (/^(IMG|TABLE|TD|TH|COL|COLGROUP|TR)$/.test(e.tagName)) for (const side of ['width', 'height']) {
         const v = e.getAttribute(side);
         if (v && !out[side]) out[side] = /%$/.test(v) ? v : parseFloat(v) + 'px';
       }

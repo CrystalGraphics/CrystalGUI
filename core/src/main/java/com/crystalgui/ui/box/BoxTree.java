@@ -1,5 +1,8 @@
 package com.crystalgui.ui.box;
 
+import dev.vfyjxf.taffy.style.GridPlacement;
+import dev.vfyjxf.taffy.geometry.TaffyLine;
+import com.crystalgui.widget.display.UIImage;
 import dev.vfyjxf.taffy.geometry.FloatPoint;
 import dev.vfyjxf.taffy.style.TaffyStyle;
 import dev.vfyjxf.taffy.style.BoxSizing;
@@ -821,7 +824,21 @@ public final class BoxTree {
         style.padding = TaffyRect.all(LengthPercentage.ZERO);
         style.border = TaffyRect.all(LengthPercentage.ZERO);
         style.aspectRatio = Float.NaN;
+        if (box.naturalHost.bridge.style.display == TaffyDisplay.GRID) gridStand(box, style);
         return style;
+    }
+
+    /**
+     * A grid that doesn't hold an absolute child ignores its grid lines, and places it in its content box rather than
+     * its padding box.
+     */
+    private static void gridStand(Box box, TaffyStyle style) {
+        style.gridRow = new TaffyLine<>(GridPlacement.AUTO_INSTANCE, GridPlacement.AUTO_INSTANCE);
+        style.gridColumn = new TaffyLine<>(GridPlacement.AUTO_INSTANCE, GridPlacement.AUTO_INSTANCE);
+        FloatRect in = box.naturalHost.padding;
+        TaffyRect<LengthPercentageAuto> own = style.margin;
+        style.margin = new TaffyRect<>(past(own.left, in.left), past(own.right, in.right), past(own.top, in.top),
+                past(own.bottom, in.bottom));
     }
 
     /** Sizes each stand-in as the last layout sized its box: true when another layout is needed. */
@@ -830,16 +847,21 @@ public final class BoxTree {
         for (int i = 0; i < fixed.size(); i++) {
             Box box = fixed.get(i);
             if (box.stand == null || box.standFor == box.appliedStyle && box.standWidth == box.width
-                    && box.standHeight == box.height) {
+                    && box.standHeight == box.height && box.standHostFor == box.naturalHost.appliedStyle) {
                 continue;
             }
             box.standFor = box.appliedStyle;
+            box.standHostFor = box.naturalHost.appliedStyle;
             box.standWidth = box.width;
             box.standHeight = box.height;
             taffy.setStyle(box.stand, standStyle(box));
             changed = true;
         }
         return changed;
+    }
+
+    private static LengthPercentageAuto past(LengthPercentageAuto margin, float padding) {
+        return padding == 0f || !margin.isLength() ? margin : LengthPercentageAuto.length(margin.getValue() + padding);
     }
 
     /** Takes each stand-in's place from the layout: its box moves when it does, though its own layout didn't. */
@@ -1124,6 +1146,8 @@ public final class BoxTree {
         } else if (computed != box.appliedStyle || hosted != box.appliedHosted) {
             box.appliedHosted = hosted;
             BoxStyle.apply(box.bridge, computed, hosted, box.mirrorRoot);
+            // A picture is a replaced element, which CSS never stretches across its block
+            box.bridge.style.itemIsReplaced = box.bridge.style.webLayout && box.node instanceof UIImage;
             if (box.zoom != computed.effectiveZoom()) {
                 box.zoom = computed.effectiveZoom();
                 transformsChanged(box);
