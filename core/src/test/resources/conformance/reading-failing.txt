@@ -8273,35 +8273,6 @@ css/css-color/parsing/color-valid-rgb.html
 css/css-color/parsing/color-valid-system-color.html
   takes color: AccentColor
   takes color: AccentColorText
-css/css-conditional/container-queries/container-name-parsing.html
-  refuses container-name: none none
-  refuses container-name: foo, bar
-  refuses container-name: #fff
-  refuses container-name: 1px
-  refuses container-name: default
-  refuses container-name: "initial"
-  refuses container-name: "inherit"
-  refuses container-name: "unset"
-  refuses container-name: "revert"
-  refuses container-name: "none"
-  refuses container-name: "foo"
-  refuses container-name: not
-  refuses container-name: and
-  refuses container-name: or
-  refuses container-name: Not
-  refuses container-name: aNd
-  refuses container-name: oR
-css/css-conditional/container-queries/container-parsing.html
-  refuses container: none none
-  refuses container: none inline-size
-  refuses container: none, none
-  refuses container: none, normal
-  refuses container: #fff
-  refuses container: 1px
-  refuses container: default
-  refuses container: 10px / inline-size
-  refuses container: #fefefe / inline-size
-  refuses container: calc(3px) / inline-size
 css/css-conditional/container-queries/scroll-state/container-type-scroll-state-parsing.html
   takes container-type: size scroll-state
   takes container-type: scroll-state inline-size
@@ -9331,25 +9302,6 @@ css/css-link-params/link-parameters-typed.html
   refuses link-parameters: param(<color>: orange)
 css/css-link-params/url-modifier-param-typed.html
   refuses background-image: url("icon.svg" param(--c <notatype>: green))
-css/css-lists/parsing/content-invalid.html
-  refuses content: counter(foo, unset)
-  refuses content: counters(foo, "", unset)
-  refuses content: counter(foo, initial)
-  refuses content: counters(foo, "", initial)
-  refuses content: counter(foo, inherit)
-  refuses content: counters(foo, "", inherit)
-  refuses content: "z" counter(foo, unset)
-  refuses content: "z" counters(foo, "", unset)
-  refuses content: "z" counter(foo, initial)
-  refuses content: "z" counters(foo, "", initial)
-  refuses content: "z" counter(foo, inherit)
-  refuses content: "z" counters(foo, "", inherit)
-  refuses content: counter(foo, unset) "z"
-  refuses content: counters(foo, "", unset) "z"
-  refuses content: counter(foo, initial) "z"
-  refuses content: counters(foo, "", initial) "z"
-  refuses content: counter(foo, inherit) "z"
-  refuses content: counters(foo, "", inherit) "z"
 css/css-lists/parsing/counter-increment-valid.html
   takes counter-increment: section calc(-2.5)
   takes counter-increment: a\ 8 9
@@ -9665,55 +9617,6 @@ css/css-transitions/inheritance.html
   transition-duration isn't inherited
   transition-property isn't inherited
   transition-timing-function isn't inherited
-css/css-transitions/parsing/transition-property-invalid.html
-  refuses transition-property: top, initial
-  refuses transition-property: initial, top
-  refuses transition-property: initial, initial
-  refuses transition-property: initial, inherit
-  refuses transition-property: initial, unset
-  refuses transition-property: initial, revert
-  refuses transition-property: initial, revert-layer
-  refuses transition-property: initial, default
-  refuses transition-property: top, inherit
-  refuses transition-property: inherit, top
-  refuses transition-property: inherit, initial
-  refuses transition-property: inherit, inherit
-  refuses transition-property: inherit, unset
-  refuses transition-property: inherit, revert
-  refuses transition-property: inherit, revert-layer
-  refuses transition-property: inherit, default
-  refuses transition-property: top, unset
-  refuses transition-property: unset, top
-  refuses transition-property: unset, initial
-  refuses transition-property: unset, inherit
-  refuses transition-property: unset, unset
-  refuses transition-property: unset, revert
-  refuses transition-property: unset, revert-layer
-  refuses transition-property: unset, default
-  refuses transition-property: top, revert
-  refuses transition-property: revert, top
-  refuses transition-property: revert, initial
-  refuses transition-property: revert, inherit
-  refuses transition-property: revert, unset
-  refuses transition-property: revert, revert
-  refuses transition-property: revert, revert-layer
-  refuses transition-property: revert, default
-  refuses transition-property: top, revert-layer
-  refuses transition-property: revert-layer, top
-  refuses transition-property: revert-layer, initial
-  refuses transition-property: revert-layer, inherit
-  refuses transition-property: revert-layer, unset
-  refuses transition-property: revert-layer, revert
-  refuses transition-property: revert-layer, revert-layer
-  refuses transition-property: revert-layer, default
-  refuses transition-property: top, default
-  refuses transition-property: default, top
-  refuses transition-property: default, initial
-  refuses transition-property: default, inherit
-  refuses transition-property: default, unset
-  refuses transition-property: default, revert
-  refuses transition-property: default, revert-layer
-  refuses transition-property: default, default
 css/css-transitions/parsing/transition-shorthand.html
   expands transition: 1s -3s cubic-bezier(0, -2, 1, 3) top
   expands transition: 1s -3s, cubic-bezier(0, -2, 1, 3) top
@@ -10612,70 +10515,6 @@ css/css-view-transitions/parsing/pseudo-elements-valid.html
   takes selector :root::view-transition-new(\*):only-child
   takes selector .a::view-transition-new(\*):only-child
   takes selector div ::view-transition-new(\*):only-child
-css/css-will-change/parsing/will-change-invalid.html
-  refuses will-change: transform, initial
-  refuses will-change: initial, transform
-  refuses will-change: initial, initial
-  refuses will-change: initial, inherit
-  refuses will-change: initial, unset
-  refuses will-change: initial, revert
-  refuses will-change: initial, revert-layer
-  refuses will-change: initial, revert-rule
-  refuses will-change: initial, default
-  refuses will-change: transform, inherit
-  refuses will-change: inherit, transform
-  refuses will-change: inherit, initial
-  refuses will-change: inherit, inherit
-  refuses will-change: inherit, unset
-  refuses will-change: inherit, revert
-  refuses will-change: inherit, revert-layer
-  refuses will-change: inherit, revert-rule
-  refuses will-change: inherit, default
-  refuses will-change: transform, unset
-  refuses will-change: unset, transform
-  refuses will-change: unset, initial
-  refuses will-change: unset, inherit
-  refuses will-change: unset, unset
-  refuses will-change: unset, revert
-  refuses will-change: unset, revert-layer
-  refuses will-change: unset, revert-rule
-  refuses will-change: unset, default
-  refuses will-change: transform, revert
-  refuses will-change: revert, transform
-  refuses will-change: revert, initial
-  refuses will-change: revert, inherit
-  refuses will-change: revert, unset
-  refuses will-change: revert, revert
-  refuses will-change: revert, revert-layer
-  refuses will-change: revert, revert-rule
-  refuses will-change: revert, default
-  refuses will-change: transform, revert-layer
-  refuses will-change: revert-layer, transform
-  refuses will-change: revert-layer, initial
-  refuses will-change: revert-layer, inherit
-  refuses will-change: revert-layer, unset
-  refuses will-change: revert-layer, revert
-  refuses will-change: revert-layer, revert-layer
-  refuses will-change: revert-layer, revert-rule
-  refuses will-change: revert-layer, default
-  refuses will-change: transform, revert-rule
-  refuses will-change: revert-rule, transform
-  refuses will-change: revert-rule, initial
-  refuses will-change: revert-rule, inherit
-  refuses will-change: revert-rule, unset
-  refuses will-change: revert-rule, revert
-  refuses will-change: revert-rule, revert-layer
-  refuses will-change: revert-rule, revert-rule
-  refuses will-change: revert-rule, default
-  refuses will-change: transform, default
-  refuses will-change: default, transform
-  refuses will-change: default, initial
-  refuses will-change: default, inherit
-  refuses will-change: default, unset
-  refuses will-change: default, revert
-  refuses will-change: default, revert-layer
-  refuses will-change: default, revert-rule
-  refuses will-change: default, default
 css/css-writing-modes/inheritance.html
   direction is inherited
 css/filter-effects/parsing/filter-parsing-invalid.html

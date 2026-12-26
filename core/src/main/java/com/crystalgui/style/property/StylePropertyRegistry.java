@@ -1,5 +1,6 @@
 package com.crystalgui.style.property;
 
+import com.crystalgui.style.CssParsingUtil;
 import com.crystalgui.style.property.visual.inline.InlineDisplay;
 import com.crystalgraphics.api.text.CgCjkRules;
 import com.crystalgraphics.api.text.CgDecorationRules;
@@ -28,6 +29,7 @@ import com.crystalgui.style.property.visual.text.LineClamp;
 import com.crystalgui.style.property.visual.text.TextAlignLast;
 import com.crystalgui.style.property.visual.text.TextIndent;
 import com.crystalgui.style.property.visual.text.TabSize;
+import java.util.regex.Pattern;
 import java.util.function.Function;
 import com.crystalgui.style.property.visual.text.font.FontSynthesis;
 import com.crystalgui.style.property.visual.text.font.FontOpticalSizing;
@@ -816,6 +818,18 @@ public class StylePropertyRegistry {
                     raw -> StyleValue.of(raw, TextBoxEdge.parse(raw))).setInheritable(true)
                     .setWriter(TextBoxEdge::toString);
 
+    private static final Pattern IDENT =
+            Pattern.compile("(?:--|-?(?:[A-Za-z_\\u0080-\\uFFFF]|\\\\.))(?:[\\w\\-\\u0080-\\uFFFF]|\\\\.)*");
+
+    /** {@code none}, or names separated by spaces; null when a word cannot name a container. */
+    private static String containerNames(String text) {
+        if (text.equalsIgnoreCase("none")) return "none";
+        for (String name : CssParsingUtil.splitTopLevelSpaces(text)) {
+            if (!IDENT.matcher(name).matches() || name.matches("(?i)none|and|or|not|default")) return null;
+        }
+        return text.isEmpty() ? null : text;
+    }
+
     private static String languageTag(String raw) {
         String text = raw.trim();
         if (text.equalsIgnoreCase("normal")) return "normal";
@@ -1204,7 +1218,8 @@ public class StylePropertyRegistry {
             create("container-type", ContainerType.class, ContainerType.NORMAL);
     /** CSS {@code container-name}: the names {@code @container name (...)} may ask for, space separated. */
     public static final StyleProperty<String> CONTAINER_NAME =
-            create("container-name", String.class, "none", raw -> StyleValue.of(raw, raw.trim())).setWriter(name -> name);
+            create("container-name", String.class, "none", raw -> StyleValue.of(raw, containerNames(raw.trim())))
+                    .setWriter(name -> name);
     // ── CSS multi-column. @see com.crystalgui.ui.box.ColumnLayout ──
     /** CSS {@code column-count}; 0 is {@code auto}. */
     public static final StyleProperty<Integer> COLUMN_COUNT = create("column-count", Integer.class, 0, raw -> {
