@@ -1,5 +1,6 @@
 package com.crystalgui.ui.box;
 
+import com.crystalgui.style.property.layout.FlexShorthand;
 import dev.vfyjxf.taffy.style.TableStyle;
 import com.crystalgui.style.property.visual.table.TableDisplay;
 import com.crystalgui.style.property.visual.inline.InlineDisplay;
@@ -134,7 +135,10 @@ public final class BoxStyle {
         bridge.setFlexShrink(c.get(LayoutProperties.FLEX_SHRINK));
         bridge.setFlexWrap(c.get(LayoutProperties.FLEX_WRAP));
         bridge.setFlexLineCount(c.get(LayoutProperties.FLEX_LINE_COUNT));
-        bridge.setFlexBasis(ZoomedLengths.of(c.get(LayoutProperties.FLEX_BASIS), z));
+        TaffyDimension basis = c.get(LayoutProperties.FLEX_BASIS);
+        // The 0% that `flex: 1` leaves out is 0px to today's layout
+        if (!c.webDefaults() && FlexShorthand.isOmitted(basis)) basis = TaffyDimension.length(0f);
+        bridge.setFlexBasis(ZoomedLengths.of(basis, z));
         bridge.setFlexGrow(c.get(LayoutProperties.FLEX_GROW));
 
         bridge.setWebLayout(c.webDefaults());
