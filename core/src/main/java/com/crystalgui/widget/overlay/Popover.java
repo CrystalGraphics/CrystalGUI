@@ -57,6 +57,9 @@ public class Popover extends UIElement {
 
     public static final Name NAME = Name.of("popover");
 
+    /** The slot a popover with parts of its own shows its light children through: {@code popover::part(popover-content)}. */
+    public static final String CONTENT_PART = "popover-content";
+
     public static final State<Popover, Mode> MODE =
             State.of("mode", StateTypes.enumOf(Mode.class), Popover::getMode, Popover::setMode, Mode.AUTO)
                     .describedAs("Auto closes on a click outside or Escape; Manual closes only when code says so.");
@@ -302,9 +305,16 @@ public class Popover extends UIElement {
             ShadowRoot root = attachShadow();
             // The caller's content still has to appear, so the default slot goes in FIRST -- a shadow
             // tree with no slot hides every light child, silently.
-            root.append(new UISlot());
+            UISlot content = new UISlot();
+            content.set(Attribute.PART, CONTENT_PART);
+            root.append(content);
         }
         return shadowRoot();
+    }
+
+    @Override
+    public Name webDefaultsFor() {
+        return NAME;
     }
 
     public Popover() {

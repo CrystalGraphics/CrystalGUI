@@ -128,6 +128,11 @@ public class Menu extends Popover {
     /** The hover delay's countdown to opening {@link #pendingSubmenuItem}'s submenu. */
     private Connection submenuTimer = Connection.DISCONNECTED;
 
+    @Override
+    public Name webDefaultsFor() {
+        return NAME;
+    }
+
     public Menu() {
         super(NAME);
         StyleGroup.defaultPipeline(getStyle().getLayoutGroup(), l -> l.maxHeightPercent(100f));

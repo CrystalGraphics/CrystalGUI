@@ -22011,6 +22011,7 @@ com/crystalgui/widget/control/Button
   extends com/crystalgui/ui/dom/UIElement
   field public,final onPressed Lcom/crystalgui/core/signal/Signal$Action;
   field public,static,final ACTIVATE Lcom/crystalgui/ui/contract/Event;
+  field public,static,final CONTENT_PART Ljava/lang/String;
   field public,static,final CONTRACT Lcom/crystalgui/ui/contract/WidgetContract;
   field public,static,final DROPDOWN_MARK_PART Ljava/lang/String;
   field public,static,final DROPDOWN_MARK_STATE Ljava/lang/String;
@@ -22037,6 +22038,7 @@ com/crystalgui/widget/control/Button
   method public setPreIcon (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/widget/control/Button;
   method public setText (Ljava/lang/String;)Lcom/crystalgui/widget/control/Button;
   method public setUnderlay (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/widget/control/Button;
+  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
 com/crystalgui/widget/control/Checkbox
   access public
   extends com/crystalgui/ui/dom/UIElement
@@ -23456,6 +23458,7 @@ com/crystalgui/widget/overlay/Dropdown
   method public getSelectedOption ()Ljava/lang/String;
   method public select (I)Lcom/crystalgui/widget/overlay/Dropdown;
   method public select (Ljava/lang/String;)Lcom/crystalgui/widget/overlay/Dropdown;
+  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
 com/crystalgui/widget/overlay/InputDialog
   access public,final
   extends java/lang/Object
@@ -23508,6 +23511,7 @@ com/crystalgui/widget/overlay/Menu
   method public reposition ()V
   method public setSubmenuDelay (F)V
   method public typingGoesTo (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/widget/overlay/Menu;
+  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
 com/crystalgui/widget/overlay/MenuBuilder
   access public,final
   extends java/lang/Object
@@ -23542,6 +23546,7 @@ com/crystalgui/widget/overlay/MenuItem
   method public setCheckable (Z)Lcom/crystalgui/widget/overlay/MenuItem;
   method public setIcon (Ljava/lang/String;Ljava/lang/String;)Lcom/crystalgui/widget/overlay/MenuItem;
   method public setSelected (Z)Lcom/crystalgui/widget/overlay/MenuItem;
+  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
 com/crystalgui/widget/overlay/PasteAttributesDialog
   access public,final
   extends java/lang/Object
@@ -23565,6 +23570,7 @@ com/crystalgui/widget/overlay/Popover
   access public
   extends com/crystalgui/ui/dom/UIElement
   field public,final onClosed Lcom/crystalgui/core/signal/Signal$Action;
+  field public,static,final CONTENT_PART Ljava/lang/String;
   field public,static,final CONTRACT Lcom/crystalgui/ui/contract/WidgetContract;
   field public,static,final MODE Lcom/crystalgui/ui/contract/State;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
@@ -23605,6 +23611,7 @@ com/crystalgui/widget/overlay/Popover
   method public showAt (FFLcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/widget/overlay/Popover;
   method public showAt (Ljava/util/function/Supplier;Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/widget/overlay/Popover;
   method public showFor (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/widget/overlay/Popover;
+  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
   method public,static hostFor (Lcom/crystalgui/ui/dom/UIDocument;Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/ui/dom/UIElement;
 com/crystalgui/widget/overlay/Popover$Mode
   access public,final,enum

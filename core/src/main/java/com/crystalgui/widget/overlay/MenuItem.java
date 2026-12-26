@@ -187,6 +187,11 @@ public class MenuItem extends Button {
         StyleGroup.defaultPipeline(mark.getStyle().getGeneralGroup(), g -> g.overlay(drawn));
     }
 
+    @Override
+    public Name webDefaultsFor() {
+        return NAME;
+    }
+
     /** The no-argument constructor the registry's factory needs. @see Button#Button() */
     public MenuItem() {
         this("");
