@@ -271,11 +271,7 @@ final class CascadeSvgStyle implements SvgStyle {
     @Override
     public Paint fill() {
         ComputedStyle style = cs();
-        String server = server(style.get(StylePropertyRegistry.FILL_IMAGE));
-        // fill: url(#x) leaves fill-color at its initial value, the text's colour, which is no fallback: a name nothing has
-        // paints nothing, as in a browser
-        boolean none = server != null && style.get(StylePropertyRegistry.FILL_COLOR).isCurrentColor();
-        return paint(none ? 0 : style.argb(StylePropertyRegistry.FILL_COLOR), server);
+        return paint(style.argb(StylePropertyRegistry.FILL_COLOR), server(style.get(StylePropertyRegistry.FILL_IMAGE)));
     }
 
     @Override
