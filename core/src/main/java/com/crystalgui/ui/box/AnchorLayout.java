@@ -112,8 +112,8 @@ final class AnchorLayout {
                 fits = true;
             }
         }
-        float x = atX - hostX + (box.fixedIn != null ? 0f : host.scrollLeft() * host.zoom());
-        float y = atY - hostY + (box.fixedIn != null ? 0f : host.scrollTop() * host.zoom());
+        float x = atX - hostX + (box.screenFixed ? 0f : host.scrollLeft() * host.zoom());
+        float y = atY - hostY + (box.screenFixed ? 0f : host.scrollTop() * host.zoom());
         if (x != box.x || y != box.y) {
             box.x = x;
             box.y = y;
@@ -194,7 +194,7 @@ final class AnchorLayout {
         for (Box at = box; at != null; at = at.placedIn()) {
             Box host = at.placedIn();
             // A fixed box does not move with what scrolls what it is fixed to
-            x += at.x - (host == null || at.fixedIn != null ? 0f : host.scrollLeft() * host.zoom());
+            x += at.x - (host == null || at.screenFixed ? 0f : host.scrollLeft() * host.zoom());
         }
         return x;
     }
@@ -204,7 +204,7 @@ final class AnchorLayout {
         for (Box at = box; at != null; at = at.placedIn()) {
             Box host = at.placedIn();
             // A fixed box does not move with what scrolls what it is fixed to
-            y += at.y - (host == null || at.fixedIn != null ? 0f : host.scrollTop() * host.zoom());
+            y += at.y - (host == null || at.screenFixed ? 0f : host.scrollTop() * host.zoom());
         }
         return y;
     }

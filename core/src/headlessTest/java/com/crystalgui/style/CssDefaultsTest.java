@@ -1,5 +1,7 @@
 package com.crystalgui.style;
 
+import dev.vfyjxf.taffy.style.TaffyPosition;
+import com.crystalgui.ui.box.Box;
 import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.layout.LayoutProperties;
@@ -191,5 +193,55 @@ public class CssDefaultsTest {
         document.update(100, 100);
         assertEquals(0f, shrink(inside), 0f);
         assertEquals(FlexDirection.COLUMN, direction(inside));
+    }
+
+    @Test
+    public void aStaticBoxTakesNoInsetsAndHoldsNoAbsoluteOne() {
+        UIElement page = add(document);
+        page.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
+        UIElement held = add(page, "held");
+        UIElement middle = add(held, "middle");
+        UIElement pinned = add(middle, "pinned");
+        styled(".held { position: relative; width: 200px; height: 200px; } .middle { margin-left: 30px; top: 9px; width: 50px; height: 50px; }"
+                + ".pinned { position: absolute; left: 10px; top: 10px; width: 5px; height: 5px; }");
+        document.update(400f, 400f);
+        assertEquals(0f, Box.originIn(middle.box(), held.box()).y, 0.01f);
+        assertEquals(10f, Box.originIn(pinned.box(), held.box()).x, 0.01f);
+
+        middle.addClass("positioned");
+        document.styles().addStylesheet(StyleSheet.parse(".positioned { position: relative; }"));
+        document.update(400f, 400f);
+        assertEquals(40f, Box.originIn(pinned.box(), held.box()).x, 0.01f);
+        assertEquals(19f, Box.originIn(pinned.box(), held.box()).y, 0.01f);
+    }
+
+    @Test
+    public void anEscapedBoxScrollsWithItsHolderAndKeepsItsOwnPlaceOnAnAutoAxis() {
+        UIElement page = add(document);
+        page.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
+        UIElement held = add(page, "held");
+        add(held, "tall");
+        UIElement middle = add(held, "middle");
+        UIElement pinned = add(middle, "pinned");
+        styled(".held { position: relative; width: 200px; height: 100px; overflow: scroll; } .tall { height: 40px; }"
+                + ".middle { margin-left: 30px; height: 300px; } .pinned { position: absolute; left: 10px; width: 5px; height: 5px; }");
+        document.update(400f, 400f);
+        assertEquals(10f, Box.originIn(pinned.box(), held.box()).x, 0.01f);
+        assertEquals(40f, Box.originIn(pinned.box(), held.box()).y, 0.01f);
+
+        held.scrollTo(0f, 15f);
+        document.update(400f, 400f);
+        assertEquals(25f, Box.originIn(pinned.box(), held.box()).y, 0.01f);
+    }
+
+    @Test
+    public void relativeFromJavaIsNotStatic() {
+        UIElement page = add(document);
+        page.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
+        UIElement moved = add(page, "moved");
+        moved.getStyle().getLayoutGroup().positionType(TaffyPosition.RELATIVE).top(7f);
+        styled(".moved { width: 10px; height: 10px; }");
+        document.update(400f, 400f);
+        assertEquals(7f, Box.originIn(moved.box(), page.box()).y, 0.01f);
     }
 }

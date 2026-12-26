@@ -1,5 +1,6 @@
 package com.crystalgui.ui.box;
 
+import dev.vfyjxf.taffy.style.TaffyPosition;
 import com.crystalgui.style.property.visual.scroll.PositionScheme;
 import com.crystalgui.style.property.visual.DrawableAlign;
 import org.joml.Matrix3f;
@@ -742,16 +743,19 @@ public final class BoxTree {
         fixed.clear();
         for (Box box : inOrder) {
             box.fixedIn = null;
+            box.screenFixed = false;
             box.holdsFixed = null;
             box.letsFixedOut = false;
             box.containedFixed = box.containsFixed();
         }
         for (Box box : inOrder) {
             // A copy or a promoted box is placed where it is put
-            if (!wantsFixed(box)) continue;
+            if (!wantsOut(box)) continue;
+            boolean screen = isFixed(box);
             Box in = box.naturalHost;
-            while (in != root && !in.containedFixed) in = in.host();
+            while (in != root && !in.containedFixed && (screen || in.isStatic())) in = in.host();
             box.fixedIn = in;
+            box.screenFixed = screen;
             if (in.holdsFixed == null) in.holdsFixed = new ArrayList<>(1);
             in.holdsFixed.add(box);
             for (Box between = box.naturalHost; between != in; between = between.host()) between.letsFixedOut = true;
@@ -759,9 +763,43 @@ public final class BoxTree {
         }
     }
 
-    private boolean wantsFixed(Box box) {
-        return box != root && box.naturalHost != null && box.hostOverride == null && boxes.get(box.node) == box
-                && box.node.computedStyle().get(StylePropertyRegistry.POSITION_SCHEME) == PositionScheme.FIXED;
+    /** Whether {@code box} is laid out under something other than what hosts it. */
+    private boolean wantsOut(Box box) {
+        if (box == root || box.naturalHost == null || box.hostOverride != null || boxes.get(box.node) != box) return false;
+        if (isFixed(box)) return true;
+        // An absolute box in a static one. With every inset auto it stays where the layout puts it, in its parent
+        ComputedStyle style = box.node.computedStyle();
+        return style.get(LayoutProperties.POSITION) == TaffyPosition.ABSOLUTE
+                && box.naturalHost.isStatic() && !box.naturalHost.containsFixed()
+                && !(style.get(LayoutProperties.LEFT).isAuto() && style.get(LayoutProperties.RIGHT).isAuto()
+                && style.get(LayoutProperties.TOP).isAuto() && style.get(LayoutProperties.BOTTOM).isAuto());
+    }
+
+    private static boolean isFixed(Box box) {
+        return box.node.computedStyle().get(StylePropertyRegistry.POSITION_SCHEME) == PositionScheme.FIXED;
+    }
+
+    /**
+     * Puts an absolute box held further up where it would have been in its own parent, on each axis with both insets
+     * auto: the parent's content corner, so a sibling above it isn't counted.
+     */
+    private static void placeStaticAxes(Box box) {
+        ComputedStyle style = box.node.computedStyle();
+        boolean across = style.get(LayoutProperties.LEFT).isAuto() && style.get(LayoutProperties.RIGHT).isAuto();
+        boolean down = style.get(LayoutProperties.TOP).isAuto() && style.get(LayoutProperties.BOTTOM).isAuto();
+        if (!across && !down) return;
+        Box host = box.naturalHost;
+        float x = host.border.left + host.padding.left + box.margin.left;
+        float y = host.border.top + host.padding.top + box.margin.top;
+        for (Box up = host; up != box.fixedIn; up = up.host()) {
+            x += up.x - up.host().node.scrollLeft() * up.host().zoom;
+            y += up.y - up.host().node.scrollTop() * up.host().zoom;
+        }
+        // Its holder's scroll is applied as the box is composed
+        x += box.fixedIn.node.scrollLeft() * box.fixedIn.zoom;
+        y += box.fixedIn.node.scrollTop() * box.fixedIn.zoom;
+        if (across) box.x = x;
+        if (down) box.y = y;
     }
 
     private static void collectHosted(Box box, List<Box> into) {
@@ -1014,10 +1052,12 @@ public final class BoxTree {
             box.pinnedWidth = Float.NaN;
             box.pinnedHeight = Float.NaN;
             box.appliedStyle = computed;
-            if (wantsFixed(box) != (box.fixedIn != null)
-                    || !fixed.isEmpty() && box.containsFixed() != box.containedFixed) {
+            if (wantsOut(box) != (box.fixedIn != null)
+                    || !fixed.isEmpty() && box.containsFixed() != box.containedFixed
+                    || box.isStatic() != box.wasStatic) {
                 fixedStale = true;
             }
+            box.wasStatic = box.isStatic();
             anchors.styled(box, computed);
             scrolling.styled(box, computed);
             columns.styled(box, computed);
@@ -1140,11 +1180,13 @@ public final class BoxTree {
             hostScrollLeft = 0f;
             hostScrollTop = 0f;
         }
-        // A fixed box is placed in what it is fixed to, which no scroll between them moves
+        // A box held elsewhere is placed in its holder, which no scroll between them moves. A fixed one's holder's own
+        // scroll doesn't either
         if (box.fixedIn != null) {
             hostWorld = box.fixedIn.localToWorld;
-            hostScrollLeft = 0f;
-            hostScrollTop = 0f;
+            hostScrollLeft = box.screenFixed ? 0f : box.fixedIn.node.scrollLeft() * box.fixedIn.zoom;
+            hostScrollTop = box.screenFixed ? 0f : box.fixedIn.node.scrollTop() * box.fixedIn.zoom;
+            if (!box.screenFixed) placeStaticAxes(box);
         }
         // Layout and scroll are device pixels; a box's local space is its own CSS pixels. Its place is written in its
         // host's local units, then scaled by its zoom over its host's: world space stays device pixels

@@ -237,7 +237,7 @@ a declared width already includes padding+border. It happens to match Taffy's ow
 assigned explicitly so it stays self-documented rather than at the mercy of a future Taffy version.
 
 **A subtree can take a browser's values instead** (`CssDefaults`, set with `Attribute.CSS_DEFAULTS`): the table's right
-column, plus `display: block` (text too), `overflow-wrap: normal` and `text-align: start`. **Read a starting value as
+column, plus `display: block` (text too), `position: static`, `overflow-wrap: normal` and `text-align: start`. **Read a starting value as
 `property.initialValue(style.webDefaults())`**, never `initialValue`, and never drop a declaration for equalling it
 (`elideReset` only on a property both agree on). A widget's parts take its `widgetDefaults()`, what an app puts in it
 the app's, and a popup or tooltip appended elsewhere its opener's (`defaultsSource()`). **A widget whose sheet was
