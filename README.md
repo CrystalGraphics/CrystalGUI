@@ -65,7 +65,7 @@ We give CrystalGUI and Chrome the same tests, and compare the answers. **We didn
 |---|---|---|---|
 | **Property names** | [Chromium's own list](tools/conformance/README.md#chromiums-own-list-of-css-properties) | **100%** (764 of 764) | every CSS property in Chromium's source that a stylesheet can use is accepted. [Here's every one of its 836 names](tools/conformance/README.md#what-happens-to-every-css-property) |
 | **Text** | [Unicode](tools/conformance/README.md#unicodes-tests-for-text) | **100%** (604,696 of 604,696) | letters run in the right direction, and lines, words and characters end where Unicode says they do |
-| **Reading CSS** | [the browser makers](tools/conformance/README.md#web-platform-tests-the-browsers-own-tests) | **98%** (28,785 of 29,342) | a value, a selector or a rule is accepted or refused, as in Chrome |
+| **Reading CSS** | [the browser makers](tools/conformance/README.md#web-platform-tests-the-browsers-own-tests) | **98%** (28,901 of 29,342) | a value, a selector or a rule is accepted or refused, as in Chrome |
 | **Movement** | [the browser makers](tools/conformance/README.md#web-platform-tests-the-browsers-own-tests) | **91%** (49,256 of 53,980) | partway through an animation or a transition, the value is the same as Chrome's |
 | **Flexbox** | [Taffy](tools/conformance/README.md#taffys-tests-for-layout) | **99%** (707 of 711) | every element is where Chrome puts it, to within a pixel |
 | **Grid** | [Taffy, and the browser makers](tools/conformance/README.md#taffys-tests-for-layout) | **95%** (678 of 713) | the same |
@@ -117,7 +117,7 @@ Java. **CrystalGUI accepts all 764 CSS properties in Chromium's source that a st
 **Save a stylesheet while you're developing, and the open window changes.** Themes work the same way, and one can restyle a
 single panel or everything at once.
 
-64 of those 764 do nothing here. Some are for things such as touch screens and printing, and some are for features we haven't
+62 of those 764 do nothing here. Some are for things such as touch screens and printing, and some are for features we haven't
 built yet. A few values are missing too. [One page lists them all](https://github.com/CrystalGraphics/CrystalGUI-Docs/blob/main/css/reference/web-compatibility.md). A few things also
 [start out differently](https://github.com/CrystalGraphics/CrystalGUI-Docs/blob/main/css/README.md#you-know-css-already) from the web, such as a flexbox, which is a column until you
 make it a row. [The CSS guides](https://github.com/CrystalGraphics/CrystalGUI-Docs/blob/main/css/README.md) teach the rest from the start.

@@ -17,8 +17,6 @@ css/css-anchor-position/anchor-center-001.html
   takes justify-self: anchor-center
 css/css-anchor-position/at-position-try-parse.html
   takes rule @position-try --foo { top: 1px; }
-  refuses rule @position-try --foo --bar { }
-  refuses rule @position-try --foo, --bar { }
   takes rule @position-try --foo { backround-color: green; }
 css/css-anchor-position/container-queries/container-type-anchored-parsing.html
   takes container-type: anchored
@@ -39,9 +37,6 @@ css/css-backgrounds/parsing/background-clip-valid.html
   takes background-clip: text border-area
   takes background-clip: border-box, padding-box, content-box, border-area
   takes background-clip: border-area text, content-box
-css/css-backgrounds/parsing/background-image-invalid.html
-  refuses background-image: light-dark("light.png", "dark.png")
-  refuses background-image: image-set(light-dark("light.png", "dark.png") 1x)
 css/css-backgrounds/parsing/background-valid.html
   expands background: url("https://example.com/") 1px 2px / 3px 4px space round local padding-box content-box, rgb(5, 6, 7) url("https://example.com/") 1px 2px / 3px 4px space round local padding-box content-box
   expands background: border-area
@@ -83,11 +78,6 @@ css/css-break/parsing/break-before-valid.html
   takes break-before: verso
 css/css-break/parsing/break-inside-valid.html
   takes break-inside: avoid-page
-css/css-cascade/parsing/layer.html
-  refuses rule @layer;
-  refuses rule @layer A . A;
-  refuses rule @layer A . B { }
-  refuses rule @layer A, B, C { }
 css/css-color/inheritance.html
   color is inherited
 css/css-color/parsing/color-valid-system-color.html
@@ -97,24 +87,6 @@ css/css-conditional/container-queries/scroll-state/container-type-scroll-state-p
   takes container-type: size scroll-state
   takes container-type: scroll-state inline-size
 css/css-content/parsing/content-valid.html
-  takes content: counter(counter-name, symbols("a"))
-  takes content: counter(counter-name, symbols("a")) / "alt text"
-  takes content: counter(counter-name, symbols(cyclic "a"))
-  takes content: counter(counter-name, symbols(cyclic "a")) / "alt text"
-  takes content: counter(counter-name, symbols(fixed "a"))
-  takes content: counter(counter-name, symbols(fixed "a")) / "alt text"
-  takes content: counter(counter-name, symbols(numeric "a" "b"))
-  takes content: counter(counter-name, symbols(numeric "a" "b")) / "alt text"
-  takes content: counter(counter-name, symbols(alphabetic "a" "b"))
-  takes content: counter(counter-name, symbols(alphabetic "a" "b")) / "alt text"
-  takes content: counter(counter-name, symbols(symbolic "a"))
-  takes content: counter(counter-name, symbols(symbolic "a")) / "alt text"
-  takes content: counters(counter-name, ".", symbols("a"))
-  takes content: counters(counter-name, ".", symbols("a")) / "alt text"
-  takes content: counters(counter-name, ".", symbols(cyclic "a" "b"))
-  takes content: counters(counter-name, ".", symbols(cyclic "a" "b")) / "alt text"
-  takes content: counters(counter-name, ".", symbols(numeric "a" "b"))
-  takes content: counters(counter-name, ".", symbols(numeric "a" "b")) / "alt text"
   takes content: url("picture.svg") "hello"
   takes content: url("picture.svg") "hello" / "alt text"
   takes content: counter(\})
@@ -231,19 +203,6 @@ css/css-fonts/parsing/font-weight-valid.html
   takes font-weight: calc(-100)
 css/css-fonts/parsing/font-width-valid.html
   takes font-stretch: calc(-100%)
-css/css-forms/parsing/checkmark-pseudo-element.html
-  takes selector ::slotted(*)::checkmark
-css/css-forms/parsing/picker-icon-pseudo-element.html
-  takes selector ::slotted(*)::picker-icon
-css/css-forms/parsing/picker-select-pseudo-element.html
-  refuses selector ::picker(foo)
-  refuses selector ::picker()
-  takes selector ::picker(select)::picker(select)
-  takes selector ::picker(select)::before
-  takes selector ::picker(select)::after
-  takes selector ::picker(select)::marker
-  takes selector ::picker(select)::placeholder
-  takes selector ::slotted(*)::picker(select)
 css/css-grid/inheritance.html
   grid-auto-columns isn't inherited
   grid-auto-rows isn't inherited
@@ -286,54 +245,19 @@ css/css-grid/parsing/grid-template-rows-valid.html
   takes grid-template-rows: repeat(auto-fit, [three] minmax(max-content, 6em) [four])
 css/css-grid/parsing/grid-template-shorthand.html
   expands grid-template: fit-content(calc(-0.5em + 10px)) / fit-content(calc(0.5em + 10px))
-css/css-highlight-api/custom-highlight-universal-parsing-and-computed-style.html
-  takes selector ::highlight(*)
-  takes selector div::highlight(*)
-  takes selector :root::highlight(*)
 css/css-images/image-set/image-set-parsing.html
   takes content: image-set(url("example.png") 1x)
   takes content: -webkit-image-set(url("example.png") 1x)
   takes content: image-set(url("example.png") 1x, "example.png" 3x)
   takes content: -webkit-image-set(url("example.png") 1x, "example.png" 3x)
-  takes background-image: image-set(url("example.png") calc(2x * 3))
-  takes background-image: -webkit-image-set(url("example.png") calc(2x * 3))
-  takes background-image: image-set(url("example.png") calc(1dppx * 1))
-  takes background-image: -webkit-image-set(url("example.png") calc(1dppx * 1))
-  takes background-image: image-set(url("example.png") calc(96dpi * 2))
-  takes background-image: -webkit-image-set(url("example.png") calc(96dpi * 2))
-  takes background-image: image-set(url("example.png") calc(1dpcm * 96/2.54))
-  takes background-image: -webkit-image-set(url("example.png") calc(1dpcm * 96/2.54))
   takes content: image-set(url("example.png") 1dpi)
   takes content: -webkit-image-set(url("example.png") 1dpi)
   takes content: image-set(url("example.png") calc(1 * 96dpi))
   takes content: -webkit-image-set(url("example.png") calc(1 * 96dpi))
-  takes background-image: image-set(url("example.png") calc(1dppx * sign(10px)))
-  takes background-image: -webkit-image-set(url("example.png") calc(1dppx * sign(10px)))
-  takes background-image: image-set(url("example.png") 0x)
-  takes background-image: -webkit-image-set(url("example.png") 0x)
-  takes background-image: image-set(url("example.png") 0dppx)
-  takes background-image: -webkit-image-set(url("example.png") 0dppx)
-  takes background-image: image-set(url("example.png") 0dpi)
-  takes background-image: -webkit-image-set(url("example.png") 0dpi)
-  takes background-image: image-set(url("example.png") 0dpcm)
-  takes background-image: -webkit-image-set(url("example.png") 0dpcm)
-  takes background-image: image-set(url("example.png") calc(-1 * 1x))
-  takes background-image: -webkit-image-set(url("example.png") calc(-1 * 1x))
-  takes background-image: image-set(url("example.png") calc(1x + -1x))
-  takes background-image: -webkit-image-set(url("example.png") calc(1x + -1x))
   takes content: image-set(linear-gradient(black, white) 1x, url("example.png") 4x)
   takes content: -webkit-image-set(linear-gradient(black, white) 1x, url("example.png") 4x)
   takes content: image-set(url("example.png") 192dpi, linear-gradient(black, white) 1x)
   takes content: -webkit-image-set(url("example.png") 192dpi, linear-gradient(black, white) 1x)
-  takes background-image: -webkit-image-set(url("example.png") 1x type("image/png"))
-  takes background-image: -webkit-image-set(url(example.png) type('image/png'))
-  takes background-image: -webkit-image-set(url(example.png) type('image/png') 1x)
-  takes background-image: -webkit-image-set(url(example.png) 1x type('image/jpeg'))
-  takes background-image: -webkit-image-set(url("x") 1x type("a\""))
-  refuses background-image: image-set(url(example.png) type(image/png))
-  refuses background-image: image-set(url(example.png) type('image/png' 'image/png'))
-  refuses background-image: image-set(url(example.png) type(url('image/png')))
-  refuses background-image: image-set(image(image-set(url(example.png)) 2x) 2x)
 css/css-images/parsing/conic-gradient-calc-angle-percentage-valid.html
   takes background-image: conic-gradient(red, calc(0deg + 100%), blue)
   takes background-image: conic-gradient(red calc(0deg + 100%), blue)
@@ -391,19 +315,11 @@ css/css-mixins/functions/dashed-function-parsing.html
 css/css-multicol/inheritance.html
   column-rule-color isn't inherited
   column-rule-width isn't inherited
-css/css-multicol/parsing/column-pseudo-valid.html
-  takes selector ::column::scroll-marker
-css/css-navigation/tentative/parsing/location-invalid-001.html
-  refuses rule @location --r1 --r2 { }
 css/css-overflow/parsing/max-lines-invalid.html
   refuses max-lines: none
 css/css-overflow/parsing/webkit-line-clamp-invalid.html
   refuses -webkit-line-clamp: 1 no-ellipsis
   refuses -webkit-line-clamp: 1 "~"
-css/css-page/parsing/page-rules-001.html
-  refuses rule @page , { }
-  refuses rule @page a, { }
-  refuses rule @page ,a { }
 css/css-paint-api/parsing/paint-function-valid.https.html
   takes background-image: paint(mypaint
   takes background-image: paint( mypaint
@@ -411,53 +327,8 @@ css/css-position/inheritance.html
   position isn't inherited
 css/css-position/overlay/overlay-valid.html
   takes overlay: auto
-css/css-pseudo/parsing/highlight-pseudos-search-text.tentative.html
-  takes selector ::search-text:current
-  takes selector .a::search-text:current
-  takes selector div ::search-text:current
-  takes selector ::search-text:not(:current)
-  takes selector .a::search-text:not(:current)
-  takes selector div ::search-text:not(:current)
-css/css-pseudo/parsing/tree-abiding-pseudo-elements.html
-  takes selector ::file-selector-button:hover
-  takes selector ::file-selector-button:focus
-  takes selector ::file-selector-button:active
-  takes selector ::file-selector-button:is(:hover)
-  takes selector ::before::marker
-  takes selector ::after::marker
 css/css-scrollbars/scrollbar-color-parsing.html
   takes scrollbar-color: currentcolor currentcolor
-css/css-shadow/host-context-parsing.html
-  refuses selector :host-context()
-  refuses selector :host-context(.a, .b)
-  refuses selector :host-context(.a + .b)
-  refuses selector :host-context(.a + .b, #c > #d)
-css/css-shadow/part/pseudo-classes-after-part.html
-  refuses selector ::part(mypart):left
-  refuses selector ::part(mypart):right
-  refuses selector ::part(mypart):first
-  refuses selector ::part(mypart):host-context(:hover)
-css/css-shadow/part/pseudo-elements-after-part.html
-  takes selector ::part(mypart)::backdrop
-  takes selector ::part(mypart)::view-transition
-  takes selector ::part(mypart)::view-transition-group(*)
-  takes selector ::part(mypart)::view-transition-image-pair(*)
-  takes selector ::part(mypart)::view-transition-new(*)
-  takes selector ::part(mypart)::view-transition-old(*)
-css/css-shadow/slotted-parsing.html
-  takes selector ::slotted(*):is()
-  takes selector ::slotted(*):where()
-  takes selector ::slotted(*)::before
-  takes selector ::slotted(*)::after
-  takes selector ::slotted(*)::details-content
-  takes selector ::slotted(*)::file-selector-button
-  takes selector ::slotted(*)::placeholder
-  takes selector ::slotted(*)::marker
-  takes selector ::slotted(select)::picker(select)
-  takes selector ::slotted(*)::picker-icon
-  takes selector ::slotted(*)::scroll-marker-group
-  takes selector ::slotted(*)::scroll-marker
-  takes selector ::slotted(*)::scroll-button(up)
 css/css-sizing/inheritance-001.html
   box-sizing isn't inherited
   min-height isn't inherited
@@ -685,6 +556,3 @@ css/motion/parsing/offset-path-parsing-valid.html
   takes offset-path: url("http://www.example.com/index.html#polyline1")
 css/selectors/parsing/parse-attribute.html
   takes selector span[class='example']
-css/selectors/parsing/parse-state.html
-  refuses selector ::part(inner):state(bar)::before:state(foo)
-  refuses selector ::part(inner):state(bar)::after:state(foo)

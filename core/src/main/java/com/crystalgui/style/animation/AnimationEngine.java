@@ -2500,9 +2500,8 @@ public final class AnimationEngine {
             if (value instanceof CssWideValue<?> wide) {
                 found = keyword(element, property, wide.keyword());
             } else if (value instanceof FontRelative<?> relative && relative.isFontRelative()) {
-                Float size = element.getStyle().getComputed(StylePropertyRegistry.FONT_SIZE);
-                // Null where nothing sets one, which is the initial size and not a value to leave out
-                found = (T) relative.resolveAgainst(size != null ? size : StylePropertyRegistry.FONT_SIZE.initialValue);
+                // The size in effect, as the style pass resolves an `em` against: an element need not set its own
+                found = (T) relative.resolveAgainst(element.getStyle().getGeneralGroup().fontSize());
             } else {
                 found = (T) value.compute();
             }
@@ -2524,7 +2523,7 @@ public final class AnimationEngine {
             T inherited = parent == null ? null : parent.getStyle().getComputed(property);
             if (inherited != null) return inherited;
         }
-        return property.initialValue;
+        return property.initialValue(element.getStyle().webDefaults());
     }
 
     /**

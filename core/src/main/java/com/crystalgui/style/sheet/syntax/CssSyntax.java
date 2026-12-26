@@ -314,7 +314,10 @@ public final class CssSyntax {
             media = outer;
             return null;
         }
-        if (atRule != null && atRule.equalsIgnoreCase("@layer") && scope == null && depth == 0) {
+        // One name before a block; a list, or a space in one, leaves it to be skipped as unreadable
+        if (atRule != null && atRule.equalsIgnoreCase("@layer") && scope == null && depth == 0
+                && (source.substring(atRuleEnd, tokens.start()).isBlank()
+                || isLayerName(source.substring(atRuleEnd, tokens.start()).trim()))) {
             String written = source.substring(atRuleEnd, tokens.start()).trim();
             String outer = layer;
             // An unnamed one is a layer of its own
@@ -378,11 +381,19 @@ public final class CssSyntax {
         return scope != null || layer != null || conditions > 0;
     }
 
-    /** {@code a, b} as written after {@code @layer}, each under the layer being read. */
+    private static boolean isLayerName(String name) {
+        for (String part : name.split("\\.", -1)) {
+            if (!CssTokenizer.NAME.matcher(part).matches() || CssTokenizer.isReserved(part)) return false;
+        }
+        return true;
+    }
+
+    /** {@code a, b} as written after {@code @layer}, each under the layer being read, or null where one is no name. */
+    @Nullable
     private String named(String written) {
         StringBuilder out = new StringBuilder();
-        for (String each : written.split(",")) {
-            if (each.isBlank()) continue;
+        for (String each : written.split(",", -1)) {
+            if (!isLayerName(each.trim())) return null;
             if (out.length() > 0) out.append(',');
             out.append(layer == null ? "" : layer + ".").append(each.trim());
         }
