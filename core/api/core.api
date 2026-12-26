@@ -13357,6 +13357,7 @@ com/crystalgui/style/property/visual/backdrop/BackdropFilterValue
   extends com/crystalgui/style/property/StyleValue
   method protected doCompute (Ljava/lang/String;)Lcom/crystalgraphics/api/paint/effect/CgBackdropFilter;
   method public <init> (Ljava/lang/String;)V
+  method public,static combine (Lcom/crystalgraphics/api/paint/effect/CgBackdropFilter;Lcom/crystalgraphics/api/paint/effect/CgBackdropFilter;Z)Lcom/crystalgraphics/api/paint/effect/CgBackdropFilter;
   method public,static interpolate (Lcom/crystalgraphics/api/paint/effect/CgBackdropFilter;Lcom/crystalgraphics/api/paint/effect/CgBackdropFilter;F)Lcom/crystalgraphics/api/paint/effect/CgBackdropFilter;
   method public,static parse (Ljava/lang/String;)Lcom/crystalgraphics/api/paint/effect/CgBackdropFilter;
   method public,static solid (Lcom/crystalgraphics/api/paint/effect/CgBackdropFilter;)Z
@@ -15240,6 +15241,8 @@ com/crystalgui/style/property/visual/text/TextBoxEdge
   extends java/lang/Record
   field public,static,final AUTO Lcom/crystalgui/style/property/visual/text/TextBoxEdge;
   method public <init> (Ljava/lang/String;Ljava/lang/String;)V
+  method public above (FFFF)F
+  method public below (FFFF)F
   method public over ()Ljava/lang/String;
   method public toString ()Ljava/lang/String;
   method public under ()Ljava/lang/String;
@@ -18655,6 +18658,7 @@ com/crystalgui/ui/box/Box
   method public transformOriginX ()Ljava/lang/Float;
   method public transformOriginY ()Ljava/lang/Float;
   method public tree ()Lcom/crystalgui/ui/box/BoxTree;
+  method public trimsText (Z)Z
   method public visitInHitOrder (Ljava/util/function/Predicate;Ljava/util/function/Consumer;)V
   method public width ()F
   method public willChangeTransform ()Z
@@ -19342,6 +19346,7 @@ com/crystalgui/ui/dom/UIElement
   implements com/crystalgui/style/Styleable
   implements com/crystalgui/ui/event/EventTarget
   method protected attributeSet (Lcom/crystalgui/ui/dom/Attribute;)V
+  method protected blockTrimChanged ()V
   method protected generatedString (Ljava/lang/String;Lcom/crystalgui/style/property/visual/text/GeneratedContent;)Ljava/lang/String;
   method protected languageChanged ()V
   method protected setBackdrop (Lcom/crystalgui/ui/dom/UIElement;)V
