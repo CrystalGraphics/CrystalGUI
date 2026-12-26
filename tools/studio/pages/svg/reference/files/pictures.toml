@@ -219,8 +219,8 @@ css = """
 scale = 3
 stage = { class = "stage", children = [{ class = "card" }] }
 panel = [
-    { label = "loot.svg", rules = ".card { background: url(\"mymod:textures/gui/loot.svg\"); }" },
-    { label = "loot.svg#coin", rules = ".card { background: url(\"mymod:textures/gui/loot.svg#coin\"); }" },
-    { label = "loot.svg#gem", rules = ".card { background: url(\"mymod:textures/gui/loot.svg#gem\"); }" },
-    { label = "loot.svg#heart", rules = ".card { background: url(\"mymod:textures/gui/loot.svg#heart\"); }" },
+    { label = "loot.svg", rules = ".card { background: url(\"mymod:textures/gui/loot.svg\") #22262d; }" },
+    { label = "loot.svg#coin", rules = ".card { background: url(\"mymod:textures/gui/loot.svg#coin\") #22262d; }" },
+    { label = "loot.svg#gem", rules = ".card { background: url(\"mymod:textures/gui/loot.svg#gem\") #22262d; }" },
+    { label = "loot.svg#heart", rules = ".card { background: url(\"mymod:textures/gui/loot.svg#heart\") #22262d; }" },
 ]
