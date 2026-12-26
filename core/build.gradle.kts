@@ -5,6 +5,7 @@ import cgbuildlogic.abstractModule
 import cgbuildlogic.consumerApi
 import cgbuildlogic.publishedModule
 import java.io.File as JFile
+import org.gradle.api.tasks.options.Option
 
 plugins {
     `java-library`
@@ -287,6 +288,47 @@ tasks.register("m5Acceptance") {
     description = "M5 is done by its own definition: run this."
     group = "verification"
     dependsOn(m5Headless, m5Fonted)
+}
+
+// -- Conformance --------------------------------------------------------------
+// The public browser tests, for anybody: ./gradlew conformance [--suite=reading] [--only=flex-wrap]
+abstract class ConformanceTask : JavaExec() {
+    @get:Input
+    @get:Optional
+    @get:Option(option = "suite", description = "Play one suite, such as reading.")
+    abstract val suite: Property<String>
+
+    @get:Input
+    @get:Optional
+    @get:Option(option = "only", description = "Play only the checks that mention this, such as flex-wrap.")
+    abstract val only: Property<String>
+
+    @get:Input
+    @get:Optional
+    @get:Option(option = "record", description = "Ask this computer's Chrome for its answers again, and play against those.")
+    abstract val record: Property<Boolean>
+
+    override fun exec() {
+        if (record.getOrElse(false)) systemProperty("crystalgui.conformance.record", "true")
+        suite.orNull?.let { args(it) }
+        only.orNull?.let { systemProperty("crystalgui.conformance.only", it) }
+        super.exec()
+    }
+}
+
+tasks.register<ConformanceTask>("conformance") {
+    description = "Plays the public browser tests, and shows every failure beside Chrome's answer."
+    group = "verification"
+    classpath = sourceSets["test"].runtimeClasspath
+    mainClass.set("com.crystalgui.conformance.Conformance")
+    // Text's order and line breaks are CrystalGraphics', and played there
+    val graphics = gradle.includedBuild("CrystalGraphics")
+    dependsOn(provider { graphics.task(if (only.isPresent || suite.getOrElse("text") != "text") ":core:unicodeFiles" else ":core:unicode") })
+    systemProperty("crystalgui.conformance.graphics", graphics.projectDir.resolve("core/build/conformance").absolutePath)
+    // As for the tests above: the same fonts on every computer, and no cache in the source tree
+    systemProperty("crystalgui.font.systemFonts", "false")
+    systemProperty("crystalgraphics.cache.dir", layout.buildDirectory.dir("test-cache").get().asFile.absolutePath)
+    jvmArgs("-Xmx2g", "--enable-native-access=ALL-UNNAMED", "--sun-misc-unsafe-memory-access=allow")
 }
 
 

@@ -25,6 +25,8 @@ sys.path.insert(0, str(HERE))
 import wpt  # noqa: E402
 
 OUT = HERE.parent.parent / "core/src/test/resources/conformance"
+# What an address in an answer is written as: the port is another one each time
+ORIGIN = "http://127.0.0.1:63351"
 # A suite is every page that loads one of these helpers
 SUITES = {
     "reading": r"(parsing|computed|shorthand|inheritance)-testcommon\.js",
@@ -102,6 +104,13 @@ def serve(root, wanted, together, seconds):
     return server, heard, done
 
 
+def browser():
+    found = next((each for each in BROWSERS if Path(each).is_file()), None)
+    if found is None:
+        raise SystemExit("Google Chrome isn't installed here, and only Chrome can say what Chrome does.")
+    return found
+
+
 def browser_version(browser):
     if sys.platform == "win32":
         # chrome.exe --version opens a window here: the folder beside it is named for its version
@@ -111,13 +120,11 @@ def browser_version(browser):
 
 
 def record(root, wanted, together=12, seconds=20):
-    browser = next((each for each in BROWSERS if Path(each).is_file()), None)
-    if browser is None:
-        raise SystemExit("Google Chrome isn't installed here, and only Chrome can say what Chrome does.")
+    chrome = browser()
     server, heard, done = serve(root.resolve(), wanted, together, seconds)
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
         with open(Path(folder) / "log.txt", "wb") as log:
-            running = subprocess.Popen([browser, "--headless=new", "--disable-gpu", "--no-first-run", f"--user-data-dir={folder}/profile",
+            running = subprocess.Popen([chrome, "--headless=new", "--disable-gpu", "--no-first-run", f"--user-data-dir={folder}/profile",
                                         "--force-device-scale-factor=1", "--window-size=1200,900", "--disable-background-timer-throttling",
                                         "--disable-renderer-backgrounding", "--remote-debugging-port=0",
                                         f"http://127.0.0.1:{server.server_port}/conformance/run"], stdout=log, stderr=log)
@@ -133,13 +140,15 @@ def record(root, wanted, together=12, seconds=20):
                 running.terminate()
                 running.wait(20)
                 server.shutdown()
-    return heard, browser_version(browser)
+    heard = json.loads(json.dumps(heard).replace(f"http://127.0.0.1:{server.server_port}", ORIGIN))
+    return heard, browser_version(chrome)
 
 
 def main():
     options = argparse.ArgumentParser()
     options.add_argument("suite", choices=SUITES)
     options.add_argument("--only", default="", help="only pages with this in their path; printed, not kept")
+    options.add_argument("--out", type=Path, default=OUT, help="the folder to write to")
     options = options.parse_args()
     started = time.monotonic()
     root = wpt.here()
@@ -156,8 +165,8 @@ def main():
     if options.only:
         print(text)
     else:
-        OUT.mkdir(parents=True, exist_ok=True)
-        (OUT / f"{options.suite}.json").write_text(text, encoding="utf-8", newline="\n")
+        options.out.mkdir(parents=True, exist_ok=True)
+        (options.out / f"{options.suite}.json").write_text(text, encoding="utf-8", newline="\n")
     print(f"{sum(len(page['cases']) for page in kept.values())} cases on {len(kept)} pages, {len(silent)} pages with none, "
           f"{len(late)} that never finished, in {time.monotonic() - started:.0f} s")
 
