@@ -349,7 +349,7 @@ public class StylePropertyRegistry {
      */
     public static final StyleProperty<Float> FONT_SIZE = create("font-size", Float.class, 16f, FontSizeValue::new)
             .setInheritable(true).setWriter(size -> plainNumber(size) + "px")
-            .setAllowTransition(true).setInterpolator((from, to, t) -> from + (to - from) * t);
+            .setAllowTransition(true).setInterpolator((from, to, t) -> Math.max(0f, from + (to - from) * t));
 
     /**
      * The UI's default face — <b>proportional</b>, and monospace is applied to code surfaces instead.

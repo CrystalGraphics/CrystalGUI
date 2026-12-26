@@ -2501,8 +2501,8 @@ public final class AnimationEngine {
                 found = keyword(element, property, wide.keyword());
             } else if (value instanceof FontRelative<?> relative && relative.isFontRelative()) {
                 Float size = element.getStyle().getComputed(StylePropertyRegistry.FONT_SIZE);
-                if (size == null) continue;
-                found = (T) relative.resolveAgainst(size);
+                // Null where nothing sets one, which is the initial size and not a value to leave out
+                found = (T) relative.resolveAgainst(size != null ? size : StylePropertyRegistry.FONT_SIZE.initialValue);
             } else {
                 found = (T) value.compute();
             }
