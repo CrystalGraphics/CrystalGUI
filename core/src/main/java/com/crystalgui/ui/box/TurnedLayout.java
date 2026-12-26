@@ -53,6 +53,8 @@ final class TurnedLayout {
     static @Nullable WritingMode writing(Box box, ComputedStyle computed) {
         WritingMode mode = computed.get(LayoutProperties.WRITING_MODE);
         Box host = box.naturalHost;
+        // Nearly every box: nothing about it or its host is vertical
+        if (!mode.isVertical() && (host == null || host.writing == null)) return null;
         if (host != null && host.appliedStyle != null) {
             TableDisplay table = computed.get(StylePropertyRegistry.TABLE_DISPLAY);
             boolean bound = box.node instanceof UIImage
