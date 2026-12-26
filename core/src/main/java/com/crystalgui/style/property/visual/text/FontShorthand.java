@@ -8,10 +8,13 @@ import com.crystalgui.style.sheet.StyleRule;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 /**
  * {@code font: italic bold 16px/1.5 "Minecraft", sans-serif}: style and weight first, in any order, then the size,
  * its line height after a slash, and the family list. What is left out goes back to its initial value.
+ *
+ * <p>A system font keyword alone, such as {@code font: caption}, is {@code system-ui} at Chrome's size for it.</p>
  */
 public final class FontShorthand implements Shorthand {
 
@@ -27,8 +30,14 @@ public final class FontShorthand implements Shorthand {
                 StylePropertyRegistry.FONT_SIZE, StylePropertyRegistry.LINE_HEIGHT, StylePropertyRegistry.FONT_FAMILY);
     }
 
+    /** The system fonts CSS names, at the sizes Chrome gives them. */
+    private static final Map<String, String> SYSTEM = Map.of("caption", "medium", "icon", "medium", "menu", "12px",
+            "message-box", "medium", "small-caption", "12px", "status-bar", "12px");
+
     @Override
     public boolean expand(List<StyleRule.Declaration> out, String value, boolean important) {
+        String system = SYSTEM.get(value.trim().toLowerCase(Locale.ROOT));
+        if (system != null) return expand(out, system + " system-ui", important);
         List<String> words = CssParsingUtil.splitTopLevelSpaces(value.replaceAll("\\s*/\\s*", "/"));
         String style = null, weight = null, caps = null, width = null;
         int at = 0, normals = 0;

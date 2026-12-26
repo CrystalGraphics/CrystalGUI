@@ -9314,8 +9314,6 @@ css/css-inline/parsing/baseline-shift-valid.html
   takes baseline-shift: calc(2em + 3ex)
 css/css-inline/parsing/line-height-valid.html
   takes line-height: calc(200% + 10px)
-css/css-inline/parsing/vertical-align-valid.html
-  takes vertical-align: calc(20% - 10px)
 css/css-link-params/link-parameters-invalid.html
   refuses link-parameters: param(--a: red) param(--b: blue)
   refuses link-parameters: param(-a)
@@ -9429,16 +9427,6 @@ css/css-multicol/inheritance.html
   column-rule-width isn't inherited
 css/css-multicol/parsing/column-pseudo-valid.html
   takes selector ::column::scroll-marker
-css/css-multicol/parsing/columns-valid.html
-  takes columns: 10px 2 / 100px
-  takes columns: 2 10px / 100px
-  takes columns: 10px / 100px
-  takes columns: auto / 100px
-  takes columns: 10px 2 / auto
-  takes columns: 2 10px / auto
-  takes columns: 10px / auto
-  takes columns: 2 / auto
-  takes columns: auto / auto
 css/css-navigation/tentative/parsing/location-invalid-001.html
   refuses rule @location --r1 --r2 { }
 css/css-overflow/parsing/max-lines-invalid.html
@@ -9553,8 +9541,6 @@ css/css-shapes/shape-functions/inset-function-invalid.html
   refuses shape-outside: inset(0px round / 1px)
   refuses shape-outside: inset(10px round -20px)
   refuses shape-outside: inset(30% round -40%)
-css/css-shapes/shape-functions/path-function-invalid.html
-  refuses clip-path: path(evenodd, 'not-a-path')
 css/css-shapes/shape-functions/polygon-function-invalid.html
   refuses shape-outside: polygon(100px)
   refuses shape-outside: polygon(1%)
@@ -9569,29 +9555,6 @@ css/css-shapes/shape-functions/polygon-function-round-invalid.html
   refuses shape-outside: polygon(1px 2px, round 1px)
   refuses shape-outside: polygon(round 1px round 2px, 1px 2px)
   refuses shape-outside: polygon(round 1px nonzero, 1px 2px)
-css/css-shapes/shape-functions/shape-function-invalid.html
-  refuses clip-path: shape(from 20px 40px, arc by 20px 20px of 10% 20% rotate 12deg rotate 13deg)
-  refuses clip-path: shape(from 20px 40px, arc by 20px 20px of 10% 20% small large)
-  refuses clip-path: shape(from 20px 40px, arc by 20px 20px of 10% 20% cw ccw)
-css/css-shapes/shape-functions/shape-function-valid.html
-  takes clip-path: shape(from 20px 40px, move to 20px 30px, hline to x-start, vline to y-start)
-  takes clip-path: shape(from 20px 40px, move to 20px 30px, vline to y-start, vline to y-end)
-  takes clip-path: shape(from 20px 40px, curve to top left with 10px 30px / 12px 32px)
-  takes clip-path: shape(from 20% 40%, curve to center with center right / bottom center)
-  takes clip-path: shape(from bottom right, curve to left with center right / bottom center)
-  takes clip-path: shape(from 20px 40px, curve to bottom left with 10px 30px from end)
-  takes clip-path: shape(from 20px 40px, curve to right center with 10px 30px from start / 12px 32px from end)
-  takes clip-path: shape(from 20px 40px, curve to right center with 10px 30px from start/12px 32px from end)
-  takes clip-path: shape(from 20px 40px, curve to right center with 10px 30px from end / 12px 32px from origin)
-  takes clip-path: shape(from 20px 40px, curve to right center with 10px 30px from origin / 12px 32px from start)
-  takes clip-path: shape(from 20px 40px, curve by 20px 20px with 10px 30px from origin)
-  takes clip-path: shape(from 20px 40px, curve by 20% 20em with 10px 30px from start / 12px 32px from end)
-  takes clip-path: shape(from 20px 40px, curve by 20% 20em with 10.3% 30px from origin / 12pt 5.4% from start)
-  takes clip-path: shape(from top left, smooth to top right)
-  takes clip-path: shape(from 20px 40px, smooth by 20pt 20px with 12px 32px from start)
-  takes clip-path: shape(from center 40px, smooth by 20% 20% with 12px 32px from end)
-  takes clip-path: shape(from center, smooth by 20px 20px with 12px 32px from origin)
-  takes clip-path: shape(from 20px 40px, arc to top right of 10%)
 css/css-shapes/shape-functions/xywh-function-invalid.html
   refuses shape-outside: xywh(0px 1px -2% 3em)
   refuses shape-outside: xywh(0px 1px 2% -3em)
@@ -9628,27 +9591,12 @@ css/css-text-decor/parsing/text-decoration-inset-valid.html
   takes text-decoration-inset: 10px -20%
   takes text-decoration-inset: calc(10% - 1em) 0
   takes text-decoration-inset: calc(10% + 1ch) calc(-20%)
-css/css-text-decor/text-decoration-thickness-valid.html
-  takes text-decoration-thickness: calc(40em - 10px)
-  takes text-decoration-thickness: calc(-50em + 13px)
-  takes text-decoration-thickness: 10%
-  takes text-decoration-thickness: -27%
-  takes text-decoration-thickness: calc(40% - 20px)
-  takes text-decoration-thickness: calc(100% - 40em)
 css/css-text-decor/text-shadow/parsing/text-shadow-invalid.html
   refuses text-shadow: 10px 20px 30px 40px
 css/css-text-decor/text-shadow/parsing/text-shadow-valid.html
   takes text-shadow: calc(1em + 2px) calc(3em + 4px) calc(5em + 6px)
 css/css-text-decor/text-underline-offset-invalid.html
   refuses text-underline-offset: from-font
-css/css-text-decor/text-underline-offset-valid.html
-  takes text-underline-offset: 5%
-  takes text-underline-offset: 89%
-  takes text-underline-offset: -30%
-  takes text-underline-offset: 187%
-  takes text-underline-offset: calc(45% - 0.3em)
-  takes text-underline-offset: calc(40em - 10px)
-  takes text-underline-offset: calc(-13em + 50px)
 css/css-text/inheritance.html
   overflow-wrap is inherited
   text-align is inherited
@@ -9789,16 +9737,11 @@ css/css-values/calc-size/calc-size-parsing.html
   refuses max-height: calc-size(auto, size)
   refuses max-width: calc-size(auto, size)
   takes width: calc-size(any, 25em)
-  takes width: calc-size(any, 40%)
-  takes width: calc-size(any, 50px + 30%)
-  takes width: calc-size(calc-size(any, 30px), size)
   takes width: calc-size(10px, sign(size) * size)
   takes width: calc-size(30px, 25em)
   takes width: calc-size(calc-size(any, 30px), 25em)
   takes width: calc-size(calc-size(2in, 30px), 25em)
   takes width: calc-size(calc-size(min-content, 30px), 25em)
-  takes width: calc-size(calc-size(min-content, size), size)
-  takes flex-basis: calc-size(any, 50px)
   takes flex-basis: calc-size(content, size)
   refuses width: calc-size(0, 0px)
 css/css-values/clamp-length-serialize.html
@@ -10735,21 +10678,6 @@ css/css-will-change/parsing/will-change-invalid.html
   refuses will-change: default, default
 css/css-writing-modes/inheritance.html
   direction is inherited
-css/filter-effects/parsing/backdrop-filter-parsing-valid.html
-  takes backdrop-filter: drop-shadow(1px 2px)
-  takes backdrop-filter: drop-shadow(1px 2px 3px)
-  takes backdrop-filter: drop-shadow(0 0 0)
-  takes backdrop-filter: drop-shadow(rgb(4, 5, 6) 1px 2px)
-  takes backdrop-filter: drop-shadow(1px 2px rgb(4, 5, 6))
-  takes backdrop-filter: drop-shadow(rgba(4, 5, 6, 0.75) 1px 2px 3px)
-  takes backdrop-filter: drop-shadow(red 1px 2px 3px)
-  takes backdrop-filter: drop-shadow(1px 2px 3px red)
-  takes backdrop-filter: drop-shadow(#abc 0 0 0)
-  takes backdrop-filter: url("picture.svg#f")
-  takes backdrop-filter: url("https://www.example.com/picture.svg#f")
-  takes backdrop-filter: url(#a)
-  takes backdrop-filter: url('#a')
-  takes backdrop-filter: url('#a') url('#b')
 css/filter-effects/parsing/filter-parsing-invalid.html
   refuses filter: drop-shadow(1px 2px 3px 4px)
   refuses filter: drop-shadow(red 1px 2px 3px 4px)
@@ -10772,8 +10700,6 @@ css/filter-effects/parsing/filter-parsing-valid.html
   takes filter: url(picture.svg#f)
   takes filter: url("https://www.example.com/picture.svg#f")
   takes filter: blur(10px) url("picture.svg#f") contrast(20) brightness(30)
-css/motion/parsing/offset-path-parsing-invalid.html
-  refuses offset-path: path("M 20 30 A 60 70 80")
 css/motion/parsing/offset-path-parsing-valid.html
   takes offset-path: url("http://www.example.com/index.html#polyline1")
 css/selectors/parsing/parse-attribute.html

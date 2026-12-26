@@ -2,6 +2,7 @@ package com.crystalgui.style.property.visual.rule;
 
 import com.crystalgui.style.CssLength;
 import com.crystalgui.style.property.LineWidthKeywords;
+import com.crystalgui.style.property.FontRelativeValue;
 import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.StyleValue;
@@ -64,7 +65,7 @@ public final class GapDecoration {
 
     private static StyleProperty<RuleInset> inset(String name) {
         return StylePropertyRegistry.create(name, RuleInset.class, RuleInset.ZERO,
-                raw -> StyleValue.of(raw, RuleInset.parse(raw)));
+                raw -> new FontRelativeValue<>(raw, RuleInset::parse));
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})

@@ -1,13 +1,15 @@
 package com.crystalgui.style.property.visual.text;
 
 import com.crystalgui.style.CssLength;
+import com.crystalgui.style.CssMath;
 import com.crystalgui.style.property.FontRelative;
 import com.crystalgui.style.property.StyleValue;
+import dev.vfyjxf.taffy.style.CalcExpression;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * {@code text-decoration-thickness} and {@code text-underline-offset}: a length, or {@code auto} (and for the
- * thickness, {@code from-font}), held as {@code NaN}, for the font's own.
+ * {@code text-decoration-thickness} and {@code text-underline-offset}: a length, a percentage of the font size, or
+ * {@code auto} (and for the thickness, {@code from-font}), held as {@code NaN}, for the font's own.
  */
 public final class DecorationLengthValue extends StyleValue<Float> implements FontRelative<Float> {
 
@@ -20,18 +22,27 @@ public final class DecorationLengthValue extends StyleValue<Float> implements Fo
     protected Float doCompute(String raw) {
         String text = raw.trim();
         if (text.equalsIgnoreCase("auto") || text.equalsIgnoreCase("from-font")) return Float.NaN;
-        CssLength length = CssLength.parse(text);
-        if (length == null || length.unit() == CssLength.Unit.PERCENT) return null;
-        return length.unit() == CssLength.Unit.EM ? length.value() * REFERENCE_FONT_SIZE : length.value();
+        return pixels(text, REFERENCE_FONT_SIZE);
     }
 
     @Override
     public boolean isFontRelative() {
-        return !Float.isNaN(FontRelative.multipleIn(rawValue));
+        return rawValue.indexOf('%') >= 0 || FontRelative.mentionsEm(rawValue);
     }
 
     @Override
     public Float resolveAgainst(float fontSize) {
-        return FontRelative.multipleIn(rawValue) * fontSize;
+        Float pixels = pixels(rawValue.trim(), fontSize);
+        return pixels == null ? Float.NaN : pixels;
+    }
+
+    /** A percentage is of the font size, as {@code em} is, alone or inside a {@code calc()}. */
+    @Nullable
+    private static Float pixels(String text, float fontSize) {
+        String inPixels = FontRelative.inPixels(text, fontSize);
+        CssLength length = CssLength.parse(inPixels);
+        if (length != null) return length.unit() == CssLength.Unit.PERCENT ? length.fraction() * fontSize : length.value();
+        CalcExpression mixed = CssMath.mixed(inPixels);
+        return mixed == null ? null : mixed.resolve(fontSize);
     }
 }

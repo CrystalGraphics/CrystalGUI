@@ -808,7 +808,7 @@ public class StylePropertyRegistry {
     /** CSS {@code vertical-align}: a table cell's content, or text off its baseline. */
     public static final StyleProperty<VerticalAlign> VERTICAL_ALIGN =
             create("vertical-align", VerticalAlign.class, VerticalAlign.BASELINE,
-                    raw -> StyleValue.of(raw, VerticalAlign.parse(raw))).setWriter(VerticalAlign::toString);
+                    raw -> new FontRelativeValue<>(raw, VerticalAlign::parse)).setWriter(VerticalAlign::toString);
     public static final StyleProperty<TextBoxTrim> TEXT_BOX_TRIM =
             create("text-box-trim", TextBoxTrim.class, TextBoxTrim.NONE);
     public static final StyleProperty<TextBoxEdge> TEXT_BOX_EDGE =
