@@ -366,6 +366,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
     @Override
     public String inlineContent(boolean afterSpace) {
         content();      // brings `lead` and `trail` up to date
+        if (unsized()) return "";
         String piece = lead + ownContent(true) + trail;
         return afterSpace && piece.startsWith(" ") ? piece.substring(1) : piece;
     }
@@ -546,6 +547,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
      * {@code ::after} does. What is shaped and measured; an offset into it is {@code lead} on from one into the text.
      */
     private String content() {
+        if (unsized()) return "";
         String own = ownContent();
         String before = generatedText(GeneratedContent.BEFORE), after = generatedText(GeneratedContent.AFTER);
         if (before.isEmpty() && after.isEmpty()) {
@@ -559,6 +561,11 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
             joined = before + own + after;
         }
         return joined;
+    }
+
+    /** At {@code font-size: 0} there is nothing to shape, and no font has that size: the text counts as empty. */
+    private boolean unsized() {
+        return getStyle().getGeneralGroup().fontSize() <= 0f;
     }
 
     private String generatedText(String pseudo) {
