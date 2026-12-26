@@ -1,11 +1,13 @@
 # CrystalGUI
 
-**A complete UI platform for Java, with a browser's CSS engine, truly multithreaded apps, live state automatically shared and
-delta synced across a network, a desktop environment to run it all on, and a full IDE that works inside your
-running program.**
+**A complete UI engine for Java, with the power of a browser, a desktop and an IDE in one library.**
 
-That's normally the job of a browser, an operating system and a development environment. CrystalGUI puts it in one Java
-library, with no browser hidden inside. Build an app, a tool or a game's interface in plain Java and real CSS, on Java 8 or
+What a game engine is to games, CrystalGUI is to user interfaces. It has practically full parity with Chromium's CSS,
+animation and SVG, and then goes beyond them. It runs your apps off the render thread, keeps them in sync across a network,
+and gives them a whole desktop environment to live in. And you can build it all in an IDE that works inside your running
+program.
+
+There's no browser hidden inside. Build an app, a tool or a game's interface in plain Java and real CSS, on Java 8 or
 anything newer.
 
 **It draws like a browser, and then goes further:**
@@ -41,16 +43,13 @@ anything newer.
 
 All of it is drawn on the graphics card, through Vulkan or OpenGL.
 
-| How far does it go? | |
+| How close is it to Chromium? | |
 |---|---|
 | **837 of 837** | CSS property names in Chromium's source that CrystalGUI accepts |
 | **395 of 395** | cases passed from the browsers' own tests for reading animation CSS |
-| **97%** | of 74 official SMIL animations match Chrome, or come close |
-| **86%** | of 753 official SVG test pictures match Chrome, or come close |
-| **27** | blend modes, which is all of the web's and Photoshop's own |
-| **7,600+** | automated tests |
-| **390,000+** | lines of Java |
-| **195** | pages of guides to its CSS and SVG, with more than 2,400 pictures and clips |
+| **100%** | of 74 official SMIL animations match Chrome, or come close |
+| **88%** | of 753 official SVG test pictures match Chrome, or come close |
+| **198** | pages of [guides to its CSS and SVG](#guides-that-take-you-from-your-first-rule-to-a-boss-fight), with more than 2,400 pictures and clips |
 
 ---
 
@@ -80,7 +79,7 @@ single panel or everything at once.
 
 About 60 of those 837 names do nothing here, mostly because they're for things such as touch screens and printing, and a few
 values are missing. [One page lists every difference](docs/css/reference/web-compatibility.md), and
-[the CSS guides](docs/css/core/README.md) teach the rest from the start.
+[the CSS guides](docs/css/README.md) teach the rest from the start.
 
 ## Full animation parity with Chromium, and beyond
 
@@ -112,7 +111,7 @@ Then it goes further than a browser does:
 
 Most UI libraries can load an SVG as a picture. Here, every shape in it is a real element that you can style, animate and
 click. CrystalGUI takes nearly every SVG element that Chromium does, and we compare what it draws with Chrome, using the
-browsers' own test pictures. **86% of 753 still pictures** and **97% of 74 SMIL animations** match or come close.
+browsers' own test pictures. **All 74 SMIL animations** and **88% of 753 still pictures** match or come close.
 
 - **Draw anything:** paths, gradients, patterns, markers, masks, clipping, nested drawings, and shapes you reuse
 - **All of SVG's filter effects:** blur, lighting, noise, distortion and the rest, joined together however you like. Any
@@ -146,8 +145,13 @@ highlight and has a fine grain. Mix your own, or copy one of seven recipes, such
 - **Strokes** inside, outside or along the edge, painted with a colour, a gradient, a picture or a shader
 - **Glows and shadows** inside or out, as many as you like, with noise and falloff you control
 - **Bevel, emboss and satin,** lit from one light that you can move
-- **27 blend modes:** all of the web's, and Photoshop's own, such as linear burn, vivid light and hard mix
 - They work on **text, icons, photos and animated pictures**, and follow the shape as it moves
+
+**All 27 blend modes, the web's and Photoshop's own.** A blend mode mixes an element's colours with whatever is behind it in
+your app, so a title can burn into a photo, or a glow can light up the picture under it. Browsers stop at the web's modes.
+CrystalGUI also has Photoshop's, such as linear burn, vivid light and hard mix. Use one on a whole element, on each layer of
+a background, or only on a word's fill, outline or shadow. [Every mode has its own
+picture](docs/css/reference/images/blend-modes.md#every-mode).
 
 **Your own shaders, wherever a picture goes.** Write a small GLSL function, and `material()` makes it a background, a border, a
 shadow, a mask, a filter, the glass itself, or the fill of your letters. Its values can be set and animated from CSS, so
@@ -392,6 +396,32 @@ CrystalGUI runs in any Java program that draws with it.
 
 ---
 
+## Guides that take you from your first rule to a boss fight
+
+**You don't have to know CSS or SVG to use CrystalGUI, because the guides teach you both, from nothing.** There are 198 pages, with
+more than 2,400 pictures and clips, all drawn by CrystalGUI itself. You build something real in every lesson, you see it
+work after each step, and nearly every one comes with the finished mod to open and run.
+
+| | [**CSS**](docs/css/README.md): how everything looks and moves | [**SVG**](docs/svg/README.md): pictures you write |
+|---|---|---|
+| **Start from nothing** | [9 pages](docs/css/introduction/README.md) that turn plain text into a finished quest panel | [9 pages](docs/svg/introduction/01-introduction-to-svg.md) that draw a potion, until it bubbles |
+| **Understand each idea** | [19 lessons](docs/css/core/README.md) on CSS, and [15 on animation](docs/css/animations/README.md) | [22 lessons](docs/svg/core/README.md), from icons to holograms |
+| **Make one thing you need** | [10 animation guides](docs/css/animations/README.md#make-something-for-your-app), and [6 for looks](docs/css/styling) such as glass | [5 guides](docs/svg/README.md#draw-something-you-need-today) that draw sets of icons |
+| **Look something up** | [81 pages](docs/css/README.md#look-something-up), and [a map of all of it](docs/css/MAP.md), with every property from A to Z | [13 pages](docs/svg/README.md#look-something-up), and a [cheat sheet](docs/svg/reference/cheat-sheet.md) |
+
+**Some good ones to open first:**
+
+- **[A game HUD](docs/css/animations/guides/09-game-hud.md):** health bars, a cooldown, a button that catches fire, damage numbers and loot, for a boss fight.
+- **[A gacha pull](docs/css/animations/guides/10-gacha-pull.md):** a comet, a shadow, a burst, and ten cards that catch fire.
+- **[Buttons](docs/css/animations/guides/01-buttons.md):** keys that go down, arrows that nudge, and one you have to hold.
+- **[Loading](docs/css/animations/guides/02-loading.md):** a shimmer, real progress, and a ring that turns into a tick.
+- **[Frosted glass](docs/css/styling/frosted-glass.md):** a window that blurs whatever is behind it.
+- **[Text effects](docs/css/reference/text/effects.md):** words on fire, in neon or struck by lightning.
+- **[Game rewards](docs/svg/guides/03-game-rewards.md):** a coin, a key, a gem, a shield and a chest, all drawn by hand.
+- **[Layout](docs/css/reference/layout/README.md):** for anything that won't go where you put it.
+
+---
+
 ## Get started: see it running first
 
 You don't need a project, and you don't need Minecraft. All you need is [Git](https://git-scm.com/) and Java 25.
@@ -435,11 +465,8 @@ setup guide for that yet.
 
 | I want to… | Start here |
 |---|---|
-| understand CSS properly, one idea at a time | [The core ideas of CSS](docs/css/core/README.md) |
-| make things move | [Animations](docs/css/animations/README.md) |
-| draw something people can click | [SVG](docs/svg/README.md) |
-| arrange a page | [Layout](docs/css/reference/layout/README.md) |
-| make real glass | [Frosted glass](docs/css/styling/frosted-glass.md) |
+| decide how everything looks and moves | [CSS](docs/css/README.md) |
+| draw icons, charts and maps | [SVG](docs/svg/README.md) |
 | share an app across a server | [Building UIs](docs/CGUI_BUILDING_UIS.md) |
 | find the right element | [Widgets](docs/CGUI_WIDGETS.md) |
 | add my own panel or language to the IDE | [Workbench extensions](docs/CGUI_WORKBENCH_EXTENSIONS.md) |
