@@ -141,4 +141,16 @@ public class VerticalWritingLayoutTest extends UiDocumentTestBase {
         scroller.box().setScroll(-500f, 0f);
         assertEquals(-100f, scroller.scrollLeft(), 0f);
     }
+
+    /** A pass that sizes a box says width and height as on the screen, whichever way the box is turned. */
+    @Test
+    public void aCalculatedHeightIsTheScreensHeight() {
+        document.styles().addStylesheet(StyleSheet.parse(".page { display: block; width: 300px; } "
+                + ".v { display: block; writing-mode: vertical-rl; height: calc-size(auto, size + 10px); } "
+                + ".line { display: block; width: 20px; height: 40px; }"));
+        UIElement vertical = element(element(document, "page"), "v");
+        element(vertical, "line");
+        document.update(800f, 600f);
+        assertEquals("0,0 300x50", rect(vertical));
+    }
 }

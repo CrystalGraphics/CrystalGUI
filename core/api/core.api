@@ -11004,6 +11004,7 @@ com/crystalgui/style/TaffyBridge
   method public setTop (Ldev/vfyjxf/taffy/style/LengthPercentageAuto;)V
   method public setWebLayout (Z)V
   method public setWidth (Ldev/vfyjxf/taffy/style/TaffyDimension;)V
+  method public turned (Lcom/crystalgui/style/property/layout/WritingMode;)V
 com/crystalgui/style/TaffyBridge$LPSizeData
   access public
   extends java/lang/Object

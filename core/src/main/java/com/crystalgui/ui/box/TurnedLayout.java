@@ -109,7 +109,10 @@ final class TurnedLayout {
         } else {
             remove(taffy, box);
         }
-        if (box.writing != null) turn(box.bridge.style, box.writing);
+        if (box.writing != null) {
+            turn(box.bridge.style, box.writing);
+            box.bridge.turned(box.writing);
+        }
         unpin(taffy, box);
     }
 
@@ -140,6 +143,12 @@ final class TurnedLayout {
                 taffy.computeLayout(box.taffyId, TaffySize.of(AvailableSpace.definite(room), AvailableSpace.maxContent()));
                 own = taffy.getLayout(box.taffyId);
             }
+            // A pass may have sized the box since its stand-in was styled; the two are always a quarter turn apart
+            TaffyStyle sized = taffy.getStyle(box.proxy).copy();
+            sized.size = swap(box.bridge.style.size);
+            sized.minSize = swap(box.bridge.style.minSize);
+            sized.maxSize = swap(box.bridge.style.maxSize);
+            taffy.setStyle(box.proxy, sized);
             // What the stand-in measures is its content box, as a leaf's measure is, in screen terms
             boolean swapped = box.writing != null;
             float width = swapped ? own.size().height : own.size().width;
