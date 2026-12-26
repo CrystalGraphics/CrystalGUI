@@ -413,6 +413,12 @@ An IDE inside your program sounds heavy. This one is light, and here's why:
 
 <!-- DRAFT PICTURE, the UI Builder: end -->
 
+<!-- DRAFT PICTURE, the shader graph: start -->
+
+<img src="docs/images/readme/shader-graph.avif" width="880" alt="A shader graph that paints a small Earth. Dragging one number changes the shape of its land, and the small picture on every node follows, along with the planet">
+
+<!-- DRAFT PICTURE, the shader graph: end -->
+
 They open inside your running program too, so you can design a page, write its code, run it and see what it costs without
 leaving.
 
