@@ -7242,7 +7242,6 @@ css/css-text-decor/text-shadow/parsing/text-shadow-valid.html
   takes text-shadow: calc(1em + 2px) calc(3em + 4px) calc(5em + 6px)
 css/css-text/inheritance.html
   overflow-wrap is inherited
-  text-align is inherited
   white-space-collapse is inherited
   word-wrap is inherited
 css/css-text/parsing/letter-spacing-valid.html

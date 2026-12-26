@@ -1,5 +1,6 @@
 package com.crystalgui.style;
 
+import com.crystalgui.style.selector.CompoundSelector;
 import com.crystalgui.style.transition.TransitionSpec;
 import com.crystalgui.style.variable.TypedValue;
 import com.crystalgui.style.variable.VariableProperty;
@@ -190,6 +191,32 @@ public final class StyleEngine {
     @Getter
     private final DocumentTimeline timeline = DocumentTimeline.forDocument();
 
+
+    /**
+     * Whether a sheet of an author's has a rule that can choose the new picture of the element named {@code name} with
+     * {@code classes}: {@code ::view-transition-new()} of that name, of {@code *}, or of classes it has.
+     */
+    public boolean stylesViewTransitionNew(String name, List<String> classes) {
+        for (StyleSheet sheet : getSheets()) {
+            if (sheet.origin() == StyleOrigin.USER_AGENT) continue;
+            for (StyleRule rule : sheet.getRules()) {
+                if (choosesNewPicture(rule.selector().subject(), name, classes)) return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean choosesNewPicture(CompoundSelector subject, String name, List<String> classes) {
+        boolean picture = false;
+        for (SimpleSelector each : subject.simple()) {
+            if (each.kind() == SimpleSelector.Kind.TYPE) picture = each.name().endsWith("view-transition-new");
+            if (each.kind() != SimpleSelector.Kind.CLASS) continue;
+            String of = each.name();
+            if (of.startsWith("_vt-") && !of.equals("_vt-" + name)) return false;
+            if (of.startsWith("_vtc-") && !classes.contains(of.substring(5))) return false;
+        }
+        return picture;
+    }
 
     /** What the sheets' {@code @view-transition} says: the last that has one decides. */
     public ViewTransitionRule navigationViewTransition() {

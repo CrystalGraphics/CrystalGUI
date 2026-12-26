@@ -1351,7 +1351,8 @@ public class StylePropertyRegistry {
                     .setWriter(px -> Float.isNaN(px) ? "auto" : px == -1f ? "from-font" : plainNumber(px) + "px")
                     // Neither keyword has anything between it and a length
                     .setAllowTransition(true).setInterpolator((from, to, t) -> from < 0f || to < 0f
-                            ? t < 0.5f ? from : to : Math.max(0f, CssNumbers.blendAuto(from, to, t)));
+                            ? t < 0.5f ? from : to : Math.max(0f, CssNumbers.blendAuto(from, to, t)))
+                    .setNegativeCoded(true);
     public static final StyleProperty<Float> TEXT_UNDERLINE_OFFSET =
             create("text-underline-offset", Float.class, Float.NaN, DecorationLengthValue::new).setInheritable(true)
                     .refusing(raw -> raw.trim().equalsIgnoreCase("from-font"))
