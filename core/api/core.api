@@ -16142,6 +16142,7 @@ com/crystalgui/style/sheet/PageDeclarations
   access public,final
   extends java/lang/Object
   method public,static added (Ljava/lang/Object;)V
+  method public,static askedBy (Ljava/util/function/Supplier;)V
   method public,static sees (Ljava/lang/Object;)Z
 com/crystalgui/style/sheet/PositionTryRule
   access public,final,record
