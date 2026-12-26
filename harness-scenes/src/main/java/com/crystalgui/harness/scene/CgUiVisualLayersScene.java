@@ -40,7 +40,7 @@ public class CgUiVisualLayersScene extends UiDocumentScene {
 
     private static final String STYLE_SHEET = """
             .row {
-                gap: 40;
+                gap: 40px;
                 margin-top: 10;
             }
 
