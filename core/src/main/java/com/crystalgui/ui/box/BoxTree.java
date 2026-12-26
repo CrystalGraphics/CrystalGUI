@@ -859,8 +859,6 @@ public final class BoxTree {
 
     private NodeId newLeaf(Box box) {
         NodeId id = taffy.newLeaf(box.bridge.style);
-        // A picture is a replaced element, which CSS never stretches across its block
-        box.bridge.style.itemIsReplaced = box.bridge.style.webLayout && box.node instanceof UIImage;
         if (box.node instanceof Measurable) {
             Measurable measurable = (Measurable) box.node;
             // Author code, as a page's script: asked and answering in its own CSS pixels, laid out in device pixels
@@ -998,6 +996,8 @@ public final class BoxTree {
         } else if (computed != box.appliedStyle || hosted != box.appliedHosted) {
             box.appliedHosted = hosted;
             BoxStyle.apply(box.bridge, computed, hosted, box.mirrorRoot);
+            // A picture is a replaced element, which CSS never stretches across its block
+            box.bridge.style.itemIsReplaced = box.bridge.style.webLayout && box.node instanceof UIImage;
             if (box.zoom != computed.effectiveZoom()) {
                 box.zoom = computed.effectiveZoom();
                 transformsChanged(box);
