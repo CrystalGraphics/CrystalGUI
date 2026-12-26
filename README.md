@@ -407,6 +407,18 @@ An IDE inside your program sounds heavy. This one is light, and here's why:
 
 ## A UI designer, a shader graph and a profiler, built in
 
+<!-- DRAFT PICTURE, the UI Builder: start -->
+
+<img src="docs/images/readme/ui-builder.avif" width="880" alt="The UI Builder with a card about Saturn. The planet is picked from the tree of elements, and dragging its Left value in the inspector moves it across the card until its ring fits">
+
+<!-- DRAFT PICTURE, the UI Builder: end -->
+
+<!-- DRAFT PICTURE, the shader graph: start -->
+
+<img src="docs/images/readme/shader-graph.avif" width="880" alt="A shader graph that paints a small Earth. Dragging one number changes the shape of its land, and the small picture on every node follows, along with the planet">
+
+<!-- DRAFT PICTURE, the shader graph: end -->
+
 They open inside your running program too, so you can design a page, write its code, run it and see what it costs without
 leaving.
 
