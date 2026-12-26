@@ -383,15 +383,6 @@ css/css-backgrounds/animations/box-shadow-interpolation.html
   transition-all box-shadow from [10px 10px 10px 10px color(srgb 0 0 0)] to [10px 10px 10px 10px color(srgb 1 1 1)] at 0.6 is [10px 10px 10px 10px oklab(0.6 0 0)]
   animation box-shadow from [10px 10px 10px 10px color(srgb 0 0 0)] to [10px 10px 10px 10px color(srgb 1 1 1)] at 0.6 is [10px 10px 10px 10px oklab(0.6 0 0)]
   animate box-shadow from [10px 10px 10px 10px color(srgb 0 0 0)] to [10px 10px 10px 10px color(srgb 1 1 1)] at 0.6 is [10px 10px 10px 10px oklab(0.6 0 0)]
-css/css-borders/animations/border-bottom-width-composition.html
-  animation border-bottom-width over [10em] from add [100px] to add [20em] at -0.3 is [calc(130px + 4em)]
-  animate border-bottom-width over [10em] from add [100px] to add [20em] at -0.3 is [calc(130px + 4em)]
-  animation border-bottom-width over [10em] from add [100px] to add [20em] at 0.5 is [calc(50px + 20em)]
-  animate border-bottom-width over [10em] from add [100px] to add [20em] at 0.5 is [calc(50px + 20em)]
-  animation border-bottom-width over [10em] from add [100px] to add [20em] at 1.0 is [30em]
-  animate border-bottom-width over [10em] from add [100px] to add [20em] at 1.0 is [30em]
-  animation border-bottom-width over [10em] from add [100px] to add [20em] at 1.5 is [calc(-50px + 40em)]
-  animate border-bottom-width over [10em] from add [100px] to add [20em] at 1.5 is [calc(-50px + 40em)]
 css/css-borders/animations/border-image-width-interpolation.html
   transition border-image-width from [10%] to [20px] at -0.3 is [calc(13% + -6px)]
   transition-all border-image-width from [10%] to [20px] at -0.3 is [calc(13% + -6px)]
@@ -429,38 +420,11 @@ css/css-borders/animations/border-image-width-interpolation.html
   transition-all border-image-width from [10px] to [20%] at 1.5 is [calc(-5px + 30%)]
   animation border-image-width from [10px] to [20%] at 1.5 is [calc(-5px + 30%)]
   animate border-image-width from [10px] to [20%] at 1.5 is [calc(-5px + 30%)]
-css/css-borders/animations/border-left-width-composition.html
-  animation border-left-width over [10em] from add [100px] to add [20em] at -0.3 is [calc(130px + 4em)]
-  animate border-left-width over [10em] from add [100px] to add [20em] at -0.3 is [calc(130px + 4em)]
-  animation border-left-width over [10em] from add [100px] to add [20em] at 0.5 is [calc(50px + 20em)]
-  animate border-left-width over [10em] from add [100px] to add [20em] at 0.5 is [calc(50px + 20em)]
-  animation border-left-width over [10em] from add [100px] to add [20em] at 1.0 is [30em]
-  animate border-left-width over [10em] from add [100px] to add [20em] at 1.0 is [30em]
-  animation border-left-width over [10em] from add [100px] to add [20em] at 1.5 is [calc(-50px + 40em)]
-  animate border-left-width over [10em] from add [100px] to add [20em] at 1.5 is [calc(-50px + 40em)]
 css/css-borders/animations/border-radius-interpolation.html
   transition border-top-left-radius from [10px] to [100%] at 1.5 is [calc(-5px + 150%)]
   transition-all border-top-left-radius from [10px] to [100%] at 1.5 is [calc(-5px + 150%)]
   animation border-top-left-radius from [10px] to [100%] at 1.5 is [calc(-5px + 150%)]
   animate border-top-left-radius from [10px] to [100%] at 1.5 is [calc(-5px + 150%)]
-css/css-borders/animations/border-right-width-composition.html
-  animation border-right-width over [10em] from add [100px] to add [20em] at -0.3 is [calc(130px + 4em)]
-  animate border-right-width over [10em] from add [100px] to add [20em] at -0.3 is [calc(130px + 4em)]
-  animation border-right-width over [10em] from add [100px] to add [20em] at 0.5 is [calc(50px + 20em)]
-  animate border-right-width over [10em] from add [100px] to add [20em] at 0.5 is [calc(50px + 20em)]
-  animation border-right-width over [10em] from add [100px] to add [20em] at 1.0 is [30em]
-  animate border-right-width over [10em] from add [100px] to add [20em] at 1.0 is [30em]
-  animation border-right-width over [10em] from add [100px] to add [20em] at 1.5 is [calc(-50px + 40em)]
-  animate border-right-width over [10em] from add [100px] to add [20em] at 1.5 is [calc(-50px + 40em)]
-css/css-borders/animations/border-top-width-composition.html
-  animation border-top-width over [10em] from add [100px] to add [20em] at -0.3 is [calc(130px + 4em)]
-  animate border-top-width over [10em] from add [100px] to add [20em] at -0.3 is [calc(130px + 4em)]
-  animation border-top-width over [10em] from add [100px] to add [20em] at 0.5 is [calc(50px + 20em)]
-  animate border-top-width over [10em] from add [100px] to add [20em] at 0.5 is [calc(50px + 20em)]
-  animation border-top-width over [10em] from add [100px] to add [20em] at 1.0 is [30em]
-  animate border-top-width over [10em] from add [100px] to add [20em] at 1.0 is [30em]
-  animation border-top-width over [10em] from add [100px] to add [20em] at 1.5 is [calc(-50px + 40em)]
-  animate border-top-width over [10em] from add [100px] to add [20em] at 1.5 is [calc(-50px + 40em)]
 css/css-borders/animations/border-width-interpolation.html
   transition border-left-width from [initial] to [23px] at 0.0 is [3px]
   transition-all border-left-width from [initial] to [23px] at 0.0 is [3px]
@@ -832,7 +796,6 @@ css/css-fonts/animations/font-size-composition.html
   animate font-size over [20%] from add [10rem] to [5em] at 0.75 is [151px]
   animation font-size over [20%] from add [10rem] to [5em] at 1.0 is [100px]
   animate font-size over [20%] from add [10rem] to [5em] at 1.0 is [100px]
-  animation font-size over [20%] from add [10rem] to [5em] at 1.5 is [0px]
   animate font-size over [20%] from add [10rem] to [5em] at 1.5 is [0px]
   animation font-size over [small] from [medium] to add [larger] at -0.3 is [9.7px]
   animate font-size over [small] from [medium] to add [larger] at -0.3 is [9.7px]
@@ -846,25 +809,6 @@ css/css-fonts/animations/font-size-composition.html
   animate font-size over [small] from [medium] to add [larger] at 1.0 is [37px]
   animation font-size over [small] from [medium] to add [larger] at 1.5 is [47.5px]
   animate font-size over [small] from [medium] to add [larger] at 1.5 is [47.5px]
-css/css-fonts/animations/font-size-interpolation-001.html
-  transition font-size from [null] to [20px] at -2.0 is [0px]
-  transition-all font-size from [null] to [20px] at -2.0 is [0px]
-  animation font-size from [null] to [20px] at -2.0 is [0px]
-  animate font-size from [null] to [20px] at -2.0 is [0px]
-  transition font-size from [4px] to [14px] at -2.0 is [0px]
-  transition-all font-size from [4px] to [14px] at -2.0 is [0px]
-  animation font-size from [4px] to [14px] at -2.0 is [0px]
-  animate font-size from [4px] to [14px] at -2.0 is [0px]
-css/css-fonts/animations/font-size-interpolation-002.html
-  transition font-size from [unset] to [20px] at -2.0 is [0px]
-  transition-all font-size from [unset] to [20px] at -2.0 is [0px]
-  animation font-size from [unset] to [20px] at -2.0 is [0px]
-  animate font-size from [unset] to [20px] at -2.0 is [0px]
-css/css-fonts/animations/font-size-interpolation-003.html
-  transition font-size from [10px] to [20px] at -2.0 is [0px]
-  transition-all font-size from [10px] to [20px] at -2.0 is [0px]
-  animation font-size from [10px] to [20px] at -2.0 is [0px]
-  animate font-size from [10px] to [20px] at -2.0 is [0px]
 css/css-fonts/animations/font-stretch-interpolation.html
   transition font-stretch from [100%] to [200%] at -2.0 is [0%]
   transition-all font-stretch from [100%] to [200%] at -2.0 is [0%]
@@ -938,245 +882,41 @@ css/css-fonts/animations/font-weight-composition.html
   animation font-weight over [200] from add [600] to [500] at 1.5 is [350]
   animate font-weight over [200] from add [600] to [500] at 1.5 is [350]
 css/css-fonts/animations/system-fonts.html
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [caption] at -2.0 is [italic] for font-style
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [caption] at -2.0 is [1] for font-weight
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [caption] at -2.0 is [small-caps] for font-variant
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [caption] at -2.0 is [400%] for font-stretch
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [caption] at -2.0 is [268px] for font-size
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [caption] at -2.0 is [100px] for line-height
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [caption] at -2.0 is [Ahem] for font-family
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [caption] at -0.5 is [italic] for font-style
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [caption] at -0.5 is [1] for font-weight
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [caption] at -0.5 is [small-caps] for font-variant
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [caption] at -0.5 is [250%] for font-stretch
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [caption] at -0.5 is [142px] for font-size
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [caption] at -0.5 is [100px] for line-height
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [caption] at -0.5 is [Ahem] for font-family
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [caption] at 0.0 is [100px] for line-height
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [caption] at 0.3 is [100px] for line-height
   animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [caption] at 0.6 is [Arial] for font-family
   animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [caption] at 1.0 is [Arial] for font-family
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [caption] at 1.5 is [0px] for font-size
   animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [caption] at 1.5 is [Arial] for font-family
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [caption] at -2.0 is [italic] for font-style
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [caption] at -2.0 is [1] for font-weight
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [caption] at -2.0 is [small-caps] for font-variant
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [caption] at -2.0 is [400%] for font-stretch
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [caption] at -2.0 is [268px] for font-size
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [caption] at -2.0 is [100px] for line-height
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [caption] at -2.0 is [Ahem] for font-family
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [caption] at -0.5 is [italic] for font-style
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [caption] at -0.5 is [1] for font-weight
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [caption] at -0.5 is [small-caps] for font-variant
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [caption] at -0.5 is [250%] for font-stretch
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [caption] at -0.5 is [142px] for font-size
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [caption] at -0.5 is [100px] for line-height
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [caption] at -0.5 is [Ahem] for font-family
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [caption] at 0.0 is [100px] for line-height
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [caption] at 0.3 is [100px] for line-height
   animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [caption] at 0.6 is [Arial] for font-family
   animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [caption] at 1.0 is [Arial] for font-family
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [caption] at 1.5 is [0px] for font-size
   animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [caption] at 1.5 is [Arial] for font-family
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [icon] at -2.0 is [italic] for font-style
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [icon] at -2.0 is [1] for font-weight
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [icon] at -2.0 is [small-caps] for font-variant
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [icon] at -2.0 is [400%] for font-stretch
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [icon] at -2.0 is [268px] for font-size
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [icon] at -2.0 is [100px] for line-height
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [icon] at -2.0 is [Ahem] for font-family
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [icon] at -0.5 is [italic] for font-style
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [icon] at -0.5 is [1] for font-weight
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [icon] at -0.5 is [small-caps] for font-variant
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [icon] at -0.5 is [250%] for font-stretch
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [icon] at -0.5 is [142px] for font-size
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [icon] at -0.5 is [100px] for line-height
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [icon] at -0.5 is [Ahem] for font-family
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [icon] at 0.0 is [100px] for line-height
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [icon] at 0.3 is [100px] for line-height
   animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [icon] at 0.6 is [Arial] for font-family
   animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [icon] at 1.0 is [Arial] for font-family
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [icon] at 1.5 is [0px] for font-size
   animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [icon] at 1.5 is [Arial] for font-family
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [icon] at -2.0 is [italic] for font-style
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [icon] at -2.0 is [1] for font-weight
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [icon] at -2.0 is [small-caps] for font-variant
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [icon] at -2.0 is [400%] for font-stretch
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [icon] at -2.0 is [268px] for font-size
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [icon] at -2.0 is [100px] for line-height
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [icon] at -2.0 is [Ahem] for font-family
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [icon] at -0.5 is [italic] for font-style
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [icon] at -0.5 is [1] for font-weight
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [icon] at -0.5 is [small-caps] for font-variant
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [icon] at -0.5 is [250%] for font-stretch
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [icon] at -0.5 is [142px] for font-size
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [icon] at -0.5 is [100px] for line-height
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [icon] at -0.5 is [Ahem] for font-family
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [icon] at 0.0 is [100px] for line-height
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [icon] at 0.3 is [100px] for line-height
   animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [icon] at 0.6 is [Arial] for font-family
   animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [icon] at 1.0 is [Arial] for font-family
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [icon] at 1.5 is [0px] for font-size
   animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [icon] at 1.5 is [Arial] for font-family
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [menu] at -2.0 is [italic] for font-style
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [menu] at -2.0 is [1] for font-weight
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [menu] at -2.0 is [small-caps] for font-variant
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [menu] at -2.0 is [400%] for font-stretch
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [menu] at -2.0 is [276px] for font-size
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [menu] at -2.0 is [100px] for line-height
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [menu] at -2.0 is [Ahem] for font-family
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [menu] at -0.5 is [italic] for font-style
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [menu] at -0.5 is [1] for font-weight
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [menu] at -0.5 is [small-caps] for font-variant
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [menu] at -0.5 is [250%] for font-stretch
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [menu] at -0.5 is [144px] for font-size
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [menu] at -0.5 is [100px] for line-height
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [menu] at -0.5 is [Ahem] for font-family
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [menu] at 0.0 is [100px] for line-height
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [menu] at 0.3 is [100px] for line-height
   animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [menu] at 0.6 is ["Segoe UI"] for font-family
   animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [menu] at 1.0 is ["Segoe UI"] for font-family
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [menu] at 1.5 is [0px] for font-size
   animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [menu] at 1.5 is ["Segoe UI"] for font-family
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [menu] at -2.0 is [italic] for font-style
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [menu] at -2.0 is [1] for font-weight
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [menu] at -2.0 is [small-caps] for font-variant
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [menu] at -2.0 is [400%] for font-stretch
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [menu] at -2.0 is [276px] for font-size
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [menu] at -2.0 is [100px] for line-height
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [menu] at -2.0 is [Ahem] for font-family
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [menu] at -0.5 is [italic] for font-style
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [menu] at -0.5 is [1] for font-weight
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [menu] at -0.5 is [small-caps] for font-variant
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [menu] at -0.5 is [250%] for font-stretch
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [menu] at -0.5 is [144px] for font-size
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [menu] at -0.5 is [100px] for line-height
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [menu] at -0.5 is [Ahem] for font-family
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [menu] at 0.0 is [100px] for line-height
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [menu] at 0.3 is [100px] for line-height
   animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [menu] at 0.6 is ["Segoe UI"] for font-family
   animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [menu] at 1.0 is ["Segoe UI"] for font-family
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [menu] at 1.5 is [0px] for font-size
   animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [menu] at 1.5 is ["Segoe UI"] for font-family
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [message-box] at -2.0 is [italic] for font-style
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [message-box] at -2.0 is [1] for font-weight
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [message-box] at -2.0 is [small-caps] for font-variant
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [message-box] at -2.0 is [400%] for font-stretch
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [message-box] at -2.0 is [268px] for font-size
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [message-box] at -2.0 is [100px] for line-height
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [message-box] at -2.0 is [Ahem] for font-family
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [message-box] at -0.5 is [italic] for font-style
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [message-box] at -0.5 is [1] for font-weight
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [message-box] at -0.5 is [small-caps] for font-variant
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [message-box] at -0.5 is [250%] for font-stretch
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [message-box] at -0.5 is [142px] for font-size
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [message-box] at -0.5 is [100px] for line-height
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [message-box] at -0.5 is [Ahem] for font-family
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [message-box] at 0.0 is [100px] for line-height
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [message-box] at 0.3 is [100px] for line-height
   animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [message-box] at 0.6 is [Arial] for font-family
   animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [message-box] at 1.0 is [Arial] for font-family
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [message-box] at 1.5 is [0px] for font-size
   animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [message-box] at 1.5 is [Arial] for font-family
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [message-box] at -2.0 is [italic] for font-style
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [message-box] at -2.0 is [1] for font-weight
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [message-box] at -2.0 is [small-caps] for font-variant
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [message-box] at -2.0 is [400%] for font-stretch
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [message-box] at -2.0 is [268px] for font-size
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [message-box] at -2.0 is [100px] for line-height
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [message-box] at -2.0 is [Ahem] for font-family
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [message-box] at -0.5 is [italic] for font-style
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [message-box] at -0.5 is [1] for font-weight
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [message-box] at -0.5 is [small-caps] for font-variant
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [message-box] at -0.5 is [250%] for font-stretch
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [message-box] at -0.5 is [142px] for font-size
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [message-box] at -0.5 is [100px] for line-height
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [message-box] at -0.5 is [Ahem] for font-family
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [message-box] at 0.0 is [100px] for line-height
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [message-box] at 0.3 is [100px] for line-height
   animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [message-box] at 0.6 is [Arial] for font-family
   animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [message-box] at 1.0 is [Arial] for font-family
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [message-box] at 1.5 is [0px] for font-size
   animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [message-box] at 1.5 is [Arial] for font-family
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [small-caption] at -2.0 is [italic] for font-style
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [small-caption] at -2.0 is [1] for font-weight
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [small-caption] at -2.0 is [small-caps] for font-variant
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [small-caption] at -2.0 is [400%] for font-stretch
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [small-caption] at -2.0 is [276px] for font-size
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [small-caption] at -2.0 is [100px] for line-height
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [small-caption] at -2.0 is [Ahem] for font-family
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [small-caption] at -0.5 is [italic] for font-style
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [small-caption] at -0.5 is [1] for font-weight
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [small-caption] at -0.5 is [small-caps] for font-variant
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [small-caption] at -0.5 is [250%] for font-stretch
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [small-caption] at -0.5 is [144px] for font-size
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [small-caption] at -0.5 is [100px] for line-height
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [small-caption] at -0.5 is [Ahem] for font-family
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [small-caption] at 0.0 is [100px] for line-height
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [small-caption] at 0.3 is [100px] for line-height
   animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [small-caption] at 0.6 is ["Segoe UI"] for font-family
   animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [small-caption] at 1.0 is ["Segoe UI"] for font-family
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [small-caption] at 1.5 is [0px] for font-size
   animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [small-caption] at 1.5 is ["Segoe UI"] for font-family
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [small-caption] at -2.0 is [italic] for font-style
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [small-caption] at -2.0 is [1] for font-weight
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [small-caption] at -2.0 is [small-caps] for font-variant
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [small-caption] at -2.0 is [400%] for font-stretch
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [small-caption] at -2.0 is [276px] for font-size
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [small-caption] at -2.0 is [100px] for line-height
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [small-caption] at -2.0 is [Ahem] for font-family
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [small-caption] at -0.5 is [italic] for font-style
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [small-caption] at -0.5 is [1] for font-weight
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [small-caption] at -0.5 is [small-caps] for font-variant
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [small-caption] at -0.5 is [250%] for font-stretch
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [small-caption] at -0.5 is [144px] for font-size
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [small-caption] at -0.5 is [100px] for line-height
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [small-caption] at -0.5 is [Ahem] for font-family
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [small-caption] at 0.0 is [100px] for line-height
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [small-caption] at 0.3 is [100px] for line-height
   animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [small-caption] at 0.6 is ["Segoe UI"] for font-family
   animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [small-caption] at 1.0 is ["Segoe UI"] for font-family
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [small-caption] at 1.5 is [0px] for font-size
   animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [small-caption] at 1.5 is ["Segoe UI"] for font-family
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [status-bar] at -2.0 is [italic] for font-style
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [status-bar] at -2.0 is [1] for font-weight
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [status-bar] at -2.0 is [small-caps] for font-variant
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [status-bar] at -2.0 is [400%] for font-stretch
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [status-bar] at -2.0 is [276px] for font-size
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [status-bar] at -2.0 is [100px] for line-height
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [status-bar] at -2.0 is [Ahem] for font-family
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [status-bar] at -0.5 is [italic] for font-style
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [status-bar] at -0.5 is [1] for font-weight
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [status-bar] at -0.5 is [small-caps] for font-variant
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [status-bar] at -0.5 is [250%] for font-stretch
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [status-bar] at -0.5 is [144px] for font-size
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [status-bar] at -0.5 is [100px] for line-height
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [status-bar] at -0.5 is [Ahem] for font-family
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [status-bar] at 0.0 is [100px] for line-height
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [status-bar] at 0.3 is [100px] for line-height
   animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [status-bar] at 0.6 is ["Segoe UI"] for font-family
   animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [status-bar] at 1.0 is ["Segoe UI"] for font-family
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [status-bar] at 1.5 is [0px] for font-size
   animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [status-bar] at 1.5 is ["Segoe UI"] for font-family
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [status-bar] at -2.0 is [italic] for font-style
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [status-bar] at -2.0 is [1] for font-weight
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [status-bar] at -2.0 is [small-caps] for font-variant
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [status-bar] at -2.0 is [400%] for font-stretch
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [status-bar] at -2.0 is [276px] for font-size
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [status-bar] at -2.0 is [100px] for line-height
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [status-bar] at -2.0 is [Ahem] for font-family
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [status-bar] at -0.5 is [italic] for font-style
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [status-bar] at -0.5 is [1] for font-weight
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [status-bar] at -0.5 is [small-caps] for font-variant
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [status-bar] at -0.5 is [250%] for font-stretch
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [status-bar] at -0.5 is [144px] for font-size
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [status-bar] at -0.5 is [100px] for line-height
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [status-bar] at -0.5 is [Ahem] for font-family
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [status-bar] at 0.0 is [100px] for line-height
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [status-bar] at 0.3 is [100px] for line-height
   animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [status-bar] at 0.6 is ["Segoe UI"] for font-family
   animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [status-bar] at 1.0 is ["Segoe UI"] for font-family
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [status-bar] at 1.5 is [0px] for font-size
   animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [status-bar] at 1.5 is ["Segoe UI"] for font-family
 css/css-fonts/font-size-adjust-interpolation-math-functions.html
   animate font-size-adjust from [100] to [calc(sign(20rem - 20px) * 180)] at -1.0 is [20]
@@ -2632,119 +2372,6 @@ css/css-sizing/animation/width-interpolation.html
   animate width from [1em] to [10vw] at 0.6 is [54.40px]
   animate width from [1em] to [10vw] at 1.0 is [80.00px]
   animate width from [1em] to [10vw] at 1.5 is [112.00px]
-css/css-text-decor/animations/text-decoration-thickness-interpolation.html
-  animation text-decoration-thickness from [1em] to [0em] at 0.0 is [16px]
-  animate text-decoration-thickness from [1em] to [0em] at 0.0 is [16px]
-  animation text-decoration-thickness from [1em] to [0em] at 0.3 is [11.2px]
-  animate text-decoration-thickness from [1em] to [0em] at 0.3 is [11.2px]
-  animation text-decoration-thickness from [1em] to [0em] at 0.6 is [6.4px]
-  animate text-decoration-thickness from [1em] to [0em] at 0.6 is [6.4px]
-  animation text-decoration-thickness from [1em] to [0em] at 1.0 is [0px]
-  animate text-decoration-thickness from [1em] to [0em] at 1.0 is [0px]
-  animation text-decoration-thickness from [1em] to [2em] at 0.0 is [16px]
-  animate text-decoration-thickness from [1em] to [2em] at 0.0 is [16px]
-  animation text-decoration-thickness from [1em] to [2em] at 0.3 is [20.8px]
-  animate text-decoration-thickness from [1em] to [2em] at 0.3 is [20.8px]
-  animation text-decoration-thickness from [1em] to [2em] at 0.6 is [25.6px]
-  animate text-decoration-thickness from [1em] to [2em] at 0.6 is [25.6px]
-  animation text-decoration-thickness from [1em] to [2em] at 1.0 is [32px]
-  animate text-decoration-thickness from [1em] to [2em] at 1.0 is [32px]
-  animation text-decoration-thickness from [100%] to [0%] at 0.0 is [100%]
-  animate text-decoration-thickness from [100%] to [0%] at 0.0 is [100%]
-  animation text-decoration-thickness from [100%] to [0%] at 0.3 is [70%]
-  animate text-decoration-thickness from [100%] to [0%] at 0.3 is [70%]
-  animation text-decoration-thickness from [100%] to [0%] at 0.6 is [40%]
-  animate text-decoration-thickness from [100%] to [0%] at 0.6 is [40%]
-  animation text-decoration-thickness from [100%] to [0%] at 1.0 is [0%]
-  animate text-decoration-thickness from [100%] to [0%] at 1.0 is [0%]
-  animation text-decoration-thickness from [100%] to [200%] at 0.0 is [100%]
-  animate text-decoration-thickness from [100%] to [200%] at 0.0 is [100%]
-  animation text-decoration-thickness from [100%] to [200%] at 0.3 is [130%]
-  animate text-decoration-thickness from [100%] to [200%] at 0.3 is [130%]
-  animation text-decoration-thickness from [100%] to [200%] at 0.6 is [160%]
-  animate text-decoration-thickness from [100%] to [200%] at 0.6 is [160%]
-  animation text-decoration-thickness from [100%] to [200%] at 1.0 is [200%]
-  animate text-decoration-thickness from [100%] to [200%] at 1.0 is [200%]
-  animation text-decoration-thickness from [16px] to [0em] at 0.3 is [11.2px]
-  animate text-decoration-thickness from [16px] to [0em] at 0.3 is [11.2px]
-  animation text-decoration-thickness from [16px] to [0em] at 0.6 is [6.4px]
-  animate text-decoration-thickness from [16px] to [0em] at 0.6 is [6.4px]
-  animation text-decoration-thickness from [16px] to [0em] at 1.0 is [0px]
-  animate text-decoration-thickness from [16px] to [0em] at 1.0 is [0px]
-  animation text-decoration-thickness from [16px] to [2em] at 0.3 is [20.8px]
-  animate text-decoration-thickness from [16px] to [2em] at 0.3 is [20.8px]
-  animation text-decoration-thickness from [16px] to [2em] at 0.6 is [25.6px]
-  animate text-decoration-thickness from [16px] to [2em] at 0.6 is [25.6px]
-  animation text-decoration-thickness from [16px] to [2em] at 1.0 is [32px]
-  animate text-decoration-thickness from [16px] to [2em] at 1.0 is [32px]
-  animation text-decoration-thickness from [16px] to [0%] at 0.3 is [calc(0% + 11.2px)]
-  animate text-decoration-thickness from [16px] to [0%] at 0.3 is [calc(0% + 11.2px)]
-  animation text-decoration-thickness from [16px] to [0%] at 0.6 is [calc(0% + 6.4px)]
-  animate text-decoration-thickness from [16px] to [0%] at 0.6 is [calc(0% + 6.4px)]
-  animation text-decoration-thickness from [16px] to [0%] at 1.0 is [0%]
-  animate text-decoration-thickness from [16px] to [0%] at 1.0 is [0%]
-  animation text-decoration-thickness from [16px] to [200%] at 0.3 is [calc(60% + 11.2px)]
-  animate text-decoration-thickness from [16px] to [200%] at 0.3 is [calc(60% + 11.2px)]
-  animation text-decoration-thickness from [16px] to [200%] at 0.6 is [calc(120% + 6.4px)]
-  animate text-decoration-thickness from [16px] to [200%] at 0.6 is [calc(120% + 6.4px)]
-  animation text-decoration-thickness from [16px] to [200%] at 1.0 is [200%]
-  animate text-decoration-thickness from [16px] to [200%] at 1.0 is [200%]
-  animation text-decoration-thickness from [1em] to [0px] at 0.0 is [16px]
-  animate text-decoration-thickness from [1em] to [0px] at 0.0 is [16px]
-  animation text-decoration-thickness from [1em] to [0px] at 0.3 is [11.2px]
-  animate text-decoration-thickness from [1em] to [0px] at 0.3 is [11.2px]
-  animation text-decoration-thickness from [1em] to [0px] at 0.6 is [6.4px]
-  animate text-decoration-thickness from [1em] to [0px] at 0.6 is [6.4px]
-  animation text-decoration-thickness from [1em] to [32px] at 0.0 is [16px]
-  animate text-decoration-thickness from [1em] to [32px] at 0.0 is [16px]
-  animation text-decoration-thickness from [1em] to [32px] at 0.3 is [20.8px]
-  animate text-decoration-thickness from [1em] to [32px] at 0.3 is [20.8px]
-  animation text-decoration-thickness from [1em] to [32px] at 0.6 is [25.6px]
-  animate text-decoration-thickness from [1em] to [32px] at 0.6 is [25.6px]
-  animation text-decoration-thickness from [1em] to [0%] at 0.0 is [calc(0% + 16px)]
-  animate text-decoration-thickness from [1em] to [0%] at 0.0 is [calc(0% + 16px)]
-  animation text-decoration-thickness from [1em] to [0%] at 0.3 is [calc(0% + 11.2px)]
-  animate text-decoration-thickness from [1em] to [0%] at 0.3 is [calc(0% + 11.2px)]
-  animation text-decoration-thickness from [1em] to [0%] at 0.6 is [calc(0% + 6.4px)]
-  animate text-decoration-thickness from [1em] to [0%] at 0.6 is [calc(0% + 6.4px)]
-  animation text-decoration-thickness from [1em] to [0%] at 1.0 is [0%]
-  animate text-decoration-thickness from [1em] to [0%] at 1.0 is [0%]
-  animation text-decoration-thickness from [1em] to [200%] at 0.0 is [calc(0% + 16px)]
-  animate text-decoration-thickness from [1em] to [200%] at 0.0 is [calc(0% + 16px)]
-  animation text-decoration-thickness from [1em] to [200%] at 0.3 is [calc(60% + 11.2px)]
-  animate text-decoration-thickness from [1em] to [200%] at 0.3 is [calc(60% + 11.2px)]
-  animation text-decoration-thickness from [1em] to [200%] at 0.6 is [calc(120% + 6.4px)]
-  animate text-decoration-thickness from [1em] to [200%] at 0.6 is [calc(120% + 6.4px)]
-  animation text-decoration-thickness from [1em] to [200%] at 1.0 is [200%]
-  animate text-decoration-thickness from [1em] to [200%] at 1.0 is [200%]
-  animation text-decoration-thickness from [100%] to [0px] at 0.0 is [100%]
-  animate text-decoration-thickness from [100%] to [0px] at 0.0 is [100%]
-  animation text-decoration-thickness from [100%] to [0px] at 0.3 is [70%]
-  animate text-decoration-thickness from [100%] to [0px] at 0.3 is [70%]
-  animation text-decoration-thickness from [100%] to [0px] at 0.6 is [40%]
-  animate text-decoration-thickness from [100%] to [0px] at 0.6 is [40%]
-  animation text-decoration-thickness from [100%] to [32px] at 0.0 is [100%]
-  animate text-decoration-thickness from [100%] to [32px] at 0.0 is [100%]
-  animation text-decoration-thickness from [100%] to [32px] at 0.3 is [calc(70% + 9.6px)]
-  animate text-decoration-thickness from [100%] to [32px] at 0.3 is [calc(70% + 9.6px)]
-  animation text-decoration-thickness from [100%] to [32px] at 0.6 is [calc(40% + 19.2px)]
-  animate text-decoration-thickness from [100%] to [32px] at 0.6 is [calc(40% + 19.2px)]
-  animation text-decoration-thickness from [100%] to [0em] at 0.0 is [100%]
-  animate text-decoration-thickness from [100%] to [0em] at 0.0 is [100%]
-  animation text-decoration-thickness from [100%] to [0em] at 0.3 is [70%]
-  animate text-decoration-thickness from [100%] to [0em] at 0.3 is [70%]
-  animation text-decoration-thickness from [100%] to [0em] at 0.6 is [40%]
-  animate text-decoration-thickness from [100%] to [0em] at 0.6 is [40%]
-  animation text-decoration-thickness from [100%] to [0em] at 1.0 is [0%]
-  animate text-decoration-thickness from [100%] to [0em] at 1.0 is [0%]
-  animation text-decoration-thickness from [100%] to [2em] at 0.0 is [100%]
-  animate text-decoration-thickness from [100%] to [2em] at 0.0 is [100%]
-  animation text-decoration-thickness from [100%] to [2em] at 0.3 is [calc(70% + 9.6px)]
-  animate text-decoration-thickness from [100%] to [2em] at 0.3 is [calc(70% + 9.6px)]
-  animation text-decoration-thickness from [100%] to [2em] at 0.6 is [calc(40% + 19.2px)]
-  animate text-decoration-thickness from [100%] to [2em] at 0.6 is [calc(40% + 19.2px)]
-  animation text-decoration-thickness from [100%] to [2em] at 1.0 is [calc(0% + 32px)]
-  animate text-decoration-thickness from [100%] to [2em] at 1.0 is [calc(0% + 32px)]
 css/css-text/animations/text-indent-composition.html
   animation text-indent over [100%] from add [50px] to add [150px] at -0.3 is [calc(100% + 20px)]
   animate text-indent over [100%] from add [50px] to add [150px] at -0.3 is [calc(100% + 20px)]
@@ -2996,43 +2623,6 @@ css/css-transforms/animation/scale-composition.html
   animate scale over [1 2 3] from add [4 5 6] to [none] at 0.75 is [1.75 3.25 5.25]
   animation scale over [1 2 3] from add [4 5 6] to [none] at 1.5 is [-0.5 -3.5 -7.5]
   animate scale over [1 2 3] from add [4 5 6] to [none] at 1.5 is [-0.5 -3.5 -7.5]
-css/css-transforms/animation/transform-interpolation-004.html
-  animation transform from [translateZ(2em)] to [translateZ(3em)] at -1.0 is [translateZ(1em)]
-  animate transform from [translateZ(2em)] to [translateZ(3em)] at -1.0 is [translateZ(1em)]
-  animation transform from [translateZ(2em)] to [translateZ(3em)] at 0.0 is [translateZ(2em)]
-  animate transform from [translateZ(2em)] to [translateZ(3em)] at 0.0 is [translateZ(2em)]
-  animation transform from [translateZ(2em)] to [translateZ(3em)] at 0.25 is [translateZ(2.25em)]
-  animate transform from [translateZ(2em)] to [translateZ(3em)] at 0.25 is [translateZ(2.25em)]
-  animation transform from [translateZ(2em)] to [translateZ(3em)] at 0.75 is [translateZ(2.75em)]
-  animate transform from [translateZ(2em)] to [translateZ(3em)] at 0.75 is [translateZ(2.75em)]
-  animation transform from [translateZ(2em)] to [translateZ(3em)] at 1.0 is [translateZ(3em)]
-  animate transform from [translateZ(2em)] to [translateZ(3em)] at 1.0 is [translateZ(3em)]
-  animation transform from [translateZ(2em)] to [translateZ(3em)] at 2.0 is [translateZ(4em)]
-  animate transform from [translateZ(2em)] to [translateZ(3em)] at 2.0 is [translateZ(4em)]
-  animation transform from [translate3d(12px, 70%, 2em)] to [translate3d(13px, 90%, 3em)] at -1.0 is [translate3d(11px, 50%, 1em)]
-  animate transform from [translate3d(12px, 70%, 2em)] to [translate3d(13px, 90%, 3em)] at -1.0 is [translate3d(11px, 50%, 1em)]
-  animation transform from [translate3d(12px, 70%, 2em)] to [translate3d(13px, 90%, 3em)] at 0.0 is [translate3d(12px, 70%, 2em)]
-  animate transform from [translate3d(12px, 70%, 2em)] to [translate3d(13px, 90%, 3em)] at 0.0 is [translate3d(12px, 70%, 2em)]
-  animation transform from [translate3d(12px, 70%, 2em)] to [translate3d(13px, 90%, 3em)] at 0.25 is [translate3d(12.25px, 75%, 2.25em)]
-  animate transform from [translate3d(12px, 70%, 2em)] to [translate3d(13px, 90%, 3em)] at 0.25 is [translate3d(12.25px, 75%, 2.25em)]
-  animation transform from [translate3d(12px, 70%, 2em)] to [translate3d(13px, 90%, 3em)] at 0.75 is [translate3d(12.75px, 85%, 2.75em)]
-  animate transform from [translate3d(12px, 70%, 2em)] to [translate3d(13px, 90%, 3em)] at 0.75 is [translate3d(12.75px, 85%, 2.75em)]
-  animation transform from [translate3d(12px, 70%, 2em)] to [translate3d(13px, 90%, 3em)] at 1.0 is [translate3d(13px, 90%, 3em)]
-  animate transform from [translate3d(12px, 70%, 2em)] to [translate3d(13px, 90%, 3em)] at 1.0 is [translate3d(13px, 90%, 3em)]
-  animation transform from [translate3d(12px, 70%, 2em)] to [translate3d(13px, 90%, 3em)] at 2.0 is [translate3d(14px, 110%, 4em)]
-  animate transform from [translate3d(12px, 70%, 2em)] to [translate3d(13px, 90%, 3em)] at 2.0 is [translate3d(14px, 110%, 4em)]
-  animation transform from [translateX(12px) translateY(70%) translateZ(2em)] to [translateX(13px) translateY(90%) translateZ(3em)] at -1.0 is [translateX(11px) translateY(50%) translateZ(1em)]
-  animate transform from [translateX(12px) translateY(70%) translateZ(2em)] to [translateX(13px) translateY(90%) translateZ(3em)] at -1.0 is [translateX(11px) translateY(50%) translateZ(1em)]
-  animation transform from [translateX(12px) translateY(70%) translateZ(2em)] to [translateX(13px) translateY(90%) translateZ(3em)] at 0.0 is [translateX(12px) translateY(70%) translateZ(2em)]
-  animate transform from [translateX(12px) translateY(70%) translateZ(2em)] to [translateX(13px) translateY(90%) translateZ(3em)] at 0.0 is [translateX(12px) translateY(70%) translateZ(2em)]
-  animation transform from [translateX(12px) translateY(70%) translateZ(2em)] to [translateX(13px) translateY(90%) translateZ(3em)] at 0.25 is [translateX(12.25px) translateY(75%) translateZ(2.25em)]
-  animate transform from [translateX(12px) translateY(70%) translateZ(2em)] to [translateX(13px) translateY(90%) translateZ(3em)] at 0.25 is [translateX(12.25px) translateY(75%) translateZ(2.25em)]
-  animation transform from [translateX(12px) translateY(70%) translateZ(2em)] to [translateX(13px) translateY(90%) translateZ(3em)] at 0.75 is [translateX(12.75px) translateY(85%) translateZ(2.75em)]
-  animate transform from [translateX(12px) translateY(70%) translateZ(2em)] to [translateX(13px) translateY(90%) translateZ(3em)] at 0.75 is [translateX(12.75px) translateY(85%) translateZ(2.75em)]
-  animation transform from [translateX(12px) translateY(70%) translateZ(2em)] to [translateX(13px) translateY(90%) translateZ(3em)] at 1.0 is [translateX(13px) translateY(90%) translateZ(3em)]
-  animate transform from [translateX(12px) translateY(70%) translateZ(2em)] to [translateX(13px) translateY(90%) translateZ(3em)] at 1.0 is [translateX(13px) translateY(90%) translateZ(3em)]
-  animation transform from [translateX(12px) translateY(70%) translateZ(2em)] to [translateX(13px) translateY(90%) translateZ(3em)] at 2.0 is [translateX(14px) translateY(110%) translateZ(4em)]
-  animate transform from [translateX(12px) translateY(70%) translateZ(2em)] to [translateX(13px) translateY(90%) translateZ(3em)] at 2.0 is [translateX(14px) translateY(110%) translateZ(4em)]
 css/css-transforms/animation/transform-interpolation-005.html
   transition transform from [none] to [matrix(7, 0, 2, 2, 6, 0)] at 0.25 is [matrix(2.5, 0, 0.31, 1.25, 1.5, 0)]
   transition-all transform from [none] to [matrix(7, 0, 2, 2, 6, 0)] at 0.25 is [matrix(2.5, 0, 0.31, 1.25, 1.5, 0)]
@@ -3051,12 +2641,6 @@ css/css-transforms/animation/transform-interpolation-005.html
   animation transform from [none] to [matrix(7, 0, 2, 2, 6, 0)] at 2.0 is [matrix(13, 0, 6, 3, 12, 0)]
   animate transform from [none] to [matrix(7, 0, 2, 2, 6, 0)] at 2.0 is [matrix(13, 0, 6, 3, 12, 0)]
 css/css-transforms/animation/transform-interpolation-verify-reftests.html
-  animation transform from [translateX(0em)] to [translateX(4em)] at 0.5 is [translateX(2em)]
-  animate transform from [translateX(0em)] to [translateX(4em)] at 0.5 is [translateX(2em)]
-  animation transform from [translateX(-50px)] to [translateX(4em)] at 0.5 is [translateX(calc(2em - 25px))]
-  animate transform from [translateX(-50px)] to [translateX(4em)] at 0.5 is [translateX(calc(2em - 25px))]
-  animation transform from [translateX(50%)] to [translateX(-4em)] at 0.5 is [translateX(calc(25% - 2em))]
-  animate transform from [translateX(50%)] to [translateX(-4em)] at 0.5 is [translateX(calc(25% - 2em))]
   transition transform from [skewX(0deg) rotate(0deg)] to [skewY(0deg) rotate(360deg)] at 0.5 is [matrix(1, 0, 0, 1, 0, 0)]
   transition-all transform from [skewX(0deg) rotate(0deg)] to [skewY(0deg) rotate(360deg)] at 0.5 is [matrix(1, 0, 0, 1, 0, 0)]
   animation transform from [skewX(0deg) rotate(0deg)] to [skewY(0deg) rotate(360deg)] at 0.5 is [matrix(1, 0, 0, 1, 0, 0)]
@@ -3389,8 +2973,6 @@ css/css-ui/animation/outline-offset-composition.html
   animate outline-offset over [10em] from add [100px] to add [20em] at 0.0 is [calc(100px + 10em)]
   animation outline-offset over [10em] from add [100px] to add [20em] at 0.5 is [calc(50px + 20em)]
   animate outline-offset over [10em] from add [100px] to add [20em] at 0.5 is [calc(50px + 20em)]
-  animation outline-offset over [10em] from add [100px] to add [20em] at 1.0 is [30em]
-  animate outline-offset over [10em] from add [100px] to add [20em] at 1.0 is [30em]
   animation outline-offset over [10em] from add [100px] to add [20em] at 1.5 is [calc(-50px + 40em)]
   animate outline-offset over [10em] from add [100px] to add [20em] at 1.5 is [calc(-50px + 40em)]
 css/css-ui/animation/outline-width-composition.html
@@ -3400,8 +2982,6 @@ css/css-ui/animation/outline-width-composition.html
   animate outline-width over [10em] from add [100px] to add [20em] at 0.0 is [calc(100px + 10em)]
   animation outline-width over [10em] from add [100px] to add [20em] at 0.5 is [calc(50px + 20em)]
   animate outline-width over [10em] from add [100px] to add [20em] at 0.5 is [calc(50px + 20em)]
-  animation outline-width over [10em] from add [100px] to add [20em] at 1.0 is [30em]
-  animate outline-width over [10em] from add [100px] to add [20em] at 1.0 is [30em]
   animation outline-width over [10em] from add [100px] to add [20em] at 1.5 is [calc(-50px + 40em)]
   animate outline-width over [10em] from add [100px] to add [20em] at 1.5 is [calc(-50px + 40em)]
 css/css-values/animations/calc-interpolation.html
