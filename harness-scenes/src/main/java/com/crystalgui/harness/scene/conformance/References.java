@@ -15,7 +15,8 @@ import java.util.zip.Inflater;
 /**
  * Tests judged against the pages they name, as a browser's reftests are: every {@code rel=mismatch} page must look
  * different, and one {@code rel=match} page, where there are any, the same, each within what the test's {@code fuzzy}
- * line allows. Pictures arrive in any order; a test waits for its references.
+ * line allows. Pictures arrive in any order; a test waits for its references, and a reference is dropped once every test
+ * that names it has been judged, so a manifest keeps them close together.
  *
  * <pre>{@code
  * references.expect(test, "=40:0,0,0,0;!41:0,2,0,100");   // from the manifest, before anything is drawn
@@ -39,6 +40,8 @@ final class References {
     private final Map<Integer, List<Integer>> wantedBy = new HashMap<>();
     private final Map<Integer, Picture> pages = new HashMap<>(), waiting = new HashMap<>();
     private final Set<Integer> lost = new HashSet<>();
+    /** How many tests have yet to use each page. */
+    private final Map<Integer, Integer> uses = new HashMap<>();
 
     synchronized void expect(int test, String spec) {
         List<Want> list = new ArrayList<>();
@@ -48,6 +51,7 @@ final class References {
                     Integer.parseInt(part[2]), Integer.parseInt(part[3]), Integer.parseInt(part[4]));
             list.add(want);
             wantedBy.computeIfAbsent(want.page(), k -> new ArrayList<>()).add(test);
+            uses.merge(want.page(), 1, Integer::sum);
         }
         wants.put(test, list);
     }
@@ -107,6 +111,9 @@ final class References {
                 }
                 if (!all && missing == null) continue;
                 waiting.remove(test);
+                for (Want want : list) {
+                    if (uses.merge(want.page(), -1, Integer::sum) == 0) pages.remove(want.page());
+                }
             }
             int[] pixels = inflate(own.deflated());
             if (missing != null) {

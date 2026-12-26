@@ -27,7 +27,9 @@ import com.crystalgui.ui.dom.UIDocument;
  * <p>{@code -Dcrystalgui.harness.conformance.manifest=<file>}: a test a line, {@code index<TAB>css<TAB>tree file} or
  * {@code index<TAB>svg<TAB>path<TAB>kind<TAB>margin}, a path from {@code .root}; either may end in {@code refs=} and the
  * pages it is judged against ({@link References}), a page of them on a line of its own, and {@code chrome=} and the number
- * Chrome's picture is filed under. {@code .chrome}: the folder of Chrome's pictures; {@code .out}: where {@code results.tsv} and the pictures that don't match go; {@code .slots} (16).</p>
+ * Chrome's picture is filed under. {@code .chrome}: the folder of Chrome's pictures; {@code .out}: where {@code results.tsv} and the pictures that don't match go; {@code .active} (2 pages drawing at
+ * once: with more, edges come out a level different from run to run, and verdicts flip); {@code .slots} (16, so a page
+ * waiting on what it loads stands aside instead of holding one of those).</p>
  */
 public class CgConformanceScene implements InteractiveSceneLifecycle {
 
@@ -58,6 +60,7 @@ public class CgConformanceScene implements InteractiveSceneLifecycle {
 
     private final ArrayDeque<Page> waiting = new ArrayDeque<>();
     private final Slot[] slots = new Slot[Integer.getInteger(FLAG + "slots", 16)];
+    private final int active = Integer.getInteger(FLAG + "active", 2);
     private Results results;
     private Path root;
     private CgRenderStage.Registration screen;
@@ -84,9 +87,16 @@ public class CgConformanceScene implements InteractiveSceneLifecycle {
         if (started == 0) started = System.nanoTime();
         frames++;
         boolean busy = !waiting.isEmpty();
+        int drawingNow = 0;
+        for (Slot slot : slots) {
+            if (slot.page != null && slot.paintAt == 0) drawingNow++;
+        }
         for (Slot slot : slots) {
             long at = System.nanoTime();
-            if (slot.page == null && !waiting.isEmpty()) load(slot);
+            if (slot.page == null && drawingNow < active && !waiting.isEmpty()) {
+                load(slot);
+                if (slot.page != null) drawingNow++;
+            }
             long loaded = System.nanoTime();
             loading += loaded - at;
             if (slot.page == null) continue;

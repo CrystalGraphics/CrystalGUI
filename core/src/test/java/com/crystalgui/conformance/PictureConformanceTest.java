@@ -254,10 +254,11 @@ public class PictureConformanceTest {
         Map<Integer, Drawing> left = new LinkedHashMap<>(tests);
         while (!left.isEmpty()) {
             Map<Integer, Drawing> todo = new LinkedHashMap<>();
+            // Each page it names just before its first test: the harness keeps a reference only while tests still want it
             for (Drawing test : left.values()) {
-                for (int page : test.references) todo.put(page, references.get(page));
+                for (int page : test.references) todo.putIfAbsent(page, references.get(page));
+                todo.put(test.index, test);
             }
-            todo.putAll(left);
             List<String> manifest = new ArrayList<>();
             for (Drawing each : todo.values()) manifest.add(each.manifest());
             Path list = out.resolve("todo.txt");
