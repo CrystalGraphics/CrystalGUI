@@ -162,11 +162,11 @@ seconds = 3.0
 crop = [0.01, 0.07, 0.98, 0.93]
 
 [[cut]]
-of = "images/css/animations/guides/09-game-hud/opening.webp"
+of = "images/css/animations/guides/09-game-hud/film.webp"
 name = "guide-09-game-hud"
-start = 2.8
+start = 16.6
 seconds = 2.8
-crop = [0, 0.06, 1, 0.9375]
+crop = [0, 0, 1, 1]
 
 [[cut]]
 of = "images/css/animations/guides/10-gacha-pull/film.webp"

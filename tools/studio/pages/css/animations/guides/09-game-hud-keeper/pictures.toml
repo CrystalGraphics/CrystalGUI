@@ -1,0 +1,300 @@
+# The pictures of the smaller fight in docs/css/animations/guides/09-game-hud.md.
+#   python tools/studio/studio.py take css/animations/guides/09-game-hud-keeper
+
+page = "docs/css/animations/guides/09-game-hud.md"
+images = "images/css/animations/guides/09-game-hud-keeper"
+examples = ["css/animations/guides/09-game-hud-keeper"]
+
+[defaults]
+app = "mymod:keeper"
+sheet = "mymod:keeper"
+css_file = "examples/css/animations/guides/09-game-hud-keeper/src/main/resources/assets/mymod/ui/styles/keeper.css"
+window = [20, 20, 780, 520]
+crop = "window"
+lossy = 86
+
+[[picture]]
+name = "opening"
+moving = true
+opening = true
+clip = { seconds = 15.5, fps = 30, start = [["point", ".page", 540, 440]], later = [
+    [0.6, ["click", ".page", 540, 440]], [1.4, ["click", ".page", 540, 440]], [2.2, ["click", ".page", 540, 440]], [2.6, ["glide", ".page", 605, 440, 0.2]], [3.0, ["click", ".page", 605, 440]],
+    [3.5, ["glide", ".page", 740, 440, 0.3]], [4.0, ["click", ".page", 740, 440]], [5.2, ["glide", ".page", 540, 440, 0.3]], [5.6, ["click", ".page", 540, 440]], [6.6, ["click", ".page", 540, 440]],
+    [7.2, ["glide", ".page", 605, 440, 0.2]], [7.6, ["click", ".page", 605, 440]], [8.4, ["glide", ".page", 540, 440, 0.2]], [8.7, ["click", ".page", 540, 440]], [9.5, ["click", ".page", 540, 440]],
+    [10.3, ["glide", ".page", 605, 440, 0.2]], [10.7, ["click", ".page", 605, 440]], [11.3, ["glide", ".page", 740, 440, 0.3]], [12.1, ["click", ".page", 740, 440]],
+] }
+
+[[picture]]
+name = "combo"
+crop = [630, 160, 150, 130]
+cursor = false
+scale = 3
+moving = true
+clip = { seconds = 9.4, fps = 30, start = [["point", ".page", 540, 440]], later = [[0.4, ["click", ".page", 540, 440]], [1.2, ["click", ".page", 540, 440]], [2.0, ["click", ".page", 540, 440]], [2.8, ["click", ".page", 740, 440]], [4.3, ["click", ".page", 540, 440]], [5.1, ["click", ".page", 540, 440]], [5.9, ["click", ".page", 605, 440]]] }
+
+[[picture]]
+name = "last"
+cursor = false
+moving = true
+columns = 2
+do = [["click", ".page", 605, 440], ["wait", 3.2], ["click", ".page", 605, 440], ["wait", 3.2], ["click", ".page", 605, 440], ["wait", 3.2], ["click", ".page", 605, 440], ["wait", 3.2], ["click", ".page", 605, 440], ["wait", 3.2], ["click", ".page", 605, 440], ["wait", 3.2], ["click", ".page", 605, 440], ["wait", 2]]
+start = [["click", ".page", 740, 440], ["away"]]
+moments = [[0.033, "the last hit"], [0.3, "0.3s after it"], [0.6, "0.6s"], [1.0, "1s"]]
+
+[[picture]]
+name = "more"
+app = ""
+allows = "reaches past its window's content"
+window = [20, 20, 700, 360]
+crop = ".board"
+cursor = false
+scale = 2
+stage = { class = "board", children = [{ class = "cell", children = [{ class = "danger" }] }, { class = "cell", children = [{ class = "ammo", children = [{ class = "bullet" }, { class = "bullet" }, { class = "bullet" }, { class = "bullet" }, { class = "bullet" }, { class = "bullet" }] }] }, { class = "cell", children = [{ class = "shield", children = [{ class = "part" }, { class = "part" }, { class = "part" }, { class = "part" }] }] }, { class = "cell", children = [{ class = "compass", children = [{ class = "strip", children = [{ kind = "text", class = "way", text = "N" }, { kind = "text", class = "way", text = "NE" }, { kind = "text", class = "way", text = "E" }, { kind = "text", class = "way", text = "SE" }] }, { class = "needle" }] }] }, { class = "cell", children = [{ class = "feed", children = [{ class = "lines", children = [{ kind = "text", class = "news", text = "Noah found a key" }, { kind = "text", class = "news", text = "Priya is here" }, { kind = "text", class = "news", text = "Leo fell in" }] }] }] }, { class = "cell", children = [{ class = "quest", children = [{ class = "tick-box", children = [{ class = "fill" }] }, { class = "aim", children = [{ kind = "text", class = "aim-words", text = "Light the lamp" }, { class = "through" }] }] }] }] }
+css = '''
+.board { width: 660px; height: 280px; background: #16233c; }
+.board { flex-direction: row; flex-wrap: wrap; gap: 4px; }
+.cell { width: 217px; height: 138px; align-items: center; justify-content: center; background: #22365a; overflow: hidden; }
+.board text { font-size: 17px; color: #f2f6fc; }
+.danger {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(ellipse, #d81f1f00 45%, #d81f1fcc 100%);
+    animation: heart 1.2s ease-out infinite;
+}
+
+@keyframes heart {
+    0%, 30%, 100% {
+        opacity: 0.35;
+    }
+
+    10%, 42% {
+        opacity: 1;
+    }
+}
+
+.ammo {
+    flex-direction: row-reverse;
+    gap: 6px;
+}
+
+.bullet {
+    width: 10px;
+    height: 28px;
+    border-radius: 5px 5px 1px 1px;
+    background: #ffd257;
+    animation: shot 3.6s linear infinite;
+    animation-delay: calc((sibling-index() - 1) * 0.35s);
+}
+
+@keyframes shot {
+    0% {
+        translate: 0 0;
+        opacity: 1;
+    }
+
+    5%, 40% {
+        translate: 0 -16px;
+        opacity: 0;
+    }
+
+    41% {
+        translate: 0 10px;
+        opacity: 0;
+    }
+
+    46%, 100% {
+        translate: 0 0;
+        opacity: 1;
+    }
+}
+
+.shield {
+    width: 66px;
+    height: 76px;
+}
+
+.part {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 66px;
+    height: 76px;
+    background: linear-gradient(120deg, #a9c6e4, #5a7eab);
+    clip-path: polygon(0 0, 52% 0, 44% 48%, 0 40%);
+    animation: burst 3.6s ease-out infinite;
+    --go: -26px -18px;
+}
+
+.part:nth-child(2) {
+    clip-path: polygon(52% 0, 100% 0, 100% 46%, 44% 48%);
+    --go: 26px -20px;
+}
+
+.part:nth-child(3) {
+    clip-path: polygon(0 40%, 44% 48%, 50% 100%, 6% 70%);
+    --go: -20px 24px;
+}
+
+.part:nth-child(4) {
+    clip-path: polygon(100% 46%, 94% 70%, 50% 100%, 44% 48%);
+    --go: 22px 22px;
+}
+
+@keyframes burst {
+    0%, 25% {
+        translate: 0 0;
+        scale: 1;
+        opacity: 1;
+    }
+
+    27%, 50% {
+        translate: 0 0;
+        scale: 0.95;
+        opacity: 1;
+    }
+
+    75%, 95% {
+        translate: var(--go);
+        scale: 0.8;
+        opacity: 0;
+    }
+}
+
+.compass {
+    width: 160px;
+    height: 34px;
+    overflow: hidden;
+    background: #0a1220b3;
+}
+
+.strip {
+    width: 320px;
+    flex-direction: row;
+    animation: swing 3.6s ease-in-out infinite;
+}
+
+.way {
+    width: 80px;
+    line-height: 34px;
+    text-align: center;
+}
+
+.needle {
+    position: absolute;
+    left: 79px;
+    top: 0;
+    width: 2px;
+    height: 8px;
+    background: #ffd257;
+}
+
+@keyframes swing {
+    0%, 15% {
+        translate: 40px 0;
+    }
+
+    38% {
+        translate: -136px 0;
+    }
+
+    46% {
+        translate: -112px 0;
+    }
+
+    54%, 80% {
+        translate: -120px 0;
+    }
+
+    100% {
+        translate: 40px 0;
+    }
+}
+
+.feed {
+    width: 170px;
+    height: 66px;
+    overflow: hidden;
+}
+
+.lines {
+    animation: push 3.6s ease-out infinite;
+}
+
+.news {
+    line-height: 22px;
+}
+
+@keyframes push {
+    0%, 10% {
+        translate: 0 66px;
+    }
+
+    18%, 33% {
+        translate: 0 44px;
+    }
+
+    41%, 56% {
+        translate: 0 22px;
+    }
+
+    64%, 100% {
+        translate: 0 0;
+    }
+}
+
+.quest {
+    flex-direction: row;
+    align-items: center;
+    gap: 9px;
+}
+
+.tick-box {
+    width: 18px;
+    height: 18px;
+    border: 2px solid #ffd257;
+}
+
+.fill {
+    width: 100%;
+    height: 100%;
+    background: #ffd257;
+    animation: fill-in 3.6s ease-out infinite;
+}
+
+@keyframes fill-in {
+    0%, 25% {
+        scale: 0;
+    }
+
+    33%, 100% {
+        scale: 1;
+    }
+}
+
+.through {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: 100%;
+    height: 2px;
+    background: #ffd257;
+    transform-origin: left center;
+    animation: run-through 3.6s ease-out infinite;
+}
+
+@keyframes run-through {
+    0%, 33% {
+        scale: 0 1;
+    }
+
+    48%, 100% {
+        scale: 1 1;
+    }
+}
+
+'''
+moving = true
+clip = { seconds = 7.2, fps = 30 }

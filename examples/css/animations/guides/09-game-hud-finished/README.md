@@ -1,7 +1,7 @@
-# The Bay's Keeper: the finished mod for Game HUD
+# The Frozen Bay: the finished mod for Game HUD
 
-The mod for [Game HUD](../../../../../docs/css/animations/guides/09-game-hud.md), with all five animations done. To make them yourself, start
-from [the guide's mod](../09-game-hud/).
+The mod for [Game HUD](../../../../../docs/css/animations/guides/09-game-hud.md), with all five animations done. To make them
+yourself, start from [the guide's mod](../09-game-hud/).
 
 ## Before you run it
 

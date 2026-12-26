@@ -5,7 +5,7 @@ license = "All Rights Reserved"
 [[mods]]
 modId = "mymod"
 version = "1.0.0"
-displayName = "The Bay's Keeper"
+displayName = "The Frozen Bay"
 
 [[dependencies.mymod]]
 modId = "crystalgui"
