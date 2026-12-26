@@ -1,5 +1,6 @@
 package com.crystalgui.style.property.visual.svg;
 
+import com.crystalgui.style.property.CssNumbers;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -66,13 +67,7 @@ public record DashArray(List<LengthPercent> items) {
     public static DashArray interpolate(DashArray from, DashArray to, float t) {
         int a = from.items.size(), b = to.items.size();
         if (a == 0 || b == 0) return t < 0.5f ? from : to;
-        int gcd = a;
-        for (int rest = b; rest != 0; ) {
-            int next = gcd % rest;
-            gcd = rest;
-            rest = next;
-        }
-        int length = a / gcd * b;
+        int length = CssNumbers.lcm(a, b);
         List<LengthPercent> out = new ArrayList<>(length);
         for (int i = 0; i < length; i++) {
             LengthPercent x = from.items.get(i % a), y = to.items.get(i % b);

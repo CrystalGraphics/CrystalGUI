@@ -335,7 +335,7 @@ public record FontFaceRule(String family, List<Source> sources, CgFontCapabiliti
 
     private static float[] slopes(String value) {
         String lower = value.toLowerCase(Locale.ROOT).trim();
-        if (lower.equals("normal")) return new float[]{0, 0};
+        if (lower.equals("normal") || lower.equals("auto")) return new float[]{0, 0};
         if (lower.equals("italic")) return new float[]{CgFontCapabilities.ITALIC_SLOPE, CgFontCapabilities.ITALIC_SLOPE};
         if (lower.equals("oblique")) return new float[]{CgFontCapabilities.ITALIC_SLOPE, CgFontCapabilities.ITALIC_SLOPE};
         if (!lower.startsWith("oblique ")) throw new IllegalArgumentException("normal, italic or oblique");

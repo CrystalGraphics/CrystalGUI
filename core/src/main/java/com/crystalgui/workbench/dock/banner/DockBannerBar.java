@@ -2,6 +2,7 @@ package com.crystalgui.workbench.dock.banner;
 
 import java.util.Locale;
 import com.crystalgui.core.notify.Notification;
+import com.crystalgui.text.PathText;
 import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.control.Button;
@@ -36,7 +37,7 @@ public class DockBannerBar extends UIElement {
     public DockBannerBar(Notification banner) {
         super(NAME);
         setState(severityState(banner.getSeverity()), true);
-        UIText message = new UIText(banner.getMessage());
+        UIText message = new UIText(PathText.breakable(banner.getMessage()));
         message.addClass(MESSAGE_CLASS);
         // The bar is not a click target; only its buttons are. Without this the text eats presses that
         // were aimed past it, which on a strip spanning the whole tab is most of them.

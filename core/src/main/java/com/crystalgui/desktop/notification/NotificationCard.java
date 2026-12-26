@@ -2,6 +2,7 @@ package com.crystalgui.desktop.notification;
 
 import com.crystalgui.core.notify.Notification;
 import com.crystalgui.core.notify.NotificationService;
+import com.crystalgui.text.PathText;
 import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.text.UIText;
@@ -72,7 +73,7 @@ public class NotificationCard extends UIElement {
                 + notification.getSeverity().name().toLowerCase(Locale.ROOT));
         icon.setHitTest(false);
 
-        message = new UIText(titleOf(notification));
+        message = new UIText(PathText.breakable(titleOf(notification)));
         message.addClass(TITLE_CLASS);
         message.setHitTest(false);
         // SIZED BY ITS BOX, AND IT HAS TO SAY SO. The sheet gives this `flex-grow: 1; flex-shrink: 1;
@@ -124,7 +125,7 @@ public class NotificationCard extends UIElement {
         this.head = head;
 
         if (!notification.getDetail().isEmpty()) {
-            UIText detail = new UIText(notification.getDetail());
+            UIText detail = new UIText(PathText.breakable(notification.getDetail()));
             detail.addClass(DETAIL_CLASS);
             detail.setHitTest(false);
             // THE SAME LOCK THE MESSAGE NEEDS, and for the same race. The sheet gives this `width: 100%`,
@@ -200,7 +201,7 @@ public class NotificationCard extends UIElement {
 
     /** Re-reads the notification this card is about — today, its repeat count. @see #titleOf */
     public void restate() {
-        message.setText(titleOf(notification));
+        message.setText(PathText.breakable(titleOf(notification)));
     }
 
     /**
