@@ -731,7 +731,7 @@ A marker has colours of its own, so a gold arrowhead stays gold on a red line. W
 ```
 
 `context-fill` copies the shape's fill instead. Both also work inside a drawing that a [use](elements.md#use) copies, where
-they take the `use`'s own fill and stroke.
+they take the `use`'s own fill and stroke. A gradient or a pattern is copied too, and it's laid over the whole of the shape or the `use`, not over each part that takes it.
 
 ---
 
