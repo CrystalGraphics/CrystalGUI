@@ -208,6 +208,11 @@ public record GeneratedContent(@Nullable List<Piece> pieces) {
         return -1;
     }
 
+    /** The words CSS keeps from naming a counter or its style. */
+    private static boolean reserved(String word) {
+        return word.matches("(?i)initial|inherit|unset|default|revert|revert-layer");
+    }
+
     @Nullable
     private static Piece function(String name, String inside) {
         List<String> args = arguments(inside);
@@ -227,11 +232,13 @@ public record GeneratedContent(@Nullable List<Piece> pieces) {
             case "counters": {
                 boolean all = name.equals("counters");
                 int styleAt = all ? 2 : 1;
-                if (!first.matches("-?[A-Za-z_][\\w-]*|--[\\w-]*") || args.size() < styleAt || args.size() > styleAt + 1) {
+                if (!first.matches("-?[A-Za-z_][\\w-]*|--[\\w-]*") || first.equalsIgnoreCase("none") || reserved(first)
+                        || args.size() < styleAt || args.size() > styleAt + 1) {
                     return null;
                 }
                 String separator = all ? unquoted(args.get(1)) : "";
                 String written = args.size() > styleAt ? args.get(styleAt) : null;
+                if (written != null && reserved(written)) return null;
                 // A predefined style is known now; any other identifier is a sheet's @counter-style, found when it is used
                 CounterFormat style = written == null ? CounterStyle.DECIMAL : CounterStyle.of(written) != null
                         ? CounterStyle.of(written)

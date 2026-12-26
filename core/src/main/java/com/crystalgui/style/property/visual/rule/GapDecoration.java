@@ -1,7 +1,9 @@
 package com.crystalgui.style.property.visual.rule;
 
+import com.crystalgui.style.property.visual.border.LengthPercent;
 import com.crystalgui.style.CssLength;
 import com.crystalgui.style.property.LineWidthKeywords;
+import com.crystalgui.style.property.FontRelativeValue;
 import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.StyleValue;
@@ -66,7 +68,7 @@ public final class GapDecoration {
 
     private static StyleProperty<RuleInset> inset(String name) {
         return StylePropertyRegistry.create(name, RuleInset.class, RuleInset.ZERO,
-                        raw -> StyleValue.of(raw, RuleInset.parse(raw)))
+                        raw -> new FontRelativeValue<>(raw, RuleInset::parse))
                 .setAllowTransition(true).setInterpolator(GapDecoration::blend);
     }
 
@@ -89,14 +91,14 @@ public final class GapDecoration {
         return alpha == 0xFF ? "rgb(" + rgb + ")" : "rgba(" + rgb + ", " + alpha / 255f + ")";
     }
 
-    /** Two insets of one unit, or either of them zero; anything else changes halfway. */
+    /** As a length and a percentage blend; {@code overlap-join} changes halfway. */
     private static RuleInset blend(RuleInset from, RuleInset to, float t) {
-        CssLength a = from.length(), b = to.length();
-        boolean mixes = !from.overlapJoin() && !to.overlapJoin()
-                && (a.unit() == b.unit() || a.value() == 0f || b.value() == 0f);
-        if (!mixes) return t < 0.5f ? from : to;
-        CssLength.Unit unit = a.value() == 0f ? b.unit() : a.unit();
-        return new RuleInset(new CssLength(a.value() + (b.value() - a.value()) * t, unit), false);
+        if (from.overlapJoin() || to.overlapJoin()) return t < 0.5f ? from : to;
+        // A plain zero takes the other end's unit, so 0 towards -40% starts at 0%
+        LengthPercent a = from.length(), b = to.length();
+        if (a.equals(LengthPercent.ZERO) && b.percent) a = LengthPercent.percent(0f);
+        if (b.equals(LengthPercent.ZERO) && a.percent) b = LengthPercent.percent(0f);
+        return new RuleInset(LengthPercent.lerp(a, b, t), false);
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})

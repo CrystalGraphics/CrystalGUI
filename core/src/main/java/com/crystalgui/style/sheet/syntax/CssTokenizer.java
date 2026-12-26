@@ -1,4 +1,7 @@
 package com.crystalgui.style.sheet.syntax;
+import java.util.regex.Pattern;
+import java.util.Set;
+import java.util.Locale;
 
 /**
  * Splits CSS text into tokens, each a range of that text. Nothing is copied, so every offset is one into the source.
@@ -20,6 +23,24 @@ package com.crystalgui.style.sheet.syntax;
  * </ul>
  */
 public final class CssTokenizer {
+
+    /**
+     * A name as CSS writes one, escapes included: {@code gold}, {@code --brand}, {@code -x}, {@code a\ b}.
+     *
+     * <pre>{@code
+     * CssTokenizer.NAME.matcher(word).matches() && !CssTokenizer.isReserved(word)
+     * }</pre>
+     */
+    public static final Pattern NAME =
+            Pattern.compile("(?:--|-?(?:[A-Za-z_\\u0080-\\uFFFF]|\\\\.))(?:[\\w\\-\\u0080-\\uFFFF]|\\\\.)*");
+
+    private static final Set<String> RESERVED =
+            Set.of("initial", "inherit", "unset", "revert", "revert-layer", "revert-rule", "default");
+
+    /** Whether {@code word} is one an author can't name anything with: a CSS-wide keyword or {@code default}. */
+    public static boolean isReserved(String word) {
+        return RESERVED.contains(word.toLowerCase(Locale.ROOT));
+    }
 
     private final String source;
     private final boolean lineComments;

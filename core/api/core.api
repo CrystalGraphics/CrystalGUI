@@ -13894,8 +13894,11 @@ com/crystalgui/style/property/visual/image/ImageRendering
 com/crystalgui/style/property/visual/image/ImageValue
   access public
   extends com/crystalgui/style/property/StyleValue
+  implements com/crystalgui/style/property/FontRelative
   method protected doCompute (Ljava/lang/String;)Lcom/crystalgui/render/image/CgUiImage;
   method public <init> (Ljava/lang/String;)V
+  method public isFontRelative ()Z
+  method public resolveAgainst (F)Lcom/crystalgui/render/image/CgUiImage;
   method public,static ofAddress (Ljava/lang/String;)Lcom/crystalgui/render/image/CgUiImage;
   method public,static parse (Ljava/lang/String;)Lcom/crystalgui/render/image/CgUiImage;
 com/crystalgui/style/property/visual/image/MaskComposite
@@ -14304,8 +14307,8 @@ com/crystalgui/style/property/visual/rule/RuleInset
   extends java/lang/Record
   field public,static,final OVERLAP_JOIN Lcom/crystalgui/style/property/visual/rule/RuleInset;
   field public,static,final ZERO Lcom/crystalgui/style/property/visual/rule/RuleInset;
-  method public <init> (Lcom/crystalgui/style/CssLength;Z)V
-  method public length ()Lcom/crystalgui/style/CssLength;
+  method public <init> (Lcom/crystalgui/style/property/visual/border/LengthPercent;Z)V
+  method public length ()Lcom/crystalgui/style/property/visual/border/LengthPercent;
   method public overlapJoin ()Z
   method public toString ()Ljava/lang/String;
   method public,final equals (Ljava/lang/Object;)Z
@@ -15409,9 +15412,9 @@ com/crystalgui/style/property/visual/text/VerticalAlign
   access public,final,record
   extends java/lang/Record
   field public,static,final BASELINE Lcom/crystalgui/style/property/visual/text/VerticalAlign;
-  method public <init> (Ljava/lang/String;Lcom/crystalgui/style/CssLength;)V
+  method public <init> (Ljava/lang/String;Lcom/crystalgui/style/property/visual/border/LengthPercent;)V
   method public keyword ()Ljava/lang/String;
-  method public length ()Lcom/crystalgui/style/CssLength;
+  method public length ()Lcom/crystalgui/style/property/visual/border/LengthPercent;
   method public shift (FF)F
   method public toString ()Ljava/lang/String;
   method public,final equals (Ljava/lang/Object;)Z
@@ -15916,6 +15919,7 @@ com/crystalgui/style/sheet/FontPaletteRule
 com/crystalgui/style/sheet/FontPalettes
   access public,final
   extends java/lang/Object
+  method public,static isValue (Ljava/lang/String;)Z
   method public,static resolve (Ljava/lang/String;Ljava/util/List;)Lcom/crystalgraphics/api/text/CgFontPalette;
 com/crystalgui/style/sheet/KeyframesRule
   access public,final
@@ -16266,6 +16270,7 @@ com/crystalgui/style/sheet/syntax/CssToken
 com/crystalgui/style/sheet/syntax/CssTokenizer
   access public,final
   extends java/lang/Object
+  field public,static,final NAME Ljava/util/regex/Pattern;
   method public <init> (Ljava/lang/String;Z)V
   method public end ()I
   method public next ()Lcom/crystalgui/style/sheet/syntax/CssToken;
@@ -16273,6 +16278,7 @@ com/crystalgui/style/sheet/syntax/CssTokenizer
   method public text ()Ljava/lang/String;
   method public type ()Lcom/crystalgui/style/sheet/syntax/CssToken;
   method public,static isNameChar (C)Z
+  method public,static isReserved (Ljava/lang/String;)Z
 com/crystalgui/style/sheet/syntax/Mixins
   access public,final
   extends java/lang/Object

@@ -14,6 +14,7 @@ import com.crystalgraphics.api.paint.effect.CgFilter;
 import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.render.image.CgUiImage;
 import com.crystalgraphics.api.paint.CgColor;
+import com.crystalgui.style.CssLength;
 import com.crystalgui.style.CssParsingUtil;
 import com.crystalgui.style.property.StyleValue;
 import com.crystalgui.style.property.visual.color.ColorValue;
@@ -44,6 +45,9 @@ import com.crystalgui.style.property.visual.image.ImageValue;
  * inside a kept layer. With no filter, as in {@code none fallback(#191A1C)}, it is all the element paints: a solid colour,
  * which captures nothing.</p>
  *
+ * <p>{@code drop-shadow()} and {@code url()} are CSS a pane cannot draw: they are read, so the rest of the list applies,
+ * and draw nothing.</p>
+ *
  * <p>A {@code material()}, with arguments, may stand anywhere in the list, any number of times: its
  * {@code _MainTex} is the backdrop as the functions before it made it, and what follows works on its output. The pane
  * stays clipped to the box and its corners, and the lens, light and grain go over what the whole chain made.</p>
@@ -61,6 +65,15 @@ public class BackdropFilterValue extends StyleValue<CgBackdropFilter> {
     @Override
     protected @Nullable CgBackdropFilter doCompute(String rawValue) {
         return parse(rawValue);
+    }
+
+    /** A fourth length, which {@code filter}'s shadow takes here and the web's does not. */
+    private static boolean spread(String shadow) {
+        int lengths = 0;
+        for (String word : CssParsingUtil.splitTopLevelSpaces(shadow)) {
+            if (CssLength.parse(word) != null) lengths++;
+        }
+        return lengths > 3;
     }
 
     /** The filter {@code raw} declares, {@code NONE} for none, null when unreadable. */
@@ -87,6 +100,13 @@ public class BackdropFilterValue extends StyleValue<CgBackdropFilter> {
                 // The image grammar's material(), arguments and all
                 if (!(ImageValue.parse(function) instanceof CgUiImage.Material read)) return null;
                 steps.add(MaterialFilterSource.filter(read).steps().get(0));
+                any = true;
+                continue;
+            }
+            // Read and drawn as nothing: the backdrop hides its own shadow, and there is no SVG filter on a pane
+            if (name.equals("drop-shadow") || name.equals("url")) {
+                if (name.equals("url") ? CssParsingUtil.splitTopLevelSpaces(argument).size() != 1
+                        : FilterList.parse(function) == null || spread(argument)) return null;
                 any = true;
                 continue;
             }

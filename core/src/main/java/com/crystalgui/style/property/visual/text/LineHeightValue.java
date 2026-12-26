@@ -1,5 +1,7 @@
 package com.crystalgui.style.property.visual.text;
 
+import com.crystalgui.style.CssMath;
+import dev.vfyjxf.taffy.style.CalcExpression;
 import com.crystalgui.style.CssLength;
 import com.crystalgui.style.property.FontRelative;
 import com.crystalgui.style.property.StyleValue;
@@ -50,6 +52,7 @@ public class LineHeightValue extends StyleValue<Float> implements FontRelative<F
         String trimmed = rawValue.trim();
         if (trimmed.equalsIgnoreCase("normal")) return NORMAL;
         if (!Float.isNaN(pixels)) return pixels / REFERENCE_FONT_SIZE;
+        if (isMath()) return math(REFERENCE_FONT_SIZE);
         // `150%` and `1.5em` are one and a half of the font size, as the bare number is
         float scale = 1f;
         if (trimmed.endsWith("%")) {
@@ -68,11 +71,33 @@ public class LineHeightValue extends StyleValue<Float> implements FontRelative<F
 
     @Override
     public boolean isFontRelative() {
-        return !Float.isNaN(pixels);
+        return !Float.isNaN(pixels) || isMath();
     }
 
     @Override
     public Float resolveAgainst(float fontSize) {
+        if (isMath()) return math(fontSize);
         return fontSize > 0f ? pixels / fontSize : 0f;
+    }
+
+    /** A {@code calc()} left after folding: percentages and pixels, or {@code em}, which wait for the font size. */
+    private boolean isMath() {
+        return rawValue.indexOf('(') >= 0;
+    }
+
+    /** {@code calc()} as a multiple of {@code fontSize}, which its percentages and {@code em} are of; never below 0. */
+    @Nullable
+    private Float math(float fontSize) {
+        if (fontSize <= 0f) return 0f;
+        String inPixels = FontRelative.inPixels(rawValue.trim(), fontSize);
+        CssLength length = CssLength.parse(inPixels);
+        Float height = null;
+        if (length != null) {
+            height = length.unit() == CssLength.Unit.PERCENT ? length.fraction() * fontSize : length.value();
+        } else {
+            CalcExpression mixed = CssMath.mixed(inPixels);
+            if (mixed != null) height = mixed.resolve(fontSize);
+        }
+        return height == null ? null : Math.max(0f, height / fontSize);
     }
 }

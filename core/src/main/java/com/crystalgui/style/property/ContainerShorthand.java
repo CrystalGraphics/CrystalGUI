@@ -29,8 +29,9 @@ final class ContainerShorthand implements Shorthand {
         if (parts.length > 2 || parts[0].trim().isEmpty()) return false;
         StyleRule.Declaration type = Shorthand.declaration(StylePropertyRegistry.CONTAINER_TYPE,
                 parts.length == 2 ? parts[1].trim() : "normal", important);
-        if (type.value().compute() == null) return false;
-        out.add(Shorthand.declaration(StylePropertyRegistry.CONTAINER_NAME, parts[0].trim(), important));
+        StyleRule.Declaration name = Shorthand.declaration(StylePropertyRegistry.CONTAINER_NAME, parts[0].trim(), important);
+        if (type.value().compute() == null || name.value().compute() == null) return false;
+        out.add(name);
         out.add(type);
         return true;
     }

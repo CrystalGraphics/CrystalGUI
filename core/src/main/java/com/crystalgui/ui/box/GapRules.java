@@ -361,8 +361,8 @@ final class GapRules {
         int color = spec.colors.at(seg.index, seg.count).resolve(current);
         if (width <= 0f || (color >>> 24) == 0) return;
         float crossWidth = length(across.widths.at(0, 1), font, 0f);
-        float a = seg.a + inset(seg.capA ? spec.capStart : spec.junctionStart, seg.capA, font, seg);
-        float b = seg.b - inset(seg.capB ? spec.capEnd : spec.junctionEnd, seg.capB, font, seg);
+        float a = seg.a + inset(seg.capA ? spec.capStart : spec.junctionStart, seg.capA, seg);
+        float b = seg.b - inset(seg.capB ? spec.capEnd : spec.junctionEnd, seg.capB, seg);
         if (!seg.capA && spec.junctionStart.overlapJoin()) a -= crossWidth / 2f;
         if (!seg.capB && spec.junctionEnd.overlapJoin()) b += crossWidth / 2f;
         if (!(b > a)) return;
@@ -379,9 +379,9 @@ final class GapRules {
     }
 
     /** How far in an end is pulled: positive shortens, and {@code overlap-join} reaches half the crossing gap out. */
-    private static float inset(RuleInset inset, boolean cap, float font, Seg seg) {
+    private static float inset(RuleInset inset, boolean cap, Seg seg) {
         if (inset.overlapJoin()) return cap ? 0f : -seg.crossGap / 2f;
-        return length(inset.length(), font, seg.crossGap);
+        return inset.length().resolve(seg.crossGap);
     }
 
     /** A rule {@code width} wide from {@code a} to {@code b} along its gap, its near edge at {@code at} across. */

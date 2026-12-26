@@ -40,7 +40,8 @@ public final class TransitionLonghand extends StyleValue<List<String>> {
     }
 
     public static boolean isName(String item) {
-        return !item.isEmpty() && item.indexOf(' ') < 0 && !Character.isDigit(item.charAt(0));
+        return !item.isEmpty() && item.indexOf(' ') < 0 && !Character.isDigit(item.charAt(0))
+                && !item.equalsIgnoreCase("default");
     }
 
     public static boolean isBehavior(String item) {
