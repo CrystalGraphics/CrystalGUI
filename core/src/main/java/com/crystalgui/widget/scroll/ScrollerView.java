@@ -1,5 +1,6 @@
 package com.crystalgui.widget.scroll;
 
+import com.crystalgui.style.CssDefaults;
 import com.crystalgui.style.property.visual.ScrollbarColor;
 import com.crystalgraphics.api.paint.CgColor;
 import com.crystalgui.style.property.visual.ScrollbarWidth;
@@ -114,6 +115,8 @@ public class ScrollerView extends UIElement implements ViewState {
     public static final String V_SCROLLER_PART = "v-scroller";
     /** {@code scrollerview::part(h-scroller)}. */
     public static final String H_SCROLLER_PART = "h-scroller";
+    /** The slot what it scrolls goes through: {@code scrollerview::part(viewport)}. */
+    public static final String VIEWPORT_PART = "viewport";
     /** The square where the two bars meet — a browser's {@code ::-webkit-scrollbar-corner}. */
     public static final String CORNER_PART = "corner";
 
@@ -154,6 +157,11 @@ public class ScrollerView extends UIElement implements ViewState {
     /** @see #setFitsCrossAxis */
     private boolean fitsCrossAxis;
 
+    @Override
+    public CssDefaults widgetDefaults() {
+        return CssDefaults.WEB;
+    }
+
     public ScrollerView() {
         this(NAME);
     }
@@ -192,6 +200,7 @@ public class ScrollerView extends UIElement implements ViewState {
         // the content's -- the bars are absolutely positioned and contribute nothing to it.
         this.shadow = attachShadow();
         this.viewport = new UISlot();
+        this.viewport.set(Attribute.PART, VIEWPORT_PART);
         // THE SLOT MUST FILL THE VIEW'S WIDTH, and it does not by default: a slot is an ordinary box
         // and this engine's Taffy default is `flex-shrink: 0` with an `auto` basis, so it sizes to its
         // CONTENT. A caller's `width: 100%` row then resolves against the slot rather than against the

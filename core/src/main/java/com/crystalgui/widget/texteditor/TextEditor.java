@@ -1,5 +1,6 @@
 package com.crystalgui.widget.texteditor;
 
+import com.crystalgui.style.CssDefaults;
 import com.crystalgui.core.signal.Connection;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgraphics.platform.input.CgMouseCodes;
@@ -817,6 +818,12 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
 
     /** One row's expanded display text and column maps, plus the measured x of each display index. */
     public record RowMetrics(CursorColumns.Line line, float[] widths) {
+    }
+
+    /** Its sheet is written for today's starting values. */
+    @Override
+    public CssDefaults widgetDefaults() {
+        return CssDefaults.TODAY;
     }
 
     public TextEditor() {
