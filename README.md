@@ -2,10 +2,9 @@
 
 **A complete UI engine for Java, with the power of a browser, a desktop and an IDE in one library.**
 
-What a game engine is to games, CrystalGUI is to user interfaces. It has practically full parity with Chromium's CSS,
-animation and SVG, and then goes beyond them. It runs your apps off the render thread, keeps them in sync across a network,
-and gives them a whole desktop environment to live in. And you can build it all in an IDE that works inside your running
-program.
+It has practically full parity with Chromium's CSS, animation and SVG, and then goes beyond them. It runs your apps off the
+render thread, keeps them in sync across a network, and gives them a whole desktop environment to live in. And you can build
+it all in an IDE that works inside your running program.
 
 There's no browser hidden inside. Build an app, a tool or a game's interface in plain Java and real CSS, on Java 8 or
 anything newer.
