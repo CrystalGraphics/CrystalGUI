@@ -93,6 +93,37 @@ public record GridTemplate(List<GridTemplateComponent> components, List<List<Str
         return GridTemplateComponent.repeat(repeat.named((t < 0.5f ? x : y).getLineNames()));
     }
 
+    /**
+     * {@code over} added to {@code under}, track by track: lengths, percentages and {@code fr}s are summed. Where the two
+     * lists don't blend throughout, {@code over} replaces.
+     */
+    public static GridTemplate add(GridTemplate under, GridTemplate over) {
+        if (under.subgrid != null || over.subgrid != null || !blendsThroughout(under, over)) return over;
+        List<GridTemplateComponent> out = new ArrayList<>(over.components.size());
+        for (int i = 0; i < over.components.size(); i++) {
+            GridTemplateComponent a = under.components.get(i), b = over.components.get(i);
+            if (!a.isSingle()) return over;
+            out.add(GridTemplateComponent.single(sum(a.getSingle(), b.getSingle())));
+        }
+        return new GridTemplate(out, over.names);
+    }
+
+    private static TrackSizingFunction sum(TrackSizingFunction a, TrackSizingFunction b) {
+        return switch (a.getType()) {
+            case FIXED -> {
+                LengthPercentage v = LengthMix.plus(a.getLengthValue(), b.getLengthValue());
+                yield v == null ? b : TrackSizingFunction.fixed(v);
+            }
+            case FIT_CONTENT -> {
+                LengthPercentage v = LengthMix.plus(a.getFitContentArgument(), b.getFitContentArgument());
+                yield v == null ? b : TrackSizingFunction.fitContent(v);
+            }
+            case FLEX -> TrackSizingFunction.fr(a.getFlexValue() + b.getFlexValue());
+            case MINMAX -> TrackSizingFunction.minmax(sum(a.getMinFunc(), b.getMinFunc()), sum(a.getMaxFunc(), b.getMaxFunc()));
+            default -> b;
+        };
+    }
+
     /** Whether the two lists pair up, so that a transition between them runs: track for track, {@code repeat()}s of a shape. */
     public static boolean pairsUp(GridTemplate from, GridTemplate to) {
         if (from.subgrid != null || to.subgrid != null || from.components.size() != to.components.size()) return false;

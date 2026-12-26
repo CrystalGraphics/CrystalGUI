@@ -260,6 +260,13 @@ public final class WebCompat {
         return t < 0.5f ? from : to;
     }
 
+    /** {@code shape-outside: under} with {@code over} added to it, or {@code over} where nothing adds. */
+    public static String addShape(String under, String over) {
+        ClipPath a = shapeOf(under), b = shapeOf(over);
+        ClipPath sum = a == null || b == null ? null : ClipPathProperty.add(a, b);
+        return sum == null ? over : written(sum);
+    }
+
     /** A basic shape in the one form a blend writes, and anything else as it was. */
     private static String canonical(String value) {
         ClipPath read = shapeOf(value);
