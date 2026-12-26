@@ -303,6 +303,12 @@ reversing rule of Blink's `CSSAnimations::CalculateTransitionUpdateForPropertyHa
 (`third_party/blink/renderer/core/animation/css/css_animations.cc`): a transition sent back to where it started is
 shortened by how far it had gone — Copyright 2013 Google Inc., licensed BSD-3-Clause.
 
+## Chromium — word movement (BSD-3-Clause, BSD-2-Clause)
+
+`core/src/main/java/com/crystalgui/text/PageWords.java` ports Blink's `position_units_word.cc` and the word side a
+double press takes (`core/editing/`): which boundary each key stops at, and Windows' trailing spaces — Copyright
+2004-2009 Apple Inc. (BSD-2-Clause) and 2017 The Chromium Authors (BSD-3-Clause).
+
 ## Chromium — CSS tokenizer and variables (BSD-3-Clause)
 
 `core/src/main/java/com/crystalgui/style/sheet/syntax/CssTokenizer.java` ports Blink's `CSSTokenizer`

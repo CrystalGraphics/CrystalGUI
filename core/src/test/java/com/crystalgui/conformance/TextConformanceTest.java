@@ -13,10 +13,10 @@ import java.util.function.Function;
 import org.junit.Test;
 
 import com.crystalgui.text.Graphemes;
-import com.crystalgui.text.WordClassifier;
+import com.crystalgui.text.PageWords;
 
 /**
- * The editor's characters and words against Unicode's own test files, after
+ * The caret's characters and a text box's words against Unicode's own test files, after
  * {@code python -I tools/conformance/unicode.py}. Order and line breaks are CrystalGraphics', in its
  * {@code UnicodeConformanceTest}.
  */
@@ -33,18 +33,14 @@ public class TextConformanceTest {
     }
 
     /**
-     * Ctrl+arrow and double-click know no boundaries as such, only each character's class: a word, a separator or a
-     * space. A run of one class is what they step over, so a boundary is scored wherever the class changes.
+     * The words of a page and a text box, as Chrome's are. The code editor's are VS Code's
+     * ({@link com.crystalgui.text.WordOperations}), on purpose, and are not scored here.
      */
     @Test
     public void words() throws IOException {
         play("text-words", "WordBreakTest.txt", text -> {
             BitSet at = new BitSet();
-            for (int i = 1; i < text.length(); i++) {
-                if (WordClassifier.DEFAULT.classify(text.charAt(i - 1)) != WordClassifier.DEFAULT.classify(text.charAt(i))) {
-                    at.set(i);
-                }
-            }
+            for (int boundary : PageWords.boundaries(text)) at.set(boundary);
             return at;
         });
     }
