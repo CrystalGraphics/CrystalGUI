@@ -10,8 +10,6 @@ taffy/grid/grid_aspect_ratio_fill_child_max_height.html
   every element is where Chrome puts it
 taffy/grid/grid_relayout_vertical_text.html
   every element is where Chrome puts it
-taffy/grid/xgrid_aspect_ratio_fill_child_min_width.html
-  every element is where Chrome puts it
 taffy/grid/xgrid_span_2_max_content_minmax_max_content_min_content_indefinite.html
   every element is where Chrome puts it
 css/css-grid/subgrid/abs-pos-001.html

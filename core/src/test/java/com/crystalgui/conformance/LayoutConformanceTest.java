@@ -40,8 +40,8 @@ public class LayoutConformanceTest {
             Map.entry("grid_absolute_safe_static_outer_cb_tentative", PARENT_HOLDS),
             Map.entry("grid_absolute_static_container_static_position_content_box", PARENT_HOLDS),
             Map.entry("absolute_safe_static_outer_cb_tentative", PARENT_HOLDS),
-            Map.entry("xgrid_aspect_ratio_fill_child_min_width", "Taffy differs too, and leaves its own test of it out"),
-            Map.entry("xgrid_span_2_max_content_minmax_max_content_min_content_indefinite", "as above"),
+            Map.entry("xgrid_span_2_max_content_minmax_max_content_min_content_indefinite",
+                    "Taffy differs too, and leaves its own test of it out"),
             Map.entry("subgrid-item-aspect-ratio-001", "as the test itself expects; Chrome fails it"),
             Map.entry("standalone-axis-size-002", "min-content stays as wide as the tracks' percentages are of"),
             Map.entry("subgrid-paint-containment-change-crash", "a list of names gives the span, as the spec says; Chrome's is 1"));
