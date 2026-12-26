@@ -96,7 +96,10 @@ public class ImageValue extends StyleValue<CgUiImage> implements FontRelative<Cg
     private static CgUiImage layer(String value) {
         String lower = value.toLowerCase(Locale.ROOT);
         if (lower.equals("none") || lower.equals("empty")) return CgUiImage.NONE;
-        return ImageKinds.parse(value);
+        if (!lower.startsWith("-webkit-image-set(")) return ImageKinds.parse(value);
+        // The old spelling has no type() and holds no other image-set()
+        if (lower.contains("type(") || lower.indexOf("image-set(", "-webkit-image-set(".length()) >= 0) return null;
+        return ImageKinds.parse(value.substring("-webkit-".length()));
     }
 
     // ── Functions ─────────────────────────────────────────────────────────────
