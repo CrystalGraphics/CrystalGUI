@@ -218,8 +218,8 @@ And it goes further than a browser does:
 
 Most UI libraries can load an SVG as a picture. Here, every shape in it is a real element that you can style, animate and
 click. CrystalGUI takes nearly every SVG element that Chromium does, and we compare what it draws with Chrome, using the
-browsers' own test pictures. **100% of the still pictures** (753 of 753) and **100% of the SMIL animations** (74 of 74) match
-or come close.
+browsers' own test pictures. By the tests' own rule, **75% of the still pictures** (570 of 753) and **91% of the SMIL animations**
+(68 of 74) match.
 
 - **Draw anything:** paths, gradients, patterns, markers, masks, clipping, nested drawings, and shapes you reuse
 - **All of SVG's filter effects:** blur, lighting, noise, distortion and the rest, joined together however you like. Any
