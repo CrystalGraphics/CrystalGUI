@@ -2,16 +2,6 @@ css/css-align/inheritance.html
   column-gap isn't inherited
   justify-items isn't inherited
   row-gap isn't inherited
-css/css-align/parsing/gap-shorthand.html
-  expands gap: normal
-  expands gap: 10px 20%
-  expands gap: 10px normal
-  expands gap: normal calc(20% + 10px)
-css/css-align/parsing/grid-gap-shorthand.html
-  expands gap: normal
-  expands gap: 10px 20%
-  expands gap: 10px normal
-  expands gap: normal calc(20% + 10px)
 css/css-anchor-position/anchor-center-001.html
   takes align-self: anchor-center
   takes justify-self: anchor-center
@@ -178,11 +168,6 @@ css/css-flexbox/inheritance.html
 css/css-flexbox/parsing/flex-invalid.html
   refuses flex: 1 2 calc(0)
   refuses flex: 1 2 calc(3 - 3)
-css/css-flexbox/parsing/flex-shorthand.html
-  expands flex: 1
-  expands flex: 2 3
-  expands flex: 2
-  expands flex: 2 2
 css/css-flexbox/parsing/flex-valid.html
   takes flex: 1 1 calc(-10em)
   takes flex: calc(-1) calc(-1) 0

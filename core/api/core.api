@@ -12306,6 +12306,7 @@ com/crystalgui/style/property/layout/FlexShorthand
   method public expand (Ljava/util/List;Ljava/lang/String;Z)Z
   method public longhands ()Ljava/util/List;
   method public name ()Ljava/lang/String;
+  method public,static isOmitted (Ldev/vfyjxf/taffy/style/TaffyDimension;)Z
 com/crystalgui/style/property/layout/FlowDisplay
   access public,final,enum
   extends java/lang/Enum
