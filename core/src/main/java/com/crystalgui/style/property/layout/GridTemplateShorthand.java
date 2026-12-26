@@ -143,9 +143,9 @@ public final class GridTemplateShorthand implements Shorthand {
                     : Shorthand.declaration(GRID_AUTO_FLOW, flow, important));
             boolean sized = size != null && !size.isEmpty();
             made.add(sized && !byColumn ? Shorthand.declaration(GRID_AUTO_ROWS, size, important)
-                    : Shorthand.initial(GRID_AUTO_ROWS, important));
+                    : Shorthand.declaration(GRID_AUTO_ROWS, "auto", important));
             made.add(sized && byColumn ? Shorthand.declaration(GRID_AUTO_COLUMNS, size, important)
-                    : Shorthand.initial(GRID_AUTO_COLUMNS, important));
+                    : Shorthand.declaration(GRID_AUTO_COLUMNS, "auto", important));
         }
         // One part CSS can't read makes the whole declaration invalid
         for (StyleRule.Declaration each : made) {
