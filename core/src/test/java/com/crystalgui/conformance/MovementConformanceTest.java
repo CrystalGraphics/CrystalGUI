@@ -312,6 +312,9 @@ public class MovementConformanceTest {
             String wrong = differs(matrix((Transform) is, 100f, 70f), matrix((Transform) should, 100f, 70f));
             return wrong != null ? wrong : differs(matrix((Transform) is, 1000f, 700f), matrix((Transform) should, 1000f, 700f));
         }
+        if (box != null && property.name.equals("perspective-origin")) {
+            return differs(position(written, box), position(wantedWritten, box));
+        }
         if (box != null && property.name.startsWith("transform-origin-")) {
             float basis = property.name.endsWith("x") ? box.width() : box.height();
             return differs(worked(written, basis), worked(wantedWritten, basis));
@@ -343,6 +346,12 @@ public class MovementConformanceTest {
                     .append(Integer.toHexString(each.color().resolve(color))).append(each.inset() ? " inset, " : ", ");
         }
         return out.toString();
+    }
+
+    /** A position's two lengths in pixels of {@code box}, without the sides it names them from the start of. */
+    private static String position(String written, Box box) {
+        String[] parts = written.replaceAll("\\b(left|top) ", "").trim().split(" ");
+        return parts.length == 2 ? worked(parts[0], box.width()) + " " + worked(parts[1], box.height()) : written;
     }
 
     /** {@code written} with each percentage taken of {@code basis} and its math worked out. */
