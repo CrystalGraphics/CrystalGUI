@@ -34,15 +34,18 @@ itemview,
 itemslot,
 entityview,
 labelview,
-windowicon {
+windowicon,
+dialog,
+framestats {
     display: flex;
     box-sizing: border-box;
 }
 
-/* Their absolute parts are placed against them. The half of `position` that says so, which leaves an absolute one
-   absolute */
+/* Their absolute parts are placed against them, or their sheets offset them. The half of `position` that says so,
+   which leaves an absolute one absolute */
 button,
 dropdown,
+framestats,
 :state(scroll-view) {
     position-scheme: none;
 }
@@ -141,7 +144,13 @@ itemslot::part(amount),
 itemslot::part(highlight),
 itemslot::part(empty),
 entityview::part(name),
-labelview::part(text) {
+labelview::part(text),
+dialog .dialog-title-bar,
+dialog .dialog-title,
+dialog .dialog-content,
+dialog .dialog-close,
+dialog .dialog-backdrop,
+framestats .frame-stats-row {
     display: flex;
     position: relative;
     box-sizing: border-box;
@@ -263,6 +272,12 @@ labelview::part(text),
 radarchart::part(web),
 radarchart::part(fill),
 radarchart::part(axis-label),
-radarchart::part(point) {
+radarchart::part(point),
+dialog,
+framestats,
+dialog .dialog-content,
+dialog .dialog-title,
+framestats .frame-stats-row,
+dialog .dialog-backdrop {
     flex-direction: column;
 }
