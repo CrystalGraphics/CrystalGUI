@@ -381,28 +381,27 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
         // Highlights count from the text with its ends trimmed
         int shift = content.startsWith(" ") ? 1 : 0;
         List<CgStyleSpan> spans = toCgSpans(resolveHighlightStyles(), content().length());
-        if (spans.isEmpty()) {
-            spans = List.of(new CgStyleSpan(0, length, drawnWeight().value(), getStyle().getGeneralGroup().fontStyle().italic(),
-                    getStyle().getGeneralGroup().fontStyle().angle(), Set.of(), 0, null, 0f, ownDecorationColor()));
-            shift = 0;
-        }
+        if (spans.isEmpty()) shift = 0;
         List<CgStyleSpan> out = new ArrayList<>(spans.size() + 2);
         int covered = 0;
         for (CgStyleSpan span : spans) {
             int start = Math.min(length, span.start() + shift), end = Math.min(length, span.end() + shift);
             if (start >= end) continue;
-            if (start > covered) out.add(inRun(at + covered, at + start, fonts, color));
+            if (start > covered) out.add(plain(at + covered, at + start, fonts, color));
             out.add(new CgStyleSpan(at + start, at + end, span.weight(), span.italic(), span.oblique(), span.decorations(),
                     span.argbColor() == 0 ? color : span.argbColor(), span.fontFeatures(), span.baselineShift(),
                     span.decorationArgb(), fonts, null, 0f, 0f));
             covered = end;
         }
-        if (covered < length) out.add(inRun(at + covered, at + length, fonts, color));
+        if (covered < length) out.add(plain(at + covered, at + length, fonts, color));
         return out;
     }
 
-    private static CgStyleSpan inRun(int start, int end, CgFontFamilyGroup fonts, int color) {
-        return CgStyleSpan.builder().start(start).end(end).argbColor(color).family(fonts).build();
+    /** A span in this element's own style: what no highlight covers, its end spaces among them. */
+    private CgStyleSpan plain(int start, int end, CgFontFamilyGroup fonts, int color) {
+        FontStyle style = getStyle().getGeneralGroup().fontStyle();
+        return new CgStyleSpan(start, end, drawnWeight().value(), style.italic(), style.angle(),
+                toCgDecorations(ownDecorations()), color, null, 0f, ownDecorationColor(), fonts, null, 0f, 0f);
     }
 
     @Override
