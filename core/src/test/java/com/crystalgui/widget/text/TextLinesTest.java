@@ -8,6 +8,7 @@ import org.junit.Test;
 
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.testsupport.UiDocumentTestBase;
+import com.crystalgui.ui.dom.UIElement;
 
 /** {@code line-height} sets each line box, and {@code text-align} places each line of a wrapped paragraph. */
 public class TextLinesTest extends UiDocumentTestBase {
@@ -19,6 +20,18 @@ public class TextLinesTest extends UiDocumentTestBase {
         document.append(text);
         frame();
         return text;
+    }
+
+    @Test
+    public void aLineHeightInPixelsIsInheritedAsPixels() {
+        document.styles().addStylesheet(StyleSheet.parse("#p { font-size: 20px; line-height: 30px; } #c { font-size: 40px; }"));
+        UIElement parent = new UIElement().setId("p");
+        UIText child = new UIText("ab");
+        child.setId("c");
+        parent.append(child);
+        document.append(parent);
+        frame();
+        assertEquals(30f, child.box().height(), 0.5f);
     }
 
     /** {@code pre} keeps one line per written line; {@code pre-wrap} wraps as well. */

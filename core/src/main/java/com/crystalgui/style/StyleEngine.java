@@ -678,7 +678,6 @@ public final class StyleEngine {
         if (applied != null && applied.resolved().currentColor() != null) dirtyResolve.add(element);
     }
 
-    /** As {@link #markUnresolved}, unless nothing it matched is in {@code em}. */
     /** Set once a value in {@code ex} or {@code ch} has been resolved: until then a change of font moves nothing. */
     private boolean fontUnitsUsed;
 
@@ -695,6 +694,7 @@ public final class StyleEngine {
         }
     }
 
+    /** As {@link #markUnresolved}, unless nothing it matched is in {@code em}. */
     public void markFontRelative(Styleable element) {
         Applied applied = element.getStyle().applied;
         if (applied != null && applied.resolved().fontRelative()) dirtyResolve.add(element);

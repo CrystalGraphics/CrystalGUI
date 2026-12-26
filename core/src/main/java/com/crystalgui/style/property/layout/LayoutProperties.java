@@ -69,7 +69,7 @@ public class LayoutProperties {
             .setInterpolator(DISPLAY_ALLOW_DISCRETE)
             // A block is every formatting root here
             .parsing(parser -> raw -> parser.parse(raw.trim().matches("(?i)flow|flow-root") ? "block" : raw));
-    public static final StyleProperty<TaffyDirection> DIRECTION = StylePropertyRegistry.create("direction", TaffyDirection.class, TaffyDirection.INHERIT);
+    public static final StyleProperty<TaffyDirection> DIRECTION = StylePropertyRegistry.create("direction", TaffyDirection.class, TaffyDirection.INHERIT).setInheritable(true);
     public static final StyleProperty<TaffyDimension> FLEX_BASIS = create("flex-basis", TaffyDimension.auto())
             .refusing(CssRefusals.NEGATIVE)
             // The content's size is what `auto` gives an item with no size of its own

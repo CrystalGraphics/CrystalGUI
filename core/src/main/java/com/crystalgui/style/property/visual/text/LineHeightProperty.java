@@ -3,7 +3,7 @@ package com.crystalgui.style.property.visual.text;
 import com.crystalgui.style.property.StyleProperty;
 
 /**
- * {@code line-height}, whose value is {@code normal} or a unitless multiplier — see {@link LineHeightValue}.
+ * {@code line-height}: {@code normal}, a multiplier or a height — see {@link LineHeightValue} for how each is kept.
  *
  * <p>Transitionable, with the interpolator guarded against the {@code normal} sentinel: {@code NaN}
  * poisons arithmetic, so blending into or out of it would produce a {@code NaN} line box for the whole
@@ -22,7 +22,8 @@ public class LineHeightProperty extends StyleProperty<Float> {
     private static float interpolate(float from, float to, float interpolation) {
         // `normal` is font-derived and a number is font-size-derived; there is no continuum between
         // them, and NaN would contaminate every intermediate anyway.
-        if (LineHeightValue.isNormal(from) || LineHeightValue.isNormal(to)) {
+        // Nor between a multiplier and pixels, without a font size
+        if (LineHeightValue.isNormal(from) || LineHeightValue.isNormal(to) || (from < 0f) != (to < 0f)) {
             return interpolation < 0.5f ? from : to;
         }
         return from + (to - from) * interpolation;

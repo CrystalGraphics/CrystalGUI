@@ -29,6 +29,7 @@ import dev.vfyjxf.taffy.geometry.TaffySize;
 import dev.vfyjxf.taffy.style.AvailableSpace;
 import dev.vfyjxf.taffy.style.LengthPercentage;
 import dev.vfyjxf.taffy.style.LengthPercentageAuto;
+import dev.vfyjxf.taffy.style.TaffyDirection;
 import dev.vfyjxf.taffy.style.TaffyDisplay;
 import dev.vfyjxf.taffy.style.TaffyPosition;
 import dev.vfyjxf.taffy.style.TaffyStyle;
@@ -82,8 +83,11 @@ final class InlineLayout {
         }
     }
 
-    /** A text or a box in the line, and the room the inline elements around it open and close with there. */
-    private record Part(Box box, float before, float after) {
+    /**
+     * A text or a box in the line, the room the inline elements around it open and close with there, and the bidi
+     * controls their {@code unicode-bidi} and its own put before and after it.
+     */
+    private record Part(Box box, float before, float after, String open, String close) {
     }
 
     /** A run laid out: its lines, where its floats went (x, y in CSS pixels, margin box), and the room both take. */
@@ -205,16 +209,24 @@ final class InlineLayout {
         return true;
     }
 
-    private static void collect(Box box, float before, float after, List<Part> out) {
+    private static void collect(Box box, float before, float after, String open, String close, List<Part> out) {
+        ComputedStyle computed = box.node.computedStyle();
+        String bidi = computed.get(WebCompat.UNICODE_BIDI);
+        if (!bidi.equals("normal")) {
+            open += opening(bidi, computed.get(LayoutProperties.DIRECTION) == TaffyDirection.RTL);
+            close = closing(bidi) + close;
+        }
         if (!opens(box)) {
-            out.add(new Part(box, before, after));
+            out.add(new Part(box, before, after, open, close));
             return;
         }
         TaffyStyle style = box.bridge.style;
         float left = length(style.margin.left) + length(style.border.left) + length(style.padding.left);
         float right = length(style.margin.right) + length(style.border.right) + length(style.padding.right);
         for (int i = 0; i < box.hosted.size(); i++) {
-            collect(box.hosted.get(i), i == 0 ? before + left : 0f, i == box.hosted.size() - 1 ? after + right : 0f, out);
+            boolean first = i == 0, last = i == box.hosted.size() - 1;
+            collect(box.hosted.get(i), first ? before + left : 0f, last ? after + right : 0f,
+                    first ? open : "", last ? close : "", out);
         }
     }
 
@@ -278,7 +290,7 @@ final class InlineLayout {
                 else run.items.add(item);
             }
             List<Part> parts = new ArrayList<>();
-            for (Box item : run.items) collect(item, 0f, 0f, parts);
+            for (Box item : run.items) collect(item, 0f, 0f, "", "", parts);
             if (!run.parts.equals(parts)) {
                 run.parts.clear();
                 run.parts.addAll(parts);
@@ -426,13 +438,22 @@ final class InlineLayout {
             Box item = part.box();
             float zoom = item.zoom;
             run.styles.add(item.node.computedStyle());
+            text.append(part.open());
             run.starts[i] = text.length();
-            if (floated(item)) continue;
+            if (floated(item)) {
+                text.append(part.close());
+                continue;
+            }
             if (item.node instanceof InlineText content) {
                 if (lead == null) lead = content;
-                char last = text.length() == 0 ? ' ' : text.charAt(text.length() - 1);
+                int end = text.length();
+                while (end > 0 && isBidiControl(text.charAt(end - 1))) end--;
+                char last = end == 0 ? ' ' : text.charAt(end - 1);
                 String piece = content.inlineContent(last == ' ' || last == '\n');
-                if (piece.isEmpty()) continue;
+                if (piece.isEmpty()) {
+                    text.append(part.close());
+                    continue;
+                }
                 padded(content.inlineSpans(text.length(), piece), part.before() / zoom, part.after() / zoom, spans);
                 text.append(piece);
             } else {
@@ -442,6 +463,7 @@ final class InlineLayout {
                         .startSpace(part.before() / zoom).endSpace(part.after() / zoom).build());
                 text.append(OBJECT);
             }
+            text.append(part.close());
         }
         run.starts[run.parts.size()] = text.length();
         run.text = text.toString();
@@ -467,6 +489,31 @@ final class InlineLayout {
         run.lead = lead;
         run.shaped = cut(run, lead != null ? lead.inlineRequest(paragraph)
                 : CgTextLayout.of(paragraph, run.font.group(run.container.node)));
+    }
+
+    /** The controls {@code unicode-bidi} stands for, put around an inline element's words, as Blink does. */
+    private static String opening(String bidi, boolean rtl) {
+        return switch (bidi) {
+            case "embed" -> rtl ? "\u202B" : "\u202A";
+            case "bidi-override" -> rtl ? "\u202E" : "\u202D";
+            case "isolate" -> rtl ? "\u2067" : "\u2066";
+            case "isolate-override" -> rtl ? "\u2068\u202E" : "\u2068\u202D";
+            case "plaintext" -> "\u2068";
+            default -> "";
+        };
+    }
+
+    private static String closing(String bidi) {
+        return switch (bidi) {
+            case "embed", "bidi-override" -> "\u202C";
+            case "isolate", "plaintext" -> "\u2069";
+            case "isolate-override" -> "\u202C\u2069";
+            default -> "";
+        };
+    }
+
+    private static boolean isBidiControl(char c) {
+        return c >= '\u202A' && c <= '\u202E' || c >= '\u2066' && c <= '\u2069';
     }
 
     /** {@code spans} with room before the first and after the last. */

@@ -495,6 +495,7 @@ public class StylePropertyRegistry {
                     // THE KEYWORD, not the sentinel: the default writer spelled `normal` as NaN, which no sheet
                     // parses, and an editor adding the property at its initial value wrote exactly that.
                     .setWriter(value -> LineHeightValue.isNormal((Float) value) ? "normal"
+                            : (Float) value < 0f ? StylePropertyRegistry.plainNumber(-(Float) value) + "px"
                             : StylePropertyRegistry.plainNumber((Float) value));
     /** {@code 1.5} rather than {@code 1.5f}'s {@code 1.5}, and {@code 2} rather than {@code 2.0}. */
     static String plainNumber(float value) {
@@ -675,7 +676,7 @@ public class StylePropertyRegistry {
 
     /** CSS {@code text-align} (CSS Text 3). Inherited, initial {@code left}. @see TextAlign */
     public static final StyleProperty<TextAlign> TEXT_ALIGN =
-            create("text-align", TextAlign.class, TextAlign.LEFT).setInheritable(true);
+            create("text-align", TextAlign.class, TextAlign.START).setInheritable(true);
     /** CSS {@code white-space}, wrapping half only. Inherited, initial {@code normal}. @see WhiteSpace */
     public static final StyleProperty<WhiteSpace> WHITE_SPACE =
             create("white-space", WhiteSpace.class, WhiteSpace.NORMAL).setInheritable(true);

@@ -60,10 +60,11 @@ public class SmallValueFormsTest extends UiDocumentTestBase {
 
     @Test
     public void lineHeightAsALengthOrAPercentage() {
-        computes("font-size: 20px; line-height: 30px;", StylePropertyRegistry.LINE_HEIGHT, 1.5f);
-        computes("font-size: 40px; line-height: 30px;", StylePropertyRegistry.LINE_HEIGHT, 0.75f);
-        computes("line-height: 150%;", StylePropertyRegistry.LINE_HEIGHT, 1.5f);
-        computes("line-height: 2em;", StylePropertyRegistry.LINE_HEIGHT, 2f);
+        // A height in pixels is kept negative, so a multiplier stays apart from it
+        computes("font-size: 20px; line-height: 30px;", StylePropertyRegistry.LINE_HEIGHT, -30f);
+        computes("font-size: 40px; line-height: 30px;", StylePropertyRegistry.LINE_HEIGHT, -30f);
+        computes("font-size: 20px; line-height: 150%;", StylePropertyRegistry.LINE_HEIGHT, -30f);
+        computes("font-size: 20px; line-height: 2em;", StylePropertyRegistry.LINE_HEIGHT, -40f);
         computes("line-height: 2; line-height: -1;", StylePropertyRegistry.LINE_HEIGHT, 2f);
     }
 
