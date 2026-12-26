@@ -27,15 +27,19 @@ public final class CssNumbers {
         return raw -> number(raw.trim()) ? parser.parse(raw) : StyleValue.of(raw, null);
     }
 
-    /** An opacity: a number or a percentage. */
+    /** An opacity: a number or a percentage, held to 0 to 1 as CSS computes it. */
     public static <T> ValueParser<T> alpha(ValueParser<T> parser) {
         return raw -> {
             String text = raw.trim();
             if (text.endsWith("%") && number(text.substring(0, text.length() - 1))) {
-                return parser.parse(String.valueOf(Float.parseFloat(text.substring(0, text.length() - 1)) / 100f));
+                return parser.parse(clamped(Float.parseFloat(text.substring(0, text.length() - 1)) / 100f));
             }
-            return number(text) ? parser.parse(text) : StyleValue.of(raw, null);
+            return number(text) ? parser.parse(clamped(Float.parseFloat(text))) : StyleValue.of(raw, null);
         };
+    }
+
+    private static String clamped(float alpha) {
+        return String.valueOf(Math.max(0f, Math.min(1f, alpha)));
     }
 
     /** {@code zoom}: a number or a percentage, {@code normal} and 0 meaning 1, never negative. */

@@ -1,0 +1,197 @@
+package com.crystalgui.conformance;
+
+import java.io.IOException;
+import java.lang.reflect.Method;
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import org.junit.Test;
+
+import com.google.gson.JsonElement;
+
+import com.crystalgui.style.property.StyleProperty;
+import com.crystalgui.style.property.StylePropertyRegistry;
+import com.crystalgui.style.property.layout.grid.GridTemplate;
+import com.crystalgui.style.property.layout.grid.GridTemplateValue;
+import com.crystalgui.style.property.visual.ClipPath;
+import com.crystalgui.style.property.visual.border.LengthPercent;
+import com.crystalgui.style.property.visual.text.LineHeightValue;
+import com.crystalgui.style.property.Shorthand;
+import com.crystalgui.style.property.Shorthands;
+import com.crystalgraphics.api.paint.CgColor;
+import com.crystalgraphics.easing.CgEasing;
+import com.crystalgui.style.transition.CssTimingFunction;
+import com.crystalgui.ui.dom.UIElement;
+
+import dev.vfyjxf.taffy.style.GridRepetition;
+import dev.vfyjxf.taffy.style.GridTemplateComponent;
+import dev.vfyjxf.taffy.style.TrackSizingFunction;
+
+/**
+ * Whether a value comes to what a browser computes it to: web-platform-tests' {@code test_computed_value} cases, from
+ * the reading recording. A score of its own, never mixed with the reading one.
+ *
+ * <p>There is no {@code getComputedStyle}, so nothing is compared as text: {@code #target} is given the value and another
+ * the answer their test expects, and the two have to compute alike. So a value we read wrong the same way as its own
+ * answer passes, and how a browser writes one back isn't checked. A browser reports some values as layout used them,
+ * so those are compared that way: {@code line-height} and the percentages of an origin in pixels, a grid's counted
+ * {@code repeat()}s written out, and {@code rect()} and {@code xywh()} as their {@code inset()}. Where a value is kept
+ * as written and two spellings mean one thing, what they mean is compared: an easing's curve, a range edge at its
+ * default, a shadow's {@code currentcolor}, a time's unit, a named rotation axis, a palette mix's omitted share. Where
+ * their page accepts any of several answers, any of them passes.</p>
+ */
+public class ComputedConformanceTest {
+
+    @Test
+    public void computesWhatChromeDoes() throws IOException {
+        ReadingConformanceTest.countWarnings();
+        Score score = new Score("computed");
+        Recording.open("reading").forEach((page, test) -> {
+            if (!test.kind().equals("computed")) return;
+            if (!test.chrome()) {
+                score.leaveOut("Chrome fails it too");
+                return;
+            }
+            if (test.all().has("pseudo")) {
+                score.leaveOut("not played yet: a pseudo-element's");
+                return;
+            }
+            String property = test.property(), value = test.value();
+            score.check(page.path(), "computes " + property + ": " + value, () -> {
+                if (!ReadingConformanceTest.takes(property, value)) return "refused";
+                JsonElement expect = test.all().get("expect");
+                List<JsonElement> answers = expect.isJsonArray() ? expect.getAsJsonArray().asList() : List.of(expect);
+                String onTarget = "#target#target { " + property + ": %s }";
+                UIElement actual = ReadingConformanceTest.target(page.css(), onTarget.formatted(value));
+                String problem = null;
+                for (JsonElement answer : answers) {
+                    String expected = answer.getAsString();
+                    String wrong = !ReadingConformanceTest.takes(property, expected) ? "refuses the answer " + expected
+                            : differs(property, actual, ReadingConformanceTest.target(page.css(), onTarget.formatted(expected)));
+                    if (wrong == null) return null;
+                    if (problem == null) problem = wrong;
+                }
+                return problem;
+            });
+        });
+        score.hold();
+    }
+
+    private static String differs(String name, UIElement actual, UIElement expected) {
+        Shorthand shorthand = Shorthands.byName(name);
+        List<StyleProperty<?>> longhands = new ArrayList<>();
+        if (shorthand != null) longhands.addAll(shorthand.longhands());
+        else if (StylePropertyRegistry.byName(name) != null) longhands.add(StylePropertyRegistry.byName(name));
+        if (longhands.isEmpty()) return "no such property: " + name;
+        for (StyleProperty<?> each : longhands) {
+            String is = used(actual, each), should = used(expected, each);
+            if (!is.equals(should)) return each.name + " " + is + ", not " + should;
+        }
+        return null;
+    }
+
+    private static <T> String used(UIElement element, StyleProperty<T> property) {
+        T value = element.computedStyle().get(property);
+        if (value instanceof List<?> items && property.name.endsWith("timing-function")) {
+            return items.stream().map(item -> curve((String) item)).toList().toString();
+        }
+        if (value instanceof List<?> items && property.name.startsWith("animation-range-")) {
+            String whole = property.name.endsWith("start") ? "0%" : "100%";
+            return items.stream().map(item -> edge((String) item, whole)).toList().toString();
+        }
+        if (property.name.endsWith("-shadow")) {
+            String color = CgColor.toHex(element.computedStyle().get(StylePropertyRegistry.COLOR));
+            return ReadingConformanceTest.text(element, property).replace("currentcolor", color);
+        }
+        if (property.name.equals("line-height")) {
+            float size = element.computedStyle().get(StylePropertyRegistry.FONT_SIZE);
+            float pixels = LineHeightValue.pixels((Float) value, size);
+            // A browser's lengths are whole 64ths of a pixel, so two ways to one size differ in the last
+            return Float.isNaN(pixels) ? "normal" : String.valueOf(Math.round(pixels * 10f) / 10f);
+        }
+        if (value instanceof ClipPath shape) return property.write(property.type.cast(shape.asInset())).replaceAll("\\s+", " ");
+        if (value instanceof LengthPercent origin && property.name.contains("-origin")) {
+            float of = property.name.endsWith("x") ? element.box().width() : element.box().height();
+            return String.valueOf(Math.round(origin.resolve(of) * 10f) / 10f);
+        }
+        if (value instanceof GridTemplate grid) return GridTemplateValue.write(expanded(grid));
+        String text = ReadingConformanceTest.text(element, property);
+        if (property.name.equals("animation-duration") || property.name.endsWith("delay")) return seconds(text);
+        if (property.name.equals("rotate")) return axis(text);
+        if (property.name.equals("font-palette")) return shares(text);
+        return text;
+    }
+
+    private static final Pattern MILLIS = Pattern.compile("(?<![\\w.])(-?[\\d.]+)ms\\b");
+
+    private static String seconds(String text) {
+        return MILLIS.matcher(text).replaceAll(found -> new BigDecimal(found.group(1)).movePointLeft(3)
+                .stripTrailingZeros().toPlainString() + "s");
+    }
+
+    /** {@code 0 -1 0 6.28rad} is {@code y -6.28rad}, and about {@code z} the axis goes unsaid. */
+    private static String axis(String text) {
+        String[] words = text.split(" ");
+        if (words.length != 4) return text.startsWith("z ") ? text.substring(2) : text;
+        for (int i = 0; i < 3; i++) {
+            if (words[i].equals("0") || !words[(i + 1) % 3].equals("0") || !words[(i + 2) % 3].equals("0")) continue;
+            String turn = words[i].startsWith("-") ? words[3].startsWith("-") ? words[3].substring(1) : "-" + words[3] : words[3];
+            return i == 2 ? turn : (i == 0 ? "x " : "y ") + turn;
+        }
+        return text;
+    }
+
+    private static final Pattern MIX = Pattern.compile(
+            "palette-mix\\(([^,()]+), ([\\w-]+)(?: ([\\d.]+)%)?, ([\\w-]+)(?: ([\\d.]+)%)?\\)");
+
+    /** Each share written, and the hue's default way left unsaid. */
+    private static String shares(String text) {
+        Matcher mix = MIX.matcher(text.replace(" shorter hue", ""));
+        if (!mix.matches()) return text;
+        double first = mix.group(3) != null ? Double.parseDouble(mix.group(3))
+                : mix.group(5) != null ? 100 - Double.parseDouble(mix.group(5)) : 50;
+        double second = mix.group(5) != null ? Double.parseDouble(mix.group(5)) : 100 - first;
+        return mix.group(1) + " " + mix.group(2) + " " + first + " " + mix.group(4) + " " + second;
+    }
+
+    private static String edge(String item, String whole) {
+        String[] words = item.trim().split("\\s+");
+        if (words.length == 2 && words[1].equals(whole)) return words[0];
+        return words.length == 1 && words[0].equals(whole) ? "normal" : item;
+    }
+
+    /** An easing's output at a spread of inputs, so that two ways of writing one curve come out alike. */
+    private static String curve(String easing) {
+        try {
+            Method parse = CssTimingFunction.class.getDeclaredMethod("parse", String.class);
+            parse.setAccessible(true);
+            CgEasing curve = (CgEasing) parse.invoke(null, easing);
+            if (curve == null) return easing;
+            StringBuilder out = new StringBuilder();
+            for (int i = 0; i <= 40; i++) out.append(Math.round(curve.ease(i / 40f) * 1000f)).append(' ');
+            return out.toString();
+        } catch (ReflectiveOperationException e) {
+            throw new AssertionError(e);
+        }
+    }
+
+    /** {@code 1px repeat(2, 2px)} as {@code 1px 2px 2px}; left as it is where a line is named. */
+    private static GridTemplate expanded(GridTemplate grid) {
+        if (grid.subgrid() != null || grid.names().stream().anyMatch(names -> !names.isEmpty())) return grid;
+        List<GridTemplateComponent> out = new ArrayList<>();
+        for (GridTemplateComponent each : grid.components()) {
+            GridRepetition repeat = each.isRepeat() ? each.getRepeat() : null;
+            if (repeat == null || each.isAutoRepetition() || repeat.getLineNames().stream().anyMatch(names -> !names.isEmpty())) {
+                out.add(each);
+                continue;
+            }
+            for (int i = 0; i < repeat.getCount(); i++) {
+                for (TrackSizingFunction track : repeat.getTracks()) out.add(GridTemplateComponent.single(track));
+            }
+        }
+        return new GridTemplate(out, List.of());
+    }
+}
