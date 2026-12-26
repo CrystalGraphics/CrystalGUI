@@ -7,7 +7,7 @@
 # own names. The rest use the page's finished mod, whose Tip keeps its text in a shadow tree with tip.css.
 
 page = "docs/css/core/12-scoped-styles.md"
-images = "images/css/core/12-scoped-styles"
+images = "docs/images/css/core/12-scoped-styles"
 examples = ["css/core/12-scoped-styles", "css/core/12-scoped-styles-steps-1-to-4"]
 scene = "default"
 
@@ -21,7 +21,7 @@ crop = "window"
 around = 24
 
 [lesson]
-starter = "examples/css/core/starter"
+starter = "docs/examples/css/core/starter"
 sheet = "src/main/resources/assets/wolfquest/ui/styles/quest.css"
 # Step 1 adds a second .title rule, below the starter's
 append = { 1 = [".title"] }
@@ -84,7 +84,7 @@ panel = [
 
 [[picture]]
 name = "finished"
-css_file = "examples/css/core/12-scoped-styles/src/main/resources/assets/wolfquest/ui/styles/quest.css"
+css_file = "docs/examples/css/core/12-scoped-styles/src/main/resources/assets/wolfquest/ui/styles/quest.css"
 
 # ── The opening: .title { font-size: 16px } with no scope, then inside @scope (.tip), on step 1's Java ─────────────
 
@@ -92,14 +92,14 @@ css_file = "examples/css/core/12-scoped-styles/src/main/resources/assets/wolfque
 name = "no-scope"
 app = "wolfquestscope:quest"
 sheet = "wolfquestscope:quest"
-css_file = "examples/css/core/starter/src/main/resources/assets/wolfquest/ui/styles/quest.css"
+css_file = "docs/examples/css/core/starter/src/main/resources/assets/wolfquest/ui/styles/quest.css"
 change = [[".note {\n    color: #b8a88f;\n    font-size: 14px;\n}\n", ".note {\n    color: #b8a88f;\n    font-size: 14px;\n}\n\n.title {\n    font-size: 16px;\n}\n"]]
 
 [[picture]]
 name = "with-scope"
 app = "wolfquestscope:quest"
 sheet = "wolfquestscope:quest"
-css_file = "examples/css/core/starter/src/main/resources/assets/wolfquest/ui/styles/quest.css"
+css_file = "docs/examples/css/core/starter/src/main/resources/assets/wolfquest/ui/styles/quest.css"
 change = [[".note {\n    color: #b8a88f;\n    font-size: 14px;\n}\n", ".note {\n    color: #b8a88f;\n    font-size: 14px;\n}\n\n@scope (.tip) {\n    .title {\n        font-size: 16px;\n    }\n}\n"]]
 
 # ── What's in the scope: the tip and its two pieces of text, outlined ──────────────────────────────────────────────
@@ -132,6 +132,7 @@ step = 2
 
 [[picture]]
 name = "step-3"
+webp = "it shows single pixels"
 app = "wolfquestscope:quest"
 sheet = "wolfquestscope:quest"
 step = 3
@@ -179,9 +180,9 @@ cursor = false
 
 [[picture]]
 name = "try-it-answer"
-css_file = "examples/css/core/12-scoped-styles/src/main/resources/assets/wolfquest/ui/styles/quest.css"
+css_file = "docs/examples/css/core/12-scoped-styles/src/main/resources/assets/wolfquest/ui/styles/quest.css"
 change = [[".note {\n    color: #b8a88f;\n    font-size: 14px;\n}\n", ".note {\n    color: #b8a88f;\n    font-size: 14px;\n}\n\n@scope (.panel) {\n    text {\n        color: skyblue;\n    }\n}\n\n@scope (#quests) {\n    text {\n        color: tomato;\n    }\n}\n"]]
-also = { "wolfquest:tip" = { file = "examples/css/core/12-scoped-styles/src/main/resources/assets/wolfquest/ui/styles/tip.css", change = [["    background: linear-gradient(to right, #2c4fa3, #16204a);\n}\n", "    background: linear-gradient(to right, #2c4fa3, #16204a);\n    font-style: italic;\n}\n"]] } }
+also = { "wolfquest:tip" = { file = "docs/examples/css/core/12-scoped-styles/src/main/resources/assets/wolfquest/ui/styles/tip.css", change = [["    background: linear-gradient(to right, #2c4fa3, #16204a);\n}\n", "    background: linear-gradient(to right, #2c4fa3, #16204a);\n    font-style: italic;\n}\n"]] } }
 
 # The dropdown last: its small window would be the next stage's first size
 # ── Style a dropdown's options: two open dropdowns, the first with pet-options.css in its shadow root ────────────

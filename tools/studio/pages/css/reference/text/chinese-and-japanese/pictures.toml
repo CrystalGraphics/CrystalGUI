@@ -4,7 +4,7 @@
 # A slate card with a UIText left-aligned in it, its own edges dashed. A panel's label is its exact CSS.
 
 page = "docs/css/reference/text/chinese-and-japanese.md"
-images = "images/css/reference/text/chinese-and-japanese"
+images = "docs/images/css/reference/text/chinese-and-japanese"
 examples = []
 
 [defaults]

@@ -2,7 +2,7 @@
 #   python tools/studio/studio.py take css/reference/layout/positioning/position
 
 page = "docs/css/reference/layout/positioning/position.md"
-images = "images/css/reference/layout/positioning/position"
+images = "docs/images/css/reference/layout/positioning/position"
 examples = []
 
 [defaults]

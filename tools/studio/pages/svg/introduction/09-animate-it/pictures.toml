@@ -5,13 +5,13 @@
 # `finished` is also the picture that opens page 1.
 
 page = "docs/svg/introduction/09-animate-it.md"
-images = "images/svg/introduction/09-animate-it"
+images = "docs/images/svg/introduction/09-animate-it"
 examples = ["svg/introduction/09-animate-it"]
 
 [lesson]
-mod = "examples/svg/introduction/09-animate-it"
-after = "examples/svg/introduction/08-put-it-on-your-page"
-answers = "examples/svg/introduction/try-it-yourself/09-animate-it"
+mod = "docs/examples/svg/introduction/09-animate-it"
+after = "docs/examples/svg/introduction/08-put-it-on-your-page"
+answers = "docs/examples/svg/introduction/try-it-yourself/09-animate-it"
 sheet = "src/main/resources/assets/wolfquest/ui/styles/quest.css"
 last = true
 

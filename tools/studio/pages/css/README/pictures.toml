@@ -4,7 +4,7 @@
 # One card for a place to stay, made of the same five elements every time. Only the stylesheet changes.
 
 page = "docs/css/README.md"
-images = "images/css/README"
+images = "docs/images/css/README"
 examples = []
 
 [[picture]]

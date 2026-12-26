@@ -4,13 +4,13 @@
 # `directions` fades the liquid's own shape.
 
 page = "docs/svg/introduction/07-colours-and-gradients.md"
-images = "images/svg/introduction/07-colours-and-gradients"
+images = "docs/images/svg/introduction/07-colours-and-gradients"
 examples = ["svg/introduction/09-animate-it"]
 
 [lesson]
-mod = "examples/svg/introduction/07-colours-and-gradients"
-after = "examples/svg/introduction/06-round-lines"
-answers = "examples/svg/introduction/try-it-yourself/07-colours-and-gradients"
+mod = "docs/examples/svg/introduction/07-colours-and-gradients"
+after = "docs/examples/svg/introduction/06-round-lines"
+answers = "docs/examples/svg/introduction/try-it-yourself/07-colours-and-gradients"
 sheet = "src/main/resources/assets/wolfquest/ui/styles/drawing.css"
 drawing = "src/main/resources/assets/wolfquest/textures/gui/potion.svg"
 steps = "tools/studio/pages/svg/introduction/07-colours-and-gradients"

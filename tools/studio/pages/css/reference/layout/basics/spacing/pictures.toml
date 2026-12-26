@@ -2,7 +2,7 @@
 #   python tools/studio/studio.py take css/reference/layout/basics/spacing
 
 page = "docs/css/reference/layout/basics/spacing.md"
-images = "images/css/reference/layout/basics/spacing"
+images = "docs/images/css/reference/layout/basics/spacing"
 examples = []
 
 [defaults]

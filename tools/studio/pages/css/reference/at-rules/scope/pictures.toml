@@ -6,7 +6,7 @@
 # its exact CSS. The arranging CSS sets text's colour only through the type `text`, so every rule on the page beats it.
 
 page = "docs/css/reference/at-rules/scope.md"
-images = "images/css/reference/at-rules/scope"
+images = "docs/images/css/reference/at-rules/scope"
 examples = []
 
 [defaults]

@@ -2,16 +2,15 @@
 #   python tools/studio/studio.py take css/animations/guides/01-buttons
 
 page = "docs/css/animations/guides/01-buttons.md"
-images = "images/css/animations/guides/01-buttons"
+images = "docs/images/css/animations/guides/01-buttons"
 examples = ["css/animations/guides/01-buttons-finished"]
 
 [defaults]
 app = "mymod:harbour"
 sheet = "mymod:menu"
-css_file = "examples/css/animations/guides/01-buttons-finished/src/main/resources/assets/mymod/ui/styles/menu.css"
+css_file = "docs/examples/css/animations/guides/01-buttons-finished/src/main/resources/assets/mymod/ui/styles/menu.css"
 window = [20, 20, 860, 560]
 crop = "window"
-lossy = 88
 
 [[picture]]
 name = "opening"

@@ -4,7 +4,7 @@
 # Each panel has its own stage and CSS, from that at-rule's page, in a scene of one size.
 
 page = "docs/css/reference/at-rules/README.md"
-images = "images/css/reference/at-rules/README"
+images = "docs/images/css/reference/at-rules/README"
 examples = []
 
 [[picture]]

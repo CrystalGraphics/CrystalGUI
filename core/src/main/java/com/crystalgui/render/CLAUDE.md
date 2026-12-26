@@ -101,7 +101,7 @@ A host never writes that by hand: `CgUiViewport.frame(stage, content)` records i
 > `CgRenderStage.SCREEN` over a screen. `CgUiScreen.install` puts the compositor on both at `CgUiScreen.ORDER`: the HUD
 > arm on `HUD`; on `SCREEN` whichever arm is current -- our own screen's desktop, the overlay over somebody else's, or
 > the HUD arm on the frame a screen closed itself while it drew. One arm a frame. While the loading screen is up,
-> `SCREEN` rehearses a throwaway desktop (`DesktopRehearsal`, `docs/CGUI_BUILDING_UIS.md` § 7b). In a gauntlet run
+> `SCREEN` rehearses a throwaway desktop (`DesktopRehearsal`, `dev-docs/CGUI_BUILDING_UIS.md` § 7b). In a gauntlet run
 > `DesktopTest` draws a mark on both the way a mod does, and its `desktop.stage-screen` check fails a client whose
 > screen stage never drew.
 
@@ -109,7 +109,7 @@ A host never writes that by hand: `CgUiViewport.frame(stage, content)` records i
 > `Box`): geometric, as in CSS, so the background never masks the children. Past the canvas's clip depth it falls
 > back to a path mask. **Opacity over overlapping children, a `filter` and a `mask` image are a group layer**
 > (`layer(ink).opacity(a)`, `paintFiltered`, `paintMasked`); a lone draw's opacity is a flat multiply. The tint-vs-layer-opacity
-> distinction is the thing most likely to be got wrong here: `docs/CGUI_STYLE_RENDER_PIPELINE.md` §5 and §8.
+> distinction is the thing most likely to be got wrong here: `dev-docs/CGUI_STYLE_RENDER_PIPELINE.md` §5 and §8.
 
 > **Glass captures once a turn.** `backdrop-filter` is a `CgBackdropFilter` on a canvas box, whose capture serves every
 > pane after it until something is painted over what a pane samples or a layer opens (CrystalGraphics' retake rule),

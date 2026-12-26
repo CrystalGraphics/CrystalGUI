@@ -4,7 +4,7 @@
 # Each panel's label is its exact CSS. The `mymod:` files are in tools/studio/assets/mymod.
 
 page = "docs/css/reference/values/url.md"
-images = "images/css/reference/values/url"
+images = "docs/images/css/reference/values/url"
 
 [defaults]
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }

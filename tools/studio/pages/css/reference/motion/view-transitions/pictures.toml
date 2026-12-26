@@ -5,7 +5,7 @@
 # action), then clicks and toggles it back. A comparison's panels share one clock.
 
 page = "docs/css/reference/motion/view-transitions.md"
-images = "images/css/reference/motion/view-transitions"
+images = "docs/images/css/reference/motion/view-transitions"
 examples = ["css/reference/motion/view-transitions/pages"]
 
 [defaults]
@@ -59,7 +59,6 @@ panel = [
 name = "more"
 columns = 2
 scale = 3
-lossy = 85
 panel = [
     { label = "an item into your hotbar", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "slot s1" }, { class = "slot s2" }, { class = "slot s3" }, { class = "slot h1" }, { class = "slot h2" }, { class = "slot h3" }, { class = "slot h4" }, { class = "loot hit", children = [{ kind = "text", text = "⚔️" }] }] }] }, rules = """
 .slot { position: absolute; width: 56px; height: 56px; border-radius: 12px; background: #1d2431; }

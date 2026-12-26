@@ -4,13 +4,13 @@
 # The maps are the page's own numbers, drawn big on the drawing board's paper. Step 5 draws the same wave as step 4.
 
 page = "docs/svg/introduction/05-curves.md"
-images = "images/svg/introduction/05-curves"
+images = "docs/images/svg/introduction/05-curves"
 examples = ["svg/introduction/09-animate-it"]
 
 [lesson]
-mod = "examples/svg/introduction/05-curves"
-after = "examples/svg/introduction/04-straight-lines"
-answers = "examples/svg/introduction/try-it-yourself/05-curves"
+mod = "docs/examples/svg/introduction/05-curves"
+after = "docs/examples/svg/introduction/04-straight-lines"
+answers = "docs/examples/svg/introduction/try-it-yourself/05-curves"
 sheet = "src/main/resources/assets/wolfquest/ui/styles/drawing.css"
 drawing = "src/main/resources/assets/wolfquest/textures/gui/potion.svg"
 steps = "tools/studio/pages/svg/introduction/05-curves"

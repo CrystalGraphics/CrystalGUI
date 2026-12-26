@@ -2,7 +2,7 @@
 #   python tools/studio/studio.py take css/core/09-nesting
 
 page = "docs/css/core/09-nesting.md"
-images = "images/css/core/09-nesting"
+images = "docs/images/css/core/09-nesting"
 examples = ["css/core/09-nesting"]
 scene = "default"
 
@@ -15,7 +15,7 @@ crop = ".stage"
 around = 0
 
 [lesson]
-starter = "examples/css/core/09-nesting"
+starter = "docs/examples/css/core/09-nesting"
 sheet = "src/main/resources/assets/wolfquest/ui/styles/abilities.css"
 remove = { 5 = [".slot .icon", ".slot .key"] }
 
@@ -90,21 +90,19 @@ panel = [
 [[picture]]
 name = "finished"
 step = 8
-lossy = 85
 clip = { seconds = 5.6, fps = 30, start = [["point", ".stage", 610, 330]], later = [[0.2, ["glide", ".slot:nth-child(1)", 0.45]], [1.4, ["glide", ".slot:nth-child(2)", 0.45]], [2.4, ["glide", ".slot:nth-child(5)", 0.45]], [3.3, ["glide", ".fight", 0.4]], [3.9, ["click", ".fight"]], [4.8, ["click", ".fight"]], [5.0, ["glide", ".stage", 610, 330, 0.5]]] }
 
 # The mod as it starts
 
 [[picture]]
 name = "start"
-css_file = "examples/css/core/09-nesting/src/main/resources/assets/wolfquest/ui/styles/abilities.css"
+css_file = "docs/examples/css/core/09-nesting/src/main/resources/assets/wolfquest/ui/styles/abilities.css"
 
 # Step 1: slots that jump
 
 [[picture]]
 name = "step-1"
 step = 1
-lossy = 85
 clip = { seconds = 3.4, fps = 30, start = [["point", ".stage", 610, 330]], later = [[0.2, ["glide", ".slot:nth-child(1)", 0.45]], [0.9, ["glide", ".slot:nth-child(5)", 1.4]], [2.6, ["glide", ".stage", 610, 330, 0.5]]] }
 
 # Step 2: without the &, only the picture jumps
@@ -112,7 +110,6 @@ clip = { seconds = 3.4, fps = 30, start = [["point", ".stage", 610, 330]], later
 [[picture]]
 name = "step-2"
 step = 2
-lossy = 85
 clip = { seconds = 2.8, fps = 30, start = [["point", ".stage", 610, 330]], later = [[0.2, ["glide", ".slot:nth-child(1) .icon", 0.6]], [1.9, ["glide", ".stage", 610, 330, 0.5]]] }
 
 # Step 4: the tips
@@ -120,7 +117,6 @@ clip = { seconds = 2.8, fps = 30, start = [["point", ".stage", 610, 330]], later
 [[picture]]
 name = "step-4"
 step = 4
-lossy = 85
 clip = { seconds = 4.2, fps = 30, start = [["point", ".stage", 610, 330]], later = [[0.2, ["glide", ".slot:nth-child(1)", 0.45]], [1.7, ["glide", ".slot:nth-child(4)", 0.45]], [3.3, ["glide", ".stage", 610, 330, 0.5]]] }
 
 # Steps 6 and 7: cooling and locked
@@ -142,5 +138,4 @@ around = 30
 [[picture]]
 name = "step-8"
 step = 8
-lossy = 85
 clip = { seconds = 4.0, fps = 30, start = [["point", ".stage", 610, 330]], later = [[0.2, ["glide", ".fight", 0.5]], [0.9, ["click", ".fight"]], [2.4, ["click", ".fight"]], [3.0, ["glide", ".stage", 610, 330, 0.5]]] }

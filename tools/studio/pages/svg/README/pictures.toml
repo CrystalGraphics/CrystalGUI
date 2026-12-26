@@ -4,7 +4,7 @@
 # The potion is the one the six lessons draw. Everything in the last card repeats every 6 s, so the clip loops.
 
 page = "docs/svg/README.md"
-images = "images/svg/README"
+images = "docs/images/svg/README"
 examples = []
 
 [defaults]

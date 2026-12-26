@@ -272,12 +272,12 @@ class Page:
             raise Trouble(f"{self.file.name} names {', '.join(sorted(twice))} twice")
 
     def example(self):
-        return ROOT / "examples" / self.examples[0]
+        return ROOT / "docs/examples" / self.examples[0]
 
     def problems(self):
         found = self.lesson.problems(self.example()) if self.lesson else []
         if self.guide:
-            found += self.guide.problems(ROOT / "examples")
+            found += self.guide.problems(ROOT / "docs/examples")
         blocks = [body for kind, body in FENCE.findall(self.text) if kind == "css"]
         found += [f"the page doesn't show the setup called {name}" for name, css in self.setups.items() if css not in blocks]
         return found
@@ -403,7 +403,7 @@ class Page:
         own = (self.lesson or self.guide).settings["sheet"] if self.lesson or self.guide else ""
         for example in self.examples:
             # The page's own sheet is in the shot, so the example's copy doesn't decide how it looks
-            files += [p for p in (ROOT / "examples" / example / "src/main").rglob("*")
+            files += [p for p in (ROOT / "docs/examples" / example / "src/main").rglob("*")
                       if p.is_file() and not (own and p.as_posix().endswith(own))]
         digest = hashlib.sha256(json.dumps([self.shots(picture), picture, scene(self.list)], sort_keys=True).encode())
         # Only the parts of compose.py that make this kind of picture, so changing a map's badges leaves the rest alone
@@ -561,7 +561,7 @@ def aliases(page):
     own += "_" + hashlib.sha256(page.name.encode()).hexdigest()[:4]
     out = {}
     for example in page.examples:
-        old = mod_id(ROOT / "examples" / example)
+        old = mod_id(ROOT / "docs/examples" / example)
         new = f"{old}_{own}"
         if len(new) > 64:
             # Forge's limit
@@ -635,7 +635,7 @@ def needs_minecraft(shots, place, page=None):
         return True
     for example in getattr(page, "examples", []):
         if any(GAME_WIDGETS.search(file.read_text(encoding="utf-8", errors="replace"))
-               for file in (ROOT / "examples" / example / "src/main").rglob("*.java")):
+               for file in (ROOT / "docs/examples" / example / "src/main").rglob("*.java")):
             return True
     for shot in shots:
         text = json.dumps(shot)
@@ -655,7 +655,7 @@ def needs_world(shots, place, page=None):
         return True
     for example in getattr(page, "examples", []):
         if any(re.search("EntityView", file.read_text(encoding="utf-8", errors="replace"))
-               for file in (ROOT / "examples" / example / "src/main").rglob("*.java")):
+               for file in (ROOT / "docs/examples" / example / "src/main").rglob("*.java")):
             return True
     for shot in shots:
         text = json.dumps(shot)
@@ -837,8 +837,8 @@ def start(page, backend="minecraft"):
         shutil.copyfile(file, laid / file.name)
     keepopen.save(WORK / "stamp.json", stamp)
     for example, old, new, ids in copies:
-        copy_mod(ROOT / "examples" / example, old, new, WORK / "mods" / new, dict(ids))
-    for mod in [WORK / "mods" / new for _, _, new, _ in copies] if copies else [ROOT / "examples" / e for e in page.examples]:
+        copy_mod(ROOT / "docs/examples" / example, old, new, WORK / "mods" / new, dict(ids))
+    for mod in [WORK / "mods" / new for _, _, new, _ in copies] if copies else [ROOT / "docs/examples" / e for e in page.examples]:
         lay_materials(mod)
     if backend == "minecraft":
         prepare_game_folder(place)
@@ -1161,7 +1161,7 @@ def says_game(page, shot):
 def uses_game(page):
     """Whether any of the page's mods uses a widget only the game draws, so an application's shot may show one."""
     return any(GAME_WIDGETS.search(file.read_text(encoding="utf-8", errors="replace"))
-               for example in page.examples for file in (ROOT / "examples" / example / "src/main").rglob("*.java"))
+               for example in page.examples for file in (ROOT / "docs/examples" / example / "src/main").rglob("*.java"))
 
 
 def one_game(game, together):
@@ -1170,7 +1170,7 @@ def one_game(game, together):
         return game[0][0]
     names_ = list(dict.fromkeys(page.name for page, *_ in game))
     # Once each: a page in the game twice, on the menu and in the world, has one copy of its mods
-    copies = dict.fromkeys((example, mod_id(ROOT / "examples" / example), aliases(page)[mod_id(ROOT / "examples" / example)],
+    copies = dict.fromkeys((example, mod_id(ROOT / "docs/examples" / example), aliases(page)[mod_id(ROOT / "docs/examples" / example)],
                             tuple(aliases(page).items()))
                            for page, *_ in game for example in page.examples)
     return SimpleNamespace(name=", ".join(names_), examples=[], list=game[0][0].list, copies=list(copies))
@@ -1788,7 +1788,7 @@ def small_openings(page):
     for m in IMAGE.finditer(page.text.split("\n## ")[0]):
         file = (page.page.parent / (m[2] or attribute(m[0], "src"))).resolve()
         # Another page's picture counts too: the reader sees it here
-        if not file.is_file() or not file.is_relative_to(ROOT / "images"):
+        if not file.is_file() or not file.is_relative_to(ROOT / "docs/images"):
             continue
         # `narrow`: cards the user asked for three across, which the column cannot show that big
         if any(p["name"] == file.stem and p.get("narrow") for p in page.pictures):

@@ -4,7 +4,7 @@
 # The app after each step, on the harness. The comparisons are menus with the same rules, on a stage.
 
 page = "docs/css/animations/core/03-easing-and-springs.md"
-images = "images/css/animations/core/03-easing-and-springs"
+images = "docs/images/css/animations/core/03-easing-and-springs"
 examples = ["css/animations/core/03-easing-and-springs"]
 
 [defaults]
@@ -12,10 +12,9 @@ app = "mymod:notes"
 sheet = "mymod:notes"
 window = [380, 80, 440, 460]
 crop = "window"
-lossy = 88
 
 [lesson]
-starter = "examples/css/animations/core/03-easing-and-springs"
+starter = "docs/examples/css/animations/core/03-easing-and-springs"
 sheet = "src/main/resources/assets/mymod/ui/styles/notes.css"
 in = { 1 = [".menu"], 2 = [".menu"], 3 = [".menu"], 4 = [".menu"], 6 = [".menu"], 7 = [".menu"], 8 = [".page"] }
 
@@ -361,7 +360,7 @@ clip = { seconds = 3, fps = 30, start = [], later = [] }
 name = "tools"
 app = "mymod:tools"
 sheet = "mymod:tools"
-css_file = "examples/css/animations/core/03-easing-and-springs/src/main/resources/assets/mymod/ui/styles/tools.css"
+css_file = "docs/examples/css/animations/core/03-easing-and-springs/src/main/resources/assets/mymod/ui/styles/tools.css"
 window = [290, 140, 620, 260]
 crop = ".table"
 scale = 2.2

@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-  <style>
-    .line { fill: none; stroke: #9775fa; stroke-width: 1.4; }
-  </style>
-  <path class="line" d="M4 7 H6.4 M11.6 7 H20 M4 17 H12.4 M17.6 17 H20"/>
-  <circle class="line" cx="9" cy="7" r="2.6"/>
-  <circle class="line" cx="15" cy="17" r="2.6"/>
-</svg>

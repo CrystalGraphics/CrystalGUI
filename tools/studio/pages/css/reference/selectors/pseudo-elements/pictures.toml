@@ -2,7 +2,7 @@
 #   python tools/studio/studio.py take css/reference/selectors/pseudo-elements
 
 page = "docs/css/reference/selectors/pseudo-elements.md"
-images = "images/css/reference/selectors/pseudo-elements"
+images = "docs/images/css/reference/selectors/pseudo-elements"
 examples = []
 
 [[picture]]
@@ -87,6 +87,7 @@ crop = ".scene"
 # content: url() on a container
 [[picture]]
 name = "url"
+webp = "it shows single pixels"
 window = [20, 20, 820, 320]
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "reward gem", children = [{ kind = "text", text = "Amulet" }] }, { class = "reward coin", children = [{ kind = "text", text = "250 gold" }] }, { class = "reward heart", children = [{ kind = "text", text = "Health" }] }] }] }
 css = """

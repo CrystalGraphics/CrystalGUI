@@ -2,7 +2,7 @@
 #   python tools/studio/studio.py take css/reference/layout/basics/flexbox
 
 page = "docs/css/reference/layout/basics/flexbox.md"
-images = "images/css/reference/layout/basics/flexbox"
+images = "docs/images/css/reference/layout/basics/flexbox"
 examples = []
 
 [defaults]

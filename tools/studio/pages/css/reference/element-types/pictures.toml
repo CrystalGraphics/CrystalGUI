@@ -4,7 +4,7 @@
 # One card for each element readers make, labelled with its Java class and its type.
 
 page = "docs/css/reference/element-types.md"
-images = "images/css/reference/element-types"
+images = "docs/images/css/reference/element-types"
 examples = []
 
 [defaults]

@@ -1,12 +1,12 @@
 # The pictures in docs/css/core/11-parts.md, in the order the page shows them.
 #   python tools/studio/studio.py take css/core/11-parts
 #
-# The page starts from the starter board (examples/css/core/starter). The game runs examples/css/core/11-parts, which has
+# The page starts from the starter board (docs/examples/css/core/starter). The game runs docs/examples/css/core/11-parts, which has
 # the page's finished files: step 4's slider row, in a window 520 tall. Steps 1 to 3 are close-ups, so the row doesn't
 # show in them.
 
 page = "docs/css/core/11-parts.md"
-images = "images/css/core/11-parts"
+images = "docs/images/css/core/11-parts"
 examples = ["css/core/11-parts"]
 scene = "default"
 
@@ -20,7 +20,7 @@ crop = "window"
 around = 24
 
 [lesson]
-starter = "examples/css/core/starter"
+starter = "docs/examples/css/core/starter"
 sheet = "src/main/resources/assets/wolfquest/ui/styles/quest.css"
 # Step 2 replaces step 1's selector, and step 5's test rule is deleted at the end of its step
 remove = { 2 = ["checkbox element"], 5 = ["slider::part(fill)"] }
@@ -146,6 +146,7 @@ panel = [
 
 [[picture]]
 name = "step-8"
+webp = "it shows single pixels"
 step = 8
 crop = ".panel .accept"
 around = 6

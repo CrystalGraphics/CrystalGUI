@@ -8,7 +8,7 @@
 # The `mymod:` pictures are in tools/studio/assets/mymod.
 
 page = "docs/css/reference/images/overlays.md"
-images = "images/css/reference/images/overlays"
+images = "docs/images/css/reference/images/overlays"
 examples = []
 
 # A card with a picture of the moon gate scene, and a word on it

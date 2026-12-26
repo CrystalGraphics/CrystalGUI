@@ -5,7 +5,7 @@
 # Materials move, so their pictures are clips.
 
 page = "docs/css/reference/text/effects.md"
-images = "images/css/reference/text/effects"
+images = "docs/images/css/reference/text/effects"
 examples = []
 
 [defaults]
@@ -738,7 +738,6 @@ clip = { seconds = 3.2, fps = 25, start = [["point", ".scene", 6, 6]], later = [
     [2.0, ["glide", ".scene", 6, 6, 0.4]],
 ] }
 on = ".title:hover"
-lossless = true
 panel = [
     { css = "stroke-width: 8px;", first = ".title { stroke: black; stroke-align: outset; transition: stroke-width 0.6s; }" },
     { css = "fill-image:\n  linear-gradient(\n  to bottom, #4fd8ff,\n  #8540ff);", first = ".title { fill-image: linear-gradient(to bottom, #fff3a0, #ff8a00); transition: fill-image 0.6s; }" },

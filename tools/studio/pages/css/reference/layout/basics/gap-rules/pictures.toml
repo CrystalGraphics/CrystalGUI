@@ -2,7 +2,7 @@
 #   python tools/studio/studio.py take css/reference/layout/basics/gap-rules
 
 page = "docs/css/reference/layout/basics/gap-rules.md"
-images = "images/css/reference/layout/basics/gap-rules"
+images = "docs/images/css/reference/layout/basics/gap-rules"
 examples = []
 
 [[picture]]

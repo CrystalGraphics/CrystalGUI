@@ -4,7 +4,7 @@
 # Each card is one svg, drawn from the markup the page shows. A label is the element, the markup or the CSS that differs.
 
 page = "docs/svg/reference/shapes.md"
-images = "images/svg/reference/shapes"
+images = "docs/images/svg/reference/shapes"
 examples = []
 
 [defaults]

@@ -4,7 +4,7 @@
 # The app after each step. The drawing as it is in each one is beside this list.
 
 page = "docs/svg/core/04-viewbox.md"
-images = "images/svg/core/04-viewbox"
+images = "docs/images/svg/core/04-viewbox"
 examples = ["svg/core/04-viewbox-finished"]
 
 [defaults]
@@ -16,7 +16,7 @@ cursor = false
 scale = 2
 
 [lesson]
-starter = "examples/svg/core/04-viewbox"
+starter = "docs/examples/svg/core/04-viewbox"
 sheet = "src/main/resources/assets/wolfquest/ui/styles/map.css"
 
 [[picture]]

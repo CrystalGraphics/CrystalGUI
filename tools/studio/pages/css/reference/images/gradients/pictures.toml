@@ -5,7 +5,7 @@
 # result. In the clips, the label is the CSS for while players point at the card.
 
 page = "docs/css/reference/images/gradients.md"
-images = "images/css/reference/images/gradients"
+images = "docs/images/css/reference/images/gradients"
 
 [defaults]
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
@@ -605,7 +605,6 @@ panel = [
 
 [[picture]]
 name = "distance-grow"
-lossless = true
 setup = ""
 columns = 2
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", text = "Burn", class = "title" }] }] }] }

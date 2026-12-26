@@ -4,7 +4,7 @@
 # The drawing after each step, on a stage with the page's classes. The finished one is the mod's own window.
 
 page = "docs/svg/core/09-reuse.md"
-images = "images/svg/core/09-reuse"
+images = "docs/images/svg/core/09-reuse"
 examples = ["svg/core/09-reuse-finished"]
 
 [defaults]
@@ -16,7 +16,7 @@ cursor = false
 scale = 2
 
 [lesson]
-starter = "examples/svg/core/09-reuse"
+starter = "docs/examples/svg/core/09-reuse"
 sheet = "src/main/resources/assets/wolfquest/ui/styles/skills.css"
 
 [[picture]]

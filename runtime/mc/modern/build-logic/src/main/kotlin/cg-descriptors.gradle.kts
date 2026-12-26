@@ -65,7 +65,7 @@ registerDescriptorTasks(cgDescriptor, "cgui", checkShipped = false)
 // No entry class runs anything: the stack starts from its CrystalGraphics lifecycle listener
 // (META-INF/crystalgraphics/listeners), on a client behind the loading screen and on a dedicated server
 // as it starts. Each loader only needs to see a mod: 1.7.10's @Mod class, the Forge and NeoForge
-// bootstrappers, and on Fabric the descriptor alone. docs/CGUI_LANGUAGE_STACK.md § 1a has the whole path.
+// bootstrappers, and on Fabric the descriptor alone. dev-docs/CGUI_LANGUAGE_STACK.md § 1a has the whole path.
 val cgLangDescriptor = ModDescriptor(
     id = "crystalgui_language",
     name = "CrystalGUI Language",

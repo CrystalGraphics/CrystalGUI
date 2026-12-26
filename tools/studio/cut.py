@@ -4,10 +4,10 @@
 
 It reads `cuts.toml` beside that page's `pictures.toml`:
 
-    images = "images/css/animations/lessons"
+    images = "docs/images/css/animations/lessons"
     width = 600
     [[cut]]
-    of = "images/css/animations/core/01-transitions/opening.webp"
+    of = "docs/images/css/animations/core/01-transitions/opening.avif"
     name = "01-transitions"
     start = 0.4        # seconds into it
     seconds = 2.5

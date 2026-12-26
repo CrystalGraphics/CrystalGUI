@@ -2,7 +2,7 @@
 #   python tools/studio/studio.py take css/reference/layout/basics/grid
 
 page = "docs/css/reference/layout/basics/grid.md"
-images = "images/css/reference/layout/basics/grid"
+images = "docs/images/css/reference/layout/basics/grid"
 examples = []
 
 [defaults]

@@ -4,7 +4,7 @@
 # The game runs the finished replay, and one mod with the replay after each of steps 1 to 3.
 
 page = "docs/css/animations/core/10-control-animations.md"
-images = "images/css/animations/core/10-control-animations"
+images = "docs/images/css/animations/core/10-control-animations"
 examples = ["css/animations/core/10-control-animations-finished", "css/animations/core/steps/replaysteps"]
 
 [defaults]
@@ -12,10 +12,9 @@ app = "mymod:replay"
 sheet = "mymod:replay"
 window = [300, 20, 588, 560]
 crop = "window"
-lossy = 88
 
 [lesson]
-starter = "examples/css/animations/core/10-control-animations"
+starter = "docs/examples/css/animations/core/10-control-animations"
 sheet = "src/main/resources/assets/mymod/ui/styles/replay.css"
 
 [[picture]]
@@ -176,7 +175,7 @@ crop = ".four"
 name = "reminder"
 app = "mymod:reminder"
 sheet = "mymod:reminder"
-css_file = "examples/css/animations/core/10-control-animations-finished/src/main/resources/assets/mymod/ui/styles/reminder.css"
+css_file = "docs/examples/css/animations/core/10-control-animations-finished/src/main/resources/assets/mymod/ui/styles/reminder.css"
 window = [380, 160, 420, 240]
 clip = { seconds = 7.0, fps = 30, start = [["click", "button @ Remind me"]], later = [[0.9, ["glide", ".note", 240, 40, 0.4]], [3.0, ["glide", ".page", 330, 20, 0.4]]] }
 crop = ".page"

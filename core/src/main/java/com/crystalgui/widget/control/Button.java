@@ -24,7 +24,7 @@ import com.crystalgui.ui.dom.UISlot;
 
 /**
  * A labelled, activatable control — the first widget on the new engine, and the shape every other
- * port follows ({@code docs/CGUI_ENGINE_PORTING.md}).
+ * port follows ({@code dev-docs/CGUI_ENGINE_PORTING.md}).
  *
  * <h3>Its parts are a SHADOW TREE, not internal children</h3>
  *

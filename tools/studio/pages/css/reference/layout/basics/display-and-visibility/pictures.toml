@@ -2,7 +2,7 @@
 #   python tools/studio/studio.py take css/reference/layout/basics/display-and-visibility
 
 page = "docs/css/reference/layout/basics/display-and-visibility.md"
-images = "images/css/reference/layout/basics/display-and-visibility"
+images = "docs/images/css/reference/layout/basics/display-and-visibility"
 examples = []
 
 [defaults]

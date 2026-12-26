@@ -2,7 +2,7 @@
 #   python tools/studio/studio.py take css/reference/selectors/parts
 
 page = "docs/css/reference/selectors/parts.md"
-images = "images/css/reference/selectors/parts"
+images = "docs/images/css/reference/selectors/parts"
 examples = []
 
 [defaults]

@@ -4,7 +4,7 @@
 # Each panel's label is its exact CSS. The page shows each [setups] rule too.
 
 page = "docs/css/reference/borders/outline-images.md"
-images = "images/css/reference/borders/outline-images"
+images = "docs/images/css/reference/borders/outline-images"
 examples = []
 
 [defaults]
@@ -240,7 +240,6 @@ css = """
 """
 columns = 2
 on = ".card:hover"
-lossless = true
 clip = { seconds = 3.2, fps = 20, start = [["point", ".scene", 8, 8]], later = [
     [0.4, ["glide", ".card", 70, 40, 0.4]],
     [2.0, ["glide", ".scene", 8, 8, 0.4]],
@@ -335,7 +334,6 @@ name = "change"
 setup = "changing"
 columns = 2
 on = ".card:hover"
-lossless = true
 clip = { seconds = 4.4, fps = 20, start = [["point", ".scene", 125, 174]], later = [
     [0.2, ["glide", ".card", 80, 78, 0.4]],
     [2.4, ["glide", ".scene", 125, 174, 0.4]],
@@ -350,7 +348,6 @@ name = "fade"
 setup = "fading"
 columns = 2
 on = ".card:hover"
-lossless = true
 clip = { seconds = 4.4, fps = 20, start = [["point", ".scene", 125, 174]], later = [
     [0.2, ["glide", ".card", 80, 78, 0.4]],
     [2.4, ["glide", ".scene", 125, 174, 0.4]],
@@ -365,7 +362,6 @@ name = "wipe"
 setup = "changing"
 columns = 1
 on = ".card:hover"
-lossless = true
 clip = { seconds = 4.4, fps = 20, start = [["point", ".scene", 125, 174]], later = [
     [0.2, ["glide", ".card", 80, 78, 0.4]],
     [2.4, ["glide", ".scene", 125, 174, 0.4]],

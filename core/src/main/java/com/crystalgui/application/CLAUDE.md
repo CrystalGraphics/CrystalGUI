@@ -1,7 +1,7 @@
 # application — the runtime every UI runs in
 
 An application is anything a player opens: a desktop window, a game screen, a HUD panel. This package is the runtime
-around it, apart from where it shows. **Using it: `docs/CGUI_BUILDING_UIS.md` §4**, built from
+around it, apart from where it shows. **Using it: `dev-docs/CGUI_BUILDING_UIS.md` §4**, built from
 `com.crystalgui.example.furnace`. This guide is where each part lives and the rules a change here must keep.
 
 | Package | Owns |

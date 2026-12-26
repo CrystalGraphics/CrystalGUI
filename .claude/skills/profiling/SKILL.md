@@ -8,7 +8,7 @@ description: Profile or measure anything in CrystalGraphics or CrystalGUI — a 
 The failure this exists to prevent: instrument, run, find the time somewhere unzoned, add a zone, run
 again, find a worker thread, run again. **Every one of those gaps is findable from the code before the
 first run.** References: `CrystalGraphics/docs/PROFILING.md` (the engine, the rule, reading a report) and
-`docs/CGUI_PROFILING.md` (CrystalGUI's channels, frame, window and scenes).
+`dev-docs/CGUI_PROFILING.md` (CrystalGUI's channels, frame, window and scenes).
 
 ## 1. The question, written down
 
@@ -29,7 +29,7 @@ Read from the host's frame loop down to every leaf the question touches, and **w
 - **one-off events** (resize, reload, a window opening) → markers;
 - work that **crosses frames** (open, search, load) → spans.
 
-For a UI frame, hang the path off the skeleton in `docs/CGUI_PROFILING.md` § *The frame* — jobs, hooks,
+For a UI frame, hang the path off the skeleton in `dev-docs/CGUI_PROFILING.md` § *The frame* — jobs, hooks,
 style, layout, after-layout, hover, paint — including each widget's own paint and hooks on the path.
 
 Don't know where the time goes at all? **Sample first**: `-Pharness.jvmArgs="-XX:StartFlightRecording=duration=60s,filename=build/x.jfr"`

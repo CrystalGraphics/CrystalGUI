@@ -2,7 +2,7 @@
 #   python tools/studio/studio.py take css/reference/motion/scroll-driven-animations
 
 page = "docs/css/reference/motion/scroll-driven-animations.md"
-images = "images/css/reference/motion/scroll-driven-animations"
+images = "docs/images/css/reference/motion/scroll-driven-animations"
 examples = []
 
 [[picture]]

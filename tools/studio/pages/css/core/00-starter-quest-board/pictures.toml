@@ -1,10 +1,10 @@
 # The pictures in docs/css/core/00-starter-quest-board.md.
 #   python tools/studio/studio.py take css/core/00-starter-quest-board
 #
-# The board is examples/css/core/starter, which has exactly the starter's files (examples/css/core/starter).
+# The board is docs/examples/css/core/starter, which has exactly the starter's files (docs/examples/css/core/starter).
 
 page = "docs/css/core/00-starter-quest-board.md"
-images = "images/css/core/00-starter-quest-board"
+images = "docs/images/css/core/00-starter-quest-board"
 examples = ["css/core/starter"]
 scene = "default"
 

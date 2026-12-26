@@ -6,7 +6,7 @@
 # result. In the clips, the label is the CSS for while players point at the card. The rest only arranges the picture.
 
 page = "docs/css/reference/borders/borders-and-corners.md"
-images = "images/css/reference/borders/borders-and-corners"
+images = "docs/images/css/reference/borders/borders-and-corners"
 examples = []
 
 # A brown card, on a dark background

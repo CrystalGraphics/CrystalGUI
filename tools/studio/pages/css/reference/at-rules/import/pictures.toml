@@ -6,7 +6,7 @@
 # for that case: an @import goes first with `first`, and a later rule with `rules`.
 
 page = "docs/css/reference/at-rules/import.md"
-images = "images/css/reference/at-rules/import"
+images = "docs/images/css/reference/at-rules/import"
 examples = []
 
 [defaults]

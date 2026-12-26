@@ -4,7 +4,7 @@
 
 ## Widgets
 
-> **Full reference: `docs/CGUI_WIDGETS.md`** — per-widget API, `::part()` names,
+> **Full reference: `dev-docs/CGUI_WIDGETS.md`** — per-widget API, `::part()` names,
 > pseudo-classes, and covering harness scene. Read it before writing a new widget.
 
 | Widget | Tag | Harness scene |
@@ -72,7 +72,7 @@
   `tab-strip`). A widget never puts a class on itself: it sets a state (`setState("collapsed", true)`, `:state(collapsed)`),
   and a class that only repeats its type isn't needed.
 - **No sizes, no timings, no colours in Java.** Widgets write structure and state; the widget's own sheet in
-  `ui/styles/` gives the rest, as `docs/CGUI_STYLESHEETS.md` says. `Switch`'s knob animation is a CSS `transition` on
+  `ui/styles/` gives the rest, as `dev-docs/CGUI_STYLESHEETS.md` says. `Switch`'s knob animation is a CSS `transition` on
   `flex-grow`, not a Java tween. **If you are typing a pixel value into a widget, it belongs in
   its sheet.**
 - **Per-frame work is a `FrameScheduler` hook OWNED by a node** (`document().scheduler()`), not a ticker a widget registers and can
@@ -83,7 +83,7 @@
   stops by disconnecting its `Connection`. A delay or a blink is `after`/`repeat`, never a countdown kept by hand.
 - **New pseudo-class = override a getter**, then call `invalidateStateMatch(state)` when its answer flips, once,
   never per update. A look the widget needs is its own state, never `forceState`, which belongs to the player.
-  `docs/CGUI_WIDGETS.md` § *Pseudo-classes come from getters*.
+  `dev-docs/CGUI_WIDGETS.md` § *Pseudo-classes come from getters*.
 
 ### `UIText` — asked, not told
 

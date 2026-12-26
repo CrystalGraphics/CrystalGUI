@@ -4,7 +4,7 @@
 # Each card is one svg, drawn from the markup the page shows, except in `elements`, whose cards are ordinary elements.
 
 page = "docs/svg/reference/clipping-and-masks.md"
-images = "images/svg/reference/clipping-and-masks"
+images = "docs/images/svg/reference/clipping-and-masks"
 examples = []
 
 [defaults]

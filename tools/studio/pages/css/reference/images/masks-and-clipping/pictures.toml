@@ -8,7 +8,7 @@
 # The `mymod:` pictures are in tools/studio/assets/mymod.
 
 page = "docs/css/reference/images/masks-and-clipping.md"
-images = "images/css/reference/images/masks-and-clipping"
+images = "docs/images/css/reference/images/masks-and-clipping"
 examples = []
 
 # A card with a picture of the moon gate scene, and a word on it
@@ -205,7 +205,6 @@ css = """
 """
 setup = "shapes"
 clip = { seconds = 3.36, fps = 14.285714285714286, start = [] }
-lossy = 85
 panel = [
     { css = "mask: material(mymod:dissolve);" },
     { css = "mask: material(mymod:rings);" },

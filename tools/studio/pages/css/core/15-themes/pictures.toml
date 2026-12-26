@@ -6,7 +6,7 @@
 # [defaults] puts the finished themes back for every shot.
 
 page = "docs/css/core/15-themes.md"
-images = "images/css/core/15-themes"
+images = "docs/images/css/core/15-themes"
 examples = ["css/core/15-themes"]
 scene = "default"
 
@@ -18,11 +18,11 @@ window = [280, 140, 800, 480]
 scale = 1.5
 crop = "window"
 around = 24
-also = { "theme/wolfquest:wolf-den" = { file = "examples/css/core/15-themes/src/main/resources/assets/wolfquest/ui/themes/wolf-den.css" }, "theme/wolfquest:winter-den" = { file = "examples/css/core/15-themes/src/main/resources/assets/wolfquest/ui/themes/winter-den.css" } }
+also = { "theme/wolfquest:wolf-den" = { file = "docs/examples/css/core/15-themes/src/main/resources/assets/wolfquest/ui/themes/wolf-den.css" }, "theme/wolfquest:winter-den" = { file = "docs/examples/css/core/15-themes/src/main/resources/assets/wolfquest/ui/themes/winter-den.css" } }
 
 
 [lesson]
-starter = "examples/css/core/starter"
+starter = "docs/examples/css/core/starter"
 sheet = "src/main/resources/assets/wolfquest/ui/styles/quest.css"
 # Step 9's second .item-name block is light-dark()'s example, which the page doesn't keep
 not_sheet = { 9 = [3] }
@@ -68,7 +68,7 @@ panel = [
 
 [[picture]]
 name = "finished"
-css_file = "examples/css/core/15-themes/src/main/resources/assets/wolfquest/ui/styles/quest.css"
+css_file = "docs/examples/css/core/15-themes/src/main/resources/assets/wolfquest/ui/styles/quest.css"
 crop = "window"
 clip = { seconds = 4.0, fps = 25, start = [["point", "#heading"]], later = [[0.4, ["glide", "switch", 0.6]], [1.2, ["click", "switch"]], [2.8, ["click", "switch"]], [3.1, ["glide", "#heading", 0.6]]] }
 
@@ -78,7 +78,7 @@ clip = { seconds = 4.0, fps = 25, start = [["point", "#heading"]], later = [[0.4
 name = "step-1"
 # The finished mod's switch row has no .top rule yet at this step, so the board is taller than its window while the
 # first panel opens. Readers don't have the switch yet, and the picture is only the title bar
-css_file = "examples/css/core/starter/src/main/resources/assets/wolfquest/ui/styles/quest.css"
+css_file = "docs/examples/css/core/starter/src/main/resources/assets/wolfquest/ui/styles/quest.css"
 also = { "theme/wolfquest:wolf-den" = { file = "tools/studio/pages/css/core/15-themes/wolf-den-1.css" } }
 crop = "desktop .window-title-bar"
 around = 0
@@ -195,7 +195,7 @@ do = [["theme", ".panel", "wolfquest:winter-den"], ["away"]]
 
 [[picture]]
 name = "step-11"
-css_file = "examples/css/core/15-themes/src/main/resources/assets/wolfquest/ui/styles/quest.css"
+css_file = "docs/examples/css/core/15-themes/src/main/resources/assets/wolfquest/ui/styles/quest.css"
 do = [["theme", ".panel", "wolfquest:winter-den"], ["away"]]
 crop = ".panel"
 around = 8
@@ -233,11 +233,11 @@ dropdown::part(menu):open {
 '''
 panel = [
     { label = "Wolf den, as it is" },
-    { label = "--motion-move: 900ms ease-in-out;", also = { "theme/wolfquest:wolf-den" = { file = "examples/css/core/15-themes/src/main/resources/assets/wolfquest/ui/themes/wolf-den.css", change = [["    --den-reward: #7be08a;\n", "    --den-reward: #7be08a;\n    --motion-move: 900ms ease-in-out;\n"]] } } },
-    { label = "--motion-move: 500ms spring(0.3);", also = { "theme/wolfquest:wolf-den" = { file = "examples/css/core/15-themes/src/main/resources/assets/wolfquest/ui/themes/wolf-den.css", change = [["    --den-reward: #7be08a;\n", "    --den-reward: #7be08a;\n    --motion-move: 500ms spring(0.3);\n"]] } } },
-    { label = "--motion-move: 900ms spring(0.7);", also = { "theme/wolfquest:wolf-den" = { file = "examples/css/core/15-themes/src/main/resources/assets/wolfquest/ui/themes/wolf-den.css", change = [["    --den-reward: #7be08a;\n", "    --den-reward: #7be08a;\n    --motion-move: 900ms spring(0.7);\n"]] } } },
-    { label = "--motion-move: 600ms steps(5);", also = { "theme/wolfquest:wolf-den" = { file = "examples/css/core/15-themes/src/main/resources/assets/wolfquest/ui/themes/wolf-den.css", change = [["    --den-reward: #7be08a;\n", "    --den-reward: #7be08a;\n    --motion-move: 600ms steps(5);\n"]] } } },
-    { label = "--motion-move: 0ms linear;\n--motion-fade: 0ms linear;", also = { "theme/wolfquest:wolf-den" = { file = "examples/css/core/15-themes/src/main/resources/assets/wolfquest/ui/themes/wolf-den.css", change = [["    --den-reward: #7be08a;\n", "    --den-reward: #7be08a;\n    --motion-move: 0ms linear;\n    --motion-fade: 0ms linear;\n"]] } } },
+    { label = "--motion-move: 900ms ease-in-out;", also = { "theme/wolfquest:wolf-den" = { file = "docs/examples/css/core/15-themes/src/main/resources/assets/wolfquest/ui/themes/wolf-den.css", change = [["    --den-reward: #7be08a;\n", "    --den-reward: #7be08a;\n    --motion-move: 900ms ease-in-out;\n"]] } } },
+    { label = "--motion-move: 500ms spring(0.3);", also = { "theme/wolfquest:wolf-den" = { file = "docs/examples/css/core/15-themes/src/main/resources/assets/wolfquest/ui/themes/wolf-den.css", change = [["    --den-reward: #7be08a;\n", "    --den-reward: #7be08a;\n    --motion-move: 500ms spring(0.3);\n"]] } } },
+    { label = "--motion-move: 900ms spring(0.7);", also = { "theme/wolfquest:wolf-den" = { file = "docs/examples/css/core/15-themes/src/main/resources/assets/wolfquest/ui/themes/wolf-den.css", change = [["    --den-reward: #7be08a;\n", "    --den-reward: #7be08a;\n    --motion-move: 900ms spring(0.7);\n"]] } } },
+    { label = "--motion-move: 600ms steps(5);", also = { "theme/wolfquest:wolf-den" = { file = "docs/examples/css/core/15-themes/src/main/resources/assets/wolfquest/ui/themes/wolf-den.css", change = [["    --den-reward: #7be08a;\n", "    --den-reward: #7be08a;\n    --motion-move: 600ms steps(5);\n"]] } } },
+    { label = "--motion-move: 0ms linear;\n--motion-fade: 0ms linear;", also = { "theme/wolfquest:wolf-den" = { file = "docs/examples/css/core/15-themes/src/main/resources/assets/wolfquest/ui/themes/wolf-den.css", change = [["    --den-reward: #7be08a;\n", "    --den-reward: #7be08a;\n    --motion-move: 0ms linear;\n    --motion-fade: 0ms linear;\n"]] } } },
 ]
 clip = { seconds = 3.2, fps = 30, start = [["point", ".pet"]], later = [[0.2, ["click", ".pet"]], [1.9, ["click", ".pet"]]] }
 
@@ -245,19 +245,19 @@ clip = { seconds = 3.2, fps = 30, start = [["point", ".pet"]], later = [[0.2, ["
 
 [[picture]]
 name = "try-it-1"
-css_file = "examples/css/core/15-themes/src/main/resources/assets/wolfquest/ui/styles/quest.css"
-also = { "theme/wolfquest:wolf-den" = { file = "examples/css/core/15-themes/src/main/resources/assets/wolfquest/ui/themes/wolf-den.css", change = [["    --den-reward: #7be08a;\n", "    --den-reward: #7be08a;\n    --success: yellowgreen;\n"]] } }
+css_file = "docs/examples/css/core/15-themes/src/main/resources/assets/wolfquest/ui/styles/quest.css"
+also = { "theme/wolfquest:wolf-den" = { file = "docs/examples/css/core/15-themes/src/main/resources/assets/wolfquest/ui/themes/wolf-den.css", change = [["    --den-reward: #7be08a;\n", "    --den-reward: #7be08a;\n    --success: yellowgreen;\n"]] } }
 do = [["click", "checkbox"], ["click", "switch"], ["away"]]
 
 [[picture]]
 name = "try-it-2"
-css_file = "examples/css/core/15-themes/src/main/resources/assets/wolfquest/ui/styles/quest.css"
+css_file = "docs/examples/css/core/15-themes/src/main/resources/assets/wolfquest/ui/styles/quest.css"
 # Spring den starts from Wolf den and sets two values; the studio can't register a new theme, so Wolf den takes them
-also = { "theme/wolfquest:wolf-den" = { file = "examples/css/core/15-themes/src/main/resources/assets/wolfquest/ui/themes/wolf-den.css", change = [["    --accent: #ffd257;", "    --accent: pink;"], ["    --den-reward: #7be08a;", "    --den-reward: palegreen;"]] } }
+also = { "theme/wolfquest:wolf-den" = { file = "docs/examples/css/core/15-themes/src/main/resources/assets/wolfquest/ui/themes/wolf-den.css", change = [["    --accent: #ffd257;", "    --accent: pink;"], ["    --den-reward: #7be08a;", "    --den-reward: palegreen;"]] } }
 
 [[picture]]
 name = "try-it-3"
-css_file = "examples/css/core/15-themes/src/main/resources/assets/wolfquest/ui/styles/quest.css"
+css_file = "docs/examples/css/core/15-themes/src/main/resources/assets/wolfquest/ui/styles/quest.css"
 change = [[".top {", ":root {\n    --accent: tomato;\n}\n\n.top {"]]
 # With the switch on: still red, in Winter den, and the title bar isn't
 do = [["click", "switch"], ["away"]]

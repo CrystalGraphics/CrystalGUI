@@ -2,7 +2,7 @@
 #   python tools/studio/studio.py take css/core/17-media-and-container-queries
 
 page = "docs/css/core/17-media-and-container-queries.md"
-images = "images/css/core/17-media-and-container-queries"
+images = "docs/images/css/core/17-media-and-container-queries"
 examples = ["css/core/17-media-and-container-queries"]
 scene = "default"
 
@@ -15,7 +15,7 @@ crop = ".pack"
 around = 0
 
 [lesson]
-starter = "examples/css/core/17-media-and-container-queries"
+starter = "docs/examples/css/core/17-media-and-container-queries"
 sheet = "src/main/resources/assets/wolfquest/ui/styles/pack.css"
 
 
@@ -97,7 +97,6 @@ name = "finished"
 step = 6
 window = [30, 20, 760, 680]
 crop = [10, 0, 800, 720]
-lossy = 85
 allows = "reaches past its window's content"
 clip = { seconds = 7.0, fps = 25, start = [["point", ".pack", 600, 60]], later = [[0.3, ["glide", ".tuck", 0.5]], [1.0, ["click", ".tuck"]], [2.4, ["click", ".tuck"]], [3.0, ["glide", "desktop resizer:state(right)", 0.5]], [3.7, ["press", "desktop resizer:state(right)"]], [3.8, ["glide", "desktop :root", 470, 300, 1.0]], [5.6, ["glide", "desktop :root", 790, 300, 0.9]], [6.7, ["release"]]] }
 
@@ -105,7 +104,7 @@ clip = { seconds = 7.0, fps = 25, start = [["point", ".pack", 600, 60]], later =
 
 [[picture]]
 name = "start"
-css_file = "examples/css/core/17-media-and-container-queries/src/main/resources/assets/wolfquest/ui/styles/pack.css"
+css_file = "docs/examples/css/core/17-media-and-container-queries/src/main/resources/assets/wolfquest/ui/styles/pack.css"
 
 # Step 1: the page stacks
 
@@ -114,7 +113,6 @@ name = "step-1"
 step = 1
 window = [30, 20, 760, 680]
 crop = [10, 0, 800, 720]
-lossy = 85
 allows = "reaches past its window's content"
 clip = { seconds = 3.8, fps = 25, start = [["point", "desktop resizer:state(right)"]], later = [[0.3, ["press", "desktop resizer:state(right)"]], [0.5, ["glide", "desktop :root", 470, 300, 1.1]], [2.3, ["glide", "desktop :root", 790, 300, 1.0]], [3.5, ["release"]]] }
 
@@ -130,7 +128,6 @@ name = "step-4-drag"
 step = 4
 window = [30, 20, 760, 680]
 crop = [10, 0, 800, 720]
-lossy = 85
 allows = "reaches past its window's content"
 clip = { seconds = 3.8, fps = 25, start = [["point", "desktop resizer:state(right)"]], later = [[0.3, ["press", "desktop resizer:state(right)"]], [0.5, ["glide", "desktop :root", 470, 300, 1.1]], [2.3, ["glide", "desktop :root", 790, 300, 1.0]], [3.5, ["release"]]] }
 
@@ -147,7 +144,6 @@ allows = "reaches past its window's content"
 name = "step-5"
 step = 5
 window = [30, 20, 760, 560]
-lossy = 85
 clip = { seconds = 4.2, fps = 25, start = [["point", ".pack", 600, 60]], later = [[0.3, ["glide", ".tuck", 0.5]], [1.0, ["click", ".tuck"]], [2.8, ["click", ".tuck"]], [3.2, ["glide", ".pack", 600, 60, 0.5]]] }
 
 # Step 7: tickets

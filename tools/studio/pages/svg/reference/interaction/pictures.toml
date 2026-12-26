@@ -2,10 +2,10 @@
 #   python tools/studio/studio.py take svg/reference/interaction
 #
 # Each clip is one svg, drawn from the markup the page shows, with the pointer that starts the change. click-land and link are
-# apps in examples/svg/reference/interaction/lands.
+# apps in docs/examples/svg/reference/interaction/lands.
 
 page = "docs/svg/reference/interaction.md"
-images = "images/svg/reference/interaction"
+images = "docs/images/svg/reference/interaction"
 examples = ["svg/reference/interaction/lands"]
 
 [defaults]
@@ -161,7 +161,7 @@ panel = [
 name = "click-land"
 app = "lands:map"
 sheet = "lands:map"
-css_file = "examples/svg/reference/interaction/lands/src/main/resources/assets/lands/ui/styles/map.css"
+css_file = "docs/examples/svg/reference/interaction/lands/src/main/resources/assets/lands/ui/styles/map.css"
 window = [400, 120, 420, 340]
 crop = "window"
 cursor = true
@@ -177,7 +177,7 @@ clip = { seconds = 4.6, fps = 30, start = [["point", "window", 40, 320]], later 
 name = "forecast"
 app = "lands:forecast"
 sheet = "lands:forecast"
-css_file = "examples/svg/reference/interaction/lands/src/main/resources/assets/lands/ui/styles/forecast.css"
+css_file = "docs/examples/svg/reference/interaction/lands/src/main/resources/assets/lands/ui/styles/forecast.css"
 window = [400, 120, 420, 340]
 crop = "window"
 cursor = true
@@ -191,7 +191,7 @@ clip = { seconds = 5.0, fps = 30, start = [["point", ".chart", 10, 100]], later 
 name = "curve"
 app = "lands:curve"
 sheet = "lands:curve"
-css_file = "examples/svg/reference/interaction/lands/src/main/resources/assets/lands/ui/styles/curve.css"
+css_file = "docs/examples/svg/reference/interaction/lands/src/main/resources/assets/lands/ui/styles/curve.css"
 window = [400, 120, 420, 340]
 crop = "window"
 cursor = true
@@ -266,7 +266,7 @@ stage = { class = "stage", children = [{ svg = """
 name = "link"
 app = "lands:sign"
 sheet = "lands:sign"
-css_file = "examples/svg/reference/interaction/lands/src/main/resources/assets/lands/ui/styles/sign.css"
+css_file = "docs/examples/svg/reference/interaction/lands/src/main/resources/assets/lands/ui/styles/sign.css"
 window = [400, 120, 420, 340]
 crop = "window"
 cursor = true

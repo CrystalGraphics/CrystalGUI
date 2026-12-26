@@ -4,7 +4,7 @@
 # The sheets of squared paper are drawings of their own, with the page's shapes on them. The app's pictures are the mod's window.
 
 page = "docs/svg/guides/01-tool-icons.md"
-images = "images/svg/guides/01-tool-icons"
+images = "docs/images/svg/guides/01-tool-icons"
 examples = ["svg/guides/01-tool-icons-finished"]
 
 [defaults]
@@ -35,7 +35,7 @@ scale = 2
 [[picture]]
 name = "start"
 rules = ".tool, .glass, .sheet { overlay: none !important; }"
-css_file = "examples/svg/guides/01-tool-icons-finished/src/main/resources/assets/wolfquest/ui/styles/notes.css"
+css_file = "docs/examples/svg/guides/01-tool-icons-finished/src/main/resources/assets/wolfquest/ui/styles/notes.css"
 
 [[picture]]
 name = "half"
@@ -129,10 +129,9 @@ window = [20, 20, 920, 360]
 [[picture]]
 name = "used"
 crop = ".app"
-css_file = "examples/svg/guides/01-tool-icons-finished/src/main/resources/assets/wolfquest/ui/styles/notes.css"
+css_file = "docs/examples/svg/guides/01-tool-icons-finished/src/main/resources/assets/wolfquest/ui/styles/notes.css"
 cursor = true
 moving = true
-lossy = 90
 clip = { seconds = 7.0, fps = 30, start = [["point", "window", 200, 440]], later = [
     [0.4, ["glide", "window", 58, 152, 0.6]], [1.2, ["click", "window", 58, 152]],
     [2.2, ["glide", "window", 350, 153, 0.7]], [3.1, ["click", "window", 350, 153]],

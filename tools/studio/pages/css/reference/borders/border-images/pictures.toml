@@ -6,7 +6,7 @@
 # picture.
 
 page = "docs/css/reference/borders/border-images.md"
-images = "images/css/reference/borders/border-images"
+images = "docs/images/css/reference/borders/border-images"
 examples = []
 
 # A brown card with a 16px border, on a dark background

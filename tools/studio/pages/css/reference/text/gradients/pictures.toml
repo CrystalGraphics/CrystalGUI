@@ -4,7 +4,7 @@
 # A panel's label is its exact CSS on the title, or a look's name. The page shows each [setups] rule too.
 
 page = "docs/css/reference/text/gradients.md"
-images = "images/css/reference/text/gradients"
+images = "docs/images/css/reference/text/gradients"
 examples = []
 
 [defaults]
@@ -237,7 +237,6 @@ name = "change"
 columns = 3
 setup = "word"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "Wolf" }] }] }] }
-lossless = true
 clip = { seconds = 2.8, fps = 20, start = [["point", ".stage", 4, 4]], later = [[0.2, ["glide", ".card", 110, 75, 0.3]], [1.7, ["glide", ".stage", 4, 4, 0.3]]] }
 panel = [
     { label = "fill-image", first = ".card .title { fill-image: linear-gradient(90deg, gold, tomato, gold); transition: fill-image 0.8s; } .stage .card:hover .title { fill-image: linear-gradient(90deg, aqua, blue, aqua); }" },

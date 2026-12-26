@@ -4,13 +4,13 @@
 # `arc-routes` has the four ways round, as in step 5.
 
 page = "docs/svg/introduction/06-round-lines.md"
-images = "images/svg/introduction/06-round-lines"
+images = "docs/images/svg/introduction/06-round-lines"
 examples = ["svg/introduction/09-animate-it"]
 
 [lesson]
-mod = "examples/svg/introduction/06-round-lines"
-after = "examples/svg/introduction/05-curves"
-answers = "examples/svg/introduction/try-it-yourself/06-round-lines"
+mod = "docs/examples/svg/introduction/06-round-lines"
+after = "docs/examples/svg/introduction/05-curves"
+answers = "docs/examples/svg/introduction/try-it-yourself/06-round-lines"
 sheet = "src/main/resources/assets/wolfquest/ui/styles/drawing.css"
 drawing = "src/main/resources/assets/wolfquest/textures/gui/potion.svg"
 steps = "tools/studio/pages/svg/introduction/06-round-lines"

@@ -2,7 +2,7 @@
 #   python tools/studio/studio.py take css/core/04-select-by-order-contents-and-attributes
 
 page = "docs/css/core/04-select-by-order-contents-and-attributes.md"
-images = "images/css/core/04-select-by-order-contents-and-attributes"
+images = "docs/images/css/core/04-select-by-order-contents-and-attributes"
 examples = ["css/core/04-select-by-order-contents-and-attributes"]
 scene = "default"
 
@@ -15,7 +15,7 @@ crop = ".scores"
 around = 0
 
 [lesson]
-starter = "examples/css/core/04-select-by-order-contents-and-attributes"
+starter = "docs/examples/css/core/04-select-by-order-contents-and-attributes"
 sheet = "src/main/resources/assets/wolfquest/ui/styles/scores.css"
 remove = { 8 = [".row[team=\"frost\"] .name", ".row[team=\"ember\"] .name"] }
 
@@ -71,14 +71,13 @@ panel = [
 [[picture]]
 name = "finished"
 step = 9
-lossy = 85
 clip = { seconds = 5.8, fps = 30, start = [["point", ".scores", 480, 470]], later = [[0.5, ["glide", ".win", 0.5]], [1.3, ["click", ".win"]], [2.2, ["click", ".win"]], [3.1, ["click", ".win"]], [4.0, ["click", ".win"]]] }
 
 # The mod as it starts
 
 [[picture]]
 name = "start"
-css_file = "examples/css/core/04-select-by-order-contents-and-attributes/src/main/resources/assets/wolfquest/ui/styles/scores.css"
+css_file = "docs/examples/css/core/04-select-by-order-contents-and-attributes/src/main/resources/assets/wolfquest/ui/styles/scores.css"
 
 # Steps 1 to 3: the order
 
@@ -114,7 +113,6 @@ step = 5
 [[picture]]
 name = "step-6"
 step = 6
-lossy = 85
 clip = { seconds = 4.0, fps = 30, start = [["point", ".scores", 490, 60]], later = [[0.3, ["glide", ".row:nth-child(1)", 0.5]], [1.2, ["glide", ".row:nth-child(6)", 1.6]], [3.2, ["glide", ".scores", 490, 480, 0.5]]] }
 
 # Steps 7 to 9: the teams, and the two special rows

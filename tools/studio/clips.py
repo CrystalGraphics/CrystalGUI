@@ -17,8 +17,8 @@ from PIL import Image, ImageSequence
 
 import compose
 
-# What a new picture is. The docs in this repository are WebP until they move to CrystalGUI-Docs, which makes this ".avif"
-ENDING = ".webp"
+# What a new picture is
+ENDING = ".avif"
 
 AVIF_QUALITY = 60
 # At 5, a clip takes twice as long as a WebP. At 8 it takes a quarter as long, for a file that's larger and a little worse:

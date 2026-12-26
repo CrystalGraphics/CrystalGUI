@@ -1,11 +1,11 @@
 # The pictures in docs/css/core/05-built-in-styles.md, in the order the page shows them.
 #   python tools/studio/studio.py take css/core/05-built-in-styles
 #
-# The page starts from the starter board (examples/css/core/starter). The game runs examples/css/core/starter, which has
+# The page starts from the starter board (docs/examples/css/core/starter). The game runs docs/examples/css/core/starter, which has
 # the page's finished files. Step 1 quotes widgets.css's rules for buttons; they aren't the reader's, so they're removed.
 
 page = "docs/css/core/05-built-in-styles.md"
-images = "images/css/core/05-built-in-styles"
+images = "docs/images/css/core/05-built-in-styles"
 examples = ["css/core/starter"]
 scene = "default"
 
@@ -19,7 +19,7 @@ crop = "window"
 around = 24
 
 [lesson]
-starter = "examples/css/core/starter"
+starter = "docs/examples/css/core/starter"
 sheet = "src/main/resources/assets/wolfquest/ui/styles/quest.css"
 remove = { 1 = ["button, dropdown", "button:hover, dropdown:hover", "button:active, dropdown:active", "button:disabled, dropdown:disabled"] }
 

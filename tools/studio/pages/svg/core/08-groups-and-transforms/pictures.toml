@@ -4,7 +4,7 @@
 # The drawing after each step, on a stage with the page's classes: the finished mod shows the real time, so no two takes of it would match.
 
 page = "docs/svg/core/08-groups-and-transforms.md"
-images = "images/svg/core/08-groups-and-transforms"
+images = "docs/images/svg/core/08-groups-and-transforms"
 examples = ["svg/core/08-groups-and-transforms-finished"]
 
 [defaults]
@@ -16,7 +16,7 @@ cursor = false
 scale = 2
 
 [lesson]
-starter = "examples/svg/core/08-groups-and-transforms"
+starter = "docs/examples/svg/core/08-groups-and-transforms"
 sheet = "src/main/resources/assets/wolfquest/ui/styles/clock.css"
 
 [[picture]]
@@ -66,7 +66,6 @@ stage = { class = "page", children = [{ svg = """
 </svg>
 """ }] }
 scale = 1.6
-lossy = 86
 clip = { seconds = 60.0, fps = 10, start = [], later = [] }
 
 [[picture]]
@@ -535,5 +534,4 @@ stage = { children = [{ svg = """
 crop = ".space"
 window = [20, 20, 640, 460]
 scale = 1.6
-lossy = 86
 clip = { seconds = 8.0, fps = 30, start = [], later = [] }

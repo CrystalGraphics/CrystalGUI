@@ -4,13 +4,13 @@
 # `order` and the maps are drawn on the same paper as the drawing board's.
 
 page = "docs/svg/introduction/03-simple-shapes.md"
-images = "images/svg/introduction/03-simple-shapes"
+images = "docs/images/svg/introduction/03-simple-shapes"
 examples = ["svg/introduction/09-animate-it"]
 
 [lesson]
-mod = "examples/svg/introduction/03-simple-shapes"
-after = "examples/svg/introduction/02-your-first-circle"
-answers = "examples/svg/introduction/try-it-yourself/03-simple-shapes"
+mod = "docs/examples/svg/introduction/03-simple-shapes"
+after = "docs/examples/svg/introduction/02-your-first-circle"
+answers = "docs/examples/svg/introduction/try-it-yourself/03-simple-shapes"
 sheet = "src/main/resources/assets/wolfquest/ui/styles/drawing.css"
 drawing = "src/main/resources/assets/wolfquest/textures/gui/potion.svg"
 steps = "tools/studio/pages/svg/introduction/03-simple-shapes"

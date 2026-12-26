@@ -5,7 +5,7 @@
 # In clips, the cursor is the engine's own picture (engine_cursor.py), except the arrow and the pointing hand.
 
 page = "docs/css/reference/values/cursors.md"
-images = "images/css/reference/values/cursors"
+images = "docs/images/css/reference/values/cursors"
 examples = []
 
 [defaults]
@@ -33,6 +33,7 @@ on = ".scene"
 # Waiting, asking and hiding
 [[picture]]
 name = "general"
+webp = "it shows single pixels"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "cell", children = [{ class = "art a0" }, { kind = "text", text = "none" }] }, { class = "cell", children = [{ class = "art a1" }, { kind = "text", text = "context-menu" }] }, { class = "cell", children = [{ class = "art a2" }, { kind = "text", text = "help" }] }, { class = "cell", children = [{ class = "art a3" }, { kind = "text", text = "progress" }] }, { class = "cell", children = [{ class = "art a4" }, { kind = "text", text = "wait" }] }] }] }
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
@@ -53,6 +54,7 @@ on = ".scene"
 # Clicking, typing and picking
 [[picture]]
 name = "select"
+webp = "it shows single pixels"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "cell", children = [{ class = "art a0" }, { kind = "text", text = "pointer" }] }, { class = "cell", children = [{ class = "art a1" }, { kind = "text", text = "text" }] }, { class = "cell", children = [{ class = "art a2" }, { kind = "text", text = "vertical-text" }] }, { class = "cell", children = [{ class = "art a3" }, { kind = "text", text = "crosshair" }] }, { class = "cell", children = [{ class = "art a4" }, { kind = "text", text = "cell" }] }] }] }
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
@@ -73,6 +75,7 @@ on = ".scene"
 # Dragging
 [[picture]]
 name = "drag"
+webp = "it shows single pixels"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "cell", children = [{ class = "art a0" }, { kind = "text", text = "grab" }] }, { class = "cell", children = [{ class = "art a1" }, { kind = "text", text = "grabbing" }] }, { class = "cell", children = [{ class = "art a2" }, { kind = "text", text = "move" }] }, { class = "cell", children = [{ class = "art a3" }, { kind = "text", text = "copy" }] }, { class = "cell", children = [{ class = "art a4" }, { kind = "text", text = "alias" }] }, { class = "cell", children = [{ class = "art a5" }, { kind = "text", text = "no-drop" }] }, { class = "cell", children = [{ class = "art a6" }, { kind = "text", text = "not-allowed" }] }] }] }
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
@@ -95,6 +98,7 @@ on = ".scene"
 # Resizing: keywords with one shape share a cell
 [[picture]]
 name = "resize"
+webp = "it shows single pixels"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "cell", children = [{ class = "art a0" }, { kind = "text", text = "ew-resize" }] }, { class = "cell", children = [{ class = "art a1" }, { kind = "text", text = "ns-resize" }] }, { class = "cell", children = [{ class = "art a2" }, { kind = "text", text = "nwse-resize" }] }, { class = "cell", children = [{ class = "art a3" }, { kind = "text", text = "nesw-resize" }] }, { class = "cell", children = [{ class = "art a4" }, { kind = "text", text = "col-resize" }] }, { class = "cell", children = [{ class = "art a5" }, { kind = "text", text = "row-resize" }] }, { class = "cell", children = [{ class = "art a6" }, { kind = "text", text = "all-scroll" }] }] }] }
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
@@ -117,6 +121,7 @@ on = ".scene"
 # Zooming, and CrystalGUI's own three
 [[picture]]
 name = "extra"
+webp = "it shows single pixels"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "cell", children = [{ class = "art a0" }, { kind = "text", text = "zoom-in" }] }, { class = "cell", children = [{ class = "art a1" }, { kind = "text", text = "zoom-out" }] }, { class = "cell", children = [{ class = "art a2" }, { kind = "text", text = "slide-arrow" }] }, { class = "cell", children = [{ class = "art a3" }, { kind = "text", text = "skew" }] }, { class = "cell", children = [{ class = "art a4" }, { kind = "text", text = "pivot" }] }] }] }
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
@@ -137,6 +142,7 @@ on = ".scene"
 # paw.png, 32 by 32, and the click point at 14 4
 [[picture]]
 name = "hotspot"
+webp = "it shows single pixels"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "file", children = [{ class = "art" }, { class = "point" }] }, { class = "notes", children = [{ kind = "text", text = "paw.png, 32 \u00d7 32", class = "dim" }, { kind = "text", text = "click point: 14 4", class = "red" }] }] }] }
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }

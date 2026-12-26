@@ -4,7 +4,7 @@
 # The hub's one picture: a potion that goes through four of the lessons. The last panel moves.
 
 page = "docs/svg/core/README.md"
-images = "images/svg/core/README"
+images = "docs/images/svg/core/README"
 examples = []
 
 [defaults]
@@ -17,7 +17,6 @@ allows = "reaches past its window's content"
 app = ""
 moving = true
 scale = 2
-lossy = 88
 clip = { seconds = 4, fps = 30, start = [], later = [] }
 css = ".all { width: 880px; height: 262px; flex-direction: row; gap: 8px; padding: 8px; background: #10131c; } .c { width: 210px; height: 246px; align-items: center; justify-content: center; gap: 8px; border-radius: 12px; background: #1b2030; } .p { width: 200px; height: 200px; } .c text { font-size: 13px; color: #cfd8ec; }"
 stage = { class = "all", children = [{ class = "c", children = [{ svg = """

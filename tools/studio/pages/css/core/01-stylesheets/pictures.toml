@@ -2,7 +2,7 @@
 #   python tools/studio/studio.py take css/core/01-stylesheets
 
 page = "docs/css/core/01-stylesheets.md"
-images = "images/css/core/01-stylesheets"
+images = "docs/images/css/core/01-stylesheets"
 examples = ["css/core/01-stylesheets"]
 scene = "default"
 
@@ -16,7 +16,7 @@ crop = "window"
 around = 24
 
 [lesson]
-starter = "examples/css/core/starter"
+starter = "docs/examples/css/core/starter"
 sheet = "src/main/resources/assets/wolfquest/ui/styles/quest.css"
 not_sheet = { 2 = [0], 4 = [0] }
 remove = { 2 = [".accept", ".accept:hover", ".accept:active", ".accept:focus-visible"] }
@@ -73,14 +73,13 @@ step = 5
 scale = 2
 crop = "#quests"
 around = 12
-lossy = 85
 clip = { seconds = 2.8, fps = 30, start = [["point", ".panel:last-child .details"]], later = [[0.3, ["glide", ".panel:last-child .accept", 0.5]], [1.1, ["press", ".panel:last-child .accept"]], [1.8, ["glide", ".panel:last-child .details", 0.4]], [2.3, ["release"]]] }
 
 # Step 1: live reload, before and after the heading's colour is changed and saved
 
 [[picture]]
 name = "live-reload"
-css_file = "examples/css/core/starter/src/main/resources/assets/wolfquest/ui/styles/quest.css"
+css_file = "docs/examples/css/core/starter/src/main/resources/assets/wolfquest/ui/styles/quest.css"
 on = "#heading"
 panel = [{ css = "color: #ffd257;" }, { css = "color: lightgreen;" }]
 columns = 2
@@ -105,7 +104,6 @@ step = 4
 scale = 2
 crop = ".panel"
 around = 12
-lossy = 85
 clip = { seconds = 2.8, fps = 30, start = [["point", ".panel .details"]], later = [[0.3, ["glide", ".panel .accept", 0.5]], [1.1, ["press", ".panel .accept"]], [1.8, ["glide", ".panel .details", 0.4]], [2.3, ["release"]]] }
 
 # Step 5: wider pills, from quest.css

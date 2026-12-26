@@ -4,7 +4,7 @@
 # The window after each step, on a stage with the page's classes. The finished one is the mod's own window.
 
 page = "docs/svg/core/17-text.md"
-images = "images/svg/core/17-text"
+images = "docs/images/svg/core/17-text"
 examples = ["svg/core/17-text-finished"]
 
 [defaults]
@@ -16,7 +16,7 @@ cursor = false
 scale = 2
 
 [lesson]
-starter = "examples/svg/core/17-text"
+starter = "docs/examples/svg/core/17-text"
 sheet = "src/main/resources/assets/wolfquest/ui/styles/badges.css"
 
 [[picture]]
@@ -24,7 +24,6 @@ name = "finished"
 step = 7
 cursor = true
 scale = 1.6
-lossy = 88
 clip = { seconds = 7.0, fps = 30, start = [["point", "window", 560, 420]], later = [[0.6, ["glide", ".people button:nth-child(2)", 0.6]], [1.4, ["click", ".people button:nth-child(2)"]], [2.8, ["glide", ".people button:nth-child(3)", 0.4]], [3.4, ["click", ".people button:nth-child(3)"]], [5.2, ["glide", ".people button:nth-child(1)", 0.5]], [5.9, ["click", ".people button:nth-child(1)"]], [6.3, ["glide", "window", 560, 420, 0.6]]] }
 
 [[picture]]
@@ -385,5 +384,4 @@ stage = { class = "page", children = [{ svg = """
 crop = ".badge"
 moving = true
 scale = 1.6
-lossy = 88
 clip = { seconds = 8.0, fps = 20, start = [], later = [] }

@@ -2,7 +2,7 @@
 #   python tools/studio/studio.py take css/core/19-fonts
 
 page = "docs/css/core/19-fonts.md"
-images = "images/css/core/19-fonts"
+images = "docs/images/css/core/19-fonts"
 examples = ["css/core/19-fonts"]
 scene = "default"
 
@@ -16,7 +16,7 @@ around = 0
 
 [lesson]
 fetched = ["src/main/resources/assets/wolfquest/ui/fonts/medieval.ttf", "src/main/resources/assets/wolfquest/ui/fonts/OFL.txt"]
-starter = "examples/css/core/19-fonts"
+starter = "docs/examples/css/core/19-fonts"
 sheet = "src/main/resources/assets/wolfquest/ui/styles/signs.css"
 
 
@@ -76,7 +76,7 @@ step = 7
 
 [[picture]]
 name = "start"
-css_file = "examples/css/core/19-fonts/src/main/resources/assets/wolfquest/ui/styles/signs.css"
+css_file = "docs/examples/css/core/19-fonts/src/main/resources/assets/wolfquest/ui/styles/signs.css"
 
 # Steps 1 to 5: each sign as it's finished
 

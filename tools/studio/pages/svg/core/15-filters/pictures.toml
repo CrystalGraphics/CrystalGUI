@@ -4,7 +4,7 @@
 # The window after each step, on a stage with the page's classes. The finished one is the mod's own window.
 
 page = "docs/svg/core/15-filters.md"
-images = "images/svg/core/15-filters"
+images = "docs/images/svg/core/15-filters"
 examples = ["svg/core/15-filters-finished"]
 
 [defaults]
@@ -16,7 +16,7 @@ cursor = false
 scale = 2
 
 [lesson]
-starter = "examples/svg/core/15-filters"
+starter = "docs/examples/svg/core/15-filters"
 sheet = "src/main/resources/assets/wolfquest/ui/styles/call.css"
 
 [[picture]]
@@ -24,7 +24,6 @@ name = "finished"
 step = 8
 moving = true
 scale = 1.6
-lossy = 88
 clip = { seconds = 3.0, fps = 30, start = [], later = [] }
 
 [[picture]]

@@ -6,7 +6,7 @@
 # three symbols run out. Each card's style is swapped in for STYLE.
 
 page = "docs/css/reference/at-rules/counter-styles.md"
-images = "images/css/reference/at-rules/counter-styles"
+images = "docs/images/css/reference/at-rules/counter-styles"
 examples = []
 
 [defaults]

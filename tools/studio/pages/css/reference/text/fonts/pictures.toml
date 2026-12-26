@@ -5,7 +5,7 @@
 # at scale 4, so the big letters stay sharp, and the clips at 2. The cards are as big on the page as text/effects'.
 
 page = "docs/css/reference/text/fonts.md"
-images = "images/css/reference/text/fonts"
+images = "docs/images/css/reference/text/fonts"
 examples = []
 
 [defaults]

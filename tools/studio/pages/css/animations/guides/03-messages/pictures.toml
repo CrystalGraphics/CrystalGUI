@@ -2,16 +2,15 @@
 #   python tools/studio/studio.py take css/animations/guides/03-messages
 
 page = "docs/css/animations/guides/03-messages.md"
-images = "images/css/animations/guides/03-messages"
+images = "docs/images/css/animations/guides/03-messages"
 examples = ["css/animations/guides/03-messages-finished"]
 
 [defaults]
 app = "mymod:nightshift"
 sheet = "mymod:nightshift"
-css_file = "examples/css/animations/guides/03-messages-finished/src/main/resources/assets/mymod/ui/styles/nightshift.css"
+css_file = "docs/examples/css/animations/guides/03-messages-finished/src/main/resources/assets/mymod/ui/styles/nightshift.css"
 window = [20, 20, 600, 500]
 crop = "window"
-lossy = 88
 
 [[picture]]
 name = "opening"

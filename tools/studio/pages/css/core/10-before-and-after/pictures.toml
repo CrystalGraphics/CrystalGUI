@@ -2,7 +2,7 @@
 #   python tools/studio/studio.py take css/core/10-before-and-after
 
 page = "docs/css/core/10-before-and-after.md"
-images = "images/css/core/10-before-and-after"
+images = "docs/images/css/core/10-before-and-after"
 examples = ["css/core/10-before-and-after"]
 scene = "default"
 
@@ -15,7 +15,7 @@ crop = ".shop"
 around = 0
 
 [lesson]
-starter = "examples/css/core/10-before-and-after"
+starter = "docs/examples/css/core/10-before-and-after"
 sheet = "src/main/resources/assets/wolfquest/ui/styles/shop.css"
 remove = { 5 = [".line:first-child"] }
 
@@ -77,7 +77,7 @@ step = 7
 
 [[picture]]
 name = "start"
-css_file = "examples/css/core/10-before-and-after/src/main/resources/assets/wolfquest/ui/styles/shop.css"
+css_file = "docs/examples/css/core/10-before-and-after/src/main/resources/assets/wolfquest/ui/styles/shop.css"
 
 # Steps 1 to 4: the cards
 
@@ -130,7 +130,6 @@ name = "step-7"
 step = 7
 crop = ".items"
 around = 26
-lossy = 85
 clip = { seconds = 2.6, fps = 30, start = [["point", ".shop", 350, 400]], later = [[0.3, ["glide", ".item:nth-child(2) .buy", 0.6]], [1.1, ["click", ".item:nth-child(2) .buy"]]] }
 
 # Try it yourself: the bestseller

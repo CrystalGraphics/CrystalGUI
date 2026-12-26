@@ -4,12 +4,12 @@
 # `play` is step 3's table, on the drawing board's paper.
 
 page = "docs/svg/introduction/02-your-first-circle.md"
-images = "images/svg/introduction/02-your-first-circle"
+images = "docs/images/svg/introduction/02-your-first-circle"
 examples = ["svg/introduction/09-animate-it"]
 
 [lesson]
-mod = "examples/svg/introduction/02-your-first-circle"
-answers = "examples/svg/introduction/try-it-yourself/02-your-first-circle"
+mod = "docs/examples/svg/introduction/02-your-first-circle"
+answers = "docs/examples/svg/introduction/try-it-yourself/02-your-first-circle"
 sheet = "src/main/resources/assets/wolfquest/ui/styles/drawing.css"
 drawing = "src/main/resources/assets/wolfquest/textures/gui/potion.svg"
 steps = "tools/studio/pages/svg/introduction/02-your-first-circle"

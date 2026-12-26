@@ -324,9 +324,9 @@ class Lesson:
 class SeriesLesson(Lesson):
     """A lesson in a series. Its whole mod is in the repository, and its steps start from the last lesson's mod.
 
-        mod = "examples/css/introduction/04-choose-colours-and-sizes"
-        after = "examples/css/introduction/03-write-your-first-rules"     # the first lesson has none
-        answers = "examples/css/introduction/try-it-yourself/04-choose-colours-and-sizes"     # if its answer has CSS
+        mod = "docs/examples/css/introduction/04-choose-colours-and-sizes"
+        after = "docs/examples/css/introduction/03-write-your-first-rules"     # the first lesson has none
+        answers = "docs/examples/css/introduction/try-it-yourself/04-choose-colours-and-sizes"     # if its answer has CSS
         sheet = "src/main/resources/assets/wolfquest/ui/styles/quest.css"
 
     Its steps have to add up to its mod's stylesheet, exactly. Its answers' stylesheets have to be exactly what the page's
@@ -398,9 +398,9 @@ class DrawingLesson(Lesson):
     """A lesson whose steps change an .svg file, which a stylesheet shows: `step` and `answer` are that stylesheet, with
     the drawing as it is then written into it.
 
-        mod = "examples/svg/introduction/03-simple-shapes"
-        after = "examples/svg/introduction/02-your-first-circle"
-        answers = "examples/svg/introduction/try-it-yourself/03-simple-shapes"
+        mod = "docs/examples/svg/introduction/03-simple-shapes"
+        after = "docs/examples/svg/introduction/02-your-first-circle"
+        answers = "docs/examples/svg/introduction/try-it-yourself/03-simple-shapes"
         sheet = "src/main/resources/assets/wolfquest/ui/styles/drawing.css"
         drawing = "src/main/resources/assets/wolfquest/textures/gui/potion.svg"
         steps = "tools/studio/pages/svg/introduction/03-simple-shapes"     # step-1.svg is the drawing after step 1
@@ -470,7 +470,7 @@ class EpisodeLesson(Lesson):
     """A lesson in an encyclopedia series. Each one starts from the series' starter mod, copied fresh, and its finished
     files are on its page.
 
-        starter = "examples/css/core/starter"
+        starter = "docs/examples/css/core/starter"
         sheet = "src/main/resources/assets/wolfquest/ui/styles/quest.css"
 
     Its steps start from the starter's stylesheet, and have to add up to the finished one on the page. The example the game

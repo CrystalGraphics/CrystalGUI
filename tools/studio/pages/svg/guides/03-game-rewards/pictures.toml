@@ -4,7 +4,7 @@
 # The sheets of squared paper are drawings of their own, with the page's shapes on them. The app's pictures are the mod's window.
 
 page = "docs/svg/guides/03-game-rewards.md"
-images = "images/svg/guides/03-game-rewards"
+images = "docs/images/svg/guides/03-game-rewards"
 examples = ["svg/guides/03-game-rewards-finished"]
 
 [defaults]
@@ -194,11 +194,10 @@ scale = 2
 
 [[picture]]
 name = "used"
-css_file = "examples/svg/guides/03-game-rewards-finished/src/main/resources/assets/wolfquest/ui/styles/rewards.css"
+css_file = "docs/examples/svg/guides/03-game-rewards-finished/src/main/resources/assets/wolfquest/ui/styles/rewards.css"
 cursor = true
 moving = true
 scale = 1.6
-lossy = 90
 clip = { seconds = 5.6, fps = 30, start = [["point", "window", 620, 372]], later = [
     [0.4, ["glide", "window", 470, 366, 0.5]], [1.1, ["click", "window", 470, 366]],
     [2.3, ["click", "window", 470, 366]], [3.5, ["click", "window", 470, 366]],

@@ -4,7 +4,7 @@
 # The sheets of squared paper are drawings of their own, with the page's shapes on them. The app's pictures are the mod's window.
 
 page = "docs/svg/guides/05-animated-icons.md"
-images = "images/svg/guides/05-animated-icons"
+images = "docs/images/svg/guides/05-animated-icons"
 examples = ["svg/guides/05-animated-icons-finished"]
 
 [defaults]
@@ -31,7 +31,6 @@ crop = ".board"
 window = [20, 20, 714, 342]
 scale = 2
 moving = true
-lossy = 90
 clip = { seconds = 3.2, fps = 30, start = [["svgtime", ".board", 0]] }
 
 [[picture]]
@@ -74,7 +73,6 @@ crop = ".board"
 window = [20, 20, 714, 342]
 scale = 2
 moving = true
-lossy = 90
 clip = { seconds = 3.6, fps = 30, start = [["svgtime", ".board", 0]] }
 
 [[picture]]
@@ -104,7 +102,6 @@ crop = ".board"
 window = [20, 20, 714, 342]
 scale = 2
 moving = true
-lossy = 90
 clip = { seconds = 3.4, fps = 30, start = [["svgtime", ".board", 0]] }
 
 [[picture]]
@@ -126,7 +123,6 @@ crop = ".board"
 window = [20, 20, 320, 360]
 scale = 2
 moving = true
-lossy = 90
 clip = { seconds = 3.0, fps = 30, start = [["svgtime", ".board", 0]] }
 
 [[picture]]
@@ -196,7 +192,6 @@ crop = ".board"
 window = [20, 20, 330, 440]
 scale = 3
 moving = true
-lossy = 90
 clip = { seconds = 4.7, fps = 30, start = [["svgtime", ".board", 0]] }
 
 [[picture]]
@@ -209,7 +204,6 @@ crop = ".board"
 window = [20, 20, 918, 726]
 scale = 2
 moving = true
-lossy = 90
 clip = { seconds = 2.4, fps = 30, start = [["svgtime", ".board", 0]] }
 
 [[picture]]
@@ -235,15 +229,13 @@ crop = ".board"
 window = [20, 20, 494, 342]
 scale = 2
 moving = true
-lossy = 90
 clip = { seconds = 3.2, fps = 30, start = [["svgtime", ".board", 0]] }
 
 [[picture]]
 name = "used"
-css_file = "examples/svg/guides/05-animated-icons-finished/src/main/resources/assets/wolfquest/ui/styles/radio.css"
+css_file = "docs/examples/svg/guides/05-animated-icons-finished/src/main/resources/assets/wolfquest/ui/styles/radio.css"
 cursor = true
 moving = true
-lossy = 90
 clip = { seconds = 10.0, fps = 30, start = [["point", "window", 260, 420]], later = [
     [0.8, ["glide", "window", 190, 207, 0.6]], [1.6, ["click", "window", 190, 207]],
     [2.4, ["glide", "window", 425, 227, 0.6]], [3.2, ["click", "window", 425, 227]], [3.3, ["glide", "window", 400, 262, 0.25]],

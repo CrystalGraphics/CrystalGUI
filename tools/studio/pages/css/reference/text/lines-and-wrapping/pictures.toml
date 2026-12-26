@@ -6,7 +6,7 @@
 # at scale 4, and the cards are as big on the page as text/effects'.
 
 page = "docs/css/reference/text/lines-and-wrapping.md"
-images = "images/css/reference/text/lines-and-wrapping"
+images = "docs/images/css/reference/text/lines-and-wrapping"
 examples = []
 
 [defaults]

@@ -4,7 +4,7 @@
 # The clip at the top is the last lesson's `finished`.
 
 page = "docs/svg/introduction/01-introduction-to-svg.md"
-images = "images/svg/introduction/01-introduction-to-svg"
+images = "docs/images/svg/introduction/01-introduction-to-svg"
 examples = []
 
 [defaults]
@@ -13,6 +13,7 @@ cursor = false
 
 [[picture]]
 name = "png-or-svg"
+webp = "it shows single pixels"
 window = [20, 20, 640, 400]
 crop = ".pair"
 scale = 3

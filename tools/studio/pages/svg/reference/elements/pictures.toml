@@ -4,7 +4,7 @@
 # valley.svg is in tools/studio/assets/mymod/textures/gui.
 
 page = "docs/svg/reference/elements.md"
-images = "images/svg/reference/elements"
+images = "docs/images/svg/reference/elements"
 examples = []
 
 [defaults]
@@ -419,6 +419,7 @@ panel = [
 
 [[picture]]
 name = "image"
+webp = "it shows single pixels"
 wrap = true
 columns = 2
 scale = 2

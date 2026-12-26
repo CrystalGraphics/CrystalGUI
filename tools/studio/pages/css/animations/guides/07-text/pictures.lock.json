@@ -1,39 +1,39 @@
 {
  "box": {
-  "inputs": "9c2a5c346d4bf120",
-  "file": "787c0ced28eb8e94"
+  "inputs": "5feb7532db186225",
+  "file": "e03f6025192e6f4b"
  },
  "day": {
-  "inputs": "3ee119df221671c0",
-  "file": "8f8d935bf8ea9a7d"
+  "inputs": "b0a3ac9bc64427c0",
+  "file": "ec52726dd728a68e"
  },
  "moods": {
-  "inputs": "efea8858433f3377",
-  "file": "52d4ab390ca2d3b8"
+  "inputs": "aaa4c4f3d86baee2",
+  "file": "931add3cd20ae00b"
  },
  "more": {
-  "inputs": "5690b1cc00b7ff96",
-  "file": "c4a5c2678ec06777"
+  "inputs": "a6678a91a9b17bef",
+  "file": "1b2851cc75252edd"
  },
  "opening": {
-  "inputs": "84b69d3b77367903",
-  "file": "58bf423c7843f299",
+  "inputs": "9de2d08a45f0dfad",
+  "file": "1ae7b3e083640949",
   "cursor": "40b74ba2c589d5ac"
  },
  "pieces": {
-  "inputs": "3f5895d0259b6357",
-  "file": "df5078456d01399e"
+  "inputs": "9eaa971ebf14269a",
+  "file": "3eb77284a03c7ff0"
  },
  "rise": {
-  "inputs": "e0cd26f9c4b2d362",
-  "file": "7e75bd0e5b145ff1"
+  "inputs": "2f98023e19b9960b",
+  "file": "a8f777293aa7bf67"
  },
  "strip": {
-  "inputs": "1ee5d0aff04488dd",
-  "file": "3657d49cf8a5e4e5"
+  "inputs": "632782375dfe537b",
+  "file": "417e9ac35f494121"
  },
  "typing": {
-  "inputs": "81d2c6e17026d0de",
-  "file": "b16ef2b8a9b7b161"
+  "inputs": "084bef35ff31be27",
+  "file": "7b6ac3d636e3c616"
  }
 }

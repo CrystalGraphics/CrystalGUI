@@ -13,7 +13,7 @@ import com.crystalgraphics.serialization.CgCodecs;
  *
  * <p>Each is a codec ({@link StateType#of}); a widget with a value of its own declares a state type over that value's
  * codec. Widget state has to survive a content hash, so every encoding here is pinned: see
- * {@code docs/CGUI_SERVER_AND_SERIALIZATION.md} on why a description must be byte-identical for the same tree.</p>
+ * {@code dev-docs/CGUI_SERVER_AND_SERIALIZATION.md} on why a description must be byte-identical for the same tree.</p>
  */
 public final class StateTypes {
 

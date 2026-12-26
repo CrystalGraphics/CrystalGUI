@@ -5,7 +5,7 @@
 # the page's own for that section.
 
 page = "docs/css/reference/at-rules/functions-and-mixins.md"
-images = "images/css/reference/at-rules/functions-and-mixins"
+images = "docs/images/css/reference/at-rules/functions-and-mixins"
 examples = []
 
 [defaults]
