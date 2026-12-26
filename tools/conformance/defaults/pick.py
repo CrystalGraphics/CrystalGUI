@@ -6,7 +6,8 @@
     python tools/conformance/defaults/pick.py <record> --app wolfquest --most 30        # a mod, or one app: wolfquest:quest
 
 A shot is printed by id, a line each; give the file to a take as STUDIO_SHOTS. A varied pick covers the most element
-types, stylesheets and computed values it can, with stages counting first since they cost next to nothing.
+types, stylesheets and computed values it can, with stages counting first since they cost next to nothing. It
+leaves out long clips.
 """
 import argparse
 import gzip
@@ -33,12 +34,18 @@ def shot(file):
             covers.update((element, value) for value in cells[6:] if "=" in value)
     covers.update(("type", each) for each in uses["types"])
     covers.update(("sheet", each) for each in uses["sheets"])
-    return covers, uses, text.startswith("stage\t")
+    return covers, uses, text.startswith("stage\t"), text.count("# frame ")
+
+
+LONG = 3
+"""Dumps in a clip past which a varied pick leaves it out: a clip writes one every eighth frame."""
 
 
 def varied(shots, count):
     """Greedy cover: each pick adds the most that nothing picked so far has, a windowed shot at a tenth of a stage's."""
-    picked, seen, left = [], set(), dict(shots)
+    picked, seen = [], set()
+    # A long clip is stepped frame by frame, and one of them takes longer than the rest of the pick
+    left = {name: each for name, each in shots.items() if each[3] <= LONG}
     while left and len(picked) < count:
         best = max(left, key=lambda name: (len(left[name][0] - seen) * (10 if left[name][2] else 1), name))
         seen |= left.pop(best)[0]
