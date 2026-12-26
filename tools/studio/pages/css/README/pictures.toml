@@ -1,0 +1,113 @@
+# The pictures in docs/css/README.md. The rest of the page's pictures belong to the pages they open.
+#   python tools/studio/studio.py take css/README
+#
+# One card for a place to stay, made of the same five elements every time. Only the stylesheet changes.
+
+page = "docs/css/README.md"
+images = "images/css/README"
+examples = []
+
+[[picture]]
+name = "looks"
+columns = 3
+scale = 3
+window = [20, 20, 640, 400]
+crop = ".frame"
+around = 0
+cursor = false
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.frame { width: 280px; height: 230px; align-items: center; justify-content: center; background: #22262d; }
+"""
+stage = { class = "stage", children = [{ class = "frame", children = [{ class = "stay", children = [
+    { class = "photo" },
+    { kind = "text", class = "name", text = "Miller's Cottage" },
+    { kind = "text", class = "where", text = "Cherry Grove" },
+    { kind = "text", class = "price", text = "£84 a night" },
+    { kind = "button", class = "book", text = "Book" },
+] }] }] }
+panel = [
+    { label = "no CSS yet" },
+    { label = "a travel app", rules = """
+.frame { background: #dfe8f2; }
+.stay {
+    display: grid; grid-template: "photo photo" 112px "name price" auto "where book" auto / 1fr auto;
+    width: 236px; padding-bottom: 12px;
+    overflow: hidden; border-radius: 16px; background: white;
+    box-shadow: 0 10px 24px #1b2a4430;
+}
+.photo { grid-area: photo; margin-bottom: 10px; background: url(studio:textures/cottage.png) center / cover; }
+.name { grid-area: name; margin-left: 14px; color: #14213d; font-size: 17px; font-weight: bold; }
+.where { grid-area: where; align-self: center; margin-left: 14px; color: #64748b; font-size: 13px; }
+.price { grid-area: price; place-self: center end; margin-right: 14px; white-space: nowrap; color: #14213d; font-size: 13px; }
+.book { grid-area: book; justify-self: end; margin: 6px 14px 0 0; padding: 5px 16px; border: none; border-radius: 99px; background: #1668e3; }
+.book::part(label) { color: white; font-size: 13px; font-weight: bold; }
+""" },
+    { label = "a magazine", rules = """
+.stay {
+    position: relative; align-items: center; justify-content: end;
+    width: 100%; height: 100%; padding-bottom: 14px;
+}
+.photo {
+    position: absolute; inset: 0;
+    background: linear-gradient(to bottom, #0000 25%, #0b1220f0 88%), url(studio:textures/cottage.png) center / cover;
+}
+.stay text { z-index: 1; color: white; font-family: "Georgia", serif; }
+.name { width: 200px; font-size: 34px; line-height: 1; text-align: center; }
+.where { order: -1; font-size: 14px; font-style: italic; }
+.price { margin-top: 8px; font-size: 13px; }
+.book { z-index: 1; padding: 0; border: none; background: none; }
+.book::part(label) { color: white; font-family: "Georgia", serif; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
+""" },
+    { label = "a game", rules = """
+.stay {
+    position: relative; justify-content: end; align-items: start; gap: 2px;
+    width: 100%; height: 100%; padding: 16px;
+    background: #0d1014;
+}
+.photo {
+    position: absolute; inset: 0 0 0 92px;
+    background: url(studio:textures/cottage.png) 60% center / cover;
+    clip-path: polygon(34% 0, 100% 0, 100% 100%, 0 100%);
+}
+.stay text { z-index: 1; }
+.name { width: 170px; color: white; font-size: 31px; font-weight: bold; line-height: 0.95; letter-spacing: -0.5px; text-transform: uppercase; }
+.where { order: -1; color: #ff9ccf; font-size: 13px; font-weight: bold; }
+.price { margin: 4px 0 8px; color: #c5ccd6; font-size: 13px; }
+.book { z-index: 1; padding: 6px 26px; border: none; border-radius: 0; background: white; }
+.book::part(label) { color: #0d1014; font-size: 14px; font-weight: bold; }
+""" },
+    { label = "a work tool", rules = """
+.frame { background: #1e1f22; }
+.stay {
+    display: grid; grid-template-columns: 62px 1fr; gap: 1px;
+    width: 244px; border: 1px solid #43454a; background: #43454a;
+}
+.stay > * { background-color: #2b2d30; }
+.photo { grid-column: 1 / -1; height: 74px; background: url(studio:textures/cottage.png) center 40% / cover; }
+.stay > text { grid-column: 1 / -1; padding: 5px 8px; color: #dfe1e5; font-family: monospace; font-size: 12px; }
+.stay::before { content: "Selected place"; grid-column: 1 / -1; padding: 5px 8px; background: #2b2d30; color: #868a91; font-size: 12px; }
+.book { grid-column: 1 / -1; padding: 4px; border: none; border-radius: 0; background-color: #3574f0; }
+.book::part(label) { color: white; font-size: 12px; }
+""" },
+    { label = "a poster", rules = """
+.frame { background: #f4efe2; }
+.stay {
+    position: relative; align-items: start; justify-content: end;
+    width: 236px; height: 192px; padding: 10px 12px;
+    border: 4px solid #111111; background: #ffcf24;
+    box-shadow: 8px 8px 0 #111111;
+}
+.photo {
+    position: absolute; inset: 0;
+    background: url(studio:textures/cottage.png) center / cover;
+    filter: grayscale(1) contrast(1.6); mix-blend-mode: multiply; opacity: 0.55;
+}
+.stay text { z-index: 1; color: #111111; }
+.name { font-size: 40px; font-weight: bold; line-height: 0.88; letter-spacing: -1.5px; }
+.where { margin-top: 6px; font-size: 14px; font-weight: bold; }
+.price { font-size: 14px; }
+.book { position: absolute; right: 10px; bottom: 10px; z-index: 2; padding: 6px 14px; border: none; border-radius: 0; background: #111111; }
+.book::part(label) { color: #ffcf24; font-size: 14px; font-weight: bold; }
+""" },
+]

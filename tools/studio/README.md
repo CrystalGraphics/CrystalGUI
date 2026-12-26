@@ -18,6 +18,7 @@ pages/css/styling/frosted-glass/
 
 | Page | Its folder |
 |---|---|
+| CSS, the home page | [`pages/css/README/`](pages/css/README/) |
 | Introduction to CSS, the first of nine pages | [`pages/css/introduction/01-introduction-to-css/`](pages/css/introduction/01-introduction-to-css/) |
 | Put the quest panel on the screen | [`pages/css/introduction/02-put-the-quest-panel-on-the-screen/`](pages/css/introduction/02-put-the-quest-panel-on-the-screen/) |
 | Write your first rules | [`pages/css/introduction/03-write-your-first-rules/`](pages/css/introduction/03-write-your-first-rules/) |
