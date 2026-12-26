@@ -16,8 +16,6 @@ css/css-flexbox/abspos/position-absolute-containing-block-001.html
   every element is where Chrome puts it
 css/css-flexbox/abspos/position-absolute-containing-block-002.html
   every element is where Chrome puts it
-css/css-flexbox/align-baseline.html
-  every element is where Chrome puts it
 css/css-flexbox/align-content-wrap-001.html
   every element is where Chrome puts it
 css/css-flexbox/align-items-007.html
