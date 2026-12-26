@@ -102,7 +102,7 @@ final class CascadeDeclarations {
     }
 
     private static String spaced(String property, String css) {
-        if (BARE_LENGTHS.contains(property)) return bare(css);
+        if (BARE_LENGTHS.contains(property) || property.equals("transform-origin")) return bare(css);
         if (!property.equals("fill") && !property.equals("stroke")) return css;
         return PAINT_FALLBACK.matcher(property + ": " + css).replaceAll(m -> m.group(2) + ", " + fallback(m.group(3))).replaceFirst("^" + property + ": ", "");
     }

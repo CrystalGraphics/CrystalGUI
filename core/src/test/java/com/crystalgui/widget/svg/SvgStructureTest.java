@@ -12,6 +12,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 import com.crystalgraphics.svg.paint.SvgMask;
+import com.crystalgraphics.svg.SvgGeometry;
 import com.crystalgraphics.svg.SvgNode;
 import com.crystalgraphics.svg.element.SvgUse;
 import com.crystalgraphics.svg.element.SvgViewport;
@@ -187,5 +188,21 @@ public class SvgStructureTest extends UiDocumentTestBase {
         document.update(100, 100);
         assertEquals(outside.computedStyle().get(StylePropertyRegistry.FILL_COLOR), text.computedStyle().get(StylePropertyRegistry.FILL_COLOR));
         assertFalse(svg.computedStyle().get(StylePropertyRegistry.FILL_COLOR).equals(text.computedStyle().get(StylePropertyRegistry.FILL_COLOR)));
+    }
+
+    @Test
+    public void aTransformOriginWrittenWithoutUnitsIsPixels() {
+        SvgElement svg = load("<g id='g'><rect id='r' x='10' y='10' width='20' height='10' transform-origin='20 15' transform='rotate(90)'/></g>");
+        float[] box = SvgGeometry.bounds(svg.find("g"));
+        assertEquals(15f, box[0], 0.01f);
+        assertEquals(5f, box[1], 0.01f);
+        assertEquals(10f, box[2], 0.01f);
+        assertEquals(20f, box[3], 0.01f);
+    }
+
+    @Test
+    public void currentColorOnAStopIsTheColourItInheritsInTheGradient() {
+        SvgElement svg = load("<g color='yellow'><linearGradient id='g'><stop id='s' stop-color='currentColor'/></linearGradient></g>");
+        assertEquals(0xFFFFFF00, svg.find("s").svgStyle().stopColor());
     }
 }
