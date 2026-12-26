@@ -85,6 +85,12 @@ final class WptPage {
     private static final Set<String> HIDDEN = Set.of("head", "style", "title", "meta", "link", "script", "template", "base");
     private static final Set<String> KEEPS_SPACE = Set.of("pre", "textarea", "listing", "xmp", "plaintext");
 
+    /** A rule, or a {@code style} attribute, that keeps runs of spaces; its first group is the rule's selectors. */
+    private static final Pattern KEEPING = Pattern.compile(
+            "([^{}]*)\\{[^{}]*white-space(?:-collapse)?\\s*:\\s*[^;}]*(?:pre|preserve|break-spaces)[^{}]*\\}");
+    private static final Pattern DECLARES_KEEPING = Pattern.compile(
+            "white-space(?:-collapse)?\\s*:\\s*[^;]*(?:pre|preserve|break-spaces)");
+    private static final Pattern SIMPLE = Pattern.compile("([.#]?)([\\w-]+|\\*)");
     private static final Pattern CHARSET = Pattern.compile("^@charset \"([A-Za-z0-9_.:-]+)\";");
     private static final Pattern IMPORT = Pattern.compile(
             "@import\\s+(?:url\\(\\s*[\"']?([^\"')]+)[\"']?\\s*\\)|[\"']([^\"']+)[\"'])([^;]*);");
@@ -335,13 +341,16 @@ final class WptPage {
             out.attributes.put("data-wpt", number);
             inline.add("[data-wpt=\"" + number + "\"]:not(#z#z#z#z#z#z) { " + sheet(style, base, 0) + " }");
         }
-        kept |= KEEPS_SPACE.contains(part.tag);
+        kept |= KEEPS_SPACE.contains(part.tag) || DECLARES_KEEPING.matcher(style).find() || keeps(part);
         boolean flows = part.children.stream().anyMatch(c -> c instanceof Part p && INLINE.contains(p.tag));
         boolean block = !INLINE.contains(part.tag);
         for (int at = 0; at < part.children.size(); at++) {
             if (part.children.get(at) instanceof Part inner) {
                 Part made = build(inner, kept);
-                if (made != null) out.children.add(made);
+                if (made == null) continue;
+                // A br that ends a line of text takes no room; one with no line to end is a blank line
+                if (made.tag.equals("br") && !endsText(out)) made.attributes.put("data-wpt-line", "");
+                out.children.add(made);
                 continue;
             }
             String text = (String) part.children.get(at);
@@ -363,6 +372,43 @@ final class WptPage {
             if (!text.isEmpty() && (kept || !stripSpaces(text, true, true).isEmpty())) out.children.add(text);
         }
         return out;
+    }
+
+    private static boolean endsText(Part parent) {
+        if (parent.children.isEmpty()) return false;
+        Object last = parent.children.get(parent.children.size() - 1);
+        return !(last instanceof Part part) || !part.tag.equals("br") && INLINE.contains(part.tag);
+    }
+
+    /**
+     * Whether a sheet read so far keeps {@code part}'s spaces, by the last compound of each selector. Too many is
+     * harmless: the engine collapses them again wherever the cascade says to.
+     */
+    private boolean keeps(Part part) {
+        for (String sheet : sheets) {
+            Matcher rule = KEEPING.matcher(sheet);
+            while (rule.find()) {
+                for (String selector : rule.group(1).split(",")) {
+                    String[] compounds = selector.trim().split("[\\s>+~]+");
+                    if (names(compounds[compounds.length - 1], part)) return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static boolean names(String compound, Part part) {
+        List<String> classes = List.of(part.attribute("class").split("\\s+"));
+        Matcher simple = SIMPLE.matcher(compound.replaceAll(":.*", ""));
+        boolean any = false;
+        while (simple.find()) {
+            String kind = simple.group(1), name = simple.group(2);
+            any = true;
+            if (kind.equals(".") ? !classes.contains(name)
+                    : kind.equals("#") ? !part.attribute("id").equals(name)
+                    : !name.equals("*") && !part.tag.equalsIgnoreCase(name)) return false;
+        }
+        return any;
     }
 
     private static String stripSpaces(String text, boolean start, boolean end) {

@@ -64,7 +64,10 @@ final class CssPage implements Page {
             :where(sup) { vertical-align: super; font-size: smaller; }
             :where(small) { font-size: smaller; }
             :where(big) { font-size: larger; }
-            :where(rt) { font-size: 50%; }
+            :where(br[data-wpt-line]) { height: 1lh; }
+            :where(ruby) { display: ruby; }
+            :where(rt) { display: ruby-text; font-size: 50%; line-height: normal; }
+            :where(rp) { display: none; }
             :where(nobr) { white-space: nowrap; }
             :where([dir="ltr"]) { direction: ltr; }
             :where([dir="rtl"]) { direction: rtl; }
