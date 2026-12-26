@@ -133,13 +133,34 @@ public final class BoxPainter {
             if (hidden == null) hidden = some;
             else hidden.addAll(some);
         }
-        leftOut = hidden;
-        paintBox(root, ctx, baseOf(ctx), true);
-        leftOut = null;
+        ViewTransition.Capture rootLive = rootLive(transitions);
+        if (rootLive == null) {
+            leftOut = hidden;
+            paintBox(root, ctx, baseOf(ctx), true);
+            leftOut = null;
+        }
         for (ViewTransition transition : transitions) {
             photograph(transition, ctx);
-            redraw(transition, ctx);
+            redraw(transition, ctx, tree);
         }
+        // The page went into the root's new picture, so the screen gets the transition's own elements, over it
+        if (rootLive != null) {
+            for (ViewTransition transition : transitions) {
+                Box overlay = tree.boxOf(transition.overlay());
+                if (overlay != null) paintBox(overlay, ctx, baseOf(ctx), true);
+            }
+        }
+    }
+
+    /** The root's capture where the page is drawn into its new picture, or null where it is drawn to the screen. */
+    @Nullable
+    private static ViewTransition.Capture rootLive(List<ViewTransition> transitions) {
+        for (ViewTransition transition : transitions) {
+            for (ViewTransition.Capture capture : transition.liveCaptures()) {
+                if (capture.isRoot()) return capture;
+            }
+        }
+        return null;
     }
 
     /** Boxes left out of the picture being taken: each has a picture of its own. */
@@ -179,7 +200,7 @@ public final class BoxPainter {
     }
 
     /** Draws again, from the elements as they are now, each new picture of a view transition that is running. */
-    private void redraw(ViewTransition transition, CgUiPaintContext ctx) {
+    private void redraw(ViewTransition transition, CgUiPaintContext ctx, BoxTree tree) {
         List<ViewTransition.Capture> live = transition.liveCaptures();
         if (live.isEmpty()) return;
         Set<Box> named = new HashSet<>();
@@ -188,8 +209,10 @@ public final class BoxPainter {
             if (box != null) named.add(box);
         }
         CgCanvas canvas = ctx.canvas();
+        Box overlay = tree.boxOf(transition.overlay());
         for (ViewTransition.Capture capture : live) {
             Box box = capture.element().box();
+            if (capture.isRoot() && overlay != null) named.add(overlay);
             Matrix4f world = box.localToWorld();
             Matrix4f base = new Matrix4f().translation(-world.m30(), -world.m31(), 0f);
             canvas.save().setTransform(1f, 0f, 0f, 1f, 0f, 0f);

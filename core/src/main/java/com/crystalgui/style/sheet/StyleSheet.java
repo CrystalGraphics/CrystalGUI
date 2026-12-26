@@ -404,6 +404,11 @@ public final class StyleSheet {
         return read(Source.of(source, name), false, StyleOrigin.STYLESHEET, typeNames);
     }
 
+    /** The cascade origin its rules are at: {@code USER_AGENT} for the engine's own sheets. */
+    public StyleOrigin origin() {
+        return origin;
+    }
+
     /**
      * A sheet the engine makes at the user agent's origin, below every author sheet, as Chromium's generated view
      * transition styles are: an author's rule for the same element always wins over it.
