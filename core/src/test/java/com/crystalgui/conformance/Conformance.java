@@ -47,7 +47,11 @@ public final class Conformance {
         FLOAT("Floats", LayoutConformanceTest.class, "floats", List.of("float"), List.of("layout.py float")),
         GRID_LANES("Grid lanes", LayoutConformanceTest.class, "gridLanes", List.of("grid_lanes"), List.of("layout.py grid_lanes")),
         // Order and line breaks are CrystalGraphics', whose own task has played them by now. The answers are in Unicode's files
-        TEXT("Text", TextConformanceTest.class, null, List.of("text-characters", "text-words", "text-bidi", "text-lines"), List.of());
+        TEXT("Text", TextConformanceTest.class, null, List.of("text-characters", "text-words", "text-bidi", "text-lines"), List.of()),
+        // Judged by their picture, which the test records itself with --record
+        CSS_PICTURES("CSS pictures", PictureConformanceTest.class, "css", List.of("pictures-css"), List.of()),
+        SVG_PICTURES("SVG pictures", PictureConformanceTest.class, "svg", List.of("pictures-svg"), List.of()),
+        SVG_ANIMATIONS("SVG animations", PictureConformanceTest.class, "smil", List.of("pictures-smil"), List.of());
 
         final String title, method;
         final Class<?> test;
@@ -74,7 +78,8 @@ public final class Conformance {
     /** @param args a suite's id, or nothing for all of them */
     public static void main(String[] args) throws IOException, InterruptedException {
         List<Suite> suites = new ArrayList<>();
-        for (Suite each : Suite.values()) if (args.length == 0 || each.id().equals(args[0])) suites.add(each);
+        // CSS pictures only when asked for by name: they take long, and their score isn't published
+        for (Suite each : Suite.values()) if (args.length == 0 ? each != Suite.CSS_PICTURES : each.id().equals(args[0])) suites.add(each);
         if (suites.isEmpty()) {
             List<String> ids = new ArrayList<>();
             for (Suite each : Suite.values()) ids.add(each.id());
@@ -186,6 +191,7 @@ public final class Conformance {
         Path to = Score.results().resolve("recorded"), tools = Score.root().resolve("tools").resolve("conformance");
         OUT.println("Asking your own Chrome for its answers. The first time, this downloads the tests.");
         for (Suite suite : suites) {
+            if (suite.test == PictureConformanceTest.class) continue;
             if (suite.recorders.isEmpty()) OUT.println("  " + suite.title + ": the right answers are in the test files, not in Chrome");
             for (String recorder : suite.recorders) {
                 String[] parts = recorder.split(" ");
@@ -208,7 +214,7 @@ public final class Conformance {
         System.setProperty("crystalgui.conformance.recorded", to.toString());
     }
 
-    private static String python() {
+    static String python() {
         for (String each : List.of("python3", "python", "py")) {
             try {
                 Process asked = new ProcessBuilder(each, "--version").redirectErrorStream(true).start();

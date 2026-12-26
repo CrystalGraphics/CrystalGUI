@@ -15,6 +15,8 @@ import javax.annotation.Nullable;
  * @navigation (at: --offers) { .title { color: gold; } }
  * }</pre>
  *
+ * <p>A name is seen by the documents its sheet is added to ({@link PageDeclarations}).</p>
+ *
  * Only {@code pathname} is read. Threads: any; every method takes the class's lock.
  */
 public final class Locations {
@@ -35,9 +37,9 @@ public final class Locations {
     @Nullable
     static synchronized String find(String name) {
         String found = null;
-        for (Map<String, String> sheet : BY_SHEET.values()) {
-            String each = sheet.get(name.toLowerCase(Locale.ROOT));
-            if (each != null) found = each;
+        for (Map.Entry<Object, Map<String, String>> sheet : BY_SHEET.entrySet()) {
+            String each = sheet.getValue().get(name.toLowerCase(Locale.ROOT));
+            if (each != null && PageDeclarations.sees(sheet.getKey())) found = each;
         }
         return found;
     }
