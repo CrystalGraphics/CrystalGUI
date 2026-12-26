@@ -22588,7 +22588,6 @@ com/crystalgui/widget/display/UIImage
   method public source ()Lcom/crystalgui/render/image/CgUiImage;
   method public source (Lcom/crystalgui/render/image/CgUiImage;)Lcom/crystalgui/widget/display/UIImage;
   method public src ()Lcom/crystalgui/core/property/Property;
-  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
 com/crystalgui/widget/dnd/CanvasOverlayMove
   access public,final
   extends java/lang/Object
@@ -25080,7 +25079,6 @@ com/crystalgui/widget/text/UIText
   method public textBetween (II)Ljava/lang/String;
   method public textLength ()I
   method public toString ()Ljava/lang/String;
-  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
   method public widestLine (F)F
 com/crystalgui/widget/texteditor/EditorCommands
   access public,final
