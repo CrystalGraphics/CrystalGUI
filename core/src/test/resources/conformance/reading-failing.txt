@@ -181,6 +181,8 @@ css/css-display/parsing/display-valid.html
   takes display: inline list-item flow-root
   takes display: list-item inline flow-root
   takes display: list-item flow-root inline
+  takes display: ruby
+  takes display: ruby-text
 css/css-display/reading-flow/reading-order-valid.html
   takes reading-order: calc(34.1)
 css/css-easing/linear-timing-functions-syntax.html
@@ -198,6 +200,24 @@ css/css-env/env-parsing.html
   takes width: env(safe-area-inset-top, )
 css/css-flexbox/balance/flex-flow-shorthand.html
   expands flex-flow: balance
+  expands flex-flow: column wrap balance
+  expands flex-flow: wrap-reverse balance row-reverse
+css/css-flexbox/balance/flex-flow-valid.html
+  takes flex-flow: balance
+  takes flex-flow: row balance
+  takes flex-flow: row wrap balance
+  takes flex-flow: balance wrap row
+  takes flex-flow: column balance
+  takes flex-flow: balance column
+  takes flex-flow: wrap-reverse balance
+  takes flex-flow: column wrap-reverse balance
+  takes flex-flow: balance wrap-reverse row-reverse
+css/css-flexbox/balance/flex-wrap-valid.html
+  takes flex-wrap: balance
+  takes flex-wrap: wrap balance
+  takes flex-wrap: wrap-reverse balance
+  takes flex-wrap: balance wrap
+  takes flex-wrap: balance wrap-reverse
 css/css-flexbox/flex-shorthand-calc.html
   expands flex: sign(1em - 1px) sibling-index()
 css/css-flexbox/inheritance.html
@@ -411,6 +431,8 @@ css/css-position/inheritance.html
   position isn't inherited
 css/css-position/overlay/overlay-valid.html
   takes overlay: auto
+css/css-position/parsing/position-valid.html
+  takes position: static
 css/css-pseudo/parsing/highlight-pseudos-search-text.tentative.html
   takes selector ::search-text:current
   takes selector .a::search-text:current
