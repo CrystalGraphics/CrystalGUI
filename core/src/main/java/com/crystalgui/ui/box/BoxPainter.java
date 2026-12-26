@@ -1203,7 +1203,12 @@ public final class BoxPainter {
             if (drawn == null) continue;
             InlineLayout.Columns columns = drawn.columns();
             if (columns == null) {
-                drawn.lead().inlineDraw(ctx, drawn.layout(), drawn.x(), drawn.y(), drawn.shadows());
+                if (box.writing() == null) {
+                    drawn.lead().inlineDraw(ctx, drawn.layout(), drawn.x(), drawn.y(), drawn.shadows());
+                } else {
+                    box.drawTurned(canvas, drawn.y(), drawn.layout(), () -> drawn.lead().inlineDraw(ctx,
+                            drawn.layout(), drawn.x(), drawn.y(), drawn.shadows()));
+                }
                 continue;
             }
             // The same lines once for each column: clipped to it, and moved up by the columns before
