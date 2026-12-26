@@ -500,4 +500,4 @@ This is the file you changed. The rest are the same as in the mod you started wi
 
 Your menu is always there, even when nobody can see it. But what about something that really arrives, such as a message, and really goes? [Lesson 4: Appear and leave: animate elements as they're added and removed](04-appear-and-leave.md) is about elements that weren't there a moment ago.
 
-**Use it today:** the wheel in [the big reveals guide](../guides/10-big-reveals.md#a-wheel-that-slows-down) shows how much one curve can do.
+**Use it today:** the wheel in [the gacha pull guide](../guides/10-gacha-pull.md#a-wheel-that-slows-down) shows how much one curve can do.

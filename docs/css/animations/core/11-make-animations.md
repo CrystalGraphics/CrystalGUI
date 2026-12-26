@@ -667,4 +667,4 @@ The stylesheet is just as you got it:
 Your six flights went off one after another because you counted: 90, 180, 270. What if the third thing has to wait until the second is over, and somebody wants to skip it all? [Lesson 12: Groups and sequences: play a whole scene as one](12-groups-and-sequences.md)
 puts them in a row, and gives you one handle for them all.
 
-**Use it today:** [the big reveals guide](../guides/10-big-reveals.md#confetti) throws 60 pieces of confetti with it.
+**Use it today:** [the gacha pull guide](../guides/10-gacha-pull.md#confetti) throws 60 pieces of confetti with it.

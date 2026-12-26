@@ -1,14 +1,14 @@
-# The pictures in docs/css/animations/guides/10-big-reveals.md, in order. The summer fair's are in 10-big-reveals-fair.
-#   python tools/studio/studio.py take css/animations/guides/10-big-reveals css/animations/guides/10-big-reveals-fair
+# The pictures in docs/css/animations/guides/10-gacha-pull.md, in order. The summer fair's are in 10-gacha-pull-fair.
+#   python tools/studio/studio.py take css/animations/guides/10-gacha-pull css/animations/guides/10-gacha-pull-fair
 
-page = "docs/css/animations/guides/10-big-reveals.md"
-images = "images/css/animations/guides/10-big-reveals"
-examples = ["css/animations/guides/10-big-reveals-finished"]
+page = "docs/css/animations/guides/10-gacha-pull.md"
+images = "images/css/animations/guides/10-gacha-pull"
+examples = ["css/animations/guides/10-gacha-pull-finished"]
 
 [defaults]
 app = "mymod:calls"
 sheet = "mymod:calls"
-css_file = ["examples/css/animations/guides/10-big-reveals-finished/src/main/resources/assets/mymod/ui/styles/bay.css", "examples/css/animations/guides/10-big-reveals-finished/src/main/resources/assets/mymod/ui/styles/calls.css"]
+css_file = ["examples/css/animations/guides/10-gacha-pull-finished/src/main/resources/assets/mymod/ui/styles/bay.css", "examples/css/animations/guides/10-gacha-pull-finished/src/main/resources/assets/mymod/ui/styles/calls.css"]
 window = [20, 20, 1200, 712]
 crop = ".page"
 lossy = 84
