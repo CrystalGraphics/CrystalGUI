@@ -182,7 +182,11 @@ public class BackdropFilterValue extends StyleValue<CgBackdropFilter> {
             // A material pairs with a material, or with nothing where the other list is shorter
             if (isMaterial(x) || isMaterial(y)) {
                 if (x != null && !isMaterial(x) || y != null && !isMaterial(y)) return t < 0.5f ? from : to;
-                steps.add(MaterialFilterSource.filter(CgUiImage.interpolate(image(x), image(y), t)).steps().get(0));
+                // A material fades in from nothing, where a CSS image swaps with `none`
+                CgUiImage one = image(x), other = image(y);
+                CgUiImage faded = one == CgUiImage.NONE || other == CgUiImage.NONE
+                        ? new CgUiImage.CrossFade(one, other, t) : CgUiImage.interpolate(one, other, t);
+                steps.add(MaterialFilterSource.filter(faded).steps().get(0));
                 continue;
             }
             if (x == null) x = neutral(y);
