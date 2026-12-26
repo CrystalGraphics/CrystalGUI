@@ -68,7 +68,14 @@ public final class FontShorthand implements Shorthand {
         if (at >= words.size() - 1) return false;
         String size = words.get(at);
         String height = "normal";
-        int slash = size.indexOf('/');
+        // The size's own, not one inside its calc()
+        int slash = -1;
+        for (int i = 0, depth = 0; i < size.length() && slash < 0; i++) {
+            char c = size.charAt(i);
+            if (c == '(') depth++;
+            else if (c == ')') depth--;
+            else if (c == '/' && depth == 0) slash = i;
+        }
         if (slash >= 0) {
             height = size.substring(slash + 1);
             size = size.substring(0, slash);

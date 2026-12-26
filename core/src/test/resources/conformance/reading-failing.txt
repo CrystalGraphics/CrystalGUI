@@ -6991,89 +6991,9 @@ css/css-fonts/parsing/font-palette-valid.html
   takes font-palette: --
 css/css-fonts/parsing/font-size-adjust-valid.html
   takes font-size-adjust: cap-height calc(-0.5)
-css/css-fonts/parsing/font-size-valid.html
-  takes font-size: calc(30% - 40px)
 css/css-fonts/parsing/font-style-valid.html
   takes font-style: oblique calc(100deg)
   takes font-style: oblique calc(-100deg)
-css/css-fonts/parsing/font-valid.html
-  takes font: normal normal normal larger/calc(120% + 1.2em) fantasy
-  takes font: normal normal normal bold calc(30% - 40px)/calc(120% + 1.2em) serif
-  takes font: normal normal oblique small-caps larger/calc(120% + 1.2em) monospace
-  takes font: normal normal small-caps normal calc(30% - 40px)/calc(120% + 1.2em) sans-serif
-  takes font: normal normal 100 larger/calc(120% + 1.2em) Menu
-  takes font: normal normal lighter semi-condensed calc(30% - 40px)/calc(120% + 1.2em) cursive
-  takes font: normal normal ultra-expanded small-caps larger/calc(120% + 1.2em) FB Armada
-  takes font: normal oblique normal normal calc(30% - 40px)/calc(120% + 1.2em) fantasy
-  takes font: normal oblique small-caps larger/calc(120% + 1.2em) serif
-  takes font: normal oblique bolder calc(30% - 40px)/calc(120% + 1.2em) monospace
-  takes font: normal oblique semi-expanded larger/calc(120% + 1.2em) sans-serif
-  takes font: normal small-caps calc(30% - 40px)/calc(120% + 1.2em) Menu
-  takes font: normal small-caps normal bolder larger/calc(120% + 1.2em) cursive
-  takes font: normal small-caps italic lighter calc(30% - 40px)/calc(120% + 1.2em) FB Armada
-  takes font: normal small-caps bold italic larger/calc(120% + 1.2em) fantasy
-  takes font: normal small-caps expanded oblique calc(30% - 40px)/calc(120% + 1.2em) serif
-  takes font: normal bold normal normal larger/calc(120% + 1.2em) monospace
-  takes font: normal 900 oblique calc(30% - 40px)/calc(120% + 1.2em) sans-serif
-  takes font: normal 100 small-caps larger/calc(120% + 1.2em) Menu
-  takes font: normal lighter condensed calc(30% - 40px)/calc(120% + 1.2em) cursive
-  takes font: normal extra-expanded larger/calc(120% + 1.2em) FB Armada
-  takes font: normal condensed normal small-caps calc(30% - 40px)/calc(120% + 1.2em) fantasy
-  takes font: normal extra-expanded italic small-caps larger/calc(120% + 1.2em) serif
-  takes font: normal condensed small-caps italic calc(30% - 40px)/calc(120% + 1.2em) monospace
-  takes font: normal extra-expanded bolder oblique larger/calc(120% + 1.2em) sans-serif
-  takes font: italic normal normal calc(30% - 40px)/calc(120% + 1.2em) Menu
-  takes font: italic normal normal ultra-condensed larger/calc(120% + 1.2em) cursive
-  takes font: italic normal small-caps extra-condensed calc(30% - 40px)/calc(120% + 1.2em) FB Armada
-  takes font: italic normal 100 condensed larger/calc(120% + 1.2em) fantasy
-  takes font: italic normal extra-expanded 900 calc(30% - 40px)/calc(120% + 1.2em) serif
-  takes font: italic small-caps normal bold larger/calc(120% + 1.2em) monospace
-  takes font: italic small-caps 100 ultra-condensed calc(30% - 40px)/calc(120% + 1.2em) sans-serif
-  takes font: italic bold larger/calc(120% + 1.2em) Menu
-  takes font: italic 900 normal semi-expanded calc(30% - 40px)/calc(120% + 1.2em) cursive
-  takes font: italic 100 extra-expanded larger/calc(120% + 1.2em) FB Armada
-  takes font: italic condensed normal calc(30% - 40px)/calc(120% + 1.2em) fantasy
-  takes font: italic extra-expanded small-caps larger/calc(120% + 1.2em) serif
-  takes font: italic condensed 900 normal calc(30% - 40px)/calc(120% + 1.2em) monospace
-  takes font: small-caps normal normal larger/calc(120% + 1.2em) sans-serif
-  takes font: small-caps normal normal semi-expanded calc(30% - 40px)/calc(120% + 1.2em) Menu
-  takes font: small-caps normal italic expanded larger/calc(120% + 1.2em) cursive
-  takes font: small-caps normal bolder extra-expanded calc(30% - 40px)/calc(120% + 1.2em) FB Armada
-  takes font: small-caps normal condensed lighter larger/calc(120% + 1.2em) fantasy
-  takes font: small-caps italic normal 100 calc(30% - 40px)/calc(120% + 1.2em) serif
-  takes font: small-caps italic bolder semi-expanded larger/calc(120% + 1.2em) monospace
-  takes font: small-caps 100 calc(30% - 40px)/calc(120% + 1.2em) sans-serif
-  takes font: small-caps lighter normal ultra-condensed larger/calc(120% + 1.2em) Menu
-  takes font: small-caps bolder condensed calc(30% - 40px)/calc(120% + 1.2em) cursive
-  takes font: small-caps extra-expanded normal larger/calc(120% + 1.2em) FB Armada
-  takes font: small-caps condensed italic calc(30% - 40px)/calc(120% + 1.2em) fantasy
-  takes font: small-caps extra-expanded lighter normal larger/calc(120% + 1.2em) serif
-  takes font: bolder normal normal calc(30% - 40px)/calc(120% + 1.2em) monospace
-  takes font: bold normal normal ultra-condensed larger/calc(120% + 1.2em) sans-serif
-  takes font: 900 normal italic extra-condensed calc(30% - 40px)/calc(120% + 1.2em) Menu
-  takes font: 100 normal small-caps condensed larger/calc(120% + 1.2em) cursive
-  takes font: lighter normal extra-expanded small-caps calc(30% - 40px)/calc(120% + 1.2em) FB Armada
-  takes font: bolder italic normal small-caps larger/calc(120% + 1.2em) fantasy
-  takes font: bold italic small-caps ultra-condensed calc(30% - 40px)/calc(120% + 1.2em) serif
-  takes font: 900 small-caps larger/calc(120% + 1.2em) monospace
-  takes font: 100 small-caps normal semi-expanded calc(30% - 40px)/calc(120% + 1.2em) sans-serif
-  takes font: lighter small-caps extra-expanded larger/calc(120% + 1.2em) Menu
-  takes font: bolder condensed normal calc(30% - 40px)/calc(120% + 1.2em) cursive
-  takes font: bold extra-expanded italic larger/calc(120% + 1.2em) FB Armada
-  takes font: 900 condensed small-caps normal calc(30% - 40px)/calc(120% + 1.2em) fantasy
-  takes font: extra-expanded normal normal larger/calc(120% + 1.2em) serif
-  takes font: condensed normal normal bolder calc(30% - 40px)/calc(120% + 1.2em) monospace
-  takes font: extra-expanded normal italic lighter larger/calc(120% + 1.2em) sans-serif
-  takes font: condensed normal small-caps 100 calc(30% - 40px)/calc(120% + 1.2em) Menu
-  takes font: extra-expanded normal lighter small-caps larger/calc(120% + 1.2em) cursive
-  takes font: condensed italic normal small-caps calc(30% - 40px)/calc(120% + 1.2em) FB Armada
-  takes font: extra-expanded italic small-caps 900 larger/calc(120% + 1.2em) fantasy
-  takes font: condensed small-caps calc(30% - 40px)/calc(120% + 1.2em) serif
-  takes font: extra-expanded small-caps normal 100 larger/calc(120% + 1.2em) monospace
-  takes font: condensed small-caps bold calc(30% - 40px)/calc(120% + 1.2em) sans-serif
-  takes font: extra-expanded 900 normal larger/calc(120% + 1.2em) Menu
-  takes font: condensed 100 italic calc(30% - 40px)/calc(120% + 1.2em) cursive
-  takes font: extra-expanded lighter small-caps normal larger/calc(120% + 1.2em) FB Armada
 css/css-fonts/parsing/font-weight-valid.html
   takes font-weight: calc(0)
   takes font-weight: calc(-100)
@@ -7312,8 +7232,6 @@ css/css-inline/parsing/alignment-baseline-valid.html
   takes alignment-baseline: hanging
 css/css-inline/parsing/baseline-shift-valid.html
   takes baseline-shift: calc(2em + 3ex)
-css/css-inline/parsing/line-height-valid.html
-  takes line-height: calc(200% + 10px)
 css/css-link-params/url-modifier-param-typed.html
   refuses background-image: url("icon.svg" param(--c <notatype>: green))
 css/css-lists/parsing/counter-increment-valid.html
