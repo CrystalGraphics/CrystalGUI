@@ -100,8 +100,10 @@ and every app and window on this page is built on it. It does the same four jobs
 3. **Lay them out,** by working out every size and position
 4. **Draw them,** on the graphics card
 
-**A real DOM, in Java.** A window holds a panel, the panel holds a button, and the button holds its label. That's the tree, and
-you build it in Java instead of HTML:
+**A real DOM, in Java.** DOM is short for *Document Object Model*. The *document* is your page, and the *model* is how the engine
+keeps it: as one *object* for every element, each inside the one that holds it, like folders inside folders. A window holds a
+panel, the panel holds a button, and the button holds its label. It's live, so when you change an object, the screen changes
+too. On the web, you'd write those elements in HTML. Here, they're Java objects:
 
 - **Find anything with a CSS selector,** with `querySelector()`, as on a web page
 - **Change it while it's on the screen.** Add, move or remove an element, and its styles and layout follow. One that moves
