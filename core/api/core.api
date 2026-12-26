@@ -10182,6 +10182,7 @@ com/crystalgui/style/CssLength
   method public value ()F
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
+  method public,static interpolate (Lcom/crystalgui/style/CssLength;Lcom/crystalgui/style/CssLength;F)Lcom/crystalgui/style/CssLength;
   method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/CssLength;
 com/crystalgui/style/CssLength$Unit
   access public,final,enum
@@ -11646,6 +11647,10 @@ com/crystalgui/style/property/CssNumbers
   access public,final
   extends java/lang/Object
   method public,static alpha (Lcom/crystalgui/style/property/StyleProperty$ValueParser;)Lcom/crystalgui/style/property/StyleProperty$ValueParser;
+  method public,static blendAuto (FFF)F
+  method public,static blendRatio (FFF)F
+  method public,static blendZoom (FFF)F
+  method public,static lcm (II)I
   method public,static plain (Lcom/crystalgui/style/property/StyleProperty$ValueParser;)Lcom/crystalgui/style/property/StyleProperty$ValueParser;
   method public,static ratio (Lcom/crystalgui/style/property/StyleProperty$ValueParser;)Lcom/crystalgui/style/property/StyleProperty$ValueParser;
   method public,static zoom (Lcom/crystalgui/style/property/StyleProperty$ValueParser;)Lcom/crystalgui/style/property/StyleProperty$ValueParser;
@@ -12346,6 +12351,12 @@ com/crystalgui/style/property/layout/LegacyBoxProperties$Orient
   field public,static,final VERTICAL Lcom/crystalgui/style/property/layout/LegacyBoxProperties$Orient;
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/layout/LegacyBoxProperties$Orient;
   method public,static values ()[Lcom/crystalgui/style/property/layout/LegacyBoxProperties$Orient;
+com/crystalgui/style/property/layout/LengthMix
+  access public,final
+  extends java/lang/Object
+  method public,static of (Ldev/vfyjxf/taffy/style/LengthPercentage;Ldev/vfyjxf/taffy/style/LengthPercentage;F)Ldev/vfyjxf/taffy/style/LengthPercentage;
+  method public,static of (Ldev/vfyjxf/taffy/style/LengthPercentageAuto;Ldev/vfyjxf/taffy/style/LengthPercentageAuto;F)Ldev/vfyjxf/taffy/style/LengthPercentageAuto;
+  method public,static of (Ldev/vfyjxf/taffy/style/TaffyDimension;Ldev/vfyjxf/taffy/style/TaffyDimension;F)Ldev/vfyjxf/taffy/style/TaffyDimension;
 com/crystalgui/style/property/layout/dimension/CalcSize
   access public,final,record
   extends java/lang/Record
@@ -12422,7 +12433,9 @@ com/crystalgui/style/property/layout/grid/GridTemplate
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
+  method public,static blendsThroughout (Lcom/crystalgui/style/property/layout/grid/GridTemplate;Lcom/crystalgui/style/property/layout/grid/GridTemplate;)Z
   method public,static interpolate (Lcom/crystalgui/style/property/layout/grid/GridTemplate;Lcom/crystalgui/style/property/layout/grid/GridTemplate;F)Lcom/crystalgui/style/property/layout/grid/GridTemplate;
+  method public,static pairsUp (Lcom/crystalgui/style/property/layout/grid/GridTemplate;Lcom/crystalgui/style/property/layout/grid/GridTemplate;)Z
 com/crystalgui/style/property/layout/grid/GridTemplateAreas
   access public,final,record
   extends java/lang/Record
@@ -12741,6 +12754,7 @@ com/crystalgui/style/property/visual/ClipPath
   extends java/lang/Record
   field public,static,final NONE Lcom/crystalgui/style/property/visual/ClipPath;
   method public <init> (Lcom/crystalgui/style/property/visual/border/LengthPercent;Lcom/crystalgui/style/property/visual/border/LengthPercent;Lcom/crystalgui/style/property/visual/border/LengthPercent;Lcom/crystalgui/style/property/visual/border/LengthPercent;Lcom/crystalgui/style/property/visual/ClipPath$Corners;Lcom/crystalgui/style/property/visual/ClipPath$Ellipse;Lcom/crystalgui/style/property/visual/ClipPath$Polygon;Lcom/crystalgui/style/property/visual/ClipPath$Reading;Lcom/crystalgui/style/property/visual/ClipPath$Shape;Lcom/crystalgui/style/property/visual/ClipPath$GeometryBox;ZLjava/lang/String;)V
+  method public asInset ()Lcom/crystalgui/style/property/visual/ClipPath;
   method public bottom ()Lcom/crystalgui/style/property/visual/border/LengthPercent;
   method public box ()Lcom/crystalgui/style/property/visual/ClipPath$GeometryBox;
   method public ellipse ()Lcom/crystalgui/style/property/visual/ClipPath$Ellipse;
@@ -12882,6 +12896,8 @@ com/crystalgui/style/property/visual/ClipPathProperty
   access public,final
   extends com/crystalgui/style/property/StyleProperty
   method public <init> (Ljava/lang/String;)V
+  method public,static interpolate (Lcom/crystalgui/style/property/visual/ClipPath;Lcom/crystalgui/style/property/visual/ClipPath;F)Lcom/crystalgui/style/property/visual/ClipPath;
+  method public,static pairsUp (Lcom/crystalgui/style/property/visual/ClipPath;Lcom/crystalgui/style/property/visual/ClipPath;)Z
 com/crystalgui/style/property/visual/ContainerType
   access public,final,enum
   extends java/lang/Enum
@@ -12911,6 +12927,7 @@ com/crystalgui/style/property/visual/DrawableAlign
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
+  method public,static interpolate (Lcom/crystalgui/style/property/visual/DrawableAlign;Lcom/crystalgui/style/property/visual/DrawableAlign;F)Lcom/crystalgui/style/property/visual/DrawableAlign;
   method public,static of (FFFF)Lcom/crystalgui/style/property/visual/DrawableAlign;
   method public,static write (Lcom/crystalgui/style/property/visual/DrawableAlign;)Ljava/lang/String;
 com/crystalgui/style/property/visual/DrawableAlign$Axis
@@ -12923,6 +12940,7 @@ com/crystalgui/style/property/visual/DrawableAlign$Axis
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
+  method public,static interpolate (Lcom/crystalgui/style/property/visual/DrawableAlign$Axis;Lcom/crystalgui/style/property/visual/DrawableAlign$Axis;F)Lcom/crystalgui/style/property/visual/DrawableAlign$Axis;
   method public,static parse (Ljava/lang/String;Z)Lcom/crystalgui/style/property/visual/DrawableAlign$Axis;
   method public,static write (Lcom/crystalgui/style/property/visual/DrawableAlign$Axis;Z)Ljava/lang/String;
 com/crystalgui/style/property/visual/DrawableAlign$Value
@@ -12944,6 +12962,7 @@ com/crystalgui/style/property/visual/DrawableFit
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
+  method public,static interpolate (Lcom/crystalgui/style/property/visual/DrawableFit;Lcom/crystalgui/style/property/visual/DrawableFit;F)Lcom/crystalgui/style/property/visual/DrawableFit;
   method public,static sized (Lcom/crystalgui/style/property/visual/border/LengthPercent;Lcom/crystalgui/style/property/visual/border/LengthPercent;)Lcom/crystalgui/style/property/visual/DrawableFit;
   method public,static write (Lcom/crystalgui/style/property/visual/DrawableFit;)Ljava/lang/String;
 com/crystalgui/style/property/visual/DrawableFit$Mode
@@ -12984,6 +13003,7 @@ com/crystalgui/style/property/visual/LayerList
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
   method public,static declared (Lcom/crystalgui/style/property/StyleProperty;Ljava/util/List;Z)Lcom/crystalgui/style/sheet/StyleRule$Declaration;
+  method public,static interpolating (Lcom/crystalgui/style/property/IValueInterpolator;)Lcom/crystalgui/style/property/IValueInterpolator;
   method public,static of ([Ljava/lang/Object;)Lcom/crystalgui/style/property/visual/LayerList;
   method public,static property (Ljava/lang/String;Ljava/lang/Object;Lcom/crystalgui/style/property/StyleProperty$ValueParser;Lcom/crystalgui/style/property/StyleProperty$ValueWriter;)Lcom/crystalgui/style/property/StyleProperty;
 com/crystalgui/style/property/visual/MaskClip
@@ -13443,6 +13463,7 @@ com/crystalgui/style/property/visual/border/LengthPercent
   field public,static,final ZERO Lcom/crystalgui/style/property/visual/border/LengthPercent;
   method public equals (Ljava/lang/Object;)Z
   method public hashCode ()I
+  method public minus (Lcom/crystalgui/style/property/visual/border/LengthPercent;)Lcom/crystalgui/style/property/visual/border/LengthPercent;
   method public plus (Lcom/crystalgui/style/property/visual/border/LengthPercent;)Lcom/crystalgui/style/property/visual/border/LengthPercent;
   method public resolve (F)F
   method public sameUnit (Lcom/crystalgui/style/property/visual/border/LengthPercent;)Z
@@ -13515,6 +13536,7 @@ com/crystalgui/style/property/visual/border/image/BorderImageSides
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
   method public,static all (Lcom/crystalgui/style/property/visual/border/image/BorderImageSides$Side;)Lcom/crystalgui/style/property/visual/border/image/BorderImageSides;
+  method public,static interpolate (Lcom/crystalgui/style/property/visual/border/image/BorderImageSides;Lcom/crystalgui/style/property/visual/border/image/BorderImageSides;F)Lcom/crystalgui/style/property/visual/border/image/BorderImageSides;
   method public,static parse (Ljava/lang/String;Z)Lcom/crystalgui/style/property/visual/border/image/BorderImageSides;
 com/crystalgui/style/property/visual/border/image/BorderImageSides$Kind
   access public,final,enum
@@ -13559,6 +13581,7 @@ com/crystalgui/style/property/visual/border/image/BorderImageSlice
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
+  method public,static interpolate (Lcom/crystalgui/style/property/visual/border/image/BorderImageSlice;Lcom/crystalgui/style/property/visual/border/image/BorderImageSlice;F)Lcom/crystalgui/style/property/visual/border/image/BorderImageSlice;
   method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/border/image/BorderImageSlice;
 com/crystalgui/style/property/visual/border/image/BorderImageSlice$Offset
   access public,final,record
@@ -13994,9 +14017,12 @@ com/crystalgui/style/property/visual/motion/OffsetPath
   method public ray ()Lcom/crystalgui/style/property/visual/motion/OffsetPath$Ray;
   method public shape ()Lcom/crystalgui/style/property/visual/ClipPath;
   method public toString ()Ljava/lang/String;
+  method public turned (F)Lcom/crystalgui/style/property/visual/motion/OffsetPath;
   method public written ()Ljava/lang/String;
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
+  method public,static interpolate (Lcom/crystalgui/style/property/visual/motion/OffsetPath;Lcom/crystalgui/style/property/visual/motion/OffsetPath;F)Lcom/crystalgui/style/property/visual/motion/OffsetPath;
+  method public,static pairsUp (Lcom/crystalgui/style/property/visual/motion/OffsetPath;Lcom/crystalgui/style/property/visual/motion/OffsetPath;)Z
   method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/motion/OffsetPath;
 com/crystalgui/style/property/visual/motion/OffsetPath$Ray
   access public,final,record
@@ -14031,6 +14057,7 @@ com/crystalgui/style/property/visual/motion/OffsetPoint
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
   method public,static anchor (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/motion/OffsetPoint;
+  method public,static interpolate (Lcom/crystalgui/style/property/visual/motion/OffsetPoint;Lcom/crystalgui/style/property/visual/motion/OffsetPoint;F)Lcom/crystalgui/style/property/visual/motion/OffsetPoint;
   method public,static position (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/motion/OffsetPoint;
 com/crystalgui/style/property/visual/motion/OffsetRotate
   access public,final,record
@@ -14730,6 +14757,7 @@ com/crystalgui/style/property/visual/table/BorderSpacing
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
+  method public,static interpolate (Lcom/crystalgui/style/property/visual/table/BorderSpacing;Lcom/crystalgui/style/property/visual/table/BorderSpacing;F)Lcom/crystalgui/style/property/visual/table/BorderSpacing;
   method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/table/BorderSpacing;
 com/crystalgui/style/property/visual/table/CaptionSide
   access public,final,enum
@@ -15169,6 +15197,7 @@ com/crystalgui/style/property/visual/text/TabSize
   method public value ()F
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
+  method public,static interpolate (Lcom/crystalgui/style/property/visual/text/TabSize;Lcom/crystalgui/style/property/visual/text/TabSize;F)Lcom/crystalgui/style/property/visual/text/TabSize;
   method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/text/TabSize;
 com/crystalgui/style/property/visual/text/TextAlign
   access public,final,enum
@@ -15289,6 +15318,7 @@ com/crystalgui/style/property/visual/text/TextIndent
   method public toString ()Ljava/lang/String;
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
+  method public,static interpolate (Lcom/crystalgui/style/property/visual/text/TextIndent;Lcom/crystalgui/style/property/visual/text/TextIndent;F)Lcom/crystalgui/style/property/visual/text/TextIndent;
   method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/text/TextIndent;
 com/crystalgui/style/property/visual/text/TextOverflow
   access public,final,record
@@ -15396,6 +15426,14 @@ com/crystalgui/style/property/visual/text/WhiteSpace
   method public wraps ()Z
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/text/WhiteSpace;
   method public,static values ()[Lcom/crystalgui/style/property/visual/text/WhiteSpace;
+com/crystalgui/style/property/visual/text/WhiteSpaceShorthand
+  access public,final
+  extends java/lang/Object
+  implements com/crystalgui/style/property/Shorthand
+  method public <init> ()V
+  method public expand (Ljava/util/List;Ljava/lang/String;Z)Z
+  method public longhands ()Ljava/util/List;
+  method public name ()Ljava/lang/String;
 com/crystalgui/style/property/visual/text/font/FontAlternates
   access public,final,record
   extends java/lang/Record
@@ -15445,6 +15483,7 @@ com/crystalgui/style/property/visual/text/font/FontSizeAdjust
   method public value ()F
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
+  method public,static interpolate (Lcom/crystalgui/style/property/visual/text/font/FontSizeAdjust;Lcom/crystalgui/style/property/visual/text/font/FontSizeAdjust;F)Lcom/crystalgui/style/property/visual/text/font/FontSizeAdjust;
   method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/text/font/FontSizeAdjust;
 com/crystalgui/style/property/visual/text/font/FontSynthesis
   access public,final,enum
@@ -15480,6 +15519,7 @@ com/crystalgui/style/property/visual/text/font/FontVariations
   method public toString ()Ljava/lang/String;
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
+  method public,static interpolate (Lcom/crystalgui/style/property/visual/text/font/FontVariations;Lcom/crystalgui/style/property/visual/text/font/FontVariations;F)Lcom/crystalgui/style/property/visual/text/font/FontVariations;
   method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/text/font/FontVariations;
 com/crystalgui/style/property/visual/text/font/FontWidth
   access public,final
@@ -16818,6 +16858,17 @@ com/crystalgui/text/LineEnding
   method public,static normalise (Ljava/lang/CharSequence;)Ljava/lang/String;
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/text/LineEnding;
   method public,static values ()[Lcom/crystalgui/text/LineEnding;
+com/crystalgui/text/PageWords
+  access public,final
+  extends java/lang/Object
+  method public,static boundaries (Ljava/lang/CharSequence;)[I
+  method public,static next (Ljava/lang/CharSequence;I)I
+  method public,static previous (Ljava/lang/CharSequence;I)I
+  method public,static wordAt (Ljava/lang/CharSequence;I)[I
+com/crystalgui/text/PathText
+  access public,final
+  extends java/lang/Object
+  method public,static breakable (Ljava/lang/String;)Ljava/lang/String;
 com/crystalgui/text/Rope
   access public,final
   extends java/lang/Object

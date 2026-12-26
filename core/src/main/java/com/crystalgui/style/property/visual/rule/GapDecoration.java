@@ -1,5 +1,6 @@
 package com.crystalgui.style.property.visual.rule;
 
+import com.crystalgui.style.property.visual.border.LengthPercent;
 import com.crystalgui.style.CssLength;
 import com.crystalgui.style.property.LineWidthKeywords;
 import com.crystalgui.style.property.FontRelativeValue;
@@ -41,9 +42,11 @@ public final class GapDecoration {
 
         private Axis(String axis) {
             String p = axis + "-rule-";
-            width = StylePropertyRegistry.create(p + "width", widthInitial(), raw -> list(raw, GapDecoration::oneWidth));
+            width = StylePropertyRegistry.create(p + "width", widthInitial(), raw -> list(raw, GapDecoration::oneWidth))
+                    .setAllowTransition(true).setInterpolator(GapDecoration::blendWidths);
             style = StylePropertyRegistry.create(p + "style", styleInitial(), raw -> list(raw, GapDecoration::oneStyle));
-            color = StylePropertyRegistry.create(p + "color", colorInitial(), raw -> list(raw, GapDecoration::oneColor));
+            color = StylePropertyRegistry.create(p + "color", colorInitial(), raw -> list(raw, GapDecoration::oneColor))
+                    .setAllowTransition(true).setInterpolator(GapDecoration::blendColors);
             ruleBreak = StylePropertyRegistry.create(p + "break", RuleBreak.class, RuleBreak.NORMAL);
             visibility = StylePropertyRegistry.create(p + "visibility-items", RuleVisibility.class, RuleVisibility.NORMAL);
             capStart = inset(p + "inset-cap-start");
@@ -65,7 +68,37 @@ public final class GapDecoration {
 
     private static StyleProperty<RuleInset> inset(String name) {
         return StylePropertyRegistry.create(name, RuleInset.class, RuleInset.ZERO,
-                raw -> new FontRelativeValue<>(raw, RuleInset::parse));
+                        raw -> new FontRelativeValue<>(raw, RuleInset::parse))
+                .setAllowTransition(true).setInterpolator(GapDecoration::blend);
+    }
+
+    private static RuleList<CssLength> blendWidths(RuleList<CssLength> from, RuleList<CssLength> to, float t) {
+        RuleList<CssLength> mixed = RuleList.blend(from, to, (a, b) -> a.unit() != b.unit() && a.value() != 0f
+                && b.value() != 0f ? null : new CssLength(Math.max(0f, a.value() + (b.value() - a.value()) * t),
+                a.value() == 0f ? b.unit() : a.unit()), CssLength::toString);
+        return mixed != null ? mixed : t < 0.5f ? from : to;
+    }
+
+    private static RuleList<StyleColor> blendColors(RuleList<StyleColor> from, RuleList<StyleColor> to, float t) {
+        RuleList<StyleColor> mixed = RuleList.blend(from, to, (a, b) -> StyleColor.lerp(a, b, t), GapDecoration::written);
+        return mixed != null ? mixed : t < 0.5f ? from : to;
+    }
+
+    private static String written(StyleColor color) {
+        if (color.isCurrentColor()) return "currentcolor";
+        int argb = color.literalArgb(), alpha = argb >>> 24;
+        String rgb = (argb >> 16 & 0xFF) + ", " + (argb >> 8 & 0xFF) + ", " + (argb & 0xFF);
+        return alpha == 0xFF ? "rgb(" + rgb + ")" : "rgba(" + rgb + ", " + alpha / 255f + ")";
+    }
+
+    /** As a length and a percentage blend; {@code overlap-join} changes halfway. */
+    private static RuleInset blend(RuleInset from, RuleInset to, float t) {
+        if (from.overlapJoin() || to.overlapJoin()) return t < 0.5f ? from : to;
+        // A plain zero takes the other end's unit, so 0 towards -40% starts at 0%
+        LengthPercent a = from.length(), b = to.length();
+        if (a.equals(LengthPercent.ZERO) && b.percent) a = LengthPercent.percent(0f);
+        if (b.equals(LengthPercent.ZERO) && a.percent) b = LengthPercent.percent(0f);
+        return new RuleInset(LengthPercent.lerp(a, b, t), false);
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})

@@ -276,6 +276,16 @@ which Blink does not parse; outside `drop-shadow()`, a number with no unit is a 
 `ShadowData`'s two rules — sigma is half the radius, and the `ceil(3σ)` outset — are Blink's too, but that
 file is LGPL and they are implemented from the spec sentence and from Skia instead.
 
+## Chromium — underline position and letter-spaced ligatures (BSD-3-Clause)
+
+`core/src/main/java/com/crystalgui/widget/text/UIText.java`'s `underlineAt` follows Blink's
+`TextDecorationOffset` (`third_party/blink/renderer/core/layout/text_decoration_offset.cc`): where `under`,
+`from-font` and `text-underline-offset` put an underline. `render/text/ElementFont.java` turns `liga`, `clig` and
+`calt` off under `letter-spacing`, as `platform/fonts/shaping/font_features.cc` does. Copyright The Chromium Authors,
+licensed BSD-3-Clause.
+
+**Modified**: rewritten over this engine's font metrics, with no vertical writing.
+
 ## Chromium — CSS `border-image` (BSD-3-Clause)
 
 `core/src/main/java/com/crystalgui/render/image/BorderImageGrid.java` ports Blink's `NinePieceImageGrid` and the tiling
@@ -302,6 +312,12 @@ BSD-3-Clause.
 reversing rule of Blink's `CSSAnimations::CalculateTransitionUpdateForPropertyHandle`
 (`third_party/blink/renderer/core/animation/css/css_animations.cc`): a transition sent back to where it started is
 shortened by how far it had gone — Copyright 2013 Google Inc., licensed BSD-3-Clause.
+
+## Chromium — word movement (BSD-3-Clause, BSD-2-Clause)
+
+`core/src/main/java/com/crystalgui/text/PageWords.java` ports Blink's `position_units_word.cc` and the word side a
+double press takes (`core/editing/`): which boundary each key stops at, and Windows' trailing spaces — Copyright
+2004-2009 Apple Inc. (BSD-2-Clause) and 2017 The Chromium Authors (BSD-3-Clause).
 
 ## Chromium — CSS tokenizer and variables (BSD-3-Clause)
 
@@ -355,16 +371,22 @@ call of its helpers is one row. It does not ship.
 
 ## Layout tests recorded from a browser (MIT, BSD-3-Clause)
 
-`core/src/headlessTest/resources/browser-layout/grid.json` holds Rust [Taffy](https://github.com/DioxusLabs/taffy)'s grid
-test pages — Copyright © 2018 Visly Inc., © 2026 Taffy Authors, licensed MIT. `subgrid.json` holds the Web Platform Tests'
+`core/src/test/resources/conformance/grid.json` and `flexbox.json` hold Rust [Taffy](https://github.com/DioxusLabs/taffy)'s grid and
+flexbox test pages — Copyright © 2018 Visly Inc., © 2026 Taffy Authors, licensed MIT. `subgrid.json` holds the Web Platform Tests'
 `css/css-grid/subgrid` — Copyright © web-platform-tests contributors, licensed BSD-3-Clause. **Modified**: each page is
-kept as its elements, their styles and the boxes Chrome gave them, by `tools/browser-layout/record.py`. Neither ships.
+kept as its elements, their styles and the boxes Chrome gave them, by `tools/conformance/layout.py`. None of them ships.
 
 ## Conformance tests recorded from a browser (BSD-3-Clause)
 
 `core/src/test/resources/conformance/` holds cases of the [Web Platform Tests](https://github.com/web-platform-tests/wpt)'
 `css` pages — Copyright © web-platform-tests contributors, licensed BSD-3-Clause. **Modified**: each page is kept as its CSS, its
 elements and the calls it makes to the tests' helpers, with what Chrome answered, by `tools/conformance/record.py`. None of it ships.
+
+## Unicode's test files (Unicode License v3)
+
+`core/src/test/resources/conformance/text-*-failing.txt` holds lines of the Unicode Character Database's break test files —
+Copyright © Unicode, Inc., licensed under the [Unicode License v3](https://www.unicode.org/license.txt). **Modified**: only the
+cases that fail here, without their comments. The files themselves are downloaded by `tools/conformance/unicode.py`. None of it ships.
 
 ## Chromium — `TableColumns` (BSD-3-Clause)
 
@@ -406,6 +428,11 @@ subscribed from — and none of its code.
 `at_rule_names.json5` and `navigation_query.cc` were read for their lists of names and for what `(preview)` answers
 (`NavigationState::IsInPreview`); the explainer for `max-content-sizing` was the spec for `ShrinkToFit`. No line of
 them is here.
+
+## Chromium — font-stretch matching (BSD-2-Clause)
+
+`core/src/main/java/com/crystalgui/render/text/FontFamilyCache.java` chooses a declared family's faces by `font-stretch`
+as `StretchDistance` does in `platform/fonts/font_selection_algorithm.cc`. Copyright 2017 Apple Inc., licensed BSD-2-Clause.
 
 ## Fonts
 

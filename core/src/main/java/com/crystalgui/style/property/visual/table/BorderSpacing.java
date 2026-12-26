@@ -33,4 +33,9 @@ public record BorderSpacing(CssLength x, CssLength y) {
         String number = value == (long) value ? Long.toString((long) value) : Float.toString(value);
         return number + (length.unit() == CssLength.Unit.EM ? "em" : "px");
     }
+
+    /** Partway between two spacings, each axis as {@link CssLength#interpolate}. */
+    public static BorderSpacing interpolate(BorderSpacing from, BorderSpacing to, float t) {
+        return new BorderSpacing(CssLength.interpolate(from.x, to.x, t), CssLength.interpolate(from.y, to.y, t));
+    }
 }

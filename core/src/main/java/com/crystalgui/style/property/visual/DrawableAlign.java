@@ -52,6 +52,11 @@ public record DrawableAlign(float xFactor, float xOffset, float yFactor, float y
      * }</pre>
      */
     public record Axis(float factor, float offset) {
+
+        /** One axis partway between two, its factor and its offset each. */
+        public static Axis interpolate(Axis from, Axis to, float t) {
+            return new Axis(mix(from.factor(), to.factor(), t), mix(from.offset(), to.offset(), t));
+        }
         /** The left or top edge. */
         public static final Axis START = new Axis(0f, 0f);
 
@@ -220,5 +225,15 @@ public record DrawableAlign(float xFactor, float xOffset, float yFactor, float y
             return Math.abs(mixed.resolve(333f) - (factor * 333f + pixels)) > 0.01f ? null
                     : new float[] {factor, pixels};
         }
+    }
+
+    /** Partway between two alignments, each factor and offset by itself. */
+    public static DrawableAlign interpolate(DrawableAlign from, DrawableAlign to, float t) {
+        return DrawableAlign.of(mix(from.xFactor(), to.xFactor(), t), mix(from.xOffset(), to.xOffset(), t),
+                mix(from.yFactor(), to.yFactor(), t), mix(from.yOffset(), to.yOffset(), t));
+    }
+
+    private static float mix(float from, float to, float t) {
+        return from + (to - from) * t;
     }
 }

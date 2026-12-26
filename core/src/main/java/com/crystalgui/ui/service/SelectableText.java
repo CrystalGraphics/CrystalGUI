@@ -1,5 +1,6 @@
 package com.crystalgui.ui.service;
 
+import com.crystalgui.text.PageWords;
 import com.crystalgui.ui.dom.UIElement;
 
 /**
@@ -33,17 +34,9 @@ public interface SelectableText {
     /** Draws {@code from} to {@code to} as selected; nothing where {@code to} is not past {@code from}. */
     void showSelection(int from, int to);
 
-    /** {@code {from, to}} of the word round {@code offset}: what a double press takes. */
+    /** {@code {from, to}} of the word round {@code offset}: what a double press takes ({@link PageWords#wordAt}). */
     default int[] wordAt(int offset) {
-        int length = textLength(), from = Math.max(0, Math.min(offset, length - 1)), to = from;
-        while (from > 0 && inWord(from - 1)) from--;
-        while (to < length && inWord(to)) to++;
-        return new int[] {from, to};
-    }
-
-    private boolean inWord(int at) {
-        String c = textBetween(at, at + 1);
-        return !c.isEmpty() && Character.isLetterOrDigit(c.codePointAt(0));
+        return PageWords.wordAt(textBetween(0, textLength()), offset);
     }
 
     /** This, as the element it is. */

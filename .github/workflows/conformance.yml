@@ -1,0 +1,51 @@
+# The public browser tests, as anybody runs them: ./gradlew conformance. The scores are on the run's page, and every failure is in its download.
+# It fails when a check that came out right no longer does, or when tools/conformance/SCORES.md isn't what came out.
+name: Conformance
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: conformance-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  conformance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: zulu
+          java-version: 25
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/crystalgui/unicode
+          key: unicode-${{ hashFiles('tools/conformance/unicode.py') }}
+
+      - run: ./gradlew conformance
+
+      - name: Hold the scores
+        run: python3 tools/conformance/scores.py --check | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash  # With pipefail, so that a refusal counts
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: conformance
+          path: |
+            build/conformance/index.html
+            build/conformance/results.js

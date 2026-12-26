@@ -63,26 +63,27 @@ panel = [
 .icon {
     width: 24px;
     height: 24px;
+    background-size: contain;
 }
 
 .save {
-    background: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+CiAgPHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMmY5ZTQ0IiBzdHJva2Utd2lkdGg9IjMiIGQ9Ik00IDQgSDE2IEwyMCA4IFYyMCBINCBaIE04IDQgVjkgSDE1IFY0IE04IDIwIFYxNCBIMTYgVjIwIi8+Cjwvc3ZnPgo=");
+    background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+CiAgPHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMmY5ZTQ0IiBzdHJva2Utd2lkdGg9IjMiIGQ9Ik00IDQgSDE2IEwyMCA4IFYyMCBINCBaIE04IDQgVjkgSDE1IFY0IE04IDIwIFYxNCBIMTYgVjIwIi8+Cjwvc3ZnPgo=");
 }
 
 .undo {
-    background: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+CiAgPHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZjc2NzA3IiBzdHJva2Utd2lkdGg9IjEiIGQ9Ik04IDUgTDMuNSA5LjUgTDggMTQgTTQgOS41IEgxNCBBNS41IDUuNSAwIDAgMSAxNCAyMC41IEg5Ii8+Cjwvc3ZnPgo=");
+    background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+CiAgPHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZjc2NzA3IiBzdHJva2Utd2lkdGg9IjEiIGQ9Ik04IDUgTDMuNSA5LjUgTDggMTQgTTQgOS41IEgxNCBBNS41IDUuNSAwIDAgMSAxNCAyMC41IEg5Ii8+Cjwvc3ZnPgo=");
 }
 
 .search {
-    background: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KICA8cGF0aCBzdHlsZT0iZmlsbDpub25lOyBzdHJva2U6IzRkYWJmNzsgc3Ryb2tlLXdpZHRoOjI0IiBkPSJNMjI0IDg1IEExMzkgMTM5IDAgMSAwIDIyNCAzNjMgQTEzOSAxMzkgMCAxIDAgMjI0IDg1IE0zMzEgMzMxIEw0NDggNDQ4Ii8+Cjwvc3ZnPgo=");
+    background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KICA8cGF0aCBzdHlsZT0iZmlsbDpub25lOyBzdHJva2U6IzRkYWJmNzsgc3Ryb2tlLXdpZHRoOjI0IiBkPSJNMjI0IDg1IEExMzkgMTM5IDAgMSAwIDIyNCAzNjMgQTEzOSAxMzkgMCAxIDAgMjI0IDg1IE0zMzEgMzMxIEw0NDggNDQ4Ii8+Cjwvc3ZnPgo=");
 }
 
 .settings {
-    background: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+CiAgPHN0eWxlPgogICAgLmxpbmUgeyBmaWxsOiBub25lOyBzdHJva2U6ICM5Nzc1ZmE7IHN0cm9rZS13aWR0aDogMS40OyB9CiAgPC9zdHlsZT4KICA8cGF0aCBjbGFzcz0ibGluZSIgZD0iTTQgNyBINi40IE0xMS42IDcgSDIwIE00IDE3IEgxMi40IE0xNy42IDE3IEgyMCIvPgogIDxjaXJjbGUgY2xhc3M9ImxpbmUiIGN4PSI5IiBjeT0iNyIgcj0iMi42Ii8+CiAgPGNpcmNsZSBjbGFzcz0ibGluZSIgY3g9IjE1IiBjeT0iMTciIHI9IjIuNiIvPgo8L3N2Zz4K");
+    background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+CiAgPHN0eWxlPgogICAgLmxpbmUgeyBmaWxsOiBub25lOyBzdHJva2U6ICM5Nzc1ZmE7IHN0cm9rZS13aWR0aDogMS40OyB9CiAgPC9zdHlsZT4KICA8cGF0aCBjbGFzcz0ibGluZSIgZD0iTTQgNyBINi40IE0xMS42IDcgSDIwIE00IDE3IEgxMi40IE0xNy42IDE3IEgyMCIvPgogIDxjaXJjbGUgY2xhc3M9ImxpbmUiIGN4PSI5IiBjeT0iNyIgcj0iMi42Ii8+CiAgPGNpcmNsZSBjbGFzcz0ibGluZSIgY3g9IjE1IiBjeT0iMTciIHI9IjIuNiIvPgo8L3N2Zz4K");
 }
 
 .heart {
-    background: url("data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4MDAiIGhlaWdodD0iODAwIiB2aWV3Qm94PSIwIDAgMjQgMjQiPgogIDx0aXRsZT5oZWFydDwvdGl0bGU+CiAgPCEtLSBNYWRlIHdpdGggYSBkcmF3aW5nIHByb2dyYW0gLS0+CiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTIgNi40KSI+CiAgICA8cGF0aCBmaWxsPSJub25lIiBzdHJva2U9IiMwMDAwMDAiIHN0cm9rZS13aWR0aD0iMiIgZD0ibTAgMTQuMWMtOC01LjUtOS41LTkuNS05LjUtMTIuM2E0LjkgNC45IDAgMCAxIDkuNS0xLjhhNC45IDQuOSAwIDAgMSA5LjUgMS44YzAgMi44LTEuNSA2LjgtOS41IDEyLjN6Ii8+CiAgPC9nPgo8L3N2Zz4K");
+    background-image: url("data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4MDAiIGhlaWdodD0iODAwIiB2aWV3Qm94PSIwIDAgMjQgMjQiPgogIDx0aXRsZT5oZWFydDwvdGl0bGU+CiAgPCEtLSBNYWRlIHdpdGggYSBkcmF3aW5nIHByb2dyYW0gLS0+CiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTIgNi40KSI+CiAgICA8cGF0aCBmaWxsPSJub25lIiBzdHJva2U9IiMwMDAwMDAiIHN0cm9rZS13aWR0aD0iMiIgZD0ibTAgMTQuMWMtOC01LjUtOS41LTkuNS05LjUtMTIuM2E0LjkgNC45IDAgMCAxIDkuNS0xLjhhNC45IDQuOSAwIDAgMSA5LjUgMS44YzAgMi44LTEuNSA2LjgtOS41IDEyLjN6Ii8+CiAgPC9nPgo8L3N2Zz4K");
 }
  .page { padding: 12px 18px; } .tool { width: 88px; height: 88px; } .icon { width: 52px; height: 52px; }
 """ },
@@ -121,6 +122,7 @@ panel = [
 .icon {
     width: 24px;
     height: 24px;
+    background-size: contain;
 }
 
 .save {
@@ -192,6 +194,7 @@ panel = [
 .icon {
     width: 24px;
     height: 24px;
+    background-size: contain;
 }
 
 .save {
@@ -304,22 +307,23 @@ css = """
 .icon {
     width: 24px;
     height: 24px;
+    background-size: contain;
 }
 
 .save {
-    background: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+CiAgPHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMmY5ZTQ0IiBzdHJva2Utd2lkdGg9IjMiIGQ9Ik00IDQgSDE2IEwyMCA4IFYyMCBINCBaIE04IDQgVjkgSDE1IFY0IE04IDIwIFYxNCBIMTYgVjIwIi8+Cjwvc3ZnPgo=");
+    background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+CiAgPHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMmY5ZTQ0IiBzdHJva2Utd2lkdGg9IjMiIGQ9Ik00IDQgSDE2IEwyMCA4IFYyMCBINCBaIE04IDQgVjkgSDE1IFY0IE04IDIwIFYxNCBIMTYgVjIwIi8+Cjwvc3ZnPgo=");
 }
 
 .undo {
-    background: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+CiAgPHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZjc2NzA3IiBzdHJva2Utd2lkdGg9IjEiIGQ9Ik04IDUgTDMuNSA5LjUgTDggMTQgTTQgOS41IEgxNCBBNS41IDUuNSAwIDAgMSAxNCAyMC41IEg5Ii8+Cjwvc3ZnPgo=");
+    background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+CiAgPHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZjc2NzA3IiBzdHJva2Utd2lkdGg9IjEiIGQ9Ik04IDUgTDMuNSA5LjUgTDggMTQgTTQgOS41IEgxNCBBNS41IDUuNSAwIDAgMSAxNCAyMC41IEg5Ii8+Cjwvc3ZnPgo=");
 }
 
 .search {
-    background: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KICA8cGF0aCBzdHlsZT0iZmlsbDpub25lOyBzdHJva2U6IzRkYWJmNzsgc3Ryb2tlLXdpZHRoOjI0IiBkPSJNMjI0IDg1IEExMzkgMTM5IDAgMSAwIDIyNCAzNjMgQTEzOSAxMzkgMCAxIDAgMjI0IDg1IE0zMzEgMzMxIEw0NDggNDQ4Ii8+Cjwvc3ZnPgo=");
+    background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KICA8cGF0aCBzdHlsZT0iZmlsbDpub25lOyBzdHJva2U6IzRkYWJmNzsgc3Ryb2tlLXdpZHRoOjI0IiBkPSJNMjI0IDg1IEExMzkgMTM5IDAgMSAwIDIyNCAzNjMgQTEzOSAxMzkgMCAxIDAgMjI0IDg1IE0zMzEgMzMxIEw0NDggNDQ4Ii8+Cjwvc3ZnPgo=");
 }
 
 .settings {
-    background: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+CiAgPHN0eWxlPgogICAgLmxpbmUgeyBmaWxsOiBub25lOyBzdHJva2U6ICM5Nzc1ZmE7IHN0cm9rZS13aWR0aDogMS40OyB9CiAgPC9zdHlsZT4KICA8cGF0aCBjbGFzcz0ibGluZSIgZD0iTTQgNyBINi40IE0xMS42IDcgSDIwIE00IDE3IEgxMi40IE0xNy42IDE3IEgyMCIvPgogIDxjaXJjbGUgY2xhc3M9ImxpbmUiIGN4PSI5IiBjeT0iNyIgcj0iMi42Ii8+CiAgPGNpcmNsZSBjbGFzcz0ibGluZSIgY3g9IjE1IiBjeT0iMTciIHI9IjIuNiIvPgo8L3N2Zz4K");
+    background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+CiAgPHN0eWxlPgogICAgLmxpbmUgeyBmaWxsOiBub25lOyBzdHJva2U6ICM5Nzc1ZmE7IHN0cm9rZS13aWR0aDogMS40OyB9CiAgPC9zdHlsZT4KICA8cGF0aCBjbGFzcz0ibGluZSIgZD0iTTQgNyBINi40IE0xMS42IDcgSDIwIE00IDE3IEgxMi40IE0xNy42IDE3IEgyMCIvPgogIDxjaXJjbGUgY2xhc3M9ImxpbmUiIGN4PSI5IiBjeT0iNyIgcj0iMi42Ii8+CiAgPGNpcmNsZSBjbGFzcz0ibGluZSIgY3g9IjE1IiBjeT0iMTciIHI9IjIuNiIvPgo8L3N2Zz4K");
 }
 
 .toolbar svg { opacity: 0; }
@@ -361,26 +365,27 @@ css = """
 .icon {
     width: 24px;
     height: 24px;
+    background-size: contain;
 }
 
 .save {
-    background: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+CiAgPHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMmY5ZTQ0IiBzdHJva2Utd2lkdGg9IjMiIGQ9Ik00IDQgSDE2IEwyMCA4IFYyMCBINCBaIE04IDQgVjkgSDE1IFY0IE04IDIwIFYxNCBIMTYgVjIwIi8+Cjwvc3ZnPgo=");
+    background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+CiAgPHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMmY5ZTQ0IiBzdHJva2Utd2lkdGg9IjMiIGQ9Ik00IDQgSDE2IEwyMCA4IFYyMCBINCBaIE04IDQgVjkgSDE1IFY0IE04IDIwIFYxNCBIMTYgVjIwIi8+Cjwvc3ZnPgo=");
 }
 
 .undo {
-    background: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+CiAgPHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZjc2NzA3IiBzdHJva2Utd2lkdGg9IjEiIGQ9Ik04IDUgTDMuNSA5LjUgTDggMTQgTTQgOS41IEgxNCBBNS41IDUuNSAwIDAgMSAxNCAyMC41IEg5Ii8+Cjwvc3ZnPgo=");
+    background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+CiAgPHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZjc2NzA3IiBzdHJva2Utd2lkdGg9IjEiIGQ9Ik04IDUgTDMuNSA5LjUgTDggMTQgTTQgOS41IEgxNCBBNS41IDUuNSAwIDAgMSAxNCAyMC41IEg5Ii8+Cjwvc3ZnPgo=");
 }
 
 .search {
-    background: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KICA8cGF0aCBzdHlsZT0iZmlsbDpub25lOyBzdHJva2U6IzRkYWJmNzsgc3Ryb2tlLXdpZHRoOjI0IiBkPSJNMjI0IDg1IEExMzkgMTM5IDAgMSAwIDIyNCAzNjMgQTEzOSAxMzkgMCAxIDAgMjI0IDg1IE0zMzEgMzMxIEw0NDggNDQ4Ii8+Cjwvc3ZnPgo=");
+    background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KICA8cGF0aCBzdHlsZT0iZmlsbDpub25lOyBzdHJva2U6IzRkYWJmNzsgc3Ryb2tlLXdpZHRoOjI0IiBkPSJNMjI0IDg1IEExMzkgMTM5IDAgMSAwIDIyNCAzNjMgQTEzOSAxMzkgMCAxIDAgMjI0IDg1IE0zMzEgMzMxIEw0NDggNDQ4Ii8+Cjwvc3ZnPgo=");
 }
 
 .settings {
-    background: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+CiAgPHN0eWxlPgogICAgLmxpbmUgeyBmaWxsOiBub25lOyBzdHJva2U6ICM5Nzc1ZmE7IHN0cm9rZS13aWR0aDogMS40OyB9CiAgPC9zdHlsZT4KICA8cGF0aCBjbGFzcz0ibGluZSIgZD0iTTQgNyBINi40IE0xMS42IDcgSDIwIE00IDE3IEgxMi40IE0xNy42IDE3IEgyMCIvPgogIDxjaXJjbGUgY2xhc3M9ImxpbmUiIGN4PSI5IiBjeT0iNyIgcj0iMi42Ii8+CiAgPGNpcmNsZSBjbGFzcz0ibGluZSIgY3g9IjE1IiBjeT0iMTciIHI9IjIuNiIvPgo8L3N2Zz4K");
+    background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+CiAgPHN0eWxlPgogICAgLmxpbmUgeyBmaWxsOiBub25lOyBzdHJva2U6ICM5Nzc1ZmE7IHN0cm9rZS13aWR0aDogMS40OyB9CiAgPC9zdHlsZT4KICA8cGF0aCBjbGFzcz0ibGluZSIgZD0iTTQgNyBINi40IE0xMS42IDcgSDIwIE00IDE3IEgxMi40IE0xNy42IDE3IEgyMCIvPgogIDxjaXJjbGUgY2xhc3M9ImxpbmUiIGN4PSI5IiBjeT0iNyIgcj0iMi42Ii8+CiAgPGNpcmNsZSBjbGFzcz0ibGluZSIgY3g9IjE1IiBjeT0iMTciIHI9IjIuNiIvPgo8L3N2Zz4K");
 }
 
 .heart {
-    background: url("data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4MDAiIGhlaWdodD0iODAwIiB2aWV3Qm94PSIwIDAgMjQgMjQiPgogIDx0aXRsZT5oZWFydDwvdGl0bGU+CiAgPCEtLSBNYWRlIHdpdGggYSBkcmF3aW5nIHByb2dyYW0gLS0+CiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTIgNi40KSI+CiAgICA8cGF0aCBmaWxsPSJub25lIiBzdHJva2U9IiMwMDAwMDAiIHN0cm9rZS13aWR0aD0iMiIgZD0ibTAgMTQuMWMtOC01LjUtOS41LTkuNS05LjUtMTIuM2E0LjkgNC45IDAgMCAxIDkuNS0xLjhhNC45IDQuOSAwIDAgMSA5LjUgMS44YzAgMi44LTEuNSA2LjgtOS41IDEyLjN6Ii8+CiAgPC9nPgo8L3N2Zz4K");
+    background-image: url("data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4MDAiIGhlaWdodD0iODAwIiB2aWV3Qm94PSIwIDAgMjQgMjQiPgogIDx0aXRsZT5oZWFydDwvdGl0bGU+CiAgPCEtLSBNYWRlIHdpdGggYSBkcmF3aW5nIHByb2dyYW0gLS0+CiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTIgNi40KSI+CiAgICA8cGF0aCBmaWxsPSJub25lIiBzdHJva2U9IiMwMDAwMDAiIHN0cm9rZS13aWR0aD0iMiIgZD0ibTAgMTQuMWMtOC01LjUtOS41LTkuNS05LjUtMTIuM2E0LjkgNC45IDAgMCAxIDkuNS0xLjhhNC45IDQuOSAwIDAgMSA5LjUgMS44YzAgMi44LTEuNSA2LjgtOS41IDEyLjN6Ii8+CiAgPC9nPgo8L3N2Zz4K");
 }
  .page { padding: 12px 18px; } .tool { width: 88px; height: 88px; } .icon { width: 52px; height: 52px; }
 """
@@ -426,26 +431,27 @@ css = """
 .icon {
     width: 24px;
     height: 24px;
+    background-size: contain;
 }
 
 .save {
-    background: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+CiAgPHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMmY5ZTQ0IiBzdHJva2Utd2lkdGg9IjMiIGQ9Ik00IDQgSDE2IEwyMCA4IFYyMCBINCBaIE04IDQgVjkgSDE1IFY0IE04IDIwIFYxNCBIMTYgVjIwIi8+Cjwvc3ZnPgo=");
+    background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+CiAgPHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMmY5ZTQ0IiBzdHJva2Utd2lkdGg9IjMiIGQ9Ik00IDQgSDE2IEwyMCA4IFYyMCBINCBaIE04IDQgVjkgSDE1IFY0IE04IDIwIFYxNCBIMTYgVjIwIi8+Cjwvc3ZnPgo=");
 }
 
 .undo {
-    background: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+CiAgPHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZjc2NzA3IiBzdHJva2Utd2lkdGg9IjEiIGQ9Ik04IDUgTDMuNSA5LjUgTDggMTQgTTQgOS41IEgxNCBBNS41IDUuNSAwIDAgMSAxNCAyMC41IEg5Ii8+Cjwvc3ZnPgo=");
+    background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+CiAgPHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZjc2NzA3IiBzdHJva2Utd2lkdGg9IjEiIGQ9Ik04IDUgTDMuNSA5LjUgTDggMTQgTTQgOS41IEgxNCBBNS41IDUuNSAwIDAgMSAxNCAyMC41IEg5Ii8+Cjwvc3ZnPgo=");
 }
 
 .search {
-    background: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KICA8cGF0aCBzdHlsZT0iZmlsbDpub25lOyBzdHJva2U6IzRkYWJmNzsgc3Ryb2tlLXdpZHRoOjI0IiBkPSJNMjI0IDg1IEExMzkgMTM5IDAgMSAwIDIyNCAzNjMgQTEzOSAxMzkgMCAxIDAgMjI0IDg1IE0zMzEgMzMxIEw0NDggNDQ4Ii8+Cjwvc3ZnPgo=");
+    background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KICA8cGF0aCBzdHlsZT0iZmlsbDpub25lOyBzdHJva2U6IzRkYWJmNzsgc3Ryb2tlLXdpZHRoOjI0IiBkPSJNMjI0IDg1IEExMzkgMTM5IDAgMSAwIDIyNCAzNjMgQTEzOSAxMzkgMCAxIDAgMjI0IDg1IE0zMzEgMzMxIEw0NDggNDQ4Ii8+Cjwvc3ZnPgo=");
 }
 
 .settings {
-    background: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+CiAgPHN0eWxlPgogICAgLmxpbmUgeyBmaWxsOiBub25lOyBzdHJva2U6ICM5Nzc1ZmE7IHN0cm9rZS13aWR0aDogMS40OyB9CiAgPC9zdHlsZT4KICA8cGF0aCBjbGFzcz0ibGluZSIgZD0iTTQgNyBINi40IE0xMS42IDcgSDIwIE00IDE3IEgxMi40IE0xNy42IDE3IEgyMCIvPgogIDxjaXJjbGUgY2xhc3M9ImxpbmUiIGN4PSI5IiBjeT0iNyIgcj0iMi42Ii8+CiAgPGNpcmNsZSBjbGFzcz0ibGluZSIgY3g9IjE1IiBjeT0iMTciIHI9IjIuNiIvPgo8L3N2Zz4K");
+    background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+CiAgPHN0eWxlPgogICAgLmxpbmUgeyBmaWxsOiBub25lOyBzdHJva2U6ICM5Nzc1ZmE7IHN0cm9rZS13aWR0aDogMS40OyB9CiAgPC9zdHlsZT4KICA8cGF0aCBjbGFzcz0ibGluZSIgZD0iTTQgNyBINi40IE0xMS42IDcgSDIwIE00IDE3IEgxMi40IE0xNy42IDE3IEgyMCIvPgogIDxjaXJjbGUgY2xhc3M9ImxpbmUiIGN4PSI5IiBjeT0iNyIgcj0iMi42Ii8+CiAgPGNpcmNsZSBjbGFzcz0ibGluZSIgY3g9IjE1IiBjeT0iMTciIHI9IjIuNiIvPgo8L3N2Zz4K");
 }
 
 .heart {
-    background: url("data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4MDAiIGhlaWdodD0iODAwIiB2aWV3Qm94PSIwIDAgMjQgMjQiPgogIDx0aXRsZT5oZWFydDwvdGl0bGU+CiAgPCEtLSBNYWRlIHdpdGggYSBkcmF3aW5nIHByb2dyYW0gLS0+CiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTIgNi40KSI+CiAgICA8cGF0aCBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBkPSJtMCAxNC4xYy04LTUuNS05LjUtOS41LTkuNS0xMi4zYTQuOSA0LjkgMCAwIDEgOS41LTEuOGE0LjkgNC45IDAgMCAxIDkuNSAxLjhjMCAyLjgtMS41IDYuOC05LjUgMTIuM3oiLz4KICA8L2c+Cjwvc3ZnPgo=");
+    background-image: url("data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4MDAiIGhlaWdodD0iODAwIiB2aWV3Qm94PSIwIDAgMjQgMjQiPgogIDx0aXRsZT5oZWFydDwvdGl0bGU+CiAgPCEtLSBNYWRlIHdpdGggYSBkcmF3aW5nIHByb2dyYW0gLS0+CiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTIgNi40KSI+CiAgICA8cGF0aCBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBkPSJtMCAxNC4xYy04LTUuNS05LjUtOS41LTkuNS0xMi4zYTQuOSA0LjkgMCAwIDEgOS41LTEuOGE0LjkgNC45IDAgMCAxIDkuNSAxLjhjMCAyLjgtMS41IDYuOC05LjUgMTIuM3oiLz4KICA8L2c+Cjwvc3ZnPgo=");
 }
  .page { padding: 12px 18px; } .tool { width: 88px; height: 88px; } .icon { width: 52px; height: 52px; }
 """
@@ -492,22 +498,23 @@ css = """
 .icon {
     width: 24px;
     height: 24px;
+    background-size: contain;
 }
 
 .save {
-    background: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+CiAgPHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMmY5ZTQ0IiBzdHJva2Utd2lkdGg9IjMiIGQ9Ik00IDQgSDE2IEwyMCA4IFYyMCBINCBaIE04IDQgVjkgSDE1IFY0IE04IDIwIFYxNCBIMTYgVjIwIi8+Cjwvc3ZnPgo=");
+    background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+CiAgPHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMmY5ZTQ0IiBzdHJva2Utd2lkdGg9IjMiIGQ9Ik00IDQgSDE2IEwyMCA4IFYyMCBINCBaIE04IDQgVjkgSDE1IFY0IE04IDIwIFYxNCBIMTYgVjIwIi8+Cjwvc3ZnPgo=");
 }
 
 .undo {
-    background: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+CiAgPHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZjc2NzA3IiBzdHJva2Utd2lkdGg9IjEiIGQ9Ik04IDUgTDMuNSA5LjUgTDggMTQgTTQgOS41IEgxNCBBNS41IDUuNSAwIDAgMSAxNCAyMC41IEg5Ii8+Cjwvc3ZnPgo=");
+    background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+CiAgPHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZjc2NzA3IiBzdHJva2Utd2lkdGg9IjEiIGQ9Ik04IDUgTDMuNSA5LjUgTDggMTQgTTQgOS41IEgxNCBBNS41IDUuNSAwIDAgMSAxNCAyMC41IEg5Ii8+Cjwvc3ZnPgo=");
 }
 
 .search {
-    background: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KICA8cGF0aCBzdHlsZT0iZmlsbDpub25lOyBzdHJva2U6IzRkYWJmNzsgc3Ryb2tlLXdpZHRoOjI0IiBkPSJNMjI0IDg1IEExMzkgMTM5IDAgMSAwIDIyNCAzNjMgQTEzOSAxMzkgMCAxIDAgMjI0IDg1IE0zMzEgMzMxIEw0NDggNDQ4Ii8+Cjwvc3ZnPgo=");
+    background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KICA8cGF0aCBzdHlsZT0iZmlsbDpub25lOyBzdHJva2U6IzRkYWJmNzsgc3Ryb2tlLXdpZHRoOjI0IiBkPSJNMjI0IDg1IEExMzkgMTM5IDAgMSAwIDIyNCAzNjMgQTEzOSAxMzkgMCAxIDAgMjI0IDg1IE0zMzEgMzMxIEw0NDggNDQ4Ii8+Cjwvc3ZnPgo=");
 }
 
 .settings {
-    background: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+CiAgPHN0eWxlPgogICAgLmxpbmUgeyBmaWxsOiBub25lOyBzdHJva2U6ICM5Nzc1ZmE7IHN0cm9rZS13aWR0aDogMS40OyB9CiAgPC9zdHlsZT4KICA8cGF0aCBjbGFzcz0ibGluZSIgZD0iTTQgNyBINi40IE0xMS42IDcgSDIwIE00IDE3IEgxMi40IE0xNy42IDE3IEgyMCIvPgogIDxjaXJjbGUgY2xhc3M9ImxpbmUiIGN4PSI5IiBjeT0iNyIgcj0iMi42Ii8+CiAgPGNpcmNsZSBjbGFzcz0ibGluZSIgY3g9IjE1IiBjeT0iMTciIHI9IjIuNiIvPgo8L3N2Zz4K");
+    background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+CiAgPHN0eWxlPgogICAgLmxpbmUgeyBmaWxsOiBub25lOyBzdHJva2U6ICM5Nzc1ZmE7IHN0cm9rZS13aWR0aDogMS40OyB9CiAgPC9zdHlsZT4KICA8cGF0aCBjbGFzcz0ibGluZSIgZD0iTTQgNyBINi40IE0xMS42IDcgSDIwIE00IDE3IEgxMi40IE0xNy42IDE3IEgyMCIvPgogIDxjaXJjbGUgY2xhc3M9ImxpbmUiIGN4PSI5IiBjeT0iNyIgcj0iMi42Ii8+CiAgPGNpcmNsZSBjbGFzcz0ibGluZSIgY3g9IjE1IiBjeT0iMTciIHI9IjIuNiIvPgo8L3N2Zz4K");
 }
 
 .heart {
@@ -565,6 +572,7 @@ css = """
 .icon {
     width: 24px;
     height: 24px;
+    background-size: contain;
 }
 
 .save {
@@ -636,6 +644,7 @@ css = """
 .icon {
     width: 24px;
     height: 24px;
+    background-size: contain;
 }
 
 .save {
@@ -710,6 +719,7 @@ css = """
 .icon {
     width: 24px;
     height: 24px;
+    background-size: contain;
 }
 
 .save {
@@ -783,6 +793,7 @@ css = """
 .icon {
     width: 24px;
     height: 24px;
+    background-size: contain;
 }
 
 .save {

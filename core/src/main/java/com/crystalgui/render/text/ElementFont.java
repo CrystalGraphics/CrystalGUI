@@ -53,7 +53,11 @@ public final class ElementFont {
             StylePropertyRegistry.FONT_VARIANT_ALTERNATES, StylePropertyRegistry.FONT_KERNING,
             StylePropertyRegistry.FONT_FEATURE_SETTINGS, StylePropertyRegistry.FONT_SYNTHESIS_WEIGHT,
             StylePropertyRegistry.FONT_SYNTHESIS_STYLE, StylePropertyRegistry.FONT_SYNTHESIS_SMALL_CAPS,
-            StylePropertyRegistry.FONT_SYNTHESIS_POSITION);
+            StylePropertyRegistry.FONT_SYNTHESIS_POSITION, StylePropertyRegistry.LETTER_SPACING);
+
+    /** Off under {@code letter-spacing}, as in Blink's {@code FontFeatures}: joined letters can't be spread. */
+    private static final List<CgFontFeature> UNJOINED = List.of(
+            new CgFontFeature("liga", 0), new CgFontFeature("clig", 0), new CgFontFeature("calt", 0));
 
     /** Whether a change of {@code property} changes the font. */
     public static boolean shapes(StyleProperty<?> property) {
@@ -75,7 +79,7 @@ public final class ElementFont {
     public CgFontFamily family(UIElement element) {
         refresh(element);
         if (family == null) {
-            family = FontFamilyCache.inLanguage(FontFamilyCache.resolve(stack(), px).withAxes(axes).withSettings(settings), lang);
+            family = FontFamilyCache.inLanguage(FontFamilyCache.resolve(stack(), px, width()).withAxes(axes).withSettings(settings), lang);
         }
         return family;
     }
@@ -85,7 +89,7 @@ public final class ElementFont {
         refresh(element);
         if (group == null) {
             Object slant = value(StylePropertyRegistry.FONT_SYNTHESIS_STYLE);
-            group = FontFamilyCache.resolveGroup(stack(), px).with(settings, axes,
+            group = FontFamilyCache.resolveGroup(stack(), px, width()).with(settings, axes,
                     value(StylePropertyRegistry.FONT_SYNTHESIS_WEIGHT) == FontSynthesis.AUTO,
                     slant == FontSynthesis.AUTO || slant == FontSynthesis.OBLIQUE_ONLY
                             && !((FontStyle) value(StylePropertyRegistry.FONT_STYLE)).italic());
@@ -137,6 +141,7 @@ public final class ElementFont {
         features.addAll(features(StylePropertyRegistry.FONT_VARIANT_POSITION));
         features.addAll(((FontAlternates) value(StylePropertyRegistry.FONT_VARIANT_ALTERNATES)).features(stack()));
         features.addAll(features(StylePropertyRegistry.FONT_KERNING));
+        if (computed.get(StylePropertyRegistry.LETTER_SPACING) != 0f) features.addAll(UNJOINED);
         features.addAll(features(StylePropertyRegistry.FONT_FEATURE_SETTINGS));   // last, so it wins
 
         String override = (String) value(StylePropertyRegistry.FONT_LANGUAGE_OVERRIDE);
@@ -160,6 +165,11 @@ public final class ElementFont {
         if (value(StylePropertyRegistry.FONT_OPTICAL_SIZING) == FontOpticalSizing.AUTO) wanted.put("opsz", size);
         wanted.putAll(computed.get(StylePropertyRegistry.FONT_VARIATION_SETTINGS).axes());
         axes = wanted;
+    }
+
+    /** {@code font-stretch} as a fraction, which chooses among a declared family's faces. */
+    private float width() {
+        return ((Number) value(StylePropertyRegistry.FONT_WIDTH)).floatValue() / 100f;
     }
 
     private Object value(StyleProperty<?> property) {

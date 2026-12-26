@@ -63,7 +63,7 @@ public final class TransformPartProperty extends StyleProperty<Transform> {
         String third = ops.size() > 1 ? " " + ops.get(1).fx() : "";
         return switch (first.kind()) {
             case TRANSLATE -> first.lx() + " " + first.ly() + (third.isEmpty() ? "" : third + "px");
-            case SCALE -> first.fx() + " " + first.fy() + third;
+            case SCALE -> first.fx() + " " + first.fy() + (ops.size() > 1 && ops.get(1).fx() == 1f ? "" : third);
             case ROTATE_X -> "x " + first.fx() + "rad";
             case ROTATE_Y -> "y " + first.fx() + "rad";
             case ROTATE_AXIS -> first.lx().value + " " + first.ly().value + " " + first.fy() + " " + first.fx() + "rad";

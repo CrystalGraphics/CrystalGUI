@@ -244,12 +244,17 @@ public final class FontFamilyCache {
 
     /** The family for {@code stack} at {@code targetPx}; throws only when no font at all can be found. */
     public static CgFontFamily resolve(List<String> stack, int targetPx) {
+        return resolve(stack, targetPx, 1f);
+    }
+
+    /** {@link #resolve(List, int)} for an element's {@code font-stretch}, as a fraction of normal. */
+    static CgFontFamily resolve(List<String> stack, int targetPx, float width) {
         if (stack == null || stack.isEmpty()) {
             throw new IllegalArgumentException("stack must not be null/empty");
         }
         dropIfFacesChanged();
-        return CACHE.computeIfAbsent(key(stack, targetPx), ignored -> {
-            CgFontFamily built = build(stack, targetPx, CgFontStyle.REGULAR);
+        return CACHE.computeIfAbsent(key(stack, targetPx, width), ignored -> {
+            CgFontFamily built = build(stack, targetPx, CgFontStyle.REGULAR, width);
             warm(built, targetPx);
             return built;
         });
@@ -313,18 +318,22 @@ public final class FontFamilyCache {
     }
 
     public static CgFontFamilyGroup resolveGroup(List<String> stack, int targetPx) {
+        return resolveGroup(stack, targetPx, 1f);
+    }
+
+    static CgFontFamilyGroup resolveGroup(List<String> stack, int targetPx, float width) {
         dropIfFacesChanged();
-        CgFontFamily regular = resolve(stack, targetPx);
-        return GROUP_CACHE.computeIfAbsent(key(stack, targetPx), ignored -> group(stack, targetPx, regular));
+        CgFontFamily regular = resolve(stack, targetPx, width);
+        return GROUP_CACHE.computeIfAbsent(key(stack, targetPx, width), ignored -> group(stack, targetPx, width, regular));
     }
 
     /** The faces of the stack's first entry that draws, each with the rest of the stack behind it. */
-    private static CgFontFamilyGroup group(List<String> stack, int targetPx, CgFontFamily regular) {
+    private static CgFontFamilyGroup group(List<String> stack, int targetPx, float width, CgFontFamily regular) {
         CgSystemFonts fonts = systemFonts;
         for (int i = 0; i < stack.size(); i++) {
             String entry = stack.get(i);
             List<String> rest = stack.subList(i + 1, stack.size());
-            List<FontFaceRule> declared = FontFaces.family(entry);
+            List<FontFaceRule> declared = declared(entry, width);
             if (!declared.isEmpty()) {
                 List<CgFontFamilyGroup.Face> faces = new ArrayList<>();
                 if (ranged(declared)) {
@@ -334,14 +343,14 @@ public final class FontFamilyCache {
                         if (!seen.add(rule.capabilities())) continue;
                         faces.add(CgFontFamilyGroup.Face.lazy(rule.capabilities(), rule.italic(), () -> behind(
                                 segments(declared, rule.capabilities(), targetPx, fonts), rest, targetPx,
-                                styleOf(rule.capabilities()), fonts)));
+                                styleOf(rule.capabilities()), width, fonts)));
                     }
                 } else {
                     for (FontFaceRule rule : declared) {
                         faces.add(CgFontFamilyGroup.Face.lazy(rule.capabilities(), rule.italic(), () -> {
                             CgFont font = declaredFont(rule, targetPx, fonts);
                             return font == null ? null : behind(List.of(sourceOf(rule, font, targetPx)), rest, targetPx,
-                                    styleOf(rule.capabilities()), fonts);
+                                    styleOf(rule.capabilities()), width, fonts);
                         }));
                     }
                 }
@@ -352,7 +361,7 @@ public final class FontFamilyCache {
             if (fonts == null) continue;
             if (CgGenericFamily.fromCss(entry) != null) {
                 return CgFontFamilyGroup.lazy(regular, style -> {
-                    CgFontFamily styled = build(stack, targetPx, style);
+                    CgFontFamily styled = build(stack, targetPx, style, width);
                     // The same primary instance means the generic has no such face; synthesis answers then.
                     return styled.getPrimaryFont() != regular.getPrimaryFont() ? styled : null;
                 });
@@ -365,7 +374,7 @@ public final class FontFamilyCache {
                     CgFontCapabilities can = new CgFontCapabilities(face.getMinWeight(), face.getMaxWeight(), slope, slope);
                     faces.add(CgFontFamilyGroup.Face.lazy(can, face.isItalic(), () -> {
                         CgFontStyle style = styleOf(can);
-                        return behind(List.of(new CgFontSource(fonts.load(face, style, targetPx))), rest, targetPx, style, fonts);
+                        return behind(List.of(new CgFontSource(fonts.load(face, style, targetPx))), rest, targetPx, style, width, fonts);
                     }));
                 }
                 return CgFontFamilyGroup.of(faces);
@@ -377,13 +386,13 @@ public final class FontFamilyCache {
     /** {@code face}, then every entry of {@code rest} that loads at {@code style}, then the installed fonts. */
     @Nullable
     private static CgFontFamily behind(List<CgFontSource> face, List<String> rest, int targetPx, CgFontStyle style,
-                                       @Nullable CgSystemFonts fonts) {
+                                       float width, @Nullable CgSystemFonts fonts) {
         List<CgFontSource> sources = new ArrayList<>(face);
         Set<CgFontKey> keys = new HashSet<>();
         for (CgFontSource source : face) {
             if (!source.isDeferred()) keys.add(source.getKey());
         }
-        for (String entry : rest) add(sources, keys, entry, targetPx, style, fonts);
+        for (String entry : rest) add(sources, keys, entry, targetPx, style, width, fonts);
         if (!anyLoaded(sources)) return null;
         CgFontFamily family = CgFontFamily.ordered(sources);
         return fonts == null ? family : family.withFallback(fonts.fallback(locale));
@@ -394,6 +403,33 @@ public final class FontFamilyCache {
             if (!source.isDeferred()) return true;
         }
         return false;
+    }
+
+    /**
+     * The faces of a declared family nearest {@code width}, which CSS matches before style and weight: Blink's
+     * {@code StretchDistance}, narrower faces first up to normal and wider ones first past it.
+     */
+    private static List<FontFaceRule> declared(String entry, float width) {
+        List<FontFaceRule> all = FontFaces.family(entry);
+        if (all.size() < 2) return all;
+        float low = width, high = width;
+        for (FontFaceRule rule : all) {
+            low = Math.min(low, rule.adjust().minWidth());
+            high = Math.max(high, rule.adjust().maxWidth());
+        }
+        float best = Float.MAX_VALUE;
+        List<FontFaceRule> nearest = new ArrayList<>();
+        for (FontFaceRule rule : all) {
+            float min = rule.adjust().minWidth(), max = rule.adjust().maxWidth(), distance;
+            if (width >= min && width <= max) distance = 0f;
+            else if (width > 1f) distance = min > width ? min - width : high - max;
+            else distance = max < width ? width - max : min - low;
+            if (distance > best) continue;
+            if (distance < best) nearest.clear();
+            best = distance;
+            nearest.add(rule);
+        }
+        return nearest;
     }
 
     /** Whether any of a family's faces is limited by {@code unicode-range}. */
@@ -434,8 +470,8 @@ public final class FontFamilyCache {
 
     /** What {@code entry} adds to a stack's faces: nothing, a font, or a ranged family's files. */
     private static void add(List<CgFontSource> sources, Set<CgFontKey> keys, String entry, int targetPx,
-                            CgFontStyle style, @Nullable CgSystemFonts fonts) {
-        List<FontFaceRule> declared = FontFaces.family(entry);
+                            CgFontStyle style, float width, @Nullable CgSystemFonts fonts) {
+        List<FontFaceRule> declared = declared(entry, width);
         if (ranged(declared)) {
             CgFontCapabilities best = bestOf(declared, style);
             if (best == null) return;
@@ -444,8 +480,7 @@ public final class FontFamilyCache {
             }
             return;
         }
-        List<FontFaceRule> faces = FontFaces.family(entry);
-        CgFontSource declaredSource = faces.isEmpty() ? null : declaredSource(faces, targetPx, style, fonts);
+        CgFontSource declaredSource = declared.isEmpty() ? null : declaredSource(declared, targetPx, style, fonts);
         if (declaredSource != null) {
             if (keys.add(declaredSource.getKey())) sources.add(declaredSource);
             return;
@@ -584,11 +619,11 @@ public final class FontFamilyCache {
         }).orElse(null);
     }
 
-    private static CgFontFamily build(List<String> stack, int targetPx, CgFontStyle style) {
+    private static CgFontFamily build(List<String> stack, int targetPx, CgFontStyle style, float width) {
         CgSystemFonts fonts = systemFonts;
         List<CgFontSource> sources = new ArrayList<>();
         Set<CgFontKey> keys = new HashSet<>();
-        for (String entry : stack) add(sources, keys, entry, targetPx, style, fonts);
+        for (String entry : stack) add(sources, keys, entry, targetPx, style, width, fonts);
         if (!anyLoaded(sources) && fonts != null) {
             CgSystemFontFace sans = fonts.generic(CgGenericFamily.SANS_SERIF, style);
             if (sans != null) {
@@ -719,8 +754,8 @@ public final class FontFamilyCache {
         }
     }
 
-    private static String key(List<String> stack, int targetPx) {
-        return targetPx + "@" + String.join(",", stack);
+    private static String key(List<String> stack, int targetPx, float width) {
+        return targetPx + (width == 1f ? "" : "x" + width) + "@" + String.join(",", stack);
     }
 
     private static byte[] readAllBytes(InputStream in) throws IOException {

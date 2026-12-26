@@ -84,4 +84,29 @@ public record DrawableFit(Mode mode, @Nullable LengthPercent width, @Nullable Le
             return sized(sides[0], sides[1]);
         }
     }
+
+    /**
+     * Partway between two sizes, or null where there's nothing between them: {@code contain}, {@code cover} and
+     * {@code auto} against a length.
+     */
+    public static DrawableFit interpolate(DrawableFit from, DrawableFit to, float t) {
+        if (from.equals(to)) return from;
+        if (from.mode() == DrawableFit.Mode.CONTAIN || from.mode() == DrawableFit.Mode.COVER
+                || to.mode() == DrawableFit.Mode.CONTAIN || to.mode() == DrawableFit.Mode.COVER) return null;
+        boolean fromFill = from.mode() == DrawableFit.Mode.FILL, toFill = to.mode() == DrawableFit.Mode.FILL;
+        LengthPercent width = fromFill ? LengthPercent.percent(1f) : from.width();
+        LengthPercent height = fromFill ? LengthPercent.percent(1f) : from.height();
+        LengthPercent toWidth = toFill ? LengthPercent.percent(1f) : to.width();
+        LengthPercent toHeight = toFill ? LengthPercent.percent(1f) : to.height();
+        if ((width == null) != (toWidth == null) || (height == null) != (toHeight == null)) return null;
+        return DrawableFit.sized(between(width, toWidth, t), between(height, toHeight, t));
+    }
+
+    /** A length on the way, never below zero. */
+    private static LengthPercent between(LengthPercent from, LengthPercent to, float t) {
+        if (from == null) return null;
+        LengthPercent mixed = LengthPercent.lerp(from, to, t);
+        if (mixed.value >= 0f) return mixed;
+        return mixed.percent ? LengthPercent.percent(0f) : LengthPercent.px(0f);
+    }
 }

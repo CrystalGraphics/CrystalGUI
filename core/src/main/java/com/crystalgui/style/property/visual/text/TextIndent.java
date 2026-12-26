@@ -43,4 +43,10 @@ public record TextIndent(LengthPercent amount, boolean hanging, boolean eachLine
     public String toString() {
         return amount + (hanging ? " hanging" : "") + (eachLine ? " each-line" : "");
     }
+
+    /** Partway between two indents. One that adds or drops {@code hanging} or {@code each-line} changes halfway. */
+    public static TextIndent interpolate(TextIndent from, TextIndent to, float t) {
+        if (from.hanging != to.hanging || from.eachLine != to.eachLine) return t < 0.5f ? from : to;
+        return new TextIndent(LengthPercent.lerp(from.amount, to.amount, t), from.hanging, from.eachLine);
+    }
 }

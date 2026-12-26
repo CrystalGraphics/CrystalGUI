@@ -11,6 +11,7 @@ import com.crystalgui.fs.Resource;
 import com.crystalgui.fs.client.ContentProvider;
 import com.crystalgui.fs.protocol.FsError;
 import com.crystalgui.render.texture.asset.FileIconTheme;
+import com.crystalgui.text.PathText;
 import com.crystalgui.text.lang.SymbolInfo;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.display.SymbolIcon;
@@ -372,7 +373,7 @@ public final class DocumentTabs {
     @Nullable
     static String tabTooltipFor(DockPanelRef panel) {
         Resource viewed = viewedResource(panel);
-        return viewed == null ? null : viewed.path();
+        return viewed == null ? null : PathText.breakable(viewed.path());
     }
 
     /**

@@ -1,5 +1,7 @@
 package com.crystalgui.style.property.visual;
 
+import com.crystalgui.style.property.CssNumbers;
+import com.crystalgui.style.property.IValueInterpolator;
 import com.crystalgui.style.CssParsingUtil;
 import com.crystalgui.style.property.FontRelativeValue;
 import com.crystalgui.style.property.Shorthand;
@@ -84,5 +86,25 @@ public record LayerList<T>(List<T> values) {
             out.add(value);
         }
         return out.isEmpty() ? null : new LayerList<>(out);
+    }
+
+    /**
+     * An interpolator of lists, layer by layer, the shorter one repeating, as CSS does it.
+     *
+     * <pre>{@code property.setInterpolator(LayerList.interpolating(DrawableAlign.Axis::interpolate));}</pre>
+     *
+     * <p>{@code one} returns null for two values with nothing between them, and the whole list then changes halfway.
+     */
+    public static <T> IValueInterpolator<LayerList<T>> interpolating(IValueInterpolator<T> one) {
+        return (from, to, t) -> {
+            int count = CssNumbers.lcm(from.values().size(), to.values().size());
+            List<T> mixed = new ArrayList<>(count);
+            for (int i = 0; i < count; i++) {
+                T value = one.interpolate(from.at(i), to.at(i), t);
+                if (value == null) return t < 0.5f ? from : to;
+                mixed.add(value);
+            }
+            return new LayerList<>(mixed);
+        };
     }
 }

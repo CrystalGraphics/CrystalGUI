@@ -1122,7 +1122,7 @@ public class MarkupView extends UIElement {
             // U+00A0 AND NOT U+0020, because the padding is part of the chip and a line may not break
             // inside one. With an ordinary space it could and did: the leading pad wrapped to the end of
             // the previous line and painted its band there, so a chip at the start of a line left a stub
-            // of plate dangling off the line above it. `CgLineBreaker` asks `BreakIterator.getLineInstance`
+            // of plate dangling off the line above it. `CgLineBreaker` asks `CgLineBreaks`
             // for the root locale, which is UAX #14, which classes U+00A0 as GL (Glue) -- so the break
             // moves to the real space BEFORE the chip and the whole chip travels together, which is what
             // it should have done from the start.

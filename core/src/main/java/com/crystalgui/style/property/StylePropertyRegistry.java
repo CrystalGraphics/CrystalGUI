@@ -286,15 +286,18 @@ public class StylePropertyRegistry {
      */
     public static final StyleProperty<LayerList<DrawableFit>> BACKGROUND_SIZE = create(
             LayerList.property("background-size", DrawableFit.NONE, DrawableFit.Size::new, DrawableFit::write))
+            .setAllowTransition(true).setInterpolator(LayerList.interpolating(DrawableFit::interpolate))
             .elideReset();
     /** CSS {@code background-position-x}, initially the area's left edge. {@code background-position} sets it and -y. */
     public static final StyleProperty<LayerList<DrawableAlign.Axis>> BACKGROUND_POSITION_X = create(
             LayerList.property("background-position-x", DrawableAlign.Axis.START,
                     raw -> StyleValue.of(raw, DrawableAlign.Axis.parse(raw, true)), a -> DrawableAlign.Axis.write(a, true)))
+            .setAllowTransition(true).setInterpolator(LayerList.interpolating(DrawableAlign.Axis::interpolate))
             .elideReset();
     public static final StyleProperty<LayerList<DrawableAlign.Axis>> BACKGROUND_POSITION_Y = create(
             LayerList.property("background-position-y", DrawableAlign.Axis.START,
                     raw -> StyleValue.of(raw, DrawableAlign.Axis.parse(raw, false)), a -> DrawableAlign.Axis.write(a, false)))
+            .setAllowTransition(true).setInterpolator(LayerList.interpolating(DrawableAlign.Axis::interpolate))
             .elideReset();
     /** CSS {@code background-repeat}, initially {@code repeat}. One per layer. */
     public static final StyleProperty<LayerList<BackgroundRepeat>> BACKGROUND_REPEAT = create(
@@ -324,7 +327,8 @@ public class StylePropertyRegistry {
      * {@code .compact { zoom: 0.8; }}
      */
     public static final StyleProperty<Float> ZOOM = create("zoom", 1f).setRange(0.01f, 100f)
-            .parsing(CssNumbers::zoom);
+            .parsing(CssNumbers::zoom)
+            .setInterpolator(CssNumbers::blendZoom);
     // Matches real CSS: `color` inherits by default. Layout/box-model properties below (z-index,
     // clip, and everything in LayoutProperties) do not — none of them are inherited in real CSS either.
     public static final StyleProperty<Integer> COLOR = create(new ColorProperty("color", -1)).setInheritable(true);
@@ -674,11 +678,7 @@ public class StylePropertyRegistry {
             create("text-align", TextAlign.class, TextAlign.LEFT).setInheritable(true);
     /** CSS {@code white-space}, wrapping half only. Inherited, initial {@code normal}. @see WhiteSpace */
     public static final StyleProperty<WhiteSpace> WHITE_SPACE =
-            create("white-space", WhiteSpace.class, WhiteSpace.NORMAL).setInheritable(true)
-                    .parsing(parser -> raw -> {
-                        WhiteSpace words = twoWordWhiteSpace(raw);
-                        return words == null ? parser.parse(raw) : StyleValue.of(raw, words);
-                    });
+            create("white-space", WhiteSpace.class, WhiteSpace.NORMAL).setInheritable(true);
     /**
      * CSS Fill and Stroke 3's {@code stroke-color}: a colour per stroke layer, the first on top. Inherited, initially
      * {@code transparent}. Text strokes its glyphs with them; an element that draws lines (a scene marker) takes the
@@ -787,7 +787,8 @@ public class StylePropertyRegistry {
     public static final StyleProperty<FontVariations> FONT_VARIATION_SETTINGS =
             create("font-variation-settings", FontVariations.class, FontVariations.NORMAL,
                     raw -> StyleValue.of(raw, FontVariations.parse(raw))).setInheritable(true)
-                    .setWriter(FontVariations::toString);
+                    .setWriter(FontVariations::toString)
+                    .setAllowTransition(true).setInterpolator(FontVariations::interpolate);
     /** CSS {@code font-width}, a percentage of the normal width. Inherited. */
     public static final StyleProperty<Float> FONT_WIDTH =
             create("font-width", Float.class, 100f, raw -> StyleValue.of(raw, FontWidth.parse(raw)))
@@ -808,7 +809,8 @@ public class StylePropertyRegistry {
     public static final StyleProperty<FontSizeAdjust> FONT_SIZE_ADJUST =
             create("font-size-adjust", FontSizeAdjust.class, FontSizeAdjust.NONE,
                     raw -> StyleValue.of(raw, FontSizeAdjust.parse(raw))).setInheritable(true)
-                    .setWriter(FontSizeAdjust::toString);
+                    .setWriter(FontSizeAdjust::toString).setAllowTransition(true)
+                    .setInterpolator(FontSizeAdjust::interpolate);
     /** CSS {@code font-language-override}: an OpenType language tag, or {@code normal}. Inherited. */
     public static final StyleProperty<String> FONT_LANGUAGE_OVERRIDE =
             create("font-language-override", String.class, "normal",
@@ -965,7 +967,8 @@ public class StylePropertyRegistry {
     /** CSS {@code object-position}: where an {@code image}'s fitted picture sits, one of nine places. */
     public static final StyleProperty<DrawableAlign> OBJECT_POSITION =
             create("object-position", DrawableAlign.class, DrawableAlign.CENTER, DrawableAlign.Value::new)
-                    .setWriter(DrawableAlign::write);
+                    .setWriter(DrawableAlign::write)
+                    .setAllowTransition(true).setInterpolator(DrawableAlign::interpolate);
 
     public static final StyleProperty<Float> CYCLE_PERIOD =
             create(FloatProperty.time("cycle-period", 1f).setRange(0.05f, Float.MAX_VALUE)).setAllowTransition(false);
@@ -1014,9 +1017,11 @@ public class StylePropertyRegistry {
             create("mask-border-mode", MaskMode.class, MaskMode.ALPHA);
     /** CSS {@code mask-size}, initially {@code auto}, as {@link #BACKGROUND_SIZE}. */
     public static final StyleProperty<LayerList<DrawableFit>> MASK_SIZE = create(
-            LayerList.property("mask-size", DrawableFit.NONE, DrawableFit.Size::new, DrawableFit::write));
+            LayerList.property("mask-size", DrawableFit.NONE, DrawableFit.Size::new, DrawableFit::write))
+            .setAllowTransition(true).setInterpolator(LayerList.interpolating(DrawableFit::interpolate));
     public static final StyleProperty<LayerList<DrawableAlign>> MASK_POSITION = create(
-            LayerList.property("mask-position", DrawableAlign.TOP_LEFT, DrawableAlign.Value::new, DrawableAlign::write));
+            LayerList.property("mask-position", DrawableAlign.TOP_LEFT, DrawableAlign.Value::new, DrawableAlign::write))
+            .setAllowTransition(true).setInterpolator(LayerList.interpolating(DrawableAlign::interpolate));
     /** CSS {@code mask-repeat}, initially {@code repeat}. */
     public static final StyleProperty<LayerList<BackgroundRepeat>> MASK_REPEAT = create(
             LayerList.property("mask-repeat", BackgroundRepeat.REPEAT, BackgroundRepeat.Value::new, String::valueOf));
@@ -1055,13 +1060,16 @@ public class StylePropertyRegistry {
             create(new ImageProperty("border-image-source"));
     public static final StyleProperty<BorderImageSlice> BORDER_IMAGE_SLICE =
             create("border-image-slice", BorderImageSlice.class, BorderImageSlice.INITIAL, BorderImageSlice.Value::new)
-                    .setWriter(BorderImageSlice::write);
+                    .setWriter(BorderImageSlice::write).setAllowTransition(true)
+                    .setInterpolator(BorderImageSlice::interpolate);
     public static final StyleProperty<BorderImageSides> BORDER_IMAGE_WIDTH =
             create("border-image-width", BorderImageSides.class, BorderImageSides.WIDTH, BorderImageSides.Width::new)
-                    .setWriter(BorderImageSides::write);
+                    .setWriter(BorderImageSides::write).setAllowTransition(true)
+                    .setInterpolator(BorderImageSides::interpolate);
     public static final StyleProperty<BorderImageSides> BORDER_IMAGE_OUTSET =
             create("border-image-outset", BorderImageSides.class, BorderImageSides.OUTSET, BorderImageSides.Outset::new)
-                    .setWriter(BorderImageSides::write);
+                    .setWriter(BorderImageSides::write).setAllowTransition(true)
+                    .setInterpolator(BorderImageSides::interpolate);
     public static final StyleProperty<BorderImageRepeat> BORDER_IMAGE_REPEAT =
             create("border-image-repeat", BorderImageRepeat.class, BorderImageRepeat.INITIAL, BorderImageRepeat.Value::new)
                     .setWriter(BorderImageRepeat::write);
@@ -1231,7 +1239,9 @@ public class StylePropertyRegistry {
         String text = raw.trim();
         if (text.equalsIgnoreCase("auto")) return StyleValue.of(raw, 0);
         return StyleValue.of(raw, text.matches("[0-9]{1,4}") && Integer.parseInt(text) > 0 ? Integer.valueOf(text) : null);
-    }).setWriter(count -> count == 0 ? "auto" : String.valueOf(count));
+    }).setWriter(count -> count == 0 ? "auto" : String.valueOf(count))
+            .setAllowTransition(true).setInterpolator((from, to, t) -> from == 0 || to == 0 ? t < 0.5f ? from : to
+                    : Integer.valueOf(Math.max(1, Math.round(from + (to - from) * t))));
     /** {@code column-width: auto}, a length no sheet can write. */
     public static final CssLength AUTO_COLUMN_WIDTH = new CssLength(-1f, CssLength.Unit.PX);
     /** CSS {@code column-width}: the width a column is at least about, or {@link #AUTO_COLUMN_WIDTH}. */
@@ -1241,7 +1251,8 @@ public class StylePropertyRegistry {
         CssLength length = CssLength.parse(raw);
         return StyleValue.of(raw, length == null || length.unit() == CssLength.Unit.PERCENT || length.value() < 0f ? null : length);
     }).setWriter(length -> length.value() < 0f ? "auto"
-            : plainNumber(length.value()) + (length.unit() == CssLength.Unit.EM ? "em" : "px")));
+            : plainNumber(length.value()) + (length.unit() == CssLength.Unit.EM ? "em" : "px"))
+            .setAllowTransition(true).setInterpolator(CssLength::interpolate));
     public static final StyleProperty<ColumnFill> COLUMN_FILL = create("column-fill", ColumnFill.class, ColumnFill.BALANCE);
     public static final StyleProperty<ColumnSpan> COLUMN_SPAN = create("column-span", ColumnSpan.class, ColumnSpan.NONE);
     public static final StyleProperty<ColumnBreak> BREAK_BEFORE = create("break-before", ColumnBreak.class, ColumnBreak.AUTO);
@@ -1265,7 +1276,8 @@ public class StylePropertyRegistry {
             create("border-collapse", BorderCollapse.class, BorderCollapse.SEPARATE).setInheritable(true);
     public static final StyleProperty<BorderSpacing> BORDER_SPACING = create("border-spacing", BorderSpacing.class,
             BorderSpacing.NONE, raw -> StyleValue.of(raw, BorderSpacing.parse(raw)))
-            .setWriter(BorderSpacing::css).setInheritable(true);
+            .setWriter(BorderSpacing::css).setInheritable(true)
+            .setAllowTransition(true).setInterpolator(BorderSpacing::interpolate);
     public static final StyleProperty<CaptionSide> CAPTION_SIDE =
             create("caption-side", CaptionSide.class, CaptionSide.TOP).setInheritable(true);
     public static final StyleProperty<EmptyCells> EMPTY_CELLS =
@@ -1331,44 +1343,19 @@ public class StylePropertyRegistry {
             create("word-spacing", Float.class, 0f, LetterSpacingValue::new).setInheritable(true)
                     .setAllowTransition(true).setInterpolator((from, to, t) -> from + (to - from) * t)
                     .setWriter(px -> px == 0f ? "normal" : plainNumber(px) + "px");
+    /** {@code NaN} is {@code auto}, -1 is {@code from-font}. */
     public static final StyleProperty<Float> TEXT_DECORATION_THICKNESS =
-            decorationLength("text-decoration-thickness");
+            create("text-decoration-thickness", Float.class, Float.NaN, raw -> raw.trim().equalsIgnoreCase("from-font")
+                    ? StyleValue.of(raw, -1f) : new DecorationLengthValue(raw))
+                    .setWriter(px -> Float.isNaN(px) ? "auto" : px == -1f ? "from-font" : plainNumber(px) + "px")
+                    // Neither keyword has anything between it and a length
+                    .setAllowTransition(true).setInterpolator((from, to, t) -> from < 0f || to < 0f
+                            ? t < 0.5f ? from : to : Math.max(0f, CssNumbers.blendAuto(from, to, t)));
     public static final StyleProperty<Float> TEXT_UNDERLINE_OFFSET =
-            decorationLength("text-underline-offset").setInheritable(true)
-                    .refusing(raw -> raw.trim().equalsIgnoreCase("from-font"));
-
-    /**
-     * CSS's two-word {@code white-space}, {@code <collapse> || <wrap>}, and {@code pre-line}; null for anything else.
-     * Spaces and line breaks are always kept as written, so only preserving and wrapping tell the values apart.
-     */
-    private static WhiteSpace twoWordWhiteSpace(String value) {
-        String text = value.trim().toLowerCase(Locale.ROOT);
-        if (text.equals("pre-line")) return WhiteSpace.NORMAL;
-        Boolean preserves = null, wraps = null;
-        for (String word : text.split("\\s+")) {
-            switch (word) {
-                case "collapse", "preserve-breaks", "preserve", "break-spaces" -> {
-                    if (preserves != null) return null;
-                    preserves = word.equals("preserve") || word.equals("break-spaces");
-                }
-                case "wrap", "nowrap" -> {
-                    if (wraps != null) return null;
-                    wraps = word.equals("wrap");
-                }
-                default -> {
-                    return null;
-                }
-            }
-        }
-        boolean wrapped = wraps == null || wraps;
-        if (preserves != null && preserves) return wrapped ? WhiteSpace.PRE_WRAP : WhiteSpace.PRE;
-        return wrapped ? WhiteSpace.NORMAL : WhiteSpace.NOWRAP;
-    }
-
-    private static StyleProperty<Float> decorationLength(String name) {
-        return create(name, Float.class, Float.NaN, DecorationLengthValue::new)
-                .setWriter(px -> Float.isNaN(px) ? "auto" : plainNumber(px) + "px");
-    }
+            create("text-underline-offset", Float.class, Float.NaN, DecorationLengthValue::new).setInheritable(true)
+                    .refusing(raw -> raw.trim().equalsIgnoreCase("from-font"))
+                    .setWriter(px -> Float.isNaN(px) ? "auto" : plainNumber(px) + "px")
+                    .setAllowTransition(true).setInterpolator(CssNumbers::blendAuto);
 
     public static final StyleProperty<LineClamp> LINE_CLAMP =
             create("line-clamp", LineClamp.class, LineClamp.NONE, raw -> StyleValue.of(raw, LineClamp.parse(raw)))
@@ -1385,7 +1372,8 @@ public class StylePropertyRegistry {
                     .parsing(parser -> raw -> parser.parse(raw.trim().equalsIgnoreCase("distribute") ? "inter-character" : raw));
     public static final StyleProperty<TextIndent> TEXT_INDENT =
             create("text-indent", TextIndent.class, TextIndent.NONE, raw -> new FontRelativeValue<>(raw, TextIndent::parse))
-                    .setInheritable(true).setWriter(TextIndent::toString);
+                    .setInheritable(true).setWriter(TextIndent::toString)
+                    .setAllowTransition(true).setInterpolator(TextIndent::interpolate);
     /** CSS {@code hyphens}. {@code auto} needs the element's {@code lang}. */
     public static final StyleProperty<CgHyphens.Mode> HYPHENS =
             create("hyphens", CgHyphens.Mode.class, CgHyphens.Mode.MANUAL).setInheritable(true);
@@ -1435,7 +1423,8 @@ public class StylePropertyRegistry {
             create(new StyleColorProperty("text-emphasis-color", StyleColor.CURRENT)).setInheritable(true);
     public static final StyleProperty<TabSize> TAB_SIZE =
             create("tab-size", TabSize.class, TabSize.INITIAL, raw -> new FontRelativeValue<>(raw, TabSize::parse))
-                    .setInheritable(true).setWriter(TabSize::toString);
+                    .setInheritable(true).setWriter(TabSize::toString)
+                    .setAllowTransition(true).setInterpolator(TabSize::interpolate);
     public static final StyleProperty<ScrollbarColor> SCROLLBAR_COLOR =
             create("scrollbar-color", ScrollbarColor.class, ScrollbarColor.AUTO, ScrollbarColor.Value::new)
                     .setInheritable(true).setWriter(ScrollbarColor::toString);
@@ -1587,14 +1576,15 @@ public class StylePropertyRegistry {
                     .setWriter(px -> px == 0f ? "none" : plainNumber(px) + "px");
     public static final StyleProperty<DrawableAlign> PERSPECTIVE_ORIGIN =
             create("perspective-origin", DrawableAlign.class, DrawableAlign.CENTER, DrawableAlign.Value::new)
-                    .setWriter(DrawableAlign::write);
+                    .setWriter(DrawableAlign::write)
+                    .setAllowTransition(true).setInterpolator(DrawableAlign::interpolate);
     /** The third value of {@code transform-origin}, in pixels toward the viewer. */
     public static final StyleProperty<Float> TRANSFORM_ORIGIN_Z =
             create("transform-origin-z", 0f).setAuthoredThrough("transform-origin");
     /** CSS {@code offset-path}: places the element along a line in its containing block. @see OffsetPath */
     public static final StyleProperty<OffsetPath> OFFSET_PATH =
             create("offset-path", OffsetPath.class, OffsetPath.NONE, raw -> new OffsetValue<>(raw, OffsetPath::parse))
-                    .setWriter(OffsetPath::toString);
+                    .setWriter(OffsetPath::toString).setAllowTransition(true).setInterpolator(OffsetPath::interpolate);
     public static final StyleProperty<LengthPercent> OFFSET_DISTANCE =
             create(new LengthPercentProperty("offset-distance", LengthPercent.ZERO));
     public static final StyleProperty<OffsetRotate> OFFSET_ROTATE =
@@ -1602,10 +1592,12 @@ public class StylePropertyRegistry {
                     .setWriter(OffsetRotate::toString).setAllowTransition(true).setInterpolator(OffsetRotate::lerp);
     public static final StyleProperty<OffsetPoint> OFFSET_ANCHOR =
             create("offset-anchor", OffsetPoint.class, OffsetPoint.AUTO, raw -> new OffsetValue<>(raw, OffsetPoint::anchor))
-                    .setWriter(OffsetPoint::toString);
+                    .setWriter(OffsetPoint::toString)
+                    .setAllowTransition(true).setInterpolator(OffsetPoint::interpolate);
     public static final StyleProperty<OffsetPoint> OFFSET_POSITION =
             create("offset-position", OffsetPoint.class, OffsetPoint.NORMAL, raw -> new OffsetValue<>(raw, OffsetPoint::position))
-                    .setWriter(OffsetPoint::toString);
+                    .setWriter(OffsetPoint::toString)
+                    .setAllowTransition(true).setInterpolator(OffsetPoint::interpolate);
     // The two axes of `transform-origin`, which is how a sheet writes them; both start at the centre.
     public static final StyleProperty<LengthPercent> TRANSFORM_ORIGIN_X =
             create(new LengthPercentProperty("transform-origin-x", TransformOriginShorthand.CENTER))

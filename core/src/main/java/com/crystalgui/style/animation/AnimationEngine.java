@@ -1,7 +1,18 @@
 package com.crystalgui.style.animation;
 
+import com.crystalgui.style.property.general.floats.FloatProperty;
+import dev.vfyjxf.taffy.style.LengthPercentage;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
+import com.crystalgui.style.StyleOrigin;
+import com.crystalgui.style.property.visual.ClipPath;
+import com.crystalgui.style.property.visual.ClipPathProperty;
+import com.crystalgui.style.property.visual.motion.OffsetPath;
+import com.crystalgui.style.property.layout.grid.GridTemplate;
+import com.crystalgui.style.property.StyleSlot;
+import com.crystalgui.style.property.CssWideValue;
+import com.crystalgui.style.property.CssWide;
 import com.crystalgui.style.sheet.PropertyRule;
 import com.crystalgui.style.variable.StyleEnvironment;
 import com.crystalgui.style.variable.TypedValue;
@@ -954,6 +965,10 @@ public final class AnimationEngine {
             cancelTransition(element, property);
             return false;
         }
+        if (!property.isAllowTransition() && !transitionsDiscretely(element, property)) {
+            cancelTransition(element, property);
+            return false;
+        }
         TransitionSpec spec = specs == null ? transitionSpec(element, property) : specFor(specs, property);
         // A property that cannot be blended changes at once unless the transition says `allow-discrete`
         boolean discrete = property.isDiscrete() || property.getInterpolator() == IValueInterpolator.BINARY
@@ -964,8 +979,9 @@ public final class AnimationEngine {
             cancelTransition(element, property);
             return false;
         }
-        // A keyword and a length do not blend: that is the discrete case, unless `interpolate-size` joins them
-        if (!spec.allowDiscrete() && keywordAgainstNumber(from, to) && intrinsicEnds(element, property, from, to) == null) {
+        // A pair that does not blend is the discrete case too, unless a material draws it or `interpolate-size` joins them
+        if (!spec.allowDiscrete() && spec.material() == null && (keywordAgainstNumber(from, to) || !blends(property, from, to))
+                && intrinsicEnds(element, property, from, to) == null) {
             cancelTransition(element, property);
             return false;
         }
@@ -1147,7 +1163,7 @@ public final class AnimationEngine {
         float eased = (float) (easing == null ? progress : easing.ease(progress));
         IValueInterpolator lerp = ((StyleProperty) property).getInterpolator();
         Object value = lerp.interpolate(from, to, eased);
-        if (carries == null || progress >= 1) return value;
+        if (carries == null || progress >= 1) return inRange(property, value);
         CgSpringEasing spring = springOf(easing);
         for (Carry carry : carries) {
             double along = spring != null ? spring.response(progress, carry.velocity()) : hermite(progress, carry.velocity());
@@ -1157,7 +1173,7 @@ public final class AnimationEngine {
             Object midway = lerp.interpolate(value, onLine, 0.5f);
             value = lerp.interpolate(carry.from(), midway, 2f);
         }
-        return value;
+        return inRange(property, value);
     }
 
     /**
@@ -1313,6 +1329,25 @@ public final class AnimationEngine {
                 style.getComputed(StylePropertyRegistry.TRANSITION_DELAY),
                 style.getComputed(StylePropertyRegistry.TRANSITION_BEHAVIOR));
         return specFor(specs, property);
+    }
+
+    /**
+     * Whether a property with no transition of its own can still change at the middle of one: any but the
+     * {@code transition} and {@code animation} ones can, where the element says {@code allow-discrete}. Asked before
+     * the specs are built, as it is asked of every such property that changes.
+     */
+    private static boolean transitionsDiscretely(Styleable element, StyleProperty<?> property) {
+        if (property.name.startsWith("transition") || property.name.startsWith("animation")
+                || property == StylePropertyRegistry.INTERPOLATE_SIZE) return false;
+        ElementStyle style = element.getStyle();
+        List<TransitionSpec> specs = style.getComputed(StylePropertyRegistry.TRANSITION);
+        if (specs != null) {
+            for (TransitionSpec spec : specs) {
+                if (spec.allowDiscrete()) return true;
+            }
+        }
+        List<String> behaviors = style.getComputed(StylePropertyRegistry.TRANSITION_BEHAVIOR);
+        return behaviors != null && behaviors.contains("allow-discrete");
     }
 
     @Nullable
@@ -2096,17 +2131,21 @@ public final class AnimationEngine {
         float fromAt = 0, toAt = 1;
         T from = null, to = null;
         Keyframes.Frame fromFrame = null;
+        boolean added = false;
+        // An easing that overshoots carries the first or last interval on past its end, as Web Animations does
+        double within = at < 0 ? 0 : at >= 1 ? Math.nextDown(1f) : at;
         for (Keyframes.Frame frame : frames.frames()) {
             T value = declared(element, frame, property);
             if (value == null) continue;
+            added |= (frame.composition() == null ? spec.composition() : Composition.Mode.of(frame.composition()))
+                    != Composition.Mode.REPLACE;
             value = composed(spec, frame, property, under, value);
-            if (frame.offset() <= at) {
+            if (frame.offset() <= within) {
                 from = value;
                 fromAt = frame.offset();
                 fromFrame = frame;
             }
-            // The first frame past `at`; at 1 itself, the frame at 1
-            if (frame.offset() > at || frame.offset() >= 1f && at >= 1) {
+            if (frame.offset() > within) {
                 to = value;
                 toAt = frame.offset();
                 break;
@@ -2118,8 +2157,54 @@ public final class AnimationEngine {
         if (from == null || to == null) return from != null ? from : to;
         if (toAt <= fromAt) return to;
         CgEasing easing = fromFrame != null && fromFrame.easing() != null ? fromFrame.easing() : spec.easing();
-        float local = (float) easing.ease(Math.max(0, Math.min(1, (at - fromAt) / (toAt - fromAt))));
-        return property.getInterpolator().interpolate(from, to, local);
+        double x = (at - fromAt) / (toAt - fromAt);
+        // Past an end the curve carries on at the slope it had there, as CSS's does; an easing alone would hold
+        float local = (float) (x < 0 ? x * easing.velocity(0) : x > 1 ? 1 + (x - 1) * easing.velocity(1)
+                : easing.ease(x));
+        // An animation below its start shows the start, where a transition of `display` shows the other end
+        if (at < 0 && property.isDiscrete()) return from;
+        if (added && from instanceof GridTemplate a && to instanceof GridTemplate b && !GridTemplate.blendsThroughout(a, b)) {
+            return local < 0.5f ? from : to;
+        }
+        // `auto` and a length have nothing between them, as for a transition
+        if (keywordAgainstNumber(from, to) && intrinsicEnds(element, property, from, to) == null) return local < 0.5f ? from : to;
+        return inRange(property, property.getInterpolator().interpolate(from, to, local));
+    }
+
+    /** Whether a property reads no negative value: asked of its parser once. */
+    private static final Map<StyleProperty<?>, Boolean> NEVER_NEGATIVE = new ConcurrentHashMap<>();
+
+    /** A blend carried past its ends, held to what the property takes, as CSS clamps one. */
+    @SuppressWarnings("unchecked")
+    private static <T> T inRange(StyleProperty<?> property, T value) {
+        if (value instanceof Float number) {
+            float held = number;
+            if (property instanceof FloatProperty ranged) held = Math.max(ranged.getMin(), Math.min(ranged.getMax(), held));
+            if (held < 0f && neverNegative(property, "1")) held = 0f;
+            return held == number ? value : (T) Float.valueOf(held);
+        }
+        if (value instanceof TaffyDimension size && (size.isLength() || size.getType() == TaffyDimension.Type.PERCENT)
+                && size.getValue() < 0f && neverNegative(property, "1px")) {
+            return (T) (size.isLength() ? TaffyDimension.length(0f) : TaffyDimension.percent(0f));
+        }
+        if (value instanceof LengthPercent length && length.value < 0f && neverNegative(property, "1px")) {
+            return (T) (length.percent ? LengthPercent.percent(0f) : LengthPercent.px(0f));
+        }
+        if (value instanceof LengthPercentage length && !length.isCalc() && length.getValue() < 0f
+                && neverNegative(property, "1px")) {
+            return (T) (length.isPercent() ? LengthPercentage.percent(0f) : LengthPercentage.length(0f));
+        }
+        if (value instanceof LengthPercentageAuto length && length.isLength() && length.getValue() < 0f
+                && neverNegative(property, "1px")) {
+            return (T) LengthPercentageAuto.length(0f);
+        }
+        return value;
+    }
+
+    /** Whether it reads {@code positive} and refuses its negative. */
+    private static boolean neverNegative(StyleProperty<?> property, String positive) {
+        return NEVER_NEGATIVE.computeIfAbsent(property, asked -> asked.valueParser.parse(positive).compute() != null
+                && asked.valueParser.parse("-" + positive).compute() == null);
     }
 
     @SuppressWarnings("unchecked")
@@ -2407,7 +2492,9 @@ public final class AnimationEngine {
             StyleValue<?> value = declaration.value();
             if (value instanceof DeferredValue<?> deferred) value = deferred.resolve(environmentNow(element, property.name));
             if (value == null) continue;
-            if (value instanceof FontRelative<?> relative && relative.isFontRelative()) {
+            if (value instanceof CssWideValue<?> wide) {
+                found = keyword(element, property, wide.keyword());
+            } else if (value instanceof FontRelative<?> relative && relative.isFontRelative()) {
                 Float size = element.getStyle().getComputed(StylePropertyRegistry.FONT_SIZE);
                 if (size == null) continue;
                 found = (T) relative.resolveAgainst(size);
@@ -2416,5 +2503,37 @@ public final class AnimationEngine {
             }
         }
         return found;
+    }
+
+    /** What a CSS-wide keyword in a keyframe comes to on {@code element}. */
+    @Nullable
+    private static <T> T keyword(Styleable element, StyleProperty<T> property, CssWide keyword) {
+        if (keyword == CssWide.REVERT) {
+            StyleSlot<T> under = element.getStyle().candidateAt(property, StyleOrigin.USER_AGENT);
+            if (under == null) under = element.getStyle().candidateAt(property, StyleOrigin.DEFAULT);
+            if (under != null && !under.unset()) return under.value();
+            keyword = CssWide.UNSET;
+        }
+        if (keyword == CssWide.INHERIT || keyword == CssWide.UNSET && property.isInheritable()) {
+            Styleable parent = element.inheritsFrom();
+            T inherited = parent == null ? null : parent.getStyle().getComputed(property);
+            if (inherited != null) return inherited;
+        }
+        return property.initialValue;
+    }
+
+    /**
+     * Whether there is anything between {@code from} and {@code to}: one that only ever answers with an end does not
+     * blend. Asked past the ends too, since two whole numbers next to each other round to an end between them.
+     */
+    private static <T> boolean blends(StyleProperty<T> property, T from, T to) {
+        if (property instanceof VariableProperty) return true;
+        // Two track lists that pair up are blended even where no one track of them is
+        if (from instanceof GridTemplate a && to instanceof GridTemplate b) return GridTemplate.pairsUp(a, b);
+        if (from instanceof ClipPath a && to instanceof ClipPath b) return ClipPathProperty.pairsUp(a, b);
+        if (from instanceof OffsetPath a && to instanceof OffsetPath b) return OffsetPath.pairsUp(a, b);
+        IValueInterpolator<T> lerp = property.getInterpolator();
+        return !(from.equals(lerp.interpolate(from, to, 0.25f)) && to.equals(lerp.interpolate(from, to, 0.75f))
+                && from.equals(lerp.interpolate(from, to, -1f)) && to.equals(lerp.interpolate(from, to, 2f)));
     }
 }
