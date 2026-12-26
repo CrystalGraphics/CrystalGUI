@@ -1,6 +1,8 @@
 package com.crystalgui.ui.box;
 
+import com.crystalgui.style.CssDefaults;
 import com.crystalgui.style.sheet.StyleSheet;
+import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.testsupport.UiDocumentTestBase;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.text.UIText;
@@ -36,5 +38,36 @@ public class BoxBesideFloatTest extends UiDocumentTestBase {
         document.update(W, H);
         assertEquals(0f, item.box().x(), 0.5f);
         assertEquals(250f, floated.box().x(), 0.5f);
+    }
+
+    /** A float of an earlier block pushes later blocks' lines aside, until they are past it. */
+    @Test
+    public void linesFlowRoundAnEarlierBlocksFloat() {
+        document.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
+        document.styles().addStylesheet(StyleSheet.parse("body, .page { margin: 0; } .page { width: 300px; } "
+                + ".float { float: left; width: 50px; height: 15px; } "
+                + ".item { display: inline-block; width: 100px; height: 10px; vertical-align: top; } "
+                + ".block { line-height: 10px; font-size: 10px; }"));
+        UIElement page = new UIElement();
+        page.addClass("page");
+        UIElement first = new UIElement();
+        UIElement floated = new UIElement();
+        floated.addClass("float");
+        first.append(floated);
+        UIElement block = new UIElement();
+        block.addClass("block");
+        UIElement[] items = new UIElement[6];
+        for (int i = 0; i < items.length; i++) {
+            items[i] = new UIElement();
+            items[i].addClass("item");
+            block.append(items[i]);
+        }
+        page.append(first);
+        page.append(block);
+        document.append(page);
+        document.update(W, H);
+        assertEquals("beside the float", 50f, items[0].box().x(), 0.5f);
+        assertEquals("two to a line there", 50f, items[2].box().x(), 0.5f);
+        assertEquals("past it", 0f, items[4].box().x(), 0.5f);
     }
 }
