@@ -277,6 +277,12 @@ fire can grow when somebody points at it.
 
 ## A browser's typography, sharp at any size
 
+<!-- DRAFT PICTURE, book of poems: start -->
+
+<img src="docs/images/readme/poems.avif" width="880" alt="A book of poems made with CrystalGUI. Its pages turn like paper, from Emily Dickinson's verse in giant italics to a Japanese poem that reads down the page, an Arabic one, one that falls like rain, and a Chinese one inside a full moon, which zooms in to a single sharp character">
+
+<!-- DRAFT PICTURE, book of poems: end -->
+
 Blurry, uneven text gives a UI away. CrystalGUI shapes its letters with **HarfBuzz, the same library that Chrome
 uses**, and draws them on the graphics card, so a word stays crisp whether it's a tiny label or fills the whole screen.
 
