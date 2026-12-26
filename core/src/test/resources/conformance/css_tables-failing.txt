@@ -120,8 +120,6 @@ css/css-tables/fixed-layout-1.html
   every element is where Chrome puts it
 css/css-tables/fixed-table-layout-collapsed-border-rtl-001.html
   every element is where Chrome puts it
-css/css-tables/fixed-table-layout-collapsed-border-rtl-002.html
-  every element is where Chrome puts it
 css/css-tables/fractional-percent-width.html
   every element is where Chrome puts it
 css/css-tables/height-distribution/computing-row-measure-0.html
@@ -156,8 +154,6 @@ css/css-tables/multicol-table-crash.html
   every element is where Chrome puts it
 css/css-tables/paint/col-change-span-bg-invalidation-002.html
   every element is where Chrome puts it
-css/css-tables/paint/col-paint-htb-rtl.html
-  every element is where Chrome puts it
 css/css-tables/paint/col-paint-vrl-rtl.html
   every element is where Chrome puts it
 css/css-tables/percent-height-overflow-auto-in-restricted-block-size-cell.html
@@ -175,10 +171,6 @@ css/css-tables/percent-width-ignored-003.tentative.html
 css/css-tables/remove-caption-from-anon-table.html
   every element is where Chrome puts it
 css/css-tables/remove-colgroup-from-anon-table.html
-  every element is where Chrome puts it
-css/css-tables/row-group-margin-border-padding.html
-  every element is where Chrome puts it
-css/css-tables/row-margin-border-padding.html
   every element is where Chrome puts it
 css/css-tables/rowspan-cell-border-after-color.html
   every element is where Chrome puts it
