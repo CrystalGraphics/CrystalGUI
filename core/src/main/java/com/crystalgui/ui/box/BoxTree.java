@@ -1282,6 +1282,15 @@ public final class BoxTree {
     private void readOwn(Box box) {
         Layout layout = taffy.getLayout(box.taffyId);
         float x = layout.location().x, y = layout.location().y;
+        Box ruby = box.naturalHost;
+        // Under a ruby's column node: a line places these itself, and otherwise the column's place is theirs too
+        if (ruby != null && ruby.rubyColumns != null && ruby.inlineRun == null) {
+            NodeId column = taffy.getParent(box.taffyId);
+            if (column != null && column != ruby.taffyId) {
+                x += taffy.getLayout(column).location().x;
+                y += taffy.getLayout(column).location().y;
+            }
+        }
         float width = layout.size().width, height = layout.size().height;
         float contentWidth = layout.contentSize().width, contentHeight = layout.contentSize().height;
         FloatRect border = layout.border(), padding = layout.padding(), margin = layout.margin();

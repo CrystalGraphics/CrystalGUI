@@ -10,7 +10,7 @@ import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.text.UIText;
 
-/** {@code display: ruby}: one box in the line, its annotation over its base. */
+/** {@code display: ruby}: columns in the line, each annotation over its base. */
 public class RubyLayoutTest {
 
     private static final String CSS = ".p { display: block; width: 300px; } .r { display: ruby; }"
@@ -57,5 +57,60 @@ public class RubyLayoutTest {
         p.append(ruby);
         lay(".r { ruby-position: under; }", p);
         assertTrue(note.box().y() >= base.box().y() + base.box().height() - 0.5f);
+    }
+
+    @Test
+    public void aLineBreaksBetweenColumns() {
+        UIElement p = new UIElement().addClass("p"), ruby = new UIElement().addClass("r");
+        UIText first = new UIText("first pair"), one = new UIText("1"), second = new UIText("second pair"),
+                two = new UIText("2");
+        one.addClass("rt");
+        two.addClass("rt");
+        ruby.append(first).append(one).append(second).append(two);
+        p.append(ruby);
+        lay(".p { width: 70px; }", p);
+        assertTrue(second.box().y() >= first.box().y() + first.box().height() - 0.5f);
+        assertTrue(two.box().y() + two.box().height() <= second.box().y() + 0.5f);
+        assertEquals(first.box().x(), second.box().x(), 1f);
+    }
+
+    @Test
+    public void aBaseTooLongForALineWrapsInItsColumn() {
+        UIElement p = new UIElement().addClass("p"), ruby = new UIElement().addClass("r");
+        UIText base = new UIText("a base of many words that no line holds"), note = new UIText("x");
+        note.addClass("rt");
+        ruby.append(base).append(note);
+        p.append(ruby);
+        lay(".p { width: 90px; }", p);
+        assertTrue(base.box().width() <= 90.5f);
+        assertTrue(base.box().height() > 2 * note.box().height());
+        assertTrue(p.box().height() >= base.box().height() + note.box().height() - 0.5f);
+    }
+
+    @Test
+    public void outsideALineTheColumnsAreARow() {
+        UIElement flex = new UIElement().addClass("f"), ruby = new UIElement().addClass("r");
+        UIText first = new UIText("one"), one = new UIText("1"), second = new UIText("two"), two = new UIText("2");
+        one.addClass("rt");
+        two.addClass("rt");
+        ruby.append(first).append(one).append(second).append(two);
+        flex.append(ruby);
+        lay(".f { display: flex; flex-direction: row; width: 300px; }", flex);
+        assertEquals(first.box().y(), second.box().y(), 0.5f);
+        assertTrue(second.box().x() >= first.box().x() + first.box().width() - 0.5f);
+        assertTrue(one.box().y() + one.box().height() <= first.box().y() + 0.5f);
+    }
+
+    @Test
+    public void anAnnotationWithNoBaseStaysWithTheOthers() {
+        UIElement p = new UIElement().addClass("p"), ruby = new UIElement().addClass("r");
+        UIText base = new UIText("base"), one = new UIText("1"), two = new UIText("2");
+        one.addClass("rt");
+        two.addClass("rt");
+        ruby.append(base).append(one).append(two);
+        p.append(ruby);
+        lay("", p);
+        assertEquals(one.box().y(), two.box().y(), 1f);
+        assertTrue(two.box().x() >= base.box().x() + base.box().width() - 0.5f);
     }
 }

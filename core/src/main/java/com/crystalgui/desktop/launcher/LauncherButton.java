@@ -66,6 +66,8 @@ public class LauncherButton extends Button {
         Desktop desktop = Desktop.ifPresent(document());
         if (desktop != null) desktop.windowManager().deactivate();
         launcher.showFor(this, this);
+        // So typing searches at once
+        if (document() != null) document().focus().requestFocus(launcher.searchField().field());
         // LIT WHILE ITS MENU IS UP, as an entry is while its jump list is: :hover also matches over the menu, being
         // this button's descendant, and goes the moment the pointer leaves both.
         setState(Taskbar.MENU_OPEN_STATE, true);
