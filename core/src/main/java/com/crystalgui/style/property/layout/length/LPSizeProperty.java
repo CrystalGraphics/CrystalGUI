@@ -1,6 +1,7 @@
 package com.crystalgui.style.property.layout.length;
 
 import com.crystalgui.style.property.StyleProperty;
+import com.crystalgui.style.property.layout.LengthMix;
 import dev.vfyjxf.taffy.style.LengthPercentage;
 import lombok.experimental.Accessors;
 
@@ -21,16 +22,7 @@ public class LPSizeProperty extends StyleProperty<LPSize> {
     }
 
     private LengthPercentage interpolateLengthPercentage(LengthPercentage from, LengthPercentage to, float interpolation) {
-        // Only interpolate if both values are the same numeric type
-        if (from.isLength() && to.isLength()) {
-            float interpolated = from.getValue() + (to.getValue() - from.getValue()) * interpolation;
-            return LengthPercentage.length(interpolated);
-        } else if (from.isPercent() && to.isPercent()) {
-            float interpolated = from.getValue() + (to.getValue() - from.getValue()) * interpolation;
-            return LengthPercentage.percent(interpolated);
-        }
-
-        // For different types, use binary snap
-        return interpolation < 0.5f ? from : to;
+        LengthPercentage mixed = LengthMix.of(from, to, interpolation);
+        return mixed != null ? mixed : interpolation < 0.5f ? from : to;
     }
 }

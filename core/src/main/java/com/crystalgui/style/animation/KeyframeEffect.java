@@ -11,6 +11,8 @@ import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.StyleValue;
 import com.crystalgui.style.sheet.StyleRule;
+import com.crystalgui.style.property.CssWide;
+import com.crystalgui.style.property.CssWideValue;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -254,6 +256,16 @@ public final class KeyframeEffect extends AnimationEffect {
             return;
         }
         Shorthand shorthand = Shorthands.byName(name);
+        CssWide keyword = CssWide.of(value);
+        if (keyword != null) {
+            StyleProperty<?> one = shorthand == null ? StylePropertyRegistry.byName(name) : null;
+            if (one == null && shorthand == null) throw new IllegalArgumentException("no CSS property '" + name + "'");
+            List<StyleProperty<?>> all = one == null ? shorthand.longhands() : List.<StyleProperty<?>>of(one);
+            for (StyleProperty<?> each : all) {
+                into.add(new StyleRule.Declaration(each, new CssWideValue<>(keyword), false));
+            }
+            return;
+        }
         if (shorthand != null) {
             if (!shorthand.expand(into, value, false)) throw new IllegalArgumentException("'" + value + "' is no " + name);
             return;

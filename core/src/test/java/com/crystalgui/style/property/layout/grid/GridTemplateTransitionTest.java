@@ -15,6 +15,10 @@ public class GridTemplateTransitionTest {
         return LayoutProperties.GRID_TEMPLATE_COLUMNS.valueParser.parse(value).compute();
     }
 
+    private static String written(GridTemplate template) {
+        return LayoutProperties.GRID_TEMPLATE_COLUMNS.write(template);
+    }
+
     private static GridTemplate halfway(String from, String to) {
         return GridTemplate.interpolate(css(from), css(to), 0.5f);
     }
@@ -30,9 +34,9 @@ public class GridTemplateTransitionTest {
 
     @Test
     public void templatesThatCannotBlendChangeHalfway() {
-        GridTemplate from = css("100px 1fr"), to = css("50% 1fr");
-        assertSame(from, GridTemplate.interpolate(from, to, 0.4f));
-        assertSame(to, GridTemplate.interpolate(from, to, 0.6f));
+        GridTemplate from = css("auto 1fr"), to = css("50% 1fr");
+        assertEquals(written(from), written(GridTemplate.interpolate(from, to, 0.4f)));
+        assertEquals(written(to), written(GridTemplate.interpolate(from, to, 0.6f)));
         GridTemplate two = css("1fr 1fr"), three = css("1fr 1fr 1fr");
         assertSame(three, GridTemplate.interpolate(two, three, 0.6f));
     }

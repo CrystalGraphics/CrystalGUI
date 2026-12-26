@@ -3,11 +3,13 @@ package com.crystalgui.style.property.visual.motion;
 import com.crystalgui.style.CssAngle;
 import com.crystalgui.style.CssParsingUtil;
 import com.crystalgui.style.property.visual.ClipPath;
+import com.crystalgui.style.property.visual.ClipPathProperty;
 import com.crystalgui.style.property.visual.DrawableAlign;
 
 import javax.annotation.Nullable;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 
 /**
  * CSS {@code offset-path}: the line an element is placed along, measured in its containing block.
@@ -65,7 +67,7 @@ public record OffsetPath(String written, @Nullable ClipPath shape, boolean place
                     box = named;
                 }
             }
-            return ray == null ? null : new OffsetPath(text, box, false, ray);
+            return ray == null ? null : new OffsetPath(written(ray, box), box, false, ray);
         }
         // path() here is its data alone: there is no inside to a line
         if (lower.startsWith("path(") && !lower.substring(5).trim().startsWith("\"") && !lower.substring(5).trim().startsWith("'")) {
@@ -73,7 +75,54 @@ public record OffsetPath(String written, @Nullable ClipPath shape, boolean place
         }
         ClipPath shape = ClipPath.parse(text);
         if (shape == null || shape.isNone()) return null;
-        return new OffsetPath(text, shape, lower.contains(" at ") || lower.contains("(at "), null);
+        // Where it is measured anyway, so naming it says nothing
+        if (!shape.ownsBox() && shape.box() == ClipPath.GeometryBox.BORDER_BOX) shape = shape.in(null);
+        boolean placed = lower.contains(" at ") || lower.contains("(at ");
+        return new OffsetPath(written(shape, placed), shape, placed, null);
+    }
+
+    /** {@code t} of the way between two shapes or two rays, or whichever is nearer where there is nothing between. */
+    public static OffsetPath interpolate(OffsetPath from, OffsetPath to, float t) {
+        OffsetPath nearer = t < 0.5f ? from : to;
+        if (!pairsUp(from, to)) return nearer;
+        if (from.ray != null) {
+            Ray a = from.ray, b = to.ray;
+            Ray ray = new Ray(a.degrees() + (b.degrees() - a.degrees()) * t, a.size(), a.contain(), a.at());
+            return new OffsetPath(written(ray, from.shape), from.shape, false, ray);
+        }
+        ClipPath shape = ClipPathProperty.interpolate(from.shape, to.shape, t);
+        if (shape == from.shape) return from;
+        if (shape == to.shape) return to;
+        return new OffsetPath(written(shape, from.placed), shape, from.placed, null);
+    }
+
+    /** Whether there is anything between the two, their boxes aside. */
+    public static boolean pairsUp(OffsetPath from, OffsetPath to) {
+        if (from.ray != null || to.ray != null) {
+            if (from.ray == null || to.ray == null) return false;
+            Ray a = from.ray, b = to.ray;
+            return a.size() == b.size() && a.contain() == b.contain() && Objects.equals(a.at(), b.at())
+                    && Objects.equals(from.shape, to.shape);
+        }
+        return from.shape != null && to.shape != null && from.placed == to.placed
+                && ClipPathProperty.pairsUp(from.shape, to.shape);
+    }
+
+    private static String written(Ray ray, @Nullable ClipPath box) {
+        StringBuilder out = new StringBuilder("ray(").append(ray.degrees()).append("deg ")
+                .append(ray.size().name().toLowerCase(Locale.ROOT).replace('_', '-'));
+        if (ray.contain()) out.append(" contain");
+        if (ray.at() != null) out.append(" at ").append(ray.at());
+        out.append(')');
+        if (box != null) out.append(' ').append(box);
+        return out.toString();
+    }
+
+    /** A circle or ellipse that says no centre keeps saying none. */
+    private static String written(ClipPath shape, boolean placed) {
+        String text = shape.toString();
+        if (placed || shape.ellipse() == null) return text;
+        return text.substring(0, text.indexOf(" at ")) + text.substring(text.indexOf(')'));
     }
 
     @Nullable

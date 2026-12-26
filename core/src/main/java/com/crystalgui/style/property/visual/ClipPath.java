@@ -1,6 +1,9 @@
 package com.crystalgui.style.property.visual;
 
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import com.crystalgraphics.render.ui.svg.CgSvgPath;
+import com.crystalgraphics.svg.parse.SvgPathData;
 import com.crystalgui.style.CssParsingUtil;
 import com.crystalgui.style.property.visual.border.LengthPercent;
 
@@ -25,8 +28,9 @@ import javax.annotation.Nullable;
  * beside it. A box named alone clips to that box with the element's own corners.</p>
  *
  * <ul>
- *   <li>Transitions between two shapes of one kind whose units agree (a zero agrees with either); anything else
- *       snaps, {@code none} and {@code shape()} included.</li>
+ *   <li>Transitions between two shapes of one kind measured in one box, {@code inset()}, {@code rect()} and
+ *       {@code xywh()} counting as one; {@code path()} and {@code shape()} blend with each other too, where their
+ *       commands are the same. Anything else swaps halfway, {@code none} included.</li>
  *   <li>The box's own stroked {@code outline} rings the clip rather than the box, with the clip's corners, so a
  *       panel revealed by its clip keeps its rim on every edge of what shows. The web's clips the outline away.</li>
  * </ul>
@@ -257,6 +261,91 @@ public record ClipPath(@Nullable LengthPercent top, @Nullable LengthPercent righ
             return new Outlines(p, ends.stream().mapToInt(Integer::intValue).toArray(), evenOdd);
         }
 
+        /** The shape of {@code steps}, written the one way a blended one is. */
+        static Shape of(boolean evenOdd, List<Step> steps) {
+            StringBuilder out = new StringBuilder("shape(");
+            if (evenOdd) out.append("evenodd ");
+            for (int i = 0; i < steps.size(); i++) {
+                Step step = steps.get(i);
+                if (i > 0) out.append(", ");
+                char command = Character.toUpperCase(step.command());
+                List<Number> n = step.numbers();
+                if (command == 'Z') {
+                    out.append("close");
+                    continue;
+                }
+                String way = i == 0 ? "from" : Character.isLowerCase(step.command()) ? "by" : "to";
+                if (i > 0) {
+                    out.append(switch (command) {
+                        case 'M' -> "move ";
+                        case 'L' -> "line ";
+                        case 'H' -> "hline ";
+                        case 'V' -> "vline ";
+                        case 'C', 'Q' -> "curve ";
+                        case 'S', 'T' -> "smooth ";
+                        default -> "arc ";
+                    });
+                }
+                out.append(way).append(' ');
+                switch (command) {
+                    case 'H', 'V' -> out.append(n.get(0).length());
+                    case 'C' -> out.append(pairAt(n, 4)).append(" with ").append(pairAt(n, 0)).append(" / ").append(pairAt(n, 2));
+                    case 'Q', 'S' -> out.append(pairAt(n, 2)).append(" with ").append(pairAt(n, 0));
+                    case 'A' -> {
+                        out.append(pairAt(n, 5)).append(" of ").append(n.get(0).length());
+                        if (n.get(0).axis() != 2) out.append(' ').append(n.get(1).length());
+                        if (n.get(4).value() != 0f) out.append(" cw");
+                        if (n.get(3).value() != 0f) out.append(" large");
+                        if (n.get(2).value() != 0f) out.append(" rotate ").append(n.get(2).value()).append("deg");
+                    }
+                    default -> out.append(pairAt(n, 0));
+                }
+            }
+            return new Shape(out.append(')').toString(), evenOdd, List.copyOf(steps));
+        }
+
+        private static String pairAt(List<Number> numbers, int at) {
+            return numbers.get(at).length() + " " + numbers.get(at + 1).length();
+        }
+
+        /** Whether the two have the same commands, so that one morphs into the other. */
+        boolean pairsUp(Shape other) {
+            if (evenOdd != other.evenOdd || steps.size() != other.steps.size()) return false;
+            for (int i = 0; i < steps.size(); i++) {
+                Step a = steps.get(i), b = other.steps.get(i);
+                if (a.command() != b.command() || a.numbers().size() != b.numbers().size()) return false;
+                for (int k = 0; k < a.numbers().size(); k++) {
+                    Number x = a.numbers().get(k), y = b.numbers().get(k);
+                    if ((x.length() == null) != (y.length() == null)) return false;
+                    // Against another axis, a percentage is a different number
+                    if (x.axis() != y.axis() && x.length() != null && x.length().percent && y.length().percent) return false;
+                }
+            }
+            return true;
+        }
+
+        /** {@code t} of the way to {@code other}, which {@link #pairsUp}s with this. An arc's flags switch halfway. */
+        Shape mix(Shape other, float t) {
+            List<Step> out = new ArrayList<>(steps.size());
+            for (int i = 0; i < steps.size(); i++) {
+                Step a = steps.get(i), b = other.steps.get(i);
+                List<Number> numbers = new ArrayList<>(a.numbers().size());
+                for (int k = 0; k < a.numbers().size(); k++) {
+                    Number x = a.numbers().get(k), y = b.numbers().get(k);
+                    if (x.length() != null) {
+                        int axis = x.length().percent ? x.axis() : y.axis();
+                        numbers.add(new Number(LengthPercent.lerp(x.length(), y.length(), t), axis, 0f));
+                    } else {
+                        boolean flag = Character.toUpperCase(a.command()) == 'A' && k >= 3;
+                        float value = flag ? (t < 0.5f ? x : y).value() : x.value() + (y.value() - x.value()) * t;
+                        numbers.add(new Number(null, x.axis(), value));
+                    }
+                }
+                out.add(new Step(a.command(), List.copyOf(numbers)));
+            }
+            return of(evenOdd, out);
+        }
+
         /** {@code [nonzero | evenodd] from <x> <y>, <command>#}, or null. */
         @Nullable
         static Shape parse(String text) {
@@ -276,7 +365,7 @@ public record ClipPath(@Nullable LengthPercent top, @Nullable LengthPercent righ
                 if (step == null) return null;
                 steps.add(step);
             }
-            return new Shape(text, ruled && head[0].equals("evenodd"), List.copyOf(steps));
+            return of(ruled && head[0].equals("evenodd"), steps);
         }
 
         @Nullable
@@ -479,6 +568,43 @@ public record ClipPath(@Nullable LengthPercent top, @Nullable LengthPercent righ
         return new ClipPath(top, right, bottom, left, round, ellipse, polygon, reading, shape, box, ownsBox, reference);
     }
 
+    /** {@code rect()} and {@code xywh()} as the {@code inset()} they come to, which is what they blend as. */
+    public ClipPath asInset() {
+        if (top == null || reading == Reading.INSET) return this;
+        LengthPercent full = LengthPercent.percent(1f);
+        ClipPath inset = reading == Reading.RECT
+                ? edges(Reading.INSET, top, full.minus(right), full.minus(bottom), left, round)
+                // `xywh()` holds y, width, height, x
+                : edges(Reading.INSET, top, full.minus(left.plus(right)), full.minus(top.plus(bottom)), left, round);
+        return inset.in(box);
+    }
+
+    /** A {@code path()} as the {@code shape()} of its commands, which is what the two blend as; anything else is itself. */
+    ClipPath asShape() {
+        if (polygon == null || polygon.path() == null) return this;
+        String data = SvgPathData.mix(polygon.path(), polygon.path(), 0f);
+        if (data == null) return this;
+        List<Shape.Step> steps = new ArrayList<>();
+        Matcher command = COMMAND.matcher(data);
+        while (command.find()) {
+            char letter = command.group(1).charAt(0), upper = Character.toUpperCase(letter);
+            String[] given = command.group(2).trim().split(" +");
+            List<Shape.Number> numbers = new ArrayList<>();
+            for (int i = 0; upper != 'Z' && i < given.length; i++) {
+                float value = Float.parseFloat(given[i]);
+                // An arc's angle and two flags are numbers, not lengths
+                boolean plain = upper == 'A' && i >= 2 && i <= 4;
+                int axis = upper == 'V' || i % 2 == (upper == 'A' && i > 4 ? 0 : 1) ? 1 : 0;
+                numbers.add(new Shape.Number(plain ? null : LengthPercent.px(value), plain ? 0 : axis, plain ? value : 0f));
+            }
+            // A shape starts `from` a point, whichever case the path's own M had
+            steps.add(new Shape.Step(steps.isEmpty() ? 'M' : letter, List.copyOf(numbers)));
+        }
+        return steps.isEmpty() ? this : shape(Shape.of(polygon.evenOdd(), steps)).in(box);
+    }
+
+    private static final Pattern COMMAND = Pattern.compile("([MmLlHhVvCcSsQqTtAaZz])([^MmLlHhVvCcSsQqTtAaZz]*)");
+
     /** {@code url(#id)}: the {@code clipPath} of an {@code svg} with that id. */
     public static ClipPath reference(String id) {
         return new ClipPath(null, null, null, null, Corners.ZERO, null, null, Reading.INSET, null, null, false, id);
@@ -596,6 +722,12 @@ public record ClipPath(@Nullable LengthPercent top, @Nullable LengthPercent righ
         }
         return corners.isEmpty() ? null : polygon(new Polygon(before.equals("evenodd"), List.copyOf(corners),
                 List.copyOf(outlines), data, LengthPercent.ZERO));
+    }
+
+    /** Path data with its commands and numbers apart, {@code M 10 20 H 30}, as a browser writes it and a blend does. */
+    static String spaced(String data) {
+        String plain = SvgPathData.mix(data, data, 0f);
+        return plain == null ? data : plain.replaceAll("([MmLlHhVvCcSsQqTtAaZz])", " $1 ").trim().replaceAll(" +", " ");
     }
 
     /** {@code [nonzero | evenodd] [round <radius>], <x> <y>, <x> <y>, ...}. */
@@ -716,10 +848,12 @@ public record ClipPath(@Nullable LengthPercent top, @Nullable LengthPercent righ
             return (ellipse.circle() ? "circle(" : "ellipse(") + radii + " at " + ellipse.centreX() + " "
                     + ellipse.centreY() + ")";
         }
-        return switch (reading) {
-            case INSET -> "inset(" + top + " " + right + " " + bottom + " " + left + round.written() + ")";
-            case RECT -> "rect(" + top + " " + right + " " + bottom + " " + left + round.written() + ")";
-            case XYWH -> "xywh(" + left + " " + top + " " + right + " " + bottom + round.written() + ")";
-        };
+        if (reading == Reading.RECT) return "rect(" + top + " " + right + " " + bottom + " " + left + round.written() + ")";
+        if (reading == Reading.XYWH) return "xywh(" + left + " " + top + " " + right + " " + bottom + round.written() + ")";
+        // As short as CSS writes it
+        String t = top.toString(), r = right.toString(), b = bottom.toString(), l = left.toString();
+        String sides = !l.equals(r) ? t + " " + r + " " + b + " " + l : !b.equals(t) ? t + " " + r + " " + b
+                : !r.equals(t) ? t + " " + r : t;
+        return "inset(" + sides + round.written() + ")";
     }
 }
