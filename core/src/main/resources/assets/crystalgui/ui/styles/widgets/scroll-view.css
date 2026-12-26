@@ -60,68 +60,24 @@
     height: var(--scrollbar-size);
 }
 
-:state(scroll-view)::part(viewport) {
-    /* No flex-direction or minimum: ScrollerView says those in Java */
-    display: flex;
-    position: relative;
-    box-sizing: border-box;
-    flex-shrink: 0;
-}
-
-:state(scroll-view)::part(corner) {
-    display: flex;
-    flex-direction: column;
-    position: absolute;
-    box-sizing: border-box;
-    min-width: 0;
-    min-height: 0;
-    flex-shrink: 0;
-}
-
-scrollerview {
-    display: flex;
-    position: relative;
-    box-sizing: border-box;
-    min-width: 0;
-    min-height: 0;
-    flex-shrink: 0;
-}
-
-:state(scroll-view)::part(v-scroller),
-:state(scroll-view)::part(h-scroller) {
-    /* `scroller` below can't reach a bar inside a shadow tree. Absolute as ScrollerView says in Java, which
-       that rule's `relative` would undo */
-    display: flex;
-    position: absolute;
-    box-sizing: border-box;
-    min-width: 0;
-    min-height: 0;
-    flex-shrink: 0;
-}
-
 /* ── The bar ─────────────────────────────────────────────────────────── */
 
-scroller {
+/* What ScrollerView says in Java too, which web-widgets.css would undo */
+:state(scroll-view)::part(corner),
+:state(scroll-view)::part(v-scroller),
+:state(scroll-view)::part(h-scroller) {
+    position: absolute;
+}
+
+/* Its minimum is ScrollerView's to say, so it isn't in web-widgets.css */
+:state(scroll-view)::part(viewport) {
     display: flex;
     position: relative;
     box-sizing: border-box;
-    min-width: 0;
-    min-height: 0;
     flex-shrink: 0;
+}
 
-    &::part(track),
-    &::part(thumb),
-    &::part(head),
-    &::part(tail) {
-        display: flex;
-        flex-direction: column;
-        position: relative;
-        box-sizing: border-box;
-        min-width: 0;
-        min-height: 0;
-        flex-shrink: 0;
-    }
-
+scroller {
     &::part(track) {
         background: var(--scrollbar-track);
     }

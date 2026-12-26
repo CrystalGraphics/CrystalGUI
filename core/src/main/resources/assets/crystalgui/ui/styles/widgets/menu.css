@@ -23,33 +23,12 @@ menu {
 
     /* Its height is limited by Menu, which knows how much room there is */
     &::part(scroller) {
-        display: flex;
-        flex-direction: column;
-        position: relative;
-        box-sizing: border-box;
-        min-width: 0;
         min-height: 0;
         flex-shrink: 1;
     }
 
-    /* No flex-direction: Menu says it in Java */
-    &::part(item-slot) {
-        display: flex;
-        position: relative;
-        box-sizing: border-box;
-        min-width: 0;
-        min-height: 0;
-        flex-shrink: 0;
-    }
-
     &::part(items) {
-        display: flex;
         flex-direction: column;
-        position: relative;
-        box-sizing: border-box;
-        min-width: 0;
-        min-height: 0;
-        flex-shrink: 0;
         gap: 4px;
     }
 }
