@@ -671,6 +671,7 @@ final class InlineLayout {
      */
     void measureBoxes(TaffyTree taffy, BoxReader reader) {
         TaffySize<AvailableSpace> content = TaffySize.of(AvailableSpace.maxContent(), AvailableSpace.maxContent());
+        if (!anyUnmeasured(taffy)) return;
         // The innermost first: an inline-block of inline-blocks is as wide as what they measure
         List<Box> inner = new ArrayList<>(containers);
         inner.sort(Comparator.comparingInt(InlineLayout::depth).reversed());
@@ -678,13 +679,28 @@ final class InlineLayout {
             for (Run run : container.inlineRuns) {
                 for (Part part : run.parts) {
                     Box item = part.box();
-                    if (!atomic(item) || !taffy.isDirty(item.taffyId) && item.read) continue;
+                    if (!unmeasured(taffy, item)) continue;
                     taffy.computeLayout(item.taffyId, content);
                     reader.read(item);
                     changed(taffy, run);
                 }
             }
         }
+    }
+
+    private boolean anyUnmeasured(TaffyTree taffy) {
+        for (Box container : containers) {
+            for (Run run : container.inlineRuns) {
+                for (Part part : run.parts) {
+                    if (unmeasured(taffy, part.box())) return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static boolean unmeasured(TaffyTree taffy, Box item) {
+        return atomic(item) && (taffy.isDirty(item.taffyId) || !item.read);
     }
 
     private static int depth(Box box) {
