@@ -6867,24 +6867,6 @@ css/css-env/env-parsing.html
   takes width: env(safe-area-inset-top, )
 css/css-flexbox/balance/flex-flow-shorthand.html
   expands flex-flow: balance
-  expands flex-flow: column wrap balance
-  expands flex-flow: wrap-reverse balance row-reverse
-css/css-flexbox/balance/flex-flow-valid.html
-  takes flex-flow: balance
-  takes flex-flow: row balance
-  takes flex-flow: row wrap balance
-  takes flex-flow: balance wrap row
-  takes flex-flow: column balance
-  takes flex-flow: balance column
-  takes flex-flow: wrap-reverse balance
-  takes flex-flow: column wrap-reverse balance
-  takes flex-flow: balance wrap-reverse row-reverse
-css/css-flexbox/balance/flex-wrap-valid.html
-  takes flex-wrap: balance
-  takes flex-wrap: wrap balance
-  takes flex-wrap: wrap-reverse balance
-  takes flex-wrap: balance wrap
-  takes flex-wrap: balance wrap-reverse
 css/css-flexbox/flex-shorthand-calc.html
   expands flex: sign(1em - 1px) sibling-index()
 css/css-flexbox/inheritance.html
