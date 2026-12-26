@@ -1194,7 +1194,8 @@ def take(names, only, keep_open=False):
     unknown = set(only) - {picture["name"] for page in pages for picture in page.pictures}
     if unknown:
         raise Trouble(f"no picture is called {', '.join(sorted(unknown))}")
-    together = len(pages) > 1
+    # A numbers run always renames as a shared game does, so a few pages' ids match the whole record's
+    together = len(pages) > 1 or bool(os.environ.get("STUDIO_NUMBERS"))
     wanted, asks, tries = {}, {}, {}
     for page in pages:
         troubles = page.problems()
@@ -1203,6 +1204,10 @@ def take(names, only, keep_open=False):
         wanted[page.name] = [(picture, page.shots(picture)) for picture in page.pictures
                              if "same_as" not in picture and (not only or picture["name"] in only)]
         every = [shot for _, mine in wanted[page.name] for shot in mine]
+        if numbers and os.environ.get("STUDIO_SHOTS"):
+            # A file of shot ids, one a line: only those
+            picked = set(Path(os.environ["STUDIO_SHOTS"]).read_text(encoding="utf-8").split())
+            every = [shot for shot in every if shot["id"] in picked]
         asks[page.name] = [shot for shot in every if says_game(page, shot)]
         tries[page.name] = [shot for shot in every if not says_game(page, shot)]
     early = {page.name: Early(page, wanted[page.name]) for page in pages}
@@ -1293,7 +1298,8 @@ def take(names, only, keep_open=False):
             submit.release()
 
     with ThreadPoolExecutor(max_workers=1, thread_name_prefix="minecraft") as pool:
-        opening = pool.submit(open_early) if any(asks.values()) and not game_free else None
+        # A numbers run opens Minecraft after the harness has closed, never beside it
+        opening = pool.submit(open_early) if any(asks.values()) and not numbers else None
         here = games_for(lambda page: tries[page.name], "harness")
         play_games("harness", here, lambda page: [(tries[page.name], False)] if tries[page.name] else [])
         if opening:

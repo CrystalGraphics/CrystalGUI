@@ -5,7 +5,8 @@
 Some shots don't repeat (an animation already running when its clip starts). Give a second record of the same build
 with --also, and a value that differs between the two befores isn't compared; how many elements that was is said.
 
-Exits 1 if anything differs, including a shot or an element only one side has.
+Exits 1 if anything differs, including a shot or an element only one side has, or a shot that fails now and didn't
+before. One that failed both times is listed, and its dumps compared like any other's.
 """
 import argparse
 import gzip
@@ -64,9 +65,10 @@ def main():
         sys.exit(f"nothing to compare: no dumps in {args.before}")
     elements, moved, shown, whats = 0, 0, 0, Counter()
     unsteady, unsteady_shots = 0, set()
-    failed = {**failures(args.before), **failures(args.after)}
+    failed_before, failed = failures(args.before), failures(args.after)
     for name, why in sorted(failed.items()):
-        print(f"failed: {name}: {why[:300]}")
+        print(f"failed{' both times' if name in failed_before else ''}: {name}: {why[:300]}")
+    newly = failed.keys() - failed_before.keys()
     for name in sorted(before.keys() ^ after.keys()):
         print(f"only {'before' if name in before else 'after'}: {name}")
     for name in sorted(before.keys() & after.keys()):
@@ -100,13 +102,13 @@ def main():
                 for what, old, new in found[:8]:
                     print(f"    {what}: {old} -> {new}")
     missing = len(before.keys() ^ after.keys())
-    print(f"{len(before.keys() & after.keys())} shots, {elements} elements, {moved} differ, {missing} shots on one side only, {len(failed)} failed")
+    print(f"{len(before.keys() & after.keys())} shots, {elements} elements, {moved} differ, {missing} shots on one side only, {len(newly)} newly failed")
     if unsteady:
         print(f"{unsteady} elements of {len(unsteady_shots)} shots vary between the befores, so those values weren't "
               f"compared: {' '.join(sorted(Path(n).name.removesuffix('.numbers.gz') for n in unsteady_shots)[:12])}")
     if whats:
         print("by what:", ", ".join(f"{what} {count}" for what, count in whats.most_common(15)))
-    sys.exit(1 if moved or missing or failed else 0)
+    sys.exit(1 if moved or missing or newly else 0)
 
 
 if __name__ == "__main__":

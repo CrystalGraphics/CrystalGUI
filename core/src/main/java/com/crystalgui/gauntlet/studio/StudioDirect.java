@@ -21,7 +21,8 @@ import java.util.Map;
  * if (StudioDirect.takes(shot)) files.text(out(id + ".numbers"), StudioDirect.numbers(shot, scale));
  * }</pre>
  *
- * <p>Only a still that needs nothing of a window: no clip, pointer or other action, application, theme or scoped sheet.
+ * <p>Only a still that needs nothing of a window: no clip, pointer or other action, application, theme, scoped sheet or
+ * log line it expects.
  * Its numbers are not a painted shot's line for line, so compare two records taken this way.</p>
  */
 final class StudioDirect {
@@ -41,7 +42,7 @@ final class StudioDirect {
 
     static boolean takes(JsonObject shot) {
         if (!ON || !shot.has("numbers") || !shot.has("stage")) return false;
-        for (String key : new String[] {"clip", "do", "app", "theme", "game", "opening"}) {
+        for (String key : new String[] {"clip", "do", "app", "theme", "game", "opening", "expects"}) {
             if (shot.has(key)) return false;
         }
         if (shot.has("sheets")) {
