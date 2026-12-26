@@ -1,6 +1,8 @@
 """Records how a browser lays out HTML pages, for `BrowserLayoutTest` to hold CrystalGUI to.
 
-    python -I -X utf8 tools/browser-layout/record.py <folder of .html> <out.json> [name ...]
+    python -I -X utf8 tools/browser-layout/record.py [--flexbox] <folder of .html> <out.json> [name ...]
+
+--flexbox keeps each item's flex-shrink, for flexbox's own tests. Without it nothing shrinks, in the browser or here.
 
 Every page is opened in headless Edge or Chrome, rewritten into CSS both have (record.js says how), and its boxes written down.
 """
@@ -14,12 +16,14 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+FLEXBOX = "--flexbox" in sys.argv
 BROWSERS = ["C:/Program Files/Google/Chrome/Application/chrome.exe",
             "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"]
 
 
 def record(pages):
     script = (HERE / "record.js").read_text(encoding="utf-8")
+    shrinking = "true" if FLEXBOX else "false"
     frames = []
     for name, text in pages.items():
         text = re.sub(r"<script.*?</script>|<link[^>]*>|<!--.*?-->", "", text, flags=re.S | re.I)
@@ -32,12 +36,12 @@ def record(pages):
 onload = () => {
   const out = {};
   for (const f of document.querySelectorAll('iframe')) {
-    try { out[f.name] = f.contentWindow.record(); } catch (e) { out[f.name] = { skip: ['error: ' + e], kids: [] }; }
+    try { out[f.name] = f.contentWindow.record(SHRINKING); } catch (e) { out[f.name] = { skip: ['error: ' + e], kids: [] }; }
   }
   document.querySelectorAll('iframe').forEach(f => f.remove());
   document.getElementById('out').textContent = JSON.stringify(out);
 };
-</script>"""
+</script>""".replace("SHRINKING", shrinking)
     browser = next(each for each in BROWSERS if Path(each).is_file())
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
         file = Path(folder) / "pages.html"
@@ -47,7 +51,7 @@ onload = () => {
         with wrote.open("wb") as out, said.open("wb") as log:
             subprocess.run([browser, "--headless=new", "--disable-gpu", "--no-first-run",
                             f"--user-data-dir={folder}/profile", "--force-device-scale-factor=1", "--dump-dom", file.as_uri()],
-                           stdout=out, stderr=log, timeout=6)
+                           stdout=out, stderr=log, timeout=20)
         found = re.search(r'<pre id="out">(.*?)</pre>', wrote.read_text(encoding="utf-8", errors="replace"), re.S)
         if not found or not found.group(1):
             raise SystemExit("the browser wrote nothing:\n" + said.read_text(encoding="utf-8", errors="replace")[-2000:])
@@ -67,7 +71,7 @@ def attempt(pages):
 
 
 def main():
-    folder, out, *names = sys.argv[1:]
+    folder, out, *names = [each for each in sys.argv[1:] if each != "--flexbox"]
     # Taffy's fixtures leave their base stylesheet to a link
     base = ("<style>div{display:flex;box-sizing:border-box;position:relative;border:0 solid}"
             "#test-root{align-self:flex-start;font-size:10px}</style>") if "test_fixtures" in Path(folder).as_posix() else ""
@@ -75,9 +79,9 @@ def main():
              if not names or file.stem in names}
     if base:
         pages = {name: text.replace("<body", base + "<body", 1) for name, text in pages.items()}
-    # A few at a time, side by side: a page that hangs the browser loses its own group, and says so
+    # Many at a time, since opening the browser is the slow part: a page that hangs the browser loses its own group, and says so
     names = list(pages)
-    groups = [names[i:i + 20] for i in range(0, len(names), 20)]
+    groups = [names[i:i + 100] for i in range(0, len(names), 100)]
     result = {}
     with ThreadPoolExecutor(4) as pool:
         for group, got in zip(groups, pool.map(lambda group: attempt({name: pages[name] for name in group}), groups)):

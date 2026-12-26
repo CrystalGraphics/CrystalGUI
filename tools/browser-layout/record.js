@@ -4,7 +4,8 @@
   const KEEP = /^(display|position|top|left|right|bottom|width|height|(min|max)-(width|height)|(min-|max-)?(inline|block)-size|margin-.*|padding-.*|border-(top|left|right|bottom)-width|box-sizing|flex-(direction|wrap|grow|shrink|basis)|order|(row|column)-gap|(align|justify)-(items|self|content)|grid-.*|overflow-[xy]|direction|aspect-ratio|container-type)$/;
   const px = n => Math.round(n * 1000) / 1000;
   const all = () => [...document.body.querySelectorAll('*')].filter(e => !/^(SCRIPT|STYLE|LINK|BR|TITLE|META|TEMPLATE)$/.test(e.tagName));
-  window.record = function (raw) {
+  // In shrinking pages (flexbox's own tests) items keep their flex-shrink; elsewhere none shrinks, there or here
+  window.record = function (shrinking) {
     const skip = [];
     document.querySelectorAll('body > p, script, br').forEach(e => e.remove());
     // Numbers from counter(), as text, which :nth-child() doesn't count
@@ -29,7 +30,7 @@
       line.style.cssText = 'display:flex;flex-flow:row wrap;align-content:flex-start;align-items:flex-start';
       for (const w of words) {
         const word = document.createElement('div');
-        word.style.cssText = `display:block;width:${size * w.length}px;height:${size}px`;
+        word.style.cssText = `display:block;flex-shrink:0;width:${size * w.length}px;height:${size}px`;
         line.append(word);
       }
       t.replaceWith(line);
@@ -56,7 +57,8 @@
         e.style.setProperty('flex-direction', 'column', 'important');
         for (const p of ['align-items', 'justify-content', 'align-content', 'row-gap', 'column-gap']) e.style.setProperty(p, 'normal', 'important');
       }
-      e.style.setProperty('flex-shrink', '0', 'important');
+      // What was in a block never shrank
+      if (!shrinking || !/flex/.test(old.get(e.parentElement) || '')) e.style.setProperty('flex-shrink', '0', 'important');
     }
     const rules = [];
     for (const sheet of document.styleSheets) { try { for (const r of sheet.cssRules) if (r.style) rules.push(r); } catch (x) {} }
@@ -90,6 +92,7 @@
         if (p !== 'display' && !(/^(margin|grid-template)/.test(p) && out[p] === 'auto') && /^(initial|unset|revert|normal|auto|none)$/.test(out[p]) || (out[p] === '0px' && /^(margin|padding|border)/.test(p))
           || (out[p] === '0' && /^flex/.test(p)) || (out[p] === 'row' && p === 'grid-auto-flow') || (out[p] === 'nowrap' && p === 'flex-wrap')) delete out[p];
       }
+      if (shrinking && c.flexShrink !== '0') out['flex-shrink'] = c.flexShrink;
       return out;
     };
     const origin = document.body.getBoundingClientRect();
