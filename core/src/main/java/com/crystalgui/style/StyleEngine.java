@@ -1123,7 +1123,7 @@ public final class StyleEngine {
     record Resolved(StyleEnvironment environment, int fontBits, boolean fontRelative, List<StyleSlot<?>> slots,
                     @Nullable Map<String, HighlightStyle> highlights, @Nullable float[] container, boolean measured,
                     int inheritedBits, @Nullable FontWeight inheritedWeight, @Nullable Long currentColor,
-                    boolean scrollButtons, long siblings) {
+                    boolean scrollButtons, long siblings, long fontUnits, long parentUnits) {
     }
 
     /** One drain's environments and resolutions, shared by the elements that would work out the same. */
@@ -1502,6 +1502,8 @@ public final class StyleEngine {
             Resolved each = made.get(i);
             if ((each.environment() == environment || match.isReady())
                     && (!each.fontRelative() || each.fontBits() == fontBits)
+                    && (each.fontUnits() == 0 || each.fontUnits() == FontUnits.of(element))
+                    && (each.parentUnits() == 0 || each.parentUnits() == FontUnits.of(element.inheritsFrom()))
                     && (each.inheritedBits() == 0 || each.inheritedBits() == Float.floatToIntBits(inheritedSize(element)))
                     && (each.inheritedWeight() == null || each.inheritedWeight().equals(inheritedWeight(element)))
                     && (each.currentColor() == null || each.currentColor() == colours(element))
@@ -1591,6 +1593,7 @@ public final class StyleEngine {
         float[] container = null;
         boolean sized = false;
         long siblings = -1L;
+        long fontUnits = 0L, parentUnits = 0L;
         List<StyleSlot<?>> slots = match.ready();
         if (slots == null) {
             slots = new ArrayList<>(match.declarations().size());
@@ -1628,6 +1631,16 @@ public final class StyleEngine {
                     }
                 }
                 fontRelative |= isFontRelative(value);
+                if (isFontRelative(value) && FontUnits.written(value.rawValue)) {
+                    // `ex` and `ch` are of the element's font, and in `font-size` of the one around it
+                    long units;
+                    if (each.slot().property() == StylePropertyRegistry.FONT_SIZE) {
+                        units = parentUnits = FontUnits.of(element.inheritsFrom());
+                    } else {
+                        units = fontUnits = FontUnits.of(element);
+                    }
+                    value = each.slot().property().valueParser.parse(FontUnits.inEm(value.rawValue, units));
+                }
                 float against = fontSize;
                 // `font-size` itself is of the size around the element, not of its own
                 if (each.slot().property() == StylePropertyRegistry.FONT_SIZE && isFontRelative(value)) {
@@ -1672,7 +1685,7 @@ public final class StyleEngine {
             }
         }
         return new Resolved(environment, Float.floatToIntBits(fontSize), fontRelative, slots, highlights, container, sized,
-                inheritedBits, inheritedWeight, currentColor, scrollButtons(highlights), siblings);
+                inheritedBits, inheritedWeight, currentColor, scrollButtons(highlights), siblings, fontUnits, parentUnits);
     }
 
     /** The list {@link #siblingsOf} last counted, and each element's place in it. */

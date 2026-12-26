@@ -1800,6 +1800,13 @@ public class UIElement extends UINode implements EventTarget, Styleable {
                 for (UIElement node : composedSubtree()) engine.markFontRelative(node);
             }
         }
+        // `ex` and `ch` are of the font: its first value counts too, set by the same match as what is in them
+        if (property == StylePropertyRegistry.FONT_FAMILY || property == StylePropertyRegistry.FONT_SIZE_ADJUST) {
+            StyleEngine engine = styleEngine();
+            if (engine != null) {
+                for (UIElement node : composedSubtree()) engine.markFontRelative(node);
+            }
+        }
         // `currentcolor` here and below is of the colour that moved
         if (property == StylePropertyRegistry.COLOR && oldValue != null) {
             StyleEngine engine = styleEngine();
