@@ -57,18 +57,19 @@ view-transition-image-pair {
 
 view-transition-old,
 view-transition-new {
-    mix-blend-mode: plus-lighter;
     animation-duration: inherit;
     animation-timing-function: inherit;
     animation-fill-mode: both;
 }
 
+/* plus-lighter keeps a crossfade's halfway as bright as its ends, so it is part of the default fade: a sheet's own
+   animation replaces both */
 view-transition-old {
-    animation-name: -ua-view-transition-fade-out;
+    animation-name: -ua-view-transition-fade-out, -ua-mix-blend-mode-plus-lighter;
 }
 
 view-transition-new {
-    animation-name: -ua-view-transition-fade-in;
+    animation-name: -ua-view-transition-fade-in, -ua-mix-blend-mode-plus-lighter;
 }
 
 @keyframes -ua-view-transition-fade-out {
@@ -77,4 +78,9 @@ view-transition-new {
 
 @keyframes -ua-view-transition-fade-in {
     from { opacity: 0; }
+}
+
+@keyframes -ua-mix-blend-mode-plus-lighter {
+    from { mix-blend-mode: plus-lighter; }
+    to { mix-blend-mode: plus-lighter; }
 }
