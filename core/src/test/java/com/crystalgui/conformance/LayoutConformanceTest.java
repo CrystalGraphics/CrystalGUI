@@ -241,4 +241,11 @@ public class LayoutConformanceTest {
         play(score, "css_flexbox.json", "css/css-flexbox/", "");
         score.hold();
     }
+
+    @Test
+    public void cssTables() throws IOException {
+        Score score = new Score("css_tables");
+        play(score, "css_tables.json", "css/css-tables/", "");
+        score.hold();
+    }
 }
