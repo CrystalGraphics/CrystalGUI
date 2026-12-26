@@ -66,6 +66,43 @@ public final class ClipPathProperty extends StyleProperty<ClipPath> {
     }
 
     /**
+     * Two shapes of one kind in one box, added: centres, radii, corners and edges are summed.
+     *
+     * <pre>{@code
+     * add(circle(100px at 25px 25%), circle(10px at 25px 75%))   // circle(110px at 50px 100%)
+     * }</pre>
+     *
+     * <p>Null where there is nothing to add: two kinds, a radius that is a keyword, {@code path()} or {@code shape()}.</p>
+     */
+    @Nullable
+    public static ClipPath add(ClipPath under, ClipPath over) {
+        if (!pairsUp(under, over) || under.box() != over.box() || under.shape() != null || over.shape() != null
+                || under.reading() != over.reading()
+                // rect()'s auto is a percentage here; Composition sums one that is all pixels
+                || over.reading() == ClipPath.Reading.RECT) {
+            return null;
+        }
+        ClipPath.Polygon p = under.polygon(), q = over.polygon();
+        if (p != null) {
+            if (p.path() != null) return null;
+            List<LengthPercent> corners = new ArrayList<>(p.corners().size());
+            for (int i = 0; i < p.corners().size(); i++) corners.add(p.corners().get(i).plus(q.corners().get(i)));
+            return ClipPath.polygon(new ClipPath.Polygon(q.evenOdd(), corners, q.outlines(), null,
+                    p.round().plus(q.round()))).in(over.box());
+        }
+        ClipPath.Ellipse a = under.ellipse(), b = over.ellipse();
+        if (a != null) {
+            return ClipPath.ellipse(new ClipPath.Ellipse(b.circle(), a.radiusX().plus(b.radiusX()),
+                    a.radiusY().plus(b.radiusY()), b.extentX(), b.extentY(), a.centreX().plus(b.centreX()),
+                    a.centreY().plus(b.centreY()))).in(over.box());
+        }
+        List<LengthPercent> radii = new ArrayList<>(8);
+        for (int i = 0; i < 8; i++) radii.add(under.round().radii().get(i).plus(over.round().radii().get(i)));
+        return ClipPath.edges(over.reading(), under.top().plus(over.top()), under.right().plus(over.right()),
+                under.bottom().plus(over.bottom()), under.left().plus(over.left()), new ClipPath.Corners(radii)).in(over.box());
+    }
+
+    /**
      * Whether two shapes are of a kind to blend, whatever box each is measured in: a transition between two such runs,
      * and only swaps where the boxes differ.
      */
