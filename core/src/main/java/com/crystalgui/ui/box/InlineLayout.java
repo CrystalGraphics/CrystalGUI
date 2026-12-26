@@ -901,6 +901,8 @@ final class InlineLayout {
                 while (item + 1 < run.parts.size() && at >= run.starts[item + 1]) item++;
                 float from = x, to = x + shaped.totalAdvance();
                 x = to;
+                // The indent past a float: empty, and no part of the item whose offset it carries
+                if (shaped.inlineBox() == null && shaped.sourceStart() == shaped.sourceEnd()) continue;
                 float y0, y1;
                 if (shaped.inlineBox() != null) {
                     CgInlineBox box = shaped.inlineBox();
