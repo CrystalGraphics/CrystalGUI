@@ -29,7 +29,20 @@ public record StyleRule(Selector selector, List<Declaration> declarations, List<
      * {@code !important} on a single value routes only that declaration to
      * {@link StyleOrigin#IMPORTANT}, not the whole rule.
      */
-    public record Declaration(StyleProperty<?> property, StyleValue<?> value, boolean important) {}
+    public record Declaration(StyleProperty<?> property, StyleValue<?> value, boolean important, boolean logical) {
+
+        public Declaration(StyleProperty<?> property, StyleValue<?> value, boolean important) {
+            this(property, value, important, false);
+        }
+
+        /**
+         * This declaration as one written under a logical name: {@code property} is what it sets in horizontal text, left
+         * to right, and each element turns it by its own writing mode and direction.
+         */
+        public Declaration asLogical() {
+            return new Declaration(property, value, important, true);
+        }
+    }
 
     /** One {@code --name: value}. It cascades as a declaration does, and is inherited by everything inside. */
     public record Variable(String name, VarText value, boolean important) {}

@@ -1,18 +1,8 @@
 css/css-tables/absolute-tables-001.html
   every element is where Chrome puts it
-css/css-tables/absolute-tables-002.html
-  every element is where Chrome puts it
-css/css-tables/absolute-tables-003.html
-  every element is where Chrome puts it
-css/css-tables/absolute-tables-004.html
-  every element is where Chrome puts it
-css/css-tables/absolute-tables-005.html
-  every element is where Chrome puts it
 css/css-tables/absolute-tables-009.tentative.html
   every element is where Chrome puts it
 css/css-tables/anonymous-table-cell-margin-collapsing.html
-  every element is where Chrome puts it
-css/css-tables/baseline-vertical.html
   every element is where Chrome puts it
 css/css-tables/border-collapse-rowspan-cell.html
   every element is where Chrome puts it
@@ -55,8 +45,6 @@ css/css-tables/collapsed-border-sideways-rl-rtl-overflow.html
 css/css-tables/collapsed-border-vertical-lr-rtl-overflow.html
   every element is where Chrome puts it
 css/css-tables/collapsed-border-vertical-rtl-overflow.html
-  every element is where Chrome puts it
-css/css-tables/collapsed-border-writing-mode-color.html
   every element is where Chrome puts it
 css/css-tables/colspan-001.html
   every element is where Chrome puts it
@@ -102,8 +90,6 @@ css/css-tables/display-contents-002.html
   every element is where Chrome puts it
 css/css-tables/display-contents-003.html
   every element is where Chrome puts it
-css/css-tables/dynamic-table-cell-block-size-vertical-rl.html
-  every element is where Chrome puts it
 css/css-tables/fixed-layout-1.html
   every element is where Chrome puts it
 css/css-tables/fixed-table-layout-collapsed-border-rtl-001.html
@@ -121,8 +107,6 @@ css/css-tables/height-distribution/percentage-sizing-of-table-cell-children-002.
 css/css-tables/height-distribution/percentage-sizing-of-table-cell-children-006.html
   every element is where Chrome puts it
 css/css-tables/height-distribution/percentage-sizing-of-table-cell-replaced-children-001.html
-  every element is where Chrome puts it
-css/css-tables/height-distribution/td-different-subpixel-padding-in-same-row-vertical-rl.html
   every element is where Chrome puts it
 css/css-tables/html-to-css-mapping-1.html
   every element is where Chrome puts it
@@ -180,8 +164,6 @@ css/css-tables/table-cell-percent-height-rowspan-fragmented-print.html
   every element is where Chrome puts it
 css/css-tables/table-cell-width-0-excess-width-distribution.html
   every element is where Chrome puts it
-css/css-tables/table-cell-writing-mode-computed.html
-  every element is where Chrome puts it
 css/css-tables/table-collapsed-row-or-column-crash.html
   every element is where Chrome puts it
 css/css-tables/table-colspan-percent-auto.html
@@ -201,8 +183,6 @@ css/css-tables/table-model-fixup.html
 css/css-tables/table-position-sticky-computed.html
   every element is where Chrome puts it
 css/css-tables/table-row-group-nested-anonymous-001.html
-  every element is where Chrome puts it
-css/css-tables/table-stretch-in-flex-and-grid.html
   every element is where Chrome puts it
 css/css-tables/table_grid_size_col_colspan.html
   every element is where Chrome puts it
@@ -347,8 +327,6 @@ css/css-tables/width-distribution/computing-column-measure-2.html
 css/css-tables/width-distribution/computing-table-width-0.html
   every element is where Chrome puts it
 css/css-tables/width-distribution/td-min-width-auto-layout.html
-  every element is where Chrome puts it
-css/css-tables/width-distribution/td-with-subpixel-padding-vertical-rl.html
   every element is where Chrome puts it
 css/css-tables/zero-rowspan-001.html
   every element is where Chrome puts it

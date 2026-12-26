@@ -10738,6 +10738,7 @@ com/crystalgui/style/StyleEngine
   method public layoutZoom ()F
   method public markColorRelative (Lcom/crystalgui/style/Styleable;)V
   method public markDirty (Lcom/crystalgui/style/Styleable;)V
+  method public markFlowRelative (Lcom/crystalgui/style/Styleable;)V
   method public markFontRelative (Lcom/crystalgui/style/Styleable;)V
   method public markFontUnits (Lcom/crystalgui/style/Styleable;)V
   method public markUnresolved (Lcom/crystalgui/style/Styleable;)V
@@ -12400,8 +12401,10 @@ com/crystalgui/style/property/layout/LayoutProperties
   field public,static,final POSITION Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final RIGHT Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final ROW_GAP Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final TEXT_ORIENTATION Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TOP Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final WIDTH Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final WRITING_MODE Lcom/crystalgui/style/property/StyleProperty;
   method public <init> ()V
   method public,static create (Ljava/lang/String;Lcom/crystalgui/style/property/layout/grid/Grid;)Lcom/crystalgui/style/property/StyleProperty;
   method public,static create (Ljava/lang/String;Lcom/crystalgui/style/property/layout/grid/GridAuto;)Lcom/crystalgui/style/property/StyleProperty;
@@ -12441,6 +12444,39 @@ com/crystalgui/style/property/layout/LengthMix
   method public,static of (Ldev/vfyjxf/taffy/style/LengthPercentageAuto;Ldev/vfyjxf/taffy/style/LengthPercentageAuto;F)Ldev/vfyjxf/taffy/style/LengthPercentageAuto;
   method public,static of (Ldev/vfyjxf/taffy/style/TaffyDimension;Ldev/vfyjxf/taffy/style/TaffyDimension;F)Ldev/vfyjxf/taffy/style/TaffyDimension;
   method public,static plus (Ldev/vfyjxf/taffy/style/LengthPercentage;Ldev/vfyjxf/taffy/style/LengthPercentage;)Ldev/vfyjxf/taffy/style/LengthPercentage;
+com/crystalgui/style/property/layout/TextOrientation
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final MIXED Lcom/crystalgui/style/property/layout/TextOrientation;
+  field public,static,final SIDEWAYS Lcom/crystalgui/style/property/layout/TextOrientation;
+  field public,static,final SIDEWAYS_RIGHT Lcom/crystalgui/style/property/layout/TextOrientation;
+  field public,static,final UPRIGHT Lcom/crystalgui/style/property/layout/TextOrientation;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/layout/TextOrientation;
+  method public,static values ()[Lcom/crystalgui/style/property/layout/TextOrientation;
+com/crystalgui/style/property/layout/WritingFlow
+  access public,final,record
+  extends java/lang/Record
+  field public,static,final HORIZONTAL Lcom/crystalgui/style/property/layout/WritingFlow;
+  method public <init> (Lcom/crystalgui/style/property/layout/WritingMode;Z)V
+  method public isHorizontal ()Z
+  method public mode ()Lcom/crystalgui/style/property/layout/WritingMode;
+  method public rtl ()Z
+  method public turn (Lcom/crystalgui/style/property/StyleProperty;)Lcom/crystalgui/style/property/StyleProperty;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
+  method public,static isLogical (Ljava/lang/String;)Z
+com/crystalgui/style/property/layout/WritingMode
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final HORIZONTAL_TB Lcom/crystalgui/style/property/layout/WritingMode;
+  field public,static,final SIDEWAYS_LR Lcom/crystalgui/style/property/layout/WritingMode;
+  field public,static,final SIDEWAYS_RL Lcom/crystalgui/style/property/layout/WritingMode;
+  field public,static,final VERTICAL_LR Lcom/crystalgui/style/property/layout/WritingMode;
+  field public,static,final VERTICAL_RL Lcom/crystalgui/style/property/layout/WritingMode;
+  method public isVertical ()Z
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/layout/WritingMode;
+  method public,static values ()[Lcom/crystalgui/style/property/layout/WritingMode;
 com/crystalgui/style/property/layout/dimension/CalcSize
   access public,final,record
   extends java/lang/Record
@@ -13823,7 +13859,6 @@ com/crystalgui/style/property/visual/compat/WebCompat
   field public,static,final TEXT_COMBINE_UPRIGHT Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TEXT_DECORATION_SKIP_SPACES Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TEXT_FIT Lcom/crystalgui/style/property/StyleProperty;
-  field public,static,final TEXT_ORIENTATION Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TEXT_RENDERING Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TEXT_SIZE_ADJUST Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TOUCH_ACTION Lcom/crystalgui/style/property/StyleProperty;
@@ -13831,7 +13866,6 @@ com/crystalgui/style/property/visual/compat/WebCompat
   field public,static,final WHITE_SPACE_COLLAPSE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final WIDOWS Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final WINDOW_DRAG Lcom/crystalgui/style/property/StyleProperty;
-  field public,static,final WRITING_MODE Lcom/crystalgui/style/property/StyleProperty;
   method public,static addShape (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
   method public,static containsLayoutOrPaint (Ljava/lang/String;)Z
   method public,static containsPaint (Ljava/lang/String;)Z
@@ -16152,7 +16186,10 @@ com/crystalgui/style/sheet/StyleRule$Declaration
   access public,final,record
   extends java/lang/Record
   method public <init> (Lcom/crystalgui/style/property/StyleProperty;Lcom/crystalgui/style/property/StyleValue;Z)V
+  method public <init> (Lcom/crystalgui/style/property/StyleProperty;Lcom/crystalgui/style/property/StyleValue;ZZ)V
+  method public asLogical ()Lcom/crystalgui/style/sheet/StyleRule$Declaration;
   method public important ()Z
+  method public logical ()Z
   method public property ()Lcom/crystalgui/style/property/StyleProperty;
   method public value ()Lcom/crystalgui/style/property/StyleValue;
   method public,final equals (Ljava/lang/Object;)Z
