@@ -361,10 +361,10 @@ call of its helpers is one row. It does not ship.
 
 ## Layout tests recorded from a browser (MIT, BSD-3-Clause)
 
-`core/src/headlessTest/resources/browser-layout/grid.json` holds Rust [Taffy](https://github.com/DioxusLabs/taffy)'s grid
-test pages — Copyright © 2018 Visly Inc., © 2026 Taffy Authors, licensed MIT. `subgrid.json` holds the Web Platform Tests'
+`core/src/test/resources/conformance/grid.json` and `flexbox.json` hold Rust [Taffy](https://github.com/DioxusLabs/taffy)'s grid and
+flexbox test pages — Copyright © 2018 Visly Inc., © 2026 Taffy Authors, licensed MIT. `subgrid.json` holds the Web Platform Tests'
 `css/css-grid/subgrid` — Copyright © web-platform-tests contributors, licensed BSD-3-Clause. **Modified**: each page is
-kept as its elements, their styles and the boxes Chrome gave them, by `tools/browser-layout/record.py`. Neither ships.
+kept as its elements, their styles and the boxes Chrome gave them, by `tools/conformance/layout.py`. None of them ships.
 
 ## Conformance tests recorded from a browser (BSD-3-Clause)
 
