@@ -122,4 +122,23 @@ public class VerticalWritingLayoutTest extends UiDocumentTestBase {
         assertEquals("20,0 20x40", rect(corner.children().get(0)));
         assertEquals("where the flow would have put it", "260,0 20x40", rect(stays));
     }
+
+    @Test
+    public void linesThatStackLeftwardsScrollToNegativeOffsets() {
+        document.styles().addStylesheet(StyleSheet.parse(".v { display: block; writing-mode: vertical-rl; "
+                + "width: 100px; height: 50px; overflow: hidden; } .line { display: block; width: 40px; height: 40px; }"));
+        UIElement scroller = element(document, "v");
+        UIElement first = element(scroller, "line");
+        for (int i = 1; i < 5; i++) element(scroller, "line");
+        document.update(800f, 600f);
+        assertEquals("starts at its right edge", "60,0 40x40", rect(first));
+        assertEquals(-100f, scroller.box().minScrollLeft(), 0.5f);
+        assertEquals(0f, scroller.box().maxScrollLeft(), 0f);
+        scroller.box().setScroll(-60f, 0f);
+        assertEquals(-60f, scroller.scrollLeft(), 0f);
+        document.update(800f, 600f);
+        assertEquals(-60f, scroller.scrollLeft(), 0f);
+        scroller.box().setScroll(-500f, 0f);
+        assertEquals(-100f, scroller.scrollLeft(), 0f);
+    }
 }

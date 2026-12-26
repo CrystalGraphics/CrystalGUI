@@ -86,7 +86,7 @@ public final class ScrollState {
 
     /** To an offset already decided, as the style's {@code scroll-behavior} says. */
     void move(Box box, float left, float top) {
-        left = Math.max(0f, Math.min(box.maxScrollLeft(), left));
+        left = Math.max(box.minScrollLeft(), Math.min(box.maxScrollLeft(), left));
         top = Math.max(0f, Math.min(box.maxScrollTop(), top));
         if (moving() && left == aimLeft() && top == aimTop()) return;
         UIDocument document = of.document();

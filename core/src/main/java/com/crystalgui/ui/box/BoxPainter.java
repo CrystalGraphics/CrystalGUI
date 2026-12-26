@@ -1437,7 +1437,7 @@ public final class BoxPainter {
             int content = 0;
             Matrix4f contentBase = base;
             if (NODES.get() && box.isScrollContainer()
-                    && (box.maxScrollLeft() > 0f || box.maxScrollTop() > 0f)) {
+                    && (box.maxScrollLeft() > box.minScrollLeft() || box.maxScrollTop() > 0f)) {
                 Matrix4f origin = nodeOrigin.set(base).mul(box.localToWorld())
                         .translate(-box.scrollLeft(), -box.scrollTop(), 0f);
                 float x = Math.round(origin.m30()), y = Math.round(origin.m31());
