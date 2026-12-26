@@ -473,8 +473,9 @@ public final class BoxTree {
     /** The scroll containers, and what asks them to start somewhere. */
     private final ScrollSettling scrolling = new ScrollSettling();
 
-    /** The tables. */
+    /** Vertical boxes. */
     private final TurnedLayout turned = new TurnedLayout();
+    /** The tables. */
     private final TableLayout tables = new TableLayout();
     /** The inline runs. */
     final InlineLayout inline = new InlineLayout();

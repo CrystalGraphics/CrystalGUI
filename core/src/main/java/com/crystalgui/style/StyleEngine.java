@@ -675,12 +675,12 @@ public final class StyleEngine {
         Applied applied = element.getStyle().applied;
         if (applied != null && applied.resolved().inheritedWeight() != null) dirtyResolve.add(element);
     }
+
     /** {@code element}'s writing mode or direction, its own or inherited, moved: its logical names turn again. */
     public void markFlowRelative(Styleable element) {
         Applied applied = element.getStyle().applied;
         if (applied != null && applied.resolved().flow() != null) dirtyResolve.add(element);
     }
-
 
     /** As {@link #markUnresolved}, unless nothing it matched names {@code currentcolor}. */
     public void markColorRelative(Styleable element) {

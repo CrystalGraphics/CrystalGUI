@@ -7,8 +7,8 @@ package com.crystalgui.style.property.layout;
  * element.computedStyle().get(LayoutProperties.WRITING_MODE) == WritingMode.VERTICAL_RL
  * }</pre>
  *
- * <p>Logical names, such as {@code margin-inline-start}, follow it. Boxes and text are still laid out horizontally
- * whatever it says.</p>
+ * <p>Logical names, such as {@code margin-inline-start}, follow it. A vertical box is laid out turned on its side and
+ * {@code Box} stays physical; its text is not turned yet.</p>
  */
 public enum WritingMode {
     HORIZONTAL_TB,

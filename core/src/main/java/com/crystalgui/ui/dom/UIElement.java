@@ -1844,13 +1844,13 @@ public class UIElement extends UINode implements EventTarget, Styleable {
                 for (UIElement node : composedSubtree()) engine.markColorRelative(node);
             }
         }
-        // `bolder` and `lighter` below are of the weight that moved
         if (property == LayoutProperties.DIRECTION || property == LayoutProperties.WRITING_MODE) {
             StyleEngine engine = styleEngine();
             if (engine != null) {
                 for (UIElement node : composedSubtree()) engine.markFlowRelative(node);
             }
         }
+        // `bolder` and `lighter` below are of the weight that moved
         if (property == StylePropertyRegistry.FONT_WEIGHT && oldValue != null) {
             StyleEngine engine = styleEngine();
             if (engine != null) {
