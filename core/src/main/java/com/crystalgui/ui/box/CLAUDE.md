@@ -57,6 +57,7 @@ Each is empty, and costs a check, in a tree that asks for none of it.
 | Pass | When | What it may do |
 |---|---|---|
 | `ColumnLayout`, `TableLayout`, `LanesLayout`, `ShrinkToFit` | after a layout that measured | write widths and heights and lay out again, three passes at most; `ShrinkToFit` (`max-content-sizing`) unpins its widths before the first compute |
+| `AnchorLayout.apply` | after a layout, with the passes above | work out `anchor()` and `anchor-size()` against the anchor's box, write the insets, margins and sizes that moved, and lay out again; a scroll is followed at the next layout |
 | `InlineLayout` | before the compute (boxes in lines), inside it (one anonymous leaf per run), and after each | form runs in `display: block` containers, and write every inline item's geometry, scrolled and clipped by the container |
 | `AnchorLayout` | between layout and compose | move and hide a `position-area` box; never resize it, so a scroll needs no layout |
 | `Sticky` | while composing | offset a box inside its scroller |

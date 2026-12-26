@@ -3,6 +3,7 @@ package com.crystalgui.style.property.layout.dimension;
 import java.util.Locale;
 import java.util.regex.Pattern;
 import dev.vfyjxf.taffy.style.CalcExpression;
+import com.crystalgui.style.AnchorExpression;
 import com.crystalgui.style.CssMath;
 import com.crystalgui.style.CssLength;
 import com.crystalgui.style.property.FontRelative;
@@ -57,6 +58,12 @@ public class DimensionValue extends StyleValue<TaffyDimension> implements FontRe
     public static TaffyDimension parse(String rawValue) {
         if (rawValue == null || rawValue.trim().isEmpty()) {
             return TaffyDimension.AUTO;
+        }
+
+        // A size takes anchor-size() alone; before lowercasing, which an anchor's name may not be
+        if (AnchorExpression.mentions(rawValue)) {
+            AnchorExpression anchored = AnchorExpression.parse(rawValue);
+            return anchored == null || !anchored.onlySizes() ? null : TaffyDimension.calc(anchored);
         }
 
         String trimmed = rawValue.trim().toLowerCase();
