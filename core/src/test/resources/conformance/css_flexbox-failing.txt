@@ -326,8 +326,6 @@ css/css-flexbox/intrinsic-size/col-wrap-baseline-001.html
   every element is where Chrome puts it
 css/css-flexbox/intrinsic-size/col-wrap-dynamic-002.html
   every element is where Chrome puts it
-css/css-flexbox/intrinsic-size/col-wrap-percentage-001.html
-  every element is where Chrome puts it
 css/css-flexbox/intrinsic-size/row-005.html
   every element is where Chrome puts it
 css/css-flexbox/intrinsic-size/row-compat-001.html
