@@ -1536,7 +1536,7 @@ public class TextField extends UIElement implements Measurable, DataProvider {
                         lineColor))),
                         font.group(this));
         if (!lines.isEmpty()) {
-            builder.underlineThickness(Math.max(0f, computed.get(StylePropertyRegistry.TEXT_DECORATION_THICKNESS)))
+            builder.underlineThickness(computed.get(StylePropertyRegistry.TEXT_DECORATION_THICKNESS))
                     .decorationStyle(error ? CgDecorationStyle.WAVY : computed.get(StylePropertyRegistry.TEXT_DECORATION_STYLE))
                     .underlineOffset(computed.get(StylePropertyRegistry.TEXT_UNDERLINE_OFFSET));
         }

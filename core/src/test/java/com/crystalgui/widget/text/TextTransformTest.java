@@ -3,8 +3,12 @@ package com.crystalgui.widget.text;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
+import java.util.List;
+
 import org.junit.Test;
 
+import com.crystalgraphics.api.text.CgStyleSpan;
+import com.crystalgui.text.TextRange;
 import com.crystalgui.style.property.visual.text.TextTransform;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.testsupport.UiDocumentTestBase;
@@ -14,11 +18,34 @@ import com.crystalgui.ui.dom.UIElement;
 public class TextTransformTest extends UiDocumentTestBase {
 
     @Test
-    public void eachFormKeepsTheLength() {
+    public void eachFormDrawsItsCase() {
         assertEquals("FEED THE WOLF-PACK", TextTransform.UPPERCASE.apply("Feed the wolf-pack"));
         assertEquals("feed the wolf-pack", TextTransform.LOWERCASE.apply("FEED the Wolf-Pack"));
         assertEquals("Feed The Wolf-Pack (Now)", TextTransform.CAPITALIZE.apply("feed the wolf-pack (now)"));
-        assertEquals(1, TextTransform.UPPERCASE.apply("ß").length());
+    }
+
+    @Test
+    public void aCaseIsMappedInFull() {
+        assertEquals("STRASSE", TextTransform.UPPERCASE.apply("straße"));
+        assertEquals("OFFICE", TextTransform.UPPERCASE.apply("o\uFB03ce"));
+        assertEquals("Flying Fish", TextTransform.CAPITALIZE.apply("\uFB02ying \uFB01sh"));
+        // the sigma ending a word has its own form
+        assertEquals("\u03BF\u03B4\u03BF\u03C2", TextTransform.LOWERCASE.apply("\u039F\u0394\u039F\u03A3"));
+    }
+
+    @Test
+    public void aHighlightStaysOnItsLettersWhenCapitalsAreLonger() {
+        document.styles().addStylesheet(StyleSheet.parse("text { text-transform: uppercase; }"
+                + " text::highlight(word) { color: red; }"));
+        UIText text = new UIText("straße x");
+        document.append(text);
+        text.highlights().set("word", List.of(TextRange.of(7, 8)));
+        frame();
+        List<CgStyleSpan> red = text.inlineSpans(0, text.displayedText()).stream()
+                .filter(span -> span.argbColor() == 0xFFFF0000).toList();
+        assertEquals(1, red.size());
+        assertEquals(8, red.get(0).start());
+        assertEquals(9, red.get(0).end());
     }
 
     @Test

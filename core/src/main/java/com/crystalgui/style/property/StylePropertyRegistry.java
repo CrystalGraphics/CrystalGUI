@@ -1324,15 +1324,14 @@ public class StylePropertyRegistry {
             create("word-spacing", Float.class, 0f, LetterSpacingValue::new).setInheritable(true)
                     .setAllowTransition(true).setInterpolator((from, to, t) -> from + (to - from) * t)
                     .setWriter(px -> px == 0f ? "normal" : plainNumber(px) + "px");
+    /** {@code NaN} is {@code auto}, -1 is {@code from-font}. */
     public static final StyleProperty<Float> TEXT_DECORATION_THICKNESS =
-            decorationLength("text-decoration-thickness");
+            create("text-decoration-thickness", Float.class, Float.NaN, raw -> raw.trim().equalsIgnoreCase("from-font")
+                    ? StyleValue.of(raw, -1f) : new DecorationLengthValue(raw))
+                    .setWriter(px -> Float.isNaN(px) ? "auto" : px == -1f ? "from-font" : plainNumber(px) + "px");
     public static final StyleProperty<Float> TEXT_UNDERLINE_OFFSET =
-            decorationLength("text-underline-offset").setInheritable(true);
-
-    private static StyleProperty<Float> decorationLength(String name) {
-        return create(name, Float.class, Float.NaN, DecorationLengthValue::new)
-                .setWriter(px -> Float.isNaN(px) ? "auto" : plainNumber(px) + "px");
-    }
+            create("text-underline-offset", Float.class, Float.NaN, DecorationLengthValue::new).setInheritable(true)
+                    .setWriter(px -> Float.isNaN(px) ? "auto" : plainNumber(px) + "px");
 
     public static final StyleProperty<LineClamp> LINE_CLAMP =
             create("line-clamp", LineClamp.class, LineClamp.NONE, raw -> StyleValue.of(raw, LineClamp.parse(raw)))

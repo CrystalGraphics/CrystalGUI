@@ -69,6 +69,26 @@ public class FontFaceResolutionTest {
                 bold.syntheticBold());
     }
 
+    @Test
+    public void fontStretchChoosesTheFaceBeforeAnythingElse() {
+        StyleSheet.parse("""
+                @font-face { font-family: Duo; src: url("crystalgui:ui/fonts/IBMPlexSans.ttf"); font-stretch: condensed; }
+                @font-face { font-family: Duo; src: url("crystalgraphics:ui/fonts/Minecraft.otf"); font-stretch: expanded; }
+                """, SHEET);
+        for (float[] asked : new float[][]{{0.5f, 0}, {1f, 0}, {1.25f, 1}, {2f, 1}}) {
+            String file = primary(FontFamilyCache.resolveGroup(List.of("Duo"), 16, asked[0]).resolve(400f, false, 0f));
+            assertTrue(asked[0] + " drew " + file, file.endsWith(asked[1] == 0 ? "IBMPlexSans.ttf" : "Minecraft.otf"));
+        }
+    }
+
+    @Test
+    public void aSlightObliqueIsNotFaked() {
+        StyleSheet.parse(DUO, SHEET);
+        CgFontFamilyGroup group = FontFamilyCache.resolveGroup(List.of("Duo"), 16);
+        assertEquals(0f, group.resolve(400f, false, 10f).syntheticSkew(), 0f);
+        assertTrue(group.resolve(400f, false, 14f).syntheticSkew() > 0f);
+    }
+
     /** The built-in sheet declares the shipped fonts as families, with their italic files. */
     @Test
     public void theShippedFamiliesDrawRealItalicsAndWeights() {
