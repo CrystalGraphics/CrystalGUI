@@ -6,9 +6,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayDeque;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
 
 import javax.annotation.Nullable;
 
@@ -64,39 +61,17 @@ public class CgConformanceScene implements InteractiveSceneLifecycle {
     private Path root;
     private CgRenderStage.Registration screen;
     private int reading, taken, frames;
-    private long declaringSince, started, loading, drawing, slowest;
+    private long started, loading, drawing, slowest;
     private String slowestWhat = "";
     private boolean running = true;
-    /** Where the run's time went: tests of each kind, and how long they held their slots. */
-    private final Held declaring = new Held(), stoodIn = new Held(), neverComplete = new Held();
-
-    private static final class Held {
-        int tests;
-        long nanos;
-
-        void add(long since) {
-            tests++;
-            nanos += System.nanoTime() - since;
-        }
-
-        @Override
-        public String toString() {
-            return tests + " tests, " + nanos / 100_000_000L / 10.0 + " s";
-        }
-    }
-
     @Override
     public void init(HarnessContext ctx) {
         root = Paths.get(System.getProperty("crystalgui.harness.wpt.root", "."));
         try {
             results = new Results(Paths.get(System.getProperty(FLAG + "chrome")), Paths.get(System.getProperty(FLAG + "out")));
-            List<Page> pages = new ArrayList<>();
             for (String line : Files.readAllLines(Paths.get(System.getProperty(FLAG + "manifest")), StandardCharsets.UTF_8)) {
-                if (!line.isBlank()) page(line.split("\t"), pages);
+                if (!line.isBlank()) page(line.split("\t"));
             }
-            // Those declaring the same sit together, so they can run at once
-            pages.sort(Comparator.comparing(Page::shared));
-            waiting.addAll(pages);
         } catch (IOException e) {
             throw new IllegalStateException(e);
         }
@@ -110,7 +85,7 @@ public class CgConformanceScene implements InteractiveSceneLifecycle {
         boolean busy = !waiting.isEmpty();
         for (Slot slot : slots) {
             long at = System.nanoTime();
-            while (slot.page == null && startable()) load(slot);
+            if (slot.page == null && !waiting.isEmpty()) load(slot);
             long loaded = System.nanoTime();
             loading += loaded - at;
             if (slot.page == null) continue;
@@ -130,39 +105,18 @@ public class CgConformanceScene implements InteractiveSceneLifecycle {
             System.out.printf("[conformance] %d pictures in %d frames, %.1f s%n", taken, frames,
                     (System.nanoTime() - started) / 1e9);
             System.out.printf("[conformance] loading %.1f s, drawing %.1f s%n", loading / 1e9, drawing / 1e9);
-            System.out.printf("[conformance] sharing some took %.1f s%n", (System.nanoTime() - declaringSince) / 1e9);
-            System.out.println("[conformance] declaring shared names: " + declaring + "; waited on a stand-in: " + stoodIn
-                    + "; never complete: " + neverComplete);
             running = false;
         }
     }
 
-    private void page(String[] test, List<Page> into) {
+    private void page(String[] test) {
         int index = Integer.parseInt(test[0]);
-        try {
-            into.add(test[1].equals("css") ? new CssPage(index, Paths.get(test[2]))
-                    : new SvgPage(index, root, test[2], test[3], test.length > 4 ? test[4] : "0"));
-        } catch (IOException e) {
-            results.failed(index, e.toString());
-        }
-    }
-
-    /** Whether the next test may start beside those running. */
-    private boolean startable() {
-        Page next = waiting.peek();
-        if (next == null) return false;
-        for (Slot slot : slots) {
-            if (slot.page != null && !slot.page.shared().equals(next.shared())) return false;
-        }
-        return true;
+        waiting.add(test[1].equals("css") ? new CssPage(index, Paths.get(test[2]))
+                : new SvgPage(index, root, test[2], test[3], test.length > 4 ? test[4] : "0"));
     }
 
     private void load(Slot slot) {
         Page page = waiting.poll();
-        if (!page.shared().isEmpty() && declaringSince == 0) {
-            declaringSince = System.nanoTime();
-            System.out.printf("[conformance] sharing none took %.1f s%n", (declaringSince - started) / 1e9);
-        }
         try {
             UIDocument document = new UIDocument();
             document.styles().setZoom(1f, 1f);
@@ -209,10 +163,7 @@ public class CgConformanceScene implements InteractiveSceneLifecycle {
             }
             if (!done) {
                 System.out.println("[conformance] " + page.index() + " never came complete");
-                neverComplete.add(slot.since);
             }
-            if (!page.shared().isEmpty()) declaring.add(slot.since);
-            if (slot.stoodInSince != 0) stoodIn.add(slot.stoodInSince);
             read(stage, frame, page.index(), page.comparison(), slot.age);
         } catch (RuntimeException | StackOverflowError e) {
             results.failed(page.index(), e.toString());

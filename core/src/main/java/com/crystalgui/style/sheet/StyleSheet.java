@@ -322,9 +322,12 @@ public final class StyleSheet {
 
     private final boolean theme;
 
+    private Object declarationKey;
+
     private StyleSheet(Source source, List<StyleRule> rules, Set<String> imported, StyleOrigin origin, boolean theme) {
         this.theme = theme;
         this.source = source;
+        this.declarationKey = declarationKey(source);
         this.imported = imported;
         // A COPY the sheet owns: replaceRules has to be able to empty it.
         this.rules = new ArrayList<>(rules);
@@ -844,9 +847,7 @@ public final class StyleSheet {
                 }
             }
         }
-        String name = source.names().firstEntry().getValue();
-        // A sheet parsed again replaces its faces; one with no name is known by its text
-        Object key = name.equals(UNNAMED) ? source : name;
+        Object key = declarationKey(source);
         FontFaces.declare(key, faces);
         CounterStyles.declare(key, counterStyles);
         CustomMedia.declare(key, customMedia);
@@ -1160,11 +1161,23 @@ public final class StyleSheet {
         return rules.isEmpty();
     }
 
+    /** What this sheet's named at-rules are declared under. @see PageDeclarations */
+    public Object declarationKey() {
+        return declarationKey;
+    }
+
+    /** A sheet parsed again replaces what it declared; one with no name is known by its text. */
+    private static Object declarationKey(Source source) {
+        String name = source.names().firstEntry().getValue();
+        return name.equals(UNNAMED) ? source : name;
+    }
+
     /** Reads {@code next} in place of the text this was made from, for a hot reload: the file's text changed. */
     void refill(Source next) {
         Imports imports = new Imports(typeNames);
         List<StyleRule> rules = rulesOf(next, theme, imports);
         source = next;
+        declarationKey = declarationKey(next);
         imported = imports.files;
         layers = List.copyOf(imports.layers);
         keyframes = Map.copyOf(imports.keyframes);

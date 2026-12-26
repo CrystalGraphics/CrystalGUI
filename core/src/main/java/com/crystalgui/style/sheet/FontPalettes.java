@@ -20,6 +20,7 @@ import java.util.Map;
  *   <li>Ask each time a text is shaped: a sheet parsed again can change what a name means.</li>
  *   <li><b>Threads:</b> any; every method takes the class's lock.</li>
  * </ul>
+ * <p>A name is seen by the documents its sheet is added to ({@link PageDeclarations}).</p>
  */
 public final class FontPalettes {
 
@@ -45,9 +46,12 @@ public final class FontPalettes {
 
     private static synchronized CgFontPalette named(String name, List<String> families) {
         CgFontPalette found = CgFontPalette.NORMAL;
-        for (List<FontPaletteRule> sheet : BY_SHEET.values()) {
-            for (FontPaletteRule rule : sheet) {
-                if (rule.name().equals(name) && shares(rule.families(), families)) found = rule.palette();
+        for (Map.Entry<Object, List<FontPaletteRule>> sheet : BY_SHEET.entrySet()) {
+            for (FontPaletteRule rule : sheet.getValue()) {
+                if (rule.name().equals(name) && shares(rule.families(), families)
+                        && PageDeclarations.sees(sheet.getKey())) {
+                    found = rule.palette();
+                }
             }
         }
         return found;

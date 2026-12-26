@@ -71,15 +71,12 @@ final class SvgPage implements Page {
     private final String path, kind, margin;
     private final List<CgImage> pictures = new ArrayList<>();
 
-    private final boolean declaresFont;
-
-    SvgPage(int index, Path root, String path, String kind, String margin) throws IOException {
+    SvgPage(int index, Path root, String path, String kind, String margin) {
         this.index = index;
         this.root = root;
         this.path = path;
         this.kind = kind;
         this.margin = margin;
-        this.declaresFont = Files.readString(root.resolve(path), StandardCharsets.UTF_8).contains("font-face");
     }
 
     @Override
@@ -93,11 +90,6 @@ final class SvgPage implements Page {
     }
 
     /** Its {@code data:} pictures decode on a worker. */
-    @Override
-    public String shared() {
-        return declaresFont ? path : "";
-    }
-
     @Override
     public long patienceNanos() {
         return pictures.isEmpty() ? Page.super.patienceNanos() : 60_000_000_000L;

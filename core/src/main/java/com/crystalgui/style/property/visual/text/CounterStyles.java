@@ -1,5 +1,6 @@
 package com.crystalgui.style.property.visual.text;
 
+import com.crystalgui.style.sheet.PageDeclarations;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -16,6 +17,7 @@ import javax.annotation.Nullable;
  * }</pre>
  *
  * Threads: any; every method takes the class's lock.
+ * <p>A name is seen by the documents its sheet is added to ({@link com.crystalgui.style.sheet.PageDeclarations}).</p>
  */
 public final class CounterStyles {
 
@@ -40,9 +42,9 @@ public final class CounterStyles {
     @Nullable
     public static synchronized CounterFormat resolve(String name) {
         CounterStyleRule found = null;
-        for (Map<String, CounterStyleRule> sheet : BY_SHEET.values()) {
-            CounterStyleRule rule = sheet.get(name);
-            if (rule != null) found = rule;
+        for (Map.Entry<Object, Map<String, CounterStyleRule>> sheet : BY_SHEET.entrySet()) {
+            CounterStyleRule rule = sheet.getValue().get(name);
+            if (rule != null && PageDeclarations.sees(sheet.getKey())) found = rule;
         }
         return found != null ? found : CounterStyle.of(name.toLowerCase(Locale.ROOT));
     }

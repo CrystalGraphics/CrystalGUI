@@ -1,6 +1,5 @@
 package com.crystalgui.harness.scene.conformance;
 
-import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -9,8 +8,6 @@ import java.util.Base64;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 import javax.annotation.Nullable;
 
@@ -108,40 +105,9 @@ final class CssPage implements Page {
     @Nullable
     private StyleSheet testSheet, canvasSheet;
 
-    /** The at-rules whose names every document shares. */
-    private static final Pattern SHARED = Pattern.compile(
-            "@(font-face|counter-style|custom-media|function|location|font-palette-values|font-feature-values|mixin)\\b");
-
-    private final String shared;
-
-    CssPage(int index, Path tree) throws IOException {
+    CssPage(int index, Path tree) {
         this.index = index;
         this.tree = tree;
-        this.shared = declarations(tree);
-    }
-
-    @Override
-    public String shared() {
-        return shared;
-    }
-
-    /** The test's at-rules whose names every document shares, as written. */
-    private static String declarations(Path tree) throws IOException {
-        StringBuilder out = new StringBuilder();
-        for (String line : Files.readAllLines(tree, StandardCharsets.UTF_8)) {
-            if (!line.startsWith("S\t")) continue;
-            String css = text(line.substring(2));
-            Matcher rule = SHARED.matcher(css);
-            while (rule.find()) {
-                int at = css.indexOf('{', rule.start()), depth = 0;
-                for (; at >= 0 && at < css.length(); at++) {
-                    if (css.charAt(at) == '{') depth++;
-                    else if (css.charAt(at) == '}' && --depth == 0) break;
-                }
-                out.append(css, rule.start(), at < 0 ? css.length() : Math.min(at + 1, css.length())).append('\n');
-            }
-        }
-        return out.toString();
     }
 
     @Override
@@ -174,7 +140,7 @@ final class CssPage implements Page {
             String[] part = line.split("\t", -1);
             switch (part[0]) {
                 case "S" -> {
-                    testSheet = StyleSheet.parse(text(part[1]), "a wpt test");
+                    testSheet = StyleSheet.parse(text(part[1]), "a wpt test " + index);
                     styles.addStylesheet(testSheet);
                 }
                 case "A" -> {

@@ -878,15 +878,19 @@ public final class UIDocument extends UIElement {
 
     /** Lays the document out at the viewport size: the box tree alone, no cascade. Run style first. */
     public void layout(float width, float height) {
-        boxes().layout(width, height);
+        try (Running ignored = makeCurrent()) {
+            boxes().layout(width, height);
+        }
     }
 
     /** A frame's worth of work with nothing drawn: style, then layout. */
     public void update(float width, float height) {
-        styles.viewport(width, height);
-        calculateStyle(0f);
-        layout(width, height);
-        restyleForContainers(width, height);
+        try (Running ignored = makeCurrent()) {
+            styles.viewport(width, height);
+            calculateStyle(0f);
+            layout(width, height);
+            restyleForContainers(width, height);
+        }
     }
 
     /** One more style and layout where a {@code @container} was asked about a size the layout then changed. */
@@ -901,9 +905,11 @@ public final class UIDocument extends UIElement {
      * a viewport opens one for its content.
      */
     public void paint(CgUiPaintContext ctx) {
-        boxes().paint(ctx);
-        // Cursor art goes over everything, inside no scissor. @see CursorDecoration
-        input().paintCursorDecoration(ctx);
+        try (Running ignored = makeCurrent()) {
+            boxes().paint(ctx);
+            // Cursor art goes over everything, inside no scissor. @see CursorDecoration
+            input().paintCursorDecoration(ctx);
+        }
     }
 
     /** The view transition running, if any. */
@@ -1045,16 +1051,18 @@ public final class UIDocument extends UIElement {
 
     /** Runs the style pass: re-matches what is dirty, ticks transitions. */
     public void calculateStyle(float deltaSeconds) {
-        require("the style pass");
-        // Read again here for a pass outside a frame; within a frame the clock reads what the frame's start read
-        styles.getTimeline().sample();
-        styles.calculateStyle(deltaSeconds);
-        boolean moved = styles.takeRestyled() | countersStale;
-        countersStale = false;
-        if (!moved || !styles.counts()) return;
-        CounterWalk.update(this);
-        // A box it made has yet to be matched
-        if (styles.hasPendingMatches()) styles.calculateStyle(0f);
+        try (Running ignored = makeCurrent()) {
+            require("the style pass");
+            // Read again here for a pass outside a frame; within a frame the clock reads what the frame's start read
+            styles.getTimeline().sample();
+            styles.calculateStyle(deltaSeconds);
+            boolean moved = styles.takeRestyled() | countersStale;
+            countersStale = false;
+            if (!moved || !styles.counts()) return;
+            CounterWalk.update(this);
+            // A box it made has yet to be matched
+            if (styles.hasPendingMatches()) styles.calculateStyle(0f);
+        }
     }
 
     /** Whether the tree or an attribute moved since counters were last walked. */

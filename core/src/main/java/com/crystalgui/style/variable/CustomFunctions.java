@@ -1,5 +1,6 @@
 package com.crystalgui.style.variable;
 
+import com.crystalgui.style.sheet.PageDeclarations;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -13,6 +14,7 @@ import javax.annotation.Nullable;
  * declared before, and a later sheet's function of a name wins.
  *
  * Threads: any; every method takes the class's lock.
+ * <p>A name is seen by the documents its sheet is added to ({@link com.crystalgui.style.sheet.PageDeclarations}).</p>
  */
 public final class CustomFunctions {
 
@@ -52,9 +54,9 @@ public final class CustomFunctions {
     public static synchronized CustomFunction find(String name) {
         CustomFunction found = null;
         String lower = name.toLowerCase(Locale.ROOT);
-        for (Map<String, CustomFunction> sheet : BY_SHEET.values()) {
-            CustomFunction each = sheet.get(lower);
-            if (each != null) found = each;
+        for (Map.Entry<Object, Map<String, CustomFunction>> sheet : BY_SHEET.entrySet()) {
+            CustomFunction each = sheet.getValue().get(lower);
+            if (each != null && PageDeclarations.sees(sheet.getKey())) found = each;
         }
         return found;
     }
