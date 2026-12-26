@@ -297,7 +297,7 @@ final class SelectorParser {
             SimpleSelector next = simple(end, place, pseudoElement != null, nesting);
             if (!next.isPseudoElement()) {
                 if (pseudoElement != null && !takesState(pseudoElement, next, after)) {
-                    throw wrong("'" + textOf(at - 1) + "' can't follow that pseudo-element");
+                    throw wrong("'" + textOf(at - 1) + "' can't follow '" + written(pseudoElement) + "'");
                 }
                 (pseudoElement == null ? simple : after).add(next);
             } else if (pseudoElement != null && inert(pseudoElement, next)) {
@@ -320,6 +320,15 @@ final class SelectorParser {
             }
         }
         return new CompoundSelector(simple, pseudoElement, after);
+    }
+
+    /** A pseudo-element as a sheet writes it, for a message. */
+    private static String written(SimpleSelector pseudoElement) {
+        return switch (pseudoElement.kind()) {
+            case PART -> "::part()";
+            case SLOTTED -> "::slotted()";
+            default -> pseudoElement.name().startsWith("::") ? pseudoElement.name() : "::highlight()";
+        };
     }
 
     /** Whether {@code next} can be written after {@code first}, both pseudo-elements, though nothing draws the pair. */
