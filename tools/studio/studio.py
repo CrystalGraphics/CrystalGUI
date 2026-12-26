@@ -389,6 +389,12 @@ class Page:
             css = (css or "") + f"\n{panel.get('on', picture.get('on'))} {{\n{lines}\n}}\n"
         return css
 
+    def saved_as(self, picture):
+        """The name of a picture's file: a clip's is what clips.py saves."""
+        whole = {**self.defaults, **picture}
+        clip = "moment" not in whole and "moments" not in whole and "clip" in self.shots(picture)[0]
+        return picture["name"] + (clips.ending(whole) if clip else ".webp")
+
     def inputs(self, picture):
         """A hash of everything that decides how a picture looks: what makes it out of date."""
         # Not lesson.py, scenes.toml or scenes/: the CSS is in the shots, and the page's own scene is hashed with them
@@ -429,7 +435,7 @@ def assets_in(text):
 
 NOT_SHOT = {"name", "panel", "css", "css_file", "step", "answer", "on", "columns", "outline", "numbered", "four_parts", "same_as", "of", "measure",
             "moment", "start", "change", "section", "setup", "zoom", "cursor", "cursor_size", "label_size", "wrap", "list_columns", "label_rule", "moments", "also", "before_deleting",
-            "edges", "lossy", "lossless", "narrow", "identical", "rules"}
+            "edges", "lossy", "lossless", "quality", "webp", "narrow", "identical", "rules"}
 
 
 def measured(picture):
@@ -1409,7 +1415,9 @@ def finish(page, wanted, out, results, early=None):
                 shutil.copyfile(file, final)
                 changed.append(picture["name"])
             record(page, picture, final, cursors[picture["name"]])
-        sheets.append((f"{picture['name']}  ({final.stat().st_size // 1024} KB)", final))
+        # A dry run saves nothing, so a picture that's new isn't there
+        shown = final if final.is_file() else file
+        sheets.append((f"{picture['name']}  ({shown.stat().st_size // 1024} KB)", shown))
     mark("finished pictures copied")
     if sheets:
         sheet = WORK / "sheets" / f"{page.name}.png"
@@ -1468,7 +1476,7 @@ def make(page, picture, shots, out, results):
     """The finished picture, beside the shots until every check has passed, and whether it shows the cursor."""
     # The list's defaults count here as in its shots, such as `columns`
     picture = {**page.defaults, **picture}
-    file = out / "finished" / page.name.replace("/", "-") / f"{picture['name']}.webp"
+    file = out / "finished" / page.name.replace("/", "-") / page.saved_as(picture)
     allowed, drawn = picture.get("cursor", True), []
 
     def taken(shot, frame=None):
@@ -1500,7 +1508,8 @@ def make(page, picture, shots, out, results):
             compose.comparison([panel[i] for panel in panels], fitted(picture, shots, panels[0][0]), picture.get("columns"), label_size(picture, shots)) for i in range(count)]
         if picture.get("lossy") and picture.get("lossless"):
             raise ValueError("a clip is lossy or lossless, not both")
-        clips.save(frames, fps, file, quality=picture.get("lossy", clips.QUALITY), lossless=bool(picture.get("lossless")))
+        clips.save(frames, fps, file, quality=picture.get("quality" if file.suffix == ".avif" else "lossy"),
+                   lossless=bool(picture.get("lossless")))
         return file, bool(drawn)
     panels = [compose.zoomed(taken(shot), picture.get("zoom", 1)) for shot in shots]
     if picture.get("edges"):
@@ -1630,7 +1639,7 @@ def unchanged(page, made):
     matching, seen = {}, {}
     for picture in page.pictures:
         name = picture["name"]
-        file = files.get(name, page.images / f"{name}.webp")
+        file = files.get(name, page.images / page.saved_as(picture))
         if picture.get("may_match") or not file.is_file():
             continue
         looks = hashlib.sha256(file.read_bytes()).digest()
@@ -1683,7 +1692,7 @@ def relock(names, why):
     for page in (Page(name) for name in names):
         lock = read_lock(page)
         for picture in page.pictures:
-            final, was = page.images / f"{picture['name']}.webp", lock.get(picture["name"])
+            final, was = page.images / page.saved_as(picture), lock.get(picture["name"])
             if not was or not final.is_file() or was["file"] != hashlib.sha256(final.read_bytes()).hexdigest()[:16]:
                 kept.append(f"{page.name}: {picture['name']}")
                 continue
@@ -1706,7 +1715,7 @@ def check(names):
         for problem in page.problems():
             say(problem)
         lock = read_lock(page)
-        wanted = {f"{picture['name']}.webp": picture for picture in page.pictures}
+        wanted = {page.saved_as(picture): picture for picture in page.pictures}
         for file, picture in wanted.items():
             final, was = page.images / file, lock.get(picture["name"])
             if not final.is_file():
@@ -1718,7 +1727,7 @@ def check(names):
                 say(f"{file} was changed after it was made")
         # Clips that cut.py makes out of this page's own film
         cuts = PAGES / page.name / "cuts.toml"
-        cut = {one["name"] + ".webp" for one in tomllib.loads(cuts.read_text(encoding="utf-8"))["cut"]} if cuts.is_file() else set()
+        cut = {one["name"] + clips.ENDING for one in tomllib.loads(cuts.read_text(encoding="utf-8"))["cut"]} if cuts.is_file() else set()
         used = set()
         for m in IMAGE.finditer(page.text):
             alt, target = (m[1], m[2]) if m[2] else (attribute(m[0], "alt"), attribute(m[0], "src"))
@@ -1740,7 +1749,9 @@ def check(names):
         if page.images.is_dir():
             for file in damaged(sorted(p for p in page.images.iterdir() if p.is_file())):
                 say(f"{file.name} would be damaged in Git: it isn't binary in .gitattributes")
-            for file in sorted(p.name for p in page.images.iterdir() if p.name not in wanted and p.name not in cut):
+            # The clips already converted for CrystalGUI-Docs wait beside their WebPs, ignored by Git
+            waiting = {name.replace(".webp", ".avif") for name in {*wanted, *cut}} if clips.ENDING == ".webp" else set()
+            for file in sorted(p.name for p in page.images.iterdir() if p.name not in {*wanted, *cut, *waiting}):
                 say(f"{file} is in {page.images.name}/, but not in the shot list")
         if used and f"studio.py take {page.name}" not in page.text:
             say(f"the page doesn't say how to remake its pictures (studio.py take {page.name})")

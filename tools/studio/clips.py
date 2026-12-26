@@ -1,17 +1,28 @@
-"""Saves a clip as an animated WebP. Lossy at quality 95 unless the picture says otherwise: it looks as good in a browser
-as lossless and is a third of the size. How a clip is encoded is not part of how it looks, so this file is not in
+"""Saves a clip, as an animated AVIF or WebP by its file's ending. `ENDING` is what new clips are. An AVIF is about a sixth of
+a WebP's size, because each of its frames is made from the last. How a clip is encoded is not part of how it looks, so this file is not in
 a picture's lock: changing it never marks a picture out of date.
 
-    clips.save(frames, 25, path)                    # lossy, quality 95
-    clips.save(frames, 25, path, quality=85)        # a picture's `lossy = 85`
-    clips.save(frames, 25, path, lossless=True)     # a picture's `lossless = true`: every pixel exactly the game's
+    clips.save(frames, 25, folder / ("open" + clips.ending(picture)))
+    clips.save(frames, 25, Path("open.avif"), quality=75)          # a picture's `quality = 75`; it's 60 by default
+    clips.save(frames, 25, Path("open.webp"), quality=85)          # a picture's `lossy = 85`; it's 95 by default
+    clips.save(frames, 25, Path("open.webp"), lossless=True)       # a picture's `lossless = true`: every pixel the game's
 """
 import io
+import os
 import struct
 from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 from PIL import Image, ImageSequence
+
+# What a new clip is. The docs in this repository are WebP until they move to CrystalGUI-Docs, which makes this ".avif"
+ENDING = ".webp"
+
+AVIF_QUALITY = 60
+# At 5, a clip takes twice as long as a WebP. At 8 it takes a quarter as long, for a file that's larger and a little worse:
+# STUDIO_DRAFT=1 is for looking at a picture that will be taken again
+SPEED, DRAFT_SPEED = 5, 8
+AVIF_THREADS = 4
 
 QUALITY = 95
 # libwebp's slowest method (6) takes ten times as long as 4 for a file 2% smaller
@@ -148,9 +159,38 @@ def save_lossy(frames, fps, path, quality):
     part.replace(path)
 
 
-def save(frames, fps, path, quality=QUALITY, lossless=False):
-    """A clip's frames as an animated WebP at `path`."""
-    if lossless:
+def save_avif(frames, lasts, path, quality=AVIF_QUALITY):
+    """An animated AVIF that repeats. `lasts` is how many milliseconds each frame is shown. A frame that's the same as the one
+    before it makes that one last longer."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    part = path.with_suffix(".part")
+    kept, times, before = [], [], None
+    for frame, last in zip(frames, lasts):
+        frame = frame.convert("RGB")
+        pixels = frame.tobytes()
+        if pixels == before:
+            times[-1] += last
+            continue
+        kept.append(frame)
+        times.append(last)
+        before = pixels
+    kept[0].save(part, "AVIF", save_all=True, append_images=kept[1:], duration=times, quality=quality,
+                 speed=DRAFT_SPEED if os.environ.get("STUDIO_DRAFT") else SPEED, max_threads=AVIF_THREADS)
+    part.replace(path)
+
+
+def ending(picture):
+    """The ending of a clip's file: WebP for one that's lossless, or that says why it's `webp`, such as its AVIF being larger."""
+    return ".webp" if picture.get("lossless") or picture.get("webp") else ENDING
+
+
+def save(frames, fps, path, quality=None, lossless=False):
+    """A clip's frames at `path`, as its ending says."""
+    if path.suffix == ".avif":
+        if lossless:
+            raise ValueError("a lossless clip is a WebP")
+        save_avif(frames, [round(1000 / fps)] * len(frames), path, AVIF_QUALITY if quality is None else quality)
+    elif lossless:
         save_lossless(frames, fps, path)
     else:
-        save_lossy(frames, fps, path, quality)
+        save_lossy(frames, fps, path, QUALITY if quality is None else quality)
