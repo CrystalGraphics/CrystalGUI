@@ -79,4 +79,25 @@ public class VerticalWritingLayoutTest extends UiDocumentTestBase {
         assertEquals("700,0 100x600", rect(page));
         assertEquals("80,0 20x600", rect(line));
     }
+
+    /** An auto height depends on the box inside it, so its last layout is no limit on a line. */
+    @Test
+    public void underAnAutoHeightALineIsAsLongAsTheScreen() {
+        document.styles().addStylesheet(StyleSheet.parse(".page { display: block; width: 300px; } "
+                + ".v { display: flex; flex-direction: row; flex-wrap: wrap; writing-mode: vertical-rl; } "
+                + ".line { display: block; width: 20px; height: 40px; } .capped { max-height: 100px; }"));
+        UIElement page = element(document, "page");
+        UIElement vertical = element(page, "v");
+        element(vertical, "line");
+        document.update(800f, 600f);
+        assertEquals("0,0 300x40", rect(vertical));
+        element(vertical, "line");
+        UIElement third = element(vertical, "line");
+        document.update(800f, 600f);
+        assertEquals("0,0 300x120", rect(vertical));
+        page.addClass("capped");
+        element(vertical, "line");
+        document.update(800f, 600f);
+        assertEquals("two to a column", 0f, third.box().y(), 0.5f);
+    }
 }
