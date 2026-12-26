@@ -802,7 +802,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
                 || !computedStyle().get(StylePropertyRegistry.TAB_SIZE).equals(shapedTab)
                 || Float.compare(ownDecorationThickness(), shapedThickness) != 0
                 || decorationStyle() != shapedDecorationStyle
-                || Float.compare(computedStyle().get(StylePropertyRegistry.TEXT_UNDERLINE_OFFSET), shapedUnderlineOffset) != 0
+                || Float.compare(ownDecoration(StylePropertyRegistry.TEXT_UNDERLINE_OFFSET), shapedUnderlineOffset) != 0
                 || !palette.equals(shapedPalette)) {
             paragraph = shape(currentText, family, styles);
             minContent = Float.NaN;
@@ -827,7 +827,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
             shapedTab = computedStyle().get(StylePropertyRegistry.TAB_SIZE);
             shapedThickness = ownDecorationThickness();
             shapedDecorationStyle = decorationStyle();
-            shapedUnderlineOffset = computedStyle().get(StylePropertyRegistry.TEXT_UNDERLINE_OFFSET);
+            shapedUnderlineOffset = ownDecoration(StylePropertyRegistry.TEXT_UNDERLINE_OFFSET);
         }
         return paragraph;
     }
@@ -852,7 +852,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
                 .wordSpacing(computedStyle().get(StylePropertyRegistry.WORD_SPACING))
                 .wordBreak(computedStyle().get(StylePropertyRegistry.WORD_BREAK))
                 .breakLongWords(computedStyle().get(StylePropertyRegistry.OVERFLOW_WRAP) != OverflowWrap.NORMAL)
-                .underlineThickness(Math.max(0f, ownDecorationThickness()))     // NaN, the font's, stays NaN
+                .underlineThickness(ownDecorationThickness())
                 .decorationStyle(decorationStyle())
                 .underlineOffset(underlineAt())
                 .maxLines(maxLines())
@@ -923,11 +923,21 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
         return marksAnError() ? CgDecorationStyle.WAVY : ownDecoration(StylePropertyRegistry.TEXT_DECORATION_STYLE);
     }
 
-    /** {@code text-underline-offset}, from below the descenders where {@code text-underline-position} says under. */
+    /**
+     * Where an underline's top goes, below the baseline: the decorating box's {@code text-underline-offset}, counted
+     * from the descenders or the font's own underline where {@code text-underline-position} says so. {@code NaN} is
+     * the layout's own place.
+     */
     private float underlineAt() {
-        float offset = computedStyle().get(StylePropertyRegistry.TEXT_UNDERLINE_OFFSET);
-        if (!computedStyle().get(StylePropertyRegistry.TEXT_UNDERLINE_POSITION).contains("under")) return offset;
-        return resolveFamily().getLayoutMetrics().getDescender() + (Float.isNaN(offset) ? 0f : offset);
+        float offset = ownDecoration(StylePropertyRegistry.TEXT_UNDERLINE_OFFSET);
+        String position = computedStyle().get(StylePropertyRegistry.TEXT_UNDERLINE_POSITION);
+        boolean under = position.contains("under");
+        if (!under && !position.contains("from-font")) return offset;
+        CgFontMetrics metrics = resolveFamily().getLayoutMetrics();
+        if (!under && !metrics.hasUnderline()) return offset;
+        float from = under ? metrics.getDescender()
+                : metrics.getUnderlineOffset() - metrics.getUnderlineThickness() / 2f;
+        return from + (Float.isNaN(offset) ? 0f : offset);
     }
 
     /** The marks of {@code text-emphasis}, over or under every character but spaces and punctuation. */
@@ -1603,8 +1613,8 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
     }
 
     /**
-     * The stroke's reach and every outer {@code text-shadow}, the element's and its highlights', so a layer
-     * holding this label is not cut off at its box. @see CssEffects#inkOverflow
+     * The stroke's reach, every outer {@code text-shadow}, the element's and its highlights', and the decoration
+     * lines, so neither a layer holding this label nor a clip test cuts them off. @see CssEffects#inkOverflow
      */
     @Override
     public InkOverflow inkOverflow() {
@@ -1616,7 +1626,13 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
             ink = new InkOverflow(Math.max(ink.left(), highlight.left()), Math.max(ink.top(), highlight.top()),
                     Math.max(ink.right(), highlight.right()), Math.max(ink.bottom(), highlight.bottom()));
         }
-        return ink;
+        if (shapedDecorations.isEmpty()) return ink;
+        // Generous: an overline grows up from the text's top, an underline hangs its offset below, a wave more
+        float thick = shapedThickness > 0f ? shapedThickness : Math.max(1f, general.fontSize() / 5f);
+        float offset = Float.isNaN(shapedUnderlineOffset) ? 0f : Math.max(0f, shapedUnderlineOffset);
+        float above = shapedDecorations.contains(TextDecorationLine.OVERLINE) ? 3f * thick : 0f;
+        float below = shapedDecorations.contains(TextDecorationLine.UNDERLINE) ? offset + 3f * thick : 0f;
+        return new InkOverflow(ink.left(), Math.max(ink.top(), above), ink.right(), Math.max(ink.bottom(), below));
     }
 
     /**

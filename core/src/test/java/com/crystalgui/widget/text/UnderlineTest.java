@@ -28,8 +28,8 @@ public class UnderlineTest extends UiDocumentTestBase {
         frame();
         CgTextDecorationRect thick = underline(text);
         assertEquals(5f, thick.thickness(), 0.01f);
-        // y is the line's middle: the offset, to its top, and half of it
-        assertEquals(baseline(text) + 4f + 2.5f, thick.y(), 0.01f);
+        // y is the line's middle: the offset, to its top on a whole pixel, and half of it
+        assertEquals((float) Math.floor(baseline(text) + 4f + 0.5f) + 2.5f, thick.y(), 0.01f);
         text.removeClass("thick");
         frame();
         assertEquals(usual.y(), underline(text).y(), 0.01f);
@@ -61,7 +61,8 @@ public class UnderlineTest extends UiDocumentTestBase {
         frame();
         CgTextDecorationRect[] both = baked(text).decorations();
         assertEquals(2, both.length);
-        assertEquals(solid.y() + 4f, both[1].y(), 0.01f);
+        // the thickness and a pixel below
+        assertEquals(solid.y() + 3f, both[1].y(), 0.01f);
         assertEquals(solid.x1(), both[1].x1(), 0.01f);
 
         text.removeClass("double");

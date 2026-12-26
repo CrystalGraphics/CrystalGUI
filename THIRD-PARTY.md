@@ -276,6 +276,14 @@ which Blink does not parse; outside `drop-shadow()`, a number with no unit is a 
 `ShadowData`'s two rules — sigma is half the radius, and the `ceil(3σ)` outset — are Blink's too, but that
 file is LGPL and they are implemented from the spec sentence and from Skia instead.
 
+## Chromium — underline position (BSD-3-Clause)
+
+`core/src/main/java/com/crystalgui/widget/text/UIText.java`'s `underlineAt` follows Blink's
+`TextDecorationOffset` (`third_party/blink/renderer/core/layout/text_decoration_offset.cc`): where `under`,
+`from-font` and `text-underline-offset` put an underline. Copyright The Chromium Authors, licensed BSD-3-Clause.
+
+**Modified**: rewritten over this engine's font metrics, with no vertical writing.
+
 ## Chromium — CSS `border-image` (BSD-3-Clause)
 
 `core/src/main/java/com/crystalgui/render/image/BorderImageGrid.java` ports Blink's `NinePieceImageGrid` and the tiling
