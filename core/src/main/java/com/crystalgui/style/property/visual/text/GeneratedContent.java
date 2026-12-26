@@ -2,6 +2,8 @@ package com.crystalgui.style.property.visual.text;
 
 import com.crystalgui.style.CssParsingUtil;
 import com.crystalgui.style.property.StyleValue;
+import com.crystalgui.style.sheet.syntax.CssToken;
+import com.crystalgui.style.sheet.syntax.CssTokenizer;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -233,7 +235,8 @@ public record GeneratedContent(@Nullable List<Piece> pieces) {
             case "counters": {
                 boolean all = name.equals("counters");
                 int styleAt = all ? 2 : 1;
-                if (!first.matches("-?[A-Za-z_][\\w-]*|--[\\w-]*") || first.equalsIgnoreCase("none") || reserved(first)
+                String counter = identifier(first);
+                if (counter == null || counter.equalsIgnoreCase("none") || reserved(counter)
                         || args.size() < styleAt || args.size() > styleAt + 1) {
                     return null;
                 }
@@ -247,11 +250,20 @@ public record GeneratedContent(@Nullable List<Piece> pieces) {
                         ? CounterStyle.of(written)
                         : written.matches("-?[A-Za-z_][\\w-]*") ? new CounterStyles.Named(written) : null;
                 return separator == null || style == null ? null
-                        : new Piece(all ? Kind.COUNTERS : Kind.COUNTER, first, separator, style);
+                        : new Piece(all ? Kind.COUNTERS : Kind.COUNTER, counter, separator, style);
             }
             default:
                 return null;
         }
+    }
+
+    /** The name {@code text} is as one CSS identifier, its escapes read, else null. */
+    @Nullable
+    private static String identifier(String text) {
+        CssTokenizer tokens = new CssTokenizer(text, false);
+        if (tokens.next() != CssToken.IDENT) return null;
+        String name = tokens.text();
+        return tokens.next() == CssToken.EOF ? name : null;
     }
 
     /** {@code symbols(cyclic "a" "b")}: a counter style with no name, symbolic unless it says, followed by a space. */
