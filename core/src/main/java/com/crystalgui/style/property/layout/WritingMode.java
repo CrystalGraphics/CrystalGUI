@@ -8,7 +8,7 @@ package com.crystalgui.style.property.layout;
  * }</pre>
  *
  * <p>Logical names, such as {@code margin-inline-start}, follow it. A vertical box is laid out turned on its side and
- * {@code Box} stays physical; its text is not turned yet.</p>
+ * its text drawn turned with it; {@code Box} stays physical.</p>
  */
 public enum WritingMode {
     HORIZONTAL_TB,
