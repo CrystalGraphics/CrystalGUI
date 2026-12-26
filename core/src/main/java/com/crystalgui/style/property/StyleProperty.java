@@ -85,6 +85,26 @@ public class StyleProperty<VALUE> {
         return resetElided;
     }
 
+    /** A browser's starting value, where it isn't {@link #initialValue}. */
+    @Nullable
+    private VALUE webInitial;
+
+    /** {@code CssDefaults}'s. */
+    public void setWebInitial(VALUE value) {
+        webInitial = value;
+    }
+
+    /**
+     * What it starts at on an element, by which values that element's unsaid properties take.
+     *
+     * <pre>{@code
+     * float shrink = FLEX_SHRINK.initialValue(element.getStyle().webDefaults());
+     * }</pre>
+     */
+    public VALUE initialValue(boolean web) {
+        return web && webInitial != null ? webInitial : initialValue;
+    }
+
     public static <T> StyleProperty<T> of(String name, Class<T> type, T initialValue, ValueParser<T> valueParser) {
         return new StyleProperty<>(name, type, initialValue, valueParser);
     }

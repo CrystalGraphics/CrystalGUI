@@ -742,6 +742,7 @@ public class Tooltip extends UIElement {
         // Whatever was being waited for, this supersedes it -- including the ordinary case where the
         // ticker itself is the caller.
         cancelPendingShow();
+        if (this.anchor != anchor) invalidateStyleMatch();
         this.anchor = anchor;
 
         if (ignoresPageZoom) {
@@ -844,6 +845,13 @@ public class Tooltip extends UIElement {
         if (host == null) return;
         styleResolved = true;
         host.calculateStyle(0f);
+    }
+
+    /** A tooltip hangs off the document and takes its anchor's starting CSS values. */
+    @Override
+    @Nullable
+    public Styleable defaultsSource() {
+        return anchor;
     }
 
     private void joinDocumentOf(UIElement anchor) {

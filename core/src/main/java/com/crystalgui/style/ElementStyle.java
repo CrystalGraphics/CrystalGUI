@@ -563,7 +563,7 @@ public final class ElementStyle {
                 if (v != null) return v;
             }
         }
-        return p.initialValue;
+        return p.initialValue(web);
     }
 
     // ── Transition-engine-internal write path (style/transition/) ─────────────────────────────
@@ -653,7 +653,7 @@ public final class ElementStyle {
             var parent = host.inheritsFrom();
             if (parent != null) return parent.getStyle().getSettled(p);
         }
-        return p.initialValue;
+        return p.initialValue(web);
     }
 
     /** The winning candidate at {@code origin} alone, or null when there is none there. */
@@ -793,6 +793,30 @@ public final class ElementStyle {
         }
         if (animatedVariables == null) animatedVariables = new HashMap<>(4);
         return !value.equals(animatedVariables.put(name, value));
+    }
+
+    // ── Which starting values ────────────────────────────────────────────────
+
+    /** Its own unsaid properties', and those what is put inside it takes. They differ only on a widget. */
+    private boolean web, webInside;
+
+    /** Whether what nothing sets on it starts at a browser's value, as the last style pass left it. */
+    public boolean webDefaults() {
+        return web;
+    }
+
+    boolean webDefaultsInside() {
+        return webInside;
+    }
+
+    /** The engine's, before it styles the element. Whether it changed. */
+    boolean setWebDefaults(boolean own, boolean inside) {
+        if (web == own && webInside == inside) return false;
+        web = own;
+        webInside = inside;
+        dropComputed();
+        host.markTreeDirty();
+        return true;
     }
 
     // ── The frozen answer ────────────────────────────────────────────────────

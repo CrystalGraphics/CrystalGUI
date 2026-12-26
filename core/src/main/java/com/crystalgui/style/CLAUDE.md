@@ -236,6 +236,13 @@ came out 166px tall with its rows in the top 43 and nothing errored.
 a declared width already includes padding+border. It happens to match Taffy's own default too, but is
 assigned explicitly so it stays self-documented rather than at the mercy of a future Taffy version.
 
+**A subtree can take a browser's values instead** (`CssDefaults`, set with `Attribute.CSS_DEFAULTS`): the table's right
+column, plus `display: block` (text too), `overflow-wrap: normal` and `text-align: start`. **Read a starting value as
+`property.initialValue(style.webDefaults())`**, never `initialValue`, and never drop a declaration for equalling it
+(`elideReset` only on a property both agree on). A widget's parts take its `widgetDefaults()`, what an app puts in it
+the app's, and a popup or tooltip appended elsewhere its opener's (`defaultsSource()`). **A widget whose sheet was
+written for today's values has to declare `TODAY` before an app around it takes `WEB`.**
+
 ### Selectors
 
 `style/selector/` — `SelectorParser` reads a `Selector`: `CompoundSelector`s of `SimpleSelector`s, with a `SelectorList`

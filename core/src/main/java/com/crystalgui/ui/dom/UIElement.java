@@ -1,5 +1,6 @@
 package com.crystalgui.ui.dom;
 
+import com.crystalgui.style.CssDefaults;
 import java.util.Arrays;
 import com.crystalgui.ui.box.ScrollStates;
 import com.crystalgui.ui.box.ScrollTimelines;
@@ -1390,6 +1391,22 @@ public class UIElement extends UINode implements EventTarget, Styleable {
         if (!hasCountedChildren()) contentsChanged();
     }
 
+    @Override
+    public final CssDefaults cssDefaults() {
+        return get(Attribute.CSS_DEFAULTS);
+    }
+
+    @Override
+    @Nullable
+    public Styleable defaultsSource() {
+        return opener;
+    }
+
+    @Override
+    public final boolean isPart() {
+        return containingShadowRoot() != null;
+    }
+
     /** The composed parent: what an inherited value comes from, which crosses into a shadow tree. */
     @Override
     @Nullable
@@ -2528,7 +2545,10 @@ public class UIElement extends UINode implements EventTarget, Styleable {
 
     /** @see #opener() */
     public final UIElement setOpener(@Nullable UIElement opener) {
+        if (this.opener == opener) return this;
         this.opener = opener;
+        // It takes the opener's starting CSS values
+        invalidateStyleMatch();
         return this;
     }
 

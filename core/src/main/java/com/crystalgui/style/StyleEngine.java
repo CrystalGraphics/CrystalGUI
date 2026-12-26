@@ -1082,7 +1082,7 @@ public final class StyleEngine {
     }
 
     /** What the engine last did for an element: the rules it matched, and what they came to. */
-    record Applied(Match match, Resolved resolved) {
+    record Applied(Match match, Resolved resolved, List<StyleSlot<?>> put) {
     }
 
     /**
@@ -1146,6 +1146,7 @@ public final class StyleEngine {
         boolean timed = CgTrace.isEnabled(UiTrace.FRAME);
         long began = timed ? System.nanoTime() : 0L;
         Styleable parent = element.inheritsFrom();
+        boolean switched = chooseDefaults(element, parent);
         StyleEnvironment above = parent == null ? top : parent.getStyle().environment();
         ResolvedTheme own = ownTheme(element);
         ResolvedTheme theme = own == null ? above.theme() : own;
@@ -1179,7 +1180,7 @@ public final class StyleEngine {
 
         // On the root itself a `rem` is the initial size, or `font-size: 2rem` there would never settle
         rem = parent == null ? FontRelative.REFERENCE_FONT_SIZE : rootFontSize;
-        if (match || resolve || moved && !matched.isReady()) {
+        if (match || resolve || switched || moved && !matched.isReady()) {
             if (starts) start(element, starting, environment);
             apply(element, matched, environment);
         }
@@ -1195,7 +1196,28 @@ public final class StyleEngine {
             matchNanos += done - began;
             applyNanos += System.nanoTime() - done;
         }
-        return moved;
+        return moved || switched;
+    }
+
+    /**
+     * Which starting values {@code element} takes: what it was told, else a widget's own, else its host's for a
+     * widget's part, else what the element above hands down.
+     */
+    private static boolean chooseDefaults(Styleable element, @Nullable Styleable parent) {
+        Styleable from = element.defaultsSource();
+        if (from != null) parent = from;
+        ElementStyle above = parent == null ? null : parent.getStyle();
+        boolean inside = above != null && above.webDefaultsInside();
+        CssDefaults told = element.cssDefaults();
+        boolean own;
+        if (told != CssDefaults.INHERITED) {
+            own = inside = told == CssDefaults.WEB;
+        } else if (element.widgetDefaults() != CssDefaults.INHERITED) {
+            own = element.widgetDefaults() == CssDefaults.WEB;
+        } else {
+            own = above != null && above.webDefaults() != inside && element.isPart() ? above.webDefaults() : inside;
+        }
+        return element.getStyle().setWebDefaults(own, inside);
     }
 
     /** Whether {@code element} is about to be shown for the first time, or again after {@code display: none}. */
@@ -1450,10 +1472,11 @@ public final class StyleEngine {
         Applied before = style.applied;
         // RECORDED FIRST: this runs listeners, and whatever one of them asks for has to start from what is being put
         // here, not from what was.
-        style.applied = new Applied(match, resolved);
+        List<StyleSlot<?>> slots = style.webDefaults() ? webInitials(resolved.slots()) : resolved.slots();
+        style.applied = new Applied(match, resolved, slots);
         // IN ONE STEP: taking the old away first would leave a moment with neither, and a transition would start
         // from that.
-        style.replaceApplied(before == null ? Collections.emptyList() : before.resolved().slots(), resolved.slots());
+        style.replaceApplied(before == null ? Collections.emptyList() : before.put(), slots);
         style.cascaded = true;
         if (generated(before == null ? null : before.resolved(), GeneratedContent.BEFORE, resolved)
                 || generated(before == null ? null : before.resolved(), GeneratedContent.AFTER, resolved)
@@ -1461,6 +1484,22 @@ public final class StyleEngine {
             element.generatedContentChanged();
         }
         if (controls(element, before == null ? null : before.resolved(), resolved)) element.scrollControlsChanged();
+    }
+
+    /** {@code shared} with each written {@code initial} holding a browser's: the same list where none differs. */
+    private static List<StyleSlot<?>> webInitials(List<StyleSlot<?>> shared) {
+        List<StyleSlot<?>> out = null;
+        for (int i = 0; i < shared.size(); i++) {
+            StyleSlot<?> slot = shared.get(i);
+            if (slot.wide() != CssWide.INITIAL) continue;
+            if (out == null) out = new ArrayList<>(shared);
+            out.set(i, webInitial(slot));
+        }
+        return out == null ? shared : out;
+    }
+
+    private static <T> StyleSlot<T> webInitial(StyleSlot<T> slot) {
+        return slot.written(slot.property().initialValue(true), CssWide.INITIAL);
     }
 
     private static boolean controls(Styleable element, @Nullable Resolved before, Resolved now) {
@@ -2642,7 +2681,9 @@ public final class StyleEngine {
     private static <T> StyleSlot<T> keywordSlot(StyleProperty<T> property, CssWide keyword, StyleOrigin origin,
                                                 int context, int specificity, int proximity, long order) {
         if (keyword == CssWide.INITIAL && property.initialValue != null) {
-            return StyleSlot.of(property, origin, context, specificity, proximity, order, property.initialValue);
+            StyleSlot<T> slot = StyleSlot.of(property, origin, context, specificity, proximity, order, property.initialValue);
+            // Marked where a browser's differs, for the element it is put on to swap
+            return CssDefaults.differs(property) ? slot.written(property.initialValue, CssWide.INITIAL) : slot;
         }
         StyleSlot<T> unset = StyleSlot.unset(property, origin, context, specificity, proximity, order);
         return keyword == CssWide.INHERIT || keyword == CssWide.REVERT ? unset.written(keyword) : unset;
