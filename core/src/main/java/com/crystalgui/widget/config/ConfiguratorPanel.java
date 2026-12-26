@@ -1,6 +1,5 @@
 package com.crystalgui.widget.config;
 
-import com.crystalgui.style.CssDefaults;
 import com.crystalgui.core.config.ConfigDescriptor;
 import com.crystalgui.core.property.Property;
 import com.crystalgui.core.signal.Signal;
@@ -67,12 +66,6 @@ public class ConfiguratorPanel extends ScrollerView {
      * groups sharing a title in one panel would share a state, which is the correct answer anyway.</p>
      */
     private final Map<String, Boolean> groupCollapsed = new LinkedHashMap<>();
-
-    /** Its sheet is written for today's starting values. */
-    @Override
-    public CssDefaults widgetDefaults() {
-        return CssDefaults.TODAY;
-    }
 
     public ConfiguratorPanel() {
         super(NAME);

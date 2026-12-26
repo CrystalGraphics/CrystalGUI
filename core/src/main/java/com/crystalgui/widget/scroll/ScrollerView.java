@@ -1,6 +1,5 @@
 package com.crystalgui.widget.scroll;
 
-import com.crystalgui.style.CssDefaults;
 import com.crystalgui.style.property.visual.ScrollbarColor;
 import com.crystalgraphics.api.paint.CgColor;
 import com.crystalgui.style.property.visual.ScrollbarWidth;
@@ -158,8 +157,8 @@ public class ScrollerView extends UIElement implements ViewState {
     private boolean fitsCrossAxis;
 
     @Override
-    public CssDefaults widgetDefaults() {
-        return CssDefaults.WEB;
+    public Name webDefaultsFor() {
+        return NAME;
     }
 
     public ScrollerView() {

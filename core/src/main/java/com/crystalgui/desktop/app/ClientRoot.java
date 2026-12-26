@@ -6,7 +6,6 @@ import java.util.Set;
 import javax.annotation.Nullable;
 
 import com.crystalgraphics.api.paint.effect.CgBackdropFilter;
-import com.crystalgui.style.CssDefaults;
 import com.crystalgui.desktop.DesktopKinds;
 import com.crystalgui.application.nav.Navigator;
 import com.crystalgui.core.CrystalGuiCore;
@@ -181,11 +180,6 @@ public final class ClientRoot extends UIElement implements Surface.Owner {
     /** The root scroller, and the canvas: it paints its content's background over the whole window. */
     private final class Viewport extends ScrollerView {
 
-        /** Its sheet is written for today's starting values. */
-        @Override
-        public CssDefaults widgetDefaults() {
-            return CssDefaults.TODAY;
-        }
         @Nullable
         private Object seenStyle;
 

@@ -2,7 +2,6 @@ package com.crystalgui.widget.collection.list;
 
 import com.crystalgraphics.job.CgHostThread;
 import com.crystalgraphics.platform.input.CgClipboard;
-import com.crystalgui.style.CssDefaults;
 import com.crystalgui.ui.service.FrameScheduler;
 import com.crystalgraphics.platform.input.CgKeyCodes;
 import com.crystalgraphics.platform.input.CgModifiers;
@@ -191,12 +190,6 @@ public class ListView<T> extends ScrollerView implements ClipboardActions, DataP
      * }</pre>
      */
     public final Signal.Action onWindowMoved = new Signal.Action();
-
-    /** Its sheet is written for today's starting values. */
-    @Override
-    public CssDefaults widgetDefaults() {
-        return CssDefaults.TODAY;
-    }
 
     public ListView(ObservableList<T> model) {
         this(NAME, model);

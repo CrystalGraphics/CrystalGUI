@@ -1,6 +1,5 @@
 package com.crystalgui.widget.scroll;
 
-import com.crystalgui.style.CssDefaults;
 import com.crystalgui.ui.service.Input;
 import com.crystalgui.core.signal.Connection;
 import com.crystalgraphics.platform.input.CgMouseCodes;
@@ -131,8 +130,8 @@ public class Scroller extends UIElement {
     }
 
     @Override
-    public CssDefaults widgetDefaults() {
-        return CssDefaults.WEB;
+    public Name webDefaultsFor() {
+        return NAME;
     }
 
     public Scroller() {

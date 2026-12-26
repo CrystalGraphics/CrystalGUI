@@ -4,6 +4,7 @@ import com.crystalgui.style.animation.AnimationTimeline;
 import com.crystalgui.style.animation.AnimationRange;
 import com.crystalgui.style.animation.AnimationPhase;
 import com.crystalgui.style.property.StyleProperty;
+import com.crystalgui.ui.dom.Name;
 import java.util.Collection;
 import java.util.Set;
 import java.util.Collections;
@@ -202,9 +203,16 @@ public interface Styleable extends StyleScope {
         return CssDefaults.INHERITED;
     }
 
-    /** Which starting values it takes as a widget, for itself and its parts and not for what an app puts in it. */
-    default CssDefaults widgetDefaults() {
-        return CssDefaults.INHERITED;
+    /**
+     * The element name this widget's sheet is written for, if it is written for the web's starting values: the widget
+     * and its parts take them, and what an app puts in it does not.
+     *
+     * <p>It counts only for an element going by that name, so a subclass with a name of its own, which the sheet's
+     * rules miss, keeps what is around it.</p>
+     */
+    @Nullable
+    default Name webDefaultsFor() {
+        return null;
     }
 
     /**

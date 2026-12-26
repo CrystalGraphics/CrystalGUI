@@ -1,7 +1,6 @@
 package com.crystalgui.widget.control;
 
 import com.crystalgraphics.platform.input.CgKeyCodes;
-import com.crystalgui.style.CssDefaults;
 import com.crystalgui.core.signal.Signal;
 import com.crystalgui.style.StyleGroup;
 import com.crystalgui.ui.box.Box;
@@ -134,8 +133,8 @@ public class Slider extends UIElement {
     private float dragStartValue;
 
     @Override
-    public CssDefaults widgetDefaults() {
-        return CssDefaults.WEB;
+    public Name webDefaultsFor() {
+        return NAME;
     }
 
     public Slider() {

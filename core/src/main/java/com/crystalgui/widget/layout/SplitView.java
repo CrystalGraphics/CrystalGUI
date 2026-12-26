@@ -1,7 +1,6 @@
 package com.crystalgui.widget.layout;
 
 import com.crystalgraphics.platform.input.CgKeyCodes;
-import com.crystalgui.style.CssDefaults;
 import com.crystalgui.core.signal.Signal;
 import com.crystalgui.ui.contract.Event;
 import com.crystalgui.ui.contract.State;
@@ -178,8 +177,8 @@ public class SplitView extends UIElement implements MinimumSize {
     private float[] dragStartWeights = new float[0];
 
     @Override
-    public CssDefaults widgetDefaults() {
-        return CssDefaults.WEB;
+    public Name webDefaultsFor() {
+        return NAME;
     }
 
     public SplitView() {
