@@ -1,25 +1,5 @@
 taffy/flex/absolute_safe_static_outer_cb_tentative.html
   every element is where Chrome puts it
-taffy/flex/balance_column_intrinsic_line_count.html
-  every element is where Chrome puts it
-taffy/flex/balance_column_line_count_content_measure.html
-  every element is where Chrome puts it
-taffy/flex/balance_column_line_count_cross_space.html
-  every element is where Chrome puts it
-taffy/flex/balance_row_intrinsic_line_count.html
-  every element is where Chrome puts it
-taffy/flex/balance_row_line_count.html
-  every element is where Chrome puts it
-taffy/flex/balance_row_line_count_exceeds_items.html
-  every element is where Chrome puts it
-taffy/flex/balance_row_line_count_fit_content.html
-  every element is where Chrome puts it
-taffy/flex/balance_row_line_count_identical_items.html
-  every element is where Chrome puts it
-taffy/flex/balance_row_max_content_uneven_line_count.html
-  every element is where Chrome puts it
-taffy/flex/balance_row_start_bias_line_count.html
-  every element is where Chrome puts it
 taffy/flex/intrinsic_sizing_main_size_column.html
   every element is where Chrome puts it
 taffy/flex/intrinsic_sizing_main_size_column_nested.html
