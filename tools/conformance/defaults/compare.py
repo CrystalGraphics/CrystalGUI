@@ -7,11 +7,14 @@ Exits 1 if anything differs, including a shot or an element only one side has.
 import argparse
 import gzip
 import json
+import re
 import sys
 from collections import Counter
 from pathlib import Path
 
 FIELDS = ("tree", "path", "element", "box", "on top", "text")
+# A clip's clock adds up its steps, so two runs differ past what a float holds exactly
+NOISE = re.compile(r"\d+\.\d{6,}")
 
 
 def load(file):
@@ -21,7 +24,7 @@ def load(file):
         if line.startswith("# frame "):
             frame = line[8:]
         elif line:
-            cells = line.rstrip("\t").split("\t")
+            cells = NOISE.sub(lambda found: str(round(float(found[0]), 5)), line.rstrip("\t")).split("\t")
             out[frame, cells[0], cells[1]] = cells
     return out
 
