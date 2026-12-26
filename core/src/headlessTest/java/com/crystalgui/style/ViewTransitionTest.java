@@ -60,6 +60,12 @@ public class ViewTransitionTest {
         assertNull(document.querySelector("view-transition-group"));
     }
 
+    @Test
+    public void aNamedElementIsAStackingContext() {
+        lay("");
+        assertEquals(true, card.box().isStackingContext());
+    }
+
     private int tint() {
         return card.computedStyle().get(StylePropertyRegistry.BACKGROUND_COLOR);
     }

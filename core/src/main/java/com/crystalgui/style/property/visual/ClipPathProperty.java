@@ -34,7 +34,8 @@ public final class ClipPathProperty extends StyleProperty<ClipPath> {
             if (p.path() != null) {
                 // An end is itself, spaced as it was written
                 if (t == 0f || t == 1f) return t == 0f ? from : to;
-                String data = ClipPath.spaced(SvgPathData.mix(p.path(), q.path(), t));
+                // In absolute commands, so `h 20` and `H 70` of one place mix
+                String data = ClipPath.spaced(SvgPathData.mix(ClipPath.absolute(p.path()), ClipPath.absolute(q.path()), t));
                 ClipPath read = ClipPath.parse((p.evenOdd() ? "path(evenodd, \"" : "path(\"") + data + "\")");
                 return read == null ? nearer : read.in(from.box());
             }
