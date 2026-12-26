@@ -1,5 +1,6 @@
 package com.crystalgui.widget.layout;
 
+import com.crystalgui.style.CssDefaults;
 import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.UIElement;
 
@@ -51,6 +52,11 @@ public class PageStack<K> extends UIElement {
 
     @Nullable
     private K current;
+
+    @Override
+    public CssDefaults widgetDefaults() {
+        return CssDefaults.WEB;
+    }
 
     public PageStack() {
         super(NAME);
