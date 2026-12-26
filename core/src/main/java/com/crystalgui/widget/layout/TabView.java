@@ -212,6 +212,11 @@ public class TabView extends UIElement {
     private Tab selectedTab;
     private TabSide tabSide = TabSide.TOP;
 
+    @Override
+    public Name webDefaultsFor() {
+        return NAME;
+    }
+
     public TabView() {
         super(NAME);
         refusePublicChildren();

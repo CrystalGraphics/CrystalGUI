@@ -73,6 +73,14 @@ tooltip {
     }
 
     &::part(arrow) {
+        /* Not in web-widgets.css, whose `relative` would undo the absolute TooltipArrow says in Java. Only the half
+           of `position` that says it isn't static */
+        position-scheme: none;
+        display: flex;
+        box-sizing: border-box;
+        min-width: 0;
+        min-height: 0;
+        flex-shrink: 0;
         width: 24px;
         height: 12px;
         border-radius: var(--radius-small);

@@ -94,6 +94,9 @@ public class SearchField extends UIElement {
      */
     public static final String OPTIONS_PART = "options";
 
+    /** The slot the options strip shows its buttons through: {@code searchfield::part(option-slot)}. */
+    public static final String OPTION_SLOT_PART = "option-slot";
+
     /** On the whole field while its query finds nothing — IntelliJ reds the text. */
     public static final String NOT_FOUND_STATE = "not-found";
 
@@ -131,6 +134,11 @@ public class SearchField extends UIElement {
 
     /** Fires on every keystroke — see the constructor's note on why this is not deferred to Enter. */
     public final Signal.Action onQueryChanged = new Signal.Action();
+
+    @Override
+    public Name webDefaultsFor() {
+        return NAME;
+    }
 
     public SearchField() {
         super(NAME);
@@ -219,6 +227,7 @@ public class SearchField extends UIElement {
             //
             // A part name would not fix it: the sheet needs a class per option and a state class on top,
             // and `::part()` addresses neither.
+            optionSlot.set(Attribute.PART, OPTION_SLOT_PART);
             options.append(optionSlot);
             // AFTER the clear button, matching IntelliJ: the one control whose presence changes with the
             // query sits next to the text it clears, rather than beyond a fixed strip.

@@ -21373,6 +21373,7 @@ com/crystalgui/widget/composite/SearchField
   field public,static,final OPTIONS_PART Ljava/lang/String;
   field public,static,final OPTION_CLASS Ljava/lang/String;
   field public,static,final OPTION_ON_STATE Ljava/lang/String;
+  field public,static,final OPTION_SLOT_PART Ljava/lang/String;
   field public,static,final PLACEHOLDER Lcom/crystalgui/ui/contract/State;
   field public,static,final QUERY Lcom/crystalgui/ui/contract/Event;
   field public,static,final TEXT Lcom/crystalgui/ui/contract/State;
@@ -21386,6 +21387,7 @@ com/crystalgui/widget/composite/SearchField
   method public setNotFound (Z)Lcom/crystalgui/widget/composite/SearchField;
   method public setPlaceholder (Ljava/lang/String;)Lcom/crystalgui/widget/composite/SearchField;
   method public setText (Ljava/lang/String;)Lcom/crystalgui/widget/composite/SearchField;
+  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
   method public,static optionToggle (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/crystalgui/widget/control/Button;
   method public,static setOptionOn (Lcom/crystalgui/widget/control/Button;Z)V
 com/crystalgui/widget/composite/SearchTree
@@ -22199,6 +22201,7 @@ com/crystalgui/widget/control/TextField
   method public setUpdateMode (Lcom/crystalgui/widget/control/TextField$UpdateMode;)Lcom/crystalgui/widget/control/TextField;
   method public stepBy (I)Z
   method public textInputArea ()[F
+  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
 com/crystalgui/widget/control/TextField$Mode
   access public,final,enum
   extends java/lang/Enum
@@ -22620,6 +22623,7 @@ com/crystalgui/widget/dnd/Resizer
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   method public <init> ()V
   method public handle ()Lcom/crystalgui/widget/dnd/Resizer$Handle;
+  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
   method public,static driveFromStyle ()V
   method public,static install (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/style/property/visual/Resize;)Ljava/util/List;
 com/crystalgui/widget/dnd/Resizer$Handle
@@ -23290,6 +23294,7 @@ com/crystalgui/widget/layout/Tab
   method public isChecked ()Z
   method public isClosable ()Z
   method public setClosable (Z)Lcom/crystalgui/widget/layout/Tab;
+  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
 com/crystalgui/widget/layout/TabView
   access public
   extends com/crystalgui/ui/dom/UIElement
@@ -23349,6 +23354,7 @@ com/crystalgui/widget/layout/TabView
   method public strip ()Lcom/crystalgui/ui/dom/UIElement;
   method public stripActions ()Lcom/crystalgui/ui/dom/UIElement;
   method public tabOverflow ()Lcom/crystalgui/widget/layout/TabView$TabOverflow;
+  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
 com/crystalgui/widget/layout/TabView$TabOverflow
   access public,final,enum
   extends java/lang/Enum
@@ -23699,6 +23705,7 @@ com/crystalgui/widget/overlay/Tooltip
   method public setText (Ljava/lang/String;)Lcom/crystalgui/widget/overlay/Tooltip;
   method public showAfterDelay (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/widget/overlay/Tooltip;
   method public showFor (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/widget/overlay/Tooltip;
+  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
   method public,static attach (Lcom/crystalgui/ui/dom/UIElement;Ljava/lang/String;)Lcom/crystalgui/widget/overlay/Tooltip;
 com/crystalgui/widget/scene/SceneCamera
   access public,final
