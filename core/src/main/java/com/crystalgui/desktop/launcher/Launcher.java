@@ -80,6 +80,8 @@ public class Launcher extends Popover {
 
         search.setPlaceholder("Search apps");
         search.onQueryChanged.connect(this::refilter);
+        // Enter opens the first match
+        search.field().onSubmit.connect(query -> launchAt(0));
         appendStructural(search);
 
         list.setRenderer(new AppRenderer());
