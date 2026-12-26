@@ -7,6 +7,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Locale;
+import java.util.Set;
 import java.util.function.BiConsumer;
 
 import com.google.gson.JsonElement;
@@ -22,8 +23,14 @@ import com.google.gson.JsonParser;
  *     if (test.kind().equals("valid")) ... test.property(), test.value(), test.chrome() ...
  * });
  * }</pre>
+ *
+ * <p>With {@code -Dcrystalgui.conformance.part=2/3} only the second of every three pages is played, so three processes
+ * share a suite; {@link Score} joins what they write.
  */
 final class Recording {
+
+    /** {@code k/n}, or null for every page. */
+    static final String PART = System.getProperty("crystalgui.conformance.part");
 
     /** One page. {@code css} and {@code body} are "" where it has none. */
     record Page(String path, String css, String body) {
@@ -79,8 +86,16 @@ final class Recording {
         }
     }
 
+    /** The pages' paths, in the order played. */
+    Set<String> paths() {
+        return pages.keySet();
+    }
+
     void forEach(BiConsumer<Page, Case> play) {
+        String[] part = PART == null ? new String[] {"1", "1"} : PART.split("/");
+        int mine = Integer.parseInt(part[0]) - 1, parts = Integer.parseInt(part[1]), index = 0;
         for (var each : pages.entrySet()) {
+            if (index++ % parts != mine) continue;
             JsonObject page = each.getValue().getAsJsonObject();
             Page at = new Page(each.getKey(), text(page, "css"), text(page, "body"));
             for (JsonElement test : page.getAsJsonArray("cases")) play.accept(at, new Case(test.getAsJsonObject()));
