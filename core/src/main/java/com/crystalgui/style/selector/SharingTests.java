@@ -14,7 +14,7 @@ import java.util.Set;
 
 /**
  * The tests in some selectors that an element's own type, id, classes and states cannot decide, nor those of what is
- * above it: positions, {@code :empty}, {@code :has()} and the siblings before it, and those of what its slots and hosts are asked. A
+ * above it: positions, {@code :empty}, {@code :lang()}, {@code :has()} and the siblings before it, and those of what its slots and hosts are asked. A
  * test with {@code :scope} in it has an answer for each scope the element can be in. Two elements that agree on all of those and on
  * {@link #answers} match the same selectors, so they can share one match.
  *
@@ -148,7 +148,7 @@ public final class SharingTests {
             for (SimpleSelector test : tests) {
                 switch (test.kind()) {
                     // With everything in its brackets: what those read of the siblings is in the answer
-                    case NTH, EMPTY, ATTRIBUTE -> add(new Test(test, null, false, false), keys);
+                    case NTH, EMPTY, ATTRIBUTE, LANG -> add(new Test(test, null, false, false), keys);
                     // What is below the element, or after it
                     case HAS -> {
                         add(new Test(test, null, false, false), keys);
