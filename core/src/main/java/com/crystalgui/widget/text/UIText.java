@@ -74,6 +74,8 @@ import com.crystalgui.style.property.visual.compat.WebCompat;
 import com.crystalgui.style.property.visual.text.TextSecurity;
 import com.crystalgui.style.property.visual.text.TextDecorationLine;
 import com.crystalgui.style.property.visual.text.TextOverflow;
+import com.crystalgraphics.api.text.CgTextOrientation;
+import com.crystalgui.style.property.layout.WritingMode;
 import com.crystalgui.ui.box.Box;
 import dev.vfyjxf.taffy.geometry.FloatRect;
 import com.crystalgui.render.InkOverflow;
@@ -714,6 +716,8 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
                 || property == StylePropertyRegistry.LETTER_SPACING
                 || property == StylePropertyRegistry.WORD_SPACING
                 || property == StylePropertyRegistry.WORD_BREAK
+                || property == LayoutProperties.WRITING_MODE
+                || property == LayoutProperties.TEXT_ORIENTATION
                 || property == StylePropertyRegistry.OVERFLOW_WRAP
                 || property == StylePropertyRegistry.LINE_CLAMP
                 || property == StylePropertyRegistry.MAX_LINES
@@ -930,6 +934,18 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
     }
 
     /** A layout request with this text's emoji, palette and presentation. */
+    /** Which way characters face: only in {@code vertical-rl} and {@code vertical-lr}, the modes that set any upright. */
+    private CgTextOrientation orientation() {
+        ComputedStyle style = computedStyle();
+        WritingMode mode = style.get(LayoutProperties.WRITING_MODE);
+        if (mode != WritingMode.VERTICAL_RL && mode != WritingMode.VERTICAL_LR) return CgTextOrientation.HORIZONTAL;
+        return switch (style.get(LayoutProperties.TEXT_ORIENTATION)) {
+            case MIXED -> CgTextOrientation.MIXED;
+            case UPRIGHT -> CgTextOrientation.UPRIGHT;
+            case SIDEWAYS, SIDEWAYS_RIGHT -> CgTextOrientation.HORIZONTAL;
+        };
+    }
+
     private CgTextLayout.Request styled(CgTextLayout.Request request) {
         var general = getStyle().getGeneralGroup();
         return request.emoji(emojiPictures)
@@ -944,6 +960,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
                     case JUSTIFY, JUSTIFY_ALL -> CgTextAlign.JUSTIFY;
                 })
                 .flow(flow())
+                .orientation(orientation())
                 .tabStopWidth(tabStop())
                 .lineHeightOverride(lineHeightPx())
                 .letterSpacing(computedStyle().get(StylePropertyRegistry.LETTER_SPACING))
