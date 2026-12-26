@@ -6699,7 +6699,6 @@ css/css-animations/parsing/animation-range-shorthand.html
 css/css-animations/parsing/animation-shorthand.html
   expands animation: anim paused both reverse, 4 1s -3s cubic-bezier(0, -2, 1, 3)
   expands animation: 4 1s -3s cubic-bezier(0, -2, 1, 3), anim paused both reverse
-css/css-animations/parsing/keyframes-name-invalid.html
 css/css-backgrounds/parsing/background-clip-valid.html
   takes background-clip: border-area
   takes background-clip: border-area text
@@ -6762,7 +6761,6 @@ css/css-cascade/parsing/layer.html
   refuses rule @layer A . A;
   refuses rule @layer A . B { }
   refuses rule @layer A, B, C { }
-css/css-color-hdr/parsing.html
 css/css-color/inheritance.html
   color is inherited
 css/css-color/parsing/alpha-color-parsing-valid.html
@@ -6810,60 +6808,8 @@ css/css-color/parsing/alpha-color-parsing-valid.html
   takes color: oklab(from alpha(from currentcolor / 0.5) l a b / alpha)
   takes color: oklch(from alpha(from currentcolor / 0.5) l c h / alpha)
   takes color: color(from alpha(from currentcolor / 0.5) display-p3 r g b / alpha)
-css/css-color/parsing/color-invalid-hsl.html
-  refuses color: hsl(none, none, none)
-  refuses color: hsl(none, 100%, 50%)
-  refuses color: hsl(10, 50%, 0)
-  refuses color: hsl(0, 0% 0%)
-  refuses color: hsl(0, 50, 30%)
-  refuses color: hsl(0, 50%, 30)
-  refuses color: hsla(10, 50%, 0, 1)
-  refuses color: hsla(0, 0% 0%, 1)
-  refuses color: hsl(0, 50, 30%, 1)
-  refuses color: hsl(0, 50%, 30, 1)
-css/css-color/parsing/color-invalid-hwb.html
-  refuses color: hwb(90deg, 50%, 50%)
-  refuses color: hwb(90, 50%, 50%)
-css/css-color/parsing/color-invalid-lab.html
-  refuses color: oklab(0% 0 0 1)
-  refuses color: oklab(0% 0 0 10%)
-  refuses color: oklch(20% 10 10deg 10)
-css/css-color/parsing/color-invalid-named-color.html
-  refuses color: blacK
-  refuses color: cornsilK
-  refuses color: darKblue
-  refuses color: darKcyan
-  refuses color: darKgoldenrod
-  refuses color: darKgray
-  refuses color: darKgreen
-  refuses color: darKgrey
-  refuses color: darKkhaki
-  refuses color: darKmagenta
-  refuses color: darKolivegreen
-  refuses color: darKorange
-  refuses color: darKorchid
-  refuses color: darKred
-  refuses color: darKsalmon
-  refuses color: darKseagreen
-  refuses color: darKslateblue
-  refuses color: darKslategray
-  refuses color: darKslategrey
-  refuses color: darKturquoise
-  refuses color: darKviolet
-  refuses color: deeppinK
-  refuses color: deepsKyblue
-  refuses color: firebricK
-  refuses color: hotpinK
-  refuses color: Khaki
-  refuses color: lightpinK
-  refuses color: lightsKyblue
-  refuses color: pinK
-  refuses color: sKyblue
-  refuses color: whitesmoKe
 css/css-color/parsing/color-invalid-relative-color.html
-  refuses color: rgb(from rebeccapurple, r, g, b)
   refuses color: rgb(from rebeccapurple calc(r + 1%) g b)
-  refuses color: hsl(from rebeccapurple, h, s, l)
   refuses color: hsl(from rebeccapurple calc(h + 1deg) s l)
   refuses color: hsl(from rebeccapurple calc(h + 1%) s l)
   refuses color: hwb(from rebeccapurple calc(h + 1deg) w b)
@@ -6883,15 +6829,6 @@ css/css-color/parsing/color-invalid-relative-color.html
   refuses color: color(from color(xyz 7 -20.5 100) xyz calc(x + 1%) y z)
   refuses color: color(from color(xyz-d50 7 -20.5 100) xyz-d50 calc(x + 1%) y z)
   refuses color: color(from color(xyz-d65 7 -20.5 100) xyz-d65 calc(x + 1%) y z)
-css/css-color/parsing/color-invalid-rgb.html
-  refuses color: rgb(none, none, none)
-  refuses color: rgb(128, 0, none)
-  refuses color: rgb(0, 0 0)
-  refuses color: rgb(0 0, 0)
-  refuses color: rgb(0, 0, 0,)
-  refuses color: rgb(0, 0,, 0)
-  refuses color: rgba(0, 0, 0 0)
-  refuses color: rgb(257, 0, 5 / 0)
 css/css-color/parsing/color-valid-color-function.html
   takes color: color(srgb 0 calc(infinity) 0)
   takes color: color(srgb 0 calc(-infinity) 0)
@@ -7666,7 +7603,6 @@ css/css-highlight-api/custom-highlight-universal-parsing-and-computed-style.html
   takes selector ::highlight(*)
   takes selector div::highlight(*)
   takes selector :root::highlight(*)
-css/css-highlight-api/highlight-pseudo-parsing.html
 css/css-images/image-set/image-set-parsing.html
   takes background-image: -webkit-image-set(url(example.png) 1x)
   takes background-image: -webkit-image-set('example.jpg' 1x)
@@ -8402,12 +8338,6 @@ css/css-shadow/slotted-parsing.html
   takes selector ::slotted(*)::scroll-marker-group
   takes selector ::slotted(*)::scroll-marker
   takes selector ::slotted(*)::scroll-button(up)
-css/css-shapes/shape-functions/circle-function-invalid.html
-css/css-shapes/shape-functions/ellipse-function-invalid.html
-css/css-shapes/shape-functions/inset-function-invalid.html
-css/css-shapes/shape-functions/polygon-function-invalid.html
-css/css-shapes/shape-functions/polygon-function-round-invalid.html
-css/css-shapes/shape-functions/xywh-function-invalid.html
 css/css-sizing/inheritance-001.html
   box-sizing isn't inherited
   min-height isn't inherited
@@ -8662,10 +8592,6 @@ css/css-values/random-serialize.tentative.html
   takes width: random(--foo ua-x element-scoped, 10px, 20%)
 css/css-values/signs-abs-invalid.html
   refuses tab-size: calc(1px * sign(10%))
-css/css-view-transitions/parsing/pseudo-elements-invalid-with-classes.html
-css/css-view-transitions/parsing/pseudo-elements-invalid.html
-css/css-view-transitions/parsing/pseudo-elements-valid-with-classes.html
-css/css-view-transitions/parsing/pseudo-elements-valid.html
 css/css-writing-modes/inheritance.html
   direction is inherited
 css/filter-effects/parsing/filter-parsing-invalid.html
