@@ -179,6 +179,7 @@ secs = [
  P('Emoji|', T+'emoji'),
  P('Where people type|', T+'text-boxes'),
  P('Chinese and Japanese|', T+'chinese-and-japanese'),
+ P('Up or down the side|', T+'vertical-text'),
 ]),
 ('Pictures and effects', 'Backgrounds, glass, and shaders of your own.', 'Property or value', [
  P('Backgrounds|', X+'backgrounds'),
