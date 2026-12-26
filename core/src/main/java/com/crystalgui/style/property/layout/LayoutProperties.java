@@ -89,6 +89,9 @@ public class LayoutProperties {
             .refusing(CssRefusals.NEGATIVE).parsing(CssNumbers::plain);
     public static final StyleProperty<FlexDirection> FLEX_DIRECTION = StylePropertyRegistry.create("flex-direction", FlexDirection.class, FlexDirection.COLUMN);
     public static final StyleProperty<FlexWrap> FLEX_WRAP = nowrap(StylePropertyRegistry.create("flex-wrap", FlexWrap.class, FlexWrap.NO_WRAP));
+    /** The fewest lines a {@code flex-wrap: balance} container makes. */
+    public static final StyleProperty<Integer> FLEX_LINE_COUNT = StylePropertyRegistry.create("flex-line-count", 1)
+            .parsing(parser -> raw -> raw.trim().matches("\\+?0*[1-9]\\d{0,8}") ? parser.parse(raw.trim()) : StyleValue.of(raw, null));
     public static final StyleProperty<TaffyPosition> POSITION = StylePropertyRegistry.create("position", TaffyPosition.class, TaffyPosition.RELATIVE);
     // BORDER_BOX is a deliberate project default, NOT real CSS's actual initial value
     // (content-box) — see TaffyBridge.DEFAULT_TAFFY_STYLE's own explicit assignment, which this
@@ -231,6 +234,7 @@ public class LayoutProperties {
         createSetter(LayoutProperties.FLEX_SHRINK, TaffyBridge::setFlexShrink);
         createSetter(LayoutProperties.FLEX_DIRECTION, TaffyBridge::setFlexDirection);
         createSetter(LayoutProperties.FLEX_WRAP, TaffyBridge::setFlexWrap);
+        createSetter(LayoutProperties.FLEX_LINE_COUNT, TaffyBridge::setFlexLineCount);
         createSetter(LayoutProperties.POSITION, TaffyBridge::setPosition);
         // Whether an element is out of flow decides whether it may have LEADING resize handles, and
         createSetter(LayoutProperties.BOX_SIZING, TaffyBridge::setBoxSizing);
@@ -374,14 +378,24 @@ public class LayoutProperties {
         return property;
     }
 
-    /** CSS spells it {@code nowrap}, and has no {@code no-wrap}. */
+    /**
+     * CSS spells it {@code nowrap}, and has no {@code no-wrap}. {@code balance} goes alone or beside {@code wrap} or
+     * {@code wrap-reverse}, in either order.
+     */
     private static StyleProperty<FlexWrap> nowrap(StyleProperty<FlexWrap> property) {
-        property.parsing(parser -> raw -> switch (raw.trim().toLowerCase(Locale.ROOT)) {
+        property.parsing(parser -> raw -> switch (raw.trim().toLowerCase(Locale.ROOT).replaceAll("\\s+", " ")) {
             case "nowrap" -> StyleValue.of(raw, FlexWrap.NO_WRAP);
-            case "no-wrap" -> StyleValue.of(raw, null);
+            case "wrap balance", "balance wrap" -> StyleValue.of(raw, FlexWrap.BALANCE);
+            case "wrap-reverse balance", "balance wrap-reverse" -> StyleValue.of(raw, FlexWrap.WRAP_REVERSE_BALANCE);
+            // the values' own names aren't CSS's
+            case "no-wrap", "wrap-reverse-balance" -> StyleValue.of(raw, null);
             default -> parser.parse(raw);
         });
-        property.setWriter(value -> value == FlexWrap.NO_WRAP ? "nowrap" : value.name().toLowerCase(Locale.ROOT).replace('_', '-'));
+        property.setWriter(value -> switch (value) {
+            case NO_WRAP -> "nowrap";
+            case WRAP_REVERSE_BALANCE -> "wrap-reverse balance";
+            default -> value.name().toLowerCase(Locale.ROOT).replace('_', '-');
+        });
         return property;
     }
 

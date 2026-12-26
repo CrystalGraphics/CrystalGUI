@@ -4,7 +4,7 @@ web-platform-tests `0a65532a3871`.
 
 | Suite | Right | Of | | Left out |
 |---|---|---|---|---|
-| flexbox | 678 | 711 | 95.3% | 11: scrollbars that take up room, as a browser's own do |
+| flexbox | 697 | 711 | 98.0% | 11: scrollbars that take up room, as a browser's own do |
 | grid | 676 | 716 | 94.4% | 3: form controls, which only a web page has; 13: scrollbars that take up room, as a browser's own do; 2: the page can't be recorded |
 | movement | 22,676 | 37,497 | 60.4% | 3318: Chrome fails it too; 28: not a moment: the reading suite has it; 13424: not played yet: animate(); 2877: not played yet: composition; 182: not played yet: not-animatable |
 | names | 764 | 764 | 100.0% | 36: Chromium's own, which no stylesheet can use; 3: written in @page, for printing; 33: written in an at-rule, such as @font-face |

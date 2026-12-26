@@ -31,8 +31,9 @@ public final class FlexFlowShorthand implements Shorthand {
                 if (direction != null) return false;
                 direction = lower;
             } else {
-                if (wrap != null) return false;
-                wrap = lower;
+                // `balance` is a second word of the wrapping; the property refuses what doesn't go together
+                if (wrap != null && !lower.equals("balance") && !wrap.equals("balance")) return false;
+                wrap = wrap == null ? lower : wrap + " " + lower;
             }
         }
         if (words.isEmpty()) return false;

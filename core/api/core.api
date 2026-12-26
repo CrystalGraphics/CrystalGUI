@@ -10902,6 +10902,7 @@ com/crystalgui/style/TaffyBridge
   method public setFlexBasis (Ldev/vfyjxf/taffy/style/TaffyDimension;)V
   method public setFlexDirection (Ldev/vfyjxf/taffy/style/FlexDirection;)V
   method public setFlexGrow (F)V
+  method public setFlexLineCount (I)V
   method public setFlexShrink (F)V
   method public setFlexWrap (Ldev/vfyjxf/taffy/style/FlexWrap;)V
   method public setGapNormal (ZZ)V
@@ -12277,6 +12278,7 @@ com/crystalgui/style/property/layout/LayoutProperties
   field public,static,final FLEX_BASIS Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final FLEX_DIRECTION Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final FLEX_GROW Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final FLEX_LINE_COUNT Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final FLEX_SHRINK Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final FLEX_WRAP Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final GAP Lcom/crystalgui/style/property/StyleProperty;
@@ -13685,7 +13687,6 @@ com/crystalgui/style/property/visual/compat/WebCompat
   field public,static,final CONTAIN_INTRINSIC_WIDTH Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final CONTENT_VISIBILITY Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final DYNAMIC_RANGE_LIMIT Lcom/crystalgui/style/property/StyleProperty;
-  field public,static,final FLEX_LINE_COUNT Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final FLOAT Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final FORCED_COLOR_ADJUST Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final FRAME_SIZING Lcom/crystalgui/style/property/StyleProperty;

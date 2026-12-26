@@ -328,7 +328,7 @@ final class GapRules {
             along.get(i).count = along.size();
             along.get(i).index = mainReversed ? along.size() - 1 - i : i;
         }
-        boolean crossReversed = style.get(LayoutProperties.FLEX_WRAP) == dev.vfyjxf.taffy.style.FlexWrap.WRAP_REVERSE;
+        boolean crossReversed = style.get(LayoutProperties.FLEX_WRAP).isReverse();
         for (int li = 0; li + 1 < lines.size(); li++) {
             Seg s = new Seg();
             s.column = columnFlow;

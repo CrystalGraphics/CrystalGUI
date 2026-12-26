@@ -46,7 +46,7 @@ import java.util.function.Predicate;
  *       {@code image-orientation}, {@code text-rendering}, {@code text-size-adjust}, {@code text-fit},
  *       {@code text-decoration-skip-spaces}, {@code white-space-collapse}, {@code margin-trim},
  *       {@code column-height}, {@code column-wrap},
- *       {@code flex-line-count}, {@code baseline-source}, {@code dynamic-range-limit}.</li>
+ *       {@code baseline-source}, {@code dynamic-range-limit}.</li>
  * </ul>
  */
 public final class WebCompat {
@@ -239,7 +239,6 @@ public final class WebCompat {
     public static final StyleProperty<String> COLUMN_HEIGHT = prop("column-height", "auto", false,
             v -> v.equals("auto") || length(v, false));
     public static final StyleProperty<String> COLUMN_WRAP = keyword("column-wrap", "auto", false, "auto", "nowrap", "wrap");
-    public static final StyleProperty<String> FLEX_LINE_COUNT = prop("flex-line-count", "1", false, v -> integer(v, 1));
     public static final StyleProperty<String> BASELINE_SOURCE = keyword("baseline-source", "auto", false,
             "auto", "first", "last");
     public static final StyleProperty<String> MARGIN_TRIM = prop("margin-trim", "none", false,

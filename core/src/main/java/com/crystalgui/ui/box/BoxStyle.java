@@ -124,6 +124,7 @@ public final class BoxStyle {
                 : c.get(LayoutProperties.FLEX_DIRECTION));
         bridge.setFlexShrink(c.get(LayoutProperties.FLEX_SHRINK));
         bridge.setFlexWrap(c.get(LayoutProperties.FLEX_WRAP));
+        bridge.setFlexLineCount(c.get(LayoutProperties.FLEX_LINE_COUNT));
         bridge.setFlexBasis(ZoomedLengths.of(c.get(LayoutProperties.FLEX_BASIS), z));
         bridge.setFlexGrow(c.get(LayoutProperties.FLEX_GROW));
 

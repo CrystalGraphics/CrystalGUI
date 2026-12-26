@@ -118,6 +118,13 @@ public class TaffyBridge {
         }
     }
 
+    public void setFlexLineCount(int count) {
+        if (style.flexLineCount != count) {
+            style.flexLineCount = count;
+            styleList.markTaffyStyleDirty();
+        }
+    }
+
     public void setPosition(TaffyPosition position) {
         if (style.position != position) {
             style.position = position;
