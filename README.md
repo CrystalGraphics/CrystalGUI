@@ -117,7 +117,7 @@ Java. **CrystalGUI accepts all 764 CSS properties in Chromium's source that a st
 **Save a stylesheet while you're developing, and the open window changes.** Themes work the same way, and one can restyle a
 single panel or everything at once.
 
-62 of those 764 do nothing here. Some are for things such as touch screens and printing, and some are for features we haven't
+54 of those 764 do nothing here. Some are for things such as touch screens and printing, and some are for features we haven't
 built yet. A few values are missing too. [One page lists them all](https://github.com/CrystalGraphics/CrystalGUI-Docs/blob/main/css/reference/web-compatibility.md). A few things also
 [start out differently](https://github.com/CrystalGraphics/CrystalGUI-Docs/blob/main/css/README.md#you-know-css-already) from the web, such as a flexbox, which is a column until you
 make it a row. [The CSS guides](https://github.com/CrystalGraphics/CrystalGUI-Docs/blob/main/css/README.md) teach the rest from the start.
