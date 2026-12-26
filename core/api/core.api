@@ -12363,6 +12363,7 @@ com/crystalgui/style/property/layout/LengthMix
   method public,static of (Ldev/vfyjxf/taffy/style/LengthPercentage;Ldev/vfyjxf/taffy/style/LengthPercentage;F)Ldev/vfyjxf/taffy/style/LengthPercentage;
   method public,static of (Ldev/vfyjxf/taffy/style/LengthPercentageAuto;Ldev/vfyjxf/taffy/style/LengthPercentageAuto;F)Ldev/vfyjxf/taffy/style/LengthPercentageAuto;
   method public,static of (Ldev/vfyjxf/taffy/style/TaffyDimension;Ldev/vfyjxf/taffy/style/TaffyDimension;F)Ldev/vfyjxf/taffy/style/TaffyDimension;
+  method public,static plus (Ldev/vfyjxf/taffy/style/LengthPercentage;Ldev/vfyjxf/taffy/style/LengthPercentage;)Ldev/vfyjxf/taffy/style/LengthPercentage;
 com/crystalgui/style/property/layout/dimension/CalcSize
   access public,final,record
   extends java/lang/Record
@@ -12439,6 +12440,7 @@ com/crystalgui/style/property/layout/grid/GridTemplate
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
+  method public,static add (Lcom/crystalgui/style/property/layout/grid/GridTemplate;Lcom/crystalgui/style/property/layout/grid/GridTemplate;)Lcom/crystalgui/style/property/layout/grid/GridTemplate;
   method public,static blendsThroughout (Lcom/crystalgui/style/property/layout/grid/GridTemplate;Lcom/crystalgui/style/property/layout/grid/GridTemplate;)Z
   method public,static interpolate (Lcom/crystalgui/style/property/layout/grid/GridTemplate;Lcom/crystalgui/style/property/layout/grid/GridTemplate;F)Lcom/crystalgui/style/property/layout/grid/GridTemplate;
   method public,static pairsUp (Lcom/crystalgui/style/property/layout/grid/GridTemplate;Lcom/crystalgui/style/property/layout/grid/GridTemplate;)Z
@@ -12902,6 +12904,7 @@ com/crystalgui/style/property/visual/ClipPathProperty
   access public,final
   extends com/crystalgui/style/property/StyleProperty
   method public <init> (Ljava/lang/String;)V
+  method public,static add (Lcom/crystalgui/style/property/visual/ClipPath;Lcom/crystalgui/style/property/visual/ClipPath;)Lcom/crystalgui/style/property/visual/ClipPath;
   method public,static interpolate (Lcom/crystalgui/style/property/visual/ClipPath;Lcom/crystalgui/style/property/visual/ClipPath;F)Lcom/crystalgui/style/property/visual/ClipPath;
   method public,static pairsUp (Lcom/crystalgui/style/property/visual/ClipPath;Lcom/crystalgui/style/property/visual/ClipPath;)Z
 com/crystalgui/style/property/visual/ContainerType
@@ -13751,6 +13754,7 @@ com/crystalgui/style/property/visual/compat/WebCompat
   field public,static,final WIDOWS Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final WINDOW_DRAG Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final WRITING_MODE Lcom/crystalgui/style/property/StyleProperty;
+  method public,static addShape (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
   method public,static containsPaint (Ljava/lang/String;)Z
   method public,static register ()V
 com/crystalgui/style/property/visual/cursor/CursorImages
