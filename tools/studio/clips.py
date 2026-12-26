@@ -10,6 +10,7 @@ a picture's lock: changing it never marks a picture out of date.
 import io
 import os
 import struct
+from collections.abc import Sequence
 from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
@@ -40,6 +41,39 @@ STALE = 1
 
 # The threads that encode clips' frames, whoever asks: two are plenty, and they leave the computer to whoever uses it
 ENCODERS = ThreadPoolExecutor(max_workers=2, thread_name_prefix="webp")
+
+
+class Frames(Sequence):
+    """A clip's frames, each made when it's asked for and then let go: a long clip's take 6 GB together.
+
+    clips.Frames(480, lambda i: raws.load(raws.path(out, "page--picture", i)))
+    """
+
+    def __init__(self, count, make):
+        self.count, self.make = count, make
+
+    def __len__(self):
+        return self.count
+
+    def __getitem__(self, i):
+        if isinstance(i, slice):
+            chosen = range(self.count)[i]
+            return Frames(len(chosen), lambda k: self.make(chosen[k]))
+        return self.make(range(self.count)[i])
+
+
+class _Unread:
+    """What Pillow's AVIF encoder asks of a frame, which is only read when it asks for the pixels."""
+    n_frames, mode = 1, "RGB"
+
+    def __init__(self, frames, i, size):
+        self.frames, self.i, self.size = frames, i, size
+
+    def seek(self, frame):
+        pass
+
+    def tobytes(self, *how):
+        return self.frames[self.i].convert("RGB").tobytes(*how)
 
 
 def _chunk(tag, data):
@@ -83,14 +117,15 @@ def save_lossless(frames, fps, path):
     path.parent.mkdir(parents=True, exist_ok=True)
     part = path.with_suffix(".part")
     width, height = frames[0].size
-    pixels = [np.asarray(frame.convert("RGB")) for frame in frames]
-    boxes = [(0, 0, width, height)]
-    for before, now in zip(pixels, pixels[1:]):
+    pixels = Frames(len(frames), lambda i: np.asarray(frames[i].convert("RGB")))
+    boxes, before = [(0, 0, width, height)], pixels[0]
+    for now in pixels[1:]:
         differs = np.any(before != now, axis=2)
         rows, columns = np.where(differs.any(axis=1))[0], np.where(differs.any(axis=0))[0]
         # A frame's corner has to be on an even pixel, and nothing changing still takes one pixel
         boxes.append((int(columns[0]) & ~1, int(rows[0]) & ~1, int(columns[-1]) + 1, int(rows[-1]) + 1) if len(rows)
                      else (0, 0, 1, 1))
+        before = now
 
     def encode(i):
         left, top, right, bottom = boxes[i]
@@ -169,16 +204,16 @@ def save_avif(frames, lasts, path, quality=AVIF_QUALITY):
     path.parent.mkdir(parents=True, exist_ok=True)
     part = path.with_suffix(".part")
     kept, times, before = [], [], None
-    for frame, last in zip(frames, lasts):
-        frame = frame.convert("RGB")
-        pixels = frame.tobytes()
+    for i, last in enumerate(lasts):
+        pixels = frames[i].convert("RGB").tobytes()
         if pixels == before:
             times[-1] += last
             continue
-        kept.append(frame)
+        kept.append(i)
         times.append(last)
         before = pixels
-    kept[0].save(part, "AVIF", save_all=True, append_images=kept[1:], duration=times, quality=quality,
+    first = frames[kept[0]].convert("RGB")
+    first.save(part, "AVIF", save_all=True, append_images=[_Unread(frames, i, first.size) for i in kept[1:]], duration=times, quality=quality,
                  speed=DRAFT_SPEED if os.environ.get("STUDIO_DRAFT") else SPEED, max_threads=AVIF_THREADS)
     part.replace(path)
 
@@ -199,6 +234,21 @@ def ending(picture):
     """The ending of a picture's file: WebP for one that's `lossless`, that shows single pixels with `zoom`, or that says why
     it's `webp`, such as its AVIF being larger."""
     return ".webp" if picture.get("lossless") or picture.get("webp") or picture.get("zoom", 1) > 1 else ENDING
+
+
+def faded(frames, count):
+    """The same frames, with the last `count` of them going to black and then up into the first, for a clip whose end can't
+    join its start."""
+    kept, first = len(frames) - count, frames[0].convert("RGB")
+    black = Image.new("RGB", first.size)
+
+    def frame(i):
+        if i < kept:
+            return frames[i]
+        gone = 2 * (i - kept + 1) / (count + 1)
+        return Image.blend(frames[i].convert("RGB"), black, gone) if gone < 1 else Image.blend(black, first, gone - 1)
+
+    return Frames(len(frames), frame)
 
 
 def save(frames, fps, path, quality=None, lossless=False):

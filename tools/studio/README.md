@@ -256,6 +256,7 @@ On the page, give each picture alt text, and say once how to remake them all:
 | `moment = 1.0` | a still picture, exactly that many seconds after `start`, such as partway through a transition: `start = [["point", "#accept"]]` |
 | `moments = [[0, "straight away"], [1, "after 1 second"]]` | several stills from one movement, side by side, each with its label: the clock moves the same way for all of them, from `start` |
 | `edges = ".title"` | draws that element's edges as a thin dashed line in every panel, so readers can see where it ends, such as a `UIText` that's narrower than its card |
+| `fade = 0.6` | the clip's last 0.6 seconds go to black and then up into its first frame, for one that ends somewhere it can't loop back from |
 | `lossy = 85` | saves a clip at that WebP quality, from 0 to 100, instead of the default 95 |
 | `quality = 75` | saves an AVIF clip at that quality, from 0 to 100, instead of the default 60 |
 | `lossless = true` | saves a clip as a WebP with every pixel exactly the game's, for one where that matters. Lossless clips are three times the size or more |

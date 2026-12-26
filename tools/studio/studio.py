@@ -433,7 +433,7 @@ def assets_in(text):
 
 NOT_SHOT = {"name", "panel", "css", "css_file", "step", "answer", "on", "columns", "outline", "numbered", "four_parts", "same_as", "of", "measure",
             "moment", "start", "change", "section", "setup", "zoom", "cursor", "cursor_size", "label_size", "wrap", "list_columns", "label_rule", "moments", "also", "before_deleting",
-            "edges", "lossy", "lossless", "quality", "webp", "narrow", "identical", "rules"}
+            "edges", "lossy", "lossless", "quality", "webp", "narrow", "identical", "rules", "fade"}
 
 
 def measured(picture):
@@ -1499,13 +1499,17 @@ def make(page, picture, shots, out, results):
         return file, bool(drawn)
     if "frames" in results[shots[0]["id"]]:
         count, fps = results[shots[0]["id"]]["frames"], results[shots[0]["id"]]["fps"]
-        panels = [[taken(shot, i) for i in range(count)] for shot in shots]
+        panels = [clips.Frames(count, lambda i, shot=shot: taken(shot, i)) for shot in shots]
         if picture.get("identical"):
             alike(panels, lambda frame: f" at frame {frame}")
-        frames = panels[0] if len(shots) == 1 else [
-            compose.comparison([panel[i] for panel in panels], fitted(picture, shots, panels[0][0]), picture.get("columns"), label_size(picture, shots)) for i in range(count)]
+        frames = panels[0]
+        if len(shots) > 1:
+            labels = fitted(picture, shots, panels[0][0])
+            frames = clips.Frames(count, lambda i: compose.comparison([panel[i] for panel in panels], labels, picture.get("columns"), label_size(picture, shots)))
         if picture.get("lossy") and picture.get("lossless"):
             raise ValueError("a clip is lossy or lossless, not both")
+        if picture.get("fade"):
+            frames = clips.faded(frames, round(picture["fade"] * fps))
         clips.save(frames, fps, file, quality=picture.get("quality" if file.suffix == ".avif" else "lossy"),
                    lossless=bool(picture.get("lossless")))
         return file, bool(drawn)
