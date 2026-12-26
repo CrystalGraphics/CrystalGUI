@@ -231,6 +231,12 @@ public final class WebCompat {
     }
 
     /** Two basic shapes as {@code clip-path} blends them; anything else swaps halfway. */
+    /** A count of lines: a whole number, one at least. */
+    private static String blendLines(String from, String to, float t) {
+        int a = Integer.parseInt(from.replace("+", "")), b = Integer.parseInt(to.replace("+", ""));
+        return String.valueOf(Math.max(1, Math.round(a + (b - a) * t)));
+    }
+
     private static String blendShape(String from, String to, float t) {
         ClipPath a = shapeOf(from), b = shapeOf(to);
         if (a != null && b != null) {
@@ -271,8 +277,10 @@ public final class WebCompat {
             "none", "left", "right", "both", "inline-start", "inline-end");
     public static final StyleProperty<String> BOX_DECORATION_BREAK = keyword("box-decoration-break", "slice", false,
             "slice", "clone");
-    public static final StyleProperty<String> ORPHANS = prop("orphans", "2", true, v -> integer(v, 1));
-    public static final StyleProperty<String> WIDOWS = prop("widows", "2", true, v -> integer(v, 1));
+    public static final StyleProperty<String> ORPHANS = prop("orphans", "2", true, v -> integer(v, 1))
+            .setAllowTransition(true).setInterpolator(WebCompat::blendLines);
+    public static final StyleProperty<String> WIDOWS = prop("widows", "2", true, v -> integer(v, 1))
+            .setAllowTransition(true).setInterpolator(WebCompat::blendLines);
     public static final StyleProperty<String> PAGE = prop("page", "auto", false, v -> ident(v));
     public static final StyleProperty<String> COLUMN_HEIGHT = prop("column-height", "auto", false,
             v -> v.equals("auto") || length(v, false));
