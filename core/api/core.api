@@ -14436,6 +14436,7 @@ com/crystalgui/style/property/visual/scroll/PositionScheme
   extends java/lang/Enum
   field public,static,final FIXED Lcom/crystalgui/style/property/visual/scroll/PositionScheme;
   field public,static,final NONE Lcom/crystalgui/style/property/visual/scroll/PositionScheme;
+  field public,static,final STATIC Lcom/crystalgui/style/property/visual/scroll/PositionScheme;
   field public,static,final STICKY Lcom/crystalgui/style/property/visual/scroll/PositionScheme;
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/scroll/PositionScheme;
   method public,static values ()[Lcom/crystalgui/style/property/visual/scroll/PositionScheme;

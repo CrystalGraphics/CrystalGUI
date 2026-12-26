@@ -50,6 +50,10 @@ that box. Its `x()` is relative to `fixedIn`. Anything walking up to ask where a
 `placedIn()`, and anything asking what clips it skips the boxes between it and `fixedIn`. A stacking context that also
 clips still cuts it.
 
+An absolute box whose host is `position: static` is held the same way, by the nearest ancestor that is positioned or
+contains fixed boxes, and then scrolls with its holder (`screenFixed` is false). With every inset `auto` it isn't moved.
+`static` is the web's starting value (`CssDefaults`); today's elements are `relative`.
+
 ### Passes beside the one layout
 
 Each is empty, and costs a check, in a tree that asks for none of it.
