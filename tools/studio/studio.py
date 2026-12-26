@@ -1267,6 +1267,9 @@ def take(names, only, keep_open=False):
                         moved[page.name].append(shot)
                     else:
                         results[page.name][shot["id"]] = {**result, "backend": backend}
+                # Numbers are kept page by page, so a run that's stopped only redoes what it hadn't reached
+                if numbers and results[page.name]:
+                    keep_raw(page, results[page.name], raw)
                 mark(f"the {backend} game finished {page.name}")
             if not final:
                 closed()
@@ -1321,7 +1324,7 @@ def take(names, only, keep_open=False):
     failed = []
     for page in pages:
         mine, said = wanted[page.name], results[page.name]
-        if raw and said:
+        if raw and not numbers and said:
             keep_raw(page, said, raw)
         if raw or page.name not in folders or any(shot["id"] not in said for _, shots in mine for shot in shots):
             continue
