@@ -28,55 +28,6 @@ css/css-anchor-position/container-queries/container-type-anchored-computed.html
   computes container-type: anchored
   computes container-type: anchored size
   computes container-type: inline-size anchored
-css/css-anchor-position/position-area-computed.html
-  computes position-area: self-block-start self-inline-end
-  computes position-area: self-inline-end self-block-start
-  computes position-area: self-block-start span-self-inline-start
-  computes position-area: span-self-inline-start self-block-start
-  computes position-area: self-block-start span-self-inline-end
-  computes position-area: span-self-inline-end self-block-start
-  computes position-area: self-block-end self-inline-start
-  computes position-area: self-inline-start self-block-end
-  computes position-area: self-block-end span-self-inline-start
-  computes position-area: span-self-inline-start self-block-end
-  computes position-area: self-block-end span-self-inline-end
-  computes position-area: span-self-inline-end self-block-end
-  computes position-area: span-self-block-start self-inline-start
-  computes position-area: self-inline-start span-self-block-start
-  computes position-area: span-self-block-start self-inline-end
-  computes position-area: self-inline-end span-self-block-start
-  computes position-area: span-self-block-start span-self-inline-end
-  computes position-area: span-self-inline-end span-self-block-start
-  computes position-area: span-self-block-end self-inline-start
-  computes position-area: self-inline-start span-self-block-end
-  computes position-area: span-self-block-end self-inline-end
-  computes position-area: self-inline-end span-self-block-end
-  computes position-area: span-self-block-end span-self-inline-start
-  computes position-area: span-self-inline-start span-self-block-end
-  computes position-area: self-block-start center
-  computes position-area: center self-block-start
-  computes position-area: self-block-end center
-  computes position-area: center self-block-end
-  computes position-area: span-self-block-start center
-  computes position-area: center span-self-block-start
-  computes position-area: span-self-block-end center
-  computes position-area: center span-self-block-end
-  computes position-area: self-inline-start center
-  computes position-area: center self-inline-start
-  computes position-area: self-inline-end center
-  computes position-area: center self-inline-end
-  computes position-area: span-self-inline-start center
-  computes position-area: center span-self-inline-start
-  computes position-area: span-self-inline-end center
-  computes position-area: center span-self-inline-end
-  computes position-area: self-start span-all
-  computes position-area: span-all self-start
-  computes position-area: self-end span-all
-  computes position-area: span-all self-end
-  computes position-area: span-self-start span-all
-  computes position-area: span-all span-self-start
-  computes position-area: span-self-end span-all
-  computes position-area: span-all span-self-end
 css/css-animations/parsing/animation-duration-computed.html
   computes animation-duration: auto
   computes animation-duration: auto, auto
@@ -193,10 +144,8 @@ css/css-color/parsing/color-computed-none.html
   computes color: color-mix(in hsl, lab(none none 10), hsl(11 33 44))
   computes color: color-mix(in hsl, oklab(none 0.1 0.1), hsl(11 33 44))
   computes color: color-mix(in hsl, oklab(none none 0.1), hsl(11 33 44))
-  computes color: hwb(from hsl(180 none none) h w b)
   computes color: hwb(from lch(none none 180) h w b)
   computes color: hwb(from oklch(none none 180) h w b)
-  computes color: color-mix(in hwb, hsl(180 none none), hwb(11 33 44))
   computes color: color-mix(in hwb, lch(none none 180), hwb(11 33 44))
   computes color: color-mix(in hwb, oklch(none none 180), hwb(11 33 44))
 css/css-color/parsing/color-computed-powerless.html
@@ -441,45 +390,21 @@ css/css-fonts/parsing/palette-mix-computed.html
   computes font-palette: palette-mix(in srgb, dark, light calc(90%))
   computes font-palette: palette-mix(in srgb, dark, light)
 css/css-gaps/parsing/gap-decorations-color-computed.html
-  computes column-rule-color: currentcolor
-  computes column-rule-color: red
-  computes column-rule-color: repeat(4, yellow)
-  computes column-rule-color: red, green, blue
-  computes column-rule-color: repeat(7, lime), repeat(3, red)
-  computes column-rule-color: repeat(auto, red)
-  computes column-rule-color: repeat(calc(5 + 3), salmon)
   computes column-rule-color: color-mix(in srgb, red 50%, blue 50%)
   computes column-rule-color: color-mix(in srgb, lime 25%, yellow 75%)
   computes column-rule-color: repeat(auto, rgb(from lime r g b))
   computes column-rule-color: rgb(from yellow calc(255 - r) calc(255 - g) calc(255 - b))
-  computes row-rule-color: currentcolor
-  computes row-rule-color: red
-  computes row-rule-color: repeat(4, yellow)
-  computes row-rule-color: red, green, blue
-  computes row-rule-color: repeat(7, lime), repeat(3, red)
-  computes row-rule-color: repeat(auto, red)
-  computes row-rule-color: repeat(calc(5 + 3), salmon)
   computes row-rule-color: color-mix(in srgb, red 50%, blue 50%)
   computes row-rule-color: color-mix(in srgb, lime 25%, yellow 75%)
   computes row-rule-color: repeat(auto, rgb(from lime r g b))
   computes row-rule-color: rgb(from yellow calc(255 - r) calc(255 - g) calc(255 - b))
-  computes rule-color: currentcolor
-  computes rule-color: red
-  computes rule-color: repeat(4, yellow)
-  computes rule-color: red, green, blue
-  computes rule-color: repeat(7, lime), repeat(3, red)
-  computes rule-color: repeat(auto, red)
-  computes rule-color: repeat(calc(5 + 3), salmon)
   computes rule-color: color-mix(in srgb, red 50%, blue 50%)
   computes rule-color: color-mix(in srgb, lime 25%, yellow 75%)
   computes rule-color: repeat(auto, rgb(from lime r g b))
   computes rule-color: rgb(from yellow calc(255 - r) calc(255 - g) calc(255 - b))
 css/css-gaps/parsing/gap-decorations-rule-shorthand-computed.html
-  computes column-rule: 5px solid currentcolor
   computes column-rule: dotted
-  computes row-rule: 5px solid currentcolor
   computes row-rule: dotted
-  computes rule: 5px solid currentcolor
   computes rule: dotted
 css/css-gaps/parsing/gap-decorations-width-computed.html
   computes column-rule-width: calc(10px + 0.5em)
@@ -737,11 +662,7 @@ css/css-masking/parsing/mask-image-computed.html
 css/css-masking/parsing/mask-size-computed.html
   computes mask-size: calc(10px + 0.5em) calc(10px - 0.5em)
   computes mask-size: calc(10px - 0.5em) calc(10px + 0.5em)
-css/css-multicol/parsing/column-rule-color-computed.html
-  computes column-rule-color: currentcolor
-  computes column-rule-color: red
 css/css-multicol/parsing/column-rule-computed.html
-  computes column-rule: 10px
   computes column-rule: dotted
   computes column-rule: medium hidden currentcolor
   computes column-rule: medium solid currentcolor
@@ -750,16 +671,6 @@ css/css-multicol/parsing/column-rule-width-computed.html
   computes column-rule-width: calc(10px - 0.5em)
 css/css-multicol/parsing/column-width-computed.html
   computes column-width: calc(10px - 0.5em)
-css/css-multicol/parsing/columns-computed.html
-  computes columns: auto / 2.5em
-  computes columns: 0.25em / 2.5em
-  computes columns: 2 / 2.5em
-  computes columns: 0.25em 2 / 2.5em
-  computes columns: 2 0.25em / 2.5em
-  computes columns: 0.25em auto / 2.5em
-  computes columns: auto 0.25em / 2.5em
-  computes columns: 2 auto / 2.5em
-  computes columns: auto 2 / 2.5em
 css/css-overflow/parsing/overflow-computed.html
   computes overflow: auto visible
   computes overflow: hidden visible
@@ -809,21 +720,13 @@ css/css-shapes/parsing/shape-outside-computed.html
   computes shape-outside: path('M10,10h80v80h-80z')
   computes shape-outside: path(evenodd, 'M10,10h80v80h-80zM25,25h50v50h-50z')
   computes shape-outside: path(nonzero, 'M10,10h80v80h-80z')
-  computes shape-outside: path('M0,0L100,0L100,100Z')
-  computes shape-outside: path('M0,0C30,60,70,60,100,0')
-  computes shape-outside: path('M0,0Q50,100,100,0')
-  computes shape-outside: path('M0,0A25,25,0,0,1,50,0')
-  computes shape-outside: shape(from 1em 2em, line to 3em 1em)
 css/css-shapes/shape-functions/inset-function-computed.html
-  computes shape-outside: inset(0px 1px 2% 3em)
-  computes shape-outside: inset(0px calc(100% - 20px) 2% 3em)
   computes shape-outside: inset(0px round 0px 1px 2% 3em)
   computes shape-outside: inset(10px round 20% / 0px 1px 2% 3em)
 css/css-shapes/shape-functions/polygon-function-computed.html
   computes shape-outside: polygon(nonzero, 1px 2px, 3em 4em)
   computes shape-outside: polygon(evenodd, 1px 2px, 3em 4em, 6pt 6%)
 css/css-shapes/shape-functions/polygon-function-round-computed.html
-  computes shape-outside: polygon(round 1em, 1px 2px, 3em 4em)
   computes shape-outside: polygon(evenodd round 6pt, 1px 2px, 3em 4em, 6pt 6%)
   computes shape-outside: polygon(round calc(1em + 2px), 1px 2px, 3px 4px)
 css/css-shapes/shape-functions/rect-function-computed.html
@@ -908,24 +811,6 @@ css/css-transforms/parsing/perspective-computed.html
   computes perspective: calc(-10px)
   computes perspective: calc(-10em)
 css/css-transforms/parsing/perspective-origin-computed.html
-  computes perspective-origin: 10%
-  computes perspective-origin: 10% center
-  computes perspective-origin: 20% 30px
-  computes perspective-origin: 30px center
-  computes perspective-origin: bottom 10% right 20%
-  computes perspective-origin: bottom right
-  computes perspective-origin: center
-  computes perspective-origin: center 50px
-  computes perspective-origin: center bottom
-  computes perspective-origin: center center
-  computes perspective-origin: center left
-  computes perspective-origin: left
-  computes perspective-origin: left bottom
-  computes perspective-origin: left center
-  computes perspective-origin: right 40%
-  computes perspective-origin: right 30% top -60px
-  computes perspective-origin: top
-  computes perspective-origin: right 20px bottom 30px
   computes perspective-origin: right calc(10px - 0.5em) top calc(10px - 0.5em)
 css/css-transforms/parsing/scale-parsing-computed.html
   computes scale: 2 calc(300% * sign(1em - 1px)
