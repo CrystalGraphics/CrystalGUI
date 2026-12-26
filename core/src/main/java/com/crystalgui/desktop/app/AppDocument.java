@@ -676,6 +676,11 @@ public final class AppDocument implements ApplicationDocument {
 
     /** Ends the document: its thread stops and what it drew with is freed. The host's thread. */
     public void close() {
+        // Left behind, a portal would close the popups of a document that has no thread, at the next press anywhere
+        popupPortals.forEach((shown, portal) -> {
+            if (!shown.isReleased()) shown.execute(() -> shown.remove(portal));
+        });
+        popupPortals.clear();
         backend.close();
     }
 }
