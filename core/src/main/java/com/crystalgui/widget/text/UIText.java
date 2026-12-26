@@ -9,7 +9,7 @@ import com.crystalgui.ui.data.UiDataKeys;
 import com.crystalgui.core.data.DataKey;
 import com.crystalgui.core.data.DataProvider;
 import com.crystalgui.ui.service.SelectableText;
-import com.crystalgraphics.text.unicode.CgLineBreaks;
+import com.crystalgraphics.text.layout.CgWebLineBreaks;
 import com.crystalgraphics.api.text.CgCjkRules;
 import com.crystalgraphics.api.text.CgDecorationRules;
 import com.crystalgui.style.property.visual.text.CjkValues;
@@ -1057,7 +1057,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
         if (!Float.isNaN(minContent)) return minContent;
         String content = content();
         CgFontFamily family = resolveFamily();
-        int[] breaks = CgLineBreaks.opportunities(content);
+        int[] breaks = CgWebLineBreaks.opportunities(content);
         float widest = 0f;
         for (int i = 0, from = 0; i <= breaks.length; from = i < breaks.length ? breaks[i] : from, i++) {
             int to = i < breaks.length ? breaks[i] : content.length();
