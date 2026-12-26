@@ -205,4 +205,13 @@ public class SvgStructureTest extends UiDocumentTestBase {
         SvgElement svg = load("<g color='yellow'><linearGradient id='g'><stop id='s' stop-color='currentColor'/></linearGradient></g>");
         assertEquals(0xFFFFFF00, svg.find("s").svgStyle().stopColor());
     }
+
+    @Test
+    public void aFillColourAttributeTakesAwayTheGradientAUsePassesDown() {
+        SvgElement svg = load("<defs><linearGradient id='x'><stop stop-color='red'/></linearGradient>"
+                + "<rect id='r' width='9' height='9' fill='yellow'/></defs><use id='u' href='#r' fill='url(#x)'/>");
+        SvgStyle copy = svg.find("u").svgStyle().instance(svg.find("r"));
+        assertNull(copy.fill().server());
+        assertEquals(0xFFFFFF00, copy.fill().argb());
+    }
 }
