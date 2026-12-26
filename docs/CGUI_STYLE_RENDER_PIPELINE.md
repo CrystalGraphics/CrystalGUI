@@ -513,7 +513,7 @@ elliptical (`vec4 radiiX, vec4 radiiY`), all TL/TR/BR/BL, in Y-down local space.
 
 > **`sdf_coverage` is guarded out of the vertex and compute stages**, since the compiler hoists the primitive's
 > declarations into both: `fwidth` in a vertex shader compiles on NVIDIA and fails on AMD.
-> `ShippedShaderStagePurityTest` and the harness's `--mode=shader-compile-audit` keep it so
+> `ShippedShaderStagePurityTest` keeps it so
 > (`CrystalGraphics/docs/SHADERS.md` § *Stage defines*).
 
 The element shader fills with `_FillColor` or `_MainTex` (`WITH_TEXTURE_FILL`) and strokes `_BorderColor`
