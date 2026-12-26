@@ -125,8 +125,6 @@ css/css-display/inheritance.html
   display isn't inherited
 css/css-display/parsing/display-valid.html
   takes display: contents
-  takes display: ruby
-  takes display: ruby-text
   takes display: flow list-item
   takes display: list-item flow
   takes display: flow-root list-item

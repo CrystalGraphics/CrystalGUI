@@ -1033,6 +1033,7 @@ public final class BoxTree {
                 box.tracks = null;
             }
             tables.styled(box, computed);
+            RubyLayout.styled(taffy, box);
             restyledBoxes++;
             taffy.markDirty(box.taffyId);
             transformsChanged(box);

@@ -12053,6 +12053,8 @@ com/crystalgui/style/property/StylePropertyRegistry
   field public,static,final READING_ORDER Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final RESIZE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final ROTATE Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final RUBY_ALIGN Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final RUBY_POSITION Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final SATIN Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final SCALE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final SCROLLBAR_COLOR Lcom/crystalgui/style/property/StyleProperty;
@@ -13805,9 +13807,7 @@ com/crystalgui/style/property/visual/compat/WebCompat
   field public,static,final ORPHANS Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final PAGE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final PRINT_COLOR_ADJUST Lcom/crystalgui/style/property/StyleProperty;
-  field public,static,final RUBY_ALIGN Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final RUBY_OVERHANG Lcom/crystalgui/style/property/StyleProperty;
-  field public,static,final RUBY_POSITION Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final SHAPE_IMAGE_THRESHOLD Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final SHAPE_MARGIN Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final SHAPE_OUTSIDE Lcom/crystalgui/style/property/StyleProperty;
@@ -14013,6 +14013,8 @@ com/crystalgui/style/property/visual/inline/InlineDisplay
   field public,static,final INLINE_BLOCK Lcom/crystalgui/style/property/visual/inline/InlineDisplay;
   field public,static,final LIST_ITEM Lcom/crystalgui/style/property/visual/inline/InlineDisplay;
   field public,static,final NONE Lcom/crystalgui/style/property/visual/inline/InlineDisplay;
+  field public,static,final RUBY Lcom/crystalgui/style/property/visual/inline/InlineDisplay;
+  field public,static,final RUBY_TEXT Lcom/crystalgui/style/property/visual/inline/InlineDisplay;
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/inline/InlineDisplay;
   method public,static values ()[Lcom/crystalgui/style/property/visual/inline/InlineDisplay;
 com/crystalgui/style/property/visual/lanes/FitTolerance
@@ -15261,6 +15263,23 @@ com/crystalgui/style/property/visual/text/Quotes$Value
   access public,final
   extends com/crystalgui/style/property/StyleValue
   method public <init> (Ljava/lang/String;)V
+com/crystalgui/style/property/visual/text/RubyAlign
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final CENTER Lcom/crystalgui/style/property/visual/text/RubyAlign;
+  field public,static,final SPACE_AROUND Lcom/crystalgui/style/property/visual/text/RubyAlign;
+  field public,static,final SPACE_BETWEEN Lcom/crystalgui/style/property/visual/text/RubyAlign;
+  field public,static,final START Lcom/crystalgui/style/property/visual/text/RubyAlign;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/text/RubyAlign;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/text/RubyAlign;
+com/crystalgui/style/property/visual/text/RubyPosition
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final INTER_CHARACTER Lcom/crystalgui/style/property/visual/text/RubyPosition;
+  field public,static,final OVER Lcom/crystalgui/style/property/visual/text/RubyPosition;
+  field public,static,final UNDER Lcom/crystalgui/style/property/visual/text/RubyPosition;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/text/RubyPosition;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/text/RubyPosition;
 com/crystalgui/style/property/visual/text/StrokeAlign
   access public,final,enum
   extends java/lang/Enum
