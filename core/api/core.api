@@ -10306,6 +10306,7 @@ com/crystalgui/style/ElementStyle
   method public startAnimationSlot (Lcom/crystalgui/style/property/StyleProperty;Ljava/lang/Object;I)V
   method public tickAnimationSlot (Lcom/crystalgui/style/property/StyleProperty;Ljava/lang/Object;I)V
   method public webDefaults ()Z
+  method public webDefaultsInside ()Z
 com/crystalgui/style/GeneralGroup
   access public
   extends com/crystalgui/style/StyleGroup
