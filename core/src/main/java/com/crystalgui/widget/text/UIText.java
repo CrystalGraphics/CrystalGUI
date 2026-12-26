@@ -332,6 +332,8 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
         float width = constraints.wrapWidth();
         boolean wraps = wraps();
         if (Float.isNaN(width)) width = wraps && constraints.wantsMinContentWidth() ? minContentWidth() : 0f;
+        // No room at all still wraps at its words; the layout reads 0 as no limit
+        else if (width == 0f && constraints.hasKnownWidth()) width = minContentWidth();
         if (!wraps) width = 0f;   // one line however long; the ellipsis happens at paint
 
         // ONLY WHILE WRAPPING. `max-width` caps the BOX; it is not a wrap width, and applying it to
@@ -378,31 +380,34 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
         int length = content.length();
         CgFontFamilyGroup fonts = resolveGroup();
         int color = getStyle().getGeneralGroup().color();
+        // A paragraph has one palette, its first text's, so each text's spans name their own
+        CgFontPalette palette = FontPalettes.resolve(getStyle().getGeneralGroup().fontPalette(),
+                getStyle().getGeneralGroup().fontFamily());
         // Highlights count from the text with its ends trimmed
         int shift = content.startsWith(" ") ? 1 : 0;
         List<CgStyleSpan> spans = toCgSpans(resolveHighlightStyles(), content().length());
-        if (spans.isEmpty()) {
-            spans = List.of(new CgStyleSpan(0, length, drawnWeight().value(), getStyle().getGeneralGroup().fontStyle().italic(),
-                    getStyle().getGeneralGroup().fontStyle().angle(), Set.of(), 0, null, 0f, ownDecorationColor()));
-            shift = 0;
-        }
+        if (spans.isEmpty()) shift = 0;
         List<CgStyleSpan> out = new ArrayList<>(spans.size() + 2);
         int covered = 0;
         for (CgStyleSpan span : spans) {
             int start = Math.min(length, span.start() + shift), end = Math.min(length, span.end() + shift);
             if (start >= end) continue;
-            if (start > covered) out.add(inRun(at + covered, at + start, fonts, color));
+            if (start > covered) out.add(plain(at + covered, at + start, fonts, color, palette));
             out.add(new CgStyleSpan(at + start, at + end, span.weight(), span.italic(), span.oblique(), span.decorations(),
                     span.argbColor() == 0 ? color : span.argbColor(), span.fontFeatures(), span.baselineShift(),
-                    span.decorationArgb(), fonts, null, 0f, 0f));
+                    span.decorationArgb(), fonts, null, 0f, 0f, palette));
             covered = end;
         }
-        if (covered < length) out.add(inRun(at + covered, at + length, fonts, color));
+        if (covered < length) out.add(plain(at + covered, at + length, fonts, color, palette));
         return out;
     }
 
-    private static CgStyleSpan inRun(int start, int end, CgFontFamilyGroup fonts, int color) {
-        return CgStyleSpan.builder().start(start).end(end).argbColor(color).family(fonts).build();
+    /** A span in this element's own style: what no highlight covers, its end spaces among them. */
+    private CgStyleSpan plain(int start, int end, CgFontFamilyGroup fonts, int color, CgFontPalette palette) {
+        FontStyle style = getStyle().getGeneralGroup().fontStyle();
+        return new CgStyleSpan(start, end, drawnWeight().value(), style.italic(), style.angle(),
+                toCgDecorations(ownDecorations()), color, null, 0f, ownDecorationColor(), fonts, null, 0f, 0f,
+                palette);
     }
 
     @Override
@@ -413,7 +418,8 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
         CgFontFamily family = resolveFamily();
         CgTextDraw draw = ctx.canvas().textDraw().layout(paragraph).family(family).at(x, y);
         if (shadows.isEmpty()) {
-            textStyle.applyTo(draw, family, general, computedStyle(), general.color(), List.of(), null);
+            textStyle.applyTo(draw, family, general, computedStyle(), general.color(), List.of(), null,
+                    ctx.textBehind());
         } else {
             List<HighlightStyle> styles = new ArrayList<>(shadows.size());
             for (Shadowed each : shadows) styles.add(HighlightStyle.shadowOnly(each.shadow()));
@@ -431,8 +437,9 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
                     glyph += count;
                 }
             }
-            textStyle.applyTo(draw, family, general, computedStyle(), general.color(), styles, scopes);
+            textStyle.applyTo(draw, family, general, computedStyle(), general.color(), styles, scopes, ctx.textBehind());
         }
+        ctx.spanBehind(draw);
         draw.submit();
         if (ctx.canvas().degradedDraws() != degradedBefore) repaint();
     }
@@ -1044,6 +1051,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
     private EmphasisMark emphasisMark;
     private String emphasisMarked = "";
     private int emphasisSize;
+    private final CssTextStyle emphasisStyle = new CssTextStyle();
 
     /** The mark beside text in {@code own}, made once for the element until its mark, size or font changes. */
     private EmphasisMark emphasisMark(CgFontFamily family, @Nullable CgFont text) {
@@ -1098,8 +1106,15 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
                     if (chars != null && run.clusterIds()[g] < chars.length) {
                         int c = content.codePointAt(from + chars[run.clusterIds()[g]]);
                         if (takesEmphasis(c)) {
-                            ctx.canvas().textDraw().layout(mark).family(made.family()).color(color)
-                                    .at(x + pen + (advances[g] - mark.totalWidth()) / 2f, y + top).submit();
+                            CgTextDraw draw = ctx.canvas().textDraw().layout(mark).family(made.family()).color(color)
+                                    .at(x + pen + (advances[g] - mark.totalWidth()) / 2f, y + top);
+                            // Over a clipped background a mark draws it too, as the letters under it do
+                            if (ctx.textBehind() != null) {
+                                emphasisStyle.applyTo(draw, made.family(), getStyle().getGeneralGroup(), computedStyle(),
+                                        color, List.of(), null, ctx.textBehind());
+                            }
+                            ctx.spanBehind(draw);
+                            draw.submit();
                         }
                     }
                     pen += advances[g];
@@ -1734,7 +1749,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
         CgFontMetrics metrics = layout.metrics();
         float halfLeading = halfLeading(metrics);
         CgTextDraw draw = ctx.canvas().textDraw().layout(layout).family(family).at(contentX, contentY + halfLeading);
-        applyTextStyle(draw, family, general, computed, layout, color);
+        applyTextStyle(draw, family, general, computed, layout, color, ctx.textBehind());
         // OVERFLOW CLIPS THE ELEMENT'S OWN TEXT, as CSS's does -- the painter's clip covers only its children, and a
         // squeezed tab's label ran on under the next tab. Only when the line is wider than the box.
         boolean clip = box.clips() && layout.totalWidth() > contentWidth + 0.5f;
@@ -1744,6 +1759,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
                     Math.max(0f, box.height() - edge.top - edge.bottom));
         }
         try {
+            ctx.spanBehind(draw);
             draw.submit();
             paintEmphasis(ctx, layout, family, contentX, contentY + halfLeading);
         } finally {
@@ -1785,7 +1801,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
      * them, line by line and run by run.</p>
      */
     private void applyTextStyle(CgTextDraw draw, CgFontFamily family, GeneralGroup general, ComputedStyle computed,
-                                CgTextLayout layout, int color) {
+                                CgTextLayout layout, int color, @Nullable ComputedStyle behind) {
         HighlightStyle[] perChar = highlightPerChar;
         List<HighlightStyle> scoped = null;
         int[] scopes = null;
@@ -1813,7 +1829,8 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
                 }
             }
         }
-        textStyle.applyTo(draw, family, general, computed, color, scoped == null ? List.of() : scoped, scopes);
+        textStyle.applyTo(draw, family, general, computed, color, scoped == null ? List.of() : scoped, scopes,
+                behind);
     }
 
     /**

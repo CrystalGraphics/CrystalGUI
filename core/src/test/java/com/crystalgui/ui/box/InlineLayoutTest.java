@@ -3,29 +3,17 @@ package com.crystalgui.ui.box;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
-import org.junit.AfterClass;
-import org.junit.BeforeClass;
 import org.junit.Test;
 
+import com.crystalgui.style.CssDefaults;
 import com.crystalgui.style.sheet.StyleSheet;
+import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.text.UIText;
-import dev.vfyjxf.taffy.style.TaffyStyle;
 
 /** A sentence composed from elements in a {@code display: block} container. */
 public class InlineLayoutTest {
-
-    /** Floats and {@code flow-root} are the web's layout. */
-    @BeforeClass
-    public static void layOutAsTheWebDoes() {
-        TaffyStyle.webLayoutByDefault = true;
-    }
-
-    @AfterClass
-    public static void layOutAsTodayDoes() {
-        TaffyStyle.webLayoutByDefault = false;
-    }
 
     private static UIDocument styled(String css, UIElement root) {
         UIDocument document = new UIDocument();
@@ -210,6 +198,7 @@ public class InlineLayoutTest {
         UIElement row = new UIElement().addClass("row"), left = new UIElement().addClass("l"),
                 right = new UIElement().addClass("r"), next = new UIElement().addClass("l");
         row.append(left).append(right).append(next);
+        row.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         styled(".row { display: flow-root; width: 100px; } .l { float: left; width: 40px; height: 10px; }"
                 + " .r { float: right; width: 30px; height: 10px; }", row);
         assertEquals(70f, right.box().x(), 0.5f);
@@ -224,6 +213,7 @@ public class InlineLayoutTest {
         UIElement row = new UIElement().addClass("row");
         UIElement[] cells = new UIElement[4];
         for (int i = 0; i < 4; i++) row.append(cells[i] = new UIElement().addClass("c"));
+        row.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         UIDocument document = styled(".row { display: block; width: 200px; } .c { float: left; width: 30%; height: 10px; margin-right: 4px; }", row);
         document.update(400, 300);
         assertEquals(64f, cells[1].box().x(), 0.5f);

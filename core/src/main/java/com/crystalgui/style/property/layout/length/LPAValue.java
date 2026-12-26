@@ -2,6 +2,7 @@ package com.crystalgui.style.property.layout.length;
 
 import java.util.Locale;
 import dev.vfyjxf.taffy.style.CalcExpression;
+import com.crystalgui.style.AnchorExpression;
 import com.crystalgui.style.CssMath;
 import com.crystalgui.style.CssLength;
 import com.crystalgui.style.property.FontRelative;
@@ -46,6 +47,12 @@ public class LPAValue extends StyleValue<LengthPercentageAuto>
     public static LengthPercentageAuto parse(String rawValue) {
         if (rawValue == null || rawValue.trim().isEmpty()) {
             return LengthPercentageAuto.auto();
+        }
+
+        // Before lowercasing, which an anchor's name may not be
+        if (AnchorExpression.mentions(rawValue)) {
+            AnchorExpression anchored = AnchorExpression.parse(rawValue);
+            return anchored == null ? null : LengthPercentageAuto.calc(anchored);
         }
 
         String trimmed = rawValue.trim().toLowerCase();

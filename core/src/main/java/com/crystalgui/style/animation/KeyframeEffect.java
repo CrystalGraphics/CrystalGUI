@@ -1,5 +1,8 @@
 package com.crystalgui.style.animation;
 
+import com.crystalgui.style.property.ViewportValue;
+import com.crystalgui.style.CssMath;
+import com.crystalgui.style.property.PropertyAliases;
 import com.crystalgui.style.variable.VariableProperty;
 import com.crystalgraphics.easing.CgEasing;
 import com.crystalgraphics.easing.CgEasings;
@@ -245,6 +248,11 @@ public final class KeyframeEffect extends AnimationEffect {
         return new Keyframes.Frame((float) offset, List.copyOf(declarations), easing, mode, phase);
     }
 
+    private static <T> StyleRule.Declaration waiting(StyleProperty<T> property, @Nullable Shorthand shorthand,
+                                                     String value) {
+        return new StyleRule.Declaration(property, new ViewportValue<>(property, shorthand, value), false);
+    }
+
     @SuppressWarnings({"unchecked", "rawtypes"})
     private static StyleRule.Declaration typed(StyleProperty property, Object value) {
         return new StyleRule.Declaration(property, StyleValue.of(property.write(value), value), false);
@@ -255,6 +263,8 @@ public final class KeyframeEffect extends AnimationEffect {
             into.add(new StyleRule.Declaration(VariableProperty.of(name), StyleValue.of(value, value.trim()), false));
             return;
         }
+        // As a sheet's declaration is read: other spellings, and math that comes to one unit
+        value = PropertyAliases.value(name, CssMath.fold(value));
         Shorthand shorthand = Shorthands.byName(name);
         CssWide keyword = CssWide.of(value);
         if (keyword != null) {
@@ -264,6 +274,22 @@ public final class KeyframeEffect extends AnimationEffect {
             for (StyleProperty<?> each : all) {
                 into.add(new StyleRule.Declaration(each, new CssWideValue<>(keyword), false));
             }
+            return;
+        }
+        // rem and the viewport's units wait for the document's size, as in a sheet
+        if (ViewportValue.uses(value)) {
+            if (shorthand != null) {
+                if (!shorthand.expand(new ArrayList<>(), ViewportValue.inPixels(value, 800f, 600f, 20f), false)) {
+                    throw new IllegalArgumentException("'" + value + "' is no " + name);
+                }
+                for (StyleProperty<?> each : shorthand.longhands()) into.add(waiting(each, shorthand, value));
+                return;
+            }
+            StyleProperty<?> one = StylePropertyRegistry.byName(name);
+            if (one == null) throw new IllegalArgumentException("no CSS property '" + name + "'");
+            StyleRule.Declaration waits = waiting(one, null, value);
+            if (waits.value().compute() == null) throw new IllegalArgumentException("'" + value + "' is no " + name);
+            into.add(waits);
             return;
         }
         if (shorthand != null) {

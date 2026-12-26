@@ -1,5 +1,6 @@
 package com.crystalgui.style.property.visual.shadow;
 
+import com.crystalgui.style.CssMath;
 import com.crystalgui.style.property.FontRelative;
 import com.crystalgui.style.property.StyleValue;
 
@@ -17,11 +18,20 @@ public class ShadowValue extends StyleValue<ShadowList> implements FontRelative<
     private final ShadowGrammar grammar;
     @Nullable
     private final ShadowParser.Parsed parsed;
+    /** {@code em} inside a {@code calc()}, which folds only once the font size is known. */
+    private final boolean foldedLate;
 
     public ShadowValue(String rawValue, ShadowGrammar grammar) {
         super(rawValue);
         this.grammar = grammar;
-        this.parsed = ShadowParser.parse(rawValue, grammar);
+        ShadowParser.Parsed written = ShadowParser.parse(rawValue, grammar);
+        this.foldedLate = written == null && FontRelative.mentionsEm(rawValue);
+        this.parsed = foldedLate ? folded(rawValue, REFERENCE_FONT_SIZE) : written;
+    }
+
+    @Nullable
+    private ShadowParser.Parsed folded(String raw, float fontSize) {
+        return ShadowParser.parse(CssMath.fold(FontRelative.inPixels(raw, fontSize)), grammar);
     }
 
     @Override
@@ -31,12 +41,13 @@ public class ShadowValue extends StyleValue<ShadowList> implements FontRelative<
 
     @Override
     public boolean isFontRelative() {
-        return parsed != null && parsed.isFontRelative();
+        return parsed != null && (foldedLate || parsed.isFontRelative());
     }
 
     @Override
     public ShadowList resolveAgainst(float fontSize) {
-        return parsed.resolve(fontSize);
+        ShadowParser.Parsed at = foldedLate ? folded(rawValue, fontSize) : parsed;
+        return (at != null ? at : parsed).resolve(fontSize);
     }
 
     public ShadowGrammar grammar() {

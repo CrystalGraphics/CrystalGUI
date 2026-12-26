@@ -1,8 +1,11 @@
 package com.crystalgui.ui.box;
 
+import com.crystalgui.style.AnchorExpression;
 import com.crystalgui.style.ComputedStyle;
 import com.crystalgui.style.StyleEngine;
+import com.crystalgui.style.TaffyBridge;
 import com.crystalgui.style.sheet.PositionTryRule;
+import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.layout.LayoutProperties;
 import com.crystalgui.style.property.visual.anchor.PositionArea;
@@ -10,18 +13,26 @@ import com.crystalgui.style.property.visual.anchor.PositionTry;
 import com.crystalgui.style.property.visual.anchor.PositionVisibility;
 import com.crystalgui.style.property.visual.anchor.TryOrder;
 import com.crystalgui.ui.dom.UIElement;
+import dev.vfyjxf.taffy.style.LengthPercentageAuto;
+import dev.vfyjxf.taffy.style.TaffyDimension;
 import dev.vfyjxf.taffy.style.TaffyPosition;
+import dev.vfyjxf.taffy.tree.TaffyTree;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.function.BiConsumer;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
 /**
- * CSS anchor positioning: moves each absolutely positioned box that has a {@code position-area} to that region of its
- * anchor. Runs between layout and compose, so it follows a scroll with no relayout, and keeps the size layout gave
- * the box.
+ * CSS anchor positioning. {@link #place} moves each absolutely positioned box that has a {@code position-area} to that
+ * region of its anchor: between layout and compose, so it follows a scroll with no relayout, keeping the size layout
+ * gave it. {@link #apply} works out {@code anchor()} and {@code anchor-size()} after a layout and writes them for
+ * another one, so those follow a scroll at the next layout.
  *
  * <p>Positions are read from layout and scroll offsets, not transforms. The box fits if it lies inside its containing
  * block, the padding box of the box it is placed in; margins are the gap, and are flipped with a flipped area.</p>
@@ -30,6 +41,8 @@ final class AnchorLayout {
 
     private final Set<Box> named = new LinkedHashSet<>();
     private final Set<Box> placed = new LinkedHashSet<>();
+    /** Boxes with an {@code anchor()} or {@code anchor-size()}, and what was last written for each property. */
+    private final Map<Box, float[]> measured = new LinkedHashMap<>();
 
     /** Where a candidate area puts the box, kept to allocate nothing while something animates. */
     private float x, y;
@@ -41,6 +54,14 @@ final class AnchorLayout {
     void styled(Box box, ComputedStyle style) {
         if (style.get(StylePropertyRegistry.ANCHOR_NAME).isEmpty()) named.remove(box);
         else named.add(box);
+        if (AnchorExpression.anyParsed() && measures(style)) {
+            // The style has just overwritten whatever was written, so all of it is written again
+            float[] written = new float[Edge.values().length + Size.values().length];
+            Arrays.fill(written, Float.NEGATIVE_INFINITY);
+            measured.put(box, written);
+        } else {
+            measured.remove(box);
+        }
         boolean asks = !style.get(StylePropertyRegistry.POSITION_AREA).isNone()
                 && (box.hostOverride != null || style.get(LayoutProperties.POSITION) == TaffyPosition.ABSOLUTE);
         if (asks) {
@@ -56,17 +77,171 @@ final class AnchorLayout {
         return placed.isEmpty();
     }
 
+    boolean measuresNothing() {
+        return measured.isEmpty();
+    }
+
     /** Forgets a box that is gone. */
     void removed(Box box) {
         named.remove(box);
         placed.remove(box);
+        measured.remove(box);
+    }
+
+    /** After a layout. True where a value moved and another layout is needed. */
+    boolean apply(TaffyTree taffy) {
+        boolean again = false;
+        for (Map.Entry<Box, float[]> entry : measured.entrySet()) {
+            Box box = entry.getKey();
+            ComputedStyle style = box.node.computedStyle();
+            float[] written = entry.getValue();
+            float zoom = box.zoom();
+            boolean moved = false;
+            for (Edge edge : Edge.values()) {
+                AnchorExpression expression = expression(style.get(edge.property));
+                if (expression == null) continue;
+                float value = evaluate(box, style, expression, edge.horizontal, edge.inset, edge.fromEnd);
+                if (Float.compare(value, written[edge.ordinal()]) == 0) continue;
+                written[edge.ordinal()] = value;
+                edge.write.accept(box.bridge, !Float.isNaN(value) ? LengthPercentageAuto.length(value * zoom)
+                        : edge.inset ? LengthPercentageAuto.auto() : LengthPercentageAuto.length(0f));
+                moved = true;
+            }
+            for (Size size : Size.values()) {
+                AnchorExpression expression = expression(style.get(size.property));
+                if (expression == null) continue;
+                float value = evaluate(box, style, expression, size.horizontal, false, false);
+                int at = Edge.values().length + size.ordinal();
+                if (Float.compare(value, written[at]) == 0) continue;
+                written[at] = value;
+                size.write.accept(box.bridge,
+                        Float.isNaN(value) ? TaffyDimension.AUTO : TaffyDimension.length(value * zoom));
+                moved = true;
+            }
+            if (moved) {
+                taffy.markDirty(box.taffyId);
+                again = true;
+            }
+        }
+        return again;
+    }
+
+    /** In CSS pixels against {@code box}'s containing block, or NaN where it has no anchor and no fallback. */
+    private float evaluate(Box box, ComputedStyle style, AnchorExpression expression, boolean horizontal,
+                           boolean inset, boolean fromEnd) {
+        Box host = box.placedIn();
+        if (host == null) return Float.NaN;
+        float zoom = box.zoom();
+        float width = (host.width - host.border.left - host.border.right) / zoom;
+        float height = (host.height - host.border.top - host.border.bottom) / zoom;
+        boolean absolute = box.hostOverride != null || style.get(LayoutProperties.POSITION) == TaffyPosition.ABSOLUTE;
+        Float value = expression.evaluate(function -> {
+            Box anchor = absolute ? anchorOf(box, function.anchor() != null ? function.anchor() : anchorName(box, style))
+                    : null;
+            if (anchor == null) return null;
+            if (function.size()) {
+                boolean wide = function.keyword() == null ? horizontal
+                        : function.keyword().equals("width") || function.keyword().endsWith("inline");
+                return (wide ? anchor.width : anchor.height) / zoom;
+            }
+            float side = inset ? side(function, horizontal, fromEnd) : Float.NaN;
+            if (Float.isNaN(side)) return null;
+            // From the containing block's padding edge; a fixed box does not move with what scrolls
+            float from = horizontal
+                    ? absoluteX(anchor) - absoluteX(host) - host.border.left
+                    + (box.screenFixed ? 0f : host.scrollLeft() * host.zoom())
+                    : absoluteY(anchor) - absoluteY(host) - host.border.top
+                    + (box.screenFixed ? 0f : host.scrollTop() * host.zoom());
+            float coordinate = (from + side * (horizontal ? anchor.width : anchor.height)) / zoom;
+            return fromEnd ? (horizontal ? width : height) - coordinate : coordinate;
+        }, horizontal || !inset ? width : height);
+        return value == null ? Float.NaN : value;
+    }
+
+    /** The side as a fraction from the anchor's start, or NaN for one of the other axis. */
+    private static float side(AnchorExpression.Function function, boolean horizontal, boolean fromEnd) {
+        if (function.keyword() == null) return function.percent();
+        return switch (function.keyword()) {
+            case "left" -> horizontal ? 0f : Float.NaN;
+            case "right" -> horizontal ? 1f : Float.NaN;
+            case "top" -> horizontal ? Float.NaN : 0f;
+            case "bottom" -> horizontal ? Float.NaN : 1f;
+            case "center" -> 0.5f;
+            case "inside" -> fromEnd ? 1f : 0f;
+            case "outside" -> fromEnd ? 0f : 1f;
+            case "end", "self-end" -> 1f;
+            default -> 0f;
+        };
+    }
+
+    private static boolean measures(ComputedStyle style) {
+        for (Edge edge : Edge.values()) {
+            if (expression(style.get(edge.property)) != null) return true;
+        }
+        for (Size size : Size.values()) {
+            if (expression(style.get(size.property)) != null) return true;
+        }
+        return false;
+    }
+
+    @Nullable
+    private static AnchorExpression expression(@Nullable LengthPercentageAuto value) {
+        return value != null && value.isCalc() && value.getCalcExpression() instanceof AnchorExpression found ? found : null;
+    }
+
+    @Nullable
+    private static AnchorExpression expression(@Nullable TaffyDimension value) {
+        return value != null && value.isCalc() && value.getCalcExpression() instanceof AnchorExpression found ? found : null;
+    }
+
+    private enum Edge {
+        LEFT(LayoutProperties.LEFT, true, true, false, TaffyBridge::setLeft),
+        TOP(LayoutProperties.TOP, false, true, false, TaffyBridge::setTop),
+        RIGHT(LayoutProperties.RIGHT, true, true, true, TaffyBridge::setRight),
+        BOTTOM(LayoutProperties.BOTTOM, false, true, true, TaffyBridge::setBottom),
+        MARGIN_LEFT(LayoutProperties.MARGIN_LEFT, true, false, false, TaffyBridge::setMarginLeft),
+        MARGIN_TOP(LayoutProperties.MARGIN_TOP, false, false, false, TaffyBridge::setMarginTop),
+        MARGIN_RIGHT(LayoutProperties.MARGIN_RIGHT, true, false, false, TaffyBridge::setMarginRight),
+        MARGIN_BOTTOM(LayoutProperties.MARGIN_BOTTOM, false, false, false, TaffyBridge::setMarginBottom);
+
+        final StyleProperty<LengthPercentageAuto> property;
+        final boolean horizontal, inset, fromEnd;
+        final BiConsumer<TaffyBridge, LengthPercentageAuto> write;
+
+        Edge(StyleProperty<LengthPercentageAuto> property, boolean horizontal, boolean inset, boolean fromEnd,
+             BiConsumer<TaffyBridge, LengthPercentageAuto> write) {
+            this.property = property;
+            this.horizontal = horizontal;
+            this.inset = inset;
+            this.fromEnd = fromEnd;
+            this.write = write;
+        }
+    }
+
+    private enum Size {
+        WIDTH(LayoutProperties.WIDTH, true, TaffyBridge::setWidth),
+        HEIGHT(LayoutProperties.HEIGHT, false, TaffyBridge::setHeight),
+        MIN_WIDTH(LayoutProperties.MIN_WIDTH, true, TaffyBridge::setMinWidth),
+        MIN_HEIGHT(LayoutProperties.MIN_HEIGHT, false, TaffyBridge::setMinHeight),
+        MAX_WIDTH(LayoutProperties.MAX_WIDTH, true, TaffyBridge::setMaxWidth),
+        MAX_HEIGHT(LayoutProperties.MAX_HEIGHT, false, TaffyBridge::setMaxHeight);
+
+        final StyleProperty<TaffyDimension> property;
+        final boolean horizontal;
+        final BiConsumer<TaffyBridge, TaffyDimension> write;
+
+        Size(StyleProperty<TaffyDimension> property, boolean horizontal, BiConsumer<TaffyBridge, TaffyDimension> write) {
+            this.property = property;
+            this.horizontal = horizontal;
+            this.write = write;
+        }
     }
 
     void place(BoxTree tree) {
         for (Box box : placed) {
             Box host = box.placedIn();
             ComputedStyle style = box.node.computedStyle();
-            Box anchor = anchorOf(box, style);
+            Box anchor = anchorOf(box, anchorName(box, style));
             if (host == null || anchor == null) {
                 boolean hidden = anchor == null && style.get(StylePropertyRegistry.POSITION_VISIBILITY).anchorValid();
                 if (hidden != box.layoutHidden) {
@@ -112,8 +287,8 @@ final class AnchorLayout {
                 fits = true;
             }
         }
-        float x = atX - hostX + (box.fixedIn != null ? 0f : host.scrollLeft() * host.zoom());
-        float y = atY - hostY + (box.fixedIn != null ? 0f : host.scrollTop() * host.zoom());
+        float x = atX - hostX + (box.screenFixed ? 0f : host.scrollLeft() * host.zoom());
+        float y = atY - hostY + (box.screenFixed ? 0f : host.scrollTop() * host.zoom());
         if (x != box.x || y != box.y) {
             box.x = x;
             box.y = y;
@@ -194,7 +369,7 @@ final class AnchorLayout {
         for (Box at = box; at != null; at = at.placedIn()) {
             Box host = at.placedIn();
             // A fixed box does not move with what scrolls what it is fixed to
-            x += at.x - (host == null || at.fixedIn != null ? 0f : host.scrollLeft() * host.zoom());
+            x += at.x - (host == null || at.screenFixed ? 0f : host.scrollLeft() * host.zoom());
         }
         return x;
     }
@@ -204,19 +379,24 @@ final class AnchorLayout {
         for (Box at = box; at != null; at = at.placedIn()) {
             Box host = at.placedIn();
             // A fixed box does not move with what scrolls what it is fixed to
-            y += at.y - (host == null || at.fixedIn != null ? 0f : host.scrollTop() * host.zoom());
+            y += at.y - (host == null || at.screenFixed ? 0f : host.scrollTop() * host.zoom());
         }
         return y;
     }
 
-    /** The box {@code position-anchor} names: the last in tree order whose name is in reach. */
-    @Nullable
-    private Box anchorOf(Box box, ComputedStyle style) {
+    /** {@code position-anchor}, as written here or above. */
+    private static String anchorName(Box box, ComputedStyle style) {
         String name = style.get(StylePropertyRegistry.POSITION_ANCHOR);
         // `match-parent` takes the parent's own name, up as far as one is written
         for (UIElement at = box.node.parentElement(); name.equals("match-parent") && at != null; at = at.parentElement()) {
             name = at.computedStyle().get(StylePropertyRegistry.POSITION_ANCHOR);
         }
+        return name;
+    }
+
+    /** The box {@code name} means: the last in tree order with that name in reach. */
+    @Nullable
+    private Box anchorOf(Box box, String name) {
         if (!name.startsWith("--")) return null;
         Box found = null;
         for (Box candidate : named) {

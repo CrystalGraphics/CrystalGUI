@@ -319,7 +319,12 @@ public final class Drag implements InputMode {
         DragPresenter presenter = input.presenter();
         if (presenter == null) return;
         if (input.ghostHandedOver()) presenter.hide();
-        else presenter.show(preview, surfaceX, surfaceY);
+        else {
+            // The ghost takes the source's starting CSS values
+            UIElement ghost = presenter.element();
+            if (ghost != null) ghost.setOpener(source);
+            presenter.show(preview, surfaceX, surfaceY);
+        }
     }
 
     public boolean isActivated() {

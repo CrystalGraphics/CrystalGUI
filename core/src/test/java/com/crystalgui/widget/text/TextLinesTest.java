@@ -64,6 +64,24 @@ public class TextLinesTest extends UiDocumentTestBase {
     }
 
     @Test
+    public void noRoomAtAllWrapsAfterEveryWord() {
+        assertEquals(120f, text("ab cd ef", "width: 0; line-height: 2;").box().height(), 0.5f);
+    }
+
+    @Test
+    public void noRoomFromAParentWrapsAfterEveryWord() {
+        document.styles().addStylesheet(StyleSheet.parse("#p { display: block; width: 0; font-size: 20px;"
+                + " line-height: 2; white-space: pre-wrap; } #p > * { display: block; }"));
+        UIElement block = new UIElement().setId("p"), inner = new UIElement();
+        UIText words = new UIText("ab cd ef");
+        inner.append(words);
+        block.append(inner);
+        document.append(block);
+        frame();
+        assertEquals(120f, inner.box().height(), 0.5f);
+    }
+
+    @Test
     public void lineHeightIsTimesTheFontSize() {
         assertEquals(80f, text("first\nsecond", "line-height: 2;").box().height(), 0.5f);
     }

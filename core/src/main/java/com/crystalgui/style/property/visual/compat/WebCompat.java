@@ -1,8 +1,11 @@
 package com.crystalgui.style.property.visual.compat;
 
+import com.crystalgraphics.api.paint.CgColor;
 import com.crystalgui.style.property.FontRelative;
 import java.util.regex.Pattern;
 import java.util.regex.Matcher;
+import com.crystalgui.style.property.visual.color.StyleColor;
+import com.crystalgui.style.property.visual.color.StyleColorProperty;
 import com.crystalgui.style.property.visual.ClipPath;
 import com.crystalgui.style.property.visual.ClipPathProperty;
 import javax.annotation.Nullable;
@@ -39,7 +42,7 @@ import java.util.function.UnaryOperator;
  * <ul>
  *   <li><b>No such thing here</b>: {@code orphans}, {@code widows}, {@code page},
  *       {@code box-decoration-break} (no pages; an inline box is always sliced);
- *       {@code writing-mode}, {@code text-orientation}, {@code text-combine-upright}, {@code ruby-*},
+ *       {@code writing-mode}, {@code text-orientation}, {@code text-combine-upright}, {@code ruby-overhang},
  *       {@code initial-letter}, {@code math-*} (no vertical, ruby or math layout);
  *       {@code shape-outside}, {@code shape-margin}, {@code shape-image-threshold}, {@code object-view-box},
  *       {@code link-parameters}, {@code window-drag},
@@ -384,18 +387,15 @@ public final class WebCompat {
             v -> v.equals("none") || v.equals("all") || v.equals("digits") || v.matches("digits [2-4]"));
     public static final StyleProperty<String> UNICODE_BIDI = keyword("unicode-bidi", "normal", false,
             "normal", "embed", "bidi-override", "isolate", "plaintext", "isolate-override");
-    public static final StyleProperty<String> RUBY_ALIGN = keyword("ruby-align", "space-around", true,
-            "space-around", "start", "center", "space-between");
     public static final StyleProperty<String> RUBY_OVERHANG = keyword("ruby-overhang", "auto", true,
             "auto", "none", "spaces");
-    public static final StyleProperty<String> RUBY_POSITION = keyword("ruby-position", "over", true, "over", "under", "inter-character");
     /**
      * What {@code UIText} does with runs of spaces and line breaks. <b>Its initial is {@code preserve}, not CSS's
      * {@code collapse}</b>: text here has always kept its spaces and breaks as written, and a UI's strings, which
      * are not markup, rely on it. {@code collapse} and {@code preserve-breaks} turn it on.
      */
     public static final StyleProperty<String> WHITE_SPACE_COLLAPSE = keyword("white-space-collapse", "preserve", true,
-            "collapse", "preserve", "preserve-breaks", "break-spaces");
+            "collapse", "preserve", "preserve-breaks", "break-spaces").webInitial("collapse");
     public static final StyleProperty<String> TEXT_RENDERING = keyword("text-rendering", "auto", true,
             "auto", "optimizespeed", "optimizelegibility", "geometricprecision");
     public static final StyleProperty<String> TEXT_SIZE_ADJUST = prop("text-size-adjust", "auto", true,
@@ -465,9 +465,16 @@ public final class WebCompat {
         for (String word : t.subList(from, to)) if (!ident(word) || word.equals("normal") || word.equals("only")) return false;
         return true;
     });
-    public static final StyleProperty<String> ACCENT_COLOR = prop("accent-color", "auto", true,
-            v -> v.equals("auto") || com.crystalgraphics.api.paint.CgCssColors.parse(v) != null
-                    || v.equals("currentcolor"));
+    /** {@code auto}: looks as {@code currentcolor} does, but nothing blends with it. */
+    private static final StyleColor ACCENT_AUTO = new StyleColor(0, 0, 0, 0, 1);
+    public static final StyleProperty<StyleColor> ACCENT_COLOR = StylePropertyRegistry
+            .create(new StyleColorProperty("accent-color", ACCENT_AUTO)).setInheritable(true)
+            .parsing(parser -> raw -> raw.trim().equalsIgnoreCase("auto")
+                    ? StyleValue.of(raw, ACCENT_AUTO) : parser.parse(raw))
+            .setInterpolator((from, to, amount) -> from == ACCENT_AUTO || to == ACCENT_AUTO
+                    ? amount < 0.5f ? from : to : StyleColor.lerp(from, to, amount))
+            .setWriter(color -> color == ACCENT_AUTO ? "auto"
+                    : color.isCurrentColor() ? "currentcolor" : CgColor.toHex(color.literalArgb()));
     public static final StyleProperty<String> PRINT_COLOR_ADJUST = keyword("print-color-adjust", "economy", true,
             "economy", "exact");
     public static final StyleProperty<String> FORCED_COLOR_ADJUST = keyword("forced-color-adjust", "auto", true,

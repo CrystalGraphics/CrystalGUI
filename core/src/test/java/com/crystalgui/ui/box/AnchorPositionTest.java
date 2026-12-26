@@ -35,6 +35,33 @@ public class AnchorPositionTest extends UiDocumentTestBase {
     }
 
     @Test
+    public void anchorFunctionsPlaceAndSizeTheBox() {
+        lay("left: 100px; top: 100px;", "top: calc(anchor(bottom) + 4px); left: anchor(--a left); width: anchor-size(width);");
+        assertTipAt(100f, 124f);
+        assertEquals(40f, tip.box().width(), 0.01f);
+    }
+
+    @Test
+    public void fromTheFarSideAnInsetIsADistanceFromThatEdge() {
+        lay("left: 100px; top: 100px;", "bottom: anchor(top); right: anchor(inside);");
+        assertTipAt(80f, 70f);
+    }
+
+    @Test
+    public void anAnchorFunctionWithNoAnchorTakesItsFallback() {
+        lay("left: 100px; top: 100px;", "top: anchor(--nowhere bottom, 7px); left: 3px; margin-left: anchor-size(--nowhere width, 2px);");
+        assertTipAt(5f, 7f);
+    }
+
+    @Test
+    public void anAnchorThatMovesIsFollowedAtTheNextLayout() {
+        lay("left: 100px; top: 100px;", "top: anchor(bottom); left: anchor(left);");
+        document.styles().addStylesheet(StyleSheet.parse(".anchor { left: 50px; }"));
+        document.update(400, 300);
+        assertTipAt(50f, 120f);
+    }
+
+    @Test
     public void aboveIsCentredOnTheAnchor() {
         lay("left: 100px; top: 100px;", "position-area: top; margin-bottom: 4px;");
         assertTipAt(90f, 66f);

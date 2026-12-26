@@ -78,7 +78,7 @@ public class LayoutProperties {
             .setAllowTransition(true).setDiscrete(true)
             .setInterpolator(DISPLAY_ALLOW_DISCRETE)
             // What makes a flow-root one is FLOW_DISPLAY's
-            .parsing(parser -> raw -> parser.parse(raw.trim().matches("(?i)flow|flow-root") ? "block" : raw));
+            .parsing(parser -> raw -> parser.parse(raw.trim().matches("(?i)flow|flow-root") ? "block" : raw)).webInitial(TaffyDisplay.BLOCK);
     /** {@code display: flow-root}: a block that keeps its floats and margins to itself. Written by {@code display}. */
     public static final StyleProperty<FlowDisplay> FLOW_DISPLAY = StylePropertyRegistry
             .create("flow-display", FlowDisplay.class, FlowDisplay.NONE).setAuthoredThrough("display");
@@ -95,8 +95,8 @@ public class LayoutProperties {
     public static final StyleProperty<Float> FLEX_GROW = StylePropertyRegistry.create("flex-grow", 0f)
             .refusing(CssRefusals.NEGATIVE).parsing(CssNumbers::plain);
     public static final StyleProperty<Float> FLEX_SHRINK = StylePropertyRegistry.create("flex-shrink", 0f)
-            .refusing(CssRefusals.NEGATIVE).parsing(CssNumbers::plain);
-    public static final StyleProperty<FlexDirection> FLEX_DIRECTION = StylePropertyRegistry.create("flex-direction", FlexDirection.class, FlexDirection.COLUMN);
+            .refusing(CssRefusals.NEGATIVE).parsing(CssNumbers::plain).webInitial(1f);
+    public static final StyleProperty<FlexDirection> FLEX_DIRECTION = StylePropertyRegistry.create("flex-direction", FlexDirection.class, FlexDirection.COLUMN).webInitial(FlexDirection.ROW);
     public static final StyleProperty<FlexWrap> FLEX_WRAP = nowrap(StylePropertyRegistry.create("flex-wrap", FlexWrap.class, FlexWrap.NO_WRAP));
     /** The fewest lines a {@code flex-wrap: balance} container makes. */
     public static final StyleProperty<Integer> FLEX_LINE_COUNT = StylePropertyRegistry.create("flex-line-count", 1)
@@ -105,7 +105,7 @@ public class LayoutProperties {
     // BORDER_BOX is a deliberate project default, NOT real CSS's actual initial value
     // (content-box) — see TaffyBridge.DEFAULT_TAFFY_STYLE's own explicit assignment, which this
     // property's default value stays consistent with.
-    public static final StyleProperty<BoxSizing> BOX_SIZING = StylePropertyRegistry.create("box-sizing", BoxSizing.class, BoxSizing.BORDER_BOX);
+    public static final StyleProperty<BoxSizing> BOX_SIZING = StylePropertyRegistry.create("box-sizing", BoxSizing.class, BoxSizing.BORDER_BOX).webInitial(BoxSizing.CONTENT_BOX);
 
     public static final StyleProperty<LengthPercentageAuto> LEFT = inset("left");
     public static final StyleProperty<LengthPercentageAuto> TOP = inset("top");
@@ -166,9 +166,9 @@ public class LayoutProperties {
             .refusing(CssRefusals.NEGATIVE);
 
     public static final StyleProperty<TaffyDimension> MIN_WIDTH = create("min-width", TaffyDimension.ZERO)
-            .refusing(CssRefusals.NEGATIVE);
+            .refusing(CssRefusals.NEGATIVE).webInitial(TaffyDimension.AUTO);
     public static final StyleProperty<TaffyDimension> MIN_HEIGHT = create("min-height", TaffyDimension.ZERO)
-            .refusing(CssRefusals.NEGATIVE);
+            .refusing(CssRefusals.NEGATIVE).webInitial(TaffyDimension.AUTO);
 
     public static final StyleProperty<TaffyDimension> MAX_WIDTH = maximum(create("max-width", TaffyDimension.auto()));
     public static final StyleProperty<TaffyDimension> MAX_HEIGHT = maximum(create("max-height", TaffyDimension.auto()));

@@ -30,7 +30,7 @@ final class BoxReplay {
      * The key's floats: the canvas's transform (six affine components), the part of the box's own ink the clip leaves
      * (four, in device pixels), and the canvas's opacity, which a chunk's colours carry (one).
      */
-    static final int KEY_FLOATS = 11;
+    static final int KEY_FLOATS = 12;
 
     private final float[] keys = new float[2 * KEY_FLOATS];
     private final long[] revisions = new long[2];

@@ -40,6 +40,7 @@ import javax.annotation.Nullable;
 
 import lombok.Getter;
 
+import java.util.Collection;
 import java.util.Collections;
 import java.util.ArrayList;
 import java.util.Set;
@@ -835,7 +836,8 @@ public final class StyleSheet {
                 if (each.name().equalsIgnoreCase(ColorSchemes.NAME)) {
                     ColorSchemes.declare(each, place, variables);
                 } else if (each.name().equalsIgnoreCase(AccentColor.NAME)) {
-                    AccentColor.declare(each, place, variables);
+                    // The variables are what the controls paint with; the property is what a program reads
+                    if (AccentColor.declare(each, place, variables)) DeclarationParser.parse(declarations, each, place);
                 } else if (!each.isCustom()) {
                     DeclarationParser.parse(declarations, each, place);
                 } else if (!themeVariables) {
@@ -1207,5 +1209,16 @@ public final class StyleSheet {
      */
     public String source() {
         return source.text();
+    }
+
+    /**
+     * What its text was read from: its own name, and that of each sheet it imports.
+     *
+     * <pre>{@code
+     * StyleSheetRegistry.of("mymod:shop").names();   // [mymod:shop, mymod:theme]
+     * }</pre>
+     */
+    public Collection<String> names() {
+        return List.copyOf(source.names().values());
     }
 }

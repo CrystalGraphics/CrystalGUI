@@ -66,6 +66,14 @@ public final class BoxStyle {
     private BoxStyle() {
     }
 
+    /** {@code position: static}: said outright, or the web's set with no {@code position} written from a sheet or Java. */
+    static boolean isStatic(ComputedStyle c) {
+        return c.get(StylePropertyRegistry.POSITION_SCHEME) == PositionScheme.STATIC
+                && c.get(LayoutProperties.POSITION) == TaffyPosition.RELATIVE
+                // Java writes the box alone, so `relative` from there leaves the scheme unset
+                && (c.isSet(StylePropertyRegistry.POSITION_SCHEME) || !c.isSet(LayoutProperties.POSITION));
+    }
+
     /** Writes every layout-facing value of {@code computed} into {@code bridge}'s style. */
     public static void apply(TaffyBridge bridge, ComputedStyle c) {
         apply(bridge, c, false);
@@ -135,14 +143,16 @@ public final class BoxStyle {
         bridge.setFlexBasis(ZoomedLengths.of(c.get(LayoutProperties.FLEX_BASIS), z));
         bridge.setFlexGrow(c.get(LayoutProperties.FLEX_GROW));
 
+        bridge.setWebLayout(c.webDefaults());
+
         // Alignment
         bridge.setAlignItems(c.get(LayoutProperties.ALIGN_ITEMS));
         bridge.setAlignSelf(c.get(LayoutProperties.ALIGN_SELF));
         // `normal` stretches, as CSS does; a flexbox that says nothing starts its lines at the top (style/CLAUDE.md)
         AlignContent alignContent = c.get(LayoutProperties.ALIGN_CONTENT);
         bridge.setAlignContent(alignContent != AlignContent.AUTO ? alignContent
-                : bridge.style.display == TaffyDisplay.GRID || c.isSet(LayoutProperties.ALIGN_CONTENT) ? null
-                : AlignContent.FLEX_START);
+                : bridge.style.display == TaffyDisplay.GRID || c.webDefaults() || c.isSet(LayoutProperties.ALIGN_CONTENT)
+                ? null : AlignContent.FLEX_START);
         bridge.setJustifyItems(c.get(LayoutProperties.JUSTIFY_ITEMS));
         bridge.setJustifySelf(c.get(LayoutProperties.JUSTIFY_SELF));
         // `normal` is Taffy's unset: flex-start in a flex line, and a grid's auto columns stretch
@@ -172,13 +182,13 @@ public final class BoxStyle {
         // position -- where it would have sat in flow -- and a mirror root has no flow to fall back on.
         // Where the picture actually goes is the caller's business, written as a TRANSFORM on the
         // returned box; see BoxTree.mirror, which says so for exactly this reason.
-        // A sticky box's insets are where it holds, not a relative offset. @see Sticky
-        boolean sticky = !hosted && c.get(StylePropertyRegistry.POSITION_SCHEME) == PositionScheme.STICKY;
+        // A sticky box's insets are where it holds, not a relative offset (@see Sticky), and a static box has none
+        boolean unmoved = !hosted && (c.get(StylePropertyRegistry.POSITION_SCHEME) == PositionScheme.STICKY || isStatic(c));
         LengthPercentageAuto free = LengthPercentageAuto.AUTO;
-        bridge.setLeft(mirrorRoot ? LengthPercentageAuto.ZERO : sticky ? free : ZoomedLengths.of(c.get(LayoutProperties.LEFT), z));
-        bridge.setTop(mirrorRoot ? LengthPercentageAuto.ZERO : sticky ? free : ZoomedLengths.of(c.get(LayoutProperties.TOP), z));
-        bridge.setRight(sticky ? free : ZoomedLengths.of(c.get(LayoutProperties.RIGHT), z));
-        bridge.setBottom(sticky ? free : ZoomedLengths.of(c.get(LayoutProperties.BOTTOM), z));
+        bridge.setLeft(mirrorRoot ? LengthPercentageAuto.ZERO : unmoved ? free : ZoomedLengths.of(c.get(LayoutProperties.LEFT), z));
+        bridge.setTop(mirrorRoot ? LengthPercentageAuto.ZERO : unmoved ? free : ZoomedLengths.of(c.get(LayoutProperties.TOP), z));
+        bridge.setRight(unmoved ? free : ZoomedLengths.of(c.get(LayoutProperties.RIGHT), z));
+        bridge.setBottom(unmoved ? free : ZoomedLengths.of(c.get(LayoutProperties.BOTTOM), z));
         bridge.setWidth(ZoomedLengths.of(c.get(LayoutProperties.WIDTH), z));
         bridge.setHeight(ZoomedLengths.of(c.get(LayoutProperties.HEIGHT), z));
         bridge.setMinWidth(ZoomedLengths.of(c.get(LayoutProperties.MIN_WIDTH), z));

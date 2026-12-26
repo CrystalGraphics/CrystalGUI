@@ -7,6 +7,7 @@ import com.crystalgui.style.property.layout.LayoutProperties;
 import com.crystalgui.style.sheet.StyleRule;
 
 import java.util.List;
+import java.util.Locale;
 
 /**
  * CSS {@code position}, whose {@code sticky} and {@code fixed} are a second meaning on top of how the box is laid out.
@@ -31,9 +32,9 @@ public final class PositionShorthand implements Shorthand {
 
     @Override
     public boolean expand(List<StyleRule.Declaration> out, String value, boolean important) {
-        String scheme = value.trim().equalsIgnoreCase("sticky") ? "sticky"
-                : value.trim().equalsIgnoreCase("fixed") ? "fixed" : "none";
-        String box = scheme.equals("sticky") ? "relative" : scheme.equals("fixed") ? "absolute" : value;
+        String said = value.trim().toLowerCase(Locale.ROOT);
+        String scheme = said.equals("sticky") || said.equals("fixed") || said.equals("static") ? said : "none";
+        String box = scheme.equals("fixed") ? "absolute" : scheme.equals("none") ? value : "relative";
         StyleRule.Declaration laid = Shorthand.declaration(LayoutProperties.POSITION, box, important);
         if (laid.value().compute() == null) return false;
         out.add(laid);
