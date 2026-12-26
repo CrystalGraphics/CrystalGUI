@@ -323,7 +323,8 @@ public final class BoxTree {
             // Columns and tables learn their sizes from a layout and write them back: bounded, as each pass settles
             // one thing
             for (int pass = 0; !(columns.isEmpty() && tables.isEmpty() && lanes.isEmpty() && shrinking.isEmpty()
-                    && calcSizes.isEmpty() && inline.isEmpty()) && pass < 3 && (columns.apply(taffy) | tables.apply(taffy)
+                    && calcSizes.isEmpty() && inline.isEmpty() && anchors.measuresNothing()) && pass < 3
+                    && (columns.apply(taffy) | tables.apply(taffy) | anchors.apply(taffy)
                     | lanes.apply(taffy) | shrinking.apply(taffy) | calcSizes.apply(taffy)
                     | inline.apply(taffy, this::read)); pass++) {
                 taffy.computeLayout(root.taffyId,
