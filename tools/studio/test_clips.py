@@ -1,4 +1,4 @@
-"""clips.py: a clip is lossy at 95 unless it says otherwise, and lossless means every pixel."""
+"""clips.py: a WebP clip is lossy at 95 unless it says otherwise, lossless means every pixel, and an AVIF keeps its timing."""
 import tempfile
 import unittest
 from pathlib import Path
@@ -87,6 +87,49 @@ class HeldFramesTest(unittest.TestCase):
             self.assertTrue(path.is_file())
             clips.save([still] * 10, 20, path)
             self.assertTrue(path.is_file())
+
+
+class AvifTest(unittest.TestCase):
+
+    def setUp(self):
+        self.path = Path(tempfile.mkdtemp()) / "a.avif"
+
+    def test_every_frame_its_time_and_its_colours_are_kept(self):
+        made = frames(size=(65, 49))   # an odd size, which is the size it stays
+        clips.save(made, 25, self.path)
+        with Image.open(self.path) as back:
+            self.assertEqual((back.format, back.n_frames, back.size), ("AVIF", len(made), (65, 49)))
+            for shown, was in zip(ImageSequence.Iterator(back), made):
+                shown.load()
+                self.assertEqual(shown.info["duration"], 40)
+                self.assertLess(np.abs(np.asarray(shown.convert("RGB")).astype(int) - np.asarray(was).astype(int)).mean(), 3)
+
+    def test_frames_that_do_not_change_become_one_that_lasts_as_long(self):
+        still, moved = Image.new("RGB", (64, 32), (10, 20, 30)), Image.new("RGB", (64, 32), (200, 90, 20))
+        clips.save([still] * 10 + [moved] * 5, 20, self.path)
+        lasts = []
+        with Image.open(self.path) as back:
+            for i in range(back.n_frames):
+                back.seek(i)
+                back.load()
+                lasts.append(back.info["duration"])
+        self.assertEqual(lasts, [500, 250])
+
+    def test_a_slow_glow_ends_where_the_game_did(self):
+        made = [Image.new("RGB", (64, 48), (round(20 + i / 3), 10, 40)) for i in range(90)]
+        clips.save(made, 30, self.path)
+        with Image.open(self.path) as back:
+            back.seek(back.n_frames - 1)
+            self.assertLess(np.abs(np.asarray(back.convert("RGB")).astype(int) - np.asarray(made[-1]).astype(int)).max(), 5)
+
+    def test_a_lossless_clip_stays_webp(self):
+        was, clips.ENDING = clips.ENDING, ".avif"
+        try:
+            self.assertEqual([clips.ending(p) for p in ({}, {"lossless": True}, {"webp": "its AVIF is larger"})], [".avif", ".webp", ".webp"])
+        finally:
+            clips.ENDING = was
+        with self.assertRaises(ValueError):
+            clips.save(frames(), 25, self.path, lossless=True)
 
 
 if __name__ == "__main__":
