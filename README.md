@@ -2,9 +2,12 @@
 
 **A complete UI platform for Java: a browser-grade engine, a desktop environment and a full IDE, all in one library.**
 
-Its engine has practically full parity with Chromium's CSS, animation and SVG, and then goes beyond them. CrystalGUI runs
-your apps off the render thread, keeps them in sync across a network, and gives them a whole desktop to live in. And you can
-build it all in an IDE that works inside your running program.
+At its heart is the same kind of engine that a browser has. It keeps a tree of your elements, styles them with CSS, works out
+where everything goes, and draws it. It has practically full parity with Chromium's CSS, animation and SVG, and then goes
+beyond them.
+
+CrystalGUI also runs your apps off the render thread, keeps them in sync across a network, and gives them a whole desktop to
+live in. And you can build it all in an IDE that works inside your running program.
 
 There's no browser hidden inside. Build an app, a tool or a game's interface in plain Java and real CSS, on Java 8 or
 anything newer.
@@ -13,6 +16,8 @@ anything newer.
 
 - **[Practically full CSS parity with Chromium](#practically-full-css-parity-with-chromium).** Grid, container queries,
   nesting, `:has()` and mixins: you write the same CSS you'd write for Chrome.
+- **[A full DOM and layout engine](#a-full-dom-and-layout-engine-built-like-a-browsers).** A live tree of elements that you
+  can search, change and listen to, arranged with flexbox, grid, masonry and more.
 - **[A full animation engine](#a-full-animation-engine-where-every-change-flows).** With full Chromium parity, menus that
   slide, pages that turn into each other, and drawers you can throw.
 - **[A full SVG engine](#a-full-svg-engine-where-every-shape-is-alive).** With full SMIL parity, every filter effect, and
@@ -62,8 +67,8 @@ This isn't a small language that looks like CSS. It's the CSS you'd write for Ch
 Java. **CrystalGUI accepts all 837 CSS property names in Chromium's source,** and we check features against the browsers' own
 tests.
 
-- **Every kind of layout:** flexbox, grid, subgrid, masonry, tables, columns, floats, sticky elements, and popups that stick
-  to another element and flip when they run out of room
+- **Every kind of layout,** from flexbox and grid to masonry, with
+  [an engine of its own](#a-full-dom-and-layout-engine-built-like-a-browsers)
 - **The whole cascade:** layers, scopes, nesting, `!important`, inheritance and shadow trees, with the same rules for which
   style wins
 - **Selectors as powerful as a browser's:** `:has()`, `:is()`, `:where()`, `:not()`, `:nth-child()`, `::before`, `::part()` and
@@ -83,6 +88,47 @@ single panel or everything at once.
 About 60 of those 837 names do nothing here, mostly because they're for things such as touch screens and printing, and a few
 values are missing. [One page lists every difference](docs/css/reference/web-compatibility.md), and
 [the CSS guides](docs/css/README.md) teach the rest from the start.
+
+## A full DOM and layout engine, built like a browser's
+
+Every browser has an engine at its heart. It's the part that takes a page's elements and its CSS, and turns them into
+something you can see and click. In Chrome, it's called Blink. **CrystalGUI has an engine of the same kind, written in Java,**
+and every app and window on this page is built on it. It does the same four jobs, in the same order:
+
+1. **Keep a tree of your elements,** which the web calls the DOM
+2. **Style each one,** by working out which CSS rules win
+3. **Lay them out,** by working out every size and position
+4. **Draw them,** on the graphics card
+
+**A real DOM, in Java.** A window holds a panel, the panel holds a button, and the button holds its label. That's the tree, and
+you build it in Java instead of HTML:
+
+- **Find anything with a CSS selector,** with `querySelector()`, as on a web page
+- **Change it while it's on the screen.** Add, move or remove an element, and its styles and layout follow. One that moves
+  keeps its text, its listeners and how far it's scrolled.
+- **Events that travel as they do on the web.** They go down the tree and back up, so one listener on a list can hear a click
+  on any of its rows.
+- **Shadow trees and slots.** An element can keep its insides private, so your stylesheet can't break a slider by accident.
+  `::part()` is how you restyle them on purpose.
+- **Focus done properly.** People can Tab through your UI in a sensible order, and a dialog can keep everything behind it out
+  of reach until it's closed.
+- **A click lands on what you see,** even when an element is turned, scaled, rounded or half covered
+
+**Layout that does the maths for you.** You say how your elements relate to each other, and the engine works out where each one
+goes. When the window, the words or the font change, it works it out again.
+
+- **Rows, columns and both together:** flexbox, grid, and subgrid, which lines up the insides of separate cards
+- **And the less usual ones:** masonry, tables, text in columns, and words that wrap around a picture
+- **Sizes that fit:** as wide as the words, a share of what's left, a fixed shape, or anything between two limits
+- **Popups that hold on.** A menu or a tip stays beside its button wherever that goes, and flips to the other side when it runs
+  out of room.
+- **Scrolling anywhere,** with headings that stick, lists that stop neatly on each item, and a view that doesn't jump when
+  something above it grows
+
+**And it only redoes what it has to.** When a button changes colour, nothing is laid out again, and whatever looks the same as
+before is reused instead of being worked out from the start.
+
+[The layout guide](docs/css/reference/layout/README.md) starts from what you're trying to make, and takes you to the right page.
 
 ## A full animation engine, where every change flows
 
