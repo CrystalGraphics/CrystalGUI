@@ -1184,6 +1184,9 @@ def take(names, only, keep_open=False):
     which is far quicker. A shot that turns out there to show something only the game draws, or fails on a page whose
     mods use such widgets, is then taken in Minecraft."""
     mark("take began")
+    # STUDIO_NUMBERS=<folder>: every element of each shot written there in place of its picture, and nothing saved
+    numbers = os.environ.get("STUDIO_NUMBERS")
+    raw = os.environ.get("STUDIO_RAW") or numbers
     pages = [Page(name) for name in pages_named(names)]
     unknown = set(only) - {picture["name"] for page in pages for picture in page.pictures}
     if unknown:
@@ -1210,8 +1213,15 @@ def take(names, only, keep_open=False):
         ids = aliases(page) if together else {}
         out = [renamed(shot, ids) for shot in shots]
         # One that changes a stylesheet other apps read can't be on screen beside them
-        return [{**shot, "solo": True} if shot["id"] in named or shares_sheets([shot], aliases(page)) else shot
-                for shot in out]
+        out = [{**shot, "solo": True} if shot["id"] in named or shares_sheets([shot], aliases(page)) else shot
+               for shot in out]
+        if not numbers:
+            return out
+        # STUDIO_BREAK="<css>": added to each shot's stylesheets, for the comparison's self-test
+        broken = os.environ.get("STUDIO_BREAK", "")
+        return [{**shot, "numbers": True,
+                 **({"sheets": {id: f"{css}\n{broken}" for id, css in shot["sheets"].items()}} if broken and "sheets" in shot
+                    else {})} for shot in out]
 
     def play_games(backend, mine, jobs_of):
         """One backend's games, one after another; `jobs_of(page)` is that page's jobs, as (shots, in a world)."""
@@ -1237,7 +1247,7 @@ def take(names, only, keep_open=False):
                 probe = backend == "harness" and uses_game(page)
 
                 def done(shot, result, out, page=page, probe=probe):
-                    if not os.environ.get("STUDIO_RAW") and not (probe and (result.get("game") or not result["ok"])):
+                    if not raw and not (probe and (result.get("game") or not result["ok"])):
                         early[page.name].done(shot, result, out)
 
                 try:
@@ -1305,8 +1315,8 @@ def take(names, only, keep_open=False):
         mine, said = wanted[page.name], results[page.name]
         if page.name not in folders or any(shot["id"] not in said for _, shots in mine for shot in shots):
             continue
-        if os.environ.get("STUDIO_RAW"):
-            keep_raw(page, said)
+        if raw:
+            keep_raw(page, said, raw)
             continue
         scenery(folders[page.name], [shot for _, shots in mine for shot in shots], said)
         mark("scenery checked")
@@ -1321,10 +1331,11 @@ def take(names, only, keep_open=False):
         raise Trouble(f"{len(failed)} failed, so their pictures weren't changed:" + "".join(f"{chr(10)}  {each}" for each in failed))
 
 
-def keep_raw(page, results):
-    """STUDIO_RAW: only the shots as the games took them, by backend, for comparing runs; nothing is saved."""
+def keep_raw(page, results, folder_):
+    """STUDIO_RAW or STUDIO_NUMBERS: only the shots as the games took them, by backend, for comparing runs; nothing is
+    saved."""
     for backend in {result["backend"] for result in results.values()}:
-        kept = Path(os.environ["STUDIO_RAW"]) / backend / page.name.replace("/", "-")
+        kept = Path(folder_) / backend / page.name.replace("/", "-")
         shutil.rmtree(kept, ignore_errors=True)
         kept.mkdir(parents=True)
         mine = {shot: result for shot, result in results.items() if result["backend"] == backend}

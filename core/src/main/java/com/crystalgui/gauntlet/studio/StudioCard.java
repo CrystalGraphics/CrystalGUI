@@ -44,6 +44,11 @@ final class StudioCard {
     final JsonArray pointers = new JsonArray();
     int framesTaken;
 
+    /** A {@code numbers} shot's: the last dump, to compare the next with, or a clip's frames so far. */
+    @Nullable
+    String lastNumbers;
+    final StringBuilder numbers = new StringBuilder();
+
     /** The last read of its picture, to compare the next with. */
     @Nullable
     int[] last;
