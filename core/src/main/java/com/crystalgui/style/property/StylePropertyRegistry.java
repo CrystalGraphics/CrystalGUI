@@ -504,15 +504,19 @@ public class StylePropertyRegistry {
 
     /** The caret's width. Ours: browsers derive it and expose only {@code caret-color}. Inherited. */
     public static final StyleProperty<Float> CARET_WIDTH = create("caret-width", 1f).setInheritable(true);
+    /** {@code caret-color: auto}: the text colour, as {@code currentcolor} is, but nothing blends with it. */
+    private static final StyleColor CARET_AUTO = new StyleColor(0, 0, 0, 0, 1);
     /**
      * CSS {@code caret-color}, initially {@code currentcolor}. It matters where the TEXT is recoloured to say
      * something about itself: a search box reds its query when nothing matches, and a red caret would say
      * the caret is wrong.
      */
     public static final StyleProperty<StyleColor> CARET_COLOR =
-             create(new StyleColorProperty("caret-color", StyleColor.CURRENT)).setInheritable(true)
-                     // `auto` is the text colour here
-                     .parsing(parser -> raw -> parser.parse(raw.trim().equalsIgnoreCase("auto") ? "currentcolor" : raw));
+             create(new StyleColorProperty("caret-color", CARET_AUTO)).setInheritable(true)
+                     .parsing(parser -> raw -> raw.trim().equalsIgnoreCase("auto")
+                             ? StyleValue.of(raw, CARET_AUTO) : parser.parse(raw))
+                     .setInterpolator((from, to, t) -> from == CARET_AUTO || to == CARET_AUTO
+                             ? t < 0.5f ? from : to : StyleColor.lerp(from, to, t));
 
     // CSS spells this `::selection { background-color }`; there are no pseudo-elements here, so it is
     // a plain inheritable property instead. Fill only — text inside a selection keeps its `color`.

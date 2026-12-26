@@ -1,8 +1,11 @@
 package com.crystalgui.style.property.visual.compat;
 
+import com.crystalgraphics.api.paint.CgColor;
 import com.crystalgui.style.property.FontRelative;
 import java.util.regex.Pattern;
 import java.util.regex.Matcher;
+import com.crystalgui.style.property.visual.color.StyleColor;
+import com.crystalgui.style.property.visual.color.StyleColorProperty;
 import com.crystalgui.style.property.visual.ClipPath;
 import com.crystalgui.style.property.visual.ClipPathProperty;
 import javax.annotation.Nullable;
@@ -453,9 +456,16 @@ public final class WebCompat {
         for (String word : t.subList(from, to)) if (!ident(word) || word.equals("normal") || word.equals("only")) return false;
         return true;
     });
-    public static final StyleProperty<String> ACCENT_COLOR = prop("accent-color", "auto", true,
-            v -> v.equals("auto") || com.crystalgraphics.api.paint.CgCssColors.parse(v) != null
-                    || v.equals("currentcolor"));
+    /** {@code auto}: looks as {@code currentcolor} does, but nothing blends with it. */
+    private static final StyleColor ACCENT_AUTO = new StyleColor(0, 0, 0, 0, 1);
+    public static final StyleProperty<StyleColor> ACCENT_COLOR = StylePropertyRegistry
+            .create(new StyleColorProperty("accent-color", ACCENT_AUTO)).setInheritable(true)
+            .parsing(parser -> raw -> raw.trim().equalsIgnoreCase("auto")
+                    ? StyleValue.of(raw, ACCENT_AUTO) : parser.parse(raw))
+            .setInterpolator((from, to, amount) -> from == ACCENT_AUTO || to == ACCENT_AUTO
+                    ? amount < 0.5f ? from : to : StyleColor.lerp(from, to, amount))
+            .setWriter(color -> color == ACCENT_AUTO ? "auto"
+                    : color.isCurrentColor() ? "currentcolor" : CgColor.toHex(color.literalArgb()));
     public static final StyleProperty<String> PRINT_COLOR_ADJUST = keyword("print-color-adjust", "economy", true,
             "economy", "exact");
     public static final StyleProperty<String> FORCED_COLOR_ADJUST = keyword("forced-color-adjust", "auto", true,
