@@ -43,7 +43,8 @@
       if (c.writingMode !== 'horizontal-tb') skip.push('writing-mode');
       if (/^(FIELDSET|BUTTON|INPUT|SELECT|TABLE|TEXTAREA|LEGEND|IFRAME|VIDEO)$/.test(e.tagName)) skip.push(e.tagName.toLowerCase());
       if (/scroll/.test(c.overflowX + c.overflowY + c.scrollbarGutter) || c.scrollbarGutter !== 'auto') skip.push('scrollbar');
-      if (/auto/.test(c.overflowX + c.overflowY)) skip.push('overflow auto');
+      // `auto` lays out as `hidden` does until something overflows and a scrollbar takes room
+      if (/auto/.test(c.overflowX + c.overflowY) && (e.scrollWidth > e.clientWidth || e.scrollHeight > e.clientHeight)) skip.push('overflow auto');
       if (c.position === 'fixed') skip.push(c.position);
       if (/table|list-item|contents/.test(d)) skip.push(d);
     }
