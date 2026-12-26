@@ -94,8 +94,8 @@ final class SvgPage implements Page {
 
     /** Its {@code data:} pictures decode on a worker. */
     @Override
-    public boolean alone() {
-        return declaresFont;
+    public String shared() {
+        return declaresFont ? path : "";
     }
 
     @Override

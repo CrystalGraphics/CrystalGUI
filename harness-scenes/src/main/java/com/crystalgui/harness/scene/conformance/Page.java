@@ -12,11 +12,11 @@ interface Page {
     void build(UIDocument document) throws Exception;
 
     /**
-     * Whether no other test may run beside it: its sheet declares a name the engine keeps for every document, such as
-     * an {@code @font-face} family, where a browser keeps it to the page.
+     * What it declares for every document, such as an {@code @font-face}, where a browser keeps it to the page; empty
+     * for none. Only pages declaring exactly the same run beside each other.
      */
-    default boolean alone() {
-        return false;
+    default String shared() {
+        return "";
     }
 
     /** How long the picture may stay incomplete before it is taken as it stands. */
