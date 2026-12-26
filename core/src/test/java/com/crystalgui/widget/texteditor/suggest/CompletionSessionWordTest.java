@@ -110,6 +110,23 @@ public class CompletionSessionWordTest {
         assertEquals(2, session.visibleRows().size());
     }
 
+    /** A comma ends the word and starts none, so the list goes rather than offering everything there is. */
+    @Test
+    public void aCommaEndsTheSession() {
+        TextBuffer buffer = new TextBuffer("planet(sky");
+        Recording provider = new Recording();
+        provider.answer = items("sky", "skyline");
+
+        CompletionSession session = CompletionSession.open(buffer, provider, buffer.length(),
+                CompletionProvider.TriggerKind.EXPLICIT, null);
+        assertNotNull(session);
+        buffer.replace(buffer.length(), buffer.length(), ",");
+        session.caretMoved(buffer.length());
+
+        assertEquals("a comma asked for a list of its own", 1, provider.prefixes.size());
+        assertTrue("the list outlived its word", session.isClosed());
+    }
+
     /**
      * A second dot behaves like the first — the anchor moves every time the word does.
      *
