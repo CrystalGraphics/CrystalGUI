@@ -755,11 +755,6 @@ css/css-values/calc-infinity-nan-computed.html
   computes width: calc(min(50%, NaN * 1px) + 10px)
   computes width: calc(infinity * 1px - infinity * 1%)
   computes width: calc(infinity * 1px - max(infinity * 1%, 0%))
-css/css-values/clamp-color-computed.html
-  computes color: rgb(from red clamp(3, r, none) g b)
-  computes color: rgb(from red clamp(r, 30, none) g b)
-  computes color: rgb(from red clamp(none, r, 300) g b)
-  computes color: rgb(from red clamp(none, r, r + 30) g b)
 css/css-values/clamp-length-computed.html
   computes letter-spacing: clamp(1000px, 1em / 1rem * 1px, none)
   computes letter-spacing: clamp(1600px / 1em * 1px, 1em / 1rem * 1px, none)
