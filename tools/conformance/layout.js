@@ -41,7 +41,7 @@
     for (const [e, d] of old) {
       const c = getComputedStyle(e);
       if (c.writingMode !== 'horizontal-tb') skip.push('writing-mode');
-      if (/^(FIELDSET|BUTTON|INPUT|SELECT|TABLE|IMG|CANVAS|TEXTAREA|LEGEND|IFRAME|VIDEO)$/.test(e.tagName)) skip.push(e.tagName.toLowerCase());
+      if (/^(FIELDSET|BUTTON|INPUT|SELECT|TABLE|TEXTAREA|LEGEND|IFRAME|VIDEO)$/.test(e.tagName)) skip.push(e.tagName.toLowerCase());
       if (/scroll/.test(c.overflowX + c.overflowY + c.scrollbarGutter) || c.scrollbarGutter !== 'auto') skip.push('scrollbar');
       if (/auto/.test(c.overflowX + c.overflowY)) skip.push('overflow auto');
       if (c.position === 'fixed') skip.push(c.position);
@@ -99,6 +99,11 @@
           || (out[p] === '0' && /^flex/.test(p)) || (out[p] === 'row' && p === 'grid-auto-flow') || (out[p] === 'nowrap' && p === 'flex-wrap')) delete out[p];
       }
       if (shrinking && c.flexShrink !== '0') out['flex-shrink'] = c.flexShrink;
+      // The width and height attributes of a picture are CSS no rule wrote
+      if (e.tagName === 'IMG') for (const side of ['width', 'height']) {
+        const v = e.getAttribute(side);
+        if (v && !out[side]) out[side] = /%$/.test(v) ? v : parseFloat(v) + 'px';
+      }
       // The dir attribute is a direction no rule wrote
       if (e.hasAttribute('dir')) out.direction ||= c.direction;
       return out;
@@ -108,12 +113,19 @@
       const r = e.getBoundingClientRect(), css = own(e), c = getComputedStyle(e);
       const n = { css, box: [px(r.left - origin.left), px(r.top - origin.top), px(r.width), px(r.height)] };
       if (e.id) n.id = e.id;
+      // A picture's own size, which layout sizes it from
+      if (e.tagName === 'IMG') n.natural = [e.naturalWidth, e.naturalHeight];
+      else if (e.tagName === 'CANVAS') n.natural = [e.width, e.height];
       if (/grid/.test(c.display)) n.tracks = [c.gridTemplateColumns, c.gridTemplateRows];
       const kids = [...e.children].filter(k => !/^(SCRIPT|STYLE|LINK|BR|TEMPLATE)$/.test(k.tagName)).map(node);
       if (kids.length) n.kids = kids;
       return n;
     };
     const kids = [...document.body.children].filter(k => !/^(SCRIPT|STYLE|LINK|BR|TEMPLATE)$/.test(k.tagName)).map(node);
-    return { skip: [...new Set(skip)], flows, kids };
+    // What body says of itself, past what's set on it here
+    const body = own(document.body);
+    for (const p of Object.keys(body)) if (/^(display|width|position|margin-.*|flex-.*|align-items|overflow-[xy])$/.test(p)) delete body[p];
+    if (getComputedStyle(document.body).direction === 'rtl') body.direction = 'rtl';
+    return { skip: [...new Set(skip)], flows, ...(Object.keys(body).length && { body }), kids };
   };
 })();

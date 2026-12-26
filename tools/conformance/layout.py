@@ -72,7 +72,11 @@ def web_tests(root, folder):
             # Read as HTML, where <div/> only opens one
             text = text.replace("<![CDATA[", "").replace("]]>", "")
             text = re.sub(r"<(?!(?:meta|link|br|img|input|hr)\b)([a-zA-Z][\w-]*)((?:[^<>\"']|\"[^\"]*\"|'[^']*')*?)/>", r"<\1\2></\1>", text)
-        found[inside.as_posix()] = re.sub(r"<link[^>]*>", inline, text, flags=re.I)
+        text = re.sub(r"<link[^>]*>", inline, text, flags=re.I)
+        # Where the page's images are, after the doctype: before it, a page is read in quirks mode
+        doctype = re.search(r"<!doctype[^>]*>", text, re.I)
+        at = doctype.end() if doctype else 0
+        found[inside.as_posix()] = (text[:at] if doctype else "<!DOCTYPE html>") + f'<base href="{file.parent.as_uri()}/">' + text[at:]
     return found
 
 

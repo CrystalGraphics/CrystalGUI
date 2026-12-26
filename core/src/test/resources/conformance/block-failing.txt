@@ -1,11 +1,5 @@
 taffy/block/block_absolute_resolved_insets.html
   every element is where Chrome puts it
-taffy/block/block_flow_root_avoids_sibling_float.html
-  every element is where Chrome puts it
-taffy/block/block_flow_root_contains_float.html
-  every element is where Chrome puts it
-taffy/block/block_height_stretch_margins_float_child.html
-  every element is where Chrome puts it
 taffy/block/block_height_stretch_margins_next_to_float.html
   every element is where Chrome puts it
 taffy/block/block_height_stretch_margins_next_to_float_clear.html

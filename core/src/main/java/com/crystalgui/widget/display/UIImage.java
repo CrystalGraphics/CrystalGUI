@@ -192,11 +192,26 @@ public class UIImage extends UIElement implements Measurable, GeneratedBox {
         return Float.isNaN(limit) ? scale : Math.min(scale, Math.max(0f, limit - around) / natural);
     }
 
+    /**
+     * The picture's own size, which layout sizes it from; {@link Size#ZERO} while it has none. A subclass drawing
+     * something it sizes itself answers that here.
+     *
+     * <pre>{@code
+     * UIImage canvas = new UIImage() {
+     *     protected Size naturalSize() { return new Size(300f, 150f); }
+     * };
+     * }</pre>
+     */
+    protected Size naturalSize() {
+        images.in(getStyle().environment().theme());
+        return new Size(Math.max(0f, images.intrinsicWidth(image)), Math.max(0f, images.intrinsicHeight(image)));
+    }
+
     /** Reads the picture's natural size; whether it moved. */
     private boolean readNaturalSize() {
         images.in(getStyle().environment().theme());
-        float w = Math.max(0f, images.intrinsicWidth(image));
-        float h = Math.max(0f, images.intrinsicHeight(image));
+        Size natural = naturalSize();
+        float w = natural.width(), h = natural.height();
         if (w == knownWidth && h == knownHeight) return false;
         knownWidth = w;
         knownHeight = h;

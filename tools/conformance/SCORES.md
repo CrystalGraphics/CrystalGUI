@@ -4,8 +4,8 @@ web-platform-tests `0a65532a3871`.
 
 | Suite | Right | Of | | Left out |
 |---|---|---|---|---|
-| block | 297 | 327 | 90.8% |  |
-| css_flexbox | 778 | 1,321 | 58.8% | 35: form controls, which only a web page has; 7: frames and video, which aren't CSS; 124: needs JavaScript to run |
+| block | 300 | 327 | 91.7% |  |
+| css_flexbox | 897 | 1,321 | 67.9% | 35: form controls, which only a web page has; 7: frames and video, which aren't CSS; 124: needs JavaScript to run |
 | flexbox | 707 | 711 | 99.4% | 11: scrollbars that take up room, as a browser's own do |
 | float | 61 | 63 | 96.8% |  |
 | grid | 676 | 713 | 94.8% | 1: Chrome fails it too; 3: form controls, which only a web page has; 2: needs JavaScript to run; 13: scrollbars that take up room, as a browser's own do; 2: the page can't be recorded |

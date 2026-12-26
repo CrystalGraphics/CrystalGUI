@@ -12,6 +12,8 @@ import org.junit.Test;
 
 import com.crystalgraphics.serialization.format.CgJsonOps;
 import com.crystalgui.style.sheet.StyleSheet;
+import com.crystalgui.ui.box.Measurable;
+import com.crystalgui.widget.display.UIImage;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
@@ -61,6 +63,13 @@ public class LayoutConformanceTest {
         // #body keeps the height of its pages, as Chrome's does: stretched, it would make theirs definite
         StringBuilder css = new StringBuilder("* { ").append(INITIAL).append("} #body { align-self: flex-start; flex-direction: column; width: 800px; "
                 + "align-items: stretch; }\n");
+        if (page.has("body")) {
+            css.append("#body { ");
+            for (Map.Entry<String, JsonElement> each : page.getAsJsonObject("body").entrySet()) {
+                css.append(each.getKey()).append(": ").append(each.getValue().getAsString()).append("; ");
+            }
+            css.append("}\n");
+        }
         // A page with floats was recorded as blocks
         if (page.has("flows") && page.get("flows").getAsBoolean()) css.append("#body { display: flow-root; }\n");
         UIDocument document = new UIDocument();
@@ -76,7 +85,7 @@ public class LayoutConformanceTest {
     }
 
     private static UIElement element(JsonObject node, StringBuilder css, List<JsonObject> nodes, List<UIElement> elements) {
-        UIElement element = new UIElement();
+        UIElement element = node.has("natural") ? picture(node.getAsJsonArray("natural")) : new UIElement();
         element.setId("n" + nodes.size());
         css.append("#n").append(nodes.size()).append(" { ");
         for (Map.Entry<String, JsonElement> each : node.getAsJsonObject("css").entrySet()) {
@@ -89,6 +98,17 @@ public class LayoutConformanceTest {
             for (JsonElement each : node.getAsJsonArray("kids")) element.append(element(each.getAsJsonObject(), css, nodes, elements));
         }
         return element;
+    }
+
+    /** An {@code img} or a {@code canvas}: a UIImage whose picture is this size. */
+    private static UIElement picture(JsonArray size) {
+        Measurable.Size natural = new Measurable.Size(size.get(0).getAsFloat(), size.get(1).getAsFloat());
+        return new UIImage() {
+            @Override
+            protected Measurable.Size naturalSize() {
+                return natural;
+            }
+        };
     }
 
     /** What is wrong with a page's boxes: empty when each is where Chrome has it. */
