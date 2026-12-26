@@ -7,7 +7,7 @@
 # Taken at scale 4, as text/fonts' cards are, so the cards are the same size on the page.
 
 page = "docs/css/reference/at-rules/layers.md"
-images = "images/css/reference/at-rules/layers"
+images = "docs/images/css/reference/at-rules/layers"
 examples = []
 
 [defaults]

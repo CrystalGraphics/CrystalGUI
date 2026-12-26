@@ -4,7 +4,7 @@
 # The sheets of squared paper are drawings of their own, with the page's shapes on them. The app's pictures are the mod's window.
 
 page = "docs/svg/guides/04-icons-that-change.md"
-images = "images/svg/guides/04-icons-that-change"
+images = "docs/images/svg/guides/04-icons-that-change"
 examples = ["svg/guides/04-icons-that-change-finished"]
 
 [defaults]
@@ -150,15 +150,13 @@ crop = ".board"
 window = [20, 20, 714, 342]
 scale = 2
 moving = true
-lossy = 90
 clip = { seconds = 3, fps = 30, start = [["svgtime", ".board", 0]] }
 
 [[picture]]
 name = "used"
-css_file = "examples/svg/guides/04-icons-that-change-finished/src/main/resources/assets/wolfquest/ui/styles/settings.css"
+css_file = "docs/examples/svg/guides/04-icons-that-change-finished/src/main/resources/assets/wolfquest/ui/styles/settings.css"
 cursor = true
 moving = true
-lossy = 90
 clip = { seconds = 9.0, fps = 30, start = [["point", "window", 240, 420]], later = [
     [0.3, ["glide", "window", 62, 97, 0.6]], [1.0, ["click", "window", 62, 97]],
     [1.8, ["click", "window", 62, 97]],

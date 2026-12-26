@@ -41,7 +41,7 @@ import static org.junit.Assert.fail;
 
 /**
  * The anti-rot machinery — the styling contracts that used to live
- * in comments, promoted to build failures. {@code docs/CGUI_STYLESHEETS.md} says
+ * in comments, promoted to build failures. {@code dev-docs/CGUI_STYLESHEETS.md} says
  * how a sheet is written; what a test can check of it is here.
  *
  * <p>Plain text analysis over the shipped sheets (loaded from the classpath, so it runs wherever
@@ -797,7 +797,7 @@ public class StyleGovernanceTest {
     // ── rule 9: the doc cannot go stale ─────────────────────────────────────────────────────────
 
     /**
-     * <b>The token table in {@code docs/CGUI_THEMING.md} regenerates from the css and matches.</b>
+     * <b>The token table in {@code dev-docs/CGUI_THEMING.md} regenerates from the css and matches.</b>
      * The StylePropertyRegistry lesson, automated instead of remembered: a hand-maintained list
      * "goes stale silently", so this one is generated — and on failure the message IS the fresh
      * table, ready to paste between the markers.
@@ -819,14 +819,14 @@ public class StyleGovernanceTest {
         String text = Files.readString(doc, StandardCharsets.UTF_8);
         int begin = text.indexOf("<!-- TOKENS:BEGIN -->");
         int end = text.indexOf("<!-- TOKENS:END -->");
-        assertTrue("docs/CGUI_THEMING.md is missing its TOKENS markers", begin >= 0 && end > begin);
+        assertTrue("dev-docs/CGUI_THEMING.md is missing its TOKENS markers", begin >= 0 && end > begin);
 
         // drop the marker line and the table header, keep the data rows
         String documented = text.substring(begin, end).lines()
                 .filter(line -> line.startsWith("| `"))
                 .reduce((a, b) -> a + "\n" + b).orElse("");
         if (!documented.equals(expected)) {
-            fail("The generated token table in docs/CGUI_THEMING.md is stale. Paste this between the markers"
+            fail("The generated token table in dev-docs/CGUI_THEMING.md is stale. Paste this between the markers"
                     + " (keeping the header row):\n| Token | Value | Defined in |\n|---|---|---|\n" + expected);
         }
     }
@@ -834,10 +834,10 @@ public class StyleGovernanceTest {
     /** The doc, found from the test's working directory — Gradle runs tests from the module dir,
      * IDEs sometimes from the repo root; try both rather than encoding one runner's habit. */
     private static Path docPath() {
-        Path fromModule = Path.of("../docs/CGUI_THEMING.md");
+        Path fromModule = Path.of("../dev-docs/CGUI_THEMING.md");
         if (Files.exists(fromModule)) return fromModule;
-        Path fromRoot = Path.of("docs/CGUI_THEMING.md");
-        assertTrue("cannot locate docs/CGUI_THEMING.md from " + Path.of("").toAbsolutePath(),
+        Path fromRoot = Path.of("dev-docs/CGUI_THEMING.md");
+        assertTrue("cannot locate dev-docs/CGUI_THEMING.md from " + Path.of("").toAbsolutePath(),
                 Files.exists(fromRoot));
         return fromRoot;
     }

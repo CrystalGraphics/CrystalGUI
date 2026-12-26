@@ -4,7 +4,7 @@
 # A word on a slate card, as on the fonts page, with each panel's CSS as its label.
 
 page = "docs/css/reference/text/font-variants.md"
-images = "images/css/reference/text/font-variants"
+images = "docs/images/css/reference/text/font-variants"
 examples = []
 
 [defaults]

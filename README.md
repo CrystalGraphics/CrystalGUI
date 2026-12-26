@@ -88,9 +88,9 @@ tests.
 single panel or everything at once.
 
 About 60 of those 837 names do nothing here, mostly because they're for things such as touch screens and printing, and a few
-values are missing. [One page lists them all](docs/css/reference/web-compatibility.md). A few things also
-[start out differently](docs/css/README.md#you-know-css-already) from the web, such as a flexbox, which is a column until you
-make it a row. [The CSS guides](docs/css/README.md) teach the rest from the start.
+values are missing. [One page lists them all](https://github.com/CrystalGraphics/CrystalGUI-Docs/blob/main/css/reference/web-compatibility.md). A few things also
+[start out differently](https://github.com/CrystalGraphics/CrystalGUI-Docs/blob/main/css/README.md#you-know-css-already) from the web, such as a flexbox, which is a column until you
+make it a row. [The CSS guides](https://github.com/CrystalGraphics/CrystalGUI-Docs/blob/main/css/README.md) teach the rest from the start.
 
 ## A full DOM and layout engine, built like a browser's
 
@@ -141,7 +141,7 @@ before is reused instead of being worked out from the start.
 in Rust, and [its Java port](https://github.com/vfyjxf/taffy-java). Flexbox and grid come from there. We added subgrid, and
 built masonry, tables, columns, floats and anchored popups around it.
 
-[The layout guide](docs/css/reference/layout/README.md) starts from what you're trying to make, and takes you to the right page.
+[The layout guide](https://github.com/CrystalGraphics/CrystalGUI-Docs/blob/main/css/reference/layout/README.md) starts from what you're trying to make, and takes you to the right page.
 
 ## A full animation engine, where every change flows
 
@@ -172,7 +172,7 @@ And it goes further than a browser does:
 - **Hold it in your hand.** Drag a drawer and throw it, and it carries on at the speed you let go.
 - **Direct a whole scene.** Play animations together or one after another, then pause, rewind or skip them as one.
 
-[The animation guides](docs/css/animations/README.md) build all of this step by step, from a first hover to a full game scene.
+[The animation guides](https://github.com/CrystalGraphics/CrystalGUI-Docs/blob/main/css/animations/README.md) build all of this step by step, from a first hover to a full game scene.
 
 ## A full SVG engine, where every shape is alive
 
@@ -199,7 +199,7 @@ And a drawing can do what a button can:
 
 The main thing missing is scripts: any inside an SVG file don't run.
 
-[The SVG guides](docs/svg/README.md) start from your first circle.
+[The SVG guides](https://github.com/CrystalGraphics/CrystalGUI-Docs/blob/main/svg/README.md) start from your first circle.
 
 ## Looks beyond the web: real glass, Photoshop effects and your own shaders
 
@@ -219,14 +219,14 @@ highlight and has a fine grain. Mix your own, or copy one of seven recipes, such
 your app, so a title can burn into a photo, or a glow can light up the picture under it. Browsers stop at the web's modes.
 CrystalGUI also has Photoshop's, such as linear burn, vivid light and hard mix. Use one on a whole element, on each layer of
 a background, or only on a word's fill, outline or shadow. [Every mode has its own
-picture](docs/css/reference/images/blend-modes.md#every-mode).
+picture](https://github.com/CrystalGraphics/CrystalGUI-Docs/blob/main/css/reference/images/blend-modes.md#every-mode).
 
 **Your own shaders, wherever a picture goes.** Write a small GLSL function, and `material()` makes it a background, a border, a
 shadow, a mask, a filter, the glass itself, or the fill of your letters. Its values can be set and animated from CSS, so
 fire can grow when somebody points at it.
 
-[Picture effects](docs/css/reference/images/effects.md), [text effects](docs/css/reference/text/effects.md) and
-[frosted glass](docs/css/styling/frosted-glass.md) show what's possible, with a picture of everything.
+[Picture effects](https://github.com/CrystalGraphics/CrystalGUI-Docs/blob/main/css/reference/images/effects.md), [text effects](https://github.com/CrystalGraphics/CrystalGUI-Docs/blob/main/css/reference/text/effects.md) and
+[frosted glass](https://github.com/CrystalGraphics/CrystalGUI-Docs/blob/main/css/styling/frosted-glass.md) show what's possible, with a picture of everything.
 
 ## A browser's typography, sharp at any size
 
@@ -423,7 +423,7 @@ they do in the game.
 
 When Minecraft 26.2 runs on Vulkan, so does CrystalGUI.
 
-A few versions in between [aren't supported](docs/CGUI_BUILD.md#supported-versions), and some can't do everything:
+A few versions in between [aren't supported](dev-docs/CGUI_BUILD.md#supported-versions), and some can't do everything:
 
 | Version | What's missing |
 |---|---|
@@ -482,22 +482,22 @@ Every lesson is like having a patient friend beside you:
 There are around 200 pages, and nearly everything on them has a picture or a clip, drawn by CrystalGUI itself. Start at the top
 of this table if it's all new to you, or go straight to the row you need:
 
-| | [**CSS**](docs/css/README.md): how everything looks and moves | [**SVG**](docs/svg/README.md): pictures you write |
+| | [**CSS**](https://github.com/CrystalGraphics/CrystalGUI-Docs/blob/main/css/README.md): how everything looks and moves | [**SVG**](https://github.com/CrystalGraphics/CrystalGUI-Docs/blob/main/svg/README.md): pictures you write |
 |---|---|---|
-| **Start from nothing** | [Turn plain text into a finished quest panel](docs/css/introduction/README.md) | [Draw a potion, until it bubbles](docs/svg/introduction/01-introduction-to-svg.md) |
-| **Understand each idea** | [Lessons on CSS](docs/css/core/README.md), and [on animation](docs/css/animations/README.md) | [Lessons](docs/svg/core/README.md) that go from icons to holograms |
-| **Make one thing you need** | [Things that move](docs/css/animations/README.md#make-something-for-your-app), such as buttons and loading rings, and [looks](docs/css/styling), such as glass | [Sets of icons to draw](docs/svg/README.md#draw-something-you-need-today) |
-| **Look something up** | [Every property, with its pictures](docs/css/README.md#look-something-up), and [a map of all of it](docs/css/MAP.md) | [Every shape and property](docs/svg/README.md#look-something-up), and a [cheat sheet](docs/svg/reference/cheat-sheet.md) |
+| **Start from nothing** | [Turn plain text into a finished quest panel](https://github.com/CrystalGraphics/CrystalGUI-Docs/blob/main/css/introduction/README.md) | [Draw a potion, until it bubbles](https://github.com/CrystalGraphics/CrystalGUI-Docs/blob/main/svg/introduction/01-introduction-to-svg.md) |
+| **Understand each idea** | [Lessons on CSS](https://github.com/CrystalGraphics/CrystalGUI-Docs/blob/main/css/core/README.md), and [on animation](https://github.com/CrystalGraphics/CrystalGUI-Docs/blob/main/css/animations/README.md) | [Lessons](https://github.com/CrystalGraphics/CrystalGUI-Docs/blob/main/svg/core/README.md) that go from icons to holograms |
+| **Make one thing you need** | [Things that move](https://github.com/CrystalGraphics/CrystalGUI-Docs/blob/main/css/animations/README.md#make-something-for-your-app), such as buttons and loading rings, and [looks](https://github.com/CrystalGraphics/CrystalGUI-Docs/tree/main/css/styling), such as glass | [Sets of icons to draw](https://github.com/CrystalGraphics/CrystalGUI-Docs/blob/main/svg/README.md#draw-something-you-need-today) |
+| **Look something up** | [Every property, with its pictures](https://github.com/CrystalGraphics/CrystalGUI-Docs/blob/main/css/README.md#look-something-up), and [a map of all of it](https://github.com/CrystalGraphics/CrystalGUI-Docs/blob/main/css/MAP.md) | [Every shape and property](https://github.com/CrystalGraphics/CrystalGUI-Docs/blob/main/svg/README.md#look-something-up), and a [cheat sheet](https://github.com/CrystalGraphics/CrystalGUI-Docs/blob/main/svg/reference/cheat-sheet.md) |
 
 **Once you know the basics, these are good ones to make.** The last two are the biggest:
 
-- **[Buttons](docs/css/animations/guides/01-buttons.md):** keys that go down, arrows that nudge, and one you have to hold
-- **[Loading](docs/css/animations/guides/02-loading.md):** a shimmer, real progress, and a ring that turns into a tick
-- **[Frosted glass](docs/css/styling/frosted-glass.md):** a window that blurs whatever is behind it
-- **[Game rewards](docs/svg/guides/03-game-rewards.md):** a coin, a key, a gem, a shield and a chest, all drawn by hand
-- **[The parts of a game HUD](docs/css/animations/guides/09-game-hud.md):** health bars, a cooldown, a button that fills up and
+- **[Buttons](https://github.com/CrystalGraphics/CrystalGUI-Docs/blob/main/css/animations/guides/01-buttons.md):** keys that go down, arrows that nudge, and one you have to hold
+- **[Loading](https://github.com/CrystalGraphics/CrystalGUI-Docs/blob/main/css/animations/guides/02-loading.md):** a shimmer, real progress, and a ring that turns into a tick
+- **[Frosted glass](https://github.com/CrystalGraphics/CrystalGUI-Docs/blob/main/css/styling/frosted-glass.md):** a window that blurs whatever is behind it
+- **[Game rewards](https://github.com/CrystalGraphics/CrystalGUI-Docs/blob/main/svg/guides/03-game-rewards.md):** a coin, a key, a gem, a shield and a chest, all drawn by hand
+- **[The parts of a game HUD](https://github.com/CrystalGraphics/CrystalGUI-Docs/blob/main/css/animations/guides/09-game-hud.md):** health bars, a cooldown, a button that fills up and
   catches fire, damage numbers and loot
-- **[A gacha pull](docs/css/animations/guides/10-gacha-pull.md):** a comet, a shadow, a burst of light, and ten cards that catch fire
+- **[A gacha pull](https://github.com/CrystalGraphics/CrystalGUI-Docs/blob/main/css/animations/guides/10-gacha-pull.md):** a comet, a shadow, a burst of light, and ten cards that catch fire
 
 ---
 
@@ -528,13 +528,13 @@ This starts Minecraft 1.20.1 with the quest panel that our first guide builds:
 
 Open a world, press **left Alt** for the desktop, then choose **Wolf quest** from **Start**.
 
-**Nearly every lesson has a finished mod like this one,** more than 120 in all, in [`examples`](examples). To run another,
+**Nearly every lesson has a finished mod like this one,** more than 120 in all, in [`examples`](https://github.com/CrystalGraphics/CrystalGUI-Docs/tree/main/examples). To run another,
 change the path after `-PcgExample=`.
 
 ### 3. Make your own
 
-1. **[Set up your mod](docs/CGUI_SETUP.md).** It's one plugin in your Gradle build, for Forge, NeoForge or Fabric.
-2. **[Build your first UI](docs/css/introduction/01-introduction-to-css.md).** Its short pages take you from an empty
+1. **[Set up your mod](dev-docs/CGUI_SETUP.md).** It's one plugin in your Gradle build, for Forge, NeoForge or Fabric.
+2. **[Build your first UI](https://github.com/CrystalGraphics/CrystalGUI-Docs/blob/main/css/introduction/01-introduction-to-css.md).** Its short pages take you from an empty
    window to the finished quest panel, one small step at a time. You don't need to know any CSS.
 
 **Not making a mod?** The engine runs in any Java program that draws with Crystal Graphics, as step 1 shows, but there's no
@@ -544,12 +544,12 @@ setup guide for that yet.
 
 | I want to… | Start here |
 |---|---|
-| decide how everything looks and moves | [CSS](docs/css/README.md) |
-| draw icons, charts and maps | [SVG](docs/svg/README.md) |
-| share an app across a server | [Building UIs](docs/CGUI_BUILDING_UIS.md) |
-| find the right element | [Widgets](docs/CGUI_WIDGETS.md) |
-| add my own panel or language to the IDE | [Workbench extensions](docs/CGUI_WORKBENCH_EXTENSIONS.md) |
-| work on CrystalGUI itself | [`AGENTS.md`](AGENTS.md), the map of the code, and [Building](docs/CGUI_BUILD.md) |
+| decide how everything looks and moves | [CSS](https://github.com/CrystalGraphics/CrystalGUI-Docs/blob/main/css/README.md) |
+| draw icons, charts and maps | [SVG](https://github.com/CrystalGraphics/CrystalGUI-Docs/blob/main/svg/README.md) |
+| share an app across a server | [Building UIs](dev-docs/CGUI_BUILDING_UIS.md) |
+| find the right element | [Widgets](dev-docs/CGUI_WIDGETS.md) |
+| add my own panel or language to the IDE | [Workbench extensions](dev-docs/CGUI_WORKBENCH_EXTENSIONS.md) |
+| work on CrystalGUI itself | [`AGENTS.md`](AGENTS.md), the map of the code, and [Building](dev-docs/CGUI_BUILD.md) |
 
 ## License
 

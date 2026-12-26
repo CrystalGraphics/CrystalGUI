@@ -4,7 +4,7 @@
 # The map is of the finished panel, so it uses the last lesson's stylesheet.
 
 page = "docs/css/introduction/02-put-the-quest-panel-on-the-screen.md"
-images = "images/css/introduction/02-put-the-quest-panel-on-the-screen"
+images = "docs/images/css/introduction/02-put-the-quest-panel-on-the-screen"
 examples = ["css/introduction/09-finish-the-quest-panel"]
 scene = "default"
 
@@ -16,12 +16,12 @@ crop = "window"
 around = 28
 
 [lesson]
-mod = "examples/css/introduction/02-put-the-quest-panel-on-the-screen"
+mod = "docs/examples/css/introduction/02-put-the-quest-panel-on-the-screen"
 sheet = "src/main/resources/assets/wolfquest/ui/styles/quest.css"
 
 [[picture]]
 name = "panel-map"
-css_file = "examples/css/introduction/09-finish-the-quest-panel/src/main/resources/assets/wolfquest/ui/styles/quest.css"
+css_file = "docs/examples/css/introduction/09-finish-the-quest-panel/src/main/resources/assets/wolfquest/ui/styles/quest.css"
 crop = ".panel"
 around = 18
 numbered = true

@@ -202,7 +202,7 @@ Make `pages/<page>/pictures.toml`. Each `[[picture]]` becomes `<name>.webp` in t
 
 ```toml
 page = "docs/css/styling/frosted-glass.md"
-images = "images/css/styling/frosted-glass"   # beside examples/, in the same folders as the page
+images = "docs/images/css/styling/frosted-glass"   # beside examples/, in the same folders as the page
 examples = []                   # the mods it shows, by their path under examples/, such as "css/core/starter"
 
 [[picture]]
@@ -402,9 +402,9 @@ files on the page. Instead, `mod` and `after` say where those two mods are:
 
 ```toml
 [lesson]
-mod = "examples/css/introduction/04-choose-colours-and-sizes"
-after = "examples/css/introduction/03-write-your-first-rules"    # the first lesson doesn't have this
-answers = "examples/css/introduction/try-it-yourself/04-choose-colours-and-sizes"    # if its answer has CSS
+mod = "docs/examples/css/introduction/04-choose-colours-and-sizes"
+after = "docs/examples/css/introduction/03-write-your-first-rules"    # the first lesson doesn't have this
+answers = "docs/examples/css/introduction/try-it-yourself/04-choose-colours-and-sizes"    # if its answer has CSS
 sheet = "src/main/resources/assets/wolfquest/ui/styles/quest.css"
 ```
 
@@ -423,9 +423,9 @@ change, so the whole drawing after each step is a file beside the shot list, suc
 
 ```toml
 [lesson]
-mod = "examples/svg/introduction/03-simple-shapes"
-after = "examples/svg/introduction/02-your-first-circle"
-answers = "examples/svg/introduction/try-it-yourself/03-simple-shapes"
+mod = "docs/examples/svg/introduction/03-simple-shapes"
+after = "docs/examples/svg/introduction/02-your-first-circle"
+answers = "docs/examples/svg/introduction/try-it-yourself/03-simple-shapes"
 sheet = "src/main/resources/assets/wolfquest/ui/styles/drawing.css"         # the stylesheet that shows the drawing
 drawing = "src/main/resources/assets/wolfquest/textures/gui/potion.svg"
 steps = "tools/studio/pages/svg/introduction/03-simple-shapes"          # the folder with step-1.svg, step-2.svg...
@@ -442,7 +442,7 @@ With a `[guide]` section, the CSS comes from the page's whole example and its va
 [guide]
 whole = "The whole example"         # the heading its files are under
 sheet = "src/main/resources/assets/tips/ui/styles/tips.css"
-example = "css/styling/frosted-glass/tips"      # examples/css/styling/frosted-glass/tips has exactly those files
+example = "css/styling/frosted-glass/tips"      # docs/examples/css/styling/frosted-glass/tips has exactly those files
 variations = ["css/styling/frosted-glass/tipvariations"]      # the mods with the page's other Java
 ```
 

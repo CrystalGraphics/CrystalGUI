@@ -2,7 +2,7 @@
 #   python tools/studio/studio.py take css/reference/player-interaction
 
 page = "docs/css/reference/player-interaction.md"
-images = "images/css/reference/player-interaction"
+images = "docs/images/css/reference/player-interaction"
 examples = []
 
 [defaults]
@@ -19,7 +19,6 @@ columns = 2
 scale = 3
 window = [20, 20, 640, 400]
 cursor = true
-lossy = 85
 clip = { seconds = 3.6, fps = 30, start = [["point", ".scene", 250, 205]], later = [[0.5, ["glide", ".hit", 0.6]], [2.5, ["glide", ".scene", 0.6]]] }
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }

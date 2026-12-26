@@ -2,16 +2,15 @@
 #   python tools/studio/studio.py take css/animations/guides/07-text
 
 page = "docs/css/animations/guides/07-text.md"
-images = "images/css/animations/guides/07-text"
+images = "docs/images/css/animations/guides/07-text"
 examples = ["css/animations/guides/07-text-finished"]
 
 [defaults]
 app = "mymod:lamp"
 sheet = "mymod:lamp"
-css_file = "examples/css/animations/guides/07-text-finished/src/main/resources/assets/mymod/ui/styles/lamp.css"
+css_file = "docs/examples/css/animations/guides/07-text-finished/src/main/resources/assets/mymod/ui/styles/lamp.css"
 window = [20, 20, 740, 500]
 crop = "window"
-lossy = 88
 
 [[picture]]
 name = "opening"

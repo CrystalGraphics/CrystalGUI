@@ -2,16 +2,15 @@
 #   python tools/studio/studio.py take css/animations/guides/04-menus-and-tabs
 
 page = "docs/css/animations/guides/04-menus-and-tabs.md"
-images = "images/css/animations/guides/04-menus-and-tabs"
+images = "docs/images/css/animations/guides/04-menus-and-tabs"
 examples = ["css/animations/guides/04-menus-and-tabs-finished"]
 
 [defaults]
 app = "mymod:files"
 sheet = "mymod:files"
-css_file = "examples/css/animations/guides/04-menus-and-tabs-finished/src/main/resources/assets/mymod/ui/styles/files.css"
+css_file = "docs/examples/css/animations/guides/04-menus-and-tabs-finished/src/main/resources/assets/mymod/ui/styles/files.css"
 window = [20, 20, 700, 470]
 crop = "window"
-lossy = 88
 
 [[picture]]
 name = "opening"

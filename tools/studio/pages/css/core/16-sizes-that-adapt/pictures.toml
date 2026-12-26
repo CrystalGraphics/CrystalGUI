@@ -2,7 +2,7 @@
 #   python tools/studio/studio.py take css/core/16-sizes-that-adapt
 
 page = "docs/css/core/16-sizes-that-adapt.md"
-images = "images/css/core/16-sizes-that-adapt"
+images = "docs/images/css/core/16-sizes-that-adapt"
 examples = ["css/core/16-sizes-that-adapt"]
 scene = "default"
 
@@ -15,7 +15,7 @@ crop = ".night"
 around = 0
 
 [lesson]
-starter = "examples/css/core/16-sizes-that-adapt"
+starter = "docs/examples/css/core/16-sizes-that-adapt"
 sheet = "src/main/resources/assets/wolfquest/ui/styles/title.css"
 
 
@@ -78,17 +78,15 @@ step = 8
 window = [30, 30, 700, 500]
 crop = [10, 10, 1060, 540]
 clip = { seconds = 4.4, fps = 25, start = [["point", "desktop resizer:state(right)"]], later = [[0.2, ["press", "desktop resizer:state(right)"]], [0.3, ["glide", "desktop :root", 400, 270, 1.0]], [1.5, ["glide", "desktop :root", 1040, 270, 1.4]], [3.2, ["glide", "desktop :root", 730, 270, 0.8]], [4.2, ["release"]]] }
-lossy = 85
 
 # The mod as it starts, dragged the same way
 
 [[picture]]
 name = "start"
-css_file = "examples/css/core/16-sizes-that-adapt/src/main/resources/assets/wolfquest/ui/styles/title.css"
+css_file = "docs/examples/css/core/16-sizes-that-adapt/src/main/resources/assets/wolfquest/ui/styles/title.css"
 window = [30, 30, 700, 500]
 crop = [10, 10, 1060, 540]
 clip = { seconds = 4.4, fps = 25, start = [["point", "desktop resizer:state(right)"]], later = [[0.2, ["press", "desktop resizer:state(right)"]], [0.3, ["glide", "desktop :root", 400, 270, 1.0]], [1.5, ["glide", "desktop :root", 1040, 270, 1.4]], [3.2, ["glide", "desktop :root", 730, 270, 0.8]], [4.2, ["release"]]] }
-lossy = 85
 
 # Step 1: the title follows the window
 
@@ -98,7 +96,6 @@ step = 1
 window = [30, 30, 700, 500]
 crop = [10, 10, 1060, 540]
 clip = { seconds = 4.4, fps = 25, start = [["point", "desktop resizer:state(right)"]], later = [[0.2, ["press", "desktop resizer:state(right)"]], [0.3, ["glide", "desktop :root", 400, 270, 1.0]], [1.5, ["glide", "desktop :root", 1040, 270, 1.4]], [3.2, ["glide", "desktop :root", 730, 270, 0.8]], [4.2, ["release"]]] }
-lossy = 85
 
 # Step 2: the moon
 
@@ -123,7 +120,6 @@ step = 5
 window = [30, 30, 700, 500]
 crop = [10, 10, 1060, 540]
 clip = { seconds = 4.4, fps = 25, start = [["point", "desktop resizer:state(right)"]], later = [[0.2, ["press", "desktop resizer:state(right)"]], [0.3, ["glide", "desktop :root", 400, 270, 1.0]], [1.5, ["glide", "desktop :root", 1040, 270, 1.4]], [3.2, ["glide", "desktop :root", 730, 270, 0.8]], [4.2, ["release"]]] }
-lossy = 85
 
 # Step 6: the edge under the letters, in a big window and a small one
 

@@ -5,7 +5,7 @@
 # result. In the clip, the label is the CSS for while players point at the card. The rest only arranges the picture.
 
 page = "docs/css/reference/borders/box-shadow.md"
-images = "images/css/reference/borders/box-shadow"
+images = "docs/images/css/reference/borders/box-shadow"
 examples = []
 
 # A brown card, on a grey-blue background that shows both dark and light shadows

@@ -5,7 +5,7 @@
 # is a true condition and a square a false one. Each card of the montage swaps in its own condition.
 
 page = "docs/css/reference/at-rules/supports.md"
-images = "images/css/reference/at-rules/supports"
+images = "docs/images/css/reference/at-rules/supports"
 examples = []
 
 [defaults]

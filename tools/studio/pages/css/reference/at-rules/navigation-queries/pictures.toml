@@ -5,13 +5,13 @@
 # that end to the page's own CSS for its section.
 
 page = "docs/css/reference/at-rules/navigation-queries.md"
-images = "images/css/reference/at-rules/navigation-queries"
+images = "docs/images/css/reference/at-rules/navigation-queries"
 examples = ["css/reference/at-rules/navigation-queries"]
 
 [defaults]
 app = "wolfquest:quest"
 sheet = "wolfquest:quest"
-css_file = "examples/css/reference/at-rules/navigation-queries/src/main/resources/assets/wolfquest/ui/styles/quest.css"
+css_file = "docs/examples/css/reference/at-rules/navigation-queries/src/main/resources/assets/wolfquest/ui/styles/quest.css"
 window = [40, 40, 800, 530]
 crop = "window"
 

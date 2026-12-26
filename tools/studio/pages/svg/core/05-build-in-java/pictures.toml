@@ -4,7 +4,7 @@
 # The chart after each step, drawn from the same numbers that the Java works out. The game runs the finished mod.
 
 page = "docs/svg/core/05-build-in-java.md"
-images = "images/svg/core/05-build-in-java"
+images = "docs/images/svg/core/05-build-in-java"
 examples = ["svg/core/05-build-in-java-finished"]
 
 [defaults]
@@ -16,7 +16,7 @@ cursor = false
 scale = 2
 
 [lesson]
-starter = "examples/svg/core/05-build-in-java"
+starter = "docs/examples/svg/core/05-build-in-java"
 sheet = "src/main/resources/assets/wolfquest/ui/styles/practice.css"
 
 [[picture]]

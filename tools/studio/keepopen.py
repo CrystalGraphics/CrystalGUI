@@ -16,7 +16,7 @@ from pathlib import Path
 # (caches, output). Pages, scenes and pictures aren't: each job brings its own
 CODE = ["core/src/main", "harness-scenes/src", "harness-scenes/build.gradle.kts", "gl-debug-harness/src",
         "gl-debug-harness/build.gradle.kts", "taffy/src", "language/src/main",
-        "CrystalGraphics/core/src/main", "CrystalGraphics/platform/src/main", "CrystalGraphics/runtime/lwjgl", "examples"]
+        "CrystalGraphics/core/src/main", "CrystalGraphics/platform/src/main", "CrystalGraphics/runtime/lwjgl", "docs/examples"]
 SKIP = {"build", ".gradle", ".git", "node_modules", "out", ".idea", "run", "runs", "harness-output", "__pycache__"}
 
 

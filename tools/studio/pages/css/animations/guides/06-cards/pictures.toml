@@ -2,16 +2,15 @@
 #   python tools/studio/studio.py take css/animations/guides/06-cards
 
 page = "docs/css/animations/guides/06-cards.md"
-images = "images/css/animations/guides/06-cards"
+images = "docs/images/css/animations/guides/06-cards"
 examples = ["css/animations/guides/06-cards-finished"]
 
 [defaults]
 app = "mymod:birds"
 sheet = "mymod:birds"
-css_file = "examples/css/animations/guides/06-cards-finished/src/main/resources/assets/mymod/ui/styles/birds.css"
+css_file = "docs/examples/css/animations/guides/06-cards-finished/src/main/resources/assets/mymod/ui/styles/birds.css"
 window = [20, 20, 720, 560]
 crop = "window"
-lossy = 88
 
 [[picture]]
 name = "opening"

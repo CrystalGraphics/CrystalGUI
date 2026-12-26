@@ -4,7 +4,7 @@
 # The game runs the finished chest, and one mod with the chest after each step.
 
 page = "docs/css/animations/core/11-make-animations.md"
-images = "images/css/animations/core/11-make-animations"
+images = "docs/images/css/animations/core/11-make-animations"
 examples = ["css/animations/core/11-make-animations-finished", "css/animations/core/steps/cheststeps"]
 
 [defaults]
@@ -12,10 +12,9 @@ app = "mymod:chest"
 sheet = "mymod:chest"
 window = [320, 40, 560, 480]
 crop = "window"
-lossy = 88
 
 [lesson]
-starter = "examples/css/animations/core/11-make-animations"
+starter = "docs/examples/css/animations/core/11-make-animations"
 sheet = "src/main/resources/assets/mymod/ui/styles/chest.css"
 
 [[picture]]
@@ -151,7 +150,7 @@ crop = ".page"
 name = "door"
 app = "mymod:door"
 sheet = "mymod:door"
-css_file = "examples/css/animations/core/11-make-animations-finished/src/main/resources/assets/mymod/ui/styles/door.css"
+css_file = "docs/examples/css/animations/core/11-make-animations-finished/src/main/resources/assets/mymod/ui/styles/door.css"
 window = [380, 160, 420, 260]
 crop = ".page"
 clip = { seconds = 2.4, fps = 30, start = [["point", "button @ Knock"]], later = [[0.4, ["click", "button @ Knock"]], [1.4, ["click", "button @ Knock"]]] }

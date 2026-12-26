@@ -2,7 +2,7 @@
 #   python tools/studio/studio.py take css/reference/values/registered-variables
 
 page = "docs/css/reference/values/registered-variables.md"
-images = "images/css/reference/values/registered-variables"
+images = "docs/images/css/reference/values/registered-variables"
 
 [defaults]
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ class = "inner" }] }] }] }

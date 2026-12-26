@@ -4,7 +4,7 @@
 # The bar after each step, on a stage with the page's classes. The finished one is the mod's own window.
 
 page = "docs/svg/core/12-gradients-and-patterns.md"
-images = "images/svg/core/12-gradients-and-patterns"
+images = "docs/images/svg/core/12-gradients-and-patterns"
 examples = ["svg/core/12-gradients-and-patterns-finished"]
 
 [defaults]
@@ -16,7 +16,7 @@ cursor = false
 scale = 2
 
 [lesson]
-starter = "examples/svg/core/12-gradients-and-patterns"
+starter = "docs/examples/svg/core/12-gradients-and-patterns"
 sheet = "src/main/resources/assets/wolfquest/ui/styles/level.css"
 
 [[picture]]
@@ -24,7 +24,6 @@ name = "finished"
 step = 6
 cursor = true
 scale = 1.6
-lossy = 88
 clip = { seconds = 7.0, fps = 30, start = [["point", "window", 60, 300]], later = [[0.9, ["glide", "button @ Ocean", 0.6]], [1.7, ["click", "button @ Ocean"]], [2.9, ["glide", "button @ Meadow", 0.5]], [3.6, ["click", "button @ Meadow"]], [4.8, ["glide", "button @ Ember", 0.6]], [5.6, ["click", "button @ Ember"]], [6.1, ["glide", "window", 60, 300, 0.6]]] }
 
 [[picture]]
@@ -259,7 +258,6 @@ stage = { children = [{ svg = '<svg class="sl" viewBox="0 0 560 220"><g transfor
 crop = ".sl"
 window = [20, 20, 600, 280]
 scale = 1.6
-lossy = 88
 clip = { seconds = 2.0, fps = 30, start = [], later = [] }
 
 [[picture]]

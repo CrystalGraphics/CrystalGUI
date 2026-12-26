@@ -4,7 +4,7 @@
 # The window after each step, on a stage with the page's classes. The finished one is the mod's own window.
 
 page = "docs/svg/core/16-noise-and-light.md"
-images = "images/svg/core/16-noise-and-light"
+images = "docs/images/svg/core/16-noise-and-light"
 examples = ["svg/core/16-noise-and-light-finished"]
 
 [defaults]
@@ -16,7 +16,7 @@ cursor = false
 scale = 2
 
 [lesson]
-starter = "examples/svg/core/16-noise-and-light"
+starter = "docs/examples/svg/core/16-noise-and-light"
 sheet = "src/main/resources/assets/wolfquest/ui/styles/notes.css"
 
 [[picture]]

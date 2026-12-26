@@ -2,7 +2,7 @@
 #   python tools/studio/studio.py take css/core/18-animations
 
 page = "docs/css/core/18-animations.md"
-images = "images/css/core/18-animations"
+images = "docs/images/css/core/18-animations"
 # The game runs the finished mod: the lesson's mod with Make it answer a press's Java. Readers start from css/core/18-animations
 examples = ["css/core/18-animations-finished"]
 scene = "default"
@@ -16,7 +16,7 @@ crop = ".stage"
 around = 0
 
 [lesson]
-starter = "examples/css/core/18-animations"
+starter = "docs/examples/css/core/18-animations"
 sheet = "src/main/resources/assets/wolfquest/ui/styles/card.css"
 
 # At the top: the card as it starts, then finished
@@ -30,7 +30,6 @@ cursor = false
 name = "finished"
 step = 10
 cursor = false
-lossy = 85
 clip = { seconds = 8, fps = 30, start = [] }
 
 # Building the edge: the wheel behind the card, turning, then cut down to a line
@@ -48,7 +47,6 @@ step = 2
 cursor = false
 scale = 1
 window = [30, 20, 880, 880]
-lossy = 85
 clip = { seconds = 4, fps = 30, start = [] }
 
 [[picture]]
@@ -70,14 +68,12 @@ panel = [
 name = "step-3"
 step = 3
 cursor = false
-lossy = 85
 clip = { seconds = 4, fps = 30, start = [] }
 
 [[picture]]
 name = "step-4"
 step = 4
 cursor = false
-lossy = 85
 clip = { seconds = 4, fps = 30, start = [] }
 
 [[picture]]
@@ -112,7 +108,6 @@ cursor = false
 crop = ".live"
 around = 14
 scale = 4
-lossy = 85
 clip = { seconds = 1.6, fps = 30, start = [] }
 
 [[picture]]
@@ -135,7 +130,6 @@ step = 9
 cursor = false
 crop = ".face"
 rules = ".photo { animation: none; }"
-lossy = 85
 clip = { seconds = 4, fps = 30, start = [] }
 
 [[picture]]
@@ -143,7 +137,6 @@ name = "step-10"
 step = 10
 cursor = false
 opening = true
-lossy = 85
 clip = { seconds = 2.4, fps = 30, start = [] }
 
 # Make it answer a press: the pointer comes onto Join from below the card, then presses it
@@ -151,7 +144,6 @@ clip = { seconds = 2.4, fps = 30, start = [] }
 [[picture]]
 name = "step-11"
 step = 11
-lossy = 85
 moving = true
 clip = { seconds = 2.4, fps = 30, start = [["point", ".stage", 690, 395]], later = [
     [0.3, ["glide", ".join", 0.5]],
@@ -161,7 +153,6 @@ clip = { seconds = 2.4, fps = 30, start = [["point", ".stage", 690, 395]], later
 [[picture]]
 name = "step-12"
 step = 12
-lossy = 85
 moving = true
 clip = { seconds = 4.0, fps = 30, start = [["point", ".stage", 690, 395]], later = [
     [0.3, ["glide", ".join", 0.5]],
@@ -172,7 +163,6 @@ clip = { seconds = 4.0, fps = 30, start = [["point", ".stage", 690, 395]], later
 [[picture]]
 name = "step-13"
 step = 13
-lossy = 85
 moving = true
 clip = { seconds = 3.0, fps = 30, start = [["point", ".stage", 690, 395]], later = [
     [0.3, ["glide", ".join", 0.5]],
@@ -186,11 +176,10 @@ clip = { seconds = 3.0, fps = 30, start = [["point", ".stage", 690, 395]], later
 [[picture]]
 name = "notifications"
 app = ""
-css_file = "examples/css/core/18-animations/src/main/resources/assets/wolfquest/ui/styles/examples.css"
+css_file = "docs/examples/css/core/18-animations/src/main/resources/assets/wolfquest/ui/styles/examples.css"
 window = [20, 10, 690, 600]
 crop = ".notifications-scene"
 cursor = false
-lossy = 88
 stage = { class = "shot", children = [{ class = "scene notifications-scene", children = [{ class = "notes", children = [{ class = "note saved", children = [{ class = "world", children = [{ class = "tick" }] }, { class = "words", children = [{ kind = "text", class = "what", text = "Riverside saved" }, { kind = "text", class = "more", text = "214 days, 38 MB" }] }, { class = "time" }] }, { class = "note friend", children = [{ class = "face", children = [{ kind = "text", text = "M" }] }, { class = "words", children = [{ kind = "text", class = "what", text = "Mia joined your world" }, { kind = "text", class = "more", text = "Waiting at the front gate" }] }, { class = "time" }] }, { class = "note failed", children = [{ class = "cross" }, { class = "words", children = [{ kind = "text", class = "what", text = "Couldn't upload Riverside" }, { kind = "text", class = "more", text = "It's 12 MB too big" }] }, { class = "fix", children = [{ kind = "text", text = "Make room" }] }] }] }] }] }
 rules = '''
 .shot { width: 100%; height: 100%; align-items: center; justify-content: center; background: #101114; }
@@ -201,11 +190,10 @@ clip = { seconds = 7, fps = 30, start = [] }
 [[picture]]
 name = "level"
 app = ""
-css_file = "examples/css/core/18-animations/src/main/resources/assets/wolfquest/ui/styles/examples.css"
+css_file = "docs/examples/css/core/18-animations/src/main/resources/assets/wolfquest/ui/styles/examples.css"
 window = [20, 10, 690, 600]
 crop = ".level-scene"
 cursor = false
-lossy = 88
 stage = { class = "shot", children = [{ class = "scene level-scene", children = [{ class = "level", children = [{ class = "top", children = [{ class = "num", children = [{ kind = "text", class = "digits old", text = "12" }, { kind = "text", class = "digits new", text = "13" }] }, { class = "lines", children = [{ class = "line", children = [{ kind = "text", class = "big old", text = "Builder" }, { kind = "text", class = "big new", text = "Level 13" }] }, { class = "line", children = [{ kind = "text", class = "little old", text = "360 XP to go" }, { kind = "text", class = "little new", text = "You can now build above the clouds" }] }] }, { class = "gain", children = [{ kind = "text", text = "+360 XP" }] }] }, { class = "bar", children = [{ class = "earned" }, { class = "fill", children = [{ class = "wave" }] }] }] }] }] }
 rules = '''
 .shot { width: 100%; height: 100%; align-items: center; justify-content: center; background: #101114; }
@@ -216,11 +204,10 @@ clip = { seconds = 6, fps = 30, start = [] }
 [[picture]]
 name = "menu"
 app = ""
-css_file = "examples/css/core/18-animations/src/main/resources/assets/wolfquest/ui/styles/examples.css"
+css_file = "docs/examples/css/core/18-animations/src/main/resources/assets/wolfquest/ui/styles/examples.css"
 window = [20, 10, 690, 600]
 crop = ".menu-scene"
 cursor = false
-lossy = 88
 stage = { class = "shot", children = [{ class = "scene menu-scene", children = [{ class = "choices", children = [{ class = "choice", children = [{ kind = "text", class = "word", text = "Continue" }, { kind = "text", class = "note-text", text = "Riverside, day 214" }] }, { class = "choice", children = [{ kind = "text", class = "word", text = "New world" }] }, { class = "choice", children = [{ kind = "text", class = "word", text = "Friends" }, { kind = "text", class = "note-text", text = "3 online" }] }, { class = "choice", children = [{ kind = "text", class = "word", text = "Settings" }] }, { class = "choice", children = [{ kind = "text", class = "word", text = "Quit" }] }] }] }] }
 rules = '''
 .shot { width: 100%; height: 100%; align-items: center; justify-content: center; background: #101114; }
@@ -232,12 +219,11 @@ clip = { seconds = 5, fps = 30, start = [] }
 [[picture]]
 name = "jeb"
 app = ""
-css_file = "examples/css/core/18-animations/src/main/resources/assets/wolfquest/ui/styles/examples.css"
+css_file = "docs/examples/css/core/18-animations/src/main/resources/assets/wolfquest/ui/styles/examples.css"
 window = [20, 10, 690, 600]
 crop = ".jeb-scene"
 cursor = false
 moving = true
-lossy = 88
 stage = { class = "shot", children = [{ class = "scene jeb-scene", children = [{ class = "pen", children = [{ class = "pen-glow", children = [{ class = "wool" }] }, { class = "pen-edge", children = [{ class = "wool" }] }, { class = "field", children = [{ class = "garden" }, { class = "dusk" }, { class = "shade" }, { kind = "entityview", class = "sheep", state = { entity = "sheep{CustomName:'{\"text\":\"jeb_\"}'}", pose = "body 62 head 30 4" } }, { kind = "text", class = "name-tag", text = "jeb_" }, { kind = "text", class = "fact", text = "One sheep, sixteen colours of wool" }, { class = "shear", children = [{ kind = "itemview", class = "tool", state = { items = 'minecraft:shears' } }, { kind = "text", text = "Shear" }] }] }] }] }] }
 rules = '''
 .shot { width: 100%; height: 100%; align-items: center; justify-content: center; background: #101114; }
@@ -248,12 +234,11 @@ clip = { seconds = 20, fps = 30, start = [] }
 [[picture]]
 name = "toasts"
 app = ""
-css_file = "examples/css/core/18-animations/src/main/resources/assets/wolfquest/ui/styles/examples.css"
+css_file = "docs/examples/css/core/18-animations/src/main/resources/assets/wolfquest/ui/styles/examples.css"
 window = [20, 10, 690, 600]
 crop = ".toasts-scene"
 cursor = false
 moving = true
-lossy = 88
 stage = { class = "shot", children = [{ class = "scene toasts-scene", children = [{ class = "toasts", children = [{ class = "toast home", children = [{ kind = "itemview", class = "icon", state = { items = 'minecraft:red_bed' } }, { class = "says", children = [{ kind = "text", class = "title", text = "Home set" }, { kind = "text", class = "detail", text = "You will wake up at Riverside" }] }, { class = "left" }] }, { class = "toast pal", children = [{ kind = "itemview", class = "icon", state = { items = 'minecraft:bone' } }, { class = "says", children = [{ kind = "text", class = "title", text = "Fang joined your party" }, { kind = "text", class = "detail", text = "4 of 5 wolves" }] }, { class = "left" }] }, { class = "toast short", children = [{ kind = "itemview", class = "icon", state = { items = 'minecraft:emerald' } }, { class = "says", children = [{ kind = "text", class = "title", text = "You need 38 more emeralds" }, { kind = "text", class = "detail", text = "A saddle costs 50" }] }, { class = "left" }] }] }] }] }
 rules = '''
 .shot { width: 100%; height: 100%; align-items: center; justify-content: center; background: #101114; }
@@ -264,12 +249,11 @@ clip = { seconds = 6, fps = 30, start = [] }
 [[picture]]
 name = "xp"
 app = ""
-css_file = "examples/css/core/18-animations/src/main/resources/assets/wolfquest/ui/styles/examples.css"
+css_file = "docs/examples/css/core/18-animations/src/main/resources/assets/wolfquest/ui/styles/examples.css"
 window = [20, 10, 690, 600]
 crop = ".xp-scene"
 cursor = false
 moving = true
-lossy = 88
 stage = { class = "shot", children = [{ class = "scene xp-scene", children = [{ class = "hud", children = [{ class = "count", children = [{ kind = "text", class = "lv was", text = "29" }, { kind = "text", class = "lv now", text = "30" }] }, { class = "track", children = [{ class = "green", children = [{ class = "shine-through" }] }, { class = "notch" }, { class = "notch" }, { class = "notch" }, { class = "notch" }, { class = "notch" }, { class = "notch" }, { class = "notch" }, { class = "notch" }, { class = "notch" }, { class = "notes-flash" }] }, { class = "said", children = [{ kind = "itemview", class = "book", state = { items = 'minecraft:enchanted_book' } }, { kind = "text", text = "Level 30. The best enchantments are open." }] }] }] }] }
 rules = '''
 .shot { width: 100%; height: 100%; align-items: center; justify-content: center; background: #101114; }
@@ -280,12 +264,11 @@ clip = { seconds = 6, fps = 30, start = [] }
 [[picture]]
 name = "shortcuts"
 app = ""
-css_file = "examples/css/core/18-animations/src/main/resources/assets/wolfquest/ui/styles/examples.css"
+css_file = "docs/examples/css/core/18-animations/src/main/resources/assets/wolfquest/ui/styles/examples.css"
 window = [20, 10, 690, 600]
 crop = ".shortcuts-scene"
 cursor = false
 moving = true
-lossy = 88
 stage = { class = "shot", children = [{ class = "scene shortcuts-scene", children = [{ class = "rows", children = [{ kind = "text", class = "place", text = "Riverside" }, { class = "row", children = [{ kind = "itemview", class = "thing", state = { items = 'minecraft:filled_map' } }, { kind = "text", class = "called", text = "Map" }, { class = "key", children = [{ kind = "text", text = "M" }] }] }, { class = "row", children = [{ kind = "itemview", class = "thing", state = { items = 'minecraft:bundle' } }, { kind = "text", class = "called", text = "Backpack" }, { kind = "text", class = "amount", text = "41 / 54" }, { class = "key", children = [{ kind = "text", text = "E" }] }] }, { class = "row ready", children = [{ kind = "itemview", class = "thing", state = { items = 'minecraft:writable_book' } }, { kind = "text", class = "called", text = "Quests" }, { kind = "text", class = "amount", text = "2 ready" }, { class = "key", children = [{ kind = "text", text = "J" }] }] }, { class = "row", children = [{ kind = "itemview", class = "thing", state = { items = 'minecraft:blaze_powder' } }, { kind = "text", class = "called", text = "Abilities" }, { class = "key", children = [{ kind = "text", text = "K" }] }] }, { class = "row", children = [{ kind = "itemview", class = "thing", state = { items = 'minecraft:comparator' } }, { kind = "text", class = "called", text = "Settings" }, { class = "key", children = [{ kind = "text", text = "O" }] }] }] }] }] }
 rules = '''
 .shot { width: 100%; height: 100%; align-items: center; justify-content: center; background: #101114; }
@@ -301,5 +284,4 @@ name = "fire"
 answer = "a fire edge"
 rules = ".photo { animation: none; }"
 cursor = false
-lossy = 85
 clip = { seconds = 4, fps = 30, start = [] }

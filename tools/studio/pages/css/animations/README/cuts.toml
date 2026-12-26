@@ -1,175 +1,175 @@
 # Each lesson's opening clip, cut to its best few seconds for the home page.
 #   python tools/studio/cut.py css/animations/README
 
-images = "images/css/animations/lessons"
+images = "docs/images/css/animations/lessons"
 width = 640
 
 [[cut]]
-of = "images/css/animations/core/01-transitions/opening.webp"
+of = "docs/images/css/animations/core/01-transitions/opening.avif"
 name = "01-transitions"
 start = 0.2
 seconds = 2.6
 
 [[cut]]
-of = "images/css/animations/core/02-transforms/opening.webp"
+of = "docs/images/css/animations/core/02-transforms/opening.avif"
 name = "02-transforms"
 start = 0.2
 seconds = 2.4
 crop = [0, 0.12, 1, 0.660]
 
 [[cut]]
-of = "images/css/animations/core/03-easing-and-springs/opening.webp"
+of = "docs/images/css/animations/core/03-easing-and-springs/opening.avif"
 name = "03-easing-and-springs"
 start = 0.2
 seconds = 2.4
 
 [[cut]]
-of = "images/css/animations/core/04-appear-and-leave/opening.webp"
+of = "docs/images/css/animations/core/04-appear-and-leave/opening.avif"
 name = "04-appear-and-leave"
 start = 0.3
 seconds = 3
 
 [[cut]]
-of = "images/css/animations/core/05-keyframes/opening.webp"
+of = "docs/images/css/animations/core/05-keyframes/opening.avif"
 name = "05-keyframes"
 start = 0.4
 seconds = 2.4
 crop = [0, 0.0, 1, 0.508]
 
 [[cut]]
-of = "images/css/animations/core/06-timing/opening.webp"
+of = "docs/images/css/animations/core/06-timing/opening.avif"
 name = "06-timing"
 start = 0.2
 seconds = 2.8
 crop = [0, 0.0, 1, 0.519]
 
 [[cut]]
-of = "images/css/animations/core/07-numbers-and-gradients/opening.webp"
+of = "docs/images/css/animations/core/07-numbers-and-gradients/opening.avif"
 name = "07-numbers-and-gradients"
 start = 0.2
 seconds = 2.6
 crop = [0, 0.1, 1, 0.533]
 
 [[cut]]
-of = "images/css/animations/core/08-scroll-animations/opening.webp"
+of = "docs/images/css/animations/core/08-scroll-animations/opening.avif"
 name = "08-scroll-animations"
 start = 0.2
 seconds = 2.6
 crop = [0, 0.05, 1, 0.634]
 
 [[cut]]
-of = "images/css/animations/core/09-view-transitions/opening.webp"
+of = "docs/images/css/animations/core/09-view-transitions/opening.avif"
 name = "09-view-transitions"
 start = 0.3
 seconds = 3.2
 crop = [0, 0.0, 1, 0.711]
 
 [[cut]]
-of = "images/css/animations/core/10-control-animations/opening.webp"
+of = "docs/images/css/animations/core/10-control-animations/opening.avif"
 name = "10-control-animations"
 start = 0.2
 seconds = 2.6
 crop = [0, 0.05, 1, 0.746]
 
 [[cut]]
-of = "images/css/animations/core/11-make-animations/opening.webp"
+of = "docs/images/css/animations/core/11-make-animations/opening.avif"
 name = "11-make-animations"
 start = 0.2
 seconds = 2.2
 crop = [0, 0.1, 1, 0.840]
 
 [[cut]]
-of = "images/css/animations/core/12-groups-and-sequences/opening.webp"
+of = "docs/images/css/animations/core/12-groups-and-sequences/opening.avif"
 name = "12-groups-and-sequences"
 start = 0.2
 seconds = 2.4
 
 [[cut]]
-of = "images/css/animations/core/13-follow-a-drag/opening.webp"
+of = "docs/images/css/animations/core/13-follow-a-drag/opening.avif"
 name = "13-follow-a-drag"
 start = 0.3
 seconds = 2.7
 crop = [0, 0.28, 1, 0.533]
 
 [[cut]]
-of = "images/css/animations/core/14-animated-values/opening.webp"
+of = "docs/images/css/animations/core/14-animated-values/opening.avif"
 name = "14-animated-values"
 start = 0.3
 seconds = 2.6
 crop = [0, 0.1, 1, 0.900]
 
 [[cut]]
-of = "images/css/animations/core/15-mistakes/opening.webp"
+of = "docs/images/css/animations/core/15-mistakes/opening.avif"
 name = "15-mistakes"
 start = 0.4
 seconds = 3.2
 
 # The ten guides
 [[cut]]
-of = "images/css/animations/guides/01-buttons/opening.webp"
+of = "docs/images/css/animations/guides/01-buttons/opening.avif"
 name = "guide-01-buttons"
 start = 0.5
 seconds = 2.6
 crop = [0.02, 0.07, 0.96875, 0.93]
 
 [[cut]]
-of = "images/css/animations/guides/02-loading/opening.webp"
+of = "docs/images/css/animations/guides/02-loading/opening.avif"
 name = "guide-02-loading"
 start = 6.3
 seconds = 4.2
 crop = [0, 0.42, 1, 0.55]
 
 [[cut]]
-of = "images/css/animations/guides/03-messages/opening.webp"
+of = "docs/images/css/animations/guides/03-messages/opening.avif"
 name = "guide-03-messages"
 start = 5.2
 seconds = 2.35
 crop = [0, 0.2, 1, 0.75]
 
 [[cut]]
-of = "images/css/animations/guides/04-menus-and-tabs/opening.webp"
+of = "docs/images/css/animations/guides/04-menus-and-tabs/opening.avif"
 name = "guide-04-menus-and-tabs"
 start = 0.9
 seconds = 2.6
 crop = [0, 0.07, 1, 0.93]
 
 [[cut]]
-of = "images/css/animations/guides/05-lists/opening.webp"
+of = "docs/images/css/animations/guides/05-lists/opening.avif"
 name = "guide-05-lists"
 start = 6.5
 seconds = 2.4
 crop = [0, 0.2, 1, 0.458]
 
 [[cut]]
-of = "images/css/animations/guides/06-cards/opening.webp"
+of = "docs/images/css/animations/guides/06-cards/opening.avif"
 name = "guide-06-cards"
 start = 3.4
 seconds = 3.0
 crop = [0, 0.1, 1, 0.8]
 
 [[cut]]
-of = "images/css/animations/guides/07-text/opening.webp"
+of = "docs/images/css/animations/guides/07-text/opening.avif"
 name = "guide-07-text"
 start = 3.9
 seconds = 2.8
 crop = [0, 0.07, 1, 0.925]
 
 [[cut]]
-of = "images/css/animations/guides/08-backgrounds/opening.webp"
+of = "docs/images/css/animations/guides/08-backgrounds/opening.avif"
 name = "guide-08-backgrounds"
 start = 3.0
 seconds = 3.0
 crop = [0.01, 0.07, 0.98, 0.93]
 
 [[cut]]
-of = "images/css/animations/guides/09-game-hud/film.webp"
+of = "docs/images/css/animations/guides/09-game-hud/film.avif"
 name = "guide-09-game-hud"
 start = 16.6
 seconds = 2.8
 crop = [0, 0, 1, 1]
 
 [[cut]]
-of = "images/css/animations/guides/10-gacha-pull/film.webp"
+of = "docs/images/css/animations/guides/10-gacha-pull/film.avif"
 name = "guide-10-gacha-pull"
 start = 17.0
 seconds = 4.0

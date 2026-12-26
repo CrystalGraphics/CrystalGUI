@@ -6,7 +6,7 @@
 # text's colour only through the type `text`, and the card's background only through `.card`, so the page's rules win.
 
 page = "docs/css/reference/at-rules/nesting.md"
-images = "images/css/reference/at-rules/nesting"
+images = "docs/images/css/reference/at-rules/nesting"
 examples = []
 
 [defaults]

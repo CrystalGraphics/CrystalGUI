@@ -4,13 +4,13 @@
 # The board after each step, with the drawing as it is then: step-1.svg and so on are beside this list.
 
 page = "docs/svg/core/02-mistakes.md"
-images = "images/svg/core/02-mistakes"
+images = "docs/images/svg/core/02-mistakes"
 examples = ["svg/core/02-mistakes"]
 
 [defaults]
 app = "wolfquest:drawing"
 sheet = "wolfquest:drawing"
-css_file = "examples/svg/core/starter/src/main/resources/assets/wolfquest/ui/styles/drawing.css"
+css_file = "docs/examples/svg/core/starter/src/main/resources/assets/wolfquest/ui/styles/drawing.css"
 window = [120, 80, 440, 440]
 crop = "window"
 cursor = false

@@ -2,7 +2,7 @@
 #   python tools/studio/studio.py take css/reference/layout/scrolling/scrolling
 
 page = "docs/css/reference/layout/scrolling/scrolling.md"
-images = "images/css/reference/layout/scrolling/scrolling"
+images = "docs/images/css/reference/layout/scrolling/scrolling"
 examples = []
 
 [defaults]

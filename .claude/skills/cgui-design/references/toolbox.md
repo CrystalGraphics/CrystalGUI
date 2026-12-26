@@ -10,7 +10,7 @@ link has the CSS and pictures of it, so open the page before writing any. Paths 
 | You could | With | Good for | Don't |
 |---|---|---|---|
 | show the real thing | `ItemView`, `ItemSlot`, `BlockView`, `EntityView`, `FluidView`: `element-types.md` | nearly always better than an icon of it | squash them, or show ten turning mobs |
-| put a 3D scene in the page | `SceneView`: `docs/CGUI_WIDGETS.md` | a machine, a map, a room to choose | make it a background nobody looks at |
+| put a 3D scene in the page | `SceneView`: `dev-docs/CGUI_WIDGETS.md` | a machine, a map, a room to choose | make it a background nobody looks at |
 | see the game through a panel | `backdrop-filter`: `images/filters.md`, `docs/css/styling/frosted-glass.md` | one surface over the world | stack glass on glass, or forget `fallback()` |
 | make a surface alive | a `material()`, which is a small shader: `images/image-values.md` | the one memorable thing: water, fire, energy | run a heavy one behind text |
 | set letters on fire | `fill-image`, `stroke`, `text-shadow`: `text/effects.md` | a title, a hit, a rare name | use on anything the player has to read twice |

@@ -4,13 +4,13 @@
 # The pointer enters the strip from under the panel, away from any words.
 
 page = "docs/svg/introduction/08-put-it-on-your-page.md"
-images = "images/svg/introduction/08-put-it-on-your-page"
+images = "docs/images/svg/introduction/08-put-it-on-your-page"
 examples = ["svg/introduction/08-put-it-on-your-page"]
 
 [lesson]
-mod = "examples/svg/introduction/08-put-it-on-your-page"
-after = "examples/svg/introduction/07-colours-and-gradients"
-answers = "examples/svg/introduction/try-it-yourself/08-put-it-on-your-page"
+mod = "docs/examples/svg/introduction/08-put-it-on-your-page"
+after = "docs/examples/svg/introduction/07-colours-and-gradients"
+answers = "docs/examples/svg/introduction/try-it-yourself/08-put-it-on-your-page"
 sheet = "src/main/resources/assets/wolfquest/ui/styles/quest.css"
 in = { 3 = [".panel"] }
 

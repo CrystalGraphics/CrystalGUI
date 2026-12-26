@@ -4,7 +4,7 @@
 # The finished mod, with the stylesheet as it is after each step. pt() in the builder turned the map's units into places in the window.
 
 page = "docs/svg/core/07-clicks-and-pointing.md"
-images = "images/svg/core/07-clicks-and-pointing"
+images = "docs/images/svg/core/07-clicks-and-pointing"
 examples = ["svg/core/07-clicks-and-pointing-finished"]
 
 [defaults]
@@ -15,14 +15,13 @@ crop = "window"
 scale = 2
 
 [lesson]
-starter = "examples/svg/core/07-clicks-and-pointing"
+starter = "docs/examples/svg/core/07-clicks-and-pointing"
 sheet = "src/main/resources/assets/wolfquest/ui/styles/travel.css"
 
 [[picture]]
 name = "finished"
 step = 9
 scale = 1.6
-lossy = 88
 clip = { seconds = 8.0, fps = 30, start = [["point", ".map", 600, 32]], later = [[0.3, ["glide", ".map", 165, 123, 0.5]], [1.0, ["glide", ".map", 229, 224, 0.5]], [1.7, ["glide", ".map", 523, 149, 0.7]], [2.6, ["glide", ".map", 320, 107, 0.5]], [3.4, ["click", ".map", 320, 107]], [5.6, ["glide", ".back", 0.6]], [6.4, ["click", ".back"]], [7.0, ["glide", ".map", 600, 32, 0.7]]] }
 
 [[picture]]

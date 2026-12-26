@@ -4,7 +4,7 @@
 # The drawing at each step, on a stage, going round so that it can be watched.
 
 page = "docs/svg/core/20-speed.md"
-images = "images/svg/core/20-speed"
+images = "docs/images/svg/core/20-speed"
 examples = ["svg/core/20-speed-finished"]
 
 [defaults]
@@ -16,7 +16,7 @@ cursor = false
 scale = 2
 
 [lesson]
-starter = "examples/svg/core/20-speed"
+starter = "docs/examples/svg/core/20-speed"
 sheet = "src/main/resources/assets/wolfquest/ui/styles/award.css"
 
 [[picture]]
@@ -85,7 +85,6 @@ crop = ".tw"
 window = [20, 20, 800, 440]
 moving = true
 scale = 1.6
-lossy = 88
 clip = { seconds = 2.6, fps = 30, start = [], later = [] }
 
 [[picture]]
@@ -154,7 +153,6 @@ stage = { class = "page", children = [{ svg = """
 crop = ".award"
 moving = true
 scale = 2
-lossy = 88
 clip = { seconds = 2.6, fps = 30, start = [], later = [] }
 
 [[picture]]
@@ -191,7 +189,6 @@ stage = { class = "page", children = [{ svg = """
 crop = ".award"
 moving = true
 scale = 2
-lossy = 88
 clip = { seconds = 2.6, fps = 30, start = [], later = [] }
 
 [[picture]]
@@ -228,7 +225,6 @@ stage = { class = "page", children = [{ svg = """
 crop = ".award"
 moving = true
 scale = 2
-lossy = 88
 clip = { seconds = 2.6, fps = 30, start = [], later = [] }
 
 [[picture]]
@@ -265,7 +261,6 @@ stage = { class = "page", children = [{ svg = """
 crop = ".award"
 moving = true
 scale = 2
-lossy = 88
 clip = { seconds = 2.6, fps = 30, start = [], later = [] }
 
 [[picture]]
@@ -303,7 +298,6 @@ stage = { class = "page", children = [{ svg = """
 crop = ".award"
 moving = true
 scale = 2
-lossy = 88
 clip = { seconds = 2.6, fps = 30, start = [], later = [] }
 
 [[picture]]
@@ -346,7 +340,6 @@ stage = { class = "page", children = [{ svg = """
 crop = ".award"
 moving = true
 scale = 2
-lossy = 88
 clip = { seconds = 2.6, fps = 30, start = [], later = [] }
 
 [[picture]]
@@ -389,7 +382,6 @@ stage = { class = "page", children = [{ svg = """
 crop = ".award"
 moving = true
 scale = 2
-lossy = 88
 clip = { seconds = 2.6, fps = 30, start = [], later = [] }
 
 [[picture]]
@@ -448,7 +440,6 @@ crop = ".gr"
 window = [20, 20, 900, 320]
 moving = true
 scale = 2
-lossy = 88
 clip = { seconds = 2.6, fps = 30, start = [], later = [] }
 
 [[picture]]
@@ -477,7 +468,6 @@ crop = ".wy"
 window = [20, 20, 900, 310]
 moving = true
 scale = 1.6
-lossy = 88
 clip = { seconds = 4.4, fps = 30, start = [], later = [] }
 
 [[picture]]
@@ -509,5 +499,4 @@ crop = ".uses"
 window = [20, 20, 900, 480]
 moving = true
 scale = 1.6
-lossy = 88
 clip = { seconds = 2.4, fps = 30, start = [], later = [] }

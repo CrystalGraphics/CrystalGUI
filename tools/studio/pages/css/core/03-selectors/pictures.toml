@@ -1,12 +1,12 @@
 # The pictures in docs/css/core/03-selectors.md, in the order the page teaches them.
 #   python tools/studio/studio.py take css/core/03-selectors
 #
-# The page starts from the starter board (examples/css/core/starter). `step = 4` is the starter's stylesheet with the
-# page's steps up to step 4 put in. The game runs examples/css/core/03-selectors, which has the page's finished files.
+# The page starts from the starter board (docs/examples/css/core/starter). `step = 4` is the starter's stylesheet with the
+# page's steps up to step 4 put in. The game runs docs/examples/css/core/03-selectors, which has the page's finished files.
 # The test rule's red lines are a panel's own `on`, so they never become part of a step's stylesheet.
 
 page = "docs/css/core/03-selectors.md"
-images = "images/css/core/03-selectors"
+images = "docs/images/css/core/03-selectors"
 examples = ["css/core/03-selectors"]
 scene = "default"
 
@@ -20,7 +20,7 @@ crop = "window"
 around = 24
 
 [lesson]
-starter = "examples/css/core/starter"
+starter = "docs/examples/css/core/starter"
 sheet = "src/main/resources/assets/wolfquest/ui/styles/quest.css"
 # Each test rule is deleted at the end of its step, and step 3 changes `.new` to `.panel.new`
 remove = { 1 = ["*"], 3 = [".new"], 10 = [".panel .new"] }

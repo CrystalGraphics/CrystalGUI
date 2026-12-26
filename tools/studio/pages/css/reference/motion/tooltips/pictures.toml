@@ -5,7 +5,7 @@
 # it is. Its text is label|shortcut|description.
 
 page = "docs/css/reference/motion/tooltips.md"
-images = "images/css/reference/motion/tooltips"
+images = "docs/images/css/reference/motion/tooltips"
 examples = []
 
 [defaults]

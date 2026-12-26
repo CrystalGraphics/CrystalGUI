@@ -2,14 +2,13 @@
 #   python tools/studio/studio.py take css/animations/README
 
 page = "docs/css/animations/README.md"
-images = "images/css/animations/README"
+images = "docs/images/css/animations/README"
 examples = []
 
 [defaults]
 app = ""
 window = [20, 10, 900, 620]
 cursor = false
-lossy = 88
 
 [[picture]]
 name = "today"

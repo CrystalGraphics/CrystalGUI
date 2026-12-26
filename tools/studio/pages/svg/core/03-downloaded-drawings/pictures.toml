@@ -4,7 +4,7 @@
 # The app after each step. The game runs the finished mod, and each step's drawings are beside this list.
 
 page = "docs/svg/core/03-downloaded-drawings.md"
-images = "images/svg/core/03-downloaded-drawings"
+images = "docs/images/svg/core/03-downloaded-drawings"
 examples = ["svg/core/03-downloaded-drawings-finished"]
 
 [defaults]
@@ -15,7 +15,7 @@ cursor = false
 scale = 2
 
 [lesson]
-starter = "examples/svg/core/03-downloaded-drawings"
+starter = "docs/examples/svg/core/03-downloaded-drawings"
 sheet = "src/main/resources/assets/wolfquest/ui/styles/notes.css"
 remove = { 8 = [".heart"] }
 
@@ -833,6 +833,7 @@ clip = { seconds = 4.2, fps = 30, start = [["point", "window", 8, 146]], later =
 
 [[picture]]
 name = "tiny"
+webp = "it shows single pixels"
 columns = 3
 label_size = 20
 app = ""

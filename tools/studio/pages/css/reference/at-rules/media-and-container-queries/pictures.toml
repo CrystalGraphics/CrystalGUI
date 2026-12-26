@@ -5,7 +5,7 @@
 # fits in every window, so the panels are the same size, and only the rules' answer differs.
 
 page = "docs/css/reference/at-rules/media-and-container-queries.md"
-images = "images/css/reference/at-rules/media-and-container-queries"
+images = "docs/images/css/reference/at-rules/media-and-container-queries"
 examples = []
 
 [defaults]

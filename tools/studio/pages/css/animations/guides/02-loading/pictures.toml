@@ -2,16 +2,15 @@
 #   python tools/studio/studio.py take css/animations/guides/02-loading
 
 page = "docs/css/animations/guides/02-loading.md"
-images = "images/css/animations/guides/02-loading"
+images = "docs/images/css/animations/guides/02-loading"
 examples = ["css/animations/guides/02-loading-finished"]
 
 [defaults]
 app = "mymod:send"
 sheet = "mymod:send"
-css_file = "examples/css/animations/guides/02-loading-finished/src/main/resources/assets/mymod/ui/styles/send.css"
+css_file = "docs/examples/css/animations/guides/02-loading-finished/src/main/resources/assets/mymod/ui/styles/send.css"
 window = [20, 20, 440, 500]
 crop = "window"
-lossy = 88
 
 [[picture]]
 name = "opening"

@@ -4,7 +4,7 @@
 # The game runs the finished chart, and one mod with the chart after each of steps 1 to 5.
 
 page = "docs/css/animations/core/14-animated-values.md"
-images = "images/css/animations/core/14-animated-values"
+images = "docs/images/css/animations/core/14-animated-values"
 examples = ["css/animations/core/14-animated-values-finished", "css/animations/core/steps/chartsteps"]
 
 [defaults]
@@ -12,10 +12,9 @@ app = "mymod:steps"
 sheet = "mymod:steps"
 window = [320, 60, 560, 440]
 crop = "window"
-lossy = 88
 
 [lesson]
-starter = "examples/css/animations/core/14-animated-values"
+starter = "docs/examples/css/animations/core/14-animated-values"
 sheet = "src/main/resources/assets/mymod/ui/styles/steps.css"
 
 [[picture]]
@@ -142,7 +141,7 @@ crop = ".page"
 name = "wind"
 app = "mymod:wind"
 sheet = "mymod:wind"
-css_file = "examples/css/animations/core/14-animated-values-finished/src/main/resources/assets/mymod/ui/styles/wind.css"
+css_file = "docs/examples/css/animations/core/14-animated-values-finished/src/main/resources/assets/mymod/ui/styles/wind.css"
 window = [340, 120, 460, 300]
 crop = ".page"
 cursor = false

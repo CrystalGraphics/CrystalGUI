@@ -4,7 +4,7 @@
 # Each card is one svg, drawn from the markup the page shows. A label is the CSS that differs, or what a card shows.
 
 page = "docs/svg/reference/fill-and-stroke.md"
-images = "images/svg/reference/fill-and-stroke"
+images = "docs/images/svg/reference/fill-and-stroke"
 examples = []
 
 [defaults]
@@ -442,6 +442,7 @@ panel = [
 
 [[picture]]
 name = "shape-rendering"
+webp = "it shows single pixels"
 columns = 2
 zoom = 7
 scale = 1

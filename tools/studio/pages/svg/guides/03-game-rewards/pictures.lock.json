@@ -1,43 +1,43 @@
 {
  "changes": {
-  "inputs": "7944c3feee3c3d51",
-  "file": "cd3376e23468b420"
+  "inputs": "d1243ee614e40eea",
+  "file": "e64228f3a0b05b5d"
  },
  "chest": {
-  "inputs": "820979dfc0cad5e8",
-  "file": "02d95d3c366e8208"
+  "inputs": "0fe636a322bb12c8",
+  "file": "85e1e17c5948bc20"
  },
  "coin": {
-  "inputs": "7d2ae2507da21772",
-  "file": "a947c1fd9c0181be"
+  "inputs": "3bf63c836325861f",
+  "file": "7c1f65df6689c486"
  },
  "five": {
-  "inputs": "26036b4df8cdeb9f",
-  "file": "aad0bc4179ea328c"
+  "inputs": "8f13136cc23e7092",
+  "file": "5b3dd2ddff363d6a"
  },
  "gem": {
-  "inputs": "90a8f4df9ec296f6",
-  "file": "7f3f37fe54a13ae5"
+  "inputs": "fdb88108a8c9b665",
+  "file": "87c8336b2095bc0a"
  },
  "key": {
-  "inputs": "4d43b3a3aff82e67",
-  "file": "6a448f443bc9ca65"
+  "inputs": "bb94579bfd089974",
+  "file": "58a752360af6e044"
  },
  "light": {
-  "inputs": "8d315342a59d2716",
-  "file": "bfc421df0e0edf05"
+  "inputs": "93fdcb2fa7a719ef",
+  "file": "8804effb3961c047"
  },
  "materials": {
-  "inputs": "6c5382874b765554",
-  "file": "af8f30bc5040bbd7"
+  "inputs": "2e417bcf5e31e080",
+  "file": "24c3f8eeec9131df"
  },
  "shield": {
-  "inputs": "aad4e44fe7811e01",
-  "file": "2faf7b16658f690a"
+  "inputs": "da305efa2162c641",
+  "file": "26144a39a3f0bd7e"
  },
  "used": {
-  "inputs": "02e04b645738aaf2",
-  "file": "aa79a52e03dd91db",
+  "inputs": "25554dccba4edcf9",
+  "file": "4be8246941a8abd5",
   "cursor": "40b74ba2c589d5ac"
  }
 }

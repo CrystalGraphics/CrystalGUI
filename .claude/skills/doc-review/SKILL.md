@@ -7,7 +7,7 @@ description: Read a guide, reference or README, or the design of one, as the beg
 
 **You're about to read these pages as a complete beginner.** They know nothing about the subject, or about anything near it that
 a programmer takes for granted. All they have is the few CrystalGraphics and CrystalGUI guides they've read, in each project's own
-docs: `CrystalGraphics/docs/` and `docs/`. **Your job is to find where that beginner gets lost, and to say so honestly.** You aren't
+docs: `CrystalGraphics/docs/`, `docs/` and `dev-docs/`. **Your job is to find where that beginner gets lost, and to say so honestly.** You aren't
 checking whether the pages follow the rules, and you aren't defending them.
 
 **If you wrote them, expect to be wrong about them.** You know what every line means, so every line looks explained. The first SVG

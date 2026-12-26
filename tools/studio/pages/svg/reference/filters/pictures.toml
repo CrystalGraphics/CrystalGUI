@@ -4,7 +4,7 @@
 # Each card is one svg, drawn from the markup the page shows, except in `elements`, whose cards are ordinary elements.
 
 page = "docs/svg/reference/filters.md"
-images = "images/svg/reference/filters"
+images = "docs/images/svg/reference/filters"
 examples = []
 
 [defaults]
@@ -1044,6 +1044,7 @@ panel = [
 
 [[picture]]
 name = "convolve"
+webp = "it shows single pixels"
 columns = 2
 scale = 1
 zoom = 3

@@ -1,11 +1,11 @@
 # The pictures in docs/css/core/06-cascade.md, in the order the page shows them.
 #   python tools/studio/studio.py take css/core/06-cascade
 #
-# The page starts from the starter board (examples/css/core/starter). The game runs examples/css/core/starter, which has
+# The page starts from the starter board (docs/examples/css/core/starter). The game runs docs/examples/css/core/starter, which has
 # the page's finished files. Step 2 renames the starter's .title rule to .panel .title, where it was.
 
 page = "docs/css/core/06-cascade.md"
-images = "images/css/core/06-cascade"
+images = "docs/images/css/core/06-cascade"
 examples = ["css/core/starter"]
 scene = "default"
 
@@ -19,7 +19,7 @@ crop = "window"
 around = 24
 
 [lesson]
-starter = "examples/css/core/starter"
+starter = "docs/examples/css/core/starter"
 sheet = "src/main/resources/assets/wolfquest/ui/styles/quest.css"
 place = { ".panel .title" = ".title" }
 # Step 2's selector replaces .title, and step 6's test rule is deleted at the end of its step

@@ -4,7 +4,7 @@
 # The app after each step, on the harness. The game runs the finished mod.
 
 page = "docs/css/animations/core/04-appear-and-leave.md"
-images = "images/css/animations/core/04-appear-and-leave"
+images = "docs/images/css/animations/core/04-appear-and-leave"
 examples = ["css/animations/core/04-appear-and-leave-finished"]
 
 [defaults]
@@ -12,10 +12,9 @@ app = "mymod:photo_editor"
 sheet = "mymod:photo-editor"
 window = [300, 80, 640, 460]
 crop = "window"
-lossy = 88
 
 [lesson]
-starter = "examples/css/animations/core/04-appear-and-leave"
+starter = "docs/examples/css/animations/core/04-appear-and-leave"
 sheet = "src/main/resources/assets/mymod/ui/styles/photo-editor.css"
 in = { 2 = [".note"], 5 = [".corner"], 6 = [".earlier"] }
 
@@ -151,7 +150,7 @@ clip = { seconds = 2.6, fps = 30, start = [["point", "button @ Earlier"]], later
 name = "call"
 app = "mymod:call"
 sheet = "mymod:call"
-css_file = "examples/css/animations/core/04-appear-and-leave-finished/src/main/resources/assets/mymod/ui/styles/call.css"
+css_file = "docs/examples/css/animations/core/04-appear-and-leave-finished/src/main/resources/assets/mymod/ui/styles/call.css"
 window = [320, 120, 580, 320]
 crop = ".room"
 scale = 2.2

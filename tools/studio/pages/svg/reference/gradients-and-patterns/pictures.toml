@@ -4,7 +4,7 @@
 # Each card is one svg, drawn from the markup the page shows. A label is the attribute or the CSS that differs.
 
 page = "docs/svg/reference/gradients-and-patterns.md"
-images = "images/svg/reference/gradients-and-patterns"
+images = "docs/images/svg/reference/gradients-and-patterns"
 examples = []
 
 [defaults]

@@ -4,7 +4,7 @@
 # Each card is 200 shapes, and a bar for the share of a 16 ms frame that cgui-svg-cost measured for that case.
 
 page = "docs/svg/reference/performance.md"
-images = "images/svg/reference/performance"
+images = "docs/images/svg/reference/performance"
 examples = []
 
 [defaults]

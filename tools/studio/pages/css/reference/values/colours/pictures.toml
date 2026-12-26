@@ -4,7 +4,7 @@
 # Each panel's label is its exact CSS.
 
 page = "docs/css/reference/values/colours.md"
-images = "images/css/reference/values/colours"
+images = "docs/images/css/reference/values/colours"
 examples = []
 
 [defaults]

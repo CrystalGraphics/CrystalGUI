@@ -4,13 +4,13 @@
 # The sparkle after each step, drawn big on the drawing board's paper, then on the board itself.
 
 page = "docs/svg/introduction/04-straight-lines.md"
-images = "images/svg/introduction/04-straight-lines"
+images = "docs/images/svg/introduction/04-straight-lines"
 examples = ["svg/introduction/09-animate-it"]
 
 [lesson]
-mod = "examples/svg/introduction/04-straight-lines"
-after = "examples/svg/introduction/03-simple-shapes"
-answers = "examples/svg/introduction/try-it-yourself/04-straight-lines"
+mod = "docs/examples/svg/introduction/04-straight-lines"
+after = "docs/examples/svg/introduction/03-simple-shapes"
+answers = "docs/examples/svg/introduction/try-it-yourself/04-straight-lines"
 sheet = "src/main/resources/assets/wolfquest/ui/styles/drawing.css"
 drawing = "src/main/resources/assets/wolfquest/textures/gui/potion.svg"
 steps = "tools/studio/pages/svg/introduction/04-straight-lines"

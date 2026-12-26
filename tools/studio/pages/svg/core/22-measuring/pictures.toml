@@ -4,7 +4,7 @@
 # The window after each step, on a stage with the page's classes. The finished one is the mod's own window.
 
 page = "docs/svg/core/22-measuring.md"
-images = "images/svg/core/22-measuring"
+images = "docs/images/svg/core/22-measuring"
 examples = ["svg/core/22-measuring-finished"]
 
 [defaults]
@@ -16,7 +16,7 @@ cursor = false
 scale = 2
 
 [lesson]
-starter = "examples/svg/core/22-measuring"
+starter = "docs/examples/svg/core/22-measuring"
 sheet = "src/main/resources/assets/wolfquest/ui/styles/trip.css"
 
 [[picture]]
@@ -24,7 +24,6 @@ name = "finished"
 step = 8
 cursor = true
 scale = 1.6
-lossy = 86
 clip = { seconds = 9.6, fps = 30, start = [["point", "window", 470, 425]], later = [[0.4, ["glide", "button", 0.5]], [1.0, ["click", "button"]], [3.0, ["click", "button"]], [5.0, ["click", "button"]], [7.0, ["click", "button"]], [8.8, ["glide", "window", 470, 425, 0.5]]] }
 
 [[picture]]
@@ -191,7 +190,6 @@ stage = { class = "page", children = [{ svg = """
 crop = ".page"
 moving = true
 scale = 1.6
-lossy = 88
 clip = { seconds = 5, fps = 30, start = [], later = [] }
 
 [[picture]]
@@ -223,7 +221,6 @@ stage = { class = "page", children = [{ svg = """
 crop = ".page"
 moving = true
 scale = 1.6
-lossy = 88
 clip = { seconds = 8, fps = 30, start = [], later = [] }
 
 [[picture]]

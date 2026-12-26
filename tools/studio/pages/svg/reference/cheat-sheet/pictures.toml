@@ -4,7 +4,7 @@
 # A label is the code that a card shows.
 
 page = "docs/svg/reference/cheat-sheet.md"
-images = "images/svg/reference/cheat-sheet"
+images = "docs/images/svg/reference/cheat-sheet"
 examples = []
 
 [defaults]

@@ -4,7 +4,7 @@
 # The app after each step, on the harness.
 
 page = "docs/css/animations/core/08-scroll-animations.md"
-images = "images/css/animations/core/08-scroll-animations"
+images = "docs/images/css/animations/core/08-scroll-animations"
 examples = ["css/animations/core/08-scroll-animations"]
 
 [defaults]
@@ -12,10 +12,9 @@ app = "mymod:patch_notes"
 sheet = "mymod:patch-notes"
 window = [360, 40, 480, 540]
 crop = "window"
-lossy = 88
 
 [lesson]
-starter = "examples/css/animations/core/08-scroll-animations"
+starter = "docs/examples/css/animations/core/08-scroll-animations"
 sheet = "src/main/resources/assets/mymod/ui/styles/patch-notes.css"
 in = { 1 = [".harbour"], 2 = [".harbour"], 3 = [".harbour"], 4 = [".notes"], 5 = [".title"], 6 = [".card"], 7 = [".stamp"] }
 
@@ -170,7 +169,7 @@ crop = ".page"
 name = "launch"
 app = "mymod:launch"
 sheet = "mymod:launch"
-css_file = "examples/css/animations/core/08-scroll-animations/src/main/resources/assets/mymod/ui/styles/launch.css"
+css_file = "docs/examples/css/animations/core/08-scroll-animations/src/main/resources/assets/mymod/ui/styles/launch.css"
 window = [360, 90, 480, 420]
 crop = ".page"
 scale = 2.2

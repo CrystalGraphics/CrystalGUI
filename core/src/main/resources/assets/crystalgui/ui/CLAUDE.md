@@ -5,7 +5,7 @@
 **CrystalGUI's users learn CSS by reading these sheets.** So a rule has to be easy to find, easy to read and easy for a
 theme to change, not only look right.
 
-**Before your first edit**, read [`docs/CGUI_STYLESHEETS.md`](../../../../../../../docs/CGUI_STYLESHEETS.md), then all of the file you're changing.
+**Before your first edit**, read [`dev-docs/CGUI_STYLESHEETS.md`](../../../../../../../dev-docs/CGUI_STYLESHEETS.md), then all of the file you're changing.
 For a new file, also read `styles/workbench/breadcrumbs.css`, a small one, and copy its shape.
 
 ## What good looks like
@@ -150,8 +150,8 @@ Anywhere else, a comment is one line with a reason the CSS can't show:
 3. **For a new look**, check it in Crystal Dark, Crystal Light and Phosphor, the harness's theme of variables alone. Whatever
    stays blue or round in Phosphor is something a theme can't reach.
 4. **What you replaced is gone**: the rule, its variables, and the class in Java. `git grep` an old name through `core/`,
-   `harness-scenes/`, `tools/studio/pages/` and `docs/`, and find nothing.
-5. **A new main variable** is in `docs/css/reference/values/theme-variables.md` too. The table in `docs/CGUI_THEMING.md` is
+   `harness-scenes/`, `tools/studio/pages/`, `docs/` and `dev-docs/`, and find nothing.
+5. **A new main variable** is in `docs/css/reference/values/theme-variables.md` too. The table in `dev-docs/CGUI_THEMING.md` is
    regenerated from its failing test.
 
 If you couldn't do one of these, say so in your report. If you see old CSS here that breaks this guide, don't copy it: fix

@@ -5,7 +5,7 @@
 # Each step's CSS comes from the page itself: `step = 1` is the whole stylesheet, as it is after step 1.
 
 page = "docs/css/introduction/04-choose-colours-and-sizes.md"
-images = "images/css/introduction/04-choose-colours-and-sizes"
+images = "docs/images/css/introduction/04-choose-colours-and-sizes"
 examples = ["css/introduction/09-finish-the-quest-panel"]
 scene = "default"
 
@@ -17,9 +17,9 @@ crop = "window"
 around = 28
 
 [lesson]
-mod = "examples/css/introduction/04-choose-colours-and-sizes"
-after = "examples/css/introduction/03-write-your-first-rules"
-answers = "examples/css/introduction/try-it-yourself/04-choose-colours-and-sizes"
+mod = "docs/examples/css/introduction/04-choose-colours-and-sizes"
+after = "docs/examples/css/introduction/03-write-your-first-rules"
+answers = "docs/examples/css/introduction/try-it-yourself/04-choose-colours-and-sizes"
 sheet = "src/main/resources/assets/wolfquest/ui/styles/quest.css"
 # Where the page puts new rules that don't go at the end
 place = { ".title" = "text", ".item" = "#accept" }

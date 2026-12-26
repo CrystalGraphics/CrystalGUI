@@ -4,7 +4,7 @@
 # The window after each step, on a stage with the page's classes. The finished one is the mod's own window.
 
 page = "docs/svg/core/18-animate-and-set.md"
-images = "images/svg/core/18-animate-and-set"
+images = "docs/images/svg/core/18-animate-and-set"
 examples = ["svg/core/18-animate-and-set-finished"]
 
 [defaults]
@@ -16,7 +16,7 @@ cursor = false
 scale = 2
 
 [lesson]
-starter = "examples/svg/core/18-animate-and-set"
+starter = "docs/examples/svg/core/18-animate-and-set"
 sheet = "src/main/resources/assets/wolfquest/ui/styles/sync.css"
 
 [[picture]]
@@ -24,7 +24,6 @@ name = "finished"
 step = 6
 moving = true
 scale = 1.6
-lossy = 90
 clip = { seconds = 4.8, fps = 30, start = [], later = [] }
 
 [[picture]]
@@ -180,7 +179,6 @@ stage = { class = "page", children = [{ svg = """
 crop = ".page"
 moving = true
 scale = 1.6
-lossy = 90
 clip = { seconds = 1.6, fps = 30, start = [], later = [] }
 
 [[picture]]
@@ -266,7 +264,6 @@ stage = { class = "page", children = [{ svg = """
 crop = ".page"
 moving = true
 scale = 1.6
-lossy = 90
 clip = { seconds = 1.6, fps = 30, start = [], later = [] }
 
 [[picture]]
@@ -376,7 +373,6 @@ stage = { class = "page", children = [{ svg = """
 crop = ".page"
 moving = true
 scale = 1.6
-lossy = 90
 clip = { seconds = 1.6, fps = 30, start = [], later = [] }
 
 [[picture]]
@@ -488,7 +484,6 @@ stage = { class = "page", children = [{ svg = """
 crop = ".page"
 moving = true
 scale = 1.6
-lossy = 90
 clip = { seconds = 3.2, fps = 30, start = [], later = [] }
 
 [[picture]]
@@ -533,7 +528,6 @@ step = 6
 cursor = true
 moving = true
 scale = 1.6
-lossy = 88
 clip = { seconds = 4.6, fps = 30, start = [["point", "window", 500, 350]], later = [[1.4, ["glide", "button", 0.6]], [2.3, ["click", "button"]], [3.6, ["glide", "window", 500, 350, 0.6]]] }
 
 [[picture]]
@@ -659,7 +653,6 @@ stage = { class = "page", children = [{ svg = """
 crop = ".page"
 moving = true
 scale = 1.6
-lossy = 90
 clip = { seconds = 1.6, fps = 30, start = [], later = [] }
 
 [[picture]]
@@ -676,7 +669,6 @@ crop = ".uses"
 window = [20, 20, 900, 480]
 moving = true
 scale = 1.6
-lossy = 90
 clip = { seconds = 1.0, fps = 30, start = [], later = [] }
 
 [[picture]]
@@ -702,5 +694,4 @@ crop = ".fl"
 window = [20, 20, 340, 270]
 moving = true
 scale = 2
-lossy = 90
 clip = { seconds = 1.2, fps = 30, start = [], later = [] }

@@ -4,7 +4,7 @@
 # Each card is one svg, drawn from the markup the page shows. The blue lines and dots mark x and y.
 
 page = "docs/svg/reference/text.md"
-images = "images/svg/reference/text"
+images = "docs/images/svg/reference/text"
 examples = []
 
 [defaults]

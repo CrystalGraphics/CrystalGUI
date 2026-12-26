@@ -2,7 +2,7 @@
 #   python tools/studio/studio.py take css/core/02-find-and-fix-mistakes
 
 page = "docs/css/core/02-find-and-fix-mistakes.md"
-images = "images/css/core/02-find-and-fix-mistakes"
+images = "docs/images/css/core/02-find-and-fix-mistakes"
 examples = ["css/core/starter"]
 scene = "default"
 
@@ -16,7 +16,7 @@ crop = "window"
 around = 24
 
 [lesson]
-starter = "examples/css/core/starter"
+starter = "docs/examples/css/core/starter"
 sheet = "src/main/resources/assets/wolfquest/ui/styles/quest.css"
 append = { 1 = [".note"] }
 not_sheet = { 2 = [0], 3 = [0], 4 = [0] }

@@ -1,10 +1,10 @@
 # The pictures in docs/svg/reference/java.md, in order.
 #   python tools/studio/studio.py take svg/reference/java
 #
-# Each one is an app in examples/svg/reference/java/drawings, with its own stylesheet.
+# Each one is an app in docs/examples/svg/reference/java/drawings, with its own stylesheet.
 
 page = "docs/svg/reference/java.md"
-images = "images/svg/reference/java"
+images = "docs/images/svg/reference/java"
 examples = ["svg/reference/java/drawings"]
 
 [defaults]
@@ -19,7 +19,7 @@ scale = 2
 name = "prices"
 app = "drawings:prices"
 sheet = "drawings:prices"
-css_file = "examples/svg/reference/java/drawings/src/main/resources/assets/drawings/ui/styles/prices.css"
+css_file = "docs/examples/svg/reference/java/drawings/src/main/resources/assets/drawings/ui/styles/prices.css"
 clip = { seconds = 4.0, fps = 30, start = [["point", "window", 40, 320]], later = [
     [0.3, ["glide", "button @ Next day", 0.5]],
     [1.0, ["click", "button @ Next day"]],
@@ -116,7 +116,7 @@ stage = { class = "stage", children = [{ class = "card", children = [{ svg = """
 name = "compass"
 app = "drawings:compass"
 sheet = "drawings:compass"
-css_file = "examples/svg/reference/java/drawings/src/main/resources/assets/drawings/ui/styles/compass.css"
+css_file = "docs/examples/svg/reference/java/drawings/src/main/resources/assets/drawings/ui/styles/compass.css"
 clip = { seconds = 6.0, fps = 30, start = [["point", "window", 40, 320]], later = [
     [0.3, ["glide", "button @ Turn right", 0.5]],
     [1.0, ["click", "button @ Turn right"]],
@@ -131,7 +131,7 @@ clip = { seconds = 6.0, fps = 30, start = [["point", "window", 40, 320]], later 
 name = "atlas"
 app = "drawings:atlas"
 sheet = "drawings:atlas"
-css_file = "examples/svg/reference/java/drawings/src/main/resources/assets/drawings/ui/styles/atlas.css"
+css_file = "docs/examples/svg/reference/java/drawings/src/main/resources/assets/drawings/ui/styles/atlas.css"
 clip = { seconds = 7.0, fps = 30, start = [["point", "window", 40, 320]], later = [
     [0.3, ["glide", "button @ The wood", 0.5]],
     [1.0, ["click", "button @ The wood"]],
@@ -146,7 +146,7 @@ clip = { seconds = 7.0, fps = 30, start = [["point", "window", 40, 320]], later 
 name = "lights"
 app = "drawings:lights"
 sheet = "drawings:lights"
-css_file = "examples/svg/reference/java/drawings/src/main/resources/assets/drawings/ui/styles/lights.css"
+css_file = "docs/examples/svg/reference/java/drawings/src/main/resources/assets/drawings/ui/styles/lights.css"
 clip = { seconds = 4.0, fps = 30, start = [["point", "window", 40, 320]], later = [
     [0.3, ["glide", "button @ Another light", 0.5]],
     [1.0, ["click", "button @ Another light"]],
@@ -158,7 +158,7 @@ clip = { seconds = 4.0, fps = 30, start = [["point", "window", 40, 320]], later 
 name = "note"
 app = "drawings:note"
 sheet = "drawings:note"
-css_file = "examples/svg/reference/java/drawings/src/main/resources/assets/drawings/ui/styles/note.css"
+css_file = "docs/examples/svg/reference/java/drawings/src/main/resources/assets/drawings/ui/styles/note.css"
 clip = { seconds = 3.0, fps = 30, start = [["point", "window", 40, 320]], later = [
     [0.3, ["glide", "button @ Sign it", 0.5]],
     [1.2, ["click", "button @ Sign it"]],

@@ -2,7 +2,7 @@
 #   python tools/studio/studio.py take css/core/14-mixins-and-functions
 
 page = "docs/css/core/14-mixins-and-functions.md"
-images = "images/css/core/14-mixins-and-functions"
+images = "docs/images/css/core/14-mixins-and-functions"
 examples = ["css/core/14-mixins-and-functions"]
 scene = "default"
 
@@ -15,7 +15,7 @@ crop = ".loot"
 around = 0
 
 [lesson]
-starter = "examples/css/core/14-mixins-and-functions"
+starter = "docs/examples/css/core/14-mixins-and-functions"
 sheet = "src/main/resources/assets/wolfquest/ui/styles/loot.css"
 top = ["@function", "@mixin"]
 remove = { 3 = ["@mixin --rarity"], 5 = ["@mixin --rarity(--colour)"], 6 = ["@mixin --rarity(--colour, --glow: 0px)"] }
@@ -100,7 +100,7 @@ step = 7
 
 [[picture]]
 name = "start"
-css_file = "examples/css/core/14-mixins-and-functions/src/main/resources/assets/wolfquest/ui/styles/loot.css"
+css_file = "docs/examples/css/core/14-mixins-and-functions/src/main/resources/assets/wolfquest/ui/styles/loot.css"
 
 # The steps that change something
 

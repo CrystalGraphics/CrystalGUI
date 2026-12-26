@@ -4,7 +4,7 @@
 # Each card is one svg, drawn from the markup the page shows. svgtime puts its own clock at 0, where every loop starts.
 
 page = "docs/svg/reference/animation.md"
-images = "images/svg/reference/animation"
+images = "docs/images/svg/reference/animation"
 examples = []
 
 [defaults]

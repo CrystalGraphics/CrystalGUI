@@ -4,7 +4,7 @@
 # lantern.svg, loot.svg and star.svg are in tools/studio/assets/mymod/textures/gui, potion.svg in ui/icons.
 
 page = "docs/svg/reference/files.md"
-images = "images/svg/reference/files"
+images = "docs/images/svg/reference/files"
 examples = []
 
 [defaults]

@@ -5,7 +5,7 @@
 # the text box. The stills are taken at scale 4, and the boxes are as big on the page as text/effects' cards.
 
 page = "docs/css/reference/text/text-boxes.md"
-images = "images/css/reference/text/text-boxes"
+images = "docs/images/css/reference/text/text-boxes"
 examples = []
 
 [defaults]

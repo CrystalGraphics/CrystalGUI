@@ -4,7 +4,7 @@
 # The game runs the finished map, and one mod whose drawer is held in one place.
 
 page = "docs/css/animations/core/13-follow-a-drag.md"
-images = "images/css/animations/core/13-follow-a-drag"
+images = "docs/images/css/animations/core/13-follow-a-drag"
 examples = ["css/animations/core/13-follow-a-drag-finished", "css/animations/core/steps/townsteps"]
 
 [defaults]
@@ -12,10 +12,9 @@ app = "mymod:town"
 sheet = "mymod:town"
 window = [400, 20, 420, 560]
 crop = "window"
-lossy = 88
 
 [lesson]
-starter = "examples/css/animations/core/13-follow-a-drag"
+starter = "docs/examples/css/animations/core/13-follow-a-drag"
 sheet = "src/main/resources/assets/mymod/ui/styles/town.css"
 in = { 1 = [".drawer"], 2 = [".drawer"] }
 
@@ -174,7 +173,7 @@ clip = { seconds = 3.6, fps = 30, start = [], later = [] }
 name = "book"
 app = "mymod:book"
 sheet = "mymod:book"
-css_file = "examples/css/animations/core/13-follow-a-drag-finished/src/main/resources/assets/mymod/ui/styles/book.css"
+css_file = "docs/examples/css/animations/core/13-follow-a-drag-finished/src/main/resources/assets/mymod/ui/styles/book.css"
 window = [300, 80, 560, 400]
 crop = ".page"
 clip = { seconds = 4.6, fps = 30, start = [["point", ".page", 470, 250]], later = [[0.4, ["press", ".page", 470, 250]], [0.5, ["glide", ".page", 150, 220, 2.2]], [2.8, ["release", ".page", 150, 220]]] }
@@ -183,7 +182,7 @@ clip = { seconds = 4.6, fps = 30, start = [["point", ".page", 470, 250]], later 
 name = "knob"
 app = "mymod:knob"
 sheet = "mymod:knob"
-css_file = "examples/css/animations/core/13-follow-a-drag-finished/src/main/resources/assets/mymod/ui/styles/knob.css"
+css_file = "docs/examples/css/animations/core/13-follow-a-drag-finished/src/main/resources/assets/mymod/ui/styles/knob.css"
 window = [440, 140, 300, 300]
 crop = ".page"
 scale = 2.4

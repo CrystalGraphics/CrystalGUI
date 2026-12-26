@@ -2,7 +2,7 @@
 #   python tools/studio/studio.py take css/reference/layout/scrolling/scroll-snapping
 
 page = "docs/css/reference/layout/scrolling/scroll-snapping.md"
-images = "images/css/reference/layout/scrolling/scroll-snapping"
+images = "docs/images/css/reference/layout/scrolling/scroll-snapping"
 examples = []
 
 [defaults]
@@ -19,7 +19,6 @@ columns = 2
 scale = 3
 window = [20, 20, 640, 400]
 cursor = false
-lossy = 85
 clip = { seconds = 4.2, fps = 30, start = [["point", ".sv", 100, 95]], later = [[0.5, ["scroll", ".sv", 1]], [1.6, ["scroll", ".sv", 1]], [2.9, ["scroll", ".sv", -2]]] }
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }

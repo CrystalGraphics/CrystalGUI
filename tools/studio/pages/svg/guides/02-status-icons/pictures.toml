@@ -4,7 +4,7 @@
 # The sheets of squared paper are drawings of their own, with the page's shapes on them. The app's pictures are the mod's window.
 
 page = "docs/svg/guides/02-status-icons.md"
-images = "images/svg/guides/02-status-icons"
+images = "docs/images/svg/guides/02-status-icons"
 examples = ["svg/guides/02-status-icons-finished"]
 
 [defaults]
@@ -147,10 +147,9 @@ scale = 2
 [[picture]]
 name = "used"
 crop = ".app"
-css_file = "examples/svg/guides/02-status-icons-finished/src/main/resources/assets/wolfquest/ui/styles/messages.css"
+css_file = "docs/examples/svg/guides/02-status-icons-finished/src/main/resources/assets/wolfquest/ui/styles/messages.css"
 cursor = true
 moving = true
-lossy = 90
 clip = { seconds = 7.4, fps = 30, start = [["point", "window", 220, 500]], later = [
     [0.4, ["glide", "window", 378, 130, 0.6]], [1.2, ["click", "window", 378, 130]],
     [2.2, ["click", "window", 378, 130]], [3.2, ["click", "window", 378, 130]], [4.2, ["click", "window", 378, 130]],

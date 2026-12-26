@@ -4,7 +4,7 @@
 
 ## Stack 2: Style — the cascade
 
-> **Full reference: `docs/CGUI_STYLE_RENDER_PIPELINE.md`.** This is the map, not the territory.
+> **Full reference: `dev-docs/CGUI_STYLE_RENDER_PIPELINE.md`.** This is the map, not the territory.
 > It's the largest stack in the engine.
 
 ### Origins
@@ -338,7 +338,7 @@ element's own.
 
 **Not supported:** `:host-context()`.
 
-`PseudoClasses` — every built-in state, from `:hover` to `:popover-open` (`docs/CGUI_WIDGETS.md` has the table) —
+`PseudoClasses` — every built-in state, from `:hover` to `:popover-open` (`dev-docs/CGUI_WIDGETS.md` has the table) —
 each bound to a real `UINode` getter. **A widget gets a pseudo-class for free by overriding the
 getter**; `Tab.isChecked()` is the whole implementation of `tab:checked`. **One with a state CSS doesn't have uses
 `setState(name, on)`**, which `:state(name)` reads.

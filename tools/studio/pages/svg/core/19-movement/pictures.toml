@@ -4,7 +4,7 @@
 # The window after each step, on a stage with the page's classes. The finished one is the mod's own window.
 
 page = "docs/svg/core/19-movement.md"
-images = "images/svg/core/19-movement"
+images = "docs/images/svg/core/19-movement"
 examples = ["svg/core/19-movement-finished"]
 
 [defaults]
@@ -16,7 +16,7 @@ cursor = false
 scale = 2
 
 [lesson]
-starter = "examples/svg/core/19-movement"
+starter = "docs/examples/svg/core/19-movement"
 sheet = "src/main/resources/assets/wolfquest/ui/styles/radar.css"
 
 [[picture]]
@@ -24,7 +24,6 @@ name = "finished"
 step = 7
 moving = true
 scale = 1.6
-lossy = 86
 clip = { seconds = 8, fps = 25, start = [], later = [] }
 
 [[picture]]
@@ -78,7 +77,6 @@ stage = { class = "page", children = [{ svg = """
 crop = ".radar"
 moving = true
 scale = 2
-lossy = 86
 clip = { seconds = 4, fps = 25, start = [], later = [] }
 
 [[picture]]
@@ -113,7 +111,6 @@ stage = { class = "page", children = [{ svg = """
 crop = ".radar"
 moving = true
 scale = 2
-lossy = 86
 clip = { seconds = 4, fps = 25, start = [], later = [] }
 
 [[picture]]
@@ -152,7 +149,6 @@ stage = { class = "page", children = [{ svg = """
 crop = ".radar"
 moving = true
 scale = 2
-lossy = 86
 clip = { seconds = 8, fps = 25, start = [], later = [] }
 
 [[picture]]
@@ -191,7 +187,6 @@ stage = { class = "page", children = [{ svg = """
 crop = ".radar"
 moving = true
 scale = 2
-lossy = 86
 clip = { seconds = 8, fps = 25, start = [], later = [] }
 
 [[picture]]
@@ -233,7 +228,6 @@ stage = { class = "page", children = [{ svg = """
 crop = ".radar"
 moving = true
 scale = 2
-lossy = 86
 clip = { seconds = 8, fps = 25, start = [], later = [] }
 
 [[picture]]
@@ -276,7 +270,6 @@ stage = { class = "page", children = [{ svg = """
 crop = ".radar"
 moving = true
 scale = 2
-lossy = 86
 clip = { seconds = 8, fps = 25, start = [], later = [] }
 
 [[picture]]
@@ -319,7 +312,6 @@ stage = { class = "page", children = [{ svg = """
 crop = ".radar"
 moving = true
 scale = 2
-lossy = 86
 clip = { seconds = 12, fps = 25, start = [], later = [] }
 
 [[picture]]
@@ -332,7 +324,6 @@ crop = ".uses"
 window = [20, 20, 900, 480]
 moving = true
 scale = 1.6
-lossy = 86
 clip = { seconds = 4, fps = 25, start = [], later = [] }
 
 [[picture]]

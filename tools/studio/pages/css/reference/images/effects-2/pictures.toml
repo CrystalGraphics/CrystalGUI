@@ -5,7 +5,7 @@
 # result.
 
 page = "docs/css/reference/images/effects-2.md"
-images = "images/css/reference/images/effects-2"
+images = "docs/images/css/reference/images/effects-2"
 examples = []
 
 [defaults]

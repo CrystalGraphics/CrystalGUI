@@ -4,12 +4,12 @@
 # The game runs the finished mod. Until step 2 the page has no gold ring, so those pictures hide it.
 
 page = "docs/svg/core/10-dashes.md"
-images = "images/svg/core/10-dashes"
+images = "docs/images/svg/core/10-dashes"
 examples = ["svg/core/10-dashes-finished"]
 scene = "default"
 
 [lesson]
-starter = "examples/svg/core/10-dashes"
+starter = "docs/examples/svg/core/10-dashes"
 sheet = "src/main/resources/assets/wolfquest/ui/styles/brew.css"
 
 [defaults]
@@ -18,7 +18,6 @@ sheet = "wolfquest:brew"
 window = [400, 80, 340, 420]
 crop = "window"
 scale = 3
-lossy = 90
 
 # Five presses bring the ring back to the quarter it starts with, so each clip loops
 

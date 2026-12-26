@@ -4,7 +4,7 @@
 # The chart after each step, on a stage with the page's classes. The finished one is the mod's own window.
 
 page = "docs/svg/core/11-markers.md"
-images = "images/svg/core/11-markers"
+images = "docs/images/svg/core/11-markers"
 examples = ["svg/core/11-markers-finished"]
 
 [defaults]
@@ -16,7 +16,7 @@ cursor = false
 scale = 2
 
 [lesson]
-starter = "examples/svg/core/11-markers"
+starter = "docs/examples/svg/core/11-markers"
 sheet = "src/main/resources/assets/wolfquest/ui/styles/order.css"
 
 [[picture]]
@@ -232,6 +232,5 @@ name = "answer"
 step = 6
 moving = true
 scale = 1.6
-lossy = 88
 rules = ".link.now { stroke-dasharray: 5px 3px; animation: walk 0.6s linear infinite; } @keyframes walk { to { stroke-dashoffset: -8px; } }"
 clip = { seconds = 1.2, fps = 30, start = [], later = [] }

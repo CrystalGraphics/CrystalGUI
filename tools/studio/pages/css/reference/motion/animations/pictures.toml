@@ -4,7 +4,7 @@
 # Each panel's label is its exact CSS. Pointing at the strip starts the animations, so every clip starts with them.
 
 page = "docs/css/reference/motion/animations.md"
-images = "images/css/reference/motion/animations"
+images = "docs/images/css/reference/motion/animations"
 examples = ["css/reference/motion/animations/queue", "css/reference/motion/animations/leaving"]
 
 [defaults]
@@ -105,7 +105,6 @@ scale = 3
 window = [20, 20, 640, 400]
 cursor = false
 moving = true
-lossy = 85
 clip = { seconds = 2.4, fps = 30, start = [] }
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
@@ -438,7 +437,6 @@ window = [400, 120, 480, 220]
 crop = ".players"
 around = 0
 scale = 2.2
-lossy = 85
 clip = { seconds = 4.5, fps = 30, start = [["point", ".players", 240, 160]], later = [
     [0.3, ["glide", ".name @ Mia", 0.5]],
     [1.0, ["click", ".name @ Mia"]],

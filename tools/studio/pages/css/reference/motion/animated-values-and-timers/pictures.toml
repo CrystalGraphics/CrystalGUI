@@ -2,7 +2,7 @@
 #   python tools/studio/studio.py take css/reference/motion/animated-values-and-timers
 
 page = "docs/css/reference/motion/animated-values-and-timers.md"
-images = "images/css/reference/motion/animated-values-and-timers"
+images = "docs/images/css/reference/motion/animated-values-and-timers"
 examples = ["css/reference/motion/web-animations-api"]
 scene = "default"
 
@@ -10,7 +10,6 @@ scene = "default"
 sheet = "moves:moves"
 crop = "window"
 around = 0
-lossy = 85
 
 [[picture]]
 name = "values"

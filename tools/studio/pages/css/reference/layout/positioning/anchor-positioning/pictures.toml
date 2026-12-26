@@ -2,7 +2,7 @@
 #   python tools/studio/studio.py take css/reference/layout/positioning/anchor-positioning
 
 page = "docs/css/reference/layout/positioning/anchor-positioning.md"
-images = "images/css/reference/layout/positioning/anchor-positioning"
+images = "docs/images/css/reference/layout/positioning/anchor-positioning"
 examples = []
 
 [[picture]]

@@ -5,7 +5,7 @@
 # tiles, in Crystal Light and then Crystal Dark. IconLibraryTest fails if the page has no row for an icon.
 
 page = "docs/css/reference/images/icons.md"
-images = "images/css/reference/images/icons"
+images = "docs/images/css/reference/images/icons"
 examples = []
 
 [defaults]

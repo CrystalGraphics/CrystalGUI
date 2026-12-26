@@ -2,7 +2,7 @@
 #   python tools/studio/studio.py take css/core/README
 
 page = "docs/css/core/README.md"
-images = "images/css/core/README"
+images = "docs/images/css/core/README"
 examples = []
 
 [[picture]]

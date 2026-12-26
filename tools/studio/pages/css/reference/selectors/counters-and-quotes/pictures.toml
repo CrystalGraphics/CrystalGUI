@@ -2,7 +2,7 @@
 #   python tools/studio/studio.py take css/reference/selectors/counters-and-quotes
 
 page = "docs/css/reference/selectors/counters-and-quotes.md"
-images = "images/css/reference/selectors/counters-and-quotes"
+images = "docs/images/css/reference/selectors/counters-and-quotes"
 examples = []
 
 [[picture]]

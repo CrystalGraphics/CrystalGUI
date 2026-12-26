@@ -4,7 +4,7 @@
 # The window after each step, on a stage with the page's classes. The finished one is the mod's own window, and so is the spyglass.
 
 page = "docs/svg/core/13-holes-and-clipping.md"
-images = "images/svg/core/13-holes-and-clipping"
+images = "docs/images/svg/core/13-holes-and-clipping"
 examples = ["svg/core/13-holes-and-clipping-finished"]
 
 [defaults]
@@ -16,7 +16,7 @@ cursor = false
 scale = 2
 
 [lesson]
-starter = "examples/svg/core/13-holes-and-clipping"
+starter = "docs/examples/svg/core/13-holes-and-clipping"
 sheet = "src/main/resources/assets/wolfquest/ui/styles/profile.css"
 
 [[picture]]
@@ -24,7 +24,6 @@ name = "finished"
 step = 7
 cursor = true
 scale = 1.6
-lossy = 88
 clip = { seconds = 6.4, fps = 30, start = [["point", "window", 350, 360]], later = [[0.6, ["glide", ".friend.kofi", 0.6]], [1.4, ["click", ".friend.kofi"]], [2.4, ["glide", ".friend.juno", 0.4]], [3.0, ["click", ".friend.juno"]], [4.1, ["glide", ".friend.mira", 0.6]], [4.9, ["click", ".friend.mira"]], [5.5, ["glide", "window", 350, 360, 0.6]]] }
 
 [[picture]]
@@ -365,7 +364,6 @@ app = "wolfquest:night"
 sheet = "wolfquest:night"
 cursor = false
 scale = 1.6
-lossy = 88
 window = [60, 40, 640, 436]
 clip = { seconds = 7.0, fps = 30, start = [["point", ".night", 150, 90]], later = [[0.4, ["glide", ".night", 230, 110, 1.2]], [2.0, ["glide", ".night", 474, 118, 1.4]], [3.8, ["glide", ".night", 150, 205, 1.6]], [5.8, ["glide", ".night", 150, 90, 1.0]]] }
 

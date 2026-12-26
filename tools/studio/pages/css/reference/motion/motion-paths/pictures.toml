@@ -2,7 +2,7 @@
 #   python tools/studio/studio.py take css/reference/motion/motion-paths
 
 page = "docs/css/reference/motion/motion-paths.md"
-images = "images/css/reference/motion/motion-paths"
+images = "docs/images/css/reference/motion/motion-paths"
 examples = []
 
 [defaults]

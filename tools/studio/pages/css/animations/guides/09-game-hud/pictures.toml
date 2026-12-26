@@ -2,22 +2,20 @@
 #   python tools/studio/studio.py take css/animations/guides/09-game-hud css/animations/guides/09-game-hud-keeper
 
 page = "docs/css/animations/guides/09-game-hud.md"
-images = "images/css/animations/guides/09-game-hud"
+images = "docs/images/css/animations/guides/09-game-hud"
 examples = ["css/animations/guides/09-game-hud-finished"]
 
 [defaults]
 app = "mymod:bay"
 sheet = "mymod:hud"
-css_file = ["examples/css/animations/guides/09-game-hud-finished/src/main/resources/assets/mymod/ui/styles/bay.css", "examples/css/animations/guides/09-game-hud-finished/src/main/resources/assets/mymod/ui/styles/hud.css"]
+css_file = ["docs/examples/css/animations/guides/09-game-hud-finished/src/main/resources/assets/mymod/ui/styles/bay.css", "docs/examples/css/animations/guides/09-game-hud-finished/src/main/resources/assets/mymod/ui/styles/hud.css"]
 window = [20, 20, 1200, 712]
 crop = ".page"
 cursor = false
-lossy = 84
 
 [[picture]]
 name = "film"
 scale = 1.25
-lossy = 68
 moving = true
 clip = { seconds = 28.0, fps = 30, start = [["point", ".page", 600, 330]], later = [[1.9, ["click", ".page", 600, 300]], [4.9, ["click", ".page", 956, 612]], [5.25, ["click", ".page", 956, 612]], [5.6, ["click", ".page", 956, 612]], [6.3, ["click", ".page", 1031, 602]], [8.6, ["click", ".page", 956, 612]], [8.95, ["click", ".page", 956, 612]], [9.3, ["click", ".page", 956, 612]], [10.3, ["click", ".page", 1050, 293]], [10.8, ["click", ".page", 956, 612]], [11.1, ["click", ".page", 956, 612]], [11.4, ["click", ".page", 956, 612]], [12.5, ["click", ".page", 1031, 602]], [15.3, ["click", ".page", 1097, 588]], [24.3, ["click", ".page", 830, 281]], [24.95, ["click", ".page", 830, 281]], [25.5, ["click", ".page", 830, 281]], [26.0, ["click", ".page", 830, 281]], [26.45, ["click", ".page", 830, 281]]] }
 

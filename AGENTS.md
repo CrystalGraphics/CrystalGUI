@@ -23,23 +23,23 @@ shell that you have not Read**: a shell edit loads nothing, and the guide holds 
 
 | When | Read |
 |---|---|
-| Always | `docs/CGUI_INVARIANTS.md` — **the section for whatever you are about to touch**, not the whole file |
-| Touching style, CSS, painting, drawables, compositing | `docs/CGUI_STYLE_RENDER_PIPELINE.md` |
-| Writing or changing CSS in `ui/styles/`, `ui/themes/` or `ui/schemes/` | [`docs/CGUI_STYLESHEETS.md`](docs/CGUI_STYLESHEETS.md): where a rule goes, names, and how a sheet is written. `ui/CLAUDE.md`, which loads itself there, is the short list it's held to |
-| Writing or modifying a widget | `docs/CGUI_WIDGETS.md` |
-| Touching `serialization/` or `template/` | `docs/CGUI_SERVER_AND_SERIALIZATION.md` |
-| Touching `dock/`, `workbench/` or `editor/` | `docs/CGUI_WORKBENCH_SERVICES.md` — **and add any new service API to it in the same commit** |
-| Touching `fs/`, `document/` or `workbench/editor/` | `docs/CGUI_WORKBENCH_SERVICES.md` §Resources and §Opening things — the same rule applies |
+| Always | `dev-docs/CGUI_INVARIANTS.md` — **the section for whatever you are about to touch**, not the whole file |
+| Touching style, CSS, painting, drawables, compositing | `dev-docs/CGUI_STYLE_RENDER_PIPELINE.md` |
+| Writing or changing CSS in `ui/styles/`, `ui/themes/` or `ui/schemes/` | [`dev-docs/CGUI_STYLESHEETS.md`](dev-docs/CGUI_STYLESHEETS.md): where a rule goes, names, and how a sheet is written. `ui/CLAUDE.md`, which loads itself there, is the short list it's held to |
+| Writing or modifying a widget | `dev-docs/CGUI_WIDGETS.md` |
+| Touching `serialization/` or `template/` | `dev-docs/CGUI_SERVER_AND_SERIALIZATION.md` |
+| Touching `dock/`, `workbench/` or `editor/` | `dev-docs/CGUI_WORKBENCH_SERVICES.md` — **and add any new service API to it in the same commit** |
+| Touching `fs/`, `document/` or `workbench/editor/` | `dev-docs/CGUI_WORKBENCH_SERVICES.md` §Resources and §Opening things — the same rule applies |
 | Touching any rendering/buffer/shader/VAO/mesh code | `CrystalGraphics/AGENTS.md` — it loads itself with any CrystalGraphics file and any file under CrystalGUI's `render/` or `lifecycle/`; read it by hand for rendering work anywhere else |
 | Working inside a package | its guide, the folder's `CLAUDE.md`, which loads itself (above). A package's guide is always `CLAUDE.md`; only a repository root keeps `AGENTS.md` |
-| Touching anything in `core/src/main/resources/assets/crystalgui/` — a sheet, an icon, a font | [`docs/CGUI_SHIPPED_ASSETS.md`](docs/CGUI_SHIPPED_ASSETS.md); CrystalGUI ships no shader: one the UI needs is a CrystalGraphics canvas feature |
-| Finding where something lives | [`docs/CGUI_ARCHITECTURE.md`](docs/CGUI_ARCHITECTURE.md) — every module and the package map of `core/` |
+| Touching anything in `core/src/main/resources/assets/crystalgui/` — a sheet, an icon, a font | [`dev-docs/CGUI_SHIPPED_ASSETS.md`](dev-docs/CGUI_SHIPPED_ASSETS.md); CrystalGUI ships no shader: one the UI needs is a CrystalGraphics canvas feature |
+| Finding where something lives | [`dev-docs/CGUI_ARCHITECTURE.md`](dev-docs/CGUI_ARCHITECTURE.md) — every module and the package map of `core/` |
 
 ## Where documentation goes
 
 `AGENTS.md` holds only what every session needs — rules and routing. New reference material goes to the doc that
-owns the subject (`docs/`), a package's rule to that package's `CLAUDE.md`, and a new invariant to
-`docs/CGUI_INVARIANTS.md`. Never append a section here; add a routing row if a new doc needs one.
+owns the subject (`dev-docs/`), a package's rule to that package's `CLAUDE.md`, and a new invariant to
+`dev-docs/CGUI_INVARIANTS.md`. Never append a section here; add a routing row if a new doc needs one.
 
 ## No re-delegation
 
@@ -58,28 +58,28 @@ questions too.
 
 | Read | When |
 |---|---|
-| **[`docs/CGUI_BUILD.md`](docs/CGUI_BUILD.md)** | **First, for anything about the build**: layout, commands and flags, what each check can see, releasing, and adding a Minecraft version |
+| **[`dev-docs/CGUI_BUILD.md`](dev-docs/CGUI_BUILD.md)** | **First, for anything about the build**: layout, commands and flags, what each check can see, releasing, and adding a Minecraft version |
 | [`CrystalGraphics/docs/BUILD.md`](CrystalGraphics/docs/BUILD.md) | The node tree, the toolchain per node, the pin catalog, stub mode — and step one of adding a Minecraft version |
-| [`docs/CGUI_CROSS_VERSION.md`](docs/CGUI_CROSS_VERSION.md) · `/cross-version` skill | Code or a platform service that must run on every version |
-| [`docs/CGUI_PROFILING.md`](docs/CGUI_PROFILING.md) · `/profiling` skill | Measuring anything — a slow frame, a hitch, an action, a before/after. After [`CrystalGraphics/docs/PROFILING.md`](CrystalGraphics/docs/PROFILING.md) |
+| [`dev-docs/CGUI_CROSS_VERSION.md`](dev-docs/CGUI_CROSS_VERSION.md) · `/cross-version` skill | Code or a platform service that must run on every version |
+| [`dev-docs/CGUI_PROFILING.md`](dev-docs/CGUI_PROFILING.md) · `/profiling` skill | Measuring anything — a slow frame, a hitch, an action, a before/after. After [`CrystalGraphics/docs/PROFILING.md`](CrystalGraphics/docs/PROFILING.md) |
 | **[`CrystalGraphics/docs/MINECRAFT_RENDERING_CONVENTIONS.md`](CrystalGraphics/docs/MINECRAFT_RENDERING_CONVENTIONS.md)** | **Anything drawn into Minecraft's frame, and every new Minecraft version**: how each version changed that frame — 26.2's reversed depth and float depth, the samplers and scissor Minecraft leaves bound — and what the engine does about each |
 | [`CrystalGraphics/singlejar-logic/README.md`](CrystalGraphics/singlejar-logic/README.md) | How one jar serves every loader. Before touching `singlejar-logic/`, relocation, remapping or the class-major ceiling |
 | [`CrystalGraphics/singlejar-logic/STUBS.md`](CrystalGraphics/singlejar-logic/STUBS.md) | Before adding a node, changing its pins, or touching a branch script's toolchain |
 | [`runtime/mc/modern/README.md`](runtime/mc/modern/README.md) | Before touching a modern node; each branch has its own `CLAUDE.md` |
 | [`download/README.md`](download/README.md) | Every address the runtime downloads from, and pinning a new version's script names |
-| [`docs/CGUI_SETUP.md`](docs/CGUI_SETUP.md) | Setting up a *consumer* mod on CrystalGUI |
+| [`dev-docs/CGUI_SETUP.md`](dev-docs/CGUI_SETUP.md) | Setting up a *consumer* mod on CrystalGUI |
 | `gl-debug-harness/AGENTS.md` | Writing a harness scene |
 
 ## Commands, checks and the rules the build will not tell you
 
-All in [`docs/CGUI_BUILD.md`](docs/CGUI_BUILD.md): every command and flag, the two jars, what each check can see,
+All in [`dev-docs/CGUI_BUILD.md`](dev-docs/CGUI_BUILD.md): every command and flag, the two jars, what each check can see,
 running Minecraft (`serverSmoke`, `runClient`, `prodSmoke` and the sweep), and its caveats. **`checkAllTargets`
 before every commit**, and name test classes: `./gradlew :core:test --tests "<Class>"` — a `com.crystalgui.ui.*`
 wildcard never reports.
 
 ## Supported versions
 
-Forge 1.7.10 · 1.8.8–1.12.2 · 1.13.2–1.21.11 · 26.1.1–26.3; NeoForge 1.20.2–26.3; Fabric 1.14.4–26.3 — with gaps. **Before code that differs by version**, read [`docs/CGUI_BUILD.md`](docs/CGUI_BUILD.md) § *Supported versions*: which versions are refused and why, which run Java 8, 26.x's Vulkan and unobfuscated names, 26.3's SDL3 input (`HostKeys.key`), and JOML below 1.19.3.
+Forge 1.7.10 · 1.8.8–1.12.2 · 1.13.2–1.21.11 · 26.1.1–26.3; NeoForge 1.20.2–26.3; Fabric 1.14.4–26.3 — with gaps. **Before code that differs by version**, read [`dev-docs/CGUI_BUILD.md`](dev-docs/CGUI_BUILD.md) § *Supported versions*: which versions are refused and why, which run Java 8, 26.x's Vulkan and unobfuscated names, 26.3's SDL3 input (`HostKeys.key`), and JOML below 1.19.3.
 
 ---
 
@@ -110,22 +110,22 @@ Guides below are relative to `core/src/main/java/com/crystalgui/` and load thems
 
 | I need to… | Read |
 |---|---|
-| Not repeat something already paid for | `docs/CGUI_INVARIANTS.md` |
-| Add or change a widget | `widget/CLAUDE.md` · `docs/CGUI_WIDGETS.md` |
+| Not repeat something already paid for | `dev-docs/CGUI_INVARIANTS.md` |
+| Add or change a widget | `widget/CLAUDE.md` · `dev-docs/CGUI_WIDGETS.md` |
 | Design or restyle a UI: a screen, HUD, app, panel or widget | `/cgui-design` skill, before any code |
-| Add a panel, a file type or a command to a workbench | `docs/CGUI_WORKBENCH_EXTENSIONS.md` |
-| Add a CSS property | `style/CLAUDE.md` § *Adding a CSS property* · `docs/CGUI_STYLE_RENDER_PIPELINE.md` |
-| Change how something paints | `render/CLAUDE.md` · `docs/CGUI_STYLE_RENDER_PIPELINE.md` §5–§8 |
+| Add a panel, a file type or a command to a workbench | `dev-docs/CGUI_WORKBENCH_EXTENSIONS.md` |
+| Add a CSS property | `style/CLAUDE.md` § *Adding a CSS property* · `dev-docs/CGUI_STYLE_RENDER_PIPELINE.md` |
+| Change how something paints | `render/CLAUDE.md` · `dev-docs/CGUI_STYLE_RENDER_PIPELINE.md` §5–§8 |
 | Work on layout / Taffy | `ui/box/CLAUDE.md`, and `style/CLAUDE.md` § *`BoxStyle`* — the defaults diverge from CSS |
 | Work on events, focus, hover, drag | `ui/service/CLAUDE.md` |
-| Read or write a `.cgui` tree | `template/CLAUDE.md` · `docs/CGUI_SERVER_AND_SERIALIZATION.md` |
+| Read or write a `.cgui` tree | `template/CLAUDE.md` · `dev-docs/CGUI_SERVER_AND_SERIALIZATION.md` |
 | Keep files, a cache or a download (CrystalGraphics owns the plumbing) | `core/storage/CLAUDE.md` · `CrystalGraphics/docs/STORAGE.md` |
 | Understand a frame | [Frame lifecycle](#frame-lifecycle) |
 | Debug "my selector doesn't match" or "my layout is wrong by default" | [Load-bearing invariants](#load-bearing-invariants) |
 | Work on a Minecraft host | `runtime/mc/CLAUDE.md` — loader modules are wiring, never logic |
-| Ship an asset or a theme | `docs/CGUI_SHIPPED_ASSETS.md` |
+| Ship an asset or a theme | `dev-docs/CGUI_SHIPPED_ASSETS.md` |
 | Add or move a runtime download | `download/CLAUDE.md` |
-| Find where something lives | `docs/CGUI_ARCHITECTURE.md` |
+| Find where something lives | `dev-docs/CGUI_ARCHITECTURE.md` |
 | Add a rendering backend capability | [CrystalGraphics boundary](#crystalgraphics-ownership-boundary) · `CrystalGraphics/AGENTS.md` |
 
 ---
@@ -134,7 +134,7 @@ Guides below are relative to `core/src/main/java/com/crystalgui/` and load thems
 
 `settings.gradle.kts` includes the engine modules, the loader trees and the harness. `taffy`, `gl-debug-harness` and
 `CrystalGraphics` are git submodules (clone with `--recursive`); CrystalGraphics is a composite `includeBuild`
-resolved to local source. Each row in full: [`docs/CGUI_ARCHITECTURE.md`](docs/CGUI_ARCHITECTURE.md).
+resolved to local source. Each row in full: [`dev-docs/CGUI_ARCHITECTURE.md`](dev-docs/CGUI_ARCHITECTURE.md).
 
 | Module | What it is |
 |---|---|
@@ -142,7 +142,8 @@ resolved to local source. Each row in full: [`docs/CGUI_ARCHITECTURE.md`](docs/C
 | `language/` | The language stack: grammars, engines, Run. Ships as its own mod, `crystalgui_language`; `core/` and the host jar never name it |
 | `taffy/` | The layout engine, vendored and forked (`taffy/MODIFICATIONS.md`) |
 | `gl-debug-harness/`, `harness-scenes/` | The harness (CrystalGraphics and CrystalGUI as libraries) and CrystalGUI's scenes for it |
-| `examples/` | Example mods (`examples/bank`), compiled and tested here and in none of the jars. Public API only |
+| `docs/` | The guides, the reference, their pictures and the example mods: [CrystalGUI-Docs](https://github.com/CrystalGraphics/CrystalGUI-Docs), a submodule that a clone leaves empty until `git submodule update --init --checkout docs`. **Commit there first, on a branch, then commit its pointer here** |
+| `docs/examples/` | Example mods (`docs/examples/bank`), compiled and tested here and in none of the jars. Public API only |
 | `CrystalGraphics/` | The rendering backend. Consumed, never reimplemented |
 | `runtime/mc/1710/`, `legacy/`, `modern/` | The hosts: Forge 1.7.10; Forge 1.8–1.12.2; Forge 1.13.2+, NeoForge 1.20.2+ and Fabric 1.14.4+ |
 | `runtime/mc/shared/`, `forge-stubs/` | What several hosts share, merged once: `forge-stubs/` is every Forge and NeoForge `@Mod` class |
@@ -156,7 +157,7 @@ resolved to local source. Each row in full: [`docs/CGUI_ARCHITECTURE.md`](docs/C
 | `language/src/test/` | ✅ (plus the tree-sitter natives) | Grammars, queries, the tokenizer. Skips cleanly when a native will not load on the running platform |
 | harness scenes | ✅ full GL | Anything visual |
 
-**The classpath is a dedicated server's**: CrystalGraphics `core` and `platform`, no GL context, no fonts. JOML and Taffy **must stay** on it — `UINode` and `ElementStyle` have fields of their types. Why each: [`docs/CGUI_ARCHITECTURE.md`](docs/CGUI_ARCHITECTURE.md) § *The headless classpath*.
+**The classpath is a dedicated server's**: CrystalGraphics `core` and `platform`, no GL context, no fonts. JOML and Taffy **must stay** on it — `UINode` and `ElementStyle` have fields of their types. Why each: [`dev-docs/CGUI_ARCHITECTURE.md`](dev-docs/CGUI_ARCHITECTURE.md) § *The headless classpath*.
 
 ---
 
@@ -191,7 +192,7 @@ a broken selector rather than as a skipped pass.
 
 # Load-bearing invariants
 
-**[`docs/CGUI_INVARIANTS.md`](docs/CGUI_INVARIANTS.md)**, grouped by subsystem: read the section for what you are about to
+**[`dev-docs/CGUI_INVARIANTS.md`](dev-docs/CGUI_INVARIANTS.md)**, grouped by subsystem: read the section for what you are about to
 touch, never front to back. The nine that bite most often:
 
 | | |
@@ -251,7 +252,7 @@ The buffer and mesh ownership map is `CrystalGraphics/AGENTS.md`.
 held keys and modifiers from its document's `Input`** (`Input.modifiersNow()`), as of the event it handles, never
 `CgInput`; it plays sounds with `CgSounds.play2D` and sets the cursor with `CursorService`, both callable from any
 thread; and it reaches the clipboard through `CgHostThread.CLIENT` (`run` to write, `call(CgClipboard::get).then(...)`
-to read). The bundle and its slots, and what is reached where: [`docs/CGUI_ARCHITECTURE.md`](docs/CGUI_ARCHITECTURE.md) § *The platform seam*.
+to read). The bundle and its slots, and what is reached where: [`dev-docs/CGUI_ARCHITECTURE.md`](dev-docs/CGUI_ARCHITECTURE.md) § *The platform seam*.
 
 ## Lombok
 
@@ -263,13 +264,13 @@ subclass.
 
 # Package map
 
-Every package of `core/` and what it owns: [`docs/CGUI_ARCHITECTURE.md`](docs/CGUI_ARCHITECTURE.md) § *Package map*. `render/` is top-level, not under `core/`; there is no `core/input/`, `core/sound/` or `core/event/`.
+Every package of `core/` and what it owns: [`dev-docs/CGUI_ARCHITECTURE.md`](dev-docs/CGUI_ARCHITECTURE.md) § *Package map*. `render/` is top-level, not under `core/`; there is no `core/input/`, `core/sound/` or `core/event/`.
 
 ---
 
 # Documentation index
 
-Each doc in `docs/` is written to be read on its own; [`docs/CGUI_ARCHITECTURE.md`](docs/CGUI_ARCHITECTURE.md) § *Docs* says when to open each. The ones the tables above do not route to:
+Each doc in `dev-docs/` is written to be read on its own; [`dev-docs/CGUI_ARCHITECTURE.md`](dev-docs/CGUI_ARCHITECTURE.md) § *Docs* says when to open each. The ones the tables above do not route to:
 
 - **`CGUI_SETUP.md`**, **`CGUI_BUILDING_UIS.md`**, **`CGUI_WORKBENCH_EXTENSIONS.md`** — the user-facing guides: setting up a consumer mod, building a UI on CrystalGUI, extending somebody else's workbench
 - `CGUI_THEMING.md` — its token table is generated: regenerate it from the failing test, never by hand
@@ -284,7 +285,7 @@ Each doc in `docs/` is written to be read on its own; [`docs/CGUI_ARCHITECTURE.m
 
 ## External references
 
-In-repo checkouts under `research_repos/`, never dependencies: **LDLib2** (widget and Ore-theme prior art), **taffy** (the layout engine's extracted sources — read them rather than guess), **monaco** (where every "VS Code does X" in `text.cursor` was read), **mc1201_sources** (an extracted 1.20.1 tree — cite it). Paths and what to search: [`docs/CGUI_ARCHITECTURE.md`](docs/CGUI_ARCHITECTURE.md) § *External references*.
+In-repo checkouts under `research_repos/`, never dependencies: **LDLib2** (widget and Ore-theme prior art), **taffy** (the layout engine's extracted sources — read them rather than guess), **monaco** (where every "VS Code does X" in `text.cursor` was read), **mc1201_sources** (an extracted 1.20.1 tree — cite it). Paths and what to search: [`dev-docs/CGUI_ARCHITECTURE.md`](dev-docs/CGUI_ARCHITECTURE.md) § *External references*.
 
 ---
 

@@ -274,7 +274,7 @@ val deploySingleJars = tasks.register("deploySingleJars") {
  * One instance per Minecraft major, and the first and last of a major with many minors -- on every loader
  * from 1.20, where all three ship. Thirty clients where every instance is over a hundred. OLDEST
  * FIRST: prodSmoke runs a named list in its order, so the batch running says how far along it is.
- * docs/CGUI_BUILD.md § A wide check is the sweep.
+ * dev-docs/CGUI_BUILD.md § A wide check is the sweep.
  */
 val prodSmokeSweep = listOf(
     "1710", "189forge", "1102forge", "1122forge", "1132forge",

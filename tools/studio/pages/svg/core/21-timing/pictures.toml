@@ -4,7 +4,7 @@
 # The window after each step, on a stage with the page's classes. The finished one is the mod's own window.
 
 page = "docs/svg/core/21-timing.md"
-images = "images/svg/core/21-timing"
+images = "docs/images/svg/core/21-timing"
 examples = ["svg/core/21-timing-finished"]
 
 [defaults]
@@ -16,7 +16,7 @@ cursor = false
 scale = 2
 
 [lesson]
-starter = "examples/svg/core/21-timing"
+starter = "docs/examples/svg/core/21-timing"
 sheet = "src/main/resources/assets/wolfquest/ui/styles/tickets.css"
 
 [[picture]]
@@ -25,7 +25,6 @@ step = 7
 cursor = true
 moving = true
 scale = 1.6
-lossy = 88
 clip = { seconds = 8.4, fps = 30, start = [["point", "window", 470, 400]], later = [[0.5, ["glide", ".checkout", 180, 252, 0.6]], [1.3, ["click", ".checkout", 180, 252]], [2.4, ["glide", "window", 470, 400, 0.6]]] }
 
 [[picture]]
@@ -79,7 +78,6 @@ stage = { class = "page", children = [{ kind = "text", class = "words", text = "
 crop = ".checkout"
 moving = true
 scale = 2
-lossy = 88
 clip = { seconds = 3.2, fps = 30, start = [], later = [] }
 
 [[picture]]
@@ -111,7 +109,6 @@ stage = { class = "page", children = [{ kind = "text", class = "words", text = "
 crop = ".checkout"
 moving = true
 scale = 2
-lossy = 88
 clip = { seconds = 3.2, fps = 30, start = [], later = [] }
 
 [[picture]]
@@ -146,7 +143,6 @@ stage = { class = "page", children = [{ kind = "text", class = "words", text = "
 crop = ".checkout"
 moving = true
 scale = 2
-lossy = 88
 clip = { seconds = 3.2, fps = 30, start = [], later = [] }
 
 [[picture]]
@@ -182,7 +178,6 @@ crop = ".checkout"
 cursor = true
 moving = true
 scale = 2
-lossy = 88
 clip = { seconds = 4.0, fps = 30, start = [["point", ".checkout", 330, 270]], later = [[0.4, ["glide", ".checkout", 180, 252, 0.6]], [1.2, ["click", ".checkout", 180, 252]], [2.4, ["glide", ".checkout", 330, 270, 0.6]]] }
 
 [[picture]]
@@ -191,7 +186,6 @@ step = 6
 cursor = true
 moving = true
 scale = 1.6
-lossy = 88
 clip = { seconds = 4.0, fps = 30, start = [["point", "window", 470, 400]], later = [[0.3, ["glide", ".checkout", 180, 252, 0.5]], [0.9, ["click", ".checkout", 180, 252]]] }
 
 [[picture]]
@@ -221,7 +215,6 @@ stage = { class = "page", children = [{ kind = "text", class = "words", text = "
 crop = ".checkout"
 moving = true
 scale = 2
-lossy = 88
 clip = { seconds = 2.4, fps = 30, start = [], later = [] }
 
 [[picture]]
@@ -264,7 +257,6 @@ crop = ".chest"
 window = [20, 20, 520, 360]
 moving = true
 scale = 1.6
-lossy = 88
 clip = { seconds = 2.75, fps = 30, start = [], later = [] }
 
 [[picture]]
@@ -349,5 +341,4 @@ crop = ".uses"
 window = [20, 20, 900, 480]
 moving = true
 scale = 1.6
-lossy = 88
 clip = { seconds = 4.0, fps = 30, start = [], later = [] }

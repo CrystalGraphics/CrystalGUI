@@ -1,5 +1,5 @@
 page = "docs/css/reference/text/emoji.md"
-images = "images/css/reference/text/emoji"
+images = "docs/images/css/reference/text/emoji"
 examples = []
 
 [defaults]
@@ -212,7 +212,6 @@ panel = [{ }]
 
 [[picture]]
 name = "variant-effects"
-lossy = 85
 clip = { seconds = 3, fps = 15, start = [] }
 moving = true
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "row gold", children = [{ kind = "text", class = "key", text = "gold" }, { kind = "text", class = "set", text = "😭 🔥 💔 💀 💪 🐺 ❤" }] }, { class = "row neon", children = [{ kind = "text", class = "key", text = "neon" }, { kind = "text", class = "set", text = "😭 🔥 💔 💀 💪 🐺 ❤" }] }, { class = "row fire", children = [{ kind = "text", class = "key", text = "fire" }, { kind = "text", class = "set", text = "😭 🔥 💔 💀 💪 🐺 ❤" }] }, { class = "row gem", children = [{ kind = "text", class = "key", text = "prism" }, { kind = "text", class = "set", text = "😭 🔥 💔 💀 💪 🐺 ❤" }] }, { class = "row jewel", children = [{ kind = "text", class = "key", text = "jewels" }, { kind = "text", class = "set", text = "😭 🔥 💔 💀 💪 🐺 ❤" }] }] }] }
@@ -234,7 +233,6 @@ panel = [{ }]
 [[picture]]
 name = "emoji-effects"
 window = [20, 20, 760, 720]
-lossy = 85
 clip = { seconds = 3, fps = 15, start = [] }
 moving = true
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "row gold", children = [{ kind = "text", class = "key", text = "gold" }, { kind = "text", class = "set", text = "😭 🔥 💔 💀 💪 🐺 ❤️" }] }, { class = "row neon", children = [{ kind = "text", class = "key", text = "neon" }, { kind = "text", class = "set", text = "😭 🔥 💔 💀 💪 🐺 ❤️" }] }, { class = "row fire", children = [{ kind = "text", class = "key", text = "fire" }, { kind = "text", class = "set", text = "😭 🔥 💔 💀 💪 🐺 ❤️" }] }, { class = "row gem", children = [{ kind = "text", class = "key", text = "prism" }, { kind = "text", class = "set", text = "😭 🔥 💔 💀 💪 🐺 ❤️" }] }, { class = "row jewel", children = [{ kind = "text", class = "key", text = "jewels" }, { kind = "text", class = "set", text = "😭 🔥 💔 💀 💪 🐺 ❤️" }] }, { class = "row aura", children = [{ kind = "text", class = "key", text = "aura" }, { kind = "text", class = "set", text = "😭 🔥 💔 💀 💪 🐺 ❤️" }] }, { class = "row ring", children = [{ kind = "text", class = "key", text = "mario" }, { kind = "text", class = "set", text = "😭 🔥 💔 💀 💪 🐺 ❤️" }] }] }] }

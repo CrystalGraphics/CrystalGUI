@@ -1,150 +1,150 @@
 {
  "hyphenate-character": {
   "inputs": "8be8721c29ac1233",
-  "file": "08bdb8b41bbb1aff"
+  "file": "5d3c0b242c577f25"
  },
  "hyphenate-limit-chars": {
   "inputs": "fa191684cda3a2c6",
-  "file": "b3c419db48244289"
+  "file": "c7c5ac45169f88ba"
  },
  "hyphens": {
   "inputs": "754465921168be17",
-  "file": "756f8bfbab14a324"
+  "file": "8b78d0e0025b7cf1"
  },
  "letter-spacing": {
   "inputs": "1f02f2b25e99cd6e",
-  "file": "8e1def8941c5fb09"
+  "file": "80905d337e94ebf5"
  },
  "line-clamp": {
   "inputs": "127ff510be20d292",
-  "file": "038e2e76304a6b8c"
+  "file": "e3d585fa54f56eae"
  },
  "line-clamp-marker": {
   "inputs": "aae602eb671cf4b7",
-  "file": "abc0615d5bc67e44"
+  "file": "b38b38027a24ad1a"
  },
  "line-height": {
   "inputs": "7140f1fd93aee05a",
-  "file": "2f45e3125520c9ec"
+  "file": "c4d5161855cc598e"
  },
  "line-height-field": {
   "inputs": "2db83c6f1dd34429",
-  "file": "a8ccd93d44c37451"
+  "file": "61f96d7217e9abaa"
  },
  "lines-and-wrapping": {
   "inputs": "7dca58784f0e4541",
-  "file": "968d3850abebeaa6"
+  "file": "7ecb26bf6d1db2cc"
  },
  "lines-on-the-text": {
   "inputs": "c46e7167ce7c8b01",
-  "file": "a0d8658eb25bef41"
+  "file": "7827367c852de366"
  },
  "max-lines": {
   "inputs": "e4608eb6f2aa5074",
-  "file": "f3a210fbb6050ce9"
+  "file": "8876e73da3408e11"
  },
  "overflow-wrap": {
   "inputs": "64d006df0824d2a3",
-  "file": "b4fe87ec765d3650"
+  "file": "bf21cb3d1b867d6f"
  },
  "tab-size": {
   "inputs": "eab94c45b8f71527",
-  "file": "784aac7e17577019"
+  "file": "1ecb7f4f426f198b"
  },
  "text-align": {
   "inputs": "fc3067db959dadeb",
-  "file": "f8c99241b136aa27"
+  "file": "51a997541124c038"
  },
  "text-align-justify": {
   "inputs": "8a09d46d6ef633c0",
-  "file": "14f47278a0ffe2ad"
+  "file": "7c3ed98f76791f46"
  },
  "text-align-last": {
   "inputs": "5f7a0a3218af0730",
-  "file": "f71a74b401465480"
+  "file": "5b87c347cea95a34"
  },
  "text-align-wrapped": {
   "inputs": "b0b4ed889f2b1338",
-  "file": "e25d0548f719fe4a"
+  "file": "8c1a3a48b26fa82a"
  },
  "text-decoration-color": {
   "inputs": "49ce44c7b0f35668",
-  "file": "186188f51af501a6"
+  "file": "4d63a72b6c84c66d"
  },
  "text-decoration-errors": {
   "inputs": "ae5ea8cbba0db6d7",
-  "file": "7b1b0bf8ab433ccc"
+  "file": "e19a17ef0b47c2c9"
  },
  "text-decoration-inset": {
   "inputs": "a9f3a6fced6b87f5",
-  "file": "cff5f2e05a32292c"
+  "file": "23347fd4243fb874"
  },
  "text-decoration-line": {
   "inputs": "a11f45357612a10a",
-  "file": "116af11949b5b0f6"
+  "file": "fb2d51de55fb6649"
  },
  "text-decoration-skip-ink": {
   "inputs": "66150e8138f46d1f",
-  "file": "e6239924a8d1910e"
+  "file": "53813ae1f18fc2f1"
  },
  "text-decoration-style": {
   "inputs": "a169d1cb144f5884",
-  "file": "89ab351caacdacba"
+  "file": "25d6b0ea780b6449"
  },
  "text-decoration-thickness": {
   "inputs": "4530fed8680cb3e2",
-  "file": "7dd8e6c0c7131235"
+  "file": "1e7d2474531af47c"
  },
  "text-indent": {
   "inputs": "754a58ce21ff7eb8",
-  "file": "67f5a0ade7565ddd"
+  "file": "9a8e51843647d1c5"
  },
  "text-justify": {
   "inputs": "4df1e86a098efb76",
-  "file": "b246c567bacb791a"
+  "file": "a2936be04339e93a"
  },
  "text-offset": {
   "inputs": "032f0ee200b53a7d",
-  "file": "164352488bb5b662"
+  "file": "fa429faadef76d54"
  },
  "text-overflow": {
   "inputs": "04b5398c3ddbc7ec",
-  "file": "9dae82404bd7eebd"
+  "file": "03a2b9f5d265c44d"
  },
  "text-underline-offset": {
   "inputs": "a8c5d430fc640fb4",
-  "file": "0b39029c21b4c60b"
+  "file": "8b5296369c180615"
  },
  "text-underline-position": {
   "inputs": "20a35ef931cc919c",
-  "file": "13452606897b47c9"
+  "file": "9b784cfae1d71f64"
  },
  "text-wrap": {
   "inputs": "05ca679249dbdf44",
-  "file": "378b8162ccc6fba1"
+  "file": "686204804c36a344"
  },
  "text-wrap-style": {
   "inputs": "b779895b6a88c61d",
-  "file": "1e3e090fb61f5f99"
+  "file": "4cd9d388bf9a90c9"
  },
  "white-space": {
   "inputs": "c971d9deca2fd613",
-  "file": "7145c4a35986b9e1"
+  "file": "d593c8ae759bf4dd"
  },
  "white-space-collapse": {
   "inputs": "a1fccd5123bbe446",
-  "file": "2132f8ea362c460d"
+  "file": "678480af676ed348"
  },
  "word-break": {
   "inputs": "3dd0e3a1b9e30116",
-  "file": "eec9386214bf3cd0"
+  "file": "4f652c1bc55024b8"
  },
  "word-break-keep-all": {
   "inputs": "6d29c66169abfa5b",
-  "file": "6efd43c9ceb24fe2"
+  "file": "7b9b1575c4b6559f"
  },
  "word-spacing": {
   "inputs": "cd073cc279fe786c",
-  "file": "110348f88c7bdee8"
+  "file": "8745536a3c4ec0b6"
  }
 }
