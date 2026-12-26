@@ -6,6 +6,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.junit.Test;
 
@@ -19,9 +20,8 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 
 /**
- * Grids and flexboxes laid out as Chrome lays them out, to within a pixel. {@code tools/conformance/layout.py} wrote down the
- * pages and Chrome's boxes: {@code grid.json} and {@code flexbox.json} are Taffy's own, and {@code subgrid.json} the web
- * platform tests' {@code css-grid/subgrid}.
+ * Pages laid out as Chrome lays them out, to within a pixel. {@code tools/conformance/layout.py} wrote down the pages and
+ * Chrome's boxes: {@code subgrid.json} and {@code css_flexbox.json} are the web platform tests', and the rest Taffy's own.
  */
 public class LayoutConformanceTest {
 
@@ -45,6 +45,9 @@ public class LayoutConformanceTest {
             Map.entry("independent-formatting-context", "Chrome gives a size-contained subgrid no height, despite height: 100px"),
             Map.entry("standalone-axis-size-002", "min-content stays as wide as the tracks' percentages are of"),
             Map.entry("subgrid-paint-containment-change-crash", "a list of names gives the span, as the spec says; Chrome's is 1"));
+
+    private static final Set<String> FORMS = Set.of("button", "fieldset", "input", "textarea", "select", "legend");
+    private static final Set<String> SCROLLBARS_LEFT_OUT = Set.of("grid", "flexbox");
 
     private record Page(UIDocument document, UIElement body, List<JsonObject> nodes, List<UIElement> elements) {}
 
@@ -117,7 +120,8 @@ public class LayoutConformanceTest {
         return count == 0 ? "" : count + " of " + page.nodes.size() + ":" + wrong;
     }
 
-    private static void play(Score score, String file, String pages) throws IOException {
+    /** Plays one recording, each page named {@code pages + its name + suffix} in the failing list. */
+    private static void play(Score score, String file, String pages, String suffix) throws IOException {
         for (Map.Entry<String, JsonElement> each : read(file).entrySet()) {
             JsonObject page = each.getValue().getAsJsonObject();
             String name = each.getKey();
@@ -128,11 +132,20 @@ public class LayoutConformanceTest {
                 score.leaveOut("Chrome fails it too");
                 continue;
             }
-            if (reason.contains("button") || reason.contains("fieldset")) {
+            if (reason.equals("script")) {
+                score.leaveOut("needs JavaScript to run");
+                continue;
+            }
+            if (without.contains("iframe") || without.contains("video")) {
+                score.leaveOut("frames and video, which aren't CSS");
+                continue;
+            }
+            if (without.stream().anyMatch(FORMS::contains)) {
                 score.leaveOut("form controls, which only a web page has");
                 continue;
             }
-            if (reason.contains("scrollbar")) {
+            // The sets scored before scrollbars had to count; a new one counts them as anything else we lack
+            if (reason.contains("scrollbar") && SCROLLBARS_LEFT_OUT.contains(score.name())) {
                 score.leaveOut("scrollbars that take up room, as a browser's own do");
                 continue;
             }
@@ -140,7 +153,7 @@ public class LayoutConformanceTest {
                 score.leaveOut("the page can't be recorded");
                 continue;
             }
-            score.check(pages + name + ".html", "every element is where Chrome puts it", () -> {
+            score.check(pages + name + suffix, "every element is where Chrome puts it", () -> {
                 // CSS that the recorded pages can't ask for: a feature that isn't checked is a failure, not an exception
                 if (!reason.isEmpty()) return "not checked yet: " + reason;
                 String wrong = faults(page);
@@ -153,15 +166,43 @@ public class LayoutConformanceTest {
     @Test
     public void grid() throws IOException {
         Score score = new Score("grid");
-        play(score, "grid.json", "taffy/grid/");
-        play(score, "subgrid.json", "css/css-grid/subgrid/");
+        play(score, "grid.json", "taffy/grid/", ".html");
+        play(score, "subgrid.json", "css/css-grid/subgrid/", ".html");
         score.hold();
     }
 
     @Test
     public void flexbox() throws IOException {
         Score score = new Score("flexbox");
-        play(score, "flexbox.json", "taffy/flex/");
+        play(score, "flexbox.json", "taffy/flex/", ".html");
+        score.hold();
+    }
+
+    @Test
+    public void block() throws IOException {
+        Score score = new Score("block");
+        for (String set : List.of("block", "blockflex", "blockgrid", "gridflex")) play(score, set + ".json", "taffy/" + set + "/", ".html");
+        score.hold();
+    }
+
+    @Test
+    public void floats() throws IOException {
+        Score score = new Score("float");
+        play(score, "float.json", "taffy/float/", ".html");
+        score.hold();
+    }
+
+    @Test
+    public void gridLanes() throws IOException {
+        Score score = new Score("grid_lanes");
+        play(score, "grid_lanes.json", "taffy/grid_lanes/", ".html");
+        score.hold();
+    }
+
+    @Test
+    public void cssFlexbox() throws IOException {
+        Score score = new Score("css_flexbox");
+        play(score, "css_flexbox.json", "css/css-flexbox/", "");
         score.hold();
     }
 }

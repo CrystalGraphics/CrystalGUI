@@ -40,7 +40,7 @@
       const c = getComputedStyle(e);
       if (c.float !== 'none') skip.push('float');
       if (c.writingMode !== 'horizontal-tb') skip.push('writing-mode');
-      if (/^(FIELDSET|BUTTON|INPUT|TABLE|IMG|CANVAS|TEXTAREA|LEGEND)$/.test(e.tagName)) skip.push(e.tagName.toLowerCase());
+      if (/^(FIELDSET|BUTTON|INPUT|SELECT|TABLE|IMG|CANVAS|TEXTAREA|LEGEND|IFRAME|VIDEO)$/.test(e.tagName)) skip.push(e.tagName.toLowerCase());
       if (/scroll/.test(c.overflowX + c.overflowY + c.scrollbarGutter) || c.scrollbarGutter !== 'auto') skip.push('scrollbar');
       if (/auto/.test(c.overflowX + c.overflowY)) skip.push('overflow auto');
       if (c.position === 'fixed') skip.push(c.position);
@@ -60,7 +60,7 @@
       if (!shrinking || !/flex/.test(old.get(e.parentElement) || '')) e.style.setProperty('flex-shrink', '0', 'important');
     }
     const rules = [];
-    for (const sheet of document.styleSheets) { try { for (const r of sheet.cssRules) if (r.style) rules.push(r); } catch (x) {} }
+    for (const sheet of document.styleSheets) { try { for (const r of sheet.cssRules) if (r.style && r.selectorText) rules.push(r); } catch (x) {} }
     const weight = s => (s.match(/#/g) || []).length * 100 + (s.match(/[.\[:]/g) || []).length * 10 + (s.match(/(^|[\s>+~])[a-z]/gi) || []).length;
     const own = e => {
       const out = {}, root = parseFloat(getComputedStyle(document.documentElement).fontSize), em = parseFloat(getComputedStyle(e).fontSize);
@@ -92,6 +92,8 @@
           || (out[p] === '0' && /^flex/.test(p)) || (out[p] === 'row' && p === 'grid-auto-flow') || (out[p] === 'nowrap' && p === 'flex-wrap')) delete out[p];
       }
       if (shrinking && c.flexShrink !== '0') out['flex-shrink'] = c.flexShrink;
+      // The dir attribute is a direction no rule wrote
+      if (e.hasAttribute('dir')) out.direction ||= c.direction;
       return out;
     };
     const origin = document.body.getBoundingClientRect();
