@@ -211,6 +211,12 @@ And it goes further than a browser does:
 
 ## A full SVG engine, where every shape is alive
 
+<!-- DRAFT PICTURE, transit map: start -->
+
+<img src="docs/images/readme/transit-map.avif" width="880" alt="A map of a city's trains made with CrystalGUI, with white trains sliding along five coloured lines. Pointing at a line in the list brings it forward, and pressing a station zooms in to it and counts its next trains down to now">
+
+<!-- DRAFT PICTURE, transit map: end -->
+
 Most UI libraries can load an SVG as a picture. Here, every shape in it is a real element that you can style, animate and
 click. CrystalGUI takes nearly every SVG element that Chromium does, and we compare what it draws with Chrome, using the
 browsers' own test pictures. **100% of the still pictures** (753 of 753) and **100% of the SMIL animations** (74 of 74) match
