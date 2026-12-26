@@ -129,7 +129,10 @@ public class ServerContentUrlsTest {
         String file = "srvweb:ui/a";
         assertEquals("server+https://example.com/x.png", SheetUrls.against("https://example.com/x.png", file));
         assertEquals("mymod:textures/x.png", SheetUrls.against("mymod:textures/x.png", file));
-        assertEquals("data:image/gif;base64,R0lG", SheetUrls.against("data:image/gif;base64,R0lG", file));
+        // Marked, so it is held to a server's picture limits
+        assertEquals("server+data:image/gif;base64,R0lG", SheetUrls.against("data:image/gif;base64,R0lG", file));
+        assertEquals("server+data:image/svg+xml,<svg fill='rgb(0,0,0)'/>",
+                SheetUrls.resolvePath("data:image/svg+xml,<svg fill='rgb(0,0,0)'/>", file));
         for (String local : new String[] {"C:/secret.png", "c:\\secret.png", "file:///etc/passwd", "D:secret.png"}) {
             assertEquals(local, "", SheetUrls.against(local, file));
         }

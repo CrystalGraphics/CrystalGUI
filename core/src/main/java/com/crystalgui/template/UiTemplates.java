@@ -245,7 +245,9 @@ public final class UiTemplates {
         }
         if (!value.isJsonPrimitive() || !value.getAsJsonPrimitive().isString()) return value;
         String text = value.getAsString();
-        return new JsonPrimitive(CgWebUrl.is(text) ? CgWeb.ofServer(text) : SheetUrls.resolve(text, origin));
+        // A data: picture too, so it is held to a server's limits; only a picture's, since a label may start "data:"
+        boolean marked = CgWebUrl.is(text) || text.regionMatches(true, 0, "data:image/", 0, 11);
+        return new JsonPrimitive(marked ? CgWeb.ofServer(text) : SheetUrls.resolve(text, origin));
     }
 
     // ── Reading ─────────────────────────────────────────────────────────────

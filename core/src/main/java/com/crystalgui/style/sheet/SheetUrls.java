@@ -108,7 +108,7 @@ public final class SheetUrls {
      * }</pre>
      */
     public static String resolvePath(String path, String file) {
-        return path.indexOf('(') >= 0 && !CgWebUrl.is(path) ? resolve(path, file) : against(path.trim(), file);
+        return path.indexOf('(') >= 0 && !CgWebUrl.is(path) && !CgDataUrl.is(path) ? resolve(path, file) : against(path.trim(), file);
     }
 
     /** Which strings of a function are URLs: {@code url("a")}, {@code image-set("a" 1x)}, {@code sprite("a", ...)}. */
@@ -137,11 +137,14 @@ public final class SheetUrls {
     /** {@code path} read from the folder of {@code file} ({@code namespace:folder/name}); as it is where it is not relative. */
     static String against(String path, String file) {
         if (path.isEmpty() || path.charAt(0) == '#') return path;
-        if (!isServers(file)) return locate(path, file);
         String found = locate(path, file);
-        if (CgWebUrl.is(found)) return CgWeb.ofServer(found);
+        if (!isServers(file)) {
+            // A website's data: picture is the website's
+            return CgWebUrl.is(file) && CgDataUrl.is(found) ? CgWeb.ofServer(found) : found;
+        }
+        if (CgWebUrl.is(found) || CgDataUrl.is(found)) return CgWeb.ofServer(found);
         // Nothing of this machine's: a path left as written could be a file on it
-        return CgDataUrl.is(found) || RESOURCE_ID.matcher(found).matches() ? found : "";
+        return RESOURCE_ID.matcher(found).matches() ? found : "";
     }
 
     private static String locate(String path, String file) {

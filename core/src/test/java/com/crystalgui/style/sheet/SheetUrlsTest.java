@@ -33,7 +33,7 @@ public class SheetUrlsTest {
         assertEquals("https://cdn.example.com/d.png", SheetUrls.against("//cdn.example.com/d.png", sheet));
         assertEquals("http://other.net/e.png", SheetUrls.against("http://other.net/e.png", sheet));
         assertEquals("mymod:textures/f.png", SheetUrls.against("mymod:textures/f.png", sheet));
-        assertEquals("data:image/gif;base64,R0lG", SheetUrls.against("data:image/gif;base64,R0lG", sheet));
+        assertEquals("server+data:image/gif;base64,R0lG", SheetUrls.against("data:image/gif;base64,R0lG", sheet));
         for (String local : new String[] {"C:/secret.png", "c:\secret.png", "file:///etc/passwd", "D:secret.png"}) {
             String resolved = SheetUrls.against(local, sheet);
             assertEquals(local, true, resolved.isEmpty() || resolved.startsWith("https://"));
