@@ -69,15 +69,6 @@ public class QuickPick extends Popover {
 
     public static final Name NAME = Name.of("quickpick");
 
-    /**
-     * Whether the user has resized this picker, so auto-sizing stops.
-     *
-     * <p>{@code isUserSizedHeight()} came from {@code UIResizer}, which has no counterpart on this
-     * engine — D6 chose a resize MODE over an edge band and 6.0 did not build it. A field is what
-     * the resizer set anyway, and it is the honest placeholder: nothing sets it yet, so the picker
-     * auto-sizes always, which is what it did before anyone dragged it.</p>
-     */
-    private boolean userSizedHeight;
 
     public static final String CONTENT_CLASS = "quick-pick-content";
 
@@ -127,14 +118,14 @@ public class QuickPick extends Popover {
     /** Logical px. Wide enough for a long command with its accelerator, narrow enough to read as an
      * overlay rather than a panel. VS Code uses 600 CSS px; this is smaller because the host is a game
      * window at {@code uiScale} 2, where 600 logical px is most of the screen. */
-    private static final float PREFERRED_WIDTH = 420f;
+    private static final float PREFERRED_WIDTH = 840f;
 
     /** Kept clear of the window edges when the window is narrower than {@link #PREFERRED_WIDTH}. */
-    private static final float MIN_MARGIN = 16f;
+    private static final float MIN_MARGIN = 32f;
 
     /** How far down the window the palette sits. Near the top, out of the way of what you are looking at —
      * VS Code's placement rather than IntelliJ's centred one, because this floats over a game. */
-    private static final float TOP_OFFSET = 48f;
+    private static final float TOP_OFFSET = 96f;
 
     /**
      * Row height, in logical px. <b>Must match {@code quickpick .list-row { height }} in {@code workbench/quick-pick.css}</b>
@@ -145,7 +136,7 @@ public class QuickPick extends Popover {
      * here, deriving the list's own height from it is consistent rather than a second violation of
      * "no pixel values in Java".</p>
      */
-    private static final float ROW_HEIGHT = 22f;   // authoritative: the sheet cannot override it
+    private static final float ROW_HEIGHT = 44f;   // authoritative: the sheet cannot override it
 
     /** How many rows are shown before the list scrolls. VS Code shows roughly this many. */
     private static final int MAX_VISIBLE_ROWS = 12;
@@ -519,6 +510,14 @@ public class QuickPick extends Popover {
         list.scrollToIndex(index);
     }
 
+    /** How tall the list can be and still end inside the window, once laid out. */
+    private float room() {
+        UIDocument window = document();
+        if (window == null || window.box() == null || box() == null || list.box() == null) return Float.MAX_VALUE;
+        float around = box().height() - list.box().height();
+        return Math.max(ROW_HEIGHT, window.box().height() - TOP_OFFSET - MIN_MARGIN - around);
+    }
+
     /**
      * Gives the list an explicit height of {@code min(rows, MAX_VISIBLE_ROWS) * ROW_HEIGHT}.
      *
@@ -546,12 +545,12 @@ public class QuickPick extends Popover {
         // `height: 0; flex-grow: 1` is this codebase's fill idiom, and it deliberately does not touch
         // `flex-shrink` -- the 0 default is what stops content being compressed below its own size, and
         // overriding it to 1 collapses the box instead. @see AGENTS.md
-        if (userSizedHeight) {
+        if (isUserSizedHeight()) {
             StyleGroup.inlinePipeline(list.getStyle().getLayoutGroup(),
                     l -> l.height(0f).flexGrow(1f));
             return;
         }
-        float height = Math.min(rowCount, MAX_VISIBLE_ROWS) * ROW_HEIGHT;
+        float height = Math.min(Math.min(rowCount, MAX_VISIBLE_ROWS) * ROW_HEIGHT, room());
         // flexGrow BACK TO 0, not merely a height: the two are written by the same method and a popup that
         // was user-sized and then reopened would otherwise keep growing into whatever space it is given.
         StyleGroup.inlinePipeline(list.getStyle().getLayoutGroup(),
