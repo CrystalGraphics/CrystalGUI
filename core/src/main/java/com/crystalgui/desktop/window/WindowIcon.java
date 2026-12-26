@@ -105,6 +105,11 @@ public class WindowIcon extends UIElement {
     @Nullable
     private String tileClass;
 
+    @Override
+    public Name webDefaultsFor() {
+        return NAME;
+    }
+
     public WindowIcon() {
         super(NAME);
         addClass(ICON_CLASS);

@@ -27,7 +27,14 @@ button,
 dropdown,
 menuitem,
 popover,
-menu {
+menu,
+radarchart,
+dragghost,
+itemview,
+itemslot,
+entityview,
+labelview,
+windowicon {
     display: flex;
     box-sizing: border-box;
 }
@@ -120,9 +127,36 @@ menu::part(popover-content),
 dropdown::part(menu),
 menu .menu-separator,
 menu::part(scroller),
-menu::part(items) {
+menu::part(items),
+dragghost::part(pre-icon),
+dragghost::part(label),
+itemview::part(icon),
+itemview::part(overlay),
+itemview::part(chance),
+itemview::part(amount),
+itemslot::part(icon),
+itemslot::part(overlay),
+itemslot::part(chance),
+itemslot::part(amount),
+itemslot::part(highlight),
+itemslot::part(empty),
+entityview::part(name),
+labelview::part(text) {
     display: flex;
     position: relative;
+    box-sizing: border-box;
+    min-width: 0;
+    min-height: 0;
+    flex-shrink: 0;
+}
+
+/* Parts Java makes absolute, which `position` here would undo. The other half of it says they aren't static */
+radarchart::part(web),
+radarchart::part(fill),
+radarchart::part(axis-label),
+radarchart::part(point) {
+    position-scheme: none;
+    display: flex;
     box-sizing: border-box;
     min-width: 0;
     min-height: 0;
@@ -205,6 +239,30 @@ tab::part(underlay),
 tab::part(dropdown-gutter),
 tab::part(button-content),
 searchfield::part(field),
-menu::part(items) {
+menu::part(items),
+radarchart,
+dragghost,
+itemview,
+itemslot,
+entityview,
+labelview,
+dragghost::part(pre-icon),
+dragghost::part(label),
+itemview::part(icon),
+itemview::part(overlay),
+itemview::part(chance),
+itemview::part(amount),
+itemslot::part(icon),
+itemslot::part(overlay),
+itemslot::part(chance),
+itemslot::part(amount),
+itemslot::part(highlight),
+itemslot::part(empty),
+entityview::part(name),
+labelview::part(text),
+radarchart::part(web),
+radarchart::part(fill),
+radarchart::part(axis-label),
+radarchart::part(point) {
     flex-direction: column;
 }
