@@ -1,6 +1,7 @@
 package com.crystalgui.widget.control;
 
 import com.crystalgraphics.platform.input.CgKeyCodes;
+import com.crystalgui.style.CssDefaults;
 import com.crystalgui.core.signal.Signal;
 import com.crystalgui.style.StyleGroup;
 import com.crystalgui.ui.box.Box;
@@ -131,6 +132,11 @@ public class Slider extends UIElement {
 
     /** Value at the moment a thumb drag began; drag deltas are applied relative to it. */
     private float dragStartValue;
+
+    @Override
+    public CssDefaults widgetDefaults() {
+        return CssDefaults.WEB;
+    }
 
     public Slider() {
         super(NAME);
