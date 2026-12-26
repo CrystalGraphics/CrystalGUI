@@ -9447,27 +9447,12 @@ css/css-text-decor/parsing/text-decoration-inset-valid.html
   takes text-decoration-inset: 10px -20%
   takes text-decoration-inset: calc(10% - 1em) 0
   takes text-decoration-inset: calc(10% + 1ch) calc(-20%)
-css/css-text-decor/text-decoration-thickness-valid.html
-  takes text-decoration-thickness: calc(40em - 10px)
-  takes text-decoration-thickness: calc(-50em + 13px)
-  takes text-decoration-thickness: 10%
-  takes text-decoration-thickness: -27%
-  takes text-decoration-thickness: calc(40% - 20px)
-  takes text-decoration-thickness: calc(100% - 40em)
 css/css-text-decor/text-shadow/parsing/text-shadow-invalid.html
   refuses text-shadow: 10px 20px 30px 40px
 css/css-text-decor/text-shadow/parsing/text-shadow-valid.html
   takes text-shadow: calc(1em + 2px) calc(3em + 4px) calc(5em + 6px)
 css/css-text-decor/text-underline-offset-invalid.html
   refuses text-underline-offset: from-font
-css/css-text-decor/text-underline-offset-valid.html
-  takes text-underline-offset: 5%
-  takes text-underline-offset: 89%
-  takes text-underline-offset: -30%
-  takes text-underline-offset: 187%
-  takes text-underline-offset: calc(45% - 0.3em)
-  takes text-underline-offset: calc(40em - 10px)
-  takes text-underline-offset: calc(-13em + 50px)
 css/css-text/parsing/letter-spacing-valid.html
   takes letter-spacing: calc(2ch - 30%)
   takes letter-spacing: calc(40% + 50px)
