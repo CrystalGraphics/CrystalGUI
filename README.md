@@ -306,6 +306,12 @@ can be gold, glow, or be on fire.
 
 ## A full app framework: one app, as a window, a screen or an overlay
 
+<!-- DRAFT PICTURE, player in a small window: start -->
+
+<img src="docs/images/readme/one-app.avif" width="880" alt="A music player made with CrystalGUI, open in a window over a Minecraft garden. As its corner is dragged in, its wall of album covers fits itself to each size, until only the playing song's cover and its controls are left">
+
+<!-- DRAFT PICTURE, player in a small window: end -->
+
 You don't build screens in CrystalGUI. You build apps. Write one once, and the same code runs in **a window, across the whole
 screen, or as an overlay** on top of your program, with a stylesheet that adapts to each.
 
