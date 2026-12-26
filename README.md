@@ -300,9 +300,9 @@ leaving.
 
 ## It all runs inside Minecraft too, from 1.7.10 to 26.3
 
-**One mod file, or *jar*, runs on Forge, NeoForge and Fabric,** across more than twelve years of the game, from Java 8 to Java
-25. It has more than 60 builds inside and picks the right one as the game starts. So everything above works in the game, and
-you write your UI once for all of those versions.
+**One mod file, or *jar*, runs on Forge, NeoForge and Fabric,** across more than twelve years of the game and every Java
+from 8 to 25. It has more than 60 builds inside, and picks the right one as the game starts. So everything above works in the
+game, and you write your UI once for all of those versions.
 
 The engine itself knows nothing about Minecraft. On top of it is a whole layer made for the game.
 
