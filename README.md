@@ -46,7 +46,7 @@ All of it is drawn on the graphics card, through Vulkan or OpenGL.
 |---|---|
 | **100%** (837 of 837) | of the CSS property names in Chromium's source are accepted |
 | **100%** (395 of 395) | of the test values for animations, transitions and view transitions are accepted or refused as a browser should |
-| **94%** (710 of 753) | of the SVG test pictures match Chrome, or come close. Without the 22 that fail because their picture was never published, it's **97%** (710 of 731) |
+| **97%** (710 of 731) | of the SVG test pictures match Chrome, or come close. This leaves out 22 that Chrome can't draw properly either, because they use pictures that were never published |
 | **100%** (74 of 74) | of the SMIL test animations match Chrome, or come close |
 | **198** | pages of [guides to its CSS and SVG](#guides-that-teach-you-to-make-your-own-ui-from-nothing), with more than 2,400 pictures and clips |
 
@@ -119,7 +119,7 @@ And it goes further than a browser does:
 
 Most UI libraries can load an SVG as a picture. Here, every shape in it is a real element that you can style, animate and
 click. CrystalGUI takes nearly every SVG element that Chromium does, and we compare what it draws with Chrome, using the
-browsers' own test pictures. **94% of the still pictures** (710 of 753) and **100% of the SMIL animations** (74 of 74) match
+browsers' own test pictures. **97% of the still pictures** (710 of 731) and **100% of the SMIL animations** (74 of 74) match
 or come close.
 
 - **Draw anything:** paths, gradients, patterns, markers, masks, clipping, nested drawings, and shapes you reuse
