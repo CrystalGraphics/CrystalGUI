@@ -197,6 +197,30 @@ public interface Styleable extends StyleScope {
         return false;
     }
 
+    /** Which starting values it was told to take, for it and what is inside it. */
+    default CssDefaults cssDefaults() {
+        return CssDefaults.INHERITED;
+    }
+
+    /** Which starting values it takes as a widget, for itself and its parts and not for what an app puts in it. */
+    default CssDefaults widgetDefaults() {
+        return CssDefaults.INHERITED;
+    }
+
+    /**
+     * The element whose values it takes in place of the one above it: what opened it, for a popup appended somewhere
+     * else. Null for the one above.
+     */
+    @Nullable
+    default Styleable defaultsSource() {
+        return null;
+    }
+
+    /** Whether it is a piece of a widget: in its shadow tree. */
+    default boolean isPart() {
+        return false;
+    }
+
     /** The language here, a BCP 47 tag, or empty: what {@code :lang()} asks. */
     default String contentLanguage() {
         return "";

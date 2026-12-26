@@ -71,6 +71,11 @@ public interface Measurable {
         return Float.NaN;
     }
 
+    /** The last line's baseline, as {@code align-self: last baseline} reads it; {@link #baseline} where there's one line. */
+    default float lastBaseline(float width) {
+        return baseline(width);
+    }
+
     /**
      * Whether it keeps its measured size with elements inside it, as an {@code svg} holding a {@code foreignObject} does.
      * They are laid out in that size and never change it. Otherwise an element with children is sized by them.

@@ -23,7 +23,7 @@ public final class FlexFlowShorthand implements Shorthand {
 
     @Override
     public boolean expand(List<StyleRule.Declaration> out, String value, boolean important) {
-        String direction = null, wrap = null;
+        String direction = null, wrap = null, before = null;
         List<String> words = CssParsingUtil.splitTopLevelSpaces(value);
         for (String word : words) {
             String lower = word.toLowerCase(Locale.ROOT);
@@ -31,9 +31,13 @@ public final class FlexFlowShorthand implements Shorthand {
                 if (direction != null) return false;
                 direction = lower;
             } else {
-                if (wrap != null) return false;
-                wrap = lower;
+                // `balance` is a second word of the wrapping; the property refuses what doesn't go together
+                if (wrap != null && !lower.equals("balance") && !wrap.equals("balance")) return false;
+                // Its two words stand together
+                if (wrap != null && before.equals(direction)) return false;
+                wrap = wrap == null ? lower : wrap + " " + lower;
             }
+            before = lower;
         }
         if (words.isEmpty()) return false;
         // What is left out is CSS's initial, but the direction is this engine's

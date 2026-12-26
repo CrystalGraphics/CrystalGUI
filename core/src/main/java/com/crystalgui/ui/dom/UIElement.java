@@ -1,5 +1,6 @@
 package com.crystalgui.ui.dom;
 
+import com.crystalgui.style.CssDefaults;
 import java.util.Arrays;
 import com.crystalgui.ui.box.ScrollStates;
 import com.crystalgui.ui.box.ScrollTimelines;
@@ -1390,6 +1391,22 @@ public class UIElement extends UINode implements EventTarget, Styleable {
         if (!hasCountedChildren()) contentsChanged();
     }
 
+    @Override
+    public final CssDefaults cssDefaults() {
+        return get(Attribute.CSS_DEFAULTS);
+    }
+
+    @Override
+    @Nullable
+    public Styleable defaultsSource() {
+        return opener;
+    }
+
+    @Override
+    public final boolean isPart() {
+        return containingShadowRoot() != null;
+    }
+
     /** The composed parent: what an inherited value comes from, which crosses into a shadow tree. */
     @Override
     @Nullable
@@ -1785,6 +1802,10 @@ public class UIElement extends UINode implements EventTarget, Styleable {
         if (box != null) box.markLayoutDirty();
     }
 
+    /** {@code text-box-trim} changed on this element or above it: an element that draws text measures again. */
+    protected void blockTrimChanged() {
+    }
+
     /**
      * A font-size change resolves this subtree's {@code em}s again: each was worked out from a size that may have
      * moved. The rules they came from still match.
@@ -1800,8 +1821,9 @@ public class UIElement extends UINode implements EventTarget, Styleable {
                 for (UIElement node : composedSubtree()) engine.markFontRelative(node);
             }
         }
-        // `ex` and `ch` are of the font, and cost nothing in a document that writes neither
-        if (property == StylePropertyRegistry.FONT_FAMILY || property == StylePropertyRegistry.FONT_SIZE_ADJUST) {
+        // `ex` and `ch` are of the font and `lh` of the line, and cost nothing in a document that writes none
+        if (property == StylePropertyRegistry.FONT_FAMILY || property == StylePropertyRegistry.FONT_SIZE_ADJUST
+                || property == StylePropertyRegistry.LINE_HEIGHT) {
             StyleEngine engine = styleEngine();
             if (engine != null && engine.usesFontUnits()) {
                 // The match that sets a first font resolved against the one before; what is below is not matched yet
@@ -1810,6 +1832,10 @@ public class UIElement extends UINode implements EventTarget, Styleable {
                     for (UIElement node : composedSubtree()) engine.markFontUnits(node);
                 }
             }
+        }
+        // A block's trim reaches the first and last lines inside it
+        if (property == StylePropertyRegistry.TEXT_BOX_TRIM && oldValue != null) {
+            for (UIElement node : composedSubtree()) node.blockTrimChanged();
         }
         // `currentcolor` here and below is of the colour that moved
         if (property == StylePropertyRegistry.COLOR && oldValue != null) {
@@ -1836,6 +1862,8 @@ public class UIElement extends UINode implements EventTarget, Styleable {
         if (property == LayoutProperties.DISPLAY) displayChanged();
         // The box tree hosts siblings in `order`, so a change re-hosts them
         if (property == StylePropertyRegistry.ORDER) structureChanged();
+        // Whether its children have an order at all, on the web's set
+        if (property == LayoutProperties.DISPLAY && getStyle().webDefaults()) structureChanged();
         // content-visibility: hidden takes the contents' boxes away, so it changes what the box tree walks
         if (property == WebCompat.CONTENT_VISIBILITY) structureChanged();
         // Decorations are drawn by the text below, whose own style doesn't change with them
@@ -2539,7 +2567,10 @@ public class UIElement extends UINode implements EventTarget, Styleable {
 
     /** @see #opener() */
     public final UIElement setOpener(@Nullable UIElement opener) {
+        if (this.opener == opener) return this;
         this.opener = opener;
+        // It takes the opener's starting CSS values
+        invalidateStyleMatch();
         return this;
     }
 

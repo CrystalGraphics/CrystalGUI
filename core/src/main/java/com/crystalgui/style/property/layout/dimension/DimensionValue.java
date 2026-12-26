@@ -1,7 +1,6 @@
 package com.crystalgui.style.property.layout.dimension;
 
 import java.util.Locale;
-import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import dev.vfyjxf.taffy.style.CalcExpression;
 import com.crystalgui.style.AnchorExpression;
@@ -108,20 +107,15 @@ public class DimensionValue extends StyleValue<TaffyDimension> implements FontRe
 
     /**
      * {@code calc-size(<basis>, <calc>)}; null for anything else. {@code size} stands for the basis. A basis of
-     * {@code any} has no size to name, and one that is itself a {@code calc-size()} is folded into the outer one.
+     * {@code any} has no size to name, and one that is itself a {@code calc-size()} is worked out first and handed to
+     * the outer calculation.
      */
     @Nullable
     private static TaffyDimension calcSize(String text) {
         String[] parts = arguments(text);
         if (parts == null) return null;
         String basisText = parts[0], written = parts[1];
-        while (basisText.startsWith("calc-size(") && basisText.endsWith(")")) {
-            String[] inner = arguments(basisText);
-            if (inner == null) return null;
-            basisText = inner[0];
-            if (basisText.equals("any") && SIZE.matcher(inner[1]).find()) return null;
-            written = SIZE.matcher(written).replaceAll("(" + Matcher.quoteReplacement(inner[1]) + ")");
-        }
+        boolean nested = basisText.startsWith("calc-size(") && basisText.endsWith(")");
         boolean any = basisText.equals("any");
         if (any && SIZE.matcher(written).find()) return null;
         // `size` is the basis: a percentage of it, whose basis is the size
@@ -131,14 +125,24 @@ public class DimensionValue extends StyleValue<TaffyDimension> implements FontRe
         if (expression == null) return null;
         // With no basis, a percentage in the expression is of the container
         if (any) return parse(wrapped);
-        TaffyDimension basis = parse(basisText);
+        // Never by putting the inner text where `size` stands: that doubles with every level that says it twice
+        TaffyDimension basis = nested ? calcSize(basisText) : parse(basisText);
         if (basis == null) return null;
         if (basis.isLength()) return TaffyDimension.length(expression.resolve(basis.getValue()));
         if (basis.isPercent()) {
             float share = basis.getValue();
             return TaffyDimension.calc(container -> expression.resolve(share * container));
         }
-        if (basis.isCalc()) return null;
+        if (CalcSize.is(basis)) {
+            CalcSize inner = (CalcSize) basis.getCalcExpression();
+            CalcExpression size = inner.expression();
+            return TaffyDimension.calc(new CalcSize(text, inner.basis(), px -> expression.resolve(size.resolve(px))));
+        }
+        if (basis.isCalc()) {
+            if (!nested) return null;
+            CalcExpression inner = basis.getCalcExpression();
+            return TaffyDimension.calc(container -> expression.resolve(inner.resolve(container)));
+        }
         return TaffyDimension.calc(new CalcSize(text, basis, expression));
     }
 
@@ -166,6 +170,7 @@ public class DimensionValue extends StyleValue<TaffyDimension> implements FontRe
         if (value == null || value.isAuto()) {
             return "auto";
         }
+        if (value.isContent()) return "content"; // flex-basis alone takes it, so parse() doesn't
 
         if (value.isLength()) {
             return value.getValue() + "px";

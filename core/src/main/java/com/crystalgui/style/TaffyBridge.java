@@ -1,5 +1,7 @@
 package com.crystalgui.style;
 
+import org.jetbrains.annotations.Nullable;
+import dev.vfyjxf.taffy.style.TableStyle;
 import com.crystalgui.style.property.layout.grid.Grid;
 import com.crystalgui.style.property.layout.grid.GridAuto;
 import com.crystalgui.style.property.layout.grid.GridTemplate;
@@ -7,6 +9,8 @@ import com.crystalgui.style.property.layout.grid.GridTemplateAreas;
 import com.crystalgui.style.property.layout.length.LPSize;
 import dev.vfyjxf.taffy.geometry.TaffyRect;
 import dev.vfyjxf.taffy.geometry.TaffySize;
+import dev.vfyjxf.taffy.style.TaffyClear;
+import dev.vfyjxf.taffy.style.TaffyFloat;
 import dev.vfyjxf.taffy.style.*;
 import lombok.Getter;
 
@@ -114,6 +118,51 @@ public class TaffyBridge {
     public void setFlexWrap(FlexWrap flexWrap) {
         if (style.flexWrap != flexWrap) {
             style.flexWrap = flexWrap;
+            styleList.markTaffyStyleDirty();
+        }
+    }
+
+    public void setFloat(TaffyFloat side) {
+        if (style.floating != side) {
+            style.floating = side;
+            styleList.markTaffyStyleDirty();
+        }
+    }
+
+    public void setClear(TaffyClear clear) {
+        if (style.clear != clear) {
+            style.clear = clear;
+            styleList.markTaffyStyleDirty();
+        }
+    }
+
+    public void setWebLayout(boolean web) {
+        if (style.webLayout != web) {
+            style.webLayout = web;
+            styleList.markTaffyStyleDirty();
+        }
+    }
+
+    public void setFlowRoot(boolean flowRoot) {
+        if (style.flowRoot != flowRoot) {
+            style.flowRoot = flowRoot;
+            styleList.markTaffyStyleDirty();
+        }
+    }
+
+    /** This box's part in a table, which the web layout lays out; null for none. */
+    public void setTable(@Nullable TableStyle table) {
+        if (!Objects.equals(style.table, table)) {
+            style.table = table;
+            style.collapsedBorder = null;
+            style.itemIsTable = table != null && table.part() == TableStyle.Part.TABLE;
+            styleList.markTaffyStyleDirty();
+        }
+    }
+
+    public void setFlexLineCount(int count) {
+        if (style.flexLineCount != count) {
+            style.flexLineCount = count;
             styleList.markTaffyStyleDirty();
         }
     }

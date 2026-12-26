@@ -6,9 +6,12 @@ import com.crystalgui.style.property.visual.LayerList;
 import com.crystalgui.style.property.visual.DrawableFit;
 import com.crystalgui.style.property.visual.DrawableAlign;
 import com.crystalgui.style.property.StylePropertyRegistry;
+import com.crystalgui.style.property.layout.grid.GridTemplate;
 import com.crystalgui.style.property.visual.ClipPath;
+import com.crystalgui.style.property.visual.text.VerticalAlign;
+import com.crystalgui.style.property.visual.ClipPathProperty;
+import com.crystalgui.style.property.visual.compat.WebCompat;
 import com.crystalgraphics.api.paint.effect.CgBackdropFilter;
-import com.crystalgraphics.api.paint.effect.CgFilter;
 import com.crystalgui.style.CssLength;
 import com.crystalgui.style.property.visual.backdrop.BackdropFilterValue;
 import com.crystalgui.style.property.visual.border.image.BorderImageSides;
@@ -70,6 +73,15 @@ final class Composition {
             return new ClipPath(u.top().plus(d.top()), u.right().plus(d.right()), u.bottom().plus(d.bottom()),
                     u.left().plus(d.left()), d.round(), null, null, d.reading(), null, d.box(), d.ownsBox(), null);
         }
+        if (over instanceof VerticalAlign d && under instanceof VerticalAlign u && d.length() != null && u.length() != null) {
+            return new VerticalAlign(null, u.length().plus(d.length()));
+        }
+        if (over instanceof GridTemplate d && under instanceof GridTemplate u) return GridTemplate.add(u, d);
+        if (over instanceof ClipPath d && under instanceof ClipPath u) {
+            ClipPath sum = ClipPathProperty.add(u, d);
+            return sum != null ? sum : over;
+        }
+        if (property == WebCompat.SHAPE_OUTSIDE) return WebCompat.addShape((String) under, (String) over);
         if (property instanceof TransformPartProperty) return part(property.name, accumulate, (Transform) under, (Transform) over);
         if (over instanceof Integer i && under instanceof Integer u && !(property instanceof ColorProperty)) return u + i;
         if (over instanceof CssLength d && under instanceof CssLength u && d.unit() == u.unit() && d.value() >= 0f
@@ -121,11 +133,8 @@ final class Composition {
             return d.turned(u.ray().degrees());
         }
         // Adding filter lists puts one after the other; glass keeps the lens and fallback on top
-        if (over instanceof CgBackdropFilter d && under instanceof CgBackdropFilter u && !accumulate
-                && !BackdropFilterValue.solid(u) && !BackdropFilterValue.solid(d)) {
-            List<CgFilter.Step> steps = new ArrayList<>(u.filter().steps());
-            steps.addAll(d.filter().steps());
-            return CgBackdropFilter.of(CgFilter.of(steps)).lens(d.lens()).fallback(d.fallback());
+        if (over instanceof CgBackdropFilter d && under instanceof CgBackdropFilter u) {
+            return BackdropFilterValue.combine(u, d, accumulate);
         }
         if (property instanceof VariableProperty variable) {
             String sum = accumulate ? TypedValue.accumulate(variable.syntax, (String) under, (String) over)

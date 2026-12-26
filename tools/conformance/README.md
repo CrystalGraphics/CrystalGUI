@@ -53,7 +53,7 @@ One group:
 ./gradlew conformance --suite=grid
 ```
 
-The groups are `names`, `reading`, `movement`, `grid`, `flexbox` and `text`.
+The groups are `names`, `reading`, `movement`, `grid`, `flexbox`, `css_flexbox`, `block`, `float`, `grid_lanes` and `text`.
 
 Only the checks that mention something, in every group:
 
@@ -92,6 +92,7 @@ same in all of them. It started in 2010, and it's
 | **[Movement](https://github.com/web-platform-tests/wpt/tree/master/css)** | *Something turns from 100 to 180 degrees. An eighth of the way through, is it at 110?* They're in the `animation` folders, [such as the one for turning and moving](https://github.com/web-platform-tests/wpt/tree/master/css/css-transforms/animation) |
 | **[SVG pictures and animations](https://github.com/web-platform-tests/wpt/tree/master/svg)** | *Does this drawing look the same as it does in Chrome?* `./gradlew conformance` doesn't run these yet. Nearly half of the pictures, and nearly all of the animations, are from [the W3C's own SVG test suite](https://www.w3.org/Graphics/SVG/Test/20110816/) of 2011. The W3C sets the SVG standard, and the group behind it published them to check that a program follows it |
 | **[The part of grid that's about subgrids](https://github.com/web-platform-tests/wpt/tree/master/css/css-grid/subgrid)** | *Do the insides of separate cards line up with each other?* |
+| **[Flexbox](https://github.com/web-platform-tests/wpt/tree/master/css/css-flexbox)** | *Where does each card in a row or a column go, and how big is it?* |
 
 ### Unicode's tests for text
 
@@ -113,7 +114,9 @@ the arrow keys have to step over it as one.
 CrystalGUI's own layout started from a Java version of it. Its tests are hundreds of small pages for
 [flexbox](https://github.com/DioxusLabs/taffy/tree/main/test_fixtures/flex) and
 [grid](https://github.com/DioxusLabs/taffy/tree/main/test_fixtures/grid), and each is about one detail, such as what happens when an
-element is too wide for its row.
+element is too wide for its row. It also has pages for stacked blocks, floats and
+[masonry](https://github.com/DioxusLabs/taffy/tree/main/test_fixtures/grid_lanes), which are the `block`, `float` and `grid_lanes` groups.
+The pages with stacked blocks are asked as flexbox columns, in Chrome and here.
 
 **Why it matters:** the right answers aren't Taffy's, and they aren't ours. We open every page in Chrome and measure where it puts each
 element. One element that's more than a pixel out, and the whole page counts as wrong.
@@ -133,9 +136,9 @@ The other tests are for that. [This is what happens to each one](#what-happens-t
 
 | How many | What happens | Why |
 |---|---|---|
-| **699** | they do something here | |
+| **702** | they do something here | |
 | **38** | they're accepted, but have nothing to do here | 15 are about web pages and browsers, such as the size of a page inside another page. 5 are for touch screens and phones, 5 are for printing, and 3 are for a Mac's text smoothing, very bright screens and reading text aloud. The last 10 are hints, or choices that CrystalGUI makes by itself |
-| **27** | they're accepted, but do nothing yet | we haven't built what they need: text that runs from top to bottom, the small reading aids above Japanese and Chinese words, text that wraps around a shape, maths formulas, large first letters, and a few smaller things |
+| **24** | they're accepted, but do nothing yet | we haven't built what they need: text that runs from top to bottom, text that wraps around a shape, maths formulas, large first letters, and a few smaller things |
 | **72** | they aren't for styling an element | 36 are Chromium's own, so no stylesheet can use them. The other 36 belong inside a rule such as `@font-face` or `@page` |
 
 So a stylesheet can use 764 of them, and CrystalGUI accepts all 764.
@@ -179,7 +182,7 @@ The same tests run with CrystalGUI's others, so a change that breaks one of thes
 | File | What it does |
 |---|---|
 | `record.py`, with `listen.js`, `report.js` and `run.js` | plays web-platform-tests in Chrome, and writes down every question with Chrome's answer |
-| `layout.py`, with `layout.js` | asks Chrome where it puts each element of the grid and flexbox pages |
+| `layout.py`, with `layout.js` | asks Chrome where it puts each element of the layout pages |
 | `names.py` | writes down the property names in Chromium's source |
 | `wpt.py`, `unicode.py` | download the tests, once for every copy of CrystalGUI on your computer |
 | `unicode_tables.py` | makes CrystalGraphics' tables of characters from Unicode's files |

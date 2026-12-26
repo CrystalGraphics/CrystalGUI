@@ -2,16 +2,6 @@ css/css-align/inheritance.html
   column-gap isn't inherited
   justify-items isn't inherited
   row-gap isn't inherited
-css/css-align/parsing/gap-shorthand.html
-  expands gap: normal
-  expands gap: 10px 20%
-  expands gap: 10px normal
-  expands gap: normal calc(20% + 10px)
-css/css-align/parsing/grid-gap-shorthand.html
-  expands gap: normal
-  expands gap: 10px 20%
-  expands gap: 10px normal
-  expands gap: normal calc(20% + 10px)
 css/css-anchor-position/anchor-center-001.html
   takes align-self: anchor-center
   takes justify-self: anchor-center
@@ -63,8 +53,6 @@ css/css-display/inheritance.html
   display isn't inherited
 css/css-display/parsing/display-valid.html
   takes display: contents
-  takes display: ruby
-  takes display: ruby-text
   takes display: flow list-item
   takes display: list-item flow
   takes display: flow-root list-item
@@ -135,24 +123,6 @@ css/css-env/env-parsing.html
   takes width: env(safe-area-inset-top, )
 css/css-flexbox/balance/flex-flow-shorthand.html
   expands flex-flow: balance
-  expands flex-flow: column wrap balance
-  expands flex-flow: wrap-reverse balance row-reverse
-css/css-flexbox/balance/flex-flow-valid.html
-  takes flex-flow: balance
-  takes flex-flow: row balance
-  takes flex-flow: row wrap balance
-  takes flex-flow: balance wrap row
-  takes flex-flow: column balance
-  takes flex-flow: balance column
-  takes flex-flow: wrap-reverse balance
-  takes flex-flow: column wrap-reverse balance
-  takes flex-flow: balance wrap-reverse row-reverse
-css/css-flexbox/balance/flex-wrap-valid.html
-  takes flex-wrap: balance
-  takes flex-wrap: wrap balance
-  takes flex-wrap: wrap-reverse balance
-  takes flex-wrap: balance wrap
-  takes flex-wrap: balance wrap-reverse
 css/css-flexbox/flex-shorthand-calc.html
   expands flex: sign(1em - 1px) sibling-index()
 css/css-flexbox/inheritance.html
@@ -161,11 +131,6 @@ css/css-flexbox/inheritance.html
 css/css-flexbox/parsing/flex-invalid.html
   refuses flex: 1 2 calc(0)
   refuses flex: 1 2 calc(3 - 3)
-css/css-flexbox/parsing/flex-shorthand.html
-  expands flex: 1
-  expands flex: 2 3
-  expands flex: 2
-  expands flex: 2 2
 css/css-flexbox/parsing/flex-valid.html
   takes flex: 1 1 calc(-10em)
   takes flex: calc(-1) calc(-1) 0
@@ -286,8 +251,6 @@ css/css-position/inheritance.html
   position isn't inherited
 css/css-position/overlay/overlay-valid.html
   takes overlay: auto
-css/css-position/parsing/position-valid.html
-  takes position: static
 css/css-scrollbars/scrollbar-color-parsing.html
   takes scrollbar-color: currentcolor currentcolor
 css/css-sizing/inheritance-001.html

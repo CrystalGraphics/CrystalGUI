@@ -11,5 +11,16 @@ package com.crystalgui.style.property.visual.inline;
 public enum InlineDisplay {
     NONE, INLINE, INLINE_BLOCK,
     /** {@code list-item}: a block with a {@code ::marker}. */
-    LIST_ITEM
+    LIST_ITEM,
+    /**
+     * {@code ruby}: one box in the line, its annotations over its base.
+     *
+     * <pre>{@code
+     * .reading      { display: ruby; }
+     * .reading .rt  { display: ruby-text; font-size: 50%; }
+     * }</pre>
+     */
+    RUBY,
+    /** {@code ruby-text}: the annotation of a {@code ruby}'s base. */
+    RUBY_TEXT
 }

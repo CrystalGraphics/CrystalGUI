@@ -36,7 +36,6 @@
 
 ::view-transition-new(*.window) {
     animation: none;
-    mix-blend-mode: normal;
 }
 
 /* ── States ────────────────────────────────────────────────────────────────────────────────────────────── */

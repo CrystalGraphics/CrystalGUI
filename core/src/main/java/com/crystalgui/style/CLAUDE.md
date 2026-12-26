@@ -89,7 +89,7 @@ entry is visible rather than merely absent: `anchor-name`, `anchor-scope`, `bord
 `font-family`, `font-feature-settings`, `font-kerning`, `font-language-override`, `font-optical-sizing`, `font-palette`, `font-size`, `font-size-adjust`, `font-style`, `font-synthesis-{weight,style,small-caps,position}`, `font-variant-{alternates,caps,east-asian,emoji,ligatures,numeric,position}`, `font-variation-settings`, `font-weight`, `font-width`, `text-box-edge`, `text-box-trim`, `vertical-align`, `image-rendering`, `interest-delay-{start,end}`, `isolation`, `letter-spacing`, `light-altitude`, `light-angle`, `line-clamp`, `line-height`, `mask-border-{source,slice,width,outset,repeat,mode}`, `mask-clip`, `mask-composite`, `mask-image`, `mask-mode`, `mask-repeat`, `mask-size`,
 `mask-offset`, `mask-origin`, `mask-position`, `mix-blend-mode`, `object-fit`, `object-position`, `opacity`, `order`, `pointer-events`, `outline-color`, `outline-image-{source,slice,width,repeat}`, `outline-style`,
 `outline-offset-{top,right,bottom,left}`, `outline-width`, `overflow-clip-margin`, `overflow-wrap`, `overflow-x`, `overflow-y`, `overlay`, `overlay-size`,
-`overlay-origin`, `overlay-position`, `overlay-tint`, `overscroll-behavior-{x,y}`, `paint-order`, `picture-shadow`, `quotes`, `resize`, `rotate`, `satin`, `scale`, `scroll-behavior`, `scroll-duration`, `overflow-anchor`, `position-scheme`, `scroll-axis-lock`, `scroll-initial-target`, `scroll-margin-{top,right,bottom,left}`, `scroll-marker-group`, `scroll-padding-{top,right,bottom,left}`, `scroll-snap-align`, `scroll-snap-stop`, `scroll-snap-type`, `scroll-target-group`, `scrollbar-gutter`, `scrollbar-color`, `scrollbar-width`,
+`overlay-origin`, `overlay-position`, `overlay-tint`, `overscroll-behavior-{x,y}`, `paint-order`, `picture-shadow`, `quotes`, `resize`, `rotate`, `ruby-align`, `ruby-position`, `satin`, `scale`, `scroll-behavior`, `scroll-duration`, `overflow-anchor`, `position-scheme`, `scroll-axis-lock`, `scroll-initial-target`, `scroll-margin-{top,right,bottom,left}`, `scroll-marker-group`, `scroll-padding-{top,right,bottom,left}`, `scroll-snap-align`, `scroll-snap-stop`, `scroll-snap-type`, `scroll-target-group`, `scrollbar-gutter`, `scrollbar-color`, `scrollbar-width`,
 `selection-color`, `stroke-align`, `stroke-blend-mode`, `stroke-break`, `stroke-color`, `stroke-image`,
 `stroke-linejoin`, `stroke-opacity`, `stroke-width`, `text-align`, `text-decoration-color`, `text-decoration-line`, `text-decoration-style`, `text-decoration-thickness`, `text-underline-offset`,
 `hanging-punctuation`, `hyphenate-character`, `hyphenate-limit-chars`, `hyphens`, `line-break`, `max-lines`, `tab-size`, `text-align-last`, `text-autospace`, `text-decoration-inset`, `text-decoration-skip-ink`, `text-emphasis-{color,position,style}`, `text-indent`, `text-justify`, `text-spacing-trim`, `text-underline-position`, `text-offset-x`, `text-offset-y`, `text-overflow`, `text-raster`, `text-shadow`, `text-transform`, `text-wrap-style`, `tooltip-delay`,
@@ -115,7 +115,7 @@ whole layout set from `LayoutProperties`.
 > **A colour whose CSS initial is `currentcolor`** (border sides, outline, caret, text decoration, stroke, fill) is a
 > `StyleColorProperty` holding a `StyleColor`; read the ARGB to paint with `ComputedStyle.argb(property)`.
 
-> **`WebCompat` holds the web's properties that are read and kept and draw nothing** (`float`, `contain`, `writing-mode`,
+> **`WebCompat` holds the web's properties that are read and kept and draw nothing** (`contain`, `writing-mode`,
 > `list-style`, `touch-action`, `accent-color`...), each with Chromium's grammar and initial value, as text; its class javadoc says which
 > have no counterpart here and which could be given an effect. Give one an effect by moving it out into its own typed
 > property, never by reading the string.
@@ -235,6 +235,13 @@ came out 166px tall with its rows in the top 43 and nothing errored.
 `border-box` is a project choice matching the common UI-framework convention (Bootstrap et al.) where
 a declared width already includes padding+border. It happens to match Taffy's own default too, but is
 assigned explicitly so it stays self-documented rather than at the mercy of a future Taffy version.
+
+**A subtree can take a browser's values instead** (`CssDefaults`, set with `Attribute.CSS_DEFAULTS`): the table's right
+column, plus `display: block` (text too), `position: static`, `overflow-wrap: normal` and `text-align: start`. **Read a starting value as
+`property.initialValue(style.webDefaults())`**, never `initialValue`, and never drop a declaration for equalling it
+(`elideReset` only on a property both agree on). A widget's parts take its `widgetDefaults()`, what an app puts in it
+the app's, and a popup or tooltip appended elsewhere its opener's (`defaultsSource()`). **A widget whose sheet was
+written for today's values has to declare `TODAY` before an app around it takes `WEB`.**
 
 ### Selectors
 
@@ -420,7 +427,7 @@ A matched value is shared by every element its rule chooses. These are worked ou
 | Value | Worked out from | Marked again by |
 |---|---|---|
 | `em` (`FontRelative`; `FontRelativeValue` for a value with `em` among its words) | the font size | `markFontRelative` |
-| `ex`, `ch` (`FontUnits`) | the element's font and `font-size-adjust` | `markFontUnits`, only once a document has used one |
+| `ex`, `ch`, `lh` (`FontUnits`) | the element's font, `font-size-adjust` and `line-height` | `markFontUnits`, only once a document has used one |
 | `bolder`, `lighter` | the inherited weight | `markWeightRelative` |
 | `currentcolor` on a plain colour property (`CurrentColorValue`) | the element's `color`, or the inherited one on `color` itself | `markColorRelative` |
 | viewport and container units | the screen or container | `remeasure`, `containersResized` |
