@@ -16,6 +16,7 @@ import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.concurrent.Callable;
 
+import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 
 /**
@@ -33,6 +34,8 @@ import com.google.gson.GsonBuilder;
  *   <li>Leave a check out only for a reason the README of {@code tools/conformance} lists. A feature that isn't here yet fails.</li>
  *   <li>{@link #hold} writes the results to {@code build/conformance}. When the list is out of date,
  *       {@code python tools/conformance/scores.py --accept} takes the new one.</li>
+ *   <li>A suite split with {@link Recording#PART} holds nothing: each part writes what it played, and {@link #main}
+ *       holds them all at once.</li>
  *   <li>With {@code -Dcrystalgui.conformance.only=flex-wrap} only the checks that mention it are played, nothing is held, and
  *       the results go to {@code build/conformance/only}.</li>
  * </ul>
@@ -75,8 +78,38 @@ final class Score {
         if (ONLY == null) leftOut.merge(reason, 1, Integer::sum);
     }
 
+    /** Holds the parts of a split suite, as one run: {@code Score movement 3}. A part that wrote nothing fails it. */
+    public static void main(String[] args) throws IOException {
+        Score all = new Score(args[0]);
+        int parts = Integer.parseInt(args[1]);
+        Map<String, Map<String, String>> failing = new HashMap<>();
+        for (int k = 1; k <= parts; k++) {
+            Part part = new Gson().fromJson(Files.readString(all.part(k + "/" + parts)), Part.class);
+            all.run += part.run;
+            all.passed += part.passed;
+            part.leftOut.forEach((reason, times) -> all.leftOut.merge(reason, times, Integer::sum));
+            failing.putAll(part.failing);
+        }
+        for (String page : Recording.open(args[0]).paths()) {
+            if (failing.containsKey(page)) all.failing.put(page, failing.get(page));
+        }
+        all.hold();
+    }
+
+    private record Part(int passed, int run, Map<String, Integer> leftOut, LinkedHashMap<String, Map<String, String>> failing) {
+    }
+
+    private Path part(String of) {
+        return results().resolve("parts").resolve(name + "-" + of.replace("/", "-of-") + ".json");
+    }
+
     /** Prints and writes the score, and fails if a check that used to come out right doesn't, or the list is out of date. */
     void hold() throws IOException {
+        if (Recording.PART != null) {
+            Files.createDirectories(part(Recording.PART).getParent());
+            Files.writeString(part(Recording.PART), new Gson().toJson(new Part(passed, run, leftOut, new LinkedHashMap<>(failing))));
+            return;
+        }
         System.out.printf("CONFORMANCE %s: %d of %d (%.1f%%), left out %s%n", name, passed, run, 100.0 * passed / run, leftOut);
         Path out = results();
         Files.createDirectories(out);
