@@ -69,10 +69,10 @@ We give CrystalGUI and Chrome the same tests, and compare the answers. **We didn
 | **Movement** | [the browser makers](tools/conformance/README.md#web-platform-tests-the-browsers-own-tests) | **92%** (49,812 of 53,980) | partway through an animation or a transition, the value is the same as Chrome's |
 | **Flexbox** | [Taffy](tools/conformance/README.md#taffys-tests-for-layout) | **99%** (710 of 711) | every element is where Chrome puts it, to within a pixel |
 | **Grid** | [Taffy, and the browser makers](tools/conformance/README.md#taffys-tests-for-layout) | **96%** (685 of 713) | the same |
-| **SVG pictures** | [the browser makers and the W3C](tools/conformance/README.md#web-platform-tests-the-browsers-own-tests) | **100%** (753 of 753) | our picture matches Chrome's, or comes close |
-| **SVG animations** | [the W3C, and the browser makers](tools/conformance/README.md#web-platform-tests-the-browsers-own-tests) | **100%** (74 of 74) | the same, partway through the animation |
+| **SVG pictures** | [the browser makers and the W3C](tools/conformance/README.md#web-platform-tests-the-browsers-own-tests) | **75%** (570 of 753) | our picture is the one the test asks for, and matches Chrome's |
+| **SVG animations** | [the W3C, and the browser makers](tools/conformance/README.md#web-platform-tests-the-browsers-own-tests) | **91%** (68 of 74) | the same, partway through the animation |
 
-**What we can't do yet counts against us,** such as text that runs from top to bottom.
+**What we can't do yet counts against us.**
 
 **You don't have to take our word for it.** With Java 25 and a copy of this repository, you can run the tests yourself:
 
@@ -80,8 +80,7 @@ We give CrystalGUI and Chrome the same tests, and compare the answers. **We didn
 ./gradlew conformance
 ```
 
-You'll get the same scores, and a page that shows every test that failed, with Chrome's answer beside ours. The SVG tests aren't
-part of that command yet.
+You'll get the same scores, and a page that shows every test that failed, with Chrome's answer beside ours.
 
 **[What each test is, who made it, and why it matters](tools/conformance/README.md)**
 
