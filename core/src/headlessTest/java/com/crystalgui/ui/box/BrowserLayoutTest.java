@@ -81,7 +81,8 @@ public class BrowserLayoutTest {
     }
 
     private static Page build(JsonObject page) {
-        StringBuilder css = new StringBuilder("* { ").append(INITIAL).append("} #body { flex-direction: column; width: 800px; "
+        // #body keeps the height of its pages, as Chrome's does: stretched, it would make theirs definite
+        StringBuilder css = new StringBuilder("* { ").append(INITIAL).append("} #body { align-self: flex-start; flex-direction: column; width: 800px; "
                 + "align-items: stretch; }\n");
         UIDocument document = new UIDocument();
         UIElement body = new UIElement();
