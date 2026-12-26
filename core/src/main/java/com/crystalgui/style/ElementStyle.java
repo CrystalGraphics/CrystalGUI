@@ -498,12 +498,17 @@ public final class ElementStyle {
 
         var oldRealValues = new HashMap<StyleProperty<?>, Object>();
         var wasResolved = new HashSet<StyleProperty<?>>();
+        Set<StyleProperty<?>> wasInherit = null;
         boolean shownMoved = false, animates = false;
         for (var p : touched) {
             animates |= AnimationEngine.reads(p);
             if (realSlots.containsKey(p)) wasResolved.add(p);
             var oldRealSlot = realSlots.get(p);
             oldRealValues.put(p, oldRealSlot == null ? null : oldRealSlot.value());
+            if (oldRealSlot != null && oldRealSlot.wide() == CssWide.INHERIT) {
+                if (wasInherit == null) wasInherit = new HashSet<>();
+                wasInherit.add(p);
+            }
             var oldShown = computedSlots.get(p);
 
             realSlots.put(p, computeCandidateSlot(p, true));
@@ -514,7 +519,7 @@ public final class ElementStyle {
         }
 
         for (var p : touched) {
-            resolveOne(p, oldRealValues.get(p), wasResolved.contains(p));
+            resolveOne(p, oldRealValues.get(p), wasResolved.contains(p), wasInherit != null && wasInherit.contains(p));
         }
         var styling = host.styleEngine();
         if (styling != null && animates) styling.animations().changed(host);
@@ -531,7 +536,7 @@ public final class ElementStyle {
      * ANIMATION-origin slot instead of applying it instantly, or retarget an in-flight one);
      * otherwise listeners are notified with the real old/new pair.
      */
-    private <T> void resolveOne(StyleProperty<T> p, Object oldRealValueRaw, boolean wasResolved) {
+    private <T> void resolveOne(StyleProperty<T> p, Object oldRealValueRaw, boolean wasResolved, boolean wasInherit) {
         T oldValue = cast(oldRealValueRaw);
         var newRealSlot = realSlots.get(p);
         T newValue = newRealSlot == null ? null : cast(newRealSlot.value());
@@ -542,8 +547,9 @@ public final class ElementStyle {
         if ((wasResolved && !arriving || cascaded) && !starting && p.isAllowTransition() && engine != null) {
             // No candidate left (a :hover-only rule's removed, with none beneath it) displays what the element
             // inherits, else the initial value: the ends a transition runs between, never null
-            T transitionFrom = oldValue != null ? oldValue : inheritedOrInitial(p, false);
-            T transitionTo = newValue != null ? newValue : inheritedOrInitial(p, true);
+            T transitionFrom = oldValue != null ? oldValue : inheritedOrInitial(p, false, wasInherit);
+            T transitionTo = newValue != null ? newValue
+                    : inheritedOrInitial(p, true, newRealSlot != null && newRealSlot.wide() == CssWide.INHERIT);
             if (engine.animations().transition(host, p, transitionFrom, transitionTo)) {
                 return;
             }
@@ -552,11 +558,11 @@ public final class ElementStyle {
     }
 
     /**
-     * What {@code p} shows with no candidate here: the parent's for an inheritable property, as displayed now or as it
-     * settles, else the initial value.
+     * What {@code p} shows with no value here: the parent's for an inheritable property or one written
+     * {@code inherit}, as displayed now or as it settles, else the initial value.
      */
-    private <T> T inheritedOrInitial(StyleProperty<T> p, boolean settled) {
-        if (p.isInheritable()) {
+    private <T> T inheritedOrInitial(StyleProperty<T> p, boolean settled, boolean inherit) {
+        if (inherit || p.isInheritable()) {
             var parent = host.inheritsFrom();
             if (parent != null) {
                 T v = settled ? parent.getStyle().getSettled(p) : parent.getStyle().getComputed(p);

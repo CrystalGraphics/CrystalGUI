@@ -33,7 +33,7 @@ import java.util.List;
  * <h3>Known divergences from CSS</h3>
  * <ul>
  *   <li>{@code matrix()} is read as the translate, rotate, skewX and scale composing to it, so it writes back as
- *       those. {@code matrix3d()} is kept as its sixteen numbers, and does not interpolate.</li>
+ *       those. {@code matrix3d()} is kept as its sixteen numbers, and blends as a matrix.</li>
  *   <li>The axis variants <b>collapse</b> into their two-argument form at parse time —
  *       {@code translateX(5px)} becomes {@code translate(5px, 0)}. CSS keeps them distinct so that
  *       interpolation only matches identical function names; collapsing means {@code translateX(10px)}
