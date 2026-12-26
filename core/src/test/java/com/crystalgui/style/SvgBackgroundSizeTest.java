@@ -16,8 +16,11 @@ public class SvgBackgroundSizeTest {
     private final CgUiImagePainter painter = new CgUiImagePainter();
 
     private float[] drawn(String root, DrawableFit fit) {
-        String url = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' " + root
-                + "><rect width='10' height='10'/></svg>";
+        return drawn(root + "><rect width='10' height='10'/>", "", fit);
+    }
+
+    private float[] drawn(String root, String fragment, DrawableFit fit) {
+        String url = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' " + root + "</svg>" + fragment;
         long deadline = System.nanoTime() + 5_000_000_000L;
         while (SvgPicture.of(url) == null && System.nanoTime() < deadline) Thread.yield();
         CgUiImage image = new CgUiImage.Icon(url, false, 0xFFFFFFFF, false, 0f, null);
@@ -35,6 +38,26 @@ public class SvgBackgroundSizeTest {
         at(100f, 50f, drawn("width='100' height='50'", DrawableFit.NONE));
         at(90f, 45f, drawn("viewBox='0 0 100 50'", DrawableFit.NONE));
         at(90f, 90f, drawn("", DrawableFit.NONE));
+    }
+
+    @Test
+    public void theSizeAFileStatesWinsOverItsViewBox() {
+        at(80f, 80f, drawn("width='80' height='80' viewBox='0 0 24 24'", DrawableFit.NONE));
+        at(80f, 20f, drawn("width='80' height='20' viewBox='0 0 24 24'", DrawableFit.NONE));
+        at(90f, 22.5f, drawn("width='80' height='20' viewBox='0 0 24 24'", DrawableFit.CONTAIN));
+        // One side gives the other
+        at(40f, 20f, drawn("width='40' viewBox='0 0 100 50'", DrawableFit.NONE));
+        at(80f, 40f, drawn("height='40' viewBox='0 0 100 50'", DrawableFit.NONE));
+        at(90f, 90f, drawn("width='40' viewBox='0 0 100 50' preserveAspectRatio='none'", DrawableFit.NONE));
+    }
+
+    @Test
+    public void aSymbolAloneHasItsOwnShape() {
+        String sheet = "width='90' height='30' viewBox='0 0 90 30'><symbol id='gem' viewBox='0 0 30 30'>"
+                + "<rect width='30' height='30'/></symbol><view id='left' viewBox='0 0 30 30'/>";
+        at(90f, 90f, drawn(sheet, "#gem", DrawableFit.CONTAIN));
+        at(90f, 90f, drawn(sheet, "#gem", DrawableFit.NONE));
+        at(90f, 30f, drawn(sheet, "#left", DrawableFit.NONE));
     }
 
     @Test
