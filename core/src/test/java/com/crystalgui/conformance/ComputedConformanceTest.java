@@ -2,7 +2,9 @@ package com.crystalgui.conformance;
 
 import java.io.IOException;
 import java.lang.reflect.Method;
+import java.math.MathContext;
 import java.math.BigDecimal;
+import java.util.Arrays;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -14,6 +16,7 @@ import org.junit.Test;
 
 import com.google.gson.JsonElement;
 
+import com.crystalgui.style.CssMath;
 import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.layout.grid.GridTemplate;
@@ -46,7 +49,8 @@ import dev.vfyjxf.taffy.style.TrackSizingFunction;
  * {@code repeat()}s written out, and {@code rect()} and {@code xywh()} as their {@code inset()}. Where a value is kept
  * as written and two spellings mean one thing, what they mean is compared: an easing's curve, a range edge at its
  * default, a shadow's or rule's colours, a time's unit, an {@code em}, a path's commands, a named rotation axis, a
- * palette mix's omitted share, a {@code medium} rule, a polygon's default fill, the order of a font's settings. Where
+ * palette mix's omitted share, a {@code medium} rule, a polygon's default fill, the order of a font's settings, a border
+ * shape's default boxes, a nested {@code calc()}, {@code pt}, a gradient's colour names. Where
  * their page accepts any of several answers, any of them passes.</p>
  */
 public class ComputedConformanceTest {
@@ -131,13 +135,15 @@ public class ComputedConformanceTest {
         }
         // A rectangle kept as text, as offset-path keeps it
         if (text.matches("(inset|rect|xywh)\\(.*")) {
-            ClipPath shape = ClipPath.parse(text);
+            ClipPath shape = ClipPath.parse(CssMath.fold(text));
             if (shape != null && rectangle(shape)) return edges(shape);
         }
         if (property.name.endsWith("rule-width")) return text.replace("medium", "3px");
         if (property.name.startsWith("font-") && property.name.endsWith("-settings")) return settings(text);
         text = text.replace("polygon(nonzero, ", "polygon(");
-        if (property.name.equals("border-shape")) return text.replace("(closest-side at 50% 50%)", "()");
+        text = points(text);
+        if (text.contains("-gradient(")) text = colors(text, element.computedStyle().get(StylePropertyRegistry.COLOR));
+        if (property.name.equals("border-shape")) return defaultBoxes(text.replace("(closest-side at 50% 50%)", "()"));
         if (property.name.equals("animation-duration") || property.name.endsWith("delay")) return seconds(text);
         if (property.name.equals("rotate")) return axis(text);
         if (property.name.equals("font-palette")) return shares(text);
@@ -177,6 +183,32 @@ public class ComputedConformanceTest {
                 .multiply(BigDecimal.valueOf(fontSize)).stripTrailingZeros().toPlainString() + "px");
     }
 
+    private static final Pattern POINTS = Pattern.compile("(?<![\\w.])(-?[\\d.]+)pt\\b");
+
+    private static String points(String text) {
+        return POINTS.matcher(text).replaceAll(found -> new BigDecimal(found.group(1))
+                .multiply(BigDecimal.valueOf(4)).divide(BigDecimal.valueOf(3), MathContext.DECIMAL32)
+                .stripTrailingZeros().toPlainString() + "px");
+    }
+
+    private static final Pattern SHAPE_AND_BOX = Pattern.compile("(\\w+\\([^)]*\\))(?: ([\\w-]+-box))?");
+
+    /** Two shapes default to the border and padding boxes, one to the half border box; a shape written twice is once. */
+    private static String defaultBoxes(String text) {
+        List<String[]> shapes = new ArrayList<>();
+        Matcher found = SHAPE_AND_BOX.matcher(text);
+        while (found.find()) shapes.add(new String[]{found.group(1), found.group(2)});
+        if (shapes.isEmpty()) return text;
+        if (shapes.size() == 2 && Arrays.equals(shapes.get(0), shapes.get(1))) shapes.remove(1);
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < shapes.size(); i++) {
+            String usual = shapes.size() == 1 ? "half-border-box" : i == 0 ? "border-box" : "padding-box";
+            String box = shapes.get(i)[1];
+            out.append(i > 0 ? " " : "").append(shapes.get(i)[0]).append(box == null || box.equals(usual) ? "" : " " + box);
+        }
+        return out.toString();
+    }
+
     private static final Pattern PATH = Pattern.compile("path\\((?:(nonzero|evenodd), )?\"([^\"]*)\"\\)");
 
     /** Each {@code path()}'s commands written absolute and alike. */
@@ -184,8 +216,42 @@ public class ComputedConformanceTest {
         return PATH.matcher(text).replaceAll(found -> {
             String data = SvgPathData.mix(found.group(2), found.group(2), 0f);
             return Matcher.quoteReplacement("path(" + (found.group(1) == null ? "" : found.group(1) + ", ") + '"'
-                    + (data == null ? found.group(2) : data) + "\")");
+                    + (data == null ? found.group(2) : absolute(data)) + "\")");
         });
+    }
+
+    private static final Pattern COMMAND = Pattern.compile("([a-zA-Z])([^a-zA-Z]*(?:[eE][-+]?\\d[^a-zA-Z]*)*)");
+
+    private static String absolute(String data) {
+        StringBuilder out = new StringBuilder();
+        float x = 0, y = 0, startX = 0, startY = 0;
+        for (Matcher found = COMMAND.matcher(data); found.find(); ) {
+            char command = found.group(1).charAt(0), upper = Character.toUpperCase(command);
+            out.append(upper);
+            if (upper == 'Z') {
+                x = startX;
+                y = startY;
+                continue;
+            }
+            String[] numbers = found.group(2).trim().split(" ");
+            boolean relative = command != upper;
+            float fromX = relative ? x : 0, fromY = relative ? y : 0;
+            for (int i = 0; i < numbers.length; i++) {
+                float value = Float.parseFloat(numbers[i]);
+                if (upper == 'V') value += fromY;
+                else if (upper == 'H') value += fromX;
+                else if (upper != 'A') value += i % 2 == 0 ? fromX : fromY;
+                else if (i >= 5) value += i == 5 ? fromX : fromY;
+                out.append(i > 0 ? " " : "").append(value);
+                if (upper == 'H' || i == numbers.length - 2 && upper != 'V') x = value;
+                if (upper == 'V' || i == numbers.length - 1 && upper != 'H') y = value;
+            }
+            if (upper == 'M') {
+                startX = x;
+                startY = y;
+            }
+        }
+        return out.toString();
     }
 
     private static final Pattern COLOR = Pattern.compile("rgba?\\([^)]*\\)|#[0-9a-fA-F]+|(?<![\\w-])[a-z]+(?![\\w(-])");
