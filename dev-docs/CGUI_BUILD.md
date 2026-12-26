@@ -74,7 +74,7 @@ resolves the same property, so both builds pick the same node.
 ./gradlew :taffy:test                                       # the vendored layout engine's own regression tests
 ./gradlew :core:compileJava                                 # enforces the Minecraft/Forge/LWJGL import guard
 ./gradlew :runtime:mc:1710:compileJava                      # not in :core:check -- what a deletion from core/ breaks silently
-./gradlew checkAllTargets                                   # every node compiles -- before every commit
+./gradlew checkAllTargets                                   # every node compiles -- once Minecraft host work is done, never otherwise
 ./gradlew singleJar languageJar checkSingleJar checkLanguageJar
 ./gradlew deploySingleJars                                  # both, plus CrystalGraphics', into every Prism instance
 ./gradlew :core:headlessTest                                # server-side tests, no CrystalGraphics core
