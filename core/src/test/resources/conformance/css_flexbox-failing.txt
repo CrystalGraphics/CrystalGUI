@@ -604,35 +604,13 @@ css/css-flexbox/interactive/flexbox_interactive_break-natural.html
   every element is where Chrome puts it
 css/css-flexbox/intrinsic-size/auto-min-size-001.html
   every element is where Chrome puts it
-css/css-flexbox/intrinsic-size/col-wrap-001.html
-  every element is where Chrome puts it
-css/css-flexbox/intrinsic-size/col-wrap-005.html
-  every element is where Chrome puts it
-css/css-flexbox/intrinsic-size/col-wrap-006.html
-  every element is where Chrome puts it
-css/css-flexbox/intrinsic-size/col-wrap-007.html
-  every element is where Chrome puts it
-css/css-flexbox/intrinsic-size/col-wrap-008.html
-  every element is where Chrome puts it
-css/css-flexbox/intrinsic-size/col-wrap-013.html
-  every element is where Chrome puts it
-css/css-flexbox/intrinsic-size/col-wrap-014.html
-  every element is where Chrome puts it
-css/css-flexbox/intrinsic-size/col-wrap-019.html
-  every element is where Chrome puts it
-css/css-flexbox/intrinsic-size/col-wrap-020.html
-  every element is where Chrome puts it
 css/css-flexbox/intrinsic-size/col-wrap-baseline-001.html
-  every element is where Chrome puts it
-css/css-flexbox/intrinsic-size/col-wrap-calc-size-001.html
   every element is where Chrome puts it
 css/css-flexbox/intrinsic-size/col-wrap-crash.html
   every element is where Chrome puts it
 css/css-flexbox/intrinsic-size/col-wrap-dynamic-002.html
   every element is where Chrome puts it
 css/css-flexbox/intrinsic-size/col-wrap-percentage-001.html
-  every element is where Chrome puts it
-css/css-flexbox/intrinsic-size/percentage-gap-001.html
   every element is where Chrome puts it
 css/css-flexbox/intrinsic-size/row-002.html
   every element is where Chrome puts it
