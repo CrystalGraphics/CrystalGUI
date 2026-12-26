@@ -43,6 +43,7 @@ public class SmallValueFormsTest extends UiDocumentTestBase {
         computes("align-items: self-end;", LayoutProperties.ALIGN_ITEMS, AlignItems.SELF_END);
         computes("justify-self: self-start;", LayoutProperties.JUSTIFY_SELF, AlignItems.SELF_START);
         computes("align-self: safe center;", LayoutProperties.ALIGN_SELF, AlignItems.SAFE_CENTER);
+        computes("align-items: last baseline;", LayoutProperties.ALIGN_ITEMS, AlignItems.LAST_BASELINE);
         computes("justify-content: right;", LayoutProperties.JUSTIFY_CONTENT, AlignContent.END);
         computes("justify-content: flow-end;", LayoutProperties.JUSTIFY_CONTENT, AlignContent.FLEX_END);
         computes("place-content: last baseline unsafe center;", LayoutProperties.ALIGN_CONTENT, AlignContent.END);

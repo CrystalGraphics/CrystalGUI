@@ -35,8 +35,6 @@ public class BrowserLayoutTest {
             + "min-width: auto; min-height: auto; box-sizing: content-box; border-style: solid; border-width: 0; ";
 
     private static final String PARENT_HOLDS = "an absolutely positioned element's containing block is always its parent here";
-    private static final String NO_LAST_BASELINE = "no last baseline";
-    private static final String SHRINK_TO_FIT = "a flex item that doesn't shrink keeps its content's width";
 
     /** Pages laid out another way on purpose, or by something other than grid, and why. */
     private static final Map<String, String> DIFFERENT = Map.ofEntries(
@@ -47,10 +45,6 @@ public class BrowserLayoutTest {
             Map.entry("grid_absolute_safe_static_outer_cb_tentative", PARENT_HOLDS),
             Map.entry("grid_absolute_static_container_static_position_content_box", PARENT_HOLDS),
             Map.entry("absolute_safe_static_outer_cb_tentative", PARENT_HOLDS),
-            Map.entry("subgrid-baseline-005", NO_LAST_BASELINE),
-            Map.entry("subgrid-baseline-007", NO_LAST_BASELINE),
-            Map.entry("grid_justify_self_start_shrink_to_fit_excludes_margin", SHRINK_TO_FIT),
-            Map.entry("grid_size_child_fixed_tracks", SHRINK_TO_FIT),
             Map.entry("xgrid_aspect_ratio_fill_child_min_width", "Taffy differs too, and leaves its own test of it out"),
             Map.entry("xgrid_span_2_max_content_minmax_max_content_min_content_indefinite", "as above"),
             Map.entry("subgrid-item-aspect-ratio-001", "as the test itself expects; Chrome fails it"),

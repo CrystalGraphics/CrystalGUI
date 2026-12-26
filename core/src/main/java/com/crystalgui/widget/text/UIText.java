@@ -452,6 +452,14 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
         return halfLeading(metrics) + metrics.getAscender() - trimStart(metrics);
     }
 
+    @Override
+    public float lastBaseline(float width) {
+        float first = baseline(width);
+        if (Float.isNaN(first)) return first;
+        CgTextLayout laid = ensureShaped().layout(wraps() ? width : 0f, 0f);
+        return first + Math.max(0, laid.lines().size() - 1) * lineBox(laid.metrics());
+    }
+
     private float halfLeading(CgFontMetrics metrics) {
         return (lineBox(metrics) - metrics.getAscender() - metrics.getDescender()) / 2f;
     }

@@ -323,6 +323,16 @@ final class InlineLayout {
                 CgTextLayout laid = flow(run, contentWidth / container.zoom).text();
                 return laid == null || laid.lines().isEmpty() ? Float.NaN : ascent(laid.lines().get(0)) * container.zoom;
             }
+
+            @Override
+            public float lastBaseline(float contentWidth) {
+                CgTextLayout laid = flow(run, contentWidth / container.zoom).text();
+                if (laid == null || laid.lines().isEmpty()) return Float.NaN;
+                int last = laid.lines().size() - 1;
+                float above = 0f;
+                for (int i = 0; i < last; i++) above += laid.baked().lineHeight()[i];
+                return (above + ascent(laid.lines().get(last))) * container.zoom;
+            }
         });
         return run;
     }

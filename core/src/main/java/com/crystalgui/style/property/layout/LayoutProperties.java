@@ -32,6 +32,7 @@ public class LayoutProperties {
     // moves an `em`, and `resize` growing handles -- go through `UIElement.computedChanged`.
 
     public static final List<AlignItems> DEFAULT_ALIGN_ITEMS = Arrays.asList(
+            AlignItems.LAST_BASELINE,
             AlignItems.SELF_START,
             AlignItems.SELF_END,
             AlignItems.SAFE_START,
@@ -298,7 +299,7 @@ public class LayoutProperties {
      * CSS's other words for a position, as the ones the layout has: there is one writing mode, so {@code left} and
      * {@code flow-start} are the start. {@code safe} goes with the position it's written before, and {@code unsafe} is
      * what a position does anyway. Items line up by {@code baseline}; content, which has none to line up, takes CSS's
-     * fallback, and {@code last baseline} is the end.
+     * fallback, so its {@code last baseline} is the end.
      */
     private static <T> StyleProperty<T> positions(StyleProperty<T> property) {
         boolean items = property.initialValue instanceof AlignItems;
@@ -321,11 +322,12 @@ public class LayoutProperties {
                     || !items && text.startsWith("self-")
                     || !items && across && text.endsWith("baseline")
                     // the values' own names aren't CSS's
-                    || text.startsWith("safe-");
+                    || text.startsWith("safe-") || text.equals("last-baseline");
             if (refused) return StyleValue.of(raw, null);
             String position = switch (text) {
                 case "left" -> "start";
-                case "right", "last baseline" -> "end";
+                case "right" -> "end";
+                case "last baseline" -> items ? "last-baseline" : "end";
                 case "baseline", "first baseline" -> items ? "baseline" : "start";
                 case "flow-start" -> "flex-start";
                 case "flow-end" -> "flex-end";
@@ -347,7 +349,8 @@ public class LayoutProperties {
 
     /** An alignment as CSS writes it: {@code SAFE_FLEX_END} is {@code safe flex-end}. */
     private static String css(Object value) {
-        return ((Enum<?>) value).name().toLowerCase(Locale.ROOT).replaceFirst("^safe_", "safe ").replace('_', '-');
+        return ((Enum<?>) value).name().toLowerCase(Locale.ROOT).replaceFirst("^safe_", "safe ")
+                .replace("last_", "last ").replace('_', '-');
     }
 
     private static StyleProperty<GridTemplate> tracks(StyleProperty<GridTemplate> property) {
