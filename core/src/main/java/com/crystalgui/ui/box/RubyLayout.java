@@ -38,8 +38,12 @@ final class RubyLayout {
     private static void place(TaffyTree taffy, Box ruby) {
         ComputedStyle style = ruby.node.computedStyle();
         ruby.bridge.setDisplay(TaffyDisplay.GRID);
-        ruby.bridge.setJustifyItems(style.get(StylePropertyRegistry.RUBY_ALIGN) == RubyAlign.START
-                ? AlignItems.FLEX_START : AlignItems.CENTER);
+        // Under space-around and space-between every child takes the column's width, and its text spreads across it
+        ruby.bridge.setJustifyItems(switch (style.get(StylePropertyRegistry.RUBY_ALIGN)) {
+            case START -> AlignItems.FLEX_START;
+            case CENTER -> AlignItems.CENTER;
+            case SPACE_AROUND, SPACE_BETWEEN -> AlignItems.STRETCH;
+        });
         float half = halfLeading(ruby) * ruby.zoom;
         // The next free column, and the first one with no annotation over it yet
         int column = 1, open = 1;
