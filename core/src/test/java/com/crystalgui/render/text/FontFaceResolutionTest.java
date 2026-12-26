@@ -81,12 +81,14 @@ public class FontFaceResolutionTest {
         }
     }
 
+    /** Chrome draws an angle under 14 degrees upright; here it leans, so that a lean can animate from nothing. */
     @Test
-    public void aSlightObliqueIsNotFaked() {
+    public void aSlightObliqueLeansByItsAngle() {
         StyleSheet.parse(DUO, SHEET);
         CgFontFamilyGroup group = FontFamilyCache.resolveGroup(List.of("Duo"), 16);
-        assertEquals(0f, group.resolve(400f, false, 10f).syntheticSkew(), 0f);
-        assertTrue(group.resolve(400f, false, 14f).syntheticSkew() > 0f);
+        for (float angle : new float[]{-10f, 2f, 10f, 14f}) {
+            assertEquals((float) Math.tan(Math.toRadians(angle)), group.resolve(400f, false, angle).syntheticSkew(), 1e-6f);
+        }
     }
 
     /** The built-in sheet declares the shipped fonts as families, with their italic files. */

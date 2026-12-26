@@ -37,4 +37,10 @@ public record OffsetPoint(@Nullable DrawableAlign at, boolean auto) {
     public String toString() {
         return at != null ? DrawableAlign.write(at) : auto ? "auto" : "normal";
     }
+
+    /** Partway between two places. {@code auto} and {@code normal} change halfway. */
+    public static OffsetPoint interpolate(OffsetPoint from, OffsetPoint to, float t) {
+        if (from.at == null || to.at == null) return t < 0.5f ? from : to;
+        return new OffsetPoint(DrawableAlign.interpolate(from.at, to.at, t), false);
+    }
 }

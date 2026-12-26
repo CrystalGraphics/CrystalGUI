@@ -75,4 +75,22 @@ public final class CssNumbers {
 
     private CssNumbers() {
     }
+
+    /** Partway between two numbers where NaN stands for {@code auto}, which changes halfway. */
+    public static float blendAuto(float from, float to, float t) {
+        if (Float.isNaN(from) || Float.isNaN(to)) return t < 0.5f ? from : to;
+        return from + (to - from) * t;
+    }
+
+    /** Partway between two zooms; one that overshoots to nothing is 1, as a written 0 is. */
+    public static float blendZoom(float from, float to, float t) {
+        float zoom = from + (to - from) * t;
+        return zoom > 0f ? zoom : 1f;
+    }
+
+    /** Ratios blend by their logarithms, as CSS does: halfway from 1:2 to 2:1 is 1:1. */
+    public static float blendRatio(float from, float to, float t) {
+        if (!(from > 0f && to > 0f)) return t < 0.5f ? from : to;
+        return (float) (from * Math.pow(to / from, t));
+    }
 }
