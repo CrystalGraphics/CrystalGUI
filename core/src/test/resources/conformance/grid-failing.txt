@@ -1,7 +1,3 @@
-taffy/grid/grid_absolute_hoisted_descendant_auto_placement.html
-  every element is where Chrome puts it
-taffy/grid/grid_absolute_hoisted_descendant_grid_area.html
-  every element is where Chrome puts it
 taffy/grid/grid_absolute_safe_static_outer_cb_tentative.html
   every element is where Chrome puts it
 taffy/grid/grid_absolute_static_container_static_position_content_box.html

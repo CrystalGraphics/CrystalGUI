@@ -413,8 +413,6 @@ css/css-position/inheritance.html
   position isn't inherited
 css/css-position/overlay/overlay-valid.html
   takes overlay: auto
-css/css-position/parsing/position-valid.html
-  takes position: static
 css/css-pseudo/parsing/highlight-pseudos-search-text.tentative.html
   takes selector ::search-text:current
   takes selector .a::search-text:current
