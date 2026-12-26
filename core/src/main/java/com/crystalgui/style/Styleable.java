@@ -203,8 +203,8 @@ public interface Styleable extends StyleScope {
     }
 
     /**
-     * Whether this is a widget the built-in styles name, where they can reach it: it and its parts take the web's
-     * starting values, as its rules there are written for them.
+     * Whether this is a widget the built-in styles name, where they can reach it: its parts take the web's starting
+     * values, as its rules there are written for them.
      *
      * @see com.crystalgui.ui.dom.UIElement#webDefaultsFor()
      */

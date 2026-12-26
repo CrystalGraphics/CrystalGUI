@@ -141,11 +141,6 @@ public final class Resizer extends UIElement {
      */
     private float startWidth, startHeight, startLeft, startTop;
 
-    @Override
-    public Name webDefaultsFor() {
-        return NAME;
-    }
-
     /**
      * An UNBOUND handle — what a description decodes into, and what nothing drags.
      *

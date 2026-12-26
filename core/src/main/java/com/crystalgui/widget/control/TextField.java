@@ -319,11 +319,6 @@ public class TextField extends UIElement implements Measurable, DataProvider {
         EmojiCommands.register();
     }
 
-    @Override
-    public Name webDefaultsFor() {
-        return NAME;
-    }
-
     public TextField() {
         super(NAME);
         // As wide as its text, until a sheet says `field-sizing: fixed`

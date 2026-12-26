@@ -176,11 +176,6 @@ public class SplitView extends UIElement implements MinimumSize {
     /** Every pane's weight at the moment a drag began; deltas are applied relative to these. */
     private float[] dragStartWeights = new float[0];
 
-    @Override
-    public Name webDefaultsFor() {
-        return NAME;
-    }
-
     public SplitView() {
         super(NAME);
         refusePublicChildren();

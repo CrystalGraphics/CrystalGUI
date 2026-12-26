@@ -270,11 +270,6 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
     /** How many widths {@link #measuredAt} keeps. One layout pass contributes at most two. */
     private static final int MEASURE_HISTORY = 8;
 
-    @Override
-    public Name webDefaultsFor() {
-        return NAME;
-    }
-
     public UIText() {
         this("");
     }
