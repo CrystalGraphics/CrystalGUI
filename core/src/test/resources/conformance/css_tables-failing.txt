@@ -1,10 +1,6 @@
 css/css-tables/absolute-tables-001.html
   every element is where Chrome puts it
-css/css-tables/absolute-tables-002.html
-  every element is where Chrome puts it
 css/css-tables/absolute-tables-003.html
-  every element is where Chrome puts it
-css/css-tables/absolute-tables-004.html
   every element is where Chrome puts it
 css/css-tables/absolute-tables-005.html
   every element is where Chrome puts it
@@ -55,8 +51,6 @@ css/css-tables/collapsed-border-sideways-rl-rtl-overflow.html
 css/css-tables/collapsed-border-vertical-lr-rtl-overflow.html
   every element is where Chrome puts it
 css/css-tables/collapsed-border-vertical-rtl-overflow.html
-  every element is where Chrome puts it
-css/css-tables/collapsed-border-writing-mode-color.html
   every element is where Chrome puts it
 css/css-tables/colspan-001.html
   every element is where Chrome puts it
@@ -179,8 +173,6 @@ css/css-tables/table-cell-percent-height-row-groups-print.html
 css/css-tables/table-cell-percent-height-rowspan-fragmented-print.html
   every element is where Chrome puts it
 css/css-tables/table-cell-width-0-excess-width-distribution.html
-  every element is where Chrome puts it
-css/css-tables/table-cell-writing-mode-computed.html
   every element is where Chrome puts it
 css/css-tables/table-collapsed-row-or-column-crash.html
   every element is where Chrome puts it
