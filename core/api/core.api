@@ -21341,6 +21341,7 @@ com/crystalgui/widget/composite/CreateMenu
   method public treeView ()Lcom/crystalgui/widget/collection/tree/TreeView;
   method public visibleEntries ()Ljava/util/List;
   method public visibleOffers ()Ljava/util/List;
+  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
 com/crystalgui/widget/composite/RadarChart
   access public
   extends com/crystalgui/ui/dom/UIElement
