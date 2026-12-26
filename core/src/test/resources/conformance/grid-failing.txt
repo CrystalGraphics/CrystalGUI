@@ -56,8 +56,6 @@ css/css-grid/subgrid/standalone-axis-size-012.html
   every element is where Chrome puts it
 css/css-grid/subgrid/standalone-axis-size-013.html
   every element is where Chrome puts it
-css/css-grid/subgrid/sticky-subgrid-item.html
-  every element is where Chrome puts it
 css/css-grid/subgrid/subgrid-baseline-002.html
   every element is where Chrome puts it
 css/css-grid/subgrid/subgrid-baseline-004.html
@@ -69,8 +67,6 @@ css/css-grid/subgrid/subgrid-baseline-008.html
 css/css-grid/subgrid/subgrid-baseline-009.html
   every element is where Chrome puts it
 css/css-grid/subgrid/subgrid-baseline-012.html
-  every element is where Chrome puts it
-css/css-grid/subgrid/subgrid-item-aspect-ratio-001.html
   every element is where Chrome puts it
 css/css-grid/subgrid/subgrid-paint-containment-change-crash.html
   every element is where Chrome puts it

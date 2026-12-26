@@ -1,7 +1,7 @@
 // Runs in each page: turns it into what CrystalGUI has too (flex columns for blocks, a sized block for text), then records
 // every element's own CSS and where the browser put it.
 (function () {
-  const KEEP = /^(display|position|top|left|right|bottom|width|height|(min|max)-(width|height)|(min-|max-)?(inline|block)-size|margin-.*|padding-.*|border-(top|left|right|bottom)-width|box-sizing|flex-(direction|wrap|grow|shrink|basis|line-count)|order|(row|column)-gap|(align|justify)-(items|self|content)|grid-.*|overflow-[xy]|direction|aspect-ratio|container-type)$/;
+  const KEEP = /^(display|position|top|left|right|bottom|width|height|(min|max)-(width|height)|(min-|max-)?(inline|block)-size|margin-.*|padding-.*|border-(top|left|right|bottom)-width|box-sizing|flex-(direction|wrap|grow|shrink|basis|line-count)|order|(row|column)-gap|(align|justify)-(items|self|content)|grid-.*|overflow-[xy]|direction|aspect-ratio|container-type|contain)$/;
   const px = n => Math.round(n * 1000) / 1000;
   const all = () => [...document.body.querySelectorAll('*')].filter(e => !/^(SCRIPT|STYLE|LINK|BR|TITLE|META|TEMPLATE)$/.test(e.tagName));
   // In shrinking pages (flexbox's own tests) items keep their flex-shrink; elsewhere none shrinks, there or here
@@ -39,12 +39,11 @@
     for (const [e, d] of old) {
       const c = getComputedStyle(e);
       if (c.float !== 'none') skip.push('float');
-      if (c.contain !== 'none') skip.push('contain');
       if (c.writingMode !== 'horizontal-tb') skip.push('writing-mode');
       if (/^(FIELDSET|BUTTON|INPUT|TABLE|IMG|CANVAS|TEXTAREA|LEGEND)$/.test(e.tagName)) skip.push(e.tagName.toLowerCase());
       if (/scroll/.test(c.overflowX + c.overflowY + c.scrollbarGutter) || c.scrollbarGutter !== 'auto') skip.push('scrollbar');
       if (/auto/.test(c.overflowX + c.overflowY)) skip.push('overflow auto');
-      if (c.position === 'sticky' || c.position === 'fixed') skip.push(c.position);
+      if (c.position === 'fixed') skip.push(c.position);
       if (/table|list-item|contents/.test(d)) skip.push(d);
     }
     document.body.style.cssText = 'display:flex;flex-direction:column;flex-wrap:nowrap;margin:0;padding:0;width:800px;position:relative;align-items:stretch';
