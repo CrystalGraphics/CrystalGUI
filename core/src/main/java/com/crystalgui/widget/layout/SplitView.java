@@ -1,6 +1,7 @@
 package com.crystalgui.widget.layout;
 
 import com.crystalgraphics.platform.input.CgKeyCodes;
+import com.crystalgui.style.CssDefaults;
 import com.crystalgui.core.signal.Signal;
 import com.crystalgui.ui.contract.Event;
 import com.crystalgui.ui.contract.State;
@@ -175,6 +176,11 @@ public class SplitView extends UIElement implements MinimumSize {
 
     /** Every pane's weight at the moment a drag began; deltas are applied relative to these. */
     private float[] dragStartWeights = new float[0];
+
+    @Override
+    public CssDefaults widgetDefaults() {
+        return CssDefaults.WEB;
+    }
 
     public SplitView() {
         super(NAME);
