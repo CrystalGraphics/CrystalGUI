@@ -246,8 +246,6 @@ css/css-flexbox/flex-aspect-ratio-img-column-018.html
   every element is where Chrome puts it
 css/css-flexbox/flex-aspect-ratio-img-row-004.html
   every element is where Chrome puts it
-css/css-flexbox/flex-aspect-ratio-img-row-007.html
-  every element is where Chrome puts it
 css/css-flexbox/flex-aspect-ratio-img-row-010.html
   every element is where Chrome puts it
 css/css-flexbox/flex-aspect-ratio-img-row-011.html
@@ -493,8 +491,6 @@ css/css-flexbox/flexbox_stf-table.html
 css/css-flexbox/flexbox_table-fixed-layout.html
   every element is where Chrome puts it
 css/css-flexbox/flexbox_writing_mode_vertical_lays_out_contents_from_top_to_bottom.html
-  every element is where Chrome puts it
-css/css-flexbox/flexitem-stretch-image.html
   every element is where Chrome puts it
 css/css-flexbox/gap-001-lr.html
   every element is where Chrome puts it
