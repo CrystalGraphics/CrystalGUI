@@ -304,7 +304,8 @@ leaving.
 from 8 to 25. It has more than 60 builds inside, and picks the right one as the game starts. So everything above works in the
 game, and you write your UI once for all of those versions.
 
-The engine itself knows nothing about Minecraft. On top of it is a whole layer made for the game.
+**And it's made for the game, not only placed on top of it.** A whole layer of CrystalGUI is there just for Minecraft, so your
+UI can use the game's own items, inventories, mobs and blocks.
 
 ### The game's own objects, drawn by the game
 
