@@ -27,9 +27,7 @@ public class LengthFieldTest {
                 List.of("px", "%", "em"), LengthField.unitsOf(StylePropertyRegistry.OUTLINE_WIDTH));
 
         assertTrue("a bare number is not a length", LengthField.unitsOf(StylePropertyRegistry.OPACITY).isEmpty());
-        assertTrue("nor is a PAIR of them: gap reads 12px and writes `12px 12px`",
-                LengthField.unitsOf(LayoutProperties.GAP).isEmpty());
-        assertFalse("though one axis of it is", LengthField.unitsOf(LayoutProperties.ROW_GAP).isEmpty());
+        assertFalse("nor is a gap's axis anything but a length", LengthField.unitsOf(LayoutProperties.ROW_GAP).isEmpty());
         assertTrue("nor is a colour", LengthField.unitsOf(StylePropertyRegistry.COLOR).isEmpty());
         assertTrue("nor a keyword", LengthField.unitsOf(StylePropertyRegistry.OVERFLOW_X).isEmpty());
     }

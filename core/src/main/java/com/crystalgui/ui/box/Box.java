@@ -1,5 +1,6 @@
 package com.crystalgui.ui.box;
 
+import com.crystalgui.style.property.layout.WritingMode;
 import dev.vfyjxf.taffy.style.TaffyDisplay;
 import com.crystalgraphics.svg.render.SvgPaths;
 import com.crystalgraphics.api.vector.CgVectorPath;
@@ -160,6 +161,13 @@ public final class Box {
     /** A held box's stand-in in its own parent's layout, what it was last sized from, and where the layout put it. */
     @Nullable
     NodeId stand;
+    /** Its writing mode where that is vertical; null is horizontal. */
+    @Nullable WritingMode writing;
+    /** Its stand-in in its host's Taffy tree, where its lines run the other way: see {@link TurnedLayout}. */
+    @Nullable NodeId proxy;
+    /** As a root of its own: the content size it measured, and the size it was last given. */
+    float turnedWidth, turnedHeight, givenWidth, givenHeight;
+    boolean pinnedTurn;
     @Nullable
     ComputedStyle standFor;
     /** The style of the stand-in's parent when it was last fitted, whose padding places it in a grid. */
@@ -370,11 +378,6 @@ public final class Box {
 
     /** {@code column-gap} in device pixels over a box {@code width} wide. */
     float columnGapPx(ComputedStyle style, float width) {
-        // The longhand starts at zero and must not hide `gap`
-        if (!style.isSet(LayoutProperties.COLUMN_GAP) && style.isSet(LayoutProperties.GAP)) {
-            dev.vfyjxf.taffy.style.LengthPercentage part = style.get(LayoutProperties.GAP).size().width;
-            return part.resolveOrZero(width) * (part.isPercent() ? 1f : zoom());
-        }
         LengthPercentageAuto gap = style.get(LayoutProperties.COLUMN_GAP);
         return gap.isPercent() ? gap.getValue() * width : gap.getValue() * zoom();
     }

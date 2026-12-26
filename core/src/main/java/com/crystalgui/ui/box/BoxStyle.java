@@ -236,15 +236,13 @@ public final class BoxStyle {
         bridge.gap.setVertical(LengthPercentageAuto.AUTO);
         bridge.gap.setHorizontal(LengthPercentageAuto.AUTO);
         bridge.gap.setSize(LPSize.ZERO);
-        if (c.isSet(LayoutProperties.GAP)) bridge.gap.setSize(ZoomedLengths.of(c.get(LayoutProperties.GAP), z));
         LengthPercentageAuto rowGap = c.isSet(LayoutProperties.ROW_GAP) ? c.get(LayoutProperties.ROW_GAP) : null;
         LengthPercentageAuto columnGap = c.isSet(LayoutProperties.COLUMN_GAP) ? c.get(LayoutProperties.COLUMN_GAP) : null;
-        // auto here is a written `normal`: no gap, whatever `gap` says
+        // auto here is `normal`: no gap
         if (rowGap != null) bridge.gap.setVertical(rowGap.isAuto() ? LengthPercentageAuto.ZERO : ZoomedLengths.of(rowGap, z));
         if (columnGap != null) bridge.gap.setHorizontal(columnGap.isAuto() ? LengthPercentageAuto.ZERO : ZoomedLengths.of(columnGap, z));
-        LPSize gap = c.isSet(LayoutProperties.GAP) ? c.get(LayoutProperties.GAP) : null;
-        bridge.setGapNormal(rowGap != null ? rowGap.isAuto() : gap == null || gap.rowNormal(),
-                columnGap != null ? columnGap.isAuto() : gap == null || gap.columnNormal());
+        bridge.setGapNormal(rowGap == null || rowGap.isAuto(),
+                columnGap == null || columnGap.isAuto());
 
         // Grid: written only when set -- the initial of a track list is nothing, and the bridge
         // converts what it is given.
