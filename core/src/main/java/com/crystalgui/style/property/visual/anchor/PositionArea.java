@@ -2,6 +2,8 @@ package com.crystalgui.style.property.visual.anchor;
 
 import javax.annotation.Nullable;
 import java.util.Locale;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * CSS {@code position-area}: which of the nine regions around an anchor a box goes in. The anchor's edges cut the
@@ -55,6 +57,12 @@ public record PositionArea(int xFirst, int xLast, int yFirst, int yLast) {
         String[] words = raw.trim().toLowerCase(Locale.ROOT).split("\\s+");
         if (words.length == 1 && words[0].equals("none")) return NONE;
         if (words.length > 2) return null;
+        for (int i = 0; i < words.length; i++) {
+            // CSS also writes self-x-start as x-self-start
+            String word = words[i] = words[i].replace("x-self-", "self-x-").replace("y-self-", "self-y-");
+            if (!WORD.matcher(word).matches()) return null;
+        }
+        if (words.length == 2 && !pairs(words[0], words[1])) return null;
         if (words.length == 1) {
             // One keyword names its own way and spans the other; one that names neither is both ways
             Run x = run(words[0], true), y = run(words[0], false);
@@ -68,6 +76,34 @@ public record PositionArea(int xFirst, int xLast, int yFirst, int yLast) {
         Run swappedX = run(words[1], true), swappedY = run(words[0], false);
         if (written && !(either(words[0]) && either(words[1]))) return of(x, y);
         return swappedX != null && swappedY != null ? of(swappedX, swappedY) : written ? of(x, y) : null;
+    }
+
+    private static final Pattern WORD = Pattern.compile("center|span-all|(span-)?(left|right|top|bottom)"
+            + "|(?<span>span-)?(?<self>self-)?(?<axis>x-|y-|block-|inline-)?(start|end)");
+
+    /**
+     * Whether two words may be written together: both of one naming (physical, logical, or {@code start} and
+     * {@code end}, each with or without {@code self-}) and naming different ways. {@code center} and {@code span-all}
+     * go with any.
+     */
+    private static boolean pairs(String first, String second) {
+        String one = naming(first), two = naming(second);
+        if (one == null || two == null) return true;
+        if (!one.substring(1).equals(two.substring(1))) return false;
+        return one.charAt(0) == '*' || one.charAt(0) != two.charAt(0);
+    }
+
+    /** The way a word names ({@code x}, {@code y}, or {@code *} for either) then its naming; null for any. */
+    private static String naming(String word) {
+        if (word.equals("center") || word.equals("span-all")) return null;
+        Matcher m = WORD.matcher(word);
+        m.matches();
+        if (m.group(2) != null) return (word.endsWith("left") || word.endsWith("right") ? "x" : "y") + "physical";
+        String self = m.group("self") == null ? "" : "self-", axis = m.group("axis");
+        if (axis == null) return "*" + self + "flow";
+        boolean across = axis.equals("x-") || axis.equals("inline-");
+        boolean physical = axis.equals("x-") || axis.equals("y-");
+        return (across ? "x" : "y") + (physical ? "physical" : self + "logical");
     }
 
     private static PositionArea of(Run x, Run y) {
