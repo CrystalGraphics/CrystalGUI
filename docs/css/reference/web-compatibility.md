@@ -19,7 +19,7 @@ as printing, touch screens and videos, and old CSS spells some properties differ
     background: gold;
     -webkit-border-radius: 8px;
     touch-action: manipulation;
-    width: calc-size(auto, size);
+    padding-bottom: env(safe-area-inset-bottom);
 }
 ```
 
@@ -30,7 +30,7 @@ Each of those four lines ends up differently:
 | `background: gold` | **uses it** | the button is gold. Most CSS is like this |
 | `-webkit-border-radius: 8px` | **renames it.** This is an old spelling of [border-radius](borders/borders-and-corners.md#border-radius) | the corners are round. See [other spellings](#other-spellings) |
 | `touch-action: manipulation` | **accepts it, and does nothing** | nothing changes, and nothing is wrong. See [properties that do nothing](#properties-that-are-accepted-and-do-nothing) |
-| `width: calc-size(auto, size)` | **refuses it** | the line is skipped, the game's log has a message about it, and the rest of the rule still works. See [what CrystalGUI refuses](#what-crystalgui-refuses) | <!-- wrong -->
+| `padding-bottom: env(safe-area-inset-bottom)` | **refuses it** | the line is skipped, the game's log has a message about it, and the rest of the rule still works. See [what CrystalGUI refuses](#what-crystalgui-refuses) | <!-- wrong -->
 
 **You don't have to clean a copied stylesheet up first.** A line that does nothing, or is refused, never stops the other
 lines from working. If something doesn't look like it did on the website, look for its name on this page.
@@ -401,7 +401,6 @@ couldn't use. They're listed here so you know it isn't a typing mistake of yours
 | `env()` | reads a value from the device, such as the space a phone's camera takes | the value itself |
 | `random()` | picks a random number | pick it in Java, and set it as a [CSS variable](../core/13-variables.md) |
 | `progress()` | says how far a value is between two others | work it out with [calc()](values/units.md#sums-calc-min-max-and-clamp) |
-| `calc-size()` | does sums with a size such as `auto` | `auto`, or a length |
 | `element()` | uses another element as a picture | a picture file, with [url()](values/url.md) |
 | `device-cmyk()` | writes a colour as printer inks | the colour in [any other way](values/colours.md) |
 | `attr()` with a type | uses an element's attribute as a length or a colour | a [CSS variable](../core/13-variables.md) set from Java. `attr()` on its own works in [content](selectors/pseudo-elements.md#content) |
