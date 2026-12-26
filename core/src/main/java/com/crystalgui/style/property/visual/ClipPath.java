@@ -730,6 +730,45 @@ public record ClipPath(@Nullable LengthPercent top, @Nullable LengthPercent righ
         return plain == null ? data : plain.replaceAll("([MmLlHhVvCcSsQqTtAaZz])", " $1 ").trim().replaceAll(" +", " ");
     }
 
+    /** Path data with every command in its absolute form, as a browser blends it; unreadable data is itself. */
+    static String absolute(String data) {
+        String plain = SvgPathData.mix(data, data, 0f);
+        if (plain == null) return data;
+        StringBuilder out = new StringBuilder();
+        float x = 0f, y = 0f, startX = 0f, startY = 0f;
+        Matcher command = COMMAND.matcher(plain);
+        while (command.find()) {
+            char letter = command.group(1).charAt(0), upper = Character.toUpperCase(letter);
+            out.append(upper);
+            if (upper == 'Z') {
+                x = startX;
+                y = startY;
+                continue;
+            }
+            String[] given = command.group(2).trim().split(" +");
+            float toX = x, toY = y;
+            for (int i = 0; i < given.length; i++) {
+                float value = Float.parseFloat(given[i]);
+                // An arc's radii, angle and flags are not places
+                boolean place = upper != 'A' || i >= 5;
+                boolean vertical = upper == 'V' || upper != 'H' && i % 2 == (upper == 'A' ? 0 : 1);
+                if (place && Character.isLowerCase(letter)) value += vertical ? y : x;
+                if (place && vertical) toY = value;
+                else if (place) toX = value;
+                out.append(i > 0 ? " " : "");
+                if (upper == 'A' && (i == 3 || i == 4)) out.append(value != 0f ? '1' : '0');
+                else out.append(value);
+            }
+            x = toX;
+            y = toY;
+            if (upper == 'M') {
+                startX = x;
+                startY = y;
+            }
+        }
+        return out.toString();
+    }
+
     /** {@code [nonzero | evenodd] [round <radius>], <x> <y>, <x> <y>, ...}. */
     @Nullable
     private static ClipPath corners(String body) {

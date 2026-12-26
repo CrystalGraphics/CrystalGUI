@@ -226,7 +226,7 @@ public final class WebCompat {
         StyleProperty<String> p = StylePropertyRegistry.create(name, String.class, initial, raw -> {
             String v = raw.trim();
             // Case is the keywords' alone: a quoted string or a name a sheet picked keeps its own
-            String text = v.startsWith("\"") || v.startsWith("'") || v.startsWith("url(") ? v : v.toLowerCase(Locale.ROOT);
+            String text = v.startsWith("url(") ? v : lowerOutsideStrings(v);
             return StyleValue.of(raw, valid.test(text) ? kept.apply(text) : null);
         });
         return p.setInheritable(inherited);
@@ -307,6 +307,19 @@ public final class WebCompat {
     private static ClipPath shapeOf(String value) {
         ClipPath read = ClipPath.parse(value.replace(" margin-box", ""));
         return read == null || read.isNone() || read.ownsBox() ? null : read;
+    }
+
+    /** Keywords are read in any case; what is quoted keeps its own, as a {@code path()}'s commands must. */
+    private static String lowerOutsideStrings(String value) {
+        StringBuilder out = new StringBuilder(value.length());
+        char quote = 0;
+        for (int i = 0; i < value.length(); i++) {
+            char c = value.charAt(i);
+            if (quote == 0 && (c == '"' || c == '\'')) quote = c;
+            else if (c == quote) quote = 0;
+            out.append(quote == 0 ? Character.toLowerCase(c) : c);
+        }
+        return out.toString();
     }
 
     private static StyleProperty<String> keyword(String name, String initial, boolean inherited, String... accepted) {
