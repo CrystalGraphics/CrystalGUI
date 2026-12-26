@@ -1324,7 +1324,7 @@ public class StylePropertyRegistry {
             raw -> StyleValue.of(raw, PositionVisibility.parse(raw))).setWriter(PositionVisibility::css);
 
     public static final StyleProperty<OverflowWrap> OVERFLOW_WRAP =
-            create("overflow-wrap", OverflowWrap.class, OverflowWrap.BREAK_WORD).setInheritable(true);
+            create("overflow-wrap", OverflowWrap.class, OverflowWrap.BREAK_WORD).setInheritable(true).webInitial(OverflowWrap.NORMAL);
     /** CSS's old {@code word-break: break-word} is {@code normal}, as {@code overflow-wrap} already breaks. */
     public static final StyleProperty<CgWordBreak> WORD_BREAK =
             create("word-break", CgWordBreak.class, CgWordBreak.NORMAL).setInheritable(true)

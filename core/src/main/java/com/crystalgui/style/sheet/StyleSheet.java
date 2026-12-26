@@ -40,6 +40,7 @@ import javax.annotation.Nullable;
 
 import lombok.Getter;
 
+import java.util.Collection;
 import java.util.Collections;
 import java.util.ArrayList;
 import java.util.Set;
@@ -1195,5 +1196,16 @@ public final class StyleSheet {
      */
     public String source() {
         return source.text();
+    }
+
+    /**
+     * What its text was read from: its own name, and that of each sheet it imports.
+     *
+     * <pre>{@code
+     * StyleSheetRegistry.of("mymod:shop").names();   // [mymod:shop, mymod:theme]
+     * }</pre>
+     */
+    public Collection<String> names() {
+        return List.copyOf(source.names().values());
     }
 }

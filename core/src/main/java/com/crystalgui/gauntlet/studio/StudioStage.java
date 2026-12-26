@@ -67,6 +67,11 @@ final class StudioStage {
         return LANES.get(lane);
     }
 
+    /** The newest document's page, for a tree of its own rather than a window. */
+    UIElement page() {
+        return new Page(this);
+    }
+
     /** This lane's id for a sheet a shot names, or the name itself when it isn't one of the stage's. */
     String sheet(String named) {
         return named.equals(SHEET) || named.equals(SCOPED_SHEET) ? named + suffix : named;
