@@ -10,9 +10,9 @@ web-platform-tests `0a65532a3871`.
 | float | 61 | 63 | 96.8% |  |
 | grid | 678 | 713 | 95.0% | 1: Chrome fails it too; 3: form controls, which only a web page has; 2: needs JavaScript to run; 13: scrollbars that take up room, as a browser's own do; 2: the page can't be recorded |
 | grid_lanes | 116 | 119 | 97.4% |  |
-| movement | 49,081 | 53,980 | 90.9% | 3318: Chrome fails it too; 28: not a moment: the reading suite has it |
+| movement | 49,256 | 53,980 | 91.2% | 3318: Chrome fails it too; 28: not a moment: the reading suite has it |
 | names | 764 | 764 | 100.0% | 36: Chromium's own, which no stylesheet can use; 3: written in @page, for printing; 33: written in an at-rule, such as @font-face |
-| reading | 28,783 | 29,342 | 98.0% | 1467: Chrome fails it too; 16129: not played yet: computed; 3: not reading: the movement suite's |
+| reading | 28,785 | 29,342 | 98.1% | 1467: Chrome fails it too; 16129: not played yet: computed; 3: not reading: the movement suite's |
 | text-bidi | 582,553 | 582,553 | 100.0% |  |
 | text-bidi-java8 | 582,553 | 582,553 | 100.0% |  |
 | text-characters | 853 | 853 | 100.0% |  |
