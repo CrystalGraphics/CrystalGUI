@@ -10,7 +10,10 @@ web-platform-tests `0a65532a3871`.
 | names | 764 | 764 | 100.0% | 36: Chromium's own, which no stylesheet can use; 3: written in @page, for printing; 33: written in an at-rule, such as @font-face |
 | reading | 17,061 | 26,825 | 63.6% | 1252: Chrome fails it too; 16129: not played yet: computed; 34: not played yet: forgiving-selector; 88: not played yet: inherited; 54: not played yet: invalid-rule; 957: not played yet: invalid-selector; 3: not played yet: no-interpolation; 223: not played yet: not-inherited; 454: not played yet: shorthand; 111: not played yet: valid-rule; 811: not played yet: valid-selector |
 | text-bidi | 582,553 | 582,553 | 100.0% |  |
+| text-bidi-java8 | 582,553 | 582,553 | 100.0% |  |
 | text-characters | 853 | 853 | 100.0% |  |
 | text-characters-layout | 853 | 853 | 100.0% |  |
+| text-characters-layout-java8 | 853 | 853 | 100.0% |  |
 | text-lines | 19,346 | 19,346 | 100.0% |  |
-| text-words | 760 | 1,944 | 39.0% |  |
+| text-lines-java8 | 19,346 | 19,346 | 100.0% |  |
+| text-words | 1,944 | 1,944 | 100.0% |  |
