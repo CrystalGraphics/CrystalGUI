@@ -92,7 +92,7 @@ def main():
     ap.add_argument("--assets", help="asset root the tests' wpt: locations resolve in")
     ap.add_argument("--wpt", default=str(pathlib.Path.home() / ".cache/crystalgui/wpt"))
     ap.add_argument("--only", help="indexes, comma separated")
-    ap.add_argument("--jobs", type=int, default=3, help="harnesses at once (default 3, about 1.5 GB each)")
+    ap.add_argument("--jobs", type=int, default=1, help="harnesses at once (default 1; about 1.5 GB each, and one is the rule while lanes share the machine)")
     args = ap.parse_args()
 
     out = pathlib.Path(args.out).resolve()
