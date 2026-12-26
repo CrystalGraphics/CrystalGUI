@@ -14,6 +14,9 @@ import dev.vfyjxf.taffy.geometry.TaffyRect;
 import dev.vfyjxf.taffy.geometry.TaffySize;
 import dev.vfyjxf.taffy.style.AvailableSpace;
 import dev.vfyjxf.taffy.style.BoxSizing;
+import dev.vfyjxf.taffy.style.FlexDirection;
+import dev.vfyjxf.taffy.style.TaffyDisplay;
+import dev.vfyjxf.taffy.style.TaffyPosition;
 import dev.vfyjxf.taffy.style.LengthPercentage;
 import dev.vfyjxf.taffy.style.LengthPercentageAuto;
 import dev.vfyjxf.taffy.style.TaffyDimension;
@@ -124,9 +127,7 @@ final class TurnedLayout {
             unpin(taffy, box);
             // A line is as long as its containing block is that way, else the screen
             Box host = box.naturalHost;
-            float room = box.writing != null ? viewportHeight : viewportWidth;
-            float held = box.writing != null ? host.height : host.width;
-            if (held > 0f) room = held;
+            float room = room(host, box.writing != null, viewportWidth, viewportHeight);
             // fit-content: Taffy would stretch a root to any definite width it is offered
             taffy.computeLayout(box.taffyId, TaffySize.of(AvailableSpace.maxContent(), AvailableSpace.maxContent()));
             Layout own = taffy.getLayout(box.taffyId);
@@ -160,6 +161,33 @@ final class TurnedLayout {
             }
             taffy.markDirty(box.proxy);
         }
+    }
+
+    /**
+     * How long a line may be in {@code host}, along its height for a vertical box and its width for a horizontal one.
+     * A host sized by its content gives no length of its own: its {@code max-height} or the screen, as CSS has it.
+     */
+    private static float room(Box host, boolean vertical, float viewportWidth, float viewportHeight) {
+        float screen = vertical ? viewportHeight : viewportWidth;
+        // The host's block axis either way: it runs the other way from the box
+        if (!contentSized(host)) {
+            float held = vertical ? host.height : host.width;
+            return held > 0f ? held : screen;
+        }
+        TaffyDimension max = host.bridge.style.maxSize.height;
+        return max.isLength() ? Math.min(screen, max.getValue()) : screen;
+    }
+
+    /** Whether {@code host} is as tall as what it holds: an auto height nothing around it stretches or grows. */
+    private static boolean contentSized(Box host) {
+        TaffyStyle style = host.bridge.style;
+        Box outer = host.naturalHost;
+        if (outer == null || !style.size.height.isAuto() || style.flexGrow > 0f
+                || style.position == TaffyPosition.ABSOLUTE) return false;
+        TaffyStyle around = outer.bridge.style;
+        if (around.display == TaffyDisplay.GRID) return false;
+        return around.display != TaffyDisplay.FLEX || around.flexDirection == FlexDirection.COLUMN
+                || around.flexDirection == FlexDirection.COLUMN_REVERSE;
     }
 
     /** Gives a root's node back the style the box writes, after it was held at the size its stand-in was given. */
