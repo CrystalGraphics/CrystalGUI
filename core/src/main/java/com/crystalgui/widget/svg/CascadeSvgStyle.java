@@ -131,6 +131,8 @@ final class CascadeSvgStyle implements SvgStyle {
             case SHAPE_RENDERING -> written(SvgProperties.SHAPE_RENDERING);
             case IMAGE_RENDERING -> written(StylePropertyRegistry.IMAGE_RENDERING);
             case COLOR_INTERPOLATION -> written(SvgProperties.COLOR_INTERPOLATION);
+            case LETTER_SPACING -> written(StylePropertyRegistry.LETTER_SPACING);
+            case WORD_SPACING -> written(StylePropertyRegistry.WORD_SPACING);
             case FONT -> written(StylePropertyRegistry.FONT_SIZE) || written(StylePropertyRegistry.FONT_WEIGHT)
                     || written(StylePropertyRegistry.FONT_STYLE) || written(StylePropertyRegistry.FONT_FAMILY);
         };
@@ -444,6 +446,16 @@ final class CascadeSvgStyle implements SvgStyle {
                 return ids;
             }
         };
+    }
+
+    @Override
+    public float letterSpacing() {
+        return cs().get(StylePropertyRegistry.LETTER_SPACING);
+    }
+
+    @Override
+    public float wordSpacing() {
+        return cs().get(StylePropertyRegistry.WORD_SPACING);
     }
 
     @Override

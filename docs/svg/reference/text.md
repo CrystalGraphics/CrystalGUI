@@ -217,15 +217,15 @@ icon is a picture, so your rules do nothing to the shapes in it. Put that drawin
 ```
 
 It takes everything on [Text effects](../../css/reference/text/effects.md): gradients, pictures, outlines, shadows and
-materials. It takes the [font properties](../../css/reference/text/fonts.md) too.
+materials. It takes the [font properties](../../css/reference/text/fonts.md) too, and
+[letter-spacing](../../css/reference/text/lines-and-wrapping.md#letter-spacing) and
+[word-spacing](../../css/reference/text/lines-and-wrapping.md#word-spacing), as CSS or as attributes, such as
+`letter-spacing="4"`.
 
 - **It can use a gradient or a pattern from the SVG too,** with `fill="url(#gold)"`, as a shape does. The gradient goes across
   the whole text once, its `tspan`s included.
-- **These do nothing here at the moment:** [letter-spacing](../../css/reference/text/lines-and-wrapping.md#letter-spacing),
-  [word-spacing](../../css/reference/text/lines-and-wrapping.md#word-spacing),
-  [text-transform](../../css/reference/text/fonts.md#text-transform) and
-  [text-decoration](../../css/reference/shorthands.md#text-decoration). To spread letters out, use
-  [textLength](#textlength-fit-words-into-a-width).
+- **These do nothing here at the moment:** [text-transform](../../css/reference/text/fonts.md#text-transform) and
+  [text-decoration](../../css/reference/shorthands.md#text-decoration).
 
 <details>
 <summary>The CSS of the other three</summary>
