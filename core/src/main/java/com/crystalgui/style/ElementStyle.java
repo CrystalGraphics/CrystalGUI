@@ -825,7 +825,11 @@ public final class ElementStyle {
         return web;
     }
 
-    boolean webDefaultsInside() {
+    /**
+     * Whether what is put inside it starts at a browser's values: what its app chose, which a widget's own parts can
+     * differ from.
+     */
+    public boolean webDefaultsInside() {
         return webInside;
     }
 
