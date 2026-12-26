@@ -109,7 +109,7 @@ public class ImageValue extends StyleValue<CgUiImage> implements FontRelative<Cg
         if (lower.equals("none") || lower.equals("empty")) return CgUiImage.NONE;
         if (!lower.startsWith("-webkit-image-set(")) return ImageKinds.parse(value);
         // The old spelling has no type() and holds no other image-set()
-        if (lower.contains("type(") || lower.indexOf("image-set(", "-webkit-image-set(".length()) >= 0) return null;
+        if (lower.indexOf("image-set(", "-webkit-image-set(".length()) >= 0) return null;
         return ImageKinds.parse(value.substring("-webkit-".length()));
     }
 
@@ -591,13 +591,19 @@ public class ImageValue extends StyleValue<CgUiImage> implements FontRelative<Cg
             List<String> tokens = CssParsingUtil.splitTopLevelSpaces(part.trim());
             if (tokens.isEmpty()) return null;
             String first = tokens.get(0);
+            // A scheme chooses between pictures, not between the candidates of a set
+            if (first.regionMatches(true, 0, "light-dark(", 0, 11)
+                    || first.toLowerCase(Locale.ROOT).contains("image-set(")) {
+                return null;
+            }
             CgUiImage image = first.startsWith("\"") || first.startsWith("'") ? parseUrl(first) : layer(first);
             if (image == null || image == CgUiImage.NONE || image instanceof CgUiImage.ImageSet) return null;
             Float resolution = null;
             String type = null;
             for (String token : tokens.subList(1, tokens.size())) {
                 String lower = token.toLowerCase(Locale.ROOT);
-                if (type == null && lower.startsWith("type(") && lower.endsWith(")")) {
+                if (type == null && lower.startsWith("type(") && lower.endsWith(")")
+                        && STRING.matcher(lower.substring(5, lower.length() - 1).trim()).matches()) {
                     type = unquote(lower.substring(5, lower.length() - 1).trim());
                 } else if (resolution == null && resolution(lower) != null) {
                     resolution = resolution(lower);
@@ -607,24 +613,51 @@ public class ImageValue extends StyleValue<CgUiImage> implements FontRelative<Cg
             }
             if (type != null && !IMAGE_TYPES.contains(type)) continue;
             float at = resolution == null ? 1f : resolution;
-            if (taken.add(at)) options.add(new CgUiImage.ImageSet.Option(image, at));
+            // One of no resolution would be drawn without end
+            if (at > 0f && taken.add(at)) options.add(new CgUiImage.ImageSet.Option(image, at));
         }
         return options.isEmpty() ? CgUiImage.NONE : new CgUiImage.ImageSet(options);
     }
 
+    private static final Pattern STRING = Pattern.compile("\"(\\\\.|[^\"\\\\])*\"|'(\\\\.|[^'\\\\])*'");
+
     /** A CSS resolution as device pixels per logical pixel, or null: {@code 2x}, {@code 2dppx}, {@code 192dpi}. */
     @Nullable
     private static Float resolution(String token) {
+        if (token.startsWith("calc(")) return computed(token);
         String unit = token.endsWith("dppx") ? "dppx" : token.endsWith("dpcm") ? "dpcm" : token.endsWith("dpi") ? "dpi"
                 : token.endsWith("x") ? "x" : null;
         if (unit == null) return null;
         Float value = number(token.substring(0, token.length() - unit.length()));
-        if (value == null || value <= 0f) return null;
+        if (value == null || value < 0f) return null;
         return switch (unit) {
             case "dpi" -> value / 96f;
             case "dpcm" -> value * 2.54f / 96f;
             default -> value;
         };
+    }
+
+    private static final Pattern RESOLUTION = Pattern.compile("([\\d.]+)(dppx|dpcm|dpi|x)\\b");
+
+    /** {@code calc()} of resolutions, worked out in {@code dppx}: a px stands in, so a bare number added is refused. */
+    @Nullable
+    private static Float computed(String calc) {
+        Matcher found = RESOLUTION.matcher(calc);
+        StringBuilder plain = new StringBuilder();
+        boolean any = false;
+        while (found.find()) {
+            Float one = resolution(found.group());
+            if (one == null) return null;
+            found.appendReplacement(plain, one.floatValue() + "px");
+            any = true;
+        }
+        found.appendTail(plain);
+        if (!any) return null;
+        String folded = CssMath.fold(plain.toString());
+        if (!folded.endsWith("px")) return null;
+        Float value = number(folded.substring(0, folded.length() - 2));
+        // Below nothing is clamped, as CSS clamps math
+        return value == null ? null : Math.max(value, 0f);
     }
 
     /** {@code url(path)}, quoted or not, as CSS writes it. */
