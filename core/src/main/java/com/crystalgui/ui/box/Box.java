@@ -465,6 +465,8 @@ public final class Box {
                 || style.get(StylePropertyRegistry.MASK_IMAGE) != CgUiImage.NONE
                 || style.get(StylePropertyRegistry.ISOLATION) == Isolation.ISOLATE
                 || style.get(StylePropertyRegistry.MIX_BLEND_MODE) != PaintBlend.NORMAL
+                // Its picture is the element alone, with what is in it
+                || !"none".equals(style.get(StylePropertyRegistry.VIEW_TRANSITION_NAME))
                 || willChange(style, WillChange.TRANSFORM) || willChange(style, WillChange.OPACITY)
                 || willChange(style, WillChange.FILTER)
                 || followsPointer() || animatesOnCompositor();
