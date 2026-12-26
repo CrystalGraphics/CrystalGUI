@@ -54,7 +54,6 @@ All of it is drawn on the graphics card, through Vulkan or OpenGL.
 | **96%** (662 of 687) | of the grid layout tests put every element where Chrome does, to within a pixel |
 | **99%** (744 of 753) | of the SVG test pictures match Chrome, or come close |
 | **100%** (74 of 74) | of the SMIL test animations match Chrome, or come close |
-| **198** | pages of [guides to its CSS and SVG](#guides-that-teach-you-to-make-your-own-ui-from-nothing), with more than 2,400 pictures and clips |
 
 **The tests are public.** They're from [web-platform-tests](https://github.com/web-platform-tests/wpt), which the makers of
 Chrome, Firefox and Safari share. For SVG, we draw the ones that are a plain drawing with no scripts, and compare each with
@@ -475,15 +474,15 @@ Every lesson is like having a patient friend beside you:
 - **You see it work straight away.** The steps show you what you should see, and what to check if you don't.
 - **You try it on your own at the end,** and the answer is there if you want it
 
-There are 198 pages, with more than 2,400 pictures and clips, all drawn by CrystalGUI itself. Start at the top of this table
-if it's all new to you, or go straight to the row you need:
+Nearly everything has a picture or a clip beside it, drawn by CrystalGUI itself. Start at the top of this table if it's all new
+to you, or go straight to the row you need:
 
 | | [**CSS**](docs/css/README.md): how everything looks and moves | [**SVG**](docs/svg/README.md): pictures you write |
 |---|---|---|
-| **Start from nothing** | [9 pages](docs/css/introduction/README.md) that turn plain text into a finished quest panel | [9 pages](docs/svg/introduction/01-introduction-to-svg.md) that draw a potion, until it bubbles |
-| **Understand each idea** | [19 lessons](docs/css/core/README.md) on CSS, and [15 on animation](docs/css/animations/README.md) | [22 lessons](docs/svg/core/README.md), from icons to holograms |
-| **Make one thing you need** | [10 animation guides](docs/css/animations/README.md#make-something-for-your-app), and [6 for looks](docs/css/styling) such as glass | [5 guides](docs/svg/README.md#draw-something-you-need-today) that draw sets of icons |
-| **Look something up** | [81 pages](docs/css/README.md#look-something-up), and [a map of all of it](docs/css/MAP.md), with every property from A to Z | [13 pages](docs/svg/README.md#look-something-up), and a [cheat sheet](docs/svg/reference/cheat-sheet.md) |
+| **Start from nothing** | [Turn plain text into a finished quest panel](docs/css/introduction/README.md) | [Draw a potion, until it bubbles](docs/svg/introduction/01-introduction-to-svg.md) |
+| **Understand each idea** | [Lessons on CSS](docs/css/core/README.md), and [on animation](docs/css/animations/README.md) | [Lessons](docs/svg/core/README.md) that go from icons to holograms |
+| **Make one thing you need** | [Things that move](docs/css/animations/README.md#make-something-for-your-app), such as buttons and loading rings, and [looks](docs/css/styling), such as glass | [Sets of icons to draw](docs/svg/README.md#draw-something-you-need-today) |
+| **Look something up** | [Every property, with its pictures](docs/css/README.md#look-something-up), and [a map of all of it](docs/css/MAP.md) | [Every shape and property](docs/svg/README.md#look-something-up), and a [cheat sheet](docs/svg/reference/cheat-sheet.md) |
 
 **Once you know the basics, these are good ones to make.** The last two are the biggest:
 
@@ -530,7 +529,7 @@ change the path after `-PcgExample=`.
 ### 3. Make your own
 
 1. **[Set up your mod](docs/CGUI_SETUP.md).** It's one plugin in your Gradle build, for Forge, NeoForge or Fabric.
-2. **[Build your first UI](docs/css/introduction/01-introduction-to-css.md).** Nine short pages take you from an empty
+2. **[Build your first UI](docs/css/introduction/01-introduction-to-css.md).** Its short pages take you from an empty
    window to the finished quest panel, one small step at a time. You don't need to know any CSS.
 
 **Not making a mod?** The engine runs in any Java program that draws with Crystal Graphics, as step 1 shows, but there's no
