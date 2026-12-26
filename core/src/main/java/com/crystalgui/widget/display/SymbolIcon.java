@@ -188,6 +188,11 @@ public class SymbolIcon extends UIElement {
     @Nullable
     private String kindState;
 
+    @Override
+    public Name webDefaultsFor() {
+        return NAME;
+    }
+
     public SymbolIcon() {
         super(NAME);
         setState(SYMBOL_STATE, true);

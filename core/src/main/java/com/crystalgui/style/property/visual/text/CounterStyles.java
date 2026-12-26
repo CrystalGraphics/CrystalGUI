@@ -1,11 +1,14 @@
 package com.crystalgui.style.property.visual.text;
 
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
 import javax.annotation.Nullable;
+
+import com.crystalgui.style.CssParsingUtil;
 
 /**
  * The {@code @counter-style} rules of every sheet, by name: a sheet declares its own when it parses, replacing what the
@@ -22,6 +25,9 @@ public final class CounterStyles {
     // Threads: guarded by CounterStyles.class
     private static final Map<Object, Map<String, CounterStyleRule>> BY_SHEET = new LinkedHashMap<>();
 
+    // Threads: guarded by CounterStyles.class. Every symbols() ever written, so a marker doesn't read its own each frame
+    private static final Map<String, CounterFormat> SYMBOLS = new HashMap<>();
+
     private CounterStyles() {
     }
 
@@ -36,15 +42,40 @@ public final class CounterStyles {
         BY_SHEET.put(key, named);
     }
 
-    /** The style a sheet or the web calls {@code name}: a {@code @counter-style} first, else a predefined one. */
+    /**
+     * The style a sheet or the web calls {@code name}: a {@code @counter-style} first, else a predefined one, or the one
+     * a {@code symbols()} spells out; null for none.
+     */
     @Nullable
     public static synchronized CounterFormat resolve(String name) {
+        if (name.startsWith("symbols(") && name.endsWith(")")) return SYMBOLS.computeIfAbsent(name, CounterStyles::symbols);
         CounterStyleRule found = null;
         for (Map<String, CounterStyleRule> sheet : BY_SHEET.values()) {
             CounterStyleRule rule = sheet.get(name);
             if (rule != null) found = rule;
         }
         return found != null ? found : CounterStyle.of(name.toLowerCase(Locale.ROOT));
+    }
+
+    /** {@code symbols(cyclic "a" "b")}: a style with no name, symbolic unless it says, followed by a space. */
+    @Nullable
+    private static CounterFormat symbols(String written) {
+        List<String> words = CssParsingUtil.splitTopLevelSpaces(written.substring(8, written.length() - 1).trim());
+        String system = "symbolic";
+        if (!words.isEmpty() && words.get(0).matches("(?i)cyclic|numeric|alphabetic|symbolic|fixed")) {
+            system = words.remove(0).toLowerCase(Locale.ROOT);
+        }
+        if (words.isEmpty() || !words.stream().allMatch(word -> word.startsWith("\"") || word.startsWith("'"))) return null;
+        CounterStyleRule made = CounterStyleRule.parse("symbols", List.of(new String[] {"system", system},
+                new String[] {"symbols", String.join(" ", words)}, new String[] {"suffix", "\" \""}));
+        return made == null ? null : new Symbols(written, made);
+    }
+
+    private record Symbols(String css, CounterFormat made) implements CounterFormat {
+        @Override
+        public String format(int value) {
+            return made.format(value);
+        }
     }
 
     /** {@code value} written in {@code name}, in decimal where nothing is so named. */

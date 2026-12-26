@@ -58,6 +58,8 @@ public class EmptyState extends UIElement {
     public static final String LINES_PART = "lines";
     public static final String HEADING_PART = "heading";
     public static final String LINE_PART = "line";
+    /** The words of one line: {@code emptystate::part(line-label)}. */
+    public static final String LINE_LABEL_PART = "line-label";
 
     /**
      * The key chord a line may end with, so a sheet can dim it against the words it belongs to.
@@ -89,6 +91,11 @@ public class EmptyState extends UIElement {
         note.panel = panel;
         panel.set(NOTE, note);
         return note;
+    }
+
+    @Override
+    public Name webDefaultsFor() {
+        return NAME;
     }
 
     public EmptyState(String heading, String... lines) {
@@ -200,6 +207,7 @@ public class EmptyState extends UIElement {
         Row() {
             row.set(Attribute.PART, LINE_PART);
             row.setHitTest(false);
+            label.set(Attribute.PART, LINE_LABEL_PART);
             label.setHitTest(false);
             chord.set(Attribute.PART, CHORD_PART);
             chord.setHitTest(false);

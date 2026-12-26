@@ -1,6 +1,5 @@
 package com.crystalgui.style.property.layout;
 
-import com.crystalgui.style.CssParsingUtil;
 import com.crystalgui.style.property.layout.grid.GridValue;
 import java.util.Locale;
 import com.crystalgui.style.property.LineWidthKeywords;
@@ -139,13 +138,7 @@ public class LayoutProperties {
 
     public static final StyleProperty<LengthPercentageAuto> ROW_GAP = gap(create("row-gap", LengthPercentageAuto.AUTO));
     public static final StyleProperty<LengthPercentageAuto> COLUMN_GAP = gap(create("column-gap", LengthPercentageAuto.AUTO));
-    /** Two lengths, column then row — the pair its parser splits on whitespace. */
-    public static final StyleProperty<LPSize> GAP = create("gap", LPSize.ZERO)
-            .refusing(raw -> CssParsingUtil.splitTopLevelSpaces(raw.trim()).size() > 2)
-            // Row then column, as CSS reads it -- Taffy's width is the column gap. @see LPSizeValue
-            .setWriter(gap -> (gap.rowNormal() ? "normal" : writeLengthPercentage(gap.size().height))
-                    + " " + (gap.columnNormal() ? "normal" : writeLengthPercentage(gap.size().width)))
-            .refusing(CssRefusals.NEGATIVE.or(CssRefusals.AUTO));
+
 
     /**
      * A Taffy {@code LengthPercentage} as the CSS its parser reads — {@code 4px} or {@code 50%}.
@@ -289,7 +282,6 @@ public class LayoutProperties {
 
         createSetter(LayoutProperties.ROW_GAP, (style, value) -> style.gap.setVertical(value));
         createSetter(LayoutProperties.COLUMN_GAP, (style, value) -> style.gap.setHorizontal(value));
-        createSetter(LayoutProperties.GAP, (style, value) -> style.gap.setSize(value));
 
         // Grid properties (Taffy-specific, no Yoga equivalents)
         createSetter(LayoutProperties.GRID_TEMPLATE_ROWS, TaffyBridge::setGridTemplateRows);

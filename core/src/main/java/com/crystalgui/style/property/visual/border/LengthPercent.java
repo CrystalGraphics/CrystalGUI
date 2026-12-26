@@ -79,7 +79,8 @@ public final class LengthPercent {
 
     /** This less {@code other}: {@code 100%} less {@code 10px} is {@code calc(100% - 10px)}. */
     public LengthPercent minus(LengthPercent other) {
-        if (sameUnit(other)) return percent ? percent(value - other.value) : px(value - other.value);
+        // A fraction rounded, so 100% less 80% is the 20% that was written
+        if (sameUnit(other)) return percent ? percent(Math.round((value - other.value) * 1e6) / 1e6f) : px(value - other.value);
         if (other.mixed == null && other.value == 0f) return this;
         return new LengthPercent(new Blend(this, 1f, other, -1f));
     }
@@ -98,6 +99,8 @@ public final class LengthPercent {
 
         @Override
         public String toString() {
+            // A difference of two plain values reads as one
+            if (share == 1f && otherShare == -1f && a.mixed == null && b.mixed == null) return "calc(" + a + " - " + b + ")";
             return "calc((" + a + ") * " + share + " + (" + b + ") * " + otherShare + ")";
         }
     }

@@ -1,5 +1,6 @@
 package com.crystalgui.app.shadergraph.node;
 
+import com.crystalgraphics.api.paint.CgColor;
 import com.crystalgui.core.property.Property;
 import com.crystalgui.graph.NodeField;
 import com.crystalgui.widget.composite.ColorSelector;
@@ -63,7 +64,8 @@ public final class ShaderColorFieldWidget {
     }
 
     /**
-     * {@code vec4(r, g, b, a)} with components 0..1, to ARGB.
+     * {@code vec4(r, g, b, a)} with components 0..1, to ARGB. The literal is linear, as every value in a graph is, so
+     * it's encoded: the swatch is the colour the previews show.
      *
      * <p>Tolerant on purpose: a malformed literal returns opaque white rather than throwing. The value
      * is a document string a user can type into, so "not yet valid" is a normal state — and a picker
@@ -91,15 +93,19 @@ public final class ShaderColorFieldWidget {
             rgba[2] = rgba[0];
             rgba[3] = rgba[0];
         }
-        return (channel(rgba[3]) << 24) | (channel(rgba[0]) << 16) | (channel(rgba[1]) << 8) | channel(rgba[2]);
+        return (channel(rgba[3]) << 24) | (channel(CgColor.srgb(rgba[0])) << 16)
+                | (channel(CgColor.srgb(rgba[1])) << 8) | channel(CgColor.srgb(rgba[2]));
     }
 
-    /** ARGB back to a GLSL literal, at a fixed precision so an unchanged colour is an unchanged string. */
+    /**
+     * ARGB back to a linear GLSL literal, at a fixed precision so an unchanged colour is an unchanged string. Four
+     * places: the darkest steps of sRGB are 0.0003 apart.
+     */
     static String formatVec4(int argb) {
-        return String.format(Locale.ROOT, "vec4(%.3f, %.3f, %.3f, %.3f)",
-                ((argb >> 16) & 0xFF) / 255f,
-                ((argb >> 8) & 0xFF) / 255f,
-                (argb & 0xFF) / 255f,
+        return String.format(Locale.ROOT, "vec4(%.4f, %.4f, %.4f, %.3f)",
+                CgColor.linear(((argb >> 16) & 0xFF) / 255f),
+                CgColor.linear(((argb >> 8) & 0xFF) / 255f),
+                CgColor.linear((argb & 0xFF) / 255f),
                 ((argb >>> 24) & 0xFF) / 255f);
     }
 

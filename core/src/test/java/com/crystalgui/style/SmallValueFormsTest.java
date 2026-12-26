@@ -126,8 +126,8 @@ public class SmallValueFormsTest extends UiDocumentTestBase {
                 styled("transform-origin: 3px 4px;").computedStyle().get(StylePropertyRegistry.TRANSFORM_ORIGIN_X));
         computes("border-image-slice: 5; border-image-slice: 1 fill 2;", StylePropertyRegistry.BORDER_IMAGE_SLICE,
                 styled("border-image-slice: 5;").computedStyle().get(StylePropertyRegistry.BORDER_IMAGE_SLICE));
-        computes("gap: 4px; gap: 1px 2px 3px;", LayoutProperties.GAP,
-                styled("gap: 4px;").computedStyle().get(LayoutProperties.GAP));
+        computes("gap: 4px; gap: 1px 2px 3px;", LayoutProperties.ROW_GAP,
+                styled("gap: 4px;").computedStyle().get(LayoutProperties.ROW_GAP));
         computes("grid-row: 2; grid-row: 2 span first / last;", LayoutProperties.GRID_ROW,
                 styled("grid-row: 2;").computedStyle().get(LayoutProperties.GRID_ROW));
     }

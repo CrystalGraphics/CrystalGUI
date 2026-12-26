@@ -56,4 +56,27 @@ public class AttributeSelectorTest {
         assertEquals(30f, cards[100].box().width(), 0.5f);
         assertEquals(10f, cards[101].box().width(), 0.5f);
     }
+
+    @Test
+    public void theClassAttributeIsTheClassesInTheOrderAdded() {
+        UIDocument document = new UIDocument();
+        document.styles().addStylesheet(StyleSheet.parse(".c { width: 10px; height: 5px; }"
+                + " [class='c example'] { width: 20px; } [class$='last'] { width: 30px; }"));
+        UIElement card = new UIElement().addClass("c");
+        document.append(card);
+        document.update(100f, 100f);
+        assertEquals(10f, card.box().width(), 0.5f);
+
+        card.addClass("example");
+        document.update(100f, 100f);
+        assertEquals(20f, card.box().width(), 0.5f);
+
+        card.addClass("last");
+        document.update(100f, 100f);
+        assertEquals(30f, card.box().width(), 0.5f);
+
+        card.removeClass("last");
+        document.update(100f, 100f);
+        assertEquals(20f, card.box().width(), 0.5f);
+    }
 }

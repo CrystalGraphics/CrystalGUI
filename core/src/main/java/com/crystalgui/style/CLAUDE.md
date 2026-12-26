@@ -239,9 +239,10 @@ assigned explicitly so it stays self-documented rather than at the mercy of a fu
 **A subtree can take a browser's values instead** (`CssDefaults`, set with `Attribute.CSS_DEFAULTS`): the table's right
 column, plus `display: block` (text too), `position: static`, `overflow-wrap: normal` and `text-align: start`. **Read a starting value as
 `property.initialValue(style.webDefaults())`**, never `initialValue`, and never drop a declaration for equalling it
-(`elideReset` only on a property both agree on). A widget's parts take its `widgetDefaults()`, what an app puts in it
-the app's, and a popup or tooltip appended elsewhere its opener's (`defaultsSource()`). **A widget whose sheet was
-written for today's values has to declare `TODAY` before an app around it takes `WEB`.**
+(`elideReset` only on a property both agree on). A widget's parts take the web's when the widget goes by its
+`webDefaultsFor()` name; the widget itself, and what an app puts in it, take the app's; and a popup or tooltip appended elsewhere its
+opener's (`defaultsSource()`). **A widget declares that name once its sheet is written for the web's values**, and
+lists its selectors in `ui/styles/base/web-widgets.css`.
 
 ### Selectors
 
@@ -320,7 +321,7 @@ walking `children()` sees them and their events are retargeted. `composedChildre
 match only their owner's pseudo rules (`matchGenerated`), never share a match, and re-match with their owner
 (`markThrough`). An element that draws its own content (`Measurable`) gets none.
 
-**An attribute selector reads `Styleable.attributeText`** (a declared `ui.dom.Attribute`), is in `SharingTests`, and a
+**An attribute selector reads `Styleable.attributeText`** (a declared `ui.dom.Attribute`, or `class`: the classes joined in the order added), is in `SharingTests`, and a
 change to a name a sheet asks for re-matches the whole tree.
 
 **`@layer` is a rank inside the tree's `context`** (`StyleEngine.layerRanks`), so `!important` reverses it with no

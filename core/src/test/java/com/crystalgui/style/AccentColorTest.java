@@ -16,7 +16,7 @@ public class AccentColorTest extends UiDocumentTestBase {
     public void theAccentVariablesFollowItIntoChildren() {
         document.styles().addStylesheet(StyleSheet.parse(".item { color: var(--accent, white);"
                 + " background-color: var(--accent-hover, white); border-top-color: var(--slider-fill, white); }"
-                + " .gold { accent-color: #804000; }"
+                + " .gold { accent-color: #804000; } .reset { accent-color: initial; }"
                 + " @supports (accent-color: red) { .item { opacity: 0.5; } }"));
         UIElement panel = new UIElement().addClass("gold");
         UIElement item = new UIElement().addClass("item");
@@ -31,6 +31,11 @@ public class AccentColorTest extends UiDocumentTestBase {
         assertEquals(Integer.valueOf(0xFF935C26), item.computedStyle().get(StylePropertyRegistry.BACKGROUND_COLOR));
         assertEquals(0xFF804000, item.computedStyle().argb(StylePropertyRegistry.BORDER_TOP_COLOR));
         assertEquals(0.5f, item.computedStyle().get(StylePropertyRegistry.OPACITY), 0.01f);
+        // initial puts the theme's own back under an accent from above
+        item.addClass("reset");
+        frame();
+        assertEquals(plain.computedStyle().get(StylePropertyRegistry.COLOR), item.computedStyle().get(StylePropertyRegistry.COLOR));
+        item.removeClass("reset");
         panel.removeClass("gold");
         frame();
         assertEquals(plain.computedStyle().get(StylePropertyRegistry.COLOR), item.computedStyle().get(StylePropertyRegistry.COLOR));

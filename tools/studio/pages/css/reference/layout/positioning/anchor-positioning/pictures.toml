@@ -191,3 +191,66 @@ scale = 4
 cursor = false
 panel = [{ css = "anchor-scope: none;" }, { css = "anchor-scope: --claim;" }]
 
+
+# anchor(): four things position-area can't do
+[[picture]]
+name = "anchor-function"
+window = [20, 20, 820, 520]
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.mat { width: 352px; height: 200px; align-items: center; justify-content: center; background: #475569; }
+.field { width: 330px; height: 180px; position: relative; }
+text { color: #f8fafc; font-size: 20px; white-space: nowrap; }
+
+.tool { position: absolute; top: 60px; width: 84px; height: 60px; align-items: center; justify-content: center; border-radius: 12px; background: #8c6a2f; }
+.wood { left: 14px; anchor-name: --wood; }
+.iron { right: 14px; anchor-name: --iron; }
+.link { position: absolute; left: anchor(--wood right); right: anchor(--iron left); top: anchor(--wood center); height: 6px; margin-top: -3px; background: #ffd257; }
+
+.row { position: absolute; left: 60px; width: 210px; height: 34px; align-items: center; justify-content: center; border-radius: 8px; background: #334155; }
+.rex { top: 6px; }
+.luna { top: 50px; anchor-name: --first; }
+.fang { top: 92px; }
+.moss { top: 134px; anchor-name: --last; }
+.frame { position: absolute; left: anchor(--first left); right: anchor(--first right); top: anchor(--first top); bottom: anchor(--last bottom); margin: -6px; border: 3px solid #ffd257; border-radius: 12px; }
+
+.bar { position: absolute; left: 20px; right: 20px; top: 110px; height: 26px; border-radius: 13px; background: #334155; overflow: hidden; anchor-name: --bar; }
+.fill { width: 70%; height: 100%; background: #7be08a; }
+.goal { position: absolute; left: anchor(--bar 70%); bottom: anchor(--bar top); width: 120px; margin-left: -60px; margin-bottom: 8px; padding: 6px 0; align-items: center; border-radius: 10px; background: #ffd257; }
+.goal text { color: #1b140e; font-weight: bold; }
+
+.sort { position: absolute; left: 60px; top: 8px; width: 210px; height: 44px; align-items: center; justify-content: center; border-radius: 12px; background: #8c6a2f; anchor-name: --sort; }
+.list { position: absolute; left: anchor(--sort left); right: anchor(--sort right); top: anchor(--sort bottom); bottom: 0; margin-top: 8px; padding: 10px; gap: 6px; align-items: center; border: 3px solid #ffd257; border-radius: 12px; background: #1e293b; }
+"""
+crop = ".mat"
+around = 0
+columns = 2
+scale = 4
+cursor = false
+panel = [
+    { label = "from one tool to the next", stage = { class = "stage", children = [{ class = "mat", children = [{ class = "field", children = [{ class = "tool wood", children = [{ kind = "text", text = "Wood" }] }, { class = "tool iron", children = [{ kind = "text", text = "Iron" }] }, { class = "link" }] }] }] } },
+    { label = "round three rows", stage = { class = "stage", children = [{ class = "mat", children = [{ class = "field", children = [{ class = "row rex", children = [{ kind = "text", text = "Rex" }] }, { class = "row luna", children = [{ kind = "text", text = "Luna" }] }, { class = "row fang", children = [{ kind = "text", text = "Fang" }] }, { class = "row moss", children = [{ kind = "text", text = "Moss" }] }, { class = "frame" }] }] }] } },
+    { label = "at 70% of the bar", stage = { class = "stage", children = [{ class = "mat", children = [{ class = "field", children = [{ class = "bar", children = [{ class = "fill" }] }, { class = "goal", children = [{ kind = "text", text = "Level 7" }] }] }] }] } },
+    { label = "from the button to the bottom", stage = { class = "stage", children = [{ class = "mat", children = [{ class = "field", children = [{ class = "sort", children = [{ kind = "text", text = "Sort by" }] }, { class = "list", children = [{ kind = "text", text = "Name" }, { kind = "text", text = "Price" }] }] }] }] } },
+]
+
+# anchor-size(): a menu as wide as its button
+[[picture]]
+name = "anchor-size-function"
+window = [20, 20, 820, 520]
+stage = { class = "stage", children = [{ class = "mat", children = [{ class = "field", children = [{ class = "sort", children = [{ kind = "text", text = "Sort by" }] }, { class = "menu", children = [{ kind = "text", text = "Name" }, { kind = "text", text = "Price" }] }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.mat { width: 352px; height: 200px; align-items: center; justify-content: center; background: #475569; }
+.field { width: 330px; height: 180px; position: relative; }
+text { color: #f8fafc; font-size: 20px; white-space: nowrap; }
+.sort { position: absolute; left: 60px; top: 10px; width: 210px; height: 48px; align-items: center; justify-content: center; border-radius: 12px; background: #8c6a2f; anchor-name: --sort; }
+.menu { position: absolute; position-anchor: --sort; position-area: bottom; margin-top: 8px; padding: 10px; gap: 6px; align-items: center; border: 3px solid #ffd257; border-radius: 12px; background: #1e293b; }
+"""
+on = ".menu"
+crop = ".mat"
+around = 0
+columns = 2
+scale = 4
+cursor = false
+panel = [{ css = "width: auto;" }, { css = "width: anchor-size(width);" }]

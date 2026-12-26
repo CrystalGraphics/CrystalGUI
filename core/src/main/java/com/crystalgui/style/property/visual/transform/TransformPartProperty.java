@@ -66,7 +66,10 @@ public final class TransformPartProperty extends StyleProperty<Transform> {
             case SCALE -> first.fx() + " " + first.fy() + (ops.size() > 1 && ops.get(1).fx() == 1f ? "" : third);
             case ROTATE_X -> "x " + first.fx() + "rad";
             case ROTATE_Y -> "y " + first.fx() + "rad";
-            case ROTATE_AXIS -> first.lx().value + " " + first.ly().value + " " + first.fy() + " " + first.fx() + "rad";
+            // About x or y alone, written by the axis's name
+            case ROTATE_AXIS -> (first.lx().value == 1f && first.ly().value == 0f && first.fy() == 0f ? "x"
+                    : first.lx().value == 0f && first.ly().value == 1f && first.fy() == 0f ? "y"
+                    : first.lx().value + " " + first.ly().value + " " + first.fy()) + " " + first.fx() + "rad";
             default -> first.fx() + "rad";
         };
     }
@@ -75,8 +78,21 @@ public final class TransformPartProperty extends StyleProperty<Transform> {
     private static Transform interpolate(Transform from, Transform to, float t) {
         if (from.isIdentity() && !to.isIdentity()) from = neutral(to);
         else if (to.isIdentity() && !from.isIdentity()) to = neutral(from);
+        Transform start = wholeTurn(from, to), end = wholeTurn(to, from);
+        from = start;
+        to = end;
         Transform turned = turn(from, to, t);
         return turned != null ? turned : TransformProperty.interpolate(from, to, t);
+    }
+
+    /** A rotation by whole turns as none about {@code other}'s axis, which is what it is beside a different one. */
+    private static Transform wholeTurn(Transform of, Transform other) {
+        if (of.ops().size() != 1 || other.ops().size() != 1) return of;
+        Transform.Op a = of.ops().get(0), b = other.ops().get(0);
+        float[] u = TransformProperty.turnAxis(a), v = TransformProperty.turnAxis(b);
+        if (u == null || v == null || a.fx() == 0f || TransformProperty.sameAxis(u, v)) return of;
+        if (Math.abs(Math.IEEEremainder(a.fx(), 2 * Math.PI)) > 1e-4) return of;
+        return Transform.of(List.of(Transform.Op.rotate3d(v[0], v[1], v[2], 0f)));
     }
 
     /**

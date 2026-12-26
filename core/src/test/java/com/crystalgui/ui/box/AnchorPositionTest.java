@@ -62,6 +62,35 @@ public class AnchorPositionTest extends UiDocumentTestBase {
     }
 
     @Test
+    public void aScrollMovesAnAnchoredBoxBeforeAnyLayout() {
+        document.styles().addStylesheet(StyleSheet.parse(
+                ".pane { position: absolute; left: 100px; top: 100px; width: 100px; height: 100px; overflow: scroll; }"
+                        + ".anchor { width: 40px; height: 20px; anchor-name: --a; } .filler { height: 500px; }"
+                        + ".tip { position: absolute; width: 60px; height: 30px; top: anchor(--a bottom); left: 7px; }"));
+        UIElement pane = new UIElement().addClass("pane");
+        pane.append(new UIElement().addClass("anchor"));
+        pane.append(new UIElement().addClass("filler"));
+        tip = new UIElement().addClass("tip");
+        document.append(pane);
+        document.append(tip);
+        document.update(400, 300);
+        assertTipAt(7f, 120f);
+
+        pane.scrollTo(0f, 15f);
+        document.boxes().composeIfDirty();
+        assertTipAt(7f, 105f);
+
+        document.update(400, 300);
+        assertTipAt(7f, 105f);
+
+        pane.scrollTo(0f, 0f);
+        document.boxes().composeIfDirty();
+        assertTipAt(7f, 120f);
+        document.update(400, 300);
+        assertTipAt(7f, 120f);
+    }
+
+    @Test
     public void aboveIsCentredOnTheAnchor() {
         lay("left: 100px; top: 100px;", "position-area: top; margin-bottom: 4px;");
         assertTipAt(90f, 66f);

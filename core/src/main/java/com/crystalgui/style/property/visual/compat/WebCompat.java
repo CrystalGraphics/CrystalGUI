@@ -42,8 +42,7 @@ import java.util.function.UnaryOperator;
  * <ul>
  *   <li><b>No such thing here</b>: {@code orphans}, {@code widows}, {@code page},
  *       {@code box-decoration-break} (no pages; an inline box is always sliced);
- *       {@code text-combine-upright},
- *       {@code initial-letter}, {@code math-*} (no upright combining or math layout);
+ *       {@code text-combine-upright}, {@code initial-letter}, {@code math-*} (no such text or math layout);
  *       {@code shape-outside}, {@code shape-margin}, {@code shape-image-threshold}, {@code object-view-box},
  *       {@code link-parameters}, {@code window-drag},
  *       {@code frame-sizing}, {@code touch-action}.</li>
