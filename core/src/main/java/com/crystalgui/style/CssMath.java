@@ -349,6 +349,27 @@ public final class CssMath {
         return take(")") ? inside : null;
     }
 
+    /** {@code clamp(<min> | none, <value>, <max> | none)}, past the closing bracket. */
+    @Nullable
+    private Term clamp() {
+        Term[] bounds = new Term[3];
+        for (int i = 0; i < 3; i++) {
+            blank();
+            if (i != 1 && take("none")) {
+                blank();
+            } else {
+                bounds[i] = sum();
+                if (bounds[i] == null) return null;
+                blank();
+            }
+            if (!take(i < 2 ? "," : ")")) return null;
+        }
+        Term value = bounds[1];
+        if (bounds[2] != null) value = combine(v -> Math.min(v[0], v[1]), value, bounds[2]);
+        if (value != null && bounds[0] != null) value = combine(v -> Math.max(v[0], v[1]), bounds[0], value);
+        return value;
+    }
+
     /** Comma-separated sums, up to and past the closing bracket. */
     @Nullable
     private List<Term> arguments() {
@@ -382,6 +403,7 @@ public final class CssMath {
                 }
             }
         }
+        if (name.equals("clamp")) return clamp();
         List<Term> args = arguments();
         if (args == null) return null;
         int count = args.size();
@@ -397,7 +419,6 @@ public final class CssMath {
                 for (double each : v) best = Math.max(best, each);
                 return best;
             }, terms);
-            case "clamp": return count != 3 ? null : combine(v -> Math.max(v[0], Math.min(v[1], v[2])), terms);
             case "hypot": return combine(v -> {
                 double squares = 0d;
                 for (double each : v) squares += each * each;

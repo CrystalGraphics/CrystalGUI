@@ -96,6 +96,12 @@ public record OffsetPath(String written, @Nullable ClipPath shape, boolean place
         return new OffsetPath(written(shape, from.placed), shape, from.placed, null);
     }
 
+    /** This ray turned {@code degrees} further, which is what adding one to another does; this must be a ray. */
+    public OffsetPath turned(float degrees) {
+        Ray more = new Ray(ray.degrees() + degrees, ray.size(), ray.contain(), ray.at());
+        return new OffsetPath(written(more, shape), shape, false, more);
+    }
+
     /** Whether there is anything between the two, their boxes aside. */
     public static boolean pairsUp(OffsetPath from, OffsetPath to) {
         if (from.ray != null || to.ray != null) {

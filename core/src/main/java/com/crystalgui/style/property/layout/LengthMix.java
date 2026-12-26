@@ -40,6 +40,14 @@ public final class LengthMix {
         return percent ? LengthPercentage.percent(mixed.percent) : LengthPercentage.length(mixed.pixels);
     }
 
+    /** The two added, as {@code animation-composition} does: {@code 100px} and {@code 10%} make a {@code calc()}. */
+    @Nullable
+    public static LengthPercentage plus(@Nullable LengthPercentage one, @Nullable LengthPercentage other) {
+        // Twice the halfway point
+        LengthPercentage half = of(one, other, 0.5f);
+        return half == null ? null : of(LengthPercentage.length(0f), half, 2f);
+    }
+
     @Nullable
     public static LengthPercentageAuto of(LengthPercentageAuto from, LengthPercentageAuto to, float t) {
         Sum a = sum(from.isLength(), from.isPercent(), from.getValue(), from.isCalc() ? from.getCalcExpression() : null);

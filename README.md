@@ -65,8 +65,8 @@ We give CrystalGUI and Chrome the same tests, and compare the answers. **We didn
 |---|---|---|---|
 | **Property names** | [Chromium's own list](tools/conformance/README.md#chromiums-own-list-of-css-properties) | **100%** (764 of 764) | every CSS property in Chromium's source that a stylesheet can use is accepted. [Here's every one of its 836 names](tools/conformance/README.md#what-happens-to-every-css-property) |
 | **Text** | [Unicode](tools/conformance/README.md#unicodes-tests-for-text) | **100%** (604,696 of 604,696) | letters run in the right direction, and lines, words and characters end where Unicode says they do |
-| **Reading CSS** | [the browser makers](tools/conformance/README.md#web-platform-tests-the-browsers-own-tests) | **75%** (22,043 of 29,342) | a value, a selector or a rule is accepted or refused, as in Chrome |
-| **Movement** | [the browser makers](tools/conformance/README.md#web-platform-tests-the-browsers-own-tests) | **77%** (42,046 of 53,980) | partway through an animation or a transition, the value is the same as Chrome's |
+| **Reading CSS** | [the browser makers](tools/conformance/README.md#web-platform-tests-the-browsers-own-tests) | **75%** (22,044 of 29,342) | a value, a selector or a rule is accepted or refused, as in Chrome |
+| **Movement** | [the browser makers](tools/conformance/README.md#web-platform-tests-the-browsers-own-tests) | **89%** (48,195 of 53,980) | partway through an animation or a transition, the value is the same as Chrome's |
 | **Flexbox** | [Taffy](tools/conformance/README.md#taffys-tests-for-layout) | **99%** (707 of 711) | every element is where Chrome puts it, to within a pixel |
 | **Grid** | [Taffy, and the browser makers](tools/conformance/README.md#taffys-tests-for-layout) | **94%** (678 of 715) | the same |
 | **SVG pictures** | [the browser makers and the W3C](tools/conformance/README.md#web-platform-tests-the-browsers-own-tests) | **100%** (753 of 753) | our picture matches Chrome's, or comes close |
@@ -169,10 +169,16 @@ built masonry, tables, columns, floats and anchored popups around it.
 
 ## A full animation engine, where every change flows
 
+<!-- DRAFT PICTURE, music player: start -->
+
+<img src="docs/images/readme/player.avif" width="880" alt="A music player. A cover lifts off a wall of albums and its gold floods the window. A song is dragged up the queue. The cover grows into the page of the song’s words, and the next song turns the gold into dark water with a swan">
+
+<!-- DRAFT PICTURE, music player: end -->
+
 Without animation, a UI jumps from one look to the next: a menu is closed, and then it's open. Here, the menu slides out, a
 card flips over, and one page turns into another, so people can see what changed and where it went. We check our
 animations against Chrome's with [the tests that browser makers share](https://github.com/web-platform-tests/wpt), at 53,980 moments partway
-through a change. **Today, 77% of them come out [exactly right](#how-close-is-it-to-chrome).**
+through a change. **Today, 89% of them come out [exactly right](#how-close-is-it-to-chrome).**
 
 **One engine runs all of it, and it's the web's own Web Animations API, in Java.** A transition, a keyframe animation, one that
 follows the scroll bar and one you make in Java are all the same `Animation` object. So you can pause, rewind, speed up or wait
@@ -225,6 +231,12 @@ The main thing missing is scripts: any inside an SVG file don't run.
 [The SVG guides](https://github.com/CrystalGraphics/CrystalGUI-Docs/blob/main/svg/README.md) start from your first circle.
 
 ## Looks beyond the web: real glass, Photoshop effects and your own shaders
+
+<!-- DRAFT PICTURE, photo editor: start -->
+
+<img src="docs/images/readme/photo-editor.avif" width="880" alt="A photo editor, with a strip of glass over a photo of a car parked by a wall. Night falls on it. A pink neon sign flickers on, and its light lands on the wall and the car. The headlights come on. Dragging one slider turns the sign and all of its light from pink to teal, and another blend mode makes the wall a deep blue">
+
+<!-- DRAFT PICTURE, photo editor: end -->
 
 Everything here goes further than the web's CSS, and it's still only CSS: put it in a `:hover` rule, and it animates.
 

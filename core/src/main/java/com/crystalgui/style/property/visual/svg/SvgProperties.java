@@ -104,7 +104,9 @@ public final class SvgProperties {
     public static final StyleProperty<DominantBaseline> DOMINANT_BASELINE =
             StylePropertyRegistry.create("dominant-baseline", DominantBaseline.class, DominantBaseline.AUTO).setInheritable(true);
     public static final StyleProperty<AlignmentBaseline> ALIGNMENT_BASELINE =
-            StylePropertyRegistry.create("alignment-baseline", AlignmentBaseline.class, AlignmentBaseline.BASELINE);
+            StylePropertyRegistry.create("alignment-baseline", AlignmentBaseline.class, AlignmentBaseline.BASELINE)
+                    // SVG 1.1's other three words, which CSS refuses
+                    .refusing(raw -> raw.trim().toLowerCase(Locale.ROOT).matches("bottom|center|top"));
     /** {@code baseline-shift}: a length, {@code sub}, {@code super}, {@code top}, {@code center} or {@code bottom}. */
     public static final StyleProperty<String> BASELINE_SHIFT = StylePropertyRegistry.create("baseline-shift", String.class,
             "0", raw -> {

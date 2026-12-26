@@ -1,5 +1,8 @@
 package com.crystalgui.style.property;
 
+import com.crystalgui.style.sheet.syntax.CssTokenizer;
+import com.crystalgui.style.sheet.FontPalettes;
+import com.crystalgui.style.CssParsingUtil;
 import com.crystalgui.style.property.visual.inline.InlineDisplay;
 import com.crystalgraphics.api.text.CgCjkRules;
 import com.crystalgraphics.api.text.CgDecorationRules;
@@ -28,6 +31,7 @@ import com.crystalgui.style.property.visual.text.LineClamp;
 import com.crystalgui.style.property.visual.text.TextAlignLast;
 import com.crystalgui.style.property.visual.text.TextIndent;
 import com.crystalgui.style.property.visual.text.TabSize;
+import java.util.regex.Pattern;
 import java.util.function.Function;
 import com.crystalgui.style.property.visual.text.font.FontSynthesis;
 import com.crystalgui.style.property.visual.text.font.FontOpticalSizing;
@@ -491,6 +495,7 @@ public class StylePropertyRegistry {
                     // THE KEYWORD, not the sentinel: the default writer spelled `normal` as NaN, which no sheet
                     // parses, and an editor adding the property at its initial value wrote exactly that.
                     .setWriter(value -> LineHeightValue.isNormal((Float) value) ? "normal"
+                            : (Float) value < 0f ? StylePropertyRegistry.plainNumber(-(Float) value) + "px"
                             : StylePropertyRegistry.plainNumber((Float) value));
     /** {@code 1.5} rather than {@code 1.5f}'s {@code 1.5}, and {@code 2} rather than {@code 2.0}. */
     static String plainNumber(float value) {
@@ -671,7 +676,7 @@ public class StylePropertyRegistry {
 
     /** CSS {@code text-align} (CSS Text 3). Inherited, initial {@code left}. @see TextAlign */
     public static final StyleProperty<TextAlign> TEXT_ALIGN =
-            create("text-align", TextAlign.class, TextAlign.LEFT).setInheritable(true);
+            create("text-align", TextAlign.class, TextAlign.START).setInheritable(true);
     /** CSS {@code white-space}, wrapping half only. Inherited, initial {@code normal}. @see WhiteSpace */
     public static final StyleProperty<WhiteSpace> WHITE_SPACE =
             create("white-space", WhiteSpace.class, WhiteSpace.NORMAL).setInheritable(true);
@@ -765,9 +770,10 @@ public class StylePropertyRegistry {
 
     private static String paletteName(String raw) {
         String text = raw.trim();
+        if (!FontPalettes.isValue(text)) return null;
+        // Keywords are kept lowercase, as resolving compares them
         String word = text.toLowerCase(Locale.ROOT);
-        if (word.equals("normal") || word.equals("light") || word.equals("dark")) return word;
-        return text.startsWith("--") && text.length() > 2 && text.chars().noneMatch(Character::isWhitespace) ? text : null;
+        return word.equals("normal") || word.equals("light") || word.equals("dark") ? word : text;
     }
     /** CSS {@code font-kerning}, {@code font-feature-settings} and the {@code font-variant-*} features. Inherited. */
     public static final StyleProperty<FontFeatures>
@@ -782,7 +788,8 @@ public class StylePropertyRegistry {
     public static final StyleProperty<FontVariations> FONT_VARIATION_SETTINGS =
             create("font-variation-settings", FontVariations.class, FontVariations.NORMAL,
                     raw -> StyleValue.of(raw, FontVariations.parse(raw))).setInheritable(true)
-                    .setWriter(FontVariations::toString);
+                    .setWriter(FontVariations::toString)
+                    .setAllowTransition(true).setInterpolator(FontVariations::interpolate);
     /** CSS {@code font-width}, a percentage of the normal width. Inherited. */
     public static final StyleProperty<Float> FONT_WIDTH =
             create("font-width", Float.class, 100f, raw -> StyleValue.of(raw, FontWidth.parse(raw)))
@@ -813,13 +820,23 @@ public class StylePropertyRegistry {
     /** CSS {@code vertical-align}: a table cell's content, or text off its baseline. */
     public static final StyleProperty<VerticalAlign> VERTICAL_ALIGN =
             create("vertical-align", VerticalAlign.class, VerticalAlign.BASELINE,
-                    raw -> StyleValue.of(raw, VerticalAlign.parse(raw))).setWriter(VerticalAlign::toString);
+                    raw -> new FontRelativeValue<>(raw, VerticalAlign::parse)).setWriter(VerticalAlign::toString);
     public static final StyleProperty<TextBoxTrim> TEXT_BOX_TRIM =
             create("text-box-trim", TextBoxTrim.class, TextBoxTrim.NONE);
     public static final StyleProperty<TextBoxEdge> TEXT_BOX_EDGE =
             create("text-box-edge", TextBoxEdge.class, TextBoxEdge.AUTO,
                     raw -> StyleValue.of(raw, TextBoxEdge.parse(raw))).setInheritable(true)
                     .setWriter(TextBoxEdge::toString);
+
+    /** {@code none}, or names separated by spaces; null when a word cannot name a container. */
+    private static String containerNames(String text) {
+        if (text.equalsIgnoreCase("none")) return "none";
+        for (String name : CssParsingUtil.splitTopLevelSpaces(text)) {
+            if (!CssTokenizer.NAME.matcher(name).matches() || CssTokenizer.isReserved(name)
+                    || name.matches("(?i)none|and|or|not")) return null;
+        }
+        return text.isEmpty() ? null : text;
+    }
 
     private static String languageTag(String raw) {
         String text = raw.trim();
@@ -951,7 +968,8 @@ public class StylePropertyRegistry {
     /** CSS {@code object-position}: where an {@code image}'s fitted picture sits, one of nine places. */
     public static final StyleProperty<DrawableAlign> OBJECT_POSITION =
             create("object-position", DrawableAlign.class, DrawableAlign.CENTER, DrawableAlign.Value::new)
-                    .setWriter(DrawableAlign::write);
+                    .setWriter(DrawableAlign::write)
+                    .setAllowTransition(true).setInterpolator(DrawableAlign::interpolate);
 
     public static final StyleProperty<Float> CYCLE_PERIOD =
             create(FloatProperty.time("cycle-period", 1f).setRange(0.05f, Float.MAX_VALUE)).setAllowTransition(false);
@@ -1214,7 +1232,8 @@ public class StylePropertyRegistry {
             create("container-type", ContainerType.class, ContainerType.NORMAL);
     /** CSS {@code container-name}: the names {@code @container name (...)} may ask for, space separated. */
     public static final StyleProperty<String> CONTAINER_NAME =
-            create("container-name", String.class, "none", raw -> StyleValue.of(raw, raw.trim())).setWriter(name -> name);
+            create("container-name", String.class, "none", raw -> StyleValue.of(raw, containerNames(raw.trim())))
+                    .setWriter(name -> name);
     // ── CSS multi-column. @see com.crystalgui.ui.box.ColumnLayout ──
     /** CSS {@code column-count}; 0 is {@code auto}. */
     public static final StyleProperty<Integer> COLUMN_COUNT = create("column-count", Integer.class, 0, raw -> {
@@ -1258,7 +1277,8 @@ public class StylePropertyRegistry {
             create("border-collapse", BorderCollapse.class, BorderCollapse.SEPARATE).setInheritable(true);
     public static final StyleProperty<BorderSpacing> BORDER_SPACING = create("border-spacing", BorderSpacing.class,
             BorderSpacing.NONE, raw -> StyleValue.of(raw, BorderSpacing.parse(raw)))
-            .setWriter(BorderSpacing::css).setInheritable(true);
+            .setWriter(BorderSpacing::css).setInheritable(true)
+            .setAllowTransition(true).setInterpolator(BorderSpacing::interpolate);
     public static final StyleProperty<CaptionSide> CAPTION_SIDE =
             create("caption-side", CaptionSide.class, CaptionSide.TOP).setInheritable(true);
     public static final StyleProperty<EmptyCells> EMPTY_CELLS =
@@ -1324,15 +1344,20 @@ public class StylePropertyRegistry {
             create("word-spacing", Float.class, 0f, LetterSpacingValue::new).setInheritable(true)
                     .setAllowTransition(true).setInterpolator((from, to, t) -> from + (to - from) * t)
                     .setWriter(px -> px == 0f ? "normal" : plainNumber(px) + "px");
+    /** {@code NaN} is {@code auto}, -1 is {@code from-font}. */
     public static final StyleProperty<Float> TEXT_DECORATION_THICKNESS =
-            decorationLength("text-decoration-thickness");
+            create("text-decoration-thickness", Float.class, Float.NaN, raw -> raw.trim().equalsIgnoreCase("from-font")
+                    ? StyleValue.of(raw, -1f) : new DecorationLengthValue(raw))
+                    .setWriter(px -> Float.isNaN(px) ? "auto" : px == -1f ? "from-font" : plainNumber(px) + "px")
+                    // Neither keyword has anything between it and a length
+                    .setAllowTransition(true).setInterpolator((from, to, t) -> from < 0f || to < 0f
+                            ? t < 0.5f ? from : to : Math.max(0f, CssNumbers.blendAuto(from, to, t)))
+                    .setNegativeCoded(true);
     public static final StyleProperty<Float> TEXT_UNDERLINE_OFFSET =
-            decorationLength("text-underline-offset").setInheritable(true);
-
-    private static StyleProperty<Float> decorationLength(String name) {
-        return create(name, Float.class, Float.NaN, DecorationLengthValue::new)
-                .setWriter(px -> Float.isNaN(px) ? "auto" : plainNumber(px) + "px");
-    }
+            create("text-underline-offset", Float.class, Float.NaN, DecorationLengthValue::new).setInheritable(true)
+                    .refusing(raw -> raw.trim().equalsIgnoreCase("from-font"))
+                    .setWriter(px -> Float.isNaN(px) ? "auto" : plainNumber(px) + "px")
+                    .setAllowTransition(true).setInterpolator(CssNumbers::blendAuto);
 
     public static final StyleProperty<LineClamp> LINE_CLAMP =
             create("line-clamp", LineClamp.class, LineClamp.NONE, raw -> StyleValue.of(raw, LineClamp.parse(raw)))
@@ -1349,7 +1374,8 @@ public class StylePropertyRegistry {
                     .parsing(parser -> raw -> parser.parse(raw.trim().equalsIgnoreCase("distribute") ? "inter-character" : raw));
     public static final StyleProperty<TextIndent> TEXT_INDENT =
             create("text-indent", TextIndent.class, TextIndent.NONE, raw -> new FontRelativeValue<>(raw, TextIndent::parse))
-                    .setInheritable(true).setWriter(TextIndent::toString);
+                    .setInheritable(true).setWriter(TextIndent::toString)
+                    .setAllowTransition(true).setInterpolator(TextIndent::interpolate);
     /** CSS {@code hyphens}. {@code auto} needs the element's {@code lang}. */
     public static final StyleProperty<CgHyphens.Mode> HYPHENS =
             create("hyphens", CgHyphens.Mode.class, CgHyphens.Mode.MANUAL).setInheritable(true);
@@ -1399,7 +1425,8 @@ public class StylePropertyRegistry {
             create(new StyleColorProperty("text-emphasis-color", StyleColor.CURRENT)).setInheritable(true);
     public static final StyleProperty<TabSize> TAB_SIZE =
             create("tab-size", TabSize.class, TabSize.INITIAL, raw -> new FontRelativeValue<>(raw, TabSize::parse))
-                    .setInheritable(true).setWriter(TabSize::toString);
+                    .setInheritable(true).setWriter(TabSize::toString)
+                    .setAllowTransition(true).setInterpolator(TabSize::interpolate);
     public static final StyleProperty<ScrollbarColor> SCROLLBAR_COLOR =
             create("scrollbar-color", ScrollbarColor.class, ScrollbarColor.AUTO, ScrollbarColor.Value::new)
                     .setInheritable(true).setWriter(ScrollbarColor::toString);
@@ -1551,7 +1578,8 @@ public class StylePropertyRegistry {
                     .setWriter(px -> px == 0f ? "none" : plainNumber(px) + "px");
     public static final StyleProperty<DrawableAlign> PERSPECTIVE_ORIGIN =
             create("perspective-origin", DrawableAlign.class, DrawableAlign.CENTER, DrawableAlign.Value::new)
-                    .setWriter(DrawableAlign::write);
+                    .setWriter(DrawableAlign::write)
+                    .setAllowTransition(true).setInterpolator(DrawableAlign::interpolate);
     /** The third value of {@code transform-origin}, in pixels toward the viewer. */
     public static final StyleProperty<Float> TRANSFORM_ORIGIN_Z =
             create("transform-origin-z", 0f).setAuthoredThrough("transform-origin");
@@ -1566,10 +1594,12 @@ public class StylePropertyRegistry {
                     .setWriter(OffsetRotate::toString).setAllowTransition(true).setInterpolator(OffsetRotate::lerp);
     public static final StyleProperty<OffsetPoint> OFFSET_ANCHOR =
             create("offset-anchor", OffsetPoint.class, OffsetPoint.AUTO, raw -> new OffsetValue<>(raw, OffsetPoint::anchor))
-                    .setWriter(OffsetPoint::toString);
+                    .setWriter(OffsetPoint::toString)
+                    .setAllowTransition(true).setInterpolator(OffsetPoint::interpolate);
     public static final StyleProperty<OffsetPoint> OFFSET_POSITION =
             create("offset-position", OffsetPoint.class, OffsetPoint.NORMAL, raw -> new OffsetValue<>(raw, OffsetPoint::position))
-                    .setWriter(OffsetPoint::toString);
+                    .setWriter(OffsetPoint::toString)
+                    .setAllowTransition(true).setInterpolator(OffsetPoint::interpolate);
     // The two axes of `transform-origin`, which is how a sheet writes them; both start at the centre.
     public static final StyleProperty<LengthPercent> TRANSFORM_ORIGIN_X =
             create(new LengthPercentProperty("transform-origin-x", TransformOriginShorthand.CENTER))

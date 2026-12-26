@@ -1,11 +1,14 @@
 package com.crystalgui.widget.text;
 
+import dev.vfyjxf.taffy.style.TaffyDirection;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.style.property.visual.shadow.ShadowGrammar;
 import com.crystalgui.style.property.visual.shadow.ShadowList;
 import com.crystalgui.style.property.visual.text.TextAlign;
 import com.crystalgui.style.property.visual.text.TextOverflow;
 import com.crystalgui.style.property.visual.text.WhiteSpace;
+import com.crystalgui.style.StyleGroup;
+import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.testsupport.UiDocumentTestBase;
 import org.junit.Test;
 
@@ -210,9 +213,37 @@ public class TextLayoutPropertiesTest extends UiDocumentTestBase {
     }
 
     @Test
-    public void textAlignDefaultsToLeft() {
+    public void startIsTheRightEdgeInARightToLeftElement() {
+        document.removeAll();
+        UIElement column = new UIElement().layout(l -> l.width(200).height(100));
+        UIText ltr = new UIText("abc");
+        UIText rtl = new UIText("abc");
+        rtl.layout(l -> l.direction(TaffyDirection.RTL));
+        column.append(ltr);
+        column.append(rtl);
+        document.append(column);
+        settle();
+        assertEquals(-1, ltr.offsetAt(195f, 5f));
+        assertTrue("the words end at the right edge", rtl.offsetAt(195f, 5f) >= 0);
+    }
+
+    @Test
+    public void aJustifiedRightToLeftParagraphEndsOnTheRight() {
+        document.removeAll();
+        UIElement column = new UIElement().layout(l -> l.width(200).height(100));
+        UIText text = new UIText("abc");
+        text.layout(l -> l.direction(TaffyDirection.RTL));
+        StyleGroup.inlinePipeline(text.getStyle().getGeneralGroup(), g -> g.set(StylePropertyRegistry.TEXT_ALIGN, TextAlign.JUSTIFY));
+        column.append(text);
+        document.append(column);
+        settle();
+        assertTrue("its one line is its last, which starts at the right", text.offsetAt(195f, 5f) >= 0);
+    }
+
+    @Test
+    public void textAlignDefaultsToStart() {
         UIText text = build(t -> { });
-        assertEquals(TextAlign.LEFT, text.getStyle().getGeneralGroup().textAlign());
+        assertEquals(TextAlign.START, text.getStyle().getGeneralGroup().textAlign());
     }
 
     // ── text-shadow ─────────────────────────────────────────────────────────

@@ -50,4 +50,19 @@ public record FontVariations(String css, Map<String, Float> axes) {
         }
         return null;
     }
+
+    /** Partway between two settings of the same axes, in {@code from}'s order; other sets change halfway. */
+    public static FontVariations interpolate(FontVariations from, FontVariations to, float t) {
+        if (from.axes.isEmpty() || !from.axes.keySet().equals(to.axes.keySet())) return t < 0.5f ? from : to;
+        StringBuilder css = new StringBuilder();
+        Matcher found = SETTING.matcher(from.css);
+        for (int at = 0; found.region(at, from.css.length()).lookingAt(); at = found.end() + 1) {
+            String tag = found.group(2);
+            float a = from.axes.get(tag), b = to.axes.get(tag);
+            css.append(css.isEmpty() ? "\"" : ", \"").append(tag).append("\" ").append(a + (b - a) * t);
+            if (found.end() >= from.css.length()) break;
+        }
+        FontVariations mixed = parse(css.toString());
+        return mixed != null ? mixed : t < 0.5f ? from : to;
+    }
 }

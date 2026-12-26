@@ -100,9 +100,13 @@ public record CornerShape(float k) {
 
     /** CSS's interpolation: linearly in how far along the corner's diagonal the curve passes. */
     public static CornerShape lerp(CornerShape from, CornerShape to, float t) {
-        if (t <= 0f) return from;
-        if (t >= 1f) return to;
+        // An easing that overshoots carries on past either end
+        if (t == 0f) return from;
+        if (t == 1f) return to;
         double s = diagonal(from.k) + (diagonal(to.k) - diagonal(from.k)) * t;
+        // An overshoot past the sharpest corners stops at them
+        if (s <= 0.0) return NOTCH;
+        if (s >= 1.0) return SQUARE;
         double m = Math.max(1e-9, Math.min(1 - 1e-9, s >= 0.5 ? s : 1 - s));
         double k = Math.log(Math.log(0.5) / Math.log(m)) / Math.log(2.0);
         return new CornerShape((float) (s >= 0.5 ? k : -k));

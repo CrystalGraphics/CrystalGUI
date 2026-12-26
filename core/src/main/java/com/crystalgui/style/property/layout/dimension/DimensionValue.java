@@ -1,6 +1,8 @@
 package com.crystalgui.style.property.layout.dimension;
 
 import java.util.Locale;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import dev.vfyjxf.taffy.style.CalcExpression;
 import com.crystalgui.style.CssMath;
 import com.crystalgui.style.CssLength;
@@ -97,25 +99,31 @@ public class DimensionValue extends StyleValue<TaffyDimension> implements FontRe
         }
     }
 
-    /** {@code calc-size(<basis>, <calc>)}; null for anything else. {@code size} stands for the basis. */
+    /**
+     * {@code calc-size(<basis>, <calc>)}; null for anything else. {@code size} stands for the basis. A basis of
+     * {@code any} has no size to name, and one that is itself a {@code calc-size()} is folded into the outer one.
+     */
     @Nullable
     private static TaffyDimension calcSize(String text) {
-        String inner = text.substring("calc-size(".length(), text.length() - 1);
-        int comma = -1, depth = 0;
-        for (int i = 0; i < inner.length() && comma < 0; i++) {
-            char c = inner.charAt(i);
-            if (c == '(') depth++;
-            else if (c == ')') depth--;
-            else if (c == ',' && depth == 0) comma = i;
+        String[] parts = arguments(text);
+        if (parts == null) return null;
+        String basisText = parts[0], written = parts[1];
+        while (basisText.startsWith("calc-size(") && basisText.endsWith(")")) {
+            String[] inner = arguments(basisText);
+            if (inner == null) return null;
+            basisText = inner[0];
+            if (basisText.equals("any") && SIZE.matcher(inner[1]).find()) return null;
+            written = SIZE.matcher(written).replaceAll("(" + Matcher.quoteReplacement(inner[1]) + ")");
         }
-        if (comma < 0) return null;
-        String basisText = inner.substring(0, comma).trim(), written = inner.substring(comma + 1).trim();
-        if (basisText.isEmpty() || written.isEmpty()) return null;
+        boolean any = basisText.equals("any");
+        if (any && SIZE.matcher(written).find()) return null;
         // `size` is the basis: a percentage of it, whose basis is the size
-        String sized = written.replaceAll("\\bsize\\b", "100%");
+        String sized = SIZE.matcher(written).replaceAll("100%");
         String wrapped = sized.startsWith("calc(") || CssMath.is(sized) ? sized : "calc(" + sized + ")";
         CalcExpression expression = CssMath.ofBasis(wrapped);
         if (expression == null) return null;
+        // With no basis, a percentage in the expression is of the container
+        if (any) return parse(wrapped);
         TaffyDimension basis = parse(basisText);
         if (basis == null) return null;
         if (basis.isLength()) return TaffyDimension.length(expression.resolve(basis.getValue()));
@@ -125,6 +133,24 @@ public class DimensionValue extends StyleValue<TaffyDimension> implements FontRe
         }
         if (basis.isCalc()) return null;
         return TaffyDimension.calc(new CalcSize(text, basis, expression));
+    }
+
+    private static final Pattern SIZE = Pattern.compile("\\bsize\\b");
+
+    /** The two arguments of a {@code calc-size()}, or null. */
+    @Nullable
+    private static String[] arguments(String text) {
+        String inner = text.substring("calc-size(".length(), text.length() - 1);
+        int comma = -1, depth = 0;
+        for (int i = 0; i < inner.length() && comma < 0; i++) {
+            char c = inner.charAt(i);
+            if (c == '(') depth++;
+            else if (c == ')') depth--;
+            else if (c == ',' && depth == 0) comma = i;
+        }
+        if (comma < 0) return null;
+        String basis = inner.substring(0, comma).trim(), written = inner.substring(comma + 1).trim();
+        return basis.isEmpty() || written.isEmpty() ? null : new String[] {basis, written};
     }
 
     // ==================== Serialization to CSS String ====================

@@ -63,7 +63,7 @@ public final class TransformPartProperty extends StyleProperty<Transform> {
         String third = ops.size() > 1 ? " " + ops.get(1).fx() : "";
         return switch (first.kind()) {
             case TRANSLATE -> first.lx() + " " + first.ly() + (third.isEmpty() ? "" : third + "px");
-            case SCALE -> first.fx() + " " + first.fy() + third;
+            case SCALE -> first.fx() + " " + first.fy() + (ops.size() > 1 && ops.get(1).fx() == 1f ? "" : third);
             case ROTATE_X -> "x " + first.fx() + "rad";
             case ROTATE_Y -> "y " + first.fx() + "rad";
             case ROTATE_AXIS -> first.lx().value + " " + first.ly().value + " " + first.fy() + " " + first.fx() + "rad";
@@ -75,7 +75,37 @@ public final class TransformPartProperty extends StyleProperty<Transform> {
     private static Transform interpolate(Transform from, Transform to, float t) {
         if (from.isIdentity() && !to.isIdentity()) from = neutral(to);
         else if (to.isIdentity() && !from.isIdentity()) to = neutral(from);
-        return TransformProperty.interpolate(from, to, t);
+        Transform turned = turn(from, to, t);
+        return turned != null ? turned : TransformProperty.interpolate(from, to, t);
+    }
+
+    /**
+     * Two turns about different axes, slerped into one turn about an axis between them, which {@code rotate} can say
+     * and a matrix cannot; null for anything else.
+     */
+    private static Transform turn(Transform from, Transform to, float t) {
+        if (t == 0f || t == 1f || from.ops().size() != 1 || to.ops().size() != 1) return null;
+        Transform.Op a = from.ops().get(0), b = to.ops().get(0);
+        float[] u = TransformProperty.turnAxis(a), v = TransformProperty.turnAxis(b);
+        if (u == null || v == null || a.fx() == 0f || b.fx() == 0f || TransformProperty.sameAxis(u, v)) return null;
+        float[] p = quaternion(u, a.fx()), q = quaternion(v, b.fx());
+        double dot = 0;
+        for (int i = 0; i < 4; i++) dot += p[i] * q[i];
+        // The shorter way round
+        double sign = dot < 0 ? -1 : 1, angle = Math.acos(Math.min(1.0, Math.abs(dot))), sine = Math.sin(angle);
+        double first = sine < 1e-6 ? 1 - t : Math.sin((1 - t) * angle) / sine;
+        double second = (sine < 1e-6 ? t : Math.sin(t * angle) / sine) * sign;
+        double[] mixed = new double[4];
+        for (int i = 0; i < 4; i++) mixed[i] = first * p[i] + second * q[i];
+        double half = Math.acos(Math.max(-1.0, Math.min(1.0, mixed[3]))), length = Math.sin(half);
+        if (length < 1e-6) return Transform.of(List.of(Transform.Op.rotate(0f)));
+        return Transform.of(List.of(Transform.Op.rotate3d((float) (mixed[0] / length), (float) (mixed[1] / length),
+                (float) (mixed[2] / length), (float) (2 * half))));
+    }
+
+    private static float[] quaternion(float[] axis, float radians) {
+        float sine = (float) Math.sin(radians / 2f);
+        return new float[] {axis[0] * sine, axis[1] * sine, axis[2] * sine, (float) Math.cos(radians / 2f)};
     }
 
     /** Each of {@code like}'s functions doing nothing. */

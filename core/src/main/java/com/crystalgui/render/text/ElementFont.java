@@ -18,6 +18,8 @@ import com.crystalgui.style.property.visual.text.font.FontSynthesis;
 import com.crystalgui.ui.dom.UIElement;
 import org.jetbrains.annotations.Nullable;
 
+import java.math.BigDecimal;
+import java.math.MathContext;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -53,7 +55,11 @@ public final class ElementFont {
             StylePropertyRegistry.FONT_VARIANT_ALTERNATES, StylePropertyRegistry.FONT_KERNING,
             StylePropertyRegistry.FONT_FEATURE_SETTINGS, StylePropertyRegistry.FONT_SYNTHESIS_WEIGHT,
             StylePropertyRegistry.FONT_SYNTHESIS_STYLE, StylePropertyRegistry.FONT_SYNTHESIS_SMALL_CAPS,
-            StylePropertyRegistry.FONT_SYNTHESIS_POSITION);
+            StylePropertyRegistry.FONT_SYNTHESIS_POSITION, StylePropertyRegistry.LETTER_SPACING);
+
+    /** Off under {@code letter-spacing}, as in Blink's {@code FontFeatures}: joined letters can't be spread. */
+    private static final List<CgFontFeature> UNJOINED = List.of(
+            new CgFontFeature("liga", 0), new CgFontFeature("clig", 0), new CgFontFeature("calt", 0));
 
     /** Whether a change of {@code property} changes the font. */
     public static boolean shapes(StyleProperty<?> property) {
@@ -71,11 +77,13 @@ public final class ElementFont {
     @Nullable
     private CgFontFamilyGroup group;
 
+    private static final MathContext AXIS_DIGITS = new MathContext(3);
+
     /** The family at the element's size, without its weight and style. */
     public CgFontFamily family(UIElement element) {
         refresh(element);
         if (family == null) {
-            family = FontFamilyCache.inLanguage(FontFamilyCache.resolve(stack(), px).withAxes(axes).withSettings(settings), lang);
+            family = FontFamilyCache.inLanguage(FontFamilyCache.resolve(stack(), px, width()).withAxes(axes).withSettings(settings), lang);
         }
         return family;
     }
@@ -85,7 +93,7 @@ public final class ElementFont {
         refresh(element);
         if (group == null) {
             Object slant = value(StylePropertyRegistry.FONT_SYNTHESIS_STYLE);
-            group = FontFamilyCache.resolveGroup(stack(), px).with(settings, axes,
+            group = FontFamilyCache.resolveGroup(stack(), px, width()).with(settings, axes,
                     value(StylePropertyRegistry.FONT_SYNTHESIS_WEIGHT) == FontSynthesis.AUTO,
                     slant == FontSynthesis.AUTO || slant == FontSynthesis.OBLIQUE_ONLY
                             && !((FontStyle) value(StylePropertyRegistry.FONT_STYLE)).italic());
@@ -118,6 +126,8 @@ public final class ElementFont {
         lang = content;
         for (int i = 0; i < seen.length; i++) {
             Object now = computed.get(PROPERTIES.get(i));
+            // Only whether text is spaced reaches the font, so an animated spacing keeps it
+            if (PROPERTIES.get(i) == StylePropertyRegistry.LETTER_SPACING) now = ((Number) now).floatValue() != 0f;
             // Values are the cascade's own objects, so a number alone needs comparing by value
             if (now != seen[i] && !(now instanceof Number && Objects.equals(now, seen[i]))) {
                 seen[i] = now;
@@ -137,6 +147,7 @@ public final class ElementFont {
         features.addAll(features(StylePropertyRegistry.FONT_VARIANT_POSITION));
         features.addAll(((FontAlternates) value(StylePropertyRegistry.FONT_VARIANT_ALTERNATES)).features(stack()));
         features.addAll(features(StylePropertyRegistry.FONT_KERNING));
+        if (computed.get(StylePropertyRegistry.LETTER_SPACING) != 0f) features.addAll(UNJOINED);
         features.addAll(features(StylePropertyRegistry.FONT_FEATURE_SETTINGS));   // last, so it wins
 
         String override = (String) value(StylePropertyRegistry.FONT_LANGUAGE_OVERRIDE);
@@ -152,14 +163,21 @@ public final class ElementFont {
                 .build();
 
         float size = computed.get(StylePropertyRegistry.FONT_SIZE);
-        px = Math.max(1, Math.round(adjusted(size, computed.get(StylePropertyRegistry.FONT_SIZE_ADJUST))));
+        px = Math.max(1, Math.round(adjusted(stack(), size, computed.get(StylePropertyRegistry.FONT_SIZE_ADJUST))));
 
         Map<String, Float> wanted = new LinkedHashMap<>();
         float width = computed.get(StylePropertyRegistry.FONT_WIDTH);
         if (width != 100f) wanted.put("wdth", width);
         if (value(StylePropertyRegistry.FONT_OPTICAL_SIZING) == FontOpticalSizing.AUTO) wanted.put("opsz", size);
         wanted.putAll(computed.get(StylePropertyRegistry.FONT_VARIATION_SETTINGS).axes());
+        // A face is made and kept for every distinct value, so an animated axis is stepped
+        wanted.replaceAll((tag, value) -> new BigDecimal(value, AXIS_DIGITS).floatValue());
         axes = wanted;
+    }
+
+    /** {@code font-stretch} as a fraction, which chooses among a declared family's faces. */
+    private float width() {
+        return ((Number) value(StylePropertyRegistry.FONT_WIDTH)).floatValue() / 100f;
     }
 
     private Object value(StyleProperty<?> property) {
@@ -175,11 +193,18 @@ public final class ElementFont {
         return ((FontFeatures) value(property)).features();
     }
 
-    /** The size that gives the first font's metric the share of {@code size} that {@code adjust} names. */
-    private float adjusted(float size, FontSizeAdjust adjust) {
+    /**
+     * The size {@code stack} is drawn at under {@code font-size-adjust}: the one giving its first font's metric the
+     * share of {@code size} that {@code adjust} names.
+     *
+     * <pre>{@code
+     * ElementFont.adjusted(stack, 20f, FontSizeAdjust.parse("0.8"));   // 16/x in a font whose x-height is x
+     * }</pre>
+     */
+    public static float adjusted(List<String> stack, float size, FontSizeAdjust adjust) {
         if (Float.isNaN(adjust.value())) return size;
         int at = Math.max(1, Math.round(size));
-        CgFontFamily plain = FontFamilyCache.resolve(stack(), at);
+        CgFontFamily plain = FontFamilyCache.resolve(stack, at);
         CgFontMetrics metrics = plain.getPrimaryFont().getMetrics();
         float measure = switch (adjust.metric()) {
             case "cap-height" -> metrics.getCapHeight();

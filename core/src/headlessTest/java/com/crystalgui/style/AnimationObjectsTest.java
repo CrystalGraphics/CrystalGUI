@@ -84,6 +84,18 @@ public class AnimationObjectsTest {
         assertEquals(0d, card.getAnimations().get(0).effect().timing().endTime(), 0d);
     }
 
+    /** The end it holds is its last keyframe's, or its first's in reverse; CSS runs both alternating kinds forwards there. */
+    @Test
+    public void whichEndAnEndlessAnimationWithNoTimeHolds() {
+        String[] directions = {"reverse", "alternate", "alternate-reverse"};
+        float[] widths = {10f, 30f, 30f};
+        for (int i = 0; i < directions.length; i++) {
+            play(".card { animation: grow linear infinite both " + directions[i] + "; }");
+            at(0.1);
+            assertEquals(directions[i], widths[i], card.box().width(), 0f);
+        }
+    }
+
     /**
      * What a finished promise runs comes after the frame's animations are written, as the web settles promises after
      * the update: here it starts another element's animation, which the engine was walking its list of.

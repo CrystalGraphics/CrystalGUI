@@ -14,6 +14,7 @@ import com.crystalgraphics.api.paint.effect.CgFilter;
 import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.render.image.CgUiImage;
 import com.crystalgraphics.api.paint.CgColor;
+import com.crystalgui.style.CssLength;
 import com.crystalgui.style.CssParsingUtil;
 import com.crystalgui.style.property.StyleValue;
 import com.crystalgui.style.property.visual.color.ColorValue;
@@ -44,6 +45,9 @@ import com.crystalgui.style.property.visual.image.ImageValue;
  * inside a kept layer. With no filter, as in {@code none fallback(#191A1C)}, it is all the element paints: a solid colour,
  * which captures nothing.</p>
  *
+ * <p>{@code drop-shadow()} and {@code url()} are CSS a pane cannot draw: they are read, so the rest of the list applies,
+ * and draw nothing.</p>
+ *
  * <p>A {@code material()}, with arguments, may stand anywhere in the list, any number of times: its
  * {@code _MainTex} is the backdrop as the functions before it made it, and what follows works on its output. The pane
  * stays clipped to the box and its corners, and the lens, light and grain go over what the whole chain made.</p>
@@ -61,6 +65,15 @@ public class BackdropFilterValue extends StyleValue<CgBackdropFilter> {
     @Override
     protected @Nullable CgBackdropFilter doCompute(String rawValue) {
         return parse(rawValue);
+    }
+
+    /** A fourth length, which {@code filter}'s shadow takes here and the web's does not. */
+    private static boolean spread(String shadow) {
+        int lengths = 0;
+        for (String word : CssParsingUtil.splitTopLevelSpaces(shadow)) {
+            if (CssLength.parse(word) != null) lengths++;
+        }
+        return lengths > 3;
     }
 
     /** The filter {@code raw} declares, {@code NONE} for none, null when unreadable. */
@@ -87,6 +100,13 @@ public class BackdropFilterValue extends StyleValue<CgBackdropFilter> {
                 // The image grammar's material(), arguments and all
                 if (!(ImageValue.parse(function) instanceof CgUiImage.Material read)) return null;
                 steps.add(MaterialFilterSource.filter(read).steps().get(0));
+                any = true;
+                continue;
+            }
+            // Read and drawn as nothing: the backdrop hides its own shadow, and there is no SVG filter on a pane
+            if (name.equals("drop-shadow") || name.equals("url")) {
+                if (name.equals("url") ? CssParsingUtil.splitTopLevelSpaces(argument).size() != 1
+                        : FilterList.parse(function) == null || spread(argument)) return null;
                 any = true;
                 continue;
             }
@@ -165,8 +185,11 @@ public class BackdropFilterValue extends StyleValue<CgBackdropFilter> {
      * }</pre>
      */
     public static CgBackdropFilter interpolate(CgBackdropFilter from, CgBackdropFilter to, float t) {
-        if (t <= 0f || from.equals(to)) return from;
-        if (t >= 1f) return to;
+        if (from.equals(to)) return from;
+        // Where the lists differ in length an end is padded too, as Chrome keeps it
+        boolean padded = from.filter().steps().size() != to.filter().steps().size();
+        if (!padded && t == 0f) return from;
+        if (!padded && t == 1f) return to;
         // Two colours blend; a colour and glass have nothing between them
         if (solid(from) && solid(to)) {
             return CgBackdropFilter.of(CgFilter.NONE)
@@ -212,6 +235,42 @@ public class BackdropFilterValue extends StyleValue<CgBackdropFilter> {
                 .fallback(CgColor.lerpArgbPremultiplied(fromFallback, toFallback, t));
     }
 
+    /**
+     * {@code over} put on {@code under}, as {@code animation-composition} does: {@code add} lists both,
+     * {@code accumulate} makes one function of each pair of one kind, {@code blur(40px)} and {@code blur(10px)} being
+     * {@code blur(50px)}, and {@code over} replaces where a pair is of two
+     * kinds. {@code none} on either side leaves the other, and a solid colour replaces.
+     */
+    public static CgBackdropFilter combine(CgBackdropFilter under, CgBackdropFilter over, boolean accumulate) {
+        if (over.equals(CgBackdropFilter.NONE)) return under;
+        if (under.equals(CgBackdropFilter.NONE) || solid(under) || solid(over)) return over;
+        List<CgFilter.Step> a = under.filter().steps(), b = over.filter().steps();
+        List<CgFilter.Step> steps = accumulate ? accumulated(a, b) : new ArrayList<>(a);
+        if (steps == null) return over;
+        if (!accumulate) steps.addAll(b);
+        return CgBackdropFilter.of(CgFilter.of(steps)).lens(over.lens()).fallback(over.fallback());
+    }
+
+    /** Pair by pair, what each is over the value that does nothing summed; null where a pair is of two kinds. */
+    @Nullable
+    private static List<CgFilter.Step> accumulated(List<CgFilter.Step> under, List<CgFilter.Step> over) {
+        List<CgFilter.Step> out = new ArrayList<>(Math.max(under.size(), over.size()));
+        for (int i = 0; i < Math.max(under.size(), over.size()); i++) {
+            if (i >= under.size()) {
+                out.add(over.get(i));
+                continue;
+            }
+            if (i >= over.size()) {
+                out.add(under.get(i));
+                continue;
+            }
+            CgFilter.Step x = under.get(i), y = over.get(i);
+            if (x.function() != y.function() || isMaterial(x) || x.function() == CgFilter.Fn.TINT) return null;
+            out.add(step(x.function(), x.value() + y.value() - neutral(x).value(), y.color()));
+        }
+        return out;
+    }
+
     private static boolean isMaterial(@Nullable CgFilter.Step step) {
         return step != null && (step.function() == CgFilter.Fn.MATERIAL || step.function() == CgFilter.Fn.MIX);
     }
@@ -224,19 +283,24 @@ public class BackdropFilterValue extends StyleValue<CgBackdropFilter> {
     private static CgFilter.Step step(CgFilter.Fn function, float value, int color) {
         CgFilter filter = switch (function) {
             case BLUR -> CgFilter.blur(Math.max(0f, value));
-            case BRIGHTNESS -> CgFilter.brightness(value);
-            case CONTRAST -> CgFilter.contrast(value);
-            case GRAYSCALE -> CgFilter.grayscale(value);
-            case INVERT -> CgFilter.invert(value);
-            case OPACITY -> CgFilter.opacity(value);
-            case SATURATE -> CgFilter.saturate(value);
-            case SEPIA -> CgFilter.sepia(value);
+            // Held to what CSS takes, for a blend that overshoots
+            case BRIGHTNESS -> CgFilter.brightness(Math.max(0f, value));
+            case CONTRAST -> CgFilter.contrast(Math.max(0f, value));
+            case GRAYSCALE -> CgFilter.grayscale(fraction(value));
+            case INVERT -> CgFilter.invert(fraction(value));
+            case OPACITY -> CgFilter.opacity(fraction(value));
+            case SATURATE -> CgFilter.saturate(Math.max(0f, value));
+            case SEPIA -> CgFilter.sepia(fraction(value));
             case HUE_ROTATE -> CgFilter.hueRotate(value);
             case TINT -> CgFilter.tint(color);
             case LUMINOSITY -> CgFilter.luminosity(color, value);
             default -> throw new IllegalArgumentException("backdrop-filter has no step " + function);
         };
         return filter.steps().get(0);
+    }
+
+    private static float fraction(float value) {
+        return Math.max(0f, Math.min(1f, value));
     }
 
     /** The step of {@code like}'s kind that changes nothing: a tint with no alpha, a luminosity of 0, blur(0). */
