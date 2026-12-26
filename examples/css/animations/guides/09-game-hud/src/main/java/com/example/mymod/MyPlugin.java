@@ -6,6 +6,6 @@ public final class MyPlugin implements CrystalGuiPlugin {
 
     @Override
     public void register(Registrar add) {
-        add.application(Keeper.APP);
+        add.application(FrozenBay.APP);
     }
 }

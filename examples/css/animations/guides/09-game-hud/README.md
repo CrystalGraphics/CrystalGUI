@@ -1,6 +1,6 @@
-# The Bay's Keeper: the mod for Game HUD
+# The Frozen Bay: the mod for Game HUD
 
-A boss fight that works, and that nobody can feel. This is the mod you start from in [Game HUD](../../../../../docs/css/animations/guides/09-game-hud.md).
+A giant comes out of a frozen bay, and the screen hardly shows it yet. This is the mod you start from in [Game HUD](../../../../../docs/css/animations/guides/09-game-hud.md).
 The one with all five animations is [here](../09-game-hud-finished/).
 
 ## Before you run it

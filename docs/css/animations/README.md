@@ -184,7 +184,7 @@ For the day when nothing moves.
 <td width="50%" valign="top"><a href="guides/08-backgrounds.md"><img src="../../../images/css/animations/lessons/guide-08-backgrounds.webp" alt="A clip of Lisbon as its sky goes from day to night and its windows light up" width="100%"></a><br><a href="guides/08-backgrounds.md">Guide 8: Backgrounds</a><br>Drifting colours, layers with depth, rain, snow, and a day that turns into night.</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="guides/09-game-hud.md"><img src="../../../images/css/animations/lessons/guide-09-game-hud.webp" alt="A clip of a hit on a giant of ice, with a golden number and a shake" width="100%"></a><br><a href="guides/09-game-hud.md">Guide 9: Game HUD</a><br>A health bar, cooldowns, damage numbers, a shake and a combo, for a boss fight.</td>
+<td width="50%" valign="top"><a href="guides/09-game-hud.md"><img src="../../../images/css/animations/lessons/guide-09-game-hud.webp" alt="A clip of lightning that strikes a giant of ice, with numbers all over him" width="100%"></a><br><a href="guides/09-game-hud.md">Guide 9: Game HUD</a><br>Health bars, a cooldown, a button that catches fire, damage numbers and loot, for a boss fight.</td>
 <td width="50%" valign="top"><a href="guides/10-gacha-pull.md"><img src="../../../images/css/animations/lessons/guide-10-gacha-pull.webp" alt="A clip of a black shadow in golden light, which turns into a horned spirit of ice" width="100%"></a><br><a href="guides/10-gacha-pull.md">Guide 10: A gacha pull</a><br>A comet, a shadow, a burst, stars that slam in and ten cards that catch fire.</td>
 </tr>
 </table>
