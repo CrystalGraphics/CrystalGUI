@@ -1,5 +1,6 @@
 package com.crystalgui.style.sheet;
 
+import com.crystalgui.style.property.layout.WritingFlow;
 import com.crystalgui.style.AnchorExpression;
 import com.crystalgui.style.CssMath;
 import com.crystalgui.style.CssParsingUtil;
@@ -60,6 +61,16 @@ public final class DeclarationParser {
 
     /** Adds what an ordinary {@code declared} sets to {@code out}: nothing, one property, or a shorthand's. */
     static void parse(List<StyleRule.Declaration> out, CssSyntax.Declaration declared, SourcePlace place) {
+        int from = out.size();
+        parseNamed(out, declared, place);
+        // An inline style has no cascade to turn it in, and reads as horizontal
+        if (place == SourcePlace.INLINE || !WritingFlow.isLogical(PropertyAliases.canonical(declared.name().toLowerCase(Locale.ROOT)))) {
+            return;
+        }
+        for (int i = from; i < out.size(); i++) out.set(i, out.get(i).asLogical());
+    }
+
+    private static void parseNamed(List<StyleRule.Declaration> out, CssSyntax.Declaration declared, SourcePlace place) {
         // A custom property never comes here: every other name ignores case
         String name = declared.name().toLowerCase(Locale.ROOT);
         String value = declared.value();

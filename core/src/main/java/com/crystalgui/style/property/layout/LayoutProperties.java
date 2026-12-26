@@ -89,6 +89,10 @@ public class LayoutProperties {
     /** Starts a block below the floats on these sides. */
     public static final StyleProperty<TaffyClear> CLEAR = StylePropertyRegistry.create("clear", TaffyClear.class, TaffyClear.NONE);
     public static final StyleProperty<TaffyDirection> DIRECTION = StylePropertyRegistry.create("direction", TaffyDirection.class, TaffyDirection.INHERIT).setInheritable(true);
+    public static final StyleProperty<WritingMode> WRITING_MODE =
+            StylePropertyRegistry.create("writing-mode", WritingMode.class, WritingMode.HORIZONTAL_TB).setInheritable(true);
+    public static final StyleProperty<TextOrientation> TEXT_ORIENTATION =
+            StylePropertyRegistry.create("text-orientation", TextOrientation.class, TextOrientation.MIXED).setInheritable(true);
     public static final StyleProperty<TaffyDimension> FLEX_BASIS = create("flex-basis", TaffyDimension.auto())
             .refusing(CssRefusals.NEGATIVE)
             .parsing(parser -> raw -> raw.trim().equalsIgnoreCase("content") ? contentBasis(raw) : parser.parse(raw));
