@@ -2,6 +2,7 @@ package com.crystalgui.style.property;
 
 import com.crystalgui.style.property.visual.text.RubyPosition;
 import com.crystalgui.style.property.visual.text.RubyAlign;
+import com.crystalgui.style.property.visual.text.RubyOverhang;
 import com.crystalgui.style.sheet.syntax.CssTokenizer;
 import com.crystalgui.style.sheet.FontPalettes;
 import com.crystalgui.style.CssParsingUtil;
@@ -1280,6 +1281,9 @@ public class StylePropertyRegistry {
             create("table-display", TableDisplay.class, TableDisplay.NONE).setAuthoredThrough("display");
     public static final StyleProperty<RubyAlign> RUBY_ALIGN =
             create("ruby-align", RubyAlign.class, RubyAlign.SPACE_AROUND).setInheritable(true);
+    public static final StyleProperty<RubyOverhang> RUBY_OVERHANG =
+            create("ruby-overhang", RubyOverhang.class, RubyOverhang.AUTO).setInheritable(true)
+                    .parsing(parser -> raw -> parser.parse(raw.trim().equalsIgnoreCase("none") ? "spaces" : raw));
     public static final StyleProperty<RubyPosition> RUBY_POSITION =
             create("ruby-position", RubyPosition.class, RubyPosition.OVER).setInheritable(true);
 

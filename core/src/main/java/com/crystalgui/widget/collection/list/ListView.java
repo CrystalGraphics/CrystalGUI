@@ -65,7 +65,7 @@ import lombok.Getter;
  * <h3>Usage</h3>
  * <pre>{@code
  * ListView<String> list = new ListView<>(model);          // an ObservableList<String>
- * list.setItemHeight(14f);
+ * list.setItemHeight(28f);
  * list.setRenderer(new ListRenderer<String>() {
  *     public UIElement createTemplate() { ... }           // once — structure and listeners
  *     public void bind(String item, int i, UIElement t) { ... }   // per row — data only
@@ -116,7 +116,10 @@ public class ListView<T> extends ScrollerView implements ClipboardActions, DataP
     private ListRenderer<T> renderer;
 
     @Getter
-    private ItemSizeStrategy sizeStrategy = new FixedHeightStrategy(16f);
+    /** A row of ordinary text, as the panels that set their own use. */
+    private static final float DEFAULT_ROW_HEIGHT = 28f;
+
+    private ItemSizeStrategy sizeStrategy = new FixedHeightStrategy(DEFAULT_ROW_HEIGHT);
 
     /** Realised rows by model index. Not a list: the window is a moving range, and keying by index is
      * what makes "is this row already realised?" a lookup rather than a scan. */
@@ -246,7 +249,7 @@ public class ListView<T> extends ScrollerView implements ClipboardActions, DataP
     }
 
     public ListView<T> setSizeStrategy(ItemSizeStrategy strategy) {
-        this.sizeStrategy = strategy == null ? new FixedHeightStrategy(16f) : strategy;
+        this.sizeStrategy = strategy == null ? new FixedHeightStrategy(DEFAULT_ROW_HEIGHT) : strategy;
         recycleAll();
         invalidateWindow();
         return this;

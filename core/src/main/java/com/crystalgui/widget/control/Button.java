@@ -102,6 +102,9 @@ public class Button extends UIElement {
     public static final String UNDERLAY_PART = "underlay";
     /** The corner mark saying a press opens a menu. {@code button::part(dropdown-gutter)}. @see #setDropdownMark */
     public static final String DROPDOWN_MARK_PART = "dropdown-gutter";
+
+    /** The slot what is appended to a button shows through: {@code button::part(button-content)}. */
+    public static final String CONTENT_PART = "button-content";
     /** On a button showing the dropdown mark, for a sheet that styles such a button apart. */
     public static final String DROPDOWN_MARK_STATE = "dropdown-mark";
 
@@ -118,6 +121,11 @@ public class Button extends UIElement {
     private UIElement underlay;
     @Nullable
     private UIElement dropdownMark;
+
+    @Override
+    public Name webDefaultsFor() {
+        return NAME;
+    }
 
     /**
      * The no-argument constructor the registry's factory needs.
@@ -184,7 +192,9 @@ public class Button extends UIElement {
         //
         // LAST in the shadow tree, after both icon slots, so a caller's content cannot come between a
         // button's own parts. Web-faithful too: a `<button>` takes children.
-        shadow.append(new UISlot());
+        UISlot content = new UISlot();
+        content.set(Attribute.PART, CONTENT_PART);
+        shadow.append(content);
 
         attachDefaultListener(onMouseUp, (node, event) -> {
             // THE LEFT BUTTON ACTIVATES, and no other one does.

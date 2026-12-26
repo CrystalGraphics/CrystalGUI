@@ -133,8 +133,8 @@ public class LayoutProperties {
     public static final StyleProperty<LengthPercentageAuto> BORDER_BOTTOM = create("border-bottom-width", LengthPercentageAuto.ZERO)
             .refusing(CssRefusals.NEGATIVE.or(CssRefusals.AUTO)).parsing(LineWidthKeywords::reading);
 
-    public static final StyleProperty<LengthPercentageAuto> ROW_GAP = gap(create("row-gap", LengthPercentageAuto.ZERO));
-    public static final StyleProperty<LengthPercentageAuto> COLUMN_GAP = gap(create("column-gap", LengthPercentageAuto.ZERO));
+    public static final StyleProperty<LengthPercentageAuto> ROW_GAP = gap(create("row-gap", LengthPercentageAuto.AUTO));
+    public static final StyleProperty<LengthPercentageAuto> COLUMN_GAP = gap(create("column-gap", LengthPercentageAuto.AUTO));
     /** Two lengths, column then row — the pair its parser splits on whitespace. */
     public static final StyleProperty<LPSize> GAP = create("gap", LPSize.ZERO)
             .refusing(raw -> CssParsingUtil.splitTopLevelSpaces(raw.trim()).size() > 2)
@@ -310,8 +310,8 @@ public class LayoutProperties {
     }
 
     /**
-     * CSS's other words for a position, as the ones the layout has: there is one writing mode, so {@code left} and
-     * {@code flow-start} are the start. {@code safe} goes with the position it's written before, and {@code unsafe} is
+     * CSS's other words for a position, as the ones the layout has: there is one writing mode, so {@code flow-start} is the
+     * start, as an item's {@code left} is. {@code safe} goes with the position it's written before, and {@code unsafe} is
      * what a position does anyway. Items line up by {@code baseline}; content, which has none to line up, takes CSS's
      * fallback, so its {@code last baseline} is the end.
      */
@@ -339,8 +339,9 @@ public class LayoutProperties {
                     || text.startsWith("safe-") || text.equals("last-baseline");
             if (refused) return StyleValue.of(raw, null);
             String position = switch (text) {
-                case "left" -> "start";
-                case "right" -> "end";
+                // content keeps the side, which the layout reads against its axis and direction
+                case "left" -> items ? "start" : "left";
+                case "right" -> items ? "end" : "right";
                 case "last baseline" -> items ? "last-baseline" : "end";
                 case "baseline", "first baseline" -> items ? "baseline" : "start";
                 case "flow-start" -> "flex-start";

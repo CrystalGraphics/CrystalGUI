@@ -88,7 +88,6 @@ public final class Shorthands {
             new AliasShorthand("-webkit-line-clamp", LINE_CLAMP),
             // Grid's old names for the gaps
             new AliasShorthand("word-wrap", StylePropertyRegistry.OVERFLOW_WRAP),
-            new AliasShorthand("grid-gap", GAP),
             new AliasShorthand("grid-row-gap", ROW_GAP),
             new AliasShorthand("grid-column-gap", COLUMN_GAP),
             new TextDecorationShorthand(),
@@ -96,6 +95,7 @@ public final class Shorthands {
             new EdgeShorthand("inset", TOP, RIGHT, BOTTOM, LEFT),
             new PairShorthand("inset-inline", LEFT, RIGHT),
             new PairShorthand("inset-block", TOP, BOTTOM),
+            new PairShorthand("gap", ROW_GAP, COLUMN_GAP),
             new PairShorthand("place-content", ALIGN_CONTENT, JUSTIFY_CONTENT),
             new PairShorthand("place-items", ALIGN_ITEMS, JUSTIFY_ITEMS),
             new PairShorthand("place-self", ALIGN_SELF, JUSTIFY_SELF),

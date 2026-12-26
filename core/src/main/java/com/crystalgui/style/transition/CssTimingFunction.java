@@ -140,7 +140,12 @@ public record CssTimingFunction(String css, CgEasing curve) implements CgEasing 
             pairs[i * 2 + 1] = stops.get(i)[1];
             previous = x;
         }
-        if (previous > 1) return null;
+        // A jump at the very end: nudge the ones before it back instead
+        if (previous > 1) {
+            double next = 1;
+            pairs[pairs.length - 2] = next;
+            for (int i = pairs.length - 4; i >= 0 && pairs[i] >= next; i -= 2) pairs[i] = next -= 1e-6;
+        }
         return pairs.length == 4 && pairs[0] == 0 && pairs[2] == 1
                 ? CgEasings.linear(pairs[1], pairs[3]) : CgEasings.linear(pairs);
     }

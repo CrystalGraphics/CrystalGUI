@@ -140,6 +140,15 @@ public class InlineLayoutTest {
     }
 
     @Test
+    public void aSymbolsMarkerIsItsSymbolAndASpace() {
+        UIElement item = new UIElement().addClass("item");
+        item.append(new UIText("a"));
+        UIDocument document = styled(".item { display: list-item; list-style-type: symbols(cyclic '*' '+'); }", item);
+        document.update(400, 300);
+        assertEquals("*\u00A0", markerOf(item).getText());
+    }
+
+    @Test
     public void anInsideMarkerIsTheFirstWord() {
         UIElement item = new UIElement().addClass("item");
         UIText words = new UIText("words");

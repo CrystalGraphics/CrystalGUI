@@ -23,7 +23,16 @@ def load(file):
             if len(cells) == 5 and cells[0] != "highlight":
                 values = dict(value.split("=", 1) for value in cells[4].split("|") if "=" in value)
                 out[cells[0], cells[1]] = (cells[2], cells[3], values)
-    return out
+    return from_each_top(out)
+
+
+def from_each_top(elements):
+    """Ignores where each sample's top element was stacked: one a new selector adds moves every sample after it."""
+    for (name, path), (who, box, values) in elements.items():
+        if path.rpartition(" | ")[2] == "0" and box != "none":
+            x, rest = box.split(",", 1)
+            elements[name, path] = (who, f"{x},0.0 {rest.split(' ', 1)[1]}", values)
+    return elements
 
 
 def near(a, b):

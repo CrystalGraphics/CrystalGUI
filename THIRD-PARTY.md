@@ -538,3 +538,10 @@ maintained files for all six of our languages under terms this repository alread
 
 `@indent.align` is the one capture of the dialect that is read and ignored: it needs a *column* rather
 than a level, which is not what `IndentationProvider` answers in. `TreeIndents` says so in its own header.
+
+## Chromium — CSS table layout (BSD-3-Clause)
+
+`dev.vfyjxf.taffy.tree.TableComputer`, in the taffy fork, ports Chromium's column constraints, column and row size
+distribution and placing from `third_party/blink/renderer/core/layout/table/` (`table_layout_utils.cc`,
+`table_layout_algorithm.cc`, `table_layout_algorithm_types.cc`) — Copyright The Chromium Authors, licensed
+BSD-3-Clause.

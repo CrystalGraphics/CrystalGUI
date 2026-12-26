@@ -255,8 +255,9 @@ public final class ShaderGraphPreviews  {
                 if (node.getNodeId() == null) continue;
                 present.add(node.getNodeId());
                 // ON SCREEN ONLY: the renderer's visible set is its render set, and a culled node's thumbnail
-                // is drawn into a target nobody composites.
-                if (!view.isCulled(node)) visible.add(node.getNodeId());
+                // is drawn into a target nobody composites. Nor one with no slot: the output node has nothing to show,
+                // and asking for it reported a warning on every graph.
+                if (!view.isCulled(node) && canPreview(node)) visible.add(node.getNodeId());
             }
             if (nodesMoved) renderer.retainNodes(present);
             renderer.setVisible(visible);

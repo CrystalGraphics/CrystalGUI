@@ -10715,7 +10715,7 @@ com/crystalgui/style/StyleEngine
   method public animate (Lcom/crystalgui/style/Styleable;Lcom/crystalgui/style/animation/KeyframeEffect;Lcom/crystalgui/style/animation/AnimationTimeline;)Lcom/crystalgui/style/animation/Animation;
   method public animations ()Lcom/crystalgui/style/animation/AnimationEngine;
   method public animationsOf (Lcom/crystalgui/style/Styleable;)Ljava/util/List;
-  method public arriving (Lcom/crystalgui/ui/dom/UIElement;)V
+  method public arriving (Lcom/crystalgui/style/Styleable;)V
   method public calculateStyle (F)V
   method public childrenChangedBelow (Lcom/crystalgui/style/invalidation/SiblingGroup;I)V
   method public childrenMoved (Lcom/crystalgui/style/invalidation/SiblingGroup;II)V
@@ -10858,6 +10858,7 @@ com/crystalgui/style/Styleable
   method public backdropOf ()Lcom/crystalgui/style/Styleable;
   method public canPlayOnCompositor ()Z
   method public checksInput ()Z
+  method public composedSubtree ()Ljava/lang/Iterable;
   method public compositorChanged ()V
   method public containerAbove (Ljava/lang/String;)Lcom/crystalgui/style/Styleable;
   method public contentLanguage ()Ljava/lang/String;
@@ -10896,6 +10897,7 @@ com/crystalgui/style/Styleable
   method public matchesType (Ljava/lang/String;)Z
   method public measuredSize (Z)F
   method public onThemeLightChanged ()V
+  method public reachedByItsWidgetRules ()Z
   method public scrollControlsChanged ()V
   method public scrollStateContainerAbove (Ljava/lang/String;)Lcom/crystalgui/style/Styleable;
   method public scrollStateHolds (Ljava/lang/String;Ljava/lang/String;)Z
@@ -10907,7 +10909,6 @@ com/crystalgui/style/Styleable
   method public triggerState (Ljava/lang/String;Z)I
   method public typeKeys ()Ljava/util/Collection;
   method public viewOffsets (Lcom/crystalgui/style/animation/AnimationTimeline;)[D
-  method public widgetDefaults ()Lcom/crystalgui/style/CssDefaults;
   method public,abstract computedChanged (Lcom/crystalgui/style/property/StyleProperty;Ljava/lang/Object;Ljava/lang/Object;)V
   method public,abstract consumesTextInput ()Z
   method public,abstract getClasses ()Ljava/util/Collection;
@@ -10997,6 +10998,7 @@ com/crystalgui/style/TaffyBridge
   method public setPaddingTop (Ldev/vfyjxf/taffy/style/LengthPercentageAuto;)V
   method public setPosition (Ldev/vfyjxf/taffy/style/TaffyPosition;)V
   method public setRight (Ldev/vfyjxf/taffy/style/LengthPercentageAuto;)V
+  method public setTable (Ldev/vfyjxf/taffy/style/TableStyle;)V
   method public setTop (Ldev/vfyjxf/taffy/style/LengthPercentageAuto;)V
   method public setWebLayout (Z)V
   method public setWidth (Ldev/vfyjxf/taffy/style/TaffyDimension;)V
@@ -12055,6 +12057,7 @@ com/crystalgui/style/property/StylePropertyRegistry
   field public,static,final RESIZE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final ROTATE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final RUBY_ALIGN Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final RUBY_OVERHANG Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final RUBY_POSITION Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final SATIN Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final SCALE Lcom/crystalgui/style/property/StyleProperty;
@@ -12306,6 +12309,7 @@ com/crystalgui/style/property/layout/FlexShorthand
   method public expand (Ljava/util/List;Ljava/lang/String;Z)Z
   method public longhands ()Ljava/util/List;
   method public name ()Ljava/lang/String;
+  method public,static isOmitted (Ldev/vfyjxf/taffy/style/TaffyDimension;)Z
 com/crystalgui/style/property/layout/FlowDisplay
   access public,final,enum
   extends java/lang/Enum
@@ -13746,7 +13750,13 @@ com/crystalgui/style/property/visual/column/ColumnBreak
   field public,static,final AUTO Lcom/crystalgui/style/property/visual/column/ColumnBreak;
   field public,static,final AVOID Lcom/crystalgui/style/property/visual/column/ColumnBreak;
   field public,static,final AVOID_COLUMN Lcom/crystalgui/style/property/visual/column/ColumnBreak;
+  field public,static,final AVOID_PAGE Lcom/crystalgui/style/property/visual/column/ColumnBreak;
   field public,static,final COLUMN Lcom/crystalgui/style/property/visual/column/ColumnBreak;
+  field public,static,final LEFT Lcom/crystalgui/style/property/visual/column/ColumnBreak;
+  field public,static,final PAGE Lcom/crystalgui/style/property/visual/column/ColumnBreak;
+  field public,static,final RECTO Lcom/crystalgui/style/property/visual/column/ColumnBreak;
+  field public,static,final RIGHT Lcom/crystalgui/style/property/visual/column/ColumnBreak;
+  field public,static,final VERSO Lcom/crystalgui/style/property/visual/column/ColumnBreak;
   method public forces ()Z
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/column/ColumnBreak;
   method public,static values ()[Lcom/crystalgui/style/property/visual/column/ColumnBreak;
@@ -13808,7 +13818,6 @@ com/crystalgui/style/property/visual/compat/WebCompat
   field public,static,final ORPHANS Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final PAGE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final PRINT_COLOR_ADJUST Lcom/crystalgui/style/property/StyleProperty;
-  field public,static,final RUBY_OVERHANG Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final SHAPE_IMAGE_THRESHOLD Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final SHAPE_MARGIN Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final SHAPE_OUTSIDE Lcom/crystalgui/style/property/StyleProperty;
@@ -15274,6 +15283,13 @@ com/crystalgui/style/property/visual/text/RubyAlign
   field public,static,final START Lcom/crystalgui/style/property/visual/text/RubyAlign;
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/text/RubyAlign;
   method public,static values ()[Lcom/crystalgui/style/property/visual/text/RubyAlign;
+com/crystalgui/style/property/visual/text/RubyOverhang
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final AUTO Lcom/crystalgui/style/property/visual/text/RubyOverhang;
+  field public,static,final SPACES Lcom/crystalgui/style/property/visual/text/RubyOverhang;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/text/RubyOverhang;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/text/RubyOverhang;
 com/crystalgui/style/property/visual/text/RubyPosition
   access public,final,enum
   extends java/lang/Enum
@@ -19566,6 +19582,7 @@ com/crystalgui/ui/dom/UIElement
   method public transitionEvent (Ljava/lang/String;Lcom/crystalgui/style/transition/TransitionPhase;)V
   method public triggerState (Ljava/lang/String;Z)I
   method public viewOffsets (Lcom/crystalgui/style/animation/AnimationTimeline;)[D
+  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
   method public,final allowsUserScrolling ()Z
   method public,final bind (Lcom/crystalgui/ui/contract/State;Lcom/crystalgui/core/property/Property;)Lcom/crystalgui/core/signal/Connection;
   method public,final bindBidirectional (Lcom/crystalgui/ui/contract/State;Lcom/crystalgui/core/property/Property;)Lcom/crystalgui/core/signal/Connection;
@@ -19613,6 +19630,7 @@ com/crystalgui/ui/dom/UIElement
   method public,final ownShadow ()Lcom/crystalgui/style/StyleScope;
   method public,final paintsItsOwnContent ()Z
   method public,final partName ()Ljava/lang/String;
+  method public,final reachedByItsWidgetRules ()Z
   method public,final removeSelf ()V
   method public,final retainsFocus ()Z
   method public,final scrollBy (FF)V
@@ -20860,7 +20878,6 @@ com/crystalgui/widget/collection/list/ListView
   method public getModel ()Lcom/crystalgui/core/property/ObservableList;
   method public getSelectedIndices ()Ljava/util/Set;
   method public getSelectionMode ()Lcom/crystalgui/core/collection/list/SelectionMode;
-  method public getSizeStrategy ()Lcom/crystalgui/core/collection/list/ItemSizeStrategy;
   method public indexOfRowElement (Lcom/crystalgui/ui/dom/UIElement;)I
   method public isDefaultContextMenuSuppressed ()Z
   method public isHorizontalScrolling ()Z
@@ -20892,6 +20909,7 @@ com/crystalgui/widget/collection/list/ListView
   method public tickFrame (FLcom/crystalgui/core/signal/Connection;)V
   method public toggle (I)Lcom/crystalgui/widget/collection/list/ListView;
   method public updateWindow ()V
+  method public,static getDEFAULT_ROW_HEIGHT ()F
   method public,static setDefaultContextMenuInstaller (Ljava/util/function/Consumer;)V
 com/crystalgui/widget/collection/list/RowEditing
   access public,final
@@ -22045,6 +22063,7 @@ com/crystalgui/widget/control/Button
   extends com/crystalgui/ui/dom/UIElement
   field public,final onPressed Lcom/crystalgui/core/signal/Signal$Action;
   field public,static,final ACTIVATE Lcom/crystalgui/ui/contract/Event;
+  field public,static,final CONTENT_PART Ljava/lang/String;
   field public,static,final CONTRACT Lcom/crystalgui/ui/contract/WidgetContract;
   field public,static,final DROPDOWN_MARK_PART Ljava/lang/String;
   field public,static,final DROPDOWN_MARK_STATE Ljava/lang/String;
@@ -22071,6 +22090,7 @@ com/crystalgui/widget/control/Button
   method public setPreIcon (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/widget/control/Button;
   method public setText (Ljava/lang/String;)Lcom/crystalgui/widget/control/Button;
   method public setUnderlay (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/widget/control/Button;
+  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
 com/crystalgui/widget/control/Checkbox
   access public
   extends com/crystalgui/ui/dom/UIElement
@@ -22093,6 +22113,7 @@ com/crystalgui/widget/control/Checkbox
   method public setChecked (Z)Lcom/crystalgui/widget/control/Checkbox;
   method public setGroup (Lcom/crystalgui/widget/control/CheckboxGroup;)Lcom/crystalgui/widget/control/Checkbox;
   method public setLabel (Ljava/lang/String;)Lcom/crystalgui/widget/control/Checkbox;
+  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
 com/crystalgui/widget/control/CheckboxGroup
   access public,final
   extends java/lang/Object
@@ -22128,6 +22149,7 @@ com/crystalgui/widget/control/Slider
   method public setRange (FF)Lcom/crystalgui/widget/control/Slider;
   method public setStep (F)Lcom/crystalgui/widget/control/Slider;
   method public setValue (F)Lcom/crystalgui/widget/control/Slider;
+  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
 com/crystalgui/widget/control/Switch
   access public
   extends com/crystalgui/ui/dom/UIElement
@@ -22144,6 +22166,7 @@ com/crystalgui/widget/control/Switch
   method public attachListener (Lcom/crystalgui/core/signal/Signal$Value$Listener;)Lcom/crystalgui/widget/control/Switch;
   method public isChecked ()Z
   method public setChecked (Z)Lcom/crystalgui/widget/control/Switch;
+  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
 com/crystalgui/widget/control/TextField
   access public
   extends com/crystalgui/ui/dom/UIElement
@@ -22278,6 +22301,7 @@ com/crystalgui/widget/display/EmptyState
   field public,static,final CHORD_PART Ljava/lang/String;
   field public,static,final HEADING_PART Ljava/lang/String;
   field public,static,final LINES_PART Ljava/lang/String;
+  field public,static,final LINE_LABEL_PART Ljava/lang/String;
   field public,static,final LINE_PART Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   field public,static,final NOTE Lcom/crystalgui/ui/dom/Attribute;
@@ -22293,6 +22317,7 @@ com/crystalgui/widget/display/EmptyState
   method public setLine (ILjava/lang/String;Ljava/lang/String;)Lcom/crystalgui/widget/display/EmptyState;
   method public setLines ([Ljava/lang/String;)Lcom/crystalgui/widget/display/EmptyState;
   method public setVacant (Z)Lcom/crystalgui/widget/display/EmptyState;
+  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
   method public,static of (Lcom/crystalgui/ui/dom/UIElement;Ljava/lang/String;[Ljava/lang/String;)Lcom/crystalgui/widget/display/EmptyState;
 com/crystalgui/widget/display/FrameScrollbar
   access public
@@ -22443,6 +22468,7 @@ com/crystalgui/widget/display/ProgressBar
   method public fraction ()F
   method public isIndeterminate ()Z
   method public setFraction (F)V
+  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
 com/crystalgui/widget/display/SpanTrack
   access public
   extends com/crystalgui/widget/display/TimelineTrack
@@ -22491,6 +22517,7 @@ com/crystalgui/widget/display/SymbolIcon
   method public <init> ()V
   method public show (Lcom/crystalgui/text/lang/SymbolKind;Ljava/util/Set;)Lcom/crystalgui/widget/display/SymbolIcon;
   method public showNothing ()Lcom/crystalgui/widget/display/SymbolIcon;
+  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
   method public,static classFor (Lcom/crystalgui/fs/project/SourceRoots$Role;)Ljava/lang/String;
   method public,static describe (Lcom/crystalgui/fs/project/SourceRoots$Role;)Ljava/lang/String;
   method public,static describe (Lcom/crystalgui/text/lang/SymbolKind;Ljava/util/Set;)Ljava/lang/String;
@@ -23237,6 +23264,7 @@ com/crystalgui/widget/layout/PageStack
   method public setPageFactory (Ljava/util/function/Function;)Lcom/crystalgui/widget/layout/PageStack;
   method public setPlaceholder (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/widget/layout/PageStack;
   method public show (Ljava/lang/Object;)Lcom/crystalgui/ui/dom/UIElement;
+  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
 com/crystalgui/widget/layout/SplitView
   access public
   extends com/crystalgui/ui/dom/UIElement
@@ -23283,6 +23311,7 @@ com/crystalgui/widget/layout/SplitView
   method public setPercentage (F)Lcom/crystalgui/widget/layout/SplitView;
   method public setPercentageAt (IF)Lcom/crystalgui/widget/layout/SplitView;
   method public setWeights ([F)Lcom/crystalgui/widget/layout/SplitView;
+  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
   method public,static minimumOf (Lcom/crystalgui/ui/dom/UIElement;Z)F
 com/crystalgui/widget/layout/SplitView$Orientation
   access public,final,enum
@@ -23484,6 +23513,7 @@ com/crystalgui/widget/overlay/Dropdown
   method public getSelectedOption ()Ljava/lang/String;
   method public select (I)Lcom/crystalgui/widget/overlay/Dropdown;
   method public select (Ljava/lang/String;)Lcom/crystalgui/widget/overlay/Dropdown;
+  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
 com/crystalgui/widget/overlay/InputDialog
   access public,final
   extends java/lang/Object
@@ -23508,6 +23538,7 @@ com/crystalgui/widget/overlay/Menu
   field public,static,final HAS_CHECKABLE_STATE Ljava/lang/String;
   field public,static,final HAS_ICONS_STATE Ljava/lang/String;
   field public,static,final ITEMS_PART Ljava/lang/String;
+  field public,static,final ITEM_SLOT_PART Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   field public,static,final SCROLLER_PART Ljava/lang/String;
   field public,static,final SEPARATOR_CLASS Ljava/lang/String;
@@ -23535,6 +23566,7 @@ com/crystalgui/widget/overlay/Menu
   method public reposition ()V
   method public setSubmenuDelay (F)V
   method public typingGoesTo (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/widget/overlay/Menu;
+  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
 com/crystalgui/widget/overlay/MenuBuilder
   access public,final
   extends java/lang/Object
@@ -23569,6 +23601,7 @@ com/crystalgui/widget/overlay/MenuItem
   method public setCheckable (Z)Lcom/crystalgui/widget/overlay/MenuItem;
   method public setIcon (Ljava/lang/String;Ljava/lang/String;)Lcom/crystalgui/widget/overlay/MenuItem;
   method public setSelected (Z)Lcom/crystalgui/widget/overlay/MenuItem;
+  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
 com/crystalgui/widget/overlay/PasteAttributesDialog
   access public,final
   extends java/lang/Object
@@ -23592,6 +23625,7 @@ com/crystalgui/widget/overlay/Popover
   access public
   extends com/crystalgui/ui/dom/UIElement
   field public,final onClosed Lcom/crystalgui/core/signal/Signal$Action;
+  field public,static,final CONTENT_PART Ljava/lang/String;
   field public,static,final CONTRACT Lcom/crystalgui/ui/contract/WidgetContract;
   field public,static,final MODE Lcom/crystalgui/ui/contract/State;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
@@ -23632,6 +23666,7 @@ com/crystalgui/widget/overlay/Popover
   method public showAt (FFLcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/widget/overlay/Popover;
   method public showAt (Ljava/util/function/Supplier;Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/widget/overlay/Popover;
   method public showFor (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/widget/overlay/Popover;
+  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
   method public,static hostFor (Lcom/crystalgui/ui/dom/UIDocument;Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/ui/dom/UIElement;
 com/crystalgui/widget/overlay/Popover$Mode
   access public,final,enum
@@ -24122,6 +24157,7 @@ com/crystalgui/widget/scroll/Scroller
   method public tail ()Lcom/crystalgui/ui/dom/UIElement;
   method public thumb ()Lcom/crystalgui/ui/dom/UIElement;
   method public track ()Lcom/crystalgui/ui/dom/UIElement;
+  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
 com/crystalgui/widget/scroll/Scroller$Orientation
   access public,final,enum
   extends java/lang/Enum
@@ -24137,6 +24173,7 @@ com/crystalgui/widget/scroll/ScrollerView
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   field public,static,final SCROLL_VIEW_STATE Ljava/lang/String;
   field public,static,final THIN_BARS_STATE Ljava/lang/String;
+  field public,static,final VIEWPORT_PART Ljava/lang/String;
   field public,static,final V_GUTTER_BOTH_STATE Ljava/lang/String;
   field public,static,final V_GUTTER_STATE Ljava/lang/String;
   field public,static,final V_SCROLLER_PART Ljava/lang/String;
@@ -24157,6 +24194,7 @@ com/crystalgui/widget/scroll/ScrollerView
   method public setScroll (FF)Lcom/crystalgui/widget/scroll/ScrollerView;
   method public setScrollbarsVisible (Z)Lcom/crystalgui/widget/scroll/ScrollerView;
   method public verticalScroller ()Lcom/crystalgui/widget/scroll/Scroller;
+  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
 com/crystalgui/widget/surface/DropHandler
   access public,abstract,interface
   extends java/lang/Object

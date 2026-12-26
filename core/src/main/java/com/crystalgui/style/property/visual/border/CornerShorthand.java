@@ -57,8 +57,13 @@ public final class CornerShorthand implements Shorthand {
     @Override
     public boolean expand(List<StyleRule.Declaration> out, String value, boolean important) {
         List<String> shapes = new ArrayList<>(), rest = new ArrayList<>();
+        List<String> last = null;
         for (String word : CssParsingUtil.splitTopLevelSpaces(value.trim())) {
-            (CornerShape.parse(word) != null ? shapes : rest).add(word);
+            List<String> into = CornerShape.parse(word) != null ? shapes : rest;
+            // Each half is written in one run: `10px round 5px` is nothing
+            if (into != last && !into.isEmpty()) return false;
+            into.add(word);
+            last = into;
         }
         List<StyleRule.Declaration> made = new ArrayList<>();
         if (!part(made, shape, String.join(" ", shapes), important)) return false;

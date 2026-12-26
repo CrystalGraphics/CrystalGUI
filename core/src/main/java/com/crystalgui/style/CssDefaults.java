@@ -12,14 +12,20 @@ import com.crystalgui.style.property.StyleProperty;
  * panel.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);   // its children lay out in a block, rows shrink, and so on
  * }</pre>
  *
- * <p>A widget whose own stylesheet was written for a browser's values says so for its parts alone, leaving what an
- * app puts inside it as it was:</p>
+ * <p>A widget whose own stylesheet was written for a browser's values names the element that sheet styles, for
+ * itself and its parts, leaving what an app puts inside it as it was:</p>
  *
  * <pre>{@code
  * public class Meter extends UIElement {
+ *     public static final Name NAME = Name.of("meter");
+ *
+ *     public Meter() {
+ *         super(NAME);
+ *     }
+ *
  *     @Override
- *     public CssDefaults widgetDefaults() {
- *         return CssDefaults.WEB;
+ *     public Name webDefaultsFor() {
+ *         return NAME;   // a subclass going by another name keeps what is around it
  *     }
  * }
  * }</pre>

@@ -132,6 +132,11 @@ public class Slider extends UIElement {
     /** Value at the moment a thumb drag began; drag deltas are applied relative to it. */
     private float dragStartValue;
 
+    @Override
+    public Name webDefaultsFor() {
+        return NAME;
+    }
+
     public Slider() {
         super(NAME);
         this.shadow = attachShadow();

@@ -1,5 +1,7 @@
 package com.crystalgui.style.property.layout;
 
+import dev.vfyjxf.taffy.style.TaffyDimension;
+import com.crystalgui.style.property.StyleValue;
 import com.crystalgui.style.CssLength;
 import com.crystalgui.style.CssParsingUtil;
 import com.crystalgui.style.property.Shorthand;
@@ -66,12 +68,23 @@ public final class FlexShorthand implements Shorthand {
             if (grow == null && basis == null) return false;
             if (grow == null) grow = "1";
             if (shrink == null) shrink = "1";
-            if (basis == null) basis = "0";
         }
         out.add(Shorthand.declaration(LayoutProperties.FLEX_GROW, grow, important));
         out.add(Shorthand.declaration(LayoutProperties.FLEX_SHRINK, shrink, important));
-        out.add(Shorthand.declaration(LayoutProperties.FLEX_BASIS, basis, important));
+        out.add(basis != null ? Shorthand.declaration(LayoutProperties.FLEX_BASIS, basis, important)
+                : new StyleRule.Declaration(LayoutProperties.FLEX_BASIS, StyleValue.of("0%", OMITTED_BASIS), important));
         return true;
+    }
+
+    /**
+     * The basis {@code flex: 1} leaves out: CSS's {@code 0%}. A negative zero, so that today's layout can go on reading
+     * it as {@code 0px} and a written {@code 0%} stays what it says.
+     */
+    private static final TaffyDimension OMITTED_BASIS = TaffyDimension.percent(-0f);
+
+    /** Whether a flex basis is the one the shorthand filled in. */
+    public static boolean isOmitted(TaffyDimension basis) {
+        return basis.isPercent() && Float.floatToRawIntBits(basis.getValue()) == Float.floatToRawIntBits(-0f);
     }
 
     private static boolean isKeyword(String token) {

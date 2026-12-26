@@ -109,7 +109,7 @@ public class ImageValue extends StyleValue<CgUiImage> implements FontRelative<Cg
         if (lower.equals("none") || lower.equals("empty")) return CgUiImage.NONE;
         if (!lower.startsWith("-webkit-image-set(")) return ImageKinds.parse(value);
         // The old spelling has no type() and holds no other image-set()
-        if (lower.contains("type(") || lower.indexOf("image-set(", "-webkit-image-set(".length()) >= 0) return null;
+        if (lower.indexOf("image-set(", "-webkit-image-set(".length()) >= 0) return null;
         return ImageKinds.parse(value.substring("-webkit-".length()));
     }
 
@@ -380,7 +380,7 @@ public class ImageValue extends StyleValue<CgUiImage> implements FontRelative<Cg
             Gradient.Length x = null, y = null;
             for (int i = at + 1; i < tokens.length; i += 2) {
                 String side = tokens[i];
-                Gradient.Length in = length(tokens[i + 1]);
+                Gradient.Length in = signed(tokens[i + 1]);
                 boolean across = side.equals("left") || side.equals("right");
                 boolean far = side.equals("right") || side.equals("bottom");
                 if (in == null || !across && !side.equals("top") && !side.equals("bottom")) return null;
@@ -411,16 +411,22 @@ public class ImageValue extends StyleValue<CgUiImage> implements FontRelative<Cg
         if (token.equals(start)) return new Gradient.Length(0f, true);
         if (token.equals("center")) return Gradient.Length.CENTRE;
         if (token.equals(end)) return new Gradient.Length(1f, true);
-        return length(token);
+        return signed(token);
     }
 
     /** {@code <n>%} as a fraction, or {@code <n>px} / a bare number as pixels; negative is refused. */
     @Nullable
     private static Gradient.Length length(String token) {
+        Gradient.Length length = signed(token);
+        return length == null || length.value() < 0f ? null : length;
+    }
+
+    /** As {@link #length}, negative too: a centre may be outside the box. */
+    @Nullable
+    private static Gradient.Length signed(String token) {
         boolean percent = token.endsWith("%");
         Float value = percent ? fraction(token.substring(0, token.length() - 1)) : number(token);
-        if (value == null || value < 0f) return null;
-        return new Gradient.Length(value, percent);
+        return value == null ? null : new Gradient.Length(value, percent);
     }
 
     /** The stops from {@code parts[first]} on, or null: at least one colour, a hint only between two. */
@@ -443,14 +449,23 @@ public class ImageValue extends StyleValue<CgUiImage> implements FontRelative<Cg
             + "|prophoto-rgb|rec2020|xyz|xyz-d50|xyz-d65|lab|oklab|hsl|hwb|lch|oklch)"
             + "(\\s+(shorter|longer|increasing|decreasing)\\s+hue)?(?![\\w-])");
 
-    /** Takes CSS's {@code in <space>} out of the first part, which it may be all of; null with none written. */
+    /** A colour written outside the legacy sRGB forms, which CSS Color 4 blends in OKLab when no space is written. */
+    private static final Pattern MODERN_COLOR = Pattern.compile("(?i)(?<![\\w-])(ok)?(lab|lch)\\(|(?<![\\w-])color\\(");
+
+    /**
+     * Takes CSS's {@code in <space>} out of the first part, which it may be all of; with none written, {@code oklab} for
+     * stops in a newer colour form, else null.
+     */
     @Nullable
     private static String space(List<String> parts) {
         if (parts.isEmpty()) return null;
         Matcher found = IN_SPACE.matcher(parts.get(0).toLowerCase(Locale.ROOT));
-        if (!found.find()) return null;
+        boolean modern = parts.stream().anyMatch(part -> MODERN_COLOR.matcher(part).find());
+        if (!found.find()) return modern ? "oklab" : null;
         String rest = (parts.get(0).substring(0, found.start()) + parts.get(0).substring(found.end())).trim();
-        String space = found.group(1) + (found.group(2) == null ? "" : " " + found.group(3) + " hue");
+        // `xyz` is another name for `xyz-d65`, and the shorter way round is what a hue takes anyway
+        String space = (found.group(1).equals("xyz") ? "xyz-d65" : found.group(1))
+                + (found.group(2) == null || found.group(3).equals("shorter") ? "" : " " + found.group(3) + " hue");
         // A hue's way round is only for a space with hues
         if (found.group(2) != null && !space.startsWith("hsl") && !space.startsWith("hwb") && !space.startsWith("lch")
                 && !space.startsWith("oklch")) {
@@ -459,7 +474,8 @@ public class ImageValue extends StyleValue<CgUiImage> implements FontRelative<Cg
         }
         if (rest.isEmpty()) parts.remove(0);
         else parts.set(0, rest);
-        return space;
+        // Writing the space it would take anyway is writing none
+        return space.equals("srgb") && !modern ? null : space;
     }
 
     private static CgUiImage in(Gradient gradient, @Nullable String space) {
@@ -591,13 +607,19 @@ public class ImageValue extends StyleValue<CgUiImage> implements FontRelative<Cg
             List<String> tokens = CssParsingUtil.splitTopLevelSpaces(part.trim());
             if (tokens.isEmpty()) return null;
             String first = tokens.get(0);
+            // A scheme chooses between pictures, not between the candidates of a set
+            if (first.regionMatches(true, 0, "light-dark(", 0, 11)
+                    || first.toLowerCase(Locale.ROOT).contains("image-set(")) {
+                return null;
+            }
             CgUiImage image = first.startsWith("\"") || first.startsWith("'") ? parseUrl(first) : layer(first);
             if (image == null || image == CgUiImage.NONE || image instanceof CgUiImage.ImageSet) return null;
             Float resolution = null;
             String type = null;
             for (String token : tokens.subList(1, tokens.size())) {
                 String lower = token.toLowerCase(Locale.ROOT);
-                if (type == null && lower.startsWith("type(") && lower.endsWith(")")) {
+                if (type == null && lower.startsWith("type(") && lower.endsWith(")")
+                        && STRING.matcher(lower.substring(5, lower.length() - 1).trim()).matches()) {
                     type = unquote(lower.substring(5, lower.length() - 1).trim());
                 } else if (resolution == null && resolution(lower) != null) {
                     resolution = resolution(lower);
@@ -607,24 +629,51 @@ public class ImageValue extends StyleValue<CgUiImage> implements FontRelative<Cg
             }
             if (type != null && !IMAGE_TYPES.contains(type)) continue;
             float at = resolution == null ? 1f : resolution;
-            if (taken.add(at)) options.add(new CgUiImage.ImageSet.Option(image, at));
+            // One of no resolution would be drawn without end
+            if (at > 0f && taken.add(at)) options.add(new CgUiImage.ImageSet.Option(image, at));
         }
         return options.isEmpty() ? CgUiImage.NONE : new CgUiImage.ImageSet(options);
     }
 
+    private static final Pattern STRING = Pattern.compile("\"(\\\\.|[^\"\\\\])*\"|'(\\\\.|[^'\\\\])*'");
+
     /** A CSS resolution as device pixels per logical pixel, or null: {@code 2x}, {@code 2dppx}, {@code 192dpi}. */
     @Nullable
     private static Float resolution(String token) {
+        if (token.startsWith("calc(")) return computed(token);
         String unit = token.endsWith("dppx") ? "dppx" : token.endsWith("dpcm") ? "dpcm" : token.endsWith("dpi") ? "dpi"
                 : token.endsWith("x") ? "x" : null;
         if (unit == null) return null;
         Float value = number(token.substring(0, token.length() - unit.length()));
-        if (value == null || value <= 0f) return null;
+        if (value == null || value < 0f) return null;
         return switch (unit) {
             case "dpi" -> value / 96f;
             case "dpcm" -> value * 2.54f / 96f;
             default -> value;
         };
+    }
+
+    private static final Pattern RESOLUTION = Pattern.compile("([\\d.]+)(dppx|dpcm|dpi|x)\\b");
+
+    /** {@code calc()} of resolutions, worked out in {@code dppx}: a px stands in, so a bare number added is refused. */
+    @Nullable
+    private static Float computed(String calc) {
+        Matcher found = RESOLUTION.matcher(calc);
+        StringBuilder plain = new StringBuilder();
+        boolean any = false;
+        while (found.find()) {
+            Float one = resolution(found.group());
+            if (one == null) return null;
+            found.appendReplacement(plain, one.floatValue() + "px");
+            any = true;
+        }
+        found.appendTail(plain);
+        if (!any) return null;
+        String folded = CssMath.fold(plain.toString());
+        if (!folded.endsWith("px")) return null;
+        Float value = number(folded.substring(0, folded.length() - 2));
+        // Below nothing is clamped, as CSS clamps math
+        return value == null ? null : Math.max(value, 0f);
     }
 
     /** {@code url(path)}, quoted or not, as CSS writes it. */

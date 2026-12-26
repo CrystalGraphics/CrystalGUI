@@ -8,6 +8,8 @@ import com.crystalgui.style.property.layout.LayoutProperties;
 import com.crystalgui.style.property.visual.text.OverflowWrap;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.ui.dom.Attribute;
+import com.crystalgui.ui.dom.Name;
+import com.crystalgui.widget.scroll.ScrollerView;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.dom.UISlot;
@@ -37,6 +39,10 @@ public class CssDefaultsTest {
     private void styled(String css) {
         document.styles().addStylesheet(StyleSheet.parse(css));
         document.update(100, 100);
+    }
+
+    private void builtIns() {
+        document.styles().addStylesheet(StyleSheet.DEFAULT);
     }
 
     private static float shrink(UIElement element) {
@@ -127,11 +133,44 @@ public class CssDefaultsTest {
     }
 
     @Test
+    public void aWidgetTakesItsSetOnlyWhereTheBuiltInStylesAre() {
+        ScrollerView widget = new ScrollerView();
+        document.append(widget);
+        styled("");
+        assertFalse("nothing here writes its values", widget.getStyle().webDefaults());
+
+        builtIns();
+        document.update(100, 100);
+        assertTrue(widget.getStyle().webDefaults());
+
+        document.styles().removeStylesheet(StyleSheet.DEFAULT);
+        document.update(100, 100);
+        assertFalse(widget.getStyle().webDefaults());
+    }
+
+    @Test
+    public void aWidgetsSetStaysWithTheNameItsSheetIsWrittenFor() {
+        builtIns();
+        ScrollerView same = new ScrollerView() {};
+        ScrollerView renamed = new ScrollerView(Name.of("mymod", "list")) {};
+        ScrollerView nested = new ScrollerView();
+        UIElement host = add(document);
+        host.attachShadow().append(nested);
+        document.append(same);
+        document.append(renamed);
+        styled("");
+        assertTrue(same.getStyle().webDefaults());
+        assertFalse(renamed.getStyle().webDefaults());
+        assertFalse("only its host's ::part() reaches it", nested.getStyle().webDefaults());
+    }
+
+    @Test
     public void aWidgetsSetIsForItsPartsAndNotForWhatAnAppPutsInIt() {
+        builtIns();
         UIElement widget = new UIElement() {
             @Override
-            public CssDefaults widgetDefaults() {
-                return CssDefaults.WEB;
+            public Name webDefaultsFor() {
+                return name();
             }
         };
         document.append(widget);
