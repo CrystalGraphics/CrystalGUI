@@ -624,8 +624,6 @@ css/css-flexbox/svg-root-as-flex-item-007.html
   every element is where Chrome puts it
 css/css-flexbox/synthesize-vrl-baseline.html
   every element is where Chrome puts it
-css/css-flexbox/table-as-item-fixed-min-width-3.html
-  every element is where Chrome puts it
 css/css-flexbox/table-as-item-inflexible-in-column-2.html
   every element is where Chrome puts it
 css/css-flexbox/table-as-item-inflexible-in-row-2.html
