@@ -304,9 +304,8 @@ final class SelectorParser {
                 inert = true;
             } else if (pseudoElement == null) {
                 pseudoElement = next;
-            } else if (pseudoElement.kind() == SimpleSelector.Kind.PART && next.kind() == SimpleSelector.Kind.HIGHLIGHT
-                    && !next.name().equals(BACKDROP)) {
-                after.add(next);       // `::part(label)::before`, `::part(field)::placeholder`
+            } else if (followsElement(pseudoElement, next)) {
+                after.add(next);       // `::part(label)::before`, `::slotted(p)::marker`
             } else {
                 throw wrong("it can only have one pseudo-element");
             }
@@ -337,12 +336,6 @@ final class SelectorParser {
         if (first.kind() == SimpleSelector.Kind.PART) {
             return name.equals(BACKDROP) || name.equals("::-webkit-resizer");
         }
-        if (first.kind() == SimpleSelector.Kind.SLOTTED) {
-            return next.kind() == SimpleSelector.Kind.HIGHLIGHT && !name.equals(BACKDROP)
-                    && (name.startsWith("::") || name.equals("placeholder"))
-                    // A slotted element's first letter and line are not its to style
-                    && !name.startsWith("::first-");
-        }
         return switch (first.name()) {
             case "::picker" -> name.equals("::before") || name.equals("::after") || name.equals("::picker")
                     || name.equals("placeholder") || name.equals(GeneratedContent.MARKER);
@@ -350,6 +343,17 @@ final class SelectorParser {
             case "::column" -> name.equals("::scroll-marker");
             default -> false;
         };
+    }
+
+    /** Whether {@code next} is a pseudo-element of the element that {@code first} chooses in another tree. */
+    private static boolean followsElement(SimpleSelector first, SimpleSelector next) {
+        String name = next.name();
+        if (next.kind() != SimpleSelector.Kind.HIGHLIGHT || name.equals(BACKDROP)) return false;
+        if (first.kind() == SimpleSelector.Kind.PART) return true;
+        return first.kind() == SimpleSelector.Kind.SLOTTED
+                && (name.startsWith("::") || name.equals("placeholder"))
+                // A slotted element's first letter and line are not its to style
+                && !name.startsWith("::first-");
     }
 
     /** Whether the state or class {@code next} can follow {@code pseudoElement}, with {@code after} already there. */
