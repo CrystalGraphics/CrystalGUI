@@ -382,8 +382,6 @@ css/css-flexbox/percentage-heights-022.html
   every element is where Chrome puts it
 css/css-flexbox/percentage-padding-001.html
   every element is where Chrome puts it
-css/css-flexbox/percentage-padding-002.html
-  every element is where Chrome puts it
 css/css-flexbox/percentage-padding-003.html
   every element is where Chrome puts it
 css/css-flexbox/percentage-padding-004.html
