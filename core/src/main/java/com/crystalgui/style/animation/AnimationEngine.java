@@ -2106,19 +2106,20 @@ public final class AnimationEngine {
         T from = null, to = null;
         Keyframes.Frame fromFrame = null;
         boolean added = false;
+        // An easing that overshoots carries the first or last interval on past its end, as Web Animations does
+        double within = at < 0 ? 0 : at >= 1 ? Math.nextDown(1f) : at;
         for (Keyframes.Frame frame : frames.frames()) {
             T value = declared(element, frame, property);
             if (value == null) continue;
             added |= (frame.composition() == null ? spec.composition() : Composition.Mode.of(frame.composition()))
                     != Composition.Mode.REPLACE;
             value = composed(spec, frame, property, under, value);
-            if (frame.offset() <= at) {
+            if (frame.offset() <= within) {
                 from = value;
                 fromAt = frame.offset();
                 fromFrame = frame;
             }
-            // The first frame past `at`; at 1 itself, the frame at 1
-            if (frame.offset() > at || frame.offset() >= 1f && at >= 1) {
+            if (frame.offset() > within) {
                 to = value;
                 toAt = frame.offset();
                 break;
@@ -2130,7 +2131,9 @@ public final class AnimationEngine {
         if (from == null || to == null) return from != null ? from : to;
         if (toAt <= fromAt) return to;
         CgEasing easing = fromFrame != null && fromFrame.easing() != null ? fromFrame.easing() : spec.easing();
-        float local = (float) easing.ease(Math.max(0, Math.min(1, (at - fromAt) / (toAt - fromAt))));
+        float local = (float) easing.ease((at - fromAt) / (toAt - fromAt));
+        // An animation below its start shows the start, where a transition of `display` shows the other end
+        if (at < 0 && property.isDiscrete()) return from;
         if (added && from instanceof GridTemplate a && to instanceof GridTemplate b && !GridTemplate.blendsThroughout(a, b)) {
             return local < 0.5f ? from : to;
         }
