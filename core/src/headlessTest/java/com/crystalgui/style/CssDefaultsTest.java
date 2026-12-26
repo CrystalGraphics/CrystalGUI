@@ -41,6 +41,10 @@ public class CssDefaultsTest {
         document.update(100, 100);
     }
 
+    private void builtIns() {
+        document.styles().addStylesheet(StyleSheet.DEFAULT);
+    }
+
     private static float shrink(UIElement element) {
         return element.getStyle().computed().get(LayoutProperties.FLEX_SHRINK);
     }
@@ -129,7 +133,24 @@ public class CssDefaultsTest {
     }
 
     @Test
+    public void aWidgetTakesItsSetOnlyWhereTheBuiltInStylesAre() {
+        ScrollerView widget = new ScrollerView();
+        document.append(widget);
+        styled("");
+        assertFalse("nothing here writes its values", widget.getStyle().webDefaults());
+
+        builtIns();
+        document.update(100, 100);
+        assertTrue(widget.getStyle().webDefaults());
+
+        document.styles().removeStylesheet(StyleSheet.DEFAULT);
+        document.update(100, 100);
+        assertFalse(widget.getStyle().webDefaults());
+    }
+
+    @Test
     public void aWidgetsSetStaysWithTheNameItsSheetIsWrittenFor() {
+        builtIns();
         ScrollerView same = new ScrollerView() {};
         ScrollerView renamed = new ScrollerView(Name.of("mymod", "list")) {};
         ScrollerView nested = new ScrollerView();
@@ -145,6 +166,7 @@ public class CssDefaultsTest {
 
     @Test
     public void aWidgetsSetIsForItsPartsAndNotForWhatAnAppPutsInIt() {
+        builtIns();
         UIElement widget = new UIElement() {
             @Override
             public Name webDefaultsFor() {

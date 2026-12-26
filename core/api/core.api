@@ -10708,7 +10708,7 @@ com/crystalgui/style/StyleEngine
   method public animate (Lcom/crystalgui/style/Styleable;Lcom/crystalgui/style/animation/KeyframeEffect;Lcom/crystalgui/style/animation/AnimationTimeline;)Lcom/crystalgui/style/animation/Animation;
   method public animations ()Lcom/crystalgui/style/animation/AnimationEngine;
   method public animationsOf (Lcom/crystalgui/style/Styleable;)Ljava/util/List;
-  method public arriving (Lcom/crystalgui/ui/dom/UIElement;)V
+  method public arriving (Lcom/crystalgui/style/Styleable;)V
   method public calculateStyle (F)V
   method public childrenChangedBelow (Lcom/crystalgui/style/invalidation/SiblingGroup;I)V
   method public childrenMoved (Lcom/crystalgui/style/invalidation/SiblingGroup;II)V
@@ -10850,6 +10850,7 @@ com/crystalgui/style/Styleable
   method public backdropOf ()Lcom/crystalgui/style/Styleable;
   method public canPlayOnCompositor ()Z
   method public checksInput ()Z
+  method public composedSubtree ()Ljava/lang/Iterable;
   method public compositorChanged ()V
   method public containerAbove (Ljava/lang/String;)Lcom/crystalgui/style/Styleable;
   method public contentLanguage ()Ljava/lang/String;
@@ -10888,6 +10889,7 @@ com/crystalgui/style/Styleable
   method public matchesType (Ljava/lang/String;)Z
   method public measuredSize (Z)F
   method public onThemeLightChanged ()V
+  method public reachedByItsWidgetRules ()Z
   method public scrollControlsChanged ()V
   method public scrollStateContainerAbove (Ljava/lang/String;)Lcom/crystalgui/style/Styleable;
   method public scrollStateHolds (Ljava/lang/String;Ljava/lang/String;)Z
@@ -10899,7 +10901,6 @@ com/crystalgui/style/Styleable
   method public triggerState (Ljava/lang/String;Z)I
   method public typeKeys ()Ljava/util/Collection;
   method public viewOffsets (Lcom/crystalgui/style/animation/AnimationTimeline;)[D
-  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
   method public,abstract computedChanged (Lcom/crystalgui/style/property/StyleProperty;Ljava/lang/Object;Ljava/lang/Object;)V
   method public,abstract consumesTextInput ()Z
   method public,abstract getClasses ()Ljava/util/Collection;
@@ -19532,6 +19533,7 @@ com/crystalgui/ui/dom/UIElement
   method public transitionEvent (Ljava/lang/String;Lcom/crystalgui/style/transition/TransitionPhase;)V
   method public triggerState (Ljava/lang/String;Z)I
   method public viewOffsets (Lcom/crystalgui/style/animation/AnimationTimeline;)[D
+  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
   method public,final allowsUserScrolling ()Z
   method public,final bind (Lcom/crystalgui/ui/contract/State;Lcom/crystalgui/core/property/Property;)Lcom/crystalgui/core/signal/Connection;
   method public,final bindBidirectional (Lcom/crystalgui/ui/contract/State;Lcom/crystalgui/core/property/Property;)Lcom/crystalgui/core/signal/Connection;
@@ -19579,6 +19581,7 @@ com/crystalgui/ui/dom/UIElement
   method public,final ownShadow ()Lcom/crystalgui/style/StyleScope;
   method public,final paintsItsOwnContent ()Z
   method public,final partName ()Ljava/lang/String;
+  method public,final reachedByItsWidgetRules ()Z
   method public,final removeSelf ()V
   method public,final retainsFocus ()Z
   method public,final scrollBy (FF)V
