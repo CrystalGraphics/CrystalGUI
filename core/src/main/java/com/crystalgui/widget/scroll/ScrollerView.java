@@ -12,9 +12,7 @@ import com.crystalgui.ui.dom.*;
 import dev.vfyjxf.taffy.style.AlignContent;
 import dev.vfyjxf.taffy.style.AlignItems;
 import com.crystalgraphics.platform.input.CgModifiers;
-import dev.vfyjxf.taffy.style.LengthPercentage;
 import dev.vfyjxf.taffy.style.LengthPercentageAuto;
-import com.crystalgui.style.property.layout.length.LPSize;
 import com.crystalgui.style.StyleGroup;
 import com.crystalgui.ui.input.FocusPolicy;
 import com.crystalgui.style.property.StyleProperty;
@@ -425,8 +423,8 @@ public class ScrollerView extends UIElement implements ViewState {
                     if (align != null) l.alignItems(align);
                     if (justify != null) l.justifyContent(justify);
                     l.flexWrap(wrap == null ? FlexWrap.NO_WRAP : wrap);
-                    l.set(LayoutProperties.ROW_GAP, gap(LayoutProperties.ROW_GAP, true));
-                    l.set(LayoutProperties.COLUMN_GAP, gap(LayoutProperties.COLUMN_GAP, false));
+                    l.set(LayoutProperties.ROW_GAP, gap(LayoutProperties.ROW_GAP));
+                    l.set(LayoutProperties.COLUMN_GAP, gap(LayoutProperties.COLUMN_GAP));
                     // THE VIEW'S LENGTH ALONG THE CONTENT'S AXIS, or content-sized. @see #setFitsMainAxis
                     boolean fitsWidth = row ? fitsMainAxis : fitsCrossAxis;
                     boolean fitsHeight = row ? fitsCrossAxis : fitsMainAxis;
@@ -437,13 +435,9 @@ public class ScrollerView extends UIElement implements ViewState {
                 });
     }
 
-    private LengthPercentageAuto gap(StyleProperty<LengthPercentageAuto> own, boolean rows) {
+    private LengthPercentageAuto gap(StyleProperty<LengthPercentageAuto> own) {
         LengthPercentageAuto longhand = getStyle().getComputed(own);
-        if (longhand != null) return longhand;
-        LPSize both = getStyle().getComputed(LayoutProperties.GAP);
-        if (both == null) return LengthPercentageAuto.ZERO;
-        LengthPercentage part = rows ? both.size().height : both.size().width;
-        return part.isPercent() ? LengthPercentageAuto.percent(part.getValue()) : LengthPercentageAuto.length(part.getValue());
+        return longhand != null ? longhand : LengthPercentageAuto.ZERO;
     }
 
     /**
@@ -491,7 +485,6 @@ public class ScrollerView extends UIElement implements ViewState {
                 || property == LayoutProperties.ALIGN_ITEMS
                 || property == LayoutProperties.JUSTIFY_CONTENT
                 || property == LayoutProperties.FLEX_WRAP
-                || property == LayoutProperties.GAP
                 || property == LayoutProperties.ROW_GAP
                 || property == LayoutProperties.COLUMN_GAP) mirrorFlexContainer();
     }
