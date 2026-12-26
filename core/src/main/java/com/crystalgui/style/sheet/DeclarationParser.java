@@ -19,6 +19,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Turns declarations into the properties they set: {@code name: value;} pairs, {@code !important}, shorthands and
@@ -56,7 +57,8 @@ public final class DeclarationParser {
 
     /** Adds what an ordinary {@code declared} sets to {@code out}: nothing, one property, or a shorthand's. */
     static void parse(List<StyleRule.Declaration> out, CssSyntax.Declaration declared, SourcePlace place) {
-        String name = declared.name();
+        // A custom property never comes here: every other name ignores case
+        String name = declared.name().toLowerCase(Locale.ROOT);
         String value = declared.value();
         boolean important = declared.important();
 
