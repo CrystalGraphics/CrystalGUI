@@ -13,8 +13,8 @@ anything newer.
 
 - **[Practically full CSS parity with Chromium](#practically-full-css-parity-with-chromium).** Grid, container queries,
   nesting, `:has()` and mixins: you write the same CSS you'd write for Chrome.
-- **[Full animation parity, and beyond](#full-animation-parity-with-chromium-and-beyond).** Keyframes, scroll-driven animations
-  and view transitions, plus springs and drawers you can throw.
+- **[A full animation engine](#a-full-animation-engine-where-every-change-flows).** With full Chromium parity, menus that
+  slide, pages that turn into each other, and drawers you can throw.
 - **[A full SVG engine](#a-full-svg-engine-where-every-shape-is-alive).** With full SMIL parity, every filter effect, and
   shapes you can style, click and drag.
 - **[Looks beyond the web](#looks-beyond-the-web-real-glass-photoshop-effects-and-your-own-shaders).** Glass that bends light,
@@ -44,11 +44,15 @@ All of it is drawn on the graphics card, through Vulkan or OpenGL.
 
 | How close is it to Chromium? | |
 |---|---|
-| **837 of 837** | CSS property names in Chromium's source that CrystalGUI accepts |
-| **395 of 395** | cases passed from the browsers' own tests for reading animation CSS |
-| **100%** | of 74 official SMIL animations match Chrome, or come close |
-| **88%** | of 753 official SVG test pictures match Chrome, or come close |
-| **198** | pages of [guides to its CSS and SVG](#guides-that-take-you-from-your-first-rule-to-a-boss-fight), with more than 2,400 pictures and clips |
+| **100%** (837 of 837) | of the CSS property names in Chromium's source are accepted |
+| **100%** (395 of 395) | of the test values for animations, transitions and view transitions are accepted or refused as a browser should |
+| **90%** (678 of 753) | of the SVG test pictures match Chrome, or come close |
+| **100%** (74 of 74) | of the SMIL test animations match Chrome, or come close |
+| **198** | pages of [guides to its CSS and SVG](#guides-that-teach-you-to-make-your-own-ui-from-nothing), with more than 2,400 pictures and clips |
+
+**The tests are public.** They're from [web-platform-tests](https://github.com/web-platform-tests/wpt), which the makers of
+Chrome, Firefox and Safari share. For SVG, we draw the ones that are a plain drawing with no scripts, and compare each with
+what Chrome draws.
 
 ---
 
@@ -80,29 +84,34 @@ About 60 of those 837 names do nothing here, mostly because they're for things s
 values are missing. [One page lists every difference](docs/css/reference/web-compatibility.md), and
 [the CSS guides](docs/css/README.md) teach the rest from the start.
 
-## Full animation parity with Chromium, and beyond
+## A full animation engine, where every change flows
 
-CrystalGUI passes **all 395 cases** we run from the browsers' own tests for reading animation CSS: 261 for keyframe
-animations, 92 for transitions and 42 for view transitions.
+Without animation, a UI jumps from one look to the next: a menu is closed, and then it's open. Here, the menu slides out, a
+card flips over, and one page turns into another, so people can see what changed and where it went. CrystalGUI has full
+animation parity with Chromium, the browser that Chrome is built on, and we check its CSS against
+[web-platform-tests](https://github.com/web-platform-tests/wpt), the public tests that browser makers share. **All 395
+values** we check are accepted or refused as a browser should.
 
-- **Transitions,** even for what's normally hard to animate: a panel opening to its natural height, or an element that's
-  appearing for the first time
-- **Keyframes,** with everything CSS can do with them: several animations at once, animations that add together, and an easing
-  for each keyframe
-- **Scroll-driven animations,** which follow a scroll bar, or start when something comes into view
-- **View transitions,** where one page or card turns into the next, with groups inside groups
-- **3D transforms and motion paths,** to flip a card or send something along a curve
-- **The Web Animations API, in Java:** play, pause, seek, reverse or speed up anything that's moving, or build an animation as
-  your program runs
+**One engine runs all of it, and it's the web's own Web Animations API, in Java.** A transition, a keyframe animation, one that
+follows the scroll bar and one you make in Java are all the same `Animation` object. So you can pause, rewind, speed up or wait
+for any of them in the same way, even one that your CSS started, or put a whole app in slow motion. CrystalGUI's own windows
+and taskbar move with the same engine.
 
-Then it goes further than a browser does:
+- **Glide from one look to another,** with transitions. It even works for a panel that opens to fit its contents, or an
+  element that's only just appearing.
+- **Draw a movement that plays by itself,** with keyframes, such as a loading ring or a badge that bounces in
+- **Move things as people scroll,** such as a bar that fills while they read, or cards that arrive as they come into view
+- **Turn one view into the next,** with view transitions, such as a photo in a list that grows into its own page
+- **Flip it in 3D, or send it along a curve,** with transforms and motion paths
+- **Make one while your app runs,** with `animate()`, for when only your Java knows where something should go
+- **Keep it smooth while your app is busy.** Moving, turning and fading can carry on while your code is working.
 
-- **Springs, straight from CSS.** `spring(0.5)` works wherever an easing does.
-- **Nothing jumps when you interrupt it.** A spring that's cut off halfway keeps its speed and heads for the new place.
-- **Whole scenes.** Play animations together or one after another, then pause, rewind or skip them as one.
-- **Movement you can hold.** Drag a drawer, throw it, and it carries on at the speed you let go.
-- **Smooth, even when the app is busy.** Movement, turning and fading can carry on while your code is working, just as they do
-  in Chromium.
+And it goes further than a browser does:
+
+- **Springs that go a little too far, then settle,** as real things do. It's `spring(0.5)`, straight from CSS.
+- **Interrupt it, and nothing jumps.** A spring that's cut off halfway keeps its speed and heads for the new place.
+- **Hold it in your hand.** Drag a drawer and throw it, and it carries on at the speed you let go.
+- **Direct a whole scene.** Play animations together or one after another, then pause, rewind or skip them as one.
 
 [The animation guides](docs/css/animations/README.md) build all of this step by step, from a first hover to a full game scene.
 
@@ -110,7 +119,8 @@ Then it goes further than a browser does:
 
 Most UI libraries can load an SVG as a picture. Here, every shape in it is a real element that you can style, animate and
 click. CrystalGUI takes nearly every SVG element that Chromium does, and we compare what it draws with Chrome, using the
-browsers' own test pictures. **All 74 SMIL animations** and **88% of 753 still pictures** match or come close.
+browsers' own test pictures. **90% of the still pictures** (678 of 753) and **100% of the SMIL animations** (74 of 74) match
+or come close.
 
 - **Draw anything:** paths, gradients, patterns, markers, masks, clipping, nested drawings, and shapes you reuse
 - **All of SVG's filter effects:** blur, lighting, noise, distortion and the rest, joined together however you like. Any
@@ -288,11 +298,11 @@ leaving.
 
 ---
 
-## Minecraft: one jar, from 1.7.10 to 26.3
+## It all runs inside Minecraft too, from 1.7.10 to 26.3
 
-Everything above also works inside Minecraft. **One jar runs on Forge, NeoForge and Fabric,** across more than twelve years of
-the game, from Java 8 to Java 25. It has more than 60 builds inside and picks the right one as the game starts, so you write
-your UI once and it's the same on all of them.
+**One mod file, or *jar*, runs on Forge, NeoForge and Fabric,** across more than twelve years of the game, from Java 8 to Java
+25. It has more than 60 builds inside and picks the right one as the game starts. So everything above works in the game, and
+you write your UI once for all of those versions.
 
 The engine itself knows nothing about Minecraft. On top of it is a whole layer made for the game.
 
@@ -395,11 +405,20 @@ CrystalGUI runs in any Java program that draws with it.
 
 ---
 
-## Guides that take you from your first rule to a boss fight
+## Guides that teach you to make your own UI, from nothing
 
-**You don't have to know CSS or SVG to use CrystalGUI, because the guides teach you both, from nothing.** There are 198 pages, with
-more than 2,400 pictures and clips, all drawn by CrystalGUI itself. You build something real in every lesson, you see it
-work after each step, and nearly every one comes with the finished mod to open and run.
+**They're written for people who've never used CSS or drawn an SVG.** Their aim is that you can make a UI of your own at the
+end, and not only copy ours. You need to know a little Java, and the guides teach you the rest.
+
+Every lesson is like having a patient friend beside you:
+
+- **You make something real,** such as a quest panel, a potion that glows or a ring that fills up
+- **You know why before you know how.** Each step starts with what's missing, then adds one small piece.
+- **You see it work straight away.** The steps show you what you should see, and what to check if you don't.
+- **You try it on your own at the end,** and the answer is there if you want it
+
+There are 198 pages, with more than 2,400 pictures and clips, all drawn by CrystalGUI itself. Start at the top of this table
+if it's all new to you, or go straight to the row you need:
 
 | | [**CSS**](docs/css/README.md): how everything looks and moves | [**SVG**](docs/svg/README.md): pictures you write |
 |---|---|---|
@@ -408,16 +427,15 @@ work after each step, and nearly every one comes with the finished mod to open a
 | **Make one thing you need** | [10 animation guides](docs/css/animations/README.md#make-something-for-your-app), and [6 for looks](docs/css/styling) such as glass | [5 guides](docs/svg/README.md#draw-something-you-need-today) that draw sets of icons |
 | **Look something up** | [81 pages](docs/css/README.md#look-something-up), and [a map of all of it](docs/css/MAP.md), with every property from A to Z | [13 pages](docs/svg/README.md#look-something-up), and a [cheat sheet](docs/svg/reference/cheat-sheet.md) |
 
-**Some good ones to open first:**
+**Once you know the basics, these are good ones to make.** The last two are the biggest:
 
-- **[A game HUD](docs/css/animations/guides/09-game-hud.md):** health bars, a cooldown, a button that catches fire, damage numbers and loot, for a boss fight.
-- **[A gacha pull](docs/css/animations/guides/10-gacha-pull.md):** a comet, a shadow, a burst, and ten cards that catch fire.
-- **[Buttons](docs/css/animations/guides/01-buttons.md):** keys that go down, arrows that nudge, and one you have to hold.
-- **[Loading](docs/css/animations/guides/02-loading.md):** a shimmer, real progress, and a ring that turns into a tick.
-- **[Frosted glass](docs/css/styling/frosted-glass.md):** a window that blurs whatever is behind it.
-- **[Text effects](docs/css/reference/text/effects.md):** words on fire, in neon or struck by lightning.
-- **[Game rewards](docs/svg/guides/03-game-rewards.md):** a coin, a key, a gem, a shield and a chest, all drawn by hand.
-- **[Layout](docs/css/reference/layout/README.md):** for anything that won't go where you put it.
+- **[Buttons](docs/css/animations/guides/01-buttons.md):** keys that go down, arrows that nudge, and one you have to hold
+- **[Loading](docs/css/animations/guides/02-loading.md):** a shimmer, real progress, and a ring that turns into a tick
+- **[Frosted glass](docs/css/styling/frosted-glass.md):** a window that blurs whatever is behind it
+- **[Game rewards](docs/svg/guides/03-game-rewards.md):** a coin, a key, a gem, a shield and a chest, all drawn by hand
+- **[The parts of a game HUD](docs/css/animations/guides/09-game-hud.md):** health bars, a cooldown, a button that fills up and
+  catches fire, damage numbers and loot
+- **[A gacha pull](docs/css/animations/guides/10-gacha-pull.md):** a comet, a shadow, a burst of light, and ten cards that catch fire
 
 ---
 
