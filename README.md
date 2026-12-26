@@ -65,7 +65,7 @@ We give CrystalGUI and Chrome the same tests, and compare the answers. **We didn
 |---|---|---|---|
 | **Property names** | [Chromium's own list](tools/conformance/README.md#chromiums-own-list-of-css-properties) | **100%** (764 of 764) | every CSS property in Chromium's source that a stylesheet can use is accepted. [Here's every one of its 836 names](tools/conformance/README.md#what-happens-to-every-css-property) |
 | **Text** | [Unicode](tools/conformance/README.md#unicodes-tests-for-text) | **100%** (604,696 of 604,696) | letters run in the right direction, and lines, words and characters end where Unicode says they do |
-| **Reading CSS** | [the browser makers](tools/conformance/README.md#web-platform-tests-the-browsers-own-tests) | **75%** (22,065 of 29,342) | a value, a selector or a rule is accepted or refused, as in Chrome |
+| **Reading CSS** | [the browser makers](tools/conformance/README.md#web-platform-tests-the-browsers-own-tests) | **97%** (28,729 of 29,342) | a value, a selector or a rule is accepted or refused, as in Chrome |
 | **Movement** | [the browser makers](tools/conformance/README.md#web-platform-tests-the-browsers-own-tests) | **90%** (48,967 of 53,980) | partway through an animation or a transition, the value is the same as Chrome's |
 | **Flexbox** | [Taffy](tools/conformance/README.md#taffys-tests-for-layout) | **99%** (707 of 711) | every element is where Chrome puts it, to within a pixel |
 | **Grid** | [Taffy, and the browser makers](tools/conformance/README.md#taffys-tests-for-layout) | **94%** (676 of 713) | the same |
@@ -210,6 +210,12 @@ And it goes further than a browser does:
 [The animation guides](https://github.com/CrystalGraphics/CrystalGUI-Docs/blob/main/css/animations/README.md) build all of this step by step, from a first hover to a full game scene.
 
 ## A full SVG engine, where every shape is alive
+
+<!-- DRAFT PICTURE, transit map: start -->
+
+<img src="docs/images/readme/transit-map.avif" width="880" alt="A map of a city's trains made with CrystalGUI, with white trains sliding along five coloured lines. Pointing at a line in the list brings it forward, and pressing a station zooms in to it and counts its next trains down to now">
+
+<!-- DRAFT PICTURE, transit map: end -->
 
 Most UI libraries can load an SVG as a picture. Here, every shape in it is a real element that you can style, animate and
 click. CrystalGUI takes nearly every SVG element that Chromium does, and we compare what it draws with Chrome, using the
