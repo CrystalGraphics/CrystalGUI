@@ -97,7 +97,6 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.Deque;
 import java.util.EnumSet;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -847,7 +846,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
                 || Float.compare(ownDecoration(StylePropertyRegistry.TEXT_UNDERLINE_OFFSET), shapedUnderlineOffset) != 0
                 || !palette.equals(shapedPalette)) {
             paragraph = shape(currentText, family, styles);
-            emphasisMarks.clear();
+            emphasisMark = null;
             minContent = Float.NaN;
             shapedPalette = palette;
             shapedText = currentText;
@@ -884,6 +883,14 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
             case END -> TextAlign.LEFT;
             default -> align;
         };
+    }
+
+    /** How much of the room an unwrapped line leaves goes before it. */
+    private float leadingFraction() {
+        TextAlign align = alignment();
+        // a justified paragraph that fits is all last line, which starts where the paragraph does
+        return align == TextAlign.JUSTIFY && computedStyle().get(LayoutProperties.DIRECTION) == TaffyDirection.RTL
+                ? 1f : align.leadingFraction();
     }
 
     /** The paragraph's base direction: {@code direction} where it is set, else the text's first strong character. */
@@ -942,7 +949,11 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
         TextAlignLast last = style.get(StylePropertyRegistry.TEXT_ALIGN_LAST);
         boolean rtl = style.get(LayoutProperties.DIRECTION) == TaffyDirection.RTL;
         CgTextAlign lastAlign = switch (last) {
-            case AUTO -> getStyle().getGeneralGroup().textAlign() == TextAlign.JUSTIFY_ALL ? CgTextAlign.JUSTIFY : null;
+            case AUTO -> switch (getStyle().getGeneralGroup().textAlign()) {
+                case JUSTIFY_ALL -> CgTextAlign.JUSTIFY;
+                case JUSTIFY -> rtl ? CgTextAlign.RIGHT : null;
+                default -> null;
+            };
             case LEFT -> CgTextAlign.LEFT;
             case RIGHT -> CgTextAlign.RIGHT;
             case START -> rtl ? CgTextAlign.RIGHT : CgTextAlign.LEFT;
@@ -1006,25 +1017,25 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
         return from + (Float.isNaN(offset) ? 0f : offset);
     }
 
-    /** One {@code text-emphasis} mark laid out, for one of the fonts the paragraph is drawn in. */
+    /** The {@code text-emphasis} mark laid out: one for the element, whatever fonts its text falls back to. */
     private record EmphasisMark(CgTextLayout layout, CgFontFamily family, float ascent, float descent) {
     }
 
-    private final Map<CgFont, EmphasisMark> emphasisMarks = new HashMap<>(2);
+    @Nullable
+    private EmphasisMark emphasisMark;
     private String emphasisMarked = "";
     private int emphasisSize;
 
     /** The mark beside text in {@code own}, made once for each font and paragraph. */
-    private EmphasisMark emphasisMark(@Nullable CgFont own, CgFontFamily family) {
-        EmphasisMark made = emphasisMarks.get(own);
-        if (made != null) return made;
-        // The text's own font has the mark that suits its script: a Japanese face's circle fills its em
-        CgFontFamily drawn = own != null && own.canDisplayCodePoint(emphasisMarked.codePointAt(0))
-                ? CgFontFamily.of(own.atSize(emphasisSize)) : family.atSize(emphasisSize);
+    private EmphasisMark emphasisMark(CgFontFamily family, @Nullable CgFont text) {
+        if (emphasisMark != null) return emphasisMark;
+        // The primary font's mark, else the one of the font the text fell back to, which suits its script
+        int mark = emphasisMarked.codePointAt(0);
+        CgFontFamily drawn = text != null && !family.getPrimaryFont().canDisplayCodePoint(mark)
+                && text.canDisplayCodePoint(mark) ? CgFontFamily.of(text.atSize(emphasisSize)) : family.atSize(emphasisSize);
         CgTextLayout layout = CgTextLayout.of(emphasisMarked, drawn).build();
-        made = new EmphasisMark(layout, drawn, layout.metrics().getAscender(), layout.metrics().getDescender());
-        emphasisMarks.put(own, made);
-        return made;
+        return emphasisMark = new EmphasisMark(layout, drawn, layout.metrics().getAscender(),
+                layout.metrics().getDescender());
     }
 
     /** The marks of {@code text-emphasis}, over or under every character but spaces and punctuation, as in Blink. */
@@ -1036,7 +1047,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
         if (size != emphasisSize || !marks.mark().equals(emphasisMarked)) {
             emphasisSize = size;
             emphasisMarked = marks.mark();
-            emphasisMarks.clear();
+            emphasisMark = null;
         }
         int color = computedStyle().argb(StylePropertyRegistry.TEXT_EMPHASIS_COLOR);
         String content = content();
@@ -1057,7 +1068,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
                 int from = paragraph + run.sourceStart(), to = paragraph + run.sourceEnd();
                 int[] chars = from < to && to <= content.length()
                         ? charsByByte(content.substring(from, to)) : null;
-                EmphasisMark made = emphasisMark(run.resolvedFont(), family);
+                EmphasisMark made = emphasisMark(family, line.get(0).resolvedFont());
                 CgTextLayout mark = made.layout();
                 float ascent = made.ascent(), descent = made.descent();
                 // Blink places the mark's own em box against the text's ascent or descent
@@ -1160,7 +1171,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
 
     /** How far one line of a layout starts from the content box's left, for what is placed beside the glyphs. */
     private float lineStart(CgTextLayout layout, int line, float contentWidth) {
-        float fraction = alignment().leadingFraction();
+        float fraction = leadingFraction();
         if (fraction == 0f) return 0f;
         // where the layout put the line's first glyph, and what an unwrapped block is moved by besides
         int[] starts = layout.baked().lineStart();
@@ -1652,7 +1663,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
     }
 
     private float balancedShift(float width, float wrapAt) {
-        return wrapAt <= 0f ? 0f : (width - wrapAt) * alignment().leadingFraction();
+        return wrapAt <= 0f ? 0f : (width - wrapAt) * leadingFraction();
     }
 
     // ── Painting ─────────────────────────────────────────────────────────────
@@ -1686,7 +1697,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
         contentY += lineShift(box, layout);
         paintSelection(ctx, layout, contentX, contentY, contentWidth);
         paintHighlightBands(ctx, layout, contentX, contentY, contentWidth);
-        contentX += leftover * alignment().leadingFraction();
+        contentX += leftover * leadingFraction();
 
         if (layout.lines().isEmpty() || content().isEmpty()) return;
         // font-display: block: the text keeps its room and is not drawn until its font lands or three seconds pass

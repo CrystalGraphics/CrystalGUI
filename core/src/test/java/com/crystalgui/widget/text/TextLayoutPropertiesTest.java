@@ -7,6 +7,8 @@ import com.crystalgui.style.property.visual.shadow.ShadowList;
 import com.crystalgui.style.property.visual.text.TextAlign;
 import com.crystalgui.style.property.visual.text.TextOverflow;
 import com.crystalgui.style.property.visual.text.WhiteSpace;
+import com.crystalgui.style.StyleGroup;
+import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.testsupport.UiDocumentTestBase;
 import org.junit.Test;
 
@@ -223,6 +225,19 @@ public class TextLayoutPropertiesTest extends UiDocumentTestBase {
         settle();
         assertEquals(-1, ltr.offsetAt(195f, 5f));
         assertTrue("the words end at the right edge", rtl.offsetAt(195f, 5f) >= 0);
+    }
+
+    @Test
+    public void aJustifiedRightToLeftParagraphEndsOnTheRight() {
+        document.removeAll();
+        UIElement column = new UIElement().layout(l -> l.width(200).height(100));
+        UIText text = new UIText("abc");
+        text.layout(l -> l.direction(TaffyDirection.RTL));
+        StyleGroup.inlinePipeline(text.getStyle().getGeneralGroup(), g -> g.set(StylePropertyRegistry.TEXT_ALIGN, TextAlign.JUSTIFY));
+        column.append(text);
+        document.append(column);
+        settle();
+        assertTrue("its one line is its last, which starts at the right", text.offsetAt(195f, 5f) >= 0);
     }
 
     @Test
