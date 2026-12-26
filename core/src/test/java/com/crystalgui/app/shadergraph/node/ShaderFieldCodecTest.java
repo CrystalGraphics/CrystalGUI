@@ -87,7 +87,7 @@ public class ShaderFieldCodecTest extends UiDocumentTestBase {
         frame();
 
         ((ColorControl) widget).picker().onColorChanged.emit(0xFF00FF00);
-        assertEquals("vec4(0.000, 1.000, 0.000, 1.000)", stored.get());
+        assertEquals("vec4(0.0000, 1.0000, 0.0000, 1.000)", stored.get());
     }
 
     @Test
