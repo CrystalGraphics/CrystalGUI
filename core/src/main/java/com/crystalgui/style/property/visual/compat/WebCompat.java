@@ -272,6 +272,13 @@ public final class WebCompat {
     }
 
     /** A basic shape in the one form a blend writes, and anything else as it was. */
+    /** As CSS computes it: a number from 0 to 1. */
+    private static String threshold(String value) {
+        float number = value.endsWith("%") ? Float.parseFloat(value.substring(0, value.length() - 1)) / 100f
+                : Float.parseFloat(value);
+        return number <= 0f ? "0" : number >= 1f ? "1" : value;
+    }
+
     private static String canonical(String value) {
         ClipPath read = shapeOf(value);
         return read == null ? value : written(read);
@@ -439,7 +446,7 @@ public final class WebCompat {
     public static final StyleProperty<String> SHAPE_MARGIN = prop("shape-margin", "0px", false, v -> length(v, true))
             .setAllowTransition(true).setInterpolator(WebCompat::blendNumbers);
     public static final StyleProperty<String> SHAPE_IMAGE_THRESHOLD = prop("shape-image-threshold", "0", false,
-            v -> number(v) || v.endsWith("%") && number(v.substring(0, v.length() - 1)))
+            v -> number(v) || v.endsWith("%") && number(v.substring(0, v.length() - 1)), WebCompat::threshold)
             .setAllowTransition(true).setInterpolator(WebCompat::blendThreshold);
     public static final StyleProperty<String> OBJECT_VIEW_BOX = prop("object-view-box", "none", false,
             v -> v.equals("none") || basicShape(v, "inset", "rect", "xywh"), WebCompat::canonical)
