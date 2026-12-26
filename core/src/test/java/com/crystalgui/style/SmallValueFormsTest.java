@@ -13,6 +13,7 @@ import com.crystalgui.testsupport.UiDocumentTestBase;
 import com.crystalgui.ui.dom.UIElement;
 import dev.vfyjxf.taffy.style.AlignContent;
 import dev.vfyjxf.taffy.style.AlignItems;
+import dev.vfyjxf.taffy.style.FlexWrap;
 import dev.vfyjxf.taffy.style.TaffyDisplay;
 
 /** The other ways CSS writes small values, each reaching the computed style or the layout. */
@@ -40,9 +41,13 @@ public class SmallValueFormsTest extends UiDocumentTestBase {
 
     @Test
     public void alignmentWords() {
-        computes("align-items: self-end;", LayoutProperties.ALIGN_ITEMS, AlignItems.END);
-        computes("justify-self: self-start;", LayoutProperties.JUSTIFY_SELF, AlignItems.START);
-        computes("align-self: safe center;", LayoutProperties.ALIGN_SELF, AlignItems.CENTER);
+        computes("align-items: self-end;", LayoutProperties.ALIGN_ITEMS, AlignItems.SELF_END);
+        computes("justify-self: self-start;", LayoutProperties.JUSTIFY_SELF, AlignItems.SELF_START);
+        computes("align-self: safe center;", LayoutProperties.ALIGN_SELF, AlignItems.SAFE_CENTER);
+        computes("align-items: last baseline;", LayoutProperties.ALIGN_ITEMS, AlignItems.LAST_BASELINE);
+        computes("flex-wrap: balance wrap-reverse;", LayoutProperties.FLEX_WRAP, FlexWrap.WRAP_REVERSE_BALANCE);
+        computes("flex-flow: row wrap balance;", LayoutProperties.FLEX_WRAP, FlexWrap.BALANCE);
+        computes("flex-line-count: 0;", LayoutProperties.FLEX_LINE_COUNT, 1);
         computes("justify-content: right;", LayoutProperties.JUSTIFY_CONTENT, AlignContent.END);
         computes("justify-content: flow-end;", LayoutProperties.JUSTIFY_CONTENT, AlignContent.FLEX_END);
         computes("place-content: last baseline unsafe center;", LayoutProperties.ALIGN_CONTENT, AlignContent.END);

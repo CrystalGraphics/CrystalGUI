@@ -47,7 +47,8 @@ import java.util.function.UnaryOperator;
  *   <li><b>Bidi on inline elements</b>: {@code unicode-bidi} reorders an inline element's words; on a block it does
  *       nothing.</li>
  *   <li><b>Paint containment</b>: {@code contain: paint}, {@code strict} and {@code content} clip what the box hosts to
- *       its border box, as {@code overflow: clip} does; the rest of {@code contain} does nothing.</li>
+ *       its border box, as {@code overflow: clip} does. It and {@code contain: layout} stop a grid being a subgrid; the rest
+ *       of {@code contain} does nothing.</li>
  *   <li><b>A second route to what a theme sets</b>: {@code accent-color}. A checkbox, switch or slider takes its
  *       checked and fill colours from its own rules ({@code checkbox:checked::part(mark)}), which a theme already
  *       sets, so reading it would add a second way to the same colours.</li>
@@ -56,7 +57,7 @@ import java.util.function.UnaryOperator;
  *       {@code image-orientation}, {@code text-rendering}, {@code text-size-adjust}, {@code text-fit},
  *       {@code text-decoration-skip-spaces}, {@code white-space-collapse}, {@code margin-trim},
  *       {@code column-height}, {@code column-wrap},
- *       {@code flex-line-count}, {@code baseline-source}, {@code dynamic-range-limit}.</li>
+ *       {@code baseline-source}, {@code dynamic-range-limit}.</li>
  * </ul>
  */
 public final class WebCompat {
@@ -303,10 +304,6 @@ public final class WebCompat {
 
     // ── boxes and floats ──
 
-    public static final StyleProperty<String> FLOAT = keyword("float", "none", false,
-            "none", "left", "right", "inline-start", "inline-end", "top", "bottom", "start", "end");
-    public static final StyleProperty<String> CLEAR = keyword("clear", "none", false,
-            "none", "left", "right", "both", "inline-start", "inline-end");
     public static final StyleProperty<String> BOX_DECORATION_BREAK = keyword("box-decoration-break", "slice", false,
             "slice", "clone");
     public static final StyleProperty<String> ORPHANS = prop("orphans", "2", true, v -> integer(v, 1))
@@ -317,7 +314,6 @@ public final class WebCompat {
     public static final StyleProperty<String> COLUMN_HEIGHT = prop("column-height", "auto", false,
             v -> v.equals("auto") || length(v, false));
     public static final StyleProperty<String> COLUMN_WRAP = keyword("column-wrap", "auto", false, "auto", "nowrap", "wrap");
-    public static final StyleProperty<String> FLEX_LINE_COUNT = prop("flex-line-count", "1", false, v -> integer(v, 1));
     public static final StyleProperty<String> BASELINE_SOURCE = keyword("baseline-source", "auto", false,
             "auto", "first", "last");
     public static final StyleProperty<String> MARGIN_TRIM = prop("margin-trim", "none", false,
@@ -331,6 +327,15 @@ public final class WebCompat {
             v.equals("none") || v.equals("strict") || v.equals("content")
                     || some("size", "layout", "style", "paint", "inline-size").test(v)
                     && !(v.matches(".*(^| )size( |$).*") && v.contains("inline-size")));
+
+    /** Whether a {@code contain} value contains layout or paint, which lays the contents out on their own. */
+    public static boolean containsLayoutOrPaint(String contain) {
+        if (contain.equals("none")) return false;
+        for (String word : contain.trim().split("\\s+")) {
+            if (word.equals("layout")) return true;
+        }
+        return containsPaint(contain);
+    }
 
     /** Whether a {@code contain} value contains paint: {@code paint}, {@code strict} or {@code content}. */
     public static boolean containsPaint(String contain) {

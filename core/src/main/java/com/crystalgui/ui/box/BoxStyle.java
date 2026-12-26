@@ -1,5 +1,7 @@
 package com.crystalgui.ui.box;
 
+import com.crystalgui.style.property.visual.inline.InlineDisplay;
+import com.crystalgui.style.property.layout.FlowDisplay;
 import com.crystalgui.style.property.visual.scroll.PositionScheme;
 import com.crystalgui.style.ComputedStyle;
 import com.crystalgui.style.TaffyBridge;
@@ -12,6 +14,7 @@ import com.crystalgui.style.property.layout.grid.GridValue;
 import com.crystalgui.style.property.layout.grid.Grid;
 import com.crystalgui.style.property.layout.grid.GridTemplate;
 import com.crystalgui.style.property.visual.ContainerType;
+import com.crystalgui.style.property.visual.compat.WebCompat;
 import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.layout.LayoutProperties;
 import com.crystalgui.style.property.layout.LegacyBoxProperties;
@@ -111,6 +114,10 @@ public final class BoxStyle {
         // Taffy lays out in device pixels: every length at the box's effective zoom, as Blink resolves them
         float z = c.effectiveZoom();
         bridge.setDisplay(c.get(LayoutProperties.DISPLAY));
+        bridge.setFloat(c.get(LayoutProperties.FLOAT));
+        bridge.setClear(c.get(LayoutProperties.CLEAR));
+        bridge.setFlowRoot(c.get(LayoutProperties.FLOW_DISPLAY) == FlowDisplay.FLOW_ROOT
+                || c.get(StylePropertyRegistry.INLINE_DISPLAY) == InlineDisplay.INLINE_BLOCK);
         bridge.setOverflow(StylePropertyRegistry.toTaffyOverflow(c.get(StylePropertyRegistry.OVERFLOW_X)),
                 StylePropertyRegistry.toTaffyOverflow(c.get(StylePropertyRegistry.OVERFLOW_Y)));
         bridge.setDirection(c.get(LayoutProperties.DIRECTION));
@@ -124,16 +131,18 @@ public final class BoxStyle {
                 : c.get(LayoutProperties.FLEX_DIRECTION));
         bridge.setFlexShrink(c.get(LayoutProperties.FLEX_SHRINK));
         bridge.setFlexWrap(c.get(LayoutProperties.FLEX_WRAP));
+        bridge.setFlexLineCount(c.get(LayoutProperties.FLEX_LINE_COUNT));
         bridge.setFlexBasis(ZoomedLengths.of(c.get(LayoutProperties.FLEX_BASIS), z));
         bridge.setFlexGrow(c.get(LayoutProperties.FLEX_GROW));
 
         // Alignment
         bridge.setAlignItems(c.get(LayoutProperties.ALIGN_ITEMS));
         bridge.setAlignSelf(c.get(LayoutProperties.ALIGN_SELF));
-        // `normal` stretches a grid's auto rows, as CSS does; a flexbox's lines start at the top here (style/CLAUDE.md)
+        // `normal` stretches, as CSS does; a flexbox that says nothing starts its lines at the top (style/CLAUDE.md)
         AlignContent alignContent = c.get(LayoutProperties.ALIGN_CONTENT);
         bridge.setAlignContent(alignContent != AlignContent.AUTO ? alignContent
-                : bridge.style.display == TaffyDisplay.GRID ? null : AlignContent.FLEX_START);
+                : bridge.style.display == TaffyDisplay.GRID || c.isSet(LayoutProperties.ALIGN_CONTENT) ? null
+                : AlignContent.FLEX_START);
         bridge.setJustifyItems(c.get(LayoutProperties.JUSTIFY_ITEMS));
         bridge.setJustifySelf(c.get(LayoutProperties.JUSTIFY_SELF));
         // `normal` is Taffy's unset: flex-start in a flex line, and a grid's auto columns stretch
@@ -235,12 +244,14 @@ public final class BoxStyle {
         if (column != null) bridge.setGridColumn(column);
     }
 
-    /** A size container lays its contents out on their own, so {@code subgrid} on one is {@code none}. */
+    /** Size containers and layout or paint containment lay contents out on their own: {@code subgrid} there is {@code none}. */
     private static GridTemplate template(ComputedStyle c, StyleProperty<GridTemplate> property, float zoom) {
         GridTemplate template = c.get(property);
         if (template.subgrid() == null) return ZoomedLengths.of(template, zoom);
         ContainerType container = c.get(StylePropertyRegistry.CONTAINER_TYPE);
-        return container == ContainerType.SIZE || container == ContainerType.INLINE_SIZE ? GridTemplate.EMPTY : template;
+        boolean alone = container == ContainerType.SIZE || container == ContainerType.INLINE_SIZE
+                || WebCompat.containsLayoutOrPaint(c.get(WebCompat.CONTAIN));
+        return alone ? GridTemplate.EMPTY : template;
     }
 
     /** {@code pair} with whichever ends their own longhands say; null where nothing is set. */
