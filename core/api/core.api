@@ -22249,6 +22249,7 @@ com/crystalgui/widget/display/EmptyState
   field public,static,final CHORD_PART Ljava/lang/String;
   field public,static,final HEADING_PART Ljava/lang/String;
   field public,static,final LINES_PART Ljava/lang/String;
+  field public,static,final LINE_LABEL_PART Ljava/lang/String;
   field public,static,final LINE_PART Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   field public,static,final NOTE Lcom/crystalgui/ui/dom/Attribute;
@@ -22264,6 +22265,7 @@ com/crystalgui/widget/display/EmptyState
   method public setLine (ILjava/lang/String;Ljava/lang/String;)Lcom/crystalgui/widget/display/EmptyState;
   method public setLines ([Ljava/lang/String;)Lcom/crystalgui/widget/display/EmptyState;
   method public setVacant (Z)Lcom/crystalgui/widget/display/EmptyState;
+  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
   method public,static of (Lcom/crystalgui/ui/dom/UIElement;Ljava/lang/String;[Ljava/lang/String;)Lcom/crystalgui/widget/display/EmptyState;
 com/crystalgui/widget/display/FrameScrollbar
   access public
@@ -22463,6 +22465,7 @@ com/crystalgui/widget/display/SymbolIcon
   method public <init> ()V
   method public show (Lcom/crystalgui/text/lang/SymbolKind;Ljava/util/Set;)Lcom/crystalgui/widget/display/SymbolIcon;
   method public showNothing ()Lcom/crystalgui/widget/display/SymbolIcon;
+  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
   method public,static classFor (Lcom/crystalgui/fs/project/SourceRoots$Role;)Ljava/lang/String;
   method public,static describe (Lcom/crystalgui/fs/project/SourceRoots$Role;)Ljava/lang/String;
   method public,static describe (Lcom/crystalgui/text/lang/SymbolKind;Ljava/util/Set;)Ljava/lang/String;
@@ -22541,6 +22544,7 @@ com/crystalgui/widget/display/UIImage
   method public source ()Lcom/crystalgui/render/image/CgUiImage;
   method public source (Lcom/crystalgui/render/image/CgUiImage;)Lcom/crystalgui/widget/display/UIImage;
   method public src ()Lcom/crystalgui/core/property/Property;
+  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
 com/crystalgui/widget/dnd/CanvasOverlayMove
   access public,final
   extends java/lang/Object
@@ -25032,6 +25036,7 @@ com/crystalgui/widget/text/UIText
   method public textBetween (II)Ljava/lang/String;
   method public textLength ()I
   method public toString ()Ljava/lang/String;
+  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
   method public widestLine (F)F
 com/crystalgui/widget/texteditor/EditorCommands
   access public,final
