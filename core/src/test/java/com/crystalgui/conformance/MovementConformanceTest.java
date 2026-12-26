@@ -1,5 +1,8 @@
 package com.crystalgui.conformance;
 
+import com.crystalgui.style.property.visual.ClipPath;
+import com.crystalgui.style.property.visual.border.LengthPercent;
+import com.crystalgui.style.property.visual.motion.OffsetPath;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -259,6 +262,13 @@ public class MovementConformanceTest {
     private static <T> String differs(UIElement moved, UIElement wanted, StyleProperty<T> property) {
         T is = moved.computedStyle().get(property), should = wanted.computedStyle().get(property);
         if (Objects.equals(is, should)) return null;
+        // `rect()`, `xywh()` and `inset()` are three ways to say one rectangle
+        ClipPath cut = is instanceof OffsetPath path ? path.shape() : is instanceof ClipPath clip ? clip : null;
+        ClipPath wantedCut = should instanceof OffsetPath path ? path.shape() : should instanceof ClipPath clip ? clip : null;
+        if (cut != null && wantedCut != null && cut.top() != null && wantedCut.top() != null) {
+            String wrong = differs(edges(cut, 100f), edges(wantedCut, 100f));
+            return wrong != null ? wrong : differs(edges(cut, 1000f), edges(wantedCut, 1000f));
+        }
         String written = rounded(property.write(is)), wantedWritten = rounded(property.write(should));
         // calc-size() carries a size keyword beside its calc, which working the calc out would drop
         if (written.startsWith("calc-size(") || wantedWritten.startsWith("calc-size(")) return differs(written, wantedWritten);
@@ -316,6 +326,24 @@ public class MovementConformanceTest {
             return null;
         }
         return rounded(String.format(Locale.ROOT, "%.3f", px)) + "px";
+    }
+
+    /** How far in from each side of a {@code basis} square, the corners, and the box. */
+    private static String edges(ClipPath clip, float basis) {
+        float top = clip.top().resolve(basis), right = clip.right().resolve(basis);
+        float bottom = clip.bottom().resolve(basis), left = clip.left().resolve(basis);
+        if (clip.reading() == ClipPath.Reading.RECT) {
+            right = basis - right;
+            bottom = basis - bottom;
+        } else if (clip.reading() == ClipPath.Reading.XYWH) {
+            // Held as y, width, height, x
+            right = basis - left - right;
+            bottom = basis - top - bottom;
+        }
+        StringBuilder out = new StringBuilder("inset");
+        for (float each : new float[] {top, right, bottom, left}) out.append(' ').append(String.format(Locale.ROOT, "%.2f", each));
+        for (LengthPercent radius : clip.round().radii()) out.append(' ').append(String.format(Locale.ROOT, "%.2f", radius.resolve(basis)));
+        return out.append(' ').append(clip.box()).toString();
     }
 
     private static String matrix(Transform transform, float width, float height) {

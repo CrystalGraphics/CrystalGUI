@@ -3,6 +3,9 @@ package com.crystalgui.style.animation;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import com.crystalgui.style.StyleOrigin;
+import com.crystalgui.style.property.visual.ClipPath;
+import com.crystalgui.style.property.visual.ClipPathProperty;
+import com.crystalgui.style.property.visual.motion.OffsetPath;
 import com.crystalgui.style.property.layout.grid.GridTemplate;
 import com.crystalgui.style.property.StyleSlot;
 import com.crystalgui.style.property.CssWideValue;
@@ -969,8 +972,9 @@ public final class AnimationEngine {
             cancelTransition(element, property);
             return false;
         }
-        // A keyword and a length do not blend: that is the discrete case, unless `interpolate-size` joins them
-        if (!spec.allowDiscrete() && keywordAgainstNumber(from, to) && intrinsicEnds(element, property, from, to) == null) {
+        // A pair that does not blend is the discrete case too, unless a material draws it or `interpolate-size` joins them
+        if (!spec.allowDiscrete() && spec.material() == null && (keywordAgainstNumber(from, to) || !blends(property, from, to))
+                && intrinsicEnds(element, property, from, to) == null) {
             cancelTransition(element, property);
             return false;
         }
@@ -2446,5 +2450,20 @@ public final class AnimationEngine {
             if (inherited != null) return inherited;
         }
         return property.initialValue;
+    }
+
+    /**
+     * Whether there is anything between {@code from} and {@code to}: one that only ever answers with an end does not
+     * blend. Asked past the ends too, since two whole numbers next to each other round to an end between them.
+     */
+    private static <T> boolean blends(StyleProperty<T> property, T from, T to) {
+        if (property instanceof VariableProperty) return true;
+        // Two track lists that pair up are blended even where no one track of them is
+        if (from instanceof GridTemplate a && to instanceof GridTemplate b) return GridTemplate.pairsUp(a, b);
+        if (from instanceof ClipPath a && to instanceof ClipPath b) return ClipPathProperty.pairsUp(a, b);
+        if (from instanceof OffsetPath a && to instanceof OffsetPath b) return OffsetPath.pairsUp(a, b);
+        IValueInterpolator<T> lerp = property.getInterpolator();
+        return !(from.equals(lerp.interpolate(from, to, 0.25f)) && to.equals(lerp.interpolate(from, to, 0.75f))
+                && from.equals(lerp.interpolate(from, to, -1f)) && to.equals(lerp.interpolate(from, to, 2f)));
     }
 }

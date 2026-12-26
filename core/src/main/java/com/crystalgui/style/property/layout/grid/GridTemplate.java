@@ -93,6 +93,19 @@ public record GridTemplate(List<GridTemplateComponent> components, List<List<Str
         return GridTemplateComponent.repeat(repeat.named((t < 0.5f ? x : y).getLineNames()));
     }
 
+    /** Whether the two lists pair up, so that a transition between them runs: track for track, {@code repeat()}s of a shape. */
+    public static boolean pairsUp(GridTemplate from, GridTemplate to) {
+        if (from.subgrid != null || to.subgrid != null || from.components.size() != to.components.size()) return false;
+        for (int i = 0; i < from.components.size(); i++) {
+            GridTemplateComponent a = from.components.get(i), b = to.components.get(i);
+            if (a.isSingle() && b.isSingle()) continue;
+            if (!a.isRepeat() || !b.isRepeat()) return false;
+            GridRepetition x = a.getRepeat(), y = b.getRepeat();
+            if (x.getType() != y.getType() || x.getCount() != y.getCount() || x.getTrackCount() != y.getTrackCount()) return false;
+        }
+        return true;
+    }
+
     /**
      * Whether the line names agree and every track of one has something between it and its pair. Added or accumulated, two lists where one does
      * not swap whole, rather than track by track.
