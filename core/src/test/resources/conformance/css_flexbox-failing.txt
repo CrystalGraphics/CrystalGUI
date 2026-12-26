@@ -72,8 +72,6 @@ css/css-flexbox/alignment/flex-align-baseline-006.html
   every element is where Chrome puts it
 css/css-flexbox/alignment/flex-align-baseline-007.html
   every element is where Chrome puts it
-css/css-flexbox/alignment/flex-align-baseline-flex-001.html
-  every element is where Chrome puts it
 css/css-flexbox/alignment/flex-align-baseline-flex-002.html
   every element is where Chrome puts it
 css/css-flexbox/alignment/flex-align-baseline-flex-003.html
