@@ -1,4 +1,4 @@
-"""Saves a clip, as an animated AVIF or WebP by its file's ending. `ENDING` is what new clips are. An AVIF is about a sixth of
+"""Saves a clip or a still, as an AVIF or a WebP by its file's ending. `ENDING` is what new pictures are. An AVIF is about a sixth of
 a WebP's size, because each of its frames is made from the last. How a clip is encoded is not part of how it looks, so this file is not in
 a picture's lock: changing it never marks a picture out of date.
 
@@ -15,7 +15,9 @@ from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 from PIL import Image, ImageSequence
 
-# What a new clip is. The docs in this repository are WebP until they move to CrystalGUI-Docs, which makes this ".avif"
+import compose
+
+# What a new picture is. The docs in this repository are WebP until they move to CrystalGUI-Docs, which makes this ".avif"
 ENDING = ".webp"
 
 AVIF_QUALITY = 60
@@ -23,6 +25,8 @@ AVIF_QUALITY = 60
 # STUDIO_DRAFT=1 is for looking at a picture that will be taken again
 SPEED, DRAFT_SPEED = 5, 8
 AVIF_THREADS = 4
+# A still keeps all of its colour detail, which text and thin lines need, and nobody can tell it from the game at this quality
+STILL_QUALITY = 80
 
 QUALITY = 95
 # libwebp's slowest method (6) takes ten times as long as 4 for a file 2% smaller
@@ -179,9 +183,22 @@ def save_avif(frames, lasts, path, quality=AVIF_QUALITY):
     part.replace(path)
 
 
+def save_still(picture, path):
+    """A still at `path`, as its ending says: a WebP has exactly the game's pixels."""
+    if path.suffix != ".avif":
+        compose.save(picture, path)
+        return
+    path.parent.mkdir(parents=True, exist_ok=True)
+    part = path.with_suffix(".part")
+    picture.convert("RGB").save(part, "AVIF", quality=STILL_QUALITY, speed=DRAFT_SPEED if os.environ.get("STUDIO_DRAFT") else 4,
+                                subsampling="4:4:4", max_threads=AVIF_THREADS)
+    part.replace(path)
+
+
 def ending(picture):
-    """The ending of a clip's file: WebP for one that's lossless, or that says why it's `webp`, such as its AVIF being larger."""
-    return ".webp" if picture.get("lossless") or picture.get("webp") else ENDING
+    """The ending of a picture's file: WebP for one that's `lossless`, that shows single pixels with `zoom`, or that says why
+    it's `webp`, such as its AVIF being larger."""
+    return ".webp" if picture.get("lossless") or picture.get("webp") or picture.get("zoom", 1) > 1 else ENDING
 
 
 def save(frames, fps, path, quality=None, lossless=False):

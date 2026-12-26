@@ -7,6 +7,7 @@ import numpy as np
 from PIL import Image, ImageSequence
 
 import clips
+import compose
 
 
 def frames(count=6, size=(64, 48)):
@@ -122,10 +123,26 @@ class AvifTest(unittest.TestCase):
             back.seek(back.n_frames - 1)
             self.assertLess(np.abs(np.asarray(back.convert("RGB")).astype(int) - np.asarray(made[-1]).astype(int)).max(), 5)
 
+    def test_a_still_is_close_and_a_retake_of_it_is_the_same(self):
+        rng = np.random.default_rng(1)
+        was = np.asarray(frames(1, (320, 200))[0]).astype(int)
+        noisy, changed = was.copy(), was.copy()
+        few = rng.random(was.shape[:2]) < .05
+        noisy[few] = np.clip(noisy[few] + 1, 0, 255)
+        changed[100:102, 40:120] += 14
+        files = []
+        for name, pixels in (("was", was), ("noisy", noisy), ("changed", changed)):
+            files.append(self.path.with_name(name + ".avif"))
+            clips.save_still(Image.fromarray(np.clip(pixels, 0, 255).astype(np.uint8)), files[-1])
+        self.assertLess(np.abs(np.asarray(compose.load(files[0])).astype(int) - was).mean(), 1)
+        self.assertTrue(compose.looks_the_same(files[1], files[0]))
+        self.assertFalse(compose.looks_the_same(files[2], files[0]))
+
     def test_a_lossless_clip_stays_webp(self):
         was, clips.ENDING = clips.ENDING, ".avif"
         try:
-            self.assertEqual([clips.ending(p) for p in ({}, {"lossless": True}, {"webp": "its AVIF is larger"})], [".avif", ".webp", ".webp"])
+            self.assertEqual([clips.ending(p) for p in ({}, {"lossless": True}, {"webp": "its AVIF is larger"}, {"zoom": 6})],
+                             [".avif", ".webp", ".webp", ".webp"])
         finally:
             clips.ENDING = was
         with self.assertRaises(ValueError):

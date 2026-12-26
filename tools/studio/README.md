@@ -259,7 +259,7 @@ On the page, give each picture alt text, and say once how to remake them all:
 | `lossy = 85` | saves a clip at that WebP quality, from 0 to 100, instead of the default 95 |
 | `quality = 75` | saves an AVIF clip at that quality, from 0 to 100, instead of the default 60 |
 | `lossless = true` | saves a clip as a WebP with every pixel exactly the game's, for one where that matters. Lossless clips are three times the size or more |
-| `webp = "its AVIF is larger"` | keeps a clip as a WebP, and says why |
+| `webp = "it shows single pixels"` | keeps a picture as a WebP, and says why. One with `zoom` is a WebP anyway |
 | `cursor = false` | leaves out the mouse cursor. It's normally drawn wherever the pointer is, as the arrow or hand that CrystalGUI shows there |
 | `zoom = 3` | shows each pixel as a square 3 pixels wide and tall, for a detail that's too small to see |
 | `moving = true` | the shot never stops moving, so it's taken without checking that it has |
@@ -357,7 +357,7 @@ outline = [
 A picture that uses `of` can have its own `crop` and `around`, to zoom in on what it labels.
 
 **A clip** moves the game's clock exactly one frame at a time, so it's the same every time, and every panel of a
-comparison shows the same moment. `ENDING` in `clips.py` says whether clips are saved as AVIF or WebP. It's WebP here until the
+comparison shows the same moment. `ENDING` in `clips.py` says whether clips and stills are saved as AVIF or WebP. It's WebP here until the
 docs move to CrystalGUI-Docs, where it's AVIF. An AVIF is about a sixth of the size, and takes about twice as long to save;
 `STUDIO_DRAFT=1` saves it much faster and a little worse, for a picture you'll take again. A WebP is saved at quality 95, which looks the same in a
 browser as lossless and is about a third of the size; `lossy = <quality>` changes that and `lossless = true` keeps every
@@ -532,7 +532,7 @@ A shot that fails any of these doesn't replace its old picture, and `take` says 
 - **The scenery around the window** is exactly the same as in the page's other pictures of that size.
 - **No two pictures on the page are exactly the same**, and neither are two panels next to each other in a comparison.
 - **A stage shows its own elements**, not the ones from an earlier shot.
-- **The saved file** has exactly the game's pixels. (A clip is saved lossy unless it says `lossless = true`;
+- **The saved file** has exactly the game's pixels, if it's a WebP. (An AVIF is lossy, and so is a clip unless it says `lossless = true`;
   the check doesn't read a clip's frames back.)
 
 `check` uses each page's `pictures.lock.json`, which says what each picture was made from. It finds pictures that
