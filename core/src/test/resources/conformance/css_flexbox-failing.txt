@@ -28,18 +28,6 @@ css/css-flexbox/abspos/flex-abspos-staticpos-align-self-vertWM-003.html
   every element is where Chrome puts it
 css/css-flexbox/abspos/flex-abspos-staticpos-align-self-vertWM-004.html
   every element is where Chrome puts it
-css/css-flexbox/abspos/flex-abspos-staticpos-justify-content-005.html
-  every element is where Chrome puts it
-css/css-flexbox/abspos/flex-abspos-staticpos-justify-content-006.html
-  every element is where Chrome puts it
-css/css-flexbox/abspos/flex-abspos-staticpos-justify-content-007.html
-  every element is where Chrome puts it
-css/css-flexbox/abspos/flex-abspos-staticpos-justify-content-008.html
-  every element is where Chrome puts it
-css/css-flexbox/abspos/flex-abspos-staticpos-justify-content-rtl-001.html
-  every element is where Chrome puts it
-css/css-flexbox/abspos/flex-abspos-staticpos-justify-content-rtl-002.html
-  every element is where Chrome puts it
 css/css-flexbox/abspos/flex-abspos-staticpos-justify-content-vertWM-001.html
   every element is where Chrome puts it
 css/css-flexbox/abspos/flex-abspos-staticpos-justify-content-vertWM-002.html
@@ -346,18 +334,6 @@ css/css-flexbox/flexbox-flex-wrap-flexing-003.html
   every element is where Chrome puts it
 css/css-flexbox/flexbox-gap-position-absolute.html
   every element is where Chrome puts it
-css/css-flexbox/flexbox-justify-content-vert-001a.xhtml
-  every element is where Chrome puts it
-css/css-flexbox/flexbox-justify-content-vert-001b.xhtml
-  every element is where Chrome puts it
-css/css-flexbox/flexbox-justify-content-vert-002.xhtml
-  every element is where Chrome puts it
-css/css-flexbox/flexbox-justify-content-vert-003.xhtml
-  every element is where Chrome puts it
-css/css-flexbox/flexbox-justify-content-vert-004.xhtml
-  every element is where Chrome puts it
-css/css-flexbox/flexbox-justify-content-vert-006.xhtml
-  every element is where Chrome puts it
 css/css-flexbox/flexbox-justify-content-wmvert-001.xhtml
   every element is where Chrome puts it
 css/css-flexbox/flexbox-justify-content-wmvert-002.html
@@ -453,12 +429,6 @@ css/css-flexbox/flexbox_generated-flex.html
 css/css-flexbox/flexbox_generated-nested-flex.html
   every element is where Chrome puts it
 css/css-flexbox/flexbox_generated.html
-  every element is where Chrome puts it
-css/css-flexbox/flexbox_justifycontent-right-002.html
-  every element is where Chrome puts it
-css/css-flexbox/flexbox_justifycontent-rtl-001.html
-  every element is where Chrome puts it
-css/css-flexbox/flexbox_justifycontent-rtl-002.html
   every element is where Chrome puts it
 css/css-flexbox/flexbox_rowspan-overflow-automatic.html
   every element is where Chrome puts it
