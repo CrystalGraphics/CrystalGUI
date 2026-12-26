@@ -24008,6 +24008,7 @@ com/crystalgui/widget/scene/SceneView
   method public view ()Lcom/crystalgraphics/render/view/CgView;
   method public view (Lcom/crystalgui/widget/scene/SceneCamera$View;)Lcom/crystalgui/widget/scene/SceneView;
   method public view (Ljava/lang/String;)Lcom/crystalgui/widget/scene/SceneView;
+  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
   method public,static showsBlocks ()Z
 com/crystalgui/widget/scene/SceneView$Layers
   access public,final,record
