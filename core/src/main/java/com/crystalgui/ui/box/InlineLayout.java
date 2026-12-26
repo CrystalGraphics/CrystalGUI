@@ -567,7 +567,7 @@ final class InlineLayout {
             float start = i == 0 ? before : 0f, end = i == spans.size() - 1 ? after : 0f;
             out.add(start == 0f && end == 0f ? span : new CgStyleSpan(span.start(), span.end(), span.weight(), span.italic(),
                     span.oblique(), span.decorations(), span.argbColor(), span.fontFeatures(), span.baselineShift(),
-                    span.decorationArgb(), span.family(), span.box(), start, end));
+                    span.decorationArgb(), span.family(), span.box(), start, end, span.palette()));
         }
     }
 
