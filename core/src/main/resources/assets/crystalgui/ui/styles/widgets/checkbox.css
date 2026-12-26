@@ -8,12 +8,29 @@
  */
 
 checkbox {
+    display: flex;
+    position: relative;
+    box-sizing: border-box;
+    min-width: 0;
+    min-height: 0;
+    flex-shrink: 0;
     align-self: flex-start;
     align-items: center;
     gap: 4px;
     padding: 2px;
     text-shadow: none;
     cursor: pointer;
+
+    &::part(mark),
+    &::part(label) {
+        display: flex;
+        flex-direction: column;
+        position: relative;
+        box-sizing: border-box;
+        min-width: 0;
+        min-height: 0;
+        flex-shrink: 0;
+    }
 
     &::part(mark) {
         width: 24px;

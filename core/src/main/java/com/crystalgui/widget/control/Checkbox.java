@@ -2,6 +2,7 @@ package com.crystalgui.widget.control;
 
 import com.crystalgraphics.audio.CgSounds;
 import com.crystalgraphics.platform.input.CgMouseCodes;
+import com.crystalgui.style.CssDefaults;
 import com.crystalgui.core.signal.Signal;
 import com.crystalgui.style.StyleGroup;
 import com.crystalgui.ui.contract.Event;
@@ -93,6 +94,11 @@ public class Checkbox extends UIElement {
     private boolean checked;
     @Nullable
     private CheckboxGroup group;
+
+    @Override
+    public CssDefaults widgetDefaults() {
+        return CssDefaults.WEB;
+    }
 
     /** The no-argument constructor the registry's factory needs. See {@link Button#Button()}. */
     public Checkbox() {
