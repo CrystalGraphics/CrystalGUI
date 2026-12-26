@@ -6732,12 +6732,6 @@ css/css-borders/parsing/border-image-invalid.html
   refuses border-image: 1 / none / 1px
 css/css-borders/parsing/border-image-source-invalid.html
   refuses border-image-source: none, url("http://www.example.com/")
-css/css-box/parsing/margin-trim.html
-  refuses margin-trim: inline
-  refuses margin-trim: inline-start
-  refuses margin-trim: inline-end
-  refuses margin-trim: inline-start inline-end
-  refuses margin-trim: block-start inline-start
 css/css-break/inheritance.html
   break-before isn't inherited
 css/css-break/parsing/break-after-valid.html
@@ -6808,7 +6802,6 @@ css/css-color/parsing/alpha-color-parsing-valid.html
   takes color: oklab(from alpha(from currentcolor / 0.5) l a b / alpha)
   takes color: oklch(from alpha(from currentcolor / 0.5) l c h / alpha)
   takes color: color(from alpha(from currentcolor / 0.5) display-p3 r g b / alpha)
-css/css-color/parsing/color-invalid-relative-color.html
 css/css-color/parsing/color-valid-color-function.html
   takes color: color(srgb 0 calc(infinity) 0)
   takes color: color(srgb 0 calc(-infinity) 0)
@@ -7260,16 +7253,11 @@ css/css-display/parsing/display-valid.html
   takes display: list-item flow-root inline
 css/css-display/reading-flow/reading-order-valid.html
   takes reading-order: calc(34.1)
-css/css-easing/linear-timing-functions-syntax-percentage-first.html
-  refuses animation-timing-function: linear(0% 0 50%, 1)
 css/css-easing/linear-timing-functions-syntax.html
   takes animation-timing-function: linear(0, 0.5 25% 75%, 1 100% 100%)
   takes animation-timing-function: linear(0, 1.3, 1, 0.92, 1, 0.99, 1, 0.998, 1 100% 100%)
   takes animation-timing-function: linear(0, 1.3, 1, 0.92, 1, 0.99, 1, 1.004, 0.998, 1 100% 100%)
   takes animation-timing-function: linear(calc(0/0), 1)
-  refuses animation-timing-function: linear(0% 1 50%)
-  refuses animation-timing-function: linear(0 0% 100%)
-  refuses animation-timing-function: linear(0% 100% 0)
 css/css-easing/timing-functions-syntax-valid.html
   takes animation-timing-function: steps(calc(-10), start)
   takes animation-timing-function: steps(calc(5 / 2), start)
@@ -8162,10 +8150,6 @@ css/css-inline/initial-letter/initial-letter-valid.html
   takes initial-letter: 1.23 calc(45.6)
   takes initial-letter: drop 1.23
   takes initial-letter: raise 1.23
-css/css-inline/parsing/alignment-baseline-invalid.html
-  refuses alignment-baseline: top
-  refuses alignment-baseline: center
-  refuses alignment-baseline: bottom
 css/css-inline/parsing/alignment-baseline-valid.html
   takes alignment-baseline: hanging
 css/css-inline/parsing/baseline-shift-valid.html
@@ -8316,8 +8300,6 @@ css/css-text-decor/text-shadow/parsing/text-shadow-invalid.html
   refuses text-shadow: 10px 20px 30px 40px
 css/css-text-decor/text-shadow/parsing/text-shadow-valid.html
   takes text-shadow: calc(1em + 2px) calc(3em + 4px) calc(5em + 6px)
-css/css-text-decor/text-underline-offset-invalid.html
-  refuses text-underline-offset: from-font
 css/css-text/inheritance.html
   overflow-wrap is inherited
   text-align is inherited
@@ -8326,9 +8308,6 @@ css/css-text/inheritance.html
 css/css-text/parsing/letter-spacing-valid.html
   takes letter-spacing: calc(2ch - 30%)
   takes letter-spacing: calc(40% + 50px)
-css/css-text/parsing/text-spacing-invalid.html
-  refuses text-spacing: auto space-first
-  refuses text-spacing: space-first auto
 css/css-text/parsing/text-transform-valid.html
   takes text-transform: math-auto
 css/css-text/parsing/text-wrap-mode-valid.html

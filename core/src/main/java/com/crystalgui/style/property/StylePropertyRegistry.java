@@ -1327,12 +1327,12 @@ public class StylePropertyRegistry {
                     .setAllowTransition(true).setInterpolator((from, to, t) -> from + (to - from) * t)
                     .setWriter(px -> px == 0f ? "normal" : plainNumber(px) + "px");
     public static final StyleProperty<Float> TEXT_DECORATION_THICKNESS =
-            decorationLength("text-decoration-thickness");
+            decorationLength("text-decoration-thickness", true);
     public static final StyleProperty<Float> TEXT_UNDERLINE_OFFSET =
-            decorationLength("text-underline-offset").setInheritable(true);
+            decorationLength("text-underline-offset", false).setInheritable(true);
 
-    private static StyleProperty<Float> decorationLength(String name) {
-        return create(name, Float.class, Float.NaN, DecorationLengthValue::new)
+    private static StyleProperty<Float> decorationLength(String name, boolean fromFont) {
+        return create(name, Float.class, Float.NaN, raw -> new DecorationLengthValue(raw, fromFont))
                 .setWriter(px -> Float.isNaN(px) ? "auto" : plainNumber(px) + "px");
     }
 

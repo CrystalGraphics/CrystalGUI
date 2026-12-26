@@ -47,7 +47,7 @@ public final class TextDecorationShorthand implements Shorthand {
                     style = word;
                 }
                 default -> {
-                    if (new DecorationLengthValue(word).compute() != null) {
+                    if (new DecorationLengthValue(word, true).compute() != null) {
                         if (thickness != null) return false;
                         thickness = word;
                         continue;

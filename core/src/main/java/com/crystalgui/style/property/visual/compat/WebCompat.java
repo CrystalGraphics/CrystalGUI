@@ -211,8 +211,7 @@ public final class WebCompat {
     public static final StyleProperty<String> BASELINE_SOURCE = keyword("baseline-source", "auto", false,
             "auto", "first", "last");
     public static final StyleProperty<String> MARGIN_TRIM = prop("margin-trim", "none", false,
-            v -> v.equals("none") || v.equals("block") || v.equals("inline")
-                    || some("block-start", "block-end", "inline-start", "inline-end").test(v));
+            v -> v.equals("none") || v.equals("block") || some("block-start", "block-end").test(v));
     public static final StyleProperty<String> FRAME_SIZING = keyword("frame-sizing", "auto", false,
             "auto", "content-width", "content-height", "content-block-size", "content-inline-size");
 

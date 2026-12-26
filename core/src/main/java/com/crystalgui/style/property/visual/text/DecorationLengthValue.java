@@ -13,15 +13,19 @@ import org.jetbrains.annotations.Nullable;
  */
 public final class DecorationLengthValue extends StyleValue<Float> implements FontRelative<Float> {
 
-    public DecorationLengthValue(String raw) {
+    private final boolean fromFont;
+
+    /** @param fromFont whether {@code from-font} is a value, as it is for the thickness alone */
+    public DecorationLengthValue(String raw, boolean fromFont) {
         super(raw);
+        this.fromFont = fromFont;
     }
 
     @Override
     @Nullable
     protected Float doCompute(String raw) {
         String text = raw.trim();
-        if (text.equalsIgnoreCase("auto") || text.equalsIgnoreCase("from-font")) return Float.NaN;
+        if (text.equalsIgnoreCase("auto") || fromFont && text.equalsIgnoreCase("from-font")) return Float.NaN;
         return pixels(text, REFERENCE_FONT_SIZE);
     }
 

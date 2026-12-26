@@ -89,9 +89,12 @@ public record CssTimingFunction(String css, CgEasing curve) implements CgEasing 
     @Nullable
     private static CgEasing linear(String body) {
         List<double[]> stops = new ArrayList<>();
-        for (String stop : CssParsingUtil.splitTopLevelCommas(body)) {
+        List<String> listed = CssParsingUtil.splitTopLevelCommas(body);
+        if (listed.size() < 2) return null;
+        for (String stop : listed) {
             Double value = null;
             List<Double> at = new ArrayList<>(2);
+            boolean afterPosition = false;
             for (String word : stop.trim().split("\\s+")) {
                 boolean percent = word.endsWith("%");
                 double number;
@@ -100,6 +103,9 @@ public record CssTimingFunction(String css, CgEasing curve) implements CgEasing 
                 } catch (NumberFormatException malformed) {
                     return null;
                 }
+                // An output goes before its positions or after them, never between
+                if (percent && afterPosition) return null;
+                if (!percent) afterPosition = !at.isEmpty();
                 if (percent) at.add(number / 100.0);
                 else if (value == null) value = number;
                 else return null;
