@@ -9,6 +9,7 @@ import com.crystalgui.style.property.visual.text.OverflowWrap;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.Name;
+import com.crystalgui.widget.control.Button;
 import com.crystalgui.widget.scroll.ScrollerView;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
@@ -133,19 +134,19 @@ public class CssDefaultsTest {
     }
 
     @Test
-    public void aWidgetTakesItsSetOnlyWhereTheBuiltInStylesAre() {
+    public void aWidgetsPartsTakeItsSetOnlyWhereTheBuiltInStylesAre() {
         ScrollerView widget = new ScrollerView();
         document.append(widget);
         styled("");
-        assertFalse("nothing here writes its values", widget.getStyle().webDefaults());
+        assertFalse("nothing here writes their values", widget.verticalScroller().getStyle().webDefaults());
 
         builtIns();
         document.update(100, 100);
-        assertTrue(widget.getStyle().webDefaults());
+        assertTrue(widget.verticalScroller().getStyle().webDefaults());
 
         document.styles().removeStylesheet(StyleSheet.DEFAULT);
         document.update(100, 100);
-        assertFalse(widget.getStyle().webDefaults());
+        assertFalse(widget.verticalScroller().getStyle().webDefaults());
     }
 
     @Test
@@ -159,13 +160,13 @@ public class CssDefaultsTest {
         document.append(same);
         document.append(renamed);
         styled("");
-        assertTrue(same.getStyle().webDefaults());
-        assertFalse(renamed.getStyle().webDefaults());
-        assertFalse("only its host's ::part() reaches it", nested.getStyle().webDefaults());
+        assertTrue(same.verticalScroller().getStyle().webDefaults());
+        assertFalse(renamed.verticalScroller().getStyle().webDefaults());
+        assertFalse("only its host's ::part() reaches it", nested.verticalScroller().getStyle().webDefaults());
     }
 
     @Test
-    public void aWidgetsSetIsForItsPartsAndNotForWhatAnAppPutsInIt() {
+    public void aWidgetsSetIsForItsPartsAndNotForTheWidgetOrWhatAnAppPutsInIt() {
         builtIns();
         UIElement widget = new UIElement() {
             @Override
@@ -180,10 +181,23 @@ public class CssDefaultsTest {
         part.append(slot);
         UIElement content = add(widget);
         styled("");
-        assertEquals(1f, shrink(widget), 0f);
+        assertEquals("the widget is what an app put there", 0f, shrink(widget), 0f);
         assertEquals(1f, shrink(part), 0f);
         assertEquals(1f, shrink(slot), 0f);
         assertEquals(0f, shrink(content), 0f);
+    }
+
+    @Test
+    public void aButtonShrinksInAWebAppsRowAndNotInTodays() {
+        builtIns();
+        Button today = new Button(""), web = new Button("");
+        UIElement first = add(document, "row"), second = add(document, "row");
+        second.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
+        first.append(today);
+        second.append(web);
+        styled(".row { display: flex; flex-direction: row; width: 100px; } button { width: 200px; }");
+        assertEquals(200f, today.box().width(), 0f);
+        assertEquals(100f, web.box().width(), 0f);
     }
 
     @Test

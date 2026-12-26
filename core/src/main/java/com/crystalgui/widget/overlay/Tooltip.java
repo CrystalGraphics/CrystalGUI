@@ -261,6 +261,11 @@ public class Tooltip extends UIElement {
     /** Whether the cascade has been run for this node since it joined. @see #resolveStyleOnce */
     private boolean styleResolved;
 
+    @Override
+    public Name webDefaultsFor() {
+        return NAME;
+    }
+
     public Tooltip() {
         this("");
     }

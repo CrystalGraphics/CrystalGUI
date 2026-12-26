@@ -239,8 +239,8 @@ assigned explicitly so it stays self-documented rather than at the mercy of a fu
 **A subtree can take a browser's values instead** (`CssDefaults`, set with `Attribute.CSS_DEFAULTS`): the table's right
 column, plus `display: block` (text too), `position: static`, `overflow-wrap: normal` and `text-align: start`. **Read a starting value as
 `property.initialValue(style.webDefaults())`**, never `initialValue`, and never drop a declaration for equalling it
-(`elideReset` only on a property both agree on). A widget and its parts take the web's when the element goes by its
-`webDefaultsFor()` name, what an app puts in it takes the app's, and a popup or tooltip appended elsewhere its
+(`elideReset` only on a property both agree on). A widget's parts take the web's when the widget goes by its
+`webDefaultsFor()` name; the widget itself, and what an app puts in it, take the app's; and a popup or tooltip appended elsewhere its
 opener's (`defaultsSource()`). **A widget declares that name once its sheet is written for the web's values**, and
 lists its selectors in `ui/styles/base/web-widgets.css`.
 

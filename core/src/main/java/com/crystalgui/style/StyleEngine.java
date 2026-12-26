@@ -1251,8 +1251,9 @@ public final class StyleEngine {
     }
 
     /**
-     * Which starting values {@code element} takes: what it was told, else a widget's own, else its host's for a
-     * widget's part, else what the element above hands down.
+     * Which starting values {@code element} takes: what it was told, else its host's for a widget's part, else what
+     * the element above hands down. A widget's own rules give the web's to its parts, never to the widget itself,
+     * which is what an app put there.
      */
     private boolean chooseDefaults(Styleable element, @Nullable Styleable parent) {
         Styleable from = element.defaultsSource();
@@ -1263,12 +1264,11 @@ public final class StyleEngine {
         boolean own;
         if (told != CssDefaults.INHERITED) {
             own = inside = told == CssDefaults.WEB;
-        } else if (builtInStyles && element.reachedByItsWidgetRules()) {
-            own = true;
         } else {
-            own = above != null && above.webDefaults() != inside && element.isPart() ? above.webDefaults() : inside;
+            own = above != null && element.isPart() ? above.webDefaultsForParts() : inside;
         }
-        return element.getStyle().setWebDefaults(own, inside);
+        boolean parts = own || told == CssDefaults.INHERITED && builtInStyles && element.reachedByItsWidgetRules();
+        return element.getStyle().setWebDefaults(own, inside, parts);
     }
 
     /** Whether {@code element} is about to be shown for the first time, or again after {@code display: none}. */

@@ -811,7 +811,7 @@ public final class ElementStyle {
     // ── Which starting values ────────────────────────────────────────────────
 
     /** Its own unsaid properties', and those what is put inside it takes. They differ only on a widget. */
-    private boolean web, webInside;
+    private boolean web, webInside, webParts;
 
     /** Whether what nothing sets on it starts at a browser's value, as the last style pass left it. */
     public boolean webDefaults() {
@@ -822,11 +822,17 @@ public final class ElementStyle {
         return webInside;
     }
 
+    /** What this element's parts take: {@link #webDefaults()}, and always the web's under a widget. */
+    boolean webDefaultsForParts() {
+        return webParts;
+    }
+
     /** The engine's, before it styles the element. Whether it changed. */
-    boolean setWebDefaults(boolean own, boolean inside) {
-        if (web == own && webInside == inside) return false;
+    boolean setWebDefaults(boolean own, boolean inside, boolean parts) {
+        if (web == own && webInside == inside && webParts == parts) return false;
         web = own;
         webInside = inside;
+        webParts = parts;
         dropComputed();
         host.markTreeDirty();
         return true;

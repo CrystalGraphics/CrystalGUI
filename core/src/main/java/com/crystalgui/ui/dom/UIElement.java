@@ -1345,7 +1345,7 @@ public class UIElement extends UINode implements EventTarget, Styleable {
 
     /**
      * The element name this widget's rules in the built-in styles are written for, if they are written for the web's
-     * starting values: the widget and its parts take them, and what an app puts in it does not.
+     * starting values: its parts take them. The widget itself, and what an app puts in it, take what is around them.
      *
      * <pre>{@code
      * public static final Name NAME = Name.of("meter");

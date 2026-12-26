@@ -21414,6 +21414,7 @@ com/crystalgui/widget/composite/SearchField
   field public,static,final OPTIONS_PART Ljava/lang/String;
   field public,static,final OPTION_CLASS Ljava/lang/String;
   field public,static,final OPTION_ON_STATE Ljava/lang/String;
+  field public,static,final OPTION_SLOT_PART Ljava/lang/String;
   field public,static,final PLACEHOLDER Lcom/crystalgui/ui/contract/State;
   field public,static,final QUERY Lcom/crystalgui/ui/contract/Event;
   field public,static,final TEXT Lcom/crystalgui/ui/contract/State;
@@ -21427,6 +21428,7 @@ com/crystalgui/widget/composite/SearchField
   method public setNotFound (Z)Lcom/crystalgui/widget/composite/SearchField;
   method public setPlaceholder (Ljava/lang/String;)Lcom/crystalgui/widget/composite/SearchField;
   method public setText (Ljava/lang/String;)Lcom/crystalgui/widget/composite/SearchField;
+  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
   method public,static optionToggle (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/crystalgui/widget/control/Button;
   method public,static setOptionOn (Lcom/crystalgui/widget/control/Button;Z)V
 com/crystalgui/widget/composite/SearchTree
@@ -23256,7 +23258,6 @@ com/crystalgui/widget/layout/PageStack
   method public setPageFactory (Ljava/util/function/Function;)Lcom/crystalgui/widget/layout/PageStack;
   method public setPlaceholder (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/widget/layout/PageStack;
   method public show (Ljava/lang/Object;)Lcom/crystalgui/ui/dom/UIElement;
-  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
 com/crystalgui/widget/layout/SplitView
   access public
   extends com/crystalgui/ui/dom/UIElement
@@ -23303,7 +23304,6 @@ com/crystalgui/widget/layout/SplitView
   method public setPercentage (F)Lcom/crystalgui/widget/layout/SplitView;
   method public setPercentageAt (IF)Lcom/crystalgui/widget/layout/SplitView;
   method public setWeights ([F)Lcom/crystalgui/widget/layout/SplitView;
-  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
   method public,static minimumOf (Lcom/crystalgui/ui/dom/UIElement;Z)F
 com/crystalgui/widget/layout/SplitView$Orientation
   access public,final,enum
@@ -23330,6 +23330,7 @@ com/crystalgui/widget/layout/Tab
   method public isChecked ()Z
   method public isClosable ()Z
   method public setClosable (Z)Lcom/crystalgui/widget/layout/Tab;
+  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
 com/crystalgui/widget/layout/TabView
   access public
   extends com/crystalgui/ui/dom/UIElement
@@ -23739,6 +23740,7 @@ com/crystalgui/widget/overlay/Tooltip
   method public setText (Ljava/lang/String;)Lcom/crystalgui/widget/overlay/Tooltip;
   method public showAfterDelay (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/widget/overlay/Tooltip;
   method public showFor (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/widget/overlay/Tooltip;
+  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
   method public,static attach (Lcom/crystalgui/ui/dom/UIElement;Ljava/lang/String;)Lcom/crystalgui/widget/overlay/Tooltip;
 com/crystalgui/widget/scene/SceneCamera
   access public,final
