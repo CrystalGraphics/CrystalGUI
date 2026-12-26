@@ -10283,6 +10283,7 @@ com/crystalgui/style/ElementStyle
   method public getSettled (Lcom/crystalgui/style/property/StyleProperty;)Ljava/lang/Object;
   method public getTaffyBridge ()Lcom/crystalgui/style/TaffyBridge;
   method public inlineDeferredProperties ()Ljava/util/Set;
+  method public inlineDeferredShorthand (Lcom/crystalgui/style/property/StyleProperty;)Ljava/lang/String;
   method public inlineDeferredText (Lcom/crystalgui/style/property/StyleProperty;)Ljava/lang/String;
   method public inlineText (Lcom/crystalgui/style/property/StyleProperty;)Ljava/lang/String;
   method public inlineTextProperties ()Ljava/util/List;
@@ -16716,6 +16717,7 @@ com/crystalgui/style/variable/DeferredValue
   access public,abstract
   extends com/crystalgui/style/property/StyleValue
   method protected doCompute (Ljava/lang/String;)Ljava/lang/Object;
+  method public shorthand ()Ljava/lang/String;
   method public,abstract names ()Ljava/util/List;
   method public,abstract readsScreen ()Z
   method public,abstract reportInvalid (Lcom/crystalgui/style/variable/StyleEnvironment;)V
