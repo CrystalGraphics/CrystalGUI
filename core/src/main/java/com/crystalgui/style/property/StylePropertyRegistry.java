@@ -671,7 +671,7 @@ public class StylePropertyRegistry {
 
     /** CSS {@code text-align} (CSS Text 3). Inherited, initial {@code left}. @see TextAlign */
     public static final StyleProperty<TextAlign> TEXT_ALIGN =
-            create("text-align", TextAlign.class, TextAlign.LEFT).setInheritable(true);
+            create("text-align", TextAlign.class, TextAlign.START).setInheritable(true);
     /** CSS {@code white-space}, wrapping half only. Inherited, initial {@code normal}. @see WhiteSpace */
     public static final StyleProperty<WhiteSpace> WHITE_SPACE =
             create("white-space", WhiteSpace.class, WhiteSpace.NORMAL).setInheritable(true);

@@ -38,10 +38,12 @@ import java.util.function.UnaryOperator;
  *   <li><b>No such thing here</b>: {@code orphans}, {@code widows}, {@code page},
  *       {@code box-decoration-break} (no pages; an inline box is always sliced);
  *       {@code writing-mode}, {@code text-orientation}, {@code text-combine-upright}, {@code ruby-*},
- *       {@code unicode-bidi}, {@code initial-letter}, {@code math-*} (no vertical, ruby, bidi or math layout);
+ *       {@code initial-letter}, {@code math-*} (no vertical, ruby or math layout);
  *       {@code shape-outside}, {@code shape-margin}, {@code shape-image-threshold}, {@code object-view-box},
  *       {@code link-parameters}, {@code window-drag},
  *       {@code frame-sizing}, {@code touch-action}.</li>
+ *   <li><b>Bidi on inline elements</b>: {@code unicode-bidi} reorders an inline element's words; on a block it does
+ *       nothing.</li>
  *   <li><b>Paint containment</b>: {@code contain: paint}, {@code strict} and {@code content} clip what the box hosts to
  *       its border box, as {@code overflow: clip} does; the rest of {@code contain} does nothing.</li>
  *   <li><b>A second route to what a theme sets</b>: {@code accent-color}. A checkbox, switch or slider takes its
