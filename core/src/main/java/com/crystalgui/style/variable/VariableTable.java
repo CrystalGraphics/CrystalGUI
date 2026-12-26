@@ -70,7 +70,7 @@ public final class VariableTable {
             }
         }
         Map<String, String> resolved = VariableResolver.resolve(read,
-                name -> name.equals(VarText.SCHEME) ? light ? "light" : "dark" : null);
+                name -> name.equals(VarText.SCHEME) ? light ? "light" : "dark" : null, name -> null);
         Map<String, String> values = new LinkedHashMap<>();
         for (String name : read.keySet()) {
             String value = resolved.get(name);
