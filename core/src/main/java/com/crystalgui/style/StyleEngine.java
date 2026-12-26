@@ -316,7 +316,7 @@ public final class StyleEngine {
         sheet.warmValues();
         adoptIfNew();
         sheet.attach(this);
-        PageDeclarations.added(sheet.declarationKey());
+        ofThisPage(sheet);
         sheets.add(new Installed(sheet, sheet.revision(), root));
         sheetsRevision++;
         asked = null;
@@ -344,7 +344,7 @@ public final class StyleEngine {
      */
     public boolean replaceStylesheet(StyleSheet sheet, StyleSheet replacement) {
         replacement.warmValues();
-        PageDeclarations.added(replacement.declarationKey());
+        ofThisPage(replacement);
         boolean found = false;
         for (int i = 0; i < sheets.size(); i++) {
             Installed installed = sheets.get(i);
@@ -358,6 +358,11 @@ public final class StyleEngine {
             markAllDirty();
         }
         return found;
+    }
+
+    /** The built-in styles' names stay every document's: a document without them still draws in the shipped fonts. */
+    private static void ofThisPage(StyleSheet sheet) {
+        if (sheet.getOrigin() != StyleOrigin.USER_AGENT) PageDeclarations.added(sheet.declarationKey());
     }
 
     /** Whether a sheet of this document declares under {@code key}. @see PageDeclarations */

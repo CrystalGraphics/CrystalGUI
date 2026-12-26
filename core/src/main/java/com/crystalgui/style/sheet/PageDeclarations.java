@@ -19,6 +19,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * }</pre>
  *
  * <ul>
+ *   <li>The built-in styles are every document's, so the fonts they declare are too.</li>
  *   <li>A sheet once added to a document stays that way: removing it does not give its names to the others.</li>
  *   <li>Outside any document's frame, layout or paint, a lookup sees every sheet's.</li>
  * </ul>

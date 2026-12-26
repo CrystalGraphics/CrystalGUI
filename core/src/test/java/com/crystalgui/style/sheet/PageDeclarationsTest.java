@@ -1,6 +1,7 @@
 package com.crystalgui.style.sheet;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.widget.svg.SvgElement;
@@ -31,6 +32,12 @@ public class PageDeclarationsTest {
     public void aSheetInNoDocumentIsSeenByAll() {
         face("Registered", "r.ttf", "test:registered");
         assertEquals(1, faces(new UIDocument(), "Registered"));
+    }
+
+    @Test
+    public void theBuiltInFontsAreEveryDocuments() {
+        new UIDocument().styles().addStylesheet(StyleSheet.DEFAULT);
+        assertTrue(faces(new UIDocument(), "IBM Plex Sans") > 0);
     }
 
     @Test
