@@ -34,6 +34,12 @@ public record VerticalAlign(@Nullable String keyword, @Nullable LengthPercent le
         return length == null ? null : new VerticalAlign(null, length);
     }
 
+    /** Two lengths blend; a keyword swaps halfway. */
+    public static VerticalAlign interpolate(VerticalAlign from, VerticalAlign to, float t) {
+        if (from.length == null || to.length == null) return t < 0.5f ? from : to;
+        return new VerticalAlign(null, LengthPercent.lerp(from.length, to.length, t));
+    }
+
     /**
      * How far down text moves, in pixels, negative for up.
      *

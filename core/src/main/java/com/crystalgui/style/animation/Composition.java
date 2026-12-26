@@ -8,6 +8,7 @@ import com.crystalgui.style.property.visual.DrawableAlign;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.layout.grid.GridTemplate;
 import com.crystalgui.style.property.visual.ClipPath;
+import com.crystalgui.style.property.visual.text.VerticalAlign;
 import com.crystalgui.style.property.visual.ClipPathProperty;
 import com.crystalgui.style.property.visual.compat.WebCompat;
 import com.crystalgraphics.api.paint.effect.CgBackdropFilter;
@@ -71,6 +72,9 @@ final class Composition {
                 && u.reading() == ClipPath.Reading.RECT && d.top() != null && u.top() != null && inPixels(d) && inPixels(u)) {
             return new ClipPath(u.top().plus(d.top()), u.right().plus(d.right()), u.bottom().plus(d.bottom()),
                     u.left().plus(d.left()), d.round(), null, null, d.reading(), null, d.box(), d.ownsBox(), null);
+        }
+        if (over instanceof VerticalAlign d && under instanceof VerticalAlign u && d.length() != null && u.length() != null) {
+            return new VerticalAlign(null, u.length().plus(d.length()));
         }
         if (over instanceof GridTemplate d && under instanceof GridTemplate u) return GridTemplate.add(u, d);
         if (over instanceof ClipPath d && under instanceof ClipPath u) {
