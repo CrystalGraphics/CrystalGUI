@@ -1392,7 +1392,8 @@ public final class CgUiImagePainter {
             }
             case CgUiImage.Icon i -> {
                 SvgPicture svg = iconDocument(i);
-                yield svg == null ? -1f : svg.width();
+                // icon() has its viewBox's: the size a file from an icon set states is no size for ours
+                yield svg == null ? -1f : i.named() ? svg.width() : svg.naturalWidth();
             }
             case CgUiImage.CrossFade f -> faded(f.from(), intrinsicWidth(f.from()), f.to(), intrinsicWidth(f.to()), f.t());
             case CgUiImage.Change c -> faded(c.from(), intrinsicWidth(c.from()), c.to(), intrinsicWidth(c.to()), c.t());
@@ -1418,7 +1419,7 @@ public final class CgUiImagePainter {
             }
             case CgUiImage.Icon i -> {
                 SvgPicture svg = iconDocument(i);
-                yield svg == null ? -1f : svg.height();
+                yield svg == null ? -1f : i.named() ? svg.height() : svg.naturalHeight();
             }
             case CgUiImage.CrossFade f -> faded(f.from(), intrinsicHeight(f.from()), f.to(), intrinsicHeight(f.to()), f.t());
             case CgUiImage.Change c -> faded(c.from(), intrinsicHeight(c.from()), c.to(), intrinsicHeight(c.to()), c.t());
@@ -1433,7 +1434,7 @@ public final class CgUiImagePainter {
         return a < 0f || b < 0f ? -1f : a + (b - a) * t;
     }
 
-    /** False for an SVG without a width and a height, and for one still loading. */
+    /** False for an SVG that states no size, and for one still loading. */
     private boolean sized(CgUiImage image) {
         if (!(image instanceof CgUiImage.Icon i)) return true;
         SvgPicture svg = iconDocument(i);
