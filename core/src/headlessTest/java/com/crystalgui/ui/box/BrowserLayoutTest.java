@@ -8,7 +8,9 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
+import java.util.stream.Collectors;
 
 import org.junit.Test;
 
@@ -22,12 +24,14 @@ import com.google.gson.JsonObject;
 
 /**
  * Grids laid out as Chrome lays them out. {@code tools/browser-layout/record.py} wrote down the pages and Chrome's boxes:
- * {@code grid.json} is Taffy's own fixtures, and {@code subgrid.json} the web platform tests' {@code css-grid/subgrid}.
+ * {@code grid.json} and {@code flexbox.json} are Taffy's own fixtures, and {@code subgrid.json} the web platform tests'
+ * {@code css-grid/subgrid}. {@code flexbox-differs.txt} names the flexbox pages not yet as Chrome has them: a page that
+ * becomes so is taken off it, and none is added.
  */
 public class BrowserLayoutTest {
 
     /** CSS's initial values where CrystalGUI's differ. A page's own CSS goes over them. */
-    private static final String INITIAL = "display: flex; flex-direction: row; flex-shrink: 0; flex-wrap: nowrap; "
+    private static final String INITIAL = "display: flex; flex-direction: row; flex-shrink: 0; flex-wrap: nowrap; align-content: stretch; "
             + "min-width: auto; min-height: auto; box-sizing: content-box; border-style: solid; border-width: 0; ";
 
     private static final String PARENT_HOLDS = "an absolutely positioned element's containing block is always its parent here";
@@ -61,6 +65,12 @@ public class BrowserLayoutTest {
             Map.entry("subgrid-item-aspect-ratio-001", "as the test itself expects; Chrome fails it"),
             Map.entry("standalone-axis-size-002", "min-content stays as wide as the tracks' percentages are of"),
             Map.entry("subgrid-paint-containment-change-crash", "a list of names gives the span, as the spec says; Chrome's is 1"));
+
+    private static Set<String> differing(String file) throws IOException {
+        try (InputStream in = BrowserLayoutTest.class.getResourceAsStream("/browser-layout/" + file.replace(".json", "-differs.txt"))) {
+            return in == null ? Set.of() : new String(in.readAllBytes(), StandardCharsets.UTF_8).lines().collect(Collectors.toSet());
+        }
+    }
 
     private record Page(UIDocument document, UIElement body, List<JsonObject> nodes, List<UIElement> elements) {}
 
@@ -134,7 +144,8 @@ public class BrowserLayoutTest {
 
     private static Map<String, String> failures(String file) throws IOException {
         Map<String, String> failed = new TreeMap<>();
-        int ran = 0;
+        Set<String> known = differing(file);
+        int ran = 0, differ = 0;
         for (Map.Entry<String, JsonElement> each : read(file).entrySet()) {
             JsonObject page = each.getValue().getAsJsonObject();
             if (!page.getAsJsonArray("skip").isEmpty()) continue;
@@ -148,9 +159,14 @@ public class BrowserLayoutTest {
             String reason = DIFFERENT.get(each.getKey());
             if (wrong.isEmpty() && reason != null) wrong = "is as Chrome has it now: take it off DIFFERENT";
             else if (reason != null) continue;
-            if (!wrong.isEmpty()) failed.put(each.getKey(), wrong);
+            if (known.contains(each.getKey())) {
+                if (wrong.isEmpty()) failed.put(each.getKey(), "is as Chrome has it now: take it off the differs list");
+                else differ++;
+            } else if (!wrong.isEmpty()) {
+                failed.put(each.getKey(), wrong);
+            }
         }
-        System.out.println("BROWSER " + file + ": " + (ran - failed.size()) + " of " + ran + " as Chrome has them, or different for a reason");
+        System.out.println("BROWSER " + file + ": " + (ran - failed.size() - differ) + " of " + ran + " as Chrome has them, or different for a reason");
         failed.forEach((name, wrong) -> System.out.println("BROWSER " + file + " " + name + " -> " + wrong));
         return failed;
     }
@@ -163,5 +179,10 @@ public class BrowserLayoutTest {
     @Test
     public void subgrids() throws IOException {
         assertEquals(Map.of(), failures("subgrid.json"));
+    }
+
+    @Test
+    public void flexboxes() throws IOException {
+        assertEquals(Map.of(), failures("flexbox.json"));
     }
 }
