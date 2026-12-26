@@ -16826,6 +16826,13 @@ com/crystalgui/text/LineEnding
   method public,static normalise (Ljava/lang/CharSequence;)Ljava/lang/String;
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/text/LineEnding;
   method public,static values ()[Lcom/crystalgui/text/LineEnding;
+com/crystalgui/text/PageWords
+  access public,final
+  extends java/lang/Object
+  method public,static boundaries (Ljava/lang/CharSequence;)[I
+  method public,static next (Ljava/lang/CharSequence;I)I
+  method public,static previous (Ljava/lang/CharSequence;I)I
+  method public,static wordAt (Ljava/lang/CharSequence;I)[I
 com/crystalgui/text/Rope
   access public,final
   extends java/lang/Object

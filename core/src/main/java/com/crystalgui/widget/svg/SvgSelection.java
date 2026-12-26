@@ -12,6 +12,7 @@ import com.crystalgraphics.svg.SvgGeometry;
 import com.crystalgraphics.svg.SvgNode;
 import com.crystalgraphics.svg.element.SvgText;
 import com.crystalgraphics.svg.render.SvgTextLayout;
+import com.crystalgui.text.PageWords;
 
 /**
  * The text of an {@code svg} a player has selected: from one caret to another, a caret being a {@code text} and the number
@@ -87,9 +88,18 @@ final class SvgSelection {
                 before += glyphs.size();
                 continue;
             }
-            int from = Math.max(0, Math.min(offset - before, glyphs.size() - 1)), to = from;
-            while (from > 0 && inWord(glyphs.get(from - 1))) from--;
-            while (to < glyphs.size() && inWord(glyphs.get(to))) to++;
+            if (glyphs.isEmpty()) break;
+            // Words are of the characters, offsets of the glyphs that draw them
+            StringBuilder line = new StringBuilder();
+            int[] starts = new int[glyphs.size()];
+            for (int i = 0; i < starts.length; i++) {
+                starts[i] = line.length();
+                line.append(glyphs.get(i).text());
+            }
+            int[] word = PageWords.wordAt(line, starts[Math.max(0, Math.min(offset - before, starts.length - 1))]);
+            int from = 0, to = starts.length;
+            while (from + 1 < starts.length && starts[from + 1] <= word[0]) from++;
+            while (to > 0 && starts[to - 1] >= word[1]) to--;
             return new int[] {before + from, before + to};
         }
         return new int[] {0, 0};
@@ -164,10 +174,6 @@ final class SvgSelection {
     private boolean holds(int text, int index) {
         Caret from = first(), to = last();
         return (text > from.text() || index >= from.at()) && (text < to.text() || index < to.at());
-    }
-
-    private static boolean inWord(SvgTextLayout.Glyph glyph) {
-        return Character.isLetterOrDigit(glyph.text().codePointAt(0));
     }
 
     private void collect(SvgNode from) {

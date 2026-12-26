@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CrystalGUI against Chrome</title>
+<style>
+:root { color-scheme: light dark; --line: light-dark(#d9dde3, #30363f); --soft: light-dark(#5b6472, #9aa4b2);
+        --card: light-dark(#fff, #1b1f26); --good: light-dark(#157347, #58c98b); --bad: light-dark(#b3261e, #ff8f87); }
+* { box-sizing: border-box; }
+body { margin: 0 auto; max-width: 1100px; padding: 40px 24px 80px; font: 16px/1.5 system-ui, sans-serif;
+       background: light-dark(#f6f7f9, #13161b); }
+h1 { margin: 0; font-size: 28px; }
+p { color: var(--soft); margin: 4px 0 24px; }
+a { color: light-dark(#0b5cad, #7db7ff); }
+#suites { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+#suites button { text-align: left; font: inherit; color: inherit; background: var(--card); border: 1px solid var(--line);
+                 border-radius: 10px; padding: 14px 16px; cursor: pointer; }
+#suites button[aria-pressed=true] { outline: 2px solid currentColor; }
+#suites b { display: block; font-size: 26px; line-height: 1.2; }
+#suites i { display: block; height: 5px; border-radius: 3px; background: var(--line); margin-top: 10px; overflow: hidden; }
+#suites u { display: block; height: 100%; background: var(--good); }
+small { color: var(--soft); }
+#find { width: 100%; margin: 28px 0 8px; padding: 10px 14px; font: inherit; color: inherit; background: var(--card);
+        border: 1px solid var(--line); border-radius: 8px; }
+section { background: var(--card); border: 1px solid var(--line); border-radius: 10px; margin-top: 12px; overflow: hidden; }
+section > header { display: flex; justify-content: space-between; gap: 16px; padding: 10px 16px; border-bottom: 1px solid var(--line);
+                   overflow-wrap: anywhere; }
+section div { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 7px 16px; font: 13px/1.5 ui-monospace, monospace;
+              overflow-wrap: anywhere; }
+section div + div { border-top: 1px solid var(--line); }
+section div span + span { color: var(--bad); }
+#columns { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 16px 17px 0; font-weight: 600; }
+#more { margin-top: 16px; font: inherit; padding: 8px 16px; }
+details { margin-top: 16px; }
+</style>
+<h1>CrystalGUI against Chrome</h1>
+<p>These tests were written by the people who make browsers and set the web's standards. Below is every check that
+   CrystalGUI fails. Open a test's page to run it in your own browser.</p>
+<div id="suites"></div>
+<details id="out"><summary>What was left out, and why</summary><ul></ul></details>
+<input id="find" type="search" placeholder="Search, such as flex-wrap or css-grid" aria-label="Search the failures">
+<small id="count"></small>
+<div id="columns"><span>What Chrome does</span><span>What CrystalGUI did</span></div>
+<main id="pages"></main>
+<button id="more" hidden>Show more</button>
+<script src="results.js"></script>
+<script>
+const $ = id => document.getElementById(id), number = n => n.toLocaleString("en");
+const make = (tag, text, into) => { const e = document.createElement(tag); if (text != null) e.textContent = text; into?.append(e); return e; };
+// Where each test is online, by how its name starts, and how much of the name that address already has
+const TAFFY = "https://github.com/DioxusLabs/taffy/blob/35996e71c7bf3aaccdd94eb1d446398f7a07ad57/test_fixtures/";
+const UNICODE = "https://www.unicode.org/Public/18.0.0/ucd/";
+const SOURCES = [["css/", "https://wpt.live/", 0], ["svg/", "https://wpt.live/", 0], ["taffy/", TAFFY, 6], ["Bidi", UNICODE, 0],
+                 ["LineBreak", UNICODE + "auxiliary/", 0], ["WordBreak", UNICODE + "auxiliary/", 0], ["GraphemeBreak", UNICODE + "auxiliary/", 0]];
+let suite = SUITES.find(s => s.passed < s.run) ?? SUITES[0], pages = 40;
+
+function cards() {
+    $("suites").replaceChildren();
+    for (const s of SUITES) {
+        const card = make("button", null, $("suites"));
+        card.setAttribute("aria-pressed", s === suite);
+        make("span", s.title, card);
+        make("b", s.run ? (Math.floor(1000 * s.passed / s.run) / 10) + "%" : "–", card);
+        make("small", `${number(s.passed)} of ${number(s.run)}`, card);
+        make("u", null, make("i", null, card)).style.width = 100 * s.passed / (s.run || 1) + "%";
+        card.onclick = () => { suite = s; pages = 40; cards(); list(); };
+    }
+    const why = Object.entries(suite.leftOut);
+    $("out").hidden = !why.length;
+    $("out").lastElementChild.replaceChildren(...why.map(([reason, n]) => make("li", `${number(n)}: ${reason}`)));
+}
+
+function list() {
+    const wanted = $("find").value.trim().toLowerCase(), found = [];
+    let checks = 0;
+    for (const [page, failed] of Object.entries(suite.failing)) {
+        let each = Object.entries(failed);
+        if (wanted && !page.toLowerCase().includes(wanted)) each = each.filter(c => c.join(" ").toLowerCase().includes(wanted));
+        if (each.length) { found.push([page, each]); checks += each.length; }
+    }
+    $("count").textContent = found.length ? `${number(checks)} failures, in ${number(found.length)} test pages` : "No failures here.";
+    $("columns").style.visibility = found.length ? "" : "hidden";
+    $("pages").replaceChildren();
+    for (const [page, each] of found.slice(0, pages)) {
+        const box = make("section", null, $("pages")), head = make("header", null, box);
+        const at = SOURCES.find(([start]) => page.startsWith(start));
+        if (at) Object.assign(make("a", page, head), {href: at[1] + page.slice(at[2]), target: "_blank", rel: "noreferrer"});
+        else make("span", page, head);
+        make("small", number(each.length), head);
+        const rows = (from, to) => each.slice(from, to).forEach(([what, came]) => {
+            const row = make("div", null, box); make("span", what, row); make("span", came, row);
+        });
+        rows(0, 12);
+        if (each.length > 12) {
+            const rest = make("button", `Show the other ${number(each.length - 12)}`, box);
+            rest.onclick = () => { rest.remove(); rows(12); };
+        }
+    }
+    $("more").hidden = found.length <= pages;
+}
+$("find").oninput = () => { pages = 40; list(); };
+$("more").onclick = () => { pages += 40; list(); };
+cards(); list();
+</script>
+</html>
