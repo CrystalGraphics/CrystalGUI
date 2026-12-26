@@ -539,6 +539,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
      */
     private String transformedFrom = "", transformed = "";
     private TextTransform transformedBy = TextTransform.NONE;
+    private String transformedIn = "";
 
     /** What {@code ::before} and {@code ::after} generate, and the whole drawn string, made when a part changes. */
     private String lead = "", trail = "", joinedOwn = "", joined = "";
@@ -578,7 +579,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
         String generated = generatedString(pseudo, content);
         if (generated == null) return "";
         TextTransform by = computedStyle().get(StylePropertyRegistry.TEXT_TRANSFORM);
-        return by.apply(generated);
+        return by.equals(TextTransform.NONE) ? generated : by.apply(generated, contentLanguage());
     }
 
     @Override
@@ -612,7 +613,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
         if (!transformLengthens()) return written;
         int past = written - transformedFrom.length();
         if (past >= 0) return transformed.length() + past;
-        return transformedBy.apply(transformedFrom.substring(0, written)).length();
+        return transformedBy.apply(transformedFrom.substring(0, written), transformedIn).length();
     }
 
     /** {@link #drawnOffset}'s inverse: inside what one character became, that character's offset. */
@@ -633,10 +634,12 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
         if (security != TextSecurity.NONE) raw = security.mask(raw);
         TextTransform by = computedStyle().get(StylePropertyRegistry.TEXT_TRANSFORM);
         if (!by.equals(TextTransform.NONE)) {
-            if (!by.equals(transformedBy) || !raw.equals(transformedFrom)) {
+            String language = contentLanguage();
+            if (!by.equals(transformedBy) || !raw.equals(transformedFrom) || !language.equals(transformedIn)) {
                 transformedBy = by;
                 transformedFrom = raw;
-                transformed = by.apply(raw);
+                transformedIn = language;
+                transformed = by.apply(raw, language);
             }
             raw = transformed;
         }

@@ -376,8 +376,8 @@ getter**; `Tab.isChecked()` is the whole implementation of `tab:checked`. **One 
   (`CssSourceModel.Rule.scoped`).
 - `@font-face` — a `FontFaceRule` each, declared into `FontFaces` when the sheet parses; the family is then a
   `font-family` entry in every document. `CGUI_STYLE_RENDER_PIPELINE.md` §8c′.
-  Its `adjust()` keeps `font-display`, `font-stretch`, `size-adjust`, the metric overrides and the feature and
-  variation settings, checked and not yet drawn with.
+  `font-stretch` chooses between a family's faces. Its `adjust()` keeps `font-display`, `size-adjust`, the metric
+  overrides and the feature and variation settings, checked and not yet drawn with.
 - `@counter-style` — a `CounterStyleRule` each (CSS Counter Styles 3's algorithms), declared into `CounterStyles` as
   `@font-face` is; `counter(name, style)` finds the style by name when it writes the number, so a later sheet's rule
   counts. `@page` is read and does nothing: nothing here prints. `@view-transition { navigation: auto; types: ... }` makes a
