@@ -3,6 +3,7 @@ package com.crystalgui.widget.control;
 import com.crystalgraphics.audio.CgSounds;
 import com.crystalgraphics.platform.input.CgMouseCodes;
 import com.crystalgui.core.signal.Signal;
+import com.crystalgui.style.CssDefaults;
 import com.crystalgui.style.StyleGroup;
 import com.crystalgui.ui.contract.Event;
 import com.crystalgui.ui.contract.State;
@@ -76,6 +77,11 @@ public class Switch extends UIElement {
     private final UIElement spacer;
     private final UIElement knob;
     private boolean checked;
+
+    @Override
+    public CssDefaults widgetDefaults() {
+        return CssDefaults.WEB;
+    }
 
     public Switch() {
         super(NAME);
