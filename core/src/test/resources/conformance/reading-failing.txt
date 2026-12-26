@@ -6700,25 +6700,6 @@ css/css-animations/parsing/animation-shorthand.html
   expands animation: anim paused both reverse, 4 1s -3s cubic-bezier(0, -2, 1, 3)
   expands animation: 4 1s -3s cubic-bezier(0, -2, 1, 3), anim paused both reverse
 css/css-animations/parsing/keyframes-name-invalid.html
-  refuses rule @keyframes none {}
-  refuses rule @keyframes default {}
-  refuses rule @keyframes initial {}
-  refuses rule @keyframes inherit {}
-  refuses rule @keyframes unset {}
-  refuses rule @keyframes revert {}
-  refuses rule @keyframes revert-layer {}
-  refuses rule @keyframes 12 {}
-  refuses rule @keyframes -12 {}
-  refuses rule @keyframes 12foo {}
-  refuses rule @keyframes foo.bar {}
-  refuses rule @keyframes one two {}
-  refuses rule @keyframes one, two {}
-  refuses rule @keyframes one, initial {}
-  refuses rule @keyframes one, inherit {}
-  refuses rule @keyframes one, unset {}
-  refuses rule @keyframes default, two {}
-  refuses rule @keyframes revert, three {}
-  refuses rule @keyframes revert-layer, four {}
 css/css-backgrounds/parsing/background-clip-valid.html
   takes background-clip: border-area
   takes background-clip: border-area text
@@ -6782,16 +6763,6 @@ css/css-cascade/parsing/layer.html
   refuses rule @layer A . B { }
   refuses rule @layer A, B, C { }
 css/css-color-hdr/parsing.html
-  refuses dynamic-range-limit: dynamic-range-limit-mix(no-limit 80%, standard 20%, )
-  refuses dynamic-range-limit: dynamic-range-limit-mix(no-limit, standard 20%)
-  refuses dynamic-range-limit: dynamic-range-limit-mix(constrained, no-limit, 80%)
-  refuses dynamic-range-limit: dynamic-range-limit-mix(no-limit 80% standard 20%)
-  refuses dynamic-range-limit: dynamic-range-limit-mix(low, no-limit, 10%)
-  refuses dynamic-range-limit: dynamic-range-limit-mix(no-limit 101%, standard 1%)
-  refuses dynamic-range-limit: dynamic-range-limit-mix(no-limit -1%, standard 1%)
-  refuses dynamic-range-limit: dynamic-range-limit-mix(standard, no-limit, 0.1)
-  refuses dynamic-range-limit: dynamic-range-limit-mix(no-limit 0%, standard 0%)
-  refuses dynamic-range-limit: dynamic-range-limit-mix(dynamic-range-limit-mix(no-limit 1%, standard 2%) 3%, dynamic-range-limit-mix(constrained 0%, no-limit 0%) 6%)
 css/css-color/inheritance.html
   color is inherited
 css/css-color/parsing/alpha-color-parsing-valid.html
@@ -7764,8 +7735,6 @@ css/css-images/image-set/image-set-parsing.html
   refuses background-image: image-set(url(example.png) type('image/png' 'image/png'))
   refuses background-image: image-set(url(example.png) type(url('image/png')))
   refuses background-image: image-set(image(image-set(url(example.png)) 2x) 2x)
-css/css-images/object-view-box-parsing.html
-  refuses object-view-box: xywh(1px 10%)
 css/css-images/parsing/conic-gradient-calc-angle-percentage-valid.html
   takes background-image: conic-gradient(red, calc(0deg + 100%), blue)
   takes background-image: conic-gradient(red calc(0deg + 100%), blue)
@@ -8287,21 +8256,6 @@ css/css-inline/parsing/baseline-shift-valid.html
   takes baseline-shift: calc(2em + 3ex)
 css/css-inline/parsing/line-height-valid.html
   takes line-height: calc(200% + 10px)
-css/css-link-params/link-parameters-invalid.html
-  refuses link-parameters: param(--a: red) param(--b: blue)
-  refuses link-parameters: param(-a)
-  refuses link-parameters: param(-a: )
-  refuses link-parameters: param(-a: blue)
-  refuses link-parameters: para(--a)
-  refuses link-parameters: param(--a red)
-  refuses link-parameters: param(--a)
-  refuses link-parameters: param(--a), param(--b)
-  refuses link-parameters: param(--a, red)
-  refuses link-parameters: param(--)
-css/css-link-params/link-parameters-typed.html
-  refuses link-parameters: param(--a <notatype>: orange)
-  refuses link-parameters: param(--a <color> <length>: orange)
-  refuses link-parameters: param(<color>: orange)
 css/css-link-params/url-modifier-param-typed.html
   refuses background-image: url("icon.svg" param(--c <notatype>: green))
 css/css-lists/parsing/counter-increment-valid.html
@@ -8448,73 +8402,12 @@ css/css-shadow/slotted-parsing.html
   takes selector ::slotted(*)::scroll-marker-group
   takes selector ::slotted(*)::scroll-marker
   takes selector ::slotted(*)::scroll-button(up)
-css/css-shapes/parsing/shape-outside-invalid-position.html
-  refuses shape-outside: circle(at center left 1px)
-  refuses shape-outside: circle(at center top 2px)
-  refuses shape-outside: circle(at right 3% center)
-  refuses shape-outside: circle(at left 4px top)
-  refuses shape-outside: circle(at right 5px top)
-  refuses shape-outside: ellipse(at right top 5px)
-  refuses shape-outside: ellipse(at bottom 6% center)
-  refuses shape-outside: ellipse(at bottom 7% left)
-  refuses shape-outside: ellipse(at bottom right 8%)
-  refuses shape-outside: ellipse(at right 10px top)
 css/css-shapes/shape-functions/circle-function-invalid.html
-  refuses shape-outside: circle(123)
-  refuses shape-outside: circle(at)
-  refuses shape-outside: circle(4% 20%)
-  refuses shape-outside: circle(4% 20% at center)
-  refuses shape-outside: circle(4px 20px)
-  refuses shape-outside: circle(4px, 20px)
-  refuses shape-outside: circle(at 4px, 20px)
-  refuses shape-outside: circle(-10px at 20px 30px)
-  refuses shape-outside: circle(-10% at 20% 30%)
-  refuses shape-outside: circle(1% 2% at 0% 100%)
 css/css-shapes/shape-functions/ellipse-function-invalid.html
-  refuses shape-outside: ellipse(10px)
-  refuses shape-outside: ellipse(10px -20px)
-  refuses shape-outside: ellipse(20px, 40px at center)
-  refuses shape-outside: ellipse(farthest-side at)
-  refuses shape-outside: ellipse(1% 2% top right)
-  refuses shape-outside: ellipse(3% at 100% 0%)
-  refuses shape-outside: ellipse(closest-side)
-  refuses shape-outside: ellipse(farthest-side at 100% 0%)
-  refuses shape-outside: ellipse(10% -20% at 30% 40%)
-  refuses shape-outside: ellipse(-50px 60px at 70% 80%)
 css/css-shapes/shape-functions/inset-function-invalid.html
-  refuses shape-outside: inset(0px, 1px)
-  refuses shape-outside: inset(0px round 0px, 1px)
-  refuses shape-outside: inset()
-  refuses shape-outside: inset(123)
-  refuses shape-outside: inset(1% 2% 3% 4% 5%)
-  refuses shape-outside: inset(round 0)
-  refuses shape-outside: inset(0px round)
-  refuses shape-outside: inset(0px round 123)
-  refuses shape-outside: inset(0px round 1% 2% 3% 4% 5%)
-  refuses shape-outside: inset(0px round / 1px)
-  refuses shape-outside: inset(10px round -20px)
-  refuses shape-outside: inset(30% round -40%)
 css/css-shapes/shape-functions/polygon-function-invalid.html
-  refuses shape-outside: polygon(100px)
-  refuses shape-outside: polygon(1%)
-  refuses shape-outside: polygon(evenodd, 1px, 2px, 3em 4em, 5pt 6%)
 css/css-shapes/shape-functions/polygon-function-round-invalid.html
-  refuses shape-outside: polygon(round, 1px 2px)
-  refuses shape-outside: polygon(round 1, 1px 2px)
-  refuses shape-outside: polygon(round -1px, 1px 2px)
-  refuses shape-outside: polygon(round 1%, 1px 2px)
-  refuses shape-outside: polygon(round 45deg, 1px 2px)
-  refuses shape-outside: polygon(round 1px 1px 2px)
-  refuses shape-outside: polygon(1px 2px, round 1px)
-  refuses shape-outside: polygon(round 1px round 2px, 1px 2px)
-  refuses shape-outside: polygon(round 1px nonzero, 1px 2px)
 css/css-shapes/shape-functions/xywh-function-invalid.html
-  refuses shape-outside: xywh(0px 1px -2% 3em)
-  refuses shape-outside: xywh(0px 1px 2% -3em)
-  refuses shape-outside: xywh(10px 20px)
-  refuses shape-outside: xywh(10px 20px 30px)
-  refuses shape-outside: xywh(10px 20px, 30px 25px)
-  refuses shape-outside: xywh(10px 20px 30px 25px round 0px -1px 2%)
 css/css-sizing/inheritance-001.html
   box-sizing isn't inherited
   min-height isn't inherited

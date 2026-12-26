@@ -750,6 +750,7 @@ public record ClipPath(@Nullable LengthPercent top, @Nullable LengthPercent righ
                     ? LengthPercent.percent(i == 1 || i == 2 ? 1f : 0f) : LengthPercent.parse(parts[i]);
             if (values[i] == null) return null;
         }
+        if (reading == Reading.XYWH && (negative(values[2]) || negative(values[3]))) return null;
         LengthPercent top = values[0];
         LengthPercent right = parts.length > 1 ? values[1] : top;
         LengthPercent bottom = parts.length > 2 ? values[2] : top;
@@ -830,7 +831,8 @@ public record ClipPath(@Nullable LengthPercent top, @Nullable LengthPercent righ
         String[] words = words(body);
         int at = 0;
         while (at < words.length && !words[at].equals("at")) at++;
-        if (at > (circle ? 1 : 2)) return null;
+        // A circle takes one radius or none, an ellipse two or none
+        if (circle ? at > 1 : at != 0 && at != 2) return null;
         LengthPercent[] radius = new LengthPercent[2];
         Extent[] extent = {Extent.CLOSEST_SIDE, Extent.CLOSEST_SIDE};
         for (int i = 0; i < at; i++) {
@@ -842,8 +844,7 @@ public record ClipPath(@Nullable LengthPercent top, @Nullable LengthPercent righ
                 if (radius[i] == null || negative(radius[i])) return null;
             }
         }
-        // One radius is both ways
-        if (at == 1) {
+        if (circle && at == 1) {
             radius[1] = radius[0];
             extent[1] = extent[0];
         }
