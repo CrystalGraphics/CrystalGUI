@@ -100,4 +100,17 @@ public class RubyLayoutTest {
         assertTrue(second.box().x() >= first.box().x() + first.box().width() - 0.5f);
         assertTrue(one.box().y() + one.box().height() <= first.box().y() + 0.5f);
     }
+
+    @Test
+    public void anAnnotationWithNoBaseStaysWithTheOthers() {
+        UIElement p = new UIElement().addClass("p"), ruby = new UIElement().addClass("r");
+        UIText base = new UIText("base"), one = new UIText("1"), two = new UIText("2");
+        one.addClass("rt");
+        two.addClass("rt");
+        ruby.append(base).append(one).append(two);
+        p.append(ruby);
+        lay("", p);
+        assertEquals(one.box().y(), two.box().y(), 1f);
+        assertTrue(two.box().x() >= base.box().x() + base.box().width() - 0.5f);
+    }
 }

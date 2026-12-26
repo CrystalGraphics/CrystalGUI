@@ -848,13 +848,14 @@ final class InlineLayout {
     private static CgInlineBox columnBox(TaffyTree taffy, Run run, Part part) {
         float zoom = part.box().zoom;
         FloatSize size = sizeOf(taffy, part);
-        float ascent = size.height;
+        float ascent = Float.NaN;
         for (Box child : part.boxes()) {
             if (child.node.computedStyle().get(StylePropertyRegistry.INLINE_DISPLAY) == InlineDisplay.RUBY_TEXT) continue;
             float baseline = baselineOf(child);
-            if (!Float.isNaN(baseline)) ascent = taffy.getLayout(child.taffyId).location().y + baseline;
+            ascent = Float.isNaN(baseline) ? size.height : taffy.getLayout(child.taffyId).location().y + baseline;
             break;
         }
+        if (Float.isNaN(ascent)) ascent = RubyLayout.emptyBaseline(part.box(), part.column(), size.height);
         return aligned(run, part.box(), size.width / zoom, size.height / zoom, ascent / zoom);
     }
 

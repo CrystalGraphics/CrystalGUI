@@ -108,7 +108,7 @@ final class RubyLayout {
             grid.display = TaffyDisplay.GRID;
             grid.justifyItems = across;
             taffy.setStyle(column.node(), grid);
-            place(column, style, half);
+            place(column, style, half, baseLine(ruby));
             for (Box child : column.boxes()) taffy.markDirty(child.taffyId);
         }
 
@@ -126,7 +126,7 @@ final class RubyLayout {
     }
 
     /** A column's bases side by side in one row, its annotation across them in the other. */
-    private static void place(Column column, ComputedStyle ruby, float half) {
+    private static void place(Column column, ComputedStyle ruby, float half, float line) {
         int bases = 0;
         for (Box child : column.boxes()) {
             if (displayOf(child) != InlineDisplay.RUBY_TEXT) bases++;
@@ -139,7 +139,8 @@ final class RubyLayout {
             boolean under = (annotation ? own : ruby).get(StylePropertyRegistry.RUBY_POSITION) == RubyPosition.UNDER;
             if (annotation) {
                 // Over the base's glyphs, not over its line: into the half-leading a tall line-height leaves
-                LengthPercentageAuto into = LengthPercentageAuto.length(-half);
+                // With no base, the column keeps the height of the line its base would have had
+                LengthPercentageAuto into = LengthPercentageAuto.length(bases == 0 ? line - half : -half);
                 if (under) child.bridge.setMarginTop(into);
                 else child.bridge.setMarginBottom(into);
                 child.bridge.setAlignSelf(under ? AlignItems.FLEX_START : AlignItems.FLEX_END);
@@ -161,6 +162,25 @@ final class RubyLayout {
             taffy.remove(column.node());
         }
         ruby.rubyColumns = null;
+    }
+
+    /** The base line's height, in device pixels. */
+    private static float baseLine(Box ruby) {
+        float line = InlineLayout.lineHeight(ruby.node);
+        if (line <= 0f) {
+            CgFontMetrics font = new ElementFont().family(ruby.node).getLayoutMetrics();
+            line = font.getAscender() + font.getDescender();
+        }
+        return line * ruby.zoom;
+    }
+
+    /** How far down a column {@code height} tall with no base the baseline is, in device pixels. */
+    static float emptyBaseline(Box ruby, Column column, float height) {
+        float half = halfLeading(ruby) * ruby.zoom;
+        float font = new ElementFont().family(ruby.node).getLayoutMetrics().getAscender() * ruby.zoom;
+        Box annotation = column.boxes().get(0);
+        boolean under = annotation.node.computedStyle().get(StylePropertyRegistry.RUBY_POSITION) == RubyPosition.UNDER;
+        return (under ? half : height + half - baseLine(ruby)) + font;
     }
 
     /** What {@code line-height} leaves above and below the base's font, in CSS pixels; 0 when it is {@code normal}. */
