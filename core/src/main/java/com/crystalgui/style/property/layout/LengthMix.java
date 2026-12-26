@@ -1,5 +1,6 @@
 package com.crystalgui.style.property.layout;
 
+import com.crystalgui.style.property.layout.dimension.CalcSize;
 import dev.vfyjxf.taffy.style.CalcExpression;
 import dev.vfyjxf.taffy.style.LengthPercentage;
 import dev.vfyjxf.taffy.style.LengthPercentageAuto;
@@ -7,6 +8,8 @@ import dev.vfyjxf.taffy.style.TaffyDimension;
 
 import javax.annotation.Nullable;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 
 /**
@@ -15,8 +18,10 @@ import java.util.Locale;
  * length, such as {@code auto}.
  *
  * <pre>{@code
- * LengthMix.of(LengthPercentage.length(10), LengthPercentage.percent(0.2f), 0.5f);  // calc((10px) * 0.5 + (20%) * 0.5)
+ * LengthMix.of(LengthPercentage.length(10), LengthPercentage.percent(0.2f), 0.5f);  // calc(5.0000px + 10.0000%)
  * }</pre>
+ *
+ * <p>A blend of a blend is no deeper than one, so a transition interrupted over and over costs the same.</p>
  */
 public final class LengthMix {
 
@@ -26,86 +31,100 @@ public final class LengthMix {
     @Nullable
     public static LengthPercentage of(@Nullable LengthPercentage from, @Nullable LengthPercentage to, float t) {
         if (from == null || to == null) return null;
-        Term a = term(from.isLength(), from.isPercent(), from.getValue(), from.isCalc() ? from.getCalcExpression() : null);
-        Term b = term(to.isLength(), to.isPercent(), to.getValue(), to.isCalc() ? to.getCalcExpression() : null);
+        Sum a = sum(from.isLength(), from.isPercent(), from.getValue(), from.isCalc() ? from.getCalcExpression() : null);
+        Sum b = sum(to.isLength(), to.isPercent(), to.getValue(), to.isCalc() ? to.getCalcExpression() : null);
         if (a == null || b == null) return null;
-        Boolean percent = unit(a, b);
-        if (percent != null) {
-            float value = a.value + (b.value - a.value) * t;
-            return percent ? LengthPercentage.percent(value) : LengthPercentage.length(value);
-        }
-        return LengthPercentage.calc(new Mixed(a, b, t));
+        Sum mixed = a.mix(b, t);
+        Boolean percent = mixed.unit(a, b);
+        if (percent == null) return LengthPercentage.calc(mixed);
+        return percent ? LengthPercentage.percent(mixed.percent) : LengthPercentage.length(mixed.pixels);
     }
 
     @Nullable
     public static LengthPercentageAuto of(LengthPercentageAuto from, LengthPercentageAuto to, float t) {
-        Term a = term(from.isLength(), from.isPercent(), from.getValue(), from.isCalc() ? from.getCalcExpression() : null);
-        Term b = term(to.isLength(), to.isPercent(), to.getValue(), to.isCalc() ? to.getCalcExpression() : null);
+        Sum a = sum(from.isLength(), from.isPercent(), from.getValue(), from.isCalc() ? from.getCalcExpression() : null);
+        Sum b = sum(to.isLength(), to.isPercent(), to.getValue(), to.isCalc() ? to.getCalcExpression() : null);
         if (a == null || b == null) return null;
-        Boolean percent = unit(a, b);
-        if (percent != null) {
-            float value = a.value + (b.value - a.value) * t;
-            return percent ? LengthPercentageAuto.percent(value) : LengthPercentageAuto.length(value);
-        }
-        return LengthPercentageAuto.calc(new Mixed(a, b, t));
+        Sum mixed = a.mix(b, t);
+        Boolean percent = mixed.unit(a, b);
+        if (percent == null) return LengthPercentageAuto.calc(mixed);
+        return percent ? LengthPercentageAuto.percent(mixed.percent) : LengthPercentageAuto.length(mixed.pixels);
     }
 
     /** A {@code calc-size()} is not mixed here: its basis has to agree first. */
     @Nullable
     public static TaffyDimension of(TaffyDimension from, TaffyDimension to, float t) {
-        Term a = term(from.isLength(), from.isPercent(), from.getValue(), from.isCalc() ? from.getCalcExpression() : null);
-        Term b = term(to.isLength(), to.isPercent(), to.getValue(), to.isCalc() ? to.getCalcExpression() : null);
+        Sum a = sum(from.isLength(), from.isPercent(), from.getValue(), from.isCalc() ? from.getCalcExpression() : null);
+        Sum b = sum(to.isLength(), to.isPercent(), to.getValue(), to.isCalc() ? to.getCalcExpression() : null);
         if (a == null || b == null) return null;
-        Boolean percent = unit(a, b);
-        if (percent != null) {
-            float value = a.value + (b.value - a.value) * t;
-            return percent ? TaffyDimension.percent(value) : TaffyDimension.length(value);
-        }
-        return TaffyDimension.calc(new Mixed(a, b, t));
-    }
-
-    /** One end: a number in a unit, or an expression. */
-    private record Term(boolean percent, float value, @Nullable CalcExpression expression) {
-
-        float resolve(float basis) {
-            if (expression != null) return expression.resolve(basis);
-            return percent ? value * basis : value;
-        }
-
-        @Override
-        public String toString() {
-            if (expression != null) return expression.toString();
-            return String.format(Locale.ROOT, percent ? "%.4f%%" : "%.4fpx", percent ? value * 100f : value);
-        }
+        Sum mixed = a.mix(b, t);
+        Boolean percent = mixed.unit(a, b);
+        if (percent == null) return TaffyDimension.calc(mixed);
+        return percent ? TaffyDimension.percent(mixed.percent) : TaffyDimension.length(mixed.pixels);
     }
 
     @Nullable
-    private static Term term(boolean length, boolean percent, float value, @Nullable CalcExpression expression) {
-        if (length || percent) return new Term(percent, value, null);
+    private static Sum sum(boolean length, boolean percent, float value, @Nullable CalcExpression expression) {
+        if (length) return new Sum(value, 0f, List.of());
+        if (percent) return new Sum(0f, value, List.of());
+        if (expression instanceof Sum blended) return blended;
         // calc-size() is a size, not a length
-        if (expression == null || expression.toString().startsWith("calc-size")) return null;
-        return new Term(false, 0f, expression);
+        if (expression == null || expression instanceof CalcSize) return null;
+        return new Sum(0f, 0f, List.of(new Part(expression, 1f)));
     }
 
-    /** Whether both ends are plain numbers of one unit (a zero being of either), and if so whether it is percent. */
-    @Nullable
-    private static Boolean unit(Term a, Term b) {
-        if (a.expression != null || b.expression != null) return null;
-        if (a.percent == b.percent) return a.percent;
-        if (a.value == 0f) return b.percent;
-        if (b.value == 0f) return a.percent;
-        return null;
+    /** A {@code calc()} that is no plain number of pixels and percent, and how much of it there is. */
+    private record Part(CalcExpression expression, float share) {
     }
 
-    private record Mixed(Term a, Term b, float t) implements CalcExpression {
+    /** Some pixels, some percent (as a fraction), and shares of each real {@code calc()}. */
+    private record Sum(float pixels, float percent, List<Part> parts) implements CalcExpression {
+
+        Sum mix(Sum to, float t) {
+            List<Part> mixed = List.of();
+            if (!parts.isEmpty() || !to.parts.isEmpty()) {
+                mixed = new ArrayList<>(parts.size() + to.parts.size());
+                add(mixed, parts, 1f - t);
+                add(mixed, to.parts, t);
+            }
+            return new Sum(pixels + (to.pixels - pixels) * t, percent + (to.percent - percent) * t, mixed);
+        }
+
+        private static void add(List<Part> out, List<Part> parts, float by) {
+            next:
+            for (Part part : parts) {
+                for (int i = 0; i < out.size(); i++) {
+                    if (out.get(i).expression() != part.expression()) continue;
+                    out.set(i, new Part(part.expression(), out.get(i).share() + part.share() * by));
+                    continue next;
+                }
+                out.add(new Part(part.expression(), part.share() * by));
+            }
+        }
+
+        /** Whether this is one plain number, a zero end being of either unit; true for percent, null for neither. */
+        @Nullable
+        Boolean unit(Sum from, Sum to) {
+            if (!parts.isEmpty()) return null;
+            if (pixels != 0f) return percent == 0f ? false : null;
+            if (percent != 0f) return true;
+            return from.percent != 0f || to.percent != 0f;
+        }
+
         @Override
         public float resolve(float basis) {
-            return a.resolve(basis) * (1f - t) + b.resolve(basis) * t;
+            float out = pixels + percent * basis;
+            for (Part part : parts) out += part.expression().resolve(basis) * part.share();
+            return out;
         }
 
         @Override
         public String toString() {
-            return String.format(Locale.ROOT, "calc((%s) * %.5f + (%s) * %.5f)", a, 1f - t, b, t);
+            StringBuilder out = new StringBuilder(String.format(Locale.ROOT, "calc(%.4fpx + %.4f%%", pixels, percent * 100f));
+            for (Part part : parts) {
+                out.append(String.format(Locale.ROOT, " + (%s) * %.5f", part.expression(), part.share()));
+            }
+            return out.append(')').toString();
         }
     }
 }
