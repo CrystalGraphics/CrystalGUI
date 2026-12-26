@@ -1260,7 +1260,7 @@ public final class StyleEngine {
         boolean own;
         if (told != CssDefaults.INHERITED) {
             own = inside = told == CssDefaults.WEB;
-        } else if (goesByItsSheetsName(element)) {
+        } else if (reachedByItsOwnSheet(element)) {
             own = true;
         } else {
             own = above != null && above.webDefaults() != inside && element.isPart() ? above.webDefaults() : inside;
@@ -1268,9 +1268,14 @@ public final class StyleEngine {
         return element.getStyle().setWebDefaults(own, inside);
     }
 
-    private static boolean goesByItsSheetsName(Styleable element) {
+    /**
+     * Whether the rules {@code element}'s widget writes for itself can reach it: it goes by their name, and is not
+     * inside another widget's shadow tree, where only its host's {@code ::part()} does.
+     */
+    private static boolean reachedByItsOwnSheet(Styleable element) {
         Name written = element.webDefaultsFor();
-        return written != null && element instanceof UINode && written.equals(((UINode) element).name());
+        return written != null && !element.isPart() && element instanceof UINode
+                && written.equals(((UINode) element).name());
     }
 
     /** Whether {@code element} is about to be shown for the first time, or again after {@code display: none}. */

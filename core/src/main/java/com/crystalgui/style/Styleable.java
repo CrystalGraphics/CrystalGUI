@@ -207,8 +207,8 @@ public interface Styleable extends StyleScope {
      * The element name this widget's sheet is written for, if it is written for the web's starting values: the widget
      * and its parts take them, and what an app puts in it does not.
      *
-     * <p>It counts only for an element going by that name, so a subclass with a name of its own, which the sheet's
-     * rules miss, keeps what is around it.</p>
+     * <p>It counts only where those rules reach: an element going by that name, outside another widget's shadow
+     * tree. A subclass with a name of its own, or a widget another is made from, keeps what is around it.</p>
      */
     @Nullable
     default Name webDefaultsFor() {

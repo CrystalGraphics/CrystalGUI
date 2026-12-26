@@ -132,11 +132,15 @@ public class CssDefaultsTest {
     public void aWidgetsSetStaysWithTheNameItsSheetIsWrittenFor() {
         ScrollerView same = new ScrollerView() {};
         ScrollerView renamed = new ScrollerView(Name.of("mymod", "list")) {};
+        ScrollerView nested = new ScrollerView();
+        UIElement host = add(document);
+        host.attachShadow().append(nested);
         document.append(same);
         document.append(renamed);
         styled("");
         assertTrue(same.getStyle().webDefaults());
         assertFalse(renamed.getStyle().webDefaults());
+        assertFalse("only its host's ::part() reaches it", nested.getStyle().webDefaults());
     }
 
     @Test
