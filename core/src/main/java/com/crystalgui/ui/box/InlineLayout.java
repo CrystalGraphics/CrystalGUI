@@ -87,6 +87,8 @@ final class InlineLayout {
         private float lineHeight;
         private final List<InlineText.Shadowed> shadows = new ArrayList<>();
         private final ElementFont font = new ElementFont();
+        /** The boxes that are rubies, whose annotations may rise above the first line. */
+        private final List<CgInlineBox> rubies = new ArrayList<>(0);
 
         private Run(Box container) {
             this.container = container;
@@ -151,6 +153,7 @@ final class InlineLayout {
         return (style.isSet(LayoutProperties.DISPLAY) || style.webDefaults())
                 && (style.get(LayoutProperties.DISPLAY) == TaffyDisplay.BLOCK || clampBox)
                 && style.get(StylePropertyRegistry.INLINE_DISPLAY) != InlineDisplay.INLINE
+                && style.get(StylePropertyRegistry.INLINE_DISPLAY) != InlineDisplay.RUBY
                 && !(box.node instanceof InlineText);
     }
 
@@ -193,7 +196,7 @@ final class InlineLayout {
         TaffyPosition position = box.bridge.style.position;
         if (position == TaffyPosition.ABSOLUTE || box.fixedIn != null) return false;
         InlineDisplay level = style.get(StylePropertyRegistry.INLINE_DISPLAY);
-        if (level == InlineDisplay.INLINE || level == InlineDisplay.INLINE_BLOCK) return true;
+        if (level == InlineDisplay.INLINE || level == InlineDisplay.INLINE_BLOCK || level == InlineDisplay.RUBY) return true;
         // On today's values a text nothing placed joins the line; on a browser's it is a block, as a <p> is
         return box.node instanceof InlineText && !style.isSet(LayoutProperties.DISPLAY) && !style.webDefaults();
     }
@@ -231,9 +234,55 @@ final class InlineLayout {
         return null;
     }
 
-    /** What {@code text-box-trim} takes from above ({@code start}) or below a run's lines. */
+    /**
+     * What is taken from above ({@code start}) or below a run's lines: {@code text-box-trim}'s, and as much of the first
+     * line's ruby annotations as rises into the room above it.
+     */
     private static float trim(Run run, @Nullable CgTextLayout laid, boolean start) {
         if (laid == null) return 0f;
+        float risen = start && !run.rubies.isEmpty() ? risen(run, laid) : 0f;
+        return risen + boxTrim(run, laid, start);
+    }
+
+    /** How far the first line grew for its rubies, up to the padding and margins above: Blink's annotation space. */
+    private static float risen(Run run, CgTextLayout laid) {
+        if (laid.lines().isEmpty()) return 0f;
+        float half = halfLeading(run, laid), without = laid.metrics().getAscender(), with = without;
+        for (CgShapedRun shaped : laid.lines().get(0)) {
+            CgInlineBox box = shaped.inlineBox();
+            if (box == null) {
+                if (shaped.resolvedFont() == null) continue;
+                without = Math.max(without, shaped.resolvedFont().getMetrics().getAscender());
+                with = Math.max(with, without);
+            } else if (box.edge() == null) {
+                with = Math.max(with, box.ascent() - half);
+                if (!run.rubies.contains(box)) without = Math.max(without, box.ascent() - half);
+            }
+        }
+        return with <= without ? 0f : Math.min(with - without, roomAbove(run.container));
+    }
+
+    /** {@code block}'s top padding, and the margins collapsed above it unless a border or its clipping holds them off. */
+    private static float roomAbove(Box block) {
+        TaffyStyle style = block.bridge.style;
+        float padding = length(style.padding.top) / block.zoom;
+        if (length(style.border.top) > 0f || block.clips()) return padding;
+        float margin = length(style.margin.top);
+        for (Box at = block; at.host() != null; at = at.host()) {
+            Box host = at.host();
+            int index = host.hosted.indexOf(at);
+            if (index > 0) {
+                margin = Math.max(margin, length(host.hosted.get(index - 1).bridge.style.margin.bottom));
+                break;
+            }
+            TaffyStyle above = host.bridge.style;
+            if (length(above.border.top) > 0f || length(above.padding.top) > 0f || host.clips()) break;
+            margin = Math.max(margin, length(above.margin.top));
+        }
+        return padding + margin / block.zoom;
+    }
+
+    private static float boxTrim(Run run, CgTextLayout laid, boolean start) {
         Box edge = edge(run.container, start);
         if (edge == null || !run.items.contains(edge) || !trimmed(run.container, start)) return 0f;
         TextBoxEdge cut = run.container.node.computedStyle().get(StylePropertyRegistry.TEXT_BOX_EDGE);
@@ -319,7 +368,8 @@ final class InlineLayout {
             while (block && end < under.size() && (inlineLevel(under.get(end)) || inline > 0 && outOfFlow(under.get(end)))) {
                 if (!outOfFlow(under.get(end))) {
                     InlineDisplay level = under.get(end).node.computedStyle().get(StylePropertyRegistry.INLINE_DISPLAY);
-                    asked |= floated(under.get(end)) || level == InlineDisplay.INLINE || level == InlineDisplay.INLINE_BLOCK;
+                    asked |= floated(under.get(end)) || level == InlineDisplay.INLINE || level == InlineDisplay.INLINE_BLOCK
+                            || level == InlineDisplay.RUBY;
                     inline++;
                     if (floated(under.get(end))) floats++;
                 }
@@ -503,6 +553,7 @@ final class InlineLayout {
         List<CgStyleSpan> spans = new ArrayList<>();
         InlineText lead = null;
         run.styles.clear();
+        run.rubies.clear();
         run.starts = new int[run.parts.size() + 1];
         for (int i = 0; i < run.parts.size(); i++) {
             Part part = run.parts.get(i);
@@ -528,7 +579,11 @@ final class InlineLayout {
                 padded(content.inlineSpans(text.length(), piece), part.before() / zoom, part.after() / zoom, spans);
                 text.append(piece);
             } else {
-                spans.add(CgStyleSpan.builder().start(text.length()).end(text.length() + 1).box(inlineBox(run, item))
+                CgInlineBox held = inlineBox(run, item);
+                if (item.node.computedStyle().get(StylePropertyRegistry.INLINE_DISPLAY) == InlineDisplay.RUBY) {
+                    run.rubies.add(held);
+                }
+                spans.add(CgStyleSpan.builder().start(text.length()).end(text.length() + 1).box(held)
                         .startSpace(part.before() / zoom).endSpace(part.after() / zoom).build());
                 text.append(OBJECT);
             }
@@ -623,7 +678,7 @@ final class InlineLayout {
     }
 
     /** {@code line-height} in CSS pixels, 0 for {@code normal}. */
-    private static float lineHeight(UIElement node) {
+    static float lineHeight(UIElement node) {
         float times = node.computedStyle().get(StylePropertyRegistry.LINE_HEIGHT);
         return LineHeightValue.isNormal(times) ? 0f
                 : Math.max(0f, LineHeightValue.pixels(times, node.computedStyle().get(StylePropertyRegistry.FONT_SIZE)));
