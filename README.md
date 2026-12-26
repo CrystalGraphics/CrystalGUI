@@ -359,6 +359,12 @@ The server itself needs no screen, no graphics card and no fonts.
 
 ## A complete desktop environment, windows and taskbar included
 
+<!-- DRAFT PICTURE, the desktop: start -->
+
+<img src="docs/images/readme/desktop.avif" width="880" alt="CrystalGUI's desktop, over a Minecraft garden. A music player is open. The launcher finds a transit map by name and opens it, the taskbar shows a small live picture of the player behind it, and the two windows are dragged to the edges of the screen to sit side by side">
+
+<!-- DRAFT PICTURE, the desktop: end -->
+
 CrystalGUI brings a whole desktop environment with it, drawn over the program it's in. If you've used Windows,
 you already know how it works.
 
