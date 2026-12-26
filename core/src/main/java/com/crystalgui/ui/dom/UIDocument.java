@@ -15,6 +15,7 @@ import com.crystalgui.core.signal.Connection;
 import com.crystalgraphics.trace.CgTrace;
 import com.crystalgui.core.trace.UiTrace;
 import com.crystalgui.render.CgUiPaintContext;
+import com.crystalgui.style.sheet.PageDeclarations;
 import com.crystalgui.style.StyleEngine;
 import com.crystalgui.style.animation.Animation;
 import com.crystalgui.style.animation.DocumentTimeline;
@@ -352,6 +353,10 @@ public final class UIDocument extends UIElement {
     }
 
     static {
+        PageDeclarations.askedBy(() -> {
+            UIDocument running = current();
+            return running == null ? null : running.styles;
+        });
         // A subscriber made inside a running document is told on that document, wherever it runs by then.
         Broadcast.deliverThrough(() -> {
             UIDocument running = UIDocument.RUNNING.get();
