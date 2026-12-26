@@ -3,7 +3,7 @@
 **A complete UI platform for Java: a browser-grade UI engine, a desktop environment and a full IDE, all in one library.**
 
 At its heart is the same kind of engine that a browser has. It keeps a tree of your elements, styles them with CSS, works out
-where everything goes, and draws it. It follows Chromium's CSS, Web Animations API and SVG engines closely, and then goes
+where everything goes, and draws it. It has practically full parity with Chromium's CSS, Web Animations API and SVG engines, and then goes
 beyond them.
 
 CrystalGUI also runs your apps off the render thread, keeps them in sync across a network, and gives them a whole desktop to
