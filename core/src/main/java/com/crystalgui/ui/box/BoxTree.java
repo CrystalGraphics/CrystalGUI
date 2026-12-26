@@ -311,9 +311,8 @@ public final class BoxTree {
         // refresh, which would otherwise hand it back its sheet's `auto` on the next restyle. And it
         // is a BLOCK container unless a sheet says otherwise: CSS's root is one, so children stack
         // vertically at their own heights, where a flex row would stretch each to the whole viewport.
-        boolean vertical = root.writing != null;
-        root.bridge.setWidth(TaffyDimension.length(vertical ? height : width));
-        root.bridge.setHeight(TaffyDimension.length(vertical ? width : height));
+        root.bridge.setWidth(TaffyDimension.length(width));
+        root.bridge.setHeight(TaffyDimension.length(height));
         if (root.appliedStyle == null || !root.appliedStyle.isSet(LayoutProperties.DISPLAY)) {
             root.bridge.setDisplay(TaffyDisplay.BLOCK);
         }
@@ -342,6 +341,7 @@ public final class BoxTree {
                     && (columns.apply(taffy) | tables.apply(taffy) | anchors.apply(taffy)
                     | lanes.apply(taffy) | shrinking.apply(taffy) | calcSizes.apply(taffy)
                     | inline.apply(taffy, this::read) | fitStands()); pass++) {
+                turned.measure(taffy, width, height);
                 taffy.computeLayout(root.taffyId,
                         viewport(width, height));
                 layoutPasses++;
@@ -1131,8 +1131,8 @@ public final class BoxTree {
         if (width == root.pinnedWidth && height == root.pinnedHeight) return;
         root.pinnedWidth = width;
         root.pinnedHeight = height;
-        root.bridge.setWidth(TaffyDimension.length(root.writing != null ? height : width));
-        root.bridge.setHeight(TaffyDimension.length(root.writing != null ? width : height));
+        root.bridge.setWidth(TaffyDimension.length(width));
+        root.bridge.setHeight(TaffyDimension.length(height));
         root.bridge.setMinWidth(TaffyDimension.length(0f));
         root.bridge.setMinHeight(TaffyDimension.length(0f));
         root.bridge.setMaxWidth(TaffyDimension.auto());
@@ -1190,6 +1190,8 @@ public final class BoxTree {
             box.reclassify();
         } else if (computed != box.appliedStyle || hosted != box.appliedHosted) {
             box.appliedHosted = hosted;
+            // The whole style is written again as on the screen, and turned below
+            box.bridge.turned(null);
             BoxStyle.apply(box.bridge, computed, hosted, box.mirrorRoot);
             // A picture is a replaced element, which a container on the web's layout doesn't stretch
             Box host = box.host();
