@@ -351,9 +351,17 @@ public class SvgElementApiTest extends UiDocumentTestBase {
         frame(0.1f);
         warned("in <circle c> does nothing: keySplines has 1 and it needs 2");
         svg.append(new SvgFilter().append(new SvgFilterPrimitive("feGaussianBlur").attribute("stdDeviation", "2")
-                .append(SvgAnimation.animate("stdDeviation").values("1", "5").dur("1s"))));
+                .append(SvgAnimation.animate("kernelUnitLength").values("1", "5").dur("1s"))));
         frame(0.1f);
-        warned("stdDeviation can't be animated");
+        warned("kernelUnitLength can't be animated");
+    }
+
+    @Test
+    public void pathLengthAnimatesThroughTheCascade() {
+        SvgElement svg = load("<path id='p' d='M0 0H10' pathLength='10'>"
+                + "<animate attributeName='pathLength' from='20' to='40' dur='2s'/></path>");
+        frame(1f);
+        assertEquals(30f, svg.find("p").svgStyle().pathLength(), 0.5f);
     }
 
     @Test

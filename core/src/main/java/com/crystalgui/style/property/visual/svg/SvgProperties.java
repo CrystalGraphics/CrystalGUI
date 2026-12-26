@@ -67,7 +67,9 @@ public final class SvgProperties {
                 } catch (NumberFormatException wrong) {
                     return StyleValue.of(raw, null);
                 }
-            }).setWriter(value -> value.isNaN() ? "none" : Float.toString(value));
+            }).setWriter(value -> value.isNaN() ? "none" : Float.toString(value)).setAllowTransition(true)
+            // none is NaN, which has no halfway
+            .setInterpolator((from, to, t) -> from.isNaN() || to.isNaN() ? (t < 0.5f ? from : to) : from + (to - from) * t);
 
     // -- the outline
     public static final StyleProperty<FillRule> FILL_RULE =
