@@ -52,13 +52,14 @@ All of it is drawn on the graphics card, through Vulkan or OpenGL.
 | **100%** (837 of 837) | of the CSS property names in Chromium's source are accepted |
 | **100%** (395 of 395) | of the test values for animations, transitions and view transitions are accepted or refused as a browser should |
 | **96%** (662 of 687) | of the grid layout tests put every element where Chrome does, to within a pixel |
+| **83%** (591 of 708) | of the flexbox layout tests do too |
 | **99%** (744 of 753) | of the SVG test pictures match Chrome, or come close |
 | **100%** (74 of 74) | of the SMIL test animations match Chrome, or come close |
 
 **The tests are public.** They're from [web-platform-tests](https://github.com/web-platform-tests/wpt), which the makers of
 Chrome, Firefox and Safari share. For SVG, we draw the ones that are a plain drawing with no scripts, and compare each with
-what Chrome draws. For grids, we add the tests of [Taffy](https://github.com/DioxusLabs/taffy), a layout library, and compare
-the size and position of every element with Chrome's. Tests that need vertical writing, or a
+what Chrome draws. For grid and flexbox, we use the tests of [Taffy](https://github.com/DioxusLabs/taffy), a layout
+library, as well, and compare the size and position of every element with Chrome's. Tests that need vertical writing, or a
 browser's own scrollbars and buttons, are left out.
 
 ---
