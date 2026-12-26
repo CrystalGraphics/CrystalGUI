@@ -80,6 +80,11 @@ public class ItemSlot extends ItemView {
     @Nullable
     private CgContainers.Slot model;
 
+    @Override
+    public Name webDefaultsFor() {
+        return NAME;
+    }
+
     public ItemSlot() {
         this(NAME);
     }
