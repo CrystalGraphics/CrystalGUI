@@ -15407,6 +15407,14 @@ com/crystalgui/style/property/visual/text/WhiteSpace
   method public wraps ()Z
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/text/WhiteSpace;
   method public,static values ()[Lcom/crystalgui/style/property/visual/text/WhiteSpace;
+com/crystalgui/style/property/visual/text/WhiteSpaceShorthand
+  access public,final
+  extends java/lang/Object
+  implements com/crystalgui/style/property/Shorthand
+  method public <init> ()V
+  method public expand (Ljava/util/List;Ljava/lang/String;Z)Z
+  method public longhands ()Ljava/util/List;
+  method public name ()Ljava/lang/String;
 com/crystalgui/style/property/visual/text/font/FontAlternates
   access public,final,record
   extends java/lang/Record
@@ -16833,6 +16841,10 @@ com/crystalgui/text/PageWords
   method public,static next (Ljava/lang/CharSequence;I)I
   method public,static previous (Ljava/lang/CharSequence;I)I
   method public,static wordAt (Ljava/lang/CharSequence;I)[I
+com/crystalgui/text/PathText
+  access public,final
+  extends java/lang/Object
+  method public,static breakable (Ljava/lang/String;)Ljava/lang/String;
 com/crystalgui/text/Rope
   access public,final
   extends java/lang/Object

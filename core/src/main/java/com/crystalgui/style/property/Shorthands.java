@@ -16,6 +16,7 @@ import com.crystalgui.style.property.visual.anchor.PositionTryShorthand;
 import com.crystalgui.style.property.visual.BackgroundPositionShorthand;
 import com.crystalgui.style.property.visual.text.TextWrapShorthand;
 import com.crystalgui.style.property.visual.text.TextWrapModeShorthand;
+import com.crystalgui.style.property.visual.text.WhiteSpaceShorthand;
 import com.crystalgui.style.property.layout.GridLineShorthand;
 import com.crystalgui.style.animation.AnimationShorthand;
 import com.crystalgui.style.property.visual.text.FontShorthand;
@@ -70,6 +71,7 @@ public final class Shorthands {
             new ContainerShorthand(),
             new TextWrapShorthand(),
             new TextWrapModeShorthand(),
+            new WhiteSpaceShorthand(),
             new BackgroundPositionShorthand(),
             new PositionTryShorthand(),
             ColumnShorthands.COLUMNS,
