@@ -123,6 +123,8 @@ public final class StudioPlayer {
      * hasn't started: a shader still compiling draws nothing twice running.
      */
     private static final double UP = 0.15, UP_SLOW = 0.5;
+    /** A clip's numbers are written this many frames apart: its moments, where every frame would be most of a run. */
+    private static final int NUMBERS_EVERY = 8;
     /** Seconds moved on between the two pictures that have to match. */
     private static final double SOAK = 0.5;
     /** Frames after a change the screen shows it: the commit, its present, then one more. */
@@ -1234,8 +1236,7 @@ public final class StudioPlayer {
             return true;
         });
         batch.add("time has moved on", StudioSteps.SECONDS, 1, clock::still);
-        if (flag(cards.get(0).shot, "numbers")) stillNumbers();
-        else stills();
+        stills();
         batch.then("start the clips", () -> {
             clips();
             return true;
@@ -1276,7 +1277,8 @@ public final class StudioPlayer {
                     // Two pictures match while a transition waits out its delay, too
                     boolean waiting = !moving && card.elements.transitioning();
                     if (!waiting && up(card) && card.last != null && Arrays.equals(card.last, taken.pixels())) {
-                        files.pixels(out(card.id + ".rgb"), taken.pixels(), taken.width(), taken.height());
+                        if (numbers(card)) card.numbers.append(dump(card));
+                        else files.pixels(out(card.id + ".rgb"), taken.pixels(), taken.width(), taken.height());
                         measure(card, taken);
                         finished(card);
                         return;
@@ -1291,43 +1293,6 @@ public final class StudioPlayer {
                 soak |= !card.done && card.failed.isEmpty() && !flag(card.shot, "moving");
             }
             reads.clear();
-            if (pending(false).isEmpty()) return true;
-            if (soak) clock.forward(SOAK);
-            batch.pause(FRAMES + 2);
-            return false;
-        });
-    }
-
-    /** As {@link #stills}, for shots that ask for numbers: each written once two dumps in a row match. */
-    private void stillNumbers() {
-        double[] began = {0};
-        batch.add("two dumps match", SCENE_SECONDS, 0, () -> {
-            List<StudioCard> left = pending(false);
-            if (left.isEmpty()) return true;
-            double now = System.nanoTime() * 1e-9;
-            if (began[0] == 0) began[0] = now;
-            if (!clock.still()) return false;
-            boolean soak = false;
-            for (StudioCard card : left) {
-                guard(card, () -> {
-                    check(card);
-                    boolean moving = flag(card.shot, "moving");
-                    boolean waiting = !moving && card.elements.transitioning();
-                    String dump = numbers(card);
-                    if (!waiting && laidOut() && (moving || dump.equals(card.lastNumbers))) {
-                        files.text(out(card.id + ".numbers"), dump);
-                        finished(card);
-                        return;
-                    }
-                    if (now - began[0] > StudioSteps.SECONDS) {
-                        throw new StudioFault("'two dumps match' took longer than " + (int) StudioSteps.SECONDS
-                                + " seconds: " + (waiting ? "a transition is still running, or waiting to start"
-                                : firstDifference(card.lastNumbers, dump)));
-                    }
-                    card.lastNumbers = dump;
-                });
-                soak |= !card.done && card.failed.isEmpty();
-            }
             if (pending(false).isEmpty()) return true;
             if (soak) clock.forward(SOAK);
             batch.pause(FRAMES + 2);
@@ -1381,59 +1346,9 @@ public final class StudioPlayer {
                     else if (each.frame == frame) act(card, each.action);
                 }
             });
-            if (flag(moving.get(0).shot, "numbers")) frameNumbers(moving, frame);
-            else frame(moving, frame, flying);
+            frame(moving, frame, flying);
         }
         batch.add("every frame is in", StudioSteps.SECONDS, 0, () -> written(flying, 0));
-    }
-
-    /** As {@link #up}, without the wait for shaders: what's still compiling draws nothing, and moves no box. */
-    private boolean laidOut() {
-        return (System.nanoTime() - setUpAt) * 1e-9 >= UP_SLOW;
-    }
-
-    /** A shot's dump: what the picture is cut to and where its pointer is, then every element in it. */
-    private String numbers(StudioCard card) {
-        int[] crop = crop(card);
-        JsonElement pointer = pointer(card, crop[0], crop[1]);
-        // The cursor's own pixels follow from its name
-        if (pointer.isJsonObject()) pointer.getAsJsonObject().remove("art");
-        String at = CgJsonOps.toText(pointer).replaceAll("\\s*\\n\\s*", " ");
-        return "crop\t0\t" + Arrays.toString(crop) + "\t" + at + "\n" + card.elements.numbers();
-    }
-
-    /** The first line of two dumps that isn't the same, for saying what never settles. */
-    private static String firstDifference(@Nullable String before, String after) {
-        if (before == null) return "only one dump was taken";
-        String[] was = before.split("\n"), now = after.split("\n");
-        for (int i = 0; i < Math.min(was.length, now.length); i++) {
-            if (was[i].equals(now[i])) continue;
-            int at = 0;
-            while (at < Math.min(was[i].length(), now[i].length()) && was[i].charAt(at) == now[i].charAt(at)) at++;
-            int from = Math.max(0, at - 80);
-            return "[" + was[i].substring(from, Math.min(was[i].length(), at + 80)) + "] became ["
-                    + now[i].substring(from, Math.min(now[i].length(), at + 80)) + "]";
-        }
-        return was.length + " lines became " + now.length;
-    }
-
-    /** A clip's frame of numbers, and the whole clip's file once the last is in. */
-    private void frameNumbers(List<StudioCard> moving, int frame) {
-        batch.add("frame " + frame + " is written", StudioSteps.SECONDS, 0, () -> {
-            if (!clock.still()) return false;
-            if (frame == 0 && !laidOut()) return false;
-            for (StudioCard card : moving) {
-                if (!card.failed.isEmpty() || frame >= card.frames) continue;
-                guard(card, () -> {
-                    if (frame == 0) check(card);
-                    card.numbers.append("# frame ").append(frame).append('\n').append(numbers(card));
-                    if (++card.framesTaken < card.frames) return;
-                    files.text(out(card.id + ".numbers"), card.numbers.toString());
-                    finished(card);
-                });
-            }
-            return true;
-        });
     }
 
     private record Asked(StudioCard card, int frame, Read read, JsonElement pointer) {
@@ -1456,6 +1371,7 @@ public final class StudioPlayer {
                     guard(card, () -> {
                         Read read = ask(crop(card));
                         if (frame > 0 && !flag(card.shot, "every_frame")) {
+                            note(card, frame);
                             flying.add(new Asked(card, frame, read, pointer(card, read.x, read.y)));
                             card.framesTaken++;
                         } else {
@@ -1480,8 +1396,12 @@ public final class StudioPlayer {
                             check(card);
                             measure(card, taken);
                         }
-                        files.pixels(out(String.format("%s-%04d.rgb", card.id, frame)), taken.pixels(),
-                                taken.width(), taken.height());
+                        // A frame after the first was noted as it was asked for, unless every frame is held still
+                        if (frame == 0 || flag(card.shot, "every_frame")) note(card, frame);
+                        if (!numbers(card)) {
+                            files.pixels(out(String.format("%s-%04d.rgb", card.id, frame)), taken.pixels(),
+                                    taken.width(), taken.height());
+                        }
                         card.pointers.add(pointer(card, read.x, read.y));
                         card.framesTaken++;
                         if (card.framesTaken == card.frames) finished(card);
@@ -1506,8 +1426,10 @@ public final class StudioPlayer {
             Picture taken = next.read().arrived;
             StudioCard card = next.card();
             if (!card.failed.isEmpty()) continue;
-            files.pixels(out(String.format("%s-%04d.rgb", card.id, next.frame())), taken.pixels(), taken.width(),
-                    taken.height());
+            if (!numbers(card)) {
+                files.pixels(out(String.format("%s-%04d.rgb", card.id, next.frame())), taken.pixels(), taken.width(),
+                        taken.height());
+            }
             card.pointers.add(next.pointer());
             if (next.frame() == card.frames - 1) finished(card);
         }
@@ -1620,8 +1542,31 @@ public final class StudioPlayer {
         card.result.add("pointer", pointer(card, taken.x(), taken.y()));
     }
 
+    /** Whether the shot is written as numbers: taken just as a picture is, with its elements kept for its pixels. */
+    private static boolean numbers(StudioCard card) {
+        return flag(card.shot, "numbers");
+    }
+
+    /** A clip's moment, if this frame is one. */
+    private void note(StudioCard card, int frame) {
+        if (numbers(card) && (frame % NUMBERS_EVERY == 0 || frame == card.frames - 1)) {
+            card.numbers.append("# frame ").append(frame).append('\n').append(dump(card));
+        }
+    }
+
+    /** What the picture is cut to and where its pointer is, then every element in it. */
+    private String dump(StudioCard card) {
+        int[] crop = crop(card);
+        JsonElement pointer = pointer(card, crop[0], crop[1]);
+        // The cursor's own pixels follow from its name
+        if (pointer.isJsonObject()) pointer.getAsJsonObject().remove("art");
+        String at = CgJsonOps.toText(pointer).replaceAll("\\s*\\n\\s*", " ");
+        return "crop\t0\t" + Arrays.toString(crop) + "\t" + at + "\n" + card.elements.numbers();
+    }
+
     private void finished(StudioCard card) {
         card.done = true;
+        if (numbers(card)) files.text(out(card.id + ".numbers"), card.numbers.toString());
         report(card);
     }
 

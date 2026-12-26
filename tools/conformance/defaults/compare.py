@@ -1,6 +1,9 @@
 """Compares two folders of element dumps (STUDIO_NUMBERS) and names every element that differs.
 
-    python tools/conformance/defaults/compare.py before after [--show 20]
+    python tools/conformance/defaults/compare.py before after [--also before2] [--show 20]
+
+Some shots don't repeat (an animation already running when its clip starts). Give a second record of the same build
+with --also, and a value that differs between the two befores isn't compared; how many elements that was is said.
 
 Exits 1 if anything differs, including a shot or an element only one side has.
 """
@@ -51,6 +54,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("before", type=Path)
     parser.add_argument("after", type=Path)
+    parser.add_argument("--also", type=Path, help="a second record of what before was taken from")
     parser.add_argument("--show", type=int, default=20, help="differing elements printed")
     args = parser.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")
@@ -59,6 +63,7 @@ def main():
     if not before:
         sys.exit(f"nothing to compare: no dumps in {args.before}")
     elements, moved, shown, whats = 0, 0, 0, Counter()
+    unsteady, unsteady_shots = 0, set()
     failed = {**failures(args.before), **failures(args.after)}
     for name, why in sorted(failed.items()):
         print(f"failed: {name}: {why[:300]}")
@@ -66,12 +71,20 @@ def main():
         print(f"only {'before' if name in before else 'after'}: {name}")
     for name in sorted(before.keys() & after.keys()):
         was, now = load(before[name]), load(after[name])
+        again = load(args.also / name) if args.also and (args.also / name).exists() else {}
         elements += len(was)
         for key in sorted(was.keys() | now.keys()):
             if key in was and key in now:
                 if was[key] == now[key]:
                     continue
                 found = differences(was[key], now[key])
+                if key in again and again[key] != was[key]:
+                    varies = {what for what, _, _ in differences(was[key], again[key])}
+                    unsteady += 1
+                    unsteady_shots.add(name)
+                    found = [each for each in found if each[0] not in varies]
+                    if not found:
+                        continue
             else:
                 found = [("element", "there" if key in was else "none", "there" if key in now else "none")]
             moved += 1
@@ -84,6 +97,9 @@ def main():
                     print(f"    {what}: {old} -> {new}")
     missing = len(before.keys() ^ after.keys())
     print(f"{len(before.keys() & after.keys())} shots, {elements} elements, {moved} differ, {missing} shots on one side only, {len(failed)} failed")
+    if unsteady:
+        print(f"{unsteady} elements of {len(unsteady_shots)} shots vary between the befores, so those values weren't "
+              f"compared: {' '.join(sorted(Path(n).name.removesuffix('.numbers.gz') for n in unsteady_shots)[:12])}")
     if whats:
         print("by what:", ", ".join(f"{what} {count}" for what, count in whats.most_common(15)))
     sys.exit(1 if moved or missing or failed else 0)
