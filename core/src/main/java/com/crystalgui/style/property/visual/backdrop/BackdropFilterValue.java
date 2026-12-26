@@ -165,8 +165,11 @@ public class BackdropFilterValue extends StyleValue<CgBackdropFilter> {
      * }</pre>
      */
     public static CgBackdropFilter interpolate(CgBackdropFilter from, CgBackdropFilter to, float t) {
-        if (t == 0f || from.equals(to)) return from;
-        if (t == 1f) return to;
+        if (from.equals(to)) return from;
+        // Where the lists differ in length an end is padded too, as Chrome keeps it
+        boolean padded = from.filter().steps().size() != to.filter().steps().size();
+        if (!padded && t == 0f) return from;
+        if (!padded && t == 1f) return to;
         // Two colours blend; a colour and glass have nothing between them
         if (solid(from) && solid(to)) {
             return CgBackdropFilter.of(CgFilter.NONE)
