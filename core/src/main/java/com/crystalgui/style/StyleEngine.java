@@ -1,5 +1,7 @@
 package com.crystalgui.style;
 
+import com.crystalgui.ui.dom.UINode;
+import com.crystalgui.ui.dom.Name;
 import com.crystalgui.style.property.visual.text.LineHeightValue;
 import com.crystalgui.style.selector.CompoundSelector;
 import com.crystalgui.style.transition.TransitionSpec;
@@ -1258,12 +1260,22 @@ public final class StyleEngine {
         boolean own;
         if (told != CssDefaults.INHERITED) {
             own = inside = told == CssDefaults.WEB;
-        } else if (element.widgetDefaults() != CssDefaults.INHERITED) {
-            own = element.widgetDefaults() == CssDefaults.WEB;
+        } else if (reachedByItsOwnSheet(element)) {
+            own = true;
         } else {
             own = above != null && above.webDefaults() != inside && element.isPart() ? above.webDefaults() : inside;
         }
         return element.getStyle().setWebDefaults(own, inside);
+    }
+
+    /**
+     * Whether the rules {@code element}'s widget writes for itself can reach it: it goes by their name, and is not
+     * inside another widget's shadow tree, where only its host's {@code ::part()} does.
+     */
+    private static boolean reachedByItsOwnSheet(Styleable element) {
+        Name written = element.webDefaultsFor();
+        return written != null && !element.isPart() && element instanceof UINode
+                && written.equals(((UINode) element).name());
     }
 
     /** Whether {@code element} is about to be shown for the first time, or again after {@code display: none}. */

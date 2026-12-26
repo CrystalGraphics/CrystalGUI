@@ -52,6 +52,11 @@ public class PageStack<K> extends UIElement {
     @Nullable
     private K current;
 
+    @Override
+    public Name webDefaultsFor() {
+        return NAME;
+    }
+
     public PageStack() {
         super(NAME);
     }

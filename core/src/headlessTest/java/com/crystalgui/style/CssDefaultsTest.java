@@ -8,6 +8,8 @@ import com.crystalgui.style.property.layout.LayoutProperties;
 import com.crystalgui.style.property.visual.text.OverflowWrap;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.ui.dom.Attribute;
+import com.crystalgui.ui.dom.Name;
+import com.crystalgui.widget.scroll.ScrollerView;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.dom.UISlot;
@@ -127,11 +129,26 @@ public class CssDefaultsTest {
     }
 
     @Test
+    public void aWidgetsSetStaysWithTheNameItsSheetIsWrittenFor() {
+        ScrollerView same = new ScrollerView() {};
+        ScrollerView renamed = new ScrollerView(Name.of("mymod", "list")) {};
+        ScrollerView nested = new ScrollerView();
+        UIElement host = add(document);
+        host.attachShadow().append(nested);
+        document.append(same);
+        document.append(renamed);
+        styled("");
+        assertTrue(same.getStyle().webDefaults());
+        assertFalse(renamed.getStyle().webDefaults());
+        assertFalse("only its host's ::part() reaches it", nested.getStyle().webDefaults());
+    }
+
+    @Test
     public void aWidgetsSetIsForItsPartsAndNotForWhatAnAppPutsInIt() {
         UIElement widget = new UIElement() {
             @Override
-            public CssDefaults widgetDefaults() {
-                return CssDefaults.WEB;
+            public Name webDefaultsFor() {
+                return name();
             }
         };
         document.append(widget);
