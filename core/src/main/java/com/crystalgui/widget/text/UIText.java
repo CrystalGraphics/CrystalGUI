@@ -1032,7 +1032,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
     private String emphasisMarked = "";
     private int emphasisSize;
 
-    /** The mark beside text in {@code own}, made once for each font and paragraph. */
+    /** The mark beside text in {@code own}, made once for the element until its mark, size or font changes. */
     private EmphasisMark emphasisMark(CgFontFamily family, @Nullable CgFont text) {
         if (emphasisMark != null) return emphasisMark;
         // The mark of the font the text starts in, which suits its script, as a browser's default font for a

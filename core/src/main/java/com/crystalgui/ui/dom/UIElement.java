@@ -1785,14 +1785,14 @@ public class UIElement extends UINode implements EventTarget, Styleable {
         if (box != null) box.markLayoutDirty();
     }
 
-    /**
-     * A font-size change resolves this subtree's {@code em}s again: each was worked out from a size that may have
-     * moved. The rules they came from still match.
-     */
     /** {@code text-box-trim} changed on this element or above it: an element that draws text measures again. */
     protected void blockTrimChanged() {
     }
 
+    /**
+     * A font-size change resolves this subtree's {@code em}s again: each was worked out from a size that may have
+     * moved. The rules they came from still match.
+     */
     @Override
     public void computedChanged(StyleProperty<?> property, @Nullable Object oldValue, @Nullable Object newValue) {
         // NOT ON THE FIRST RESOLUTION: nothing below was resolved against a size that did not exist yet, and a
