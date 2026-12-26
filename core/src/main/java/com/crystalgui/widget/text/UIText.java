@@ -593,6 +593,28 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
         if (readsAttributes) invalidateShaping();
     }
 
+    /** Whether {@code text-transform} draws a string of another length, as capitals do {@code ß}. */
+    private boolean transformLengthens() {
+        return transformed.length() != transformedFrom.length()
+                && !computedStyle().get(StylePropertyRegistry.TEXT_TRANSFORM).equals(TextTransform.NONE);
+    }
+
+    /** Where {@code written}, an offset into the text, falls in what is drawn. */
+    private int drawnOffset(int written) {
+        if (!transformLengthens()) return written;
+        int past = written - transformedFrom.length();
+        if (past >= 0) return transformed.length() + past;
+        return transformedBy.apply(transformedFrom.substring(0, written)).length();
+    }
+
+    /** {@link #drawnOffset}'s inverse: inside what one character became, that character's offset. */
+    private int writtenOffset(int drawn) {
+        if (drawn < 0 || !transformLengthens()) return drawn;
+        int at = 0;
+        while (at < transformedFrom.length() && drawnOffset(at + 1) <= drawn) at++;
+        return at;
+    }
+
     private String ownContent() {
         return ownContent(false);
     }
@@ -1207,7 +1229,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
         int own = Math.max(0, limit - lead.length() - trail.length());
         for (Map.Entry<String, HighlightStyle> entry : styles.entrySet()) {
             for (TextRange range : highlights.get(entry.getKey())) {
-                TextRange clipped = range.clippedTo(own);
+                TextRange clipped = TextRange.of(drawnOffset(range.start()), drawnOffset(range.end())).clippedTo(own);
                 if (clipped == null) continue;
                 for (int i = clipped.start(); i < clipped.end(); i++) perChar[i + lead.length()] = entry.getValue();
             }
@@ -1344,7 +1366,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
             if (x < at + run.totalAdvance()) {
                 // Into the element's own text: a point on generated content is on none of it
                 int offset = paragraphStart(lines, lineIndex) + offsetInRun(run, x - at) - lead.length();
-                return offset < 0 || offset >= ownContent().length() ? -1 : offset;
+                return offset < 0 || offset >= ownContent().length() ? -1 : writtenOffset(offset);
             }
             at += run.totalAdvance();
         }
