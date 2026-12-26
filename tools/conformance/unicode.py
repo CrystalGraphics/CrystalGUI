@@ -15,13 +15,11 @@ FILES = ["BidiCharacterTest.txt", "BidiTest.txt", "auxiliary/LineBreakTest.txt",
 HOME = Path.home() / ".cache" / "crystalgui" / "unicode" / VERSION
 
 
-def here():
-    """The folder they're in, each file downloaded first where it isn't there yet."""
-    HOME.mkdir(parents=True, exist_ok=True)
-    for path in FILES:
-        to = HOME / Path(path).name
-        if to.is_file():
-            continue
+def fetch(path):
+    """The file at `path` under the version's ucd folder, downloaded first where it isn't there yet."""
+    to = HOME / Path(path).name
+    if not to.is_file():
+        HOME.mkdir(parents=True, exist_ok=True)
         print("Downloading " + BASE + path, file=sys.stderr)
         request = urllib.request.Request(BASE + path, headers={"User-Agent": "conformance-tests"})
         with urllib.request.urlopen(request) as reply:
@@ -30,6 +28,13 @@ def here():
         part = to.with_suffix(".part")
         part.write_bytes(data)
         part.replace(to)
+    return to
+
+
+def here():
+    """The folder the test files are in, each downloaded first where it isn't there yet."""
+    for path in FILES:
+        fetch(path)
     return HOME
 
 
