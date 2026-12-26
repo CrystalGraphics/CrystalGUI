@@ -11,9 +11,9 @@ interface Page {
     /** Its stylesheets and tree, on a fresh document. A throw costs this test alone. */
     void build(UIDocument document) throws Exception;
 
-    /** How long the picture may stay incomplete before it is taken as it stands. */
+    /** How long the picture may stay incomplete before the test fails. Long, since a busy machine starves what loads. */
     default long patienceNanos() {
-        return 6_000_000_000L;
+        return 30_000_000_000L;
     }
 
     /** Between frames, {@code age} frames in: for what needs the styles of the first. */

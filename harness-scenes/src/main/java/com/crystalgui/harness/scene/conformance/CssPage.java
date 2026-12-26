@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.Base64;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import javax.annotation.Nullable;
@@ -80,7 +81,7 @@ final class CssPage implements Page {
     private static final String STAGE = """
             .wpt-stage { width: 800px; height: 600px; background-color: #FFFFFF; overflow: hidden; display: block;
                          pointer-events: none; }
-            .wpt-bits { position: fixed !important; left: 660px !important; top: 596px !important; flex-direction: row !important; height: 4px !important; z-index: 2147483647 !important; display: flex !important; }
+            .wpt-bits { position: fixed !important; left: 640px !important; top: 596px !important; flex-direction: row !important; height: 4px !important; z-index: 2147483647 !important; display: flex !important; }
             .wpt-bit { width: 9px !important; height: 4px !important; display: block !important; }
             .wpt-on { background-color: #000000 !important; }
             .wpt-off { background-color: #FFFFFF !important; }
@@ -90,14 +91,17 @@ final class CssPage implements Page {
             BROWSER_SHEET = StyleSheet.parse(BROWSER, "a browser's defaults");
 
     /** The index in cells, read back from the picture: a wrong picture shows another number. */
-    static final int BITS = 15;
+    static final int BITS = 16;
+    /** Where the cells are: a row from here, {@code CELL} wide each. */
+    static final int BITS_X = 640, BITS_Y = 596, CELL = 9;
 
     /** An element named as an HTML tag, its attributes there for selectors. */
     private static final class Tag extends UIElement {
         final Map<String, String> attributes = new HashMap<>();
 
         Tag(String tag) {
-            super(Name.of(tag));
+            // Element names here are lowercase; inline SVG's and MathML's aren't
+            super(Name.of(tag.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9._-]", "-")));
         }
 
         @Override

@@ -7,16 +7,25 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
 
+import javax.annotation.Nullable;
+
 /**
  * Judges pictures on worker threads and appends a line each to {@code results.tsv}:
- * {@code index, status, differs, inked cells, frames}. Writes only the pictures that don't match, as
- * {@code t<index>.png}. Chrome's are {@code t<index>.png} and, for CSS, {@code r<index>.png} of its reference.
+ * {@code index, status, differs, inked cells, frames, chrome}. Writes only the pictures that don't match, as
+ * {@code t<index>.png}.
+ *
+ * <p>A test that names references is judged against them ({@link References}): {@code match} or {@code off}, with
+ * {@code differs} in pixels, and {@code chrome} its verdict against Chrome's picture, {@code -} where there is none. A
+ * page that is only a reference gets the line {@code drawn}. A test that names none is judged against Chrome's alone.
+ * Chrome's are {@code t<k>.png} and, for CSS, {@code r<k>.png} of its reference, {@code k} from {@link #chromeIndex}.</p>
  *
  * <pre>{@code
  * results.picture(page.index(), page.comparison(), rgb, frames);   // any thread
@@ -41,12 +50,21 @@ final class Results implements AutoCloseable {
     private final AtomicLong waited = new AtomicLong(), reading = new AtomicLong(), writing = new AtomicLong(),
             judging = new AtomicLong();
 
+    final References references = new References();
+    private final Map<Integer, Integer> chromeIndex = new ConcurrentHashMap<>();
+    private final Map<Integer, Comparison> comparisons = new ConcurrentHashMap<>();
+
     Results(Path chrome, Path out) throws IOException {
         this.chrome = chrome;
         this.out = out;
         Files.createDirectories(out);
         lines = new PrintWriter(Files.newBufferedWriter(out.resolve("results.tsv"), StandardCharsets.UTF_8,
                 StandardOpenOption.CREATE, StandardOpenOption.APPEND), true);
+    }
+
+    /** The number Chrome's picture of a test is filed under, where its recording numbered it differently. */
+    void chromeIndex(int index, int recorded) {
+        chromeIndex.put(index, recorded);
     }
 
     /** {@code raw} is RGBA bytes, premultiplied, bottom row first. Waits while the workers are far behind. */
@@ -71,36 +89,71 @@ final class Results implements AutoCloseable {
     void failed(int index, String why) {
         System.out.println("[conformance] " + index + " failed: " + why);
         line(index, "failed", 0, 0, 0);
+        if (references.isReference(index)) workers.execute(() -> references.lost(index).forEach(this::judged));
     }
 
     private void judge(int index, Comparison comparison, int[] pixels, int frames) throws IOException {
-        Path shot = chrome.resolve("t" + index + ".png");
-        if (!Files.exists(shot)) {
-            line(index, "no-chrome", 0, 0, frames);
-            return;
-        }
-        int[] theirs = read(shot);
         if (comparison == Comparison.CSS) {
-            Path reference = chrome.resolve("r" + index + ".png");
-            if (!Files.exists(reference) || !Comparison.passes(theirs, read(reference))) {
-                line(index, "chrome-fails", 0, 0, frames);
-                return;
-            }
             // The index the page draws in cells: a picture of another test shows another number
             int drawn = 0;
-            for (int k = 0; k < CssPage.BITS; k++) if ((pixels[598 * WIDTH + 664 + 9 * k] >> 16 & 255) < 128) drawn |= 1 << k;
+            int middle = (CssPage.BITS_Y + 2) * WIDTH + CssPage.BITS_X + 4;
+            for (int k = 0; k < CssPage.BITS; k++) if ((pixels[middle + CssPage.CELL * k] >> 16 & 255) < 128) drawn |= 1 << k;
             if (drawn != index) {
                 line(index, "stale", 0, 0, frames);
                 write(index, pixels);
+                if (references.isReference(index)) references.lost(index).forEach(this::judged);
                 return;
             }
-            for (int y = 596; y < HEIGHT; y++) {
-                for (int x = 660; x < WIDTH; x++) pixels[y * WIDTH + x] = theirs[y * WIDTH + x] = 0xFFFFFF;
-            }
         }
-        Comparison.Verdict verdict = comparison.compare(pixels, theirs);
+        unstamp(pixels);
+        comparisons.put(index, comparison);
+        if (references.isTest(index) || references.isReference(index)) {
+            references.drawn(index, pixels, frames).forEach(this::judged);
+            if (!references.isTest(index)) line(index, "drawn", 0, 0, frames);
+            return;
+        }
+        Comparison.Verdict verdict = against(index, comparison, pixels);
+        if (verdict == null) {
+            line(index, "no-chrome", 0, 0, frames);
+            return;
+        }
         line(index, verdict.status(), verdict.differs(), verdict.ink(), frames);
         if (!verdict.status().equals("match")) write(index, pixels);
+    }
+
+    private void judged(References.Judged test) {
+        try {
+            if (test.missing() != null) System.out.println("[conformance] " + test.test() + " failed: " + test.missing());
+            Comparison.Verdict chromes = against(test.test(), comparisons.get(test.test()), test.pixels());
+            line(test.test(), test.passed() ? "match" : "off", test.differs(), 0, test.frames(),
+                    chromes == null ? "-" : chromes.status());
+            if (!test.passed() || chromes != null && !chromes.status().equals("match")
+                    && !chromes.status().equals("chrome-fails")) write(test.test(), test.pixels());
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    /** The verdict against Chrome's picture of a test, {@code chrome-fails} where Chrome fails it; null without one. */
+    @Nullable
+    private Comparison.Verdict against(int index, Comparison comparison, int[] pixels) throws IOException {
+        int recorded = chromeIndex.getOrDefault(index, chromeIndex.isEmpty() ? index : -1);
+        Path shot = chrome.resolve("t" + recorded + ".png");
+        if (!Files.exists(shot)) return null;
+        int[] theirs = read(shot);
+        Path reference = chrome.resolve("r" + recorded + ".png");
+        if (comparison == Comparison.CSS && Files.exists(reference) && !Comparison.passes(theirs, read(reference))) {
+            return new Comparison.Verdict("chrome-fails", 0, 0);
+        }
+        unstamp(theirs);
+        return comparison.compare(pixels, theirs);
+    }
+
+    /** The cells blanked, in the old recordings' place too: they differ between any two pages. */
+    private static void unstamp(int[] pixels) {
+        for (int y = CssPage.BITS_Y; y < HEIGHT; y++) {
+            for (int x = CssPage.BITS_X; x < WIDTH; x++) pixels[y * WIDTH + x] = 0xFFFFFF;
+        }
     }
 
     /** RGBA bytes, premultiplied, bottom row first, over white. */
@@ -120,8 +173,12 @@ final class Results implements AutoCloseable {
     }
 
     private void line(int index, String status, int differs, int ink, int frames) {
+        line(index, status, differs, ink, frames, "-");
+    }
+
+    private void line(int index, String status, int differs, int ink, int frames, String chromes) {
         synchronized (lines) {
-            lines.println(index + "\t" + status + "\t" + differs + "\t" + ink + "\t" + frames);
+            lines.println(index + "\t" + status + "\t" + differs + "\t" + ink + "\t" + frames + "\t" + chromes);
         }
     }
 

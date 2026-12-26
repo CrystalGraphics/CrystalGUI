@@ -52,7 +52,10 @@ One group:
 ./gradlew conformance --suite=grid
 ```
 
-The groups are `names`, `reading`, `movement`, `grid`, `flexbox` and `text`.
+The groups are `names`, `reading`, `movement`, `grid`, `flexbox`, `text`, `svg_pictures`, `svg_animations` and
+`css_pictures`. The last is about 21,000 pictures, so it only runs when you name it.
+
+The picture groups need a graphics card, and download web-platform-tests the first time (about 70 MB, 350 MB on disk).
 
 Only the checks that mention something, in every group:
 
@@ -69,8 +72,11 @@ CrystalGUI with those answers:
 ./gradlew conformance --record
 ```
 
-It needs Google Chrome and Python 3. The first time, it also downloads the tests themselves, about 350 MB. Before the scores, it says how
-many of your Chrome's answers are the same as ours. A newer Chrome can answer a few of them differently, so it also says which version each of us asked.
+It needs Google Chrome and Python 3. The first time, it also downloads the tests themselves. Before the scores, it says how
+many of your Chrome's answers are the same as ours.
+
+For the picture groups it takes your Chrome's pictures too, and keeps them. From then on each picture group says how many
+tests pass, how many match Chrome, and how many do both, and only the last counts in the table. A newer Chrome can answer a few of them differently, so it also says which version each of us asked.
 
 ## What each group is
 
@@ -80,6 +86,7 @@ many of your Chrome's answers are the same as ours. A newer Chrome can answer a 
 | **Reading CSS** | is a value taken or refused, as Chrome does? | [web-platform-tests](https://github.com/web-platform-tests/wpt), the tests that browser makers share |
 | **Movement** | partway through an animation or a transition, is the value the same? | web-platform-tests |
 | **Grid**, **Flexbox** | is every element where Chrome puts it, to within a pixel? | [Taffy](https://github.com/DioxusLabs/taffy), a layout library. The grid tests also have web-platform-tests' pages about subgrids |
+| **SVG pictures**, **SVG animations**, **CSS pictures** | drawn by CrystalGUI, does the test's page look like the page it says it should? | web-platform-tests, among them the W3C's SVG suite |
 | **Text** | which way does each letter run, where can a line break, and what's one character, or one word? | [Unicode](https://www.unicode.org/reports/tr41/), which sets the standard for text on every computer. The answers are in its files, so Chrome isn't asked |
 
 ## How a score is counted
@@ -92,6 +99,17 @@ many of your Chrome's answers are the same as ours. A newer Chrome can answer a 
    - it's for printing
    - our test player can't ask it yet. Those are named *not played yet*, and they're still to do
 4. **Everybody runs the same versions:** one commit of web-platform-tests, one of Taffy, Unicode 18, and Chrome 159's answers.
+
+## How a picture is judged
+
+A picture test names a second page, its *reference*, which has to look the same: it draws the answer some simpler way. Some name a
+page that has to look different instead. CrystalGUI draws both and compares every pixel, allowing only the difference the test
+itself writes down. Browsers are scored this way on [wpt.fyi](https://wpt.fyi).
+
+Two wrong pictures can be the same picture, blank ones most of all. So a test that looks like its reference and not like
+Chrome's picture of it fails too. Those are listed by name, in `pictures-css-not-chrome.txt` and its neighbours, so the score is
+the same without Chrome. A test that names no reference can only be held against Chrome's picture, and is left out until
+`--record` has taken one.
 
 ## If you're changing CrystalGUI
 

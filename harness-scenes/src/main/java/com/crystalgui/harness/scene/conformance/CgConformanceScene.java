@@ -22,11 +22,12 @@ import com.crystalgui.ui.dom.UIDocument;
 
 /**
  * Draws picture tests many at a time, each in a document and view of its own at 800 by 600, reads each picture back by
- * itself and judges it against Chrome's. A test's picture is taken once its paint left nothing missing or stood in for.
+ * itself and judges it against the pages it names and Chrome's picture ({@link Results}). A test's picture is taken once its paint left nothing missing or stood in for.
  *
  * <p>{@code -Dcrystalgui.harness.conformance.manifest=<file>}: a test a line, {@code index<TAB>css<TAB>tree file} or
- * {@code index<TAB>svg<TAB>path<TAB>kind<TAB>margin}, a path from {@code .root}. {@code .chrome}: the folder of Chrome's
- * pictures; {@code .out}: where {@code results.tsv} and the pictures that don't match go; {@code .slots} (16).</p>
+ * {@code index<TAB>svg<TAB>path<TAB>kind<TAB>margin}, a path from {@code .root}; either may end in {@code refs=} and the
+ * pages it is judged against ({@link References}), a page of them on a line of its own, and {@code chrome=} and the number
+ * Chrome's picture is filed under. {@code .chrome}: the folder of Chrome's pictures; {@code .out}: where {@code results.tsv} and the pictures that don't match go; {@code .slots} (16).</p>
  */
 public class CgConformanceScene implements InteractiveSceneLifecycle {
 
@@ -39,7 +40,7 @@ public class CgConformanceScene implements InteractiveSceneLifecycle {
      * left to make, and past the second regardless.
      */
     private static final long STAND_IN_NANOS = 250_000_000L, STAND_IN_MOST_NANOS = 6_000_000_000L;
-    /** Past this a picture with something still missing is taken as it stands, and said. */
+    /** A page is given at least this many frames before its patience counts. */
     private static final int CEILING = 240;
     private static final float STEP = 1f / 120f;
     /** How often a slot still waiting is painted again: every frame would be hundreds of paints for one answer. */
@@ -109,8 +110,13 @@ public class CgConformanceScene implements InteractiveSceneLifecycle {
         }
     }
 
+    /** {@code index css tree} or {@code index svg path kind margin}, then {@code refs=} and {@code chrome=} where known. */
     private void page(String[] test) {
         int index = Integer.parseInt(test[0]);
+        for (String field : test) {
+            if (field.startsWith("refs=")) results.references.expect(index, field.substring(5));
+            if (field.startsWith("chrome=")) results.chromeIndex(index, Integer.parseInt(field.substring(7)));
+        }
         waiting.add(test[1].equals("css") ? new CssPage(index, Paths.get(test[2]))
                 : new SvgPage(index, root, test[2], test[3], test.length > 4 ? test[4] : "0"));
     }
@@ -161,10 +167,8 @@ public class CgConformanceScene implements InteractiveSceneLifecycle {
                 if (slot.age >= FLOOR) slot.paintAt = System.nanoTime() + REPAINT_NANOS;
                 return;
             }
-            if (!done) {
-                System.out.println("[conformance] " + page.index() + " never came complete");
-            }
-            read(stage, frame, page.index(), page.comparison(), slot.age);
+            if (done) read(stage, frame, page.index(), page.comparison(), slot.age);
+            else results.failed(page.index(), "never came complete");
         } catch (RuntimeException | StackOverflowError e) {
             results.failed(page.index(), e.toString());
         }

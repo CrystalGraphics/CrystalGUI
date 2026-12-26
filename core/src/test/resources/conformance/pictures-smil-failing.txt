@@ -1,0 +1,7 @@
+svg/import
+  svg/import/animate-elem-11-t-manual.svg
+  svg/import/animate-elem-28-t-manual.svg
+  svg/import/animate-elem-31-t-manual.svg
+  svg/import/animate-elem-77-t-manual.svg
+  svg/import/animate-elem-78-t-manual.svg
+  svg/import/interact-pevents-04-t-manual.svg

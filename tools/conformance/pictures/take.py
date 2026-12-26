@@ -1,18 +1,20 @@
-"""Takes Chrome's picture of each CSS picture test and of its reference, and writes each page as the scene reads it.
+"""Takes Chrome's pictures of a suite's tests, and writes each CSS page as the scene reads it.
 
-    python -I -X utf8 tools/conformance/pictures/take.py --out <folder>             # every usable test
-    python -I -X utf8 tools/conformance/pictures/take.py --out <folder> --sample 40  # that many of each css/ area
-    python -I -X utf8 tools/conformance/pictures/take.py --out <folder> --only css-masking
+    python -I -X utf8 tools/conformance/pictures/take.py --list <list> --out <folder>            # record what a list names
+    python -I -X utf8 tools/conformance/pictures/take.py --list <list> --out <folder> --only css-masking
+    python -I -X utf8 tools/conformance/pictures/take.py --write --suite css --list <list>       # write a list again
 
-The folder gets manifest.txt (what run.py draws), tests.txt (index and path), chrome/t<i>.png and r<i>.png, tree/t<i>.txt,
-and assets/ (what run.py takes as --assets).
+A list is `# <count>\t<why left out>` lines, then a test a line: its path, and for an SVG one `svg|html` and the page's
+margin. The suites are css, svg (still pictures) and smil (held at 2 seconds).
+
+The folder gets manifest.txt (what the scene draws), tests.txt (index and path), chrome/t<i>.png and, for css,
+r<i>.png of the reference, tree/t<i>.txt and assets/.
 """
 import argparse
 import collections
 import functools
 import http.server
 import os
-import random
 import re
 import sys
 import threading
@@ -40,31 +42,81 @@ LEFT_OUT = (
 MATCH = re.compile(r"<link[^>]*rel\s*=\s*[\"']?match[\"']?[^>]*>")
 
 
-def tests(root, sample, only):
-    """((index, path) of every test that counts, how many each reason left out). An index is the test's place among all
-    of them, so --only keeps it."""
-    found, left = collections.defaultdict(list), collections.Counter()
-    for folder, _, files in os.walk(root / "css"):
+def walk(root, folder, extensions):
+    for at, _, files in os.walk(root / folder):
         for name in files:
-            path = os.path.relpath(os.path.join(folder, name), root).replace("\\", "/")
-            if os.path.splitext(name)[1].lower() not in (".html", ".htm", ".xht", ".xhtml") or NOT_A_TEST.search(path):
-                continue
-            text = (root / path).read_text(encoding="utf-8", errors="ignore")
-            if not re.search(r"rel\s*=\s*[\"']?match", text):
-                continue
-            reason = next((why for why, applies in LEFT_OUT if applies(path, text)), None)
-            if reason:
-                left[reason] += 1
+            if os.path.splitext(name)[1].lower() in extensions:
+                yield os.path.relpath(os.path.join(at, name), root).replace("\\", "/")
+
+
+def read(root, path):
+    return (root / path).read_text(encoding="utf-8", errors="ignore")
+
+
+def css_tests(root):
+    """(a row of every picture test that counts, how many each reason left out)."""
+    rows, left = [], collections.Counter()
+    for path in walk(root, "css", (".html", ".htm", ".xht", ".xhtml")):
+        if NOT_A_TEST.search(path):
+            continue
+        text = read(root, path)
+        if not re.search(r"rel\s*=\s*[\"']?(mis)?match", text):
+            continue
+        reason = next((why for why, applies in LEFT_OUT if applies(path, text)), None)
+        if reason:
+            left[reason] += 1
+        else:
+            rows.append(path)
+    return sorted(rows, key=lambda path: (path.split("/")[1], path)), left
+
+
+def svg_tests(root):
+    """The still pictures of svg/: files that are SVG, or a page holding nothing but SVG."""
+    rows, left = [], collections.Counter()
+    for path in walk(root, "svg", (".html", ".htm", ".xhtml", ".svg", ".xht")):
+        if NOT_A_TEST.search(path) or ".sub." in path:
+            continue
+        text = read(root, path)
+        if re.search(r"testharness\.js|<script|reftest-wait", text, re.I):
+            left["needs JavaScript"] += 1
+        elif re.search(r"<(animate|set|animateTransform|animateMotion)\b", text, re.I):
+            left["animated, scored with the animations"] += 1
+        elif re.search(r"<(foreignObject|iframe|object|img|embed|audio|video)\b", text, re.I):
+            left["holds more than SVG"] += 1
+        elif path.lower().endswith(".svg"):
+            rows.append(f"{path}\tsvg\t0")
+        else:
+            body = re.sub(r"<!--.*?-->", "", text, flags=re.S)
+            found = re.search(r"<body[^>]*>(.*)</body>", body, flags=re.S | re.I)
+            body = found.group(1) if found else body
+            rest = re.sub(r"<svg\b.*?</svg\s*>|<style\b.*?</style>", "", body, flags=re.S | re.I)
+            if re.search(r"<svg\b", body, re.I) and not re.sub(r"<[^>]+>", "", rest).strip():
+                margin = 0 if re.search(r"body\s*\{[^}]*margin\s*:\s*0", text) else 8
+                rows.append(f"{path}\thtml\t{margin}")
             else:
-                found[path.split("/")[1]].append(path)
-    rows = []
-    for area in sorted(found):
-        paths = sorted(found[area])
-        if sample:
-            random.Random(area).shuffle(paths)
-            paths = sorted(paths[:sample])
-        rows += paths
-    return [(i, path) for i, path in enumerate(rows) if only in path], left
+                left["holds more than SVG"] += 1
+    return sorted(rows), left
+
+
+def smil_tests(root):
+    """The SVG files that animate with SMIL and need no script."""
+    rows, left = [], collections.Counter()
+    for path in walk(root, "svg", (".svg",)):
+        if NOT_A_TEST.search(path):
+            continue
+        text = read(root, path)
+        if not re.search(r"<(animate|set|animateTransform|animateMotion)\b", text):
+            continue
+        if re.search(r"<script|testharness", text):
+            left["needs JavaScript"] += 1
+        elif re.search(r"<(foreignObject|iframe|image)\b", text):
+            left["holds more than SVG"] += 1
+        else:
+            rows.append(f"{path}\tsvg\t0")
+    return sorted(rows), left
+
+
+SUITES = {"css": css_tests, "svg": svg_tests, "smil": smil_tests}
 
 
 def reference(root, path):
@@ -112,34 +164,50 @@ class Server(http.server.ThreadingHTTPServer):
 
 def main():
     options = argparse.ArgumentParser()
-    options.add_argument("--out", type=Path, required=True)
-    options.add_argument("--sample", type=int, default=0, help="that many tests of each css/ area, the same every time")
+    options.add_argument("--list", type=Path, required=True)
+    options.add_argument("--out", type=Path)
+    options.add_argument("--suite", choices=SUITES, help="with --write")
+    options.add_argument("--write", action="store_true", help="write the list again from the tests")
     options.add_argument("--only", default="", help="only tests with this in their path")
     options.add_argument("--tabs", type=int, default=8)
     options = options.parse_args()
     started = time.monotonic()
     root = wpt.here().resolve()
-    wanted, left = tests(root, options.sample, options.only)
+    if options.write:
+        rows, left = SUITES[options.suite](root)
+        text = "".join(f"# {count}\t{why}\n" for why, count in left.most_common()) + "".join(row + "\n" for row in rows)
+        options.list.write_text(text, encoding="utf-8", newline="\n")
+        print(f"{len(rows)} tests; left out: {dict(left)}")
+        return
+    rows = [line.split("\t") for line in options.list.read_text(encoding="utf-8").splitlines() if line and line[0] != "#"]
+    # A test's index is its place in the list, so --only keeps it
+    wanted = [(i, row) for i, row in enumerate(rows) if options.only in row[0]]
+    css = all(len(row) == 1 for row in rows)
+    time_held = 2 if "smil" in options.list.name else None
     out = options.out.resolve()
     for each in ("chrome", "tree"):
         (out / each).mkdir(parents=True, exist_ok=True)
     mount(root, out)
-    print(f"{len(wanted)} tests, listed in {time.monotonic() - started:.0f} s; left out: {dict(left)}", flush=True)
+    print(f"{len(wanted)} tests", flush=True)
 
     server = Server(("127.0.0.1", 0), functools.partial(Files, directory=str(root)))
     threading.Thread(target=server.serve_forever, daemon=True).start()
     base = f"http://127.0.0.1:{server.server_port}/"
 
     def take(tab, test):
-        index, path = test
-        other = reference(root, path)
+        index, row = test
+        path = row[0]
+        other = reference(root, path) if css else None
         if other:
             tab.open(base + urllib.parse.quote(other, safe="/?=&"))
             (out / "chrome" / f"r{index}.png").write_bytes(tab.picture())
         tab.open(base + urllib.parse.quote(path))
+        if time_held is not None:
+            tab.value(f"(() => {{ const s = document.documentElement; s.pauseAnimations(); s.setCurrentTime({time_held});"
+                      " return new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))) })()")
         (out / "chrome" / f"t{index}.png").write_bytes(tab.picture())
-        text = convert(root, path, tab.value(DUMP))
-        (out / "tree" / f"t{index}.txt").write_text(text, encoding="utf-8", newline="\n")
+        if css:
+            (out / "tree" / f"t{index}.txt").write_text(convert(root, path, tab.value(DUMP)), encoding="utf-8", newline="\n")
 
     chrome = browser()
     try:
@@ -147,14 +215,14 @@ def main():
             lost = running.each(wanted, take)
     finally:
         server.shutdown()
-    missing = {test for test, _ in lost}
-    (out / "leftout.tsv").write_text("".join(f"{count}\t{why}\n" for why, count in left.most_common()), encoding="utf-8", newline="\n")
-    (out / "tests.txt").write_text("".join(f"{i}\t{path}\n" for i, path in wanted), encoding="utf-8", newline="\n")
-    (out / "manifest.txt").write_text("".join(f"{i}\tcss\t{(out / 'tree' / f't{i}.txt').as_posix()}\n" for i, path in wanted
-                                              if (i, path) not in missing), encoding="utf-8", newline="\n")
+    (out / "tests.txt").write_text("".join(f"{i}\t{row[0]}\n" for i, row in wanted), encoding="utf-8", newline="\n")
+    # Every test is in the manifest: one Chrome never drew is judged "no-chrome"
+    lines = (f"{i}\tcss\t{(out / 'tree' / f't{i}.txt').as_posix()}" if css else f"{i}\tsvg\t" + "\t".join(row)
+             for i, row in wanted)
+    (out / "manifest.txt").write_text("".join(line + "\n" for line in lines), encoding="utf-8", newline="\n")
     (out / "version.txt").write_text(f"wpt {wpt.COMMIT}\nchrome {browser_version(chrome)}\n", encoding="utf-8", newline="\n")
-    for (index, path), why in lost:
-        print(f"  no picture: {index} {path}: {why}")
+    for (index, row), why in lost:
+        print(f"  no picture: {index} {row[0]}: {why}")
     print(f"{len(wanted) - len(lost)} recorded, {len(lost)} not, in {time.monotonic() - started:.0f} s")
 
 
