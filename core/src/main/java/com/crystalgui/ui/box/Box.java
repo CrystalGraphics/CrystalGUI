@@ -1,5 +1,6 @@
 package com.crystalgui.ui.box;
 
+import com.crystalgui.style.property.layout.WritingMode;
 import dev.vfyjxf.taffy.style.TaffyDisplay;
 import com.crystalgraphics.svg.render.SvgPaths;
 import com.crystalgraphics.api.vector.CgVectorPath;
@@ -158,6 +159,13 @@ public final class Box {
     /** A held box's stand-in in its own parent's layout, what it was last sized from, and where the layout put it. */
     @Nullable
     NodeId stand;
+    /** Its writing mode where that is vertical; null is horizontal. */
+    @Nullable WritingMode writing;
+    /** Its stand-in in its host's Taffy tree, where its lines run the other way: see {@link TurnedLayout}. */
+    @Nullable NodeId proxy;
+    /** As a root of its own: the content size it measured, and the size it was last given. */
+    float turnedWidth, turnedHeight, givenWidth, givenHeight;
+    boolean pinnedTurn;
     @Nullable
     ComputedStyle standFor;
     /** The style of the stand-in's parent when it was last fitted, whose padding places it in a grid. */

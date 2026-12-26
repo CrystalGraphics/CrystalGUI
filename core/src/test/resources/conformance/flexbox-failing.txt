@@ -1,8 +1,2 @@
 taffy/flex/absolute_safe_static_outer_cb_tentative.html
   every element is where Chrome puts it
-taffy/flex/intrinsic_sizing_main_size_column.html
-  every element is where Chrome puts it
-taffy/flex/intrinsic_sizing_main_size_column_nested.html
-  every element is where Chrome puts it
-taffy/flex/intrinsic_sizing_main_size_column_wrap.html
-  every element is where Chrome puts it

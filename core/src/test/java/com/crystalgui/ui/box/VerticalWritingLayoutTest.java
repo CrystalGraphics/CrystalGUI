@@ -1,0 +1,71 @@
+package com.crystalgui.ui.box;
+
+import com.crystalgui.style.sheet.StyleSheet;
+import com.crystalgui.testsupport.UiDocumentTestBase;
+import com.crystalgui.ui.dom.UIElement;
+import org.junit.Test;
+
+import static org.junit.Assert.assertEquals;
+
+public class VerticalWritingLayoutTest extends UiDocumentTestBase {
+
+    private UIElement element(UIElement parent, String cls) {
+        UIElement element = new UIElement();
+        element.addClass(cls);
+        parent.append(element);
+        return element;
+    }
+
+    private static String rect(UIElement e) {
+        Box box = e.box();
+        return (int) box.x() + "," + (int) box.y() + " " + (int) box.width() + "x" + (int) box.height();
+    }
+
+    private static final String SHEET = ".page { display: block; width: 300px; } "
+            + ".v { display: block; writing-mode: vertical-rl; height: 100px; } "
+            + ".lr { writing-mode: vertical-lr; } "
+            + ".line { display: block; width: 20px; height: 40px; } "
+            + ".after { display: block; height: 10px; }";
+
+    @Test
+    public void blocksStackAcrossAndTheBoxIsAsWideAsTheyAre() {
+        document.styles().addStylesheet(StyleSheet.parse(SHEET));
+        UIElement page = element(document, "page");
+        UIElement vertical = element(page, "v");
+        UIElement first = element(vertical, "line");
+        UIElement second = element(vertical, "line");
+        UIElement after = element(page, "after");
+        document.update(800f, 600f);
+        assertEquals("0,0 300x100", rect(vertical));
+        assertEquals("280,0 20x40", rect(first));
+        assertEquals("260,0 20x40", rect(second));
+        assertEquals("0,100 300x10", rect(after));
+        vertical.addClass("lr");
+        document.update(800f, 600f);
+        assertEquals("0,0 20x40", rect(first));
+        assertEquals("20,0 20x40", rect(second));
+    }
+
+    @Test
+    public void aBoxSizedByItsContentAndBackToHorizontal() {
+        document.styles().addStylesheet(StyleSheet.parse(
+                ".row { display: flex; flex-direction: row; align-items: flex-start; } "
+                        + ".v { display: block; } .up { writing-mode: vertical-lr; } "
+                        + ".line { display: block; width: 20px; height: 40px; }"));
+        UIElement row = element(document, "row");
+        UIElement box = element(row, "v");
+        element(box, "line");
+        UIElement second = element(box, "line");
+        UIElement next = element(row, "line");
+        box.addClass("up");
+        document.update(800f, 600f);
+        assertEquals("0,0 40x40", rect(box));
+        assertEquals("20,0 20x40", rect(second));
+        assertEquals("40,0 20x40", rect(next));
+        box.removeClass("up");
+        document.update(800f, 600f);
+        assertEquals("0,0 20x80", rect(box));
+        assertEquals("0,40 20x40", rect(second));
+        assertEquals("20,0 20x40", rect(next));
+    }
+}
