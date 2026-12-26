@@ -1,6 +1,6 @@
 # CrystalGUI
 
-**A complete UI platform for Java: a browser-grade engine, a desktop environment and a full IDE, all in one library.**
+**A complete UI platform for Java: a browser-grade UI engine, a desktop environment and a full IDE, all in one library.**
 
 At its heart is the same kind of engine that a browser has. It keeps a tree of your elements, styles them with CSS, works out
 where everything goes, and draws it. It has practically full parity with Chromium's CSS, animation and SVG, and then goes
