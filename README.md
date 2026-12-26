@@ -89,6 +89,12 @@ part of that command yet.
 
 ## Practically full CSS parity with Chromium
 
+<!-- DRAFT PICTURE, prices dashboard: start -->
+
+<img src="docs/images/readme/dashboard.avif" width="880" alt="A prices app made with CrystalGUI: a table of coffee, wheat, copper and other goods with live prices, beside a photo and a chart of the one that's chosen. The chart bends into each new one, and then night comes down the whole page">
+
+<!-- DRAFT PICTURE, prices dashboard: end -->
+
 This isn't a small language that looks like CSS. It's the CSS you'd write for Chrome, read and drawn by an engine written in
 Java. **CrystalGUI accepts all 764 CSS properties in Chromium's source that a stylesheet can use,** and we
 [check it against the browsers' own tests](#how-close-is-it-to-chrome).
