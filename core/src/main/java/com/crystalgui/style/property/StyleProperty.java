@@ -95,9 +95,16 @@ public class StyleProperty<VALUE> {
     @Nullable
     private VALUE webInitial;
 
-    /** {@code CssDefaults}'s. */
-    public void setWebInitial(VALUE value) {
+    /**
+     * Says it starts somewhere else in a browser. Set where the property is declared.
+     *
+     * <pre>{@code
+     * FLEX_SHRINK = create("flex-shrink", 0f).webInitial(1f);
+     * }</pre>
+     */
+    public StyleProperty<VALUE> webInitial(VALUE value) {
         webInitial = value;
+        return this;
     }
 
     /**

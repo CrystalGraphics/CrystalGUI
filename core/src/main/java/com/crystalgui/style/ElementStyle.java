@@ -565,7 +565,7 @@ public final class ElementStyle {
         if (inherit || p.isInheritable()) {
             var parent = host.inheritsFrom();
             if (parent != null) {
-                T v = settled ? parent.getStyle().getSettled(p) : parent.getStyle().getComputed(p);
+                T v = settled ? parent.getStyle().settledSet(p) : parent.getStyle().getComputed(p);
                 if (v != null) return v;
             }
         }
@@ -653,13 +653,20 @@ public final class ElementStyle {
      * written, a transition has not started, so the displayed value is still the old one whatever was written.</p>
      */
     public <T> T getSettled(StyleProperty<T> p) {
+        T set = settledSet(p);
+        return set != null ? set : p.initialValue(web);
+    }
+
+    /** {@link #getSettled}, or null where nothing set it here or above. */
+    @Nullable
+    private <T> T settledSet(StyleProperty<T> p) {
         StyleSlot<T> slot = computeCandidateSlot(p, true);
         if (slot != null && !slot.unset()) return slot.value();
         if (fromParent(p, slot)) {
             var parent = host.inheritsFrom();
-            if (parent != null) return parent.getStyle().getSettled(p);
+            if (parent != null) return parent.getStyle().settledSet(p);
         }
-        return p.initialValue(web);
+        return null;
     }
 
     /** The winning candidate at {@code origin} alone, or null when there is none there. */

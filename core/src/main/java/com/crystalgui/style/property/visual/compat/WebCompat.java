@@ -395,7 +395,7 @@ public final class WebCompat {
      * are not markup, rely on it. {@code collapse} and {@code preserve-breaks} turn it on.
      */
     public static final StyleProperty<String> WHITE_SPACE_COLLAPSE = keyword("white-space-collapse", "preserve", true,
-            "collapse", "preserve", "preserve-breaks", "break-spaces");
+            "collapse", "preserve", "preserve-breaks", "break-spaces").webInitial("collapse");
     public static final StyleProperty<String> TEXT_RENDERING = keyword("text-rendering", "auto", true,
             "auto", "optimizespeed", "optimizelegibility", "geometricprecision");
     public static final StyleProperty<String> TEXT_SIZE_ADJUST = prop("text-size-adjust", "auto", true,

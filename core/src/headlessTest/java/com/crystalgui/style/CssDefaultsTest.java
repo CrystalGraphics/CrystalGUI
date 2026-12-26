@@ -3,6 +3,7 @@ package com.crystalgui.style;
 import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.layout.LayoutProperties;
+import com.crystalgui.style.property.visual.text.OverflowWrap;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.UIDocument;
@@ -162,6 +163,16 @@ public class CssDefaultsTest {
         popup.setOpener(null);
         document.update(100, 100);
         assertEquals(0f, shrink(row), 0f);
+    }
+
+    @Test
+    public void anInheritedValueNothingSetIsTheElementsOwnStart() {
+        UIElement today = add(document);
+        UIElement web = add(today);
+        web.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
+        styled("");
+        assertEquals(OverflowWrap.NORMAL, web.getStyle().computed().get(StylePropertyRegistry.OVERFLOW_WRAP));
+        assertEquals(OverflowWrap.NORMAL, web.getStyle().getSettled(StylePropertyRegistry.OVERFLOW_WRAP));
     }
 
     @Test

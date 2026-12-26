@@ -1,14 +1,6 @@
 package com.crystalgui.style;
 
 import com.crystalgui.style.property.StyleProperty;
-import com.crystalgui.style.property.StylePropertyRegistry;
-import com.crystalgui.style.property.layout.LayoutProperties;
-import com.crystalgui.style.property.visual.text.OverflowWrap;
-import com.crystalgui.style.property.visual.text.TextAlign;
-import dev.vfyjxf.taffy.style.BoxSizing;
-import dev.vfyjxf.taffy.style.FlexDirection;
-import dev.vfyjxf.taffy.style.TaffyDimension;
-import dev.vfyjxf.taffy.style.TaffyDisplay;
 
 /**
  * Which values an element's unsaid properties start at: this engine's, or a web browser's.
@@ -39,21 +31,6 @@ public enum CssDefaults {
     TODAY,
     /** A browser's: a block, whose flex items are a row that shrinks, sized by its content box. */
     WEB;
-
-    static {
-        web(LayoutProperties.DISPLAY, TaffyDisplay.BLOCK);
-        web(LayoutProperties.FLEX_DIRECTION, FlexDirection.ROW);
-        web(LayoutProperties.FLEX_SHRINK, 1f);
-        web(LayoutProperties.BOX_SIZING, BoxSizing.CONTENT_BOX);
-        web(LayoutProperties.MIN_WIDTH, TaffyDimension.AUTO);
-        web(LayoutProperties.MIN_HEIGHT, TaffyDimension.AUTO);
-        web(StylePropertyRegistry.OVERFLOW_WRAP, OverflowWrap.NORMAL);
-        web(StylePropertyRegistry.TEXT_ALIGN, TextAlign.START);
-    }
-
-    private static <T> void web(StyleProperty<T> property, T value) {
-        property.setWebInitial(value);
-    }
 
     /** Whether {@code property} starts somewhere else under {@link #WEB}. */
     public static boolean differs(StyleProperty<?> property) {
