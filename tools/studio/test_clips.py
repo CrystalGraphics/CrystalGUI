@@ -1,6 +1,7 @@
 """clips.py: a WebP clip is lossy at 95 unless it says otherwise, lossless means every pixel, and an AVIF keeps its timing."""
 import tempfile
 import unittest
+import weakref
 from pathlib import Path
 
 import numpy as np
@@ -115,6 +116,26 @@ class AvifTest(unittest.TestCase):
                 back.load()
                 lasts.append(back.info["duration"])
         self.assertEqual(lasts, [500, 250])
+
+    def test_frames_read_one_at_a_time_make_the_same_file_and_are_let_go(self):
+        made, alive = frames(), []
+
+        def read(i):
+            frame = made[i].copy()
+            alive.append(weakref.ref(frame))
+            self.assertLessEqual(sum(one() is not None for one in alive), 3)
+            return frame
+
+        for name, how in (("a.avif", {}), ("a.webp", {}), ("b.webp", {"lossless": True})):
+            path = self.path.with_name(name)
+            clips.save(clips.faded(made, 4), 25, path, **how)
+            whole = path.read_bytes()
+            clips.save(clips.faded(clips.Frames(len(made), read), 4), 25, path, **how)
+            self.assertEqual(path.read_bytes(), whole)
+
+    def test_a_clip_that_fades_ends_beside_its_start(self):
+        made = [Image.new("RGB", (8, 8), (value, 0, 0)) for value in (40, 100, 100, 100, 100)]
+        self.assertEqual([frame.getpixel((0, 0))[0] for frame in clips.faded(made, 3)], [40, 100, 50, 0, 20])
 
     def test_a_slow_glow_ends_where_the_game_did(self):
         made = [Image.new("RGB", (64, 48), (round(20 + i / 3), 10, 40)) for i in range(90)]

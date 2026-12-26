@@ -9484,29 +9484,6 @@ css/css-text/parsing/text-wrap-valid.html
   takes text-wrap: revert-layer
 css/css-text/parsing/white-space-collapse-valid.html
   takes white-space-collapse: revert-layer
-css/css-text/parsing/white-space-shorthand.html
-  takes white-space: collapse
-  takes white-space: wrap
-  takes white-space: collapse wrap
-  takes white-space: wrap collapse
-  takes white-space: preserve nowrap
-  takes white-space: nowrap preserve
-  takes white-space: collapse nowrap
-  takes white-space: nowrap collapse
-  takes white-space: preserve
-  takes white-space: preserve wrap
-  takes white-space: wrap preserve
-  takes white-space: break-spaces
-  takes white-space: break-spaces wrap
-  takes white-space: wrap break-spaces
-  takes white-space: preserve-breaks
-  takes white-space: preserve-breaks wrap
-  takes white-space: wrap preserve-breaks
-  takes white-space: preserve-breaks nowrap
-  takes white-space: nowrap preserve-breaks
-css/css-text/parsing/white-space-valid.html
-  takes white-space: break-spaces
-  takes white-space: pre-line
 css/css-text/parsing/word-spacing-valid.html
   takes word-spacing: calc(2ch - 30%)
   takes word-spacing: calc(40% + 50px)
