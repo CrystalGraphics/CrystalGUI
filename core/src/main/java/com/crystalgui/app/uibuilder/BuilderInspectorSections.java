@@ -580,8 +580,10 @@ public final class BuilderInspectorSections {
                     "Where children sit along the direction, and how spare room is shared between them.");
             styleRow(form, fields, node, LayoutProperties.ALIGN_ITEMS, "Align items",
                     "Where children sit across the direction.");
-            styleRow(form, fields, node, LayoutProperties.GAP, "Gap",
-                    "The space between children, as a length: 4px, or 4px 8px for rows then columns.");
+            styleRow(form, fields, node, LayoutProperties.ROW_GAP, "Row gap",
+                    "The space between children one above the other, as a length: 4px.");
+            styleRow(form, fields, node, LayoutProperties.COLUMN_GAP, "Column gap",
+                    "The space between children side by side, as a length: 8px.");
 
             if (parent == null) return;
             // AS A CHILD: what its parent does with it.
