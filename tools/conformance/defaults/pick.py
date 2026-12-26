@@ -37,10 +37,10 @@ def shot(file):
 
 
 def varied(shots, count):
-    """Greedy cover: each pick adds the most that nothing picked so far has, a windowed shot at a third of a stage's."""
+    """Greedy cover: each pick adds the most that nothing picked so far has, a windowed shot at a tenth of a stage's."""
     picked, seen, left = [], set(), dict(shots)
     while left and len(picked) < count:
-        best = max(left, key=lambda name: (len(left[name][0] - seen) * (3 if left[name][2] else 1), name))
+        best = max(left, key=lambda name: (len(left[name][0] - seen) * (10 if left[name][2] else 1), name))
         seen |= left.pop(best)[0]
         picked.append(best)
     return picked, len(seen)
