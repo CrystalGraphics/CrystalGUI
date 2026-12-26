@@ -11779,6 +11779,7 @@ com/crystalgui/style/property/StyleProperty
   method public isAllowTransition ()Z
   method public isDiscrete ()Z
   method public isInheritable ()Z
+  method public isNegativeCoded ()Z
   method public isResetElided ()Z
   method public parsing (Ljava/util/function/UnaryOperator;)Lcom/crystalgui/style/property/StyleProperty;
   method public refusing (Ljava/util/function/Predicate;)Lcom/crystalgui/style/property/StyleProperty;
@@ -11787,6 +11788,7 @@ com/crystalgui/style/property/StyleProperty
   method public setDiscrete (Z)Lcom/crystalgui/style/property/StyleProperty;
   method public setInheritable (Z)Lcom/crystalgui/style/property/StyleProperty;
   method public setInterpolator (Lcom/crystalgui/style/property/IValueInterpolator;)Lcom/crystalgui/style/property/StyleProperty;
+  method public setNegativeCoded (Z)Lcom/crystalgui/style/property/StyleProperty;
   method public setWriter (Lcom/crystalgui/style/property/StyleProperty$ValueWriter;)Lcom/crystalgui/style/property/StyleProperty;
   method public toString ()Ljava/lang/String;
   method public write (Ljava/lang/Object;)Ljava/lang/String;
@@ -15122,6 +15124,7 @@ com/crystalgui/style/property/visual/text/LineHeightValue
   method public isFontRelative ()Z
   method public resolveAgainst (F)Ljava/lang/Float;
   method public,static isNormal (F)Z
+  method public,static pixels (FF)F
 com/crystalgui/style/property/visual/text/OverflowWrap
   access public,final,enum
   extends java/lang/Enum
