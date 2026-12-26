@@ -266,16 +266,14 @@ Put an `animate` **inside** the shape it changes. This ring grows and fades at t
 Read the first one like this: *change `r` from 14 to 52, take 2 seconds, and never stop repeating.*
 
 - **`attributeName`** is what changes. It can be any property a shape's CSS can have, such as `r`, `opacity`, `fill` or
-  `stroke-dashoffset`, and also `viewBox`, `points`, `class`, and the ends of a `line`: `x1`, `y1`, `x2` and `y2`.
+  `stroke-dashoffset`, or an attribute that CSS has no property for, such as a gradient's `offset`. Those have
+  [their own section](#animate-gradients-filters-and-more).
 - **`values`** is a list of what it changes to, with `;` between them. There can be as many as you like.
 - **`dur`** is how long one run takes.
 - **`repeatCount`** is how many runs there are. `indefinite` never stops.
 
 For only two values, you can write `from="14" to="52"`. If you leave `from` out, it starts from what the shape has already.
 `by="38"` adds that much to it.
-
-**An attribute that isn't in CSS can't be animated at the moment,** such as a stop's `offset` or a blur's `stdDeviation`. It
-does nothing, and the log says it `can't be animated`. <!-- wrong -->
 
 **In Java:**
 
@@ -318,6 +316,166 @@ Changes the shape's `transform`. `type` says which kind, and the values are what
 star.append(SvgAnimation.animateTransform("rotate")
         .values("-30 60 60", "30 60 60", "-30 60 60").dur("2s").repeatIndefinitely());
 ```
+
+---
+
+## Animate gradients, filters and more
+
+Some of what you write in an SVG has no CSS property, such as where a gradient's colour sits, or how much a filter blurs.
+An `animate` can change those too. Each card below changes one, and its label says which:
+
+<p><img src="../../../images/svg/reference/animation/attributes.webp" alt="Six moving cards: a shine sliding across a gold bar, the colours of a ring turning, a moon's reflection rippling, a green gem whose glow swells and fades, a lamp moving behind a dark sign, and words travelling along a curved road" width="880"></p>
+
+Put it inside the element that has the attribute. This is the gold bar, where one of the gradient's three colours slides from
+one end to the other and back:
+
+```xml
+<svg class="card" viewBox="0 0 240 120">
+  <linearGradient id="shine">
+    <stop offset="0" stop-color="#c98a1c"/>
+    <stop offset="0" stop-color="#fff3b0">
+      <animate attributeName="offset" values="0;1;0" dur="4s" repeatCount="indefinite"/>
+    </stop>
+    <stop offset="1" stop-color="#c98a1c"/>
+  </linearGradient>
+  <rect fill="url(#shine)" x="30" y="32" width="180" height="56" rx="14"/>
+</svg>
+```
+
+The `animate` is inside the `stop`, so `offset` is that stop's. Every shape that's filled with `url(#shine)` shows the change,
+and you can animate a gradient or a filter once for all of them.
+
+| Put it in | What it can change |
+|---|---|
+| `stop` | `offset` |
+| `linearGradient` or `radialGradient` | `x1`, `y1`, `x2`, `y2`, `cx`, `cy`, `r`, `fx`, `fy`, `fr`, `gradientTransform`, `gradientUnits`, `spreadMethod` and `href` |
+| `pattern` | `x`, `y`, `width`, `height`, `patternTransform`, `viewBox` and the rest of its attributes |
+| a filter step, such as `feGaussianBlur` | its own attributes, such as `stdDeviation`, `baseFrequency`, `values`, `dx` and `scale` |
+| a light, such as `fePointLight` | where it is and where it points, such as `x`, `azimuth` and `limitingConeAngle` |
+| `filter` or `mask` | `x`, `y`, `width`, `height` and its `Units` attributes |
+| `marker` | `refX`, `refY`, `markerWidth`, `markerHeight`, `orient` and `viewBox` |
+| `text` | `x`, `y`, `dx`, `dy`, `rotate` and `textLength` |
+| `textPath` | `startOffset`, `href` and `side` |
+| `use` or `image` | `href`, and where it is and how big |
+| `svg`, `symbol` or `view` | `viewBox` and `preserveAspectRatio` |
+
+**A gradient's or a pattern's transform uses `animateTransform`,** with `attributeName` set to `gradientTransform` or
+`patternTransform`. Without it, `animateTransform` changes `transform`. This turns the ring's colours:
+
+```xml
+<animateTransform attributeName="gradientTransform" type="rotate" from="0 0.5 0.5" to="360 0.5 0.5" dur="4s" repeatCount="indefinite"/>
+```
+
+`0.5 0.5` is the point they turn round. A gradient counts in parts of the shape it fills, so that's the middle.
+
+**In Java,** find the element by its `id` and add the animation to it:
+
+```java
+SvgNode stop = drawing.find("middle");
+stop.append(SvgAnimation.animate("offset").values("0", "1", "0").dur("4s").repeatIndefinitely());
+
+drawing.find("spin").append(SvgAnimation.animateTransform("rotate").attributeName("gradientTransform")
+        .fromTo("0 0.5 0.5", "360 0.5 0.5").dur("4s").repeatIndefinitely());
+```
+
+**Numbers slide, and words switch.** A list such as a `text`'s `x` slides one number at a time, so both lists need the same
+count. A word such as `spreadMethod`'s `reflect` has nothing in between, so it changes at once.
+
+<details>
+<summary>The SVG in these pictures</summary>
+
+They're all in an `svg` with the `.card` CSS from the top of this page, at `280px` by `140px`.
+
+**The gold bar**
+
+```xml
+<svg class="card" viewBox="0 0 240 120">
+  <linearGradient id="shine">
+    <stop offset="0" stop-color="#c98a1c"/>
+    <stop offset="0" stop-color="#fff3b0">
+      <animate attributeName="offset" values="0;1;0" dur="4s" repeatCount="indefinite"/>
+    </stop>
+    <stop offset="1" stop-color="#c98a1c"/>
+  </linearGradient>
+  <rect fill="url(#shine)" x="30" y="32" width="180" height="56" rx="14"/>
+</svg>
+```
+
+**The turning ring**
+
+```xml
+<svg class="card" viewBox="0 0 240 120">
+  <linearGradient id="spin">
+    <stop offset="0" stop-color="#6ec6ff"/>
+    <stop offset="1" stop-color="#ff5e8a"/>
+    <animateTransform attributeName="gradientTransform" type="rotate" from="0 0.5 0.5" to="360 0.5 0.5" dur="4s" repeatCount="indefinite"/>
+  </linearGradient>
+  <circle fill="none" stroke="url(#spin)" stroke-width="16" cx="120" cy="60" r="40"/>
+</svg>
+```
+
+**The ripples**
+
+```xml
+<svg class="card" viewBox="0 0 240 120">
+  <filter id="ripple" x="-0.1" y="-0.2" width="1.2" height="1.4">
+    <feTurbulence type="fractalNoise" baseFrequency="0.02 0.08" seed="3">
+      <animate attributeName="baseFrequency" values="0.02 0.08;0.035 0.14;0.02 0.08" dur="4s" repeatCount="indefinite"/>
+    </feTurbulence>
+    <feDisplacementMap in="SourceGraphic" scale="14" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+  <rect fill="#1d3557" width="240" height="120"/>
+  <g filter="url(#ripple)">
+    <circle fill="#fff1c4" cx="120" cy="44" r="24"/>
+    <path fill="none" stroke="#6ec6ff" stroke-width="5" d="M20 84 H220 M44 100 H196"/>
+  </g>
+</svg>
+```
+
+**The glowing gem**
+
+```xml
+<svg class="card" viewBox="0 0 240 120">
+  <filter id="glow" x="-1" y="-1" width="3" height="3">
+    <feGaussianBlur stdDeviation="2">
+      <animate attributeName="stdDeviation" values="2;10;2" dur="2s" repeatCount="indefinite"/>
+    </feGaussianBlur>
+  </filter>
+  <path id="gem" fill="#7ee08a" d="M120 20 L150 52 L120 100 L90 52 Z" filter="url(#glow)"/>
+  <path fill="#c8f7cf" d="M120 32 L138 52 L120 82 L102 52 Z"/>
+</svg>
+```
+
+**The lamp**
+
+```xml
+<svg class="card" viewBox="0 0 240 120">
+  <filter id="lamp" x="0" y="0" width="1" height="1">
+    <feDiffuseLighting lighting-color="#ffdca8" diffuseConstant="1.2" surfaceScale="1">
+      <fePointLight x="40" y="50" z="36">
+        <animate attributeName="x" values="30;210;30" dur="4s" repeatCount="indefinite"/>
+      </fePointLight>
+    </feDiffuseLighting>
+  </filter>
+  <rect fill="#888888" width="240" height="120" filter="url(#lamp)"/>
+  <text x="120" y="68" text-anchor="middle" font-size="24" fill="#2c313b">THE CELLAR</text>
+</svg>
+```
+
+**The road**
+
+```xml
+<svg class="card" viewBox="0 0 240 120">
+  <path id="road" fill="none" stroke="#4b5563" stroke-width="2" d="M-10 80 C50 10 90 10 120 60 S190 110 250 40"/>
+  <text font-size="18" fill="#ffd257">
+    <textPath href="#road" startOffset="0%">Onward to the harbour!
+      <animate attributeName="startOffset" values="0%;36%;0%" dur="4s" repeatCount="indefinite"/>
+    </textPath>
+  </text>
+</svg>
+```
+
+</details>
 
 ---
 
@@ -429,6 +587,9 @@ click. `click` by itself means the shape the animation is in, which needs an `id
 | `1s; chest.click` | several of them. It starts at each one |
 | `indefinite` | never by itself. [Java starts it](#start-it-from-java-and-hear-it-end) |
 
+**`accessKey()` never starts anything,** as in web browsers. To start one with a key, listen for the key in Java and
+[start it from there](#start-it-from-java-and-hear-it-end).
+
 These decide what happens at the end, and in between:
 
 | Attribute | What it does | If you leave it out |
@@ -458,6 +619,7 @@ drawing.animation("open").onEnd(() -> title.setText("Come in"));
 | `drawing.play("open")` | starts it now. If it's running already, `restart` decides what happens |
 | `drawing.stop("open")` | ends it now |
 | `drawing.animation("open")` | the animation itself, for `onBegin`, `onRepeat` and `onEnd` |
+| `drawing.animation("open").getSimpleDuration()` | one run's length in seconds, `0.5` here |
 | `drawing.pauseAnimations()` | stops the drawing's clock, so all of its animations stand still. `unpauseAnimations()` starts it again |
 | `drawing.setCurrentTime(1.5f)` | moves the clock to a second and a half. `currentTime()` says where it is |
 
