@@ -75,6 +75,7 @@ import com.crystalgui.style.property.visual.text.TextSecurity;
 import com.crystalgui.style.property.visual.text.TextDecorationLine;
 import com.crystalgui.style.property.visual.text.TextOverflow;
 import com.crystalgui.ui.box.Box;
+import dev.vfyjxf.taffy.geometry.FloatRect;
 import com.crystalgui.render.InkOverflow;
 import com.crystalgui.style.property.visual.inline.InlineDisplay;
 import com.crystalgui.ui.box.Measurable;
@@ -1725,11 +1726,15 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
         // In a line with its siblings, the run draws the words
         if (box.isInline()) return;
         var general = getStyle().getGeneralGroup();
-        float contentWidth = box.contentBoxWidth();
-        float contentX = box.border().left + box.padding().left
-                + general.textOffsetX().resolve(box.width());
-        float contentY = box.border().top + box.padding().top
-                + general.textOffsetY().resolve(box.height());
+        // A vertical box's words are placed as its lines see it, and turned to it as they are drawn
+        boolean vertical = box.writing() != null;
+        float width = vertical ? box.height() : box.width(), height = vertical ? box.width() : box.height();
+        FloatRect border = box.alongLines(box.border()), padding = box.alongLines(box.padding());
+        float contentWidth = vertical
+                ? Math.max(0f, width - border.left - border.right - padding.left - padding.right)
+                : box.contentBoxWidth();
+        float contentX = border.left + padding.left + general.textOffsetX().resolve(width);
+        float contentY = border.top + padding.top + general.textOffsetY().resolve(height);
 
         CgFontFamily family = resolveFamily();
         boolean wraps = wraps();
@@ -1747,6 +1752,18 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
         // than inside the layout: the paragraph does not know how wide its box is.
         float leftover = wraps ? 0f : Math.max(0f, contentWidth - layout.totalWidth());
         contentY += lineShift(box, layout);
+        if (!vertical) {
+            paintWords(ctx, box, family, layout, contentX, contentY, contentWidth, leftover);
+            return;
+        }
+        float x = contentX, y = contentY, room = contentWidth;
+        CgTextLayout turned = layout;
+        box.drawTurned(ctx.canvas(), y, turned, () -> paintWords(ctx, box, family, turned, x, y, room, leftover));
+    }
+
+    private void paintWords(CgUiPaintContext ctx, Box box, CgFontFamily family, CgTextLayout layout, float contentX,
+                            float contentY, float contentWidth, float leftover) {
+        var general = getStyle().getGeneralGroup();
         paintSelection(ctx, layout, contentX, contentY, contentWidth);
         paintHighlightBands(ctx, layout, contentX, contentY, contentWidth);
         contentX += leftover * leadingFraction();
@@ -1770,7 +1787,8 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
         applyTextStyle(draw, family, general, computed, layout, color, ctx.textBehind());
         // OVERFLOW CLIPS THE ELEMENT'S OWN TEXT, as CSS's does -- the painter's clip covers only its children, and a
         // squeezed tab's label ran on under the next tab. Only when the line is wider than the box.
-        boolean clip = box.clips() && layout.totalWidth() > contentWidth + 0.5f;
+        // A vertical box's own clip is physical, and these are line space
+        boolean clip = box.writing() == null && box.clips() && layout.totalWidth() > contentWidth + 0.5f;
         if (clip) {
             var edge = box.border();
             ctx.canvas().save().clip(edge.left, edge.top, Math.max(0f, box.width() - edge.left - edge.right),

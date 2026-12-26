@@ -18726,6 +18726,7 @@ com/crystalgui/ui/box/Box
   access public,final
   extends java/lang/Object
   method public allowsUserScrolling ()Z
+  method public alongLines (Ldev/vfyjxf/taffy/geometry/FloatRect;)Ldev/vfyjxf/taffy/geometry/FloatRect;
   method public animatesOnCompositor ()Z
   method public border ()Ldev/vfyjxf/taffy/geometry/FloatRect;
   method public children ()Ljava/util/List;
@@ -18737,6 +18738,7 @@ com/crystalgui/ui/box/Box
   method public contentBoxWidth ()F
   method public contentHeight ()F
   method public contentWidth ()F
+  method public drawTurned (Lcom/crystalgraphics/api/canvas/CgCanvas;FLcom/crystalgraphics/api/text/CgTextLayout;Ljava/lang/Runnable;)V
   method public fadedNode (J)I
   method public fadesOnCompositor ()Z
   method public hasBackdrop ()Z
@@ -18810,6 +18812,7 @@ com/crystalgui/ui/box/Box
   method public worldToLocal ()Lorg/joml/Matrix4f;
   method public worldX ()F
   method public worldY ()F
+  method public writing ()Lcom/crystalgui/style/property/layout/WritingMode;
   method public x ()F
   method public y ()F
   method public zIndex ()Lcom/crystalgui/style/property/visual/stacking/ZIndex;
