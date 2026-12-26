@@ -5,14 +5,14 @@ web-platform-tests `0a65532a3871`.
 | Suite | Right | Of | | Left out |
 |---|---|---|---|---|
 | block | 309 | 327 | 94.4% |  |
-| computed | 13,575 | 14,492 | 93.6% | 1568: Chrome fails it too; 69: not played yet: a pseudo-element's |
+| computed | 13,687 | 14,492 | 94.4% | 1568: Chrome fails it too; 69: not played yet: a pseudo-element's |
 | css_flexbox | 1,111 | 1,321 | 84.1% | 35: form controls, which only a web page has; 7: frames and video, which aren't CSS; 124: needs JavaScript to run |
 | css_tables | 171 | 338 | 50.5% | 7: form controls, which only a web page has; 1: frames and video, which aren't CSS; 17: needs JavaScript to run; 1: the page can't be recorded |
 | flexbox | 710 | 711 | 99.8% | 11: scrollbars that take up room, as a browser's own do |
 | float | 61 | 63 | 96.8% |  |
 | grid | 685 | 713 | 96.0% | 1: Chrome fails it too; 3: form controls, which only a web page has; 2: needs JavaScript to run; 13: scrollbars that take up room, as a browser's own do; 2: the page can't be recorded |
 | grid_lanes | 116 | 119 | 97.4% |  |
-| movement | 49,574 | 53,980 | 91.8% | 3318: Chrome fails it too; 28: not a moment: the reading suite has it |
+| movement | 49,628 | 53,980 | 91.9% | 3318: Chrome fails it too; 28: not a moment: the reading suite has it |
 | names | 764 | 764 | 100.0% | 36: Chromium's own, which no stylesheet can use; 3: written in @page, for printing; 33: written in an at-rule, such as @font-face |
 | reading | 28,969 | 29,342 | 98.7% | 1467: Chrome fails it too; 16129: not played yet: computed; 3: not reading: the movement suite's |
 | text-bidi | 582,553 | 582,553 | 100.0% |  |
