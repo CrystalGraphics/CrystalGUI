@@ -65,8 +65,8 @@ We give CrystalGUI and Chrome the same tests, and compare the answers. **We didn
 |---|---|---|---|
 | **Property names** | [Chromium's own list](tools/conformance/README.md#chromiums-own-list-of-css-properties) | **100%** (764 of 764) | every CSS property in Chromium's source that a stylesheet can use is accepted. [Here's every one of its 836 names](tools/conformance/README.md#what-happens-to-every-css-property) |
 | **Text** | [Unicode](tools/conformance/README.md#unicodes-tests-for-text) | **100%** (604,696 of 604,696) | letters run in the right direction, and lines, words and characters end where Unicode says they do |
-| **Reading CSS** | [the browser makers](tools/conformance/README.md#web-platform-tests-the-browsers-own-tests) | **98%** (28,913 of 29,342) | a value, a selector or a rule is accepted or refused, as in Chrome |
-| **Movement** | [the browser makers](tools/conformance/README.md#web-platform-tests-the-browsers-own-tests) | **91%** (49,256 of 53,980) | partway through an animation or a transition, the value is the same as Chrome's |
+| **Reading CSS** | [the browser makers](tools/conformance/README.md#web-platform-tests-the-browsers-own-tests) | **98%** (28,915 of 29,342) | a value, a selector or a rule is accepted or refused, as in Chrome |
+| **Movement** | [the browser makers](tools/conformance/README.md#web-platform-tests-the-browsers-own-tests) | **91%** (49,436 of 53,980) | partway through an animation or a transition, the value is the same as Chrome's |
 | **Flexbox** | [Taffy](tools/conformance/README.md#taffys-tests-for-layout) | **99%** (707 of 711) | every element is where Chrome puts it, to within a pixel |
 | **Grid** | [Taffy, and the browser makers](tools/conformance/README.md#taffys-tests-for-layout) | **95%** (680 of 713) | the same |
 | **SVG pictures** | [the browser makers and the W3C](tools/conformance/README.md#web-platform-tests-the-browsers-own-tests) | **100%** (753 of 753) | our picture matches Chrome's, or comes close |
