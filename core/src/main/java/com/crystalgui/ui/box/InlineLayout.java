@@ -97,9 +97,21 @@ final class InlineLayout {
 
     /**
      * A text or a box in the line, the room the inline elements around it open and close with there, and the bidi
-     * controls their {@code unicode-bidi} and its own put before and after it.
+     * controls their {@code unicode-bidi} and its own put before and after it. A ruby is one part for each column, with
+     * the ruby as its box.
      */
-    private record Part(Box box, float before, float after, String open, String close) {
+    private record Part(Box box, float before, float after, String open, String close,
+                        @Nullable RubyLayout.Column column) {
+
+        /** The node the line measures and places. */
+        NodeId node() {
+            return column == null ? box.taffyId : column.node();
+        }
+
+        /** The boxes a layout of {@link #node} is read back into. */
+        List<Box> boxes() {
+            return column == null ? List.of(box) : column.boxes();
+        }
     }
 
     /** A run laid out: its lines, where its floats went (x, y in CSS pixels, margin box), and the room both take. */
@@ -159,7 +171,7 @@ final class InlineLayout {
 
     /** Whether {@code box}'s children are to be asked again which of them run together. */
     boolean concerns(Box box) {
-        return box.inlineRuns != null || formsRuns(box);
+        return box.inlineRuns != null || box.rubyColumns != null || formsRuns(box) || RubyLayout.is(box);
     }
 
     private static boolean truncates(Box box) {
@@ -314,15 +326,21 @@ final class InlineLayout {
             open += opening(bidi, computed.get(LayoutProperties.DIRECTION) == TaffyDirection.RTL);
             close = closing(bidi) + close;
         }
-        if (!opens(box)) {
-            out.add(new Part(box, before, after, open, close));
+        boolean ruby = box.rubyColumns != null && !box.rubyColumns.isEmpty() && RubyLayout.is(box) && !floated(box);
+        if (!ruby && !opens(box)) {
+            out.add(new Part(box, before, after, open, close, null));
             return;
         }
         TaffyStyle style = box.bridge.style;
         float left = length(style.margin.left) + length(style.border.left) + length(style.padding.left);
         float right = length(style.margin.right) + length(style.border.right) + length(style.padding.right);
-        for (int i = 0; i < box.hosted.size(); i++) {
-            boolean first = i == 0, last = i == box.hosted.size() - 1;
+        for (int i = 0, n = ruby ? box.rubyColumns.size() : box.hosted.size(); i < n; i++) {
+            boolean first = i == 0, last = i == n - 1;
+            if (ruby) {
+                out.add(new Part(box, first ? before + left : 0f, last ? after + right : 0f, first ? open : "",
+                        last ? close : "", box.rubyColumns.get(i)));
+                continue;
+            }
             collect(box.hosted.get(i), first ? before + left : 0f, last ? after + right : 0f,
                     first ? open : "", last ? close : "", out);
         }
@@ -410,6 +428,8 @@ final class InlineLayout {
         box.inline = this;
         if (runs == null) containers.remove(box);
         else containers.add(box);
+        if (RubyLayout.is(box)) return RubyLayout.place(taffy, box, under);
+        RubyLayout.drop(taffy, box);
         return out.toArray(new NodeId[0]);
     }
 
@@ -465,6 +485,7 @@ final class InlineLayout {
     }
 
     void removed(TaffyTree taffy, Box box) {
+        RubyLayout.drop(taffy, box);
         if (box.inlineRuns != null) {
             for (Run run : box.inlineRuns) drop(taffy, run);
             box.inlineRuns = null;
@@ -579,8 +600,11 @@ final class InlineLayout {
                 padded(content.inlineSpans(text.length(), piece), part.before() / zoom, part.after() / zoom, spans);
                 text.append(piece);
             } else {
-                CgInlineBox held = inlineBox(run, item);
-                if (item.node.computedStyle().get(StylePropertyRegistry.INLINE_DISPLAY) == InlineDisplay.RUBY) {
+                CgInlineBox held;
+                if (part.column() == null) {
+                    held = inlineBox(run, item);
+                } else {
+                    held = columnBox(item.tree.taffy, run, part);
                     run.rubies.add(held);
                 }
                 spans.add(CgStyleSpan.builder().start(text.length()).end(text.length() + 1).box(held)
@@ -658,13 +682,17 @@ final class InlineLayout {
         float zoom = item.zoom;
         float width = (item.width + item.margin.left + item.margin.right) / zoom;
         float height = (item.height + item.margin.top + item.margin.bottom) / zoom;
+        return aligned(run, item, width, height, above(item) / zoom);
+    }
+
+    /** A box {@code ascent} of which is above its own baseline, set where {@code item}'s {@code vertical-align} says. */
+    private static CgInlineBox aligned(Run run, Box item, float width, float height, float ascent) {
         VerticalAlign align = item.node.computedStyle().get(StylePropertyRegistry.VERTICAL_ALIGN);
         String keyword = align.keyword();
         if ("top".equals(keyword) || "bottom".equals(keyword)) {
             return new CgInlineBox(width, height, 0f,
                     "top".equals(keyword) ? CgInlineBox.Edge.TOP : CgInlineBox.Edge.BOTTOM);
         }
-        float ascent = above(item) / zoom;
         if (!VerticalAlign.BASELINE.equals(align)) {
             CgFontMetrics font = run.font.family(run.container.node).getLayoutMetrics();
             float fontSize = item.node.computedStyle().get(StylePropertyRegistry.FONT_SIZE);
@@ -734,10 +762,9 @@ final class InlineLayout {
         for (Box container : inner) {
             for (Run run : container.inlineRuns) {
                 for (Part part : run.parts) {
-                    Box item = part.box();
-                    if (!unmeasured(taffy, item)) continue;
-                    taffy.computeLayout(item.taffyId, content);
-                    reader.read(item);
+                    if (!unmeasured(taffy, part)) continue;
+                    taffy.computeLayout(part.node(), content);
+                    for (Box item : part.boxes()) reader.read(item);
                     changed(taffy, run);
                 }
             }
@@ -748,15 +775,20 @@ final class InlineLayout {
         for (Box container : containers) {
             for (Run run : container.inlineRuns) {
                 for (Part part : run.parts) {
-                    if (unmeasured(taffy, part.box())) return true;
+                    if (unmeasured(taffy, part)) return true;
                 }
             }
         }
         return false;
     }
 
-    private static boolean unmeasured(TaffyTree taffy, Box item) {
-        return atomic(item) && (taffy.isDirty(item.taffyId) || !item.read);
+    private static boolean unmeasured(TaffyTree taffy, Part part) {
+        if (!atomic(part.box())) return false;
+        if (taffy.isDirty(part.node())) return true;
+        for (Box item : part.boxes()) {
+            if (!item.read) return true;
+        }
+        return false;
     }
 
     private static int depth(Box box) {
@@ -782,22 +814,48 @@ final class InlineLayout {
                 for (Part part : run.parts) {
                     Box item = part.box();
                     if (!atomic(item)) continue;
-                    boolean percent = item.bridge.style.size.width.getType() == TaffyDimension.Type.PERCENT;
-                    if (!percent && item.width <= room + 0.5f) continue;
-                    float width = item.width, height = item.height, x = item.x, y = item.y;
-                    taffy.computeLayout(item.taffyId,
+                    boolean percent = part.column() == null
+                            && item.bridge.style.size.width.getType() == TaffyDimension.Type.PERCENT;
+                    FloatSize was = sizeOf(taffy, part);
+                    if (!percent && was.width <= room + 0.5f) continue;
+                    float x = item.x, y = item.y;
+                    taffy.computeLayout(part.node(),
                             TaffySize.of(AvailableSpace.definite(room), AvailableSpace.maxContent()));
-                    reader.read(item);
+                    for (Box each : part.boxes()) reader.read(each);
                     // Read back as if alone at the origin: its place is the lines' to say
-                    item.x = x;
-                    item.y = y;
-                    if (Math.abs(width - item.width) < 0.5f && Math.abs(height - item.height) < 0.5f) continue;
+                    if (part.column() == null) {
+                        item.x = x;
+                        item.y = y;
+                    }
+                    FloatSize now = sizeOf(taffy, part);
+                    if (Math.abs(was.width - now.width) < 0.5f && Math.abs(was.height - now.height) < 0.5f) continue;
                     changed(taffy, run);
                     again = true;
                 }
             }
         }
         return again;
+    }
+
+    /** An atomic part's border box, in device pixels. */
+    private static FloatSize sizeOf(TaffyTree taffy, Part part) {
+        if (part.column() == null) return new FloatSize(part.box().width, part.box().height);
+        var size = taffy.getLayout(part.column().node()).size();
+        return new FloatSize(size.width, size.height);
+    }
+
+    /** A ruby column in the line, on the baseline of its first base. */
+    private static CgInlineBox columnBox(TaffyTree taffy, Run run, Part part) {
+        float zoom = part.box().zoom;
+        FloatSize size = sizeOf(taffy, part);
+        float ascent = size.height;
+        for (Box child : part.boxes()) {
+            if (child.node.computedStyle().get(StylePropertyRegistry.INLINE_DISPLAY) == InlineDisplay.RUBY_TEXT) continue;
+            float baseline = baselineOf(child);
+            if (!Float.isNaN(baseline)) ascent = taffy.getLayout(child.taffyId).location().y + baseline;
+            break;
+        }
+        return aligned(run, part.box(), size.width / zoom, size.height / zoom, ascent / zoom);
     }
 
     /** After the engine computed: each item's box, from where its characters fell. */
@@ -877,6 +935,22 @@ final class InlineLayout {
                 continue;
             }
             if (rects.get(i).isEmpty()) continue;
+            RubyLayout.Column column = run.parts.get(i).column();
+            if (column != null) {
+                // The column has no box: what is under it is placed from where it fell
+                for (Map.Entry<Integer, float[]> each : rects.get(i).entrySet()) {
+                    float x = leaf.location().x + each.getValue()[0] * zoom + run.parts.get(i).before();
+                    float y = leaf.location().y + each.getValue()[1] * zoom;
+                    for (Box child : column.boxes()) {
+                        var at = taffy.getLayout(child.taffyId).location();
+                        TreeMap<Integer, float[]> lines = new TreeMap<>();
+                        lines.put(each.getKey(), new float[] { x + at.x, y + at.y,
+                                x + at.x + child.width, y + at.y + child.height });
+                        placed.put(child, lines);
+                    }
+                }
+                continue;
+            }
             TreeMap<Integer, float[]> lines = new TreeMap<>();
             for (Map.Entry<Integer, float[]> each : rects.get(i).entrySet()) {
                 float[] css = each.getValue();
