@@ -155,6 +155,7 @@ public class TaffyBridge {
     public void setTable(@Nullable TableStyle table) {
         if (!Objects.equals(style.table, table)) {
             style.table = table;
+            style.collapsedBorder = null;
             style.itemIsTable = table != null && table.part() == TableStyle.Part.TABLE;
             styleList.markTaffyStyleDirty();
         }
