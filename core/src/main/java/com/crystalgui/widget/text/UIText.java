@@ -449,6 +449,11 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
     }
 
     @Override
+    public float inlineLineHeight() {
+        return lineHeightPx();
+    }
+
+    @Override
     public CgTextLayout.Request inlineRequest(CgStyledText paragraph) {
         return styled(CgTextLayout.of(paragraph, resolveGroup()));
     }
@@ -459,6 +464,14 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
         CgFontMetrics metrics = ensureShaped().layout(wraps() ? width : 0f, 0f).metrics();
         // the half-leading paintContent hangs the text by
         return halfLeading(metrics) + metrics.getAscender() - trimStart(metrics);
+    }
+
+    @Override
+    public float lastBaseline(float width) {
+        float first = baseline(width);
+        if (Float.isNaN(first)) return first;
+        CgTextLayout laid = ensureShaped().layout(wraps() ? width : 0f, 0f);
+        return first + Math.max(0, laid.lines().size() - 1) * lineBox(laid.metrics());
     }
 
     private float halfLeading(CgFontMetrics metrics) {

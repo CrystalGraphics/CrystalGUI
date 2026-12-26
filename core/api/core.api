@@ -10163,6 +10163,7 @@ com/crystalgui/style/ComputedStyle
   method public isSet (Lcom/crystalgui/style/property/StyleProperty;)Z
   method public setProperties ()Ljava/util/Set;
   method public toString ()Ljava/lang/String;
+  method public webDefaults ()Z
   method public,static initial ()Lcom/crystalgui/style/ComputedStyle;
   method public,static sameExcept (Lcom/crystalgui/style/ComputedStyle;Lcom/crystalgui/style/ComputedStyle;[Lcom/crystalgui/style/property/StyleProperty;)Z
 com/crystalgui/style/CssAngle
@@ -10176,6 +10177,15 @@ com/crystalgui/style/CssComments
   extends java/lang/Object
   method public,static has (Ljava/lang/String;)Z
   method public,static strip (Ljava/lang/String;)Ljava/lang/String;
+com/crystalgui/style/CssDefaults
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final INHERITED Lcom/crystalgui/style/CssDefaults;
+  field public,static,final TODAY Lcom/crystalgui/style/CssDefaults;
+  field public,static,final WEB Lcom/crystalgui/style/CssDefaults;
+  method public,static differs (Lcom/crystalgui/style/property/StyleProperty;)Z
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/CssDefaults;
+  method public,static values ()[Lcom/crystalgui/style/CssDefaults;
 com/crystalgui/style/CssLength
   access public,final,record
   extends java/lang/Record
@@ -10259,6 +10269,7 @@ com/crystalgui/style/ElementStyle
   method public settledEnvironment ()Lcom/crystalgui/style/variable/StyleEnvironment;
   method public startAnimationSlot (Lcom/crystalgui/style/property/StyleProperty;Ljava/lang/Object;I)V
   method public tickAnimationSlot (Lcom/crystalgui/style/property/StyleProperty;Ljava/lang/Object;I)V
+  method public webDefaults ()Z
 com/crystalgui/style/GeneralGroup
   access public
   extends com/crystalgui/style/StyleGroup
@@ -10816,7 +10827,9 @@ com/crystalgui/style/Styleable
   method public containerAbove (Ljava/lang/String;)Lcom/crystalgui/style/Styleable;
   method public contentLanguage ()Ljava/lang/String;
   method public contentSize ()[F
+  method public cssDefaults ()Lcom/crystalgui/style/CssDefaults;
   method public customStates ()Ljava/util/Set;
+  method public defaultsSource ()Lcom/crystalgui/style/Styleable;
   method public edgeProgress (Lcom/crystalgui/style/animation/AnimationTimeline;Lcom/crystalgui/style/animation/AnimationRange;Lcom/crystalgui/style/animation/AnimationRange$Edge;)D
   method public followsPageZoom ()Z
   method public forEachInheritor (Ljava/util/function/Consumer;)V
@@ -10832,6 +10845,7 @@ com/crystalgui/style/Styleable
   method public isModal ()Z
   method public isOccluded ()Z
   method public isOpen ()Z
+  method public isPart ()Z
   method public isPlaceholderShown ()Z
   method public isPopoverOpen ()Z
   method public isPseudo (Ljava/lang/String;)Z
@@ -10858,6 +10872,7 @@ com/crystalgui/style/Styleable
   method public triggerState (Ljava/lang/String;Z)I
   method public typeKeys ()Ljava/util/Collection;
   method public viewOffsets (Lcom/crystalgui/style/animation/AnimationTimeline;)[D
+  method public widgetDefaults ()Lcom/crystalgui/style/CssDefaults;
   method public,abstract computedChanged (Lcom/crystalgui/style/property/StyleProperty;Ljava/lang/Object;Ljava/lang/Object;)V
   method public,abstract consumesTextInput ()Z
   method public,abstract getClasses ()Ljava/util/Collection;
@@ -10906,13 +10921,17 @@ com/crystalgui/style/TaffyBridge
   method public setBorderTop (Ldev/vfyjxf/taffy/style/LengthPercentageAuto;)V
   method public setBottom (Ldev/vfyjxf/taffy/style/LengthPercentageAuto;)V
   method public setBoxSizing (Ldev/vfyjxf/taffy/style/BoxSizing;)V
+  method public setClear (Ldev/vfyjxf/taffy/style/TaffyClear;)V
   method public setDirection (Ldev/vfyjxf/taffy/style/TaffyDirection;)V
   method public setDisplay (Ldev/vfyjxf/taffy/style/TaffyDisplay;)V
   method public setFlexBasis (Ldev/vfyjxf/taffy/style/TaffyDimension;)V
   method public setFlexDirection (Ldev/vfyjxf/taffy/style/FlexDirection;)V
   method public setFlexGrow (F)V
+  method public setFlexLineCount (I)V
   method public setFlexShrink (F)V
   method public setFlexWrap (Ldev/vfyjxf/taffy/style/FlexWrap;)V
+  method public setFloat (Ldev/vfyjxf/taffy/style/TaffyFloat;)V
+  method public setFlowRoot (Z)V
   method public setGapNormal (ZZ)V
   method public setGridAutoColumns (Lcom/crystalgui/style/property/layout/grid/GridAuto;)V
   method public setGridAutoFlow (Ldev/vfyjxf/taffy/style/GridAutoFlow;)V
@@ -10944,6 +10963,7 @@ com/crystalgui/style/TaffyBridge
   method public setPosition (Ldev/vfyjxf/taffy/style/TaffyPosition;)V
   method public setRight (Ldev/vfyjxf/taffy/style/LengthPercentageAuto;)V
   method public setTop (Ldev/vfyjxf/taffy/style/LengthPercentageAuto;)V
+  method public setWebLayout (Z)V
   method public setWidth (Ldev/vfyjxf/taffy/style/TaffyDimension;)V
 com/crystalgui/style/TaffyBridge$LPSizeData
   access public
@@ -11780,6 +11800,7 @@ com/crystalgui/style/property/StyleProperty
   method public getAuthoredThrough ()Ljava/lang/String;
   method public getInterpolator ()Lcom/crystalgui/style/property/IValueInterpolator;
   method public hashCode ()I
+  method public initialValue (Z)Ljava/lang/Object;
   method public isAllowTransition ()Z
   method public isDiscrete ()Z
   method public isInheritable ()Z
@@ -11795,6 +11816,7 @@ com/crystalgui/style/property/StyleProperty
   method public setNegativeCoded (Z)Lcom/crystalgui/style/property/StyleProperty;
   method public setWriter (Lcom/crystalgui/style/property/StyleProperty$ValueWriter;)Lcom/crystalgui/style/property/StyleProperty;
   method public toString ()Ljava/lang/String;
+  method public webInitial (Ljava/lang/Object;)Lcom/crystalgui/style/property/StyleProperty;
   method public write (Ljava/lang/Object;)Ljava/lang/String;
   method public,static of (Ljava/lang/String;Ljava/lang/Class;Ljava/lang/Object;Lcom/crystalgui/style/property/StyleProperty$ValueParser;)Lcom/crystalgui/style/property/StyleProperty;
   method public,static of (Ljava/lang/String;Ljava/lang/Object;Lcom/crystalgui/style/property/StyleProperty$ValueParser;)Lcom/crystalgui/style/property/StyleProperty;
@@ -12130,6 +12152,7 @@ com/crystalgui/style/property/StyleSlot
   method public wide ()Lcom/crystalgui/style/property/CssWide;
   method public withValue (Ljava/lang/Object;)Lcom/crystalgui/style/property/StyleSlot;
   method public written (Lcom/crystalgui/style/property/CssWide;)Lcom/crystalgui/style/property/StyleSlot;
+  method public written (Ljava/lang/Object;Lcom/crystalgui/style/property/CssWide;)Lcom/crystalgui/style/property/StyleSlot;
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
@@ -12246,6 +12269,13 @@ com/crystalgui/style/property/layout/FlexShorthand
   method public expand (Ljava/util/List;Ljava/lang/String;Z)Z
   method public longhands ()Ljava/util/List;
   method public name ()Ljava/lang/String;
+com/crystalgui/style/property/layout/FlowDisplay
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final FLOW_ROOT Lcom/crystalgui/style/property/layout/FlowDisplay;
+  field public,static,final NONE Lcom/crystalgui/style/property/layout/FlowDisplay;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/layout/FlowDisplay;
+  method public,static values ()[Lcom/crystalgui/style/property/layout/FlowDisplay;
 com/crystalgui/style/property/layout/GridAreaShorthand
   access public,final
   extends java/lang/Object
@@ -12284,6 +12314,7 @@ com/crystalgui/style/property/layout/LayoutProperties
   field public,static,final BORDER_TOP Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final BOTTOM Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final BOX_SIZING Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final CLEAR Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final COLUMN_GAP Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final DEFAULT_ALIGN_ITEMS Ljava/util/List;
   field public,static,final DIRECTION Lcom/crystalgui/style/property/StyleProperty;
@@ -12292,8 +12323,11 @@ com/crystalgui/style/property/layout/LayoutProperties
   field public,static,final FLEX_BASIS Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final FLEX_DIRECTION Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final FLEX_GROW Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final FLEX_LINE_COUNT Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final FLEX_SHRINK Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final FLEX_WRAP Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final FLOAT Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final FLOW_DISPLAY Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final GAP Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final GRID_AUTO_COLUMNS Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final GRID_AUTO_FLOW Lcom/crystalgui/style/property/StyleProperty;
@@ -13713,7 +13747,6 @@ com/crystalgui/style/property/visual/compat/WebCompat
   field public,static,final APPEARANCE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final BASELINE_SOURCE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final BOX_DECORATION_BREAK Lcom/crystalgui/style/property/StyleProperty;
-  field public,static,final CLEAR Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final COLOR_SCHEME Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final COLUMN_HEIGHT Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final COLUMN_WRAP Lcom/crystalgui/style/property/StyleProperty;
@@ -13722,8 +13755,6 @@ com/crystalgui/style/property/visual/compat/WebCompat
   field public,static,final CONTAIN_INTRINSIC_WIDTH Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final CONTENT_VISIBILITY Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final DYNAMIC_RANGE_LIMIT Lcom/crystalgui/style/property/StyleProperty;
-  field public,static,final FLEX_LINE_COUNT Lcom/crystalgui/style/property/StyleProperty;
-  field public,static,final FLOAT Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final FORCED_COLOR_ADJUST Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final FRAME_SIZING Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final IMAGE_ORIENTATION Lcom/crystalgui/style/property/StyleProperty;
@@ -13760,6 +13791,7 @@ com/crystalgui/style/property/visual/compat/WebCompat
   field public,static,final WINDOW_DRAG Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final WRITING_MODE Lcom/crystalgui/style/property/StyleProperty;
   method public,static addShape (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+  method public,static containsLayoutOrPaint (Ljava/lang/String;)Z
   method public,static containsPaint (Ljava/lang/String;)Z
   method public,static register ()V
 com/crystalgui/style/property/visual/cursor/CursorImages
@@ -15434,6 +15466,7 @@ com/crystalgui/style/property/visual/text/VerticalAlign
   method public toString ()Ljava/lang/String;
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
+  method public,static interpolate (Lcom/crystalgui/style/property/visual/text/VerticalAlign;Lcom/crystalgui/style/property/visual/text/VerticalAlign;F)Lcom/crystalgui/style/property/visual/text/VerticalAlign;
   method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/text/VerticalAlign;
 com/crystalgui/style/property/visual/text/WhiteSpace
   access public,final,enum
@@ -16083,6 +16116,7 @@ com/crystalgui/style/sheet/StyleSheet
   method public keyframes (Ljava/lang/String;)Lcom/crystalgui/style/animation/Keyframes;
   method public keyframesRule (Ljava/lang/String;)Lcom/crystalgui/style/sheet/KeyframesRule;
   method public layers ()Ljava/util/List;
+  method public names ()Ljava/util/Collection;
   method public origin ()Lcom/crystalgui/style/StyleOrigin;
   method public positionTry (Ljava/lang/String;)Lcom/crystalgui/style/sheet/PositionTryRule;
   method public properties ()Ljava/util/Map;
@@ -18734,6 +18768,7 @@ com/crystalgui/ui/box/InlineText
   extends java/lang/Object
   method public,abstract inlineContent (Z)Ljava/lang/String;
   method public,abstract inlineDraw (Lcom/crystalgui/render/CgUiPaintContext;Lcom/crystalgraphics/api/text/CgTextLayout;FFLjava/util/List;)V
+  method public,abstract inlineLineHeight ()F
   method public,abstract inlineRequest (Lcom/crystalgraphics/api/text/CgStyledText;)Lcom/crystalgraphics/api/text/CgTextLayout$Request;
   method public,abstract inlineShadow ()Lcom/crystalgui/style/property/visual/shadow/ShadowList;
   method public,abstract inlineSpans (ILjava/lang/String;)Ljava/util/List;
@@ -18751,6 +18786,7 @@ com/crystalgui/ui/box/Measurable
   access public,abstract,interface
   extends java/lang/Object
   method public baseline (F)F
+  method public lastBaseline (F)F
   method public replaced ()Z
   method public,abstract measure (Lcom/crystalgui/ui/box/Measurable$Constraints;)Lcom/crystalgui/ui/box/Measurable$Size;
 com/crystalgui/ui/box/Measurable$Constraints
@@ -18970,6 +19006,7 @@ com/crystalgui/ui/data/UiDataKeys
 com/crystalgui/ui/dom/Attribute
   access public,final
   extends java/lang/Object
+  field public,static,final CSS_DEFAULTS Lcom/crystalgui/ui/dom/Attribute;
   field public,static,final DEFAULT Lcom/crystalgui/ui/dom/Attribute;
   field public,static,final ENABLED Lcom/crystalgui/ui/dom/Attribute;
   field public,static,final FOCUS_POLICY Lcom/crystalgui/ui/dom/Attribute;
@@ -19389,6 +19426,7 @@ com/crystalgui/ui/dom/UIElement
   method public consumesTextInput ()Z
   method public containerAbove (Ljava/lang/String;)Lcom/crystalgui/style/Styleable;
   method public contentSize ()[F
+  method public defaultsSource ()Lcom/crystalgui/style/Styleable;
   method public edgeProgress (Lcom/crystalgui/style/animation/AnimationTimeline;Lcom/crystalgui/style/animation/AnimationRange;Lcom/crystalgui/style/animation/AnimationRange$Edge;)D
   method public exitOnRemove (Z)Lcom/crystalgui/ui/dom/UIElement;
   method public forceState (Lcom/crystalgui/style/PseudoClasses;Ljava/lang/Boolean;)Lcom/crystalgui/ui/dom/UIElement;
@@ -19474,6 +19512,7 @@ com/crystalgui/ui/dom/UIElement
   method public,final computedStyle ()Lcom/crystalgui/style/ComputedStyle;
   method public,final containsSurfacePoint (FF)Z
   method public,final contentLanguage ()Ljava/lang/String;
+  method public,final cssDefaults ()Lcom/crystalgui/style/CssDefaults;
   method public,final customStates ()Ljava/util/Set;
   method public,final focusPolicy ()Lcom/crystalgui/ui/input/FocusPolicy;
   method public,final forEachInheritor (Ljava/util/function/Consumer;)V
@@ -19498,6 +19537,7 @@ com/crystalgui/ui/dom/UIElement
   method public,final isHitTest ()Z
   method public,final isHovered ()Z
   method public,final isInertAttribute ()Z
+  method public,final isPart ()Z
   method public,final isPressed ()Z
   method public,final isScrollContainer ()Z
   method public,final isScrollExempt ()Z
@@ -22454,6 +22494,7 @@ com/crystalgui/widget/display/UIImage
   field public,static,final SRC Lcom/crystalgui/ui/contract/State;
   implements com/crystalgui/ui/box/Measurable
   implements com/crystalgui/ui/dom/GeneratedBox
+  method protected naturalSize ()Lcom/crystalgui/ui/box/Measurable$Size;
   method public <init> ()V
   method public <init> (Lcom/crystalgui/render/image/CgUiImage;)V
   method public <init> (Ljava/lang/String;)V
@@ -23581,6 +23622,7 @@ com/crystalgui/widget/overlay/Tooltip
   method public anchor ()Lcom/crystalgui/ui/dom/UIElement;
   method public cancelPendingShow ()Lcom/crystalgui/widget/overlay/Tooltip;
   method public clearRegions ()Lcom/crystalgui/widget/overlay/Tooltip;
+  method public defaultsSource ()Lcom/crystalgui/style/Styleable;
   method public detach ()V
   method public getAnchor ()Lcom/crystalgui/ui/dom/UIElement;
   method public getBaseText ()Ljava/lang/String;
@@ -24923,9 +24965,11 @@ com/crystalgui/widget/text/UIText
   method public inkOverflow ()Lcom/crystalgui/render/InkOverflow;
   method public inlineContent (Z)Ljava/lang/String;
   method public inlineDraw (Lcom/crystalgui/render/CgUiPaintContext;Lcom/crystalgraphics/api/text/CgTextLayout;FFLjava/util/List;)V
+  method public inlineLineHeight ()F
   method public inlineRequest (Lcom/crystalgraphics/api/text/CgStyledText;)Lcom/crystalgraphics/api/text/CgTextLayout$Request;
   method public inlineShadow ()Lcom/crystalgui/style/property/visual/shadow/ShadowList;
   method public inlineSpans (ILjava/lang/String;)Ljava/util/List;
+  method public lastBaseline (F)F
   method public maxStrokeWidthEm ()F
   method public measure (Lcom/crystalgui/ui/box/Measurable$Constraints;)Lcom/crystalgui/ui/box/Measurable$Size;
   method public measuredAt ()Ljava/util/List;

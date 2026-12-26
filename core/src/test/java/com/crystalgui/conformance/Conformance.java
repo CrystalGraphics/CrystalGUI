@@ -41,6 +41,11 @@ public final class Conformance {
         MOVEMENT("Movement", MovementConformanceTest.class, null, List.of("movement"), List.of("record.py movement")),
         GRID("Grid", LayoutConformanceTest.class, "grid", List.of("grid"), List.of("layout.py grid", "layout.py subgrid")),
         FLEXBOX("Flexbox", LayoutConformanceTest.class, "flexbox", List.of("flexbox"), List.of("layout.py flexbox")),
+        CSS_FLEXBOX("Flexbox, web tests", LayoutConformanceTest.class, "cssFlexbox", List.of("css_flexbox"), List.of("layout.py css_flexbox")),
+        BLOCK("Block layout", LayoutConformanceTest.class, "block", List.of("block"),
+                List.of("layout.py block", "layout.py blockflex", "layout.py blockgrid", "layout.py gridflex")),
+        FLOAT("Floats", LayoutConformanceTest.class, "floats", List.of("float"), List.of("layout.py float")),
+        GRID_LANES("Grid lanes", LayoutConformanceTest.class, "gridLanes", List.of("grid_lanes"), List.of("layout.py grid_lanes")),
         // Order and line breaks are CrystalGraphics', whose own task has played them by now. The answers are in Unicode's files
         TEXT("Text", TextConformanceTest.class, null, List.of("text-characters", "text-words", "text-bidi", "text-lines"), List.of());
 

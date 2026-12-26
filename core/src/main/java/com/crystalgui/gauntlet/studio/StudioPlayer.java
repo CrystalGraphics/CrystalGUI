@@ -91,7 +91,8 @@ import static com.crystalgui.gauntlet.studio.StudioCard.text;
  *  "under": [160, 120, 960, 720, 0, 0],               // that part of the scene's picture, moved by the last two pixels
  *  "do": [["point", "#accept"]],                      // point away click press release type key keydown keyup scroll wait until command
  *  "measure": ["#accept"],
- *  "crop": "window", "around": 32}                    // an element's name, "window" or "screen", and what's around it
+ *  "crop": "window", "around": 32,                    // an element's name, "window" or "screen", and what's around it
+ *  "numbers": true}                                    // writes <id>.numbers (StudioNumbers) in place of pixels
  * }</pre>
  *
  * <ul>
@@ -122,6 +123,8 @@ public final class StudioPlayer {
      * hasn't started: a shader still compiling draws nothing twice running.
      */
     private static final double UP = 0.15, UP_SLOW = 0.5;
+    /** A clip's numbers are written this many frames apart: its moments, where every frame would be most of a run. */
+    private static final int NUMBERS_EVERY = 8;
     /** Seconds moved on between the two pictures that have to match. */
     private static final double SOAK = 0.5;
     /** Frames after a change the screen shows it: the commit, its present, then one more. */
@@ -555,6 +558,8 @@ public final class StudioPlayer {
             return true;
         });
         cards = next;
+        // A stage's plain stills need no window, and the desktop takes the rest
+        cards.removeIf(this::takeDirect);
         if (cards.isEmpty()) return;
         hostCard = null;
         for (StudioCard card : cards) if (card.needsHostInput() || card.gameScreen()) hostCard = card;
@@ -1274,7 +1279,8 @@ public final class StudioPlayer {
                     // Two pictures match while a transition waits out its delay, too
                     boolean waiting = !moving && card.elements.transitioning();
                     if (!waiting && up(card) && card.last != null && Arrays.equals(card.last, taken.pixels())) {
-                        files.pixels(out(card.id + ".rgb"), taken.pixels(), taken.width(), taken.height());
+                        if (numbers(card)) card.numbers.append(dump(card));
+                        else files.pixels(out(card.id + ".rgb"), taken.pixels(), taken.width(), taken.height());
                         measure(card, taken);
                         finished(card);
                         return;
@@ -1367,6 +1373,7 @@ public final class StudioPlayer {
                     guard(card, () -> {
                         Read read = ask(crop(card));
                         if (frame > 0 && !flag(card.shot, "every_frame")) {
+                            note(card, frame);
                             flying.add(new Asked(card, frame, read, pointer(card, read.x, read.y)));
                             card.framesTaken++;
                         } else {
@@ -1391,8 +1398,12 @@ public final class StudioPlayer {
                             check(card);
                             measure(card, taken);
                         }
-                        files.pixels(out(String.format("%s-%04d.rgb", card.id, frame)), taken.pixels(),
-                                taken.width(), taken.height());
+                        // A frame after the first was noted as it was asked for, unless every frame is held still
+                        if (frame == 0 || flag(card.shot, "every_frame")) note(card, frame);
+                        if (!numbers(card)) {
+                            files.pixels(out(String.format("%s-%04d.rgb", card.id, frame)), taken.pixels(),
+                                    taken.width(), taken.height());
+                        }
                         card.pointers.add(pointer(card, read.x, read.y));
                         card.framesTaken++;
                         if (card.framesTaken == card.frames) finished(card);
@@ -1417,8 +1428,10 @@ public final class StudioPlayer {
             Picture taken = next.read().arrived;
             StudioCard card = next.card();
             if (!card.failed.isEmpty()) continue;
-            files.pixels(out(String.format("%s-%04d.rgb", card.id, next.frame())), taken.pixels(), taken.width(),
-                    taken.height());
+            if (!numbers(card)) {
+                files.pixels(out(String.format("%s-%04d.rgb", card.id, next.frame())), taken.pixels(), taken.width(),
+                        taken.height());
+            }
             card.pointers.add(next.pointer());
             if (next.frame() == card.frames - 1) finished(card);
         }
@@ -1531,8 +1544,40 @@ public final class StudioPlayer {
         card.result.add("pointer", pointer(card, taken.x(), taken.y()));
     }
 
+    /** Whether the shot is written as numbers: taken just as a picture is, with its elements kept for its pixels. */
+    private static boolean numbers(StudioCard card) {
+        return flag(card.shot, "numbers");
+    }
+
+    private boolean takeDirect(StudioCard card) {
+        if (!StudioDirect.takes(card.shot)) return false;
+        guard(card, () -> {
+            card.numbers.append(StudioDirect.numbers(card.shot, (float) number(card.shot, "scale", UiScale.screen())));
+            finished(card);
+        });
+        return true;
+    }
+
+    /** A clip's moment, if this frame is one. */
+    private void note(StudioCard card, int frame) {
+        if (numbers(card) && (frame % NUMBERS_EVERY == 0 || frame == card.frames - 1)) {
+            card.numbers.append("# frame ").append(frame).append('\n').append(dump(card));
+        }
+    }
+
+    /** What the picture is cut to and where its pointer is, then every element in it. */
+    private String dump(StudioCard card) {
+        int[] crop = crop(card);
+        JsonElement pointer = pointer(card, crop[0], crop[1]);
+        // The cursor's own pixels follow from its name
+        if (pointer.isJsonObject()) pointer.getAsJsonObject().remove("art");
+        String at = CgJsonOps.toText(pointer).replaceAll("\\s*\\n\\s*", " ");
+        return "crop\t0\t" + Arrays.toString(crop) + "\t" + at + "\n" + card.elements.numbers();
+    }
+
     private void finished(StudioCard card) {
         card.done = true;
+        if (numbers(card)) files.text(out(card.id + ".numbers"), card.numbers.toString());
         report(card);
     }
 

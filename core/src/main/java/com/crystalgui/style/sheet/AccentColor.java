@@ -1,6 +1,7 @@
 package com.crystalgui.style.sheet;
 
 import com.crystalgui.core.CrystalGuiCore;
+import com.crystalgui.style.property.CssWide;
 import com.crystalgui.style.property.visual.color.ColorValue;
 import com.crystalgui.style.sheet.syntax.CssSyntax;
 
@@ -16,7 +17,7 @@ import java.util.Locale;
  *   .options { accent-color: #e0a030; }     // its checkboxes, switches and sliders turn gold
  * </pre>
  *
- * <p>{@code auto} declares nothing. The hover and soft shades are mixed from a colour written out; from a
+ * <p>{@code auto} and {@code currentcolor} set no variable. The hover and soft shades are mixed from a colour written out; from a
  * {@code var()} they are the colour itself.</p>
  */
 final class AccentColor {
@@ -33,7 +34,8 @@ final class AccentColor {
     /** Adds what {@code declared} sets to {@code variables}; false when it is no colour. */
     static boolean declare(CssSyntax.Declaration declared, SourcePlace place, List<StyleRule.Variable> variables) {
         String value = declared.value().trim();
-        if (value.equalsIgnoreCase("auto")) return true;
+        // currentcolor names no one colour to shade, so the controls keep theirs
+        if (value.equalsIgnoreCase("auto") || value.equalsIgnoreCase("currentcolor") || CssWide.of(value) != null) return true;
         String hover = value, soft = value;
         if (!value.toLowerCase(Locale.ROOT).startsWith("var(")) {
             Integer argb = ColorValue.parseCssColor(value);

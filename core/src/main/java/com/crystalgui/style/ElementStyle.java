@@ -565,11 +565,11 @@ public final class ElementStyle {
         if (inherit || p.isInheritable()) {
             var parent = host.inheritsFrom();
             if (parent != null) {
-                T v = settled ? parent.getStyle().getSettled(p) : parent.getStyle().getComputed(p);
+                T v = settled ? parent.getStyle().settledSet(p) : parent.getStyle().getComputed(p);
                 if (v != null) return v;
             }
         }
-        return p.initialValue;
+        return p.initialValue(web);
     }
 
     // ── Transition-engine-internal write path (style/transition/) ─────────────────────────────
@@ -653,13 +653,20 @@ public final class ElementStyle {
      * written, a transition has not started, so the displayed value is still the old one whatever was written.</p>
      */
     public <T> T getSettled(StyleProperty<T> p) {
+        T set = settledSet(p);
+        return set != null ? set : p.initialValue(web);
+    }
+
+    /** {@link #getSettled}, or null where nothing set it here or above. */
+    @Nullable
+    private <T> T settledSet(StyleProperty<T> p) {
         StyleSlot<T> slot = computeCandidateSlot(p, true);
         if (slot != null && !slot.unset()) return slot.value();
         if (fromParent(p, slot)) {
             var parent = host.inheritsFrom();
-            if (parent != null) return parent.getStyle().getSettled(p);
+            if (parent != null) return parent.getStyle().settledSet(p);
         }
-        return p.initialValue;
+        return null;
     }
 
     /** The winning candidate at {@code origin} alone, or null when there is none there. */
@@ -799,6 +806,30 @@ public final class ElementStyle {
         }
         if (animatedVariables == null) animatedVariables = new HashMap<>(4);
         return !value.equals(animatedVariables.put(name, value));
+    }
+
+    // ── Which starting values ────────────────────────────────────────────────
+
+    /** Its own unsaid properties', and those what is put inside it takes. They differ only on a widget. */
+    private boolean web, webInside;
+
+    /** Whether what nothing sets on it starts at a browser's value, as the last style pass left it. */
+    public boolean webDefaults() {
+        return web;
+    }
+
+    boolean webDefaultsInside() {
+        return webInside;
+    }
+
+    /** The engine's, before it styles the element. Whether it changed. */
+    boolean setWebDefaults(boolean own, boolean inside) {
+        if (web == own && webInside == inside) return false;
+        web = own;
+        webInside = inside;
+        dropComputed();
+        host.markTreeDirty();
+        return true;
     }
 
     // ── The frozen answer ────────────────────────────────────────────────────

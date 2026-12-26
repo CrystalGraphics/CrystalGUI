@@ -5,7 +5,9 @@ import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
 
+import com.crystalgui.style.CssDefaults;
 import com.crystalgui.style.sheet.StyleSheet;
+import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.text.UIText;
@@ -170,11 +172,34 @@ public class InlineLayoutTest {
     }
 
     @Test
+    public void aNestedInlineBlockIsAsWideAsItsBoxes() {
+        UIElement row = new UIElement().addClass("row"), outer = new UIElement().addClass("o"),
+                a = new UIElement().addClass("c"), b = new UIElement().addClass("c");
+        row.append(outer.append(a).append(b));
+        styled("* { font-size: 10px; } .row { display: block; width: 300px; line-height: 2; } .o { display: inline-block; }"
+                + " .c { display: inline-block; width: 40px; height: 10px; }", row);
+        assertEquals(80f, outer.box().width(), 0.5f);
+        // A line of boxes is held open by line-height, and the outer one sits on its baseline: one line, not two
+        assertEquals(20f, row.box().height(), 1.5f);
+    }
+
+    @Test
+    public void verticalAlignTopPutsABoxAtTheLinesTop() {
+        UIElement row = new UIElement().addClass("row"), tall = new UIElement().addClass("a"),
+                top = new UIElement().addClass("b");
+        row.append(tall).append(top);
+        styled(".row { display: block; width: 300px; } .a { display: inline-block; width: 40px; height: 50px; }"
+                + " .b { display: inline-block; width: 40px; height: 20px; vertical-align: top; }", row);
+        assertEquals(0f, top.box().y(), 0.5f);
+    }
+
+    @Test
     public void floatsSitAtTheirSides() {
         UIElement row = new UIElement().addClass("row"), left = new UIElement().addClass("l"),
                 right = new UIElement().addClass("r"), next = new UIElement().addClass("l");
         row.append(left).append(right).append(next);
-        styled(".row { display: block; width: 100px; } .l { float: left; width: 40px; height: 10px; }"
+        row.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
+        styled(".row { display: flow-root; width: 100px; } .l { float: left; width: 40px; height: 10px; }"
                 + " .r { float: right; width: 30px; height: 10px; }", row);
         assertEquals(70f, right.box().x(), 0.5f);
         // No room beside the two: below them, at the left
@@ -188,6 +213,7 @@ public class InlineLayoutTest {
         UIElement row = new UIElement().addClass("row");
         UIElement[] cells = new UIElement[4];
         for (int i = 0; i < 4; i++) row.append(cells[i] = new UIElement().addClass("c"));
+        row.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         UIDocument document = styled(".row { display: block; width: 200px; } .c { float: left; width: 30%; height: 10px; margin-right: 4px; }", row);
         document.update(400, 300);
         assertEquals(64f, cells[1].box().x(), 0.5f);

@@ -6716,7 +6716,6 @@ css/css-backgrounds/parsing/box-shadow-invalid.html
   refuses box-shadow: 1 2
 css/css-backgrounds/parsing/box-shadow-valid.html
   takes box-shadow: 1px 1px calc(-1px)
-  takes box-shadow: 1px 1px calc(1em - 2px)
 css/css-borders/corner-shape/corner-invalid.html
   refuses corner: 10px round / 20px bevel
   refuses corner: round 10px round
@@ -6867,24 +6866,6 @@ css/css-env/env-parsing.html
   takes width: env(safe-area-inset-top, )
 css/css-flexbox/balance/flex-flow-shorthand.html
   expands flex-flow: balance
-  expands flex-flow: column wrap balance
-  expands flex-flow: wrap-reverse balance row-reverse
-css/css-flexbox/balance/flex-flow-valid.html
-  takes flex-flow: balance
-  takes flex-flow: row balance
-  takes flex-flow: row wrap balance
-  takes flex-flow: balance wrap row
-  takes flex-flow: column balance
-  takes flex-flow: balance column
-  takes flex-flow: wrap-reverse balance
-  takes flex-flow: column wrap-reverse balance
-  takes flex-flow: balance wrap-reverse row-reverse
-css/css-flexbox/balance/flex-wrap-valid.html
-  takes flex-wrap: balance
-  takes flex-wrap: wrap balance
-  takes flex-wrap: wrap-reverse balance
-  takes flex-wrap: balance wrap
-  takes flex-wrap: balance wrap-reverse
 css/css-flexbox/flex-shorthand-calc.html
   expands flex: sign(1em - 1px) sibling-index()
 css/css-flexbox/inheritance.html
@@ -7122,10 +7103,6 @@ css/css-logical/parsing/border-inline-valid.html
   takes border-inline-end: calc(10px - 0.5em) dotted red
 css/css-logical/parsing/border-inline-width-invalid.html
   refuses border-inline-end-width: 30%
-css/css-masking/parsing/clip-invalid.html
-  refuses clip: none
-  refuses clip: rect(10%, -20%, auto, auto)
-  refuses clip: rect(10px 20px, 30px 40px)
 css/css-masking/parsing/clip-path-invalid.html
   refuses clip-path: path(nonzero, 'M0 0, L100 0, L0 100, L 0 0');
 css/css-masking/parsing/clip-path-valid.html
@@ -7238,8 +7215,6 @@ css/css-text-decor/parsing/text-decoration-inset-valid.html
   takes text-decoration-inset: calc(10% + 1ch) calc(-20%)
 css/css-text-decor/text-shadow/parsing/text-shadow-invalid.html
   refuses text-shadow: 10px 20px 30px 40px
-css/css-text-decor/text-shadow/parsing/text-shadow-valid.html
-  takes text-shadow: calc(1em + 2px) calc(3em + 4px) calc(5em + 6px)
 css/css-text/inheritance.html
   overflow-wrap is inherited
   white-space-collapse is inherited

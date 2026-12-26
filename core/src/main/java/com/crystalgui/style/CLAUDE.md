@@ -115,7 +115,7 @@ whole layout set from `LayoutProperties`.
 > **A colour whose CSS initial is `currentcolor`** (border sides, outline, caret, text decoration, stroke, fill) is a
 > `StyleColorProperty` holding a `StyleColor`; read the ARGB to paint with `ComputedStyle.argb(property)`.
 
-> **`WebCompat` holds the web's properties that are read and kept and draw nothing** (`float`, `contain`, `writing-mode`,
+> **`WebCompat` holds the web's properties that are read and kept and draw nothing** (`contain`, `writing-mode`,
 > `list-style`, `touch-action`, `accent-color`...), each with Chromium's grammar and initial value, as text; its class javadoc says which
 > have no counterpart here and which could be given an effect. Give one an effect by moving it out into its own typed
 > property, never by reading the string.
@@ -235,6 +235,13 @@ came out 166px tall with its rows in the top 43 and nothing errored.
 `border-box` is a project choice matching the common UI-framework convention (Bootstrap et al.) where
 a declared width already includes padding+border. It happens to match Taffy's own default too, but is
 assigned explicitly so it stays self-documented rather than at the mercy of a future Taffy version.
+
+**A subtree can take a browser's values instead** (`CssDefaults`, set with `Attribute.CSS_DEFAULTS`): the table's right
+column, plus `display: block` (text too), `overflow-wrap: normal` and `text-align: start`. **Read a starting value as
+`property.initialValue(style.webDefaults())`**, never `initialValue`, and never drop a declaration for equalling it
+(`elideReset` only on a property both agree on). A widget's parts take its `widgetDefaults()`, what an app puts in it
+the app's, and a popup or tooltip appended elsewhere its opener's (`defaultsSource()`). **A widget whose sheet was
+written for today's values has to declare `TODAY` before an app around it takes `WEB`.**
 
 ### Selectors
 

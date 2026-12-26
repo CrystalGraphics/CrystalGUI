@@ -116,7 +116,8 @@ public final class ClipPathProperty extends StyleProperty<ClipPath> {
         ClipPath.Polygon p = from.polygon(), q = to.polygon();
         if (p != null || q != null) {
             if (p == null || q == null || p.evenOdd() != q.evenOdd() || (p.path() == null) != (q.path() == null)) return false;
-            if (p.path() != null) return SvgPathData.mix(p.path(), q.path(), 0.5f) != null;
+            // In absolute commands, as they are blended
+            if (p.path() != null) return SvgPathData.mix(ClipPath.absolute(p.path()), ClipPath.absolute(q.path()), 0.5f) != null;
             return p.corners().size() == q.corners().size();
         }
         ClipPath.Ellipse a = from.ellipse(), b = to.ellipse();

@@ -1,5 +1,7 @@
 package com.crystalgui.style.property;
 
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.Map;
 
 import javax.annotation.Nullable;
@@ -200,9 +202,31 @@ public final class PropertyAliases {
     public static String value(String name, String value) {
         if (name.startsWith("-webkit-column-break-") && value.equalsIgnoreCase("always")) return "column";
         if (name.equals("-webkit-box-pack") && value.equalsIgnoreCase("justify")) return "space-between";
-        if (name.equals("clip")) return value.equalsIgnoreCase("auto") ? "none" : value.replace(',', ' ');
+        if (name.equals("clip")) return clip(value);
         return value;
     }
+
+    /**
+     * CSS 2's {@code clip}: {@code auto}, or {@code rect()} of four lengths or {@code auto}s, separated all by commas or
+     * all by spaces. Anything else comes back as text {@code clip-path} refuses.
+     */
+    private static String clip(String value) {
+        if (value.equalsIgnoreCase("auto")) return "none";
+        // Read the same for every property, so not this one's to refuse
+        if (CssWide.of(value) != null || value.contains("var(")) return value;
+        Matcher rect = RECT.matcher(value.trim());
+        if (!rect.matches()) return "not-a-clip";
+        String inside = rect.group(1).trim();
+        String[] edges = inside.split(inside.contains(",") ? "\\s*,\\s*" : "\\s+", -1);
+        if (edges.length != 4) return "not-a-clip";
+        for (String edge : edges) {
+            if (edge.indexOf('%') >= 0 || !inside.contains(",") && edge.isEmpty() || edge.matches(".*\\s.*") && !edge.contains("("))
+                return "not-a-clip";
+        }
+        return value.replace(',', ' ');
+    }
+
+    private static final Pattern RECT = Pattern.compile("(?i)rect\\((.*)\\)", Pattern.DOTALL);
 
     /** Every alias with its target, for tools that list what a sheet may write. */
     public static Map<String, String> all() {

@@ -67,6 +67,7 @@ public final class DragGhostPresenter implements DragPresenter {
         Box box = ghost.box();
         if (box != null) box.setTransform(null);
         document.demote(ghost);
+        ghost.setOpener(null);
         // BACK TO HIDDEN: it is a permanent node, and one left displayed is a stray label in the root.
         ghost.setDisplayed(false);
     }
