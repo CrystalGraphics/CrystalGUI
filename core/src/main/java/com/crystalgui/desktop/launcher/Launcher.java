@@ -25,6 +25,7 @@ import com.crystalgui.widget.text.UIText;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 
@@ -152,8 +153,10 @@ public class Launcher extends Popover {
         if (desktop != null) {
             String query = search.getText().trim().toLowerCase(Locale.ROOT);
             for (ApplicationKind kind : desktop.applications().listed()) {
-                if (matches(kind, query)) matches.add(kind);
+                if (rank(kind, query) < NO_MATCH) matches.add(kind);
             }
+            matches.sort(Comparator.comparingInt((ApplicationKind kind) -> rank(kind, query))
+                    .thenComparing(ApplicationKind::displayName, String.CASE_INSENSITIVE_ORDER));
         }
         shown.setAll(matches);
         // A virtualised list has no content height of its own, so it is given the rows it shows
@@ -171,21 +174,25 @@ public class Launcher extends Popover {
     }
 
     /**
-     * Whether {@code kind} answers {@code query}.
+     * How well {@code kind} answers {@code query}: its name first, then its keywords, then its id, lowest best.
      *
      * <p>Substring rather than prefix, on the display name, the keywords and the id. Prefix matching
      * is what makes a launcher feel broken when somebody types the second word of a two-word name —
      * "profiler" has to find "Frame Profiler".</p>
      */
-    private static boolean matches(ApplicationKind kind, String query) {
-        if (query.isEmpty()) return true;
-        if (kind.displayName().toLowerCase(Locale.ROOT).contains(query)) return true;
-        if (kind.id().toLowerCase(Locale.ROOT).contains(query)) return true;
+    private static int rank(ApplicationKind kind, String query) {
+        if (query.isEmpty()) return 0;
+        String name = kind.displayName().toLowerCase(Locale.ROOT);
+        if (name.startsWith(query)) return 0;
+        if (name.contains(" " + query)) return 1;
+        if (name.contains(query)) return 2;
         for (String keyword : kind.keywordList()) {
-            if (keyword.toLowerCase(Locale.ROOT).contains(query)) return true;
+            if (keyword.toLowerCase(Locale.ROOT).contains(query)) return 3;
         }
-        return false;
+        return kind.id().toLowerCase(Locale.ROOT).contains(query) ? 4 : NO_MATCH;
     }
+
+    private static final int NO_MATCH = 5;
 
     private void launchAt(@Nullable Integer index) {
         if (index == null || index < 0 || index >= shown.size()) return;

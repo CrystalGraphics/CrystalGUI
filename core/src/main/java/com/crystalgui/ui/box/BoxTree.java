@@ -1167,6 +1167,10 @@ public final class BoxTree {
         } else if (computed != box.appliedStyle || hosted != box.appliedHosted) {
             box.appliedHosted = hosted;
             BoxStyle.apply(box.bridge, computed, hosted, box.mirrorRoot);
+            // A picture is a replaced element, which a container on the web's layout doesn't stretch
+            Box host = box.host();
+            box.bridge.style.itemIsReplaced = box.node instanceof UIImage && host != null
+                    && host.node.computedStyle().webDefaults();
             WritingMode writing = TurnedLayout.writing(box, computed);
             boolean turnedBefore = box.proxy != null;
             boolean sideways = box.writing != null || writing != null;
@@ -1178,8 +1182,6 @@ public final class BoxTree {
             if (sideways || turnedBefore || TurnedLayout.orthogonal(box)) turned.styled(taffy, box);
             // Which node the host lays out is the sync's to say
             if (turnedBefore != (box.proxy != null)) fixedStale = true;
-            // A picture is a replaced element, which CSS never stretches across its block
-            box.bridge.style.itemIsReplaced = box.bridge.style.webLayout && box.node instanceof UIImage;
             if (box.zoom != computed.effectiveZoom()) {
                 box.zoom = computed.effectiveZoom();
                 transformsChanged(box);

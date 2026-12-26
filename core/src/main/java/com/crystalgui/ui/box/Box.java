@@ -35,6 +35,8 @@ import com.crystalgui.core.data.Transform2D;
 import com.crystalgui.style.ComputedStyle;
 import com.crystalgui.style.TaffyBridge;
 import com.crystalgui.style.property.StylePropertyRegistry;
+import com.crystalgraphics.api.canvas.CgCanvas;
+import com.crystalgraphics.api.text.CgTextLayout;
 import com.crystalgraphics.api.canvas.CgKeptLayer;
 import com.crystalgraphics.api.vector.CgCornerRadii;
 import com.crystalgui.style.property.layout.LayoutProperties;
@@ -935,6 +937,57 @@ public final class Box {
      */
     public float zoom() {
         return zoom;
+    }
+
+    /** The writing mode its lines run in where that is vertical; null is horizontal. */
+    public @Nullable WritingMode writing() {
+        return writing;
+    }
+
+    /**
+     * {@code edges}, a border or a padding, named as its lines see them: left is where a line starts and top where the
+     * first one is. As they are in a horizontal box.
+     */
+    public FloatRect alongLines(FloatRect edges) {
+        if (writing == null) return edges;
+        boolean up = writing == WritingMode.SIDEWAYS_LR;
+        boolean leftwards = writing == WritingMode.VERTICAL_RL || writing == WritingMode.SIDEWAYS_RL;
+        return new FloatRect(up ? edges.bottom : edges.top, up ? edges.top : edges.bottom,
+                leftwards ? edges.right : edges.left, leftwards ? edges.left : edges.right);
+    }
+
+    /**
+     * Draws a vertical box's lines, which are laid out horizontal: turned a quarter, so {@code draw} works in line
+     * space, x along a line and y across the lines, {@code height()} by {@code width()}.
+     *
+     * <pre>{@code
+     * if (box.writing() == null) draw.run();
+     * else box.drawTurned(canvas, top, layout, draw);   // draw paints layout with its first line at y = top
+     * }</pre>
+     *
+     * <p>{@code draw} runs once per line in {@code vertical-lr}, whose lines stack the other way.</p>
+     */
+    public void drawTurned(CgCanvas canvas, float top, CgTextLayout layout, Runnable draw) {
+        canvas.save();
+        if (writing == WritingMode.SIDEWAYS_LR) canvas.translate(0f, height()).rotate(-90f);
+        else canvas.translate(width(), 0f).rotate(90f);
+        float[] lines = layout.baked().lineHeight();
+        if (writing != WritingMode.VERTICAL_LR) {
+            draw.run();
+        } else {
+            float before = 0f;
+            for (float line : lines) {
+                // Where this line goes with the block's first line at the left
+                float at = width() - top - before - line;
+                canvas.save();
+                if (lines.length > 1) canvas.clip(0f, at, height(), line);
+                canvas.translate(0f, at - top - before);
+                draw.run();
+                canvas.restore();
+                before += line;
+            }
+        }
+        canvas.restore();
     }
 
     public FloatRect border() {

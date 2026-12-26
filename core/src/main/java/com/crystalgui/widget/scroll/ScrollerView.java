@@ -112,6 +112,8 @@ public class ScrollerView extends UIElement implements ViewState {
     public static final String V_SCROLLER_PART = "v-scroller";
     /** {@code scrollerview::part(h-scroller)}. */
     public static final String H_SCROLLER_PART = "h-scroller";
+    /** The slot what it scrolls goes through: {@code scrollerview::part(viewport)}. */
+    public static final String VIEWPORT_PART = "viewport";
     /** The square where the two bars meet — a browser's {@code ::-webkit-scrollbar-corner}. */
     public static final String CORNER_PART = "corner";
 
@@ -152,6 +154,11 @@ public class ScrollerView extends UIElement implements ViewState {
     /** @see #setFitsCrossAxis */
     private boolean fitsCrossAxis;
 
+    @Override
+    public Name webDefaultsFor() {
+        return NAME;
+    }
+
     public ScrollerView() {
         this(NAME);
     }
@@ -190,6 +197,7 @@ public class ScrollerView extends UIElement implements ViewState {
         // the content's -- the bars are absolutely positioned and contribute nothing to it.
         this.shadow = attachShadow();
         this.viewport = new UISlot();
+        this.viewport.set(Attribute.PART, VIEWPORT_PART);
         // THE SLOT MUST FILL THE VIEW'S WIDTH, and it does not by default: a slot is an ordinary box
         // and this engine's Taffy default is `flex-shrink: 0` with an `auto` basis, so it sizes to its
         // CONTENT. A caller's `width: 100%` row then resolves against the slot rather than against the
@@ -225,8 +233,12 @@ public class ScrollerView extends UIElement implements ViewState {
         // takes the container's size rather than its own content's. The minimum then never binds
         // upwards, and the slot is the viewport's width however wide the content is.
         StyleGroup.defaultPipeline(viewport.getStyle().getLayoutGroup(),
-                l -> l.minWidthPercent(100f).minHeightPercent(100f)
+                // flexGrow too: a browser can't take a percentage of a height that came from flexing against a
+                // min-height, and the slot would be 0 tall
+                l -> l.minWidthPercent(100f).minHeightPercent(100f).flexGrow(1f)
                         .alignSelf(AlignItems.FLEX_START));
+        // Here, not in the sheet: an owner says `row` at this origin, which a sheet would beat
+        StyleGroup.defaultPipeline(getStyle().getLayoutGroup(), l -> l.flexDirection(FlexDirection.COLUMN));
         mirrorFlexContainer();
         shadow.append(viewport);
 

@@ -8,7 +8,6 @@ import com.crystalgui.style.selector.CompoundSelector;
 import com.crystalgui.style.transition.TransitionSpec;
 import com.crystalgui.style.variable.TypedValue;
 import com.crystalgui.style.variable.VariableProperty;
-import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.style.property.visual.inline.InlineDisplay;
 import com.crystalgui.style.property.layout.LayoutProperties;
 import com.crystalgui.style.property.visual.color.CurrentColorValue;
@@ -347,21 +346,34 @@ public final class StyleEngine {
         adoptIfNew();
         sheet.attach(this);
         sheets.add(new Installed(sheet, sheet.revision(), root));
-        sheetsRevision++;
-        asked = null;
-        markAllDirty();
+        sheetListChanged();
     }
 
     /** Removes EVERY installation of {@code sheet}, whatever it was scoped to. @see #removeStylesheet(StyleSheet, StyleScope) */
     public void removeStylesheet(StyleSheet sheet) {
         if (sheets.removeIf(installed -> installed.sheet() == sheet)) {
-            sheetsRevision++;
-            asked = null;
-            markAllDirty();
+            sheetListChanged();
         }
     }
 
     private int sheetsRevision;
+
+    /**
+     * Whether {@link StyleSheet#DEFAULT} styles this document. A widget's starting values count only then: without its
+     * rules there, nothing says what they were written to.
+     */
+    private boolean builtInStyles;
+
+    /** What every change to which sheets are installed goes through. */
+    private void sheetListChanged() {
+        sheetsRevision++;
+        asked = null;
+        builtInStyles = false;
+        for (Installed installed : sheets) {
+            if (installed.sheet() == StyleSheet.DEFAULT && installed.root() == null) builtInStyles = true;
+        }
+        markAllDirty();
+    }
 
     /**
      * Puts {@code replacement} wherever {@code sheet} is installed here, each keeping its scope and its place in the
@@ -381,9 +393,7 @@ public final class StyleEngine {
             found = true;
         }
         if (found) {
-            sheetsRevision++;
-            asked = null;
-            markAllDirty();
+            sheetListChanged();
         }
         return found;
     }
@@ -403,9 +413,7 @@ public final class StyleEngine {
      */
     public void removeStylesheet(StyleSheet sheet, @Nullable StyleScope root) {
         if (sheets.removeIf(installed -> installed.sheet() == sheet && installed.root() == root)) {
-            sheetsRevision++;
-            asked = null;
-            markAllDirty();
+            sheetListChanged();
         }
     }
 
@@ -768,16 +776,13 @@ public final class StyleEngine {
      * document.styles().arriving(keptPage);
      * }</pre>
      */
-    public void arriving(UIElement root) {
-        for (UIElement each : root.composedSubtree()) {
+    public void arriving(Styleable root) {
+        for (Styleable each : root.composedSubtree()) {
             ElementStyle style = each.getStyle();
             style.cascaded = false;
             style.arriving = true;
             arrivals.add(style);
         }
-        root.getStyle().cascaded = false;
-        root.getStyle().arriving = true;
-        arrivals.add(root.getStyle());
     }
 
     private void calculatePass(float deltaSeconds) {
@@ -1260,10 +1265,11 @@ public final class StyleEngine {
     }
 
     /**
-     * Which starting values {@code element} takes: what it was told, else a widget's own, else its host's for a
-     * widget's part, else what the element above hands down.
+     * Which starting values {@code element} takes: what it was told, else its host's for a widget's part, else what
+     * the element above hands down. A widget's own rules give the web's to its parts, never to the widget itself,
+     * which is what an app put there.
      */
-    private static boolean chooseDefaults(Styleable element, @Nullable Styleable parent) {
+    private boolean chooseDefaults(Styleable element, @Nullable Styleable parent) {
         Styleable from = element.defaultsSource();
         if (from != null) parent = from;
         ElementStyle above = parent == null ? null : parent.getStyle();
@@ -1272,12 +1278,11 @@ public final class StyleEngine {
         boolean own;
         if (told != CssDefaults.INHERITED) {
             own = inside = told == CssDefaults.WEB;
-        } else if (element.widgetDefaults() != CssDefaults.INHERITED) {
-            own = element.widgetDefaults() == CssDefaults.WEB;
         } else {
-            own = above != null && above.webDefaults() != inside && element.isPart() ? above.webDefaults() : inside;
+            own = above != null && element.isPart() ? above.webDefaultsForParts() : inside;
         }
-        return element.getStyle().setWebDefaults(own, inside);
+        boolean parts = own || told == CssDefaults.INHERITED && builtInStyles && element.reachedByItsWidgetRules();
+        return element.getStyle().setWebDefaults(own, inside, parts);
     }
 
     /** Whether {@code element} is about to be shown for the first time, or again after {@code display: none}. */

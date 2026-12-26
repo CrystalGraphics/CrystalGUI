@@ -8,8 +8,11 @@ import com.crystalgui.style.property.layout.LayoutProperties;
 import com.crystalgui.style.property.layout.grid.GridValue;
 import com.crystalgui.style.property.visual.inline.InlineDisplay;
 import com.crystalgui.style.property.visual.text.RubyAlign;
+import com.crystalgui.style.property.visual.text.RubyOverhang;
 import com.crystalgui.style.property.visual.text.RubyPosition;
+import dev.vfyjxf.taffy.geometry.TaffySize;
 import dev.vfyjxf.taffy.style.AlignItems;
+import dev.vfyjxf.taffy.style.AvailableSpace;
 import dev.vfyjxf.taffy.style.FlexDirection;
 import dev.vfyjxf.taffy.style.FlexWrap;
 import dev.vfyjxf.taffy.style.LengthPercentageAuto;
@@ -29,8 +32,11 @@ import java.util.List;
  */
 final class RubyLayout {
 
-    /** One column: its node in the layout engine, and the boxes under it. */
-    record Column(NodeId node, List<Box> boxes) {
+    /**
+     * One column: its node in the layout engine, the boxes under it, and in {@code baseWidth} how wide its bases are
+     * alone, in device pixels.
+     */
+    record Column(NodeId node, List<Box> boxes, float[] baseWidth) {
     }
 
     private static final NodeId[] NONE = new NodeId[0];
@@ -89,7 +95,7 @@ final class RubyLayout {
                 NodeId[] ids = new NodeId[groups.get(i).size()];
                 for (int j = 0; j < ids.length; j++) ids[j] = groups.get(i).get(j).taffyId;
                 taffy.setChildren(node, ids);
-                columns.add(new Column(node, groups.get(i)));
+                columns.add(new Column(node, groups.get(i), new float[1]));
             }
             for (int i = groups.size(); i < old.size(); i++) taffy.remove(old.get(i).node());
             ruby.rubyColumns = columns;
@@ -162,6 +168,67 @@ final class RubyLayout {
             taffy.remove(column.node());
         }
         ruby.rubyColumns = null;
+    }
+
+    private static boolean annotation(Box box) {
+        return displayOf(box) == InlineDisplay.RUBY_TEXT;
+    }
+
+    /** Measures {@code column}'s bases alone, before the column spreads them: what {@link #overhang} goes by. */
+    static void measureBase(TaffyTree taffy, Box ruby, Column column, TaffySize<AvailableSpace> content) {
+        if (ruby.node.computedStyle().get(StylePropertyRegistry.RUBY_OVERHANG) != RubyOverhang.AUTO) return;
+        float width = 0f;
+        for (Box child : column.boxes()) {
+            if (annotation(child)) continue;
+            taffy.computeLayout(child.taffyId, content);
+            width += taffy.getLayout(child.taffyId).size().width;
+        }
+        column.baseWidth()[0] = width;
+    }
+
+    /**
+     * How far {@code column}, {@code width} wide, may reach over the text before and after it, in device pixels: as far
+     * as its base sits in from its edge, and at most half the annotation's font size (Blink's rule).
+     */
+    static float[] overhang(Box ruby, Column column, float width) {
+        float[] out = new float[2];
+        ComputedStyle style = ruby.node.computedStyle();
+        float space = width - column.baseWidth()[0];
+        if (style.get(StylePropertyRegistry.RUBY_OVERHANG) != RubyOverhang.AUTO || column.baseWidth()[0] <= 0f
+                || space <= 0.5f) {
+            return out;
+        }
+        float half = 0f;
+        StringBuilder base = new StringBuilder();
+        for (Box child : column.boxes()) {
+            if (annotation(child)) half = child.node.computedStyle().get(StylePropertyRegistry.FONT_SIZE) * ruby.zoom / 2f;
+            else if (child.node instanceof InlineText text) base.append(text.inlineContent(false));
+        }
+        switch (style.get(StylePropertyRegistry.RUBY_ALIGN)) {
+            case START -> out[1] = space;
+            case CENTER -> out[0] = out[1] = space / 2f;
+            case SPACE_AROUND -> out[0] = out[1] = space / (2f * (stretches(base) + 1));
+            case SPACE_BETWEEN -> {
+            }
+        }
+        out[0] = Math.min(out[0], half);
+        out[1] = Math.min(out[1], half);
+        return out;
+    }
+
+    /** The places spreading {@code text} can stretch: at its spaces and between CJK letters. */
+    private static int stretches(CharSequence text) {
+        int places = 0;
+        for (int i = 1; i < text.length(); i++) {
+            if (text.charAt(i) == ' ' || cjk(text.charAt(i)) || cjk(text.charAt(i - 1))) places++;
+        }
+        return places;
+    }
+
+    private static boolean cjk(char c) {
+        if (Character.isIdeographic(c)) return true;
+        Character.UnicodeScript script = Character.UnicodeScript.of(c);
+        return script == Character.UnicodeScript.HIRAGANA || script == Character.UnicodeScript.KATAKANA;
     }
 
     /** The base line's height, in device pixels. */

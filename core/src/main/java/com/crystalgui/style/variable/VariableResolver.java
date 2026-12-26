@@ -13,12 +13,12 @@ import java.util.Map;
  *
  * <pre>{@code
  * Map<String, VarText> defined = Map.of("--a", VarText.parse("var(--b)"), "--b", VarText.parse("4px"));
- * VariableResolver.resolve(defined, inherited::get);    // --a and --b are both "4px"
+ * VariableResolver.resolve(defined, inherited::get, theme::get);    // --a and --b are both "4px"
  * }</pre>
  *
  * <ul>
  *   <li>Every name in a cycle is invalid, whatever fallbacks it has. A name that only refers to one uses its own.</li>
- *   <li>{@code initial} leaves a variable with no value; {@code inherit} and {@code unset} take the inherited one.</li>
+ *   <li>{@code initial} leaves a variable with no value; {@code inherit} and {@code unset} take the inherited one, and {@code revert} the theme's.</li>
  * </ul>
  *
  * <p>Ported from Blink: the cycle test is {@code CascadeResolver} ({@code cascade_resolver.cc}), and the order of the
@@ -33,6 +33,8 @@ final class VariableResolver implements VarText.Lookup {
 
     private final Map<String, VarText> defined;
     private final VarText.Lookup inherited;
+    /** What {@code revert} goes back to: the theme's. */
+    private final VarText.Lookup theme;
     private final Map<String, String> resolved = new HashMap<>();
 
     /** The names being resolved, outermost first, and the part of it found to be a cycle. */
@@ -40,14 +42,15 @@ final class VariableResolver implements VarText.Lookup {
     private int cycleStart = NONE;
     private int cycleEnd = NONE;
 
-    private VariableResolver(Map<String, VarText> defined, VarText.Lookup inherited) {
+    private VariableResolver(Map<String, VarText> defined, VarText.Lookup inherited, VarText.Lookup theme) {
         this.defined = defined;
         this.inherited = inherited;
+        this.theme = theme;
     }
 
     /** Each defined name's value, null for an invalid one. */
-    static Map<String, String> resolve(Map<String, VarText> defined, VarText.Lookup inherited) {
-        VariableResolver resolver = new VariableResolver(defined, inherited);
+    static Map<String, String> resolve(Map<String, VarText> defined, VarText.Lookup inherited, VarText.Lookup theme) {
+        VariableResolver resolver = new VariableResolver(defined, inherited, theme);
         for (String name : defined.keySet()) resolver.get(name);
         return resolver.resolved;
     }
@@ -88,10 +91,11 @@ final class VariableResolver implements VarText.Lookup {
     /** {@code value}, unless it is one of the words that mean another. */
     @Nullable
     private String keyword(String name, String value) {
-        if (value.length() > 7) return value;
+        if (value.length() > 12) return value;
         switch (value.trim().toLowerCase(Locale.ROOT)) {
             case "initial": return null;
             case "inherit": case "unset": return inherited.get(name);
+            case "revert": case "revert-layer": return theme.get(name);
             default: return value;
         }
     }

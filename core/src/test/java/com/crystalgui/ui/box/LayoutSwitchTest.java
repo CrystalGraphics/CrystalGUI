@@ -9,6 +9,7 @@ import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.widget.display.UIImage;
 
 /** Flexbox sizes that hold in both of Taffy's layouts, and where {@link Attribute#CSS_DEFAULTS} tells them apart. */
 public class LayoutSwitchTest {
@@ -44,6 +45,25 @@ public class LayoutSwitchTest {
     public void onlyOutOfFlowChildrenLeaveTodaysContainerEmpty() {
         assertEquals(0f, widthAroundAnAbsoluteChild(CssDefaults.TODAY), 0.5f);
         assertEquals(800f, widthAroundAnAbsoluteChild(CssDefaults.WEB), 0.5f);
+    }
+
+    @Test
+    public void aPictureStretchesWhereWhatHoldsItIsOnTodaysSet() {
+        assertEquals(100f, pictureInACell(CssDefaults.TODAY), 0.5f);
+        assertEquals(0f, pictureInACell(CssDefaults.WEB), 0.5f);
+    }
+
+    private static float pictureInACell(CssDefaults defaults) {
+        UIElement grid = new UIElement().addClass("g"), picture = new UIImage();
+        grid.append(picture);
+        grid.set(Attribute.CSS_DEFAULTS, defaults);
+        UIDocument document = new UIDocument();
+        document.styles().addStylesheet(StyleSheet.DEFAULT);
+        document.styles().addStylesheet(StyleSheet.parse(
+                ".g { display: grid; width: 100px; grid-template-columns: 100px; grid-template-rows: 40px; }"));
+        document.append(grid);
+        document.update(800f, 600f);
+        return picture.box().width();
     }
 
     private static float widthAroundAnAbsoluteChild(CssDefaults defaults) {

@@ -604,7 +604,7 @@ final class InlineLayout {
                 if (part.column() == null) {
                     held = inlineBox(run, item);
                 } else {
-                    held = columnBox(item.tree.taffy, run, part);
+                    held = columnBox(item.tree.taffy, run, part, i);
                     run.rubies.add(held);
                 }
                 spans.add(CgStyleSpan.builder().start(text.length()).end(text.length() + 1).box(held)
@@ -763,6 +763,7 @@ final class InlineLayout {
             for (Run run : container.inlineRuns) {
                 for (Part part : run.parts) {
                     if (!unmeasured(taffy, part)) continue;
+                    if (part.column() != null) RubyLayout.measureBase(taffy, part.box(), part.column(), content);
                     taffy.computeLayout(part.node(), content);
                     for (Box item : part.boxes()) reader.read(item);
                     changed(taffy, run);
@@ -845,7 +846,7 @@ final class InlineLayout {
     }
 
     /** A ruby column in the line, on the baseline of its first base. */
-    private static CgInlineBox columnBox(TaffyTree taffy, Run run, Part part) {
+    private static CgInlineBox columnBox(TaffyTree taffy, Run run, Part part, int at) {
         float zoom = part.box().zoom;
         FloatSize size = sizeOf(taffy, part);
         float ascent = Float.NaN;
@@ -856,7 +857,18 @@ final class InlineLayout {
             break;
         }
         if (Float.isNaN(ascent)) ascent = RubyLayout.emptyBaseline(part.box(), part.column(), size.height);
-        return aligned(run, part.box(), size.width / zoom, size.height / zoom, ascent / zoom);
+        float[] reach = RubyLayout.overhang(part.box(), part.column(), size.width);
+        return aligned(run, part.box(), size.width / zoom, size.height / zoom, ascent / zoom)
+                .overhanging(takesOverhang(run, at - 1, part.box()) ? reach[0] / zoom : 0f,
+                        takesOverhang(run, at + 1, part.box()) ? reach[1] / zoom : 0f);
+    }
+
+    /** Whether the part at {@code index} is text no larger than {@code ruby}'s, which an annotation may reach over. */
+    private static boolean takesOverhang(Run run, int index, Box ruby) {
+        if (index < 0 || index >= run.parts.size()) return false;
+        Box beside = run.parts.get(index).box();
+        return beside.node instanceof InlineText && beside.node.computedStyle().get(StylePropertyRegistry.FONT_SIZE)
+                <= ruby.node.computedStyle().get(StylePropertyRegistry.FONT_SIZE);
     }
 
     /** After the engine computed: each item's box, from where its characters fell. */

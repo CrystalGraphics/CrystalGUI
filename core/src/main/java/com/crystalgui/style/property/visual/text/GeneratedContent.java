@@ -1,6 +1,5 @@
 package com.crystalgui.style.property.visual.text;
 
-import com.crystalgui.style.CssParsingUtil;
 import com.crystalgui.style.property.StyleValue;
 import com.crystalgui.style.sheet.syntax.CssToken;
 import com.crystalgui.style.sheet.syntax.CssTokenizer;
@@ -245,7 +244,7 @@ public record GeneratedContent(@Nullable List<Piece> pieces) {
                 if (written != null && reserved(written)) return null;
                 // A predefined style is known now; any other identifier is a sheet's @counter-style, found when it is used
                 CounterFormat style = written == null ? CounterStyle.DECIMAL
-                        : written.startsWith("symbols(") && written.endsWith(")") ? symbols(written)
+                        : written.startsWith("symbols(") ? CounterStyles.resolve(written)
                         : CounterStyle.of(written) != null
                         ? CounterStyle.of(written)
                         : written.matches("-?[A-Za-z_][\\w-]*") ? new CounterStyles.Named(written) : null;
@@ -264,27 +263,6 @@ public record GeneratedContent(@Nullable List<Piece> pieces) {
         if (tokens.next() != CssToken.IDENT) return null;
         String name = tokens.text();
         return tokens.next() == CssToken.EOF ? name : null;
-    }
-
-    /** {@code symbols(cyclic "a" "b")}: a counter style with no name, symbolic unless it says, followed by a space. */
-    @Nullable
-    private static CounterFormat symbols(String written) {
-        List<String> words = CssParsingUtil.splitTopLevelSpaces(written.substring(8, written.length() - 1).trim());
-        String system = "symbolic";
-        if (!words.isEmpty() && words.get(0).matches("(?i)cyclic|numeric|alphabetic|symbolic|fixed")) {
-            system = words.remove(0).toLowerCase(Locale.ROOT);
-        }
-        if (words.isEmpty() || words.stream().anyMatch(word -> unquoted(word) == null)) return null;
-        CounterStyleRule made = CounterStyleRule.parse("symbols", List.of(new String[] {"system", system},
-                new String[] {"symbols", String.join(" ", words)}, new String[] {"suffix", "\" \""}));
-        return made == null ? null : new Symbols(written, made);
-    }
-
-    private record Symbols(String css, CounterFormat made) implements CounterFormat {
-        @Override
-        public String format(int value) {
-            return made.format(value);
-        }
     }
 
     private static List<String> arguments(String inside) {

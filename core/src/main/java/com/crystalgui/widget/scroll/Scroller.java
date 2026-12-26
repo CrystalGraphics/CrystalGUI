@@ -129,6 +129,11 @@ public class Scroller extends UIElement {
         return false;
     }
 
+    @Override
+    public Name webDefaultsFor() {
+        return NAME;
+    }
+
     public Scroller() {
         super(NAME);
         this.shadow = attachShadow();
