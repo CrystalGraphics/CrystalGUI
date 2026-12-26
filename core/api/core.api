@@ -9949,6 +9949,7 @@ com/crystalgui/render/text/ElementFont
   method public family (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgraphics/api/font/CgFontFamily;
   method public group (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgraphics/api/font/CgFontFamilyGroup;
   method public hidesText (Lcom/crystalgui/ui/dom/UIElement;)Z
+  method public,static adjusted (Ljava/util/List;FLcom/crystalgui/style/property/visual/text/font/FontSizeAdjust;)F
   method public,static shapes (Lcom/crystalgui/style/property/StyleProperty;)Z
 com/crystalgui/render/text/FontFamilyCache
   access public,final
@@ -10689,6 +10690,7 @@ com/crystalgui/style/StyleEngine
   method public markColorRelative (Lcom/crystalgui/style/Styleable;)V
   method public markDirty (Lcom/crystalgui/style/Styleable;)V
   method public markFontRelative (Lcom/crystalgui/style/Styleable;)V
+  method public markFontUnits (Lcom/crystalgui/style/Styleable;)V
   method public markUnresolved (Lcom/crystalgui/style/Styleable;)V
   method public markWeightRelative (Lcom/crystalgui/style/Styleable;)V
   method public navigation ()Lcom/crystalgui/style/sheet/NavigationState;
@@ -10724,6 +10726,7 @@ com/crystalgui/style/StyleEngine
   method public siblingsReached (Lcom/crystalgui/style/invalidation/SiblingGroup;ILcom/crystalgui/style/invalidation/InvalidationReach;)V
   method public takeComputedDropped ()Ljava/util/Set;
   method public takeRestyled ()Z
+  method public usesFontUnits ()Z
   method public viewport (FF)V
   method public,static declarationIndexOf (J)I
   method public,static reloadStylesheets ()I
@@ -15359,6 +15362,7 @@ com/crystalgui/style/property/visual/text/TextTransform
   field public,static,final UPPERCASE Lcom/crystalgui/style/property/visual/text/TextTransform;
   method public <init> (Lcom/crystalgui/style/property/visual/text/TextTransform$Letters;ZZ)V
   method public apply (Ljava/lang/String;)Ljava/lang/String;
+  method public apply (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
   method public css ()Ljava/lang/String;
   method public fullSizeKana ()Z
   method public fullWidth ()Z
