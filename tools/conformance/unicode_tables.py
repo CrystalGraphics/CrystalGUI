@@ -162,6 +162,19 @@ def word_classes():
     return at
 
 
+def vertical_classes():
+    """1 where a character stands upright in vertical text: Vertical_Orientation is U, Tu or Tr."""
+    at = bytearray(LIMIT)  # R
+    text = unicode.fetch("VerticalOrientation.txt").read_text(encoding="utf-8")
+    # The defaults of unassigned ranges first, then every listed character
+    for first, last, name in re.findall(r"# @missing: ([0-9A-F]+)\.\.([0-9A-F]+); (\w+)", text):
+        upright = name not in ("R", "Rotated")
+        at[int(first, 16):int(last, 16) + 1] = bytes([upright]) * (int(last, 16) - int(first, 16) + 1)
+    for first, last, fields in lines("VerticalOrientation.txt"):
+        at[first:last + 1] = bytes([fields[0] != "R"]) * (last - first + 1)
+    return at
+
+
 def write(name, what, constants):
     OUT.mkdir(parents=True, exist_ok=True)
     body = "\n".join(constants)
@@ -181,5 +194,7 @@ if __name__ == "__main__":
           [constant("CLASSES", runs(line_classes()))])
     write("CgGraphemeData", "Each code point's cluster break properties, as CgGraphemes reads them.",
           [constant("CLASSES", runs(grapheme_classes()))])
+    write("CgVerticalData", "Which characters stand upright in vertical text.",
+          [constant("CLASSES", runs(vertical_classes()))])
     write("CgWordData", "Each code point's word break properties, as CgWords reads them.",
           [constant("CLASSES", runs(word_classes()))])
