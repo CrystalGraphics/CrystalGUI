@@ -1,5 +1,6 @@
 package com.crystalgui.render.text;
 
+import javax.annotation.Nullable;
 import com.crystalgraphics.api.font.CgFontFamily;
 import com.crystalgraphics.text.render.CgTextDraw;
 import com.crystalgraphics.text.style.CgTextStyle;
@@ -54,6 +55,7 @@ public final class CssTextStyle {
     private int[] stepScopes = new int[0];
     /** The computed style and colour the last call was asked with: the same again, with no highlight, is the same style. */
     private ComputedStyle askedComputed;
+    private ComputedStyle askedBehind;
     private int askedColor;
     private CssEffects.Inputs built;
     private int builtPx = -1;
@@ -74,7 +76,13 @@ public final class CssTextStyle {
      */
     public void applyTo(CgTextDraw draw, CgFontFamily family, GeneralGroup general, ComputedStyle computed, int color,
                         List<HighlightStyle> highlights, int[] scopeByGlyph) {
-        draw.style(styleFor(family, general, computed, color, highlights)).color(0xFFFFFFFF).contained(false);
+        applyTo(draw, family, general, computed, color, highlights, scopeByGlyph, null);
+    }
+
+    /** The same for text whose letters also draw {@code behind}'s background: {@code background-clip: text} above it. */
+    public void applyTo(CgTextDraw draw, CgFontFamily family, GeneralGroup general, ComputedStyle computed, int color,
+                        List<HighlightStyle> highlights, int[] scopeByGlyph, @Nullable ComputedStyle behind) {
+        draw.style(styleFor(family, general, computed, color, highlights, behind)).color(0xFFFFFFFF).contained(false);
         if (scopeByGlyph == null || highlights.isEmpty()) return;
         draw.scopes(scopeByGlyph);
         for (int i = 0; i < stepScopes.length; i++) if (stepScopes[i] >= 0) draw.layerScope(i, stepScopes[i]);
@@ -90,16 +98,22 @@ public final class CssTextStyle {
      */
     public CgTextStyle styleFor(CgFontFamily family, GeneralGroup general, ComputedStyle computed, int color,
                                 List<HighlightStyle> highlights) {
+        return styleFor(family, general, computed, color, highlights, null);
+    }
+
+    private CgTextStyle styleFor(CgFontFamily family, GeneralGroup general, ComputedStyle computed, int color,
+                                 List<HighlightStyle> highlights, @Nullable ComputedStyle behind) {
         // A ComputedStyle is immutable and remade on any change, so the same one asks for the same style: skip reading
         // every input a label per frame
-        if (computed == askedComputed && color == askedColor && highlights.isEmpty() && built != null
+        if (computed == askedComputed && behind == askedBehind && color == askedColor && highlights.isEmpty() && built != null
                 && built.highlightShadows().isEmpty()) {
             return style;
         }
         askedComputed = computed;
+        askedBehind = behind;
         askedColor = color;
         int px = Math.max(1, Math.round(general.fontSize()));
-        CssEffects.Inputs in = CssEffects.Inputs.text(general, computed, color, highlights);
+        CssEffects.Inputs in = CssEffects.Inputs.text(general, computed, color, highlights, behind);
         if (px != builtPx || general.textRaster() != builtRaster || !in.equals(built)) {
             built = in;
             builtPx = px;

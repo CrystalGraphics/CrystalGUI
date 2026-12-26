@@ -9307,6 +9307,8 @@ com/crystalgui/render/CgUiPaintContext
   method public seal (Z)Lcom/crystalgraphics/api/canvas/CgCanvasFrame;
   method public segmentDrawn ([F)Z
   method public surface (Ljava/lang/Object;FFFF)Lcom/crystalgui/render/Surface;
+  method public textBehind ()Lcom/crystalgui/style/ComputedStyle;
+  method public textBehind (Lcom/crystalgui/style/ComputedStyle;)V
   method public textGamma (Lcom/crystalgraphics/text/render/CgTextGamma;)V
   method public update (Lcom/crystalgraphics/render/graph/CgGraphTexture;IIIILjava/nio/ByteBuffer;)V
   method public withoutRetention (Ljava/lang/Runnable;)V
@@ -9424,6 +9426,7 @@ com/crystalgui/render/effect/CssEffects$Inputs
   method public,final toString ()Ljava/lang/String;
   method public,static picture (Lcom/crystalgui/style/GeneralGroup;Lcom/crystalgui/style/ComputedStyle;I)Lcom/crystalgui/render/effect/CssEffects$Inputs;
   method public,static text (Lcom/crystalgui/style/GeneralGroup;Lcom/crystalgui/style/ComputedStyle;ILjava/util/List;)Lcom/crystalgui/render/effect/CssEffects$Inputs;
+  method public,static text (Lcom/crystalgui/style/GeneralGroup;Lcom/crystalgui/style/ComputedStyle;ILjava/util/List;Lcom/crystalgui/style/ComputedStyle;)Lcom/crystalgui/render/effect/CssEffects$Inputs;
 com/crystalgui/render/effect/CssEffects$Layers
   access public,final,record
   extends java/lang/Record
@@ -9940,6 +9943,7 @@ com/crystalgui/render/text/CssTextStyle
   method public <init> ()V
   method public applyTo (Lcom/crystalgraphics/text/render/CgTextDraw;Lcom/crystalgraphics/api/font/CgFontFamily;Lcom/crystalgui/style/GeneralGroup;Lcom/crystalgui/style/ComputedStyle;I)V
   method public applyTo (Lcom/crystalgraphics/text/render/CgTextDraw;Lcom/crystalgraphics/api/font/CgFontFamily;Lcom/crystalgui/style/GeneralGroup;Lcom/crystalgui/style/ComputedStyle;ILjava/util/List;[I)V
+  method public applyTo (Lcom/crystalgraphics/text/render/CgTextDraw;Lcom/crystalgraphics/api/font/CgFontFamily;Lcom/crystalgui/style/GeneralGroup;Lcom/crystalgui/style/ComputedStyle;ILjava/util/List;[ILcom/crystalgui/style/ComputedStyle;)V
   method public styleFor (Lcom/crystalgraphics/api/font/CgFontFamily;Lcom/crystalgui/style/GeneralGroup;Lcom/crystalgui/style/ComputedStyle;ILjava/util/List;)Lcom/crystalgraphics/text/style/CgTextStyle;
 com/crystalgui/render/text/ElementFont
   access public,final

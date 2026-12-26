@@ -1,5 +1,6 @@
 package com.crystalgui.render;
 
+import com.crystalgui.style.ComputedStyle;
 import com.crystalgraphics.variable.CgVar;
 import com.crystalgraphics.api.canvas.CgCanvas;
 import com.crystalgraphics.api.canvas.CgCanvasFrame;
@@ -80,6 +81,24 @@ public final class CgUiPaintContext {
     /** The element whose box is being painted, for what asks about it (a painter's input properties). */
     @Nullable
     private UIElement paintingElement;
+
+    /** The style whose background the letters being painted draw, or null. */
+    @Nullable
+    private ComputedStyle textBehind;
+
+    /**
+     * The style whose background letters painted now also draw: an element's with {@code background-clip: text}, its own
+     * or one above them.
+     */
+    @Nullable
+    public ComputedStyle textBehind() {
+        return textBehind;
+    }
+
+    /** Set by the box painter around such an element's subtree. */
+    public void textBehind(@Nullable ComputedStyle style) {
+        this.textBehind = style;
+    }
 
     /** The element being painted now, or null outside a box. */
     @Nullable
