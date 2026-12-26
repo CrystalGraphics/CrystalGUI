@@ -474,8 +474,8 @@ Every lesson is like having a patient friend beside you:
 - **You see it work straight away.** The steps show you what you should see, and what to check if you don't.
 - **You try it on your own at the end,** and the answer is there if you want it
 
-Nearly everything has a picture or a clip beside it, drawn by CrystalGUI itself. Start at the top of this table if it's all new
-to you, or go straight to the row you need:
+There are around 200 pages, and nearly everything on them has a picture or a clip, drawn by CrystalGUI itself. Start at the top
+of this table if it's all new to you, or go straight to the row you need:
 
 | | [**CSS**](docs/css/README.md): how everything looks and moves | [**SVG**](docs/svg/README.md): pictures you write |
 |---|---|---|
