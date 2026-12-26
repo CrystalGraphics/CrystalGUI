@@ -118,8 +118,13 @@
       // A picture's own size, which layout sizes it from
       if (e.tagName === 'IMG') n.natural = [e.naturalWidth, e.naturalHeight];
       else if (e.tagName === 'CANVAS') n.natural = [e.width, e.height];
+      else if (e.tagName === 'svg') {
+        const box = e.viewBox.baseVal, set = ['width', 'height'].map(a => parseFloat(e.getAttribute(a)));
+        n.natural = set.every(v => v >= 0) ? set : box && box.width ? [box.width, box.height] : [300, 150];
+      }
       if (/grid/.test(c.display)) n.tracks = [c.gridTemplateColumns, c.gridTemplateRows];
-      const kids = [...e.children].filter(k => !/^(SCRIPT|STYLE|LINK|BR|TEMPLATE)$/.test(k.tagName)).map(node);
+      // Its shapes are drawing, not boxes
+      const kids = e.tagName === 'svg' ? [] : [...e.children].filter(k => !/^(SCRIPT|STYLE|LINK|BR|TEMPLATE)$/.test(k.tagName)).map(node);
       if (kids.length) n.kids = kids;
       return n;
     };

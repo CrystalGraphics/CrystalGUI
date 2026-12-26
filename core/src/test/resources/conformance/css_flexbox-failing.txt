@@ -296,10 +296,6 @@ css/css-flexbox/flex-flow-013.html
   every element is where Chrome puts it
 css/css-flexbox/flex-grow-009.html
   every element is where Chrome puts it
-css/css-flexbox/flex-item-aspect-ratio-svg-use-symbol-001.html
-  every element is where Chrome puts it
-css/css-flexbox/flex-item-aspect-ratio-svg-use-symbol-002.html
-  every element is where Chrome puts it
 css/css-flexbox/flex-item-contains-strict.html
   every element is where Chrome puts it
 css/css-flexbox/flex-item-max-width-min-content.html
@@ -606,8 +602,6 @@ css/css-flexbox/layout-algorithm_algo-cross-line-001.html
   every element is where Chrome puts it
 css/css-flexbox/layout-algorithm_algo-cross-line-002.html
   every element is where Chrome puts it
-css/css-flexbox/layout-with-inline-svg-001.html
-  every element is where Chrome puts it
 css/css-flexbox/multiline-shrink-to-fit.html
   every element is where Chrome puts it
 css/css-flexbox/negative-available-size-crash.html
@@ -680,10 +674,6 @@ css/css-flexbox/stretched-child-shrink-on-relayout.html
   every element is where Chrome puts it
 css/css-flexbox/stretching-orthogonal-flows.html
   every element is where Chrome puts it
-css/css-flexbox/svg-no-natural-size-grandchild.html
-  every element is where Chrome puts it
-css/css-flexbox/svg-root-as-flex-item-001.html
-  every element is where Chrome puts it
 css/css-flexbox/svg-root-as-flex-item-002.html
   every element is where Chrome puts it
 css/css-flexbox/svg-root-as-flex-item-003.html
@@ -691,8 +681,6 @@ css/css-flexbox/svg-root-as-flex-item-003.html
 css/css-flexbox/svg-root-as-flex-item-004.html
   every element is where Chrome puts it
 css/css-flexbox/svg-root-as-flex-item-005.html
-  every element is where Chrome puts it
-css/css-flexbox/svg-root-as-flex-item-006.html
   every element is where Chrome puts it
 css/css-flexbox/svg-root-as-flex-item-007.html
   every element is where Chrome puts it
