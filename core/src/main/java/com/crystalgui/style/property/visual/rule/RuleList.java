@@ -1,5 +1,6 @@
 package com.crystalgui.style.property.visual.rule;
 
+import com.crystalgui.style.property.CssNumbers;
 import java.util.StringJoiner;
 import java.util.function.BinaryOperator;
 import com.crystalgui.style.CssParsingUtil;
@@ -112,13 +113,7 @@ public final class RuleList<T> {
             if (auto && run != 1 && x.size() != y.size()) return null;
             // With no auto repeat everything is the first run
             if (x.isEmpty() || y.isEmpty()) continue;
-            int count = x.size(), rest = y.size();
-            while (rest != 0) {
-                int next = count % rest;
-                count = rest;
-                rest = next;
-            }
-            count = x.size() / count * y.size();
+            int count = CssNumbers.lcm(x.size(), y.size());
             if (count > MOST) return null;
             List<T> mixed = new ArrayList<>(count);
             for (int i = 0; i < count; i++) {
