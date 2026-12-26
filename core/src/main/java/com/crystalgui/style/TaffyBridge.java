@@ -45,7 +45,6 @@ public class TaffyBridge {
     public TaffyBridge(ElementStyle styleList) {
         this.styleList = styleList;
         this.style = DEFAULT_TAFFY_STYLE.copy();
-        this.style.webLayout = TaffyStyle.webLayoutByDefault;
         this.gap = new LPSizeData(() -> style.gap, gap -> {
             style.gap = gap;
             styleList.markTaffyStyleDirty();

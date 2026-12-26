@@ -833,7 +833,8 @@ public final class StyleSheet {
                 if (each.name().equalsIgnoreCase(ColorSchemes.NAME)) {
                     ColorSchemes.declare(each, place, variables);
                 } else if (each.name().equalsIgnoreCase(AccentColor.NAME)) {
-                    AccentColor.declare(each, place, variables);
+                    // The variables are what the controls paint with; the property is what a program reads
+                    if (AccentColor.declare(each, place, variables)) DeclarationParser.parse(declarations, each, place);
                 } else if (!each.isCustom()) {
                     DeclarationParser.parse(declarations, each, place);
                 } else if (!themeVariables) {

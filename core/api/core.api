@@ -10150,6 +10150,37 @@ com/crystalgui/serialization/style/TransformParts
   method public encodePart (Lcom/crystalgraphics/serialization/CgDynamicOps;Lcom/crystalgui/style/property/visual/transform/Transform;Ljava/lang/String;)Ljava/lang/Object;
   method public mergePart (Lcom/crystalgraphics/serialization/CgDynamicOps;Lcom/crystalgui/style/property/visual/transform/Transform;Ljava/lang/String;Ljava/lang/Object;)Lcom/crystalgui/style/property/visual/transform/Transform;
   method public parts ()Ljava/util/List;
+com/crystalgui/style/AnchorExpression
+  access public,final
+  extends java/lang/Object
+  implements dev/vfyjxf/taffy/style/CalcExpression
+  method public equals (Ljava/lang/Object;)Z
+  method public evaluate (Lcom/crystalgui/style/AnchorExpression$Anchors;F)Ljava/lang/Float;
+  method public hashCode ()I
+  method public onlySizes ()Z
+  method public resolve (F)F
+  method public toString ()Ljava/lang/String;
+  method public,static anyParsed ()Z
+  method public,static mentions (Ljava/lang/String;)Z
+  method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/AnchorExpression;
+com/crystalgui/style/AnchorExpression$Anchors
+  access public,abstract,interface
+  extends java/lang/Object
+  method public,abstract measure (Lcom/crystalgui/style/AnchorExpression$Function;)Ljava/lang/Float;
+com/crystalgui/style/AnchorExpression$Function
+  access public,final,record
+  extends java/lang/Record
+  method public <init> (ZLjava/lang/String;Ljava/lang/String;FLjava/lang/String;II)V
+  method public anchor ()Ljava/lang/String;
+  method public end ()I
+  method public fallback ()Ljava/lang/String;
+  method public keyword ()Ljava/lang/String;
+  method public percent ()F
+  method public size ()Z
+  method public start ()I
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
 com/crystalgui/style/ComputedStyle
   access public,final
   extends java/lang/Object
@@ -15463,6 +15494,7 @@ com/crystalgui/style/property/visual/text/VerticalAlign
   method public toString ()Ljava/lang/String;
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
+  method public,static interpolate (Lcom/crystalgui/style/property/visual/text/VerticalAlign;Lcom/crystalgui/style/property/visual/text/VerticalAlign;F)Lcom/crystalgui/style/property/visual/text/VerticalAlign;
   method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/text/VerticalAlign;
 com/crystalgui/style/property/visual/text/WhiteSpace
   access public,final,enum
@@ -16112,6 +16144,7 @@ com/crystalgui/style/sheet/StyleSheet
   method public keyframes (Ljava/lang/String;)Lcom/crystalgui/style/animation/Keyframes;
   method public keyframesRule (Ljava/lang/String;)Lcom/crystalgui/style/sheet/KeyframesRule;
   method public layers ()Ljava/util/List;
+  method public names ()Ljava/util/Collection;
   method public origin ()Lcom/crystalgui/style/StyleOrigin;
   method public positionTry (Ljava/lang/String;)Lcom/crystalgui/style/sheet/PositionTryRule;
   method public properties ()Ljava/util/Map;
