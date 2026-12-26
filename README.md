@@ -53,7 +53,7 @@ All of it is drawn on the graphics card, through Vulkan or OpenGL.
 | **100%** (395 of 395) | of the test values for animations, transitions and view transitions are accepted or refused as a browser should |
 | **96%** (662 of 687) | of the grid layout tests put every element where Chrome does, to within a pixel |
 | **83%** (591 of 708) | of the flexbox layout tests do too |
-| **99%** (744 of 753) | of the SVG test pictures match Chrome, or come close |
+| **99.9%** (752 of 753) | of the SVG test pictures match Chrome, or come close |
 | **100%** (74 of 74) | of the SMIL test animations match Chrome, or come close |
 
 **The tests are public.** They're from [web-platform-tests](https://github.com/web-platform-tests/wpt), which the makers of
@@ -179,7 +179,7 @@ And it goes further than a browser does:
 
 Most UI libraries can load an SVG as a picture. Here, every shape in it is a real element that you can style, animate and
 click. CrystalGUI takes nearly every SVG element that Chromium does, and we compare what it draws with Chrome, using the
-browsers' own test pictures. **99% of the still pictures** (744 of 753) and **100% of the SMIL animations** (74 of 74) match
+browsers' own test pictures. **99.9% of the still pictures** (752 of 753) and **100% of the SMIL animations** (74 of 74) match
 or come close.
 
 - **Draw anything:** paths, gradients, patterns, markers, masks, clipping, nested drawings, and shapes you reuse
