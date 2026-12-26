@@ -21,7 +21,7 @@ interface Page {
 
     /** How long the picture may stay incomplete before it is taken as it stands. */
     default long patienceNanos() {
-        return 2_000_000_000L;
+        return 6_000_000_000L;
     }
 
     /** Between frames, {@code age} frames in: for what needs the styles of the first. */

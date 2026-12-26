@@ -15,6 +15,7 @@ import com.crystalgraphics.harness.InteractiveSceneLifecycle;
 import com.crystalgraphics.harness.config.HarnessContext;
 import com.crystalgraphics.render.stage.CgRenderStage;
 import com.crystalgraphics.render.stage.CgStageFrame;
+import com.crystalgraphics.text.cache.CgFontRegistry;
 import com.crystalgui.render.CgUiPaintContext;
 import com.crystalgui.render.CgUiRenderer;
 import com.crystalgui.ui.dom.UIDocument;
@@ -34,9 +35,10 @@ public class CgConformanceScene implements InteractiveSceneLifecycle {
     private static final int FLOOR = 3;
     /**
      * How long a stand-in glyph holds a picture before it is taken as the engine's answer: some never reach their tier.
-     * By time, since on a busy machine one outlasts any count of frames.
+     * By time, since on a busy machine one outlasts any count of frames; past the first limit only while no glyph is
+     * left to make, and past the second regardless.
      */
-    private static final long STAND_IN_NANOS = 1_000_000_000L;
+    private static final long STAND_IN_NANOS = 1_000_000_000L, STAND_IN_MOST_NANOS = 6_000_000_000L;
     /** Past this a picture with something still missing is taken as it stands, and said. */
     private static final int CEILING = 240;
     private static final float STEP = 1f / 120f;
@@ -165,7 +167,7 @@ public class CgConformanceScene implements InteractiveSceneLifecycle {
             slot.view.presenter().composites(false).present(stage, frame);
             slot.age++;
             if (!sharp && slot.stoodInSince == 0) slot.stoodInSince = System.nanoTime();
-            boolean done = slot.age >= FLOOR && complete && (sharp || System.nanoTime() - slot.stoodInSince >= STAND_IN_NANOS)
+            boolean done = slot.age >= FLOOR && complete && (sharp || settled(slot.stoodInSince))
                     && page.ready()
                     && frame.picture() != null;
             if (!done && (slot.age < CEILING || System.nanoTime() - slot.since < page.patienceNanos())) return;
@@ -177,6 +179,12 @@ public class CgConformanceScene implements InteractiveSceneLifecycle {
         page.dispose();
         slot.page = null;
         slot.document = null;
+    }
+
+    private static boolean settled(long stoodInSince) {
+        long waited = System.nanoTime() - stoodInSince;
+        return waited >= STAND_IN_MOST_NANOS
+                || waited >= STAND_IN_NANOS && CgFontRegistry.get().getPendingAsyncGlyphCount() == 0;
     }
 
     private void read(CgStageFrame stage, CgCanvasFrame frame, int index, Comparison comparison, int age) {
