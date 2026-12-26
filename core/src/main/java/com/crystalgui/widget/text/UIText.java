@@ -332,6 +332,8 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
         float width = constraints.wrapWidth();
         boolean wraps = wraps();
         if (Float.isNaN(width)) width = wraps && constraints.wantsMinContentWidth() ? minContentWidth() : 0f;
+        // No room at all still wraps at its words; the layout reads 0 as no limit
+        else if (width == 0f && constraints.hasKnownWidth()) width = minContentWidth();
         if (!wraps) width = 0f;   // one line however long; the ellipsis happens at paint
 
         // ONLY WHILE WRAPPING. `max-width` caps the BOX; it is not a wrap width, and applying it to
