@@ -2,6 +2,7 @@ package com.crystalgui.widget.svg;
 
 import javax.annotation.Nullable;
 
+import com.crystalgui.style.sheet.SheetUrls;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.UIDocument;
@@ -19,12 +20,20 @@ final class SvgStyleElement extends UIElement {
     static final Name NAME = Name.of("style");
 
     private StyleSheet sheet;
+    /** The drawing's file, which a relative {@code url()} is read beside; null for text and a drawing made in Java. */
+    @Nullable
+    private final String file;
     @Nullable
     private UIDocument installedIn;
 
-    SvgStyleElement(String css) {
+    SvgStyleElement(String css, @Nullable String file) {
         super(NAME);
-        this.sheet = StyleSheet.parse(CascadeDeclarations.lengths(css), "an svg's style element");
+        this.file = file;
+        this.sheet = parse(css);
+    }
+
+    private StyleSheet parse(String css) {
+        return StyleSheet.parse(SheetUrls.resolve(CascadeDeclarations.lengths(css), file), "an svg's style element");
     }
 
     @Override
@@ -52,7 +61,7 @@ final class SvgStyleElement extends UIElement {
     /** Replaces the sheet, in the document it is installed in. */
     void css(String css) {
         if (installedIn != null) installedIn.styles().removeStylesheet(sheet);
-        sheet = StyleSheet.parse(CascadeDeclarations.lengths(css), "an svg's style element");
+        sheet = parse(css);
         if (installedIn != null) installedIn.styles().addStylesheet(sheet);
     }
 }

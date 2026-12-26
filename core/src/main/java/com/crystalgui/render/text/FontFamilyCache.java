@@ -1,5 +1,6 @@
 package com.crystalgui.render.text;
 
+import com.crystalgraphics.storage.web.CgDataUrl;
 import com.crystalgraphics.storage.web.CgWebUrl;
 import com.crystalgraphics.text.cache.CgFontRegistry;
 import com.crystalgraphics.api.font.CgFont;
@@ -668,8 +669,21 @@ public final class FontFamilyCache {
         byte[] fetched = web;
         return RESOURCE_FONTS.computeIfAbsent(weight + "@" + path,
                 ignored -> Optional.ofNullable(fetched != null ? fromBytes(fetched, path, weight)
-                        : readResource(path, weight)))
+                        : CgDataUrl.is(path) ? fromAddress(path, weight) : readResource(path, weight)))
                 .map(font -> font.atSize(targetPx)).orElse(null);
+    }
+
+    /** The largest font a {@code data:} address holds. */
+    private static final int MAX_DATA_FONT = 16 << 20;
+
+    @Nullable
+    private static CgFont fromAddress(String address, int weight) {
+        try {
+            return fromBytes(CgDataUrl.parse(address, MAX_DATA_FONT).body(), address, weight);
+        } catch (IOException e) {
+            CrystalGuiCore.LOGGER.warn("FontFamilyCache: {}: {}", CgDataUrl.describe(address), e.getMessage());
+            return null;
+        }
     }
 
     private static final String STAND_IN = "crystalgui:ui/fonts/IBMPlexSans.ttf";
@@ -679,7 +693,8 @@ public final class FontFamilyCache {
             if (CgFont.hasWeightAxis(bytes)) return CgFont.loadAtWeight(bytes, path, weight);
             return CgFont.load(bytes, path, CgFontStyle.REGULAR);
         } catch (RuntimeException broken) {
-            CrystalGuiCore.LOGGER.warn("FontFamilyCache: font '{}' does not load: {}", path, broken.getMessage());
+            CrystalGuiCore.LOGGER.warn("FontFamilyCache: font '{}' does not load: {}",
+                    CgDataUrl.is(path) ? CgDataUrl.describe(path) : path, broken.getMessage());
             return null;
         }
     }

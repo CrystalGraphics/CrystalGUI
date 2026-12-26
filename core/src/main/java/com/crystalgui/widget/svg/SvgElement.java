@@ -1050,7 +1050,7 @@ public final class SvgElement extends UIElement implements Measurable, DataProvi
         if (node instanceof SvgForeignObject object) {
             return new SvgForeignObjectElement().at(object.x(), object.y(), object.width(), object.height());
         }
-        if (node instanceof SvgStyleNode style) return new SvgStyleElement(style.applied());
+        if (node instanceof SvgStyleNode style) return new SvgStyleElement(style.applied(), style.document() == null ? null : style.document().base());
         return new SvgTwin(nameOf(node.tag()));
     }
 

@@ -224,8 +224,10 @@ materials. It takes the [font properties](../../css/reference/text/fonts.md) too
 
 - **It can use a gradient or a pattern from the SVG too,** with `fill="url(#gold)"`, as a shape does. The gradient goes across
   the whole text once, its `tspan`s included.
-- **These do nothing here at the moment:** [text-transform](../../css/reference/text/fonts.md#text-transform) and
-  [text-decoration](../../css/reference/shorthands.md#text-decoration).
+- **[text-decoration](../../css/reference/shorthands.md#text-decoration) draws its line with the text's own
+  `fill` and `stroke`:** `underline`, `overline` and `line-through`. The line is always solid, and takes no colour or
+  thickness of its own.
+- **[text-transform](../../css/reference/text/fonts.md#text-transform) does nothing here at the moment.**
 
 <details>
 <summary>The CSS of the other three</summary>
