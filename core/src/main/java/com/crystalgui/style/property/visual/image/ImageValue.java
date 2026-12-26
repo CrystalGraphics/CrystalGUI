@@ -20,6 +20,7 @@ import com.crystalgui.render.image.PaintInput;
 import com.crystalgui.style.CssAngle;
 import com.crystalgui.style.CssLength;
 import com.crystalgui.style.CssMath;
+import com.crystalgui.style.property.FontRelative;
 import com.crystalgui.style.CssParsingUtil;
 import com.crystalgui.style.property.StyleValue;
 import com.crystalgui.style.property.visual.color.ColorValue;
@@ -53,7 +54,7 @@ import dev.vfyjxf.taffy.style.CalcExpression;
  *   <li>{@code icon()} of a file that is missing fails, so a typo is not an invisible icon.</li>
  * </ul>
  */
-public class ImageValue extends StyleValue<CgUiImage> {
+public class ImageValue extends StyleValue<CgUiImage> implements FontRelative<CgUiImage> {
 
     public ImageValue(String rawValue) {
         super(rawValue);
@@ -61,7 +62,18 @@ public class ImageValue extends StyleValue<CgUiImage> {
 
     @Override
     protected @Nullable CgUiImage doCompute(String rawValue) {
-        return parse(rawValue);
+        return parse(isFontRelative() ? FontRelative.inPixels(rawValue, REFERENCE_FONT_SIZE) : rawValue);
+    }
+
+    /** A gradient's {@code em} lengths. A value with none keeps its {@code url()}s as written. */
+    @Override
+    public boolean isFontRelative() {
+        return rawValue.contains("gradient(") && FontRelative.mentionsEm(rawValue);
+    }
+
+    @Override
+    public CgUiImage resolveAgainst(float fontSize) {
+        return parse(FontRelative.inPixels(rawValue, fontSize));
     }
 
     /** {@code css} as an image, or null when it does not read. */
@@ -246,7 +258,7 @@ public class ImageValue extends StyleValue<CgUiImage> {
         if (parts.isEmpty()) return null;
         Gradient.Radial radial = Gradient.Radial.DEFAULT;
         int first = 0;
-        if (stops(parts.subList(0, 1), 0, 1) == null) {
+        if (shapes(parts.get(0), false)) {
             radial = radialShape(parts.get(0).trim().toLowerCase(Locale.ROOT));
             if (radial == null) return null;
             first = 1;
@@ -263,13 +275,19 @@ public class ImageValue extends StyleValue<CgUiImage> {
         if (parts.isEmpty()) return null;
         Gradient.Conic conic = Gradient.Conic.DEFAULT;
         int first = 0;
-        if (stops(parts.subList(0, 1), 0, 1, true) == null) {
+        if (shapes(parts.get(0), true)) {
             conic = conicShape(parts.get(0).trim().toLowerCase(Locale.ROOT));
             if (conic == null) return null;
             first = 1;
         }
         List<Gradient.Stop> stops = whole(stops(parts, first, parts.size(), true));
         return stops == null ? null : in(Gradient.conic(conic, stops), space);
+    }
+
+    /** Whether a gradient's first part names its shape: it is no stop, or only a position, as a lone radius reads. */
+    private static boolean shapes(String part, boolean conic) {
+        List<Gradient.Stop> read = stops(List.of(part), 0, 1, conic);
+        return read == null || read.get(0).hint();
     }
 
     @Nullable
