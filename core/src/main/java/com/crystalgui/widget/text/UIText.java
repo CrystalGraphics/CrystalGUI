@@ -439,6 +439,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
             }
             textStyle.applyTo(draw, family, general, computedStyle(), general.color(), styles, scopes, ctx.textBehind());
         }
+        ctx.spanBehind(draw);
         draw.submit();
         if (ctx.canvas().degradedDraws() != degradedBefore) repaint();
     }
@@ -1112,6 +1113,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
                                 emphasisStyle.applyTo(draw, made.family(), getStyle().getGeneralGroup(), computedStyle(),
                                         color, List.of(), null, ctx.textBehind());
                             }
+                            ctx.spanBehind(draw);
                             draw.submit();
                         }
                     }
@@ -1757,6 +1759,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
                     Math.max(0f, box.height() - edge.top - edge.bottom));
         }
         try {
+            ctx.spanBehind(draw);
             draw.submit();
             paintEmphasis(ctx, layout, family, contentX, contentY + halfLeading);
         } finally {
