@@ -1,55 +1,296 @@
 package com.crystalgui.conformance;
 
+import java.io.BufferedReader;
 import java.io.IOException;
+import java.io.InputStreamReader;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 import org.apache.logging.log4j.Level;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.core.LogEvent;
+import org.apache.logging.log4j.core.Logger;
+import org.apache.logging.log4j.core.appender.AbstractAppender;
 import org.apache.logging.log4j.core.config.Configurator;
+import org.apache.logging.log4j.core.config.Property;
 import org.junit.Test;
 
+import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.style.property.CssWideValue;
+import com.crystalgui.style.property.PropertyAliases;
+import com.crystalgui.style.property.Shorthand;
+import com.crystalgui.style.property.Shorthands;
+import com.crystalgui.style.property.StyleProperty;
+import com.crystalgui.style.property.StylePropertyRegistry;
+import com.crystalgui.style.property.visual.color.StyleColorProperty;
 import com.crystalgui.style.property.StyleValue;
+import com.crystalgui.style.property.ViewportValue;
 import com.crystalgui.style.sheet.DeclarationParser;
 import com.crystalgui.style.sheet.StyleRule;
+import com.crystalgui.style.sheet.StyleSheet;
+import com.crystalgui.style.sheet.syntax.CssSyntax;
 import com.crystalgui.style.variable.DeferredValue;
+import com.crystalgui.ui.dom.UIDocument;
+import com.crystalgui.ui.dom.UIElement;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 
 /**
- * Whether CrystalGUI takes and refuses the CSS that a browser does: every value in web-platform-tests' parsing pages,
- * read as a stylesheet reads it. The cases are theirs, Copyright web-platform-tests contributors, BSD-3-Clause.
+ * Whether CrystalGUI takes and refuses the CSS that a browser does, and makes of it what a browser does: the cases of
+ * web-platform-tests' parsing pages. The cases are theirs, Copyright web-platform-tests contributors, BSD-3-Clause.
+ *
+ * <ul>
+ *   <li>A value is read as a stylesheet reads it once the screen has a size.</li>
+ *   <li>A shorthand and inheritance are compared as computed values, through the cascade.</li>
+ *   <li>A selector or rule is taken when a stylesheet keeps it. How a browser writes it back isn't checked.</li>
+ *   <li>Values as a browser writes them back, and computed values, aren't played.</li>
+ * </ul>
  */
 public class ReadingConformanceTest {
 
+    /** Warnings logged since the last {@link #kept}: a stylesheet says what it drops, and nothing else. */
+    private static int warned;
+
+    private Set<String> inert;
+    private int drawsNothing;
+
     @Test
     public void takesAndRefusesWhatChromeDoes() throws IOException {
-        // Each refused value is a warning, and thousands are meant to be refused
-        Configurator.setRootLevel(Level.OFF);
-        Configurator.setAllLevels("", Level.OFF);
+        countWarnings();
+        inert = inertProperties();
         Score score = new Score("reading");
         Recording.open("reading").forEach((page, test) -> {
-            boolean valid = test.kind().equals("valid");
-            if (!valid && !test.kind().equals("invalid")) {
-                score.leaveOut("not played yet: " + test.kind());
-            } else if (valid ? "".equals(test.text("is")) : !test.chrome()) {
+            String kind = test.kind();
+            if (kind.equals("computed")) {
+                score.leaveOut("not played yet: computed");
+            } else if (kind.equals("no-interpolation")) {
+                score.leaveOut("not reading: the movement suite's");
+            } else if (kind.equals("valid") ? "".equals(test.text("is")) : !test.chrome()) {
                 score.leaveOut("Chrome fails it too");
             } else {
-                String css = test.property() + ": " + test.value();
-                score.check(page.path(), (valid ? "takes " : "refuses ") + css, () -> {
-                    boolean took = takes(css);
-                    return took == valid ? null : took ? "taken" : "refused";
-                });
+                switch (kind) {
+                    case "valid", "invalid" -> value(score, page, test, kind.equals("valid"));
+                    case "valid-selector", "forgiving-selector", "invalid-selector" -> selector(score, page, test);
+                    case "valid-rule", "invalid-rule" -> rule(score, page, test);
+                    case "shorthand" -> shorthand(score, page, test);
+                    case "inherited", "not-inherited" -> inheritance(score, page, test, kind.equals("inherited"));
+                    default -> score.leaveOut("not played yet: " + kind);
+                }
             }
         });
+        System.out.println("CONFORMANCE reading: of the right ones, " + drawsNothing + " are of properties that draw nothing");
         score.hold();
     }
 
-    /** A value no property reads is kept as a declaration that comes to nothing, so each is asked. */
-    private static boolean takes(String css) {
+    private void value(Score score, Recording.Page page, Recording.Case test, boolean valid) {
+        String property = test.property(), value = test.value();
+        score.check(page.path(), (valid ? "takes " : "refuses ") + property + ": " + value, () -> {
+            boolean took = takes(property, value);
+            if (took != valid) return took ? "taken" : "refused";
+            counted(property);
+            return null;
+        });
+    }
+
+    private void selector(Score score, Recording.Page page, Recording.Case test) {
+        boolean valid = !test.kind().startsWith("invalid");
+        String selector = test.value();
+        score.check(page.path(), (valid ? "takes selector " : "refuses selector ") + selector, () -> {
+            StyleSheet sheet = kept(selector + " { color: red }");
+            // A list with one bad selector is dropped whole in CSS, so keeping any of it is taking it
+            boolean took = !sheet.getRules().isEmpty() && (!valid || warned == 0);
+            return took == valid ? null : took ? "taken" : "refused";
+        });
+    }
+
+    private void rule(Score score, Recording.Page page, Recording.Case test) {
+        boolean valid = test.kind().equals("valid-rule");
+        String rule = test.value();
+        score.check(page.path(), (valid ? "takes rule " : "refuses rule ") + rule, () -> {
+            boolean at = rule.trim().startsWith("@");
+            // A style rule with an empty block is not kept, so it is given something to keep
+            String css = at ? rule : rule.replaceFirst("\\{\\s*}", "{ color: red }");
+            StyleSheet sheet = kept(css);
+            boolean took = warned == 0 && (at ? !CssSyntax.rules(css).isEmpty() : !sheet.getRules().isEmpty());
+            return took == valid ? null : took ? "taken" : "refused";
+        });
+    }
+
+    private void shorthand(Score score, Recording.Page page, Recording.Case test) {
+        String property = test.property(), value = test.value();
+        JsonObject expect = test.all().getAsJsonObject("expect");
+        score.check(page.path(), "expands " + property + ": " + value, () -> {
+            if (!takes(property, value)) return "refused";
+            StringBuilder longhands = new StringBuilder();
+            List<String> names = new ArrayList<>();
+            for (var each : expect.entrySet()) {
+                String name = each.getKey(), one = first(each.getValue());
+                if (!takes(name, one)) return "refuses its own " + name + ": " + one;
+                longhands.append(name).append(": ").append(one).append(';');
+                names.add(name);
+            }
+            UIDocument document = document("#actual { " + property + ": " + value + " } #expected { " + longhands + " }");
+            UIElement actual = element(document, "actual"), expected = element(document, "expected");
+            document.update(800f, 600f);
+            for (String name : names) {
+                String problem = differs(name, actual, expected);
+                if (problem != null) return problem;
+            }
+            counted(property);
+            return null;
+        });
+    }
+
+    /** Their {@code assert_inherited}: unset, the initial value; with the parent's set, the parent's or still the initial. */
+    private void inheritance(Score score, Recording.Page page, Recording.Case test, boolean inherited) {
+        String property = test.property(), other = test.value();
+        JsonElement initial = test.all().get("expect");
+        String what = property + (inherited ? " is inherited" : " isn't inherited");
+        score.check(page.path(), what, () -> {
+            boolean stated = initial != null && !initial.isJsonNull();
+            if (stated && !takes(property, first(initial))) return "refuses its initial " + first(initial);
+            if (!takes(property, other)) return "refuses " + other;
+            // Their page, a container and the target in it: what they set as inline styles outranks its CSS
+            String set = "#container#container { " + property + ": " + other + " }";
+            String onTarget = "#target#target { " + property + ": %s }";
+            UIElement initialised = target(page.css(), onTarget.formatted("initial"));
+            if (stated) {
+                String problem = differs(property, initialised, target(page.css(), onTarget.formatted(first(initial))));
+                if (problem != null) return "initial: " + problem;
+            }
+            UIElement unset = target(page.css(), set + onTarget.formatted("unset"));
+            String problem = differs(property, unset, inherited ? (UIElement) unset.parent() : initialised);
+            if (problem != null) return "under a parent: " + problem;
+            UIElement told = target(page.css(), set + onTarget.formatted("inherit"));
+            problem = differs(property, told, (UIElement) told.parent());
+            if (problem != null) return "inherit: " + problem;
+            counted(property);
+            return null;
+        });
+    }
+
+    private static UIDocument document(String... sheets) {
+        UIDocument document = new UIDocument();
+        for (String css : sheets) {
+            if (css != null) document.styles().addStylesheet(StyleSheet.parse(css));
+        }
+        return document;
+    }
+
+    private static UIElement element(UIDocument document, String id) {
+        UIElement element = new UIElement().setId(id);
+        document.append(element);
+        return element;
+    }
+
+    /** {@code #target} in {@code #container}, styled. */
+    private static UIElement target(String page, String more) {
+        UIDocument document = document(page, more);
+        UIElement target = new UIElement().setId("target");
+        element(document, "container").append(target);
+        document.update(800f, 600f);
+        return target;
+    }
+
+    /** Null where the two elements have the same computed {@code name}, longhand or shorthand. */
+    private static String differs(String name, UIElement actual, UIElement expected) {
+        Shorthand shorthand = Shorthands.byName(name);
+        List<StyleProperty<?>> longhands = new ArrayList<>();
+        if (shorthand != null) longhands.addAll(shorthand.longhands());
+        else if (StylePropertyRegistry.byName(name) != null) longhands.add(StylePropertyRegistry.byName(name));
+        if (longhands.isEmpty()) return "no such property: " + name;
+        for (StyleProperty<?> each : longhands) {
+            String is = text(actual, each), should = text(expected, each);
+            if (!is.equals(should)) return each.name + " " + is + ", not " + should;
+        }
+        return null;
+    }
+
+    private static <T> String text(UIElement element, StyleProperty<T> property) {
+        // As getComputedStyle reports it: currentcolor is the colour it paints
+        if (property instanceof StyleColorProperty color) return Integer.toHexString(element.computedStyle().argb(color));
+        return rounded(property.write(element.computedStyle().get(property)));
+    }
+
+    private static final Pattern NUMBER = Pattern.compile("-?\\d*\\.\\d+(?:[eE]-?\\d+)?");
+
+    /** As web-platform-tests rounds what it compares: two decimal places. */
+    private static String rounded(String value) {
+        Matcher number = NUMBER.matcher(value);
+        StringBuffer out = new StringBuffer();
+        while (number.find()) {
+            String plain = new BigDecimal(number.group()).setScale(2, RoundingMode.HALF_UP).stripTrailingZeros().toPlainString();
+            number.appendReplacement(out, plain.equals("-0") ? "0" : plain);
+        }
+        return number.appendTail(out).toString();
+    }
+
+    /** A test can name several ways a browser may write one value: the first. */
+    private static String first(JsonElement value) {
+        return value.isJsonArray() ? value.getAsJsonArray().get(0).getAsString() : value.getAsString();
+    }
+
+    /** Whether one declaration is taken. A value no property reads is kept as one that comes to nothing, so it is asked. */
+    private static boolean takes(String property, String value) {
+        if (ViewportValue.uses(value)) value = ViewportValue.inPixels(value, 800f, 600f, 20f);
+        String css = property + ": " + value;
+        // As element.style refuses it: a value that ends its own declaration, or says !important
+        List<CssSyntax.Declaration> written = CssSyntax.declarations(css);
+        if (written.size() != 1 || written.get(0).important()) return false;
+        if (property.startsWith("--")) {
+            StyleSheet sheet = kept("a { " + css + " }");
+            return warned == 0 && !sheet.getRules().isEmpty();
+        }
         List<StyleRule.Declaration> declared = DeclarationParser.parseBlock(css);
         for (StyleRule.Declaration each : declared) {
-            StyleValue<?> value = each.value();
+            StyleValue<?> read = each.value();
             // var() and the CSS-wide keywords come to something only on an element
-            if (!(value instanceof DeferredValue<?>) && !(value instanceof CssWideValue<?>) && value.compute() == null) return false;
+            if (!(read instanceof DeferredValue<?>) && !(read instanceof CssWideValue<?>) && read.compute() == null) return false;
         }
         return !declared.isEmpty();
+    }
+
+    private static StyleSheet kept(String css) {
+        warned = 0;
+        return StyleSheet.parse(css);
+    }
+
+    private void counted(String property) {
+        String name = PropertyAliases.canonical(property.toLowerCase(Locale.ROOT));
+        Shorthand shorthand = Shorthands.byName(name);
+        if (shorthand == null ? inert.contains(name)
+                : shorthand.longhands().stream().allMatch(each -> inert.contains(each.name))) drawsNothing++;
+    }
+
+    private static Set<String> inertProperties() throws IOException {
+        try (BufferedReader in = new BufferedReader(new InputStreamReader(
+                ReadingConformanceTest.class.getResourceAsStream("/conformance/reading-inert.txt"), StandardCharsets.UTF_8))) {
+            return in.lines().filter(line -> !line.isBlank() && !line.startsWith("#")).collect(Collectors.toSet());
+        }
+    }
+
+    /** Each refused value is a warning, and thousands are meant to be refused: they are counted and not printed. */
+    private static void countWarnings() {
+        Configurator.setRootLevel(Level.OFF);
+        Configurator.setAllLevels("", Level.OFF);
+        Logger logger = (Logger) LogManager.getLogger(CrystalGuiCore.LOGGER.getName());
+        Configurator.setLevel(logger.getName(), Level.WARN);
+        logger.setAdditive(false);
+        AbstractAppender counter = new AbstractAppender("conformance", null, null, false, Property.EMPTY_ARRAY) {
+            @Override
+            public void append(LogEvent event) {
+                if (event.getLevel() == Level.WARN) warned++;
+            }
+        };
+        counter.start();
+        logger.addAppender(counter);
     }
 }

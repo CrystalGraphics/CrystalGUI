@@ -1,5 +1,6 @@
 package com.crystalgui.style.sheet;
 
+import com.crystalgui.style.animation.AnimationGrammar;
 import com.crystalgui.style.variable.VariableProperty;
 import java.util.regex.Pattern;
 import java.util.regex.Matcher;
@@ -537,6 +538,11 @@ public final class StyleSheet {
         // `@keyframes` or its prefixed alias `@-webkit-keyframes`
         int head = written.indexOf("keyframes") + "keyframes".length();
         String name = open < 0 || head > open ? "" : written.substring(head, open).trim();
+        // A quoted name may be anything; an identifier may not be none or a CSS-wide keyword
+        if (!name.isEmpty() && (!AnimationGrammar.NAME.test(name) || name.equalsIgnoreCase("none"))) {
+            CrystalGuiCore.LOGGER.warn("{} can't be named '{}' — skipping", place.of("@keyframes"), name);
+            return Optional.empty();
+        }
         if (name.length() > 1 && (name.charAt(0) == '"' || name.charAt(0) == '\'')) {
             name = name.substring(1, name.length() - 1);
         }

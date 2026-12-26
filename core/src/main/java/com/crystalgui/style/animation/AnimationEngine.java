@@ -1969,7 +1969,12 @@ public final class AnimationEngine {
             if (!spec.forwards()) return Double.NaN;
             // The end of the last iteration, part of one for a fractional count
             double total = iterations + spec.iterationStart();
-            long last = Double.isInfinite(total) ? 0 : (long) Math.max(0, Math.ceil(total) - 1);
+            if (Double.isInfinite(total)) {
+                // No time, repeated for ever: the end of an iteration, and an alternating one runs forwards there
+                double part = spec.iterationStart() % 1;
+                return directed(spec, spec.alternate() && spec.reverse() ? 1 : 0, part == 0 ? 1 : part);
+            }
+            long last = (long) Math.max(0, Math.ceil(total) - 1);
             return directed(spec, last, total == 0 ? 0 : total - last);
         }
         double begun = position + spec.iterationStart();

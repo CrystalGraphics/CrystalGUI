@@ -1,6 +1,7 @@
 package com.crystalgui.style.property.visual.text;
 
 import com.crystalgui.style.CssLength;
+import com.crystalgui.style.CssMath;
 import com.crystalgui.style.property.FontRelative;
 import com.crystalgui.style.property.StyleValue;
 import org.jetbrains.annotations.Nullable;
@@ -42,7 +43,9 @@ public final class DecorationLengthValue extends StyleValue<Float> implements Fo
 
     @Nullable
     private static Float pixels(String text, float fontSize) {
-        CssLength length = CssLength.parse(FontRelative.mentionsEm(text) ? FontRelative.inPixels(text, fontSize) : text);
+        // Folded again, as a calc() mixing units is one length once its em and percentages are pixels
+        CssLength length = CssLength.parse(FontRelative.mentionsEm(text)
+                ? CssMath.fold(FontRelative.inPixels(text, fontSize)) : text);
         return length == null || length.unit() == CssLength.Unit.PERCENT ? null : length.value();
     }
 

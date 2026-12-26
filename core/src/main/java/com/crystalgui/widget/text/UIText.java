@@ -40,6 +40,7 @@ import com.crystalgui.ui.dom.UINode;
 import com.crystalgui.style.property.visual.text.FontStyle;
 import com.crystalgui.style.property.visual.text.FontWeight;
 import com.crystalgui.style.property.visual.text.WhiteSpace;
+import com.crystalgraphics.api.font.CgFont;
 import com.crystalgraphics.api.font.CgFontFamily;
 import com.crystalgraphics.api.font.CgFontFamilyGroup;
 import com.crystalgraphics.api.font.CgFontMetrics;
@@ -94,6 +95,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.Deque;
 import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -538,6 +540,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
      */
     private String transformedFrom = "", transformed = "";
     private TextTransform transformedBy = TextTransform.NONE;
+    private String transformedIn = "";
 
     /** What {@code ::before} and {@code ::after} generate, and the whole drawn string, made when a part changes. */
     private String lead = "", trail = "", joinedOwn = "", joined = "";
@@ -577,7 +580,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
         String generated = generatedString(pseudo, content);
         if (generated == null) return "";
         TextTransform by = computedStyle().get(StylePropertyRegistry.TEXT_TRANSFORM);
-        return by.apply(generated);
+        return by.equals(TextTransform.NONE) ? generated : by.apply(generated, contentLanguage());
     }
 
     @Override
@@ -611,15 +614,19 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
         if (!transformLengthens()) return written;
         int past = written - transformedFrom.length();
         if (past >= 0) return transformed.length() + past;
-        return transformedBy.apply(transformedFrom.substring(0, written)).length();
+        return transformedBy.apply(transformedFrom.substring(0, written), transformedIn).length();
     }
 
     /** {@link #drawnOffset}'s inverse: inside what one character became, that character's offset. */
     private int writtenOffset(int drawn) {
         if (drawn < 0 || !transformLengthens()) return drawn;
-        int at = 0;
-        while (at < transformedFrom.length() && drawnOffset(at + 1) <= drawn) at++;
-        return at;
+        int low = 0, high = transformedFrom.length();
+        while (low < high) {
+            int mid = (low + high + 1) >>> 1;
+            if (drawnOffset(mid) <= drawn) low = mid;
+            else high = mid - 1;
+        }
+        return low;
     }
 
     private String ownContent() {
@@ -632,10 +639,12 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
         if (security != TextSecurity.NONE) raw = security.mask(raw);
         TextTransform by = computedStyle().get(StylePropertyRegistry.TEXT_TRANSFORM);
         if (!by.equals(TextTransform.NONE)) {
-            if (!by.equals(transformedBy) || !raw.equals(transformedFrom)) {
+            String language = contentLanguage();
+            if (!by.equals(transformedBy) || !raw.equals(transformedFrom) || !language.equals(transformedIn)) {
                 transformedBy = by;
                 transformedFrom = raw;
-                transformed = by.apply(raw);
+                transformedIn = language;
+                transformed = by.apply(raw, language);
             }
             raw = transformed;
         }
@@ -834,6 +843,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
                 || Float.compare(ownDecoration(StylePropertyRegistry.TEXT_UNDERLINE_OFFSET), shapedUnderlineOffset) != 0
                 || !palette.equals(shapedPalette)) {
             paragraph = shape(currentText, family, styles);
+            emphasisMarks.clear();
             minContent = Float.NaN;
             shapedPalette = palette;
             shapedText = currentText;
@@ -917,6 +927,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
         return CgTextFlow.builder()
                 .indent(fixed).indentFraction(indent.amount().resolve(1f) - fixed)
                 .indentHanging(indent.hanging()).indentEachLine(indent.eachLine())
+                .breakSpaces(style.get(WebCompat.WHITE_SPACE_COLLAPSE).equals("break-spaces"))
                 .alignLast(lastAlign)
                 .justify(style.get(StylePropertyRegistry.TEXT_JUSTIFY))
                 .hyphens(hyphens(style))
@@ -969,13 +980,38 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
         return from + (Float.isNaN(offset) ? 0f : offset);
     }
 
-    /** The marks of {@code text-emphasis}, over or under every character but spaces and punctuation. */
+    /** One {@code text-emphasis} mark laid out, for one of the fonts the paragraph is drawn in. */
+    private record EmphasisMark(CgTextLayout layout, CgFontFamily family, float ascent, float descent) {
+    }
+
+    private final Map<CgFont, EmphasisMark> emphasisMarks = new HashMap<>(2);
+    private String emphasisMarked = "";
+    private int emphasisSize;
+
+    /** The mark beside text in {@code own}, made once for each font and paragraph. */
+    private EmphasisMark emphasisMark(@Nullable CgFont own, CgFontFamily family) {
+        EmphasisMark made = emphasisMarks.get(own);
+        if (made != null) return made;
+        // The text's own font has the mark that suits its script: a Japanese face's circle fills its em
+        CgFontFamily drawn = own != null && own.canDisplayCodePoint(emphasisMarked.codePointAt(0))
+                ? CgFontFamily.of(own.atSize(emphasisSize)) : family.atSize(emphasisSize);
+        CgTextLayout layout = CgTextLayout.of(emphasisMarked, drawn).build();
+        made = new EmphasisMark(layout, drawn, layout.metrics().getAscender(), layout.metrics().getDescender());
+        emphasisMarks.put(own, made);
+        return made;
+    }
+
+    /** The marks of {@code text-emphasis}, over or under every character but spaces and punctuation, as in Blink. */
     private void paintEmphasis(CgUiPaintContext ctx, CgTextLayout layout, CgFontFamily family, float x, float y) {
         TextEmphasis.Style marks = computedStyle().get(StylePropertyRegistry.TEXT_EMPHASIS_STYLE);
         if (marks.mark().isEmpty()) return;
         boolean under = computedStyle().get(StylePropertyRegistry.TEXT_EMPHASIS_POSITION).under();
-        CgFontFamily small = family.atSize(Math.max(1, Math.round(getStyle().getGeneralGroup().fontSize() / 2f)));
-        CgTextLayout mark = CgTextLayout.of(marks.mark(), small).build();
+        int size = Math.max(1, Math.round(getStyle().getGeneralGroup().fontSize() / 2f));
+        if (size != emphasisSize || !marks.mark().equals(emphasisMarked)) {
+            emphasisSize = size;
+            emphasisMarked = marks.mark();
+            emphasisMarks.clear();
+        }
         int color = computedStyle().argb(StylePropertyRegistry.TEXT_EMPHASIS_COLOR);
         String content = content();
         var baked = layout.baked();
@@ -986,9 +1022,6 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
             int paragraph = paragraphStart(layout.lines(), i);
             float pen = baked.penX()[starts[i]] - line.get(0).offsetsX()[0];
             float baseline = baked.penY()[starts[i]] - line.get(0).offsetsY()[0];
-            float top = under
-                    ? baseline + layout.metrics().getDescender() - mark.metrics().getAscender() * 0.25f
-                    : baseline - layout.metrics().getAscender() - mark.metrics().getAscender() * 0.75f;
             for (CgShapedRun run : line) {
                 float[] advances = run.advancesX();
                 if (advances.length == 0) {
@@ -998,11 +1031,18 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
                 int from = paragraph + run.sourceStart(), to = paragraph + run.sourceEnd();
                 int[] chars = from < to && to <= content.length()
                         ? charsByByte(content.substring(from, to)) : null;
+                EmphasisMark made = emphasisMark(run.resolvedFont(), family);
+                CgTextLayout mark = made.layout();
+                float ascent = made.ascent(), descent = made.descent();
+                // Blink places the mark's own em box against the text's ascent or descent
+                float top = under
+                        ? baseline + layout.metrics().getDescender() + size * ascent / (ascent + descent) - ascent
+                        : baseline - layout.metrics().getAscender() - size * descent / (ascent + descent) - ascent;
                 for (int g = 0; g < advances.length; g++) {
                     if (chars != null && run.clusterIds()[g] < chars.length) {
                         int c = content.codePointAt(from + chars[run.clusterIds()[g]]);
-                        if (Character.isLetterOrDigit(c)) {
-                            ctx.canvas().textDraw().layout(mark).family(small).color(color)
+                        if (takesEmphasis(c)) {
+                            ctx.canvas().textDraw().layout(mark).family(made.family()).color(color)
                                     .at(x + pen + (advances[g] - mark.totalWidth()) / 2f, y + top).submit();
                         }
                     }
@@ -1010,6 +1050,22 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
                 }
             }
         }
+    }
+
+    /** Blink's {@code CanReceiveTextEmphasis}: no separator, control or punctuation, save the signs CSS lists. */
+    private static boolean takesEmphasis(int c) {
+        // Word dividers, and # % & @ § ¶ with their relatives
+        if (c == 0x1361 || c == 0x10100 || c == 0x10101 || c == 0x1039F || c == 0x0F0B || c == 0x0F0C) return false;
+        if ("#%&@\u00a7\u00b6\u0609\u060a\u066a\u2030\u2031\u204a\u204b\u2053\u303d\ufe5f\ufe60\ufe6a\ufe6b\uff03\uff05\uff06\uff20"
+                .indexOf(c) >= 0) return true;
+        return switch (Character.getType(c)) {
+            case Character.SPACE_SEPARATOR, Character.LINE_SEPARATOR, Character.PARAGRAPH_SEPARATOR,
+                 Character.UNASSIGNED, Character.CONTROL, Character.FORMAT, Character.DASH_PUNCTUATION,
+                 Character.START_PUNCTUATION, Character.END_PUNCTUATION, Character.CONNECTOR_PUNCTUATION,
+                 Character.OTHER_PUNCTUATION, Character.INITIAL_QUOTE_PUNCTUATION,
+                 Character.FINAL_QUOTE_PUNCTUATION -> false;
+            default -> true;
+        };
     }
 
     private CgHyphens hyphens(ComputedStyle style) {

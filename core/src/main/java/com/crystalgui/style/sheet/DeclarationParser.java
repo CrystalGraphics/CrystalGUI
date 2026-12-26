@@ -1,6 +1,7 @@
 package com.crystalgui.style.sheet;
 
 import com.crystalgui.style.CssMath;
+import com.crystalgui.style.CssParsingUtil;
 import com.crystalgui.style.property.ViewportValue;
 import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.style.property.CssWide;
@@ -20,6 +21,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.regex.Pattern;
 
 /**
  * Turns declarations into the properties they set: {@code name: value;} pairs, {@code !important}, shorthands and
@@ -89,6 +91,12 @@ public final class DeclarationParser {
             }
         }
 
+        if (keyword == null && mixesWide(value)) {
+            CrystalGuiCore.LOGGER.warn("{} mixes a keyword such as inherit into '{}' — skipping declaration",
+                    place.of(name), value);
+            return;
+        }
+
         // The old flexible box is a flex row; its axis is LegacyBoxProperties'
         if (name.equals("display") && value.matches("(?i)-webkit-(inline-)?box")) {
             out.add(declaration(LayoutProperties.DISPLAY, "flex", null, important, place));
@@ -150,6 +158,22 @@ public final class DeclarationParser {
             return;
         }
         out.add(viewport ? inViewport(property, null, value, important) : declaration(property, value, text, important, place));
+    }
+
+    private static final Pattern WIDE = Pattern.compile("(?i)initial|inherit|unset|revert|revert-layer|revert-rule");
+
+    /** A {@link CssWide} keyword is a whole value, never one item or word of it. */
+    private static boolean mixesWide(String value) {
+        if (!WIDE.matcher(value).find()) return false;
+        List<String> items = CssParsingUtil.splitTopLevelCommas(value);
+        for (String item : items) {
+            List<String> words = CssParsingUtil.splitTopLevelSpaces(item);
+            if (items.size() == 1 && words.size() == 1) return false;
+            for (String word : words) {
+                if (WIDE.matcher(word).matches()) return true;
+            }
+        }
+        return false;
     }
 
     /** A string left open voids its declaration, as CSS voids one its line ended: the sheet's split drops the break. */
