@@ -113,6 +113,8 @@ public final class SvgElement extends UIElement implements Measurable, DataProvi
     private static final float DEFAULT_WIDTH = 300f, DEFAULT_HEIGHT = 150f;
     /** The tags that are in the {@code svg} namespace, since the UI has a type of the same name. */
     private static final Set<String> SVG_NAMESPACED = Set.of("image", "text", "tspan");
+    /** How a drawing's own {@code <style>} reads those, written with no namespace. */
+    static final Map<String, String> STYLE_TYPES = Map.of("image", "svg:image", "text", "svg:text", "tspan", "svg:tspan");
 
     private final SvgDocument document;
     private final Hear hear = new Hear();

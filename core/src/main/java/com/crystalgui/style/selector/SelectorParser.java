@@ -92,10 +92,14 @@ final class SelectorParser {
     private final List<Integer> starts = new ArrayList<>();
     private final List<Integer> ends = new ArrayList<>();
 
+    /** Type names written without a namespace that stand for one with it, as {@code text} for {@code svg:text}. */
+    private final Map<String, String> typeNames;
+
     /** The token being read. */
     private int at;
 
-    private SelectorParser(String written) {
+    private SelectorParser(String written, Map<String, String> typeNames) {
+        this.typeNames = typeNames;
         this.text = viewTransitions(written);
         CssTokenizer tokens = new CssTokenizer(this.text, false);
         while (tokens.next() != CssToken.EOF) {
@@ -134,18 +138,18 @@ final class SelectorParser {
         return out.toString();
     }
 
-    static Selector parse(String text) {
-        SelectorParser parser = new SelectorParser(text);
+    static Selector parse(String text, Map<String, String> typeNames) {
+        SelectorParser parser = new SelectorParser(text, typeNames);
         return parser.selector(0, parser.types.size(), Place.TOP, 0, Lead.NONE);
     }
 
-    static Selector parseScoped(String text) {
-        SelectorParser parser = new SelectorParser(text);
+    static Selector parseScoped(String text, Map<String, String> typeNames) {
+        SelectorParser parser = new SelectorParser(text, typeNames);
         return parser.selector(0, parser.types.size(), Place.TOP, 0, Lead.SCOPE);
     }
 
-    static SelectorList parseList(String text, boolean scoped) {
-        SelectorParser parser = new SelectorParser(text);
+    static SelectorList parseList(String text, boolean scoped, Map<String, String> typeNames) {
+        SelectorParser parser = new SelectorParser(text, typeNames);
         return parser.list(0, parser.types.size(), false, Place.BRACKETS, 0, scoped ? Lead.SCOPE : Lead.NONE);
     }
 
@@ -275,7 +279,10 @@ final class SelectorParser {
         SimpleSelector type = isDelimiter(at, '*') ? SimpleSelector.named(SimpleSelector.Kind.UNIVERSAL, "*")
                 : SimpleSelector.named(SimpleSelector.Kind.TYPE, name(at));
         at++;
-        if (!isDelimiter(at, '|')) return type;
+        if (!isDelimiter(at, '|')) {
+            String full = type.kind() == SimpleSelector.Kind.TYPE ? typeNames.get(type.name()) : null;
+            return full == null ? type : SimpleSelector.named(SimpleSelector.Kind.TYPE, full);
+        }
         // A namespace: `mymod|gauge` is the type mymod:gauge, a mod's own element. There's no @namespace to declare it
         if (type.kind() == SimpleSelector.Kind.UNIVERSAL) {
             if (!isDelimiter(at + 1, '*')) {

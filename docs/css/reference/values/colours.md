@@ -77,6 +77,7 @@ To give a colour a name of your own and use it in several places, see
 | Value | What it means | Try |
 |---|---|---|
 | A name | one of [the 148 colour names](#every-colour-name) | `gold` |
+| A system colour | a web name for a part of a computer's own look, such as `canvas` for the page and `canvastext` for its writing. CrystalGUI has one fixed set, the light one, so prefer your own colours. It's there for CSS copied from the web | `buttonface`, a pale grey |
 | `#rrggbb` | a **hex colour**. The three pairs are its red, green and blue, in that order. Each pair goes from `00`, which is none of that colour, to `ff`, which is as much as possible. Each character can be `0` to `9` or `a` to `f` | `#d9a93f` |
 | `#rrggbbaa` | a hex colour with a fourth pair that says how solid the colour is. `00` makes it invisible, and `ff` makes it solid, so you can't see through it at all | `#d9a93f80` |
 | `#rgb`, `#rgba` | a shorter hex colour. CrystalGUI uses each character twice, so `#fd5` is `#ffdd55`, and `#fd58` is `#ffdd5588` | `#fd5` |

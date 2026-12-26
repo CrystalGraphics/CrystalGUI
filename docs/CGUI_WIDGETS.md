@@ -1564,7 +1564,7 @@ SvgElement icon = SvgElement.parse("<svg viewBox='0 0 24 24'><path d='M3 12 L10 
 | Animation | `animate`, `set`, `animateTransform`, `animateMotion` with `mpath` |
 
 - **Type selectors.** `text`, `tspan` and `image` are in the `svg` namespace (`svg|text`), since the UI has its own; every
-  other tag is its lower-case name (`lineargradient`, `clippath`).
+  other tag is its lower-case name (`lineargradient`, `clippath`). In a drawing's own `<style>` the three need no prefix.
 - **Attribute selectors** (`[cx="50"]`, `[data-kind]`) match what the file wrote, not values set from Java.
 - **`clip-path`, `mask`, `filter`, `marker-*`, `fill` and `stroke` name an element by id**: `url(#id)`. An element outside an
   `svg` may name a `clipPath`, `mask` or `filter` inside one in the same document.

@@ -15678,7 +15678,9 @@ com/crystalgui/style/selector/Selector
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
   method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/selector/Selector;
+  method public,static parse (Ljava/lang/String;Ljava/util/Map;)Lcom/crystalgui/style/selector/Selector;
   method public,static parseScoped (Ljava/lang/String;)Lcom/crystalgui/style/selector/Selector;
+  method public,static parseScoped (Ljava/lang/String;Ljava/util/Map;)Lcom/crystalgui/style/selector/Selector;
 com/crystalgui/style/selector/Selector$Combinator
   access public,final,enum
   extends java/lang/Enum
@@ -15701,6 +15703,7 @@ com/crystalgui/style/selector/SelectorList
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
   method public,static parse (Ljava/lang/String;Z)Lcom/crystalgui/style/selector/SelectorList;
+  method public,static parse (Ljava/lang/String;ZLjava/util/Map;)Lcom/crystalgui/style/selector/SelectorList;
 com/crystalgui/style/selector/SelectorMatcher
   access public,final
   extends java/lang/Object
@@ -16027,6 +16030,7 @@ com/crystalgui/style/sheet/StyleSheet
   method public warmValues (Lcom/crystalgui/style/variable/StyleEnvironment;)V
   method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/sheet/StyleSheet;
   method public,static parse (Ljava/lang/String;Ljava/lang/String;)Lcom/crystalgui/style/sheet/StyleSheet;
+  method public,static parse (Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;)Lcom/crystalgui/style/sheet/StyleSheet;
   method public,static parseTheme (Ljava/lang/String;Ljava/lang/String;)Lcom/crystalgui/style/sheet/StyleSheet;
   method public,static themeVariables (Ljava/lang/String;)Ljava/util/Map;
   method public,static userAgent (Ljava/lang/String;Ljava/lang/String;)Lcom/crystalgui/style/sheet/StyleSheet;

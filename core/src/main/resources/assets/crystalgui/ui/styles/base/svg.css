@@ -5,6 +5,10 @@
 
 svg {
     overflow: hidden;
+}
+
+/* One inside another inherits its paint */
+svg:not(svg *) {
     fill-color: black;
 }
 

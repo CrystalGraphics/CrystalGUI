@@ -1,5 +1,7 @@
 package com.crystalgui.harness.scene;
 
+import com.crystalgui.render.image.CgUiImage;
+import com.crystalgraphics.api.paint.CgCssColors;
 import com.crystalgraphics.harness.FrameInfo;
 import com.crystalgraphics.harness.config.HarnessContext;
 import com.crystalgraphics.harness.ui.UiDocumentScene;
@@ -8,6 +10,7 @@ import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.svg.SvgElement;
 
+import dev.vfyjxf.taffy.style.TaffyPosition;
 import java.util.Base64;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -63,7 +66,8 @@ public class CgWptSvgScene extends UiDocumentScene {
         return found.appendTail(out).toString();
     }
 
-    private static final Pattern FAMILY = Pattern.compile("font-family=([\"])([^\"']+)\\1");
+    private static final Pattern SHORTHAND = Pattern.compile("(?<![-\\w])font:[^;}\"]+");
+    private static final Pattern FAMILY = Pattern.compile("font-family=\"([^\"]+)\"");
     private static final Pattern STANDALONE_SIZE = Pattern.compile("<svg\\b[^>]*\\s(width|height)\\s*=\\s*[\"'](?!100%)[^\"']*[\"']", Pattern.DOTALL);
 
     private final List<String[]> tests = new ArrayList<>();
@@ -137,7 +141,8 @@ public class CgWptSvgScene extends UiDocumentScene {
                     source = source.replaceFirst("<svg\\b", "<svg xmlns=\"http://www.w3.org/2000/svg\"");
                 }
                 // A browser falls back to its default font, Times, where nothing a list names loads
-                source = FAMILY.matcher(source).replaceAll("font-family=$1$2, 'Times New Roman'$1");
+                source = FAMILY.matcher(source).replaceAll("font-family=\"$1, 'Times New Roman'\"");
+                source = SHORTHAND.matcher(source).replaceAll("$0, 'Times New Roman'");
                 // The suite's fonts are files outside the game, which a sheet may not name: given to it written out
                 source = inline(source, root.resolve(test[1]).getParent());
                 SvgElement svg = SvgElement.parse(source);
@@ -151,6 +156,7 @@ public class CgWptSvgScene extends UiDocumentScene {
                 if (!html && !STANDALONE_SIZE.matcher(source).find()) svg.addClass("fill");
                 page.append(svg);
             }
+            if (ok && html) covers(text, page);
             if (ok) stage.append(page);
         } catch (IOException | RuntimeException e) {
             ok = false;
@@ -160,6 +166,23 @@ public class CgWptSvgScene extends UiDocumentScene {
                     StandardCharsets.UTF_8, java.nio.file.StandardOpenOption.APPEND);
         } catch (IOException ignored) {
             // the capture still tells
+        }
+    }
+
+    private static final Pattern COVER = Pattern.compile("<div style=\"position: absolute; background: (\\w+); "
+            + "left: (\\d+)(?:px)?; top: (\\d+)(?:px)?; width: (\\d+)px; height: (\\d+)px\"></div>");
+
+    /** A page's empty, absolutely placed boxes, which hide part of a drawing. */
+    private static void covers(String source, UIElement page) {
+        Matcher m = COVER.matcher(source);
+        while (m.find()) {
+            Integer colour = CgCssColors.parse(m.group(1));
+            if (colour == null) continue;
+            UIElement box = new UIElement();
+            box.generalStyle(g -> g.background(CgUiImage.color(colour)));
+            box.layout(l -> l.positionType(TaffyPosition.ABSOLUTE).left(Float.parseFloat(m.group(2)))
+                    .top(Float.parseFloat(m.group(3))).width(Float.parseFloat(m.group(4))).height(Float.parseFloat(m.group(5))));
+            page.append(box);
         }
     }
 

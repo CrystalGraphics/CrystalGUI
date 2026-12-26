@@ -433,6 +433,9 @@ only `32` pixels wide, so it's blurry at this size until the last one keeps its 
 
 An `.svg` file works too. A picture from a website doesn't. In CSS, its type is written `svg|image`.
 
+**If the picture can't be loaded,** such as when its name is wrong, you'll see a small broken-picture icon instead, as in a
+browser. With `preserveAspectRatio="none"`, you'll see nothing.
+
 **In Java:**
 
 ```java
@@ -479,7 +482,8 @@ Holds CSS for the drawing:
 - **In a file,** it only changes that file.
 - **In an [SvgElement](java.md),** it's a stylesheet for **your whole app** while the drawing is on the page, as on the web. So
   `.fire` there would change every element with that class. It's usually better to put the CSS in your app's stylesheet instead.
-- **Inside the CSS, a `text` in the drawing is `svg|text`** in an `SvgElement`, as in your stylesheet.
+- **Inside the CSS, write `text` for a `text` in the drawing.** It doesn't need the `svg|` that your app's stylesheet needs,
+  and it never changes your app's own text.
 - **If the CSS has `<` or `&` in it,** put it between `<![CDATA[` and `]]>`, or the SVG can't be read.
 
 ---

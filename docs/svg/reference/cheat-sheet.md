@@ -185,7 +185,7 @@ drawing.append(SvgGradient.linear().id("brew").line(0, 0, 0, 1).stop(0, 0xFFFFD2
 | centre it on `y` | `dominant-baseline="central"` | `dominant-baseline: central;` | – |
 | follow a curve | `<textPath href="#hill">Paw</textPath>` | – | `SvgText.onPath("Paw", "hill")` |
 
-**In your stylesheet, a drawing's text is `svg|text`,** so a rule for it starts `svg|text {`.
+**In your stylesheet, a drawing's text is `svg|text`,** so a rule for it starts `svg|text {`. In a `<style>` inside the drawing, it starts `text {`.
 
 ---
 

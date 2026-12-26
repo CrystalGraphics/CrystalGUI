@@ -33,7 +33,8 @@ final class SvgStyleElement extends UIElement {
     }
 
     private StyleSheet parse(String css) {
-        return StyleSheet.parse(SheetUrls.resolve(CascadeDeclarations.lengths(css), file), "an svg's style element");
+        return StyleSheet.parse(SheetUrls.resolve(CascadeDeclarations.lengths(css), file), "an svg's style element",
+                SvgElement.STYLE_TYPES);
     }
 
     @Override
