@@ -18,6 +18,8 @@ import com.crystalgui.style.property.visual.text.font.FontSynthesis;
 import com.crystalgui.ui.dom.UIElement;
 import org.jetbrains.annotations.Nullable;
 
+import java.math.BigDecimal;
+import java.math.MathContext;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -75,6 +77,8 @@ public final class ElementFont {
     @Nullable
     private CgFontFamilyGroup group;
 
+    private static final MathContext AXIS_DIGITS = new MathContext(3);
+
     /** The family at the element's size, without its weight and style. */
     public CgFontFamily family(UIElement element) {
         refresh(element);
@@ -122,6 +126,8 @@ public final class ElementFont {
         lang = content;
         for (int i = 0; i < seen.length; i++) {
             Object now = computed.get(PROPERTIES.get(i));
+            // Only whether text is spaced reaches the font, so an animated spacing keeps it
+            if (PROPERTIES.get(i) == StylePropertyRegistry.LETTER_SPACING) now = ((Number) now).floatValue() != 0f;
             // Values are the cascade's own objects, so a number alone needs comparing by value
             if (now != seen[i] && !(now instanceof Number && Objects.equals(now, seen[i]))) {
                 seen[i] = now;
@@ -157,13 +163,15 @@ public final class ElementFont {
                 .build();
 
         float size = computed.get(StylePropertyRegistry.FONT_SIZE);
-        px = Math.max(1, Math.round(adjusted(size, computed.get(StylePropertyRegistry.FONT_SIZE_ADJUST))));
+        px = Math.max(1, Math.round(adjusted(stack(), size, computed.get(StylePropertyRegistry.FONT_SIZE_ADJUST))));
 
         Map<String, Float> wanted = new LinkedHashMap<>();
         float width = computed.get(StylePropertyRegistry.FONT_WIDTH);
         if (width != 100f) wanted.put("wdth", width);
         if (value(StylePropertyRegistry.FONT_OPTICAL_SIZING) == FontOpticalSizing.AUTO) wanted.put("opsz", size);
         wanted.putAll(computed.get(StylePropertyRegistry.FONT_VARIATION_SETTINGS).axes());
+        // A face is made and kept for every distinct value, so an animated axis is stepped
+        wanted.replaceAll((tag, value) -> new BigDecimal(value, AXIS_DIGITS).floatValue());
         axes = wanted;
     }
 
@@ -185,11 +193,18 @@ public final class ElementFont {
         return ((FontFeatures) value(property)).features();
     }
 
-    /** The size that gives the first font's metric the share of {@code size} that {@code adjust} names. */
-    private float adjusted(float size, FontSizeAdjust adjust) {
+    /**
+     * The size {@code stack} is drawn at under {@code font-size-adjust}: the one giving its first font's metric the
+     * share of {@code size} that {@code adjust} names.
+     *
+     * <pre>{@code
+     * ElementFont.adjusted(stack, 20f, FontSizeAdjust.parse("0.8"));   // 16/x in a font whose x-height is x
+     * }</pre>
+     */
+    public static float adjusted(List<String> stack, float size, FontSizeAdjust adjust) {
         if (Float.isNaN(adjust.value())) return size;
         int at = Math.max(1, Math.round(size));
-        CgFontFamily plain = FontFamilyCache.resolve(stack(), at);
+        CgFontFamily plain = FontFamilyCache.resolve(stack, at);
         CgFontMetrics metrics = plain.getPrimaryFont().getMetrics();
         float measure = switch (adjust.metric()) {
             case "cap-height" -> metrics.getCapHeight();

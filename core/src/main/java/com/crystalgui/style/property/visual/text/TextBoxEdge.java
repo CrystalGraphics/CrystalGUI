@@ -35,6 +35,17 @@ public record TextBoxEdge(String over, String under) {
         return UNDER.contains(words[1]) ? new TextBoxEdge(words[0], words[1]) : null;
     }
 
+    /** How much {@code text-box-trim} takes from above a first line: down to the {@link #over} edge. */
+    public float above(float halfLeading, float ascender, float capHeight, float xHeight) {
+        float edge = over.equals("cap") ? capHeight : over.equals("ex") ? xHeight : ascender;
+        return halfLeading + ascender - edge;
+    }
+
+    /** How much it takes from below a last line {@code lineBox} high: up to the {@link #under} edge. */
+    public float below(float lineBox, float halfLeading, float ascender, float descender) {
+        return lineBox - halfLeading - ascender - (under.equals("alphabetic") ? 0f : descender);
+    }
+
     @Override
     public String toString() {
         if (equals(AUTO)) return "auto";

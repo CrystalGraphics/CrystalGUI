@@ -52,7 +52,7 @@ public class ClipShapeTest extends UiDocumentTestBase {
         hits("circle(30px)", 50, 50, 10, 50);
         hits("circle(closest-side)", 50, 3, 3, 3);
         hits("circle(farthest-corner at 0 0)", 97, 97, 101, 50);
-        hits("ellipse(40px)", 50, 50, 5, 50);
+        hits("ellipse(40px 40px)", 50, 50, 5, 50);
         hits("ellipse(closest-side closest-corner at 50% 50%)", 50, 2, 2, 2);
         hits("polygon(0 0, 100% 0, 0 100%)", 20, 20, 90, 90);
         hits("polygon(nonzero round 20px, 0 0, 100% 0, 100% 100%, 0 100%)", 50, 3, 2, 2);

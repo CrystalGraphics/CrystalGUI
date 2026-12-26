@@ -56,6 +56,10 @@ final class Score {
         this.name = name;
     }
 
+    String name() {
+        return name;
+    }
+
     /** Plays one check. {@code problem} answers null when it comes out right, and otherwise what came out; so does throwing. */
     void check(String page, String what, Callable<String> problem) {
         if (ONLY != null && !(page + ' ' + what).contains(ONLY)) return;

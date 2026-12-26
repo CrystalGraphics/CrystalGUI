@@ -878,6 +878,11 @@ public final class BoxTree {
                 }
 
                 @Override
+                public float lastBaseline(float contentWidth) {
+                    return measurable.lastBaseline(contentWidth / box.zoom) * box.zoom;
+                }
+
+                @Override
                 public boolean replaced() {
                     return measurable.replaced();
                 }

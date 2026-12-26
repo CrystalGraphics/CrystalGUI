@@ -34,6 +34,17 @@ public class TextTransformTest extends UiDocumentTestBase {
     }
 
     @Test
+    public void theLanguageChangesTheCaseWhereItDoesOnTheWeb() {
+        assertEquals("\u0130STANBUL", TextTransform.UPPERCASE.apply("istanbul", "tr-TR"));
+        assertEquals("\u0130yi", TextTransform.CAPITALIZE.apply("iyi", "tr"));
+        assertEquals("d\u0131\u015f", TextTransform.LOWERCASE.apply("DI\u015e", "tr"));
+        // accents go, a diaeresis stays, and the accent that kept two vowels apart becomes one
+        assertEquals("\u0398\u0395\u03aa\u039a\u039f", TextTransform.UPPERCASE.apply("\u03b8\u03b5\u03ca\u03ba\u03cc", "el"));
+        assertEquals("\u039c\u0391\u03aa\u039f\u03a5", TextTransform.UPPERCASE.apply("\u039c\u03ac\u03b9\u03bf\u03c5", "el"));
+        assertEquals("\u0389", TextTransform.UPPERCASE.apply("\u03ae", "el"));
+    }
+
+    @Test
     public void aHighlightStaysOnItsLettersWhenCapitalsAreLonger() {
         document.styles().addStylesheet(StyleSheet.parse("text { text-transform: uppercase; }"
                 + " text::highlight(word) { color: red; }"));

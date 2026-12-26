@@ -70,8 +70,7 @@ public final class FlexShorthand implements Shorthand {
         }
         out.add(Shorthand.declaration(LayoutProperties.FLEX_GROW, grow, important));
         out.add(Shorthand.declaration(LayoutProperties.FLEX_SHRINK, shrink, important));
-        // A basis of the content's size is what `auto` gives an item with no size of its own
-        out.add(Shorthand.declaration(LayoutProperties.FLEX_BASIS, basis.equalsIgnoreCase("content") ? "auto" : basis, important));
+        out.add(Shorthand.declaration(LayoutProperties.FLEX_BASIS, basis, important));
         return true;
     }
 

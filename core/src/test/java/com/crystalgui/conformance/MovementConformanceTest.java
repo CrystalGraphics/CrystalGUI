@@ -59,6 +59,9 @@ import dev.vfyjxf.taffy.style.TaffyDimension;
 public class MovementConformanceTest {
 
     /** The two elements of a check, each in a container of the page's own template. */
+    /** What Chrome starts a page with that differs here and reaches a value: its text is black. */
+    private static final StyleSheet CHROMES = StyleSheet.parse("html { color: black; }");
+
     private static final String MOVED = "#moved#moved#moved", WANTED = "#wanted#wanted#wanted";
 
     /** The properties whose resolved value is the used one. */
@@ -198,6 +201,7 @@ public class MovementConformanceTest {
 
         UIDocument document = new UIDocument();
         document.timeline().virtualClock(() -> 1_000_000_000L);
+        document.styles().addStylesheet(CHROMES);
         document.styles().addStylesheet(sheets.computeIfAbsent(page, p -> StyleSheet.parse(p.css())));
         document.styles().addStylesheet(StyleSheet.parse(css.toString()));
         Markup template = templates.computeIfAbsent(page, p -> Markup.template(p.body()));
@@ -273,8 +277,14 @@ public class MovementConformanceTest {
         if (Objects.equals(is, should)) return null;
         // `repeat(2, red)` and `red, red` are the same rules
         if (is instanceof RuleList<?> a && should instanceof RuleList<?> b) {
-            String x = rules(a), y = rules(b);
+            String x = rules(a, moved.computedStyle().get(StylePropertyRegistry.COLOR)),
+                    y = rules(b, wanted.computedStyle().get(StylePropertyRegistry.COLOR));
             return x.equals(y) ? null : x + ", not " + y;
+        }
+        // A blend with `currentcolor` in it is read back resolved
+        if (is instanceof StyleColor a && should instanceof StyleColor b && !(a.isCurrentColor() && b.isCurrentColor())) {
+            return differs(Integer.toHexString(a.resolve(moved.computedStyle().get(StylePropertyRegistry.COLOR))),
+                    Integer.toHexString(b.resolve(wanted.computedStyle().get(StylePropertyRegistry.COLOR))));
         }
         // `rect()`, `xywh()` and `inset()` are three ways to say one rectangle
         ClipPath cut = is instanceof OffsetPath path ? path.shape() : is instanceof ClipPath clip ? clip : null;
@@ -360,13 +370,13 @@ public class MovementConformanceTest {
         return out.append(' ').append(clip.box()).toString();
     }
 
-    private static String rules(RuleList<?> list) {
+    private static String rules(RuleList<?> list, int current) {
         StringBuilder out = new StringBuilder();
         for (RuleList.Item<?> item : list.items()) {
             if (item.count() == RuleList.AUTO) out.append("auto[");
             for (int i = 0; i < Math.max(1, item.count()); i++) {
                 for (Object value : item.values()) out.append(value instanceof StyleColor color
-                        ? color.isCurrentColor() ? "currentcolor " : Integer.toHexString(color.literalArgb()) + " "
+                        ? color.isCurrentColor() ? "currentcolor " : Integer.toHexString(color.resolve(current)) + " "
                         : rounded(value.toString()) + " ");
             }
             if (item.count() == RuleList.AUTO) out.append("] ");

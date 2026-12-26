@@ -439,6 +439,11 @@ them is here.
 `core/src/main/java/com/crystalgui/render/text/FontFamilyCache.java` chooses a declared family's faces by `font-stretch`
 as `StretchDistance` does in `platform/fonts/font_selection_algorithm.cc`. Copyright 2017 Apple Inc., licensed BSD-2-Clause.
 
+## Chromium — which characters take an emphasis mark (BSD-3-Clause)
+
+`UIText.takesEmphasis` in `core/src/main/java/com/crystalgui/widget/text/UIText.java` is `CanReceiveTextEmphasis` of
+`platform/text/character.cc`. Copyright The Chromium Authors, licensed BSD-3-Clause.
+
 ## Fonts
 
 The code face is **JetBrains Mono**, © 2020 The JetBrains Mono Project Authors, under the

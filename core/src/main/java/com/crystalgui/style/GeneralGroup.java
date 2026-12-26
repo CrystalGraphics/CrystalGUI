@@ -434,11 +434,12 @@ public class GeneralGroup extends StyleGroup<GeneralGroup> {
         return this;
     }
 
-    /** Line box height as a multiple of {@link #fontSize()}, as CSS's unitless line-height is. */
+    /** The computed {@code line-height}: turn it into pixels with {@code LineHeightValue.pixels}. */
     public float lineHeight() {
         return getValueSave(StylePropertyRegistry.LINE_HEIGHT);
     }
 
+    /** A multiple of the font size, as CSS's unitless {@code line-height} is. */
     public GeneralGroup lineHeight(float lineHeight) {
         set(StylePropertyRegistry.LINE_HEIGHT, lineHeight);
         return this;

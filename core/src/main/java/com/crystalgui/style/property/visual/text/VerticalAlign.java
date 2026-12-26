@@ -1,6 +1,6 @@
 package com.crystalgui.style.property.visual.text;
 
-import com.crystalgui.style.CssLength;
+import com.crystalgui.style.property.visual.border.LengthPercent;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Locale;
@@ -13,12 +13,13 @@ import java.util.Set;
  * td { vertical-align: middle; }
  * .exponent { vertical-align: super; }
  * .badge { vertical-align: 3px; }      // up; negative moves down
+ * .chip  { vertical-align: calc(10% + 1px); }
  * }</pre>
  *
  * @param keyword  the keyword, or null for a length
- * @param length   the length or percentage, null for a keyword
+ * @param length   the length, percentage or {@code calc()}, null for a keyword; {@code em} is pixels by the time it is here
  */
-public record VerticalAlign(@Nullable String keyword, @Nullable CssLength length) {
+public record VerticalAlign(@Nullable String keyword, @Nullable LengthPercent length) {
 
     public static final VerticalAlign BASELINE = new VerticalAlign("baseline", null);
 
@@ -29,7 +30,7 @@ public record VerticalAlign(@Nullable String keyword, @Nullable CssLength length
     public static VerticalAlign parse(String raw) {
         String text = raw.trim().toLowerCase(Locale.ROOT);
         if (KEYWORDS.contains(text)) return new VerticalAlign(text, null);
-        CssLength length = CssLength.parse(text);
+        LengthPercent length = LengthPercent.parse(text);
         return length == null ? null : new VerticalAlign(null, length);
     }
 
@@ -42,11 +43,7 @@ public record VerticalAlign(@Nullable String keyword, @Nullable CssLength length
         if (keyword != null) {
             return keyword.equals("super") ? -0.34f * fontSize : keyword.equals("sub") ? 0.2f * fontSize : 0f;
         }
-        return switch (length.unit()) {
-            case PERCENT -> -length.fraction() * percentOf;
-            case EM -> -length.value() * fontSize;
-            default -> -length.value();
-        };
+        return -length.resolve(percentOf);
     }
 
     @Override

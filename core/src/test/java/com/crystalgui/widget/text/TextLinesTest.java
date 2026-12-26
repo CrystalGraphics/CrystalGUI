@@ -8,6 +8,7 @@ import org.junit.Test;
 
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.testsupport.UiDocumentTestBase;
+import com.crystalgui.ui.dom.UIElement;
 
 /** {@code line-height} sets each line box, and {@code text-align} places each line of a wrapped paragraph. */
 public class TextLinesTest extends UiDocumentTestBase {
@@ -19,6 +20,34 @@ public class TextLinesTest extends UiDocumentTestBase {
         document.append(text);
         frame();
         return text;
+    }
+
+    @Test
+    public void aBlocksTrimReachesTheLinesAtItsEdges() {
+        document.styles().addStylesheet(StyleSheet.parse("#p { display: block; width: 200px; font-size: 20px;"
+                + " line-height: 2; text-box: trim-both text; } #p > text { display: block; }"));
+        UIElement block = new UIElement().setId("p");
+        UIText first = new UIText("ab"), middle = new UIText("cd"), last = new UIText("ef");
+        block.append(first);
+        block.append(middle);
+        block.append(last);
+        document.append(block);
+        frame();
+        assertEquals(40f, middle.box().height(), 0.5f);
+        assertTrue("trimmed above", first.box().height() < 37f);
+        assertTrue("trimmed below", last.box().height() < 37f);
+    }
+
+    @Test
+    public void aLineHeightInPixelsIsInheritedAsPixels() {
+        document.styles().addStylesheet(StyleSheet.parse("#p { font-size: 20px; line-height: 30px; } #c { font-size: 40px; }"));
+        UIElement parent = new UIElement().setId("p");
+        UIText child = new UIText("ab");
+        child.setId("c");
+        parent.append(child);
+        document.append(parent);
+        frame();
+        assertEquals(30f, child.box().height(), 0.5f);
     }
 
     /** {@code pre} keeps one line per written line; {@code pre-wrap} wraps as well. */

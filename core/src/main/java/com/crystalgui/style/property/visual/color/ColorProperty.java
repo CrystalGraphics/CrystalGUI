@@ -1,5 +1,9 @@
 package com.crystalgui.style.property.visual.color;
 
+import com.crystalgui.style.CssMath;
+import com.crystalgui.style.property.FontRelative;
+import com.crystalgui.style.property.FontRelativeValue;
+import com.crystalgui.style.property.StyleValue;
 import com.crystalgraphics.api.paint.CgColor;
 import com.crystalgui.style.property.StyleProperty;
 import lombok.experimental.Accessors;
@@ -8,11 +12,19 @@ import lombok.experimental.Accessors;
 public class ColorProperty extends StyleProperty<Integer> {
     public ColorProperty(String name, int initialValue) {
         super(name, Integer.class, initialValue,
-                raw -> CurrentColorValue.names(raw) ? new CurrentColorValue(raw) : new ColorValue(raw));
+                ColorProperty::value);
         setAllowTransition(true);
         // PREMULTIPLIED, as CSS interpolates colours: fading to `transparent` (transparent BLACK) must only lose alpha. A straight
         // lerp darkens the colour on the way, so a highlight fading out looked like it snapped off while one fading in did not.
         setInterpolator(CgColor::lerpArgbPremultiplied);
+    }
+
+    private static StyleValue<Integer> value(String raw) {
+        if (CurrentColorValue.names(raw)) return new CurrentColorValue(raw);
+        // `sign(1em - 10px)` in a channel waits for the element's font size, then folds
+        return FontRelative.mentionsEm(raw)
+                ? new FontRelativeValue<>(raw, text -> ColorValue.parseCssColor(CssMath.fold(text)))
+                : new ColorValue(raw);
     }
 
     /**

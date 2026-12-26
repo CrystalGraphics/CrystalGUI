@@ -60,6 +60,27 @@ public class ViewTransitionTest {
         assertNull(document.querySelector("view-transition-group"));
     }
 
+    @Test
+    public void aNamedElementIsAStackingContext() {
+        lay("");
+        assertEquals(true, card.box().isStackingContext());
+    }
+
+    @Test
+    public void theRootHasANewPictureOnlyWhereASheetStylesIt() {
+        lay("::view-transition-new(.page) { animation: none; }");
+        assertNull("a class the root doesn't have", rootPicture(document.startViewTransition(() -> { })));
+        document.viewTransition().skipTransition();
+        document.styles().addStylesheet(StyleSheet.parse("::view-transition-new(root) { animation: none; }"));
+        assertTrue(rootPicture(document.startViewTransition(() -> { })) != null);
+    }
+
+    private Object rootPicture(ViewTransition transition) {
+        for (int i = 0; i < 2; i++) frame(1);
+        for (ViewTransition.Capture capture : transition.allCaptures()) if (capture.isRoot()) return capture.live();
+        throw new AssertionError("no root capture");
+    }
+
     private int tint() {
         return card.computedStyle().get(StylePropertyRegistry.BACKGROUND_COLOR);
     }

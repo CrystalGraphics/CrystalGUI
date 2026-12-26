@@ -60,6 +60,21 @@ public class WordBreakingTest extends UiDocumentTestBase {
         assertTrue(height(words, "word-break: break-all;") < line * 7.5f);
     }
 
+    /** A preserved space hangs past a line's end, until {@code break-spaces} gives it room of its own. */
+    @Test
+    public void breakSpacesGivesSpacesRoom() {
+        float line = height("a", "");
+        String spaced = "aaaaaa" + " ".repeat(40) + "b";
+        assertEquals(line * 2, height(spaced, "white-space: pre-wrap;"), 0.5f);
+        assertTrue(height(spaced, "white-space: break-spaces;") > line * 2.5f);
+    }
+
+    @Test
+    public void anIdeographicSpaceHangsAsASpaceDoes() {
+        float line = height("a", "");
+        assertEquals(line, height("aaaaaa\u3000\u3000\u3000\u3000\u3000\u3000", "overflow-wrap: normal;"), 0.5f);
+    }
+
     @Test
     public void keepAllKeepsCjkWordsWhole() {
         String cjk = "漢字漢字漢字漢字漢字漢字";

@@ -2,7 +2,6 @@ package com.crystalgui.render.image;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
 
 import org.junit.Test;
 
@@ -51,6 +50,7 @@ public class GradientStopTest {
     public void itIsWrittenAsItWasRead() {
         CgUiImage image = read("linear-gradient(red calc(50% + 4px), blue)");
         assertEquals(image, read(image.css()));
-        assertNull("an em has no font size here", read("linear-gradient(red calc(1em + 4px), blue)"));
+        ImageValue relative = new ImageValue("linear-gradient(red calc(1em + 4px), blue)");
+        assertEquals("an em is the element's own font size", read("linear-gradient(red 14px, blue)"), relative.resolveAgainst(10f));
     }
 }

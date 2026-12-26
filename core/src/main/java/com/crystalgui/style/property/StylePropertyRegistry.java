@@ -1,5 +1,8 @@
 package com.crystalgui.style.property;
 
+import com.crystalgui.style.sheet.syntax.CssTokenizer;
+import com.crystalgui.style.sheet.FontPalettes;
+import com.crystalgui.style.CssParsingUtil;
 import com.crystalgui.style.property.visual.inline.InlineDisplay;
 import com.crystalgraphics.api.text.CgCjkRules;
 import com.crystalgraphics.api.text.CgDecorationRules;
@@ -28,6 +31,7 @@ import com.crystalgui.style.property.visual.text.LineClamp;
 import com.crystalgui.style.property.visual.text.TextAlignLast;
 import com.crystalgui.style.property.visual.text.TextIndent;
 import com.crystalgui.style.property.visual.text.TabSize;
+import java.util.regex.Pattern;
 import java.util.function.Function;
 import com.crystalgui.style.property.visual.text.font.FontSynthesis;
 import com.crystalgui.style.property.visual.text.font.FontOpticalSizing;
@@ -345,7 +349,7 @@ public class StylePropertyRegistry {
      */
     public static final StyleProperty<Float> FONT_SIZE = create("font-size", Float.class, 16f, FontSizeValue::new)
             .setInheritable(true).setWriter(size -> plainNumber(size) + "px")
-            .setAllowTransition(true).setInterpolator((from, to, t) -> from + (to - from) * t);
+            .setAllowTransition(true).setInterpolator((from, to, t) -> Math.max(0f, from + (to - from) * t));
 
     /**
      * The UI's default face — <b>proportional</b>, and monospace is applied to code surfaces instead.
@@ -491,6 +495,7 @@ public class StylePropertyRegistry {
                     // THE KEYWORD, not the sentinel: the default writer spelled `normal` as NaN, which no sheet
                     // parses, and an editor adding the property at its initial value wrote exactly that.
                     .setWriter(value -> LineHeightValue.isNormal((Float) value) ? "normal"
+                            : (Float) value < 0f ? StylePropertyRegistry.plainNumber(-(Float) value) + "px"
                             : StylePropertyRegistry.plainNumber((Float) value));
     /** {@code 1.5} rather than {@code 1.5f}'s {@code 1.5}, and {@code 2} rather than {@code 2.0}. */
     static String plainNumber(float value) {
@@ -671,7 +676,7 @@ public class StylePropertyRegistry {
 
     /** CSS {@code text-align} (CSS Text 3). Inherited, initial {@code left}. @see TextAlign */
     public static final StyleProperty<TextAlign> TEXT_ALIGN =
-            create("text-align", TextAlign.class, TextAlign.LEFT).setInheritable(true);
+            create("text-align", TextAlign.class, TextAlign.START).setInheritable(true);
     /** CSS {@code white-space}, wrapping half only. Inherited, initial {@code normal}. @see WhiteSpace */
     public static final StyleProperty<WhiteSpace> WHITE_SPACE =
             create("white-space", WhiteSpace.class, WhiteSpace.NORMAL).setInheritable(true);
@@ -765,9 +770,10 @@ public class StylePropertyRegistry {
 
     private static String paletteName(String raw) {
         String text = raw.trim();
+        if (!FontPalettes.isValue(text)) return null;
+        // Keywords are kept lowercase, as resolving compares them
         String word = text.toLowerCase(Locale.ROOT);
-        if (word.equals("normal") || word.equals("light") || word.equals("dark")) return word;
-        return text.startsWith("--") && text.length() > 2 && text.chars().noneMatch(Character::isWhitespace) ? text : null;
+        return word.equals("normal") || word.equals("light") || word.equals("dark") ? word : text;
     }
     /** CSS {@code font-kerning}, {@code font-feature-settings} and the {@code font-variant-*} features. Inherited. */
     public static final StyleProperty<FontFeatures>
@@ -814,13 +820,23 @@ public class StylePropertyRegistry {
     /** CSS {@code vertical-align}: a table cell's content, or text off its baseline. */
     public static final StyleProperty<VerticalAlign> VERTICAL_ALIGN =
             create("vertical-align", VerticalAlign.class, VerticalAlign.BASELINE,
-                    raw -> StyleValue.of(raw, VerticalAlign.parse(raw))).setWriter(VerticalAlign::toString);
+                    raw -> new FontRelativeValue<>(raw, VerticalAlign::parse)).setWriter(VerticalAlign::toString);
     public static final StyleProperty<TextBoxTrim> TEXT_BOX_TRIM =
             create("text-box-trim", TextBoxTrim.class, TextBoxTrim.NONE);
     public static final StyleProperty<TextBoxEdge> TEXT_BOX_EDGE =
             create("text-box-edge", TextBoxEdge.class, TextBoxEdge.AUTO,
                     raw -> StyleValue.of(raw, TextBoxEdge.parse(raw))).setInheritable(true)
                     .setWriter(TextBoxEdge::toString);
+
+    /** {@code none}, or names separated by spaces; null when a word cannot name a container. */
+    private static String containerNames(String text) {
+        if (text.equalsIgnoreCase("none")) return "none";
+        for (String name : CssParsingUtil.splitTopLevelSpaces(text)) {
+            if (!CssTokenizer.NAME.matcher(name).matches() || CssTokenizer.isReserved(name)
+                    || name.matches("(?i)none|and|or|not")) return null;
+        }
+        return text.isEmpty() ? null : text;
+    }
 
     private static String languageTag(String raw) {
         String text = raw.trim();
@@ -1216,7 +1232,8 @@ public class StylePropertyRegistry {
             create("container-type", ContainerType.class, ContainerType.NORMAL);
     /** CSS {@code container-name}: the names {@code @container name (...)} may ask for, space separated. */
     public static final StyleProperty<String> CONTAINER_NAME =
-            create("container-name", String.class, "none", raw -> StyleValue.of(raw, raw.trim())).setWriter(name -> name);
+            create("container-name", String.class, "none", raw -> StyleValue.of(raw, containerNames(raw.trim())))
+                    .setWriter(name -> name);
     // ── CSS multi-column. @see com.crystalgui.ui.box.ColumnLayout ──
     /** CSS {@code column-count}; 0 is {@code auto}. */
     public static final StyleProperty<Integer> COLUMN_COUNT = create("column-count", Integer.class, 0, raw -> {
@@ -1334,9 +1351,11 @@ public class StylePropertyRegistry {
                     .setWriter(px -> Float.isNaN(px) ? "auto" : px == -1f ? "from-font" : plainNumber(px) + "px")
                     // Neither keyword has anything between it and a length
                     .setAllowTransition(true).setInterpolator((from, to, t) -> from < 0f || to < 0f
-                            ? t < 0.5f ? from : to : Math.max(0f, CssNumbers.blendAuto(from, to, t)));
+                            ? t < 0.5f ? from : to : Math.max(0f, CssNumbers.blendAuto(from, to, t)))
+                    .setNegativeCoded(true);
     public static final StyleProperty<Float> TEXT_UNDERLINE_OFFSET =
             create("text-underline-offset", Float.class, Float.NaN, DecorationLengthValue::new).setInheritable(true)
+                    .refusing(raw -> raw.trim().equalsIgnoreCase("from-font"))
                     .setWriter(px -> Float.isNaN(px) ? "auto" : plainNumber(px) + "px")
                     .setAllowTransition(true).setInterpolator(CssNumbers::blendAuto);
 
