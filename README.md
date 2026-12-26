@@ -52,7 +52,7 @@ All of it is drawn on the graphics card, through Vulkan or OpenGL.
 | **100%** (837 of 837) | of the CSS property names in Chromium's source are accepted |
 | **100%** (395 of 395) | of the test values for animations, transitions and view transitions are accepted or refused as a browser should |
 | **96%** (662 of 687) | of the grid layout tests put every element where Chrome does, to within a pixel |
-| **83%** (591 of 708) | of the flexbox layout tests do too |
+| **85%** (601 of 708) | of the flexbox layout tests do too |
 | **99.9%** (752 of 753) | of the SVG test pictures match Chrome, or come close |
 | **100%** (74 of 74) | of the SMIL test animations match Chrome, or come close |
 
