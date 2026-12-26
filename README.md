@@ -69,8 +69,8 @@ We give CrystalGUI and Chrome the same tests, and compare the answers. **We didn
 | **SVG animations** | [the W3C, and the browser makers](tools/conformance/README.md#web-platform-tests-the-browsers-own-tests) | **100%** (74 of 74) | the same, partway through the animation |
 | **Flexbox** | [Taffy](tools/conformance/README.md#taffys-tests-for-layout) | **84%** (601 of 711) | every element is where Chrome puts it, to within a pixel |
 | **Grid** | [Taffy, and the browser makers](tools/conformance/README.md#taffys-tests-for-layout) | **92%** (662 of 716) | the same |
-| **Reading CSS** | [the browser makers](tools/conformance/README.md#web-platform-tests-the-browsers-own-tests) | **63%** (17,061 of 26,825) | a value is accepted or refused, as in Chrome |
-| **Movement** | [the browser makers](tools/conformance/README.md#web-platform-tests-the-browsers-own-tests) | **71%** (38,753 of 53,980) | partway through an animation or a transition, the value is the same as Chrome's |
+| **Reading CSS** | [the browser makers](tools/conformance/README.md#web-platform-tests-the-browsers-own-tests) | **63%** (17,082 of 26,825) | a value is accepted or refused, as in Chrome |
+| **Movement** | [the browser makers](tools/conformance/README.md#web-platform-tests-the-browsers-own-tests) | **77%** (42,046 of 53,980) | partway through an animation or a transition, the value is the same as Chrome's |
 
 **What we can't do yet counts against us,** such as text that runs from top to bottom.
 
@@ -172,7 +172,7 @@ built masonry, tables, columns, floats and anchored popups around it.
 Without animation, a UI jumps from one look to the next: a menu is closed, and then it's open. Here, the menu slides out, a
 card flips over, and one page turns into another, so people can see what changed and where it went. We check our
 animations against Chrome's with [the tests that browser makers share](https://github.com/web-platform-tests/wpt), at 53,980 moments partway
-through a change. **Today, 71% of them come out [exactly right](#how-close-is-it-to-chrome).**
+through a change. **Today, 77% of them come out [exactly right](#how-close-is-it-to-chrome).**
 
 **One engine runs all of it, and it's the web's own Web Animations API, in Java.** A transition, a keyframe animation, one that
 follows the scroll bar and one you make in Java are all the same `Animation` object. So you can pause, rewind, speed up or wait
