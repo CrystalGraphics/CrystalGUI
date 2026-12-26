@@ -1716,6 +1716,9 @@ def check(names):
                 say(f"{file} is out of date")
             elif was["file"] != hashlib.sha256(final.read_bytes()).hexdigest()[:16]:
                 say(f"{file} was changed after it was made")
+        # Clips that cut.py makes out of this page's own film
+        cuts = PAGES / page.name / "cuts.toml"
+        cut = {one["name"] + ".webp" for one in tomllib.loads(cuts.read_text(encoding="utf-8"))["cut"]} if cuts.is_file() else set()
         used = set()
         for m in IMAGE.finditer(page.text):
             alt, target = (m[1], m[2]) if m[2] else (attribute(m[0], "alt"), attribute(m[0], "src"))
@@ -1728,7 +1731,7 @@ def check(names):
                 say(f"{target} has no alt text")
             if file.parent == page.images.resolve():
                 used.add(file.name)
-                if file.name not in wanted:
+                if file.name not in wanted and file.name not in cut:
                     say(f"the page shows {file.name}, which isn't in its shot list")
         for file in sorted(set(wanted) - used):
             say(f"no part of the page shows {file}")
@@ -1737,7 +1740,7 @@ def check(names):
         if page.images.is_dir():
             for file in damaged(sorted(p for p in page.images.iterdir() if p.is_file())):
                 say(f"{file.name} would be damaged in Git: it isn't binary in .gitattributes")
-            for file in sorted(p.name for p in page.images.iterdir() if p.name not in wanted):
+            for file in sorted(p.name for p in page.images.iterdir() if p.name not in wanted and p.name not in cut):
                 say(f"{file} is in {page.images.name}/, but not in the shot list")
         if used and f"studio.py take {page.name}" not in page.text:
             say(f"the page doesn't say how to remake its pictures (studio.py take {page.name})")

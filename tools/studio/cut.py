@@ -13,6 +13,7 @@ It reads `cuts.toml` beside that page's `pictures.toml`:
     seconds = 2.5
     crop = [0, 0.1, 1, 0.8]      # if you want one: left, top, width and height, as shares of the picture
 
+A page can cut scenes out of its own film the same way, when they need everything before them.
 Run it again after its pages' pictures are retaken. `--only 01-transitions,05-keyframes` cuts only those.
 """
 import sys
