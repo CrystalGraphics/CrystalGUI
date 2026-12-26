@@ -1,18 +1,10 @@
-"""Writes the A to Z of CSS properties in docs/css/README.md, from the headings and anchors of the
-reference pages.
-
-    python tools/docs/css_properties.py            # writes it
-    python tools/docs/css_properties.py --check    # fails if it is out of date
-"""
+"""Every CSS property and where it's explained, from the headings and anchors of the reference pages. css_map.py uses it."""
 import collections
 import pathlib
 import re
-import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-HOME = ROOT / "docs/css/README.md"
 REFERENCE = ROOT / "docs/css/reference"
-START, END = "<!-- properties: made by tools/docs/css_properties.py -->", "<!-- /properties -->"
 
 NAME = re.compile(r"-?[a-z]+(?:-[a-z]+)*$")
 # Pages whose headings are icons, Java or whole ideas
@@ -74,21 +66,3 @@ def listing():
         letters["-webkit-" if name.startswith("-webkit-") else name[0].upper()] += links
     order = sorted(letters, key=lambda k: (k.startswith("-"), k))
     return "\n\n".join(f"**{k}** · " + " · ".join(letters[k]) for k in order), len(found)
-
-
-def main():
-    text = HOME.read_text(encoding="utf-8")
-    before, rest = text.split(START)
-    _, after = rest.split(END)
-    body, count = listing()
-    made = f"{before}{START}\n\n{body}\n\n{END}{after}"
-    if "--check" in sys.argv:
-        if made != text:
-            sys.exit("docs/css/README.md: the list of properties is out of date. Run python tools/docs/css_properties.py")
-    else:
-        HOME.write_text(made, encoding="utf-8", newline="\n")
-    print(count, "properties")
-
-
-if __name__ == "__main__":
-    main()
