@@ -1545,7 +1545,7 @@ public class StylePropertyRegistry {
     /** CSS {@code offset-path}: places the element along a line in its containing block. @see OffsetPath */
     public static final StyleProperty<OffsetPath> OFFSET_PATH =
             create("offset-path", OffsetPath.class, OffsetPath.NONE, raw -> new OffsetValue<>(raw, OffsetPath::parse))
-                    .setWriter(OffsetPath::toString);
+                    .setWriter(OffsetPath::toString).setAllowTransition(true).setInterpolator(OffsetPath::interpolate);
     public static final StyleProperty<LengthPercent> OFFSET_DISTANCE =
             create(new LengthPercentProperty("offset-distance", LengthPercent.ZERO));
     public static final StyleProperty<OffsetRotate> OFFSET_ROTATE =

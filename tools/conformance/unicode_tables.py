@@ -144,6 +144,24 @@ def grapheme_classes():
     return at
 
 
+# The order is CgWords' constants
+WORD = ["Other", "CR", "LF", "Newline", "Extend", "ZWJ", "Format", "Regional_Indicator", "Katakana", "Hebrew_Letter",
+        "ALetter", "Single_Quote", "Double_Quote", "MidNumLet", "MidLetter", "MidNum", "Numeric", "ExtendNumLet",
+        "WSegSpace"]
+
+
+def word_classes():
+    """Each code point's Word_Break, with 0x80 where it is Extended_Pictographic."""
+    at = bytearray(LIMIT)
+    for first, last, fields in lines("auxiliary/WordBreakProperty.txt"):
+        at[first:last + 1] = bytes([WORD.index(fields[0])]) * (last - first + 1)
+    for first, last, fields in lines("emoji/emoji-data.txt"):
+        if fields[0] == "Extended_Pictographic":
+            for cp in range(first, last + 1):
+                at[cp] |= 0x80
+    return at
+
+
 def write(name, what, constants):
     OUT.mkdir(parents=True, exist_ok=True)
     body = "\n".join(constants)
@@ -163,3 +181,5 @@ if __name__ == "__main__":
           [constant("CLASSES", runs(line_classes()))])
     write("CgGraphemeData", "Each code point's cluster break properties, as CgGraphemes reads them.",
           [constant("CLASSES", runs(grapheme_classes()))])
+    write("CgWordData", "Each code point's word break properties, as CgWords reads them.",
+          [constant("CLASSES", runs(word_classes()))])

@@ -16,6 +16,9 @@ package com.crystalgui.text.cursor;
  * <b>both</b> directions of the mapping between document columns and display indices. The buffer still
  * holds a tab — nothing about the document changes — while measurement, caret placement and hit testing
  * all agree, because all three go through these maps rather than each deciding for itself.</p>
+ *
+ * <p>A vertical tab, form feed, NEL or Unicode line or paragraph separator would start a new line when drawn, so it
+ * is drawn as a symbol instead, as VS Code's {@code viewLineRenderer} draws control characters: a row stays one row.</p>
  */
 public final class CursorColumns {
 
@@ -25,7 +28,7 @@ public final class CursorColumns {
     /**
      * One line, expanded.
      *
-     * @param display        what is drawn: tabs replaced by spaces to their stops
+     * @param display        what is drawn: tabs replaced by spaces to their stops, line-breaking characters by symbols
      * @param columnToDisplay display index for each document column; length is {@code line.length() + 1}
      * @param displayToColumn document column for each display index; every index inside a tab maps back
      *                        to that tab's own column, so a click inside one lands on a side of it rather
@@ -57,7 +60,7 @@ public final class CursorColumns {
                 int width = stops - (display.length() % stops);
                 for (int i = 0; i < width; i++) display.append(' ');
             } else {
-                display.append(c);
+                display.append(shown(c));
             }
         }
         columnToDisplay[line.length()] = display.length();
@@ -69,6 +72,16 @@ public final class CursorColumns {
             displayToColumn[index] = column;
         }
         return new Line(display.toString(), columnToDisplay, displayToColumn);
+    }
+
+    /** One symbol for one character, so no column moves. */
+    private static char shown(char c) {
+        return switch (c) {
+            case 0x0B -> '\u240B';
+            case 0x0C -> '\u240C';
+            case 0x85, 0x2028, 0x2029 -> '\u2424';
+            default -> c;
+        };
     }
 
     /** Where {@code column} lands on screen, counted in characters rather than pixels. */

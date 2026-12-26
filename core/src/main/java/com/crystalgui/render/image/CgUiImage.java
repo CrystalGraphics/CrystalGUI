@@ -119,6 +119,8 @@ public sealed interface CgUiImage permits CgUiImage.None, CgUiImage.Color, CgUiI
             return new Color(CgColor.lerpArgbPremultiplied(a.argb(), b.argb(), t));
         }
         if (from instanceof Gradient a && to instanceof Gradient b && a.sameShape(b)) return a.mix(b, t);
+        // `none` is no image, so there is nothing to fade it with: it swaps halfway, as the web's does
+        if (from == NONE && !(to instanceof Color) || to == NONE && !(from instanceof Color)) return t < 0.5f ? from : to;
         // A fade still running is the picture it is now, under the next one
         return new CrossFade(from, to, t);
     }

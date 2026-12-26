@@ -55,9 +55,7 @@ import com.crystalgui.render.text.ElementFont;
 import com.crystalgui.render.text.CssTextStyle;
 import com.crystalgui.style.PseudoClasses;
 import com.crystalgui.style.property.visual.text.LineHeightValue;
-import com.crystalgui.text.Rope;
-import com.crystalgui.text.WordClassifier;
-import com.crystalgui.text.WordOperations;
+import com.crystalgui.text.PageWords;
 import com.crystalgui.ui.contract.Event;
 import com.crystalgui.ui.contract.State;
 import com.crystalgui.ui.contract.StateTypes;
@@ -977,22 +975,23 @@ public class TextField extends UIElement implements Measurable, DataProvider {
     }
 
     private void selectWordAt(int index) {
-        int start = index, end = index, from = 0, to = text.length();
+        int from = 0, to = text.length();
         // A pack emoji is a word of its own
+        CgEmojiTokens.Token inside = null;
         for (CgEmojiTokens.Token t : CgEmojiTokens.find(text)) {
             if (index >= t.start() && index < t.end()) {
-                from = start = t.start();
-                to = end = t.end();
+                inside = t;
             } else if (t.end() <= index) {
                 from = Math.max(from, t.end());
             } else {
                 to = Math.min(to, t.start());
             }
         }
-        while (start > from && !Character.isWhitespace(text.charAt(start - 1))) start--;
-        while (end < to && !Character.isWhitespace(text.charAt(end))) end++;
-        this.selectionAnchor = start;
-        this.caret = end;
+        int[] word = inside != null ? new int[] {inside.start(), inside.end()}
+                : PageWords.wordAt(text.substring(from, to), index - from);
+        int at = inside != null ? 0 : from;
+        this.selectionAnchor = at + word[0];
+        this.caret = at + word[1];
         resetBlink();
         onStyleChanged();
     }
@@ -1206,22 +1205,14 @@ public class TextField extends UIElement implements Measurable, DataProvider {
 
     /** Deletes the selection, or one code point in {@code direction} when there isn't one. */
     /**
-     * The offset one word away from the caret, using the editor's own word rules.
-     *
-     * <p>A {@code Rope} is built per call. That is not a concern at this scale — a single-line field is
-     * short, and this runs on a keystroke, not a frame — and it is what lets the field share
-     * {@link WordOperations} with the editor instead of growing a second, subtly different idea of where
-     * a word ends.</p>
+     * The offset one word away from the caret, by {@link PageWords}: a web page's words, not the code editor's.
      */
     private int wordBoundary(int direction) {
         // A pack emoji is a word: taken whole from either side, and never stopped inside
         if (direction < 0 && tokenEndingAt(caret) >= 0) return tokenEndingAt(caret);
         CgEmojiTokens.Token next = direction > 0 && caret < text.length() ? CgEmojiTokens.at(text, caret) : null;
         if (next != null) return next.end();
-        Rope document = Rope.of(text);
-        int found = direction < 0
-                ? WordOperations.previousWordStart(document, caret, WordClassifier.DEFAULT)
-                : WordOperations.nextWordEnd(document, caret, WordClassifier.DEFAULT);
+        int found = direction < 0 ? PageWords.previous(text, caret) : PageWords.next(text, caret);
         CgEmojiTokens.Token inside = CgEmojiTokens.containing(text, found);
         return inside == null ? found : direction < 0 ? inside.start() : inside.end();
     }
@@ -1391,12 +1382,7 @@ public class TextField extends UIElement implements Measurable, DataProvider {
                     clipboardActions.paste();
                     return true;
                 }
-                // Word-wise editing. Ported rather than hand-rolled: `WordOperations` is the same
-                // boundary logic the code editor uses, so a word means the same thing in both — and
-                // `WordClassifier` is what knows that `foo-bar` is two words and `foo_bar` is one,
-                // which a whitespace scan (what selectWordAt below still does for double-click) does
-                // not. Delete first, because that is what a user reaches for; the arrows are the same
-                // primitive and it would be strange to ship one without the other.
+                // By a web page's words ({@link PageWords}); the code editor's are its own
                 case CgKeyCodes.KEY_BACK -> {
                     deleteToWordBoundary(-1);
                     return true;
