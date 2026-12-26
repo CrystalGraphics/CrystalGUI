@@ -3,7 +3,7 @@
 **A complete UI platform for Java: a browser-grade UI engine, a desktop environment and a full IDE, all in one library.**
 
 At its heart is the same kind of engine that a browser has. It keeps a tree of your elements, styles them with CSS, works out
-where everything goes, and draws it. It has practically full parity with Chromium's CSS, animation and SVG, and then goes
+where everything goes, and draws it. It follows Chromium's CSS, Web Animations API and SVG engines closely, and then goes
 beyond them.
 
 CrystalGUI also runs your apps off the render thread, keeps them in sync across a network, and gives them a whole desktop to
@@ -18,8 +18,8 @@ anything newer.
   nesting, `:has()` and mixins: you write the same CSS you'd write for Chrome.
 - **[A full DOM and layout engine](#a-full-dom-and-layout-engine-built-like-a-browsers).** A live tree of elements that you
   can search, change and listen to, arranged with flexbox, grid, masonry and more.
-- **[A full animation engine](#a-full-animation-engine-where-every-change-flows).** With full Chromium parity, menus that
-  slide, pages that turn into each other, and drawers you can throw.
+- **[A full animation engine](#a-full-animation-engine-where-every-change-flows).** The web's own animation engine, in Java:
+  menus that slide, pages that turn into each other, and drawers you can throw.
 - **[A full SVG engine](#a-full-svg-engine-where-every-shape-is-alive).** With full SMIL parity, every filter effect, and
   shapes you can style, click and drag.
 - **[Looks beyond the web](#looks-beyond-the-web-real-glass-photoshop-effects-and-your-own-shaders).** Glass that bends light,
@@ -47,28 +47,42 @@ anything newer.
 
 All of it is drawn on the graphics card, through Vulkan or OpenGL.
 
-| How close is it to Chromium? | |
-|---|---|
-| **100%** (837 of 837) | of the CSS property names in Chromium's source are accepted |
-| **100%** (395 of 395) | of the test values for animations, transitions and view transitions are accepted or refused as a browser should |
-| **96%** (662 of 687) | of the grid layout tests put every element where Chrome does, to within a pixel |
-| **85%** (601 of 708) | of the flexbox layout tests do too |
-| **100%** (753 of 753) | of the SVG test pictures match Chrome, or come close |
-| **100%** (74 of 74) | of the SMIL test animations match Chrome, or come close |
+## How close is it to Chrome?
 
-**The tests are public.** They're from [web-platform-tests](https://github.com/web-platform-tests/wpt), which the makers of
-Chrome, Firefox and Safari share. For SVG, we draw the ones that are a plain drawing with no scripts, and compare each with
-what Chrome draws. For grid and flexbox, we use the tests of [Taffy](https://github.com/DioxusLabs/taffy), a layout
-library, as well, and compare the size and position of every element with Chrome's. Tests that need vertical writing, or a
-browser's own scrollbars and buttons, are left out.
+We give CrystalGUI and Chrome the same tests, and compare the answers. **We didn't write them:** they come from the people who
+make browsers, the group that sets the standard for text, and a layout library that other engines are built on.
+
+| What we test | Whose tests | Score | What counts as right |
+|---|---|---|---|
+| **Property names** | [Chromium's own list](tools/conformance/README.md#chromiums-own-list-of-css-properties) | **100%** (764 of 764) | every CSS property in Chromium's source that a stylesheet can use is accepted. [Here's every one of its 836 names](tools/conformance/README.md#what-happens-to-every-css-property) |
+| **Text** | [Unicode](tools/conformance/README.md#unicodes-tests-for-text) | **100%** (604,696 of 604,696) | letters run in the right direction, and lines, words and characters end where Unicode says they do |
+| **SVG pictures** | [the browser makers and the W3C](tools/conformance/README.md#web-platform-tests-the-browsers-own-tests) | **100%** (753 of 753) | our picture matches Chrome's, or comes close |
+| **SVG animations** | [the W3C, and the browser makers](tools/conformance/README.md#web-platform-tests-the-browsers-own-tests) | **100%** (74 of 74) | the same, partway through the animation |
+| **Flexbox** | [Taffy](tools/conformance/README.md#taffys-tests-for-layout) | **84%** (601 of 711) | every element is where Chrome puts it, to within a pixel |
+| **Grid** | [Taffy, and the browser makers](tools/conformance/README.md#taffys-tests-for-layout) | **92%** (662 of 716) | the same |
+| **Reading CSS** | [the browser makers](tools/conformance/README.md#web-platform-tests-the-browsers-own-tests) | **63%** (17,061 of 26,825) | a value is accepted or refused, as in Chrome |
+| **Movement** | [the browser makers](tools/conformance/README.md#web-platform-tests-the-browsers-own-tests) | **71%** (38,753 of 53,980) | partway through an animation or a transition, the value is the same as Chrome's |
+
+**What we can't do yet counts against us,** such as text that runs from top to bottom.
+
+**You don't have to take our word for it.** With Java 25 and a copy of this repository, you can run the tests yourself:
+
+```bash
+./gradlew conformance
+```
+
+You'll get the same scores, and a page that shows every test that failed, with Chrome's answer beside ours. The SVG tests aren't
+part of that command yet.
+
+**[What each test is, who made it, and why it matters](tools/conformance/README.md)**
 
 ---
 
 ## Practically full CSS parity with Chromium
 
 This isn't a small language that looks like CSS. It's the CSS you'd write for Chrome, read and drawn by an engine written in
-Java. **CrystalGUI accepts all 837 CSS property names in Chromium's source,** and we check features against the browsers' own
-tests.
+Java. **CrystalGUI accepts all 764 CSS properties in Chromium's source that a stylesheet can use,** and we
+[check it against the browsers' own tests](#how-close-is-it-to-chrome).
 
 - **Every kind of layout,** from flexbox and grid to masonry, with
   [an engine of its own](#a-full-dom-and-layout-engine-built-like-a-browsers)
@@ -88,8 +102,8 @@ tests.
 **Save a stylesheet while you're developing, and the open window changes.** Themes work the same way, and one can restyle a
 single panel or everything at once.
 
-About 60 of those 837 names do nothing here, mostly because they're for things such as touch screens and printing, and a few
-values are missing. [One page lists them all](https://github.com/CrystalGraphics/CrystalGUI-Docs/blob/main/css/reference/web-compatibility.md). A few things also
+65 of those 764 do nothing here. Some are for things such as touch screens and printing, and some are for features we haven't
+built yet. A few values are missing too. [One page lists them all](https://github.com/CrystalGraphics/CrystalGUI-Docs/blob/main/css/reference/web-compatibility.md). A few things also
 [start out differently](https://github.com/CrystalGraphics/CrystalGUI-Docs/blob/main/css/README.md#you-know-css-already) from the web, such as a flexbox, which is a column until you
 make it a row. [The CSS guides](https://github.com/CrystalGraphics/CrystalGUI-Docs/blob/main/css/README.md) teach the rest from the start.
 
@@ -147,10 +161,9 @@ built masonry, tables, columns, floats and anchored popups around it.
 ## A full animation engine, where every change flows
 
 Without animation, a UI jumps from one look to the next: a menu is closed, and then it's open. Here, the menu slides out, a
-card flips over, and one page turns into another, so people can see what changed and where it went. CrystalGUI has full
-animation parity with Chromium, the browser that Chrome is built on, and we check its CSS against
-[web-platform-tests](https://github.com/web-platform-tests/wpt), the public tests that browser makers share. **All 395
-values** we check are accepted or refused as a browser should.
+card flips over, and one page turns into another, so people can see what changed and where it went. We check our
+animations against Chrome's with [the tests that browser makers share](https://github.com/web-platform-tests/wpt), at 53,980 moments partway
+through a change. **Today, 71% of them come out [exactly right](#how-close-is-it-to-chrome).**
 
 **One engine runs all of it, and it's the web's own Web Animations API, in Java.** A transition, a keyframe animation, one that
 follows the scroll bar and one you make in Java are all the same `Animation` object. So you can pause, rewind, speed up or wait
