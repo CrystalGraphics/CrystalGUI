@@ -42,6 +42,7 @@ import lombok.Getter;
 
 import java.util.Collections;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Set;
 import java.util.LinkedHashSet;
 import java.util.Deque;
@@ -293,6 +294,11 @@ public final class StyleSheet {
         keyframes = Map.copyOf(next);
         revision++;
         engagedEngines();
+    }
+
+    private static void unnamedLayers(SourcePlace at) {
+        CrystalGuiCore.LOGGER.warn("{}:{} Skipping '@layer': it takes names, as '@layer base, theme.dark;', or one name"
+                + " before a block", at.sheet(), at.line());
     }
 
     /** The {@code @layer}s it names, in the order first named; a nested one as {@code outer.inner}. */
@@ -679,6 +685,7 @@ public final class StyleSheet {
             // `@layer a, b;` before the imports is allowed, and only declares
             if (rule.atRule() != null && rule.atRule().equalsIgnoreCase("@layer")) {
                 if (rule.layer() != null) Collections.addAll(imports.layers, rule.layer().split(","));
+                else unnamedLayers(source.place(line, "@layer"));
                 continue;
             }
             leading = false;
@@ -715,9 +722,9 @@ public final class StyleSheet {
                     }
                 }
                 // A name with nothing to match is valid, and matches nothing
-                boolean empty = head.startsWith("--") && pathname == null && rule.declarations().isEmpty();
-                if (empty) continue;
-                if (!head.startsWith("--") || pathname == null) {
+                boolean named = head.startsWith("--") && !head.matches("(?s).*[\\s,].*");
+                if (named && pathname == null && rule.declarations().isEmpty()) continue;
+                if (!named || pathname == null) {
                     SourcePlace at = source.place(line, "@location");
                     CrystalGuiCore.LOGGER.warn("{}:{} Skipping '@location {}': it needs a name written with two hyphens and a"
                             + " pathname: '@location --offers {{ pathname: \"/offers/:index\"; }}'", at.sheet(), at.line(), head);
@@ -791,6 +798,17 @@ public final class StyleSheet {
                 FontFeatureValues.Rule read = FontFeatureValues.parse(source.text().substring(rule.start(), rule.end()),
                         source.place(line, "@font-feature-values"));
                 if (read != null) featureValues.add(read);
+                continue;
+            }
+            if (rule.atRule() != null && rule.atRule().equalsIgnoreCase("@page")) {
+                String head = source.text().substring(rule.start() + "@page".length(), rule.end());
+                int body = head.indexOf('{');
+                head = body < 0 ? head : head.substring(0, body);
+                if (!head.isBlank() && Arrays.stream(head.split(",", -1)).anyMatch(String::isBlank)) {
+                    SourcePlace at = source.place(line, "@page");
+                    CrystalGuiCore.LOGGER.warn("{}:{} Skipping '@page': its list of pages has an empty one", at.sheet(),
+                            at.line());
+                }
                 continue;
             }
             // The web's printing and its cross-document navigations: read, and nothing here prints or navigates
