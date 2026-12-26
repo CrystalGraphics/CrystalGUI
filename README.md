@@ -378,6 +378,12 @@ you already know how it works.
 
 ## A full IDE, inside the running program
 
+<!-- DRAFT PICTURE, the code editor: start -->
+
+<img src="docs/images/readme/code-editor.avif" width="880" alt="The code editor, open over a Minecraft garden. A line that adds Saturn is typed into a Java file with a suggestion's help, Run Script is picked from the list of commands, and a small solar system opens in a window beside the code">
+
+<!-- DRAFT PICTURE, the code editor: end -->
+
 An ordinary IDE sits outside your program and looks in at its files. This one runs inside it. It sees every class that's
 really loaded, and what you write runs right there.
 
