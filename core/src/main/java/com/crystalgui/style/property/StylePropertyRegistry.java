@@ -1404,7 +1404,8 @@ public class StylePropertyRegistry {
                     .setInheritable(true);
     public static final StyleProperty<DecorationInset> TEXT_DECORATION_INSET =
             create("text-decoration-inset", DecorationInset.class, DecorationInset.NONE,
-                    raw -> new FontRelativeValue<>(raw, DecorationInset::parse)).setWriter(DecorationInset::toString);
+                    raw -> new FontRelativeValue<>(raw, DecorationInset::parse)).setWriter(DecorationInset::toString)
+                    .setAllowTransition(true).setInterpolator(DecorationInset::interpolate);
     /** {@code under} puts an underline below the descenders; {@code auto} and {@code from-font} where the font says. */
     public static final StyleProperty<String> TEXT_UNDERLINE_POSITION =
             create("text-underline-position", String.class, "auto", raw -> {
