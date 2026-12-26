@@ -927,6 +927,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
         return CgTextFlow.builder()
                 .indent(fixed).indentFraction(indent.amount().resolve(1f) - fixed)
                 .indentHanging(indent.hanging()).indentEachLine(indent.eachLine())
+                .breakSpaces(style.get(WebCompat.WHITE_SPACE_COLLAPSE).equals("break-spaces"))
                 .alignLast(lastAlign)
                 .justify(style.get(StylePropertyRegistry.TEXT_JUSTIFY))
                 .hyphens(hyphens(style))
