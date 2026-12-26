@@ -77,14 +77,7 @@ css/css-anchor-position/position-area-computed.html
   computes position-area: span-all span-self-start
   computes position-area: span-self-end span-all
   computes position-area: span-all span-self-end
-css/css-animations/parsing/animation-delay-computed.html
-  computes animation-delay: -500ms
-  computes animation-delay: calc(2 * 3s)
-  computes animation-delay: calc(10s + (sign(2cqw - 10px) * 5s))
 css/css-animations/parsing/animation-duration-computed.html
-  computes animation-duration: 500ms
-  computes animation-duration: calc(2 * 3s)
-  computes animation-duration: calc(10s + (sign(2cqw - 10px) * 5s))
   computes animation-duration: auto
   computes animation-duration: auto, auto
 css/css-animations/parsing/animation-name-computed.html
@@ -93,31 +86,19 @@ css/css-animations/parsing/animation-name-computed.html
   computes animation-name: "---\22---"
   computes animation-name: "multi word string"
 css/css-animations/parsing/animation-range-end-computed.html
-  computes animation-range-end: cover 100%
   computes animation-range-end: COVER 0%
   computes animation-range-end: COVER 100%
   computes animation-range-end: 0
-  computes animation-range-end: exit 1%, cover 2%, contain 100%
   computes animation-range-end: entry 1em
   computes animation-range-end: exit calc(1em + 10px)
 css/css-animations/parsing/animation-range-shorthand.html
-  computes animation-range: 0% 100%
-  computes animation-range: entry 0% entry 100%
-  computes animation-range: entry-crossing 0% entry-crossing 100%
-  computes animation-range: exit 0% exit 100%
-  computes animation-range: exit-crossing 0% exit-crossing 100%
-  computes animation-range: cover 0% cover 100%
-  computes animation-range: contain 0% contain 100%
-  computes animation-range: entry calc(10% - 10%) entry calc(50% + 50%)
   computes animation-range: entry 10em exit 20em
   computes animation-range: 10em exit 20em
   computes animation-range: 10% calc(70% + 10% * sign(100em - 1px))
 css/css-animations/parsing/animation-range-start-computed.html
-  computes animation-range-start: cover 0%
   computes animation-range-start: COVER 0%
   computes animation-range-start: COVER 100%
   computes animation-range-start: 0
-  computes animation-range-start: exit 1%, cover 2%, contain 0%
   computes animation-range-start: entry 1em
   computes animation-range-start: exit calc(1em + 10px)
 css/css-backgrounds/parsing/background-clip-computed.html
@@ -135,9 +116,6 @@ css/css-backgrounds/parsing/background-position-computed.html
 css/css-backgrounds/parsing/background-size-computed.html
   computes background-size: calc(10px + 0.5em) calc(10px - 0.5em)
   computes background-size: calc(10px - 0.5em) calc(10px + 0.5em)
-css/css-backgrounds/parsing/box-shadow-computed.html
-  computes box-shadow: 1px 2px
-  computes box-shadow: currentcolor -1em -2em 3em -4em
 css/css-borders/parsing/border-image-outset-computed.html
   computes border-image-outset: 0 calc(0.5em + 10px) 3 calc(-0.5em + 10px)
   computes border-image-outset: calc(10 + (sign(2cqw - 10px) * 5)) calc(20px + (sign(2cqw - 10px) * 5px)
@@ -200,23 +178,11 @@ css/css-color/parsing/color-computed-color-mix-function.html
   computes color: color-mix(in oklch, teal calc(-10%), olive 0%)
   computes color: color-mix(white 10%, blue)
   computes color: color-mix(in oklab, white 10%, blue)
-css/css-color/parsing/color-computed-contrast-color-function.html
-  computes background-color: contrast-color(black)
-  computes background-color: contrast-color(lab(0.2 0.5 0.2))
-  computes background-color: contrast-color(color(srgb -10 -10 -10))
-  computes background-color: contrast-color(contrast-color(pink))
-  computes background-color: color-mix(in srgb, contrast-color(blue) 100%, purple)
-  computes background-color: rgb(from contrast-color(blue) r g b)
-  computes background-color: contrast-color(color-mix(blue, green))
-  computes background-color: contrast-color(transparent)
 css/css-color/parsing/color-computed-hwb.html
   computes color: hwb(calc(110deg + (sign(2cqw - 10px) * 10deg)) 30 50 / 52%)
 css/css-color/parsing/color-computed-lab.html
   computes color: oklab(4 0 0.1/50%)
   computes color: oklab(calc(0.5 * 3) calc(0.5 - 1) calc(1.5) / calc(-0.5 + 1))
-  computes color: oklch(0.2 -0.2 0)
-  computes color: oklch(calc(0.5 * 3) calc(0.5 - 1) calc(20deg * 2) / calc(-0.5 + 1))
-  computes color: oklch(calc(-0.5 * 3) calc(0.5 + 1) calc(-20deg * 2) / calc(-0.5 * 2))
   computes color: lab(calc(50 + (sign(2cqw - 10px) * 10)) 30 50 / 0.52)
   computes color: oklab(calc(0.5 + (sign(2cqw - 10px) * 0.1)) 0.3 0.5 / 0.52)
   computes color: lch(calc(50 + (sign(2cqw - 10px) * 10)) 30 50 / 0.52)
@@ -246,11 +212,6 @@ css/css-color/parsing/color-computed-relative-color.html
   computes background-color: rgb(from color-mix(in srgb, currentColor, red) r g b / alpha)
   computes background-color: rgb(from rgb(from currentColor r g b) r g b)
   computes color: hsl(from rgb(20%, 40%, 60%, 80%) h alpha alpha / alpha)
-  computes color: hsl(from hsl(50 50 50) h s calc((sin(l) + 1) * 50))
-  computes color: hsl(from hsl(50 50 50) h s calc((sin(sin(l)) + 1) * 50))
-  computes color: hsl(from hsl(50 50 50) h s calc((sin(asin(sin(l))) + 1) * 50))
-  computes color: hsl(from hsl(50 50 50) h s calc((sin(clamp(0, l, 50)) + 1) * 50))
-  computes color: hsl(from hsl(50 50 50) h s calc((sin(l * 1) + 1) * 50))
   computes color: hsl(from hsl(50 50 50) h s calc((sin(l * (50rad / 50)) + 1) * 50))
   computes color: hsl(from hsl(50 50 50) h s calc((sin(l * (50rad / (50deg * (180 / pi)))) + 1) * 50))
   computes background-color: hsl(from currentColor h s l)
@@ -286,15 +247,11 @@ css/css-color/parsing/color-computed-relative-color.html
   computes color: var(--mygray)
   computes color: lch(from var(--mygray) l 30 h)
   computes color: LCH(from var(--accent) l c calc(h + 180 * sibling-index()))
-  computes color: hsl(from hsl(200 50 50) h s calc((sin(l) + 2) * 20))
   computes background-color: hsl(from currentColor h s calc((sin(l) + 2) * 20))
-  computes color: oklch(from green pow(l, 1) c h)
 css/css-color/parsing/color-computed-rgb.html
   computes color: r\gb(00, 51, 102)
   computes color: r\67 b(00, 51, 102)
   computes color: rgba(calc(50% + (sign(2cqw - 10px) * 10%)), 0%, 0%, 52%)
-css/css-color/parsing/contrast-color-function-calc-container.html
-  computes background-color: contrast-color(color(srgb calc(1 + (sign(20cqw - 10px) * 1)) calc(1 + (sign(20cqw - 10px) * 1)) calc(1 + (sign(20cqw - 10px) * 1))))
 css/css-color/relative-currentcolor-visited-getcomputedstyle.html
   computes background-color: rgb(from currentcolor r g b)
 css/css-color/system-color-consistency.html
@@ -398,25 +355,7 @@ css/css-display/parsing/display-computed.html
   computes display: list-item flow-root inline
 css/css-display/reading-flow/reading-order-computed.html
   computes reading-order: calc(34.1)
-css/css-easing/linear-timing-functions-syntax-percentage-first.html
-  computes animation-timing-function: linear(0% 0, 100% 1)
-  computes animation-timing-function: linear(0, 25% 0.5, 1)
-  computes animation-timing-function: linear(0% 50% 0, 50% 100% 1)
-  computes animation-timing-function: linear(0 0% 50%, 50% 100% 1)
-  computes animation-timing-function: linear(0% 0% 0, 1)
-css/css-easing/linear-timing-functions-syntax.html
-  computes animation-timing-function: linear( 0 0%, 1 100% )
-  computes animation-timing-function: linear(0, 1)
-  computes animation-timing-function: linear(-10, -5, 0, 5, 10)
-  computes animation-timing-function: linear(-10 -10%, -5 -5%, 0, 5, 10)
-  computes animation-timing-function: linear(0 0% 50%, 1 50% 100%)
-  computes animation-timing-function: linear(0, 0.5 25% 75%, 1 100% 100%)
-  computes animation-timing-function: linear(0, 1.3, 1, 0.92, 1, 0.99, 1, 0.998, 1 100% 100%)
-  computes animation-timing-function: linear(0, 0 40%, 1, 0.5, 1)
 css/css-easing/timing-functions-syntax-computed.html
-  computes animation-timing-function: steps(2, end)
-  computes animation-timing-function: steps( 2, end )
-  computes animation-timing-function: steps(2, jump-end)
   computes animation-timing-function: steps(calc(-10), start)
   computes animation-timing-function: steps(calc(5 / 2), start)
   computes animation-timing-function: steps(calc(2 + sign(100em - 1px)), end)
@@ -485,37 +424,7 @@ css/css-fonts/parsing/font-weight-computed.html
 css/css-fonts/parsing/font-width-computed.html
   computes font-stretch: calc(-100%)
 css/css-fonts/parsing/palette-mix-computed.html
-  computes font-palette: palette-mix(in srgb, light 10%, dark)
-  computes font-palette: palette-mix(in srgb-linear, light 10%, dark)
-  computes font-palette: palette-mix(in display-p3, light 10%, dark)
-  computes font-palette: palette-mix(in display-p3-linear, light 10%, dark)
-  computes font-palette: palette-mix(in a98-rgb, light 10%, dark)
-  computes font-palette: palette-mix(in prophoto-rgb, light 10%, dark)
-  computes font-palette: palette-mix(in rec2020, light 10%, dark)
-  computes font-palette: palette-mix(in lab, light 10%, dark)
   computes font-palette: palette-mix(in xyz, light 10%, dark)
-  computes font-palette: palette-mix(in xyz-d50, light 10%, dark)
-  computes font-palette: palette-mix(in xyz-d65, light 10%, dark)
-  computes font-palette: palette-mix(in hsl, light 10%, dark)
-  computes font-palette: palette-mix(in hsl shorter hue, light 10%, dark)
-  computes font-palette: palette-mix(in hsl longer hue, light 10%, dark)
-  computes font-palette: palette-mix(in hsl increasing hue, light 10%, dark)
-  computes font-palette: palette-mix(in hsl decreasing hue, light 10%, dark)
-  computes font-palette: palette-mix(in hwb, light 10%, dark)
-  computes font-palette: palette-mix(in hwb shorter hue, light 10%, dark)
-  computes font-palette: palette-mix(in hwb longer hue, light 10%, dark)
-  computes font-palette: palette-mix(in hwb increasing hue, light 10%, dark)
-  computes font-palette: palette-mix(in hwb decreasing hue, light 10%, dark)
-  computes font-palette: palette-mix(in lch, light 10%, dark)
-  computes font-palette: palette-mix(in lch shorter hue, light 10%, dark)
-  computes font-palette: palette-mix(in lch longer hue, light 10%, dark)
-  computes font-palette: palette-mix(in lch increasing hue, light 10%, dark)
-  computes font-palette: palette-mix(in lch decreasing hue, light 10%, dark)
-  computes font-palette: palette-mix(in oklch, light 10%, dark)
-  computes font-palette: palette-mix(in oklch shorter hue, light 10%, dark)
-  computes font-palette: palette-mix(in oklch longer hue, light 10%, dark)
-  computes font-palette: palette-mix(in oklch increasing hue, light 10%, dark)
-  computes font-palette: palette-mix(in oklch decreasing hue, light 10%, dark)
   computes font-palette: palette-mix(in srgb, dark 50%, light 50%)
   computes font-palette: palette-mix(in srgb, dark 10%, light 90%)
   computes font-palette: palette-mix(in srgb, dark 50%, light 40%)
@@ -526,8 +435,6 @@ css/css-fonts/parsing/palette-mix-computed.html
   computes font-palette: palette-mix(in srgb, dark 50%, light calc(10%))
   computes font-palette: palette-mix(in srgb, dark 50%, light)
   computes font-palette: palette-mix(in srgb, dark 10%, light)
-  computes font-palette: palette-mix(in srgb, dark calc(50%), light)
-  computes font-palette: palette-mix(in srgb, dark calc(10%), light)
   computes font-palette: palette-mix(in srgb, dark, light 50%)
   computes font-palette: palette-mix(in srgb, dark, light 90%)
   computes font-palette: palette-mix(in srgb, dark, light calc(50%))
@@ -818,12 +725,7 @@ css/css-masking/parsing/clip-path-computed.html
   computes clip-path: xywh(0px 1% 2px 3% round 0px 1px 2em)
   computes clip-path: xywh(0px 1% 2px 3% round 0px 1px 2% 3px)
   computes clip-path: xywh(calc(0px) calc(1px + 1%) calc(2px + 2%) calc(3px + 3%))
-  computes clip-path: rect(auto auto auto auto)
   computes clip-path: rect(0 1% 2px 0.5em)
-  computes clip-path: rect(0px 1% auto 0.5em round 0)
-  computes clip-path: rect(0px 1% auto 3% round 0 1px)
-  computes clip-path: rect(0px 1% auto 3% round 0px 1px 2em)
-  computes clip-path: rect(0px 1% auto 3% round 0px 1px 2% 3px)
   computes clip-path: rect(calc(0px) calc(1px + 1%) calc(2px + 2%) calc(3px + 3%))
 css/css-masking/parsing/mask-computed.html
   computes mask: linear-gradient(calc(90deg - 45deg), rgb(0, 128, 0), rgb(0, 0, 255)
@@ -847,14 +749,8 @@ css/css-multicol/parsing/column-rule-width-computed.html
   computes column-rule-width: calc(10px + 0.5em)
   computes column-rule-width: calc(10px - 0.5em)
 css/css-multicol/parsing/column-width-computed.html
-  computes column-width: calc(10px + 0.5em)
   computes column-width: calc(10px - 0.5em)
 css/css-multicol/parsing/columns-computed.html
-  computes columns: 0.25em
-  computes columns: 0.25em 2
-  computes columns: 2 0.25em
-  computes columns: 0.25em auto
-  computes columns: auto 0.25em
   computes columns: auto / 2.5em
   computes columns: 0.25em / 2.5em
   computes columns: 2 / 2.5em
@@ -864,11 +760,6 @@ css/css-multicol/parsing/columns-computed.html
   computes columns: auto 0.25em / 2.5em
   computes columns: 2 auto / 2.5em
   computes columns: auto 2 / 2.5em
-  computes columns: 0.25em / auto
-  computes columns: 0.25em 2 / auto
-  computes columns: 2 0.25em / auto
-  computes columns: 0.25em auto / auto
-  computes columns: auto 0.25em / auto
 css/css-overflow/parsing/overflow-computed.html
   computes overflow: auto visible
   computes overflow: hidden visible
@@ -936,12 +827,8 @@ css/css-shapes/shape-functions/polygon-function-round-computed.html
   computes shape-outside: polygon(evenodd round 6pt, 1px 2px, 3em 4em, 6pt 6%)
   computes shape-outside: polygon(round calc(1em + 2px), 1px 2px, 3px 4px)
 css/css-shapes/shape-functions/rect-function-computed.html
-  computes clip-path: rect(0 0 0 0)
   computes clip-path: rect(10px auto 20px 30px)
-  computes clip-path: rect(auto auto auto auto)
-  computes clip-path: rect(10% 20% 15% 12%)
   computes clip-path: rect(10% 95% 97% 12%)
-  computes clip-path: rect(-10% -20% -15% -12%)
   computes clip-path: rect(10px 12% 20px 30px round 100%)
   computes clip-path: rect(10px 12% 20px 30px round 0 1px)
   computes clip-path: rect(10px 12% 20px 30px round 0px 1px 2%)
@@ -950,9 +837,6 @@ css/css-shapes/shape-functions/rect-function-computed.html
 css/css-shapes/shape-functions/xywh-function-computed.html
   computes shape-outside: xywh(0px 1px 2% 3em)
   computes shape-outside: xywh(0px calc(100% - 20px) 2% 3em)
-  computes shape-outside: xywh(10px 20px 30px 25px round 100%)
-  computes shape-outside: xywh(10px 20px 30px 25px round 0 1px)
-  computes shape-outside: xywh(10px 20px 30px 25px round 0px 1px 2%)
   computes shape-outside: xywh(10px 20px 30px 25px round 0px 1px 2% 3em)
   computes shape-outside: xywh(10px 20px 30px 25px round 20% / 0px 1px 2% 3em)
 css/css-shapes/shape-outside/values/shape-outside-gradient-computed.html
@@ -997,10 +881,7 @@ css/css-text-decor/parsing/text-emphasis-style-computed-vertical-lr.html
 css/css-text-decor/parsing/text-emphasis-style-computed.html
   computes text-emphasis-style: filled circle
 css/css-text-decor/text-shadow/parsing/text-shadow-computed.html
-  computes text-shadow: 10px 20px
-  computes text-shadow: calc(0.5em + 10px) calc(0.5em + 10px) calc(0.5em + 10px)
   computes text-shadow: calc(-0.5em + 10px) calc(-0.5em + 10px) calc(-0.5em + 10px)
-  computes text-shadow: 10px 20px, 30px 40px
 css/css-text/parsing/hyphenate-limit-chars-computed.html
   computes hyphenate-limit-chars: 5 2 calc(3.1)
 css/css-text/parsing/letter-spacing-computed.html
@@ -1046,19 +927,6 @@ css/css-transforms/parsing/perspective-origin-computed.html
   computes perspective-origin: top
   computes perspective-origin: right 20px bottom 30px
   computes perspective-origin: right calc(10px - 0.5em) top calc(10px - 0.5em)
-css/css-transforms/parsing/rotate-parsing-computed.html
-  computes rotate: 0.5 0 0 400grad
-  computes rotate: 1 0 0 400grad
-  computes rotate: 0 0.5 0 400grad
-  computes rotate: 0 1 0 400grad
-  computes rotate: -0.5 0 0 400grad
-  computes rotate: -1 0 0 400grad
-  computes rotate: 0 -0.5 0 400grad
-  computes rotate: 0 -1 0 400grad
-  computes rotate: 0 0 0.5 400grad
-  computes rotate: 0 0 1 400grad
-  computes rotate: 0 0 -0.5 400grad
-  computes rotate: 0 0 -1 400grad
 css/css-transforms/parsing/scale-parsing-computed.html
   computes scale: 2 calc(300% * sign(1em - 1px)
 css/css-transforms/parsing/transform-computed.html
@@ -1069,45 +937,18 @@ css/css-transforms/parsing/transform-computed.html
   computes -webkit-transform: perspective(10px)
   computes -webkit-transform: matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1)
 css/css-transforms/parsing/transform-origin-computed.html
-  computes transform-origin: 10%
-  computes transform-origin: 10% center
-  computes transform-origin: 20% 30px
-  computes transform-origin: 30px center
-  computes transform-origin: 40px top
-  computes transform-origin: bottom right
-  computes transform-origin: center
-  computes transform-origin: center 50px
-  computes transform-origin: center bottom
-  computes transform-origin: center center
-  computes transform-origin: center left
-  computes transform-origin: left
-  computes transform-origin: left 10px
-  computes transform-origin: left bottom
-  computes transform-origin: left center
-  computes transform-origin: right 40%
-  computes transform-origin: top
-  computes transform-origin: -1px bottom 5px
-  computes transform-origin: left center 6px
-  computes transform-origin: center top
-  computes transform-origin: right bottom 7px
   computes transform-origin: calc(-100% + 10px - 0.5em) calc(10px - 0.5em) calc(10px - 0.5em)
 css/css-transforms/parsing/translate-parsing-computed.html
   computes translate: 100px calc(10px - 10%)
   computes translate: 100px 200px 0px
   computes translate: 100px 0px 0px
   computes translate: 1px 2px 0
-css/css-transitions/parsing/transition-delay-computed.html
-  computes transition-delay: -500ms, calc(2 * 3s)
 css/css-transitions/parsing/transition-duration-computed.html
   computes transition-duration: 500ms
   computes transition-duration: calc(2 * 3s)
 css/css-transitions/parsing/transition-property-computed.html
   computes transition-property: ALL, INVALID, SYNTAX, SRC
 css/css-transitions/parsing/transition-timing-function-computed.html
-  computes transition-timing-function: step-start
-  computes transition-timing-function: step-end
-  computes transition-timing-function: steps(2, end)
-  computes transition-timing-function: steps(2, jump-end)
   computes transition-timing-function: steps(sibling-index(), jump-none)
   computes transition-timing-function: steps(calc(2 * sign(1em - 1000px)), jump-none)
   computes transition-timing-function: steps(calc(2 * sign(1em - 1000px)), start)
@@ -1133,13 +974,7 @@ css/css-values/calc-infinity-nan-computed.html
   computes width: calc(min(50%, NaN * 1px) + 10px)
   computes width: calc(infinity * 1px - infinity * 1%)
   computes width: calc(infinity * 1px - max(infinity * 1%, 0%))
-  computes animation-duration: calc(NaN * 1s)
 css/css-values/clamp-color-computed.html
-  computes color: rgb(from red clamp(r, 30, 300) g b)
-  computes color: rgb(from red clamp(30, 300, r) g b)
-  computes color: rgb(from red clamp(3, r, 300) g b)
-  computes color: rgb(from red clamp(3, r, r + 30) g b)
-  computes color: rgb(from red clamp(r - 30, r, 300) g b)
   computes color: rgb(from red clamp(3, r, none) g b)
   computes color: rgb(from red clamp(r, 30, none) g b)
   computes color: rgb(from red clamp(none, r, 300) g b)
@@ -1229,12 +1064,7 @@ css/motion/parsing/offset-distance-computed.html
   computes offset-distance: calc(10px - 0.5em)
   computes offset-distance: calc(10px + 0.5em)
 css/motion/parsing/offset-path-computed.html
-  computes offset-path: path("m 20 0 h -100")
-  computes offset-path: path("m 10 20 q 30 60 40 50 q 100 70 90 80")
-  computes offset-path: path("M 0 0 L 100 100 m 0 100 l 100 0 Z l 160 20 Z")
-  computes offset-path: path("m 10 20 l 20 30 Z l 50 60 Z m 70 80 l 90 60 Z t 70 120")
   computes offset-path: path("m 10 170 h 90 v 30 m 0 0 s 1 2 3 4 z c 9 8 7 6 5 4")
-  computes offset-path: path("m 10 20 a 10 20 30 1 0 40 50 a 110 120 30 1 1 140 50")
   computes offset-path: xywh(0 1% 2px 3em)
   computes offset-path: xywh(0px 1% 2px 3em round 0)
   computes offset-path: xywh(0px 1% 2px 3em round 0 1px)
@@ -1246,4 +1076,3 @@ css/motion/parsing/offset-path-computed.html
   computes offset-path: rect(0px 1% auto 3% round 0 1px)
   computes offset-path: rect(0px 1% auto 3% round 0px 1px 2em)
   computes offset-path: rect(0px 1% auto 3% round 0px 1px 2% 3px)
-  computes offset-path: path("m 20 0 h -100") view-box
