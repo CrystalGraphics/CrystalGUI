@@ -28,22 +28,34 @@ from chrome import Chrome  # noqa: E402
 from convert import DUMP, convert  # noqa: E402
 from record import browser, browser_version  # noqa: E402
 
-# Left out: what the loader cannot build (script, images and the like), and print and crash tests
-SKIP_NAME = re.compile(r"[-_.]ref\d*\.|/reference/|/references/|-notref|/support/|crashtests|\.sub\.|/resources/|helper|/print/|-print\.")
-SKIP_BODY = re.compile(r"<script|reftest-wait|testharness|<(iframe|video|audio|object|embed|canvas|input|button|select|textarea|img|svg|math)\b", re.I)
+# Not tests of their own
+NOT_A_TEST = re.compile(r"[-_.]ref\d*\.|/reference/|/references/|-notref|/support/|crashtests|/resources/|helper")
+# Why a test is left out, the first that applies; every other one counts, whatever it needs from the engine
+LEFT_OUT = (
+    ("for printing", lambda path, text: re.search(r"/print/|-print\.", path)),
+    ("needs a web page's own address", lambda path, text: ".sub." in path),
+    ("needs JavaScript", lambda path, text: re.search(r"<script|reftest-wait|testharness", text, re.I)),
+    ("forms, frames or video", lambda path, text: re.search(r"<(iframe|frameset|video|audio|object|embed|input|button|select|textarea)\b", text, re.I)),
+)
 MATCH = re.compile(r"<link[^>]*rel\s*=\s*[\"']?match[\"']?[^>]*>")
 
 
 def tests(root, sample, only):
-    """(index, path) of every usable test. An index is the test's place among all of them, so --only keeps it."""
-    found = collections.defaultdict(list)
+    """((index, path) of every test that counts, how many each reason left out). An index is the test's place among all
+    of them, so --only keeps it."""
+    found, left = collections.defaultdict(list), collections.Counter()
     for folder, _, files in os.walk(root / "css"):
         for name in files:
             path = os.path.relpath(os.path.join(folder, name), root).replace("\\", "/")
-            if os.path.splitext(name)[1].lower() not in (".html", ".htm", ".xht", ".xhtml") or SKIP_NAME.search(path):
+            if os.path.splitext(name)[1].lower() not in (".html", ".htm", ".xht", ".xhtml") or NOT_A_TEST.search(path):
                 continue
             text = (root / path).read_text(encoding="utf-8", errors="ignore")
-            if re.search(r"rel\s*=\s*[\"']?match", text) and not SKIP_BODY.search(text):
+            if not re.search(r"rel\s*=\s*[\"']?match", text):
+                continue
+            reason = next((why for why, applies in LEFT_OUT if applies(path, text)), None)
+            if reason:
+                left[reason] += 1
+            else:
                 found[path.split("/")[1]].append(path)
     rows = []
     for area in sorted(found):
@@ -52,7 +64,7 @@ def tests(root, sample, only):
             random.Random(area).shuffle(paths)
             paths = sorted(paths[:sample])
         rows += paths
-    return [(i, path) for i, path in enumerate(rows) if only in path]
+    return [(i, path) for i, path in enumerate(rows) if only in path], left
 
 
 def reference(root, path):
@@ -107,12 +119,12 @@ def main():
     options = options.parse_args()
     started = time.monotonic()
     root = wpt.here().resolve()
-    wanted = tests(root, options.sample, options.only)
+    wanted, left = tests(root, options.sample, options.only)
     out = options.out.resolve()
     for each in ("chrome", "tree"):
         (out / each).mkdir(parents=True, exist_ok=True)
     mount(root, out)
-    print(f"{len(wanted)} tests, listed in {time.monotonic() - started:.0f} s", flush=True)
+    print(f"{len(wanted)} tests, listed in {time.monotonic() - started:.0f} s; left out: {dict(left)}", flush=True)
 
     server = Server(("127.0.0.1", 0), functools.partial(Files, directory=str(root)))
     threading.Thread(target=server.serve_forever, daemon=True).start()
@@ -136,6 +148,7 @@ def main():
     finally:
         server.shutdown()
     missing = {test for test, _ in lost}
+    (out / "leftout.tsv").write_text("".join(f"{count}\t{why}\n" for why, count in left.most_common()), encoding="utf-8", newline="\n")
     (out / "tests.txt").write_text("".join(f"{i}\t{path}\n" for i, path in wanted), encoding="utf-8", newline="\n")
     (out / "manifest.txt").write_text("".join(f"{i}\tcss\t{(out / 'tree' / f't{i}.txt').as_posix()}\n" for i, path in wanted
                                               if (i, path) not in missing), encoding="utf-8", newline="\n")

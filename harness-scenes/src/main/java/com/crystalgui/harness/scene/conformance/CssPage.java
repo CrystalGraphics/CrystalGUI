@@ -28,13 +28,14 @@ final class CssPage implements Page {
 
     /** A browser's defaults, at no specificity so a test's rules beat them. */
     private static final String BROWSER = """
-            :where(.wpt) { box-sizing: content-box; flex-shrink: 1; flex-direction: row; white-space-collapse: collapse; }
+            :where(.wpt) { box-sizing: content-box; flex-shrink: 1; flex-direction: row; }
             :where(html, body, div, p, h1, h2, h3, h4, h5, h6, ul, ol, li, dl, dt, dd, pre, blockquote, figure, hr,
                    section, article, header, footer, nav, main, aside, address, center, form, fieldset, legend, menu,
                    br, caption, x, y, z) { display: block; }
             :where(span, a, b, i, em, strong, code, sup, sub, small, big, abbr, font, u, s, label, q, cite, var, kbd,
                    samp, mark, time, nobr, bdi, bdo, dfn, ins, del, tt) { display: inline; }
-            :where(html) { width: 800px; height: 600px; color: #000000; font-size: 16px; font-family: "Times New Roman"; }
+            :where(html) { width: 800px; height: 600px; color: #000000; font-size: 16px; font-family: "Times New Roman";
+                           white-space-collapse: collapse; }
             :where(body) { margin: 8px; }
             :where(p, dl, ul, ol, menu) { margin-top: 1em; margin-bottom: 1em; }
             :where(ul, ol, menu) { padding-left: 40px; }
@@ -56,6 +57,17 @@ final class CssPage implements Page {
             :where(pre, code, kbd, samp, tt) { font-family: monospace; }
             :where(pre) { white-space: pre; margin-top: 1em; margin-bottom: 1em; }
             :where(center) { text-align: center; }
+            :where(u, ins) { text-decoration-line: underline; }
+            :where(s, strike, del) { text-decoration-line: line-through; }
+            :where(sub) { vertical-align: sub; font-size: smaller; }
+            :where(sup) { vertical-align: super; font-size: smaller; }
+            :where(small) { font-size: smaller; }
+            :where(big) { font-size: larger; }
+            :where(rt) { font-size: 50%; }
+            :where(nobr) { white-space: nowrap; }
+            :where([dir="ltr"]) { direction: ltr; }
+            :where([dir="rtl"]) { direction: rtl; }
+            :where(bdo) { unicode-bidi: bidi-override; }
             :where(table) { display: table; border-spacing: 2px; }
             :where(thead) { display: table-header-group; }
             :where(tbody) { display: table-row-group; }
@@ -68,17 +80,17 @@ final class CssPage implements Page {
     private static final String STAGE = """
             .wpt-stage { width: 800px; height: 600px; background-color: #FFFFFF; overflow: hidden; display: block;
                          pointer-events: none; }
-            .wpt-bits { position: fixed; left: 660px; top: 596px; flex-direction: row; height: 4px; z-index: 2147483647; }
-            .wpt-bit { width: 10px; height: 4px; }
-            .wpt-on { background-color: #000000; }
-            .wpt-off { background-color: #FFFFFF; }
+            .wpt-bits { position: fixed !important; left: 660px !important; top: 596px !important; flex-direction: row !important; height: 4px !important; z-index: 2147483647 !important; display: flex !important; }
+            .wpt-bit { width: 9px !important; height: 4px !important; display: block !important; }
+            .wpt-on { background-color: #000000 !important; }
+            .wpt-off { background-color: #FFFFFF !important; }
             """;
 
     private static final StyleSheet STAGE_SHEET = StyleSheet.parse(STAGE, "the wpt css stage"),
             BROWSER_SHEET = StyleSheet.parse(BROWSER, "a browser's defaults");
 
     /** The index in cells, read back from the picture: a wrong picture shows another number. */
-    static final int BITS = 14;
+    static final int BITS = 15;
 
     /** An element named as an HTML tag, its attributes there for selectors. */
     private static final class Tag extends UIElement {

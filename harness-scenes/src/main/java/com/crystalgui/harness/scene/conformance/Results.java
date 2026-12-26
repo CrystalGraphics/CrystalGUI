@@ -88,7 +88,7 @@ final class Results implements AutoCloseable {
             }
             // The index the page draws in cells: a picture of another test shows another number
             int drawn = 0;
-            for (int k = 0; k < CssPage.BITS; k++) if ((pixels[598 * WIDTH + 665 + 10 * k] >> 16 & 255) < 128) drawn |= 1 << k;
+            for (int k = 0; k < CssPage.BITS; k++) if ((pixels[598 * WIDTH + 664 + 9 * k] >> 16 & 255) < 128) drawn |= 1 << k;
             if (drawn != index) {
                 line(index, "stale", 0, 0, frames);
                 write(index, pixels);
