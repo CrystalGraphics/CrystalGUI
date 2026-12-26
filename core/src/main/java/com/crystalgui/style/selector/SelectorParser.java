@@ -164,7 +164,12 @@ final class SelectorParser {
         }
         int after = found.end();
         // The whole of ::view-transition takes nothing
-        while (part && selector.startsWith(":only-child", after)) after += ":only-child".length();
+        while (part) {
+            if (selector.startsWith(":only-child", after)) after += ":only-child".length();
+            // Selectors 4's logical combination of it, which window-motion.css uses
+            else if (selector.startsWith(":not(:only-child)", after)) after += ":not(:only-child)".length();
+            else break;
+        }
         while (after < selector.length() && Character.isWhitespace(selector.charAt(after))) after++;
         if (after < selector.length() && selector.charAt(after) != ',') {
             throw wrong("only ':only-child' can follow '" + found.group().trim() + "'");
