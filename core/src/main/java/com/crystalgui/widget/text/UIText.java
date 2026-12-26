@@ -1035,10 +1035,10 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
     /** The mark beside text in {@code own}, made once for each font and paragraph. */
     private EmphasisMark emphasisMark(CgFontFamily family, @Nullable CgFont text) {
         if (emphasisMark != null) return emphasisMark;
-        // The primary font's mark, else the one of the font the text fell back to, which suits its script
-        int mark = emphasisMarked.codePointAt(0);
-        CgFontFamily drawn = text != null && !family.getPrimaryFont().canDisplayCodePoint(mark)
-                && text.canDisplayCodePoint(mark) ? CgFontFamily.of(text.atSize(emphasisSize)) : family.atSize(emphasisSize);
+        // The mark of the font the text starts in, which suits its script, as a browser's default font for a
+        // language does: a Japanese face's circle fills its em
+        CgFontFamily drawn = text != null && text.canDisplayCodePoint(emphasisMarked.codePointAt(0))
+                ? CgFontFamily.of(text.atSize(emphasisSize)) : family.atSize(emphasisSize);
         CgTextLayout layout = CgTextLayout.of(emphasisMarked, drawn).build();
         return emphasisMark = new EmphasisMark(layout, drawn, layout.metrics().getAscender(),
                 layout.metrics().getDescender());
