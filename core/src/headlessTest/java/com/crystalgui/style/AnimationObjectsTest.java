@@ -74,6 +74,18 @@ public class AnimationObjectsTest {
         assertEquals(25f, early.box().width(), 0.3f);
     }
 
+    /** The card inherits its {@code font-size}, so an {@code em} counts the size in effect. */
+    @Test
+    public void anEmInAKeyframeCountsAnInheritedFontSize() {
+        play("");
+        card.animate(List.of(Keyframe.at(0).set("width", "1em"), Keyframe.at(1).set("width", "3em")),
+                EffectTiming.of(1000));
+        float em = card.getStyle().getGeneralGroup().fontSize();
+        at(0.1);
+        at(0.6);
+        assertEquals(2f * em, card.box().width(), 0.5f);
+    }
+
     /** {@code animation: grow infinite}: no time is none however often it repeats, as the web counts it. */
     @Test
     public void anAnimationWithNoTimeIsOverAtOnceEvenForEver() {

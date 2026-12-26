@@ -2500,9 +2500,8 @@ public final class AnimationEngine {
             if (value instanceof CssWideValue<?> wide) {
                 found = keyword(element, property, wide.keyword());
             } else if (value instanceof FontRelative<?> relative && relative.isFontRelative()) {
-                Float size = element.getStyle().getComputed(StylePropertyRegistry.FONT_SIZE);
-                if (size == null) continue;
-                found = (T) relative.resolveAgainst(size);
+                // The size in effect, as the style pass resolves an `em` against: an element need not set its own
+                found = (T) relative.resolveAgainst(element.getStyle().getGeneralGroup().fontSize());
             } else {
                 found = (T) value.compute();
             }
