@@ -773,7 +773,16 @@ public class StylePropertyRegistry {
      * {@code @font-palette-values} rule. Inherited. @see com.crystalgui.style.sheet.FontPalettes
      */
     public static final StyleProperty<String> FONT_PALETTE =
-            create("font-palette", String.class, "normal", raw -> StyleValue.of(raw, paletteName(raw))).setInheritable(true);
+            create("font-palette", String.class, "normal", raw -> StyleValue.of(raw, paletteName(raw))).setInheritable(true)
+                    .setAllowTransition(true).setInterpolator(StylePropertyRegistry::blendPalettes);
+
+    /** As {@code palette-mix()}, held to its ends. In tenths of a percent, so an animation reads a bounded set. */
+    private static String blendPalettes(String from, String to, float t) {
+        int share = Math.round(t * 1000f);
+        if (share <= 0 || from.equals(to)) return from;
+        if (share >= 1000) return to;
+        return "palette-mix(in oklab, " + from + ", " + to + " " + plainNumber(share / 10f) + "%)";
+    }
 
     private static String paletteName(String raw) {
         String text = raw.trim();
