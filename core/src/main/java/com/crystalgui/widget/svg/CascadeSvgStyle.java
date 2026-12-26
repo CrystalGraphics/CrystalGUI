@@ -515,7 +515,7 @@ final class CascadeSvgStyle implements SvgStyle {
 
     @Override
     public int stopColor() {
-        return cs().get(SvgProperties.STOP_COLOR);
+        return cs().argb(SvgProperties.STOP_COLOR);
     }
 
     @Override
@@ -525,7 +525,7 @@ final class CascadeSvgStyle implements SvgStyle {
 
     @Override
     public int floodColor() {
-        return cs().get(SvgProperties.FLOOD_COLOR);
+        return cs().argb(SvgProperties.FLOOD_COLOR);
     }
 
     @Override
@@ -535,7 +535,7 @@ final class CascadeSvgStyle implements SvgStyle {
 
     @Override
     public int lightingColor() {
-        return cs().get(SvgProperties.LIGHTING_COLOR);
+        return cs().argb(SvgProperties.LIGHTING_COLOR);
     }
 
     @Override

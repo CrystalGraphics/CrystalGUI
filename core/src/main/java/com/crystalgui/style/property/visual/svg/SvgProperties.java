@@ -1,5 +1,7 @@
 package com.crystalgui.style.property.visual.svg;
 
+import com.crystalgui.style.property.visual.color.StyleColor;
+import com.crystalgui.style.property.visual.color.StyleColorProperty;
 import java.util.Locale;
 
 import com.crystalgui.style.property.StyleProperty;
@@ -112,11 +114,14 @@ public final class SvgProperties {
             });
     public static final StyleProperty<MaskType> MASK_TYPE =
             StylePropertyRegistry.create("mask-type", MaskType.class, MaskType.LUMINANCE);
-    public static final StyleProperty<Integer> STOP_COLOR = StylePropertyRegistry.createColor("stop-color", 0xFF000000);
+    public static final StyleProperty<StyleColor> STOP_COLOR = StylePropertyRegistry.create(
+            new StyleColorProperty("stop-color", StyleColor.of(0xFF000000)));
     public static final StyleProperty<Float> STOP_OPACITY = opacity("stop-opacity");
-    public static final StyleProperty<Integer> FLOOD_COLOR = StylePropertyRegistry.createColor("flood-color", 0xFF000000);
+    public static final StyleProperty<StyleColor> FLOOD_COLOR = StylePropertyRegistry.create(
+            new StyleColorProperty("flood-color", StyleColor.of(0xFF000000)));
     public static final StyleProperty<Float> FLOOD_OPACITY = opacity("flood-opacity");
-    public static final StyleProperty<Integer> LIGHTING_COLOR = StylePropertyRegistry.createColor("lighting-color", 0xFFFFFFFF);
+    public static final StyleProperty<StyleColor> LIGHTING_COLOR = StylePropertyRegistry.create(
+            new StyleColorProperty("lighting-color", StyleColor.of(0xFFFFFFFF)));
     /** {@code marker-start}, {@code -mid}, {@code -end}: {@code none} or a {@code url(#id)}; kept as written. */
     public static final StyleProperty<String> MARKER_START = marker("marker-start");
     public static final StyleProperty<String> MARKER_MID = marker("marker-mid");
