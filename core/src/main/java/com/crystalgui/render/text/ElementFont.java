@@ -79,7 +79,7 @@ public final class ElementFont {
     public CgFontFamily family(UIElement element) {
         refresh(element);
         if (family == null) {
-            family = FontFamilyCache.inLanguage(FontFamilyCache.resolve(stack(), px).withAxes(axes).withSettings(settings), lang);
+            family = FontFamilyCache.inLanguage(FontFamilyCache.resolve(stack(), px, width()).withAxes(axes).withSettings(settings), lang);
         }
         return family;
     }
@@ -89,7 +89,7 @@ public final class ElementFont {
         refresh(element);
         if (group == null) {
             Object slant = value(StylePropertyRegistry.FONT_SYNTHESIS_STYLE);
-            group = FontFamilyCache.resolveGroup(stack(), px).with(settings, axes,
+            group = FontFamilyCache.resolveGroup(stack(), px, width()).with(settings, axes,
                     value(StylePropertyRegistry.FONT_SYNTHESIS_WEIGHT) == FontSynthesis.AUTO,
                     slant == FontSynthesis.AUTO || slant == FontSynthesis.OBLIQUE_ONLY
                             && !((FontStyle) value(StylePropertyRegistry.FONT_STYLE)).italic());
@@ -165,6 +165,11 @@ public final class ElementFont {
         if (value(StylePropertyRegistry.FONT_OPTICAL_SIZING) == FontOpticalSizing.AUTO) wanted.put("opsz", size);
         wanted.putAll(computed.get(StylePropertyRegistry.FONT_VARIATION_SETTINGS).axes());
         axes = wanted;
+    }
+
+    /** {@code font-stretch} as a fraction, which chooses among a declared family's faces. */
+    private float width() {
+        return ((Number) value(StylePropertyRegistry.FONT_WIDTH)).floatValue() / 100f;
     }
 
     private Object value(StyleProperty<?> property) {

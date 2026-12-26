@@ -429,6 +429,11 @@ subscribed from — and none of its code.
 (`NavigationState::IsInPreview`); the explainer for `max-content-sizing` was the spec for `ShrinkToFit`. No line of
 them is here.
 
+## Chromium — font-stretch matching (BSD-2-Clause)
+
+`core/src/main/java/com/crystalgui/render/text/FontFamilyCache.java` chooses a declared family's faces by `font-stretch`
+as `StretchDistance` does in `platform/fonts/font_selection_algorithm.cc`. Copyright 2017 Apple Inc., licensed BSD-2-Clause.
+
 ## Fonts
 
 The code face is **JetBrains Mono**, © 2020 The JetBrains Mono Project Authors, under the
