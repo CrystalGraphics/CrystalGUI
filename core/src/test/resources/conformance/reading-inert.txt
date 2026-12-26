@@ -32,7 +32,6 @@ orphans
 overscroll-container-type
 print-color-adjust
 ruby-align
-ruby-overhang
 ruby-position
 scroll-axis-lock
 shape-image-threshold

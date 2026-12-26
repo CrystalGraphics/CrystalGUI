@@ -42,8 +42,8 @@ import java.util.function.UnaryOperator;
  * <ul>
  *   <li><b>No such thing here</b>: {@code orphans}, {@code widows}, {@code page},
  *       {@code box-decoration-break} (no pages; an inline box is always sliced);
- *       {@code writing-mode}, {@code text-orientation}, {@code text-combine-upright}, {@code ruby-overhang},
- *       {@code initial-letter}, {@code math-*} (no vertical, ruby or math layout);
+ *       {@code writing-mode}, {@code text-orientation}, {@code text-combine-upright},
+ *       {@code initial-letter}, {@code math-*} (no vertical or math layout);
  *       {@code shape-outside}, {@code shape-margin}, {@code shape-image-threshold}, {@code object-view-box},
  *       {@code link-parameters}, {@code window-drag},
  *       {@code frame-sizing}, {@code touch-action}.</li>
@@ -387,8 +387,6 @@ public final class WebCompat {
             v -> v.equals("none") || v.equals("all") || v.equals("digits") || v.matches("digits [2-4]"));
     public static final StyleProperty<String> UNICODE_BIDI = keyword("unicode-bidi", "normal", false,
             "normal", "embed", "bidi-override", "isolate", "plaintext", "isolate-override");
-    public static final StyleProperty<String> RUBY_OVERHANG = keyword("ruby-overhang", "auto", true,
-            "auto", "none", "spaces");
     /**
      * What {@code UIText} does with runs of spaces and line breaks. <b>Its initial is {@code preserve}, not CSS's
      * {@code collapse}</b>: text here has always kept its spaces and breaks as written, and a UI's strings, which
