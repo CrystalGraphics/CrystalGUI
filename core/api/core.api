@@ -18750,6 +18750,7 @@ com/crystalgui/ui/box/Box
   method public hitTest (FFLjava/util/function/Predicate;)Lcom/crystalgui/ui/box/Box;
   method public hitTestable ()Z
   method public host ()Lcom/crystalgui/ui/box/Box;
+  method public inLines (FF)Lorg/joml/Vector2f;
   method public inkX0 ()F
   method public inkX1 ()F
   method public inkY0 ()F

@@ -957,6 +957,16 @@ public final class Box {
     }
 
     /**
+     * A point of the box as its lines see it: x along a line from where one starts, y across the lines from the first.
+     * What {@link #drawTurned} drew, read back.
+     */
+    public Vector2f inLines(float x, float y) {
+        if (writing == null) return new Vector2f(x, y);
+        boolean leftwards = writing == WritingMode.VERTICAL_RL || writing == WritingMode.SIDEWAYS_RL;
+        return new Vector2f(writing == WritingMode.SIDEWAYS_LR ? height() - y : y, leftwards ? width() - x : x);
+    }
+
+    /**
      * Draws a vertical box's lines, which are laid out horizontal: turned a quarter, so {@code draw} works in line
      * space, x along a line and y across the lines, {@code height()} by {@code width()}.
      *
