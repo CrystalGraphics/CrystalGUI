@@ -366,6 +366,12 @@ kept as its elements, their styles and the boxes Chrome gave them, by `tools/bro
 `css` pages — Copyright © web-platform-tests contributors, licensed BSD-3-Clause. **Modified**: each page is kept as its CSS, its
 elements and the calls it makes to the tests' helpers, with what Chrome answered, by `tools/conformance/record.py`. None of it ships.
 
+## Unicode's test files (Unicode License v3)
+
+`core/src/test/resources/conformance/text-*-failing.txt` holds lines of the Unicode Character Database's break test files —
+Copyright © Unicode, Inc., licensed under the [Unicode License v3](https://www.unicode.org/license.txt). **Modified**: only the
+cases that fail here, without their comments. The files themselves are downloaded by `tools/conformance/unicode.py`. None of it ships.
+
 ## Chromium — `TableColumns` (BSD-3-Clause)
 
 `core/src/main/java/com/crystalgui/widget/text/TableColumns.java` is a port of Blink's table column
