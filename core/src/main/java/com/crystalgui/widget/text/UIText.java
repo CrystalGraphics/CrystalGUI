@@ -78,6 +78,7 @@ import com.crystalgraphics.api.text.CgTextOrientation;
 import com.crystalgui.style.property.layout.WritingMode;
 import com.crystalgui.ui.box.Box;
 import dev.vfyjxf.taffy.geometry.FloatRect;
+import org.joml.Vector2f;
 import com.crystalgui.render.InkOverflow;
 import com.crystalgui.style.property.visual.inline.InlineDisplay;
 import com.crystalgui.ui.box.Measurable;
@@ -1516,20 +1517,23 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
     public int offsetAt(float localX, float localY) {
         Box box = box();
         if (box == null || content().isEmpty()) return -1;
-        float wrapAt = wraps() ? balanced(box.contentBoxWidth()) : 0f;
+        float room = lineRoom(box);
+        float wrapAt = wraps() ? balanced(room) : 0f;
         CgTextLayout layout = ensureShaped().layout(wrapAt, 0f);
         List<List<CgShapedRun>> lines = layout.lines();
         if (lines.isEmpty()) return -1;
 
-        float contentX = box.border().left + box.padding().left + balancedShift(box.contentBoxWidth(), wrapAt);
-        float contentY = box.border().top + box.padding().top + lineShift(box, layout);
-        float y = localY - contentY;
+        Vector2f point = box.inLines(localX, localY);
+        FloatRect border = box.alongLines(box.border()), padding = box.alongLines(box.padding());
+        float contentX = border.left + padding.left + balancedShift(room, wrapAt);
+        float contentY = border.top + padding.top + lineShift(box, layout);
+        float y = point.y - contentY;
         if (y < 0f) return -1;
         float lineHeight = layout.totalHeight() / lines.size();
         int lineIndex = (int) (y / Math.max(1f, lineHeight));
         if (lineIndex < 0 || lineIndex >= lines.size()) return -1;
 
-        float x = localX - contentX - lineStart(layout, lineIndex, box.contentBoxWidth());
+        float x = point.x - contentX - lineStart(layout, lineIndex, room);
         if (x < 0f) return -1;
         float at = 0f;
         for (CgShapedRun run : lines.get(lineIndex)) {
@@ -1602,16 +1606,18 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
         var local = toLocal(surfaceX, surfaceY);
         Box box = box();
         if (box == null || content().isEmpty()) return 0;
-        float wrapAt = wraps() ? balanced(box.contentBoxWidth()) : 0f;
+        float room = lineRoom(box);
+        float wrapAt = wraps() ? balanced(room) : 0f;
         CgTextLayout layout = ensureShaped().layout(wrapAt, 0f);
         List<List<CgShapedRun>> lines = layout.lines();
         if (lines.isEmpty()) return 0;
-        float y = local.y() - box.border().top - box.padding().top - lineShift(box, layout);
+        Vector2f point = box.inLines(local.x(), local.y());
+        FloatRect border = box.alongLines(box.border()), padding = box.alongLines(box.padding());
+        float y = point.y - border.top - padding.top - lineShift(box, layout);
         if (y < 0f) return 0;
         int line = (int) (y / Math.max(1f, layout.totalHeight() / lines.size()));
         if (line >= lines.size()) return textLength();
-        float x = local.x() - box.border().left - box.padding().left - balancedShift(box.contentBoxWidth(), wrapAt)
-                - lineStart(layout, line, box.contentBoxWidth());
+        float x = point.x - border.left - padding.left - balancedShift(room, wrapAt) - lineStart(layout, line, room);
         int start = paragraphStart(lines, line), caret = start;
         float edge = 0f;
         for (CgShapedRun run : lines.get(line)) {
@@ -1747,9 +1753,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
         boolean vertical = box.writing() != null;
         float width = vertical ? box.height() : box.width(), height = vertical ? box.width() : box.height();
         FloatRect border = box.alongLines(box.border()), padding = box.alongLines(box.padding());
-        float contentWidth = vertical
-                ? Math.max(0f, width - border.left - border.right - padding.left - padding.right)
-                : box.contentBoxWidth();
+        float contentWidth = lineRoom(box);
         float contentX = border.left + padding.left + general.textOffsetX().resolve(width);
         float contentY = border.top + padding.top + general.textOffsetY().resolve(height);
 
@@ -1776,6 +1780,13 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
         float x = contentX, y = contentY, room = contentWidth;
         CgTextLayout turned = layout;
         box.drawTurned(ctx.canvas(), y, turned, () -> paintWords(ctx, box, family, turned, x, y, room, leftover));
+    }
+
+    /** How long a line of {@code box} may be. */
+    private static float lineRoom(Box box) {
+        if (box.writing() == null) return box.contentBoxWidth();
+        FloatRect border = box.alongLines(box.border()), padding = box.alongLines(box.padding());
+        return Math.max(0f, box.height() - border.left - border.right - padding.left - padding.right);
     }
 
     private void paintWords(CgUiPaintContext ctx, Box box, CgFontFamily family, CgTextLayout layout, float contentX,
