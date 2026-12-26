@@ -148,6 +148,9 @@ public final class StudioPlayer {
             Map.entry("down", CgKeyCodes.KEY_DOWN), Map.entry("left", CgKeyCodes.KEY_LEFT),
             Map.entry("right", CgKeyCodes.KEY_RIGHT), Map.entry("home", CgKeyCodes.KEY_HOME),
             Map.entry("end", CgKeyCodes.KEY_END));
+    /** The keys that are called what's printed on them. Their codes follow each other along a row of the keyboard. */
+    private static final String[] KEY_ROWS = {"1234567890", "qwertyuiop", "asdfghjkl", "zxcvbnm"};
+    private static final int[] ROW_STARTS = {CgKeyCodes.KEY_1, CgKeyCodes.KEY_Q, CgKeyCodes.KEY_A, CgKeyCodes.KEY_Z};
 
     /** A picture read back: rows top first, {@code 0xRRGGBB}. */
     private record Picture(int x, int y, int width, int height, int[] pixels) {
@@ -1053,6 +1056,10 @@ public final class StudioPlayer {
 
     private static int keyCalled(String name) {
         Integer key = KEYS.get(name);
+        for (int row = 0; key == null && name.length() == 1 && row < KEY_ROWS.length; row++) {
+            int at = KEY_ROWS[row].indexOf(name);
+            if (at >= 0) key = ROW_STARTS[row] + at;
+        }
         if (key == null) throw new StudioFault("no key is called " + name);
         return key;
     }
