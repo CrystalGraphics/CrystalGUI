@@ -1,5 +1,7 @@
 package com.crystalgui.headless;
 
+import org.joml.Matrix4f;
+import org.joml.Vector3f;
 import com.crystalgraphics.serialization.CgDynamicOps;
 import com.crystalgraphics.serialization.CgPlainOps;
 import com.crystalgui.template.mirror.UIElementMirror;
@@ -72,13 +74,13 @@ public class TransformStylePropertiesTest {
     /** CSS's fallback for mismatched kinds is a matrix decomposition; this engine snaps instead, and
      * that gap is documented. What must NOT happen is interpolating mismatched kinds pairwise. */
     @Test
-    public void mismatchedListsSnap() {
+    public void mismatchedListsBlendAsMatrices() {
         Transform scale = Transform.scale(2f);
         Transform rotate = Transform.rotate(1f);
         var interp = StylePropertyRegistry.TRANSFORM.getInterpolator();
 
-        assertEquals("different kinds", scale, interp.interpolate(scale, rotate, 0.4f));
-        assertEquals(rotate, interp.interpolate(scale, rotate, 0.6f));
+        Matrix4f between = interp.interpolate(scale, rotate, 0.4f).applyTo(new Matrix4f(), 0f, 0f, 100f, 100f, 0f, 0f);
+        assertEquals("the scale part of the way off", 1.6f, between.getScale(new Vector3f()).x, 1e-3f);
     }
 
     /** The shorter list is filled out with the longer one's functions at their identity, as CSS does. */
@@ -92,10 +94,11 @@ public class TransformStylePropertiesTest {
     /** A px-to-% translation has no single intermediate, so the whole transform snaps rather than
      * half of it interpolating and half not. */
     @Test
-    public void incommensurableTranslationsSnapTheWholeTransform() {
+    public void aPercentageAndZeroPixelsBlend() {
         Transform from = Transform.of(Transform.Op.translate(LengthPercent.px(0f), LengthPercent.ZERO));
         Transform to = Transform.of(Transform.Op.translate(LengthPercent.percent(1f), LengthPercent.ZERO));
-        assertEquals(from, StylePropertyRegistry.TRANSFORM.getInterpolator().interpolate(from, to, 0.4f));
+        Transform wanted = Transform.of(Transform.Op.translate(LengthPercent.percent(0.4f), LengthPercent.ZERO));
+        assertEquals(wanted, StylePropertyRegistry.TRANSFORM.getInterpolator().interpolate(from, to, 0.4f));
     }
 
     // ── Serialization ───────────────────────────────────────────────────────

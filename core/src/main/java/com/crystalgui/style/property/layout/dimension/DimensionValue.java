@@ -133,6 +133,7 @@ public class DimensionValue extends StyleValue<TaffyDimension> implements FontRe
         if (value == null || value.isAuto()) {
             return "auto";
         }
+        if (value.isContent()) return "content"; // flex-basis alone takes it, so parse() doesn't
 
         if (value.isLength()) {
             return value.getValue() + "px";

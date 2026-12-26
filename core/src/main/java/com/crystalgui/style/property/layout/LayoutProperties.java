@@ -32,6 +32,16 @@ public class LayoutProperties {
     // moves an `em`, and `resize` growing handles -- go through `UIElement.computedChanged`.
 
     public static final List<AlignItems> DEFAULT_ALIGN_ITEMS = Arrays.asList(
+            AlignItems.LAST_BASELINE,
+            AlignItems.SELF_START,
+            AlignItems.SELF_END,
+            AlignItems.SAFE_START,
+            AlignItems.SAFE_END,
+            AlignItems.SAFE_FLEX_START,
+            AlignItems.SAFE_FLEX_END,
+            AlignItems.SAFE_CENTER,
+            AlignItems.SAFE_SELF_START,
+            AlignItems.SAFE_SELF_END,
             AlignItems.AUTO,
             AlignItems.START,
             AlignItems.END,
@@ -67,19 +77,30 @@ public class LayoutProperties {
             .create("display", TaffyDisplay.class, TaffyDisplay.FLEX)
             .setAllowTransition(true).setDiscrete(true)
             .setInterpolator(DISPLAY_ALLOW_DISCRETE)
-            // A block is every formatting root here
+            // What makes a flow-root one is FLOW_DISPLAY's
             .parsing(parser -> raw -> parser.parse(raw.trim().matches("(?i)flow|flow-root") ? "block" : raw));
+    /** {@code display: flow-root}: a block that keeps its floats and margins to itself. Written by {@code display}. */
+    public static final StyleProperty<FlowDisplay> FLOW_DISPLAY = StylePropertyRegistry
+            .create("flow-display", FlowDisplay.class, FlowDisplay.NONE).setAuthoredThrough("display");
+    /** Block layout places it; text beside it in the same container goes round it. */
+    public static final StyleProperty<TaffyFloat> FLOAT = StylePropertyRegistry.create("float", TaffyFloat.class, TaffyFloat.NONE)
+            // Chromium reads these and floats nothing
+            .parsing(parser -> raw -> parser.parse(raw.trim().matches("(?i)top|bottom|start|end") ? "none" : raw));
+    /** Starts a block below the floats on these sides. */
+    public static final StyleProperty<TaffyClear> CLEAR = StylePropertyRegistry.create("clear", TaffyClear.class, TaffyClear.NONE);
     public static final StyleProperty<TaffyDirection> DIRECTION = StylePropertyRegistry.create("direction", TaffyDirection.class, TaffyDirection.INHERIT);
     public static final StyleProperty<TaffyDimension> FLEX_BASIS = create("flex-basis", TaffyDimension.auto())
             .refusing(CssRefusals.NEGATIVE)
-            // The content's size is what `auto` gives an item with no size of its own
-            .parsing(parser -> raw -> parser.parse(raw.trim().equalsIgnoreCase("content") ? "auto" : raw));
+            .parsing(parser -> raw -> raw.trim().equalsIgnoreCase("content") ? contentBasis(raw) : parser.parse(raw));
     public static final StyleProperty<Float> FLEX_GROW = StylePropertyRegistry.create("flex-grow", 0f)
             .refusing(CssRefusals.NEGATIVE).parsing(CssNumbers::plain);
     public static final StyleProperty<Float> FLEX_SHRINK = StylePropertyRegistry.create("flex-shrink", 0f)
             .refusing(CssRefusals.NEGATIVE).parsing(CssNumbers::plain);
     public static final StyleProperty<FlexDirection> FLEX_DIRECTION = StylePropertyRegistry.create("flex-direction", FlexDirection.class, FlexDirection.COLUMN);
     public static final StyleProperty<FlexWrap> FLEX_WRAP = nowrap(StylePropertyRegistry.create("flex-wrap", FlexWrap.class, FlexWrap.NO_WRAP));
+    /** The fewest lines a {@code flex-wrap: balance} container makes. */
+    public static final StyleProperty<Integer> FLEX_LINE_COUNT = StylePropertyRegistry.create("flex-line-count", 1)
+            .parsing(parser -> raw -> raw.trim().matches("\\+?0*[1-9]\\d{0,8}") ? parser.parse(raw.trim()) : StyleValue.of(raw, null));
     public static final StyleProperty<TaffyPosition> POSITION = StylePropertyRegistry.create("position", TaffyPosition.class, TaffyPosition.RELATIVE);
     // BORDER_BOX is a deliberate project default, NOT real CSS's actual initial value
     // (content-box) — see TaffyBridge.DEFAULT_TAFFY_STYLE's own explicit assignment, which this
@@ -153,15 +174,18 @@ public class LayoutProperties {
     public static final StyleProperty<TaffyDimension> MAX_HEIGHT = maximum(create("max-height", TaffyDimension.auto()));
 
     public static final StyleProperty<Float> ASPECT_RATIO = StylePropertyRegistry.create(new AutoFloatProperty("aspect-ratio", Float.NaN))
-            .parsing(CssNumbers::ratio).setWriter(value -> Float.isNaN(value) ? "auto" : String.valueOf(value));
+            .parsing(CssNumbers::ratio).setWriter(value -> Float.isNaN(value) ? "auto" : String.valueOf(value))
+            .setInterpolator(CssNumbers::blendRatio);
     public static final StyleProperty<AlignItems> ALIGN_ITEMS = positions(normal(StylePropertyRegistry.create("align-items", AlignItems.class, AlignItems.STRETCH, DEFAULT_ALIGN_ITEMS)));
     public static final StyleProperty<AlignItems> ALIGN_SELF = positions(StylePropertyRegistry.create("align-self", AlignItems.class, AlignItems.AUTO, DEFAULT_ALIGN_ITEMS)
             // `normal` stretches, whatever `align-items` says: `auto` would take the parent's
-            .parsing(parser -> raw -> parser.parse(raw.trim().equalsIgnoreCase("normal") ? "stretch" : raw)));
+            .parsing(parser -> raw -> parser.parse(raw.trim().equalsIgnoreCase("normal") ? "stretch" : raw))
+            .setWriter(LayoutProperties::css));
     public static final StyleProperty<AlignContent> ALIGN_CONTENT = positions(normal(StylePropertyRegistry.create("align-content", AlignContent.class, AlignContent.AUTO)));
     public static final StyleProperty<AlignItems> JUSTIFY_ITEMS = positions(normal(StylePropertyRegistry.create("justify-items", AlignItems.class, AlignItems.AUTO, DEFAULT_ALIGN_ITEMS)));
     public static final StyleProperty<AlignItems> JUSTIFY_SELF = positions(StylePropertyRegistry.create("justify-self", AlignItems.class, AlignItems.AUTO, DEFAULT_ALIGN_ITEMS)
-            .parsing(parser -> raw -> parser.parse(raw.trim().equalsIgnoreCase("normal") ? "auto" : raw)));
+            .parsing(parser -> raw -> parser.parse(raw.trim().equalsIgnoreCase("normal") ? "auto" : raw))
+            .setWriter(LayoutProperties::css));
     public static final StyleProperty<AlignContent> JUSTIFY_CONTENT = positions(normal(StylePropertyRegistry.create("justify-content", AlignContent.class, AlignContent.AUTO)));
 
     public static final StyleProperty<GridTemplate> GRID_TEMPLATE_ROWS =
@@ -220,6 +244,7 @@ public class LayoutProperties {
         createSetter(LayoutProperties.FLEX_SHRINK, TaffyBridge::setFlexShrink);
         createSetter(LayoutProperties.FLEX_DIRECTION, TaffyBridge::setFlexDirection);
         createSetter(LayoutProperties.FLEX_WRAP, TaffyBridge::setFlexWrap);
+        createSetter(LayoutProperties.FLEX_LINE_COUNT, TaffyBridge::setFlexLineCount);
         createSetter(LayoutProperties.POSITION, TaffyBridge::setPosition);
         // Whether an element is out of flow decides whether it may have LEADING resize handles, and
         createSetter(LayoutProperties.BOX_SIZING, TaffyBridge::setBoxSizing);
@@ -280,16 +305,15 @@ public class LayoutProperties {
             case "auto" -> StyleValue.of(raw, null);
             default -> parser.parse(raw);
         });
-        property.setWriter(value -> value.name().equals("AUTO") ? "normal"
-                : value.name().toLowerCase(Locale.ROOT).replace('_', '-'));
+        property.setWriter(value -> value.name().equals("AUTO") ? "normal" : css(value));
         return property;
     }
 
     /**
-     * CSS's other words for a position, as the ones the layout has: there is one writing mode, so
-     * {@code self-start}, {@code left} and {@code flow-start} are the start. {@code safe} and {@code unsafe} are read
-     * and not acted on. Items line up by {@code baseline}; content, which has none to line up, takes CSS's fallback, and
-     * {@code last baseline} is the end.
+     * CSS's other words for a position, as the ones the layout has: there is one writing mode, so {@code left} and
+     * {@code flow-start} are the start. {@code safe} goes with the position it's written before, and {@code unsafe} is
+     * what a position does anyway. Items line up by {@code baseline}; content, which has none to line up, takes CSS's
+     * fallback, so its {@code last baseline} is the end.
      */
     private static <T> StyleProperty<T> positions(StyleProperty<T> property) {
         boolean items = property.initialValue instanceof AlignItems;
@@ -302,6 +326,7 @@ public class LayoutProperties {
                 else text = text.replaceFirst("^legacy (?=(left|right|center)$)|(?<=^(left|right|center)) legacy$", "");
             }
             boolean guarded = text.startsWith("safe ") || text.startsWith("unsafe ");
+            boolean safe = text.startsWith("safe ");
             if (guarded) text = text.substring(text.indexOf(' ') + 1);
             // As CSS: `safe` goes with a position; left and right run across; a box's own side is an item's word,
             // and content distributed along the line has no baseline to take
@@ -309,18 +334,37 @@ public class LayoutProperties {
                     || text.endsWith("baseline") || text.startsWith("space-"))
                     || !across && (text.equals("left") || text.equals("right"))
                     || !items && text.startsWith("self-")
-                    || !items && across && text.endsWith("baseline");
+                    || !items && across && text.endsWith("baseline")
+                    // the values' own names aren't CSS's
+                    || text.startsWith("safe-") || text.equals("last-baseline");
             if (refused) return StyleValue.of(raw, null);
-            return parser.parse(switch (text) {
-                case "self-start", "left" -> "start";
-                case "self-end", "right", "last baseline" -> "end";
+            String position = switch (text) {
+                case "left" -> "start";
+                case "right" -> "end";
+                case "last baseline" -> items ? "last-baseline" : "end";
                 case "baseline", "first baseline" -> items ? "baseline" : "start";
                 case "flow-start" -> "flex-start";
                 case "flow-end" -> "flex-end";
                 default -> text;
-            });
+            };
+            return parser.parse(safe ? "safe-" + position : position);
         });
         return property;
+    }
+
+    private static StyleValue<TaffyDimension> contentBasis(String raw) {
+        return new StyleValue<TaffyDimension>(raw) {
+            @Override
+            protected TaffyDimension doCompute(String text) {
+                return TaffyDimension.content();
+            }
+        };
+    }
+
+    /** An alignment as CSS writes it: {@code SAFE_FLEX_END} is {@code safe flex-end}. */
+    private static String css(Object value) {
+        return ((Enum<?>) value).name().toLowerCase(Locale.ROOT).replaceFirst("^safe_", "safe ")
+                .replace("last_", "last ").replace('_', '-');
     }
 
     private static StyleProperty<GridTemplate> tracks(StyleProperty<GridTemplate> property) {
@@ -344,14 +388,24 @@ public class LayoutProperties {
         return property;
     }
 
-    /** CSS spells it {@code nowrap}, and has no {@code no-wrap}. */
+    /**
+     * CSS spells it {@code nowrap}, and has no {@code no-wrap}. {@code balance} goes alone or beside {@code wrap} or
+     * {@code wrap-reverse}, in either order.
+     */
     private static StyleProperty<FlexWrap> nowrap(StyleProperty<FlexWrap> property) {
-        property.parsing(parser -> raw -> switch (raw.trim().toLowerCase(Locale.ROOT)) {
+        property.parsing(parser -> raw -> switch (raw.trim().toLowerCase(Locale.ROOT).replaceAll("\\s+", " ")) {
             case "nowrap" -> StyleValue.of(raw, FlexWrap.NO_WRAP);
-            case "no-wrap" -> StyleValue.of(raw, null);
+            case "wrap balance", "balance wrap" -> StyleValue.of(raw, FlexWrap.BALANCE);
+            case "wrap-reverse balance", "balance wrap-reverse" -> StyleValue.of(raw, FlexWrap.WRAP_REVERSE_BALANCE);
+            // the values' own names aren't CSS's
+            case "no-wrap", "wrap-reverse-balance" -> StyleValue.of(raw, null);
             default -> parser.parse(raw);
         });
-        property.setWriter(value -> value == FlexWrap.NO_WRAP ? "nowrap" : value.name().toLowerCase(Locale.ROOT).replace('_', '-'));
+        property.setWriter(value -> switch (value) {
+            case NO_WRAP -> "nowrap";
+            case WRAP_REVERSE_BALANCE -> "wrap-reverse balance";
+            default -> value.name().toLowerCase(Locale.ROOT).replace('_', '-');
+        });
         return property;
     }
 

@@ -28,6 +28,8 @@ public class TransformProperty extends StyleProperty<Transform> {
         setInterpolator(TransformProperty::interpolate);
     }
 
+    private static final List<Float> IDENTITY_CELLS = List.of(1f, 0f, 0f, 0f, 0f, 1f, 0f, 0f, 0f, 0f, 1f, 0f, 0f, 0f, 0f, 1f);
+
     static Transform interpolate(Transform from, Transform to, float t) {
         // The ends as written: padding `none` would otherwise start a blend as `scale(1)`, which is not identity
         if (t == 0f) return from;
@@ -41,18 +43,35 @@ public class TransformProperty extends StyleProperty<Transform> {
         for (int i = 0; i < a.size(); i++) {
             Transform.Op fromOp = a.get(i);
             Transform.Op toOp = b.get(i);
-            if (fromOp.kind() != toOp.kind()) return snap(from, to, t);
-
+            float[] turn = turnAxis(fromOp), other = turnAxis(toOp);
+            if (turn != null && other != null && fromOp.kind() != Transform.Kind.ROTATE) {
+                // Two turns about one axis, or from no turn at all, blend their angles
+                boolean shared = fromOp.fx() == 0f || toOp.fx() == 0f || sameAxis(turn, other);
+                if (shared && (fromOp.kind() != toOp.kind() || fromOp.kind() == Transform.Kind.ROTATE_AXIS)) {
+                    Transform.Op axis = fromOp.fx() == 0f ? toOp : fromOp;
+                    out.add(new Transform.Op(axis.kind(), axis.lx(), axis.ly(),
+                            lerp(fromOp.fx(), toOp.fx(), t), axis.fy()));
+                    continue;
+                }
+            }
+            boolean sixteen = fromOp.kind() == Transform.Kind.MATRIX_3D && !fromOp.equals(toOp);
+            boolean axes = turn != null && other != null && !sameAxis(turn, other);
+            if (sixteen || axes || fromOp.kind() != toOp.kind()) {
+                // One function against one of its own family blends alone; otherwise all that is left does
+                boolean alone = sixteen || turn != null && other != null;
+                List<Transform.Op> mixed = MatrixBlend.between(
+                        a.subList(i, alone ? i + 1 : a.size()), b.subList(i, alone ? i + 1 : b.size()), t);
+                if (mixed == null) return snap(from, to, t);
+                out.addAll(mixed);
+                if (alone) continue;
+                break;
+            }
             LengthPercent lx = LengthPercent.lerp(fromOp.lx(), toOp.lx(), t);
             LengthPercent ly = LengthPercent.lerp(fromOp.ly(), toOp.ly(), t);
-            // About another axis, or sixteen numbers: nothing between them
-            if (fromOp.kind() == Transform.Kind.MATRIX_3D && !fromOp.equals(toOp)) return snap(from, to, t);
-            if (fromOp.kind() == Transform.Kind.ROTATE_AXIS && !(fromOp.lx().equals(toOp.lx())
-                    && fromOp.ly().equals(toOp.ly()) && fromOp.fy() == toOp.fy())) return snap(from, to, t);
             // A perspective blends as its nearness, so `none` is infinitely far
             if (fromOp.kind() == Transform.Kind.PERSPECTIVE) {
                 float near = lerp(nearness(fromOp.fx()), nearness(toOp.fx()), t);
-                out.add(Transform.Op.perspective(near == 0f ? 0f : 1f / near));
+                out.add(Transform.Op.perspective(near <= 0f ? 0f : 1f / near));
                 continue;
             }
             out.add(new Transform.Op(fromOp.kind(), lx, ly,
@@ -60,6 +79,21 @@ public class TransformProperty extends StyleProperty<Transform> {
                     lerp(fromOp.fy(), toOp.fy(), t), fromOp.cells()));
         }
         return Transform.of(out);
+    }
+
+    /** The axis a rotation turns about, or null for any other function. */
+    private static float[] turnAxis(Transform.Op op) {
+        return switch (op.kind()) {
+            case ROTATE -> new float[] {0f, 0f, 1f};
+            case ROTATE_X -> new float[] {1f, 0f, 0f};
+            case ROTATE_Y -> new float[] {0f, 1f, 0f};
+            case ROTATE_AXIS -> new float[] {op.lx().value, op.ly().value, op.fy()};
+            default -> null;
+        };
+    }
+
+    private static boolean sameAxis(float[] a, float[] b) {
+        return Math.abs(a[0] - b[0]) < 1e-5f && Math.abs(a[1] - b[1]) < 1e-5f && Math.abs(a[2] - b[2]) < 1e-5f;
     }
 
     private static float nearness(float distance) {
@@ -82,7 +116,7 @@ public class TransformProperty extends StyleProperty<Transform> {
             case SCALE -> new Transform.Op(op.kind(), zero(op.lx()), zero(op.ly()), 1f, 1f);
             case SCALE_Z -> Transform.Op.scaleZ(1f);
             case ROTATE_AXIS -> new Transform.Op(op.kind(), op.lx(), op.ly(), 0f, op.fy());
-            case MATRIX_3D -> op;
+            case MATRIX_3D -> Transform.Op.matrix3d(IDENTITY_CELLS);
             default -> new Transform.Op(op.kind(), zero(op.lx()), zero(op.ly()), 0f, 0f);
         };
     }

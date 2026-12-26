@@ -138,4 +138,18 @@ public record BorderImageSides(Side top, Side right, Side bottom, Side left) {
             return BorderImageSides.parse(raw, true);
         }
     }
+
+    /** Partway between two, side by side. Every side must keep its kind, or the whole value changes halfway. */
+    public static BorderImageSides interpolate(BorderImageSides from, BorderImageSides to, float t) {
+        if (from.top().kind() != to.top().kind() || from.right().kind() != to.right().kind()
+                || from.bottom().kind() != to.bottom().kind() || from.left().kind() != to.left().kind()) {
+            return t < 0.5f ? from : to;
+        }
+        return new BorderImageSides(between(from.top(), to.top(), t), between(from.right(), to.right(), t),
+                between(from.bottom(), to.bottom(), t), between(from.left(), to.left(), t));
+    }
+
+    private static Side between(Side from, Side to, float t) {
+        return new Side(from.kind(), Math.max(0f, from.value() + (to.value() - from.value()) * t));
+    }
 }

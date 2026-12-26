@@ -49,4 +49,13 @@ public record FontSizeAdjust(String css, String metric, float value) {
         return new FontSizeAdjust(prefix + (value == Math.rint(value) ? String.valueOf((int) value) : String.valueOf(value)),
                 metric, value);
     }
+
+    /** Partway between two adjustments of one metric; any other pair changes halfway. */
+    public static FontSizeAdjust interpolate(FontSizeAdjust from, FontSizeAdjust to, float t) {
+        if (!from.metric().equals(to.metric()) || Float.isNaN(from.value()) || Float.isNaN(to.value())) {
+            return t < 0.5f ? from : to;
+        }
+        float value = Math.max(0f, from.value() + (to.value() - from.value()) * t);
+        return FontSizeAdjust.parse(from.metric() + " " + String.format(Locale.ROOT, "%.6f", value));
+    }
 }

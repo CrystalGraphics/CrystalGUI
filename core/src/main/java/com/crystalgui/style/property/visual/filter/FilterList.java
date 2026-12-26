@@ -117,14 +117,18 @@ public final class FilterList {
                 // A cross-fade has nothing past either end for an easing to overshoot into
                 if (t <= 0f) return from;
                 if (t >= 1f) return to;
-                out[i] = FilterFunction.material(CgUiImage.interpolate(
-                        i < from.size() ? from.get(i).material() : CgUiImage.NONE,
-                        i < to.size() ? to.get(i).material() : CgUiImage.NONE, t));
+                // A material fades in from nothing, where a CSS image swaps with `none`
+                CgUiImage one = i < from.size() ? from.get(i).material() : CgUiImage.NONE;
+                CgUiImage other = i < to.size() ? to.get(i).material() : CgUiImage.NONE;
+                out[i] = FilterFunction.material(one == CgUiImage.NONE || other == CgUiImage.NONE
+                        ? new CgUiImage.CrossFade(one, other, t) : CgUiImage.interpolate(one, other, t));
                 continue;
             }
             FilterFunction a = i < from.size() ? from.get(i) : FilterFunction.neutralLike(to.get(i));
             FilterFunction b = i < to.size() ? to.get(i) : FilterFunction.neutralLike(a);
-            if (a.kind() != b.kind()) return t < 0.5f ? from : to;
+            // A `url()` filter has no identity to blend from, so a list without its pair changes halfway
+            boolean unpaired = a.kind() == FilterFunction.Kind.REFERENCE && (i >= from.size() || i >= to.size());
+            if (a.kind() != b.kind() || unpaired) return t < 0.5f ? from : to;
             out[i] = FilterFunction.lerp(a, b, t);
         }
         return new FilterList(out);

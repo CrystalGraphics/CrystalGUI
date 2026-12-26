@@ -239,7 +239,7 @@ An edit to CrystalGUI reaches your build when it is published again.
 
 ```bash
 ./gradlew checkSingle            # build/libs/<mod>-<version>.jar, checked; no Minecraft toolchain needed
-./gradlew checkAllTargets        # every node compiled -- before every commit
+./gradlew checkAllTargets        # every node compiled -- after changing a Minecraft host
 ./gradlew :runtime:mc:modern:fabric:1.20.1:runClient   # a dev client; that node builds real
 ./gradlew singleJar -PcgStubs=false                    # every node through its real toolchain
 ```

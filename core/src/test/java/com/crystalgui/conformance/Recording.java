@@ -4,6 +4,8 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Locale;
 import java.util.function.BiConsumer;
 
@@ -62,8 +64,15 @@ final class Recording {
         this.pages = pages;
     }
 
+    /** One recording: the one just made on this computer, in {@code -Dcrystalgui.conformance.recorded}, or else ours. */
+    static InputStream stream(String file) throws IOException {
+        String recorded = System.getProperty("crystalgui.conformance.recorded");
+        if (recorded != null && Files.isRegularFile(Path.of(recorded, file))) return Files.newInputStream(Path.of(recorded, file));
+        return Recording.class.getResourceAsStream("/conformance/" + file);
+    }
+
     static Recording open(String suite) throws IOException {
-        try (InputStream in = Recording.class.getResourceAsStream("/conformance/" + suite + ".json")) {
+        try (InputStream in = stream(suite + ".json")) {
             if (in == null) throw new IOException("no recording of " + suite + ": python tools/conformance/record.py " + suite);
             return new Recording(JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject()
                     .getAsJsonObject("pages"));

@@ -9,6 +9,7 @@ import com.crystalgui.ui.data.UiDataKeys;
 import com.crystalgui.core.data.DataKey;
 import com.crystalgui.core.data.DataProvider;
 import com.crystalgui.ui.service.SelectableText;
+import com.crystalgraphics.text.layout.CgWebLineBreaks;
 import com.crystalgraphics.api.text.CgCjkRules;
 import com.crystalgraphics.api.text.CgDecorationRules;
 import com.crystalgui.style.property.visual.text.CjkValues;
@@ -87,7 +88,6 @@ import dev.vfyjxf.taffy.style.BoxSizing;
 import dev.vfyjxf.taffy.style.LengthPercentageAuto;
 import dev.vfyjxf.taffy.style.TaffyDimension;
 import dev.vfyjxf.taffy.style.TaffyPosition;
-import java.text.BreakIterator;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -440,6 +440,11 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
     }
 
     @Override
+    public float inlineLineHeight() {
+        return lineHeightPx();
+    }
+
+    @Override
     public CgTextLayout.Request inlineRequest(CgStyledText paragraph) {
         return styled(CgTextLayout.of(paragraph, resolveGroup()));
     }
@@ -450,6 +455,14 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
         CgFontMetrics metrics = ensureShaped().layout(wraps() ? width : 0f, 0f).metrics();
         // the half-leading paintContent hangs the text by
         return halfLeading(metrics) + metrics.getAscender() - trimStart(metrics);
+    }
+
+    @Override
+    public float lastBaseline(float width) {
+        float first = baseline(width);
+        if (Float.isNaN(first)) return first;
+        CgTextLayout laid = ensureShaped().layout(wraps() ? width : 0f, 0f);
+        return first + Math.max(0, laid.lines().size() - 1) * lineBox(laid.metrics());
     }
 
     private float halfLeading(CgFontMetrics metrics) {
@@ -1057,10 +1070,10 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
         if (!Float.isNaN(minContent)) return minContent;
         String content = content();
         CgFontFamily family = resolveFamily();
-        BreakIterator breaks = BreakIterator.getLineInstance();
-        breaks.setText(content);
+        int[] breaks = CgWebLineBreaks.opportunities(content);
         float widest = 0f;
-        for (int from = breaks.first(), to = breaks.next(); to != BreakIterator.DONE; from = to, to = breaks.next()) {
+        for (int i = 0, from = 0; i <= breaks.length; from = i < breaks.length ? breaks[i] : from, i++) {
+            int to = i < breaks.length ? breaks[i] : content.length();
             String run = content.substring(from, to).stripTrailing();
             if (!run.isEmpty()) widest = Math.max(widest, shape(run, family, Map.of()).layout(0f, 0f).totalWidth());
         }

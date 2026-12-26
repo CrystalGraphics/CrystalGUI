@@ -88,4 +88,16 @@ public record CssLength(float value, Unit unit) {
             case EM -> "em";
         };
     }
+
+    /**
+     * Partway between two lengths of one unit, never below zero.
+     *
+     * <pre>{@code CssLength.interpolate(CssLength.parse("10px"), CssLength.parse("30px"), 0.5f); // 20px}</pre>
+     *
+     * <p>Lengths in different units, or a negative one standing for a keyword, change halfway.
+     */
+    public static CssLength interpolate(CssLength from, CssLength to, float t) {
+        if (from.value() < 0f || to.value() < 0f || from.unit() != to.unit()) return t < 0.5f ? from : to;
+        return new CssLength(Math.max(0f, from.value() + (to.value() - from.value()) * t), from.unit());
+    }
 }

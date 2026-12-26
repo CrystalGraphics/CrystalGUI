@@ -40,8 +40,8 @@ public final class PerspectiveValue extends StyleValue<Float> implements FontRel
 
     /** Blended as nearness, so {@code none} is infinitely far. */
     public static float lerp(float from, float to, float t) {
-        float a = from == 0f ? 0f : 1f / from, b = to == 0f ? 0f : 1f / to;
-        float near = a + (b - a) * t;
-        return near == 0f ? 0f : 1f / near;
+        // Nothing lies between `none` and a length
+        if (from == 0f || to == 0f) return t < 0.5f ? from : to;
+        return Math.max(1f, from + (to - from) * t);
     }
 }
