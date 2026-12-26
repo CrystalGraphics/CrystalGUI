@@ -62,7 +62,6 @@ import com.crystalgui.render.text.CssTextStyle;
 import com.crystalgui.render.text.ElementFont;
 import com.crystalgui.style.property.visual.table.TableDisplay;
 import com.crystalgui.style.property.visual.text.VerticalAlign;
-import com.crystalgui.style.property.visual.text.TextBoxTrim;
 import com.crystalgui.render.text.FontFamilyCache;
 import com.crystalgui.style.ComputedStyle;
 import com.crystalgui.style.GeneralGroup;
@@ -462,20 +461,27 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
 
     /** What {@code text-box-trim} cuts from above the first line: down to the edge {@code text-box-edge} names. */
     private float trimStart(CgFontMetrics metrics) {
-        TextBoxTrim trim = computedStyle().get(StylePropertyRegistry.TEXT_BOX_TRIM);
-        if (trim != TextBoxTrim.TRIM_START && trim != TextBoxTrim.TRIM_BOTH) return 0f;
-        String over = computedStyle().get(StylePropertyRegistry.TEXT_BOX_EDGE).over();
-        float edge = over.equals("cap") ? metrics.getCapHeight() : over.equals("ex") ? metrics.getXHeight()
-                : metrics.getAscender();
-        return halfLeading(metrics) + metrics.getAscender() - edge;
+        if (!trimmed(true)) return 0f;
+        return computedStyle().get(StylePropertyRegistry.TEXT_BOX_EDGE)
+                .above(halfLeading(metrics), metrics.getAscender(), metrics.getCapHeight(), metrics.getXHeight());
     }
 
     /** What it cuts from below the last. */
     private float trimEnd(CgFontMetrics metrics) {
-        TextBoxTrim trim = computedStyle().get(StylePropertyRegistry.TEXT_BOX_TRIM);
-        if (trim != TextBoxTrim.TRIM_END && trim != TextBoxTrim.TRIM_BOTH) return 0f;
-        boolean baseline = computedStyle().get(StylePropertyRegistry.TEXT_BOX_EDGE).under().equals("alphabetic");
-        return lineBox(metrics) - halfLeading(metrics) - metrics.getAscender() - (baseline ? 0f : metrics.getDescender());
+        if (!trimmed(false)) return 0f;
+        return computedStyle().get(StylePropertyRegistry.TEXT_BOX_EDGE)
+                .below(lineBox(metrics), halfLeading(metrics), metrics.getAscender(), metrics.getDescender());
+    }
+
+    /** By its own {@code text-box-trim}, or a block's that it starts or ends. */
+    private boolean trimmed(boolean start) {
+        Box box = box();
+        return box != null && box.trimsText(start);
+    }
+
+    @Override
+    protected void blockTrimChanged() {
+        invalidateShaping();
     }
 
     /**
@@ -1029,10 +1035,10 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
     /** The mark beside text in {@code own}, made once for each font and paragraph. */
     private EmphasisMark emphasisMark(CgFontFamily family, @Nullable CgFont text) {
         if (emphasisMark != null) return emphasisMark;
-        // The primary font's mark, else the one of the font the text fell back to, which suits its script
-        int mark = emphasisMarked.codePointAt(0);
-        CgFontFamily drawn = text != null && !family.getPrimaryFont().canDisplayCodePoint(mark)
-                && text.canDisplayCodePoint(mark) ? CgFontFamily.of(text.atSize(emphasisSize)) : family.atSize(emphasisSize);
+        // The mark of the font the text starts in, which suits its script, as a browser's default font for a
+        // language does: a Japanese face's circle fills its em
+        CgFontFamily drawn = text != null && text.canDisplayCodePoint(emphasisMarked.codePointAt(0))
+                ? CgFontFamily.of(text.atSize(emphasisSize)) : family.atSize(emphasisSize);
         CgTextLayout layout = CgTextLayout.of(emphasisMarked, drawn).build();
         return emphasisMark = new EmphasisMark(layout, drawn, layout.metrics().getAscender(),
                 layout.metrics().getDescender());
