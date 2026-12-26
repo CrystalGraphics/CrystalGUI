@@ -232,6 +232,12 @@ The main thing missing is scripts: any inside an SVG file don't run.
 
 ## Looks beyond the web: real glass, Photoshop effects and your own shaders
 
+<!-- DRAFT PICTURE, photo editor: start -->
+
+<img src="docs/images/readme/photo-editor.avif" width="880" alt="A photo editor, with a strip of glass over a photo of a car parked by a wall. Night falls on it. A pink neon sign flickers on, and its light lands on the wall and the car. The headlights come on. Dragging one slider turns the sign and all of its light from pink to teal, and another blend mode makes the wall a deep blue">
+
+<!-- DRAFT PICTURE, photo editor: end -->
+
 Everything here goes further than the web's CSS, and it's still only CSS: put it in a `:hover` rule, and it animates.
 
 **Glass that behaves like glass.** It bends what's behind it at the edges, splits the light into coloured fringes, catches a
