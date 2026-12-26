@@ -782,7 +782,8 @@ public class StylePropertyRegistry {
     public static final StyleProperty<FontVariations> FONT_VARIATION_SETTINGS =
             create("font-variation-settings", FontVariations.class, FontVariations.NORMAL,
                     raw -> StyleValue.of(raw, FontVariations.parse(raw))).setInheritable(true)
-                    .setWriter(FontVariations::toString);
+                    .setWriter(FontVariations::toString)
+                    .setAllowTransition(true).setInterpolator(FontVariations::interpolate);
     /** CSS {@code font-width}, a percentage of the normal width. Inherited. */
     public static final StyleProperty<Float> FONT_WIDTH =
             create("font-width", Float.class, 100f, raw -> StyleValue.of(raw, FontWidth.parse(raw)))
@@ -951,7 +952,8 @@ public class StylePropertyRegistry {
     /** CSS {@code object-position}: where an {@code image}'s fitted picture sits, one of nine places. */
     public static final StyleProperty<DrawableAlign> OBJECT_POSITION =
             create("object-position", DrawableAlign.class, DrawableAlign.CENTER, DrawableAlign.Value::new)
-                    .setWriter(DrawableAlign::write);
+                    .setWriter(DrawableAlign::write)
+                    .setAllowTransition(true).setInterpolator(DrawableAlign::interpolate);
 
     public static final StyleProperty<Float> CYCLE_PERIOD =
             create(FloatProperty.time("cycle-period", 1f).setRange(0.05f, Float.MAX_VALUE)).setAllowTransition(false);
@@ -1258,7 +1260,8 @@ public class StylePropertyRegistry {
             create("border-collapse", BorderCollapse.class, BorderCollapse.SEPARATE).setInheritable(true);
     public static final StyleProperty<BorderSpacing> BORDER_SPACING = create("border-spacing", BorderSpacing.class,
             BorderSpacing.NONE, raw -> StyleValue.of(raw, BorderSpacing.parse(raw)))
-            .setWriter(BorderSpacing::css).setInheritable(true);
+            .setWriter(BorderSpacing::css).setInheritable(true)
+            .setAllowTransition(true).setInterpolator(BorderSpacing::interpolate);
     public static final StyleProperty<CaptionSide> CAPTION_SIDE =
             create("caption-side", CaptionSide.class, CaptionSide.TOP).setInheritable(true);
     public static final StyleProperty<EmptyCells> EMPTY_CELLS =
@@ -1328,10 +1331,14 @@ public class StylePropertyRegistry {
     public static final StyleProperty<Float> TEXT_DECORATION_THICKNESS =
             create("text-decoration-thickness", Float.class, Float.NaN, raw -> raw.trim().equalsIgnoreCase("from-font")
                     ? StyleValue.of(raw, -1f) : new DecorationLengthValue(raw))
-                    .setWriter(px -> Float.isNaN(px) ? "auto" : px == -1f ? "from-font" : plainNumber(px) + "px");
+                    .setWriter(px -> Float.isNaN(px) ? "auto" : px == -1f ? "from-font" : plainNumber(px) + "px")
+                    // Neither keyword has anything between it and a length
+                    .setAllowTransition(true).setInterpolator((from, to, t) -> from < 0f || to < 0f
+                            ? t < 0.5f ? from : to : Math.max(0f, CssNumbers.blendAuto(from, to, t)));
     public static final StyleProperty<Float> TEXT_UNDERLINE_OFFSET =
             create("text-underline-offset", Float.class, Float.NaN, DecorationLengthValue::new).setInheritable(true)
-                    .setWriter(px -> Float.isNaN(px) ? "auto" : plainNumber(px) + "px");
+                    .setWriter(px -> Float.isNaN(px) ? "auto" : plainNumber(px) + "px")
+                    .setAllowTransition(true).setInterpolator(CssNumbers::blendAuto);
 
     public static final StyleProperty<LineClamp> LINE_CLAMP =
             create("line-clamp", LineClamp.class, LineClamp.NONE, raw -> StyleValue.of(raw, LineClamp.parse(raw)))
@@ -1348,7 +1355,8 @@ public class StylePropertyRegistry {
                     .parsing(parser -> raw -> parser.parse(raw.trim().equalsIgnoreCase("distribute") ? "inter-character" : raw));
     public static final StyleProperty<TextIndent> TEXT_INDENT =
             create("text-indent", TextIndent.class, TextIndent.NONE, raw -> new FontRelativeValue<>(raw, TextIndent::parse))
-                    .setInheritable(true).setWriter(TextIndent::toString);
+                    .setInheritable(true).setWriter(TextIndent::toString)
+                    .setAllowTransition(true).setInterpolator(TextIndent::interpolate);
     /** CSS {@code hyphens}. {@code auto} needs the element's {@code lang}. */
     public static final StyleProperty<CgHyphens.Mode> HYPHENS =
             create("hyphens", CgHyphens.Mode.class, CgHyphens.Mode.MANUAL).setInheritable(true);
@@ -1398,7 +1406,8 @@ public class StylePropertyRegistry {
             create(new StyleColorProperty("text-emphasis-color", StyleColor.CURRENT)).setInheritable(true);
     public static final StyleProperty<TabSize> TAB_SIZE =
             create("tab-size", TabSize.class, TabSize.INITIAL, raw -> new FontRelativeValue<>(raw, TabSize::parse))
-                    .setInheritable(true).setWriter(TabSize::toString);
+                    .setInheritable(true).setWriter(TabSize::toString)
+                    .setAllowTransition(true).setInterpolator(TabSize::interpolate);
     public static final StyleProperty<ScrollbarColor> SCROLLBAR_COLOR =
             create("scrollbar-color", ScrollbarColor.class, ScrollbarColor.AUTO, ScrollbarColor.Value::new)
                     .setInheritable(true).setWriter(ScrollbarColor::toString);
@@ -1550,7 +1559,8 @@ public class StylePropertyRegistry {
                     .setWriter(px -> px == 0f ? "none" : plainNumber(px) + "px");
     public static final StyleProperty<DrawableAlign> PERSPECTIVE_ORIGIN =
             create("perspective-origin", DrawableAlign.class, DrawableAlign.CENTER, DrawableAlign.Value::new)
-                    .setWriter(DrawableAlign::write);
+                    .setWriter(DrawableAlign::write)
+                    .setAllowTransition(true).setInterpolator(DrawableAlign::interpolate);
     /** The third value of {@code transform-origin}, in pixels toward the viewer. */
     public static final StyleProperty<Float> TRANSFORM_ORIGIN_Z =
             create("transform-origin-z", 0f).setAuthoredThrough("transform-origin");
@@ -1565,10 +1575,12 @@ public class StylePropertyRegistry {
                     .setWriter(OffsetRotate::toString).setAllowTransition(true).setInterpolator(OffsetRotate::lerp);
     public static final StyleProperty<OffsetPoint> OFFSET_ANCHOR =
             create("offset-anchor", OffsetPoint.class, OffsetPoint.AUTO, raw -> new OffsetValue<>(raw, OffsetPoint::anchor))
-                    .setWriter(OffsetPoint::toString);
+                    .setWriter(OffsetPoint::toString)
+                    .setAllowTransition(true).setInterpolator(OffsetPoint::interpolate);
     public static final StyleProperty<OffsetPoint> OFFSET_POSITION =
             create("offset-position", OffsetPoint.class, OffsetPoint.NORMAL, raw -> new OffsetValue<>(raw, OffsetPoint::position))
-                    .setWriter(OffsetPoint::toString);
+                    .setWriter(OffsetPoint::toString)
+                    .setAllowTransition(true).setInterpolator(OffsetPoint::interpolate);
     // The two axes of `transform-origin`, which is how a sheet writes them; both start at the centre.
     public static final StyleProperty<LengthPercent> TRANSFORM_ORIGIN_X =
             create(new LengthPercentProperty("transform-origin-x", TransformOriginShorthand.CENTER))

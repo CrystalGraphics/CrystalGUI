@@ -165,8 +165,8 @@ public class BackdropFilterValue extends StyleValue<CgBackdropFilter> {
      * }</pre>
      */
     public static CgBackdropFilter interpolate(CgBackdropFilter from, CgBackdropFilter to, float t) {
-        if (t <= 0f || from.equals(to)) return from;
-        if (t >= 1f) return to;
+        if (t == 0f || from.equals(to)) return from;
+        if (t == 1f) return to;
         // Two colours blend; a colour and glass have nothing between them
         if (solid(from) && solid(to)) {
             return CgBackdropFilter.of(CgFilter.NONE)
@@ -224,19 +224,24 @@ public class BackdropFilterValue extends StyleValue<CgBackdropFilter> {
     private static CgFilter.Step step(CgFilter.Fn function, float value, int color) {
         CgFilter filter = switch (function) {
             case BLUR -> CgFilter.blur(Math.max(0f, value));
-            case BRIGHTNESS -> CgFilter.brightness(value);
-            case CONTRAST -> CgFilter.contrast(value);
-            case GRAYSCALE -> CgFilter.grayscale(value);
-            case INVERT -> CgFilter.invert(value);
-            case OPACITY -> CgFilter.opacity(value);
-            case SATURATE -> CgFilter.saturate(value);
-            case SEPIA -> CgFilter.sepia(value);
+            // Held to what CSS takes, for a blend that overshoots
+            case BRIGHTNESS -> CgFilter.brightness(Math.max(0f, value));
+            case CONTRAST -> CgFilter.contrast(Math.max(0f, value));
+            case GRAYSCALE -> CgFilter.grayscale(fraction(value));
+            case INVERT -> CgFilter.invert(fraction(value));
+            case OPACITY -> CgFilter.opacity(fraction(value));
+            case SATURATE -> CgFilter.saturate(Math.max(0f, value));
+            case SEPIA -> CgFilter.sepia(fraction(value));
             case HUE_ROTATE -> CgFilter.hueRotate(value);
             case TINT -> CgFilter.tint(color);
             case LUMINOSITY -> CgFilter.luminosity(color, value);
             default -> throw new IllegalArgumentException("backdrop-filter has no step " + function);
         };
         return filter.steps().get(0);
+    }
+
+    private static float fraction(float value) {
+        return Math.max(0f, Math.min(1f, value));
     }
 
     /** The step of {@code like}'s kind that changes nothing: a tint with no alpha, a luminosity of 0, blur(0). */
