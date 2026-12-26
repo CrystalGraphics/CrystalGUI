@@ -15875,6 +15875,7 @@ com/crystalgui/style/sheet/FontPaletteRule
 com/crystalgui/style/sheet/FontPalettes
   access public,final
   extends java/lang/Object
+  method public,static isValue (Ljava/lang/String;)Z
   method public,static resolve (Ljava/lang/String;Ljava/util/List;)Lcom/crystalgraphics/api/text/CgFontPalette;
 com/crystalgui/style/sheet/KeyframesRule
   access public,final

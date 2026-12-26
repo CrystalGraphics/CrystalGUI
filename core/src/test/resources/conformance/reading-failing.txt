@@ -6908,8 +6908,6 @@ css/css-fonts/font-variation-settings-calc.html
 css/css-fonts/parsing/font-feature-settings-valid.html
   takes font-feature-settings: "\22\7d\2f\2a"
   takes font-feature-settings: "\22\22\22\22"
-css/css-fonts/parsing/font-palette-valid.html
-  takes font-palette: --
 css/css-fonts/parsing/font-size-adjust-valid.html
   takes font-size-adjust: cap-height calc(-0.5)
 css/css-fonts/parsing/font-style-valid.html
@@ -6920,61 +6918,6 @@ css/css-fonts/parsing/font-weight-valid.html
   takes font-weight: calc(-100)
 css/css-fonts/parsing/font-width-valid.html
   takes font-stretch: calc(-100%)
-css/css-fonts/parsing/palette-mix-valid.html
-  takes font-palette: palette-mix(in oklab, light 30%, dark)
-  takes font-palette: palette-mix(in oklab, 30% light, dark)
-  takes font-palette: palette-mix(in oklab, light 30%, light)
-  takes font-palette: palette-mix(in oklab, light 30%, normal)
-  takes font-palette: palette-mix(in oklab, --foo 30%, normal)
-  takes font-palette: palette-mix(in oklab, 30% --foo, normal)
-  takes font-palette: palette-mix(in srgb, light 10%, dark)
-  takes font-palette: palette-mix(in srgb-linear, light 10%, dark)
-  takes font-palette: palette-mix(in display-p3, light 10%, dark)
-  takes font-palette: palette-mix(in display-p3-linear, light 10%, dark)
-  takes font-palette: palette-mix(in a98-rgb, light 10%, dark)
-  takes font-palette: palette-mix(in prophoto-rgb, light 10%, dark)
-  takes font-palette: palette-mix(in rec2020, light 10%, dark)
-  takes font-palette: palette-mix(in lab, light 10%, dark)
-  takes font-palette: palette-mix(in xyz, light 10%, dark)
-  takes font-palette: palette-mix(in xyz-d50, light 10%, dark)
-  takes font-palette: palette-mix(in xyz-d65, light 10%, dark)
-  takes font-palette: palette-mix(in hsl, light 10%, dark)
-  takes font-palette: palette-mix(in hsl shorter hue, light 10%, dark)
-  takes font-palette: palette-mix(in hsl longer hue, light 10%, dark)
-  takes font-palette: palette-mix(in hsl increasing hue, light 10%, dark)
-  takes font-palette: palette-mix(in hsl decreasing hue, light 10%, dark)
-  takes font-palette: palette-mix(in hwb, light 10%, dark)
-  takes font-palette: palette-mix(in hwb shorter hue, light 10%, dark)
-  takes font-palette: palette-mix(in hwb longer hue, light 10%, dark)
-  takes font-palette: palette-mix(in hwb increasing hue, light 10%, dark)
-  takes font-palette: palette-mix(in hwb decreasing hue, light 10%, dark)
-  takes font-palette: palette-mix(in lch, light 10%, dark)
-  takes font-palette: palette-mix(in lch shorter hue, light 10%, dark)
-  takes font-palette: palette-mix(in lch longer hue, light 10%, dark)
-  takes font-palette: palette-mix(in lch increasing hue, light 10%, dark)
-  takes font-palette: palette-mix(in lch decreasing hue, light 10%, dark)
-  takes font-palette: palette-mix(in oklch, light 10%, dark)
-  takes font-palette: palette-mix(in oklch shorter hue, light 10%, dark)
-  takes font-palette: palette-mix(in oklch longer hue, light 10%, dark)
-  takes font-palette: palette-mix(in oklch increasing hue, light 10%, dark)
-  takes font-palette: palette-mix(in oklch decreasing hue, light 10%, dark)
-  takes font-palette: palette-mix(in srgb, light 50%, dark 50%)
-  takes font-palette: palette-mix(in srgb, light 10%, dark 90%)
-  takes font-palette: palette-mix(in srgb, light 50%, dark 40%)
-  takes font-palette: palette-mix(in srgb, light 40%, dark 50%)
-  takes font-palette: palette-mix(in srgb, light 30%, dark 40%)
-  takes font-palette: palette-mix(in srgb, light 75%, dark 75%)
-  takes font-palette: palette-mix(in srgb, light 0% , dark 0%)
-  takes font-palette: palette-mix(in srgb, light calc(10%), dark 50%)
-  takes font-palette: palette-mix(in srgb, light 50%, dark calc(10%))
-  takes font-palette: palette-mix(in srgb, light calc(10%), dark calc(90%))
-  takes font-palette: palette-mix(in srgb, light 50%, dark)
-  takes font-palette: palette-mix(in srgb, light 10%, dark)  #2
-  takes font-palette: palette-mix(in srgb, light calc(50%), dark)
-  takes font-palette: palette-mix(in srgb, light, dark 50%)
-  takes font-palette: palette-mix(in srgb, light, dark 90%)
-  takes font-palette: palette-mix(in srgb, light, dark calc(50%))
-  takes font-palette: palette-mix(in srgb, light, dark)
 css/css-forms/parsing/checkmark-pseudo-element.html
   takes selector ::slotted(*)::checkmark
 css/css-forms/parsing/picker-icon-pseudo-element.html

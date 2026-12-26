@@ -1,5 +1,7 @@
 package com.crystalgui.style.property;
 
+import com.crystalgui.style.sheet.syntax.CssTokenizer;
+import com.crystalgui.style.sheet.FontPalettes;
 import com.crystalgui.style.CssParsingUtil;
 import com.crystalgui.style.property.visual.inline.InlineDisplay;
 import com.crystalgraphics.api.text.CgCjkRules;
@@ -767,6 +769,8 @@ public class StylePropertyRegistry {
 
     private static String paletteName(String raw) {
         String text = raw.trim();
+        if (!FontPalettes.isValue(text)) return null;
+        // Keywords are kept lowercase, as resolving compares them
         String word = text.toLowerCase(Locale.ROOT);
         if (word.equals("normal") || word.equals("light") || word.equals("dark")) return word;
         return text.startsWith("--") && text.length() > 2 && text.chars().noneMatch(Character::isWhitespace) ? text : null;
