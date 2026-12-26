@@ -8,71 +8,79 @@ import javax.annotation.Nullable;
 import java.util.Locale;
 
 /**
- * CSS {@code line-height: normal | <number>}.
+ * CSS {@code line-height: normal | <number> | <length> | <percentage>}.
  *
- * <p>{@code normal} — the CSS initial value — computes to {@link Float#NaN}, the sentinel meaning "take
- * the line box from the font's own metrics rather than from a multiple of {@code font-size}". Anything
- * else is a unitless multiplier, as in CSS.</p>
+ * <p>The computed value is one {@code Float} in three forms: {@link #NORMAL} (NaN), a multiplier of the font size
+ * (zero or more), or a height in pixels kept negative. A multiplier is inherited as written, so each element
+ * multiplies its own font size; {@code px}, {@code %} and {@code em} compute to pixels, which children inherit.
+ * Read it with {@link #pixels}:</p>
  *
- * <p>The sentinel keeps the property a plain {@code Float}, which is why it is worth the small
- * awkwardness: {@code Float} already has a codec, so inline {@code line-height} still crosses the wire,
- * and the existing float interpolator still applies to two numeric endpoints. A dedicated
- * {@code normal | <number>} union type would have neither until a codec was written for it. The
- * {@code NaN}-as-keyword idiom is already established here by {@code AutoFloatProperty}, which uses it
- * for {@code flex} and {@code aspect-ratio}.</p>
+ * <pre>{@code
+ * float height = LineHeightValue.pixels(general.lineHeight(), general.fontSize());
+ * if (Float.isNaN(height)) height = font.getLayoutMetrics().getLineHeight();   // normal
+ * }</pre>
  *
- * <p><b>Resolving the sentinel needs a font, so it must not happen here.</b> {@link #doCompute} runs
- * during cascade resolution, which a dedicated server performs with no CrystalGraphics on the classpath
- * at all — see {@code TextField.paintOverlay}, the one place that turns {@code NaN} into pixels.</p>
+ * <p>Nothing here needs a font: {@code normal} is turned into pixels by whoever draws the text.</p>
  */
 public class LineHeightValue extends StyleValue<Float> implements FontRelative<Float> {
 
     /** CSS's {@code normal}: derive the line box from the font. */
     public static final float NORMAL = Float.NaN;
 
-    /** A length in pixels, which becomes a multiple of the element's font size; NaN for every other form. */
-    private final float pixels;
+    /** A length in pixels; NaN for every other form. */
+    private final float length;
+    /** The multiple of the font size a {@code %} or {@code em} asks for; NaN for every other form. */
+    private final float ofFont;
 
     public LineHeightValue(String rawValue) {
         super(rawValue);
-        CssLength length = CssLength.parse(rawValue.trim());
-        pixels = length != null && length.unit() == CssLength.Unit.PX && length.value() >= 0f
-                && !rawValue.trim().matches("[+-]?[\\d.eE+-]+") ? length.value() : Float.NaN;
+        String trimmed = rawValue.trim();
+        CssLength parsed = CssLength.parse(trimmed);
+        length = parsed != null && parsed.unit() == CssLength.Unit.PX && parsed.value() >= 0f
+                && !trimmed.matches("[+-]?[\\d.eE+-]+") ? parsed.value() : Float.NaN;
+        float times = Float.NaN;
+        if (trimmed.endsWith("%")) {
+            times = number(trimmed.substring(0, trimmed.length() - 1)) / 100f;
+        } else if (!Float.isNaN(FontRelative.multipleIn(trimmed))) {
+            times = FontRelative.multipleIn(trimmed);
+        }
+        ofFont = times >= 0f ? times : Float.NaN;
     }
 
-    /** Whether {@code lineHeight} is CSS's {@code normal} rather than a multiplier. */
+    /** Whether {@code lineHeight} is CSS's {@code normal}. */
     public static boolean isNormal(float lineHeight) {
         return Float.isNaN(lineHeight);
+    }
+
+    /** The height of a line box in pixels, for a computed {@code line-height}; NaN for {@code normal}. */
+    public static float pixels(float lineHeight, float fontSize) {
+        return lineHeight < 0f ? -lineHeight : lineHeight * fontSize;
+    }
+
+    private static float number(String text) {
+        try {
+            return Float.parseFloat(text);
+        } catch (NumberFormatException e) {
+            return Float.NaN;
+        }
     }
 
     @Override
     protected @Nullable Float doCompute(String rawValue) {
         String trimmed = rawValue.trim();
         if (trimmed.equalsIgnoreCase("normal")) return NORMAL;
-        if (!Float.isNaN(pixels)) return pixels / REFERENCE_FONT_SIZE;
-        // `150%` and `1.5em` are one and a half of the font size, as the bare number is
-        float scale = 1f;
-        if (trimmed.endsWith("%")) {
-            trimmed = trimmed.substring(0, trimmed.length() - 1);
-            scale = 0.01f;
-        } else if (!Float.isNaN(FontRelative.multipleIn(trimmed))) {
-            trimmed = trimmed.substring(0, trimmed.length() - 2);
-        }
-        try {
-            float times = Float.parseFloat(trimmed) * scale;
-            return times >= 0f ? times : null;
-        } catch (NumberFormatException e) {
-            return null;
-        }
+        if (isFontRelative()) return resolveAgainst(REFERENCE_FONT_SIZE);
+        float times = number(trimmed);
+        return times >= 0f ? times : null;
     }
 
     @Override
     public boolean isFontRelative() {
-        return !Float.isNaN(pixels);
+        return !Float.isNaN(length) || !Float.isNaN(ofFont);
     }
 
     @Override
     public Float resolveAgainst(float fontSize) {
-        return fontSize > 0f ? pixels / fontSize : 0f;
+        return -(Float.isNaN(length) ? ofFont * fontSize : length);
     }
 }

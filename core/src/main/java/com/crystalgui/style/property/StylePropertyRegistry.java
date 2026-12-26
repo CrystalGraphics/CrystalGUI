@@ -491,6 +491,7 @@ public class StylePropertyRegistry {
                     // THE KEYWORD, not the sentinel: the default writer spelled `normal` as NaN, which no sheet
                     // parses, and an editor adding the property at its initial value wrote exactly that.
                     .setWriter(value -> LineHeightValue.isNormal((Float) value) ? "normal"
+                            : (Float) value < 0f ? StylePropertyRegistry.plainNumber(-(Float) value) + "px"
                             : StylePropertyRegistry.plainNumber((Float) value));
     /** {@code 1.5} rather than {@code 1.5f}'s {@code 1.5}, and {@code 2} rather than {@code 2.0}. */
     static String plainNumber(float value) {

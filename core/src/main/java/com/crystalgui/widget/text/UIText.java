@@ -1121,7 +1121,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
     private float lineHeightPx() {
         var general = getStyle().getGeneralGroup();
         float times = general.lineHeight();
-        if (!LineHeightValue.isNormal(times)) return Math.max(0f, times * general.fontSize());
+        if (!LineHeightValue.isNormal(times)) return LineHeightValue.pixels(times, general.fontSize());
         // Emphasis marks are half the text's size, and a normal line makes room for them
         if (computedStyle().get(StylePropertyRegistry.TEXT_EMPHASIS_STYLE).mark().isEmpty()) return 0f;
         return resolveFamily().getLayoutMetrics().getLineHeight() + general.fontSize() / 2f;
