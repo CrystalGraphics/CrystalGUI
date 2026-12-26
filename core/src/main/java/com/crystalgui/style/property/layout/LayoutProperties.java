@@ -152,8 +152,15 @@ public class LayoutProperties {
     public static final StyleProperty<TaffyDimension> MAX_WIDTH = maximum(create("max-width", TaffyDimension.auto()));
     public static final StyleProperty<TaffyDimension> MAX_HEIGHT = maximum(create("max-height", TaffyDimension.auto()));
 
+    /** Ratios blend by their logarithms, as CSS does: halfway from 1:2 to 2:1 is 1:1. */
+    private static float blendRatio(float from, float to, float t) {
+        if (!(from > 0f && to > 0f)) return t < 0.5f ? from : to;
+        return (float) (from * Math.pow(to / from, t));
+    }
+
     public static final StyleProperty<Float> ASPECT_RATIO = StylePropertyRegistry.create(new AutoFloatProperty("aspect-ratio", Float.NaN))
-            .parsing(CssNumbers::ratio).setWriter(value -> Float.isNaN(value) ? "auto" : String.valueOf(value));
+            .parsing(CssNumbers::ratio).setWriter(value -> Float.isNaN(value) ? "auto" : String.valueOf(value))
+            .setInterpolator(LayoutProperties::blendRatio);
     public static final StyleProperty<AlignItems> ALIGN_ITEMS = positions(normal(StylePropertyRegistry.create("align-items", AlignItems.class, AlignItems.STRETCH, DEFAULT_ALIGN_ITEMS)));
     public static final StyleProperty<AlignItems> ALIGN_SELF = positions(StylePropertyRegistry.create("align-self", AlignItems.class, AlignItems.AUTO, DEFAULT_ALIGN_ITEMS)
             // `normal` stretches, whatever `align-items` says: `auto` would take the parent's

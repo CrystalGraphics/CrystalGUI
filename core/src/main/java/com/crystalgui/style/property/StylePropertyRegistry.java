@@ -323,7 +323,12 @@ public class StylePropertyRegistry {
      * {@code .compact { zoom: 0.8; }}
      */
     public static final StyleProperty<Float> ZOOM = create("zoom", 1f).setRange(0.01f, 100f)
-            .parsing(CssNumbers::zoom);
+            .parsing(CssNumbers::zoom)
+            // A zoom that overshoots to nothing is 1, as a written 0 is
+            .setInterpolator((from, to, t) -> {
+                float zoom = from + (to - from) * t;
+                return zoom > 0f ? zoom : 1f;
+            });
     // Matches real CSS: `color` inherits by default. Layout/box-model properties below (z-index,
     // clip, and everything in LayoutProperties) do not — none of them are inherited in real CSS either.
     public static final StyleProperty<Integer> COLOR = create(new ColorProperty("color", -1)).setInheritable(true);

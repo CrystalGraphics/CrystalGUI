@@ -40,9 +40,11 @@ public final class GapDecoration {
 
         private Axis(String axis) {
             String p = axis + "-rule-";
-            width = StylePropertyRegistry.create(p + "width", widthInitial(), raw -> list(raw, GapDecoration::oneWidth));
+            width = StylePropertyRegistry.create(p + "width", widthInitial(), raw -> list(raw, GapDecoration::oneWidth))
+                    .setAllowTransition(true).setInterpolator(GapDecoration::blendWidths);
             style = StylePropertyRegistry.create(p + "style", styleInitial(), raw -> list(raw, GapDecoration::oneStyle));
-            color = StylePropertyRegistry.create(p + "color", colorInitial(), raw -> list(raw, GapDecoration::oneColor));
+            color = StylePropertyRegistry.create(p + "color", colorInitial(), raw -> list(raw, GapDecoration::oneColor))
+                    .setAllowTransition(true).setInterpolator(GapDecoration::blendColors);
             ruleBreak = StylePropertyRegistry.create(p + "break", RuleBreak.class, RuleBreak.NORMAL);
             visibility = StylePropertyRegistry.create(p + "visibility-items", RuleVisibility.class, RuleVisibility.NORMAL);
             capStart = inset(p + "inset-cap-start");
@@ -66,6 +68,25 @@ public final class GapDecoration {
         return StylePropertyRegistry.create(name, RuleInset.class, RuleInset.ZERO,
                         raw -> StyleValue.of(raw, RuleInset.parse(raw)))
                 .setAllowTransition(true).setInterpolator(GapDecoration::blend);
+    }
+
+    private static RuleList<CssLength> blendWidths(RuleList<CssLength> from, RuleList<CssLength> to, float t) {
+        RuleList<CssLength> mixed = RuleList.blend(from, to, (a, b) -> a.unit() != b.unit() && a.value() != 0f
+                && b.value() != 0f ? null : new CssLength(Math.max(0f, a.value() + (b.value() - a.value()) * t),
+                a.value() == 0f ? b.unit() : a.unit()), CssLength::toString);
+        return mixed != null ? mixed : t < 0.5f ? from : to;
+    }
+
+    private static RuleList<StyleColor> blendColors(RuleList<StyleColor> from, RuleList<StyleColor> to, float t) {
+        RuleList<StyleColor> mixed = RuleList.blend(from, to, (a, b) -> StyleColor.lerp(a, b, t), GapDecoration::written);
+        return mixed != null ? mixed : t < 0.5f ? from : to;
+    }
+
+    private static String written(StyleColor color) {
+        if (color.isCurrentColor()) return "currentcolor";
+        int argb = color.literalArgb(), alpha = argb >>> 24;
+        String rgb = (argb >> 16 & 0xFF) + ", " + (argb >> 8 & 0xFF) + ", " + (argb & 0xFF);
+        return alpha == 0xFF ? "rgb(" + rgb + ")" : "rgba(" + rgb + ", " + alpha / 255f + ")";
     }
 
     /** Two insets of one unit, or either of them zero; anything else changes halfway. */
