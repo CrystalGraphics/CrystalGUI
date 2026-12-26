@@ -17,7 +17,7 @@ public class SvgPaintFallbackTest extends UiDocumentTestBase {
         document.styles().addStylesheet(StyleSheet.DEFAULT);
         SvgElement svg = SvgElement.parse("<svg xmlns='http://www.w3.org/2000/svg' width='10' height='10'>"
                 + "<linearGradient id='lg'><stop stop-color='#008000'/></linearGradient>"
-                + "<rect id='r' width='10' height='10' fill=\"" + fill + "\"/></svg>");
+                + "<rect id='r' width='10' height='10' color='blue' fill=\"" + fill + "\"/></svg>");
         document.append(svg);
         frame();
         SvgNode rect = svg.find("r");
@@ -41,5 +41,15 @@ public class SvgPaintFallbackTest extends UiDocumentTestBase {
     public void aMissingServerPaintsItsFallback() {
         SvgStyle.Paint paint = fillOf("url(#nothere) lime");
         assertEquals(0xFF00FF00, paint.argb());
+    }
+
+    @Test
+    public void aMissingServerPaintsCurrentColorWhereThatIsItsFallback() {
+        assertEquals(0xFF0000FF, fillOf("url(#nothere) currentcolor").argb());
+    }
+
+    @Test
+    public void aMissingServerWithNoFallbackPaintsNothing() {
+        assertEquals(0, fillOf("url(#nothere)").argb());
     }
 }
