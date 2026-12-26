@@ -1,5 +1,7 @@
 package com.crystalgui.ui.box;
 
+import com.crystalgui.style.property.visual.text.TextBoxEdge;
+import com.crystalgui.style.property.visual.text.TextBoxTrim;
 import javax.annotation.Nullable;
 import com.crystalgui.style.property.visual.compat.WebCompat;
 import com.crystalgraphics.api.text.CgLineShape;
@@ -193,6 +195,45 @@ final class InlineLayout {
         return box.bridge.style.position == TaffyPosition.ABSOLUTE || box.fixedIn != null;
     }
 
+    /**
+     * Whether {@code text-box-trim} cuts above the first line of {@code box} ({@code start}) or below its last: its
+     * own, or that of a block it is at that edge of.
+     */
+    static boolean trimmed(Box box, boolean start) {
+        for (Box at = box; at != null; ) {
+            TextBoxTrim trim = at.node.computedStyle().get(StylePropertyRegistry.TEXT_BOX_TRIM);
+            if (trim == TextBoxTrim.TRIM_BOTH || trim == (start ? TextBoxTrim.TRIM_START : TextBoxTrim.TRIM_END)) {
+                return true;
+            }
+            Box block = at.host();
+            // A flex or grid container's items are formatting contexts of their own
+            if (block == null || block.bridge.style.display != TaffyDisplay.BLOCK || edge(block, start) != at) break;
+            at = block;
+        }
+        return false;
+    }
+
+    /** The first child of {@code block} in its flow ({@code start}), or the last; null if it has none. */
+    @Nullable
+    private static Box edge(Box block, boolean start) {
+        for (int i = 0, n = block.hosted.size(); i < n; i++) {
+            Box child = block.hosted.get(start ? i : n - 1 - i);
+            if (child.bridge.style.display != TaffyDisplay.NONE && !outOfFlow(child) && !floated(child)) return child;
+        }
+        return null;
+    }
+
+    /** What {@code text-box-trim} takes from above ({@code start}) or below a run's lines. */
+    private static float trim(Run run, @Nullable CgTextLayout laid, boolean start) {
+        if (laid == null) return 0f;
+        Box edge = edge(run.container, start);
+        if (edge == null || !run.items.contains(edge) || !trimmed(run.container, start)) return 0f;
+        TextBoxEdge cut = run.container.node.computedStyle().get(StylePropertyRegistry.TEXT_BOX_EDGE);
+        CgFontMetrics font = laid.metrics();
+        return start ? cut.above(halfLeading(laid), font.getAscender(), font.getCapHeight(), font.getXHeight())
+                : cut.below(laid.baked().lineHeight()[0], halfLeading(laid), font.getAscender(), font.getDescender());
+    }
+
     private static boolean atomic(Box box) {
         return !(box.node instanceof InlineText) || floated(box);
     }
@@ -333,7 +374,8 @@ final class InlineLayout {
             @Override
             public float firstBaseline(float contentWidth) {
                 CgTextLayout laid = flow(run, contentWidth / container.zoom).text();
-                return laid == null || laid.lines().isEmpty() ? Float.NaN : ascent(laid.lines().get(0)) * container.zoom;
+                return laid == null || laid.lines().isEmpty() ? Float.NaN
+                        : (ascent(laid.lines().get(0)) - trim(run, laid, true)) * container.zoom;
             }
         });
         return run;
@@ -424,7 +466,9 @@ final class InlineLayout {
         CgTextLayout laid = run.shaped == null ? null : run.shaped.layout(room, 0f, new CgLineShape(cuts));
         float textWidth = laid == null ? 0f : laid.totalWidth();
         return new Flowed(laid, floats, cuts.isEmpty() || run.text.isEmpty() ? Math.max(textWidth, across)
-                : textWidth + (room > 0f ? 0f : across), Math.max(laid == null ? 0f : laid.totalHeight(), bottom), null);
+                : textWidth + (room > 0f ? 0f : across),
+                Math.max(laid == null ? 0f : laid.totalHeight() - trim(run, laid, true) - trim(run, laid, false), bottom),
+                null);
     }
 
     private static void shape(Run run) {
@@ -625,7 +669,7 @@ final class InlineLayout {
         // Where each part lies on each line it reaches: left, top, right, bottom in the leaf's CSS pixels
         List<TreeMap<Integer, float[]>> rects = new ArrayList<>();
         for (int i = 0; i < run.parts.size(); i++) rects.add(new TreeMap<>());
-        float lineTop = laid == null ? 0f : halfLeading(laid);
+        float lineTop = laid == null ? 0f : halfLeading(laid) - trim(run, laid, true);
         int paragraph = 0, last = -1;
         for (int line = 0; laid != null && line < laid.lines().size(); line++) {
             List<CgShapedRun> runs = laid.lines().get(line);
@@ -835,7 +879,8 @@ final class InlineLayout {
         Flowed flowed = flow(run, leaf.size().width / zoom);
         CgTextLayout laid = flowed.text();
         return laid == null || run.lead == null ? null : new Drawn(laid, run.lead, run.shadows,
-                leaf.location().x / zoom, leaf.location().y / zoom + halfLeading(laid), flowed.columns());
+                leaf.location().x / zoom, leaf.location().y / zoom + halfLeading(laid)
+                - (flowed.columns() == null ? trim(run, laid, true) : 0f), flowed.columns());
     }
 
     /** Reads one box's subtree out of the engine, as the tree does after a compute. */

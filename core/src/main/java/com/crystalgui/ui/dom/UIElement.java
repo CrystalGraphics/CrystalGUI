@@ -1789,6 +1789,10 @@ public class UIElement extends UINode implements EventTarget, Styleable {
      * A font-size change resolves this subtree's {@code em}s again: each was worked out from a size that may have
      * moved. The rules they came from still match.
      */
+    /** {@code text-box-trim} changed on this element or above it: an element that draws text measures again. */
+    protected void blockTrimChanged() {
+    }
+
     @Override
     public void computedChanged(StyleProperty<?> property, @Nullable Object oldValue, @Nullable Object newValue) {
         // NOT ON THE FIRST RESOLUTION: nothing below was resolved against a size that did not exist yet, and a
@@ -1810,6 +1814,10 @@ public class UIElement extends UINode implements EventTarget, Styleable {
                     for (UIElement node : composedSubtree()) engine.markFontUnits(node);
                 }
             }
+        }
+        // A block's trim reaches the first and last lines inside it
+        if (property == StylePropertyRegistry.TEXT_BOX_TRIM && oldValue != null) {
+            for (UIElement node : composedSubtree()) node.blockTrimChanged();
         }
         // `currentcolor` here and below is of the colour that moved
         if (property == StylePropertyRegistry.COLOR && oldValue != null) {

@@ -124,6 +124,14 @@ public final class Box {
     /** The inline runs among this box's children, or null. */
     @Nullable List<InlineLayout.Run> inlineRuns;
 
+    /**
+     * Whether {@code text-box-trim} cuts above this box's first line ({@code start}) or below its last: its own, or
+     * that of a {@code display: block} container it is the first or last child in the flow of.
+     */
+    public boolean trimsText(boolean start) {
+        return InlineLayout.trimmed(this, start);
+    }
+
     /** Whether this box is part of a line among its siblings: its text is drawn by their paragraph, not by itself. */
     public boolean isInline() {
         return inlineRun != null;
