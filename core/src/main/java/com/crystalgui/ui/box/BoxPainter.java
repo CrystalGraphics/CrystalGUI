@@ -1,5 +1,6 @@
 package com.crystalgui.ui.box;
 
+import org.joml.Vector2f;
 import com.crystalgui.core.data.Transform2D;
 import org.joml.Matrix3f;
 import org.joml.Vector4f;
@@ -997,10 +998,22 @@ public final class BoxPainter {
      */
     private void paintContents(Box box, ComputedStyle style, CgUiPaintContext ctx, Matrix4f base, Radii radii,
                                boolean shaped, boolean square, boolean asContext, boolean glass) {
-        paintOwnBefore(box, style, box.node(), ctx, radii, glass);
-        if (shaped) clipChildren(box, style, ctx, base, asContext);
-        else paintChildren(box, ctx, base, square, asContext);
-        paintOwnAfter(box, style, box.node(), ctx);
+        ComputedStyle outer = ctx.textBehind();
+        Box outerBox = behindBox;
+        ComputedStyle own = clippedToText(box);
+        if (own != null) {
+            ctx.textBehind(own);
+            behindBox = box;
+        }
+        try {
+            paintOwnBefore(box, style, box.node(), ctx, radii, glass);
+            if (shaped) clipChildren(box, style, ctx, base, asContext);
+            else paintChildren(box, ctx, base, square, asContext);
+            paintOwnAfter(box, style, box.node(), ctx);
+        } finally {
+            ctx.textBehind(outer);
+            behindBox = outerBox;
+        }
     }
 
     /** {@link #paintBoxIn}'s transform scratch: set on the canvas at once, never read after a child paints. */
@@ -1387,6 +1400,9 @@ public final class BoxPainter {
         k[8] = Math.min(ink[2], clip[2]);
         k[9] = Math.min(ink[3], clip[3]);
         k[10] = canvas.currentOpacity();
+        // Letters keep drawing a background set above them, so another one records them again
+        ComputedStyle behind = ctx.textBehind();
+        k[11] = behind == null ? 0f : behindKey(box, ctx, behind);
         if (box.replay == null) box.replay = new BoxReplay();
         boolean same = box.replay.sameAs(segment, k, box.contentRevision, ctx.replayEpoch());
         CgTrace.add(UiTrace.FRAME, same ? "segments-unchanged" : "segments-changed", 1);
@@ -1895,9 +1911,45 @@ public final class BoxPainter {
         // A canvas paints its root's background, which the root then leaves out. @see UIElement#backgroundFrom
         UIElement from = backgroundNode(box.node());
         ComputedStyle painted = from == null ? null : from == box.node() ? style : from.computedStyle();
-        // A text element's letters draw this one themselves
-        return painted != null && box.node() instanceof UIText
-                && painted.get(StylePropertyRegistry.BACKGROUND_CLIP).at(0) == BoxOrigin.TEXT ? null : painted;
+        // The letters draw this one, those of this element and everything in it
+        return painted != null && painted.get(StylePropertyRegistry.BACKGROUND_CLIP).at(0) == BoxOrigin.TEXT
+                ? null : painted;
+    }
+
+    /** The box whose clipped background the letters being painted draw, or null. */
+    @Nullable
+    private Box behindBox;
+
+    /**
+     * Places {@link #behindBox}'s padding box in {@code box}'s coordinates, and answers a key for what its letters
+     * draw, so a move or a resize records them again.
+     */
+    private float behindKey(Box box, CgUiPaintContext ctx, ComputedStyle behind) {
+        float x = 0f, y = 0f, width = 0f, height = 0f;
+        if (behindBox != null && behindBox != box) {
+            Vector2f at = Box.originIn(box, behindBox);
+            FloatRect border = behindBox.border();
+            x = border.left - at.x;
+            y = border.top - at.y;
+            width = behindBox.width() - border.left - border.right;
+            height = behindBox.height() - border.top - border.bottom;
+        }
+        ctx.textBehindArea(x, y, width, height);
+        int key = System.identityHashCode(behind);
+        key = 31 * key + Float.floatToIntBits(x);
+        key = 31 * key + Float.floatToIntBits(y);
+        key = 31 * key + Float.floatToIntBits(width);
+        key = 31 * key + Float.floatToIntBits(height);
+        return key >>> 8;
+    }
+
+    /** The style whose background {@code box} draws through its letters and its subtree's, or null. */
+    @Nullable
+    private static ComputedStyle clippedToText(Box box) {
+        UIElement from = backgroundNode(box.node());
+        if (from == null) return null;
+        ComputedStyle style = from.computedStyle();
+        return style.get(StylePropertyRegistry.BACKGROUND_CLIP).at(0) == BoxOrigin.TEXT ? style : null;
     }
 
     private void paintBackground(Box box, ComputedStyle style, CgUiPaintContext ctx, Radii radii, boolean bordered) {

@@ -65,10 +65,10 @@ We give CrystalGUI and Chrome the same tests, and compare the answers. **We didn
 |---|---|---|---|
 | **Property names** | [Chromium's own list](tools/conformance/README.md#chromiums-own-list-of-css-properties) | **100%** (764 of 764) | every CSS property in Chromium's source that a stylesheet can use is accepted. [Here's every one of its 836 names](tools/conformance/README.md#what-happens-to-every-css-property) |
 | **Text** | [Unicode](tools/conformance/README.md#unicodes-tests-for-text) | **100%** (604,696 of 604,696) | letters run in the right direction, and lines, words and characters end where Unicode says they do |
-| **Reading CSS** | [the browser makers](tools/conformance/README.md#web-platform-tests-the-browsers-own-tests) | **97%** (28,729 of 29,342) | a value, a selector or a rule is accepted or refused, as in Chrome |
-| **Movement** | [the browser makers](tools/conformance/README.md#web-platform-tests-the-browsers-own-tests) | **90%** (48,967 of 53,980) | partway through an animation or a transition, the value is the same as Chrome's |
+| **Reading CSS** | [the browser makers](tools/conformance/README.md#web-platform-tests-the-browsers-own-tests) | **98%** (28,785 of 29,342) | a value, a selector or a rule is accepted or refused, as in Chrome |
+| **Movement** | [the browser makers](tools/conformance/README.md#web-platform-tests-the-browsers-own-tests) | **91%** (49,256 of 53,980) | partway through an animation or a transition, the value is the same as Chrome's |
 | **Flexbox** | [Taffy](tools/conformance/README.md#taffys-tests-for-layout) | **99%** (707 of 711) | every element is where Chrome puts it, to within a pixel |
-| **Grid** | [Taffy, and the browser makers](tools/conformance/README.md#taffys-tests-for-layout) | **94%** (676 of 713) | the same |
+| **Grid** | [Taffy, and the browser makers](tools/conformance/README.md#taffys-tests-for-layout) | **95%** (678 of 713) | the same |
 | **SVG pictures** | [the browser makers and the W3C](tools/conformance/README.md#web-platform-tests-the-browsers-own-tests) | **100%** (753 of 753) | our picture matches Chrome's, or comes close |
 | **SVG animations** | [the W3C, and the browser makers](tools/conformance/README.md#web-platform-tests-the-browsers-own-tests) | **100%** (74 of 74) | the same, partway through the animation |
 
@@ -184,7 +184,7 @@ built masonry, tables, columns, floats and anchored popups around it.
 Without animation, a UI jumps from one look to the next: a menu is closed, and then it's open. Here, the menu slides out, a
 card flips over, and one page turns into another, so people can see what changed and where it went. We check our
 animations against Chrome's with [the tests that browser makers share](https://github.com/web-platform-tests/wpt), at 53,980 moments partway
-through a change. **Today, 90% of them come out [exactly right](#how-close-is-it-to-chrome).**
+through a change. **Today, 91% of them come out [exactly right](#how-close-is-it-to-chrome).**
 
 **One engine runs all of it, and it's the web's own Web Animations API, in Java.** A transition, a keyframe animation, one that
 follows the scroll bar and one you make in Java are all the same `Animation` object. So you can pause, rewind, speed up or wait
@@ -277,6 +277,12 @@ fire can grow when somebody points at it.
 
 ## A browser's typography, sharp at any size
 
+<!-- DRAFT PICTURE, book of poems: start -->
+
+<img src="docs/images/readme/poems.avif" width="880" alt="A book of poems made with CrystalGUI. Its pages turn like paper, from Emily Dickinson's verse in giant italics to a Japanese poem that reads down the page, an Arabic one, one that falls like rain, and a Chinese one inside a full moon, which zooms in to a single sharp character">
+
+<!-- DRAFT PICTURE, book of poems: end -->
+
 Blurry, uneven text gives a UI away. CrystalGUI shapes its letters with **HarfBuzz, the same library that Chrome
 uses**, and draws them on the graphics card, so a word stays crisp whether it's a tiny label or fills the whole screen.
 
@@ -299,6 +305,12 @@ can be gold, glow, or be on fire.
 ---
 
 ## A full app framework: one app, as a window, a screen or an overlay
+
+<!-- DRAFT PICTURE, player in a small window: start -->
+
+<img src="docs/images/readme/one-app.avif" width="880" alt="A music player made with CrystalGUI, open in a window over a Minecraft garden. As its corner is dragged in, its wall of album covers fits itself to each size, until only the playing song's cover and its controls are left">
+
+<!-- DRAFT PICTURE, player in a small window: end -->
 
 You don't build screens in CrystalGUI. You build apps. Write one once, and the same code runs in **a window, across the whole
 screen, or as an overlay** on top of your program, with a stylesheet that adapts to each.

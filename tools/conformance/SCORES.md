@@ -5,15 +5,15 @@ web-platform-tests `0a65532a3871`.
 | Suite | Right | Of | | Left out |
 |---|---|---|---|---|
 | block | 309 | 327 | 94.4% |  |
-| css_flexbox | 1,000 | 1,321 | 75.7% | 35: form controls, which only a web page has; 7: frames and video, which aren't CSS; 124: needs JavaScript to run |
-| css_tables | 159 | 338 | 47.0% | 7: form controls, which only a web page has; 1: frames and video, which aren't CSS; 17: needs JavaScript to run; 1: the page can't be recorded |
+| css_flexbox | 1,004 | 1,321 | 76.0% | 35: form controls, which only a web page has; 7: frames and video, which aren't CSS; 124: needs JavaScript to run |
+| css_tables | 160 | 338 | 47.3% | 7: form controls, which only a web page has; 1: frames and video, which aren't CSS; 17: needs JavaScript to run; 1: the page can't be recorded |
 | flexbox | 707 | 711 | 99.4% | 11: scrollbars that take up room, as a browser's own do |
 | float | 61 | 63 | 96.8% |  |
-| grid | 676 | 713 | 94.8% | 1: Chrome fails it too; 3: form controls, which only a web page has; 2: needs JavaScript to run; 13: scrollbars that take up room, as a browser's own do; 2: the page can't be recorded |
+| grid | 678 | 713 | 95.0% | 1: Chrome fails it too; 3: form controls, which only a web page has; 2: needs JavaScript to run; 13: scrollbars that take up room, as a browser's own do; 2: the page can't be recorded |
 | grid_lanes | 116 | 119 | 97.4% |  |
-| movement | 48,967 | 53,980 | 90.7% | 3318: Chrome fails it too; 28: not a moment: the reading suite has it |
+| movement | 49,256 | 53,980 | 91.2% | 3318: Chrome fails it too; 28: not a moment: the reading suite has it |
 | names | 764 | 764 | 100.0% | 36: Chromium's own, which no stylesheet can use; 3: written in @page, for printing; 33: written in an at-rule, such as @font-face |
-| reading | 28,729 | 29,342 | 97.9% | 1467: Chrome fails it too; 16129: not played yet: computed; 3: not reading: the movement suite's |
+| reading | 28,785 | 29,342 | 98.1% | 1467: Chrome fails it too; 16129: not played yet: computed; 3: not reading: the movement suite's |
 | text-bidi | 582,553 | 582,553 | 100.0% |  |
 | text-bidi-java8 | 582,553 | 582,553 | 100.0% |  |
 | text-characters | 853 | 853 | 100.0% |  |

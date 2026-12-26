@@ -1204,7 +1204,7 @@ def take(names, only, keep_open=False):
         wanted[page.name] = [(picture, page.shots(picture)) for picture in page.pictures
                              if "same_as" not in picture and (not only or picture["name"] in only)]
         every = [shot for _, mine in wanted[page.name] for shot in mine]
-        if numbers and os.environ.get("STUDIO_SHOTS"):
+        if raw and os.environ.get("STUDIO_SHOTS"):
             # A file of shot ids, one a line: only those
             picked = set(Path(os.environ["STUDIO_SHOTS"]).read_text(encoding="utf-8").split())
             every = [shot for shot in every if shot["id"] in picked]

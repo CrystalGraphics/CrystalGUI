@@ -125,8 +125,6 @@ css/css-display/inheritance.html
   display isn't inherited
 css/css-display/parsing/display-valid.html
   takes display: contents
-  takes display: ruby
-  takes display: ruby-text
   takes display: flow list-item
   takes display: list-item flow
   takes display: flow-root list-item
@@ -253,20 +251,6 @@ css/css-grid/inheritance.html
   grid-column-start isn't inherited
   grid-row-end isn't inherited
   grid-row-start isn't inherited
-css/css-grid/parsing/grid-area-shorthand.html
-  expands grid-area: auto
-  expands grid-area: --a
-  expands grid-area: a / b
-  expands grid-area: a / b / c
-  expands grid-area: a / b / c / d
-  expands grid-area: +90 -a- / 2 i span
-  expands grid-area: 1 / 2 / 3 / 4
-  expands grid-row: auto
-  expands grid-row: one / 2
-  expands grid-row: 1 two / four 3
-  expands grid-column: 5 span
-  expands grid-column: 1 / two
-  expands grid-column: span 1 two / four 3 span
 css/css-grid/parsing/grid-area-valid.html
   takes grid-column-start: span calc(-2)
   takes grid-column-start: span min(-1, 6)
@@ -278,50 +262,8 @@ css/css-grid/parsing/grid-auto-columns-invalid.html
   refuses grid-auto-columns: none
 css/css-grid/parsing/grid-auto-rows-invalid.html
   refuses grid-auto-rows: none
-css/css-grid/parsing/grid-column-shorthand.html
-  expands grid-column: auto / auto
-  expands grid-column: auto
-  expands grid-column: 10 / auto
-  expands grid-column: 10
-  expands grid-column: -10 / auto
-  expands grid-column: -10
-  expands grid-column: span 2 / auto
-  expands grid-column: span 2
-  expands grid-column: 3 last / auto
-  expands grid-column: 3 last
-  expands grid-column: span first / auto
-  expands grid-column: span first
-  expands grid-column: span 2 first / auto
-  expands grid-column: span 2 first
-  expands grid-column: last / last
-  expands grid-column: last
-css/css-grid/parsing/grid-row-shorthand.html
-  expands grid-row: auto / auto
-  expands grid-row: auto
-  expands grid-row: 10 / auto
-  expands grid-row: 10
-  expands grid-row: -10 / auto
-  expands grid-row: -10
-  expands grid-row: span 2 / auto
-  expands grid-row: span 2
-  expands grid-row: 3 last / auto
-  expands grid-row: 3 last
-  expands grid-row: span first / auto
-  expands grid-row: span first
-  expands grid-row: span 2 first / auto
-  expands grid-row: span 2 first
-  expands grid-row: last / last
-  expands grid-row: last
 css/css-grid/parsing/grid-shorthand.html
-  expands grid: none
-  expands grid: 10px / 20%
-  expands grid: none / 10px
   expands grid: fit-content(calc(-0.5em + 10px)) / fit-content(calc(0.5em + 10px))
-  expands grid: [header-top] "a a a" [header-bottom] [main-top] "b b b" 1fr [main-bottom] / auto 1fr auto
-  expands grid: "a a a" "b b b" 1fr/ auto 1fr auto
-  expands grid: [] "a a a" [] [] "b b b" 1fr [] / [] auto 1fr [] auto []
-  expands grid: 10px / auto-flow dense 20px
-  expands grid: auto-flow dense 30px / 40px
 css/css-grid/parsing/grid-template-columns-valid.html
   takes grid-template-columns: calc(-0.5em + 10px)
   takes grid-template-columns: calc(0.5em + 10px)
@@ -469,8 +411,6 @@ css/css-position/inheritance.html
   position isn't inherited
 css/css-position/overlay/overlay-valid.html
   takes overlay: auto
-css/css-position/parsing/position-valid.html
-  takes position: static
 css/css-pseudo/parsing/highlight-pseudos-search-text.tentative.html
   takes selector ::search-text:current
   takes selector .a::search-text:current

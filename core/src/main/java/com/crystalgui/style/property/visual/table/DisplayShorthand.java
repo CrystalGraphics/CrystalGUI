@@ -61,6 +61,8 @@ public final class DisplayShorthand implements Shorthand {
             case "inline" -> InlineDisplay.INLINE;
             case "inline-block", "inline-flex", "inline-grid" -> InlineDisplay.INLINE_BLOCK;
             case "list-item" -> InlineDisplay.LIST_ITEM;
+            case "ruby" -> InlineDisplay.RUBY;
+            case "ruby-text" -> InlineDisplay.RUBY_TEXT;
             default -> InlineDisplay.NONE;
         };
         if (!part.equals("none")) display = "flex";

@@ -1,5 +1,7 @@
 package com.crystalgui.render;
 
+import com.crystalgraphics.text.render.CgTextDraw;
+import com.crystalgui.style.ComputedStyle;
 import com.crystalgraphics.variable.CgVar;
 import com.crystalgraphics.api.canvas.CgCanvas;
 import com.crystalgraphics.api.canvas.CgCanvasFrame;
@@ -80,6 +82,40 @@ public final class CgUiPaintContext {
     /** The element whose box is being painted, for what asks about it (a painter's input properties). */
     @Nullable
     private UIElement paintingElement;
+
+    /** The style whose background the letters being painted draw, or null. */
+    @Nullable
+    private ComputedStyle textBehind;
+
+    /**
+     * The style whose background letters painted now also draw: an element's with {@code background-clip: text}, its own
+     * or one above them.
+     */
+    @Nullable
+    public ComputedStyle textBehind() {
+        return textBehind;
+    }
+
+    /** Set by the box painter around such an element's subtree. */
+    public void textBehind(@Nullable ComputedStyle style) {
+        this.textBehind = style;
+    }
+
+    /** {@link #textBehind()}'s box in the coordinates of the box being painted; no width where the text fills it. */
+    private float behindX, behindY, behindW, behindH;
+
+    /** Set by the box painter around each box whose letters draw a background from a box above it. */
+    public void textBehindArea(float x, float y, float width, float height) {
+        behindX = x;
+        behindY = y;
+        behindW = width;
+        behindH = height;
+    }
+
+    /** Has {@code draw}'s clipped background spread over the box it came from, where that is not the text's own. */
+    public void spanBehind(CgTextDraw draw) {
+        if (textBehind != null && behindW > 0f) draw.paintBox(behindX, behindY, behindW, behindH);
+    }
 
     /** The element being painted now, or null outside a box. */
     @Nullable

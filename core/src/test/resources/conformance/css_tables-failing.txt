@@ -10,8 +10,6 @@ css/css-tables/absolute-tables-005.html
   every element is where Chrome puts it
 css/css-tables/absolute-tables-009.tentative.html
   every element is where Chrome puts it
-css/css-tables/absolute-tables-010.tentative.html
-  every element is where Chrome puts it
 css/css-tables/anonymous-table-cell-margin-collapsing.html
   every element is where Chrome puts it
 css/css-tables/baseline-vertical.html

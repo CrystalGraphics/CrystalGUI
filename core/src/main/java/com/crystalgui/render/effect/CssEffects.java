@@ -141,10 +141,17 @@ public final class CssEffects {
                          PaintBlendList fillBlend, StrokeColorList strokeColors, CgUiImage strokeImage,
                          StrokeWidthList strokeWidths, StrokeLinejoin join, PaintBreak strokeBreak,
                          float strokeOpacity, PaintBlendList strokeBlend, boolean picture, float lightAngle, Bevel bevel,
-                         float lightAltitude, Satin satin, int clippedColor, CgUiImage clippedImage) {
+                         float lightAltitude, Satin satin, int clippedColor, CgUiImage clippedImage,
+                         CgEffectPaint.Space clippedSpan) {
 
         /** Text's: its fills, strokes, {@code text-shadow} and the highlights' shadows. */
         public static Inputs text(GeneralGroup general, ComputedStyle computed, int color, List<HighlightStyle> highlights) {
+            return text(general, computed, color, highlights, null);
+        }
+
+        /** The same, the letters also drawing {@code behind}'s background, where an ancestor clips its own to them. */
+        public static Inputs text(GeneralGroup general, ComputedStyle computed, int color, List<HighlightStyle> highlights,
+                                  @Nullable ComputedStyle behind) {
             float fontSize = general.fontSize();
             int fill = computed.get(StylePropertyRegistry.FILL_COLOR).resolve(color);
             List<ShadowList> hs = new ArrayList<>(highlights.size());
@@ -153,19 +160,22 @@ public final class CssEffects {
                 hs.add(orNone(h.textShadow()));
                 hc.add(h.color(fill));
             }
-            return of(general, computed, fontSize, fill, color, orNone(general.textShadow()), hs, hc, false);
+            return of(general, computed, behind, fontSize, fill, color, orNone(general.textShadow()), hs, hc, false);
         }
 
         /** A picture's: its strokes and {@code picture-shadow}; its fill is the picture. */
         public static Inputs picture(GeneralGroup general, ComputedStyle computed, int color) {
-            return of(general, computed, general.fontSize(), color, color,
+            return of(general, computed, null, general.fontSize(), color, color,
                     orNone(computed.get(StylePropertyRegistry.PICTURE_SHADOW)), List.of(), List.of(), true);
         }
 
-        private static Inputs of(GeneralGroup general, ComputedStyle computed, float fontSize, int fill, int currentColor,
+        private static Inputs of(GeneralGroup general, ComputedStyle computed, @Nullable ComputedStyle behind,
+                                 float fontSize, int fill, int currentColor,
                                  ShadowList shadows, List<ShadowList> hs,
                                  List<Integer> hc, boolean picture) {
-            boolean clipped = !picture && computed.get(StylePropertyRegistry.BACKGROUND_CLIP).at(0) == BoxOrigin.TEXT;
+            // The element's own clipped background wins over one above it
+            ComputedStyle clip = !picture && computed.get(StylePropertyRegistry.BACKGROUND_CLIP).at(0) == BoxOrigin.TEXT
+                    ? computed : behind;
             return new Inputs(fontSize, fill, currentColor, general.strokeAlign(),
                     general.paintOrder(), shadows, hs, hc, computed.get(StylePropertyRegistry.FILL_IMAGE),
                     computed.get(StylePropertyRegistry.FILL_BREAK), computed.get(StylePropertyRegistry.FILL_OPACITY),
@@ -177,8 +187,10 @@ public final class CssEffects {
                     computed.get(StylePropertyRegistry.LIGHT_ANGLE), computed.get(StylePropertyRegistry.BEVEL),
                     computed.get(StylePropertyRegistry.LIGHT_ALTITUDE),
                     computed.get(StylePropertyRegistry.SATIN),
-                    clipped ? computed.get(StylePropertyRegistry.BACKGROUND_COLOR) : 0,
-                    clipped ? computed.get(StylePropertyRegistry.BACKGROUND_IMAGE) : CgUiImage.NONE);
+                    clip != null ? clip.get(StylePropertyRegistry.BACKGROUND_COLOR) : 0,
+                    clip != null ? clip.get(StylePropertyRegistry.BACKGROUND_IMAGE) : CgUiImage.NONE,
+                    // One from above spreads over the box it came from
+                    clip != computed ? CgEffectPaint.Space.BOX : CgEffectPaint.Space.RUN);
         }
     }
 
@@ -338,7 +350,7 @@ public final class CssEffects {
                         .opacity(in.strokeOpacity()).blend(blend), -1, i + 1));
             }
             List<Weighted> paints = new ArrayList<>(2);
-            if (m >= 0) weighted(images.get(m), in.strokeBreak(), 1f, paints);
+            if (m >= 0) weighted(images.get(m), in.strokeBreak(), CgEffectPaint.Space.RUN, 1f, paints);
             for (int k = 0; k < paints.size(); k++) {
                 CgEffectPaint paint = paints.get(k).paint();
                 out.add(new Part(CgEffect.stroke("stroke" + (i + 1) + "image" + (k == 0 ? "" : "-" + k)).width(width)
@@ -365,7 +377,7 @@ public final class CssEffects {
         List<CgUiImage> clipped = PaintImageProperty.layers(in.clippedImage());
         for (int i = clipped.size() - 1; i >= 0; i--) {
             List<Weighted> paints = new ArrayList<>(2);
-            weighted(clipped.get(i), in.fillBreak(), 1f, paints);
+            weighted(clipped.get(i), in.fillBreak(), in.clippedSpan(), 1f, paints);
             for (int k = 0; k < paints.size(); k++) {
                 out.add(new Part(CgEffect.fill("background" + (i + 1) + (k == 0 ? "" : "-" + k))
                         .paint(paints.get(k).paint()).opacity(paints.get(k).weight()), -1, 0));
@@ -376,7 +388,7 @@ public final class CssEffects {
         }
         for (int i = images.size() - 1; i >= 0; i--) {
             List<Weighted> paints = new ArrayList<>(2);
-            weighted(images.get(i), in.fillBreak(), 1f, paints);
+            weighted(images.get(i), in.fillBreak(), CgEffectPaint.Space.RUN, 1f, paints);
             for (int k = 0; k < paints.size(); k++) {
                 out.add(new Part(CgEffect.fill("fill" + (i + 1) + (k == 0 ? "" : "-" + k)).paint(paints.get(k).paint())
                         .opacity(in.fillOpacity() * paints.get(k).weight())
@@ -395,27 +407,28 @@ public final class CssEffects {
      * different ones) is {@code from} at {@code 1 - t} under {@code to} at {@code t}, which an alpha-blended pair
      * shows as a dissolve; one of a single material's arguments is that material, drawn once.
      */
-    private static void weighted(CgUiImage image, PaintBreak span, float weight, List<Weighted> out) {
+    private static void weighted(CgUiImage image, PaintBreak span, CgEffectPaint.Space whole, float weight,
+                                 List<Weighted> out) {
         if (weight <= 0f) return;
         if (image instanceof CgUiImage.CrossFade f && MaterialArguments.id(f) == null) {
-            weighted(f.from(), span, weight * (1f - f.t()), out);
-            weighted(f.to(), span, weight * f.t(), out);
+            weighted(f.from(), span, whole, weight * (1f - f.t()), out);
+            weighted(f.to(), span, whole, weight * f.t(), out);
             return;
         }
-        CgEffectPaint paint = paint(image, span);
+        CgEffectPaint paint = paint(image, span, whole);
         if (paint != null) out.add(new Weighted(paint, weight));
     }
 
     /** A {@code <paint>} layer as an effect paints it; null for {@code none} and for an image effects cannot paint. */
-    private static CgEffectPaint paint(CgUiImage image, PaintBreak span) {
+    private static CgEffectPaint paint(CgUiImage image, PaintBreak span, CgEffectPaint.Space whole) {
         return switch (image) {
             // The span's size is not known here, so a corner, an extent or a length is read as over a square
             case CgUiImage.Gradient g -> CgEffectPaint.gradient(
-                    g.variant() == CgUiImage.Gradient.Variant.DISTANCE ? CgEffectPaint.Space.DISTANCE : space(span),
+                    g.variant() == CgUiImage.Gradient.Variant.DISTANCE ? CgEffectPaint.Space.DISTANCE : space(span, whole),
                     g.paint(1f, 1f));
-            case CgUiImage.Picture p -> CgEffectPaint.image(p.path()).spanning(space(span));
+            case CgUiImage.Picture p -> CgEffectPaint.image(p.path()).spanning(space(span, whole));
             case CgUiImage.Tiled t -> {
-                CgEffectPaint tiled = CgEffectPaint.image(t.source().path()).spanning(space(span))
+                CgEffectPaint tiled = CgEffectPaint.image(t.source().path()).spanning(space(span, whole))
                         .tiled(t.scale(), t.angle(), t.phaseX(), t.phaseY());
                 yield t.fixed() ? tiled.fixedToCanvas() : tiled;
             }
@@ -449,9 +462,9 @@ public final class CssEffects {
         });
     }
 
-    private static CgEffectPaint.Space space(PaintBreak span) {
+    private static CgEffectPaint.Space space(PaintBreak span, CgEffectPaint.Space whole) {
         return switch (span) {
-            case BOUNDING_BOX -> CgEffectPaint.Space.RUN;
+            case BOUNDING_BOX -> whole;
             case CLONE -> CgEffectPaint.Space.LINE;
             case GLYPH -> CgEffectPaint.Space.GLYPH;
         };
@@ -469,7 +482,7 @@ public final class CssEffects {
             if (s.inset() != inset) continue;
             // A shadow with no offset is a glow, as Photoshop's layer styles name it
             List<Weighted> paints = new ArrayList<>(2);
-            if (s.material() != null) weighted(s.material(), PaintBreak.BOUNDING_BOX, 1f, paints);
+            if (s.material() != null) weighted(s.material(), PaintBreak.BOUNDING_BOX, CgEffectPaint.Space.RUN, 1f, paints);
             int count = s.material() != null ? paints.size() : 1;
             for (int k = 0; k < count; k++) {
                 String id = prefix + i + (k == 0 ? "" : "-" + k);

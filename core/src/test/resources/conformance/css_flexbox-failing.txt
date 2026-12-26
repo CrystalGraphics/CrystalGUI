@@ -32,8 +32,6 @@ css/css-flexbox/abspos/flex-abspos-staticpos-justify-content-vertWM-001.html
   every element is where Chrome puts it
 css/css-flexbox/abspos/flex-abspos-staticpos-justify-content-vertWM-002.html
   every element is where Chrome puts it
-css/css-flexbox/abspos/position-absolute-002.html
-  every element is where Chrome puts it
 css/css-flexbox/abspos/position-absolute-003.html
   every element is where Chrome puts it
 css/css-flexbox/abspos/position-absolute-containing-block-001.html
@@ -312,10 +310,6 @@ css/css-flexbox/flexbox-align-self-horiz-002.xhtml
   every element is where Chrome puts it
 css/css-flexbox/flexbox-align-self-vert-rtl-004.xhtml
   every element is where Chrome puts it
-css/css-flexbox/flexbox-baseline-single-item-001a.html
-  every element is where Chrome puts it
-css/css-flexbox/flexbox-baseline-single-item-001b.html
-  every element is where Chrome puts it
 css/css-flexbox/flexbox-basic-block-horiz-001v.xhtml
   every element is where Chrome puts it
 css/css-flexbox/flexbox-basic-block-vert-001v.xhtml
@@ -547,8 +541,6 @@ css/css-flexbox/negative-available-size-crash.html
 css/css-flexbox/negative-overflow.html
   every element is where Chrome puts it
 css/css-flexbox/nested-flex-image-loading-invalidates-intrinsic-sizes.html
-  every element is where Chrome puts it
-css/css-flexbox/order/order-abs-children-painting-order.html
   every element is where Chrome puts it
 css/css-flexbox/ortho-table-item-001.html
   every element is where Chrome puts it

@@ -1821,8 +1821,9 @@ public class UIElement extends UINode implements EventTarget, Styleable {
                 for (UIElement node : composedSubtree()) engine.markFontRelative(node);
             }
         }
-        // `ex` and `ch` are of the font, and cost nothing in a document that writes neither
-        if (property == StylePropertyRegistry.FONT_FAMILY || property == StylePropertyRegistry.FONT_SIZE_ADJUST) {
+        // `ex` and `ch` are of the font and `lh` of the line, and cost nothing in a document that writes none
+        if (property == StylePropertyRegistry.FONT_FAMILY || property == StylePropertyRegistry.FONT_SIZE_ADJUST
+                || property == StylePropertyRegistry.LINE_HEIGHT) {
             StyleEngine engine = styleEngine();
             if (engine != null && engine.usesFontUnits()) {
                 // The match that sets a first font resolved against the one before; what is below is not matched yet
@@ -1861,6 +1862,8 @@ public class UIElement extends UINode implements EventTarget, Styleable {
         if (property == LayoutProperties.DISPLAY) displayChanged();
         // The box tree hosts siblings in `order`, so a change re-hosts them
         if (property == StylePropertyRegistry.ORDER) structureChanged();
+        // Whether its children have an order at all, on the web's set
+        if (property == LayoutProperties.DISPLAY && getStyle().webDefaults()) structureChanged();
         // content-visibility: hidden takes the contents' boxes away, so it changes what the box tree walks
         if (property == WebCompat.CONTENT_VISIBILITY) structureChanged();
         // Decorations are drawn by the text below, whose own style doesn't change with them
