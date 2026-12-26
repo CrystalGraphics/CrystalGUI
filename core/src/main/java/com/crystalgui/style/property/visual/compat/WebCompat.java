@@ -1,5 +1,7 @@
 package com.crystalgui.style.property.visual.compat;
 
+import java.util.regex.Pattern;
+import java.util.regex.Matcher;
 import com.crystalgui.style.property.visual.ClipPath;
 import com.crystalgui.style.property.visual.ClipPathProperty;
 import javax.annotation.Nullable;
@@ -237,6 +239,48 @@ public final class WebCompat {
         return String.valueOf(Math.max(1, Math.round(a + (b - a) * t)));
     }
 
+    private static final Pattern NUMBER_AND_UNIT = Pattern.compile("([+-]?(?:\\d*\\.)?\\d+)([a-z%]*)");
+
+    /**
+     * Word by word, numbers of one unit blended and never below zero, which none of these take; a {@code 0} needs no
+     * unit. Any other difference changes the whole value halfway.
+     */
+    private static String blendNumbers(String from, String to, float t) {
+        String[] a = from.trim().split("\\s+"), b = to.trim().split("\\s+");
+        String nearer = t < 0.5f ? from : to;
+        if (a.length != b.length) return nearer;
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < a.length; i++) {
+            if (i > 0) out.append(' ');
+            if (a[i].equals(b[i])) {
+                out.append(a[i]);
+                continue;
+            }
+            Matcher x = NUMBER_AND_UNIT.matcher(a[i]), y = NUMBER_AND_UNIT.matcher(b[i]);
+            if (!x.matches() || !y.matches()) return nearer;
+            float p = Float.parseFloat(x.group(1)), q = Float.parseFloat(y.group(1));
+            String unit = p == 0f && x.group(2).isEmpty() ? y.group(2) : x.group(2);
+            if (!unit.equals(q == 0f && y.group(2).isEmpty() ? unit : y.group(2))) return nearer;
+            float value = Math.max(0f, p + (q - p) * t);
+            out.append(value == Math.rint(value) ? String.valueOf((long) value) : String.valueOf(value)).append(unit);
+        }
+        return out.toString();
+    }
+
+    /** As {@link #blendNumbers}, held to 1: the threshold is a fraction, and an easing can overshoot it. */
+    private static String blendThreshold(String from, String to, float t) {
+        String mixed = blendNumbers(from, to, t);
+        return !mixed.endsWith("%") && Float.parseFloat(mixed) > 1f ? "1" : mixed;
+    }
+
+    private static String blendContentVisibility(String from, String to, float t) {
+        if (t <= 0f) return from;
+        if (t >= 1f) return to;
+        if (from.equals("hidden")) return to;
+        if (to.equals("hidden")) return from;
+        return t < 0.5f ? from : to;
+    }
+
     private static String blendShape(String from, String to, float t) {
         ClipPath a = shapeOf(from), b = shapeOf(to);
         if (a != null && b != null) {
@@ -312,7 +356,9 @@ public final class WebCompat {
     }
 
     public static final StyleProperty<String> CONTENT_VISIBILITY = keyword("content-visibility", "visible", false,
-            "visible", "auto", "hidden");
+            "visible", "auto", "hidden")
+            // The contents stay shown throughout a change to or from `hidden`; `auto` and `visible` swap halfway
+            .setAllowTransition(true).setDiscrete(true).setInterpolator(WebCompat::blendContentVisibility);
     public static final StyleProperty<String> CONTAIN_INTRINSIC_WIDTH = intrinsic("contain-intrinsic-width");
     public static final StyleProperty<String> CONTAIN_INTRINSIC_HEIGHT = intrinsic("contain-intrinsic-height");
 
@@ -322,7 +368,8 @@ public final class WebCompat {
             if (!v.startsWith("auto ")) return false;
             String rest = v.substring(5).trim();
             return rest.equals("none") || length(rest, false);
-        });
+        })
+                .setAllowTransition(true).setInterpolator(WebCompat::blendNumbers);
     }
 
     // ── lists ──
@@ -360,7 +407,8 @@ public final class WebCompat {
     public static final StyleProperty<String> TEXT_RENDERING = keyword("text-rendering", "auto", true,
             "auto", "optimizespeed", "optimizelegibility", "geometricprecision");
     public static final StyleProperty<String> TEXT_SIZE_ADJUST = prop("text-size-adjust", "auto", true,
-            v -> v.equals("none") || v.equals("auto") || v.endsWith("%") && length(v, true) || v.startsWith("calc("));
+            v -> v.equals("none") || v.equals("auto") || v.endsWith("%") && length(v, true) || v.startsWith("calc("))
+            .setAllowTransition(true).setInterpolator(WebCompat::blendNumbers);
     public static final StyleProperty<String> TEXT_FIT = prop("text-fit", "none", true, v -> {
         if (v.equals("none")) return true;
         List<String> t = CssParsingUtil.splitTopLevelSpaces(v);
@@ -396,9 +444,11 @@ public final class WebCompat {
         }
         return shape || box;
     }, WebCompat::canonical).setAllowTransition(true).setInterpolator(WebCompat::blendShape);
-    public static final StyleProperty<String> SHAPE_MARGIN = prop("shape-margin", "0px", false, v -> length(v, true));
+    public static final StyleProperty<String> SHAPE_MARGIN = prop("shape-margin", "0px", false, v -> length(v, true))
+            .setAllowTransition(true).setInterpolator(WebCompat::blendNumbers);
     public static final StyleProperty<String> SHAPE_IMAGE_THRESHOLD = prop("shape-image-threshold", "0", false,
-            v -> number(v) || v.endsWith("%") && number(v.substring(0, v.length() - 1)));
+            v -> number(v) || v.endsWith("%") && number(v.substring(0, v.length() - 1)))
+            .setAllowTransition(true).setInterpolator(WebCompat::blendThreshold);
     public static final StyleProperty<String> OBJECT_VIEW_BOX = prop("object-view-box", "none", false,
             v -> v.equals("none") || function(v, "inset", "rect", "xywh"), WebCompat::canonical)
             .setAllowTransition(true).setInterpolator(WebCompat::blendShape);

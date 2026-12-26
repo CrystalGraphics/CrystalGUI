@@ -544,7 +544,7 @@ public final class ElementStyle {
 
         var engine = host.styleEngine();
         // A starting style is where a transition runs from, never the end of one
-        if ((wasResolved && !arriving || cascaded) && !starting && p.isAllowTransition() && engine != null) {
+        if ((wasResolved && !arriving || cascaded) && !starting && engine != null) {
             // No candidate left (a :hover-only rule's removed, with none beneath it) displays what the element
             // inherits, else the initial value: the ends a transition runs between, never null
             T transitionFrom = oldValue != null ? oldValue : inheritedOrInitial(p, false, wasInherit);

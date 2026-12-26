@@ -76,6 +76,12 @@ public final class CssNumbers {
     private CssNumbers() {
     }
 
+    /** Partway between two numbers where NaN stands for {@code auto}, which changes halfway. */
+    public static float blendAuto(float from, float to, float t) {
+        if (Float.isNaN(from) || Float.isNaN(to)) return t < 0.5f ? from : to;
+        return from + (to - from) * t;
+    }
+
     /** Partway between two zooms; one that overshoots to nothing is 1, as a written 0 is. */
     public static float blendZoom(float from, float to, float t) {
         float zoom = from + (to - from) * t;

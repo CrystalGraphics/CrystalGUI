@@ -965,6 +965,10 @@ public final class AnimationEngine {
             cancelTransition(element, property);
             return false;
         }
+        if (!property.isAllowTransition() && !transitionsDiscretely(element, property)) {
+            cancelTransition(element, property);
+            return false;
+        }
         TransitionSpec spec = specs == null ? transitionSpec(element, property) : specFor(specs, property);
         // A property that cannot be blended changes at once unless the transition says `allow-discrete`
         boolean discrete = property.isDiscrete() || property.getInterpolator() == IValueInterpolator.BINARY
@@ -1325,6 +1329,25 @@ public final class AnimationEngine {
                 style.getComputed(StylePropertyRegistry.TRANSITION_DELAY),
                 style.getComputed(StylePropertyRegistry.TRANSITION_BEHAVIOR));
         return specFor(specs, property);
+    }
+
+    /**
+     * Whether a property with no transition of its own can still change at the middle of one: any but the
+     * {@code transition} and {@code animation} ones can, where the element says {@code allow-discrete}. Asked before
+     * the specs are built, as it is asked of every such property that changes.
+     */
+    private static boolean transitionsDiscretely(Styleable element, StyleProperty<?> property) {
+        if (property.name.startsWith("transition") || property.name.startsWith("animation")
+                || property == StylePropertyRegistry.INTERPOLATE_SIZE) return false;
+        ElementStyle style = element.getStyle();
+        List<TransitionSpec> specs = style.getComputed(StylePropertyRegistry.TRANSITION);
+        if (specs != null) {
+            for (TransitionSpec spec : specs) {
+                if (spec.allowDiscrete()) return true;
+            }
+        }
+        List<String> behaviors = style.getComputed(StylePropertyRegistry.TRANSITION_BEHAVIOR);
+        return behaviors != null && behaviors.contains("allow-discrete");
     }
 
     @Nullable
