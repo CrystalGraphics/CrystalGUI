@@ -76,7 +76,7 @@ resolves the same property, so both builds pick the same node.
 ./gradlew singleJar languageJar checkSingleJar checkLanguageJar
 ./gradlew deploySingleJars                                  # both, plus CrystalGraphics', into every Prism instance
 ./gradlew :core:headlessTest                                # server-side tests, no CrystalGraphics core
-./gradlew :core:trackedTest                                 # every shipped shader and keyword variant, linked as on Vulkan
+./gradlew :gl-debug-harness:runHarness --args="--mode=shader-compile-audit --rhi=vulkan"   # every shipped shader and keyword variant, by the driver
 ./gradlew :core:test --tests "<Class>"                      # name classes: `com.crystalgui.ui.*` never reports
 ./gradlew :runtime:mc:modern:<branch>:<version>:serverSmoke -PcgAcceptEula   # nodes with a dev run
 ./gradlew :runtime:mc:1710:serverSmoke
@@ -292,7 +292,7 @@ descriptors) it sees, because the jars are the ones that ship.
 |---|---|---|
 | `checkAllTargets` | every node compiles against its Minecraft | anything at runtime |
 | `headlessTest` | engine logic with no CrystalGraphics core — what a dedicated server has | loaders |
-| `trackedTest` | every shipped shader and keyword variant compiled to SPIR-V and linked, as on Vulkan | a driver: what a pipeline asks of the device is the harness's audit, `--rhi=vulkan` |
+| harness `shader-compile-audit`, `--rhi=vulkan` or `gl` | every shipped shader, kernel and keyword variant compiled and its pipeline built, by the real driver | whether the picture is right |
 | `serverSmoke` (dev) | a real server boots, the stack comes up, no client-only class loaded | packaging, remapping, relocation |
 | `server_smoke.py` | the same on the SHIPPED jars, legacy Forge | clients |
 | `prodSmoke` | the shipped jars on real clients: load a world, open the editor, capture | behaviour past the first screen |
