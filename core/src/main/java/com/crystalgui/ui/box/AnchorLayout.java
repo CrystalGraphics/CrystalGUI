@@ -149,9 +149,9 @@ final class AnchorLayout {
             // From the containing block's padding edge; a fixed box does not move with what scrolls
             float from = horizontal
                     ? absoluteX(anchor) - absoluteX(host) - host.border.left
-                    + (box.fixedIn != null ? 0f : host.scrollLeft() * host.zoom())
+                    + (box.screenFixed ? 0f : host.scrollLeft() * host.zoom())
                     : absoluteY(anchor) - absoluteY(host) - host.border.top
-                    + (box.fixedIn != null ? 0f : host.scrollTop() * host.zoom());
+                    + (box.screenFixed ? 0f : host.scrollTop() * host.zoom());
             float coordinate = (from + side * (horizontal ? anchor.width : anchor.height)) / zoom;
             return fromEnd ? (horizontal ? width : height) - coordinate : coordinate;
         }, horizontal || !inset ? width : height);

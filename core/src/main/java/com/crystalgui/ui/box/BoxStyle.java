@@ -66,7 +66,6 @@ public final class BoxStyle {
     private BoxStyle() {
     }
 
-    /** Writes every layout-facing value of {@code computed} into {@code bridge}'s style. */
     /** {@code position: static}: said outright, or the web's set with no {@code position} written from a sheet or Java. */
     static boolean isStatic(ComputedStyle c) {
         return c.get(StylePropertyRegistry.POSITION_SCHEME) == PositionScheme.STATIC
@@ -75,6 +74,7 @@ public final class BoxStyle {
                 && (c.isSet(StylePropertyRegistry.POSITION_SCHEME) || !c.isSet(LayoutProperties.POSITION));
     }
 
+    /** Writes every layout-facing value of {@code computed} into {@code bridge}'s style. */
     public static void apply(TaffyBridge bridge, ComputedStyle c) {
         apply(bridge, c, false);
     }
