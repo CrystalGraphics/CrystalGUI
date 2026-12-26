@@ -95,6 +95,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.Deque;
 import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -619,9 +620,13 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
     /** {@link #drawnOffset}'s inverse: inside what one character became, that character's offset. */
     private int writtenOffset(int drawn) {
         if (drawn < 0 || !transformLengthens()) return drawn;
-        int at = 0;
-        while (at < transformedFrom.length() && drawnOffset(at + 1) <= drawn) at++;
-        return at;
+        int low = 0, high = transformedFrom.length();
+        while (low < high) {
+            int mid = (low + high + 1) >>> 1;
+            if (drawnOffset(mid) <= drawn) low = mid;
+            else high = mid - 1;
+        }
+        return low;
     }
 
     private String ownContent() {
@@ -838,6 +843,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
                 || Float.compare(ownDecoration(StylePropertyRegistry.TEXT_UNDERLINE_OFFSET), shapedUnderlineOffset) != 0
                 || !palette.equals(shapedPalette)) {
             paragraph = shape(currentText, family, styles);
+            emphasisMarks.clear();
             minContent = Float.NaN;
             shapedPalette = palette;
             shapedText = currentText;
@@ -973,13 +979,38 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
         return from + (Float.isNaN(offset) ? 0f : offset);
     }
 
+    /** One {@code text-emphasis} mark laid out, for one of the fonts the paragraph is drawn in. */
+    private record EmphasisMark(CgTextLayout layout, CgFontFamily family, float ascent, float descent) {
+    }
+
+    private final Map<CgFont, EmphasisMark> emphasisMarks = new HashMap<>(2);
+    private String emphasisMarked = "";
+    private int emphasisSize;
+
+    /** The mark beside text in {@code own}, made once for each font and paragraph. */
+    private EmphasisMark emphasisMark(@Nullable CgFont own, CgFontFamily family) {
+        EmphasisMark made = emphasisMarks.get(own);
+        if (made != null) return made;
+        // The text's own font has the mark that suits its script: a Japanese face's circle fills its em
+        CgFontFamily drawn = own != null && own.canDisplayCodePoint(emphasisMarked.codePointAt(0))
+                ? CgFontFamily.of(own.atSize(emphasisSize)) : family.atSize(emphasisSize);
+        CgTextLayout layout = CgTextLayout.of(emphasisMarked, drawn).build();
+        made = new EmphasisMark(layout, drawn, layout.metrics().getAscender(), layout.metrics().getDescender());
+        emphasisMarks.put(own, made);
+        return made;
+    }
+
     /** The marks of {@code text-emphasis}, over or under every character but spaces and punctuation, as in Blink. */
     private void paintEmphasis(CgUiPaintContext ctx, CgTextLayout layout, CgFontFamily family, float x, float y) {
         TextEmphasis.Style marks = computedStyle().get(StylePropertyRegistry.TEXT_EMPHASIS_STYLE);
         if (marks.mark().isEmpty()) return;
         boolean under = computedStyle().get(StylePropertyRegistry.TEXT_EMPHASIS_POSITION).under();
         int size = Math.max(1, Math.round(getStyle().getGeneralGroup().fontSize() / 2f));
-        CgFontFamily small = family.atSize(size);
+        if (size != emphasisSize || !marks.mark().equals(emphasisMarked)) {
+            emphasisSize = size;
+            emphasisMarked = marks.mark();
+            emphasisMarks.clear();
+        }
         int color = computedStyle().argb(StylePropertyRegistry.TEXT_EMPHASIS_COLOR);
         String content = content();
         var baked = layout.baked();
@@ -999,12 +1030,9 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
                 int from = paragraph + run.sourceStart(), to = paragraph + run.sourceEnd();
                 int[] chars = from < to && to <= content.length()
                         ? charsByByte(content.substring(from, to)) : null;
-                // The text's own font has the mark that suits its script: a Japanese face's circle fills its em
-                CgFont own = run.resolvedFont();
-                CgFontFamily drawn = own != null && own.canDisplayCodePoint(marks.mark().codePointAt(0))
-                        ? CgFontFamily.of(own.atSize(size)) : small;
-                CgTextLayout mark = CgTextLayout.of(marks.mark(), drawn).build();
-                float ascent = mark.metrics().getAscender(), descent = mark.metrics().getDescender();
+                EmphasisMark made = emphasisMark(run.resolvedFont(), family);
+                CgTextLayout mark = made.layout();
+                float ascent = made.ascent(), descent = made.descent();
                 // Blink places the mark's own em box against the text's ascent or descent
                 float top = under
                         ? baseline + layout.metrics().getDescender() + size * ascent / (ascent + descent) - ascent
@@ -1013,7 +1041,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
                     if (chars != null && run.clusterIds()[g] < chars.length) {
                         int c = content.codePointAt(from + chars[run.clusterIds()[g]]);
                         if (takesEmphasis(c)) {
-                            ctx.canvas().textDraw().layout(mark).family(drawn).color(color)
+                            ctx.canvas().textDraw().layout(mark).family(made.family()).color(color)
                                     .at(x + pen + (advances[g] - mark.totalWidth()) / 2f, y + top).submit();
                         }
                     }

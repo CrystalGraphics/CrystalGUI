@@ -122,6 +122,8 @@ public final class ElementFont {
         lang = content;
         for (int i = 0; i < seen.length; i++) {
             Object now = computed.get(PROPERTIES.get(i));
+            // Only whether text is spaced reaches the font, so an animated spacing keeps it
+            if (PROPERTIES.get(i) == StylePropertyRegistry.LETTER_SPACING) now = ((Number) now).floatValue() != 0f;
             // Values are the cascade's own objects, so a number alone needs comparing by value
             if (now != seen[i] && !(now instanceof Number && Objects.equals(now, seen[i]))) {
                 seen[i] = now;
