@@ -49,8 +49,17 @@ All of it is drawn on the graphics card, through Vulkan or OpenGL.
 
 ## How close is it to Chrome?
 
-We give CrystalGUI and Chrome the same tests, and compare the answers. **We didn't write them:** they come from the people who
-make browsers, the group that sets the standard for text, and a layout library that other engines are built on.
+We give CrystalGUI and Chrome the same tests, and compare the answers. **We didn't write any of them.** They come from:
+
+- **The browser makers:** Apple (Safari), Google (Chrome), Microsoft (Edge) and Mozilla (Firefox). Together with the W3C, which sets the
+  web's standards, they look after [web-platform-tests](https://github.com/web-platform-tests/wpt), one huge set of tests that they
+  all share. It's how browsers themselves are judged, and [their scores are public](https://wpt.fyi).
+- **[Unicode](https://www.unicode.org):** the group that decides how text works on every computer. It publishes tests for its own
+  rules, and the text library inside Chrome is tested with the same ones.
+- **[Taffy](https://github.com/DioxusLabs/taffy):** the layout library in the Zed editor, the Bevy game engine and the Servo browser. It
+  has hundreds of small test pages for flexbox and grid. We measure the right answers in Chrome.
+- **[Chromium](https://www.chromium.org/Home/):** the browser that Chrome is built on. Its source code lists every CSS property it knows, and
+  we ask about each one.
 
 | What we test | Whose tests | Score | What counts as right |
 |---|---|---|---|
