@@ -335,6 +335,8 @@ public final class FontFamilyCache {
             List<String> rest = stack.subList(i + 1, stack.size());
             List<FontFaceRule> declared = declared(entry, width);
             if (!declared.isEmpty()) {
+                // Nothing here will ever load: the stack goes on, so bold and italic are the next entry's
+                if (absent(declared, fonts)) continue;
                 List<CgFontFamilyGroup.Face> faces = new ArrayList<>();
                 if (ranged(declared)) {
                     // Rules of one weight and style are one face between them
@@ -381,6 +383,18 @@ public final class FontFamilyCache {
             }
         }
         return CgFontFamilyGroup.ofRegular(regular);
+    }
+
+    /** Whether every source of every rule is a {@code local()} that is not installed. */
+    private static boolean absent(List<FontFaceRule> rules, @Nullable CgSystemFonts fonts) {
+        for (FontFaceRule rule : rules) {
+            for (FontFaceRule.Source source : rule.sources()) {
+                if (!source.local() || fonts != null && fonts.find(source.name(), styleOf(rule.capabilities())) != null) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
     /** {@code face}, then every entry of {@code rest} that loads at {@code style}, then the installed fonts. */
