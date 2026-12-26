@@ -51,6 +51,20 @@ public record FontVariations(String css, Map<String, Float> axes) {
         return null;
     }
 
+    /** {@code over}'s settings added to {@code under}'s of the same axes; other sets take {@code over}. */
+    public static FontVariations add(FontVariations under, FontVariations over) {
+        if (under.axes.isEmpty() || !under.axes.keySet().equals(over.axes.keySet())) return over;
+        StringBuilder css = new StringBuilder();
+        Matcher found = SETTING.matcher(under.css);
+        for (int at = 0; found.region(at, under.css.length()).lookingAt(); at = found.end() + 1) {
+            String tag = found.group(2);
+            css.append(css.isEmpty() ? "\"" : ", \"").append(tag).append("\" ").append(under.axes.get(tag) + over.axes.get(tag));
+            if (found.end() >= under.css.length()) break;
+        }
+        FontVariations sum = parse(css.toString());
+        return sum != null ? sum : over;
+    }
+
     /** Partway between two settings of the same axes, in {@code from}'s order; other sets change halfway. */
     public static FontVariations interpolate(FontVariations from, FontVariations to, float t) {
         if (from.axes.isEmpty() || !from.axes.keySet().equals(to.axes.keySet())) return t < 0.5f ? from : to;
