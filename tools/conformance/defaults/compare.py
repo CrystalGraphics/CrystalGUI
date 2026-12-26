@@ -26,7 +26,7 @@ def load(file):
     for line in gzip.decompress(file.read_bytes()).decode("utf-8").split("\n"):
         if line.startswith("# frame "):
             frame = line[8:]
-        elif line:
+        elif line and not line.startswith("uses\t"):
             cells = NOISE.sub(lambda found: str(round(float(found[0]), 5)), line.rstrip("\t")).split("\t")
             out[frame, cells[0], cells[1]] = cells
     return out

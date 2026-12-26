@@ -16019,6 +16019,7 @@ com/crystalgui/style/sheet/StyleSheet
   method public keyframes (Ljava/lang/String;)Lcom/crystalgui/style/animation/Keyframes;
   method public keyframesRule (Ljava/lang/String;)Lcom/crystalgui/style/sheet/KeyframesRule;
   method public layers ()Ljava/util/List;
+  method public names ()Ljava/util/Collection;
   method public positionTry (Ljava/lang/String;)Lcom/crystalgui/style/sheet/PositionTryRule;
   method public properties ()Ljava/util/Map;
   method public revision ()I

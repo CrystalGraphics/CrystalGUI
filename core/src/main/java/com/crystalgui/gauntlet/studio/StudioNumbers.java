@@ -4,6 +4,7 @@ import com.crystalgui.core.data.Transform2D;
 import com.crystalgui.style.ComputedStyle;
 import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.StylePropertyRegistry;
+import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
@@ -15,6 +16,8 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.regex.Pattern;
 
 /**
@@ -25,6 +28,9 @@ import java.util.regex.Pattern;
  * StudioNumbers.write(out, "app", document, document);     // every element, placed from the document's corner
  * StudioNumbers.write(out, "window", desktop, frame);      // one subtree, placed from its own corner
  * }</pre>
+ *
+ * <p>Each tree ends with two lines saying what reaches it, {@code uses}: the stylesheets its document holds and the
+ * element types written.</p>
  *
  * <p>A line is tab separated: the tree's name, the path from {@code top}, the element, its corners and size, what's
  * scrolled and painted past it, what's on top at its centre, where its text's lines fall, then each value that isn't
@@ -47,11 +53,17 @@ final class StudioNumbers {
         Box from = top.box();
         Vector2f origin = from == null || top == document
                 ? new Vector2f() : Transform2D.apply(from.localToWorld(), 0f, 0f, new Vector2f());
-        element(out, tree, "0", top, root, origin, properties);
+        Set<String> types = new TreeSet<>();
+        element(out, tree, "0", top, root, origin, properties, types);
+        Set<String> sheets = new TreeSet<>();
+        for (StyleSheet sheet : document.styles().getSheets()) sheets.addAll(sheet.names());
+        out.append("uses\t").append(tree).append(" sheets\t").append(String.join(" ", sheets)).append('\n');
+        out.append("uses\t").append(tree).append(" types\t").append(String.join(" ", types)).append('\n');
     }
 
     private static void element(StringBuilder out, String tree, String path, UIElement at, @Nullable Box root,
-                                Vector2f origin, List<StyleProperty<?>> properties) {
+                                Vector2f origin, List<StyleProperty<?>> properties, Set<String> types) {
+        types.add(at.tagName());
         out.append(tree).append('\t').append(path).append('\t').append(name(at)).append('\t');
         Box box = at.box();
         if (box == null) {
@@ -80,7 +92,7 @@ final class StudioNumbers {
         out.append('\n');
         List<UIElement> children = at.composedChildren();
         for (int i = 0; i < children.size(); i++) {
-            element(out, tree, path + "/" + i, children.get(i), root, origin, properties);
+            element(out, tree, path + "/" + i, children.get(i), root, origin, properties, types);
         }
     }
 

@@ -558,6 +558,8 @@ public final class StudioPlayer {
             return true;
         });
         cards = next;
+        // A stage's plain stills need no window, and the desktop takes the rest
+        cards.removeIf(this::takeDirect);
         if (cards.isEmpty()) return;
         hostCard = null;
         for (StudioCard card : cards) if (card.needsHostInput() || card.gameScreen()) hostCard = card;
@@ -1545,6 +1547,15 @@ public final class StudioPlayer {
     /** Whether the shot is written as numbers: taken just as a picture is, with its elements kept for its pixels. */
     private static boolean numbers(StudioCard card) {
         return flag(card.shot, "numbers");
+    }
+
+    private boolean takeDirect(StudioCard card) {
+        if (!StudioDirect.takes(card.shot)) return false;
+        guard(card, () -> {
+            card.numbers.append(StudioDirect.numbers(card.shot, (float) number(card.shot, "scale", UiScale.screen())));
+            finished(card);
+        });
+        return true;
     }
 
     /** A clip's moment, if this frame is one. */
