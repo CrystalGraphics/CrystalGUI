@@ -390,10 +390,8 @@ class Page:
         return css
 
     def saved_as(self, picture):
-        """The name of a picture's file: a clip's is what clips.py saves."""
-        whole = {**self.defaults, **picture}
-        clip = "moment" not in whole and "moments" not in whole and "clip" in self.shots(picture)[0]
-        return picture["name"] + (clips.ending(whole) if clip else ".webp")
+        """The name of a picture's file."""
+        return picture["name"] + clips.ending({**self.defaults, **picture})
 
     def inputs(self, picture):
         """A hash of everything that decides how a picture looks: what makes it out of date."""
@@ -1491,12 +1489,12 @@ def make(page, picture, shots, out, results):
         return shown
 
     if "moment" in picture:
-        compose.save(taken(shots[0], 1), file)
+        clips.save_still(taken(shots[0], 1), file)
         return file, bool(drawn)
     if "moments" in picture:
         step = moment_step(picture)
         frames = [taken(shots[0], round(at / step)) for at, _ in picture["moments"]]
-        compose.save(compose.comparison(frames, [label for _, label in picture["moments"]], picture.get("columns"),
+        clips.save_still(compose.comparison(frames, [label for _, label in picture["moments"]], picture.get("columns"),
                                         label_size(picture, shots)), file)
         return file, bool(drawn)
     if "frames" in results[shots[0]["id"]]:
@@ -1530,7 +1528,7 @@ def make(page, picture, shots, out, results):
         done = compose.four_parts(panels[0], results[shots[0]["id"]]["places"][parts["element"]], parts.get("notes", {}))
     else:
         done = panels[0]
-    compose.save(done, file)
+    clips.save_still(done, file)
     return file, bool(drawn)
 
 

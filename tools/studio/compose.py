@@ -70,8 +70,14 @@ def looks_the_same(new, old):
             return new.read_bytes() == old.read_bytes()
         if a.size != b.size:
             return False
-        steps = np.abs(np.asarray(a.convert("RGB")).astype(int) - np.asarray(b.convert("RGB")).astype(int)).max(axis=2)
-    return int(steps.max()) <= 1
+        off = np.asarray(a.convert("RGB")).astype(int) - np.asarray(b.convert("RGB")).astype(int)
+        if "AVIF" in (a.format, b.format):
+            # Saving it moves single pixels, so its squares of 8 are compared. A few pixels off by one step move a square by
+            # 3 at most, and a thin line, 14 steps brighter than what's behind it, by 3.5
+            height, width = (max(8, side // 8 * 8) for side in off.shape[:2])
+            off = np.pad(off, [(0, max(0, height - off.shape[0])), (0, max(0, width - off.shape[1])), (0, 0)])
+            return float(np.abs(off[:height, :width].reshape(height // 8, 8, width // 8, 8, 3).mean(axis=(1, 3))).max()) <= 3.2
+    return int(np.abs(off).max()) <= 1
 
 
 def difference(a, b, skip=None):
