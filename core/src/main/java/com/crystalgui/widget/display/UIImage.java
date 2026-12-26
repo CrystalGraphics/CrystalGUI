@@ -95,6 +95,11 @@ public class UIImage extends UIElement implements Measurable, GeneratedBox {
     @Nullable
     private CgCornerRadii corners;
 
+    @Override
+    public Name webDefaultsFor() {
+        return NAME;
+    }
+
     public UIImage() {
         super(NAME);
         src.changed.connect((was, now) -> {
