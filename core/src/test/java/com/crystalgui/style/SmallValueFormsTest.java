@@ -40,9 +40,9 @@ public class SmallValueFormsTest extends UiDocumentTestBase {
 
     @Test
     public void alignmentWords() {
-        computes("align-items: self-end;", LayoutProperties.ALIGN_ITEMS, AlignItems.END);
-        computes("justify-self: self-start;", LayoutProperties.JUSTIFY_SELF, AlignItems.START);
-        computes("align-self: safe center;", LayoutProperties.ALIGN_SELF, AlignItems.CENTER);
+        computes("align-items: self-end;", LayoutProperties.ALIGN_ITEMS, AlignItems.SELF_END);
+        computes("justify-self: self-start;", LayoutProperties.JUSTIFY_SELF, AlignItems.SELF_START);
+        computes("align-self: safe center;", LayoutProperties.ALIGN_SELF, AlignItems.SAFE_CENTER);
         computes("justify-content: right;", LayoutProperties.JUSTIFY_CONTENT, AlignContent.END);
         computes("justify-content: flow-end;", LayoutProperties.JUSTIFY_CONTENT, AlignContent.FLEX_END);
         computes("place-content: last baseline unsafe center;", LayoutProperties.ALIGN_CONTENT, AlignContent.END);

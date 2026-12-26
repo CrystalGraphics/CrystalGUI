@@ -32,6 +32,15 @@ public class LayoutProperties {
     // moves an `em`, and `resize` growing handles -- go through `UIElement.computedChanged`.
 
     public static final List<AlignItems> DEFAULT_ALIGN_ITEMS = Arrays.asList(
+            AlignItems.SELF_START,
+            AlignItems.SELF_END,
+            AlignItems.SAFE_START,
+            AlignItems.SAFE_END,
+            AlignItems.SAFE_FLEX_START,
+            AlignItems.SAFE_FLEX_END,
+            AlignItems.SAFE_CENTER,
+            AlignItems.SAFE_SELF_START,
+            AlignItems.SAFE_SELF_END,
             AlignItems.AUTO,
             AlignItems.START,
             AlignItems.END,
@@ -72,8 +81,7 @@ public class LayoutProperties {
     public static final StyleProperty<TaffyDirection> DIRECTION = StylePropertyRegistry.create("direction", TaffyDirection.class, TaffyDirection.INHERIT);
     public static final StyleProperty<TaffyDimension> FLEX_BASIS = create("flex-basis", TaffyDimension.auto())
             .refusing(CssRefusals.NEGATIVE)
-            // The content's size is what `auto` gives an item with no size of its own
-            .parsing(parser -> raw -> parser.parse(raw.trim().equalsIgnoreCase("content") ? "auto" : raw));
+            .parsing(parser -> raw -> raw.trim().equalsIgnoreCase("content") ? contentBasis(raw) : parser.parse(raw));
     public static final StyleProperty<Float> FLEX_GROW = StylePropertyRegistry.create("flex-grow", 0f)
             .refusing(CssRefusals.NEGATIVE).parsing(CssNumbers::plain);
     public static final StyleProperty<Float> FLEX_SHRINK = StylePropertyRegistry.create("flex-shrink", 0f)
@@ -157,11 +165,13 @@ public class LayoutProperties {
     public static final StyleProperty<AlignItems> ALIGN_ITEMS = positions(normal(StylePropertyRegistry.create("align-items", AlignItems.class, AlignItems.STRETCH, DEFAULT_ALIGN_ITEMS)));
     public static final StyleProperty<AlignItems> ALIGN_SELF = positions(StylePropertyRegistry.create("align-self", AlignItems.class, AlignItems.AUTO, DEFAULT_ALIGN_ITEMS)
             // `normal` stretches, whatever `align-items` says: `auto` would take the parent's
-            .parsing(parser -> raw -> parser.parse(raw.trim().equalsIgnoreCase("normal") ? "stretch" : raw)));
+            .parsing(parser -> raw -> parser.parse(raw.trim().equalsIgnoreCase("normal") ? "stretch" : raw))
+            .setWriter(LayoutProperties::css));
     public static final StyleProperty<AlignContent> ALIGN_CONTENT = positions(normal(StylePropertyRegistry.create("align-content", AlignContent.class, AlignContent.AUTO)));
     public static final StyleProperty<AlignItems> JUSTIFY_ITEMS = positions(normal(StylePropertyRegistry.create("justify-items", AlignItems.class, AlignItems.AUTO, DEFAULT_ALIGN_ITEMS)));
     public static final StyleProperty<AlignItems> JUSTIFY_SELF = positions(StylePropertyRegistry.create("justify-self", AlignItems.class, AlignItems.AUTO, DEFAULT_ALIGN_ITEMS)
-            .parsing(parser -> raw -> parser.parse(raw.trim().equalsIgnoreCase("normal") ? "auto" : raw)));
+            .parsing(parser -> raw -> parser.parse(raw.trim().equalsIgnoreCase("normal") ? "auto" : raw))
+            .setWriter(LayoutProperties::css));
     public static final StyleProperty<AlignContent> JUSTIFY_CONTENT = positions(normal(StylePropertyRegistry.create("justify-content", AlignContent.class, AlignContent.AUTO)));
 
     public static final StyleProperty<GridTemplate> GRID_TEMPLATE_ROWS =
@@ -280,16 +290,15 @@ public class LayoutProperties {
             case "auto" -> StyleValue.of(raw, null);
             default -> parser.parse(raw);
         });
-        property.setWriter(value -> value.name().equals("AUTO") ? "normal"
-                : value.name().toLowerCase(Locale.ROOT).replace('_', '-'));
+        property.setWriter(value -> value.name().equals("AUTO") ? "normal" : css(value));
         return property;
     }
 
     /**
-     * CSS's other words for a position, as the ones the layout has: there is one writing mode, so
-     * {@code self-start}, {@code left} and {@code flow-start} are the start. {@code safe} and {@code unsafe} are read
-     * and not acted on. Items line up by {@code baseline}; content, which has none to line up, takes CSS's fallback, and
-     * {@code last baseline} is the end.
+     * CSS's other words for a position, as the ones the layout has: there is one writing mode, so {@code left} and
+     * {@code flow-start} are the start. {@code safe} goes with the position it's written before, and {@code unsafe} is
+     * what a position does anyway. Items line up by {@code baseline}; content, which has none to line up, takes CSS's
+     * fallback, and {@code last baseline} is the end.
      */
     private static <T> StyleProperty<T> positions(StyleProperty<T> property) {
         boolean items = property.initialValue instanceof AlignItems;
@@ -302,6 +311,7 @@ public class LayoutProperties {
                 else text = text.replaceFirst("^legacy (?=(left|right|center)$)|(?<=^(left|right|center)) legacy$", "");
             }
             boolean guarded = text.startsWith("safe ") || text.startsWith("unsafe ");
+            boolean safe = text.startsWith("safe ");
             if (guarded) text = text.substring(text.indexOf(' ') + 1);
             // As CSS: `safe` goes with a position; left and right run across; a box's own side is an item's word,
             // and content distributed along the line has no baseline to take
@@ -309,18 +319,35 @@ public class LayoutProperties {
                     || text.endsWith("baseline") || text.startsWith("space-"))
                     || !across && (text.equals("left") || text.equals("right"))
                     || !items && text.startsWith("self-")
-                    || !items && across && text.endsWith("baseline");
+                    || !items && across && text.endsWith("baseline")
+                    // the values' own names aren't CSS's
+                    || text.startsWith("safe-");
             if (refused) return StyleValue.of(raw, null);
-            return parser.parse(switch (text) {
-                case "self-start", "left" -> "start";
-                case "self-end", "right", "last baseline" -> "end";
+            String position = switch (text) {
+                case "left" -> "start";
+                case "right", "last baseline" -> "end";
                 case "baseline", "first baseline" -> items ? "baseline" : "start";
                 case "flow-start" -> "flex-start";
                 case "flow-end" -> "flex-end";
                 default -> text;
-            });
+            };
+            return parser.parse(safe ? "safe-" + position : position);
         });
         return property;
+    }
+
+    private static StyleValue<TaffyDimension> contentBasis(String raw) {
+        return new StyleValue<TaffyDimension>(raw) {
+            @Override
+            protected TaffyDimension doCompute(String text) {
+                return TaffyDimension.content();
+            }
+        };
+    }
+
+    /** An alignment as CSS writes it: {@code SAFE_FLEX_END} is {@code safe flex-end}. */
+    private static String css(Object value) {
+        return ((Enum<?>) value).name().toLowerCase(Locale.ROOT).replaceFirst("^safe_", "safe ").replace('_', '-');
     }
 
     private static StyleProperty<GridTemplate> tracks(StyleProperty<GridTemplate> property) {
