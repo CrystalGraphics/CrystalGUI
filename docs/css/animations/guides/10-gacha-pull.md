@@ -16,11 +16,11 @@ Without its animation, it's a line of text. *You got: 1 sword*, and they press *
 
 **Ours is based on the wish screen of *Genshin Impact*,** where a comet falls and its colour tells you how lucky you've been. The world, the spirits and all the pictures are our own. In this game, you call into the sky, and something answers. So here, a pull is a *call*:
 
-<p><img src="../../../../images/css/animations/guides/10-gacha-pull/film.webp" alt="A clip of ten calls. A banner shows Hrímgarð, a horned spirit of ice, above the clouds. Call ×10 is pressed, and a comet falls: blue, then gold, with a rainbow round it. It breaks into ten lights that dive past, and everything goes white. A sword and a spear come, then the wolf Úlfa, out of a black shadow. Skip is pressed, and a huge shadow stands in golden light. It turns into Hrímgarð, and five stars slam in. At the end, ten tall cards glide in one after another, and light flames up from their ends" width="880"></p>
+<p><img src="../../../../images/css/animations/guides/10-gacha-pull/film.webp" alt="A clip of ten calls. A banner shows Hrímgarð, a horned spirit of ice, above the clouds. Call ×10 is pressed, and a comet falls: blue, then gold, with a rainbow round it. It breaks into ten lights that dive past, and everything goes white. A sword and a spear come, then the wolf Úlfa, out of a black shadow. Skip is pressed, and a huge shadow stands in golden light. It turns into Hrímgarð, and five stars slam in. At the end, ten tall cards glide in one after another, and light flames up from their ends" width="1000"></p>
 
 **What the five have in common is a shape.** You wait, you get a hint, it bursts, and then it's quiet enough to look at what you've got. Take out any of the four, and it falls flat:
 
-<p><img src="../../../../images/css/animations/guides/10-gacha-pull/shape.webp" alt="A drawing of excitement over time. The line rises slowly during the wait, faster during the hint, shoots up at the burst, and comes down gently during the rest. Under it: a comet falls, it turns gold, the shadow lights up, and the name and its stars" width="880"></p>
+<p><img src="../../../../images/css/animations/guides/10-gacha-pull/shape.webp" alt="A drawing of excitement over time. The line rises slowly during the wait, faster during the hint, shoots up at the burst, and comes down gently during the rest. Under it: a comet falls, it turns gold, the shadow lights up, and the name and its stars" width="1000"></p>
 
 | | What | Its part |
 |---|---|---|
@@ -50,7 +50,7 @@ How do you get a sky like that out of CSS? You don't. The sky, the comet and the
 
 Each one has **dials**. The comet has one for its colour, and it's called `_Gold`. At `0` the comet's blue, and at `1` it's gold. The rainbow has a dial, and so does the explosion:
 
-<p><img src="../../../../images/css/animations/guides/10-gacha-pull/dials.webp" alt="The same comet six times. Blue. Halfway to gold. Gold. Gold with a small rainbow. With a large rainbow and a bigger star. And half gone in a white and yellow explosion" width="880"></p>
+<p><img src="../../../../images/css/animations/guides/10-gacha-pull/dials.webp" alt="The same comet six times. Blue. Halfway to gold. Gold. Gold with a small rainbow. With a large rainbow and a bigger star. And half gone in a white and yellow explosion" width="1000"></p>
 
 `bay.css`, where all the looks are, connects each dial to a variable:
 
@@ -177,7 +177,7 @@ Three animations run on the page now, all with the same clock. Change the rule f
 }
 ```
 
-<p><img src="../../../../images/css/animations/guides/10-gacha-pull/comets.webp" alt="A clip of three comets that fall at the same time. All three are blue at first. Then the first stays blue, the second turns violet and the third gold, and a rainbow opens round the last two" width="880"></p>
+<p><img src="../../../../images/css/animations/guides/10-gacha-pull/comets.webp" alt="A clip of three comets that fall at the same time. All three are blue at first. Then the first stays blue, the second turns violet and the third gold, and a rainbow opens round the last two" width="1000"></p>
 
 **You should see:** call three times. The first comet stays blue. The second turns violet, and the third turns gold.
 
@@ -317,7 +317,7 @@ For *Call ×10*, there are two more paintings: one where the comet splits up, an
 - **`--white`** is what's left of the flash.
 - **`--dive`** counts seconds again, and the painting knows who comes past when. **The best one comes last.** Below, the clouds sink out of the way.
 
-<p><img src="../../../../images/css/animations/guides/10-gacha-pull/ten.webp" alt="Six moments after the flash. One golden light in white mist. Blue and violet ones come out of it. All ten fly side by side over the clouds. Blue lights dive straight down past us. A golden one comes from the top. It's huge, and the picture turns white" width="880"></p>
+<p><img src="../../../../images/css/animations/guides/10-gacha-pull/ten.webp" alt="Six moments after the flash. One golden light in white mist. Blue and violet ones come out of it. All ten fly side by side over the clouds. Blue lights dive straight down past us. A golden one comes from the top. It's huge, and the picture turns white" width="1000"></p>
 
 **You should see:** press *Call ×10*. It breaks, ten lights fly beside each other, and then everything falls.
 
@@ -370,7 +370,7 @@ A second later, the Java says `shown`. Give it its light back:
 - **`kick`** makes it jump towards you by a tenth, and settle.
 - **`translate`** is in the list because the picture follows your pointer a little, and that's in `bay.css`. Leave it out, and it follows in jerks.
 
-<p><img src="../../../../images/css/animations/guides/10-gacha-pull/shadow.webp" alt="A clip of the wolf in front of a dark room. Her black shadow drops in from much larger, and stays for a second. Then she's there in all her violet colours, a bit larger, and settles" width="700"></p>
+<p><img src="../../../../images/css/animations/guides/10-gacha-pull/shadow.webp" alt="A clip of the wolf in front of a dark room. Her black shadow drops in from much larger, and stays for a second. Then she's there in all her violet colours, a bit larger, and settles" width="1000"></p>
 
 **You should see:** call twice. *Something with ears...* It's a wolf!
 
@@ -386,7 +386,7 @@ A second later, the Java says `shown`. Give it its light back:
 
 Behind the shadow, there's a dark hall. That's a painting as well, and it's the largest one here. It has two bursts in it, and each has a clock of its own: `_First` and `_Second` are the seconds since it went off.
 
-<p><img src="../../../../images/css/animations/guides/10-gacha-pull/bursts.webp" alt="Six pictures of the room behind the wolf, without her. The first burst after 0.1 seconds: a violet flash. After 0.4: petals of ice close in from all sides. After 1.2: they're a tight ring, with light behind it. The second burst after 0.05 seconds: white spikes shoot out. After 0.3: they've gone past us, and the flower has sprung open. After 1.5: it's open and still" width="880"></p>
+<p><img src="../../../../images/css/animations/guides/10-gacha-pull/bursts.webp" alt="Six pictures of the room behind the wolf, without her. The first burst after 0.1 seconds: a violet flash. After 0.4: petals of ice close in from all sides. After 1.2: they're a tight ring, with light behind it. The second burst after 0.05 seconds: white spikes shoot out. After 0.3: they've gone past us, and the flower has sprung open. After 1.5: it's open and still" width="1000"></p>
 
 The first goes off when the shadow lands, and the second when it turns into somebody. Before they've started, both are at `-1`, and that's *not yet*:
 
@@ -426,7 +426,7 @@ The first goes off when the shadow lands, and the second when it turns into some
 - **`second` runs on the whole stage,** and not only on the painting behind. There's another one in front of the picture, with spikes that fly out past you, and it reads the same clock.
 - **It starts at `-0.1`.** In that tenth of a second, the painting in front goes white. Under it, the shadow gets its colours, and nobody sees how.
 
-<p><img src="../../../../images/css/animations/guides/10-gacha-pull/tiers.webp" alt="A clip of three reveals at the same time. A sword in blue: shards fly out, then white paint splashes behind it. The wolf in violet: petals of ice close round her shadow, and spring open into a flower. Hrímgarð in gold: everything's black, then long rays of light stand behind his shadow, and fire bursts out when he's there" width="880"></p>
+<p><img src="../../../../images/css/animations/guides/10-gacha-pull/tiers.webp" alt="A clip of three reveals at the same time. A sword in blue: shards fly out, then white paint splashes behind it. The wolf in violet: petals of ice close round her shadow, and spring open into a flower. Hrímgarð in gold: everything's black, then long rays of light stand behind his shadow, and fire bursts out when he's there" width="1000"></p>
 
 **You should see:** three calls, three kinds of burst. Blue shards for the sword, a flower of ice for the wolf, and fire for Hrímgarð. It's the same painting each time. `bay.css` gives it other colours for each tier, and turns the flower and the fire on and off.
 
@@ -531,7 +531,7 @@ And now the stars. They don't fade in. They're *thrown* at the screen:
 - **The curve is the trick.** Nearly everything on these pages starts fast and ends gently. This one gets faster and faster, and stops dead. That's how a stamp comes down.
 - **`sibling-index()`** is a star's place in its row, from `1`. So the first comes after `0.62s`, the second `0.09s` later, and so on. The name's been read by then.
 
-<p><img src="../../../../images/css/animations/guides/10-gacha-pull/stars.webp" alt="Four moments beside Hrímgarð's name. The name, and no stars. One star, and a second one that's huge and see-through. Three stars, and a fourth on its way. All five" width="880"></p>
+<p><img src="../../../../images/css/animations/guides/10-gacha-pull/stars.webp" alt="Four moments beside Hrímgarð's name. The name, and no stars. One star, and a second one that's huge and see-through. Three stars, and a fourth on its way. All five" width="1000"></p>
 
 **You should see:** *tack, tack, tack.*
 
@@ -654,9 +654,9 @@ The second thing is the light. It flames up from both ends of a card, and it's b
 
 **It goes to `1.32` first,** a third more than it needs. And it catches while the card's still gliding, `0.2s` after it set off.
 
-<p><img src="../../../../images/css/animations/guides/10-gacha-pull/card.webp" alt="Six moments of the golden card. A tiny gem and two wisps. A faint card round it, further to the left. The card's solid. Short flames at its ends. Tall flames, higher than at the end. And calm ones" width="880"></p>
+<p><img src="../../../../images/css/animations/guides/10-gacha-pull/card.webp" alt="Six moments of the golden card. A tiny gem and two wisps. A faint card round it, further to the left. The card's solid. Short flames at its ends. Tall flames, higher than at the end. And calm ones" width="1000"></p>
 
-<p><img src="../../../../images/css/animations/guides/10-gacha-pull/cards.webp" alt="A clip of all ten cards. They glide in from the right, one after another. Each starts as a spark, turns solid, and light flames up from its two ends: gold, violet, violet, and seven times blue" width="880"></p>
+<p><img src="../../../../images/css/animations/guides/10-gacha-pull/cards.webp" alt="A clip of all ten cards. They glide in from the right, one after another. Each starts as a spark, turns solid, and light flames up from its two ends: gold, violet, violet, and seven times blue" width="1000"></p>
 
 **You should see:** ten cards, and a wave of fire that runs through them from left to right.
 
@@ -726,13 +726,13 @@ All of it is in the [finished mod](../../../../examples/css/animations/guides/10
 
 **None of these needs a material.** They're from a prize stand at a fair, where you spin a wheel, tear open a pack of stickers, and an album levels up. It's [a mod of its own](../../../../examples/css/animations/guides/10-gacha-pull-fair/), and it's finished: open *Summer Fair* from its launcher, and take from `fair.css` and `StandPage.java` what you like.
 
-<p><img src="../../../../images/css/animations/guides/10-gacha-pull-fair/opening.webp" alt="A clip of a prize stand under a red and white awning. A wheel with eight prizes spins, slower and slower, while its pointer clicks over the pegs, and it stops at Sticker pack. A red pack appears. The pointer tears along its top, and golden light comes out. Three stickers fly out, face down. The first is a goose, the second is ice cream. The third is a golden crab: light turns behind it, confetti flies from both corners, the album's bar fills up and starts again, and its badge goes from 4 to 5" width="760"></p>
+<p><img src="../../../../images/css/animations/guides/10-gacha-pull-fair/opening.webp" alt="A clip of a prize stand under a red and white awning. A wheel with eight prizes spins, slower and slower, while its pointer clicks over the pegs, and it stops at Sticker pack. A red pack appears. The pointer tears along its top, and golden light comes out. Three stickers fly out, face down. The first is a goose, the second is ice cream. The third is a golden crab: light turns behind it, confetti flies from both corners, the album's bar fills up and starts again, and its badge goes from 4 to 5" width="1000"></p>
 
 ### Turning light
 
 Two sets of rays behind a prize, which turn against each other. **One set is a wheel. Two are light:** they get brighter and weaker where they cross.
 
-<p><img src="../../../../images/css/animations/guides/10-gacha-pull-fair/rays.webp" alt="Four pictures of a golden crab. Hard rays in a square behind it. The same rays, fading towards the outside. Golden rays as well, between the white ones. And a clip's worth later: both have turned, against each other" width="880"></p>
+<p><img src="../../../../images/css/animations/guides/10-gacha-pull-fair/rays.webp" alt="Four pictures of a golden crab. Hard rays in a square behind it. The same rays, fading towards the outside. Golden rays as well, between the white ones. And a clip's worth later: both have turned, against each other" width="1000"></p>
 
 <details>
 <summary>The code of the turning light</summary>
@@ -774,7 +774,7 @@ It's two elements behind the prize, `box("rays")` and `box("rays two")`.
 
 It's decided before it starts to turn. The Java picks the prize, and works out where the wheel has to stop. **The curve is everything here:** the third wheel is fast at once, and then it crawls. *One more... no, one more...* That's where people hold their breath.
 
-<p><img src="../../../../images/css/animations/guides/10-gacha-pull-fair/curves.webp" alt="A clip of three small wheels that start together, turn five times and stop at the same prize after five seconds. The first turns evenly and stops dead. The second slows down gently. The third starts very fast, and then crawls for the last two seconds, from one peg to the next" width="760"></p>
+<p><img src="../../../../images/css/animations/guides/10-gacha-pull-fair/curves.webp" alt="A clip of three small wheels that start together, turn five times and stop at the same prize after five seconds. The first turns evenly and stops dead. The second slows down gently. The third starts very fast, and then crawls for the last two seconds, from one peg to the next" width="1000"></p>
 
 <details>
 <summary>The code of the wheel</summary>
@@ -821,7 +821,7 @@ turning.getAnimations(true).forEach(Animation::finish);
 
 You aren't watching this one. You're doing it: it follows your pointer, stops when you stop, and closes when you let go. The golden light is the hint. For an ordinary pack, make it white.
 
-<p><img src="../../../../images/css/animations/guides/10-gacha-pull-fair/tear.webp" alt="Four pictures of the red pack. Closed. Torn a third of the way: the strip tilts up at the left, and there's some golden light. Torn two thirds: more light. Nearly open: golden light along the whole top" width="880"></p>
+<p><img src="../../../../images/css/animations/guides/10-gacha-pull-fair/tear.webp" alt="Four pictures of the red pack. Closed. Torn a third of the way: the strip tilts up at the left, and there's some golden light. Torn two thirds: more light. Nearly open: golden light along the whole top" width="620"></p>
 
 <details>
 <summary>The code of the pack</summary>
@@ -956,7 +956,7 @@ The bar has to fill up, *spill over*, and go on from the start. That's one anima
 
 ## And six small ones
 
-<p><img src="../../../../images/css/animations/guides/10-gacha-pull-fair/more.webp" alt="A clip of six more. A crate whose lid rattles and then flies off, with light under it. A grey card that's scratched away in stripes, with a star under it. A medal on a ribbon that swings into place. A red curtain that opens to both sides. Three cups that change places. A firework that rises and bursts into a ring of sparks" width="880"></p>
+<p><img src="../../../../images/css/animations/guides/10-gacha-pull-fair/more.webp" alt="A clip of six more. A crate whose lid rattles and then flies off, with light under it. A grey card that's scratched away in stripes, with a star under it. A medal on a ribbon that swings into place. A red curtain that opens to both sides. Three cups that change places. A firework that rises and bursts into a ring of sparks" width="1000"></p>
 
 <details>
 <summary>The code of these six</summary>

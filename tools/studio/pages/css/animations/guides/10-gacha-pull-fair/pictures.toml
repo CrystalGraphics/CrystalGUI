@@ -30,7 +30,7 @@ allows = "reaches past its window's content"
 window = [20, 20, 420, 380]
 crop = ".board"
 cursor = false
-scale = 1.8
+scale = 2.4
 stage = { class = "page board", children = [{ class = "sticker crab rare shown", children = [{ class = "rays one" }, { class = "rays two" }, { class = "turner", children = [{ class = "side back" }, { class = "side front" }] }] }] }
 rules = '''
 .board.page { width: 330px; height: 300px; background: #e9b765; }
@@ -97,7 +97,7 @@ rules = '''
 .board.page { width: 230px; height: 310px; background: #e9b765; }
 .page.board { align-items: center; justify-content: flex-end; padding-bottom: 10px; } .board .pack { opacity: 1; scale: 1; transition: none; }
 '''
-columns = 4
+columns = 2
 panel = [{ label = "closed", rules = ".board .pack { --tear: 0; }" }, { label = "a third", rules = ".board .pack { --tear: 0.33; }" }, { label = "two thirds", rules = ".board .pack { --tear: 0.66; }" }, { label = "nearly open", rules = ".board .pack { --tear: 0.84; }" }]
 
 [[picture]]
@@ -117,7 +117,7 @@ allows = "reaches past its window's content"
 window = [20, 20, 700, 380]
 crop = ".board"
 cursor = false
-scale = 2
+scale = 3
 stage = { class = "board", children = [{ class = "cell", children = [{ class = "crate", children = [{ class = "inner-light" }, { class = "crate-box" }, { class = "lid" }] }] }, { class = "cell", children = [{ class = "scratch", children = [{ class = "under" }, { class = "grey" }] }] }, { class = "cell", children = [{ class = "medal", children = [{ class = "band" }, { class = "gold" }] }] }, { class = "cell", children = [{ class = "curtain", children = [{ class = "show" }, { class = "cloth" }, { class = "cloth right-cloth" }] }] }, { class = "cell", children = [{ class = "cups", children = [{ class = "cup" }, { class = "cup" }, { class = "cup" }] }] }, { class = "cell", children = [{ class = "firework", children = [{ class = "rocket" }, { class = "spark" }, { class = "spark" }, { class = "spark" }, { class = "spark" }, { class = "spark" }, { class = "spark" }, { class = "spark" }, { class = "spark" }, { class = "spark" }, { class = "spark" }, { class = "spark" }, { class = "spark" }] }] }] }
 css = '''
 .board { width: 660px; height: 300px; background: #fffaf0; }

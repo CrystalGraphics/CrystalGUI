@@ -49,24 +49,24 @@ rules = '''
 .mini { scale: 0.5; } .board .comet { display: flex; } .board { --age: 1.3; --tilt: 0.1; --lit: 0.4; }
 '''
 moving = true
-columns = 3
-label_size = 13
+columns = 2
+label_size = 19
 panel = [{ label = "_Gold 0", rules = ".board { --gold: 0; }" }, { label = "_Gold 0.5", rules = ".board { --gold: 0.5; }" }, { label = "_Gold 1", rules = ".board { --gold: 1; }" }, { label = "_Gold 1 and _Ring 0.5", rules = ".board { --gold: 1; --ring: 0.5; }" }, { label = "_Gold 1, _Ring 1 and _Flare 1.6", rules = ".board { --gold: 1; --ring: 1; --flare: 1.6; }" }, { label = "and _Burst 0.4", rules = ".board { --gold: 1; --ring: 1; --flare: 1.6; --burst: 0.4; }" }]
 
 [[picture]]
 name = "comets"
 app = ""
 allows = "reaches past its window's content"
-window = [20, 20, 1252, 306]
+window = [20, 20, 1252, 510]
 crop = ".board"
 cursor = false
 scale = 1.5
-stage = { class = "page board", children = [{ class = "mini one calling best3", children = [{ class = "sky" }, { class = "world", children = [{ class = "bank left", children = [{ class = "lit" }] }, { class = "bank right", children = [{ class = "lit" }] }] }, { class = "comet" }] }, { class = "mini two calling best4", children = [{ class = "sky" }, { class = "world", children = [{ class = "bank left", children = [{ class = "lit" }] }, { class = "bank right", children = [{ class = "lit" }] }] }, { class = "comet" }] }, { class = "mini three calling best5", children = [{ class = "sky" }, { class = "world", children = [{ class = "bank left", children = [{ class = "lit" }] }, { class = "bank right", children = [{ class = "lit" }] }] }, { class = "comet" }] }] }
+stage = { class = "page board", children = [{ class = "cell one", children = [{ class = "mini one calling best3", children = [{ class = "sky" }, { class = "world", children = [{ class = "bank left", children = [{ class = "lit" }] }, { class = "bank right", children = [{ class = "lit" }] }] }, { class = "comet" }] }] }, { class = "cell two", children = [{ class = "mini two calling best4", children = [{ class = "sky" }, { class = "world", children = [{ class = "bank left", children = [{ class = "lit" }] }, { class = "bank right", children = [{ class = "lit" }] }] }, { class = "comet" }] }] }, { class = "cell three", children = [{ class = "mini three calling best5", children = [{ class = "sky" }, { class = "world", children = [{ class = "bank left", children = [{ class = "lit" }] }, { class = "bank right", children = [{ class = "lit" }] }] }, { class = "comet" }] }] }] }
 rules = '''
-.board.page { width: 1212px; height: 226px; }
+.board.page { width: 1212px; height: 430px; }
 .mini { position: absolute; left: 0; top: 0; width: 1200px; height: 676px; overflow: hidden; transform-origin: 0 0; }
-.mini { scale: 0.3334; }
-.mini.two { left: 406px; } .mini.three { left: 812px; } .board.page { background: #0d1238; }
+.mini { scale: 0.65; left: -225px; } .cell { position: absolute; left: 0; top: 0; width: 400px; height: 430px; overflow: hidden; }
+.cell.two { left: 406px; } .cell.three { left: 812px; } .board.page { background: #0d1238; }
 .mini.calling { animation-delay: 0s; animation-iteration-count: infinite; }
 .mini .comet { animation: whip-loop 2.3s infinite; }
 @keyframes whip-loop { 0% { scale: 7; translate: 260px 420px; animation-timing-function: cubic-bezier(0.12, 0.75, 0.2, 1); } 24%, 100% { scale: 1; translate: 0 0; } }
@@ -89,8 +89,8 @@ rules = '''
 .mini { scale: 0.5; }
 '''
 moving = true
-columns = 3
-label_size = 13
+columns = 2
+label_size = 19
 panel = [{ label = "the flash is nearly gone", rules = ".board .fall { display: flex; } .board { --split: 0.1; --white: 0.45; }" }, { label = "0.4s", rules = ".board .fall { display: flex; } .board { --split: 0.38; --white: 0.04; }" }, { label = "1.4s", rules = ".board .fall { display: flex; } .board { --split: 1.05; --white: 0; }" }, { label = "2.3s", rules = ".board .plunge { display: flex; } .board { --dive: 0.55; } .board .floor { translate: 0 20px; }" }, { label = "3.2s", rules = ".board .plunge { display: flex; } .board { --dive: 1.45; } .board .floor { translate: 0 150px; }" }, { label = "3.7s", rules = ".board .plunge { display: flex; } .board { --dive: 1.86; } .board .floor { translate: 0 210px; }" }]
 
 [[picture]]
@@ -100,7 +100,7 @@ allows = "reaches past its window's content"
 window = [20, 20, 800, 508]
 crop = ".board"
 cursor = false
-scale = 1.5
+scale = 2
 stage = { class = "page board", children = [{ class = "mini stage tier4 go", children = [{ class = "backdrop" }, { class = "figure wolf" }, { class = "spikes" }] }] }
 rules = '''
 .board.page { width: 760px; height: 428px; }
@@ -128,23 +128,23 @@ rules = '''
 .mini { scale: 0.5; } .board .stage { display: flex; } .board .backdrop { animation: none; } .board .spikes { display: flex; }
 '''
 moving = true
-columns = 3
-label_size = 13
+columns = 2
+label_size = 19
 panel = [{ label = "_First 0.1", rules = ".board { --first: 0.1; --second: -1; }" }, { label = "_First 0.4", rules = ".board { --first: 0.4; --second: -1; }" }, { label = "_First 1.2", rules = ".board { --first: 1.2; --second: -1; }" }, { label = "_Second 0.05", rules = ".board { --first: 1.4; --second: 0.05; }" }, { label = "_Second 0.3", rules = ".board { --first: 1.65; --second: 0.3; }" }, { label = "_Second 1.5", rules = ".board { --first: 2.85; --second: 1.5; }" }]
 
 [[picture]]
 name = "tiers"
 app = ""
 allows = "reaches past its window's content"
-window = [20, 20, 1252, 306]
+window = [20, 20, 1252, 510]
 crop = ".board"
 cursor = false
 scale = 1.5
-stage = { class = "page board", children = [{ class = "mini stage one tier3 go", children = [{ class = "backdrop" }, { class = "figure sword" }, { class = "spikes" }] }, { class = "mini stage two tier4 go", children = [{ class = "backdrop" }, { class = "figure wolf" }, { class = "spikes" }] }, { class = "mini stage three tier5 go", children = [{ class = "backdrop" }, { class = "figure keeper" }, { class = "spikes" }, { class = "black" }] }] }
+stage = { class = "page board", children = [{ class = "cell one", children = [{ class = "mini stage one tier3 go", children = [{ class = "backdrop" }, { class = "figure sword" }, { class = "spikes" }] }] }, { class = "cell two", children = [{ class = "mini stage two tier4 go", children = [{ class = "backdrop" }, { class = "figure wolf" }, { class = "spikes" }] }] }, { class = "cell three", children = [{ class = "mini stage three tier5 go", children = [{ class = "backdrop" }, { class = "figure keeper" }, { class = "spikes" }, { class = "black" }] }] }] }
 rules = '''
-.board.page { width: 1212px; height: 226px; }
+.board.page { width: 1212px; height: 430px; }
 .mini { position: absolute; left: 0; top: 0; width: 1200px; height: 676px; overflow: hidden; transform-origin: 0 0; }
-.mini { scale: 0.3334; } .mini.two { left: 406px; } .mini.three { left: 812px; } .board.page { background: #0d1238; } .board .stage { display: flex; }
+.mini { scale: 0.65; left: -190px; } .cell { position: absolute; left: 0; top: 0; width: 400px; height: 430px; overflow: hidden; } .cell.two { left: 406px; } .cell.three { left: 812px; } .board.page { background: #0d1238; } .board .stage { display: flex; }
 @keyframes f3 { 0.0% { --first: -0.12; --second: -1.2000000000000002; } 100.0% { --first: 4.68; --second: 3.5999999999999996; } }
 .tier3.go { animation: f3 4.8s linear infinite; } .tier3.go .backdrop { animation: none; } .tier3.go .spikes { display: flex; }
 @keyframes g3 { 0.0% { scale: 3.4; opacity: 1; filter: brightness(0); animation-timing-function: cubic-bezier(0.05, 0.75, 0.25, 1); } 6.25% { scale: 1; opacity: 1; filter: brightness(0); animation-timing-function: linear; } 24.792% { scale: 1.0093; filter: brightness(0); animation-timing-function: linear; } 25.0% { scale: 1.1; animation-timing-function: cubic-bezier(0.1, 0.8, 0.2, 1); } 26.667% { filter: brightness(1.05); animation-timing-function: cubic-bezier(0.1, 0.8, 0.2, 1); } 34.375% { scale: 1; } 100.0% { scale: 1; opacity: 1; filter: brightness(1.05); } }
@@ -179,26 +179,26 @@ rules = '''
 '''
 moving = true
 columns = 2
-label_size = 13
+label_size = 19
 panel = [{ label = "0.65s", rules = ".board .tier5 .star { animation-play-state: paused; animation-delay: calc(0.7s + (sibling-index() - 1) * 0.17s - 0.65s); }" }, { label = "1.1s", rules = ".board .tier5 .star { animation-play-state: paused; animation-delay: calc(0.7s + (sibling-index() - 1) * 0.17s - 1.12s); }" }, { label = "1.45s", rules = ".board .tier5 .star { animation-play-state: paused; animation-delay: calc(0.7s + (sibling-index() - 1) * 0.17s - 1.46s); }" }, { label = "1.8s", rules = ".board .tier5 .star { animation-play-state: paused; animation-delay: calc(0.7s + (sibling-index() - 1) * 0.17s - 1.8s); }" }]
 
 [[picture]]
 name = "card"
 app = ""
 allows = "reaches past its window's content"
-window = [20, 20, 440, 720]
+window = [20, 20, 350, 720]
 crop = ".board"
 cursor = false
-scale = 1.5
+scale = 2
 stage = { class = "page board", children = [{ class = "hold", children = [{ class = "card tier5", children = [{ class = "flame" }, { class = "shape", children = [{ class = "art keeper" }, { class = "shade" }, { class = "emblem ice" }, { class = "sheen" }] }, { class = "frame" }, { class = "stars", children = [{ class = "star" }, { class = "star" }, { class = "star" }, { class = "star" }, { class = "star" }] }, { class = "seed" }, { kind = "text", class = "new", text = "New" }] }] }] }
 rules = '''
-.board.page { width: 400px; height: 640px; }
+.board.page { width: 310px; height: 640px; }
 .mini { position: absolute; left: 0; top: 0; width: 1200px; height: 676px; overflow: hidden; transform-origin: 0 0; }
-.board .card { --seed: 0; } .hold { position: absolute; left: 82px; top: 85px; } .board.page { background: radial-gradient(#23263c, #14151f); } .board .card, .board .card > * { animation-play-state: paused; }
+.board .card { --seed: 0; } .hold { position: absolute; left: 60px; top: 85px; } .board.page { background: radial-gradient(#23263c, #14151f); } .board .card, .board .card > * { animation-play-state: paused; }
 '''
 moving = true
 columns = 3
-label_size = 13
+label_size = 17
 panel = [{ label = "0.04s", rules = ".board .card { --turn: -0.045s; }" }, { label = "0.12s", rules = ".board .card { --turn: -0.13s; }" }, { label = "0.3s", rules = ".board .card { --turn: -0.32s; }" }, { label = "0.4s", rules = ".board .card { --turn: -0.42s; }" }, { label = "0.7s", rules = ".board .card { --turn: -0.71s; }" }, { label = "1.5s", rules = ".board .card { --turn: -1.5s; }" }]
 
 [[picture]]
