@@ -1,5 +1,6 @@
 package com.crystalgui.style.property.visual;
 
+import com.crystalgui.style.property.CssNumbers;
 import com.crystalgui.style.property.IValueInterpolator;
 import com.crystalgui.style.CssParsingUtil;
 import com.crystalgui.style.property.FontRelativeValue;
@@ -96,13 +97,7 @@ public record LayerList<T>(List<T> values) {
      */
     public static <T> IValueInterpolator<LayerList<T>> interpolating(IValueInterpolator<T> one) {
         return (from, to, t) -> {
-            int a = from.values().size(), b = to.values().size(), gcd = a;
-            for (int rest = b; rest != 0; ) {
-                int next = gcd % rest;
-                gcd = rest;
-                rest = next;
-            }
-            int count = a / gcd * b;
+            int count = CssNumbers.lcm(from.values().size(), to.values().size());
             List<T> mixed = new ArrayList<>(count);
             for (int i = 0; i < count; i++) {
                 T value = one.interpolate(from.at(i), to.at(i), t);
