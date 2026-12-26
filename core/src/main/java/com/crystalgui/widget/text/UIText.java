@@ -76,6 +76,7 @@ import com.crystalgui.style.property.visual.text.TextDecorationLine;
 import com.crystalgui.style.property.visual.text.TextOverflow;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.render.InkOverflow;
+import com.crystalgui.style.property.visual.inline.InlineDisplay;
 import com.crystalgui.ui.box.Measurable;
 import com.crystalgui.ui.contract.State;
 import com.crystalgui.ui.contract.StateTypes;
@@ -717,6 +718,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
                 || property == StylePropertyRegistry.MAX_LINES
                 || property == StylePropertyRegistry.TEXT_ALIGN_LAST
                 || property == StylePropertyRegistry.TEXT_JUSTIFY
+                || property == StylePropertyRegistry.RUBY_ALIGN
                 || property == StylePropertyRegistry.TEXT_INDENT
                 || property == StylePropertyRegistry.TAB_SIZE
                 || property == StylePropertyRegistry.HYPHENS
@@ -967,6 +969,21 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
         return clamp.marker() != null ? clamp.marker() : ellipsisFor(resolveFamily());
     }
 
+    /** How this text fills a ruby column wider than it: it is a base or an annotation, or in one. */
+    private CgTextFlow.Spread rubySpread(ComputedStyle style) {
+        Box box = box();
+        Box up = box == null ? null : box.host();
+        for (int i = 0; i < 2 && up != null; i++, up = up.host()) {
+            if (up.node().computedStyle().get(StylePropertyRegistry.INLINE_DISPLAY) != InlineDisplay.RUBY) continue;
+            return switch (style.get(StylePropertyRegistry.RUBY_ALIGN)) {
+                case SPACE_AROUND -> CgTextFlow.Spread.AROUND;
+                case SPACE_BETWEEN -> CgTextFlow.Spread.BETWEEN;
+                default -> CgTextFlow.Spread.NONE;
+            };
+        }
+        return CgTextFlow.Spread.NONE;
+    }
+
     /** The indent, last line and justification the sheet asks for. */
     private CgTextFlow flow() {
         ComputedStyle style = computedStyle();
@@ -992,6 +1009,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
                 .indentHanging(indent.hanging()).indentEachLine(indent.eachLine())
                 .breakSpaces(style.get(WebCompat.WHITE_SPACE_COLLAPSE).equals("break-spaces"))
                 .alignLast(lastAlign)
+                .spread(rubySpread(style))
                 .justify(style.get(StylePropertyRegistry.TEXT_JUSTIFY))
                 .hyphens(hyphens(style))
                 .cjk(cjk(style))

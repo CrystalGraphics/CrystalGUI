@@ -38,6 +38,17 @@ public class RubyLayoutTest {
     }
 
     @Test
+    public void aShorterBaseIsSpreadAcrossItsAnnotationUnlessItHasNowhereToStretch() {
+        UIElement p = new UIElement().addClass("p"), ruby = new UIElement().addClass("r");
+        UIText base = new UIText("ab cd"), note = new UIText("a much longer annotation than that");
+        note.addClass("rt");
+        ruby.append(base).append(note);
+        p.append(ruby);
+        lay("", p);
+        assertEquals(note.box().width(), base.box().width(), 0.5f);
+    }
+
+    @Test
     public void rubyPositionUnderPutsItBelow() {
         UIElement p = new UIElement().addClass("p"), ruby = new UIElement().addClass("r");
         UIText base = new UIText("base"), note = new UIText("note");
