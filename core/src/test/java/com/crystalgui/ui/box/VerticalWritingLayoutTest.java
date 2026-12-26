@@ -100,4 +100,26 @@ public class VerticalWritingLayoutTest extends UiDocumentTestBase {
         document.update(800f, 600f);
         assertEquals("two to a column", 0f, third.box().y(), 0.5f);
     }
+
+    /** A box its parent does not contain is laid out in the one that does, whichever way that one's lines run. */
+    @Test
+    public void anAbsoluteBoxLeavesAVerticalParent() {
+        document.styles().addStylesheet(StyleSheet.parse(".page { display: block; width: 300px; height: 200px; } "
+                + ".v { display: block; position: static; writing-mode: vertical-rl; height: 100px; } "
+                + ".out { display: block; position: absolute; } .corner { right: 10px; bottom: 0; } "
+                + ".line { display: block; width: 20px; height: 40px; }"));
+        UIElement page = element(document, "page");
+        UIElement vertical = element(page, "v");
+        element(vertical, "line");
+        UIElement corner = element(vertical, "out");
+        corner.addClass("corner");
+        element(corner, "line");
+        element(corner, "line");
+        UIElement stays = element(vertical, "out");
+        element(stays, "line");
+        document.update(800f, 600f);
+        assertEquals("250,160 40x40", rect(corner));
+        assertEquals("20,0 20x40", rect(corner.children().get(0)));
+        assertEquals("where the flow would have put it", "260,0 20x40", rect(stays));
+    }
 }
