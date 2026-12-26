@@ -38,10 +38,8 @@ speak
 text-combine-upright
 text-decoration-skip-spaces
 text-fit
-text-orientation
 text-rendering
 text-size-adjust
 touch-action
 widows
 window-drag
-writing-mode
