@@ -1,0 +1,21 @@
+# Chrome 159.0.8154.113's words: | is between one segment and the next, and \v stands for a | of the line.
+# Made by tools/conformance/chrome_words.py.
+see| |example|.|com|/|index|.|html| |now
+www|.|example|.|co|.|uk
+a|:|b| |c|:|:|d| |key|:| |value
+std|:|:|vector|<|int|>
+ns|\v|name|:|hover
+12|:|30|:|45| |and| |3.14| |or| |1,000.5
+v1.2.3| |version| |2|.|x
+e|.|g|.| |and| |i|.|e|.| |U|.|S|.|A|.
+user|.|name|@|mail|.|example|.|org
+src|/|main|/|java|/|Foo|.|java|:|42
+C|:|\|Users|\|me|\|notes|.|txt
+foo|.|bar|(|baz_qux|,| |1.5|)|;
+x|.|y| |x1|.|y2| |1|.|a| |a|.|1
+can't| |won't| |o'clock| |it’s
+half|-|time| |e|-|mail| |-|-|verbose
+#|tag| |@|name| |$|5.00| |50|%| |a|+|b|=|c
+snake_case| |camelCase| |SCREAMING_CASE
+"|quoted|"| |(|bracketed|)| |[|1|]| |{|set|}
+wait|.|.|.| |what|?|!| |a|．|b| |1．5| |a|：|b

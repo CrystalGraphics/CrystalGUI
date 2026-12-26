@@ -3,6 +3,10 @@ package com.crystalgui.text;
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -21,6 +25,27 @@ public class PageWordsTest {
         List<Integer> stops = new ArrayList<>();
         for (int at = text.length(); at > 0; ) stops.add(at = PageWords.previous(text, at));
         return stops;
+    }
+
+    @Test
+    public void theWordsOfEveryLineAreChromes() throws IOException {
+        int lines = 0;
+        try (BufferedReader in = new BufferedReader(new InputStreamReader(
+                PageWordsTest.class.getResourceAsStream("/conformance/chrome-words.txt"), StandardCharsets.UTF_8))) {
+            for (String row; (row = in.readLine()) != null; ) {
+                if (row.startsWith("#")) continue;
+                String text = row.replace("|", "").replace("\\v", "|");
+                StringBuilder ours = new StringBuilder();
+                int from = 0;
+                for (int to : PageWords.boundaries(text)) {
+                    ours.append(text.substring(from, to).replace("|", "\\v")).append('|');
+                    from = to;
+                }
+                assertEquals(row, ours.append(text.substring(from).replace("|", "\\v")).toString());
+                lines++;
+            }
+        }
+        assertEquals(18, lines);
     }
 
     @Test
