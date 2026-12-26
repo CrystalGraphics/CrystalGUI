@@ -48,6 +48,7 @@ public class CgWptSvgScene extends UiDocumentScene {
             .window { width: 800px; height: 600px; align-items: flex-start; }
             """;
     private static final int SETTLE = 9, WAIT = 3;
+    private static final Pattern FAMILY = Pattern.compile("font-family=([\"])([^\"']+)\\1");
     private static final Pattern STANDALONE_SIZE = Pattern.compile("<svg\\b[^>]*\\s(width|height)\\s*=\\s*[\"'](?!100%)[^\"']*[\"']", Pattern.DOTALL);
 
     private final List<String[]> tests = new ArrayList<>();
@@ -114,6 +115,8 @@ public class CgWptSvgScene extends UiDocumentScene {
             if (!text.contains("xmlns=\"http://www.w3.org/2000/svg\"") && !text.contains("xmlns='http://www.w3.org/2000/svg'")) {
                 text = text.replaceFirst("<svg\\b", "<svg xmlns=\"http://www.w3.org/2000/svg\"");
             }
+            // A browser falls back to its default font, Times, where nothing a list names loads
+            text = FAMILY.matcher(text).replaceAll("font-family=$1$2, 'Times New Roman'$1");
             SvgElement svg = SvgElement.parse(text);
             if (svg != null) {
                 // -Dcrystalgui.harness.wpt.time=<seconds>: the animation clock held there, for SMIL against a browser's
