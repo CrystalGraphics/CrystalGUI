@@ -11809,10 +11809,10 @@ com/crystalgui/style/property/StyleProperty
   method public setDiscrete (Z)Lcom/crystalgui/style/property/StyleProperty;
   method public setInheritable (Z)Lcom/crystalgui/style/property/StyleProperty;
   method public setInterpolator (Lcom/crystalgui/style/property/IValueInterpolator;)Lcom/crystalgui/style/property/StyleProperty;
-  method public setWebInitial (Ljava/lang/Object;)V
   method public setNegativeCoded (Z)Lcom/crystalgui/style/property/StyleProperty;
   method public setWriter (Lcom/crystalgui/style/property/StyleProperty$ValueWriter;)Lcom/crystalgui/style/property/StyleProperty;
   method public toString ()Ljava/lang/String;
+  method public webInitial (Ljava/lang/Object;)Lcom/crystalgui/style/property/StyleProperty;
   method public write (Ljava/lang/Object;)Ljava/lang/String;
   method public,static of (Ljava/lang/String;Ljava/lang/Class;Ljava/lang/Object;Lcom/crystalgui/style/property/StyleProperty$ValueParser;)Lcom/crystalgui/style/property/StyleProperty;
   method public,static of (Ljava/lang/String;Ljava/lang/Object;Lcom/crystalgui/style/property/StyleProperty$ValueParser;)Lcom/crystalgui/style/property/StyleProperty;
@@ -16112,6 +16112,7 @@ com/crystalgui/style/sheet/StyleSheet
   method public keyframes (Ljava/lang/String;)Lcom/crystalgui/style/animation/Keyframes;
   method public keyframesRule (Ljava/lang/String;)Lcom/crystalgui/style/sheet/KeyframesRule;
   method public layers ()Ljava/util/List;
+  method public names ()Ljava/util/Collection;
   method public origin ()Lcom/crystalgui/style/StyleOrigin;
   method public positionTry (Ljava/lang/String;)Lcom/crystalgui/style/sheet/PositionTryRule;
   method public properties ()Ljava/util/Map;
