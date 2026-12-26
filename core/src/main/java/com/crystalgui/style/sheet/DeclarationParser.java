@@ -22,7 +22,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.function.UnaryOperator;
+import java.util.function.BinaryOperator;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -130,8 +130,8 @@ public final class DeclarationParser {
             if (!text.hasReferences()) text = null;
         }
 
-        if (text == null && MATH.matcher(declared.value()).find() && numberWhereNoneGoes(name, declared.value())) {
-            CrystalGuiCore.LOGGER.warn("{} takes no number where '{}' has one — skipping declaration",
+        if (text == null && MATH.matcher(declared.value()).find() && mathWhereItsTypeCannotGo(name, declared.value())) {
+            CrystalGuiCore.LOGGER.warn("{} takes no such type where '{}' has one — skipping declaration",
                     place.of(name), declared.value());
             return;
         }
@@ -198,20 +198,28 @@ public final class DeclarationParser {
     }
 
     /**
-     * Whether math in {@code written} comes to a bare number where none may be: folded, {@code max(0)} reads as the
-     * {@code 0} a length may be written as. Asked with a 1 there, which only a place for numbers takes.
+     * Whether math in {@code written} has a type its place refuses, which folding hides: {@code max(0)} reads as the
+     * {@code 0} a length may be written as, and {@code sign(50%)} as a number wherever it is. Asked with a literal of
+     * that type in the math's place: a 1, which only a place for numbers takes, or a {@code 1%}.
      */
-    private static boolean numberWhereNoneGoes(String name, String written) {
-        String probe = CssMath.fold(replaced(written, result -> NUMBER.matcher(result).matches() ? "1" : result));
-        if (!probe.matches("(?s).*(?<![\\w.#-])1(?![\\w.%]).*") || probe.equals(CssMath.fold(written))) return false;
+    private static boolean mathWhereItsTypeCannotGo(String name, String written) {
+        String numbers = replaced(written, (math, result) -> NUMBER.matcher(result).matches() ? "1" : result);
+        String percents = replaced(written, (math, result) ->
+                math.contains("sign(") && math.contains("%") && !result.endsWith("%") ? "1%" : result);
+        return refusedAs(name, written, numbers) || refusedAs(name, written, percents);
+    }
+
+    private static boolean refusedAs(String name, String written, String asked) {
+        String probe = CssMath.fold(asked), folded = CssMath.fold(written);
+        if (probe.equals(folded)) return false;
         Shorthand shorthand = Shorthands.byName(name);
         if (shorthand != null) {
             return !shorthand.expand(new ArrayList<>(), probe, false)
-                    && shorthand.expand(new ArrayList<>(), CssMath.fold(written), false);
+                    && shorthand.expand(new ArrayList<>(), folded, false);
         }
         StyleProperty<?> property = StylePropertyRegistry.byName(name);
         return property != null && property.valueParser.parse(probe).compute() == null
-                && property.valueParser.parse(CssMath.fold(written)).compute() != null;
+                && property.valueParser.parse(folded).compute() != null;
     }
 
     private static final Pattern NUMBER = Pattern.compile("-?[\\d.]+(?:e[+-]?\\d+)?");
@@ -227,14 +235,14 @@ public final class DeclarationParser {
 
     /** {@code value} folded, a math function that came to less than {@code floor} written as {@code floor}. */
     private static String atLeast(String value, int floor) {
-        return replaced(value, result -> {
+        return replaced(value, (math, result) -> {
             Matcher literal = LITERAL.matcher(result);
             return literal.matches() && Float.parseFloat(literal.group(1)) < floor ? floor + literal.group(2) : result;
         });
     }
 
-    /** {@code value}, each math function in it folded and then put through {@code with}. */
-    private static String replaced(String value, UnaryOperator<String> with) {
+    /** {@code value}, each math function in it replaced by what {@code with} makes of it and what it folds to. */
+    private static String replaced(String value, BinaryOperator<String> with) {
         StringBuilder out = new StringBuilder();
         Matcher found = MATH.matcher(value);
         int copied = 0;
@@ -244,8 +252,8 @@ public final class DeclarationParser {
                 char c = value.charAt(end);
                 depth += c == '(' ? 1 : c == ')' ? -1 : 0;
             }
-            out.append(value, copied, found.start())
-                    .append(with.apply(CssMath.fold(value.substring(found.start(), end))));
+            String math = value.substring(found.start(), end);
+            out.append(value, copied, found.start()).append(with.apply(math, CssMath.fold(math)));
             copied = end;
         }
         return out.append(value.substring(copied)).toString();
