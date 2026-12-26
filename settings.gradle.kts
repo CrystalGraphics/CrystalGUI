@@ -117,6 +117,7 @@ if (!embedded || harnessRequested) {
     // game (tools/studio/studio.py). Each is :examples:studio:<its folder>, and -PcgExample=studio/<its folder> runs it.
     startParameter.projectProperties["cgStudioMods"]?.let { file(it) }?.takeIf { it.isDirectory }?.let { copies ->
         include(":examples:studio")
+        project(":examples").projectDir = examplesDir
         project(":examples:studio").projectDir = copies
         for (mod in copies.listFiles().orEmpty().filter { it.resolve("src/main").isDirectory }.sorted()) {
             include(":examples:studio:" + mod.name)

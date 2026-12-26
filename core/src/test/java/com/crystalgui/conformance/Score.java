@@ -33,9 +33,14 @@ import com.google.gson.GsonBuilder;
  *   <li>Leave a check out only for a reason the README of {@code tools/conformance} lists. A feature that isn't here yet fails.</li>
  *   <li>{@link #hold} writes the results to {@code build/conformance}. When the list is out of date,
  *       {@code python tools/conformance/scores.py --accept} takes the new one.</li>
+ *   <li>With {@code -Dcrystalgui.conformance.only=flex-wrap} only the checks that mention it are played, nothing is held, and
+ *       the results go to {@code build/conformance/only}.</li>
  * </ul>
  */
 final class Score {
+
+    /** What a check has to mention to be played, or null for all of them. */
+    static final String ONLY = System.getProperty("crystalgui.conformance.only");
 
     private final String name;
     private int run, passed;
@@ -50,6 +55,7 @@ final class Score {
 
     /** Plays one check. {@code problem} answers null when it comes out right, and otherwise what came out; so does throwing. */
     void check(String page, String what, Callable<String> problem) {
+        if (ONLY != null && !(page + ' ' + what).contains(ONLY)) return;
         run++;
         String wrong;
         try {
@@ -66,32 +72,36 @@ final class Score {
     }
 
     void leaveOut(String reason) {
-        leftOut.merge(reason, 1, Integer::sum);
+        if (ONLY == null) leftOut.merge(reason, 1, Integer::sum);
     }
 
     /** Prints and writes the score, and fails if a check that used to come out right doesn't, or the list is out of date. */
     void hold() throws IOException {
         System.out.printf("CONFORMANCE %s: %d of %d (%.1f%%), left out %s%n", name, passed, run, 100.0 * passed / run, leftOut);
-        Path out = root().resolve("build").resolve("conformance");
+        Path out = results();
         Files.createDirectories(out);
         StringBuilder list = new StringBuilder();
         failing.forEach((page, checks) -> {
             list.append(page).append('\n');
             checks.keySet().forEach(each -> list.append("  ").append(each).append('\n'));
         });
-        Files.writeString(out.resolve(name + "-failing.txt"), list);
+        TreeSet<String> known = keys(known()), now = keys(list.toString());
+        if (ONLY != null) known.removeIf(each -> !each.contains(ONLY));
+        List<String> worse = new ArrayList<>(now), better = new ArrayList<>(known);
+        worse.removeAll(known);
+        better.removeAll(now);
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("suite", name);
         result.put("passed", passed);
         result.put("run", run);
         result.put("leftOut", leftOut);
+        result.put("better", better);
+        result.put("worse", worse);
         result.put("failing", failing);
         Files.writeString(out.resolve(name + ".json"), new GsonBuilder().disableHtmlEscaping().setPrettyPrinting().create().toJson(result));
+        if (ONLY != null) return;
+        Files.writeString(out.resolve(name + "-failing.txt"), list);
 
-        TreeSet<String> known = keys(known()), now = keys(list.toString());
-        List<String> worse = new ArrayList<>(now), better = new ArrayList<>(known);
-        worse.removeAll(known);
-        better.removeAll(now);
         if (!worse.isEmpty()) {
             fail(name + ": " + worse.size() + " that came out right no longer do. Every failure is in build/conformance/" + name + ".json\n"
                     + String.join("\n", worse.subList(0, Math.min(40, worse.size()))));
@@ -101,8 +111,14 @@ final class Score {
         }
     }
 
+    /** Where the results go. */
+    static Path results() {
+        Path all = root().resolve("build").resolve("conformance");
+        return ONLY == null ? all : all.resolve("only");
+    }
+
     /** The repository's folder: a test runs in its module's. */
-    private static Path root() {
+    static Path root() {
         Path at = Path.of("").toAbsolutePath();
         while (at.getParent() != null && !Files.exists(at.resolve("settings.gradle.kts"))) at = at.getParent();
         return at;

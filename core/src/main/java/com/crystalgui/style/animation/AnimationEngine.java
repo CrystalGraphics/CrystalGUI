@@ -2,6 +2,14 @@ package com.crystalgui.style.animation;
 
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
+import com.crystalgui.style.StyleOrigin;
+import com.crystalgui.style.property.visual.ClipPath;
+import com.crystalgui.style.property.visual.ClipPathProperty;
+import com.crystalgui.style.property.visual.motion.OffsetPath;
+import com.crystalgui.style.property.layout.grid.GridTemplate;
+import com.crystalgui.style.property.StyleSlot;
+import com.crystalgui.style.property.CssWideValue;
+import com.crystalgui.style.property.CssWide;
 import com.crystalgui.style.sheet.PropertyRule;
 import com.crystalgui.style.variable.StyleEnvironment;
 import com.crystalgui.style.variable.TypedValue;
@@ -964,8 +972,9 @@ public final class AnimationEngine {
             cancelTransition(element, property);
             return false;
         }
-        // A keyword and a length do not blend: that is the discrete case, unless `interpolate-size` joins them
-        if (!spec.allowDiscrete() && keywordAgainstNumber(from, to) && intrinsicEnds(element, property, from, to) == null) {
+        // A pair that does not blend is the discrete case too, unless a material draws it or `interpolate-size` joins them
+        if (!spec.allowDiscrete() && spec.material() == null && (keywordAgainstNumber(from, to) || !blends(property, from, to))
+                && intrinsicEnds(element, property, from, to) == null) {
             cancelTransition(element, property);
             return false;
         }
@@ -2096,9 +2105,12 @@ public final class AnimationEngine {
         float fromAt = 0, toAt = 1;
         T from = null, to = null;
         Keyframes.Frame fromFrame = null;
+        boolean added = false;
         for (Keyframes.Frame frame : frames.frames()) {
             T value = declared(element, frame, property);
             if (value == null) continue;
+            added |= (frame.composition() == null ? spec.composition() : Composition.Mode.of(frame.composition()))
+                    != Composition.Mode.REPLACE;
             value = composed(spec, frame, property, under, value);
             if (frame.offset() <= at) {
                 from = value;
@@ -2119,6 +2131,9 @@ public final class AnimationEngine {
         if (toAt <= fromAt) return to;
         CgEasing easing = fromFrame != null && fromFrame.easing() != null ? fromFrame.easing() : spec.easing();
         float local = (float) easing.ease(Math.max(0, Math.min(1, (at - fromAt) / (toAt - fromAt))));
+        if (added && from instanceof GridTemplate a && to instanceof GridTemplate b && !GridTemplate.blendsThroughout(a, b)) {
+            return local < 0.5f ? from : to;
+        }
         return property.getInterpolator().interpolate(from, to, local);
     }
 
@@ -2407,7 +2422,9 @@ public final class AnimationEngine {
             StyleValue<?> value = declaration.value();
             if (value instanceof DeferredValue<?> deferred) value = deferred.resolve(environmentNow(element, property.name));
             if (value == null) continue;
-            if (value instanceof FontRelative<?> relative && relative.isFontRelative()) {
+            if (value instanceof CssWideValue<?> wide) {
+                found = keyword(element, property, wide.keyword());
+            } else if (value instanceof FontRelative<?> relative && relative.isFontRelative()) {
                 Float size = element.getStyle().getComputed(StylePropertyRegistry.FONT_SIZE);
                 if (size == null) continue;
                 found = (T) relative.resolveAgainst(size);
@@ -2416,5 +2433,37 @@ public final class AnimationEngine {
             }
         }
         return found;
+    }
+
+    /** What a CSS-wide keyword in a keyframe comes to on {@code element}. */
+    @Nullable
+    private static <T> T keyword(Styleable element, StyleProperty<T> property, CssWide keyword) {
+        if (keyword == CssWide.REVERT) {
+            StyleSlot<T> under = element.getStyle().candidateAt(property, StyleOrigin.USER_AGENT);
+            if (under == null) under = element.getStyle().candidateAt(property, StyleOrigin.DEFAULT);
+            if (under != null && !under.unset()) return under.value();
+            keyword = CssWide.UNSET;
+        }
+        if (keyword == CssWide.INHERIT || keyword == CssWide.UNSET && property.isInheritable()) {
+            Styleable parent = element.inheritsFrom();
+            T inherited = parent == null ? null : parent.getStyle().getComputed(property);
+            if (inherited != null) return inherited;
+        }
+        return property.initialValue;
+    }
+
+    /**
+     * Whether there is anything between {@code from} and {@code to}: one that only ever answers with an end does not
+     * blend. Asked past the ends too, since two whole numbers next to each other round to an end between them.
+     */
+    private static <T> boolean blends(StyleProperty<T> property, T from, T to) {
+        if (property instanceof VariableProperty) return true;
+        // Two track lists that pair up are blended even where no one track of them is
+        if (from instanceof GridTemplate a && to instanceof GridTemplate b) return GridTemplate.pairsUp(a, b);
+        if (from instanceof ClipPath a && to instanceof ClipPath b) return ClipPathProperty.pairsUp(a, b);
+        if (from instanceof OffsetPath a && to instanceof OffsetPath b) return OffsetPath.pairsUp(a, b);
+        IValueInterpolator<T> lerp = property.getInterpolator();
+        return !(from.equals(lerp.interpolate(from, to, 0.25f)) && to.equals(lerp.interpolate(from, to, 0.75f))
+                && from.equals(lerp.interpolate(from, to, -1f)) && to.equals(lerp.interpolate(from, to, 2f)));
     }
 }

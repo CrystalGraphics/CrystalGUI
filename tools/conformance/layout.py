@@ -1,0 +1,126 @@
+"""Asks Chrome where it puts every element of the layout tests' pages, for LayoutConformanceTest to hold CrystalGUI to.
+
+    python -I -X utf8 tools/conformance/layout.py grid        # or subgrid, or flexbox
+
+Grid and flexbox are the pages of Taffy, the layout library, and subgrid's are the web platform tests'. Each is downloaded once, opened in
+headless Chrome, rewritten into CSS both have (layout.js says how), and its boxes written down in
+core/src/test/resources/conformance/<suite>.json. --out <folder> writes it somewhere else.
+"""
+import argparse
+import html
+import json
+import re
+import subprocess
+import sys
+import tempfile
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import record as chrome  # noqa: E402
+import wpt  # noqa: E402
+
+TAFFY = "35996e71c7bf3aaccdd94eb1d446398f7a07ad57"
+# Taffy's pages leave their base stylesheet to a link
+BASE = ("<style>div{display:flex;box-sizing:border-box;position:relative;border:0 solid}"
+        "#test-root{align-self:flex-start;font-size:10px}</style>")
+SUITES = {"grid": "test_fixtures/grid", "flexbox": "test_fixtures/flex", "subgrid": "css/css-grid/subgrid"}
+
+
+def taffy():
+    """The folder of Taffy at the one version every score is for, downloaded first where it isn't there yet."""
+    home = Path.home() / ".cache" / "crystalgui" / "taffy"
+
+    def git(*arguments):
+        return subprocess.run(["git", "-C", str(home), *arguments], check=True, capture_output=True, text=True).stdout.strip()
+
+    if not (home / ".git").is_dir():
+        print("Downloading Taffy's tests, once.", file=sys.stderr)
+        home.mkdir(parents=True, exist_ok=True)
+        git("init", "-q")
+        git("remote", "add", "origin", "https://github.com/DioxusLabs/taffy.git")
+    if subprocess.run(["git", "-C", str(home), "cat-file", "-e", TAFFY + ":test_fixtures"], capture_output=True).returncode:
+        git("fetch", "-q", "--depth", "1", "origin", TAFFY)
+    git("checkout", "-q", "--detach", TAFFY)
+    return home
+
+
+def record(pages, shrinking):
+    script = (HERE / "layout.js").read_text(encoding="utf-8")
+    frames = []
+    for name, text in pages.items():
+        text = re.sub(r"<script.*?</script>|<link[^>]*>|<!--.*?-->", "", text, flags=re.S | re.I)
+        if not re.search(r"<!doctype", text, re.I):
+            text = "<!DOCTYPE html>" + text
+        frames.append(f'<iframe name="{html.escape(name)}" style="width:800px;height:600px;border:0" '
+                      f'srcdoc="{html.escape(text + "<script>" + script + "</script>")}"></iframe>')
+    # One page with every frame in it: --dump-dom writes at its load event, once they have all loaded
+    page = "<!DOCTYPE html><meta charset=utf-8><body>" + "".join(frames) + """<pre id="out"></pre><script>
+onload = () => {
+  const out = {};
+  for (const f of document.querySelectorAll('iframe')) {
+    try { out[f.name] = f.contentWindow.record(SHRINKING); } catch (e) { out[f.name] = { skip: ['error: ' + e], kids: [] }; }
+  }
+  document.querySelectorAll('iframe').forEach(f => f.remove());
+  document.getElementById('out').textContent = JSON.stringify(out);
+};
+</script>""".replace("SHRINKING", "true" if shrinking else "false")
+    browser = chrome.browser()
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
+        file = Path(folder) / "pages.html"
+        file.write_text(page, encoding="utf-8")
+        # Its output goes to files: helper processes that outlive the browser hold a pipe open, and the read never ends
+        wrote, said = Path(folder) / "out.html", Path(folder) / "log.txt"
+        with wrote.open("wb") as out, said.open("wb") as log:
+            subprocess.run([browser, "--headless=new", "--disable-gpu", "--no-first-run",
+                            f"--user-data-dir={folder}/profile", "--force-device-scale-factor=1", "--dump-dom", file.as_uri()],
+                           stdout=out, stderr=log, timeout=20)
+        found = re.search(r'<pre id="out">(.*?)</pre>', wrote.read_text(encoding="utf-8", errors="replace"), re.S)
+        if not found or not found.group(1):
+            raise SystemExit("the browser wrote nothing:\n" + said.read_text(encoding="utf-8", errors="replace")[-2000:])
+    return json.loads(html.unescape(found.group(1)))
+
+
+def attempt(pages, shrinking):
+    try:
+        return record(pages, shrinking)
+    except subprocess.TimeoutExpired:
+        # One of them never finishes loading: find it, and keep the others
+        if len(pages) == 1:
+            return {name: {"skip": ["hangs the browser"], "kids": []} for name in pages}
+        names = list(pages)
+        half = len(names) // 2
+        return {**attempt({n: pages[n] for n in names[:half]}, shrinking), **attempt({n: pages[n] for n in names[half:]}, shrinking)}
+
+
+def main():
+    options = argparse.ArgumentParser()
+    options.add_argument("suite", choices=SUITES)
+    options.add_argument("--out", type=Path, default=chrome.OUT)
+    options = options.parse_args()
+    folder = (wpt.here() if options.suite == "subgrid" else taffy()) / SUITES[options.suite]
+    pages = {file.stem: file.read_text(encoding="utf-8") for file in sorted(folder.glob("*.html"))
+             if not file.stem.endswith("-ref")}
+    if options.suite != "subgrid":
+        pages = {name: text.replace("<body", BASE + "<body", 1) for name, text in pages.items()}
+    # Many at a time, since opening the browser is the slow part: a page that hangs the browser loses its own group, and says so
+    # One that hung it last time goes alone, or finding it again takes minutes
+    ours = chrome.OUT / f"{options.suite}.json"
+    before = json.loads(ours.read_text(encoding="utf-8")) if ours.is_file() else {}
+    alone = [name for name in pages if "hangs the browser" in before.get(name, {"skip": []})["skip"]]
+    names = [name for name in pages if name not in alone]
+    groups = [[name] for name in alone] + [names[i:i + 100] for i in range(0, len(names), 100)]
+    result = {}
+    # Only flexbox's own pages keep each item's flex-shrink. In the others nothing shrinks, in Chrome or here
+    with ThreadPoolExecutor(4) as pool:
+        for got in pool.map(lambda group: attempt({name: pages[name] for name in group}, options.suite == "flexbox"), groups):
+            result.update(got)
+    lines = [f"{json.dumps(name)}: {json.dumps(result[name], separators=(',', ':'))}" for name in pages]
+    options.out.mkdir(parents=True, exist_ok=True)
+    (options.out / f"{options.suite}.json").write_text("{\n" + ",\n".join(lines) + "\n}\n", encoding="utf-8", newline="\n")
+    print(f"{len(result)} pages")
+
+
+if __name__ == "__main__":
+    main()

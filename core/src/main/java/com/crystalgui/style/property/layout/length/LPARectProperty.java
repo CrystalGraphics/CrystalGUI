@@ -1,6 +1,7 @@
 package com.crystalgui.style.property.layout.length;
 
 import com.crystalgui.style.property.StyleProperty;
+import com.crystalgui.style.property.layout.LengthMix;
 import dev.vfyjxf.taffy.geometry.TaffyRect;
 import dev.vfyjxf.taffy.style.LengthPercentageAuto;
 import lombok.experimental.Accessors;
@@ -31,20 +32,7 @@ public class LPARectProperty extends StyleProperty<LPARect> {
     }
 
     private LengthPercentageAuto interpolateEdge(LengthPercentageAuto from, LengthPercentageAuto to, float interpolation) {
-        // Only interpolate if both values are the same numeric type (LENGTH or PERCENT)
-        if (from.getType() == to.getType()) {
-            if (from.isLength()) {
-                // Interpolate lengths
-                float interpolated = from.getValue() + (to.getValue() - from.getValue()) * interpolation;
-                return LengthPercentageAuto.length(interpolated);
-            } else if (from.isPercent()) {
-                // Interpolate percentages
-                float interpolated = from.getValue() + (to.getValue() - from.getValue()) * interpolation;
-                return LengthPercentageAuto.percent(interpolated);
-            }
-        }
-
-        // For different types or non-numeric types, use binary snap
-        return interpolation < 0.5f ? from : to;
+        LengthPercentageAuto mixed = LengthMix.of(from, to, interpolation);
+        return mixed != null ? mixed : interpolation < 0.5f ? from : to;
     }
 }

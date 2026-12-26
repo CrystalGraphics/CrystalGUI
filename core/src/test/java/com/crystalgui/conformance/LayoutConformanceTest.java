@@ -1,6 +1,4 @@
-package com.crystalgui.ui.box;
-
-import static org.junit.Assert.assertEquals;
+package com.crystalgui.conformance;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -8,14 +6,12 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
-import java.util.TreeMap;
-import java.util.stream.Collectors;
 
 import org.junit.Test;
 
 import com.crystalgraphics.serialization.format.CgJsonOps;
 import com.crystalgui.style.sheet.StyleSheet;
+import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import com.google.gson.JsonArray;
@@ -23,12 +19,11 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 
 /**
- * Grids laid out as Chrome lays them out. {@code tools/browser-layout/record.py} wrote down the pages and Chrome's boxes:
- * {@code grid.json} and {@code flexbox.json} are Taffy's own fixtures, and {@code subgrid.json} the web platform tests'
- * {@code css-grid/subgrid}. {@code flexbox-differs.txt} names the flexbox pages not yet as Chrome has them: a page that
- * becomes so is taken off it, and none is added.
+ * Grids and flexboxes laid out as Chrome lays them out, to within a pixel. {@code tools/conformance/layout.py} wrote down the
+ * pages and Chrome's boxes: {@code grid.json} and {@code flexbox.json} are Taffy's own, and {@code subgrid.json} the web
+ * platform tests' {@code css-grid/subgrid}.
  */
-public class BrowserLayoutTest {
+public class LayoutConformanceTest {
 
     /** CSS's initial values where CrystalGUI's differ. A page's own CSS goes over them. */
     private static final String INITIAL = "display: flex; flex-direction: row; flex-shrink: 0; flex-wrap: nowrap; align-content: stretch; "
@@ -38,8 +33,8 @@ public class BrowserLayoutTest {
     private static final String NO_SAFE = "no safe, self-start or self-end alignment, or last baseline";
     private static final String SHRINK_TO_FIT = "a flex item that doesn't shrink keeps its content's width";
 
-    /** Pages laid out another way on purpose, or by something other than grid, and why. */
-    private static final Map<String, String> DIFFERENT = Map.ofEntries(
+    /** Why a page fails, where that's known. It counts as a failure all the same. */
+    private static final Map<String, String> WHY = Map.ofEntries(
             Map.entry("abs-pos-001", PARENT_HOLDS),
             Map.entry("line-names-007", PARENT_HOLDS),
             Map.entry("grid_absolute_hoisted_descendant_auto_placement", PARENT_HOLDS),
@@ -66,16 +61,10 @@ public class BrowserLayoutTest {
             Map.entry("standalone-axis-size-002", "min-content stays as wide as the tracks' percentages are of"),
             Map.entry("subgrid-paint-containment-change-crash", "a list of names gives the span, as the spec says; Chrome's is 1"));
 
-    private static Set<String> differing(String file) throws IOException {
-        try (InputStream in = BrowserLayoutTest.class.getResourceAsStream("/browser-layout/" + file.replace(".json", "-differs.txt"))) {
-            return in == null ? Set.of() : new String(in.readAllBytes(), StandardCharsets.UTF_8).lines().collect(Collectors.toSet());
-        }
-    }
-
     private record Page(UIDocument document, UIElement body, List<JsonObject> nodes, List<UIElement> elements) {}
 
     private static JsonObject read(String file) throws IOException {
-        try (InputStream in = BrowserLayoutTest.class.getResourceAsStream("/browser-layout/" + file)) {
+        try (InputStream in = Recording.stream(file)) {
             return CgJsonOps.fromText(new String(in.readAllBytes(), StandardCharsets.UTF_8)).getAsJsonObject();
         }
     }
@@ -142,47 +131,47 @@ public class BrowserLayoutTest {
         return count == 0 ? "" : count + " of " + page.nodes.size() + ":" + wrong;
     }
 
-    private static Map<String, String> failures(String file) throws IOException {
-        Map<String, String> failed = new TreeMap<>();
-        Set<String> known = differing(file);
-        int ran = 0, differ = 0;
+    private static void play(Score score, String file, String pages) throws IOException {
         for (Map.Entry<String, JsonElement> each : read(file).entrySet()) {
             JsonObject page = each.getValue().getAsJsonObject();
-            if (!page.getAsJsonArray("skip").isEmpty()) continue;
-            ran++;
-            String wrong;
-            try {
-                wrong = faults(page);
-            } catch (RuntimeException | StackOverflowError | OutOfMemoryError broken) {
-                wrong = "threw " + broken;
+            String name = each.getKey();
+            List<String> without = new ArrayList<>();
+            for (JsonElement reason : page.getAsJsonArray("skip")) without.add(reason.getAsString());
+            String reason = String.join(", ", without);
+            if (reason.contains("button") || reason.contains("fieldset")) {
+                score.leaveOut("form controls, which only a web page has");
+                continue;
             }
-            String reason = DIFFERENT.get(each.getKey());
-            if (wrong.isEmpty() && reason != null) wrong = "is as Chrome has it now: take it off DIFFERENT";
-            else if (reason != null) continue;
-            if (known.contains(each.getKey())) {
-                if (wrong.isEmpty()) failed.put(each.getKey(), "is as Chrome has it now: take it off the differs list");
-                else differ++;
-            } else if (!wrong.isEmpty()) {
-                failed.put(each.getKey(), wrong);
+            if (reason.contains("scrollbar")) {
+                score.leaveOut("scrollbars that take up room, as a browser's own do");
+                continue;
             }
+            if (reason.contains("error") || reason.contains("hangs")) {
+                score.leaveOut("the page can't be recorded");
+                continue;
+            }
+            score.check(pages + name + ".html", "every element is where Chrome puts it", () -> {
+                // CSS that the recorded pages can't ask for: a feature that isn't checked is a failure, not an exception
+                if (!reason.isEmpty()) return "not checked yet: " + reason;
+                String wrong = faults(page);
+                if (wrong.isEmpty()) return null;
+                return WHY.containsKey(name) ? WHY.get(name) + ":" + wrong : wrong;
+            });
         }
-        System.out.println("BROWSER " + file + ": " + (ran - failed.size() - differ) + " of " + ran + " as Chrome has them, or different for a reason");
-        failed.forEach((name, wrong) -> System.out.println("BROWSER " + file + " " + name + " -> " + wrong));
-        return failed;
     }
 
     @Test
-    public void plainGrids() throws IOException {
-        assertEquals(Map.of(), failures("grid.json"));
+    public void grid() throws IOException {
+        Score score = new Score("grid");
+        play(score, "grid.json", "taffy/grid/");
+        play(score, "subgrid.json", "css/css-grid/subgrid/");
+        score.hold();
     }
 
     @Test
-    public void subgrids() throws IOException {
-        assertEquals(Map.of(), failures("subgrid.json"));
-    }
-
-    @Test
-    public void flexboxes() throws IOException {
-        assertEquals(Map.of(), failures("flexbox.json"));
+    public void flexbox() throws IOException {
+        Score score = new Score("flexbox");
+        play(score, "flexbox.json", "taffy/flex/");
+        score.hold();
     }
 }

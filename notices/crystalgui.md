@@ -24,6 +24,7 @@ The repository-level index, with the full reasoning behind each entry, is
 | **Chromium (Blink)** CSS tokenizer and variable resolution | `com/crystalgui/style/sheet/syntax/CssTokenizer`, `com/crystalgui/style/variable/{VariableResolver,VarText,DeferredValue}` | BSD-3-Clause — © The Chromium Authors | **Ported source, modified.** Licence below |
 | **Chromium (Blink)** CSS selector parsing, and how far `:has()` reaches | `com/crystalgui/style/selector/{SelectorParser,HasReach}` | BSD-3-Clause — © The Chromium Authors | **Ported source, modified.** Licence below |
 | **Chromium DevTools** a selector for an element, for *Copy Selector* | `com/crystalgui/app/uibuilder/document/NodeSelectors` | BSD-3-Clause — © The Chromium Authors | **Ported source, modified.** Licence below |
+| **Chromium (Blink)** word movement | `com/crystalgui/text/PageWords` | BSD-3-Clause — © The Chromium Authors · BSD-2-Clause — © Apple Inc. | **Ported source, modified.** Licence below |
 | **Chromium (Blink)** table column sizing | `com/crystalgui/widget/text/TableColumns` | BSD-3-Clause — © The Chromium Authors | **Ported source, modified.** Licence below |
 | **Skia** linear-sampled blur kernel | `com/crystalgui/render/LinearBlurKernel`, `assets/crystalgui/shaders/gui_blur.shader` | BSD-3-Clause — © Google LLC | **Ported source, modified.** Licence below |
 | **jvmDowngrader** runtime stubs | `com/crystalgui/shadow/xyz/wagyourtail/` | MIT — © wagyourtail | Emitted by the downgrade that makes one jar load on Java 8 and Java 17 alike |
@@ -38,6 +39,7 @@ can quote a real declaration. Same licence as the classes beside them.
 
 ```
 Copyright The Chromium Authors (Chromium); Copyright Google LLC (Skia).
+Copyright (C) 2004-2009 Apple Inc. (Chromium's word movement, on the first two conditions).
 All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,

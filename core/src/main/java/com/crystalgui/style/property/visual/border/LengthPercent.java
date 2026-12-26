@@ -77,6 +77,13 @@ public final class LengthPercent {
         return new LengthPercent(new Blend(this, 1f, other, 1f));
     }
 
+    /** This less {@code other}: {@code 100%} less {@code 10px} is {@code calc(100% - 10px)}. */
+    public LengthPercent minus(LengthPercent other) {
+        if (sameUnit(other)) return percent ? percent(value - other.value) : px(value - other.value);
+        if (other.mixed == null && other.value == 0f) return this;
+        return new LengthPercent(new Blend(this, 1f, other, -1f));
+    }
+
     /** Whether both are plain numbers of one unit, so arithmetic on {@link #value} is arithmetic on them. */
     public boolean sameUnit(LengthPercent other) {
         return mixed == null && other.mixed == null && percent == other.percent;
