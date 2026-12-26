@@ -1,5 +1,7 @@
 package com.crystalgui.style.property.visual.text;
 
+import com.crystalgui.style.CssMath;
+import dev.vfyjxf.taffy.style.CalcExpression;
 import com.crystalgui.style.CssLength;
 import com.crystalgui.style.property.FontRelative;
 import com.crystalgui.style.property.StyleValue;
@@ -76,11 +78,29 @@ public class LineHeightValue extends StyleValue<Float> implements FontRelative<F
 
     @Override
     public boolean isFontRelative() {
-        return !Float.isNaN(length) || !Float.isNaN(ofFont);
+        return !Float.isNaN(length) || !Float.isNaN(ofFont) || isMath();
     }
 
     @Override
     public Float resolveAgainst(float fontSize) {
+        if (isMath()) return math(fontSize);
         return -(Float.isNaN(length) ? ofFont * fontSize : length);
+    }
+
+    /** A {@code calc()} left after folding: percentages and pixels, or {@code em}, which wait for the font size. */
+    private boolean isMath() {
+        return rawValue.indexOf('(') >= 0;
+    }
+
+    /** {@code calc()}'s height, kept negative as a length's is; its percentages and {@code em} are of {@code fontSize}. */
+    @Nullable
+    private Float math(float fontSize) {
+        String inPixels = FontRelative.inPixels(rawValue.trim(), fontSize);
+        CssLength read = CssLength.parse(inPixels);
+        if (read != null) {
+            return -Math.max(0f, read.unit() == CssLength.Unit.PERCENT ? read.fraction() * fontSize : read.value());
+        }
+        CalcExpression mixed = CssMath.mixed(inPixels);
+        return mixed == null ? null : -Math.max(0f, mixed.resolve(fontSize));
     }
 }

@@ -35,6 +35,8 @@ public final class TextSpacingShorthand implements Shorthand {
         if (text.equals("none")) return add(out, important, "space-all", "no-autospace");
         if (text.equals("auto")) return add(out, important, "normal", "normal");
         List<String> words = CssParsingUtil.splitTopLevelSpaces(text);
+        // `auto` and `none` are the whole value or no part of it
+        if (words.contains("auto") || words.contains("none")) return false;
         // The trim words come first or last, never between the autospace words
         for (int k = 0; k <= words.size(); k++) {
             String leading = String.join(" ", words.subList(0, k)), trailing = String.join(" ", words.subList(k, words.size()));

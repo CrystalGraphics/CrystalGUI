@@ -1,5 +1,6 @@
 package com.crystalgui.style.selector;
 
+import java.util.Arrays;
 import com.crystalgui.style.property.visual.text.GeneratedContent;
 import com.crystalgui.style.PseudoClasses;
 import com.crystalgui.style.sheet.syntax.CssToken;
@@ -121,7 +122,17 @@ final class SelectorParser {
         if (!selector.contains("::view-transition")) return selector;
         Matcher found = VIEW_TRANSITION.matcher(selector);
         StringBuilder out = new StringBuilder();
+        int depth = 0, scanned = 0;
         while (found.find()) {
+            for (; scanned < found.start(); scanned++) {
+                char c = selector.charAt(scanned);
+                if (c == '(') depth++;
+                else if (c == ')') depth--;
+            }
+            scanned = found.end();
+            // In brackets it stays a pseudo-element nothing there can name: :is() drops it, :not() and :has() are refused
+            if (depth > 0) continue;
+            checkViewTransition(selector, found);
             // The temporary elements are inside the root, so what was tested on it is tested on an ancestor
             boolean onCompound = found.start() > 0 && " \t\r\n\f,>+~(".indexOf(selector.charAt(found.start() - 1)) < 0;
             StringBuilder element = new StringBuilder(onCompound ? " view-transition" : "view-transition");
@@ -136,6 +147,32 @@ final class SelectorParser {
         }
         found.appendTail(out);
         return out.toString();
+    }
+
+    private static final String NAME_PART = CssTokenizer.NAME.pattern();
+    private static final Pattern VIEW_TRANSITION_ARGUMENT =
+            Pattern.compile("(?:\\*|" + NAME_PART + ")?(?:\\." + NAME_PART + ")*");
+
+    /** Only the four parts take an argument, a name and classes, and only {@code :only-child}, or {@code :not()} of it, may follow one. */
+    private static void checkViewTransition(String selector, Matcher found) {
+        String argument = found.group(2);
+        boolean part = found.group(1) != null;
+        if (part != (argument != null) || argument != null && (argument.isEmpty()
+                || !VIEW_TRANSITION_ARGUMENT.matcher(argument).matches() || Arrays.stream(argument.split("\\.")).anyMatch(CssTokenizer::isReserved))) {
+            throw wrong("'" + found.group().trim() + "' needs a name, '*' or a class in its brackets, and only a part takes them");
+        }
+        int after = found.end();
+        // The whole of ::view-transition takes nothing
+        while (part) {
+            if (selector.startsWith(":only-child", after)) after += ":only-child".length();
+            // Selectors 4's logical combination of it, which window-motion.css uses
+            else if (selector.startsWith(":not(:only-child)", after)) after += ":not(:only-child)".length();
+            else break;
+        }
+        while (after < selector.length() && Character.isWhitespace(selector.charAt(after))) after++;
+        if (after < selector.length() && selector.charAt(after) != ',') {
+            throw wrong("only ':only-child' can follow '" + found.group().trim() + "'");
+        }
     }
 
     static Selector parse(String text, Map<String, String> typeNames) {
@@ -398,10 +435,9 @@ final class SelectorParser {
             case "empty": structural = SimpleSelector.named(SimpleSelector.Kind.EMPTY, name); break;
             case "scope": structural = SimpleSelector.named(SimpleSelector.Kind.SCOPE, name); break;
             case "host": structural = SimpleSelector.named(SimpleSelector.Kind.HOST, name); break;
-            // A state the document holds while one runs
+            // A state the document holds while one runs, so a part may be asked about it
             case "active-view-transition":
-                structural = SimpleSelector.named(SimpleSelector.Kind.STATE, name.toLowerCase(Locale.ROOT));
-                break;
+                return SimpleSelector.named(SimpleSelector.Kind.STATE, name.toLowerCase(Locale.ROOT));
             default: structural = null;
         }
         if (structural != null) {
@@ -602,6 +638,9 @@ final class SelectorParser {
         // NOT A CSS NAME: it is a tree-sitter capture, and those have dots ("function.builtin"). Refusing one once lost
         // the whole user-agent sheet, so no element had a size and the window was black.
         String argument = from == close ? "" : text.substring(starts.get(from), ends.get(close - 1)).trim();
+        if (argument.indexOf('\\') >= 0) {
+            return SimpleSelector.named(SimpleSelector.Kind.HIGHLIGHT, onlyName("::highlight(keyword)", from, close));
+        }
         boolean valid = !argument.isEmpty();
         for (int i = 0; i < argument.length(); i++) {
             valid &= CssTokenizer.isNameChar(argument.charAt(i)) || argument.charAt(i) == '.';
@@ -653,10 +692,33 @@ final class SelectorParser {
         return text.substring(starts.get(token), ends.get(token));
     }
 
+    /** The token's name, its CSS escapes read: {@code a\\ b} is {@code a b}, {@code \\31 } is {@code 1}. */
     private String name(int token) {
         String name = textOf(token);
-        if (name.indexOf('\\') >= 0) throw wrong("'" + name + "': '\\' isn't supported");
-        return name;
+        return name.indexOf('\\') < 0 ? name : unescape(name);
+    }
+
+    private static String unescape(String name) {
+        StringBuilder out = new StringBuilder(name.length());
+        for (int i = 0; i < name.length(); i++) {
+            char c = name.charAt(i);
+            if (c != '\\' || i + 1 >= name.length()) {
+                out.append(c);
+                continue;
+            }
+            int end = i + 1;
+            while (end < name.length() && end <= i + 6 && Character.digit(name.charAt(end), 16) >= 0) end++;
+            if (end == i + 1) {
+                out.append(name.charAt(++i));
+                continue;
+            }
+            int point = Integer.parseInt(name.substring(i + 1, end), 16);
+            out.appendCodePoint(point == 0 || point > Character.MAX_CODE_POINT || point >= 0xD800 && point <= 0xDFFF
+                    ? 0xFFFD : point);
+            // One space after the digits ends the escape
+            i = end < name.length() && Character.isWhitespace(name.charAt(end)) ? end : end - 1;
+        }
+        return out.toString();
     }
 
     private boolean isDelimiter(int token, char c) {

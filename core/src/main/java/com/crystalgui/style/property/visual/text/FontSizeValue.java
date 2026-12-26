@@ -1,5 +1,7 @@
 package com.crystalgui.style.property.visual.text;
 
+import com.crystalgui.style.CssMath;
+import dev.vfyjxf.taffy.style.CalcExpression;
 import com.crystalgui.style.CssLength;
 import com.crystalgui.style.property.FontRelative;
 import com.crystalgui.style.property.StyleValue;
@@ -48,18 +50,36 @@ public final class FontSizeValue extends StyleValue<Float> implements FontRelati
 
     @Override
     public boolean isFontRelative() {
-        return !Float.isNaN(multiple);
+        return !Float.isNaN(multiple) || isMath() && (rawValue.indexOf('%') >= 0 || FontRelative.mentionsEm(rawValue));
+    }
+
+    /** A {@code calc()} left after folding: percentages and pixels, or {@code em}, which wait for the element. */
+    private boolean isMath() {
+        return rawValue.indexOf('(') >= 0;
+    }
+
+    /** {@code calc()}'s pixels where a percentage and an {@code em} are of {@code inherited}, never below 0. */
+    @Nullable
+    private Float mathPixels(float inherited) {
+        String inPixels = FontRelative.inPixels(rawValue.trim(), inherited);
+        CssLength length = CssLength.parse(inPixels);
+        if (length != null) {
+            return Math.max(0f, length.unit() == CssLength.Unit.PERCENT ? length.fraction() * inherited : length.value());
+        }
+        CalcExpression mixed = CssMath.mixed(inPixels);
+        return mixed == null ? null : Math.max(0f, mixed.resolve(inherited));
     }
 
     /** @param inherited the size around the element */
     @Override
     public Float resolveAgainst(float inherited) {
-        return multiple * inherited;
+        return isMath() ? mathPixels(inherited) : multiple * inherited;
     }
 
     @Override
     protected @Nullable Float doCompute(String raw) {
         String text = raw.trim().toLowerCase(Locale.ROOT);
+        if (isMath()) return mathPixels(REFERENCE_FONT_SIZE);
         if (isFontRelative()) return multiple * REFERENCE_FONT_SIZE;
         Float keyword = KEYWORDS.get(text);
         if (keyword != null) return keyword;

@@ -1,5 +1,6 @@
 package com.crystalgui.style.animation;
 
+import com.crystalgui.style.sheet.syntax.CssTokenizer;
 import java.util.Locale;
 import java.util.Set;
 import java.util.function.Predicate;
@@ -10,12 +11,9 @@ public final class AnimationGrammar {
     private AnimationGrammar() {
     }
 
-    private static final Set<String> RESERVED = Set.of("initial", "inherit", "unset", "revert", "revert-layer", "default");
-
     public static final Predicate<String> NAME = item -> item.length() > 2 && (item.charAt(0) == '"' || item.charAt(0) == '\'')
             && item.charAt(item.length() - 1) == item.charAt(0)
-            || item.matches("(?:--|-?[A-Za-z_\\u0080-\\uFFFF])[A-Za-z0-9_\\-\\u0080-\\uFFFF]*")
-            && !RESERVED.contains(item.toLowerCase(Locale.ROOT));
+            || CssTokenizer.NAME.matcher(item).matches() && !CssTokenizer.isReserved(item);
 
     public static final Predicate<String> DURATION = item -> item.equalsIgnoreCase("auto") || time(item) && !item.startsWith("-");
 

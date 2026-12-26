@@ -20,6 +20,7 @@ import com.crystalgui.render.image.PaintInput;
 import com.crystalgui.style.CssAngle;
 import com.crystalgui.style.CssLength;
 import com.crystalgui.style.CssMath;
+import com.crystalgui.style.property.FontRelative;
 import com.crystalgui.style.CssParsingUtil;
 import com.crystalgui.style.property.StyleValue;
 import com.crystalgui.style.property.visual.color.ColorValue;
@@ -53,15 +54,37 @@ import dev.vfyjxf.taffy.style.CalcExpression;
  *   <li>{@code icon()} of a file that is missing fails, so a typo is not an invisible icon.</li>
  * </ul>
  */
-public class ImageValue extends StyleValue<CgUiImage> {
+public class ImageValue extends StyleValue<CgUiImage> implements FontRelative<CgUiImage> {
+
+    /** A gradient's {@code em} lengths. A value with none keeps its {@code url()}s as written. */
+    private final boolean fontRelative;
+    /** The last size resolved against: an element restyled at the same size builds no new gradient. */
+    private volatile Resolved last;
+
+    private record Resolved(float fontSize, CgUiImage image) {}
 
     public ImageValue(String rawValue) {
         super(rawValue);
+        fontRelative = rawValue.contains("gradient(") && FontRelative.mentionsEm(rawValue);
     }
 
     @Override
     protected @Nullable CgUiImage doCompute(String rawValue) {
-        return parse(rawValue);
+        return parse(isFontRelative() ? FontRelative.inPixels(rawValue, REFERENCE_FONT_SIZE) : rawValue);
+    }
+
+    @Override
+    public boolean isFontRelative() {
+        return fontRelative;
+    }
+
+    @Override
+    public CgUiImage resolveAgainst(float fontSize) {
+        Resolved known = last;
+        if (known == null || known.fontSize() != fontSize) {
+            last = known = new Resolved(fontSize, parse(FontRelative.inPixels(rawValue, fontSize)));
+        }
+        return known.image();
     }
 
     /** {@code css} as an image, or null when it does not read. */
@@ -84,7 +107,10 @@ public class ImageValue extends StyleValue<CgUiImage> {
     private static CgUiImage layer(String value) {
         String lower = value.toLowerCase(Locale.ROOT);
         if (lower.equals("none") || lower.equals("empty")) return CgUiImage.NONE;
-        return ImageKinds.parse(value);
+        if (!lower.startsWith("-webkit-image-set(")) return ImageKinds.parse(value);
+        // The old spelling has no type() and holds no other image-set()
+        if (lower.contains("type(") || lower.indexOf("image-set(", "-webkit-image-set(".length()) >= 0) return null;
+        return ImageKinds.parse(value.substring("-webkit-".length()));
     }
 
     // ── Functions ─────────────────────────────────────────────────────────────
@@ -246,7 +272,7 @@ public class ImageValue extends StyleValue<CgUiImage> {
         if (parts.isEmpty()) return null;
         Gradient.Radial radial = Gradient.Radial.DEFAULT;
         int first = 0;
-        if (stops(parts.subList(0, 1), 0, 1) == null) {
+        if (shapes(parts.get(0), false)) {
             radial = radialShape(parts.get(0).trim().toLowerCase(Locale.ROOT));
             if (radial == null) return null;
             first = 1;
@@ -263,13 +289,19 @@ public class ImageValue extends StyleValue<CgUiImage> {
         if (parts.isEmpty()) return null;
         Gradient.Conic conic = Gradient.Conic.DEFAULT;
         int first = 0;
-        if (stops(parts.subList(0, 1), 0, 1, true) == null) {
+        if (shapes(parts.get(0), true)) {
             conic = conicShape(parts.get(0).trim().toLowerCase(Locale.ROOT));
             if (conic == null) return null;
             first = 1;
         }
         List<Gradient.Stop> stops = whole(stops(parts, first, parts.size(), true));
         return stops == null ? null : in(Gradient.conic(conic, stops), space);
+    }
+
+    /** Whether a gradient's first part names its shape: it is no stop, or only a position, as a lone radius reads. */
+    private static boolean shapes(String part, boolean conic) {
+        List<Gradient.Stop> read = stops(List.of(part), 0, 1, conic);
+        return read == null || read.get(0).hint();
     }
 
     @Nullable
