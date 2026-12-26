@@ -8,19 +8,9 @@ css/css-tables/absolute-tables-004.html
   every element is where Chrome puts it
 css/css-tables/absolute-tables-005.html
   every element is where Chrome puts it
-css/css-tables/absolute-tables-008.tentative.html
-  every element is where Chrome puts it
 css/css-tables/absolute-tables-009.tentative.html
   every element is where Chrome puts it
 css/css-tables/absolute-tables-010.tentative.html
-  every element is where Chrome puts it
-css/css-tables/absolute-tables-011.tentative.html
-  every element is where Chrome puts it
-css/css-tables/absolute-tables-014.html
-  every element is where Chrome puts it
-css/css-tables/absolute-tables-015.html
-  every element is where Chrome puts it
-css/css-tables/absolute-tables-height-quirks-001.html
   every element is where Chrome puts it
 css/css-tables/anonymous-table-cell-margin-collapsing.html
   every element is where Chrome puts it
