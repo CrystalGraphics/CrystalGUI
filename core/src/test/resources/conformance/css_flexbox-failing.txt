@@ -80,8 +80,6 @@ css/css-flexbox/alignment/flex-align-baseline-flex-003.html
   every element is where Chrome puts it
 css/css-flexbox/alignment/flex-align-baseline-flex-004.html
   every element is where Chrome puts it
-css/css-flexbox/alignment/flex-align-baseline-grid-001.html
-  every element is where Chrome puts it
 css/css-flexbox/alignment/flex-align-baseline-grid-002.html
   every element is where Chrome puts it
 css/css-flexbox/alignment/flex-align-baseline-grid-003.html
