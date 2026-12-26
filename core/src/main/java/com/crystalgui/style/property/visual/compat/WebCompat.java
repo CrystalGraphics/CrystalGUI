@@ -41,7 +41,8 @@ import java.util.function.UnaryOperator;
  *       {@code link-parameters}, {@code window-drag},
  *       {@code frame-sizing}, {@code touch-action}.</li>
  *   <li><b>Paint containment</b>: {@code contain: paint}, {@code strict} and {@code content} clip what the box hosts to
- *       its border box, as {@code overflow: clip} does; the rest of {@code contain} does nothing.</li>
+ *       its border box, as {@code overflow: clip} does. It and {@code contain: layout} stop a grid being a subgrid; the rest
+ *       of {@code contain} does nothing.</li>
  *   <li><b>A second route to what a theme sets</b>: {@code accent-color}. A checkbox, switch or slider takes its
  *       checked and fill colours from its own rules ({@code checkbox:checked::part(mark)}), which a theme already
  *       sets, so reading it would add a second way to the same colours.</li>
@@ -291,6 +292,15 @@ public final class WebCompat {
             v.equals("none") || v.equals("strict") || v.equals("content")
                     || some("size", "layout", "style", "paint", "inline-size").test(v)
                     && !(v.matches(".*(^| )size( |$).*") && v.contains("inline-size")));
+
+    /** Whether a {@code contain} value contains layout or paint, which lays the contents out on their own. */
+    public static boolean containsLayoutOrPaint(String contain) {
+        if (contain.equals("none")) return false;
+        for (String word : contain.trim().split("\\s+")) {
+            if (word.equals("layout")) return true;
+        }
+        return containsPaint(contain);
+    }
 
     /** Whether a {@code contain} value contains paint: {@code paint}, {@code strict} or {@code content}. */
     public static boolean containsPaint(String contain) {

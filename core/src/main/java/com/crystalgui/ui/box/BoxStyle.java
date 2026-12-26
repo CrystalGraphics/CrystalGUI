@@ -12,6 +12,7 @@ import com.crystalgui.style.property.layout.grid.GridValue;
 import com.crystalgui.style.property.layout.grid.Grid;
 import com.crystalgui.style.property.layout.grid.GridTemplate;
 import com.crystalgui.style.property.visual.ContainerType;
+import com.crystalgui.style.property.visual.compat.WebCompat;
 import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.layout.LayoutProperties;
 import com.crystalgui.style.property.layout.LegacyBoxProperties;
@@ -236,12 +237,14 @@ public final class BoxStyle {
         if (column != null) bridge.setGridColumn(column);
     }
 
-    /** A size container lays its contents out on their own, so {@code subgrid} on one is {@code none}. */
+    /** Size containers and layout or paint containment lay contents out on their own: {@code subgrid} there is {@code none}. */
     private static GridTemplate template(ComputedStyle c, StyleProperty<GridTemplate> property, float zoom) {
         GridTemplate template = c.get(property);
         if (template.subgrid() == null) return ZoomedLengths.of(template, zoom);
         ContainerType container = c.get(StylePropertyRegistry.CONTAINER_TYPE);
-        return container == ContainerType.SIZE || container == ContainerType.INLINE_SIZE ? GridTemplate.EMPTY : template;
+        boolean alone = container == ContainerType.SIZE || container == ContainerType.INLINE_SIZE
+                || WebCompat.containsLayoutOrPaint(c.get(WebCompat.CONTAIN));
+        return alone ? GridTemplate.EMPTY : template;
     }
 
     /** {@code pair} with whichever ends their own longhands say; null where nothing is set. */
