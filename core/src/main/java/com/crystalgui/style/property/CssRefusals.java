@@ -13,10 +13,20 @@ public final class CssRefusals {
         for (int i = raw.indexOf('-'); i >= 0 && i + 1 < raw.length(); i = raw.indexOf('-', i + 1)) {
             boolean starts = i == 0 || " \t\n/(,".indexOf(raw.charAt(i - 1)) >= 0;
             char next = raw.charAt(i + 1);
-            if (starts && (next >= '0' && next <= '9' || next == '.') && !inMath(raw, i)) return true;
+            if (starts && (next >= '0' && next <= '9' || next == '.') && !isZero(raw, i + 1) && !inMath(raw, i)) return true;
         }
         return false;
     };
+
+    /** Whether the number at {@code at} is zero: {@code -0} is not negative. */
+    private static boolean isZero(String raw, int at) {
+        for (int i = at; i < raw.length(); i++) {
+            char c = raw.charAt(i);
+            if (c >= '1' && c <= '9') return false;
+            if (c != '0' && c != '.') break;
+        }
+        return true;
+    }
 
     /** Whether {@code at} is between the brackets of a math function. */
     private static boolean inMath(String raw, int at) {

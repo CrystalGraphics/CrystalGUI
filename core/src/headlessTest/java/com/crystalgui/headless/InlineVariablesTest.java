@@ -60,6 +60,26 @@ public class InlineVariablesTest {
     }
 
     @Test
+    public void aShorthandIsItsLonghands() {
+        UIElement element = read("{\"gap\":\"8px 4px\",\"column-gap\":\"2px\"}");
+        assertEquals(parse("{\"column-gap\":\"2.0px\",\"row-gap\":\"8.0px\"}"),
+                InlineStyleCodec.encode(CgJsonOps.INSTANCE, element));
+        assertThrows(CgCodecException.class, () -> read("{\"gap\":\"wide\"}"));
+    }
+
+    @Test
+    public void whatAShorthandSetReadsBack() {
+        JsonElement written = InlineStyleCodec.encode(CgJsonOps.INSTANCE, read("{\"flex\":\"1\"}"));
+        assertEquals(written, InlineStyleCodec.encode(CgJsonOps.INSTANCE, read(written.toString())));
+    }
+
+    @Test
+    public void aShorthandsVariableIsWrittenBackAsTheShorthand() {
+        String style = "{\"--space\":\"8px 4px\",\"gap\":\"var(--space)\"}";
+        assertEquals(parse(style), InlineStyleCodec.encode(CgJsonOps.INSTANCE, read(style)));
+    }
+
+    @Test
     public void aThemeIsOnlyAnAttribute() {
         UIElement element = new UIElement().setTheme("mymod:midnight");
         assertEquals("mymod:midnight", element.get(Attribute.THEME));
