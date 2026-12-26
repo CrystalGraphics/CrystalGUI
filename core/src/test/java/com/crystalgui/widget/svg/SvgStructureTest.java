@@ -52,11 +52,27 @@ public class SvgStructureTest extends UiDocumentTestBase {
     }
 
     @Test
-    public void anElementWhoseLanguageFailsIsNotRead() {
+    public void anElementWhoseLanguageFailsIsNotDrawn() {
         SvgElement svg = load("<switch><g id='fr' systemLanguage='fr'/><g id='en' systemLanguage='en'/><g id='any'/></switch>");
-        assertNull(svg.find("fr"));
-        assertNotNull(svg.find("en"));
-        assertNotNull(svg.find("any"));
+        assertFalse(svg.find("fr").drawn());
+        assertTrue(svg.find("en").drawn());
+        assertTrue(svg.find("any").drawn());
+    }
+
+    @Test
+    public void anAttributeSelectorSeesTheNodesAttributes() {
+        SvgElement svg = load("<circle id='c' cx='50' data-kind='gem big' r='4'/>");
+        assertEquals("50", svg.element(svg.find("c")).attributeText("cx"));
+        assertEquals("gem big", svg.element(svg.find("c")).attributeText("data-kind"));
+        assertNull(svg.element(svg.find("c")).attributeText("cy"));
+    }
+
+    @Test
+    public void aUseReachesInsideAGroupWhoseConditionFails() {
+        SvgElement svg = load("<g requiredExtensions='x'><rect id='r' width='1' height='1'/></g>"
+                + "<rect id='gone' requiredExtensions='x' width='1' height='1'/>");
+        assertNotNull(svg.find("r"));
+        assertNull(svg.find("gone"));
     }
 
     @Test

@@ -108,6 +108,14 @@ public final class SvgTwin extends UIElement implements BoxReference {
         return node;
     }
 
+    /** A sheet's {@code [name]} asks the node's own attributes. */
+    @Override
+    @Nullable
+    public String attributeText(String name) {
+        String source = node == null ? null : node.source(name);
+        return source != null ? source : super.attributeText(name);
+    }
+
     @Override
     public boolean hasLayoutBox() {
         return false;

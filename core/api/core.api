@@ -24734,6 +24734,7 @@ com/crystalgui/widget/svg/SvgTwin
   extends com/crystalgui/ui/dom/UIElement
   implements com/crystalgui/ui/box/BoxReference
   method public <init> (Lcom/crystalgui/ui/dom/Name;)V
+  method public attributeText (Ljava/lang/String;)Ljava/lang/String;
   method public clip (FF)Lcom/crystalgraphics/api/vector/CgVectorPath;
   method public computedChanged (Lcom/crystalgui/style/property/StyleProperty;Ljava/lang/Object;Ljava/lang/Object;)V
   method public filter (FF)Lcom/crystalgraphics/api/paint/effect/CgFilter;

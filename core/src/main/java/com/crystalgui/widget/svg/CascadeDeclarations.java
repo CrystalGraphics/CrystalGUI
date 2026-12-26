@@ -45,7 +45,10 @@ final class CascadeDeclarations {
 
     /** {@code property: css} as the node's presentation attribute. */
     static void presentation(UIElement node, String property, String css) {
-        declare(node, DeclarationParser.parseBlock(property + ": " + spaced(property, css)), StyleOrigin.STYLESHEET, -1);
+        List<StyleRule.Declaration> declarations = DeclarationParser.parseBlock(property + ": " + spaced(property, css));
+        // An attribute cannot say !important: one that does is invalid, and sets nothing
+        for (StyleRule.Declaration each : declarations) if (each.important()) return;
+        declare(node, declarations, StyleOrigin.STYLESHEET, -1);
     }
 
     /** The declarations of a {@code style} attribute. */
