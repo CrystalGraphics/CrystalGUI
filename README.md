@@ -304,8 +304,9 @@ leaving.
 from 8 to 25. It has more than 60 builds inside, and picks the right one as the game starts. So everything above works in the
 game, and you write your UI once for all of those versions.
 
-**And it's made for the game, not only placed on top of it.** A whole layer of CrystalGUI is there just for Minecraft, so your
-UI can use the game's own items, inventories, mobs and blocks.
+**It's knitted tightly into the game, too.** CrystalGUI comes with a wide set of support for Minecraft itself, across all of
+those versions, so your UI can use the game's own items, inventories, mobs and blocks. Only [a few versions](#which-versions)
+can't do all of it.
 
 ### The game's own objects, drawn by the game
 
