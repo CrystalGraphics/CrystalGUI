@@ -72,6 +72,8 @@ def main():
     for name in sorted(before.keys() & after.keys()):
         was, now = load(before[name]), load(after[name])
         again = load(args.also / name) if args.also and (args.also / name).exists() else {}
+        # Where boxes move from run to run, what's painted over what does too
+        moves = any(key in was and was[key][3:4] != cells[3:4] for key, cells in again.items())
         elements += len(was)
         for key in sorted(was.keys() | now.keys()):
             if key in was and key in now:
@@ -83,8 +85,10 @@ def main():
                     unsteady += 1
                     unsteady_shots.add(name)
                     found = [each for each in found if each[0] not in varies]
-                    if not found:
-                        continue
+                if moves:
+                    found = [each for each in found if each[0] != "on top"]
+                if not found:
+                    continue
             else:
                 found = [("element", "there" if key in was else "none", "there" if key in now else "none")]
             moved += 1
