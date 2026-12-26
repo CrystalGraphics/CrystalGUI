@@ -119,6 +119,10 @@ too. On the web, you'd write those elements in HTML. Here, they're Java objects:
   of reach until it's closed.
 - **A click lands on what you see,** even when an element is turned, scaled, rounded or half covered
 
+**Screen readers don't work with it yet.** They're programs that read what's on the screen aloud, for people who can't see it.
+A browser tells them what each element is, and CrystalGUI doesn't. If the people using your app need one, it isn't ready for
+them.
+
 **Layout that does the maths for you.** You say how your elements relate to each other, and the engine works out where each one
 goes. When the window, the words or the font change, it works it out again.
 
@@ -450,6 +454,7 @@ CrystalGUI keeps the first part and leaves out the second:
 | **What's underneath** | a full copy of Chromium and Node.js | CSS, layout, animation and SVG engines written in Java, with Taffy at the heart of the layout, HarfBuzz for shaping text, and Crystal Graphics, our renderer, which draws it all with Vulkan or OpenGL |
 | **Ten apps need** | ten copies, [usually 80 to 100 MB each](https://www.electronjs.org/docs/latest/why-electron) when zipped | one library that they all share |
 | **Where it runs** | on its own, as a desktop program | inside a Java program |
+| **Screen readers** | work with it | don't work with it yet |
 
 It's also made to live inside programs that draw every frame, such as games:
 
