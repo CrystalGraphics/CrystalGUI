@@ -1800,6 +1800,17 @@ public class UIElement extends UINode implements EventTarget, Styleable {
                 for (UIElement node : composedSubtree()) engine.markFontRelative(node);
             }
         }
+        // `ex` and `ch` are of the font, and cost nothing in a document that writes neither
+        if (property == StylePropertyRegistry.FONT_FAMILY || property == StylePropertyRegistry.FONT_SIZE_ADJUST) {
+            StyleEngine engine = styleEngine();
+            if (engine != null && engine.usesFontUnits()) {
+                // The match that sets a first font resolved against the one before; what is below is not matched yet
+                if (oldValue == null) engine.markFontUnits(this);
+                else {
+                    for (UIElement node : composedSubtree()) engine.markFontUnits(node);
+                }
+            }
+        }
         // `currentcolor` here and below is of the colour that moved
         if (property == StylePropertyRegistry.COLOR && oldValue != null) {
             StyleEngine engine = styleEngine();

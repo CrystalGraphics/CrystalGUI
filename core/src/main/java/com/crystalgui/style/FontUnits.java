@@ -1,0 +1,95 @@
+package com.crystalgui.style;
+
+import com.crystalgraphics.api.font.CgFontFamily;
+import com.crystalgraphics.api.text.CgTextLayout;
+import com.crystalgui.render.text.ElementFont;
+import com.crystalgui.render.text.FontFamilyCache;
+import com.crystalgui.style.property.StylePropertyRegistry;
+import com.crystalgui.style.property.visual.text.font.FontSizeAdjust;
+
+import javax.annotation.Nullable;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * CSS {@code ex} and {@code ch}: the x-height and the width of a {@code 0} in an element's own font, as multiples of
+ * its font size. A value in either is rewritten in {@code em} for the element that has it, then resolved as any
+ * {@code em} is.
+ *
+ * <pre>{@code
+ * long units = FontUnits.of(element);
+ * FontUnits.inEm("calc(10ch + 1ex)", units);   // calc(6em + 0.53em), in a font whose 0 is 0.6em wide
+ * }</pre>
+ *
+ * <p>Both are half an {@code em}, CSS's fallback, where no font can be read, as on a server.</p>
+ */
+final class FontUnits {
+
+    private static final Pattern WRITTEN = Pattern.compile("(?<![\\w.])([+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+))(ex|ch)\\b",
+            Pattern.CASE_INSENSITIVE);
+    private static final long FALLBACK = pack(0.5f, 0.5f);
+    /** The size the font is measured at: large, so hinting does not show in the ratio. */
+    private static final int MEASURED_AT = 64;
+
+    /** Measured once for each font stack and adjustment: a resolution asks again for every element it is shared by. */
+    private static final Map<List<String>, Map<FontSizeAdjust, Long>> MEASURED = new ConcurrentHashMap<>();
+    private static volatile int generation;
+
+    private FontUnits() {
+    }
+
+    static boolean written(String raw) {
+        return WRITTEN.matcher(raw).find();
+    }
+
+    /** Both ratios of {@code element}'s font, as one number, never 0. */
+    static long of(@Nullable Styleable element) {
+        if (element == null) return FALLBACK;
+        List<String> stack = element.getStyle().getGeneralGroup().fontFamily();
+        FontSizeAdjust adjust = (FontSizeAdjust) element.getStyle().getComputed(StylePropertyRegistry.FONT_SIZE_ADJUST);
+        if (adjust == null) adjust = FontSizeAdjust.NONE;
+        int faces = FontFamilyCache.generation();
+        if (faces != generation) {
+            MEASURED.clear();
+            generation = faces;
+        }
+        Map<FontSizeAdjust, Long> sizes = MEASURED.computeIfAbsent(stack, k -> new ConcurrentHashMap<>(1));
+        Long known = sizes.get(adjust);
+        if (known != null) return known;
+        long made = measure(stack, adjust);
+        sizes.put(adjust, made);
+        return made;
+    }
+
+    private static long measure(List<String> stack, FontSizeAdjust adjust) {
+        try {
+            CgFontFamily font = FontFamilyCache.resolve(stack, MEASURED_AT);
+            // `font-size-adjust` draws the font at another size, which these follow and `em` does not
+            float scale = ElementFont.adjusted(stack, MEASURED_AT, adjust) / MEASURED_AT;
+            float ex = scale * font.getLayoutMetrics().getXHeight() / MEASURED_AT;
+            float ch = scale * CgTextLayout.of("0", font).build().totalWidth() / MEASURED_AT;
+            return ex > 0f && ch > 0f ? pack(ex, ch) : FALLBACK;
+        } catch (RuntimeException | LinkageError unreadable) {
+            return FALLBACK;
+        }
+    }
+
+    static String inEm(String raw, long units) {
+        float ex = Float.intBitsToFloat((int) (units >>> 32)), ch = Float.intBitsToFloat((int) units);
+        Matcher found = WRITTEN.matcher(raw);
+        StringBuilder out = new StringBuilder();
+        while (found.find()) {
+            float ratio = found.group(2).equalsIgnoreCase("ex") ? ex : ch;
+            found.appendReplacement(out, Float.parseFloat(found.group(1)) * ratio + "em");
+        }
+        found.appendTail(out);
+        return out.toString();
+    }
+
+    private static long pack(float ex, float ch) {
+        return (long) Float.floatToIntBits(ex) << 32 | Float.floatToIntBits(ch) & 0xFFFFFFFFL;
+    }
+}
