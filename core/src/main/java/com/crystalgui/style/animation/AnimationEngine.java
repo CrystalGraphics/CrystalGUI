@@ -2,6 +2,10 @@ package com.crystalgui.style.animation;
 
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
+import com.crystalgui.style.StyleOrigin;
+import com.crystalgui.style.property.StyleSlot;
+import com.crystalgui.style.property.CssWideValue;
+import com.crystalgui.style.property.CssWide;
 import com.crystalgui.style.sheet.PropertyRule;
 import com.crystalgui.style.variable.StyleEnvironment;
 import com.crystalgui.style.variable.TypedValue;
@@ -2407,7 +2411,9 @@ public final class AnimationEngine {
             StyleValue<?> value = declaration.value();
             if (value instanceof DeferredValue<?> deferred) value = deferred.resolve(environmentNow(element, property.name));
             if (value == null) continue;
-            if (value instanceof FontRelative<?> relative && relative.isFontRelative()) {
+            if (value instanceof CssWideValue<?> wide) {
+                found = keyword(element, property, wide.keyword());
+            } else if (value instanceof FontRelative<?> relative && relative.isFontRelative()) {
                 Float size = element.getStyle().getComputed(StylePropertyRegistry.FONT_SIZE);
                 if (size == null) continue;
                 found = (T) relative.resolveAgainst(size);
@@ -2416,5 +2422,22 @@ public final class AnimationEngine {
             }
         }
         return found;
+    }
+
+    /** What a CSS-wide keyword in a keyframe comes to on {@code element}. */
+    @Nullable
+    private static <T> T keyword(Styleable element, StyleProperty<T> property, CssWide keyword) {
+        if (keyword == CssWide.REVERT) {
+            StyleSlot<T> under = element.getStyle().candidateAt(property, StyleOrigin.USER_AGENT);
+            if (under == null) under = element.getStyle().candidateAt(property, StyleOrigin.DEFAULT);
+            if (under != null && !under.unset()) return under.value();
+            keyword = CssWide.UNSET;
+        }
+        if (keyword == CssWide.INHERIT || keyword == CssWide.UNSET && property.isInheritable()) {
+            Styleable parent = element.inheritsFrom();
+            T inherited = parent == null ? null : parent.getStyle().getComputed(property);
+            if (inherited != null) return inherited;
+        }
+        return property.initialValue;
     }
 }
