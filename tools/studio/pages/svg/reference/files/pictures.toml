@@ -36,7 +36,7 @@ panel = [
 """ },
     { label = "beside words", stage = { class = "stage", children = [{ class = "card", children = [{ class = "icon" }, { kind = "text", text = "Night market" }] }] }, rules = """
 .card { flex-direction: row; gap: 10px; }
-.icon { width: 52px; height: 52px; background: url("mymod:textures/gui/lantern.svg"); }
+.icon { width: 52px; height: 52px; background: url("mymod:textures/gui/lantern.svg") 50% 50% / contain no-repeat; }
 """ },
     { label = "big, and half off the card", stage = { class = "stage", children = [{ class = "card", children = [{ kind = "text", text = "Night market" }] }] }, rules = """
 .card { background: url("mymod:textures/gui/lantern.svg") 170px 50% / 220px no-repeat #1b1a38; align-items: flex-start; padding-left: 20px; }
@@ -56,7 +56,7 @@ moving = true
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
 .row { flex-direction: row; gap: 26px; align-items: flex-end; padding: 16px 24px; background: #22262d; }
-.a, .b, .c, .d { background: url("mymod:textures/gui/lantern.svg"); }
+.a, .b, .c, .d { background: url("mymod:textures/gui/lantern.svg") 50% 50% / contain no-repeat; }
 .a { width: 16px; height: 16px; }
 .b { width: 48px; height: 48px; }
 .c { width: 110px; height: 110px; }
@@ -219,8 +219,8 @@ css = """
 scale = 3
 stage = { class = "stage", children = [{ class = "card" }] }
 panel = [
-    { label = "loot.svg", rules = ".card { background: url(\"mymod:textures/gui/loot.svg\") #22262d; }" },
-    { label = "loot.svg#coin", rules = ".card { background: url(\"mymod:textures/gui/loot.svg#coin\") #22262d; }" },
-    { label = "loot.svg#gem", rules = ".card { background: url(\"mymod:textures/gui/loot.svg#gem\") #22262d; }" },
-    { label = "loot.svg#heart", rules = ".card { background: url(\"mymod:textures/gui/loot.svg#heart\") #22262d; }" },
+    { label = "loot.svg", rules = ".card { background: url(\"mymod:textures/gui/loot.svg\") 50% 50% / contain no-repeat #22262d; }" },
+    { label = "loot.svg#coin", rules = ".card { background: url(\"mymod:textures/gui/loot.svg#coin\") 50% 50% / contain no-repeat #22262d; }" },
+    { label = "loot.svg#gem", rules = ".card { background: url(\"mymod:textures/gui/loot.svg#gem\") 50% 50% / contain no-repeat #22262d; }" },
+    { label = "loot.svg#heart", rules = ".card { background: url(\"mymod:textures/gui/loot.svg#heart\") 50% 50% / contain no-repeat #22262d; }" },
 ]
