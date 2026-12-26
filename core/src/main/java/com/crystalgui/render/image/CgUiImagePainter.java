@@ -1433,6 +1433,19 @@ public final class CgUiImagePainter {
         return a < 0f || b < 0f ? -1f : a + (b - a) * t;
     }
 
+    /** False for an SVG without a width and a height, and for one still loading. */
+    private boolean sized(CgUiImage image) {
+        if (!(image instanceof CgUiImage.Icon i)) return true;
+        SvgPicture svg = iconDocument(i);
+        return svg != null && svg.sized();
+    }
+
+    private boolean hasRatio(CgUiImage image) {
+        if (!(image instanceof CgUiImage.Icon i)) return true;
+        SvgPicture svg = iconDocument(i);
+        return svg == null || svg.hasRatio();
+    }
+
     @Nullable
     private SvgPicture iconDocument(CgUiImage.Icon i) {
         Icon state = state(i);
@@ -1442,13 +1455,15 @@ public final class CgUiImagePainter {
     }
 
     /**
-     * Whether {@code auto} draws {@code image} at a size of its own: a picture that isn't sliced. A gradient, a sprite,
-     * a sheet's sprite, an icon and anything generated have none and fill the area they are given.
+     * Whether {@code auto} draws {@code image} by {@link #fit} rather than filling its area: a picture that isn't
+     * sliced, or an SVG file named with {@code url()}. A gradient, a sprite, a sheet's sprite, {@code icon()} and
+     * anything generated fill the area they are given.
      */
     public boolean sizesItself(CgUiImage image) {
         return switch (image) {
             case CgUiImage.ImageSet s -> sizesItself(s.pick(deviceScale).image());
             case CgUiImage.Picture p -> p.slices() == null;
+            case CgUiImage.Icon i -> !i.named();
             case CgUiImage.CrossFade f -> sizesItself(f.from()) && sizesItself(f.to());
             case CgUiImage.Change c -> sizesItself(c.from()) && sizesItself(c.to());
             default -> false;
@@ -1470,7 +1485,8 @@ public final class CgUiImagePainter {
                     float xFactor, float xOffset, float yFactor, float yOffset, float[] out) {
         float naturalWidth = fit == DrawableFit.FILL ? -1f : intrinsicWidth(image);
         float naturalHeight = fit == DrawableFit.FILL ? -1f : intrinsicHeight(image);
-        boolean natural = naturalWidth > 0f && naturalHeight > 0f;
+        // An SVG with no ratio (preserveAspectRatio="none", or no viewBox and no size) has no shape to keep: contain, cover and one length fill the box
+        boolean natural = naturalWidth > 0f && naturalHeight > 0f && hasRatio(image);
         if (!natural && fit.mode() != DrawableFit.Mode.SIZED) {
             out[0] = boxX;
             out[1] = boxY;
@@ -1479,7 +1495,10 @@ public final class CgUiImagePainter {
             return;
         }
         float width, height;
-        switch (fit.mode()) {
+        DrawableFit.Mode mode = fit.mode();
+        // As in a browser, `auto` contains an SVG file that states no size of its own
+        if (mode == DrawableFit.Mode.NONE && !sized(image)) mode = DrawableFit.Mode.CONTAIN;
+        switch (mode) {
             case SIZED -> {
                 // `auto` keeps the image's shape from the other side, and is its own size when both are
                 width = fit.width() != null ? fit.width().resolve(boxWidth)
