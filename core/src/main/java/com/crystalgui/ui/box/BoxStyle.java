@@ -275,7 +275,11 @@ public final class BoxStyle {
         TableDisplay role = c.get(StylePropertyRegistry.TABLE_DISPLAY);
         TableStyle table = bridge.style.webLayout ? TableLayout.web(c, role) : null;
         bridge.setTable(table);
-        if (table == null) return;
+        if (table == null) {
+            // A column says how wide cells are and shows nothing of its own
+            if (role == TableDisplay.COLUMN) bridge.setDisplay(TaffyDisplay.NONE);
+            return;
+        }
         bridge.setDisplay(TaffyDisplay.BLOCK);
         if (role != TableDisplay.CELL) return;
         String align = c.get(StylePropertyRegistry.VERTICAL_ALIGN).keyword();

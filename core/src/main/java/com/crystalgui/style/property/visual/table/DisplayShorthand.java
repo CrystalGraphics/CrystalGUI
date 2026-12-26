@@ -21,7 +21,8 @@ import java.util.Locale;
  * .scores text { display: table-cell; }
  * }</pre>
  *
- * <p>{@code table-column} and {@code table-column-group} show nothing.</p>
+ * <p>{@code table-column} and {@code table-column-group} show nothing: they have a box for their width and, in the web
+ * layout, their place.</p>
  */
 public final class DisplayShorthand implements Shorthand {
 
@@ -62,7 +63,7 @@ public final class DisplayShorthand implements Shorthand {
             case "list-item" -> InlineDisplay.LIST_ITEM;
             default -> InlineDisplay.NONE;
         };
-        if (!part.equals("none")) display = part.equals("column") ? "none" : "flex";
+        if (!part.equals("none")) display = "flex";
         else if (!lanes.equals("none")) display = "grid";
         else display = value;
         if (level != InlineDisplay.NONE) {
