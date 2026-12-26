@@ -113,4 +113,21 @@ public class RubyLayoutTest {
         assertEquals(one.box().y(), two.box().y(), 1f);
         assertTrue(two.box().x() >= base.box().x() + base.box().width() - 0.5f);
     }
+
+    @Test
+    public void aLongAnnotationReachesOverTheTextBesideItUnlessToldNotTo() {
+        assertEquals(widthOfTheLine(".r { ruby-overhang: none; }") - 6f, widthOfTheLine(""), 0.5f);
+    }
+
+    /** Where the text after a ruby starts, its annotation far wider than its base on both sides. */
+    private static float widthOfTheLine(String css) {
+        UIElement p = new UIElement().addClass("p"), ruby = new UIElement().addClass("r");
+        UIText before = new UIText("before "), base = new UIText("i"), note = new UIText("a long annotation"),
+                after = new UIText(" after");
+        note.addClass("rt");
+        ruby.append(base).append(note);
+        p.append(before).append(ruby).append(after);
+        lay(css, p);
+        return after.box().x();
+    }
 }
