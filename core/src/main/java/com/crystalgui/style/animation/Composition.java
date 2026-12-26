@@ -17,6 +17,7 @@ import com.crystalgui.style.property.visual.backdrop.BackdropFilterValue;
 import com.crystalgui.style.property.visual.border.image.BorderImageSides;
 import com.crystalgui.style.property.visual.border.image.BorderImageSlice;
 import com.crystalgui.style.property.visual.motion.OffsetRotate;
+import com.crystalgui.style.property.visual.text.font.FontVariations;
 import org.joml.AxisAngle4f;
 import org.joml.Quaternionf;
 import com.crystalgui.style.property.visual.text.font.FontSizeAdjust;
@@ -83,6 +84,7 @@ final class Composition {
             ClipPath sum = ClipPathProperty.add(u, d);
             return sum != null ? sum : over;
         }
+        if (over instanceof FontVariations d && under instanceof FontVariations u) return FontVariations.add(u, d);
         if (property == WebCompat.SHAPE_OUTSIDE) return WebCompat.addShape((String) under, (String) over);
         if (property instanceof TransformPartProperty) return part(property.name, accumulate, (Transform) under, (Transform) over);
         if (over instanceof Integer i && under instanceof Integer u && !(property instanceof ColorProperty)) return u + i;

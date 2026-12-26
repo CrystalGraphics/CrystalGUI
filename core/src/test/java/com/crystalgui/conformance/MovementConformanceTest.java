@@ -312,6 +312,7 @@ public class MovementConformanceTest {
             String wrong = differs(matrix((Transform) is, 100f, 70f), matrix((Transform) should, 100f, 70f));
             return wrong != null ? wrong : differs(matrix((Transform) is, 1000f, 700f), matrix((Transform) should, 1000f, 700f));
         }
+        if (property.name.equals("rotate")) return differs(turn(written), turn(wantedWritten));
         if (box != null && property.name.equals("perspective-origin")) {
             return differs(position(written, box), position(wantedWritten, box));
         }
@@ -346,6 +347,27 @@ public class MovementConformanceTest {
                     .append(Integer.toHexString(each.color().resolve(color))).append(each.inset() ? " inset, " : ", ");
         }
         return out.toString();
+    }
+
+    /**
+     * A turn as its axis and angle in degrees, the angle never negative: {@code y -100deg}, {@code 0 1 0 -100deg} and
+     * {@code 0 -1 0 100deg} are one.
+     */
+    private static String turn(String written) {
+        String[] words = written.trim().split(" ");
+        if (words.length == 1 && written.equals("none")) return written;
+        String last = words[words.length - 1];
+        Matcher angle = ANGLE.matcher(last);
+        if (!angle.matches()) return written;
+        double degrees = Double.parseDouble(angle.group(1)) * (angle.group(2).equals("rad") ? 180 / Math.PI : 1);
+        double[] axis = {0, 0, 1};
+        if (words.length == 2 && "xyz".contains(words[0])) axis = new double[] {words[0].equals("x") ? 1 : 0,
+                words[0].equals("y") ? 1 : 0, words[0].equals("z") ? 1 : 0};
+        else if (words.length == 4) for (int i = 0; i < 3; i++) axis[i] = Double.parseDouble(words[i]);
+        else if (words.length != 1) return written;
+        if (Math.abs(degrees) < 1e-3) return "0deg";
+        double sign = degrees < 0 ? -1 : 1;
+        return rounded(sign * axis[0] + " " + sign * axis[1] + " " + sign * axis[2] + " " + sign * degrees + "deg");
     }
 
     /** A position's two lengths in pixels of {@code box}, without the sides it names them from the start of. */
@@ -434,6 +456,7 @@ public class MovementConformanceTest {
     private static final Pattern FONT_RELATIVE = Pattern.compile("[\\d.](?:r?em|r?lh|r?ex|r?ch|r?cap|r?ic)\\b");
 
     private static final Pattern PERCENT = Pattern.compile("(-?(?:\\d*\\.)?\\d+(?:[eE][+-]?\\d+)?)%");
+    private static final Pattern ANGLE = Pattern.compile("(-?[\\d.]+(?:E-?\\d+)?)(deg|rad)");
 
     private static final Pattern NUMBER = Pattern.compile("-?\\d*\\.\\d+(?:[eE]-?\\d+)?");
 

@@ -17,11 +17,14 @@ import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.layout.grid.GridTemplate;
 import com.crystalgui.style.property.layout.grid.GridTemplateValue;
 import com.crystalgui.style.property.visual.ClipPath;
+import com.crystalgui.style.property.visual.DrawableAlign;
 import com.crystalgui.style.property.visual.border.LengthPercent;
 import com.crystalgui.style.property.visual.text.LineHeightValue;
 import com.crystalgui.style.property.Shorthand;
 import com.crystalgui.style.property.Shorthands;
 import com.crystalgraphics.api.paint.CgColor;
+import com.crystalgraphics.api.paint.CgCssColors;
+import com.crystalgraphics.svg.parse.SvgPathData;
 import com.crystalgraphics.easing.CgEasing;
 import com.crystalgui.style.transition.CssTimingFunction;
 import com.crystalgui.ui.dom.UIElement;
@@ -40,7 +43,8 @@ import dev.vfyjxf.taffy.style.TrackSizingFunction;
  * so those are compared that way: {@code line-height} and the percentages of an origin in pixels, a grid's counted
  * {@code repeat()}s written out, and {@code rect()} and {@code xywh()} as their {@code inset()}. Where a value is kept
  * as written and two spellings mean one thing, what they mean is compared: an easing's curve, a range edge at its
- * default, a shadow's {@code currentcolor}, a time's unit, a named rotation axis, a palette mix's omitted share. Where
+ * default, a shadow's or rule's colours, a time's unit, an {@code em}, a path's commands, a named rotation axis, a
+ * palette mix's omitted share. Where
  * their page accepts any of several answers, any of them passes.</p>
  */
 public class ComputedConformanceTest {
@@ -102,10 +106,6 @@ public class ComputedConformanceTest {
             String whole = property.name.endsWith("start") ? "0%" : "100%";
             return items.stream().map(item -> edge((String) item, whole)).toList().toString();
         }
-        if (property.name.endsWith("-shadow")) {
-            String color = CgColor.toHex(element.computedStyle().get(StylePropertyRegistry.COLOR));
-            return ReadingConformanceTest.text(element, property).replace("currentcolor", color);
-        }
         if (property.name.equals("line-height")) {
             float size = element.computedStyle().get(StylePropertyRegistry.FONT_SIZE);
             float pixels = LineHeightValue.pixels((Float) value, size);
@@ -117,12 +117,48 @@ public class ComputedConformanceTest {
             float of = property.name.endsWith("x") ? element.box().width() : element.box().height();
             return String.valueOf(Math.round(origin.resolve(of) * 10f) / 10f);
         }
+        if (value instanceof DrawableAlign at) {
+            return Math.round((at.xFactor() * element.box().width() + at.xOffset()) * 10f) / 10f + " "
+                    + Math.round((at.yFactor() * element.box().height() + at.yOffset()) * 10f) / 10f;
+        }
         if (value instanceof GridTemplate grid) return GridTemplateValue.write(expanded(grid));
-        String text = ReadingConformanceTest.text(element, property);
+        String text = pixels(paths(ReadingConformanceTest.text(element, property)),
+                element.computedStyle().get(StylePropertyRegistry.FONT_SIZE));
+        if (property.name.endsWith("-shadow") || property.name.endsWith("rule-color")) {
+            return colors(text, element.computedStyle().get(StylePropertyRegistry.COLOR));
+        }
+        if (property.name.equals("border-shape")) return text.replace("(closest-side at 50% 50%)", "()");
         if (property.name.equals("animation-duration") || property.name.endsWith("delay")) return seconds(text);
         if (property.name.equals("rotate")) return axis(text);
         if (property.name.equals("font-palette")) return shares(text);
         return text;
+    }
+
+    private static final Pattern EM = Pattern.compile("(?<![\\w.])(-?[\\d.]+)em\\b");
+
+    private static String pixels(String text, float fontSize) {
+        return EM.matcher(text).replaceAll(found -> new BigDecimal(found.group(1))
+                .multiply(BigDecimal.valueOf(fontSize)).stripTrailingZeros().toPlainString() + "px");
+    }
+
+    private static final Pattern PATH = Pattern.compile("path\\((?:(nonzero|evenodd), )?\"([^\"]*)\"\\)");
+
+    /** Each {@code path()}'s commands written absolute and alike. */
+    private static String paths(String text) {
+        return PATH.matcher(text).replaceAll(found -> {
+            String data = SvgPathData.mix(found.group(2), found.group(2), 0f);
+            return Matcher.quoteReplacement("path(" + (found.group(1) == null ? "" : found.group(1) + ", ") + '"'
+                    + (data == null ? found.group(2) : data) + "\")");
+        });
+    }
+
+    private static final Pattern COLOR = Pattern.compile("rgba?\\([^)]*\\)|#[0-9a-fA-F]+|(?<![\\w-])[a-z]+(?![\\w(-])");
+
+    private static String colors(String text, int current) {
+        return COLOR.matcher(text).replaceAll(found -> {
+            Integer argb = found.group().equals("currentcolor") ? Integer.valueOf(current) : CgCssColors.parse(found.group());
+            return argb == null ? found.group() : CgColor.toHex(argb);
+        });
     }
 
     private static final Pattern MILLIS = Pattern.compile("(?<![\\w.])(-?[\\d.]+)ms\\b");
