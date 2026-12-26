@@ -207,6 +207,14 @@ final class Composition {
         if (property.equals("rotate") && under.ops().size() == 1 && over.ops().size() == 1) {
             return Transform.IDENTITY.then(rotations(under.ops().get(0), over.ops().get(0)));
         }
+        if (!accumulate && property.equals("scale") && under.ops().size() == 2 && over.ops().size() == 2) {
+            Transform.Op a = under.ops().get(0), b = over.ops().get(0), c = under.ops().get(1), d = over.ops().get(1);
+            if (a.kind() == Transform.Kind.SCALE && b.kind() == Transform.Kind.SCALE && c.kind() == Transform.Kind.SCALE_Z
+                    && d.kind() == Transform.Kind.SCALE_Z) {
+                return Transform.IDENTITY.then(Transform.Op.scale(a.fx() * b.fx(), a.fy() * b.fy()))
+                        .then(Transform.Op.scaleZ(c.fx() * d.fx()));
+            }
+        }
         return accumulate(under, over);
     }
 
