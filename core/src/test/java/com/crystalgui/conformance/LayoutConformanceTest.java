@@ -63,7 +63,7 @@ public class LayoutConformanceTest {
 
     private static Page build(JsonObject page) {
         // #body keeps the height of its pages, as Chrome's does: stretched, it would make theirs definite
-        StringBuilder css = new StringBuilder("* { ").append(INITIAL).append("} #body { align-self: flex-start; flex-direction: column; width: 800px; "
+        StringBuilder css = new StringBuilder("* { ").append(INITIAL).append("} #body { align-self: flex-start; flex-direction: column; width: 800px; position: relative; "
                 + "align-items: stretch; }\n");
         if (page.has("body")) {
             css.append("#body { ");
@@ -83,7 +83,8 @@ public class LayoutConformanceTest {
         for (JsonElement each : page.getAsJsonArray("kids")) body.append(element(each.getAsJsonObject(), css, nodes, elements));
         document.styles().addStylesheet(StyleSheet.parse(css.toString()));
         document.append(body);
-        document.update(1000f, 5000f);
+        // The size of the frame Chrome laid each page out in
+        document.update(800f, 600f);
         return new Page(document, body, nodes, elements);
     }
 
