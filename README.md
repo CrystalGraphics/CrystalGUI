@@ -9,10 +9,6 @@ beyond them.
 CrystalGUI also runs your apps off the render thread, keeps them in sync across a network, and gives them a whole desktop to
 live in. And you can build it all in an IDE that works inside your running program.
 
-<p><a href="docs/css/animations/guides/06-cards.md"><img src="images/css/animations/guides/06-cards/opening.webp" alt="A clip of an app called Night Birds. Five cards with birds on them are dealt into a hand, one flies to the middle and leans towards the pointer, then a row of cards is flicked through" width="720"></a></p>
-
-**This is a real CrystalGUI app,** and [one of our guides](docs/css/animations/guides/06-cards.md) shows you how to make it.
-
 There's no browser hidden inside. Build an app, a tool or a game's interface in plain Java and real CSS, on Java 8 or
 anything newer.
 
@@ -74,10 +70,6 @@ This isn't a small language that looks like CSS. It's the CSS you'd write for Ch
 Java. **CrystalGUI accepts all 837 CSS property names in Chromium's source,** and we check features against the browsers' own
 tests.
 
-**Here's one card,** first with no CSS, then with five different stylesheets. Its Java never changes:
-
-<p><img src="images/css/README/looks.webp" alt="The same card six times. With no CSS it's four lines of plain text and a grey button. The others look like a travel app, a magazine, a game, a work tool and a poster" width="880"></p>
-
 - **Every kind of layout,** from flexbox and grid to masonry, with
   [an engine of its own](#a-full-dom-and-layout-engine-built-like-a-browsers)
 - **The whole cascade:** layers, scopes, nesting, `!important`, inheritance and shadow trees, with the same rules for which
@@ -131,10 +123,6 @@ too. On the web, you'd write those elements in HTML. Here, they're Java objects:
 **Layout that does the maths for you.** You say how your elements relate to each other, and the engine works out where each one
 goes. When the window, the words or the font change, it works it out again.
 
-**Here's a bag of items getting its layout,** one idea at a time:
-
-<p><a href="docs/css/reference/layout/README.md"><img src="images/css/reference/layout/README/build-up.webp" alt="One bag screen in four steps. First a title, a close button and six items in a column. Then flexbox puts the title and close button at two ends of a row. Then grid puts the items in slots. Then position pins a green 3 on the corner of the potion" width="520"></a></p>
-
 - **Rows, columns and both together:** flexbox, grid, and subgrid, which lines up the insides of separate cards
 - **And the less usual ones:** masonry, tables, text in columns, and words that wrap around a picture
 - **Sizes that fit:** as wide as the words, a share of what's left, a fixed shape, or anything between two limits
@@ -165,10 +153,6 @@ follows the scroll bar and one you make in Java are all the same `Animation` obj
 for any of them in the same way, even one that your CSS started, or put a whole app in slow motion. CrystalGUI's own windows
 and taskbar move with the same engine.
 
-**Here's one list twice,** without animations and with them:
-
-<p><a href="docs/css/animations/README.md"><img src="images/css/animations/README/today.webp" alt="A clip of two lists called Today, side by side. A task is ticked in both. On the left everything jumps. On the right a line is drawn through it, it slides away, the others close up, and a ring fills from 3 to 4" width="720"></a></p>
-
 - **Glide from one look to another,** with transitions. It even works for a panel that opens to fit its contents, or an
   element that's only just appearing.
 - **Draw a movement that plays by itself,** with keyframes, such as a loading ring or a badge that bounces in
@@ -193,10 +177,6 @@ Most UI libraries can load an SVG as a picture. Here, every shape in it is a rea
 click. CrystalGUI takes nearly every SVG element that Chromium does, and we compare what it draws with Chrome, using the
 browsers' own test pictures. **99% of the still pictures** (744 of 753) and **100% of the SMIL animations** (74 of 74) match
 or come close.
-
-**This potion is one drawing,** and it stays sharp, changes colour and moves:
-
-<p><a href="docs/svg/README.md"><img src="images/svg/README/made.webp" alt="One potion bottle in three cards. Any size: tiny, small and big, all with sharp edges. Any colour: pink, blue and green liquid. Alive: bubbles rise, the liquid rocks, a heart beats, and the bottle glows when the pointer reaches it" width="880"></a></p>
 
 - **Draw anything:** paths, gradients, patterns, markers, masks, clipping, nested drawings, and shapes you reuse
 - **All of SVG's filter effects:** blur, lighting, noise, distortion and the rest, joined together however you like. Any
@@ -225,18 +205,12 @@ Everything here goes further than the web's CSS, and it's still only CSS: put it
 **Glass that behaves like glass.** It bends what's behind it at the edges, splits the light into coloured fringes, catches a
 highlight and has a fine grain. Mix your own, or copy one of seven recipes, such as frosted, liquid, acrylic and mica.
 
-<p><a href="docs/css/reference/images/filters.md#backdrop-filter"><img src="images/css/reference/images/filters/backdrop-filter-presets.webp" alt="Seven sheets of glass in front of a garden rotunda: Default, Clear, Frosted, Liquid, Acrylic, Mica and Prism" width="880"></a></p>
-
 **Photoshop's layer styles, as CSS.** They follow the real outline of what you can see, not the rectangle around it:
 
 - **Strokes** inside, outside or along the edge, painted with a colour, a gradient, a picture or a shader
 - **Glows and shadows** inside or out, as many as you like, with noise and falloff you control
 - **Bevel, emboss and satin,** lit from one light that you can move
 - They work on **text, icons, photos and animated pictures**, and follow the shape as it moves
-
-**Six looks, each with the CSS that makes it:**
-
-<p><a href="docs/css/reference/images/effects-2.md"><img src="images/css/reference/images/effects-2/looks-wall.webp" alt="A gold medal with a gleaming rim, a glossy red heart, a pressed-in blue badge, a faceted gem with a green glow, a silver crown, and a shield with a white outline and blue neon light, each with its CSS" width="600"></a></p>
 
 **All 27 blend modes, the web's and Photoshop's own.** A blend mode mixes an element's colours with whatever is behind it in
 your app, so a title can burn into a photo, or a glow can light up the picture under it. Browsers stop at the web's modes.
@@ -255,10 +229,6 @@ fire can grow when somebody points at it.
 
 Blurry, uneven text gives a UI away. CrystalGUI shapes its letters with **HarfBuzz, the same library that Chrome
 uses**, and draws them on the graphics card, so a word stays crisp whether it's a tiny label or fills the whole screen.
-
-**Each of these titles has a font of its own,** and the rest is CSS:
-
-<p><a href="docs/css/core/19-fonts.md"><img src="images/css/core/19-fonts/finished.webp" alt="Four title cards. Iron Fang in carved gold letters, Wolf Craft in pixels, Neon Howl glowing pink, and Wolf GP in heavy slanted letters on red" width="640"></a></p>
 
 - **Any font:** the ones installed on the computer, or your own TrueType, OpenType, WOFF or WOFF2 files. If a font doesn't
   have a letter, another one fills in for it.
