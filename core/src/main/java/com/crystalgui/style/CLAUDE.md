@@ -420,6 +420,7 @@ A matched value is shared by every element its rule chooses. These are worked ou
 | Value | Worked out from | Marked again by |
 |---|---|---|
 | `em` (`FontRelative`; `FontRelativeValue` for a value with `em` among its words) | the font size | `markFontRelative` |
+| `ex`, `ch` (`FontUnits`) | the element's font and `font-size-adjust` | `markFontUnits`, only once a document has used one |
 | `bolder`, `lighter` | the inherited weight | `markWeightRelative` |
 | `currentcolor` on a plain colour property (`CurrentColorValue`) | the element's `color`, or the inherited one on `color` itself | `markColorRelative` |
 | viewport and container units | the screen or container | `remeasure`, `containersResized` |

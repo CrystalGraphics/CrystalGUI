@@ -9,6 +9,8 @@ import com.crystalgui.style.property.visual.text.font.FontSizeAdjust;
 
 import javax.annotation.Nullable;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -32,6 +34,10 @@ final class FontUnits {
     /** The size the font is measured at: large, so hinting does not show in the ratio. */
     private static final int MEASURED_AT = 64;
 
+    /** Measured once for each font stack and adjustment: a resolution asks again for every element it is shared by. */
+    private static final Map<List<String>, Map<FontSizeAdjust, Long>> MEASURED = new ConcurrentHashMap<>();
+    private static volatile int generation;
+
     private FontUnits() {
     }
 
@@ -42,12 +48,27 @@ final class FontUnits {
     /** Both ratios of {@code element}'s font, as one number, never 0. */
     static long of(@Nullable Styleable element) {
         if (element == null) return FALLBACK;
+        List<String> stack = element.getStyle().getGeneralGroup().fontFamily();
+        FontSizeAdjust adjust = (FontSizeAdjust) element.getStyle().getComputed(StylePropertyRegistry.FONT_SIZE_ADJUST);
+        if (adjust == null) adjust = FontSizeAdjust.NONE;
+        int faces = FontFamilyCache.generation();
+        if (faces != generation) {
+            MEASURED.clear();
+            generation = faces;
+        }
+        Map<FontSizeAdjust, Long> sizes = MEASURED.computeIfAbsent(stack, k -> new ConcurrentHashMap<>(1));
+        Long known = sizes.get(adjust);
+        if (known != null) return known;
+        long made = measure(stack, adjust);
+        sizes.put(adjust, made);
+        return made;
+    }
+
+    private static long measure(List<String> stack, FontSizeAdjust adjust) {
         try {
-            List<String> stack = element.getStyle().getGeneralGroup().fontFamily();
             CgFontFamily font = FontFamilyCache.resolve(stack, MEASURED_AT);
             // `font-size-adjust` draws the font at another size, which these follow and `em` does not
-            FontSizeAdjust adjust = (FontSizeAdjust) element.getStyle().getComputed(StylePropertyRegistry.FONT_SIZE_ADJUST);
-            float scale = adjust == null ? 1f : ElementFont.adjusted(stack, MEASURED_AT, adjust) / MEASURED_AT;
+            float scale = ElementFont.adjusted(stack, MEASURED_AT, adjust) / MEASURED_AT;
             float ex = scale * font.getLayoutMetrics().getXHeight() / MEASURED_AT;
             float ch = scale * CgTextLayout.of("0", font).build().totalWidth() / MEASURED_AT;
             return ex > 0f && ch > 0f ? pack(ex, ch) : FALLBACK;

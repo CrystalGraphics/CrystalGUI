@@ -1,6 +1,7 @@
 package com.crystalgui.style;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 
 import org.junit.Test;
 
@@ -28,12 +29,30 @@ public class FontUnitsTest extends UiDocumentTestBase {
     }
 
     @Test
+    public void aFontSetByTheSameRuleIsTheOneMeasured() {
+        document.styles().addStylesheet(StyleSheet.parse(
+                ".box { font-family: monospace; font-size: 20px; width: 10ch; height: 10ex; }"));
+        UIElement box = new UIElement().addClass("box");
+        document.append(box);
+        frame();
+        check(box);
+    }
+
+    @Test
     public void theyFollowTheSizeTheFontIsAdjustedTo() {
         document.styles().addStylesheet(StyleSheet.parse(".box { font-size: 20px; height: 10ex; font-size-adjust: 0.8; }"));
         UIElement box = new UIElement().addClass("box");
         document.append(box);
         frame();
         assertEquals(160f, box.box().height(), 1f);
+    }
+
+    @Test
+    public void aDocumentThatWritesNeitherIsNeverResolvedAgainForItsFont() {
+        document.styles().addStylesheet(StyleSheet.parse(".box { font-size: 20px; width: 10em; font-family: monospace; }"));
+        document.append(new UIElement().addClass("box"));
+        frame();
+        assertFalse(document.styles().usesFontUnits());
     }
 
     private static void check(UIElement box) {

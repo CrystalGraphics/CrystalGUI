@@ -652,6 +652,22 @@ public final class StyleEngine {
     }
 
     /** As {@link #markUnresolved}, unless nothing it matched is in {@code em}. */
+    /** Set once a value in {@code ex} or {@code ch} has been resolved: until then a change of font moves nothing. */
+    private boolean fontUnitsUsed;
+
+    /** Whether anything in this document is sized in {@code ex} or {@code ch}. */
+    public boolean usesFontUnits() {
+        return fontUnitsUsed;
+    }
+
+    /** Resolves {@code element} again if it holds an {@code ex} or a {@code ch}, after its font changed. */
+    public void markFontUnits(Styleable element) {
+        Applied applied = element.getStyle().applied;
+        if (applied != null && (applied.resolved().fontUnits() != 0 || applied.resolved().parentUnits() != 0)) {
+            dirtyResolve.add(element);
+        }
+    }
+
     public void markFontRelative(Styleable element) {
         Applied applied = element.getStyle().applied;
         if (applied != null && applied.resolved().fontRelative()) dirtyResolve.add(element);
@@ -1634,6 +1650,7 @@ public final class StyleEngine {
                 if (isFontRelative(value) && FontUnits.written(value.rawValue)) {
                     // `ex` and `ch` are of the element's font, and in `font-size` of the one around it
                     long units;
+                    fontUnitsUsed = true;
                     if (each.slot().property() == StylePropertyRegistry.FONT_SIZE) {
                         units = parentUnits = FontUnits.of(element.inheritsFrom());
                     } else {
