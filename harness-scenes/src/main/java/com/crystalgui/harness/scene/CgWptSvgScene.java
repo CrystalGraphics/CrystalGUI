@@ -5,6 +5,8 @@ import com.crystalgraphics.api.paint.CgCssColors;
 import com.crystalgraphics.harness.FrameInfo;
 import com.crystalgraphics.harness.config.HarnessContext;
 import com.crystalgraphics.harness.ui.UiDocumentScene;
+import com.crystalgraphics.image.CgImage;
+import com.crystalgraphics.image.CgImages;
 import com.crystalgui.style.StyleEngine;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.ui.dom.UIElement;
@@ -52,7 +54,8 @@ public class CgWptSvgScene extends UiDocumentScene {
             /* A standalone file's percentages are of the window */
             .window { width: 800px; height: 600px; align-items: flex-start; }
             """;
-    private static final int SETTLE = 9, WAIT = 3;
+    private static final int SETTLE = 9, WAIT = 3, HOLD_LIMIT = 3600, UPLOAD = 90;
+    private static final Pattern DATA_IMAGE = Pattern.compile("href\\s*=\\s*[\"'](data:image/(?!svg)[^\"']+)[\"']");
     private static final Pattern WOFF = Pattern.compile("url\\(\\s*['\"]?([\\w./-]+\\.woff)['\"]?\\s*\\)");
 
     private static String inline(String text, Path beside) throws IOException {
@@ -74,7 +77,12 @@ public class CgWptSvgScene extends UiDocumentScene {
     private Path root;
     private Path log;
     private UIElement stage, bits;
-    private int next, phase;
+    private int next, phase, waited, uploading;
+    /**
+     * Null until the test is loaded, then its {@code data:} pictures, which decode on a worker: it is photographed once
+     * they are on the GPU.
+     */
+    private volatile List<CgImage> decoding;
 
     @Override
     protected void style(StyleEngine styles) {
@@ -110,18 +118,31 @@ public class CgWptSvgScene extends UiDocumentScene {
         }
         if (phase == 0) {
             String[] test = tests.get(next);
+            decoding = null;
             document().execute(() -> load(test));
+        } else if (phase == SETTLE - 3 && waited++ < HOLD_LIMIT && held()) {
+            return;
         } else if (phase == SETTLE) {
             ctx.getArtifactService().requestCapture("t" + tests.get(next)[0]);
         }
         if (++phase > SETTLE + 1) {
             phase = 0;
+            waited = 0;
+            uploading = 0;
             next++;
         }
     }
 
+    private boolean held() {
+        List<CgImage> images = decoding;
+        if (images == null) return true;
+        if (images.isEmpty()) return false;
+        return images.stream().anyMatch(image -> !image.ready() && image.error() == null) || uploading++ < UPLOAD;
+    }
+
     private void load(String[] test) {
         stage.removeAll();
+        List<CgImage> pictures = new ArrayList<>();
         // The test's index in twelve cells, read back from the capture: a stale frame shows another number
         bits.removeAll();
         int index = Integer.parseInt(test[0]);
@@ -155,12 +176,14 @@ public class CgWptSvgScene extends UiDocumentScene {
                 if (frozen != null) svg.pauseAnimations().setCurrentTime(Float.parseFloat(frozen));
                 if (!html && !STANDALONE_SIZE.matcher(source).find()) svg.addClass("fill");
                 page.append(svg);
+                for (Matcher m = DATA_IMAGE.matcher(source); m.find(); ) pictures.add(CgImages.of(m.group(1)));
             }
             if (ok && html) covers(text, page);
             if (ok) stage.append(page);
         } catch (IOException | RuntimeException e) {
             ok = false;
         }
+        decoding = pictures;
         try {
             Files.writeString(log, test[0] + "\t" + (ok ? "ok" : "failed") + "\n",
                     StandardCharsets.UTF_8, java.nio.file.StandardOpenOption.APPEND);
@@ -191,16 +214,26 @@ public class CgWptSvgScene extends UiDocumentScene {
     private static final Pattern UNQUOTED = Pattern.compile("(\\s[\\w:-]+=)([^\\s\"'>]+)(?=[\\s/>])(?=(?:[^\"']*([\"'])(?:(?!\\3).)*\\3)*[^\"']*$)");
     private static final Pattern PAGE_RULE = Pattern.compile("\\bsvg(?:#[\\w-]+)?\\s*\\{([^}]*)}");
     private static final Pattern STYLE = Pattern.compile("\\sstyle=[\"']");
+    private static final Pattern SHEET = Pattern.compile("<style[^>]*>(.*?)</style>", Pattern.DOTALL);
+    private static final Pattern SVG_RULE = Pattern.compile("(?<=^|})\\s*svg(?:#[\\w-]+)?\\s*\\{[^}]*}");
+    private static final Pattern BARE_VIEWBOX = Pattern.compile("\\sviewBox(?=[\\s/>])", Pattern.CASE_INSENSITIVE);
     private static final Pattern WINDOW = Pattern.compile("(\\d+(?:\\.\\d+)?)v([wh])\\b");
 
     /**
      * A page's drawings as XML, much as a browser's HTML parser reads them: each top-level {@code svg}, its attributes
-     * quoted, and the page's rules for {@code svg} on its root. A hidden one only holds what the next names.
+     * quoted, the page's rules for {@code svg} on its root and its other head rules in a {@code <style>}. A hidden one
+     * only holds what the next names.
      */
     private static List<String> drawings(String page) {
         StringBuilder rules = new StringBuilder();
         Matcher rule = PAGE_RULE.matcher(page);
         while (rule.find()) rules.append(rule.group(1).replaceAll("\\s+", " "));
+        StringBuilder sheet = new StringBuilder();
+        int first = page.indexOf("<svg");
+        for (Matcher m = SHEET.matcher(first < 0 ? page : page.substring(0, first)); m.find(); ) {
+            sheet.append(SVG_RULE.matcher(m.group(1).trim()).replaceAll(""));
+        }
+        String others = sheet.toString().isBlank() ? "" : "<style><![CDATA[" + sheet + "]]></style>";
         List<String> out = new ArrayList<>();
         String hidden = "";
         Matcher tag = TAG.matcher(page);
@@ -222,22 +255,23 @@ public class CgWptSvgScene extends UiDocumentScene {
             if (rules.length() > 0) {
                 // The element's own style is written after the page's, so it wins
                 Matcher own = STYLE.matcher(head);
-                String first = rules.toString().trim();
-                head = own.find() ? head.substring(0, own.end()) + first + ';' + head.substring(own.end())
-                        : head.replaceFirst("<svg\\b", "<svg style=\"" + first + "\"");
+                String sizes = rules.toString().trim();
+                head = own.find() ? head.substring(0, own.end()) + sizes + ';' + head.substring(own.end())
+                        : head.replaceFirst("<svg\\b", "<svg style=\"" + sizes + "\"");
             }
             if (svg.contains("xlink:") && !head.contains("xmlns:xlink")) {
                 head = head.replaceFirst("<svg\\b", "<svg xmlns:xlink=\"http://www.w3.org/1999/xlink\"");
             }
-            out.add(head + hidden + svg.substring(body));
+            out.add(head + others + hidden + svg.substring(body));
             hidden = "";
         }
         return out;
     }
 
     private static String quoted(String svg) {
-        return OPEN_TAG.matcher(svg).replaceAll(found -> Matcher.quoteReplacement(
-                UNQUOTED.matcher(found.group()).replaceAll("$1\"$2\"").replace(" viewbox=", " viewBox=")));
+        return OPEN_TAG.matcher(svg).replaceAll(found -> Matcher.quoteReplacement(BARE_VIEWBOX.matcher(
+                UNQUOTED.matcher(found.group()).replaceAll("$1\"$2\"").replace(" viewbox=", " viewBox="))
+                .replaceAll(" viewBox=\"\"")));
     }
 
     /**
