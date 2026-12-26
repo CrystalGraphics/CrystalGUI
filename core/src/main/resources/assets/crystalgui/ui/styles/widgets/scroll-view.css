@@ -60,9 +60,41 @@
     height: var(--scrollbar-size);
 }
 
+:state(scroll-view)::part(v-scroller),
+:state(scroll-view)::part(h-scroller) {
+    /* `scroller` below can't reach a bar inside a shadow tree. Absolute as ScrollerView says in Java, which
+       that rule's `relative` would undo */
+    display: flex;
+    position: absolute;
+    box-sizing: border-box;
+    min-width: 0;
+    min-height: 0;
+    flex-shrink: 0;
+}
+
 /* ── The bar ─────────────────────────────────────────────────────────── */
 
 scroller {
+    display: flex;
+    position: relative;
+    box-sizing: border-box;
+    min-width: 0;
+    min-height: 0;
+    flex-shrink: 0;
+
+    &::part(track),
+    &::part(thumb),
+    &::part(head),
+    &::part(tail) {
+        display: flex;
+        flex-direction: column;
+        position: relative;
+        box-sizing: border-box;
+        min-width: 0;
+        min-height: 0;
+        flex-shrink: 0;
+    }
+
     &::part(track) {
         background: var(--scrollbar-track);
     }
