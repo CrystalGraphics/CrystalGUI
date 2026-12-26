@@ -14,22 +14,6 @@ css/css-flexbox/abspos/flex-abspos-align-self-safe-outer-cb-002.tentative.html
   every element is where Chrome puts it
 css/css-flexbox/abspos/flex-abspos-align-self-safe-outer-cb-003.tentative.html
   every element is where Chrome puts it
-css/css-flexbox/abspos/flex-abspos-staticpos-align-self-001.html
-  every element is where Chrome puts it
-css/css-flexbox/abspos/flex-abspos-staticpos-align-self-002.html
-  every element is where Chrome puts it
-css/css-flexbox/abspos/flex-abspos-staticpos-align-self-003.html
-  every element is where Chrome puts it
-css/css-flexbox/abspos/flex-abspos-staticpos-align-self-004.html
-  every element is where Chrome puts it
-css/css-flexbox/abspos/flex-abspos-staticpos-align-self-005.html
-  every element is where Chrome puts it
-css/css-flexbox/abspos/flex-abspos-staticpos-align-self-006.html
-  every element is where Chrome puts it
-css/css-flexbox/abspos/flex-abspos-staticpos-align-self-007.html
-  every element is where Chrome puts it
-css/css-flexbox/abspos/flex-abspos-staticpos-align-self-008.html
-  every element is where Chrome puts it
 css/css-flexbox/abspos/flex-abspos-staticpos-align-self-safe-001.html
   every element is where Chrome puts it
 css/css-flexbox/abspos/flex-abspos-staticpos-align-self-safe-002.html
@@ -350,15 +334,7 @@ css/css-flexbox/flexbox-align-self-horiz-001-table.xhtml
   every element is where Chrome puts it
 css/css-flexbox/flexbox-align-self-horiz-002.xhtml
   every element is where Chrome puts it
-css/css-flexbox/flexbox-align-self-vert-rtl-001.xhtml
-  every element is where Chrome puts it
-css/css-flexbox/flexbox-align-self-vert-rtl-002.xhtml
-  every element is where Chrome puts it
-css/css-flexbox/flexbox-align-self-vert-rtl-003.xhtml
-  every element is where Chrome puts it
 css/css-flexbox/flexbox-align-self-vert-rtl-004.xhtml
-  every element is where Chrome puts it
-css/css-flexbox/flexbox-align-self-vert-rtl-005.xhtml
   every element is where Chrome puts it
 css/css-flexbox/flexbox-baseline-single-item-001a.html
   every element is where Chrome puts it
