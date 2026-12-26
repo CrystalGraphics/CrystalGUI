@@ -16,8 +16,6 @@ css/css-flexbox/abspos/position-absolute-containing-block-001.html
   every element is where Chrome puts it
 css/css-flexbox/abspos/position-absolute-containing-block-002.html
   every element is where Chrome puts it
-css/css-flexbox/align-baseline.html
-  every element is where Chrome puts it
 css/css-flexbox/align-content-wrap-001.html
   every element is where Chrome puts it
 css/css-flexbox/align-items-007.html
@@ -72,15 +70,9 @@ css/css-flexbox/alignment/flex-align-baseline-006.html
   every element is where Chrome puts it
 css/css-flexbox/alignment/flex-align-baseline-007.html
   every element is where Chrome puts it
-css/css-flexbox/alignment/flex-align-baseline-flex-001.html
-  every element is where Chrome puts it
 css/css-flexbox/alignment/flex-align-baseline-flex-002.html
   every element is where Chrome puts it
-css/css-flexbox/alignment/flex-align-baseline-flex-003.html
-  every element is where Chrome puts it
 css/css-flexbox/alignment/flex-align-baseline-flex-004.html
-  every element is where Chrome puts it
-css/css-flexbox/alignment/flex-align-baseline-grid-001.html
   every element is where Chrome puts it
 css/css-flexbox/alignment/flex-align-baseline-grid-002.html
   every element is where Chrome puts it
@@ -333,8 +325,6 @@ css/css-flexbox/intrinsic-size/auto-min-size-001.html
 css/css-flexbox/intrinsic-size/col-wrap-baseline-001.html
   every element is where Chrome puts it
 css/css-flexbox/intrinsic-size/col-wrap-dynamic-002.html
-  every element is where Chrome puts it
-css/css-flexbox/intrinsic-size/col-wrap-percentage-001.html
   every element is where Chrome puts it
 css/css-flexbox/intrinsic-size/row-005.html
   every element is where Chrome puts it
