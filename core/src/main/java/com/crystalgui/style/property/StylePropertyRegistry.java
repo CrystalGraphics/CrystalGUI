@@ -1108,22 +1108,27 @@ public class StylePropertyRegistry {
     // band along one edge while hugging the other three.
     public static final StyleProperty<LengthPercent> OUTLINE_OFFSET_TOP =
             create(new LengthPercentProperty("outline-offset-top", LengthPercent.ZERO))
+                    .refusing(CssRefusals.PERCENT)
                     .setAuthoredThrough("outline-offset");
     public static final StyleProperty<LengthPercent> OUTLINE_OFFSET_RIGHT =
             create(new LengthPercentProperty("outline-offset-right", LengthPercent.ZERO))
+                    .refusing(CssRefusals.PERCENT)
                     .setAuthoredThrough("outline-offset");
     public static final StyleProperty<LengthPercent> OUTLINE_OFFSET_BOTTOM =
             create(new LengthPercentProperty("outline-offset-bottom", LengthPercent.ZERO))
+                    .refusing(CssRefusals.PERCENT)
                     .setAuthoredThrough("outline-offset");
     public static final StyleProperty<LengthPercent> OUTLINE_OFFSET_LEFT =
             create(new LengthPercentProperty("outline-offset-left", LengthPercent.ZERO))
+                    .refusing(CssRefusals.PERCENT)
                     .setAuthoredThrough("outline-offset");
     // Stroke form of the outline, drawn as an SDF ring that follows border-radius. Used only when
     // outline-image-source is none — same precedence CSS gives border-image over border.
     // LengthPercent, not Taffy's LengthPercentageAuto: like border-radius, this is a paint-time
     // quantity Taffy must never see (an outline is layout-free by definition).
     public static final StyleProperty<LengthPercent> OUTLINE_WIDTH =
-            create(new LengthPercentProperty("outline-width", LengthPercent.px(3f)));
+            create(new LengthPercentProperty("outline-width", LengthPercent.px(3f)))
+                    .refusing(CssRefusals.PERCENT);
     static {
         OUTLINE_WIDTH.refusing(CssRefusals.NEGATIVE).parsing(LineWidthKeywords::reading);
     }

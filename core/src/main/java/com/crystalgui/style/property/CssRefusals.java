@@ -45,6 +45,9 @@ public final class CssRefusals {
         return false;
     };
 
+    /** A percentage, where CSS takes a length alone. */
+    public static final Predicate<String> PERCENT = raw -> raw.indexOf('%') >= 0;
+
     private CssRefusals() {
     }
 }
