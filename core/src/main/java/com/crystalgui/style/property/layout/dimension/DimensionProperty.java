@@ -1,6 +1,7 @@
 package com.crystalgui.style.property.layout.dimension;
 
 import com.crystalgui.style.property.StyleProperty;
+import com.crystalgui.style.property.layout.LengthMix;
 import dev.vfyjxf.taffy.style.CalcExpression;
 import dev.vfyjxf.taffy.style.TaffyDimension;
 import java.util.Locale;
@@ -16,21 +17,11 @@ public class DimensionProperty extends StyleProperty<TaffyDimension> {
     }
 
     private TaffyDimension interpolate(TaffyDimension from, TaffyDimension to, float interpolation) {
-        // Only interpolate if both values are the same numeric type (LENGTH or PERCENT)
-        if (from.isLength() && to.isLength()) {
-            // Interpolate lengths
-            float interpolated = from.getValue() + (to.getValue() - from.getValue()) * interpolation;
-            return TaffyDimension.length(interpolated);
-        } else if (from.isPercent() && to.isPercent()) {
-            // Interpolate percentages
-            float interpolated = from.getValue() + (to.getValue() - from.getValue()) * interpolation;
-            return TaffyDimension.percent(interpolated);
-        }
-
         TaffyDimension sized = mixSizes(from, to, interpolation);
         if (sized != null) return sized;
-        // For different types or auto, use binary snap
-        return interpolation < 0.5f ? from : to;
+        TaffyDimension mixed = LengthMix.of(from, to, interpolation);
+        // `auto` and the sizing keywords have nothing between them and a length
+        return mixed != null ? mixed : interpolation < 0.5f ? from : to;
     }
 
     /**

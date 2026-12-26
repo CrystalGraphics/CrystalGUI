@@ -7,6 +7,7 @@ import dev.vfyjxf.taffy.style.SubgridLineNames;
 import dev.vfyjxf.taffy.style.TrackSizingFunction;
 import org.jetbrains.annotations.Nullable;
 
+import com.crystalgui.style.property.layout.LengthMix;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -56,12 +57,13 @@ public record GridTemplate(List<GridTemplateComponent> components, List<List<Str
      * halfway.</p>
      */
     public static GridTemplate interpolate(GridTemplate from, GridTemplate to, float t) {
-        if (t <= 0f || from.equals(to)) return from;
-        if (t >= 1f) return to;
+        if (t == 0f || from.equals(to)) return from;
+        if (t == 1f) return to;
         GridTemplate discrete = t < 0.5f ? from : to;
         if (from.subgrid != null || to.subgrid != null || from.components.size() != to.components.size()) return discrete;
         List<GridTemplateComponent> out = new ArrayList<>(from.components.size());
         for (int i = 0; i < from.components.size(); i++) {
+            // A repeat() of another shape swaps the whole list
             GridTemplateComponent c = component(from.components.get(i), to.components.get(i), t);
             if (c == null) return discrete;
             out.add(c);
@@ -70,10 +72,7 @@ public record GridTemplate(List<GridTemplateComponent> components, List<List<Str
     }
 
     private static GridTemplateComponent component(GridTemplateComponent a, GridTemplateComponent b, float t) {
-        if (a.isSingle() && b.isSingle()) {
-            TrackSizingFunction track = track(a.getSingle(), b.getSingle(), t);
-            return track == null ? null : GridTemplateComponent.single(track);
-        }
+        if (a.isSingle() && b.isSingle()) return GridTemplateComponent.single(track(a.getSingle(), b.getSingle(), t));
         if (!a.isRepeat() || !b.isRepeat()) return null;
         GridRepetition x = a.getRepeat(), y = b.getRepeat();
         if (x.getType() != y.getType() || x.getCount() != y.getCount() || x.getTrackCount() != y.getTrackCount()) {
@@ -81,9 +80,10 @@ public record GridTemplate(List<GridTemplateComponent> components, List<List<Str
         }
         List<TrackSizingFunction> tracks = new ArrayList<>(x.getTrackCount());
         for (int i = 0; i < x.getTrackCount(); i++) {
-            TrackSizingFunction track = track(x.getTracks().get(i), y.getTracks().get(i), t);
-            if (track == null) return null;
-            tracks.add(track);
+            TrackSizingFunction one = x.getTracks().get(i), other = y.getTracks().get(i);
+            // Inside a repeat() a track that does not blend swaps the whole list
+            if (!blend(one, other)) return null;
+            tracks.add(track(one, other, t));
         }
         GridRepetition repeat = switch (x.getType()) {
             case AUTO_FILL -> GridRepetition.autoFill(tracks);
@@ -93,32 +93,48 @@ public record GridTemplate(List<GridTemplateComponent> components, List<List<Str
         return GridTemplateComponent.repeat(repeat.named((t < 0.5f ? x : y).getLineNames()));
     }
 
+    /**
+     * Whether the line names agree and every track of one has something between it and its pair. Added or accumulated, two lists where one does
+     * not swap whole, rather than track by track.
+     */
+    public static boolean blendsThroughout(GridTemplate from, GridTemplate to) {
+        if (from.components.size() != to.components.size() || !from.names.equals(to.names)) return false;
+        for (int i = 0; i < from.components.size(); i++) {
+            GridTemplateComponent a = from.components.get(i), b = to.components.get(i);
+            if (a.isSingle() != b.isSingle() || a.isSingle() && !blend(a.getSingle(), b.getSingle())) return false;
+        }
+        return true;
+    }
+
+    private static boolean blend(TrackSizingFunction a, TrackSizingFunction b) {
+        if (a.getType() != b.getType()) return false;
+        return a.getType() != TrackSizingFunction.Type.MINMAX
+                || blend(a.getMinFunc(), b.getMinFunc()) && blend(a.getMaxFunc(), b.getMaxFunc());
+    }
+
+    /** A track between two, or whichever is nearer where there is nothing between them. None goes below zero. */
     private static TrackSizingFunction track(TrackSizingFunction a, TrackSizingFunction b, float t) {
-        if (a.getType() != b.getType()) return null;
+        TrackSizingFunction nearer = t < 0.5f ? a : b;
+        if (a.getType() != b.getType()) return nearer;
         return switch (a.getType()) {
             case FIXED -> {
                 LengthPercentage v = length(a.getLengthValue(), b.getLengthValue(), t);
-                yield v == null ? null : TrackSizingFunction.fixed(v);
+                yield v == null ? nearer : TrackSizingFunction.fixed(v);
             }
             case FIT_CONTENT -> {
                 LengthPercentage v = length(a.getFitContentArgument(), b.getFitContentArgument(), t);
-                yield v == null ? null : TrackSizingFunction.fitContent(v);
+                yield v == null ? nearer : TrackSizingFunction.fitContent(v);
             }
-            case FLEX -> TrackSizingFunction.fr(a.getFlexValue() + (b.getFlexValue() - a.getFlexValue()) * t);
-            case MINMAX -> {
-                TrackSizingFunction min = track(a.getMinFunc(), b.getMinFunc(), t);
-                TrackSizingFunction max = track(a.getMaxFunc(), b.getMaxFunc(), t);
-                yield min == null || max == null ? null : TrackSizingFunction.minmax(min, max);
-            }
+            case FLEX -> TrackSizingFunction.fr(Math.max(0f, a.getFlexValue() + (b.getFlexValue() - a.getFlexValue()) * t));
+            case MINMAX -> TrackSizingFunction.minmax(track(a.getMinFunc(), b.getMinFunc(), t),
+                    track(a.getMaxFunc(), b.getMaxFunc(), t));
             default -> a;
         };
     }
 
     private static LengthPercentage length(LengthPercentage a, LengthPercentage b, float t) {
-        if (a == null || b == null) return null;
-        float v = a.getValue() + (b.getValue() - a.getValue()) * t;
-        if (a.isLength() && b.isLength()) return LengthPercentage.length(v);
-        if (a.isPercent() && b.isPercent()) return LengthPercentage.percent(v);
-        return a.equals(b) ? a : null;
+        LengthPercentage mixed = LengthMix.of(a, b, t);
+        if (mixed == null || mixed.isCalc() || mixed.getValue() >= 0f) return mixed;
+        return mixed.isPercent() ? LengthPercentage.percent(0f) : LengthPercentage.length(0f);
     }
 }

@@ -3,6 +3,7 @@ package com.crystalgui.style.animation;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import com.crystalgui.style.StyleOrigin;
+import com.crystalgui.style.property.layout.grid.GridTemplate;
 import com.crystalgui.style.property.StyleSlot;
 import com.crystalgui.style.property.CssWideValue;
 import com.crystalgui.style.property.CssWide;
@@ -2100,9 +2101,12 @@ public final class AnimationEngine {
         float fromAt = 0, toAt = 1;
         T from = null, to = null;
         Keyframes.Frame fromFrame = null;
+        boolean added = false;
         for (Keyframes.Frame frame : frames.frames()) {
             T value = declared(element, frame, property);
             if (value == null) continue;
+            added |= (frame.composition() == null ? spec.composition() : Composition.Mode.of(frame.composition()))
+                    != Composition.Mode.REPLACE;
             value = composed(spec, frame, property, under, value);
             if (frame.offset() <= at) {
                 from = value;
@@ -2123,6 +2127,9 @@ public final class AnimationEngine {
         if (toAt <= fromAt) return to;
         CgEasing easing = fromFrame != null && fromFrame.easing() != null ? fromFrame.easing() : spec.easing();
         float local = (float) easing.ease(Math.max(0, Math.min(1, (at - fromAt) / (toAt - fromAt))));
+        if (added && from instanceof GridTemplate a && to instanceof GridTemplate b && !GridTemplate.blendsThroughout(a, b)) {
+            return local < 0.5f ? from : to;
+        }
         return property.getInterpolator().interpolate(from, to, local);
     }
 
