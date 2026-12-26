@@ -1,5 +1,6 @@
 package com.crystalgui.style;
 
+import com.crystalgui.style.property.visual.text.LineHeightValue;
 import com.crystalgui.style.selector.CompoundSelector;
 import com.crystalgui.style.transition.TransitionSpec;
 import com.crystalgui.style.variable.TypedValue;
@@ -678,18 +679,20 @@ public final class StyleEngine {
         if (applied != null && applied.resolved().currentColor() != null) dirtyResolve.add(element);
     }
 
-    /** Set once a value in {@code ex} or {@code ch} has been resolved: until then a change of font moves nothing. */
+    /** Set once a value in {@code ex}, {@code ch} or {@code lh} has been resolved: until then a change of font moves nothing. */
     private boolean fontUnitsUsed;
 
-    /** Whether anything in this document is sized in {@code ex} or {@code ch}. */
+    /** Whether anything in this document is sized in {@code ex}, {@code ch} or {@code lh}. */
     public boolean usesFontUnits() {
         return fontUnitsUsed;
     }
 
-    /** Resolves {@code element} again if it holds an {@code ex} or a {@code ch}, after its font changed. */
+    /** Resolves {@code element} again if it holds an {@code ex}, a {@code ch} or an {@code lh}, after its font changed. */
     public void markFontUnits(Styleable element) {
         Applied applied = element.getStyle().applied;
-        if (applied != null && (applied.resolved().fontUnits() != 0 || applied.resolved().parentUnits() != 0)) {
+        if (applied == null) return;
+        Resolved resolved = applied.resolved();
+        if (resolved.fontUnits() != 0 || resolved.parentUnits() != 0 || resolved.ownLine() != 0 || resolved.parentLine() != 0) {
             dirtyResolve.add(element);
         }
     }
@@ -1166,7 +1169,7 @@ public final class StyleEngine {
     record Resolved(StyleEnvironment environment, int fontBits, boolean fontRelative, List<StyleSlot<?>> slots,
                     @Nullable Map<String, HighlightStyle> highlights, @Nullable float[] container, boolean measured,
                     int inheritedBits, @Nullable FontWeight inheritedWeight, @Nullable Long currentColor,
-                    boolean scrollButtons, long siblings, long fontUnits, long parentUnits) {
+                    boolean scrollButtons, long siblings, long fontUnits, long parentUnits, int ownLine, int parentLine) {
     }
 
     /** One drain's environments and resolutions, shared by the elements that would work out the same. */
@@ -1586,6 +1589,8 @@ public final class StyleEngine {
                     && (!each.fontRelative() || each.fontBits() == fontBits)
                     && (each.fontUnits() == 0 || each.fontUnits() == FontUnits.of(element))
                     && (each.parentUnits() == 0 || each.parentUnits() == FontUnits.of(element.inheritsFrom()))
+                    && (each.ownLine() == 0 || each.ownLine() == Float.floatToIntBits(lineOf(element, fontSize)))
+                    && (each.parentLine() == 0 || each.parentLine() == Float.floatToIntBits(parentLineOf(element)))
                     && (each.inheritedBits() == 0 || each.inheritedBits() == Float.floatToIntBits(inheritedSize(element)))
                     && (each.inheritedWeight() == null || each.inheritedWeight().equals(inheritedWeight(element)))
                     && (each.currentColor() == null || each.currentColor() == colours(element))
@@ -1603,6 +1608,18 @@ public final class StyleEngine {
     private float inheritedSize(Styleable element) {
         Styleable from = element.inheritsFrom();
         return from == null ? FontRelative.REFERENCE_FONT_SIZE : from.getStyle().getGeneralGroup().fontSize();
+    }
+
+    /** The height of {@code element}'s line in CSS pixels at {@code fontSize}: an {@code lh}. */
+    private static float lineOf(Styleable element, float fontSize) {
+        float height = element.getStyle().getGeneralGroup().lineHeight();
+        return LineHeightValue.isNormal(height) ? fontSize * 1.2f : LineHeightValue.pixels(height, fontSize);
+    }
+
+    /** The line {@code element} inherits: an {@code lh} in {@code font-size} or {@code line-height} is of it. */
+    private float parentLineOf(Styleable element) {
+        Styleable from = element.inheritsFrom();
+        return from == null ? FontRelative.REFERENCE_FONT_SIZE * 1.2f : lineOf(from, inheritedSize(element));
     }
 
     /** The font weight {@code element} inherits: what {@code bolder} and {@code lighter} are of. */
@@ -1676,6 +1693,7 @@ public final class StyleEngine {
         boolean sized = false;
         long siblings = -1L;
         long fontUnits = 0L, parentUnits = 0L;
+        int ownLine = 0, parentLine = 0;
         List<StyleSlot<?>> slots = match.ready();
         if (slots == null) {
             slots = new ArrayList<>(match.declarations().size());
@@ -1713,16 +1731,29 @@ public final class StyleEngine {
                     }
                 }
                 fontRelative |= isFontRelative(value);
-                if (isFontRelative(value) && FontUnits.written(value.rawValue)) {
-                    // `ex` and `ch` are of the element's font, and in `font-size` of the one around it
-                    long units;
+                boolean glyphs = isFontRelative(value) && FontUnits.ofGlyphs(value.rawValue);
+                boolean lines = isFontRelative(value) && FontUnits.ofLines(value.rawValue);
+                if (glyphs || lines) {
                     fontUnitsUsed = true;
-                    if (each.slot().property() == StylePropertyRegistry.FONT_SIZE) {
-                        units = parentUnits = FontUnits.of(element.inheritsFrom());
-                    } else {
-                        units = fontUnits = FontUnits.of(element);
+                    boolean sizing = each.slot().property() == StylePropertyRegistry.FONT_SIZE;
+                    long units = 0L;
+                    float line = 0f;
+                    // `ex` and `ch` are of the element's font, and in `font-size` of the one around it
+                    if (glyphs && sizing) units = parentUnits = FontUnits.of(element.inheritsFrom());
+                    else if (glyphs) units = fontUnits = FontUnits.of(element);
+                    // `lh` is of the element's line, and in `font-size` and `line-height` of the one around it
+                    if (lines) {
+                        float height;
+                        if (sizing || each.slot().property() == StylePropertyRegistry.LINE_HEIGHT) {
+                            height = parentLineOf(element);
+                            parentLine = Float.floatToIntBits(height);
+                        } else {
+                            height = lineOf(element, fontSize);
+                            ownLine = Float.floatToIntBits(height);
+                        }
+                        line = height / (sizing ? inheritedSize(element) : fontSize);
                     }
-                    value = each.slot().property().valueParser.parse(FontUnits.inEm(value.rawValue, units));
+                    value = each.slot().property().valueParser.parse(FontUnits.inEm(value.rawValue, units, line));
                 }
                 float against = fontSize;
                 // `font-size` itself is of the size around the element, not of its own
@@ -1768,7 +1799,8 @@ public final class StyleEngine {
             }
         }
         return new Resolved(environment, Float.floatToIntBits(fontSize), fontRelative, slots, highlights, container, sized,
-                inheritedBits, inheritedWeight, currentColor, scrollButtons(highlights), siblings, fontUnits, parentUnits);
+                inheritedBits, inheritedWeight, currentColor, scrollButtons(highlights), siblings, fontUnits, parentUnits,
+                ownLine, parentLine);
     }
 
     /** The list {@link #siblingsOf} last counted, and each element's place in it. */

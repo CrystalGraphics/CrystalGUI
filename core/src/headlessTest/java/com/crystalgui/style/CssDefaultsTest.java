@@ -244,4 +244,36 @@ public class CssDefaultsTest {
         document.update(400f, 400f);
         assertEquals(7f, Box.originIn(moved.box(), page.box()).y, 0.01f);
     }
+
+    @Test
+    public void lhIsTheElementsOwnLineAndTheParentsInLineHeight() {
+        UIElement page = add(document, "page");
+        UIElement child = add(page, "child");
+        styled(".page { font-size: 40px; line-height: 2; } .child { font-size: 10px; height: 1lh; }");
+        document.update(400f, 400f);
+        assertEquals(20f, child.box().height(), 0.01f);
+
+        document.styles().addStylesheet(StyleSheet.parse(".child { line-height: 3; }"));
+        document.update(400f, 400f);
+        assertEquals(30f, child.box().height(), 0.01f);
+
+        document.styles().addStylesheet(StyleSheet.parse(".child { line-height: 0.5lh; }"));
+        document.update(400f, 400f);
+        assertEquals(40f, child.box().height(), 0.01f);
+    }
+
+    @Test
+    public void orderDoesNothingInABlockOnTheWebsSet() {
+        UIElement page = add(document, "page");
+        page.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
+        UIElement first = add(page, "first");
+        UIElement second = add(page, "second");
+        styled(".first { order: 2; height: 20px; } .second { height: 30px; }");
+        document.update(400f, 400f);
+        assertEquals(20f, Box.originIn(second.box(), page.box()).y, 0.01f);
+
+        document.styles().addStylesheet(StyleSheet.parse(".page { display: flex; flex-direction: column; }"));
+        document.update(400f, 400f);
+        assertEquals(30f, Box.originIn(first.box(), page.box()).y, 0.01f);
+    }
 }

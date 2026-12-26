@@ -60,7 +60,7 @@ public record CssLength(float value, Unit unit) {
             // CSS's fallbacks for units of the font's own measures
             case "ex", "ch" -> new CssLength(number * 0.5f, Unit.EM);
             case "cap" -> new CssLength(number * 0.7f, Unit.EM);
-            // A normal line, whatever `line-height` says
+            // A normal line: a sheet's is rewritten per element first (FontUnits)
             case "lh" -> new CssLength(number * 1.2f, Unit.EM);
             // CSS's absolute units, at its 96 pixels to the inch
             case "pt" -> new CssLength(number * 96f / 72f, Unit.PX);

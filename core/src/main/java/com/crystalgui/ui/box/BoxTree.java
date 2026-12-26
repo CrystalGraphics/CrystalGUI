@@ -592,7 +592,7 @@ public final class BoxTree {
         placeFixed(inOrder);
         // The layout engine's child lists follow the hosting, rewritten only where they differ. What leaves a list
         // goes first, or taking it out of its old one would take it out of its new one
-        for (Box box : inOrder) inCssOrder(box.hosted);
+        for (Box box : inOrder) inCssOrder(box);
         for (Box box : inOrder) setTaffyChildren(box);
         // WHAT STACKS WHERE follows the hosting: a box hosted elsewhere is a stacking context, and every list may
         // have gained or lost a box.
@@ -703,14 +703,21 @@ public final class BoxTree {
         }
         box.hosted.clear();
         box.hosted.addAll(wanted);
-        inCssOrder(box.hosted);
+        inCssOrder(box);
         setTaffyChildren(box);
     }
 
-    /** Sorts siblings by {@code order}, which layout, painting and hit testing all follow. Stable, and free at 0. */
-    private static void inCssOrder(List<Box> hosted) {
+    /**
+     * Sorts siblings by {@code order}, which layout, painting and hit testing all follow. Stable, and free at 0. On the
+     * web's set only a flex or grid container has an order, as in a browser.
+     */
+    private static void inCssOrder(Box box) {
+        List<Box> hosted = box.hosted;
         for (int i = 0; i < hosted.size(); i++) {
             if (orderOf(hosted.get(i)) != 0) {
+                ComputedStyle style = box.node.computedStyle();
+                TaffyDisplay display = style.get(LayoutProperties.DISPLAY);
+                if (style.webDefaults() && display != TaffyDisplay.FLEX && display != TaffyDisplay.GRID) return;
                 hosted.sort((a, b) -> Integer.compare(orderOf(a), orderOf(b)));
                 return;
             }
