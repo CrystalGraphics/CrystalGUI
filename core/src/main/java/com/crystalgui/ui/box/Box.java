@@ -115,6 +115,8 @@ public final class Box {
 
     /** The inline run this box flows in, laid out and placed by it and not by the layout engine; null for any other. */
     @Nullable InlineLayout.Run inlineRun;
+    /** A {@code display: ruby} element's columns, each a node of the layout engine's between it and what it holds. */
+    @Nullable List<RubyLayout.Column> rubyColumns;
     /**
      * Where an inline element lies on each line, when on more than one: x, y, width, height for each, in device pixels
      * from this box's origin. Its rectangle is their union, and only these are painted and hit.
