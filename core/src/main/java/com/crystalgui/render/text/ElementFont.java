@@ -18,6 +18,8 @@ import com.crystalgui.style.property.visual.text.font.FontSynthesis;
 import com.crystalgui.ui.dom.UIElement;
 import org.jetbrains.annotations.Nullable;
 
+import java.math.BigDecimal;
+import java.math.MathContext;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -74,6 +76,8 @@ public final class ElementFont {
     private CgFontFamily family, face;
     @Nullable
     private CgFontFamilyGroup group;
+
+    private static final MathContext AXIS_DIGITS = new MathContext(3);
 
     /** The family at the element's size, without its weight and style. */
     public CgFontFamily family(UIElement element) {
@@ -166,6 +170,8 @@ public final class ElementFont {
         if (width != 100f) wanted.put("wdth", width);
         if (value(StylePropertyRegistry.FONT_OPTICAL_SIZING) == FontOpticalSizing.AUTO) wanted.put("opsz", size);
         wanted.putAll(computed.get(StylePropertyRegistry.FONT_VARIATION_SETTINGS).axes());
+        // A face is made and kept for every distinct value, so an animated axis is stepped
+        wanted.replaceAll((tag, value) -> new BigDecimal(value, AXIS_DIGITS).floatValue());
         axes = wanted;
     }
 
