@@ -46,7 +46,7 @@ All of it is drawn on the graphics card, through Vulkan or OpenGL.
 |---|---|
 | **100%** (837 of 837) | of the CSS property names in Chromium's source are accepted |
 | **100%** (395 of 395) | of the test values for animations, transitions and view transitions are accepted or refused as a browser should |
-| **94%** (710 of 753) | of the SVG test pictures match Chrome, or come close. Without the 17 that fail because their picture was never published, it's **96%** (710 of 736) |
+| **94%** (710 of 753) | of the SVG test pictures match Chrome, or come close. Without the 22 that fail because their picture was never published, it's **97%** (710 of 731) |
 | **100%** (74 of 74) | of the SMIL test animations match Chrome, or come close |
 | **198** | pages of [guides to its CSS and SVG](#guides-that-teach-you-to-make-your-own-ui-from-nothing), with more than 2,400 pictures and clips |
 
