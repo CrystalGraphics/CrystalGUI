@@ -12,7 +12,9 @@ kind: task
 
 You press a button, a light falls out of the sky, and you hold your breath. Is it going to be gold? That's a **gacha pull**. A *gacha* is a prize machine in a game, and it's named after the machines in Japan that sell toys in capsules: you never know which one you'll get. Each go at it is a *pull*.
 
-Without its animation, it's a line of text. *You got: 1 sword*, and they press *OK*. What a waste! You'll make the five things that turn that line into a moment nobody forgets. In this game, you call into the sky, and something answers. So here, a pull is a *call*:
+Without its animation, it's a line of text. *You got: 1 sword*, and they press *OK*. What a waste! You'll make the five things that turn that line into a moment nobody forgets.
+
+**Ours is based on the wish screen of *Genshin Impact*,** where a comet falls and its colour tells you how lucky you've been. The world, the spirits and all the pictures are our own. In this game, you call into the sky, and something answers. So here, a pull is a *call*:
 
 <p><img src="../../../../images/css/animations/guides/10-gacha-pull/film.webp" alt="A clip of ten calls. A banner shows Hrímgarð, a horned spirit of ice, above the clouds. Call ×10 is pressed, and a comet falls: blue, then gold, with a rainbow round it. It breaks into ten lights that dive past, and everything goes white. A sword and a spear come, then the wolf Úlfa, out of a black shadow. Skip is pressed, and a huge shadow stands in golden light. It turns into Hrímgarð, and five stars slam in. At the end, ten tall cards glide in one after another, and light flames up from their ends" width="880"></p>
 
