@@ -227,8 +227,12 @@ public class ScrollerView extends UIElement implements ViewState {
         // takes the container's size rather than its own content's. The minimum then never binds
         // upwards, and the slot is the viewport's width however wide the content is.
         StyleGroup.defaultPipeline(viewport.getStyle().getLayoutGroup(),
-                l -> l.minWidthPercent(100f).minHeightPercent(100f)
+                // flexGrow too: a browser can't take a percentage of a height that came from flexing against a
+                // min-height, and the slot would be 0 tall
+                l -> l.minWidthPercent(100f).minHeightPercent(100f).flexGrow(1f)
                         .alignSelf(AlignItems.FLEX_START));
+        // Here, not in the sheet: an owner says `row` at this origin, which a sheet would beat
+        StyleGroup.defaultPipeline(getStyle().getLayoutGroup(), l -> l.flexDirection(FlexDirection.COLUMN));
         mirrorFlexContainer();
         shadow.append(viewport);
 
