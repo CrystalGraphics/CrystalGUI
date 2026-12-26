@@ -370,7 +370,7 @@ drawing.append(new SvgUse("gem").at(60, 30).size(64, 64));
 | | A `g` in `defs` | A `symbol` |
 |---|---|---|
 | **Its grid** | the drawing's | its own, from its `viewBox` |
-| **Its size** | what it was drawn at. Use `scale` to change it | the `use`'s `width` and `height` |
+| **Its size** | what it was drawn at. Use `scale` to change it | the `use`'s `width` and `height`. With none, the `symbol`'s own, and with neither, the whole drawing |
 | **What sticks out** | is drawn | is cut off at its `viewBox` |
 | **Good for** | a piece of this drawing | an icon you'll use at several sizes |
 

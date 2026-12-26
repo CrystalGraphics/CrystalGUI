@@ -33,7 +33,7 @@ public final class SvgKinds {
         UIElementRegistry.register(SvgElement.NAME, SvgElement::new, NodeContract.INERT, KindInfo.hidden());
         UIElementRegistry.register(SvgForeignObjectElement.NAME, SvgForeignObjectElement::new, NodeContract.INERT,
                 KindInfo.hidden());
-        UIElementRegistry.register(SvgStyleElement.NAME, () -> new SvgStyleElement(""), NodeContract.INERT, KindInfo.hidden());
+        UIElementRegistry.register(SvgStyleElement.NAME, () -> new SvgStyleElement("", null), NodeContract.INERT, KindInfo.hidden());
         for (String tag : TAGS) {
             Name name = SvgElement.nameOf(tag);
             UIElementRegistry.register(name, () -> new SvgTwin(name), NodeContract.INERT, KindInfo.hidden());

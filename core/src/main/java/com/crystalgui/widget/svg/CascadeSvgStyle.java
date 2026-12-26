@@ -41,6 +41,7 @@ import com.crystalgui.style.StyleOrigin;
 import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.style.property.StylePropertyRegistry;
+import com.crystalgui.style.property.visual.text.TextDecorationLine;
 import com.crystalgui.style.property.layout.LayoutProperties;
 import com.crystalgui.style.property.visual.Visibility;
 import com.crystalgui.style.property.visual.border.LengthPercent;
@@ -501,6 +502,20 @@ final class CascadeSvgStyle implements SvgStyle {
     @Override
     public CgFontFamily font() {
         return elementFont().face(element());
+    }
+
+    @Override
+    public int decorations() {
+        // Not inherited: each element's own lines cross the text inside it
+        int lines = 0;
+        for (UIElement at = element(); at instanceof SvgTwin; at = at.parent() instanceof UIElement up ? up : null) {
+            for (TextDecorationLine line : at.computedStyle().get(StylePropertyRegistry.TEXT_DECORATION_LINE)) {
+                if (line == TextDecorationLine.UNDERLINE) lines |= UNDERLINE;
+                else if (line == TextDecorationLine.OVERLINE) lines |= OVERLINE;
+                else if (line == TextDecorationLine.LINE_THROUGH) lines |= LINE_THROUGH;
+            }
+        }
+        return lines;
     }
 
     @Override
