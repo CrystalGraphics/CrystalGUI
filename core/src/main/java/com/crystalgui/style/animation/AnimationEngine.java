@@ -1,5 +1,8 @@
 package com.crystalgui.style.animation;
 
+import com.crystalgui.style.property.general.floats.FloatProperty;
+import dev.vfyjxf.taffy.style.LengthPercentage;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import com.crystalgui.style.StyleOrigin;
@@ -1156,7 +1159,7 @@ public final class AnimationEngine {
         float eased = (float) (easing == null ? progress : easing.ease(progress));
         IValueInterpolator lerp = ((StyleProperty) property).getInterpolator();
         Object value = lerp.interpolate(from, to, eased);
-        if (carries == null || progress >= 1) return value;
+        if (carries == null || progress >= 1) return inRange(property, value);
         CgSpringEasing spring = springOf(easing);
         for (Carry carry : carries) {
             double along = spring != null ? spring.response(progress, carry.velocity()) : hermite(progress, carry.velocity());
@@ -1166,7 +1169,7 @@ public final class AnimationEngine {
             Object midway = lerp.interpolate(value, onLine, 0.5f);
             value = lerp.interpolate(carry.from(), midway, 2f);
         }
-        return value;
+        return inRange(property, value);
     }
 
     /**
@@ -2131,13 +2134,54 @@ public final class AnimationEngine {
         if (from == null || to == null) return from != null ? from : to;
         if (toAt <= fromAt) return to;
         CgEasing easing = fromFrame != null && fromFrame.easing() != null ? fromFrame.easing() : spec.easing();
-        float local = (float) easing.ease((at - fromAt) / (toAt - fromAt));
+        double x = (at - fromAt) / (toAt - fromAt);
+        // Past an end the curve carries on at the slope it had there, as CSS's does; an easing alone would hold
+        float local = (float) (x < 0 ? x * easing.velocity(0) : x > 1 ? 1 + (x - 1) * easing.velocity(1)
+                : easing.ease(x));
         // An animation below its start shows the start, where a transition of `display` shows the other end
         if (at < 0 && property.isDiscrete()) return from;
         if (added && from instanceof GridTemplate a && to instanceof GridTemplate b && !GridTemplate.blendsThroughout(a, b)) {
             return local < 0.5f ? from : to;
         }
-        return property.getInterpolator().interpolate(from, to, local);
+        // `auto` and a length have nothing between them, as for a transition
+        if (keywordAgainstNumber(from, to) && intrinsicEnds(element, property, from, to) == null) return local < 0.5f ? from : to;
+        return inRange(property, property.getInterpolator().interpolate(from, to, local));
+    }
+
+    /** Whether a property reads no negative value: asked of its parser once. */
+    private static final Map<StyleProperty<?>, Boolean> NEVER_NEGATIVE = new ConcurrentHashMap<>();
+
+    /** A blend carried past its ends, held to what the property takes, as CSS clamps one. */
+    @SuppressWarnings("unchecked")
+    private static <T> T inRange(StyleProperty<?> property, T value) {
+        if (value instanceof Float number) {
+            float held = number;
+            if (property instanceof FloatProperty ranged) held = Math.max(ranged.getMin(), Math.min(ranged.getMax(), held));
+            if (held < 0f && neverNegative(property, "1")) held = 0f;
+            return held == number ? value : (T) Float.valueOf(held);
+        }
+        if (value instanceof TaffyDimension size && (size.isLength() || size.getType() == TaffyDimension.Type.PERCENT)
+                && size.getValue() < 0f && neverNegative(property, "1px")) {
+            return (T) (size.isLength() ? TaffyDimension.length(0f) : TaffyDimension.percent(0f));
+        }
+        if (value instanceof LengthPercent length && length.value < 0f && neverNegative(property, "1px")) {
+            return (T) (length.percent ? LengthPercent.percent(0f) : LengthPercent.px(0f));
+        }
+        if (value instanceof LengthPercentage length && !length.isCalc() && length.getValue() < 0f
+                && neverNegative(property, "1px")) {
+            return (T) (length.isPercent() ? LengthPercentage.percent(0f) : LengthPercentage.length(0f));
+        }
+        if (value instanceof LengthPercentageAuto length && length.isLength() && length.getValue() < 0f
+                && neverNegative(property, "1px")) {
+            return (T) LengthPercentageAuto.length(0f);
+        }
+        return value;
+    }
+
+    /** Whether it reads {@code positive} and refuses its negative. */
+    private static boolean neverNegative(StyleProperty<?> property, String positive) {
+        return NEVER_NEGATIVE.computeIfAbsent(property, asked -> asked.valueParser.parse(positive).compute() != null
+                && asked.valueParser.parse("-" + positive).compute() == null);
     }
 
     @SuppressWarnings("unchecked")

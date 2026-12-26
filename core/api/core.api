@@ -10182,6 +10182,7 @@ com/crystalgui/style/CssLength
   method public value ()F
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
+  method public,static interpolate (Lcom/crystalgui/style/CssLength;Lcom/crystalgui/style/CssLength;F)Lcom/crystalgui/style/CssLength;
   method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/CssLength;
 com/crystalgui/style/CssLength$Unit
   access public,final,enum
@@ -11646,6 +11647,8 @@ com/crystalgui/style/property/CssNumbers
   access public,final
   extends java/lang/Object
   method public,static alpha (Lcom/crystalgui/style/property/StyleProperty$ValueParser;)Lcom/crystalgui/style/property/StyleProperty$ValueParser;
+  method public,static blendRatio (FFF)F
+  method public,static blendZoom (FFF)F
   method public,static plain (Lcom/crystalgui/style/property/StyleProperty$ValueParser;)Lcom/crystalgui/style/property/StyleProperty$ValueParser;
   method public,static ratio (Lcom/crystalgui/style/property/StyleProperty$ValueParser;)Lcom/crystalgui/style/property/StyleProperty$ValueParser;
   method public,static zoom (Lcom/crystalgui/style/property/StyleProperty$ValueParser;)Lcom/crystalgui/style/property/StyleProperty$ValueParser;
@@ -12922,6 +12925,7 @@ com/crystalgui/style/property/visual/DrawableAlign
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
+  method public,static interpolate (Lcom/crystalgui/style/property/visual/DrawableAlign;Lcom/crystalgui/style/property/visual/DrawableAlign;F)Lcom/crystalgui/style/property/visual/DrawableAlign;
   method public,static of (FFFF)Lcom/crystalgui/style/property/visual/DrawableAlign;
   method public,static write (Lcom/crystalgui/style/property/visual/DrawableAlign;)Ljava/lang/String;
 com/crystalgui/style/property/visual/DrawableAlign$Axis
@@ -12934,6 +12938,7 @@ com/crystalgui/style/property/visual/DrawableAlign$Axis
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
+  method public,static interpolate (Lcom/crystalgui/style/property/visual/DrawableAlign$Axis;Lcom/crystalgui/style/property/visual/DrawableAlign$Axis;F)Lcom/crystalgui/style/property/visual/DrawableAlign$Axis;
   method public,static parse (Ljava/lang/String;Z)Lcom/crystalgui/style/property/visual/DrawableAlign$Axis;
   method public,static write (Lcom/crystalgui/style/property/visual/DrawableAlign$Axis;Z)Ljava/lang/String;
 com/crystalgui/style/property/visual/DrawableAlign$Value
@@ -12955,6 +12960,7 @@ com/crystalgui/style/property/visual/DrawableFit
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
+  method public,static interpolate (Lcom/crystalgui/style/property/visual/DrawableFit;Lcom/crystalgui/style/property/visual/DrawableFit;F)Lcom/crystalgui/style/property/visual/DrawableFit;
   method public,static sized (Lcom/crystalgui/style/property/visual/border/LengthPercent;Lcom/crystalgui/style/property/visual/border/LengthPercent;)Lcom/crystalgui/style/property/visual/DrawableFit;
   method public,static write (Lcom/crystalgui/style/property/visual/DrawableFit;)Ljava/lang/String;
 com/crystalgui/style/property/visual/DrawableFit$Mode
@@ -12995,6 +13001,7 @@ com/crystalgui/style/property/visual/LayerList
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
   method public,static declared (Lcom/crystalgui/style/property/StyleProperty;Ljava/util/List;Z)Lcom/crystalgui/style/sheet/StyleRule$Declaration;
+  method public,static interpolating (Lcom/crystalgui/style/property/IValueInterpolator;)Lcom/crystalgui/style/property/IValueInterpolator;
   method public,static of ([Ljava/lang/Object;)Lcom/crystalgui/style/property/visual/LayerList;
   method public,static property (Ljava/lang/String;Ljava/lang/Object;Lcom/crystalgui/style/property/StyleProperty$ValueParser;Lcom/crystalgui/style/property/StyleProperty$ValueWriter;)Lcom/crystalgui/style/property/StyleProperty;
 com/crystalgui/style/property/visual/MaskClip
@@ -13527,6 +13534,7 @@ com/crystalgui/style/property/visual/border/image/BorderImageSides
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
   method public,static all (Lcom/crystalgui/style/property/visual/border/image/BorderImageSides$Side;)Lcom/crystalgui/style/property/visual/border/image/BorderImageSides;
+  method public,static interpolate (Lcom/crystalgui/style/property/visual/border/image/BorderImageSides;Lcom/crystalgui/style/property/visual/border/image/BorderImageSides;F)Lcom/crystalgui/style/property/visual/border/image/BorderImageSides;
   method public,static parse (Ljava/lang/String;Z)Lcom/crystalgui/style/property/visual/border/image/BorderImageSides;
 com/crystalgui/style/property/visual/border/image/BorderImageSides$Kind
   access public,final,enum
@@ -13571,6 +13579,7 @@ com/crystalgui/style/property/visual/border/image/BorderImageSlice
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
+  method public,static interpolate (Lcom/crystalgui/style/property/visual/border/image/BorderImageSlice;Lcom/crystalgui/style/property/visual/border/image/BorderImageSlice;F)Lcom/crystalgui/style/property/visual/border/image/BorderImageSlice;
   method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/border/image/BorderImageSlice;
 com/crystalgui/style/property/visual/border/image/BorderImageSlice$Offset
   access public,final,record
@@ -15456,6 +15465,7 @@ com/crystalgui/style/property/visual/text/font/FontSizeAdjust
   method public value ()F
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
+  method public,static interpolate (Lcom/crystalgui/style/property/visual/text/font/FontSizeAdjust;Lcom/crystalgui/style/property/visual/text/font/FontSizeAdjust;F)Lcom/crystalgui/style/property/visual/text/font/FontSizeAdjust;
   method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/text/font/FontSizeAdjust;
 com/crystalgui/style/property/visual/text/font/FontSynthesis
   access public,final,enum

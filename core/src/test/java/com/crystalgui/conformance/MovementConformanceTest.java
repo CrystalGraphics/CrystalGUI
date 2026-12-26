@@ -1,5 +1,7 @@
 package com.crystalgui.conformance;
 
+import com.crystalgui.style.property.visual.rule.RuleList;
+import com.crystalgui.style.property.visual.color.StyleColor;
 import com.crystalgui.style.property.visual.ClipPath;
 import com.crystalgui.style.property.visual.border.LengthPercent;
 import com.crystalgui.style.property.visual.motion.OffsetPath;
@@ -262,6 +264,11 @@ public class MovementConformanceTest {
     private static <T> String differs(UIElement moved, UIElement wanted, StyleProperty<T> property) {
         T is = moved.computedStyle().get(property), should = wanted.computedStyle().get(property);
         if (Objects.equals(is, should)) return null;
+        // `repeat(2, red)` and `red, red` are the same rules
+        if (is instanceof RuleList<?> a && should instanceof RuleList<?> b) {
+            String x = rules(a), y = rules(b);
+            return x.equals(y) ? null : x + ", not " + y;
+        }
         // `rect()`, `xywh()` and `inset()` are three ways to say one rectangle
         ClipPath cut = is instanceof OffsetPath path ? path.shape() : is instanceof ClipPath clip ? clip : null;
         ClipPath wantedCut = should instanceof OffsetPath path ? path.shape() : should instanceof ClipPath clip ? clip : null;
@@ -344,6 +351,20 @@ public class MovementConformanceTest {
         for (float each : new float[] {top, right, bottom, left}) out.append(' ').append(String.format(Locale.ROOT, "%.2f", each));
         for (LengthPercent radius : clip.round().radii()) out.append(' ').append(String.format(Locale.ROOT, "%.2f", radius.resolve(basis)));
         return out.append(' ').append(clip.box()).toString();
+    }
+
+    private static String rules(RuleList<?> list) {
+        StringBuilder out = new StringBuilder();
+        for (RuleList.Item<?> item : list.items()) {
+            if (item.count() == RuleList.AUTO) out.append("auto[");
+            for (int i = 0; i < Math.max(1, item.count()); i++) {
+                for (Object value : item.values()) out.append(value instanceof StyleColor color
+                        ? color.isCurrentColor() ? "currentcolor " : Integer.toHexString(color.literalArgb()) + " "
+                        : rounded(value.toString()) + " ");
+            }
+            if (item.count() == RuleList.AUTO) out.append("] ");
+        }
+        return out.toString();
     }
 
     private static String matrix(Transform transform, float width, float height) {

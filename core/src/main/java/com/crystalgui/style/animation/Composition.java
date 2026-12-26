@@ -1,5 +1,16 @@
 package com.crystalgui.style.animation;
 
+import com.crystalgui.style.property.StylePropertyRegistry;
+import com.crystalgui.style.property.visual.ClipPath;
+import com.crystalgraphics.api.paint.effect.CgBackdropFilter;
+import com.crystalgraphics.api.paint.effect.CgFilter;
+import com.crystalgui.style.CssLength;
+import com.crystalgui.style.property.visual.backdrop.BackdropFilterValue;
+import com.crystalgui.style.property.visual.border.image.BorderImageSides;
+import com.crystalgui.style.property.visual.border.image.BorderImageSlice;
+import com.crystalgui.style.property.visual.motion.OffsetRotate;
+import com.crystalgui.style.property.visual.text.font.FontSizeAdjust;
+import com.crystalgui.style.property.visual.transform.TransformPartProperty;
 import com.crystalgui.style.variable.TypedValue;
 import com.crystalgui.style.variable.VariableProperty;
 import com.crystalgui.style.property.StyleProperty;
@@ -46,7 +57,48 @@ final class Composition {
         if (mode == Mode.REPLACE) return over;
         boolean accumulate = mode == Mode.ACCUMULATE;
         if (under == null) return over;
+        // `perspective: none` adds nothing to a length, nor a length to it
+        if (property == StylePropertyRegistry.PERSPECTIVE && ((Float) over == 0f || (Float) under == 0f)) return over;
         if (over instanceof Float f && under instanceof Float u) return u + f;
+        if (over instanceof ClipPath d && under instanceof ClipPath u && d.reading() == ClipPath.Reading.RECT
+                && u.reading() == ClipPath.Reading.RECT && d.top() != null && u.top() != null && inPixels(d) && inPixels(u)) {
+            return new ClipPath(u.top().plus(d.top()), u.right().plus(d.right()), u.bottom().plus(d.bottom()),
+                    u.left().plus(d.left()), d.round(), null, null, d.reading(), null, d.box(), d.ownsBox(), null);
+        }
+        if (property instanceof TransformPartProperty) return part(property.name, accumulate, (Transform) under, (Transform) over);
+        if (over instanceof Integer i && under instanceof Integer u && !(property instanceof ColorProperty)) return u + i;
+        if (over instanceof CssLength d && under instanceof CssLength u && d.unit() == u.unit() && d.value() >= 0f
+                && u.value() >= 0f) {
+            return new CssLength(u.value() + d.value(), d.unit());
+        }
+        // `auto` turns with the path, so one with it and one without have nothing to add
+        if (over instanceof OffsetRotate d && under instanceof OffsetRotate u && u.auto() == d.auto()) {
+            return new OffsetRotate(d.auto(), u.degrees() + d.degrees());
+        }
+        if (over instanceof FontSizeAdjust d && under instanceof FontSizeAdjust u && d.metric().equals(u.metric())
+                && !Float.isNaN(d.value()) && !Float.isNaN(u.value())) {
+            FontSizeAdjust sum = FontSizeAdjust.parse(d.metric() + " " + String.format(Locale.ROOT, "%.6f", u.value() + d.value()));
+            return sum != null ? sum : over;
+        }
+        if (over instanceof BorderImageSides d && under instanceof BorderImageSides u && u.top().kind() == d.top().kind()
+                && u.right().kind() == d.right().kind() && u.bottom().kind() == d.bottom().kind()
+                && u.left().kind() == d.left().kind()) {
+            return new BorderImageSides(side(u.top(), d.top()), side(u.right(), d.right()), side(u.bottom(), d.bottom()),
+                    side(u.left(), d.left()));
+        }
+        if (over instanceof BorderImageSlice d && under instanceof BorderImageSlice u && !u.isNone() && !d.isNone()
+                && u.fill() == d.fill() && u.top().percent() == d.top().percent() && u.right().percent() == d.right().percent()
+                && u.bottom().percent() == d.bottom().percent() && u.left().percent() == d.left().percent()) {
+            return new BorderImageSlice(offset(u.top(), d.top()), offset(u.right(), d.right()),
+                    offset(u.bottom(), d.bottom()), offset(u.left(), d.left()), d.fill());
+        }
+        // Adding filter lists puts one after the other; glass keeps the lens and fallback on top
+        if (over instanceof CgBackdropFilter d && under instanceof CgBackdropFilter u && !accumulate
+                && !BackdropFilterValue.solid(u) && !BackdropFilterValue.solid(d)) {
+            List<CgFilter.Step> steps = new ArrayList<>(u.filter().steps());
+            steps.addAll(d.filter().steps());
+            return CgBackdropFilter.of(CgFilter.of(steps)).lens(d.lens()).fallback(d.fallback());
+        }
         if (property instanceof VariableProperty variable) {
             String sum = accumulate ? TypedValue.accumulate(variable.syntax, (String) under, (String) over)
                     : TypedValue.add(variable.syntax, (String) under, (String) over);
@@ -74,6 +126,33 @@ final class Composition {
         }
         if (over instanceof LengthPercent d && under instanceof LengthPercent u) return u.plus(d);
         return over;
+    }
+
+    /** Whether no edge is {@code auto}, which is a percentage here and has nothing to add. */
+    private static boolean inPixels(ClipPath rect) {
+        return !rect.top().percent && !rect.right().percent && !rect.bottom().percent && !rect.left().percent;
+    }
+
+    private static BorderImageSides.Side side(BorderImageSides.Side under, BorderImageSides.Side over) {
+        return new BorderImageSides.Side(over.kind(), under.value() + over.value());
+    }
+
+    private static BorderImageSlice.Offset offset(BorderImageSlice.Offset under, BorderImageSlice.Offset over) {
+        return new BorderImageSlice.Offset(under.value() + over.value(), over.percent());
+    }
+
+    /**
+     * {@code translate}, {@code rotate} and {@code scale} are one function each, so adding combines them rather than
+     * listing both. Adding scales multiplies them; accumulating adds what each is over 1.
+     */
+    private static Transform part(String property, boolean accumulate, Transform under, Transform over) {
+        if (!accumulate && property.equals("scale") && under.ops().size() == 1 && over.ops().size() == 1) {
+            Transform.Op a = under.ops().get(0), b = over.ops().get(0);
+            if (a.kind() == b.kind() && a.kind() == Transform.Kind.SCALE) {
+                return Transform.IDENTITY.then(Transform.Op.scale(a.fx() * b.fx(), a.fy() * b.fy()));
+            }
+        }
+        return accumulate(under, over);
     }
 
     private static Transform add(Transform under, Transform over) {
