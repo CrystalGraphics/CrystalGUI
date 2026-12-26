@@ -34,7 +34,8 @@ public final class FontFaces {
     /** Puts {@code faces} in place of whatever the sheet {@code key} declared before; none removes them. */
     static synchronized void declare(Object key, List<FontFaceRule> faces) {
         List<FontFaceRule> before = faces.isEmpty() ? BY_SHEET.remove(key) : BY_SHEET.put(key, List.copyOf(faces));
-        if (before != null || !faces.isEmpty()) version++;
+        // The same faces again keep what was loaded for them
+        if (!faces.equals(before == null ? List.of() : before)) version++;
     }
 
     /** Every face of {@code family}, in the order declared; empty when no sheet declares it. Case-insensitive. */
