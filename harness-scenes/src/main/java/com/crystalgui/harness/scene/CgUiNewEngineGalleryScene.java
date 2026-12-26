@@ -137,7 +137,7 @@ public class CgUiNewEngineGalleryScene extends UiDocumentScene {
             #column {
                 width: 100%;
                 flex-direction: column;
-                gap: 14;
+                gap: 14px;
                 /* Room for the vertical bar, which is absolutely positioned and overlays the content. */
                 padding-right: 14;
             }
@@ -145,7 +145,7 @@ public class CgUiNewEngineGalleryScene extends UiDocumentScene {
                 width: 100%;
                 flex-direction: column;
                 align-items: flex-start;
-                gap: 6;
+                gap: 6px;
                 padding: 10;
                 background-color: #252526;
                 border-radius: 4;
@@ -159,7 +159,7 @@ public class CgUiNewEngineGalleryScene extends UiDocumentScene {
                removed outright on a leaf. The rules are on the twisty's OWN box rather than on the
                row, because a row carries the depth indent as padding-left and a rule there would
                out-specify it and flatten the tree. */
-            .tv-row { flex-direction: row; align-items: center; gap: 4; height: 22; }
+            .tv-row { flex-direction: row; align-items: center; gap: 4px; height: 22; }
             .tv-twisty {
                 width: 11px; height: 11px; flex-shrink: 0; padding-left: 3px;
                 color: #98C379; overlay: shape("chevron-right");
@@ -170,7 +170,7 @@ public class CgUiNewEngineGalleryScene extends UiDocumentScene {
             .row {
                 width: 100%;
                 flex-direction: row;
-                gap: 10;
+                gap: 10px;
                 align-items: center;
             }
             /* THE THREE THAT NEED A BOX TO LIVE IN. A SplitView divides what it is given and a TabView's
@@ -193,7 +193,7 @@ public class CgUiNewEngineGalleryScene extends UiDocumentScene {
             .config-log {
                 width: 100%;
                 flex-direction: column;
-                gap: 2;
+                gap: 2px;
                 padding: 8;
                 background-color: #1B1B1B;
                 border-radius: 4;
