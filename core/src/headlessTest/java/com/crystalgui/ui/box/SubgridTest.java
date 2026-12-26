@@ -8,7 +8,7 @@ import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 
-/** What a recorded page can't show of a subgrid: changes to it, and when it stops being one. @see BrowserLayoutTest */
+/** What a recorded page can't show of a subgrid: changes to it, and when it stops being one. LayoutConformanceTest has the pages. */
 public class SubgridTest {
 
     private static final String SHOP = """

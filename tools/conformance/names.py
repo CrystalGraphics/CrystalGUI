@@ -32,7 +32,9 @@ def main():
             names.append(name)
     if len(names) != len(set(names)) or len(names) < 500:
         raise SystemExit(f"{len(names)} names, {len(set(names))} different: the file isn't laid out as it was")
-    OUT.write_text(json.dumps({"chrome": VERSION, "source": SOURCE, "leftOut": {why: sorted(each) for why, each in left_out.items()},
+    out = Path(sys.argv[2]) / "names.json" if sys.argv[1:2] == ["--out"] else OUT
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps({"chrome": VERSION, "source": SOURCE, "leftOut": {why: sorted(each) for why, each in left_out.items()},
                                "names": sorted(names)}, indent=0) + "\n", encoding="utf-8", newline="\n")
     print(f"{len(names)} names; left out: " + ", ".join(f"{len(each)} {why}" for why, each in left_out.items()))
 

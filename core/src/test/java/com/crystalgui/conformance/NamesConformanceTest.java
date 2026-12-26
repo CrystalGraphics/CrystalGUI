@@ -26,7 +26,7 @@ public class NamesConformanceTest {
         Configurator.setRootLevel(Level.OFF);
         Configurator.setAllLevels("", Level.OFF);
         Score score = new Score("names");
-        try (InputStream in = NamesConformanceTest.class.getResourceAsStream("/conformance/names.json")) {
+        try (InputStream in = Recording.stream("names.json")) {
             JsonObject recorded = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
             for (Map.Entry<String, JsonElement> why : recorded.getAsJsonObject("leftOut").entrySet()) {
                 for (JsonElement ignored : why.getValue().getAsJsonArray()) score.leaveOut(why.getKey());
