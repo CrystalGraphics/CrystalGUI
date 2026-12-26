@@ -116,7 +116,6 @@ css/css-easing/linear-timing-functions-syntax.html
 css/css-easing/timing-functions-syntax-valid.html
   takes animation-timing-function: steps(calc(-10), start)
   takes animation-timing-function: steps(calc(5 / 2), start)
-  takes animation-timing-function: steps(calc(2 + sign(100em - 1px)))
 css/css-env/env-parsing.html
   takes width: env(safe-area-inset-top)
   takes width: env(safe-area-inset-top,)
@@ -273,8 +272,6 @@ css/css-sizing/parsing/size-valid.html
   takes size: 100px 100px
 css/css-sizing/stretch/parsing.html
   expands flex: 1 0 stretch
-css/css-tables/parsing/border-spacing-valid.html
-  takes border-spacing: calc(10px + 0.5em) calc(10px - 0.5em)
 css/css-text-decor/parsing/text-decoration-inset-valid.html
   takes text-decoration-inset: 10%
   takes text-decoration-inset: 0 20%
@@ -458,7 +455,6 @@ css/filter-effects/parsing/filter-parsing-valid.html
   takes filter: brightness(calc(-10%))
   takes filter: contrast(calc(-10))
   takes filter: contrast(calc(-10%))
-  takes filter: grayscale(calc(101% * sign(1em - 1px)))
   takes filter: grayscale(calc(-10))
   takes filter: grayscale(calc(-10%))
   takes filter: invert(calc(-10))

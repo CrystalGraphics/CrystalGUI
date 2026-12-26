@@ -5,6 +5,8 @@ import java.lang.reflect.Method;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -44,7 +46,7 @@ import dev.vfyjxf.taffy.style.TrackSizingFunction;
  * {@code repeat()}s written out, and {@code rect()} and {@code xywh()} as their {@code inset()}. Where a value is kept
  * as written and two spellings mean one thing, what they mean is compared: an easing's curve, a range edge at its
  * default, a shadow's or rule's colours, a time's unit, an {@code em}, a path's commands, a named rotation axis, a
- * palette mix's omitted share. Where
+ * palette mix's omitted share, a {@code medium} rule, a polygon's default fill, the order of a font's settings. Where
  * their page accepts any of several answers, any of them passes.</p>
  */
 public class ComputedConformanceTest {
@@ -112,7 +114,7 @@ public class ComputedConformanceTest {
             // A browser's lengths are whole 64ths of a pixel, so two ways to one size differ in the last
             return Float.isNaN(pixels) ? "normal" : String.valueOf(Math.round(pixels * 10f) / 10f);
         }
-        if (value instanceof ClipPath shape) return property.write(property.type.cast(shape.asInset())).replaceAll("\\s+", " ");
+        if (value instanceof ClipPath shape && rectangle(shape)) return edges(shape);
         if (value instanceof LengthPercent origin && property.name.contains("-origin")) {
             float of = property.name.endsWith("x") ? element.box().width() : element.box().height();
             return String.valueOf(Math.round(origin.resolve(of) * 10f) / 10f);
@@ -127,11 +129,45 @@ public class ComputedConformanceTest {
         if (property.name.endsWith("-shadow") || property.name.endsWith("rule-color")) {
             return colors(text, element.computedStyle().get(StylePropertyRegistry.COLOR));
         }
+        // A rectangle kept as text, as offset-path keeps it
+        if (text.matches("(inset|rect|xywh)\\(.*")) {
+            ClipPath shape = ClipPath.parse(text);
+            if (shape != null && rectangle(shape)) return edges(shape);
+        }
+        if (property.name.endsWith("rule-width")) return text.replace("medium", "3px");
+        if (property.name.startsWith("font-") && property.name.endsWith("-settings")) return settings(text);
+        text = text.replace("polygon(nonzero, ", "polygon(");
         if (property.name.equals("border-shape")) return text.replace("(closest-side at 50% 50%)", "()");
         if (property.name.equals("animation-duration") || property.name.endsWith("delay")) return seconds(text);
         if (property.name.equals("rotate")) return axis(text);
         if (property.name.equals("font-palette")) return shares(text);
         return text;
+    }
+
+    /** By tag, the last of a tag winning. */
+    private static String settings(String text) {
+        Map<String, String> byTag = new TreeMap<>();
+        for (String each : text.split(",")) byTag.put(each.trim().split(" ")[0], each.trim());
+        return String.join(", ", byTag.values());
+    }
+
+    private static boolean rectangle(ClipPath shape) {
+        return shape.top() != null;
+    }
+
+    /** A rectangle's inset on each side, as pixels and a percentage: {@code calc()}s of one distance come out alike. */
+    private static String edges(ClipPath shape) {
+        ClipPath inset = shape.asInset();
+        StringBuilder out = new StringBuilder("inset");
+        for (LengthPercent edge : new LengthPercent[]{inset.top(), inset.right(), inset.bottom(), inset.left()}) {
+            float pixels = edge.resolve(0f);
+            out.append(' ').append(Math.round(pixels * 100f)).append('+').append(Math.round((edge.resolve(1000f) - pixels) * 10f));
+        }
+        for (LengthPercent radius : inset.round().radii()) {
+            out.append(" r").append(Math.round(radius.resolve(0f) * 100f)).append('+')
+                    .append(Math.round((radius.resolve(1000f) - radius.resolve(0f)) * 10f));
+        }
+        return out + " " + inset.box();
     }
 
     private static final Pattern EM = Pattern.compile("(?<![\\w.])(-?[\\d.]+)em\\b");
