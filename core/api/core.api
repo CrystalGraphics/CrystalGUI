@@ -15042,6 +15042,7 @@ com/crystalgui/style/property/visual/text/CounterStyles$Named
 com/crystalgui/style/property/visual/text/CssStrings
   access public,final
   extends java/lang/Object
+  method public,static identifier (Ljava/lang/String;)Ljava/lang/String;
   method public,static read (Ljava/lang/String;ICLjava/lang/StringBuilder;)I
   method public,static write (Ljava/lang/String;)Ljava/lang/String;
 com/crystalgui/style/property/visual/text/DecorationInset
