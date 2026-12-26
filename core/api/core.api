@@ -16226,6 +16226,7 @@ com/crystalgui/style/sheet/syntax/CssToken
 com/crystalgui/style/sheet/syntax/CssTokenizer
   access public,final
   extends java/lang/Object
+  field public,static,final NAME Ljava/util/regex/Pattern;
   method public <init> (Ljava/lang/String;Z)V
   method public end ()I
   method public next ()Lcom/crystalgui/style/sheet/syntax/CssToken;
@@ -16233,6 +16234,7 @@ com/crystalgui/style/sheet/syntax/CssTokenizer
   method public text ()Ljava/lang/String;
   method public type ()Lcom/crystalgui/style/sheet/syntax/CssToken;
   method public,static isNameChar (C)Z
+  method public,static isReserved (Ljava/lang/String;)Z
 com/crystalgui/style/sheet/syntax/Mixins
   access public,final
   extends java/lang/Object

@@ -127,7 +127,6 @@ public final class WebCompat {
                 "conic-gradient", "repeating-linear-gradient", "repeating-radial-gradient", "cross-fade", "image", "element");
     }
 
-    /** A property holding the text it was written as, lower case, when {@code valid} accepts it. */
     /** One of the named basic shapes, written as {@code clip-path} takes it. */
     private static boolean basicShape(String value, String... names) {
         if (!function(value, names)) return false;

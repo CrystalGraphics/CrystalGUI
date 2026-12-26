@@ -1,5 +1,6 @@
 package com.crystalgui.style.variable;
 
+import java.util.regex.Pattern;
 import com.crystalgui.style.sheet.syntax.CssSyntax;
 import com.crystalgui.style.sheet.syntax.CssToken;
 import com.crystalgui.style.sheet.syntax.CssTokenizer;
@@ -203,7 +204,7 @@ public final class VarText {
                 for (Branch each : branches) {
                     names.addAll(each.value().names());
                     if (each.condition() != null) {
-                        java.util.regex.Matcher variable = java.util.regex.Pattern.compile("--[\\w-]+").matcher(each.condition());
+                        java.util.regex.Matcher variable = Pattern.compile("--[\\w-]+").matcher(each.condition());
                         while (variable.find()) names.add(variable.group());
                     }
                 }
@@ -285,8 +286,8 @@ public final class VarText {
         return new VarText(value, parts, names);
     }
 
-    private static final java.util.regex.Pattern ATTR_HEAD =
-            java.util.regex.Pattern.compile("([-\\w]+)(?:\\s+type\\((.*)\\))?", java.util.regex.Pattern.DOTALL);
+    private static final Pattern ATTR_HEAD =
+            Pattern.compile("([-\\w]+)(?:\\s+type\\((.*)\\))?", Pattern.DOTALL);
 
     private static int topLevelComma(String text) {
         int depth = 0;
@@ -391,7 +392,7 @@ public final class VarText {
         }
     }
 
-    private static final java.util.regex.Pattern NAMED_ARGUMENT = java.util.regex.Pattern.compile("--[\\w-]+\\s*:");
+    private static final Pattern NAMED_ARGUMENT = Pattern.compile("--[\\w-]+\\s*:");
 
     /** {@code light-dark(}'s two halves, {@code tokens} left on its {@code )}; null when there aren't exactly two. */
     @Nullable

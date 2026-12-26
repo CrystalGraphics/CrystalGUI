@@ -1,5 +1,6 @@
 package com.crystalgui.style.selector;
 
+import java.util.Arrays;
 import com.crystalgui.style.property.visual.text.GeneratedContent;
 import com.crystalgui.style.PseudoClasses;
 import com.crystalgui.style.sheet.syntax.CssToken;
@@ -148,18 +149,16 @@ final class SelectorParser {
         return out.toString();
     }
 
-    private static final String NAME_PART = "(?:--|-?(?:[A-Za-z_\\u0080-\\uFFFF]|\\\\.))(?:[\\w\\-\\u0080-\\uFFFF]|\\\\.)*";
+    private static final String NAME_PART = CssTokenizer.NAME.pattern();
     private static final Pattern VIEW_TRANSITION_ARGUMENT =
             Pattern.compile("(?:\\*|" + NAME_PART + ")?(?:\\." + NAME_PART + ")*");
-    private static final Pattern RESERVED_NAME =
-            Pattern.compile("(?i)(?:^|\\.)(default|initial|inherit|unset|revert|revert-layer|revert-rule)(?:\\.|$)");
 
-    /** Only the four parts take an argument, a name and classes, and only {@code :only-child} may follow any of them. */
+    /** Only the four parts take an argument, a name and classes, and only {@code :only-child}, or {@code :not()} of it, may follow one. */
     private static void checkViewTransition(String selector, Matcher found) {
         String argument = found.group(2);
         boolean part = found.group(1) != null;
         if (part != (argument != null) || argument != null && (argument.isEmpty()
-                || !VIEW_TRANSITION_ARGUMENT.matcher(argument).matches() || RESERVED_NAME.matcher(argument).find())) {
+                || !VIEW_TRANSITION_ARGUMENT.matcher(argument).matches() || Arrays.stream(argument.split("\\.")).anyMatch(CssTokenizer::isReserved))) {
             throw wrong("'" + found.group().trim() + "' needs a name, '*' or a class in its brackets, and only a part takes them");
         }
         int after = found.end();

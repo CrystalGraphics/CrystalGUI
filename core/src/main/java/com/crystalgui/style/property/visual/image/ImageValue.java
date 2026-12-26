@@ -56,8 +56,16 @@ import dev.vfyjxf.taffy.style.CalcExpression;
  */
 public class ImageValue extends StyleValue<CgUiImage> implements FontRelative<CgUiImage> {
 
+    /** A gradient's {@code em} lengths. A value with none keeps its {@code url()}s as written. */
+    private final boolean fontRelative;
+    /** The last size resolved against: an element restyled at the same size builds no new gradient. */
+    private volatile Resolved last;
+
+    private record Resolved(float fontSize, CgUiImage image) {}
+
     public ImageValue(String rawValue) {
         super(rawValue);
+        fontRelative = rawValue.contains("gradient(") && FontRelative.mentionsEm(rawValue);
     }
 
     @Override
@@ -65,15 +73,18 @@ public class ImageValue extends StyleValue<CgUiImage> implements FontRelative<Cg
         return parse(isFontRelative() ? FontRelative.inPixels(rawValue, REFERENCE_FONT_SIZE) : rawValue);
     }
 
-    /** A gradient's {@code em} lengths. A value with none keeps its {@code url()}s as written. */
     @Override
     public boolean isFontRelative() {
-        return rawValue.contains("gradient(") && FontRelative.mentionsEm(rawValue);
+        return fontRelative;
     }
 
     @Override
     public CgUiImage resolveAgainst(float fontSize) {
-        return parse(FontRelative.inPixels(rawValue, fontSize));
+        Resolved known = last;
+        if (known == null || known.fontSize() != fontSize) {
+            last = known = new Resolved(fontSize, parse(FontRelative.inPixels(rawValue, fontSize)));
+        }
+        return known.image();
     }
 
     /** {@code css} as an image, or null when it does not read. */

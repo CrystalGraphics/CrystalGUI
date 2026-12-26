@@ -1,5 +1,6 @@
 package com.crystalgui.style.property.layout.grid;
 
+import com.crystalgui.style.sheet.syntax.CssTokenizer;
 import com.crystalgui.style.CssLength;
 import com.crystalgui.style.CssMath;
 import com.crystalgui.style.property.StyleValue;
@@ -14,7 +15,6 @@ import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.regex.Pattern;
 
 /**
  * Reads and writes {@code grid-template-rows} and {@code grid-template-columns}.
@@ -30,9 +30,6 @@ import java.util.regex.Pattern;
  */
 public class GridTemplateValue extends StyleValue<GridTemplate> {
 
-    private static final Pattern NAME = Pattern.compile("(--|-?([a-zA-Z_\\u0080-\\uffff]|\\\\.))([\\w\\-\\u0080-\\uffff]|\\\\.)*");
-    private static final List<String> NOT_NAMES = List.of("auto", "span", "inherit", "initial", "unset", "revert",
-            "revert-layer", "default");
 
     public GridTemplateValue(String rawValue) {
         super(rawValue);
@@ -142,7 +139,8 @@ public class GridTemplateValue extends StyleValue<GridTemplate> {
         List<String> names = new ArrayList<>();
         for (String name : token.substring(1, token.length() - 1).trim().split("\\s+")) {
             if (name.isEmpty()) continue;
-            if (!NAME.matcher(name).matches() || NOT_NAMES.contains(name.toLowerCase(Locale.ROOT))) return null;
+            if (!CssTokenizer.NAME.matcher(name).matches() || CssTokenizer.isReserved(name)
+                    || name.equalsIgnoreCase("auto") || name.equalsIgnoreCase("span")) return null;
             names.add(name);
         }
         return names;

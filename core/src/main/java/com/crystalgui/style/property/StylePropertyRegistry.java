@@ -772,8 +772,7 @@ public class StylePropertyRegistry {
         if (!FontPalettes.isValue(text)) return null;
         // Keywords are kept lowercase, as resolving compares them
         String word = text.toLowerCase(Locale.ROOT);
-        if (word.equals("normal") || word.equals("light") || word.equals("dark")) return word;
-        return text.startsWith("--") && text.length() > 2 && text.chars().noneMatch(Character::isWhitespace) ? text : null;
+        return word.equals("normal") || word.equals("light") || word.equals("dark") ? word : text;
     }
     /** CSS {@code font-kerning}, {@code font-feature-settings} and the {@code font-variant-*} features. Inherited. */
     public static final StyleProperty<FontFeatures>
@@ -826,14 +825,12 @@ public class StylePropertyRegistry {
                     raw -> StyleValue.of(raw, TextBoxEdge.parse(raw))).setInheritable(true)
                     .setWriter(TextBoxEdge::toString);
 
-    private static final Pattern IDENT =
-            Pattern.compile("(?:--|-?(?:[A-Za-z_\\u0080-\\uFFFF]|\\\\.))(?:[\\w\\-\\u0080-\\uFFFF]|\\\\.)*");
-
     /** {@code none}, or names separated by spaces; null when a word cannot name a container. */
     private static String containerNames(String text) {
         if (text.equalsIgnoreCase("none")) return "none";
         for (String name : CssParsingUtil.splitTopLevelSpaces(text)) {
-            if (!IDENT.matcher(name).matches() || name.matches("(?i)none|and|or|not|default")) return null;
+            if (!CssTokenizer.NAME.matcher(name).matches() || CssTokenizer.isReserved(name)
+                    || name.matches("(?i)none|and|or|not")) return null;
         }
         return text.isEmpty() ? null : text;
     }
