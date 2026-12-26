@@ -121,7 +121,7 @@ public class SelectorParserTest {
     @Test
     public void whatIsNotSupportedSaysSo() {
         refused("[rarity=]", "isn't an attribute selector");
-        refused("[class=a]", "'.name'");
+        refused("[id=a]", "'#name'");
         refused("&.a", "'&'");
         refused("|text", "'|' isn't expected there");
         refused(":nth-col(2)", ":nth-col()");

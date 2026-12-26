@@ -320,7 +320,7 @@ walking `children()` sees them and their events are retargeted. `composedChildre
 match only their owner's pseudo rules (`matchGenerated`), never share a match, and re-match with their owner
 (`markThrough`). An element that draws its own content (`Measurable`) gets none.
 
-**An attribute selector reads `Styleable.attributeText`** (a declared `ui.dom.Attribute`), is in `SharingTests`, and a
+**An attribute selector reads `Styleable.attributeText`** (a declared `ui.dom.Attribute`, or `class`: the classes joined in the order added), is in `SharingTests`, and a
 change to a name a sheet asks for re-matches the whole tree.
 
 **`@layer` is a rank inside the tree's `context`** (`StyleEngine.layerRanks`), so `!important` reverses it with no

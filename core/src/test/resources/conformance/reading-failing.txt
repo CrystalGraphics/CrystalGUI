@@ -474,5 +474,3 @@ css/filter-effects/parsing/filter-parsing-valid.html
   takes filter: blur(10px) url("picture.svg#f") contrast(20) brightness(30)
 css/motion/parsing/offset-path-parsing-valid.html
   takes offset-path: url("http://www.example.com/index.html#polyline1")
-css/selectors/parsing/parse-attribute.html
-  takes selector span[class='example']
