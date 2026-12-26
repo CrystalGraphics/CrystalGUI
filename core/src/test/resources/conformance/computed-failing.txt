@@ -74,11 +74,6 @@ css/css-borders/parsing/border-width-computed.html
   computes border-bottom-width: calc(-0.5em + 10px)
 css/css-borders/tentative/parsing/border-shape-computed.html
   computes border-shape: circle() border-box circle() padding-box
-  computes border-shape: circle() border-box polygon(10px 10px, 100px 10px, 10px 100px) border-box
-  computes border-shape: circle() padding-box polygon(10px 10px, 100px 10px, 10px 100px) padding-box
-  computes border-shape: circle() half-border-box
-  computes border-shape: circle() half-border-box circle() half-border-box
-  computes border-shape: circle() border-box circle() border-box
 css/css-box/parsing/margin-computed.html
   computes margin: 30%
 css/css-box/parsing/margin-trim-computed.html
@@ -653,18 +648,9 @@ css/css-shapes/parsing/shape-outside-computed.html
   computes shape-outside: circle(calc(10px - 0.5em) at 50% -50%) border-box
   computes shape-outside: ellipse(calc(10px + 0.5em) calc(10px - 0.5em) at -50% 50%) padding-box
   computes shape-outside: ellipse(calc(10px - 0.5em) calc(10px + 0.5em) at 50% -50%) border-box
-  computes shape-outside: path('M 10 10 h 80 v 80 h -80 Z')
-  computes shape-outside: path('M10,10h80v80h-80z')
-  computes shape-outside: path(evenodd, 'M10,10h80v80h-80zM25,25h50v50h-50z')
-  computes shape-outside: path(nonzero, 'M10,10h80v80h-80z')
-css/css-shapes/shape-functions/polygon-function-computed.html
-  computes shape-outside: polygon(evenodd, 1px 2px, 3em 4em, 6pt 6%)
-css/css-shapes/shape-functions/polygon-function-round-computed.html
-  computes shape-outside: polygon(evenodd round 6pt, 1px 2px, 3em 4em, 6pt 6%)
 css/css-shapes/shape-functions/xywh-function-computed.html
   computes shape-outside: xywh(0px calc(100% - 20px) 2% 3em)
 css/css-shapes/shape-outside/values/shape-outside-gradient-computed.html
-  computes shape-outside: linear-gradient(45deg, red calc(25% + 10px), blue 80%)
   computes shape-outside: linear-gradient(calc(90deg - 45deg), rgb(0, 128, 0), rgb(0, 0, 255)
   computes shape-outside: radial-gradient(circle at calc(10px + 5%), red, blue)
   computes shape-outside: radial-gradient(ellipse calc(-0.5em + 10px) calc(0.5em + 10px) at 20px 30px, rgb(255, 0, 0), rgb(0, 0, 255))
@@ -838,5 +824,3 @@ css/fill-stroke/webkit-text-stroke-computed.html
 css/filter-effects/parsing/filter-computed.html
   computes filter: drop-shadow(1px 2px)
   computes filter: blur(10px) url("https://www.example.com/picture.svg#f") contrast(20) brightness(30)
-css/motion/parsing/offset-path-computed.html
-  computes offset-path: path("m 10 170 h 90 v 30 m 0 0 s 1 2 3 4 z c 9 8 7 6 5 4")
