@@ -18,6 +18,7 @@ import dev.vfyjxf.taffy.style.TaffyDisplay;
 import java.util.StringJoiner;
 import java.util.Arrays;
 import java.util.Iterator;
+import com.crystalgui.style.sheet.PageDeclarations;
 import com.crystalgui.style.sheet.syntax.CssSyntax;
 import java.util.Objects;
 import com.crystalgui.style.property.StylePropertyRegistry;
@@ -345,6 +346,7 @@ public final class StyleEngine {
         sheet.warmValues();
         adoptIfNew();
         sheet.attach(this);
+        ofThisPage(sheet);
         sheets.add(new Installed(sheet, sheet.revision(), root));
         sheetListChanged();
     }
@@ -385,6 +387,7 @@ public final class StyleEngine {
      */
     public boolean replaceStylesheet(StyleSheet sheet, StyleSheet replacement) {
         replacement.warmValues();
+        ofThisPage(replacement);
         boolean found = false;
         for (int i = 0; i < sheets.size(); i++) {
             Installed installed = sheets.get(i);
@@ -396,6 +399,19 @@ public final class StyleEngine {
             sheetListChanged();
         }
         return found;
+    }
+
+    /** The built-in styles' names stay every document's: a document without them still draws in the shipped fonts. */
+    private static void ofThisPage(StyleSheet sheet) {
+        if (sheet.getOrigin() != StyleOrigin.USER_AGENT) PageDeclarations.added(sheet.declarationKey());
+    }
+
+    /** Whether a sheet of this document declares under {@code key}. @see PageDeclarations */
+    public boolean declaresFrom(Object key) {
+        for (int i = 0; i < sheets.size(); i++) {
+            if (sheets.get(i).sheet().declarationKey().equals(key)) return true;
+        }
+        return false;
     }
 
     /** Changes whenever a sheet is installed or removed — so a mirror of the list can tell, per frame, that nothing did. */

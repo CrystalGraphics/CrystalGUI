@@ -10723,6 +10723,7 @@ com/crystalgui/style/StyleEngine
   method public computedChanged (Lcom/crystalgui/style/Styleable;)V
   method public containersResized ()Z
   method public counts ()Z
+  method public declaresFrom (Ljava/lang/Object;)Z
   method public deviceScale ()F
   method public getSheets ()Ljava/util/List;
   method public getSheets (Lcom/crystalgui/style/StyleScope;)Ljava/util/List;
@@ -16054,6 +16055,7 @@ com/crystalgui/style/sheet/FontFaces
   access public,final
   extends java/lang/Object
   method public,static family (Ljava/lang/String;)Ljava/util/List;
+  method public,static replaced ()I
   method public,static version ()I
 com/crystalgui/style/sheet/FontFeatureValues
   access public,final
@@ -16131,6 +16133,11 @@ com/crystalgui/style/sheet/NavigationState
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
+com/crystalgui/style/sheet/PageDeclarations
+  access public,final
+  extends java/lang/Object
+  method public,static added (Ljava/lang/Object;)V
+  method public,static sees (Ljava/lang/Object;)Z
 com/crystalgui/style/sheet/PositionTryRule
   access public,final,record
   extends java/lang/Record
@@ -16214,6 +16221,7 @@ com/crystalgui/style/sheet/StyleSheet
   field public,static,final DEFAULT Lcom/crystalgui/style/sheet/StyleSheet;
   method public attach (Lcom/crystalgui/style/StyleEngine;)V
   method public candidatesFor (Lcom/crystalgui/style/Styleable;)Ljava/util/List;
+  method public declarationKey ()Ljava/lang/Object;
   method public deleteKeyframes (Ljava/lang/String;)V
   method public getOrigin ()Lcom/crystalgui/style/StyleOrigin;
   method public getRules ()Ljava/util/List;

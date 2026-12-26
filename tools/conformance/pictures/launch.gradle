@@ -1,0 +1,15 @@
+// Saves runHarness' own java command, so run.py can start several harnesses on one build:
+//   ./gradlew -I tools/conformance/pictures/launch.gradle -PlaunchFile=<file> :gl-debug-harness:runHarness --args=--list
+def file = gradle.startParameter.projectProperties['launchFile']
+
+gradle.projectsEvaluated { g ->
+    // Included builds are evaluated with this too, and have no harness
+    g.rootProject.findProject(':gl-debug-harness')?.tasks?.named('runHarness')?.configure { task ->
+        task.doLast {
+            def quoted = { String value -> '"' + value.replace('\\', '\\\\').replace('"', '\\"') + '"' }
+            def args = task.allJvmArgs + ['-cp', task.classpath.asPath, task.mainClass.get()]
+            new File(file).setText(([task.javaLauncher.get().executablePath.asFile.path, task.workingDir.path]
+                    + args.collect(quoted)).join('\n') + '\n', 'UTF-8')
+        }
+    }
+}

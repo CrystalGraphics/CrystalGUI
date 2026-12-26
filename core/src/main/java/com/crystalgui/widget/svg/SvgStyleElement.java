@@ -33,7 +33,9 @@ final class SvgStyleElement extends UIElement {
     }
 
     private StyleSheet parse(String css) {
-        return StyleSheet.parse(SheetUrls.resolve(CascadeDeclarations.lengths(css), file), "an svg's style element",
+        String resolved = SheetUrls.resolve(CascadeDeclarations.lengths(css), file);
+        // Named by its text: a sheet of one name replaces what the last declared, and every drawing has its own
+        return StyleSheet.parse(resolved, "an svg's style element " + Integer.toHexString(resolved.hashCode()),
                 SvgElement.STYLE_TYPES);
     }
 

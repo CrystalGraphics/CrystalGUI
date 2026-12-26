@@ -138,6 +138,9 @@ dependencies {
     compileOnly("com.github.bsideup.jabel:jabel-javac-plugin:1.0.1")
 
     testImplementation("junit:junit:4.13.2")
+    // Reads web-platform-tests' HTML for the picture suites. Tests only: nothing shipped names it
+    testImplementation("org.jsoup:jsoup:1.21.2")
+    testCompileOnly("com.google.code.findbugs:jsr305:3.0.2")
 }
 
 
