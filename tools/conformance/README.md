@@ -5,7 +5,8 @@ These tests check that. **We didn't write them:** they come from the people who 
 for text, and a layout library that other engines are built on.
 
 Each test asks a small question, such as *where does Chrome put this element?* We saved Chrome's answers, and this command
-compares them with CrystalGUI's.
+compares them with CrystalGUI's. [Today's scores](../../README.md#how-close-is-it-to-chrome) are in the project's README, and
+[SCORES.md](SCORES.md) also has everything that was left out.
 
 ## Run them
 
@@ -72,20 +73,78 @@ CrystalGUI with those answers:
 It needs Google Chrome and Python 3. The first time, it also downloads the tests themselves, about 350 MB. Before the scores, it says how
 many of your Chrome's answers are the same as ours. A newer Chrome can answer a few of them differently, so it also says which version each of us asked.
 
-## What each group is
+## What the tests are, and who made them
 
-| Group | What it asks | Who made it |
+### web-platform-tests, the browsers' own tests
+
+[web-platform-tests](https://github.com/web-platform-tests/wpt) is the test suite that browser makers share, so that a page works the
+same in all of them. It started in 2010, and it's
+[looked after by](https://www.bocoup.com/blog/wpt-an-overview-and-history) Apple, Google, Microsoft, Mozilla, the W3C and others.
+
+**Why it matters:** this is how browsers themselves are judged. Chrome, Edge, Firefox and Safari are
+[scored on it in public](https://wpt.fyi), and every year their makers
+[choose parts of it to get right together](https://wpt.fyi/interop-2026). Anybody can
+[run the tests in their own browser](https://wpt.live).
+
+| Tests | What they ask |
+|---|---|
+| **[Reading CSS](https://github.com/web-platform-tests/wpt/tree/master/css)** | *Is `color: #FEDCBA` a colour?* Values that are nearly right are in there too, and those have to be refused. The tests are in the `parsing` folder of each part of CSS, [such as colours](https://github.com/web-platform-tests/wpt/tree/master/css/css-color/parsing) |
+| **[Movement](https://github.com/web-platform-tests/wpt/tree/master/css)** | *Something turns from 100 to 180 degrees. An eighth of the way through, is it at 110?* They're in the `animation` folders, [such as the one for turning and moving](https://github.com/web-platform-tests/wpt/tree/master/css/css-transforms/animation) |
+| **[SVG pictures and animations](https://github.com/web-platform-tests/wpt/tree/master/svg)** | *Does this drawing look the same as it does in Chrome?* `./gradlew conformance` doesn't run these yet. Nearly half of the pictures, and nearly all of the animations, are from [the W3C's own SVG test suite](https://www.w3.org/Graphics/SVG/Test/20110816/) of 2011. The W3C sets the SVG standard, and the group behind it published them to check that a program follows it |
+| **[The part of grid that's about subgrids](https://github.com/web-platform-tests/wpt/tree/master/css/css-grid/subgrid)** | *Do the insides of separate cards line up with each other?* |
+
+### Unicode's tests for text
+
+[Unicode](https://www.unicode.org) decides what every letter and emoji is on every computer, and it sets the rules for how text works.
+It publishes [test files](https://www.unicode.org/Public/18.0.0/ucd/auxiliary/) for those rules.
+[The biggest one](https://www.unicode.org/Public/18.0.0/ucd/BidiTest.txt) is about text that mixes left-to-right languages, such as
+English, with right-to-left ones, such as Arabic.
+
+They ask things like *can a line end here?* and *is this one character?* An emoji with a skin tone is stored as two, for example, but
+the arrow keys have to step over it as one.
+
+**Why it matters:** these are the rules' own tests, written by the people who write the rules. Chrome leaves most of this work to a library called
+[ICU](https://github.com/unicode-org/icu), and ICU is
+[tested with these same files](https://github.com/unicode-org/icu/tree/main/icu4c/source/test/testdata).
+
+### Taffy's tests for layout
+
+[Taffy](https://github.com/DioxusLabs/taffy) is a layout library. The Zed editor, the Bevy game engine and the Servo browser use it, and
+CrystalGUI's own layout started from a Java version of it. Its tests are hundreds of small pages for
+[flexbox](https://github.com/DioxusLabs/taffy/tree/main/test_fixtures/flex) and
+[grid](https://github.com/DioxusLabs/taffy/tree/main/test_fixtures/grid), and each is about one detail, such as what happens when an
+element is too wide for its row.
+
+**Why it matters:** the right answers aren't Taffy's, and they aren't ours. We open every page in Chrome and measure where it puts each
+element. One element that's more than a pixel out, and the whole page counts as wrong.
+
+### Chromium's own list of CSS properties
+
+Chromium is the browser that Chrome is built on, and its source code has
+[one file with every CSS property it knows](https://github.com/chromium/chromium/blob/main/third_party/blink/renderer/core/css/css_properties.json5).
+We ask CrystalGUI about each one.
+
+**Why it matters:** we can't leave anything out quietly. But this only shows that we accept a name, and not that everything about it works.
+The other tests are for that. [This is what happens to each one](#what-happens-to-every-css-property).
+
+## What happens to every CSS property
+
+**Chromium's source lists 836 property names, and this is what happens to each one here:**
+
+| How many | What happens | Why |
 |---|---|---|
-| **Property names** | is every CSS property in Chrome's own source code known here? | [Chromium's list](https://github.com/chromium/chromium/blob/main/third_party/blink/renderer/core/css/css_properties.json5). Knowing a name doesn't mean that everything about the property works. The other groups test that |
-| **Reading CSS** | is a value taken or refused, as Chrome does? | [web-platform-tests](https://github.com/web-platform-tests/wpt), the tests that browser makers share |
-| **Movement** | partway through an animation or a transition, is the value the same? | web-platform-tests |
-| **Grid**, **Flexbox** | is every element where Chrome puts it, to within a pixel? | [Taffy](https://github.com/DioxusLabs/taffy), a layout library. The grid tests also have web-platform-tests' pages about subgrids |
-| **Text** | which way does each letter run, where can a line break, and what's one character, or one word? | [Unicode](https://www.unicode.org/reports/tr41/), which sets the standard for text on every computer. The answers are in its files, so Chrome isn't asked |
+| **699** | they do something here | |
+| **38** | they're accepted, but have nothing to do here | 15 are about web pages and browsers, such as the size of a page inside another page. 5 are for touch screens and phones, 5 are for printing, and 3 are for a Mac's text smoothing, very bright screens and reading text aloud. The last 10 are hints, or choices that CrystalGUI makes by itself |
+| **27** | they're accepted, but do nothing yet | we haven't built what they need: text that runs from top to bottom, the small reading aids above Japanese and Chinese words, text that wraps around a shape, maths formulas, large first letters, and a few smaller things |
+| **72** | they aren't for styling an element | 36 are Chromium's own, so no stylesheet can use them. The other 36 belong inside a rule such as `@font-face` or `@page` |
+
+So a stylesheet can use 764 of them, and CrystalGUI accepts all 764.
+[This page names each one that does nothing](https://github.com/CrystalGraphics/CrystalGUI-Docs/blob/main/css/reference/web-compatibility.md), and says what to use instead.
 
 ## How a score is counted
 
 1. **The right answer is never ours.** It's Chrome's, or it's in the test's own file.
-2. **A feature that CrystalGUI doesn't have is a failure.** Vertical writing is an example.
+2. **A feature that CrystalGUI doesn't have is a failure.** Text that runs from top to bottom is an example.
 3. **A check is left out only for a reason that's printed with the score:**
    - Chrome fails it too
    - it's about something that isn't CSS, such as a form's button
