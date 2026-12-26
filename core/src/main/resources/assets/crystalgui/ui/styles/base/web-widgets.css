@@ -8,6 +8,7 @@
  * A widget's pieces that are not parts take an app's starting values, and are listed by class beside the parts.
  */
 
+textfield,
 progressbar,
 switch,
 slider,
@@ -128,6 +129,7 @@ menu::part(items) {
     flex-shrink: 0;
 }
 
+textfield,
 progressbar::part(fill),
 switch::part(spacer),
 switch::part(knob),
