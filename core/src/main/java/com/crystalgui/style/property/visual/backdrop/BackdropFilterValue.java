@@ -215,6 +215,42 @@ public class BackdropFilterValue extends StyleValue<CgBackdropFilter> {
                 .fallback(CgColor.lerpArgbPremultiplied(fromFallback, toFallback, t));
     }
 
+    /**
+     * {@code over} put on {@code under}, as {@code animation-composition} does: {@code add} lists both,
+     * {@code accumulate} makes one function of each pair of one kind, {@code blur(40px)} and {@code blur(10px)} being
+     * {@code blur(50px)}, and {@code over} replaces where a pair is of two
+     * kinds. {@code none} on either side leaves the other, and a solid colour replaces.
+     */
+    public static CgBackdropFilter combine(CgBackdropFilter under, CgBackdropFilter over, boolean accumulate) {
+        if (over.equals(CgBackdropFilter.NONE)) return under;
+        if (under.equals(CgBackdropFilter.NONE) || solid(under) || solid(over)) return over;
+        List<CgFilter.Step> a = under.filter().steps(), b = over.filter().steps();
+        List<CgFilter.Step> steps = accumulate ? accumulated(a, b) : new ArrayList<>(a);
+        if (steps == null) return over;
+        if (!accumulate) steps.addAll(b);
+        return CgBackdropFilter.of(CgFilter.of(steps)).lens(over.lens()).fallback(over.fallback());
+    }
+
+    /** Pair by pair, what each is over the value that does nothing summed; null where a pair is of two kinds. */
+    @Nullable
+    private static List<CgFilter.Step> accumulated(List<CgFilter.Step> under, List<CgFilter.Step> over) {
+        List<CgFilter.Step> out = new ArrayList<>(Math.max(under.size(), over.size()));
+        for (int i = 0; i < Math.max(under.size(), over.size()); i++) {
+            if (i >= under.size()) {
+                out.add(over.get(i));
+                continue;
+            }
+            if (i >= over.size()) {
+                out.add(under.get(i));
+                continue;
+            }
+            CgFilter.Step x = under.get(i), y = over.get(i);
+            if (x.function() != y.function() || isMaterial(x) || x.function() == CgFilter.Fn.TINT) return null;
+            out.add(step(x.function(), x.value() + y.value() - neutral(x).value(), y.color()));
+        }
+        return out;
+    }
+
     private static boolean isMaterial(@Nullable CgFilter.Step step) {
         return step != null && (step.function() == CgFilter.Fn.MATERIAL || step.function() == CgFilter.Fn.MIX);
     }
