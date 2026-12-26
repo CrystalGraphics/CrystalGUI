@@ -672,7 +672,11 @@ public class StylePropertyRegistry {
             create("text-align", TextAlign.class, TextAlign.LEFT).setInheritable(true);
     /** CSS {@code white-space}, wrapping half only. Inherited, initial {@code normal}. @see WhiteSpace */
     public static final StyleProperty<WhiteSpace> WHITE_SPACE =
-            create("white-space", WhiteSpace.class, WhiteSpace.NORMAL).setInheritable(true);
+            create("white-space", WhiteSpace.class, WhiteSpace.NORMAL).setInheritable(true)
+                    .parsing(parser -> raw -> {
+                        WhiteSpace words = twoWordWhiteSpace(raw);
+                        return words == null ? parser.parse(raw) : StyleValue.of(raw, words);
+                    });
     /**
      * CSS Fill and Stroke 3's {@code stroke-color}: a colour per stroke layer, the first on top. Inherited, initially
      * {@code transparent}. Text strokes its glyphs with them; an element that draws lines (a scene marker) takes the
@@ -1327,12 +1331,41 @@ public class StylePropertyRegistry {
                     .setAllowTransition(true).setInterpolator((from, to, t) -> from + (to - from) * t)
                     .setWriter(px -> px == 0f ? "normal" : plainNumber(px) + "px");
     public static final StyleProperty<Float> TEXT_DECORATION_THICKNESS =
-            decorationLength("text-decoration-thickness", true);
+            decorationLength("text-decoration-thickness");
     public static final StyleProperty<Float> TEXT_UNDERLINE_OFFSET =
-            decorationLength("text-underline-offset", false).setInheritable(true);
+            decorationLength("text-underline-offset").setInheritable(true)
+                    .refusing(raw -> raw.trim().equalsIgnoreCase("from-font"));
 
-    private static StyleProperty<Float> decorationLength(String name, boolean fromFont) {
-        return create(name, Float.class, Float.NaN, raw -> new DecorationLengthValue(raw, fromFont))
+    /**
+     * CSS's two-word {@code white-space}, {@code <collapse> || <wrap>}, and {@code pre-line}; null for anything else.
+     * Spaces and line breaks are always kept as written, so only preserving and wrapping tell the values apart.
+     */
+    private static WhiteSpace twoWordWhiteSpace(String value) {
+        String text = value.trim().toLowerCase(Locale.ROOT);
+        if (text.equals("pre-line")) return WhiteSpace.NORMAL;
+        Boolean preserves = null, wraps = null;
+        for (String word : text.split("\\s+")) {
+            switch (word) {
+                case "collapse", "preserve-breaks", "preserve", "break-spaces" -> {
+                    if (preserves != null) return null;
+                    preserves = word.equals("preserve") || word.equals("break-spaces");
+                }
+                case "wrap", "nowrap" -> {
+                    if (wraps != null) return null;
+                    wraps = word.equals("wrap");
+                }
+                default -> {
+                    return null;
+                }
+            }
+        }
+        boolean wrapped = wraps == null || wraps;
+        if (preserves != null && preserves) return wrapped ? WhiteSpace.PRE_WRAP : WhiteSpace.PRE;
+        return wrapped ? WhiteSpace.NORMAL : WhiteSpace.NOWRAP;
+    }
+
+    private static StyleProperty<Float> decorationLength(String name) {
+        return create(name, Float.class, Float.NaN, DecorationLengthValue::new)
                 .setWriter(px -> Float.isNaN(px) ? "auto" : plainNumber(px) + "px");
     }
 
