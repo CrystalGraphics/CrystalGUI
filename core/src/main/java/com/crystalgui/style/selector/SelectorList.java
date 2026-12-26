@@ -1,6 +1,7 @@
 package com.crystalgui.style.selector;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * A list of selectors: what is in the brackets of {@code :is()}, {@code :not()} or {@code :nth-child(2 of ...)}, or of
@@ -22,7 +23,12 @@ public record SelectorList(List<Selector> selectors, int specificity, boolean na
      * @throws IllegalArgumentException when any of them cannot be read
      */
     public static SelectorList parse(String text, boolean scoped) {
-        return SelectorParser.parseList(text, scoped);
+        return parse(text, scoped, Map.of());
+    }
+
+    /** As {@link #parse(String, boolean)}, with types renamed as {@link Selector#parse(String, Map)} does. */
+    public static SelectorList parse(String text, boolean scoped, Map<String, String> typeNames) {
+        return SelectorParser.parseList(text, scoped, typeNames);
     }
 
     private static int most(List<Selector> selectors) {

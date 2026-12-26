@@ -78,6 +78,22 @@ public class SvgStructureLangTest {
     }
 
     @Test
+    public void aDrawingsStyleReadsTextAsItsOwn() {
+        SvgElement svg = svg("<style>text { fill: #ff0000 } text > tspan { fill: #0000ff } :not(text) > image { opacity: 0 }</style>"
+                + "<text id='t'>a<tspan id='s'>b</tspan></text>");
+        assertEquals(0xFFFF0000, fill(svg, "t"));
+        assertEquals(0xFF0000FF, fill(svg, "s"));
+    }
+
+    @Test
+    public void aDrawingInsideAnotherTakesItsPaint() {
+        SvgElement svg = svg("<g fill='#00ff00'><svg width='10' height='10'><rect id='r' width='1' height='1'/></svg></g>"
+                + "<rect id='o' width='1' height='1'/>");
+        assertEquals(0xFF00FF00, fill(svg, "r"));
+        assertEquals(0xFF000000, fill(svg, "o"));
+    }
+
+    @Test
     public void aFilesXmlStylesheetStylesIt() {
         SvgPicture picture = SvgPicture.load("cgui_harness:svg/sheeted.svg");
         assertNotNull(picture);

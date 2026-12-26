@@ -192,7 +192,7 @@ Shapes have types, classes and ids, so [selectors](../../css/core/03-selectors.m
 
 - **A type's name is in lowercase:** `path`, `lineargradient`, `clippath`.
 - **`text`, `tspan` and `image` need `svg|` in front,** because CrystalGUI has other elements with those names. So a
-  [text](text.md) in a drawing is `svg|text`.
+  [text](text.md) in a drawing is `svg|text`. A `<style>` inside the drawing doesn't need it.
 - **A rule beats an attribute.** `fill="#b04fd6"` in the drawing loses to any `fill` in your stylesheet, even in a rule for
   `*`. So the drawing's own colours are what it looks like until your CSS says otherwise. A `style="…"` in the drawing beats
   your rules.

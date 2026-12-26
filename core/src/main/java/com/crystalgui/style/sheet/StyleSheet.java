@@ -311,6 +311,8 @@ public final class StyleSheet {
 
     /** The text {@link #rules} were read from: what an editor's ranges are offsets into. */
     private Source source;
+    /** What {@link #parse(String, String, Map)} was given, kept for a re-read. */
+    private Map<String, String> typeNames = Map.of();
 
     /** Moves each time the rules change where the sheet stands. @see #revision */
     private volatile int revision;
@@ -387,6 +389,22 @@ public final class StyleSheet {
     }
 
     /**
+     * As {@link #parse(String, String)}, for a sheet whose types with no namespace are another's: the {@code <style>}
+     * of an SVG drawing, where {@code text} is the drawing's and not the UI's.
+     *
+     * <pre>{@code
+     * StyleSheet.parse("text { fill: gold }", "a drawing's style", Map.of("text", "svg:text"));
+     * }</pre>
+     *
+     * <p>{@code @import}ed files are read the same way.</p>
+     *
+     * @param typeNames each type as written, to its {@code namespace:name}
+     */
+    public static StyleSheet parse(String source, String name, Map<String, String> typeNames) {
+        return read(Source.of(source, name), false, StyleOrigin.STYLESHEET, typeNames);
+    }
+
+    /**
      * A sheet the engine makes at the user agent's origin, below every author sheet, as Chromium's generated view
      * transition styles are: an author's rule for the same element always wins over it.
      *
@@ -400,13 +418,14 @@ public final class StyleSheet {
     }
 
     static StyleSheet parse(Source source, StyleOrigin origin) {
-        return read(source, false, origin);
+        return read(source, false, origin, Map.of());
     }
 
-    private static StyleSheet read(Source source, boolean theme, StyleOrigin origin) {
-        Imports imports = new Imports();
+    private static StyleSheet read(Source source, boolean theme, StyleOrigin origin, Map<String, String> typeNames) {
+        Imports imports = new Imports(typeNames);
         List<StyleRule> rules = rulesOf(source, theme, imports);
         StyleSheet sheet = new StyleSheet(source, imports.waiting ? List.of() : rules, imports.files, origin, theme);
+        sheet.typeNames = typeNames;
         sheet.layers = List.copyOf(imports.layers);
         sheet.keyframes = Map.copyOf(imports.keyframes);
         sheet.properties = Map.copyOf(imports.properties);
@@ -417,6 +436,12 @@ public final class StyleSheet {
 
     /** What a parse's {@code @import}s read. */
     private static final class Imports {
+        final Map<String, String> typeNames;
+
+        Imports(Map<String, String> typeNames) {
+            this.typeNames = typeNames;
+        }
+
         /** Every file and address read, for a reload of one of them. */
         final Set<String> files = new LinkedHashSet<>();
         /** One from the web has not landed, so the sheet has no rules yet. */
@@ -471,7 +496,7 @@ public final class StyleSheet {
      * variables are not a rule's: they go under every sheet, the user-agent's included.
      */
     public static StyleSheet parseTheme(String source, String name) {
-        return read(Source.of(source, name), true, StyleOrigin.STYLESHEET);
+        return read(Source.of(source, name), true, StyleOrigin.STYLESHEET, Map.of());
     }
 
     /** The variables a theme or a scheme defines, as written: those of its {@code theme}, {@code scheme} and {@code :root} rules. */
@@ -783,7 +808,7 @@ public final class StyleSheet {
             SourcePlace place = source.place(line, written.toString());
             ScopeRule scope = null;
             if (rule.scope() != null) {
-                scope = scopeOf(rule.scope(), scopes, place).orElse(null);
+                scope = scopeOf(rule.scope(), scopes, place, imports.typeNames).orElse(null);
                 if (scope == null) continue;
             }
 
@@ -809,8 +834,8 @@ public final class StyleSheet {
                 // A BAD SELECTOR INVALIDATES ITSELF, NEVER THE SHEET: one :focus-within used to take six
                 // unrelated panels down with it.
                 try {
-                    Selector read = scope == null ? Selector.parse(selector.text())
-                            : Selector.parseScoped(selector.text());
+                    Selector read = scope == null ? Selector.parse(selector.text(), imports.typeNames)
+                            : Selector.parseScoped(selector.text(), imports.typeNames);
                     out.add(new StyleRule(read, declarations, variables, base + rule.order(), place, scope, rule.layer(),
                             rule.media()));
                 } catch (IllegalArgumentException unparseable) {
@@ -956,18 +981,18 @@ public final class StyleSheet {
 
     /** What {@code scope} says, or nothing when it or one around it can't be read, said once for each. */
     private static Optional<ScopeRule> scopeOf(CssSyntax.Scope scope, Map<CssSyntax.Scope, Optional<ScopeRule>> known,
-                                               SourcePlace firstRule) {
+                                               SourcePlace firstRule, Map<String, String> typeNames) {
         Optional<ScopeRule> read = known.get(scope);
         if (read != null) return read;
         read = Optional.empty();
-        Optional<ScopeRule> outer = scope.outer() == null ? null : scopeOf(scope.outer(), known, firstRule);
+        Optional<ScopeRule> outer = scope.outer() == null ? null : scopeOf(scope.outer(), known, firstRule, typeNames);
         if (outer == null || outer.isPresent()) {
             try {
                 if (!scope.valid()) throw new IllegalArgumentException("only '(start)' and 'to (end)' can follow it");
                 // Nothing that can't be read is left out of either: a scope with fewer limits would reach further
                 read = Optional.of(new ScopeRule(outer == null ? null : outer.get(),
-                        scope.start() == null ? null : SelectorList.parse(scope.start(), outer != null),
-                        scope.limits() == null ? null : SelectorList.parse(scope.limits(), true)));
+                        scope.start() == null ? null : SelectorList.parse(scope.start(), outer != null, typeNames),
+                        scope.limits() == null ? null : SelectorList.parse(scope.limits(), true, typeNames)));
             } catch (IllegalArgumentException unreadable) {
                 CrystalGuiCore.LOGGER.warn("{}:{} Dropping the '@scope' around '{}', and everything in it: {}",
                         firstRule.sheet(), firstRule.line(), firstRule.selectors(), unreadable.getMessage());
@@ -1137,7 +1162,7 @@ public final class StyleSheet {
 
     /** Reads {@code next} in place of the text this was made from, for a hot reload: the file's text changed. */
     void refill(Source next) {
-        Imports imports = new Imports();
+        Imports imports = new Imports(typeNames);
         List<StyleRule> rules = rulesOf(next, theme, imports);
         source = next;
         imported = imports.files;

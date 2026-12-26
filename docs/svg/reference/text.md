@@ -201,7 +201,7 @@ For words that are in a file, give the `text` an `id`, and write `drawing.text("
 icon is a picture, so your rules do nothing to the shapes in it. Put that drawing's CSS
 [in the file itself](files.md#use-css-and-animations-in-a-file) instead.
 
-**In a stylesheet, its type is written `svg|text`,** and a `tspan`'s is `svg|tspan`. The `svg|` part tells it apart from
+**In your app's stylesheet, its type is written `svg|text`,** and a `tspan`'s is `svg|tspan`. The `svg|` part tells it apart from
 `text`, which is the ordinary text on your page. A class is simpler:
 
 ```xml
