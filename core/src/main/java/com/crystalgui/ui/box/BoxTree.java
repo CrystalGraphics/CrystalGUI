@@ -311,8 +311,9 @@ public final class BoxTree {
         // refresh, which would otherwise hand it back its sheet's `auto` on the next restyle. And it
         // is a BLOCK container unless a sheet says otherwise: CSS's root is one, so children stack
         // vertically at their own heights, where a flex row would stretch each to the whole viewport.
-        root.bridge.setWidth(TaffyDimension.length(width));
-        root.bridge.setHeight(TaffyDimension.length(height));
+        boolean vertical = root.writing != null;
+        root.bridge.setWidth(TaffyDimension.length(vertical ? height : width));
+        root.bridge.setHeight(TaffyDimension.length(vertical ? width : height));
         if (root.appliedStyle == null || !root.appliedStyle.isSet(LayoutProperties.DISPLAY)) {
             root.bridge.setDisplay(TaffyDisplay.BLOCK);
         }
@@ -325,7 +326,7 @@ public final class BoxTree {
             if (!shrinking.isEmpty()) shrinking.unpin(taffy);
             if (!calcSizes.isEmpty()) calcSizes.unpin(taffy);
             taffy.computeLayout(root.taffyId,
-                    TaffySize.of(AvailableSpace.definite(width), AvailableSpace.definite(height)));
+                    viewport(width, height));
             CgTrace.zoneDone(UiTrace.FRAME, "layout:compute", computed);
             CgTrace.add(UiTrace.FRAME, "layout-computes", 1);
             layoutPasses++;
@@ -342,7 +343,7 @@ public final class BoxTree {
                     | lanes.apply(taffy) | shrinking.apply(taffy) | calcSizes.apply(taffy)
                     | inline.apply(taffy, this::read) | fitStands()); pass++) {
                 taffy.computeLayout(root.taffyId,
-                        TaffySize.of(AvailableSpace.definite(width), AvailableSpace.definite(height)));
+                        viewport(width, height));
                 layoutPasses++;
                 readAll();
                 if (!inline.isEmpty()) inline.place(taffy);
@@ -356,6 +357,13 @@ public final class BoxTree {
         }
         if (document.styles().hasIntrinsicRequests()) measureIntrinsics(width, height);
         composeIfDirty();
+    }
+
+    /** The room the root is offered: the viewport, on its side where the root is vertical. */
+    private TaffySize<AvailableSpace> viewport(float width, float height) {
+        boolean vertical = root.writing != null;
+        return TaffySize.of(AvailableSpace.definite(vertical ? height : width),
+                AvailableSpace.definite(vertical ? width : height));
     }
 
     /**
@@ -374,7 +382,7 @@ public final class BoxTree {
             if (horizontal) box.bridge.setWidth(ZoomedLengths.of(request.keyword(), zoom));
             else box.bridge.setHeight(ZoomedLengths.of(request.keyword(), zoom));
             taffy.markDirty(box.taffyId);
-            taffy.computeLayout(root.taffyId, TaffySize.of(AvailableSpace.definite(width), AvailableSpace.definite(height)));
+            taffy.computeLayout(root.taffyId, viewport(width, height));
             layoutPasses++;
             Layout layout = taffy.getLayout(box.taffyId);
             float pixels = (horizontal ? layout.size().width : layout.size().height) / zoom;
@@ -388,7 +396,7 @@ public final class BoxTree {
             measured = true;
         }
         if (!measured) return;
-        taffy.computeLayout(root.taffyId, TaffySize.of(AvailableSpace.definite(width), AvailableSpace.definite(height)));
+        taffy.computeLayout(root.taffyId, viewport(width, height));
         layoutPasses++;
         readAll();
         composeIfDirty();
@@ -1098,8 +1106,8 @@ public final class BoxTree {
         if (width == root.pinnedWidth && height == root.pinnedHeight) return;
         root.pinnedWidth = width;
         root.pinnedHeight = height;
-        root.bridge.setWidth(TaffyDimension.length(width));
-        root.bridge.setHeight(TaffyDimension.length(height));
+        root.bridge.setWidth(TaffyDimension.length(root.writing != null ? height : width));
+        root.bridge.setHeight(TaffyDimension.length(root.writing != null ? width : height));
         root.bridge.setMinWidth(TaffyDimension.length(0f));
         root.bridge.setMinHeight(TaffyDimension.length(0f));
         root.bridge.setMaxWidth(TaffyDimension.auto());
@@ -1158,7 +1166,7 @@ public final class BoxTree {
         } else if (computed != box.appliedStyle || hosted != box.appliedHosted) {
             box.appliedHosted = hosted;
             BoxStyle.apply(box.bridge, computed, hosted, box.mirrorRoot);
-            WritingMode writing = box == root ? null : TurnedLayout.writing(box, computed);
+            WritingMode writing = TurnedLayout.writing(box, computed);
             boolean turnedBefore = box.proxy != null;
             boolean sideways = box.writing != null || writing != null;
             // Which way its children are turned hangs on this, though their own styles may not have moved

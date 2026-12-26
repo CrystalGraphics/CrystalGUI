@@ -300,18 +300,6 @@ css/css-flexbox/flexbox_rowspan.html
   every element is where Chrome puts it
 css/css-flexbox/flexbox_stf-fixpos.html
   every element is where Chrome puts it
-css/css-flexbox/gap-001-lr.html
-  every element is where Chrome puts it
-css/css-flexbox/gap-001-rl.html
-  every element is where Chrome puts it
-css/css-flexbox/gap-002-lr.html
-  every element is where Chrome puts it
-css/css-flexbox/gap-002-rl.html
-  every element is where Chrome puts it
-css/css-flexbox/gap-003-lr.html
-  every element is where Chrome puts it
-css/css-flexbox/gap-003-rl.html
-  every element is where Chrome puts it
 css/css-flexbox/gap-010-ltr.html
   every element is where Chrome puts it
 css/css-flexbox/height-percentage-with-dynamic-container-size.html

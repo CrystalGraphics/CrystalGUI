@@ -193,6 +193,11 @@ final class TurnedLayout {
                 float along = box.writing != null ? height : width;
                 float stack = box.writing != null ? width : height;
                 pinned.size = TaffySize.of(TaffyDimension.length(along), TaffyDimension.length(stack));
+                // A percentage here is of the host's width, which this root's own layout can't see
+                FloatRect padding = physical(taffy.getLayout(box.proxy).padding(), box.naturalHost.writing);
+                pinned.padding = new TaffyRect<>(LengthPercentage.length(padding.left), LengthPercentage.length(padding.right),
+                        LengthPercentage.length(padding.top), LengthPercentage.length(padding.bottom));
+                if (box.writing != null) pinned.padding = logical(pinned.padding, box.writing);
                 pinned.minSize = TaffySize.of(TaffyDimension.AUTO, TaffyDimension.AUTO);
                 pinned.maxSize = TaffySize.of(TaffyDimension.AUTO, TaffyDimension.AUTO);
                 pinned.margin = TaffyRect.all(LengthPercentageAuto.ZERO);

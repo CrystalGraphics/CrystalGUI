@@ -68,4 +68,15 @@ public class VerticalWritingLayoutTest extends UiDocumentTestBase {
         assertEquals("0,40 20x40", rect(second));
         assertEquals("20,0 20x40", rect(next));
     }
+
+    @Test
+    public void theWholeDocumentCanBeVertical() {
+        document.styles().addStylesheet(StyleSheet.parse(":root { writing-mode: vertical-rl; } "
+                + ".page { display: block; width: 100px; } .line { display: block; block-size: 20px; }"));
+        UIElement page = element(document, "page");
+        UIElement line = element(page, "line");
+        document.update(800f, 600f);
+        assertEquals("700,0 100x600", rect(page));
+        assertEquals("80,0 20x600", rect(line));
+    }
 }
