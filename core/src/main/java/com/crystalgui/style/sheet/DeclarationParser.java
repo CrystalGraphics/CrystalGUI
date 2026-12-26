@@ -23,6 +23,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.UnaryOperator;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -140,6 +141,12 @@ public final class DeclarationParser {
             if (!text.hasReferences()) text = null;
         }
 
+        if (text == null && MATH.matcher(declared.value()).find() && numberWhereNoneGoes(name, declared.value())) {
+            CrystalGuiCore.LOGGER.warn("{} takes no number where '{}' has one — skipping declaration",
+                    place.of(name), declared.value());
+            return;
+        }
+
         // A shorthand expands here, at parse time, into longhands that share this declaration's origin,
         // specificity and order -- so the cascade decides ties exactly as a browser's expansion does.
         Shorthand shorthand = Shorthands.byName(name);
@@ -201,6 +208,25 @@ public final class DeclarationParser {
         return folded;
     }
 
+    /**
+     * Whether math in {@code written} comes to a bare number where none may be: folded, {@code max(0)} reads as the
+     * {@code 0} a length may be written as. Asked with a 1 there, which only a place for numbers takes.
+     */
+    private static boolean numberWhereNoneGoes(String name, String written) {
+        String probe = CssMath.fold(replaced(written, result -> NUMBER.matcher(result).matches() ? "1" : result));
+        if (!probe.matches("(?s).*(?<![\\w.#-])1(?![\\w.%]).*") || probe.equals(CssMath.fold(written))) return false;
+        Shorthand shorthand = Shorthands.byName(name);
+        if (shorthand != null) {
+            return !shorthand.expand(new ArrayList<>(), probe, false)
+                    && shorthand.expand(new ArrayList<>(), CssMath.fold(written), false);
+        }
+        StyleProperty<?> property = StylePropertyRegistry.byName(name);
+        return property != null && property.valueParser.parse(probe).compute() == null
+                && property.valueParser.parse(CssMath.fold(written)).compute() != null;
+    }
+
+    private static final Pattern NUMBER = Pattern.compile("-?[\\d.]+(?:e[+-]?\\d+)?");
+
     private static boolean expandClamped(Shorthand shorthand, List<StyleRule.Declaration> out, String written,
                                          boolean important) {
         if (!MATH.matcher(written).find()) return false;
@@ -212,6 +238,14 @@ public final class DeclarationParser {
 
     /** {@code value} folded, a math function that came to less than {@code floor} written as {@code floor}. */
     private static String atLeast(String value, int floor) {
+        return replaced(value, result -> {
+            Matcher literal = LITERAL.matcher(result);
+            return literal.matches() && Float.parseFloat(literal.group(1)) < floor ? floor + literal.group(2) : result;
+        });
+    }
+
+    /** {@code value}, each math function in it folded and then put through {@code with}. */
+    private static String replaced(String value, UnaryOperator<String> with) {
         StringBuilder out = new StringBuilder();
         Matcher found = MATH.matcher(value);
         int copied = 0;
@@ -221,10 +255,8 @@ public final class DeclarationParser {
                 char c = value.charAt(end);
                 depth += c == '(' ? 1 : c == ')' ? -1 : 0;
             }
-            String result = CssMath.fold(value.substring(found.start(), end));
-            Matcher literal = LITERAL.matcher(result);
-            if (literal.matches() && Float.parseFloat(literal.group(1)) < floor) result = floor + literal.group(2);
-            out.append(value, copied, found.start()).append(result);
+            out.append(value, copied, found.start())
+                    .append(with.apply(CssMath.fold(value.substring(found.start(), end))));
             copied = end;
         }
         return out.append(value.substring(copied)).toString();

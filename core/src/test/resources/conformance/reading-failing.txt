@@ -122,9 +122,6 @@ css/css-flexbox/flex-shorthand-calc.html
 css/css-flexbox/inheritance.html
   flex-direction isn't inherited
   flex-shrink isn't inherited
-css/css-flexbox/parsing/flex-invalid.html
-  refuses flex: 1 2 calc(0)
-  refuses flex: 1 2 calc(3 - 3)
 css/css-flexbox/parsing/flex-valid.html
   takes flex: 1 1 calc(-10em)
   takes flex: calc(-1) calc(-1) 0
@@ -327,14 +324,9 @@ css/css-values/calc-size/calc-size-parsing.html
   takes width: calc-size(calc-size(min-content, 30px), 25em)
   takes flex-basis: calc-size(content, size)
   refuses width: calc-size(0, 0px)
-css/css-values/minmax-angle-invalid.html
-  refuses transform: rotate(min(0))
-  refuses transform: rotate(max(0))
 css/css-values/minmax-length-invalid.html
-  refuses border-left-width: min(0)
   refuses border-left-width: min(0%)
   refuses border-left-width: min(1px, 0%)
-  refuses border-left-width: max(0)
   refuses border-left-width: max(0%)
   refuses border-left-width: max(1px, 0%)
 css/css-values/percentage-without-context.html
