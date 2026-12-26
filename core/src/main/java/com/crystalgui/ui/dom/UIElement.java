@@ -804,6 +804,7 @@ public class UIElement extends UINode implements EventTarget, Styleable {
         try {
             classes.add(className);
             invalidateClassMatch(className);
+            classAttributeChanged();
             m.observe(() -> TreeObserver.Dispatch.attributeChanged(observer, this));
         } finally {
             m.end();
@@ -817,11 +818,23 @@ public class UIElement extends UINode implements EventTarget, Styleable {
         try {
             classes.remove(className);
             invalidateClassMatch(className);
+            classAttributeChanged();
             m.observe(() -> TreeObserver.Dispatch.attributeChanged(observer, this));
         } finally {
             m.end();
         }
         return this;
+    }
+
+    /** {@code [class^=…]} reads the list whole, so no one class says what a change can reach. */
+    private void classAttributeChanged() {
+        if (document != null && document.styles().readsAttribute("class")) restyleTree();
+    }
+
+    private void restyleTree() {
+        UIElement top = this;
+        while (top.parent() instanceof UIElement above) top = above;
+        top.markSubtreeDirty(document.styles());
     }
 
     /**
@@ -914,6 +927,8 @@ public class UIElement extends UINode implements EventTarget, Styleable {
     @Override
     @Nullable
     public String attributeText(String name) {
+        // Not a declared attribute: the classes, in the order they were added
+        if (name.equals("class")) return classes.isEmpty() ? null : String.join(" ", classes);
         Attribute<?> key = Attribute.named(name);
         if (key == null) return null;
         Object value = get(key);
@@ -944,11 +959,7 @@ public class UIElement extends UINode implements EventTarget, Styleable {
             if (key != Attribute.THEME) invalidateStyleMatch();
             else if (document != null) document.styles().onThemeSet(this);
             // An attribute selector can reach anywhere from here, `:has()` upward too: only for a name a sheet asks
-            if (document != null && document.styles().readsAttribute(key.name())) {
-                UIElement top = this;
-                while (top.parent() instanceof UIElement above) top = above;
-                top.markSubtreeDirty(document.styles());
-            }
+            if (document != null && document.styles().readsAttribute(key.name())) restyleTree();
             if (key == Attribute.LANG) {
                 for (UIElement at : composedSubtree()) at.languageChanged();
             }

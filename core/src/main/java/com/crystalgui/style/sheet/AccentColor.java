@@ -17,7 +17,8 @@ import java.util.Locale;
  *   .options { accent-color: #e0a030; }     // its checkboxes, switches and sliders turn gold
  * </pre>
  *
- * <p>{@code auto} and {@code currentcolor} set no variable. The hover and soft shades are mixed from a colour written out; from a
+ * <p>{@code auto}, {@code initial} and {@code revert} put the theme's own back; {@code currentcolor},
+ * {@code inherit} and {@code unset} set nothing. The hover and soft shades are mixed from a colour written out; from a
  * {@code var()} they are the colour itself.</p>
  */
 final class AccentColor {
@@ -34,10 +35,12 @@ final class AccentColor {
     /** Adds what {@code declared} sets to {@code variables}; false when it is no colour. */
     static boolean declare(CssSyntax.Declaration declared, SourcePlace place, List<StyleRule.Variable> variables) {
         String value = declared.value().trim();
+        CssWide keyword = CssWide.of(value);
         // currentcolor names no one colour to shade, so the controls keep theirs
-        if (value.equalsIgnoreCase("auto") || value.equalsIgnoreCase("currentcolor") || CssWide.of(value) != null) return true;
+        if (value.equalsIgnoreCase("currentcolor") || keyword == CssWide.INHERIT || keyword == CssWide.UNSET) return true;
+        if (value.equalsIgnoreCase("auto") || keyword != null) value = "revert";
         String hover = value, soft = value;
-        if (!value.toLowerCase(Locale.ROOT).startsWith("var(")) {
+        if (!value.equals("revert") && !value.toLowerCase(Locale.ROOT).startsWith("var(")) {
             Integer argb = ColorValue.parseCssColor(value);
             if (argb == null) {
                 CrystalGuiCore.LOGGER.warn("{}: '{}' is no colour", place.of(NAME), value);

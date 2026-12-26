@@ -84,7 +84,7 @@ public final class StyleEnvironment {
 
     /** This, for an element whose rules define {@code defined}; this instance when that changes no value. */
     public StyleEnvironment with(Map<String, VarText> defined) {
-        return defined.isEmpty() ? this : and(VariableResolver.resolve(defined, this::get));
+        return defined.isEmpty() ? this : and(VariableResolver.resolve(defined, this::get, table::get));
     }
 
     /**
@@ -108,7 +108,7 @@ public final class StyleEnvironment {
     @Nullable
     public String work(String text) {
         if (!VarText.mayReference(text)) return text;
-        return VariableResolver.resolve(Collections.singletonMap("--", VarText.parse(text)), this::get).get("--");
+        return VariableResolver.resolve(Collections.singletonMap("--", VarText.parse(text)), this::get, table::get).get("--");
     }
 
     /** This with {@code values} over it, worked out already: what animations show of the element's variables. */
