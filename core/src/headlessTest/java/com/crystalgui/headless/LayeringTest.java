@@ -213,6 +213,9 @@ public class LayeringTest {
      * decided — {@code Commands} holds a {@code Keymap}, {@code UndoScope} walks a
      * {@code UIElement}, the clipboard commands resolve through {@code UiDataKeys} — which is
      * {@code plan/engine-port.md} D12, not drift.</p>
+     *
+     * <p>{@code style/animation/} may name the tree too: {@code AnimatedValue}, {@code DrivenTimeline} and the others
+     * there are what an element's owner holds and drives, and end when it leaves. The engine that plays them may not.</p>
      */
     @Test
     public void theHeadlessSideNamesNoUi() throws IOException {
@@ -224,6 +227,7 @@ public class LayeringTest {
             try (java.util.stream.Stream<Path> walk = Files.walk(dir)) {
                 for (Path f : walk.toList()) {
                     if (!f.toString().endsWith(".java")) continue;
+                    if (f.startsWith(src.resolve("style/animation")) && !f.endsWith("AnimationEngine.java")) continue;
                     for (String line : Files.readAllLines(f)) {
                         if (line.startsWith("import com.crystalgui.ui.")) {
                             offences.add(src.relativize(f) + ": " + line.trim());
