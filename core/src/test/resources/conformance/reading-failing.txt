@@ -33,8 +33,6 @@ css/css-backgrounds/parsing/background-valid.html
   expands background: border-area text
 css/css-backgrounds/parsing/box-shadow-invalid.html
   refuses box-shadow: 1 2
-css/css-backgrounds/parsing/box-shadow-valid.html
-  takes box-shadow: 1px 1px calc(-1px)
 css/css-borders/parsing/border-image-invalid.html
   refuses border-image: 1 / none / 1px
 css/css-borders/parsing/border-image-source-invalid.html
@@ -114,7 +112,6 @@ css/css-display/reading-flow/reading-order-valid.html
 css/css-easing/linear-timing-functions-syntax.html
   takes animation-timing-function: linear(calc(0/0), 1)
 css/css-easing/timing-functions-syntax-valid.html
-  takes animation-timing-function: steps(calc(-10), start)
   takes animation-timing-function: steps(calc(5 / 2), start)
 css/css-env/env-parsing.html
   takes width: env(safe-area-inset-top)
@@ -140,16 +137,8 @@ css/css-fonts/font-variation-settings-calc.html
 css/css-fonts/parsing/font-feature-settings-valid.html
   takes font-feature-settings: "\22\7d\2f\2a"
   takes font-feature-settings: "\22\22\22\22"
-css/css-fonts/parsing/font-size-adjust-valid.html
-  takes font-size-adjust: cap-height calc(-0.5)
 css/css-fonts/parsing/font-style-valid.html
   takes font-style: oblique calc(100deg)
-  takes font-style: oblique calc(-100deg)
-css/css-fonts/parsing/font-weight-valid.html
-  takes font-weight: calc(0)
-  takes font-weight: calc(-100)
-css/css-fonts/parsing/font-width-valid.html
-  takes font-stretch: calc(-100%)
 css/css-grid/inheritance.html
   grid-auto-columns isn't inherited
   grid-auto-rows isn't inherited
@@ -158,8 +147,6 @@ css/css-grid/inheritance.html
   grid-row-end isn't inherited
   grid-row-start isn't inherited
 css/css-grid/parsing/grid-area-valid.html
-  takes grid-column-start: span calc(-2)
-  takes grid-column-start: span min(-1, 6)
   takes grid-column-start: span calc(sibling-index() - 2)
   takes grid-column-end: \31st
   takes grid-column-end: \31 st
@@ -203,13 +190,10 @@ css/css-inline/parsing/baseline-shift-valid.html
 css/css-link-params/url-modifier-param-typed.html
   refuses background-image: url("icon.svg" param(--c <notatype>: green))
 css/css-lists/parsing/counter-increment-valid.html
-  takes counter-increment: section calc(-2.5)
   takes counter-increment: a\ 8 9
 css/css-lists/parsing/counter-reset-valid.html
-  takes counter-reset: section calc(-2.5)
   takes counter-reset: a\ 8 9
 css/css-lists/parsing/counter-set-valid.html
-  takes counter-set: section calc(-2.5)
   takes counter-set: a\ 8 9
 css/css-logical/inheritance.html
   block-size isn't inherited
@@ -304,9 +288,6 @@ css/css-text/parsing/word-spacing-valid.html
 css/css-transforms/inheritance.html
   perspective-origin isn't inherited
   transform-origin isn't inherited
-css/css-transforms/parsing/perspective-valid.html
-  takes perspective: calc(-10px)
-  takes perspective: calc(-10em)
 css/css-transforms/parsing/transform-origin-valid.html
   takes transform-origin: calc(2em + 3ex)
 css/css-transforms/parsing/webkit-perspective-valid.tentative.html
@@ -451,20 +432,6 @@ css/filter-effects/parsing/filter-parsing-invalid.html
   refuses filter: drop-shadow(1px 2px 3px 4px)
   refuses filter: drop-shadow(red 1px 2px 3px 4px)
 css/filter-effects/parsing/filter-parsing-valid.html
-  takes filter: brightness(calc(-10))
-  takes filter: brightness(calc(-10%))
-  takes filter: contrast(calc(-10))
-  takes filter: contrast(calc(-10%))
-  takes filter: grayscale(calc(-10))
-  takes filter: grayscale(calc(-10%))
-  takes filter: invert(calc(-10))
-  takes filter: invert(calc(-10%))
-  takes filter: opacity(calc(-10))
-  takes filter: opacity(calc(-10%))
-  takes filter: saturate(calc(-10))
-  takes filter: saturate(calc(-10%))
-  takes filter: sepia(calc(-10))
-  takes filter: sepia(calc(-10%))
   takes filter: url(picture.svg#f)
   takes filter: url("https://www.example.com/picture.svg#f")
   takes filter: blur(10px) url("picture.svg#f") contrast(20) brightness(30)

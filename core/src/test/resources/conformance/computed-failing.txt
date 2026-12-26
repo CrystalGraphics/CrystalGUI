@@ -119,7 +119,6 @@ css/css-color/parsing/color-computed-color-function.html
   computes color: color(srgb calc(0.5 + (sign(2cqw - 10px) * 0.1)) 0 0 / 0.52)
 css/css-color/parsing/color-computed-color-mix-function.html
   computes color: color-mix(in oklch, white, blue)
-  computes color: color-mix(in oklch, teal calc(-10%), olive 0%)
   computes color: color-mix(white 10%, blue)
   computes color: color-mix(in oklab, white 10%, blue)
 css/css-color/parsing/color-computed-hwb.html
@@ -298,7 +297,6 @@ css/css-display/parsing/display-computed.html
 css/css-display/reading-flow/reading-order-computed.html
   computes reading-order: calc(34.1)
 css/css-easing/timing-functions-syntax-computed.html
-  computes animation-timing-function: steps(calc(-10), start)
   computes animation-timing-function: steps(calc(5 / 2), start)
 css/css-env/indexed-env-fallback.tentative.html
   computes margin-left: calc(100px + env(safe-area-inset-top, 50px))
@@ -347,16 +345,11 @@ css/css-fonts/parsing/font-size-adjust-computed.html
   computes font-size-adjust: ch-width from-font
   computes font-size-adjust: ic-width from-font
   computes font-size-adjust: ic-height from-font
-  computes font-size-adjust: cap-height calc(-0.5)
 css/css-fonts/parsing/font-style-computed.html
   computes font-style: oblique calc(100deg)
   computes font-style: oblique calc(-100deg)
 css/css-fonts/parsing/font-weight-computed.html
-  computes font-weight: calc(0)
-  computes font-weight: calc(-100)
   computes font-weight: calc(600 + 700)
-css/css-fonts/parsing/font-width-computed.html
-  computes font-stretch: calc(-100%)
 css/css-fonts/parsing/palette-mix-computed.html
   computes font-palette: palette-mix(in xyz, light 10%, dark)
   computes font-palette: palette-mix(in srgb, dark 50%, light 50%)
@@ -411,7 +404,6 @@ css/css-grid/grid-lanes/tentative/parsing/grid-subgridded-to-grid-lanes/grid-lan
   computes grid-template-columns: subgrid [a] repeat(auto-fill, [b]) [c]
 css/css-grid/parsing/grid-area-computed.html
   computes grid-row-start: calc(1.1) -a-
-  computes grid-row-start: span calc(-1)
   computes grid-row-start: span calc(sibling-index() - 2)
   computes grid-column-start: span 1 i
   computes grid-column-end: \31st
@@ -734,9 +726,6 @@ css/css-text/parsing/white-space-shorthand.html
   computes white-space: nowrap collapse
 css/css-text/parsing/word-spacing-computed.html
   computes word-spacing: calc(10px - (5% + 10%)
-css/css-transforms/parsing/perspective-computed.html
-  computes perspective: calc(-10px)
-  computes perspective: calc(-10em)
 css/css-transforms/parsing/scale-parsing-computed.html
   computes scale: 2 calc(300% * sign(1em - 1px)
 css/css-transforms/parsing/transform-computed.html
@@ -847,21 +836,7 @@ css/fill-stroke/webkit-text-stroke-computed.html
   computes -webkit-text-stroke: 3px
   computes -webkit-text-stroke: 1px red
 css/filter-effects/parsing/filter-computed.html
-  computes filter: brightness(calc(-10))
-  computes filter: brightness(calc(-10%))
-  computes filter: contrast(calc(-10))
-  computes filter: contrast(calc(-10%))
   computes filter: drop-shadow(1px 2px)
-  computes filter: grayscale(calc(-10))
-  computes filter: grayscale(calc(-10%))
-  computes filter: invert(calc(-10))
-  computes filter: invert(calc(-10%))
-  computes filter: opacity(calc(-10))
-  computes filter: opacity(calc(-10%))
-  computes filter: saturate(calc(-10))
-  computes filter: saturate(calc(-10%))
-  computes filter: sepia(calc(-10))
-  computes filter: sepia(calc(-10%))
   computes filter: blur(10px) url("https://www.example.com/picture.svg#f") contrast(20) brightness(30)
 css/motion/parsing/offset-path-computed.html
   computes offset-path: path("m 10 170 h 90 v 30 m 0 0 s 1 2 3 4 z c 9 8 7 6 5 4")

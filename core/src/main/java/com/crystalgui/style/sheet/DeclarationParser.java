@@ -22,6 +22,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
@@ -145,7 +146,8 @@ public final class DeclarationParser {
                 }
             } else if (text != null) {
                 out.addAll(DeferredValue.expand(shorthand, text, important, place));
-            } else if (!shorthand.expand(out, value, important)) {
+            } else if (!shorthand.expand(out, value, important)
+                    && !expandClamped(shorthand, out, declared.value(), important)) {
                 CrystalGuiCore.LOGGER.warn("{} is '{}', which the shorthand does not take — skipping declaration",
                         place.of(name), value);
             }
@@ -165,7 +167,56 @@ public final class DeclarationParser {
                     property.getAuthoredThrough());
             return;
         }
+        if (text == null && !viewport && MATH.matcher(declared.value()).find()) value = clamped(property, declared.value(), value);
         out.add(viewport ? inViewport(property, null, value, important) : declaration(property, value, text, important, place));
+    }
+
+    /*
+     * CSS takes math that comes out of range and clamps it, so `calc(-10)` is 0 where a literal -10 is refused. The
+     * ranges are the parsers', so a value they refused is read again with what its math came to held at 0, then 1.
+     */
+    private static final int[] FLOORS = {0, 1};
+
+    private static final Pattern MATH = Pattern.compile("(?i)(?<![\\w-])(?:calc|min|max|clamp)\\(");
+
+    private static final Pattern LITERAL = Pattern.compile("(-?[\\d.]+(?:e[+-]?\\d+)?)([a-zA-Z%]*)");
+
+    private static String clamped(StyleProperty<?> property, String written, String folded) {
+        if (property.valueParser.parse(folded).compute() != null) return folded;
+        for (int floor : FLOORS) {
+            String held = atLeast(written, floor);
+            if (!held.equals(folded) && property.valueParser.parse(held).compute() != null) return held;
+        }
+        return folded;
+    }
+
+    private static boolean expandClamped(Shorthand shorthand, List<StyleRule.Declaration> out, String written,
+                                         boolean important) {
+        if (!MATH.matcher(written).find()) return false;
+        for (int floor : FLOORS) {
+            if (shorthand.expand(out, atLeast(written, floor), important)) return true;
+        }
+        return false;
+    }
+
+    /** {@code value} folded, a math function that came to less than {@code floor} written as {@code floor}. */
+    private static String atLeast(String value, int floor) {
+        StringBuilder out = new StringBuilder();
+        Matcher found = MATH.matcher(value);
+        int copied = 0;
+        while (copied < value.length() && found.find(copied)) {
+            int end = found.end();
+            for (int depth = 1; end < value.length() && depth > 0; end++) {
+                char c = value.charAt(end);
+                depth += c == '(' ? 1 : c == ')' ? -1 : 0;
+            }
+            String result = CssMath.fold(value.substring(found.start(), end));
+            Matcher literal = LITERAL.matcher(result);
+            if (literal.matches() && Float.parseFloat(literal.group(1)) < floor) result = floor + literal.group(2);
+            out.append(value, copied, found.start()).append(result);
+            copied = end;
+        }
+        return out.append(value.substring(copied)).toString();
     }
 
     private static final Pattern WIDE = Pattern.compile("(?i)initial|inherit|unset|revert|revert-layer|revert-rule");
