@@ -65,10 +65,10 @@ We give CrystalGUI and Chrome the same tests, and compare the answers. **We didn
 |---|---|---|---|
 | **Property names** | [Chromium's own list](tools/conformance/README.md#chromiums-own-list-of-css-properties) | **100%** (764 of 764) | every CSS property in Chromium's source that a stylesheet can use is accepted. [Here's every one of its 836 names](tools/conformance/README.md#what-happens-to-every-css-property) |
 | **Text** | [Unicode](tools/conformance/README.md#unicodes-tests-for-text) | **100%** (604,696 of 604,696) | letters run in the right direction, and lines, words and characters end where Unicode says they do |
-| **Reading CSS** | [the browser makers](tools/conformance/README.md#web-platform-tests-the-browsers-own-tests) | **75%** (22,044 of 29,342) | a value, a selector or a rule is accepted or refused, as in Chrome |
-| **Movement** | [the browser makers](tools/conformance/README.md#web-platform-tests-the-browsers-own-tests) | **89%** (48,195 of 53,980) | partway through an animation or a transition, the value is the same as Chrome's |
+| **Reading CSS** | [the browser makers](tools/conformance/README.md#web-platform-tests-the-browsers-own-tests) | **97%** (28,729 of 29,342) | a value, a selector or a rule is accepted or refused, as in Chrome |
+| **Movement** | [the browser makers](tools/conformance/README.md#web-platform-tests-the-browsers-own-tests) | **90%** (48,967 of 53,980) | partway through an animation or a transition, the value is the same as Chrome's |
 | **Flexbox** | [Taffy](tools/conformance/README.md#taffys-tests-for-layout) | **99%** (707 of 711) | every element is where Chrome puts it, to within a pixel |
-| **Grid** | [Taffy, and the browser makers](tools/conformance/README.md#taffys-tests-for-layout) | **94%** (678 of 715) | the same |
+| **Grid** | [Taffy, and the browser makers](tools/conformance/README.md#taffys-tests-for-layout) | **94%** (676 of 713) | the same |
 | **SVG pictures** | [the browser makers and the W3C](tools/conformance/README.md#web-platform-tests-the-browsers-own-tests) | **100%** (753 of 753) | our picture matches Chrome's, or comes close |
 | **SVG animations** | [the W3C, and the browser makers](tools/conformance/README.md#web-platform-tests-the-browsers-own-tests) | **100%** (74 of 74) | the same, partway through the animation |
 
@@ -88,6 +88,12 @@ part of that command yet.
 ---
 
 ## Practically full CSS parity with Chromium
+
+<!-- DRAFT PICTURE, prices dashboard: start -->
+
+<img src="docs/images/readme/dashboard.avif" width="880" alt="A prices app made with CrystalGUI: a table of coffee, wheat, copper and other goods with live prices, beside a photo and a chart of the one that's chosen. The chart bends into each new one, and then night comes down the whole page">
+
+<!-- DRAFT PICTURE, prices dashboard: end -->
 
 This isn't a small language that looks like CSS. It's the CSS you'd write for Chrome, read and drawn by an engine written in
 Java. **CrystalGUI accepts all 764 CSS properties in Chromium's source that a stylesheet can use,** and we
@@ -111,7 +117,7 @@ Java. **CrystalGUI accepts all 764 CSS properties in Chromium's source that a st
 **Save a stylesheet while you're developing, and the open window changes.** Themes work the same way, and one can restyle a
 single panel or everything at once.
 
-65 of those 764 do nothing here. Some are for things such as touch screens and printing, and some are for features we haven't
+64 of those 764 do nothing here. Some are for things such as touch screens and printing, and some are for features we haven't
 built yet. A few values are missing too. [One page lists them all](https://github.com/CrystalGraphics/CrystalGUI-Docs/blob/main/css/reference/web-compatibility.md). A few things also
 [start out differently](https://github.com/CrystalGraphics/CrystalGUI-Docs/blob/main/css/README.md#you-know-css-already) from the web, such as a flexbox, which is a column until you
 make it a row. [The CSS guides](https://github.com/CrystalGraphics/CrystalGUI-Docs/blob/main/css/README.md) teach the rest from the start.
@@ -178,7 +184,7 @@ built masonry, tables, columns, floats and anchored popups around it.
 Without animation, a UI jumps from one look to the next: a menu is closed, and then it's open. Here, the menu slides out, a
 card flips over, and one page turns into another, so people can see what changed and where it went. We check our
 animations against Chrome's with [the tests that browser makers share](https://github.com/web-platform-tests/wpt), at 53,980 moments partway
-through a change. **Today, 89% of them come out [exactly right](#how-close-is-it-to-chrome).**
+through a change. **Today, 90% of them come out [exactly right](#how-close-is-it-to-chrome).**
 
 **One engine runs all of it, and it's the web's own Web Animations API, in Java.** A transition, a keyframe animation, one that
 follows the scroll bar and one you make in Java are all the same `Animation` object. So you can pause, rewind, speed up or wait
@@ -204,6 +210,12 @@ And it goes further than a browser does:
 [The animation guides](https://github.com/CrystalGraphics/CrystalGUI-Docs/blob/main/css/animations/README.md) build all of this step by step, from a first hover to a full game scene.
 
 ## A full SVG engine, where every shape is alive
+
+<!-- DRAFT PICTURE, transit map: start -->
+
+<img src="docs/images/readme/transit-map.avif" width="880" alt="A map of a city's trains made with CrystalGUI, with white trains sliding along five coloured lines. Pointing at a line in the list brings it forward, and pressing a station zooms in to it and counts its next trains down to now">
+
+<!-- DRAFT PICTURE, transit map: end -->
 
 Most UI libraries can load an SVG as a picture. Here, every shape in it is a real element that you can style, animate and
 click. CrystalGUI takes nearly every SVG element that Chromium does, and we compare what it draws with Chrome, using the

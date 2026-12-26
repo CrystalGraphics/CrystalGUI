@@ -8,21 +8,20 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import org.junit.AfterClass;
-import org.junit.BeforeClass;
 import org.junit.Test;
 
 import com.crystalgraphics.serialization.format.CgJsonOps;
+import com.crystalgui.style.CssDefaults;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.ui.box.Measurable;
 import com.crystalgui.widget.display.UIImage;
 import com.crystalgui.ui.box.Box;
+import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import dev.vfyjxf.taffy.style.TaffyStyle;
 
 /**
  * Pages laid out as Chrome lays them out, to within a pixel. {@code tools/conformance/layout.py} wrote down the pages and
@@ -54,17 +53,6 @@ public class LayoutConformanceTest {
     private static final Set<String> FORMS = Set.of("button", "fieldset", "input", "textarea", "select", "legend");
     private static final Set<String> SCROLLBARS_LEFT_OUT = Set.of("grid", "flexbox");
 
-    /** Chrome's boxes are the web's layout, not today's. */
-    @BeforeClass
-    public static void layOutAsTheWebDoes() {
-        TaffyStyle.webLayoutByDefault = true;
-    }
-
-    @AfterClass
-    public static void layOutAsTodayDoes() {
-        TaffyStyle.webLayoutByDefault = false;
-    }
-
     private record Page(UIDocument document, UIElement body, List<JsonObject> nodes, List<UIElement> elements) {}
 
     private static JsonObject read(String file) throws IOException {
@@ -87,6 +75,7 @@ public class LayoutConformanceTest {
         // A page with floats was recorded as blocks
         if (page.has("flows") && page.get("flows").getAsBoolean()) css.append("#body { display: flow-root; }\n");
         UIDocument document = new UIDocument();
+        document.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         UIElement body = new UIElement();
         body.setId("body");
         List<JsonObject> nodes = new ArrayList<>();

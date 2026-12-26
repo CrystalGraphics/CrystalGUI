@@ -1,5 +1,6 @@
 package com.crystalgui.ui.dom;
 
+import com.crystalgui.style.CssDefaults;
 import java.util.Arrays;
 import com.crystalgui.ui.box.ScrollStates;
 import com.crystalgui.ui.box.ScrollTimelines;
@@ -1390,6 +1391,22 @@ public class UIElement extends UINode implements EventTarget, Styleable {
         if (!hasCountedChildren()) contentsChanged();
     }
 
+    @Override
+    public final CssDefaults cssDefaults() {
+        return get(Attribute.CSS_DEFAULTS);
+    }
+
+    @Override
+    @Nullable
+    public Styleable defaultsSource() {
+        return opener;
+    }
+
+    @Override
+    public final boolean isPart() {
+        return containingShadowRoot() != null;
+    }
+
     /** The composed parent: what an inherited value comes from, which crosses into a shadow tree. */
     @Override
     @Nullable
@@ -1785,14 +1802,14 @@ public class UIElement extends UINode implements EventTarget, Styleable {
         if (box != null) box.markLayoutDirty();
     }
 
-    /**
-     * A font-size change resolves this subtree's {@code em}s again: each was worked out from a size that may have
-     * moved. The rules they came from still match.
-     */
     /** {@code text-box-trim} changed on this element or above it: an element that draws text measures again. */
     protected void blockTrimChanged() {
     }
 
+    /**
+     * A font-size change resolves this subtree's {@code em}s again: each was worked out from a size that may have
+     * moved. The rules they came from still match.
+     */
     @Override
     public void computedChanged(StyleProperty<?> property, @Nullable Object oldValue, @Nullable Object newValue) {
         // NOT ON THE FIRST RESOLUTION: nothing below was resolved against a size that did not exist yet, and a
@@ -2547,7 +2564,10 @@ public class UIElement extends UINode implements EventTarget, Styleable {
 
     /** @see #opener() */
     public final UIElement setOpener(@Nullable UIElement opener) {
+        if (this.opener == opener) return this;
         this.opener = opener;
+        // It takes the opener's starting CSS values
+        invalidateStyleMatch();
         return this;
     }
 

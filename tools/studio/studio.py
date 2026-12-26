@@ -18,6 +18,7 @@ file of assets/ again. README.md says what a shot list can do.
 """
 import argparse
 import ctypes
+import gzip
 import hashlib
 import itertools
 import msvcrt
@@ -1184,11 +1185,17 @@ def take(names, only, keep_open=False):
     which is far quicker. A shot that turns out there to show something only the game draws, or fails on a page whose
     mods use such widgets, is then taken in Minecraft."""
     mark("take began")
+    # STUDIO_NUMBERS=<folder>: every element of each shot written there in place of its picture, and nothing saved
+    numbers = os.environ.get("STUDIO_NUMBERS")
+    raw = os.environ.get("STUDIO_RAW") or numbers
+    # Numbers are taken on the harness alone; STUDIO_GAME=minecraft also opens Minecraft, for the shots that need it
+    game_free = bool(numbers) and os.environ.get("STUDIO_GAME") != "minecraft"
     pages = [Page(name) for name in pages_named(names)]
     unknown = set(only) - {picture["name"] for page in pages for picture in page.pictures}
     if unknown:
         raise Trouble(f"no picture is called {', '.join(sorted(unknown))}")
-    together = len(pages) > 1
+    # A numbers run always renames as a shared game does, so a few pages' ids match the whole record's
+    together = len(pages) > 1 or bool(os.environ.get("STUDIO_NUMBERS"))
     wanted, asks, tries = {}, {}, {}
     for page in pages:
         troubles = page.problems()
@@ -1197,6 +1204,10 @@ def take(names, only, keep_open=False):
         wanted[page.name] = [(picture, page.shots(picture)) for picture in page.pictures
                              if "same_as" not in picture and (not only or picture["name"] in only)]
         every = [shot for _, mine in wanted[page.name] for shot in mine]
+        if numbers and os.environ.get("STUDIO_SHOTS"):
+            # A file of shot ids, one a line: only those
+            picked = set(Path(os.environ["STUDIO_SHOTS"]).read_text(encoding="utf-8").split())
+            every = [shot for shot in every if shot["id"] in picked]
         asks[page.name] = [shot for shot in every if says_game(page, shot)]
         tries[page.name] = [shot for shot in every if not says_game(page, shot)]
     early = {page.name: Early(page, wanted[page.name]) for page in pages}
@@ -1210,8 +1221,15 @@ def take(names, only, keep_open=False):
         ids = aliases(page) if together else {}
         out = [renamed(shot, ids) for shot in shots]
         # One that changes a stylesheet other apps read can't be on screen beside them
-        return [{**shot, "solo": True} if shot["id"] in named or shares_sheets([shot], aliases(page)) else shot
-                for shot in out]
+        out = [{**shot, "solo": True} if shot["id"] in named or shares_sheets([shot], aliases(page)) else shot
+               for shot in out]
+        if not numbers:
+            return out
+        # STUDIO_BREAK="<css>": added to each shot's stylesheets, for the comparison's self-test
+        broken = os.environ.get("STUDIO_BREAK", "")
+        return [{**shot, "numbers": True,
+                 **({"sheets": {id: f"{css}\n{broken}" for id, css in shot["sheets"].items()}} if broken and "sheets" in shot
+                    else {})} for shot in out]
 
     def play_games(backend, mine, jobs_of):
         """One backend's games, one after another; `jobs_of(page)` is that page's jobs, as (shots, in a world)."""
@@ -1237,7 +1255,7 @@ def take(names, only, keep_open=False):
                 probe = backend == "harness" and uses_game(page)
 
                 def done(shot, result, out, page=page, probe=probe):
-                    if not os.environ.get("STUDIO_RAW") and not (probe and (result.get("game") or not result["ok"])):
+                    if not raw and not (probe and (result.get("game") or not result["ok"])):
                         early[page.name].done(shot, result, out)
 
                 try:
@@ -1249,10 +1267,14 @@ def take(names, only, keep_open=False):
                 folders.setdefault(page.name, out)
                 for shot in shots:
                     result = said[shot["id"]]
-                    if probe and (result.get("game") or not result["ok"]):
+                    # With no Minecraft to try it in, a failure stays a failure
+                    if probe and (result.get("game") or not result["ok"] and not game_free):
                         moved[page.name].append(shot)
                     else:
                         results[page.name][shot["id"]] = {**result, "backend": backend}
+                # Numbers are kept page by page, so a run that's stopped only redoes what it hadn't reached
+                if numbers and results[page.name]:
+                    keep_raw(page, results[page.name], raw)
                 mark(f"the {backend} game finished {page.name}")
             if not final:
                 closed()
@@ -1276,7 +1298,8 @@ def take(names, only, keep_open=False):
             submit.release()
 
     with ThreadPoolExecutor(max_workers=1, thread_name_prefix="minecraft") as pool:
-        opening = pool.submit(open_early) if any(asks.values()) else None
+        # A numbers run opens Minecraft after the harness has closed, never beside it
+        opening = pool.submit(open_early) if any(asks.values()) and not numbers else None
         here = games_for(lambda page: tries[page.name], "harness")
         play_games("harness", here, lambda page: [(tries[page.name], False)] if tries[page.name] else [])
         if opening:
@@ -1293,7 +1316,11 @@ def take(names, only, keep_open=False):
         if count:
             print(f"{count} shots show something only Minecraft draws: taking them there")
     trouble = None
-    if any(asks.values()) or any(moved.values()):
+    if game_free:
+        left = [shot["id"] for page in pages for shot in asks[page.name] + moved[page.name]]
+        if left:
+            print(f"{len(left)} shots need Minecraft and were left out: {' '.join(left)}")
+    elif any(asks.values()) or any(moved.values()):
         try:
             play_games("minecraft", minecraft, in_game)
         except Trouble as lost:
@@ -1303,10 +1330,9 @@ def take(names, only, keep_open=False):
     failed = []
     for page in pages:
         mine, said = wanted[page.name], results[page.name]
-        if page.name not in folders or any(shot["id"] not in said for _, shots in mine for shot in shots):
-            continue
-        if os.environ.get("STUDIO_RAW"):
-            keep_raw(page, said)
+        if raw and not numbers and said:
+            keep_raw(page, said, raw)
+        if raw or page.name not in folders or any(shot["id"] not in said for _, shots in mine for shot in shots):
             continue
         scenery(folders[page.name], [shot for _, shots in mine for shot in shots], said)
         mark("scenery checked")
@@ -1321,17 +1347,22 @@ def take(names, only, keep_open=False):
         raise Trouble(f"{len(failed)} failed, so their pictures weren't changed:" + "".join(f"{chr(10)}  {each}" for each in failed))
 
 
-def keep_raw(page, results):
-    """STUDIO_RAW: only the shots as the games took them, by backend, for comparing runs; nothing is saved."""
+def keep_raw(page, results, folder_):
+    """STUDIO_RAW or STUDIO_NUMBERS: only the shots as the games took them, by backend, for comparing runs; nothing is
+    saved."""
     for backend in {result["backend"] for result in results.values()}:
-        kept = Path(os.environ["STUDIO_RAW"]) / backend / page.name.replace("/", "-")
+        kept = Path(folder_) / backend / page.name.replace("/", "-")
         shutil.rmtree(kept, ignore_errors=True)
         kept.mkdir(parents=True)
         mine = {shot: result for shot, result in results.items() if result["backend"] == backend}
         for shot, result in mine.items():
             folder = Path(result["dir"])
             for file in [*folder.glob(f"{shot}.*"), *folder.glob(f"{shot}-*"), *folder.glob(f"failed-{shot}.*")]:
-                shutil.copyfile(file, kept / file.name)
+                if file.suffix == ".numbers":
+                    with gzip.open(kept / (file.name + ".gz"), "wb", compresslevel=6) as out:
+                        out.write(file.read_bytes())
+                else:
+                    shutil.copyfile(file, kept / file.name)
         (kept / "result.json").write_text(json.dumps(mine), encoding="utf-8")
         print(f"kept {len(mine)} shots in {kept}: {sum(r['ok'] for r in mine.values())} ok")
 
@@ -1339,7 +1370,7 @@ def keep_raw(page, results):
 def spent(out):
     """Removes a job's raw frames once what is made of them is saved: each is the pixels uncompressed, so a folder of
     pages is gigabytes. Failed shots' screenshots and the finished pictures stay."""
-    for file in out.glob("*.rgb"):
+    for file in [*out.glob("*.rgb"), *out.glob("*.numbers")]:
         file.unlink(missing_ok=True)
 
 

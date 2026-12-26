@@ -102,6 +102,15 @@ public class PopupPlacementTest extends UiDocumentTestBase {
                 .findFirst().orElseThrow();
     }
 
+    /** Kept, it would close a menu in a document with no thread, at the next press on the desktop. */
+    @Test
+    public void closingAnApplicationTakesItsPopupsOffTheShell() {
+        openMenu();
+        application.close();
+        assertEquals(null, portal.document());
+        assertTrue(document.promotedNodes().stream().noneMatch(n -> n instanceof PopupPortal));
+    }
+
     /** Where the menu really is in the application's document, in its pixels: its box's centre. */
     private float[] menuCentrePixels() {
         Box box = menu.box();

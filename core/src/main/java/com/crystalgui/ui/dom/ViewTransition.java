@@ -1,5 +1,6 @@
 package com.crystalgui.ui.dom;
 
+import com.crystalgui.style.CssDefaults;
 import com.crystalgui.style.animation.Animation;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
@@ -69,6 +70,8 @@ public final class ViewTransition {
         final CgKeptLayer live;
         /** The element the transition covers. */
         final boolean root;
+        /** Whether the element took a browser's starting CSS values, as its pseudo-elements then do. */
+        final boolean web;
         /** {@link #live}'s version when last asked. @see #newPicturesShown */
         long liveVersion;
         @Nullable
@@ -90,6 +93,7 @@ public final class ViewTransition {
                 boolean root, boolean stylesRoot) {
             this.name = name;
             this.element = element;
+            this.web = element.getStyle().webDefaults();
             this.before = before;
             this.parent = parent;
             this.classes = element.computedStyle().get(StylePropertyRegistry.VIEW_TRANSITION_CLASS);
@@ -569,6 +573,7 @@ public final class ViewTransition {
         element.onAnimation.connect(event -> scope.onAnimation.emit(new AnimationEvent(event.name(), event.phase(),
                 "::view-transition-" + kind + "(" + capture.name + ")")));
         element.addClass("_vt-" + capture.name);
+        if (capture.web) element.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         for (String name : capture.classes) element.addClass("_vtc-" + name);
     }
 

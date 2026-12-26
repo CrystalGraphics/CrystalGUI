@@ -136,9 +136,9 @@ The other tests are for that. [This is what happens to each one](#what-happens-t
 
 | How many | What happens | Why |
 |---|---|---|
-| **699** | they do something here | |
+| **700** | they do something here | |
 | **38** | they're accepted, but have nothing to do here | 15 are about web pages and browsers, such as the size of a page inside another page. 5 are for touch screens and phones, 5 are for printing, and 3 are for a Mac's text smoothing, very bright screens and reading text aloud. The last 10 are hints, or choices that CrystalGUI makes by itself |
-| **27** | they're accepted, but do nothing yet | we haven't built what they need: text that runs from top to bottom, the small reading aids above Japanese and Chinese words, text that wraps around a shape, maths formulas, large first letters, and a few smaller things |
+| **26** | they're accepted, but do nothing yet | we haven't built what they need: text that runs from top to bottom, the small reading aids above Japanese and Chinese words, text that wraps around a shape, maths formulas, large first letters, and a few smaller things |
 | **72** | they aren't for styling an element | 36 are Chromium's own, so no stylesheet can use them. The other 36 belong inside a rule such as `@font-face` or `@page` |
 
 So a stylesheet can use 764 of them, and CrystalGUI accepts all 764.

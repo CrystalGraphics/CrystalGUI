@@ -155,13 +155,20 @@ public class MovementConformanceTest {
         for (String value : values) {
             // What is worked out per element cannot be asked of the parser alone
             if (value == null || CssWide.of(value) != null || ViewportValue.uses(value) || FONT_RELATIVE.matcher(value).find()) continue;
-            List<StyleRule.Declaration> declared = DeclarationParser.parseBlock(property + ": " + value);
-            if (declared.isEmpty()) return value;
-            for (StyleRule.Declaration each : declared) {
-                if (!value.contains("var(") && each.value().compute() == null) return value;
-            }
+            if (!READ.computeIfAbsent(property + ": " + value, MovementConformanceTest::reads)) return value;
         }
         return null;
+    }
+
+    /** Asked of the same declaration thousands of times. */
+    private static final Map<String, Boolean> READ = new HashMap<>();
+
+    private static boolean reads(String css) {
+        List<StyleRule.Declaration> declared = DeclarationParser.parseBlock(css);
+        for (StyleRule.Declaration each : declared) {
+            if (!css.contains("var(") && each.value().compute() == null) return false;
+        }
+        return !declared.isEmpty();
     }
 
     private String played(Recording.Page page, Change change, double at, String way, String read, String expect) {

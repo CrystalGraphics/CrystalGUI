@@ -148,7 +148,7 @@ final class InlineLayout {
         // And `-webkit-box` with a line clamp, which is how the web writes one
         boolean clampBox = style.isSet(LegacyBoxProperties.WEBKIT_BOX_ORIENT)
                 && style.get(StylePropertyRegistry.LINE_CLAMP).lines() > 0;
-        return style.isSet(LayoutProperties.DISPLAY)
+        return (style.isSet(LayoutProperties.DISPLAY) || style.webDefaults())
                 && (style.get(LayoutProperties.DISPLAY) == TaffyDisplay.BLOCK || clampBox)
                 && style.get(StylePropertyRegistry.INLINE_DISPLAY) != InlineDisplay.INLINE
                 && !(box.node instanceof InlineText);
@@ -194,7 +194,8 @@ final class InlineLayout {
         if (position == TaffyPosition.ABSOLUTE || box.fixedIn != null) return false;
         InlineDisplay level = style.get(StylePropertyRegistry.INLINE_DISPLAY);
         if (level == InlineDisplay.INLINE || level == InlineDisplay.INLINE_BLOCK) return true;
-        return box.node instanceof InlineText && !style.isSet(LayoutProperties.DISPLAY);
+        // On today's values a text nothing placed joins the line; on a browser's it is a block, as a <p> is
+        return box.node instanceof InlineText && !style.isSet(LayoutProperties.DISPLAY) && !style.webDefaults();
     }
 
     // Positioned against something else: it neither joins a line nor ends one
@@ -593,7 +594,7 @@ final class InlineLayout {
             float start = i == 0 ? before : 0f, end = i == spans.size() - 1 ? after : 0f;
             out.add(start == 0f && end == 0f ? span : new CgStyleSpan(span.start(), span.end(), span.weight(), span.italic(),
                     span.oblique(), span.decorations(), span.argbColor(), span.fontFeatures(), span.baselineShift(),
-                    span.decorationArgb(), span.family(), span.box(), start, end));
+                    span.decorationArgb(), span.family(), span.box(), start, end, span.palette()));
         }
     }
 

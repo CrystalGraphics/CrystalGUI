@@ -1,5 +1,6 @@
 package com.crystalgui.style.sheet;
 
+import com.crystalgui.style.AnchorExpression;
 import com.crystalgui.style.CssMath;
 import com.crystalgui.style.CssParsingUtil;
 import com.crystalgui.style.property.ViewportValue;
@@ -107,6 +108,13 @@ public final class DeclarationParser {
         if (brokenString(value)) {
             CrystalGuiCore.LOGGER.warn("{} has a string left open — skipping declaration",
                     place.of(name));
+            return;
+        }
+
+        // The value types that read the functions serve properties that take neither
+        if (name.equals("flex-basis") && AnchorExpression.mentions(value)
+                || name.startsWith("margin") && value.toLowerCase(Locale.ROOT).contains("anchor(")) {
+            CrystalGuiCore.LOGGER.warn("{} takes no anchor function: '{}' — skipping declaration", place.of(name), value);
             return;
         }
 

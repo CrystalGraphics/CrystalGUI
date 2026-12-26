@@ -4,12 +4,13 @@ import static org.junit.Assert.assertEquals;
 
 import org.junit.Test;
 
+import com.crystalgui.style.CssDefaults;
 import com.crystalgui.style.sheet.StyleSheet;
+import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
-import dev.vfyjxf.taffy.style.TaffyStyle;
 
-/** Flexbox sizes that hold in both of Taffy's layouts, and where {@link TaffyStyle#webLayout} tells them apart. */
+/** Flexbox sizes that hold in both of Taffy's layouts, and where {@link Attribute#CSS_DEFAULTS} tells them apart. */
 public class LayoutSwitchTest {
 
     private static void layOut(String css, UIElement root) {
@@ -41,18 +42,14 @@ public class LayoutSwitchTest {
 
     @Test
     public void onlyOutOfFlowChildrenLeaveTodaysContainerEmpty() {
-        assertEquals(0f, widthAroundAnAbsoluteChild(), 0.5f);
-        TaffyStyle.webLayoutByDefault = true;
-        try {
-            assertEquals(800f, widthAroundAnAbsoluteChild(), 0.5f);
-        } finally {
-            TaffyStyle.webLayoutByDefault = false;
-        }
+        assertEquals(0f, widthAroundAnAbsoluteChild(CssDefaults.TODAY), 0.5f);
+        assertEquals(800f, widthAroundAnAbsoluteChild(CssDefaults.WEB), 0.5f);
     }
 
-    private static float widthAroundAnAbsoluteChild() {
+    private static float widthAroundAnAbsoluteChild(CssDefaults defaults) {
         UIElement box = new UIElement(), child = new UIElement().addClass("a");
         box.append(child);
+        box.set(Attribute.CSS_DEFAULTS, defaults);
         layOut(".a { position: absolute; width: 10px; height: 10px; }", box);
         return box.box().width();
     }

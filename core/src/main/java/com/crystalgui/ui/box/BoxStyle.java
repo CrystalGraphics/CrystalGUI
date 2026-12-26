@@ -137,14 +137,16 @@ public final class BoxStyle {
         bridge.setFlexBasis(ZoomedLengths.of(c.get(LayoutProperties.FLEX_BASIS), z));
         bridge.setFlexGrow(c.get(LayoutProperties.FLEX_GROW));
 
+        bridge.setWebLayout(c.webDefaults());
+
         // Alignment
         bridge.setAlignItems(c.get(LayoutProperties.ALIGN_ITEMS));
         bridge.setAlignSelf(c.get(LayoutProperties.ALIGN_SELF));
         // `normal` stretches, as CSS does; a flexbox that says nothing starts its lines at the top (style/CLAUDE.md)
         AlignContent alignContent = c.get(LayoutProperties.ALIGN_CONTENT);
         bridge.setAlignContent(alignContent != AlignContent.AUTO ? alignContent
-                : bridge.style.display == TaffyDisplay.GRID || c.isSet(LayoutProperties.ALIGN_CONTENT) ? null
-                : AlignContent.FLEX_START);
+                : bridge.style.display == TaffyDisplay.GRID || c.webDefaults() || c.isSet(LayoutProperties.ALIGN_CONTENT)
+                ? null : AlignContent.FLEX_START);
         bridge.setJustifyItems(c.get(LayoutProperties.JUSTIFY_ITEMS));
         bridge.setJustifySelf(c.get(LayoutProperties.JUSTIFY_SELF));
         // `normal` is Taffy's unset: flex-start in a flex line, and a grid's auto columns stretch
