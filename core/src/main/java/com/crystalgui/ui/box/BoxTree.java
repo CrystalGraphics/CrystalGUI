@@ -1146,8 +1146,11 @@ public final class BoxTree {
         } else if (computed != box.appliedStyle || hosted != box.appliedHosted) {
             box.appliedHosted = hosted;
             BoxStyle.apply(box.bridge, computed, hosted, box.mirrorRoot);
-            // A picture is a replaced element, which CSS never stretches across its block
-            box.bridge.style.itemIsReplaced = box.bridge.style.webLayout && box.node instanceof UIImage;
+            // A picture is a replaced element, which the web's layout doesn't stretch. What holds it says which layout
+            // that is: the picture takes the web's set for its own rules in any app
+            Box host = box.host();
+            box.bridge.style.itemIsReplaced = box.node instanceof UIImage && host != null
+                    && host.node.computedStyle().webDefaults();
             if (box.zoom != computed.effectiveZoom()) {
                 box.zoom = computed.effectiveZoom();
                 transformsChanged(box);

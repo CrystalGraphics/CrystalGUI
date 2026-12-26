@@ -20863,7 +20863,6 @@ com/crystalgui/widget/collection/list/ListView
   method public getModel ()Lcom/crystalgui/core/property/ObservableList;
   method public getSelectedIndices ()Ljava/util/Set;
   method public getSelectionMode ()Lcom/crystalgui/core/collection/list/SelectionMode;
-  method public getSizeStrategy ()Lcom/crystalgui/core/collection/list/ItemSizeStrategy;
   method public indexOfRowElement (Lcom/crystalgui/ui/dom/UIElement;)I
   method public isDefaultContextMenuSuppressed ()Z
   method public isHorizontalScrolling ()Z
@@ -20895,6 +20894,7 @@ com/crystalgui/widget/collection/list/ListView
   method public tickFrame (FLcom/crystalgui/core/signal/Connection;)V
   method public toggle (I)Lcom/crystalgui/widget/collection/list/ListView;
   method public updateWindow ()V
+  method public,static getDEFAULT_ROW_HEIGHT ()F
   method public,static setDefaultContextMenuInstaller (Ljava/util/function/Consumer;)V
 com/crystalgui/widget/collection/list/RowEditing
   access public,final
