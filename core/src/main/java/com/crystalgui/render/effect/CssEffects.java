@@ -145,6 +145,12 @@ public final class CssEffects {
 
         /** Text's: its fills, strokes, {@code text-shadow} and the highlights' shadows. */
         public static Inputs text(GeneralGroup general, ComputedStyle computed, int color, List<HighlightStyle> highlights) {
+            return text(general, computed, color, highlights, null);
+        }
+
+        /** The same, the letters also drawing {@code behind}'s background, where an ancestor clips its own to them. */
+        public static Inputs text(GeneralGroup general, ComputedStyle computed, int color, List<HighlightStyle> highlights,
+                                  @Nullable ComputedStyle behind) {
             float fontSize = general.fontSize();
             int fill = computed.get(StylePropertyRegistry.FILL_COLOR).resolve(color);
             List<ShadowList> hs = new ArrayList<>(highlights.size());
@@ -153,19 +159,22 @@ public final class CssEffects {
                 hs.add(orNone(h.textShadow()));
                 hc.add(h.color(fill));
             }
-            return of(general, computed, fontSize, fill, color, orNone(general.textShadow()), hs, hc, false);
+            return of(general, computed, behind, fontSize, fill, color, orNone(general.textShadow()), hs, hc, false);
         }
 
         /** A picture's: its strokes and {@code picture-shadow}; its fill is the picture. */
         public static Inputs picture(GeneralGroup general, ComputedStyle computed, int color) {
-            return of(general, computed, general.fontSize(), color, color,
+            return of(general, computed, null, general.fontSize(), color, color,
                     orNone(computed.get(StylePropertyRegistry.PICTURE_SHADOW)), List.of(), List.of(), true);
         }
 
-        private static Inputs of(GeneralGroup general, ComputedStyle computed, float fontSize, int fill, int currentColor,
+        private static Inputs of(GeneralGroup general, ComputedStyle computed, @Nullable ComputedStyle behind,
+                                 float fontSize, int fill, int currentColor,
                                  ShadowList shadows, List<ShadowList> hs,
                                  List<Integer> hc, boolean picture) {
-            boolean clipped = !picture && computed.get(StylePropertyRegistry.BACKGROUND_CLIP).at(0) == BoxOrigin.TEXT;
+            // The element's own clipped background wins over one above it
+            ComputedStyle clip = !picture && computed.get(StylePropertyRegistry.BACKGROUND_CLIP).at(0) == BoxOrigin.TEXT
+                    ? computed : behind;
             return new Inputs(fontSize, fill, currentColor, general.strokeAlign(),
                     general.paintOrder(), shadows, hs, hc, computed.get(StylePropertyRegistry.FILL_IMAGE),
                     computed.get(StylePropertyRegistry.FILL_BREAK), computed.get(StylePropertyRegistry.FILL_OPACITY),
@@ -177,8 +186,8 @@ public final class CssEffects {
                     computed.get(StylePropertyRegistry.LIGHT_ANGLE), computed.get(StylePropertyRegistry.BEVEL),
                     computed.get(StylePropertyRegistry.LIGHT_ALTITUDE),
                     computed.get(StylePropertyRegistry.SATIN),
-                    clipped ? computed.get(StylePropertyRegistry.BACKGROUND_COLOR) : 0,
-                    clipped ? computed.get(StylePropertyRegistry.BACKGROUND_IMAGE) : CgUiImage.NONE);
+                    clip != null ? clip.get(StylePropertyRegistry.BACKGROUND_COLOR) : 0,
+                    clip != null ? clip.get(StylePropertyRegistry.BACKGROUND_IMAGE) : CgUiImage.NONE);
         }
     }
 
