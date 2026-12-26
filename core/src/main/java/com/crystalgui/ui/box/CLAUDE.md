@@ -51,7 +51,9 @@ that box. Its `x()` is relative to `fixedIn`. Anything walking up to ask where a
 clips still cuts it.
 
 An absolute box whose host is `position: static` is held the same way, by the nearest ancestor that is positioned or
-contains fixed boxes, and then scrolls with its holder (`screenFixed` is false). With every inset `auto` it isn't moved.
+contains fixed boxes, and then scrolls with its holder (`screenFixed` is false). **Its static position is its own
+parent's layout's**: a stand-in (`Box.stand`), an absolute leaf of the box's size, is left in the parent's taffy node,
+and the box takes its place on each axis with both insets `auto`.
 `static` is the web's starting value (`CssDefaults`); today's elements are `relative`.
 
 ### Passes beside the one layout

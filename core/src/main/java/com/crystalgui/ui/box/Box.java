@@ -155,6 +155,12 @@ public final class Box {
     Box fixedIn;
     /** It is held as {@code position: fixed}, so its holder's own scroll doesn't move it either. */
     boolean screenFixed;
+    /** A held box's stand-in in its own parent's layout, what it was last sized from, and where the layout put it. */
+    @Nullable
+    NodeId stand;
+    @Nullable
+    ComputedStyle standFor;
+    float standWidth, standHeight, standX, standY;
     /** The fixed boxes laid out against this one, or null. */
     @Nullable
     List<Box> holdsFixed;
@@ -185,9 +191,17 @@ public final class Box {
         return display == TaffyDisplay.FLEX || display == TaffyDisplay.GRID;
     }
 
-    /** The box this one is placed against: what a position is worked out from, and what scrolls it. */
+    /**
+     * The box this one's {@link #x()} and {@link #y()} are measured from, and whose scroll moves it: its
+     * {@link #host()}, except for a {@code fixed} box and an absolute box held past a {@code static} parent.
+     *
+     * <pre>{@code
+     * // Where a box is in the page's layout, transforms aside
+     * for (Box at = box; at != null && at != page; at = at.placedIn()) x += at.x();
+     * }</pre>
+     */
     @Nullable
-    Box placedIn() {
+    public Box placedIn() {
         return fixedIn != null ? fixedIn : host();
     }
     FloatRect border = new FloatRect(0f, 0f, 0f, 0f);

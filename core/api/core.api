@@ -18702,6 +18702,7 @@ com/crystalgui/ui/box/Box
   method public opacity ()F
   method public padding ()Ldev/vfyjxf/taffy/geometry/FloatRect;
   method public pick (FFLjava/util/function/Predicate;)Lcom/crystalgui/ui/box/Box;
+  method public placedIn ()Lcom/crystalgui/ui/box/Box;
   method public reclassify ()V
   method public requestRepaint ()V
   method public restToWorld ()Lorg/joml/Matrix4f;

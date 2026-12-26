@@ -276,4 +276,26 @@ public class CssDefaultsTest {
         document.update(400f, 400f);
         assertEquals(30f, Box.originIn(first.box(), page.box()).y, 0.01f);
     }
+
+    @Test
+    public void anEscapedBoxTakesItsStaticPositionFromItsParentsLayout() {
+        UIElement page = add(document, "page");
+        page.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
+        UIElement row = add(page, "row");
+        UIElement pinned = add(row, "pinned");
+        UIElement block = add(page, "block");
+        add(block, "above");
+        UIElement after = add(block, "after");
+        styled(".page { position: relative; height: 300px; } .row { display: flex; justify-content: space-around; width: 200px; height: 40px; }"
+                + ".pinned { position: absolute; top: 100px; width: 50px; height: 10px; }"
+                + ".above { height: 25px; } .after { position: absolute; width: 5px; height: 5px; }");
+        document.update(400f, 400f);
+        assertEquals(75f, Box.originIn(pinned.box(), page.box()).x, 0.01f);
+        assertEquals(100f, Box.originIn(pinned.box(), page.box()).y, 0.01f);
+        assertEquals(65f, Box.originIn(after.box(), page.box()).y, 0.01f);
+
+        document.styles().addStylesheet(StyleSheet.parse(".row { justify-content: flex-end; }"));
+        document.update(400f, 400f);
+        assertEquals(150f, Box.originIn(pinned.box(), page.box()).x, 0.01f);
+    }
 }
