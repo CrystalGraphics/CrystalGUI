@@ -1204,7 +1204,8 @@ public class StylePropertyRegistry {
                     raw -> StyleValue.of(raw, ScrollbarGutter.parse(raw))).setWriter(ScrollbarGutter::toString);
     /** Whether {@code position} said {@code sticky} or {@code fixed}. @see com.crystalgui.style.property.visual.scroll.PositionShorthand */
     public static final StyleProperty<PositionScheme> POSITION_SCHEME =
-            create("position-scheme", PositionScheme.class, PositionScheme.NONE);
+            create("position-scheme", PositionScheme.class, PositionScheme.NONE)
+                    .webInitial(PositionScheme.STATIC);
     public static final StyleProperty<OverflowAnchor> OVERFLOW_ANCHOR =
             create("overflow-anchor", OverflowAnchor.class, OverflowAnchor.AUTO);
     /** CSS {@code scroll-padding}: how far inside its edges a scroll container snaps and reveals to. */

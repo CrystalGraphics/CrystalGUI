@@ -15,20 +15,22 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * CSS {@code ex} and {@code ch}: the x-height and the width of a {@code 0} in an element's own font, as multiples of
- * its font size. A value in either is rewritten in {@code em} for the element that has it, then resolved as any
- * {@code em} is.
+ * CSS {@code ex}, {@code ch} and {@code lh}: the x-height and the width of a {@code 0} in an element's own font, as
+ * multiples of its font size, and the height of its line. A value in one is rewritten in {@code em} for the element
+ * that has it, then resolved as any {@code em} is.
  *
  * <pre>{@code
  * long units = FontUnits.of(element);
- * FontUnits.inEm("calc(10ch + 1ex)", units);   // calc(6em + 0.53em), in a font whose 0 is 0.6em wide
+ * FontUnits.inEm("calc(10ch + 1ex)", units, 0f); // calc(6em + 0.53em), in a font whose 0 is 0.6em wide
+ * FontUnits.inEm("2lh", 0L, 1.5f);               // 3.0em, where the line is 1.5 of the font size
  * }</pre>
  *
- * <p>Both are half an {@code em}, CSS's fallback, where no font can be read, as on a server.</p>
+ * <p>{@code ex} and {@code ch} are half an {@code em}, CSS's fallback, where no font can be read, as on a server. A
+ * {@code normal} line is 1.2 of the font size.</p>
  */
 final class FontUnits {
 
-    private static final Pattern WRITTEN = Pattern.compile("(?<![\\w.])([+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+))(ex|ch)\\b",
+    private static final Pattern WRITTEN = Pattern.compile("(?<![\\w.])([+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+))(ex|ch|lh)\\b",
             Pattern.CASE_INSENSITIVE);
     private static final long FALLBACK = pack(0.5f, 0.5f);
     /** The size the font is measured at: large, so hinting does not show in the ratio. */
@@ -41,8 +43,22 @@ final class FontUnits {
     private FontUnits() {
     }
 
-    static boolean written(String raw) {
-        return WRITTEN.matcher(raw).find();
+    /** Whether {@code raw} has a unit of the font's own measures: {@code ex} or {@code ch}. */
+    static boolean ofGlyphs(String raw) {
+        return has(raw, false);
+    }
+
+    /** Whether {@code raw} has an {@code lh}. */
+    static boolean ofLines(String raw) {
+        return has(raw, true);
+    }
+
+    private static boolean has(String raw, boolean lines) {
+        Matcher found = WRITTEN.matcher(raw);
+        while (found.find()) {
+            if (found.group(2).equalsIgnoreCase("lh") == lines) return true;
+        }
+        return false;
     }
 
     /** Both ratios of {@code element}'s font, as one number, never 0. */
@@ -77,12 +93,14 @@ final class FontUnits {
         }
     }
 
-    static String inEm(String raw, long units) {
+    /** {@code raw} with each unit in {@code em}: {@code units} from {@link #of}, and {@code line} an {@code lh} of them. */
+    static String inEm(String raw, long units, float line) {
         float ex = Float.intBitsToFloat((int) (units >>> 32)), ch = Float.intBitsToFloat((int) units);
         Matcher found = WRITTEN.matcher(raw);
         StringBuilder out = new StringBuilder();
         while (found.find()) {
-            float ratio = found.group(2).equalsIgnoreCase("ex") ? ex : ch;
+            String unit = found.group(2);
+            float ratio = unit.equalsIgnoreCase("ex") ? ex : unit.equalsIgnoreCase("ch") ? ch : line;
             found.appendReplacement(out, Float.parseFloat(found.group(1)) * ratio + "em");
         }
         found.appendTail(out);

@@ -1,5 +1,6 @@
 package com.crystalgui.ui.box;
 
+import dev.vfyjxf.taffy.style.TaffyDisplay;
 import com.crystalgraphics.svg.render.SvgPaths;
 import com.crystalgraphics.api.vector.CgVectorPath;
 import com.crystalgui.style.property.visual.AcceptedProperties;
@@ -146,11 +147,20 @@ public final class Box {
     boolean sticky;
     float stickyX, stickyY;
     /**
-     * {@code position: fixed}: the box this one is laid out and placed against, an ancestor of its host. It is hosted,
-     * painted and stacked where it sits all the same. Null for every other box.
+     * The box this one is laid out and placed against where that isn't its host: a {@code position: fixed} box's, or an
+     * absolute box's whose host is {@code static}. An ancestor of its host. It is hosted, painted and stacked where it
+     * sits all the same. Null for every other box.
      */
     @Nullable
     Box fixedIn;
+    /** It is held as {@code position: fixed}, so its holder's own scroll doesn't move it either. */
+    boolean screenFixed;
+    /** A held box's stand-in in its own parent's layout, what it was last sized from, and where the layout put it. */
+    @Nullable
+    NodeId stand;
+    @Nullable
+    ComputedStyle standFor;
+    float standWidth, standHeight, standX, standY;
     /** The fixed boxes laid out against this one, or null. */
     @Nullable
     List<Box> holdsFixed;
@@ -158,6 +168,8 @@ public final class Box {
     boolean letsFixedOut;
     /** What {@link #containsFixed} said at the last sync, to notice a change of style. */
     boolean containedFixed;
+    /** {@link #isStatic()} as the last sync saw it: a box that stops or starts being static moves what it holds. */
+    boolean wasStatic;
 
     /** Whether a {@code position: fixed} box inside is placed against this one rather than the screen. */
     boolean containsFixed() {
@@ -165,12 +177,31 @@ public final class Box {
         return !transform().isIdentity() || style.get(StylePropertyRegistry.PERSPECTIVE) > 0f
                 || !style.get(StylePropertyRegistry.FILTER).isNone()
                 || style.get(StylePropertyRegistry.BACKDROP_FILTER) != CgBackdropFilter.NONE
-                || preserves3d() || willChange(style, WillChange.TRANSFORM) || willChange(style, WillChange.FILTER);
+                || preserves3d() || willChange(style, WillChange.TRANSFORM) || willChange(style, WillChange.FILTER)
+                || style.webDefaults() && WebCompat.containsLayoutOrPaint(style.get(WebCompat.CONTAIN));
     }
 
-    /** The box this one is placed against: what a position is worked out from, and what scrolls it. */
+    /** Whether it is {@code position: static}. What is put somewhere by the engine is not. */
+    boolean isStatic() {
+        return hostOverride == null && naturalHost != null && BoxStyle.isStatic(node.computedStyle());
+    }
+
+    private boolean isFlexOrGridItem() {
+        TaffyDisplay display = naturalHost.bridge.style.display;
+        return display == TaffyDisplay.FLEX || display == TaffyDisplay.GRID;
+    }
+
+    /**
+     * The box this one's {@link #x()} and {@link #y()} are measured from, and whose scroll moves it: its
+     * {@link #host()}, except for a {@code fixed} box and an absolute box held past a {@code static} parent.
+     *
+     * <pre>{@code
+     * // Where a box is in the page's layout, transforms aside
+     * for (Box at = box; at != null && at != page; at = at.placedIn()) x += at.x();
+     * }</pre>
+     */
     @Nullable
-    Box placedIn() {
+    public Box placedIn() {
         return fixedIn != null ? fixedIn : host();
     }
     FloatRect border = new FloatRect(0f, 0f, 0f, 0f);
@@ -461,7 +492,8 @@ public final class Box {
     public void reclassify() {
         ComputedStyle style = node.computedStyle();
         ZIndex z = zIndex();
-        boolean context = host() == null || hostOverride != null || mirrorRoot || stacksByInsertion || fixedIn != null
+        boolean context = host() == null || hostOverride != null || mirrorRoot || stacksByInsertion
+                || fixedIn != null && style.get(StylePropertyRegistry.POSITION_SCHEME) == PositionScheme.FIXED
                 || !z.auto()
                 || opacity() < 1f
                 || !transform().isIdentity()
@@ -484,7 +516,9 @@ public final class Box {
             stickyX = stickyY = 0f;
         }
         // A sticky box is positioned, so what scrolls under it paints under it
-        boolean absolute = stuck || style.get(LayoutProperties.POSITION) == TaffyPosition.ABSOLUTE;
+        boolean absolute = stuck || style.get(LayoutProperties.POSITION) == TaffyPosition.ABSOLUTE
+                // A browser paints a relative box over the static ones; today's elements keep tree order
+                || style.webDefaults() && hostOverride == null && !BoxStyle.isStatic(style);
         if (context == stackingContext && absolute == positioned && z.equals(classifiedZ)) return;
         stackingContext = context;
         positioned = absolute;
@@ -1196,7 +1230,9 @@ public final class Box {
 
     public ZIndex zIndex() {
         if (zIndexOverride != null) return zIndexOverride;
-        return node.computedStyle().get(StylePropertyRegistry.Z_INDEX);
+        ZIndex asked = node.computedStyle().get(StylePropertyRegistry.Z_INDEX);
+        if (!asked.auto() && isStatic() && !isFlexOrGridItem()) return ZIndex.AUTO;
+        return asked;
     }
 
     /** A compositor's z, above the cascade's; {@code null} withdraws it. A number makes this a stacking context. */

@@ -1,5 +1,12 @@
 package com.crystalgui.ui.box;
 
+import dev.vfyjxf.taffy.geometry.FloatPoint;
+import dev.vfyjxf.taffy.style.TaffyStyle;
+import dev.vfyjxf.taffy.style.BoxSizing;
+import dev.vfyjxf.taffy.style.LengthPercentageAuto;
+import dev.vfyjxf.taffy.style.LengthPercentage;
+import dev.vfyjxf.taffy.geometry.TaffyRect;
+import dev.vfyjxf.taffy.style.TaffyPosition;
 import com.crystalgui.style.property.visual.scroll.PositionScheme;
 import com.crystalgui.style.property.visual.DrawableAlign;
 import org.joml.Matrix3f;
@@ -38,6 +45,7 @@ import dev.vfyjxf.taffy.style.TaffyDisplay;
 import dev.vfyjxf.taffy.tree.Layout;
 import dev.vfyjxf.taffy.tree.NodeId;
 import dev.vfyjxf.taffy.tree.TaffyTree;
+import java.util.Arrays;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.IdentityHashMap;
@@ -323,10 +331,10 @@ public final class BoxTree {
             // Columns and tables learn their sizes from a layout and write them back: bounded, as each pass settles
             // one thing
             for (int pass = 0; !(columns.isEmpty() && tables.isEmpty() && lanes.isEmpty() && shrinking.isEmpty()
-                    && calcSizes.isEmpty() && inline.isEmpty() && anchors.measuresNothing()) && pass < 3
+                    && calcSizes.isEmpty() && inline.isEmpty() && anchors.measuresNothing() && fixed.isEmpty()) && pass < 3
                     && (columns.apply(taffy) | tables.apply(taffy) | anchors.apply(taffy)
                     | lanes.apply(taffy) | shrinking.apply(taffy) | calcSizes.apply(taffy)
-                    | inline.apply(taffy, this::read)); pass++) {
+                    | inline.apply(taffy, this::read) | fitStands()); pass++) {
                 taffy.computeLayout(root.taffyId,
                         TaffySize.of(AvailableSpace.definite(width), AvailableSpace.definite(height)));
                 layoutPasses++;
@@ -592,7 +600,7 @@ public final class BoxTree {
         placeFixed(inOrder);
         // The layout engine's child lists follow the hosting, rewritten only where they differ. What leaves a list
         // goes first, or taking it out of its old one would take it out of its new one
-        for (Box box : inOrder) inCssOrder(box.hosted);
+        for (Box box : inOrder) inCssOrder(box);
         for (Box box : inOrder) setTaffyChildren(box);
         // WHAT STACKS WHERE follows the hosting: a box hosted elsewhere is a stacking context, and every list may
         // have gained or lost a box.
@@ -703,14 +711,21 @@ public final class BoxTree {
         }
         box.hosted.clear();
         box.hosted.addAll(wanted);
-        inCssOrder(box.hosted);
+        inCssOrder(box);
         setTaffyChildren(box);
     }
 
-    /** Sorts siblings by {@code order}, which layout, painting and hit testing all follow. Stable, and free at 0. */
-    private static void inCssOrder(List<Box> hosted) {
+    /**
+     * Sorts siblings by {@code order}, which layout, painting and hit testing all follow. Stable, and free at 0. On the
+     * web's set only a flex or grid container has an order, as in a browser.
+     */
+    private static void inCssOrder(Box box) {
+        List<Box> hosted = box.hosted;
         for (int i = 0; i < hosted.size(); i++) {
             if (orderOf(hosted.get(i)) != 0) {
+                ComputedStyle style = box.node.computedStyle();
+                TaffyDisplay display = style.get(LayoutProperties.DISPLAY);
+                if (style.webDefaults() && display != TaffyDisplay.FLEX && display != TaffyDisplay.GRID) return;
                 hosted.sort((a, b) -> Integer.compare(orderOf(a), orderOf(b)));
                 return;
             }
@@ -735,6 +750,7 @@ public final class BoxTree {
             if (box.holdsFixed != null) under.addAll(box.holdsFixed);
         }
         NodeId[] wanted = inline.children(taffy, box, under);
+        if (moved) wanted = withStands(box, wanted);
         if (!sameChildren(box.taffyId, wanted)) taffy.setChildren(box.taffyId, wanted);
     }
 
@@ -743,26 +759,138 @@ public final class BoxTree {
         fixed.clear();
         for (Box box : inOrder) {
             box.fixedIn = null;
+            box.screenFixed = false;
             box.holdsFixed = null;
             box.letsFixedOut = false;
             box.containedFixed = box.containsFixed();
         }
         for (Box box : inOrder) {
             // A copy or a promoted box is placed where it is put
-            if (!wantsFixed(box)) continue;
+            if (!wantsOut(box)) continue;
+            boolean screen = isFixed(box);
             Box in = box.naturalHost;
-            while (in != root && !in.containedFixed) in = in.host();
+            while (in != root && !in.containedFixed && (screen || in.isStatic())) in = in.host();
             box.fixedIn = in;
+            box.screenFixed = screen;
             if (in.holdsFixed == null) in.holdsFixed = new ArrayList<>(1);
             in.holdsFixed.add(box);
             for (Box between = box.naturalHost; between != in; between = between.host()) between.letsFixedOut = true;
             fixed.add(box);
         }
+        for (Box box : inOrder) standIn(box);
     }
 
-    private boolean wantsFixed(Box box) {
-        return box != root && box.naturalHost != null && box.hostOverride == null && boxes.get(box.node) == box
-                && box.node.computedStyle().get(StylePropertyRegistry.POSITION_SCHEME) == PositionScheme.FIXED;
+    /** Whether {@code box} is laid out under something other than what hosts it. */
+    private boolean wantsOut(Box box) {
+        if (box == root || box.naturalHost == null || box.hostOverride != null || boxes.get(box.node) != box) return false;
+        if (isFixed(box)) return true;
+        // An absolute box in a static one
+        return box.node.computedStyle().get(LayoutProperties.POSITION) == TaffyPosition.ABSOLUTE
+                && box.naturalHost.isStatic() && !box.naturalHost.containsFixed();
+    }
+
+    private static boolean isFixed(Box box) {
+        return box.node.computedStyle().get(StylePropertyRegistry.POSITION_SCHEME) == PositionScheme.FIXED;
+    }
+
+    /**
+     * Gives each held box its stand-in, or takes it away: an absolute leaf of the box's size left in its own parent,
+     * where the layout engine works out the static position. Today's {@code fixed} boxes have none.
+     */
+    private void standIn(Box box) {
+        boolean wanted = box.fixedIn != null && box.fixedIn != box.naturalHost
+                && (!box.screenFixed || box.node.computedStyle().webDefaults());
+        if (wanted == (box.stand != null)) return;
+        if (wanted) {
+            box.stand = taffy.newLeaf(standStyle(box));
+            box.standFor = null;
+        } else {
+            if (taffy.containsNode(box.stand)) taffy.remove(box.stand);
+            box.stand = null;
+        }
+    }
+
+    private static TaffyStyle standStyle(Box box) {
+        TaffyStyle style = box.bridge.style.copy();
+        style.position = TaffyPosition.ABSOLUTE;
+        style.inset = TaffyRect.all(LengthPercentageAuto.AUTO);
+        style.size = TaffySize.of(TaffyDimension.length(box.width), TaffyDimension.length(box.height));
+        style.minSize = TaffySize.of(TaffyDimension.AUTO, TaffyDimension.AUTO);
+        style.maxSize = TaffySize.of(TaffyDimension.AUTO, TaffyDimension.AUTO);
+        style.boxSizing = BoxSizing.BORDER_BOX;
+        style.padding = TaffyRect.all(LengthPercentage.ZERO);
+        style.border = TaffyRect.all(LengthPercentage.ZERO);
+        style.aspectRatio = Float.NaN;
+        return style;
+    }
+
+    /** Sizes each stand-in as the last layout sized its box: true when another layout is needed. */
+    private boolean fitStands() {
+        boolean changed = false;
+        for (int i = 0; i < fixed.size(); i++) {
+            Box box = fixed.get(i);
+            if (box.stand == null || box.standFor == box.appliedStyle && box.standWidth == box.width
+                    && box.standHeight == box.height) {
+                continue;
+            }
+            box.standFor = box.appliedStyle;
+            box.standWidth = box.width;
+            box.standHeight = box.height;
+            taffy.setStyle(box.stand, standStyle(box));
+            changed = true;
+        }
+        return changed;
+    }
+
+    /** Takes each stand-in's place from the layout: its box moves when it does, though its own layout didn't. */
+    private void readStands() {
+        for (int i = 0; i < fixed.size(); i++) {
+            Box box = fixed.get(i);
+            if (box.stand == null) continue;
+            FloatPoint at = taffy.getLayout(box.stand).location();
+            if (at.x == box.standX && at.y == box.standY) continue;
+            box.standX = at.x;
+            box.standY = at.y;
+            transformsChanged(box);
+        }
+    }
+
+    /** {@code wanted}, with each held child's stand-in where the child would have been. */
+    private static NodeId[] withStands(Box box, NodeId[] wanted) {
+        List<NodeId> out = null;
+        for (int i = 0; i < box.hosted.size(); i++) {
+            Box child = box.hosted.get(i);
+            if (child.stand == null || child.fixedIn == box) continue;
+            if (out == null) out = new ArrayList<>(Arrays.asList(wanted));
+            int before = -1;
+            for (int j = i + 1; before < 0 && j < box.hosted.size(); j++) before = out.indexOf(box.hosted.get(j).taffyId);
+            out.add(before < 0 ? out.size() : before, child.stand);
+        }
+        return out == null ? wanted : out.toArray(new NodeId[0]);
+    }
+
+    /**
+     * Puts a held box where it would have been in its own parent, on each axis with both insets auto.
+     */
+    private static void placeStaticAxes(Box box) {
+        ComputedStyle style = box.node.computedStyle();
+        boolean across = style.get(LayoutProperties.LEFT).isAuto() && style.get(LayoutProperties.RIGHT).isAuto();
+        boolean down = style.get(LayoutProperties.TOP).isAuto() && style.get(LayoutProperties.BOTTOM).isAuto();
+        if (!across && !down) return;
+        Box host = box.naturalHost;
+        float x = box.standX - host.node.scrollLeft() * host.zoom;
+        float y = box.standY - host.node.scrollTop() * host.zoom;
+        for (Box up = host; up != box.fixedIn; up = up.host()) {
+            x += up.x - up.host().node.scrollLeft() * up.host().zoom;
+            y += up.y - up.host().node.scrollTop() * up.host().zoom;
+        }
+        // Its holder's scroll is applied as the box is composed, where it moves it
+        if (!box.screenFixed) {
+            x += box.fixedIn.node.scrollLeft() * box.fixedIn.zoom;
+            y += box.fixedIn.node.scrollTop() * box.fixedIn.zoom;
+        }
+        if (across) box.x = x;
+        if (down) box.y = y;
     }
 
     private static void collectHosted(Box box, List<Box> into) {
@@ -844,6 +972,7 @@ public final class BoxTree {
             if (box.node.box() == box) box.node.setBox(null);
         }
         if (taffy.containsNode(box.taffyId)) taffy.remove(box.taffyId);
+        if (box.stand != null && taffy.containsNode(box.stand)) taffy.remove(box.stand);
         anchors.removed(box);
         scrolling.removed(box);
         columns.removed(box);
@@ -1015,10 +1144,12 @@ public final class BoxTree {
             box.pinnedWidth = Float.NaN;
             box.pinnedHeight = Float.NaN;
             box.appliedStyle = computed;
-            if (wantsFixed(box) != (box.fixedIn != null)
-                    || !fixed.isEmpty() && box.containsFixed() != box.containedFixed) {
+            if (wantsOut(box) != (box.fixedIn != null)
+                    || !fixed.isEmpty() && box.containsFixed() != box.containedFixed
+                    || box.isStatic() != box.wasStatic) {
                 fixedStale = true;
             }
+            box.wasStatic = box.isStatic();
             anchors.styled(box, computed);
             scrolling.styled(box, computed);
             columns.styled(box, computed);
@@ -1076,6 +1207,7 @@ public final class BoxTree {
     private void readAll() {
         for (int i = 0; i < fixed.size(); i++) read(fixed.get(i));
         read(root);
+        readStands();
     }
 
     private void read(Box box) {
@@ -1142,11 +1274,13 @@ public final class BoxTree {
             hostScrollLeft = 0f;
             hostScrollTop = 0f;
         }
-        // A fixed box is placed in what it is fixed to, which no scroll between them moves
+        // A box held elsewhere is placed in its holder, which no scroll between them moves. A fixed one's holder's own
+        // scroll doesn't either
         if (box.fixedIn != null) {
             hostWorld = box.fixedIn.localToWorld;
-            hostScrollLeft = 0f;
-            hostScrollTop = 0f;
+            hostScrollLeft = box.screenFixed ? 0f : box.fixedIn.node.scrollLeft() * box.fixedIn.zoom;
+            hostScrollTop = box.screenFixed ? 0f : box.fixedIn.node.scrollTop() * box.fixedIn.zoom;
+            if (box.stand != null) placeStaticAxes(box);
         }
         // Layout and scroll are device pixels; a box's local space is its own CSS pixels. Its place is written in its
         // host's local units, then scaled by its zoom over its host's: world space stays device pixels
