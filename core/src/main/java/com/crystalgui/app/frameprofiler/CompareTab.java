@@ -37,11 +37,11 @@ public class CompareTab extends UIElement {
 
     public static final Name NAME = Name.of("comparetab");
 
-    public static final String BAR_CLASS = "__compare-bar__";
-    public static final String SIDE_CLASS = "__compare-side__";
-    public static final String SUMMARY_CLASS = "__compare-summary__";
-    public static final String WORSE_CLASS = "__worse__";
-    public static final String BETTER_CLASS = "__better__";
+    public static final String BAR_CLASS = "compare-bar";
+    public static final String SIDE_CLASS = "compare-side";
+    public static final String SUMMARY_CLASS = "compare-summary";
+    public static final String WORSE_STATE = "worse";
+    public static final String BETTER_STATE = "better";
 
     private final ProfilerModel model;
     private final ObservableList<ProfilerModel.CompareRow> rows = new ObservableList<>();
@@ -186,20 +186,12 @@ public class CompareTab extends UIElement {
         @Override
         public void bind(ProfilerModel.CompareRow item, int rowIndex, UIElement template) {
             ((UIText) template).setText(text.apply(item));
-            boolean worse = item.delta() > CHANGE_FLOOR_MS;
-            boolean better = item.delta() < -CHANGE_FLOOR_MS;
-            if (worse != template.hasClass(WORSE_CLASS)) {
-                if (worse) template.addClass(WORSE_CLASS);
-                else template.removeClass(WORSE_CLASS);
-            }
-            if (better != template.hasClass(BETTER_CLASS)) {
-                if (better) template.addClass(BETTER_CLASS);
-                else template.removeClass(BETTER_CLASS);
-            }
+            template.setState(WORSE_STATE, item.delta() > CHANGE_FLOOR_MS);
+            template.setState(BETTER_STATE, item.delta() < -CHANGE_FLOOR_MS);
         }
     }
 
-    public static final String CELL_CLASS = "__cell__";
+    public static final String CELL_CLASS = "compare-cell";
 
     private String describe(@Nullable ProfilerModel.Side side) {
         if (side == null) return "not pinned";

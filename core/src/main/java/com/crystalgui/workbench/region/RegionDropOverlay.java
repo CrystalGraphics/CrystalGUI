@@ -53,11 +53,9 @@ public class RegionDropOverlay extends UIElement {
     public static final Name NAME = Name.of("regiondropoverlay");
 
 
-    /** The full-size, unhittable layer. */
-    public static final String OVERLAY_CLASS = "__region-drop-overlay__";
 
     /** The lit rectangle inside it — what a theme colours. */
-    public static final String PREVIEW_CLASS = "__region-drop-preview__";
+    public static final String PREVIEW_CLASS = "region-drop-preview";
 
     private final Workbench workbench;
     private final UIElement preview = new UIElement();
@@ -111,7 +109,6 @@ public class RegionDropOverlay extends UIElement {
     public RegionDropOverlay(Workbench workbench) {
         super(NAME);
         this.workbench = workbench;
-        addClass(OVERLAY_CLASS);
         setHitTest(false);
         // AND NOT THE ANSWER TO A PICK. `hit-test` keeps this out of ordinary DISPATCH, which is what
         // stops it swallowing clicks -- but a pick reaches through it deliberately, and this layer covers
@@ -138,7 +135,7 @@ public class RegionDropOverlay extends UIElement {
      * overlay is built as a field before there is a host to attach to.</p>
      */
     public void listenOn(UIElement host) {
-        host.events.getGroup(DragEvent.Over.class).attachListener((element, event) -> {
+        host.events.getGroup(DragEvent.Over.class).connect(event -> {
             if (!(event.getPayload() instanceof StripeView.StripeDrag dragged)) return;
             RegionDropZones.Target resolved = resolve(host, event.getPosition());
             show(host, resolved);
@@ -157,9 +154,9 @@ public class RegionDropOverlay extends UIElement {
             // geometrically under the pointer -- a tree row, an editor, a rail button -- and `content` is
             // never that thing, so it heard nothing at all. No highlight, no label, and a drop that could
             // not be accepted because preventDefault was never reached.
-        }, false, true);
+        });
 
-        host.events.getGroup(DragEvent.Drop.class).attachListener((element, event) -> {
+        host.events.getGroup(DragEvent.Drop.class).connect(event -> {
             if (!(event.getPayload() instanceof StripeView.StripeDrag dragged)) return;
             dropsSeen++;
             RegionDropZones.Target resolved = target;
@@ -194,7 +191,7 @@ public class RegionDropOverlay extends UIElement {
             workbench.toolWindowManager()
                     .moveTo(dragged.typeId(), resolved.region(), resolved.side(), index);
             if (halfWasEmpty) openAndFocus(dragged.typeId());
-        }, false, true);   // Drop bubbles too -- see the Over handler.
+        });   // Drop bubbles too -- see the Over handler.
 
         // Leaving the workbench entirely -- the drag went to the title bar, or off the window.
         //

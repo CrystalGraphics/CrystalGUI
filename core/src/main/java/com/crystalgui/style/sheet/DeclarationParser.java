@@ -1,8 +1,15 @@
 package com.crystalgui.style.sheet;
 
+import com.crystalgui.style.CssMath;
+import com.crystalgui.style.property.ViewportValue;
 import com.crystalgui.core.CrystalGuiCore;
+import com.crystalgui.style.property.CssWide;
+import com.crystalgui.style.property.CssWideValue;
 import com.crystalgui.style.property.Shorthand;
+import com.crystalgui.style.property.PropertyAliases;
 import com.crystalgui.style.property.Shorthands;
+import com.crystalgui.style.property.layout.LayoutProperties;
+import com.crystalgui.style.property.layout.LegacyBoxProperties;
 import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.sheet.syntax.CssSyntax;
@@ -12,6 +19,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Turns declarations into the properties they set: {@code name: value;} pairs, {@code !important}, shorthands and
@@ -25,6 +33,8 @@ import java.util.List;
  *   <li>A value that names a {@code var()} is a {@link DeferredValue}, as no element has been asked for its
  *       variables; its {@code compute()} is what its fallbacks come to.</li>
  *   <li>Custom properties, {@code --name}, are not here: a rule keeps them apart.</li>
+ *   <li>{@code initial}, {@code inherit}, {@code unset} and {@code revert} go to every property, each of a shorthand's,
+ *       and with {@code all} to every one there is ({@link CssWide}).</li>
  *   <li>A declaration that cannot be used is skipped, with a warning.</li>
  * </ul>
  *
@@ -47,9 +57,50 @@ public final class DeclarationParser {
 
     /** Adds what an ordinary {@code declared} sets to {@code out}: nothing, one property, or a shorthand's. */
     static void parse(List<StyleRule.Declaration> out, CssSyntax.Declaration declared, SourcePlace place) {
-        String name = declared.name();
+        // A custom property never comes here: every other name ignores case
+        String name = declared.name().toLowerCase(Locale.ROOT);
         String value = declared.value();
         boolean important = declared.important();
+
+        // Math that comes to one unit is that literal to everything that reads it
+        value = PropertyAliases.value(name, CssMath.fold(value));
+        CssWide keyword = CssWide.of(value);
+        // On `color` itself, the current colour is the parent's
+        if (keyword == null && name.equals("color") && value.equalsIgnoreCase("currentcolor")) keyword = CssWide.INHERIT;
+        if (name.equals("all")) {
+            if (keyword == null) {
+                CrystalGuiCore.LOGGER.warn("{} takes initial, inherit, unset or revert, not '{}' — skipping declaration",
+                        place.of(name), value);
+                return;
+            }
+            for (StyleProperty<?> each : StylePropertyRegistry.all()) out.add(wide(each, keyword, important));
+            return;
+        }
+        if (keyword != null) {
+            Shorthand all = Shorthands.byName(name);
+            StyleProperty<?> one = all == null ? StylePropertyRegistry.byName(name) : null;
+            if (all != null) {
+                for (StyleProperty<?> each : all.longhands()) out.add(wide(each, keyword, important));
+                return;
+            }
+            if (one != null && (one.getAuthoredThrough() == null || PropertyAliases.target(name) != null)) {
+                out.add(wide(one, keyword, important));
+                return;
+            }
+        }
+
+        // The old flexible box is a flex row; its axis is LegacyBoxProperties'
+        if (name.equals("display") && value.matches("(?i)-webkit-(inline-)?box")) {
+            out.add(declaration(LayoutProperties.DISPLAY, "flex", null, important, place));
+            out.add(declaration(LegacyBoxProperties.WEBKIT_BOX_ORIENT, "horizontal", null, important, place));
+            return;
+        }
+
+        if (brokenString(value)) {
+            CrystalGuiCore.LOGGER.warn("{} has a string left open — skipping declaration",
+                    place.of(name));
+            return;
+        }
 
         VarText text = null;
         if (VarText.mayReference(value)) {
@@ -64,8 +115,19 @@ public final class DeclarationParser {
         // A shorthand expands here, at parse time, into longhands that share this declaration's origin,
         // specificity and order -- so the cascade decides ties exactly as a browser's expansion does.
         Shorthand shorthand = Shorthands.byName(name);
+        // A viewport unit waits for the document's size; an inline style has no pass that would give it one
+        boolean viewport = text == null && place != SourcePlace.INLINE && ViewportValue.uses(value);
         if (shorthand != null) {
-            if (text != null) {
+            if (viewport) {
+                if (!shorthand.expand(new ArrayList<>(), ViewportValue.inPixels(value, 800f, 600f, 20f), important)) {
+                    CrystalGuiCore.LOGGER.warn("{} is '{}', which the shorthand does not take — skipping declaration",
+                            place.of(name), value);
+                    return;
+                }
+                for (StyleProperty<?> longhand : shorthand.longhands()) {
+                    out.add(inViewport(longhand, shorthand, value, important));
+                }
+            } else if (text != null) {
                 out.addAll(DeferredValue.expand(shorthand, text, important, place));
             } else if (!shorthand.expand(out, value, important)) {
                 CrystalGuiCore.LOGGER.warn("{} is '{}', which the shorthand does not take — skipping declaration",
@@ -81,12 +143,34 @@ public final class DeclarationParser {
         }
         // A property a shorthand owns stays resolvable by name — it still cascades, inherits and
         // serialises under it — but a sheet may not write it, so there is one spelling to learn.
-        if (property.getAuthoredThrough() != null) {
+        // (a legacy longhand such as `-webkit-transform-origin-x` is written by name, as the web does)
+        if (property.getAuthoredThrough() != null && PropertyAliases.target(name) == null) {
             CrystalGuiCore.LOGGER.warn("{} is not written directly — use the '{}' shorthand", place.of(name),
                     property.getAuthoredThrough());
             return;
         }
-        out.add(declaration(property, value, text, important, place));
+        out.add(viewport ? inViewport(property, null, value, important) : declaration(property, value, text, important, place));
+    }
+
+    /** A string left open voids its declaration, as CSS voids one its line ended: the sheet's split drops the break. */
+    private static boolean brokenString(String value) {
+        char quote = 0;
+        for (int i = 0; i < value.length(); i++) {
+            char c = value.charAt(i);
+            if (c == '\\') i++;
+            else if (quote == 0 && (c == '"' || c == '\'')) quote = c;
+            else if (c == quote) quote = 0;
+        }
+        return quote != 0;
+    }
+
+    private static <T> StyleRule.Declaration inViewport(StyleProperty<T> property, @Nullable Shorthand shorthand,
+                                                        String value, boolean important) {
+        return new StyleRule.Declaration(property, new ViewportValue<>(property, shorthand, value), important);
+    }
+
+    private static <T> StyleRule.Declaration wide(StyleProperty<T> property, CssWide keyword, boolean important) {
+        return new StyleRule.Declaration(property, new CssWideValue<>(keyword), important);
     }
 
     private static <T> StyleRule.Declaration declaration(StyleProperty<T> property, String value, @Nullable VarText text,

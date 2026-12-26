@@ -202,7 +202,7 @@ public class GraphBatchPortTest extends UiDocumentTestBase {
         // (the int order) it parses as RGB(255,60,140) at full alpha and answers 0xFFFF3C8C, a
         // different colour that is still a perfectly plausible one.
         document.styles().addStylesheet(StyleSheet.parse(
-                "nodeport.type-float .__dot__ { border-color: #3C8CFFFF; }"));
+                "nodeport:state(float) .port-dot { border-color: #3C8CFFFF; }"));
         GraphView view = graph();
         GraphNode node = new GraphNode("A");
         view.addNode(node, 0f, 0f);
@@ -281,8 +281,8 @@ public class GraphBatchPortTest extends UiDocumentTestBase {
         assertTrue("the node has no edge",
                 (node.getStyle().getGeneralGroup().borderTopColor() >>> 24) > 0);
 
-        // LESS specific than `nodeport.type-float .__dot__`: only its origin can win.
-        document.styles().addStylesheet(StyleSheet.parse(".__dot__ { border-color: #3C8CFFFF; }"));
+        // LESS specific than `nodeport .port-dot`: only its origin can win.
+        document.styles().addStylesheet(StyleSheet.parse(".port-dot { border-color: #3C8CFFFF; }"));
         frame();
         frame();
 

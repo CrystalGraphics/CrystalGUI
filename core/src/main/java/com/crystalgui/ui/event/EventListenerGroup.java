@@ -4,6 +4,7 @@ import com.crystalgui.core.signal.Connection;
 import com.crystalgui.core.signal.Signal;
 
 import java.util.HashMap;
+import java.util.function.Consumer;
 
 public final class EventListenerGroup<E extends EventTarget, T extends UIEvent> {
 
@@ -29,6 +30,24 @@ public final class EventListenerGroup<E extends EventTarget, T extends UIEvent> 
      */
     public void attachDefaultListener(UIEvent.Listener<E, T> listener) {
         defaultEvents.connect(listener);
+    }
+
+    /**
+     * Runs {@code listener} for an event on this element or on anything inside it, as the web's {@code addEventListener}.
+     *
+     * <pre>{@code
+     * card.onMouseDown.connect(press -> card.toggleClass("open", !card.hasClass("open")));
+     *
+     * Connection skip = page.onMouseDown.connect(press -> scene.finish());
+     * skip.disconnect();   // it stops listening
+     * }</pre>
+     *
+     * <p>An event that doesn't bubble, such as an enter, is only heard on the element itself. A listener inside that calls
+     * {@code stopPropagation()} keeps the event from getting here. To hear it on the way down, use
+     * {@link #subscribe(UIEvent.Listener, boolean, boolean)}.</p>
+     */
+    public Connection connect(Consumer<T> listener) {
+        return subscribe((self, event) -> listener.accept(event), false, true);
     }
 
     /**

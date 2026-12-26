@@ -1,0 +1,64 @@
+/* Widget samples: what the Widget Gallery and the UI Builder's library draw around a widget to show it. */
+
+.sample-block {
+    border: var(--border-width) solid var(--sample-block-border);
+    border-radius: var(--radius-small);
+    background: var(--sample-block-bg);
+}
+
+/* The page behind the front one in a stack */
+.sample-block.sample-back-page { opacity: 0.55; }
+
+/* A line of text, as a bar */
+.sample-line {
+    border-radius: 2px;
+    background: var(--sample-line-fg);
+}
+
+.sample-title { font-weight: bold; }
+.sample-canvas { background: grid(10, var(--divider)); }
+.sample-field { outline: var(--border-width) solid var(--search-field-border); }
+
+/* A form narrow enough for a card */
+.sample-form configurator > .config-label,
+configurator.sample-form > .config-label { flex-basis: 60px; }
+
+.sample-form configurator > .config-value > :state(config-control),
+configurator.sample-form > .config-value > :state(config-control) { min-width: 0; }
+
+.sample-twisty {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    margin-right: 4px;
+    color: var(--tree-twisty-fg);
+
+    :state(collapsed) & { overlay: shape("chevron-right"); }
+    :state(expanded) & { overlay: shape("chevron-down"); }
+}
+
+/* ── A popover, and its point ────────────────────────────────────────────────────────────────────────────────────── */
+
+.sample-popover {
+    gap: 6px;
+    padding: 10px 12px 12px;
+}
+
+/* With no negative margin: the card would measure the sample as shorter than it's drawn */
+.sample-notch {
+    width: 18px;
+    height: 10px;
+    margin-top: 4px;
+}
+
+/* A square on its corner. The popover covers its lower half */
+.sample-notch-tip {
+    position: absolute;
+    top: 2px;
+    left: 0;
+    width: 18px;
+    height: 18px;
+    outline: var(--border-width) solid var(--menu-border);
+    background: var(--menu-bg);
+    transform: rotate(45deg);
+}

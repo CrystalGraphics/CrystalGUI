@@ -1,10 +1,12 @@
 package com.crystalgui.app.shadergraph.blackboard;
 
-import com.crystalgui.ui.service.Animation;
+import com.crystalgui.ui.service.FrameScheduler;
+import com.crystalgui.core.signal.Connection;
 import com.crystalgui.core.trace.UiTrace;
 import com.crystalgraphics.trace.CgTrace;
 import com.crystalgui.core.command.ActionIcons;
 import com.crystalgui.core.data.DataProvider;
+import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.service.Drag;
 import com.crystalgui.ui.box.Box;
@@ -67,21 +69,24 @@ import java.util.Map;
  */
 public class BlackboardPanel extends UIElement implements DataProvider {
 
-    public static final String PANEL_CLASS = "__blackboard__";
-    public static final String HEAD_CLASS = "__head__";
-    public static final String TITLE_CLASS = "__title__";
-    public static final String SUBTITLE_CLASS = "__subtitle__";
+    public static final Name NAME = Name.of("blackboard");
+
+    public static final String HEAD_CLASS = "blackboard-head";
+    public static final String TITLE_CLASS = "blackboard-title";
+    public static final String SUBTITLE_CLASS = "blackboard-subtitle";
     /** The column holding the title over the subtitle. @see BlackboardPanel */
-    public static final String TITLES_CLASS = "__titles__";
-    public static final String ADD_CLASS = "__add__";
-    public static final String BODY_CLASS = "__body__";
+    public static final String TITLES_CLASS = "blackboard-titles";
+    public static final String ADD_CLASS = "blackboard-add";
+    public static final String BODY_CLASS = "blackboard-body";
+    /** What the body says with no properties in it. */
+    public static final String EMPTY_CLASS = "blackboard-empty";
 
     /** What the {@code +} menu's first entry says. A category is created like a property, not around one. */
     public static final String CATEGORY_LABEL = "Category";
 
-    /** The drop indicator, and the class that reveals it. @see #dropLine */
-    public static final String DROP_LINE_CLASS = "__drop-line__";
-    public static final String DROP_ACTIVE_CLASS = "__active__";
+    /** The drop indicator, and the state that reveals it. @see #dropLine */
+    public static final String DROP_LINE_CLASS = "blackboard-drop-line";
+    public static final String DROP_ACTIVE_STATE = "active";
 
     /** The row context menu, in Unity's order and grouping. */
     public static final String RENAME_LABEL = "Rename";
@@ -292,10 +297,10 @@ public class BlackboardPanel extends UIElement implements DataProvider {
     private String shownSignature = "never built";
 
     public BlackboardPanel(GraphDocument document, String documentName, @Nullable UndoStack undo) {
+        super(NAME);
         this.document = document;
         this.undo = undo;
 
-        addClass(PANEL_CLASS);
         // Focusable so Delete can be a command scoped to this panel rather than a global key that would
         // fire while the user was deleting a NODE. Commands resolve outward from the focused element.
         setFocusPolicy(FocusPolicy.CLICK);
@@ -326,10 +331,10 @@ public class BlackboardPanel extends UIElement implements DataProvider {
 
         setDocumentName(documentName);
         move = CanvasOverlayMove.install(this, head, this::parentElement);
-        add.onMouseDown.attachListener((element, event) -> {
+        add.onMouseDown.connect(event -> {
             openTypeMenu();
             event.stopPropagation();
-        }, false, true);
+        });
 
         // A press anywhere on the panel focuses it, not only a press on a pill -- otherwise clicking the
         // empty area below the list silently drops the board out of key scope.
@@ -338,11 +343,11 @@ public class BlackboardPanel extends UIElement implements DataProvider {
         // focusing the panel from it moved focus OFF the field -- which blurs it, which commits and
         // closes the rename. Clicking into the box you are typing in shut it, which reads as the field
         // refusing to be clicked rather than as a focus fight two elements apart.
-        onMouseDown.attachListener((element, event) -> {
+        onMouseDown.connect(event -> {
             UIElement target = ((UIElement) event.getTarget());
             if (target != null && target.consumesTextInput()) return;
             focusSelf();
-        }, false, true);
+        });
 
         // Built once and parked, not per drag: it is hidden by the stylesheet rather than by being
         // absent, so there is nothing to attach at the moment a drag starts.
@@ -398,10 +403,10 @@ public class BlackboardPanel extends UIElement implements DataProvider {
      * <p>The widget owns this, like its theme and its commands — a host that has to remember to drive
      * another widget's geometry is a host that will forget, and this one did.</p>
      */
-    public boolean tickFrame(float deltaSeconds) {
+    public void tickFrame(float deltaSeconds, Connection self) {
         CgTrace.add(UiTrace.FRAME, "blackboard-tick-calls", 1);
         try (CgTrace.Zone ignored = CgTrace.zone(UiTrace.FRAME, "blackboard:tick")) {
-            return tickFrameTraced(deltaSeconds);
+            { if (!(tickFrameTraced(deltaSeconds))) self.disconnect(); return; }
         }
     }
 
@@ -498,7 +503,7 @@ public class BlackboardPanel extends UIElement implements DataProvider {
     /**
      * Runs the deferred rebuild once the drag is over.
      *
-     * <p>A {@link com.crystalgui.ui.service.Animation.Hook}, because there is no "drag ended" signal to listen to
+     * <p>A {@link com.crystalgui.ui.service.FrameScheduler.Hook}, because there is no "drag ended" signal to listen to
      * and polling one flag per frame for the length of a drag costs nothing. It drops itself the moment
      * it fires — registration is {@code HashSet}-backed, so asking twice during one drag is harmless.</p>
      */
@@ -506,14 +511,14 @@ public class BlackboardPanel extends UIElement implements DataProvider {
         UIDocument window = document();
         if (window == null || deferredRefreshArmed) return;
         deferredRefreshArmed = true;
-        window.animation().every(this, delta -> {
-            if (dragInFlight()) return true;
+        window.scheduler().every(this, (delta, self) -> {
+            if (dragInFlight()) return;
             deferredRefreshArmed = false;
             if (refreshPending) {
                 refreshPending = false;
                 refresh();
             }
-            return false;
+            { self.disconnect(); return; }
         });
     }
 
@@ -585,7 +590,7 @@ public class BlackboardPanel extends UIElement implements DataProvider {
 
         if (pills.isEmpty() && headers.isEmpty()) {
             emptyMessage = new UIText(EMPTY_MESSAGE);
-            emptyMessage.addClass("__empty__");
+            emptyMessage.addClass(EMPTY_CLASS);
             emptyMessage.setHitTest(false);
             // addInternalChild/removeInternalChild, never the public pair -- see the note on refresh().
             body.append(emptyMessage);
@@ -735,13 +740,13 @@ public class BlackboardPanel extends UIElement implements DataProvider {
      * over. Stopping both keeps exactly one target live at a time.</p>
      */
     private void installReorderDrop() {
-        body.events.getGroup(DragEvent.Over.class).attachListener((element, event) -> {
+        body.events.getGroup(DragEvent.Over.class).connect(event -> {
             if (!(event.getPayload() instanceof PropertyPill.Payload)) return;
             // REJECTION IS THE DEFAULT: accepting is this call, re-read every frame and never latched.
             event.preventDefault();
             showDropLine(dropIndexAt(event.getPosition().x(), event.getPosition().y()));
             event.stopPropagation();
-        }, false, true);
+        });
 
         // Leave does not bubble -- it is chain-dispatched -- so this fires on the body itself as the
         // pointer goes out to the canvas, which is exactly when the line should stop claiming the drop.
@@ -752,16 +757,15 @@ public class BlackboardPanel extends UIElement implements DataProvider {
         // to the root first, and this body is on that chain. Escape mid-hover therefore arrives here as
         // an ordinary Leave. Without that the line would simply stay, pointing at a drop that was called
         // off, until the next drag happened to redraw it.
-        body.events.getGroup(DragEvent.Leave.class).attachListener(
-                (element, event) -> hideDropLine(), false, true);
+        body.events.getGroup(DragEvent.Leave.class).connect(event -> hideDropLine());
 
-        body.events.getGroup(DragEvent.Drop.class).attachListener((element, event) -> {
+        body.events.getGroup(DragEvent.Drop.class).connect(event -> {
             hideDropLine();
             if (!(event.getPayload() instanceof PropertyPill.Payload dropped)) return;
             event.stopPropagation();
             Slot slot = slotFor(dropIndexAt(event.getPosition().x(), event.getPosition().y()));
             dropProperty(dropped.propertyId(), slot.index(), slot.category());
-        }, false, true);
+        });
     }
 
     /**
@@ -840,7 +844,7 @@ public class BlackboardPanel extends UIElement implements DataProvider {
     private void showDropLine(int index) {
         if (index == dropIndex) return;
         dropIndex = index;
-        dropLine.addClass(DROP_ACTIVE_CLASS);
+        dropLine.setState(DROP_ACTIVE_STATE, true);
         // Half the list's 4px gap above the pill it lands before, so the line sits IN the gap rather
         // than on a capsule's edge, where it would read as that capsule being outlined.
         //
@@ -869,7 +873,7 @@ public class BlackboardPanel extends UIElement implements DataProvider {
 
     private void hideDropLine() {
         dropIndex = -1;
-        dropLine.removeClass(DROP_ACTIVE_CLASS);
+        dropLine.setState(DROP_ACTIVE_STATE, false);
     }
 
     /**
@@ -1388,10 +1392,10 @@ public class BlackboardPanel extends UIElement implements DataProvider {
     @Override
     protected void connected() {
         super.connected();
-        document().animation().everyIfAbsent(this, tickHook);
+        document().scheduler().everyIfAbsent(this, tickHook);
     }
 
-    /** Held, so the service can tell it is already live. @see Animation#everyIfAbsent */
-    private final Animation.Hook tickHook = this::tickFrame;
+    /** Held, so the service can tell it is already live. @see FrameScheduler#everyIfAbsent */
+    private final FrameScheduler.StoppingHook tickHook = this::tickFrame;
 
 }

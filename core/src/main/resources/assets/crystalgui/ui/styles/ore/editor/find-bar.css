@@ -1,0 +1,9 @@
+/* The find bar's icon buttons keep their built-in look. Replace and Replace All are Ore's. */
+
+.find-bar-chevron,
+.find-bar-previous,
+.find-bar-next,
+.find-bar-mode,
+.find-bar-close {
+    all: revert;
+}

@@ -43,7 +43,7 @@ import java.util.Objects;
  *
  * <p>Holding a plain {@code TextEditor} makes the tag {@code texteditor} and every rule apply for free.
  * It also removes a second fault that had no symptom of its own: {@code TextEditor} already implements
- * {@link com.crystalgui.ui.service.Animation.Hook} and registers itself, so an override that forgot to call
+ * {@link com.crystalgui.ui.service.FrameScheduler.Hook} and registers itself, so an override that forgot to call
  * {@code super.tickFrame} silently replaced the editor's own per-frame work.</p>
  *
  * <h3>Colour goes through the tokenizer seam</h3>
@@ -51,12 +51,12 @@ import java.util.Objects;
  * <p>Not a second colour path. {@link SyntaxTokenizer} answers tokens in document offsets over the range
  * the editor actually realised, so a console tokenizer reads {@link RunConsole}'s per-line level and
  * names a capture per line — and stderr, warnings and run boundaries are then coloured by the same
- * {@code .__syntax__::highlight()} rules and the same editor colour scheme as code. A per-row colour of
+ * {@code .syntax-text::highlight()} rules and the same editor colour scheme as code. A per-row colour of
  * its own would give the console a palette that drifts from the squiggles describing the same run.</p>
  */
 public final class RunConsoleView {
 
-    public static final String CONSOLE_CLASS = "__run-console__";
+    public static final String CONSOLE_CLASS = "run-console";
 
     /**
      * The capture a navigable span is painted with.
@@ -92,7 +92,7 @@ public final class RunConsoleView {
      * <p>A class rather than a {@code cursor} written from Java: the house rule puts appearance in the
      * sheet, so a theme can change what a link's pointer looks like without a recompile.</p>
      */
-    public static final String OVER_LINK_CLASS = "__over-link__";
+    public static final String OVER_LINK_STATE = "over-link";
 
     /**
      * Fired when a navigable span is clicked — the line it was on, and the span itself.
@@ -210,7 +210,7 @@ public final class RunConsoleView {
         // The symptom was precise and misleading: the caret moved and double-click selected a word --
         // every sign that events were arriving -- while the press handler recorded nothing, so the release
         // had no press to match and refused silently. Two rounds went to the offsets before the phase.
-        editor.onMouseUp.attachListener((element, event) -> {
+        editor.onMouseUp.connect(event -> {
             int offset = offsetOf(event);
             ConsoleFilter.Link link = linkAt(offset);
             if (link != null) {
@@ -227,12 +227,11 @@ public final class RunConsoleView {
             }
             // AND UNMARKED TEXT NEEDS A DELIBERATE ONE. @see #activateOrigin
             if (event.getDetail() >= 2) activateOrigin(offset);
-        }, false, true);
+        });
         // THE ONLY THING HOVER CHANGES. The underline is permanent, as IntelliJ's console hyperlinks are,
         // because the token cache is per row and cleared wholesale -- restyling one span on hover would
         // discard every realised row's tokens on every pointer move.
-        editor.onMouseMove.attachListener(
-                (element, event) -> setPointerOverLink(linkAt(offsetOf(event)) != null), false, true);
+        editor.onMouseMove.connect(event -> setPointerOverLink(linkAt(offsetOf(event)) != null));
         // TARGET PHASE IS RIGHT HERE. Leave does not bubble, but it is dispatched to every element in the
         // chain being left, so the editor receives its own.
         editor.onMouseLeave.attachListener((element, event) -> setPointerOverLink(false), false, false);
@@ -245,8 +244,7 @@ public final class RunConsoleView {
     private void setPointerOverLink(boolean over) {
         if (over == pointerOverLink) return;
         pointerOverLink = over;
-        if (over) editor.addClass(OVER_LINK_CLASS);
-        else editor.removeClass(OVER_LINK_CLASS);
+        editor.setState(OVER_LINK_STATE, over);
     }
 
     /**

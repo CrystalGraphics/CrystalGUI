@@ -94,7 +94,7 @@ public abstract class EditorTestBase extends UiDocumentTestBase {
         // none of the editor's own CSS exists -- so the gutter had no padding, the line numbers no
         // alignment, and the paint order no z-indices. Every test here ran against that until the gutter's
         // metrics moved into the sheet and one of them noticed. AGENTS.md warns about exactly this: a
-        // test that asserts on default.css behaviour without applying it exercises no CSS at all.
+        // test that asserts on the built-in stylesheet behaviour without applying it exercises no CSS at all.
         document.styleEngine().addStylesheet(com.crystalgui.style.sheet.StyleSheet.DEFAULT);
         input = document.input();
         settle();
@@ -126,13 +126,14 @@ public abstract class EditorTestBase extends UiDocumentTestBase {
      * condition is itself decided by test ORDER, since the shared scheduler is created lazily by whatever
      * ran first. So the same folding test was synchronous in one run and racing in the next, and failed
      * about one run in four with a different assertion each time: "some arrows are on screen", "no child
-     * with class __fold-placeholder__", "the fold must actually have hidden something".</p>
+     * with class editor-fold-placeholder", "the fold must actually have hidden something".</p>
      *
      * <p>Bounded rather than open-ended: a test that genuinely never settles must fail on its own
      * assertion, not hang here.</p>
      */
     protected void settle() {
-        for (int i = 0; i < 3; i++) frame();
+        // No time passes: a test about a delay moves time itself (frame(seconds), passTime)
+        for (int i = 0; i < 3; i++) frame(0f);
         if (JobScheduler.hasShared()) {
             JobScheduler shared = JobScheduler.shared();
             for (int spin = 0; spin < 200; spin++) {
@@ -257,7 +258,7 @@ public abstract class EditorTestBase extends UiDocumentTestBase {
     /**
      * Every descendant carrying {@code name}.
      *
-     * <p>Recursive since the text moved into {@code __text-viewport__}: the lines, caret, bands, guides
+     * <p>Recursive since the text moved into {@code editor-viewport}: the lines, caret, bands, guides
      * and markers are that element's children now rather than the editor's, so a one-level scan finds
      * nothing. The gutter's numbers were always a level down, which is why that one already recursed by
      * hand.</p>
@@ -281,7 +282,7 @@ public abstract class EditorTestBase extends UiDocumentTestBase {
      *
      * <p>For asking "is this decoration in the gutter" without also asserting how many elements deep it
      * sits. The gutter's numbers, the fold column's arrows and the text's rows all live inside a
-     * {@code __scroll-layer__} now — see {@code TextEditor#linesLayer()} — so a walk over direct
+     * {@code editor-scroll-layer} now — see {@code TextEditor#linesLayer()} — so a walk over direct
      * children answers zero for all of them while every one is on screen.</p>
      */
     protected static java.util.List<UIElement> descendantsOf(UIElement from) {
@@ -499,7 +500,7 @@ public abstract class EditorTestBase extends UiDocumentTestBase {
         int n = 0;
         for (UIElement guide : allWithClass(TextEditor.INDENT_GUIDE_CLASS)) {
             if (guide.box().contentBoxHeight() <= 0f) continue;
-            if (guide.hasClass(TextEditor.ACTIVE_GUIDE_CLASS)) n++;
+            if (guide.hasState(TextEditor.ACTIVE_GUIDE_STATE)) n++;
         }
         return n;
     }

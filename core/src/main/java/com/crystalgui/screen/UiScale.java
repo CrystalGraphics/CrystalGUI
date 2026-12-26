@@ -1,6 +1,7 @@
 package com.crystalgui.screen;
 
 import com.crystalgraphics.lifecycle.CgGraphicsLifecycle;
+import com.crystalgui.application.ApplicationKind;
 import com.crystalgraphics.platform.CgPlatform;
 import com.crystalgraphics.platform.service.CgDisplayScale;
 import com.crystalgui.core.async.Broadcast;
@@ -127,6 +128,23 @@ public final class UiScale {
             preferences.disconnect();
             screen.disconnect();
         };
+    }
+
+    /**
+     * Scales {@code document} to the game window, from the size {@code screen} is designed for
+     * ({@link ApplicationKind.Screen#designedFor}), times {@code app}'s zoom, and follows both. Render thread.
+     */
+    static Connection bind(UIDocument document, String app, ApplicationKind.Screen screen) {
+        APPS.put(document, app);
+        float[] applied = {0f, 0f};
+        return CgUiScreen.onHostFrame(() -> {
+            float scale = screen.designScale(CgGraphicsLifecycle.getCurrentWidth(), CgGraphicsLifecycle.getCurrentHeight());
+            float zoom = zoom(app);
+            if ((scale == applied[0] && zoom == applied[1]) || !(scale > 0f)) return;
+            applied[0] = scale;
+            applied[1] = zoom;
+            document.execute(() -> document.styles().setZoom(scale, zoom));
+        });
     }
 
     /** {@code app}'s zoom one step up. */

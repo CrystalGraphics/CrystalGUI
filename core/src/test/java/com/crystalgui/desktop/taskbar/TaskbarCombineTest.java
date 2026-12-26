@@ -64,7 +64,7 @@ public class TaskbarCombineTest extends UiDocumentTestBase {
         assertSame("an application's windows have a button each", taskbar.entryFor(first), taskbar.entryFor(second));
         assertNotSame("a window with no application was combined", taskbar.entryFor(first), taskbar.entryFor(loose));
         assertEquals(2, taskbar.entryRow().size());
-        assertTrue(taskbar.entryFor(first).hasClass(Taskbar.MULTIPLE_CLASS));
+        assertTrue(taskbar.entryFor(first).hasState(Taskbar.MULTIPLE_STATE));
     }
 
     @Test

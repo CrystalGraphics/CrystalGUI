@@ -1,0 +1,22 @@
+{
+ "block-margins": {
+  "inputs": "c6002ae15b6b3f18",
+  "file": "b6c4320483cd38ae"
+ },
+ "content-visibility": {
+  "inputs": "79bc2ff0369d742e",
+  "file": "3c122a66d69641bb"
+ },
+ "display": {
+  "inputs": "8671fb35c3c92dce",
+  "file": "b8e1e9722678f35b"
+ },
+ "make": {
+  "inputs": "2b057821331cdb5f",
+  "file": "02b4262520c9b1b8"
+ },
+ "visibility": {
+  "inputs": "ff6df8eb19a4e0d9",
+  "file": "e18edd9c6c7e4972"
+ }
+}

@@ -67,9 +67,7 @@ public final class WorkspaceAudit {
     }
 
     /**
-     * @param clockMillis the time source — an input, never read directly, for the reason
-     *                    {@code TextBuffer} records about {@code TransitionEngine}: time that decides
-     *                    behaviour has to be steppable or the behaviour is asserted indirectly for ever
+     * @param clockMillis the time source: an input, never read directly, so a test can step it
      */
     public WorkspaceAudit(LongSupplier clockMillis, int limit) {
         this.clockMillis = clockMillis;

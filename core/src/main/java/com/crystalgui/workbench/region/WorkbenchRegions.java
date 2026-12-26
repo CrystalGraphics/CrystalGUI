@@ -48,13 +48,13 @@ import java.util.Map;
 public final class WorkbenchRegions {
 
     /** The frame itself, so a sheet can reach the whole arrangement. */
-    public static final String FRAME_CLASS = "__workbench-regions__";
+    public static final String FRAME_CLASS = "workbench-regions";
 
     /** The column holding the editor above the bottom panel. */
-    public static final String CENTRE_CLASS = "__workbench-centre__";
+    public static final String CENTRE_CLASS = "workbench-centre";
 
     /** Either split, when one is mounted at all. @see #single */
-    public static final String SPLIT_CLASS = "__workbench-split__";
+    public static final String SPLIT_CLASS = "workbench-split";
 
     private final SplitView frame = new SplitView();
     private final SplitView centre = new SplitView();
@@ -88,7 +88,7 @@ public final class WorkbenchRegions {
         // SplitView defaults to LDLib2's 5..95, and `boundsFor` folds that together with each pane's CSS
         // minimum by taking whichever is LARGER -- which is right, since a pane must satisfy both. The
         // consequence is that a percentage floor silently wins on any large window: 5% of a 1560px pair is
-        // 78px, so lowering `min-width` below that in `ua/workbench.css` would have changed nothing on
+        // 78px, so lowering `min-width` below that in `workbench/workbench.css` would have changed nothing on
         // screen and read as the rule not being applied at all.
         //
         // A percentage is also the wrong unit for this. "At least 5% of the axis" means the sidebar's

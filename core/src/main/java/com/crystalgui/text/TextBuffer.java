@@ -36,9 +36,7 @@ import java.util.function.LongSupplier;
  *
  * <h3>Coalescing, and why the clock is injectable</h3>
  * <p>A run of keystrokes is one undo step, achieved by {@link ChangeSet#compose} rather than by a merge
- * rule per edit type. {@link #setClock} exists because the engine has been bitten by this before:
- * {@code TransitionEngine} reads {@code System.nanoTime()} directly and consequently cannot be stepped by
- * a test, so its behaviour is asserted indirectly forever. Time that decides behaviour is an input.</p>
+ * rule per edit type. Time that decides behaviour is an input: {@link #setClock} lets a test step it.</p>
  */
 public final class TextBuffer {
 

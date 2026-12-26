@@ -189,8 +189,8 @@ public class DockTabPresentationTest extends UiDocumentTestBase {
         assertEquals("File", bare.titleOf(new DockPanelRef(FILE_TYPE)));
 
         // An explicit ICON is the panel naming its own, and is read when no provider answers.
-        assertEquals("crystalgui:folder",
-                bare.iconOf(new DockPanelRef(FILE_TYPE).withState(DockPanelRef.ICON, "crystalgui:folder")));
+        assertEquals("crystalgui:files/folder",
+                bare.iconOf(new DockPanelRef(FILE_TYPE).withState(DockPanelRef.ICON, "crystalgui:files/folder")));
     }
 
     // ── The close affordance, at the DOCK level ───────────────────────────────────
@@ -287,7 +287,7 @@ public class DockTabPresentationTest extends UiDocumentTestBase {
     @Test
     public void aProvidedElementBecomesTheTabIcon() {
         UIElement glyph = new UIElement();
-        glyph.addClass("__test-glyph__");
+        glyph.addClass("test-glyph");
 
         DockPanelRegistry<UIElement> registry = registry();
         registry.setIconElementProvider(ref -> FILE_TYPE.equals(ref.typeId()) ? glyph : null);
@@ -305,7 +305,7 @@ public class DockTabPresentationTest extends UiDocumentTestBase {
      * <b>And a panel the provider declines still gets its name-based icon.</b>
      *
      * <p>The two paths coexist on purpose: a project file needs no semantics and resolves its picture
-     * from {@code document/icons/default.json}, which is exactly what a file-icon theme is for. Only a
+     * from {@code ui/icons/files.json}, which is exactly what a file-icon theme is for. Only a
      * declaration needs the richer answer.</p>
      */
     @Test

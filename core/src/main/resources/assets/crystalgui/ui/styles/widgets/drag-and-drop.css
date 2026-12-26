@@ -1,0 +1,102 @@
+/* Dragging: the picture that follows the pointer, and the space held open where it would land.
+ *
+ *   dragghost              :state(iconless), :state(unlabelled), :state(flipped) when its label is on the left
+ *     ::part(pre-icon)
+ *     ::part(label)
+ *   dragghost.row-ghost    a row of a list or tree
+ *   dragghost.tab-ghost    a tab
+ *   insertionmarker
+ *
+ * A theme sets --ghost-* and --dock-insertion-*.
+ */
+
+/* An icon, with its label floating beside it */
+dragghost {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    justify-content: center;
+    align-items: center;
+    border-radius: var(--radius-small);
+    background: var(--ghost-bg);
+
+    &::part(pre-icon) {
+        width: 24px;
+        height: 24px;
+        flex-shrink: 0;
+        overlay-size: contain;
+    }
+
+    &::part(label) {
+        position: absolute;
+        left: 100%;
+        margin-left: 12px;
+        padding: 4px 12px;
+        border-radius: var(--radius-small);
+        background: var(--ghost-label-bg);
+        color: var(--ghost-label-fg);
+        white-space: nowrap;
+    }
+
+    &:state(flipped)::part(label) {
+        left: auto;
+        right: 100%;
+        margin-left: 0;
+        margin-right: 12px;
+    }
+
+    &:state(iconless) {
+        width: 0;
+        background: none;
+    }
+
+    &:state(iconless)::part(label) {
+        margin-left: 0;
+    }
+
+    &:state(unlabelled)::part(label) {
+        display: none;
+    }
+}
+
+/* Copies of a row or a tab, with the label inside */
+dragghost.row-ghost,
+dragghost.tab-ghost {
+    width: auto;
+    height: auto;
+    flex-direction: row;
+    border: var(--border-width) solid var(--accent);
+    border-radius: var(--radius-control);
+
+    &::part(label) {
+        position: relative;
+        left: 0;
+        margin-left: 0;
+        padding: 0;
+        background: none;
+    }
+}
+
+dragghost.row-ghost {
+    gap: 10px;
+    padding: 4px 16px 4px 12px;
+    background: var(--ghost-row-bg);
+
+    &::part(label) {
+        color: var(--fg);
+    }
+}
+
+dragghost.tab-ghost {
+    gap: 8px;
+    padding: 2px 8px;
+    border-color: var(--tab-active-border);
+    background: var(--tab-active-bg);
+}
+
+insertionmarker {
+    flex-shrink: 0;
+    outline: var(--border-width) solid var(--dock-insertion-border);
+    border-radius: var(--radius-small);
+    background: var(--dock-insertion-bg);
+}

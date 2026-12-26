@@ -1,5 +1,8 @@
 package com.crystalgui.ui.service;
 
+import com.crystalgui.ui.dom.ScrollControls;
+import com.crystalgui.style.property.StylePropertyRegistry;
+import com.crystalgui.style.property.visual.Interactivity;
 import com.crystalgui.ui.dom.UIElement;
 import dev.vfyjxf.taffy.style.TaffyDisplay;
 import com.crystalgraphics.platform.input.CgKeyCodes;
@@ -131,11 +134,13 @@ public final class Focus {
     }
 
     /**
-     * The spec's full predicate: this node or a composed ancestor carries {@code inert}, OR a modal
-     * over this node's scope is open and this node is not inside it.
+     * The spec's full predicate: {@code interactivity: inert} here, or this node or a composed ancestor
+     * carrying {@code inert}, or a modal over this node's scope that this node is not inside.
      */
     public boolean isInert(@Nullable UIElement node) {
         if (node == null) return false;
+        // Inherited, so the node's own value answers for its ancestors
+        if (node.computedStyle().get(StylePropertyRegistry.INTERACTIVITY) == Interactivity.INERT) return true;
         for (UIElement at = node; at != null; at = at.composedParent()) {
             if (at.get(Attribute.INERT)) return true;
         }
@@ -481,7 +486,8 @@ public final class Focus {
     }
 
     /**
-     * Document order over the COMPOSED tree — the sequence Tab walks.
+     * Document order over the COMPOSED tree, except where a container has a {@code reading-flow} — the sequence Tab
+     * walks.
      *
      * <p>Walked rather than cached. The old engine kept a {@code hasFocusableDescendant} memo per
      * element to prune this, which is a per-FRAME shape; a tab ring is asked on a keystroke, and a
@@ -490,8 +496,23 @@ public final class Focus {
      */
     private static List<UIElement> order(UIElement scope) {
         List<UIElement> out = new ArrayList<>();
-        for (UIElement node : scope.composedSubtree()) out.add(node);
+        walk(scope, out);
         return out;
+    }
+
+    private static void walk(UIElement node, List<UIElement> out) {
+        out.add(node);
+        for (UIElement child : ReadingSequence.of(node)) {
+            // A carousel's controls are tabbed to where they are laid out: beside it
+            ScrollControls controls = child.scrollControls();
+            if (controls != null) {
+                for (UIElement each : controls.before()) walk(each, out);
+            }
+            walk(child, out);
+            if (controls != null) {
+                for (UIElement each : controls.after()) walk(each, out);
+            }
+        }
     }
 
     // ── Bookkeeping ──────────────────────────────────────────────────────────

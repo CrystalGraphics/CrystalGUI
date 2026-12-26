@@ -27,11 +27,10 @@ public class ConfiguratorGroup extends UIElement {
 
     public static final Name NAME = Name.of("configuratorgroup");
 
-    public static final String GROUP_CLASS = "__configurator-group__";
-    public static final String HEAD_CLASS = "__head__";
-    public static final String ARROW_CLASS = "__arrow__";
-    public static final String CONTENT_CLASS = "__content__";
-    public static final String COLLAPSED_CLASS = "__collapsed__";
+    public static final String HEAD_CLASS = "config-group-header";
+    public static final String ARROW_CLASS = "config-group-arrow";
+    public static final String CONTENT_CLASS = "config-group-content";
+    public static final String COLLAPSED_STATE = "collapsed";
 
     /** The no-argument constructor the registry's factory needs. */
     public ConfiguratorGroup() {
@@ -64,15 +63,14 @@ public class ConfiguratorGroup extends UIElement {
     public ConfiguratorGroup(String titleText, boolean startCollapsed) {
         super(NAME);
         this.titleText = titleText;
-        addClass(GROUP_CLASS);
         head.addClass(HEAD_CLASS);
         arrow.addClass(ARROW_CLASS);
-        // A real vector chevron (overlay: shape("chevron-down") in default.css), not a glyph — the
+        // A real vector chevron (overlay: shape("chevron-down") in the built-in stylesheet), not a glyph — the
         // bundled Minecraft font has no triangle character at all, "v" was always a stand-in.
-        // Which WAY it points is still CSS's business: `.__collapsed__` rotates the same shape, so
+        // Which WAY it points is still CSS's business: `:state(collapsed)` rotates the same shape, so
         // the open and closed states are one drawable and no Java decides what closed looks like.
         title = new UIText(titleText);
-        title.addClass("__title__");
+        title.addClass("config-group-title");
         // The whole head toggles, so neither part may eat the press — the arrow is a 8px target and
         // aiming at it is not something anyone should have to do.
         arrow.setHitTest(false);
@@ -108,7 +106,7 @@ public class ConfiguratorGroup extends UIElement {
     public ConfiguratorGroup setCollapsed(boolean value) {
         boolean changed = this.collapsed != value;
         this.collapsed = value;
-        if (value) addClass(COLLAPSED_CLASS); else removeClass(COLLAPSED_CLASS);
+        setState(COLLAPSED_STATE, value);
         // The arrow's rotation and the content's display both hang off the class, in CSS. Nothing here
         // sets a size, an angle or a duration -- that is the project's rule and it is what lets a theme
         // animate the disclosure without this class gaining a tween.

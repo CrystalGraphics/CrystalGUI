@@ -1,0 +1,237 @@
+/* Text editor: the code editor's page, its gutter, and what it draws over the text.
+ *
+ *   texteditor                      :state(gutter-right)
+ *     .editor-gutter                the strip of line numbers
+ *       .editor-line-number
+ *     .editor-gutter-edge           the line between it and the text
+ *     .editor-fold-column
+ *       .editor-fold                the arrow beside a block, :state(collapsed)
+ *     .editor-viewport              what shows of the text
+ *       .editor-current-line
+ *       .editor-ruler
+ *       .editor-scroll-layer        moves as the text scrolls
+ *         .editor-line              a row, holding its .syntax-text (syntax.css)
+ *         .editor-selection
+ *         .editor-indent-guide      :state(active) around the block the caret is in
+ *         .editor-whitespace        a dot for a space
+ *         .editor-fold-placeholder  the ... in place of folded rows
+ *         .editor-caret
+ *     .editor-quick-fix             the light bulb
+ *     .editor-zoom                  :state(shown)
+ *       .editor-zoom-label  .editor-zoom-reset
+ *
+ * Problems in the text: inspections.css. Changed lines: diff.css. The bar over it: find-bar.css.
+ * A scheme sets --editor-* and --syntax-* (schemes/base.css).
+ */
+
+texteditor,
+.syntax-text {
+    color: var(--editor-fg);
+    font-family: var(--font-mono);
+}
+
+texteditor {
+    overflow: auto;
+    padding-left: 2px;
+    padding-right: 6px;
+    background: var(--editor-bg);
+    line-height: 1.4;
+    caret-width: 2px;
+
+    /* Keeps the z-indices below inside the editor */
+    isolation: isolate;
+
+    /* Room for the scrollbar over it */
+    &:state(gutter) {
+        padding-right: var(--scrollbar-gutter, 14px);
+    }
+
+    &::part(v-scroller),
+    &::part(h-scroller),
+    &::part(corner) {
+        z-index: 7;
+    }
+
+    /* ── The text ────────────────────────────────────────────────────────────────────────────────────────────────── */
+
+    /* Every layer has its own z-index: at the same one, what was made first is drawn first, and the caret is made
+       before the lines. From the back: the current line, the selection and guides, the text, the caret */
+
+    .editor-viewport {
+        z-index: 0;
+        overflow: hidden;
+    }
+
+    .editor-scroll-layer {
+        position: absolute;
+        top: 0;
+        left: 0;
+        z-index: 0;
+        width: 100%;
+        height: 100%;
+    }
+
+    /* Never wrapped: the editor puts row N at N times the line height */
+    .editor-line {
+        z-index: 0;
+        min-width: 100%;
+        justify-content: center;
+        white-space: nowrap;
+    }
+
+    .editor-current-line {
+        z-index: -2;
+        background-color: var(--editor-current-line);
+    }
+
+    .editor-selection {
+        z-index: -1;
+        background-color: var(--editor-selection-bg);
+    }
+
+    .editor-caret {
+        z-index: 1;
+        background-color: var(--editor-caret);
+    }
+
+    .editor-indent-guide {
+        z-index: -1;
+        background-color: var(--editor-indent-guide);
+
+        &:state(active) {
+            background-color: var(--editor-indent-guide-active);
+        }
+    }
+
+    .editor-whitespace {
+        z-index: 0;
+        color: var(--editor-whitespace);
+        white-space: nowrap;
+    }
+
+    .editor-ruler {
+        z-index: 4;
+        background-color: var(--editor-ruler);
+    }
+
+    /* ── The gutter ──────────────────────────────────────────────────────────────────────────────────────────────── */
+
+    /* TextEditor measures its paddings and margin to place the text */
+    .editor-gutter {
+        z-index: 6;
+        margin-right: 0.7em;
+        padding-left: 0.4em;
+        padding-right: 1.4em;
+        overflow: hidden;
+        background-color: var(--editor-gutter-bg);
+    }
+
+    .editor-line-number {
+        justify-content: center;
+        align-items: flex-end;
+        color: var(--editor-line-number);
+        white-space: nowrap;
+    }
+
+    .editor-gutter-edge {
+        z-index: 4;
+        background-color: var(--editor-gutter-edge);
+    }
+
+    .editor-quick-fix {
+        z-index: 5;
+        width: 24px;
+        height: 24px;
+        overlay: icon("crystalgui:actions/quick-fix");
+        cursor: pointer;
+    }
+
+    /* ── Folded code ─────────────────────────────────────────────────────────────────────────────────────────────── */
+
+    .editor-fold-column {
+        z-index: 7;
+    }
+
+    .editor-fold {
+        z-index: 5;
+        justify-content: center;
+        align-items: center;
+        overlay: shape("chevron-down");
+        color: var(--editor-fold);
+        cursor: pointer;
+
+        &:hover {
+            color: var(--editor-fold-active);
+        }
+
+        &:state(collapsed) {
+            overlay: shape("chevron-right");
+            color: var(--editor-fold-active);
+        }
+    }
+
+    .editor-fold-placeholder {
+        z-index: 1;
+        justify-content: center;
+        align-items: center;
+        background-color: var(--editor-fold-placeholder-bg);
+        color: var(--editor-fold-placeholder-fg);
+        white-space: nowrap;
+        cursor: pointer;
+
+        &:hover {
+            background-color: var(--editor-fold-placeholder-hover-bg);
+            color: var(--editor-fold-placeholder-hover-fg);
+        }
+    }
+
+    /* ── The size of the text, shown as it changes ───────────────────────────────────────────────────────────────── */
+
+    .editor-zoom {
+        z-index: 7;
+        flex-direction: row;
+        justify-content: center;
+        align-items: center;
+        gap: 12px;
+        padding: 0 16px;
+        border-radius: var(--radius-control);
+        background-color: var(--editor-zoom-bg);
+        opacity: 0;
+        transition: opacity var(--motion-fade-slow);
+
+        &:state(shown) {
+            opacity: 1;
+        }
+    }
+
+    .editor-zoom-label {
+        color: var(--editor-zoom-fg);
+        font-size: var(--font-size-body);
+        white-space: nowrap;
+    }
+
+    /* A button that looks like a link */
+    .editor-zoom-reset {
+        min-height: 0;
+        padding: 0;
+        outline: none;
+        border-radius: 0;
+        background: none;
+        color: var(--editor-zoom-link);
+        font-size: var(--font-size-body);
+        text-shadow: none;
+        white-space: nowrap;
+
+        &:hover {
+            background: none;
+            color: var(--editor-zoom-link);
+            text-decoration-line: underline;
+        }
+
+        &:active {
+            background: none;
+            color: var(--editor-zoom-link-pressed);
+            text-decoration-line: underline;
+        }
+    }
+}

@@ -1,0 +1,144 @@
+# The pictures in docs/css/core/19-fonts.md, in the order the page shows them.
+#   python tools/studio/studio.py take css/core/19-fonts
+
+page = "docs/css/core/19-fonts.md"
+images = "docs/images/css/core/19-fonts"
+examples = ["css/core/19-fonts"]
+scene = "default"
+
+[defaults]
+app = "wolfquest:signs"
+sheet = "wolfquest:signs"
+window = [60, 40, 800, 470]
+scale = 1.6
+crop = ".street"
+around = 0
+
+[lesson]
+fetched = ["src/main/resources/assets/wolfquest/ui/fonts/medieval.ttf", "src/main/resources/assets/wolfquest/ui/fonts/OFL.txt"]
+starter = "docs/examples/css/core/19-fonts"
+sheet = "src/main/resources/assets/wolfquest/ui/styles/signs.css"
+
+
+# Where you'd use it: four small game UIs
+
+[[picture]]
+name = "make"
+on = ".scene"
+crop = ".scene"
+around = 0
+columns = 2
+scale = 3
+window = [20, 20, 640, 400]
+cursor = false
+css = '''
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 280px; height: 220px; position: relative; align-items: center; justify-content: center; background: #2b3445; }
+text { color: #f8fafc; font-size: 15px; white-space: nowrap; }
+
+'''
+panel = [
+    { label = "damage", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "hit", children = [{ kind = "text", class = "n a", text = "-12" }, { kind = "text", class = "n b", text = "-48!" }, { kind = "text", class = "n c", text = "+20" }] }] }] }, rules = '''
+.hit { width: 220px; height: 170px; font-family: "Minecraft"; }
+.n { position: absolute; text-shadow: 3px 3px 0 #141a26; }
+.a { left: 10px; top: 80px; color: #ffd257; font-size: 30px; }
+.b { left: 70px; top: 16px; color: #ff5b5b; font-size: 54px; }
+.c { left: 130px; top: 116px; color: #6fdc8c; font-size: 36px; }
+''' },
+    { label = "a poster", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "poster", children = [{ kind = "text", class = "w", text = "Wanted" }, { kind = "text", class = "f", text = "🐉" }, { kind = "text", class = "r", text = "900 gold" }] }] }] }, rules = '''
+@font-face {
+    font-family: "Poster";
+    src: url("wolfquest:ui/fonts/medieval.ttf");
+}
+.poster { width: 160px; align-items: center; padding: 12px; background: #e8d5a8; font-family: "Poster"; }
+.poster text { color: #4a2f16; }
+.w { font-size: 38px; }
+.f { font-size: 58px; }
+.r { font-size: 24px; }
+''' },
+    { label = "coordinates", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "map", children = [{ kind = "text", text = "X   1204" }, { kind = "text", text = "Y     64" }, { kind = "text", text = "Z   -381" }] }] }] }, rules = '''
+.map { padding: 14px 20px; gap: 4px; border-radius: 12px; background: #0f141d; font-family: "JetBrains Mono"; }
+.map text { color: #8ff0b0; font-size: 24px; white-space: pre; }
+''' },
+    { label = "a tooltip", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "tip", children = [{ kind = "text", class = "t", text = "Moonfang" }, { kind = "text", class = "s", text = "+7 attack" }, { kind = "text", class = "q", text = "It hums at night." }] }] }] }, rules = '''
+.tip { width: 200px; gap: 6px; padding: 16px; border: 2px solid #b57bff; border-radius: 14px; background: #1d1730; }
+.t { color: #d9b8ff; font-size: 26px; font-weight: bold; }
+.s { font-size: 18px; }
+.q { color: #a99cc9; font-size: 17px; font-style: italic; }
+''' },
+]
+
+# At the top: the four signs with their fonts, then without
+
+[[picture]]
+name = "finished"
+step = 7
+
+[[picture]]
+name = "start"
+css_file = "docs/examples/css/core/19-fonts/src/main/resources/assets/wolfquest/ui/styles/signs.css"
+
+# Steps 1 to 5: each sign as it's finished
+
+[[picture]]
+name = "step-1"
+step = 1
+crop = ".blocks"
+window = [10, 10, 800, 470]
+scale = 2
+# Opens at step 7's small size for a moment, then at its own
+allows = "reaches past its window's content"
+
+[[picture]]
+name = "step-2"
+step = 2
+crop = ".arcade"
+window = [10, 10, 800, 470]
+scale = 2
+
+[[picture]]
+name = "step-3"
+step = 3
+crop = ".race"
+window = [10, 10, 800, 470]
+scale = 2
+
+[[picture]]
+name = "step-5"
+step = 5
+crop = ".tavern"
+window = [10, 10, 800, 470]
+scale = 2
+
+# Step 6: the same sign with its file missing
+
+[[picture]]
+name = "step-6"
+step = 6
+crop = ".tavern"
+window = [10, 10, 800, 470]
+scale = 2
+# Its own name for the font: the other shots, open beside it, have Tavern
+change = [["medieval.ttf", "missing.ttf"], ['font-family: "Tavern";', 'font-family: "Gone";'], ['"Tavern", "Minecraft"', '"Gone", "Minecraft"']]
+allows = "No source of the @font-face"
+
+# Step 7: one letter, before and after
+
+[[picture]]
+name = "step-7"
+step = 7
+# Only the race sign, in a window small enough to be shown this large
+window = [10, 10, 420, 270]
+crop = [140, 191, 160, 40]
+scale = 4
+columns = 1
+panel = [{ label = "before", rules = ".street { grid-template-columns: 370px; grid-template-rows: 196px; } .tavern, .blocks, .arcade { display: none; } .race .small { font-variant-alternates: normal; }" }, { label = "with round-a", rules = ".street { grid-template-columns: 370px; grid-template-rows: 196px; } .tavern, .blocks, .arcade { display: none; }" }]
+
+# Try it yourself: green neon
+
+[[picture]]
+name = "try-it-1"
+answer = "green neon"
+crop = ".arcade"
+window = [10, 10, 800, 470]
+scale = 2

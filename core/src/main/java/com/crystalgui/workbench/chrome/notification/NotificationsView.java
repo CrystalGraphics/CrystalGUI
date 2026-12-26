@@ -47,51 +47,15 @@ public class NotificationsView extends UIElement {
 
     public static final Name NAME = Name.of("notificationsview");
 
-    public static final String PANEL_CLASS = "__notifications__";
     /** The strip above the list, holding the section name and Clear all. */
-    public static final String HEAD_CLASS = "__head__";
-    public static final String TITLE_CLASS = "__title__";
+    public static final String HEAD_CLASS = "notifications-head";
+    public static final String TITLE_CLASS = "notifications-title";
     /** The Clear all link. A link rather than a button, matching the entries' own actions. */
-    public static final String CLEAR_CLASS = "__clear__";
-    public static final String LIST_CLASS = "__notification-list__";
+    public static final String CLEAR_CLASS = "notifications-clear";
+    public static final String LIST_CLASS = "notifications-list";
 
-    /** One notification. */
-    public static final String ENTRY_CLASS = NotificationCard.ENTRY_CLASS;
-    public static final String ICON_CLASS = NotificationCard.ICON_CLASS;
-    public static final String MESSAGE_CLASS = NotificationCard.MESSAGE_CLASS;
-    public static final String TIME_CLASS = NotificationCard.TIME_CLASS;
-    public static final String DETAIL_CLASS = NotificationCard.DETAIL_CLASS;
-    public static final String ACTIONS_CLASS = NotificationCard.ACTIONS_CLASS;
-
-    /** The line naming who did it. @see Notification#withAttribution */
-    public static final String ATTRIBUTION_CLASS = NotificationCard.ATTRIBUTION_CLASS;
-
-    /** The drawn mark on that line -- a rounded box, not a character. */
-    public static final String ATTRIBUTION_DOT_CLASS = NotificationCard.ATTRIBUTION_DOT_CLASS;
-
-    /** The name itself, so the mark and the word can be sized apart. */
-    public static final String ATTRIBUTION_TEXT_CLASS = NotificationCard.ATTRIBUTION_TEXT_CLASS;
-
-    /**
-     * Carried by a card that ends in an action row rather than in text.
-     *
-     * <p>The space under a card is wanted below a LINE OF TEXT and not below a row of controls, which
-     * carries weight of its own -- and no selector can ask what a card ends with, so the card says.</p>
-     */
-    public static final String HAS_ACTIONS_CLASS = NotificationCard.HAS_ACTIONS_CLASS;
-    public static final String ACTION_CLASS = NotificationCard.ACTION_CLASS;
-    /** A quieter action, and the "Don't show again" link. @see com.crystalgui.core.notify.Notification */
-    public static final String ACTION_SECONDARY_CLASS = NotificationCard.ACTION_SECONDARY_CLASS;
-    /** The line holding the title and the timestamp, which sit at opposite ends. */
-    public static final String ENTRY_HEAD_CLASS = NotificationCard.ENTRY_HEAD_CLASS;
     /** Shown only while there is nothing to show. */
-    public static final String EMPTY_CLASS = "__notifications-empty__";
-    /** A balloon's dismiss button. Not drawn in the list — see the class note. */
-    public static final String CLOSE_CLASS = NotificationCard.CLOSE_CLASS;
-
-    /** Severity, as a class the sheet colours — never a colour written from here. */
-    public static final String SEVERITY_PREFIX = NotificationCard.SEVERITY_PREFIX;
-
+    public static final String EMPTY_CLASS = "notifications-empty";
     private final UIElement head = new UIElement();
     private final UIText title = new UIText("Timeline");
     private final UIText clearAll = new UIText("Clear all");
@@ -108,7 +72,6 @@ public class NotificationsView extends UIElement {
 
     public NotificationsView() {
         super(NAME);
-        addClass(PANEL_CLASS);
         whileConnected(() -> NotificationService.current().onDidChange.subscribe(this::apply));
         // OPENING THE PANEL IS READING IT, which is why the mark is here and not in a click handler.
         onConnected(() -> {
@@ -121,10 +84,10 @@ public class NotificationsView extends UIElement {
         title.setHitTest(false);
         clearAll.addClass(CLEAR_CLASS);
         clearAll.setFocusPolicy(FocusPolicy.CLICK);
-        clearAll.onMouseDown.attachListener((element, event) -> {
+        clearAll.onMouseDown.connect(event -> {
             event.stopPropagation();
             NotificationService.current().clear();
-        }, false, true);
+        });
         head.append(title);
         head.append(clearAll);
 

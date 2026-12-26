@@ -59,7 +59,7 @@ public class CssSyntaxTest {
             else if (rule.atRule() != null) out.append(rule.atRule()).append(' ');
             else out.append(rule.selectors().get(0).text()).append(rule.order()).append(rule.scope() == null ? "" : "s").append(' ');
         }
-        assertEquals("a0 b1s stray c2s @media e-1s f3s stray g4", out.toString().trim());
+        assertEquals("a0 b1s stray c2s d3s e-1s f4s stray g5", out.toString().trim());
         for (CssSourceModel.Rule rule : CssSourceModel.parse(css).rules()) {
             assertEquals(!List.of("a", "g").contains(rule.selectors().get(0).text()), rule.scoped());
         }
@@ -72,7 +72,7 @@ public class CssSyntaxTest {
     @Test
     public void aMistakeCostsOnlyWhatItIsIn() {
         assertEquals("a {y:2;}", rules("a { nonsense; y: 2; x: ; : 3 }"));
-        assertEquals("a {y:2;} b {z:3;}", rules("a { &:hover { x: 1; } y: 2 } } b { z: 3 }"));
+        assertEquals("a {y:2;} a:hover {x:1;} b {z:3;}", rules("a { &:hover { x: 1; } y: 2 } } b { z: 3 }"));
         assertEquals("a {x:rgb(1;} b {y:2;}", rules("a { x: rgb(1 } b { y: 2 }"));
         assertEquals("a {--x:rgb(1;} b {y:2;}", rules("a { --x: rgb(1 } b { y: 2 }"));
         assertEquals("a {x:1;}", rules("a { x: 1"));
@@ -82,9 +82,9 @@ public class CssSyntaxTest {
 
     @Test
     public void anAtRuleIsSkippedWithEverythingInIt() {
-        assertEquals("@media{} a {x:1;} @import{}",
-                rules("@media (.tip) { text { color: red } b { x: 2 } } a { x: 1 } @import 'x';"));
-        assertEquals(1, StyleSheet.parse("@media (.tip) { text { z-index: 1; } } a { z-index: 2; }").getRules().size());
+        assertEquals("@page{} a {x:1;} @import{}",
+                rules("@page (.tip) { text { color: red } b { x: 2 } } a { x: 1 } @import 'x';"));
+        assertEquals(1, StyleSheet.parse("@page (.tip) { text { z-index: 1; } } a { z-index: 2; }").getRules().size());
     }
 
     @Test
@@ -112,7 +112,7 @@ public class CssSyntaxTest {
             assertNotNull(written);
             assertTrue(model.textOf(written.range()).startsWith(rule.place().selectors()));
         }
-        assertEquals(".c { z-index: 2; }", model.textOf(model.ruleAt(2).range()));
+        assertEquals("a rule in @media is numbered too", ".c { z-index: 2; }", model.textOf(model.ruleAt(3).range()));
     }
 
     @Test
@@ -120,7 +120,7 @@ public class CssSyntaxTest {
         StyleSheet sheet = StyleSheet.parse("\n\n.a { z-index: 1; }\n.b,\n.c { z-index: 2; }", "mymod:quests");
         assertEquals("mymod:quests:3 '.a { z-index }'", sheet.getRules().get(0).place().of("z-index"));
         assertEquals("mymod:quests:4 '.b, .c { z-index }'", sheet.getRules().get(2).place().of("z-index"));
-        assertEquals("crystalgui:ua/core", StyleSheet.DEFAULT.getRules().get(0).place().sheet());
+        assertEquals("crystalgui:ui/styles/base/reset.css", StyleSheet.DEFAULT.getRules().get(0).place().sheet());
         assertTrue(StyleSheet.DEFAULT.getRules().get(0).place().line() > 1);
     }
 

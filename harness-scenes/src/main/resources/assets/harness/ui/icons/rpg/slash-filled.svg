@@ -1,0 +1,14 @@
+<!-- slash.svg the other way round: the panel is the bright part, and the blade along it is nearly black. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 1080" width="380" height="1080">
+    <defs>
+        <linearGradient id="shade" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#000" stop-opacity="0.16"/>
+            <stop offset="1" stop-color="#000" stop-opacity="0"/>
+        </linearGradient>
+    </defs>
+    <path d="M0 0H345L112 1080H0Z" fill="currentColor"/>
+    <path d="M0 0H345L112 1080H0Z" fill="url(#shade)"/>
+    <path d="M339 0H350L121 1080H102Z" fill="currentColor"/>
+    <path d="M339 0H350L121 1080H102Z" fill="#000" fill-opacity="0.9"/>
+    <path d="M150.7 940L214 1080H205L144.7 968Z" fill="currentColor"/>
+</svg>

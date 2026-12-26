@@ -1,0 +1,232 @@
+/* Tabs: a strip of tabs, and the pane of the chosen one.
+ *
+ *   tabview                       :state(top | bottom | left | right), the side its strip is on
+ *                                 :state(squeeze | wrap), what it does when its tabs don't fit; otherwise it scrolls
+ *     .tab-strip                  :state(empty), :state(clipped-start), :state(clipped-end)
+ *       .tab-strip-header         an app's own, before the tabs of a side strip
+ *       .tab-rail                 holds the tabs
+ *         tab                     :checked is the chosen one
+ *           ::part(pre-icon), ::part(label), ::part(close)
+ *         .tab-heading            a name over a group of them
+ *       .tab-strip-footer         an app's own, after them
+ *       .tab-indicator            the scrollbar of the strip
+ *       .tab-strip-fade           .fade-start or .fade-end, over an end that has more tabs
+ *       .tab-strip-actions        an app's own buttons, at the far end
+ *     .tab-panes
+ *       .tab-pane
+ *
+ * Written with >, because a pane can hold another tab view.
+ * A theme sets --tab-*, --radius-control and --radius-panel.
+ */
+
+tabview {
+    width: 100%;
+    height: 100%;
+
+    > .tab-strip {
+        background: var(--tab-strip-bg);
+
+        &:state(empty) {
+            display: none;
+        }
+
+        > .tab-rail {
+            align-items: flex-end;
+        }
+
+        > .tab-indicator {
+            height: 4px;
+        }
+
+        > .tab-strip-actions {
+            position: absolute;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            flex-direction: row;
+            align-items: center;
+        }
+
+        > .tab-strip-fade {
+            display: none;
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 32px;
+        }
+
+        > .fade-start {
+            left: 0;
+            background: linear-gradient(to left, transparent, var(--tab-strip-bg));
+        }
+
+        > .fade-end {
+            right: 0;
+            background: linear-gradient(to right, transparent, var(--tab-strip-bg));
+        }
+
+        &:state(clipped-start) > .fade-start,
+        &:state(clipped-end) > .fade-end {
+            display: flex;
+        }
+    }
+
+    > .tab-panes {
+        background: var(--tab-pane-bg);
+        background-clip: padding-box;
+
+        > .tab-pane {
+            width: 100%;
+            height: 0;
+            flex-grow: 1;
+
+            > graphview,
+            > canvasview {
+                border-radius: var(--radius-panel);
+            }
+        }
+    }
+}
+
+/* ── When the tabs don't fit ─────────────────────────────────────────── */
+
+tabview:state(squeeze) > .tab-strip > .tab-rail {
+    overflow: hidden;
+
+    > tab {
+        min-width: 48px;
+        max-width: max-content;
+        flex: 1 1 0;
+
+        &::part(label) {
+            min-width: 0;
+            flex-shrink: 1;
+            white-space: nowrap;
+            overflow: hidden;
+        }
+
+        &::part(close) {
+            display: none;
+        }
+
+        &:hover::part(close),
+        &:checked::part(close) {
+            display: flex;
+        }
+    }
+}
+
+tabview:state(wrap) > .tab-strip > .tab-rail {
+    flex-wrap: wrap;
+    overflow: hidden;
+}
+
+/* ── Strips down a side ──────────────────────────────────────────────── */
+
+tabview:is(:state(left), :state(right)) > .tab-strip {
+    > .tab-rail {
+        align-items: stretch;
+    }
+
+    /* Over the rail's outer edge. TabView sets its top and bottom, between the header and the footer */
+    > .tab-indicator {
+        position: absolute;
+        width: 4px;
+        height: auto;
+    }
+
+    > .tab-strip-fade {
+        left: 0;
+        right: 0;
+        width: auto;
+        height: 32px;
+    }
+
+    > .fade-start {
+        top: 0;
+        bottom: auto;
+        background: linear-gradient(to top, transparent, var(--tab-strip-bg));
+    }
+
+    > .fade-end {
+        top: auto;
+        bottom: 0;
+        background: linear-gradient(to bottom, transparent, var(--tab-strip-bg));
+    }
+}
+
+tabview:state(left) > .tab-strip > .tab-indicator {
+    right: 0;
+}
+
+tabview:state(right) > .tab-strip > .tab-indicator {
+    left: 0;
+}
+
+/* ── A tab ───────────────────────────────────────────────────────────── */
+
+tab,
+.problems-tab {
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    padding: 2px 8px;
+    /* There while it can't be seen, so choosing a tab changes its colours and nothing's size */
+    border: var(--border-width) solid transparent;
+    border-radius: var(--radius-control);
+    background: var(--tab-bg);
+    background-clip: padding-box;
+    color: var(--tab-fg);
+    text-shadow: none;
+    cursor: pointer;
+
+    &:hover {
+        background: var(--tab-hover-bg);
+        background-clip: padding-box;
+    }
+
+    &:checked,
+    &:state(selected) {
+        border-color: var(--tab-active-border);
+        background: var(--tab-active-bg);
+        color: var(--tab-active-fg);
+    }
+
+    &:disabled {
+        background: var(--tab-disabled-bg);
+        background-clip: padding-box;
+        color: var(--tab-disabled-fg);
+    }
+
+    &::part(pre-icon) {
+        width: 22px;
+        height: 22px;
+        flex-shrink: 0;
+        margin-right: 6px;
+        overlay-size: contain;
+    }
+
+    &::part(close) {
+        width: 22px;
+        height: 22px;
+        min-width: 0;
+        min-height: 0;
+        flex-shrink: 0;
+        margin-left: 6px;
+        padding: 0;
+        background: transparent;
+        overlay: shape("cross");
+        color: var(--tab-close-fg);
+        opacity: 0;
+        cursor: pointer;
+    }
+
+    &:hover::part(close),
+    &:checked::part(close) {
+        opacity: 1;
+    }
+
+    &::part(close):hover {
+        color: var(--tab-close-hover-fg);
+    }
+}

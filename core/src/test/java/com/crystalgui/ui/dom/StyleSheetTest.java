@@ -1,5 +1,6 @@
 package com.crystalgui.ui.dom;
 
+import com.crystalgui.style.sheet.DeclarationParser;
 import static org.junit.Assert.assertNotEquals;
 import com.crystalgui.style.property.visual.OutlineStyle;
 import com.crystalgui.style.property.visual.color.StyleColor;
@@ -219,7 +220,7 @@ public class StyleSheetTest extends UiDocumentTestBase {
         // They silently diverged once already (the property was reverted in one commit, this
         // assertion updated to a different font two commits later), so if you change one, change both.
         //
-        // PROPORTIONAL. The monospace face is applied by ua/editor.css to the editor and to `.__syntax__`
+        // PROPORTIONAL. The monospace face is applied by editor/text-editor.css to the editor and to `.syntax-text`
         // rather than being the default for every widget — mono chrome was tried and is not what either
         // reference does. @see FontFamilyCacheTest for what an entry may be.
         assertEquals(java.util.List.of("IBM Plex Sans", "Twemoji"),
@@ -248,10 +249,8 @@ public class StyleSheetTest extends UiDocumentTestBase {
 
     /** Every form sets all seven longhands, as a CSS shorthand resets what it omits. */
     @Test
-    public void outlineWithFunctionValueResolvesToTheDrawableSlot() {
-        var decls = outlineDecls("asset(\"crystalgui:ore\", \"focus-ring\")");
-        assertEquals(7, decls.size());
-        assertNotEquals(CgUiImage.NONE, valueOf(decls, StylePropertyRegistry.OUTLINE_IMAGE_SOURCE));
+    public void outlineTakesNoPicture() {
+        assertEquals(0, DeclarationParser.parseBlock("outline: asset(\"crystalgui:ore\", \"focus-ring\")").size());
     }
 
     @Test
@@ -368,8 +367,8 @@ public class StyleSheetTest extends UiDocumentTestBase {
     public void maskShorthandStillParsesAlongsideItsLonghands() {
         var decls = StyleSheet.parse(".a { mask: #FFFFFF; mask-offset: -2px; }")
                 .getRules().get(0).declarations();
-        assertEquals(3, decls.size());
-        assertTrue(declares(decls, StylePropertyRegistry.MASK));
+        assertEquals(10, decls.size());
+        assertTrue(declares(decls, StylePropertyRegistry.MASK_IMAGE));
         assertTrue(declares(decls, StylePropertyRegistry.MASK_OFFSET));
     }
 
@@ -415,11 +414,11 @@ public class StyleSheetTest extends UiDocumentTestBase {
 
     @Test
     public void spriteRejectsAnUnknownTrailingArg() {
-        var decls = StyleSheet.parse(
+        var rules = StyleSheet.parse(
                         ".a { background: sprite(\"t.png\", \"0 0 16 16\", \"4 4 4 4\", \"wobble\"); }")
-                .getRules().get(0).declarations();
-        assertTrue("an unparseable sprite() must not yield an image",
-                decls.isEmpty() || decls.get(0).value().compute() == null);
+                .getRules();
+        // The whole declaration is invalid, so the rule is left with nothing
+        assertTrue("an unparseable sprite() must not yield an image", rules.isEmpty());
     }
 
     @Test

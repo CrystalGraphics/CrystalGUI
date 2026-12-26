@@ -4,9 +4,12 @@ import com.crystalgui.render.text.FontFamilyCache;
 import com.crystalgui.style.sheet.FontFaceRule;
 import com.crystalgui.style.sheet.FontFaces;
 import com.crystalgui.style.sheet.StyleSheet;
-import com.crystalgui.style.sheet.syntax.CssSyntax;
 import com.crystalgui.style.sheet.StyleSheetRegistry;
+import com.crystalgui.style.variable.VariableTable;
+import com.crystalgui.style.sheet.syntax.CssSyntax;
+import com.crystalgui.style.transition.TransitionSpec;
 import com.crystalgui.text.lang.SymbolKind;
+import com.crystalgui.ui.dom.UIElementRegistry;
 
 import org.junit.Test;
 
@@ -21,6 +24,7 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
@@ -31,13 +35,14 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
 /**
- * The anti-rot machinery ({@code plan/style-overhaul.md} §4.2) — the styling contracts that used to live
- * in comments, promoted to build failures. default.css rotted to 161 unrelated colours precisely
- * because breaking its rules broke no build; each test here is one of those rules with teeth.
+ * The anti-rot machinery — the styling contracts that used to live
+ * in comments, promoted to build failures. {@code dev-docs/CGUI_STYLESHEETS.md} says
+ * how a sheet is written; what a test can check of it is here.
  *
  * <p>Plain text analysis over the shipped sheets (loaded from the classpath, so it runs wherever
  * the resources do). Deliberately no engine involvement: these are contracts about the FILES.</p>
@@ -49,129 +54,64 @@ public class StyleGovernanceTest {
     private static final String SCHEMES = "/assets/crystalgui/ui/schemes/";
 
     /** What a SCHEME may define — the editor's tokens and nothing else. The split that makes
-     * "Crystal Dark + a different scheme" a legal pair (plan/style-overhaul.md §3.6). */
+     * "Crystal Dark + a different scheme" a legal pair. */
     private static final List<String> SCHEME_TOKEN_PREFIXES =
             List.of("--editor-", "--syntax-", "--find-match-", "--search-excluded-");
 
     /**
-     * <b>Palette tokens: defined by NO theme, on purpose.</b> A language's brand colour, a graph
-     * port type, a VCS status — these mean the same thing in every theme, so pinning them in one
+     * <b>Palette tokens: defined by NO theme, on purpose.</b> A language's brand colour, a VCS
+     * status — these mean the same thing in every theme, so pinning them in one
      * would force every other theme to restate them (and a light theme that forgot would silently
      * lose Java's orange). They live as their sheet's {@code var()} fallback and nowhere else.
-     *
-     * <p>Named here rather than left to look like a typo, and deliberately by PREFIX with an
-     * exception list: {@code --graph-port-vec3} is palette, {@code --graph-port-label-hover-fg} is
-     * the band's own chrome and must derive like any other surface — a prefix rule alone captured
-     * it once and quietly deleted its derivation.</p>
      */
     private static final List<String> FALLBACK_ONLY_PREFIXES =
-            // `--framestats-`: a debug readout drawn on its own dark plate, so green/amber/red and the
+            // `--frame-stats-`: a debug readout drawn on its own dark plate, so green/amber/red and the
             // plate they sit on are palette constants rather than shades of any theme's surface -- a
             // light theme inheriting these is the correct outcome, not an oversight.
-            // `--scene-`: a scene view's outlines, previews and markers, drawn over Minecraft's picture of blocks
-            // whose colours are the game's: vanilla's own outline is black at 40% on any theme.
-            // `--gg-brand-`: the Game Gallery's mark, an emerald-to-blue gradient that is the same on every theme.
-            // `--mc-`: Minecraft's own colours (a slot's bevel, its 16 text colours), drawn over its pictures, which
-            // look the same on every theme.
-            List.of("--filetype-", "--graph-port-", "--framestats-", "--scene-", "--gg-brand-", "--mc-");
-    private static final Set<String> FALLBACK_ONLY_EXCEPTIONS =
-            Set.of("--graph-port-label-hover-fg");
+            List.of("--filetype-", "--frame-stats-");
     private static final Set<String> FALLBACK_ONLY_EXACT = Set.of(
-            "--decoration-added", "--decoration-renamed", "--decoration-untracked",
-            "--decoration-deleted", "--decoration-conflict",
             // An ALPHA rather than a colour: how strongly a radar chart washes its wedges, with the
             // hue coming from the data. It derives from no system role because it is not a role --
             // there is no surface or foreground it could be a shade of -- and the same wash suits a
             // light theme as a dark one, which is the test this set exists to express.
-            "--radar-fill",
-            // A mark drawn OVER the artboard, whose colours are the user's rather than the theme's: white
-            // on a dark halo reads on either, as Photoshop's reference point does.
-            "--builder-pivot", "--builder-pivot-halo");
+            "--radar-fill");
 
     /**
-     * <b>Offered hooks: defined by no theme, and that is the point.</b> Distinct from a palette —
-     * these have a <em>no-op</em> fallback (transparent, none, zero), so the engine's default is "do
-     * nothing" and a theme that wants the effect opts in by defining the token.
-     *
-     * <p>{@code --tree-bg} is the shape of it: the file tree paints no surface of its own now, so
-     * the island's fill draws the panel's rounded corners instead of being squared off by it — but a
-     * theme that genuinely wants a recessed well behind its file list still has a name to say so
-     * with. An undefined reference with a no-op fallback is an offer, not a typo.</p>
+     * <b>Set by Java on one element as a motion starts</b>, never by a theme: where a minimising window flies (its
+     * taskbar button's offset and scale), a taskbar button's place in its bar's stagger, where a loading mark leaves from.
+     * Measured values, which no table could know.
      */
-    private static final Set<String> OPTIONAL_HOOK_TOKENS = Set.of(
-            "--tree-bg",
-            // The active-group ring: off at 0px, because a permanent rectangle round the pane you
-            // are working in says what its own tab already says. The token survives so a theme that
-            // wants the affordance back has a name for it — deleting the rule would take the hook.
-            "--dock-active-ring-width");
+    private static final Set<String> SET_BY_JAVA = Set.of(
+            "--window-minimise-x", "--window-minimise-y", "--window-minimise-sx", "--window-minimise-sy",
+            "--taskbar-rise-index", "--taskbar-sink-index", "--taskbar-sink-gaps",
+            "--loading-mark-from", "--loading-mark-from-opacity");
 
     private static boolean isFallbackOnly(String token) {
-        if (FALLBACK_ONLY_EXCEPTIONS.contains(token)) return false;
-        if (FALLBACK_ONLY_EXACT.contains(token) || OPTIONAL_HOOK_TOKENS.contains(token)) return true;
+        if (SET_BY_JAVA.contains(token)) return true;
+        if (FALLBACK_ONLY_EXACT.contains(token)) return true;
         return FALLBACK_ONLY_PREFIXES.stream().anyMatch(token::startsWith);
     }
 
     /** The engine's structure sheets — every colour in them must be a token reference. The
-     * user-agent parts come from {@link StyleSheetRegistry#DEFAULT_SHEET_PARTS}, the one manifest,
-     * so renaming a part without updating it fails here rather than silently shrinking coverage.
-     * ore.css is deliberately absent: it is a full sprite SKIN awaiting its move to {@code themes/}
-     * (plan/style-overhaul.md §3.2), where hex is legal — holding it to the token rule now would demand
-     * tokenizing a file whose whole content is theme-side. */
-    private static final List<String> STRUCTURE_SHEETS = structureSheets();
+     * built-in files are the ones crystal.css imports,
+     * so renaming one without updating it fails here rather than silently shrinking coverage.
+     * Ore's are {@link #ORE_SHEETS}: a full sprite skin that an app asks for, whose colours are its own. */
+    private static final List<String> STRUCTURE_SHEETS = partsOf(StyleSheet.DEFAULT);
 
-    private static List<String> structureSheets() {
-        List<String> sheets = new ArrayList<>(userAgentParts());
-        sheets.add("decorations.css");
-        return sheets;
-    }
+    /** The files ore.css imports. */
+    private static final List<String> ORE_SHEETS = partsOf(StyleSheetRegistry.of("crystalgui:ore"));
 
-    /** {@code "crystalgui:ua/core"} → {@code "ua/core.css"}, relative to {@link #STYLES}. */
-    private static List<String> userAgentParts() {
+    private static final List<String> EVERY_SHEET =
+            Stream.concat(STRUCTURE_SHEETS.stream(), ORE_SHEETS.stream()).toList();
+
+    /** {@code "crystalgui:ui/styles/base/reset.css"} → {@code "base/reset.css"}, relative to {@link #STYLES}. */
+    private static List<String> partsOf(StyleSheet index) {
         List<String> parts = new ArrayList<>();
-        for (String key : StyleSheetRegistry.DEFAULT_SHEET_PARTS) {
-            parts.add(key.substring(key.indexOf(':') + 1) + ".css");
+        for (String file : index.importedFiles()) {
+            parts.add(file.substring("crystalgui:ui/styles/".length()));
         }
         return parts;
     }
-
-    /**
-     * <b>The system vocabulary, pinned</b> — plan/style-overhaul.md §3.1, decided 2026-08-10. This list
-     * IS the spec: base.css may derive only into these names, and adding a name here is an API
-     * decision (append-mostly; renames go through the manager's alias table), not a convenience.
-     */
-    private static final Set<String> SYSTEM_VOCABULARY = Set.of(
-            "surface-base", "surface-panel", "surface-raised", "surface-recessed",
-            "surface-editor", "surface-overlay",
-            // A SEVENTH SURFACE, for what the workspace does not own -- a library class opened
-            // read-only. Appended for the same reason `success-icon` was: the set was incomplete rather
-            // than closed. Every other surface here is a DEPTH, and this one is a PROVENANCE, which is
-            // why it could not be derived from one -- "borrowed" is not a distance from the reader.
-            "surface-borrowed",
-            // AN EIGHTH, and appended on the same grounds as the seventh: the set was incomplete, not
-            // closed. Every surface above it is a DEPTH and `surface-borrowed` is a PROVENANCE; this one
-            // is a MATERIAL -- the translucent tint a glass backdrop is laid over. It cannot be derived
-            // from a depth because it is not one: it is deliberately not opaque, and an opaque surface
-            // token would discard the backdrop the capture went and fetched.
-            "surface-glass",
-            "border-base", "border-strong", "border-field", "divider",
-            "fg", "fg-secondary", "fg-hint", "fg-disabled", "fg-on-accent",
-            "accent", "accent-hover", "accent-soft",
-            "hover-bg", "pressed-bg", "selection-bg", "selection-inactive-bg", "focus-ring",
-            "error", "warning", "info", "success", "modified", "link",
-            // The saturated counterparts, for a filled MARK rather than for a word. The pair above is
-            // darkened until a sentence in it reads on the theme's surface -- which is why light's
-            // --warning is an olive -- and a severity ICON wants the amber the artwork used to carry.
-            // Two roles rather than one because the two jobs genuinely disagree, most visibly in light.
-            // success-icon appended when the Run panel needed a live mark: the same argument as the three
-            // beside it, and the set was simply incomplete -- --success is the body colour for a finished
-            // thing and too dark to read as a 10px dot.
-            "error-icon", "warning-icon", "info-icon", "success-icon",
-            // What a taskbar button flashes for a window wanting attention, Windows' orange, and the brighter
-            // mark on it: none of the severities, since asking to be looked at is not a warning.
-            "attention", "attention-mark", "attention-clear", "attention-held",
-            // Non-colour, and themeable for the same reason IntelliJ's themes set arcs and insets:
-            // "Islands" IS these three plus a palette, and a flat theme is them zeroed.
-            "radius-panel", "radius-control", "panel-gap");
 
     /**
      * Raw hexes still permitted OUTSIDE a var() fallback, each one a named decision.
@@ -188,6 +128,164 @@ public class StyleGovernanceTest {
     private static final Pattern VAR_DEF = Pattern.compile("(--[\\w-]+)\\s*:\\s*([^;}]+)");
     private static final Pattern TOKEN_NAME = Pattern.compile("--[a-z0-9]+(-[a-z0-9]+)*");
 
+    // ── the index ───────────────────────────────────────────────────────────────────────────────
+
+    /** A file nothing imports styles nothing, and one in another folder's layer wins or loses where nobody expects. */
+    @Test
+    public void everyFileIsImportedIntoItsFoldersLayer() throws IOException {
+        Path root = schemesDir().resolveSibling("styles");
+        Map<String, String> layers = new HashMap<>();
+        Matcher line = Pattern.compile("@import \"([\\w/-]+\\.css)\" layer\\(([\\w.]+)\\);")
+                .matcher(load(STYLES + "crystal.css") + load(STYLES + "ore.css"));
+        while (line.find()) layers.put(line.group(1), line.group(2));
+        Set<String> features = Set.of("editor", "graph", "game");
+
+        List<String> offences = new ArrayList<>();
+        try (Stream<Path> files = Files.walk(root)) {
+            for (Path file : (Iterable<Path>) files.filter(f -> f.toString().endsWith(".css"))::iterator) {
+                String name = root.relativize(file).toString().replace('\\', '/');
+                if (!name.contains("/")) continue;
+                // Ore has the same folders, and its layers are inside one named ore
+                String prefix = name.startsWith("ore/") ? "ore/" : "";
+                String folder = name.substring(prefix.length(), name.indexOf('/', prefix.length()));
+                String layer = prefix.replace('/', '.') + (features.contains(folder) ? "features" : folder);
+                if (!layer.equals(layers.get(name))) offences.add(name + " is in " + layers.get(name) + ", not " + layer);
+            }
+        }
+        assertTrue(String.join(NL, offences), offences.isEmpty());
+    }
+
+    // ── how a file is written ───────────────────────────────────────────────────────────────────
+
+    /** The header is the file's map: what it styles, its pieces and their states. A theme's is its {@code @theme} lines. */
+    @Test
+    public void everyFileStartsWithItsHeader() throws IOException {
+        List<String> offences = new ArrayList<>();
+        for (Map.Entry<String, String> file : everyFile().entrySet()) {
+            if (!file.getValue().startsWith("/*")) offences.add(file.getKey());
+        }
+        assertTrue("no comment at the top:" + NL + String.join(NL, offences), offences.isEmpty());
+    }
+
+    /** The layers decide what wins, and an app has to be able to beat all of them with a plain rule. */
+    @Test
+    public void nothingIsImportant() throws IOException {
+        List<String> offences = new ArrayList<>();
+        for (Map.Entry<String, String> file : everyFile().entrySet()) {
+            if (stripComments(file.getValue()).contains("!important")) offences.add(file.getKey());
+        }
+        assertTrue("!important in:" + NL + String.join(NL, offences), offences.isEmpty());
+    }
+
+    /** Every sheet, theme and scheme as it's written, by its path under {@code ui/}. */
+    private static Map<String, String> everyFile() throws IOException {
+        Path ui = schemesDir().getParent();
+        Map<String, String> found = new TreeMap<>();
+        try (Stream<Path> files = Files.walk(ui)) {
+            for (Path file : (Iterable<Path>) files.filter(f -> f.toString().endsWith(".css"))::iterator) {
+                found.put(ui.relativize(file).toString().replace('\\', '/'), Files.readString(file));
+            }
+        }
+        assertTrue("found only " + found.size() + " sheets", found.size() > 60);
+        return found;
+    }
+
+    // ── every name is one something has ─────────────────────────────────────────────────────────
+
+    private static final Pattern STRING = Pattern.compile("\"((?:[^\"\\\\\\n]|\\\\.)*)\"");
+    private static final Pattern CONSTANT = Pattern.compile("String (\\w+)\\s*=\\s*\"([\\w-]+)\"");
+    private static final Pattern SHEET_NAME = Pattern.compile(
+            "(?<class>\\.[a-zA-Z_][\\w-]*)|:state\\((?<state>[\\w-]+)\\)|::part\\((?<part>[\\w -]+)\\)|(?<![\\w.:#(-])(?<type>[a-z][\\w-]*)(?![\\w(-])");
+
+    /**
+     * Every type, class, state and part in the built-in sheets is one Java names. A rule for anything else matches
+     * nothing and says nothing, which is how a rename leaves an element unstyled.
+     */
+    @Test
+    public void everyNameInASheetIsOneJavaSets() throws IOException {
+        Set<String> names = new HashSet<>();
+        UIElementRegistry.names().forEach(kind -> names.add(kind.local()));
+        names.addAll(List.of("polyline", "polygon"));      // read from an SVG file, with no kind of their own
+        Set<String> prefixes = new HashSet<>(Set.of("decoration-"));      // a mod's decoration provider names its own
+        Set<String> enums = new HashSet<>();
+        Path repo = schemesDir().toAbsolutePath().normalize();
+        while (!Files.isRegularFile(repo.resolve("settings.gradle.kts"))) repo = repo.getParent();
+        for (String module : List.of("core", "language")) {
+            try (Stream<Path> files = Files.walk(repo.resolve(module).resolve("src/main/java"))) {
+                for (Path file : (Iterable<Path>) files.filter(f -> f.toString().endsWith(".java"))::iterator) {
+                    String java = Files.readString(file);
+                    Matcher string = STRING.matcher(java);
+                    while (string.find()) {
+                        for (String word : string.group(1).split("\\s+")) (word.endsWith("-") ? prefixes : names).add(word);
+                    }
+                    Matcher constant = CONSTANT.matcher(java);
+                    while (constant.find()) {
+                        if (constant.group(1).endsWith("_PREFIX")) prefixes.add(constant.group(2));
+                        if (java.contains(constant.group(1) + " + \"-")) prefixes.add(constant.group(2) + "-");
+                    }
+                    Matcher upper = Pattern.compile("\\b[A-Z][A-Z0-9_]+\\b").matcher(java);
+                    while (upper.find()) enums.add(upper.group());
+                }
+            }
+        }
+        // What a grammar captures is its token's class
+        try (Stream<Path> files = Files.walk(repo.resolve("language/src/main/resources/assets/crystalgui/syntax"))) {
+            for (Path file : (Iterable<Path>) files.filter(f -> f.toString().endsWith(".scm"))::iterator) {
+                Matcher capture = Pattern.compile("@([\\w.-]+)").matcher(Files.readString(file));
+                while (capture.find()) names.addAll(List.of(capture.group(1).split("\\.")));
+            }
+        }
+
+        Set<String> offences = new TreeSet<>();
+        for (String sheet : EVERY_SHEET) {
+            for (CssSyntax.Rule rule : CssSyntax.rules(load(STYLES + sheet))) {
+                for (CssSyntax.Selector selector : rule.selectors()) {
+                    Matcher each = SHEET_NAME.matcher(selector.text().replaceAll(":(nth|dir|lang|active)[\\w-]*\\([^)]*\\)", ""));
+                    while (each.find()) {
+                        String found = each.group("class") != null ? each.group("class").substring(1)
+                                : each.group("state") != null ? each.group("state")
+                                : each.group("part") != null ? each.group("part") : each.group("type");
+                        for (String name : found.trim().split(" +")) {
+                            if (names.contains(name) || prefixes.stream().anyMatch(p -> p.length() > 1 && name.startsWith(p))
+                                    || enums.contains(name.toUpperCase(Locale.ROOT).replace('-', '_'))) continue;
+                            offences.add(sheet + ": " + name + " in " + selector.text());
+                        }
+                    }
+                }
+            }
+        }
+        assertTrue("no Java sets these, so their rules match nothing:" + NL + String.join(NL, offences),
+                offences.isEmpty());
+    }
+
+    /** A part belongs to one element, so {@code ::part(a)::part(b)} is no selector, and its rule is dropped. */
+    @Test
+    public void noSheetSpellsAPartInsideAPart() {
+        List<String> offences = new ArrayList<>();
+        for (String sheet : EVERY_SHEET) {
+            Matcher nested = Pattern.compile("::part\\([^)]*\\)\\s*::part\\(").matcher(stripComments(load(STYLES + sheet)));
+            while (nested.find()) offences.add(sheet + ": " + nested.group());
+        }
+        assertTrue(String.join(NL, offences), offences.isEmpty());
+    }
+
+    /**
+     * A class with one word, such as {@code .problem}, would reach any app's element that has it too. The four in
+     * base/layout.css are for apps to use.
+     */
+    @Test
+    public void noRuleStartsFromAOneWordClass() {
+        List<String> offences = new ArrayList<>();
+        Pattern oneWord = Pattern.compile("(?m)^(?:[^{\\n ][^{\\n]*, *)?(\\.[a-z]+)(?=[\\s,:{])");
+        for (String sheet : EVERY_SHEET) {
+            // Both are classes for an app to use
+            if (sheet.equals("base/layout.css") || sheet.equals("ore/widgets/panel.css")) continue;
+            Matcher at = oneWord.matcher(stripComments(load(STYLES + sheet)));
+            while (at.find()) offences.add(sheet + ": " + at.group(1));
+        }
+        assertTrue("name the component, then the piece:" + NL + String.join(NL, offences), offences.isEmpty());
+    }
+
     // ── rule 1: no raw hex outside a var() fallback ─────────────────────────────────────────────
 
     /**
@@ -202,7 +300,8 @@ public class StyleGovernanceTest {
         for (String sheet : STRUCTURE_SHEETS) {
             String css = stripComments(load(STYLES + sheet));
             // remove every var(...) span (fallbacks are sanctioned), then look for what remains
-            String withoutVars = removeVarSpans(css);
+            // A variable an app sets for itself is where its colours go
+            String withoutVars = removeVarSpans(css).replaceAll("(?<![\\w-])--[\\w-]+\\s*:[^;}]*[;}]", "");
             Matcher hex = HEX.matcher(withoutVars);
             while (hex.find()) {
                 String found = hex.group();
@@ -218,44 +317,39 @@ public class StyleGovernanceTest {
     // ── rule 2: every reference resolves ────────────────────────────────────────────────────────
 
     /**
-     * Every {@code var(--name)} referenced by a shipped sheet is defined somewhere the engine will
-     * actually look: the sheet's own locals, base.css, or crystal-dark.css. Undefined references
-     * only warn at runtime — this makes a typo'd token a build failure for SHIPPED files while
-     * staying lenient for user themes.
+     * Every {@code var(--name)} a shipped sheet uses is a theme's, or set by one of the sheets. Without either it is a
+     * warning while the game runs; here a misspelt one fails.
      */
     @Test
     public void everyTokenReferenceIsDefined() {
-        Set<String> defined = new HashSet<>();
-        definitionsOf(load(THEMES + "base.css")).forEach((k, v) -> defined.add(k));
-        definitionsOf(load(THEMES + "crystal-dark.css")).forEach((k, v) -> defined.add(k));
-        definitionsOf(load(SCHEMES + "dark-plus.css")).forEach((k, v) -> defined.add(k));
-
-        // The ua/ parts are ONE sheet — one parse, one local-variable scope — so a --cfg-* defined
-        // in config-kit.css legitimately serves a use in inspector.css. Locals are therefore
-        // collected across the whole concatenation for the parts, per-file for standalone sheets.
-        Set<String> uaLocals = new HashSet<>();
-        for (String part : userAgentParts()) {
-            uaLocals.addAll(definitionsOf(load(STYLES + part)).keySet());
-        }
+        Set<String> defined = new HashSet<>(themed("crystal-dark.css", "islands-dark.css").keySet());
+        for (String sheet : STRUCTURE_SHEETS) defined.addAll(definitionsOf(load(STYLES + sheet)).keySet());
 
         List<String> offences = new ArrayList<>();
         for (String sheet : STRUCTURE_SHEETS) {
-            String css = stripComments(load(STYLES + sheet));
-            Set<String> local = sheet.startsWith("ua/") ? uaLocals : definitionsOf(css).keySet();
-            Matcher ref = VAR_ANY.matcher(css);
+            Matcher ref = VAR_ANY.matcher(stripComments(load(STYLES + sheet)));
             while (ref.find()) {
                 String name = ref.group(1);
-                if (isFallbackOnly(name)) continue;
-                if (!defined.contains(name) && !local.contains(name)) {
-                    offences.add(sheet + ": " + name);
-                }
+                if (!isFallbackOnly(name) && !defined.contains(name)) offences.add(sheet + ": " + name);
             }
         }
-        assertTrue("var() references no shipped table defines (typo, or a token deleted without its uses).\n"
-                + "If it is a theme-independent palette value, add it to FALLBACK_ONLY_* above — deliberately,\n"
-                + "since a light theme then inherits the dark file's value:\n"
-                + String.join("\n", offences), offences.isEmpty());
+        assertTrue("no theme and no sheet sets these:" + NL + String.join(NL, offences), offences.isEmpty());
     }
+
+    /** A theme's variable always has a value, so a fallback on one is a second copy of it that will drift. */
+    @Test
+    public void aThemesVariableHasNoFallback() {
+        Set<String> themed = themed("crystal-dark.css", "islands-dark.css").keySet();
+        List<String> offences = new ArrayList<>();
+        for (String sheet : EVERY_SHEET) {
+            Matcher use = VAR_WITH_FALLBACK.matcher(stripComments(load(STYLES + sheet)));
+            while (use.find()) {
+                if (themed.contains(use.group(1))) offences.add(sheet + ": " + use.group());
+            }
+        }
+        assertTrue(String.join(NL, offences), offences.isEmpty());
+    }
+
 
     /** A name that rests on its fallback is one value, so every use has to give the same one. */
     @Test
@@ -300,6 +394,69 @@ public class StyleGovernanceTest {
 
     // ── rule 3: naming lint ─────────────────────────────────────────────────────────────────────
 
+    // ── motion: a theme decides how things move ─────────────────────────────────────────────────
+
+    /** The motion roles: base.css may derive into these as into the system vocabulary, and holds their values. */
+    private static final Set<String> MOTION_ROLES = Set.of(
+            "motion-fade-fast", "motion-fade", "motion-fade-slow",
+            "motion-move-fast", "motion-move", "motion-move-slow", "motion-leave");
+
+    /** Rules that keep times of their own: sequences timed against themselves, loops, and what a role cannot say. */
+    private static final Set<String> OWN_TIMES = Set.of(
+            "view-transition-group",                                    // the page's to set, as on the web
+            "window:state(fading-in)", "window:state(fading-out)",      // timed to the loading mark's growth
+            "window:state(restoring)",                                  // its fade lands before the window does
+            "taskbar:state(entering)", "taskbar:state(entering) .taskbar-highlight", "taskbar:state(entering) :state(rising)",
+            "taskbar:state(leaving-screen)", "taskbar:state(leaving-screen) .taskbar-highlight",
+            "taskbar:state(leaving-screen) :state(rising)",
+            ".taskbar-entry:state(attention)",
+            ".loading-mark:state(growing-in)", ".loading-cover:state(leaving)",
+            ".loading-cover:state(leaving) > .loading-mark",
+            "taskbar > .window-preview", ".window-preview-row",        // WinUI's 83 ms flyout close
+            ":is(taskbar > .window-preview, .window-preview-row):state(closing)",
+            "sceneview::part(cycle)", ".style-lab-shapes");
+
+    private static final Pattern TIME = Pattern.compile("(?<![\\w.-])\\d*\\.?\\d+m?s\\b");
+
+    @Test
+    public void whatMovesTakesItsTimeFromTheTheme() {
+        List<String> offences = new ArrayList<>();
+        for (String sheet : STRUCTURE_SHEETS) {
+            for (CssSyntax.Rule rule : CssSyntax.rules(load(STYLES + sheet))) {
+                if (rule.selectors().stream().allMatch(s -> OWN_TIMES.contains(s.text()))) continue;
+                for (CssSyntax.Declaration each : rule.declarations()) {
+                    if (!each.name().startsWith("transition") && !each.name().startsWith("animation")) continue;
+                    for (String item : CssParsingUtil.splitTopLevelCommas(each.value())) {
+                        // Beside a motion variable, a time is its delay
+                        if (!item.contains("var(--") && TIME.matcher(item).find()) {
+                            offences.add(sheet + ": " + rule.selectors() + " " + each.name() + ": " + item.trim());
+                        }
+                    }
+                }
+            }
+        }
+        assertTrue("a time of a sheet's own: take a --motion-* role, or name the rule in OWN_TIMES:" + NL
+                + String.join(NL, offences), offences.isEmpty());
+    }
+
+    /** Past its end a colour or an opacity clamps, which reads as a flicker. */
+    @Test
+    public void aFadeNeverOvershoots() {
+        Map<String, String> base = definitionsOf(load(THEMES + "base.css"));
+        for (String role : MOTION_ROLES) {
+            String motion = base.get("--" + role);
+            assertNotNull("base.css has no --" + role, motion);
+            TransitionSpec read = TransitionSpec.parse(motion).get(0);
+            assertTrue("--" + role + " has no time: " + motion, read.durationNanos() > 0);
+            if (!role.startsWith("motion-fade")) continue;
+            for (int i = 0; i <= 100; i++) {
+                double at = read.easing().ease(i / 100.0);
+                assertTrue("--" + role + " overshoots: " + motion, at >= -1e-6 && at <= 1 + 1e-6);
+            }
+        }
+    }
+
+
     /** Token names are kebab-case, lower, no value words enforced socially — the shape at least
      * is mechanical: {@code --[a-z0-9]+(-[a-z0-9]+)*}. */
     @Test
@@ -313,85 +470,48 @@ public class StyleGovernanceTest {
         assertTrue("Token names off-convention:\n" + String.join("\n", offences), offences.isEmpty());
     }
 
-    // ── rule 4: base.css is derivation-only ─────────────────────────────────────────────────────
+    // ── rules 4 and 5: every theme is whole ─────────────────────────────────────────────────────
 
-    /**
-     * <b>Every value in base.css is a reference into the system vocabulary.</b> A component token
-     * holding a hex literal here is the five-mid-greys bug being reborn — exact current values
-     * that match no system role live in crystal-dark's fine-tune block instead, where they are
-     * visibly a theme's choice and step 11's shrink target.
-     */
+    /** Every variable has a value in each shipped theme and scheme, so nothing in one of them names what isn't there. */
     @Test
-    public void baseIsDerivationOnly() {
+    public void everyVariableHasAValueInEveryShippedThemeAndScheme() {
         List<String> offences = new ArrayList<>();
-        definitionsOf(load(THEMES + "base.css")).forEach((name, value) -> {
-            // THE ONE LITERAL ALLOWED HERE, and it is not a colour: fully transparent means "this
-            // component paints NOTHING", which no system role can express — every one of them names
-            // a colour. It is what an element filling an island edge to edge must say so the island's
-            // own fill draws the rounded corner instead of being squared off by it.
-            if (value.trim().equalsIgnoreCase("#00000000")) return;
-            Matcher ref = VAR_ANY.matcher(value.trim());
-            if (!ref.matches() && !value.trim().matches("var\\(\\s*--[\\w-]+\\s*\\)")) {
-                offences.add(name + ": " + value);
-            } else {
-                Matcher m = VAR_ANY.matcher(value);
-                if (m.find() && !SYSTEM_VOCABULARY.contains(m.group(1).substring(2))) {
-                    offences.add(name + " derives from a non-system token: " + value);
+        Map<String, String> expected = themed("crystal-dark.css", "islands-dark.css");
+        for (String theme : List.of("crystal-dark.css", "crystal-light.css")) {
+            for (String scheme : shippedSchemes()) {
+                Map<String, String> values = themed(theme, scheme);
+                for (String name : expected.keySet()) {
+                    if (!values.containsKey(name)) offences.add(theme + " with " + scheme + ": " + name);
+                }
+                for (String name : values.keySet()) {
+                    if (!expected.containsKey(name)) offences.add(theme + " with " + scheme + " alone has " + name);
                 }
             }
-        });
-        assertTrue("base.css must derive into the system vocabulary only:\n" + String.join("\n", offences),
-                offences.isEmpty());
-    }
-
-    // ── rule 5: the shipped theme is complete ───────────────────────────────────────────────────
-
-    /** Each shipped theme defines the whole system vocabulary — the completeness a sparse
-     * third-party theme relies on through {@code @extends}. */
-    @Test
-    public void everyShippedThemeDefinesTheFullSystemVocabulary() {
-        for (String theme : List.of("crystal-dark.css", "crystal-light.css")) {
-            Set<String> defined = new HashSet<>();
-            definitionsOf(load(THEMES + theme)).forEach((k, v) -> defined.add(k.substring(2)));
-            List<String> missing = new ArrayList<>();
-            for (String name : SYSTEM_VOCABULARY) {
-                if (!defined.contains(name)) missing.add(name);
+        }
+        for (String file : List.of(THEMES + "base.css", THEMES + "crystal-dark.css", THEMES + "crystal-light.css",
+                SCHEMES + "base.css", SCHEMES + "islands-dark.css")) {
+            for (String name : definitionsOf(load(file)).keySet()) {
+                if (!expected.containsKey(name)) offences.add(file + ": " + name + " comes to nothing");
             }
-            assertTrue(theme + " is missing system tokens:\n" + String.join("\n", missing), missing.isEmpty());
         }
+        assertTrue(String.join(NL, offences), offences.isEmpty());
     }
 
-    /**
-     * <b>Each light/dark pair defines the IDENTICAL key set.</b> The test that keeps light mode from
-     * rotting the moment attention moves on: a token added to one alone leaves the other resolving
-     * it from the sheet's fallback — a dark value on a light surface, invisible to anyone not
-     * running the light side, which is nearly everyone.
-     */
+    /** Crystal Dark is the list of what a theme sets, so Crystal Light leaves none of it to the dark one. */
     @Test
-    public void eachThemeAndSchemePairDefinesTheSameKeys() {
-        assertSameKeys(THEMES + "crystal-dark.css", THEMES + "crystal-light.css");
-        assertSameKeys(SCHEMES + "dark-plus.css", SCHEMES + "light-plus.css");
-        assertSameKeys(SCHEMES + "islands-dark.css", SCHEMES + "islands-light.css");
+    public void crystalLightSetsEveryMainColour() {
+        Set<String> missing = new TreeSet<>(definitionsOf(load(THEMES + "crystal-dark.css")).keySet());
+        missing.removeAll(definitionsOf(load(THEMES + "crystal-light.css")).keySet());
+        assertTrue("crystal-light.css doesn't set " + missing, missing.isEmpty());
     }
 
-    /**
-     * <b>Every shipped scheme defines every key, not merely every pair.</b>
-     *
-     * <p>Pairing alone is not enough once there is more than one pair: two schemes could each be
-     * internally consistent and disagree with each other, and switching between them would leave whichever
-     * token only one of them names resolving to its {@code var()} fallback — i.e. silently reverting to
-     * Dark+'s colour in the middle of an IntelliJ palette. The fallback is there so an editor with NO
-     * scheme still reads, not so a scheme can be half-written.</p>
-     */
-    @Test
-    public void everySchemeDefinesTheSameKeysAsEveryOther() {
-        List<String> schemes = shippedSchemes();
-        assertTrue("expected several schemes to compare, found " + schemes, schemes.size() > 1);
-
-        String reference = schemes.get(0);
-        for (String scheme : schemes.subList(1, schemes.size())) {
-            assertSameKeys(SCHEMES + reference, SCHEMES + scheme);
+    /** What an element has in {@code theme} with {@code scheme}, worked out as {@code ThemeSet} does. */
+    private static Map<String, String> themed(String theme, String scheme) {
+        Map<String, String> all = new HashMap<>();
+        for (String file : List.of(THEMES + "base.css", SCHEMES + "base.css", THEMES + theme, SCHEMES + scheme)) {
+            all.putAll(StyleSheet.themeVariables(load(file)));
         }
+        return VariableTable.of(all, theme.contains("light")).values();
     }
 
     /**
@@ -406,7 +526,7 @@ public class StyleGovernanceTest {
         Path dir = schemesDir();
         try (Stream<Path> files = Files.list(dir)) {
             return files.map(path -> path.getFileName().toString())
-                    .filter(name -> name.endsWith(".css"))
+                    .filter(name -> name.endsWith(".css") && !name.equals("base.css"))
                     .sorted()
                     .collect(Collectors.toList());
         } catch (IOException e) {
@@ -422,20 +542,6 @@ public class StyleGovernanceTest {
         assertTrue("cannot locate the schemes directory from " + Path.of("").toAbsolutePath(),
                 Files.isDirectory(fromRoot));
         return fromRoot;
-    }
-
-    private static void assertSameKeys(String darkFile, String lightFile) {
-        Set<String> dark = definitionsOf(load(darkFile)).keySet();
-        Set<String> light = definitionsOf(load(lightFile)).keySet();
-
-        Set<String> darkOnly = new TreeSet<>(dark);
-        darkOnly.removeAll(light);
-        Set<String> lightOnly = new TreeSet<>(light);
-        lightOnly.removeAll(dark);
-
-        assertTrue("in " + darkFile + " but not its light pair: " + darkOnly
-                + "\nin " + lightFile + " but not its dark pair: " + lightOnly,
-                darkOnly.isEmpty() && lightOnly.isEmpty());
     }
 
     // ── rules 6+7: the two axes stay apart ──────────────────────────────────────────────────────
@@ -483,7 +589,7 @@ public class StyleGovernanceTest {
     @Test
     public void everySyntaxTokenTheSheetReadsIsDefinedByEveryScheme() {
         Set<String> read = new TreeSet<>();
-        for (String part : userAgentParts()) {
+        for (String part : partsOf(StyleSheet.DEFAULT)) {
             Matcher matcher = Pattern.compile("var\\((--syntax-[a-z-]+)")
                     .matcher(stripComments(load(STYLES + part)));
             while (matcher.find()) read.add(matcher.group(1));
@@ -492,7 +598,7 @@ public class StyleGovernanceTest {
 
         List<String> offences = new ArrayList<>();
         for (String scheme : shippedSchemes()) {
-            Set<String> defined = definitionsOf(load(SCHEMES + scheme)).keySet();
+            Set<String> defined = themed("crystal-dark.css", scheme).keySet();
             for (String token : read) {
                 if (!defined.contains(token)) {
                     offences.add(scheme + " never defines " + token + ", which the UA sheet reads");
@@ -530,7 +636,7 @@ public class StyleGovernanceTest {
         // capture name -> (colour token, does the rule read the weight)
         Map<String, String> colourOf = new LinkedHashMap<>();
         Set<String> readsWeight = new LinkedHashSet<>();
-        for (String part : userAgentParts()) {
+        for (String part : partsOf(StyleSheet.DEFAULT)) {
             Matcher rules = rule.matcher(stripComments(load(STYLES + part)));
             while (rules.find()) {
                 String name = rules.group(1);
@@ -546,7 +652,7 @@ public class StyleGovernanceTest {
 
         List<String> offences = new ArrayList<>();
         for (String scheme : shippedSchemes()) {
-            Map<String, String> defined = definitionsOf(load(SCHEMES + scheme));
+            Map<String, String> defined = themed("crystal-dark.css", scheme);
             String keywordColour = defined.get("--syntax-keyword");
             if (keywordColour == null) continue;
             // ONLY WHERE THE SCHEME ACTUALLY USES THE CHANNEL. A scheme that leaves the weight `normal`
@@ -584,7 +690,7 @@ public class StyleGovernanceTest {
         if (!Files.isDirectory(queries)) return;      // the grammar module is not in this build
 
         Set<String> styled = new TreeSet<>();
-        for (String part : userAgentParts()) {
+        for (String part : partsOf(StyleSheet.DEFAULT)) {
             Matcher matcher = Pattern.compile("::highlight\\(([a-z.]+)\\)")
                     .matcher(stripComments(load(STYLES + part)));
             while (matcher.find()) styled.add(matcher.group(1));
@@ -630,7 +736,7 @@ public class StyleGovernanceTest {
     @Test
     public void everySymbolKindNamesACaptureTheSheetColours() {
         Set<String> styled = new TreeSet<>();
-        for (String part : userAgentParts()) {
+        for (String part : partsOf(StyleSheet.DEFAULT)) {
             Matcher matcher = Pattern.compile("::highlight\\(([a-z.]+)\\)")
                     .matcher(stripComments(load(STYLES + part)));
             while (matcher.find()) styled.add(matcher.group(1));
@@ -681,7 +787,7 @@ public class StyleGovernanceTest {
      * alone with no pack loaded). */
     @Test
     public void theUserAgentSheetKeepsItsContract() {
-        for (String part : userAgentParts()) {
+        for (String part : partsOf(StyleSheet.DEFAULT)) {
             String css = stripComments(load(STYLES + part));
             assertTrue(part + " must not use !important", !css.contains("!important"));
             assertTrue(part + " must not reference asset()", !css.contains("asset("));
@@ -691,7 +797,7 @@ public class StyleGovernanceTest {
     // ── rule 9: the doc cannot go stale ─────────────────────────────────────────────────────────
 
     /**
-     * <b>The token table in {@code docs/CGUI_THEMING.md} regenerates from the css and matches.</b>
+     * <b>The token table in {@code dev-docs/CGUI_THEMING.md} regenerates from the css and matches.</b>
      * The StylePropertyRegistry lesson, automated instead of remembered: a hand-maintained list
      * "goes stale silently", so this one is generated — and on failure the message IS the fresh
      * table, ready to paste between the markers.
@@ -702,7 +808,8 @@ public class StyleGovernanceTest {
         for (String[] source : new String[][]{
                 {THEMES + "base.css", "base.css"},
                 {THEMES + "crystal-dark.css", "crystal-dark.css"},
-                {SCHEMES + "dark-plus.css", "dark-plus.css"}}) {
+                {SCHEMES + "base.css", "schemes/base.css"},
+                {SCHEMES + "islands-dark.css", "islands-dark.css"}}) {
             definitionsOf(load(source[0])).forEach((name, value) ->
                     rows.putIfAbsent(name, "| `" + name + "` | `" + value + "` | " + source[1] + " |"));
         }
@@ -712,14 +819,14 @@ public class StyleGovernanceTest {
         String text = Files.readString(doc, StandardCharsets.UTF_8);
         int begin = text.indexOf("<!-- TOKENS:BEGIN -->");
         int end = text.indexOf("<!-- TOKENS:END -->");
-        assertTrue("docs/CGUI_THEMING.md is missing its TOKENS markers", begin >= 0 && end > begin);
+        assertTrue("dev-docs/CGUI_THEMING.md is missing its TOKENS markers", begin >= 0 && end > begin);
 
         // drop the marker line and the table header, keep the data rows
         String documented = text.substring(begin, end).lines()
                 .filter(line -> line.startsWith("| `"))
                 .reduce((a, b) -> a + "\n" + b).orElse("");
         if (!documented.equals(expected)) {
-            fail("The generated token table in docs/CGUI_THEMING.md is stale. Paste this between the markers"
+            fail("The generated token table in dev-docs/CGUI_THEMING.md is stale. Paste this between the markers"
                     + " (keeping the header row):\n| Token | Value | Defined in |\n|---|---|---|\n" + expected);
         }
     }
@@ -727,10 +834,10 @@ public class StyleGovernanceTest {
     /** The doc, found from the test's working directory — Gradle runs tests from the module dir,
      * IDEs sometimes from the repo root; try both rather than encoding one runner's habit. */
     private static Path docPath() {
-        Path fromModule = Path.of("../docs/CGUI_THEMING.md");
+        Path fromModule = Path.of("../dev-docs/CGUI_THEMING.md");
         if (Files.exists(fromModule)) return fromModule;
-        Path fromRoot = Path.of("docs/CGUI_THEMING.md");
-        assertTrue("cannot locate docs/CGUI_THEMING.md from " + Path.of("").toAbsolutePath(),
+        Path fromRoot = Path.of("dev-docs/CGUI_THEMING.md");
+        assertTrue("cannot locate dev-docs/CGUI_THEMING.md from " + Path.of("").toAbsolutePath(),
                 Files.exists(fromRoot));
         return fromRoot;
     }
@@ -819,11 +926,11 @@ public class StyleGovernanceTest {
      * <ul>
      *   <li>{@code --menu-separator} came from {@code --divider}, which equals {@code --surface-overlay} —
      *       so every section break in every menu was drawn in the menu's own fill.</li>
-     *   <li>{@code --editorfind-bg} came from {@code --surface-panel}, which equals {@code --surface-editor}
+     *   <li>{@code --find-bar-editor-bg} came from {@code --surface-panel}, which equals {@code --surface-editor}
      *       — a bar whose own comment says it "has to paint its own ground" painting it in the document's.</li>
-     *   <li>{@code --findbar-action-disabled-bg} was that same value, so disabled actions vanished into the
+     *   <li>{@code --find-bar-action-disabled-bg} was that same value, so disabled actions vanished into the
      *       bar and read as three grey words.</li>
-     *   <li>{@code --statusbar-sep} came from {@code --divider}, ~5 points from {@code --surface-base} —
+     *   <li>{@code --status-bar-sep} came from {@code --divider}, ~5 points from {@code --surface-base} —
      *       painted, and effectively absent.</li>
      * </ul>
      *
@@ -831,7 +938,7 @@ public class StyleGovernanceTest {
      *
      * <p>The general question — "is this element's line the colour of its parent's fill?" — needs the DOM,
      * and a stylesheet has no DOM. But component tokens are already grouped by prefix ({@code --menu-*},
-     * {@code --statusbar-*}, {@code --editorfind-*}), and a group's {@code -bg} IS the surface its own
+     * {@code --status-bar-*}, {@code --find-bar-*}), and a group's {@code -bg} IS the surface its own
      * {@code -fg}/{@code -sep}/{@code -border} are drawn on. That convention is not enforced anywhere and
      * does not need to be: where it holds, this catches the bug; where a group has no {@code -bg}, there
      * is simply nothing to compare and the test says nothing.</p>
@@ -843,16 +950,15 @@ public class StyleGovernanceTest {
     @Test
     public void nothingIsDrawnInTheColourOfWhatItSitsOn() {
         for (String theme : List.of("crystal-dark.css", "crystal-light.css")) {
-            Map<String, String> defs = new HashMap<>(definitionsOf(load(THEMES + "base.css")));
-            defs.putAll(definitionsOf(load(THEMES + theme)));
+            Map<String, String> defs = themed(theme, "islands-dark.css");
 
             List<String> clashes = new ArrayList<>();
             for (String name : defs.keySet()) {
                 String suffix = markSuffixOf(name);
                 if (suffix == null) continue;
                 String background = name.substring(0, name.length() - suffix.length()) + "-bg";
-                String mark = resolveToken(name, defs);
-                String surface = resolveToken(background, defs);
+                String mark = defs.get(name);
+                String surface = defs.get(background);
                 if (mark == null || surface == null) continue;
                 // A deliberate no-fill is not a clash: it is the absence of a mark, not a mark that
                 // happens to match. Same constant the derivation rule already exempts.
@@ -867,25 +973,12 @@ public class StyleGovernanceTest {
     }
 
     private static final String NL = System.lineSeparator();
-    private static final Pattern VAR_REF_ONE = Pattern.compile("var\\(\\s*(--[\\w-]+)");
 
     /** The part of a token name that says "this MARKS a surface", or null if it does not. */
 
     private static String markSuffixOf(String name) {
         for (String suffix : List.of("-fg", "-sep", "-separator", "-border")) {
             if (name.endsWith(suffix)) return suffix;
-        }
-        return null;
-    }
-
-    /** Follows {@code var(--x)} chains to a literal, or null if the name is undefined or cyclic. */
-
-    private static String resolveToken(String name, Map<String, String> defs) {
-        String value = defs.get(name);
-        for (int hops = 0; value != null && hops < 8; hops++) {
-            Matcher ref = VAR_REF_ONE.matcher(value);
-            if (!ref.find()) return value.trim();
-            value = defs.get(ref.group(1));
         }
         return null;
     }

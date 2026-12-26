@@ -1,0 +1,53 @@
+/* Sliders: a button on a track, green up to the button.
+ *
+ * The slider's padding is half its thumb, and the thumb's margins take that back: Slider works out how far it can go
+ * from them, so change them together.
+ */
+
+slider {
+    width: 300px;
+    height: 40px;
+    align-items: center;
+    padding-inline: 20px;
+    border-radius: 0;
+
+    &::part(fill) {
+        height: 12px;
+        border-radius: 0;
+        background: asset("crystalgui:ore", "slider-fill");
+    }
+
+    &::part(spacer) {
+        height: 12px;
+        border-radius: 0;
+        background: asset("crystalgui:ore", "slider-track");
+    }
+
+    /* Over the spacer, which comes after it */
+    &::part(thumb) {
+        z-index: 1;
+        width: 40px;
+        height: 40px;
+        margin-inline: -20px;
+        border-width: 0;
+        border-radius: 0;
+        background: asset("crystalgui:ore", "button");
+    }
+
+    &:hover::part(thumb) {
+        background: asset("crystalgui:ore", "button-pressed");
+    }
+
+    &:active::part(thumb) {
+        background: asset("crystalgui:ore", "button-pressed");
+        background-tint: var(--ore-pressed-tint);
+    }
+
+    &:disabled::part(fill) {
+        background-color: #8C8C8C;
+    }
+
+    &:disabled::part(thumb) {
+        background: asset("crystalgui:ore", "button-disabled");
+    }
+}

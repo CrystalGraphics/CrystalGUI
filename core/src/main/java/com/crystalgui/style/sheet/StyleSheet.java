@@ -1,5 +1,10 @@
 package com.crystalgui.style.sheet;
 
+import com.crystalgui.style.variable.VariableProperty;
+import java.util.regex.Pattern;
+import java.util.regex.Matcher;
+import com.crystalgui.style.animation.AnimationRange;
+import com.crystalgui.style.animation.Keyframes;
 import com.crystalgraphics.storage.web.CgWebUrl;
 import com.crystalgraphics.storage.web.CgDataUrl;
 import com.crystalgraphics.job.CgJob;
@@ -20,7 +25,12 @@ import com.crystalgui.style.selector.SharingTests;
 import com.crystalgui.style.selector.SimpleSelector;
 import com.crystalgui.style.Styleable;
 import com.crystalgui.style.property.StyleValue;
+import com.crystalgui.style.property.visual.text.CounterStyleRule;
+import com.crystalgui.style.property.visual.text.CounterStyles;
+import com.crystalgui.style.variable.CustomFunction;
+import com.crystalgui.style.variable.CustomFunctions;
 import com.crystalgui.style.sheet.syntax.CssSyntax;
+import com.crystalgui.style.sheet.syntax.Mixins;
 import com.crystalgui.style.sheet.syntax.CssTokenizer;
 import com.crystalgui.style.sheet.syntax.CssToken;
 import com.crystalgui.style.variable.DeferredValue;
@@ -29,6 +39,7 @@ import javax.annotation.Nullable;
 
 import lombok.Getter;
 
+import java.util.Collections;
 import java.util.ArrayList;
 import java.util.Set;
 import java.util.LinkedHashSet;
@@ -37,6 +48,7 @@ import java.util.ArrayDeque;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.NavigableMap;
 import java.util.Optional;
@@ -52,7 +64,7 @@ import java.util.function.Consumer;
  * <p>Supported syntax: {@code selector, selector { name: value; --name: value !important; }}, with id, class, type
  * and pseudo-class selectors, positions, {@code :is()}, {@code :where()}, {@code :not()}, {@code :state()},
  * {@code :host}, {@code ::part()}, {@code ::slotted()}, {@code ::highlight()}, all four combinators, and {@code @scope}.
- * Not attribute selectors, or other at-rules.
+ * Not other at-rules.
  *
  * <p>A sheet is read once and shared by every document: what a {@code var()} in it comes to is each element's own
  * business ({@link DeferredValue}).
@@ -65,7 +77,7 @@ import java.util.function.Consumer;
  * <h3>Client-side only</h3>
  * <p><b>This class cannot be loaded without CrystalGraphics</b>, and that is deliberate rather than
  * an oversight. {@link #DEFAULT} is a {@code static final}, so merely touching the class reads
- * {@code default.css} through {@code CgIO} — which means even {@link #parse(String)}, an API that
+ * the built-in stylesheet through {@code CgIO} — which means even {@link #parse(String)}, an API that
  * reads no file, throws {@code NoClassDefFoundError} on a dedicated server.</p>
  *
  * <p>Nothing server-side needs it: a networked UI ships stylesheets <em>by reference</em> and the
@@ -75,9 +87,13 @@ import java.util.function.Consumer;
  */
 public final class StyleSheet {
 
+    // Above DEFAULT, whose reading uses it
+    private static final Pattern IMPORT_LAYER =
+            Pattern.compile("(?i)\\s+layer(?:\\(\\s*([\\w.-]+)\\s*\\))?\\s*;?\\s*$");
+
     /**
-     * The engine's user-agent stylesheet: the {@code assets/crystalgui/ui/styles/ua/*.css} parts,
-     * concatenated in {@link StyleSheetRegistry#DEFAULT_SHEET_PARTS} order.
+     * The built-in styles: {@code assets/crystalgui/ui/styles/crystal.css} and every file it imports, one for each
+     * component. {@link #importedFiles} lists them.
      *
      * <p>Gives every widget functional (deliberately unthemed) geometry, plus a few generic layout
      * helpers. <b>Not applied automatically</b> — hand it to the engine like any other sheet:</p>
@@ -158,6 +174,131 @@ public final class StyleSheet {
     private final InvalidationSets invalidation = new InvalidationSets();
     private final SharingTests sharingTests = new SharingTests();
 
+    private volatile List<String> layers = List.of();
+    private volatile Map<String, Keyframes> keyframes = Map.of();
+    private volatile Map<String, PropertyRule> properties = Map.of();
+    private volatile Map<String, PositionTryRule> positionTries = Map.of();
+
+    /** Its {@code @position-try} rules named {@code name}, or null. */
+    @Nullable
+    public PositionTryRule positionTry(String name) {
+        return positionTries.get(name);
+    }
+
+    /** Its {@code @property} rules by the name each registers. */
+    public Map<String, PropertyRule> properties() {
+        return properties;
+    }
+
+    /** Its {@code @keyframes} named {@code name}, or null. */
+    @Nullable
+    public Keyframes keyframes(String name) {
+        return keyframes.get(name);
+    }
+
+    /** The engines this sheet is installed in, weakly: told when its {@code @keyframes} are edited. */
+    private final java.util.Set<StyleEngine> engines =
+            java.util.Collections.synchronizedSet(java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>()));
+
+    /** {@code engine} holds this sheet from now on. */
+    public void attach(StyleEngine engine) {
+        engines.add(engine);
+    }
+
+    /** Its editable {@code @keyframes} by name, made when first asked for; a file read again puts the rules back. */
+    private final Map<String, KeyframesRule> editable = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /**
+     * Its {@code @keyframes} named {@code name}, to read and edit from Java, or null.
+     *
+     * <pre>{@code
+     * sheet.keyframesRule("pulse").appendRule("50% { opacity: 0.5; }");   // running animations follow
+     * }</pre>
+     */
+    @Nullable
+    public KeyframesRule keyframesRule(String name) {
+        KeyframesRule had = editable.get(name);
+        if (had != null) return had;
+        for (CssSyntax.Rule rule : CssSyntax.rules(source.text())) {
+            if (rule.atRule() == null || !(rule.atRule().equalsIgnoreCase("@keyframes")
+                    || rule.atRule().equalsIgnoreCase("@-webkit-keyframes"))) continue;
+            String text = source.text().substring(rule.start(), rule.end());
+            int head = text.indexOf("keyframes") + "keyframes".length();
+            int open = text.indexOf('{');
+            if (open < 0 || head > open) continue;
+            String written = text.substring(head, open).trim();
+            if (written.length() > 1 && (written.charAt(0) == '"' || written.charAt(0) == '\'')) {
+                written = written.substring(1, written.length() - 1);
+            }
+            if (!written.equals(name)) continue;
+            KeyframesRule parsed = KeyframesRule.parse(this, name, text);
+            if (parsed != null) had = parsed;
+        }
+        if (had == null && keyframes.containsKey(name)) had = new KeyframesRule(this, name);
+        if (had != null) editable.put(name, had);
+        return had;
+    }
+
+    /**
+     * Adds an {@code @keyframes} rule, replacing one of the name, and answers it.
+     *
+     * <pre>{@code
+     * sheet.insertKeyframes("@keyframes pulse { from { opacity: 1 } to { opacity: 0.4 } }");
+     * }</pre>
+     *
+     * @throws IllegalArgumentException when it is no {@code @keyframes} rule with a name and a block
+     */
+    public KeyframesRule insertKeyframes(String css) {
+        Optional<Keyframes> read = keyframesOf(css, source.place(1, "@keyframes"));
+        if (read.isEmpty()) throw new IllegalArgumentException("'" + css + "' is no @keyframes rule with a name and a block");
+        String name = read.get().name();
+        KeyframesRule rule = KeyframesRule.parse(this, name, css);
+        if (rule == null) throw new IllegalArgumentException("'" + css + "' has no block");
+        editable.put(name, rule);
+        Map<String, Keyframes> next = new HashMap<>(keyframes);
+        next.put(name, read.get());
+        keyframes = Map.copyOf(next);
+        revision++;
+        engagedEngines();
+        return rule;
+    }
+
+    /** Takes the {@code @keyframes} named {@code name} out; the animations that named it stop. */
+    public void deleteKeyframes(String name) {
+        editable.remove(name);
+        if (!keyframes.containsKey(name)) return;
+        Map<String, Keyframes> next = new HashMap<>(keyframes);
+        next.remove(name);
+        keyframes = Map.copyOf(next);
+        revision++;
+        engagedEngines();
+    }
+
+    private void engagedEngines() {
+        StyleEngine[] each;
+        synchronized (engines) {
+            each = engines.toArray(new StyleEngine[0]);
+        }
+        for (StyleEngine engine : each) engine.keyframesEdited();
+    }
+
+    /** {@code rule} was edited: its frames are made again, and every document with this sheet matches again. */
+    void keyframesEdited(KeyframesRule rule) {
+        Optional<Keyframes> read = rule.rules().isEmpty() ? Optional.of(new Keyframes(rule.name(), List.of()))
+                : keyframesOf(rule.cssText(), source.place(1, "@keyframes"));
+        if (read.isEmpty()) return;
+        Map<String, Keyframes> next = new HashMap<>(keyframes);
+        next.put(rule.name(), read.get());
+        keyframes = Map.copyOf(next);
+        revision++;
+        engagedEngines();
+    }
+
+    /** The {@code @layer}s it names, in the order first named; a nested one as {@code outer.inner}. */
+    public List<String> layers() {
+        return layers;
+    }
+
     /** What a change to anything in this sheet's selectors can reach. */
     public InvalidationSets invalidation() {
         return invalidation;
@@ -170,6 +311,8 @@ public final class StyleSheet {
 
     /** The text {@link #rules} were read from: what an editor's ranges are offsets into. */
     private Source source;
+    /** What {@link #parse(String, String, Map)} was given, kept for a re-read. */
+    private Map<String, String> typeNames = Map.of();
 
     /** Moves each time the rules change where the sheet stands. @see #revision */
     private volatile int revision;
@@ -245,24 +388,71 @@ public final class StyleSheet {
         return parse(Source.of(source, name), StyleOrigin.STYLESHEET);
     }
 
-    static StyleSheet parse(Source source, StyleOrigin origin) {
-        return read(source, false, origin);
+    /**
+     * As {@link #parse(String, String)}, for a sheet whose types with no namespace are another's: the {@code <style>}
+     * of an SVG drawing, where {@code text} is the drawing's and not the UI's.
+     *
+     * <pre>{@code
+     * StyleSheet.parse("text { fill: gold }", "a drawing's style", Map.of("text", "svg:text"));
+     * }</pre>
+     *
+     * <p>{@code @import}ed files are read the same way.</p>
+     *
+     * @param typeNames each type as written, to its {@code namespace:name}
+     */
+    public static StyleSheet parse(String source, String name, Map<String, String> typeNames) {
+        return read(Source.of(source, name), false, StyleOrigin.STYLESHEET, typeNames);
     }
 
-    private static StyleSheet read(Source source, boolean theme, StyleOrigin origin) {
-        Imports imports = new Imports();
+    /**
+     * A sheet the engine makes at the user agent's origin, below every author sheet, as Chromium's generated view
+     * transition styles are: an author's rule for the same element always wins over it.
+     *
+     * <pre>{@code
+     * StyleSheet moves = StyleSheet.userAgent("@keyframes -ua-slide { from { left: 0px } }", "view transition");
+     * document.styles().addStylesheet(moves);
+     * }</pre>
+     */
+    public static StyleSheet userAgent(String source, String name) {
+        return parse(Source.of(source, name), StyleOrigin.USER_AGENT);
+    }
+
+    static StyleSheet parse(Source source, StyleOrigin origin) {
+        return read(source, false, origin, Map.of());
+    }
+
+    private static StyleSheet read(Source source, boolean theme, StyleOrigin origin, Map<String, String> typeNames) {
+        Imports imports = new Imports(typeNames);
         List<StyleRule> rules = rulesOf(source, theme, imports);
         StyleSheet sheet = new StyleSheet(source, imports.waiting ? List.of() : rules, imports.files, origin, theme);
+        sheet.typeNames = typeNames;
+        sheet.layers = List.copyOf(imports.layers);
+        sheet.keyframes = Map.copyOf(imports.keyframes);
+        sheet.properties = Map.copyOf(imports.properties);
+        sheet.positionTries = Map.copyOf(imports.positionTries);
         sheet.followWeb(imports);
         return sheet;
     }
 
     /** What a parse's {@code @import}s read. */
     private static final class Imports {
+        final Map<String, String> typeNames;
+
+        Imports(Map<String, String> typeNames) {
+            this.typeNames = typeNames;
+        }
+
         /** Every file and address read, for a reload of one of them. */
         final Set<String> files = new LinkedHashSet<>();
         /** One from the web has not landed, so the sheet has no rules yet. */
         boolean waiting;
+        /** Every {@code @layer} named, in the order first named. */
+        Set<String> layers = new LinkedHashSet<>();
+        /** Its {@code @keyframes} by name, a later one in place of an earlier. */
+        final Map<String, Keyframes> keyframes = new HashMap<>();
+        /** Its {@code @property} rules by name, a later one in place of an earlier. */
+        final Map<String, PropertyRule> properties = new HashMap<>();
+        final Map<String, PositionTryRule> positionTries = new HashMap<>();
     }
 
     /** What it imports from the web landed or changed: read again at its next use. */
@@ -306,7 +496,7 @@ public final class StyleSheet {
      * variables are not a rule's: they go under every sheet, the user-agent's included.
      */
     public static StyleSheet parseTheme(String source, String name) {
-        return read(Source.of(source, name), true, StyleOrigin.STYLESHEET);
+        return read(Source.of(source, name), true, StyleOrigin.STYLESHEET, Map.of());
     }
 
     /** The variables a theme or a scheme defines, as written: those of its {@code theme}, {@code scheme} and {@code :root} rules. */
@@ -336,6 +526,79 @@ public final class StyleSheet {
         return rulesOf(source, theme, imports, new ArrayDeque<>());
     }
 
+    /** {@code @keyframes name { from { } 50% { } to { } }}, or empty, with a warning, when it has no name or frame. */
+    private static Optional<Keyframes> keyframesOf(String written, SourcePlace place) {
+        int open = written.indexOf('{'), close = written.lastIndexOf('}');
+        // `@keyframes` or its prefixed alias `@-webkit-keyframes`
+        int head = written.indexOf("keyframes") + "keyframes".length();
+        String name = open < 0 || head > open ? "" : written.substring(head, open).trim();
+        if (name.length() > 1 && (name.charAt(0) == '"' || name.charAt(0) == '\'')) {
+            name = name.substring(1, name.length() - 1);
+        }
+        if (name.isEmpty() || close <= open) {
+            CrystalGuiCore.LOGGER.warn("{} needs a name and a block — skipping", place.of("@keyframes"));
+            return Optional.empty();
+        }
+        // Plain frames by offset, then each phase's by its offset: the order a keyframes rule keeps them in
+        TreeMap<FrameKey, List<StyleRule.Declaration>> frames = new TreeMap<>(
+                java.util.Comparator.comparingInt((FrameKey key) -> key.phase == null ? -1 : key.phase.ordinal())
+                        .thenComparingDouble(key -> key.offset));
+        for (CssSyntax.Rule frame : CssSyntax.rules(written.substring(open + 1, close))) {
+            List<StyleRule.Declaration> declarations = new ArrayList<>();
+            for (CssSyntax.Declaration declared : frame.declarations()) {
+                // `!important` is ignored in a frame, as CSS has it
+                if (declared.important()) continue;
+                if (declared.isCustom()) {
+                    declarations.add(new StyleRule.Declaration(VariableProperty.of(declared.name()),
+                            StyleValue.of(declared.value(), declared.value().trim()), false));
+                } else {
+                    DeclarationParser.parse(declarations, declared, place);
+                }
+            }
+            for (CssSyntax.Selector selector : frame.selectors()) {
+                FrameKey key = keyOf(selector.text());
+                if (key == null) {
+                    CrystalGuiCore.LOGGER.warn("{}: '{}' is no keyframe: from, to, a percentage or a timeline range and a percentage",
+                            place.of(name), selector.text());
+                } else {
+                    frames.computeIfAbsent(key, k -> new ArrayList<>()).addAll(declarations);
+                }
+            }
+        }
+        List<Keyframes.Frame> out = new ArrayList<>();
+        frames.forEach((key, declarations) -> out.add(Keyframes.Frame.of(key.offset, key.phase, declarations)));
+        return Optional.of(new Keyframes(name, List.copyOf(out)));
+    }
+
+    /** Where a keyframe sits: a share of the animation, or of one of a view timeline's ranges (`entry 25%`). */
+    private record FrameKey(@Nullable AnimationRange.Phase phase, float offset) {
+    }
+
+    @Nullable
+    private static FrameKey keyOf(String selector) {
+        String[] words = selector.trim().split("\\s+");
+        if (words.length == 2) {
+            AnimationRange.Phase phase = AnimationRange.phase(words[0].toLowerCase(java.util.Locale.ROOT));
+            Float share = phase == null ? null : offsetOf(words[1]);
+            return share == null || !words[1].endsWith("%") ? null : new FrameKey(phase, share);
+        }
+        Float offset = words.length == 1 ? offsetOf(words[0]) : null;
+        return offset == null ? null : new FrameKey(null, offset);
+    }
+
+    @Nullable
+    private static Float offsetOf(String selector) {
+        if (selector.equalsIgnoreCase("from")) return 0f;
+        if (selector.equalsIgnoreCase("to")) return 1f;
+        if (!selector.endsWith("%")) return null;
+        try {
+            float percent = Float.parseFloat(selector.substring(0, selector.length() - 1).trim());
+            return percent >= 0f && percent <= 100f ? percent / 100f : null;
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
     /** Past this, an {@code @import} chain is not a design. */
     private static final int MAX_IMPORT_DEPTH = 16;
 
@@ -346,11 +609,22 @@ public final class StyleSheet {
         // Where this sheet's own rules start in the order, after what it imports
         int base = 0;
         List<FontFaceRule> faces = new ArrayList<>();
+        List<CounterStyleRule> counterStyles = new ArrayList<>();
+        Map<String, String> customMedia = new LinkedHashMap<>();
+        List<CustomFunction> functions = new ArrayList<>();
+        Map<String, String> locations = new LinkedHashMap<>();
         List<FontPaletteRule> palettes = new ArrayList<>();
+        List<FontFeatureValues.Rule> featureValues = new ArrayList<>();
         Map<CssSyntax.Scope, Optional<ScopeRule>> scopes = new HashMap<>();
         int line = 1;
         int counted = 0;
-        for (CssSyntax.Rule rule : CssSyntax.rules(source.text())) {
+        // The mixins are declared first, so another sheet parsed after this one can apply them
+        String sheetName = source.names().firstEntry().getValue();
+        Mixins.declare(sheetName.equals(UNNAMED) ? source : sheetName, CssSyntax.mixinsOf(source.text()));
+        if (source.text().contains("@apply") && source.text().contains("@import")) {
+            declareImportedMixins(source, new ArrayDeque<>());
+        }
+        for (CssSyntax.Rule rule : CssSyntax.rules(source.text(), SupportsCondition::holds)) {
             if (rule.order() < 0 && rule.atRule() == null && !rule.isStray()) continue;
             for (; counted < rule.start(); counted++) {
                 if (source.text().charAt(counted) == '\n') line++;
@@ -364,20 +638,134 @@ public final class StyleSheet {
                     continue;
                 }
                 String head = source.text().substring(rule.start() + rule.atRule().length(), rule.end());
+                // `layer` or `layer(name)` after the address puts the whole file in that layer
+                String layer = null;
+                Matcher layered = IMPORT_LAYER.matcher(head);
+                if (layered.find()) {
+                    // No name is a layer of its own, which no sheet can name again
+                    layer = layered.group(1) != null ? layered.group(1) : CssSyntax.unnamedLayer();
+                    head = head.substring(0, layered.start());
+                    imports.layers.add(layer);
+                }
+                Set<String> outer = imports.layers;
+                if (layer != null) imports.layers = new LinkedHashSet<>();
                 // Each import's rules number from zero: after the ones before them
                 int offset = base;
                 for (StyleRule each : imported(head, source, line, theme, imports, importing)) {
+                    String in = layer == null ? each.layer()
+                            : each.layer() == null ? layer : layer + "." + each.layer();
                     StyleRule moved = new StyleRule(each.selector(), each.declarations(), each.variables(),
-                            offset + each.sourceOrder(), each.place(), each.scope());
+                            offset + each.sourceOrder(), each.place(), each.scope(), in, each.media());
                     out.add(moved);
                     base = Math.max(base, moved.sourceOrder() + 1);
                 }
+                if (layer != null) {
+                    for (String named : imports.layers) outer.add(layer + "." + named);
+                    imports.layers = outer;
+                }
+                continue;
+            }
+            // `@layer a, b;` before the imports is allowed, and only declares
+            if (rule.atRule() != null && rule.atRule().equalsIgnoreCase("@layer")) {
+                if (rule.layer() != null) Collections.addAll(imports.layers, rule.layer().split(","));
                 continue;
             }
             leading = false;
+            if (rule.atRule() != null && rule.atRule().equalsIgnoreCase("@counter-style")) {
+                String written = source.text().substring(rule.start(), rule.bodyStart() > rule.start() ? rule.bodyStart() : rule.end());
+                String counterName = written.substring("@counter-style".length()).replace("{", "").trim();
+                List<String[]> descriptors = new ArrayList<>();
+                for (CssSyntax.Declaration each : rule.declarations()) descriptors.add(new String[] {each.name(), each.value()});
+                CounterStyleRule made;
+                try {
+                    made = CounterStyleRule.parse(counterName, descriptors);
+                } catch (NumberFormatException wrong) {
+                    made = null;
+                }
+                if (made == null) {
+                    CrystalGuiCore.LOGGER.warn("{} is not a usable @counter-style — skipping it",
+                            source.place(line, "@counter-style").of(counterName));
+                } else {
+                    counterStyles.add(made);
+                }
+                continue;
+            }
+            if (rule.atRule() != null && rule.atRule().equalsIgnoreCase("@location")) {
+                String head = source.text().substring(rule.start() + "@location".length(), rule.bodyStart() - 1).trim();
+                String pathname = null;
+                for (CssSyntax.Declaration each : rule.declarations()) {
+                    if (each.name().equalsIgnoreCase("pathname")) pathname = each.value().trim().replaceAll("^[\"']|[\"']$", "");
+                    // The spec's descriptor: pattern: url-pattern("/offers/:index")
+                    if (each.name().equalsIgnoreCase("pattern")) {
+                        String value = each.value().trim();
+                        if (value.regionMatches(true, 0, "url-pattern(", 0, 12) && value.endsWith(")")) {
+                            pathname = value.substring(12, value.length() - 1).trim().replaceAll("^[\"']|[\"']$", "");
+                        }
+                    }
+                }
+                // A name with nothing to match is valid, and matches nothing
+                boolean empty = head.startsWith("--") && pathname == null && rule.declarations().isEmpty();
+                if (empty) continue;
+                if (!head.startsWith("--") || pathname == null) {
+                    SourcePlace at = source.place(line, "@location");
+                    CrystalGuiCore.LOGGER.warn("{}:{} Skipping '@location {}': it needs a name written with two hyphens and a"
+                            + " pathname: '@location --offers {{ pathname: \"/offers/:index\"; }}'", at.sheet(), at.line(), head);
+                } else {
+                    locations.put(head.toLowerCase(Locale.ROOT), pathname);
+                }
+                continue;
+            }
+            if (rule.atRule() != null && rule.atRule().equalsIgnoreCase("@mixin")) {
+                String head = source.text().substring(rule.start() + "@mixin".length(), rule.bodyStart() - 1);
+                if (Mixins.parse(head, source.text().substring(rule.bodyStart(), rule.bodyEnd())) == null) {
+                    SourcePlace at = source.place(line, "@mixin");
+                    CrystalGuiCore.LOGGER.warn("{}:{} Skipping '@mixin{}': it needs a name written with two hyphens, and"
+                            + " parameters that are --names: '@mixin --badge(--fill: gold) {{ ... }}'", at.sheet(), at.line(), head);
+                }
+                continue;
+            }
+            if (rule.atRule() != null && rule.atRule().equalsIgnoreCase("@function")) {
+                String head = source.text().substring(rule.start(), rule.bodyStart());
+                FunctionRule.parse(head.substring("@function".length(), Math.max("@function".length(), head.lastIndexOf('{'))),
+                        source.text().substring(rule.bodyStart(), rule.bodyEnd()), source.place(line, "@function"))
+                        .ifPresent(functions::add);
+                continue;
+            }
+            if (rule.atRule() != null && rule.atRule().equalsIgnoreCase("@custom-media")) {
+                String[] read = CustomMedia.parse(source.text().substring(rule.start(), rule.end())
+                        .substring("@custom-media".length()));
+                if (read == null) {
+                    SourcePlace at = source.place(line, "@custom-media");
+                    CrystalGuiCore.LOGGER.warn("{}:{} '@custom-media' takes a name written with two hyphens and a query:"
+                            + " '@custom-media --narrow (max-width: 600px);'", at.sheet(), at.line());
+                } else {
+                    customMedia.put(read[0].toLowerCase(Locale.ROOT), read[1]);
+                }
+                continue;
+            }
             if (rule.atRule() != null && rule.atRule().equalsIgnoreCase("@font-face")) {
                 FontFaceRule.parse(rule.declarations(), source.place(line, "@font-face"), source.file(line))
                         .ifPresent(faces::add);
+                continue;
+            }
+            if (rule.atRule() != null && (rule.atRule().equalsIgnoreCase("@keyframes")
+                    || rule.atRule().equalsIgnoreCase("@-webkit-keyframes"))) {
+                keyframesOf(source.text().substring(rule.start(), rule.end()), source.place(line, "@keyframes"))
+                        .ifPresent(read -> imports.keyframes.put(read.name(), read));
+                continue;
+            }
+            if (rule.atRule() != null && rule.atRule().equalsIgnoreCase("@position-try")) {
+                String head = source.text().substring(rule.start(), rule.bodyStart());
+                String name = head.substring(rule.atRule().length(), Math.max(rule.atRule().length(), head.lastIndexOf('{')));
+                PositionTryRule.parse(name.trim(), rule.declarations(), source.place(line, "@position-try"))
+                        .ifPresent(read -> imports.positionTries.put(read.name(), read));
+                continue;
+            }
+            if (rule.atRule() != null && rule.atRule().equalsIgnoreCase("@property")) {
+                String head = source.text().substring(rule.start(), rule.bodyStart());
+                String name = head.substring(rule.atRule().length(), Math.max(rule.atRule().length(), head.lastIndexOf('{')));
+                PropertyRule.parse(name.trim(), rule.declarations(), source.place(line, "@property"))
+                        .ifPresent(read -> imports.properties.put(read.name(), read));
                 continue;
             }
             if (rule.atRule() != null && rule.atRule().equalsIgnoreCase("@font-palette-values")) {
@@ -388,10 +776,23 @@ public final class StyleSheet {
                         .ifPresent(palettes::add);
                 continue;
             }
+            if (rule.atRule() != null && rule.atRule().equalsIgnoreCase("@font-feature-values")) {
+                FontFeatureValues.Rule read = FontFeatureValues.parse(source.text().substring(rule.start(), rule.end()),
+                        source.place(line, "@font-feature-values"));
+                if (read != null) featureValues.add(read);
+                continue;
+            }
+            // The web's printing and its cross-document navigations: read, and nothing here prints or navigates
+            if (rule.atRule() != null && (rule.atRule().equalsIgnoreCase("@page")
+                    || rule.atRule().equalsIgnoreCase("@view-transition"))) {
+                continue;
+            }
             if (rule.atRule() != null) {
                 SourcePlace at = source.place(line, rule.atRule());
                 CrystalGuiCore.LOGGER.warn("{}:{} Skipping '{}' and everything inside it: the at-rules that are"
-                        + " supported are '@import', '@scope', '@font-face' and '@font-palette-values'", at.sheet(), at.line(),
+                        + " supported are '@import', '@media', '@container', '@supports', '@starting-style', '@property', '@position-try', '@layer', '@scope', '@keyframes', '@font-face', '@counter-style' and"
+                        + " '@font-palette-values', '@font-feature-values', '@custom-media', '@function', '@mixin', '@location', '@navigation', and '@page' and '@view-transition', which are read, '@page' doing nothing; inside '@scope', only '@scope', '@media', '@container', '@supports', '@navigation' and '@starting-style'", at.sheet(),
+                        at.line(),
                         rule.atRule());
                 continue;
             }
@@ -407,7 +808,7 @@ public final class StyleSheet {
             SourcePlace place = source.place(line, written.toString());
             ScopeRule scope = null;
             if (rule.scope() != null) {
-                scope = scopeOf(rule.scope(), scopes, place).orElse(null);
+                scope = scopeOf(rule.scope(), scopes, place, imports.typeNames).orElse(null);
                 if (scope == null) continue;
             }
 
@@ -417,7 +818,11 @@ public final class StyleSheet {
             String file = source.file(line);
             for (CssSyntax.Declaration declared : rule.declarations()) {
                 CssSyntax.Declaration each = withUrls(declared, file);
-                if (!each.isCustom()) {
+                if (each.name().equalsIgnoreCase(ColorSchemes.NAME)) {
+                    ColorSchemes.declare(each, place, variables);
+                } else if (each.name().equalsIgnoreCase(AccentColor.NAME)) {
+                    AccentColor.declare(each, place, variables);
+                } else if (!each.isCustom()) {
                     DeclarationParser.parse(declarations, each, place);
                 } else if (!themeVariables) {
                     StyleRule.Variable variable = DeclarationParser.variable(each, place);
@@ -429,9 +834,10 @@ public final class StyleSheet {
                 // A BAD SELECTOR INVALIDATES ITSELF, NEVER THE SHEET: one :focus-within used to take six
                 // unrelated panels down with it.
                 try {
-                    Selector read = scope == null ? Selector.parse(selector.text())
-                            : Selector.parseScoped(selector.text());
-                    out.add(new StyleRule(read, declarations, variables, base + rule.order(), place, scope));
+                    Selector read = scope == null ? Selector.parse(selector.text(), imports.typeNames)
+                            : Selector.parseScoped(selector.text(), imports.typeNames);
+                    out.add(new StyleRule(read, declarations, variables, base + rule.order(), place, scope, rule.layer(),
+                            rule.media()));
                 } catch (IllegalArgumentException unparseable) {
                     CrystalGuiCore.LOGGER.warn("{}:{} Dropping the rule for '{}': {}", place.sheet(), place.line(),
                             selector.text(), unparseable.getMessage());
@@ -442,11 +848,49 @@ public final class StyleSheet {
         // A sheet parsed again replaces its faces; one with no name is known by its text
         Object key = name.equals(UNNAMED) ? source : name;
         FontFaces.declare(key, faces);
+        CounterStyles.declare(key, counterStyles);
+        CustomMedia.declare(key, customMedia);
+        CustomFunctions.declare(key, functions);
+        Locations.declare(key, locations);
         FontPalettes.declare(key, palettes);
+        FontFeatureValues.declare(key, featureValues);
         return out;
     }
 
     /** The rules of the file an {@code @import} names, none where it cannot be read. */
+    /**
+     * The mixins of the sheets {@code source} imports, declared before its rules are read, so an {@code @apply} finds
+     * one a file it imports holds. Only the files that can be read now; a web one still on its way is not.
+     */
+    private static void declareImportedMixins(Source source, Deque<String> chain) {
+        if (chain.size() >= MAX_IMPORT_DEPTH) return;
+        Matcher imports = Pattern.compile("(?m)^\\s*@import\\s+(?:url\\(\\s*)?[\"']?([^\"')\\s;]+)").matcher(source.text());
+        while (imports.find()) {
+            String path = imports.group(1);
+            String file = source.file(1);
+            String id = file == null ? path : SheetUrls.against(path, file);
+            if (chain.contains(id) || id.equals(file)) continue;
+            String css;
+            if (CgWebUrl.is(id)) {
+                WebSheets.Entry entry = WebSheets.of(id);
+                css = entry.text();
+            } else if (id.indexOf(':') > 1 && !CgDataUrl.is(id)) {
+                css = CgIO.loadSource(id);
+            } else {
+                css = null;
+            }
+            if (css == null) continue;
+            Source imported = Source.of(css, id, id);
+            if (css.contains("@mixin")) Mixins.declare("import:" + id, CssSyntax.mixinsOf(css));
+            chain.push(id);
+            try {
+                declareImportedMixins(imported, chain);
+            } finally {
+                chain.pop();
+            }
+        }
+    }
+
     private static List<StyleRule> imported(String head, Source source, int line, boolean theme, Imports imports,
                                             Deque<String> importing) {
         SourcePlace at = source.place(line, "@import");
@@ -474,8 +918,8 @@ public final class StyleSheet {
             }
         }
         if (path == null || path.isEmpty() || rest != null && !rest.isEmpty()) {
-            CrystalGuiCore.LOGGER.warn("{}:{} Skipping '@import{}': write a url() or a string and nothing after it; "
-                    + "conditions and layers are not supported", at.sheet(), at.line(), head.stripTrailing());
+            CrystalGuiCore.LOGGER.warn("{}:{} Skipping '@import{}': write a url() or a string, and "
+                    + "after it only 'layer' or 'layer(name)'; conditions are not supported", at.sheet(), at.line(), head.stripTrailing());
             return List.of();
         }
         String file = source.file(line);
@@ -521,6 +965,13 @@ public final class StyleSheet {
         return imported.contains(file);
     }
 
+    /**
+     * The files its {@code @import}s read, and those files' own, in order: {@code crystalgui:ui/styles/base/reset.css}.
+     */
+    public List<String> importedFiles() {
+        return List.copyOf(imported);
+    }
+
     private static CssSyntax.Declaration withUrls(CssSyntax.Declaration declared, @Nullable String file) {
         String value = SheetUrls.resolve(declared.value(), file);
         return value.equals(declared.value()) ? declared : new CssSyntax.Declaration(declared.name(), value,
@@ -530,18 +981,18 @@ public final class StyleSheet {
 
     /** What {@code scope} says, or nothing when it or one around it can't be read, said once for each. */
     private static Optional<ScopeRule> scopeOf(CssSyntax.Scope scope, Map<CssSyntax.Scope, Optional<ScopeRule>> known,
-                                               SourcePlace firstRule) {
+                                               SourcePlace firstRule, Map<String, String> typeNames) {
         Optional<ScopeRule> read = known.get(scope);
         if (read != null) return read;
         read = Optional.empty();
-        Optional<ScopeRule> outer = scope.outer() == null ? null : scopeOf(scope.outer(), known, firstRule);
+        Optional<ScopeRule> outer = scope.outer() == null ? null : scopeOf(scope.outer(), known, firstRule, typeNames);
         if (outer == null || outer.isPresent()) {
             try {
                 if (!scope.valid()) throw new IllegalArgumentException("only '(start)' and 'to (end)' can follow it");
                 // Nothing that can't be read is left out of either: a scope with fewer limits would reach further
                 read = Optional.of(new ScopeRule(outer == null ? null : outer.get(),
-                        scope.start() == null ? null : SelectorList.parse(scope.start(), outer != null),
-                        scope.limits() == null ? null : SelectorList.parse(scope.limits(), true)));
+                        scope.start() == null ? null : SelectorList.parse(scope.start(), outer != null, typeNames),
+                        scope.limits() == null ? null : SelectorList.parse(scope.limits(), true, typeNames)));
             } catch (IllegalArgumentException unreadable) {
                 CrystalGuiCore.LOGGER.warn("{}:{} Dropping the '@scope' around '{}', and everything in it: {}",
                         firstRule.sheet(), firstRule.line(), firstRule.selectors(), unreadable.getMessage());
@@ -558,7 +1009,7 @@ public final class StyleSheet {
             slotted.add(rule, pseudo.list().selectors().get(0).subject().simple());
         } else {
             // BEFORE THE PSEUDO-ELEMENT ONLY: a ::part() rule is looked up with its HOST's keys. In
-            // `::part(pre-icon).__completion-icon__` the class is the part's, and a rule filed under it was never
+            // `::part(pre-icon).mine` the class is the part's, and a rule filed under it was never
             // found, so an icon was not drawn. Only a part rule with no host shows this, as a host's own class is a
             // key of the host.
             ordinary.add(rule, subject.simple());
@@ -586,7 +1037,7 @@ public final class StyleSheet {
         return ofHost;
     }
 
-    /** Re-reads the {@code ua/} parts at {@link StyleOrigin#USER_AGENT}.
+    /** Reads {@code crystal.css} at {@link StyleOrigin#USER_AGENT}.
      *
      * <p>Shouts if it comes back empty rather than failing quietly: {@code StyleSheetRegistry.of}
      * returns an empty sheet for a missing resource, and because {@link #DEFAULT} holds the result
@@ -598,8 +1049,8 @@ public final class StyleSheet {
                 StyleOrigin.USER_AGENT);
         if (sheet.rules.isEmpty()) {
             CrystalGuiCore.LOGGER.error(
-                    "StyleSheet.DEFAULT is EMPTY — every 'assets/crystalgui/ui/styles/ua/*.css' part is "
-                            + "missing or failed to parse. Widgets have no default geometry and will lay "
+                    "StyleSheet.DEFAULT is EMPTY — 'assets/crystalgui/ui/styles/crystal.css' or every file "
+                            + "it imports is missing or failed to parse. Widgets have no default geometry and will lay "
                             + "out at zero size.");
         }
         return sheet;
@@ -679,7 +1130,7 @@ public final class StyleSheet {
         ordinary.clear();
         slotted.clear();
         ofHost.clear();
-        // REBUILT WITH THE REST: a reload that added `:hover .__mark__` and not what it reaches would leave the mark stale.
+        // REBUILT WITH THE REST: a reload that added `:hover .mark` and not what it reaches would leave the mark stale.
         invalidation.clear();
         sharingTests.clear();
         for (var rule : rules) index(rule);
@@ -711,10 +1162,15 @@ public final class StyleSheet {
 
     /** Reads {@code next} in place of the text this was made from, for a hot reload: the file's text changed. */
     void refill(Source next) {
-        Imports imports = new Imports();
+        Imports imports = new Imports(typeNames);
         List<StyleRule> rules = rulesOf(next, theme, imports);
         source = next;
         imported = imports.files;
+        layers = List.copyOf(imports.layers);
+        keyframes = Map.copyOf(imports.keyframes);
+        editable.clear();
+        properties = Map.copyOf(imports.properties);
+        positionTries = Map.copyOf(imports.positionTries);
         replaceRules(imports.waiting ? List.of() : rules);
         followWeb(imports);
     }

@@ -179,8 +179,8 @@ public class ItemView extends UIElement {
         onConnected(() -> {
             UIDocument document = document();
             if (document != null) {
-                document.animation().every(this, this::cycle);
-                document.animation().afterLayout(this, this::prewarm);
+                document.scheduler().every(this, this::cycle);
+                document.scheduler().afterLayout(this, this::prewarm);
             }
             relist();
         });
@@ -190,20 +190,19 @@ public class ItemView extends UIElement {
      * After a layout: what it lists, and their counts, drawn at its size at the next draw point, whatever the budget, so
      * a screen opening shows every slot full on its first frame rather than filling in over the next few.
      */
-    private boolean prewarm(float deltaSeconds) {
-        if (alternatives.isEmpty()) return true;
+    private void prewarm(float deltaSeconds) {
+        if (alternatives.isEmpty()) return;
         Box box = icon.box();
-        if (box == null || box.width() <= 0f) return true;
+        if (box == null || box.width() <= 0f) return;
         // Its size in device pixels, as it paints; a transform's scale is left out. A new zoom is a new size
         int px = Math.max(1, Math.round(box.width() * box.zoom()));
-        if (!prewarmPending && px == prewarmedPx) return true;
+        if (!prewarmPending && px == prewarmedPx) return;
         prewarmPending = false;
         prewarmedPx = px;
         CgItemIcons.prewarm(alternatives, px);
         if (Boolean.TRUE.equals(overlay.get())) {
             for (CgItemStack s : alternatives) CgItemIcons.of(s).overlay(countText.get()).prewarm(px);
         }
-        return true;
     }
 
     // ── What it shows ───────────────────────────────────────────────────────────────────────────────
@@ -277,14 +276,13 @@ public class ItemView extends UIElement {
     }
 
     // Each frame: the alternative the shared clock says, and a tag listed again while the game has not filled it yet
-    private boolean cycle(float deltaSeconds) {
+    private void cycle(float deltaSeconds) {
         if (alternatives.isEmpty()) {
             CgIngredient ingredient = items.get();
             if (ingredient != null && ingredient.isTag()) relist();
-            return true;
+            return;
         }
         show(current(), false);
-        return true;
     }
 
     private CgItemStack current() {

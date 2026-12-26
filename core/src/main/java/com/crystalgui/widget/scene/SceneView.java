@@ -1,6 +1,8 @@
 package com.crystalgui.widget.scene;
 
+import com.crystalgraphics.render.CgFrameClock;
 import java.util.ArrayDeque;
+import com.crystalgui.core.signal.Connection;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.IdentityHashMap;
@@ -225,6 +227,7 @@ public class SceneView extends UIElement {
     // What the last paint showed: its size in units and device pixels, and the pictures' versions
     private float widthUnits, heightUnits, deviceScale = 1f;
     private int deviceWidth, deviceHeight;
+    private int samples = 1;
     private boolean showingView;
     private long paintedVersion = Long.MIN_VALUE;
     /** The picture switched to and not shown yet, and its version at the switch: it shows once that moves. */
@@ -283,10 +286,11 @@ public class SceneView extends UIElement {
         // Contracted state: a peer sees a change only once it is announced
         for (Property<?> p : new Property<?>[] {navigation, layers, turn}) p.changed.connect((was, now) -> notifyStateChanged());
         if (ownsScene) {
-            long[] last = {System.nanoTime()};
+            // On the frame's time, as the item and fluid views are: a capture holds the scene still
+            double[] last = {CgFrameClock.seconds()};
             viewPicture.beforeDraw(() -> {
-                long now = System.nanoTime();
-                scene.tick(Math.min(0.25, (now - last[0]) / 1e9));
+                double now = CgFrameClock.seconds();
+                scene.tick(Math.min(0.25, Math.max(0.0, now - last[0])));
                 last[0] = now;
             });
         }
@@ -302,6 +306,7 @@ public class SceneView extends UIElement {
         tool.changed.connect((was, now) -> switchTool(was, now));
         selection.changed.connect(this::outline);
         hovered.changed.connect((was, now) -> outline());
+        camera.owner(this);
         camera.target().changed.connect((was, now) -> cameraMoved = true);
         camera.distance().changed.connect((was, now) -> cameraMoved = true);
         camera.yaw().changed.connect((was, now) -> cameraMoved = true);
@@ -309,7 +314,7 @@ public class SceneView extends UIElement {
         camera.projection().changed.connect((was, now) -> cameraMoved = true);
         camera.fov().changed.connect((was, now) -> cameraMoved = true);
 
-        onMouseMove.attachListener((element, event) -> {
+        onMouseMove.connect(event -> {
             Box b = box();
             if (b == null) return;
             pointerInside = true;
@@ -319,37 +324,37 @@ public class SceneView extends UIElement {
             pointerX = local.x;
             pointerY = local.y;
             pointerMoved = true;
-        }, false, true);
-        onMouseLeave.attachListener((element, event) -> {
+        });
+        onMouseLeave.connect(event -> {
             pointerInside = false;
             if (pressButton < 0) {
                 hovered.set(null);
                 SceneTool t = tool.get();
                 if (t != null) call(() -> t.hover(ctx, null));
             }
-        }, false, true);
-        onMouseDown.attachListener((element, event) -> {
+        });
+        onMouseDown.connect(event -> {
             if (event.getDetail() == Input.KEYBOARD_DETAIL || pressButton >= 0) return;
             UIDocument document = document();
             if (document != null) document.focus().requestFocus(this);
             Vector2f local = toLocal(event.getPosition().x(), event.getPosition().y());
             press(event.getButtonId(), Input.modifiersNow(), local.x, local.y, event.getPosition().x(), event.getPosition().y());
             event.stopPropagation();
-        }, false, true);
-        onMouseScroll.attachListener((element, event) -> {
+        });
+        onMouseScroll.connect(event -> {
             float s = event.getScroll() > 0 ? WHEEL_SCALE : 1f / WHEEL_SCALE;
             camera.dolly(s, pointerX, pointerY, widthUnits, heightUnits);
             event.stopPropagation();
-        }, false, true);
-        onKeyDown.attachListener((element, event) -> {
+        });
+        onKeyDown.connect(event -> {
             if (key(event.getKeyCode(), event.getModifiers())) event.stopPropagation();
-        }, false, true);
+        });
 
         onConnected(() -> {
             UIDocument document = document();
             if (document != null) {
-                document.animation().every(this, this::frame);
-                document.animation().afterLayout(this, this::placeMarkers);
+                document.scheduler().every(this, this::frame);
+                document.scheduler().afterLayout(this, this::placeMarkers);
             }
             CgHostThread.RENDER.run(this::spawnOwn);
             // Its level again, from what it kept when it was detached
@@ -455,6 +460,26 @@ public class SceneView extends UIElement {
     /** Radians a second the camera turns about its target while nothing is pressed: a guidebook's turntable. 0 by default. */
     public Property<Float> turn() {
         return turn;
+    }
+
+    /**
+     * How many times its size on screen the scene is drawn at, 1 or 2, then shrunk to fit: 2 smooths the edges of a
+     * character standing over the interface, for four times the pixels ({@link CgViewPicture#samples}).
+     *
+     * <pre>{@code
+     * SceneView fighter = new SceneView().samples(2);   // over a page, with a transparent background
+     * }</pre>
+     *
+     * <ul>
+     *   <li>A view with a {@link #level} is drawn at its size on screen, whatever this says.</li>
+     *   <li>Temporal anti-aliasing costs less and suits a view with a background of its own: it keeps no
+     *       transparency.</li>
+     * </ul>
+     */
+    public SceneView samples(int samples) {
+        viewPicture.samples(samples);
+        this.samples = samples;
+        return this;
     }
 
     /** Every tool's edit becomes one step of {@code history}; null keeps none. */
@@ -618,7 +643,7 @@ public class SceneView extends UIElement {
             GeneralGroup g = marqueePart.getStyle().getGeneralGroup();
             float x = Math.min(m[0], m[2]), y = Math.min(m[1], m[3]);
             float mw = Math.abs(m[2] - m[0]), mh = Math.abs(m[3] - m[1]);
-            canvas.box(x, y, mw, mh).fill(g.backgroundColor()).border(g.outlineWidth().resolve(0f), g.outlineColor()).draw();
+            canvas.box(x, y, mw, mh).fill(g.backgroundColor()).border(g.drawnOutlineWidth(), g.outlineColor()).draw();
         }
     }
 
@@ -645,11 +670,11 @@ public class SceneView extends UIElement {
     // ── Each frame ──────────────────────────────────────────────────────────────────────────
 
     // Zoned for the performance pass: its cost and its allocation, per frame
-    private boolean frame(float delta) {
+    private void frame(float delta, Connection self) {
         long zone = CgTrace.begin(UiTrace.FRAME, "scene:frame");
         long mark = CgTrace.allocationBegin(UiTrace.FRAME);
         try {
-            return frameInside(delta);
+            { if (!(frameInside(delta))) self.disconnect(); return; }
         } finally {
             CgTrace.allocationEnd(UiTrace.FRAME, "scene:frame", mark);
             CgTrace.end(zone);
@@ -769,7 +794,8 @@ public class SceneView extends UIElement {
             }
         }
         if (components) {
-            CgPrimitiveComponent<?> c = view.pick(px, py);
+            int drawn = l == null ? samples : 1;   // the pixels it is drawn at, not the screen's
+            CgPrimitiveComponent<?> c = view.pick(px * drawn, py * drawn);
             if (c != null) {
                 CgAABBc b = c.worldBounds();
                 CgDirection[] face = new CgDirection[1];
@@ -1003,7 +1029,7 @@ public class SceneView extends UIElement {
         if (o == null) return;
         GeneralGroup h = hoverPart.getStyle().getGeneralGroup(), s = selectionPart.getStyle().getGeneralGroup();
         int hoverColour = h.outlineColor(), selectColour = s.outlineColor();
-        float width = Math.max(h.outlineWidth().resolve(0f), s.outlineWidth().resolve(0f));
+        float width = Math.max(h.drawnOutlineWidth(), s.drawnOutlineWidth());
         o.thickness(width > 0f ? width : 2f);
         o.clear();
         SceneHit hit = hovered.get();
@@ -1153,11 +1179,11 @@ public class SceneView extends UIElement {
     }
 
     // Zoned for the performance pass: its cost and its allocation, per frame
-    private boolean placeMarkers(float delta) {
+    private void placeMarkers(float delta, Connection self) {
         long zone = CgTrace.begin(UiTrace.FRAME, "scene:markers");
         long mark = CgTrace.allocationBegin(UiTrace.FRAME);
         try {
-            return placeMarkersInside(delta);
+            { if (!(placeMarkersInside(delta))) self.disconnect(); return; }
         } finally {
             CgTrace.allocationEnd(UiTrace.FRAME, "scene:markers", mark);
             CgTrace.end(zone);

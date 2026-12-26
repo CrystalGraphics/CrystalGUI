@@ -1,5 +1,6 @@
 package com.crystalgui.style.selector;
 
+import com.crystalgui.style.property.visual.text.GeneratedContent;
 import com.crystalgui.style.PseudoClasses;
 import com.crystalgui.style.sheet.syntax.CssToken;
 import com.crystalgui.style.sheet.syntax.CssTokenizer;
@@ -10,6 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -23,14 +25,41 @@ import java.util.regex.Pattern;
 final class SelectorParser {
 
     /** The web's states that no element here has, with why. A control that gains the feature adds its state then. */
-    private static final Map<String, String> UNSUPPORTED_STATES = Map.of(
-            "required", "no element can be marked as required",
-            "optional", "no element can be marked as required, so none is optional either",
-            "default", "no element is a default button or option",
-            "user-valid", "nothing records whether the player has changed a value. Use ':valid'",
-            "user-invalid", "nothing records whether the player has changed a value. Use ':invalid'",
-            "in-range", "a number control limits its value before it's set, so it's never out of range",
-            "out-of-range", "a number control limits its value before it's set, so it's never out of range");
+    private static final Map<String, String> UNSUPPORTED_STATES = Map.of();
+
+    /**
+     * Chromium's states that it accepts and that no element here has, so that a sheet written for the web loads whole and
+     * the rule never matches, as on a page with no such element: media that plays, fullscreen, a link followed, a
+     * value the player has changed, text found by a search, a scrollbar's buttons. A control that gains one adds it then.
+     */
+    private static final Set<String> NEVER_STATES = Set.of(
+            "visited", "target-within", "user-valid", "user-invalid", "in-range", "out-of-range", "autofill",
+            "-webkit-autofill", "-webkit-drag", "fullscreen", "-webkit-full-screen", "-webkit-full-screen-ancestor",
+            "-webkit-full-page-media", "picture-in-picture", "xr-overlay", "window-inactive", "current", "past", "future",
+            "playing", "paused", "muted", "seeking", "stalled", "buffering", "volume-locked", "active-option",
+            "animated-image", "corner-present", "decrement", "increment", "double-button", "single-button", "no-button",
+            "horizontal", "vertical", "start", "end", "granted", "interest-source", "interest-target",
+            "navigation-source", "overscroll-closed", "overscroll-open", "tool-form-active", "tool-submit-active",
+            "filtered", "link-to", "unbounded", "skeleton");
+
+    /** Chromium's pseudo-elements that nothing here draws or generates: they read, and style nothing. */
+    private static final Set<String> NEVER_ELEMENTS = Set.of(
+            "-webkit-resizer", "-webkit-scrollbar", "-webkit-scrollbar-button", "-webkit-scrollbar-corner",
+            "-webkit-scrollbar-thumb", "-webkit-scrollbar-track", "-webkit-scrollbar-track-piece", "checkmark", "column",
+            "cue", "details-content", "expand-icon", "file-selector-button", "first-letter", "first-line",
+            "grammar-error", "interest-button", "permission-icon", "picker-icon", "search-text",
+            "spelling-error", "target-text", "select-listbox");
+
+    private static final Set<String> NEVER_ELEMENT_FUNCTIONS = Set.of(
+            "picker");
+
+    /** A state name no {@code setState} can set, since a CSS name has no space: what a never-matching state is. */
+    private static SimpleSelector never(String name) {
+        return SimpleSelector.named(SimpleSelector.Kind.STATE, "unsupported " + name);
+    }
+
+    /** {@code ::backdrop}'s name among the highlights: a real element behind a modal dialog. */
+    private static final String BACKDROP = "::backdrop";
 
     /** Brackets nested deeper than this make the selector invalid, rather than overflow the stack. */
     private static final int MAX_NESTING = 64;
@@ -55,17 +84,24 @@ final class SelectorParser {
         ANCHOR
     }
 
+    private static final Pattern ATTRIBUTE = Pattern.compile(
+            "([\\w-]+)(?:\\s*([~|^$*]?=)\\s*(?:\"([^\"]*)\"|'([^']*)'|([\\w-]+))(?:\\s+([iIsS]))?)?");
+
     private final String text;
     private final List<CssToken> types = new ArrayList<>();
     private final List<Integer> starts = new ArrayList<>();
     private final List<Integer> ends = new ArrayList<>();
 
+    /** Type names written without a namespace that stand for one with it, as {@code text} for {@code svg:text}. */
+    private final Map<String, String> typeNames;
+
     /** The token being read. */
     private int at;
 
-    private SelectorParser(String text) {
-        this.text = text;
-        CssTokenizer tokens = new CssTokenizer(text, false);
+    private SelectorParser(String written, Map<String, String> typeNames) {
+        this.typeNames = typeNames;
+        this.text = viewTransitions(written);
+        CssTokenizer tokens = new CssTokenizer(this.text, false);
         while (tokens.next() != CssToken.EOF) {
             if (tokens.type() == CssToken.COMMENT) continue;
             types.add(tokens.type());
@@ -74,18 +110,46 @@ final class SelectorParser {
         }
     }
 
-    static Selector parse(String text) {
-        SelectorParser parser = new SelectorParser(text);
+    private static final Pattern VIEW_TRANSITION =
+            Pattern.compile("(?::root|html)?::view-transition(-group-children|-group|-image-pair|-old|-new)?(?:\\(\\s*([^)]*?)\\s*\\))?(?![\\w-])");
+
+    /**
+     * {@code ::view-transition-old(card)} as the temporary element it names: {@code view-transition-old._vt-card}, and
+     * {@code (*.big)} as {@code ._vtc-big}. @see com.crystalgui.ui.dom.ViewTransition
+     */
+    private static String viewTransitions(String selector) {
+        if (!selector.contains("::view-transition")) return selector;
+        Matcher found = VIEW_TRANSITION.matcher(selector);
+        StringBuilder out = new StringBuilder();
+        while (found.find()) {
+            // The temporary elements are inside the root, so what was tested on it is tested on an ancestor
+            boolean onCompound = found.start() > 0 && " \t\r\n\f,>+~(".indexOf(selector.charAt(found.start() - 1)) < 0;
+            StringBuilder element = new StringBuilder(onCompound ? " view-transition" : "view-transition");
+            if (found.group(1) != null) element.append(found.group(1));
+            String argument = found.group(2);
+            if (argument != null) {
+                String[] parts = argument.split("\\.");
+                if (!parts[0].isEmpty() && !parts[0].equals("*")) element.append("._vt-").append(parts[0]);
+                for (int i = 1; i < parts.length; i++) element.append("._vtc-").append(parts[i]);
+            }
+            found.appendReplacement(out, Matcher.quoteReplacement(element.toString()));
+        }
+        found.appendTail(out);
+        return out.toString();
+    }
+
+    static Selector parse(String text, Map<String, String> typeNames) {
+        SelectorParser parser = new SelectorParser(text, typeNames);
         return parser.selector(0, parser.types.size(), Place.TOP, 0, Lead.NONE);
     }
 
-    static Selector parseScoped(String text) {
-        SelectorParser parser = new SelectorParser(text);
+    static Selector parseScoped(String text, Map<String, String> typeNames) {
+        SelectorParser parser = new SelectorParser(text, typeNames);
         return parser.selector(0, parser.types.size(), Place.TOP, 0, Lead.SCOPE);
     }
 
-    static SelectorList parseList(String text, boolean scoped) {
-        SelectorParser parser = new SelectorParser(text);
+    static SelectorList parseList(String text, boolean scoped, Map<String, String> typeNames) {
+        SelectorParser parser = new SelectorParser(text, typeNames);
         return parser.list(0, parser.types.size(), false, Place.BRACKETS, 0, scoped ? Lead.SCOPE : Lead.NONE);
     }
 
@@ -97,7 +161,7 @@ final class SelectorParser {
         SelectorList list = new SelectorList(List.of(
                 new Selector(List.of(new CompoundSelector(List.of(scope), null, List.of())), List.of())));
         return new CompoundSelector(List.of(
-                new SimpleSelector(SimpleSelector.Kind.WHERE, "where", null, list, null)), null, List.of());
+                new SimpleSelector(SimpleSelector.Kind.WHERE, "where", null, list, null, null)), null, List.of());
     }
 
     /** The compound a {@code :has()} entry starts from, which only the element asked about passes. */
@@ -184,7 +248,8 @@ final class SelectorParser {
         int first = at;
         while (at < end && types.get(at) != CssToken.WHITESPACE && !isDelimiter(at, '>') && !isDelimiter(at, '+')
                 && !isDelimiter(at, '~')) {
-            if (pseudoElement != null && pseudoElement.kind() != SimpleSelector.Kind.PART) {
+            if (pseudoElement != null && pseudoElement.kind() != SimpleSelector.Kind.PART
+                    && !pseudoElement.name().startsWith("::scroll-")) {
                 throw wrong("nothing can follow '::" + (pseudoElement.kind() == SimpleSelector.Kind.SLOTTED
                         ? "slotted" : "highlight") + "()'");
             }
@@ -199,6 +264,9 @@ final class SelectorParser {
                 (pseudoElement == null ? simple : after).add(next);
             } else if (pseudoElement == null) {
                 pseudoElement = next;
+            } else if (pseudoElement.kind() == SimpleSelector.Kind.PART && next.kind() == SimpleSelector.Kind.HIGHLIGHT
+                    && !next.name().equals(BACKDROP)) {
+                after.add(next);       // `::part(label)::before`, `::part(field)::placeholder`
             } else {
                 throw wrong("it can only have one pseudo-element");
             }
@@ -211,10 +279,17 @@ final class SelectorParser {
         SimpleSelector type = isDelimiter(at, '*') ? SimpleSelector.named(SimpleSelector.Kind.UNIVERSAL, "*")
                 : SimpleSelector.named(SimpleSelector.Kind.TYPE, name(at));
         at++;
-        if (!isDelimiter(at, '|')) return type;
+        if (!isDelimiter(at, '|')) {
+            String full = type.kind() == SimpleSelector.Kind.TYPE ? typeNames.get(type.name()) : null;
+            return full == null ? type : SimpleSelector.named(SimpleSelector.Kind.TYPE, full);
+        }
         // A namespace: `mymod|gauge` is the type mymod:gauge, a mod's own element. There's no @namespace to declare it
         if (type.kind() == SimpleSelector.Kind.UNIVERSAL) {
-            throw wrong("'*|' isn't supported: name the namespace, as in 'mymod|gauge'");
+            if (!isDelimiter(at + 1, '*')) {
+                throw wrong("'*|' takes '*' alone: name the namespace, as in 'mymod|gauge'");
+            }
+            at += 2;
+            return type;
         }
         at++;
         if (at >= types.size() || types.get(at) != CssToken.IDENT) throw wrong("'|' needs a type straight after it");
@@ -229,9 +304,7 @@ final class SelectorParser {
         CssToken type = types.get(at);
         if (type == CssToken.HASH) return SimpleSelector.named(SimpleSelector.Kind.ID, name(at++).substring(1));
         if (type == CssToken.COLON) return pseudo(end, place, afterPart, nesting);
-        if (type == CssToken.LEFT_BRACKET) {
-            throw wrong("attribute selectors aren't supported. Use a class or ':state()'");
-        }
+        if (type == CssToken.LEFT_BRACKET) return attribute(end);
         if (type == CssToken.NUMBER && textOf(at).startsWith(".")) {
             throw wrong("'" + textOf(at) + "': a class can't start with a number");
         }
@@ -239,6 +312,29 @@ final class SelectorParser {
         at++;
         if (at == end || types.get(at) != CssToken.IDENT) throw wrong("'.' needs a class straight after it");
         return SimpleSelector.named(SimpleSelector.Kind.CLASS, name(at++));
+    }
+
+    /** {@code [name]}, {@code [name=value]} and the other operators, with an {@code i} after to ignore case. */
+    private SimpleSelector attribute(int end) {
+        int open = at++;
+        int close = open;
+        while (close < end && types.get(close) != CssToken.RIGHT_BRACKET) close++;
+        if (close == end) throw wrong("'[' needs its ']'");
+        String inside = text.substring(ends.get(open), starts.get(close)).trim();
+        at = close + 1;
+        // No attribute has a namespace, so "any" and "none" are both the name alone
+        if (inside.startsWith("*|")) inside = inside.substring(2);
+        else if (inside.startsWith("|")) inside = inside.substring(1);
+        Matcher read = ATTRIBUTE.matcher(inside);
+        if (!read.matches()) throw wrong("'[" + inside + "]' isn't an attribute selector");
+        String name = read.group(1);
+        if (name.equalsIgnoreCase("class") || name.equalsIgnoreCase("id")) {
+            throw wrong("write a class as '.name' and an id as '#name'");
+        }
+        if (read.group(2) == null) return SimpleSelector.attribute(name, null);
+        String value = read.group(3) != null ? read.group(3) : read.group(4) != null ? read.group(4) : read.group(5);
+        return SimpleSelector.attribute(name,
+                new SimpleSelector.Value(read.group(2), value, "i".equalsIgnoreCase(read.group(6))));
     }
 
     private SimpleSelector pseudo(int end, Place place, boolean afterPart, int nesting) {
@@ -251,6 +347,26 @@ final class SelectorParser {
         if (element && place != Place.TOP) throw wrong("a pseudo-element can't be inside brackets");
         if (types.get(at) == CssToken.IDENT) {
             String name = name(at++);
+            // `::before` and `::after`, one colon too, as CSS 2 wrote them
+            if (name.equalsIgnoreCase("before") || name.equalsIgnoreCase("after")) {
+                return SimpleSelector.named(SimpleSelector.Kind.HIGHLIGHT, "::" + name.toLowerCase(Locale.ROOT));
+            }
+            // `::placeholder` and `::selection` are paint-only on the field they are written for, as a highlight is
+            if (element && (name.equalsIgnoreCase("placeholder") || name.equalsIgnoreCase("selection"))) {
+                return SimpleSelector.named(SimpleSelector.Kind.HIGHLIGHT, name.toLowerCase(Locale.ROOT));
+            }
+            if (element && name.equalsIgnoreCase("marker")) {
+                return SimpleSelector.named(SimpleSelector.Kind.HIGHLIGHT, GeneratedContent.MARKER);
+            }
+            if (element && (name.equalsIgnoreCase("scroll-marker") || name.equalsIgnoreCase("scroll-marker-group"))) {
+                return SimpleSelector.named(SimpleSelector.Kind.HIGHLIGHT, "::" + name.toLowerCase(Locale.ROOT));
+            }
+            if (element && name.equalsIgnoreCase("backdrop")) {
+                return SimpleSelector.named(SimpleSelector.Kind.HIGHLIGHT, BACKDROP);
+            }
+            if (element && NEVER_ELEMENTS.contains(name.toLowerCase(Locale.ROOT))) {
+                return SimpleSelector.named(SimpleSelector.Kind.HIGHLIGHT, "::" + name.toLowerCase(Locale.ROOT));
+            }
             if (element) throw unsupportedElement(name);
             return pseudoClass(name, afterPart || place == Place.BRACKETS_AFTER_PART);
         }
@@ -282,11 +398,31 @@ final class SelectorParser {
             case "empty": structural = SimpleSelector.named(SimpleSelector.Kind.EMPTY, name); break;
             case "scope": structural = SimpleSelector.named(SimpleSelector.Kind.SCOPE, name); break;
             case "host": structural = SimpleSelector.named(SimpleSelector.Kind.HOST, name); break;
+            // A state the document holds while one runs
+            case "active-view-transition":
+                structural = SimpleSelector.named(SimpleSelector.Kind.STATE, name.toLowerCase(Locale.ROOT));
+                break;
             default: structural = null;
         }
         if (structural != null) {
             if (ofPart) throw notOfPart(name);
             return structural;
+        }
+        String lower = name.toLowerCase(Locale.ROOT);
+        // Read as the attribute the engine's elements carry for them, so a change to it re-matches as any attribute does
+        switch (lower) {
+            case "link": case "any-link": case "-webkit-any-link":
+                return SimpleSelector.attribute("href", null);
+            case "required":
+                return SimpleSelector.attribute("required", null);
+            case "default":
+                return SimpleSelector.attribute("default", null);
+            case "optional":
+                return optional();
+            case "target":
+                return SimpleSelector.attribute("is-target", null);
+            default:
+                if (NEVER_STATES.contains(lower)) return never(lower);
         }
         PseudoClasses state;
         try {
@@ -296,11 +432,23 @@ final class SelectorParser {
             if (why != null) throw wrong("':" + name + "' isn't supported: " + why);
             throw wrong("':" + name + "' isn't supported. A state of an element's own is ':state(" + name + ")'");
         }
-        return new SimpleSelector(SimpleSelector.Kind.PSEUDO_CLASS, name, state, null, null);
+        return new SimpleSelector(SimpleSelector.Kind.PSEUDO_CLASS, name, state, null, null, null);
+    }
+
+    /** {@code :optional}: a control the player can type into that is not marked {@code required}. */
+    private static SimpleSelector optional() {
+        SimpleSelector required = SimpleSelector.attribute("required", null);
+        SimpleSelector notRequired = new SimpleSelector(SimpleSelector.Kind.NOT, "not", null, new SelectorList(List.of(
+                new Selector(List.of(new CompoundSelector(List.of(required), null, List.of())), List.of()))), null, null);
+        SimpleSelector writable = new SimpleSelector(SimpleSelector.Kind.PSEUDO_CLASS, "read-write", PseudoClasses.READ_WRITE,
+                null, null, null);
+        return new SimpleSelector(SimpleSelector.Kind.IS, "is", null, new SelectorList(List.of(
+                new Selector(List.of(new CompoundSelector(List.of(writable, notRequired), null, List.of())), List.of()))),
+                null, null);
     }
 
     private static SimpleSelector first(String name, Nth.Side side, boolean ofType) {
-        return new SimpleSelector(SimpleSelector.Kind.NTH, name, null, null, new Nth(0, 1, side, ofType, null));
+        return new SimpleSelector(SimpleSelector.Kind.NTH, name, null, null, new Nth(0, 1, side, ofType, null), null);
     }
 
     private static IllegalArgumentException notOfPart(String name) {
@@ -315,22 +463,78 @@ final class SelectorParser {
                 return nth(name, from, close, inside, nesting);
             case "host":
                 if (inside == Place.BRACKETS_AFTER_PART) throw notOfPart(name);
-                return new SimpleSelector(SimpleSelector.Kind.HOST, name, null,
-                        oneCompound(":host(.open)", from, close, inside, nesting), null);
+                SelectorList host = oneCompound(":host(.open)", from, close, inside, nesting);
+                if (notWithCombinator(host)) throw wrong("':not()' inside ':host()' can't have a space, '>', '+' or '~'");
+                return new SimpleSelector(SimpleSelector.Kind.HOST, name, null, host, null, null);
             case "has":
                 if (inside == Place.BRACKETS_AFTER_PART) throw notOfPart(name);
                 if (inside == Place.IN_HAS) throw wrong("':has()' can't be used inside ':has()'");
                 // Not forgiving: one entry that can't be read drops the selector
                 return new SimpleSelector(SimpleSelector.Kind.HAS, name, null,
-                        list(from, close, false, Place.IN_HAS, nesting + 1, Lead.ANCHOR), null);
+                        list(from, close, false, Place.IN_HAS, nesting + 1, Lead.ANCHOR), null, null);
             case "is": kind = SimpleSelector.Kind.IS; break;
             case "where": kind = SimpleSelector.Kind.WHERE; break;
             case "not": kind = SimpleSelector.Kind.NOT; break;
+            case "active-view-transition-type": return transitionTypes(from, close);
+            case "-webkit-any": kind = SimpleSelector.Kind.IS; break;
+            // No element has a direction but left to right
+            case "dir": {
+                String direction = close - from == 1 && types.get(from) == CssToken.IDENT
+                        ? name(from).toLowerCase(Locale.ROOT) : "";
+                if (!direction.equals("ltr") && !direction.equals("rtl")) throw wrong("':dir()' takes 'ltr' or 'rtl'");
+                return direction.equals("ltr") ? new SimpleSelector(SimpleSelector.Kind.PSEUDO_CLASS, "defined",
+                        PseudoClasses.DEFINED, null, null, null) : never(name);
+            }
+            case "lang": {
+                // A list of language tags, bare or quoted
+                StringBuilder codes = new StringBuilder();
+                for (int i = from; i < close; i++) {
+                    if (types.get(i) == CssToken.WHITESPACE || types.get(i) == CssToken.COMMA) continue;
+                    if (types.get(i) != CssToken.IDENT && types.get(i) != CssToken.STRING) throw wrong("':lang()' takes language tags");
+                    if (codes.length() > 0) codes.append(',');
+                    codes.append(name(i).replace("\"", "").replace("'", "").toLowerCase(Locale.ROOT));
+                }
+                if (codes.length() == 0) throw wrong("':lang()' takes a language tag");
+                return SimpleSelector.named(SimpleSelector.Kind.LANG, codes.toString());
+            }
+            // No host is above a tree, so this asks about nothing
+            case "host-context": return never(name);
             case "state": return SimpleSelector.named(SimpleSelector.Kind.STATE, onlyName(":state(locked)", from, close));
             default: throw wrong("':" + name + "()' isn't supported");
         }
         boolean forgiving = kind != SimpleSelector.Kind.NOT;
-        return new SimpleSelector(kind, name, null, list(from, close, forgiving, inside, nesting + 1, Lead.NONE), null);
+        return new SimpleSelector(kind, name, null, list(from, close, forgiving, inside, nesting + 1, Lead.NONE), null, null);
+    }
+
+    /** {@code :active-view-transition-type(slide, fade)}: any of the types the document holds, as states. */
+    private SimpleSelector transitionTypes(int from, int to) {
+        List<Selector> any = new ArrayList<>();
+        boolean named = false;
+        for (int i = from; i < to; i++) {
+            CssToken token = types.get(i);
+            if (token == CssToken.WHITESPACE) continue;
+            if (token == CssToken.IDENT && !named) {
+                SimpleSelector state = SimpleSelector.named(SimpleSelector.Kind.STATE, "view-transition-type-" + name(i));
+                any.add(new Selector(List.of(new CompoundSelector(List.of(state), null, List.of())), List.of()));
+            } else if (token != CssToken.COMMA || !named) {
+                throw wrong("':active-view-transition-type()' takes names with commas between them");
+            }
+            named = token == CssToken.IDENT;
+        }
+        if (!named) throw wrong("':active-view-transition-type()' takes names with commas between them");
+        return any.size() == 1 ? any.get(0).compounds().get(0).simple().get(0)
+                : new SimpleSelector(SimpleSelector.Kind.IS, "is", null, new SelectorList(any), null, null);
+    }
+
+    /** Whether a {@code :not()} in {@code list}'s one compound holds a combinator, which CSS refuses inside {@code :host()}. */
+    private static boolean notWithCombinator(SelectorList list) {
+        for (SimpleSelector simple : list.selectors().get(0).compounds().get(0).simple()) {
+            if (simple.kind() != SimpleSelector.Kind.NOT) continue;
+            for (Selector each : simple.list().selectors()) {
+                if (each.compounds().size() > 1) return true;
+            }
+        }
+        return false;
     }
 
     /** What is in brackets that take one compound, and nothing else. */
@@ -374,7 +578,7 @@ final class SelectorParser {
             offset = read.group(3) == null ? 0 : number(read.group(2) + read.group(3));
         }
         Nth.Side side = name.startsWith("nth-last") ? Nth.Side.END : Nth.Side.START;
-        return new SimpleSelector(SimpleSelector.Kind.NTH, name, null, null, new Nth(step, offset, side, ofType, list));
+        return new SimpleSelector(SimpleSelector.Kind.NTH, name, null, null, new Nth(step, offset, side, ofType, list), null);
     }
 
     /** As an int, or the nearest one. */
@@ -387,11 +591,13 @@ final class SelectorParser {
         if (name.equals("slotted")) {
             SelectorList slotted = oneCompound("::slotted(.title)", from, close, Place.BRACKETS, nesting);
             if (hasIn(slotted)) throw wrong("':has()' can't be in '::slotted()'");
-            return new SimpleSelector(SimpleSelector.Kind.SLOTTED, name, null, slotted, null);
+            return new SimpleSelector(SimpleSelector.Kind.SLOTTED, name, null, slotted, null, null);
         }
         if (name.equals("part")) {
-            return SimpleSelector.named(SimpleSelector.Kind.PART, onlyName("::part(label)", from, close));
+            return SimpleSelector.named(SimpleSelector.Kind.PART, names("::part(label)", from, close));
         }
+        if (name.equals("scroll-button")) return scrollButton(from, close);
+        if (NEVER_ELEMENT_FUNCTIONS.contains(name)) return SimpleSelector.named(SimpleSelector.Kind.HIGHLIGHT, "::" + name);
         if (!name.equals("highlight")) throw unsupportedElement(name);
         // NOT A CSS NAME: it is a tree-sitter capture, and those have dots ("function.builtin"). Refusing one once lost
         // the whole user-agent sheet, so no element had a size and the window was black.
@@ -402,6 +608,34 @@ final class SelectorParser {
         }
         if (!valid) throw wrong("it needs one name, as '::highlight(keyword)' has");
         return SimpleSelector.named(SimpleSelector.Kind.HIGHLIGHT, argument);
+    }
+
+    /** {@code ::scroll-button(down)}, its flow-relative spellings read as the sides they are here. */
+    private SimpleSelector scrollButton(int from, int close) {
+        String argument = from == close ? "" : text.substring(starts.get(from), ends.get(close - 1)).trim()
+                .toLowerCase(Locale.ROOT);
+        String side = switch (argument) {
+            case "*", "up", "down", "left", "right", "prev", "next" -> argument;
+            case "block-start" -> "up";
+            case "block-end" -> "down";
+            case "inline-start" -> "left";
+            case "inline-end" -> "right";
+            default -> throw wrong("it needs a way, as '::scroll-button(down)' or '::scroll-button(*)' has");
+        };
+        return SimpleSelector.named(SimpleSelector.Kind.HIGHLIGHT, "::scroll-button(" + side + ")");
+    }
+
+    /** The names that tokens {@code from} up to {@code to} are, one space between them. */
+    private String names(String example, int from, int to) {
+        StringBuilder out = new StringBuilder();
+        for (int i = from; i < to; i++) {
+            if (types.get(i) == CssToken.WHITESPACE) continue;
+            if (types.get(i) != CssToken.IDENT) throw wrong("it needs a name, as '" + example + "' has");
+            if (!out.isEmpty()) out.append(' ');
+            out.append(name(i));
+        }
+        if (out.isEmpty()) throw wrong("it needs a name, as '" + example + "' has");
+        return out.toString();
     }
 
     /** The one name that tokens {@code from} up to {@code to} are, whatever space is around it. */
@@ -461,8 +695,8 @@ final class SelectorParser {
     }
 
     private static IllegalArgumentException unsupportedElement(String name) {
-        return wrong("'::" + name + "' isn't supported, only '::part(name)', '::slotted(.name)' and"
-                + " '::highlight(name)' are. Use a real element, or an overlay, for '::before' and '::after'");
+        return wrong("'::" + name + "' isn't supported, only '::part(name)', '::slotted(.name)', '::highlight(name)',"
+                + " '::before', '::after', '::placeholder', '::selection' and '::backdrop' are");
     }
 
     private IllegalArgumentException unexpected() {

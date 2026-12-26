@@ -46,27 +46,27 @@ public final class LibraryStarters {
     /** What a {@link Fit#NARROW} starter is laid out at in its card, in logical pixels. */
     private static final float NARROW_WIDTH = 200f;
 
-    public static final LibraryCatalog.Entry ROW = starter(LAYOUT, "Row", "row", Fit.OWN, "crystalgui:nodes/ui/row",
+    public static final LibraryCatalog.Entry ROW = starter(LAYOUT, "Row", "row", Fit.OWN, "crystalgui:elements/row",
             "Children side by side, centred on the cross axis.", "horizontal", "hstack", "inline");
-    public static final LibraryCatalog.Entry COLUMN = starter(LAYOUT, "Column", "column", Fit.OWN, "crystalgui:nodes/ui/column",
+    public static final LibraryCatalog.Entry COLUMN = starter(LAYOUT, "Column", "column", Fit.OWN, "crystalgui:elements/column",
             "Children stacked top to bottom.", "vertical", "vstack", "stack");
-    public static final LibraryCatalog.Entry CARD = starter(LAYOUT, "Card", "card", Fit.NARROW, "crystalgui:nodes/ui/frame",
+    public static final LibraryCatalog.Entry CARD = starter(LAYOUT, "Card", "card", Fit.NARROW, "crystalgui:elements/frame",
             "A padded, rounded panel with a title and a line of text.", "panel", "box", "tile");
-    public static final LibraryCatalog.Entry TOOLBAR = starter(LAYOUT, "Toolbar", "toolbar", Fit.OWN, "crystalgui:nodes/ui/button",
+    public static final LibraryCatalog.Entry TOOLBAR = starter(LAYOUT, "Toolbar", "toolbar", Fit.OWN, "crystalgui:elements/button",
             "A row of buttons.", "actions", "buttons", "bar");
     public static final LibraryCatalog.Entry LABELLED_FIELD = starter(FORMS, "Labelled Field", "labelled-field", Fit.OWN,
-            "crystalgui:nodes/ui/textfield", "A label beside a text field.", "form", "input", "label");
+            "crystalgui:elements/textfield", "A label beside a text field.", "form", "input", "label");
     public static final LibraryCatalog.Entry CONFIRM_DIALOG = starter(FORMS, "Confirm Dialog", "confirm-dialog", Fit.CARD,
-            "crystalgui:nodes/ui/dialog", "A question, what it means, and Cancel beside the action.",
+            "crystalgui:elements/dialog", "A question, what it means, and Cancel beside the action.",
             "modal", "prompt", "are you sure", "warning", "ok", "cancel");
     public static final LibraryCatalog.Entry STAT_BAR = starter(GAME, "Stat Bar", "stat-bar", Fit.CARD,
-            "crystalgui:nodes/ui/progressbar", "A stat's name, a bar of how full it is, and its value.",
+            "crystalgui:elements/progressbar", "A stat's name, a bar of how full it is, and its value.",
             "health", "mana", "energy", "progress", "meter");
     public static final LibraryCatalog.Entry STAT_LIST = starter(GAME, "Stat List", "stat-list", Fit.CARD,
-            "crystalgui:nodes/ui/tableview", "Names down one side, their values down the other.",
+            "crystalgui:elements/tableview", "Names down one side, their values down the other.",
             "stats", "key value", "properties", "details");
     public static final LibraryCatalog.Entry ITEM_TOOLTIP = starter(GAME, "Item Tooltip", "item-tooltip", Fit.CARD,
-            "crystalgui:nodes/ui/tooltip", "An item's name over its lore, on the dark purple-edged panel.",
+            "crystalgui:elements/tooltip", "An item's name over its lore, on the dark purple-edged panel.",
             "lore", "hover", "item name", "description");
 
     public static final LibraryCatalog.Entry FURNACE_SCREEN = screen("Furnace Screen", "crystalgui:screens/furnace",
@@ -104,7 +104,7 @@ public final class LibraryStarters {
             return panel;
         };
         KindInfo info = KindInfo.named(label).inCategory(FOLDER + "/" + GAME).describedAs(description).synonyms(synonyms)
-                .glyph("crystalgui:nodes/ui/frame", GlyphRole.LAYOUT).starter(build).preview(Preview.sample(sample));
+                .glyph("crystalgui:elements/frame", GlyphRole.LAYOUT).starter(build).preview(Preview.sample(sample));
         return LibraryCatalog.Entry.starter(asset, label, info);
     }
 }

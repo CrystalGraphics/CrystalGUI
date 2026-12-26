@@ -16,9 +16,7 @@ import static org.junit.Assert.*;
  *
  * <h3>The undo tests drive a clock</h3>
  * <p>Coalescing is time-dependent, and {@link TextBuffer#setClock} exists so a test can decide what time
- * it is rather than sleeping or asserting around the behaviour. The engine already has one component that
- * got this wrong — {@code TransitionEngine} reads {@code System.nanoTime()} directly, so no test can step
- * it and its suite asserts inputs instead of results. Not repeating that is the reason for the seam.</p>
+ * it is rather than sleeping or asserting around the behaviour.</p>
  */
 public class TextBufferTest {
 

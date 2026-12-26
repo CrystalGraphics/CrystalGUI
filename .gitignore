@@ -59,3 +59,5 @@ local.properties
 # Trace reports a module's tests write into their working directory.
 /*/crystalgraphics/
 /*/crystalgui/
+# Drawings of a design that is being worked on, not the docs pictures (.claude/skills/cgui-design)
+/tools/studio/pages/design/

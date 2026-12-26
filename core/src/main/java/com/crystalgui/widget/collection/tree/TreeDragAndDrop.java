@@ -47,16 +47,16 @@ import com.crystalgui.widget.text.UIText;
 final class TreeDragAndDrop<T> {
 
     /** On the row a drop would land inside. */
-    static final String DROP_INTO_CLASS = "__drop-target__";
+    static final String DROP_INTO_STATE = "drop-into";
 
     /** On the row a drop would land before. */
-    static final String DROP_BEFORE_CLASS = "__drop-before__";
+    static final String DROP_BEFORE_STATE = "drop-before";
 
     /** On the row a drop would land after. */
-    static final String DROP_AFTER_CLASS = "__drop-after__";
+    static final String DROP_AFTER_STATE = "drop-after";
 
     /** On a tree's ghost: a row's icon and label in one capsule, where a rail button's ghost is a chip. */
-    static final String ROW_GHOST_CLASS = "__row-ghost__";
+    static final String ROW_GHOST_CLASS = "row-ghost";
 
     private final TreeEditing<T> editing;
 
@@ -65,7 +65,7 @@ final class TreeDragAndDrop<T> {
     private UIElement markedRow;
 
     @Nullable
-    private String markedClass;
+    private String markedState;
 
     private int markedLevel = -1;
 
@@ -146,7 +146,7 @@ final class TreeDragAndDrop<T> {
     void installRow(UIElement row, @Nullable UIElement icon, UIElement label, UIElement field) {
         // BUBBLING, as the list's own selection does: a press lands on the row's label or icon as often as on the
         // row, and a renderer need not make its parts unhittable for the row to drag.
-        row.events.getGroup(MouseEvent.Down.class).attachListener((element, event) -> {
+        row.events.getGroup(MouseEvent.Down.class).connect(event -> {
             // NEVER FROM THE KEYBOARD: Enter and Space arrive as a synthesized press at the resting cursor, and
             // a drag armed by one can never be released.
             if (event.getButtonId() != CgMouseCodes.LEFT_BUTTON || event.getDetail() == Input.KEYBOARD_DETAIL) return;
@@ -165,7 +165,7 @@ final class TreeDragAndDrop<T> {
             Drag.start(row, event.getPosition().x(), event.getPosition().y(), CgMouseCodes.LEFT_BUTTON,
                     new Payload(editing, carried, model.transfer(carried)), Drag.DEFAULT_THRESHOLD_PX,
                     (x, y, sx, sy, dx, dy) -> { }).preview(preview.styled(ROW_GHOST_CLASS));
-        }, false, true);
+        });
     }
 
     /** The pressed row's icon as it is drawn now, and its words. */
@@ -186,7 +186,7 @@ final class TreeDragAndDrop<T> {
     /** Makes the tree take drops from its own rows. Once. */
     void installDropTarget() {
         TreeView<T> tree = editing.tree();
-        tree.events.getGroup(DragEvent.Over.class).attachListener((element, event) -> {
+        tree.events.getGroup(DragEvent.Over.class).connect(event -> {
             TreeEditModel<T> model = editing.model();
             Object payload = event.getPayload();
             List<T> items = carried(payload);
@@ -206,15 +206,15 @@ final class TreeDragAndDrop<T> {
             startHovering();
             // ACCEPTED BY preventDefault, re-asked on every move, so wandering over a refusal stops accepting.
             if (accepted) event.preventDefault();
-        }, false, true);
-        tree.events.getGroup(DragEvent.Leave.class).attachListener((element, event) -> {
+        });
+        tree.events.getGroup(DragEvent.Leave.class).connect(event -> {
             // FROM THE TREE ITSELF, not a row: a Leave from each row the pointer crosses would stop the hook
             // on every move.
             if (event.getTarget() != tree) return;
             stopHovering();
             mark(null);
-        }, false, true);
-        tree.events.getGroup(DragEvent.Drop.class).attachListener((element, event) -> {
+        });
+        tree.events.getGroup(DragEvent.Drop.class).connect(event -> {
             stopHovering();
             mark(null);
             List<T> items = carried(event.getPayload());
@@ -234,7 +234,7 @@ final class TreeDragAndDrop<T> {
             boolean copy = (Input.modifiersNow() & model.copyModifier()) != 0;
             if (copy) model.copy(items, spot.target());
             else model.move(items, spot.target());
-        }, false, true);
+        });
     }
 
     // ── While a drag is over the tree ───────────────────────────────────────────────────────────
@@ -264,15 +264,14 @@ final class TreeDragAndDrop<T> {
         if (window == null) return;
         hovering = true;
         int mine = ++generation;
-        window.animation().every(editing.tree(), delta -> {
-            if (mine != generation) return false;
+        window.scheduler().every(editing.tree(), (delta, self) -> {
+            if (mine != generation) { self.disconnect(); return; }
             if (window.input().mode(Drag.class) == null) {
                 stopHovering();
                 mark(null);
-                return false;
+                { self.disconnect(); return; }
             }
             tickHover(delta);
-            return true;
         });
     }
 
@@ -402,22 +401,22 @@ final class TreeDragAndDrop<T> {
         boolean container = model.isContainer(item);
         if (!model.isOrdered()) {
             T into = container || parent == null ? item : parent;
-            return new Spot<>(row, DROP_INTO_CLASS, new TreeEditModel.Target<>(into, -1));
+            return new Spot<>(row, DROP_INTO_STATE, new TreeEditModel.Target<>(into, -1));
         }
-        if (parent == null) return new Spot<>(row, DROP_INTO_CLASS, new TreeEditModel.Target<>(item, -1));
+        if (parent == null) return new Spot<>(row, DROP_INTO_STATE, new TreeEditModel.Target<>(item, -1));
         int index = model.indexOf(item);
         int depth = depthOf(row);
         if (fraction < 0.25f || (!container && fraction < 0.5f)) {
-            return new Spot<>(row, DROP_BEFORE_CLASS, new TreeEditModel.Target<>(parent, index), depth);
+            return new Spot<>(row, DROP_BEFORE_STATE, new TreeEditModel.Target<>(parent, index), depth);
         }
         if (fraction > 0.75f || !container) {
             // AFTER AN OPEN CONTAINER is before its first child: that row is what sits under the line.
             if (container && isOpenWithChildren(row)) {
-                return new Spot<>(row, DROP_AFTER_CLASS, new TreeEditModel.Target<>(item, 0), depth + 1);
+                return new Spot<>(row, DROP_AFTER_STATE, new TreeEditModel.Target<>(item, 0), depth + 1);
             }
             return after(model, row, item, depth, levelAt(x, depth));
         }
-        return new Spot<>(row, DROP_INTO_CLASS, new TreeEditModel.Target<>(item, -1));
+        return new Spot<>(row, DROP_INTO_STATE, new TreeEditModel.Target<>(item, -1));
     }
 
     /** {@code tree-item.ts}' {@code reparent}: the level asked for is how many whole indents {@code x} is in. */
@@ -445,7 +444,7 @@ final class TreeDragAndDrop<T> {
             parent = grandparent;
             level--;
         }
-        return new Spot<>(row, DROP_AFTER_CLASS, new TreeEditModel.Target<>(parent, model.indexOf(at) + 1), level);
+        return new Spot<>(row, DROP_AFTER_STATE, new TreeEditModel.Target<>(parent, model.indexOf(at) + 1), level);
     }
 
     /** The depth of the row after {@code row}, or 0 when it is the last: every group deeper than that ends here. */
@@ -477,17 +476,17 @@ final class TreeDragAndDrop<T> {
         String mark = spot == null ? null : spot.mark();
         int level = spot == null ? -1 : spot.level();
         if (row == markedRow && level == markedLevel
-                && (mark == null ? markedClass == null : mark.equals(markedClass))) return;
+                && (mark == null ? markedState == null : mark.equals(markedState))) return;
         if (markedRow != null) {
-            if (markedClass != null) markedRow.removeClass(markedClass);
+            if (markedState != null) markedRow.setState(markedState, false);
             markedRow.getStyle().removeCandidates(StylePropertyRegistry.OUTLINE_OFFSET_LEFT,
                     slot -> slot.origin() == StyleOrigin.INLINE);
         }
         markedRow = row;
-        markedClass = mark;
+        markedState = mark;
         markedLevel = level;
         if (row == null || mark == null) return;
-        row.addClass(mark);
+        row.setState(mark, true);
         // THE LINE STARTS WHERE THE DROP LANDS, at the indent of its level: "last child" and "after the group" are
         // two lines rather than one.
         if (level >= 0) {

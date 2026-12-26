@@ -53,7 +53,7 @@ public final class MainMenuCommands {
                 // No browser: opening a URL needs a platform service this engine does not have, and one Help
                 // entry does not earn a slot. The path is what is useful in a repository anyway.
                 .run(() -> Notifications.show(Notification.info("Documentation")
-                        .withDetail("docs/ in the repository — start with CGUI_WIDGETS.md"))));
+                        .withDetail("dev-docs/ in the repository — start with CGUI_WIDGETS.md"))));
     }
 
     /**

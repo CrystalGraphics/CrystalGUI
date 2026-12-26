@@ -1,0 +1,79 @@
+{
+ "across": {
+  "inputs": "08ab1da7f9462a41",
+  "file": "38aef3ae569e7303",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "axes": {
+  "inputs": "1cc6b93ef9f496bf",
+  "file": "cac651d1d26c7724"
+ },
+ "bars": {
+  "inputs": "3192d595afbb5c41",
+  "file": "81ffeb537a3f8546"
+ },
+ "build-up": {
+  "inputs": "4371da4a8aaacc37",
+  "file": "a3937b0372f8a2f5"
+ },
+ "contain": {
+  "inputs": "45386effe2489ac2",
+  "file": "4db3cbb4dd7c0b88"
+ },
+ "make": {
+  "inputs": "78f438199aca904b",
+  "file": "9de732f46cde3898"
+ },
+ "overflow": {
+  "inputs": "701da7d130707135",
+  "file": "3a596bc43e4b2ec4"
+ },
+ "overflow-anchor": {
+  "inputs": "ce12a06b72ee2a14",
+  "file": "d15b7ab7ecb12f1a"
+ },
+ "overflow-clip-margin": {
+  "inputs": "b20527391d714f06",
+  "file": "3cef594d683a5ab0"
+ },
+ "overscroll": {
+  "inputs": "cfb35cc46565d45b",
+  "file": "5839063badded67b",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "parts": {
+  "inputs": "aed5a0c361751660",
+  "file": "1e335f20a0206535"
+ },
+ "scroll-behavior": {
+  "inputs": "b25ae53a63e7060b",
+  "file": "e704209a0149522b",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "scroll-duration": {
+  "inputs": "526cdd04f06d7844",
+  "file": "f9503f7a72250459",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "scroll-initial-target": {
+  "inputs": "3a7053afdcbeed70",
+  "file": "0263332fef001001"
+ },
+ "scrollbar-color": {
+  "inputs": "58728d78c2224386",
+  "file": "e0156cc2e6291f82"
+ },
+ "scrollbar-gutter": {
+  "inputs": "b5eb9288dfa34f4f",
+  "file": "a56890a8563631e7"
+ },
+ "scrollbar-width": {
+  "inputs": "ea705fcc2674ecc8",
+  "file": "ea8a0d071e481371"
+ },
+ "scrollerview": {
+  "inputs": "ad0c06e0bac29b8c",
+  "file": "d3fe7684411c2abd",
+  "cursor": "40b74ba2c589d5ac"
+ }
+}

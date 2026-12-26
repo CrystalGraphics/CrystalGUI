@@ -28,9 +28,9 @@ import com.crystalgui.ui.dom.UIElement;
 public final class PopupLayer extends UIElement implements Surface.Owner {
 
     /** What makes it a surface, while something is shown; installed with the document. */
-    public static final String SHEET = ".__popups__ { will-change: transform; }";
+    public static final String SHEET = "top-layer:state(showing) { will-change: transform; }";
 
-    private static final String CLASS = "__popups__";
+    private static final String SHOWING_STATE = "showing";
 
     @Nullable
     private volatile Surface surface;
@@ -83,9 +83,8 @@ public final class PopupLayer extends UIElement implements Surface.Owner {
         float[][] drawn = shown ? rectangles(box, false) : NONE;
         float[][] rects = shown ? rectangles(box, true) : NONE;
         float[] now = shown ? union(drawn) : null;
-        if (shown != hasClass(CLASS)) {
-            if (shown) addClass(CLASS);
-            else removeClass(CLASS);
+        if (shown != hasState(SHOWING_STATE)) {
+            setState(SHOWING_STATE, shown);
         }
         long revision = box == null ? -1L : box.innerRevision();
         float[] before = occupied;

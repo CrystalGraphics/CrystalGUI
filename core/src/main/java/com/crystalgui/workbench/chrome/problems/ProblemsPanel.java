@@ -91,30 +91,27 @@ public class ProblemsPanel extends UIElement implements DataProvider, HeaderCont
     }
 
 
-    public static final String PANEL_CLASS = "__problems__";
-    public static final String CONTENT_CLASS = "__content__";
-    public static final String LIST_CLASS = "__problem-list__";
+    public static final String CONTENT_CLASS = "problems-content";
+    public static final String LIST_CLASS = "problems-list";
     /** One row — a file heading or a problem under it. */
-    public static final String ROW_CLASS = "__problem__";
+    public static final String ROW_CLASS = "problem-row";
     /** On a file heading, so the sheet can weight it against the problems beneath. */
-    public static final String FILE_CLASS = "__problem-file__";
+    public static final String FILE_STATE = "file";
     /** The severity glyph, or the file's icon — a class the sheet turns into a drawable. */
-    public static final String ICON_CLASS = "__severity__";
-    public static final String MESSAGE_CLASS = "__message__";
+    public static final String ICON_CLASS = "problem-icon";
+    public static final String MESSAGE_CLASS = "problem-message";
     /** The trailing {@code :591}, or a file's folder. Dimmer: where to look, not what is wrong. */
-    public static final String LINE_CLASS = "__line__";
+    public static final String LINE_CLASS = "problem-line";
     /** How many problems are in a file, on its heading. */
-    public static final String COUNT_CLASS = "__problem-count__";
+    public static final String COUNT_CLASS = "problem-count";
     /** Severity, as a class. Same convention as the notification cards. */
     public static final String SEVERITY_PREFIX = "severity-";
-    /** The chevron. Its own hit target, so a file folds on one click. */
-    public static final String TWISTY_CLASS = "__twisty__";
     /** The file heading's icon, from the same theme the project tree uses. */
     public static final String FILETYPE_PREFIX = "filetype-";
-    public static final String EMPTY_CLASS = "__problems-empty__";
-    /** Rendering, not severity — @see DiagnosticTag */
-    public static final String TAG_UNNECESSARY = "tag-unnecessary";
-    public static final String TAG_DEPRECATED = "tag-deprecated";
+    public static final String EMPTY_CLASS = "problems-empty";
+    /** How a row is drawn, whatever its severity. @see DiagnosticTag */
+    public static final String UNNECESSARY_STATE = "unnecessary";
+    public static final String DEPRECATED_STATE = "deprecated";
 
     /**
      * The row a user chose — a double click, or Enter on the selection.
@@ -212,10 +209,10 @@ public class ProblemsPanel extends UIElement implements DataProvider, HeaderCont
      */
     private void buildHead() {
         viewOptions.addClass(VIEW_OPTIONS_CLASS);
-        viewOptions.onMouseDown.attachListener((element, event) -> {
+        viewOptions.onMouseDown.connect(event -> {
             event.stopPropagation();
             openViewMenu(event.getPosition().x(), event.getPosition().y());
-        }, false, true);
+        });
         // THE CORNER MARK says the eye opens a menu instead of toggling something.
         viewOptions.setDropdownMark(true);
 
@@ -268,10 +265,10 @@ public class ProblemsPanel extends UIElement implements DataProvider, HeaderCont
         UIText text = new UIText(label);
         text.setHitTest(false);
         tab.append(text);
-        tab.onMouseDown.attachListener((element, event) -> {
+        tab.onMouseDown.connect(event -> {
             event.stopPropagation();
             setFileScope(fileScope);
-        }, false, true);
+        });
         return tab;
     }
 
@@ -342,8 +339,8 @@ public class ProblemsPanel extends UIElement implements DataProvider, HeaderCont
 
     /** Marks the tab in force and re-counts the file one. */
     private void syncTabs() {
-        fileTab.swapPrefixedClass(TAB_SELECTED_CLASS, activeFileOnly ? TAB_SELECTED_CLASS : "");
-        projectTab.swapPrefixedClass(TAB_SELECTED_CLASS, activeFileOnly ? "" : TAB_SELECTED_CLASS);
+        fileTab.setState(SELECTED_STATE, activeFileOnly);
+        projectTab.setState(SELECTED_STATE, !activeFileOnly);
         // ONLY THE FILE TAB IS BADGED, which is IntelliJ's choice and the right one: the count that helps
         // is the one for the thing you are working on. A project total is what the status bar already says.
         int inFile = source == null || activeResource == null
@@ -376,11 +373,11 @@ public class ProblemsPanel extends UIElement implements DataProvider, HeaderCont
     }
 
     /** The strip holding the view-options button. */
-    public static final String HEAD_CLASS = "__problems-head__";
+    public static final String HEAD_CLASS = "problems-toolbar";
     /** IntelliJ's eye — opens {@link #viewMenu}. */
-    public static final String VIEW_OPTIONS_CLASS = "__view-options__";
+    public static final String VIEW_OPTIONS_CLASS = "problems-view-options";
     /** The row holding the gutter and the tree, below the tabs. */
-    public static final String BODY_CLASS = "__problems-body__";
+    public static final String BODY_CLASS = "problems-body";
 
     /**
      * The view menu's rows, verbatim from VS Code's {@code markersViewActions.ts} — same wording, same
@@ -407,12 +404,12 @@ public class ProblemsPanel extends UIElement implements DataProvider, HeaderCont
     public static final String FILE_TAB = "File";
     public static final String PROJECT_TAB = "Project Errors";
 
-    public static final String TABS_CLASS = "__problem-tabs__";
-    public static final String TAB_CLASS = "__problem-tab__";
-    /** On the tab in force. The selector engine has no {@code :checked} for a plain element. */
-    public static final String TAB_SELECTED_CLASS = "__selected__";
+    public static final String TABS_CLASS = "problems-tabs";
+    public static final String TAB_CLASS = "problems-tab";
+    /** On the tab in force. */
+    public static final String SELECTED_STATE = "selected";
     /** The count beside {@code File}, which is the only tab IntelliJ badges. */
-    public static final String TAB_COUNT_CLASS = "__tab-count__";
+    public static final String TAB_COUNT_CLASS = "problems-tab-count";
 
     private final UIElement body = new UIElement();
     private final UIElement head = new UIElement();
@@ -436,7 +433,6 @@ public class ProblemsPanel extends UIElement implements DataProvider, HeaderCont
 
     public ProblemsPanel() {
         super(NAME);
-        addClass(PANEL_CLASS);
         content.addClass(CONTENT_CLASS);
         buildHead();
         // Into the BODY, beside the gutter — not straight onto the panel, which is now a column of
@@ -801,7 +797,7 @@ public class ProblemsPanel extends UIElement implements DataProvider, HeaderCont
             // A chevron is a control in its own right, which is what lets a file fold on ONE click while
             // choosing a problem still takes two.
             UIElement twisty = new UIElement();
-            twisty.addClass(TWISTY_CLASS);
+            twisty.addClass(TreeView.TWISTY_CLASS);
             twisty.onMouseDown.attachListener((element, event) -> {
                 ProblemNode node = rowItems.get(row);
                 if (node == null || !node.isFile() || tree == null) return;
@@ -861,7 +857,7 @@ public class ProblemsPanel extends UIElement implements DataProvider, HeaderCont
             UIText count = (UIText) parts.get(4);
 
             if (item.isFile()) {
-                template.addClass(FILE_CLASS);
+                template.setState(FILE_STATE, true);
                 // THE FILE'S OWN ICON, from the theme the project tree already uses -- a heading naming
                 // water.glsl should look like water.glsl does everywhere else. The severity slot is
                 // emptied rather than left, or a row recycled from a problem keeps its error glyph.
@@ -881,13 +877,13 @@ public class ProblemsPanel extends UIElement implements DataProvider, HeaderCont
                 count.setDisplayed(true);
                 int problems = source == null ? 0 : source.matching(item.resource()).size();
                 count.setText(String.valueOf(problems));
-                setTag(template, TAG_UNNECESSARY, false);
-                setTag(template, TAG_DEPRECATED, false);
+                template.setState(UNNECESSARY_STATE, false);
+                template.setState(DEPRECATED_STATE, false);
                 return;
             }
             // The filetype class goes with the file row, or a problem row inherits its heading's glyph.
             icon.swapPrefixedClass(FILETYPE_PREFIX, "");
-            template.removeClass(FILE_CLASS);
+            template.setState(FILE_STATE, false);
             Diagnostic diagnostic = item.diagnostic();
             // SWAPPED, never added: a template is a different row every time the view recycles it, so
             // adding `severity-error` without removing `severity-file` leaves both on the element and the
@@ -898,14 +894,9 @@ public class ProblemsPanel extends UIElement implements DataProvider, HeaderCont
             // ends after its message.
             detail.setText(diagnostic.hasPosition() ? ":" + (diagnostic.start().row() + 1) : "");
             count.setDisplayed(false);
-            setTag(template, TAG_UNNECESSARY, diagnostic.hasTag(DiagnosticTag.UNNECESSARY));
-            setTag(template, TAG_DEPRECATED, diagnostic.hasTag(DiagnosticTag.DEPRECATED));
+            template.setState(UNNECESSARY_STATE, diagnostic.hasTag(DiagnosticTag.UNNECESSARY));
+            template.setState(DEPRECATED_STATE, diagnostic.hasTag(DiagnosticTag.DEPRECATED));
         }
-    }
-
-    private static void setTag(UIElement row, String cls, boolean present) {
-        if (present) row.addClass(cls);
-        else row.removeClass(cls);
     }
 
     /** The folder a file sits in, shown dim beside its name — VS Code's second column. */

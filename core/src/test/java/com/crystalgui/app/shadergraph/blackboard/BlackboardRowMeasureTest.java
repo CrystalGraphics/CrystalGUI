@@ -86,9 +86,9 @@ public class BlackboardRowMeasureTest extends UiDocumentTestBase {
 
         // A graphDocument change from INSIDE a ticker, which is the deferred refresh's real path: the panel
         // rebuilds from a ticker so that a drop cannot detach the drag source mid-flight.
-        document.animation().every(document, delta -> {
+        document.scheduler().every(document, (delta, self) -> {
             declare("Vector 4", "vec4");
-            return false;
+            { self.disconnect(); return; }
         });
         settle();
 

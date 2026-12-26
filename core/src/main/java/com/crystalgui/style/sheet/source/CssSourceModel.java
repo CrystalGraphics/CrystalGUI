@@ -106,8 +106,9 @@ public final class CssSourceModel {
                         TextRange.of(each.start(), each.end()), TextRange.of(each.nameStart(), each.nameEnd()), value));
             }
             TextRange whole = TextRange.of(rule.start(), rule.end());
+            // From the first selector, not the rule: declarations in a nested at-rule use its parent's, written earlier
             TextRange selectorList = selectors.isEmpty() ? whole
-                    : TextRange.of(rule.start(), selectors.get(selectors.size() - 1).range().end());
+                    : TextRange.of(selectors.get(0).range().start(), selectors.get(selectors.size() - 1).range().end());
             TextRange body = range(rule.bodyStart(), rule.bodyEnd());
             rules.add(new Rule(rule.order(), whole, selectorList, body == null ? whole : body, selectors, declarations,
                     rule.scope() != null));

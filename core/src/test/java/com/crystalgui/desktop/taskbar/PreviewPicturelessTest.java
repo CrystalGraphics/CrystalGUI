@@ -83,7 +83,7 @@ public class PreviewPicturelessTest extends UiDocumentTestBase {
         // whole test. The previews being tested here are unaffected: they animate on hover, not on open.
         // @see TaskbarEntryMotion
         Desktop.setAnimationsEnabled(false);
-        WindowFrame frame = Desktop.of(document).addWindow(new WindowFrame(title).setIcon("crystalgui:code"));
+        WindowFrame frame = Desktop.of(document).addWindow(new WindowFrame(title).setIcon("crystalgui:files/any"));
         Desktop.setAnimationsEnabled(true);
         frame.resizeTo(width, height).moveTo(10, 10);
         frame();
@@ -154,14 +154,14 @@ public class PreviewPicturelessTest extends UiDocumentTestBase {
         var thumb = p.thumbnailBox();
         assertTrue("the placeholder card has a size", thumb.width() > 0f && thumb.height() > 0f);
         assertTrue("the card is landscape", thumb.width() > thumb.height());
-        UIElement header = deepOrNull(p, ".__preview-header__");
+        UIElement header = deepOrNull(p, ".window-preview-header");
         assertNotNull(header);
         assertEquals("the header is matched to the card", thumb.width(), header.box().width(), 0.5f);
         assertTrue("centred over its entry", offCentreBy(hidden) < 3f);
 
         // THE CLOSE SHOWS ONLY WITH THE POINTER ON THE PANEL, so it has to be hovered before it can be
         // measured at all -- asserted on a hidden button, the check below is vacuously true.
-        UIElement close = deepOrNull(p, ".__preview-close__");
+        UIElement close = deepOrNull(p, ".window-preview-close");
         assertNotNull(close);
         // ...and a hidden node has NO box here, which is the same answer the comment above describes.
         assertEquals("the close is hidden while only the entry is hovered", 0f, widthOf(close), 0.01f);

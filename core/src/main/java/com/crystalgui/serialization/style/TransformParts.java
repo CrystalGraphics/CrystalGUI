@@ -71,6 +71,10 @@ public final class TransformParts implements StyleParts<Transform> {
      */
     @Override
     public boolean divides(Transform value) {
+        // perspective() and matrix3d() are no part of any of the four
+        for (Transform.Op op : value.ops()) {
+            if (op.kind().family() == null) return false;
+        }
         for (Transform.Kind kind : Transform.Kind.values()) {
             if (isInterrupted(value, kind)) return false;
         }
@@ -95,7 +99,7 @@ public final class TransformParts implements StyleParts<Transform> {
         if (kind == null) return null;
         List<Transform.Op> mine = new ArrayList<>();
         for (Transform.Op op : value.ops()) {
-            if (op.kind() == kind) mine.add(op);
+            if (op.kind().family() == kind) mine.add(op);
         }
         if (mine.isEmpty()) return null;
         return codec().encode(ops, Transform.of(mine));
@@ -107,7 +111,7 @@ public final class TransformParts implements StyleParts<Transform> {
         int last = -1;
         List<Transform.Op> ops = value.ops();
         for (int i = 0; i < ops.size(); i++) {
-            if (ops.get(i).kind() != kind) continue;
+            if (ops.get(i).kind().family() != kind) continue;
             if (first < 0) first = i;
             last = i;
         }
@@ -115,7 +119,7 @@ public final class TransformParts implements StyleParts<Transform> {
         // value uses them or not -- so the absent ones have to answer rather than walk from -1.
         if (first < 0) return false;
         for (int i = first; i <= last; i++) {
-            if (ops.get(i).kind() != kind) return true;
+            if (ops.get(i).kind().family() != kind) return true;
         }
         return false;
     }
@@ -129,7 +133,7 @@ public final class TransformParts implements StyleParts<Transform> {
         List<Transform.Op> merged = new ArrayList<>();
         boolean placed = false;
         for (Transform.Op op : base.ops()) {
-            if (op.kind() != kind) {
+            if (op.kind().family() != kind) {
                 merged.add(op);
                 continue;
             }

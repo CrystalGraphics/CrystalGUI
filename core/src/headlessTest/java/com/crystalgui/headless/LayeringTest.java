@@ -26,7 +26,7 @@ import org.junit.Test;
  * {@code Button} and a {@code MarkupView} at its root, {@code desktop}, {@code workbench},
  * {@code editor} and {@code chrome} were flat at 24–38 files each, and a leaf widget importing the
  * workbench would have looked like every other import. The census found the consequences rather than
- * the cause — {@code .__content__} claimed by three unrelated widgets, a selector zeroing every
+ * the cause — one class name claimed by three unrelated widgets, a selector zeroing every
  * {@code ConfiguratorGroup} in the application — and both are what a layer boundary would have
  * refused.</p>
  *
@@ -104,6 +104,7 @@ public class LayeringTest {
             "com/crystalgui/widget/collection/tree/",
             "com/crystalgui/widget/collection/table/",
             "com/crystalgui/widget/composite/",
+            "com/crystalgui/widget/composite/emoji/",
             // THE CONFIG KIT IS ITS OWN THING, not a corner of `form`. `form` holds controls a caller
             // places by hand -- ColorSelector, SearchField; `config` is the descriptor-driven form
             // GENERATOR over them, and `config/control` its thirteen field editors. Above tier 5, so
@@ -150,7 +151,9 @@ public class LayeringTest {
             "com/crystalgui/widget/texteditor/suggest/",
             "com/crystalgui/widget/texteditor/doc/",
             "com/crystalgui/widget/texteditor/find/",
-            "com/crystalgui/widget/texteditor/lang/");
+            "com/crystalgui/widget/texteditor/lang/",
+            // Above every other tier, as nothing else reaches into it
+            "com/crystalgui/widget/svg/");
 
     /** Which tiers may name which: an index into {@link #WIDGET_TIERS}, and everything at or below it. */
     private static final int WIDGET_BOTTOM_TIER = 3; // control, display, text, scroll
@@ -179,6 +182,10 @@ public class LayeringTest {
             if (above.isEmpty()) continue;
             offences.addAll(ClassReferences.offences(root, WIDGET_TIERS.get(i), above));
         }
+        // Every field offers a right-click menu and the emoji picker, on purpose: TextField alone may reach up for them
+        offences.removeIf(offence -> offence.startsWith("com/crystalgui/widget/control/TextField")
+                && (offence.contains(" references com/crystalgui/widget/overlay/")
+                || offence.contains(" references com/crystalgui/widget/composite/emoji/")));
         assertTrue("a widget tier reached above its own:\n" + String.join("\n", offences), offences.isEmpty());
     }
 

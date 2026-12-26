@@ -49,7 +49,6 @@ public final class TextEditGesture extends UIElement {
 
     public static final Name NAME = Name.of("textedit");
 
-    public static final String OVERLAY_CLASS = "__text-edit__";
 
     /** The state slot a text node's content lives in, as its contract names it. */
     private static final String TEXT = "text";
@@ -68,7 +67,6 @@ public final class TextEditGesture extends UIElement {
         super(NAME);
         this.ctx = ctx;
         this.document = document;
-        addClass(OVERLAY_CLASS);
         // FULL SIZE so the field has somewhere to be, and HIT_TRANSPARENT so the layer is never itself
         // the answer to a hit test -- which is what a full-size layer over a canvas otherwise becomes.
         StyleGroup.defaultPipeline(getStyle().getLayoutGroup(),
@@ -225,9 +223,8 @@ public final class TextEditGesture extends UIElement {
     protected void connected() {
         super.connected();
         if (document() == null) return;
-        document().animation().afterLayout(this, delta -> {
+        document().scheduler().afterLayout(this, delta -> {
             if (target != null) place();
-            return true;
         });
     }
 }

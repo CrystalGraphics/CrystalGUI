@@ -5,7 +5,7 @@
 ## A loader module declares a mod, and nothing else
 
 **This is the rule for everything under `runtime/mc/`.** CrystalGUI holds no code per loader or per Minecraft
-version, like the language mod (`docs/CGUI_LANGUAGE_STACK.md` § 1a). Everything starts from `core`'s CrystalGraphics
+version, like the language mod (`dev-docs/CGUI_LANGUAGE_STACK.md` § 1a). Everything starts from `core`'s CrystalGraphics
 lifecycle listeners, declared in `core/src/main/resources/META-INF/crystalgraphics/listeners`, and reads the game
 through CrystalGraphics' services. A loader only has to see a mod, so CrystalGraphics reads that file from its root:
 

@@ -47,7 +47,8 @@ public class LiveInspectOverABuilderTest extends UiDocumentTestBase {
         UIElementRegistry.bootstrap();
         editor = new UIBuilderView(new UiBuilderDocument(
                 SOURCE.getBytes(StandardCharsets.UTF_8), "test:page"));
-        UIElement root = new UIElement().layout(l -> l.width(800).height(400));
+        viewport(2 * W, 2 * H);
+        UIElement root = new UIElement().layout(l -> l.width(1600).height(800));
         root.append(editor.view());
         document.append(root);
 
@@ -55,7 +56,7 @@ public class LiveInspectOverABuilderTest extends UiDocumentTestBase {
         elsewhere = new UIElement().layout(l -> l.width(80).height(40));
         elsewhere.setId("elsewhere");
         document.append(elsewhere);
-        document.update(W, H);
+        document.update(2 * W, 2 * H);
         frame();
     }
 

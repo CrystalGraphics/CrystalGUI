@@ -26,6 +26,8 @@ import com.crystalgraphics.vfx.look.CgVfxLayout;
 import com.crystalgraphics.vfx.look.CgVfxParam;
 import com.crystalgraphics.vfx.look.CgVfxSchema;
 import com.crystalgraphics.vfx.look.CgVfxValues;
+import com.crystalgui.core.signal.Connection;
+import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.core.collection.tree.TreeDataSource;
 import com.crystalgui.core.collection.tree.TreeRow;
 import com.crystalgui.core.config.ConfigDescriptor;
@@ -112,7 +114,7 @@ public class VfxLab extends UIElement {
      * closed, it keeps playing.
      */
     public static final ApplicationKind KIND = ApplicationKind.define("crystalgui:vfx-lab").title("VFX Lab")
-            .icon("crystalgui:vfx-lab")
+            .icon("crystalgui:apps/vfx-lab")
             .keywords("vfx", "effects", "particles", "lab")
             // Closing it ends it, releasing its effects and meshes; minimised, it is kept and frozen.
             .screen(s -> s.destroyOnClose())
@@ -188,7 +190,8 @@ public class VfxLab extends UIElement {
     private double hostClock = Double.NaN;
     private volatile int playing;
     private String message = "";
-    private double messageUntil;
+    /** Clears {@link #message} once it has been shown for {@link #MESSAGE_SECONDS}. */
+    private Connection messageTimer = Connection.DISCONNECTED;
 
     public VfxLab() {
         super(NAME);
@@ -242,10 +245,10 @@ public class VfxLab extends UIElement {
         resetAll.addClass("lab-reset");
         resetAll.addClass("lab-reset-all");
         Tooltip.attach(resetAll, "Reset every value to the effect's own");
-        resetAll.onMouseDown.attachListener((element, event) -> {
+        resetAll.onMouseDown.connect(event -> {
             resetEverything();
             event.stopPropagation();
-        }, false, true);
+        });
         resetAll.setDisplayed(false);
         head.append(names, resetAll);
         inspector.append(head);
@@ -274,10 +277,10 @@ public class VfxLab extends UIElement {
         refreshTree();
         List<CgVfxRegistry.Entry> entries = CgVfxRegistry.entries();
         if (!entries.isEmpty()) select(entries.get(0));
-        onConnected(() -> document().animation().every(this, delta -> {
+        onConnected(() -> document().scheduler().every(this, delta -> {
             showStatus();
             for (int i = 0; i < renderMarks.size(); i++) renderMarks.get(i).setDisplayed(renderChanged.get(i).getAsBoolean());
-            return true;
+            return;
         }));
     }
 
@@ -461,22 +464,22 @@ public class VfxLab extends UIElement {
 
     private void togglePause() {
         paused = !paused;
-        pause.toggleClass("lab-on", paused);
+        pause.setState("on", paused);
     }
 
     private void toggleLoop() {
         looping = !looping;
-        loop.toggleClass("lab-on", looping);
+        loop.setState("on", looping);
     }
 
     private void showStatus() {
         int count = playing;
         boolean live = count > 0 && !paused;
-        stateDot.toggleClass("lab-live", live);
-        stateDot.toggleClass("lab-held", paused);
+        stateDot.setState("playing", live);
+        stateDot.setState("paused", paused);
         stateText.setText(paused ? "Paused" : count > 0 ? "Playing" : "Idle");
         countText.setText(count == 1 ? "1 effect" : count + " effects");
-        boolean telling = System.nanoTime() / 1e9 < messageUntil;
+        boolean telling = !message.isEmpty();
         messageText.setDisplayed(telling);
         if (telling) messageText.setText(message);
         CgVfxRegistry.Entry entry = selected;
@@ -486,7 +489,9 @@ public class VfxLab extends UIElement {
 
     private void tell(String text) {
         message = text;
-        messageUntil = System.nanoTime() / 1e9 + MESSAGE_SECONDS;
+        messageTimer.disconnect();
+        UIDocument document = document();
+        if (document != null) messageTimer = document.scheduler().after(this, MESSAGE_SECONDS, () -> message = "");
     }
 
     private void copy() {
@@ -571,10 +576,10 @@ public class VfxLab extends UIElement {
         UIElement mark = new UIElement();
         mark.addClass("lab-reset");
         Tooltip.attach(mark, "Reset to the engine's default");
-        mark.onMouseDown.attachListener((element, event) -> {
+        mark.onMouseDown.connect(event -> {
             pending.add(reset);
             event.stopPropagation();
-        }, false, true);
+        });
         row.inline().append(mark);
         mark.setDisplayed(changed.getAsBoolean());
         renderMarks.add(mark);
@@ -621,7 +626,7 @@ public class VfxLab extends UIElement {
 
         EffectRow() {
             addClass("lab-tree-row");
-            twisty.addClass("__twisty__");
+            twisty.addClass(TreeView.TWISTY_CLASS);
             label.addClass("lab-tree-label");
             append(twisty, label);
         }
@@ -638,7 +643,7 @@ public class VfxLab extends UIElement {
             EffectRow view = (EffectRow) template;
             boolean category = item instanceof String;
             view.label.setText(category ? (String) item : ((CgVfxRegistry.Entry) item).name());
-            view.toggleClass("lab-category", category);
+            view.setState("category", category);
         }
     }
 
@@ -748,13 +753,13 @@ public class VfxLab extends UIElement {
 
     private void withReset(Configurator row, UIElement reset, Value value) {
         reset.addClass("lab-reset");
-        reset.onMouseDown.attachListener((element, event) -> {
+        reset.onMouseDown.connect(event -> {
             CgVfxValues edited = values, original = defaults;
             if (edited == null || original == null) return;
             value.copy(original, edited);
             edited(value, reset);
             event.stopPropagation();
-        }, false, true);
+        });
         row.inline().append(reset);
         reset.setDisplayed(false);
         markedValues.add(value);
@@ -912,7 +917,7 @@ public class VfxLab extends UIElement {
 
     private static UIElement statusSeparator() {
         UIElement line = new UIElement();
-        line.addClass("lab-status-sep");
+        line.addClass("lab-status-separator");
         return line;
     }
 }

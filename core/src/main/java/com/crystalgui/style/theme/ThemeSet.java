@@ -60,7 +60,7 @@ public final class ThemeSet {
     }
 
     /** What a theme is built from. A {@link UiTheme} is compared by identity: a file read again is another. */
-    private record Inputs(Map<String, String> ground, Chain chain, @Nullable UiTheme scheme,
+    private record Inputs(Map<String, String> ground, List<UiTheme> crystal, Chain chain, @Nullable UiTheme scheme,
                           Map<String, String> overrides) {
     }
 
@@ -74,6 +74,8 @@ public final class ThemeSet {
     private final UiTheme scheme;
     private final Map<String, String> overrides;
 
+    /** Null while nothing is chosen. */
+    @Nullable
     private final ResolvedTheme player;
     /** The themes asked for by id. */
     private final Map<String, ResolvedTheme> byId = new ConcurrentHashMap<>();
@@ -98,16 +100,15 @@ public final class ThemeSet {
         this.rules = before == null ? new ConcurrentHashMap<>() : before.rules;
         built.keySet().removeIf(each -> !isCurrent(each));
         rules.keySet().removeIf(each -> !isLive(each));
-        // With nothing chosen there are no variables: the sheets on their fallbacks, not a half-filled table.
         boolean anything = theme != null || scheme != null || !overrides.isEmpty();
-        this.player = anything ? resolve(theme, scheme) : ResolvedTheme.NONE;
+        this.player = anything ? resolve(theme, scheme) : null;
         // READY BEFORE IT IS PUBLISHED, so the documents that use them build nothing in a frame.
         if (before != null) before.byId.keySet().forEach(this::find);
     }
 
     private boolean isCurrent(Inputs inputs) {
         return inputs.ground().equals(ground) && inputs.overrides().equals(overrides)
-                && isLive(inputs.chain().links())
+                && isLive(inputs.crystal()) && isLive(inputs.chain().links())
                 && (inputs.scheme() == null || isLive(Collections.singletonList(inputs.scheme())));
     }
 
@@ -123,9 +124,18 @@ public final class ThemeSet {
         return PUBLISHED.current();
     }
 
-    /** The player's theme and scheme: what an element with no theme on it or above it is in. */
+    /**
+     * The player's theme and scheme: what an element with no theme on it or above it is in. While nothing follows the
+     * player's choice, as in a test, it has Crystal Dark's variables and no id.
+     */
     public ResolvedTheme player() {
-        return player;
+        return player == null ? Unthemed.THEME : player;
+    }
+
+    /** Read when a document first needs it, so a dedicated server never does. */
+    private static final class Unthemed {
+        static final ResolvedTheme THEME = new ResolvedTheme(null, null,
+                VariableTable.of(UiThemeManager.unthemedVariables(), false), null, null);
     }
 
     /**
@@ -137,7 +147,7 @@ public final class ThemeSet {
      */
     @Nullable
     public ResolvedTheme find(@Nullable String id) {
-        if (id == null || player.isHighContrast()) return null;
+        if (id == null || player().isHighContrast()) return null;
         ResolvedTheme known = byId.get(id);
         if (known != null) return known;
         UiTheme wanted = registered.get(id);
@@ -179,16 +189,35 @@ public final class ThemeSet {
     /** What is under every theme: this generation's own map when it is the same, so comparing the two is quick. */
     private Map<String, String> groundOf(Map<String, UiTheme> registered, Map<String, String> base) {
         if (registered.isEmpty()) return ground.isEmpty() ? ground : Collections.emptyMap();
-        // UNDER THE THEME, and not left to the document's root: --cfg-panel is made from theme variables, so a
-        // theme inside another has to work it out again from its own.
+        // Under the theme, and not left to the document's root: a theme inside another works out again, from its own,
+        // any of the built-in styles' variables that are made from a theme's.
         Map<String, String> now = new HashMap<>(StyleSheet.DEFAULT.rootVariables());
         now.putAll(base);
         return now.equals(ground) ? ground : Collections.unmodifiableMap(now);
     }
 
     private ResolvedTheme resolve(@Nullable UiTheme theme, @Nullable UiTheme scheme) {
-        return built.computeIfAbsent(new Inputs(ground, chainOf(theme), scheme, overrides),
+        return built.computeIfAbsent(new Inputs(ground, crystalUnder(theme, scheme), chainOf(theme), scheme, overrides),
                 inputs -> build(theme, inputs));
+    }
+
+    /**
+     * The Crystal theme and the Islands scheme of the same kind, which are under every other, so one that sets only an
+     * accent is whole. VS Code has a default for each kind in the same way.
+     */
+    private List<UiTheme> crystalUnder(@Nullable UiTheme theme, @Nullable UiTheme scheme) {
+        List<UiTheme> out = new ArrayList<>();
+        for (String id : List.of(
+                isLight(theme) ? UiThemeManager.LIGHT_THEME : UiThemeManager.DEFAULT_THEME,
+                isLight(scheme) ? UiThemeManager.LIGHT_SCHEME : UiThemeManager.DEFAULT_SCHEME)) {
+            UiTheme found = registered.get(id);
+            if (found != null) out.add(found);
+        }
+        return out;
+    }
+
+    private static boolean isLight(@Nullable UiTheme theme) {
+        return theme != null && theme.kind() == UiTheme.Kind.LIGHT;
     }
 
     private ResolvedTheme build(@Nullable UiTheme theme, Inputs inputs) {
@@ -196,13 +225,16 @@ public final class ThemeSet {
         UiTheme scheme = inputs.scheme();
         if (chain.problem() != null) CrystalGuiCore.LOGGER.warn("ThemeSet: {}", chain.problem());
 
-        // Later wins: what is under every theme, the chain from its root, the scheme, the player's own values
-        Map<String, String> merged = new LinkedHashMap<>(inputs.ground());
+        // Later wins: Crystal, the base tables, the chain from its root, the scheme, the player's own values. The tables
+        // come after Crystal, so another theme takes its main colours and none of its exceptions.
+        Map<String, String> merged = new LinkedHashMap<>();
+        for (UiTheme each : inputs.crystal()) merged.putAll(each.variables());
+        merged.putAll(inputs.ground());
         for (UiTheme link : chain.links()) merged.putAll(link.variables());
         if (scheme != null) merged.putAll(scheme.variables());
         merged.putAll(inputs.overrides());
 
-        ResolvedTheme made = new ResolvedTheme(theme, scheme, VariableTable.of(merged),
+        ResolvedTheme made = new ResolvedTheme(theme, scheme, VariableTable.of(merged, isLight(theme)),
                 theme == null ? null : rulesOf(chain.links(), "the theme " + theme.id()),
                 scheme == null ? null : rulesOf(Collections.singletonList(scheme), "the scheme " + scheme.id()));
 

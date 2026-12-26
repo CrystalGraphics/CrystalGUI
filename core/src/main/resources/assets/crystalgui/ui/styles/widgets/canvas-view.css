@@ -1,0 +1,10 @@
+/* Canvases: a surface of any size to pan and zoom around. A graph view is one.
+ *
+ *   canvasview, graphview       :state(panning)
+ *     .canvas-content           what moves
+ */
+
+canvasview:state(panning),
+graphview:state(panning) {
+    cursor: grabbing;
+}

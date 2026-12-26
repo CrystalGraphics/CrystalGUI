@@ -15,8 +15,8 @@ package com.crystalgui.style.property.visual.text;
  *
  * <ul>
  *   <li>It animates as a number, so a {@code transition: font-weight} goes through every weight between.</li>
- *   <li>{@code bolder} and {@code lighter} are not accepted: they are relative to the parent's weight, which the
- *       cascade does not have when it reads the value.</li>
+ *   <li>A sheet's {@code bolder} and {@code lighter} are worked out from the parent's weight; there is no constant for
+ *       them.</li>
  * </ul>
  *
  * @param value from 1 to 1000

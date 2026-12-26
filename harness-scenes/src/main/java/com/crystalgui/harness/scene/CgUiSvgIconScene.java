@@ -1,6 +1,6 @@
 package com.crystalgui.harness.scene;
 
-import com.crystalgraphics.api.vector.svg.CgSvg;
+import com.crystalgraphics.svg.SvgPicture;
 import javax.annotation.Nullable;
 import com.crystalgraphics.api.paint.brush.CgBrush;
 import com.crystalgraphics.platform.input.CgSystemInput;
@@ -56,19 +56,19 @@ import java.util.List;
  * <p>Above the grid, one icon at the sizes the workbench actually draws it — 16, 14, 12, 10 and 8 logical px,
  * under the workbench's own {@code uiScale} — through {@link CgUiImagePainter}, so the origin snap and every other
  * thing the painter does on the way to the screen is exercised exactly as a file-tree row exercises it.
- * The grid draws each {@link CgSvg} raw and at no device scale, which is a different picture: it cannot
+ * The grid draws each {@link SvgPicture} raw and at no device scale, which is a different picture: it cannot
  * show a small-size defect that the drawable or the pose introduces. {@code plan/svg-fix/} holds the
  * true-pixel crops this strip is judged against; {@code -Dcrystalgui.svgicon.uiScale} sets the scale.</p>
  *
  * <pre>{@code
- * -Dcrystalgui.svgicon.study=crystalgui:logo        # the strip's icon, by icon name
+ * -Dcrystalgui.svgicon.study=crystalgui:apps/crystal-editor        # the strip's icon, by icon name
  * -Dcrystalgui.svgicon.extra=scratch/a,scratch/b    # more files under ui/icons/ on the grid
  * }</pre>
  */
 public class CgUiSvgIconScene implements InteractiveSceneLifecycle, CgSystemInput.Mouse {
 
     /**
-     * Every file in {@code assets/crystalgui/ui/icons/filetypes/}.
+     * Every file in {@code assets/crystalgui/ui/icons/files/}.
      *
      * <p>Hand-written, and therefore able to go stale — which for a diagnostic scene is the right trade
      * only because a name that has been deleted shows up <b>red</b> rather than silently vanishing. There
@@ -76,19 +76,18 @@ public class CgUiSvgIconScene implements InteractiveSceneLifecycle, CgSystemInpu
      * to be authoritative.</p>
      */
     private static final String[] FILETYPES = {
-            "IntelliJ_IDEA_Icon", "anyType", "anyType_dark", "c", "c_dark", "css", "css_dark", "csv",
-            "csv_dark", "editorConfig", "editorConfig_dark", "folder", "folder_dark", "font",
-            "font_dark", "html", "html_dark", "image", "image_dark", "java", "javaScript",
-            "javaScript_dark", "java_dark", "json", "json_dark", "manifest", "manifest_dark", "markdown",
-            "markdown_dark", "python", "python_dark", "text", "text_dark", "typeScript",
-            "typeScript_dark", "xhtml", "xhtml_dark", "xml", "xml_dark", "yaml", "yaml_dark", "shader"};
+            "any", "any_dark", "c", "c_dark", "cgui", "config", "css", "css_dark", "csv", "csv_dark", "folder",
+            "folder_dark", "font", "html", "html_dark", "image", "image_dark", "java", "java_dark", "javascript",
+            "javascript_dark", "json", "json_dark", "manifest", "manifest_dark", "markdown", "markdown_dark",
+            "python", "python_dark", "shader", "text", "typescript", "typescript_dark", "xhtml", "xhtml_dark",
+            "xml", "xml_dark", "yaml", "yaml_dark"};
 
-    /** Feather (MIT) — the stroked, {@code currentColor} set, kept so both cases are on one screen. */
-    private static final String[] CHROME = {"folder", "file-text", "image", "code", "package",
-            "general/search/search", "logo"};
+    /** Icons from other folders, some that follow {@code color}, so both cases are on one screen. */
+    private static final String[] CHROME = {"files/folder", "files/text", "files/image", "files/any", "symbols/package",
+            "actions/search", "apps/crystal-editor"};
 
     /** The icon under study, and the sizes the workbench draws it at. See {@code plan/svg-fix/}. */
-    private static final String STUDY_ICON = "crystalgui:nodes/java/package";
+    private static final String STUDY_ICON = "crystalgui:symbols/package";
     private static final int[] DEFAULT_STUDY_SIZES = {16, 14, 12, 10, 8};
     private static final float STUDY_GAP = 12f;
     private static final float STUDY_LABEL_HEIGHT = 16f;
@@ -114,7 +113,7 @@ public class CgUiSvgIconScene implements InteractiveSceneLifecycle, CgSystemInpu
     /** Frames discarded before profiling starts — lazy material compiles and first-touch allocations. */
     private static final int WARMUP_FRAMES = 30;
 
-    private record Entry(String name, String path, CgSvg document) {
+    private record Entry(String name, String path, SvgPicture document) {
         /** The icon as the canvas draws it, in the light grey the sheet shows. */
         CgBrush brush() {
             return CgBrush.svg(document).color(0xFFE0E0E0);
@@ -133,9 +132,9 @@ public class CgUiSvgIconScene implements InteractiveSceneLifecycle, CgSystemInpu
 
     /** The file parsed, or null when it is missing or outside what CrystalGraphics reads: the grid shows it as missing. */
     @Nullable
-    private static CgSvg loadOrNull(String resource) {
+    private static SvgPicture loadOrNull(String resource) {
         try {
-            return CgSvg.load(resource);
+            return SvgPicture.load(resource);
         } catch (IllegalArgumentException unsupported) {
             return null;
         }
@@ -169,8 +168,8 @@ public class CgUiSvgIconScene implements InteractiveSceneLifecycle, CgSystemInpu
         // capture that -- the interesting events are the ones a person triggers.
         profileInteractive = Boolean.getBoolean("crystalgui.svgicon.profileLive");
         if (profileFrames > 0 || profileInteractive) CgTrace.enable("crystalgraphics");
-        for (String name : FILETYPES) load("filetypes/" + name, name);
-        for (String name : CHROME) load(name, name + " (feather)");
+        for (String name : FILETYPES) load("files/" + name, name);
+        for (String name : CHROME) load(name, name);
         for (String name : System.getProperty("crystalgui.svgicon.extra", "").split(",")) {
             if (!name.isBlank()) load(name.trim(), name.trim());
         }
@@ -271,8 +270,6 @@ public class CgUiSvgIconScene implements InteractiveSceneLifecycle, CgSystemInpu
         // Pass 2 -- every icon. One material bind for the lot; see the class note.
         int missing = 0;
         int blank = 0;
-        int cells = 0;
-        int segments = 0;
         for (int i = 0; i < entries.size(); i++) {
             Entry entry = entries.get(i);
             if (entry.missing()) {
@@ -283,15 +280,13 @@ public class CgUiSvgIconScene implements InteractiveSceneLifecycle, CgSystemInpu
                 blank++;
                 continue;
             }
-            CgSvg document = entry.document();
+            SvgPicture document = entry.document();
             // Fitted from the icon's OWN viewBox: this set is 16px and Feather's is 24, and scaling both
             // by one constant would draw one of them at two thirds the other's size.
             float scale = Math.min(iconPx / document.width(), iconPx / document.height());
             float left = cellX(i, cellW) + (cellW - GAP * zoom - document.width() * scale) * 0.5f;
             paint.canvas().image(entry.brush(), left, cellY(i, cellH), document.width() * scale,
                     document.height() * scale);
-            cells += document.cellCount();
-            segments += document.segmentCount();
         }
 
         // Pass 3 -- labels. One switch to the text path for all of them.
@@ -304,8 +299,8 @@ public class CgUiSvgIconScene implements InteractiveSceneLifecycle, CgSystemInpu
 
         paint.canvas().textDraw().at(MARGIN, screenHeight - 16f)
                 .text(String.format("%d icons  --  %d missing (red)  %d blank (amber)  "
-                                + "%d cells  %d segments  --  drag to pan, scroll to zoom (%.2fx)",
-                        entries.size(), missing, blank, cells, segments, zoom))
+                                + "--  drag to pan, scroll to zoom (%.2fx)",
+                        entries.size(), missing, blank, zoom))
                 .font(paint.getFont().atSize(12)).submit();
 
         view.presenter().present(stage, paint.seal());

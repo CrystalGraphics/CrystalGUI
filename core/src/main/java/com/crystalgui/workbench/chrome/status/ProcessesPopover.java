@@ -38,25 +38,23 @@ public class ProcessesPopover extends Popover {
 
     public static final Name NAME = Name.of("processespopover");
 
-    public static final String POPOVER_CLASS = "__processes__";
-    public static final String TITLE_CLASS = "__title__";
-    public static final String ROW_CLASS = "__process-row__";
-    public static final String LABEL_CLASS = "__label__";
-    public static final String DETAIL_CLASS = "__detail__";
-    public static final String CANCEL_CLASS = "__cancel__";
+    public static final String TITLE_CLASS = "processes-title";
+    public static final String ROW_CLASS = "process-row";
+    public static final String LABEL_CLASS = "process-label";
+    public static final String DETAIL_CLASS = "process-detail";
+    public static final String CANCEL_CLASS = "process-cancel";
 
     /** On a row whose cancel has been asked for and not yet acknowledged. */
-    public static final String CANCELLING_CLASS = "__cancelling__";
+    public static final String CANCELLING_STATE = "cancelling";
 
     /** The dismiss link at the foot — IntelliJ's {@code Hide processes (N)}. */
-    public static final String HIDE_CLASS = "__hide__";
+    public static final String HIDE_CLASS = "processes-hide";
 
     private final UIElement rows = new UIElement();
     private final Map<CgJobKey, Row> byKey = new LinkedHashMap<>();
 
     public ProcessesPopover() {
         super(NAME);
-        addClass(POPOVER_CLASS);
         setMode(Mode.AUTO);
         // ABOVE THE BAR, WITH A GAP. The default is BOTTOM and there is no room below a status bar, so it
         // relied on the flip -- which lands it flush against the bar, reading as a panel growing out of
@@ -201,17 +199,10 @@ public class ProcessesPopover extends Popover {
                 bar.setFraction(fraction);
             }
 
-            // A CLASS, not a pseudo-class. State a widget flips from its own listener is re-evaluated on
-            // our terms, not the engine's -- :checked, :disabled and :hover have each cost a round here.
             if (job.cancelRequested() != shownCancelling) {
                 shownCancelling = job.cancelRequested();
-                if (shownCancelling) {
-                    element.addClass(CANCELLING_CLASS);
-                    cancel.setHitTest(false);
-                } else {
-                    element.removeClass(CANCELLING_CLASS);
-                    cancel.setHitTest(true);
-                }
+                element.setState(CANCELLING_STATE, shownCancelling);
+                cancel.setHitTest(!shownCancelling);
 
             }
         }

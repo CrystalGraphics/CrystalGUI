@@ -5,6 +5,7 @@ import com.crystalgui.core.async.UiSequence;
 import com.crystalgui.core.settings.Preferences;
 import com.crystalgui.style.StyleEngine;
 import com.crystalgui.style.sheet.StyleSheet;
+import com.crystalgui.style.variable.VariableTable;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
@@ -146,8 +147,43 @@ public class ThemeSetTest {
         assertTrue(ThemeRegistry.registerSource("/* @theme Now\n * @id t:now\n * @kind light */\ntheme { --c: #EEEEEE; }"));
         assertEquals("with nothing following the player", "#EEEEEE",
                 ThemeSet.current().find("t:now").variables().get("--c"));
-        assertSame(ResolvedTheme.NONE, ThemeSet.current().player());
+        assertNull("no theme is the player's", ThemeSet.current().player().id());
         ThemeRegistry.resetForTesting();
         assertNull(ThemeSet.current().find("t:now"));
+    }
+
+    @Test
+    public void aThemeThatSetsOneColourStartsFromCrystal() {
+        ThemeRegistry.registerBuiltins();
+        ThemeRegistry.registerSource("/* @theme A\n * @id t:dawn\n * @kind light */\ntheme { --accent: #FF8800; }");
+        VariableTable dawn = ThemeSet.current().find("t:dawn").variables();
+        VariableTable light = ThemeSet.current().find("crystalgui:crystal-light").variables();
+        assertEquals("#FF8800", dawn.get("--accent"));
+        assertEquals("what is made from it follows", "#FF8800", dawn.get("--progress-fill-bg"));
+        assertEquals("the light one's", light.get("--surface-panel"), dawn.get("--surface-panel"));
+        assertEquals("the light side of light-dark()", light.get("--tooltip-bg"), dawn.get("--tooltip-bg"));
+        ThemeRegistry.resetForTesting();
+    }
+
+    @Test
+    public void lightDarkInAThemeTakesTheThemesOwnSide() {
+        UiTheme dark = TestThemes.theme("t:night", "dark", "theme { --c: light-dark(#EEEEEE, #111111); }");
+        UiTheme light = TestThemes.theme("t:day", "light", "theme { --c: light-dark(#EEEEEE, #111111); }");
+        TestThemes.publish(dark, light);
+        assertEquals("#111111", ThemeSet.current().player().variables().get("--c"));
+        assertEquals("#EEEEEE", ThemeSet.current().find("t:day").variables().get("--c"));
+    }
+
+    /** Only a theme's main colours are lent to others: a scheme's own exceptions aren't. */
+    @Test
+    public void aSchemeTakesNoneOfIslandsExceptions() {
+        ThemeRegistry.registerBuiltins();
+        ThemeRegistry.registerSource("/* @scheme I\n * @id t:ink\n * @kind dark */\nscheme { --editor-bg: #123456; }");
+        ThemeRegistry.registerSource("/* @theme D\n * @id t:dusk\n * @kind dark\n * @editor-scheme t:ink */\ntheme { }");
+        VariableTable ink = ThemeSet.current().find("t:dusk").variables();
+        assertEquals("a main colour", "#CED0D6", ink.get("--editor-caret"));
+        assertEquals("the gutter follows the page, not Islands' own", "#123456", ink.get("--editor-gutter-bg"));
+        assertEquals("nor its italics", "normal", ink.get("--syntax-comment-style"));
+        ThemeRegistry.resetForTesting();
     }
 }

@@ -1,0 +1,181 @@
+# The pictures in docs/css/animations/core/10-control-animations.md, in order.
+#   python tools/studio/studio.py take css/animations/core/10-control-animations
+#
+# The game runs the finished replay, and one mod with the replay after each of steps 1 to 3.
+
+page = "docs/css/animations/core/10-control-animations.md"
+images = "docs/images/css/animations/core/10-control-animations"
+examples = ["css/animations/core/10-control-animations-finished", "css/animations/core/steps/replaysteps"]
+
+[defaults]
+app = "mymod:replay"
+sheet = "mymod:replay"
+window = [300, 20, 588, 560]
+crop = "window"
+
+[lesson]
+starter = "docs/examples/css/animations/core/10-control-animations"
+sheet = "src/main/resources/assets/mymod/ui/styles/replay.css"
+
+[[picture]]
+name = "opening"
+scale = 1.9
+clip = { seconds = 6, fps = 30, start = [["click", "slider", 180, 12], ["point", ".pitch", 300, 200]], later = [[2.5, ["glide", "slider", 460, 12, 0.5]], [3.1, ["press", "slider", 460, 12]], [3.2, ["glide", "slider", 190, 12, 1.2]], [4.5, ["glide", "slider", 420, 12, 1.0]], [5.6, ["release", "slider", 420, 12]]] }
+crop = ".page"
+
+[[picture]]
+name = "uses"
+app = ""
+window = [20, 10, 900, 620]
+stage = { class = "shot", children = [{ class = "uses", children = [{ class = "use y", children = [{ svg = "<svg class='p s30' viewBox='0 0 280 160'><path d='M60 142 H220' stroke='#8fc2a3' stroke-width='6' stroke-linecap='round'/><g fill='none' stroke='#2b6b4a' stroke-width='11' stroke-linecap='round' stroke-linejoin='round'><path d='M140 74 V102 M140 102 L128 136 M140 102 L152 136 M140 78 L118 98 M140 78 L162 98'/><circle cx='140' cy='52' r='8' fill='#2b6b4a'/></g></svg>" }, { svg = "<svg class='p s31' viewBox='0 0 280 160'><path d='M60 142 H220' stroke='#8fc2a3' stroke-width='6' stroke-linecap='round'/><g fill='none' stroke='#2b6b4a' stroke-width='11' stroke-linecap='round' stroke-linejoin='round'><path d='M140 76 V104 M140 104 V136 M140 106 L164 114 L145 126 M140 82 L112 46 M140 82 L168 46'/><circle cx='140' cy='54' r='8' fill='#2b6b4a'/></g></svg>" }, { svg = "<svg class='p s32' viewBox='0 0 280 160'><path d='M60 142 H220' stroke='#8fc2a3' stroke-width='6' stroke-linecap='round'/><g fill='none' stroke='#2b6b4a' stroke-width='11' stroke-linecap='round' stroke-linejoin='round'><path d='M140 72 V102 M140 102 L112 110 L102 136 M140 102 L184 136 M96 78 H184'/><circle cx='140' cy='50' r='8' fill='#2b6b4a'/></g></svg>" }, { kind = "text", class = "lb s30", text = "Mountain" }, { kind = "text", class = "lb s31", text = "Tree" }, { kind = "text", class = "lb s32", text = "Warrior" }, { class = "tr" }, { class = "fi", style = { background-color = "#2fae74" } }, { class = "kn" }] }, { class = "use rn", children = [{ svg = "<svg class='p' viewBox='0 0 280 160'><rect x='150' y='92' width='76' height='54' rx='20' fill='#a9d3e6'/><g stroke='#ffffff' stroke-width='7' fill='none'><path d='M0 100 H280 M90 0 V160 M190 0 V160 M0 40 H280'/></g><path d='M30 128 C60 60 96 120 128 88 S176 30 206 62 S246 118 254 46' pathLength='100' class='route'/></svg>" }, { class = "me" }, { class = "tr" }, { class = "fi", style = { background-color = "#e8663d" } }, { class = "kn" }] }, { class = "use ch", children = [{ svg = "<svg class='bd' viewBox='0 0 144 144'><rect x='0' y='0' width='18' height='18' fill='#e9d3ac'/><rect x='0' y='18' width='18' height='18' fill='#a9774a'/><rect x='0' y='36' width='18' height='18' fill='#e9d3ac'/><rect x='0' y='54' width='18' height='18' fill='#a9774a'/><rect x='0' y='72' width='18' height='18' fill='#e9d3ac'/><rect x='0' y='90' width='18' height='18' fill='#a9774a'/><rect x='0' y='108' width='18' height='18' fill='#e9d3ac'/><rect x='0' y='126' width='18' height='18' fill='#a9774a'/><rect x='18' y='0' width='18' height='18' fill='#a9774a'/><rect x='18' y='18' width='18' height='18' fill='#e9d3ac'/><rect x='18' y='36' width='18' height='18' fill='#a9774a'/><rect x='18' y='54' width='18' height='18' fill='#e9d3ac'/><rect x='18' y='72' width='18' height='18' fill='#a9774a'/><rect x='18' y='90' width='18' height='18' fill='#e9d3ac'/><rect x='18' y='108' width='18' height='18' fill='#a9774a'/><rect x='18' y='126' width='18' height='18' fill='#e9d3ac'/><rect x='36' y='0' width='18' height='18' fill='#e9d3ac'/><rect x='36' y='18' width='18' height='18' fill='#a9774a'/><rect x='36' y='36' width='18' height='18' fill='#e9d3ac'/><rect x='36' y='54' width='18' height='18' fill='#a9774a'/><rect x='36' y='72' width='18' height='18' fill='#e9d3ac'/><rect x='36' y='90' width='18' height='18' fill='#a9774a'/><rect x='36' y='108' width='18' height='18' fill='#e9d3ac'/><rect x='36' y='126' width='18' height='18' fill='#a9774a'/><rect x='54' y='0' width='18' height='18' fill='#a9774a'/><rect x='54' y='18' width='18' height='18' fill='#e9d3ac'/><rect x='54' y='36' width='18' height='18' fill='#a9774a'/><rect x='54' y='54' width='18' height='18' fill='#e9d3ac'/><rect x='54' y='72' width='18' height='18' fill='#a9774a'/><rect x='54' y='90' width='18' height='18' fill='#e9d3ac'/><rect x='54' y='108' width='18' height='18' fill='#a9774a'/><rect x='54' y='126' width='18' height='18' fill='#e9d3ac'/><rect x='72' y='0' width='18' height='18' fill='#e9d3ac'/><rect x='72' y='18' width='18' height='18' fill='#a9774a'/><rect x='72' y='36' width='18' height='18' fill='#e9d3ac'/><rect x='72' y='54' width='18' height='18' fill='#a9774a'/><rect x='72' y='72' width='18' height='18' fill='#e9d3ac'/><rect x='72' y='90' width='18' height='18' fill='#a9774a'/><rect x='72' y='108' width='18' height='18' fill='#e9d3ac'/><rect x='72' y='126' width='18' height='18' fill='#a9774a'/><rect x='90' y='0' width='18' height='18' fill='#a9774a'/><rect x='90' y='18' width='18' height='18' fill='#e9d3ac'/><rect x='90' y='36' width='18' height='18' fill='#a9774a'/><rect x='90' y='54' width='18' height='18' fill='#e9d3ac'/><rect x='90' y='72' width='18' height='18' fill='#a9774a'/><rect x='90' y='90' width='18' height='18' fill='#e9d3ac'/><rect x='90' y='108' width='18' height='18' fill='#a9774a'/><rect x='90' y='126' width='18' height='18' fill='#e9d3ac'/><rect x='108' y='0' width='18' height='18' fill='#e9d3ac'/><rect x='108' y='18' width='18' height='18' fill='#a9774a'/><rect x='108' y='36' width='18' height='18' fill='#e9d3ac'/><rect x='108' y='54' width='18' height='18' fill='#a9774a'/><rect x='108' y='72' width='18' height='18' fill='#e9d3ac'/><rect x='108' y='90' width='18' height='18' fill='#a9774a'/><rect x='108' y='108' width='18' height='18' fill='#e9d3ac'/><rect x='108' y='126' width='18' height='18' fill='#a9774a'/><rect x='126' y='0' width='18' height='18' fill='#a9774a'/><rect x='126' y='18' width='18' height='18' fill='#e9d3ac'/><rect x='126' y='36' width='18' height='18' fill='#a9774a'/><rect x='126' y='54' width='18' height='18' fill='#e9d3ac'/><rect x='126' y='72' width='18' height='18' fill='#a9774a'/><rect x='126' y='90' width='18' height='18' fill='#e9d3ac'/><rect x='126' y='108' width='18' height='18' fill='#a9774a'/><rect x='126' y='126' width='18' height='18' fill='#e9d3ac'/></svg>" }, { class = "pc bk", style = { left = "70px", top = "30px" } }, { class = "pc bk", style = { left = "88px", top = "30px" } }, { class = "pc bk", style = { left = "106px", top = "30px" } }, { class = "pc bk", style = { left = "124px", top = "30px" } }, { class = "pc bk m2", style = { left = "142px", top = "30px" } }, { class = "pc bk", style = { left = "160px", top = "30px" } }, { class = "pc bk", style = { left = "178px", top = "30px" } }, { class = "pc bk", style = { left = "196px", top = "30px" } }, { class = "pc wh", style = { left = "70px", top = "120px" } }, { class = "pc wh", style = { left = "88px", top = "120px" } }, { class = "pc wh", style = { left = "106px", top = "120px" } }, { class = "pc wh", style = { left = "124px", top = "120px" } }, { class = "pc wh m1", style = { left = "142px", top = "120px" } }, { class = "pc wh", style = { left = "160px", top = "120px" } }, { class = "pc wh", style = { left = "178px", top = "120px" } }, { class = "pc wh", style = { left = "196px", top = "120px" } }, { class = "pc bk", style = { left = "70px", top = "12px" } }, { class = "pc bk m4", style = { left = "88px", top = "12px" } }, { class = "pc bk", style = { left = "106px", top = "12px" } }, { class = "pc bk", style = { left = "124px", top = "12px" } }, { class = "pc bk", style = { left = "142px", top = "12px" } }, { class = "pc bk", style = { left = "160px", top = "12px" } }, { class = "pc bk", style = { left = "178px", top = "12px" } }, { class = "pc bk", style = { left = "196px", top = "12px" } }, { class = "pc wh", style = { left = "70px", top = "138px" } }, { class = "pc wh", style = { left = "88px", top = "138px" } }, { class = "pc wh", style = { left = "106px", top = "138px" } }, { class = "pc wh", style = { left = "124px", top = "138px" } }, { class = "pc wh", style = { left = "142px", top = "138px" } }, { class = "pc wh", style = { left = "160px", top = "138px" } }, { class = "pc wh m3", style = { left = "178px", top = "138px" } }, { class = "pc wh", style = { left = "196px", top = "138px" } }, { class = "tr" }, { class = "fi", style = { background-color = "#ffd257" } }, { class = "kn" }] }, { class = "use bt", children = [{ svg = "<svg class='p s40' viewBox='0 0 280 160'><g fill='#ffffff' stroke='#4f7da6' stroke-width='3' stroke-linejoin='round'><path d='M100 36 H180 V146 H100 Z'/><path d='M100 91 H180' stroke-dasharray='6 6'/></g></svg>" }, { svg = "<svg class='p s41' viewBox='0 0 280 160'><g fill='#ffffff' stroke='#4f7da6' stroke-width='3' stroke-linejoin='round'><path d='M100 60 H180 V126 H100 Z'/><path d='M140 60 V126' stroke-dasharray='6 6'/></g></svg>" }, { svg = "<svg class='p s42' viewBox='0 0 280 160'><g fill='#ffffff' stroke='#4f7da6' stroke-width='3' stroke-linejoin='round'><path d='M140 46 L196 112 H84 Z'/><path d='M84 112 H196 V130 H84 Z M140 46 V112'/></g></svg>" }, { svg = "<svg class='p s43' viewBox='0 0 280 160'><g fill='#ffffff' stroke='#4f7da6' stroke-width='3' stroke-linejoin='round'><path d='M140 50 L168 104 H112 Z'/><path d='M72 88 L112 104 H168 L208 88 L184 136 H96 Z'/></g></svg>" }, { kind = "text", class = "lb s40", text = "1. Fold it down" }, { kind = "text", class = "lb s41", text = "2. And across" }, { kind = "text", class = "lb s42", text = "3. Corners in" }, { kind = "text", class = "lb s43", text = "4. Pull it open" }, { class = "tr" }, { class = "fi", style = { background-color = "#4f7df0" } }, { class = "kn" }] }, { class = "use sl", children = [{ class = "p g1 s30" }, { class = "p g2 s31" }, { class = "p g3 s32" }, { class = "tr" }, { class = "fi", style = { background-color = "#ff8b5e" } }, { class = "kn" }] }, { class = "use wt", children = [{ svg = "<svg class='p' viewBox='0 0 280 160'><path d='M40 60 C60 20 120 34 150 24 S240 30 246 74 S210 146 150 138 S24 128 40 60 Z' fill='#9ccf8f'/><g fill='#24465a'><circle cx='92' cy='70' r='4'/><circle cx='170' cy='58' r='4'/><circle cx='150' cy='112' r='4'/></g></svg>" }, { svg = "<svg class='rain' viewBox='0 0 150 160'><g fill='#4a6fa8' opacity='0.75'><circle cx='42' cy='52' r='30'/><circle cx='82' cy='40' r='34'/><circle cx='112' cy='66' r='28'/><circle cx='70' cy='78' r='34'/></g><g stroke='#ffffff' stroke-width='4' stroke-linecap='round'><path d='M48 70 l-6 14 M72 78 l-6 14 M96 70 l-6 14 M62 48 l-6 14 M88 44 l-6 14'/></g></svg>" }, { kind = "text", class = "lb", text = "Mill", style = { left = "98px", top = "62px" } }, { kind = "text", class = "lb", text = "Bay", style = { left = "176px", top = "50px" } }, { kind = "text", class = "lb", text = "Oak", style = { left = "156px", top = "104px" } }, { class = "tr" }, { class = "fi", style = { background-color = "#4a6fa8" } }, { class = "kn" }] }] }] }
+css = '''
+.shot { width: 100%; height: 100%; align-items: center; justify-content: center; background: #0f1218; color: #e8ecf6; font-size: 16px; }
+.uses { flex-direction: row; flex-wrap: wrap; width: 868px; gap: 14px; }
+.use { width: 280px; height: 190px; border-radius: 16px; overflow: hidden; font-size: 14px; }
+.tr { position: absolute; left: 20px; top: 166px; width: 240px; height: 6px; border-radius: 3px; background: #00000030; }
+.fi { position: absolute; left: 20px; top: 166px; width: 240px; height: 6px; border-radius: 3px; transform-origin: left; animation: fi 6s linear infinite; }
+@keyframes fi { from { scale: 0 1; } 75% { scale: 1 1; } to { scale: 0 1; } }
+.kn { position: absolute; left: 13px; top: 162px; width: 14px; height: 14px; border-radius: 7px; background: #ffffff; box-shadow: 0 1px 4px #00000070; animation: kn 6s linear infinite; }
+@keyframes kn { from { translate: 0px 0; } 75% { translate: 240px 0; } to { translate: 0px 0; } }
+.p { position: absolute; left: 0; top: 0; width: 280px; height: 160px; }
+.lb { position: absolute; left: 20px; top: 14px; font-weight: bold; }
+@keyframes s30 { 0.00% { opacity: 1; } 24.99% { opacity: 1; } 25.00% { opacity: 0; } 91.66% { opacity: 0; } 91.67% { opacity: 1; } 100.00% { opacity: 1; } }
+.s30 { animation: s30 6s linear infinite; }
+@keyframes s31 { 0.00% { opacity: 0; } 24.99% { opacity: 0; } 25.00% { opacity: 1; } 49.99% { opacity: 1; } 50.00% { opacity: 0; } 83.32% { opacity: 0; } 83.33% { opacity: 1; } 91.66% { opacity: 1; } 91.67% { opacity: 0; } 100.00% { opacity: 0; } }
+.s31 { animation: s31 6s linear infinite; }
+@keyframes s32 { 0.00% { opacity: 0; } 49.99% { opacity: 0; } 50.00% { opacity: 1; } 83.32% { opacity: 1; } 83.33% { opacity: 0; } 100.00% { opacity: 0; } }
+.s32 { animation: s32 6s linear infinite; }
+@keyframes s40 { 0.00% { opacity: 1; } 18.74% { opacity: 1; } 18.75% { opacity: 0; } 93.74% { opacity: 0; } 93.75% { opacity: 1; } 100.00% { opacity: 1; } }
+.s40 { animation: s40 6s linear infinite; }
+@keyframes s41 { 0.00% { opacity: 0; } 18.74% { opacity: 0; } 18.75% { opacity: 1; } 37.49% { opacity: 1; } 37.50% { opacity: 0; } 87.49% { opacity: 0; } 87.50% { opacity: 1; } 93.74% { opacity: 1; } 93.75% { opacity: 0; } 100.00% { opacity: 0; } }
+.s41 { animation: s41 6s linear infinite; }
+@keyframes s42 { 0.00% { opacity: 0; } 37.49% { opacity: 0; } 37.50% { opacity: 1; } 56.24% { opacity: 1; } 56.25% { opacity: 0; } 81.24% { opacity: 0; } 81.25% { opacity: 1; } 87.49% { opacity: 1; } 87.50% { opacity: 0; } 100.00% { opacity: 0; } }
+.s42 { animation: s42 6s linear infinite; }
+@keyframes s43 { 0.00% { opacity: 0; } 56.24% { opacity: 0; } 56.25% { opacity: 1; } 81.24% { opacity: 1; } 81.25% { opacity: 0; } 100.00% { opacity: 0; } }
+.s43 { animation: s43 6s linear infinite; }
+.y { background: #dff0e4; color: #2b6b4a; }
+.rn { background: #e8ecd8; color: #4d5a35; }
+.route { fill: none; stroke: #e8663d; stroke-width: 5; stroke-linecap: round; stroke-dasharray: 100 100; animation: route 6s linear infinite; }
+@keyframes route { from { stroke-dashoffset: 100; } 75% { stroke-dashoffset: 0; } to { stroke-dashoffset: 100; } }
+.me { position: absolute; left: 0; top: 0; width: 16px; height: 16px; border-radius: 8px; border: 3px solid #ffffff; background: #e8663d; offset-path: path("M30 128 C60 60 96 120 128 88 S176 30 206 62 S246 118 254 46"); offset-distance: 0%; animation: me 6s linear infinite; }
+@keyframes me { from { offset-distance: 0%; } 75% { offset-distance: 100%; } to { offset-distance: 0%; } }
+.ch { background: #33291f; }
+.bd { position: absolute; left: 68px; top: 10px; width: 144px; height: 144px; }
+.pc { position: absolute; width: 14px; height: 14px; border-radius: 7px; }
+.wh { background: #ffffff; } .bk { background: #15110d; }
+.m1 { animation: m1 6s linear infinite; } .m2 { animation: m2 6s linear infinite; } .m3 { animation: m3 6s linear infinite; } .m4 { animation: m4 6s linear infinite; }
+@keyframes m1 { 0%, 8% { translate: 0px 0px; } 14%, 95.3% { translate: 0px -36px; } 97.3%, 100% { translate: 0px 0px; } }
+@keyframes m2 { 0%, 25% { translate: 0px 0px; } 31%, 89.7% { translate: 0px 36px; } 91.7%, 100% { translate: 0px 0px; } }
+@keyframes m3 { 0%, 42% { translate: 0px 0px; } 48%, 84% { translate: -18px -36px; } 86%, 100% { translate: 0px 0px; } }
+@keyframes m4 { 0%, 59% { translate: 0px 0px; } 65%, 78.3% { translate: 18px 36px; } 80.3%, 100% { translate: 0px 0px; } }
+.bt { background: #d9ecfb; color: #2b557d; }
+.sl { background: #15131c; color: #ffffff; }
+.g1 { background: image("studio:textures/cottage.png") center / cover; }
+.g2 { background: image("studio:textures/bridge.png") center / cover; }
+.g3 { background: image("studio:textures/moon-gate.png") center / cover; }
+.wt { background: #9fd3e8; color: #24465a; }
+.rain { position: absolute; left: -150px; top: 0; width: 150px; height: 160px; animation: rain 6s linear infinite; }
+@keyframes rain { from { translate: 0px 0; } 75% { translate: 330px 0; } to { translate: 0px 0; } }
+'''
+crop = ".uses"
+cursor = false
+moving = true
+scale = 1.6
+clip = { seconds = 6, fps = 30, start = [], later = [] }
+
+[[picture]]
+name = "ruler"
+app = ""
+window = [20, 10, 900, 620]
+stage = { class = "shot", children = [{ class = "board", children = [{ svg = "<svg class='rl' viewBox='0 0 866 300'><g stroke='#8a93a8' stroke-width='3' stroke-linecap='round'><path d='M60 170 H806'/><path d='M60.0 148 V170' stroke-width='3'/><path d='M72.4 159 V170' stroke-width='1.5'/><path d='M84.9 159 V170' stroke-width='1.5'/><path d='M97.3 159 V170' stroke-width='1.5'/><path d='M109.7 159 V170' stroke-width='1.5'/><path d='M122.2 159 V170' stroke-width='1.5'/><path d='M134.6 159 V170' stroke-width='1.5'/><path d='M147.0 159 V170' stroke-width='1.5'/><path d='M159.5 159 V170' stroke-width='1.5'/><path d='M171.9 159 V170' stroke-width='1.5'/><path d='M184.3 148 V170' stroke-width='3'/><path d='M196.8 159 V170' stroke-width='1.5'/><path d='M209.2 159 V170' stroke-width='1.5'/><path d='M221.6 159 V170' stroke-width='1.5'/><path d='M234.1 159 V170' stroke-width='1.5'/><path d='M246.5 159 V170' stroke-width='1.5'/><path d='M258.9 159 V170' stroke-width='1.5'/><path d='M271.4 159 V170' stroke-width='1.5'/><path d='M283.8 159 V170' stroke-width='1.5'/><path d='M296.2 159 V170' stroke-width='1.5'/><path d='M308.7 148 V170' stroke-width='3'/><path d='M321.1 159 V170' stroke-width='1.5'/><path d='M333.5 159 V170' stroke-width='1.5'/><path d='M346.0 159 V170' stroke-width='1.5'/><path d='M358.4 159 V170' stroke-width='1.5'/><path d='M370.8 159 V170' stroke-width='1.5'/><path d='M383.3 159 V170' stroke-width='1.5'/><path d='M395.7 159 V170' stroke-width='1.5'/><path d='M408.1 159 V170' stroke-width='1.5'/><path d='M420.6 159 V170' stroke-width='1.5'/><path d='M433.0 148 V170' stroke-width='3'/><path d='M445.4 159 V170' stroke-width='1.5'/><path d='M457.9 159 V170' stroke-width='1.5'/><path d='M470.3 159 V170' stroke-width='1.5'/><path d='M482.7 159 V170' stroke-width='1.5'/><path d='M495.2 159 V170' stroke-width='1.5'/><path d='M507.6 159 V170' stroke-width='1.5'/><path d='M520.0 159 V170' stroke-width='1.5'/><path d='M532.5 159 V170' stroke-width='1.5'/><path d='M544.9 159 V170' stroke-width='1.5'/><path d='M557.3 148 V170' stroke-width='3'/><path d='M569.8 159 V170' stroke-width='1.5'/><path d='M582.2 159 V170' stroke-width='1.5'/><path d='M594.6 159 V170' stroke-width='1.5'/><path d='M607.1 159 V170' stroke-width='1.5'/><path d='M619.5 159 V170' stroke-width='1.5'/><path d='M631.9 159 V170' stroke-width='1.5'/><path d='M644.4 159 V170' stroke-width='1.5'/><path d='M656.8 159 V170' stroke-width='1.5'/><path d='M669.2 159 V170' stroke-width='1.5'/><path d='M681.7 148 V170' stroke-width='3'/><path d='M694.1 159 V170' stroke-width='1.5'/><path d='M706.5 159 V170' stroke-width='1.5'/><path d='M719.0 159 V170' stroke-width='1.5'/><path d='M731.4 159 V170' stroke-width='1.5'/><path d='M743.8 159 V170' stroke-width='1.5'/><path d='M756.3 159 V170' stroke-width='1.5'/><path d='M768.7 159 V170' stroke-width='1.5'/><path d='M781.1 159 V170' stroke-width='1.5'/><path d='M793.6 159 V170' stroke-width='1.5'/><path d='M806.0 148 V170' stroke-width='3'/></g><path d='M60 206 H396' stroke='#ffd257' stroke-width='0'/><g fill='none' stroke-width='4' stroke-linecap='round'><path d='M384 118 C300 40 130 40 66 128' stroke='#7ec4ff'/><path d='M408 118 C510 40 730 40 800 128' stroke='#7fe0a8'/><path d='M396 226 V252 H330' stroke='#ff9b8a'/></g><path d='M58 112 L60 136 L80 122 Z' fill='#7ec4ff'/><path d='M786 122 L806 136 L808 112 Z' fill='#7fe0a8'/><path d='M334 240 L312 252 L334 264 Z' fill='#ff9b8a'/><path d='M396 126 V222' stroke='#ffd257' stroke-width='5' stroke-linecap='round'/><circle cx='396' cy='120' r='11' fill='#ffd257'/></svg>" }, { kind = "text", class = "n", text = "0", style = { left = "55px", top = "180px" } }, { kind = "text", class = "n", text = "1000", style = { left = "167px", top = "180px" } }, { kind = "text", class = "n", text = "2000", style = { left = "291px", top = "180px" } }, { kind = "text", class = "n", text = "3000", style = { left = "416px", top = "180px" } }, { kind = "text", class = "n", text = "4000", style = { left = "540px", top = "180px" } }, { kind = "text", class = "n", text = "5000", style = { left = "664px", top = "180px" } }, { kind = "text", class = "n", text = "6000", style = { left = "789px", top = "180px" } }, { kind = "text", class = "c now", text = "currentTime() is 2700", style = { left = "412px", top = "206px" } }, { kind = "text", class = "c a", text = "currentTime(0)", style = { left = "120px", top = "24px" } }, { kind = "text", class = "c b", text = "finish()", style = { left = "590px", top = "24px" } }, { kind = "text", class = "c d", text = "reverse()", style = { left = "182px", top = "242px" } }] }] }
+css = '''
+.shot { width: 100%; height: 100%; align-items: center; justify-content: center; background: #0f1218; color: #e8ecf6; font-size: 16px; }
+.board { width: 866px; height: 300px; border-radius: 18px; background: #1a1f2b; }
+.rl { position: absolute; left: 0; top: 0; width: 866px; height: 300px; }
+.n { position: absolute; font-size: 15px; color: #a9b2c8; }
+.c { position: absolute; font-family: monospace; font-size: 18px; }
+.now { color: #ffd257; } .a { color: #7ec4ff; } .b { color: #7fe0a8; } .d { color: #ff9b8a; }
+'''
+crop = ".board"
+
+[[picture]]
+name = "start"
+app = "replaysteps:replay1"
+sheet = "replaysteps:replay"
+moment = 0.9
+start = [["away"]]
+cursor = false
+
+[[picture]]
+name = "step-1"
+app = "replaysteps:replay1"
+sheet = "replaysteps:replay"
+opening = true
+clip = { seconds = 4.4, fps = 30, start = [["point", "button @ Pause"]], later = [[2.0, ["click", "button @ Pause"]]] }
+crop = ".page"
+
+[[picture]]
+name = "step-2"
+app = "replaysteps:replay2"
+sheet = "replaysteps:replay"
+opening = true
+clip = { seconds = 4.8, fps = 30, start = [["point", "button @ Pause"]], later = [[1.8, ["click", "button @ Pause"]], [3.4, ["click", "button @ Play"]]] }
+crop = ".page"
+
+[[picture]]
+name = "step-3"
+app = "replaysteps:replay3"
+sheet = "replaysteps:replay"
+clip = { seconds = 4.0, fps = 30, start = [["click", "button @ Pause"], ["click", "slider", 60, 12], ["point", "slider", 60, 12]], later = [[0.3, ["press", "slider", 60, 12]], [0.4, ["glide", "slider", 420, 12, 1.7]], [2.3, ["glide", "slider", 60, 12, 1.4]], [3.8, ["release", "slider", 60, 12]]] }
+crop = ".page"
+
+[[picture]]
+name = "step-4"
+opening = true
+clip = { seconds = 4.0, fps = 30, start = [["point", ".crowd", 300, 10]], later = [] }
+crop = ".page"
+
+[[picture]]
+name = "step-5"
+clip = { seconds = 5.6, fps = 30, start = [["click", "slider", 100, 12], ["point", ".crowd", 300, 10]], later = [[0.9, ["glide", "slider", 212, 12, 0.45]], [1.4, ["press", "slider", 212, 12]], [2.6, ["glide", "slider", 150, 12, 0.7]], [3.8, ["release", "slider", 150, 12]], [4.0, ["glide", ".crowd", 300, 10, 0.5]]] }
+crop = ".page"
+
+[[picture]]
+name = "step-6"
+clip = { seconds = 4.2, fps = 30, start = [["click", "slider", 290, 12], ["point", "button @ Slow"]], later = [[0.4, ["click", "button @ Slow"]]] }
+crop = ".page"
+
+[[picture]]
+name = "step-7"
+clip = { seconds = 3.6, fps = 30, start = [["click", "slider", 340, 12], ["point", "button @ Backwards"]], later = [[1.2, ["click", "button @ Backwards"]]] }
+crop = ".page"
+
+[[picture]]
+name = "step-8"
+clip = { seconds = 4.4, fps = 30, start = [["click", "slider", 470, 12], ["point", ".pitch", 300, 280]], later = [[1.4, ["glide", ".again", 40, 16, 0.5]], [2.2, ["click", ".again", 40, 16]]] }
+crop = ".page"
+
+[[picture]]
+name = "states"
+app = ""
+window = [20, 10, 900, 620]
+stage = { class = "shot", children = [{ class = "four", children = [{ class = "st", children = [{ children = [{ svg = "<svg class=\"pt\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 540 300\">  <rect width=\"540\" height=\"300\" fill=\"#3a8f52\"/>  <path d=\"M0 0 h90 v300 h-90 Z M180 0 h90 v300 h-90 Z M360 0 h90 v300 h-90 Z\" fill=\"#34834a\"/>  <g fill=\"none\" stroke=\"#e9f5ec\" stroke-width=\"3\" opacity=\"0.85\">    <path d=\"M20 20 H520 V280 H20 Z M150 20 V280\"/>    <circle cx=\"150\" cy=\"150\" r=\"46\"/>    <path d=\"M520 70 H420 V230 H520 M520 112 H478 V188 H520 M420 122 A34 34 0 0 0 420 178\"/>  </g>  <circle cx=\"440\" cy=\"150\" r=\"3.5\" fill=\"#e9f5ec\"/>  <path d=\"M520 118 h14 v64 h-14 M524 118 v64 M529 118 v64 M520 128 h14 M520 139 h14 M520 150 h14 M520 161 h14 M520 172 h14\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"1.5\"/></svg>" }, { svg = "<svg class='ov' viewBox='0 0 206 114'></svg>" }] }, { kind = "text", class = "k", text = "IDLE" }, { kind = "text", class = "w", text = "It hasn't started, or it was cancelled" }] }, { class = "st", children = [{ children = [{ svg = "<svg class=\"pt\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 540 300\">  <rect width=\"540\" height=\"300\" fill=\"#3a8f52\"/>  <path d=\"M0 0 h90 v300 h-90 Z M180 0 h90 v300 h-90 Z M360 0 h90 v300 h-90 Z\" fill=\"#34834a\"/>  <g fill=\"none\" stroke=\"#e9f5ec\" stroke-width=\"3\" opacity=\"0.85\">    <path d=\"M20 20 H520 V280 H20 Z M150 20 V280\"/>    <circle cx=\"150\" cy=\"150\" r=\"46\"/>    <path d=\"M520 70 H420 V230 H520 M520 112 H478 V188 H520 M420 122 A34 34 0 0 0 420 178\"/>  </g>  <circle cx=\"440\" cy=\"150\" r=\"3.5\" fill=\"#e9f5ec\"/>  <path d=\"M520 118 h14 v64 h-14 M524 118 v64 M529 118 v64 M520 128 h14 M520 139 h14 M520 150 h14 M520 161 h14 M520 172 h14\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"1.5\"/></svg>" }, { svg = "<svg class='ov' viewBox='0 0 206 114'><path d='M34 88 L104 62' stroke='#ffffff' stroke-width='5' stroke-linecap='round' stroke-dasharray='1 10' opacity='0.8'/><circle cx='116' cy='58' r='7' fill='#ffffff' stroke='#1c2b20' stroke-width='1.5' opacity='1'/></svg>" }] }, { kind = "text", class = "k", text = "RUNNING" }, { kind = "text", class = "w", text = "It's on its way" }] }, { class = "st", children = [{ children = [{ svg = "<svg class=\"pt\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 540 300\">  <rect width=\"540\" height=\"300\" fill=\"#3a8f52\"/>  <path d=\"M0 0 h90 v300 h-90 Z M180 0 h90 v300 h-90 Z M360 0 h90 v300 h-90 Z\" fill=\"#34834a\"/>  <g fill=\"none\" stroke=\"#e9f5ec\" stroke-width=\"3\" opacity=\"0.85\">    <path d=\"M20 20 H520 V280 H20 Z M150 20 V280\"/>    <circle cx=\"150\" cy=\"150\" r=\"46\"/>    <path d=\"M520 70 H420 V230 H520 M520 112 H478 V188 H520 M420 122 A34 34 0 0 0 420 178\"/>  </g>  <circle cx=\"440\" cy=\"150\" r=\"3.5\" fill=\"#e9f5ec\"/>  <path d=\"M520 118 h14 v64 h-14 M524 118 v64 M529 118 v64 M520 128 h14 M520 139 h14 M520 150 h14 M520 161 h14 M520 172 h14\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"1.5\"/></svg>" }, { svg = "<svg class='ov' viewBox='0 0 206 114'><circle cx='116' cy='58' r='7' fill='#ffffff' stroke='#1c2b20' stroke-width='1.5' opacity='1'/><g fill='#ffd257'><rect x='106' y='20' width='7' height='22' rx='2'/><rect x='119' y='20' width='7' height='22' rx='2'/></g></svg>" }] }, { kind = "text", class = "k", text = "PAUSED" }, { kind = "text", class = "w", text = "It's held where it is" }] }, { class = "st", children = [{ children = [{ svg = "<svg class=\"pt\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 540 300\">  <rect width=\"540\" height=\"300\" fill=\"#3a8f52\"/>  <path d=\"M0 0 h90 v300 h-90 Z M180 0 h90 v300 h-90 Z M360 0 h90 v300 h-90 Z\" fill=\"#34834a\"/>  <g fill=\"none\" stroke=\"#e9f5ec\" stroke-width=\"3\" opacity=\"0.85\">    <path d=\"M20 20 H520 V280 H20 Z M150 20 V280\"/>    <circle cx=\"150\" cy=\"150\" r=\"46\"/>    <path d=\"M520 70 H420 V230 H520 M520 112 H478 V188 H520 M420 122 A34 34 0 0 0 420 178\"/>  </g>  <circle cx=\"440\" cy=\"150\" r=\"3.5\" fill=\"#e9f5ec\"/>  <path d=\"M520 118 h14 v64 h-14 M524 118 v64 M529 118 v64 M520 128 h14 M520 139 h14 M520 150 h14 M520 161 h14 M520 172 h14\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"1.5\"/></svg>" }, { svg = "<svg class='ov' viewBox='0 0 206 114'><circle cx='200' cy='57' r='7' fill='#ffffff' stroke='#1c2b20' stroke-width='1.5' opacity='1'/></svg>" }] }, { kind = "text", class = "k", text = "FINISHED" }, { kind = "text", class = "w", text = "It's at its end" }] }] }] }
+css = '''
+.shot { width: 100%; height: 100%; align-items: center; justify-content: center; background: #0f1218; color: #e8ecf6; font-size: 16px; }
+.four { flex-direction: row; gap: 14px; }
+.st { width: 206px; gap: 8px; }
+.pt { width: 206px; height: 114px; border-radius: 12px; }
+.ov { position: absolute; left: 0; top: 0; width: 206px; height: 114px; }
+.k { font-family: monospace; font-size: 18px; color: #ffd257; }
+.w { width: 206px; font-size: 15px; color: #a9b2c8; }
+'''
+crop = ".four"
+
+[[picture]]
+name = "reminder"
+app = "mymod:reminder"
+sheet = "mymod:reminder"
+css_file = "docs/examples/css/animations/core/10-control-animations-finished/src/main/resources/assets/mymod/ui/styles/reminder.css"
+window = [380, 160, 420, 240]
+clip = { seconds = 7.0, fps = 30, start = [["click", "button @ Remind me"]], later = [[0.9, ["glide", ".note", 240, 40, 0.4]], [3.0, ["glide", ".page", 330, 20, 0.4]]] }
+crop = ".page"

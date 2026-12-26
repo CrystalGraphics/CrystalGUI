@@ -1,0 +1,46 @@
+{
+ "finished": {
+  "inputs": "1f6d8938f3e1692e",
+  "file": "5390eaefa50e9cdf"
+ },
+ "make": {
+  "inputs": "141f02eb2b45c3dc",
+  "file": "74a0d6a74cbeaf23"
+ },
+ "step-1": {
+  "inputs": "92dfec76bfccd55b",
+  "file": "de24d43c0e977a23"
+ },
+ "step-2": {
+  "inputs": "1f339bc0a53b0b1a",
+  "file": "b9674d23bed7da43"
+ },
+ "step-3": {
+  "inputs": "9498c1194b04f830",
+  "file": "7c2884e10beb3cb7"
+ },
+ "step-4": {
+  "inputs": "c8adc3423802fd21",
+  "file": "69f28fcccf6b1ff6"
+ },
+ "step-5": {
+  "inputs": "ca710d51e57e77c1",
+  "file": "a137e41c92b5cc0a"
+ },
+ "step-6": {
+  "inputs": "12c7c83dc4c7c2bb",
+  "file": "31ad34a75dda2fa7"
+ },
+ "step-6-lightblue": {
+  "inputs": "aee42174779c5e41",
+  "file": "8f60d1bff1014732"
+ },
+ "step-7": {
+  "inputs": "5985012520c07694",
+  "file": "0cc0df5edbe3bc3a"
+ },
+ "try-it-answer": {
+  "inputs": "3e476903caef07da",
+  "file": "6700b44f1465e938"
+ }
+}

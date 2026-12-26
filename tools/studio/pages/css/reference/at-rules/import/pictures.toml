@@ -1,0 +1,53 @@
+# The pictures in docs/css/reference/at-rules/import.md, in order.
+#   python tools/studio/studio.py take css/reference/at-rules/import
+#
+# One cast: a slate shop card with a price and a Buy button. The page's buttons.css is in the studio's assets, so
+# `@import "mymod:ui/styles/buttons.css"` reads the file the page shows. Each panel's stylesheet is the page's shop.css
+# for that case: an @import goes first with `first`, and a later rule with `rules`.
+
+page = "docs/css/reference/at-rules/import.md"
+images = "docs/images/css/reference/at-rules/import"
+examples = []
+
+[defaults]
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card shop", children = [{ kind = "text", class = "price", text = "40 gold" }, { kind = "button", text = "Buy" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 360px; height: 200px; align-items: center; justify-content: center; background: #1e2227; }
+.card { width: 330px; height: 170px; gap: 14px; align-items: center; justify-content: center; background: #475569; }
+.price { font-size: 30px; color: #f8fafc; }
+.card > button { width: 170px; height: 64px; font-size: 30px; }
+
+.price {
+    color: #ffd257;
+}
+"""
+window = [20, 40, 700, 440]
+crop = ".scene"
+scale = 4
+columns = 2
+cursor = false
+
+[[picture]]
+name = "overview"
+panel = [
+    { label = "shop.css alone" },
+    { label = "with the @import line at its top", first = "@import \"mymod:ui/styles/buttons.css\";" },
+]
+
+[[picture]]
+name = "order"
+panel = [
+    { label = "only the @import", first = "@import \"mymod:ui/styles/buttons.css\";" },
+    { label = "with shop.css's own button rule after it", first = "@import \"mymod:ui/styles/buttons.css\";", rules = "button {\n    border-radius: 0;\n}" },
+]
+
+[[picture]]
+name = "skipped"
+columns = 2
+allows = "Skipping"
+panel = [
+    { label = "below the price rule", rules = "@import \"mymod:ui/styles/buttons.css\";" },
+    { label = "at the top", first = "@import \"mymod:ui/styles/buttons.css\";" },
+    { label = "with screen after it", first = "@import \"mymod:ui/styles/buttons.css\" screen;" },
+]

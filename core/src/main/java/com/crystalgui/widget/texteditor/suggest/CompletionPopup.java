@@ -75,19 +75,15 @@ public final class CompletionPopup extends Popover {
     public static final Name NAME = Name.of("completionpopup");
 
 
-    public static final String POPUP_CLASS = "__completion__";
-    public static final String ROW_CLASS = "__completion-row__";
-    public static final String ICON_CLASS = "__completion-icon__";
-    public static final String STATIC_MARK_CLASS = "__completion-mark-static__";
-    public static final String FINAL_MARK_CLASS = "__completion-mark-final__";
-    public static final String LABEL_CLASS = "__completion-label__";
-    public static final String PARAMS_CLASS = "__completion-params__";
-    public static final String DETAIL_CLASS = "__completion-detail__";
-    public static final String DEPRECATED_CLASS = "__completion-deprecated__";
-    public static final String INHERITED_CLASS = "__completion-inherited__";
-    public static final String HINT_CLASS = "__completion-hint__";
-    public static final String HINT_TEXT_CLASS = "__completion-hint-text__";
-    public static final String OPTIONS_CLASS = "__completion-options__";
+    public static final String ROW_CLASS = "completion-row";
+    public static final String LABEL_CLASS = "completion-label";
+    public static final String PARAMS_CLASS = "completion-params";
+    public static final String DETAIL_CLASS = "completion-detail";
+    public static final String DEPRECATED_STATE = "deprecated";
+    public static final String INHERITED_STATE = "inherited";
+    public static final String HINT_CLASS = "completion-hint";
+    public static final String HINT_TEXT_CLASS = "completion-hint-text";
+    public static final String OPTIONS_CLASS = "completion-options";
 
     /**
      * A key that accepts, and the word the strip uses for it.
@@ -126,7 +122,7 @@ public final class CompletionPopup extends Popover {
     public static final String MATCH_HIGHLIGHT = "completion-match";
 
     /**
-     * Row height in logical px. <b>Paired with {@code .__completion-row__ { height }} in the sheet</b>, for
+     * Row height in logical px. <b>Paired with {@code .completion-row { height }} in the sheet</b>, for
      * the reason {@code QuickPick} states: a virtualised list needs the number in Java to turn an index into
      * a scroll offset, and it cannot read the cascade.
      */
@@ -152,7 +148,7 @@ public final class CompletionPopup extends Popover {
     /** Kept off the window edges when the popup would otherwise hang past them. */
     private static final float MARGIN = 16f;
 
-    /** The bottom strip's height, paired with {@code .__completion-hint__} in the sheet — the flip-vs-drop
+    /** The bottom strip's height, paired with {@code .completion-hint} in the sheet — the flip-vs-drop
      * decision in {@link #reposition} is computed from the popup's total height and cannot read the cascade. */
     private static final float HINT_HEIGHT = 32f;
 
@@ -277,7 +273,6 @@ public final class CompletionPopup extends Popover {
         // NEVER focusable, and neither is the list. See the class note -- this is a view of a selection the
         // editor owns, not a thing you tab into.
         setFocusPolicy(FocusPolicy.NONE);
-        addClass(POPUP_CLASS);
 
         list.setSelectionMode(SelectionMode.SINGLE);
         list.setItemHeight(ROW_HEIGHT);
@@ -849,13 +844,11 @@ public final class CompletionPopup extends Popover {
                     : packageBesideName ? " " + detail : "");
             row.detail.setText(packageBesideName ? "" : detail);
 
-            if (item.deprecated()) row.addClass(DEPRECATED_CLASS);
-            else row.removeClass(DEPRECATED_CLASS);
+            row.setState(DEPRECATED_STATE, item.deprecated());
 
             // Added AND removed, because rows are pooled: a row that drew toString() and is reused for a
             // real member would otherwise keep the quiet styling and read as inherited.
-            if (item.inheritedFromObject()) row.addClass(INHERITED_CLASS);
-            else row.removeClass(INHERITED_CLASS);
+            row.setState(INHERITED_STATE, item.inheritedFromObject());
 
             applyMatch(row.label, value.match());
         }
@@ -886,13 +879,6 @@ public final class CompletionPopup extends Popover {
             row.label.highlights().remove(MATCH_HIGHLIGHT);
         }
 
-        /**
-         * Puts exactly one {@code prefix}-class on {@code element}, or none.
-         *
-         * <p>Swap rather than add: a pooled row that drew a method and is reused for a field would
-         * otherwise carry both classes and the cascade would resolve whichever it preferred — which reads
-         * as a random icon rather than as a stale class.</p>
-         */
         /** Whether this is a type — the kinds whose detail is a package rather than a return type. */
         private static boolean isTypeKind(@Nullable com.crystalgui.text.lang.SymbolKind kind) {
             if (kind == null) return false;
@@ -910,15 +896,6 @@ public final class CompletionPopup extends Popover {
             }
         }
 
-        private static void swapPrefixed(UIElement element, String prefix, @Nullable String wanted) {
-            for (String name : new ArrayList<>(element.classes())) {
-                if (name.startsWith(prefix) && !name.equals(wanted)) element.removeClass(name);
-            }
-            if (wanted != null) element.addClass(wanted);
-        }
-
-        private static final String KIND_CLASS_PREFIX = "completion-kind-";
-        private static final String MODIFIER_CLASS_PREFIX = "completion-mod-";
     }
 
     /** The row element, holding its slots so {@code bind} never searches for them. */

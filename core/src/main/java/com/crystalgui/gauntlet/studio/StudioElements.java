@@ -18,6 +18,7 @@ import com.crystalgui.widget.control.TextField;
 import com.crystalgui.widget.game.FluidView;
 import com.crystalgui.widget.game.ItemView;
 import com.crystalgui.widget.game.PictureView;
+import com.crystalgui.widget.svg.SvgElement;
 import com.crystalgui.widget.text.UIText;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
@@ -26,6 +27,11 @@ import dev.vfyjxf.taffy.geometry.FloatRect;
 import org.joml.Vector2f;
 
 import javax.annotation.Nullable;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -36,7 +42,7 @@ import java.util.List;
  * <pre>{@code
  * StudioElements elements = new StudioElements(application);
  * Place accept = elements.find("#accept");                          // in the application's window
- * Place row = elements.find("desktop .__app-row__ @ Wolf quest");   // on the desktop, the one showing that text
+ * Place row = elements.find("desktop .launcher-row @ Wolf quest");   // on the desktop, the one showing that text
  * Place frame = elements.find("window");                            // the window itself, title bar included
  * }</pre>
  *
@@ -158,6 +164,58 @@ final class StudioElements {
         });
     }
 
+    /** Moves the animation clock of the svg {@code name} chooses to {@code seconds}. */
+    boolean setSvgTime(String name, float seconds) {
+        ApplicationDocument document = document();
+        return document != null && document.ask(() -> {
+            if (!(select(document.document(), name) instanceof SvgElement svg)) return false;
+            svg.setCurrentTime(seconds);
+            return true;
+        });
+    }
+
+    boolean setDrawing(String name, String markup) {
+        ApplicationDocument document = document();
+        return document != null && document.ask(() -> {
+            if (!(select(document.document(), name) instanceof SvgElement svg)) return false;
+            try {
+                Path file = Files.createTempFile("studio-drawing", ".svg");
+                Files.write(file, markup.getBytes(StandardCharsets.UTF_8));
+                svg.src(file.toString());
+                file.toFile().deleteOnExit();
+            } catch (IOException problem) {
+                throw new UncheckedIOException(problem);
+            }
+            return true;
+        });
+    }
+
+    boolean transition(String name, String className, boolean scoped) {
+        ApplicationDocument document = document();
+        return document != null && document.ask(() -> {
+            UIElement found = select(document.document(), name);
+            if (found == null) return false;
+            Runnable toggle = () -> {
+                if (found.hasClass(className)) found.removeClass(className);
+                else found.addClass(className);
+            };
+            // As Java does: panel.startViewTransition(...), for an element with view-transition-scope: all
+            if (scoped) found.startViewTransition(toggle);
+            else found.document().startViewTransition(toggle);
+            return true;
+        });
+    }
+
+    /** Gives the text box {@code name} chooses its emoji button. */
+    boolean showEmojiButton(String name) {
+        ApplicationDocument document = document();
+        return document != null && document.ask(() -> {
+            if (!(select(document.document(), name) instanceof TextField field)) return false;
+            field.setEmojiButton(true);
+            return true;
+        });
+    }
+
     /** Stops every text box in the application's window blinking its caret, so a shot shows it and can hold still. */
     void steadyCarets() {
         ApplicationDocument document = document();
@@ -191,7 +249,7 @@ final class StudioElements {
     WindowFrame window() {
         if (application == null) return null;
         WindowFrame frame = DesktopApplicationHost.windowOf(application);
-        return frame == null || frame.content().hasClass(Desktop.LOADING_CLASS) ? null : frame;
+        return frame == null || frame.content().hasState(Desktop.LOADING_STATE) ? null : frame;
     }
 
     /** Where its window shows its page, on the desktop's thread; null until it does. */

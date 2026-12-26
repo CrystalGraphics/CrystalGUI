@@ -376,7 +376,7 @@ public class TextFieldTest extends UiDocumentTestBase {
         frame();
         assertEquals("reopened at the top", 0f, scrollerOfOpenList().box().scrollTop(), 0.01f);
         com.crystalgui.widget.text.UIText heading = (com.crystalgui.widget.text.UIText)
-                field.document().querySelector(".__emoji-shortcodes-heading__");
+                field.document().querySelector(".emoji-shortcodes-heading");
         assertEquals("Emoji matching :soo", heading.getText());
     }
 
@@ -388,7 +388,7 @@ public class TextFieldTest extends UiDocumentTestBase {
         type(":face_with_sym");
         frame();
         frame();
-        com.crystalgui.ui.dom.UIElement list = field.document().querySelector(".__emoji-shortcodes__");
+        com.crystalgui.ui.dom.UIElement list = field.document().querySelector(".emoji-shortcodes");
         assertEquals("as wide as the field", field.box().width(), list.box().width(), 0.5f);
         field.layout(l -> l.width(90));
         for (int i = 0; i < 3; i++) frame();
@@ -396,7 +396,7 @@ public class TextFieldTest extends UiDocumentTestBase {
     }
 
     private com.crystalgui.widget.scroll.ScrollerView scrollerOfOpenList() {
-        com.crystalgui.ui.dom.UIElement at = field.document().querySelector(".__suggestion-scroller__");
+        com.crystalgui.ui.dom.UIElement at = field.document().querySelector(".suggestion-scroller");
         assertTrue("the list is open", at instanceof com.crystalgui.widget.scroll.ScrollerView && at.box() != null);
         return (com.crystalgui.widget.scroll.ScrollerView) at;
     }

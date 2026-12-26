@@ -62,20 +62,20 @@ public final class BuiltInNewDocuments {
                 // THE SIX THINGS JAVA CAN DECLARE AT THE TOP LEVEL, in IntelliJ's order. Declaring them
                 // as variants is what makes the prompt generic: it renders whatever a kind carries, so a
                 // contributor gets the same name-and-kind chooser without a widget of its own.
-                .variant("class", "Class", "crystalgui:nodes/java/class",
+                .variant("class", "Class", "crystalgui:symbols/class",
                         target -> type(target, "public class " + target.typeName() + " {"))
-                .variant("interface", "Interface", "crystalgui:nodes/java/interface",
+                .variant("interface", "Interface", "crystalgui:symbols/interface",
                         target -> type(target, "public interface " + target.typeName() + " {"))
-                .variant("record", "Record", "crystalgui:nodes/java/record",
+                .variant("record", "Record", "crystalgui:symbols/record",
                         target -> type(target, "public record " + target.typeName() + "() {"))
-                .variant("enum", "Enum", "crystalgui:nodes/java/enum",
+                .variant("enum", "Enum", "crystalgui:symbols/enum",
                         target -> type(target, "public enum " + target.typeName() + " {"))
-                .variant("annotation", "Annotation", "crystalgui:nodes/java/annotation",
+                .variant("annotation", "Annotation", "crystalgui:symbols/annotation",
                         target -> type(target, "public @interface " + target.typeName() + " {"))
                 // NOT A KEYWORD: an exception is a class that extends a throwable, which is what
                 // SymbolKind.EXCEPTION documents itself as. IntelliJ's template -- unchecked, with the
                 // message constructor every exception is thrown through.
-                .variant("exception", "Exception", "crystalgui:nodes/java/exception",
+                .variant("exception", "Exception", "crystalgui:symbols/exception",
                         target -> type(target, "public class " + target.typeName()
                                 + " extends RuntimeException {" + NL
                                 + "    public " + target.typeName() + "(String message) {" + NL

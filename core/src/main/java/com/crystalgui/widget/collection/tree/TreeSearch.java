@@ -68,35 +68,38 @@ import java.util.function.Function;
 public final class TreeSearch<T> {
 
     /** On the bar. */
-    public static final String BAR_CLASS = "__find-bar__";
+    public static final String BAR_CLASS = "find-bar";
 
     /** On the search box itself — a real input, so it can be clicked into and take Ctrl+A. */
-    public static final String INPUT_CLASS = "__find-input__";
+    public static final String INPUT_CLASS = "find-bar-input";
 
     /** On the positional readout. */
-    public static final String COUNT_CLASS = "__find-count__";
+    public static final String COUNT_CLASS = "find-bar-count";
 
     /** On the Filter/Highlight button. */
-    public static final String MODE_CLASS = "__find-mode__";
+    public static final String MODE_CLASS = "find-bar-mode";
 
-    /** The dismiss button at the far right — {@code .__find-close__}. */
-    public static final String CLOSE_CLASS = "__find-close__";
+    /** The dismiss button at the far right — {@code .find-bar-close}. */
+    public static final String CLOSE_CLASS = "find-bar-close";
 
     /** On each option toggle inside the box — Cc, W, .* */
-    public static final String OPTION_CLASS = "__search-option__";
+    public static final String OPTION_CLASS = "search-option";
 
     /** On a toggle that is on. @see #addOption */
-    public static final String OPTION_ON_CLASS = "__on__";
+    public static final String OPTION_ON_STATE = "on";
 
-    /** On the count while a non-empty query matches nothing. @see SearchField#NOT_FOUND_CLASS */
-    public static final String NOT_FOUND_CLASS = SearchField.NOT_FOUND_CLASS;
+    /** On the count while a query matches nothing. */
+    public static final String NOT_FOUND_STATE = "not-found";
+
+    /** On the Filter/Highlight button while it hides the rows that don't match. */
+    public static final String FILTERING_STATE = "filtering";
 
     /** On a match arrow with nothing to step through. @see #apply */
-    public static final String OFF_CLASS = "__off__";
+    public static final String OFF_STATE = "off";
 
     /** The previous / next match buttons, beside the count. */
-    public static final String PREV_CLASS = "__find-prev__";
-    public static final String NEXT_CLASS = "__find-next__";
+    public static final String PREV_CLASS = "find-bar-previous";
+    public static final String NEXT_CLASS = "find-bar-next";
 
     /**
      * On the HOST while the bar is showing.
@@ -106,13 +109,13 @@ public final class TreeSearch<T> {
      * one appeared. Nothing in CSS can ask "is there a visible sibling above me", so the component says
      * so instead.</p>
      */
-    public static final String SEARCHING_CLASS = "__searching__";
+    public static final String SEARCHING_STATE = "searching";
 
     /** On a row whose own name matches, in Highlight mode. */
-    public static final String MATCH_CLASS = "__match__";
+    public static final String MATCH_STATE = "search-match";
 
     /** On a row that matches nothing and contains nothing that does. */
-    public static final String DIMMED_CLASS = "__dimmed__";
+    public static final String MISS_STATE = "search-miss";
 
     /**
      * The {@code ::highlight()} name the matched characters carry.
@@ -301,8 +304,8 @@ public final class TreeSearch<T> {
      * A control the bar may show beside the box.
      *
      * <p>Declared rather than hidden in CSS, which is where these started. A sheet can only say "not here",
-     * and it says it from a selector that has to know the host's tag — so `projectfiletree .__find-prev__`
-     * and `navigatorview .__nav-search__ .__find-mode__` were two hosts reaching into a component's parts
+     * and it says it from a selector that has to know the host's tag — so `projectfiletree .find-bar-previous`
+     * and `navigatorview .nav-search .find-bar-mode` were two hosts reaching into a component's parts
      * by name. This is the same decision made where it belongs: the host owns which controls its search
      * has, the sheet owns what they look like.</p>
      *
@@ -416,7 +419,7 @@ public final class TreeSearch<T> {
         // ON THE BOX, not on the TextField inside it. The class names "the search input of a find bar",
         // and that is now a bordered control containing the text rather than the text itself -- left on the
         // inner field its `min-width: 60px` and `max-width: 320px` fought the box's own layout from one
-        // level down and squeezed the text to nothing. Same shape as the navigator's `__nav-search__`.
+        // level down and squeezed the text to nothing. Same shape as the navigator's `nav-search`.
         box.addClass(INPUT_CLASS);
         input.setPlaceholder("Search");
         // IMMEDIATE, because a search that waits for Enter is a filter you cannot feel. ON_COMMIT is the
@@ -428,7 +431,7 @@ public final class TreeSearch<T> {
             case CgKeyCodes.KEY_ESCAPE -> escapeHasWork();
             default -> false;
         });
-        input.onKeyDown.attachListener((element, event) -> {
+        input.onKeyDown.connect(event -> {
             // THE FIELD OWNS EVERY CARET KEY. Left, Right, Home and End all move a caret in a real text
             // field, so navigation takes only the pair that means nothing in a single line -- Up and
             // Down -- plus Enter.
@@ -458,7 +461,7 @@ public final class TreeSearch<T> {
                 default -> false;
             };
             if (handled) event.stopPropagation();
-        }, false, true);
+        });
         input.attachListener(typed -> {
             // GUARDED, because apply() writes the field back: without this, setQuery -> apply -> setText
             // -> this listener -> setQuery is a loop that only stops because Property.set drops a
@@ -473,11 +476,11 @@ public final class TreeSearch<T> {
         // THE TOGGLES GO IN THE BOX, not in the bar -- see the field's note. Mounted here rather than by
         // each host, because they are the component's own state: a host that wants fewer declines them in
         // CSS, the way the navigator already declines the mode button and the count.
-        addOption(Control.MATCH_CASE, "__option-match-case__", "Match Case", "Alt+C", CgKeyCodes.KEY_C,
+        addOption(Control.MATCH_CASE, "search-option-match-case", "Match Case", "Alt+C", CgKeyCodes.KEY_C,
                 () -> searchOptions.matchCase(), v -> searchOptions = searchOptions.withMatchCase(v));
-        addOption(Control.WORDS, "__option-words__", "Words", "Alt+W", CgKeyCodes.KEY_W,
+        addOption(Control.WORDS, "search-option-words", "Words", "Alt+W", CgKeyCodes.KEY_W,
                 () -> searchOptions.wholeWords(), v -> searchOptions = searchOptions.withWholeWords(v));
-        addOption(Control.REGEX, "__option-regex__", "Regex", "Alt+X", CgKeyCodes.KEY_X,
+        addOption(Control.REGEX, "search-option-regex", "Regex", "Alt+X", CgKeyCodes.KEY_X,
                 () -> searchOptions.regex(), v -> searchOptions = searchOptions.withRegex(v));
         bar.append(box);
         bar.append(count);
@@ -702,8 +705,7 @@ public final class TreeSearch<T> {
             // set, and invalidateStyleMatch is protected -- so a toggle flipped from a listener would be
             // drawn in the state it had just left until something else happened to dirty it. A class change
             // is what the engine is guaranteed to notice.
-            if (next) option.addClass(OPTION_ON_CLASS);
-            else option.removeClass(OPTION_ON_CLASS);
+            option.setState(OPTION_ON_STATE, next);
             onOptionsChanged.emit(searchOptions);
             setQuery(query);
             apply();
@@ -715,11 +717,11 @@ public final class TreeSearch<T> {
         // on the tree: these must not be taken from the rest of the application, and they only mean
         // anything while there is a query to apply them to.
         input.claimKeys((pressed, typed, modifiers) -> pressed == key && CgModifiers.hasAlt(modifiers));
-        input.onKeyDown.attachListener((element, event) -> {
+        input.onKeyDown.connect(event -> {
             if (!CgModifiers.hasAlt(event.getModifiers()) || event.getKeyCode() != key) return;
             option.onPressed.emit();
             event.stopPropagation();
-        }, false, true);
+        });
     }
 
     /** Whether Escape in the box has something to close or clear, rather than belonging to what is outside. */
@@ -750,8 +752,7 @@ public final class TreeSearch<T> {
         StyleGroup.inlinePipeline(bar.getStyle().getLayoutGroup(),
                 l -> l.display(searching ? TaffyDisplay.FLEX : TaffyDisplay.NONE));
         if (host != null) {
-            if (searching) host.addClass(SEARCHING_CLASS);
-            else host.removeClass(SEARCHING_CLASS);
+            host.setState(SEARCHING_STATE, searching);
         }
         if (!searching) return;
         writingBack = true;
@@ -761,8 +762,7 @@ public final class TreeSearch<T> {
         writingBack = false;
         // A GLYPH WITH A STATE, not a label that says which state it is in. Same idiom as the option
         // toggles beside it, and the same reason: `:checked` is not re-evaluated from a listener.
-        if (mode == Mode.FILTER) modeButton.addClass(OPTION_ON_CLASS);
-        else modeButton.removeClass(OPTION_ON_CLASS);
+        modeButton.setState(FILTERING_STATE, mode == Mode.FILTER);
 
         int matches = matchRows().size();
         // POSITIONAL, not merely a count. Navigation you cannot see the position of is navigation you
@@ -788,8 +788,7 @@ public final class TreeSearch<T> {
         // about. SearchQuery.isInvalidPattern is why the box can say so at all.
         boolean nothing = !query.isEmpty() && matches == 0;
         box.setNotFound(nothing);
-        if (nothing) count.addClass(NOT_FOUND_CLASS);
-        else count.removeClass(NOT_FOUND_CLASS);
+        count.setState(NOT_FOUND_STATE, nothing);
 
         // DISABLED, not hidden. An arrow that vanishes when a query stops matching moves everything beside
         // it on every keystroke; greyed, it stays where the hand expects it and says why it does nothing.
@@ -803,12 +802,11 @@ public final class TreeSearch<T> {
         // match it and the tooltip never opens, which is what a disabled control should do anyway.
         prevButton.setHitTest(canStep);
         nextButton.setHitTest(canStep);
-        // AND AN EXPLICIT CLASS for the colour, rather than leaning on `:disabled`. Same answer as the
+        // AND A STATE OF ITS OWN for the colour, rather than leaning on `:disabled`. Same answer as the
         // option toggles and for the same reason: a pseudo-class here is re-evaluated on the engine's
         // terms and a class is re-evaluated on ours. `:disabled` was styled correctly and still lost.
         for (Button arrow : new Button[]{prevButton, nextButton}) {
-            if (canStep) arrow.removeClass(OFF_CLASS);
-            else arrow.addClass(OFF_CLASS);
+            arrow.setState(OFF_STATE, !canStep);
         }
     }
 
@@ -934,8 +932,7 @@ public final class TreeSearch<T> {
         // makes nearly every surviving row a match.
         //
         // The amber band stays in both modes. It says WHERE, which narrowing cannot.
-        if (mode == Mode.HIGHLIGHT && match) row.addClass(MATCH_CLASS);
-        else row.removeClass(MATCH_CLASS);
+        row.setState(MATCH_STATE, mode == Mode.HIGHLIGHT && match);
 
         List<TextRange> spans = new ArrayList<>();
         if (match) {
@@ -955,8 +952,7 @@ public final class TreeSearch<T> {
         //
         // In Highlight mode the tree is complete and untouched, and "this row is irrelevant" is the only
         // thing dimming can mean.
-        if (mode == Mode.HIGHLIGHT && searching && !match && beneath == 0) row.addClass(DIMMED_CLASS);
-        else row.removeClass(DIMMED_CLASS);
+        row.setState(MISS_STATE, mode == Mode.HIGHLIGHT && searching && !match && beneath == 0);
 
         if (badge == null) return;
         if (beneath > 0) badge.setText(String.valueOf(beneath));
@@ -1117,7 +1113,7 @@ public final class TreeSearch<T> {
             if (key == CgKeyCodes.KEY_BACK) return !query.isEmpty();
             return typed >= ' ' && typed != 127;
         });
-        tree.onKeyDown.attachListener((element, event) -> {
+        tree.onKeyDown.connect(event -> {
             // CTRL+F BELONGS TO THE COMPONENT, not to each host. It was bound once, on the explorer's own
             // command, so every other tree that installed this had a search box reachable only by typing
             // into it -- which is exactly the "you can only get there by already being there" problem the
@@ -1158,6 +1154,6 @@ public final class TreeSearch<T> {
                 focusInput();
                 event.stopPropagation();
             }
-        }, false, true);
+        });
     }
 }

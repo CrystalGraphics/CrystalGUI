@@ -58,10 +58,10 @@ public final class ShaderPropertyNodes {
      * just a name and one dot. Unity draws it as a pill for exactly that reason — the shape says "this
      * is a reference, not a computation" before you read a word of it.</p>
      */
-    public static final String NODE_CLASS = "__property-node__";
+    public static final String PROPERTY_STATE = "property";
 
     /** The exposed dot drawn on a property node's own header. @see #decorate */
-    public static final String EXPOSED_DOT_CLASS = "__exposed-dot__";
+    public static final String EXPOSED_DOT_CLASS = "node-exposed-dot";
 
     /**
      * On a property node whose property is picked on the Blackboard — a LINK, not a selection.
@@ -71,7 +71,7 @@ public final class ShaderPropertyNodes {
      * property with it. "Show me where this is used" and "these are the things I am about to move" are
      * different questions, and only one of them is the selection.</p>
      */
-    public static final String LINKED_CLASS = "__property-linked__";
+    public static final String LINKED_STATE = "linked";
 
     /** Shown when the property a node points at is gone. */
     public static final String MISSING_LABEL = "Missing Property";
@@ -108,7 +108,7 @@ public final class ShaderPropertyNodes {
     /**
      * Turns an ordinary node widget into Unity's property pill.
      *
-     * <p>Two things, and both are structural rather than paint. The node gets {@link #NODE_CLASS}, which
+     * <p>Two things, and both are structural rather than paint. The node gets {@link #PROPERTY_STATE}, which
      * is what lets the theme lay its title bar and its single output side by side instead of stacked —
      * a property node has no port column, no controls row and no preview, so the whole thing collapses
      * to one line.</p>
@@ -119,7 +119,7 @@ public final class ShaderPropertyNodes {
      * {@code NodePort} draws its own dots — there is no circle in {@code CgUiMark} and none is needed.</p>
      */
     public static void decorate(GraphNode node, GraphProperty property) {
-        node.addClass(NODE_CLASS);
+        node.setState(PROPERTY_STATE, true);
         sync(node, property);
     }
 

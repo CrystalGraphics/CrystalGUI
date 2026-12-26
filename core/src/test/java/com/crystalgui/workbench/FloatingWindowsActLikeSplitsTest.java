@@ -288,6 +288,6 @@ public class FloatingWindowsActLikeSplitsTest extends UiDocumentTestBase {
         workbench.dock().requestRebuild();
         frames(12);
         assertTrue("a group built after the choice did not take it",
-                workbench.dock().groupFor(leafOf(NEXT)).tabView().hasClass(TabView.WRAP_CLASS));
+                workbench.dock().groupFor(leafOf(NEXT)).tabView().hasState(TabView.WRAP_STATE));
     }
 }

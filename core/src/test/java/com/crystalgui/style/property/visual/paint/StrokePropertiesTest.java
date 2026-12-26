@@ -58,14 +58,14 @@ public class StrokePropertiesTest extends UiDocumentTestBase {
         assertEquals(3, ((StrokeColorList) computed("stroke-color: red, currentcolor, #00FF0080;")).colors().size());
         assertEquals(LengthPercent.percent(0.05f), ((StrokeWidthList) computed("stroke-width: 0.05em;")).at(0));
         assertNull("no negative width", computed("stroke-width: 2px, -1px;"));
-        assertNull("text draws a mitre or a round join", computed("stroke-linejoin: bevel;"));
+        assertNull("arcs and miter-clip are refused", computed("stroke-linejoin: arcs;"));
         assertNull(computed("stroke-color: red, nonsense;"));
     }
 
     @Test
     public void stackedStrokesGoUnderTheFillTheFirstOnTop() {
         List<CgEffect.Step> layers = style("stroke-width: 4px, 8px; stroke-color: #FFFFFF, #0000FF;"
-                + " stroke-linejoin: round;").effect().steps();
+                + " stroke-align: outset; stroke-linejoin: round;").effect().steps();
         assertEquals(3, layers.size());
         assertEquals("the last listed is lowest", 8f, layers.get(0).width(), 0f);
         assertEquals(CgEffectPaint.colour(0xFF0000FF), layers.get(0).paint());
@@ -98,7 +98,7 @@ public class StrokePropertiesTest extends UiDocumentTestBase {
         assertEquals(new StrokeColorList(List.of(StyleColor.of(0xFFFFD700))),
                 out.get(0).value().compute());
 
-        style("stroke-color: #FF0000, #0000FF; stroke-width: 3px, 9px;");
+        style("stroke-color: #FF0000, #0000FF; stroke-width: 3px, 9px; stroke-align: outset;");
         GeneralGroup general = text.getStyle().getGeneralGroup();
         assertEquals(0xFFFF0000, general.stroke());
         assertEquals(LengthPercent.px(3f), general.strokeWidth());

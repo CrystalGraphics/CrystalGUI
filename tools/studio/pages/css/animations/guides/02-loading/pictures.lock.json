@@ -1,0 +1,36 @@
+{
+ "button": {
+  "inputs": "84530b700472dbf2",
+  "file": "dd40e0924524d156",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "fold": {
+  "inputs": "03bd4f34337332a2",
+  "file": "9f9ea3ff4089d706"
+ },
+ "glide": {
+  "inputs": "e37756f07e0aa5d8",
+  "file": "af4404ebe5d086d2"
+ },
+ "kinds": {
+  "inputs": "2d5b350a47ecab2f",
+  "file": "ab5642f1d23c115e"
+ },
+ "more": {
+  "inputs": "678a6c99564ed72f",
+  "file": "2fc3ff92594cefde"
+ },
+ "opening": {
+  "inputs": "dbde042e8d783b36",
+  "file": "4b82267685c7344f",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "run": {
+  "inputs": "843204693391e6b5",
+  "file": "f0d541a77db88bd3"
+ },
+ "shimmer": {
+  "inputs": "3db6a310739c6d67",
+  "file": "46c0a4755c43f0f3"
+ }
+}

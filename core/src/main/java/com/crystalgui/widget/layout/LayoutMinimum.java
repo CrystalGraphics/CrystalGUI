@@ -1,6 +1,7 @@
 package com.crystalgui.widget.layout;
 
 import com.crystalgui.style.ComputedStyle;
+import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.layout.LayoutProperties;
 import com.crystalgui.style.property.layout.length.LPSize;
@@ -91,7 +92,7 @@ public final class LayoutMinimum {
      * as a flex item's automatic minimum is, so {@code width: 0; flex-grow: 1} gives way.
      */
     private static float textWidth(Measurable measured, ComputedStyle style) {
-        if (style.get(StylePropertyRegistry.TEXT_OVERFLOW) == TextOverflow.ELLIPSIS) return 0f;
+        if (style.get(StylePropertyRegistry.TEXT_OVERFLOW) != TextOverflow.CLIP) return 0f;
         WhiteSpace whiteSpace = style.get(StylePropertyRegistry.WHITE_SPACE);
         Measurable.Fit fit = whiteSpace != null && !whiteSpace.wraps() ? Measurable.Fit.MAX_CONTENT : Measurable.Fit.MIN_CONTENT;
         TaffyDimension width = style.get(LayoutProperties.WIDTH);
@@ -183,11 +184,11 @@ public final class LayoutMinimum {
 
     /** The gap between two children along {@code vertical}: {@code row-gap} between rows, {@code column-gap} between columns. */
     private static float gap(ComputedStyle style, boolean vertical, Box box) {
-        LengthPercentageAuto own = style.get(vertical ? LayoutProperties.ROW_GAP : LayoutProperties.COLUMN_GAP);
+        StyleProperty<LengthPercentageAuto> own = vertical ? LayoutProperties.ROW_GAP : LayoutProperties.COLUMN_GAP;
         float context = vertical ? box.height() : box.width();
-        if (own != null && !own.isAuto()) return own.resolveOrZero(context);
+        // isSet: the longhands start at zero, which must not hide `gap`
+        if (style.isSet(own)) return style.get(own).resolveOrZero(context);
         LPSize gap = style.get(LayoutProperties.GAP);
-        if (gap == null) return 0f;
         return (vertical ? gap.size().height : gap.size().width).resolveOrZero(context);
     }
 }

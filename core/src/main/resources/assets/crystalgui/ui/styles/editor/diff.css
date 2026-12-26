@@ -1,0 +1,102 @@
+/* Differences: two versions of a file side by side, and how the text editor marks changed lines.
+ *
+ *   diffview
+ *     .diff-toolbar
+ *       .diff-status        how many changes, and which is current
+ *       .diff-actions
+ *     .diff-panes           a split view
+ *       .diff-pane
+ *         .diff-pane-title
+ *         .diff-editor      a texteditor
+ *
+ *   In a texteditor:
+ *     .editor-diff-band     a changed row, across the editor
+ *     .editor-diff-mark     the changed characters in it
+ *     .editor-diff-chevron  copies a change to the other side
+ *   Bands and marks have :state(added), :state(removed) or :state(changed). A band with :state(thin) is a line
+ *   where the other side has rows and this one has none.
+ *
+ * A theme sets --diff-* (themes/base.css, Changed lines).
+ */
+
+diffview {
+    width: 1800px;
+    height: 1040px;
+}
+
+.diff-toolbar {
+    width: 100%;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 12px;
+}
+
+.diff-status {
+    width: 0;
+    flex-grow: 1;
+    color: var(--fg-secondary);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.diff-actions {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+}
+
+.diff-panes,
+.diff-pane,
+.diff-editor {
+    width: 100%;
+    height: 0;
+    flex-grow: 1;
+}
+
+.diff-pane-title {
+    width: 100%;
+    height: 32px;
+    padding-left: 8px;
+    padding-bottom: 4px;
+    color: var(--fg-secondary);
+    font-size: var(--font-size-body);
+}
+
+/* The divider is a gutter between the two editors, starting under their titles */
+.diff-panes,
+.merge-panes {
+    > .split-divider,
+    > .split-divider:hover,
+    > .split-divider:active {
+        margin-top: 30px;
+        background: var(--editor-gutter-bg);
+    }
+}
+
+/* ── In a text editor ────────────────────────────────────────────────────────────────────────────────────────────── */
+
+.editor-diff-band {
+    z-index: -2;
+
+    &:state(added) { background-color: var(--diff-added-bg); }
+    &:state(removed) { background-color: var(--diff-removed-bg); }
+    &:state(changed) { background-color: var(--diff-changed-bg); }
+}
+
+.editor-diff-mark {
+    z-index: -1;
+}
+
+.editor-diff-mark,
+.editor-diff-band:state(thin) {
+    &:state(added) { background-color: var(--diff-added-fg); }
+    &:state(removed) { background-color: var(--diff-removed-fg); }
+    &:state(changed) { background-color: var(--diff-changed-fg); }
+}
+
+.editor-diff-chevron {
+    z-index: 6;
+    background: icon("crystalgui:actions/move-right");
+    color: var(--fg-secondary);
+}

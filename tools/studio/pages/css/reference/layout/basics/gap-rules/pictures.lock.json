@@ -1,0 +1,42 @@
+{
+ "make": {
+  "inputs": "89398a8893cb63c7",
+  "file": "3f307cc3edb091ce"
+ },
+ "overview": {
+  "inputs": "d790773c7fa6124b",
+  "file": "3163ccc5cb7062a3"
+ },
+ "rule": {
+  "inputs": "4e5c8de20d28fb24",
+  "file": "9e24d49efccab5ca"
+ },
+ "rule-break": {
+  "inputs": "c28c90ac62ef0c5a",
+  "file": "123654d671531d3b"
+ },
+ "rule-color": {
+  "inputs": "5964b0ee03b4dac3",
+  "file": "f59b111afe2503ea"
+ },
+ "rule-inset": {
+  "inputs": "56a88195cede9f7f",
+  "file": "f463f356178cc6aa"
+ },
+ "rule-overlap": {
+  "inputs": "6f0bfeab328703e0",
+  "file": "86d5fea353f9a58e"
+ },
+ "rule-style": {
+  "inputs": "21f2cfe32e33129b",
+  "file": "63dcfd2f8b0e5b18"
+ },
+ "rule-visibility-items": {
+  "inputs": "fefb5eb3e4d121a7",
+  "file": "2c75e49ca53de060"
+ },
+ "rule-width": {
+  "inputs": "9b960135252e9720",
+  "file": "e51c5512c4517b08"
+ }
+}

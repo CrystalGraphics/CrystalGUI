@@ -47,11 +47,9 @@ public class RegionHost extends UIElement implements MinimumSize {
     public static final Name NAME = Name.of("regionhost");
 
 
-    /** Every region host, for a theme that frames them alike. */
-    public static final String HOST_CLASS = "__region-host__";
 
     /** The split between a region's two halves, when it has two. */
-    public static final String SPLIT_CLASS = "__region-split__";
+    public static final String SPLIT_CLASS = "region-split";
 
     /**
      * One half's holder — a plain box between the split and the container.
@@ -66,7 +64,7 @@ public class RegionHost extends UIElement implements MinimumSize {
      * <p>This is the same reason {@link RegionHost} itself is not internal — see the constructor. One layer
      * down, one more time.</p>
      */
-    public static final String HALF_CLASS = "__region-half__";
+    public static final String HALF_CLASS = "region-half";
 
     /** Half and half, until a divider is dragged. IntelliJ's {@code sideWeight} default. */
     public static final float DEFAULT_SIDE_WEIGHT = 0.5f;
@@ -86,10 +84,8 @@ public class RegionHost extends UIElement implements MinimumSize {
     public RegionHost(DockRegion region) {
         super(NAME);
         this.region = region;
-        addClass(HOST_CLASS);
-        // Per-region class so the sheet can size the sidebar differently from the panel without the
-        // Java side naming a pixel -- the widget rule.
-        addClass("__region-" + region.name().toLowerCase(Locale.ROOT) + "__");
+        // :state(sidebar), :state(auxiliary) or :state(panel), so the sheet can size each region
+        setState(region.name().toLowerCase(Locale.ROOT), true);
         // NOT markAsInternal(). SplitView.paneContent clears a pane with clearAllChildren(), which
         // deliberately skips internal children -- so an internal host would never leave the pane it was
         // first placed in, and every later sync would stack another one behind it.
@@ -108,7 +104,7 @@ public class RegionHost extends UIElement implements MinimumSize {
         for (RegionSide side : RegionSide.values()) {
             UIElement half = new UIElement();
             half.addClass(HALF_CLASS);
-            half.addClass(side == RegionSide.PRIMARY ? "__region-primary__" : "__region-secondary__");
+            half.setState(side.name().toLowerCase(Locale.ROOT), true);
             halves.put(side, half);
         }
     }

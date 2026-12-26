@@ -1,0 +1,22 @@
+/* The ring round whatever the keyboard is on: a sprite, on the piece a player moves or presses. */
+
+button:focus-visible,
+dropdown:focus-visible,
+tab:focus-visible,
+textfield:focus-visible,
+checkbox:focus-visible::part(mark),
+switch:focus-visible::part(knob),
+slider:focus-visible::part(thumb) {
+    /* No line of its own: the sprite is drawn in its place */
+    outline: 0 none;
+    outline-image: var(--ore-focus-ring);
+    outline-offset: 0;
+}
+
+/* Their ring is on a part of them, and a divider changes its sprite */
+checkbox:focus,
+switch:focus,
+slider:focus,
+splitview > .split-divider:focus {
+    outline: none;
+}

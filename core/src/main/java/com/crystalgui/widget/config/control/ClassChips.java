@@ -51,16 +51,16 @@ public class ClassChips extends ValueControl<List<String>> implements Refillable
 
     public static final Name NAME = Name.of("classchips");
 
-    public static final String CHIPS_CLASS = "__chips__";
-    public static final String CHIP_CLASS = "__chip__";
-    public static final String CHIP_LABEL_CLASS = "__chip-label__";
-    public static final String REMOVE_CLASS = "__chip-remove__";
-    public static final String FLAGGED_CLASS = "__flagged__";
-    public static final String PROMPT_CLASS = "__chip-prompt__";
-    public static final String SUGGESTIONS_CLASS = "__chip-suggestions__";
-    public static final String SUGGESTION_CLASS = "__chip-suggestion__";
-    public static final String ACTIVE_CLASS = SuggestionList.ACTIVE_CLASS;
-    public static final String HINT_CLASS = "__chip-hint__";
+    public static final String CHIPS_CLASS = "chips";
+    public static final String CHIP_CLASS = "chip";
+    public static final String CHIP_LABEL_CLASS = "chip-label";
+    public static final String REMOVE_CLASS = "chip-remove";
+    public static final String FLAGGED_STATE = "flagged";
+    public static final String PROMPT_CLASS = "chip-prompt";
+    public static final String SUGGESTIONS_CLASS = "chip-suggestions";
+    public static final String SUGGESTION_CLASS = "chip-suggestion";
+    public static final String ACTIVE_CLASS = SuggestionList.ACTIVE_STATE;
+    public static final String HINT_CLASS = "chip-hint";
 
     /** How many suggestions are listed at once. */
     private static final int MAX_SUGGESTIONS = 12;
@@ -89,7 +89,6 @@ public class ClassChips extends ValueControl<List<String>> implements Refillable
 
     public ClassChips(ConfigDescriptor descriptor, @Nullable List<String> initial) {
         super(NAME, descriptor, initial == null ? List.of() : List.copyOf(initial));
-        addClass("__classchips__");
         chips.addClass(CHIPS_CLASS);
         prompt.addClass(PROMPT_CLASS);
         prompt.setPlaceholder("Add class");
@@ -105,17 +104,17 @@ public class ClassChips extends ValueControl<List<String>> implements Refillable
             return row;
         }, this::accept).firstActive(true).tabAccepts(true);
         prompt.claimKeys((key, typed, modifiers) -> claimsPromptKey(key));
-        prompt.onKeyDown.attachListener((element, event) -> {
+        prompt.onKeyDown.connect(event -> {
             if (handleKey(event)) {
                 event.stopPropagation();
                 event.preventDefault();
             }
-        }, false, true);
-        prompt.onBlur.attachListener((element, event) -> {
+        });
+        prompt.onBlur.connect(event -> {
             suggestions.hide();
             showHint();
-        }, false, true);
-        prompt.onFocus.attachListener((element, event) -> showHint(), false, true);
+        });
+        prompt.onFocus.connect(event -> showHint());
         hint.addClass(HINT_CLASS);
         hint.set(Attribute.HIT_TEST, false);
 
@@ -267,8 +266,7 @@ public class ClassChips extends ValueControl<List<String>> implements Refillable
             } else if (chips.indexOf(chip) != i) {
                 chip.moveTo(chips, i);
             }
-            if (flagged.test(name)) chip.addClass(FLAGGED_CLASS);
-            else chip.removeClass(FLAGGED_CLASS);
+            chip.setState(FLAGGED_STATE, flagged.test(name));
         }
         showHint();
     }
@@ -298,10 +296,10 @@ public class ClassChips extends ValueControl<List<String>> implements Refillable
         label.addClass(CHIP_LABEL_CLASS);
         UIElement cross = new UIElement();
         cross.addClass(REMOVE_CLASS);
-        cross.onMouseDown.attachListener((element, event) -> {
+        cross.onMouseDown.connect(event -> {
             remove(name);
             event.preventDefault();
-        }, false, true);
+        });
         chip.append(label);
         chip.append(cross);
         return chip;
@@ -330,6 +328,6 @@ public class ClassChips extends ValueControl<List<String>> implements Refillable
     /** Whether the chip for {@code name} is drawn flagged. */
     public boolean isFlagged(String name) {
         UIElement chip = chipNamed(name);
-        return chip != null && chip.hasClass(FLAGGED_CLASS);
+        return chip != null && chip.hasState(FLAGGED_STATE);
     }
 }

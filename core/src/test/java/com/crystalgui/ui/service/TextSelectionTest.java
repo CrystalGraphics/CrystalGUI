@@ -1,0 +1,95 @@
+package com.crystalgui.ui.service;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
+
+import org.joml.Vector2f;
+import org.junit.Before;
+import org.junit.Test;
+
+import com.crystalgraphics.platform.input.CgMouseCodes;
+import com.crystalgraphics.platform.input.CgSystemInput;
+import com.crystalgui.core.data.Transform2D;
+import com.crystalgui.style.sheet.StyleSheet;
+import com.crystalgui.ui.dom.UIDocument;
+import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.widget.svg.SvgElement;
+import com.crystalgui.widget.text.UIText;
+
+/** One selection across {@code user-select: text} labels and an {@code svg}'s text, made by the pointer. */
+public class TextSelectionTest {
+
+    private final UIDocument document = new UIDocument();
+    private final UIElement panel = new UIElement();
+    private final UIText first = new UIText("alpha beta");
+    private final UIText second = new UIText("gamma");
+    private SvgElement svg;
+
+    @Before
+    public void open() {
+        document.styles().addStylesheet(StyleSheet.DEFAULT);
+        document.styles().addStylesheet(StyleSheet.parse(".pick { user-select: text; flex-direction: column; width: 200px; }"
+                + " .pick svg { width: 200px; height: 40px; }"));
+        panel.addClass("pick");
+        svg = SvgElement.parse("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 40'><text x='0' y='20' font-size='16'>delta</text></svg>");
+        panel.append(first);
+        panel.append(second);
+        panel.append(svg);
+        document.append(panel);
+        frame();
+    }
+
+    private void frame() {
+        document.frame(0.016f, 400, 300);
+    }
+
+    private static Vector2f at(UIElement element, float x, float y) {
+        return Transform2D.apply(element.box().localToWorld(), x, y);
+    }
+
+    private void mouse(Vector2f at, int button, boolean down) {
+        document.input().consumeMouseEvent(new CgSystemInput.Mouse.Event(Math.round(at.x()), Math.round(at.y()), 0, 0,
+                button, down, 0f, 1L));
+        frame();
+    }
+
+    private void drag(Vector2f from, Vector2f to) {
+        mouse(from, CgMouseCodes.LEFT_BUTTON, true);
+        mouse(to, -1, false);
+        mouse(to, CgMouseCodes.LEFT_BUTTON, false);
+    }
+
+    @Test
+    public void aDragRunsFromALabelIntoAnSvg() {
+        drag(at(first, 0.5f, first.box().height() / 2f), at(svg, 190f, 16f));
+        assertEquals("alpha beta\ngamma\ndelta", document.selection().text());
+    }
+
+    @Test
+    public void aDragRunsBackFromAnSvgToALabel() {
+        drag(at(svg, 30f, 16f), at(second, 0.5f, second.box().height() / 2f));
+        assertTrue(document.selection().text(), document.selection().text().startsWith("gamma\nde"));
+    }
+
+    @Test
+    public void aSecondPressTakesTheWordAndAPressElsewhereDropsIt() {
+        Vector2f word = at(first, 4f, first.box().height() / 2f);
+        mouse(word, CgMouseCodes.LEFT_BUTTON, true);
+        mouse(word, CgMouseCodes.LEFT_BUTTON, false);
+        mouse(word, CgMouseCodes.LEFT_BUTTON, true);
+        mouse(word, CgMouseCodes.LEFT_BUTTON, false);
+        assertEquals("alpha", document.selection().text());
+        Vector2f away = new Vector2f(390f, 290f);
+        mouse(away, CgMouseCodes.LEFT_BUTTON, true);
+        mouse(away, CgMouseCodes.LEFT_BUTTON, false);
+        assertTrue(document.selection().isEmpty());
+    }
+
+    @Test
+    public void aLabelThatDoesNotSayIsNotSelected() {
+        panel.removeClass("pick");
+        frame();
+        drag(at(first, 0.5f, 4f), at(second, 40f, 4f));
+        assertTrue(document.selection().isEmpty());
+    }
+}

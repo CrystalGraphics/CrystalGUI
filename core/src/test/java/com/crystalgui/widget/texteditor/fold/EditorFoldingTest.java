@@ -113,7 +113,7 @@ public class EditorFoldingTest extends EditorTestBase {
 
         int collapsed = 0;
         for (UIElement arrow : visibleFoldArrows()) {
-            if (arrow.hasClass(TextEditor.FOLD_COLLAPSED_CLASS)) collapsed++;
+            if (arrow.hasState(TextEditor.FOLD_COLLAPSED_STATE)) collapsed++;
         }
         assertEquals("exactly the folded one", 1, collapsed);
     }

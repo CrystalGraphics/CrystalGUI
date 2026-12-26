@@ -1,0 +1,390 @@
+# The pictures in docs/css/animations/guides/07-text.md, in order.
+#   python tools/studio/studio.py take css/animations/guides/07-text
+
+page = "docs/css/animations/guides/07-text.md"
+images = "docs/images/css/animations/guides/07-text"
+examples = ["css/animations/guides/07-text-finished"]
+
+[defaults]
+app = "mymod:lamp"
+sheet = "mymod:lamp"
+css_file = "docs/examples/css/animations/guides/07-text-finished/src/main/resources/assets/mymod/ui/styles/lamp.css"
+window = [20, 20, 740, 500]
+crop = "window"
+
+[[picture]]
+name = "opening"
+moving = true
+opening = true
+clip = { seconds = 19.6, fps = 30, start = [["point", ".page", 690, 440]], later = [
+    [7.4, ["click", ".page", 690, 440]], [11.2, ["click", ".page", 690, 440]], [14.8, ["click", ".page", 690, 440]],
+] }
+
+[[picture]]
+name = "pieces"
+app = ""
+allows = "reaches past its window's content"
+css = ".board { width: 820px; height: 230px; }"
+cursor = false
+window = [20, 20, 860, 310]
+crop = ".board"
+stage = { children = [{ svg = '''<svg class="board" viewBox="0 0 820 230"><rect width="820" height="230" fill="#1b282b"/><rect x="50" y="50" width="54" height="84" fill="#26363a" stroke="#f2c14e" stroke-width="1.5" stroke-dasharray="4 4"/><text x="77" y="112" font-size="52" font-family="Georgia, serif" fill="#f4ecd8" text-anchor="middle">l</text><text x="77" y="166" font-size="19" fill="#f2c14e" text-anchor="middle">0</text><rect x="410" y="52" width="150" height="15" rx="3" fill="#f2c14e"/><text x="386" y="65" font-size="17" font-family="Georgia, serif" fill="#f4ecd8" text-anchor="middle">l</text><rect x="112" y="50" width="54" height="84" fill="#26363a" stroke="#f2c14e" stroke-width="1.5" stroke-dasharray="4 4"/><text x="139" y="112" font-size="52" font-family="Georgia, serif" fill="#f4ecd8" text-anchor="middle">a</text><text x="139" y="166" font-size="19" fill="#f2c14e" text-anchor="middle">1</text><rect x="456" y="76" width="150" height="15" rx="3" fill="#f2c14e"/><path d="M410 83.5 H452" stroke="#f4ecd866" stroke-width="2" stroke-dasharray="4 4"/><text x="386" y="89" font-size="17" font-family="Georgia, serif" fill="#f4ecd8" text-anchor="middle">a</text><rect x="174" y="50" width="54" height="84" fill="#26363a" stroke="#f2c14e" stroke-width="1.5" stroke-dasharray="4 4"/><text x="201" y="112" font-size="52" font-family="Georgia, serif" fill="#f4ecd8" text-anchor="middle">m</text><text x="201" y="166" font-size="19" fill="#f2c14e" text-anchor="middle">2</text><rect x="502" y="100" width="150" height="15" rx="3" fill="#f2c14e"/><path d="M410 107.5 H498" stroke="#f4ecd866" stroke-width="2" stroke-dasharray="4 4"/><text x="386" y="113" font-size="17" font-family="Georgia, serif" fill="#f4ecd8" text-anchor="middle">m</text><rect x="236" y="50" width="54" height="84" fill="#26363a" stroke="#f2c14e" stroke-width="1.5" stroke-dasharray="4 4"/><text x="263" y="112" font-size="52" font-family="Georgia, serif" fill="#f4ecd8" text-anchor="middle">p</text><text x="263" y="166" font-size="19" fill="#f2c14e" text-anchor="middle">3</text><rect x="548" y="124" width="150" height="15" rx="3" fill="#f2c14e"/><path d="M410 131.5 H544" stroke="#f4ecd866" stroke-width="2" stroke-dasharray="4 4"/><text x="386" y="137" font-size="17" font-family="Georgia, serif" fill="#f4ecd8" text-anchor="middle">p</text><path d="M410 162 H770" stroke="#f4ecd880" stroke-width="2"/><path d="M764 157 L771 162 L764 167" fill="none" stroke="#f4ecd880" stroke-width="2"/><text x="770" y="188" font-size="16" fill="#f4ecd8" text-anchor="end" opacity="0.8">time</text><text x="50" y="202" font-size="16" fill="#f4ecd8" opacity="0.8">its number</text><text x="440" y="188" font-size="16" fill="#f4ecd8" opacity="0.8">the wait, then its turn</text></svg>''' }] }
+
+[[picture]]
+name = "box"
+app = ""
+allows = "reaches past its window's content"
+css = ".board { width: 780px; height: 230px; }"
+cursor = false
+window = [20, 20, 820, 310]
+crop = ".board"
+stage = { children = [{ svg = '''<svg class="board" viewBox="0 0 780 230"><rect width="780" height="230" fill="#1b282b"/><path d="M22 108 C32 94 52 94 62 108 C52 122 32 122 22 108 Z" fill="#f4ecd8"/><circle cx="46" cy="108" r="7" fill="#1b282b"/><path d="M70 108 H100" stroke="#f4ecd880" stroke-width="2" stroke-dasharray="4 4"/><g transform="translate(170 108) rotate(0)"><rect x="-38" y="-38" width="76" height="76" fill="#26363a" stroke="#f4ecd84d"/><path d="M-38 -38 V38" stroke="#f2c14e" stroke-width="7"/><path d="M-38 38 H38" stroke="#7fc0b4" stroke-width="7"/></g><text x="170" y="204" font-size="16" fill="#f4ecd8" text-anchor="middle">at first</text><g transform="translate(370 108) rotate(45)"><rect x="-38" y="-38" width="76" height="76" fill="#26363a" stroke="#f4ecd84d"/><path d="M-38 -38 V38" stroke="#f2c14e" stroke-width="7"/><path d="M-38 38 H38" stroke="#7fc0b4" stroke-width="7"/></g><text x="370" y="204" font-size="16" fill="#f4ecd8" text-anchor="middle">half way</text><g transform="translate(570 108) rotate(90)"><rect x="-38" y="-38" width="76" height="76" fill="#26363a" stroke="#f4ecd84d"/><path d="M-38 -38 V38" stroke="#f2c14e" stroke-width="7"/><path d="M-38 38 H38" stroke="#7fc0b4" stroke-width="7"/></g><text x="570" y="204" font-size="16" fill="#f4ecd8" text-anchor="middle">turned by 90°</text><path d="M240 60 C262 46 286 46 304 60 M296 48 L305 61 L290 63 M440 60 C462 46 486 46 504 60 M496 48 L505 61 L490 63" fill="none" stroke="#f4ecd880" stroke-width="2.5" stroke-linecap="round"/><path d="M640 66 h20" stroke="#f2c14e" stroke-width="7"/><text x="668" y="72" font-size="16" fill="#f4ecd8">The pier</text><path d="M640 98 h20" stroke="#7fc0b4" stroke-width="7"/><text x="668" y="104" font-size="15" fill="#f4ecd8">Marta's house</text></svg>''' }] }
+
+[[picture]]
+name = "typing"
+app = ""
+allows = "reaches past its window's content"
+css = ".board { width: 820px; height: 190px; }"
+cursor = false
+window = [20, 20, 860, 270]
+crop = ".board"
+stage = { children = [{ svg = '''<svg class="board" viewBox="0 0 820 190"><rect width="820" height="190" fill="#1b282b"/><path d="M64.5 84 V108" stroke="#f2c14e" stroke-width="4" stroke-linecap="round"/><path d="M78.4 84 V108" stroke="#f2c14e" stroke-width="4" stroke-linecap="round"/><path d="M92.2 84 V108" stroke="#f2c14e" stroke-width="4" stroke-linecap="round"/><text x="78.4" y="68" font-size="20" font-family="Georgia, serif" fill="#f4ecd8" text-anchor="middle">You</text><path d="M106.0 84 V108" stroke="#f2c14e" stroke-width="4" stroke-linecap="round"/><path d="M119.8 84 V108" stroke="#f2c14e" stroke-width="4" stroke-linecap="round"/><path d="M133.6 84 V108" stroke="#f2c14e" stroke-width="4" stroke-linecap="round"/><path d="M147.5 84 V108" stroke="#f2c14e" stroke-width="4" stroke-linecap="round"/><text x="126.7" y="42" font-size="20" font-family="Georgia, serif" fill="#f4ecd8" text-anchor="middle">came</text><path d="M161.3 84 V108" stroke="#f2c14e" stroke-width="4" stroke-linecap="round"/><path d="M175.1 84 V108" stroke="#f2c14e" stroke-width="4" stroke-linecap="round"/><path d="M188.9 84 V108" stroke="#f2c14e" stroke-width="4" stroke-linecap="round"/><path d="M202.7 84 V108" stroke="#f2c14e" stroke-width="4" stroke-linecap="round"/><path d="M216.5 84 V108" stroke="#f2c14e" stroke-width="4" stroke-linecap="round"/><text x="188.9" y="68" font-size="20" font-family="Georgia, serif" fill="#f4ecd8" text-anchor="middle">back.</text><path d="M389.3 84 V108" stroke="#f2c14e" stroke-width="4" stroke-linecap="round"/><path d="M403.1 84 V108" stroke="#f2c14e" stroke-width="4" stroke-linecap="round"/><path d="M416.9 84 V108" stroke="#f2c14e" stroke-width="4" stroke-linecap="round"/><path d="M430.7 84 V108" stroke="#f2c14e" stroke-width="4" stroke-linecap="round"/><path d="M444.5 84 V108" stroke="#f2c14e" stroke-width="4" stroke-linecap="round"/><text x="416.9" y="68" font-size="20" font-family="Georgia, serif" fill="#f4ecd8" text-anchor="middle">After</text><path d="M458.4 84 V108" stroke="#f2c14e" stroke-width="4" stroke-linecap="round"/><path d="M472.2 84 V108" stroke="#f2c14e" stroke-width="4" stroke-linecap="round"/><path d="M486.0 84 V108" stroke="#f2c14e" stroke-width="4" stroke-linecap="round"/><text x="472.2" y="42" font-size="20" font-family="Georgia, serif" fill="#f4ecd8" text-anchor="middle">all</text><path d="M499.8 84 V108" stroke="#f2c14e" stroke-width="4" stroke-linecap="round"/><path d="M513.6 84 V108" stroke="#f2c14e" stroke-width="4" stroke-linecap="round"/><path d="M527.5 84 V108" stroke="#f2c14e" stroke-width="4" stroke-linecap="round"/><path d="M541.3 84 V108" stroke="#f2c14e" stroke-width="4" stroke-linecap="round"/><text x="520.5" y="68" font-size="20" font-family="Georgia, serif" fill="#f4ecd8" text-anchor="middle">this</text><path d="M555.1 84 V108" stroke="#f2c14e" stroke-width="4" stroke-linecap="round"/><path d="M568.9 84 V108" stroke="#f2c14e" stroke-width="4" stroke-linecap="round"/><path d="M582.7 84 V108" stroke="#f2c14e" stroke-width="4" stroke-linecap="round"/><path d="M596.5 84 V108" stroke="#f2c14e" stroke-width="4" stroke-linecap="round"/><path d="M610.4 84 V108" stroke="#f2c14e" stroke-width="4" stroke-linecap="round"/><text x="582.7" y="42" font-size="20" font-family="Georgia, serif" fill="#f4ecd8" text-anchor="middle">time.</text><path d="M20 116 H800" stroke="#f4ecd880" stroke-width="2"/><rect x="222.5" y="84" width="160.7" height="24" rx="4" fill="#7fc0b440"/><text x="302.9" y="102" font-size="16" fill="#f4ecd8" text-anchor="middle">0.5 seconds</text><path d="M30.0 116 v8" stroke="#f4ecd880" stroke-width="2"/><text x="30.0" y="144" font-size="15" fill="#f4ecd8" opacity="0.8" text-anchor="middle">0s</text><path d="M202.7 116 v8" stroke="#f4ecd880" stroke-width="2"/><text x="202.7" y="144" font-size="15" fill="#f4ecd8" opacity="0.8" text-anchor="middle">0.5s</text><path d="M375.5 116 v8" stroke="#f4ecd880" stroke-width="2"/><text x="375.5" y="144" font-size="15" fill="#f4ecd8" opacity="0.8" text-anchor="middle">1s</text><path d="M548.2 116 v8" stroke="#f4ecd880" stroke-width="2"/><text x="548.2" y="144" font-size="15" fill="#f4ecd8" opacity="0.8" text-anchor="middle">1.5s</text><path d="M720.9 116 v8" stroke="#f4ecd880" stroke-width="2"/><text x="720.9" y="144" font-size="15" fill="#f4ecd8" opacity="0.8" text-anchor="middle">2s</text><text x="30" y="176" font-size="15" fill="#f4ecd8" opacity="0.8">each mark is a letter that appears</text></svg>''' }] }
+
+[[picture]]
+name = "strip"
+app = ""
+allows = "reaches past its window's content"
+css = ".board { width: 620px; height: 500px; }"
+cursor = false
+window = [20, 20, 660, 580]
+crop = ".board"
+stage = { children = [{ svg = '''<svg class="board" viewBox="0 0 620 500"><rect width="620" height="500" fill="#1b282b"/><g transform="translate(0 110)"><rect x="40" y="132" width="150" height="56" fill="#26363a"/><circle cx="66" cy="160" r="12" fill="#f2c14e" stroke="#b98526" stroke-width="4"/><text x="104" y="172" font-size="34" fill="#f4ecd8" text-anchor="middle">1</text><rect x="118" y="138" width="28" height="44" fill="none" stroke="#f2c14e" stroke-width="2.5"/><text x="132" y="172" font-size="34" fill="#f2c14e" text-anchor="middle">2</text><text x="160" y="172" font-size="34" fill="#f4ecd8" text-anchor="middle">0</text><path d="M200 160 H262" stroke="#f2c14e" stroke-width="2" stroke-dasharray="5 5"/><rect x="278" y="90" width="44" height="280" fill="#26363a" stroke="#f4ecd84d"/><text x="300" y="112" font-size="23" fill="#f4ecd8" font-family="Georgia, serif" text-anchor="middle" opacity="0.55">0</text><text x="300" y="140" font-size="23" fill="#f4ecd8" font-family="Georgia, serif" text-anchor="middle" opacity="0.55">1</text><text x="300" y="168" font-size="23" fill="#f2c14e" font-family="Georgia, serif" text-anchor="middle" opacity="1">2</text><text x="300" y="196" font-size="23" fill="#f4ecd8" font-family="Georgia, serif" text-anchor="middle" opacity="0.55">3</text><text x="300" y="224" font-size="23" fill="#f4ecd8" font-family="Georgia, serif" text-anchor="middle" opacity="0.55">4</text><text x="300" y="252" font-size="23" fill="#f4ecd8" font-family="Georgia, serif" text-anchor="middle" opacity="0.55">5</text><text x="300" y="280" font-size="23" fill="#f4ecd8" font-family="Georgia, serif" text-anchor="middle" opacity="0.55">6</text><text x="300" y="308" font-size="23" fill="#f4ecd8" font-family="Georgia, serif" text-anchor="middle" opacity="0.55">7</text><text x="300" y="336" font-size="23" fill="#f4ecd8" font-family="Georgia, serif" text-anchor="middle" opacity="0.55">8</text><text x="300" y="364" font-size="23" fill="#f4ecd8" font-family="Georgia, serif" text-anchor="middle" opacity="0.55">9</text><rect x="275" y="144" width="50" height="32" fill="none" stroke="#f2c14e" stroke-width="3"/><rect x="478" y="-106" width="44" height="280" fill="#26363a" stroke="#f4ecd84d"/><text x="500" y="-84" font-size="23" fill="#f4ecd8" font-family="Georgia, serif" text-anchor="middle" opacity="0.55">0</text><text x="500" y="-56" font-size="23" fill="#f4ecd8" font-family="Georgia, serif" text-anchor="middle" opacity="0.55">1</text><text x="500" y="-28" font-size="23" fill="#f4ecd8" font-family="Georgia, serif" text-anchor="middle" opacity="0.55">2</text><text x="500" y="0" font-size="23" fill="#f4ecd8" font-family="Georgia, serif" text-anchor="middle" opacity="0.55">3</text><text x="500" y="28" font-size="23" fill="#f4ecd8" font-family="Georgia, serif" text-anchor="middle" opacity="0.55">4</text><text x="500" y="56" font-size="23" fill="#f4ecd8" font-family="Georgia, serif" text-anchor="middle" opacity="0.55">5</text><text x="500" y="84" font-size="23" fill="#f4ecd8" font-family="Georgia, serif" text-anchor="middle" opacity="0.55">6</text><text x="500" y="112" font-size="23" fill="#f4ecd8" font-family="Georgia, serif" text-anchor="middle" opacity="0.55">7</text><text x="500" y="140" font-size="23" fill="#f4ecd8" font-family="Georgia, serif" text-anchor="middle" opacity="0.55">8</text><text x="500" y="168" font-size="23" fill="#f2c14e" font-family="Georgia, serif" text-anchor="middle" opacity="1">9</text><rect x="475" y="144" width="50" height="32" fill="none" stroke="#f2c14e" stroke-width="3"/><path d="M350 160 H440 M430 151 L441 160 L430 169" stroke="#f4ecd8" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M548 150 V-40 M539 -30 L548 -42 L557 -30" stroke="#f2c14e" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><text x="560" y="60" font-size="16" fill="#f2c14e">seven</text><text x="560" y="80" font-size="16" fill="#f2c14e">up</text></g></svg>''' }] }
+
+[[picture]]
+name = "rise"
+app = ""
+allows = "reaches past its window's content"
+window = [20, 20, 660, 240]
+crop = ".board"
+cursor = false
+stage = { class = "page board", children = [{ class = "title", children = [{ class = "window", children = [{ kind = "text", class = "title-word", text = "The" }] }, { class = "window", children = [{ kind = "text", class = "title-word", text = "Lamp" }] }, { class = "window", children = [{ kind = "text", class = "title-word", text = "That" }] }, { class = "window", children = [{ kind = "text", class = "title-word", text = "Stayed" }] }, { class = "window", children = [{ kind = "text", class = "title-word", text = "Lit" }] }] }] }
+rules = '''
+.board.page { width: 620px; height: 90px; background: #1b282b; }
+.board { align-items: center; justify-content: center; } .board .title { margin: 0; }
+'''
+columns = 2
+panel = [{ label = "0.55s", rules = ".window:nth-child(1) .title-word { animation-play-state: paused; animation-delay: -0.150s; } .window:nth-child(2) .title-word { animation-play-state: paused; animation-delay: -0.020s; } .window:nth-child(3) .title-word { animation-play-state: paused; animation-delay: 0.110s; } .window:nth-child(4) .title-word { animation-play-state: paused; animation-delay: 0.240s; } .window:nth-child(5) .title-word { animation-play-state: paused; animation-delay: 0.370s; }" }, { label = "0.75s", rules = ".window:nth-child(1) .title-word { animation-play-state: paused; animation-delay: -0.350s; } .window:nth-child(2) .title-word { animation-play-state: paused; animation-delay: -0.220s; } .window:nth-child(3) .title-word { animation-play-state: paused; animation-delay: -0.090s; } .window:nth-child(4) .title-word { animation-play-state: paused; animation-delay: 0.040s; } .window:nth-child(5) .title-word { animation-play-state: paused; animation-delay: 0.170s; }" }, { label = "0.95s", rules = ".window:nth-child(1) .title-word { animation-play-state: paused; animation-delay: -0.550s; } .window:nth-child(2) .title-word { animation-play-state: paused; animation-delay: -0.420s; } .window:nth-child(3) .title-word { animation-play-state: paused; animation-delay: -0.290s; } .window:nth-child(4) .title-word { animation-play-state: paused; animation-delay: -0.160s; } .window:nth-child(5) .title-word { animation-play-state: paused; animation-delay: -0.030s; }" }, { label = "1.7s", rules = ".window:nth-child(1) .title-word { animation-play-state: paused; animation-delay: -1.300s; } .window:nth-child(2) .title-word { animation-play-state: paused; animation-delay: -1.170s; } .window:nth-child(3) .title-word { animation-play-state: paused; animation-delay: -1.040s; } .window:nth-child(4) .title-word { animation-play-state: paused; animation-delay: -0.910s; } .window:nth-child(5) .title-word { animation-play-state: paused; animation-delay: -0.780s; }" }]
+
+[[picture]]
+name = "moods"
+app = ""
+allows = "reaches past its window's content"
+window = [20, 20, 800, 240]
+crop = ".board"
+cursor = false
+scale = 2
+stage = { class = "page board", children = [{ class = "third", children = [{ class = "speech all", children = [{ class = "word", children = [{ kind = "text", class = "letter hummed l0", text = "M" }, { kind = "text", class = "letter hummed l1", text = "m" }, { kind = "text", class = "letter hummed l2", text = "," }] }, { class = "word", children = [{ kind = "text", class = "letter hummed l3", text = "m" }, { kind = "text", class = "letter hummed l4", text = "m" }] }] }] }, { class = "third", children = [{ class = "speech all", children = [{ class = "word", children = [{ kind = "text", class = "letter afraid l0", text = "s" }, { kind = "text", class = "letter afraid l1", text = "o" }, { kind = "text", class = "letter afraid l2", text = "m" }, { kind = "text", class = "letter afraid l3", text = "e" }, { kind = "text", class = "letter afraid l4", text = "t" }, { kind = "text", class = "letter afraid l5", text = "h" }, { kind = "text", class = "letter afraid l6", text = "i" }, { kind = "text", class = "letter afraid l7", text = "n" }, { kind = "text", class = "letter afraid l8", text = "g" }] }] }] }, { class = "third", children = [{ class = "speech all", children = [{ class = "word", children = [{ kind = "text", class = "letter tired l0", text = "t" }, { kind = "text", class = "letter tired l1", text = "i" }, { kind = "text", class = "letter tired l2", text = "r" }, { kind = "text", class = "letter tired l3", text = "e" }, { kind = "text", class = "letter tired l4", text = "d" }] }] }] }] }
+rules = '''
+.board.page { width: 760px; height: 120px; background: #1b282b; }
+.board { flex-direction: row; }
+.third { width: 253px; height: 120px; align-items: center; justify-content: center; }
+.board .letter { font-size: 38px; }
+.board .speech { margin: 0; }
+.l0 { --n: 0; } .l1 { --n: 1; } .l2 { --n: 2; } .l3 { --n: 3; } .l4 { --n: 4; } .l5 { --n: 5; } .l6 { --n: 6; } .l7 { --n: 7; } .l8 { --n: 8; }
+.all .tired { animation: sink 2.8s ease-in-out infinite; }
+@keyframes sink { 50% { translate: 0 calc(var(--n, 0) * 4px); } }
+'''
+moving = true
+clip = { seconds = 5.6, fps = 30 }
+
+[[picture]]
+name = "day"
+app = ""
+allows = "reaches past its window's content"
+window = [20, 20, 660, 330]
+crop = ".board"
+cursor = false
+scale = 2
+stage = { class = "board", children = [{ class = "day", children = [{ kind = "text", class = "piece", text = "D" }, { kind = "text", class = "piece", text = "A" }, { kind = "text", class = "piece", text = "Y" }, { class = "piece last", children = [{ kind = "text", class = "three", text = "3" }, { kind = "text", class = "four", text = "4" }] }] }] }
+css = '''
+.board { width: 620px; height: 250px; background: #1b282b; }
+.board { align-items: center; padding-top: 24px; }
+.board text { font-family: "Georgia", serif; color: #f4ecd8; }
+.day {
+    flex-direction: row;
+    gap: 5px;
+}
+
+.day text {
+    font-size: 84px;
+    font-weight: bold;
+}
+
+.piece {
+    animation: fall 4s ease-in infinite;
+    animation-delay: calc(sibling-index() * 0.07s);
+}
+
+.last {
+    margin-left: 26px;
+}
+
+.four {
+    position: absolute;
+    left: 0;
+    top: 0;
+}
+
+@keyframes fall {
+    0%, 20% {
+        translate: 0 0;
+        rotate: 0deg;
+    }
+
+    32% {
+        translate: 0 92px;
+        rotate: calc((sibling-index() - 2.5) * 34deg);
+    }
+
+    35% {
+        translate: 0 82px;
+        rotate: calc((sibling-index() - 2.5) * 38deg);
+    }
+
+    38%, 55% {
+        translate: 0 92px;
+        rotate: calc((sibling-index() - 2.5) * 36deg);
+        animation-timing-function: ease-out;
+    }
+
+    68%, 100% {
+        translate: 0 0;
+        rotate: 0deg;
+    }
+}
+
+.three {
+    animation: gone 4s step-end infinite;
+}
+
+.four {
+    animation: gone 4s step-end infinite reverse;
+}
+
+@keyframes gone {
+    0% {
+        opacity: 1;
+    }
+
+    50%, 100% {
+        opacity: 0;
+    }
+}
+
+'''
+moving = true
+clip = { seconds = 4, fps = 30 }
+
+[[picture]]
+name = "more"
+app = ""
+allows = "reaches past its window's content"
+window = [20, 20, 700, 320]
+crop = ".board"
+cursor = false
+scale = 2
+stage = { class = "board", children = [{ class = "cell", children = [{ kind = "text", class = "focus", text = "Prologue" }] }, { class = "cell", children = [{ kind = "text", class = "neon", text = "OPEN" }] }, { class = "cell", children = [{ class = "ticker", children = [{ class = "tape", children = [{ kind = "text", class = "news", text = "The ferry is late today  ·  " }, { kind = "text", class = "news", text = "The ferry is late today  ·  " }] }] }] }, { class = "cell", children = [{ class = "mend", children = [{ class = "wrong", children = [{ kind = "text", class = "words", text = "teh" }, { class = "stroke" }] }, { kind = "text", class = "right", text = "the" }] }] }, { class = "cell", children = [{ class = "count", children = [{ kind = "text", class = "beat", text = "3" }, { kind = "text", class = "beat", text = "2" }, { kind = "text", class = "beat", text = "1" }] }] }, { class = "cell", children = [{ class = "board6", children = [{ class = "flap", children = [{ kind = "text", class = "old", text = "L" }, { kind = "text", class = "new", text = "B" }] }, { class = "flap", children = [{ kind = "text", class = "old", text = "I" }, { kind = "text", class = "new", text = "E" }] }, { class = "flap", children = [{ kind = "text", class = "old", text = "S" }, { kind = "text", class = "new", text = "R" }] }, { class = "flap", children = [{ kind = "text", class = "old", text = "B" }, { kind = "text", class = "new", text = "G" }] }, { class = "flap", children = [{ kind = "text", class = "old", text = "O" }, { kind = "text", class = "new", text = "E" }] }, { class = "flap", children = [{ kind = "text", class = "old", text = "N" }, { kind = "text", class = "new", text = "N" }] }] }] }] }
+css = '''
+.board { width: 660px; height: 240px; background: #1b282b; }
+.board { flex-direction: row; flex-wrap: wrap; }
+.cell { width: 220px; height: 120px; align-items: center; justify-content: center; }
+.board text { font-family: "Georgia", serif; font-size: 26px; color: #f4ecd8; }
+.focus {
+    animation: focus 3.6s ease-out infinite;
+}
+
+@keyframes focus {
+    from {
+        filter: blur(9px);
+        letter-spacing: 9px;
+        opacity: 0;
+    }
+
+    35%, 100% {
+        filter: blur(0px);
+        letter-spacing: 0px;
+        opacity: 1;
+    }
+}
+
+.neon {
+    animation: flicker 3.6s step-end infinite;
+}
+
+@keyframes flicker {
+    0%, 12%, 17%, 30% {
+        color: #6b4a50;
+        text-shadow: none;
+    }
+
+    10%, 14%, 24%, 34% {
+        color: #ffd9df;
+        text-shadow: 0 0 4px #ff5c7a, 0 0 14px #ff2f57, 0 0 26px #ff2f57;
+    }
+}
+
+.ticker {
+    width: 170px;
+    overflow: hidden;
+}
+
+.tape {
+    width: max-content;
+    flex-direction: row;
+    animation: tape 5s linear infinite;
+}
+
+.news {
+    white-space: pre;
+}
+
+@keyframes tape {
+    to {
+        translate: -50% 0;
+    }
+}
+
+.mend {
+    flex-direction: row;
+    gap: 9px;
+}
+
+.stroke {
+    position: absolute;
+    left: -2px;
+    right: -2px;
+    top: 55%;
+    height: 3px;
+    background: #d9583f;
+    transform-origin: left center;
+    animation: cross 3.6s ease-out infinite;
+}
+
+@keyframes cross {
+    0%, 15% {
+        scale: 0 1;
+    }
+
+    25%, 100% {
+        scale: 1 1;
+    }
+}
+
+.right {
+    animation: write 3.6s ease-out infinite;
+}
+
+@keyframes write {
+    0%, 35% {
+        clip-path: inset(0 100% 0 0);
+    }
+
+    50%, 100% {
+        clip-path: inset(0 0 0 0);
+    }
+}
+
+.count {
+    width: 60px;
+    height: 70px;
+}
+
+.beat {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 60px;
+    text-align: center;
+    animation: beat 3.6s ease-out infinite backwards;
+    animation-delay: calc((sibling-index() - 1) * 1.2s);
+}
+
+.count .beat {
+    font-size: 54px;
+}
+
+@keyframes beat {
+    from {
+        scale: 2;
+        opacity: 0;
+    }
+
+    6% {
+        scale: 1;
+        opacity: 1;
+    }
+
+    24% {
+        scale: 0.9;
+        opacity: 1;
+    }
+
+    33%, 100% {
+        scale: 0.6;
+        opacity: 0;
+    }
+}
+
+.board6 {
+    flex-direction: row;
+    gap: 3px;
+}
+
+.flap {
+    width: 25px;
+    height: 34px;
+    border-radius: 3px;
+    background: #14191b;
+}
+
+.flap text {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 25px;
+    line-height: 34px;
+    text-align: center;
+    font-family: "JetBrains Mono", monospace;
+}
+
+.old {
+    animation: flip 3.6s linear infinite;
+    animation-delay: calc(var(--k, 0) * 0.09s);
+}
+
+.new {
+    animation: flip 3.6s linear infinite reverse;
+    animation-delay: calc(var(--k, 0) * 0.09s);
+}
+
+.flap:nth-child(2) { --k: 1; }
+.flap:nth-child(3) { --k: 2; }
+.flap:nth-child(4) { --k: 3; }
+.flap:nth-child(5) { --k: 4; }
+.flap:nth-child(6) { --k: 5; }
+
+@keyframes flip {
+    0%, 46% {
+        scale: 1 1;
+    }
+
+    50%, 100% {
+        scale: 1 0;
+    }
+}
+
+.board .neon { font-size: 34px; }
+.board .news { font-size: 19px; }
+'''
+moving = true
+clip = { seconds = 7.2, fps = 30 }

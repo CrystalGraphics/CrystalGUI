@@ -161,7 +161,12 @@ public class FocusServiceTest {
 
         document.focus().clear();
         document.focus().requestFocus(a);
-        assertTrue("a widget that focuses itself through the programmatic path rings", a.isFocusVisible());
+        assertFalse("a scripted focus after a click does not ring", a.isFocusVisible());
+
+        document.focus().clear();
+        document.focus().keyPressed();
+        document.focus().requestFocus(a);
+        assertTrue("a scripted focus after a key rings", a.isFocusVisible());
     }
 
     @Test

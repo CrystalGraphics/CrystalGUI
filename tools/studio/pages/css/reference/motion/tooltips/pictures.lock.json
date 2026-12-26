@@ -1,0 +1,28 @@
+{
+ "looks": {
+  "inputs": "bffbe48197d6b2d2",
+  "file": "0c73f7a8a529a3d4"
+ },
+ "parts": {
+  "inputs": "679e58bc134f8012",
+  "file": "bf05dff6136f3af5"
+ },
+ "position-area": {
+  "inputs": "aafaa89c92d456c1",
+  "file": "6048716972a64696"
+ },
+ "position-area-span": {
+  "inputs": "5b361f0175d2c66b",
+  "file": "3104d221cbb6d519"
+ },
+ "tooltip": {
+  "inputs": "941806d5f6638093",
+  "file": "73492306abc1ddaa",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "tooltip-delay": {
+  "inputs": "b079ca2b3e783435",
+  "file": "cd5b576a9395e370",
+  "cursor": "40b74ba2c589d5ac"
+ }
+}

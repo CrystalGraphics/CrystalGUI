@@ -101,9 +101,8 @@ public class FreezeTest {
         frame(document);
 
         List<String> ticks = new ArrayList<>();
-        document.animation().every(panel, delta -> {
+        document.scheduler().every(panel, delta -> {
             ticks.add("tick");
-            return true;
         });
         frame(document);
         assertEquals(1, ticks.size());
@@ -121,7 +120,7 @@ public class FreezeTest {
         // also made Animation.tick's own frozen branch -- "GONE is gone; FROZEN is coming back" --
         // unreachable. Destroying still drops it; that is what forget() is for.
         assertEquals("a frozen owner keeps its hook so the thaw below can resume it",
-                1, document.animation().hookCount());
+                1, document.scheduler().hookCount());
 
         document.lifecycle().thaw(panel);
         frame(document);
@@ -137,9 +136,8 @@ public class FreezeTest {
         frame(document);
 
         List<String> ticks = new ArrayList<>();
-        document.animation().every(panel, delta -> {
+        document.scheduler().every(panel, delta -> {
             ticks.add("tick");
-            return true;
         });
         frame(document);
         assertEquals(1, ticks.size());
@@ -149,7 +147,7 @@ public class FreezeTest {
         frame(document);
 
         assertEquals(1, ticks.size());
-        assertEquals(0, document.animation().hookCount());
+        assertEquals(0, document.scheduler().hookCount());
     }
 
     @Test
@@ -206,14 +204,14 @@ public class FreezeTest {
         document.append(panel);
         frame(document);
         press(document, 50, 50);
-        document.animation().every(panel, delta -> true);
+        document.scheduler().every(panel, delta -> { });
         assertSame(panel, document.focus().focused());
 
         document.lifecycle().destroy(panel);
         frame(document);
         assertNull(document.focus().focused());
         assertSame("the document is what is left under the pointer", document, document.input().hoverTarget());
-        assertEquals(0, document.animation().hookCount());
+        assertEquals(0, document.scheduler().hookCount());
         assertFalse(panel.isConnected());
     }
 }

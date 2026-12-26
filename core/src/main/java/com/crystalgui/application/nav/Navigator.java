@@ -10,11 +10,16 @@ import java.util.List;
 import java.util.Map;
 
 import java.util.Objects;
+import java.util.function.Function;
 import javax.annotation.Nullable;
 
 import com.crystalgraphics.job.reply.CgPendingReply;
 import com.crystalgraphics.job.reply.CgReply;
 import com.crystalgui.application.AppContext;
+import com.crystalgui.style.sheet.NavigationState;
+import com.crystalgui.style.sheet.ViewTransitionRule;
+import com.crystalgui.core.signal.Signal;
+import com.crystalgui.ui.dom.ViewTransition;
 import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.core.data.DataContext;
 import com.crystalgui.core.data.DataKey;
@@ -57,10 +62,11 @@ public final class Navigator extends UIElement implements DataProvider {
     /** The innermost navigator over an element: what Back and Forward move. */
     public static final DataKey<Navigator> DATA_KEY = DataKey.create("navigator", Navigator.class);
 
-    static final String CLASS = "__navigator__";
-    static final String PAGES_CLASS = "__nav-pages__";
-    static final String DIALOGS_CLASS = "__nav-dialogs__";
-    static final String DIALOG_CLASS = "__nav-dialog__";
+    static final String CLASS = "navigator-view";
+    static final String FRAME_CLASS = "navigator-frame";
+    static final String PAGES_CLASS = "navigator-pages";
+    static final String DIALOGS_CLASS = "navigator-dialogs";
+    static final String DIALOG_CLASS = "navigator-dialog";
 
     private final AppContext app;
     private final Routes routes;
@@ -103,19 +109,39 @@ public final class Navigator extends UIElement implements DataProvider {
         dialogLayer.setDisplayed(false);
         append(pageLayer, dialogLayer);
         // MOUSE 4 AND 5, back and forward, as a browser takes them
-        onMouseDown.attachListener((element, event) -> {
+        onMouseDown.connect(event -> {
             int button = event.getButtonId();
             if (button == 3 && innermostBack()) event.stopPropagation();
             else if (button == 4 && innermostForward()) event.stopPropagation();
-        }, false, true);
+        });
         if (parent == null) {
             whileConnected(() -> {
                 UIDocument document = document();
                 if (document != null) UiTemplates.installSheets(document, app.kind().sheets());
+                // The page shown before it was in a document is where it is now, for @navigation
+                if (document != null && shown != null) announce(shown, document);
                 return () -> { };
             });
         }
         go(new Entry(start), false);
+    }
+
+    /**
+     * Puts what {@code frame} answers round the pages, under the dialogs. Once, before it is shown; a kind's is
+     * {@code ApplicationKind.Builder.frame}.
+     *
+     * @param frame handed the element the pages show in, which it must place somewhere inside its answer
+     * @throws IllegalStateException when it did not, or there is a frame already
+     */
+    public void useFrame(Function<UIElement, ? extends UIElement> frame) {
+        if (pageLayer.parentElement() != this) throw new IllegalStateException("'" + app.kind().id() + "' has a frame already");
+        remove(pageLayer);
+        UIElement around = frame.apply(pageLayer);
+        if (around == null || around == pageLayer || !around.contains(pageLayer)) {
+            throw new IllegalStateException("the frame of '" + app.kind().id() + "' does not place the pages it is handed");
+        }
+        around.addClass(FRAME_CLASS);
+        insertAt(0, around);
     }
 
     /** The navigator over {@code element}, the innermost; null outside an application's view. */
@@ -173,6 +199,7 @@ public final class Navigator extends UIElement implements DataProvider {
         }
         if (to == null) return false;
         leave(leaving);
+        moving = "back";
         show(to);
         return true;
     }
@@ -187,6 +214,7 @@ public final class Navigator extends UIElement implements DataProvider {
         shown = null;
         for (Entry entry : new ArrayList<>(pages.keySet())) drop(entry);
         history.clear();
+        moving = "reload";
         go(new Entry(start), false);
     }
 
@@ -203,6 +231,7 @@ public final class Navigator extends UIElement implements DataProvider {
         }
         if (to == null) return false;
         leave(leaving);
+        moving = "forward";
         show(to);
         return true;
     }
@@ -382,10 +411,119 @@ public final class Navigator extends UIElement implements DataProvider {
         show(entry);
     }
 
-    /** Hides what is shown and puts {@code entry}'s page on top, building it the first time. */
+    /** How the move being made goes through the history: what {@code @navigation (history: ...)} asks. */
+    @Nullable
+    private String moving;
+    /** The location last shown: the next navigation's {@code from}. */
+    @Nullable
+    private String lastLocation;
+    /** Whether the page shown is a preview: what {@code @navigation (preview)} asks. */
+    private boolean previewing;
+
+    /**
+     * Where a route is, as a path: a named page {@code offers} is {@code /offers}, a record {@code Offer(index=3)}
+     * {@code /offer/3}, an enum constant {@code /type/CONSTANT}. What {@code @navigation} matches its patterns to.
+     */
+    public static String location(Object route) {
+        if (route instanceof Route.Named named) return "/" + named.name();
+        String text = String.valueOf(route);
+        int open = text.indexOf('['), close = text.lastIndexOf(']');
+        if (open > 0 && close == text.length() - 1) {
+            StringBuilder path = new StringBuilder("/").append(kebab(text.substring(0, open)));
+            String inside = text.substring(open + 1, close);
+            if (!inside.isEmpty()) {
+                for (String each : inside.split(", ")) {
+                    int equals = each.indexOf('=');
+                    path.append('/').append(equals < 0 ? each : each.substring(equals + 1));
+                }
+            }
+            return path.toString();
+        }
+        if (route instanceof Enum<?> constant) return "/" + kebab(constant.getDeclaringClass().getSimpleName()) + "/" + constant.name();
+        return "/" + kebab(text);
+    }
+
+    private static String kebab(String name) {
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < name.length(); i++) {
+            char c = name.charAt(i);
+            if (Character.isUpperCase(c)) {
+                if (i > 0) out.append('-');
+                out.append(Character.toLowerCase(c));
+            } else {
+                out.append(c);
+            }
+        }
+        return out.toString();
+    }
+
+    /**
+     * Marks the page being shown as a preview, or not: a peek before the player commits to it, which
+     * {@code @navigation (preview)} rules style.
+     *
+     * <pre>{@code
+     * nav.preview(true);      // the page is a glance
+     * nav.preview(false);     // the player went there
+     * }</pre>
+     */
+    public void preview(boolean on) {
+        if (previewing == on) return;
+        previewing = on;
+        UIDocument document = document();
+        if (document != null && shown != null && lastLocation != null) {
+            document.styles().navigation(new NavigationState(lastLocation, null, null, null, true, on));
+        }
+    }
+
+    /** Tells the document's style where the navigator is now, which {@code @navigation} rules are answered against. */
+    private void announce(Entry entry, @Nullable UIDocument document) {
+        String at = location(entry.route);
+        if (document != null) {
+            // The first page has nowhere it came from; a later one is under way, and settles into at
+            document.styles().navigation(lastLocation == null || lastLocation.equals(at)
+                    ? new NavigationState(at, null, null, null, true, previewing)
+                    : new NavigationState(lastLocation, lastLocation, at, moving, false, previewing));
+        }
+        lastLocation = at;
+        moving = null;
+    }
+
+    /** Fires as a move between pages leaves the old one: inside its view transition, when it has one. */
+    public final Signal.Value<PageTransition> onPageSwap = new Signal.Value<>();
+    /** Fires as the new page is on the screen: inside its view transition, when it has one. */
+    public final Signal.Value<PageTransition> onPageReveal = new Signal.Value<>();
+
+    /**
+     * Shows {@code entry}'s page. With {@code @view-transition { navigation: auto; }} the move is a view transition:
+     * the old page is kept as a picture first, and the new one arrives a frame or two later.
+     */
     private void show(Entry entry) {
+        UIDocument document = document();
+        ViewTransitionRule rule = document == null || shown == null || shown == entry ? null
+                : document.styles().navigationViewTransition();
+        String from = lastLocation, to = location(entry.route), type = moving == null ? "push" : moving;
+        if (rule == null || !rule.auto()) {
+            reveal(entry);
+            if (shown == entry && from != null && !from.equals(to)) {
+                PageTransition move = new PageTransition(from, to, type, null);
+                onPageSwap.emit(move);
+                onPageReveal.emit(move);
+            }
+            return;
+        }
+        ViewTransition[] running = new ViewTransition[1];
+        running[0] = document.startViewTransition(() -> {
+            reveal(entry);
+            onPageReveal.emit(new PageTransition(from, to, type, running[0]));
+        }, rule.types().toArray(new String[0]));
+        onPageSwap.emit(new PageTransition(from, to, type, running[0]));
+    }
+
+    /** Hides what is shown and puts {@code entry}'s page on top, building it the first time. */
+    private void reveal(Entry entry) {
         if (shown != null && shown != entry) hide(shown);
         UIElement page = pages.get(entry);
+        boolean kept = page != null && page.parentElement() != pageLayer;
         if (page == null) {
             page = build(entry.route);
             if (page == null) page = new UIElement();
@@ -395,10 +533,13 @@ public final class Navigator extends UIElement implements DataProvider {
         }
         shown = entry;
         if (page.parentElement() != pageLayer) pageLayer.append(page);
+        // Kept out of the tree, it has no style to transition from: it arrives as a page just built does
+        if (kept && document() != null) document().styles().arriving(page);
         if (page instanceof Page hooks) hooks.shown();
         UIElement was = focus.remove(entry);
         UIDocument document = document();
         if (was != null && document != null && was.isConnected()) document.focus().requestFocus(was);
+        announce(entry, document);
     }
 
     /** Takes {@code entry}'s page out of the tree, kept, remembering its focus. */

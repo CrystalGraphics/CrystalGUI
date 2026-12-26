@@ -362,7 +362,7 @@ public class ToolWindowFloatTest extends UiDocumentTestBase {
     /**
      * <b>The adopted header keeps its panel styling.</b>
      *
-     * <p>Every rule for it used to be scoped through {@code .__view-container__}, which stops matching
+     * <p>Every rule for it used to be scoped through {@code viewcontainer}, which stops matching
      * the instant {@code WindowChrome} moves the element into a caption — so a floated panel lost its
      * row direction and wrapped its tabs onto a second line, lost the title's weight and colour, and
      * lost the selected tab's focus tint. Nothing was wrong with any of those rules; they were
@@ -389,7 +389,7 @@ public class ToolWindowFloatTest extends UiDocumentTestBase {
                 isInside(header, frameOf(manager, INSPECTOR).titleBar()));
         assertEquals("it lost its height when it left the container",
                 dockedHeight, header.box().height(), 0.01f);
-        // The indent is deliberately DROPPED in a caption (ua/desktop.css), so this asserts the one
+        // The indent is deliberately DROPPED in a caption (desktop/window.css), so this asserts the one
         // difference is the one that was asked for rather than that nothing changed at all.
         assertEquals("a caption drops the panel indent", 0f,
                 header.children().get(0).box().worldX() - header.box().worldX(), 0.01f);

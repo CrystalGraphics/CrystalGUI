@@ -1,0 +1,32 @@
+{
+ "finished": {
+  "inputs": "ac4f520435935af1",
+  "file": "246cb399b579337f",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "live-reload": {
+  "inputs": "a7119e0fdd1578cd",
+  "file": "f47fd1a19d5c62f0"
+ },
+ "make": {
+  "inputs": "fab7a4cf152af7bf",
+  "file": "49d7a3c016d7827d"
+ },
+ "ore": {
+  "inputs": "35c67feeec2ff17a",
+  "file": "40712527b18f2fcc"
+ },
+ "step-2": {
+  "inputs": "ea7a9daeb7b23ec2",
+  "file": "1891d0063801adf4"
+ },
+ "step-4": {
+  "inputs": "9648402a00092756",
+  "file": "2598d0f2631e42ce",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "step-5": {
+  "inputs": "ac0d4290b03f6dbb",
+  "file": "85aac7fbc075dccd"
+ }
+}

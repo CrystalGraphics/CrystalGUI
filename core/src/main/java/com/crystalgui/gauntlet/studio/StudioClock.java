@@ -1,7 +1,6 @@
 package com.crystalgui.gauntlet.studio;
 
 import com.crystalgraphics.render.CgFrameClock;
-import com.crystalgui.style.transition.TransitionEngine;
 
 /**
  * The studio's time, which every document, transition and shader reads: it follows the wall, stands still, or moves by
@@ -27,10 +26,6 @@ final class StudioClock {
     private double now = CgFrameClock.seconds();
     private boolean held;
     private double owed;
-
-    StudioClock() {
-        TransitionEngine.timeSource(() -> (long) (CgFrameClock.seconds() * 1e9));
-    }
 
     /** Follows the wall. */
     void run() {

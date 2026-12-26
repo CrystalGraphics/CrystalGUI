@@ -5,7 +5,7 @@
 # The CSS comes from the page: `section = ""` is its whole example, and any other section is that with its CSS put in.
 
 page = "docs/css/styling/frosted-glass.md"
-images = "images/css/styling/frosted-glass"
+images = "docs/images/css/styling/frosted-glass"
 examples = ["css/styling/frosted-glass/tips", "css/styling/frosted-glass/tipvariations"]
 scene = "rotunda"
 
@@ -17,7 +17,7 @@ window = [302, 190, 420, 240]
 crop = "window"
 around = 40
 
-# The whole example is examples/css/styling/frosted-glass/tips, and the page's other Java is in examples/css/styling/frosted-glass/tipvariations
+# The whole example is docs/examples/css/styling/frosted-glass/tips, and the page's other Java is in docs/examples/css/styling/frosted-glass/tipvariations
 [guide]
 whole = "The whole example"
 sheet = "src/main/resources/assets/tips/ui/styles/tips.css"
@@ -68,6 +68,7 @@ section = "Use one of the seven presets"
 # The bottom-left corner, where the pond meets the rotunda's steps. The bezel is 12px wide, so it's zoomed in
 [[picture]]
 name = "bezel"
+webp = "it shows single pixels"
 panel = [
     { label = "The whole example", section = "" },
     { label = "With a bezel and edge line", section = "Make it bend and shine like real glass" },
@@ -83,9 +84,9 @@ panel = [
     { label = "With fallback(#161a23)", section = "Choose the flat colour used instead of glass" },
 ]
 # Twice, as a person would if nothing opened: sometimes, pointing once doesn't open it
-do = [["until", "desktop .__entry__"], ["point", "desktop .__entry__"], ["wait", "2"], ["away"], ["wait", "1"],
-      ["point", "desktop .__entry__"], ["wait", "2"], ["until", "desktop .__window-preview__"]]
-crop = "desktop .__window-preview__"
+do = [["until", "desktop .taskbar-entry"], ["point", "desktop .taskbar-entry"], ["wait", "2"], ["away"], ["wait", "1"],
+      ["point", "desktop .taskbar-entry"], ["wait", "2"], ["until", "desktop .window-preview"]]
+crop = "desktop .window-preview"
 around = 8
 
 [[picture]]

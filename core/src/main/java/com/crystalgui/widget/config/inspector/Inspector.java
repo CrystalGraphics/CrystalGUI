@@ -43,11 +43,9 @@ public class Inspector extends UIElement implements DataProvider {
 
     public static final Name NAME = Name.of("inspector");
 
-    /** The inspector itself, so a theme can frame it and the layout can make it fill its panel. */
-    public static final String INSPECTOR_CLASS = "__inspector__";
 
     /** Shown when nothing selected can be described — an ordinary state, not a failure. */
-    public static final String EMPTY_CLASS = "__inspector-empty__";
+    public static final String EMPTY_STATE = "empty";
 
     private final TabView tabs = new TabView();
 
@@ -66,7 +64,7 @@ public class Inspector extends UIElement implements DataProvider {
      * last row instead of at the bottom of the region, and a wheel notch moved the inner one sideways
      * and the outer one down. The project tree never showed either, having only ever had one.</p>
      */
-    public static final String SCROLL_CLASS = "__inspector-scroll__";
+    public static final String SCROLL_CLASS = "inspector-scroll";
 
     /** What is shown while nothing can be described, for a host to reword. */
     public EmptyState emptyState() {
@@ -75,7 +73,6 @@ public class Inspector extends UIElement implements DataProvider {
 
     public Inspector() {
         super(NAME);
-        addClass(INSPECTOR_CLASS);
         append(tabs);
 
         // ALL THREE OUTLIVE THIS ELEMENT -- they are the document's -- so an inspector that subscribed and
@@ -90,7 +87,7 @@ public class Inspector extends UIElement implements DataProvider {
         whileConnected(() -> InspectorSubject.of(document()).onDidClose.connect(this::forget));
         // AND THE FOCUS OWNER, which is where the subject actually comes from -- see subjectFrom.
         whileConnected(() -> document().focus().onDidChangeFocus.connect(this::onFocusChanged));
-        onConnected(() -> document().animation().every(this, this::tickFrame));
+        onConnected(() -> document().scheduler().every(this, this::tickFrame));
     }
 
     /**
@@ -212,13 +209,12 @@ public class Inspector extends UIElement implements DataProvider {
         pending = true;
     }
 
-    private boolean tickFrame(float deltaSeconds) {
+    private void tickFrame(float deltaSeconds) {
         if (pending) {
             pending = false;
             rebuild(pendingSource);
             forcing = false;
         }
-        return true;
     }
 
     /** The tabs it built, so a caller can select one. */
@@ -344,7 +340,7 @@ public class Inspector extends UIElement implements DataProvider {
         // Nothing could describe the subject. An empty framed panel reads as broken, so this is a state a theme can
         // draw -- Blender hides a panel entirely when its poll fails.
         if (!described) view.clear();
-        toggleClass(EMPTY_CLASS, !described);
+        setState(EMPTY_STATE, !described);
         empty.setVacant(!described);
     }
 

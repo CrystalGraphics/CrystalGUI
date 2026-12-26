@@ -68,7 +68,7 @@ public class PanelRefillTest {
         AtomicInteger heard = new AtomicInteger();
         panel.refill(form -> {
             Configurator row = form.prop(ConfigDescriptor.text("name", "Name"), Property.of("a"));
-            row.addClass("__set__");
+            row.addClass("changed");
             row.setDisplayed(false);
             row.decorations().add(poke.connect(heard::incrementAndGet));
         });
@@ -77,7 +77,7 @@ public class PanelRefillTest {
         Configurator row = only(panel);
         poke.emit();
 
-        assertFalse("a class the last fill added survived", row.hasClass("__set__"));
+        assertFalse("a class the last fill added survived", row.hasClass("changed"));
         assertTrue("a row the last fill hid is still hidden", row.isDisplayed());
         assertEquals("a listener the last fill attached still runs", 0, heard.get());
     }

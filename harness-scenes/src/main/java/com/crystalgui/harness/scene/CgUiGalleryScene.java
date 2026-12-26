@@ -35,13 +35,13 @@ import com.crystalgui.style.property.visual.text.FontStyle;
 import com.crystalgui.style.property.visual.text.FontWeight;
 import com.crystalgui.style.property.visual.text.PaintOrder;
 import com.crystalgui.style.property.visual.text.StrokeAlign;
-import com.crystalgui.style.property.visual.transform.Transform;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.style.sheet.StyleSheetRegistry;
 import com.crystalgui.text.TextRange;
 import com.crystalgui.text.syntax.KeywordTokenizer;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.viewport.CgUiViewport;
+import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.input.FocusPolicy;
@@ -95,10 +95,10 @@ import java.util.Locale;
  * for the focused scene when you are changing a widget's behaviour; reach for this one when you want
  * to look at the library.</p>
  *
- * <p><b>The theme toggle is the other half of the point.</b> {@code default.css} (user-agent origin)
+ * <p><b>The theme toggle is the other half of the point.</b> the built-in stylesheet (user-agent origin)
  * gives every widget functional geometry with no theme loaded; {@code ore.css} gives it appearance.
  * Toggling between them exercises both, and a widget that looks broken with Ore off has geometry
- * missing from {@code default.css} — which is a real bug, not a missing theme.</p>
+ * missing from the built-in stylesheet — which is a real bug, not a missing theme.</p>
  *
  * <p><b>Nothing here is lazy.</b> {@code TabView.addTab} eagerly builds both the tab and its pane, and
  * switching tabs toggles {@code display} rather than touching the tree — which is exactly what makes
@@ -192,16 +192,24 @@ public class CgUiGalleryScene extends UiDocumentScene {
         textFieldPage(page("TextField", "Two validation tiers, and a two-way binding you can watch."));
         textPage(page("UIText", "Self-sizing, or wrapping once an ancestor constrains its width."));
         scrollerPage(page("Scroller", "ScrollerView opts into the wheel; a bare element does not."));
+        scrollingPage(page("scrolling", "Sticky headings, snapping, and a carousel with its markers and buttons."));
         splitViewPage(page("SplitView", "Draggable dividers, nestable."));
         tabViewPage(page("TabView", "A TabView inside a TabView pane."));
         elementPage(page("UIElement", "The styleable div everything else is built from."));
+        borderPage(page("borders", "Every line style, for borders and outlines, then corner-shape and border-shape."));
+        backgroundPage(page("backgrounds", "background-size, -position, -repeat, -origin and -clip, layers, and gradient stops."));
+        animationPage(page("animations", "Pulsing, looping and paused @keyframes, a timeline following a list, and a view transition."));
         transformPage(page("transform", "CSS transform + transform-origin. Layout never sees them; clicks follow."));
+        depthPage(page("3d", "Perspective, a flipping card, preserve-3d, motion paths, and reading-flow under Tab."));
         edgesPage(page("edges", "Rotated and skewed quads, as large as the page allows: their edges are antialiased analytically, no MSAA. A sprite's slices keep their seams hard and soften only the outline."));
         tooltipPage(page("Tooltip", "Top layer: hover a row INSIDE the scroller - the tooltip escapes the clip."));
         dragPage(page("Drag", "Drag a chip onto a bin. Ghost follows the cursor; Escape cancels."));
         resizePage(page("resize", "In-flow boxes get 3 handles, like CSS. The Dialog page has all 8."));
         dialogPage(page("Dialog", "Drag to move, click to raise, X closes. New windows cascade."));
         textCssPage(page("text-css", "CSS text properties, ::highlight() ranges, and strokes - scroll for the stroke rows."));
+        textLinesPage(page("text-lines", "Justify, indent, tabs, hyphens, hanging punctuation, CJK spacing, emphasis and underlines."));
+        fontsPage(page("fonts", "Variants, features, variable axes, synthesis, text-box and vertical-align."));
+        gapRulesPage(page("gap-rules", "Rules in the gaps of grids, flex rows and columns: break, visibility and insets."));
         focusPage(page("focus", "Tab enters the tablist ONCE. Arrows move inside it."));
         modalPage(page("modal", "showModal(): backdrop, focus trap, Escape. Everything else inert."));
         menuPage(page("menus", "Dropdown, context menu, submenu. Click outside or Escape to dismiss."));
@@ -231,8 +239,6 @@ public class CgUiGalleryScene extends UiDocumentScene {
                     CgBackdropFilter.Lens.DEFAULT.rim(), CgBackdropFilter.Lens.DEFAULT.rimWidth(), CgBackdropFilter.Lens.DEFAULT.rimAmbient())
                     .grain(0.035f))
             .fallback(0x66202430);
-
-    private float glassPhase;
 
     /**
      * Liquid glass, with the parameters exposed.
@@ -288,18 +294,7 @@ public class CgUiGalleryScene extends UiDocumentScene {
 
         pane.append(stage);
 
-        // A COMPOSITOR OVERRIDE, not the cascade: the drift is not a transition and must not become an
-        // animation slot somebody then has to end. Written every frame, so a rebuilt box heals itself
-        // on the next one. The hook is OWNED by the blobs and stops when they leave the tree.
-        document().animation().every(blobs, delta -> {
-            glassPhase += delta;
-            Box box = blobs.box();
-            if (box != null) {
-                box.setTransform(Transform.translate((float) Math.sin(glassPhase * 0.23) * 52f,
-                        (float) Math.cos(glassPhase * 0.17) * 36f));
-            }
-            return true;
-        });
+        // The drift is the sheet's (`.gl-blobs`' two animations)
 
         UIElement controls = new UIElement();
         controls.addClass("gl-controls");
@@ -594,12 +589,12 @@ public class CgUiGalleryScene extends UiDocumentScene {
         view.onViewChanged.connect(() ->
                 hint.setText(String.format(Locale.ROOT, "%.2fx", view.getZoom())));
 
-        view.onMouseDown.attachListener((el, event) -> {
+        view.onMouseDown.connect(event -> {
             if (event.getButtonId() == CgMouseCodes.RIGHT_BUTTON) {
                 view.setZoom(1f).setPan(0f, 0f);
                 event.preventDefault();
             }
-        }, false, true);
+        });
         return view;
     }
 
@@ -819,10 +814,10 @@ public class CgUiGalleryScene extends UiDocumentScene {
             chip.addClass("tl-chip");
             StyleGroup.inlinePipeline(chip.getStyle().getGeneralGroup(),
                     g -> g.background(CgUiImage.color(argb)));
-            chip.onMouseDown.attachListener((el, event) -> {
+            chip.onMouseDown.connect(event -> {
                 pick.accept(argb);
                 applyTextLab();
-            }, false, true);
+            });
             row.append(chip);
         }
         pick.accept(colors[initial]);
@@ -1042,6 +1037,35 @@ public class CgUiGalleryScene extends UiDocumentScene {
 
     private ScrollerView scroller;
 
+    private void scrollingPage(UIElement pane) {
+        UIElement row = new UIElement();
+        row.addClass("scrolling-row");
+        ScrollerView sections = new ScrollerView();
+        sections.addClass("scrolling-sections");
+        for (String kind : new String[] {"Wolves", "Cats", "Parrots"}) {
+            UIElement section = new UIElement();
+            UIText heading = new UIText(kind);
+            heading.addClass("scrolling-heading");
+            section.append(heading);
+            for (int i = 1; i <= 5; i++) section.append(new UIText(kind + " " + i));
+            sections.append(section);
+        }
+        row.append(sections);
+
+        UIElement hold = new UIElement();
+        UIElement track = new UIElement();
+        track.addClass("scrolling-track");
+        for (int i = 1; i <= 4; i++) {
+            UIElement slide = new UIElement();
+            slide.addClass("scrolling-slide");
+            slide.append(new UIText("slide " + i));
+            track.append(slide);
+        }
+        hold.append(track);
+        row.append(hold);
+        pane.append(row);
+    }
+
     private void scrollerPage(UIElement pane) {
         scroller = new ScrollerView();
         scroller.addClass("scroll-demo");
@@ -1075,7 +1099,7 @@ public class CgUiGalleryScene extends UiDocumentScene {
         Tooltip.attach(plain, "A tooltip in the top layer.");
 
         Button multi = new Button("longer text");
-        Tooltip.attach(multi, "Long enough to wrap against the tooltip's max-width from default.css.");
+        Tooltip.attach(multi, "Long enough to wrap against the tooltip's max-width from the built-in stylesheet.");
 
         pane.append(row(slot("basic"), plain));
         pane.append(row(slot("wrapping"), multi));
@@ -1160,7 +1184,7 @@ public class CgUiGalleryScene extends UiDocumentScene {
                                     ? name + ": dropped on nothing" : status.getText());
                         }
                         @Override public void onDragCancel() { status.setText(name + ": cancelled"); }
-                    }).preview(DragPreview.of(name).styled("__row-ghost__"));
+                    }).preview(DragPreview.of(name).styled("row-ghost"));
         }, false, false);
         return chip;
     }
@@ -1190,7 +1214,7 @@ public class CgUiGalleryScene extends UiDocumentScene {
      *
      * <p>What to look for:</p>
      * <ul>
-     *   <li>Each panel has a {@code __resizer__} grabber in its bottom-right corner. It appears purely
+     *   <li>Each panel has a {@code resizer} grabber in its bottom-right corner. It appears purely
      *       because the cascade says {@code resize:} — nothing here constructs a widget.</li>
      *   <li><b>both</b> resizes freely; <b>horizontal</b> and <b>vertical</b> move one axis only.</li>
      *   <li>The <b>capped</b> panel refuses to grow past its {@code max-width}/{@code max-height} or
@@ -1746,12 +1770,11 @@ public class CgUiGalleryScene extends UiDocumentScene {
     /** Live counters. A ticker rather than a per-frame poll in render(), because the numbers are UI state
      * and the engine already has a place for that. */
     private void installListStats(UIDocument window) {
-        document().animation().every(window, delta -> {
-            if (listView == null || listStats == null) return false;
+        document().scheduler().every(window, (delta, self) -> {
+            if (listView == null || listStats == null) { self.disconnect(); return; }
             listStats.setText("realised " + listView.realisedCount()
                     + "   pooled " + listView.pooledCount()
                     + "   of " + listView.getModel().size());
-            return true;
         });
     }
 
@@ -1828,8 +1851,8 @@ public class CgUiGalleryScene extends UiDocumentScene {
 
             @Override
             public void bind(String item, TreeRow<String> row, int index, UIElement template) {
-                // The twisty's own look is driven entirely by the __expanded__/__collapsed__/
-                // __leaf__ classes TreeView already applies to `template` — see gallery.css's
+                // The twisty's own look is driven entirely by the expanded, collapsed and
+                // leaf states TreeView already applies to `template` — see gallery.css's
                 // .tv-twisty rules. No Java decision needed here any more.
                 String name = item.substring(item.lastIndexOf('/') + 1);
                 ((UIText) template.children().get(1)).setText(row.depth() == 0 ? item : name);
@@ -1855,12 +1878,11 @@ public class CgUiGalleryScene extends UiDocumentScene {
     /** Live tree state. The focused index is the one the arrows act on, and seeing it is the difference
      * between "Right is broken" and "nothing was focused". */
     private void installTreeStats(UIDocument window) {
-        document().animation().every(window, delta -> {
-            if (treeView == null || treeStatus == null) return false;
+        document().scheduler().every(window, (delta, self) -> {
+            if (treeView == null || treeStatus == null) { self.disconnect(); return; }
             treeStatus.setText("focus " + treeView.getFocusedIndex()
                     + "   rows " + treeView.visibleRows().size()
                     + "   realised " + treeView.realisedCount());
-            return true;
         });
     }
 
@@ -2091,9 +2113,8 @@ public class CgUiGalleryScene extends UiDocumentScene {
         CgUiImage gone = CgUiImage.Picture.of(base + "/gone.png");
         UIText state = new UIText("");
         pane.append(row(slot("loadState"), state));
-        document().animation().every(state, delta -> {
+        document().scheduler().every(state, delta -> {
             state.setText("gif " + CgUiImagePainter.loadState(there) + ", missing " + CgUiImagePainter.loadState(gone));
-            return true;
         });
     }
 
@@ -2138,6 +2159,142 @@ public class CgUiGalleryScene extends UiDocumentScene {
      * moves, because rendering and hit-testing derive their matrices from separate code paths and a
      * disagreement between them looks perfectly fine on screen.</p>
      */
+    private void borderPage(UIElement pane) {
+        String[] styles = {"solid", "dashed", "dotted", "double", "groove", "ridge", "inset", "outset"};
+        pane.append(row(slot("border"), swatches("line-", styles)));
+        pane.append(row(slot("outline"), swatches("ring-", styles)));
+        pane.append(row(slot("corner-shape"),
+                swatches("corner-", "round", "squircle", "bevel", "scoop", "notch", "square")));
+        pane.append(row(slot("corner, sides"), swatches("corner-set-", "all", "top", "left", "one", "inline-end", "sides")));
+        pane.append(row(slot("border-shape"), swatches("shape-", "diamond", "hexagon", "ring")));
+    }
+
+    private void fontsPage(UIElement pane) {
+        pane.append(row(slot("variants"), font("Wolf Den", "font-caps"), font("Wolf Den", "font-all-caps"),
+                font("2nd", "font-super"), font("2nd", "font-sub"), font("3/10", "font-fraction"),
+                font("10", "font-zero")));
+        pane.append(row(slot("features"), font("a bag", "font-set"), font("AVATAR", "font-unkerned"),
+                font("-> != >=", "font-mono"), font("-> != >=", "font-unjoined")));
+        pane.append(row(slot("axes, size"), font("Wolves", "font-thin"), font("Wolves", "font-narrow"),
+                font("axes", "font-adjusted"), font("Wolves", "font-slanted"), font("large", "font-large")));
+        UIElement table = new UIElement().addClass("font-table");
+        UIElement line = new UIElement().addClass("font-line");
+        for (String align : List.of("tall", "top", "middle", "bottom")) {
+            UIElement cell = new UIElement().addClass("font-cell").addClass("font-cell-" + align);
+            cell.append(new UIText(align.equals("tall") ? "one\ntwo\nthree" : align));
+            line.append(cell);
+        }
+        table.append(line);
+        pane.append(row(slot("line box"), font("HOWL", "font-untrimmed"), font("HOWL", "font-trimmed"), table));
+    }
+
+    private void gapRulesPage(UIElement pane) {
+        pane.append(row(slot("grid, cut"), ruled("gap-grid gap-cut", 7, true), ruled("gap-grid gap-through", 7, true),
+                ruled("gap-grid gap-overlap", 7, true)));
+        pane.append(row(slot("flex"), ruled("gap-flex gap-between", 4, false), ruled("gap-flex gap-list", 5, false),
+                ruled("gap-flex gap-wrap", 6, false)));
+        pane.append(row(slot("inset"), ruled("gap-flex gap-inset", 4, false), ruled("gap-flex gap-join", 4, false)));
+        pane.append(row(slot("grid lanes"), lanesWall("lanes-wall"), lanesWall("lanes-wall lanes-reverse"),
+                lanesWall("lanes-wall lanes-rows"), lanesWall("lanes-wall lanes-ruled")));
+    }
+
+    /** Eight items of different lengths for a grid lanes container to pack. */
+    private static UIElement lanesWall(String classes) {
+        UIElement wall = new UIElement();
+        for (String name : classes.split(" ")) wall.addClass(name);
+        for (int i = 0; i < 8; i++) {
+            UIText cell = new UIText(Integer.toString(i + 1));
+            cell.addClass("gap-cell").addClass("lanes-h" + (i % 4));
+            wall.append(cell);
+        }
+        return wall;
+    }
+
+    /** A container of {@code items} numbered cells; with {@code spanner} the fourth spans two columns. */
+    private static UIElement ruled(String classes, int items, boolean spanner) {
+        UIElement box = new UIElement();
+        for (String name : classes.split(" ")) box.addClass(name);
+        for (int i = 1; i <= items; i++) {
+            UIText cell = new UIText(Integer.toString(i));
+            cell.addClass("gap-cell");
+            if (spanner && i == 4) cell.addClass("gap-span");
+            box.append(cell);
+        }
+        return box;
+    }
+
+    private static UIText font(String words, String style) {
+        UIText text = new UIText(words);
+        text.addClass("font-sample").addClass(style);
+        return text;
+    }
+
+    private void textLinesPage(UIElement pane) {
+        String story = "The old wolves came down from the northern hills at night, quietly, to drink from the "
+                + "representation of the lake.";
+        pane.append(row(slot("justify"), line(story, "lines-plain"), line(story, "lines-justify"),
+                line(story, "lines-hyphens")));
+        pane.append(row(slot("indent, clamp"), line(story, "lines-indent"), line(story, "lines-hanging"),
+                line(story, "lines-clamp")));
+        pane.append(row(slot("tabs, marks"), line("name\tcost\nsword\t12\nlamp\t3", "lines-tabs"),
+                line("\"Quoted words hang outside the margin.\"", "lines-quote"),
+                line("emphasis on every letter", "lines-emphasis")));
+        pane.append(row(slot("CJK"), line("\u65e5\u672c\u8a9eabc123\u3002\u300c\u672c\u300d\u300c\u8a9e\u300d", "lines-cjk-off"),
+                line("\u65e5\u672c\u8a9eabc123\u3002\u300c\u672c\u300d\u300c\u8a9e\u300d", "lines-cjk")));
+        pane.append(row(slot("underlines"), line("jumping gypsy", "lines-through"), line("jumping gypsy", "lines-skip"),
+                line("jumping gypsy", "lines-under"), line("mispeled", "lines-spelling")));
+    }
+
+    private static UIText line(String words, String style) {
+        UIText text = new UIText(words);
+        text.addClass("lines").addClass(style);
+        text.set(Attribute.LANG, "en");
+        return text;
+    }
+
+    private void backgroundPage(UIElement pane) {
+        pane.append(row(slot("size"), swatches("bgsize-", "auto", "contain", "cover", "lengths")));
+        pane.append(row(slot("position"), swatches("bgpos-", "center", "right-bottom", "offset")));
+        pane.append(row(slot("repeat"), swatches("bgrepeat-", "repeat", "repeat-x", "round", "space")));
+        // a: origin content-box; b, c: clip padding-box, content-box
+        pane.append(row(slot("origin, clip"), swatches("bgbox-", "a", "b", "c")));
+        pane.append(row(slot("layers"), swatches("bglayer-", "two", "apart")));
+        pane.append(row(slot("stops"), swatches("bggrad-", "stripes", "rings", "lines")));
+    }
+
+    private void animationPage(UIElement pane) {
+        pane.append(row(slot("@keyframes"), swatches("anim-", "pulse", "loop", "paused")));
+        ScrollerView list = new ScrollerView();
+        list.addClass("anim-list");
+        for (int i = 1; i <= 16; i++) {
+            UIElement item = new UIElement().addClass("anim-item");
+            item.append(new UIText("row " + i));
+            list.append(item);
+        }
+        UIElement scene = new UIElement().addClass("anim-scrolled");
+        scene.append(new UIElement().addClass("anim-bar"));
+        scene.append(list);
+        pane.append(row(slot("scroll timelines"), scene));
+        UIElement card = new UIElement().addClass("anim-card");
+        card.append(new UIText("press me"));
+        card.onMouseDown.attachListener((el, event) -> el.document().startViewTransition(() -> {
+            if (el.hasClass("big")) el.removeClass("big");
+            else el.addClass("big");
+        }), false, false);
+        pane.append(row(slot("view transition"), card));
+    }
+
+    /** A labelled box a name, each styled by its {@code prefix + name} class. */
+    private UIElement swatches(String prefix, String... names) {
+        UIElement swatches = new UIElement().addClass("line-swatches");
+        for (String name : names) {
+            UIElement swatch = new UIElement().addClass("line-swatch").addClass(prefix + name);
+            swatch.append(new UIText(name));
+            swatches.append(swatch);
+        }
+        return swatches;
+    }
+
     private void transformPage(UIElement pane) {
         pane.append(row(slot("none"), transformDemo("tf-none")));
         pane.append(row(slot("scale(1.6)"), transformDemo("tf-scale")));
@@ -2147,6 +2304,47 @@ public class CgUiGalleryScene extends UiDocumentScene {
         pane.append(row(slot("translate + scale"), transformDemo("tf-chain")));
         pane.append(row(slot("scale + translate"), transformDemo("tf-chain-rev")));
         pane.append(row(slot("on :hover"), transformDemo("tf-hover")));
+    }
+
+    private void depthPage(UIElement pane) {
+        UIElement row = new UIElement();
+        row.addClass("depth-row");
+        for (String kind : new String[] {"depth-turned", "depth-tipped", "depth-near"}) {
+            row.append(depthCard(kind, kind.substring(6)));
+        }
+        UIElement flip = new UIElement();
+        flip.addClass("depth-flip");
+        flip.append(depthCard("depth-front", "front"));
+        flip.append(depthCard("depth-back", "back"));
+        row.append(flip);
+        UIElement board = depthCard("depth-board", "");
+        board.append(depthCard("depth-high", "near"));
+        board.append(depthCard("depth-low", "far"));
+        row.append(board);
+        pane.append(row);
+
+        UIElement stage = new UIElement();
+        stage.addClass("depth-stage");
+        for (int i = 1; i <= 6; i++) {
+            UIElement arrow = new UIElement();
+            arrow.addClass("depth-arrow");
+            arrow.addClass("depth-arrow-" + i);
+            stage.append(arrow);
+        }
+        pane.append(stage);
+
+        UIElement toolbar = new UIElement();
+        toolbar.addClass("depth-toolbar");
+        for (String label : new String[] {"third", "second", "first"}) toolbar.append(new Button(label));
+        pane.append(toolbar);
+    }
+
+    private static UIElement depthCard(String kind, String label) {
+        UIElement card = new UIElement();
+        card.addClass("depth-card");
+        card.addClass(kind);
+        if (!label.isEmpty()) card.append(new UIText(label));
+        return card;
     }
 
     /**

@@ -28,6 +28,11 @@ import com.crystalgui.ui.contract.PropertyWatch;
  * picture.</p>
  */
 final class BorderSample {
+    /** The four sides' styles, which a drawn width needs. */
+    static final List<StyleProperty<?>> LINE_STYLES = List.of(StylePropertyRegistry.BORDER_TOP_STYLE,
+            StylePropertyRegistry.BORDER_RIGHT_STYLE, StylePropertyRegistry.BORDER_BOTTOM_STYLE,
+            StylePropertyRegistry.BORDER_LEFT_STYLE);
+
 
     /** Which part of the edge a row is about. */
     enum Part {
@@ -35,7 +40,7 @@ final class BorderSample {
     }
 
     /** The element in small, inside the swatch with room round it for the outline. */
-    static final String BOX_CLASS = "__border-sample-box__";
+    static final String BOX_CLASS = "border-sample-box";
 
     /** How much of its color a part the row is not about keeps. */
     private static final float DIM = 0.3f;
@@ -97,7 +102,9 @@ final class BorderSample {
                             node.box().border().left},
                     radii, border, style.argb(StylePropertyRegistry.BORDER_TOP_COLOR),
                     style.argb(StylePropertyRegistry.BORDER_BOTTOM_COLOR),
-                    length(style, StylePropertyRegistry.OUTLINE_WIDTH), style.argb(StylePropertyRegistry.OUTLINE_COLOR),
+                    style.get(StylePropertyRegistry.OUTLINE_STYLE).draws()
+                            ? length(style, StylePropertyRegistry.OUTLINE_WIDTH) : 0f,
+                    style.argb(StylePropertyRegistry.OUTLINE_COLOR),
                     offsets, style.isSet(StylePropertyRegistry.BORDER_LEFT_COLOR),
                     style.isSet(StylePropertyRegistry.OUTLINE_COLOR));
         }
@@ -154,7 +161,7 @@ final class BorderSample {
             LiveEdits.setInline(box, StyleFields.propertyOf(corners.longhands().get(i)),
                     CssValues.px(Math.round(edge.radii()[i] * scale * 10d) / 10d));
         }
-        box.toggleClass(LIT_CLASS, focus == Part.RADIUS);
+        box.setState(LIT_STATE, focus == Part.RADIUS);
 
         // THE BORDER, each side at its step, in the element's own colors. The shape's row draws everything lit: the
         // corners are what the border and outline follow.
@@ -162,6 +169,7 @@ final class BorderSample {
         for (int i = 0; i < 4; i++) {
             LiveEdits.setInline(box, StyleFields.propertyOf(sides.longhands().get(i)), CssValues.px(step(edge.borders()[i])));
         }
+        for (StyleProperty<?> style : LINE_STYLES) LiveEdits.setInline(box, style, "solid");
         boolean borderLit = focus != Part.OUTLINE && focus != Part.OFFSET;
         int border = edge.borderSet() ? visible(edge.borderColor()) : NEUTRAL;
         LiveEdits.setInline(box, StylePropertyRegistry.BORDER_LEFT_COLOR, CssValues.color(dim(border, borderLit)));
@@ -172,6 +180,7 @@ final class BorderSample {
                 CssValues.color(dim(edge.bottomColor() == edge.borderColor() ? border : visible(edge.bottomColor()), borderLit)));
 
         // THE OUTLINE, at its step and its offset's.
+        LiveEdits.setInline(box, StylePropertyRegistry.OUTLINE_STYLE, "solid");
         LiveEdits.setInline(box, StylePropertyRegistry.OUTLINE_WIDTH, CssValues.px(step(edge.outlineWidth())));
         int outline = edge.outlineSet() ? visible(edge.outlineColor()) : NEUTRAL;
         LiveEdits.setInline(box, StylePropertyRegistry.OUTLINE_COLOR, CssValues.color(dim(outline, focus != Part.BORDER)));
@@ -191,7 +200,7 @@ final class BorderSample {
     private static final float MAX_OFFSET = 4f;
 
     /** On the box when the shape is the row's subject: the sheet lights its fill. */
-    static final String LIT_CLASS = "__lit__";
+    static final String LIT_STATE = "lit";
 
     /** A length as the sample draws it: none, a hairline, two pixels for a few, three for more. */
     static float step(float px) {

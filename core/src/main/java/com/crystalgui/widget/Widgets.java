@@ -1,5 +1,6 @@
 package com.crystalgui.widget;
 
+import com.crystalgui.ui.dom.GeneratedBox;
 import com.crystalgui.core.collection.tree.TreeDataSource;
 import com.crystalgui.core.property.ObservableList;
 import com.crystalgui.graph.NodeTypeRegistry;
@@ -11,6 +12,7 @@ import com.crystalgui.ui.dom.NodeContract;
 import com.crystalgui.ui.dom.NodeKinds;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.dom.UIElementRegistry;
+import com.crystalgui.widget.svg.SvgKinds;
 import com.crystalgui.widget.scene.SceneView;
 import com.crystalgui.widget.game.BlockView;
 import com.crystalgui.widget.game.LabelView;
@@ -194,6 +196,8 @@ public final class Widgets implements NodeKinds {
         // engine answered the lowercased class name instead, which is the fallback that left 32 tags
         // matching by accident and ToolWindowFrame matching nothing at all.
         // A PANEL'S NOTE, placed by its container: nothing a document holds, so the Library does not list it.
+        // An svg and what it holds: read from SVG text by SvgElement.parse, never built from a description
+        SvgKinds.register();
         UIElementRegistry.register(EmptyState.NAME, () -> new EmptyState(""), NodeContract.INERT, KindInfo.hidden());
         // A DEBUG READOUT, never part of a document: hidden from the Library, registered so `framestats`
         // is a real tag the UA sheet can size and colour.
@@ -224,6 +228,7 @@ public final class Widgets implements NodeKinds {
         // ── text ─────────────────────────────────────────────────────────────
         // The engine's one text leaf AND the widget layer's label -- D15 merged `ui.box.TextNode` into
         // it, so the `text` tag is registered here rather than from a static block in `ui.box`.
+        GeneratedBox.register(UIText::new, UIImage::new);
         UIElementRegistry.register(UIText.NAME, UIText::new, UIText.CONTRACT,
                 KindInfo.named("Text").glyph(GlyphRole.TEXT).inCategory(TEXT)
                         .synonyms("label", "string", "caption").describedAs("A run of text that wraps to its width.")

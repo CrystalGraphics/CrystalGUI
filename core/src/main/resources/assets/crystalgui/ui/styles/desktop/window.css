@@ -1,0 +1,230 @@
+/* Window: what an app opens in on the desktop.
+ *
+ *   window                          :state(active | maximized | fullscreen | pinned | glass | page-glass | adopted | ...)
+ *                                   .app-<id>, and .dock-window or .tool-window for the editor's own
+ *     .window-title-bar
+ *       .window-title-icon  .window-title
+ *       .window-caption             the app's menu bar, when it gives one
+ *       .window-controls
+ *         .window-action            an app's own button, :state(on)
+ *         .window-pin  .window-minimize  .window-maximize  .window-close
+ *     .window-content               the app's page
+ *
+ * What the app gave the title bar has :state(in-caption) while it's there. How windows move: window-motion.css.
+ * A theme sets --window-* (themes/base.css, Windows).
+ */
+
+window {
+    min-width: 240px;
+    max-width: 100%;
+    min-height: 96px;
+    max-height: 100%;
+    resize: both;
+    outline: var(--window-outline);
+    border-radius: var(--window-radius);
+    box-shadow: var(--window-shadow);
+    background: var(--window-glass-tint);
+    backdrop-filter: var(--window-glass) fallback(var(--window-bg));
+    color: var(--window-fg);
+    /* An app's theme starts here, below the desktop that :root gives the player's font */
+    font-family: var(--font-ui);
+
+    &:state(maximized) {
+        resize: none;
+        border-radius: 0;
+    }
+
+    &:state(fullscreen) {
+        border-width: 0;
+        border-radius: 0;
+    }
+
+    /* WindowGeometryTransition may take it past the work area on its way */
+    &:state(resizing) {
+        max-width: none;
+        max-height: none;
+    }
+
+    /* Drawn, but barely: one hidden outright would have no picture to fade in from */
+    &:state(handover) {
+        opacity: 0.003;
+    }
+}
+
+/* Its own picture, so moving one repaints nothing */
+.desktop-windows > window {
+    will-change: transform;
+}
+
+.window-content {
+    width: 100%;
+    flex-grow: 1;
+    flex-shrink: 1;
+    overflow: auto;
+    border-radius: 0 0 var(--window-radius) var(--window-radius);
+    background: var(--window-bg);
+
+    window:is(:state(glass), :state(page-glass)) > & {
+        background: none;
+    }
+
+    window:is(:state(maximized), :state(fullscreen)) > & {
+        border-radius: 0;
+    }
+}
+
+/* The page has a backdrop-filter of its own, so only the title bar keeps the window's */
+window:state(page-glass) {
+    background: none;
+
+    > .window-title-bar {
+        background: linear-gradient(180deg, var(--window-title-glass-tint), var(--window-title-glass-tint))
+                    var(--window-glass-tint);
+        backdrop-filter: var(--window-glass) fallback(var(--window-bg));
+    }
+}
+
+/* ── The title bar ─────────────────────────────────────────────────────────────────────────────────────── */
+
+.window-title-bar {
+    width: 100%;
+    min-height: var(--window-title-height);
+    flex-direction: row;
+    flex-shrink: 0;
+    align-items: center;
+    padding-left: 10px;
+    border-radius: var(--window-radius) var(--window-radius) 0 0;
+    background: var(--window-title-glass-tint);
+    color: var(--window-title-active-fg);
+
+    window:is(:state(maximized), :state(fullscreen)) > & {
+        border-radius: 0;
+    }
+}
+
+.window-title-icon {
+    width: 24px;
+    height: 24px;
+    margin-right: 8px;
+    padding: 4px;
+    border-radius: var(--window-icon-radius);
+}
+
+.window-title {
+    min-width: 0;
+    flex: 1 0 0;
+    overflow: hidden;
+    font-size: var(--font-size-small);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.window-caption {
+    min-width: 0;
+    flex-direction: row;
+    flex-shrink: 1;
+    align-items: center;
+    overflow: clip;
+
+    > clientportal {
+        overflow: clip;
+    }
+}
+
+/* The host's mark on an app from a server, in the shell's own title bar, where the app can't reach it */
+.server-mark {
+    flex-shrink: 0;
+    margin-right: 6px;
+    padding: 1px 6px;
+    border: 1px solid var(--accent);
+    border-radius: var(--radius-control);
+    color: var(--fg-secondary);
+    font-size: var(--font-size-caption);
+}
+
+/* ── Its buttons ───────────────────────────────────────────────────────────────────────────────────────── */
+
+.window-controls {
+    flex-direction: row;
+    flex-shrink: 0;
+    align-self: stretch;
+    align-items: stretch;
+    gap: 0;
+
+    > clientportal {
+        align-self: center;
+    }
+}
+
+.window-action,
+.window-pin,
+.window-minimize,
+.window-maximize,
+.window-close {
+    width: var(--activity-bar-width);
+    min-width: 0;
+    min-height: 0;
+    flex-shrink: 0;
+    align-self: stretch;
+    padding: 4px 10px;
+    border-radius: 0;
+    background: none;
+    overlay-size: contain;
+    overlay-origin: content-box;
+    color: var(--glass-mark-fg);
+}
+
+.window-settings { overlay: icon("crystalgui:actions/settings"); }
+.window-minimize { overlay: icon("crystalgui:window/minimize"); }
+
+.window-maximize {
+    overlay: icon("crystalgui:window/maximize");
+
+    window:state(maximized) & {
+        overlay: icon("crystalgui:window/restore");
+    }
+}
+
+.window-pin {
+    overlay: icon("crystalgui:actions/pin");
+
+    &:hover {
+        overlay: icon("crystalgui:actions/pin-hover");
+    }
+
+    window:state(pinned) & {
+        overlay: icon("crystalgui:actions/pin-on");
+    }
+}
+
+.window-close {
+    overlay: icon("crystalgui:actions/close");
+}
+
+.window-action:hover,
+.window-action:state(on) {
+    background-color: var(--hover-bg);
+}
+
+.window-pin:hover,
+.window-minimize:hover,
+.window-maximize:hover {
+    background-color: var(--window-control-hover-bg);
+    color: var(--window-control-hover-fg);
+}
+
+.window-close:hover {
+    background-color: var(--window-close-hover-bg);
+    color: var(--window-close-hover-fg);
+}
+
+/* ── Resizing: 12px to grab, 8px of it outside the window ──────────────────────────────────────────────── */
+window {
+    > resizer:state(top), > resizer:state(bottom) { height: 12px; }
+    > resizer:state(left), > resizer:state(right) { width: 12px; }
+
+    > resizer:state(top), > resizer:state(top-left), > resizer:state(top-right) { top: -8px; }
+    > resizer:state(bottom), > resizer:state(bottom-left), > resizer:state(bottom-right) { bottom: -8px; }
+    > resizer:state(left), > resizer:state(top-left), > resizer:state(bottom-left) { left: -8px; }
+    > resizer:state(right), > resizer:state(top-right), > resizer:state(bottom-right) { right: -8px; }
+}

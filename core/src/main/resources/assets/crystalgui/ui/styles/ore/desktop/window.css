@@ -1,0 +1,9 @@
+/* The buttons in a window's title bar keep their built-in look. */
+
+.window-action,
+.window-pin,
+.window-minimize,
+.window-maximize,
+.window-close {
+    all: revert;
+}

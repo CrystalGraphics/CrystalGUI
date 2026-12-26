@@ -32,8 +32,8 @@ public enum GlyphRole {
     /** A kind some other mod added and said nothing about. */
     ADDON;
 
-    /** {@code __glyph-control__} — the class a row's glyph carries for this role. */
+    /** {@code glyph-control} — the class a row's glyph carries for this role. */
     public String cssClass() {
-        return "__glyph-" + name().toLowerCase(Locale.ROOT) + "__";
+        return "glyph-" + name().toLowerCase(Locale.ROOT);
     }
 }

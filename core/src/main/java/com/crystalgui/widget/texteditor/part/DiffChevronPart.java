@@ -105,7 +105,7 @@ public final class DiffChevronPart extends EditorViewPart {
             // slide away at double speed, vanishing after a row or two of scrolling while looking
             // perfectly placed at the top of the document.
             chevron.setScrollExempt(true);
-            // NO TEXT CHILD: the mark is icons/general/action/doubleArrowRight.svg, applied as a
+            // NO TEXT CHILD: the mark is icons/actions/move-right.svg, applied as a
             // background by the sheet. Spelling it as a glyph would depend on the bundled font having
             // U+00BB, and Minecraft.otf is already known to be missing characters that look
             // safe -- a missing one draws tofu rather than failing.

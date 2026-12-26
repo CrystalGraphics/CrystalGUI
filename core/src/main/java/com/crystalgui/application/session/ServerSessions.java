@@ -32,6 +32,7 @@ final class ServerSessions {
 
     private static final Logger LOGGER = CrystalGuiCore.LOGGER;
     /** Each session by its object's instance: what the session object's commands and calls are handed. */
+    // Threads: guarded by itself
     private static final Map<SessionWire.SessionData, AppSession> BY_DATA = new IdentityHashMap<>();
     /** By-name messages logged once each, by kind and name. */
     private static final Set<String> UNHANDLED = ConcurrentHashMap.newKeySet();

@@ -9,8 +9,6 @@ import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotSame;
-import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 /**
@@ -121,30 +119,6 @@ public class SplitViewNAryTest extends UiDocumentTestBase {
         assertFalse(split.removePane(0));
         assertFalse(split.removePane(1));
         assertEquals(2, split.paneCount());
-    }
-
-    /**
-     * <b>{@code __first__} and {@code __second__} follow position, not identity.</b>
-     *
-     * <p>They are public constants and part of the widget's contract, so a theme may target them. A pane
-     * inserted at the front has to take the class with it — otherwise the rule stays on whatever used to
-     * be first and the new leading pane gets nothing.</p>
-     */
-    @Test
-    public void paneClassesTrackPositionAfterAnInsert() {
-        setUp(SplitView.Orientation.HORIZONTAL);
-        UIElement wasFirst = split.pane(0);
-
-        UIElement inserted = split.insertPane(0);
-        frame();
-
-        assertSame(inserted, split.pane(0));
-        assertNotSame(wasFirst, split.pane(0));
-        assertTrue("the new leading pane carries __first__", inserted.hasClass(SplitView.FIRST_CLASS));
-        assertFalse("and the old one gave it up", wasFirst.hasClass(SplitView.FIRST_CLASS));
-        assertTrue(wasFirst.hasClass(SplitView.SECOND_CLASS));
-        assertTrue("every pane keeps the uniform hook", inserted.hasClass(SplitView.PANE_CLASS));
-        assertTrue(wasFirst.hasClass(SplitView.PANE_CLASS));
     }
 
     // ── The semantic nesting cannot reproduce ───────────────────────────────────────────────────

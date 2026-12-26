@@ -57,24 +57,23 @@ public final class LayerStack extends ValueControl<List<String>> {
 
     public static final Name NAME = Name.of("layerstack");
 
-    public static final String STACK_CLASS = "__layer-stack__";
-    public static final String ROW_CLASS = "__layer-row__";
-    public static final String SAMPLE_CLASS = "__layer-sample__";
+    public static final String ROW_CLASS = "layer-row";
+    public static final String SAMPLE_CLASS = "layer-sample";
     /** What a sample holds when the layer needs something to act on. @see #sample */
-    public static final String SAMPLE_TEXT_CLASS = "__layer-sample-text__";
-    public static final String TEXT_CLASS = "__layer-text__";
+    public static final String SAMPLE_TEXT_CLASS = "layer-sample-text";
+    public static final String TEXT_CLASS = "layer-text";
     /** What a layer is applied to when no {@link #sample} is given. */
-    public static final String PLATE_CLASS = "__layer-sample-plate__";
-    public static final String ACTIVE_CLASS = "__active__";
+    public static final String PLATE_CLASS = "layer-sample-plate";
+    public static final String ACTIVE_STATE = "active";
     /** The inset box inside the stack, holding the header and the rows. */
-    public static final String BOX_CLASS = "__layer-box__";
-    public static final String HEADER_CLASS = "__layer-header__";
-    public static final String TITLE_CLASS = "__layer-title__";
-    public static final String COUNT_CLASS = "__layer-count__";
-    public static final String ADD_CLASS = "__layer-add__";
-    public static final String LIST_CLASS = "__layer-list__";
+    public static final String BOX_CLASS = "layer-box";
+    public static final String HEADER_CLASS = "layer-header";
+    public static final String TITLE_CLASS = "layer-title";
+    public static final String COUNT_CLASS = "layer-count";
+    public static final String ADD_CLASS = "layer-add";
+    public static final String LIST_CLASS = "layer-list";
     /** On a row's reorder and remove buttons. */
-    public static final String ACTION_CLASS = "__layer-action__";
+    public static final String ACTION_CLASS = "layer-action";
 
     /** The stack a right-clicked row belongs to. */
     public static final DataKey<LayerStack> STACK = DataKey.create("uibuilder.layerStack", LayerStack.class);
@@ -88,9 +87,9 @@ public final class LayerStack extends ValueControl<List<String>> {
     public static final String DUPLICATE = "uibuilder.layers.duplicate";
     public static final String VISIBLE = "uibuilder.layers.visible";
     /** On a row whose layer is switched off, and on its eye. */
-    public static final String OFF_CLASS = "__off__";
+    public static final String OFF_STATE = "off";
     /** On a row's eye. */
-    public static final String EYE_CLASS = "__layer-eye__";
+    public static final String EYE_CLASS = "layer-eye";
     public static final String REMOVE = "uibuilder.layers.remove";
 
     private static final ContextMenu ROW_MENU = ContextMenu.builder()
@@ -126,7 +125,6 @@ public final class LayerStack extends ValueControl<List<String>> {
         super(NAME, ConfigDescriptor.of(id, "", ConfigDescriptor.Kind.ARRAY), List.of());
         this.property = property;
         this.selected = selected;
-        addClass(STACK_CLASS);
         header.addClass(HEADER_CLASS);
         title.addClass(TITLE_CLASS);
         count.addClass(COUNT_CLASS);
@@ -282,8 +280,8 @@ public final class LayerStack extends ValueControl<List<String>> {
             // AS A PERSON READS IT: #CF0600 rather than the writer's #CF0600FF, 24.5px rather than 24.49px.
             row.text.setText(CssValues.readable(layer));
             boolean off = CssValues.isOff(shown.get(i));
-            row.toggleClass(OFF_CLASS, off);
-            row.eye.toggleClass(OFF_CLASS, off);
+            row.setState(OFF_STATE, off);
+            row.eye.setState(OFF_STATE, off);
             row.eye.setDisplayed(hideable);
         }
         count.setText(String.valueOf(shown.size()));
@@ -292,7 +290,7 @@ public final class LayerStack extends ValueControl<List<String>> {
 
     private void paintSelection() {
         int at = selected.get() == null ? 0 : selected.get();
-        for (int i = 0; i < rows.size(); i++) rows.get(i).toggleClass(ACTIVE_CLASS, i == at);
+        for (int i = 0; i < rows.size(); i++) rows.get(i).setState(ACTIVE_STATE, i == at);
     }
 
     /**
@@ -302,10 +300,10 @@ public final class LayerStack extends ValueControl<List<String>> {
     private void revealSelection() {
         UIDocument window = document();
         if (window == null) return;
-        window.animation().afterLayout(this, delta -> {
+        window.scheduler().afterLayout(this, (delta, self) -> {
             int at = selected.get() == null ? 0 : selected.get();
             if (at >= 0 && at < rows.size() && rows.get(at).box() != null) rows.get(at).box().scrollIntoView(Box.Reach.NEAREST);
-            return false;
+            { self.disconnect(); return; }
         });
     }
 
@@ -335,7 +333,7 @@ public final class LayerStack extends ValueControl<List<String>> {
         Row row = new Row(index);
         row.addClass(ROW_CLASS);
         row.setHitTest(true);
-        row.onMouseDown.attachListener((element, event) -> selected.set(index), false, true);
+        row.onMouseDown.connect(event -> selected.set(index));
 
         row.sample.addClass(SAMPLE_CLASS);
         if (sampleBuilder != null) {
@@ -355,12 +353,12 @@ public final class LayerStack extends ValueControl<List<String>> {
         // THE EYE, as a design tool's layer row has one: hides without deleting, and stays up while hidden.
         row.eye.addClass(EYE_CLASS);
         row.eye.setHitTest(true);
-        row.eye.onMouseDown.attachListener((element, event) -> {
+        row.eye.onMouseDown.connect(event -> {
             if (event.getButtonId() != CgMouseCodes.LEFT_BUTTON) return;
             toggleVisible(index);
             event.preventDefault();
             event.stopPropagation();
-        }, false, true);
+        });
         row.append(row.eye);
 
         if (reorderable) {

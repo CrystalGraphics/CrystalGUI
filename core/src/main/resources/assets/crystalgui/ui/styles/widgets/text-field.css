@@ -1,0 +1,42 @@
+/* Text boxes.
+ *
+ *   textfield             :blank shows the hint, :invalid, :disabled
+ *                         :state(conflict)           what's typed is already taken, such as a file's name
+ *                         :state(has-emoji-button)   it draws a button at its right end
+ *
+ * A theme sets --field-* and --radius-control.
+ */
+
+textfield {
+    height: 32px;
+    align-items: center;
+    padding: 6px;
+    border-radius: var(--radius-control);
+    background: var(--field-bg);
+    color: var(--field-fg);
+    /* Its own, not the page's, as a browser's form controls have */
+    text-align: left;
+
+    &:blank {
+        color: var(--field-placeholder);
+    }
+
+    &:invalid {
+        background: var(--field-invalid-bg);
+        color: var(--field-invalid-fg);
+    }
+
+    &:state(conflict) {
+        border: var(--border-width) solid var(--field-conflict-border);
+        outline-color: var(--field-conflict-border);
+    }
+
+    &:state(has-emoji-button) {
+        padding-right: 30px;
+    }
+
+    &:disabled {
+        background: var(--field-disabled-bg);
+        color: var(--field-disabled-fg);
+    }
+}

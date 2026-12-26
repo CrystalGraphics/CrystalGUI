@@ -1,0 +1,140 @@
+# The pictures in docs/css/core/14-mixins-and-functions.md, in the order the page shows them.
+#   python tools/studio/studio.py take css/core/14-mixins-and-functions
+
+page = "docs/css/core/14-mixins-and-functions.md"
+images = "docs/images/css/core/14-mixins-and-functions"
+examples = ["css/core/14-mixins-and-functions"]
+scene = "default"
+
+[defaults]
+app = "wolfquest:loot"
+sheet = "wolfquest:loot"
+window = [40, 60, 860, 360]
+scale = 2
+crop = ".loot"
+around = 0
+
+[lesson]
+starter = "docs/examples/css/core/14-mixins-and-functions"
+sheet = "src/main/resources/assets/wolfquest/ui/styles/loot.css"
+top = ["@function", "@mixin"]
+remove = { 3 = ["@mixin --rarity"], 5 = ["@mixin --rarity(--colour)"], 6 = ["@mixin --rarity(--colour, --glow: 0px)"] }
+place = { "@mixin --rarity" = ".loot", "@mixin --rarity(--colour)" = ".loot", "@mixin --rarity(--colour, --glow: 0px)" = ".loot", "@mixin --rarity(--colour, --level: 0)" = ".loot", "@function --shine(--level)" = "@mixin --rarity(--colour, --glow: 0px)", "@function --shade(--colour)" = "@mixin --rarity(--colour, --level: 0)" }
+
+# Where you'd use it: four small game UIs
+
+[[picture]]
+name = "make"
+on = ".scene"
+crop = ".scene"
+around = 0
+columns = 2
+scale = 3
+window = [20, 20, 640, 400]
+cursor = false
+css = '''
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 280px; height: 220px; position: relative; align-items: center; justify-content: center; background: #2b3445; }
+text { color: #f8fafc; font-size: 15px; white-space: nowrap; }
+
+'''
+panel = [
+    { label = "keys", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "grid", children = [{ class = "k w", children = [{ kind = "text", text = "W" }] }, { class = "k a", children = [{ kind = "text", text = "A" }] }, { class = "k s", children = [{ kind = "text", text = "S" }] }, { class = "k d", children = [{ kind = "text", text = "D" }] }] }] }] }, rules = '''
+@mixin --key(--c) {
+    background: var(--c);
+    box-shadow: 0 8px 0 color-mix(in srgb, var(--c) 55%, black);
+}
+.grid { width: 180px; flex-direction: row; flex-wrap: wrap; gap: 18px; }
+.k { width: 74px; height: 70px; align-items: center; justify-content: center; border-radius: 14px; }
+.k text { color: #1d2431; font-size: 32px; font-weight: bold; }
+.w { @apply --key(#f1f5f9); }
+.a { @apply --key(#6fdc8c); }
+.s { @apply --key(#ffd257); }
+.d { @apply --key(#ff7b6b); }
+''' },
+    { label = "messages", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "col", children = [{ class = "x a", children = [{ kind = "text", text = "Quest complete" }] }, { class = "x b", children = [{ kind = "text", text = "Your wolf is hurt" }] }, { class = "x c", children = [{ kind = "text", text = "A merchant arrived" }] }] }] }] }, rules = '''
+@mixin --toast(--c) {
+    border-left: 8px solid var(--c);
+    background: color-mix(in srgb, var(--c) 25%, #141a26);
+}
+.col { width: 230px; gap: 12px; }
+.x { padding: 11px 14px; border-radius: 12px; }
+.x text { font-size: 18px; font-weight: bold; }
+.a { @apply --toast(#54d98c); }
+.b { @apply --toast(#ff6b5e); }
+.c { @apply --toast(#5fb4ff); }
+''' },
+    { label = "orbs", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "row", children = [{ class = "o a", children = [{ kind = "text", text = "❤️" }] }, { class = "o b", children = [{ kind = "text", text = "💧" }] }, { class = "o c", children = [{ kind = "text", text = "⚡" }] }] }] }] }, rules = '''
+@mixin --orb(--c) {
+    border: 4px solid color-mix(in srgb, var(--c) 45%, white);
+    background: radial-gradient(circle at 35% 30%, white, var(--c) 45%, color-mix(in srgb, var(--c) 40%, black));
+}
+.row { flex-direction: row; gap: 10px; }
+.o { width: 80px; height: 80px; align-items: center; justify-content: center; border-radius: 40px; }
+.o text { font-size: 30px; }
+.a { @apply --orb(#e03c3c); }
+.b { @apply --orb(#3c7be0); }
+.c { @apply --orb(#e0b03c); }
+''' },
+    { label = "buttons", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "col", children = [{ class = "x a", children = [{ kind = "text", text = "Play" }] }, { class = "x b", children = [{ kind = "text", text = "Friends" }] }, { class = "x c", children = [{ kind = "text", text = "Shop" }] }] }] }] }, rules = '''
+@mixin --chunky(--c) {
+    background: linear-gradient(to bottom, color-mix(in srgb, var(--c) 70%, white), var(--c));
+    box-shadow: 0 6px 0 color-mix(in srgb, var(--c) 50%, black);
+}
+.col { gap: 18px; }
+.x { width: 180px; height: 44px; align-items: center; justify-content: center; border-radius: 14px; }
+.x text { font-size: 22px; font-weight: bold; }
+.a { @apply --chunky(#3fae5f); }
+.b { @apply --chunky(#3f86d8); }
+.c { @apply --chunky(#e8862b); }
+''' },
+]
+
+# At the top: the whole collection
+
+[[picture]]
+name = "finished"
+step = 7
+
+# The mod as it starts: one dressed card
+
+[[picture]]
+name = "start"
+css_file = "docs/examples/css/core/14-mixins-and-functions/src/main/resources/assets/wolfquest/ui/styles/loot.css"
+
+# The steps that change something
+
+[[picture]]
+name = "step-2"
+step = 2
+
+
+[[picture]]
+name = "step-3"
+step = 3
+
+
+[[picture]]
+name = "step-4"
+step = 4
+
+
+[[picture]]
+name = "step-5"
+step = 5
+
+# Step 7: the light before and after
+
+[[picture]]
+name = "step-7"
+step = 7
+crop = ".epic"
+around = 22
+scale = 2.4
+panel = [{ label = "var(--colour)", rules = ".epic { background: radial-gradient(circle, #bb6bff, #12141f); }" }, { label = "--shade(var(--colour))" }]
+
+# Try it yourself: a mythic stick
+
+[[picture]]
+name = "try-it-1"
+answer = "a mythic stick"

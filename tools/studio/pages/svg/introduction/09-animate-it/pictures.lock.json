@@ -1,0 +1,40 @@
+{
+ "answer-twinkle": {
+  "inputs": "8313a7806750beeb",
+  "file": "8cd457ead4e7dc10",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "fade": {
+  "inputs": "9f073cea1db14c7e",
+  "file": "101eebaca1669875"
+ },
+ "finished": {
+  "inputs": "69d8ffc6005699cc",
+  "file": "3b43d91410cf4d00",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "fizz": {
+  "inputs": "109b8b114fd3f7d0",
+  "file": "e35d0919b3dba7f4"
+ },
+ "heart-beats": {
+  "inputs": "dbb6e05be1a51e87",
+  "file": "41070d2831903f4b"
+ },
+ "heart-jumps": {
+  "inputs": "ee328d44b81d0ef8",
+  "file": "2f3e6661ec042fbf"
+ },
+ "rise": {
+  "inputs": "999a92398bb84f35",
+  "file": "b1166bf74aee4ac0"
+ },
+ "slosh": {
+  "inputs": "6a0b00a5f121ee18",
+  "file": "73e4bbd5a76caca7"
+ },
+ "snap": {
+  "inputs": "b268b79d4fbf4e87",
+  "file": "4343eeef1a6f12ee"
+ }
+}

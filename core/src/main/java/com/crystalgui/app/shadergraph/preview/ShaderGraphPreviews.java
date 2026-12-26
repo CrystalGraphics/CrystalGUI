@@ -11,7 +11,7 @@ import com.crystalgraphics.shadergraph.CgPreviewRenderer;
 import com.crystalgraphics.shadergraph.CgShaderGraph;
 import com.crystalgraphics.shadergraph.CgShaderNodeRegistry;
 import com.crystalgui.render.CgUiPaintContext;
-import com.crystalgui.ui.service.Animation;
+import com.crystalgui.ui.service.FrameScheduler;
 import com.crystalgui.widget.graph.GraphNode;
 import com.crystalgui.widget.graph.GraphContext;
 
@@ -110,7 +110,7 @@ public final class ShaderGraphPreviews  {
     /**
      * Gives every node a preview slot, and starts ticking.
      *
-     * <p>Attaching a slot is what makes {@code __preview__} appear — {@link GraphNode#preview()} creates it
+     * <p>Attaching a slot is what makes {@code node-preview} appear — {@link GraphNode#preview()} creates it
      * lazily, so a node that never asks stays the height of its ports. A second call slots the nodes added
      * since and registers nothing again: the extension attaches while the view is still empty, and the view
      * attaches once it has nodes.</p>

@@ -1,0 +1,64 @@
+# The clips in docs/css/reference/motion/web-animations-api.md, in order.
+#   python tools/studio/studio.py take css/reference/motion/web-animations-api
+
+page = "docs/css/reference/motion/web-animations-api.md"
+images = "docs/images/css/reference/motion/web-animations-api"
+examples = ["css/reference/motion/web-animations-api"]
+scene = "default"
+
+[defaults]
+sheet = "moves:moves"
+crop = "window"
+around = 0
+
+[[picture]]
+name = "spin"
+app = "moves:spin"
+window = [400, 120, 420, 300]
+clip = { seconds = 3.0, fps = 30, start = [["point", "window", 60, 270]], later = [
+    [0.3, ["glide", ".card", 0.5]], [1.0, ["click", ".card"]],
+] }
+
+[[picture]]
+name = "control"
+app = "moves:control"
+window = [300, 120, 700, 200]
+clip = { seconds = 6.0, fps = 30, start = [["point", "button @ Pause"]], later = [
+    [1.0, ["click", "button @ Pause"]], [1.3, ["glide", "button @ Play", 0.4]], [2.0, ["click", "button @ Play"]],
+    [2.2, ["glide", "button @ Reverse", 0.4]], [2.9, ["click", "button @ Reverse"]],
+    [3.2, ["glide", "button @ Twice as fast", 0.4]], [3.9, ["click", "button @ Twice as fast"]],
+] }
+
+[[picture]]
+name = "timing"
+app = "moves:timing"
+window = [300, 90, 700, 400]
+clip = { seconds = 3.4, fps = 30, start = [["point", "button @ Play"]], later = [[0.5, ["click", "button @ Play"]]] }
+
+[[picture]]
+name = "composite"
+app = "moves:composite"
+window = [300, 120, 700, 270]
+clip = { seconds = 2.6, fps = 30, start = [["point", "button @ Play"]], later = [[0.5, ["click", "button @ Play"]]] }
+
+[[picture]]
+name = "together"
+app = "moves:together"
+window = [300, 60, 700, 480]
+clip = { seconds = 4.2, fps = 30, start = [["point", "button @ Play"]], later = [[0.5, ["click", "button @ Play"]]] }
+
+[[picture]]
+name = "trigger"
+app = "moves:trigger"
+window = [400, 90, 420, 300]
+clip = { seconds = 4.0, fps = 30, start = [["point", ".games", 160, 120]], later = [
+    [0.8, ["scroll", ".games", 1]], [1.2, ["scroll", ".games", 1]], [1.6, ["scroll", ".games", 1]], [2.0, ["scroll", ".games", 1]],
+] }
+
+[[picture]]
+name = "recolour"
+app = "moves:recolour"
+window = [400, 120, 420, 240]
+clip = { seconds = 4.8, fps = 30, start = [["point", "window", 60, 215]], later = [
+    [0.8, ["glide", "button @ Alert", 0.5]], [2.4, ["click", "button @ Alert"]],
+] }

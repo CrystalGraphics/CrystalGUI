@@ -1,5 +1,108 @@
 package com.crystalgui.style.property;
 
+import com.crystalgui.style.property.visual.inline.InlineDisplay;
+import com.crystalgraphics.api.text.CgCjkRules;
+import com.crystalgraphics.api.text.CgDecorationRules;
+import com.crystalgui.style.property.layout.LegacyBoxProperties;
+import com.crystalgui.style.property.visual.AcceptedProperties;
+import com.crystalgui.style.property.visual.BoxReflect;
+import com.crystalgui.style.property.visual.WebkitAxisProperties;
+import com.crystalgui.style.property.visual.WebkitInertProperties;
+import com.crystalgui.style.property.visual.border.BorderRadiusProperties;
+import com.crystalgui.style.property.visual.border.CornerShapeProperties;
+import com.crystalgui.style.property.visual.compat.WebCompat;
+import com.crystalgui.style.property.visual.svg.SvgProperties;
+import com.crystalgui.style.property.visual.text.CjkValues;
+import com.crystalgui.style.property.visual.text.TextEmphasis;
+import com.crystalgui.style.property.visual.text.DecorationInset;
+import com.crystalgraphics.api.text.CgHyphens;
+import com.crystalgui.style.property.visual.text.Hyphenate;
+import com.crystalgui.style.property.visual.text.TextBoxEdge;
+import com.crystalgui.style.property.visual.text.TextBoxTrim;
+import com.crystalgui.style.property.visual.text.TextSecurity;
+import com.crystalgui.style.property.visual.text.VerticalAlign;
+import com.crystalgui.style.property.visual.text.font.FontSizeAdjust;
+import com.crystalgui.style.property.visual.text.font.FontAlternates;
+import com.crystalgraphics.api.text.CgJustify;
+import com.crystalgui.style.property.visual.text.LineClamp;
+import com.crystalgui.style.property.visual.text.TextAlignLast;
+import com.crystalgui.style.property.visual.text.TextIndent;
+import com.crystalgui.style.property.visual.text.TabSize;
+import java.util.function.Function;
+import com.crystalgui.style.property.visual.text.font.FontSynthesis;
+import com.crystalgui.style.property.visual.text.font.FontOpticalSizing;
+import com.crystalgui.style.property.visual.text.font.FontWidth;
+import com.crystalgui.style.property.visual.text.font.FontVariations;
+import com.crystalgui.style.property.visual.text.font.FontFeatures;
+import com.crystalgui.style.property.visual.transform.TransformStyle;
+import com.crystalgui.style.property.visual.transform.BackfaceVisibility;
+import com.crystalgui.style.property.visual.transform.PerspectiveValue;
+import com.crystalgui.style.property.visual.scroll.ScrollbarGutter;
+import com.crystalgui.style.property.visual.scroll.ScrollTargetGroup;
+import com.crystalgui.style.property.visual.scroll.ScrollMarkerGroup;
+import com.crystalgui.style.property.visual.scroll.PositionScheme;
+import com.crystalgui.style.property.layout.length.LPAProperty;
+import dev.vfyjxf.taffy.style.LengthPercentageAuto;
+import com.crystalgui.style.property.visual.scroll.OverflowAnchor;
+import com.crystalgui.style.property.visual.scroll.ScrollAxisLock;
+import com.crystalgui.style.property.visual.scroll.ScrollInitialTarget;
+import com.crystalgui.style.property.visual.scroll.ScrollSnapStop;
+import com.crystalgui.style.animation.AnimationGrammar;
+import com.crystalgui.style.property.general.floats.TimeValue;
+import com.crystalgui.style.property.visual.table.TableSizing;
+import com.crystalgui.style.property.visual.table.EmptyCells;
+import com.crystalgui.style.property.visual.table.CaptionSide;
+import com.crystalgui.style.property.visual.table.BorderSpacing;
+import com.crystalgui.style.property.visual.table.BorderCollapse;
+import com.crystalgui.style.property.visual.table.TableDisplay;
+import com.crystalgui.style.property.visual.column.BreakInside;
+import com.crystalgui.style.property.visual.lanes.GridLanes;
+import com.crystalgui.style.property.visual.rule.GapDecoration;
+import com.crystalgui.style.property.visual.column.ColumnBreak;
+import com.crystalgui.style.property.visual.column.ColumnSpan;
+import com.crystalgui.style.property.visual.column.ColumnFill;
+import com.crystalgui.style.CssLength;
+import java.util.ArrayList;
+import com.crystalgui.style.property.visual.anchor.TryOrder;
+import com.crystalgui.style.property.visual.anchor.PositionVisibility;
+import com.crystalgui.style.property.visual.anchor.PositionTry;
+import com.crystalgui.style.property.visual.anchor.PositionArea;
+import com.crystalgui.style.property.visual.LayerList;
+import com.crystalgui.style.property.visual.BackgroundAttachment;
+import com.crystalgui.style.property.general.enums.EnumValue;
+import com.crystalgui.style.property.visual.ContainerType;
+import com.crystalgui.style.property.visual.text.TextWrapStyle;
+import com.crystalgui.style.property.visual.scroll.ScrollSnapAlign;
+import com.crystalgui.style.property.visual.scroll.ScrollSnapType;
+import com.crystalgraphics.api.text.CgDecorationStyle;
+import com.crystalgui.style.property.visual.text.OverflowWrap;
+import com.crystalgraphics.api.text.CgWordBreak;
+import com.crystalgui.style.property.visual.ObjectFit;
+import com.crystalgui.style.property.visual.text.GeneratedContent;
+import com.crystalgui.style.property.visual.text.CounterChanges;
+import com.crystalgui.style.property.visual.text.Quotes;
+import com.crystalgui.style.property.visual.CaretAnimation;
+import com.crystalgui.style.property.visual.CaretShape;
+import com.crystalgui.style.property.visual.Interactivity;
+import com.crystalgui.style.property.visual.ReadingFlow;
+import com.crystalgui.style.property.visual.FieldSizing;
+import com.crystalgui.style.property.visual.transform.TransformBox;
+import com.crystalgui.style.property.visual.motion.OffsetPath;
+import com.crystalgui.style.property.visual.motion.OffsetPoint;
+import com.crystalgui.style.property.visual.motion.OffsetValue;
+import com.crystalgui.style.property.visual.motion.OffsetRotate;
+import com.crystalgui.style.property.visual.text.DecorationLengthValue;
+import java.util.function.Predicate;
+import com.crystalgui.style.transition.TransitionLonghand;
+import com.crystalgui.style.property.visual.ScrollbarColor;
+import com.crystalgui.style.property.visual.ScrollbarWidth;
+import com.crystalgui.style.property.visual.text.LineClampValue;
+import com.crystalgui.style.property.visual.text.LetterSpacingValue;
+import com.crystalgui.style.property.visual.text.TextTransform;
+import com.crystalgui.style.property.visual.transform.TransformPartProperty;
+import com.crystalgui.style.property.visual.PointerEvents;
+import com.crystalgui.style.property.visual.Visibility;
+import com.crystalgui.style.animation.AnimationList;
 import com.crystalgui.style.property.visual.paint.Satin;
 import com.crystalgui.style.property.visual.paint.Bevel;
 import com.crystalgui.style.CssAngle;
@@ -15,8 +118,15 @@ import com.crystalgui.style.property.general.enums.EnumProperty;
 import com.crystalgui.style.property.general.floats.FloatProperty;
 import com.crystalgui.style.property.general.ints.IntProperty;
 import com.crystalgui.style.property.general.strings.StringValue;
+import com.crystalgui.style.property.visual.BackgroundRepeat;
 import com.crystalgui.style.property.visual.BoxOrigin;
 import com.crystalgui.style.property.visual.ClipPath;
+import com.crystalgui.style.property.visual.BorderShape;
+import com.crystalgui.style.property.visual.MaskClip;
+import com.crystalgui.style.property.visual.OverflowClipMargin;
+import com.crystalgui.style.property.visual.OverflowClipMarginValue;
+import com.crystalgui.style.property.visual.MaskMode;
+import com.crystalgui.style.property.visual.BorderShapeProperty;
 import com.crystalgui.style.property.visual.ClipPathProperty;
 import com.crystalgui.style.property.visual.DrawableAlign;
 import com.crystalgui.core.cursor.Cursor;
@@ -29,6 +139,7 @@ import com.crystalgui.style.property.visual.stacking.ZIndex;
 import com.crystalgui.style.property.visual.stacking.ZIndexProperty;
 import com.crystalgui.style.property.visual.Resize;
 import com.crystalgui.style.property.visual.OverscrollBehavior;
+import com.crystalgui.style.property.visual.UserSelect;
 import com.crystalgui.style.property.visual.ScrollBehavior;
 import com.crystalgui.style.property.visual.border.LengthPercent;
 import com.crystalgui.style.property.visual.cursor.CursorImages;
@@ -53,7 +164,6 @@ import com.crystalgui.style.property.visual.OutlineStyle;
 import com.crystalgui.style.property.visual.border.BorderStyle;
 import com.crystalgui.style.property.visual.text.FontSizeValue;
 import com.crystalgui.style.property.visual.text.FontFamilyValue;
-import com.crystalgui.style.property.visual.text.FontRelativeLengthValue;
 import com.crystalgui.style.property.visual.filter.FilterList;
 import com.crystalgui.style.property.visual.filter.FilterProperty;
 import com.crystalgui.style.property.visual.shadow.ShadowGrammar;
@@ -76,8 +186,10 @@ import com.crystalgui.style.property.visual.transform.TransformOriginShorthand;
 import com.crystalgui.style.property.visual.transform.TransformProperty;
 import com.crystalgui.render.image.CgUiImage;
 import com.crystalgui.style.property.visual.backdrop.BackdropFilterValue;
+import com.crystalgui.style.transition.InterpolateSize;
 import com.crystalgui.style.transition.TransitionSpec;
 import com.crystalgui.style.transition.TransitionValue;
+import com.crystalgui.style.transition.ViewTransitionScope;
 import com.crystalgui.style.property.visual.transform.Transform;
 import org.jetbrains.annotations.Nullable;
 
@@ -139,12 +251,12 @@ public class StylePropertyRegistry {
     // object-position. Defaults reproduce the engine's pre-existing behaviour exactly (stretch to
     // the full border box), so adding them changes nothing until a stylesheet opts in. Deliberately
     // NOT transition-enabled — enums don't interpolate.
-    // `background` has no equivalents yet: its rect doubles as the painted box and as the
-    // basis for percentage border-radius, so it can't be re-boxed without redefining border-radius.
     public static final StyleProperty<BoxOrigin> OVERLAY_ORIGIN =
-            create("overlay-origin", BoxOrigin.class, BoxOrigin.BORDER_BOX);
+            create("overlay-origin", BoxOrigin.class, BoxOrigin.BORDER_BOX,
+                    raw -> StyleValue.of(raw, box(raw))).setWriter(StylePropertyRegistry::keyword);
     public static final StyleProperty<DrawableFit> OVERLAY_SIZE =
-            create("overlay-size", DrawableFit.class, DrawableFit.FILL);
+            create("overlay-size", DrawableFit.class, DrawableFit.FILL, DrawableFit.Size::new)
+                    .setWriter(DrawableFit::write);
     public static final StyleProperty<DrawableAlign> OVERLAY_POSITION =
             create("overlay-position", DrawableAlign.class, DrawableAlign.CENTER, DrawableAlign.Value::new)
                     .setWriter(DrawableAlign::write);
@@ -164,13 +276,51 @@ public class StylePropertyRegistry {
      * </pre>
      */
     public static final StyleProperty<Integer> BACKGROUND_TINT = create(new ColorProperty("background-tint", 0xFFFFFFFF));
-    public static final StyleProperty<Float> OPACITY = create("opacity", 1f).setRange(0f, 1f);
+    /**
+     * CSS {@code background-size}. {@code auto}, the initial, draws a picture at its own size; a gradient, a sprite, an
+     * icon and anything else with no size of its own fills the positioning area. One per layer. @see LayerList
+     */
+    public static final StyleProperty<LayerList<DrawableFit>> BACKGROUND_SIZE = create(
+            LayerList.property("background-size", DrawableFit.NONE, DrawableFit.Size::new, DrawableFit::write))
+            .elideReset();
+    /** CSS {@code background-position-x}, initially the area's left edge. {@code background-position} sets it and -y. */
+    public static final StyleProperty<LayerList<DrawableAlign.Axis>> BACKGROUND_POSITION_X = create(
+            LayerList.property("background-position-x", DrawableAlign.Axis.START,
+                    raw -> StyleValue.of(raw, DrawableAlign.Axis.parse(raw, true)), a -> DrawableAlign.Axis.write(a, true)))
+            .elideReset();
+    public static final StyleProperty<LayerList<DrawableAlign.Axis>> BACKGROUND_POSITION_Y = create(
+            LayerList.property("background-position-y", DrawableAlign.Axis.START,
+                    raw -> StyleValue.of(raw, DrawableAlign.Axis.parse(raw, false)), a -> DrawableAlign.Axis.write(a, false)))
+            .elideReset();
+    /** CSS {@code background-repeat}, initially {@code repeat}. One per layer. */
+    public static final StyleProperty<LayerList<BackgroundRepeat>> BACKGROUND_REPEAT = create(
+            LayerList.property("background-repeat", BackgroundRepeat.REPEAT, BackgroundRepeat.Value::new, String::valueOf))
+            .elideReset();
+    /** CSS {@code background-origin}: the area a layer is sized and placed in, initially inside the border. */
+    public static final StyleProperty<LayerList<BoxOrigin>> BACKGROUND_ORIGIN = create(
+            LayerList.property("background-origin", BoxOrigin.PADDING_BOX,
+                    raw -> StyleValue.of(raw, box(raw)), StylePropertyRegistry::keyword))
+            .elideReset();
+    /**
+     * CSS {@code background-clip}: where a layer is cut off, initially at the border's outer edge. The colour's is the
+     * last. {@code text}, as the first value on a text element, draws the whole background through its letters.
+     */
+    public static final StyleProperty<LayerList<BoxOrigin>> BACKGROUND_CLIP = create(
+            keywords("background-clip", BoxOrigin.class, BoxOrigin.BORDER_BOX))
+            .elideReset();
+    /** CSS {@code background-attachment}. @see BackgroundAttachment */
+    public static final StyleProperty<LayerList<BackgroundAttachment>> BACKGROUND_ATTACHMENT = create(
+            keywords("background-attachment", BackgroundAttachment.class, BackgroundAttachment.SCROLL))
+            .elideReset();
+    public static final StyleProperty<Float> OPACITY = create("opacity", 1f).setRange(0f, 1f)
+            .parsing(CssNumbers::alpha);
     /**
      * CSS {@code zoom}: scales every length of the element and what is under it, laid out again at that size rather than
      * transformed. Composes down the tree into {@link com.crystalgui.style.ComputedStyle#effectiveZoom}, as Blink's.
      * {@code .compact { zoom: 0.8; }}
      */
-    public static final StyleProperty<Float> ZOOM = create("zoom", 1f).setRange(0.01f, 100f);
+    public static final StyleProperty<Float> ZOOM = create("zoom", 1f).setRange(0.01f, 100f)
+            .parsing(CssNumbers::zoom);
     // Matches real CSS: `color` inherits by default. Layout/box-model properties below (z-index,
     // clip, and everything in LayoutProperties) do not — none of them are inherited in real CSS either.
     public static final StyleProperty<Integer> COLOR = create(new ColorProperty("color", -1)).setInheritable(true);
@@ -205,8 +355,8 @@ public class StylePropertyRegistry {
      * mono on <b>code</b>, and says nothing about a menu bar or a tab strip, which read worse in it.</p>
      *
      * <p>IntelliJ uses Inter for the entire IDE and JetBrains Mono only in the editor; VS Code does the
-     * same with the system UI font. So the mono face is declared by {@code ua/editor.css} on the editor
-     * and on {@code .__syntax__} — the class that already means "this text is code" — and the default
+     * same with the system UI font. So the mono face is declared by {@code editor/text-editor.css} on the editor
+     * and on {@code .syntax-text} — the class that already means "this text is code" — and the default
      * here stays the proportional one every other widget inherits.</p>
      *
      * <p>Still a <b>preference list</b>, which is what {@code font-family} means: the first entry that
@@ -215,7 +365,7 @@ public class StylePropertyRegistry {
      * made naming a font you had not shipped yet a crash at first paint.</p>
      */
     public static final StyleProperty<List<String>> FONT_FAMILY = create(
-            // The families ua/fonts.css declares, Twemoji drawing every emoji, then the UI face's file, for text drawn
+            // The families base/fonts.css declares, Twemoji drawing every emoji, then the UI face's file, for text drawn
             // before that sheet is parsed
             "font-family", List.of("IBM Plex Sans", "Twemoji"), FontFamilyValue::new
     ).setInheritable(true)
@@ -351,7 +501,9 @@ public class StylePropertyRegistry {
      * the caret is wrong.
      */
     public static final StyleProperty<StyleColor> CARET_COLOR =
-             create(new StyleColorProperty("caret-color", StyleColor.CURRENT)).setInheritable(true);
+             create(new StyleColorProperty("caret-color", StyleColor.CURRENT)).setInheritable(true)
+                     // `auto` is the text colour here
+                     .parsing(parser -> raw -> parser.parse(raw.trim().equalsIgnoreCase("auto") ? "currentcolor" : raw));
 
     // CSS spells this `::selection { background-color }`; there are no pseudo-elements here, so it is
     // a plain inheritable property instead. Fill only — text inside a selection keeps its `color`.
@@ -434,7 +586,7 @@ public class StylePropertyRegistry {
             // candidate, nothing else answers, and the raw null went straight into toTaffyOverflow's
             // switch -- NullPointerException out of resolveTouched, from inside calculateStyle, so it
             // takes the frame loop down rather than the element. Found when a taskbar entry stopped being
-            // `__animating__` and no other rule mentioned overflow.
+            // `animating` and no other rule mentioned overflow.
 
     /** Our CSS-facing set onto Taffy's smaller layout-facing one — the entire cost of keeping our own
      * enum. {@code AUTO} collapses to {@code HIDDEN} rather than {@code SCROLL} because Taffy reserves
@@ -452,7 +604,7 @@ public class StylePropertyRegistry {
      * CSS {@code resize} (CSS UI 4) — user drag-to-resize.
      *
      * <p>Ambient on any element, exactly like {@code overflow} makes any element a scroll container.
-     * The listener adds or removes the internal {@code __resizer__} handle, so the capability is
+     * The listener adds or removes the {@code resizer}, so the capability is
      * driven entirely by the cascade rather than by constructing a widget.</p>
      *
      * <p><b>Not restricted to scroll containers</b>, unlike the spec — see {@link Resize} for why that
@@ -483,7 +635,7 @@ public class StylePropertyRegistry {
      *
      * <p><b>This one actually inherits</b>, which {@code font-size} beside it does not — and the
      * difference is worth stating because it looks like an inconsistency. Inheritance applies only where
-     * there is no candidate at any origin, and {@code ua/core.css} opens with {@code * { font-size: 20px }},
+     * there is no candidate at any origin, and {@code base/reset.css} opens with {@code * { font-size: 20px }},
      * which puts a candidate on every element in the tree. Nothing writes a universal {@code font-weight},
      * so a rule on a wrapper does reach the label inside it.</p>
      *
@@ -547,7 +699,7 @@ public class StylePropertyRegistry {
             create("stroke-break", PaintBreak.class, PaintBreak.BOUNDING_BOX).setInheritable(true);
     /** CSS Fill and Stroke 3's {@code stroke-opacity}: every stroke layer's own opacity, 0 to 1. Inherited. */
     public static final StyleProperty<Float> STROKE_OPACITY = create("stroke-opacity", 1f).setRange(0f, 1f)
-            .setInheritable(true);
+            .setInheritable(true).parsing(CssNumbers::alpha);
     /** {@code stroke-blend-mode}, ours: a blend for each stroke layer. Inherited. @see PaintBlendList */
     public static final StyleProperty<PaintBlendList> STROKE_BLEND_MODE =
             create("stroke-blend-mode", PaintBlendList.class, PaintBlendList.NORMAL, PaintBlendList.Value::new)
@@ -567,7 +719,7 @@ public class StylePropertyRegistry {
             create("fill-break", PaintBreak.class, PaintBreak.BOUNDING_BOX).setInheritable(true);
     /** CSS Fill and Stroke 3's {@code fill-opacity}: every fill layer's own opacity, 0 to 1. Inherited. */
     public static final StyleProperty<Float> FILL_OPACITY = create("fill-opacity", 1f).setRange(0f, 1f)
-            .setInheritable(true);
+            .setInheritable(true).parsing(CssNumbers::alpha);
     /** {@code fill-blend-mode}, ours: a blend for each {@code fill-image} layer. Inherited. @see PaintBlendList */
     public static final StyleProperty<PaintBlendList> FILL_BLEND_MODE =
             create("fill-blend-mode", PaintBlendList.class, PaintBlendList.NORMAL, PaintBlendList.Value::new)
@@ -586,7 +738,7 @@ public class StylePropertyRegistry {
                     .setInheritable(true).setWriter(PaintOrder::css);
     /** Which side of the outline a stroke's width is spent on. Inherited. @see StrokeAlign */
     public static final StyleProperty<StrokeAlign> STROKE_ALIGN =
-            create("stroke-align", StrokeAlign.class, StrokeAlign.OUTSET).setInheritable(true);
+            create("stroke-align", StrokeAlign.class, StrokeAlign.CENTER).setInheritable(true);
     /**
      * Whether glyphs are drawn from a bitmap rastered at their size or from a distance field; {@code auto} picks by
      * size. Inherited.
@@ -604,16 +756,98 @@ public class StylePropertyRegistry {
      * CSS {@code font-palette}: {@code normal}, {@code light}, {@code dark}, or the name of an
      * {@code @font-palette-values} rule. Inherited. @see com.crystalgui.style.sheet.FontPalettes
      */
-    public static final StyleProperty<String> FONT_PALETTE = create("font-palette", "normal").setInheritable(true);
+    public static final StyleProperty<String> FONT_PALETTE =
+            create("font-palette", String.class, "normal", raw -> StyleValue.of(raw, paletteName(raw))).setInheritable(true);
+
+    private static String paletteName(String raw) {
+        String text = raw.trim();
+        String word = text.toLowerCase(Locale.ROOT);
+        if (word.equals("normal") || word.equals("light") || word.equals("dark")) return word;
+        return text.startsWith("--") && text.length() > 2 && text.chars().noneMatch(Character::isWhitespace) ? text : null;
+    }
+    /** CSS {@code font-kerning}, {@code font-feature-settings} and the {@code font-variant-*} features. Inherited. */
+    public static final StyleProperty<FontFeatures>
+            FONT_KERNING = features("font-kerning", FontFeatures.AUTO, FontFeatures::kerning),
+            FONT_FEATURE_SETTINGS = features("font-feature-settings", FontFeatures.NORMAL, FontFeatures::settings),
+            FONT_VARIANT_LIGATURES = features("font-variant-ligatures", FontFeatures.NORMAL, FontFeatures::ligatures),
+            FONT_VARIANT_CAPS = features("font-variant-caps", FontFeatures.NORMAL, FontFeatures::caps),
+            FONT_VARIANT_NUMERIC = features("font-variant-numeric", FontFeatures.NORMAL, FontFeatures::numeric),
+            FONT_VARIANT_EAST_ASIAN = features("font-variant-east-asian", FontFeatures.NORMAL, FontFeatures::eastAsian),
+            FONT_VARIANT_POSITION = features("font-variant-position", FontFeatures.NORMAL, FontFeatures::position);
+    /** CSS {@code font-variation-settings}. Inherited. */
+    public static final StyleProperty<FontVariations> FONT_VARIATION_SETTINGS =
+            create("font-variation-settings", FontVariations.class, FontVariations.NORMAL,
+                    raw -> StyleValue.of(raw, FontVariations.parse(raw))).setInheritable(true)
+                    .setWriter(FontVariations::toString);
+    /** CSS {@code font-width}, a percentage of the normal width. Inherited. */
+    public static final StyleProperty<Float> FONT_WIDTH =
+            create("font-width", Float.class, 100f, raw -> StyleValue.of(raw, FontWidth.parse(raw)))
+                    .setInheritable(true).setWriter(width -> plainNumber(width) + "%")
+                    .setAllowTransition(true).setInterpolator((from, to, t) -> from + (to - from) * t);
+    public static final StyleProperty<FontOpticalSizing> FONT_OPTICAL_SIZING =
+            create("font-optical-sizing", FontOpticalSizing.class, FontOpticalSizing.AUTO).setInheritable(true);
+    public static final StyleProperty<FontSynthesis>
+            FONT_SYNTHESIS_WEIGHT = synthesis("font-synthesis-weight"),
+            FONT_SYNTHESIS_STYLE = synthesis("font-synthesis-style"),
+            FONT_SYNTHESIS_SMALL_CAPS = synthesis("font-synthesis-small-caps"),
+            FONT_SYNTHESIS_POSITION = synthesis("font-synthesis-position");
+
+    public static final StyleProperty<FontAlternates> FONT_VARIANT_ALTERNATES =
+            create("font-variant-alternates", FontAlternates.class, FontAlternates.NORMAL,
+                    raw -> StyleValue.of(raw, FontAlternates.parse(raw))).setInheritable(true)
+                    .setWriter(FontAlternates::toString);
+    public static final StyleProperty<FontSizeAdjust> FONT_SIZE_ADJUST =
+            create("font-size-adjust", FontSizeAdjust.class, FontSizeAdjust.NONE,
+                    raw -> StyleValue.of(raw, FontSizeAdjust.parse(raw))).setInheritable(true)
+                    .setWriter(FontSizeAdjust::toString);
+    /** CSS {@code font-language-override}: an OpenType language tag, or {@code normal}. Inherited. */
+    public static final StyleProperty<String> FONT_LANGUAGE_OVERRIDE =
+            create("font-language-override", String.class, "normal",
+                    raw -> StyleValue.of(raw, languageTag(raw))).setInheritable(true)
+                    .setWriter(tag -> tag.equals("normal") ? tag : "\"" + tag + "\"");
+    /** CSS {@code vertical-align}: a table cell's content, or text off its baseline. */
+    public static final StyleProperty<VerticalAlign> VERTICAL_ALIGN =
+            create("vertical-align", VerticalAlign.class, VerticalAlign.BASELINE,
+                    raw -> StyleValue.of(raw, VerticalAlign.parse(raw))).setWriter(VerticalAlign::toString);
+    public static final StyleProperty<TextBoxTrim> TEXT_BOX_TRIM =
+            create("text-box-trim", TextBoxTrim.class, TextBoxTrim.NONE);
+    public static final StyleProperty<TextBoxEdge> TEXT_BOX_EDGE =
+            create("text-box-edge", TextBoxEdge.class, TextBoxEdge.AUTO,
+                    raw -> StyleValue.of(raw, TextBoxEdge.parse(raw))).setInheritable(true)
+                    .setWriter(TextBoxEdge::toString);
+
+    private static String languageTag(String raw) {
+        String text = raw.trim();
+        if (text.equalsIgnoreCase("normal")) return "normal";
+        boolean quoted = text.length() > 2 && (text.startsWith("\"") && text.endsWith("\"")
+                || text.startsWith("'") && text.endsWith("'"));
+        if (!quoted) return null;
+        String tag = text.substring(1, text.length() - 1);
+        return tag.matches("[\\x20-\\x7e]{1,4}") && !tag.isBlank() ? tag : null;
+    }
+
+    private static StyleProperty<FontFeatures> features(String name, FontFeatures initial,
+                                                        Function<String, FontFeatures> parse) {
+        return create(name, FontFeatures.class, initial, raw -> StyleValue.of(raw, parse.apply(raw)))
+                .setInheritable(true).setWriter(FontFeatures::toString);
+    }
+
+    private static StyleProperty<FontSynthesis> synthesis(String name) {
+        StyleProperty<FontSynthesis> property = create(name, FontSynthesis.class, FontSynthesis.AUTO).setInheritable(true);
+        return name.endsWith("-style") ? property : property.refusing(raw -> raw.trim().equalsIgnoreCase("oblique-only"));
+    }
+
     /** CSS {@code font-variant-emoji}: {@code normal}, {@code text}, {@code emoji} or {@code unicode}. Inherited. */
     public static final StyleProperty<CgFontVariantEmoji> FONT_VARIANT_EMOJI =
             create("font-variant-emoji", CgFontVariantEmoji.class, CgFontVariantEmoji.NORMAL).setInheritable(true);
     /** CSS {@code text-overflow} (CSS UI 4). <b>Not</b> inherited, per spec -- truncation belongs to the
      * box that clips, not to the text flowing through it. @see TextOverflow */
     public static final StyleProperty<TextOverflow> TEXT_OVERFLOW =
-            create("text-overflow", TextOverflow.class, TextOverflow.CLIP);
+            create("text-overflow", TextOverflow.class, TextOverflow.CLIP, raw -> StyleValue.of(raw, TextOverflow.parse(raw)))
+                    .setWriter(TextOverflow::toString);
     /**
-     * CSS {@code text-decoration-line}. Inherited, per spec, and initially empty.
+     * CSS {@code text-decoration-line}, initially empty. Not inherited: {@code UIText} draws its own and every ancestor's,
+     * as the web draws a decoration across its element's text.
      *
      * <p>The longhand rather than the {@code text-decoration} shorthand — see
      * {@link TextDecorationLine} for why the other three components are deliberately not offered.</p>
@@ -623,8 +857,8 @@ public class StylePropertyRegistry {
      */
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static final StyleProperty<Set<TextDecorationLine>> TEXT_DECORATION_LINE =
-            create("text-decoration-line", (Class) Set.class, java.util.Collections.emptySet(),
-                    TextDecorationLineValue::new).setInheritable(true)
+            create("text-decoration-line", (Class) Set.class, Collections.emptySet(),
+                    TextDecorationLineValue::new)
                     // SPACE-SEPARATED KEYWORDS, and `none` for the empty set -- the parser reads the
                     // empty string as the empty set too, but an empty declaration is not something to
                     // write into a stylesheet or onto a clipboard.
@@ -648,22 +882,29 @@ public class StylePropertyRegistry {
      * both references use for version control, so a red filename in a project tree reads as "untracked",
      * not "broken" — the mark has to be a rule under the name rather than the name itself.</p>
      *
-     * <p>Inheritable, like {@code color} and like {@code text-decoration-line} beside it, so a rule on a
-     * row reaches the label inside it — which is the only reason this is usable from a decoration class
-     * that lands on the row rather than on its text.</p>
+     * <p>Not inherited. A rule on a row still reaches the label inside it: the row decorates that text, in its own
+     * colour.</p>
      */
     public static final StyleProperty<StyleColor> TEXT_DECORATION_COLOR =
-             create(new StyleColorProperty("text-decoration-color", StyleColor.CURRENT)).setInheritable(true);
+             create(new StyleColorProperty("text-decoration-color", StyleColor.CURRENT));
 
     // CSS `scroll-behavior`. Purely a paint/animation concern, so no Taffy listener.
     public static final StyleProperty<ScrollBehavior> SCROLL_BEHAVIOR =
             create("scroll-behavior", ScrollBehavior.class, ScrollBehavior.AUTO);
+    /** CSS {@code user-select}. Inherited, so {@code auto} means what is around says. @see UserSelect */
+    public static final StyleProperty<UserSelect> USER_SELECT =
+            create("user-select", UserSelect.class, UserSelect.AUTO).setInheritable(true);
     // CSS `overscroll-behavior`: whether a scroll view at its end chains the wheel outward. Read by ScrollerView.
-    public static final StyleProperty<OverscrollBehavior> OVERSCROLL_BEHAVIOR =
-            create("overscroll-behavior", OverscrollBehavior.class, OverscrollBehavior.AUTO);
+    // `overscroll-behavior` sets the two. `chain` is CSS's newer word for `auto`.
+    public static final StyleProperty<OverscrollBehavior> OVERSCROLL_BEHAVIOR_X =
+            create("overscroll-behavior-x", OverscrollBehavior.class, OverscrollBehavior.AUTO)
+                    .parsing(StylePropertyRegistry::chaining);
+    public static final StyleProperty<OverscrollBehavior> OVERSCROLL_BEHAVIOR_Y =
+            create("overscroll-behavior-y", OverscrollBehavior.class, OverscrollBehavior.AUTO)
+                    .parsing(StylePropertyRegistry::chaining);
     /** Seconds for a smooth scroll to substantially settle. CSS has no knob for this; browsers hard-code
      * their own curve, and this is ours — exposed so a theme can tune the feel. */
-    public static final StyleProperty<Float> SCROLL_DURATION = create("scroll-duration", 0.18f);
+    public static final StyleProperty<Float> SCROLL_DURATION = create(FloatProperty.time("scroll-duration", 0.18f));
     /**
      * Seconds of hovering before a {@code Tooltip} appears.
      *
@@ -677,7 +918,22 @@ public class StylePropertyRegistry {
      * transitionable: interpolating a delay while it is being waited out has no meaning.</p>
      */
     public static final StyleProperty<Float> TOOLTIP_DELAY =
-            create("tooltip-delay", 0f).setRange(0f, Float.MAX_VALUE).setAllowTransition(false);
+            create(FloatProperty.time("tooltip-delay", 0f).setRange(0f, Float.MAX_VALUE)).setAllowTransition(false);
+    /**
+     * CSS {@code interest-delay-start} and {@code -end}, in seconds, on the element a tooltip is attached to: how long
+     * the pointer rests on it before the tip shows, and how long the tip stays once the pointer leaves. NaN is
+     * {@code normal}: the tooltip's own {@link #TOOLTIP_DELAY}, and gone at once.
+     */
+    public static final StyleProperty<Float> INTEREST_DELAY_START = create(interestDelay("interest-delay-start"));
+    public static final StyleProperty<Float> INTEREST_DELAY_END = create(interestDelay("interest-delay-end"));
+
+    private static StyleProperty<Float> interestDelay(String name) {
+        return new StyleProperty<>(name, Float.class, Float.NaN, raw -> {
+            if (raw.trim().equalsIgnoreCase("normal")) return StyleValue.of(raw, Float.NaN);
+            Float seconds = new TimeValue(raw).compute();
+            return StyleValue.of(raw, seconds == null || seconds < 0f ? null : seconds);
+        }).setWriter(seconds -> Float.isNaN(seconds) ? "normal" : plainNumber(seconds) + "s");
+    }
     /**
      * Seconds an item view shows each alternative of what it holds (a tag, a recipe's choices) before the next, every
      * view in step, as JEI's slots cycle. A property, as {@link #TOOLTIP_DELAY} is: a timing value the sheet owns.
@@ -686,32 +942,65 @@ public class StylePropertyRegistry {
      * CSS {@code object-fit} for what a game view shows: {@code none} is its natural size ({@code entityview}: as the
      * game's inventory draws its player, 30 units a block where the inventory puts it), the rest fit it to the box.
      */
-    public static final StyleProperty<DrawableFit> OBJECT_FIT = create("object-fit", DrawableFit.class, DrawableFit.FILL);
+    public static final StyleProperty<ObjectFit> OBJECT_FIT = create("object-fit", ObjectFit.class, ObjectFit.FILL);
+    /** CSS {@code object-position}: where an {@code image}'s fitted picture sits, one of nine places. */
+    public static final StyleProperty<DrawableAlign> OBJECT_POSITION =
+            create("object-position", DrawableAlign.class, DrawableAlign.CENTER, DrawableAlign.Value::new)
+                    .setWriter(DrawableAlign::write);
 
     public static final StyleProperty<Float> CYCLE_PERIOD =
-            create("cycle-period", 1f).setRange(0.05f, Float.MAX_VALUE).setAllowTransition(false);
-    /** The mask's image layers: {@code mask-image}. A sheet's {@code mask} is the shorthand over this and the next. */
-    public static final StyleProperty<CgUiImage> MASK = create(new ImageProperty("mask"));
+            create(FloatProperty.time("cycle-period", 1f).setRange(0.05f, Float.MAX_VALUE)).setAllowTransition(false);
+    /** CSS {@code mask-image}: the mask's image layers. {@code mask} is the shorthand over it and its geometry. */
+    public static final StyleProperty<CgUiImage> MASK_IMAGE = create(new ImageProperty("mask-image"));
     /** CSS {@code mask-composite}: how each mask layer combines with those below. @see MaskComposite */
     public static final StyleProperty<MaskComposite> MASK_COMPOSITE =
             create("mask-composite", MaskComposite.class, MaskComposite.ADD, MaskComposite.Value::new)
                     .setWriter(MaskComposite::css);
     /** What of a box and its subtree is drawn: {@code none} or {@code inset(...)}. @see ClipPath */
     public static final StyleProperty<ClipPath> CLIP_PATH = create(new ClipPathProperty("clip-path"));
+    /** An outline in place of the rectangle. @see BorderShape */
+    public static final StyleProperty<BorderShape> BORDER_SHAPE = create(new BorderShapeProperty("border-shape"));
     // Geometry longhands for the `mask` layer, exactly mirroring the `overlay-*` trio above (same
     // types, same defaults, same CgUiImagePainter.fit path). Defaults reproduce the previous
     // behaviour — the mask stretched to the full border box — so this changes nothing until a
     // stylesheet opts in. Like the overlay set, deliberately NOT transition-enabled: enums don't
     // interpolate.
-    public static final StyleProperty<BoxOrigin> MASK_ORIGIN =
-            create("mask-origin", BoxOrigin.class, BoxOrigin.BORDER_BOX);
-    /** CSS {@code mask-size}: {@code auto}, {@code contain}, {@code cover}, or {@code 100% 100%} to stretch (the initial). */
-    public static final StyleProperty<DrawableFit> MASK_SIZE =
-            create("mask-size", DrawableFit.class, DrawableFit.FILL, DrawableFit.MaskSize::new)
-                    .setWriter(DrawableFit::writeMaskSize);
-    public static final StyleProperty<DrawableAlign> MASK_POSITION =
-            create("mask-position", DrawableAlign.class, DrawableAlign.CENTER, DrawableAlign.Value::new)
-                    .setWriter(DrawableAlign::write);
+    public static final StyleProperty<LayerList<BoxOrigin>> MASK_ORIGIN = create(LayerList.property("mask-origin",
+            BoxOrigin.BORDER_BOX, raw -> StyleValue.of(raw, box(svgBox(raw))), StylePropertyRegistry::keyword));
+    /** CSS {@code mask-clip}. @see MaskClip */
+    /** CSS {@code overflow-clip-margin}. @see OverflowClipMargin */
+    public static final StyleProperty<OverflowClipMargin> OVERFLOW_CLIP_MARGIN = create("overflow-clip-margin",
+            OverflowClipMargin.class, OverflowClipMargin.NONE, OverflowClipMarginValue::new);
+    public static final StyleProperty<LayerList<MaskClip>> MASK_CLIP = create(LayerList.property("mask-clip",
+            MaskClip.BORDER_BOX, raw -> EnumValue.of(MaskClip.class).parse(svgBox(raw)), StylePropertyRegistry::keyword));
+    /** CSS {@code mask-mode}. @see MaskMode */
+    public static final StyleProperty<LayerList<MaskMode>> MASK_MODE = create(
+            keywords("mask-mode", MaskMode.class, MaskMode.MATCH_SOURCE));
+    /** CSS {@code mask-border}: nine slices of an image as a mask, beside {@code mask-image}. */
+    public static final StyleProperty<CgUiImage> MASK_BORDER_SOURCE =
+            create(new ImageProperty("mask-border-source"));
+    public static final StyleProperty<BorderImageSlice> MASK_BORDER_SLICE =
+            create("mask-border-slice", BorderImageSlice.class, BorderImageSlice.parse("0"), BorderImageSlice.Value::new)
+                    .setWriter(BorderImageSlice::write);
+    public static final StyleProperty<BorderImageSides> MASK_BORDER_WIDTH =
+            create("mask-border-width", BorderImageSides.class, BorderImageSides.parse("auto", false),
+                    BorderImageSides.Width::new).setWriter(BorderImageSides::write);
+    public static final StyleProperty<BorderImageSides> MASK_BORDER_OUTSET =
+            create("mask-border-outset", BorderImageSides.class, BorderImageSides.OUTSET, BorderImageSides.Outset::new)
+                    .setWriter(BorderImageSides::write);
+    public static final StyleProperty<BorderImageRepeat> MASK_BORDER_REPEAT =
+            create("mask-border-repeat", BorderImageRepeat.class, BorderImageRepeat.INITIAL,
+                    BorderImageRepeat.Value::new).setWriter(BorderImageRepeat::write);
+    public static final StyleProperty<MaskMode> MASK_BORDER_MODE =
+            create("mask-border-mode", MaskMode.class, MaskMode.ALPHA);
+    /** CSS {@code mask-size}, initially {@code auto}, as {@link #BACKGROUND_SIZE}. */
+    public static final StyleProperty<LayerList<DrawableFit>> MASK_SIZE = create(
+            LayerList.property("mask-size", DrawableFit.NONE, DrawableFit.Size::new, DrawableFit::write));
+    public static final StyleProperty<LayerList<DrawableAlign>> MASK_POSITION = create(
+            LayerList.property("mask-position", DrawableAlign.TOP_LEFT, DrawableAlign.Value::new, DrawableAlign::write));
+    /** CSS {@code mask-repeat}, initially {@code repeat}. */
+    public static final StyleProperty<LayerList<BackgroundRepeat>> MASK_REPEAT = create(
+            LayerList.property("mask-repeat", BackgroundRepeat.REPEAT, BackgroundRepeat.Value::new, String::valueOf));
     // Grows (or, when negative, shrinks) the resolved mask box on all four sides — same shape and
     // LengthPercent model as `outline-offset`. Unlike the enum longhands above this IS transitionable,
     // since a length interpolates: animating it opens/closes the reveal region smoothly.
@@ -728,15 +1017,15 @@ public class StylePropertyRegistry {
              create(new StyleColorProperty("border-bottom-color", StyleColor.CURRENT));
     public static final StyleProperty<StyleColor> BORDER_LEFT_COLOR =
              create(new StyleColorProperty("border-left-color", StyleColor.CURRENT));
-    // Each side's style; `none` and `hidden` make the side's width 0. Initially solid here. @see BorderStyle
+    // Each side's style, initially none; `none` and `hidden` make the side's width 0. @see BorderStyle
     public static final StyleProperty<BorderStyle> BORDER_TOP_STYLE =
-            create("border-top-style", BorderStyle.class, BorderStyle.SOLID);
+            create("border-top-style", BorderStyle.class, BorderStyle.NONE);
     public static final StyleProperty<BorderStyle> BORDER_RIGHT_STYLE =
-            create("border-right-style", BorderStyle.class, BorderStyle.SOLID);
+            create("border-right-style", BorderStyle.class, BorderStyle.NONE);
     public static final StyleProperty<BorderStyle> BORDER_BOTTOM_STYLE =
-            create("border-bottom-style", BorderStyle.class, BorderStyle.SOLID);
+            create("border-bottom-style", BorderStyle.class, BorderStyle.NONE);
     public static final StyleProperty<BorderStyle> BORDER_LEFT_STYLE =
-            create("border-left-style", BorderStyle.class, BorderStyle.SOLID);
+            create("border-left-style", BorderStyle.class, BorderStyle.NONE);
     // A third drawable layer, drawn last (above `overlay`) and — unlike `border-width`, which feeds
     // Taffy — completely layout-free. That's exactly why CSS has `outline`: it's the standard way to
     // mark focus without resizing the element. Also frees `overlay` to stay a widget's own
@@ -799,15 +1088,423 @@ public class StylePropertyRegistry {
     // LengthPercent, not Taffy's LengthPercentageAuto: like border-radius, this is a paint-time
     // quantity Taffy must never see (an outline is layout-free by definition).
     public static final StyleProperty<LengthPercent> OUTLINE_WIDTH =
-            create(new LengthPercentProperty("outline-width", LengthPercent.ZERO));
+            create(new LengthPercentProperty("outline-width", LengthPercent.px(3f)));
+    static {
+        OUTLINE_WIDTH.refusing(CssRefusals.NEGATIVE).parsing(LineWidthKeywords::reading);
+    }
     public static final StyleProperty<StyleColor> OUTLINE_COLOR =
-             create(new StyleColorProperty("outline-color", StyleColor.CURRENT));
-    /** CSS {@code outline-style}; {@code none} draws no stroke ring. Initially solid here. @see OutlineStyle */
+             create(new StyleColorProperty("outline-color", StyleColor.CURRENT))
+                     // `auto`, CSS's initial, is the text's colour here: there is no system focus-ring colour
+                     .parsing(parser -> raw -> parser.parse(raw.trim().equalsIgnoreCase("auto") ? "currentcolor" : raw));
+    /** CSS {@code outline-style}, initially {@code none}, which draws no stroke ring. @see OutlineStyle */
     public static final StyleProperty<OutlineStyle> OUTLINE_STYLE =
-            create("outline-style", OutlineStyle.class, OutlineStyle.SOLID);
+            create("outline-style", OutlineStyle.class, OutlineStyle.NONE);
     public static final StyleProperty<List<TransitionSpec>> TRANSITION =
             create("transition", List.of(), TransitionValue::new)
                     .setWriter(TransitionSpec::write);
+
+    /** Each lays over that part of {@link #TRANSITION}; empty leaves it. @see TransitionLonghand */
+    public static final StyleProperty<List<String>> TRANSITION_PROPERTY =
+            transitionPart("transition-property", TransitionLonghand::isName);
+    public static final StyleProperty<List<String>> TRANSITION_DURATION =
+            transitionPart("transition-duration", TransitionLonghand::isDuration);
+    public static final StyleProperty<List<String>> TRANSITION_TIMING_FUNCTION =
+            transitionPart("transition-timing-function", TransitionLonghand::isTimingFunction);
+    public static final StyleProperty<List<String>> TRANSITION_DELAY =
+            transitionPart("transition-delay", TransitionLonghand::isTime);
+
+    /** {@code allow-discrete} lets a property that cannot be blended, such as {@code display}, flip at the halfway point. */
+    public static final StyleProperty<List<String>> TRANSITION_BEHAVIOR =
+            transitionPart("transition-behavior", TransitionLonghand::isBehavior);
+
+    public static final StyleProperty<InterpolateSize> INTERPOLATE_SIZE =
+            create("interpolate-size", InterpolateSize.class, InterpolateSize.NUMERIC_ONLY).setInheritable(true);
+
+    private static StyleProperty<List<String>> transitionPart(String name, Predicate<String> accepts) {
+        return create(name, List.<String>of(), raw -> new TransitionLonghand(raw, accepts))
+                .setWriter(TransitionLonghand::write);
+    }
+
+    public static final StyleProperty<Float> LETTER_SPACING =
+            create("letter-spacing", Float.class, 0f, LetterSpacingValue::new).setInheritable(true)
+                    .setAllowTransition(true).setInterpolator((from, to, t) -> from + (to - from) * t)
+                    .setWriter(px -> px == 0f ? "normal" : plainNumber(px) + "px");
+    /** Read on {@code ::before} and {@code ::after} alone. @see GeneratedContent */
+    public static final StyleProperty<GeneratedContent> CONTENT =
+            create("content", GeneratedContent.class, GeneratedContent.NONE, GeneratedContent.Value::new)
+                    .setWriter(GeneratedContent::toString);
+    /** CSS counters. @see CounterChanges */
+    public static final StyleProperty<CounterChanges> COUNTER_RESET = counter("counter-reset", 0);
+    public static final StyleProperty<CounterChanges> COUNTER_INCREMENT = counter("counter-increment", 1);
+    public static final StyleProperty<CounterChanges> COUNTER_SET = counter("counter-set", 0);
+    public static final StyleProperty<Quotes> QUOTES =
+            create("quotes", Quotes.class, Quotes.AUTO, Quotes.Value::new).setInheritable(true)
+                    .setWriter(Quotes::toString);
+
+    private static StyleProperty<CounterChanges> counter(String name, int unsaid) {
+        return create(name, CounterChanges.class, CounterChanges.NONE, raw -> new CounterChanges.Value(raw, unsaid))
+                .setWriter(CounterChanges::toString);
+    }
+
+    /** CSS {@code text-decoration-style}; not inherited, as its siblings are not. */
+    public static final StyleProperty<CgDecorationStyle> TEXT_DECORATION_STYLE =
+            create("text-decoration-style", CgDecorationStyle.class, CgDecorationStyle.SOLID);
+    /** CSS scroll snapping. @see com.crystalgui.ui.box.ScrollSnap */
+    public static final StyleProperty<ScrollSnapType> SCROLL_SNAP_TYPE =
+            create("scroll-snap-type", ScrollSnapType.class, ScrollSnapType.NONE,
+                    raw -> StyleValue.of(raw, ScrollSnapType.parse(raw))).setWriter(ScrollSnapType::toString);
+    public static final StyleProperty<ScrollSnapStop> SCROLL_SNAP_STOP =
+            create("scroll-snap-stop", ScrollSnapStop.class, ScrollSnapStop.NORMAL);
+    public static final StyleProperty<ScrollInitialTarget> SCROLL_INITIAL_TARGET =
+            create("scroll-initial-target", ScrollInitialTarget.class, ScrollInitialTarget.NONE);
+    public static final StyleProperty<ScrollAxisLock> SCROLL_AXIS_LOCK =
+            create("scroll-axis-lock", ScrollAxisLock.class, ScrollAxisLock.AUTO);
+    public static final StyleProperty<ScrollMarkerGroup> SCROLL_MARKER_GROUP =
+            create("scroll-marker-group", ScrollMarkerGroup.class, ScrollMarkerGroup.NONE,
+                    raw -> StyleValue.of(raw, ScrollMarkerGroup.parse(raw))).setWriter(ScrollMarkerGroup::toString);
+    public static final StyleProperty<ScrollTargetGroup> SCROLL_TARGET_GROUP =
+            create("scroll-target-group", ScrollTargetGroup.class, ScrollTargetGroup.NONE);
+    public static final StyleProperty<ScrollbarGutter> SCROLLBAR_GUTTER =
+            create("scrollbar-gutter", ScrollbarGutter.class, ScrollbarGutter.AUTO,
+                    raw -> StyleValue.of(raw, ScrollbarGutter.parse(raw))).setWriter(ScrollbarGutter::toString);
+    /** Whether {@code position} said {@code sticky} or {@code fixed}. @see com.crystalgui.style.property.visual.scroll.PositionShorthand */
+    public static final StyleProperty<PositionScheme> POSITION_SCHEME =
+            create("position-scheme", PositionScheme.class, PositionScheme.NONE);
+    public static final StyleProperty<OverflowAnchor> OVERFLOW_ANCHOR =
+            create("overflow-anchor", OverflowAnchor.class, OverflowAnchor.AUTO);
+    /** CSS {@code scroll-padding}: how far inside its edges a scroll container snaps and reveals to. */
+    public static final StyleProperty<LengthPercentageAuto>
+            SCROLL_PADDING_TOP = scrollPadding("scroll-padding-top"),
+            SCROLL_PADDING_RIGHT = scrollPadding("scroll-padding-right"),
+            SCROLL_PADDING_BOTTOM = scrollPadding("scroll-padding-bottom"),
+            SCROLL_PADDING_LEFT = scrollPadding("scroll-padding-left");
+    /** CSS {@code scroll-margin}: room kept round an element when a scroll snaps to it or reveals it. */
+    public static final StyleProperty<LengthPercentageAuto>
+            SCROLL_MARGIN_TOP = scrollMargin("scroll-margin-top"),
+            SCROLL_MARGIN_RIGHT = scrollMargin("scroll-margin-right"),
+            SCROLL_MARGIN_BOTTOM = scrollMargin("scroll-margin-bottom"),
+            SCROLL_MARGIN_LEFT = scrollMargin("scroll-margin-left");
+
+    private static StyleProperty<LengthPercentageAuto> scrollPadding(String name) {
+        return create(new LPAProperty(name, LengthPercentageAuto.AUTO))
+                .refusing(CssRefusals.NEGATIVE.or(raw -> raw.contains("-content") || raw.equals("stretch")));
+    }
+
+    private static StyleProperty<LengthPercentageAuto> scrollMargin(String name) {
+        return create(new LPAProperty(name, LengthPercentageAuto.ZERO))
+                .refusing(CssRefusals.AUTO.or(raw -> raw.contains("%") || raw.contains("-content") || raw.equals("stretch")));
+    }
+
+    public static final StyleProperty<ScrollSnapAlign> SCROLL_SNAP_ALIGN =
+            create("scroll-snap-align", ScrollSnapAlign.class, ScrollSnapAlign.NONE,
+                    raw -> StyleValue.of(raw, ScrollSnapAlign.parse(raw))).setWriter(ScrollSnapAlign::toString);
+    public static final StyleProperty<TextWrapStyle> TEXT_WRAP_STYLE =
+            create("text-wrap-style", TextWrapStyle.class, TextWrapStyle.AUTO).setInheritable(true);
+    public static final StyleProperty<ContainerType> CONTAINER_TYPE =
+            create("container-type", ContainerType.class, ContainerType.NORMAL);
+    /** CSS {@code container-name}: the names {@code @container name (...)} may ask for, space separated. */
+    public static final StyleProperty<String> CONTAINER_NAME =
+            create("container-name", String.class, "none", raw -> StyleValue.of(raw, raw.trim())).setWriter(name -> name);
+    // ── CSS multi-column. @see com.crystalgui.ui.box.ColumnLayout ──
+    /** CSS {@code column-count}; 0 is {@code auto}. */
+    public static final StyleProperty<Integer> COLUMN_COUNT = create("column-count", Integer.class, 0, raw -> {
+        String text = raw.trim();
+        if (text.equalsIgnoreCase("auto")) return StyleValue.of(raw, 0);
+        return StyleValue.of(raw, text.matches("[0-9]{1,4}") && Integer.parseInt(text) > 0 ? Integer.valueOf(text) : null);
+    }).setWriter(count -> count == 0 ? "auto" : String.valueOf(count));
+    /** {@code column-width: auto}, a length no sheet can write. */
+    public static final CssLength AUTO_COLUMN_WIDTH = new CssLength(-1f, CssLength.Unit.PX);
+    /** CSS {@code column-width}: the width a column is at least about, or {@link #AUTO_COLUMN_WIDTH}. */
+    public static final StyleProperty<CssLength> COLUMN_WIDTH = create(new StyleProperty<>("column-width", CssLength.class,
+            AUTO_COLUMN_WIDTH, raw -> {
+        if (raw.trim().equalsIgnoreCase("auto")) return StyleValue.of(raw, AUTO_COLUMN_WIDTH);
+        CssLength length = CssLength.parse(raw);
+        return StyleValue.of(raw, length == null || length.unit() == CssLength.Unit.PERCENT || length.value() < 0f ? null : length);
+    }).setWriter(length -> length.value() < 0f ? "auto"
+            : plainNumber(length.value()) + (length.unit() == CssLength.Unit.EM ? "em" : "px")));
+    public static final StyleProperty<ColumnFill> COLUMN_FILL = create("column-fill", ColumnFill.class, ColumnFill.BALANCE);
+    public static final StyleProperty<ColumnSpan> COLUMN_SPAN = create("column-span", ColumnSpan.class, ColumnSpan.NONE);
+    public static final StyleProperty<ColumnBreak> BREAK_BEFORE = create("break-before", ColumnBreak.class, ColumnBreak.AUTO);
+    public static final StyleProperty<ColumnBreak> BREAK_AFTER = create("break-after", ColumnBreak.class, ColumnBreak.AUTO);
+    public static final StyleProperty<BreakInside> BREAK_INSIDE = create("break-inside", BreakInside.class, BreakInside.AUTO);
+    // column-rule-* and row-rule-*: GapDecoration, loaded here so every name is registered with the rest
+    static {
+        GapDecoration.register();
+        GridLanes.register();
+        WebCompat.register();
+    }
+
+    // ── CSS tables. @see com.crystalgui.ui.box.TableLayout ──
+    /** The table part {@code display} names; written through it. */
+    public static final StyleProperty<TableDisplay> TABLE_DISPLAY =
+            create("table-display", TableDisplay.class, TableDisplay.NONE).setAuthoredThrough("display");
+    /** The inline level {@code display} names; written through it. */
+    public static final StyleProperty<InlineDisplay> INLINE_DISPLAY =
+            create("inline-display", InlineDisplay.class, InlineDisplay.NONE).setAuthoredThrough("display");
+    public static final StyleProperty<BorderCollapse> BORDER_COLLAPSE =
+            create("border-collapse", BorderCollapse.class, BorderCollapse.SEPARATE).setInheritable(true);
+    public static final StyleProperty<BorderSpacing> BORDER_SPACING = create("border-spacing", BorderSpacing.class,
+            BorderSpacing.NONE, raw -> StyleValue.of(raw, BorderSpacing.parse(raw)))
+            .setWriter(BorderSpacing::css).setInheritable(true);
+    public static final StyleProperty<CaptionSide> CAPTION_SIDE =
+            create("caption-side", CaptionSide.class, CaptionSide.TOP).setInheritable(true);
+    public static final StyleProperty<EmptyCells> EMPTY_CELLS =
+            create("empty-cells", EmptyCells.class, EmptyCells.SHOW).setInheritable(true);
+    public static final StyleProperty<TableSizing> TABLE_LAYOUT =
+            create("table-layout", TableSizing.class, TableSizing.AUTO);
+
+    // ── CSS anchor positioning. @see com.crystalgui.ui.box.AnchorLayout ──
+    /** CSS {@code anchor-name}: names this element is found by, such as {@code --button}. */
+    public static final StyleProperty<List<String>> ANCHOR_NAME = create(dashedNames("anchor-name", false));
+    /** CSS {@code anchor-scope}: names below this element that are not seen from outside it, or {@code all}. */
+    public static final StyleProperty<List<String>> ANCHOR_SCOPE = create(dashedNames("anchor-scope", true));
+    /** CSS {@code position-anchor}: the anchor {@code position-area} places against. */
+    public static final StyleProperty<String> POSITION_ANCHOR = create("position-anchor", String.class, "auto",
+            raw -> {
+                String name = raw.trim();
+                if (name.startsWith("--")) return StyleValue.of(raw, name.indexOf(' ') < 0 ? name : null);
+                String word = name.toLowerCase(Locale.ROOT);
+                return StyleValue.of(raw, switch (word) {
+                    case "auto", "none", "match-parent" -> word;
+                    // With no implicit anchor here, `normal` finds what `auto` does
+                    case "normal" -> "auto";
+                    default -> null;
+                });
+            }).setWriter(name -> name);
+    /** CSS {@code position-area}. @see PositionArea */
+    public static final StyleProperty<PositionArea> POSITION_AREA = create("position-area", PositionArea.class,
+            PositionArea.NONE, raw -> StyleValue.of(raw, PositionArea.parse(raw))).setWriter(PositionArea::css);
+    /** CSS {@code position-try-fallbacks}. @see PositionTry */
+    public static final StyleProperty<PositionTry> POSITION_TRY_FALLBACKS = create("position-try-fallbacks",
+            PositionTry.class, PositionTry.NONE, raw -> StyleValue.of(raw, PositionTry.parse(raw))).setWriter(PositionTry::css);
+    /** CSS {@code position-try-order}. */
+    public static final StyleProperty<TryOrder> POSITION_TRY_ORDER =
+            create("position-try-order", TryOrder.class, TryOrder.NORMAL);
+    /** CSS {@code position-visibility}. */
+    public static final StyleProperty<PositionVisibility> POSITION_VISIBILITY = create("position-visibility",
+            PositionVisibility.class, PositionVisibility.ANCHORS_VISIBLE,
+            raw -> StyleValue.of(raw, PositionVisibility.parse(raw))).setWriter(PositionVisibility::css);
+
+    public static final StyleProperty<OverflowWrap> OVERFLOW_WRAP =
+            create("overflow-wrap", OverflowWrap.class, OverflowWrap.BREAK_WORD).setInheritable(true);
+    /** CSS's old {@code word-break: break-word} is {@code normal}, as {@code overflow-wrap} already breaks. */
+    public static final StyleProperty<CgWordBreak> WORD_BREAK =
+            create("word-break", CgWordBreak.class, CgWordBreak.NORMAL).setInheritable(true)
+                    .parsing(parser -> raw -> parser.parse(switch (raw.trim().toLowerCase(Locale.ROOT)) {
+                        // `manual` and `auto-phrase` ask for dictionaries there are none of, and fall back to normal
+                        case "break-word", "manual", "auto-phrase" -> "normal";
+                        default -> raw;
+                    }));
+    public static final StyleProperty<CaretShape> CARET_SHAPE =
+            create("caret-shape", CaretShape.class, CaretShape.AUTO).setInheritable(true);
+    public static final StyleProperty<CaretAnimation> CARET_ANIMATION =
+            create("caret-animation", CaretAnimation.class, CaretAnimation.AUTO).setInheritable(true);
+    /** CSS {@code field-sizing}. A {@code TextField} sets itself to {@code content}. */
+    public static final StyleProperty<FieldSizing> FIELD_SIZING =
+            create("field-sizing", FieldSizing.class, FieldSizing.FIXED);
+    /** CSS {@code transform-box}: the box a transform, its origin and its percentages are measured in. */
+    public static final StyleProperty<TransformBox> TRANSFORM_BOX =
+            create("transform-box", TransformBox.class, TransformBox.VIEW_BOX);
+    public static final StyleProperty<Interactivity> INTERACTIVITY =
+            create("interactivity", Interactivity.class, Interactivity.AUTO).setInheritable(true);
+    public static final StyleProperty<Float> WORD_SPACING =
+            create("word-spacing", Float.class, 0f, LetterSpacingValue::new).setInheritable(true)
+                    .setAllowTransition(true).setInterpolator((from, to, t) -> from + (to - from) * t)
+                    .setWriter(px -> px == 0f ? "normal" : plainNumber(px) + "px");
+    public static final StyleProperty<Float> TEXT_DECORATION_THICKNESS =
+            decorationLength("text-decoration-thickness");
+    public static final StyleProperty<Float> TEXT_UNDERLINE_OFFSET =
+            decorationLength("text-underline-offset").setInheritable(true);
+
+    private static StyleProperty<Float> decorationLength(String name) {
+        return create(name, Float.class, Float.NaN, DecorationLengthValue::new)
+                .setWriter(px -> Float.isNaN(px) ? "auto" : plainNumber(px) + "px");
+    }
+
+    public static final StyleProperty<LineClamp> LINE_CLAMP =
+            create("line-clamp", LineClamp.class, LineClamp.NONE, raw -> StyleValue.of(raw, LineClamp.parse(raw)))
+                    .setWriter(LineClamp::toString);
+    /** CSS {@code max-lines}, 0 for {@code none}: {@code line-clamp} with no ellipsis. */
+    public static final StyleProperty<Integer> MAX_LINES =
+            create("max-lines", Integer.class, 0, LineClampValue::new)
+                    .setWriter(lines -> lines == 0 ? "none" : String.valueOf(lines));
+    public static final StyleProperty<TextAlignLast> TEXT_ALIGN_LAST =
+            create("text-align-last", TextAlignLast.class, TextAlignLast.AUTO).setInheritable(true);
+    public static final StyleProperty<CgJustify> TEXT_JUSTIFY =
+            create("text-justify", CgJustify.class, CgJustify.AUTO).setInheritable(true)
+                    // The old spelling of inter-character
+                    .parsing(parser -> raw -> parser.parse(raw.trim().equalsIgnoreCase("distribute") ? "inter-character" : raw));
+    public static final StyleProperty<TextIndent> TEXT_INDENT =
+            create("text-indent", TextIndent.class, TextIndent.NONE, raw -> new FontRelativeValue<>(raw, TextIndent::parse))
+                    .setInheritable(true).setWriter(TextIndent::toString);
+    /** CSS {@code hyphens}. {@code auto} needs the element's {@code lang}. */
+    public static final StyleProperty<CgHyphens.Mode> HYPHENS =
+            create("hyphens", CgHyphens.Mode.class, CgHyphens.Mode.MANUAL).setInheritable(true);
+    public static final StyleProperty<Hyphenate.Mark> HYPHENATE_CHARACTER =
+            create("hyphenate-character", Hyphenate.Mark.class, Hyphenate.Mark.AUTO,
+                    raw -> StyleValue.of(raw, Hyphenate.Mark.parse(raw)))
+                    .setInheritable(true).setWriter(Hyphenate.Mark::toString);
+    public static final StyleProperty<Hyphenate.Limits> HYPHENATE_LIMIT_CHARS =
+            create("hyphenate-limit-chars", Hyphenate.Limits.class, Hyphenate.Limits.AUTO,
+                    raw -> StyleValue.of(raw, Hyphenate.Limits.parse(raw)))
+                    .setInheritable(true).setWriter(Hyphenate.Limits::toString);
+    public static final StyleProperty<CgCjkRules.LineBreak> LINE_BREAK =
+            create("line-break", CgCjkRules.LineBreak.class, CgCjkRules.LineBreak.AUTO).setInheritable(true);
+    /** Off at first, as in Chromium. */
+    public static final StyleProperty<CjkValues.Autospace> TEXT_AUTOSPACE =
+            create("text-autospace", CjkValues.Autospace.class, CjkValues.Autospace.NONE,
+                    raw -> StyleValue.of(raw, CjkValues.Autospace.parse(raw)))
+                    .setInheritable(true).setWriter(CjkValues.Autospace::toString);
+    public static final StyleProperty<CjkValues.SpacingTrim> TEXT_SPACING_TRIM =
+            create("text-spacing-trim", CjkValues.SpacingTrim.class, CjkValues.SpacingTrim.NORMAL).setInheritable(true);
+    public static final StyleProperty<CjkValues.Hanging> HANGING_PUNCTUATION =
+            create("hanging-punctuation", CjkValues.Hanging.class, CjkValues.Hanging.NONE,
+                    raw -> StyleValue.of(raw, CjkValues.Hanging.parse(raw)))
+                    .setInheritable(true).setWriter(CjkValues.Hanging::toString);
+    public static final StyleProperty<CgDecorationRules.SkipInk> TEXT_DECORATION_SKIP_INK =
+            create("text-decoration-skip-ink", CgDecorationRules.SkipInk.class, CgDecorationRules.SkipInk.AUTO)
+                    .setInheritable(true);
+    public static final StyleProperty<DecorationInset> TEXT_DECORATION_INSET =
+            create("text-decoration-inset", DecorationInset.class, DecorationInset.NONE,
+                    raw -> new FontRelativeValue<>(raw, DecorationInset::parse)).setWriter(DecorationInset::toString);
+    /** {@code under} puts an underline below the descenders; {@code auto} and {@code from-font} where the font says. */
+    public static final StyleProperty<String> TEXT_UNDERLINE_POSITION =
+            create("text-underline-position", String.class, "auto", raw -> {
+                String value = raw.trim().toLowerCase(Locale.ROOT);
+                return StyleValue.of(raw, value.matches("auto|(from-font|under)( (left|right))?|(left|right)( (from-font|under))?")
+                        ? value : null);
+            }).setInheritable(true).setWriter(value -> value);
+    public static final StyleProperty<TextEmphasis.Style> TEXT_EMPHASIS_STYLE =
+            create("text-emphasis-style", TextEmphasis.Style.class, TextEmphasis.Style.NONE,
+                    raw -> StyleValue.of(raw, TextEmphasis.Style.parse(raw)))
+                    .setInheritable(true).setWriter(TextEmphasis.Style::toString);
+    public static final StyleProperty<TextEmphasis.Position> TEXT_EMPHASIS_POSITION =
+            create("text-emphasis-position", TextEmphasis.Position.class, TextEmphasis.Position.INITIAL,
+                    raw -> StyleValue.of(raw, TextEmphasis.Position.parse(raw)))
+                    .setInheritable(true).setWriter(TextEmphasis.Position::toString);
+    public static final StyleProperty<StyleColor> TEXT_EMPHASIS_COLOR =
+            create(new StyleColorProperty("text-emphasis-color", StyleColor.CURRENT)).setInheritable(true);
+    public static final StyleProperty<TabSize> TAB_SIZE =
+            create("tab-size", TabSize.class, TabSize.INITIAL, raw -> new FontRelativeValue<>(raw, TabSize::parse))
+                    .setInheritable(true).setWriter(TabSize::toString);
+    public static final StyleProperty<ScrollbarColor> SCROLLBAR_COLOR =
+            create("scrollbar-color", ScrollbarColor.class, ScrollbarColor.AUTO, ScrollbarColor.Value::new)
+                    .setInheritable(true).setWriter(ScrollbarColor::toString);
+    public static final StyleProperty<ScrollbarWidth> SCROLLBAR_WIDTH =
+            create("scrollbar-width", ScrollbarWidth.class, ScrollbarWidth.AUTO);
+    public static final StyleProperty<TextTransform> TEXT_TRANSFORM =
+            create("text-transform", TextTransform.class, TextTransform.NONE,
+                    raw -> StyleValue.of(raw, TextTransform.parse(raw))).setWriter(TextTransform::css).setInheritable(true);
+    /** CSS {@code order}: where a flex or grid item goes among its siblings, lowest first, ties in document order. */
+    public static final StyleProperty<Integer> ORDER = create("order", 0);
+    /** CSS {@code reading-flow}: the order Tab walks this container's items in. */
+    public static final StyleProperty<ReadingFlow> READING_FLOW =
+            create("reading-flow", ReadingFlow.class, ReadingFlow.NORMAL);
+    /** CSS {@code reading-order}: an item's place in its container's {@code reading-flow}, lowest first. */
+    public static final StyleProperty<Integer> READING_ORDER = create("reading-order", 0);
+
+    public static final StyleProperty<Visibility> VISIBILITY =
+            create("visibility", Visibility.class, Visibility.VISIBLE).setInheritable(true);
+    /** SVG's words say what of a shape the pointer hits; on an element that is not SVG only {@code none} differs. */
+    public static final StyleProperty<PointerEvents> POINTER_EVENTS =
+            create("pointer-events", PointerEvents.class, PointerEvents.AUTO).setInheritable(true);
+
+    // ── animation ────────────────────────────────────────────────────────────
+    public static final StyleProperty<List<String>> ANIMATION_NAME = animation("animation-name", "none", AnimationGrammar.NAME);
+    public static final StyleProperty<List<String>> ANIMATION_DURATION = animation("animation-duration", "0s", AnimationGrammar.DURATION);
+    public static final StyleProperty<List<String>> ANIMATION_TIMING_FUNCTION = animation("animation-timing-function", "ease", AnimationGrammar.TIMING);
+    public static final StyleProperty<List<String>> ANIMATION_DELAY = animation("animation-delay", "0s", AnimationGrammar.DELAY);
+    /** CrystalGUI's, from CSS Animations 2's draft: time the animation lasts after its active interval; never negative. */
+    public static final StyleProperty<List<String>> ANIMATION_DELAY_END = animation("animation-delay-end", "0s", AnimationGrammar.DELAY_END);
+    public static final StyleProperty<List<String>> ANIMATION_ITERATION_COUNT = animation("animation-iteration-count", "1", AnimationGrammar.COUNT);
+    public static final StyleProperty<List<String>> ANIMATION_DIRECTION = animation("animation-direction", "normal", AnimationGrammar.DIRECTION);
+    public static final StyleProperty<List<String>> ANIMATION_FILL_MODE = animation("animation-fill-mode", "none", AnimationGrammar.FILL);
+    public static final StyleProperty<List<String>> ANIMATION_PLAY_STATE = animation("animation-play-state", "running", AnimationGrammar.STATE);
+
+    private static StyleProperty<List<String>> animation(String name, String initial, Predicate<String> item) {
+        return create(name, List.of(initial), raw -> new AnimationList(raw, item)).setWriter(AnimationList::write);
+    }
+
+    public static final StyleProperty<List<String>> ANIMATION_COMPOSITION =
+            animation("animation-composition", "replace", AnimationGrammar.COMPOSITION);
+    // ── Scroll-driven animations. @see com.crystalgui.style.animation.AnimationTimeline ──
+    public static final StyleProperty<List<String>> ANIMATION_TIMELINE =
+            animation("animation-timeline", "auto", AnimationGrammar.TIMELINE);
+    public static final StyleProperty<List<String>> ANIMATION_RANGE_START =
+            animation("animation-range-start", "normal", AnimationGrammar.RANGE_EDGE);
+    public static final StyleProperty<List<String>> ANIMATION_RANGE_END =
+            animation("animation-range-end", "normal", AnimationGrammar.RANGE_EDGE);
+    public static final StyleProperty<List<String>> SCROLL_TIMELINE_NAME =
+            animation("scroll-timeline-name", "none", AnimationGrammar.TIMELINE_NAME);
+    public static final StyleProperty<List<String>> SCROLL_TIMELINE_AXIS =
+            animation("scroll-timeline-axis", "block", AnimationGrammar.AXIS);
+    public static final StyleProperty<List<String>> VIEW_TIMELINE_NAME =
+            animation("view-timeline-name", "none", AnimationGrammar.TIMELINE_NAME);
+    public static final StyleProperty<List<String>> VIEW_TIMELINE_AXIS =
+            animation("view-timeline-axis", "block", AnimationGrammar.AXIS);
+    public static final StyleProperty<List<String>> VIEW_TIMELINE_INSET =
+            animation("view-timeline-inset", "auto", AnimationGrammar.INSET);
+    // ── View transitions. @see com.crystalgui.ui.dom.ViewTransition ──
+    /**
+     * CSS {@code view-transition-name}: {@code none}, or the name it is followed by from one state to the next.
+     * {@code match-element} follows the element itself, and {@code auto} its id, or the element where it has none.
+     */
+    public static final StyleProperty<String> VIEW_TRANSITION_NAME = create("view-transition-name", String.class, "none",
+            raw -> {
+                String name = raw.trim();
+                if (name.equalsIgnoreCase("none")) return StyleValue.of(raw, "none");
+                // Each names the element by itself: `auto` by its id where it has one
+                if (name.equalsIgnoreCase("auto") || name.equalsIgnoreCase("match-element")) {
+                    return StyleValue.of(raw, name.toLowerCase(Locale.ROOT));
+                }
+                return StyleValue.of(raw, AnimationGrammar.NAME.test(name) && name.charAt(0) != '"' && name.charAt(0) != '\''
+                        ? name : null);
+            }).setWriter(name -> name);
+    /**
+     * CSS {@code view-transition-group}: where this element's group goes in the transition's pseudo-element tree.
+     * {@code normal} puts it under {@code ::view-transition}; {@code contain} makes it hold nested groups in its
+     * {@code ::view-transition-group-children}; {@code nearest} puts it in the nearest containing group's, and a name
+     * in that of the nearest ancestor group with that name.
+     */
+    public static final StyleProperty<String> VIEW_TRANSITION_GROUP = create("view-transition-group", String.class, "normal",
+            raw -> {
+                String word = raw.trim();
+                String lower = word.toLowerCase(Locale.ROOT);
+                if (lower.equals("normal") || lower.equals("contain") || lower.equals("nearest")) return StyleValue.of(raw, lower);
+                boolean ident = AnimationGrammar.NAME.test(word) && word.charAt(0) != '"' && word.charAt(0) != '\'';
+                return StyleValue.of(raw, ident ? word : null);
+            }).setWriter(word -> word);
+    /** CSS {@code view-transition-scope}: {@code all} makes an element's contents a scope for its own transitions. */
+    public static final StyleProperty<ViewTransitionScope> VIEW_TRANSITION_SCOPE =
+            create("view-transition-scope", ViewTransitionScope.class, ViewTransitionScope.NONE);
+    /** CSS {@code view-transition-class}: classes {@code ::view-transition-group(.card)} chooses the parts by. */
+    public static final StyleProperty<List<String>> VIEW_TRANSITION_CLASS = create(new StyleProperty<List<String>>(
+            "view-transition-class", (Class<List<String>>) (Class<?>) List.class, List.<String>of(), raw -> {
+        String text = raw.trim();
+        if (text.equalsIgnoreCase("none")) return StyleValue.of(raw, List.<String>of());
+        List<String> names = List.of(text.split("\\s+"));
+        for (String name : names) if (!AnimationGrammar.NAME.test(name) || name.equalsIgnoreCase("none")) return StyleValue.of(raw, null);
+        return StyleValue.of(raw, names);
+    }).setWriter(names -> names.isEmpty() ? "none" : String.join(" ", names)));
+
+    // ── Triggered animations. @see com.crystalgui.style.animation.AnimationTrigger ──
+    public static final StyleProperty<List<String>> ANIMATION_TRIGGER =
+            animation("animation-trigger", "none", AnimationGrammar.TRIGGER);
+    public static final StyleProperty<List<String>> TIMELINE_TRIGGER_NAME =
+            animation("timeline-trigger-name", "none", AnimationGrammar.TIMELINE_NAME);
+    public static final StyleProperty<List<String>> TIMELINE_TRIGGER_SOURCE =
+            animation("timeline-trigger-source", "auto", AnimationGrammar.TIMELINE);
+    public static final StyleProperty<List<String>> ACTIVATION_RANGE_START =
+            animation("timeline-trigger-activation-range-start", "normal", AnimationGrammar.RANGE_EDGE);
+    public static final StyleProperty<List<String>> ACTIVATION_RANGE_END =
+            animation("timeline-trigger-activation-range-end", "normal", AnimationGrammar.RANGE_EDGE);
+    public static final StyleProperty<List<String>> ACTIVE_RANGE_START =
+            animation("timeline-trigger-active-range-start", "auto", AnimationGrammar.ACTIVE_EDGE);
+    public static final StyleProperty<List<String>> ACTIVE_RANGE_END =
+            animation("timeline-trigger-active-range-end", "auto", AnimationGrammar.ACTIVE_EDGE);
+    public static final StyleProperty<List<String>> TRIGGER_SCOPE = create(dashedNames("trigger-scope", true));
+    /** CSS {@code timeline-scope}: names declared anywhere below this element, seen by all of it. */
+    public static final StyleProperty<List<String>> TIMELINE_SCOPE = create(dashedNames("timeline-scope", true));
 
     // ── transform ────────────────────────────────────────────────────────────
     //
@@ -827,6 +1524,39 @@ public class StylePropertyRegistry {
     // inheriting element's listeners, which is exactly the invalidation this depends on.
     public static final StyleProperty<Transform> TRANSFORM =
             create(new TransformProperty("transform", Transform.IDENTITY));
+    public static final StyleProperty<Transform> TRANSLATE = create(new TransformPartProperty("translate"));
+    public static final StyleProperty<Transform> ROTATE = create(new TransformPartProperty("rotate"));
+    public static final StyleProperty<Transform> SCALE = create(new TransformPartProperty("scale"));
+    public static final StyleProperty<TransformStyle> TRANSFORM_STYLE =
+            create("transform-style", TransformStyle.class, TransformStyle.FLAT);
+    public static final StyleProperty<BackfaceVisibility> BACKFACE_VISIBILITY =
+            create("backface-visibility", BackfaceVisibility.class, BackfaceVisibility.VISIBLE);
+    /** CSS {@code perspective}: how far the viewer is from this element's children, in pixels; 0 for {@code none}. */
+    public static final StyleProperty<Float> PERSPECTIVE =
+            create("perspective", Float.class, 0f, PerspectiveValue::new).setAllowTransition(true)
+                    .setInterpolator(PerspectiveValue::lerp)
+                    .setWriter(px -> px == 0f ? "none" : plainNumber(px) + "px");
+    public static final StyleProperty<DrawableAlign> PERSPECTIVE_ORIGIN =
+            create("perspective-origin", DrawableAlign.class, DrawableAlign.CENTER, DrawableAlign.Value::new)
+                    .setWriter(DrawableAlign::write);
+    /** The third value of {@code transform-origin}, in pixels toward the viewer. */
+    public static final StyleProperty<Float> TRANSFORM_ORIGIN_Z =
+            create("transform-origin-z", 0f).setAuthoredThrough("transform-origin");
+    /** CSS {@code offset-path}: places the element along a line in its containing block. @see OffsetPath */
+    public static final StyleProperty<OffsetPath> OFFSET_PATH =
+            create("offset-path", OffsetPath.class, OffsetPath.NONE, raw -> new OffsetValue<>(raw, OffsetPath::parse))
+                    .setWriter(OffsetPath::toString);
+    public static final StyleProperty<LengthPercent> OFFSET_DISTANCE =
+            create(new LengthPercentProperty("offset-distance", LengthPercent.ZERO));
+    public static final StyleProperty<OffsetRotate> OFFSET_ROTATE =
+            create("offset-rotate", OffsetRotate.class, OffsetRotate.AUTO, raw -> StyleValue.of(raw, OffsetRotate.parse(raw)))
+                    .setWriter(OffsetRotate::toString).setAllowTransition(true).setInterpolator(OffsetRotate::lerp);
+    public static final StyleProperty<OffsetPoint> OFFSET_ANCHOR =
+            create("offset-anchor", OffsetPoint.class, OffsetPoint.AUTO, raw -> new OffsetValue<>(raw, OffsetPoint::anchor))
+                    .setWriter(OffsetPoint::toString);
+    public static final StyleProperty<OffsetPoint> OFFSET_POSITION =
+            create("offset-position", OffsetPoint.class, OffsetPoint.NORMAL, raw -> new OffsetValue<>(raw, OffsetPoint::position))
+                    .setWriter(OffsetPoint::toString);
     // The two axes of `transform-origin`, which is how a sheet writes them; both start at the centre.
     public static final StyleProperty<LengthPercent> TRANSFORM_ORIGIN_X =
             create(new LengthPercentProperty("transform-origin-x", TransformOriginShorthand.CENTER))
@@ -877,7 +1607,12 @@ public class StylePropertyRegistry {
     @Nullable
     public static <T> StyleProperty<T> byName(String name) {
         ensureDeclaringClasses();
-        return (StyleProperty<T>) PROPERTIES_BY_NAME.get(name);
+        StyleProperty<?> own = PROPERTIES_BY_NAME.get(name);
+        if (own == null) {
+            String target = PropertyAliases.canonical(name);
+            if (!target.equals(name)) own = PROPERTIES_BY_NAME.get(target);
+        }
+        return (StyleProperty<T>) own;
     }
 
     /** Whether {@link #ensureLayoutProperties} has run. */
@@ -914,8 +1649,17 @@ public class StylePropertyRegistry {
         if (layoutForced) return;
         layoutForced = true;
         LayoutProperties.init();
+        LegacyBoxProperties.init();
+        WebkitInertProperties.init();
+        WebkitAxisProperties.init();
+        BoxReflect.init();
+        TextSecurity.init();
+        AcceptedProperties.init();
+        SvgProperties.init();
         Objects.requireNonNull(
-                com.crystalgui.style.property.visual.border.BorderRadiusProperties.TOP_LEFT_X);
+                BorderRadiusProperties.TOP_LEFT_X);
+        Objects.requireNonNull(
+                CornerShapeProperties.TOP_LEFT);
     }
 
     @SuppressWarnings("unchecked")
@@ -991,4 +1735,51 @@ public class StylePropertyRegistry {
         return create(name, String.class, initialValue, StringValue::new);
     }
 
+
+    private static StyleProperty.ValueParser<OverscrollBehavior> chaining(
+            StyleProperty.ValueParser<OverscrollBehavior> parser) {
+        return raw -> parser.parse(raw.trim().equalsIgnoreCase("chain") ? "auto" : raw);
+    }
+
+    /** SVG's box names as the boxes they are for an element that is not SVG. */
+    /** {@code none}, a list of {@code --names}, or with {@code all} that keyword. */
+    @SuppressWarnings("unchecked")
+    private static StyleProperty<List<String>> dashedNames(String name, boolean all) {
+        return new StyleProperty<>(name, (Class<List<String>>) (Class<?>) List.class, List.<String>of(), raw -> {
+            String text = raw.trim();
+            if (text.equalsIgnoreCase("none")) return StyleValue.of(raw, List.<String>of());
+            if (all && text.equalsIgnoreCase("all")) return StyleValue.of(raw, List.of("all"));
+            List<String> names = new ArrayList<>();
+            for (String part : text.split(",", -1)) {
+                String one = part.trim();
+                if (!one.startsWith("--") || one.length() < 3 || one.indexOf(' ') >= 0) return StyleValue.of(raw, null);
+                names.add(one);
+            }
+            return StyleValue.of(raw, List.copyOf(names));
+        }).setWriter(names -> names.isEmpty() ? "none" : String.join(", ", names));
+    }
+
+    private static <T extends Enum<T>> StyleProperty<LayerList<T>> keywords(String name, Class<T> type, T initial) {
+        return LayerList.property(name, initial, EnumValue.of(type), StylePropertyRegistry::keyword);
+    }
+
+    /** A box keyword where {@code text} is not one: only {@code background-clip} takes that. */
+    @Nullable
+    private static BoxOrigin box(String raw) {
+        BoxOrigin box = EnumValue.of(BoxOrigin.class).parse(raw.trim()).compute();
+        return box == BoxOrigin.TEXT ? null : box;
+    }
+
+    /** A constant as CSS spells it: {@code PADDING_BOX} is {@code padding-box}. */
+    private static String keyword(Enum<?> value) {
+        return value.name().toLowerCase(Locale.ROOT).replace('_', '-');
+    }
+
+    private static String svgBox(String raw) {
+        return switch (raw.trim().toLowerCase(Locale.ROOT)) {
+            case "fill-box" -> "content-box";
+            case "stroke-box", "view-box" -> "border-box";
+            default -> raw;
+        };
+    }
 }

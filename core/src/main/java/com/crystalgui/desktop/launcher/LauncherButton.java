@@ -30,18 +30,15 @@ public class LauncherButton extends Button {
 
     public static final Name NAME = DesktopKinds.LAUNCHER_BUTTON;
 
-    /** The slot the sheet draws the start mark into: the logo's C and gem, {@code crystalgui:start}. */
-    public static final String MARK_CLASS = "__start-mark__";
-
     /** Set while the pointer is over the button's own box, not merely over its menu. */
-    public static final String POINTED_CLASS = "__pointed__";
+    public static final String POINTED_STATE = "pointed";
 
     private final Launcher launcher = new Launcher();
 
     public LauncherButton() {
         super(NAME, "");
-        addClass("__start__");
-        setPreIcon(new UIElement().addClass(MARK_CLASS));
+        // The sheet draws the start mark into it, icon("crystalgui:apps/launcher")
+        setPreIcon(new UIElement());
         append(launcher);
         attachListener(this::toggle);
         // THE MARK'S TINT FOLLOWS THE POINTER ON THE BUTTON ITSELF: :hover also matches over the open menu, a descendant.
@@ -49,13 +46,10 @@ public class LauncherButton extends Button {
             var window = document();
             boolean over = false;
             if (window != null) over = containsSurfacePoint(window.input().pointer().x(), window.input().pointer().y());
-            if (over != hasClass(POINTED_CLASS)) {
-                if (over) addClass(POINTED_CLASS);
-                else removeClass(POINTED_CLASS);
-            }
+            setState(POINTED_STATE, over);
         }, false, false);
-        onMouseLeave.attachListener((el, event) -> removeClass(POINTED_CLASS), false, false);
-        launcher.onClosed.connect(() -> removeClass(Taskbar.MENU_OPEN_CLASS));
+        onMouseLeave.attachListener((el, event) -> setState(POINTED_STATE, false), false, false);
+        launcher.onClosed.connect(() -> setState(Taskbar.MENU_OPEN_STATE, false));
     }
 
     public Launcher launcher() {
@@ -74,6 +68,6 @@ public class LauncherButton extends Button {
         launcher.showFor(this, this);
         // LIT WHILE ITS MENU IS UP, as an entry is while its jump list is: :hover also matches over the menu, being
         // this button's descendant, and goes the moment the pointer leaves both.
-        addClass(Taskbar.MENU_OPEN_CLASS);
+        setState(Taskbar.MENU_OPEN_STATE, true);
     }
 }

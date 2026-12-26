@@ -67,7 +67,7 @@ import java.util.Objects;
  * Every structural change here therefore sets a flag and the ticker does the work on the next frame.</p>
  */
 public class DockArea extends UIElement implements MinimumSize {
-    /** The dock's layout, drawn. `ua/workbench.css` names the tag. */
+    /** The dock's layout, drawn. `workbench/dock.css` names the tag. */
     public static final Name NAME = Name.of("dockarea");
 
 
@@ -84,7 +84,7 @@ public class DockArea extends UIElement implements MinimumSize {
     }
 
     /** On the area while a dock drag is in flight, so a theme can dim or outline the whole thing. */
-    public static final String DRAGGING_CLASS = "__dock-dragging__";
+    public static final String DRAGGING_STATE = "dragging";
 
     /**
      * The one child this area owns, holding whatever the layout currently builds to.
@@ -687,7 +687,7 @@ public class DockArea extends UIElement implements MinimumSize {
      * hook on the old element, so registration went in {@code onLayoutChanged} with an idempotence
      * guard behind it — and the hook it registered was one-way, so a hidden area went on ticking
      * until the hook itself returned false. Both problems are gone: {@code connected()} fires at the
-     * one right moment, and {@link com.crystalgui.ui.service.Animation#every} is OWNED, so the hook
+     * one right moment, and {@link com.crystalgui.ui.service.FrameScheduler#every} is OWNED, so the hook
      * stops when the node leaves the tree rather than by remembering to stop itself.</p>
      */
     @Override
@@ -697,7 +697,7 @@ public class DockArea extends UIElement implements MinimumSize {
         if (home != null) home.announcePanels();
         UIDocument window = document();
         if (window == null) return;
-        window.animation().every(this, this::tickFrame);
+        window.scheduler().every(this, this::tickFrame);
     }
 
     /** A torn-out window minimised or closing: its panels leave the screen, and the home is where the user works. */
@@ -831,7 +831,7 @@ public class DockArea extends UIElement implements MinimumSize {
     }
 
     /** The per-frame hook, registered from {@link #connected()}. */
-    public boolean tickFrame(float deltaSeconds) {
+    public void tickFrame(float deltaSeconds) {
         if (rebuildPending) {
             rebuildPending = false;
             // A rebuild subsumes a sync — it builds every strip from its leaf on the way past.
@@ -845,7 +845,6 @@ public class DockArea extends UIElement implements MinimumSize {
         }
         applyCloseFocus();
         applyPendingFocus();
-        return true;
     }
 
     /**
@@ -1651,7 +1650,7 @@ public class DockArea extends UIElement implements MinimumSize {
             // (performDrop's focusPanel). Selecting on the press swapped a background tab's content in the
             // moment it was touched, so dragging it past the active one showed the wrong editor all the way.
             // The two lit tabs that once justified it cannot happen: a dragged tab leaves its strip.
-            addClass(DRAGGING_CLASS);
+            setState(DRAGGING_STATE, true);
             dragMoved = false;
             // THE SAME GHOST A RAIL BUTTON GETS, for the same reason: a drag with pointer capture pins
             // :hover to its source, so without one the only thing under the cursor is the tab strip the
@@ -1738,7 +1737,7 @@ public class DockArea extends UIElement implements MinimumSize {
     }
 
     private void endDragVisuals() {
-        removeClass(DRAGGING_CLASS);
+        setState(DRAGGING_STATE, false);
         clearPreview();
     }
 
@@ -1807,12 +1806,12 @@ public class DockArea extends UIElement implements MinimumSize {
      * screen. A tab is a pill with the icon and the label inline, and the same ghost over a tab strip
      * reads as a different kind of object being dragged. One class, and the sheet says the rest.</p>
      */
-    public static final String TAB_GHOST_CLASS = "__tab-ghost__";
+    public static final String TAB_GHOST_CLASS = "tab-ghost";
 
     private void registerDropHandling() {
         // Over and Drop bubble, so listening on the area alone covers every group inside it. Doing it per
         // group would mean re-attaching a listener on every strip rebuild for no gain.
-        events.getGroup(DragEvent.Over.class).attachListener((el, event) -> {
+        events.getGroup(DragEvent.Over.class).connect(event -> {
             DockDragPayload payload = payloadOf(event.getPayload());
             if (payload == null) return;
             if (!updatePreview(payload, event.getPosition().x(), event.getPosition().y())) {
@@ -1823,11 +1822,11 @@ public class DockArea extends UIElement implements MinimumSize {
             // THIS event, never a latched flag. A latched accept keeps accepting after the pointer has
             // moved somewhere that should refuse.
             event.preventDefault();
-        }, false, true);
+        });
 
         events.getGroup(DragEvent.Leave.class).attachListener((el, event) -> clearPreview(), false, false);
 
-        events.getGroup(DragEvent.Drop.class).attachListener((el, event) -> {
+        events.getGroup(DragEvent.Drop.class).connect(event -> {
             DockDragPayload payload = payloadOf(event.getPayload());
             resolvedDrag = null;
             resolvedPayload = null;
@@ -1844,7 +1843,7 @@ public class DockArea extends UIElement implements MinimumSize {
             if (landed != null && drop != null && TransferData.find(event.getPayload(), DockDragPayload.class) == null) {
                 drop.opened(payload.panels());
             }
-        }, false, true);
+        });
     }
 
     /**

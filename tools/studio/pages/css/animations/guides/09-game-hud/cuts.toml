@@ -1,0 +1,25 @@
+# Three scenes that need a fight before them, so they're cut out of the film. Run it again after the film's taken:
+#   python tools/studio/cut.py css/animations/guides/09-game-hud
+
+images = "docs/images/css/animations/guides/09-game-hud"
+width = 1000
+
+[[cut]]
+of = "docs/images/css/animations/guides/09-game-hud/film.avif"
+name = "entrance"
+start = 3.0
+seconds = 2.4
+crop = [0.2, 0, 0.6, 0.62]
+
+[[cut]]
+of = "docs/images/css/animations/guides/09-game-hud/film.avif"
+name = "song"
+start = 15.0
+seconds = 5.0
+
+[[cut]]
+of = "docs/images/css/animations/guides/09-game-hud/film.avif"
+name = "drops"
+start = 19.1
+seconds = 8.7
+crop = [0.19, 0.02, 0.81, 0.98]

@@ -1,0 +1,35 @@
+/* Taskbar designer: a window that changes the bar's shape and glass, and writes the CSS for it.
+ *
+ *   window.taskbar-designer
+ *     .taskbar-designer-content
+ *       .taskbar-designer-form      its controls
+ *         .taskbar-designer-readout the CSS
+ *       .taskbar-designer-actions   its buttons
+ */
+
+.taskbar-designer-content {
+    width: 100%;
+    height: 0;
+    flex-grow: 1;
+    gap: 12px;
+    padding: 16px;
+}
+
+.taskbar-designer-form {
+    width: 100%;
+    height: 0;
+    flex-grow: 1;
+    overflow: auto;
+}
+
+.taskbar-designer-readout > .config-value > :state(config-control) {
+    padding: 12px;
+    border-radius: var(--radius-control);
+    background-color: var(--surface-panel);
+}
+
+.taskbar-designer-actions {
+    width: 100%;
+    flex-direction: row;
+    gap: 12px;
+}

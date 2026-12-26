@@ -1,0 +1,29 @@
+/*
+ * Four classes any app can put on its own elements, so the commonest layouts need no CSS:
+ *
+ *     .row       side by side, centred, with a gap
+ *     .column    one under another, with a gap
+ *     .label     text in the theme's label colour
+ *     .spacer    takes the room left over, pushing its neighbours apart
+ *
+ * Theme: --label-fg
+ */
+
+.row {
+    flex-direction: row;
+    align-items: center;
+    gap: 16px;
+}
+
+.column {
+    flex-direction: column;
+    gap: 16px;
+}
+
+.label {
+    color: var(--label-fg);
+}
+
+.spacer {
+    flex-grow: 1;
+}

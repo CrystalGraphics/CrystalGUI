@@ -18,7 +18,7 @@ import javax.annotation.Nullable;
  *
  * <p>IntelliJ puts {@code modified.svg} over the <b>Run tool window's stripe button</b> while anything is
  * executing. The rail already draws exactly that icon for its unread-dot form — {@code
- * icon("crystalgui:general/modified")}, in {@code currentColor}, positioned to overhang the glyph's
+ * icon("crystalgui:status/modified")}, in {@code currentColor}, positioned to overhang the glyph's
  * top-right — so a running badge is a style class and a colour, and no new artwork at all.</p>
  *
  * <h3>Not on editor tabs, and the reason is IntelliJ's model rather than ours</h3>
@@ -47,7 +47,7 @@ import javax.annotation.Nullable;
 public final class RunIndicators {
 
     /** On the stripe button's badge while anything is live. @see #install */
-    public static final String RUNNING_BADGE_CLASS = "__running__";
+    public static final String RUNNING_BADGE_STATE = "running";
 
     private final RunSessions sessions;
     private final ViewContainerRegistry containers;
@@ -106,7 +106,7 @@ public final class RunIndicators {
 
     private void paint(boolean anyActive) {
         containers.setBadge(RunPanels.RUN_TYPE,
-                anyActive ? ViewContainerRegistry.DOT : null, RUNNING_BADGE_CLASS);
+                anyActive ? ViewContainerRegistry.DOT : null, RUNNING_BADGE_STATE);
         // THE TREE HAS TO BE TOLD. A FileDecorationProvider is pulled during bind, so a provider whose own
         // state moved and never said so is a provider that is right and invisible.
         if (decorations != null) decorations.invalidate();

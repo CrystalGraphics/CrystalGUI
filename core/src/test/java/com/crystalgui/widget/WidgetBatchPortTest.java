@@ -142,8 +142,8 @@ public class WidgetBatchPortTest extends UiDocumentTestBase {
      *
      * <p>Driven over the whole batch rather than per widget because the conversion was mechanical:
      * one that was missed leaves the parts as light children, where a caller's {@code append} lands
-     * beside them and an outer descendant selector reaches them — the exact failure
-     * {@code .__content__} caused three times over.</p>
+     * beside them and an outer descendant selector reaches them — so two
+     * widgets with a class of the same name style each other.</p>
      */
     @Test
     public void everyCompositeKeepsItsPartsInAShadowTree() {
@@ -188,7 +188,7 @@ public class WidgetBatchPortTest extends UiDocumentTestBase {
     /**
      * The parts carry {@code part} names, which is what a {@code ::part()} rule matches on.
      *
-     * <p>A part that kept its {@code __double-underscore__} class instead is unreachable from
+     * <p>A part with only a class is unreachable from
      * outside: the class is inside the shadow tree, so no outer rule matches it and no
      * {@code ::part()} rule matches it either. The widget draws its structure with none of its
      * styling, on a tree that looks perfectly correct.</p>
@@ -261,12 +261,10 @@ public class WidgetBatchPortTest extends UiDocumentTestBase {
      *
      * <h3>Why this exists</h3>
      *
-     * <p>It regressed once and nothing saw it. The bars are sized by a bare {@code .__v-scroller__}
-     * rule — deliberately keyed on a class rather than a tag list, because a {@code ScrollerView}
-     * subclass reports its own tag and would match none of them — and on this engine the bars are
-     * shadow PARTS, which no outer class selector can reach. The translation is a HOSTLESS
-     * {@code ::part(v-scroller)}, which was added by hand and then lost to a revert that went one
-     * commit too far.</p>
+     * <p>It regressed once and nothing saw it. The bars are sized by a bare {@code ::part(v-scroller)}
+     * rule — deliberately keyed on the part rather than a tag list, because a {@code ScrollerView}
+     * subclass reports its own tag and would match none of them — and that rule was once lost to a
+     * revert that went one commit too far.</p>
      *
      * <p>Every observable around it stayed correct: the view scrolled, the wheel worked, the bar was
      * in the composed tree with the right visible ratio, and {@code refreshScrollers} had computed
@@ -300,7 +298,7 @@ public class WidgetBatchPortTest extends UiDocumentTestBase {
         Box barBox = document.boxes().boxOf(bar);
         assertTrue("the bar has no box: the sizing rule reached nothing", barBox != null);
         assertTrue("the bar laid out " + barBox.width() + "x" + barBox.height()
-                        + " -- a bare `.__v-scroller__` cannot reach a shadow part, so the hostless"
+                        + " -- a bare `.v-scroller` cannot reach a shadow part, so the hostless"
                         + " `::part(v-scroller)` twin is what sizes it",
                 barBox.width() > 0f && barBox.height() > 0f);
 
@@ -616,15 +614,15 @@ public class WidgetBatchPortTest extends UiDocumentTestBase {
     /**
      * A symbol icon placed as a widget's icon is still styled.
      *
-     * <p><b>Its whole appearance is authored in an outer sheet</b> — {@code .__completion-icon__} gives it
-     * a 12x12 box and {@code .completion-kind-*} gives it its picture — and {@code Button.setPreIcon} puts
+     * <p><b>Its whole appearance is authored in an outer sheet</b> — {@code symbolicon} gives it
+     * a 12x12 box and {@code :state(method)} gives it its picture — and {@code Button.setPreIcon} puts
      * it INSIDE the host's shadow tree. An outer rule cannot match a node in a shadow tree however simple
      * its selector, so both rules stopped applying: a dock tab whose file had resolved to a declaration
      * drew no icon at all, while a tab whose symbol had not resolved kept its file-type glyph and looked
      * fine. Icons appearing on some tabs and not others reads as the icons failing to load.</p>
      *
      * <p>A hostless {@code ::part(pre-icon)} twin is the crossing, the same answer
-     * {@code .__v-scroller__} needed. Asserted on the BOX, because the node was present and correctly
+     * {@code ::part(v-scroller)} is. Asserted on the BOX, because the node was present and correctly
      * classed throughout — only unstyled.</p>
      */
     @Test

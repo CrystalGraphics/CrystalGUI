@@ -1,0 +1,220 @@
+/* The UI Builder's Hierarchy, and the coloured icons that stand for each kind of element everywhere in it.
+ *
+ *   hierarchytoolwindow
+ *     hierarchypanel
+ *       .hierarchy-content
+ *         treeview
+ *           .hierarchy-row        :state(hidden) while the element, or one it's inside, is hidden
+ *             .tree-twisty
+ *             .kind-glyph
+ *             .hierarchy-label
+ *             .hierarchy-rename   a text box, instead of the label
+ *
+ *   .kind-glyph                   an element's icon, with .glyph-layout, .glyph-text and so on for its colour
+ *   .kind-header                  the Inspector's title: a .kind-glyph, a .kind-spacer and a .kind-tag
+ *
+ *   insertmenu                    the menu that adds an element
+ *     .insert-menu-header
+ *       .insert-relation          "Inside" or "After"
+ *       .kind-glyph
+ *       .insert-target            the element it goes inside or after
+ *       .insert-spacer
+ *       .insert-cycle             which target of how many
+ *       .insert-keycap            the key that picks the next one
+ *
+ * A theme sets --kind-glyph-* and --insert-menu-*.
+ */
+
+/* ── The panel ─────────────────────────────────────────────────────────────────────────────────────────── */
+
+hierarchytoolwindow,
+hierarchypanel {
+    width: 100%;
+    flex-direction: column;
+}
+
+hierarchypanel {
+    height: 100%;
+    color: var(--tree-fg);
+}
+
+.hierarchy-content {
+    width: 100%;
+    flex-basis: 0;
+    flex-grow: 1;
+    padding: 0 8px;
+
+    > treeview {
+        width: 100%;
+        flex-basis: 0;
+        flex-grow: 1;
+    }
+}
+
+.hierarchy-row {
+    height: 40px;
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+    padding-right: 8px;
+
+    &:state(hidden) > :is(.hierarchy-label, .kind-glyph) {
+        color: var(--fg-disabled);
+    }
+
+    &:state(selected) {
+        background: var(--tree-selected-inactive-bg);
+        color: var(--tree-selected-inactive-fg);
+    }
+
+    treeview:focus-within &:state(selected) {
+        background: var(--tree-selected-bg);
+        color: var(--tree-selected-fg);
+    }
+
+    treeview:focus-within &:state(selected) > .kind-glyph {
+        color: var(--kind-glyph-selected-fg);
+    }
+}
+
+.hierarchy-label {
+    min-width: 0;
+    flex-shrink: 1;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+
+    treeview:state(horizontal-scroll) & {
+        flex-shrink: 0;
+    }
+}
+
+.hierarchy-rename {
+    height: 32px;
+    min-width: 0;
+    flex-grow: 1;
+    flex-shrink: 1;
+    padding-inline: 4px;
+    border: var(--border-width) solid var(--tree-editor-border);
+    border-radius: var(--radius-small);
+    background: var(--tree-editor-bg);
+    font-size: var(--font-size-body);
+
+    &:state(conflict) {
+        border-color: var(--field-conflict-border);
+    }
+}
+
+/* ── What kind of element it is ────────────────────────────────────────────────────────────────────────── */
+
+.kind-glyph {
+    --kind-glyph-fg: var(--kind-glyph-layout);
+    --kind-glyph-selected-fg: var(--kind-glyph-layout-selected);
+
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    color: var(--kind-glyph-fg);
+    overlay-size: contain;
+}
+
+.glyph-layout {
+    --kind-glyph-fg: var(--kind-glyph-layout);
+    --kind-glyph-selected-fg: var(--kind-glyph-layout-selected);
+}
+
+.glyph-text {
+    --kind-glyph-fg: var(--kind-glyph-text);
+    --kind-glyph-selected-fg: var(--kind-glyph-text-selected);
+}
+
+.glyph-control {
+    --kind-glyph-fg: var(--kind-glyph-control);
+    --kind-glyph-selected-fg: var(--kind-glyph-control-selected);
+}
+
+.glyph-collection {
+    --kind-glyph-fg: var(--kind-glyph-collection);
+    --kind-glyph-selected-fg: var(--kind-glyph-collection-selected);
+}
+
+.glyph-overlay {
+    --kind-glyph-fg: var(--kind-glyph-overlay);
+    --kind-glyph-selected-fg: var(--kind-glyph-overlay-selected);
+}
+
+.glyph-addon {
+    --kind-glyph-fg: var(--kind-glyph-addon);
+    --kind-glyph-selected-fg: var(--kind-glyph-addon-selected);
+}
+
+.kind-header .kind-glyph {
+    margin-right: 12px;
+}
+
+.kind-spacer {
+    width: 0;
+    flex-grow: 1;
+}
+
+.kind-tag {
+    flex-shrink: 0;
+    margin-left: 16px;
+    color: var(--fg-hint);
+    font-family: var(--font-mono);
+    font-size: var(--font-size-small);
+    white-space: nowrap;
+}
+
+/* ── The menu that adds an element ─────────────────────────────────────────────────────────────────────── */
+
+insertmenu {
+    /* Other menus' icons have no kind, so they keep the menu's own colour */
+    .search-entry-icon {
+        color: var(--kind-glyph-fg, var(--insert-menu-icon-fg));
+    }
+
+    :state(selected) .search-entry-icon {
+        color: var(--kind-glyph-selected-fg, var(--insert-menu-icon-fg));
+    }
+
+    .insert-menu-header .kind-glyph {
+        margin-left: 2px;
+    }
+}
+
+.insert-relation {
+    flex-shrink: 0;
+    color: var(--insert-menu-relation-fg);
+    white-space: nowrap;
+}
+
+.insert-target {
+    min-width: 0;
+    flex-shrink: 1;
+    color: var(--insert-menu-target-fg);
+    font-weight: bold;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+}
+
+.insert-spacer {
+    width: 0;
+    flex-grow: 1;
+}
+
+.insert-cycle {
+    flex-shrink: 0;
+    color: var(--insert-menu-count-fg);
+    font-size: var(--font-size-small);
+}
+
+.insert-keycap {
+    flex-shrink: 0;
+    padding: 2px 8px;
+    border-radius: var(--radius-control);
+    outline: var(--border-width) solid var(--insert-menu-key-border);
+    background: var(--insert-menu-key-bg);
+    color: var(--insert-menu-key-fg);
+    font-size: var(--font-size-small);
+}

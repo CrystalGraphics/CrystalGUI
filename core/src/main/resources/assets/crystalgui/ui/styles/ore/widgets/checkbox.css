@@ -1,0 +1,48 @@
+/* Checkboxes: a square that turns green and gets a tick. */
+
+checkbox {
+    height: 28px;
+    align-self: flex-start;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 2px 0;
+    color: var(--ore-fg);
+    text-shadow: none;
+
+    &::part(mark) {
+        width: 24px;
+        height: 24px;
+        border-radius: 0;
+        background: asset("crystalgui:ore", "checkbox-box") border-box;
+    }
+
+    &:hover::part(mark) {
+        background: asset("crystalgui:ore", "checkbox-box-hover") border-box;
+    }
+
+    &:active::part(mark) {
+        background: asset("crystalgui:ore", "checkbox-box-pressed") border-box;
+    }
+
+    &:checked::part(mark) {
+        background: asset("crystalgui:ore", "checkbox-box-green") border-box;
+        overlay: asset("crystalgui:ore", "checkbox-check");
+        overlay-size: auto;
+    }
+
+    &:checked:hover::part(mark) {
+        background: asset("crystalgui:ore", "checkbox-box-green-hover") border-box;
+    }
+
+    &:checked:active::part(mark) {
+        background: asset("crystalgui:ore", "checkbox-box-green-pressed") border-box;
+    }
+
+    &:disabled {
+        color: var(--ore-disabled-fg);
+    }
+
+    &:disabled::part(mark) {
+        background: asset("crystalgui:ore", "checkbox-box-disabled") border-box;
+    }
+}

@@ -1,0 +1,47 @@
+{
+ "opening": {
+  "inputs": "fa6b3e1c131e8651",
+  "file": "cd8c9adaf673e005",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "start": {
+  "inputs": "32bcddb326d0884d",
+  "file": "5da468a737b33715"
+ },
+ "step-1": {
+  "inputs": "e9b6924c95353dfd",
+  "file": "9ca2e4b02075e39b",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "step-2": {
+  "inputs": "103cc6d81cf326a2",
+  "file": "cc17a63706f2f1f4"
+ },
+ "step-3": {
+  "inputs": "00c53172f51ff60f",
+  "file": "1a4feac17a0e0605",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "step-4": {
+  "inputs": "ab533f6423ec88f1",
+  "file": "5d13ba2a6e2a26b1",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "step-5": {
+  "inputs": "ae3f0720bb064770",
+  "file": "2dd2cbea79293240",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "travel": {
+  "inputs": "dcae495ff28c92ee",
+  "file": "6b20dcae1282eb34"
+ },
+ "uses": {
+  "inputs": "b5d147f164b151a2",
+  "file": "c02e96d49ff2ae48"
+ },
+ "wind": {
+  "inputs": "7714d3138e408c28",
+  "file": "873989515accad12"
+ }
+}

@@ -1,0 +1,15 @@
+{
+ "gradually": {
+  "inputs": "89a92a779d45b87b",
+  "file": "d0fdc5216ba5987d",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "inherits": {
+  "inputs": "8b025ae63dafc478",
+  "file": "7a488b8d59c76dd1"
+ },
+ "initial-value": {
+  "inputs": "74e076ce0043871a",
+  "file": "8b335790c9825c00"
+ }
+}

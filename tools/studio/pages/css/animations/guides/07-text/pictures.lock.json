@@ -1,0 +1,39 @@
+{
+ "box": {
+  "inputs": "5feb7532db186225",
+  "file": "e03f6025192e6f4b"
+ },
+ "day": {
+  "inputs": "b0a3ac9bc64427c0",
+  "file": "ec52726dd728a68e"
+ },
+ "moods": {
+  "inputs": "aaa4c4f3d86baee2",
+  "file": "931add3cd20ae00b"
+ },
+ "more": {
+  "inputs": "a6678a91a9b17bef",
+  "file": "1b2851cc75252edd"
+ },
+ "opening": {
+  "inputs": "9de2d08a45f0dfad",
+  "file": "1ae7b3e083640949",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "pieces": {
+  "inputs": "9eaa971ebf14269a",
+  "file": "3eb77284a03c7ff0"
+ },
+ "rise": {
+  "inputs": "2f98023e19b9960b",
+  "file": "a8f777293aa7bf67"
+ },
+ "strip": {
+  "inputs": "632782375dfe537b",
+  "file": "417e9ac35f494121"
+ },
+ "typing": {
+  "inputs": "084bef35ff31be27",
+  "file": "7b6ac3d636e3c616"
+ }
+}

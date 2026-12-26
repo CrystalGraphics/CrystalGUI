@@ -15,7 +15,7 @@ import com.crystalgui.core.window.WindowState;
 import com.crystalgui.desktop.Desktop;
 import com.crystalgui.desktop.manager.SessionRecord;
 import com.crystalgui.desktop.motion.WindowAnimator;
-import com.crystalgui.desktop.motion.WindowGeometryAnimation;
+import com.crystalgui.desktop.motion.WindowGeometryTransition;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.UIElement;
@@ -31,7 +31,6 @@ import com.crystalgui.core.signal.Signal;
 import com.crystalgui.style.StyleGroup;
 import com.crystalgui.ui.service.Drag;
 import com.crystalgui.ui.dom.Name;
-import com.crystalgui.style.property.visual.transform.Transform;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.service.Focus;
 import com.crystalgui.widget.control.Button;
@@ -102,95 +101,52 @@ import java.util.function.BooleanSupplier;
  */
 public class WindowFrame extends UIElement implements Disposable, DataProvider, Surface.Owner, MinimumSize {
 
-    /** The cascade identity `ua/desktop.css` names. @see com.crystalgui.ui.dom.Name */
+    /** The cascade identity `desktop/window.css` names. @see com.crystalgui.ui.dom.Name */
     public static final Name NAME = DesktopKinds.WINDOW;
 
-    /**
-     * The class every frame wears, and what {@code ua/desktop.css} actually keys on.
-     *
-     * <p><b>Not the tag.</b> A {@code Name} is registered to a factory, so a subclass cannot answer
-     * {@code window} the way the old engine's {@code tagName()} let it — two classes claiming one
-     * name makes a description ambiguous to decode, and {@code NodeKindsCoverageTest} says so. A
-     * subclass therefore has a kind of its own and would match none of the {@code window} rules,
-     * which is exactly the failure {@code ToolWindowFrame} is on record for: no background, no
-     * border, unstyled controls, and it reads as the widget not having been built.</p>
-     *
-     * <p>Keyed on a class instead, every subclass is styled as a window by construction and states
-     * only what differs. {@code .__v-scroller__} is the same decision for the same reason.</p>
-     */
-    public static final String WINDOW_CLASS = "__window__";
-
     /** The drag handle, and everything drawn in it. */
-    public static final String TITLE_BAR_CLASS = "__title-bar__";
-    /**
-     * The window's title text.
-     *
-     * <p><b>Not {@code __label__}</b>, which is the engine's usual hook for a widget's own text. A frame
-     * contains other widgets that have one — every {@code Button} in the title bar for a start — so
-     * {@code window .__label__} would reach them too, and the close button's glyph would be styled as a
-     * window title. {@code Dialog} scopes its way out of that with {@code .__title-bar__ .__label__};
-     * naming the role is cheaper and cannot be got wrong by a theme.</p>
-     */
-    public static final String TITLE_CLASS = "__title__";
+    public static final String TITLE_BAR_CLASS = "window-title-bar";
+    /** The window's title text. */
+    public static final String TITLE_CLASS = "window-title";
     /** The button strip at the trailing end of the title bar. */
-    public static final String CONTROLS_CLASS = "__controls__";
+    public static final String CONTROLS_CLASS = "window-controls";
     /** The close affordance, sharing {@code Dialog}'s class so a theme styles both at once. */
-    public static final String CLOSE_CLASS = "__close__";
-    /**
-     * The content slot.
-     *
-     * <p><b>Never target it with a descendant selector.</b> {@code CrystalEditor}, {@code ProjectFileTree}
-     * and {@code ConfiguratorGroup} all name a child of their own {@code __content__}, so
-     * {@code window .__content__} reaches every one of them inside any window and zeroes their heights —
-     * the trap that has now been sprung three times. The sheet uses {@code window > .__content__}.</p>
-     */
-    public static final String CONTENT_CLASS = "__content__";
+    public static final String CLOSE_CLASS = "window-close";
+    /** The content slot. */
+    public static final String CONTENT_CLASS = "window-content";
 
     /**
      * The class every window of an application wears, from its kind's id: {@code crystalgui:editor} is
-     * {@code __app-crystalgui-editor__}, the starting window included. A rule using it belongs to the shell's sheets:
+     * {@code app-crystalgui-editor}, the starting window included. A rule using it belongs to the shell's sheets:
      * {@code ApplicationKind.sheet} installs in the application's own document, which its frame is not in.
      *
      * <pre>{@code
-     * .__window__.__app-crystalgui-editor__ { background: #191A1C; backdrop-filter: none; }
+     * window.app-crystalgui-editor { background: #191A1C; backdrop-filter: none; }
      * }</pre>
      */
     public static String applicationClass(String kindId) {
-        return "__app-" + kindId.toLowerCase().replaceAll("[^a-z0-9_-]", "-") + "__";
+        return "app-" + kindId.toLowerCase().replaceAll("[^a-z0-9_-]", "-");
     }
 
     /** On a window whose glass shows behind its content. @see ApplicationKind.Window#glass() */
-    public static final String GLASS_CLASS = "__glass__";
+    public static final String GLASS_STATE = "glass";
 
     /** On a window showing its page's own {@code backdrop-filter} in place of the window's. The title bar keeps its look. */
-    public static final String PAGE_GLASS_CLASS = "__page-glass__";
+    public static final String PAGE_GLASS_STATE = "page-glass";
 
     /** On a window once its application has put its chrome in the caption: the starting window has not, the loaded one has. */
-    public static final String ADOPTED_CLASS = "__adopted__";
+    public static final String ADOPTED_STATE = "adopted";
 
-    /**
-     * On the active window — the one the keyboard is talking to.
-     *
-     * <p>A <b>class</b>, not a pseudo-class, because this is state the compositor flips from its own
-     * listeners: the engine re-evaluates a pseudo-class on its terms and a class on yours, and there is
-     * no {@code :active-window} to add. {@code :checked}, {@code :disabled} and {@code :hover} have each
-     * cost a round by being tried this way round first.</p>
-     */
-    public static final String ACTIVE_CLASS = "__active__";
+    /** On the active window, the one the keyboard is talking to: {@code window:state(active)}. */
+    public static final String ACTIVE_STATE = "active";
 
     /** The minimise affordance. Hides; never destroys, whatever the policy says. */
-    public static final String MINIMIZE_CLASS = "__minimize__";
+    public static final String MINIMIZE_CLASS = "window-minimize";
 
-    /**
-     * The pin affordance, and the class the frame itself carries while pinned.
-     *
-     * <p>Two names because they mark different things: the button is a control in the caption, and
-     * {@link #PINNED_CLASS} is state on the window — which is what a theme keys off to restyle the
-     * whole frame, and what {@code :checked} would be if a frame were a checkbox.</p>
-     */
-    public static final String PIN_CLASS = "__pin__";
+    /** The pin button. A pinned frame has {@link #PINNED_STATE}. */
+    public static final String PIN_CLASS = "window-pin";
     /** @see #isPinned() */
-    public static final String PINNED_CLASS = "__pinned__";
+    public static final String PINNED_STATE = "pinned";
 
     /**
      * On a frame while it is painting on the HUD rather than on the desktop.
@@ -200,7 +156,7 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
      * A control that cannot be clicked but still looks clickable is exactly the lie the disabled-control
      * rule already forbids. Pinning, unpinning, moving and sizing all happen from the desktop.</p>
      */
-    public static final String HUD_CLASS = "__hud__";
+    public static final String HUD_STATE = "hud";
 
     public static final String PIN_TOOLTIP = "Pin";
     public static final String UNPIN_TOOLTIP = "Unpin";
@@ -226,10 +182,10 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
      * for it when it declares none. Hidden only on a tool window, which has no taskbar entry to agree
      * with. @see #refreshIcon
      */
-    public static final String ICON_CLASS = "__icon__";
+    public static final String ICON_CLASS = "window-title-icon";
 
-    /** The maximise affordance. Its glyph swaps to "restore" while {@link #MAXIMIZED_CLASS} is on. */
-    public static final String MAXIMIZE_CLASS = "__maximize__";
+    /** The maximise affordance. Its glyph swaps to "restore" while {@link #MAXIMIZED_STATE} is on. */
+    public static final String MAXIMIZE_CLASS = "window-maximize";
 
     /**
      * Where content's own caption chrome is hosted — a menu bar, a toolbar, whatever the application
@@ -237,32 +193,17 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
      *
      * @see WindowChrome
      */
-    public static final String CAPTION_CHROME_CLASS = "__caption-chrome__";
+    public static final String CAPTION_CHROME_CLASS = "window-caption";
 
     /**
-     * On the adopted element itself, for as long as it is in a caption.
+     * On the menu bar, the header or the actions a caption holds, until it lets go of them. A sheet drops their panel
+     * look with it, wherever they sit:
      *
-     * <h3>Why a class and not a descendant selector</h3>
-     *
-     * <p>A bar in a caption needs its panel styling dropped — its own fill and its own indent are for
-     * sitting at the top of a panel, and in a caption they draw a second stripe inside the first. The
-     * obvious spelling is a descendant rule ({@code window > .__title-bar__ .__header__ { … }}), and it
-     * works perfectly right up until the chrome goes home, at which point <b>it keeps applying</b>.</p>
-     *
-     * <p>{@link UIElement#invalidateStyleMatch()} runs on an id, a class or a state change — and
-     * <em>not</em> on being reparented. So an element moved out from under a selector's ancestor keeps
-     * the candidates that selector gave it, at its specificity, indefinitely. A tool window docked back
-     * into its region came back with the caption's {@code padding-left: 0} and {@code flex-grow: 1}
-     * still winning: a 30px header where the sheet says 22, squeezing the panel's content into what was
-     * left. Nothing looked wrong with either rule, and the panel was only broken <em>after a round
-     * trip</em>.</p>
-     *
-     * <p>A class is the engine's own answer to this, and it is the same one {@code :checked} and
-     * {@code :hover} have each cost a round to arrive at: the cascade re-evaluates a pseudo-class or a
-     * descendant match on its own terms, and a class on yours. {@link #releaseChrome} removes it, which
-     * invalidates, which is what makes the caption styling actually stop.</p>
+     * <pre>{@code
+     * .menu-bar:state(in-caption) { background: none; }
+     * }</pre>
      */
-    public static final String ADOPTED_CHROME_CLASS = "__caption-adopted__";
+    public static final String ADOPTED_CHROME_STATE = "in-caption";
 
     /**
      * On a window filling the work area.
@@ -271,7 +212,7 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
      * ({@code resize: none}), which is the right layer for that — a maximised window is not resizable
      * on any desktop, and saying so in CSS keeps it out of Java where the handles are not built.</p>
      */
-    public static final String MAXIMIZED_CLASS = "__maximized__";
+    public static final String MAXIMIZED_STATE = "maximized";
 
     /**
      * Emitted when the window comes back, carrying <b>{@code persisted}</b> — whether it was restored
@@ -435,7 +376,6 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
 
     public WindowFrame(String initialTitle) {
         super(NAME);
-        addClass(WINDOW_CLASS);
         // A FOCUS NAVIGATION SCOPE, which is what makes modality PER-WINDOW rather than per-document.
         //
         // `Focus.blockedScopeOf` asks for the nearest enclosing scope above a modal and makes exactly
@@ -627,9 +567,9 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
         // Bubbled, so it sees focus landing anywhere inside the frame, and it deliberately does NOT
         // record the frame ITSELF: a press on the title bar focuses the frame (the ancestor walk above),
         // so recording that would let dragging a window forget the field you were typing in.
-        onFocus.attachListener((element, event) -> {
+        onFocus.connect(event -> {
             if (((UIElement) event.getTarget()) != null && ((UIElement) event.getTarget()) != this) lastFocused = ((UIElement) event.getTarget());
-        }, false, true);
+        });
     }
 
     /** A window owns its chrome; put content in {@link #content()}. */
@@ -723,10 +663,26 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
         if (newContent == null) return this;
         content.append(newContent);
         if (newContent instanceof WindowChrome) {
-            addClass(ADOPTED_CLASS);
+            setState(ADOPTED_STATE, true);
             adoptChrome((WindowChrome) newContent);
         }
         return this;
+    }
+
+    private BooleanSupplier contentDrawn = () -> true;
+
+    /**
+     * Has {@code drawn} say whether the content is drawn at the window's size, for content another document draws: a
+     * maximise keeps the old picture until it is.
+     */
+    public WindowFrame contentDrawn(BooleanSupplier drawn) {
+        contentDrawn = drawn;
+        return this;
+    }
+
+    /** Whether the content is drawn at the window's size. @see #contentDrawn */
+    public boolean isContentDrawn() {
+        return contentDrawn.getAsBoolean();
     }
 
     /**
@@ -758,7 +714,7 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
         actionsOriginIndex = actionsOrigin == null ? -1 : actionsOrigin.indexOf(actions);
         adoptedActions = actions;
         controls.insertAt(0, actions);
-        actions.addClass(ADOPTED_CHROME_CLASS);
+        actions.setState(ADOPTED_CHROME_STATE, true);
     }
 
     private void adoptBar(UIElement chrome) {
@@ -772,8 +728,7 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
         // rebuilding it. On the old engine this needed a two-method fallback and the comment that went
         // with it; here it is one call.
         captionChrome.append(chrome);
-        // AND THE CLASS, which is what a sheet must key its caption styling off. @see ADOPTED_CHROME_CLASS
-        chrome.addClass(ADOPTED_CHROME_CLASS);
+        chrome.setState(ADOPTED_CHROME_STATE, true);
         captionChrome.setDisplayed(true);
     }
 
@@ -783,9 +738,7 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
         if (adoptedChrome == null) return;
         UIElement chrome = adoptedChrome;
         adoptedChrome = null;
-        // BEFORE the reparent, though either order works -- removeClass invalidates the match, and that
-        // invalidation is the entire reason the class exists. @see ADOPTED_CHROME_CLASS
-        chrome.removeClass(ADOPTED_CHROME_CLASS);
+        chrome.setState(ADOPTED_CHROME_STATE, false);
         captionChrome.setDisplayed(false);
 
         if (chromeOrigin == null) {
@@ -802,7 +755,7 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
         if (adoptedActions == null) return;
         UIElement actions = adoptedActions;
         adoptedActions = null;
-        actions.removeClass(ADOPTED_CHROME_CLASS);
+        actions.setState(ADOPTED_CHROME_STATE, false);
         if (actionsOrigin == null) {
             controls.remove(actions);
             return;
@@ -930,7 +883,7 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
 
 
     /** The class of the host's mark on a server's application, in its caption. */
-    public static final String SERVER_MARK_CLASS = "__server-mark__";
+    public static final String SERVER_MARK_CLASS = "server-mark";
 
     /**
      * Marks the window as showing an application from {@code namespace}'s server files: a chip in its caption, the
@@ -958,8 +911,8 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
         return this;
     }
 
-    /** The class that dims a window whose application does not answer or has failed. */
-    public static final String GHOSTED_CLASS = "__ghosted__";
+    /** On a window dimmed because its application does not answer or has failed. */
+    public static final String GHOSTED_STATE = "ghosted";
 
     private String ghostNote = "";
 
@@ -976,7 +929,7 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
     public WindowFrame setGhosted(String note) {
         if (ghostNote.equals(note)) return this;
         ghostNote = note;
-        toggleClass(GHOSTED_CLASS, !note.isEmpty());
+        setState(GHOSTED_STATE, !note.isEmpty());
         titleLabel.setText(captionText());
         return this;
     }
@@ -1015,7 +968,7 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
      * box at all</b>, and the slot was a hand-maintained copy of that answer which could disagree with
      * it. A copy of a fact the engine owns is a fact that goes stale.</p>
      *
-     * <p>Blocking needs none of it either. A modal blocks because its own {@code __backdrop__} is
+     * <p>Blocking needs none of it either. A modal blocks because its own {@code dialog-backdrop} is
      * {@code 100%} of its containing block — which is now the frame — and that backdrop goes away with
      * the dialog. Nothing has to be told.</p>
      */
@@ -1435,18 +1388,20 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
 
     /** Whether this is the window the keyboard is talking to. */
     public boolean isActive() {
-        return hasClass(ACTIVE_CLASS);
+        return hasState(ACTIVE_STATE);
     }
 
     /** Driven by {@link WindowManager#activate}, which is the only thing that may decide this. */
     public void setActive(boolean active) {
-        // Brought back before its minimise landed
+        // Brought back before its minimise landed: the flight turns back from where it is, and the hide it would have
+        // ended in never runs
         if (active) {
+            if (minimizing) animator.playRestore();
             minimizing = false;
             setLeaving(false);
         }
-        if (active) addClass(ACTIVE_CLASS);
-        else removeClass(ACTIVE_CLASS);
+        if (active) setState(ACTIVE_STATE, true);
+        else setState(ACTIVE_STATE, false);
     }
 
     /** Where this window's stacking order currently sits. @see WindowManager#raise */
@@ -1511,7 +1466,7 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
     public WindowFrame setPinned(boolean nowPinned) {
         if (record.pinned() == nowPinned) return this;
         record.pinned(nowPinned);
-        if (nowPinned) addClass(PINNED_CLASS); else removeClass(PINNED_CLASS);
+        if (nowPinned) setState(PINNED_STATE, true); else setState(PINNED_STATE, false);
         pinTooltip.setText(nowPinned ? UNPIN_TOOLTIP : PIN_TOOLTIP);
         Desktop desktop = desktop();
         if (desktop != null) desktop.windowManager().raise(this);
@@ -1587,7 +1542,7 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
      * took focus off the window you tore it from, and then would not accept a keystroke: keyboard
      * events dispatch root→target→root, so a descendant of the target is never on the path. What it
      * DID show was a blue rectangle just inside its own border, tracing the caption's underside —
-     * which is the pane-sized focus ring {@code ua/core.css} already carves several tags out of, and
+     * which is the pane-sized focus ring {@code base/focus.css} already carves several tags out of, and
      * the exact wording that note uses about {@code viewcontainer} having been reported the same way.</p>
      *
      * <p>So a window whose content knows better says so. {@code DockWindow} answers with the editor in
@@ -1666,7 +1621,7 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
         // Its application's own styling hook, so a starting window and the window it becomes look alike
         if (nowApplication != null) {
             addClass(applicationClass(nowApplication.id()));
-            if (nowApplication.window().isGlass()) addClass(GLASS_CLASS);
+            if (nowApplication.window().isGlass()) setState(GLASS_STATE, true);
         }
         // A window with no icon of its own is drawn with the kind's. @see #iconName
         refreshIcon();
@@ -1884,7 +1839,7 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
         Desktop attached = desktop();
         if (attached != null && attached.windowManager().isHudMode() && !isPinned()) {
             setPinned(true);
-            addClass(HUD_CLASS);
+            setState(HUD_STATE, true);
         }
 
         onShown.emit(persisted);
@@ -2127,35 +2082,40 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
         // REMEMBERED BEFORE maximising, or the answer is always "it was maximised".
         record.maximizedBeforeFullscreen(record.maximized());
         record.fullscreen(true);
-        addClass(FULLSCREEN_CLASS);
-        maximize();
-        if (owner != null) owner.windowManager().fullscreenChanged();
+        // How it looks changes with the rect, in the transition's update: the taskbar's row going with it
+        maximize(() -> {
+            setState(FULLSCREEN_STATE, true);
+            if (owner != null) owner.windowManager().fullscreenChanged();
+        });
     }
 
     public void exitFullscreen() {
         if (!record.fullscreen()) return;
         record.fullscreen(false);
-        removeClass(FULLSCREEN_CLASS);
-        if (!record.maximizedBeforeFullscreen()) restore();
-        else shrinkIntoWorkArea();
-        if (owner != null) owner.windowManager().fullscreenChanged();
+        // The taskbar takes its row back in the transition's update, after the fullscreen picture is taken: before it,
+        // the window was cut to the work area a frame ahead of its move
+        Runnable back = () -> {
+            setState(FULLSCREEN_STATE, false);
+            if (owner != null) owner.windowManager().fullscreenChanged();
+        };
+        if (!record.maximizedBeforeFullscreen()) restore(back);
+        else shrinkIntoWorkArea(back);
     }
 
     /**
      * Back to maximised from fullscreen: the taskbar takes its row back at once, so the size eases into the work area as
      * it shrinks rather than cutting to it, then rests at the maximised rule again.
      */
-    private void shrinkIntoWorkArea() {
-        UIElement area = resizeContainingBlock();
-        Box areaBox = area == null ? null : area.box();
-        Box self = box();
-        if (areaBox == null || self == null) return;
-        animateGeometry(0f, 0f, self.width(), self.height(), 0f, 0f, areaBox.width(), areaBox.height(), area,
-                this::applyMaximizedRect);
+    private void shrinkIntoWorkArea(Runnable also) {
+        Runnable land = () -> {
+            also.run();
+            applyMaximizedRect();
+        };
+        if (!animateGeometry(land)) land.run();
     }
 
     /** @see #isFullscreen() */
-    public static final String FULLSCREEN_CLASS = "__fullscreen__";
+    public static final String FULLSCREEN_STATE = "fullscreen";
 
 
     /**
@@ -2177,7 +2137,15 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
      * which is the rule {@code UIResizer} already states for the size it writes.</p>
      */
     public void maximize() {
-        if (record.maximized() || !maximizable) return;
+        maximize(null);
+    }
+
+    /** As {@link #maximize()}, {@code also} changing with the rect; run at once where nothing is maximised. */
+    private void maximize(@Nullable Runnable also) {
+        if (record.maximized() || !maximizable) {
+            if (also != null) also.run();
+            return;
+        }
         // A MAXIMISED WINDOW IS IN NO TILE. It covers the whole work area, so it shares an edge with
         // nothing and has no divider to move -- and leaving the cell recorded would let a joint resize
         // elsewhere re-tile it back down to a half. Restoring does not put it back in the group either:
@@ -2189,19 +2157,15 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
         record.restoreWidth(current == null ? 0f : current.width());
         record.restoreHeight(current == null ? 0f : current.height());
         record.maximized(true);
-        addClass(MAXIMIZED_CLASS);
         maximizeTooltip.setText(RESTORE_TOOLTIP);
-        UIElement area = resizeContainingBlock();
-        Box areaBox = area == null ? null : area.box();
-        // TO THE WORK AREA AS IT IS EACH FRAME, not as it was measured now: fullscreen takes the taskbar's row away
-        // while this plays, and a size fixed here stopped at the bar's edge and jumped the rest at the end.
-        if (areaBox != null && animateGeometry(record.restoreLeft(), record.restoreTop(), record.restoreWidth(), record.restoreHeight(),
-                0f, 0f, areaBox.width(), areaBox.height(), area, this::applyMaximizedRect)) {
-            // The animation writes px rects on the way and finishes by applying the rule below, which is
-            // what makes a maximised window follow the work area afterwards.
-            return;
-        }
-        applyMaximizedRect();
+        // The rule below, which a maximised window rests at so it follows the work area; its look changes with it, in
+        // the transition's update, so the old picture is the window as it was
+        Runnable land = () -> {
+            if (also != null) also.run();
+            setState(MAXIMIZED_STATE, true);
+            applyMaximizedRect();
+        };
+        if (!animateGeometry(land)) land.run();
     }
 
     /** The rect a maximised window actually rests at — a rule, so it tracks the work area. */
@@ -2212,24 +2176,23 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
 
     /** Puts the window back exactly where it was. */
     public void restore() {
-        if (!record.maximized()) return;
-        record.maximized(false);
-        removeClass(MAXIMIZED_CLASS);
-        maximizeTooltip.setText(MAXIMIZE_TOOLTIP);
-        // MEASURED, not read from the fields: while maximised those still hold the PRE-maximise
-        // position, because applyPosition declines to clamp a maximised window at all.
-        UIElement area = resizeContainingBlock();
-        Box areaBox = area == null ? null : area.box();
-        Box self = box();
-        // NO SUBTRACTION. A frame IS a child of its containing block, so `Box.x()` -- the offset from
-        // the host's border-box origin -- already is the work-area inset the old absolute accessor had
-        // to have the area's origin taken back off. @see plan/engine-port.md 6.4
-        if (areaBox != null && self != null && animateGeometry(self.x(), self.y(),
-                self.width(), self.height(),
-                record.restoreLeft(), record.restoreTop(), record.restoreWidth(), record.restoreHeight(), null, this::applyRestoredRect)) {
+        restore(null);
+    }
+
+    /** As {@link #restore()}, {@code also} changing with the rect; run at once where nothing is maximised. */
+    private void restore(@Nullable Runnable also) {
+        if (!record.maximized()) {
+            if (also != null) also.run();
             return;
         }
-        applyRestoredRect();
+        record.maximized(false);
+        maximizeTooltip.setText(MAXIMIZE_TOOLTIP);
+        Runnable land = () -> {
+            if (also != null) also.run();
+            setState(MAXIMIZED_STATE, false);
+            applyRestoredRect();
+        };
+        if (!animateGeometry(land)) land.run();
     }
 
     /**
@@ -2248,7 +2211,7 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
     void restoreShrinkingUnderDrag() {
         if (!record.maximized()) return;
         record.maximized(false);
-        removeClass(MAXIMIZED_CLASS);
+        setState(MAXIMIZED_STATE, false);
         maximizeTooltip.setText(MAXIMIZE_TOOLTIP);
 
         Box self = box();
@@ -2290,30 +2253,27 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
     }
 
     /**
-     * Plays the window travelling between two rects, and settles on the second when it lands.
-     *
-     * <p>Guards {@link #applyPosition} for the animation's duration. The clamp runs from a layout
-     * callback and writes {@code left}/{@code top} at the same origin the animation does, so without
-     * this the two fight every pass — and it only ever mattered here, because a maximised window is
-     * already exempt and a restore clears that flag before it animates.</p>
+     * Plays the window taking a new rect, which {@code settle} writes once the old picture is taken. Guards
+     * {@link #applyPosition} until then, so the clamp does not move the window it is about to photograph.
      *
      * @return whether it animated. {@code false} means the caller applies the final rect itself, which
      *         is what keeps the animations-off path synchronous for every existing caller.
      */
-    private boolean animateGeometry(float fromLeft, float fromTop, float fromWidth, float fromHeight,
-                                    float toLeft, float toTop, float toWidth, float toHeight,
-                                    @Nullable UIElement toSizeOf, Runnable settle) {
+    private boolean animateGeometry(Runnable settle) {
+        // NEVER LAID OUT, NOTHING TO MOVE FROM: a window opening maximised (a remembered placement, its loading window's)
+        // takes its rect at once and plays its open there. Animated, the move cancelled the open and started from a
+        // picture never drawn, and the open that follows cancelled the move before it wrote the rect
+        if (box() == null) return false;
         setGeometryAnimating(true);
-        boolean started = animator.playResize(fromLeft, fromTop, fromWidth, fromHeight,
-                toLeft, toTop, toWidth, toHeight, toSizeOf, () -> {
-                    setGeometryAnimating(false);
-                    settle.run();
-                });
+        boolean started = animator.playResize(() -> {
+            setGeometryAnimating(false);
+            settle.run();
+        });
         if (!started) setGeometryAnimating(false);
         return started;
     }
 
-    /** True while a maximise or restore-down is playing. @see #animateGeometry */
+    /** True from a maximise, restore or snap asking until its rect is written. @see #animateGeometry */
     private boolean geometryAnimating;
 
     /**
@@ -2321,12 +2281,12 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
      * decides the size then. Fullscreen's exit starts at the whole screen while the taskbar has its row back already,
      * and the clamp cut the first frame to the work area.
      */
-    public static final String RESIZING_CLASS = "__resizing__";
+    public static final String RESIZING_STATE = "resizing";
 
     private void setGeometryAnimating(boolean animating) {
         geometryAnimating = animating;
-        if (animating) addClass(RESIZING_CLASS);
-        else removeClass(RESIZING_CLASS);
+        if (animating) setState(RESIZING_STATE, true);
+        else setState(RESIZING_STATE, false);
     }
 
     /**
@@ -2412,12 +2372,8 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
      * the drag-to-edge preview morphing into place and then handing over to a window that simply
      * appeared made it unmissable.</p>
      *
-     * <p>Through the same {@link WindowGeometryAnimation} a maximise uses, so it animates <b>layout</b>
-     * rather than a transform: this changes the window's size, so its content reflows, and a transform
-     * would draw the destination's layout at the source's geometry. And it starts from
-     * {@link #left()}/{@link #top()} — where the window <em>is</em> — rather than the wanted position,
-     * for the same reason a drag does: a window held at the edge by the clamp would otherwise open its
-     * animation somewhere it has never been.</p>
+     * <p>Through the same view transition a maximise uses ({@link WindowGeometryTransition}): the window's picture
+     * moves from where it is drawn to its new rect.</p>
      *
      * <p>Returns having already applied the rect when animations are off, so the disabled path stays
      * synchronous for every caller.</p>
@@ -2428,12 +2384,7 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
         // is nothing to say which windows share a divider, and geometry cannot answer that -- a window
         // dragged to exactly the left half by hand is not snapped, and Windows will not tile it either.
         record.snappedZone(zone);
-        Box box = box();
-        if (box != null && animateGeometry(record.placedLeft(), record.placedTop(), box.width(), box.height(),
-                left, top, width, height, null, () -> applySnappedRect(left, top, width, height))) {
-            return this;
-        }
-        applySnappedRect(left, top, width, height);
+        if (!animateGeometry(() -> applySnappedRect(left, top, width, height))) applySnappedRect(left, top, width, height);
         return this;
     }
 
@@ -2571,18 +2522,6 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
         animator.playMinimize(then);
     }
 
-    /** Where the running animation is headed, or null if none is. @see WindowAnimator#currentTarget */
-    @Nullable
-    Transform animationTarget() {
-        return animator.currentTarget();
-    }
-
-    /** Where the running animation started, or null if none is. @see WindowAnimator#currentStart */
-    @Nullable
-    Transform animationStart() {
-        return animator.currentStart();
-    }
-
     /** The close flight, without the teardown — so a test can inspect its endpoints. */
     void playCloseAnimation(Runnable then) {
         animator.playClose(then);
@@ -2594,11 +2533,11 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
     }
 
     /** The application's window, held unseen until its starting window's fade begins. */
-    public static final String HANDOVER_CLASS = "__handover__";
+    public static final String HANDOVER_STATE = "handover";
 
-    /** Fades in where it stands, under its starting window's fade-out. */
-    public void playFadeIn() {
-        animator.playFadeIn();
+    /** Fades in where it stands, under its starting window's fade-out, then {@code then}. */
+    public void playFadeIn(Runnable then) {
+        animator.playFadeIn(then);
     }
 
     /** Fades out where it stands, then {@code then}: a starting window handing over to its application's. */
@@ -2793,9 +2732,8 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
         super.connected();
         UIDocument document = document();
         if (document == null) return;
-        document.animation().afterLayout(this, delta -> {
+        document.scheduler().afterLayout(this, delta -> {
             placeAfterLayout();
-            return true;
         });
     }
 

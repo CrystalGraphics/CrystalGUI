@@ -28,7 +28,7 @@ import com.crystalgui.widget.surface.edit.Edits;
 public final class MoveGesture {
 
     /** On an item while it is being dragged, so a theme can lift it. */
-    public static final String MOVING_CLASS = "__moving__";
+    public static final String MOVING_STATE = "moving";
 
     private final Surface surface;
     private final SurfacePolicy policy;
@@ -66,7 +66,7 @@ public final class MoveGesture {
         float[] delta = {0f, 0f};
 
         active = true;
-        for (UIElement item : items) item.addClass(MOVING_CLASS);
+        for (UIElement item : items) item.setState(MOVING_STATE, true);
 
         Drag.start(surface.element(), rawX, rawY, new Drag.Listener() {
             @Override
@@ -117,6 +117,6 @@ public final class MoveGesture {
 
     private void finish(List<UIElement> items) {
         active = false;
-        for (UIElement item : items) item.removeClass(MOVING_CLASS);
+        for (UIElement item : items) item.setState(MOVING_STATE, false);
     }
 }

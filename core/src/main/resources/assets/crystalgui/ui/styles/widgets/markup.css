@@ -1,0 +1,199 @@
+/* Text with headings, lists, tables and code: documentation, release notes, help.
+ *
+ *   markupview
+ *     .markup-paragraph            :state(link-hover) while the mouse is over a link in it
+ *     .markup-heading              .markup-h1 to .markup-h6
+ *     .markup-code > text
+ *     .markup-list
+ *       .markup-item
+ *         .markup-bullet, .markup-item-body
+ *     .markup-quote
+ *       .markup-quote-rule, .markup-item-body
+ *     .markup-definitions
+ *       .markup-definition
+ *         .markup-term, .markup-detail
+ *     .markup-table                its border-color is the colour of the grid's lines, which MarkupView draws
+ *       .markup-caption
+ *       .markup-row > .markup-cell            .markup-header-cell in a table's first row
+ *
+ * Inside a paragraph, a heading or a bullet: ::highlight(markup-code | markup-strong | markup-emphasis), and in a
+ * paragraph ::highlight(markup-link | markup-link-hover).
+ * A theme sets --markup-*.
+ */
+
+markupview {
+    width: 100%;
+    flex-direction: column;
+    gap: 12px;
+
+    /* ── Text ────────────────────────────────────────────────────────── */
+
+    .markup-paragraph,
+    .markup-heading {
+        width: 100%;
+        white-space: normal;
+
+        &::highlight(markup-strong) {
+            font-weight: bold;
+        }
+
+        &::highlight(markup-emphasis) {
+            font-style: italic;
+        }
+    }
+
+    .markup-paragraph,
+    .markup-heading,
+    .markup-bullet {
+        &::highlight(markup-code) {
+            padding-left: 6px;
+            padding-right: 6px;
+            border-radius: var(--radius-small);
+            background-color: var(--markup-code-bg);
+            color: var(--markup-code-fg);
+        }
+    }
+
+    .markup-paragraph {
+        &::highlight(markup-link) {
+            color: var(--markup-link-fg);
+        }
+
+        &::highlight(markup-link-hover) {
+            color: var(--markup-link-fg);
+            text-decoration-line: underline;
+            text-decoration-color: var(--markup-link-fg);
+        }
+    }
+
+    :state(link-hover) {
+        cursor: pointer;
+    }
+
+    /* The three smaller levels are the size of the text */
+    .markup-heading {
+        margin-top: 4px;
+        color: var(--markup-heading-fg);
+        font-weight: bold;
+    }
+
+    .markup-h1 { font-size: 26px; }
+    .markup-h2 { font-size: 24px; }
+    .markup-h3 { font-size: 22px; }
+
+    .markup-code {
+        width: 100%;
+        flex-direction: column;
+        padding: 12px;
+        outline: var(--border-width) solid var(--markup-pre-border);
+        border-radius: var(--radius-small);
+        background-color: var(--markup-pre-bg);
+        overflow: auto;
+
+        > text {
+            color: var(--markup-pre-fg);
+            font-family: var(--font-mono);
+            white-space: nowrap;
+        }
+    }
+
+    /* ── Lists and quotes ────────────────────────────────────────────── */
+
+    .markup-list {
+        width: 100%;
+        flex-direction: column;
+        gap: 4px;
+        padding-left: 28px;
+    }
+
+    .markup-item {
+        width: 100%;
+        flex-direction: row;
+        gap: 8px;
+    }
+
+    .markup-bullet {
+        flex-shrink: 0;
+        color: var(--markup-bullet-fg);
+    }
+
+    .markup-item-body {
+        width: 0;
+        flex-direction: column;
+        flex-grow: 1;
+        gap: 8px;
+    }
+
+    .markup-quote {
+        width: 100%;
+        flex-direction: row;
+        gap: 12px;
+    }
+
+    .markup-quote-rule {
+        width: 4px;
+        flex-shrink: 0;
+        background-color: var(--markup-quote-rule);
+    }
+
+    /* ── Definitions ─────────────────────────────────────────────────── */
+
+    .markup-definitions {
+        width: 100%;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .markup-definition {
+        width: 100%;
+        flex-direction: row;
+        gap: 16px;
+    }
+
+    /* MarkupView makes them all as wide as the widest, up to this */
+    .markup-term {
+        max-width: 264px;
+        flex-shrink: 0;
+        color: var(--markup-term-fg);
+        white-space: normal;
+    }
+
+    .markup-detail {
+        width: 0;
+        flex-direction: column;
+        flex-grow: 1;
+        gap: 6px;
+    }
+
+    /* ── Tables ──────────────────────────────────────────────────────── */
+
+    .markup-table {
+        width: 100%;
+        flex-direction: column;
+        gap: 4px;
+        border-color: var(--markup-table-rule);
+    }
+
+    .markup-caption {
+        padding-bottom: 4px;
+        color: var(--markup-term-fg);
+        white-space: normal;
+    }
+
+    .markup-row {
+        width: 100%;
+        flex-direction: row;
+    }
+
+    .markup-cell {
+        flex-direction: column;
+        flex-shrink: 0;
+        padding: 4px 12px;
+        white-space: normal;
+    }
+
+    .markup-header-cell {
+        color: var(--markup-term-fg);
+        font-weight: bold;
+    }
+}

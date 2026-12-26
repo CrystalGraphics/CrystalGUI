@@ -26,10 +26,10 @@ public final class ScreenExample {
 
     public static final String ID = "crystalgui:screen-example";
 
-    private static final String PANEL = "__screen-example__";
+    private static final String PANEL = "screen-example";
 
     private static final StyleSheet SHEET = StyleSheet.parse("." + PANEL + " { width: 640px; padding: 32px; gap: 16px;"
-            + " background-color: var(--window-bg, #191A1C); outline: 2px var(--accent, #3574F0); }");
+            + " background-color: var(--window-bg); outline: 2px var(--accent) solid; }");
 
     public static final ApplicationKind KIND = ApplicationKind.define(ID).title("Screen Example")
             .keywords("screen", "game", "example")

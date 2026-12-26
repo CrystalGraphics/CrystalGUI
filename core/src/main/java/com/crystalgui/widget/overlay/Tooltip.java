@@ -1,6 +1,7 @@
 package com.crystalgui.widget.overlay;
 
 import com.crystalgui.style.property.StylePropertyRegistry;
+import com.crystalgui.core.signal.Connection;
 import com.crystalgui.style.StyleOrigin;
 import com.crystalgui.ui.contract.WidgetContracts;
 import com.crystalgui.ui.contract.WidgetContract;
@@ -25,6 +26,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import com.crystalgui.ui.service.Drag;
+import org.joml.Vector2f;
 
 /**
  * A tooltip — an element promoted into the {@linkplain UIElement#document().isPromoted(this) top layer} and kept
@@ -49,7 +51,7 @@ import com.crystalgui.ui.service.Drag;
  * not implemented yet.</p>
  *
  * <p><b>No pixel values here.</b> The gap between anchor and tooltip is the tooltip's own
- * {@code margin} from {@code default.css} — Java positions it flush to the anchor edge and lets the
+ * {@code margin} from the built-in stylesheet — Java positions it flush to the anchor edge and lets the
  * cascade decide the spacing, per this codebase's rule that widgets write structure, stylesheets
  * write geometry.</p>
  */
@@ -108,19 +110,19 @@ public class Tooltip extends UIElement {
      * <p>What the sheet needs to know to stop applying the gap as a vertical margin. Written from the
      * side actually used, not the preference, since {@link AnchoredPlacement} flips.</p>
      */
-    public static final String BESIDE_CLASS = "__beside__";
+    public static final String BESIDE_STATE = "beside";
 
     /** {@code tooltip::part(arrow)}. @see #setArrow */
     public static final String ARROW_PART = "arrow";
 
     /** On a tooltip with an arrow, which the sheet gives a border an arrow can join. */
-    public static final String ARROW_CLASS = "__arrow__";
+    public static final String ARROW_STATE = "arrow";
 
-    /** On a tooltip placed ABOVE its anchor: the sheet turns its gap upward. @see #BESIDE_CLASS */
-    public static final String ABOVE_CLASS = "__above__";
+    /** On a tooltip placed ABOVE its anchor: the sheet turns its gap upward. @see #BESIDE_STATE */
+    public static final String ABOVE_STATE = "above";
 
     /** On a tooltip while it shows, which the sheet fades it in on. */
-    public static final String OPEN_CLASS = "__open__";
+    public static final String OPEN_STATE = "shown";
 
     /** Distance from the anchor's edge, in logical pixels. Zero for the flush look a label wants. */
     private float gap;
@@ -164,7 +166,7 @@ public class Tooltip extends UIElement {
             shadow.remove(arrow);
             arrow = null;
         }
-        toggleClass(ARROW_CLASS, on);
+        setState(ARROW_STATE, on);
         return this;
     }
 
@@ -194,6 +196,26 @@ public class Tooltip extends UIElement {
      */
     public Tooltip setEdgeOf(@Nullable UIElement bar) {
         this.edgeOf = bar;
+        return this;
+    }
+
+    /** How far the pointer's own picture reaches below its tip, which {@link #setAtPointer} keeps clear of. */
+    private static final float POINTER_REACH = 18f;
+
+    private boolean atPointer;
+
+    /**
+     * Sits by the pointer and moves with it, rather than against the anchor's edge: for an anchor whose parts each say
+     * something, such as a map. Off by default.
+     *
+     * <pre>{@code
+     * Tooltip.attach(map, "The Whispering Wood").setAtPointer(true);
+     * }</pre>
+     *
+     * <p>{@link #setSide} is then a side of the pointer, and {@link #setEdgeOf} has no effect.</p>
+     */
+    public Tooltip setAtPointer(boolean on) {
+        this.atPointer = on;
         return this;
     }
 
@@ -230,9 +252,11 @@ public class Tooltip extends UIElement {
     @Nullable
     private UIElement pendingAnchor;
 
-    /** Seconds left on that wait. Only meaningful while {@link #pendingAnchor} is set. */
-    private float pendingDelay;
-    private boolean delayTickerRunning;
+    /** The tip's stay once the pointer has left, its {@code interest-delay-end}. @see #leave */
+    private Connection lingering = Connection.DISCONNECTED;
+
+    /** That wait's countdown to the show. */
+    private Connection delayTimer = Connection.DISCONNECTED;
 
     /** Whether the cascade has been run for this node since it joined. @see #resolveStyleOnce */
     private boolean styleResolved;
@@ -323,7 +347,7 @@ public class Tooltip extends UIElement {
         StyleGroup.inlinePipeline(getStyle().getLayoutGroup(),
                 l -> l.display(hidden ? TaffyDisplay.NONE : TaffyDisplay.FLEX));
         // The closed state is a declared opacity, so the fade has a value to start from, as a popover's does
-        toggleClass(OPEN_CLASS, !hidden);
+        setState(OPEN_STATE, !hidden);
     }
 
     /**
@@ -358,7 +382,7 @@ public class Tooltip extends UIElement {
     }
 
     /**
-     * Opt IN to a hover delay — {@code tooltip.__wait__} in the sheets.
+     * Opt IN to a hover delay — {@code tooltip.delayed} in the sheets.
      *
      * <p>A tooltip shows immediately by default, because most of them label something the pointer was
      * aimed at and a wait there just makes the answer feel broken. The delay is for the opposite case:
@@ -368,12 +392,12 @@ public class Tooltip extends UIElement {
      * manager has drawn since Windows 95, which nobody reads and everybody aims at.
      *
      * <p><b>A class rather than a selector on the anchor</b>, and that is forced: a tooltip is a child
-     * of the DOCUMENT, not of what it describes, so {@code .__controls__ tooltip} matches nothing at
+     * of the DOCUMENT, not of what it describes, so {@code .node-controls tooltip} matches nothing at
      * all. Two rules in the shipped sheets were written that way and had never once applied.</p>
      *
      * <p>{@link #setDelay} is the same thing from Java, for a caller who wants a length of its own.</p>
      */
-    public static final String WAIT_CLASS = "__wait__";
+    public static final String WAIT_CLASS = "delayed";
 
     /**
      * How long the pointer must rest on the anchor before this tooltip shows, in seconds.
@@ -424,7 +448,7 @@ public class Tooltip extends UIElement {
         //
         // The document is where it goes instead. It is promoted to the top layer the moment it shows,
         // so its parent was never what positioned it; what is genuinely lost is the inherited colour
-        // and font, which `ua/overlays.css` states on `tooltip` outright -- and the sheet was already
+        // and font, which `widgets/tooltip.css` states on `tooltip` outright -- and the sheet was already
         // fighting that inheritance for `white-space`, on the argument that a tooltip is not part of
         // its anchor's text flow. It is a little more so now.
         tooltip.joinDocumentOf(anchor);
@@ -446,11 +470,11 @@ public class Tooltip extends UIElement {
         // A DESCENDANT THAT OVERHANGS THE ANCHOR, a menu or launcher parented to its button, is hover on the anchor
         // too, so the tip is withdrawn once the pointer is over the anchor's own box no longer.
         anchor.onMouseMove.attachListener((el, event) -> {
-            if ((tooltip.isShown() || tooltip.pendingAnchor == anchor) && !pointerOver(anchor)) tooltip.hide();
+            if ((tooltip.isShown() || tooltip.pendingAnchor == anchor) && !pointerOver(anchor)) tooltip.leave(anchor);
         }, false, false);
         anchor.onMouseLeave.attachListener((el, event) -> {
             tooltip.pressedSinceEnter = false;
-            tooltip.hide();
+            tooltip.leave(anchor);
         }, false, false);
         // A PRESS ANSWERS THE QUESTION, as in every toolkit: the tip goes, and stays gone until the pointer
         // leaves. Otherwise a dropdown opened its list under the hint for the thing just clicked. On the capture
@@ -462,6 +486,17 @@ public class Tooltip extends UIElement {
         @SuppressWarnings("unchecked")
         T self = (T) this;
         return self;
+    }
+
+    /** The pointer left {@code anchor}: gone now, or after its {@code interest-delay-end}. */
+    private void leave(UIElement anchor) {
+        float hold = anchor.computedStyle().get(StylePropertyRegistry.INTEREST_DELAY_END);
+        if (!(hold > 0f) || !isShown() || this.anchor != anchor) {
+            hide();
+        } else if (!lingering.isConnected()) {
+            UIDocument window = document();
+            if (window != null) lingering = window.scheduler().after(this, hold, this::hide);
+        }
     }
 
     /** Whether the pointer is inside {@code anchor}'s own box, which is not implied by hovering it: its descendants count. */
@@ -703,6 +738,7 @@ public class Tooltip extends UIElement {
         if (anchor == null || anchor.document() == null) return this;
         if (dragIsLive(anchor)) return hide();
         joinDocumentOf(anchor);
+        lingering.disconnect();
         // Whatever was being waited for, this supersedes it -- including the ordinary case where the
         // ticker itself is the caller.
         cancelPendingShow();
@@ -724,7 +760,7 @@ public class Tooltip extends UIElement {
             placementTickerRunning = true;
             UIDocument window = document();
             // AFTER LAYOUT: placement reads this tooltip's own measured box -- see Popover.
-            if (window != null) window.animation().afterLayout(this, this::tickPlacement);
+            if (window != null) window.scheduler().afterLayout(this, this::tickPlacement);
         }
         return this;
     }
@@ -768,20 +804,19 @@ public class Tooltip extends UIElement {
         joinDocumentOf(anchor);
         resolveStyleOnce();
 
-        float delay = getStyle().getGeneralGroup().tooltipDelay();
+        // Back before a lingering tip went: it is still up, and waits for nothing
+        if (lingering.isConnected() && this.anchor == anchor) return showFor(anchor);
+        float delay = anchor.computedStyle().get(StylePropertyRegistry.INTEREST_DELAY_START);
+        if (Float.isNaN(delay)) delay = getStyle().getGeneralGroup().tooltipDelay();
         // `!(delay > 0)` rather than `delay <= 0`, which is FALSE for NaN -- so a NaN would be taken as a
         // real wait and counted down forever, and the tooltip would simply never appear. The engine has
         // paid for that exact comparison once already, in TextEditor.lineHeight.
         if (!(delay > 0f)) return showFor(anchor);
 
         pendingAnchor = anchor;
-        pendingDelay = delay;
-        if (!delayTickerRunning) {
-            delayTickerRunning = true;
-            UIDocument window = document();
-            if (window != null) window.animation().every(this, this::tickDelay);
-            else delayTickerRunning = false;
-        }
+        delayTimer.disconnect();
+        UIDocument window = document();
+        if (window != null) delayTimer = window.scheduler().after(this, delay, this::firePendingShow);
         return this;
     }
 
@@ -845,7 +880,7 @@ public class Tooltip extends UIElement {
      */
     public Tooltip cancelPendingShow() {
         pendingAnchor = null;
-        pendingDelay = 0f;
+        delayTimer.disconnect();
         return this;
     }
 
@@ -892,6 +927,7 @@ public class Tooltip extends UIElement {
      */
     public Tooltip hide() {
         cancelPendingShow();
+        lingering.disconnect();
         this.anchor = null;
         UIDocument window = document();
         if (window != null) window.demote(this);
@@ -963,7 +999,7 @@ public class Tooltip extends UIElement {
         // anchor -- the sheet says so, and says a theme flipping one above would want margin-bottom. It
         // is neither when the tip sits BESIDE its anchor: there the top margin is not a gap at all but a
         // shove down the cross axis, which is what put the rail's labels below the icons they name.
-        toggleClass(BESIDE_CLASS, !side.isVertical());
+        setState(BESIDE_STATE, !side.isVertical());
         UIDocument document = document();
         // The arrow's length in the document's pixels, which the gap is in
         float clear = gap;
@@ -971,7 +1007,11 @@ public class Tooltip extends UIElement {
             clear += arrow.protrusion() * box().zoom() / document.box().zoom();
         }
         AnchoredPlacement.Placed placed = null;
-        if (edgeOf != null && against != null && document != null) {
+        if (atPointer && document != null) {
+            ReadOnlyVec2f pointer = document.input().pointer();
+            Vector2f at = AnchoredPlacement.pointerToRoot(document, pointer.x(), pointer.y());
+            placed = AnchoredPlacement.placeInRect(this, new AnchoredPlacement.Rect(at.x(), at.y(), 0f, POINTER_REACH), side, clear, cross);
+        } else if (edgeOf != null && against != null && document != null) {
             AnchoredPlacement.Rect own = AnchoredPlacement.anchorRectInRoot(against, document);
             AnchoredPlacement.Rect edge = AnchoredPlacement.anchorRectInRoot(edgeOf, document);
             if (own != null && edge != null) {
@@ -984,50 +1024,30 @@ public class Tooltip extends UIElement {
         }
         if (placed == null) placed = AnchoredPlacement.place(this, against, side, clear, cross);
         if (placed == null) return;
-        toggleClass(ABOVE_CLASS, placed.side() == AnchoredPlacement.Side.TOP);
+        setState(ABOVE_STATE, placed.side() == AnchoredPlacement.Side.TOP);
         if (arrow != null) arrow.point(this, placed);
     }
 
-    /**
-     * Counts a pending show down and fires it, then drops itself.
-     *
-     * <p>Separate from {@link #tickPlacement} because the two are live at opposite times — one before
-     * the tooltip is shown and one only while it is — so a single ticker would spend every frame of a
-     * visible tooltip asking about a wait that ended, and every frame of a wait re-placing a box that is
-     * not on screen.</p>
-     */
-    private boolean tickDelay(float deltaSeconds) {
-        {
-            UIElement target = pendingAnchor;
-            // Same rule as the placement ticker: an anchor that has gone sends no leave, and a wait
-            // that fired against one would put a tip over whatever took its place.
-            if (target == null || !target.isConnected()) {
-                cancelPendingShow();
-                delayTickerRunning = false;
-                return false;
-            }
-            if (!pointerOver(target)) {
-                cancelPendingShow();
-                delayTickerRunning = false;
-                return false;
-            }
-            pendingDelay -= deltaSeconds;
-            if (pendingDelay > 0f) return true;
-
-            delayTickerRunning = false;
-            // showFor clears the pending state itself, so this cannot re-enter or fire twice.
-            showFor(target);
-            return false;
+    /** The wait is over: shows the tip, unless its anchor has gone or the pointer is no longer on it. */
+    private void firePendingShow() {
+        UIElement target = pendingAnchor;
+        // An anchor that has gone sends no leave, and a wait that fired against one would put a tip over whatever
+        // took its place
+        if (target == null || !target.isConnected() || !pointerOver(target)) {
+            cancelPendingShow();
+            return;
         }
+        // showFor clears the pending state itself, so this cannot fire twice
+        showFor(target);
     }
 
     /** Keeps placement current while shown, then drops itself. Registration is idempotent
      * ({@code HashSet}-backed) but the flag avoids re-registering on every {@code showFor}. */
-    private boolean tickPlacement(float deltaSeconds) {
+    private void tickPlacement(float deltaSeconds, Connection self) {
         {
             if (!isShown()) {
                 placementTickerRunning = false;
-                return false;
+                { self.disconnect(); return; }
             }
             // AN ANCHOR THAT HAS GONE CANNOT SEND A LEAVE. `hide()` hangs off the anchor's
             // onMouseLeave, and a node that leaves the tree emits nothing — so a tooltip whose anchor
@@ -1036,21 +1056,21 @@ public class Tooltip extends UIElement {
             if (anchor == null || !anchor.isConnected() || anchor.box() == null) {
                 hide();
                 placementTickerRunning = false;
-                return false;
+                { self.disconnect(); return; }
             }
             // A DRAG CAN START UNDER A TIP THAT IS ALREADY UP, which neither show path would be called
             // again for. @see #dragIsLive
             if (dragIsLive(anchor)) {
                 hide();
                 placementTickerRunning = false;
-                return false;
+                { self.disconnect(); return; }
             }
             resolveRegion();
             // EVERY FRAME, because the pointer moves between regions without leaving the anchor: a row
             // whose icon speaks and whose label does not has to fall silent halfway across itself.
             applyEmptiness();
             reposition();
-            return true;
+            return;
         }
     }
 }

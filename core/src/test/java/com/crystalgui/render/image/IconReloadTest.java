@@ -1,6 +1,6 @@
 package com.crystalgui.render.image;
 
-import com.crystalgraphics.api.vector.svg.CgSvg;
+import com.crystalgraphics.svg.SvgPicture;
 import org.junit.After;
 import org.junit.Test;
 
@@ -29,7 +29,7 @@ public class IconReloadTest {
 
     @After
     public void cleanUp() throws IOException {
-        CgSvg.invalidateCache();
+        SvgPicture.invalidateCache();
         if (file != null) Files.deleteIfExists(file);
     }
 
@@ -39,20 +39,20 @@ public class IconReloadTest {
         Files.write(file, SQUARE.getBytes(StandardCharsets.UTF_8));
         String path = file.toAbsolutePath().toString();
 
-        CgSvg first = CgSvg.of(path);
+        SvgPicture first = SvgPicture.of(path);
         assertNotNull("the fixture loads", first);
 
-        assertEquals("nothing changed, nothing dropped", 0, CgSvg.revalidate());
-        assertSame("the same document, so its raster survives", first, CgSvg.of(path));
+        assertEquals("nothing changed, nothing dropped", 0, SvgPicture.revalidate());
+        assertSame("the same document, so its raster survives", first, SvgPicture.of(path));
 
         Files.write(file, WIDER.getBytes(StandardCharsets.UTF_8));
-        assertEquals(1, CgSvg.revalidate());
-        assertNotSame("the edit is picked up", first, CgSvg.of(path));
+        assertEquals(1, SvgPicture.revalidate());
+        assertNotSame("the edit is picked up", first, SvgPicture.of(path));
     }
 
     /**
      * <b>An image set before the edit draws the edit.</b> A menu is built once and keeps its images; the painter
-     * re-reads one when a reload moves {@link CgSvg#generation}.
+     * re-reads one when a reload moves {@link SvgPicture#generation}.
      */
     @Test
     public void anImageSetBeforeTheEditFollowsTheReload() throws IOException {
@@ -63,7 +63,7 @@ public class IconReloadTest {
         assertEquals(16f, painter.intrinsicWidth(image), 0f);
 
         Files.write(file, SQUARE.replace("0 0 16 16", "0 0 24 24").getBytes(StandardCharsets.UTF_8));
-        CgSvg.revalidate();
+        SvgPicture.revalidate();
 
         assertEquals("the same image now reads the edited file", 24f, painter.intrinsicWidth(image), 0f);
     }

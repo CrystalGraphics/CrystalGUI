@@ -16,8 +16,8 @@ import static org.junit.Assert.assertTrue;
 /**
  * <b>A split nested inside a split still has a grabbable divider.</b>
  *
- * <p>Both sheets styled the divider with a <em>descendant</em> selector — {@code splitview.__vertical__
- * .__divider__} — and splits nest. So a horizontal split inside a vertical one matched the vertical rule,
+ * <p>Both sheets styled the divider with a <em>descendant</em> selector — {@code splitview:state(vertical)
+ * .split-divider} — and splits nest. So a horizontal split inside a vertical one matched the vertical rule,
  * took {@code width: auto}, and resolved to <b>zero width</b> in a row: an invisible divider between two
  * panes that could never be resized again. Measured at {@code 0.0 x 4.0} where {@code 4.0 x 348} was
  * wanted.</p>

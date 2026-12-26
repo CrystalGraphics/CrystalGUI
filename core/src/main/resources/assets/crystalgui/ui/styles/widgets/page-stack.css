@@ -1,0 +1,21 @@
+/* Pages one behind another, with only the current one showing.
+ *
+ *   pagestack
+ *     .stack-page
+ *     .stack-placeholder        what it says when it has none
+ *
+ * A theme sets --page-stack-empty-fg.
+ */
+
+pagestack {
+    .stack-page {
+        width: 100%;
+        height: 100%;
+    }
+
+    .stack-placeholder {
+        width: 100%;
+        padding: 16px;
+        color: var(--page-stack-empty-fg);
+    }
+}

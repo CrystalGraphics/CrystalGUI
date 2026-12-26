@@ -1,0 +1,135 @@
+/* Work that takes a while, such as indexing a project: one item in the status bar, and a popover with all of it.
+ *
+ *   progressstatusitem              press it to open the popover
+ *     .progress-label
+ *     progressbar
+ *     .progress-cancel
+ *     .progress-count               when there's more than one
+ *
+ *   processespopover
+ *     .processes-title
+ *     .process-row                  :state(cancelling)
+ *       .process-label
+ *       progressbar, .process-cancel
+ *       .process-detail
+ *     .processes-hide
+ *
+ * A theme sets --progress-*, and --menu-* for the popover.
+ */
+
+progressstatusitem {
+    flex-direction: row;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+}
+
+.progress-label {
+    max-width: 480px;
+    color: var(--status-bar-item-fg);
+    font-size: var(--font-size-label);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.progress-count {
+    color: var(--status-bar-item-dim-fg);
+    font-size: var(--font-size-label);
+    white-space: nowrap;
+}
+
+.progress-cancel,
+.process-cancel {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    border-radius: var(--radius-small);
+    overlay: icon("crystalgui:actions/close");
+    color: var(--status-bar-item-dim-fg);
+    cursor: pointer;
+
+    &:hover {
+        background: var(--progress-cancel-hover-bg);
+        color: var(--progress-cancel-hover-fg);
+    }
+}
+
+/* ── The popover ─────────────────────────────────────────────────────── */
+
+processespopover {
+    min-width: 640px;
+    flex-direction: column;
+    gap: 16px;
+    padding: 20px;
+    outline: var(--border-width) solid var(--menu-border);
+    border-radius: var(--menu-radius);
+    background: var(--menu-bg);
+    backdrop-filter: var(--menu-glass);
+    box-shadow: var(--menu-shadow);
+}
+
+.processes-title,
+.processes-hide {
+    width: 0;
+    flex-grow: 1;
+    color: var(--menu-fg);
+    font-size: var(--font-size-label);
+    text-align: center;
+}
+
+.processes-title {
+    margin-bottom: 8px;
+}
+
+.processes-hide {
+    margin-top: 8px;
+    color: var(--progress-hide-fg);
+    cursor: pointer;
+
+    &:hover {
+        color: var(--progress-hide-hover-fg);
+    }
+}
+
+.process-row {
+    flex-direction: column;
+    gap: 6px;
+    padding-top: 12px;
+    padding-bottom: 12px;
+
+    progressbar {
+        width: 0;
+        flex-grow: 1;
+    }
+
+    &:state(cancelling) {
+        .process-label {
+            color: var(--status-bar-item-dim-fg);
+        }
+
+        .process-cancel {
+            color: var(--progress-cancelling-fg);
+        }
+    }
+}
+
+.process-label,
+.process-detail {
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.process-label {
+    color: var(--menu-fg);
+    font-size: var(--font-size-label);
+}
+
+.process-detail {
+    color: var(--status-bar-item-dim-fg);
+    font-size: var(--font-size-small);
+}
+
+.process-cancel {
+    margin-left: 16px;
+}

@@ -1,0 +1,7 @@
+/* Picture view: a square until its own sheet says otherwise, since a picture has no size of its own. */
+
+pictureview {
+    width: 64px;
+    height: 64px;
+    flex-shrink: 0;
+}

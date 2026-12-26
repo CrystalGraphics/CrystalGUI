@@ -47,8 +47,8 @@ public final class CgUiConcurrencyScene implements InteractiveSceneLifecycle {
     private static final int CELL_W = 340, CELL_H = 200, GAP = 12;
     /** Frames after the final state before it is photographed: glyphs and icon rasters land a frame or more late. */
     private static final int SETTLE_FRAMES = 150;
-    private static final String[] ICONS = {"crystalgui:code", "crystalgui:activity", "crystalgui:copy",
-            "crystalgui:crosshair", "crystalgui:file-text", "crystalgui:folder"};
+    private static final String[] ICONS = {"crystalgui:files/any", "crystalgui:panels/profiler", "crystalgui:actions/copy",
+            "crystalgui:actions/center", "crystalgui:files/text", "crystalgui:files/folder"};
     private static final String[] WORDS = {"relayout", "paint", "glyphs", "icons", "theme", "sequence", "cache", "atlas"};
 
     private static final String SHEET = """

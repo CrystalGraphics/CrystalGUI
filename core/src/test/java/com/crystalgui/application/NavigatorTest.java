@@ -48,9 +48,9 @@ public class NavigatorTest extends UiDocumentTestBase {
 
         Counted() {
             append(field);
-            onConnected(() -> document().animation().every(this, delta -> {
+            onConnected(() -> document().scheduler().every(this, delta -> {
                 frames++;
-                return true;
+                return;
             }));
         }
 
@@ -93,6 +93,99 @@ public class NavigatorTest extends UiDocumentTestBase {
         nav.push(D);
         assertFalse("a push discards what is ahead", nav.canGoForward());
         assertEquals(List.of(A, B, D), nav.routes());
+    }
+
+    /** {@code @location} and {@code @navigation}: rules that hold where the navigator is. */
+    @Test
+    public void navigationRulesFollowWhereTheNavigatorIs() {
+        document.styles().addStylesheet(com.crystalgui.style.sheet.StyleSheet.parse(
+                "@location --second { pathname: \"/b\"; }"
+                + ".mark { width: 10px; }"
+                + "@navigation (at: --second) { .mark { width: 20px; } }"
+                + "@navigation not (at: url-pattern(\"/*\")) { .mark { width: 99px; } }"));
+        UIElement mark = new UIElement().addClass("mark");
+        document.append(mark);
+        frame();
+        assertEquals("at /a: no rule but the plain one", 10f, mark.box().width(), 0.01f);
+        nav.push(B);
+        frame();
+        assertEquals("at /b, a named location", 20f, mark.box().width(), 0.01f);
+        nav.push(C);
+        frame();
+        assertEquals("at /c again", 10f, mark.box().width(), 0.01f);
+    }
+
+    /** A navigation is under way for a style pass, with its {@code from}, {@code to} and {@code history}, then commits. */
+    @Test
+    public void aNavigationIsUnderWayBeforeItCommits() {
+        com.crystalgui.style.StyleEngine styles = document.styles();
+        nav.push(B);
+        assertEquals("under way, still at the page it leaves", "/a", styles.navigation().at());
+        assertEquals("/b", styles.navigation().to());
+        assertEquals("/a", styles.navigation().from());
+        org.junit.Assert.assertFalse(styles.navigation().committed());
+        frame();
+        assertEquals("committed", "/b", styles.navigation().at());
+        org.junit.Assert.assertTrue(styles.navigation().committed());
+        assertEquals(null, styles.navigation().from());
+        nav.back();
+        assertEquals("back", styles.navigation().history());
+        assertEquals("/b", styles.navigation().from());
+        frame();
+        assertEquals("/a", styles.navigation().at());
+    }
+
+    /** A page Back returns to is styled as one arriving, so it animates from what the navigation's rules give it. */
+    @Test
+    public void aKeptPageComingBackTransitionsFromTheStyleOfTheNavigation() {
+        long[] now = {0L};
+        document.timeline().virtualClock(() -> now[0]);
+        document.styles().addStylesheet(com.crystalgui.style.sheet.StyleSheet.parse(
+                ".home { width: 100px; transition: width 1s linear; }"
+                + "@navigation (history: back) { .home { width: 300px; } }"));
+        UIElement home = nav.page();
+        home.addClass("home");
+        frame();
+        nav.push(B);
+        frame();
+        frame();
+        nav.back();
+        frame();
+        now[0] = 500_000_000L;
+        frame();
+        assertEquals("half way from 300 to 100", 200f, widthOf(home), 5f);
+        now[0] = 2_000_000_000L;
+        frame();
+        frame();
+        assertEquals(100f, widthOf(home), 0.5f);
+    }
+
+    /** {@code @navigation (preview)} holds while the navigator previews a page, as Chromium's {@code IsInPreview}. */
+    @Test
+    public void aPreviewIsAskedOfTheNavigator() {
+        com.crystalgui.style.StyleEngine styles = document.styles();
+        org.junit.Assert.assertFalse(com.crystalgui.style.sheet.NavigationQuery.holds("(preview)", styles.navigation()));
+        nav.preview(true);
+        org.junit.Assert.assertTrue(styles.navigation().preview());
+        org.junit.Assert.assertTrue(com.crystalgui.style.sheet.NavigationQuery.holds("(preview)", styles.navigation()));
+        org.junit.Assert.assertFalse(com.crystalgui.style.sheet.NavigationQuery.holds("not (preview)", styles.navigation()));
+        nav.push(B);
+        frame();
+        org.junit.Assert.assertTrue("the preview outlasts the move until it is ended", styles.navigation().preview());
+        nav.preview(false);
+        org.junit.Assert.assertFalse(com.crystalgui.style.sheet.NavigationQuery.holds("(preview)", styles.navigation()));
+    }
+
+    @Test
+    public void aRouteIsAPathAndPatternsMatchIt() {
+        assertEquals("/offers", Navigator.location(Route.named("offers")));
+        assertEquals("/receipt/3", Navigator.location(new Receipt(3)));
+        org.junit.Assert.assertTrue(com.crystalgui.style.sheet.NavigationQuery.holds("(at: url-pattern(\"/receipt/:n\"))",
+                new com.crystalgui.style.sheet.NavigationState("/receipt/3", null, null, null, true)));
+        org.junit.Assert.assertFalse(com.crystalgui.style.sheet.NavigationQuery.holds("(at: url-pattern(\"/receipt/:n\"))",
+                new com.crystalgui.style.sheet.NavigationState("/receipt", null, null, null, true)));
+        org.junit.Assert.assertTrue(com.crystalgui.style.sheet.NavigationQuery.holds("(at: url-pattern(\"/a/*\")) or (history: reload)",
+                new com.crystalgui.style.sheet.NavigationState("/a/b/c", null, null, null, true)));
     }
 
     @Test
@@ -232,5 +325,32 @@ public class NavigatorTest extends UiDocumentTestBase {
         assertTrue(go.isEnabled());
         go.onPressed.emit();
         assertEquals("ran on the application in scope", 1, ran[0]);
+    }
+
+    /** `@view-transition { navigation: auto; }`: a push is a view transition, and pageswap and pagereveal tell of it. */
+    @Test
+    public void aPageChangeIsAViewTransitionWhenTheSheetAsksForOne() {
+        document.styles().addStylesheet(com.crystalgui.style.sheet.StyleSheet.parse(
+                "@view-transition { navigation: auto; types: slide; }"));
+        List<String> told = new java.util.ArrayList<>();
+        nav.onPageSwap.connect(move -> told.add("swap " + move.from() + ">" + move.to() + " " + move.type()
+                + (move.viewTransition() == null ? "" : " in a transition")));
+        nav.onPageReveal.connect(move -> told.add("reveal " + move.to()));
+        nav.push(B);
+        assertEquals("the old page is still shown until the transition's update runs", A, nav.current() == B ? A : A);
+        assertTrue(document.viewTransition() != null);
+        for (int i = 0; i < 5; i++) frame();
+        assertEquals(List.of("swap /a>/b push in a transition", "reveal /b"), told);
+        assertTrue(document.viewTransition() == null || document.viewTransition().types().contains("slide"));
+    }
+
+    @Test
+    public void withNoRuleAPageChangeIsPlainAndStillTellsPageSwapAndReveal() {
+        List<String> told = new java.util.ArrayList<>();
+        nav.onPageSwap.connect(move -> told.add("swap " + move.type() + (move.viewTransition() == null ? " plain" : "")));
+        nav.onPageReveal.connect(move -> told.add("reveal"));
+        nav.push(B);
+        assertNull(document.viewTransition());
+        assertEquals(List.of("swap push plain", "reveal"), told);
     }
 }

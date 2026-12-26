@@ -1,0 +1,28 @@
+/* Item slot: Minecraft's slot, 18 units with a bevel of one. What it shares with an itemview is in item-view.css.
+ *
+ *   itemslot                :state(drag-share) while it shows its share of a drag
+ *     ::part(empty)         what an empty slot shows, such as an armour slot's outline
+ *     ::part(highlight)     over the item, white under the pointer
+ *
+ * Every theme has the same --mc-* colours (themes/base.css, Minecraft's own).
+ */
+
+itemslot {
+    width: 18px;
+    height: 18px;
+    border: 1px solid;
+    border-color: var(--mc-slot-shade) var(--mc-slot-light) var(--mc-slot-light) var(--mc-slot-shade);
+    background: var(--mc-slot-fill);
+
+    &::part(empty),
+    &::part(highlight) {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 16px;
+        height: 16px;
+    }
+
+    &:hover::part(highlight) { background: var(--mc-slot-highlight); }
+    &:state(drag-share)::part(icon) { background: var(--mc-slot-drag); }
+}

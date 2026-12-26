@@ -1,0 +1,129 @@
+/* Paste Attributes: a dialog that asks which of the copied properties to paste.
+ *
+ *   dialog.paste-attributes       :state(narrow) when no group would fill three columns
+ *     .paste-header
+ *       .paste-line               a .paste-key and a .paste-value
+ *     .paste-rule
+ *     .paste-groups               scrolls
+ *       .paste-group              the checkbox that ticks a whole group
+ *       .paste-section
+ *         .paste-item             one property's checkbox
+ *     .paste-actions
+ *       .paste-remember
+ *       .paste-buttons
+ *
+ * A theme sets --dialog-*.
+ */
+
+dialog.paste-attributes {
+    width: 760px;
+    max-height: 800px;
+    resize: both;
+
+    &:state(narrow) {
+        width: 600px;
+    }
+
+    &,
+    & *,
+    checkbox::part(label),
+    button::part(label) {
+        font-size: var(--font-size-label);
+    }
+}
+
+/* ── What's being pasted ───────────────────────────────────────────────────────────────────────────────── */
+
+.paste-header {
+    width: 100%;
+    gap: 4px;
+}
+
+.paste-line {
+    align-items: center;
+    gap: 12px;
+}
+
+.paste-key {
+    width: 68px;
+    color: var(--tree-dimmed-fg);
+}
+
+.paste-value {
+    color: var(--dialog-fg);
+    font-weight: bold;
+}
+
+.paste-rule {
+    width: 100%;
+    height: 2px;
+    margin: 16px 0 8px;
+    background: var(--dialog-border);
+}
+
+/* ── The properties ────────────────────────────────────────────────────────────────────────────────────── */
+
+.paste-groups {
+    width: 100%;
+    min-height: 0;
+    flex-grow: 1;
+    flex-shrink: 1;
+    padding-inline: 12px;
+}
+
+.paste-group,
+.paste-item,
+.paste-remember {
+    gap: 6px;
+}
+
+.paste-group {
+    margin: 16px 0 8px 8px;
+    font-weight: bold;
+}
+
+.paste-section {
+    min-width: 100%;
+    row-gap: 14px;
+    margin-bottom: 8px;
+    padding: 12px 12px 12px 36px;
+    border: var(--border-width) solid var(--dialog-border);
+    border-radius: var(--radius-control);
+}
+
+.paste-item {
+    width: auto;
+    min-width: 33%;
+    padding-right: 16px;
+
+    /* A long name widens its column. Without this it would be cut off */
+    &::part(label) {
+        min-width: auto;
+        flex-shrink: 0;
+        white-space: nowrap;
+        text-overflow: clip;
+        overflow: visible;
+    }
+}
+
+/* ── The buttons ───────────────────────────────────────────────────────────────────────────────────────── */
+
+.paste-actions {
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 12px;
+}
+
+.paste-remember {
+    align-self: center;
+}
+
+.paste-buttons {
+    gap: 12px;
+
+    > button {
+        min-width: 152px;
+        justify-content: center;
+    }
+}

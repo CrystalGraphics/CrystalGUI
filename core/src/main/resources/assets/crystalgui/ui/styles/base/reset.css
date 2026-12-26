@@ -1,0 +1,41 @@
+/*
+ * What every element starts from, and the few that exist only to hold others.
+ *
+ * Never a border-radius on *: any rounding moves every clip onto the slower mask path.
+ */
+
+/* Inherited, so an app or an element that chooses a font gives it to everything inside */
+:root {
+    font-family: var(--font-ui);
+}
+
+* {
+    font-size: var(--font-size-body);
+    outline-offset: calc(0px - var(--border-width));
+}
+
+/* No size of its own, or an empty layer would cover the surface and take every click. */
+top-layer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 0;
+    height: 0;
+}
+
+foreignobject {
+    overflow: hidden;
+    transform-origin: 0 0;
+}
+
+/* A list item's marker hangs before it, and its trailing space is the gap. */
+*::marker {
+    position: absolute;
+    right: 100%;
+    white-space: pre;
+}
+
+/* A carousel's markers run along it. */
+*::scroll-marker-group {
+    flex-direction: row;
+}

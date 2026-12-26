@@ -44,6 +44,30 @@ public final class ShadowList {
         return parsed == null ? null : parsed.resolve(FontRelative.REFERENCE_FONT_SIZE);
     }
 
+    /** {@code under} then {@code over}: what {@code animation-composition: add} makes of two lists. */
+    public static ShadowList concat(ShadowList under, ShadowList over) {
+        Shadow[] out = java.util.Arrays.copyOf(under.shadows, under.shadows.length + over.shadows.length);
+        System.arraycopy(over.shadows, 0, out, under.shadows.length, over.shadows.length);
+        return out.length == 0 ? NONE : new ShadowList(out);
+    }
+
+    /** As {@code animation-composition: accumulate}: shadows of one {@code inset} pair up, and the rest follow. */
+    public static ShadowList accumulate(ShadowList under, ShadowList over) {
+        Shadow[] out = new Shadow[Math.max(under.shadows.length, over.shadows.length)];
+        for (int i = 0; i < out.length; i++) {
+            if (i >= under.shadows.length) {
+                out[i] = over.shadows[i];
+            } else if (i >= over.shadows.length) {
+                out[i] = under.shadows[i];
+            } else if (under.shadows[i].inset() == over.shadows[i].inset()) {
+                out[i] = Shadow.accumulate(under.shadows[i], over.shadows[i]);
+            } else {
+                return concat(under, over);
+            }
+        }
+        return out.length == 0 ? NONE : new ShadowList(out);
+    }
+
     public int size() {
         return shadows.length;
     }

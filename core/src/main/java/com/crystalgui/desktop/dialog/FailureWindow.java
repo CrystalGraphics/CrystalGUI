@@ -32,16 +32,16 @@ import com.crystalgui.widget.text.UIText;
  */
 public final class FailureWindow {
 
-    public static final String CLASS = "__failure__";
-    public static final String BODY_CLASS = "__failure-body__";
-    public static final String ICON_CLASS = "__failure-icon__";
-    public static final String TEXT_CLASS = "__failure-text__";
-    public static final String MESSAGE_CLASS = "__failure-message__";
-    public static final String DETAIL_CLASS = "__failure-detail__";
-    public static final String REPORT_CLASS = "__failure-report__";
-    public static final String SCROLL_CLASS = "__failure-scroll__";
-    public static final String FOOTER_CLASS = "__failure-footer__";
-    public static final String DEFAULT_CLASS = "__default__";
+    public static final String CLASS = "failure-window";
+    public static final String BODY_CLASS = "failure-body";
+    public static final String ICON_CLASS = "failure-icon";
+    public static final String TEXT_CLASS = "failure-text";
+    public static final String MESSAGE_CLASS = "failure-message";
+    public static final String DETAIL_CLASS = "failure-detail";
+    public static final String REPORT_CLASS = "failure-report";
+    public static final String SCROLL_CLASS = "failure-scroll";
+    public static final String FOOTER_CLASS = "failure-footer";
+    public static final String DEFAULT_CLASS = "failure-default";
 
     private FailureWindow() {
     }

@@ -1,0 +1,113 @@
+/* Problems in a text editor: the lines under them, their marks in the scrollbar, and the count in the corner.
+ *
+ *   .editor-squiggle              under the text, :state(error | warning | information)
+ *   scroller::part(error-stripe)  a mark in the scrollbar, with the same states
+ *   .inspection                   the count, :state(clean | warnings | errors)
+ *     .inspection-count           one for each kind: .severity-error, .severity-warning, .severity-info
+ *       .inspection-icon  .inspection-number
+ *     .inspection-ok              the tick, when there are no problems
+ *     .inspection-previous  .inspection-next
+ *
+ * A theme sets --squiggle-*, --stripe-* and --inspection-* (themes/base.css, Problems in the text).
+ */
+
+scroller::part(error-stripe) {
+    z-index: 1;
+    height: 1.2%;
+    opacity: 0.85;
+
+    &:state(error) { background-color: var(--stripe-error); }
+    &:state(warning) { background-color: var(--stripe-warning); }
+    &:state(information) { background-color: var(--stripe-info); }
+}
+
+texteditor {
+    /* SquigglesPart measures its height to place it */
+    .editor-squiggle {
+        z-index: -1;
+        height: 2px;
+
+        &:state(error) { background-color: var(--squiggle-error); }
+        &:state(warning) { background-color: var(--squiggle-warning); }
+        &:state(information) { background-color: var(--squiggle-info); }
+    }
+
+    /* ── The count ───────────────────────────────────────────────────────────────────────────────────────────────── */
+
+    .inspection {
+        top: 4px;
+        right: 16px;
+        z-index: 2;
+        flex-direction: row;
+        align-items: center;
+        padding: 4px 8px 4px 12px;
+    }
+
+    .inspection-count {
+        flex-direction: row;
+        align-items: center;
+        margin-right: 10px;
+    }
+
+    .inspection-icon {
+        width: 18px;
+        height: 18px;
+        flex-shrink: 0;
+        margin-right: 4px;
+        overlay-size: contain;
+
+        .severity-error > & { overlay: icon("crystalgui:status/error-small"); }
+        .severity-warning > & { overlay: icon("crystalgui:status/warning"); }
+        .severity-info > & { overlay: icon("crystalgui:status/info"); }
+    }
+
+    .inspection-number {
+        font-size: var(--font-size-caption);
+    }
+
+    .inspection-icon,
+    .inspection-number {
+        .severity-error > & { color: var(--inspection-error-fg); }
+        .severity-warning > & { color: var(--inspection-warning-fg); }
+        .severity-info > & { color: var(--inspection-info-fg); }
+    }
+
+    .inspection-ok {
+        width: 18px;
+        height: 18px;
+        flex-shrink: 0;
+        margin-right: 10px;
+        overlay: shape("checkmark");
+        overlay-size: contain;
+        color: var(--inspection-clean-fg);
+    }
+
+    .inspection-previous,
+    .inspection-next {
+        width: 22px;
+        height: 22px;
+        min-height: 0;
+        padding: 0;
+        background: none;
+        overlay-size: contain;
+        color: var(--inspection-arrow-fg);
+
+        &:hover {
+            background: var(--inspection-arrow-hover-bg);
+            color: var(--inspection-arrow-hover-fg);
+        }
+
+        &:disabled {
+            background: none;
+            color: var(--button-disabled-fg);
+            opacity: 0.3;
+        }
+
+        .inspection:state(clean) > & {
+            display: none;
+        }
+    }
+
+    .inspection-previous { overlay: shape("triangle-up"); }
+    .inspection-next { overlay: shape("triangle-down"); }
+}

@@ -1,0 +1,457 @@
+/* The UI Builder's Inspector: an element's layout, and the styles on it. Its controls are in style-controls.css.
+ *
+ *   configurator                  :state(set) when the element sets this property itself
+ *                                 :state(inactive) when it does nothing at the moment
+ *
+ *   .box-model                    the margin, border, padding and size, drawn around each other
+ *                                 :state(no-box) while the element isn't laid out
+ *     .box-model-layer            and .box-model-margin, .box-model-border or .box-model-padding
+ *       .box-model-head           a .box-model-label, and the number above
+ *       .box-model-row            the numbers left and right of what's inside
+ *         .box-model-value        :state(authored) when the element sets it
+ *         .box-model-editor       a text box, instead of the number
+ *         .box-model-content
+ *
+ *   .style-targets                the places the element's styles come from
+ *     .style-target               :state(active), :state(read-only)
+ *       .style-target-sheet       the file it's in
+ *     .style-target-action
+ *   configurator.style-row        one declaration. :state(chip), :state(hideable), :state(hidden), :state(overridden)
+ *     .style-row-eye              hides the declaration. :state(off) while it's hidden
+ *     .style-row-action
+ *   .style-add-row
+ *     .style-add-label
+ *   propertypalette               lists the properties to add. .property-declared on one the rule already has
+ *   .rule-editor                  the rule as text, in a .rule-editor-popover
+ *
+ *   stylechip                     a value too big for its row: a sample of it, then its text
+ *     .style-chip-swatch          can hold a .border-sample-box, or a .glass-sample-scene
+ *     .style-chip-value
+ *       .style-chip-text          :state(continued) for each line after the first
+ *
+ * A theme sets --config-*, --hidden-veil and --style-lab-*.
+ */
+
+/* ── Rows ──────────────────────────────────────────────────────────────────────────────────────────────── */
+
+configurator {
+    &:state(inactive) > .config-label {
+        color: var(--fg-disabled);
+    }
+
+    &:state(inactive) > .config-value {
+        opacity: 0.5;
+    }
+
+    /* The line is an image, so that it takes no space from the label */
+    &:state(set) > .config-label {
+        outline: 0 none;
+        outline-image: linear-gradient(to right, var(--accent) 2%, transparent 2%);
+        font-weight: bold;
+    }
+}
+
+/* ── The box model ─────────────────────────────────────────────────────────────────────────────────────── */
+
+.box-model {
+    min-width: auto;
+    padding: 8px var(--config-padding-x);
+}
+
+.box-model-layer {
+    min-width: auto;
+    flex-direction: column;
+    align-items: center;
+    padding: 2px 8px 4px;
+    border-radius: var(--radius-control);
+    outline: var(--border-width) solid var(--border-base);
+}
+
+.box-model-margin {
+    outline-color: var(--warning);
+}
+
+.box-model-border {
+    outline-color: var(--border-strong);
+    background: var(--surface-recessed);
+}
+
+.box-model-padding {
+    outline-color: var(--success);
+}
+
+.box-model-content {
+    height: 44px;
+    min-width: 128px;
+    border-radius: var(--radius-control);
+    outline: var(--border-width) solid var(--info);
+    background: var(--accent-soft);
+}
+
+.box-model-row {
+    min-width: auto;
+    align-self: stretch;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    > .box-model-layer,
+    > .box-model-content {
+        flex-basis: 0;
+        flex-grow: 1;
+    }
+}
+
+.box-model-head {
+    position: relative;
+
+    > .box-model-label {
+        position: absolute;
+        left: 0;
+        top: 0;
+    }
+}
+
+.box-model-label {
+    color: var(--fg-hint);
+    font-size: var(--font-size-small);
+}
+
+.box-model-value {
+    min-width: 28px;
+    color: var(--fg-secondary);
+    text-align: center;
+
+    &:state(authored) {
+        color: var(--fg);
+        font-weight: bold;
+    }
+
+    .box-model:state(no-box) & {
+        color: var(--fg-disabled);
+        cursor: default;
+    }
+}
+
+.box-model-editor {
+    width: 48px;
+    height: 28px;
+    min-width: 48px;
+    flex-shrink: 0;
+}
+
+/* ── Where a style comes from ──────────────────────────────────────────────────────────────────────────── */
+
+.style-targets {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 8px 12px;
+}
+
+.style-target {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 12px;
+    border-radius: var(--radius-control);
+    background: var(--config-field-bg);
+    color: var(--fg-secondary);
+    cursor: pointer;
+
+    &:hover {
+        background: var(--list-hover-bg);
+    }
+
+    &:state(active) {
+        background: var(--accent);
+        color: var(--fg-on-accent);
+    }
+
+    &:state(read-only) {
+        opacity: 0.75;
+    }
+}
+
+.style-target-sheet {
+    color: var(--fg-hint);
+    font-size: var(--font-size-small);
+}
+
+.style-target-action {
+    height: 34px;
+    min-height: 34px;
+    padding-inline: 10px;
+    background: var(--config-field-bg);
+    color: var(--fg-secondary);
+
+    &:hover {
+        background: var(--list-hover-bg);
+        color: var(--fg);
+    }
+}
+
+/* ── Declarations ──────────────────────────────────────────────────────────────────────────────────────── */
+
+configurator.style-row {
+    align-items: flex-start;
+    padding-right: var(--config-padding-x);
+
+    > .config-label {
+        min-width: 152px;
+        max-width: 264px;
+        flex-basis: 38%;
+        flex-shrink: 0;
+        margin-top: 5px;
+        color: var(--fg-secondary);
+        text-overflow: ellipsis;
+        overflow: hidden;
+    }
+
+    > .config-value {
+        min-width: 220px;
+
+        > :state(config-control) {
+            min-width: 120px;
+            padding-right: 0;
+        }
+    }
+
+    &:state(chip) > .config-value,
+    &:state(chip) stylechip {
+        width: auto;
+        flex-shrink: 0;
+    }
+
+    /* The eye goes where the label would start */
+    &:state(hideable) > .config-label {
+        min-width: 128px;
+        max-width: 240px;
+        flex-basis: 34%;
+        padding-left: 0;
+    }
+
+    &:state(overridden) > .config-label {
+        color: var(--fg-disabled);
+        text-decoration-line: line-through;
+    }
+
+    &:state(hidden) > .config-label {
+        color: var(--fg-disabled);
+    }
+
+    &:state(hidden) > .config-value {
+        overlay: var(--hidden-veil);
+    }
+
+    /* A colour's row matches the chips beside it */
+    colorcontrol {
+        height: var(--config-control-height);
+        flex-direction: row;
+        align-items: center;
+        gap: 10px;
+
+        .color-swatch {
+            width: 56px;
+            height: 32px;
+            min-width: 56px;
+            max-width: 56px;
+            flex-shrink: 0;
+        }
+
+        .color-hex {
+            display: flex;
+            color: var(--fg-secondary);
+            white-space: nowrap;
+            cursor: pointer;
+        }
+
+        &:hover .color-hex {
+            color: var(--fg);
+        }
+    }
+}
+
+.style-row-action {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    margin-top: 2px;
+    border-radius: var(--radius-control);
+    color: var(--fg-hint);
+    opacity: 0;
+    cursor: pointer;
+
+    .style-row:hover & {
+        opacity: 1;
+    }
+
+    &:hover {
+        background: var(--list-hover-bg);
+        color: var(--fg);
+    }
+}
+
+.style-row-eye {
+    padding: 4px;
+    overlay: icon("crystalgui:actions/show");
+    overlay-size: contain;
+    overlay-origin: content-box;
+
+    .style-row:state(hideable) > & {
+        margin-right: -4px;
+    }
+
+    &:state(off) {
+        overlay: icon("crystalgui:actions/hide");
+        opacity: 1;
+    }
+}
+
+/* These buttons are too narrow for an ellipsis, so their labels are never cut short */
+.style-row-action::part(label),
+.style-target-action::part(label) {
+    text-overflow: clip;
+    overflow: visible;
+}
+
+.style-add-row {
+    flex-direction: row;
+    align-items: center;
+    padding: 12px 0 8px 12px;
+    cursor: pointer;
+
+    text {
+        selection-color: transparent;
+    }
+
+    &:hover > .style-add-label {
+        color: var(--accent);
+    }
+}
+
+.style-add-label {
+    color: var(--fg-hint);
+}
+
+propertypalette .property-declared .search-entry-label {
+    color: var(--insert-menu-hint-fg);
+}
+
+.rule-editor {
+    width: 960px;
+    height: 480px;
+}
+
+.rule-editor-popover {
+    padding: 0;
+}
+
+/* ── Chips ─────────────────────────────────────────────────────────────────────────────────────────────── */
+
+stylechip {
+    width: 0;
+    min-width: 0;
+    min-height: var(--config-control-height);
+    flex-direction: row;
+    flex-grow: 1;
+    align-items: flex-start;
+    gap: 10px;
+    cursor: pointer;
+
+    &:hover > .style-chip-swatch {
+        outline: var(--border-width) solid var(--fg-hint);
+    }
+
+    &:hover .style-chip-text {
+        color: var(--fg);
+    }
+}
+
+.style-chip-swatch {
+    width: 56px;
+    height: 32px;
+    min-width: 56px;
+    max-width: 56px;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    margin-top: 2px;
+    border-radius: var(--radius-small);
+    background: var(--config-band-bg);
+    overflow: clip;
+
+    text {
+        font-size: var(--font-size-title);
+    }
+}
+
+.style-chip-value {
+    flex-direction: column;
+    flex-grow: 1;
+    padding: 5px 0;
+}
+
+.style-chip-text {
+    flex-shrink: 0;
+    color: var(--fg-secondary);
+    white-space: nowrap;
+
+    &:state(continued) {
+        margin-left: 24px;
+    }
+}
+
+/* A border's sample. :state(lit) while its radius is being edited */
+.border-sample-box {
+    position: absolute;
+    left: 10px;
+    top: 8px;
+    width: 36px;
+    height: 16px;
+    background: var(--config-field-bg);
+
+    &:state(lit) {
+        background: var(--config-field-border);
+    }
+}
+
+/* A backdrop filter's sample: a pane of glass over two circles */
+.glass-sample-scene {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--style-lab-ground-dark);
+}
+
+.glass-sample-shape {
+    position: absolute;
+    border-radius: 50%;
+
+    &:nth-child(1) {
+        left: -6px;
+        top: -10px;
+        width: 32px;
+        height: 32px;
+        background: var(--style-lab-shape-1);
+    }
+
+    &:nth-child(2) {
+        left: 26px;
+        top: 8px;
+        width: 36px;
+        height: 36px;
+        background: var(--style-lab-shape-4);
+    }
+}
+
+.glass-sample-pane {
+    position: absolute;
+    inset: 4px 10px;
+    border-radius: var(--radius-small);
+}

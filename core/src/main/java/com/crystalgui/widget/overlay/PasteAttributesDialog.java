@@ -46,33 +46,33 @@ import dev.vfyjxf.taffy.style.FlexWrap;
  */
 public final class PasteAttributesDialog {
 
-    public static final String DIALOG_CLASS = "__paste-attributes__";
+    public static final String DIALOG_CLASS = "paste-attributes";
 
     /** The From/To block, one of its lines, and the two halves of a line. */
-    public static final String HEADER_CLASS = "__paste-header__";
+    public static final String HEADER_CLASS = "paste-header";
 
-    public static final String LINE_CLASS = "__paste-line__";
+    public static final String LINE_CLASS = "paste-line";
 
-    public static final String KEY_CLASS = "__paste-key__";
+    public static final String KEY_CLASS = "paste-key";
 
-    public static final String VALUE_CLASS = "__paste-value__";
+    public static final String VALUE_CLASS = "paste-value";
 
     /** The rule under the header, separating what is being pasted from what of it to take. */
-    public static final String RULE_CLASS = "__paste-rule__";
+    public static final String RULE_CLASS = "paste-rule";
 
     /** What scrolls: every group and its section, between the header and the buttons. */
-    public static final String GROUPS_CLASS = "__paste-groups__";
+    public static final String GROUPS_CLASS = "paste-groups";
 
     /** The boxed grid of properties under a heading. */
-    public static final String SECTION_CLASS = "__paste-section__";
+    public static final String SECTION_CLASS = "paste-section";
 
     /** A group's master tick, the row of properties under it, and one property. */
-    public static final String GROUP_CLASS = "__paste-group__";
+    public static final String GROUP_CLASS = "paste-group";
 
-    public static final String ITEM_CLASS = "__paste-item__";
+    public static final String ITEM_CLASS = "paste-item";
 
     /** The one checkbox that is not a property. */
-    public static final String REMEMBER_CLASS = "__paste-remember__";
+    public static final String REMEMBER_CLASS = "paste-remember";
 
     /**
      * On a window whose biggest group holds fewer than {@link #COLUMNS} properties, so the sheet can
@@ -81,12 +81,12 @@ public final class PasteAttributesDialog {
      * <p>The biggest group's size is the one thing about the width that only the window itself knows. It says how many columns are WANTED and
      * says nothing about what one is worth; the sheet owns every number. @see #chooseWidth</p>
      */
-    public static final String NARROW_CLASS = "__paste-narrow__";
+    public static final String NARROW_STATE = "narrow";
 
-    public static final String ACTIONS_CLASS = "__paste-actions__";
+    public static final String ACTIONS_CLASS = "paste-actions";
 
     /** The two buttons, so they can be sized together and kept off the left of the row. */
-    public static final String BUTTONS_CLASS = "__paste-buttons__";
+    public static final String BUTTONS_CLASS = "paste-buttons";
 
     private PasteAttributesDialog() {
     }
@@ -235,7 +235,7 @@ public final class PasteAttributesDialog {
     }
 
     /** One header line: a dimmed key and the name it is about. */
-    /** The grid is three across at most. @see #NARROW_CLASS */
+    /** The grid is three across at most. @see #NARROW_STATE */
     private static final int COLUMNS = 3;
 
     /**
@@ -249,7 +249,7 @@ public final class PasteAttributesDialog {
     private static void chooseWidth(Dialog dialog, Map<Checkbox, List<Checkbox>> owned) {
         int widest = 0;
         for (List<Checkbox> members : owned.values()) widest = Math.max(widest, members.size());
-        if (widest < COLUMNS) dialog.addClass(NARROW_CLASS);
+        if (widest < COLUMNS) dialog.setState(NARROW_STATE, true);
     }
 
     private static UIElement line(String key, String value) {

@@ -1,0 +1,204 @@
+# The pictures in docs/css/reference/layout/flow/columns.md
+#   python tools/studio/studio.py take css/reference/layout/flow/columns
+
+page = "docs/css/reference/layout/flow/columns.md"
+images = "docs/images/css/reference/layout/flow/columns"
+examples = []
+
+[defaults]
+window = [20, 20, 760, 720]
+crop = ".scene"
+scale = 3
+setup = ""
+
+[[picture]]
+name = "make"
+setup = ""
+on = ".scene"
+crop = ".scene"
+around = 0
+columns = 2
+scale = 3
+window = [20, 20, 640, 400]
+cursor = false
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 280px; height: 220px; position: relative; align-items: center; justify-content: center; background: #2b3445; }
+text { color: #f8fafc; font-size: 15px; white-space: nowrap; }
+"""
+panel = [
+    { label = "a lore book", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "b", children = [{ kind = "text", text = "The first winter was the worst. We had one torch, half a loaf of bread and a dog who would not stop barking at the dark. By spring we had walls." }] }] }] }, rules = """
+.b { display: block; width: 262px; column-count: 2; column-gap: 20px; padding: 16px; border-radius: 10px; background: #f0e2bf; column-rule: 2px solid #c8ad75; }
+.b text { color: #4a3a1c; font-size: 16px; white-space: normal; }
+""" },
+    { label = "credits", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "b", children = [{ class = "n", children = [{ kind = "text", text = "🦊 Efe" }] }, { class = "n", children = [{ kind = "text", text = "🐺 Alex" }] }, { class = "n", children = [{ kind = "text", text = "🐻 Steve" }] }, { class = "n", children = [{ kind = "text", text = "🐼 Noor" }] }, { class = "n", children = [{ kind = "text", text = "🦁 Kai" }] }, { class = "n", children = [{ kind = "text", text = "🐸 Lily" }] }] }] }] }, rules = """
+.b { width: 262px; column-count: 3; column-gap: 8px; padding: 14px 10px; border-radius: 16px; background: #1d2431; }
+.n { align-items: center; padding: 18px 2px; }
+.n text { font-size: 15px; }
+""" },
+    { label = "a mod list", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "b", children = [{ class = "m", children = [{ kind = "text", text = "⚔️" }] }, { class = "m", children = [{ kind = "text", text = "🏹" }] }, { class = "m", children = [{ kind = "text", text = "🧪" }] }, { class = "m", children = [{ kind = "text", text = "🐝" }] }, { class = "m", children = [{ kind = "text", text = "🚂" }] }, { class = "m", children = [{ kind = "text", text = "🌵" }] }, { class = "m", children = [{ kind = "text", text = "🎣" }] }, { class = "m", children = [{ kind = "text", text = "🔮" }] }] }] }] }, rules = """
+.b { width: 258px; column-count: 4; column-gap: 8px; }
+.m { height: 58px; align-items: center; justify-content: center; margin-bottom: 8px; border-radius: 14px; background: #1d2431; }
+.m text { font-size: 32px; }
+""" },
+    { label = "a changelog", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "b", children = [{ class = "h", children = [{ kind = "text", text = "Update 1.4" }] }, { class = "e", children = [{ kind = "text", text = "🐺 Wolves" }] }, { class = "e", children = [{ kind = "text", text = "⛵ Boats" }] }, { class = "e", children = [{ kind = "text", text = "🦇 Caves" }] }, { class = "e", children = [{ kind = "text", text = "🌸 Trees" }] }] }] }] }, rules = """
+.b { width: 260px; column-count: 2; column-gap: 9px; }
+.h { column-span: all; align-items: center; margin-bottom: 9px; padding: 12px; border-radius: 12px; background: #4a3f22; }
+.h text { color: #f6d27a; font-size: 19px; font-weight: bold; }
+.e { margin-bottom: 9px; padding: 16px 12px; border-radius: 12px; background: #1d2431; }
+.e text { font-size: 17px; }
+""" },
+]
+
+[[picture]]
+name = "column-count"
+columns = 2
+on = ".list"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "list", children = [{ class = "item", children = [{ kind = "text", text = "Rex" }] }, { class = "item", children = [{ kind = "text", text = "Luna" }] }, { class = "item", children = [{ kind = "text", text = "Fang" }] }, { class = "item", children = [{ kind = "text", text = "Moss" }] }, { class = "item", children = [{ kind = "text", text = "Ash" }] }, { class = "item", children = [{ kind = "text", text = "Birch" }] }] }] }] }
+css = '''
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 236px; height: 236px; align-items: center; justify-content: center; background: #22262d; }
+.list { width: 212px; }
+.item { background: #3a404b; margin-bottom: 4px; padding: 3px 4px; color: #f4e9d8; font-size: 13px; }
+.head { background: #5c4526; padding: 3px 2px; }
+.head text { font-size: 11px; }
+'''
+panel = [
+    { css = "column-count: 1;" },
+    { css = "column-count: 2;" },
+    { css = "column-count: 3;" },
+    { css = "columns: 90px;" },
+]
+
+[[picture]]
+name = "column-span"
+columns = 2
+on = ".list"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "list", children = [{ class = "item head", children = [{ kind = "text", text = "Wolves" }] }, { class = "item", children = [{ kind = "text", text = "Rex" }] }, { class = "item", children = [{ kind = "text", text = "Luna" }] }, { class = "item", children = [{ kind = "text", text = "Fang" }] }, { class = "item head", children = [{ kind = "text", text = "Foxes" }] }, { class = "item", children = [{ kind = "text", text = "Moss" }] }, { class = "item", children = [{ kind = "text", text = "Ash" }] }, { class = "item", children = [{ kind = "text", text = "Birch" }] }] }] }] }
+css = '''
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 236px; height: 236px; align-items: center; justify-content: center; background: #22262d; }
+.list { width: 212px; }
+.item { background: #3a404b; margin-bottom: 4px; padding: 3px 4px; color: #f4e9d8; font-size: 13px; }
+.head { background: #5c4526; padding: 3px 2px; }
+.head text { font-size: 11px; }
+'''
+panel = [
+    { label = "column-span: none;", first = ".list { column-count: 3; }" },
+    { label = "column-span: all;", first = ".list { column-count: 3; }\n.head { column-span: all; }" },
+]
+
+[[picture]]
+name = "column-rule"
+columns = 2
+on = ".list"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "list", children = [{ class = "item", children = [{ kind = "text", text = "Rex" }] }, { class = "item", children = [{ kind = "text", text = "Luna" }] }, { class = "item", children = [{ kind = "text", text = "Fang" }] }, { class = "item", children = [{ kind = "text", text = "Moss" }] }, { class = "item", children = [{ kind = "text", text = "Ash" }] }, { class = "item", children = [{ kind = "text", text = "Birch" }] }] }] }] }
+css = '''
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 236px; height: 236px; align-items: center; justify-content: center; background: #22262d; }
+.list { width: 212px; }
+.item { background: #3a404b; margin-bottom: 4px; padding: 3px 4px; color: #f4e9d8; font-size: 13px; }
+.head { background: #5c4526; padding: 3px 2px; }
+.head text { font-size: 11px; }
+'''
+panel = [
+    { css = "column-count: 3;\ncolumn-rule: 2px solid gold;" },
+    { css = "column-count: 3;\ncolumn-rule: 2px dashed gold;" },
+    { css = "column-count: 3;\ncolumn-rule: 3px dotted gold;" },
+    { css = "column-count: 3;\ncolumn-rule: 6px double gold;" },
+]
+
+[[picture]]
+name = "story"
+window = [20, 20, 820, 520]
+stage = { class = "stage", children = [{ class = "card", children = [{ class = "story", children = [{ kind = "text", text = "The wolves came down from the hills at dusk. They took nothing, and by morning there were paw prints round every door in the village, going in a circle and back to the trees." }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { flex-direction: row; flex-wrap: wrap; width: 752px; gap: 16px; padding: 16px; background: #1e2227; }
+.card { width: 352px; height: 200px; align-items: center; justify-content: center; background: #475569; }
+text { color: #f8fafc; font-size: 24px; }
+
+.card { height: 250px; }
+.story { display: block; width: 312px; column-gap: 20px; }
+.story text { font-size: 18px; }
+"""
+on = ".story"
+crop = ".card"
+around = 0
+columns = 2
+panel = [{ css = "column-count: 1;" }, { css = "column-count: 2;" }]
+
+[[picture]]
+name = "column-width"
+columns = 3
+on = ".list"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "list", children = [{ class = "item", children = [{ kind = "text", text = "Rex" }] }, { class = "item", children = [{ kind = "text", text = "Luna" }] }, { class = "item", children = [{ kind = "text", text = "Fang" }] }, { class = "item", children = [{ kind = "text", text = "Moss" }] }, { class = "item", children = [{ kind = "text", text = "Ash" }] }, { class = "item", children = [{ kind = "text", text = "Birch" }] }] }] }] }
+css = '''
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 236px; height: 236px; align-items: center; justify-content: center; background: #22262d; }
+.list { width: 212px; }
+.item { background: #3a404b; margin-bottom: 4px; padding: 3px 4px; color: #f4e9d8; font-size: 13px; }
+.head { background: #5c4526; padding: 3px 2px; }
+.head text { font-size: 11px; }
+'''
+panel = [
+    { css = "column-width: 40px;" },
+    { css = "column-width: 90px;" },
+    { css = "column-width: 140px;" },
+]
+
+[[picture]]
+name = "columns"
+columns = 2
+on = ".list"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "list", children = [{ class = "item", children = [{ kind = "text", text = "Rex" }] }, { class = "item", children = [{ kind = "text", text = "Luna" }] }, { class = "item", children = [{ kind = "text", text = "Fang" }] }, { class = "item", children = [{ kind = "text", text = "Moss" }] }, { class = "item", children = [{ kind = "text", text = "Ash" }] }, { class = "item", children = [{ kind = "text", text = "Birch" }] }] }] }] }
+css = '''
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 236px; height: 236px; align-items: center; justify-content: center; background: #22262d; }
+.list { width: 212px; }
+.item { background: #3a404b; margin-bottom: 4px; padding: 3px 4px; color: #f4e9d8; font-size: 13px; }
+.head { background: #5c4526; padding: 3px 2px; }
+.head text { font-size: 11px; }
+'''
+panel = [
+    { css = "columns: 40px;" },
+    { css = "columns: 40px 2;" },
+]
+
+[[picture]]
+name = "break"
+columns = 2
+on = ".list"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "list", children = [{ class = "item head", children = [{ kind = "text", text = "Wolves" }] }, { class = "item", children = [{ kind = "text", text = "Rex" }] }, { class = "item", children = [{ kind = "text", text = "Luna" }] }, { class = "item", children = [{ kind = "text", text = "Fang" }] }, { class = "item head", children = [{ kind = "text", text = "Foxes" }] }, { class = "item", children = [{ kind = "text", text = "Moss" }] }, { class = "item", children = [{ kind = "text", text = "Ash" }] }, { class = "item", children = [{ kind = "text", text = "Birch" }] }] }] }] }
+css = '''
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 236px; height: 236px; align-items: center; justify-content: center; background: #22262d; }
+.list { width: 212px; }
+.item { background: #3a404b; margin-bottom: 4px; padding: 3px 4px; color: #f4e9d8; font-size: 13px; }
+.head { background: #5c4526; padding: 3px 2px; }
+.head text { font-size: 11px; }
+.list { column-count: 3; }
+'''
+panel = [
+    { label = "no break-before" },
+    { label = "break-before: column;", first = ".head { break-before: column; }" },
+]
+
+[[picture]]
+name = "column-fill"
+columns = 2
+on = ".list"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "list", children = [{ class = "item", children = [{ kind = "text", text = "Rex" }] }, { class = "item", children = [{ kind = "text", text = "Luna" }] }, { class = "item", children = [{ kind = "text", text = "Fang" }] }, { class = "item", children = [{ kind = "text", text = "Moss" }] }, { class = "item", children = [{ kind = "text", text = "Ash" }] }, { class = "item", children = [{ kind = "text", text = "Birch" }] }] }] }] }
+css = '''
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 236px; height: 236px; align-items: center; justify-content: center; background: #22262d; }
+.list { width: 212px; }
+.item { background: #3a404b; margin-bottom: 4px; padding: 3px 4px; color: #f4e9d8; font-size: 13px; }
+.head { background: #5c4526; padding: 3px 2px; }
+.head text { font-size: 11px; }
+'''
+panel = [
+    { css = "column-count: 3;\ncolumn-fill: balance;\nheight: 200px;" },
+    { css = "column-count: 3;\ncolumn-fill: auto;\nheight: 200px;" },
+]
+

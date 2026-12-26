@@ -52,7 +52,7 @@ public final class NotificationsExtension implements WorkbenchExtension {
         NotificationsView view = new NotificationsView();
         return workbench.registerToolWindow(
                 ToolWindowKind.of(TYPE, "Notifications")
-                        .icon("crystalgui:toolwindows/notifications")
+                        .icon("crystalgui:panels/notifications")
                         .region(DockRegion.AUXILIARY)
                         .side(RegionSide.PRIMARY)
                         .view(view)

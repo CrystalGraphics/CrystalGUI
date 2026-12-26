@@ -33,8 +33,8 @@ public class LauncherClickTest extends UiDocumentTestBase {
     @Before
     public void openADesktop() {
         Desktop.setAnimationsEnabled(false);
-        viewport(800f, 600f);
-        document.append(new UIElement().layout(l -> l.width(800).height(600)));
+        viewport(1600f, 1200f);
+        document.append(new UIElement().layout(l -> l.width(1600).height(1200)));
         document.styleEngine().addStylesheet(StyleSheet.DEFAULT);
         desktop = Desktop.of(document); desktop.runtime().useStorage(Paths.get("build", "tmp", "launcher-click-test").toAbsolutePath());
         for (int i = 0; i < 10; i++) frame();
@@ -114,10 +114,10 @@ public class LauncherClickTest extends UiDocumentTestBase {
         for (int i = 0; i < 5; i++) frame();
         move(780, 590);
         for (int i = 0; i < 5; i++) frame();
-        assertTrue("Start lost its highlight with the pointer off the menu", start.hasClass(Taskbar.MENU_OPEN_CLASS));
+        assertTrue("Start lost its highlight with the pointer off the menu", start.hasState(Taskbar.MENU_OPEN_STATE));
         start.launcher().hide();
         for (int i = 0; i < 5; i++) frame();
-        assertFalse("Start stayed lit with its menu closed", start.hasClass(Taskbar.MENU_OPEN_CLASS));
+        assertFalse("Start stayed lit with its menu closed", start.hasState(Taskbar.MENU_OPEN_STATE));
     }
 
     @Test
@@ -127,11 +127,11 @@ public class LauncherClickTest extends UiDocumentTestBase {
         int[] on = at(start.box(), 0.5f, 0.5f);
         move(on[0], on[1]);
         frame();
-        assertTrue("no tint with the pointer on Start", start.hasClass(LauncherButton.POINTED_CLASS));
+        assertTrue("no tint with the pointer on Start", start.hasState(LauncherButton.POINTED_STATE));
         int[] over = at(start.launcher().list().box(), 0.5f, 0.5f);
         move(over[0], over[1]);
         frame();
-        assertFalse("tinted with the pointer on the menu", start.hasClass(LauncherButton.POINTED_CLASS));
+        assertFalse("tinted with the pointer on the menu", start.hasState(LauncherButton.POINTED_STATE));
     }
 
     @Test

@@ -27,14 +27,27 @@ public final class Transform2D {
     /** Transforms {@code (x, y, 0, 1)} by {@code matrix} and returns the xy as a fresh vector. */
     public static Vector2f apply(Matrix4f matrix, float x, float y) {
         Vector4f v = SCRATCH.get().set(x, y, 0f, 1f);
-        matrix.transform(v);
+        flat(matrix.transform(v));
         return new Vector2f(v.x(), v.y());
     }
 
     /** As {@link #apply}, into {@code out}, for callers that already have a vector to fill. */
     public static Vector2f apply(Matrix4f matrix, float x, float y, Vector2f out) {
         Vector4f v = SCRATCH.get().set(x, y, 0f, 1f);
-        matrix.transform(v);
+        flat(matrix.transform(v));
         return out.set(v.x(), v.y());
+    }
+
+    /**
+     * Divides {@code p} through by its {@code w}, which a matrix in perspective leaves other than 1: false where the
+     * point is behind the viewer, and so nowhere.
+     */
+    public static boolean flat(Vector4f p) {
+        if (p.w == 1f) return true;
+        if (!(p.w > 0f)) return false;
+        p.x /= p.w;
+        p.y /= p.w;
+        p.w = 1f;
+        return true;
     }
 }

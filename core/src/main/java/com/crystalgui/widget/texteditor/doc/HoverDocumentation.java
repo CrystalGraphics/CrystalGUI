@@ -1,5 +1,7 @@
 package com.crystalgui.widget.texteditor.doc;
 
+import com.crystalgui.ui.dom.UIDocument;
+import com.crystalgui.core.signal.Connection;
 import com.crystalgui.text.WordOperations;
 import com.crystalgui.text.decoration.TrackedRange;
 import com.crystalgui.text.diagnostic.Diagnostic;
@@ -75,8 +77,10 @@ public final class HoverDocumentation {
     private boolean enabled = true;
     private int wordUnderPointer = -1;
     private int shownFor = -1;
-    private float rest;
-    private float grace;
+    /** The rest on a word before its documentation is asked for: re-aimed by each new word. */
+    private Connection rest = Connection.DISCONNECTED;
+    /** Over no word with a box up: it goes once this runs out. */
+    private Connection grace = Connection.DISCONNECTED;
 
     /** {@code Show on Mouse Move} — IntelliJ's own name for this, and on by default as it is there. */
     public void setEnabled(boolean value) {
@@ -155,7 +159,10 @@ public final class HoverDocumentation {
         // appear only if you held perfectly still, which reads as it working intermittently.
         if (word == wordUnderPointer) return;
         wordUnderPointer = word;
-        rest = 0f;
+        rest.disconnect();
+        grace.disconnect();
+        if (word >= 0 && word != shownFor) rest = after(DELAY_SECONDS, this::rested);
+        else if (word < 0 && shownFor >= 0) grace = after(GRACE_SECONDS, this::graceOver);
         // NOTHING IS HIDDEN HERE, on any path. A move only ever RE-AIMS the timer.
         //
         // Hiding on "the pointer is over a different word now" is the obvious rule and it makes the popup
@@ -210,7 +217,7 @@ public final class HoverDocumentation {
 
     public void cancel() {
         wordUnderPointer = -1;
-        rest = 0f;
+        rest.disconnect();
     }
 
     /**
@@ -229,57 +236,51 @@ public final class HoverDocumentation {
 
     public void forget() {
         shownFor = -1;
-        grace = 0f;
+        grace.disconnect();
     }
 
     public void hide() {
         if (shownFor < 0) return;
         shownFor = -1;
-        grace = 0f;
+        grace.disconnect();
         if (editor.documentationPopup() != null && editor.documentationPopup().isOpen()) editor.documentationPopup().hide();
     }
 
-    public void tick(float deltaSeconds) {
-        if (!enabled) return;
+    private Connection after(float seconds, Runnable run) {
+        UIDocument document = editor.document();
+        return document == null ? Connection.DISCONNECTED : document.scheduler().after(editor, seconds, run);
+    }
 
-        // PINNED: a press on the box took it out of the hover's hands entirely, so nothing here applies --
-        // not the grace, and not the rest timer either. Returning before the rest timer is the half that
-        // is easy to miss and matters more: there is ONE popup instance, so letting a new word win would
-        // not open a second box, it would repopulate the pinned one with a different symbol and yank it
-        // back to that word's anchor. The pin is released by hiding, which light dismiss, Escape and
-        // {@code closeQuickDocumentation} all still do.
-        if (isPinned()) return;
+    /** Whether the pointer is inside the box: the one state where nothing should be counted. */
+    private boolean pointerInPopup() {
+        return shownFor >= 0 && editor.documentationPopup() != null && editor.documentationPopup().isPointerOver();
+    }
 
-        // STICKY: the pointer being inside the popup is the one state where nothing should be counted.
-        if (shownFor >= 0 && editor.documentationPopup() != null && editor.documentationPopup().isPointerOver()) {
-            grace = 0f;
+    /** The pointer rested on a word: asks for its documentation, unless the box holds the pointer or a pin. */
+    private void rested() {
+        // PINNED: a press on the box took it out of the hover's hands. There is ONE popup instance, so letting a new
+        // word win would repopulate the pinned box with a different symbol and yank it to that word's anchor.
+        if (!enabled || isPinned() || wordUnderPointer < 0 || wordUnderPointer == shownFor) return;
+        if (pointerInPopup()) {
+            rest = after(DELAY_SECONDS, this::rested);
             return;
         }
+        int word = wordUnderPointer;
+        // CLEARED WHEN THE NEW LOOKUP FIRES, not when the pointer moved: the one moment the old box is genuinely
+        // wrong, and what lets the pointer travel to the popup without destroying it on the way. Before the request,
+        // so a word that resolves to nothing leaves an empty popup rather than the previous symbol's. @see Resolver
+        hide();
+        shownFor = word;
+        editor.langFeatures().showDocumentationAt(word);
+    }
 
-        if (wordUnderPointer >= 0 && shownFor != wordUnderPointer) {
-            rest += deltaSeconds;
-            if (rest >= DELAY_SECONDS) {
-                rest = 0f;
-                int word = wordUnderPointer;
-                // CLEARED WHEN THE NEW LOOKUP FIRES, not when the pointer moved. This is the one moment
-                // the old box is genuinely wrong -- it describes a word we have stopped asking about --
-                // and doing it here rather than on the move is what lets the pointer travel to the popup
-                // without destroying it on the way.
-                //
-                // Before the request, so a word that resolves to nothing leaves an empty popup rather
-                // than the previous symbol's, which would be a confident answer to a question nobody
-                // asked. @see Resolver, whose callback may never fire at all.
-                hide();
-                shownFor = word;
-                grace = 0f;
-                editor.langFeatures().showDocumentationAt(word);
-            }
+    /** Over no word for the grace: the box goes, unless it holds the pointer or a pin. */
+    private void graceOver() {
+        if (!enabled || isPinned() || wordUnderPointer >= 0) return;
+        if (pointerInPopup()) {
+            grace = after(GRACE_SECONDS, this::graceOver);
             return;
         }
-
-        if (shownFor >= 0 && wordUnderPointer < 0) {
-            grace += deltaSeconds;
-            if (grace >= GRACE_SECONDS) hide();
-        }
+        hide();
     }
 }

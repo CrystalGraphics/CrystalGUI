@@ -1,0 +1,20 @@
+/*
+ * The ring round whatever the keyboard is on. :focus-visible leaves it off after a click.
+ *
+ * Theme: --focus-ring, --border-width
+ */
+
+:focus-visible {
+    outline: var(--border-width) solid var(--focus-ring);
+}
+
+/* No ring on what fills a pane: its tab or title already shows it has the focus. A type matches one Java class only,
+ * so a subclass such as buildersurface is listed beside surface. */
+:is(
+    window, dialog, clientportal, clientroot, popupportal,
+    dockarea, dockgroup, viewcontainer, configuratorpanel,
+    texteditor, scrollerview, listview, treeview, tableview,
+    canvasview, graphview, sceneview, surface, buildersurface
+):focus-visible {
+    outline-width: 0;
+}

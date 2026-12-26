@@ -22,14 +22,14 @@ import java.util.Locale;
  */
 public final class BinaryFileView implements DocumentEditor {
 
-    /** The panel. `ua/editor.css` sizes it. */
-    public static final String CLASS = "__binary-file__";
+    /** The panel. `workbench/file-editor.css` sizes it. */
+    public static final String CLASS = "binary-file";
 
     /** The line naming the file, so a theme can give it the weight a heading has. */
-    public static final String NAME_CLASS = "__binary-file-name__";
+    public static final String NAME_CLASS = "binary-file-name";
 
     /** The line underneath it — type and size. */
-    public static final String DETAIL_CLASS = "__binary-file-detail__";
+    public static final String DETAIL_CLASS = "binary-file-detail";
 
     private final UIElement root = new UIElement();
 

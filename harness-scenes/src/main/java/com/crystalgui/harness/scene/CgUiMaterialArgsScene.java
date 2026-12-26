@@ -15,10 +15,8 @@ import javax.imageio.ImageIO;
 import com.crystalgraphics.harness.FrameInfo;
 import com.crystalgraphics.harness.config.HarnessContext;
 import com.crystalgraphics.harness.ui.UiDocumentScene;
-import com.crystalgraphics.render.CgFrameClock;
 import com.crystalgui.style.StyleEngine;
 import com.crystalgui.style.sheet.StyleSheet;
-import com.crystalgui.style.transition.TransitionEngine;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.text.UIText;
 
@@ -148,8 +146,6 @@ public class CgUiMaterialArgsScene extends UiDocumentScene {
 
     @Override
     protected UIElement build(HarnessContext ctx) {
-        // Transitions by the frames' own time, so frame 90 is the same instant on every machine
-        TransitionEngine.timeSource(() -> (long) (CgFrameClock.seconds() * 1e9));
         UIElement root = new UIElement().addClass("root");
         for (int i = 0; i < CASES.size(); i++) {
             String text = CASES.get(i).text();

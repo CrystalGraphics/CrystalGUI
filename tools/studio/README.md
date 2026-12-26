@@ -18,6 +18,7 @@ pages/css/styling/frosted-glass/
 
 | Page | Its folder |
 |---|---|
+| CSS, the home page | [`pages/css/README/`](pages/css/README/) |
 | Introduction to CSS, the first of nine pages | [`pages/css/introduction/01-introduction-to-css/`](pages/css/introduction/01-introduction-to-css/) |
 | Put the quest panel on the screen | [`pages/css/introduction/02-put-the-quest-panel-on-the-screen/`](pages/css/introduction/02-put-the-quest-panel-on-the-screen/) |
 | Write your first rules | [`pages/css/introduction/03-write-your-first-rules/`](pages/css/introduction/03-write-your-first-rules/) |
@@ -32,8 +33,11 @@ pages/css/styling/frosted-glass/
 | Backgrounds and images | [`pages/css/reference/backgrounds-and-images/`](pages/css/reference/backgrounds-and-images/) |
 | Overlays, masks and clipping | [`pages/css/reference/overlays-masks-and-clipping/`](pages/css/reference/overlays-masks-and-clipping/) |
 | Filters and effects | [`pages/css/reference/filters-and-effects/`](pages/css/reference/filters-and-effects/) |
-| Motion and transitions | [`pages/css/reference/motion-and-transitions/`](pages/css/reference/motion-and-transitions/) |
+| Transforms | [`pages/css/reference/motion/transforms/`](pages/css/reference/motion/transforms/) |
+| Transitions | [`pages/css/reference/motion/transitions/`](pages/css/reference/motion/transitions/) |
+| Tooltips | [`pages/css/reference/motion/tooltips/`](pages/css/reference/motion/tooltips/) |
 | Blend modes | [`pages/css/reference/images/blend-modes/`](pages/css/reference/images/blend-modes/) |
+| CrystalGUI's icons | [`pages/css/reference/images/icons/`](pages/css/reference/images/icons/) |
 | Gradients | [`pages/css/reference/images/gradients/`](pages/css/reference/images/gradients/) |
 | Text gradients | [`pages/css/reference/text/gradients/`](pages/css/reference/text/gradients/) |
 
@@ -47,6 +51,14 @@ For example, their apps would be in its launcher. If the studio is already open 
 leaves that game alone. Each page has its own contact sheet too, `build/studio/<harness or minecraft>/sheets/<page>.png`.
 
 ## Run it
+
+**Give `take` every page you need in one command. Never loop it or call it once per page:** that restarts the game each
+time. One take gets through thousands of shots in 20 minutes or less.
+
+**The studio refuses a second take that would restart the game you've just opened.** It prints the one command to run instead.
+If the first pages are finished and this really is new work, say why with `--again "..."`. Another session's take still waits
+its turn, and a game whose code has changed opens again as before. Pages with no example mods share an open game, so those never
+restart it.
 
 ```bash
 python tools/studio/studio.py take css/styling/frosted-glass     # every picture on that page
@@ -83,6 +95,8 @@ Chrome or Chromium. It runs Forge 1.20.1.
   back, with the count of reads that changed logged beside each shot, to see it again.
   A clip costs frames, so give one the length of its loop: `clip.seconds` of a walking player is 1.2 (its cycle is
   1.18 s), not 3.36.
+- **A take that dies leaves nothing waiting.** Its job counts only while the script that sent it runs, so the next take goes on
+  without it (`test_busy.py`).
 - **A game left open is never stale.** Before each `take`, `keepopen.py` compares everything the game was made from with
   what it was made from at the start. A changed Java file, engine file, example or build script opens a new game. A changed
   file in `assets/`, such as a shader or a material, is copied over and read again, and the shots wait until what it
@@ -118,7 +132,7 @@ own, on one clock. `planner.py` groups and packs them. The harness draws into a 
 
 - **Cards that point, click or hover share a batch**: each has its own pointer, sent into its application.
 - **One card a batch has the real pointer or the keyboard**: it types, presses keys, or points at its window's frame or
-  the desktop.
+  the desktop. One that types or presses keys never shares with one that presses or clicks, which would take its focus.
 - **A shot is a batch of its own** if it is a game screen or a picture of the desktop, uses `wait`, `command` or
   `theme`, changes a theme file or a stylesheet other apps read, expects a warning, or says `solo = true`.
 - **A batch with a failure or a warning is taken again one card at a time**, which says which shot it was.
@@ -188,7 +202,7 @@ Make `pages/<page>/pictures.toml`. Each `[[picture]]` becomes `<name>.webp` in t
 
 ```toml
 page = "docs/css/styling/frosted-glass.md"
-images = "images/css/styling/frosted-glass"   # beside examples/, in the same folders as the page
+images = "docs/images/css/styling/frosted-glass"   # beside examples/, in the same folders as the page
 examples = []                   # the mods it shows, by their path under examples/, such as "css/core/starter"
 
 [[picture]]
@@ -211,16 +225,18 @@ On the page, give each picture alt text, and say once how to remake them all:
 
 | Key | What it does |
 |---|---|
-| `app = "wolfquest:quest"` | opens a real app, from one of the page's `examples`. `app = ""` is the desktop with nothing open |
+| `app = "wolfquest:quest"` | opens a real app, from one of the page's `examples`. `app = ""` is the desktop with nothing open, or no app behind a `stage`, which still opens in `window` |
 | `sheet = "wolfquest:quest"` | the app's stylesheet, which the picture's CSS replaces while the shot is taken. The example's own files never change |
 | `stage = { … }` | the elements for a picture with no app: each one's `kind` (its CSS type, or `element`), `class`, `id`, `style` (its own properties, such as `{ width = "112px" }`, to frame it), `text`, `state`, `attrs` (such as `{ enabled = false }`) and `children`. It can also be the path of a UI document |
+| `{ svg = "<svg …>…</svg>" }`, as a stage element | the `svg` that markup describes, as `SvgElement.parse(...)` makes it in Java. Its own `class` and `id` name it, and its shapes can be styled and pointed at like any element. To point at one shape, use a spot in the `svg`: `["point", ".ring", 40, 60]` |
+| `stage = false` | no stage, for a picture that opens an `app` on a page whose `[defaults]` have a stage |
 | `class = "studio-shadow"`, on a stage element | puts that element's `children` in its shadow tree, not its light tree, so ordinary rules can't reach them and `::part()` can. Give a child `attrs = { part = "title" }` to name it |
 | `css = "…"` | the whole stylesheet, for an app or a stage. A stage can use the pictures in `assets/`, such as `image("studio:textures/rotunda.png")`, a smaller copy of part of the `rotunda` scene. `assets/mymod/` has the pictures, icons and sheet that the reference pages' examples name |
 | `setup = "card"` | adds that rule from the list's `[setups]`. It's the same in every panel, and readers need it, so **the page has to show it exactly** |
 | `section = "Put glass on a panel"` | in a task page, its whole example's stylesheet with that section's CSS put in. `""` is only the whole example |
 | `presents = "screen"` | opens the app as a game screen, like Minecraft's inventory. There's no window, so use `crop = "screen"` or a part of the screen. Elements inside it can't be pointed at or measured |
 | `step = 8` | in a lesson, the whole stylesheet as it is after step 8, read from the page. `0` is before step 1 |
-| `css_file = "examples/…/quest.css"` | a whole stylesheet from the repository, such as another lesson's |
+| `css_file = "examples/…/quest.css"` | a whole stylesheet from the repository, such as another lesson's. For an app with several, give a list, and they're joined in that order |
 | `change = [["0.2s", "2s"]]` | changes that text in the picture's stylesheet, such as a value the page asks readers to try. Each one has to be there exactly once. A panel can have its own, such as two orders of the same rules |
 | `answer = true` | in a lesson, the finished stylesheet with the rules in *Try it yourself*'s answer. If it has more than one, use part of the right one's `<summary>`, such as `answer = "Frozen"` |
 | `window = [120, 80, 480, 360]` | the window's left, top, width and height, in CSS pixels |
@@ -229,20 +245,25 @@ On the page, give each picture alt text, and say once how to remake them all:
 | `scale = 1` | the desktop's scale. It's 2 unless the shot needs another, such as 1 for a small picture in a table, or less than 2 to fit more of the desktop in |
 | `before_deleting = true` | with `step`, the stylesheet before the rules that step deletes at its end, such as a test rule the step adds and then removes |
 | `theme = "crystalgui:crystal-light"` | the theme the shot's app is in, or a stage's. Without it, the app is in its kind's theme, so a shot never keeps the last one's. It can be a panel's, to show the same thing in two themes |
-| `expects = "uses '--quest-done', which nothing sets"` | a warning the page quotes, which the game's log has to have while the shot is taken. Any other warning still fails it |
+| `expects = "uses '--quest-done', which nothing sets"` | a warning the page quotes or describes, which the game's log has to have while the shot is taken. Any other warning still fails it |
+| `allows = "reaches past its window's content"` | a warning the page quotes or describes that the game says only once for each element and size, or once for each value, so an earlier shot may already have said it: it's let through, but not required |
 | `also = { "wolfquest:tip" = { file = "examples/…/tip.css", change = [["a", "b"]] } }` | another stylesheet for the shot, from a `file` or its own `css`, such as one a class brings with it. A panel can have its own |
 | `also = { "theme/wolfquest:wolf-den" = { … } }` | a theme file instead of a stylesheet, such as a step's version of it. The id after `theme/` is the theme's. Put the finished themes in `[defaults]`, so every shot puts them back |
 | `class = "studio-scoped"`, on a stage element | gives that element's shadow root the sheet `studio:scoped`, as Java gives a widget a scoped stylesheet. Fill it with `also = { "studio:scoped" = { css = "…" } }` |
+| `drawings = { ".drawing" = "step-2.svg" }` | gives an app's `SvgElement` another drawing before anything else happens, as saving its file does. The file is beside the shot list. A panel can have its own |
 | `do = [["point", "#accept"]]` | what happens before the picture is taken. `["theme", ".panel", "mymod:winter-den"]` gives an element a theme, as `setTheme(...)` does in Java |
 | `settle = 5` | how many seconds of animation to skip to the end of. It's 3 unless the shot needs longer. |
 | `moment = 1.0` | a still picture, exactly that many seconds after `start`, such as partway through a transition: `start = [["point", "#accept"]]` |
 | `moments = [[0, "straight away"], [1, "after 1 second"]]` | several stills from one movement, side by side, each with its label: the clock moves the same way for all of them, from `start` |
 | `edges = ".title"` | draws that element's edges as a thin dashed line in every panel, so readers can see where it ends, such as a `UIText` that's narrower than its card |
 | `lossy = 85` | saves a clip at that WebP quality, from 0 to 100, instead of the default 95 |
-| `lossless = true` | saves a clip with every pixel exactly the game's, for one where that matters. Lossless clips are three times the size or more |
+| `quality = 75` | saves an AVIF clip at that quality, from 0 to 100, instead of the default 60 |
+| `lossless = true` | saves a clip as a WebP with every pixel exactly the game's, for one where that matters. Lossless clips are three times the size or more |
+| `webp = "it shows single pixels"` | keeps a picture as a WebP, and says why. One with `zoom` is a WebP anyway |
 | `cursor = false` | leaves out the mouse cursor. It's normally drawn wherever the pointer is, as the arrow or hand that CrystalGUI shows there |
 | `zoom = 3` | shows each pixel as a square 3 pixels wide and tall, for a detail that's too small to see |
 | `moving = true` | the shot never stops moving, so it's taken without checking that it has |
+| `opening = true` | a clip that starts as its app opens: time stands still while the studio opens it, so what an element does as it appears, such as an `@starting-style` fade, plays in the clip. It's a batch of its own |
 | `of = "margin"` | takes the same shot as another picture, to label it. It can have its own `crop` and `around` |
 | `like = "transform"` | copies an earlier picture's settings, except its name and panels |
 | `may_match = true` | it's meant to look exactly the same as another picture. Otherwise, that's an error |
@@ -261,18 +282,22 @@ behind the window, such as glass:** [`scenes/README.md`](scenes/README.md) has a
 A stage covers the whole window, so it can't have a scene behind it. Use the scene's small copy as a background instead,
 such as `image("studio:textures/bridge.png")`. It's 360×252, for a stage element that's 180×126 CSS pixels.
 
-**Names:** `#accept` or `.card` is in the app's window, and includes the parts inside widgets. `desktop .__taskbar__` is
-on the desktop. `desktop .__app-row__ @ Wolf quest` is the one that shows that text. `window` is the app's whole window.
+**Names:** `#accept` or `.card` is in the app's window, and includes the parts inside widgets. `desktop .taskbar-entry` is
+on the desktop. `desktop .launcher-row @ Wolf quest` is the one that shows that text. `window` is the app's whole window.
 
 **Actions:** `point`, `click`, `press` and `release` (so a button can be held down), `away`, `scroll` (with how far),
 `type`, `key`, `keydown` and `keyup` (so a key can be held down), `wait` (in seconds), `until` (an element appears) and
-`command` (a Minecraft command, without the slash). `point`, `click` and `press` use the element's centre, or an exact
+`emojibutton` (a text box shows its emoji button), `svgtime` (`["svgtime", ".loader", 0]` puts an `svg`'s animation clock at that many seconds, as `setCurrentTime(0)` does in Java, so a clip starts where its loop does), `transition` (toggles a class inside a view transition), `command` (a Minecraft command, without the slash). `point`, `click` and `press` use the element's centre, or an exact
 spot: `["click", "window", 20, 300]` is 20 CSS pixels from the window's left edge, and 300 from its top.
 Clips can also `glide`, which is explained below.
 After a shot presses, clicks or types anything, the next one lets go of it all and opens the app again, so it never
 starts with another shot's focus.
 After a command, the scene's view, time and weather still have to be right. Undo anything else it changes, because the
 next shots use the same world until the game restarts.
+
+**The cursor in a picture** is the one CrystalGUI chose: a `url()` picture or a keyword's own shape
+(`engine_cursor.py`). The arrow and the pointing hand are drawn by `cursor.py`, as the computer draws those itself.
+`cursor_size = 1.6` on a picture makes the engine's cursor bigger.
 
 ## Comparisons, diagrams and clips
 
@@ -291,7 +316,12 @@ around = 12
 ```
 
 A panel can change any key instead of the CSS, such as `do` or `section`. Then it needs a `label`. `first = "…"` is CSS
-from another stylesheet listed before the picture's own, such as a shared one, so its rules lose any tie.
+from another stylesheet listed before the picture's own, such as a shared one, so its rules lose any tie. `rules = "…"`
+is whole rules of the panel's own, at-rules too, such as `@layer kit { * { … } }`, added after the picture's CSS so they
+win its ties. They're the panel's label, exactly, unless it has a `label`. A picture can have `rules` too, for all its panels.
+
+**A label that's longer than its card** widens every card's column, which shows the whole picture smaller.
+`wrap = true` breaks it over lines as wide as the card instead, one declaration to a line where that's enough.
 
 **A grid of whole windows** is shown much smaller than it was taken, so give it `columns = 2`, crop each panel to what it
 compares, such as `crop = ".board"`, and make its labels bigger with `label_size = 30`, in CSS pixels (13 unless you change
@@ -327,7 +357,9 @@ outline = [
 A picture that uses `of` can have its own `crop` and `around`, to zoom in on what it labels.
 
 **A clip** moves the game's clock exactly one frame at a time, so it's the same every time, and every panel of a
-comparison shows the same moment. A clip is saved as a WebP at quality 95, which looks the same in a
+comparison shows the same moment. `ENDING` in `clips.py` says whether clips and stills are saved as AVIF or WebP. It's WebP here until the
+docs move to CrystalGUI-Docs, where it's AVIF. An AVIF is about a sixth of the size, and takes about twice as long to save;
+`STUDIO_DRAFT=1` saves it much faster and a little worse, for a picture you'll take again. A WebP is saved at quality 95, which looks the same in a
 browser as lossless and is about a third of the size; `lossy = <quality>` changes that and `lossless = true` keeps every
 pixel. How a clip is saved isn't in a picture's lock (`clips.py` is outside it), so changing the default never marks
 pictures out of date. Its time on a 1352 x 464 clip of 84 frames is about 8 s (the slowest WebP method takes ten times as
@@ -370,9 +402,9 @@ files on the page. Instead, `mod` and `after` say where those two mods are:
 
 ```toml
 [lesson]
-mod = "examples/css/introduction/04-choose-colours-and-sizes"
-after = "examples/css/introduction/03-write-your-first-rules"    # the first lesson doesn't have this
-answers = "examples/css/introduction/try-it-yourself/04-choose-colours-and-sizes"    # if its answer has CSS
+mod = "docs/examples/css/introduction/04-choose-colours-and-sizes"
+after = "docs/examples/css/introduction/03-write-your-first-rules"    # the first lesson doesn't have this
+answers = "docs/examples/css/introduction/try-it-yourself/04-choose-colours-and-sizes"    # if its answer has CSS
 sheet = "src/main/resources/assets/wolfquest/ui/styles/quest.css"
 ```
 
@@ -386,6 +418,22 @@ sheet = "src/main/resources/assets/wolfquest/ui/styles/quest.css"
 - **The rest of the example's files**, which is what the game runs, and `mod`'s. With `last = true`, the stylesheets have
   to match too. The first lesson's page also has to show all the example's files whole.
 
+**In a lesson that draws an SVG, each step changes an `.svg` file, not a stylesheet.** The page shows only the lines that
+change, so the whole drawing after each step is a file beside the shot list, such as `step-2.svg`:
+
+```toml
+[lesson]
+mod = "docs/examples/svg/introduction/03-simple-shapes"
+after = "docs/examples/svg/introduction/02-your-first-circle"
+answers = "docs/examples/svg/introduction/try-it-yourself/03-simple-shapes"
+sheet = "src/main/resources/assets/wolfquest/ui/styles/drawing.css"         # the stylesheet that shows the drawing
+drawing = "src/main/resources/assets/wolfquest/textures/gui/potion.svg"
+steps = "tools/studio/pages/svg/introduction/03-simple-shapes"          # the folder with step-1.svg, step-2.svg...
+```
+
+`step` and `answer` then show the drawing as it is after that step, or with the answer. No pictures are taken if a line
+on the page isn't in its step's file, if a step adds a line the page doesn't show, or if the last drawing isn't `mod`'s.
+
 ## How a task page's CSS works
 
 With a `[guide]` section, the CSS comes from the page's whole example and its variations:
@@ -394,7 +442,7 @@ With a `[guide]` section, the CSS comes from the page's whole example and its va
 [guide]
 whole = "The whole example"         # the heading its files are under
 sheet = "src/main/resources/assets/tips/ui/styles/tips.css"
-example = "css/styling/frosted-glass/tips"      # examples/css/styling/frosted-glass/tips has exactly those files
+example = "css/styling/frosted-glass/tips"      # docs/examples/css/styling/frosted-glass/tips has exactly those files
 variations = ["css/styling/frosted-glass/tipvariations"]      # the mods with the page's other Java
 ```
 
@@ -484,7 +532,7 @@ A shot that fails any of these doesn't replace its old picture, and `take` says 
 - **The scenery around the window** is exactly the same as in the page's other pictures of that size.
 - **No two pictures on the page are exactly the same**, and neither are two panels next to each other in a comparison.
 - **A stage shows its own elements**, not the ones from an earlier shot.
-- **The saved file** has exactly the game's pixels. (A clip is saved lossy at quality 95 unless it says `lossless = true`;
+- **The saved file** has exactly the game's pixels, if it's a WebP. (An AVIF is lossy, and so is a clip unless it says `lossless = true`;
   the check doesn't read a clip's frames back.)
 
 `check` uses each page's `pictures.lock.json`, which says what each picture was made from. It finds pictures that

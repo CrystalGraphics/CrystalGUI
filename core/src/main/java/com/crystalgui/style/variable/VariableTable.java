@@ -47,8 +47,17 @@ public final class VariableTable {
         }
     }
 
-    /** {@code --name} to its text. One that is malformed, or that resolves to nothing, has no value. */
+    /** As {@link #of(Map, boolean)}, for a dark theme. */
     public static VariableTable of(Map<String, String> definitions) {
+        return of(definitions, false);
+    }
+
+    /**
+     * {@code --name} to its text. One that is malformed, or that resolves to nothing, has no value.
+     *
+     * @param light whether the theme is a light one, which is the side its {@code light-dark()} takes
+     */
+    public static VariableTable of(Map<String, String> definitions, boolean light) {
         if (definitions.isEmpty()) return EMPTY;
         Map<String, VarText> read = new LinkedHashMap<>();
         for (Map.Entry<String, String> each : definitions.entrySet()) {
@@ -60,7 +69,8 @@ public final class VariableTable {
                 read.put(each.getKey(), text);
             }
         }
-        Map<String, String> resolved = VariableResolver.resolve(read, name -> null);
+        Map<String, String> resolved = VariableResolver.resolve(read,
+                name -> name.equals(VarText.SCHEME) ? light ? "light" : "dark" : null);
         Map<String, String> values = new LinkedHashMap<>();
         for (String name : read.keySet()) {
             String value = resolved.get(name);

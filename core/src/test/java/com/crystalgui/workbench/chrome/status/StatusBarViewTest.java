@@ -66,7 +66,7 @@ public class StatusBarViewTest extends UiDocumentTestBase {
     private List<UIElement> itemsIn(String groupClass) {
         UIElement group = deepOrNull(bar, "." + groupClass);
         assertNotNull("no " + groupClass + " group", group);
-        return deepAll(group, StatusBarView.ITEM_CLASS);
+        return deepAll(group, "." + StatusBarView.ITEM_CLASS);
     }
 
     private StatusBarEntryAccessor add(String name, String text, StatusBarAlignment alignment) {
@@ -199,15 +199,15 @@ public class StatusBarViewTest extends UiDocumentTestBase {
         settle();
 
         List<UIElement> left = itemsIn(StatusBarView.LEFT_CLASS);
-        assertTrue("the leading left entry carries it", left.get(0).hasClass(StatusBarView.FIRST_CLASS));
-        assertFalse("the one after it does not", left.get(1).hasClass(StatusBarView.FIRST_CLASS));
+        assertTrue("the leading left entry carries it", left.get(0).hasState(StatusBarView.FIRST_STATE));
+        assertFalse("the one after it does not", left.get(1).hasState(StatusBarView.FIRST_STATE));
         assertTrue("each group has its own leading entry",
-                itemsIn(StatusBarView.RIGHT_CLASS).get(0).hasClass(StatusBarView.FIRST_CLASS));
+                itemsIn(StatusBarView.RIGHT_CLASS).get(0).hasState(StatusBarView.FIRST_STATE));
 
         first.dispose();
         settle();
         assertTrue("the mark followed the group's new leader",
-                itemsIn(StatusBarView.LEFT_CLASS).get(0).hasClass(StatusBarView.FIRST_CLASS));
+                itemsIn(StatusBarView.LEFT_CLASS).get(0).hasState(StatusBarView.FIRST_STATE));
     }
 
     /**
@@ -257,13 +257,13 @@ public class StatusBarViewTest extends UiDocumentTestBase {
 
         UIElement item = itemsIn(StatusBarView.LEFT_CLASS).get(0);
         assertTrue("nothing said it could be pressed",
-                item.hasClass(StatusBarView.CLICKABLE_CLASS));
+                item.hasState(StatusBarView.CLICKABLE_STATE));
 
         // A SUCCEEDING COMPILE HAS NOTHING TO SHOW YOU, so the mark has to come off again.
         accessor.update(accessor.entry().withCommand(null).withText("compiled 12n/9e"));
         settle();
         assertFalse("it stayed clickable with nowhere to go",
-                itemsIn(StatusBarView.LEFT_CLASS).get(0).hasClass(StatusBarView.CLICKABLE_CLASS));
+                itemsIn(StatusBarView.LEFT_CLASS).get(0).hasState(StatusBarView.CLICKABLE_STATE));
     }
 
     /**

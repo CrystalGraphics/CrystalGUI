@@ -4,6 +4,7 @@ import com.crystalgui.style.Styleable;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * One selector: {@code .panel > .row button:not(.primary)}. It only holds what was read; {@link SelectorMatcher}
@@ -72,7 +73,21 @@ public record Selector(List<CompoundSelector> compounds, List<Combinator> combin
      * @throws IllegalArgumentException for one that is malformed or uses what is not supported, saying which
      */
     public static Selector parse(String text) {
-        return SelectorParser.parse(text);
+        return parse(text, Map.of());
+    }
+
+    /**
+     * As {@link #parse(String)}, where some types written with no namespace stand for one with it.
+     *
+     * <pre>{@code
+     * Selector.parse("g > text", Map.of("text", "svg:text"));   // as "g > svg|text"
+     * Selector.parse("crystalgui|text", Map.of("text", "svg:text"));   // a namespace written is kept
+     * }</pre>
+     *
+     * @param typeNames each type as written, to its {@code namespace:name}
+     */
+    public static Selector parse(String text, Map<String, String> typeNames) {
+        return SelectorParser.parse(text, typeNames);
     }
 
     /**
@@ -81,7 +96,12 @@ public record Selector(List<CompoundSelector> compounds, List<Combinator> combin
      * {@code img} is {@code :where(:scope) img}.
      */
     public static Selector parseScoped(String text) {
-        return SelectorParser.parseScoped(text);
+        return parseScoped(text, Map.of());
+    }
+
+    /** As {@link #parseScoped(String)}, with types renamed as {@link #parse(String, Map)} does. */
+    public static Selector parseScoped(String text, Map<String, String> typeNames) {
+        return SelectorParser.parseScoped(text, typeNames);
     }
 
     /** The last compound, which is for the element the selector chooses. */

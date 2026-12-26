@@ -1,0 +1,354 @@
+/* Graph node: one node of a graph, with its ports and controls.
+ *
+ *   graphnode                      :state(collapsed), :state(moving) while it's dragged,
+ *                                  :state(property) for a shader graph's property, :state(linked) while it's picked
+ *     .node-title-bar
+ *       .node-exposed-dot          on a property that materials can change
+ *       .node-title
+ *       .node-collapse
+ *     .node-ports                  :state(no-inputs), :state(nothing-shown)
+ *       .node-inputs               :state(folded) while collapsed with no wire to it
+ *       .node-outputs
+ *         nodeport                 :state(input), :state(output), and its type, such as :state(vec3)
+ *           .port-dot
+ *             .port-dot-core
+ *           .port-label
+ *     .node-controls
+ *       .node-control-row
+ *         .node-control-label
+ *         a control                .node-full-width if it has no label
+ *     .node-preview
+ *       nodepreview
+ *
+ * A type's ports and wires take their colour from --port-color, set on the port:
+ *
+ *   nodeport:state(item) { --port-color: #F0A840; }
+ *
+ * A theme sets --graph-* (themes/base.css, Graphs, their nodes and ports).
+ */
+
+/* The node paints no background: each region paints its own, so the inputs and outputs can differ */
+graphnode {
+    --graph-node-control-height: 36px;
+    --graph-node-padding: 8px 12px;
+
+    width: auto;
+    min-width: 80px;
+    max-width: 640px;
+    flex-direction: column;
+    /* Clips the regions to its round corners */
+    overflow: hidden;
+    border: var(--border-width) solid var(--graph-edge);
+    border-radius: var(--radius-card);
+    background: transparent;
+    color: var(--graph-text);
+    font-size: var(--font-size-small);
+
+    &:hover {
+        outline: 2px solid var(--graph-node-hover-ring);
+        outline-offset: 2px;
+    }
+
+    &:state(linked) {
+        outline: 4px solid var(--graph-exposed-ring);
+        outline-offset: 2px;
+
+        &:hover { outline-width: 6px; }
+    }
+
+    &:checked {
+        outline: 4px solid var(--graph-selection-ring);
+        outline-offset: 2px;
+
+        &:hover { outline-width: 6px; }
+    }
+
+    /* ── Title ───────────────────────────────────────────────────────────────────────────────────────────────────── */
+
+    .node-title-bar {
+        height: 48px;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        padding-left: 12px;
+        padding-right: 8px;
+        background: var(--graph-title-bg);
+        color: var(--graph-text-bright);
+    }
+
+    .node-title {
+        min-width: 0;
+        flex-shrink: 1;
+        overflow: hidden;
+        font-size: var(--font-size-label);
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    .node-collapse {
+        width: 20px;
+        height: 20px;
+        align-items: center;
+        justify-content: center;
+        overlay: shape("chevron-down");
+        color: var(--graph-collapse-fg);
+        opacity: 0;
+        cursor: pointer;
+
+        &:hover { color: var(--graph-collapse-hover-fg); }
+    }
+
+    &:hover .node-collapse { opacity: 1; }
+    &:state(collapsed) .node-collapse { transform: rotate(90deg); }
+
+    /* ── Ports ───────────────────────────────────────────────────────────────────────────────────────────────────── */
+
+    .node-ports {
+        flex-direction: row;
+        gap: 2px;
+        padding-top: 2px;
+        padding-bottom: 2px;
+        background: var(--graph-ports-bg);
+
+        &:state(no-inputs) { gap: 0; }
+
+        /* One line between the title and what comes next, not two */
+        &:state(nothing-shown) {
+            height: 2px;
+            min-height: 2px;
+            flex-shrink: 0;
+            padding-top: 0;
+            padding-bottom: 0;
+        }
+    }
+
+    .node-inputs,
+    .node-outputs {
+        flex-direction: column;
+        flex-grow: 1;
+        flex-shrink: 1;
+        padding-top: 8px;
+        padding-bottom: 8px;
+
+        &:empty { flex-grow: 0; }
+
+        &:state(folded) {
+            flex-grow: 0;
+            padding-top: 0;
+            padding-bottom: 0;
+        }
+    }
+
+    .node-inputs { background: var(--graph-inputs-bg); }
+
+    .node-outputs {
+        align-items: flex-end;
+        background: var(--graph-outputs-bg);
+    }
+
+    nodeport,
+    nodeport text { font-size: var(--font-size-label); }
+
+    &:state(collapsed) nodeport:blank { display: none; }
+
+    /* ── Controls: a colour picker inside one keeps its own sizes ────────────────────────────────────────────────── */
+
+    .node-controls {
+        flex-direction: column;
+        gap: 2px;
+        padding-bottom: 2px;
+        background: var(--graph-ports-bg);
+    }
+
+    .node-control-row {
+        width: 100%;
+        min-height: 50px;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: var(--graph-node-padding);
+        background: var(--graph-control-row-bg);
+        color: var(--graph-control-fg);
+        font-size: var(--font-size-label);
+
+        :is(text, textfield, dropdown, button):not(colorselector *) { font-size: var(--font-size-label); }
+
+        :is(textfield, dropdown, button, slider, switch):not(colorselector *) {
+            height: var(--graph-node-control-height);
+            min-height: var(--graph-node-control-height);
+        }
+
+        :is(textfield, dropdown):not(colorselector *) {
+            width: 0;
+            min-width: 100px;
+            flex-grow: 1;
+        }
+
+        checkbox:not(colorselector *),
+        checkbox:not(colorselector *)::part(mark) {
+            width: var(--graph-node-control-height);
+            height: var(--graph-node-control-height);
+            min-height: var(--graph-node-control-height);
+        }
+
+        vectorcontrol {
+            width: 0;
+            flex-grow: 1;
+        }
+    }
+
+    .node-control-label {
+        min-width: 0;
+        flex-shrink: 1;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    .node-control-row .node-full-width { width: 100%; }
+
+    colorcontrol .color-swatch {
+        min-width: 266px;
+        height: var(--graph-node-control-height);
+        min-height: var(--graph-node-control-height);
+        outline: 2px solid var(--graph-hairline);
+        outline-offset: 0;
+    }
+
+    /* ── Preview ─────────────────────────────────────────────────────────────────────────────────────────────────── */
+
+    .node-preview {
+        min-width: 266px;
+        height: 266px;
+        background: var(--graph-preview-bg);
+    }
+
+    nodepreview {
+        width: 100%;
+        height: 100%;
+    }
+}
+
+/* ── A property: a pill with its name and one port ───────────────────────────────────────────────────────────────── */
+
+graphnode:state(property) {
+    min-height: 52px;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    padding-left: 20px;
+    padding-right: 20px;
+    border-radius: var(--radius-pill);
+    background: var(--graph-property-node-bg);
+
+    /* As wide as its name: the node's width comes from its contents */
+    .node-title-bar {
+        flex-shrink: 0;
+        gap: 12px;
+        padding-left: 0;
+        padding-right: 0;
+        background: none;
+    }
+
+    .node-ports,
+    .node-outputs {
+        flex-grow: 0;
+        flex-shrink: 0;
+        align-items: center;
+        padding-top: 0;
+        padding-bottom: 0;
+        background: none;
+    }
+
+    nodeport {
+        padding-left: 0;
+        padding-right: 0;
+    }
+
+    .node-inputs,
+    .node-collapse,
+    .node-controls,
+    .node-preview,
+    .port-label { display: none; }
+
+    .node-exposed-dot {
+        width: 10px;
+        min-width: 10px;
+        height: 10px;
+        flex-shrink: 0;
+        border-radius: 50%;
+        background: var(--graph-exposed-dot);
+    }
+}
+
+/* ── A port ──────────────────────────────────────────────────────────────────────────────────────────────────────── */
+
+nodeport {
+    --port-color: var(--graph-port-dynamic);
+
+    height: 36px;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    padding: 6px;
+    color: var(--graph-text);
+
+    &:state(input) {
+        min-width: 86px;
+        padding-left: 10px;
+        padding-right: 20px;
+    }
+
+    &:state(output) {
+        justify-content: flex-end;
+        padding-left: 20px;
+        padding-right: 10px;
+    }
+
+    &:state(float) { --port-color: var(--graph-port-vec1); }
+    &:state(vec2) { --port-color: var(--graph-port-vec2); }
+    &:state(vec3) { --port-color: var(--graph-port-vec3); }
+    &:state(vec4) { --port-color: var(--graph-port-vec4); }
+    &:is(:state(bool), :state(boolean)) { --port-color: var(--graph-port-bool); }
+    &:is(:state(mat2), :state(mat3), :state(mat4)) { --port-color: var(--graph-port-matrix); }
+    &:is(:state(texture2d), :state(sampler2D), :state(sampler2DArray), :state(sampler3D), :state(samplerCube)) {
+        --port-color: var(--graph-port-texture);
+    }
+    &:state(gradient) { --port-color: var(--graph-port-sampler); }
+
+    .port-label {
+        flex-shrink: 1;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    &:state(output) .port-label { text-align: right; }
+    &:hover .port-label { color: var(--graph-port-label-hover-fg); }
+
+    /* NodePort.typeColor() reads its border's colour for the wire */
+    .port-dot {
+        width: 14px;
+        height: 14px;
+        flex-direction: row;
+        flex-shrink: 0;
+        align-items: center;
+        justify-content: center;
+        border: 2px solid var(--port-color);
+        border-radius: 50%;
+        background: var(--graph-dot-bg);
+    }
+
+    .port-dot-core {
+        width: 6px;
+        height: 6px;
+        min-height: 6px;
+        flex-shrink: 0;
+        border-radius: 50%;
+        background: var(--port-color);
+    }
+
+    /* Hollow while nothing is joined to it */
+    &:blank .port-dot-core { background: transparent; }
+    &:hover .port-dot-core { background: color-mix(in srgb, var(--port-color), white); }
+}

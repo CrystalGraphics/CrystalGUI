@@ -31,7 +31,7 @@ public class CgUiThemesScene extends UiDocumentScene {
             .panel { width: 260px; padding: 14px; gap: 10px; background-color: var(--surface-panel); }
             .panel text { color: var(--fg); }
             .mine { height: 12px; background-color: var(--mine); }
-            .file { width: 32px; height: 32px; overlay: icon("crystalgui:filetypes/java"); }
+            .file { width: 32px; height: 32px; overlay: icon("crystalgui:files/java"); }
             """;
 
     private UIElement first, second, inside;

@@ -195,4 +195,43 @@ public class StyleSharingTest extends UiDocumentTestBase {
         assertEquals(BLUE, colourOf(on));
         assertEquals(RED, colourOf(off));
     }
+
+    @Test
+    public void siblingsInDifferentLanguagesDoNotShare() {
+        document.styles().addStylesheet(StyleSheet.parse(
+                ".row:lang(en) { background-color: #ff0000; } .row:lang(fr) { background-color: #0000ff; }"));
+        UIElement root = new UIElement();
+        UIElement english = new UIElement().addClass("row");
+        UIElement french = new UIElement().addClass("row");
+        english.set(Attribute.LANG, "en");
+        french.set(Attribute.LANG, "fr");
+        root.append(english);
+        root.append(french);
+        document.append(root);
+        document.update(W, H);
+
+        assertEquals(RED, colourOf(english));
+        assertEquals(BLUE, colourOf(french));
+    }
+
+    @Test
+    public void languageFromAParentKeepsCousinsApart() {
+        document.styles().addStylesheet(StyleSheet.parse(
+                ".row:lang(en) { background-color: #ff0000; } .row:lang(fr) { background-color: #0000ff; }"));
+        UIElement root = new UIElement();
+        UIElement[] rows = new UIElement[2];
+        String[] languages = {"en", "fr"};
+        for (int i = 0; i < rows.length; i++) {
+            UIElement panel = new UIElement().addClass("panel");
+            panel.set(Attribute.LANG, languages[i]);
+            rows[i] = new UIElement().addClass("row");
+            panel.append(rows[i]);
+            root.append(panel);
+        }
+        document.append(root);
+        document.update(W, H);
+
+        assertEquals(RED, colourOf(rows[0]));
+        assertEquals(BLUE, colourOf(rows[1]));
+    }
 }

@@ -1,0 +1,163 @@
+/* Cue selector: every effect cue, in a tree for each namespace.
+ *
+ *   .cue-selector
+ *     .cue-search
+ *     .cue-chip-scroll
+ *       .cue-chips
+ *         .cue-chip              a namespace: :state(on) while its tree shows, :state(no-matches) under the filter
+ *           .cue-chip-count
+ *     .cue-columns
+ *       .cue-panel               :state(hidden)
+ *         .cue-header
+ *         .cue-tree
+ *           .cue-row             :state(folder), :state(current) the last cue played, :state(failed) if it couldn't,
+ *             .cue-line          :state(lit) on the folders it's in
+ *               .tree-twisty  .cue-prefix  .cue-count
+ *     .cue-status
+ */
+
+.cue-selector {
+    width: 100%;
+    height: 100%;
+    flex-direction: column;
+    gap: 20px;
+    padding: 24px;
+}
+
+.cue-search { width: 100%; }
+
+/* ── A chip for each namespace ───────────────────────────────────────────────────────────────────────────────────── */
+
+.cue-chip-scroll {
+    width: 100%;
+    height: 60px;
+    flex-shrink: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+}
+
+.cue-chips {
+    height: 48px;
+    flex-direction: row;
+    gap: 12px;
+}
+
+.cue-chip {
+    height: 48px;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    padding: 0 20px;
+    border: var(--border-width) solid var(--border-base);
+    border-radius: var(--radius-pill);
+    background: var(--surface-recessed);
+    color: var(--fg-secondary);
+    font-size: var(--font-size-title);
+    cursor: pointer;
+
+    &:hover {
+        background: var(--hover-bg);
+        color: var(--fg);
+    }
+
+    &:state(on) {
+        border-color: var(--accent);
+        background: var(--accent-soft);
+        color: var(--fg);
+    }
+
+    &:state(no-matches) { opacity: 0.4; }
+}
+
+.cue-chip-count { color: var(--fg-secondary); }
+
+/* ── A tree for each namespace that's on ─────────────────────────────────────────────────────────────────────────── */
+
+.cue-columns {
+    width: 100%;
+    height: 0;
+    flex-direction: row;
+    flex-grow: 1;
+    gap: 20px;
+}
+
+.cue-panel {
+    width: 0;
+    height: 100%;
+    flex-direction: column;
+    flex-grow: 1;
+    border: var(--border-width) solid var(--border-base);
+    border-radius: var(--radius-panel);
+    background: var(--surface-recessed);
+
+    &:state(hidden) { display: none; }
+}
+
+.cue-header {
+    width: 100%;
+    padding: 20px 28px 12px;
+    color: var(--accent);
+    font-size: var(--font-size-title);
+}
+
+.cue-tree {
+    width: 100%;
+    height: 0;
+    /* Three rows, even in the smallest window */
+    min-height: 160px;
+    flex-grow: 1;
+    padding: 8px 12px 12px;
+    background: none;
+}
+
+.cue-row {
+    height: 48px;
+    flex-direction: column;
+    border-radius: var(--radius-card);
+    color: var(--fg);
+    font-size: var(--font-size-title);
+    cursor: pointer;
+
+    &:hover { background: var(--hover-bg); }
+    &:state(folder) { color: var(--fg-secondary); }
+    &:state(lit) { color: var(--warning); }
+
+    &:state(current) {
+        background: var(--accent-soft);
+        color: var(--warning-icon);
+    }
+
+    &:state(failed) { color: var(--error); }
+
+    /* The arrow is in the row's line, so the rules every tree has can't reach it */
+    &:state(collapsed) .tree-twisty { overlay: shape("chevron-right"); }
+    &:state(expanded) .tree-twisty { overlay: shape("chevron-down"); }
+}
+
+.cue-line {
+    width: 100%;
+    height: 0;
+    flex-direction: row;
+    flex-grow: 1;
+    align-items: center;
+    gap: 8px;
+    padding-left: 8px;
+}
+
+.cue-prefix { color: var(--fg-secondary); }
+
+.cue-count {
+    margin-left: auto;
+    margin-right: 12px;
+    color: var(--fg-secondary);
+}
+
+/* On one line, so a narrow window doesn't make it taller */
+.cue-status {
+    max-width: 100%;
+    align-self: center;
+    color: var(--fg-secondary);
+    font-size: var(--font-size-title);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}

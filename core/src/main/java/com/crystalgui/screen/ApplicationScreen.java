@@ -36,17 +36,17 @@ import com.crystalgui.desktop.window.LoadingMark;
 final class ApplicationScreen implements ScreenUp, ApplicationFrame, DesktopApplicationHost.Releasable {
 
     /** Its layer: the whole window, its content centred. */
-    static final String ROOT_CLASS = "__game-screen__";
+    static final String ROOT_CLASS = "game-screen";
     /** The panel a fault becomes, in its host over the content. */
-    static final String FAULT_CLASS = "__screen-fault__";
-    static final String FAULT_HOST_CLASS = "__screen-fault-host__";
-    static final String FAULT_TITLE_CLASS = "__screen-fault-title__";
-    static final String FAULT_DETAIL_CLASS = "__screen-fault-detail__";
+    static final String FAULT_CLASS = "screen-fault";
+    static final String FAULT_HOST_CLASS = "screen-fault-host";
+    static final String FAULT_TITLE_CLASS = "screen-fault-title";
+    static final String FAULT_DETAIL_CLASS = "screen-fault-detail";
 
-    static final String APP_SCREEN_CLASS = "__app-screen__";
+    static final String APP_SCREEN_CLASS = "app-screen";
     /** The strip at its top edge: the content's caption actions, and the switch back to a window. */
-    static final String BAR_CLASS = "__app-screen-bar__";
-    static final String TO_WINDOW_CLASS = "__to-window__";
+    static final String BAR_CLASS = "app-screen-bar";
+    static final String TO_WINDOW_CLASS = "app-screen-to-window";
 
     @Nullable
     private final Application application;
@@ -187,12 +187,12 @@ final class ApplicationScreen implements ScreenUp, ApplicationFrame, DesktopAppl
     private void build(UIElement content) {
         layer.addClass(ROOT_CLASS);
         layer.addClass(APP_SCREEN_CLASS);
-        layer.addClass("__app-" + kind.id().replace(':', '-') + "__");
+        layer.addClass(WindowFrame.applicationClass(kind.id()));
         if (presentation == Presentation.HUD) {
             // ON THE HUD IT TAKES NO INPUT: presses go through to the game.
             layer.set(Attribute.HIT_TRANSPARENT, true);
         } else {
-            layer.addClass("__background-" + kind.screen().background().name().toLowerCase(Locale.ROOT) + "__");
+            layer.addClass("app-screen-" + kind.screen().background().name().toLowerCase(Locale.ROOT));
         }
         if (document != null) document.keepThemed(layer);
         else layer.setTheme(kind.theme());
@@ -211,14 +211,14 @@ final class ApplicationScreen implements ScreenUp, ApplicationFrame, DesktopAppl
             document.showPopupsIn(CgUiScreen.shellDocument());
             // ITS CAPTION ACTIONS IN A CLIENT OF THEIR OWN, as a window adopts them, beside the switch.
             if (actions != null) actionsClient = document.ask(() -> {
-                actions.addClass(WindowFrame.ADOPTED_CHROME_CLASS);
+                actions.setState(WindowFrame.ADOPTED_CHROME_STATE, true);
                 return document.openClient(actions);
             });
         }
         if (presentation == Presentation.HUD || application == null) return;
         UIElement bar = new UIElement();
         bar.addClass(BAR_CLASS);
-        bar.addClass(WindowFrame.ADOPTED_CHROME_CLASS);
+        bar.setState(WindowFrame.ADOPTED_CHROME_STATE, true);
         // THE HOST'S MARK on a server's application, in the shell's strip where its documents cannot reach
         if (kind.fromServer() != null) {
             UIText mark = new UIText(kind.fromServer());

@@ -249,7 +249,7 @@ public final class WindowManager {
             frame.hide();
         }
         for (WindowFrame frame : registry.windows()) {
-            if (frame.isPinned()) frame.addClass(WindowFrame.HUD_CLASS);
+            if (frame.isPinned()) frame.setState(WindowFrame.HUD_STATE, true);
         }
     }
 
@@ -257,7 +257,7 @@ public final class WindowManager {
     public void exitHudMode() {
         if (!hudMode) return;
         hudMode = false;
-        for (WindowFrame frame : registry.windows()) frame.removeClass(WindowFrame.HUD_CLASS);
+        for (WindowFrame frame : registry.windows()) frame.setState(WindowFrame.HUD_STATE, false);
         for (WindowFrame frame : hiddenForHud) frame.show(true);
         hiddenForHud.clear();
     }
@@ -409,12 +409,12 @@ public final class WindowManager {
         }
         UIDocument document = shell.document();
         if (document == null) return;
-        document.animation().afterLayout(frame, delta -> {
-            if (frame.isSized() || frame.state() == WindowState.DESTROYED) return false;
+        document.scheduler().afterLayout(frame, (delta, self) -> {
+            if (frame.isSized() || frame.state() == WindowState.DESTROYED) { self.disconnect(); return; }
             Box laidOut = shell.workArea();
-            if (laidOut == null || laidOut.width() <= 0f) return true;
+            if (laidOut == null || laidOut.width() <= 0f) return;
             sizeByDefault(frame);
-            return false;
+            { self.disconnect(); return; }
         });
     }
 

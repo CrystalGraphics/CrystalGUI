@@ -1,0 +1,570 @@
+/* The controls that edit a style's value, in the Inspector and in the Style Lab.
+ *
+ *   gradientbar
+ *     .gradient-ramp              the gradient itself, a .gradient-fill over squares that show what's see-through
+ *     .gradient-track
+ *       .gradient-stop            :state(active), :state(removing) once it's dragged far enough away
+ *         .gradient-stop-pointer
+ *         .gradient-stop-swatch
+ *   angledial
+ *     .angle-dial                 with its .angle-needle
+ *     .angle-presets              .angle-preset for each direction, :state(active), and an .angle-preset-gap between
+ *   linkedpair                    two numbers that can change together
+ *     .linked-axis
+ *     .linked-chain               :state(on) while they do
+ *   lengthfield
+ *     .length-unit
+ *   offsetpad                     an anchorcontrol comes first when the offset is a position inside something
+ *     .offset-pad
+ *       .offset-axis              and .offset-axis-horizontal or .offset-axis-vertical
+ *       .offset-dot               in an .offset-track when it's a position inside something
+ *   .corner-stage
+ *     cornerbox                   drag its corners to round them, and its sides to thicken them
+ *       .corner-puck
+ *       .side-puck                and .side-puck-top and so on
+ *       .corner-link              :state(on) while the corners change together
+ *   layerstack                    the layers of a value that's a list. .gradient-stops for a gradient's
+ *     .layer-box
+ *       .layer-header             .layer-title, .layer-count, .layer-add
+ *       .layer-list
+ *         .layer-row              :state(active), :state(off) while it's hidden
+ *           .layer-sample         holds a .layer-sample-plate or a .layer-sample-text
+ *           .layer-text
+ *           .layer-eye            :state(off)
+ *           .layer-action
+ *
+ * A theme sets --config-* and --hidden-veil-recessed.
+ */
+
+/* ── A gradient's colours ──────────────────────────────────────────────────────────────────────────────── */
+
+gradientbar {
+    flex-shrink: 0;
+    margin: 8px 14px 4px;
+}
+
+.gradient-ramp {
+    position: relative;
+    height: 44px;
+    border-radius: var(--radius-control);
+    cursor: pointer;
+}
+
+.gradient-fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: var(--radius-control);
+}
+
+.gradient-track {
+    position: relative;
+    height: 40px;
+    cursor: pointer;
+}
+
+/* Centred on its place along the track */
+.gradient-stop {
+    position: absolute;
+    top: 0;
+    width: 24px;
+    align-items: center;
+    margin-left: -12px;
+    cursor: pointer;
+
+    &:state(active) > .gradient-stop-pointer {
+        color: var(--accent);
+    }
+
+    &:state(active) > .gradient-stop-swatch {
+        outline: 4px solid var(--accent);
+    }
+
+    &:state(removing) {
+        opacity: 0.35;
+    }
+}
+
+.gradient-stop-pointer {
+    width: 16px;
+    height: 10px;
+    color: var(--fg-secondary);
+    overlay: shape("triangle-up");
+    overlay-size: contain;
+}
+
+.gradient-stop-swatch {
+    width: 24px;
+    height: 24px;
+    border-radius: var(--radius-small);
+    outline: var(--border-width) solid var(--border-strong);
+}
+
+/* ── An angle ──────────────────────────────────────────────────────────────────────────────────────────── */
+
+angledial {
+    width: 100%;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+
+    > :state(config-control) {
+        width: 112px;
+        flex-grow: 0;
+        flex-shrink: 0;
+    }
+}
+
+.angle-dial {
+    position: relative;
+    width: 76px;
+    height: 76px;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    outline: var(--border-width) solid var(--config-field-border);
+    background: var(--config-field-bg);
+    cursor: pointer;
+}
+
+/* From the dial's centre up. It turns around its lower end */
+.angle-needle {
+    position: absolute;
+    left: 36px;
+    top: 10px;
+    width: 4px;
+    height: 28px;
+    background: var(--accent);
+    transform-origin: center bottom;
+}
+
+.angle-presets {
+    width: 76px;
+    flex-direction: row;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+    justify-content: center;
+}
+
+.angle-preset,
+.angle-preset-gap {
+    width: 24px;
+    height: 24px;
+}
+
+.angle-preset {
+    padding: 2px;
+    border-radius: var(--radius-small);
+    color: var(--fg-hint);
+    overlay: shape("triangle-up");
+    overlay-size: contain;
+    overlay-origin: content-box;
+    cursor: pointer;
+
+    &:hover {
+        background: var(--list-hover-bg);
+        color: var(--fg);
+    }
+
+    &:state(active) {
+        color: var(--accent);
+    }
+}
+
+/* ── Numbers that change together ──────────────────────────────────────────────────────────────────────── */
+
+linkedpair,
+lengthfield {
+    width: 100%;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+
+    > numbercontrol {
+        width: 0;
+        min-width: 0;
+        flex-grow: 1;
+    }
+}
+
+.linked-axis {
+    flex-shrink: 0;
+    color: var(--config-label-fg);
+}
+
+.linked-chain,
+.corner-link {
+    min-width: 0;
+    min-height: 0;
+    border-radius: var(--radius-control);
+    background: none;
+    color: var(--fg-hint);
+    overlay: icon("crystalgui:actions/link");
+    overlay-origin: content-box;
+
+    &:hover {
+        background: var(--panel-header-icon-hover-bg);
+        color: var(--fg);
+    }
+
+    &:state(on) {
+        color: var(--accent);
+    }
+}
+
+.linked-chain {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    padding: 2px;
+}
+
+.corner-link {
+    width: 40px;
+    height: 40px;
+    padding: 6px;
+    overlay-size: contain;
+}
+
+.length-unit {
+    height: 32px;
+    min-width: 48px;
+    min-height: 32px;
+    flex-shrink: 0;
+    padding-inline: 8px;
+    border-radius: var(--radius-control);
+    background: none;
+    color: var(--fg-hint);
+
+    &:hover {
+        background: var(--panel-header-icon-hover-bg);
+        color: var(--fg);
+    }
+}
+
+/* ── An offset ─────────────────────────────────────────────────────────────────────────────────────────── */
+
+offsetpad {
+    width: 100%;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+
+    > vectorcontrol {
+        width: 0;
+        flex-grow: 1;
+    }
+
+    > anchorcontrol {
+        width: 76px;
+        height: 76px;
+        flex-shrink: 0;
+        align-items: center;
+        gap: 6px;
+
+        > .anchor-line {
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .anchor-cell {
+            width: 16px;
+            height: 16px;
+            border-radius: 2px;
+        }
+    }
+}
+
+.offset-pad {
+    position: relative;
+    width: 76px;
+    height: 76px;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-control);
+    outline: var(--border-width) solid var(--config-field-border);
+    background: var(--config-field-bg);
+    overflow: hidden;
+    cursor: pointer;
+}
+
+.offset-axis {
+    position: absolute;
+    background: var(--config-field-border);
+}
+
+.offset-axis-horizontal {
+    left: 0;
+    top: 36px;
+    width: 100%;
+    height: 2px;
+}
+
+.offset-axis-vertical {
+    left: 36px;
+    top: 0;
+    width: 2px;
+    height: 100%;
+}
+
+.offset-dot {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--accent);
+}
+
+/* Half the dot's size in from each edge, so that the dot reaches the edges and never crosses them */
+.offset-track {
+    position: absolute;
+    inset: 9px;
+
+    .offset-dot {
+        position: absolute;
+        margin: -9px 0 0 -9px;
+    }
+}
+
+/* ── Corners and sides ─────────────────────────────────────────────────────────────────────────────────── */
+
+.corner-stage {
+    width: 100%;
+    flex-direction: row;
+    flex-shrink: 0;
+    justify-content: center;
+    padding: 12px 0 16px;
+}
+
+cornerbox {
+    position: relative;
+    width: 336px;
+    height: 200px;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border: var(--border-width) solid var(--config-field-border);
+    background: var(--config-band-bg);
+}
+
+.corner-puck,
+.side-puck {
+    position: absolute;
+    border: 3px solid var(--accent);
+    background: none;
+    cursor: pointer;
+
+    &:hover {
+        border-color: var(--accent-hover);
+    }
+}
+
+/* CornerBox moves each puck to its corner. Half its size on every side keeps its centre there */
+.corner-puck {
+    width: 20px;
+    height: 20px;
+    margin: -10px;
+    border-radius: 50%;
+}
+
+.side-puck {
+    border-radius: var(--radius-small);
+}
+
+.side-puck-top,
+.side-puck-bottom {
+    left: 50%;
+    width: 32px;
+    height: 12px;
+    margin-left: -16px;
+}
+
+.side-puck-left,
+.side-puck-right {
+    top: 50%;
+    width: 12px;
+    height: 32px;
+    margin-top: -16px;
+}
+
+.side-puck-top { margin-top: -6px; }
+.side-puck-bottom { margin-bottom: -6px; }
+.side-puck-left { margin-left: -6px; }
+.side-puck-right { margin-right: -6px; }
+
+/* ── Layers ────────────────────────────────────────────────────────────────────────────────────────────── */
+
+layerstack {
+    width: 100%;
+    flex-shrink: 0;
+    padding-right: var(--config-padding-x);
+
+    &.gradient-stops {
+        margin: 12px 0;
+    }
+}
+
+.layer-box {
+    width: 100%;
+    gap: 4px;
+    padding: 6px;
+    border-radius: var(--radius-control);
+    outline: var(--border-width) solid var(--border-field);
+    background: var(--config-field-bg);
+}
+
+.layer-header {
+    height: 36px;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    padding-left: 8px;
+    font-size: var(--font-size-label);
+}
+
+.layer-title {
+    color: var(--fg-secondary);
+    font-size: var(--font-size-label);
+}
+
+.layer-count {
+    flex-grow: 1;
+    color: var(--fg-hint);
+    font-size: var(--font-size-label);
+}
+
+.layer-add {
+    height: 32px;
+    min-height: 32px;
+    padding-inline: 10px;
+    border-radius: var(--radius-control);
+    background: transparent;
+    color: var(--fg-secondary);
+
+    &::part(label) {
+        font-size: var(--font-size-label);
+    }
+
+    &:hover {
+        background: var(--list-hover-bg);
+        color: var(--fg);
+    }
+}
+
+.layer-list {
+    width: 100%;
+    max-height: 144px;
+    padding-right: 10px;
+    overscroll-behavior: contain;
+}
+
+.layer-row {
+    height: 48px;
+    flex-direction: row;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 12px;
+    padding: 0 6px;
+    border-radius: var(--radius-control);
+    cursor: pointer;
+
+    &:hover {
+        background: var(--list-hover-bg);
+    }
+
+    &:state(active) {
+        background: var(--list-selected-inactive-bg);
+    }
+
+    &:state(active) > .layer-sample {
+        outline-color: var(--accent);
+    }
+
+    &:state(active) > .layer-text {
+        color: var(--fg);
+    }
+
+    &:state(off) > .layer-sample {
+        overlay: var(--hidden-veil-recessed);
+    }
+
+    &:state(off) > .layer-text {
+        color: var(--fg-disabled);
+    }
+}
+
+.layer-sample {
+    width: 60px;
+    height: 36px;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-control);
+    outline: var(--border-width) solid var(--style-lab-specimen-bg);
+    background: var(--config-band-bg);
+    overflow: clip;
+}
+
+/* What a shadow layer's sample is the shadow of */
+.layer-sample-plate {
+    width: 28px;
+    height: 20px;
+    border-radius: var(--radius-small);
+    background: var(--fg-hint);
+}
+
+.layer-sample-text {
+    color: var(--fg);
+    font-size: var(--font-size-title);
+    font-weight: bold;
+}
+
+.layer-text {
+    width: 0;
+    flex-grow: 1;
+    color: var(--fg-secondary);
+    font-size: var(--font-size-label);
+    text-overflow: ellipsis;
+}
+
+/* Only on the row being pointed at or edited */
+.layer-eye,
+.layer-action {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    border-radius: var(--radius-control);
+    color: var(--fg-hint);
+    opacity: 0;
+
+    &:hover {
+        background: var(--list-hover-bg);
+        color: var(--fg);
+    }
+
+    .layer-row:hover &,
+    .layer-row:state(active) & {
+        opacity: 1;
+    }
+}
+
+.layer-eye {
+    padding: 4px;
+    overlay: icon("crystalgui:actions/show");
+    overlay-size: contain;
+    overlay-origin: content-box;
+    cursor: pointer;
+
+    &:state(off) {
+        overlay: icon("crystalgui:actions/hide");
+        opacity: 1;
+    }
+}
+
+.layer-action {
+    min-height: 32px;
+    background: transparent;
+}

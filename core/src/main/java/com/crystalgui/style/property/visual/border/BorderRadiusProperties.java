@@ -1,5 +1,6 @@
 package com.crystalgui.style.property.visual.border;
 
+import com.crystalgui.style.property.CssRefusals;
 import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.StylePropertyRegistry;
 
@@ -25,6 +26,7 @@ public final class BorderRadiusProperties {
     private static StyleProperty<LengthPercent> create(String name) {
         // Written through the corner's CSS name: "border-top-left-radius-x" as "border-top-left-radius".
         StyleProperty<LengthPercent> p = StylePropertyRegistry.create(new LengthPercentProperty(name, LengthPercent.ZERO));
+        p.refusing(CssRefusals.NEGATIVE);
         p.setAuthoredThrough(name.substring(0, name.length() - 2));
         return p;
     }

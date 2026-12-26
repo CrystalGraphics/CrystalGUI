@@ -1,5 +1,8 @@
 package com.crystalgui.style;
 
+import com.crystalgui.style.animation.AnimationEngine;
+import com.crystalgui.style.property.StylePropertyRegistry;
+import com.crystalgui.style.property.CssWide;
 import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.StyleSlot;
@@ -163,6 +166,10 @@ public final class ElementStyle {
         resolveTouched(touched);
     }
 
+    private static boolean isReset(StyleSlot<?> slot) {
+        return slot.property().isResetElided() && slot.wide() == null && slot.property().initialValue.equals(slot.value());
+    }
+
     /**
      * {@link #replaceCandidates} for the cascade's own slots, which it knows one by one: {@code old} is exactly what
      * it last put here. Where the two lists line up, as they do when the same rules are resolved again, only the
@@ -177,19 +184,35 @@ public final class ElementStyle {
         Set<StyleProperty<?>> touched = null;
         for (int i = 0; i < old.size(); i++) {
             StyleSlot<?> was = old.get(i);
-            if (aligned && was.equals(fresh.get(i))) continue;
-            if (touched == null) touched = new LinkedHashSet<>();
-            touched.add(was.property());
+            if (aligned && was.equals(fresh.get(i)) && !isReset(was)) continue;
             List<StyleSlot<?>> slots = candidates.get(was.property());
             // Equal, not the same: the one put here may be an earlier pass's
-            if (slots != null && slots.remove(was) && slots.isEmpty()) candidates.remove(was.property());
+            if (slots == null || !slots.remove(was)) continue;
+            if (slots.isEmpty()) candidates.remove(was.property());
+            if (touched == null) touched = new LinkedHashSet<>();
+            touched.add(was.property());
         }
+        boolean resets = false;
         for (int i = 0; i < size; i++) {
             StyleSlot<?> now = fresh.get(i);
+            if (isReset(now)) {
+                resets = true;
+                continue;
+            }
             if (aligned && now.equals(old.get(i))) continue;
             if (touched == null) touched = new LinkedHashSet<>();
             touched.add(now.property());
-            candidates.computeIfAbsent(now.property(), k -> new ArrayList<>()).add(now);
+            candidates.computeIfAbsent(now.property(), k -> new ArrayList<>(2)).add(now);
+        }
+        // A reset is kept only where something else sets the property: alone it says what absence says
+        for (int i = 0; resets && i < size; i++) {
+            StyleSlot<?> now = fresh.get(i);
+            if (!isReset(now)) continue;
+            List<StyleSlot<?>> slots = candidates.get(now.property());
+            if (slots == null) continue;
+            slots.add(now);
+            if (touched == null) touched = new LinkedHashSet<>();
+            touched.add(now.property());
         }
         if (touched != null) resolveTouched(touched);
     }
@@ -331,7 +354,7 @@ public final class ElementStyle {
     void resolveInline(StyleEnvironment environment) {
         if (deferred == null) return;
         for (Map.Entry<StyleProperty<?>, Deferred> each : new ArrayList<>(deferred.entrySet())) {
-            resolveInline(each.getKey(), each.getValue(), environment, environment.theme() != ResolvedTheme.NONE);
+            resolveInline(each.getKey(), each.getValue(), environment, environment.theme() != ResolvedTheme.NONE && !host.isTemplate());
         }
     }
 
@@ -475,8 +498,9 @@ public final class ElementStyle {
 
         var oldRealValues = new HashMap<StyleProperty<?>, Object>();
         var wasResolved = new HashSet<StyleProperty<?>>();
-        boolean shownMoved = false;
+        boolean shownMoved = false, animates = false;
         for (var p : touched) {
+            animates |= AnimationEngine.reads(p);
             if (realSlots.containsKey(p)) wasResolved.add(p);
             var oldRealSlot = realSlots.get(p);
             oldRealValues.put(p, oldRealSlot == null ? null : oldRealSlot.value());
@@ -485,12 +509,15 @@ public final class ElementStyle {
             realSlots.put(p, computeCandidateSlot(p, true));
             var shown = computeCandidateSlot(p, false);
             computedSlots.put(p, shown);
-            shownMoved |= !Objects.equals(oldShown == null ? null : oldShown.value(), shown == null ? null : shown.value());
+            shownMoved |= !Objects.equals(oldShown == null ? null : oldShown.value(), shown == null ? null : shown.value())
+                    || (oldShown == null ? null : oldShown.wide()) != (shown == null ? null : shown.wide());
         }
 
         for (var p : touched) {
             resolveOne(p, oldRealValues.get(p), wasResolved.contains(p));
         }
+        var styling = host.styleEngine();
+        if (styling != null && animates) styling.animations().changed(host);
         // KEPT when no displayed value moved: a re-match landing on the same values (a live label's class
         // toggled back, :blank re-asked) must not hand the box tree a new style to apply and relayout.
         if (shownMoved) dropComputed();
@@ -511,12 +538,13 @@ public final class ElementStyle {
         if (Objects.equals(oldValue, newValue)) return;
 
         var engine = host.styleEngine();
-        if ((wasResolved || cascaded) && p.isAllowTransition() && engine != null) {
+        // A starting style is where a transition runs from, never the end of one
+        if ((wasResolved && !arriving || cascaded) && !starting && p.isAllowTransition() && engine != null) {
             // No candidate left (a :hover-only rule's removed, with none beneath it) displays what the element
             // inherits, else the initial value: the ends a transition runs between, never null
             T transitionFrom = oldValue != null ? oldValue : inheritedOrInitial(p, false);
             T transitionTo = newValue != null ? newValue : inheritedOrInitial(p, true);
-            if (engine.getTransitionEngine().tryStart(host, p, transitionFrom, transitionTo)) {
+            if (engine.animations().transition(host, p, transitionFrom, transitionTo)) {
                 return;
             }
         }
@@ -550,8 +578,7 @@ public final class ElementStyle {
 
     public <T> void tickAnimationSlot(StyleProperty<T> p, T interpolatedValue, int sourceOrder) {
         dropComputed();
-        replaceAnimationSlot(p, interpolatedValue, sourceOrder);
-        computedSlots.put(p, StyleSlot.of(p, StyleOrigin.ANIMATION, 0, sourceOrder, interpolatedValue));
+        computedSlots.put(p, replaceAnimationSlot(p, interpolatedValue, sourceOrder));
     }
 
     /** Removes the ANIMATION shadow and lets the real (non-animated) winner take back over. */
@@ -566,10 +593,18 @@ public final class ElementStyle {
         host.onStyleChanged();
     }
 
-    private <T> void replaceAnimationSlot(StyleProperty<T> p, T value, int sourceOrder) {
+    /** The slot put in, in the place of the last one: this runs every frame an animation does. */
+    private <T> StyleSlot<T> replaceAnimationSlot(StyleProperty<T> p, T value, int sourceOrder) {
         var slots = candidates.computeIfAbsent(p, k -> new ArrayList<>());
-        slots.removeIf(s -> s.origin() == StyleOrigin.ANIMATION);
-        slots.add(StyleSlot.of(p, StyleOrigin.ANIMATION, 0, sourceOrder, value));
+        StyleSlot<T> made = StyleSlot.of(p, StyleOrigin.ANIMATION, 0, sourceOrder, value);
+        for (int i = 0; i < slots.size(); i++) {
+            if (slots.get(i).origin() == StyleOrigin.ANIMATION) {
+                slots.set(i, made);
+                return made;
+            }
+        }
+        slots.add(made);
+        return made;
     }
     public <T> StyleSlot<T> computeCandidateSlot(StyleProperty<T> p) {
         return computeCandidateSlot(p, false);
@@ -587,7 +622,22 @@ public final class ElementStyle {
                 best = slot;
             }
         }
+        // `revert` rolls back to the origins under its own: an author's to the built-in styles, theirs to the defaults
+        while (best != null && best.wide() == CssWide.REVERT) {
+            int floor = Math.min(best.origin().priority, StyleOrigin.STYLESHEET.priority);
+            StyleSlot<?> under = null;
+            for (var slot : list) {
+                if (slot.origin().priority >= floor) continue;
+                if (under == null || StyleSlot.compare(under, slot) < 0) under = slot;
+            }
+            best = under;
+        }
         return cast(best);
+    }
+
+    /** Whether {@code slot} leaves {@code p} to the parent's value: it inherits, or it was written {@code inherit}. */
+    private static boolean fromParent(StyleProperty<?> p, @Nullable StyleSlot<?> slot) {
+        return slot != null && slot.wide() == CssWide.INHERIT || p.isInheritable();
     }
     /**
      * The value {@code p} settles to: the cascade's winner ignoring a transition in flight, else the parent's for an
@@ -599,7 +649,7 @@ public final class ElementStyle {
     public <T> T getSettled(StyleProperty<T> p) {
         StyleSlot<T> slot = computeCandidateSlot(p, true);
         if (slot != null && !slot.unset()) return slot.value();
-        if (p.isInheritable()) {
+        if (fromParent(p, slot)) {
             var parent = host.inheritsFrom();
             if (parent != null) return parent.getStyle().getSettled(p);
         }
@@ -645,7 +695,7 @@ public final class ElementStyle {
     public <T> T getComputed(StyleProperty<T> p) {
         var computedSlot = computedSlots.get(p);
         if (computedSlot != null && !computedSlot.unset()) return (T) computedSlot.value();
-        if (p.isInheritable()) {
+        if (fromParent(p, computedSlot)) {
             var parent = host.inheritsFrom();
             if (parent != null) return parent.getStyle().getComputed(p);
         }
@@ -680,6 +730,10 @@ public final class ElementStyle {
      * {@code backdrop-filter} for the first time does.
      */
     boolean cascaded;
+    /** Set while {@code @starting-style}'s values are put on it, which nothing transitions to. */
+    boolean starting;
+    /** Set while it comes back into the document: its next style is a first one, whatever it held before. */
+    boolean arriving;
 
     @Nullable
     private StyleEnvironment environment;
@@ -691,6 +745,16 @@ public final class ElementStyle {
         return parent == null ? StyleEnvironment.of(ThemeSet.current().player()) : parent.getStyle().environment();
     }
 
+    /** Whether Java has set {@code p} on it, which wins over the rules about to be put here. */
+    boolean isSetByJava(StyleProperty<?> p) {
+        List<StyleSlot<?>> given = candidates.get(p);
+        if (given == null) return false;
+        for (StyleSlot<?> slot : given) {
+            if (slot.origin() == StyleOrigin.INLINE || slot.origin() == StyleOrigin.IMPORTANT) return true;
+        }
+        return false;
+    }
+
     /** The environment the engine last worked out, or null before it has. */
     @Nullable
     StyleEnvironment resolvedEnvironment() {
@@ -699,6 +763,36 @@ public final class ElementStyle {
 
     void setEnvironment(StyleEnvironment environment) {
         this.environment = environment;
+    }
+
+    /** What the cascade alone makes of its variables, while an animation shows others; null while none does. */
+    @Nullable
+    private StyleEnvironment settledEnvironment;
+    /** The variables its animations show now, by name; null for the nearly all that animate none. */
+    @Nullable
+    private Map<String, String> animatedVariables;
+
+    /** Its environment before what its animations show is put over it. */
+    @Nullable
+    public StyleEnvironment settledEnvironment() {
+        return settledEnvironment != null ? settledEnvironment : environment;
+    }
+
+    /** {@code settled} as it is shown: its animated variables over it. */
+    StyleEnvironment shown(StyleEnvironment settled) {
+        settledEnvironment = animatedVariables == null ? null : settled;
+        return animatedVariables == null ? settled : settled.showing(animatedVariables);
+    }
+
+    /** Shows {@code value} for {@code name} over its rules' own, or with null those again. Whether that changed it. */
+    public boolean animateVariable(String name, @Nullable String value) {
+        if (value == null) {
+            if (animatedVariables == null || animatedVariables.remove(name) == null) return false;
+            if (animatedVariables.isEmpty()) animatedVariables = null;
+            return true;
+        }
+        if (animatedVariables == null) animatedVariables = new HashMap<>(4);
+        return !value.equals(animatedVariables.put(name, value));
     }
 
     // ── The frozen answer ────────────────────────────────────────────────────
@@ -741,7 +835,7 @@ public final class ElementStyle {
         } else if (computedCacheParent != parentNow) {
             // KEPT when nothing inherited moved: a new parent instance from a hover or a class change on a
             // container must not rebuild, reapply and relayout everything under it.
-            if (!ComputedStyle.sameInherited(computedCacheParent, parentNow)) {
+            if (computedCache.inheritsExplicitly() || !ComputedStyle.sameInherited(computedCacheParent, parentNow)) {
                 computedCache = ComputedStyle.of(this, parentNow, zoomBase);
             }
             computedCacheParent = parentNow;

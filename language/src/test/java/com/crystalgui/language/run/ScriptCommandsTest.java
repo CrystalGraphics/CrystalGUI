@@ -163,9 +163,11 @@ public class ScriptCommandsTest {
         }, Map::of, null, null);
 
         registry.run(ScriptCommands.RUN, new CommandContext(null, subject));
+        // With no source, from a plain thread, the command runs on the services sequence
+        long deadline = System.nanoTime() + 10_000_000_000L;
+        while (seen.get() == null && System.nanoTime() < deadline) Thread.sleep(5);
         assertEquals("the subject never reached the compiler", subject, seen.get());
 
-        long deadline = System.nanoTime() + 10_000_000_000L;
         while (ScriptHostTest.Sink.WRITTEN.isEmpty() && System.nanoTime() < deadline) Thread.sleep(5);
         assertTrue("the named script never ran", ScriptHostTest.Sink.WRITTEN.contains("the one asked for"));
     }

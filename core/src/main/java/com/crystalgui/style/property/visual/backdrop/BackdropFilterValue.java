@@ -1,5 +1,6 @@
 package com.crystalgui.style.property.visual.backdrop;
 
+import com.crystalgui.style.property.visual.filter.FilterList;
 import com.crystalgui.render.image.MaterialArguments;
 import com.crystalgui.style.property.visual.filter.MaterialFilterSource;
 import java.util.ArrayList;
@@ -31,6 +32,8 @@ import com.crystalgui.style.property.visual.image.ImageValue;
  * backdrop-filter: blur(4px) material(mymod:rain, _Amount 0.5);   // a UI material draws the pane
  *
  * backdrop-filter: material(mymod:ripple) blur(4px) material(mymod:frost) bezel(8px) ior(1.5);
+ *
+ * backdrop-filter: var(--glass) fallback(#191A1C);                // solid, in a theme whose --glass is none
  * }</pre>
  *
  * <p>CSS's filter functions mean here what they mean in CSS: {@code blur}, {@code brightness}, {@code contrast},
@@ -38,13 +41,14 @@ import com.crystalgui.style.property.visual.image.ImageValue;
  * steps of the chain: {@code tint} (a colour laid over by its alpha) and {@code luminosity} (Fluent's: the brightness of
  * the tint, its hue kept). The glass's lens: {@code bezel}, {@code ior}, {@code specular}, {@code glow}, {@code edge},
  * {@code edge-width}, {@code rim-ambient}, {@code chromatic}, {@code noise}; and {@code fallback}, what a pane paints
- * inside a kept layer.</p>
+ * inside a kept layer. With no filter, as in {@code none fallback(#191A1C)}, it is all the element paints: a solid colour,
+ * which captures nothing.</p>
  *
  * <p>A {@code material()}, with arguments, may stand anywhere in the list, any number of times: its
  * {@code _MainTex} is the backdrop as the functions before it made it, and what follows works on its output. The pane
  * stays clipped to the box and its corners, and the lens, light and grain go over what the whole chain made.</p>
  *
- * <p>A function not written does nothing: no lens function, no lens. Lengths take {@code px} or a bare number, ratios
+ * <p>A function not written does nothing: no lens function, no lens. Lengths take {@code px} ({@code 0} alone), ratios
  * a number or a percentage, hues {@code deg}, {@code rad} or {@code turn}. An unknown function warns and is ignored;
  * a list with nothing recognisable is a parse failure, since {@code none} already spells "no filter".</p>
  */
@@ -69,9 +73,14 @@ public class BackdropFilterValue extends StyleValue<CgBackdropFilter> {
         Lens lens = new Lens();
         Integer tint = null, fallback = null;
         boolean any = false;
-        for (String function : CssParsingUtil.splitTopLevelSpaces(value)) {
+        List<String> functions = CssParsingUtil.splitTopLevelSpaces(value);
+        boolean none = functions.get(0).equalsIgnoreCase("none");
+        // A theme's `none` in place of a filter, with the colour that replaces it
+        if (none && (functions.size() != 2 || !functions.get(1).toLowerCase(Locale.ROOT).startsWith("fallback("))) return null;
+        for (String function : none ? functions.subList(1, 2) : functions) {
             int open = function.indexOf('(');
-            if (open < 0 || !function.endsWith(")")) continue;
+            // Anything but a function, `none` among others, is not a filter list
+            if (open < 0 || !function.endsWith(")")) return null;
             String name = function.substring(0, open).trim().toLowerCase(Locale.ROOT);
             String argument = function.substring(open + 1, function.length() - 1).trim();
             if (name.equals("material")) {
@@ -81,22 +90,28 @@ public class BackdropFilterValue extends StyleValue<CgBackdropFilter> {
                 any = true;
                 continue;
             }
+            // A length needs its unit, as in CSS: only zero goes without
+            if ((name.equals("bezel") || name.equals("edge-width")) && bare(argument)) return null;
             Float n = number(argument);
+            // What `filter` has too is read as `filter` reads it, and one that is wrong there refuses the value
+            Float css = null;
+            if (shared(name)) {
+                FilterList one = FilterList.parse(function);
+                if (one == null) return null;
+                css = one.get(0).amount();
+            }
             CgFilter.Step step = switch (name) {
-                case "blur" -> n == null ? null : step(CgFilter.Fn.BLUR, Math.max(0f, n), 0);
-                case "brightness" -> n == null ? null : step(CgFilter.Fn.BRIGHTNESS, n, 0);
-                case "contrast" -> n == null ? null : step(CgFilter.Fn.CONTRAST, n, 0);
-                case "grayscale" -> n == null ? null : step(CgFilter.Fn.GRAYSCALE, n, 0);
-                case "invert" -> n == null ? null : step(CgFilter.Fn.INVERT, n, 0);
-                case "opacity" -> n == null ? null : step(CgFilter.Fn.OPACITY, n, 0);
-                case "saturate" -> n == null ? null : step(CgFilter.Fn.SATURATE, n, 0);
-                case "sepia" -> n == null ? null : step(CgFilter.Fn.SEPIA, n, 0);
-                case "hue-rotate" -> {
-                    Float deg = degrees(argument);
-                    yield deg == null ? null : step(CgFilter.Fn.HUE_ROTATE, deg, 0);
-                }
+                case "blur" -> step(CgFilter.Fn.BLUR, css, 0);
+                case "brightness" -> step(CgFilter.Fn.BRIGHTNESS, css, 0);
+                case "contrast" -> step(CgFilter.Fn.CONTRAST, css, 0);
+                case "grayscale" -> step(CgFilter.Fn.GRAYSCALE, css, 0);
+                case "invert" -> step(CgFilter.Fn.INVERT, css, 0);
+                case "opacity" -> step(CgFilter.Fn.OPACITY, css, 0);
+                case "saturate" -> step(CgFilter.Fn.SATURATE, css, 0);
+                case "sepia" -> step(CgFilter.Fn.SEPIA, css, 0);
+                case "hue-rotate" -> step(CgFilter.Fn.HUE_ROTATE, css, 0);
                 case "tint" -> {
-                    Integer colour = ColorValue.parseColor(argument);
+                    Integer colour = ColorValue.parseCssColor(argument);
                     if (colour != null) tint = colour;
                     yield colour == null ? null : step(CgFilter.Fn.TINT, 0f, colour);
                 }
@@ -110,8 +125,8 @@ public class BackdropFilterValue extends StyleValue<CgBackdropFilter> {
                 any = true;
             } else if (lens.apply(name, n)) {
                 any = true;
-            } else if (name.equals("fallback") && ColorValue.parseColor(argument) != null) {
-                fallback = ColorValue.parseColor(argument);
+            } else if (name.equals("fallback") && ColorValue.parseCssColor(argument) != null) {
+                fallback = ColorValue.parseCssColor(argument);
                 any = true;
             } else if (!isKnown(name)) {
                 CrystalGuiCore.LOGGER.warn("Unknown backdrop-filter function {}() — ignored", name);
@@ -123,8 +138,20 @@ public class BackdropFilterValue extends StyleValue<CgBackdropFilter> {
             if (luminosity.function() != CgFilter.Fn.LUMINOSITY) continue;
             steps.set(i, step(CgFilter.Fn.LUMINOSITY, luminosity.value(), tint == null ? 0 : tint));
         }
-        CgBackdropFilter f = CgBackdropFilter.of(CgFilter.of(steps)).lens(lens.build());
+        CgBackdropFilter f;
+        try {
+            f = CgBackdropFilter.of(CgFilter.of(steps)).lens(lens.build());
+        } catch (IllegalArgumentException unsupported) {
+            CrystalGuiCore.LOGGER.warn("backdrop-filter '{}' can't be drawn: {}", value, unsupported.getMessage());
+            return null;
+        }
         return fallback == null ? f : f.fallback(fallback);
+    }
+
+    /** Whether {@code filter} is a colour and no filter: {@code none fallback(#191A1C)}. */
+    public static boolean solid(CgBackdropFilter filter) {
+        return filter != CgBackdropFilter.NONE && filter.filter().steps().isEmpty()
+                && filter.lens().equals(CgBackdropFilter.Lens.NONE);
     }
 
     /**
@@ -140,6 +167,12 @@ public class BackdropFilterValue extends StyleValue<CgBackdropFilter> {
     public static CgBackdropFilter interpolate(CgBackdropFilter from, CgBackdropFilter to, float t) {
         if (t <= 0f || from.equals(to)) return from;
         if (t >= 1f) return to;
+        // Two colours blend; a colour and glass have nothing between them
+        if (solid(from) && solid(to)) {
+            return CgBackdropFilter.of(CgFilter.NONE)
+                    .fallback(CgColor.lerpArgbPremultiplied(from.fallback(), to.fallback(), t));
+        }
+        if (solid(from) || solid(to)) return t < 0.5f ? from : to;
         List<CgFilter.Step> a = from.filter().steps(), b = to.filter().steps();
         int length = Math.max(a.size(), b.size());
         List<CgFilter.Step> steps = new ArrayList<>(length);
@@ -219,6 +252,7 @@ public class BackdropFilterValue extends StyleValue<CgBackdropFilter> {
     /** The declaration that reads back as {@code filter}: its steps in order, its lens, {@code none} for none. */
     public static String write(@Nullable CgBackdropFilter filter) {
         if (filter == null || filter == CgBackdropFilter.NONE) return "none";
+        if (solid(filter)) return "none fallback(" + CgColor.toHex(filter.fallback()) + ")";
         List<String> out = new ArrayList<>();
         for (CgFilter.Step step : filter.filter().steps()) {
             float v = step.value();
@@ -292,6 +326,23 @@ public class BackdropFilterValue extends StyleValue<CgBackdropFilter> {
         };
     }
 
+    /** The functions {@code filter} has too. */
+    private static boolean shared(String name) {
+        return switch (name) {
+            case "blur", "brightness", "contrast", "grayscale", "invert", "opacity", "saturate", "sepia", "hue-rotate" -> true;
+            default -> false;
+        };
+    }
+
+    /** A number other than zero with no unit. */
+    private static boolean bare(String argument) {
+        try {
+            return Float.parseFloat(argument.trim()) != 0f;
+        } catch (NumberFormatException hasUnit) {
+            return false;
+        }
+    }
+
     @Nullable
     private static Float number(String argument) {
         String text = argument.trim().toLowerCase(Locale.ROOT);
@@ -304,19 +355,6 @@ public class BackdropFilterValue extends StyleValue<CgBackdropFilter> {
         }
     }
 
-    @Nullable
-    private static Float degrees(String argument) {
-        String t = argument.trim().toLowerCase(Locale.ROOT);
-        try {
-            if (t.endsWith("deg")) return Float.parseFloat(t.substring(0, t.length() - 3));
-            if (t.endsWith("grad")) return Float.parseFloat(t.substring(0, t.length() - 4)) * 0.9f;
-            if (t.endsWith("rad")) return (float) Math.toDegrees(Float.parseFloat(t.substring(0, t.length() - 3)));
-            if (t.endsWith("turn")) return Float.parseFloat(t.substring(0, t.length() - 4)) * 360f;
-            return Float.parseFloat(t);
-        } catch (NumberFormatException e) {
-            return null;
-        }
-    }
 
     private static void addLength(List<String> out, String name, float value, float initial) {
         if (value != initial) out.add(name + "(" + trim(value) + "px)");

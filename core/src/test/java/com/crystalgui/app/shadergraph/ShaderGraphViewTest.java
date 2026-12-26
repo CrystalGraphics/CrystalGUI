@@ -308,7 +308,7 @@ public class ShaderGraphViewTest extends UiDocumentTestBase {
         }
         assertNotNull("the property node is not in the reloaded graph at all", loaded);
         assertTrue("it came back as an ordinary node -- the capsule class is what styles it as a property",
-                loaded.hasClass(ShaderPropertyNodes.NODE_CLASS));
+                loaded.hasState(ShaderPropertyNodes.PROPERTY_STATE));
         assertEquals("and it must be titled from its property, not from a stored type id",
                 ShaderPropertyNodes.titleFor(property), loaded.getTitle());
     }

@@ -1,19 +1,23 @@
 package com.crystalgui.desktop.taskbar;
 
-import com.crystalgraphics.easing.CgEasing;
-import com.crystalgraphics.easing.CgEasings;
+import com.crystalgui.core.signal.Connection;
 import com.crystalgraphics.platform.input.CgMouseCodes;
 import com.crystalgui.desktop.window.WindowRegistry;
+import com.crystalgui.style.animation.Animation;
+import com.crystalgui.style.animation.EffectTiming;
+import com.crystalgui.style.animation.Keyframe;
+import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.visual.transform.Transform;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
-import com.crystalgui.ui.service.Animation;
+import com.crystalgui.ui.service.FrameScheduler;
 import com.crystalgui.ui.service.Drag;
 import com.crystalgui.core.data.ReadOnlyVec2f;
 import org.joml.Vector2f;
 
 import javax.annotation.Nullable;
+import java.util.Arrays;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
@@ -34,18 +38,14 @@ import java.util.Map;
  * <p>The pointer is read every frame, after layout, from the document's input: a drag event arrives only when
  * the element under the pointer changes, and following that moved the entry in steps. The order lives in the
  * pins and in {@link WindowRegistry#moveInTaskbar}, both written by {@link Taskbar#move}, so the bar's ordinary
- * refresh is what rearranges the row. Every motion is a compositor transform on the box: layout-free, and
- * withdrawn with a null.</p>
+ * refresh is what rearranges the row. The dragged entry follows the pointer through its box's transform; an entry
+ * settling into its slot is an animation of {@code translate} from where it is drawn to nothing, FLIP's last step.</p>
  */
 final class TaskbarReorder {
 
     /** The drag's payload. */
     record Payload(UIElement entry) {
     }
-
-    /** As an entry's arrival and close: @see TaskbarEntryMotion. */
-    private static final long SLIDE_NANOS = 150L * 1_000_000L;
-    private static final CgEasing CURVE = CgEasings.OUT_QUAD;
 
     private final Taskbar taskbar;
     private final UIElement row;
@@ -66,17 +66,32 @@ final class TaskbarReorder {
     private final Map<UIElement, Slide> slides = new IdentityHashMap<>();
     /** The compositor offset this class wrote on each entry, so it is never read back from the box. */
     private final Map<UIElement, float[]> offsets = new IdentityHashMap<>();
-    private final Animation.Hook frameHook = this::afterLayout;
+    private final FrameScheduler.StoppingHook frameHook = this::afterLayout;
     /** Before layout, since a reorder rearranges the row and an after-layout hook may not change the tree. */
-    private final Animation.Hook reorderHook = delta -> {
+    private final FrameScheduler.StoppingHook reorderHook = (delta, self) -> {
         if (live && entry != null) reorderUnderPointer();
-        return live;
+        { if (!(live)) self.disconnect(); return; }
     };
 
-    /** One entry easing from an offset back to its slot. */
+    /** One entry settling from an offset into its slot: the animation playing it, and where it began. */
     private static final class Slide {
         float fromX, fromY;
-        long startNanos;
+        @Nullable
+        Animation playing;
+        EffectTiming timing;
+
+        /** Where the slide draws it now: its offset less the part eased away. */
+        float remain() {
+            return playing == null ? 0f : left(playing, timing);
+        }
+    }
+
+    /** The part of a slide still to go, of 1: nothing once it is over. */
+    static float left(Animation playing, EffectTiming timing) {
+        Double at = playing.currentTime();
+        double elapsed = at == null ? timing.duration() : at - timing.delay();
+        if (elapsed >= timing.duration()) return 0f;
+        return (float) (1.0 - timing.easing().ease(Math.max(0, elapsed / timing.duration())));
     }
 
     TaskbarReorder(Taskbar taskbar, UIElement row) {
@@ -129,11 +144,11 @@ final class TaskbarReorder {
         Box box = entry.box();
         // ABOVE ITS NEIGHBOURS, which it passes over
         if (box != null) box.setZIndex(1);
-        row.addClass(Taskbar.REORDERING_CLASS);
+        row.setState(Taskbar.REORDERING_STATE, true);
         UIDocument document = row.document();
         if (document != null) {
-            document.animation().everyIfAbsent(row, reorderHook);
-            document.animation().afterLayoutIfAbsent(row, frameHook);
+            document.scheduler().everyIfAbsent(row, reorderHook);
+            document.scheduler().afterLayoutIfAbsent(row, frameHook);
         }
     }
 
@@ -141,20 +156,18 @@ final class TaskbarReorder {
         live = false;
         taskbar.previewsSuppressed(this, false);
         if (cancelled && entry != null) taskbar.move(entry, originalBefore);
-        // From where it is drawn to its slot. A slide, not a last position: the frame hook adds the offset to that
+        // From where it is drawn to its slot
         if (entry != null) {
             float[] offset = offsets.getOrDefault(entry, ZERO);
-            Slide slide = slides.computeIfAbsent(entry, key -> new Slide());
-            slide.fromX = offset[0];
-            slide.fromY = offset[1];
-            slide.startNanos = System.nanoTime();
+            Box box = entry.box();
+            if (box != null) setOffset(entry, box, 0f, 0f);
+            slide(entry, offset[0], offset[1]);
         }
         entry = null;
         originalBefore = null;
     }
 
-    private boolean afterLayout(float deltaSeconds) {
-        long now = System.nanoTime();
+    private void afterLayout(float deltaSeconds, Connection self) {
         for (UIElement each : taskbar.entryRow()) {
             Box box = each.box();
             if (box == null) continue;
@@ -166,31 +179,19 @@ final class TaskbarReorder {
                 continue;
             }
             if (was != null && (Math.abs(was[0] - x) > 0.01f || Math.abs(was[1] - y) > 0.01f)) {
-                // MOVED UNDER US: slide from where it is drawn now
-                float[] drawn = offsets.getOrDefault(each, ZERO);
-                Slide slide = slides.computeIfAbsent(each, key -> new Slide());
-                slide.fromX = was[0] + drawn[0] - x;
-                slide.fromY = was[1] + drawn[1] - y;
-                slide.startNanos = now;
-            }
-            Slide slide = slides.get(each);
-            if (slide == null) continue;
-            double progress = Math.min(1.0, (now - slide.startNanos) / (double) SLIDE_NANOS);
-            float remain = (float) (1.0 - CURVE.ease(progress));
-            if (progress >= 1.0) {
-                slides.remove(each);
-                setOffset(each, box, 0f, 0f);
-                box.setZIndex(null);
-            } else {
-                setOffset(each, box, slide.fromX * remain, slide.fromY * remain);
+                // MOVED UNDER US: slide from where it is drawn now, a slide still playing included
+                Slide sliding = slides.get(each);
+                float remain = sliding == null ? 0f : sliding.remain();
+                float drawnX = sliding == null ? 0f : sliding.fromX * remain, drawnY = sliding == null ? 0f : sliding.fromY * remain;
+                slide(each, was[0] + drawnX - x, was[1] + drawnY - y);
             }
         }
         boolean busy = live || !slides.isEmpty();
         if (!busy) {
             last.clear();
-            row.removeClass(Taskbar.REORDERING_CLASS);
+            row.setState(Taskbar.REORDERING_STATE, false);
         }
-        return busy;
+        { if (!(busy)) self.disconnect(); return; }
     }
 
     /**
@@ -252,6 +253,30 @@ final class TaskbarReorder {
     }
 
     private static final float[] ZERO = {0f, 0f};
+
+    /** Plays {@code element} from {@code (dx, dy)} off its slot to it, replacing a slide still playing. */
+    private void slide(UIElement element, float dx, float dy) {
+        Slide slide = slides.computeIfAbsent(element, key -> new Slide());
+        if (slide.playing != null) slide.playing.cancel();
+        slide.fromX = dx;
+        slide.fromY = dy;
+        slide.timing = EffectTiming.of(element, "--motion-move-fast", "150ms ease-out");
+        Animation playing = element.animate(Arrays.asList(
+                        Keyframe.at(0).set(StylePropertyRegistry.TRANSLATE.name, dx + "px " + dy + "px"),
+                        Keyframe.at(1).set(StylePropertyRegistry.TRANSLATE.name, "0px 0px")),
+                slide.timing);
+        slide.playing = playing;
+        playing.finished().thenRun(() -> {
+            if (slides.get(element) != slide || slide.playing != playing) return;
+            slides.remove(element);
+            Box box = element.box();
+            if (box != null) box.setZIndex(null);
+            if (slides.isEmpty() && !live) {
+                last.clear();
+                row.setState(Taskbar.REORDERING_STATE, false);
+            }
+        });
+    }
 
     /** Writes only a changed offset: a transform is a new object, and most frames move nothing. */
     private void setOffset(UIElement element, Box box, float dx, float dy) {

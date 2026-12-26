@@ -4,6 +4,7 @@ import javax.annotation.Nullable;
 
 import com.crystalgraphics.api.paint.effect.CgBackdropFilter;
 import com.crystalgraphics.platform.input.CgSystemInput;
+import com.crystalgui.desktop.DesktopKinds;
 import com.crystalgui.core.cursor.Cursor;
 import com.crystalgraphics.platform.service.CgCursorService;
 import com.crystalgui.core.data.ReadOnlyVec2f;
@@ -44,12 +45,13 @@ import org.joml.Vector2f;
 public final class ClientPortal extends UIElement implements CursorSource, MinimumSize {
 
     /** What the sheets address it by: it never rings, as a pane does not. */
-    public static final Name NAME = Name.of("clientportal");
+    public static final Name NAME = DesktopKinds.CLIENT_PORTAL;
 
     private final AppDocument appDocument;
     private final ClientRoot client;
     private final boolean caption;
     private float sentWidth = -1f, sentHeight = -1f;
+    private boolean drawnToSize;
 
     ClientPortal(AppDocument appDocument, ClientRoot client) {
         this(appDocument, client, false);
@@ -83,31 +85,31 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
             });
         });
         if (!caption) onConnected(this::showGlass);
-        onMouseMove.attachListener((element, event) -> pointer(event.getPosition(), -1, false, 0f), false, true);
+        onMouseMove.connect(event -> pointer(event.getPosition(), -1, false, 0f));
         // A PRESS CAPTURES THE POINTER, so a drag that leaves the window keeps its moves and its release, as in any window.
-        onMouseDown.attachListener((element, event) -> {
+        onMouseDown.connect(event -> {
             pointer(event.getPosition(), event.getButtonId(), true, 0f);
             UIDocument shell = document();
             if (shell != null) shell.input().setPointerCapture(this);
-        }, false, true);
-        onMouseUp.attachListener((element, event) -> {
+        });
+        onMouseUp.connect(event -> {
             pointer(event.getPosition(), event.getButtonId(), false, 0f);
             UIDocument shell = document();
             if (shell != null && shell.input().pointerCaptureTarget() == this) shell.input().releasePointerCapture();
-        }, false, true);
+        });
         // THE APPLICATION'S WHEEL: what it leaves goes back to the game from its own document, so the shell's is taken
-        onMouseScroll.attachListener((element, event) -> {
+        onMouseScroll.connect(event -> {
             event.preventDefault();
             pointer(event.getPosition(), -1, false, event.getScroll());
-        }, false, true);
-        onMouseLeave.attachListener((element, event) -> pointer(event.getPosition(), -1, false, 0f), false, true);
+        });
+        onMouseLeave.connect(event -> pointer(event.getPosition(), -1, false, 0f));
         // The run an input method is composing belongs to the application's field, not to the shell's focus owner.
-        events.getGroup(CompositionEvent.class).attachListener((element, event) -> {
+        events.getGroup(CompositionEvent.class).connect(event -> {
             event.stopPropagation();
             appDocument.composition(event.getText(), event.getCaret());
-        }, false, true);
-        onKeyDown.attachListener((element, event) -> key(event, true), false, true);
-        onKeyUp.attachListener((element, event) -> key(event, false), false, true);
+        });
+        onKeyDown.connect(event -> key(event, true));
+        onKeyUp.connect(event -> key(event, false));
     }
 
     /** The pointer looks as the application's document says it does over what this shows. */
@@ -155,7 +157,7 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
         boolean any = now != CgBackdropFilter.NONE;
         if (any) StyleGroup.inlinePipeline(pane.getStyle().getGeneralGroup(), g -> g.backdropFilter(now));
         else pane.getStyle().removeCandidates(StylePropertyRegistry.BACKDROP_FILTER, slot -> slot.origin() == StyleOrigin.INLINE);
-        if (frame != null) frame.toggleClass(WindowFrame.PAGE_GLASS_CLASS, any);
+        if (frame != null) frame.setState(WindowFrame.PAGE_GLASS_STATE, any);
     }
 
     /** Whether this shows a window's caption rather than its content. */
@@ -185,6 +187,11 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
             if (found != null) return found;
         }
         return null;
+    }
+
+    /** Whether the client's picture was as large as this when it was last painted. */
+    boolean drawnToSize() {
+        return drawnToSize;
     }
 
     /** Tells the application's document how large this window's client area is, once it has one. */
@@ -241,6 +248,9 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
         }
         // At the size it was drawn: zoom changed, the last picture holds unscaled until the new one lands, as a browser's
         Surface picture = client.picture();
+        // Within a pixel and a half: the picture's size is a whole number of pixels
+        drawnToSize = picture != null && Math.abs(picture.pictureDeviceWidth() - width) < 1.5f
+                && Math.abs(picture.pictureDeviceHeight() - height) < 1.5f;
         if (picture != null) {
             float shownWidth = picture.pictureDeviceWidth() / s, shownHeight = picture.pictureDeviceHeight() / s;
             picture.drawPicture(ctx, 0f, 0f, shownWidth, shownHeight);
@@ -265,23 +275,23 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
     /** What a ghosted window's client is veiled with: pale and translucent, so its frozen picture reads as washed out. */
     private static final int GHOST_VEIL_RGB = 0xF2F2F2;
     private static final int GHOST_VEIL_ALPHA = 0x66;
-    private static final long GHOST_FADE_NANOS = 250_000_000L;
+    private static final double GHOST_FADE_SECONDS = 0.25;
 
     private float veil;
     private float veilFrom;
     private float veilTarget;
-    private long veilStart;
+    private double veilStart;
 
     /** Fades the veil in as the window ghosts and out as it recovers, repainting until it settles. */
     private void paintVeil(CgUiPaintContext ctx, float width, float height) {
-        long now = System.nanoTime();
+        double now = UIDocument.timeOf(this);
         float target = appDocument.ghosted() ? 1f : 0f;
         if (target != veilTarget) {
             veilTarget = target;
             veilFrom = veil;
             veilStart = now;
         }
-        float t = Math.min(1f, (now - veilStart) / (float) GHOST_FADE_NANOS);
+        float t = (float) Math.min(1, (now - veilStart) / GHOST_FADE_SECONDS);
         t = t * t * (3f - 2f * t);
         veil = veilFrom + (veilTarget - veilFrom) * t;
         if (veil > 0f) {

@@ -20,7 +20,7 @@ import static org.junit.Assert.assertTrue;
 /**
  * <b>The user-agent sheet colours what the shipped tokenizers emit.</b>
  *
- * <p>The failure this exists for is the one the bracket rule in {@code default.css} already records, and
+ * <p>The failure this exists for is the one the bracket rule in the built-in stylesheet already records, and
  * which caught us a second time: a tokenizer <em>publishes</em> its ranges whether or not anything styles
  * them. So an editor given a language tokenized perfectly and looked <b>identical</b> — every keyword
  * resolved, was handed to the cascade, and rendered in the default colour. Nothing failed, nothing logged,
@@ -60,7 +60,7 @@ public class SyntaxColoursTest extends UiDocumentTestBase {
     }
 
     private static void collect(UIElement element, List<UIText> out) {
-        // Every UIText under a __line__ row. The ranges live on the UIText the row owns, not on the row,
+        // Every UIText under a editor-line row. The ranges live on the UIText the row owns, not on the row,
         // which is the same distinction gallery.css records: a HighlightRegistry belongs to a UIText.
         if (element instanceof UIText text) out.add(text);
         for (UIElement child : element.children()) collect(child, out);

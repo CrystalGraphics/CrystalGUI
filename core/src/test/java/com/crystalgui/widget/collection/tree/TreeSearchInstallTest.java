@@ -302,7 +302,7 @@ public class TreeSearchInstallTest extends UiDocumentTestBase {
         UIElement folding = rowShowing(nested, "Folding");
         assertNotNull("the matching node did not bring its subtree, so this asserts nothing", folding);
         assertFalse("a filtered tree dimmed a row it had chosen to keep",
-                folding.hasClass(TreeSearch.DIMMED_CLASS));
+                folding.hasState(TreeSearch.MISS_STATE));
     }
 
     /** Highlighting still does, because there the tree is complete and dimming is the only signal. */
@@ -317,7 +317,7 @@ public class TreeSearchInstallTest extends UiDocumentTestBase {
         UIElement folding = rowShowing(nested, "Folding");
         assertNotNull(folding);
         assertTrue("Highlight mode stopped dimming non-matches",
-                folding.hasClass(TreeSearch.DIMMED_CLASS));
+                folding.hasState(TreeSearch.MISS_STATE));
     }
 
 
@@ -340,7 +340,7 @@ public class TreeSearchInstallTest extends UiDocumentTestBase {
         UIElement general = rowShowing(nested, "General");
         assertNotNull("the match is not on screen, so this asserts nothing", general);
         assertFalse("a filtered tree recoloured a row it had already chosen to keep",
-                general.hasClass(TreeSearch.MATCH_CLASS));
+                general.hasState(TreeSearch.MATCH_STATE));
         assertTrue("the band is what says WHERE, and it must survive both modes",
                 bandOnIn(nested, "General") > 0);
     }
@@ -357,7 +357,7 @@ public class TreeSearchInstallTest extends UiDocumentTestBase {
         UIElement general = rowShowing(nested, "General");
         assertNotNull(general);
         assertTrue("Highlight mode stopped marking the match",
-                general.hasClass(TreeSearch.MATCH_CLASS));
+                general.hasState(TreeSearch.MATCH_STATE));
     }
 
     /** The band on the label of the row showing {@code text}, or -1. */
@@ -422,8 +422,8 @@ public class TreeSearchInstallTest extends UiDocumentTestBase {
     /**
      * <b>A host declares which controls its search has.</b>
      *
-     * <p>These were hidden in the sheet — `projectfiletree .__find-prev__` and
-     * `navigatorview .__nav-search__ .__find-count__`, two hosts reaching into a component's parts by name
+     * <p>These were hidden in the sheet — `projectfiletree .find-bar-previous` and
+     * `navigatorview .nav-search .find-bar-count`, two hosts reaching into a component's parts by name
      * from a selector that had to know the host's tag. A sheet can only say "not here"; this says it where
      * the decision lives. The sheet still owns what they look like.</p>
      */

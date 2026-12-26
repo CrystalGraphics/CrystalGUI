@@ -1,0 +1,79 @@
+{
+ "color-mix": {
+  "inputs": "fd6ae653b7670092",
+  "file": "0c7fef5ca7de89c6",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "finished": {
+  "inputs": "077a9a34132ca6fa",
+  "file": "281549f553f605ab",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "make": {
+  "inputs": "bfdfa100e611ab4f",
+  "file": "bdd28b882b4040a2"
+ },
+ "root-map": {
+  "inputs": "921a02593e7068a7",
+  "file": "05ddc0225d707f22"
+ },
+ "step-1": {
+  "inputs": "06c2292ae0e6fb4d",
+  "file": "27b5c9fbc6a827e5"
+ },
+ "step-11": {
+  "inputs": "5fad83fc65e236e0",
+  "file": "71c590abca1067d1"
+ },
+ "step-12": {
+  "inputs": "a546ca20c619f5b6",
+  "file": "99ede00eb7545fa0"
+ },
+ "step-2": {
+  "inputs": "6ef18da7cebef06d",
+  "file": "804bef3d4dce3684"
+ },
+ "step-3": {
+  "inputs": "fd64cbe6294e09bd",
+  "file": "8c8da8a80d9103e2"
+ },
+ "step-4": {
+  "inputs": "316295e2c315ac97",
+  "file": "66b65584d2a25242",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "step-5": {
+  "inputs": "b0b37bfe396526eb",
+  "file": "863a983b8f319d51",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "step-6": {
+  "inputs": "2dc4eaefc5a5485b",
+  "file": "8291ea0f45bbb13f",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "step-7": {
+  "inputs": "d8c504d0a611dc56",
+  "file": "650262147d72c34c"
+ },
+ "step-8": {
+  "inputs": "7f2e11f8778f4853",
+  "file": "10378bd71e266297"
+ },
+ "step-9": {
+  "inputs": "5d9c4f6ff6da1aa3",
+  "file": "5c4e03579f0b95a9"
+ },
+ "try-it-1": {
+  "inputs": "0dade16f03763975",
+  "file": "3296dd4400c32905"
+ },
+ "try-it-2": {
+  "inputs": "adc47106c86f7dba",
+  "file": "bf2cc4cb947f9c7d"
+ },
+ "try-it-3": {
+  "inputs": "ea03a2e78541a679",
+  "file": "3e2bd713f49e649f"
+ }
+}

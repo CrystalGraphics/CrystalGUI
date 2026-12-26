@@ -21,6 +21,7 @@ import com.crystalgraphics.platform.service.CgGameSession;
 import com.crystalgraphics.platform.service.CgScreens;
 import com.crystalgui.core.window.WindowState;
 import com.crystalgui.desktop.Desktop;
+import com.crystalgui.desktop.taskbar.Taskbar;
 import com.crystalgui.application.Application;
 import com.crystalgui.desktop.window.SystemMenu;
 import com.crystalgui.desktop.window.WindowFrame;
@@ -64,7 +65,7 @@ public final class DesktopScriptTest extends CgGauntletController {
     private static final int WINDOW_DEADLINE = 400;
 
     /** The class a taskbar entry wears; the anchor a real right-click would present from. */
-    private static final String ENTRY_CLASS = "__entry__";
+    private static final String ENTRY_CLASS = Taskbar.ENTRY_CLASS;
 
     /** The sample workspace's Java file -- what makes the language stack say anything at all. */
     private static final String JAVA_PROBE_FILE = "workspace:src/main/java/com/example/Main.java";

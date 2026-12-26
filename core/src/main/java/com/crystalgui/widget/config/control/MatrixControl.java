@@ -52,8 +52,8 @@ public class MatrixControl extends ValueControl<double[]> {
             MatrixControl.class, "matrixcontrol", StateTypes.doubleArrayUnder("v"), new double[0], CHANGED);
 
 
-    public static final String ROW_CLASS = "__matrix-row__";
-    public static final String CELL_CLASS = "__matrix-cell__";
+    public static final String ROW_CLASS = "matrix-row";
+    public static final String CELL_CLASS = "matrix-cell";
 
     private final int arity;
     private final List<NumberControl> cells = new ArrayList<>();
@@ -67,7 +67,6 @@ public class MatrixControl extends ValueControl<double[]> {
     public MatrixControl(ConfigDescriptor descriptor, @Nullable double[] defaultValue) {
         super(NAME, descriptor, defaultValue);
         this.arity = Math.max(1, descriptor.arity());
-        addClass("__matrix__");
         for (int row = 0; row < arity; row++) {
             UIElement rowEl = new UIElement();
             rowEl.addClass(ROW_CLASS);

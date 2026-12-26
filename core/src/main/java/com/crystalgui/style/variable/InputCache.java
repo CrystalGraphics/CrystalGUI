@@ -22,7 +22,8 @@ final class InputCache<R> {
         R make(String text);
     }
 
-    private record Entry(String[] inputs, @Nullable Object result) {
+    /** {@code screen} is what a text that asks {@code media()} was worked out on, else null. */
+    private record Entry(String[] inputs, @Nullable String screen, @Nullable Object result) {
     }
 
     private static final Entry[] NONE = new Entry[0];
@@ -40,18 +41,19 @@ final class InputCache<R> {
     @Nullable
     @SuppressWarnings("unchecked")
     R get(StyleEnvironment environment) {
-        Entry found = find(entries, environment);
-        return (R) (found != null ? found : add(environment)).result();
+        String screen = text.readsScreen() ? Conditions.screenKey() : null;
+        Entry found = find(entries, environment, screen);
+        return (R) (found != null ? found : add(environment, screen)).result();
     }
 
-    private synchronized Entry add(StyleEnvironment environment) {
+    private synchronized Entry add(StyleEnvironment environment, @Nullable String screen) {
         Entry[] had = entries;
-        Entry found = find(had, environment);
+        Entry found = find(had, environment, screen);
         if (found != null) return found;
         String[] inputs = new String[text.nameCount()];
         for (int i = 0; i < inputs.length; i++) inputs[i] = environment.get(text.name(i));
         String said = text.substitute(environment::get);
-        Entry made = new Entry(inputs, said == null ? null : maker.make(said));
+        Entry made = new Entry(inputs, screen, said == null ? null : maker.make(said));
         Entry[] next = new Entry[Math.min(had.length + 1, MAX)];
         next[0] = made;
         System.arraycopy(had, 0, next, 1, next.length - 1);
@@ -60,9 +62,9 @@ final class InputCache<R> {
     }
 
     @Nullable
-    private Entry find(Entry[] among, StyleEnvironment environment) {
+    private Entry find(Entry[] among, StyleEnvironment environment, @Nullable String screen) {
         for (Entry entry : among) {
-            if (matches(entry.inputs(), environment)) return entry;
+            if (java.util.Objects.equals(entry.screen(), screen) && matches(entry.inputs(), environment)) return entry;
         }
         return null;
     }

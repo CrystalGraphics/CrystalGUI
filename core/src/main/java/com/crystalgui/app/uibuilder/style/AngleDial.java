@@ -24,16 +24,14 @@ public final class AngleDial extends ValueControl<Double> {
 
     public static final Name NAME = Name.of("angledial");
 
-    /** The row: the dial and the field beside it. */
-    public static final String FIELD_CLASS = "__angle-field__";
-    public static final String DIAL_CLASS = "__angle-dial__";
-    public static final String NEEDLE_CLASS = "__angle-needle__";
+    public static final String DIAL_CLASS = "angle-dial";
+    public static final String NEEDLE_CLASS = "angle-needle";
     /** The eight directions, a 3x3 grid with nothing in the middle. */
-    public static final String PRESETS_CLASS = "__angle-presets__";
-    public static final String PRESET_CLASS = "__angle-preset__";
+    public static final String PRESETS_CLASS = "angle-presets";
+    public static final String PRESET_CLASS = "angle-preset";
     /** The grid's middle cell: room, and no direction. */
-    public static final String PRESET_GAP_CLASS = "__angle-preset-gap__";
-    public static final String ACTIVE_CLASS = "__active__";
+    public static final String PRESET_GAP_CLASS = "angle-preset-gap";
+    public static final String ACTIVE_STATE = "active";
 
     /** The grid's cells in reading order, as degrees clockwise from up; the middle one is empty. */
     private static final int[] PRESET_DEGREES = {315, 0, 45, 270, -1, 90, 225, 180, 135};
@@ -45,7 +43,6 @@ public final class AngleDial extends ValueControl<Double> {
 
     public AngleDial(String id) {
         super(NAME, ConfigDescriptor.number(id, "").unit("°"), 0d);
-        addClass(FIELD_CLASS);
         dial.addClass(DIAL_CLASS);
         needle.addClass(NEEDLE_CLASS);
         dial.append(needle);
@@ -64,10 +61,10 @@ public final class AngleDial extends ValueControl<Double> {
             if (degrees >= 0) {
                 cell.setHitTest(true);
                 LiveEdits.setInline(cell, StylePropertyRegistry.TRANSFORM, "rotate(" + degrees + "deg)");
-                cell.onMouseDown.attachListener((element, event) -> {
+                cell.onMouseDown.connect(event -> {
                     commitAndShow((double) degrees);
                     event.preventDefault();
-                }, false, true);
+                });
                 presets[i] = cell;
             }
             grid.append(cell);
@@ -96,7 +93,7 @@ public final class AngleDial extends ValueControl<Double> {
         LiveEdits.setInline(needle, StylePropertyRegistry.TRANSFORM, "rotate(" + CssValues.write(at) + "deg)");
         long whole = Math.round(((at % 360d) + 360d) % 360d);
         for (int i = 0; i < presets.length; i++) {
-            if (presets[i] != null) presets[i].toggleClass(ACTIVE_CLASS, PRESET_DEGREES[i] == whole);
+            if (presets[i] != null) presets[i].setState(ACTIVE_STATE, PRESET_DEGREES[i] == whole);
         }
     }
 }

@@ -1,0 +1,61 @@
+/*
+ * The fonts CrystalGUI ships, as families, so font-weight and font-style choose between their files.
+ *
+ *     "IBM Plex Sans"     the default, in every weight, with real italics
+ *     "JetBrains Mono"    code, the same way
+ *     "Minecraft"         the game's own letters and its own bold
+ *     "Twemoji"           colour emoji, which the default font-family falls back to
+ *
+ * One file holds every weight, so its font-weight is a range. Without it, any weight past normal would be made up.
+ */
+
+/* ── IBM Plex Sans ────────────────────────────────────────────────────── */
+
+@font-face {
+    font-family: "IBM Plex Sans";
+    src: url("crystalgui:ui/fonts/IBMPlexSans.ttf");
+    font-weight: 100 700;
+}
+
+@font-face {
+    font-family: "IBM Plex Sans";
+    src: url("crystalgui:ui/fonts/IBMPlexSans-Italic.ttf");
+    font-weight: 100 700;
+    font-style: italic;
+}
+
+/* ── Minecraft ────────────────────────────────────────────────────────── */
+
+@font-face {
+    font-family: "Minecraft";
+    src: url("crystalgraphics:ui/fonts/Minecraft.otf");
+}
+
+/* Each letter a game pixel wider, as the game draws bold. Italics are made up, at the game's slant. */
+@font-face {
+    font-family: "Minecraft";
+    src: url("crystalgraphics:ui/fonts/Minecraft-Bold.otf");
+    font-weight: bold;
+}
+
+/* ── JetBrains Mono ───────────────────────────────────────────────────── */
+
+@font-face {
+    font-family: "JetBrains Mono";
+    src: url("crystalgui:ui/fonts/JetBrainsMono.ttf");
+    font-weight: 100 800;
+}
+
+@font-face {
+    font-family: "JetBrains Mono";
+    src: url("crystalgui:ui/fonts/JetBrainsMono-Italic.ttf");
+    font-weight: 100 800;
+    font-style: italic;
+}
+
+/* ── Twemoji ──────────────────────────────────────────────────────────── */
+
+@font-face {
+    font-family: "Twemoji";
+    src: url("crystalgraphics:ui/fonts/emoji/Twemoji.ttf");
+}

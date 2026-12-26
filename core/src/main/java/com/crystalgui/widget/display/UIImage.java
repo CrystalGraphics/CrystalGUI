@@ -1,5 +1,6 @@
 package com.crystalgui.widget.display;
 
+import com.crystalgui.ui.dom.GeneratedBox;
 import com.crystalgraphics.api.canvas.CgCanvas;
 import com.crystalgraphics.api.canvas.CgPictureField;
 import com.crystalgraphics.api.paint.effect.CgEffect;
@@ -14,8 +15,8 @@ import com.crystalgui.render.image.CgUiImagePainter;
 import com.crystalgui.style.ComputedStyle;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.layout.LayoutProperties;
-import com.crystalgui.style.property.visual.DrawableAlign;
 import com.crystalgui.style.property.visual.DrawableFit;
+import com.crystalgui.style.property.visual.ObjectFit;
 import com.crystalgui.style.property.visual.image.ImageRendering;
 import com.crystalgui.style.property.visual.image.ImageValue;
 import com.crystalgui.ui.box.Box;
@@ -41,6 +42,7 @@ import java.util.regex.Pattern;
  *
  * <pre>{@code
  * panel.append(new UIImage("mymod:textures/gui/mario.png"));   // as big as the file
+ * panel.append(new UIImage("mymod:textures/gui/lantern.svg"));
  * }</pre>
  * <pre>{@code
  * UIImage portrait = new UIImage("mymod:textures/gui/mario.png").addClass("portrait");
@@ -48,7 +50,7 @@ import java.util.regex.Pattern;
  * // .portrait { stroke: white; stroke-width: 2px; picture-shadow: 0 0 8px gold; }
  * }</pre>
  * <pre>{@code
- * new UIImage("icon(\"crystalgui:general/warningDialog\")");           // any CSS image that has one shape
+ * new UIImage("icon(\"crystalgui:status/warning\")");           // any CSS image that has one shape
  * portrait.src().set("sprite(\"mymod:textures/gui/frame.png\", \"0 0 16 16\")");
  * portrait.source(CgUiImage.icon("crystalgui:save"));
  * }</pre>
@@ -57,7 +59,8 @@ import java.util.regex.Pattern;
  *   <li>{@link #src} takes a picture's path, as {@code url()} does, or one CSS image written whole.</li>
  *   <li>One side given and the other {@code auto} keeps the picture's shape. A picture with no size of its own (a
  *       gradient) measures zero, so give it a width and a height.</li>
- *   <li>{@code object-fit} says how it fills a box of another shape, centred; {@code fill}, the initial, stretches.
+ *   <li>{@code object-fit} says how it fills a box of another shape and {@code object-position} where it sits,
+ *       centred at first; {@code fill}, the initial, stretches.
  *       What overflows, and the corners {@code border-radius} cuts, are clipped.</li>
  *   <li>Effects follow the picture's shape, and a picture that is cut (by its fit or by {@code border-radius}) has its
  *       effects cut with it: ring a rounded picture with {@code border} or {@code outline}. A nine-sliced or tiled
@@ -66,7 +69,7 @@ import java.util.regex.Pattern;
  *   <li>A picture still loading measures zero and is laid out again when it lands.</li>
  * </ul>
  */
-public class UIImage extends UIElement implements Measurable {
+public class UIImage extends UIElement implements Measurable, GeneratedBox {
 
     public static final Name NAME = Name.of("image");
 
@@ -100,7 +103,7 @@ public class UIImage extends UIElement implements Measurable {
         });
         onConnected(() -> {
             UIDocument document = document();
-            if (document != null) document.animation().every(this, this::follow);
+            if (document != null) document.scheduler().every(this, this::follow);
         });
     }
 
@@ -113,6 +116,12 @@ public class UIImage extends UIElement implements Measurable {
     public UIImage(CgUiImage image) {
         this();
         source(image);
+    }
+
+    /** As a container's {@code ::before} or {@code ::after} with {@code content: url()}. */
+    @Override
+    public void generate(String address) {
+        src.set(address);
     }
 
     /** The picture, as text: a path or a CSS image; empty shows nothing. */
@@ -145,7 +154,7 @@ public class UIImage extends UIElement implements Measurable {
 
     private static CgUiImage parse(String src) {
         if (src.isBlank()) return CgUiImage.NONE;
-        if (!FUNCTION.matcher(src).matches()) return CgUiImage.Picture.of(src.trim());
+        if (!FUNCTION.matcher(src).matches()) return ImageValue.ofAddress(src.trim());
         try {
             CgUiImage parsed = ImageValue.parse(src);
             if (parsed != null) return parsed;
@@ -195,13 +204,12 @@ public class UIImage extends UIElement implements Measurable {
     }
 
     // Each frame it is laid out: a picture that landed or changed size is measured and painted again
-    private boolean follow(float deltaSeconds) {
+    private void follow(float deltaSeconds) {
         Box box = box();
         if (box != null && readNaturalSize()) {
             box.markLayoutDirty();
             repaint();
         }
-        return true;
     }
 
     @Override
@@ -214,8 +222,11 @@ public class UIImage extends UIElement implements Measurable {
         ComputedStyle style = computedStyle();
         images.in(getStyle().environment().theme());
         images.at(canvas.deviceScale());
-        DrawableFit fit = style.get(StylePropertyRegistry.OBJECT_FIT);
-        images.fit(image, x, y, width, height, fit, DrawableAlign.CENTER, laid);
+        ObjectFit sized = style.get(StylePropertyRegistry.OBJECT_FIT);
+        images.fit(image, x, y, width, height, sized.size(), style.get(StylePropertyRegistry.OBJECT_POSITION), laid);
+        if (sized == ObjectFit.SCALE_DOWN && (laid[2] > width || laid[3] > height)) {
+            images.fit(image, x, y, width, height, DrawableFit.CONTAIN, style.get(StylePropertyRegistry.OBJECT_POSITION), laid);
+        }
         ImageRendering rendering = style.get(StylePropertyRegistry.IMAGE_RENDERING);
         long loading = canvas.incompleteDraws();
         CgEffect effect = effect();

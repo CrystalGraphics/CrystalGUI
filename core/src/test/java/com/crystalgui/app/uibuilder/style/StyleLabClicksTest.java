@@ -190,26 +190,26 @@ public class StyleLabClicksTest extends UiDocumentTestBase {
         CanvasView stage = first(lab, CanvasView.class);
         assertNotNull("the preview is a canvas", stage);
         assertTrue("which opens on the dark plate, having no text color to contrast with",
-                stage.hasClass(StyleLab.DARK_CLASS));
+                stage.hasState(StyleLab.DARK_STATE));
 
         UIElement light = null;
         for (UIElement each : lab.composedSubtree()) {
-            if (each.hasClass(StyleLab.PICK_CLASS) && each.hasClass(StyleLab.LIGHT_CLASS)) light = each;
+            if (each.hasClass(StyleLab.PICK_CLASS) && each.hasState(StyleLab.LIGHT_STATE)) light = each;
         }
         assertNotNull(light);
         clickCentre(light.box());
         for (int i = 0; i < 4; i++) frame();
-        assertTrue("a pick is kept", stage.hasClass(StyleLab.LIGHT_CLASS));
+        assertTrue("a pick is kept", stage.hasState(StyleLab.LIGHT_STATE));
 
         UIElement dark = null;
         for (UIElement each : lab.composedSubtree()) {
-            if (each.hasClass(StyleLab.PICK_CLASS) && each.hasClass(StyleLab.DARK_CLASS)) dark = each;
+            if (each.hasClass(StyleLab.PICK_CLASS) && each.hasState(StyleLab.DARK_STATE)) dark = each;
         }
         assertNotNull("with a pick per plate", dark);
         clickCentre(dark.box());
         for (int i = 0; i < 4; i++) frame();
-        assertTrue("the pick changed the ground", stage.hasClass(StyleLab.DARK_CLASS));
-        assertFalse("and took the other one off", stage.hasClass(StyleLab.LIGHT_CLASS));
+        assertTrue("the pick changed the ground", stage.hasState(StyleLab.DARK_STATE));
+        assertFalse("and took the other one off", stage.hasState(StyleLab.LIGHT_STATE));
 
         stage.setZoom(4f).setPan(30f, 40f);
         frame();
@@ -234,7 +234,7 @@ public class StyleLabClicksTest extends UiDocumentTestBase {
      * <b>A layer can be taken off its own row.</b>
      *
      * <p>The reorder and remove controls were built all along and drawn at {@code opacity: 0}: the rule
-     * that reveals them names an ancestor carrying both {@code __configurator__} and {@code __style-row__},
+     * that reveals them names an ancestor carrying both {@code configurator} and {@code style-row},
      * which is an inspector declaration row and not a lab's layer row. They held their space and could not
      * be seen, so a stack of five shadows had no way to become four.</p>
      */
@@ -447,6 +447,6 @@ public class StyleLabClicksTest extends UiDocumentTestBase {
         frame();
         assertEquals("both are still in the stack", 2, CssValues.layerStack(shadows.get()).size());
         assertEquals("and only one is live", List.of("#000000FF 0px 1px 2px"), CssValues.layers(shadows.get()));
-        assertTrue(rows.get(1).hasClass(LayerStack.OFF_CLASS));
+        assertTrue(rows.get(1).hasState(LayerStack.OFF_STATE));
     }
 }

@@ -94,7 +94,7 @@ public final class ShaderGraphContribution implements WorkbenchExtension {
         // starter graph (an output node, a couple of inputs) goes in `template`, which is handed the
         // file's name and its directory. @see NewDocumentKind
         workbench.newDocuments().contribute(workbench.owner(), NewDocumentKind.of("shadergraph:new", "Shader Graph")
-                .icon("crystalgui:filetypes/shader")
+                .icon("crystalgui:files/shader")
                 .suffix(".shadergraph")
                 .where(NewDocumentContext::outsideSourceRoots)
                 .at("2_kinds", 20));

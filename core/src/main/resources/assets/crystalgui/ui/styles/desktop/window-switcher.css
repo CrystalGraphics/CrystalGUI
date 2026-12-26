@@ -1,0 +1,127 @@
+/* Window switcher: every open window at once, while Alt+Tab is held.
+ *
+ *   .window-switcher                over the whole desktop
+ *     .window-switcher-panel
+ *       .window-switcher-entry      one window, :state(selected)
+ *         .window-switcher-header
+ *           .window-switcher-icon  .window-switcher-title  .window-switcher-close
+ *         .window-thumbnail         its picture
+ *
+ * A theme sets --switcher-* and --flyout-*.
+ */
+
+.window-switcher {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 200;
+    width: 100%;
+    height: 100%;
+    justify-content: center;
+    align-items: center;
+}
+
+.window-switcher-panel {
+    max-width: 80%;
+    flex-flow: row wrap;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 24px;
+    outline: var(--border-width) solid var(--flyout-border);
+    border-radius: var(--flyout-radius);
+    backdrop-filter: var(--flyout-glass) fallback(var(--flyout-bg));
+}
+
+.window-switcher-entry {
+    flex-direction: column;
+    flex-shrink: 0;
+    padding: 12px;
+    /* Always there, so selecting an entry changes a colour and never the layout */
+    border: 4px solid transparent;
+    border-radius: var(--radius-panel);
+    background-color: transparent;
+    background-clip: padding-box;
+    transition: background-color var(--motion-fade-fast), border-color var(--motion-fade-fast);
+
+    &:hover {
+        background-color: var(--taskbar-entry-hover-bg);
+    }
+
+    /* A ring and no fill, which would hide a picture of any window */
+    &:state(selected) {
+        border-color: var(--switcher-selected-ring);
+        background-color: transparent;
+    }
+
+    > .window-thumbnail {
+        width: 300px;
+        height: 300px;
+        align-self: center;
+        background-color: var(--preview-thumbnail-bg);
+    }
+
+    .window-thumbnail-icon {
+        width: 88px;
+        height: 88px;
+        padding: 16px;
+        border-radius: var(--window-icon-radius);
+
+        &::part(monogram) {
+            font-size: 44px;
+        }
+    }
+}
+
+.window-switcher-header {
+    height: 32px;
+    flex-direction: row;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.window-switcher-icon {
+    width: 28px;
+    height: 28px;
+    padding: 4px;
+    border-radius: var(--window-icon-radius);
+}
+
+.window-switcher-title {
+    width: 0;
+    min-width: 0;
+    flex-grow: 1;
+    flex-shrink: 1;
+    color: var(--switcher-fg);
+    font-size: var(--font-size-body);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.window-switcher-close {
+    display: none;
+    width: 32px;
+    min-width: 0;
+    height: 32px;
+    min-height: 0;
+    flex-shrink: 0;
+    padding: 6px;
+    border-radius: var(--radius-control);
+    background: none;
+    overlay: icon("crystalgui:actions/close");
+    overlay-size: contain;
+    overlay-origin: content-box;
+    color: var(--switcher-fg);
+
+    .window-switcher-entry:hover &,
+    .window-switcher-entry:state(selected) & {
+        display: flex;
+    }
+
+    &:hover {
+        background-color: var(--switcher-close-hover-bg);
+        color: var(--switcher-close-hover-fg);
+    }
+}

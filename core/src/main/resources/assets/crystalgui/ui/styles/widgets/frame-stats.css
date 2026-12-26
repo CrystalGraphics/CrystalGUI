@@ -1,0 +1,46 @@
+/* The frame rate and timings that F3 shows over everything.
+ *
+ *   framestats                  :state(hidden)
+ *     .frame-stats-row          :state(good | warn | bad), :state(spark) for the bar chart, :state(hidden)
+ *                               .frame-stats-head on the first one
+ *
+ * The chart's slower bars are ::highlight(framestats-warn) and ::highlight(framestats-bad).
+ * A theme sets --frame-stats-*.
+ */
+
+framestats {
+    top: 4px;
+    right: 160px;
+    max-width: 600px;
+    padding: 8px 12px;
+    border-radius: var(--radius-small);
+    background-color: var(--frame-stats-bg);
+    color: var(--frame-stats-fg);
+    font-family: var(--font-mono);
+
+    &:state(hidden),
+    :state(hidden) {
+        display: none;
+    }
+
+    .frame-stats-row {
+        font-size: var(--font-size-caption);
+    }
+
+    .frame-stats-head {
+        color: var(--frame-stats-head-fg);
+        font-size: var(--font-size-small);
+    }
+
+    :state(spark) {
+        color: var(--frame-stats-good);
+        cursor: pointer;
+
+        &::highlight(framestats-warn) { color: var(--frame-stats-warn); }
+        &::highlight(framestats-bad)  { color: var(--frame-stats-bad); }
+    }
+
+    :state(good) { color: var(--frame-stats-good); }
+    :state(warn) { color: var(--frame-stats-warn); }
+    :state(bad)  { color: var(--frame-stats-bad); }
+}

@@ -1,0 +1,22 @@
+{
+ "parts-controls": {
+  "inputs": "f6af2c4be2388338",
+  "file": "cf1e5574efb23a90"
+ },
+ "parts-items": {
+  "inputs": "b402c9b1cc87cff3",
+  "file": "497a9e933d5a413a"
+ },
+ "parts-progress": {
+  "inputs": "ed7ba67ec308258e",
+  "file": "99d48254faeb2ae6"
+ },
+ "parts-scrolling": {
+  "inputs": "850c367817153d0c",
+  "file": "a74429b2a9c6cbff"
+ },
+ "parts-tabs": {
+  "inputs": "a0574b5246b0f9bc",
+  "file": "c82f7a6ece8966d5"
+ }
+}

@@ -1,0 +1,120 @@
+# The pictures in docs/css/reference/selectors/states.md
+#   python tools/studio/studio.py take css/reference/selectors/states
+
+page = "docs/css/reference/selectors/states.md"
+images = "docs/images/css/reference/selectors/states"
+examples = []
+
+[[picture]]
+name = "overview"
+window = [20, 20, 820, 520]
+stage = { class = "stage", children = [{ class = "card", children = [{ kind = "button", class = "b", text = "Accept" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { flex-direction: row; flex-wrap: wrap; width: 752px; gap: 16px; padding: 16px; background: #1e2227; }
+.card { width: 352px; height: 200px; align-items: center; justify-content: center; background: #475569; }
+text { color: #f8fafc; font-size: 24px; }
+
+.card { height: 170px; }
+.b { width: 230px; height: 72px; border-radius: 12px; background: #8c6a2f; font-size: 28px; border: 2px solid #c9a15a; }
+.b:hover { background: #d9a93f; }
+.b:active { background: #5c4526; border: 2px solid #ffe08a; }
+.b:disabled { background: #3a3f48; border: 2px solid #5a616d; opacity: 0.6; }
+"""
+crop = ".card"
+around = 0
+columns = 2
+panel = [{ label = "at rest" }, { label = ":hover", do = [["point", ".b", 208, 58]] }, { label = ":active", do = [["press", ".b", 208, 58]] }, { label = ":disabled", stage = { class = "stage", children = [{ class = "card", children = [{ kind = "button", class = "b", text = "Accept", attrs = { enabled = false } }] }] } }]
+
+# ── Focus: one stylesheet, four ways of moving focus ─────────────────────────────────────────────────────────────────
+
+[[picture]]
+name = "focus"
+window = [20, 40, 700, 420]
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "options", children = [{ kind = "textfield", class = "f", state = { placeholder = "Name your wolf" } }, { kind = "button", class = "ok", text = "OK" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 360px; height: 200px; align-items: center; justify-content: center; background: #1e2227; }
+.options { width: 320px; height: 160px; gap: 14px; padding: 18px; justify-content: center; background: #475569; }
+.f { width: 280px; height: 44px; font-size: 20px; }
+.ok { width: 110px; height: 44px; font-size: 20px; }
+
+textfield:focus {
+    outline-color: #ffd257;
+}
+
+button:focus-visible {
+    outline: 3px solid #ffd257;
+}
+
+.options:focus-within {
+    background: #5c4526;
+}
+"""
+crop = ".scene"
+scale = 4
+columns = 2
+cursor = false
+panel = [
+    { label = "nothing focused" },
+    { label = "after a click on the text box", do = [["click", ".f"], ["away"]] },
+    { label = "after Tab to the button", do = [["click", ".f"], ["key", "tab"], ["away"]] },
+    { label = "after a click on the button", do = [["click", ".ok"], ["away"]] },
+]
+
+# ── What the element holds: each element without its state, then with it ────────────────────────────────────────────
+
+[[picture]]
+name = "holds"
+window = [20, 40, 700, 420]
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 360px; height: 160px; flex-direction: row; gap: 30px; align-items: center; justify-content: center; background: #475569; }
+.scene > * { width: 140px; }
+text { color: #f8fafc; font-size: 18px; }
+.scene > checkbox { height: 40px; max-height: 40px; align-self: center; }
+"""
+crop = ".scene"
+scale = 4
+columns = 2
+cursor = false
+panel = [
+    { label = "checkbox:checked", rules = "checkbox:checked {\n    outline: 3px solid #ffd257;\n    outline-offset: 4px;\n}", stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "checkbox", text = "Howl" }, { kind = "checkbox", text = "Howl", state = { checked = true } }] }] } },
+    { label = "switch:checked", rules = "switch:checked {\n    outline: 3px solid #ffd257;\n    outline-offset: 4px;\n}", stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "switch" }, { kind = "switch", state = { checked = true } }] }] } },
+    { label = "progressbar:indeterminate", rules = "progressbar:indeterminate {\n    outline: 3px solid #ffd257;\n    outline-offset: 4px;\n}", stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "progressbar", state = { fraction = 0.6 } }, { kind = "progressbar" }] }] }, moving = true },
+    { label = "textfield:placeholder-shown", rules = "textfield:placeholder-shown {\n    outline: 3px solid #ffd257;\n    outline-offset: 4px;\n}", stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "textfield", state = { placeholder = "Name your wolf", text = "Fang" } }, { kind = "textfield", state = { placeholder = "Name your wolf" } }] }] } },
+    { label = "textfield:required", rules = "textfield:required {\n    outline: 3px solid #ffd257;\n    outline-offset: 4px;\n}", stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "textfield", state = { placeholder = "Nickname" } }, { kind = "textfield", state = { placeholder = "Name" }, attrs = { required = true } }] }] } },
+]
+
+# ── States your Java sets, from attributes ───────────────────────────────────────────────────────────────────────────
+
+[[picture]]
+name = "java"
+window = [20, 40, 700, 420]
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 360px; height: 160px; gap: 14px; align-items: center; justify-content: center; background: #475569; }
+text { color: #f8fafc; font-size: 24px; }
+.quest { padding: 6px 14px; background: #2b3440; }
+
+text:link {
+    color: #7bb3ff;
+}
+
+.quest:target {
+    outline: 2px solid #ffd257;
+}
+
+text:lang(ja) {
+    color: #ffd257;
+}
+"""
+crop = ".scene"
+scale = 4
+columns = 2
+cursor = false
+panel = [
+    { label = "an href on the second", stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "text", text = "Rules" }, { kind = "text", text = "Pack website", attrs = { href = "https://example.com" } }] }] } },
+    { label = "is-target on the second", stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "text", class = "quest", text = "Feed the wolves" }, { kind = "text", class = "quest", text = "Find the lost wolf", attrs = { "is-target" = true } }] }] } },
+    { label = "lang ja on the second", stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "text", text = "Wolf", attrs = { lang = "en" } }, { kind = "text", text = "オオカミ", attrs = { lang = "ja" } }] }] } },
+]

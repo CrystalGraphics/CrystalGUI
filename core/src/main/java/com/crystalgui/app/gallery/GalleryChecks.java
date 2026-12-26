@@ -79,6 +79,7 @@ public final class GalleryChecks {
         }
     }
 
+    // Threads: guarded by the class
     private static final Map<String, Check> CHECKS = new LinkedHashMap<>();
     private static final Map<String, Result> RESULTS = new ConcurrentHashMap<>();
     private static volatile int revision;

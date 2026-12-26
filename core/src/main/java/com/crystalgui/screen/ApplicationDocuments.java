@@ -124,7 +124,7 @@ final class ApplicationDocuments implements AppDocuments {
 
     @Override
     public AppDocument open(ApplicationKind kind) {
-        return open("app:" + kind.id(), kind.id(), CgUiViewport.Threading.fromFlags(), kind.screen().followsGameScale());
+        return open("app:" + kind.id(), kind.id(), CgUiViewport.Threading.fromFlags(), kind.screen());
     }
 
     /** Longest a game-scale page's first frame waits for its content and pictures. */
@@ -149,8 +149,13 @@ final class ApplicationDocuments implements AppDocuments {
         });
     }
 
-    /** {@code app}: whose zoom it draws at, null for the desktop's scale. */
-    private AppDocument open(String name, @Nullable String app, CgUiViewport.Threading threading, boolean gameScale) {
+    private static Connection followScale(UIDocument document, String app, ApplicationKind.Screen screen) {
+        if (screen.followsGameScale()) return followGameScale(document);
+        return screen.hasDesignSize() ? UiScale.bind(document, app, screen) : UiScale.bind(document, app);
+    }
+
+    /** {@code app}: whose zoom it draws at. */
+    private AppDocument open(String name, String app, CgUiViewport.Threading threading, ApplicationKind.Screen screen) {
         UIDocument document = CgUiScreen.newDocument();
         document.styles().addStylesheet(StyleSheet.parse(ClientRoot.SHEET + PopupLayer.SHEET));
         document.useTopLayer(new PopupLayer());
@@ -197,7 +202,7 @@ final class ApplicationDocuments implements AppDocuments {
             // frame shows every picture it asks for, nothing is presented, as vanilla's screen opens with its items
             // drawn; a picture that never comes releases it after HOLD_NANOS
             private long holdingSince;
-            private boolean contentful = !gameScale;
+            private boolean contentful = !screen.followsGameScale();
 
             @Override
             public boolean holds(CgUiPaintContext ctx) {
@@ -220,7 +225,7 @@ final class ApplicationDocuments implements AppDocuments {
                 if (made[0] != null) made[0].fault(cause);
             }
         };
-        Connection scale = gameScale ? followGameScale(document) : UiScale.bind(document, app);
+        Connection scale = followScale(document, app, screen);
         Entry entry = new Entry(this, viewport, content, scale);
         made[0] = new AppDocument(document, entry);
         entry.document = made[0];

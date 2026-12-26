@@ -1,5 +1,8 @@
 package com.crystalgui.style;
 
+import com.crystalgui.style.animation.AnimationTimeline;
+import com.crystalgui.style.animation.AnimationRange;
+import com.crystalgui.style.animation.AnimationPhase;
 import com.crystalgui.style.property.StyleProperty;
 import java.util.Collection;
 import java.util.Set;
@@ -37,6 +40,167 @@ public interface Styleable extends StyleScope {
     Collection<String> getClasses();
 
     boolean hasClass(String className);
+
+    /** One of its CSS animations started, began another iteration or ended. */
+    /** Its {@code ::before} or {@code ::after} style is another one: whoever draws them lays itself out again. */
+    default void generatedContentChanged() {
+    }
+
+    /**
+     * Whether a {@code ::before} or {@code ::after} here gets an element of its own, which takes every property. Where
+     * it doesn't, the owner draws the content in its own text, so only what can't move that text applies.
+     */
+    default boolean generatesBoxes() {
+        return false;
+    }
+
+    /** The element this is the {@code ::before} or {@code ::after} box of, or null. */
+    @Nullable
+    default Styleable generatedFor() {
+        return null;
+    }
+
+    /** Which of them it is, or null. */
+    @Nullable
+    default String generatedName() {
+        return null;
+    }
+
+    /** Whether a pseudo-element written {@code name} chooses this generated element. */
+    default boolean isPseudo(String name) {
+        return name.equals(generatedName());
+    }
+
+    /** Whether it has carousel controls to bring up to date. */
+    default boolean hasScrollControls() {
+        return false;
+    }
+
+    /** Its {@code ::scroll-button()}s, {@code scroll-marker-group} or {@code scroll-target-group} may be others. */
+    default void scrollControlsChanged() {
+    }
+
+    default boolean isTargetCurrent() {
+        return false;
+    }
+
+    default boolean isTargetBefore() {
+        return false;
+    }
+
+    default boolean isTargetAfter() {
+        return false;
+    }
+
+    /** The nearest {@code container-type} ancestor, of that name unless it is empty; null for none. */
+    @Nullable
+    default Styleable containerAbove(String name) {
+        return null;
+    }
+
+    /** The nearest {@code container-type: scroll-state} ancestor, of that name unless it is empty; null for none. */
+    @Nullable
+    default Styleable scrollStateContainerAbove(String name) {
+        return null;
+    }
+
+    /** Whether {@code scroll-state(feature: value)} holds of it. */
+    default boolean scrollStateHolds(String feature, String value) {
+        return false;
+    }
+
+    /** Every answer {@code scroll-state()} can have for it, as bits: it changes when a container must be matched again. */
+    default long scrollStateSignature() {
+        return 0L;
+    }
+
+    /** The content width and height it was last laid out at, {@code NaN} where it has no box. */
+    default float[] contentSize() {
+        return new float[] {Float.NaN, Float.NaN};
+    }
+
+    /** Whether the {@code timeline-trigger} {@code name} is active, given whether it was: -1 where there is none. */
+    default int triggerState(String name, boolean wasActive) {
+        return -1;
+    }
+
+    /**
+     * How far along {@code range} of a scroll or view timeline this element is: 0 at its start, 1 at its end, outside
+     * that before or after it; NaN where there is no such timeline.
+     */
+    /** The laid-out width or height, in CSS pixels; NaN where there is no box. */
+    default float measuredSize(boolean horizontal) {
+        return Float.NaN;
+    }
+
+    /** The scroll offsets a view timeline's cover range starts and ends at, in CSS pixels; null without a box or scroller. */
+    @Nullable
+    default double[] viewOffsets(AnimationTimeline timeline) {
+        return null;
+    }
+
+    default double edgeProgress(AnimationTimeline timeline, AnimationRange range, AnimationRange.Edge edge) {
+        return Double.NaN;
+    }
+
+    /** Whether a compositor can move this element's own picture: it has a box, and no backdrop drawn in place. */
+    default boolean canPlayOnCompositor() {
+        return false;
+    }
+
+    /** Whether it has been laid out: a box to play on, or none yet because it joined since the last layout. */
+    default boolean laidOut() {
+        return true;
+    }
+
+    /** A compositor started or stopped playing an animation on it: its picture is recorded again, once. */
+    default void compositorChanged() {
+    }
+
+    default double timelineProgress(AnimationTimeline timeline, AnimationRange range) {
+        return Double.NaN;
+    }
+
+    /** Marks everything inside it to be matched again. False where it has left the document. */
+    default boolean markContents(StyleEngine engine) {
+        return false;
+    }
+
+    default void animationEvent(String name, AnimationPhase phase) {
+    }
+
+    default void transitionEvent(String property, com.crystalgui.style.transition.TransitionPhase phase) {
+    }
+
+    /**
+     * Attribute {@code name}'s value as an {@code [name=value]} selector reads it, or null for one there is none of: a
+     * string as it is, an enum hyphenated, anything else its {@code toString()}.
+     */
+    @Nullable
+    default String attributeText(String name) {
+        return null;
+    }
+
+    /**
+     * Whether the sheets outside this element's shadow tree style it too, which they otherwise never do: an
+     * {@code svg}'s {@code use} copy is the case. Combinators still stop at the shadow root.
+     */
+    default boolean takesOuterRules() {
+        return false;
+    }
+
+    /**
+     * Whether this is only ever copied and never shown itself, as what is in an svg's {@code defs} is: a variable it
+     * has no value for is one its copies set, so nothing is said of it.
+     */
+    default boolean isTemplate() {
+        return false;
+    }
+
+    /** The language here, a BCP 47 tag, or empty: what {@code :lang()} asks. */
+    default String contentLanguage() {
+        return "";
+    }
 
     /** The type a selector's type component matches against. */
     String tagName();
@@ -114,6 +278,17 @@ public interface Styleable extends StyleScope {
     /** This element's {@code ::part()} name when it is a part of its host's shadow tree, else null. */
     @Nullable
     String partName();
+
+    /** The element this is the {@code ::backdrop} of, or null. */
+    @Nullable
+    default Styleable backdropOf() {
+        return null;
+    }
+
+    /** {@code :has-slotted}: a slot with something assigned to it. */
+    default boolean hasSlotted() {
+        return false;
+    }
 
     /**
      * Whether this is open: a dialog or popover showing, a find bar or menu bar opened. False by default.

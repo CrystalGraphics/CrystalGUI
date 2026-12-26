@@ -24,14 +24,14 @@ import java.util.List;
  */
 public final class NotesView implements DocumentEditor {
 
-    /** The panel. `ua/panels.css` would size it; the example ships no sheet of its own. */
-    public static final String CLASS = "__notes__";
+    /** The panel. `workbench/problems.css` would size it; the example ships no sheet of its own. */
+    public static final String CLASS = "notes";
 
     /** One row — a checkbox, its text, and a way to drop it. */
-    public static final String ROW_CLASS = "__notes-row__";
+    public static final String ROW_CLASS = "notes-row";
 
     /** The line along the bottom that adds one. */
-    public static final String ADD_CLASS = "__notes-add__";
+    public static final String ADD_CLASS = "notes-add";
 
     private final NotesModel model;
     private final UIElement root = new UIElement();

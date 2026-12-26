@@ -1,0 +1,54 @@
+{
+ "alignment-baseline": {
+  "inputs": "fc2ec532793ebac6",
+  "file": "fd033ffa4b9dcf8b"
+ },
+ "baseline-shift": {
+  "inputs": "a2b9b256fcc980bb",
+  "file": "3e3d096171e69a59"
+ },
+ "css-text": {
+  "inputs": "311a30d0de0881fa",
+  "file": "3ea44b006f94d039"
+ },
+ "dominant-baseline": {
+  "inputs": "d59b496f407c59b9",
+  "file": "2510b7e77af64c4d"
+ },
+ "lists": {
+  "inputs": "09f18f7d4c88696a",
+  "file": "32417e2ad83151ef"
+ },
+ "made": {
+  "inputs": "fe16ce18e75d4b53",
+  "file": "181ac2f77427b0bc"
+ },
+ "start": {
+  "inputs": "7cf6fe12740975ae",
+  "file": "5c0bfc724d1d9f67"
+ },
+ "text-anchor": {
+  "inputs": "1a017b7b8c36dd59",
+  "file": "3636276c2ea4b732"
+ },
+ "text-length": {
+  "inputs": "119a99a404f99e5d",
+  "file": "7ff93b013e287b6c"
+ },
+ "text-path": {
+  "inputs": "82a923b2b0c552c2",
+  "file": "122e00dd013b50b1"
+ },
+ "tspan": {
+  "inputs": "dbb104c4b4eec215",
+  "file": "6c8e54b13626cef3"
+ },
+ "unicode-bidi": {
+  "inputs": "c7e73bff92080afd",
+  "file": "a1e80b9df9d212ef"
+ },
+ "writing-mode": {
+  "inputs": "05892f0be2db2ea4",
+  "file": "e0df84a81d98e0d8"
+ }
+}

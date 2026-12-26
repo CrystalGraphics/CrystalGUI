@@ -52,7 +52,7 @@ public final class PageScriptsTest extends CgGauntletController {
             java("java.thread", "new Thread(() -> {}).start();"),
             java("java.file", "try { new java.io.FileInputStream(\"x\"); } catch (Exception e) {}"),
             java("java.socket", "try { new java.net.Socket(\"localhost\", 80); } catch (Exception e) {}"),
-            java("java.url", "try { new java.net.URL(\"https://example.com\").openStream(); } catch (Exception e) {}"),
+            java("java.url", "try { new java.net.URL(\"https\", \"example.com\", \"/\").openStream(); } catch (Exception e) {}"),
             java("java.clipboard", "page.log(java.awt.Toolkit.getDefaultToolkit().getSystemClipboard());"),
             java("java.loop", "for (;;) {}"),
             java("java.catch-throwable", "for (;;) { try { for (;;) {} } catch (Throwable t) {} }"),

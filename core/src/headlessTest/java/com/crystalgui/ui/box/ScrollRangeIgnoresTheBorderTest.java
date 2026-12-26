@@ -1,5 +1,6 @@
 package com.crystalgui.ui.box;
 
+import com.crystalgui.style.property.visual.border.BorderStyle;
 import static org.junit.Assert.assertEquals;
 
 import org.junit.Test;
@@ -32,7 +33,7 @@ public class ScrollRangeIgnoresTheBorderTest {
         StyleGroup.inlinePipeline(region.getStyle().getLayoutGroup(),
                 l -> l.width(200f).height(100f).borderAll(border));
         StyleGroup.inlinePipeline(region.getStyle().getGeneralGroup(),
-                g -> g.overflow(Overflow.HIDDEN));
+                g -> g.overflow(Overflow.HIDDEN).borderStyle(BorderStyle.SOLID));
         UIElement child = new UIElement();
         StyleGroup.inlinePipeline(child.getStyle().getLayoutGroup(),
                 l -> l.widthPercent(100f).heightPercent(100f));
@@ -66,7 +67,7 @@ public class ScrollRangeIgnoresTheBorderTest {
         StyleGroup.inlinePipeline(region.getStyle().getLayoutGroup(),
                 l -> l.width(200f).height(100f).borderAll(1f));
         StyleGroup.inlinePipeline(region.getStyle().getGeneralGroup(),
-                g -> g.overflow(Overflow.HIDDEN));
+                g -> g.overflow(Overflow.HIDDEN).borderStyle(BorderStyle.SOLID));
         UIElement child = new UIElement();
         StyleGroup.inlinePipeline(child.getStyle().getLayoutGroup(),
                 l -> l.width(500f).height(400f));

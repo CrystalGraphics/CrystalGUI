@@ -2,6 +2,11 @@ package com.crystalgui.harness.scene;
 
 import com.crystalgui.app.bank.BankExample;
 import com.crystalgui.core.settings.PreferencesStore;
+import com.crystalgui.desktop.app.AppWindow;
+import com.crystalgraphics.easing.CgEasings;
+import com.crystalgui.style.animation.AnimatedValue;
+import com.crystalgui.style.animation.Animation;
+import com.crystalgui.widget.control.Slider;
 import com.crystalgui.desktop.app.DesktopApplicationHost;
 
 import com.crystalgui.screen.CgUiScreen;
@@ -9,7 +14,7 @@ import com.crystalgraphics.harness.ui.HarnessServer;
 import com.crystalgraphics.harness.ui.HarnessUi;
 import com.crystalgraphics.platform.input.CgKeyCodes;
 import com.crystalgraphics.platform.input.CgSystemInput;
-import com.crystalgui.ui.service.Animation;
+import com.crystalgui.ui.service.FrameScheduler;
 import com.crystalgui.app.crystaleditor.CrystalEditor;
 import com.crystalgui.workbench.app.WorkbenchApplication;
 import com.crystalgui.core.window.WindowPolicy;
@@ -37,6 +42,8 @@ import com.crystalgraphics.platform.input.CgMouseCodes;
 import com.crystalgui.app.frameprofiler.FrameProfiler;
 import com.crystalgui.app.frameprofiler.ChainsTab;
 import com.crystalgui.app.frameprofiler.FrameImageView;
+import com.crystalgui.app.frameprofiler.AnimationsTab;
+import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.app.frameprofiler.FrameProfilerPanel;
 import com.crystalgui.app.frameprofiler.HintsTab;
 import com.crystalgui.app.frameprofiler.ProfilerModel;
@@ -129,7 +136,7 @@ import org.joml.Vector2f;
  *       and the bottom, and its caption can never leave the top. Push one into a corner to see which
  *       edges give. <i>(W1)</i></li>
  *   <li><b>Drag any edge or corner.</b> All eight handles come from {@code resize: both} in
- *       {@code ua/desktop.css} — nothing in {@code WindowFrame} builds them. <i>(W1)</i></li>
+ *       {@code desktop/taskbar.css} — nothing in {@code WindowFrame} builds them. <i>(W1)</i></li>
  *   <li><b>Overlap them and click the one behind.</b> It comes forward <em>and the click still
  *       lands</em> — press a button in a background window and watch it both raise the window and
  *       press. The caption of the active one is coloured; the rest go quiet. <i>(W2)</i></li>
@@ -221,7 +228,7 @@ import org.joml.Vector2f;
  *   <li><b>The tick counter is an OWNED hook.</b> The old one was a {@code UIFrameTicker} that had to
  *       return false once its element left the tree, and re-register itself from {@code onShown}
  *       because registration was one-way — the widget's half of the freeze, and the half that is
- *       invisible when it is missing. {@code Animation.every(owner, hook)} is dropped when the owner
+ *       invisible when it is missing. {@code FrameScheduler.every(owner, hook)} is dropped when the owner
  *       is frozen, so the counter is only a counter now. The demonstration is unchanged; the contract
  *       it was demonstrating is gone.</li>
  *   <li><b>The modal is {@code attachOwned}</b> where the old scene called
@@ -256,6 +263,8 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
 
     @Override
     public void init(HarnessContext ctx) {
+        // In Preferences beside the shipped themes: what one made of variables alone can change
+        if (ThemeRegistry.get("harness:phosphor") == null) ThemeRegistry.registerTheme("harness:phosphor");
         ui = ctx.getUi();
         ui.sceneKeys(this::desktopKey);
         ui.afterFrames(frame -> afterDesktop(ctx, frame));
@@ -274,7 +283,7 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
         // HIDE_ON_CLOSE, so one window in the scene demonstrates the other half of the policy: its
         // close button minimises rather than destroys.
         welcome.setPolicy(WindowPolicy.HIDE_ON_CLOSE).setKey("desktop:welcome");
-        welcome.setIcon("crystalgui:package");
+        welcome.setIcon("crystalgui:symbols/package");
         welcome.moveTo(48, 48).resizeTo(500, 420);
         welcome.content().append(paragraph(
                 "CrystalOS — geometry, chrome, stacking.",
@@ -314,19 +323,17 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
         // A KEY IS WHAT A RECORD CAN NAME A WINDOW BY; without one a window is anonymous and comes back
         // at its default place every run.
         inspector.setKey("desktop:geometry");
-        inspector.setIcon("crystalgui:code");
+        inspector.setIcon("crystalgui:files/any");
         inspector.moveTo(300, 500).resizeTo(600, 300);
         readout = new UIText("");
         inspector.content().append(readout);
         // After layout, so the numbers are this frame's boxes
-        document.animation().afterLayout(inspector, delta -> {
+        document.scheduler().afterLayout(inspector, delta -> {
             refreshReadout();
-            return true;
         });
         // -Dcrystalgui.harness.desktop.follow=true: the document takes FOLLOW_BUSY_MS a frame while the drag runs
-        if (FOLLOW_SHOT) document.animation().every(inspector, delta -> {
+        if (FOLLOW_SHOT) document.scheduler().every(inspector, delta -> {
             if (followBusy) sleepQuietly(FOLLOW_BUSY_MS);
-            return true;
         });
         inspector.content().append(focusRow("Gamma", "Delta"));
         inspector.content().append(modalButton(inspector));
@@ -405,7 +412,7 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
      * <p><b>An OWNED hook, where the old scene needed the widget's own half of the contract.</b> That
      * version was a {@code UIFrameTicker} which had to return false once its element left the tree, and
      * re-register itself from {@code onShown} because registration was one-way. Both are gone:
-     * {@code Animation.every} is dropped when its owner is frozen or disconnected, and the
+     * {@code FrameScheduler.every} is dropped when its owner is frozen or disconnected, and the
      * {@code onShown} line below asks for it back. Restoring resumes the count rather than resetting
      * it, which is the difference between retention and a window that was rebuilt.</p>
      */
@@ -413,13 +420,12 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
         UIText label = new UIText("ticks 0");
         frame.content().append(label);
         int[] ticks = {0};
-        Animation.Hook tick = delta -> {
+        FrameScheduler.Hook tick =   delta -> {
             label.setText("ticks " + (++ticks[0]));
-            return true;
         };
         // IF ABSENT: a hidden window's hook is frozen, not dropped, so a show would otherwise add a second.
-        frame.onShown.connect(persisted -> document.animation().everyIfAbsent(frame, tick));
-        document.animation().everyIfAbsent(frame, tick);
+        frame.onShown.connect(persisted -> document.scheduler().everyIfAbsent(frame, tick));
+        document.scheduler().everyIfAbsent(frame, tick);
     }
 
     /**
@@ -489,6 +495,13 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
         // Waited for, which is why they are off unless asked.
         if (probing()) viewport.run(() -> afterFrame(ctx, frame, workStart));
         if (FOLLOW_SHOT) driveFollowShot(ctx);
+        // Once the desktop has settled, as the startup capture waits for
+        if (MOTION_CLIPS && viewport.presentedFrames() > 60) {
+            if (motionClips == null) motionClips = new MotionClipsProbe(desktop, viewport, ui::hide, ui::showDesktop);
+            String shot = motionClips.frame();
+            if (shot != null && MOTION_CLIPS_CAPTURE) ctx.getArtifactService().requestClipFrame(shot);
+            motionClipsDone = motionClips.done();
+        }
         if (baseline != null && baseline.frame()) baselineDone = true;
         // Late enough that the first window's placement, the entry animations and the editor's own
         // deferred rebuilds have all settled -- a capture at frame 5 photographs a desktop that is
@@ -605,7 +618,7 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
 
     private boolean probing() {
         return traceCost != null || hoverSweep != null || emojiScroll != null || closeWhenClean || graphCost != null || PROFILER_SHOT
-                || MINIMISE_SHOT || THEMED || bankCanvas != null;
+                || MINIMISE_SHOT || THEMED || bankCanvas != null || PROFILER_ANIMATIONS;
     }
 
     private void afterFrame(HarnessContext ctx, FrameInfo frame, long workStart) {
@@ -622,7 +635,8 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
         String graphShot = graphCost == null ? null : graphCost.captureNow();
         if (graphShot != null) ctx.getArtifactService().requestCapture(graphShot);
         if (graphCost != null && graphCost.frame()) graphCostDone = true;
-        if (PROFILER_SHOT) driveProfilerShot(ctx, frame.getFrameNumber());
+        if (PROFILER_SHOT && !PROFILER_ANIMATIONS) driveProfilerShot(ctx, frame.getFrameNumber());
+        if (PROFILER_ANIMATIONS) driveAnimationsTab(ctx, frame.getFrameNumber());
         if (MINIMISE_SHOT) driveMinimiseShot(ctx);
         if (bankCanvas != null && bankCanvas.frame()) bankCanvas = null;
         // Once the desktop has settled, as the startup capture waits for
@@ -639,6 +653,15 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
 
     private ThemedAppProbe themed;
     private volatile boolean themedDone;
+
+    /** {@code -Dcrystalgui.harness.desktop.motionClips=true}. @see MotionClipsProbe */
+    private static final boolean MOTION_CLIPS = Boolean.getBoolean("crystalgui.harness.desktop.motionClips");
+    /** {@code .motionClips.capture=false} plays the motions with nothing photographed: their trace, without a capture's cost. */
+    private static final boolean MOTION_CLIPS_CAPTURE =
+            !"false".equals(System.getProperty("crystalgui.harness.desktop.motionClips.capture"));
+
+    private MotionClipsProbe motionClips;
+    private boolean motionClipsDone;
 
     /** {@code -Dcrystalgui.harness.desktop.bank.canvas=true}: the bank's scripted chart measured. @see BankCanvasProbe */
     private static final boolean BANK_CANVAS = Boolean.getBoolean("crystalgui.harness.desktop.bank.canvas");
@@ -1152,12 +1175,12 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
 
             @Override
             public int hooks() {
-                return document.animation().hookCount();
+                return document.scheduler().hookCount();
             }
 
             @Override
             public int afterLayoutHooks() {
-                return document.animation().afterLayoutCount();
+                return document.scheduler().afterLayoutCount();
             }
 
             /** An unwired input's constant, the way a port editor writes it, and the recompile its binder asks for. */
@@ -1552,7 +1575,7 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
             case 172 -> click(gear());
             case 176 -> {
                 log("gear: settings open " + panel.isSettingsOpen() + ", gear lit "
-                        + (gear() != null && gear().hasClass(WindowChrome.ACTION_ON_CLASS))
+                        + (gear() != null && gear().hasState(WindowChrome.ACTION_ON_STATE))
                         + ", summary: " + panel.settingsPage().summaryText());
                 shot("20-settings");
             }
@@ -1851,7 +1874,7 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
             sparkRow = null;
             if (readout != null) {
                 for (UIText row : readout.rows()) {
-                    if (row.hasClass(FrameStatsOverlay.SPARK_CLASS)) sparkRow = row;
+                    if (row.hasState(FrameStatsOverlay.SPARK_STATE)) sparkRow = row;
                 }
             }
             if (sparkRow != null) {
@@ -1956,6 +1979,139 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
             profilerShotDone = true;
         }
     }
+    // ── -Dcrystalgui.harness.desktop.profiler.animations=true: the profiler's Animations tab ──
+
+    private static final boolean PROFILER_ANIMATIONS = Boolean.getBoolean("crystalgui.harness.desktop.profiler.animations");
+    private UIElement beacon;
+    /** The profiler's own document, and the tab in it: touched only through that document's execute. */
+    private UIDocument profilerDocument;
+    private AnimationsTab animationsTab;
+    private boolean animationsDone;
+
+    /**
+     * A CSS animation and an interrupted spring transition on the desktop's own document, listed in the profiler's
+     * Animations tab, one scrubbed, the document slowed to 25% and paused. The profiler runs in a document of its own,
+     * so the tab is driven on that document's thread, by its buttons' own signals.
+     */
+    private void driveAnimationsTab(HarnessContext ctx, long frameNumber) {
+        shotContext = ctx;
+        int step = (int) (frameNumber - PROFILER_SHOT_AT);
+        if (frameNumber == 50) {
+            FrameStatsOverlay readout = FrameStatsOverlay.of(document);
+            if (readout != null && readout.isShowing()) FrameStatsOverlay.toggleOn(document);
+            profilerWindow = FrameProfiler.openOn(desktop).frame();
+            profilerWindow.maximize();
+            return;
+        }
+        if (step < 0) {
+            if (profilerDocument == null && frameNumber > 50) {
+                for (Application app : desktop.applications().running(FrameProfiler.KIND)) {
+                    AppWindow main = DesktopApplicationHost.mainOf(app);
+                    if (main != null) profilerDocument = main.applicationDocument();
+                }
+            }
+            return;
+        }
+        if (profilerDocument == null) {
+            log("animations: the profiler has no document of its own");
+            animationsDone = true;
+            return;
+        }
+        UIDocument shell = document;
+        switch (step) {
+            case 0 -> {
+                shell.styles().addStylesheet(StyleSheet.parse(
+                        "@keyframes harness-beacon { to { opacity: 0.3; } }"
+                                + " .harness-beacon { position: absolute; left: 40px; top: 40px; width: 60px; height: 60px;"
+                                + " margin-left: 0px; background-color: #4a90d9; animation: harness-beacon 8s linear;"
+                                + " transition: margin-left 3s linear; }"
+                                + " .harness-beacon.go { margin-left: 300px; }"
+                                + " .harness-beacon.back { margin-left: 80px; transition: margin-left 3s spring(0.3); }",
+                        "the animations tab probe"));
+                beacon = new UIElement().addClass("harness-beacon");
+                shell.append(beacon);
+                onProfiler(() -> {
+                    FrameProfilerPanel panel = null;
+                    for (UIElement each : profilerDocument.composedSubtree()) {
+                        if (each instanceof FrameProfilerPanel found) panel = found;
+                    }
+                    if (panel == null) return;
+                    panel.tabs().selectTab(panel.animationsTab());
+                    animationsTab = panel.animations();
+                });
+            }
+            case 10 -> beacon.addClass("go");
+            case 40 -> beacon.addClass("back");
+            case 44 -> onProfiler(() -> {
+                if (animationsTab == null) return;
+                StringBuilder names = new StringBuilder();
+                for (AnimationsTab.Target target : animationsTab.targets()) names.append(" [").append(target.label()).append(']');
+                log("animations: targets" + names);
+                animationsTab.choose(shell);
+            });
+            case 50 -> {
+                onProfiler(() -> {
+                    if (animationsTab == null) return;
+                    for (AnimationsTab.Row row : animationsTab.rows()) {
+                        log("animations: " + row.title() + " | " + row.details() + " | " + row.carries());
+                    }
+                });
+                shot("animations-list");
+            }
+            case 52 -> onProfiler(() -> {
+                AnimationsTab.Row row = beaconRow();
+                if (row == null) return;
+                row.slider().setValue(0.25f);
+                log("scrub: " + row.title() + " to a quarter");
+            });
+            case 58 -> {
+                for (Animation each : beacon.getAnimations()) {
+                    log("on the desktop: " + each.origin() + " " + each.playState() + " at " + Math.round(each.currentTime()));
+                }
+                onProfiler(() -> {
+                    AnimationsTab.Row row = beaconRow();
+                    if (row != null) log("scrubbed: " + row.title() + " | " + row.details());
+                });
+                shot("animations-scrubbed");
+            }
+            case 60 -> onProfiler(() -> {
+                if (animationsTab != null) animationsTab.speedButtons().get(1).onPressed.emit();
+            });
+            case 64 -> log("speed: document playback rate " + shell.timeline().playbackRate());
+            case 66 -> onProfiler(() -> {
+                if (animationsTab != null) animationsTab.pauseButton().onPressed.emit();
+            });
+            case 70 -> {
+                log("pause: document paused " + shell.timeline().paused());
+                shot("animations-paused");
+            }
+            case 72 -> onProfiler(() -> {
+                if (animationsTab == null) return;
+                animationsTab.pauseButton().onPressed.emit();
+                animationsTab.speedButtons().get(0).onPressed.emit();
+            });
+            case 78 -> {
+                log("restored: paused " + shell.timeline().paused() + ", rate " + shell.timeline().playbackRate());
+                animationsDone = true;
+            }
+            default -> { }
+        }
+    }
+
+    /** The beacon's transition's row: the one the probe scrubs, whatever else is animating. */
+    @Nullable
+    private AnimationsTab.Row beaconRow() {
+        if (animationsTab == null) return null;
+        for (AnimationsTab.Row row : animationsTab.rows()) {
+            if (row.title().contains("margin-left") && row.title().contains("harness-beacon")) return row;
+        }
+        return null;
+    }
+
+    private void onProfiler(Runnable work) {
+        profilerDocument.execute(work);
+    }
+
     private int labelBefore;
     private long imagesFrom;
     private long pausedOn;
@@ -2001,7 +2157,7 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
         SplitView split = splitOf0(panel);
         if (split == null) return null;
         for (UIElement each : split.composedChildren()) {
-            if (each.hasClass("__divider__")) return each;
+            if (each.hasClass(SplitView.DIVIDER_CLASS)) return each;
         }
         return null;
     }
@@ -2205,17 +2361,21 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
         // A REAL DURATION, ticked rather than set once: progress that is only ever written at the moment
         // the window opens draws a bar nobody sees move, which demonstrates the slot and not the feature.
         frame.setProgress(0f);
-        document.animation().every(frame, delta -> {
-            if (frame.state() == WindowState.DESTROYED) return false;
-            float next = frame.progress() + delta * 0.25f;
-            frame.setProgress(next);
-            if (next < 1f) return true;
-            // Done: the fill goes away and the badge with it, which is the half that rots when nobody
-            // writes it -- a badge only ever added says "3 errors" for the rest of the session.
-            frame.setProgress(-1f);
-            frame.setBadge(null);
-            return false;
-        });
+        new AnimatedValue(frame, new AnimatedValue.Listener() {
+            @Override
+            public void changed(AnimatedValue value) {
+                frame.setProgress(value.value());
+            }
+
+            @Override
+            public void ended(AnimatedValue value, boolean arrived) {
+                if (!arrived) return;
+                // Done: the fill goes away and the badge with it, which is the half that rots when nobody
+                // writes it -- a badge only ever added says "3 errors" for the rest of the session.
+                frame.setProgress(-1f);
+                frame.setBadge(null);
+            }
+        }, 0f).animateTo(4.0, CgEasings.LINEAR, 1f);
     }
 
     /**
@@ -2255,7 +2415,7 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
     private void spawnCascadedWindow() {
         spawned++;
         WindowFrame window = desktop.addWindow(new WindowFrame("Window " + spawned));
-        window.setIcon("crystalgui:file-text");
+        window.setIcon("crystalgui:files/text");
         window.resizeTo(400, 240);
         window.content().append(new UIText("Cascaded, not placed."));
         window.content().append(focusRow("One", "Two"));
@@ -2270,7 +2430,8 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
 
     @Override
     public boolean isRunning() {
-        return !profilerShotDone && !traceCostDone && !graphCostDone && !hoverSweepDone && !emojiScrollDone && !baselineDone && !themedDone;
+        return !profilerShotDone && !traceCostDone && !graphCostDone && !hoverSweepDone && !emojiScrollDone && !baselineDone && !themedDone
+                && !motionClipsDone && !animationsDone;
     }
 
     @Override
@@ -2285,7 +2446,7 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
 
     @Override
     public boolean shouldShutdownOnComplete() {
-        return PROFILER_SHOT || TRACE_COST || BASELINE || THEMED;
+        return PROFILER_SHOT || TRACE_COST || BASELINE || THEMED || MOTION_CLIPS;
     }
 
     private ProfilerSettings profilerSettings() {

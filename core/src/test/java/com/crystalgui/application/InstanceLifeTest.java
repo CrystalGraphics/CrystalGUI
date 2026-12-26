@@ -27,6 +27,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotSame;
 import static org.junit.Assert.assertSame;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
 /** One state machine an instance: a host's gestures, the idle reset on a fake clock, and an eviction rebuilt equal. */
@@ -119,6 +120,37 @@ public class InstanceLifeTest {
     @After
     public void restore() {
         Desktop.setAnimationsEnabled(animationsWere);
+    }
+
+    /** A frame is built once and stays round every page, the one it opens at included, and a dialog covers it. */
+    @Test
+    public void aFrameStaysRoundEveryPage() {
+        List<UIElement> frames = new ArrayList<>();
+        UIElement[] content = new UIElement[1];
+        Navigator nav = nav(launch(kind("test:framed", b -> b.frame((app, pages) -> {
+            UIElement frame = new UIElement().append(content[0] = new UIElement().append(pages));
+            frames.add(frame);
+            return frame;
+        }))));
+        UIElement list = nav.page();
+        assertTrue(content[0].contains(list));
+        nav.replace("detail");
+        assertTrue("the next page is in it too", content[0].contains(nav.page()));
+        assertFalse(content[0].contains(list));
+        nav.dialog("list");
+        assertEquals("built once", 1, frames.size());
+        assertSame("the frame, then the dialogs over it", frames.get(0), nav.children().get(0));
+        assertFalse("a dialog is over the frame, not in it", nav.children().get(1).children().isEmpty());
+    }
+
+    /** A launch that throws is shown as a fault, so the navigator itself is asked. */
+    @Test
+    public void aFrameThatLeavesThePagesOutFailsByName() {
+        Navigator nav = nav(launch(kind("test:unplaced", b -> { })));
+        IllegalStateException failed = assertThrows(IllegalStateException.class, () -> nav.useFrame(pages -> new UIElement()));
+        assertTrue(failed.getMessage(), failed.getMessage().contains("test:unplaced"));
+        ApplicationKind.Builder pageless = ApplicationKind.define("test:pageless").frame((app, pages) -> pages);
+        assertThrows(IllegalStateException.class, pageless::build);
     }
 
     private Application launch(ApplicationKind kind) {

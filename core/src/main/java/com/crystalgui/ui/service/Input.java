@@ -185,6 +185,8 @@ public final class Input implements CgSystemInput.Mouse, CgSystemInput.Keyboard 
     }
 
     private @Nullable UIElement pressTarget;
+    /** What is {@code :active}: the press target and all it is inside, as they were at the press. */
+    private final List<UIElement> active = new ArrayList<>();
     private @Nullable UIElement keyboardPressTarget;
     private @Nullable UIElement capture;
     private float scrollDelta;
@@ -203,8 +205,11 @@ public final class Input implements CgSystemInput.Mouse, CgSystemInput.Keyboard 
     private boolean movedSincePress = true;
     private long lastWheelMillis;
 
-    /** The latch's clock. Not the event's: a 1.7.10 host stamps a wheel with -1 so multi-click timing cannot drift. */
-    private LongSupplier wheelClock = System::currentTimeMillis;
+    /**
+     * The input's clock, in ms: the wheel latch's and a drag's speed. Not the event's: a 1.7.10 host stamps a wheel with
+     * -1 so multi-click timing cannot drift.
+     */
+    private LongSupplier clock = System::currentTimeMillis;
 
     private @Nullable Chords chords;
 
@@ -666,7 +671,7 @@ public final class Input implements CgSystemInput.Mouse, CgSystemInput.Keyboard 
     public UIElement wheelLatch() {
         UIElement latched = wheelLatch;
         if (latched == null) return null;
-        if (latched.document() == null || wheelClock.getAsLong() - lastWheelMillis > WHEEL_LATCH_TIMEOUT_MS) {
+        if (latched.document() == null || clock.getAsLong() - lastWheelMillis > WHEEL_LATCH_TIMEOUT_MS) {
             wheelLatch = null;
             return null;
         }
@@ -678,9 +683,14 @@ public final class Input implements CgSystemInput.Mouse, CgSystemInput.Keyboard 
         wheelLatch = scroller;
     }
 
-    /** Where the latch reads the time from, in ms. For a test that steps it. */
-    public void useWheelClock(LongSupplier millis) {
-        this.wheelClock = millis;
+    /** Where the input reads the time from, in ms: the wheel latch and a drag's speed. For a test that steps it. */
+    public void useClock(LongSupplier millis) {
+        this.clock = millis;
+    }
+
+    /** The input's time now, in ms. @see #useClock */
+    public long millis() {
+        return clock.getAsLong();
     }
 
     /**
@@ -761,7 +771,7 @@ public final class Input implements CgSystemInput.Mouse, CgSystemInput.Keyboard 
         }
         Focus focus = document.focus();
         Box box = document.boxes().hitTest(x, y, b -> focus.isInert(b.node()));
-        return box == null ? null : box.node();
+        return box == null ? null : box.node().refineHit(x, y);
     }
 
     /**
@@ -929,8 +939,8 @@ public final class Input implements CgSystemInput.Mouse, CgSystemInput.Keyboard 
         if (event.wheelDelta() != 0f) {
             // READ BEFORE STAMPING, or a spin after a long pause would find a fresh stamp and keep the old latch.
             wheelLatch();
-            lastWheelMillis = wheelClock.getAsLong();
-        } else if (moved && wheelLatch != null && wheelClock.getAsLong() - lastWheelMillis > WHEEL_LATCH_MOVE_DELAY_MS) {
+            lastWheelMillis = clock.getAsLong();
+        } else if (moved && wheelLatch != null && clock.getAsLong() - lastWheelMillis > WHEEL_LATCH_MOVE_DELAY_MS) {
             wheelLatch = null;
         }
 
@@ -985,7 +995,7 @@ public final class Input implements CgSystemInput.Mouse, CgSystemInput.Keyboard 
             // AND WHAT THE PRESS IS INSIDE, read at the same moment and for the same reason: the press
             // can detach the node it landed on. @see Dismiss#pressedWithin
             List<UIElement> pressedWithin = document.dismiss().pressedWithin(target);
-            if (target != null && ordinal == 0) target.setPressed(true);
+            if (ordinal == 0) activate(target);
             document.focus().pressed(target, ordinal, false);
             send(target, new MouseEvent.Down(target, pointer, ordinal, detail));
             // AFTER the dispatch, which is the spec's order and browsers': dismissing first tears down
@@ -995,12 +1005,41 @@ public final class Input implements CgSystemInput.Mouse, CgSystemInput.Keyboard 
             document.dismiss().lightDismiss(pressedWithin, shownBefore);
         } else {
             boolean wasPressTarget = target == pressTarget;
-            if (pressTarget != null && ordinal == 0) pressTarget.setPressed(false);
+            if (ordinal == 0) deactivate();
             send(target, new MouseEvent.Up(target, pointer, ordinal, detail, wasPressTarget));
             // Implicit release AFTER the up is delivered -- the spec's ordering, and what lets a drag
             // end anywhere on screen rather than only over its source.
             if (!anyButtonDown()) releasePointerCapture();
         }
+        return false;
+    }
+
+    /** {@code :active} is on what is pressed and on every element round it, as in a browser. */
+    private void activate(@Nullable UIElement target) {
+        deactivate();
+        for (UIElement at = target; at != null; at = at.composedParent()) {
+            at.setPressed(true);
+            active.add(at);
+        }
+    }
+
+    private void deactivate() {
+        for (UIElement at : active) at.setPressed(false);
+        active.clear();
+    }
+
+    /**
+     * Whether the last press began on {@code element} or inside it: what tells a click on a container's contents from a
+     * release that only ended there.
+     *
+     * <pre>{@code
+     * card.onMouseUp.connect(event -> {
+     *     if (document().input().pressBeganIn(card)) open();
+     * });
+     * }</pre>
+     */
+    public boolean pressBeganIn(UIElement element) {
+        for (UIElement at = pressTarget; at != null; at = at.composedParent()) if (at == element) return true;
         return false;
     }
 
@@ -1299,11 +1338,11 @@ public final class Input implements CgSystemInput.Mouse, CgSystemInput.Keyboard 
 
         if (event.pressed() && !event.repeat()) {
             keyboardPressTarget = focused;
-            focused.setPressed(true);
+            activate(focused);
             send(focused, new MouseEvent.Down(focused, pointer, 0, KEYBOARD_DETAIL));
         } else if (!event.pressed()) {
             boolean wasPressTarget = focused == keyboardPressTarget;
-            if (keyboardPressTarget != null) keyboardPressTarget.setPressed(false);
+            deactivate();
             send(focused, new MouseEvent.Up(focused, pointer, 0, KEYBOARD_DETAIL, wasPressTarget));
             keyboardPressTarget = null;
         }
@@ -1331,6 +1370,7 @@ public final class Input implements CgSystemInput.Mouse, CgSystemInput.Keyboard 
             if (capture == at) capture = null;
             at.setHovered(false);
             at.setPressed(false);
+            active.remove(at);
         }
     }
 }

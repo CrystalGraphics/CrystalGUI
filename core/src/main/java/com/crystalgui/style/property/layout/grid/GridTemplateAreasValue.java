@@ -27,7 +27,7 @@ import java.util.regex.Pattern;
  */
 public class GridTemplateAreasValue extends StyleValue<GridTemplateAreas> {
 
-    private static final Pattern QUOTED_STRING_PATTERN = Pattern.compile("\"([^\"]*)\"");
+    private static final Pattern QUOTED_STRING_PATTERN = Pattern.compile("([\"'])((?:(?!\\1).)*)\\1");
 
     public GridTemplateAreasValue(String rawValue) {
         super(rawValue);
@@ -49,19 +49,20 @@ public class GridTemplateAreasValue extends StyleValue<GridTemplateAreas> {
             // Step 1: Parse CSS syntax into 2D grid of area names
             List<String[]> grid = new ArrayList<>();
 
-            // Extract all quoted strings
+            // Rows are strings and nothing else: a word beside them, or a row naming no cell, is not this value
             Matcher matcher = QUOTED_STRING_PATTERN.matcher(rawValue);
+            if (!matcher.replaceAll("").isBlank()) return null;
+            matcher.reset();
             while (matcher.find()) {
-                String rowContent = matcher.group(1).trim();
-                if (!rowContent.isEmpty()) {
-                    // Split by whitespace to get individual cell names
-                    String[] cells = rowContent.split("\\s+");
-                    grid.add(cells);
-                }
+                String rowContent = matcher.group(2).trim();
+                if (rowContent.isEmpty()) return null;
+                // Split by whitespace to get individual cell names
+                grid.add(rowContent.split("\\s+"));
             }
 
+            // anything without a quoted row isn't this property's value
             if (grid.isEmpty()) {
-                return GridTemplateAreas.EMPTY;
+                return null;
             }
 
             // Validate that all rows have the same number of columns

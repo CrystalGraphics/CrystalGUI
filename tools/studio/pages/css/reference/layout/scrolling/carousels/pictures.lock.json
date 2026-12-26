@@ -1,0 +1,24 @@
+{
+ "carousel": {
+  "inputs": "dd542f6e34a82676",
+  "file": "9cf5e3d4baaeeffe",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "contents": {
+  "inputs": "8baf8bdbc5733504",
+  "file": "828b3d67c2da0037",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "make": {
+  "inputs": "89e9d34a96cf2ce4",
+  "file": "8d42f5c01a982652"
+ },
+ "marker-group": {
+  "inputs": "c026543ef68a3802",
+  "file": "e6eba7add102a37e"
+ },
+ "markers": {
+  "inputs": "726ee61d7a6c67c9",
+  "file": "42edfcc1a4a4d1c5"
+ }
+}

@@ -1,0 +1,6 @@
+/* The taskbar's buttons keep their built-in look. */
+
+.taskbar-entry,
+.taskbar-show-desktop {
+    all: revert;
+}

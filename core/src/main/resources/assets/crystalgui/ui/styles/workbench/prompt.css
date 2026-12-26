@@ -1,0 +1,118 @@
+/* Prompts: small popovers that ask for one answer, such as a file's new name.
+ *
+ *   popover.prompt-popover         :state(placing) until it has a place to open at
+ *     .prompt-caption
+ *     textfield
+ *
+ *   popover.prompt-popover.new-file  asks for a new file's name and kind
+ *     .new-file-name               the kind's icon and a textfield
+ *     .new-file-divider
+ *     .new-file-kinds
+ *       .new-file-kind             :state(selected)
+ *         .new-file-kind-label
+ *
+ * A theme sets --prompt-*.
+ */
+
+/* It has no size until it's laid out, so it would jump on its first frame */
+.prompt-popover:state(placing),
+dialog:state(placing) {
+    opacity: 0;
+}
+
+.prompt-popover {
+    width: 560px;
+    flex-direction: column;
+    gap: 12px;
+    padding: 20px;
+    outline: var(--border-width) solid var(--prompt-border);
+    background: var(--prompt-bg);
+
+    textfield {
+        width: 100%;
+        height: 32px;
+        padding-left: 4px;
+        border-width: 0;
+        background: var(--prompt-field-bg);
+        color: var(--prompt-field-fg);
+    }
+}
+
+.prompt-caption {
+    width: 100%;
+    justify-content: center;
+    align-items: center;
+    color: var(--prompt-caption-fg);
+    text-align: center;
+}
+
+/* ── A new file ──────────────────────────────────────────────────────── */
+
+.new-file {
+    width: 320px;
+    gap: 0;
+    padding: 12px 0 8px;
+
+    .prompt-caption {
+        padding-bottom: 8px;
+        font-size: var(--font-size-small);
+        font-weight: bold;
+    }
+
+    symbolicon {
+        width: 20px;
+        height: 20px;
+    }
+}
+
+.new-file-name {
+    width: 100%;
+    height: 36px;
+    flex-direction: row;
+    align-items: center;
+    padding-left: 16px;
+    padding-right: 16px;
+
+    textfield,
+    textfield:focus-visible {
+        padding-left: 0;
+        outline-width: 0;
+        background: transparent;
+        font-size: var(--font-size-small);
+    }
+}
+
+.new-file-divider {
+    width: 100%;
+    height: 2px;
+    min-height: 2px;
+    flex-shrink: 0;
+    margin-top: 6px;
+    margin-bottom: 6px;
+    background: var(--border-base);
+}
+
+.new-file-kinds {
+    width: 100%;
+    /* Six rows: NewDocumentPrompt.ROW_HEIGHT */
+    height: 192px;
+    padding: 0 8px;
+}
+
+.new-file-kind {
+    height: 32px;
+    flex-direction: row;
+    align-items: center;
+    padding-left: 8px;
+    padding-right: 8px;
+    overflow: hidden;
+
+    &:state(selected) {
+        background: var(--list-selected-bg);
+    }
+}
+
+.new-file-kind-label {
+    color: var(--prompt-field-fg);
+    font-size: var(--font-size-small);
+}

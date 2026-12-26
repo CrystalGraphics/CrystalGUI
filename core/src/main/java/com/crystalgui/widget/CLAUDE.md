@@ -4,7 +4,7 @@
 
 ## Widgets
 
-> **Full reference: `docs/CGUI_WIDGETS.md`** — per-widget API, `::part()` names,
+> **Full reference: `dev-docs/CGUI_WIDGETS.md`** — per-widget API, `::part()` names,
 > pseudo-classes, and covering harness scene. Read it before writing a new widget.
 
 | Widget | Tag | Harness scene |
@@ -17,6 +17,7 @@
 | `TextField` | `textfield` | `cgui-gallery` (TextField page) |
 | `UIText` | `text` | `cgui-text`, `cgui-text-stress` |
 | `UIImage` | `image` | `cgui-picture-montage` — a picture as content, effects round its shape (`widget.display`); CGUI_WIDGETS § 6c |
+| `SvgElement` | `svg` | `cgui-svg` — nodes (CrystalGraphics' `com.crystalgraphics.svg`: `SvgShape`, `SvgGroup`...) inside it, each with a twin element (`SvgTwin`) the cascade styles, drawn by the `svg` in its `viewBox` (`widget.svg`). **The twins have no box**: `UIElement.hasLayoutBox()` is false, so `BoxTree` skips them and CrystalGraphics' `SvgPainter` draws them. Geometry is style (`d`, `cx`, `r`, `x`, `width`...); Java setters write presentation attributes (STYLESHEET origin, specificity 0, before every rule) |
 | `PictureView` | `pictureview` | `game-gallery` — a `CgPicture` Minecraft draws (`widget.game`); CGUI_WIDGETS § 12g |
 | `SceneView` | `sceneview` | `game-gallery` (Scenes page) — a 3D scene with a pocket level, a camera, navigation, tools (`widget.scene`); CGUI_WIDGETS § 12h |
 | `SceneMarker` | `scenemarker` | `game-gallery` (Scenes page) — a hotspot pinned to a block or point of a `SceneView`, its children its label, `:occluded` behind blocks |
@@ -67,21 +68,22 @@
   the shipped sheets: **23 widgets can, 21 cannot, and 220 rules have no `::part()` spelling at all** —
   `colorselector` alone has 51. A subclass cannot un-shadow its parent, so decide the base class first.
 
-  The part names in use are the old `__double-underscore__` classes with the wrapper removed —
-  `__mark__` became `mark`, `__thumb__` became `thumb`. The sheets still carry both spellings: a class
-  rule for what is still a light child, and a `::part()` twin for what is not.
-- **No sizes, no timings, no colours in Java.** Widgets write structure and state; `default.css` gives
-  functional geometry, `ore.css` gives appearance. `Switch`'s knob animation is a CSS `transition` on
+- **Naming**: a piece that isn't in a shadow tree has a class named for its widget, then the piece (`dialog-title-bar`,
+  `tab-strip`). A widget never puts a class on itself: it sets a state (`setState("collapsed", true)`, `:state(collapsed)`),
+  and a class that only repeats its type isn't needed.
+- **No sizes, no timings, no colours in Java.** Widgets write structure and state; the widget's own sheet in
+  `ui/styles/` gives the rest, as `dev-docs/CGUI_STYLESHEETS.md` says. `Switch`'s knob animation is a CSS `transition` on
   `flex-grow`, not a Java tween. **If you are typing a pixel value into a widget, it belongs in
-  `default.css`.**
-- **Per-frame work is an `Animation` hook OWNED by a node**, not a ticker a widget registers and can
+  its sheet.**
+- **Per-frame work is a `FrameScheduler` hook OWNED by a node** (`document().scheduler()`), not a ticker a widget registers and can
   never unregister. It stops when the node leaves the tree, which is what the old one-way registration
   could not guarantee — a hidden window's ticker carried on invisibly. Anything that reads GEOMETRY
   uses `afterLayout` instead: an ordinary hook runs BEFORE this frame's layout. A hook started on demand
-  is held in a field and registered with `everyIfAbsent`/`afterLayoutIfAbsent`, never behind a `ticking` flag.
+  is held in a field and registered with `everyIfAbsent`/`afterLayoutIfAbsent`, never behind a `ticking` flag, and
+  stops by disconnecting its `Connection`. A delay or a blink is `after`/`repeat`, never a countdown kept by hand.
 - **New pseudo-class = override a getter**, then call `invalidateStateMatch(state)` when its answer flips, once,
   never per update. A look the widget needs is its own state, never `forceState`, which belongs to the player.
-  `docs/CGUI_WIDGETS.md` § *Pseudo-classes come from getters*.
+  `dev-docs/CGUI_WIDGETS.md` § *Pseudo-classes come from getters*.
 
 ### `UIText` — asked, not told
 

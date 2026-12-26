@@ -1,0 +1,8 @@
+<!-- Feather (MIT), Copyright (c) 2013-2023 Cole Bemis. Changed for CrystalGUI: scaled to a 16-unit box. -->
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.33333" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg">
+<circle cx="8" cy="8" r="6.6667"/>
+<line x1="14.6667" y1="8" x2="12" y2="8"/>
+<line x1="4" y1="8" x2="1.3333" y2="8"/>
+<line x1="8" y1="4" x2="8" y2="1.3333"/>
+<line x1="8" y1="14.6667" x2="8" y2="12"/>
+</svg>

@@ -96,10 +96,10 @@ public final class HostSwitchTest extends CgGauntletController {
                 say("desktop again");
                 Application app = running(GameGallery.KIND);
                 UIElement entry = CgUiScreen.desktop().taskbar().pinEntryFor(GameGallery.KIND);
-                check("host-switch.entry-kept", app != null && entry != null && !entry.hasClass(Taskbar.LAUNCH_CLASS),
+                check("host-switch.entry-kept", app != null && entry != null && !entry.hasState(Taskbar.LAUNCH_STATE),
                         "the Gallery runs and its taskbar entry says so: running " + (app != null) + ", entry "
                                 + (entry == null ? "none" : entry.classes()));
-                check("host-switch.no-stranded-entry", CgUiScreen.desktop().querySelectorAll("." + Taskbar.EXITING_CLASS).isEmpty(),
+                check("host-switch.no-stranded-entry", CgUiScreen.desktop().querySelectorAll(":state(" + Taskbar.EXITING_STATE + ")").isEmpty(),
                         "no entry is left half-gone");
                 if (entry != null) press(entry);
             });
@@ -126,7 +126,7 @@ public final class HostSwitchTest extends CgGauntletController {
                 say("back in a window");
                 WindowFrame window = windowOf(GameGallery.KIND);
                 check("host-switch.window-again", window != null
-                        && CgUiScreen.desktop().querySelectorAll("." + Taskbar.EXITING_CLASS).isEmpty(),
+                        && CgUiScreen.desktop().querySelectorAll(":state(" + Taskbar.EXITING_STATE + ")").isEmpty(),
                         "back in a window, on the bar: " + (window == null ? "no window" : window.state()));
                 if (window != null) press(window.closeButton());
             });
@@ -248,7 +248,7 @@ public final class HostSwitchTest extends CgGauntletController {
         for (UIElement child : desktop.windowLayer().children()) {
             if (child instanceof WindowFrame w) {
                 windows.add(w.getTitle() + "[" + w.state() + (desktop.windowManager().registry().taskbarOrder().contains(w) ? "" : ", unlisted") + "]");
-            } else if (child.hasClass("__app-screen__")) {
+            } else if (child.hasClass("app-screen")) {
                 windows.add("screen layer");
             }
         }

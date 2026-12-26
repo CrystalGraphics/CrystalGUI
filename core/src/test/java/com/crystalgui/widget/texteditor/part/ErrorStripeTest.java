@@ -1,5 +1,6 @@
 package com.crystalgui.widget.texteditor.part;
 
+import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.testsupport.UiDocumentTestBase;
@@ -60,7 +61,7 @@ public class ErrorStripeTest extends UiDocumentTestBase {
     }
 
     private static void collect(UIElement element, List<UIElement> out) {
-        if (element.hasClass("__error-stripe__") && heightOf(element) > 0f) {
+        if (ErrorStripePart.STRIPE_PART.equals(element.get(Attribute.PART)) && heightOf(element) > 0f) {
             out.add(element);
         }
         for (UIElement child : element.children()) collect(child, out);
@@ -107,8 +108,10 @@ public class ErrorStripeTest extends UiDocumentTestBase {
 
         List<UIElement> found = marks();
         assertEquals(1, found.size());
-        assertTrue(found.get(0).hasClass("__error-stripe-error__"));
-        assertFalse(found.get(0).hasClass("__error-stripe-warning__"));
+        assertTrue(found.get(0).hasState("error"));
+        assertFalse(found.get(0).hasState("warning"));
+        assertEquals("the sheet styles it as the scrollbar's part", 0.85f,
+                found.get(0).box().opacity(), 0.001f);
     }
 
     /**
@@ -181,8 +184,8 @@ public class ErrorStripeTest extends UiDocumentTestBase {
 
         List<UIElement> found = marks();
         assertEquals(1, found.size());
-        assertTrue(found.get(0).hasClass("__error-stripe-warning__"));
-        assertFalse("the error class survived recycling", found.get(0).hasClass("__error-stripe-error__"));
+        assertTrue(found.get(0).hasState("warning"));
+        assertFalse("the error state survived recycling", found.get(0).hasState("error"));
     }
 
     /** A hint draws no mark, exactly as it draws no squiggle — the stripe is for problems, and a
@@ -223,8 +226,8 @@ public class ErrorStripeTest extends UiDocumentTestBase {
         settle();
 
         UIElement mark = marks().get(0);
-        // A SCROLLER'S THUMB IS A PART, so a class walk finds nothing: `__thumb__` became `thumb`
-        // and lives inside the scroller's shadow tree, where no outside query reaches it.
+        // A SCROLLER'S THUMB IS A PART, so a class walk finds nothing: it is
+        // inside the scroller's shadow tree, where no outside query reaches it.
         UIElement thumb = deepOrNull(editor.verticalScroller(), "." + Scroller.THUMB_PART);
         assertNotNull("no thumb to compare against", thumb);
 

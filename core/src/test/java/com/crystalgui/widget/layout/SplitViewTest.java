@@ -133,7 +133,7 @@ public class SplitViewTest {
     public void defaultsToHorizontal() {
         SplitView sv = new SplitView();
         assertEquals(SplitView.Orientation.HORIZONTAL, sv.getOrientation());
-        assertFalse(sv.hasClass(SplitView.VERTICAL_CLASS));
+        assertFalse(sv.hasState(SplitView.VERTICAL_STATE));
     }
 
     /** The marker class is the entire CSS-facing side of orientation, so it has to track both ways. */
@@ -142,10 +142,10 @@ public class SplitViewTest {
         SplitView sv = new SplitView();
 
         sv.setOrientation(SplitView.Orientation.VERTICAL);
-        assertTrue(sv.hasClass(SplitView.VERTICAL_CLASS));
+        assertTrue(sv.hasState(SplitView.VERTICAL_STATE));
 
         sv.setOrientation(SplitView.Orientation.HORIZONTAL);
-        assertFalse(sv.hasClass(SplitView.VERTICAL_CLASS));
+        assertFalse(sv.hasState(SplitView.VERTICAL_STATE));
     }
 
     /** Switching orientation must not disturb where the split sits. */

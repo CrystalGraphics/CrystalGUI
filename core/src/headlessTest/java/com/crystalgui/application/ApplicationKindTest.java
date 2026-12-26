@@ -14,6 +14,8 @@ import com.crystalgui.core.settings.Setting;
 import com.crystalgui.core.settings.SettingsCategory;
 import com.crystalgui.core.settings.SettingsRegistry;
 import com.crystalgui.fs.client.WorkspaceClient;
+import com.crystalgui.style.sheet.StyleSheet;
+import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 
 import static org.junit.Assert.assertEquals;
@@ -100,6 +102,41 @@ public class ApplicationKindTest {
                 () -> new ApplicationRuntime().applications().launch(stray, (WorkspaceClient) null));
         assertTrue(failed.getMessage(), failed.getMessage().contains("test:stray")
                 && failed.getMessage().contains("CrystalGuiPlugin"));
+    }
+
+    /** Whatever the window, the page has at least the room it was written for, and more only where the shape differs. */
+    @Test
+    public void aScreenDesignedForASizeIsScaledToTheWindow() {
+        ApplicationKind.Screen screen = ApplicationKind.define("test:menu").content(app -> new UIElement())
+                .screen(s -> s.fills().designedFor(1920, 1080)).build().screen();
+        assertRoom(screen, 1920, 1080, 1920, 1080);
+        assertRoom(screen, 3840, 2160, 1920, 1080);
+        assertRoom(screen, 1280, 720, 1920, 1080);
+        assertRoom(screen, 2560, 1080, 2560, 1080);
+        assertRoom(screen, 1024, 768, 1920, 1440);
+    }
+
+    private static void assertRoom(ApplicationKind.Screen screen, int windowWidth, int windowHeight, float width, float height) {
+        UIDocument document = new UIDocument();
+        document.styles().addStylesheet(StyleSheet.parse(".menu { width: 100%; height: 100%; }"));
+        UIElement menu = new UIElement().addClass("menu");
+        document.append(menu);
+        document.styles().setZoom(screen.designScale(windowWidth, windowHeight), 1f);
+        document.update(windowWidth, windowHeight);
+        assertEquals(windowWidth + " x " + windowHeight, width, menu.box().width(), 1f);
+        assertEquals(windowWidth + " x " + windowHeight, height, menu.box().height(), 1f);
+    }
+
+    @Test
+    public void theLastScaleAScreenNamesHolds() {
+        ApplicationKind.Screen game = ApplicationKind.define("test:game").screen(s -> s.designedFor(1920, 1080).gameScale())
+                .build().screen();
+        assertTrue(game.followsGameScale());
+        assertFalse(game.hasDesignSize());
+        ApplicationKind.Screen designed = ApplicationKind.define("test:designed")
+                .screen(s -> s.gameScale().designedFor(1920, 1080)).build().screen();
+        assertFalse(designed.followsGameScale());
+        assertTrue(designed.hasDesignSize());
     }
 
     @Test

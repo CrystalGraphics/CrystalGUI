@@ -1,0 +1,52 @@
+{
+ "finished": {
+  "inputs": "836a145cbe392077",
+  "file": "d09269a5026a5fdd",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "paint": {
+  "inputs": "8c0505b7877d5a43",
+  "file": "23127444562cac3b"
+ },
+ "start": {
+  "inputs": "bdf96379c563847d",
+  "file": "7e919ba68e7cd99a"
+ },
+ "step-1": {
+  "inputs": "9559492ed031f7a0",
+  "file": "4b582ee293c64c2d",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "step-3": {
+  "inputs": "3123f713adeaf978",
+  "file": "b1a464127dd0ba93",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "step-4": {
+  "inputs": "77c189f7a2a9af50",
+  "file": "b53abc317cc3a3d3",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "step-6": {
+  "inputs": "dc0a61e6478b2a34",
+  "file": "43d7383bb642e73d",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "step-7": {
+  "inputs": "9815328d1b4ae2eb",
+  "file": "695d4724952e0d0c"
+ },
+ "step-8": {
+  "inputs": "760eee00defbea4b",
+  "file": "139ba62dc24d218e",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "step-9": {
+  "inputs": "9e24780f652380e9",
+  "file": "164eb725441a89dd"
+ },
+ "uses": {
+  "inputs": "42c9bb317929225b",
+  "file": "2ffe0949c3e468a6"
+ }
+}

@@ -1,0 +1,149 @@
+# The pictures in docs/css/core/02-find-and-fix-mistakes.md, in the order the page shows them.
+#   python tools/studio/studio.py take css/core/02-find-and-fix-mistakes
+
+page = "docs/css/core/02-find-and-fix-mistakes.md"
+images = "docs/images/css/core/02-find-and-fix-mistakes"
+examples = ["css/core/starter"]
+scene = "default"
+
+[defaults]
+app = "wolfquest:quest"
+sheet = "wolfquest:quest"
+window = [280, 140, 800, 480]
+# The board needs an 800 by 480 window, which only fits on the screen with some room around it below scale 2
+scale = 1.5
+crop = "window"
+around = 24
+
+[lesson]
+starter = "docs/examples/css/core/starter"
+sheet = "src/main/resources/assets/wolfquest/ui/styles/quest.css"
+append = { 1 = [".note"] }
+not_sheet = { 2 = [0], 3 = [0], 4 = [0] }
+lines = { 2 = [[".note#2", "colour: #7be08a;", "color: #7be08a;"]], 3 = [[".note#2", "font-size: 18 px;", "font-size: 18px;"]], 4 = [[".note#2", "padding: 10px", "padding: 10px;"]] }
+remove = { 5 = [".note:hovr"] }
+
+# Where you'd use it: four small game UIs
+
+[[picture]]
+name = "make"
+on = ".scene"
+crop = ".scene"
+around = 0
+columns = 2
+scale = 3
+window = [20, 20, 640, 400]
+cursor = false
+css = '''
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 280px; height: 220px; position: relative; align-items: center; justify-content: center; background: #2b3445; }
+text { color: #f8fafc; font-size: 15px; white-space: nowrap; }
+
+'''
+panel = [
+    { label = "colour: gold;", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "two", children = [{ class = "col", children = [{ kind = "text", class = "cap", text = "as written" }, { class = "card old", children = [{ kind = "text", class = "icon", text = "🗡️" }, { kind = "text", class = "price", text = "50" }] }] }, { class = "col", children = [{ kind = "text", class = "cap", text = "fixed" }, { class = "card new", children = [{ kind = "text", class = "icon", text = "🗡️" }, { kind = "text", class = "price", text = "50" }] }] }] }] }] }, expects = "is no style property", rules = '''
+.two { flex-direction: row; gap: 16px; }
+.col { width: 116px; align-items: center; gap: 10px; }
+.cap { color: #94a3b8; font-size: 13px; }
+.card { width: 108px; height: 120px; align-items: center; justify-content: center; gap: 4px; border-radius: 16px; background: #1d2431; }
+.icon { font-size: 50px; }
+.price { font-size: 24px; font-weight: bold; }
+.old .price { colour: gold; }
+.new .price { color: gold; }
+''' },
+    { label = "width: 80 px;", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "two", children = [{ class = "col", children = [{ kind = "text", class = "cap", text = "as written" }, { class = "bar old", children = [{ class = "fill" }] }] }, { class = "col", children = [{ kind = "text", class = "cap", text = "fixed" }, { class = "bar new", children = [{ class = "fill" }] }] }] }] }] }, expects = "does not take", rules = '''
+.two { flex-direction: row; gap: 16px; }
+.col { width: 116px; align-items: center; gap: 10px; }
+.cap { color: #94a3b8; font-size: 13px; }
+.bar { width: 112px; height: 30px; padding: 4px; border-radius: 15px; background: #141a26; }
+.fill { width: 0px; height: 22px; border-radius: 11px; background: #e05252; }
+.old .fill { width: 80 px; }
+.new .fill { width: 80px; }
+''' },
+    { label = "padding: 12px", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "two", children = [{ class = "col", children = [{ kind = "text", class = "cap", text = "as written" }, { class = "card old", children = [{ kind = "text", class = "icon", text = "🐉" }, { kind = "text", text = "Dragon" }] }] }, { class = "col", children = [{ kind = "text", class = "cap", text = "fixed" }, { class = "card new", children = [{ kind = "text", class = "icon", text = "🐉" }, { kind = "text", text = "Dragon" }] }] }] }] }] }, expects = "does not take", rules = '''
+.two { flex-direction: row; gap: 16px; }
+.col { width: 116px; align-items: center; gap: 10px; }
+.cap { color: #94a3b8; font-size: 13px; }
+.card { width: 108px; align-items: center; gap: 4px; border: 2px solid #e88a8a; border-radius: 16px; }
+.icon { font-size: 50px; }
+.old {
+    padding: 12px
+    background: #8c3b46;
+}
+.new {
+    padding: 12px;
+    background: #8c3b46;
+}
+''' },
+    { label = ".slot:frist-child", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "two", children = [{ class = "col", children = [{ kind = "text", class = "cap", text = "as written" }, { class = "row old", children = [{ class = "slot", children = [{ kind = "text", text = "⚔️" }] }, { class = "slot", children = [{ kind = "text", text = "🏹" }] }, { class = "slot", children = [{ kind = "text", text = "🍎" }] }, { class = "slot", children = [{ kind = "text", text = "🧪" }] }] }] }, { class = "col", children = [{ kind = "text", class = "cap", text = "fixed" }, { class = "row new", children = [{ class = "slot", children = [{ kind = "text", text = "⚔️" }] }, { class = "slot", children = [{ kind = "text", text = "🏹" }] }, { class = "slot", children = [{ kind = "text", text = "🍎" }] }, { class = "slot", children = [{ kind = "text", text = "🧪" }] }] }] }] }] }] }, expects = "Dropping the rule for", rules = '''
+.two { flex-direction: row; gap: 16px; }
+.col { width: 116px; align-items: center; gap: 10px; }
+.cap { color: #94a3b8; font-size: 13px; }
+.row { width: 112px; flex-direction: row; flex-wrap: wrap; gap: 8px; }
+.slot { width: 52px; height: 52px; align-items: center; justify-content: center; border: 3px solid #3b475c; border-radius: 12px; background: #1d2431; }
+.slot text { font-size: 28px; }
+.old .slot:frist-child { border-color: gold; background: #5a4430; }
+.new .slot:first-child { border-color: gold; background: #5a4430; }
+''' },
+]
+
+# At the top: the board with its finished notice
+
+[[picture]]
+name = "finished"
+step = 5
+# The board is too tall for the window it opens in, until the shot makes it taller
+allows = "reaches past its window's content"
+window = [280, 120, 800, 520]
+
+# Step 1: the broken rule's one working line: a green border, and space above the words
+
+[[picture]]
+name = "step-1"
+step = 1
+crop = ".note"
+around = 12
+scale = 3
+allows = "skipping declaration"
+window = [280, 120, 800, 520]
+
+# Step 2: green words
+
+[[picture]]
+name = "step-2"
+step = 2
+crop = ".note"
+around = 12
+scale = 3
+allows = "skipping declaration"
+window = [280, 120, 800, 520]
+
+# Step 3: bigger words
+
+[[picture]]
+name = "step-3"
+step = 3
+crop = ".note"
+around = 12
+scale = 3
+allows = "skipping declaration"
+window = [280, 120, 800, 520]
+
+# Step 4: the finished notice
+
+[[picture]]
+name = "step-4"
+step = 4
+crop = ".note"
+around = 12
+scale = 3
+window = [280, 120, 800, 520]
+
+# Step 5: the pointer onto the notice, which turns gold
+
+[[picture]]
+name = "step-5"
+step = 5
+allows = "reaches past its window's content"
+window = [280, 120, 800, 520]
+clip = { seconds = 3.0, fps = 25, start = [["point", ".status"]], later = [[0.3, ["glide", ".note", 0.6]], [1.8, ["glide", ".status", 0.6]]] }

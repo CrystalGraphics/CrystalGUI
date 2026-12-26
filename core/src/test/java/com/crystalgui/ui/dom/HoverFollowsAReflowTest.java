@@ -25,15 +25,15 @@ public class HoverFollowsAReflowTest extends UiDocumentTestBase {
     @Test
     public void theElementMovedUnderThePointerIsHoveredInTheSameFrame() {
         UIElement root = new UIElement().layout(l -> l.width(200).height(200));
-        UIElement top = new UIElement().addClass("__row__").layout(l -> l.width(200).height(20));
-        UIElement below = new UIElement().addClass("__row__").layout(l -> l.width(200).height(20));
+        UIElement top = new UIElement().addClass("row").layout(l -> l.width(200).height(20));
+        UIElement below = new UIElement().addClass("row").layout(l -> l.width(200).height(20));
         top.setHitTest(true);
         below.setHitTest(true);
         root.append(top);
         root.append(below);
         document.append(root);
         document.styleEngine().addStylesheet(StyleSheet.parse(
-                ".__row__ { background-color: #000000; } .__row__:hover { background-color: #FF0000; }"));
+                ".row { background-color: #000000; } .row:hover { background-color: #FF0000; }"));
         frame();
         move(100, 10);
         frame();

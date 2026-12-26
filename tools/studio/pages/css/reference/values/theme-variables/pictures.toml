@@ -1,0 +1,210 @@
+# The pictures in docs/css/reference/values/theme-variables.md
+#   python tools/studio/studio.py take css/reference/values/theme-variables
+
+page = "docs/css/reference/values/theme-variables.md"
+images = "docs/images/css/reference/values/theme-variables"
+examples = []
+scene = "rotunda"
+
+[[picture]]
+name = "general-map"
+stage = { class = "page", style = { "padding-left" = "16px", "padding-top" = "16px", "padding-right" = "16px", "padding-bottom" = "16px", gap = "12px", width = "100%", height = "100%" }, children = [
+    { kind = "textfield", state = { placeholder = "Name your wolf" } },
+    { kind = "button", text = "Accept" },
+    { kind = "progressbar", style = { width = "240px" }, state = { fraction = 0.5 } },
+] }
+css = ".page { background: var(--surface-panel); }"
+window = [280, 140, 340, 240]
+theme = "crystalgui:crystal-dark"
+crop = "window"
+around = 0
+cursor = false
+numbered = true
+outline = [
+    { element = "desktop .window-title-bar", text = "--window-glass-tint", note = "the title bar's glass", badge = [1, 0.5] },
+    { element = "desktop .window-title-bar text", text = "--fg", note = "the window's title", badge = [1, 0.5] },
+    { element = ".page", text = "--surface-panel", note = "the page's background, from its own rule", badge = [1, 1] },
+    { element = "textfield", text = "--surface-recessed", note = "the text box's background", badge = [1, 0.5] },
+    { element = "button", text = "--surface-raised", note = "the button's background", badge = [1, 0.5] },
+    { element = "progressbar::part(fill)", text = "--accent", note = "the filled part of the progress bar", badge = [1, 0.5] },
+]
+
+# One window in six themes. Each sets the lines above it and nothing else
+[[picture]]
+name = "shapes"
+window = [160, 100, 320, 270]
+crop = "window"
+around = 8
+columns = 3
+cursor = false
+theme = "studio:shapes"
+stage = { class = "page", style = { "padding-left" = "20px", "padding-top" = "18px", "padding-right" = "20px", "padding-bottom" = "18px", gap = "14px", width = "100%", height = "100%" }, children = [
+    { kind = "text", text = "Name your wolf" },
+    { kind = "textfield", state = { text = "Luna" } },
+    { class = "line", children = [{ kind = "checkbox", state = { checked = true } }, { kind = "text", text = "Tame wolves only" }] },
+    { kind = "button", text = "Accept" },
+] }
+css = '''
+.page { background: var(--surface-panel); color: var(--fg); }
+.line { flex-direction: row; align-items: center; gap: 10px; }
+textfield { border: var(--border-width) solid var(--border-base); }
+'''
+panel = [
+    { label = '''no changes''', also = { "theme/studio:shapes" = { css = '''
+/*
+ * @theme  Shapes
+ * @id     studio:shapes
+ * @kind   dark
+ */
+theme {
+}
+''' } } },
+    { label = '''--radius-control: 0;
+--radius-small: 0;''', also = { "theme/studio:shapes" = { css = '''
+/*
+ * @theme  Shapes
+ * @id     studio:shapes
+ * @kind   dark
+ */
+theme {
+    --radius-control: 0;
+    --radius-small: 0;
+}
+''' } } },
+    { label = '''--radius-control: 20px;
+--radius-small: 12px;''', also = { "theme/studio:shapes" = { css = '''
+/*
+ * @theme  Shapes
+ * @id     studio:shapes
+ * @kind   dark
+ */
+theme {
+    --radius-control: 20px;
+    --radius-small: 12px;
+}
+''' } } },
+    { label = '''--font-ui: "JetBrains Mono";''', also = { "theme/studio:shapes" = { css = '''
+/*
+ * @theme  Shapes
+ * @id     studio:shapes
+ * @kind   dark
+ */
+theme {
+    --font-ui: "JetBrains Mono";
+}
+''' } } },
+    { label = '''--font-size-body: 26px;''', also = { "theme/studio:shapes" = { css = '''
+/*
+ * @theme  Shapes
+ * @id     studio:shapes
+ * @kind   dark
+ */
+theme {
+    --font-size-body: 26px;
+}
+''' } } },
+    { label = '''--border-width: 5px;''', also = { "theme/studio:shapes" = { css = '''
+/*
+ * @theme  Shapes
+ * @id     studio:shapes
+ * @kind   dark
+ */
+theme {
+    --border-width: 5px;
+}
+''' } } },
+]
+
+# The same window in four themes, over something the glass has to blur. The page asks for the glass too, so all of the window is glass
+[[picture]]
+name = "glass"
+window = [160, 40, 340, 310]
+crop = "window"
+around = 16
+columns = 2
+cursor = false
+theme = "studio:glass"
+stage = { class = "page", style = { "padding-left" = "70px", "padding-top" = "18px", "padding-right" = "70px", gap = "14px", width = "100%", height = "100%" }, children = [
+    { kind = "text", text = "Choose a pet" },
+    { kind = "dropdown", class = "pet", style = { width = "200px" }, state = { options = [{ label = "Wolf" }, { label = "Cat" }, { label = "Parrot" }], selected = 0 } },
+] }
+# The stage's own page is the element round .page, and only a window's page gives its whole window the glass
+css = ".page { color: var(--fg); } element:has(> .page) { width: 100%; height: 100%; backdrop-filter: var(--glass); }"
+do = [["click", ".pet"], ["away"]]
+panel = [
+    { label = '''no changes''', also = { "theme/studio:glass" = { css = '''
+/*
+ * @theme  Glass
+ * @id     studio:glass
+ * @kind   dark
+ */
+theme {
+}
+''' } } },
+    { label = '''--glass: blur(4px) saturate(2);''', also = { "theme/studio:glass" = { css = '''
+/*
+ * @theme  Glass
+ * @id     studio:glass
+ * @kind   dark
+ */
+theme {
+    --glass: blur(4px) saturate(2);
+}
+''' } } },
+    { label = '''--glass: none;''', also = { "theme/studio:glass" = { css = '''
+/*
+ * @theme  Glass
+ * @id     studio:glass
+ * @kind   dark
+ */
+theme {
+    --glass: none;
+}
+''' } } },
+    { label = '''--shadow-popup: 0 8px 0 #000000A0;''', also = { "theme/studio:glass" = { css = '''
+/*
+ * @theme  Glass
+ * @id     studio:glass
+ * @kind   dark
+ */
+theme {
+    --shadow-popup: 0 8px 0 #000000A0;
+}
+''' } } },
+]
+
+# One drawer, moved by --motion-move: the theme's, then two others
+[[picture]]
+name = "motion-move"
+window = [120, 80, 480, 360]
+crop = ".shelf"
+around = 0
+cursor = true
+setup = "drawer"
+on = ".shelf"
+stage = { class = "stage", children = [{ class = "shelf", children = [{ class = "drawer", children = [{ kind = "text", class = "name", text = "Wolf den" }, { kind = "text", class = "hint", text = "3 quests" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.shelf { width: 260px; height: 84px; justify-content: center; background: #22262d; border-radius: 10px; overflow: hidden; }
+.drawer { width: 140px; height: 60px; justify-content: center; padding-left: 14px; gap: 4px; border-radius: 8px; background: #d9a93f; }
+.name { font-size: 18px; color: #2b2113; }
+.hint { font-size: 12px; color: #5c471c; }
+"""
+panel = [
+    { css = "--motion-move: 300ms\n  cubic-bezier(0, 0, 0, 1);" },
+    { css = "--motion-move: 700ms\n  spring(0.5);" },
+    { css = "--motion-move: 1s\n  ease-in-out;" },
+]
+clip = { seconds = 2.6, fps = 30, start = [["point", ".shelf"]], later = [[1.4, ["glide", ".stage", 10, 10, 0.1]]] }
+
+[setups]
+drawer = """
+.drawer {
+    transform: translateX(10px);
+    transition: transform var(--motion-move);
+}
+
+.shelf:hover .drawer {
+    transform: translateX(90px);
+}
+"""

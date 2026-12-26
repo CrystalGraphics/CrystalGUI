@@ -1,0 +1,49 @@
+{
+ "bars": {
+  "inputs": "888dd18fe72cef3c",
+  "file": "55e79b7b9ec72f35"
+ },
+ "opening": {
+  "inputs": "3fc73d9e51379e26",
+  "file": "701cc2565b0da698",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "start": {
+  "inputs": "bbf0bdaf00e95a70",
+  "file": "bd33236e6ebb3546"
+ },
+ "step-1": {
+  "inputs": "31efcf1c5f8a816f",
+  "file": "7ab8e3ce24bc958b",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "step-2": {
+  "inputs": "71aafa781beadb2a",
+  "file": "d57efab6412bc84b",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "step-3": {
+  "inputs": "66a1a4f1265609a2",
+  "file": "494c18f5290086a7",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "step-4": {
+  "inputs": "b11fd6344b3311a6",
+  "file": "ff0103bd80f86562",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "step-5": {
+  "inputs": "a277f52a1bf71740",
+  "file": "8ab330d18ea412d2",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "step-6": {
+  "inputs": "a8e9d18042624d11",
+  "file": "83e6ec4409c3c3af",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "uses": {
+  "inputs": "d59c1e924b842f57",
+  "file": "c1db46adb2e9559e"
+ }
+}

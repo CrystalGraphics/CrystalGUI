@@ -1,0 +1,55 @@
+/* Sliders: a handle on a track, filled up to the handle.
+ *
+ *   slider
+ *     ::part(fill)        the track before the handle
+ *     ::part(thumb)       the handle
+ *     ::part(spacer)      the track after it
+ *
+ * A theme sets --slider-*.
+ */
+
+slider {
+    width: 300px;
+    height: 40px;
+    align-items: center;
+    padding: 0 10px;
+    border-radius: var(--radius-control);
+
+    &::part(fill),
+    &::part(spacer) {
+        height: 12px;
+        border-radius: var(--radius-pill);
+    }
+
+    &::part(fill) {
+        background: var(--slider-fill);
+    }
+
+    &::part(spacer) {
+        background: var(--slider-track);
+    }
+
+    &::part(thumb) {
+        /* Over the track after it, which is drawn later */
+        z-index: 1;
+        width: 20px;
+        height: 20px;
+        /* Half its width each side, so its middle is on the value */
+        margin: 0 -10px;
+        border: 4px solid var(--slider-thumb-ring);
+        border-radius: var(--radius-pill);
+        background: var(--slider-thumb);
+    }
+
+    &:hover::part(thumb) {
+        background: var(--slider-thumb-hover);
+    }
+
+    &:disabled::part(fill) {
+        background: var(--slider-disabled-fill);
+    }
+
+    &:disabled::part(thumb) {
+        background: var(--slider-disabled-thumb);
+    }
+}

@@ -2,7 +2,7 @@ package com.crystalgui.app.shadergraph;
 
 import com.crystalgraphics.trace.CgTrace;
 import com.crystalgui.core.trace.UiTrace;
-import com.crystalgui.ui.service.Animation;
+import com.crystalgui.ui.service.FrameScheduler;
 import java.util.List;
 import java.util.Map;
 
@@ -70,9 +70,9 @@ public class ShaderGraphView extends UIElement implements DocumentEditor, Dispos
     /** A whole shader graph editor. Named by the sheets. */
     public static final Name NAME = Name.of("shadergrapheditor");
 
-    /** UNIQUE, never the shared "__content__" -- see ProjectFileTree.CONTENT_CLASS for why. */
-    public static final String CONTENT_CLASS = "__shader-content__";
-    public static final String GRAPH_CLASS = "__shader-graph__";
+    /** What the graph and its panels are laid out in. */
+    public static final String CONTENT_CLASS = "shader-content";
+    public static final String GRAPH_CLASS = "shader-graph";
 
     /**
      * One compile's summary, or that it failed — a {@link StatusBar} item, while this pane is in front.
@@ -144,9 +144,9 @@ public class ShaderGraphView extends UIElement implements DocumentEditor, Dispos
 
     private boolean previewsAttached;
     private boolean mainPreviewAttached;
-    /** Held, so the service can tell each is already live. @see Animation#everyIfAbsent */
-    private final Animation.Hook attachHook = this::attachPreviews;
-    private final Animation.Hook verdictHook = this::reportPreviewVerdicts;
+    /** Held, so the service can tell each is already live. @see FrameScheduler#everyIfAbsent */
+    private final FrameScheduler.StoppingHook attachHook = this::attachPreviews;
+    private final FrameScheduler.StoppingHook verdictHook = this::reportPreviewVerdicts;
 
     /** @see #ShaderGraphView(ShaderGraphDocument) */
     private final Connection adoption;
@@ -434,8 +434,8 @@ public class ShaderGraphView extends UIElement implements DocumentEditor, Dispos
         refreshStatus();
         UIDocument window = document();
         if (window == null) return;
-        window.animation().everyIfAbsent(this, attachHook);
-        window.animation().everyIfAbsent(this, verdictHook);
+        window.scheduler().everyIfAbsent(this, attachHook);
+        window.scheduler().everyIfAbsent(this, verdictHook);
     }
 
 
@@ -444,9 +444,9 @@ public class ShaderGraphView extends UIElement implements DocumentEditor, Dispos
      * Attaches this pane's preview renderers, retrying until they take: the main preview needs the GL context, which
      * may not exist on the first frame. Drops itself once both are up. NOTHING PER-FRAME BELONGS HERE.
      */
-    private boolean attachPreviews(float deltaSeconds) {
+    private void attachPreviews(float deltaSeconds, Connection self) {
         try (CgTrace.Zone ignored = CgTrace.zone(UiTrace.FRAME, "sg:attachPreviews")) {
-            return attachPreviewsTraced(deltaSeconds);
+            { if (!(attachPreviewsTraced(deltaSeconds))) self.disconnect(); return; }
         }
     }
 
@@ -471,9 +471,9 @@ public class ShaderGraphView extends UIElement implements DocumentEditor, Dispos
      * failing. A material compiles lazily on its first bind, so the verdict arrives a frame after the compile with
      * nothing left to report it; this is one comparison per frame against a value that changes about once a minute.
      */
-    private boolean reportPreviewVerdicts(float deltaSeconds) {
+    private void reportPreviewVerdicts(float deltaSeconds, Connection self) {
         try (CgTrace.Zone ignored = CgTrace.zone(UiTrace.FRAME, "sg:verdicts")) {
-            return reportPreviewVerdictsTraced(deltaSeconds);
+            { if (!(reportPreviewVerdictsTraced(deltaSeconds))) self.disconnect(); return; }
         }
     }
 

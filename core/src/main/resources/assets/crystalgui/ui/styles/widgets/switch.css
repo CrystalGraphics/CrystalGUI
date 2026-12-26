@@ -1,0 +1,42 @@
+/* Switches: a knob that slides from one end of a pill to the other.
+ *
+ *   switch                :checked, :disabled
+ *     ::part(spacer)      the empty length before the knob, which grows to push it across
+ *     ::part(knob)
+ *
+ * A theme sets --switch-* and --motion-move-fast.
+ */
+
+switch {
+    width: 50px;
+    height: 24px;
+    align-items: center;
+    padding: 0;
+    border-radius: var(--radius-pill);
+    background: var(--switch-bg);
+    cursor: pointer;
+
+    &:checked {
+        background: var(--switch-checked-bg);
+    }
+
+    &::part(spacer) {
+        flex-grow: 0;
+        transition: flex-grow var(--motion-move-fast);
+    }
+
+    &:checked::part(spacer) {
+        flex-grow: 1;
+    }
+
+    &::part(knob) {
+        height: 100%;
+        aspect-ratio: 1;
+        border-radius: var(--radius-pill);
+        background: var(--switch-knob);
+    }
+
+    &:disabled::part(knob) {
+        background: var(--switch-disabled-knob);
+    }
+}

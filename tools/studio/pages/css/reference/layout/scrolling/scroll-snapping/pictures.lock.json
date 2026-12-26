@@ -1,0 +1,24 @@
+{
+ "make": {
+  "inputs": "2bc94348e969d1b8",
+  "file": "10cef4299335fbd6"
+ },
+ "scroll-margin": {
+  "inputs": "c8b761615d0acf05",
+  "file": "ee929d22f587fc51"
+ },
+ "scroll-padding": {
+  "inputs": "0d14c8f0a694cd24",
+  "file": "e6fabf35fedfbfc3"
+ },
+ "scroll-snap": {
+  "inputs": "54ab7a0e5e85ef60",
+  "file": "4e0252bcab05c969",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "scroll-snap-stop": {
+  "inputs": "b9eb8408c02c9a20",
+  "file": "1606bc7b8b6f511e",
+  "cursor": "40b74ba2c589d5ac"
+ }
+}

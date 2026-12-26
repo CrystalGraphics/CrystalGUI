@@ -5,7 +5,7 @@
 # Each step's CSS comes from the page itself: `step = 1` is the whole stylesheet, as it is after step 1.
 
 page = "docs/css/introduction/08-bring-the-quest-panel-to-life.md"
-images = "images/css/introduction/08-bring-the-quest-panel-to-life"
+images = "docs/images/css/introduction/08-bring-the-quest-panel-to-life"
 examples = ["css/introduction/09-finish-the-quest-panel"]
 scene = "default"
 
@@ -17,9 +17,9 @@ crop = "window"
 around = 28
 
 [lesson]
-mod = "examples/css/introduction/08-bring-the-quest-panel-to-life"
-after = "examples/css/introduction/07-make-your-rules-work-together"
-answers = "examples/css/introduction/try-it-yourself/08-bring-the-quest-panel-to-life"
+mod = "docs/examples/css/introduction/08-bring-the-quest-panel-to-life"
+after = "docs/examples/css/introduction/07-make-your-rules-work-together"
+answers = "docs/examples/css/introduction/try-it-yourself/08-bring-the-quest-panel-to-life"
 sheet = "src/main/resources/assets/wolfquest/ui/styles/quest.css"
 
 [[picture]]

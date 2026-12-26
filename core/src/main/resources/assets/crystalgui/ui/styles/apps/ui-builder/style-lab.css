@@ -1,0 +1,339 @@
+/* The Style Lab: a dialog that tries a value out on a sample while it's edited. Glass, gradients, shadows, borders,
+ * text and transforms each open their own.
+ *
+ *   dialog.style-lab              and .transform-lab for transforms
+ *     .style-lab-stage            :state(dark) or :state(light), the plate behind the sample
+ *       .style-lab-shapes         what glass is held over: five circles, .style-lab-shape
+ *         .style-lab-word, .style-lab-line
+ *       .style-lab-specimen       what the value is on. :state(bare) when it's only a rectangle
+ *         .style-lab-sample       its text
+ *       .style-lab-ghost          a copy of it that the transform doesn't change
+ *       .style-lab-marks          handles over it
+ *         .transform-pivot        the point it turns around, with a .transform-pivot-mark
+ *       .style-lab-grounds        .style-lab-ground for each plate, :state(active)
+ *       .style-lab-zoom
+ *     .style-lab-content          scrolls
+ *       .style-lab-row
+ *       .style-lab-presets
+ *         .style-lab-keyword      :state(active)
+ *     .style-lab-caption
+ *     .style-lab-css              the value as CSS
+ *
+ * A theme sets --style-lab-*.
+ */
+
+dialog.style-lab {
+    width: 696px;
+    max-height: 920px;
+
+    > .dialog-content {
+        min-height: 0;
+        flex-shrink: 1;
+        gap: 6px;
+        padding: 16px;
+    }
+
+    configurator > .config-label {
+        flex-basis: 220px;
+    }
+}
+
+/* ── The sample, and the plate behind it ───────────────────────────────────────────────────────────────── */
+
+.style-lab-stage {
+    width: 100%;
+    height: 264px;
+    flex-shrink: 0;
+    margin-bottom: 8px;
+    border-radius: var(--radius-control);
+    outline: var(--border-width) solid var(--config-field-border);
+    overflow: hidden;
+}
+
+.style-lab-stage,
+.style-lab-ground {
+    &:state(dark) {
+        background: var(--style-lab-ground-dark);
+    }
+
+    &:state(light) {
+        background: var(--style-lab-ground-light);
+    }
+}
+
+.style-lab-specimen {
+    z-index: 1;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+    border-radius: var(--radius-card);
+
+    &:state(bare),
+    .transform-lab & {
+        min-width: 168px;
+        min-height: 112px;
+        background: var(--style-lab-specimen-bg);
+    }
+
+    .transform-lab & {
+        border-radius: 0;
+    }
+
+    .style-lab-stage:state(light) & {
+        background: var(--style-lab-specimen-on-light);
+    }
+
+    &:state(bare).gizmo-handle {
+        cursor: move;
+    }
+}
+
+/* Bigger than any text in a UI, so that a small change to it shows */
+.style-lab-sample {
+    font-size: 56px;
+    font-weight: bold;
+    white-space: nowrap;
+
+    .transform-lab & {
+        color: var(--style-lab-mark);
+    }
+
+    .style-lab-stage:state(light) & {
+        color: var(--style-lab-mark-on-light);
+    }
+}
+
+.style-lab-grounds {
+    position: absolute;
+    right: 12px;
+    top: 12px;
+    flex-direction: row;
+    gap: 4px;
+    padding: 4px;
+    border-radius: var(--radius-control);
+    background: var(--style-lab-specimen-bg);
+}
+
+.style-lab-ground {
+    width: 44px;
+    height: 24px;
+    border-radius: var(--radius-small);
+
+    &:state(active) {
+        outline: var(--border-width) solid var(--accent);
+    }
+}
+
+.style-lab-zoom {
+    position: absolute;
+    right: 16px;
+    bottom: 12px;
+    color: var(--fg-hint);
+    font-size: var(--font-size-label);
+}
+
+/* ── What glass is held over ───────────────────────────────────────────────────────────────────────────── */
+
+/* Two drifts whose lengths never line up, so the shapes don't seem to repeat. The first starts half way through */
+.style-lab-shapes {
+    position: absolute;
+    left: -144px;
+    top: -104px;
+    width: 672px;
+    height: 392px;
+    animation: style-lab-drift-x 13.66s cubic-bezier(0.37, 0, 0.63, 1) -6.83s infinite alternate,
+               style-lab-drift-y 18.48s cubic-bezier(0.37, 0, 0.63, 1) infinite alternate;
+    animation-composition: replace, add;
+}
+
+@keyframes style-lab-drift-x {
+    from { translate: -12px 0; }
+    to { translate: 12px 0; }
+}
+
+@keyframes style-lab-drift-y {
+    from { translate: 0 8px; }
+    to { translate: 0 -8px; }
+}
+
+.style-lab-shape {
+    position: absolute;
+    border-radius: 50%;
+
+    &:nth-child(1) {
+        left: 0;
+        top: 16px;
+        width: 192px;
+        height: 192px;
+        background: var(--style-lab-shape-1);
+    }
+
+    &:nth-child(2) {
+        left: 136px;
+        top: 104px;
+        width: 240px;
+        height: 240px;
+        background: var(--style-lab-shape-4);
+    }
+
+    &:nth-child(3) {
+        left: 320px;
+        top: 0;
+        width: 208px;
+        height: 208px;
+        background: var(--style-lab-shape-2);
+    }
+
+    &:nth-child(4) {
+        left: 432px;
+        top: 152px;
+        width: 240px;
+        height: 240px;
+        background: var(--style-lab-shape-3);
+    }
+
+    &:nth-child(5) {
+        left: 224px;
+        top: 192px;
+        width: 176px;
+        height: 176px;
+        background: var(--style-lab-shape-5);
+    }
+}
+
+/* A big word and a small line, to see how readable each is through the glass */
+.style-lab-word,
+.style-lab-line {
+    position: absolute;
+    color: var(--style-lab-ground-light);
+    white-space: nowrap;
+}
+
+.style-lab-word {
+    left: -120px;
+    top: 44px;
+    font-size: 44px;
+    font-weight: bold;
+}
+
+.style-lab-line {
+    left: -116px;
+    top: 100px;
+    font-size: var(--font-size-small);
+}
+
+/* ── Transforms ────────────────────────────────────────────────────────────────────────────────────────── */
+
+.transform-lab .style-lab-ghost {
+    outline: var(--border-width) solid var(--style-lab-ghost);
+    outline-offset: -1px;
+    background: none;
+
+    > .style-lab-sample {
+        opacity: 0.25;
+    }
+}
+
+.transform-lab .style-lab-marks {
+    z-index: 3;
+    padding: 0;
+    background: none;
+}
+
+/* The two above are specimens too, so the light plate's rule would fill them */
+.style-lab-stage:state(light) :is(.style-lab-ghost, .style-lab-marks) {
+    background: none;
+}
+
+.transform-pivot {
+    position: absolute;
+    z-index: 2;
+    width: 0;
+    height: 0;
+}
+
+/* Draws itself from these two colours */
+.transform-pivot-mark {
+    position: absolute;
+    left: -14px;
+    top: -14px;
+    width: 28px;
+    height: 28px;
+    outline-color: var(--accent);
+    text-decoration-color: var(--builder-pivot-halo);
+    cursor: pivot;
+}
+
+/* ── The controls below the stage ──────────────────────────────────────────────────────────────────────── */
+
+.style-lab-content {
+    width: 100%;
+    min-height: 0;
+    max-height: 600px;
+    flex-shrink: 1;
+    gap: 10px;
+
+    > layerstack {
+        margin-bottom: 6px;
+    }
+
+    configurator > .config-value > :state(config-control) {
+        min-width: 148px;
+    }
+}
+
+.style-lab-row {
+    width: 100%;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+
+    > * {
+        flex-shrink: 1;
+    }
+}
+
+.style-lab-row.style-lab-presets {
+    gap: 6px;
+    margin-bottom: 2px;
+}
+
+.style-lab-keyword {
+    height: 40px;
+    min-height: 40px;
+    padding-inline: 16px;
+    border-radius: var(--radius-pill);
+    background: var(--config-field-bg);
+    color: var(--fg-secondary);
+
+    &:hover {
+        background: var(--list-hover-bg);
+        color: var(--fg);
+    }
+
+    &:state(active) {
+        background: var(--accent-soft);
+        color: var(--fg);
+    }
+}
+
+/* The line above it is an image, so that it only runs along the top */
+.style-lab-caption {
+    flex-shrink: 0;
+    padding-top: 10px;
+    outline: 0 none;
+    outline-image: linear-gradient(to bottom, var(--config-field-border) 0%, transparent 1%);
+    color: var(--fg-hint);
+    font-size: var(--font-size-label);
+    white-space: normal;
+}
+
+.style-lab-css {
+    flex-shrink: 0;
+    margin-top: 8px;
+    color: var(--fg-secondary);
+    font-family: var(--font-mono);
+    font-size: var(--font-size-label);
+    white-space: normal;
+}

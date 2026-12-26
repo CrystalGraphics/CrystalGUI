@@ -1,5 +1,6 @@
 package com.crystalgui.ui.dom;
 
+import java.util.AbstractList;
 import java.util.function.Consumer;
 import com.crystalgraphics.job.CgHostThread;
 import com.crystalgui.core.command.Commands;
@@ -93,6 +94,21 @@ public abstract class UINode implements KeymapScope, SettingsScope, StyleScope, 
      */
     @Nullable
     ShadowRoot shadowRoot;
+    /**
+     * Holds the boxes made for {@code ::before} and {@code ::after}, apart from every tree a program walks: a second
+     * shadow root, so what happens in it is retargeted to this element. Null until one is made.
+     */
+    ShadowRoot generatedRoot;
+    UIElement generatedBefore, generatedAfter, generatedMarker;
+    /** The element a {@code ::scroll-marker} stands for, and the marker an element has. @see ScrollControls */
+    @Nullable
+    UIElement generatedOrigin, scrollMarker;
+    /** What its {@code ::scroll-marker}'s counters come to. @see CounterWalk */
+    @Nullable
+    String countedMarker;
+    /** {@code ::before} or {@code ::after} where this is such a box. */
+    String pseudoName;
+    private List<UIElement> flatWithGenerated;
 
     boolean structural;
 
@@ -382,6 +398,7 @@ public abstract class UINode implements KeymapScope, SettingsScope, StyleScope, 
         }
         UIDocument doc = document;
         if (doc == null) return;
+        doc.countersStale();
         // With ambient children among them, these are not the positions CSS counts
         if (ambientChildren > 0) doc.styles().childrenMoved(this, 0, 0);
         else doc.styles().childrenMoved(this, index, children.size() - index - (came ? 1 : 0));
@@ -483,6 +500,8 @@ public abstract class UINode implements KeymapScope, SettingsScope, StyleScope, 
     public UINode insertAt(int index, UIElement child) {
         Objects.requireNonNull(child, "child");
         if (child.parent != null) {
+            // Added back while it plays its exit: it stays
+            child.cancelExit();
             child.moveTo(this, index);
             return this;
         }
@@ -504,9 +523,19 @@ public abstract class UINode implements KeymapScope, SettingsScope, StyleScope, 
         return this;
     }
 
-    /** Removes a light child. False if it was not one. */
+    /**
+     * Removes a light child. False if it was not one. A child that {@linkplain UIElement#exitOnRemove exits on removal}
+     * stays until its exit animations have finished.
+     */
     public boolean remove(UIElement child) {
         if (child == null || child.parent != this) return false;
+        if (child.startsExit()) return true;
+        return removeNow(child);
+    }
+
+    /** Removes a light child at once, whatever exit it would play. */
+    private boolean removeNow(UIElement child) {
+        if (child.parent != this) return false;
         Mutation m = beginMutation("removing <" + child.name + ">");
         try {
             // REPORTED BEFORE THE LINK IS CLEARED: the receiver anchors the change on the parent, which
@@ -530,7 +559,9 @@ public abstract class UINode implements KeymapScope, SettingsScope, StyleScope, 
 
 
     public final void removeAll() {
-        while (!children.isEmpty()) remove(children.get(children.size() - 1));
+        // A snapshot: a child playing its exit stays in the list until it has
+        UIElement[] now = children.toArray(new UIElement[0]);
+        for (int i = now.length - 1; i >= 0; i--) remove(now[i]);
     }
 
 
@@ -692,8 +723,43 @@ public abstract class UINode implements KeymapScope, SettingsScope, StyleScope, 
      * nodes, or its fallback.
      */
     public List<UIElement> composedChildren() {
+        if (generatedRoot != null) return flatWithGenerated();
         if (shadowRoot != null) return shadowRoot.children();
         return childrenView;
+    }
+
+    /** {@code [::before, the flat children, ::after]}, as a view: what boxes, paint and hit tests walk. */
+    private List<UIElement> flatWithGenerated() {
+        if (flatWithGenerated == null) {
+            flatWithGenerated = new AbstractList<UIElement>() {
+                private List<UIElement> flat() {
+                    return shadowRoot != null ? shadowRoot.children() : childrenView;
+                }
+
+                @Override
+                public int size() {
+                    return flat().size() + (generatedMarker == null ? 0 : 1) + (generatedBefore == null ? 0 : 1)
+                            + (generatedAfter == null ? 0 : 1);
+                }
+
+                @Override
+                public UIElement get(int index) {
+                    int at = index;
+                    if (generatedMarker != null) {
+                        if (at == 0) return generatedMarker;
+                        at--;
+                    }
+                    if (generatedBefore != null) {
+                        if (at == 0) return generatedBefore;
+                        at--;
+                    }
+                    List<UIElement> flat = flat();
+                    if (at == flat.size() && generatedAfter != null) return generatedAfter;
+                    return flat.get(at);
+                }
+            };
+        }
+        return flatWithGenerated;
     }
 
 
@@ -866,7 +932,7 @@ public abstract class UINode implements KeymapScope, SettingsScope, StyleScope, 
      * per-frame hook, a data provider — since those are dropped on detach too.</p>
      *
      * <pre>{@code
-     * onConnected(() -> document().animation().every(this, delta -> { tick(); return true; }));
+     * onConnected(() -> document().scheduler().every(this, delta -> tick()));
      * }</pre>
      */
     public final void onConnected(Runnable action) {
@@ -1067,6 +1133,7 @@ public abstract class UINode implements KeymapScope, SettingsScope, StyleScope, 
         observer = ownObserver != null && !shadow ? ownObserver : inherited;
         for (UIElement child : children) child.rewire(shadow, observer);
         if (shadowRoot != null) shadowRoot.rewire(true, null);
+        if (generatedRoot != null) generatedRoot.rewire(true, null);
     }
 
     void propagate(@Nullable UIDocument doc, boolean shadow, @Nullable TreeObserver<UIElement> inherited) {
@@ -1107,6 +1174,7 @@ public abstract class UINode implements KeymapScope, SettingsScope, StyleScope, 
         }
         for (UIElement child : children) child.propagate(doc, shadow, observer);
         if (shadowRoot != null) shadowRoot.propagate(doc, true, null);
+        if (generatedRoot != null) generatedRoot.propagate(doc, true, null);
     }
 
     /** This node left the tree: children first, then this one. */
@@ -1120,6 +1188,7 @@ public abstract class UINode implements KeymapScope, SettingsScope, StyleScope, 
         // take a sibling out of this list mid-walk. One already gone has no document left and walks as a no-op.
         for (UIElement child : children.toArray(new UIElement[0])) child.detachedKeepingParent();
         if (shadowRoot != null) shadowRoot.detachedKeepingParent();
+        if (generatedRoot != null) generatedRoot.detachedKeepingParent();
         UIDocument doc = document;
         if (doc != null) {
             // HARVESTED HERE AND NOWHERE ELSE. A hidden tool window is DETACHED, so a save afterwards
@@ -1151,9 +1220,11 @@ public abstract class UINode implements KeymapScope, SettingsScope, StyleScope, 
             // so a node that leaves the tree while promoted stays in that set and is re-hosted the
             // moment it comes back -- which is right for a hide/show and wrong for a close.
             if (self != null) {
+                // Its parent left while it played its exit: it goes with it, once the removal is over
+                if (self.isExiting()) doc.queue(self::finishExit);
                 doc.input().forget(self);
                 doc.focus().forget(self);
-                doc.animation().forget(self);
+                doc.scheduler().forget(self);
                 doc.dismiss().forget(self);
                 doc.demote(self);
                 // THE CASCADE LAST, and the order is load-bearing rather than arbitrary. Every one of

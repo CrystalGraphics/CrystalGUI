@@ -1,16 +1,25 @@
 package com.crystalgui.ui.box;
 
+import com.crystalgui.style.property.visual.scroll.PositionScheme;
 import com.crystalgui.style.ComputedStyle;
 import com.crystalgui.style.TaffyBridge;
 import com.crystalgui.style.ZoomedLengths;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.visual.border.BorderStyle;
+import org.jetbrains.annotations.Nullable;
+import dev.vfyjxf.taffy.geometry.TaffyLine;
+import com.crystalgui.style.property.layout.grid.GridValue;
+import com.crystalgui.style.property.layout.grid.Grid;
+import com.crystalgui.style.property.layout.grid.GridTemplate;
+import com.crystalgui.style.property.visual.ContainerType;
 import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.layout.LayoutProperties;
+import com.crystalgui.style.property.layout.LegacyBoxProperties;
 import com.crystalgui.style.property.layout.length.LPSize;
 import dev.vfyjxf.taffy.style.AlignContent;
 import dev.vfyjxf.taffy.style.FlexDirection;
 import dev.vfyjxf.taffy.style.LengthPercentageAuto;
+import dev.vfyjxf.taffy.style.TaffyDisplay;
 import dev.vfyjxf.taffy.style.TaffyDimension;
 import dev.vfyjxf.taffy.style.TaffyPosition;
 
@@ -72,7 +81,7 @@ public final class BoxStyle {
      * and it clipped its own content away, which on screen is a popup that does not open.</p>
      *
      * <p>The old engine forced this from the widget side — top-layer promotion wrote
-     * {@code position: absolute} at IMPORTANT origin, and {@code ua/overlays.css} still says so in a
+     * {@code position: absolute} at IMPORTANT origin, and {@code widgets/resizer.css} still says so in a
      * comment. The new engine may not write into the cascade at all, and should not have to: being
      * hosted somewhere other than where you sit in the tree is exactly what out-of-flow MEANS, so it
      * is the box tree's fact rather than a style a widget has to remember.</p>
@@ -86,10 +95,13 @@ public final class BoxStyle {
      *                   origin rather than at the insets its source node carries
      */
     /** A side's used width: 0 when unset or when its style is {@code none} or {@code hidden}, as CSS computes it. */
+    private static final LengthPercentageAuto MEDIUM = LengthPercentageAuto.length(3f);
+
     private static LengthPercentageAuto borderWidth(ComputedStyle c, StyleProperty<LengthPercentageAuto> width,
                                                     StyleProperty<BorderStyle> style) {
-        if (!c.isSet(width) || !c.get(style).draws()) return LengthPercentageAuto.ZERO;
-        LengthPercentageAuto value = c.get(width);
+        if (!c.get(style).draws()) return LengthPercentageAuto.ZERO;
+        // CSS's medium, where a side has a style and no width
+        LengthPercentageAuto value = c.isSet(width) ? c.get(width) : MEDIUM;
         // Whole device pixels, as Blink's line widths
         if (value.isLength()) return LengthPercentageAuto.length(ZoomedLengths.lineWidth(value.getValue(), c.effectiveZoom()));
         return ZoomedLengths.of(value, c.effectiveZoom());
@@ -106,19 +118,27 @@ public final class BoxStyle {
         bridge.setBoxSizing(c.get(LayoutProperties.BOX_SIZING));
 
         // Flex -- the two divergent defaults go back to CSS's when nothing set them.
-        bridge.setFlexDirection(c.get(LayoutProperties.FLEX_DIRECTION));
+        bridge.setFlexDirection(c.isSet(LegacyBoxProperties.WEBKIT_BOX_ORIENT) || c.isSet(LegacyBoxProperties.WEBKIT_BOX_DIRECTION)
+                ? LegacyBoxProperties.flexDirection(c.get(LegacyBoxProperties.WEBKIT_BOX_ORIENT),
+                        c.get(LegacyBoxProperties.WEBKIT_BOX_DIRECTION))
+                : c.get(LayoutProperties.FLEX_DIRECTION));
         bridge.setFlexShrink(c.get(LayoutProperties.FLEX_SHRINK));
         bridge.setFlexWrap(c.get(LayoutProperties.FLEX_WRAP));
         bridge.setFlexBasis(ZoomedLengths.of(c.get(LayoutProperties.FLEX_BASIS), z));
         bridge.setFlexGrow(c.get(LayoutProperties.FLEX_GROW));
 
-        // Alignment -- align-content back to CSS's `normal`.
+        // Alignment
         bridge.setAlignItems(c.get(LayoutProperties.ALIGN_ITEMS));
         bridge.setAlignSelf(c.get(LayoutProperties.ALIGN_SELF));
-        bridge.setAlignContent(c.get(LayoutProperties.ALIGN_CONTENT));
+        // `normal` stretches a grid's auto rows, as CSS does; a flexbox's lines start at the top here (style/CLAUDE.md)
+        AlignContent alignContent = c.get(LayoutProperties.ALIGN_CONTENT);
+        bridge.setAlignContent(alignContent != AlignContent.AUTO ? alignContent
+                : bridge.style.display == TaffyDisplay.GRID ? null : AlignContent.FLEX_START);
         bridge.setJustifyItems(c.get(LayoutProperties.JUSTIFY_ITEMS));
         bridge.setJustifySelf(c.get(LayoutProperties.JUSTIFY_SELF));
-        bridge.setJustifyContent(c.get(LayoutProperties.JUSTIFY_CONTENT));
+        // `normal` is Taffy's unset: flex-start in a flex line, and a grid's auto columns stretch
+        AlignContent justify = c.get(LayoutProperties.JUSTIFY_CONTENT);
+        bridge.setJustifyContent(justify == AlignContent.AUTO ? null : justify);
         bridge.setAspectRate(c.isSet(LayoutProperties.ASPECT_RATIO) ? c.get(LayoutProperties.ASPECT_RATIO) : Float.NaN);
 
         // Box -- min-size back to CSS's `auto`.
@@ -143,14 +163,19 @@ public final class BoxStyle {
         // position -- where it would have sat in flow -- and a mirror root has no flow to fall back on.
         // Where the picture actually goes is the caller's business, written as a TRANSFORM on the
         // returned box; see BoxTree.mirror, which says so for exactly this reason.
-        bridge.setLeft(mirrorRoot ? LengthPercentageAuto.ZERO : ZoomedLengths.of(c.get(LayoutProperties.LEFT), z));
-        bridge.setTop(mirrorRoot ? LengthPercentageAuto.ZERO : ZoomedLengths.of(c.get(LayoutProperties.TOP), z));
-        bridge.setRight(ZoomedLengths.of(c.get(LayoutProperties.RIGHT), z));
-        bridge.setBottom(ZoomedLengths.of(c.get(LayoutProperties.BOTTOM), z));
+        // A sticky box's insets are where it holds, not a relative offset. @see Sticky
+        boolean sticky = !hosted && c.get(StylePropertyRegistry.POSITION_SCHEME) == PositionScheme.STICKY;
+        LengthPercentageAuto free = LengthPercentageAuto.AUTO;
+        bridge.setLeft(mirrorRoot ? LengthPercentageAuto.ZERO : sticky ? free : ZoomedLengths.of(c.get(LayoutProperties.LEFT), z));
+        bridge.setTop(mirrorRoot ? LengthPercentageAuto.ZERO : sticky ? free : ZoomedLengths.of(c.get(LayoutProperties.TOP), z));
+        bridge.setRight(sticky ? free : ZoomedLengths.of(c.get(LayoutProperties.RIGHT), z));
+        bridge.setBottom(sticky ? free : ZoomedLengths.of(c.get(LayoutProperties.BOTTOM), z));
         bridge.setWidth(ZoomedLengths.of(c.get(LayoutProperties.WIDTH), z));
         bridge.setHeight(ZoomedLengths.of(c.get(LayoutProperties.HEIGHT), z));
         bridge.setMinWidth(ZoomedLengths.of(c.get(LayoutProperties.MIN_WIDTH), z));
         bridge.setMinHeight(ZoomedLengths.of(c.get(LayoutProperties.MIN_HEIGHT), z));
+        // 0 by default for flexboxes, but a grid's columns never get narrower than what's in them unless a sheet says so
+        bridge.setMinUnset(!c.isSet(LayoutProperties.MIN_WIDTH), !c.isSet(LayoutProperties.MIN_HEIGHT));
         bridge.setMaxWidth(ZoomedLengths.of(c.get(LayoutProperties.MAX_WIDTH), z));
         bridge.setMaxHeight(ZoomedLengths.of(c.get(LayoutProperties.MAX_HEIGHT), z));
         // The registry's initial for a margin, a padding and a border is `auto`, which is not CSS's (0) -- and an auto margin on
@@ -186,19 +211,49 @@ public final class BoxStyle {
         bridge.gap.setHorizontal(LengthPercentageAuto.AUTO);
         bridge.gap.setSize(LPSize.ZERO);
         if (c.isSet(LayoutProperties.GAP)) bridge.gap.setSize(ZoomedLengths.of(c.get(LayoutProperties.GAP), z));
-        if (c.isSet(LayoutProperties.ROW_GAP)) bridge.gap.setVertical(ZoomedLengths.of(c.get(LayoutProperties.ROW_GAP), z));
-        if (c.isSet(LayoutProperties.COLUMN_GAP)) bridge.gap.setHorizontal(ZoomedLengths.of(c.get(LayoutProperties.COLUMN_GAP), z));
+        LengthPercentageAuto rowGap = c.isSet(LayoutProperties.ROW_GAP) ? c.get(LayoutProperties.ROW_GAP) : null;
+        LengthPercentageAuto columnGap = c.isSet(LayoutProperties.COLUMN_GAP) ? c.get(LayoutProperties.COLUMN_GAP) : null;
+        // auto here is a written `normal`: no gap, whatever `gap` says
+        if (rowGap != null) bridge.gap.setVertical(rowGap.isAuto() ? LengthPercentageAuto.ZERO : ZoomedLengths.of(rowGap, z));
+        if (columnGap != null) bridge.gap.setHorizontal(columnGap.isAuto() ? LengthPercentageAuto.ZERO : ZoomedLengths.of(columnGap, z));
+        LPSize gap = c.isSet(LayoutProperties.GAP) ? c.get(LayoutProperties.GAP) : null;
+        bridge.setGapNormal(rowGap != null ? rowGap.isAuto() : gap == null || gap.rowNormal(),
+                columnGap != null ? columnGap.isAuto() : gap == null || gap.columnNormal());
 
         // Grid: written only when set -- the initial of a track list is nothing, and the bridge
         // converts what it is given.
-        if (c.isSet(LayoutProperties.GRID_TEMPLATE_ROWS)) bridge.setGridTemplateRows(ZoomedLengths.of(c.get(LayoutProperties.GRID_TEMPLATE_ROWS), z));
-        if (c.isSet(LayoutProperties.GRID_TEMPLATE_COLUMNS)) bridge.setGridTemplateColumns(ZoomedLengths.of(c.get(LayoutProperties.GRID_TEMPLATE_COLUMNS), z));
+        if (c.isSet(LayoutProperties.GRID_TEMPLATE_ROWS)) bridge.setGridTemplateRows(template(c, LayoutProperties.GRID_TEMPLATE_ROWS, z));
+        if (c.isSet(LayoutProperties.GRID_TEMPLATE_COLUMNS)) bridge.setGridTemplateColumns(template(c, LayoutProperties.GRID_TEMPLATE_COLUMNS, z));
         if (c.isSet(LayoutProperties.GRID_TEMPLATE_AREAS)) bridge.setGridTemplateAreas(c.get(LayoutProperties.GRID_TEMPLATE_AREAS));
         if (c.isSet(LayoutProperties.GRID_AUTO_ROWS)) bridge.setGridAutoRows(ZoomedLengths.of(c.get(LayoutProperties.GRID_AUTO_ROWS), z));
         if (c.isSet(LayoutProperties.GRID_AUTO_COLUMNS)) bridge.setGridAutoColumns(ZoomedLengths.of(c.get(LayoutProperties.GRID_AUTO_COLUMNS), z));
         if (c.isSet(LayoutProperties.GRID_AUTO_FLOW)) bridge.setGridAutoFlow(c.get(LayoutProperties.GRID_AUTO_FLOW));
-        if (c.isSet(LayoutProperties.GRID_ROW)) bridge.setGridRow(c.get(LayoutProperties.GRID_ROW));
-        if (c.isSet(LayoutProperties.GRID_COLUMN)) bridge.setGridColumn(c.get(LayoutProperties.GRID_COLUMN));
+        Grid row = gridLines(c, LayoutProperties.GRID_ROW, LayoutProperties.GRID_ROW_START, LayoutProperties.GRID_ROW_END);
+        if (row != null) bridge.setGridRow(row);
+        Grid column = gridLines(c, LayoutProperties.GRID_COLUMN, LayoutProperties.GRID_COLUMN_START,
+                LayoutProperties.GRID_COLUMN_END);
+        if (column != null) bridge.setGridColumn(column);
+    }
+
+    /** A size container lays its contents out on their own, so {@code subgrid} on one is {@code none}. */
+    private static GridTemplate template(ComputedStyle c, StyleProperty<GridTemplate> property, float zoom) {
+        GridTemplate template = c.get(property);
+        if (template.subgrid() == null) return ZoomedLengths.of(template, zoom);
+        ContainerType container = c.get(StylePropertyRegistry.CONTAINER_TYPE);
+        return container == ContainerType.SIZE || container == ContainerType.INLINE_SIZE ? GridTemplate.EMPTY : template;
+    }
+
+    /** {@code pair} with whichever ends their own longhands say; null where nothing is set. */
+    @Nullable
+    static Grid gridLines(ComputedStyle c, StyleProperty<Grid> pair, StyleProperty<String> start,
+                                  StyleProperty<String> end) {
+        Grid lines = c.isSet(pair) ? c.get(pair) : null;
+        if (!c.isSet(start) && !c.isSet(end)) return lines;
+        String first = c.get(start), last = c.get(end);
+        if (first.isEmpty() && last.isEmpty()) return lines;
+        if (lines == null) lines = Grid.EMPTY;
+        return new Grid(new TaffyLine<>(first.isEmpty() ? lines.grid().start : GridValue.parse(first).grid().start,
+                last.isEmpty() ? lines.grid().end : GridValue.parse(last).grid().start));
     }
 
 }

@@ -1,0 +1,73 @@
+/* The windows of CrystalGUI's editors: a panel floated out of one, and the Crystal Editor's own.
+ *
+ *   window.dock-window              tabs dragged out of the editor
+ *   window.tool-window              a tool window, floating or windowed
+ *     .window-dock                  puts it back
+ *   window.app-crystalgui-editor    the Crystal Editor
+ *
+ * After window.css, whose rules these change.
+ */
+
+.dock-window {
+    > .window-title-bar {
+        background: var(--surface-panel);
+    }
+
+    .tab-strip {
+        padding-left: 8px;
+    }
+}
+
+.tool-window {
+    min-width: 280px;
+    min-height: 160px;
+    background: var(--panel-bg);
+
+    > .window-title-bar {
+        background: var(--panel-bg);
+    }
+
+    .window-caption {
+        flex-grow: 0;
+    }
+
+    /* It is put back, not closed */
+    .window-maximize,
+    .window-close {
+        display: none;
+    }
+}
+
+.window-dock {
+    padding-inline: 8px;
+    overlay: icon("crystalgui:window/dock");
+
+    &:hover {
+        background-color: var(--window-control-hover-bg);
+        color: var(--window-control-hover-fg);
+    }
+}
+
+/* A panel's header, held by its window's title bar */
+.panel-header:state(in-caption) {
+    padding-left: 0;
+    background: none;
+}
+
+/* Glass while it loads, then solid once its page is in (adopted) */
+.app-crystalgui-editor {
+    > .window-title-bar {
+        min-height: 44px;
+        transition: background-color var(--motion-fade);
+    }
+
+    &:state(adopted) {
+        background: var(--window-bg);
+        backdrop-filter: none;
+        transition: background-color var(--motion-fade);
+
+        > .window-title-bar {
+            background: var(--window-title-bg);
+        }
+    }
+}

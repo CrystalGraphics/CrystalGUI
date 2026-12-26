@@ -1,0 +1,39 @@
+{
+ "clip-how": {
+  "inputs": "1694f2840d9ddb4c",
+  "file": "1960b2dec1364fc9"
+ },
+ "clip-moves": {
+  "inputs": "34cdd735833c243b",
+  "file": "e2a53a2bb3e12721",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "clip-units": {
+  "inputs": "39e74da0b9341032",
+  "file": "e06ba427b32423cd"
+ },
+ "css-masks": {
+  "inputs": "fd42e5ee31eb4319",
+  "file": "4237cc695da57df8"
+ },
+ "elements": {
+  "inputs": "a2914b101342f517",
+  "file": "035fa2084e5987ed"
+ },
+ "made": {
+  "inputs": "887f4da39c15cb46",
+  "file": "e003ec091b8c54d0"
+ },
+ "mask-how": {
+  "inputs": "a36e4b0e6ac6b99c",
+  "file": "5937f400a1371d7f"
+ },
+ "mask-type": {
+  "inputs": "591f86c0592dd519",
+  "file": "d697a1bef7cd703e"
+ },
+ "mask-units": {
+  "inputs": "31a0f25468660b84",
+  "file": "a5010cbf9894ebc1"
+ }
+}

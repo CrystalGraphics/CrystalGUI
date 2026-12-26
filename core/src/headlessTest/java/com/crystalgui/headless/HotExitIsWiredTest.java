@@ -54,7 +54,7 @@ public class HotExitIsWiredTest {
     public void theEditorHandsItsStoreToTheWorkspace() throws IOException {
         assertTrue("WorkbenchApplication must call Workspace.setStorage — without it "
                         + "Workspace.backup() and history() are null on every host",
-                calls().contains("com/crystalgui/fs/client/Workspace.setStorage"));
+                calls().contains("com/crystalgui/fs/client/WorkspaceClient.setStorage"));
     }
 
     /** ...and somebody has to ask for the work back. */

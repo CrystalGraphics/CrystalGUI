@@ -1,0 +1,396 @@
+# The pictures in docs/svg/core/13-holes-and-clipping.md, in order.
+#   python tools/studio/studio.py take svg/core/13-holes-and-clipping
+#
+# The window after each step, on a stage with the page's classes. The finished one is the mod's own window, and so is the spyglass.
+
+page = "docs/svg/core/13-holes-and-clipping.md"
+images = "docs/images/svg/core/13-holes-and-clipping"
+examples = ["svg/core/13-holes-and-clipping-finished"]
+
+[defaults]
+app = "wolfquest:profile"
+sheet = "wolfquest:profile"
+window = [60, 40, 700, 400]
+crop = "window"
+cursor = false
+scale = 2
+
+[lesson]
+starter = "docs/examples/svg/core/13-holes-and-clipping"
+sheet = "src/main/resources/assets/wolfquest/ui/styles/profile.css"
+
+[[picture]]
+name = "finished"
+step = 7
+cursor = true
+scale = 1.6
+clip = { seconds = 6.4, fps = 30, start = [["point", "window", 350, 360]], later = [[0.6, ["glide", ".friend.kofi", 0.6]], [1.4, ["click", ".friend.kofi"]], [2.4, ["glide", ".friend.juno", 0.4]], [3.0, ["click", ".friend.juno"]], [4.1, ["glide", ".friend.mira", 0.6]], [4.9, ["click", ".friend.mira"]], [5.5, ["glide", "window", 350, 360, 0.6]]] }
+
+[[picture]]
+name = "uses"
+allows = "reaches past its window's content"
+app = ""
+css = ".uses { width: 866px; height: 422px; padding: 14px; flex-direction: row; flex-wrap: wrap; gap: 14px; background: #0e1014; } .cell { width: 270px; height: 190px; border-radius: 10px; background: #1b1e25; overflow: hidden; } .g { width: 270px; height: 190px; } .w { background: #f5f6f8; } .n { background: #2f3f6b; }"
+stage = { class = "uses", children = [{ class = "cell", children = [{ svg = """
+<svg class="g" viewBox="0 0 270 190"><defs><clipPath id="rc"><circle cx="60" cy="60" r="58"/></clipPath></defs><g transform="translate(16 20) scale(0.367)"><g clip-path="url(#rc)">
+  <rect width="120" height="120" fill="#c98a2e"/>
+  <circle cx="60" cy="54" r="46" fill="#e0a645"/>
+  <circle cx="60" cy="42" r="32" fill="#1e1614"/>
+  <path d="M14 120 C16 98 36 92 60 92 C84 92 104 98 106 120 Z" fill="#23614f"/>
+  <path d="M50 80 H70 V94 C70 101 50 101 50 94 Z" fill="#5c3522"/>
+  <ellipse cx="60" cy="60" rx="22" ry="26" fill="#7a4a30"/>
+  <circle cx="38" cy="62" r="5" fill="#7a4a30"/>
+  <circle cx="82" cy="62" r="5" fill="#7a4a30"/>
+  <circle cx="51" cy="61" r="2.6" fill="#241c1c"/>
+  <circle cx="69" cy="61" r="2.6" fill="#241c1c"/>
+  <path d="M46 53 Q51 50 55 53 M65 53 Q69 50 74 53" fill="none" stroke="#1e1614" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M60 62 L57.5 70 H61.5" fill="none" stroke="#5c3522" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M51 76 Q60 85 69 76" fill="none" stroke="#8a3b3b" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M37 58 C36 40 46 33 60 33 C74 33 84 40 83 58 C82 48 76 43 60 43 C44 43 38 48 37 58 Z" fill="#1e1614"/>
+  <g fill="none" stroke="#f4ead2" stroke-width="2.2"><circle cx="51" cy="61" r="7.5"/><circle cx="69" cy="61" r="7.5"/><path d="M58.5 60 H61.5"/></g>
+  <path d="M50 93 L60 104 L70 93" fill="none" stroke="#f4ead2" stroke-width="4"/>
+
+</g></g><rect x="70" y="24" width="150" height="38" rx="12" fill="#2c3444"/><text x="84" y="48" font-size="14" font-weight="normal" fill="white" text-anchor="start">Is the boat ready?</text><g transform="translate(16 76) scale(0.367)"><g clip-path="url(#rc)">
+  <rect width="120" height="120" fill="#3d7a5a"/>
+  <circle cx="60" cy="54" r="46" fill="#549a74"/>
+  
+  <path d="M14 120 C16 98 36 92 60 92 C84 92 104 98 106 120 Z" fill="#40506e"/>
+  <path d="M50 80 H70 V94 C70 101 50 101 50 94 Z" fill="#d8a88a"/>
+  <ellipse cx="60" cy="60" rx="22" ry="26" fill="#f3cfb4"/>
+  <circle cx="38" cy="62" r="5" fill="#f3cfb4"/>
+  <circle cx="82" cy="62" r="5" fill="#f3cfb4"/>
+  <circle cx="51" cy="61" r="2.6" fill="#241c1c"/>
+  <circle cx="69" cy="61" r="2.6" fill="#241c1c"/>
+  <path d="M46 53 Q51 50 55 53 M65 53 Q69 50 74 53" fill="none" stroke="#a8a29a" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M60 62 L57.5 70 H61.5" fill="none" stroke="#d8a88a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M55 78 H65" fill="none" stroke="#8a3b3b" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M36 56 C34 34 48 24 64 26 C82 26 88 40 84 56 C82 46 78 42 70 42 C58 44 44 40 36 56 Z" fill="#d9d4cc"/>
+  <path d="M38 64 C38 90 50 98 60 98 C70 98 82 90 82 64 C80 72 74 72 68 71 C64 69 56 69 52 71 C46 72 40 72 38 64 Z" fill="#e6e1d9"/>
+  <path d="M53 78 Q60 83 67 78" fill="none" stroke="#8a3b3b" stroke-width="2.4" stroke-linecap="round"/>
+
+</g></g><rect x="70" y="80" width="112" height="38" rx="12" fill="#2c3444"/><text x="84" y="104" font-size="14" font-weight="normal" fill="white" text-anchor="start">It floats now</text><g transform="translate(16 132) scale(0.367)"><g clip-path="url(#rc)">
+  <rect width="120" height="120" fill="#5b3a86"/>
+  <circle cx="60" cy="54" r="46" fill="#7650a8"/>
+  <path d="M32 66 C26 30 42 16 60 16 C80 16 94 30 88 66 L88 84 H32 Z" fill="#20242e"/>
+  <path d="M14 120 C16 98 36 92 60 92 C84 92 104 98 106 120 Z" fill="#e85d8a"/>
+  <path d="M50 80 H70 V94 C70 101 50 101 50 94 Z" fill="#b98059"/>
+  <ellipse cx="60" cy="60" rx="22" ry="26" fill="#dba67c"/>
+  <circle cx="38" cy="62" r="5" fill="#dba67c"/>
+  <circle cx="82" cy="62" r="5" fill="#dba67c"/>
+  <circle cx="51" cy="61" r="2.6" fill="#241c1c"/>
+  <circle cx="69" cy="61" r="2.6" fill="#241c1c"/>
+  <path d="M46 53 Q51 50 55 53 M65 53 Q69 50 74 53" fill="none" stroke="#20242e" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M60 62 L57.5 70 H61.5" fill="none" stroke="#b98059" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M53 77 Q60 81 67 77" fill="none" stroke="#8a3b3b" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M37 62 V40 C40 30 80 30 83 40 V62 L80 50 H40 Z" fill="#2b3040"/>
+  <path d="M36 100 C44 88 50 92 60 97 C70 92 76 88 84 100" fill="none" stroke="#ffd257" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="38" cy="70" r="2.6" fill="#ffd257"/>
+  <circle cx="82" cy="70" r="2.6" fill="#ffd257"/>
+
+</g></g><rect x="70" y="136" width="70" height="38" rx="12" fill="#2c3444"/><text x="84" y="160" font-size="14" font-weight="normal" fill="white" text-anchor="start">Now?</text></svg>
+""" }] }, { class = "cell n", children = [{ svg = '<svg class="g" viewBox="0 0 270 190"><defs><clipPath id="tk"><path d="M20 40 H250 V78 A17 17 0 0 0 250 112 V150 H20 V112 A17 17 0 0 0 20 78 Z"/></clipPath></defs><g clip-path="url(#tk)"><rect x="20" y="40" width="230" height="110" fill="#f4ead2"/><rect x="20" y="40" width="230" height="30" fill="#c8402f"/><path d="M188 74 V150" stroke="#c9b78f" stroke-width="2" stroke-dasharray="5 5"/></g><text x="46" y="61" font-size="14" font-weight="bold" fill="white" text-anchor="start">NIGHT TRAIN</text><text x="46" y="104" font-size="15" font-weight="bold" fill="#3b3122" text-anchor="start">Harbour to Hills</text><text x="46" y="128" font-size="13" font-weight="normal" fill="#6d5f45" text-anchor="start">Tonight, 22:40</text><text x="211" y="104" font-size="15" font-weight="bold" fill="#3b3122" text-anchor="middle">14B</text></svg>' }] }, { class = "cell w", children = [{ svg = '<svg class="g" viewBox="0 0 270 190"><defs><clipPath id="wd"><text x="135" y="118" font-size="78" font-weight="bold" text-anchor="middle">TOKYO</text></clipPath></defs><image href="studio:textures/bridge.png" x="-5" y="20" width="280" height="150" preserveAspectRatio="xMidYMid slice" clip-path="url(#wd)"/></svg>' }] }, { class = "cell n", children = [{ svg = '<svg class="g" viewBox="0 0 270 190"><defs><clipPath id="bb"><path d="M44 30 H226 a18 18 0 0 1 18 18 V108 a18 18 0 0 1 -18 18 H112 L76 160 L80 126 H44 a18 18 0 0 1 -18 -18 V48 a18 18 0 0 1 18 -18 Z"/></clipPath></defs><g clip-path="url(#bb)"><rect width="270" height="190" fill="#ffd257"/><circle cx="220" cy="24" r="56" fill="#ffe08a"/><circle cx="50" cy="150" r="60" fill="#ffc233"/></g><text x="135" y="74" font-size="18" font-weight="bold" fill="#3b2a08" text-anchor="middle">Did you just</text><text x="135" y="98" font-size="18" font-weight="bold" fill="#3b2a08" text-anchor="middle">feed the dragon?</text></svg>' }] }, { class = "cell", children = [{ svg = '<svg class="g" viewBox="0 0 270 190"><defs><clipPath id="sp"><circle cx="135" cy="95" r="60"/></clipPath></defs><rect width="270" height="190" fill="#6d4a30"/><path d="M0 48 H270 M0 95 H270 M0 142 H270" stroke="#573a25" stroke-width="3"/><g clip-path="url(#sp)"><rect width="270" height="190" fill="#8fd0ee"/><circle cx="162" cy="66" r="13" fill="#fff3c4"/><path d="M60 100 Q82 90 104 100 T148 100 T192 100 T236 100 V190 H60 Z" fill="#2f7fa8"/><path d="M60 118 Q82 108 104 118 T148 118 T192 118 T236 118 V190 H60 Z" fill="#1f5f84"/><path d="M112 98 L128 98 L124 104 H116 Z M120 78 V97 L131 95 Z" fill="white"/></g><path fill-rule="evenodd" d="M135 21 a74 74 0 1 0 0.1 0 Z M135 35 a60 60 0 1 0 0.1 0 Z" fill="#c99a4b"/><g fill="#8a6429"><circle cx="202.0" cy="95.0" r="3.2"/><circle cx="182.4" cy="142.4" r="3.2"/><circle cx="135.0" cy="162.0" r="3.2"/><circle cx="87.6" cy="142.4" r="3.2"/><circle cx="68.0" cy="95.0" r="3.2"/><circle cx="87.6" cy="47.6" r="3.2"/><circle cx="135.0" cy="28.0" r="3.2"/><circle cx="182.4" cy="47.6" r="3.2"/></g></svg>' }] }, { class = "cell", children = [{ svg = '<svg class="g" viewBox="0 0 270 190"><defs><clipPath id="st"><path d="M54 20 H104 L74 170 H24 Z M122 20 H172 L142 170 H92 Z M190 20 H240 L210 170 H160 Z"/></clipPath></defs><image href="studio:textures/moon-gate.png" x="0" y="10" width="270" height="170" preserveAspectRatio="xMidYMid slice" clip-path="url(#st)"/></svg>' }] }] }
+crop = ".uses"
+window = [20, 20, 900, 480]
+
+[[picture]]
+name = "window"
+allows = "reaches past its window's content"
+app = ""
+css = ".wn { width: 860px; height: 300px; background: #171c2b; }"
+stage = { children = [{ svg = """
+<svg class="wn" viewBox="0 0 860 300"><g transform="translate(40 40)"><g transform="scale(1.8333)">
+  <rect width="120" height="120" fill="#2f5d8a"/>
+  <circle cx="60" cy="54" r="46" fill="#3f78ad"/>
+  <path d="M30 60 C26 26 44 14 62 15 C84 16 94 34 90 62 C89 84 96 94 100 104 H22 C28 92 31 80 30 60 Z" fill="#b5482a"/>
+  <path d="M14 120 C16 98 36 92 60 92 C84 92 104 98 106 120 Z" fill="#f2e6d0"/>
+  <path d="M50 80 H70 V94 C70 101 50 101 50 94 Z" fill="#d79f7a"/>
+  <ellipse cx="60" cy="60" rx="22" ry="26" fill="#f0c3a0"/>
+  <circle cx="38" cy="62" r="5" fill="#f0c3a0"/>
+  <circle cx="82" cy="62" r="5" fill="#f0c3a0"/>
+  <circle cx="51" cy="61" r="2.6" fill="#241c1c"/>
+  <circle cx="69" cy="61" r="2.6" fill="#241c1c"/>
+  <path d="M46 53 Q51 50 55 53 M65 53 Q69 50 74 53" fill="none" stroke="#8a3318" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M60 62 L57.5 70 H61.5" fill="none" stroke="#d79f7a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M52 76 Q60 83 68 76" fill="none" stroke="#8a3b3b" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M37 60 C36 38 46 30 60 30 C76 30 84 40 83 60 C80 50 74 44 66 41 C58 48 46 48 37 60 Z" fill="#cf5a35"/>
+  <path d="M46 93 Q60 108 74 93" fill="none" stroke="#c9a227" stroke-width="3"/>
+  <circle cx="60" cy="101" r="4" fill="#3ec6b8"/>
+
+</g></g><g transform="translate(320 40)"><path fill-rule="evenodd" d="M-16 -16 H236 V236 H-16 Z M110 8 L198.3 59 L198.3 161 L110 212 L21.7 161 L21.7 59 Z" fill="#8a94a8" fill-opacity="1" stroke="#aab3c4"/></g><g transform="translate(600 40)"><g transform="scale(1.8333)">
+  <rect width="120" height="120" fill="#2f5d8a"/>
+  <circle cx="60" cy="54" r="46" fill="#3f78ad"/>
+  <path d="M30 60 C26 26 44 14 62 15 C84 16 94 34 90 62 C89 84 96 94 100 104 H22 C28 92 31 80 30 60 Z" fill="#b5482a"/>
+  <path d="M14 120 C16 98 36 92 60 92 C84 92 104 98 106 120 Z" fill="#f2e6d0"/>
+  <path d="M50 80 H70 V94 C70 101 50 101 50 94 Z" fill="#d79f7a"/>
+  <ellipse cx="60" cy="60" rx="22" ry="26" fill="#f0c3a0"/>
+  <circle cx="38" cy="62" r="5" fill="#f0c3a0"/>
+  <circle cx="82" cy="62" r="5" fill="#f0c3a0"/>
+  <circle cx="51" cy="61" r="2.6" fill="#241c1c"/>
+  <circle cx="69" cy="61" r="2.6" fill="#241c1c"/>
+  <path d="M46 53 Q51 50 55 53 M65 53 Q69 50 74 53" fill="none" stroke="#8a3318" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M60 62 L57.5 70 H61.5" fill="none" stroke="#d79f7a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M52 76 Q60 83 68 76" fill="none" stroke="#8a3b3b" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M37 60 C36 38 46 30 60 30 C76 30 84 40 83 60 C80 50 74 44 66 41 C58 48 46 48 37 60 Z" fill="#cf5a35"/>
+  <path d="M46 93 Q60 108 74 93" fill="none" stroke="#c9a227" stroke-width="3"/>
+  <circle cx="60" cy="101" r="4" fill="#3ec6b8"/>
+
+</g><path fill-rule="evenodd" d="M-16 -16 H236 V236 H-16 Z M110 8 L198.3 59 L198.3 161 L110 212 L21.7 161 L21.7 59 Z" fill="#8a94a8" fill-opacity="0.86" stroke="#aab3c4"/></g></svg>
+""" }] }
+crop = ".wn"
+window = [20, 20, 900, 360]
+
+[[picture]]
+name = "start"
+step = 0
+app = ""
+allows = "reaches past its window's content"
+stage = { class = "page", children = [{ svg = """
+<svg class="profile" viewBox="0 0 140 156">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe9a8"/>
+      <stop offset="1" stop-color="#b5762a"/>
+    </linearGradient>
+  </defs>
+
+  <circle cx="70" cy="138" r="15" fill="#1b2233" stroke="url(#gold)" stroke-width="3"/>
+  <text x="70" y="138" fill="white" font-size="14" font-weight="bold" text-anchor="middle" dominant-baseline="central">24</text>
+</svg>
+""" }, { class = "words", children = [{ kind = "text", class = "name", text = "Mira" }, { kind = "text", text = "Bakes on Thursdays" }, { class = "friends", children = [{ kind = "button", text = "", class = "friend mira" }, { kind = "button", text = "", class = "friend kofi" }, { kind = "button", text = "", class = "friend juno" }, { kind = "button", text = "", class = "friend otis" }] }] }] }
+crop = ".page"
+
+[[picture]]
+name = "step-1"
+step = 1
+app = ""
+allows = "reaches past its window's content"
+stage = { class = "page", children = [{ svg = """
+<svg class="profile" viewBox="0 0 140 156">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe9a8"/>
+      <stop offset="1" stop-color="#b5762a"/>
+    </linearGradient>
+  </defs>
+
+  <image id="portrait" href="wolfquest:textures/gui/mira.svg" x="10" y="10" width="120" height="120"/>
+
+  <circle cx="70" cy="138" r="15" fill="#1b2233" stroke="url(#gold)" stroke-width="3"/>
+  <text x="70" y="138" fill="white" font-size="14" font-weight="bold" text-anchor="middle" dominant-baseline="central">24</text>
+</svg>
+""" }, { class = "words", children = [{ kind = "text", class = "name", text = "Mira" }, { kind = "text", text = "Bakes on Thursdays" }, { class = "friends", children = [{ kind = "button", text = "", class = "friend mira" }, { kind = "button", text = "", class = "friend kofi" }, { kind = "button", text = "", class = "friend juno" }, { kind = "button", text = "", class = "friend otis" }] }] }] }
+crop = ".page"
+
+[[picture]]
+name = "step-2"
+step = 2
+app = ""
+allows = "reaches past its window's content"
+stage = { class = "page", children = [{ svg = """
+<svg class="profile" viewBox="0 0 140 156">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe9a8"/>
+      <stop offset="1" stop-color="#b5762a"/>
+    </linearGradient>
+    <clipPath id="hexagon">
+      <polygon points="70,10 122,40 122,100 70,130 18,100 18,40"/>
+    </clipPath>
+  </defs>
+
+  <image id="portrait" href="wolfquest:textures/gui/mira.svg" x="10" y="10" width="120" height="120" clip-path="url(#hexagon)"/>
+
+  <circle cx="70" cy="138" r="15" fill="#1b2233" stroke="url(#gold)" stroke-width="3"/>
+  <text x="70" y="138" fill="white" font-size="14" font-weight="bold" text-anchor="middle" dominant-baseline="central">24</text>
+</svg>
+""" }, { class = "words", children = [{ kind = "text", class = "name", text = "Mira" }, { kind = "text", text = "Bakes on Thursdays" }, { class = "friends", children = [{ kind = "button", text = "", class = "friend mira" }, { kind = "button", text = "", class = "friend kofi" }, { kind = "button", text = "", class = "friend juno" }, { kind = "button", text = "", class = "friend otis" }] }] }] }
+crop = ".page"
+
+[[picture]]
+name = "step-3"
+step = 3
+app = ""
+allows = "reaches past its window's content"
+stage = { class = "page", children = [{ svg = """
+<svg class="profile" viewBox="0 0 140 156">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe9a8"/>
+      <stop offset="1" stop-color="#b5762a"/>
+    </linearGradient>
+    <clipPath id="hexagon">
+      <polygon points="70,10 122,40 122,100 70,130 18,100 18,40" transform="translate(30 0)"/>
+    </clipPath>
+  </defs>
+
+  <image id="portrait" href="wolfquest:textures/gui/mira.svg" x="10" y="10" width="120" height="120" clip-path="url(#hexagon)"/>
+
+  <circle cx="70" cy="138" r="15" fill="#1b2233" stroke="url(#gold)" stroke-width="3"/>
+  <text x="70" y="138" fill="white" font-size="14" font-weight="bold" text-anchor="middle" dominant-baseline="central">24</text>
+</svg>
+""" }, { class = "words", children = [{ kind = "text", class = "name", text = "Mira" }, { kind = "text", text = "Bakes on Thursdays" }, { class = "friends", children = [{ kind = "button", text = "", class = "friend mira" }, { kind = "button", text = "", class = "friend kofi" }, { kind = "button", text = "", class = "friend juno" }, { kind = "button", text = "", class = "friend otis" }] }] }] }
+crop = ".page"
+
+[[picture]]
+name = "step-4-solid"
+step = 4
+app = ""
+allows = "reaches past its window's content"
+stage = { class = "page", children = [{ svg = """
+<svg class="profile" viewBox="0 0 140 156">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe9a8"/>
+      <stop offset="1" stop-color="#b5762a"/>
+    </linearGradient>
+    <clipPath id="hexagon">
+      <polygon points="70,10 122,40 122,100 70,130 18,100 18,40"/>
+    </clipPath>
+  </defs>
+
+  <image id="portrait" href="wolfquest:textures/gui/mira.svg" x="10" y="10" width="120" height="120" clip-path="url(#hexagon)"/>
+
+  <path d="M70 1 L130 35.5 L130 104.5 L70 139 L10 104.5 L10 35.5 Z
+      M70 11 L121 40.5 L121 99.5 L70 129 L19 99.5 L19 40.5 Z" fill="url(#gold)"/>
+
+  <circle cx="70" cy="138" r="15" fill="#1b2233" stroke="url(#gold)" stroke-width="3"/>
+  <text x="70" y="138" fill="white" font-size="14" font-weight="bold" text-anchor="middle" dominant-baseline="central">24</text>
+</svg>
+""" }, { class = "words", children = [{ kind = "text", class = "name", text = "Mira" }, { kind = "text", text = "Bakes on Thursdays" }, { class = "friends", children = [{ kind = "button", text = "", class = "friend mira" }, { kind = "button", text = "", class = "friend kofi" }, { kind = "button", text = "", class = "friend juno" }, { kind = "button", text = "", class = "friend otis" }] }] }] }
+crop = ".page"
+
+[[picture]]
+name = "step-4"
+step = 4
+app = ""
+allows = "reaches past its window's content"
+stage = { class = "page", children = [{ svg = """
+<svg class="profile" viewBox="0 0 140 156">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe9a8"/>
+      <stop offset="1" stop-color="#b5762a"/>
+    </linearGradient>
+    <clipPath id="hexagon">
+      <polygon points="70,10 122,40 122,100 70,130 18,100 18,40"/>
+    </clipPath>
+  </defs>
+
+  <image id="portrait" href="wolfquest:textures/gui/mira.svg" x="10" y="10" width="120" height="120" clip-path="url(#hexagon)"/>
+
+  <path d="M70 1 L130 35.5 L130 104.5 L70 139 L10 104.5 L10 35.5 Z
+      M70 11 L121 40.5 L121 99.5 L70 129 L19 99.5 L19 40.5 Z" fill="url(#gold)" fill-rule="evenodd"/>
+
+  <circle cx="70" cy="138" r="15" fill="#1b2233" stroke="url(#gold)" stroke-width="3"/>
+  <text x="70" y="138" fill="white" font-size="14" font-weight="bold" text-anchor="middle" dominant-baseline="central">24</text>
+</svg>
+""" }, { class = "words", children = [{ kind = "text", class = "name", text = "Mira" }, { kind = "text", text = "Bakes on Thursdays" }, { class = "friends", children = [{ kind = "button", text = "", class = "friend mira" }, { kind = "button", text = "", class = "friend kofi" }, { kind = "button", text = "", class = "friend juno" }, { kind = "button", text = "", class = "friend otis" }] }] }] }
+crop = ".page"
+
+[[picture]]
+name = "evenodd"
+allows = "reaches past its window's content"
+app = ""
+css = ".eo { width: 760px; height: 256px; background: #171c2b; }"
+stage = { children = [{ svg = '<svg class="eo" viewBox="0 0 760 256"><defs><marker id="am" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="context-stroke"/></marker></defs><g transform="translate(70 20) scale(1.35)"><path fill-rule="evenodd" d="M70 1 L130 35.5 L130 104.5 L70 139 L10 104.5 L10 35.5 Z M70 26 L108 48 L108 92 L70 114 L32 92 L32 48 Z" fill="#e0a83a"/><path d="M60 70 H168" stroke="white" stroke-width="2.5" marker-end="url(#am)"/><circle cx="60" cy="70" r="4.5" fill="white"/><circle cx="108" cy="70" r="6" fill="#ff4d4d"/><text x="108" y="73.5" font-size="9" font-weight="bold" fill="white" text-anchor="middle">1</text><circle cx="130" cy="70" r="6" fill="#ff4d4d"/><text x="130" y="73.5" font-size="9" font-weight="bold" fill="white" text-anchor="middle">2</text></g><text x="165" y="236" font-size="16" fill="#c9d1e3" text-anchor="middle">2 lines: even, so it is empty</text><g transform="translate(430 20) scale(1.35)"><path fill-rule="evenodd" d="M70 1 L130 35.5 L130 104.5 L70 139 L10 104.5 L10 35.5 Z M70 26 L108 48 L108 92 L70 114 L32 92 L32 48 Z" fill="#e0a83a"/><path d="M119 70 H168" stroke="white" stroke-width="2.5" marker-end="url(#am)"/><circle cx="119" cy="70" r="4.5" fill="white"/><circle cx="130" cy="70" r="6" fill="#ff4d4d"/><text x="130" y="73.5" font-size="9" font-weight="bold" fill="white" text-anchor="middle">1</text></g><text x="525" y="236" font-size="16" fill="#c9d1e3" text-anchor="middle">1 line: odd, so it is filled</text></svg>' }] }
+crop = ".eo"
+window = [20, 20, 800, 320]
+
+[[picture]]
+name = "step-5"
+step = 5
+app = ""
+allows = "reaches past its window's content"
+stage = { class = "page", children = [{ svg = """
+<svg class="profile" viewBox="0 0 140 156">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe9a8"/>
+      <stop offset="1" stop-color="#b5762a"/>
+    </linearGradient>
+    <clipPath id="hexagon">
+      <polygon points="70,10 122,40 122,100 70,130 18,100 18,40"/>
+    </clipPath>
+  </defs>
+
+  <image id="portrait" href="wolfquest:textures/gui/mira.svg" x="10" y="10" width="120" height="120" clip-path="url(#hexagon)"/>
+
+  <path d="M70 1 L130 35.5 L130 104.5 L70 139 L10 104.5 L10 35.5 Z
+      M70 11 L121 40.5 L121 99.5 L70 129 L19 99.5 L19 40.5 Z" fill="url(#gold)" fill-rule="evenodd"/>
+
+  <circle cx="70" cy="138" r="15" fill="#1b2233" stroke="url(#gold)" stroke-width="3"/>
+  <text x="70" y="138" fill="white" font-size="14" font-weight="bold" text-anchor="middle" dominant-baseline="central">24</text>
+</svg>
+""" }, { class = "words", children = [{ kind = "text", class = "name", text = "Mira" }, { kind = "text", text = "Bakes on Thursdays" }, { class = "friends", children = [{ kind = "button", text = "", class = "friend mira" }, { kind = "button", text = "", class = "friend kofi" }, { kind = "button", text = "", class = "friend juno" }, { kind = "button", text = "", class = "friend otis" }] }] }] }
+crop = ".page"
+
+[[picture]]
+name = "step-6"
+step = 6
+app = ""
+allows = "reaches past its window's content"
+stage = { class = "page", children = [{ svg = """
+<svg class="profile" viewBox="0 0 140 156">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe9a8"/>
+      <stop offset="1" stop-color="#b5762a"/>
+    </linearGradient>
+    <clipPath id="hexagon" clipPathUnits="objectBoundingBox">
+      <polygon points="0.5,0 0.933,0.25 0.933,0.75 0.5,1 0.067,0.75 0.067,0.25"/>
+    </clipPath>
+  </defs>
+
+  <image id="portrait" href="wolfquest:textures/gui/mira.svg" x="10" y="10" width="120" height="120" clip-path="url(#hexagon)"/>
+
+  <path d="M70 1 L130 35.5 L130 104.5 L70 139 L10 104.5 L10 35.5 Z
+      M70 11 L121 40.5 L121 99.5 L70 129 L19 99.5 L19 40.5 Z" fill="url(#gold)" fill-rule="evenodd"/>
+
+  <circle cx="70" cy="138" r="15" fill="#1b2233" stroke="url(#gold)" stroke-width="3"/>
+  <text x="70" y="138" fill="white" font-size="14" font-weight="bold" text-anchor="middle" dominant-baseline="central">24</text>
+</svg>
+""" }, { class = "words", children = [{ kind = "text", class = "name", text = "Mira" }, { kind = "text", text = "Bakes on Thursdays" }, { class = "friends", children = [{ kind = "button", text = "", class = "friend mira" }, { kind = "button", text = "", class = "friend kofi" }, { kind = "button", text = "", class = "friend juno" }, { kind = "button", text = "", class = "friend otis" }] }] }] }
+crop = ".page"
+
+[[picture]]
+name = "step-7"
+step = 7
+cursor = true
+do = [["click", ".friend.juno"], ["wait", 0.6]]
+
+[[picture]]
+name = "spyglass"
+app = "wolfquest:night"
+sheet = "wolfquest:night"
+cursor = false
+scale = 1.6
+window = [60, 40, 640, 436]
+clip = { seconds = 7.0, fps = 30, start = [["point", ".night", 150, 90]], later = [[0.4, ["glide", ".night", 230, 110, 1.2]], [2.0, ["glide", ".night", 474, 118, 1.4]], [3.8, ["glide", ".night", 150, 205, 1.6]], [5.8, ["glide", ".night", 150, 90, 1.0]]] }
+
+[[picture]]
+name = "answer"
+step = 7
+app = ""
+allows = "reaches past its window's content"
+stage = { class = "page", children = [{ svg = """
+<svg class="profile" viewBox="0 0 140 156">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe9a8"/>
+      <stop offset="1" stop-color="#b5762a"/>
+    </linearGradient>
+    <clipPath id="hexagon" clipPathUnits="objectBoundingBox">
+      <polygon points="0.07,0 0.93,0 0.93,0.6 0.5,1 0.07,0.6"/>
+    </clipPath>
+  </defs>
+
+  <image id="portrait" href="wolfquest:textures/gui/mira.svg" x="10" y="10" width="120" height="120" clip-path="url(#hexagon)"/>
+
+  <path d="M70 1 L130 35.5 L130 104.5 L70 139 L10 104.5 L10 35.5 Z
+      M70 11 L121 40.5 L121 99.5 L70 129 L19 99.5 L19 40.5 Z" fill="url(#gold)" fill-rule="evenodd"/>
+
+  <circle cx="70" cy="138" r="15" fill="#1b2233" stroke="url(#gold)" stroke-width="3"/>
+  <text x="70" y="138" fill="white" font-size="14" font-weight="bold" text-anchor="middle" dominant-baseline="central">24</text>
+</svg>
+""" }, { class = "words", children = [{ kind = "text", class = "name", text = "Mira" }, { kind = "text", text = "Bakes on Thursdays" }, { class = "friends", children = [{ kind = "button", text = "", class = "friend mira" }, { kind = "button", text = "", class = "friend kofi" }, { kind = "button", text = "", class = "friend juno" }, { kind = "button", text = "", class = "friend otis" }] }] }] }
+crop = ".page"

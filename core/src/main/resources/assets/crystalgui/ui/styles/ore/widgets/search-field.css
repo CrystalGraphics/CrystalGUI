@@ -1,0 +1,5 @@
+/* A search box's options, such as matching case, keep their built-in look. */
+
+button.search-option {
+    all: revert;
+}

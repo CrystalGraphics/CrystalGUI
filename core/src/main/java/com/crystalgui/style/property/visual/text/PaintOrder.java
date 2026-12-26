@@ -64,6 +64,25 @@ public final class PaintOrder {
         return items;
     }
 
+    /**
+     * Whether the stroke paints before the fill: the first fill or stroke written decides, and a fill or stroke left out
+     * comes after the ones given, fills first, so {@code stroke} alone is stroke first and {@code normal} is not.
+     *
+     * <pre>{@code
+     * PaintOrder.parse("stroke").strokeBeforeFill();            // true
+     * PaintOrder.parse("shadow stroke fill").strokeBeforeFill(); // true: the shadow is not a fill or a stroke
+     * PaintOrder.parse("fill stroke").strokeBeforeFill();       // false
+     * PaintOrder.parse("normal").strokeBeforeFill();            // false
+     * }</pre>
+     */
+    public boolean strokeBeforeFill() {
+        for (Item item : items) {
+            if (item.step() == Step.STROKE) return true;
+            if (item.step() == Step.FILL) return false;
+        }
+        return false;
+    }
+
     /** Whether it is {@code normal} or a single {@code fill} or {@code stroke}: today's order, outset under an opaque fill. */
     public boolean classic() {
         return this == NORMAL || this == FILL || this == STROKE;

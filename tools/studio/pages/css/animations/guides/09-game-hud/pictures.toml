@@ -1,0 +1,104 @@
+# The pictures in docs/css/animations/guides/09-game-hud.md, in order. The smaller fight's are in 09-game-hud-keeper.
+#   python tools/studio/studio.py take css/animations/guides/09-game-hud css/animations/guides/09-game-hud-keeper
+
+page = "docs/css/animations/guides/09-game-hud.md"
+images = "docs/images/css/animations/guides/09-game-hud"
+examples = ["css/animations/guides/09-game-hud-finished"]
+
+[defaults]
+app = "mymod:bay"
+sheet = "mymod:hud"
+css_file = ["docs/examples/css/animations/guides/09-game-hud-finished/src/main/resources/assets/mymod/ui/styles/bay.css", "docs/examples/css/animations/guides/09-game-hud-finished/src/main/resources/assets/mymod/ui/styles/hud.css"]
+window = [20, 20, 1200, 712]
+crop = ".page"
+cursor = false
+
+[[picture]]
+name = "film"
+scale = 1.25
+moving = true
+clip = { seconds = 28.0, fps = 30, start = [["point", ".page", 600, 330]], later = [[1.9, ["click", ".page", 600, 300]], [4.9, ["click", ".page", 956, 612]], [5.25, ["click", ".page", 956, 612]], [5.6, ["click", ".page", 956, 612]], [6.3, ["click", ".page", 1031, 602]], [8.6, ["click", ".page", 956, 612]], [8.95, ["click", ".page", 956, 612]], [9.3, ["click", ".page", 956, 612]], [10.3, ["click", ".page", 1050, 293]], [10.8, ["click", ".page", 956, 612]], [11.1, ["click", ".page", 956, 612]], [11.4, ["click", ".page", 956, 612]], [12.5, ["click", ".page", 1031, 602]], [15.3, ["click", ".page", 1097, 588]], [24.3, ["click", ".page", 830, 281]], [24.95, ["click", ".page", 830, 281]], [25.5, ["click", ".page", 830, 281]], [26.0, ["click", ".page", 830, 281]], [26.45, ["click", ".page", 830, 281]]] }
+
+[[picture]]
+name = "hit"
+app = ""
+allows = "reaches past its window's content"
+css = ".board { width: 1000px; height: 280px; }"
+window = [20, 20, 1040, 360]
+crop = ".board"
+stage = { children = [{ svg = '''<svg class="board" viewBox="0 0 1000 280"><rect width="1000" height="280" fill="#141b40"/><text x="180" y="43" font-size="17" fill="#f2f6fc" text-anchor="end">the red bar</text><path d="M200 37 H940" stroke="#ffffff1a" stroke-width="1.5"/><rect x="200.0" y="26" width="19.7" height="22" rx="3" fill="#ff5a5a"/><text x="180" y="85" font-size="17" fill="#f2f6fc" text-anchor="end">the shake</text><path d="M200 79 H940" stroke="#ffffff1a" stroke-width="1.5"/><rect x="200.0" y="68" width="167.7" height="22" rx="3" fill="#9fb4ff"/><text x="180" y="127" font-size="17" fill="#f2f6fc" text-anchor="end">the number</text><path d="M200 121 H940" stroke="#ffffff1a" stroke-width="1.5"/><rect x="200.0" y="110" width="118.4" height="22" rx="3" fill="#ffd9a0"/><rect x="318.4" y="110" width="226.9" height="22" rx="3" fill="#ffd9a099"/><rect x="545.3" y="110" width="394.7" height="22" rx="3" fill="#ffd9a038"/><text x="180" y="169" font-size="17" fill="#f2f6fc" text-anchor="end">the pale bar</text><path d="M200 163 H940" stroke="#ffffff1a" stroke-width="1.5"/><rect x="422.0" y="152" width="246.7" height="22" rx="3" fill="#ffd9d0"/><text x="180" y="211" font-size="17" fill="#f2f6fc" text-anchor="end">the energy</text><path d="M200 205 H940" stroke="#ffffff1a" stroke-width="1.5"/><rect x="323.3" y="194" width="419.3" height="22" rx="3" fill="#c08bff"/><path d="M200 163 H416.0" stroke="#ffd9d080" stroke-width="2" stroke-dasharray="5 5"/><text x="308.5" y="157" font-size="14" fill="#ffd9d0" text-anchor="middle">waits</text><text x="431.9" y="126" font-size="14" fill="#141b40" text-anchor="middle" font-weight="bold">time to read it</text><path d="M200 240 H940" stroke="#ffffff80" stroke-width="2"/><path d="M200.0 240 v7" stroke="#ffffff80" stroke-width="2"/><text x="200.0" y="266" font-size="15" fill="#f2f6fc" text-anchor="middle">0s</text><path d="M323.3 240 v7" stroke="#ffffff80" stroke-width="2"/><text x="323.3" y="266" font-size="15" fill="#f2f6fc" text-anchor="middle">0.25s</text><path d="M446.7 240 v7" stroke="#ffffff80" stroke-width="2"/><text x="446.7" y="266" font-size="15" fill="#f2f6fc" text-anchor="middle">0.5s</text><path d="M570.0 240 v7" stroke="#ffffff80" stroke-width="2"/><text x="570.0" y="266" font-size="15" fill="#f2f6fc" text-anchor="middle">0.75s</text><path d="M693.3 240 v7" stroke="#ffffff80" stroke-width="2"/><text x="693.3" y="266" font-size="15" fill="#f2f6fc" text-anchor="middle">1s</text><path d="M816.7 240 v7" stroke="#ffffff80" stroke-width="2"/><text x="816.7" y="266" font-size="15" fill="#f2f6fc" text-anchor="middle">1.25s</text><path d="M940.0 240 v7" stroke="#ffffff80" stroke-width="2"/><text x="940.0" y="266" font-size="15" fill="#f2f6fc" text-anchor="middle">1.5s</text></svg>''' }] }
+
+[[picture]]
+name = "bars"
+crop = [330, 62, 580, 86]
+scale = 3
+moving = true
+do = [["click", ".page", 600, 300], ["wait", 0.2]]
+clip = { seconds = 7.6, fps = 30, start = [["point", ".page", 956, 612]], later = [[3.4, ["click", ".page", 956, 612]], [3.75, ["click", ".page", 956, 612]], [4.1, ["click", ".page", 956, 612]], [5.6, ["click", ".page", 1031, 602]]] }
+
+[[picture]]
+name = "low"
+moving = true
+do = [["click", ".page", 600, 300], ["wait", 17.6]]
+clip = { seconds = 2.7, fps = 30, start = [["point", ".page", 600, 330]], later = [] }
+
+[[picture]]
+name = "cooldown"
+app = ""
+allows = "reaches past its window's content"
+window = [20, 20, 260, 250]
+crop = ".board"
+scale = 3
+moving = true
+stage = { class = "page board as-fire", children = [{ class = "skills cooling", children = [{ class = "skill e", children = [{ class = "dial" }, { class = "icon" }, { class = "clock" }, { class = "seconds" }, { class = "ready" }, { kind = "text", class = "key", text = "E" }] }] }] }
+rules = '.board.page { width: 220px; height: 170px; background: #1b2358; } .board .skills { left: 0; top: 0; width: 220px; height: 170px; } .board .skill.e { left: 75px; top: 42px; scale: 1.6; } .board .clock, .board .seconds { animation: none; }'
+columns = 3
+label_size = 11
+panel = [{ label = "ready", rules = ".board .clock, .board .seconds { display: none; } .board .e .icon { opacity: 1; }" }, { label = "5.4s", rules = ".board { --tenths: 54; --hand: 313.5deg; }" }, { label = "3.9s", rules = ".board { --tenths: 39; --hand: 226.5deg; }" }, { label = "2.1s", rules = ".board { --tenths: 21; --hand: 121.9deg; }" }, { label = "0.3s", rules = ".board { --tenths: 3; --hand: 17.4deg; }" }, { label = "ready again", rules = ".board .clock, .board .seconds { display: none; } .board .e .icon { opacity: 1; } .board .ready { opacity: 0.55; scale: 1.1; }" }]
+
+[[picture]]
+name = "orb"
+app = ""
+allows = "reaches past its window's content"
+window = [20, 20, 260, 250]
+crop = ".board"
+scale = 3
+moving = true
+stage = { class = "page board", children = [{ class = "skill q", children = [{ class = "orb" }, { class = "icon" }] }] }
+rules = '.board.page { width: 220px; height: 170px; background: #1b2358; --tint: #c08bff; --pale: #ecd8ff; --deep: #7a2cff; } .board .skill.q { left: 35px; top: 10px; } .board .skill .orb { animation: none; } .board .icon { background-image: url(mymod:textures/gui/q-storm.svg); }'
+columns = 3
+label_size = 11
+panel = [{ label = "_Fill 0", rules = ".board { --fill: 0; }" }, { label = "_Fill 0.4", rules = ".board { --fill: 0.4; }" }, { label = "_Fill 0.8", rules = ".board { --fill: 0.8; }" }, { label = "_Fill 1", rules = ".board { --fill: 1; } .board .skill.q .icon { opacity: 1; }" }, { label = "and _Ready 0.5", rules = ".board { --fill: 1; } .board .skill .orb { --burn: 0.5; } .board .skill.q .icon { opacity: 1; }" }, { label = "and _Ready 1", rules = ".board { --fill: 1; } .board .skill .orb { --burn: 1; } .board .skill.q .icon { opacity: 1; }" }]
+
+[[picture]]
+name = "energy"
+crop = [540, 230, 680, 500]
+scale = 2
+moving = true
+do = [["click", ".page", 600, 300], ["wait", 0.3]]
+clip = { seconds = 4.8, fps = 30, start = [["point", ".page", 1031, 602]], later = [[1.5, ["click", ".page", 1050, 293]], [2.1, ["click", ".page", 1031, 602]]] }
+
+[[picture]]
+name = "swap"
+crop = [900, 240, 320, 300]
+scale = 3
+moving = true
+do = [["click", ".page", 600, 300], ["wait", 3.0]]
+clip = { seconds = 4.4, fps = 30, start = [["point", ".page", 1050, 226]], later = [[0.5, ["click", ".page", 1050, 293]], [1.5, ["click", ".page", 1050, 360]], [2.5, ["click", ".page", 1050, 427]], [3.5, ["click", ".page", 1050, 226]]] }
+
+[[picture]]
+name = "numbers"
+crop = [380, 120, 480, 340]
+scale = 2.5
+moving = true
+do = [["click", ".page", 600, 300], ["wait", 3.6]]
+clip = { seconds = 4.4, fps = 30, start = [["point", ".page", 956, 612]], later = [[0.3, ["click", ".page", 956, 612]], [0.7, ["click", ".page", 956, 612]], [1.1, ["click", ".page", 956, 612]], [1.9, ["click", ".page", 1031, 602]]] }
+
+[[picture]]
+name = "shake"
+app = ""
+allows = "reaches past its window's content"
+css = ".board { width: 1000px; height: 290px; }"
+window = [20, 20, 1040, 370]
+crop = ".board"
+stage = { children = [{ svg = '''<svg class="board" viewBox="0 0 1000 290"><rect width="1000" height="290" fill="#141b40"/><path d="M60 130 H940" stroke="#ffffff40" stroke-width="1.5"/><path d="M60.0 130.0 L112.8 40.4 L183.2 213.2 L262.4 59.6 L350.4 194.0 L447.2 78.8 L552.8 168.4 L676.0 104.4 L808.0 142.8 L940.0 130.0" fill="none" stroke="#c08bff" stroke-width="3.5" stroke-linejoin="round"/><path d="M780 31 h26" stroke="#c08bff" stroke-width="4"/><text x="816" y="36" font-size="17" fill="#f2f6fc">quake: 1</text><path d="M60.0 130.0 L82.4 72.7 L112.4 183.2 L146.0 84.9 L183.4 171.0 L224.6 97.2 L269.4 154.6 L321.8 113.6 L377.9 138.2 L434.0 130.0" fill="none" stroke="#ff9a3e" stroke-width="3.5" stroke-linejoin="round"/><path d="M780 57 h26" stroke="#ff9a3e" stroke-width="4"/><text x="816" y="62" font-size="17" fill="#f2f6fc">hard: 0.64</text><path d="M60.0 130.0 L70.6 111.2 L84.6 147.5 L100.5 115.2 L118.1 143.4 L137.4 119.2 L158.6 138.1 L183.2 124.6 L209.6 132.7 L236.0 130.0" fill="none" stroke="#7fd8ff" stroke-width="3.5" stroke-linejoin="round"/><path d="M780 83 h26" stroke="#7fd8ff" stroke-width="4"/><text x="816" y="88" font-size="17" fill="#f2f6fc">soft: 0.21</text><text x="60" y="26" font-size="15" fill="#f2f6fc" opacity="0.8">to the left</text><text x="60" y="238" font-size="15" fill="#f2f6fc" opacity="0.8">to the right</text><path d="M60 250 H940" stroke="#ffffff80" stroke-width="2"/><path d="M60.0 250 v7" stroke="#ffffff80" stroke-width="2"/><text x="60.0" y="276" font-size="15" fill="#f2f6fc" text-anchor="middle">0s</text><path d="M280.0 250 v7" stroke="#ffffff80" stroke-width="2"/><text x="280.0" y="276" font-size="15" fill="#f2f6fc" text-anchor="middle">0.2s</text><path d="M500.0 250 v7" stroke="#ffffff80" stroke-width="2"/><text x="500.0" y="276" font-size="15" fill="#f2f6fc" text-anchor="middle">0.4s</text><path d="M720.0 250 v7" stroke="#ffffff80" stroke-width="2"/><text x="720.0" y="276" font-size="15" fill="#f2f6fc" text-anchor="middle">0.6s</text><path d="M940.0 250 v7" stroke="#ffffff80" stroke-width="2"/><text x="940.0" y="276" font-size="15" fill="#f2f6fc" text-anchor="middle">0.8s</text></svg>''' }] }

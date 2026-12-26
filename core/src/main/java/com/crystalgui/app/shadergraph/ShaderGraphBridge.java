@@ -197,7 +197,7 @@ public final class ShaderGraphBridge {
          *
          * <p>Done on the TYPE rather than left to that resolver because a freshly created node has no
          * connections, so nothing would fire to correct it — it would sit grey until its first wire.
-         * {@code type-dynamic} is left in {@code graph.css} for consumers whose port types genuinely
+         * The grey of {@code graph-node.css} is left for consumers whose port types genuinely
          * cannot resolve; a GLSL one always can.</p>
          */
         /**
@@ -216,10 +216,8 @@ public final class ShaderGraphBridge {
         }
 
         @Override
-        public String cssClass() {
-            return DYNAMIC_TYPE.equals(id)
-                    ? PortType.CSS_CLASS_PREFIX + "float"
-                    : PortType.super.cssClass();
+        public String state() {
+            return DYNAMIC_TYPE.equals(id) ? "float" : PortType.super.state();
         }
 
         @Override

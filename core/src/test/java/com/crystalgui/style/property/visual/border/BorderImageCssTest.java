@@ -83,14 +83,15 @@ public class BorderImageCssTest {
 
     @Test
     public void everyOutlineFormResetsTheOutlineImage() {
-        for (String form : new String[] {"2px red", "none", "url(mymod:b.png)"}) {
+        for (String form : new String[] {"2px solid red", "none"}) {
             Map<String, Object> d = declared("outline-image: url(mymod:a.png) 16 / 2 round; outline: " + form + ";");
             assertEquals(form, BorderImageSlice.NONE, d.get("outline-image-slice"));
             assertEquals(form, BorderImageSides.WIDTH, d.get("outline-image-width"));
             assertEquals(form, BorderImageRepeat.INITIAL, d.get("outline-image-repeat"));
         }
+        assertEquals("a picture is outline-image's, never outline's", 0, declared("outline: url(mymod:b.png);").size());
         assertEquals("mymod:b.png",
-                ((CgUiImage.Picture) declared("outline: url(mymod:b.png);").get("outline-image-source")).path());
+                ((CgUiImage.Picture) declared("outline-image: url(mymod:b.png);").get("outline-image-source")).path());
     }
 
     @Test
@@ -134,6 +135,6 @@ public class BorderImageCssTest {
     public void maskImageIsMask() {
         Map<String, Object> d = declared("mask-image: url(mymod:m.png);");
         assertEquals(1, d.size());
-        assertEquals("mymod:m.png", ((CgUiImage.Picture) d.get(StylePropertyRegistry.MASK.name)).path());
+        assertEquals("mymod:m.png", ((CgUiImage.Picture) d.get(StylePropertyRegistry.MASK_IMAGE.name)).path());
     }
 }

@@ -19,7 +19,7 @@ import java.util.Locale;
  *   flex: 0 0 120px;    a fixed 120px
  *   flex: auto;         1 1 auto
  *   flex: none;         0 0 auto
- *   flex: initial;      0 1 auto
+ *   flex: initial;      0 0 auto   this engine's initials, where CSS shrinks
  * </pre>
  *
  * <p>Easy to get wrong: {@code flex: 1} shrinks, because CSS's shorthand sets shrink to 1, while a bare
@@ -45,14 +45,17 @@ public final class FlexShorthand implements Shorthand {
             switch (v.get(0).toLowerCase(Locale.ROOT)) {
                 case "none" -> { grow = "0"; shrink = "0"; basis = "auto"; }
                 case "auto" -> { grow = "1"; shrink = "1"; basis = "auto"; }
-                default -> { grow = "0"; shrink = "1"; basis = "auto"; }
+                default -> { grow = "0"; shrink = "0"; basis = "auto"; }
             }
         } else {
             grow = null; shrink = null; basis = null;
             for (String token : v) {
-                if (isNumber(token) && basis == null) {
+                // The basis may come first or last, the two numbers together
+                if (isNumber(token) && !(basis != null && grow != null && shrink == null && v.indexOf(basis) == 1)) {
                     if (grow == null) grow = token;
                     else if (shrink == null) shrink = token;
+                    // A third number is the basis only as a bare zero
+                    else if (token.equals("0") && basis == null) basis = token;
                     else return false;
                 } else if (basis == null && (CssLength.parse(token) != null || isBasisKeyword(token))) {
                     basis = token;
@@ -67,7 +70,8 @@ public final class FlexShorthand implements Shorthand {
         }
         out.add(Shorthand.declaration(LayoutProperties.FLEX_GROW, grow, important));
         out.add(Shorthand.declaration(LayoutProperties.FLEX_SHRINK, shrink, important));
-        out.add(Shorthand.declaration(LayoutProperties.FLEX_BASIS, basis, important));
+        // A basis of the content's size is what `auto` gives an item with no size of its own
+        out.add(Shorthand.declaration(LayoutProperties.FLEX_BASIS, basis.equalsIgnoreCase("content") ? "auto" : basis, important));
         return true;
     }
 

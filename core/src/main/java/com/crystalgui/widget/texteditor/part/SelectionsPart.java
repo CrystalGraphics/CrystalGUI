@@ -25,7 +25,7 @@ public final class SelectionsPart extends EditorViewPart {
      * screenful away from the text it marked — selecting a word painted one several lines above it.</p>
      *
      * <p>Appended rather than inserted first: the sheet already orders these by z-index
-     * ({@code __selection__} at -1, {@code __caret__} at 1), so the caret cannot end up under its own
+     * ({@code editor-selection} at -1, {@code editor-caret} at 1), so the caret cannot end up under its own
      * band.</p>
      */
     private final DecorationPool bands;

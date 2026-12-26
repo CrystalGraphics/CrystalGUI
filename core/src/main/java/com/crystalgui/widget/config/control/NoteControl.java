@@ -23,7 +23,6 @@ public class NoteControl extends ValueControl<String> {
 
     public static final Name NAME = Name.of("notecontrol");
 
-    public static final String NOTE_CLASS = "__note__";
 
     private final UIText text;
 
@@ -34,9 +33,8 @@ public class NoteControl extends ValueControl<String> {
 
     public NoteControl(ConfigDescriptor descriptor, @Nullable String initial) {
         super(NAME, descriptor, initial == null ? "" : initial);
-        addClass(NOTE_CLASS);
         text = new UIText(getValue());
-        text.addClass("__value__");
+        text.addClass("note-text");
         text.setHitTest(false);
         append(text);
     }

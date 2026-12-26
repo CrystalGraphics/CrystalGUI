@@ -61,14 +61,14 @@ public final class UiBuilderContribution implements WorkbenchExtension {
         // and still not be something you could MAKE without editing the explorer. It starts empty for
         // now; `template` is where a starter document goes. @see NewDocumentKind
         workbench.newDocuments().contribute(workbench.owner(), NewDocumentKind.of("uibuilder:new", "UI Document")
-                .icon("crystalgui:filetypes/cgui")
+                .icon("crystalgui:files/cgui")
                 .suffix(".cgui")
                 .where(NewDocumentContext::outsideSourceRoots)
                 .at("2_kinds", 10));
 
         workbench.contribute(DocumentKind.of(DOCUMENT_TYPE, "UI Document")
                 .files(DocumentKind.FilePatterns.extension("cgui"))
-                .icon("crystalgui:filetypes/cgui")
+                .icon("crystalgui:files/cgui")
                 // THE TREE AND THE PROPERTIES ARE HOW A DOCUMENT IS EDITED, so opening one brings both up.
                 .revealsToolWindows(HIERARCHY_PANEL, InspectorExtension.TYPE)
                 .model((resource, bytes) -> new UiBuilderDocument(bytes, resource.toString()))
@@ -92,7 +92,7 @@ public final class UiBuilderContribution implements WorkbenchExtension {
 
         Disposable panel = workbench.registerToolWindow(
                 ToolWindowKind.of(HIERARCHY_PANEL, "Hierarchy")
-                        .icon("crystalgui:toolwindows/hierarchy")
+                        .icon("crystalgui:panels/hierarchy")
                         .region(DockRegion.SIDEBAR)
                         .view(new HierarchyToolWindow(workbench))
                         .openByDefault());
@@ -101,7 +101,7 @@ public final class UiBuilderContribution implements WorkbenchExtension {
         LibraryToolWindow libraryWindow = new LibraryToolWindow(workbench, ID);
         Disposable library = workbench.registerToolWindow(
                 ToolWindowKind.of(LIBRARY_PANEL, "Library")
-                        .icon("crystalgui:toolwindows/library")
+                        .icon("crystalgui:panels/library")
                         .region(DockRegion.SIDEBAR)
                         .view(libraryWindow));
         Disposable libraryFolds = workbench.registerSessionSlice(libraryWindow.session());

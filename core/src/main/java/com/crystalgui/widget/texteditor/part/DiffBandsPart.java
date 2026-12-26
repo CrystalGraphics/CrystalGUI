@@ -109,28 +109,26 @@ public final class DiffBandsPart extends EditorViewPart {
     private static void place(UIElement element, DiffDecorations.Kind kind, boolean thin,
                               float left, float top, float width, float height) {
         // SWAPPED, NOT ADDED. These elements are pooled, so a band that was ADDED last pass and is CHANGED
-        // this one would otherwise carry both classes and the cascade would resolve whichever rule happens
-        // to win -- which reads as a random colour rather than as a stale class.
+        // this one would otherwise be in both states and the cascade would resolve whichever rule happens
+        // to win -- which reads as a random colour rather than as a stale state.
         for (DiffDecorations.Kind other : DiffDecorations.Kind.values()) {
-            if (other != kind) element.removeClass(classOf(other));
+            element.setState(stateOf(other), other == kind);
         }
-        element.addClass(classOf(kind));
-        if (thin) element.addClass(TextEditor.DIFF_THIN_CLASS);
-        else element.removeClass(TextEditor.DIFF_THIN_CLASS);
+        element.setState(TextEditor.DIFF_THIN_STATE, thin);
 
         StyleGroup.defaultPipeline(element.getStyle().getLayoutGroup(),
                 l -> l.positionType(TaffyPosition.ABSOLUTE)
                         .left(left).top(top).width(width).height(height));
     }
 
-    private static String classOf(DiffDecorations.Kind kind) {
+    private static String stateOf(DiffDecorations.Kind kind) {
         switch (kind) {
             case ADDED:
-                return TextEditor.DIFF_ADDED_CLASS;
+                return TextEditor.DIFF_ADDED_STATE;
             case REMOVED:
-                return TextEditor.DIFF_REMOVED_CLASS;
+                return TextEditor.DIFF_REMOVED_STATE;
             default:
-                return TextEditor.DIFF_CHANGED_CLASS;
+                return TextEditor.DIFF_CHANGED_STATE;
         }
     }
 }

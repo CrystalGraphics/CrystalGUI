@@ -34,16 +34,16 @@ import com.crystalgui.workbench.view.ViewContainer;
 public final class ToolWindowFloat {
 
     /** On any tool window's frame, whichever mode it is in. */
-    public static final String TOOL_WINDOW_CLASS = "__tool-window__";
+    public static final String TOOL_WINDOW_CLASS = "tool-window";
 
     /** On a frame owned by the workbench's window. See {@link ToolWindowType#FLOATING}. */
-    public static final String FLOATING_CLASS = "__floating__";
+    public static final String FLOATING_CLASS = "tool-window-floating";
 
     /** On a top-level tool window frame. See {@link ToolWindowType#WINDOWED}. */
-    public static final String WINDOWED_CLASS = "__windowed__";
+    public static final String WINDOWED_CLASS = "tool-window-windowed";
 
     /** The "put it back in its region" affordance. */
-    public static final String DOCK_CLASS = "__dock__";
+    public static final String DOCK_CLASS = "window-dock";
 
     /** What it says on hover, beside the window controls it sits with. */
     public static final String DOCK_TOOLTIP = "Dock";

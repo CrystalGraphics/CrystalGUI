@@ -1,0 +1,187 @@
+/* Quick picks: a search box over a list, such as the command palette or Search Everywhere.
+ *
+ *   quickpick
+ *     .quick-pick-content
+ *       .quick-pick-header
+ *         .quick-pick-title
+ *         .quick-pick-header-spacer
+ *         .quick-pick-truncated        shown when there were too many results
+ *       .quick-pick-search             a searchfield
+ *       .quick-pick-results
+ *         .list-row                    :state(selected), :state(disabled)
+ *           .quick-pick-icon, .quick-pick-file-icon
+ *           .quick-pick-category
+ *           .quick-pick-label
+ *           .quick-pick-description
+ *           .quick-pick-spacer
+ *           .quick-pick-keys           its keyboard shortcut
+ *             .quick-pick-key, .quick-pick-key-separator
+ *     ::highlight(quickpick-match)     the letters that match the search
+ *
+ * A theme sets --palette-*.
+ */
+
+quickpick {
+    padding: 8px;
+    outline: var(--border-width) solid var(--palette-border);
+    border-radius: var(--palette-radius);
+    background: var(--palette-bg);
+    backdrop-filter: var(--palette-glass);
+    box-shadow: var(--palette-shadow);
+    overflow: hidden;
+    resize: both;
+
+    ::highlight(quickpick-match) {
+        color: var(--palette-match-fg);
+    }
+}
+
+.quick-pick-content {
+    flex-direction: column;
+    flex-grow: 1;
+    flex-shrink: 1;
+    overflow: hidden;
+}
+
+.quick-pick-header {
+    min-height: var(--panel-header-height);
+    flex-direction: row;
+    flex-shrink: 0;
+    align-items: center;
+    padding: 0 8px 0 16px;
+}
+
+.quick-pick-title {
+    color: var(--panel-header-fg);
+    font-size: var(--font-size-body);
+    font-weight: bold;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.quick-pick-header-spacer,
+.quick-pick-spacer {
+    flex-grow: 1;
+}
+
+.quick-pick-truncated {
+    flex-shrink: 0;
+    color: var(--palette-category-fg);
+    font-size: var(--font-size-body);
+    white-space: nowrap;
+}
+
+.quick-pick-search {
+    margin-bottom: 8px;
+
+    textfield {
+        height: 44px;
+        padding-left: 12px;
+        padding-right: 12px;
+        outline: var(--border-width) solid var(--palette-field-border);
+        border-radius: var(--radius-small);
+        background: var(--palette-field-bg);
+
+        &:focus {
+            outline-color: var(--palette-field-focus-border);
+        }
+    }
+}
+
+/* ── Results ─────────────────────────────────────────────────────────── */
+
+.quick-pick-results {
+    overflow: auto;
+
+    .list-row {
+        /* The same as QuickPick.ROW_HEIGHT */
+        height: 44px;
+        flex-direction: row;
+        align-items: center;
+        padding-left: 16px;
+        padding-right: 28px;
+        border-radius: var(--radius-control);
+
+        &:hover {
+            background: var(--palette-hover-bg);
+        }
+
+        &:state(selected),
+        &:state(selected):hover {
+            background: var(--palette-selected-bg);
+        }
+
+        &:state(disabled) {
+            opacity: 0.4;
+        }
+    }
+}
+
+.quick-pick-icon,
+.quick-pick-file-icon {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    margin-right: 0;
+}
+
+.quick-pick-category {
+    margin-right: 12px;
+    color: var(--palette-category-fg);
+}
+
+.quick-pick-label {
+    color: var(--palette-label-fg);
+}
+
+.quick-pick-description {
+    min-width: 0;
+    flex-shrink: 1;
+    margin-left: 12px;
+    color: var(--palette-category-fg);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.quick-pick-keys {
+    flex-direction: row;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 6px;
+}
+
+.quick-pick-key {
+    min-width: 32px;
+    height: 32px;
+    flex-direction: row;
+    flex-shrink: 0;
+    justify-content: center;
+    align-items: center;
+    padding-left: 10px;
+    padding-right: 10px;
+    outline: var(--border-width) solid var(--palette-key-border);
+    border-radius: var(--radius-small);
+    background: var(--palette-key-bg);
+
+    text {
+        color: var(--palette-key-fg);
+    }
+
+    /* On a filled row, the outline alone is enough */
+    .list-row:hover &,
+    .list-row:state(selected) & {
+        outline-color: var(--palette-key-hover-border);
+        background: transparent;
+
+        text {
+            color: var(--palette-key-hover-fg);
+        }
+    }
+}
+
+.quick-pick-key-separator {
+    width: 16px;
+    flex-shrink: 0;
+    color: var(--palette-key-sep-fg);
+    text-align: center;
+}

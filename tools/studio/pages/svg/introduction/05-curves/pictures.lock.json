@@ -1,0 +1,42 @@
+{
+ "answer-steam": {
+  "inputs": "a80ef3cdde32eb8f",
+  "file": "078135b72c9d0b3f"
+ },
+ "heart": {
+  "inputs": "09372dbc92f8775e",
+  "file": "34b121392e22215f"
+ },
+ "heart-map": {
+  "inputs": "b0f86b10c84cea27",
+  "file": "ebd01be8e0f07d16"
+ },
+ "heart-moved": {
+  "inputs": "9b35a76eea0631eb",
+  "file": "3c28e34e161757f7"
+ },
+ "hill": {
+  "inputs": "f201f91be0412221",
+  "file": "876beda7a64082a1"
+ },
+ "hill-map": {
+  "inputs": "212c82ca6ec99b20",
+  "file": "937db73e4b87e640"
+ },
+ "magnets": {
+  "inputs": "44e56e150da8df27",
+  "file": "16760c7950aed329"
+ },
+ "straight": {
+  "inputs": "811a954c3e178a56",
+  "file": "092efaf67124f8f6"
+ },
+ "wave": {
+  "inputs": "38cb410c17119a14",
+  "file": "a5d8639cea1ebadd"
+ },
+ "wave-map": {
+  "inputs": "4cfa0d1933506caa",
+  "file": "c1bee030984414a3"
+ }
+}

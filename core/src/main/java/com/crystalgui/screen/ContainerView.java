@@ -24,7 +24,7 @@ import javax.annotation.Nullable;
  *     for (int i : update.slots()) show(i, update.menu().slot(i).stack());   // only what changed
  * });
  * ContainerInteraction input = view.interaction();                     // vanilla's gestures: press, move, release, keys
- * slotElement.onMouseDown.subscribe((el, e) -> input.press(slotIndex, e.getButtonId(), shift), false, true);
+ * slotElement.onMouseDown.connect(e -> input.press(slotIndex, e.getButtonId(), shift));
  * }</pre>
  *
  * <ul>

@@ -1,6 +1,7 @@
 package com.crystalgui.widget.canvas;
 
-import com.crystalgui.ui.service.Animation;
+import com.crystalgui.ui.service.FrameScheduler;
+import com.crystalgui.core.signal.Connection;
 import com.crystalgui.core.trace.UiTrace;
 import com.crystalgraphics.trace.CgTrace;
 import com.crystalgui.ui.dom.Name;
@@ -48,7 +49,7 @@ import java.util.Set;
  * <h3>Structure</h3>
  * <pre>
  * CanvasView            overflow: hidden — the fixed window, and the element gestures are read on
- *   └── content         {@code __content__}, absolutely positioned, carries translate+scale
+ *   └── content         absolutely positioned, carries translate+scale
  *         └── nodes     the caller's elements, placed in world coordinates
  * </pre>
  * <p>Nodes go through {@link #content()} or {@link #addNode}; {@code addChild} on the canvas itself
@@ -88,11 +89,11 @@ public class CanvasView extends UIElement {
 
     /** The transformed plane. Themes target it to paint a grid — a background on this element is in
      * world space and therefore scales and slides with the view for free. */
-    public static final String CONTENT_CLASS = "__content__";
+    public static final String CONTENT_CLASS = "canvas-content";
 
     /** On the canvas itself while a pan drag is live, so {@code cursor: grabbing} is a stylesheet's
      * decision rather than a hard-coded one. */
-    public static final String PANNING_CLASS = "__panning__";
+    public static final String PANNING_STATE = "panning";
 
     private final UIElement content = new UIElement();
 
@@ -195,7 +196,7 @@ public class CanvasView extends UIElement {
 
         // Bubble, not capture: a scroller *inside* the canvas keeps its own wheel. Zooming out from
         // under a list the user was scrolling is the worse failure of the two.
-        this.events.getGroup(MouseEvent.Scroll.class).attachListener((el, event) -> {
+        this.events.getGroup(MouseEvent.Scroll.class).connect(event -> {
             if (!zoomEnabled || !isEnabled()) return;
             // A wheel over a popup we own is the popup's, even when the popup declined it. A ScrollerView
             // only claims the wheel while it actually scrolls -- deliberately, so a list at its end chains
@@ -216,7 +217,7 @@ public class CanvasView extends UIElement {
             // wheel to fall through and scroll an ancestor, so holding the wheel at max zoom would
             // start dragging the whole panel out from under the canvas.
             event.stopPropagation();
-        }, false, true);
+        });
     }
 
     /**
@@ -763,8 +764,7 @@ public class CanvasView extends UIElement {
     private void setPanning(boolean value) {
         if (this.panning == value) return;
         this.panning = value;
-        if (value) addClass(PANNING_CLASS);
-        else removeClass(PANNING_CLASS);
+        setState(PANNING_STATE, value);
     }
 
     // ── Plumbing ────────────────────────────────────────────────────────────
@@ -830,26 +830,25 @@ public class CanvasView extends UIElement {
         if (!cullingEnabled) return;
         UIDocument window = document();
         if (window == null) return;
-        window.animation().everyIfAbsent(this, cullHook);
+        window.scheduler().everyIfAbsent(this, cullHook);
     }
 
-    public boolean tickFrame(float deltaSeconds) {
-        if (!cullingEnabled) return false;
+    public void tickFrame(float deltaSeconds, Connection self) {
+        if (!cullingEnabled) { self.disconnect(); return; }
         updateCulling();
-        return true;
+        return;
     }
 
-    /** Held, so the service can tell each is already live. @see Animation#everyIfAbsent */
-    private final Animation.Hook cullHook = this::tickFrame;
-    private final Animation.Hook settledHook = delta -> {
+    /** Held, so the service can tell each is already live. @see FrameScheduler#everyIfAbsent */
+    private final FrameScheduler.StoppingHook cullHook = this::tickFrame;
+    private final FrameScheduler.Hook settledHook =   delta -> {
         onLayoutSettled();
-        return true;
     };
 
     @Override
     protected void connected() {
         super.connected();
-        document().animation().afterLayoutIfAbsent(this, settledHook);
+        document().scheduler().afterLayoutIfAbsent(this, settledHook);
     }
 
 }

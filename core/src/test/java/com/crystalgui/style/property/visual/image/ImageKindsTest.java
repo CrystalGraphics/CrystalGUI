@@ -60,9 +60,9 @@ public class ImageKindsTest {
 
     @Test
     public void everyMarkBuiltInJavaWritesWhatReadsBack() {
-        assertEquals("shape(\"checkmark\")", StylePropertyRegistry.MASK.write(CgUiImage.mark(CgUiMark.CHECKMARK)));
+        assertEquals("shape(\"checkmark\")", StylePropertyRegistry.MASK_IMAGE.write(CgUiImage.mark(CgUiMark.CHECKMARK)));
         for (CgUiMark mark : CgUiMark.values()) {
-            String written = StylePropertyRegistry.MASK.write(CgUiImage.mark(mark));
+            String written = StylePropertyRegistry.MASK_IMAGE.write(CgUiImage.mark(mark));
             CgUiImage back = ImageValue.parse(written);
             assertNotNull(mark + " wrote '" + written + "'", back);
             assertEquals(CgUiImage.mark(mark), back);

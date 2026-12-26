@@ -90,7 +90,7 @@ public class CrossDocumentDropTest extends UiDocumentTestBase {
                     @Override
                     public void onDragUpdate(float x, float y, float startX, float startY, float dx, float dy) {
                     }
-                }).preview(DragPreview.of("crystalgui:folder", "Main.java")), false, true);
+                }).preview(DragPreview.of("crystalgui:files/folder", "Main.java")), false, true);
         well = new UIElement();
         well.layout(l -> l.widthPercent(100f).heightPercent(100f));
         well.setHitTest(true);

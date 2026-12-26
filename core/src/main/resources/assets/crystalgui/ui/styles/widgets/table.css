@@ -1,0 +1,27 @@
+/* Tables: a list whose rows are cells, under a header.
+ *
+ *   tableview
+ *     .table-header
+ *       .table-header-cell      :state(sorted-ascending | sorted-descending)
+ *       .table-divider          drag it to resize the column before it
+ *     .list-row
+ *       .table-cell
+ */
+
+tableview {
+    .table-header,
+    .table-header-cell,
+    .list-row {
+        flex-direction: row;
+        align-items: center;
+    }
+
+    .table-divider {
+        width: 6px;
+        cursor: ew-resize;
+    }
+
+    .table-cell {
+        overflow: hidden;
+    }
+}

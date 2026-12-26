@@ -514,7 +514,7 @@ public final class CgUiViewport implements CgSystemInput.Mouse, CgSystemInput.Ke
         view.frameLog().committed(started, System.nanoTime() - started);
         boolean moves = thread.compositesMotion();
         return new UiCommit(frame, out, ++commits, moves ? CompositorMotion.follow(document, frame) : null,
-                moves ? CompositorMotion.motions(document, frame) : List.of());
+                moves ? CompositorMotion.motions(document, frame) : List.of(), document.timeline().mapping());
     }
 
     /**

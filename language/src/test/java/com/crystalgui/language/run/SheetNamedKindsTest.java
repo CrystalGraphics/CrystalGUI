@@ -30,7 +30,7 @@ import org.junit.Test;
  *
  * <p>Which is silent in the worst way: the widget builds, lays out, takes input and works. It is
  * simply unstyled, so it reads as a missing stylesheet rather than a missing constant.
- * {@code RunPanel} shipped that way — 49 rules in {@code ua/panels.css} matching nothing — and was
+ * {@code RunPanel} shipped that way — 49 rules in {@code workbench/run.css} matching nothing — and was
  * reported as the empty-state caption not being centred.</p>
  *
  * <p>{@code core} has {@code NodeKindsCoverageTest} for its own widgets and cannot see this module,
@@ -45,10 +45,8 @@ import org.junit.Test;
  */
 public class SheetNamedKindsTest {
 
-    private static final String[] SHEETS = {
-            "/assets/crystalgui/ui/styles/ua/panels.css",
-            "/assets/crystalgui/ui/styles/ua/workbench.css",
-    };
+    private static final String STYLES = "/assets/crystalgui/ui/styles/";
+    private static final Pattern IMPORT = Pattern.compile("@import \"([^\"]+)\"");
 
     private static final Pattern DECLARES_NAME =
             Pattern.compile("static final Name NAME = Name[.]of[(]" + '"' + "([a-z0-9-]+)" + '"' + "[)]");
@@ -78,7 +76,8 @@ public class SheetNamedKindsTest {
     @Test
     public void everyKindTheSheetsNameIsAnsweredByItsClass() throws IOException {
         Set<String> tags = new LinkedHashSet<>();
-        for (String sheet : SHEETS) tags.addAll(tagsIn(read(sheet)));
+        Matcher sheets = IMPORT.matcher(read(STYLES + "crystal.css"));
+        while (sheets.find()) tags.addAll(tagsIn(read(STYLES + sheets.group(1))));
         assertTrue("the sheets parsed to nothing, so this proves nothing", tags.size() > 20);
 
         Path root = Paths.get("src", "main", "java", "com", "crystalgui", "language");

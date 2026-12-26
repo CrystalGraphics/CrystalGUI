@@ -2,6 +2,7 @@ package com.crystalgui.app.frameprofiler;
 
 import com.crystalgraphics.compute.source.CgElementField;
 import com.crystalgraphics.render.graph.CgBufferInspector;
+import com.crystalgui.core.signal.Connection;
 import com.crystalgui.core.property.ObservableList;
 import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.UIDocument;
@@ -41,9 +42,8 @@ public class BuffersTab extends UIElement {
 
     public static final Name NAME = Name.of("bufferstab");
 
-    public static final String STATUS_CLASS = "__buffers-status__";
-    public static final String SITES_CLASS = "__buffers-sites__";
-    public static final String ELEMENTS_CLASS = "__buffers-elements__";
+    public static final String STATUS_CLASS = "buffers-status";
+    public static final String ELEMENTS_CLASS = "buffers-elements";
 
     public static final int PAGE = 256;
 
@@ -76,7 +76,8 @@ public class BuffersTab extends UIElement {
     private Key selected;
     private int first;
     private boolean shown, startedWatching, following, reading;
-    private float sinceRefresh = Float.MAX_VALUE;
+    /** The wait to the next refresh, at the settings' interval as it is when each one is armed. */
+    private Connection refreshTimer = Connection.DISCONNECTED;
 
     private final ProfilerSettings settings;
 
@@ -97,7 +98,6 @@ public class BuffersTab extends UIElement {
         });
         bar.append(watch, previous, next, follow);
 
-        sites.addClass(SITES_CLASS);
         sites.addColumn(TableColumn.<Key>of("Buffer", Key::buffer).flexible(2f).minWidth(200f).sortable());
         sites.addColumn(TableColumn.<Key>of("After pass", Key::pass).flexible(2f).minWidth(200f).sortable());
         sites.addColumn(TableColumn.<Key>of("Elements", key -> String.valueOf(site(key).elements()))
@@ -125,7 +125,7 @@ public class BuffersTab extends UIElement {
         });
         onConnected(() -> {
             UIDocument document = document();
-            if (document != null) document.animation().every(this, this::tick);
+            if (document != null) document.scheduler().every(this, this::tick);
         });
     }
 
@@ -137,22 +137,27 @@ public class BuffersTab extends UIElement {
         return status.getText();
     }
 
-    private boolean tick(float deltaSeconds) {
+    private void tick(float deltaSeconds) {
         // Hidden behind another tab, it has no box: nothing to show, and nothing started on its behalf.
-        if (box() == null) return true;
+        if (box() == null) return;
         if (!shown) {
             shown = true;
             if (!CgBufferInspector.watching()) setWatching(true);
         }
+        // Shown again after another tab: the refreshes stopped with its box
+        if (!refreshTimer.isConnected()) refresh();
         Object answer = landed.getAndSet(null);
         if (answer != null) land(answer);
-        sinceRefresh += deltaSeconds;
-        if (sinceRefresh >= settings.refreshSeconds()) {
-            sinceRefresh = 0f;
-            refreshSites();
-            if (following) read();
-        }
-        return true;
+    }
+
+    /** Reads the sites now, and again after the settings' interval while it has a box. */
+    private void refresh() {
+        refreshTimer.disconnect();
+        if (box() == null) return;
+        refreshSites();
+        if (following) read();
+        UIDocument document = document();
+        if (document != null) refreshTimer = document.scheduler().after(this, settings.refreshSeconds(), this::refresh);
     }
 
     private void toggleWatching() {

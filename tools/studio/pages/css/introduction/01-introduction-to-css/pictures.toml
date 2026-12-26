@@ -4,7 +4,7 @@
 # They're the panel before the first lesson's CSS, and after the last lesson's.
 
 page = "docs/css/introduction/01-introduction-to-css.md"
-images = "images/css/introduction/01-introduction-to-css"
+images = "docs/images/css/introduction/01-introduction-to-css"
 examples = ["css/introduction/09-finish-the-quest-panel"]
 scene = "default"
 
@@ -17,8 +17,8 @@ around = 28
 
 [[picture]]
 name = "before-css"
-css_file = "examples/css/introduction/02-put-the-quest-panel-on-the-screen/src/main/resources/assets/wolfquest/ui/styles/quest.css"
+css_file = "docs/examples/css/introduction/02-put-the-quest-panel-on-the-screen/src/main/resources/assets/wolfquest/ui/styles/quest.css"
 
 [[picture]]
 name = "after-css"
-css_file = "examples/css/introduction/09-finish-the-quest-panel/src/main/resources/assets/wolfquest/ui/styles/quest.css"
+css_file = "docs/examples/css/introduction/09-finish-the-quest-panel/src/main/resources/assets/wolfquest/ui/styles/quest.css"

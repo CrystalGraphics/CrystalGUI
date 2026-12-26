@@ -1,0 +1,42 @@
+/* Split views: panes side by side or one above another, with dividers to drag.
+ *
+ *   splitview               :state(vertical), :state(dragging)
+ *     > .split-pane
+ *     > .split-divider
+ *
+ * Always written with >, because one split view can be inside another.
+ * A theme sets --splitter-*.
+ */
+
+splitview {
+    width: 100%;
+    height: 100%;
+
+    > .split-divider {
+        width: 8px;
+        background: var(--splitter-bg);
+
+        &:hover {
+            background: var(--splitter-hover-bg);
+        }
+
+        &:active {
+            background: var(--splitter-pressed-bg);
+        }
+    }
+
+    &:state(dragging),
+    > .split-divider {
+        cursor: ew-resize;
+    }
+
+    &:state(vertical) > .split-divider {
+        width: auto;
+        height: 8px;
+    }
+
+    &:state(vertical):state(dragging),
+    &:state(vertical) > .split-divider {
+        cursor: ns-resize;
+    }
+}

@@ -55,10 +55,10 @@ public class Launcher extends Popover {
 
     public static final Name NAME = DesktopKinds.LAUNCHER;
 
-    public static final String ROW_CLASS = "__app-row__";
-    public static final String ROW_NAME_CLASS = "__app-name__";
-    public static final String ROW_RUNNING_CLASS = "__app-running__";
-    public static final String EMPTY_CLASS = "__app-none__";
+    public static final String ROW_CLASS = "launcher-row";
+    public static final String ROW_NAME_CLASS = "launcher-row-name";
+    public static final String ROW_RUNNING_CLASS = "launcher-row-running";
+    public static final String EMPTY_CLASS = "launcher-empty";
 
     /** A row's height, a taskbar entry's, so an application is the same height wherever it appears. */
     public static final float ROW_HEIGHT = 56f;
@@ -73,7 +73,6 @@ public class Launcher extends Popover {
 
     public Launcher() {
         super(NAME);
-        addClass("__launcher__");
         // OVER ITS BUTTON, opening upward off the bar and centred on Start, as Windows 11's. The bar is at the
         // desktop's foot, so naming the side saves relying on the flip; the clamp keeps it on screen at an edge.
         setPreferredSide(AnchoredPlacement.Side.TOP, 6f);
@@ -209,7 +208,7 @@ public class Launcher extends Popover {
             row.addClass(ROW_CLASS);
             // A SINGLE LEFT PRESS LAUNCHES, as Start does and the command palette's rows: the list's own activation is
             // Enter or a double-click. Read from the row at press time, as a template is a different row each bind.
-            row.onMouseDown.attachListener((el, event) -> {
+            row.onMouseDown.connect(event -> {
                 if (event.getButtonId() != CgMouseCodes.LEFT_BUTTON || row.kind == null) return;
                 // The row's context menu is its child, so a press on one of ITS items bubbles here: only a press on the row.
                 for (UIElement at = event.getTarget() instanceof UIElement t ? t : null; at != null && at != row; at = at.parentElement()) {
@@ -217,7 +216,7 @@ public class Launcher extends Popover {
                 }
                 event.stopPropagation();
                 launch(row.kind);
-            }, false, true);
+            });
             // OPEN AND PIN, the application's own menu, as Windows' Start offers on a right-click
             ContextMenu.attach(row, Commands.process(), pressed -> ContextMenu.of(MenuId.APPLICATION));
             row.append(new WindowIcon());

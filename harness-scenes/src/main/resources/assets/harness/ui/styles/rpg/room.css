@@ -1,0 +1,30 @@
+/* The room: the fighter on a turntable of their attributes, and the words at the sides. */
+
+@layer rpgcore {
+    .look-room {
+        /* Dark at the sides, where the words are, and clear round the fighter */
+        .status {
+            background:
+                linear-gradient(90deg, rgb(1 9 14 / 0.62), rgb(1 9 14 / 0.46) 400px, rgb(1 9 14 / 0) 760px),
+                linear-gradient(270deg, rgb(1 9 14 / 0.62), rgb(1 9 14 / 0.46) 400px, rgb(1 9 14 / 0) 760px);
+        }
+
+        .status-who, .status-reading { position: absolute; top: 140px; width: 460px; height: 206px; justify-content: flex-end; gap: 10px; }
+        .status-who, .attributes, .status-foot { left: 80px; }
+        .status-reading, .resources-scroll, .stats-scroll { right: 80px; }
+        .status-power { font-size: min(132px, calc(1150px / var(--letters, 5))); }
+        .attributes { position: absolute; top: 420px; width: 460px; height: 544px; }
+        .status-foot { position: absolute; top: 986px; width: 460px; height: 34px; }
+
+        .resources-scroll { top: 420px; width: 460px; }
+        .resource:nth-child(n+6) { display: none; }
+        .stats-scroll { top: 833px; width: 460px; }
+        .stats {
+            padding-top: 18px;
+            flex-direction: row; flex-wrap: wrap; row-gap: 14px;
+            border-top: 1px solid var(--rpg-line);
+        }
+        .stat { width: 50%; }
+        .stat:nth-child(n+5) { display: none; }
+    }
+}

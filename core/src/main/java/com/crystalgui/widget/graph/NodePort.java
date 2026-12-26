@@ -59,32 +59,32 @@ public class NodePort extends UIElement {
      */
     public static final Name NAME = Name.of("nodeport");
 
-    public static final String DOT_CLASS = "__dot__";
-    public static final String LABEL_CLASS = "__label__";
+    public static final String DOT_CLASS = "port-dot";
+    public static final String LABEL_CLASS = "port-label";
     /** {@link PortDefaultEditor}'s box — the rounded, panel-toned frame holding the axis label and the
      * bare control — see {@link #getDefaultEditor()}. */
-    public static final String EDITOR_CLASS = "__editor__";
+    public static final String EDITOR_CLASS = "port-editor";
     /** {@link PortDefaultEditor}'s axis prefix — {@code "X"}, {@code "A"} — sitting plain (no field
      * chrome of its own) to the left of the control, inside the box carrying {@link #EDITOR_CLASS}. */
-    public static final String EDITOR_LABEL_CLASS = "__editor-label__";
+    public static final String EDITOR_LABEL_CLASS = "port-editor-label";
     /** {@link PortDefaultEditor}'s dot — see that class's own javadoc for its full construction (three
      * concentric layers) and for why it is never a descendant of the {@link #EDITOR_CLASS} box despite
      * reading as attached to it. */
-    public static final String EDITOR_DOT_CLASS = "__editor-dot__";
+    public static final String EDITOR_DOT_CLASS = "port-editor-dot";
     /** The middle, neutral-grey ring inside {@link #EDITOR_DOT_CLASS} — see {@link PortDefaultEditor}. */
-    public static final String EDITOR_DOT_RING_CLASS = "__editor-dot-ring__";
+    public static final String EDITOR_DOT_RING_CLASS = "port-editor-dot-ring";
     /** The coloured core at the centre of {@link #EDITOR_DOT_RING_CLASS} — see {@link PortDefaultEditor}.
      * Coloured by the port's own type in Java, same as {@link #DOT_CLASS} and the wire itself. */
-    public static final String EDITOR_DOT_CORE_CLASS = "__editor-dot-core__";
+    public static final String EDITOR_DOT_CORE_CLASS = "port-editor-dot-core";
     /** The small coloured core centred inside {@link #DOT_CLASS} itself — this port's own dot, not the
      * floating editor's. Unlike {@link #EDITOR_DOT_CORE_CLASS}, this one is coloured entirely by CSS
-     * (via the port's own {@code type-*} class, already an ancestor) rather than by Java: {@link
-     * #EDITOR_DOT_CLASS} lives outside the type-classed subtree (see {@link PortDefaultEditor}'s own
+     * (the {@code --port-color} its type's state sets) rather than by Java: {@link
+     * #EDITOR_DOT_CLASS} lives outside the port (see {@link PortDefaultEditor}'s own
      * javadoc for why), but this dot never leaves it. */
-    public static final String DOT_CORE_CLASS = "__dot-core__";
+    public static final String DOT_CORE_CLASS = "port-dot-core";
     /** On the port, so a theme can style the two sides differently without knowing about directions. */
-    public static final String INPUT_CLASS = "__input__";
-    public static final String OUTPUT_CLASS = "__output__";
+    public static final String INPUT_STATE = "input";
+    public static final String OUTPUT_STATE = "output";
 
     @Getter
     private final PortDirection direction;
@@ -178,10 +178,10 @@ public class NodePort extends UIElement {
      * {@code 0} means "no override", so the type's own arity is shown. */
     private int resolvedArity;
 
-    /** The {@code type-*} class currently styling this port, when it is not the declared type's own —
-     * see {@link #setResolvedTypeClass}. Null means "no override". */
+    /** The type's state currently colouring this port, when it is not the declared type's own —
+     * see {@link #setResolvedType}. Null means "no override". */
     @Nullable
-    private String resolvedTypeClass;
+    private String resolvedType;
 
     public NodePort(PortDirection direction, PortType type, String name) {
         super(NAME);
@@ -189,10 +189,10 @@ public class NodePort extends UIElement {
         this.type = type;
         this.portId = name;
 
-        addClass(direction.isInput() ? INPUT_CLASS : OUTPUT_CLASS);
+        setState(direction.isInput() ? INPUT_STATE : OUTPUT_STATE, true);
         // The type's CSS hook. This is what makes the palette a stylesheet's business — including the
         // wire's colour, which NodeWireLayer reads back off the dot's computed border-color.
-        addClass(type.cssClass());
+        setState(type.state(), true);
 
         dot.addClass(DOT_CLASS);
         // The dot must never be the drop target in its own right: the port is. Hit-testing off applies
@@ -200,7 +200,7 @@ public class NodePort extends UIElement {
         dot.setHitTest(false);
         // The ring-gap-core "target" look Unity's own port dots have — see PortDefaultEditor's own
         // three-layer dot for the same construction. There it takes three flat elements because it sits
-        // outside the type-classed subtree; here the outer ring is DOT_CLASS's own border (still what
+        // outside the port; here the outer ring is DOT_CLASS's own border (still what
         // typeColor() reads), so only the core needs a child at all — the "gap" is just DOT_CLASS's own
         // background showing between its border and this core.
         UIElement core = new UIElement();
@@ -228,7 +228,7 @@ public class NodePort extends UIElement {
             append(dot);
         }
 
-        this.events.getGroup(MouseEvent.Down.class).attachListener((el, event) -> {
+        this.events.getGroup(MouseEvent.Down.class).connect(event -> {
             if (!isEnabled() || event.getButtonId() != CgMouseCodes.LEFT_BUTTON) return;
             // The default editor is no longer a descendant of this port — it floats on the plane as its
             // own element — so a press on it never reaches here at all, and the click-vs-drag conflict
@@ -238,19 +238,19 @@ public class NodePort extends UIElement {
                 // move-drag and the pointer drags the node it was trying to wire up.
                 event.stopPropagation();
             }
-        }, false, true);
+        });
 
-        this.events.getGroup(DragEvent.Over.class).attachListener((el, event) -> {
+        this.events.getGroup(DragEvent.Over.class).connect(event -> {
             // Rejection is the default and acceptance is re-read every frame — so a port that stops
             // being a legal target mid-drag stops accepting, with no state to unwind.
             if (accepts(event.getPayload())) event.preventDefault();
-        }, false, true);
+        });
 
-        this.events.getGroup(DragEvent.Drop.class).attachListener((el, event) -> {
+        this.events.getGroup(DragEvent.Drop.class).connect(event -> {
             if (!accepts(event.getPayload())) return;
             GraphView view = graphView();
             if (view != null) view.connect((NodePort) event.getPayload(), this);
-        }, false, true);
+        });
     }
 
     /**
@@ -332,28 +332,21 @@ public class NodePort extends UIElement {
     /**
      * Swaps the {@code type-*} class this port is styled through, for a type resolved at runtime.
      *
-     * <p><b>Colour, like arity, is per-port for a dynamic port.</b> {@link PortType#cssClass()} is fixed
+     * <p><b>Colour, like arity, is per-port for a dynamic port.</b> {@link PortType#state()} is fixed
      * at construction and shared by every port of that type, so a {@code dynamic} port could only ever be
      * the one flat "unknown" grey — while Unity colours it by whatever it actually resolved to, defaulting
-     * to the scalar colour before anything is wired in. The class is the only lever: the palette lives
-     * entirely in {@code graph.css} ({@code nodeport.type-vec3 .__dot__ { border-color: ... }}), which is
-     * the whole reason the wire follows for free — {@link #typeColor()} reads the dot's <em>computed</em>
-     * border-colour back out of the cascade rather than being told a number.</p>
+     * to the scalar colour before anything is wired in. The wire follows, since {@link #typeColor()} reads the
+     * dot's computed border colour.</p>
      *
-     * <p>The declared class is <b>removed</b> rather than merely overlaid: {@code type-dynamic} and
-     * {@code type-vec2} are equal-specificity selectors, so leaving both on would hand the decision to
-     * stylesheet source order — which happens to give the right answer today and would silently stop
-     * doing so the moment someone reordered the palette.</p>
-     *
-     * @param cssClass the class to style through, or {@code null} to restore the port's declared type
+     * @param state the type to be drawn as, such as {@code vec3}, or {@code null} to restore the port's declared type
      */
-    public void setResolvedTypeClass(@Nullable String cssClass) {
-        String next = cssClass == null ? type.cssClass() : cssClass;
-        String current = resolvedTypeClass == null ? type.cssClass() : resolvedTypeClass;
+    public void setResolvedType(@Nullable String state) {
+        String next = state == null ? type.state() : state;
+        String current = resolvedType == null ? type.state() : resolvedType;
         if (next.equals(current)) return;
-        removeClass(current);
-        addClass(next);
-        resolvedTypeClass = cssClass;
+        setState(current, false);
+        setState(next, true);
+        resolvedType = state;
     }
 
     public String getName() {

@@ -33,10 +33,10 @@ public class ProfilerSettingsPage extends UIElement {
 
     public static final Name NAME = Name.of("profilersettings");
 
-    public static final String HEADER_CLASS = "__settings-header__";
-    public static final String TITLES_CLASS = "__settings-titles__";
-    public static final String TITLE_CLASS = "__settings-title__";
-    public static final String SUMMARY_CLASS = "__settings-summary__";
+    public static final String HEADER_CLASS = "profiler-settings-header";
+    public static final String TITLES_CLASS = "profiler-settings-titles";
+    public static final String TITLE_CLASS = "profiler-settings-title";
+    public static final String SUMMARY_CLASS = "profiler-settings-summary";
 
     private final UIText summary = new UIText("");
     private final ConfiguratorPanel panel = new ConfiguratorPanel();

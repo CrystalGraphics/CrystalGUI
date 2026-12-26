@@ -1,0 +1,51 @@
+{
+ "changes": {
+  "inputs": "ad5dcd4a49e933f2",
+  "file": "6c15d05555a42e7b"
+ },
+ "copy": {
+  "inputs": "99ed2d6ce82286e7",
+  "file": "d8ea24f0b9f7286e"
+ },
+ "delete": {
+  "inputs": "5c7d5d29437a9e6c",
+  "file": "ff7df57cea672f2e"
+ },
+ "everyday": {
+  "inputs": "ef398ebe85493231",
+  "file": "606f32679f649788"
+ },
+ "five": {
+  "inputs": "ca03863e937330c3",
+  "file": "d0f83aec37ca6886"
+ },
+ "half": {
+  "inputs": "14ea3953b8f2559e",
+  "file": "41c65db7ec03f058"
+ },
+ "more": {
+  "inputs": "bee72941e67f1f1a",
+  "file": "e8f46a5d4da7c3e6"
+ },
+ "pause": {
+  "inputs": "cc356d79b72e9b25",
+  "file": "9031ecb495bbc69a"
+ },
+ "play": {
+  "inputs": "21914c17b7ad9176",
+  "file": "84b302f7622c5798"
+ },
+ "search": {
+  "inputs": "660599db29654b80",
+  "file": "350bf9d8c5dc636d"
+ },
+ "start": {
+  "inputs": "757bde622f9e2bca",
+  "file": "dbc9887ae2815c8d"
+ },
+ "used": {
+  "inputs": "d68a1dcb8952d4dd",
+  "file": "17d41eef6e78262c",
+  "cursor": "40b74ba2c589d5ac"
+ }
+}

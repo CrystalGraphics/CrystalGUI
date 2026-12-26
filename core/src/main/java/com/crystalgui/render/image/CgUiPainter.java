@@ -36,6 +36,24 @@ public interface CgUiPainter {
     /** Draws into a {@code width x height} box at the canvas's origin. */
     void paint(CgCanvas canvas, float width, float height, int color);
 
+    /**
+     * Draws with what CSS passed in {@code paint(name, args...)} and the {@link #inputProperties() properties} read.
+     * Override this one to use them; by default it is the plain {@link #paint(CgCanvas, float, float, int)}.
+     */
+    default void paint(CgCanvas canvas, float width, float height, int color, PaintInput input) {
+        paint(canvas, width, height, color);
+    }
+
+    /** Each argument's syntax, {@code <length>} or {@code <color>}...: what {@code paint(name, ...)} must be written with. */
+    default java.util.List<String> inputArguments() {
+        return java.util.List.of();
+    }
+
+    /** The properties this reads, by CSS name or {@code --custom} name: only these reach {@link PaintInput}. */
+    default java.util.List<String> inputProperties() {
+        return java.util.List.of();
+    }
+
     /** Whether everything this draws covers any pixel at most once, so an opacity can fold into it. */
     default boolean onePrimitive() {
         return false;
@@ -65,6 +83,33 @@ public interface CgUiPainter {
         public void paint(CgCanvas canvas, float width, float height, int color) {
             CgUiPainter painter = NAMED.get(name);
             if (painter != null) painter.paint(canvas, width, height, color);
+        }
+
+        @Override
+        public void paint(CgCanvas canvas, float width, float height, int color, PaintInput input) {
+            CgUiPainter painter = NAMED.get(name);
+            if (painter == null) return;
+            // Arguments that do not fit what the painter asks for draw nothing
+            java.util.List<String> syntaxes = painter.inputArguments();
+            if (!syntaxes.isEmpty() || input.arguments() > 0) {
+                if (input.arguments() != syntaxes.size()) return;
+                for (int i = 0; i < syntaxes.size(); i++) {
+                    if (!PaintInput.matches(syntaxes.get(i), input.argument(i))) return;
+                }
+            }
+            painter.paint(canvas, width, height, color, input);
+        }
+
+        @Override
+        public java.util.List<String> inputArguments() {
+            CgUiPainter painter = NAMED.get(name);
+            return painter == null ? java.util.List.of() : painter.inputArguments();
+        }
+
+        @Override
+        public java.util.List<String> inputProperties() {
+            CgUiPainter painter = NAMED.get(name);
+            return painter == null ? java.util.List.of() : painter.inputProperties();
         }
 
         @Override

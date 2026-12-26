@@ -1,7 +1,7 @@
 package com.crystalgui.widget.composite;
 
 import com.crystalgui.render.image.CgUiImage;
-import com.crystalgui.ui.service.Animation;
+import com.crystalgui.core.signal.Connection;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -49,14 +49,14 @@ import com.crystalgui.widget.overlay.Tooltip;
  *       tree, and runs nothing then.</li>
  *   <li>{@code context} is what the command and the menu resolve against. Name the element the action is
  *       about; a button in a header is outside the view it acts on, and the data walk only goes outward.</li>
- *   <li>A {@code Button} by tag, carrying {@link #ACTION_CLASS}; the icon is written at DEFAULT origin, so a
+ *   <li>A {@code Button} by tag, carrying {@link #ACTION_STATE}; the icon is written at DEFAULT origin, so a
  *       sheet may still replace it.</li>
  * </ul>
  */
 public class ActionButton extends Button {
 
-    /** On every action button. Not {@code __action__}, which a notification's and a banner's text buttons carry. */
-    public static final String ACTION_CLASS = "__action-button__";
+    /** On every action button, as {@code button:state(action)}. */
+    public static final String ACTION_STATE = "action";
 
     /** How often a command button re-asks whether its command is enabled, in seconds. */
     private static final float REFRESH_SECONDS = 0.25f;
@@ -89,10 +89,8 @@ public class ActionButton extends Button {
     /** The open menu and its submenus, while one is open. */
     private final List<Menu> live = new ArrayList<>();
 
-    /** Held, so the service can tell it is already live. @see Animation#everyIfAbsent */
-    private final Animation.Hook tickHook = this::tick;
-
-    private float sinceRefresh;
+    /** Asks the command again every {@link #REFRESH_SECONDS} while connected. */
+    private Connection refresh = Connection.DISCONNECTED;
 
     /** A button that runs {@code commandId}, from the global registry. */
     public static ActionButton command(String commandId) {
@@ -118,7 +116,7 @@ public class ActionButton extends Button {
         this.commandId = commandId;
         this.menuLabel = menuLabel;
         this.menu = menu;
-        addClass(ACTION_CLASS);
+        setState(ACTION_STATE, true);
         // NOT A FOCUS STOP, as IntelliJ's ActionButton is not: pressing one leaves the keys where they were, or
         // with whatever the press lands in around it.
         setFocusPolicy(FocusPolicy.NONE);
@@ -319,21 +317,16 @@ public class ActionButton extends Button {
         refreshFace();
         UIDocument window = document();
         if (commandId == null || window == null) return;
-        window.animation().everyIfAbsent(this, tickHook);
+        refresh.disconnect();
+        refresh = window.scheduler().repeat(this, REFRESH_SECONDS, () -> {
+            refreshEnabled();
+            refreshFace();
+        });
     }
 
     @Override
     protected void disconnected() {
         super.disconnected();
         MenuBuilder.discard(live);
-    }
-
-    private boolean tick(float deltaSeconds) {
-        sinceRefresh += deltaSeconds;
-        if (sinceRefresh < REFRESH_SECONDS) return true;
-        sinceRefresh = 0f;
-        refreshEnabled();
-        refreshFace();
-        return true;
     }
 }

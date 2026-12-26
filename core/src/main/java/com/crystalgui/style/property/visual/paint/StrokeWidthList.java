@@ -21,6 +21,7 @@ import java.util.List;
  * <ul>
  *   <li>A percentage is of the font size, not of the viewport as the spec has it:
  *       on text, a stroke that scales with the letters is what a percentage is for.</li>
+ *   <li>A plain number is pixels, as SVG lets it be written.</li>
  *   <li>Negative widths are refused; a zero width draws no stroke for its layer.</li>
  * </ul>
  */
@@ -54,10 +55,7 @@ public record StrokeWidthList(List<LengthPercent> widths) {
         if (from.widths.size() != to.widths.size()) return t < 0.5f ? from : to;
         List<LengthPercent> out = new ArrayList<>(from.widths.size());
         for (int i = 0; i < from.widths.size(); i++) {
-            LengthPercent a = from.widths.get(i), b = to.widths.get(i);
-            if (a.percent != b.percent) return t < 0.5f ? from : to;
-            float v = a.value + (b.value - a.value) * t;
-            out.add(a.percent ? LengthPercent.percent(v) : LengthPercent.px(v));
+            out.add(LengthPercent.lerp(from.widths.get(i), to.widths.get(i), t));
         }
         return new StrokeWidthList(out);
     }
@@ -74,6 +72,7 @@ public record StrokeWidthList(List<LengthPercent> widths) {
             List<LengthPercent> out = new ArrayList<>();
             for (String part : CssParsingUtil.splitTopLevelCommas(raw.trim())) {
                 LengthPercent w = new FontRelativeLengthValue(part.trim()).compute();
+                if (w == null) w = LengthPercent.parseOrNumber(part);
                 if (w == null || w.value < 0f) throw new IllegalArgumentException("not a stroke width: " + part.trim());
                 out.add(w);
             }

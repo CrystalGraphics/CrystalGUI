@@ -86,8 +86,6 @@ public class InsertionMarker extends UIElement {
 
     public static final Name NAME = Name.of("insertionmarker");
 
-    /** One shared class, so a theme colours every insertion caret in the engine once. */
-    public static final String MARKER_CLASS = "__insertion__";
 
     /**
      * The gap left between the slot and its neighbours, in logical pixels.
@@ -239,7 +237,6 @@ public class InsertionMarker extends UIElement {
     public InsertionMarker(Axis axis) {
         super(NAME);
         this.axis = axis == null ? Axis.HORIZONTAL : axis;
-        addClass(MARKER_CLASS);
         setHitTest(false);
         hide();
     }

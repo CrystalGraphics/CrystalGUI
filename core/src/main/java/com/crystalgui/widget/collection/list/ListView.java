@@ -2,7 +2,7 @@ package com.crystalgui.widget.collection.list;
 
 import com.crystalgraphics.job.CgHostThread;
 import com.crystalgraphics.platform.input.CgClipboard;
-import com.crystalgui.ui.service.Animation;
+import com.crystalgui.ui.service.FrameScheduler;
 import com.crystalgraphics.platform.input.CgKeyCodes;
 import com.crystalgraphics.platform.input.CgModifiers;
 import com.crystalgraphics.platform.input.CgMouseCodes;
@@ -95,7 +95,7 @@ public class ListView<T> extends ScrollerView implements ClipboardActions, DataP
     public static final Name NAME = Name.of("listview");
 
     /** Realised rows carry this, so a theme can style them without knowing they are recycled. */
-    public static final String ROW_CLASS = "__row__";
+    public static final String ROW_CLASS = "list-row";
 
     /**
      * Rows realised beyond the viewport on each side.
@@ -151,7 +151,7 @@ public class ListView<T> extends ScrollerView implements ClipboardActions, DataP
      * arbitrary elements the renderer built — {@code :checked} reads {@code isChecked()}, which would
      * need a row subclass, and wrapping every template in one is the "eight wrappers deep" structure
      * {@code TabView} exists to avoid. */
-    public static final String SELECTED_CLASS = "__selected__";
+    public static final String SELECTED_STATE = "selected";
 
     @Getter
     private SelectionMode selectionMode = SelectionMode.SINGLE;
@@ -228,10 +228,10 @@ public class ListView<T> extends ScrollerView implements ClipboardActions, DataP
         // Arrow keys on the view itself, matching TabView's idiom rather than the keymap: a keymap
         // binding names a command id, and command ids are global to the window — two lists on one screen
         // would need two sets of ids for identical behaviour. Widget-local keys belong on the widget.
-        this.events.getGroup(KeyboardEvent.Down.class).attachListener((el, event) -> {
+        this.events.getGroup(KeyboardEvent.Down.class).connect(event -> {
             if (!isEnabled() || model.isEmpty()) return;
             if (handleNavigationKey(event)) event.stopPropagation();
-        }, false, true);
+        });
 
     }
 
@@ -295,7 +295,7 @@ public class ListView<T> extends ScrollerView implements ClipboardActions, DataP
      * off by the same switch that turns scrolling on. The two are one decision and cannot be set
      * separately without one of them being silently pointless.</p>
      */
-    public static final String HORIZONTAL_CLASS = "__h-scroll__";
+    public static final String HORIZONTAL_STATE = "horizontal-scroll";
 
     private boolean horizontalScrolling;
 
@@ -337,8 +337,7 @@ public class ListView<T> extends ScrollerView implements ClipboardActions, DataP
     public ListView<T> setHorizontalScrolling(boolean enabled) {
         if (horizontalScrolling == enabled) return this;
         horizontalScrolling = enabled;
-        if (enabled) addClass(HORIZONTAL_CLASS);
-        else removeClass(HORIZONTAL_CLASS);
+        setState(HORIZONTAL_STATE, enabled);
         widestRealised = 0f;
         appliedRowWidth = -1f;
         applyRowWidths();
@@ -381,7 +380,7 @@ public class ListView<T> extends ScrollerView implements ClipboardActions, DataP
         Box box = box();
         if (!horizontalScrolling) return box == null ? 0f : box.clientWidth();
         // THE CONTENT BOX, NOT clientWidth: clientWidth is the PADDING box, so it includes the scrollbar
-        // gutter the scroller reserves (ScrollerView.V_GUTTER_CLASS) and every row came out exactly as
+        // gutter the scroller reserves (ScrollerView.V_GUTTER_STATE) and every row came out exactly as
         // wide as the viewport plus that gutter -- which is the band running under the bar this was
         // supposed to stop. A row wider than the content box still wins the max and still passes under
         // the bar, which is right: there is nothing to reserve once the row is overflowing anyway.
@@ -448,7 +447,7 @@ public class ListView<T> extends ScrollerView implements ClipboardActions, DataP
      *
      * <p>Rows are absolutely positioned, and a percentage on an absolute box resolves against the
      * containing block's BORDER box — so `width: 100%` spans the scroller's full width and ignores any
-     * padding it carries. That is the scrollbar gutter (see {@code ScrollerView.V_GUTTER_CLASS}): the
+     * padding it carries. That is the scrollbar gutter (see {@code ScrollerView.V_GUTTER_STATE}): the
      * inspector's headers are ordinary flow children and were inset by it immediately, while a tree's
      * rows sailed straight under the bar and were cut off by it.</p>
      *
@@ -554,10 +553,9 @@ public class ListView<T> extends ScrollerView implements ClipboardActions, DataP
 
     protected void connected() {
         super.connected();
-        document().animation().afterLayout(this, delta -> {
+        document().scheduler().afterLayout(this, delta -> {
             ensureTicking();
             updateWindow();
-            return true;
         });
     }
 
@@ -573,7 +571,7 @@ public class ListView<T> extends ScrollerView implements ClipboardActions, DataP
      * <p>Cost when nothing has moved is one comparison — {@link #updateWindow()} early-returns on an
      * unchanged range — which is the same bargain {@code Dialog}'s clamp ticker already makes.</p>
      */
-    public boolean tickFrame(float deltaSeconds) {
+    public void tickFrame(float deltaSeconds, Connection self) {
         // ScrollerView's own tick refreshes the bars and then asks to be DROPPED once nothing is
         // animating. This one must never be dropped — the window has to be re-derived on every frame a
         // scroll offset might have moved — so its result is deliberately discarded and true returned.
@@ -587,7 +585,7 @@ public class ListView<T> extends ScrollerView implements ClipboardActions, DataP
             // being detached: a dock panel closed and reopened came back on screen and ticking with no
             // model subscription at all. @see #modelConnection
             unsubscribeFromModel();
-            return false;
+            { self.disconnect(); return; }
         }
         // BEFORE updateWindow, so it acts on the layout that settled last frame. A ticker runs ahead of
         // layout, so this is the earliest point at which a row realised on the previous frame is sitting
@@ -600,29 +598,15 @@ public class ListView<T> extends ScrollerView implements ClipboardActions, DataP
         // AFTER updateWindow, so a row realised this frame is counted. Once a frame and no more -- see
         // getScrollWidth on why the scan may not sit behind the query.
         measureWidestRealisedRow();
-        syncFocusedClass();
-        return true;
+        return;
     }
 
-    /**
-     * On the list while the focus owner is inside it — what an <b>inactive selection</b> is styled from.
-     *
-     * <p>Every reference greys the selection of a list that does not have focus: the highlight answers
-     * "which row will the keys act on", and when the keys are going somewhere else it is answering a
-     * question nobody asked. Two panels both showing a saturated selection say the arrow keys will move
-     * both.</p>
-     *
-     * <p>A CLASS rather than a pseudo-class, and not for want of trying: {@code :focus-within} is not in
-     * this engine's supported set, and an unknown pseudo-class does not degrade — it POISONS the sheet it
-     * appears in. {@code SearchField.FOCUSED_CLASS} is the same answer for the same reason.</p>
-     */
-    public static final String FOCUSED_CLASS = "__focused__";
 
     /** Whether the model subscription is live: released on detach, taken again on the next {@link #ensureTicking}. */
     private boolean listening;
 
-    /** Held, so the service can tell it is already live. @see Animation#everyIfAbsent */
-    private final Animation.Hook tickHook = this::tickFrame;
+    /** Held, so the service can tell it is already live. @see FrameScheduler#everyIfAbsent */
+    private final FrameScheduler.StoppingHook tickHook = this::tickFrame;
 
     /** Starts the per-frame tick if it is not already running. Protected so a subclass with deferred
      * work of its own can drive it from the ticker this class already owns, rather than registering a
@@ -639,7 +623,7 @@ public class ListView<T> extends ScrollerView implements ClipboardActions, DataP
             installDefaultContextMenu();
             listening = true;
         }
-        window.animation().everyIfAbsent(this, tickHook);
+        window.scheduler().everyIfAbsent(this, tickHook);
     }
 
     /**
@@ -756,11 +740,11 @@ public class ListView<T> extends ScrollerView implements ClipboardActions, DataP
             // the inherited one with nothing to report. Found by a focus test whose index drifted
             // from 3 to 7 while the focused element showed item 5.
             final UIElement tracked = row;
-            tracked.onFocus.attachListener((el, event) -> {
+            tracked.onFocus.connect(event -> {
                 int index2 = indexOfRowElement(tracked);
                 if (index2 < 0) return;
                 focusedIndex = index2;
-            }, false, true);
+            });
             // THE POINTER SELECTS HERE, not in the focus listener above, and the difference is the whole
             // of Ctrl-click, Shift-click and dragging a multi-selection.
             //
@@ -778,7 +762,7 @@ public class ListView<T> extends ScrollerView implements ClipboardActions, DataP
             // explicit half in handleNavigationKey. Letting a synthesized press through means Enter runs
             // the modifier logic against whatever keys happen to be held and re-decides a selection the
             // arrow keys just made.
-            tracked.onMouseDown.attachListener((el, event) -> {
+            tracked.onMouseDown.connect(event -> {
                 if (event.getDetail() == Input.KEYBOARD_DETAIL) return;
                 // THE PRIMARY BUTTON CHOOSES; the secondary one only asks. A right-click opens a menu
                 // ABOUT a row and must leave the selection alone — otherwise the menu destroys the very
@@ -800,13 +784,13 @@ public class ListView<T> extends ScrollerView implements ClipboardActions, DataP
                 // idempotent consumer (TextField's select-word) is unharmed by the loose test and keeps
                 // it; anything that flips state cannot be.
                 if (event.getDetail() == 2) onRowActivated.emit(index2);
-            }, false, true);
-            tracked.onMouseUp.attachListener((el, event) -> {
+            });
+            tracked.onMouseUp.connect(event -> {
                 if (event.getDetail() == Input.KEYBOARD_DETAIL) return;
                 if (event.getButtonId() != CgMouseCodes.LEFT_BUTTON) return;
                 int index2 = indexOfRowElement(tracked);
                 if (index2 >= 0) releaseRow(index2);
-            }, false, true);
+            });
             // Absolute, so a row sits at its true content offset and the scroll translate moves it for
             // free — the realised set changes, the positions never do.
             StyleGroup.defaultPipeline(row.getStyle().getLayoutGroup(),
@@ -1259,24 +1243,23 @@ public class ListView<T> extends ScrollerView implements ClipboardActions, DataP
 
     private void applySelectionClass(UIElement row, int index) {
         boolean isSelected = selected.contains(index);
-        if (isSelected) row.addClass(SELECTED_CLASS);
-        else row.removeClass(SELECTED_CLASS);
+        row.setState(SELECTED_STATE, isSelected);
         // A RUN OF SELECTED ROWS IS ONE BLOCK, so the sheet is told where each row sits in its run and
         // squares off the edges it shares with a neighbour. Selecting three files otherwise drew three
         // rounded bands stacked touching, which beads along its shared edges instead of reading as one
         // selection -- IntelliJ rounds only the top of the first row and the bottom of the last.
-        row.toggleClass(RUN_TOP_CLASS, isSelected && !selected.contains(index - 1));
-        row.toggleClass(RUN_BOTTOM_CLASS, isSelected && !selected.contains(index + 1));
+        row.setState(RUN_TOP_STATE, isSelected && !selected.contains(index - 1));
+        row.setState(RUN_BOTTOM_STATE, isSelected && !selected.contains(index + 1));
     }
 
     /**
      * On a selected row whose predecessor is <b>not</b> selected — the top of a run, so it keeps its
-     * upper corners. A single selected row carries this and {@link #RUN_BOTTOM_CLASS} both.
+     * upper corners. A single selected row carries this and {@link #RUN_BOTTOM_STATE} both.
      */
-    public static final String RUN_TOP_CLASS = "__run-top__";
+    public static final String RUN_TOP_STATE = "run-start";
 
-    /** On a selected row whose successor is not selected — the bottom of a run. @see #RUN_TOP_CLASS */
-    public static final String RUN_BOTTOM_CLASS = "__run-bottom__";
+    /** On a selected row whose successor is not selected — the bottom of a run. @see #RUN_TOP_STATE */
+    public static final String RUN_BOTTOM_STATE = "run-end";
 
     // ── Keyboard, per the ARIA listbox pattern ──────────────────────────────
 
@@ -1502,23 +1485,6 @@ public class ListView<T> extends ScrollerView implements ClipboardActions, DataP
         return this;
     }
 
-    /**
-     * Puts {@link #FOCUSED_CLASS} on iff the focus owner is inside this list.
-     *
-     * <p>Recomputed once a frame rather than driven from focus and blur EVENTS, and that is the whole
-     * reason it is reliable. Moving focus from one row to another fires a blur and a focus that both
-     * bubble here, so a listener pair has to be correct under either order — and it is not: blur-then-focus
-     * removes and re-adds, focus-then-blur removes and stays removed. Asking who holds focus has no order
-     * to get wrong. It costs one null check and a walk up the ancestor chain.</p>
-     */
-    private void syncFocusedClass() {
-        var window = document();
-        UIElement focused = window == null ? null : window.focus().focused();
-        boolean inside = focused != null && containsInSubtree(focused);
-        // addClass/removeClass no-op on an unchanged set, so a settled frame writes nothing.
-        if (inside) addClass(FOCUSED_CLASS);
-        else removeClass(FOCUSED_CLASS);
-    }
 
     /** Set when the realised window changed and a focused index may need re-attaching. */
     private boolean focusRestoreWanted;

@@ -1,0 +1,93 @@
+# The pictures in docs/css/reference/at-rules/nesting.md, in order.
+#   python tools/studio/studio.py take css/reference/at-rules/nesting
+#
+# The page's cards: a slate .card holding its .title and a .tip, both directly inside it, as the page's card() makes
+# them. Iron sword is .rare and inside .shop; Bread is neither. A panel's label is its exact CSS. The arranging CSS sets
+# text's colour only through the type `text`, and the card's background only through `.card`, so the page's rules win.
+
+page = "docs/css/reference/at-rules/nesting.md"
+images = "docs/images/css/reference/at-rules/nesting"
+examples = []
+
+[defaults]
+window = [20, 40, 700, 420]
+crop = ".scene"
+scale = 4
+
+[[picture]]
+name = "overview"
+columns = 2
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "Iron sword" }, { kind = "text", class = "tip", text = "Two sharp edges" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 360px; height: 180px; align-items: center; justify-content: center; background: #1e2227; }
+.card { width: 300px; height: 130px; padding: 16px; gap: 10px; }
+text { color: #f8fafc; font-size: 20px; }
+.title { font-size: 30px; font-weight: bold; }
+"""
+identical = true
+panel = [
+    { label = "the three rules", rules = ".card {\n    background: #475569;\n}\n\n.card .title {\n    color: #ffd257;\n}\n\n.card:hover {\n    background: #5c4526;\n}", do = [["point", ".card", 270, 110]] },
+    { label = "nested", rules = ".card {\n    background: #475569;\n\n    .title {\n        color: #ffd257;\n    }\n\n    &:hover {\n        background: #5c4526;\n    }\n}", do = [["point", ".card", 270, 110]] },
+]
+
+[[picture]]
+name = "ampersand"
+columns = 2
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "shop", children = [{ class = "card rare", children = [{ kind = "text", class = "title", text = "Iron sword" }, { kind = "text", class = "tip", text = "Two sharp edges" }] }] }, { class = "card", children = [{ kind = "text", class = "title", text = "Bread" }, { kind = "text", class = "tip", text = "Three hunger" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { flex-direction: row; width: 400px; height: 200px; gap: 14px; align-items: center; justify-content: center; background: #1e2227; }
+.card { width: 182px; height: 160px; padding: 14px; gap: 10px; background: #475569; border: 3px solid #475569; }
+text { color: #f8fafc; font-size: 20px; }
+.title { font-size: 28px; font-weight: bold; }
+"""
+cursor = false
+panel = [
+    { rules = ".card {\n    .title {\n        color: #ffd257;\n    }\n}" },
+    { rules = ".card {\n    > .tip {\n        color: #7cc4ff;\n    }\n}" },
+    { rules = ".card {\n    &.rare {\n        background: #5c4526;\n    }\n}" },
+    { rules = ".card {\n    .shop & {\n        border: 3px solid #ffd257;\n    }\n}" },
+]
+
+[[picture]]
+name = "space"
+columns = 2
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "Iron sword" }, { kind = "text", class = "tip", text = "Two sharp edges" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 360px; height: 180px; align-items: center; justify-content: center; background: #1e2227; }
+.card { width: 300px; height: 130px; padding: 16px; gap: 10px; background: #475569; }
+text { color: #f8fafc; font-size: 20px; }
+.title { font-size: 30px; font-weight: bold; }
+"""
+panel = [
+    { rules = ".card {\n    &:hover {\n        background: #5c4526;\n    }\n}", do = [["point", ".title"]] },
+    { rules = ".card {\n    & :hover {\n        background: #5c4526;\n    }\n}", do = [["point", ".title"]] },
+]
+
+[[picture]]
+name = "media"
+columns = 2
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "shop", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "Iron sword" }, { kind = "text", class = "tip", text = "Two sharp edges" }] }, { class = "card", children = [{ kind = "text", class = "title", text = "Bread" }, { kind = "text", class = "tip", text = "Three hunger" }] }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 340px; height: 300px; align-items: center; justify-content: center; background: #1e2227; }
+.shop { gap: 12px; }
+.card { width: 155px; height: 110px; padding: 10px; gap: 6px; background: #475569; }
+text { color: #f8fafc; font-size: 14px; }
+.title { font-size: 20px; font-weight: bold; }
+
+.shop {
+    flex-direction: row;
+
+    @media (max-width: 400px) {
+        flex-direction: column;
+    }
+}
+"""
+cursor = false
+panel = [
+    { label = "a window 700 pixels wide" },
+    { label = "a window 380 pixels wide", window = [20, 40, 380, 420] },
+]

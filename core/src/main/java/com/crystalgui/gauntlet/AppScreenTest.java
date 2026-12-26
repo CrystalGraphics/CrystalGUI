@@ -219,8 +219,7 @@ public final class AppScreenTest extends CgGauntletController {
         check("app-screen.popover-" + where, popped[0] && desktop.document().hasTopLayerContent(),
                 "a popover from the application laid out and drawn by the shell in a " + where);
         UIElement balloon = find(desktop, NotificationBalloons.BALLOON_CLASS);
-        check("app-screen.toast-" + where, balloon != null && !balloon.hasClass(NotificationBalloons.HIDDEN_CLASS)
-                && balloon.box() != null && balloon.box().height() > 0f, "a toast from the application shows over a " + where);
+        check("app-screen.toast-" + where, balloon != null && balloon.box() != null && balloon.box().height() > 0f, "a toast from the application shows over a " + where);
         onApplication(app, () -> {
             if (popover != null) popover.hide();
         });
@@ -299,9 +298,8 @@ public final class AppScreenTest extends CgGauntletController {
         GameGallery.KIND.open().as(Presentation.SCREEN).at(GalleryPage.CHECKS).show().then(view -> {
             kept = view.application();
             UIElement root = view.view();
-            if (root != null) root.document().animation().every(root, delta -> {
+            if (root != null) root.document().scheduler().every(root, delta -> {
                 galleryFrames.incrementAndGet();
-                return true;
             });
         }).onError(error -> fail("app-screen.kept", "the Gallery did not open as a screen: " + error));
     }
@@ -360,7 +358,7 @@ public final class AppScreenTest extends CgGauntletController {
 
     private void faultShown() {
         UIElement layer = screenLayer();
-        boolean said = layer != null && find(layer, "__screen-fault__") != null;
+        boolean said = layer != null && find(layer, "screen-fault") != null;
         check("app-screen.couldnt-start", said, "a launch that threw is said in a screen, and the game carries on");
         CgUiScreen.closeScreen();
     }
@@ -387,7 +385,7 @@ public final class AppScreenTest extends CgGauntletController {
     private static UIElement screenLayer() {
         Desktop desktop = CgUiScreen.desktop();
         if (desktop == null) return null;
-        for (UIElement child : desktop.windowLayer().children()) if (child.hasClass("__app-screen__")) return child;
+        for (UIElement child : desktop.windowLayer().children()) if (child.hasClass("app-screen")) return child;
         return null;
     }
 

@@ -26,7 +26,7 @@ import static org.junit.Assert.assertTrue;
  * <h3>What this cost</h3>
  *
  * <p>Two dock panels side by side put a {@code SplitView} above every group. The shader graph —
- * {@code shadergrapheditor > __shader-content__ > graphview}, three boxes all growing — measured
+ * {@code shadergrapheditor > .shader-content > graphview}, three boxes all growing — measured
  * <b>376px, 0px, 0px</b>: pane right, widget right, everything inside it gone. It looked like a culling
  * bug, then like a resize bug, and was neither. Dragging the divider brought the graph back, because that
  * writes real weights and forces a layout against definite space.</p>

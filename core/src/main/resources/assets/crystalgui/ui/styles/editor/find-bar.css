@@ -1,0 +1,259 @@
+/* Find bar: the search over a text editor, with its replace row, and the one over a tree or a list.
+ *
+ *   searchreplacebar          over a text editor
+ *   .find-bar                 over a tree or a list
+ *     .find-bar-chevron       shows the replace row, :state(expanded)
+ *     .find-bar-rows          in a text editor
+ *       .find-bar-row
+ *         .find-bar-input     a searchfield, or the replacement's textfield
+ *         .find-bar-trailing
+ *           .find-bar-count   3/12, :state(not-found)
+ *           .find-bar-previous  .find-bar-next    :state(off) with nothing to go to
+ *           .find-bar-action  Replace, Replace All, Exclude
+ *     .find-bar-mode          hides a tree's other rows, :state(filtering)
+ *     .find-bar-close
+ *
+ * Over a tree there are no rows: the input, count and buttons are straight in the bar.
+ * A tree marks its rows :state(search-match) and :state(search-miss).
+ * What is found is ::highlight(find-match) in a tree, ::highlight(search) in text.
+ *
+ * A theme sets --find-bar-* (themes/base.css, The find bar); a scheme sets --find-match-*.
+ */
+
+.find-bar,
+searchreplacebar {
+    width: 100%;
+    height: 40px;
+    flex-direction: row;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 8px;
+    padding-left: 12px;
+    padding-right: 8px;
+    overflow: hidden;
+    border-bottom: var(--border-width) solid var(--find-bar-border);
+    background-color: var(--find-bar-bg);
+
+    text {
+        color: var(--find-bar-fg);
+        font-size: var(--font-size-body);
+        white-space: nowrap;
+    }
+}
+
+/* Its border is its own colour but for the line under it, so the text behind never shows through */
+searchreplacebar {
+    z-index: 20;
+    height: auto;
+    align-items: flex-start;
+    padding: 8px 12px;
+    border: var(--border-width) solid var(--find-bar-editor-bg);
+    border-bottom-color: var(--find-bar-editor-border);
+    border-radius: 0;
+    background-color: var(--find-bar-editor-bg);
+    background-clip: padding-box;
+}
+
+/* ── Its rows ────────────────────────────────────────────────────────────────────────────────────────────────────── */
+
+.find-bar-rows {
+    width: 0;
+    flex-direction: column;
+    flex-grow: 1;
+    flex-shrink: 1;
+    gap: 6px;
+}
+
+.find-bar-row {
+    width: 100%;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+}
+
+.find-bar-input {
+    width: 0;
+    min-width: 104px;
+    max-width: 640px;
+    flex-grow: 1;
+    flex-shrink: 1;
+
+    searchreplacebar & {
+        min-width: 192px;
+    }
+}
+
+/* SearchReplaceBar gives both rows' the same width */
+.find-bar-trailing {
+    flex-direction: row;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 8px;
+}
+
+/* The only piece that gives way in a narrow bar */
+.find-bar .find-bar-count,
+searchreplacebar .find-bar-count {
+    min-width: 0;
+    flex-shrink: 1;
+    overflow: hidden;
+    color: var(--find-bar-count-fg);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+
+    &:state(not-found) {
+        color: var(--find-bar-error-fg);
+    }
+
+    searchreplacebar & {
+        margin-left: 6px;
+    }
+}
+
+/* ── Its buttons ─────────────────────────────────────────────────────────────────────────────────────────────────── */
+
+.find-bar-chevron,
+.find-bar-mode,
+.find-bar-previous,
+.find-bar-next,
+.find-bar-close {
+    width: 24px;
+    height: 20px;
+    min-height: 0;
+    flex-shrink: 0;
+    padding: 0;
+    border-radius: var(--radius-control);
+    background: none;
+    overlay-size: contain;
+
+    &:hover {
+        background: var(--find-bar-button-hover-bg);
+    }
+}
+
+.find-bar-chevron {
+    height: 24px;
+    align-self: flex-start;
+    margin-top: 4px;
+    overlay: shape("chevron-right");
+    color: var(--find-bar-toggle-fg);
+
+    &:hover {
+        color: var(--find-bar-toggle-hover-fg);
+    }
+
+    &:state(expanded) {
+        overlay: shape("chevron-down");
+    }
+}
+
+.find-bar-mode {
+    overlay: icon("crystalgui:actions/filter");
+    color: var(--find-bar-toggle-fg);
+
+    &:hover {
+        color: var(--find-bar-toggle-hover-fg);
+    }
+
+    &:state(filtering) {
+        background: var(--find-bar-toggle-on-bg);
+        color: var(--find-bar-toggle-on-fg);
+    }
+}
+
+.find-bar-previous,
+.find-bar-next {
+    width: 22px;
+    color: var(--find-bar-arrow-fg);
+
+    &:hover {
+        color: var(--find-bar-button-hover-fg);
+    }
+
+    &:state(off) {
+        background: none;
+    }
+}
+
+.find-bar-previous {
+    overlay: icon("crystalgui:actions/up", var(--find-bar-icon), monochrome);
+
+    &:state(off) { overlay: icon("crystalgui:actions/up", var(--find-bar-icon-off), monochrome); }
+    &:hover { overlay: icon("crystalgui:actions/up", var(--find-bar-icon-hover), monochrome); }
+}
+
+.find-bar-next {
+    overlay: icon("crystalgui:actions/down", var(--find-bar-icon), monochrome);
+
+    &:state(off) { overlay: icon("crystalgui:actions/down", var(--find-bar-icon-off), monochrome); }
+    &:hover { overlay: icon("crystalgui:actions/down", var(--find-bar-icon-hover), monochrome); }
+}
+
+.find-bar-close {
+    overlay: icon("crystalgui:actions/close");
+    color: var(--find-bar-button-fg);
+
+    &:hover {
+        background: var(--find-bar-close-hover-bg);
+        color: var(--find-bar-button-hover-fg);
+    }
+
+    searchreplacebar & {
+        align-self: flex-start;
+        margin-top: 4px;
+    }
+}
+
+.find-bar-action {
+    height: 32px;
+    min-height: 0;
+    flex-shrink: 0;
+    padding: 0 10px;
+    outline: var(--border-width) solid var(--find-bar-action-border);
+    border-radius: var(--radius-control);
+    background: var(--find-bar-action-bg);
+
+    &:hover {
+        background: var(--find-bar-button-hover-bg);
+    }
+
+    &:focus {
+        outline-color: var(--find-bar-action-focus-border);
+    }
+
+    &:disabled {
+        background: var(--find-bar-action-disabled-bg);
+    }
+}
+
+/* On the text itself: every element has a font-size of its own */
+searchreplacebar .find-bar-action text {
+    color: var(--find-bar-action-fg);
+    font-size: var(--font-size-label);
+}
+
+searchreplacebar .find-bar-action:disabled text {
+    color: var(--find-bar-action-disabled-fg);
+}
+
+/* ── What it found ───────────────────────────────────────────────────────────────────────────────────────────────── */
+
+::highlight(find-match),
+::highlight(search) {
+    background-color: var(--find-match-bg);
+    color: var(--find-match-fg);
+}
+
+/* Left out of Replace All */
+::highlight(search-excluded) {
+    color: var(--search-excluded-fg);
+    text-decoration-line: line-through;
+}
+
+:state(search-match) text {
+    color: var(--tree-match-fg);
+}
+
+:state(search-miss) text {
+    color: var(--tree-dimmed-fg);
+}

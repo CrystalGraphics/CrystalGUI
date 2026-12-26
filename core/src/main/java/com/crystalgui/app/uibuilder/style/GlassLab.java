@@ -32,12 +32,10 @@ import com.crystalgui.widget.control.Button;
  */
 public final class GlassLab {
 
-    /** On the glass lab's window. */
-    public static final String LAB_CLASS = "__glass-lab__";
     /** The swatch's specimen: the lab's scene in small, two shapes on the dark plate, behind a pane of the glass. */
-    public static final String SAMPLE_SCENE_CLASS = "__glass-sample-scene__";
-    public static final String SAMPLE_SHAPE_CLASS = "__glass-sample-shape__";
-    public static final String SAMPLE_PANE_CLASS = "__glass-sample-pane__";
+    public static final String SAMPLE_SCENE_CLASS = "glass-sample-scene";
+    public static final String SAMPLE_SHAPE_CLASS = "glass-sample-shape";
+    public static final String SAMPLE_PANE_CLASS = "glass-sample-pane";
 
     /** How much of a length a 28x16 swatch keeps: a 24px blur or a 16px bezel is larger than the swatch itself. */
     private static final float SAMPLE_SCALE = 0.25f;
@@ -104,7 +102,7 @@ public final class GlassLab {
     }
 
     public static void open(UIElement anchor, StyleProperty<?> property, Property<String> css) {
-        StyleLab lab = StyleLab.over(anchor, "Glass").addClass(LAB_CLASS);
+        StyleLab lab = StyleLab.over(anchor, "Glass");
         lab.specimen().backdrop().preview(property, css);
 
         Property<Map<String, String>> functions = css.map(GlassLab::functionsOf, GlassLab::written);
@@ -119,7 +117,7 @@ public final class GlassLab {
             button.attachListener(() -> css.set(value));
             // LIT WHILE THE GLASS IS THIS PRESET, and dark again the moment a slider moves off it.
             PropertyWatch.follow(button, css,
-                    now -> button.toggleClass(StyleLab.ACTIVE_CLASS, value.equals(written(functionsOf(now)))));
+                    now -> button.setState(StyleLab.ACTIVE_STATE, value.equals(written(functionsOf(now)))));
             presets.append(button);
         }
         lab.form().custom(presets);
@@ -146,7 +144,7 @@ public final class GlassLab {
         chip.painter(swatch -> {
             UIElement scene = new UIElement().addClass(SAMPLE_SCENE_CLASS);
             for (int i = 0; i < 2; i++) {
-                scene.append(new UIElement().addClass(SAMPLE_SHAPE_CLASS).addClass(SAMPLE_SHAPE_CLASS + i));
+                scene.append(new UIElement().addClass(SAMPLE_SHAPE_CLASS));
             }
             swatch.append(scene);
             swatch.append(pane);

@@ -40,10 +40,10 @@ public final class InventoryScreen {
     public static final String ID = "crystalgui:inventory";
 
     /** Class of the box the player's model is drawn into. */
-    public static final String PLAYER_VIEW = "__inv-player-view__";
+    public static final String PLAYER_VIEW = "inventory-player-view";
 
-    private static final String PANEL = "__inv__";
-    private static final String PLACED = "__inv-placed__";
+    private static final String PANEL = "inventory-panel";
+    private static final String PLACED = "inventory-placed";
 
     /** Vanilla's {@code InventoryMenu}: each slot's item position, in GUI units from the panel's corner. */
     private static final int[][] SLOTS = slots();
@@ -135,12 +135,12 @@ public final class InventoryScreen {
     // vanilla's hover area, a unit round the item (isHovering's x - 1 to x + 17): the unit an unpainted border
     private static String sheet() {
         StringBuilder css = new StringBuilder("""
-                .__inv__ { width: 176px; height: 166px;
-                    background: image("minecraft:textures/gui/container/inventory.png", "0 0 176 166", "256 256"); }
-                .__inv-placed__ { position: absolute; }
-                .__inv__ itemslot { width: 18px; height: 18px; background-color: var(--mc-none, #00000000);
-                    border-top-color: var(--mc-none, #00000000); border-right-color: var(--mc-none, #00000000);
-                    border-bottom-color: var(--mc-none, #00000000); border-left-color: var(--mc-none, #00000000); }
+                .inventory-panel { width: 176px; height: 166px;
+                    background: image("minecraft:textures/gui/container/inventory.png", "0 0 176 166", "256 256");
+                    background-size: 100% 100%; }
+                .inventory-placed { position: absolute; }
+                .inventory-panel itemslot { width: 18px; height: 18px;
+                    border-color: transparent; background: none; }
                 #title { left: 97px; top: 6px; width: auto; height: auto; }
                 #player-view { left: 26px; top: 8px; width: 49px; height: 70px; object-fit: none; }
                 """);

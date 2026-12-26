@@ -62,7 +62,7 @@ import java.util.List;
  * <p>{@code addMenu(MAIN_FILE, "&File")} — the {@code &} marks the mnemonic and is stripped from the
  * label, the Windows convention VS Code also uses. Alt+F opens it from anywhere, and the letter is
  * underlined <b>only while Alt is held</b>, drawn through the CSS Custom Highlight API rather than by
- * splitting the label into three elements. {@code ::highlight(mnemonic)} in {@code default.css}.</p>
+ * splitting the label into three elements. {@code ::highlight(mnemonic)} in the built-in stylesheet.</p>
  */
 public class MenuBarView extends UIElement {
 
@@ -80,11 +80,10 @@ public class MenuBarView extends UIElement {
     public static final DataKey<MenuBarView> MENU_BAR =
             DataKey.create("menuBar.new", MenuBarView.class);
 
-    public static final String BAR_CLASS = "__menu-bar__";
-    public static final String TITLE_CLASS = "__menu-title__";
+    public static final String TITLE_CLASS = "menu-bar-title";
 
     /** On the title whose menu is open. A class rather than {@code :active}, which means "pressed". */
-    public static final String OPEN_CLASS = "__open__";
+    public static final String OPEN_STATE = "open";
 
     /** The highlight name {@code ::highlight(mnemonic)} styles. @see com.crystalgui.ui.text.HighlightRegistry */
     public static final String MNEMONIC_HIGHLIGHT = "mnemonic";
@@ -108,7 +107,6 @@ public class MenuBarView extends UIElement {
         super(NAME);
         this.registry = registry;
         this.registry.contribute(MenuBarView.class, MainMenuCommands::register);
-        addClass(BAR_CLASS);
         buildBurger();
         // NOT markAsInternal(). Whether this part is internal to its host is the host's decision -- the
         // workbench adds it with addInternalChild -- and stamping it here RECURSES over a subtree whose
@@ -204,7 +202,7 @@ public class MenuBarView extends UIElement {
         openTitle = null;
         MenuBuilder.discard(live);
         if (closing == null) return;
-        closing.removeClass(OPEN_CLASS);
+        closing.setState(OPEN_STATE, false);
         onDidChangeOpenMenu.emit(null);
     }
 
@@ -233,7 +231,7 @@ public class MenuBarView extends UIElement {
         // EVERY BAR MENU RESERVES THE MARK GUTTER, whether or not it holds a toggle.
         //
         // Reserving it per-menu is right for a CONTEXT menu — a standalone popup with no toggles
-        // should not carry a dead column, which is the trade Menu#HAS_CHECKABLE_CLASS documents. A
+        // should not carry a dead column, which is the trade Menu#HAS_CHECKABLE_STATE documents. A
         // menu BAR is the case that argument does not cover: its menus are a set the user opens one
         // after another in the same place, so Edit's labels starting 12px left of View's reads as a
         // wobble in the bar rather than as two menus with different contents. Both references align
@@ -241,7 +239,7 @@ public class MenuBarView extends UIElement {
         //
         // The existing class rather than a new one: it already means "reserve the gutter", and the
         // per-item opt-in stays exactly as it was for everyone else.
-        menu.addClass(Menu.HAS_CHECKABLE_CLASS);
+        menu.setState(Menu.HAS_CHECKABLE_STATE, true);
         // AN EMPTY MENU IS NOT OPENED. A top-level title whose commands are all contributed by a feature
         // that is not loaded would otherwise open a zero-height popover -- which reads as the bar being
         // broken rather than as the menu being empty, because there is nothing on screen to see.
@@ -253,7 +251,7 @@ public class MenuBarView extends UIElement {
         // THE NARROW ONE: this is a SWITCH, and a switch must not undo the reveal it is switching inside.
         closeMenu();
         openTitle = title;
-        title.addClass(OPEN_CLASS);
+        title.setState(OPEN_STATE, true);
         live.addAll(MenuBuilder.present(menu, this, window));
         menu.onClosed.connect(() -> {
             // Guarded on this still being the open one: close() detaches by calling hide(), which fires
@@ -283,10 +281,10 @@ public class MenuBarView extends UIElement {
     // ── The burger ──────────────────────────────────────────────────────────────────────────────
 
     /** On the single button that replaces the titles when the bar is collapsed. */
-    public static final String BURGER_CLASS = "__burger__";
+    public static final String BURGER_CLASS = "menu-bar-burger";
 
     /** On the bar itself while collapsed, so a theme can restyle the whole row at once. */
-    public static final String COLLAPSED_CLASS = "__collapsed__";
+    public static final String COLLAPSED_STATE = "collapsed";
 
     private final UIElement burger = new UIElement();
 
@@ -308,7 +306,7 @@ public class MenuBarView extends UIElement {
 
     private void buildBurger() {
         burger.addClass(BURGER_CLASS);
-        // THE MARK IS AN ICON, drawn by the sheet as `overlay: icon("crystalgui:menu")`.
+        // THE MARK IS AN ICON, drawn by the sheet as `overlay: icon("crystalgui:actions/menu")`.
         //
         // It was four styled boxes, on the reasoning that the bundled fonts have no U+2630 and it would
         // render as tofu -- true, and an argument against a GLYPH rather than for boxes. Boxes can only
@@ -316,11 +314,11 @@ public class MenuBarView extends UIElement {
         // put on the device grid at all: at 2x every number was doubled, and asking for a 2px gap got 4.
         // An SVG is rasterised to the device pixels it will actually occupy, so the mark
         // is the same shape at any scale and its proportions live in one file instead of four rules.
-        burger.onMouseDown.attachListener((element, event) -> {
+        burger.onMouseDown.connect(event -> {
             if (event.getButtonId() != CgMouseCodes.LEFT_BUTTON) return;
             toggleMainMenu();
             event.stopPropagation();
-        }, false, true);
+        });
         // REACHABLE AND NAMED. The titles beside it are FocusPolicy.NONE and can be: each one is a word
         // you can read. A burger is a picture standing for the whole menu, so the two things that say
         // what it is -- a tooltip, and a key that opens it -- are the whole of its discoverability.
@@ -332,16 +330,16 @@ public class MenuBarView extends UIElement {
         // WAITS HALF A SECOND. The burger sits where the pointer passes on its way into the window, so a
         // tip with no delay flashes at people who were going somewhere else. A CLASS and not a rule on
         // the anchor: a tooltip is a child of the DOCUMENT, so no selector describing where its anchor
-        // lives can reach it -- which is what ua/overlays.css records after both its siblings tried.
+        // lives can reach it -- which is what widgets/menu.css records after both its siblings tried.
         Tooltip.attach(burger, BURGER_TOOLTIP).addClass(Tooltip.WAIT_CLASS);
         burger.claimKeys((key, typed, modifiers) -> key == CgKeyCodes.KEY_RETURN || key == CgKeyCodes.KEY_SPACE);
-        burger.onKeyDown.attachListener((element, event) -> {
+        burger.onKeyDown.connect(event -> {
             int key = event.getKeyCode();
             if (key != CgKeyCodes.KEY_RETURN && key != CgKeyCodes.KEY_SPACE) return;
             toggleMainMenu();
             event.stopPropagation();
             event.preventDefault();
-        }, false, true);
+        });
         append(burger);
         // THE BURGER IS THE DEFAULT, which is the whole of what "collapsed" means now. A workbench's
         // menu lives in a caption beside the window's own furniture, and a row of words there is the
@@ -354,10 +352,10 @@ public class MenuBarView extends UIElement {
         // on none of them -- and with a menu open and the bar REVEALED, falling through meant the menu
         // stayed up and the burger never came back. Clicking the strip beside File looked like it had
         // broken the chrome.
-        onMouseDown.attachListener((element, event) -> {
+        onMouseDown.connect(event -> {
             if (event.getButtonId() != CgMouseCodes.LEFT_BUTTON) return;
             close();
-        }, false, true);
+        });
     }
 
     /** What the burger's tooltip says. IntelliJ's wording for the same button. */
@@ -392,8 +390,7 @@ public class MenuBarView extends UIElement {
         this.collapsed = value;
         // A REAL EXPANSION ENDS A REVEAL, since there is nothing left to reveal into.
         if (!value) revealed = false;
-        if (value) addClass(COLLAPSED_CLASS);
-        else removeClass(COLLAPSED_CLASS);
+        setState(COLLAPSED_STATE, value);
         applyVisibility();
         if (changed && value) close();
     }
@@ -462,9 +459,9 @@ public class MenuBarView extends UIElement {
         applyVisibility();
         UIDocument window = document();
         if (window == null) return;
-        window.animation().afterLayout(this, delta -> {
+        window.scheduler().afterLayout(this, (delta, self) -> {
             then.run();
-            return false;
+            { self.disconnect(); return; }
         });
     }
 
@@ -641,7 +638,7 @@ public class MenuBarView extends UIElement {
         // what reaches here is only what it declined, which is precisely when "move to the next menu" is
         // the right answer. A capture listener would steal Right from every submenu in the bar.
         current.events.getGroup(KeyboardEvent.Down.class)
-                .attachListener((element, event) -> {
+                .connect(event -> {
                     if (document() != current || openTitle == null) return;
                     boolean moved = switch (event.getKeyCode()) {
                         case CgKeyCodes.KEY_LEFT -> moveAlongBar(-1);
@@ -649,7 +646,7 @@ public class MenuBarView extends UIElement {
                         default -> false;
                     };
                     if (moved) event.stopPropagation();
-                }, false, true);
+                });
         // DISARMS THE DRAG-RELEASE on any release, wherever it lands. Without it a press that opened a
         // menu and released over nothing would leave the chain armed, and the NEXT unrelated release
         // inside it -- a plain click somewhere else entirely -- would activate a row. One-shot arming is
@@ -659,14 +656,14 @@ public class MenuBarView extends UIElement {
         // root-to-target, so it would clear the flag before the row it was released over ever gets to
         // read it. Bubble runs after the target phase, which is where MenuItem's own handler lives.
         current.events.getGroup(MouseEvent.Up.class)
-                .attachListener((element, event) -> {
+                .connect(event -> {
                     for (Menu menu : new ArrayList<>(live)) menu.disarmForRelease();
-                }, false, true);
+                });
         // A REGISTRATION PER WINDOW, ending itself once the bar is elsewhere. There is deliberately no
         // unregisterTicker -- a ticker leaves only by returning false -- so a shared `this` registration
         // could never say which window it was done with. Same idiom as NotificationBalloons, and for the
         // same reason.
-        current.animation().every(this, delta -> document() == current && tickFrame(delta));
+        current.scheduler().every(this, (delta, self) -> { if (document() != current || !tickFrame(delta)) self.disconnect(); });
     }
 
     private void onKeyDown(KeyboardEvent.Down event) {
@@ -756,20 +753,20 @@ public class MenuBarView extends UIElement {
             text.setHitTest(false);
             append(text);
 
-            onMouseDown.attachListener((element, event) -> {
+            onMouseDown.connect(event -> {
                 if (event.getButtonId() != CgMouseCodes.LEFT_BUTTON) return;
                 if (openTitle == Title.this) close();
                 else show(Title.this, true);   // still held -- see Menu#armForRelease
                 // CONSUMED, or the press also reaches light dismiss for the menu we just opened.
                 event.stopPropagation();
-            }, false, true);
+            });
 
             // HOVER-SWITCHING, and the guard is what makes it a switch rather than an opener: hovering a
             // title with nothing open does nothing at all, which is what every native bar does and the
             // thing people notice instantly when it is missing.
-            onMouseEnter.attachListener((element, event) -> {
+            onMouseEnter.connect(event -> {
                 if (openTitle != null && openTitle != Title.this) show(Title.this);
-            }, false, true);
+            });
         }
 
         /** Whether the registry had any rows for this title, as of the last {@link #refreshOpenable}. */

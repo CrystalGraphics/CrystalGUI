@@ -34,7 +34,7 @@ final class PerformancePage extends UIElement {
     @Nullable
     private static volatile PerformancePage shown;
 
-    private final UIElement grid = GalleryKit.element("gg-grid");
+    private final UIElement grid = GalleryKit.element("gallery-grid");
     /** The live numbers, one tile each, in {@link #NUMBERS}' order. */
     private final List<UIText> values = new ArrayList<>();
     private boolean glinted;
@@ -46,12 +46,12 @@ final class PerformancePage extends UIElement {
             "Icons", "Atlas cells", "Atlas pages", "Icon first draws", "Icon redraws"};
 
     PerformancePage() {
-        addClass("gg-page");
-        UIElement stats = GalleryKit.element("gg-stats");
+        addClass("gallery-page");
+        UIElement stats = GalleryKit.element("gallery-stats");
         for (String label : NUMBERS) {
-            UIText value = GalleryKit.text("-", "gg-stat-value");
+            UIText value = GalleryKit.text("-", "gallery-stat-value");
             values.add(value);
-            stats.append(GalleryKit.row("gg-stat", value, GalleryKit.text(label, "gg-stat-label")));
+            stats.append(GalleryKit.row("gallery-stat", value, GalleryKit.text(label, "gallery-stat-label")));
         }
         UIElement live = GalleryKit.card("Live, this frame", "The last draw point's numbers and the icon atlas's: a still "
                 + "page draws nothing after its first frame");
@@ -61,15 +61,14 @@ final class PerformancePage extends UIElement {
         toggle.attachListener(this::glinted);
         UIElement slots = GalleryKit.card("A hundred slots", "Glinted, each look is drawn again at the animation pace, 20 a "
                 + "second; still, never again");
-        slots.append(GalleryKit.row("gg-labelled", toggle, GalleryKit.text("Glint every slot", "gg-label")), grid);
+        slots.append(GalleryKit.row("gallery-labelled", toggle, GalleryKit.text("Glint every slot", "gallery-label")), grid);
         append(GalleryKit.header(GalleryPage.PERFORMANCE), live, slots);
         glinted(false);
         onConnected(() -> {
             shown = this;
             UIDocument d = document();
-            if (d != null) d.animation().every(this, dt -> {
+            if (d != null) d.scheduler().every(this, dt -> {
                 show(numbers());
-                return true;
             });
         });
     }
@@ -84,8 +83,8 @@ final class PerformancePage extends UIElement {
             CgItemIcon icon = CgItemIcons.of(s);
             if (i < ITEMS.length) looks.add(icon);
             PictureView v = new PictureView(icon);
-            v.addClass("gg-icon-16");
-            UIElement cell = GalleryKit.element("gg-cell");
+            v.addClass("gallery-icon-16");
+            UIElement cell = GalleryKit.element("gallery-cell");
             cell.append(v);
             grid.append(cell);
         }

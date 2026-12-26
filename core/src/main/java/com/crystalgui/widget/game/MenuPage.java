@@ -35,9 +35,9 @@ import com.crystalgui.widget.control.Button;
 public final class MenuPage {
 
     /** Its root: the panel centred, as {@code AbstractContainerScreen} centres its image. */
-    public static final String CONTAINER_SCREEN_CLASS = "__container-screen__";
+    public static final String CONTAINER_SCREEN_CLASS = "container-screen";
     /** Its panel: a kept layer, composited and not walked on a frame nothing in it changed. */
-    public static final String CONTAINER_PANEL_CLASS = "__container-panel__";
+    public static final String CONTAINER_PANEL_CLASS = "container-panel";
     /** A vanilla menu's button and data ids. */
     public static final String MENU_BUTTON = "menu-button-", MENU_DATA = "menu-data-";
 
@@ -61,9 +61,8 @@ public final class MenuPage {
             template.installSheets(document);
             // Where vanilla puts its image: whole GUI units ((width - imageWidth) / 2, truncated), where centring leaves a
             // half unit on an odd width, one device pixel off at scale 2
-            document.animation().afterLayout(panel, delta -> {
+            document.scheduler().afterLayout(panel, delta -> {
                 snapToUnits(panel.box());
-                return true;
             });
             slots.panel(panel).bind(panel);
             document.append(slots.carried());
@@ -99,7 +98,7 @@ public final class MenuPage {
             if (id.startsWith(MENU_BUTTON)) {
                 Action button = new Action.Button(Integer.parseInt(id.substring(MENU_BUTTON.length())));
                 if (e instanceof Button b) b.attachListener(() -> view.act(button));
-                else e.onMouseDown.subscribe((el, ev) -> view.act(button), false, true);
+                else e.onMouseDown.connect(ev -> view.act(button));
             } else if (id.startsWith(MENU_DATA) && e instanceof LabelView label) {
                 String name = id.substring(MENU_DATA.length());
                 view.onUpdate.connect(update -> {

@@ -82,6 +82,9 @@ public interface Page {
     /** Redraws a {@code canvas} widget with {@code painter}; kept and replayed until the next call. */
     void draw(String id, Painter painter);
 
+    /** Names {@code worklet} for CSS's {@code paint(name)}: any sheet may then write {@code background: paint(name)}. */
+    void registerPaint(String name, PaintWorklet worklet);
+
     /** The player's text for {@code key}, its {@code %s} filled with {@code args}. */
     String t(String key, List<Object> args);
 

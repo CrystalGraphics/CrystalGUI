@@ -1,0 +1,141 @@
+# The pictures in docs/css/core/09-nesting.md, in the order the page shows them.
+#   python tools/studio/studio.py take css/core/09-nesting
+
+page = "docs/css/core/09-nesting.md"
+images = "docs/images/css/core/09-nesting"
+examples = ["css/core/09-nesting"]
+scene = "default"
+
+[defaults]
+app = "wolfquest:abilities"
+sheet = "wolfquest:abilities"
+window = [200, 80, 640, 380]
+scale = 1.6
+crop = ".stage"
+around = 0
+
+[lesson]
+starter = "docs/examples/css/core/09-nesting"
+sheet = "src/main/resources/assets/wolfquest/ui/styles/abilities.css"
+remove = { 5 = [".slot .icon", ".slot .key"] }
+
+# Where you'd use it: four small game UIs
+
+[[picture]]
+name = "make"
+on = ".scene"
+crop = ".scene"
+around = 0
+columns = 2
+scale = 3
+window = [20, 20, 640, 400]
+cursor = false
+css = '''
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 280px; height: 220px; position: relative; align-items: center; justify-content: center; background: #2b3445; }
+text { color: #f8fafc; font-size: 15px; white-space: nowrap; }
+
+'''
+panel = [
+    { label = ".slot { }", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "inv", children = [{ class = "slot", children = [{ kind = "text", text = "🍎" }] }, { class = "slot rare", children = [{ kind = "text", text = "🔮" }] }, { class = "slot empty" }, { class = "slot", children = [{ kind = "text", text = "🧪" }] }, { class = "slot", children = [{ kind = "text", text = "🍞" }] }, { class = "slot empty" }] }] }] }, rules = '''
+.inv { width: 200px; flex-direction: row; flex-wrap: wrap; gap: 10px; }
+.slot {
+    width: 58px; height: 58px;
+    align-items: center; justify-content: center;
+    border: 3px solid #3b475c; border-radius: 12px; background: #1d2431;
+
+    text { font-size: 32px; }
+    &.rare { border-color: #b57bff; background: #43306b; }
+    &.empty { opacity: 0.4; }
+}
+''' },
+    { label = ".msg { }", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "chat", children = [{ class = "msg", children = [{ kind = "text", class = "name", text = "Luna" }, { kind = "text", text = "Wolves by the gate!" }] }, { class = "msg mine", children = [{ kind = "text", class = "name", text = "You" }, { kind = "text", text = "On my way" }] }] }] }] }, rules = '''
+.chat { width: 230px; gap: 10px; align-items: flex-start; }
+.msg {
+    padding: 8px 14px;
+    border-radius: 14px; background: #1d2431;
+
+    .name { color: #94a3b8; font-size: 13px; }
+    &.mine { align-self: flex-end; background: #2f6f4d; }
+}
+''' },
+    { label = ".tab { }", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "tabs", children = [{ class = "tab", children = [{ kind = "text", text = "Armor" }] }, { class = "tab open", children = [{ kind = "text", text = "Tools" }] }, { class = "tab", children = [{ kind = "text", text = "Food" }] }] }] }] }, rules = '''
+.tabs { flex-direction: row; gap: 2px; }
+.tab {
+    width: 80px; height: 48px;
+    align-items: center; justify-content: center;
+    background: #1d2431;
+
+    &:first-child { border-top-left-radius: 16px; border-bottom-left-radius: 16px; }
+    &:last-child { border-top-right-radius: 16px; border-bottom-right-radius: 16px; }
+    &.open { background: #d9a93f; }
+    &.open text { color: #2b1d0c; font-weight: bold; }
+}
+''' },
+    { label = ".toast { }", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "col", children = [{ class = "toast good", children = [{ kind = "text", text = "Quest complete" }] }, { class = "toast bad", children = [{ kind = "text", text = "Your wolf is hurt" }] }, { class = "toast", children = [{ kind = "text", text = "A merchant arrived" }] }] }] }] }, rules = '''
+.col { width: 230px; gap: 10px; }
+.toast {
+    padding: 10px 14px;
+    border-left: 6px solid #5b9bd5; border-radius: 10px; background: #1d2431;
+
+    text { font-size: 17px; }
+    &.good { border-color: #54b87a; }
+    &.bad { border-color: #e05252; }
+}
+''' },
+]
+
+# At the top: the bar, pointed at, then in a fight
+
+[[picture]]
+name = "finished"
+step = 8
+clip = { seconds = 5.6, fps = 30, start = [["point", ".stage", 610, 330]], later = [[0.2, ["glide", ".slot:nth-child(1)", 0.45]], [1.4, ["glide", ".slot:nth-child(2)", 0.45]], [2.4, ["glide", ".slot:nth-child(5)", 0.45]], [3.3, ["glide", ".fight", 0.4]], [3.9, ["click", ".fight"]], [4.8, ["click", ".fight"]], [5.0, ["glide", ".stage", 610, 330, 0.5]]] }
+
+# The mod as it starts
+
+[[picture]]
+name = "start"
+css_file = "docs/examples/css/core/09-nesting/src/main/resources/assets/wolfquest/ui/styles/abilities.css"
+
+# Step 1: slots that jump
+
+[[picture]]
+name = "step-1"
+step = 1
+clip = { seconds = 3.4, fps = 30, start = [["point", ".stage", 610, 330]], later = [[0.2, ["glide", ".slot:nth-child(1)", 0.45]], [0.9, ["glide", ".slot:nth-child(5)", 1.4]], [2.6, ["glide", ".stage", 610, 330, 0.5]]] }
+
+# Step 2: without the &, only the picture jumps
+
+[[picture]]
+name = "step-2"
+step = 2
+clip = { seconds = 2.8, fps = 30, start = [["point", ".stage", 610, 330]], later = [[0.2, ["glide", ".slot:nth-child(1) .icon", 0.6]], [1.9, ["glide", ".stage", 610, 330, 0.5]]] }
+
+# Step 4: the tips
+
+[[picture]]
+name = "step-4"
+step = 4
+clip = { seconds = 4.2, fps = 30, start = [["point", ".stage", 610, 330]], later = [[0.2, ["glide", ".slot:nth-child(1)", 0.45]], [1.7, ["glide", ".slot:nth-child(4)", 0.45]], [3.3, ["glide", ".stage", 610, 330, 0.5]]] }
+
+# Steps 6 and 7: cooling and locked
+
+[[picture]]
+name = "step-6"
+step = 6
+crop = ".bar"
+around = 30
+
+[[picture]]
+name = "step-7"
+step = 7
+crop = ".bar"
+around = 30
+
+# Step 8: a fight, and the end of it
+
+[[picture]]
+name = "step-8"
+step = 8
+clip = { seconds = 4.0, fps = 30, start = [["point", ".stage", 610, 330]], later = [[0.2, ["glide", ".fight", 0.5]], [0.9, ["click", ".fight"]], [2.4, ["click", ".fight"]], [3.0, ["glide", ".stage", 610, 330, 0.5]]] }

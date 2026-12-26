@@ -14,7 +14,7 @@ import org.junit.Test;
  * A frozen subtree matches no selector — the half of {@code FreezeTest} that needs real CSS.
  *
  * <p>It lives here rather than beside the rest because {@code StyleSheet}'s class initializer reads
- * {@code default.css} through {@code CgIO}, so the whole class is unloadable headlessly: CSS text
+ * the built-in stylesheet through {@code CgIO}, so the whole class is unloadable headlessly: CSS text
  * belongs in {@code test}, never in {@code headlessTest}.</p>
  */
 public class FreezeStyleTest extends UiDocumentTestBase {

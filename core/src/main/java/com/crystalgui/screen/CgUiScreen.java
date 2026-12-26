@@ -96,7 +96,7 @@ public final class CgUiScreen {
     public static final int ORDER = CgRenderStage.SCREEN_WIDGETS;
 
     /** The class the desktop's document carries: a theming hook. */
-    public static final String ROOT_CLASS = "__host-root__";
+    public static final String ROOT_CLASS = "host-root";
 
     /** What the desktop is showing this host frame. */
     public enum Mode {

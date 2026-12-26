@@ -1,0 +1,77 @@
+{
+ "behavior": {
+  "inputs": "7d90fb2bbcb39ed0",
+  "file": "065ccfee10ebf1d1",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "calc-size": {
+  "inputs": "2d3137c39efd5079",
+  "file": "72c2ccd6be2c3549",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "interpolate-size": {
+  "inputs": "fca0297a597671cd",
+  "file": "85511f7f0a0ce01b",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "overview-change": {
+  "inputs": "5b9e1ffc58c8fc90",
+  "file": "de5ed5c19cdeb902",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "starting-style": {
+  "inputs": "1a85be88cf4304a0",
+  "file": "f586de1bb8aa8af7",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "transition": {
+  "inputs": "5cc7151e6284e55b",
+  "file": "8df12abe3b584e41",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "transition-delay": {
+  "inputs": "19f14ca86190f07e",
+  "file": "8321dbbceaabed4e",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "transition-duration": {
+  "inputs": "39f6858a38bebd12",
+  "file": "14e103d21169b653",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "transition-easing": {
+  "inputs": "4ac08233cfaf4b19",
+  "file": "40150d7aaf109ecd",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "transition-material": {
+  "inputs": "36dfa59082ee9c9e",
+  "file": "1bef75a50f0f9953",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "transition-property": {
+  "inputs": "f6476312a6667036",
+  "file": "e46e918152ebd118",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "transition-spring": {
+  "inputs": "d9770ec3edf2d0a9",
+  "file": "4d473996700aa7e9",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "transition-spring-interrupted": {
+  "inputs": "d47ecbb9b926af75",
+  "file": "fe14b480de8358af",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "transition-steps": {
+  "inputs": "76c0212780b4a636",
+  "file": "275939967f9100c9",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "transition-time": {
+  "inputs": "2e4d9d5a15a7f06c",
+  "file": "d6f100fde179bda7",
+  "cursor": "40b74ba2c589d5ac"
+ }
+}

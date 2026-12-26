@@ -1,0 +1,175 @@
+# The pictures in docs/css/reference/layout/flow/lists.md
+#   python tools/studio/studio.py take css/reference/layout/flow/lists
+
+page = "docs/css/reference/layout/flow/lists.md"
+images = "docs/images/css/reference/layout/flow/lists"
+examples = []
+
+[[picture]]
+name = "make"
+setup = ""
+on = ".scene"
+crop = ".scene"
+around = 0
+columns = 2
+scale = 3
+window = [20, 20, 640, 400]
+cursor = false
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 280px; height: 220px; position: relative; align-items: center; justify-content: center; background: #2b3445; }
+text { color: #f8fafc; font-size: 15px; white-space: nowrap; }
+"""
+panel = [
+    { label = "quest objectives", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "l", children = [{ class = "i", children = [{ kind = "text", text = "Find the cave" }] }, { class = "i", children = [{ kind = "text", text = "Light a torch" }] }, { class = "i", children = [{ kind = "text", text = "Get out alive" }] }] }] }] }, rules = """
+.l { width: 250px; gap: 12px; padding: 20px 18px 20px 52px; border-radius: 18px; background: #1d2431; }
+.i { display: list-item; list-style-type: "✅ "; }
+.i text { font-size: 19px; }
+""" },
+    { label = "a recipe", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "l", children = [{ class = "i", children = [{ kind = "text", text = "Find three wheat" }] }, { class = "i", children = [{ kind = "text", text = "Open a table" }] }, { class = "i", children = [{ kind = "text", text = "Make the bread" }] }] }] }] }, rules = """
+.l { width: 254px; gap: 12px; padding: 20px 14px 20px 44px; border-radius: 18px; background: #1d2431; }
+.i { display: list-item; list-style-type: decimal; }
+.i text { font-size: 18px; }
+.i::marker { color: #f6c453; font-weight: bold; }
+""" },
+    { label = "server rules", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "l", children = [{ class = "i", children = [{ kind = "text", text = "No griefing" }] }, { class = "i", children = [{ kind = "text", text = "Share the farm" }] }, { class = "i", children = [{ kind = "text", text = "Feed the dog" }] }] }] }] }, rules = """
+.l { width: 252px; gap: 12px; padding: 20px 14px 20px 58px; border-radius: 10px; background: #f0e2bf; }
+.i { display: list-item; list-style-type: upper-roman; }
+.i text { color: #4a3a1c; font-size: 19px; }
+.i::marker { color: #9a3b2e; font-weight: bold; }
+""" },
+    { label = "a leaderboard", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "l", children = [{ class = "i", children = [{ kind = "text", text = "Efe" }] }, { class = "i", children = [{ kind = "text", text = "Alex" }] }, { class = "i", children = [{ kind = "text", text = "Steve" }] }] }] }] }, rules = """
+.l { width: 232px; gap: 14px; padding: 20px 14px 20px 58px; border-radius: 18px; background: #1d2431; }
+.i { display: list-item; }
+.i text { font-size: 23px; font-weight: bold; }
+.i:nth-child(1) { list-style-type: "🥇 "; }
+.i:nth-child(2) { list-style-type: "🥈 "; }
+.i:nth-child(3) { list-style-type: "🥉 "; }
+""" },
+]
+
+[[picture]]
+name = "overview"
+window = [20, 20, 820, 620]
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ class = "list a", children = [{ class = "item", children = [{ kind = "text", text = "Find wheat" }] }, { class = "item", children = [{ kind = "text", text = "Open a table" }] }, { class = "item", children = [{ kind = "text", text = "Make bread" }] }] }] }, { class = "card", children = [{ class = "list b", children = [{ class = "item", children = [{ kind = "text", text = "Find wheat" }] }, { class = "item", children = [{ kind = "text", text = "Open a table" }] }, { class = "item", children = [{ kind = "text", text = "Make bread" }] }] }] }, { class = "card", children = [{ class = "list c", children = [{ class = "item", children = [{ kind = "text", text = "Find wheat" }] }, { class = "item", children = [{ kind = "text", text = "Open a table" }] }, { class = "item", children = [{ kind = "text", text = "Make bread" }] }] }] }, { class = "card", children = [{ class = "list d", children = [{ class = "item", children = [{ kind = "text", text = "Find wheat" }] }, { class = "item", children = [{ kind = "text", text = "Open a table" }] }, { class = "item", children = [{ kind = "text", text = "Make bread" }] }] }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { flex-direction: row; flex-wrap: wrap; width: 752px; gap: 16px; padding: 16px; background: #1e2227; }
+.card { width: 352px; height: 200px; align-items: center; justify-content: center; background: #475569; }
+text { color: #f8fafc; font-size: 24px; }
+
+.list { width: 270px; padding-left: 52px; gap: 12px; }
+.item { display: list-item; }
+.a { list-style-type: disc; }
+.b { list-style-type: decimal; }
+.b .item::marker { color: #ffd257; font-weight: bold; }
+.c { list-style-type: upper-roman; }
+.c .item::marker { color: #7cc4ff; }
+.d { list-style-type: "→ "; }
+.d .item::marker { color: #7be08a; }
+"""
+on = ".scene"
+crop = ".scene"
+scale = 3
+columns = 1
+panel = [{ label = "", first = "" }]
+
+[[picture]]
+name = "list-style-position"
+window = [20, 20, 820, 520]
+stage = { class = "stage", children = [{ class = "card", children = [{ class = "list", children = [{ class = "item", children = [{ kind = "text", text = "Bring five bones to the pack before dark" }] }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { flex-direction: row; flex-wrap: wrap; width: 752px; gap: 16px; padding: 16px; background: #1e2227; }
+.card { width: 352px; height: 200px; align-items: center; justify-content: center; background: #475569; }
+text { color: #f8fafc; font-size: 24px; }
+
+.list { width: 300px; padding-left: 36px; }
+.item { display: list-item; list-style-type: decimal; background: #2b2118; padding: 10px; }
+.item::marker { color: #ffd257; }
+"""
+on = ".item"
+crop = ".card"
+around = 0
+columns = 2
+panel = [{ css = "list-style-position: outside;" }, { css = "list-style-position: inside;" }]
+
+# ── One list of three steps, on a slate card ─────────────────────────────────────────────────────────────────────────
+
+[defaults]
+window = [20, 20, 820, 520]
+stage = { class = "stage", children = [{ class = "card", children = [{ class = "steps", children = [{ children = [{ kind = "text", text = "Find wheat" }] }, { children = [{ kind = "text", text = "Bake bread" }] }, { children = [{ kind = "text", text = "Feed the pack" }] }] }] }] }
+on = ".steps"
+crop = ".card"
+around = 0
+scale = 4
+cursor = false
+
+[[picture]]
+name = "list-item"
+columns = 2
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { width: 352px; height: 190px; align-items: center; justify-content: center; background: #475569; }
+text { color: #f8fafc; font-size: 24px; }
+.steps { width: 270px; padding-left: 60px; gap: 8px; }
+"""
+panel = [
+    { label = "plain rows" },
+    { label = "display: list-item;", first = ".steps > * { display: list-item; }" },
+    { label = "decimal, counter-reset: list-item 9;", first = ".steps > * { display: list-item; }\n.steps { list-style-type: decimal; counter-reset: list-item 9; }" },
+]
+
+[[picture]]
+name = "types"
+columns = 3
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { width: 352px; height: 190px; align-items: center; justify-content: center; background: #475569; }
+text { color: #f8fafc; font-size: 24px; }
+.steps { width: 270px; padding-left: 70px; gap: 8px; }
+.steps > * { display: list-item; }
+"""
+panel = [
+    { css = "list-style-type: disc;" },
+    { css = "list-style-type: circle;" },
+    { css = "list-style-type: square;" },
+    { css = "list-style-type: decimal-leading-zero;" },
+    { css = "list-style-type: lower-alpha;" },
+    { css = "list-style-type: upper-roman;" },
+    { css = "list-style-type: lower-greek;" },
+    { css = "list-style-type: \"→ \";" },
+    { css = "list-style-type: none;" },
+]
+
+[[picture]]
+name = "list-style"
+columns = 2
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { width: 352px; height: 190px; align-items: center; justify-content: center; background: #475569; }
+text { color: #f8fafc; font-size: 24px; }
+.steps { width: 270px; padding-left: 50px; gap: 8px; }
+.steps > * { display: list-item; background: #2b2118; padding: 2px 8px; }
+"""
+panel = [
+    { css = "list-style: square;" },
+    { css = "list-style: upper-roman inside;" },
+    { css = "list-style: none;" },
+]
+
+[[picture]]
+name = "marker"
+columns = 2
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { width: 352px; height: 190px; align-items: center; justify-content: center; background: #475569; }
+text { color: #f8fafc; font-size: 24px; }
+.steps { width: 270px; padding-left: 60px; gap: 8px; list-style-type: decimal; }
+.steps > * { display: list-item; }
+"""
+panel = [
+    { label = "no rule for ::marker" },
+    { rules = ".steps > *::marker {\n    color: gold;\n    font-weight: bold;\n}" },
+]
+

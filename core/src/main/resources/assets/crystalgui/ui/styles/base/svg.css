@@ -1,0 +1,38 @@
+/*
+ * SVG pictures, as a browser starts them: black until a rule says otherwise, with no stroke until stroke-color names a
+ * colour.
+ */
+
+svg {
+    overflow: hidden;
+}
+
+/* One inside another inherits its paint */
+svg:not(svg *) {
+    fill-color: black;
+}
+
+/* Cut at their own frame, unless a rule shows the rest. */
+svg :is(symbol, marker, pattern), svg|image {
+    overflow: hidden;
+}
+
+/* What's inside is ordinary elements again: the drawing's paint isn't their text's. */
+foreignobject {
+    fill: initial;
+    stroke: initial;
+}
+
+/* All of an svg turns about the viewBox's corner, not its own middle. The svg itself is an ordinary element, unless it's in another. */
+g, use, symbol, clippath,
+path, rect, circle, ellipse, line, polyline, polygon,
+svg|text, svg|tspan, svg|image,
+svg :is(a, switch), :is(svg, g) > svg {
+    transform-origin: 0 0;
+}
+
+/* Text takes its size from what it is in, which `* { font-size }` would stop. Inside an svg only: switch is a widget too. */
+svg|text, svg|tspan,
+svg :is(g, a, switch, use, symbol, marker, defs, svg) {
+    font-size: inherit;
+}

@@ -42,10 +42,9 @@ public final class SmartGuides extends UIElement {
 
     public static final Name NAME = Name.of("smartguides");
 
-    public static final String LAYER_CLASS = "__smart-guides__";
 
     /** A matched gap's length, beside its bar. */
-    public static final String GAP_LABEL_CLASS = "__snap-gap-label__";
+    public static final String GAP_LABEL_CLASS = "snap-gap-label";
 
     /** Matched to {@code SelectionOutline}'s: the two mark the same edge and must read as one line. */
     private static final float GUIDE_THICKNESS = 2f;
@@ -68,7 +67,6 @@ public final class SmartGuides extends UIElement {
 
     public SmartGuides() {
         super(NAME);
-        addClass(LAYER_CLASS);
         set(Attribute.HIT_TEST, false);
         set(Attribute.HIT_TRANSPARENT, true);
         StyleGroup.defaultPipeline(getStyle().getLayoutGroup(),
@@ -180,9 +178,8 @@ public final class SmartGuides extends UIElement {
     @Override
     protected void connected() {
         super.connected();
-        document().animation().afterLayout(this, delta -> {
+        document().scheduler().afterLayout(this, delta -> {
             placeLabels();
-            return true;
         });
     }
 }

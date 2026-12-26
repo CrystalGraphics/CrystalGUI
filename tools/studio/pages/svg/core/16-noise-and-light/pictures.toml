@@ -1,0 +1,342 @@
+# The pictures in docs/svg/core/16-noise-and-light.md, in order.
+#   python tools/studio/studio.py take svg/core/16-noise-and-light
+#
+# The window after each step, on a stage with the page's classes. The finished one is the mod's own window.
+
+page = "docs/svg/core/16-noise-and-light.md"
+images = "docs/images/svg/core/16-noise-and-light"
+examples = ["svg/core/16-noise-and-light-finished"]
+
+[defaults]
+app = "wolfquest:notes"
+sheet = "wolfquest:notes"
+window = [60, 30, 700, 440]
+crop = "window"
+cursor = false
+scale = 2
+
+[lesson]
+starter = "docs/examples/svg/core/16-noise-and-light"
+sheet = "src/main/resources/assets/wolfquest/ui/styles/notes.css"
+
+[[picture]]
+name = "finished"
+step = 6
+
+[[picture]]
+name = "uses"
+allows = "reaches past its window's content"
+app = ""
+css = ".uses { width: 866px; height: 422px; padding: 14px; flex-direction: row; flex-wrap: wrap; gap: 14px; background: #0e1014; } .cell { width: 270px; height: 190px; border-radius: 10px; background: #1b1e25; overflow: hidden; } .g { width: 270px; height: 190px; }"
+stage = { class = "uses", children = [{ class = "cell", children = [{ svg = '<svg class="g" viewBox="0 0 270 190"><defs><filter id="m-stone" color-interpolation-filters="sRGB" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="5" result="n"/><feDiffuseLighting in="n" surfaceScale="5" diffuseConstant="1.25" lighting-color="white" result="lit"><feDistantLight azimuth="225" elevation="50"/></feDiffuseLighting><feComposite in="lit" in2="SourceGraphic" operator="in" result="g"/><feBlend in="g" in2="SourceGraphic" mode="multiply"/></filter></defs><rect width="270" height="190" fill="#23262d"/><rect x="35" y="50" width="200" height="90" rx="14" fill="#9aa0a8" filter="url(#m-stone)"/><text x="135" y="110" font-size="40" font-weight="bold" fill="#f4f6f9" text-anchor="middle">FORGE</text><text x="135" y="107" font-size="40" font-weight="bold" fill="#16181d" text-anchor="middle">FORGE</text></svg>' }] }, { class = "cell", children = [{ svg = '<svg class="g" viewBox="0 0 270 190"><defs><filter id="m-wood" color-interpolation-filters="sRGB" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency="0.006 0.14" numOctaves="4" seed="3"/><feColorMatrix values="0 0 0 0 0.24  0 0 0 0 0.12  0 0 0 0 0.05  4 0 0 0 -1.7"/><feComposite in2="SourceGraphic" operator="in" result="g"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="g"/></feMerge></filter></defs><rect width="270" height="190" fill="#8fc3dd"/><path d="M128 0 V60 M20 0" stroke="#5d3b1f" stroke-width="0"/><rect x="126" y="60" width="18" height="130" fill="#6b4423"/><path d="M24 40 H212 L246 78 L212 116 H24 Z" fill="#b27a43" filter="url(#m-wood)"/><text x="124" y="91" font-size="34" font-weight="bold" fill="#2a1508" text-anchor="middle">Harbour</text><text x="124" y="89" font-size="34" font-weight="bold" fill="#ffefcf" text-anchor="middle">Harbour</text></svg>' }] }, { class = "cell", children = [{ svg = '<svg class="g" viewBox="0 0 270 190"><defs><filter id="m-metal" color-interpolation-filters="sRGB" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency="0.004 0.8" numOctaves="2" result="n"/><feDiffuseLighting in="n" surfaceScale="1.4" diffuseConstant="1.15" lighting-color="white" result="lit"><feDistantLight azimuth="270" elevation="60"/></feDiffuseLighting><feComposite in="lit" in2="SourceGraphic" operator="in" result="g"/><feBlend in="g" in2="SourceGraphic" mode="multiply"/></filter></defs><rect width="270" height="190" fill="#15171c"/><rect x="25" y="30" width="220" height="130" rx="16" fill="#c3c9d1" filter="url(#m-metal)"/><circle cx="135" cy="95" r="40" fill="#1c2027"/><path d="M124 74 L158 95 L124 116 Z" fill="#7df9ff"/></svg>' }] }, { class = "cell", children = [{ svg = '<svg class="g" viewBox="0 0 270 190"><defs><filter id="m-cloud" color-interpolation-filters="sRGB" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency="0.011 0.02" numOctaves="5" seed="8"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  4.5 0 0 0 -2.1"/><feComposite in2="SourceGraphic" operator="in" result="g"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="g"/></feMerge></filter></defs><rect width="270" height="190" fill="#1c2a3a"/><rect width="270" height="190" fill="#3f8fd8" filter="url(#m-cloud)"/><text x="24" y="150" font-size="54" font-weight="bold" fill="white" text-anchor="start">18°</text><text x="24" y="174" font-size="16" font-weight="normal" fill="white" text-anchor="start">Mostly sunny</text></svg>' }] }, { class = "cell", children = [{ svg = '<svg class="g" viewBox="0 0 270 190"><defs><filter id="m-lava" color-interpolation-filters="sRGB" x="0" y="0" width="1" height="1"><feTurbulence type="turbulence" baseFrequency="0.016" numOctaves="3" seed="5"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 0.42  0 0 0 0 0.08  -9 0 0 0 1.35" result="v"/><feGaussianBlur stdDeviation="5" result="b"/><feMerge result="all"><feMergeNode in="b"/><feMergeNode in="v"/></feMerge><feComposite in="all" in2="SourceGraphic" operator="in" result="g"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="g"/></feMerge></filter></defs><rect width="270" height="190" fill="#120b0a"/><rect width="270" height="190" fill="#2a1512" filter="url(#m-lava)"/><rect x="50" y="68" width="170" height="54" rx="8" fill="#120b0ae0"/><text x="135" y="104" font-size="28" font-weight="bold" fill="#ffb067" text-anchor="middle">Too hot</text></svg>' }] }, { class = "cell", children = [{ svg = '<svg class="g" viewBox="0 0 270 190"><defs><filter id="m-marble" color-interpolation-filters="sRGB" x="0" y="0" width="1" height="1"><feTurbulence type="turbulence" baseFrequency="0.007 0.012" numOctaves="4" seed="11"/><feColorMatrix values="0 0 0 0 0.42  0 0 0 0 0.44  0 0 0 0 0.5  -4 0 0 0 1.15"/><feComposite in2="SourceGraphic" operator="in" result="g"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="g"/></feMerge></filter></defs><rect width="270" height="190" fill="#2b2f3a"/><rect x="25" y="28" width="220" height="134" rx="8" fill="#f3f3f5" filter="url(#m-marble)"/><text x="135" y="92" font-size="23" font-weight="bold" fill="#23262e" text-anchor="middle">The Quiet Room</text><text x="135" y="118" font-size="15" font-weight="normal" fill="#4b505c" text-anchor="middle">open until late</text></svg>' }] }] }
+crop = ".uses"
+window = [20, 20, 900, 480]
+
+[[picture]]
+name = "start"
+step = 0
+app = ""
+allows = "reaches past its window's content"
+stage = { class = "page", children = [{ svg = """
+<svg class="tools" viewBox="0 0 1 1">
+  <defs>
+  </defs>
+</svg>
+""" }, { class = "note large", children = [{ class = "paper" }, { kind = "text", class = "title", text = "Harbour soup" }, { kind = "text", class = "message", text = "Two onions, a leek, and whatever the boat brought in. Cook it slowly for an hour, and don't tell Mira about the butter." }] }, { class = "note small", children = [{ class = "paper" }, { kind = "text", class = "title", text = "Tonight" }, { kind = "text", class = "message", text = "Soup at seven. Bring bread!" }] }] }
+crop = ".page"
+
+[[picture]]
+name = "step-1"
+step = 1
+app = ""
+allows = "reaches past its window's content"
+stage = { class = "page", children = [{ svg = """
+<svg class="tools" viewBox="0 0 1 1">
+  <defs>
+    <filter id="paper" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="4" result="noise"/>
+    </filter>
+  </defs>
+</svg>
+""" }, { class = "note large", children = [{ class = "paper" }, { kind = "text", class = "title", text = "Harbour soup" }, { kind = "text", class = "message", text = "Two onions, a leek, and whatever the boat brought in. Cook it slowly for an hour, and don't tell Mira about the butter." }] }, { class = "note small", children = [{ class = "paper" }, { kind = "text", class = "title", text = "Tonight" }, { kind = "text", class = "message", text = "Soup at seven. Bring bread!" }] }] }
+crop = ".page"
+
+[[picture]]
+name = "step-2"
+step = 2
+app = ""
+allows = "reaches past its window's content"
+stage = { class = "page", children = [{ svg = """
+<svg class="tools" viewBox="0 0 1 1">
+  <defs>
+    <filter id="paper" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="4" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="16" xChannelSelector="R" yChannelSelector="G" result="torn"/>
+    </filter>
+  </defs>
+</svg>
+""" }, { class = "note large", children = [{ class = "paper" }, { kind = "text", class = "title", text = "Harbour soup" }, { kind = "text", class = "message", text = "Two onions, a leek, and whatever the boat brought in. Cook it slowly for an hour, and don't tell Mira about the butter." }] }, { class = "note small", children = [{ class = "paper" }, { kind = "text", class = "title", text = "Tonight" }, { kind = "text", class = "message", text = "Soup at seven. Bring bread!" }] }] }
+crop = ".page"
+
+[[picture]]
+name = "step-3"
+step = 3
+app = ""
+allows = "reaches past its window's content"
+stage = { class = "page", children = [{ svg = """
+<svg class="tools" viewBox="0 0 1 1">
+  <defs>
+    <filter id="paper" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="4" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="16" xChannelSelector="R" yChannelSelector="G" result="torn"/>
+      <feDiffuseLighting in="noise" surfaceScale="2" diffuseConstant="1.2" lighting-color="white" result="lit">
+        <feDistantLight azimuth="225" elevation="55"/>
+      </feDiffuseLighting>
+    </filter>
+  </defs>
+</svg>
+""" }, { class = "note large", children = [{ class = "paper" }, { kind = "text", class = "title", text = "Harbour soup" }, { kind = "text", class = "message", text = "Two onions, a leek, and whatever the boat brought in. Cook it slowly for an hour, and don't tell Mira about the butter." }] }, { class = "note small", children = [{ class = "paper" }, { kind = "text", class = "title", text = "Tonight" }, { kind = "text", class = "message", text = "Soup at seven. Bring bread!" }] }] }
+crop = ".page"
+
+[[picture]]
+name = "step-5"
+step = 5
+app = ""
+allows = "reaches past its window's content"
+stage = { class = "page", children = [{ svg = """
+<svg class="tools" viewBox="0 0 1 1">
+  <defs>
+    <filter id="paper" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="4" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="16" xChannelSelector="R" yChannelSelector="G" result="torn"/>
+      <feDiffuseLighting in="noise" surfaceScale="2" diffuseConstant="1.2" lighting-color="white" result="lit">
+        <feDistantLight azimuth="225" elevation="55"/>
+      </feDiffuseLighting>
+      <feComposite in="lit" in2="torn" operator="in" result="grain"/>
+      <feBlend in="grain" in2="torn" mode="multiply"/>
+    </filter>
+  </defs>
+</svg>
+""" }, { class = "note large", children = [{ class = "paper" }, { kind = "text", class = "title", text = "Harbour soup" }, { kind = "text", class = "message", text = "Two onions, a leek, and whatever the boat brought in. Cook it slowly for an hour, and don't tell Mira about the butter." }] }, { class = "note small", children = [{ class = "paper" }, { kind = "text", class = "title", text = "Tonight" }, { kind = "text", class = "message", text = "Soup at seven. Bring bread!" }] }] }
+crop = ".page"
+
+[[picture]]
+name = "step-6"
+step = 6
+app = ""
+allows = "reaches past its window's content"
+stage = { class = "page", children = [{ svg = """
+<svg class="tools" viewBox="0 0 1 1">
+  <defs>
+    <filter id="paper" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="4" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="16" xChannelSelector="R" yChannelSelector="G" result="torn"/>
+      <feDiffuseLighting in="noise" surfaceScale="2" diffuseConstant="1.2" lighting-color="white" result="lit">
+        <feDistantLight azimuth="225" elevation="55"/>
+      </feDiffuseLighting>
+      <feComposite in="lit" in2="torn" operator="in" result="grain"/>
+      <feBlend in="grain" in2="torn" mode="multiply"/>
+    </filter>
+  </defs>
+</svg>
+""" }, { class = "note large", children = [{ class = "paper" }, { kind = "text", class = "title", text = "Harbour soup" }, { kind = "text", class = "message", text = "Two onions, a leek, and whatever the boat brought in. Cook it slowly for an hour, and don't tell Mira about the butter." }] }, { class = "note small", children = [{ class = "paper" }, { kind = "text", class = "title", text = "Tonight" }, { kind = "text", class = "message", text = "Soup at seven. Bring bread!" }] }] }
+crop = ".page"
+
+[[picture]]
+name = "step-4"
+step = 4
+app = ""
+allows = "reaches past its window's content"
+stage = { class = "page", children = [{ svg = """
+<svg class="tools" viewBox="0 0 1 1">
+  <defs>
+    <filter id="paper" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="4" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="16" xChannelSelector="R" yChannelSelector="G" result="torn"/>
+      <feDiffuseLighting in="noise" surfaceScale="2" diffuseConstant="1.2" lighting-color="white" result="lit">
+        <feDistantLight azimuth="315" elevation="55"/>
+      </feDiffuseLighting>
+    </filter>
+  </defs>
+</svg>
+""" }, { class = "note large", children = [{ class = "paper" }, { kind = "text", class = "title", text = "Harbour soup" }, { kind = "text", class = "message", text = "Two onions, a leek, and whatever the boat brought in. Cook it slowly for an hour, and don't tell Mira about the butter." }] }, { class = "note small", children = [{ class = "paper" }, { kind = "text", class = "title", text = "Tonight" }, { kind = "text", class = "message", text = "Soup at seven. Bring bread!" }] }] }
+crop = ".page"
+
+[[picture]]
+name = "sizes"
+allows = "reaches past its window's content"
+app = ""
+css = ".tr { width: 866px; height: 220px; background: #14161b; }"
+stage = { children = [{ svg = '<svg class="tr" viewBox="0 0 866 220"><defs><filter id="z0" color-interpolation-filters="sRGB" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency="0.01" numOctaves="4"/><feColorMatrix values="1.6 0 0 0 -0.3  1.6 0 0 0 -0.3  1.6 0 0 0 -0.3  0 0 0 0 1"/></filter><filter id="z1" color-interpolation-filters="sRGB" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="4"/><feColorMatrix values="1.6 0 0 0 -0.3  1.6 0 0 0 -0.3  1.6 0 0 0 -0.3  0 0 0 0 1"/></filter><filter id="z2" color-interpolation-filters="sRGB" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency="0.3" numOctaves="4"/><feColorMatrix values="1.6 0 0 0 -0.3  1.6 0 0 0 -0.3  1.6 0 0 0 -0.3  0 0 0 0 1"/></filter></defs><svg x="8" y="8" width="278" height="180" viewBox="0 0 278 180"><rect width="278" height="180" filter="url(#z0)"/></svg><text x="147" y="210" font-size="17" fill="#d8dbe2" text-anchor="middle">0.01</text><svg x="294" y="8" width="278" height="180" viewBox="0 0 278 180"><rect width="278" height="180" filter="url(#z1)"/></svg><text x="433" y="210" font-size="17" fill="#d8dbe2" text-anchor="middle">0.04</text><svg x="580" y="8" width="278" height="180" viewBox="0 0 278 180"><rect width="278" height="180" filter="url(#z2)"/></svg><text x="719" y="210" font-size="17" fill="#d8dbe2" text-anchor="middle">0.3</text></svg>' }] }
+crop = ".tr"
+window = [20, 20, 900, 280]
+
+[[picture]]
+name = "hills"
+allows = "reaches past its window's content"
+app = ""
+css = ".tr { width: 866px; height: 220px; background: #14161b; }"
+stage = { children = [{ svg = '<svg class="tr" viewBox="0 0 866 220"><defs><filter id="h0" color-interpolation-filters="sRGB" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="4"/><feColorMatrix values="1.6 0 0 0 -0.3  1.6 0 0 0 -0.3  1.6 0 0 0 -0.3  0 0 0 0 1"/></filter><filter id="h2" color-interpolation-filters="sRGB" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="4"/><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0" result="n"/><feDiffuseLighting in="n" surfaceScale="4" diffuseConstant="1.2" lighting-color="white"><feDistantLight azimuth="225" elevation="55"/></feDiffuseLighting></filter></defs><svg x="8" y="8" width="278" height="180" viewBox="0 0 278 180"><rect width="278" height="180" filter="url(#h0)"/></svg><text x="147" y="210" font-size="17" fill="#d8dbe2" text-anchor="middle">noise</text><svg x="294" y="8" width="278" height="180" viewBox="0 0 278 180"><rect width="278" height="180" fill="#20242d"/><path d="M0 180 L0 92.4 L2 89.2 L4 86.7 L6 84.9 L8 83.8 L10 83.4 L12 83.7 L14 84.7 L16 86.2 L18 88.2 L20 90.6 L22 93.3 L24 96.2 L26 99.2 L28 102.1 L30 104.9 L32 107.5 L34 109.8 L36 111.7 L38 113.4 L40 114.6 L42 115.5 L44 116.0 L46 116.3 L48 116.3 L50 116.2 L52 116.0 L54 115.9 L56 115.8 L58 115.9 L60 116.3 L62 117.1 L64 118.1 L66 119.6 L68 121.5 L70 123.8 L72 126.4 L74 129.3 L76 132.4 L78 135.7 L80 139.0 L82 142.3 L84 145.3 L86 148.1 L88 150.5 L90 152.3 L92 153.6 L94 154.2 L96 154.1 L98 153.3 L100 151.8 L102 149.5 L104 146.5 L106 143.0 L108 138.9 L110 134.4 L112 129.6 L114 124.6 L116 119.6 L118 114.7 L120 109.9 L122 105.5 L124 101.5 L126 98.1 L128 95.2 L130 92.9 L132 91.2 L134 90.3 L136 89.9 L138 90.1 L140 90.8 L142 91.9 L144 93.4 L146 95.2 L148 97.1 L150 99.0 L152 100.9 L154 102.7 L156 104.2 L158 105.5 L160 106.5 L162 107.2 L164 107.5 L166 107.6 L168 107.4 L170 107.1 L172 106.6 L174 106.0 L176 105.5 L178 105.2 L180 105.0 L182 105.2 L184 105.7 L186 106.7 L188 108.1 L190 110.1 L192 112.5 L194 115.3 L196 118.6 L198 122.3 L200 126.2 L202 130.3 L204 134.5 L206 138.7 L208 142.6 L210 146.3 L212 149.6 L214 152.4 L216 154.5 L218 156.0 L220 156.7 L222 156.7 L224 156.0 L226 154.4 L228 152.2 L230 149.3 L232 145.9 L234 142.0 L236 137.7 L238 133.2 L240 128.6 L242 124.0 L244 119.6 L246 115.4 L248 111.5 L250 108.1 L252 105.2 L254 102.8 L256 101.0 L258 99.7 L260 98.9 L262 98.6 L264 98.8 L266 99.2 L268 100.0 L270 100.9 L272 101.9 L274 102.9 L276 103.7 L278 104.4 V180 Z" fill="#a98f5c"/><path d="M0 92.4 L2 89.2" stroke="#fff3cf" stroke-width="6" stroke-linecap="round"/><path d="M2 89.2 L4 86.7" stroke="#fff3cf" stroke-width="6" stroke-linecap="round"/><path d="M4 86.7 L6 84.9" stroke="#fff3cf" stroke-width="6" stroke-linecap="round"/><path d="M6 84.9 L8 83.8" stroke="#fff3cf" stroke-width="6" stroke-linecap="round"/><path d="M8 83.8 L10 83.4" stroke="#fff3cf" stroke-width="6" stroke-linecap="round"/><path d="M10 83.4 L12 83.7" stroke="#6b5836" stroke-width="6" stroke-linecap="round"/><path d="M12 83.7 L14 84.7" stroke="#6b5836" stroke-width="6" stroke-linecap="round"/><path d="M14 84.7 L16 86.2" stroke="#6b5836" stroke-width="6" stroke-linecap="round"/><path d="M16 86.2 L18 88.2" stroke="#6b5836" stroke-width="6" stroke-linecap="round"/><path d="M18 88.2 L20 90.6" stroke="#6b5836" stroke-width="6" stroke-linecap="round"/><path d="M20 90.6 L22 93.3" stroke="#6b5836" stroke-width="6" stroke-linecap="round"/><path d="M22 93.3 L24 96.2" stroke="#6b5836" stroke-width="6" stroke-linecap="round"/><path d="M24 96.2 L26 99.2" stroke="#6b5836" stroke-width="6" stroke-linecap="round"/><path d="M26 99.2 L28 102.1" stroke="#6b5836" stroke-width="6" stroke-linecap="round"/><path d="M28 102.1 L30 104.9" stroke="#6b5836" stroke-width="6" stroke-linecap="round"/><path d="M30 104.9 L32 107.5" stroke="#6b5836" stroke-width="6" stroke-linecap="round"/><path d="M32 107.5 L34 109.8" stroke="#6b5836" stroke-width="6" stroke-linecap="round"/><path d="M34 109.8 L36 111.7" stroke="#6b5836" stroke-width="6" stroke-linecap="round"/><path d="M36 111.7 L38 113.4" stroke="#6b5836" stroke-width="6" stroke-linecap="round"/><path d="M38 113.4 L40 114.6" stroke="#6b5836" stroke-width="6" stroke-linecap="round"/><path d="M40 114.6 L42 115.5" stroke="#6b5836" stroke-width="6" stroke-linecap="round"/><path d="M42 115.5 L44 116.0" stroke="#6b5836" stroke-width="6" stroke-linecap="round"/><path d="M44 116.0 L46 116.3" stroke="#6b5836" stroke-width="6" stroke-linecap="round"/><path d="M46 116.3 L48 116.3" stroke="#6b5836" stroke-width="6" stroke-linecap="round"/><path d="M48 116.3 L50 116.2" stroke="#fff3cf" stroke-width="6" stroke-linecap="round"/><path d="M50 116.2 L52 116.0" stroke="#fff3cf" stroke-width="6" stroke-linecap="round"/><path d="M52 116.0 L54 115.9" stroke="#fff3cf" stroke-width="6" stroke-linecap="round"/><path d="M54 115.9 L56 115.8" stroke="#fff3cf" stroke-width="6" stroke-linecap="round"/><path d="M56 115.8 L58 115.9" stroke="#6b5836" stroke-width="6" stroke-linecap="round"/><path d="M58 115.9 L60 116.3" stroke="#6b5836" stroke-width="6" stroke-linecap="round"/><path d="M60 116.3 L62 117.1" stroke="#6b5836" stroke-width="6" stroke-linecap="round"/><path d="M62 117.1 L64 118.1" stroke="#6b5836" stroke-width="6" stroke-linecap="round"/><path d="M64 118.1 L66 119.6" stroke="#6b5836" stroke-width="6" stroke-linecap="round"/><path d="M66 119.6 L68 121.5" stroke="#6b5836" stroke-width="6" stroke-linecap="round"/><path d="M68 121.5 L70 123.8" stroke="#6b5836" stroke-width="6" stroke-linecap="round"/><path d="M70 123.8 L72 126.4" stroke="#6b5836" stroke-width="6" stroke-linecap="round"/><path d="M72 126.4 L74 129.3" stroke="#6b5836" stroke-width="6" stroke-linecap="round"/><path d="M74 129.3 L76 132.4" stroke="#6b5836" stroke-width="6" stroke-linecap="round"/><path d="M76 132.4 L78 135.7" stroke="#6b5836" stroke-width="6" stroke-linecap="round"/><path d="M78 135.7 L80 139.0" stroke="#6b5836" stroke-width="6" stroke-linecap="round"/><path d="M80 139.0 L82 142.3" stroke="#6b5836" stroke-width="6" stroke-linecap="round"/><path d="M82 142.3 L84 145.3" stroke="#6b5836" stroke-width="6" stroke-linecap="round"/><path d="M84 145.3 L86 148.1" stroke="#6b5836" stroke-width="6" stroke-linecap="round"/><path d="M86 148.1 L88 150.5" stroke="#6b5836" stroke-width="6" stroke-linecap="round"/><path d="M88 150.5 L90 152.3" stroke="#6b5836" stroke-width="6" stroke-linecap="round"/><path d="M90 152.3 L92 153.6" stroke="#6b5836" stroke-width="6" stroke-linecap="round"/><path d="M92 153.6 L94 154.2" stroke="#6b5836" stroke-width="6" stroke-linecap="round"/><path d="M94 154.2 L96 154.1" stroke="#fff3cf" stroke-width="6" stroke-linecap="round"/><path d="M96 154.1 L98 153.3" stroke="#fff3cf" stroke-width="6" stroke-linecap="round"/><path d="M98 153.3 L100 151.8" stroke="#fff3cf" stroke-width="6" stroke-linecap="round"/><path d="M100 151.8 L102 149.5" stroke="#fff3cf" stroke-width="6" stroke-linecap="round"/><path d="M102 149.5 L104 146.5" stroke="#fff3cf" stroke-width="6" stroke-linecap="round"/><path d="M104 146.5 L106 143.0" stroke="#fff3cf" stroke-width="6" stroke-linecap="round"/><path d="M106 143.0 L108 138.9" stroke="#fff3cf" stroke-width="6" stroke-linecap="round"/><path d="M108 138.9 L110 134.4" stroke="#fff3cf" stroke-width="6" stroke-linecap="round"/><path d="M110 134.4 L112 129.6" stroke="#fff3cf" stroke-width="6" stroke-linecap="round"/><path d="M112 129.6 L114 124.6" stroke="#fff3cf" stroke-width="6" stroke-linecap="round"/><path d="M114 124.6 L116 119.6" stroke="#fff3cf" stroke-width="6" stroke-linecap="round"/><path d="M116 119.6 L118 114.7" stroke="#fff3cf" stroke-width="6" stroke-linecap="round"/><path d="M118 114.7 L120 109.9" stroke="#fff3cf" stroke-width="6" stroke-linecap="round"/><path d="M120 109.9 L122 105.5" stroke="#fff3cf" stroke-width="6" stroke-linecap="round"/><path d="M122 105.5 L124 101.5" stroke="#fff3cf" stroke-width="6" stroke-linecap="round"/><path d="M124 101.5 L126 98.1" stroke="#fff3cf" stroke-width="6" stroke-linecap="round"/><path d="M126 98.1 L128 95.2" stroke="#fff3cf" stroke-width="6" stroke-linecap="round"/><path d="M128 95.2 L130 92.9" stroke="#fff3cf" stroke-width="6" stroke-linecap="round"/><path d="M130 92.9 L132 91.2" stroke="#fff3cf" stroke-width="6" stroke-linecap="round"/><path d="M132 91.2 L134 90.3" stroke="#fff3cf" stroke-width="6" stroke-linecap="round"/><path d="M134 90.3 L136 89.9" stroke="#fff3cf" stroke-width="6" stroke-linecap="round"/><path d="M136 89.9 L138 90.1" stroke="#6b5836" stroke-width="6" stroke-linecap="round"/><path d="M138 90.1 L140 90.8" stroke="#6b5836" stroke-width="6" stroke-linecap="round"/><path d="M140 90.8 L142 91.9" stroke="#6b5836" stroke-width="6" stroke-linecap="round"/><path d="M142 91.9 L144 93.4" stroke="#6b5836" stroke-width="6" stroke-linecap="round"/><path d="M144 93.4 L146 95.2" stroke="#6b5836" stroke-width="6" stroke-linecap="round"/><path d="M146 95.2 L148 97.1" stroke="#6b5836" stroke-width="6" stroke-linecap="round"/><path d="M148 97.1 L150 99.0" stroke="#6b5836" stroke-width="6" stroke-linecap="round"/><path d="M150 99.0 L152 100.9" stroke="#6b5836" stroke-width="6" stroke-linecap="round"/><path d="M152 100.9 L154 102.7" stroke="#6b5836" stroke-width="6" stroke-linecap="round"/><path d="M154 102.7 L156 104.2" stroke="#6b5836" stroke-width="6" stroke-linecap="round"/><path d="M156 104.2 L158 105.5" stroke="#6b5836" stroke-width="6" stroke-linecap="round"/><path d="M158 105.5 L160 106.5" stroke="#6b5836" stroke-width="6" stroke-linecap="round"/><path d="M160 106.5 L162 107.2" stroke="#6b5836" stroke-width="6" stroke-linecap="round"/><path d="M162 107.2 L164 107.5" stroke="#6b5836" stroke-width="6" stroke-linecap="round"/><path d="M164 107.5 L166 107.6" stroke="#6b5836" stroke-width="6" stroke-linecap="round"/><path d="M166 107.6 L168 107.4" stroke="#fff3cf" stroke-width="6" stroke-linecap="round"/><path d="M168 107.4 L170 107.1" stroke="#fff3cf" stroke-width="6" stroke-linecap="round"/><path d="M170 107.1 L172 106.6" stroke="#fff3cf" stroke-width="6" stroke-linecap="round"/><path d="M172 106.6 L174 106.0" stroke="#fff3cf" stroke-width="6" stroke-linecap="round"/><path d="M174 106.0 L176 105.5" stroke="#fff3cf" stroke-width="6" stroke-linecap="round"/><path d="M176 105.5 L178 105.2" stroke="#fff3cf" stroke-width="6" stroke-linecap="round"/><path d="M178 105.2 L180 105.0" stroke="#fff3cf" stroke-width="6" stroke-linecap="round"/><path d="M180 105.0 L182 105.2" stroke="#6b5836" stroke-width="6" stroke-linecap="round"/><path d="M182 105.2 L184 105.7" stroke="#6b5836" stroke-width="6" stroke-linecap="round"/><path d="M184 105.7 L186 106.7" stroke="#6b5836" stroke-width="6" stroke-linecap="round"/><path d="M186 106.7 L188 108.1" stroke="#6b5836" stroke-width="6" stroke-linecap="round"/><path d="M188 108.1 L190 110.1" stroke="#6b5836" stroke-width="6" stroke-linecap="round"/><path d="M190 110.1 L192 112.5" stroke="#6b5836" stroke-width="6" stroke-linecap="round"/><path d="M192 112.5 L194 115.3" stroke="#6b5836" stroke-width="6" stroke-linecap="round"/><path d="M194 115.3 L196 118.6" stroke="#6b5836" stroke-width="6" stroke-linecap="round"/><path d="M196 118.6 L198 122.3" stroke="#6b5836" stroke-width="6" stroke-linecap="round"/><path d="M198 122.3 L200 126.2" stroke="#6b5836" stroke-width="6" stroke-linecap="round"/><path d="M200 126.2 L202 130.3" stroke="#6b5836" stroke-width="6" stroke-linecap="round"/><path d="M202 130.3 L204 134.5" stroke="#6b5836" stroke-width="6" stroke-linecap="round"/><path d="M204 134.5 L206 138.7" stroke="#6b5836" stroke-width="6" stroke-linecap="round"/><path d="M206 138.7 L208 142.6" stroke="#6b5836" stroke-width="6" stroke-linecap="round"/><path d="M208 142.6 L210 146.3" stroke="#6b5836" stroke-width="6" stroke-linecap="round"/><path d="M210 146.3 L212 149.6" stroke="#6b5836" stroke-width="6" stroke-linecap="round"/><path d="M212 149.6 L214 152.4" stroke="#6b5836" stroke-width="6" stroke-linecap="round"/><path d="M214 152.4 L216 154.5" stroke="#6b5836" stroke-width="6" stroke-linecap="round"/><path d="M216 154.5 L218 156.0" stroke="#6b5836" stroke-width="6" stroke-linecap="round"/><path d="M218 156.0 L220 156.7" stroke="#6b5836" stroke-width="6" stroke-linecap="round"/><path d="M220 156.7 L222 156.7" stroke="#fff3cf" stroke-width="6" stroke-linecap="round"/><path d="M222 156.7 L224 156.0" stroke="#fff3cf" stroke-width="6" stroke-linecap="round"/><path d="M224 156.0 L226 154.4" stroke="#fff3cf" stroke-width="6" stroke-linecap="round"/><path d="M226 154.4 L228 152.2" stroke="#fff3cf" stroke-width="6" stroke-linecap="round"/><path d="M228 152.2 L230 149.3" stroke="#fff3cf" stroke-width="6" stroke-linecap="round"/><path d="M230 149.3 L232 145.9" stroke="#fff3cf" stroke-width="6" stroke-linecap="round"/><path d="M232 145.9 L234 142.0" stroke="#fff3cf" stroke-width="6" stroke-linecap="round"/><path d="M234 142.0 L236 137.7" stroke="#fff3cf" stroke-width="6" stroke-linecap="round"/><path d="M236 137.7 L238 133.2" stroke="#fff3cf" stroke-width="6" stroke-linecap="round"/><path d="M238 133.2 L240 128.6" stroke="#fff3cf" stroke-width="6" stroke-linecap="round"/><path d="M240 128.6 L242 124.0" stroke="#fff3cf" stroke-width="6" stroke-linecap="round"/><path d="M242 124.0 L244 119.6" stroke="#fff3cf" stroke-width="6" stroke-linecap="round"/><path d="M244 119.6 L246 115.4" stroke="#fff3cf" stroke-width="6" stroke-linecap="round"/><path d="M246 115.4 L248 111.5" stroke="#fff3cf" stroke-width="6" stroke-linecap="round"/><path d="M248 111.5 L250 108.1" stroke="#fff3cf" stroke-width="6" stroke-linecap="round"/><path d="M250 108.1 L252 105.2" stroke="#fff3cf" stroke-width="6" stroke-linecap="round"/><path d="M252 105.2 L254 102.8" stroke="#fff3cf" stroke-width="6" stroke-linecap="round"/><path d="M254 102.8 L256 101.0" stroke="#fff3cf" stroke-width="6" stroke-linecap="round"/><path d="M256 101.0 L258 99.7" stroke="#fff3cf" stroke-width="6" stroke-linecap="round"/><path d="M258 99.7 L260 98.9" stroke="#fff3cf" stroke-width="6" stroke-linecap="round"/><path d="M260 98.9 L262 98.6" stroke="#fff3cf" stroke-width="6" stroke-linecap="round"/><path d="M262 98.6 L264 98.8" stroke="#6b5836" stroke-width="6" stroke-linecap="round"/><path d="M264 98.8 L266 99.2" stroke="#6b5836" stroke-width="6" stroke-linecap="round"/><path d="M266 99.2 L268 100.0" stroke="#6b5836" stroke-width="6" stroke-linecap="round"/><path d="M268 100.0 L270 100.9" stroke="#6b5836" stroke-width="6" stroke-linecap="round"/><path d="M270 100.9 L272 101.9" stroke="#6b5836" stroke-width="6" stroke-linecap="round"/><path d="M272 101.9 L274 102.9" stroke="#6b5836" stroke-width="6" stroke-linecap="round"/><path d="M274 102.9 L276 103.7" stroke="#6b5836" stroke-width="6" stroke-linecap="round"/><path d="M276 103.7 L278 104.4" stroke="#6b5836" stroke-width="6" stroke-linecap="round"/><circle cx="26" cy="24" r="13" fill="#ffd257"/><path d="M40 38 l34 26" stroke="#ffd257" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M53 29 l42 24" stroke="#ffd257" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M66 20 l50 22" stroke="#ffd257" stroke-width="2.5" stroke-dasharray="6 5"/></svg><text x="433" y="210" font-size="17" fill="#d8dbe2" text-anchor="middle">light is high, dark is low</text><svg x="580" y="8" width="278" height="180" viewBox="0 0 278 180"><rect width="278" height="180" filter="url(#h2)"/></svg><text x="719" y="210" font-size="17" fill="#d8dbe2" text-anchor="middle">with a lamp at the top left</text></svg>' }] }
+crop = ".tr"
+window = [20, 20, 900, 280]
+
+[[picture]]
+name = "wavy"
+step = 6
+app = ""
+allows = "reaches past its window's content"
+css = """
+/* Two notes on a table */
+
+.page {
+    width: 100%;
+    height: 100%;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 40px;
+    background: radial-gradient(#4a3a2e, #1d1612);
+    color: #4a3322;
+    font-size: 19px;
+}
+
+.tools {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1px;
+    height: 1px;
+}
+
+.note {
+    padding: 34px 32px;
+    gap: 12px;
+}
+
+.large {
+    width: 340px;
+    height: 290px;
+}
+
+.small {
+    width: 200px;
+    height: 170px;
+}
+
+.paper {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(#f3e4bd 45%, #c9a468);
+    filter: url(#paper) drop-shadow(0 6px 8px rgba(0, 0, 0, 0.5));
+}
+
+.title {
+    font-size: 28px;
+    font-weight: bold;
+}
+
+.title, .message {
+    z-index: 1;
+}
+.two { width: 866px; height: 330px; flex-direction: row; justify-content: center; align-items: center; gap: 60px; background: radial-gradient(#4a3a2e, #1d1612); color: #4a3322; font-size: 19px; } .bent { filter: url(#paper); } .bent .paper { filter: none; }
+"""
+stage = { class = "two", children = [{ svg = """
+<svg class="tools" viewBox="0 0 1 1">
+  <defs>
+    <filter id="paper" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="4" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="16" xChannelSelector="R" yChannelSelector="G" result="torn"/>
+      <feDiffuseLighting in="noise" surfaceScale="2" diffuseConstant="1.2" lighting-color="white" result="lit">
+        <feDistantLight azimuth="225" elevation="55"/>
+      </feDiffuseLighting>
+      <feComposite in="lit" in2="torn" operator="in" result="grain"/>
+      <feBlend in="grain" in2="torn" mode="multiply"/>
+    </filter>
+  </defs>
+</svg>
+""" }, { class = "note large", children = [{ class = "paper" }, { kind = "text", class = "title", text = "Harbour soup" }, { kind = "text", class = "message", text = "Two onions, a leek, and whatever the boat brought in. Cook it slowly for an hour, and don't tell Mira about the butter." }] }, { class = "note large bent", children = [{ class = "paper" }, { kind = "text", class = "title", text = "Harbour soup" }, { kind = "text", class = "message", text = "Two onions, a leek, and whatever the boat brought in. Cook it slowly for an hour, and don't tell Mira about the butter." }] }] }
+crop = ".two"
+window = [20, 20, 900, 400]
+
+[[picture]]
+name = "answer"
+step = 6
+app = ""
+allows = "reaches past its window's content"
+css = """
+/* Two notes on a table */
+
+.page {
+    width: 100%;
+    height: 100%;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 40px;
+    background: radial-gradient(#4a3a2e, #1d1612);
+    color: #4a3322;
+    font-size: 19px;
+}
+
+.tools {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1px;
+    height: 1px;
+}
+
+.note {
+    padding: 34px 32px;
+    gap: 12px;
+}
+
+.large {
+    width: 340px;
+    height: 290px;
+}
+
+.small {
+    width: 200px;
+    height: 170px;
+}
+
+.paper {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background: #c6cad0;
+    filter: url(#paper) drop-shadow(0 6px 8px rgba(0, 0, 0, 0.5));
+}
+
+.title {
+    font-size: 28px;
+    font-weight: bold;
+}
+
+.title, .message {
+    z-index: 1;
+}
+.note { color: #15161a; }
+"""
+stage = { class = "page", children = [{ svg = """
+<svg class="tools" viewBox="0 0 1 1">
+  <defs>
+    <filter id="paper" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="5" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="8" xChannelSelector="R" yChannelSelector="G" result="torn"/>
+      <feDiffuseLighting in="noise" surfaceScale="4" diffuseConstant="1.2" lighting-color="white" result="lit">
+        <feDistantLight azimuth="225" elevation="55"/>
+      </feDiffuseLighting>
+      <feComposite in="lit" in2="torn" operator="in" result="grain"/>
+      <feBlend in="grain" in2="torn" mode="multiply"/>
+    </filter>
+  </defs>
+</svg>
+""" }, { class = "note large", children = [{ class = "paper" }, { kind = "text", class = "title", text = "Harbour soup" }, { kind = "text", class = "message", text = "Two onions, a leek, and whatever the boat brought in. Cook it slowly for an hour, and don't tell Mira about the butter." }] }, { class = "note small", children = [{ class = "paper" }, { kind = "text", class = "title", text = "Tonight" }, { kind = "text", class = "message", text = "Soup at seven. Bring bread!" }] }] }
+crop = ".page"

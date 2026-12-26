@@ -44,12 +44,11 @@ public class CallTreeTab extends UIElement {
 
     public static final Name NAME = Name.of("calltreetab");
 
-    public static final String ROW_CLASS = "__call-row__";
-    public static final String COST_CLASS = "__call-cost__";
-    public static final String HEADING_CLASS = "__call-heading__";
-    public static final String SIDE_CLASS = "__call-side__";
-    public static final String TITLE_CLASS = "__call-title__";
-    public static final String TWISTY_CLASS = "__twisty__";
+    public static final String ROW_CLASS = "call-row";
+    public static final String COST_CLASS = "call-cost";
+    public static final String HEADING_CLASS = "call-heading";
+    public static final String SIDE_CLASS = "call-side";
+    public static final String TITLE_CLASS = "call-title";
 
     private final List<CallNode> callees = new ArrayList<>();
     private final List<CallNode> callers = new ArrayList<>();
@@ -377,7 +376,7 @@ public class CallTreeTab extends UIElement {
             UIElement row = new UIElement();
             row.addClass(ROW_CLASS);
             UIElement twisty = new UIElement();
-            twisty.addClass(TWISTY_CLASS);
+            twisty.addClass(TreeView.TWISTY_CLASS);
             // ITS OWN HIT TARGET, claimed before the list's row handler: opening a branch is not choosing it.
             twisty.events.getGroup(MouseEvent.Down.class).attachListener((element, event) -> {
                 int index = view.indexOfRowElement(row);

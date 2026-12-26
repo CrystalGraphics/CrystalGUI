@@ -53,7 +53,6 @@ public class SelectControl extends ValueControl<String> {
         super(NAME, descriptor, resolve(descriptor.options(), defaultValue));
         this.options = descriptor.options();
         this.labels = descriptor.optionLabels();
-        addClass("__select__");
         append(dropdown);
 
         for (String label : labels) dropdown.addOption(label);

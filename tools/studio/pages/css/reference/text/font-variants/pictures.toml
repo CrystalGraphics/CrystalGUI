@@ -1,0 +1,351 @@
+# The pictures in docs/css/reference/text/font-variants.md, in order.
+#   python tools/studio/studio.py take css/reference/text/font-variants
+#
+# A word on a slate card, as on the fonts page, with each panel's CSS as its label.
+
+page = "docs/css/reference/text/font-variants.md"
+images = "docs/images/css/reference/text/font-variants"
+examples = []
+
+[defaults]
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "Wolves" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 360px; height: 180px; align-items: center; justify-content: center; background: #1e2227; }
+"""
+setup = "card"
+on = ".title"
+window = [20, 40, 700, 420]
+crop = ".scene"
+scale = 4
+
+[setups]
+card = """
+.card {
+    width: 330px;
+    height: 140px;
+    align-items: center;
+    justify-content: center;
+    background: #475569;
+}
+
+.title {
+    color: #f8fafc;
+    font-size: 64px;
+    white-space: nowrap;
+}
+"""
+mono = """
+.card {
+    width: 330px;
+    height: 140px;
+    align-items: center;
+    justify-content: center;
+    background: #475569;
+}
+
+.title {
+    color: #f8fafc;
+    font-family: "JetBrains Mono";
+    font-size: 56px;
+    white-space: nowrap;
+}
+"""
+# CrystalGUI ships no Japanese font and none with an opsz axis, so these two pictures bring their own (assets/mymod/ui/fonts)
+japanese = """
+@font-face {
+    font-family: "Source Han Sans JP";
+    src: url("mymod:ui/fonts/SourceHanSansJP-Regular.otf");
+}
+
+.card {
+    width: 330px;
+    height: 140px;
+    align-items: center;
+    justify-content: center;
+    background: #475569;
+}
+
+.title {
+    color: #f8fafc;
+    font-family: "Source Han Sans JP";
+    font-size: 64px;
+    white-space: nowrap;
+}
+"""
+flex = """
+@font-face {
+    font-family: "Roboto Flex";
+    src: url("mymod:ui/fonts/RobotoFlex.ttf");
+}
+
+.card {
+    width: 330px;
+    height: 140px;
+    align-items: center;
+    justify-content: center;
+    background: #475569;
+}
+
+.title {
+    color: #f8fafc;
+    font-family: "Roboto Flex";
+    font-size: 64px;
+    white-space: nowrap;
+}
+"""
+
+[[picture]]
+name = "intro"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "Level 10" }] }] }] }
+columns = 2
+panel = [
+    { css = "font-variant-caps: normal;" },
+    { css = "font-variant-caps:\n  small-caps;" },
+    { css = "font-variant-numeric:\n  slashed-zero\n  oldstyle-nums;" },
+    { css = "font-width: condensed;" },
+]
+
+[[picture]]
+name = "caps"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "Wolf Den" }] }] }] }
+columns = 2
+panel = [
+    { css = "font-variant-caps: normal;" },
+    { css = "font-variant-caps:\n  small-caps;" },
+    { css = "font-variant-caps:\n  all-small-caps;" },
+    { css = "font-synthesis: none;\nfont-variant-caps:\n  small-caps;" },
+]
+
+[[picture]]
+name = "numeric"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "3/10" }] }] }] }
+columns = 2
+panel = [
+    { css = "font-variant-numeric:\n  normal;" },
+    { css = "font-variant-numeric:\n  oldstyle-nums;" },
+    { css = "font-variant-numeric:\n  slashed-zero;" },
+    { css = "font-variant-numeric:\n  diagonal-fractions;" },
+]
+
+[[picture]]
+name = "ligatures"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "-> != >=" }] }] }] }
+columns = 2
+setup = "mono"
+panel = [
+    { css = "font-variant-ligatures:\n  normal;" },
+    { css = "font-variant-ligatures:\n  none;" },
+]
+
+# font-variant-ligatures: every ligature JetBrains Mono has, arrows (33): each as it joins, and under it with none
+[[picture]]
+name = "ligatures-arrows"
+window = [20, 20, 940, 700]
+scale = 2
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "cell", children = [{ kind = "text", class = "joined", text = "-->" }, { kind = "text", class = "apart", text = "-->" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "->" }, { kind = "text", class = "apart", text = "->" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "->>" }, { kind = "text", class = "apart", text = "->>" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "-<" }, { kind = "text", class = "apart", text = "-<" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "-<<" }, { kind = "text", class = "apart", text = "-<<" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "|->" }, { kind = "text", class = "apart", text = "|->" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "|=>" }, { kind = "text", class = "apart", text = "|=>" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "==>" }, { kind = "text", class = "apart", text = "==>" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "=>" }, { kind = "text", class = "apart", text = "=>" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "=>>" }, { kind = "text", class = "apart", text = "=>>" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "=<<" }, { kind = "text", class = "apart", text = "=<<" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = ">-" }, { kind = "text", class = "apart", text = ">-" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = ">->" }, { kind = "text", class = "apart", text = ">->" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = ">=>" }, { kind = "text", class = "apart", text = ">=>" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = ">>-" }, { kind = "text", class = "apart", text = ">>-" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "<-" }, { kind = "text", class = "apart", text = "<-" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "<--" }, { kind = "text", class = "apart", text = "<--" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "<-|" }, { kind = "text", class = "apart", text = "<-|" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "<->" }, { kind = "text", class = "apart", text = "<->" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "<-<" }, { kind = "text", class = "apart", text = "<-<" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "<!--" }, { kind = "text", class = "apart", text = "<!--" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "<#--" }, { kind = "text", class = "apart", text = "<#--" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "<==" }, { kind = "text", class = "apart", text = "<==" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "<==>" }, { kind = "text", class = "apart", text = "<==>" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "<=>" }, { kind = "text", class = "apart", text = "<=>" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "<=<" }, { kind = "text", class = "apart", text = "<=<" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "<<-" }, { kind = "text", class = "apart", text = "<<-" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "<<~" }, { kind = "text", class = "apart", text = "<<~" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "<~" }, { kind = "text", class = "apart", text = "<~" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "<~>" }, { kind = "text", class = "apart", text = "<~>" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "<~~" }, { kind = "text", class = "apart", text = "<~~" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "~>" }, { kind = "text", class = "apart", text = "~>" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "~~>" }, { kind = "text", class = "apart", text = "~~>" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 880px; padding: 20px; flex-direction: row; flex-wrap: wrap; gap: 8px; background: #1e2227; }
+.cell { width: 98px; height: 84px; flex-direction: column; align-items: center; justify-content: center; gap: 6px; background: #475569; }
+.joined, .apart { font-family: "JetBrains Mono"; white-space: nowrap; }
+.joined { color: #f8fafc; font-size: 30px; }
+.apart { color: #cbd5e1; font-size: 18px; font-variant-ligatures: none; }
+"""
+panel = [{ }]
+
+# font-variant-ligatures: every ligature JetBrains Mono has, comparisons and brackets (38): each as it joins, and under it with none
+[[picture]]
+name = "ligatures-brackets"
+window = [20, 20, 940, 700]
+scale = 2
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "cell", children = [{ kind = "text", class = "joined", text = "[<" }, { kind = "text", class = "apart", text = "[<" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "..<" }, { kind = "text", class = "apart", text = "..<" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = ":?>" }, { kind = "text", class = "apart", text = ":?>" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = ":>" }, { kind = "text", class = "apart", text = ":>" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = ":<" }, { kind = "text", class = "apart", text = ":<" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "*>" }, { kind = "text", class = "apart", text = "*>" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "/>" }, { kind = "text", class = "apart", text = "/>" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "|||>" }, { kind = "text", class = "apart", text = "|||>" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "||>" }, { kind = "text", class = "apart", text = "||>" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "|>" }, { kind = "text", class = "apart", text = "|>" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "$>" }, { kind = "text", class = "apart", text = "$>" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "+>" }, { kind = "text", class = "apart", text = "+>" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = ">]" }, { kind = "text", class = "apart", text = ">]" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = ">:" }, { kind = "text", class = "apart", text = ">:" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = ">=" }, { kind = "text", class = "apart", text = ">=" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = ">>" }, { kind = "text", class = "apart", text = ">>" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = ">>=" }, { kind = "text", class = "apart", text = ">>=" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = ">>>" }, { kind = "text", class = "apart", text = ">>>" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "<:" }, { kind = "text", class = "apart", text = "<:" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "<:<" }, { kind = "text", class = "apart", text = "<:<" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "<*" }, { kind = "text", class = "apart", text = "<*" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "<*>" }, { kind = "text", class = "apart", text = "<*>" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "<|" }, { kind = "text", class = "apart", text = "<|" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "<||" }, { kind = "text", class = "apart", text = "<||" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "<|||" }, { kind = "text", class = "apart", text = "<|||" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "<|>" }, { kind = "text", class = "apart", text = "<|>" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "<$" }, { kind = "text", class = "apart", text = "<$" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "<$>" }, { kind = "text", class = "apart", text = "<$>" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "<+" }, { kind = "text", class = "apart", text = "<+" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "<+>" }, { kind = "text", class = "apart", text = "<+>" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "<=" }, { kind = "text", class = "apart", text = "<=" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "<=|" }, { kind = "text", class = "apart", text = "<=|" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "<>" }, { kind = "text", class = "apart", text = "<>" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "<<" }, { kind = "text", class = "apart", text = "<<" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "<<=" }, { kind = "text", class = "apart", text = "<<=" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "<<<" }, { kind = "text", class = "apart", text = "<<<" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "</" }, { kind = "text", class = "apart", text = "</" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "</>" }, { kind = "text", class = "apart", text = "</>" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 880px; padding: 20px; flex-direction: row; flex-wrap: wrap; gap: 8px; background: #1e2227; }
+.cell { width: 98px; height: 84px; flex-direction: column; align-items: center; justify-content: center; gap: 6px; background: #475569; }
+.joined, .apart { font-family: "JetBrains Mono"; white-space: nowrap; }
+.joined { color: #f8fafc; font-size: 30px; }
+.apart { color: #cbd5e1; font-size: 18px; font-variant-ligatures: none; }
+"""
+panel = [{ }]
+
+# font-variant-ligatures: every ligature JetBrains Mono has, equals signs and logic (37): each as it joins, and under it with none
+[[picture]]
+name = "ligatures-equals"
+window = [20, 20, 940, 700]
+scale = 2
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "cell", children = [{ kind = "text", class = "joined", text = "-|" }, { kind = "text", class = "apart", text = "-|" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "{!--" }, { kind = "text", class = "apart", text = "{!--" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "{!!" }, { kind = "text", class = "apart", text = "{!!" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "{|" }, { kind = "text", class = "apart", text = "{|" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "[|" }, { kind = "text", class = "apart", text = "[|" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = ".=" }, { kind = "text", class = "apart", text = ".=" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "::=" }, { kind = "text", class = "apart", text = "::=" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = ":=" }, { kind = "text", class = "apart", text = ":=" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "!!" }, { kind = "text", class = "apart", text = "!!" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "!!}" }, { kind = "text", class = "apart", text = "!!}" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "!=" }, { kind = "text", class = "apart", text = "!=" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "!==" }, { kind = "text", class = "apart", text = "!==" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "?=" }, { kind = "text", class = "apart", text = "?=" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "#!" }, { kind = "text", class = "apart", text = "#!" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "#=" }, { kind = "text", class = "apart", text = "#=" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "/=" }, { kind = "text", class = "apart", text = "/=" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "/==" }, { kind = "text", class = "apart", text = "/==" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "//=" }, { kind = "text", class = "apart", text = "//=" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "_|_" }, { kind = "text", class = "apart", text = "_|_" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "&&" }, { kind = "text", class = "apart", text = "&&" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "&&&" }, { kind = "text", class = "apart", text = "&&&" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "&=" }, { kind = "text", class = "apart", text = "&=" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "|-" }, { kind = "text", class = "apart", text = "|-" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "|}" }, { kind = "text", class = "apart", text = "|}" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "|]" }, { kind = "text", class = "apart", text = "|]" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "||" }, { kind = "text", class = "apart", text = "||" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "||-" }, { kind = "text", class = "apart", text = "||-" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "|||" }, { kind = "text", class = "apart", text = "|||" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "||=" }, { kind = "text", class = "apart", text = "||=" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "|=" }, { kind = "text", class = "apart", text = "|=" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "=:" }, { kind = "text", class = "apart", text = "=:" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "=:=" }, { kind = "text", class = "apart", text = "=:=" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "=!=" }, { kind = "text", class = "apart", text = "=!=" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "==" }, { kind = "text", class = "apart", text = "==" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "===" }, { kind = "text", class = "apart", text = "===" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "=/=" }, { kind = "text", class = "apart", text = "=/=" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "^=" }, { kind = "text", class = "apart", text = "^=" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 880px; padding: 20px; flex-direction: row; flex-wrap: wrap; gap: 8px; background: #1e2227; }
+.cell { width: 98px; height: 84px; flex-direction: column; align-items: center; justify-content: center; gap: 6px; background: #475569; }
+.joined, .apart { font-family: "JetBrains Mono"; white-space: nowrap; }
+.joined { color: #f8fafc; font-size: 30px; }
+.apart { color: #cbd5e1; font-size: 18px; font-variant-ligatures: none; }
+"""
+panel = [{ }]
+
+# font-variant-ligatures: every ligature JetBrains Mono has, comments, repeats and the rest (45): each as it joins, and under it with none
+[[picture]]
+name = "ligatures-rest"
+window = [20, 20, 940, 700]
+scale = 2
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "cell", children = [{ kind = "text", class = "joined", text = "--" }, { kind = "text", class = "apart", text = "--" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "---" }, { kind = "text", class = "apart", text = "---" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "--}}" }, { kind = "text", class = "apart", text = "--}}" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "-~" }, { kind = "text", class = "apart", text = "-~" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "{{" }, { kind = "text", class = "apart", text = "{{" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "{{--" }, { kind = "text", class = "apart", text = "{{--" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "}}" }, { kind = "text", class = "apart", text = "}}" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "]#" }, { kind = "text", class = "apart", text = "]#" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = ".." }, { kind = "text", class = "apart", text = ".." }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "..." }, { kind = "text", class = "apart", text = "..." }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = ".?" }, { kind = "text", class = "apart", text = ".?" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "::" }, { kind = "text", class = "apart", text = "::" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = ":::" }, { kind = "text", class = "apart", text = ":::" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = ":?" }, { kind = "text", class = "apart", text = ":?" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = ";;" }, { kind = "text", class = "apart", text = ";;" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = ";;;" }, { kind = "text", class = "apart", text = ";;;" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "?." }, { kind = "text", class = "apart", text = "?." }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "?:" }, { kind = "text", class = "apart", text = "?:" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "??" }, { kind = "text", class = "apart", text = "??" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "???" }, { kind = "text", class = "apart", text = "???" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "***" }, { kind = "text", class = "apart", text = "***" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "*/" }, { kind = "text", class = "apart", text = "*/" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "#(" }, { kind = "text", class = "apart", text = "#(" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "#{" }, { kind = "text", class = "apart", text = "#{" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "#[" }, { kind = "text", class = "apart", text = "#[" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "#:" }, { kind = "text", class = "apart", text = "#:" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "#?" }, { kind = "text", class = "apart", text = "#?" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "##" }, { kind = "text", class = "apart", text = "##" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "###" }, { kind = "text", class = "apart", text = "###" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "####" }, { kind = "text", class = "apart", text = "####" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "#_" }, { kind = "text", class = "apart", text = "#_" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "#_(" }, { kind = "text", class = "apart", text = "#_(" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "/*" }, { kind = "text", class = "apart", text = "/*" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "/**" }, { kind = "text", class = "apart", text = "/**" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "//" }, { kind = "text", class = "apart", text = "//" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "///" }, { kind = "text", class = "apart", text = "///" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "/\\" }, { kind = "text", class = "apart", text = "/\\" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "\\/" }, { kind = "text", class = "apart", text = "\\/" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "__" }, { kind = "text", class = "apart", text = "__" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "@_" }, { kind = "text", class = "apart", text = "@_" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "++" }, { kind = "text", class = "apart", text = "++" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "+++" }, { kind = "text", class = "apart", text = "+++" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "~-" }, { kind = "text", class = "apart", text = "~-" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "~@" }, { kind = "text", class = "apart", text = "~@" }] }, { class = "cell", children = [{ kind = "text", class = "joined", text = "~~" }, { kind = "text", class = "apart", text = "~~" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 880px; padding: 20px; flex-direction: row; flex-wrap: wrap; gap: 8px; background: #1e2227; }
+.cell { width: 98px; height: 84px; flex-direction: column; align-items: center; justify-content: center; gap: 6px; background: #475569; }
+.joined, .apart { font-family: "JetBrains Mono"; white-space: nowrap; }
+.joined { color: #f8fafc; font-size: 30px; }
+.apart { color: #cbd5e1; font-size: 18px; font-variant-ligatures: none; }
+"""
+panel = [{ }]
+
+
+[[picture]]
+name = "position"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "2nd" }] }] }] }
+columns = 2
+panel = [
+    { css = "font-variant-position:\n  normal;" },
+    { css = "font-variant-position:\n  super;" },
+    { css = "font-variant-position:\n  sub;" },
+]
+
+[[picture]]
+name = "sets"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "a bag of 10" }] }] }] }
+columns = 2
+panel = [
+    { css = "font-feature-settings:\n  normal;" },
+    { css = "font-feature-settings:\n  \"ss01\";" },
+    { css = "font-feature-settings:\n  \"ss02\";" },
+    { css = "font-feature-settings:\n  \"ss03\";" },
+]
+
+[[picture]]
+name = "kerning"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "AVATAR" }] }] }] }
+columns = 2
+panel = [
+    { css = "font-kerning: normal;" },
+    { css = "font-kerning: none;" },
+]
+
+[[picture]]
+name = "width"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "Wolves" }] }] }] }
+columns = 2
+panel = [
+    { css = "font-width: 100%;" },
+    { css = "font-width:\n  semi-condensed;" },
+    { css = "font-width: 85%;" },
+]
+
+[[picture]]
+name = "variations"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "Wolves" }] }] }] }
+columns = 2
+panel = [
+    { css = "font-variation-settings:\n  \"wght\" 100;" },
+    { css = "font-variation-settings:\n  \"wght\" 400;" },
+    { css = "font-variation-settings:\n  \"wght\" 700;" },
+    { css = "font-variation-settings:\n  \"wght\" 700,\n  \"wdth\" 85;" },
+]
+
+# font-variation-settings: Roboto Flex's axes, the registered lowercase ones and its own capital ones, each at one end
+[[picture]]
+name = "axes"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "Wolves" }] }] }] }
+setup = "flex"
+columns = 2
+panel = [
+    { css = "font-variation-settings:\n  normal;" },
+    { css = "font-variation-settings:\n  \"wght\" 1000;" },
+    { css = "font-variation-settings:\n  \"wdth\" 25;" },
+    { css = "font-variation-settings:\n  \"slnt\" -10;" },
+    { css = "font-variation-settings:\n  \"GRAD\" 150;" },
+    { css = "font-variation-settings:\n  \"XTRA\" 603;" },
+    { css = "font-variation-settings:\n  \"XOPQ\" 175;" },
+    { css = "font-variation-settings:\n  \"YTUC\" 528;" },
+]
+
+[[picture]]
+name = "size-adjust"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "axes" }] }] }] }
+columns = 2
+panel = [
+    { css = "font-family:\n  \"IBM Plex Sans\";" },
+    { css = "font-family:\n  \"Minecraft\";" },
+    { css = "font-size-adjust: 0.7;\nfont-family:\n  \"IBM Plex Sans\";" },
+    { css = "font-size-adjust: 0.7;\nfont-family:\n  \"Minecraft\";" },
+]
+
+[[picture]]
+name = "synthesis"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "Wolves" }] }] }] }
+columns = 2
+panel = [
+    { css = "font-style: italic;\nfont-family:\n  \"Minecraft\";" },
+    { css = "font-synthesis: none;\nfont-style: italic;\nfont-family:\n  \"Minecraft\";" },
+]
+
+# font-variant-east-asian: two kanji whose shapes changed between Japan's standards (Source Han Sans JP draws 2004's), big enough to see the strokes
+[[picture]]
+name = "east-asian"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "厩扉" }] }] }] }
+setup = "japanese"
+columns = 2
+panel = [
+    { label = "font-variant-east-asian:\n  normal;", rules = ".title { font-size: 110px; font-variant-east-asian: normal; }" },
+    { label = "font-variant-east-asian:\n  jis78;", rules = ".title { font-size: 110px; font-variant-east-asian: jis78; }" },
+    { label = "font-variant-east-asian:\n  jis83;", rules = ".title { font-size: 110px; font-variant-east-asian: jis83; }" },
+    { label = "font-variant-east-asian:\n  jis90;", rules = ".title { font-size: 110px; font-variant-east-asian: jis90; }" },
+]
+
+# font-variant-east-asian: the widths. Source Han Sans's ruby forms only cover five tone marks, so ruby has no panel
+[[picture]]
+name = "east-asian-widths"
+setup = "japanese"
+columns = 2
+panel = [
+    { css = "font-variant-east-asian:\n  normal;", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "Wolf" }] }] }] } },
+    { css = "font-variant-east-asian:\n  full-width;", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "Wolf" }] }] }] } },
+    { css = "font-variant-east-asian:\n  proportional-width;", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "Ｗｏｌｆ" }] }] }] } },
+]
+
+# font-optical-sizing: Roboto Flex's opsz axis runs from 8 to 144, and auto sets it to the text's size
+[[picture]]
+name = "optical-sizing"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "Wolves" }] }] }] }
+setup = "flex"
+columns = 2
+panel = [
+    { css = "font-optical-sizing:\n  auto;" },
+    { css = "font-optical-sizing:\n  none;" },
+    { css = "font-variation-settings:\n  \"opsz\" 8;" },
+    { css = "font-variation-settings:\n  \"opsz\" 144;" },
+]
+
+# font-variant-alternates: the first style set, by a name of our own
+[[picture]]
+name = "alternates"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "a bag of 10" }] }] }] }
+columns = 2
+panel = [
+    { label = "no alternates" },
+    { label = "font-variant-alternates: styleset(plain-a);", rules = "@font-feature-values \"IBM Plex Sans\" {\n    @styleset { plain-a: 1; }\n}\n.title { font-variant-alternates: styleset(plain-a); }" },
+]
+
+# font-variant: several of the page's properties in one line
+[[picture]]
+name = "variant"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "Level 10" }] }] }] }
+columns = 2
+panel = [
+    { css = "font-variant: normal;" },
+    { css = "font-variant:\n  small-caps slashed-zero;" },
+    { css = "font-variant:\n  small-caps oldstyle-nums;" },
+    { css = "font-variant:\n  slashed-zero;" },
+]

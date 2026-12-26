@@ -16,6 +16,7 @@ import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.core.trace.UiTrace;
 import lombok.Getter;
 import javax.annotation.Nullable;
+import com.crystalgui.ui.dom.UIElement;
 
 import java.nio.ByteBuffer;
 import java.util.HashMap;
@@ -75,6 +76,21 @@ public final class CgUiPaintContext {
     private CgRecording recording;
     /** Held by the recording thread from {@link #recordFrame} to {@link #seal} or {@link #abortFrame}. */
     private final ReentrantLock frameLock = new ReentrantLock();
+
+    /** The element whose box is being painted, for what asks about it (a painter's input properties). */
+    @Nullable
+    private UIElement paintingElement;
+
+    /** The element being painted now, or null outside a box. */
+    @Nullable
+    public UIElement paintingElement() {
+        return paintingElement;
+    }
+
+    /** Set by the box painter around each box. */
+    public void paintingElement(@Nullable UIElement element) {
+        this.paintingElement = element;
+    }
 
     @Getter
     volatile boolean frameActive;
@@ -288,17 +304,33 @@ public final class CgUiPaintContext {
                 || y1 - y0 > MAX_SIDE) {
             return null;
         }
+        Surface surface = surfaceFor(key);
+        if (key instanceof Surface.Owner owner) {
+            surface.layer.keep(owner.keepsSurface()).seeThrough(owner.seeThrough())
+                    .reserve(owner.reserveWidth(), owner.reserveHeight());
+            owner.surface(surface);
+        }
+        return surface;
+    }
+
+    /**
+     * The surface a box seen in perspective is drawn flat into, kept so that turning it draws nothing again: walked
+     * with its placement. Null inside a copy drawn elsewhere and with surfaces off. @see Surface
+     *
+     * @param key what it is kept under, by identity: never one {@link #surface} is given
+     */
+    @Nullable
+    public Surface plane(Object key) {
+        return SURFACES.get() && !retentionSuspended ? surfaceFor(key) : null;
+    }
+
+    private Surface surfaceFor(Object key) {
         Surface surface = surfaces.get(key);
         if (surface == null) {
             surfaces.put(key, surface = new Surface());
             CgTrace.add(UiTrace.FRAME, "surfaces-new", 1);
         }
         surface.lastFrame = frameId;
-        if (key instanceof Surface.Owner owner) {
-            surface.layer.keep(owner.keepsSurface()).seeThrough(owner.seeThrough())
-                    .reserve(owner.reserveWidth(), owner.reserveHeight());
-            owner.surface(surface);
-        }
         return surface;
     }
 

@@ -13,7 +13,10 @@ import com.crystalgui.ui.contract.WidgetContracts;
 import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.ShadowRoot;
+import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.ui.event.MouseEvent;
+import com.crystalgui.ui.event.PropagationPhase;
 import com.crystalgui.ui.input.FocusPolicy;
 import dev.vfyjxf.taffy.style.FlexDirection;
 import javax.annotation.Nullable;
@@ -21,20 +24,20 @@ import com.crystalgui.ui.dom.UISlot;
 
 /**
  * A labelled, activatable control — the first widget on the new engine, and the shape every other
- * port follows ({@code docs/CGUI_ENGINE_PORTING.md}).
+ * port follows ({@code dev-docs/CGUI_ENGINE_PORTING.md}).
  *
  * <h3>Its parts are a SHADOW TREE, not internal children</h3>
  *
  * <p>The old engine hid a composite's structure behind four separate mechanisms —
- * {@code markAsInternal()}, {@code addInternalChild()}, a {@code __double-underscore__} class per
+ * {@code markAsInternal()}, {@code addInternalChild()}, a class per
  * part, and {@code acceptsPublicChildren()} returning false so {@code addChild} threw. Every one of
- * them was a convention the cascade could not see, which is why {@code .__content__} was claimed by
+ * them was a convention the cascade could not see, which is why {@code .content} was claimed by
  * three unrelated widgets and a descendant selector reached all of them.</p>
  *
  * <p>All four collapse into one thing here: the parts live in a {@link ShadowRoot}, so a light child
  * a caller adds cannot collide with them, an outer rule cannot match one at all, and each is
  * styleable from outside <b>only</b> through the {@code part} name this class chose to expose —
- * {@code button::part(label)}, never {@code button .__label__}.</p>
+ * {@code button::part(label)}, never {@code button .label}.</p>
  *
  * <h3>Everything else about it is unchanged, deliberately</h3>
  *
@@ -87,7 +90,7 @@ public class Button extends UIElement {
      * is one rule with this class and an ever-growing list of chrome containers without it, which is the
      * kind of list that goes stale the first time somebody adds a chrome button.</p>
      */
-    public static final String LABELLED_CLASS = "__labelled__";
+    public static final String LABELLED_STATE = "labelled";
 
     /** The label's part name. {@code button::part(label)} in a sheet. */
     public static final String LABEL_PART = "label";
@@ -100,7 +103,7 @@ public class Button extends UIElement {
     /** The corner mark saying a press opens a menu. {@code button::part(dropdown-gutter)}. @see #setDropdownMark */
     public static final String DROPDOWN_MARK_PART = "dropdown-gutter";
     /** On a button showing the dropdown mark, for a sheet that styles such a button apart. */
-    public static final String DROPDOWN_MARK_CLASS = "__dropdown-mark__";
+    public static final String DROPDOWN_MARK_STATE = "dropdown-mark";
 
 
     public final Signal.Action onPressed = new Signal.Action();
@@ -195,12 +198,31 @@ public class Button extends UIElement {
             // Keyboard activation is unaffected: Space and Enter synthesize this pair with button 0,
             // so they are left presses by construction -- which is the whole reason the input service
             // fakes a click rather than calling into Button.
-            if (event.getButtonId() != CgMouseCodes.LEFT_BUTTON) return;
-            if (event.isWasPressTarget() && isEnabled()) {
-                CgSounds.play2D("button_click");
-                onPressed.emit();
-            }
+            if (event.isWasPressTarget()) press(event);
         });
+        // A press on what a caller put inside, such as an icon, is the button's too
+        onMouseUp.connect(event -> {
+            if (event.getPhase() == PropagationPhase.BUBBLE && !event.isDefaultPrevented() && isOnPlainContents(event)) press(event);
+        });
+    }
+
+    private void press(MouseEvent.Up event) {
+        if (event.getButtonId() != CgMouseCodes.LEFT_BUTTON || !isEnabled()) return;
+        CgSounds.play2D("button_click");
+        onPressed.emit();
+    }
+
+    /**
+     * Whether a click landed on something appended to this button that takes no press of its own. What can have focus does,
+     * such as another button or a menu, and a part's press reaches here as this button's own, which isn't it either.
+     */
+    private boolean isOnPlainContents(MouseEvent.Up event) {
+        UIDocument document = document();
+        if (document == null || !document.input().pressBeganIn(this) || document.input().releaseEndedDrag()) return false;
+        UIElement at = event.getTarget() instanceof UIElement element ? element : null;
+        if (at == this) return false;
+        for (; at != null && at != this; at = at.composedParent()) if (at.focusPolicy().isFocusable()) return false;
+        return at == this;
     }
 
     public String getText() {
@@ -213,10 +235,10 @@ public class Button extends UIElement {
         return this;
     }
 
-    /** @see #LABELLED_CLASS */
+    /** @see #LABELLED_STATE */
     private void markLabelled(@Nullable String text) {
-        if (text == null || text.isEmpty()) removeClass(LABELLED_CLASS);
-        else addClass(LABELLED_CLASS);
+        if (text == null || text.isEmpty()) setState(LABELLED_STATE, false);
+        else setState(LABELLED_STATE, true);
     }
 
     /** The label node, for a subclass that needs to style or measure it. */
@@ -323,11 +345,11 @@ public class Button extends UIElement {
             dropdownMark.setHitTest(false);
             dropdownMark.set(Attribute.PART, DROPDOWN_MARK_PART);
             shadow.append(dropdownMark);
-            addClass(DROPDOWN_MARK_CLASS);
+            setState(DROPDOWN_MARK_STATE, true);
         } else {
             shadow.remove(dropdownMark);
             dropdownMark = null;
-            removeClass(DROPDOWN_MARK_CLASS);
+            setState(DROPDOWN_MARK_STATE, false);
         }
         return this;
     }

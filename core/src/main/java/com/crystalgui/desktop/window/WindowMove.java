@@ -107,7 +107,7 @@ final class WindowMove {
         // The frame cannot fix that by reaching into the adopted chrome and unhitting parts of it: it
         // does not own that subtree, and setHitTest applies to a whole subtree, so it would take the
         // header's own buttons out with the label.
-        bar.onMouseDown.attachListener((element, event) -> {
+        bar.onMouseDown.connect(event -> {
             // THE LEFT BUTTON MOVES A WINDOW, and nothing else does.
             //
             // A drag ends when THE BUTTON THAT STARTED IT is released, and startDrag defaults to the
@@ -134,7 +134,7 @@ final class WindowMove {
             // did nothing at all.
             if (!bar.containsSurfacePoint(event.getPosition().x(), event.getPosition().y())) return;
             beginMove(event.getPosition().x(), event.getPosition().y(), event.getDetail());
-        }, false, true);
+        });
 
         // ALT-DRAG: hold the desktop's move modifier and drag anywhere inside the window — W13b.
         //

@@ -62,4 +62,20 @@ public interface Measurable {
     }
 
     Size measure(Constraints constraints);
+
+    /**
+     * Where the first line's baseline falls, down from the top of content {@code width} wide, in CSS pixels; NaN for
+     * content with no lines. What {@code align-items: baseline} lines up.
+     */
+    default float baseline(float width) {
+        return Float.NaN;
+    }
+
+    /**
+     * Whether it keeps its measured size with elements inside it, as an {@code svg} holding a {@code foreignObject} does.
+     * They are laid out in that size and never change it. Otherwise an element with children is sized by them.
+     */
+    default boolean replaced() {
+        return false;
+    }
 }

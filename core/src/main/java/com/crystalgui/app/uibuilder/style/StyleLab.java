@@ -15,8 +15,6 @@ import com.crystalgui.core.data.DataKey;
 import com.crystalgui.core.data.DataProvider;
 import com.crystalgui.core.property.Property;
 import com.crystalgui.style.property.StyleProperty;
-import com.crystalgui.style.property.visual.transform.Transform;
-import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.data.UiDataKeys;
 import com.crystalgui.ui.dom.UIElement;
@@ -58,48 +56,47 @@ import com.crystalgui.widget.text.UIText;
  */
 public final class StyleLab {
 
-    public static final String LAB_CLASS = "__style-lab__";
-    public static final String STAGE_CLASS = "__lab-stage__";
-    public static final String GROUND_CLASS = "__lab-ground__";
-    public static final String DARK_CLASS = "__dark__";
-    public static final String LIGHT_CLASS = "__light__";
-    public static final String PICKS_CLASS = "__lab-grounds__";
-    public static final String PICK_CLASS = "__lab-ground-pick__";
-    public static final String ACTIVE_CLASS = "__active__";
-    public static final String ZOOM_CLASS = "__lab-zoom__";
-    public static final String SPECIMEN_CLASS = "__lab-specimen__";
+    public static final String LAB_CLASS = "style-lab";
+    public static final String STAGE_CLASS = "style-lab-stage";
+    public static final String DARK_STATE = "dark";
+    public static final String LIGHT_STATE = "light";
+    public static final String PICKS_CLASS = "style-lab-grounds";
+    public static final String PICK_CLASS = "style-lab-ground";
+    public static final String ACTIVE_STATE = "active";
+    public static final String ZOOM_CLASS = "style-lab-zoom";
+    public static final String SPECIMEN_CLASS = "style-lab-specimen";
     /** A specimen with nothing inside it, which IS the value rather than carrying it. @see #specimen() */
-    public static final String BARE_CLASS = "__bare__";
+    public static final String BARE_STATE = "bare";
     /** What a lab puts INSIDE a specimen when the property needs something to act on. */
-    public static final String SAMPLE_CLASS = "__lab-sample__";
+    public static final String SAMPLE_CLASS = "style-lab-sample";
     /** On the copy of the specimen showing where it started. @see #ghost */
-    public static final String GHOST_CLASS = "__lab-ghost__";
+    public static final String GHOST_CLASS = "style-lab-ghost";
     /** On the layer a mark is drawn in: the specimen's own box, with nothing applied to it. @see #mark */
-    public static final String MARKS_CLASS = "__lab-marks__";
-    public static final String CONTENT_CLASS = "__lab-content__";
-    public static final String CAPTION_CLASS = "__lab-caption__";
-    public static final String CSS_CLASS = "__lab-css__";
-    public static final String SHAPE_CLASS = "__lab-shape__";
+    public static final String MARKS_CLASS = "style-lab-marks";
+    public static final String CONTENT_CLASS = "style-lab-content";
+    public static final String CAPTION_CLASS = "style-lab-caption";
+    public static final String CSS_CLASS = "style-lab-css";
+    public static final String SHAPE_CLASS = "style-lab-shape";
     /** The drifting shapes behind a glass specimen, moved as one. */
-    public static final String SHAPES_CLASS = "__lab-shapes__";
+    public static final String SHAPES_CLASS = "style-lab-shapes";
     /** Straight-edged detail behind a glass specimen, which is what shows a bend: a word and a line under it. */
-    public static final String BACKDROP_TEXT_CLASS = "__lab-backdrop-text__";
-    public static final String BACKDROP_SUB_CLASS = "__lab-backdrop-sub__";
+    public static final String BACKDROP_TEXT_CLASS = "style-lab-word";
+    public static final String BACKDROP_SUB_CLASS = "style-lab-line";
 
     /** Where the specimen is first placed on the stage. */
     private static final float SPECIMEN_AT = 12f;
     /** A button in a lab's own row: add a layer, a preset. */
-    public static final String KEYWORD_CLASS = "__lab-keyword__";
+    public static final String KEYWORD_CLASS = "style-lab-keyword";
     /** A horizontal run of gizmos or buttons. */
-    public static final String ROW_CLASS = "__lab-row__";
+    public static final String ROW_CLASS = "style-lab-row";
     /** A row of preset pills, tighter than a row of gizmos. */
-    public static final String PRESETS_CLASS = "__lab-presets__";
+    public static final String PRESETS_CLASS = "style-lab-presets";
 
     /** Between the row and the lab, so the value being edited is still readable beside it. */
     private static final float LAB_GAP = 16f;
 
     /**
-     * What a window's labs share: the plate a person picked, {@link #DARK_CLASS} or {@link #LIGHT_CLASS}, or "" before
+     * What a window's labs share: the plate a person picked, {@link #DARK_STATE} or {@link #LIGHT_STATE}, or "" before
      * anyone has (each lab then contrasts with its text), and the lab the window has open. A person judging values
      * against white judges the next lab against white too, and an open lab follows a switch.
      */
@@ -204,9 +201,9 @@ public final class StyleLab {
         String picked = window == null ? "" : window.local(LABS).ground.get();
         if (!picked.isEmpty()) return picked;
         Integer argb = contrast == null ? null : contrast.get();
-        if (argb == null) return DARK_CLASS;
+        if (argb == null) return DARK_STATE;
         // RELATIVE LUMINANCE, WCAG's: light text reads on the dark plate, dark text on the light one.
-        return luminance(argb) > 0.5 ? DARK_CLASS : LIGHT_CLASS;
+        return luminance(argb) > 0.5 ? DARK_STATE : LIGHT_STATE;
     }
 
     private static double luminance(int argb) {
@@ -237,7 +234,7 @@ public final class StyleLab {
     /** The specimen as a plate of its own, for a value that needs no subject: a transform, a filter. */
     public StyleLab specimen() {
         specimen.removeAll();
-        specimen.addClass(BARE_CLASS);
+        specimen.setState(BARE_STATE, true);
         return this;
     }
 
@@ -247,7 +244,7 @@ public final class StyleLab {
      */
     public StyleLab specimen(UIElement sample) {
         specimen.removeAll();
-        specimen.removeClass(BARE_CLASS);
+        specimen.setState(BARE_STATE, false);
         sample.addClass(SAMPLE_CLASS);
         specimen.append(sample);
         return this;
@@ -334,7 +331,6 @@ public final class StyleLab {
         for (int i = 0; i < 5; i++) {
             UIElement shape = new UIElement();
             shape.addClass(SHAPE_CLASS);
-            shape.addClass(SHAPE_CLASS + i);
             shapes.append(shape);
         }
         // APPENDED, never addNode: addNode writes left/top inline, which beats the offsets in the sheet.
@@ -346,21 +342,7 @@ public final class StyleLab {
         line.addClass(BACKDROP_SUB_CLASS);
         stage.content().append(line);
 
-        // A COMPOSITOR OVERRIDE, as the gallery's: layout-free, owned by the shapes, gone with the lab.
-        float[] phase = new float[1];
-        shapes.onConnected(() -> {
-            UIDocument window = shapes.document();
-            if (window == null) return;
-            window.animation().every(shapes, delta -> {
-                phase[0] += delta;
-                Box box = shapes.box();
-                if (box != null) {
-                    box.setTransform(Transform.translate((float) Math.sin(phase[0] * 0.23) * 12f,
-                            (float) Math.cos(phase[0] * 0.17) * 8f));
-                }
-                return true;
-            });
-        });
+        // The drift is the sheet's (`.style-lab-shapes`'s two animations)
 
         // THE GLASS MOVES, the backdrop does not: dragging it over an edge is how a bezel's bend is seen.
         float[] at = {SPECIMEN_AT, SPECIMEN_AT};
@@ -467,7 +449,6 @@ public final class StyleLab {
 
     private void buildStage() {
         stage.addClass(STAGE_CLASS);
-        stage.addClass(GROUND_CLASS);
         stage.setZoomRange(0.25f, 32f);
 
         specimen.addClass(SPECIMEN_CLASS);
@@ -475,8 +456,8 @@ public final class StyleLab {
 
         UIElement grounds = new UIElement();
         grounds.addClass(PICKS_CLASS);
-        grounds.append(pick(LIGHT_CLASS));
-        grounds.append(pick(DARK_CLASS));
+        grounds.append(pick(LIGHT_STATE));
+        grounds.append(pick(DARK_STATE));
         stage.addOverlay(grounds);
         PropertyWatch.follow(stage, Property.derived(this::groundShown), this::ground);
 
@@ -486,24 +467,24 @@ public final class StyleLab {
                 () -> zoomLabel.setText(String.format(Locale.ROOT, "%.2fx", stage.getZoom())));
 
         // RIGHT-CLICK IS HOME, as the gallery's text-lab canvas does it.
-        stage.onMouseDown.attachListener((element, event) -> {
+        stage.onMouseDown.connect(event -> {
             if (event.getButtonId() == CgMouseCodes.RIGHT_BUTTON) {
                 home();
                 event.preventDefault();
             }
-        }, false, true);
+        });
     }
 
     private UIElement pick(String tone) {
         UIElement pick = new UIElement();
         pick.addClass(PICK_CLASS);
-        pick.addClass(tone);
+        pick.setState(tone, true);
         pick.setHitTest(true);
-        pick.onMouseDown.attachListener((element, event) -> {
+        pick.onMouseDown.connect(event -> {
             UIDocument window = stage.document();
             if (window != null) window.local(LABS).ground.set(tone);
             event.preventDefault();
-        }, false, true);
+        });
         picks.add(pick);
         return pick;
     }
@@ -518,12 +499,11 @@ public final class StyleLab {
         return true;
     }
 
-    /** Switches the plate the specimen stands on. A class carries it, so the colors stay in the sheet. */
+    /** Switches the plate the specimen stands on. A state carries it, so the colors stay in the sheet. */
     private void ground(String tone) {
-        stage.removeClass(DARK_CLASS);
-        stage.removeClass(LIGHT_CLASS);
-        stage.addClass(tone);
-        for (UIElement pick : picks) pick.toggleClass(ACTIVE_CLASS, pick.hasClass(tone));
+        stage.setState(DARK_STATE, tone.equals(DARK_STATE));
+        stage.setState(LIGHT_STATE, tone.equals(LIGHT_STATE));
+        for (UIElement pick : picks) pick.setState(ACTIVE_STATE, pick.hasState(tone));
     }
 
     /**
@@ -547,7 +527,7 @@ public final class StyleLab {
         dialog.placeBeside(anchor, AnchoredPlacement.Side.RIGHT, LAB_GAP);
         // CENTRED ONCE MEASURED: the specimen was placed at the stage's corner, leaving most of the plate empty
         // under a line of text in its top-left.
-        window.animation().afterLayout(stage, delta -> !home());
+        window.scheduler().afterLayout(stage, (delta, self) -> { if (home()) self.disconnect(); });
         return this;
     }
 

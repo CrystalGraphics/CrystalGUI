@@ -27,12 +27,10 @@ public final class LinkedPair extends ValueControl<double[]> {
 
     public static final Name NAME = Name.of("linkedpair");
 
-    /** The row: a letter and a field, the chain, then the other letter and field. */
-    public static final String FIELD_CLASS = "__linked-pair__";
-    public static final String AXIS_CLASS = "__linked-axis__";
-    public static final String CHAIN_CLASS = "__linked-chain__";
+    public static final String AXIS_CLASS = "linked-axis";
+    public static final String CHAIN_CLASS = "linked-chain";
     /** On the chain while it holds. */
-    public static final String ACTIVE_CLASS = "__active__";
+    public static final String ACTIVE_STATE = "on";
 
     private final Button chain = new Button("");
     private boolean linked = true;
@@ -40,7 +38,6 @@ public final class LinkedPair extends ValueControl<double[]> {
     /** @param first the descriptor each half takes — its own id, its unit and its range */
     public LinkedPair(String id, ConfigDescriptor first, ConfigDescriptor second) {
         super(NAME, ConfigDescriptor.vector(id, "", 2), new double[] {1d, 1d});
-        addClass(FIELD_CLASS);
 
         half(first, 0);
         chain.addClass(CHAIN_CLASS);
@@ -64,7 +61,7 @@ public final class LinkedPair extends ValueControl<double[]> {
     /** Links the pair, or lets the two go their own way. */
     public LinkedPair linked(boolean on) {
         linked = on;
-        chain.toggleClass(ACTIVE_CLASS, on);
+        chain.setState(ACTIVE_STATE, on);
         return this;
     }
 

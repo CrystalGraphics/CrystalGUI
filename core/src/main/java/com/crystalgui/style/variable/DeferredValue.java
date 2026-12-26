@@ -1,5 +1,6 @@
 package com.crystalgui.style.variable;
 
+import com.crystalgui.style.CssMath;
 import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.style.property.Shorthand;
 import com.crystalgui.style.property.StyleProperty;
@@ -73,6 +74,9 @@ public abstract class DeferredValue<T> extends StyleValue<T> {
     /** Every variable it names, its fallbacks' included. */
     public abstract List<String> names();
 
+    /** Whether it can come out differently when the document's size does. */
+    public abstract boolean readsScreen();
+
     /**
      * Says why this is invalid in {@code environment}, the first time it is asked. Apart from {@link #resolve}, which
      * is also used ahead of time, where no element has those variables yet.
@@ -98,7 +102,7 @@ public abstract class DeferredValue<T> extends StyleValue<T> {
             this.text = text;
             this.place = place;
             results = new InputCache<>(text, said -> {
-                StyleValue<T> value = property.valueParser.parse(said);
+                StyleValue<T> value = property.valueParser.parse(CssMath.fold(said));
                 return value.compute() == null ? null : value;
             });
         }
@@ -106,6 +110,11 @@ public abstract class DeferredValue<T> extends StyleValue<T> {
         @Override
         public List<String> names() {
             return text.names();
+        }
+
+        @Override
+        public boolean readsScreen() {
+            return text.readsScreen();
         }
 
         @Override
@@ -134,7 +143,7 @@ public abstract class DeferredValue<T> extends StyleValue<T> {
             this.place = place;
             results = new InputCache<>(text, said -> {
                 List<StyleRule.Declaration> declared = new ArrayList<>();
-                boolean valid = shorthand.expand(declared, said, false);
+                boolean valid = shorthand.expand(declared, CssMath.fold(said), false);
                 Map<StyleProperty<?>, StyleValue<?>> out = new IdentityHashMap<>();
                 for (StyleRule.Declaration each : declared) {
                     valid &= each.value().compute() != null;
@@ -166,6 +175,11 @@ public abstract class DeferredValue<T> extends StyleValue<T> {
         @Override
         public List<String> names() {
             return expansion.text.names();
+        }
+
+        @Override
+        public boolean readsScreen() {
+            return expansion.text.readsScreen();
         }
 
         @Override

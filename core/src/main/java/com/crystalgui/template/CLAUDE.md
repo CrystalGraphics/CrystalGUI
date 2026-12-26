@@ -2,7 +2,7 @@
 
 > Loads itself: Claude Code reads this file the first time an agent reads any file in this folder or below.
 
-> **Full reference: `docs/CGUI_SERVER_AND_SERIALIZATION.md`** (documents and the format).
+> **Full reference: `dev-docs/CGUI_SERVER_AND_SERIALIZATION.md`** (documents and the format).
 
 A `.cgui` file is a tree written as data: `UiTemplate` reads and writes it, `TemplateBinder` binds what it names, and
 `template/mirror/` is the codec under both.

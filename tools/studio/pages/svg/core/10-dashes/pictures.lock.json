@@ -1,0 +1,91 @@
+{
+ "amounts": {
+  "inputs": "0de863f08853421f",
+  "file": "e490dc1c74727c7a"
+ },
+ "answer": {
+  "inputs": "07cc68c8acf55f79",
+  "file": "9ab3b1124445513d",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "brew": {
+  "inputs": "7521634be4ed358c",
+  "file": "de46fc059204f1f6",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "dashes": {
+  "inputs": "a261c6156393ef08",
+  "file": "fc3e3433217fe476"
+ },
+ "empties": {
+  "inputs": "b9a80523599d1daf",
+  "file": "c02fb66013970567"
+ },
+ "ends": {
+  "inputs": "ccdd98fc194cd313",
+  "file": "b9a4773d98abdfd1"
+ },
+ "gauge": {
+  "inputs": "1929fc886d802daf",
+  "file": "94162f72ca9c7975",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "gauge-turn": {
+  "inputs": "4568f85d91bca170",
+  "file": "4689b86da623d398"
+ },
+ "glides": {
+  "inputs": "a6d6ba1bbf162d80",
+  "file": "ec0fb3e6c5dc47b3",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "glow": {
+  "inputs": "b0a1ae9b7e285932",
+  "file": "02df24b5b79b54f2"
+ },
+ "gold": {
+  "inputs": "a63add059715e259",
+  "file": "1e13ab7323cd053c"
+ },
+ "jumps": {
+  "inputs": "8dff4c6c15bebd16",
+  "file": "8834f8f08d25dc29",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "one-dash": {
+  "inputs": "c2e1efd9db35036a",
+  "file": "0c85e75afd218603"
+ },
+ "ring-map": {
+  "inputs": "768fe0e45dc82331",
+  "file": "5d05e76c93c4e60c"
+ },
+ "start": {
+  "inputs": "6117dbe5c9567f88",
+  "file": "a96c2a64fc8bf603"
+ },
+ "states": {
+  "inputs": "afe86da655f08280",
+  "file": "cac937a2bc4382a3"
+ },
+ "track": {
+  "inputs": "4186a039cb5dcd6c",
+  "file": "06527c3293f66e2a"
+ },
+ "turned": {
+  "inputs": "8dbb718b939433ec",
+  "file": "16646d88cf68ff69"
+ },
+ "uses": {
+  "inputs": "e6e23c39b8585d06",
+  "file": "aff933803a1f522f"
+ },
+ "walks": {
+  "inputs": "d38a211bd7b1930b",
+  "file": "76bdffeb163f0e3f"
+ },
+ "writes": {
+  "inputs": "d399bdf88b92995c",
+  "file": "fd529ee821305a49"
+ }
+}

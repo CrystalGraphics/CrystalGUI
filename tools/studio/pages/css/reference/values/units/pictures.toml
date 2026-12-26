@@ -4,7 +4,7 @@
 # Each panel's label is its exact CSS.
 
 page = "docs/css/reference/values/units.md"
-images = "images/css/reference/values/units"
+images = "docs/images/css/reference/values/units"
 examples = []
 
 [defaults]
@@ -47,6 +47,59 @@ on = ".bar"
 columns = 1
 panel = [{ css = "width: 10px;" }, { css = "width: 10%;" }, { css = "width: 10em;" }]
 
+# Four widths worked out from one variable
+[[picture]]
+name = "sums"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "area", children = [{ class = "bar" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 340px; height: 84px; align-items: center; justify-content: center; background: #22262d; }
+.bar { --size: 80px; }
+"""
+setup = "bars"
+on = ".bar"
+columns = 1
+panel = [
+    { css = "width:\n  calc(var(--size) * 2);" },
+    { css = "width:\n  min(var(--size), 50px);" },
+    { css = "width:\n  max(var(--size), 200px);" },
+    { css = "width: clamp(\n  100px, var(--size), 200px);" },
+]
+
+# Five bars, each worked out from its own place in the list
+[[picture]]
+name = "siblings"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "list", children = [{ class = "bar" }, { class = "bar" }, { class = "bar" }, { class = "bar" }, { class = "bar" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 340px; height: 140px; align-items: center; justify-content: center; background: #22262d; }
+.list { width: 300px; height: 120px; gap: 6px; justify-content: center; background: #343b47; }
+.bar { width: 250px; height: 16px; background: #d9a93f; }
+"""
+on = ".bar"
+columns = 1
+panel = [{ css = "width:\n  calc(sibling-index() * 50px);" }, { css = "opacity:\n  calc(1 - sibling-index() * 0.15);" }]
+
+# A stagger: each square starts 100ms after the one before it
+[[picture]]
+name = "stagger"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "row", children = [{ class = "dot" }, { class = "dot" }, { class = "dot" }, { class = "dot" }, { class = "dot" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 340px; height: 120px; align-items: center; justify-content: center; background: #22262d; }
+.row { width: 300px; height: 90px; flex-direction: row; gap: 14px; align-items: center; justify-content: center; background: #343b47; }
+.dot { width: 36px; height: 36px; border-radius: 8px; background: #d9a93f; opacity: 0; }
+.row:hover .dot {
+    animation: rise 400ms ease-out both;
+    animation-delay: calc(sibling-index() * 100ms);
+}
+@keyframes rise {
+    from { opacity: 0; translate: 0 24px; }
+    to   { opacity: 1; translate: 0 0; }
+}
+"""
+clip = { seconds = 1.6, fps = 30, start = [["point", ".row"]] }
+
 [[picture]]
 name = "angle"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
@@ -76,4 +129,84 @@ panel = [
     { css = "grid-template-columns: 1fr 1fr 1fr;" },
     { css = "grid-template-columns: 1fr 2fr 1fr;" },
     { css = "grid-template-columns: 60px 1fr 2fr;" },
+]
+
+# One card, 50vw wide, in a wide window and a narrow one
+[[picture]]
+name = "viewport-wide"
+window = [40, 40, 640, 200]
+stage = { class = "stage", children = [{ class = "frame", children = [{ class = "half", children = [{ kind = "text", text = "50vw" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; }
+.frame { width: 100%; height: 100%; align-items: flex-start; justify-content: center; background: #22262d; }
+.half { width: 50vw; height: 60px; align-items: center; justify-content: center; background: #d9a93f; }
+.half text { color: #1b140c; }
+"""
+on = ".frame"
+crop = ".frame"
+columns = 1
+panel = [{ label = "", first = "" }]
+
+# One card, 50vw wide, in a wide window and a narrow one
+[[picture]]
+name = "viewport-narrow"
+window = [40, 40, 340, 200]
+stage = { class = "stage", children = [{ class = "frame", children = [{ class = "half", children = [{ kind = "text", text = "50vw" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; }
+.frame { width: 100%; height: 100%; align-items: flex-start; justify-content: center; background: #22262d; }
+.half { width: 50vw; height: 60px; align-items: center; justify-content: center; background: #d9a93f; }
+.half text { color: #1b140c; }
+"""
+on = ".frame"
+crop = ".frame"
+columns = 1
+panel = [{ label = "", first = "" }]
+
+# Container units: the bar is half its card
+[[picture]]
+name = "container-units"
+window = [20, 20, 760, 320]
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "box narrow", children = [{ class = "bar" }] }, { class = "box wide", children = [{ class = "bar" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { flex-direction: row; gap: 20px; padding: 24px; background: #1e2227; }
+.box { container-type: size; height: 110px; justify-content: center; background: #475569; }
+.narrow { width: 220px; }
+.wide { width: 360px; }
+.bar { width: 50cqw; height: 28px; margin-left: 12px; background: #d9a93f; }
+"""
+on = ".scene"
+crop = ".scene"
+scale = 3
+columns = 1
+panel = [{ label = "", first = "" }]
+
+# The units from the table that count in letters or in print, each under a 100px bar for scale. Text is 20px
+[[picture]]
+name = "lengths"
+stage = { class = "stage", children = [{ class = "card", children = [{ class = "ref" }, { class = "len" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { width: 240px; height: 110px; padding: 0 20px; gap: 10px; justify-content: center; background: #22262d; font-size: 20px; }
+.ref { width: 100px; height: 14px; border-radius: 3px; background: #64748b; }
+.len { height: 22px; border-radius: 4px; background: #d9a93f; }
+"""
+setup = ""
+on = ".len"
+crop = ".card"
+around = 0
+scale = 4
+columns = 3
+cursor = false
+panel = [
+    { css = "width: 4em;" },
+    { css = "width: 6ex;" },
+    { css = "width: 7ch;" },
+    { css = "width: 4cap;" },
+    { css = "width: 3lh;" },
+    { css = "width: 20rch;" },
+    { css = "width: 60pt;" },
+    { css = "width: 1in;" },
+    { css = "width: 2cm;" },
 ]

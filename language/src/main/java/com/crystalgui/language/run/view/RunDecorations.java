@@ -40,7 +40,7 @@ public final class RunDecorations implements FileDecorationProvider {
     /** Above {@code WEIGHT_MODIFIED}, below {@code WEIGHT_WARNING}. @see FileDecoration */
     public static final int WEIGHT_RUNNING = 15;
 
-    /** The palette entry in {@code decorations.css}. */
+    /** Its colour is in {@code file-states.css}. */
     public static final String RUNNING_CLASS = "decoration-running";
 
     private final RunSessions sessions;

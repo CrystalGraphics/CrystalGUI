@@ -11,7 +11,8 @@ import com.crystalgui.application.AppContext;
 import com.crystalgui.application.state.Replica;
 import com.crystalgui.core.dispose.Disposable;
 import com.crystalgui.ui.dom.UIElement;
-import com.crystalgui.ui.service.Animation;
+import com.crystalgui.core.signal.Connection;
+import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.core.collection.tree.TreeDataSource;
 import com.crystalgui.widget.collection.tree.TreeRenderer;
 import com.crystalgui.core.collection.tree.TreeRow;
@@ -53,8 +54,8 @@ final class InspectorView extends UIElement {
     private final List<Node> roots = new ArrayList<>();
     private final Set<String> seen = new HashSet<>();
     final TreeView<Node> tree;
-    private float waited = PERIOD;
-    private final Animation.Hook refresh = this::tick;
+    /** When the last snapshot was taken, on the document's clock, for the rates it shows. */
+    private double shownAt;
 
     InspectorView(AppContext app) {
         this.app = app;
@@ -80,18 +81,24 @@ final class InspectorView extends UIElement {
         // RECENT REQUESTS ARE KEPT ONLY WHILE THIS IS UP; the counts are kept always
         whileConnected(() -> {
             Disposable open = Replica.inspecting();
-            if (document() != null) document().animation().everyIfAbsent(this, refresh);
-            return open::dispose;
+            UIDocument document = document();
+            if (document == null) return open::dispose;
+            // On its first frame, then every PERIOD
+            shownAt = UIDocument.timeOf(this) - PERIOD;
+            document.scheduler().nextFrame(this, this::refresh);
+            Connection every = document.scheduler().repeat(this, PERIOD, this::refresh);
+            return () -> {
+                every.disconnect();
+                open.dispose();
+            };
         });
     }
 
-    private boolean tick(float delta) {
-        waited += delta;
-        if (waited < PERIOD) return true;
-        float seconds = waited;
-        waited = 0f;
+    private void refresh() {
+        double now = UIDocument.timeOf(this);
+        float seconds = (float) (now - shownAt);
+        shownAt = now;
         show(AppInspector.snapshot(app.runtime(), bytes, seconds));
-        return true;
     }
 
     /** The tree for {@code apps}; what appears for the first time opens, so a new application shows its state at once. */

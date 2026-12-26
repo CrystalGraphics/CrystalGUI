@@ -27,8 +27,6 @@ public final class HoverHighlight extends UIElement {
 
     public static final Name NAME = Name.of("hoverhighlight");
 
-    /** The outline. Its colour is this element's own {@code color}, so a theme sets it. */
-    public static final String OVERLAY_CLASS = "__hover-highlight__";
 
     /** The label at the corner — kind, {@code #id}, size. */
     public static final String TAG_PART = "tag";
@@ -45,7 +43,6 @@ public final class HoverHighlight extends UIElement {
     public HoverHighlight(SurfaceContext ctx) {
         super(NAME);
         this.ctx = ctx;
-        addClass(OVERLAY_CLASS);
         set(Attribute.HIT_TEST, false);
         // AND NOT THE ANSWER TO A PICK EITHER. hit-test alone is not enough here: a design surface
         // resolves what is under the pointer with a PICK, which reaches through that attribute on
@@ -119,9 +116,8 @@ public final class HoverHighlight extends UIElement {
     @Override
     protected void connected() {
         super.connected();
-        document().animation().afterLayout(this, delta -> {
+        document().scheduler().afterLayout(this, delta -> {
             placeTag();
-            return true;
         });
     }
 

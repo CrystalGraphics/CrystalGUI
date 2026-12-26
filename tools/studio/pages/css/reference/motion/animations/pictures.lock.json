@@ -1,0 +1,105 @@
+{
+ "accumulate": {
+  "inputs": "7a765f61020396c7",
+  "file": "e9edf73ffde083ee",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "animation-trigger": {
+  "inputs": "0f9bb87f48eec0ee",
+  "file": "72d648d7c6c027b0",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "composition": {
+  "inputs": "ab852fcfe5ddab71",
+  "file": "ea9d5989de85385b",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "count": {
+  "inputs": "2895b340d8036c0e",
+  "file": "7096e8c2bad19c57",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "delay": {
+  "inputs": "8682d474a413918a",
+  "file": "e7c4886608d3a918",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "delay-end": {
+  "inputs": "3353c0d78dad599e",
+  "file": "ea53982e260b003b"
+ },
+ "direction": {
+  "inputs": "b3acdc4fdf3c780d",
+  "file": "bdb4cf84825108a7",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "duration": {
+  "inputs": "cc136262fe5c16ba",
+  "file": "655774336d6592c3",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "fill": {
+  "inputs": "46849530d60367ba",
+  "file": "0c41d7c28f9f8cde",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "keyframe-easing": {
+  "inputs": "08744558f2ad5fd3",
+  "file": "b17f55b94b60cbe8",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "keyframes": {
+  "inputs": "a1b0cdbf79676c0a",
+  "file": "6968b23155abcc06",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "leaving": {
+  "inputs": "97d286d16ccdf8a9",
+  "file": "bdf04ba1af5e08f4",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "more": {
+  "inputs": "7b67bba73d2acc41",
+  "file": "883709c1d795c6e4"
+ },
+ "name": {
+  "inputs": "66f07f2d6cb1cf7a",
+  "file": "0671ec3e84def399",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "overview": {
+  "inputs": "4d220eb1fbc6f649",
+  "file": "4ba8e7063c7a3d69",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "paused": {
+  "inputs": "1783e20506194fa8",
+  "file": "50a7924f19f71477",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "scroll-timeline": {
+  "inputs": "e75beb5bc63c514d",
+  "file": "8a067d0b52cc0bc4",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "shorthand": {
+  "inputs": "5ab774c49e2c2ba8",
+  "file": "70b211aecbd1558f",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "stagger": {
+  "inputs": "b71c79a8c969258d",
+  "file": "cc5e161541c31b84",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "timing": {
+  "inputs": "84b971b0d6d51f50",
+  "file": "663950bab146d602",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "view-timeline": {
+  "inputs": "54f67ec360b78a68",
+  "file": "284fd0b36a4bf7e2",
+  "cursor": "40b74ba2c589d5ac"
+ }
+}

@@ -89,7 +89,7 @@ public final class CanvasOverlayMove {
      */
     public static CanvasOverlayMove install(UIElement panel, UIElement handle, ContainingBlock block) {
         CanvasOverlayMove move = new CanvasOverlayMove(panel, block);
-        handle.onMouseDown.attachListener((element, event) -> {
+        handle.onMouseDown.connect(event -> {
             float rawX = event.getPosition().x(), rawY = event.getPosition().y();
             // A synthesized activation press (Space/Enter on a focused element) carries the cursor's
             // position, which may be nowhere near the handle. Honouring one would teleport the panel.
@@ -108,7 +108,7 @@ public final class CanvasOverlayMove {
                     (mouseX, mouseY, startX, startY, deltaX, deltaY) -> move.moveBy(deltaX, deltaY))
                     .follows(panel, container);
             event.stopPropagation();
-        }, false, true);
+        });
         return move;
     }
 

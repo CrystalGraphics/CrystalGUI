@@ -1,0 +1,6 @@
+/* The zoom bubble's buttons keep their built-in look. */
+
+.zoom-step,
+.zoom-reset {
+    all: revert;
+}
