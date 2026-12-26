@@ -1,5 +1,7 @@
 package com.crystalgui.style.property.visual.rule;
 
+import java.util.StringJoiner;
+import java.util.function.BinaryOperator;
 import com.crystalgui.style.CssParsingUtil;
 
 import java.util.ArrayList;
@@ -32,7 +34,9 @@ public final class RuleList<T> {
     }
 
     private final List<Item<T>> items;
-    private final String text;
+    /** Null on a blended list until it is asked for. */
+    private String text;
+    private Function<T, String> writer;
     private final boolean hasAuto;
 
     private RuleList(List<Item<T>> items, String text, boolean hasAuto) {
@@ -92,6 +96,62 @@ public final class RuleList<T> {
         return new RuleList<>(List.copyOf(items), raw.trim(), auto);
     }
 
+    /**
+     * Between two lists, as CSS blends them: numbered repeats written out, values paired by cycling the shorter run, and
+     * {@code repeat(auto, ...)} paired with its like between runs of the same length. Null where the two have nothing
+     * between them: {@code one} returns null for such a pair.
+     */
+    static <T> RuleList<T> blend(RuleList<T> from, RuleList<T> to, BinaryOperator<T> one, Function<T, String> writer) {
+        List<List<T>> a = from.runs(), b = to.runs();
+        if (a == null || b == null || a.get(1).isEmpty() != b.get(1).isEmpty()) return null;
+        boolean auto = !a.get(1).isEmpty();
+        List<Item<T>> items = new ArrayList<>();
+        for (int run = 0; run < 3; run++) {
+            List<T> x = a.get(run), y = b.get(run);
+            // Either side of an auto repeat the two must agree on how many there are
+            if (auto && run != 1 && x.size() != y.size()) return null;
+            // With no auto repeat everything is the first run
+            if (x.isEmpty() || y.isEmpty()) continue;
+            int count = x.size(), rest = y.size();
+            while (rest != 0) {
+                int next = count % rest;
+                count = rest;
+                rest = next;
+            }
+            count = x.size() / count * y.size();
+            if (count > MOST) return null;
+            List<T> mixed = new ArrayList<>(count);
+            for (int i = 0; i < count; i++) {
+                T value = one.apply(x.get(i % x.size()), y.get(i % y.size()));
+                if (value == null) return null;
+                mixed.add(value);
+            }
+            if (run == 1) items.add(new Item<>(AUTO, List.copyOf(mixed), true));
+            else for (T value : mixed) items.add(new Item<>(1, List.of(value), false));
+        }
+        RuleList<T> blended = new RuleList<>(List.copyOf(items), null, auto);
+        blended.writer = writer;
+        return blended;
+    }
+
+    /** More values than any container has gaps for, past which a list is not written out. */
+    private static final int MOST = 1000;
+
+    /** The values before the auto repeat, those it repeats, and those after; null past {@link #MOST}. */
+    private List<List<T>> runs() {
+        List<T> before = new ArrayList<>(), repeated = new ArrayList<>(), after = new ArrayList<>();
+        for (Item<T> item : items) {
+            if (item.count() == AUTO) {
+                repeated.addAll(item.values());
+                continue;
+            }
+            List<T> into = repeated.isEmpty() ? before : after;
+            if ((long) item.count() * item.values().size() > MOST - into.size()) return null;
+            for (int i = 0; i < item.count(); i++) into.addAll(item.values());
+        }
+        return List.of(before, repeated, after);
+    }
+
     public List<Item<T>> items() {
         return items;
     }
@@ -128,16 +188,28 @@ public final class RuleList<T> {
 
     @Override
     public boolean equals(Object other) {
-        return other instanceof RuleList<?> list && text.equals(list.text);
+        if (!(other instanceof RuleList<?> list)) return false;
+        // Two blends are told apart by their values, so that a frame writes no text
+        if (text == null && list.text == null) return items.equals(list.items);
+        return toString().equals(list.toString());
     }
 
     @Override
     public int hashCode() {
-        return text.hashCode();
+        return toString().hashCode();
     }
 
     @Override
     public String toString() {
+        if (text == null) {
+            StringJoiner out = new StringJoiner(", ");
+            for (Item<T> item : items) {
+                StringJoiner values = new StringJoiner(", ");
+                for (T value : item.values()) values.add(writer.apply(value));
+                out.add(item.count() == AUTO ? "repeat(auto, " + values + ")" : values.toString());
+            }
+            text = out.toString();
+        }
         return text;
     }
 }

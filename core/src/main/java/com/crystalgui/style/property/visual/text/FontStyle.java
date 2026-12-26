@@ -60,6 +60,7 @@ public record FontStyle(boolean italic, float angle) {
      */
     public static FontStyle interpolate(FontStyle from, FontStyle to, float t) {
         if (from.italic || to.italic) return t < 0.5f ? from : to;
-        return oblique(from.angle + (to.angle - from.angle) * t);
+        // An easing that overshoots stops at the angles there are
+        return oblique(Math.max(-90f, Math.min(90f, from.angle + (to.angle - from.angle) * t)));
     }
 }
