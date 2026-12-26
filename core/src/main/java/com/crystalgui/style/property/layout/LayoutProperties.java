@@ -112,8 +112,8 @@ public class LayoutProperties {
     public static final StyleProperty<LengthPercentageAuto> BORDER_BOTTOM = create("border-bottom-width", LengthPercentageAuto.ZERO)
             .refusing(CssRefusals.NEGATIVE.or(CssRefusals.AUTO)).parsing(LineWidthKeywords::reading);
 
-    public static final StyleProperty<LengthPercentageAuto> ROW_GAP = gap(create("row-gap", LengthPercentageAuto.ZERO));
-    public static final StyleProperty<LengthPercentageAuto> COLUMN_GAP = gap(create("column-gap", LengthPercentageAuto.ZERO));
+    public static final StyleProperty<LengthPercentageAuto> ROW_GAP = gap(create("row-gap", LengthPercentageAuto.AUTO));
+    public static final StyleProperty<LengthPercentageAuto> COLUMN_GAP = gap(create("column-gap", LengthPercentageAuto.AUTO));
     /** Two lengths, column then row — the pair its parser splits on whitespace. */
     public static final StyleProperty<LPSize> GAP = create("gap", LPSize.ZERO)
             .refusing(raw -> CssParsingUtil.splitTopLevelSpaces(raw.trim()).size() > 2)

@@ -199,6 +199,14 @@ public final class WebCompat {
     }
 
     /** Two basic shapes as {@code clip-path} blends them; anything else swaps halfway. */
+    /** Two lengths in pixels, never below 0; anything else swaps halfway. */
+    private static String blendPixels(String from, String to, float t) {
+        CssLength a = CssLength.parse(from), b = CssLength.parse(to);
+        if (a == null || b == null || a.unit() != CssLength.Unit.PX || b.unit() != CssLength.Unit.PX) return t < 0.5f ? from : to;
+        float mixed = Math.max(0f, a.value() + (b.value() - a.value()) * t);
+        return (mixed == (int) mixed ? String.valueOf((int) mixed) : String.valueOf(mixed)) + "px";
+    }
+
     /** A count of lines: a whole number, one at least. */
     private static String blendLines(String from, String to, float t) {
         int a = Integer.parseInt(from.replace("+", "")), b = Integer.parseInt(to.replace("+", ""));
@@ -313,7 +321,8 @@ public final class WebCompat {
             .setAllowTransition(true).setInterpolator(WebCompat::blendLines);
     public static final StyleProperty<String> PAGE = prop("page", "auto", false, v -> ident(v));
     public static final StyleProperty<String> COLUMN_HEIGHT = prop("column-height", "auto", false,
-            v -> v.equals("auto") || length(v, false));
+            v -> v.equals("auto") || length(v, false))
+            .setAllowTransition(true).setInterpolator(WebCompat::blendPixels);
     public static final StyleProperty<String> COLUMN_WRAP = keyword("column-wrap", "auto", false, "auto", "nowrap", "wrap");
     public static final StyleProperty<String> FLEX_LINE_COUNT = prop("flex-line-count", "1", false, v -> integer(v, 1));
     public static final StyleProperty<String> BASELINE_SOURCE = keyword("baseline-source", "auto", false,
