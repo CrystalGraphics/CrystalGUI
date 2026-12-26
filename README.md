@@ -20,7 +20,7 @@ anything newer.
   can search, change and listen to, arranged with flexbox, grid, masonry and more.
 - **[A full animation engine](#a-full-animation-engine-where-every-change-flows).** The web's own animation engine, in Java:
   menus that slide, pages that turn into each other, and drawers you can throw.
-- **[A full SVG engine](#a-full-svg-engine-where-every-shape-is-alive).** With full SMIL parity, every filter effect, and
+- **[A full SVG engine](#a-full-svg-engine-where-every-shape-is-alive).** With SMIL animations, every filter effect, and
   shapes you can style, click and drag.
 - **[Looks beyond the web](#looks-beyond-the-web-real-glass-photoshop-effects-and-your-own-shaders).** Glass that bends light,
   Photoshop's layer styles and your own shaders, all from CSS.
@@ -217,15 +217,14 @@ And it goes further than a browser does:
 <!-- DRAFT PICTURE, transit map: end -->
 
 Most UI libraries can load an SVG as a picture. Here, every shape in it is a real element that you can style, animate and
-click. CrystalGUI takes nearly every SVG element that Chromium does, and we compare what it draws with Chrome, using the
-browsers' own test pictures. By the tests' own rule, **75% of the still pictures** (570 of 753) and **91% of the SMIL animations**
-(68 of 74) match.
+click. CrystalGUI takes nearly every SVG element that Chromium does. We check what it draws with the browsers' own tests, and
+[the scores are in the table](#how-close-is-it-to-chrome).
 
 - **Draw anything:** paths, gradients, patterns, markers, masks, clipping, nested drawings, and shapes you reuse
 - **All of SVG's filter effects:** blur, lighting, noise, distortion and the rest, joined together however you like. Any
   element can use them, not only a drawing.
 - **Real text:** along a curve, from top to bottom, letter by letter, or stretched to fit a width. People can select it.
-- **Full SMIL parity with Chromium.** SMIL is SVG's own animation language, and its timing here is ported from Chromium's
+- **SMIL animations, timed the way Chromium times them.** SMIL is SVG's own animation language, and our timing is ported from Chromium's
   engine. With `animate`, `animateTransform`, `animateMotion` and `set`, shapes turn into other shapes, follow a path, and wait
   for each other or for a click.
 
@@ -237,7 +236,7 @@ And a drawing can do what a button can:
 - **Put real widgets inside it,** such as a button on a map
 - **Build it or change it in Java** while it's on the screen, and measure any shape or path
 
-The main thing missing is scripts: any inside an SVG file don't run.
+The main feature missing is scripts: any inside an SVG file don't run.
 
 [The SVG guides](https://github.com/CrystalGraphics/CrystalGUI-Docs/blob/main/svg/README.md) start from your first circle.
 
