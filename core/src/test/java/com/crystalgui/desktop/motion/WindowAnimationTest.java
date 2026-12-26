@@ -1,5 +1,7 @@
 package com.crystalgui.desktop.motion;
 
+import com.crystalgui.style.animation.Animation;
+
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.style.property.visual.transform.Transform;
 import com.crystalgui.core.window.WindowPolicy;
@@ -12,10 +14,12 @@ import com.crystalgui.desktop.window.WindowFrame;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
+import com.crystalgui.style.animation.CompositorAnimation;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotEquals;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 /**
@@ -55,7 +59,7 @@ public class WindowAnimationTest extends UiDocumentTestBase {
 
     /** AND PUT IT BACK. The flag is STATIC, so leaving it off leaks into every later test in the
      *  run -- a governance test that asks whether every shipped rule still matches something then
-     *  finds `taskbar .__entry__.__animating__` matching nothing, because nothing animates. */
+     *  finds `.taskbar-entry:state(animating)` matching nothing, because nothing animates. */
     @After
     public void restoreAnimationsAfterTheFixture() {
         Desktop.setAnimationsEnabled(true);
@@ -242,27 +246,54 @@ public class WindowAnimationTest extends UiDocumentTestBase {
     }
 
     /**
-     * <b>A stalled frame cannot swallow a whole animation.</b>
+     * <b>Where a compositor presents the desktop, the flight is the compositor's.</b>
      *
-     * <p>The first document of a session opens while the editor is still being constructed and its shaders
-     * compiled, so the frame loop is stalled: the probe measured two frames 154ms apart for a 150ms
-     * animation, which completed on its second tick having drawn a single frame. Nobody saw that 154ms —
-     * nothing was drawn during it — so charging the animation for it animates against time the user never
-     * observed.</p>
-     *
-     * <p>An animation advances by RENDERED time, in capped steps, which is the same frame-loop guard that
-     * stops physics spiralling on a slow frame.</p>
+     * <p>A stalled document frame then costs the flight nothing: the compositor plays it at the display's rate on the
+     * render thread, starting at the present of the frame carrying it, so the first window of a session (opening while
+     * the editor is built and its shaders compiled) is seen whole. Without a compositor, a flight runs on the document's
+     * time as any main-thread animation does.</p>
      */
     @Test
-    public void aStalledFrameDoesNotConsumeTheWholeAnimation() throws InterruptedException {
-        WindowFrame frame = Desktop.of(document).addWindow(new WindowFrame("Stall"));
-        frame.resizeTo(200, 140);
+    public void theFlightIsPromotedWhereACompositorPresentsTheDesktop() {
+        enableAnimations();
+        try {
+            document.styles().animations().compositor(() -> true, () -> 1);
+            // Opaque: glass is drawn in place, behind whatever moves, so a glass window stays the document's
+            document.styles().addStylesheet(StyleSheet.parse(".opaque { backdrop-filter: none !important; }"));
+            WindowFrame frame = new WindowFrame("Promoted");
+            frame.addClass("opaque");
+            Desktop.of(document).addWindow(frame);
+            frame.resizeTo(200, 140);
+            frame();
+            frame();
+            CompositorAnimation flight = document.styles().animations().promoted(frame);
+            assertNotNull("the open flight is on the compositor", flight);
+            assertTrue("it starts at the present of the frame carrying it", flight.pending());
+        } finally {
+            disableAnimations();
+        }
+    }
 
-        frame();                 // the clock starts here
-        Thread.sleep(400L);      // ...and the loop stalls for longer than the animation lasts
+    /**
+     * Brought back before its minimise landed, the window's flight turns back from where it is and lands at rest, still
+     * on screen: the hide its minimise would have ended in never runs.
+     */
+    @Test
+    public void activatedMidMinimiseTheFlightTurnsBack() {
+        WindowFrame frame = open(WindowPolicy.HIDE_ON_CLOSE);
+        frame.minimize();
         frame();
-
-        assertTrue("one stalled frame ran the animation to completion -- it is advancing on wall time "
-                + "rather than on rendered time", frame.isAnimating());
+        frame();
+        frame();
+        assertTrue("its minimise is flying", frame.hasState(WindowAnimator.MINIMISING));
+        Desktop.of(document).windowManager().activate(frame);
+        boolean turned = false;
+        for (Animation each : frame.getAnimations()) turned |= each.playbackRate() < 0;
+        assertTrue("its flight plays backwards from where it is", turned);
+        for (int i = 0; i < 60 && frame.isAnimating(); i++) frame();
+        frame();
+        assertEquals("still on screen", WindowState.VISIBLE, frame.state());
+        assertFalse("its flight is over", frame.hasState(WindowAnimator.MINIMISING));
+        assertTrue("at rest", frame.getAnimations().isEmpty());
     }
 }

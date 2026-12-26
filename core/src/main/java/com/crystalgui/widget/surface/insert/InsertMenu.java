@@ -52,7 +52,7 @@ public final class InsertMenu extends CreateMenu<InsertMenu.Row, Insertable> {
 
     public static final Name NAME = Name.of("insertmenu");
 
-    public static final String HEADER_CLASS = "__insert-header__";
+    public static final String HEADER_CLASS = "insert-menu-header";
 
     /** A row: either a folder with children, or one offer. */
     public record Row(String label, @Nullable Insertable offer, List<Row> children) {
@@ -126,7 +126,7 @@ public final class InsertMenu extends CreateMenu<InsertMenu.Row, Insertable> {
 
         searchField().claimKeys((key, typed, modifiers) -> key == CgKeyCodes.KEY_TAB && onCycle.hasListeners()
                 && !CgModifiers.hasCtrl(modifiers) && !CgModifiers.hasAlt(modifiers) && !CgModifiers.hasSuper(modifiers));
-        searchField().onKeyDown.attachListener((element, event) -> {
+        searchField().onKeyDown.connect(event -> {
             if (event.getKeyCode() != CgKeyCodes.KEY_TAB || !onCycle.hasListeners()) return;
             // A HELD Ctrl, Alt or Super makes the chord somebody else's -- the window switcher's, today.
             int modifiers = event.getModifiers();
@@ -134,7 +134,7 @@ public final class InsertMenu extends CreateMenu<InsertMenu.Row, Insertable> {
             onCycle.emit(CgModifiers.hasShift(modifiers) ? -1 : 1);
             event.stopPropagation();
             event.preventDefault();
-        }, false, true);
+        });
         treeView().onSelectionChanged.connect(indices -> describeHighlighted());
         searchBox().setPlaceholder("Search to insert");
     }

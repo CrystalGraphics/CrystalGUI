@@ -57,7 +57,7 @@ public final class SystemMenu {
      * the strip's point of view a jump list and a hover preview are the same object — a panel belonging
      * to one entry, floating above it — and they read as one idea only if they are drawn as one.</p>
      */
-    public static final String JUMP_LIST_CLASS = "__jump-list__";
+    public static final String JUMP_LIST_CLASS = "jump-list";
 
     /**
      * On a jump list for the one frame before it is placed — its <b>starting</b> values, not its resting
@@ -68,7 +68,7 @@ public final class SystemMenu {
      * transitionable, so the engine eases toward it and the cleanup retargets it back — nothing animates,
      * and nothing reports that nothing did.</p>
      */
-    public static final String RISING_CLASS = "__rising__";
+    public static final String RISING_STATE = "rising";
 
     private SystemMenu() {
     }
@@ -173,7 +173,7 @@ public final class SystemMenu {
         // STARTING ones are the class -- never the other way round. A one-frame write from Java is
         // itself transitionable, so the engine eases toward it and the cleanup retargets it back:
         // nothing animates, and no test sees it.
-        menu.addClass(RISING_CLASS);
+        menu.setState(RISING_STATE, true);
 
         // ANCHORED TO THE ENTRY, not to the pointer -- showFor rather than showAt.
         //
@@ -198,10 +198,10 @@ public final class SystemMenu {
         // promoted -- zero -- and the centring resolves against nothing, then corrects on the next
         // frame as a visible jump. Popover, Tooltip and InputDialog all place themselves here for the
         // same reason. Owned by the MENU, so closing it drops the hook.
-        window.animation().afterLayout(menu, delta -> {
-            if (menu.parent() == null) return false;
+        window.scheduler().afterLayout(menu, (delta, self) -> {
+            if (menu.parent() == null) { self.disconnect(); return; }
             Box box = menu.box();
-            if (box == null || box.width() <= 0f || box.height() <= 0f) return true;
+            if (box == null || box.width() <= 0f || box.height() <= 0f) return;
 
             // THE ANCHOR IN ROOT SPACE, never its own getRuntimeCache().
             //
@@ -211,7 +211,7 @@ public final class SystemMenu {
             // itself works in, and the one the hover previews use for this identical placement.
             AnchoredPlacement.Rect on = AnchoredPlacement.anchorRectInRoot(anchor, window);
             Box root = window.box();
-            if (on == null || root == null) return true;
+            if (on == null || root == null) return;
 
             float centred = on.x() + (on.width() - box.width()) / 2f;
             // RE-CLAMPED, or an entry near either end of a centred strip pushes its menu off screen --
@@ -226,8 +226,8 @@ public final class SystemMenu {
             // DROPPED ONCE IT IS PLACED, which starts the rise. Doing it before the placement would
             // animate from wherever the unmeasured first frame put it, which is a rise from the wrong
             // place -- the panel would slide sideways as well as up.
-            menu.removeClass(RISING_CLASS);
-            return false;
+            menu.setState(RISING_STATE, false);
+            { self.disconnect(); return; }
         });
         return menu;
     }

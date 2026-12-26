@@ -48,7 +48,6 @@ import com.crystalgui.ui.contract.State;
 import com.crystalgui.ui.contract.WidgetContract;
 import com.crystalgui.ui.contract.WidgetContracts;
 import com.crystalgui.ui.dom.Attribute;
-import com.crystalgui.ui.dom.ClassNames;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.UIElement;
@@ -91,10 +90,10 @@ public final class BuilderInspectorSections {
     public static final String DOCUMENT_TAB = "Document";
 
     /** On a row whose value has no effect in the node's current state — Grow while it is absolute. */
-    public static final String INACTIVE_CLASS = "__inactive__";
+    public static final String INACTIVE_STATE = "inactive";
 
     /** On a row whose value was set — Unity's override bar: the rows a node changes stand out. */
-    public static final String SET_CLASS = "__set__";
+    public static final String SET_STATE = "set";
 
     /** The attributes worth a row of their own; the rest fold under Advanced. */
     private static final List<Attribute<?>> COMMON_ATTRIBUTES =
@@ -214,7 +213,7 @@ public final class BuilderInspectorSections {
             NodeFields fields = editable(context, node);
             if (fields == null) {
                 live(form, "id", "Id", () -> node.getId() == null ? "" : node.getId());
-                live(form, "classes", "Classes", () -> String.join(" ", ClassNames.authored(node.classes())));
+                live(form, "classes", "Classes", () -> String.join(" ", node.classes()));
                 return;
             }
             form.prop(ConfigDescriptor.text("id", "Id")
@@ -406,7 +405,7 @@ public final class BuilderInspectorSections {
         /** The classes all of {@code nodes} have; a change adds or removes on each, as one step. */
         private static Property<List<String>> sharedClasses(List<UIElement> nodes, NodeFields fields) {
             Supplier<List<String>> shared = () -> {
-                List<String> common = new ArrayList<>(ClassNames.authored(nodes.get(0).classes()));
+                List<String> common = new ArrayList<>(nodes.get(0).classes());
                 for (UIElement node : nodes) common.retainAll(node.classes());
                 return common;
             };
@@ -414,7 +413,7 @@ public final class BuilderInspectorSections {
                 List<String> was = shared.get();
                 List<BuilderEdit> edits = new ArrayList<>();
                 for (UIElement node : nodes) {
-                    List<String> before = ClassNames.authored(node.classes());
+                    List<String> before = List.copyOf(node.classes());
                     List<String> after = new ArrayList<>(before);
                     after.removeIf(name -> was.contains(name) && !wanted.contains(name));
                     for (String name : wanted) if (!after.contains(name)) after.add(name);
@@ -606,8 +605,7 @@ public final class BuilderInspectorSections {
                     boolean absolute = isAbsolute(node);
                     for (Configurator row : itemRows) {
                         row.control().set(Attribute.INERT, absolute);
-                        if (absolute) row.addClass(INACTIVE_CLASS);
-                        else row.removeClass(INACTIVE_CLASS);
+                        row.setState(INACTIVE_STATE, absolute);
                     }
                 });
             }
@@ -955,9 +953,8 @@ public final class BuilderInspectorSections {
             setDisplayed(false);
             onConnected(() -> {
                 UIDocument window = document();
-                if (window != null) window.animation().afterLayout(this, delta -> {
+                if (window != null) window.scheduler().afterLayout(this, delta -> {
                     this.follow.run();
-                    return true;
                 });
             });
         }
@@ -972,8 +969,7 @@ public final class BuilderInspectorSections {
     /** Marks a row while {@code isSet} holds, following the value as it changes. */
     private static void markSet(Configurator row, Supplier<Boolean> isSet) {
         Runnable follow = () -> {
-            if (isSet.get()) row.addClass(SET_CLASS);
-            else row.removeClass(SET_CLASS);
+            row.setState(SET_STATE, isSet.get());
         };
         follow.run();
         if (row.control() instanceof ValueControl<?> control) {
@@ -996,7 +992,7 @@ public final class BuilderInspectorSections {
         ClassChips chips = new ClassChips(ConfigDescriptor.of(id, "Classes", ConfigDescriptor.Kind.ARRAY)
                 .tooltip("class")
                 .description("The names .class selectors match. An outlined chip is a class no sheet mentions."), value.get());
-        chips.setAccepts(name -> !ClassNames.isEngine(name) && name.matches("[\\w-]+"));
+        chips.setAccepts(name -> name.matches("[\\w-]+"));
         // ONCE PER FORM: every rule of every installed sheet is walked, and the flag is asked per chip per redraw.
         // The sheets do not change while a form is on screen; a rebuild asks again.
         Set<String>[] known = new Set[1];
@@ -1029,7 +1025,7 @@ public final class BuilderInspectorSections {
     /** Adds the classes in {@code tests}, those in their brackets included. */
     private static void collectClasses(List<SimpleSelector> tests, Set<String> into) {
         for (SimpleSelector test : tests) {
-            if (test.kind() == SimpleSelector.Kind.CLASS && !ClassNames.isEngine(test.name())) into.add(test.name());
+            if (test.kind() == SimpleSelector.Kind.CLASS) into.add(test.name());
             if (test.list() == null) continue;
             for (Selector each : test.list().selectors()) {
                 for (CompoundSelector compound : each.compounds()) collectClasses(compound.simple(), into);

@@ -1,0 +1,65 @@
+# The pictures in docs/css/reference/at-rules/supports.md, in order.
+#   python tools/studio/studio.py take css/reference/at-rules/supports
+#
+# A gold badge on a slate card, with the page's two rules. The @supports block cuts it into a triangle, so a triangle
+# is a true condition and a square a false one. Each card of the montage swaps in its own condition.
+
+page = "docs/css/reference/at-rules/supports.md"
+images = "docs/images/css/reference/at-rules/supports"
+examples = []
+
+[defaults]
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ class = "badge" }] }] }] }
+window = [20, 40, 700, 420]
+crop = ".scene"
+scale = 4
+cursor = false
+
+[[picture]]
+name = "overview"
+columns = 2
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 360px; height: 180px; align-items: center; justify-content: center; background: #1e2227; }
+.card { width: 330px; height: 150px; align-items: center; justify-content: center; background: #475569; }
+.badge { width: 110px; height: 110px; }
+
+.badge {
+    background: #d9a93f;
+}
+"""
+panel = [
+    { label = "only the first rule" },
+    { label = "with the @supports block", rules = "@supports (clip-path: polygon(0 0, 100% 0, 50% 100%)) {\n    .badge {\n        clip-path: polygon(0 0, 100% 0, 50% 100%);\n    }\n}" },
+]
+
+[[picture]]
+name = "conditions"
+columns = 3
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 360px; height: 180px; align-items: center; justify-content: center; background: #1e2227; }
+.card { width: 330px; height: 150px; align-items: center; justify-content: center; background: #475569; }
+.badge { width: 110px; height: 110px; }
+
+.badge {
+    background: #d9a93f;
+}
+
+@supports CONDITION {
+    .badge {
+        clip-path: polygon(0 0, 100% 0, 50% 100%);
+    }
+}
+"""
+panel = [
+    { label = "(clip-path: polygon(...))", change = [["CONDITION", "(clip-path: polygon(0 0, 100% 0, 50% 100%))"]] },
+    { label = "(display: contents)", change = [["CONDITION", "(display: contents)"]] },
+    { label = "not (display: contents)", change = [["CONDITION", "not (display: contents)"]] },
+    { label = "(display: grid) and (display: contents)", change = [["CONDITION", "(display: grid) and (display: contents)"]] },
+    { label = "selector(:has(a))", change = [["CONDITION", "selector(:has(a))"]] },
+    { label = "font-tech(color-COLRv1)", change = [["CONDITION", "font-tech(color-COLRv1)"]] },
+    { label = "(display: grid) and (gap: 4px)", change = [["CONDITION", "(display: grid) and (gap: 4px)"]] },
+    { label = "(glow-size: 4px)", change = [["CONDITION", "(glow-size: 4px)"]] },
+    { label = "(speak: none)", change = [["CONDITION", "(speak: none)"]] },
+]

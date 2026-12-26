@@ -186,13 +186,12 @@ public class SceneMarker extends UIElement {
 
     /** Whether its label shows always rather than on hover. */
     public SceneMarker pinned(boolean on) {
-        if (on) addClass(PINNED);
-        else removeClass(PINNED);
+        setState(PINNED, on);
         return this;
     }
 
     public boolean isPinned() {
-        return hasClass(PINNED);
+        return hasState(PINNED);
     }
 
     /** The block it marks, or null for a box, line or point. */

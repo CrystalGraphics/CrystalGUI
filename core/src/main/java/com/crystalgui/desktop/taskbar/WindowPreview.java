@@ -50,11 +50,11 @@ public class WindowPreview extends UIElement {
      */
     public static final Name NAME = DesktopKinds.WINDOW_PREVIEW;
 
-    public static final String PREVIEW_CLASS = "__window-preview__";
-    public static final String HEADER_CLASS = "__preview-header__";
-    public static final String TITLE_CLASS = "__preview-title__";
-    public static final String CLOSE_CLASS = "__preview-close__";
-    public static final String ICON_CLASS = "__pre-icon__";
+    public static final String PREVIEW_CLASS = "window-preview";
+    public static final String HEADER_CLASS = "window-preview-header";
+    public static final String TITLE_CLASS = "window-preview-title";
+    public static final String CLOSE_CLASS = "window-preview-close";
+    public static final String ICON_CLASS = "window-preview-icon";
 
     private final UIElement header = new UIElement();
     private final WindowIcon icon = new WindowIcon();
@@ -110,10 +110,10 @@ public class WindowPreview extends UIElement {
         // A PRESS ANYWHERE THAT IS NOT THE CLOSE BUTTON activates the window. On the bubble phase, so a
         // press on the button itself is that button's -- the two booleans are additive, and target-only
         // would never hear a press that landed on a child at all.
-        events.getGroup(MouseEvent.Down.class).attachListener((element, event) -> {
+        events.getGroup(MouseEvent.Down.class).connect(event -> {
             if (isWithin(((UIElement) event.getTarget()), close)) return;
             onActivated.emit();
-        }, false, true);
+        });
     }
 
     private static boolean isWithin(@Nullable UIElement element, UIElement ancestor) {
@@ -214,10 +214,10 @@ public class WindowPreview extends UIElement {
         return setFrame(frame, 0L);
     }
 
-    /** Points the preview at a window, cross-fading the picture from the last one over {@code fadeNanos}. */
-    public WindowPreview setFrame(@Nullable WindowFrame frame, long fadeNanos) {
+    /** Points the preview at a window, cross-fading the picture from the last one over {@code fadeSeconds}. */
+    public WindowPreview setFrame(@Nullable WindowFrame frame, double fadeSeconds) {
         this.frame = frame;
-        thumbnail.setFrame(frame, fadeNanos);
+        thumbnail.setFrame(frame, fadeSeconds);
         String text = frame == null ? "" : frame.getTitle();
         title.setText(text);
         titleTooltip.setText(text);

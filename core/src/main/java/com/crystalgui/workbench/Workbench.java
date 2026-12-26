@@ -1,7 +1,7 @@
 package com.crystalgui.workbench;
 
 
-import com.crystalgui.ui.service.Animation;
+import com.crystalgui.ui.service.FrameScheduler;
 import com.crystalgui.workbench.explorer.ExplorerCommands;
 import com.crystalgui.workbench.chrome.menu.ChromeCommands;
 import com.crystalgui.workbench.extension.ProjectExtension;
@@ -150,7 +150,7 @@ import com.crystalgui.text.lang.ProjectSourcesRegistry;
  * documents and everything it registered process-wide. A workbench is not reusable afterwards.</p>
  */
 public class Workbench extends UIElement implements WorkbenchContext, DataProvider, Disposable {
-    /** The shell. `ua/workbench.css` names the tag. */
+    /** The shell. `workbench/workbench.css` names the tag. */
     public static final Name NAME = Name.of("workbench");
 
 
@@ -177,11 +177,10 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
      */
     public static final String PATH_STATE = DockPanelRef.PATH;
 
-    /** UNIQUE, never the shared "__content__" -- see ProjectFileTree.CONTENT_CLASS. */
-    public static final String CONTENT_CLASS = "__workbench-content__";
+    public static final String CONTENT_CLASS = "workbench-content";
 
     /** The dock, so the stylesheet can size it against the activity bar beside it. */
-    public static final String DOCK_CLASS = "__dock__";
+    public static final String DOCK_CLASS = "workbench-dock";
 
     /**
      * On every editor opened for a file, so the sheet can give it a size.
@@ -192,11 +191,11 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
      * lays out ZERO pixels tall and paints a blank pane while holding the file perfectly well: the read
      * succeeds, the status line says "opened README.md", and there is nothing on screen.</p>
      *
-     * <p>A class rather than a Java-side size, per the widget rule — geometry lives in {@code
-     * default.css}. A bare {@code texteditor} rule would reach every editor in the engine, including the
+     * <p>A class rather than a Java-side size, per the widget rule — geometry lives in
+     * the built-in stylesheet. A bare {@code texteditor} rule would reach every editor in the engine, including the
      * ones a page deliberately gives a fixed height.</p>
      */
-    public static final String FILE_EDITOR_CLASS = "__file-editor__";
+    public static final String FILE_EDITOR_CLASS = "file-editor";
 
     /**
      * Marks an editor showing something the workspace does not contain -- a decompiled class.
@@ -205,7 +204,7 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
      * way a stylesheet cares about, and adding a second class rather than swapping the first is what
      * lets a theme leave it alone and still have it look right.</p>
      */
-    public static final String VIEWER_CLASS = "__viewer__";
+    public static final String VIEWER_CLASS = "file-viewer";
 
     /**
      * The decoration a viewer tab carries. @see #tabDecorationFor
@@ -571,7 +570,7 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
     @Override
     protected void connected() {
         super.connected();
-        if (document() != null) document().animation().everyIfAbsent(this, tickHook);
+        if (document() != null) document().scheduler().everyIfAbsent(this, tickHook);
         UIDocument current = document();
         // JOINING A WINDOW IS WHAT LETS A WINDOWED TOOL WINDOW FINALLY OPEN. A session restore can run
         // before the tree is attached -- a host that restores on its first frame does so before anything
@@ -584,13 +583,12 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
         // ProjectFileTree's deferred refresh follows, and for the same reason: an attach is not a moment
         // to build things in.
         if (current != null) {
-            current.animation().every(this, deltaSeconds -> {
+            current.scheduler().nextFrame(this, () -> {
                 if (toolWindowManager != null) toolWindowManager.retryPendingShows();
                 // ...AND ANYTHING ELSE THAT NEEDED A WINDOW. A session restore of torn-out editor
                 // windows has the identical problem and the identical deadline, so it rides the same
                 // deferral rather than growing a second one that could drift from it.
                 onDidJoinWindow.emit();
-                return false;
             });
         }
         // THE WORKSPACE'S PROBLEM COUNT IS A CLAIM ON A SCREEN, so it belongs to an ATTACHED workbench.
@@ -1416,7 +1414,7 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
         // BEING DOCKED DOES NOT SIZE A PANEL, and every one of them had to say so itself. The tab's pane
         // fills its group and the panel inside it was still content-sized, so a panel with rows in it
         // laid out at nothing and read as empty -- the fourth time this same omission was found and
-        // given to one more container by hand. The class is the engine's half; ua/workbench.css has the
+        // given to one more container by hand. The class is the engine's half; workbench/workbench.css has the
         // three declarations. @see PANEL_CONTENT_CLASS
         built.addClass(PANEL_CONTENT_CLASS);
         if (kind.isPersistent()) built.set(Attribute.SESSION_PERSISTENT, true);
@@ -1430,7 +1428,7 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
      * <p>A panel author states what goes <em>inside</em> their panel; that the panel itself fills the
      * dock is the dock's business and is no longer theirs to remember.</p>
      */
-    public static final String PANEL_CONTENT_CLASS = "__panel-content__";
+    public static final String PANEL_CONTENT_CLASS = "panel-content";
 
     /** What {@link #registerToolWindow} has built, so a rebuilt strip gets the same panel back. */
     private final Map<String, UIElement> toolWindowViews = new HashMap<>();
@@ -2100,8 +2098,8 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
         super.disconnected();
     }
 
-    /** Held, so the service can tell it is already live. @see Animation#everyIfAbsent */
-    private final Animation.Hook tickHook = this::tick;
+    /** Held, so the service can tell it is already live. @see FrameScheduler#everyIfAbsent */
+    private final FrameScheduler.StoppingHook tickHook = this::tick;
 
     @Nullable
     private DiagnosticSet boundTo;
@@ -2112,8 +2110,8 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
     // to registerCommands (once per class), the tree binds its own bare keys in bindKeys (once per
     // instance), and the context menu is wired at construction. Nothing is left to do per frame.
 
-    private boolean tick(float deltaSeconds) {
-        if (document() == null) return false;
+    private void tick(float deltaSeconds, Connection self) {
+        if (document() == null) { self.disconnect(); return; }
         // A VIEW BUILT THIS FRAME SAYS SO ON THE NEXT ONE, once the dock has it in the tree.
         editors.flushPendingActivation();
         // A few directories a frame, until the workspace is walked. Go to File searches what this has
@@ -2139,7 +2137,7 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
         // with no error at all. Moving it off the frame needs a session-opened announcement, which is
         // W3b's territory rather than this one's.
         projectListing.loadProjects(() -> { }, () -> { });
-        return true;
+        return;
     }
 
     /**

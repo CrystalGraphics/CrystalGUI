@@ -1,0 +1,142 @@
+/* Failure window: says that an app stopped working, and why.
+ *
+ *   window.failure-window           .failure-report when it shows the whole error
+ *     .failure-body
+ *       .failure-icon
+ *       .failure-text
+ *         .failure-message
+ *         .failure-scroll           around the error, in a report
+ *           .failure-detail
+ *     .failure-footer
+ *       button                      .failure-default is the one Enter presses
+ *
+ * A theme sets --failure-*. After window.css, whose rules these change.
+ */
+
+.failure-window {
+    width: 640px;
+    resize: none;
+    background: var(--failure-bg);
+
+    > .window-title-bar {
+        background: var(--failure-title-bg);
+    }
+
+    > .window-content {
+        background: none;
+    }
+
+    .window-title-icon,
+    .window-pin {
+        display: none;
+    }
+}
+
+.failure-body {
+    width: 100%;
+    flex-direction: row;
+    align-items: center;
+    gap: 24px;
+    padding: 20px 28px 8px 24px;
+}
+
+.failure-icon {
+    width: 54px;
+    height: 54px;
+    flex-shrink: 0;
+    padding: 8px;
+    outline: var(--border-width) solid var(--failure-icon-rim);
+    border-radius: 50%;
+    background: var(--failure-icon-bg);
+    overlay: icon("crystalgui:status/failure");
+    overlay-size: contain;
+    overlay-origin: content-box;
+    color: var(--glass-mark-fg);
+}
+
+.failure-text {
+    width: 0;
+    flex-grow: 1;
+    gap: 8px;
+}
+
+.failure-message,
+.failure-detail {
+    width: 100%;
+    color: var(--glass-mark-fg);
+}
+
+.failure-message { font-size: var(--font-size-label); }
+.failure-detail { font-size: var(--font-size-small); }
+
+.failure-footer {
+    width: 100%;
+    flex-direction: row;
+    justify-content: flex-end;
+    align-items: center;
+    padding: 8px 24px 12px;
+
+    button {
+        width: 144px;
+        min-width: 0;
+        height: 32px;
+        min-height: 0;
+        flex-shrink: 0;
+        margin-left: 12px;
+        padding: 0;
+        background: var(--failure-title-bg);
+        font-size: var(--font-size-label);
+
+        &:hover {
+            background: var(--failure-button-hover-bg);
+        }
+
+        &:active {
+            background: var(--failure-button-active-bg);
+        }
+
+        &.failure-default {
+            outline: var(--border-width) solid var(--accent);
+        }
+    }
+}
+
+/* ── With the whole error, which scrolls ───────────────────────────────────────────────────────────────── */
+
+.failure-report {
+    width: 920px;
+    min-width: 520px;
+    resize: both;
+
+    .failure-body {
+        min-height: 120px;
+        flex-grow: 1;
+        flex-shrink: 1;
+        align-items: stretch;
+    }
+
+    .failure-icon {
+        align-self: flex-start;
+    }
+
+    .failure-text {
+        min-height: 0;
+    }
+
+    .failure-detail {
+        width: auto;
+        white-space: nowrap;
+    }
+
+    .failure-footer {
+        flex-shrink: 0;
+    }
+}
+
+.failure-scroll {
+    width: 100%;
+    min-height: 80px;
+    flex-grow: 1;
+    flex-shrink: 1;
+    overflow: auto;
+}

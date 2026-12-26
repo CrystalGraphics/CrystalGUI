@@ -1,6 +1,22 @@
 package com.crystalgui.ui.box;
 
+import com.crystalgraphics.svg.render.SvgPaths;
+import com.crystalgraphics.api.vector.CgVectorPath;
+import com.crystalgui.style.property.visual.AcceptedProperties;
+import com.crystalgui.style.property.visual.compat.WebCompat;
+import com.crystalgui.style.property.visual.transform.TransformStyle;
+import com.crystalgui.style.property.visual.transform.BackfaceVisibility;
+import com.crystalgui.style.property.visual.scroll.PositionScheme;
+import dev.vfyjxf.taffy.style.LengthPercentageAuto;
+import com.crystalgui.style.property.visual.border.CornerShape;
+import com.crystalgui.style.property.visual.BorderShape;
+import com.crystalgui.style.property.visual.BoxOrigin;
+import com.crystalgui.style.property.visual.OverflowClipMargin;
+import com.crystalgui.style.property.visual.ClipPath;
+import com.crystalgui.style.property.visual.PointerEvents;
+import com.crystalgui.style.property.visual.Visibility;
 import com.crystalgui.style.property.visual.paint.PaintBlend;
+import com.crystalgui.render.Surface;
 import com.crystalgui.render.image.MaterialArguments;
 import com.crystalgraphics.api.material.CgMaterialInstance;
 import java.util.Arrays;
@@ -96,11 +112,59 @@ public final class Box {
 
     @Nullable ComputedStyle appliedStyle;
 
+    /** The inline run this box flows in, laid out and placed by it and not by the layout engine; null for any other. */
+    @Nullable InlineLayout.Run inlineRun;
+    /**
+     * Where an inline element lies on each line, when on more than one: x, y, width, height for each, in device pixels
+     * from this box's origin. Its rectangle is their union, and only these are painted and hit.
+     */
+    @Nullable float[] fragments;
+    /** The pass that owns {@link #inlineRuns}. */
+    @Nullable InlineLayout inline;
+    /** The inline runs among this box's children, or null. */
+    @Nullable List<InlineLayout.Run> inlineRuns;
+
+    /** Whether this box is part of a line among its siblings: its text is drawn by their paragraph, not by itself. */
+    public boolean isInline() {
+        return inlineRun != null;
+    }
+
     // Geometry, as the layout engine reported it.
     /** Device pixels, as Taffy laid them out; the public accessors answer CSS pixels, divided by {@link #zoom}. */
     float x, y, width, height, contentWidth, contentHeight;
     /** Its style's effective zoom: device pixels per CSS pixel of this box. Set with its layout style. */
     float zoom = 1f;
+    /** {@code position: sticky}, and how far it has moved this box, in device pixels. @see Sticky */
+    boolean sticky;
+    float stickyX, stickyY;
+    /**
+     * {@code position: fixed}: the box this one is laid out and placed against, an ancestor of its host. It is hosted,
+     * painted and stacked where it sits all the same. Null for every other box.
+     */
+    @Nullable
+    Box fixedIn;
+    /** The fixed boxes laid out against this one, or null. */
+    @Nullable
+    List<Box> holdsFixed;
+    /** A fixed box inside is not cut by this one, so its ink is not either. */
+    boolean letsFixedOut;
+    /** What {@link #containsFixed} said at the last sync, to notice a change of style. */
+    boolean containedFixed;
+
+    /** Whether a {@code position: fixed} box inside is placed against this one rather than the screen. */
+    boolean containsFixed() {
+        ComputedStyle style = node.computedStyle();
+        return !transform().isIdentity() || style.get(StylePropertyRegistry.PERSPECTIVE) > 0f
+                || !style.get(StylePropertyRegistry.FILTER).isNone()
+                || style.get(StylePropertyRegistry.BACKDROP_FILTER) != CgBackdropFilter.NONE
+                || preserves3d() || willChange(style, WillChange.TRANSFORM) || willChange(style, WillChange.FILTER);
+    }
+
+    /** The box this one is placed against: what a position is worked out from, and what scrolls it. */
+    @Nullable
+    Box placedIn() {
+        return fixedIn != null ? fixedIn : host();
+    }
     FloatRect border = new FloatRect(0f, 0f, 0f, 0f);
     FloatRect padding = new FloatRect(0f, 0f, 0f, 0f);
 
@@ -114,6 +178,23 @@ public final class Box {
 
     final Matrix4f localToWorld = new Matrix4f();
     final Matrix4f worldToLocal = new Matrix4f();
+    /** Out of the screen's plane, or in perspective; whether it then faces away; and how near it lies. */
+    boolean spatial, backFace;
+    float depth;
+
+    /** Whether this box's children share its 3D space: {@code transform-style}, unless something flattens them. */
+    boolean preserves3d() {
+        ComputedStyle style = node.computedStyle();
+        return style.get(StylePropertyRegistry.TRANSFORM_STYLE) == TransformStyle.PRESERVE_3D && opacity() >= 1f
+                && !clips() && style.get(StylePropertyRegistry.FILTER).isNone()
+                && style.get(StylePropertyRegistry.MASK_IMAGE) == CgUiImage.NONE;
+    }
+
+    /** Turned away, with {@code backface-visibility: hidden}: neither drawn nor hit. */
+    boolean turnedAway() {
+        return backFace
+                && node.computedStyle().get(StylePropertyRegistry.BACKFACE_VISIBILITY) == BackfaceVisibility.HIDDEN;
+    }
 
     /**
      * The WORLD-space rectangle this box's whole subtree can paint into â€” Blink calls it visual, or
@@ -133,6 +214,10 @@ public final class Box {
     /** {@link #inkX0 Its ink} before its {@code filter} reached past it: what is drawn for the filter to work on. */
     float sourceX0, sourceY0, sourceX1, sourceY1;
 
+    /** Its ink in its own space, found at {@link #restInkRevision}. @see BoxTree#restInk */
+    float restInkX0, restInkY0, restInkX1, restInkY1;
+    long restInkRevision = -1L;
+
     /**
      * When this box's own content last changed -- its style, its size or a {@link UIElement#repaint} -- ignoring where
      * it is: what a replayed segment is keyed on, so a scroll or a move is not a change. @see BoxReplay
@@ -141,6 +226,9 @@ public final class Box {
 
     /** What its own-paint segments were last recorded under; null until it first paints. */
     BoxReplay replay;
+    /** The frame {@code image-animation: paused} or {@code stopped} holds its animated pictures on, kept while it applies. */
+    com.crystalgraphics.api.canvas.CgFrameHold animationHold;
+    AcceptedProperties.ImageAnimation animationHoldMode = AcceptedProperties.ImageAnimation.NORMAL;
     /** Its overlay picture's effects ({@code stroke-*}, {@code picture-shadow}), made at the first that has any. */
     CssEffects pictureEffects;
 
@@ -196,6 +284,8 @@ public final class Box {
 
     /** Whether this box or anything it hosts filters what is behind it. @see #hasBackdrop */
     boolean hasBackdrop, selfBackdrop;
+    /** Whether a box inside blends with what is under it, past nothing isolated between. */
+    boolean blendsWithin;
     float wasM00, wasM01, wasM10, wasM11, wasM30 = Float.NaN, wasM31;
     @Nullable ComputedStyle wasStyle;
 
@@ -225,6 +315,25 @@ public final class Box {
      * lays out exactly as the original does. @see BoxStyle#apply(TaffyBridge, ComputedStyle, boolean, boolean)
      */
     boolean mirrorRoot;
+    /** Keeps this box and everything in it off screen: {@code position-visibility}, or an empty table cell. */
+    boolean layoutHidden;
+    /** What {@code ColumnLayout} gave a columned box, null for any other. */
+    @Nullable
+    ColumnLayout.State columns;
+
+    /** A grid's tracks at its last layout, while it draws gap rules ({@link GapRules}); else null. */
+    dev.vfyjxf.taffy.tree.TaffyTree.GridTracks tracks;
+
+    /** {@code column-gap} in device pixels over a box {@code width} wide. */
+    float columnGapPx(ComputedStyle style, float width) {
+        // The longhand starts at zero and must not hide `gap`
+        if (!style.isSet(LayoutProperties.COLUMN_GAP) && style.isSet(LayoutProperties.GAP)) {
+            dev.vfyjxf.taffy.style.LengthPercentage part = style.get(LayoutProperties.GAP).size().width;
+            return part.resolveOrZero(width) * (part.isPercent() ? 1f : zoom());
+        }
+        LengthPercentageAuto gap = style.get(LayoutProperties.COLUMN_GAP);
+        return gap.isPercent() ? gap.getValue() * width : gap.getValue() * zoom();
+    }
 
     /**
      * Whether this box exists only to STACK what it hosts, and is never itself hit.
@@ -344,19 +453,28 @@ public final class Box {
     public void reclassify() {
         ComputedStyle style = node.computedStyle();
         ZIndex z = zIndex();
-        boolean context = host() == null || hostOverride != null || mirrorRoot || stacksByInsertion
+        boolean context = host() == null || hostOverride != null || mirrorRoot || stacksByInsertion || fixedIn != null
                 || !z.auto()
                 || opacity() < 1f
                 || !transform().isIdentity()
+                || !style.get(StylePropertyRegistry.OFFSET_PATH).isNone()
+                || style.get(StylePropertyRegistry.PERSPECTIVE) > 0f
+                || style.get(StylePropertyRegistry.TRANSFORM_STYLE) == TransformStyle.PRESERVE_3D
                 || !style.get(StylePropertyRegistry.FILTER).isNone()
                 || style.get(StylePropertyRegistry.BACKDROP_FILTER) != CgBackdropFilter.NONE
-                || style.get(StylePropertyRegistry.MASK) != CgUiImage.NONE
+                || style.get(StylePropertyRegistry.MASK_IMAGE) != CgUiImage.NONE
                 || style.get(StylePropertyRegistry.ISOLATION) == Isolation.ISOLATE
                 || style.get(StylePropertyRegistry.MIX_BLEND_MODE) != PaintBlend.NORMAL
                 || willChange(style, WillChange.TRANSFORM) || willChange(style, WillChange.OPACITY)
                 || willChange(style, WillChange.FILTER)
                 || followsPointer() || animatesOnCompositor();
-        boolean absolute = style.get(LayoutProperties.POSITION) == TaffyPosition.ABSOLUTE;
+        boolean stuck = hostOverride == null && style.get(StylePropertyRegistry.POSITION_SCHEME) == PositionScheme.STICKY;
+        if (sticky != stuck) {
+            sticky = stuck;
+            stickyX = stickyY = 0f;
+        }
+        // A sticky box is positioned, so what scrolls under it paints under it
+        boolean absolute = stuck || style.get(LayoutProperties.POSITION) == TaffyPosition.ABSOLUTE;
         if (context == stackingContext && absolute == positioned && z.equals(classifiedZ)) return;
         stackingContext = context;
         positioned = absolute;
@@ -392,11 +510,39 @@ public final class Box {
         return fadedFrame == frame ? fadedNode : 0;
     }
 
-    void noteMovedNode(int node, long frame, Matrix4f world) {
+    void noteMovedNode(int node, long frame, Matrix4f world, float cornerX, float cornerY, @Nullable Matrix4f baked) {
         movedNode = node;
         movedFrame = frame;
         movedWorld.set(world);
+        movedCornerX = cornerX;
+        movedCornerY = cornerY;
+        if (baked == null) movedBaked.identity(); else movedBaked.set(baked);
     }
+
+    /**
+     * The scale or turn drawn into what the moved node holds, about its corner, and the part of a pixel its move left
+     * over: none at rest or within half a pixel of it, where the node carries the whole move. Read with {@link #movedNode}.
+     */
+    public Matrix4f movedBaked() {
+        return movedBaked;
+    }
+
+    private final Matrix4f movedBaked = new Matrix4f();
+
+    /**
+     * The box's corner at rest, rounded to whole pixels, in its moved node's parent space: what the node holds is drawn
+     * from there. Read with {@link #movedNode}.
+     */
+    public float movedCornerX() {
+        return movedCornerX;
+    }
+
+    /** @see #movedCornerX */
+    public float movedCornerY() {
+        return movedCornerY;
+    }
+
+    private float movedCornerX, movedCornerY;
 
     /**
      * Where the last paint put this box, in its moved node's parent space: what the node's recorded corner was
@@ -421,8 +567,10 @@ public final class Box {
         FilterList list = style.get(StylePropertyRegistry.FILTER);
         if (list.isNone()) return CgFilter.NONE;
         int color = style.get(StylePropertyRegistry.COLOR);
-        if (list != filterList || color != filterColor) {
-            filter = list.toCg(color);
+        boolean referred = list.hasReference();
+        // What a url() names can change with nothing here changing, so it is never kept
+        if (referred || list != filterList || color != filterColor) {
+            filter = referred ? list.toCg(color, this::referredFilter) : list.toCg(color);
             boolean loading = list.isLoading();
             // A material that has now arrived changes what is drawn and how far it reaches
             if (filterLoading && !loading) requestRepaint();
@@ -431,6 +579,11 @@ public final class Box {
             filterColor = color;
         }
         return filter;
+    }
+
+    private CgFilter referredFilter(String id) {
+        BoxReference reference = BoxReference.named(node, id);
+        return reference == null ? CgFilter.NONE : reference.filter(width(), height());
     }
 
     /** Whether {@link #filter} left out a material that has not loaded yet: the painter asks to be run again. */
@@ -605,10 +758,52 @@ public final class Box {
         return willChange(node.computedStyle(), WillChange.TRANSFORM) || followsPointer() || animatesOnCompositor();
     }
 
-    /** Whether a compositor plays an animation on this box ({@code Animation.playOnCompositor}): moved and faded. */
+    /**
+     * Whether its picture is kept in a surface of its own while the compositor moves it: asked for with
+     * {@code will-change: transform}, or following the pointer. A box an animation alone moves is drawn in place.
+     */
+    public boolean keepsPicture() {
+        return willChange(node.computedStyle(), WillChange.TRANSFORM) || followsPointer();
+    }
+
+    /** Whether the compositor plays an opacity animation on this box, any of those it plays here. */
+    public boolean fadesOnCompositor() {
+        UIDocument document = node.document();
+        return document != null && document.styles().animations().promotedFades(node);
+    }
+
+    /**
+     * Whether its picture is kept in a surface of its own as it moves: a moving surface owner (a window), or a box that
+     * asked for one ({@link #keepsPicture}). What is drawn inside it lands in that picture.
+     */
+    public boolean keepsSurface() {
+        return willChangeTransform() && (node instanceof Surface.Owner || keepsPicture());
+    }
+
+    /**
+     * Whether a box above it keeps its picture, a surface's or that of a plane seen in perspective: then what this box draws lands in that picture, which a compositor
+     * cannot move a part of, so its animations stay on the document and repaint the picture.
+     */
+    public boolean insideKeptSurface() {
+        for (Box above = host(); above != null; above = above.host()) {
+            if (above.keepsSurface() || above.spatial && !above.preserves3d()) return true;
+        }
+        return false;
+    }
+
+    /** What the pictures of its own plane are kept under: what it draws under its children, and over them. */
+    Object planeKey(boolean over) {
+        if (planeKeys == null) planeKeys = new Object[] {new Object(), new Object()};
+        return planeKeys[over ? 1 : 0];
+    }
+
+    @Nullable
+    private Object[] planeKeys;
+
+    /** Whether the compositor plays an animation the engine promoted on this box: moved and faded. */
     public boolean animatesOnCompositor() {
         UIDocument document = node.document();
-        return document != null && document.animation().onCompositor(node) != null;
+        return document != null && document.styles().animations().promoted(node) != null;
     }
 
     private boolean followsPointer() {
@@ -949,6 +1144,15 @@ public final class Box {
         return scrollRange(scrollWidth() - clientWidth());
     }
 
+    /** How far a {@code position: sticky} box is held off its place, across and down, in device pixels. */
+    public float stickyX() {
+        return stickyX;
+    }
+
+    public float stickyY() {
+        return stickyY;
+    }
+
     public float maxScrollTop() {
         return scrollRange(scrollHeight() - clientHeight());
     }
@@ -1025,9 +1229,16 @@ public final class Box {
 
     public Transform transform() {
         if (transformOverride != null) return transformOverride;
-        Transform t = node.computedStyle().get(StylePropertyRegistry.TRANSFORM);
-        return t == null ? Transform.IDENTITY : t;
+        ComputedStyle style = node.computedStyle();
+        if (style != transformStyle) {
+            transformStyle = style;
+            composed = Transform.composed(style);
+        }
+        return composed;
     }
+
+    private @Nullable ComputedStyle transformStyle;
+    private Transform composed = Transform.IDENTITY;
 
     /** A compositor's transform, above the cascade's; {@code null} withdraws it. Layout-free. */
     public void setTransform(@Nullable Transform transform) {
@@ -1073,6 +1284,13 @@ public final class Box {
     private @Nullable Float transformOriginX;
     private @Nullable Float transformOriginY;
 
+    /** Whether {@code visibility} or {@code pointer-events} lets the pointer through this box, not its children. */
+    private boolean passesPointer() {
+        ComputedStyle style = node.computedStyle();
+        return style.get(StylePropertyRegistry.VISIBILITY) != Visibility.VISIBLE
+                || style.get(StylePropertyRegistry.POINTER_EVENTS) == PointerEvents.NONE;
+    }
+
     /** The node's {@code hit-test} attribute — off means this box AND everything it hosts is passed over. */
     public boolean hitTestable() {
         return node.get(Attribute.HIT_TEST);
@@ -1102,7 +1320,48 @@ public final class Box {
         // Either axis clips both: CSS computes the other `visible` to `auto`.
         ComputedStyle style = node.computedStyle();
         return style.get(StylePropertyRegistry.OVERFLOW_X) != Overflow.VISIBLE
-                || style.get(StylePropertyRegistry.OVERFLOW_Y) != Overflow.VISIBLE;
+                || style.get(StylePropertyRegistry.OVERFLOW_Y) != Overflow.VISIBLE
+                || WebCompat.containsPaint(style.get(WebCompat.CONTAIN));
+    }
+
+    /**
+     * Where {@code overflow} cuts, as how far in from each edge of the border box: the border, so the padding box, or
+     * under {@code overflow: clip} what {@code overflow-clip-margin} says, negative where it reaches outside.
+     */
+    FloatRect overflowEdges() {
+        ComputedStyle style = node.computedStyle();
+        OverflowClipMargin margin = style.get(StylePropertyRegistry.OVERFLOW_CLIP_MARGIN);
+        Overflow x = style.get(StylePropertyRegistry.OVERFLOW_X), y = style.get(StylePropertyRegistry.OVERFLOW_Y);
+        if (margin.equals(OverflowClipMargin.NONE) || x != Overflow.CLIP && x != Overflow.VISIBLE
+                || y != Overflow.CLIP && y != Overflow.VISIBLE) {
+            return border();
+        }
+        float left = 0f, right = 0f, top = 0f, bottom = 0f;
+        if (margin.box() != BoxOrigin.BORDER_BOX) {
+            FloatRect b = border();
+            left = b.left;
+            right = b.right;
+            top = b.top;
+            bottom = b.bottom;
+        }
+        if (margin.box() == BoxOrigin.CONTENT_BOX) {
+            FloatRect p = padding();
+            left += p.left;
+            right += p.right;
+            top += p.top;
+            bottom += p.bottom;
+        }
+        float out = margin.margin();
+        return new FloatRect(left - out, right - out, top - out, bottom - out);
+    }
+
+    /** Whether a world point is where this clipping box still lets its contents be: its corners, or its clip margin. */
+    private boolean insideOverflow(float worldX, float worldY) {
+        FloatRect edges = overflowEdges();
+        if (edges == border() || edges.equals(border())) return contains(worldX, worldY);
+        Vector4f p = new Vector4f(worldX, worldY, 0f, 1f);
+        if (!Transform2D.flat(worldToLocal.transform(p))) return false;
+        return p.x >= edges.left && p.y >= edges.top && p.x < width() - edges.right && p.y < height() - edges.bottom;
     }
 
     /** How far up the tree a reveal may scroll — the web's {@code scrollIntoView({container})}. */
@@ -1141,23 +1400,24 @@ public final class Box {
         tree.composeIfDirty();
         float shiftX = 0f, shiftY = 0f;
         // SCROLL CONTAINERS, as CSS's scrollIntoView: an `overflow: clip` box clips but never scrolls
-        for (Box ancestor = host(); ancestor != null; ancestor = ancestor.host()) {
+        for (Box ancestor = placedIn(); ancestor != null; ancestor = ancestor.placedIn()) {
             if (!ancestor.isScrollContainer()) continue;
             if (reach == Reach.NEAREST && ancestor != nearestScroller()) break;
             // IN THE ANCESTOR'S OWN SPACE, its CSS pixels, where this box's size is converted from device pixels at the
             // ancestor's zoom. Comparing world positions, which are device pixels, against sizes revealed a box already
             // in view -- by exactly how far it sat from the ancestor, times the scale less one.
+            // The view is inset by its scroll-padding, and this box outset by its scroll-margin
             FloatRect b = ancestor.border();
-            float viewLeft = b.left;
-            float viewTop = b.top;
-            float viewRight = viewLeft + Math.max(0f, ancestor.width() - b.left - b.right);
-            float viewBottom = viewTop + Math.max(0f, ancestor.height() - b.top - b.bottom);
+            float viewLeft = b.left + ScrollSnap.padding(ancestor, true, false);
+            float viewTop = b.top + ScrollSnap.padding(ancestor, false, false);
+            float viewRight = viewLeft + ScrollSnap.viewWidth(ancestor);
+            float viewBottom = viewTop + ScrollSnap.viewHeight(ancestor);
 
             Vector2f origin = originIn(this, ancestor);
-            float left = origin.x + shiftX;
-            float top = origin.y + shiftY;
-            float right = left + width / ancestor.zoom;
-            float bottom = top + height / ancestor.zoom;
+            float left = origin.x + shiftX - ScrollSnap.margin(this, true, false);
+            float top = origin.y + shiftY - ScrollSnap.margin(this, false, false);
+            float right = origin.x + shiftX + width / ancestor.zoom + ScrollSnap.margin(this, true, true);
+            float bottom = origin.y + shiftY + height / ancestor.zoom + ScrollSnap.margin(this, false, true);
 
             float dx = 0f, dy = 0f;
             if (right > viewRight) dx = right - viewRight;
@@ -1174,7 +1434,7 @@ public final class Box {
     }
 
     private @Nullable Box nearestScroller() {
-        for (Box ancestor = host(); ancestor != null; ancestor = ancestor.host()) {
+        for (Box ancestor = placedIn(); ancestor != null; ancestor = ancestor.placedIn()) {
             if (ancestor.isScrollContainer()) return ancestor;
         }
         return null;
@@ -1225,6 +1485,7 @@ public final class Box {
      * painted in, taking this box as the stacking context whether or not it is one. @see StackingOrder
      */
     private @Nullable Box search(float worldX, float worldY, Predicate<Box> skip, boolean respectHitTest) {
+        if (layoutHidden) return null;
         return search(this, worldX, worldY, skip, respectHitTest, true);
     }
 
@@ -1235,9 +1496,12 @@ public final class Box {
     private static @Nullable Box search(Box box, float worldX, float worldY, Predicate<Box> skip,
                                         boolean respectHitTest, boolean asContext) {
         if (respectHitTest && !box.hitTestable()) return null;
+        // Turned away: nothing of a flat one is there, and of a 3D one only what faces the viewer
+        boolean turned = box.turnedAway();
+        if (turned && !box.preserves3d()) return null;
         boolean inside = box.contains(worldX, worldY);
         // WHEN THE BOX CLIPS, nothing it paints lies outside it -- the rectangle and, as the painter masks, the corners.
-        if (!inside && box.clips()) return null;
+        if (!inside && box.clips() && !box.insideOverflow(worldX, worldY)) return null;
         // ...AND ITS clip-path, as the web's: what is cut away is neither drawn nor hit, the box or anything in it.
         if (!box.insideClipPath(worldX, worldY)) return null;
         Box hit = null;
@@ -1274,7 +1538,8 @@ public final class Box {
         // and no statement at all about what is inside.
         if (box.stackingOnly) return null;
         // An area whose shape is not its box (an image map's) answers where the box missed
-        return (inside || box.node().hitsOutsideBox(worldX, worldY)) && !skip.test(box) ? box : null;
+        if (respectHitTest && box.passesPointer()) return null;
+        return !turned && (inside || box.node().hitsOutsideBox(worldX, worldY)) && !skip.test(box) ? box : null;
     }
 
     /**
@@ -1345,9 +1610,15 @@ public final class Box {
      * they would have refused is refused here.
      */
     private static boolean reachable(Box lifted, Box context, float worldX, float worldY, boolean respectHitTest) {
+        Box escaping = lifted.fixedIn;
         for (Box between = lifted.host(); between != null && between != context; between = between.host()) {
             if (respectHitTest && !between.hitTestable()) return false;
-            if (between.clips() && !between.contains(worldX, worldY)) return false;
+            if (between == escaping) escaping = null;
+            if (escaping == null) {
+                if (between.clips() && !between.insideOverflow(worldX, worldY)) return false;
+                if (!between.insideClipPath(worldX, worldY)) return false;
+            }
+            if (between.fixedIn != null) escaping = between.fixedIn;
         }
         return true;
     }
@@ -1358,9 +1629,20 @@ public final class Box {
      */
     private boolean contains(float worldX, float worldY) {
         Vector4f p = new Vector4f(worldX, worldY, 0f, 1f);
-        worldToLocal.transform(p);
+        if (!Transform2D.flat(worldToLocal.transform(p))) return false;
         if (p.x < 0f || p.y < 0f || p.x >= width() || p.y >= height()) return false;
+        if (fragments != null) return onALine(p.x * zoom, p.y * zoom);
         return insideCorners(p.x, p.y);
+    }
+
+    private boolean onALine(float x, float y) {
+        for (int i = 0; i < fragments.length; i += 4) {
+            if (x >= fragments[i] && y >= fragments[i + 1] && x < fragments[i] + fragments[i + 2]
+                    && y < fragments[i + 1] + fragments[i + 3]) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -1368,15 +1650,23 @@ public final class Box {
      * rect is the painter's, resolved by the same call that clips the drawing.
      */
     private boolean insideClipPath(float worldX, float worldY) {
-        float[] r = tree.hitClipPath;
-        if (!BoxPainter.clipRect(this, node.computedStyle(), r)) return true;
+        ClipPath clip = node.computedStyle().get(StylePropertyRegistry.CLIP_PATH);
+        if (clip == null || clip.isNone() && clip.reference() == null) return true;
         Vector4f p = new Vector4f(worldX, worldY, 0f, 1f);
-        worldToLocal.transform(p);
-        float x = p.x - r[0], y = p.y - r[1], w = r[2], h = r[3];
-        if (x < 0f || y < 0f || x >= w || y >= h) return false;
-        float rx = Math.min(r[4], w / 2f), ry = Math.min(r[5], h / 2f);
-        return !outsideCorner(x, y, rx, ry) && !outsideCorner(w - x, y, rx, ry)
-                && !outsideCorner(w - x, h - y, rx, ry) && !outsideCorner(x, h - y, rx, ry);
+        if (!Transform2D.flat(worldToLocal.transform(p))) return false;
+        return insideShape(clip, p.x, p.y);
+    }
+
+    private boolean insideShape(ClipPath clip, float x, float y) {
+        if (clip.reference() != null) {
+            BoxReference reference = BoxReference.named(node, clip.reference());
+            CgVectorPath outline = reference == null ? null : reference.clip(width(), height());
+            return outline == null || SvgPaths.contains(SvgPaths.flatten(outline), x, y, outline.fillRule());
+        }
+        ClipPath.Outlines outlines = ClipGeometry.outlines(clip, this);
+        if (outlines != null) return outlines.contains(x, y);
+        ClipGeometry.rect(clip, this, tree.hitClipPath);
+        return ClipGeometry.inside(tree.hitClipPath, x, y);
     }
 
     /**
@@ -1388,20 +1678,22 @@ public final class Box {
      */
     private boolean insideCorners(float x, float y) {
         float width = width(), height = height();
+        BorderShape shape = node.computedStyle().get(StylePropertyRegistry.BORDER_SHAPE);
+        if (!shape.isNone()) return insideShape(shape.outer(), x, y);
         BoxPainter.Radii r = BoxPainter.radiiOf(node.computedStyle(), width, height, tree.hitRadii);
         if (r.isZero()) return true;
-        return !outsideCorner(x, y, r.rxTL, r.ryTL)
-                && !outsideCorner(width - x, y, r.rxTR, r.ryTR)
-                && !outsideCorner(width - x, height - y, r.rxBR, r.ryBR)
-                && !outsideCorner(x, height - y, r.rxBL, r.ryBL);
+        return !outsideCorner(x, y, r.rxTL, r.ryTL, r.shapeTL)
+                && !outsideCorner(width - x, y, r.rxTR, r.ryTR, r.shapeTR)
+                && !outsideCorner(width - x, height - y, r.rxBR, r.ryBR, r.shapeBR)
+                && !outsideCorner(x, height - y, r.rxBL, r.ryBL, r.shapeBL);
     }
 
     /** {@link #insideCorners(float, float)} over radii already resolved, {@code rx, ry} from the top left clockwise. */
-    static boolean insideCorners(float x, float y, float width, float height, float[] r) {
-        return !outsideCorner(x, y, r[0], r[1])
-                && !outsideCorner(width - x, y, r[2], r[3])
-                && !outsideCorner(width - x, height - y, r[4], r[5])
-                && !outsideCorner(x, height - y, r[6], r[7]);
+    static boolean insideCorners(float x, float y, float width, float height, float[] r, CornerShape[] shapes) {
+        return !outsideCorner(x, y, r[0], r[1], shapes[0])
+                && !outsideCorner(width - x, y, r[2], r[3], shapes[1])
+                && !outsideCorner(width - x, height - y, r[4], r[5], shapes[2])
+                && !outsideCorner(x, height - y, r[6], r[7], shapes[3]);
     }
 
     /** Where this box takes the pointer, frozen for a reader that may not touch the tree. */
@@ -1409,17 +1701,29 @@ public final class Box {
         float width = width(), height = height();
         BoxPainter.Radii r = BoxPainter.radiiOf(node.computedStyle(), width, height, tree.hitRadii);
         float[] radii = {r.rxTL, r.ryTL, r.rxTR, r.ryTR, r.rxBR, r.ryBR, r.rxBL, r.ryBL};
-        return new HitShape(worldToLocal, width, height, radii);
+        CornerShape[] shapes = {r.shapeTL, r.shapeTR, r.shapeBR, r.shapeBL};
+        BorderShape shape = node.computedStyle().get(StylePropertyRegistry.BORDER_SHAPE);
+        ClipPath.Outlines outlines = null;
+        float[] rect = null;
+        if (!shape.isNone()) {
+            outlines = ClipGeometry.outlines(shape.outer(), this);
+            if (outlines == null) {
+                rect = new float[ClipGeometry.RECT];
+                ClipGeometry.rect(shape.outer(), this, rect);
+            }
+        }
+        return new HitShape(worldToLocal, width, height, radii, shapes, outlines, rect);
     }
 
     /**
-     * Whether a point {@code (dx, dy)} in from one corner falls outside that corner's ellipse.
+     * Whether a point {@code (dx, dy)} in from one corner falls outside that corner's curve.
      *
      * <p>Only the {@code rx} by {@code ry} square at the corner is curved at all; inside it the point is measured
      * against the quarter ellipse centred where the curve meets both edges.</p>
      */
-    private static boolean outsideCorner(float dx, float dy, float rx, float ry) {
+    private static boolean outsideCorner(float dx, float dy, float rx, float ry, CornerShape shape) {
         if (rx <= 0f || ry <= 0f || dx >= rx || dy >= ry) return false;
+        if (!shape.equals(CornerShape.ROUND)) return !shape.contains(dx / rx, dy / ry);
         float nx = (rx - dx) / rx;
         float ny = (ry - dy) / ry;
         return nx * nx + ny * ny > 1f;

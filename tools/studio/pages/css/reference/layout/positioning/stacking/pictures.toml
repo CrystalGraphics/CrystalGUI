@@ -1,0 +1,155 @@
+# The pictures in docs/css/reference/layout/positioning/stacking.md
+#   python tools/studio/studio.py take css/reference/layout/positioning/stacking
+
+page = "docs/css/reference/layout/positioning/stacking.md"
+images = "docs/images/css/reference/layout/positioning/stacking"
+examples = []
+
+[defaults]
+window = [20, 20, 760, 720]
+crop = ".scene"
+
+[[picture]]
+name = "make"
+setup = ""
+on = ".scene"
+crop = ".scene"
+around = 0
+columns = 2
+scale = 3
+window = [20, 20, 640, 400]
+cursor = false
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 280px; height: 220px; position: relative; align-items: center; justify-content: center; background: #2b3445; }
+text { color: #f8fafc; font-size: 15px; white-space: nowrap; }
+"""
+panel = [
+    { label = "a hand of cards", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "hand", children = [{ class = "c a", children = [{ kind = "text", text = "🛡️" }] }, { class = "c b", children = [{ kind = "text", text = "⚔️" }] }, { class = "c d", children = [{ kind = "text", text = "🧪" }] }] }] }] }, rules = """
+.hand { width: 256px; height: 180px; position: relative; }
+.c { position: absolute; top: 30px; width: 106px; height: 140px; align-items: center; justify-content: center; border: 4px solid #f1f5f9; border-radius: 16px; }
+.c text { font-size: 54px; }
+.a { left: 6px; background: #4a6a8a; }
+.b { left: 75px; top: 8px; z-index: 1; background: #7a3b46; }
+.d { left: 144px; background: #6b5a8e; }
+""" },
+    { label = "a party list", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "row", children = [{ class = "p a", children = [{ kind = "text", text = "🦊" }] }, { class = "p b", children = [{ kind = "text", text = "🐺" }] }, { class = "p c", children = [{ kind = "text", text = "🐻" }] }] }] }] }, rules = """
+.row { flex-direction: row; }
+.p { width: 106px; height: 106px; align-items: center; justify-content: center; border: 5px solid #2b3445; border-radius: 50%; }
+.p text { font-size: 58px; }
+.a { z-index: 3; background: #b4632f; }
+.b { z-index: 2; margin-left: -34px; background: #4a6a8a; }
+.c { z-index: 1; margin-left: -34px; background: #6b5a2e; }
+""" },
+    { label = "a confirm dialog", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "menu", children = [{ class = "b", children = [{ kind = "text", text = "Play" }] }, { class = "b", children = [{ kind = "text", text = "Worlds" }] }, { class = "b", children = [{ kind = "text", text = "Settings" }] }, { class = "shade" }, { class = "dialog", children = [{ kind = "text", text = "🗑️  Delete world?" }] }] }] }] }, rules = """
+.menu { width: 256px; height: 196px; position: relative; justify-content: center; gap: 10px; padding: 18px; border-radius: 18px; background: #1d2431; }
+.b { height: 42px; align-items: center; justify-content: center; border-radius: 11px; background: #3b475c; }
+.shade { position: absolute; inset: 0; z-index: 1; border-radius: 18px; background: rgb(0 0 0 / 62%); }
+.dialog { position: absolute; left: 16px; right: 16px; top: 66px; z-index: 2; align-items: center; padding: 20px 8px; border-radius: 16px; background: #f1f5f9; }
+.dialog text { color: #1e293b; font-size: 17px; font-weight: bold; }
+""" },
+    { label = "a sale ribbon", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "item", children = [{ kind = "text", class = "e", text = "🏹" }, { class = "tag", children = [{ kind = "text", text = "-50%" }] }] }] }] }, rules = """
+.item { width: 176px; height: 176px; position: relative; align-items: center; justify-content: center; border-radius: 26px; background: #1d2431; }
+.e { font-size: 100px; }
+.tag { position: absolute; top: 8px; right: -28px; z-index: 1; align-items: center; padding: 10px 26px; border-radius: 12px; background: #d9a93f; transform: rotate(18deg); }
+.tag text { color: #241c08; font-size: 22px; font-weight: bold; }
+""" },
+]
+
+# Three cards that overlap
+[[picture]]
+name = "z-index"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "line", children = [{ class = "col", children = [{ class = "frame deck z0", children = [{ class = "c one", children = [{ kind = "text", text = "1" }] }, { class = "c two", children = [{ kind = "text", text = "2" }] }, { class = "c three", children = [{ kind = "text", text = "3" }] }] }, { kind = "text", text = "no z-index", class = "cap" }] }, { class = "col", children = [{ class = "frame deck z1", children = [{ class = "c one", children = [{ kind = "text", text = "1" }] }, { class = "c two", children = [{ kind = "text", text = "2" }] }, { class = "c three", children = [{ kind = "text", text = "3" }] }] }, { kind = "text", text = "1 has z-index: 1", class = "cap" }] }, { class = "col", children = [{ class = "frame deck z2", children = [{ class = "c one", children = [{ kind = "text", text = "1" }] }, { class = "c two", children = [{ kind = "text", text = "2" }] }, { class = "c three", children = [{ kind = "text", text = "3" }] }] }, { kind = "text", text = "2 has z-index: 1", class = "cap" }] }, { class = "col", children = [{ class = "frame deck z3", children = [{ class = "c one", children = [{ kind = "text", text = "1" }] }, { class = "c two", children = [{ kind = "text", text = "2" }] }, { class = "c three", children = [{ kind = "text", text = "3" }] }] }, { kind = "text", text = "3 has z-index: -1", class = "cap" }] }] }, { class = "col", children = [{ class = "frame deck z4", children = [{ class = "c one", children = [{ kind = "text", text = "1" }] }, { class = "c two", children = [{ kind = "text", text = "2" }] }, { class = "c three", children = [{ kind = "text", text = "3" }] }] }, { kind = "text", text = "1, 2 and 3 have z-index: 3, 2 and 1", class = "cap" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { align-items: center; justify-content: center; gap: 12px; padding: 20px; background: #2b303b; }
+.cap { color: #cbd5e1; font-size: 15px; white-space: nowrap; }
+.key { color: #cbd5e1; font-size: 15px; width: 230px; white-space: nowrap; }
+.row { flex-direction: row; align-items: center; gap: 14px; }
+.line { flex-direction: row; align-items: flex-start; gap: 22px; }
+.col { align-items: center; gap: 10px; }
+.frame { border: 2px dashed #7f8da5; padding: 4px; }
+.item { background: #d9a93f; padding: 6px 10px; align-items: center; justify-content: center; }
+.item text { color: #1b140c; font-size: 18px; }
+.blue { background: #5b8fd6; }
+.green { background: #5fae7f; }
+.pink { background: #d9728f; }
+.violet { background: #9a7fd1; }
+.scene { width: 720px; }
+.z4 .one { z-index: 3; } .z4 .two { z-index: 2; } .z4 .three { z-index: 1; }
+.line { gap: 24px; }
+.deck { width: 150px; height: 130px; isolation: isolate; }
+.c { position: absolute; width: 74px; height: 74px; align-items: center; justify-content: center; }
+.c text { color: #1b140c; font-size: 22px; }
+.one { left: 8px; top: 8px; background: #d9a93f; } .two { left: 38px; top: 28px; background: #5b8fd6; }
+.three { left: 68px; top: 48px; background: #5fae7f; }
+.z1 .one { z-index: 1; } .z2 .two { z-index: 1; } .z3 .three { z-index: -1; }
+"""
+panel = [{ label = "", first = "" }]
+on = ".scene"
+
+# A shine with z-index: -1, which should sit behind the card
+[[picture]]
+name = "isolation"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "line", children = [{ class = "col", children = [{ class = "outer", children = [{ class = "tray a", children = [{ class = "shadow-card" }, { class = "front", children = [{ kind = "text", text = "Card" }] }] }] }, { kind = "text", text = "the tray has no isolation", class = "cap" }] }, { class = "col", children = [{ class = "outer", children = [{ class = "tray b", children = [{ class = "shadow-card" }, { class = "front", children = [{ kind = "text", text = "Card" }] }] }] }, { kind = "text", text = "the tray: isolation: isolate", class = "cap" }] }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { align-items: center; justify-content: center; gap: 12px; padding: 20px; background: #2b303b; }
+.cap { color: #cbd5e1; font-size: 15px; white-space: nowrap; }
+.key { color: #cbd5e1; font-size: 15px; width: 230px; white-space: nowrap; }
+.row { flex-direction: row; align-items: center; gap: 14px; }
+.line { flex-direction: row; align-items: flex-start; gap: 22px; }
+.col { align-items: center; gap: 10px; }
+.frame { border: 2px dashed #7f8da5; padding: 4px; }
+.item { background: #d9a93f; padding: 6px 10px; align-items: center; justify-content: center; }
+.item text { color: #1b140c; font-size: 18px; }
+.blue { background: #5b8fd6; }
+.green { background: #5fae7f; }
+.pink { background: #d9728f; }
+.violet { background: #9a7fd1; }
+.scene { width: 560px; }
+.line { gap: 60px; }
+.outer { width: 200px; height: 130px; background: #3d4556; align-items: center; justify-content: center; }
+.tray { width: 160px; height: 90px; background: #4f8f6b; align-items: center; justify-content: center; }
+.shadow-card { position: absolute; left: 12px; top: -10px; width: 100px; height: 110px; background: #d9a93f; z-index: -1; }
+.front { background: #f8fafc; padding: 10px 20px; }
+.front text { color: #1b140c; font-size: 18px; }
+.b { isolation: isolate; }
+"""
+panel = [{ label = "", first = "" }]
+on = ".scene"
+
+# A pop-up with z-index: 999 inside A, and B beside it with z-index: 2
+[[picture]]
+name = "contexts"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "line", children = [{ class = "col", children = [{ class = "frame deck k0", children = [{ class = "a", children = [{ kind = "text", text = "A", class = "name" }, { class = "pop", children = [{ kind = "text", text = "999" }] }] }, { class = "b", children = [{ kind = "text", text = "B: 2", class = "name" }] }] }, { kind = "text", text = "A has no z-index", class = "cap" }] }, { class = "col", children = [{ class = "frame deck k1", children = [{ class = "a", children = [{ kind = "text", text = "A", class = "name" }, { class = "pop", children = [{ kind = "text", text = "999" }] }] }, { class = "b", children = [{ kind = "text", text = "B: 2", class = "name" }] }] }, { kind = "text", text = "A has z-index: 1", class = "cap" }] }, { class = "col", children = [{ class = "frame deck k2", children = [{ class = "a", children = [{ kind = "text", text = "A", class = "name" }, { class = "pop", children = [{ kind = "text", text = "999" }] }] }, { class = "b", children = [{ kind = "text", text = "B: 2", class = "name" }] }] }, { kind = "text", text = "A has z-index: 3", class = "cap" }] }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { align-items: center; justify-content: center; gap: 12px; padding: 20px; background: #2b303b; }
+.cap { color: #cbd5e1; font-size: 15px; white-space: nowrap; }
+.key { color: #cbd5e1; font-size: 15px; width: 230px; white-space: nowrap; }
+.row { flex-direction: row; align-items: center; gap: 14px; }
+.line { flex-direction: row; align-items: flex-start; gap: 22px; }
+.col { align-items: center; gap: 10px; }
+.frame { border: 2px dashed #7f8da5; padding: 4px; }
+.item { background: #d9a93f; padding: 6px 10px; align-items: center; justify-content: center; }
+.item text { color: #1b140c; font-size: 18px; }
+.blue { background: #5b8fd6; }
+.green { background: #5fae7f; }
+.pink { background: #d9728f; }
+.violet { background: #9a7fd1; }
+.scene { width: 720px; }
+.line { gap: 30px; }
+.deck { width: 190px; height: 160px; isolation: isolate; padding: 0; }
+.a, .b { position: absolute; width: 112px; height: 100px; align-items: flex-start; padding: 6px 10px; }
+.a { left: 10px; top: 14px; background: #d9a93f; }
+.b { left: 66px; top: 46px; background: #5b8fd6; z-index: 2; align-items: flex-end; justify-content: flex-end; }
+.name { color: #1b140c; font-size: 18px; white-space: nowrap; }
+.pop { position: absolute; left: 40px; top: 46px; width: 90px; height: 38px; background: #d9728f; z-index: 999;
+       align-items: center; justify-content: center; }
+.pop text { color: #1b140c; font-size: 18px; }
+.k1 .a { z-index: 1; } .k2 .a { z-index: 3; }
+"""
+panel = [{ label = "", first = "" }]
+on = ".scene"
+

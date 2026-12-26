@@ -1,0 +1,142 @@
+/* Graph view: the canvas a graph's nodes lie on, and what floats over it.
+ *
+ *   graphview
+ *     nodewirelayer                 the wires; selection-color is a selected one's
+ *     graphnode ...                 graph-node.css
+ *     .port-editor                  the value of an input with no wire, beside its node
+ *       .port-editor-label          X
+ *       a control
+ *     .port-editor-dot              joins it to the port
+ *       .port-editor-dot-ring
+ *         .port-editor-dot-core     its colour is the port's, from Java
+ *     .surface-marquee              drawn round what a drag selects
+ *
+ * A theme sets --graph-* (themes/base.css, Graphs, their nodes and ports).
+ */
+
+graphview {
+    background: var(--graph-canvas);
+
+    nodewirelayer { selection-color: var(--graph-selection-ring); }
+
+    .surface-marquee {
+        border: var(--border-width) solid var(--graph-marquee-border);
+        background: var(--graph-marquee-bg);
+    }
+}
+
+/* ── The value of an input with no wire ──────────────────────────────────────────────────────────────────────────── */
+
+graphview {
+    .port-editor {
+        flex-direction: row;
+        align-items: center;
+        gap: 8px;
+        padding: 4px 34px 4px 14px;
+        border: var(--border-width) solid var(--graph-edge);
+        border-radius: var(--radius-control);
+        background: var(--graph-inline-editor-bg);
+
+        textfield,
+        dropdown {
+            min-width: 48px;
+            height: 22px;
+            min-height: 22px;
+            padding: 4px;
+            border-radius: var(--radius-control);
+            background: var(--graph-field);
+            color: var(--graph-text-bright);
+            font-size: var(--font-size-caption);
+        }
+
+        checkbox,
+        checkbox::part(mark) {
+            width: 22px;
+            height: 22px;
+            min-height: 22px;
+        }
+
+        vectorcontrol { align-items: center; }
+        vectorcontrol .vector-cell { min-width: 60px; }
+        vectorcontrol numbercontrol { min-width: 48px; }
+
+        colorcontrol { width: 80px; }
+
+        colorcontrol .color-swatch {
+            width: 80px;
+            height: 22px;
+            min-height: 22px;
+            outline: 2px solid var(--graph-hairline);
+            outline-offset: 0;
+        }
+    }
+
+    .port-editor-label {
+        color: var(--graph-text);
+        font-size: var(--font-size-caption);
+    }
+
+    .port-editor-dot,
+    .port-editor-dot-ring,
+    .port-editor-dot-core {
+        flex-direction: row;
+        flex-shrink: 0;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+    }
+
+    .port-editor-dot {
+        width: 16px;
+        height: 16px;
+        min-height: 16px;
+        background: var(--graph-edge);
+    }
+
+    .port-editor-dot-ring {
+        width: 12px;
+        height: 12px;
+        min-height: 12px;
+        background: var(--graph-editor-dot-ring-bg);
+    }
+
+    .port-editor-dot-core {
+        width: 8px;
+        height: 8px;
+        min-height: 8px;
+    }
+}
+
+/* ── The colour picker a node opens: its popup is still inside the graph ─────────────────────────────────────────── */
+
+graphview colorselector {
+    .color-channel text,
+    .color-hex-row text { color: var(--color-picker-channel-fg); }
+
+    .color-channel textfield,
+    .color-hex-row textfield {
+        border-radius: var(--radius-control);
+        background: var(--graph-field);
+        color: var(--graph-text-bright);
+        font-size: var(--font-size-caption);
+    }
+
+    .color-channel slider {
+        outline: 2px solid var(--graph-hairline);
+        outline-offset: 0;
+
+        &::part(thumb) { outline: none; }
+    }
+
+    .color-ring-handle,
+    .color-square-handle {
+        outline: 2px solid var(--color-picker-handle-shadow);
+        outline-offset: 0;
+    }
+
+    .color-swatches {
+        border-radius: var(--radius-control);
+        outline: 2px solid var(--graph-hairline);
+        outline-offset: 0;
+    }
+}

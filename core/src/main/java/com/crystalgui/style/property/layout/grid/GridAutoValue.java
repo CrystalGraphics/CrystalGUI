@@ -1,5 +1,6 @@
 package com.crystalgui.style.property.layout.grid;
 
+import com.crystalgui.style.property.FontRelative;
 import com.crystalgui.style.CssLength;
 import com.crystalgui.style.property.StyleValue;
 import dev.vfyjxf.taffy.style.LengthPercentage;
@@ -21,15 +22,28 @@ import java.util.List;
  * - fit-content(200px)
  * - Multiple values: 100px 1fr auto
  */
-public class GridAutoValue extends StyleValue<GridAuto> {
+public class GridAutoValue extends StyleValue<GridAuto> implements FontRelative<GridAuto> {
+
+    private final String written;
 
     public GridAutoValue(String rawValue) {
         super(rawValue);
+        written = rawValue;
     }
 
     @Override
     protected @Nullable GridAuto doCompute(String rawValue) {
-        return parse(rawValue);
+        return parse(FontRelative.inPixels(rawValue, REFERENCE_FONT_SIZE));
+    }
+
+    @Override
+    public boolean isFontRelative() {
+        return written != null && FontRelative.mentionsEm(written);
+    }
+
+    @Override
+    public GridAuto resolveAgainst(float fontSize) {
+        return parse(FontRelative.inPixels(written, fontSize));
     }
 
     public static GridAuto parse(String rawValue) {
@@ -46,13 +60,8 @@ public class GridAutoValue extends StyleValue<GridAuto> {
 
             for (String token : tokens) {
                 TrackSizingFunction track = parseTrack(token);
-                if (track != null) {
-                    tracks.add(track);
-                }
-            }
-
-            if (tracks.isEmpty()) {
-                return GridAuto.EMPTY;
+                if (track == null) return null;
+                tracks.add(track);
             }
 
             return new GridAuto(Collections.unmodifiableList(tracks));
@@ -215,7 +224,12 @@ public class GridAutoValue extends StyleValue<GridAuto> {
     private static LengthPercentage parseLength(String value) {
         if (value == null || value.trim().isEmpty()) return null;
         CssLength length = CssLength.parse(value);
-        if (length == null || length.unit() == CssLength.Unit.EM) return null;
+        if (length == null) {
+            // calc() mixing a percentage and a length stays an expression, which Taffy resolves against the container
+            dev.vfyjxf.taffy.style.CalcExpression mixed = com.crystalgui.style.CssMath.mixed(value);
+            return mixed == null ? null : LengthPercentage.calc(mixed);
+        }
+        if (length.unit() == CssLength.Unit.EM) return null;
         return length.unit() == CssLength.Unit.PERCENT ? LengthPercentage.percent(length.fraction())
                 : LengthPercentage.length(length.value());
     }

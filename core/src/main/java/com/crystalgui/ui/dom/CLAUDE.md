@@ -61,7 +61,31 @@ default, in lockstep, or inline on the host's thread. The document knows only it
 `CgHostThread.SERVER.call(...)` answering a `CgReply` on the UI's thread, and `UINode.extract(read, use)` for a value read
 every frame and used when it changes. Instant where the named thread is the one framing the document; otherwise one
 hop, the answer landing at the next frame. Each loader answers the threads through CrystalGraphics' `CgGameThreads`; the guide is
-`docs/CGUI_BUILDING_UIS.md` §4c.
+`dev-docs/CGUI_BUILDING_UIS.md` §4c.
+
+**`startViewTransition`** (`ViewTransition`): both states are kept pictures (the new one drawn again each frame from the
+real element, which the page does not paint while it runs; the root alone is drawn live), and `::view-transition-*` are
+temporary elements in Chromium's tree: `view-transition-group._vt-<name>` > `view-transition-image-pair` > old and new,
+nested groups in `view-transition-group-children`. While one runs the document holds the states
+`:active-view-transition` and its types read. The old state is taken after the next layout, so a class added just before
+the call can name an element. A name on two elements skips the animation, not the update, and is logged. **Everything that moves is an
+ordinary CSS animation, as Chromium's**: each group's move is `-ua-view-transition-group-anim-<name>-<transition>`, from a user-agent
+sheet made for the transition (so an author's `animation` on the group wins), and the transition ends when nothing on
+its pseudo-elements still runs. The new pictures are made a frame after the update, so their animations are seeked
+onto the transition's start (`align`).
+
+**`exitOnRemove(true)`: a removal that waits**, ported from Framer Motion's `AnimatePresence`. `remove()` leaves the
+element in place with `:state(exiting)`, inert (focus leaves it, as on removal), and it leaves once a style pass has run and nothing with an
+end runs in its subtree. Adding it back cancels the exit; its parent leaving takes it at once (only the element removed
+plays an exit). `UINode.remove` answers true at once; `isExiting()` says it is still there. `removeAll` walks a
+snapshot for that reason. Hiding without removal stays `display` with `allow-discrete`.
+
+**`playState(name, done)`: a state the sheet animates, and what follows it.** It holds `:state(name)` and runs `done` once
+the animations that state started (on the element or inside it, found the tick after a style pass has seen it) have
+ended; disconnecting it takes the state off and runs nothing. What already played inside the element does not hold it,
+and nothing to play runs `done` that frame. The state stays after `done`, so a `both`-filled end holds until let go. Exits
+are one (they wait on everything inside, an animation Java started before the removal too); so are the desktop's window,
+taskbar and loading-mark motions, whose numbers are all in `desktop/taskbar.css`.
 
 ### `ShadowRoot` and `UISlot`
 

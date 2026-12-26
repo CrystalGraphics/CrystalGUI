@@ -33,7 +33,7 @@ final class ThemedAppProbe {
     private static final ApplicationKind PLAIN = kind("harness:plain", "The player's theme").build();
 
     private static ApplicationKind.Builder kind(String id, String title) {
-        return ApplicationKind.define(id).title(title).icon("crystalgui:package").window(w -> w.size(420, 360))
+        return ApplicationKind.define(id).title(title).icon("crystalgui:symbols/package").window(w -> w.size(420, 360))
                 .launch(Pad::new);
     }
 

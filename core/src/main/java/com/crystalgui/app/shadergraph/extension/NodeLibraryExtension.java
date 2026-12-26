@@ -62,7 +62,7 @@ public final class NodeLibraryExtension implements SurfaceExtension {
             // what that property IS lives on the blackboard.
             GraphProperty property = ShaderPropertyNodes.resolve(graph.getDocument(), data);
             GraphNode node = base.create(ShaderPropertyNodes.typeFor(property), data);
-            node.addClass(ShaderPropertyNodes.NODE_CLASS);
+            node.setState(ShaderPropertyNodes.PROPERTY_STATE, true);
             ShaderPropertyNodes.sync(node, property);
             return node;
         };

@@ -61,15 +61,14 @@ public class StatusBarView extends UIElement {
 
     public static final Name NAME = Name.of("statusbarview");
 
-    public static final String BAR_CLASS = "__status-bar__";
     /** The prose half, and where {@link #breadcrumbs()} sits. */
-    public static final String LEFT_CLASS = "__left__";
+    public static final String LEFT_CLASS = "status-bar-left";
     /** The glance half. */
-    public static final String RIGHT_CLASS = "__right__";
+    public static final String RIGHT_CLASS = "status-bar-right";
     /** Takes the slack between the two groups. @see StatusBarView */
-    public static final String SPACER_CLASS = "__spacer__";
+    public static final String SPACER_CLASS = "status-bar-spacer";
     /** One rendered entry. */
-    public static final String ITEM_CLASS = "__status-item__";
+    public static final String ITEM_CLASS = "status-bar-item";
 
     /**
      * On the leading entry of each group, so the sheet can draw a divider before every entry <em>but</em>
@@ -77,10 +76,10 @@ public class StatusBarView extends UIElement {
      *
      * <p>A class, set by the view as it lays its entries out.</p>
      */
-    public static final String FIRST_CLASS = "__first__";
+    public static final String FIRST_STATE = "first";
 
     /** On an entry that runs a command when pressed. @see StatusBarEntry#command() */
-    public static final String CLICKABLE_CLASS = "__clickable__";
+    public static final String CLICKABLE_STATE = "clickable";
 
     /** Kind, as a class — the same convention the Problems rows and notification cards use. */
     public static final String SEVERITY_PREFIX = "severity-";
@@ -94,7 +93,7 @@ public class StatusBarView extends UIElement {
      * readout instead of a rule between two. {@code Breadcrumbs} already spells its separators as elements
      * for the same reason.</p>
      */
-    public static final String SEPARATOR_CLASS = "__status-sep__";
+    public static final String SEPARATOR_CLASS = "status-bar-separator";
 
     /**
      * How many children of the left group are not entry slots.
@@ -130,7 +129,6 @@ public class StatusBarView extends UIElement {
     public StatusBarView(StatusBar model) {
         super(NAME);
         this.model = model;
-        addClass(BAR_CLASS);
         whileConnected(() -> model.onDidChange.connect(this::refresh));
         onConnected(this::refresh);
         // NOT markAsInternal(). Whether this part is internal to its host is the host's decision — the
@@ -174,7 +172,7 @@ public class StatusBarView extends UIElement {
             String id = menuIds.get(item);
             if (id != null) model.setHidden(id, !model.isHidden(id));
         });
-        events.getGroup(MouseEvent.Down.class).attachListener((element, event) -> {
+        events.getGroup(MouseEvent.Down.class).connect(event -> {
             if (event.getButtonId() != CgMouseCodes.RIGHT_BUTTON) return;
             UIDocument window = document();
             if (window == null) return;
@@ -183,7 +181,7 @@ public class StatusBarView extends UIElement {
             var at = AnchoredPlacement.pointerToRoot(window,
                     event.getPosition().x(), event.getPosition().y());
             hideMenu.showAt(at.x(), at.y(), null);
-        }, false, true);
+        });
     }
 
     /** One checkable row per registered entry, hidden ones included — or there is no way back. */
@@ -346,10 +344,10 @@ public class StatusBarView extends UIElement {
             }
             command = entry.command();
             if (command != null) {
-                label.addClass(CLICKABLE_CLASS);
+                label.setState(CLICKABLE_STATE, true);
                 if (!listening) {
                     listening = true;
-                    label.onMouseDown.attachListener((element, event) -> {
+                    label.onMouseDown.connect(event -> {
                         if (command == null) return;
                         event.stopPropagation();
                         // RUN FROM THE ELEMENT PRESSED, never contextless. `run(id)` builds an EMPTY data
@@ -362,11 +360,11 @@ public class StatusBarView extends UIElement {
                         // The element is what makes the walk work: a data context resolves by walking up
                         // the tree and then asking the window, and the workbench registers itself as a
                         // provider there.
-                        Commands.process().run(command, CommandContext.of(element));
-                    }, false, true);
+                        Commands.process().run(command, CommandContext.of(label));
+                    });
                 }
             } else {
-                label.removeClass(CLICKABLE_CLASS);
+                label.setState(CLICKABLE_STATE, false);
             }
         }
 
@@ -386,8 +384,7 @@ public class StatusBarView extends UIElement {
         }
 
         void setLeading(boolean leading) {
-            if (leading) label.addClass(FIRST_CLASS);
-            else label.removeClass(FIRST_CLASS);
+            label.setState(FIRST_STATE, leading);
             separator.setDisplayed(!leading);
         }
 

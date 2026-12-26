@@ -1,0 +1,48 @@
+{
+ "bursts": {
+  "inputs": "b084d01ffed07593",
+  "file": "1c520edae5768f16"
+ },
+ "card": {
+  "inputs": "a3544057d928bbb4",
+  "file": "06c572c050b75741"
+ },
+ "cards": {
+  "inputs": "d7c2d176e7cab6ba",
+  "file": "5752d8ba47af9acd",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "comets": {
+  "inputs": "b8c01362f513dd50",
+  "file": "179addeaa2425f97"
+ },
+ "dials": {
+  "inputs": "e8daf89495502c4b",
+  "file": "f3420f6faacdb6be"
+ },
+ "film": {
+  "inputs": "6df09957e3509417",
+  "file": "cc4998b68265f25f",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "shadow": {
+  "inputs": "cf84c5323a4f6353",
+  "file": "f0cec940b1c5f062"
+ },
+ "shape": {
+  "inputs": "05228df58756c90e",
+  "file": "1312440d99cec782"
+ },
+ "stars": {
+  "inputs": "8906220d68134c5f",
+  "file": "a7ae6b13c2932243"
+ },
+ "ten": {
+  "inputs": "61fde6dc2401bc8b",
+  "file": "cf5b2f827e9b6f9a"
+ },
+ "tiers": {
+  "inputs": "e8eae2cbac4f1bef",
+  "file": "e7630c73f64fcbbe"
+ }
+}

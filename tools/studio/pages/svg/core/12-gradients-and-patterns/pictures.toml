@@ -1,0 +1,328 @@
+# The pictures in docs/svg/core/12-gradients-and-patterns.md, in order.
+#   python tools/studio/studio.py take svg/core/12-gradients-and-patterns
+#
+# The bar after each step, on a stage with the page's classes. The finished one is the mod's own window.
+
+page = "docs/svg/core/12-gradients-and-patterns.md"
+images = "docs/images/svg/core/12-gradients-and-patterns"
+examples = ["svg/core/12-gradients-and-patterns-finished"]
+
+[defaults]
+app = "wolfquest:level"
+sheet = "wolfquest:level"
+window = [60, 60, 680, 340]
+crop = "window"
+cursor = false
+scale = 2
+
+[lesson]
+starter = "docs/examples/svg/core/12-gradients-and-patterns"
+sheet = "src/main/resources/assets/wolfquest/ui/styles/level.css"
+
+[[picture]]
+name = "finished"
+step = 6
+cursor = true
+scale = 1.6
+clip = { seconds = 7.0, fps = 30, start = [["point", "window", 60, 300]], later = [[0.9, ["glide", "button @ Ocean", 0.6]], [1.7, ["click", "button @ Ocean"]], [2.9, ["glide", "button @ Meadow", 0.5]], [3.6, ["click", "button @ Meadow"]], [4.8, ["glide", "button @ Ember", 0.6]], [5.6, ["click", "button @ Ember"]], [6.1, ["glide", "window", 60, 300, 0.6]]] }
+
+[[picture]]
+name = "uses"
+allows = "reaches past its window's content"
+app = ""
+css = ".uses { width: 866px; height: 422px; padding: 14px; flex-direction: row; flex-wrap: wrap; gap: 14px; background: #0e1014; } .cell { width: 270px; height: 190px; border-radius: 10px; background: #1b1e25; overflow: hidden; } .g { width: 270px; height: 190px; } .w { background: #f5f6f8; } .p { background: #dff3ea; }"
+stage = { class = "uses", children = [{ class = "cell", children = [{ svg = '<svg class="g" viewBox="0 0 270 190"><defs><linearGradient id="vo" gradientUnits="userSpaceOnUse" x1="0" y1="24" x2="0" y2="164"><stop offset="0" stop-color="#ff4d4d"/><stop offset="0.45" stop-color="#ffd24d"/><stop offset="1" stop-color="#3ddc84"/></linearGradient></defs><g fill="url(#vo)"><rect x="24" y="126" width="11" height="40" rx="3"/><rect x="40" y="100" width="11" height="66" rx="3"/><rect x="56" y="74" width="11" height="92" rx="3"/><rect x="72" y="108" width="11" height="58" rx="3"/><rect x="88" y="56" width="11" height="110" rx="3"/><rect x="104" y="38" width="11" height="128" rx="3"/><rect x="120" y="82" width="11" height="84" rx="3"/><rect x="136" y="62" width="11" height="104" rx="3"/><rect x="152" y="26" width="11" height="140" rx="3"/><rect x="168" y="70" width="11" height="96" rx="3"/><rect x="184" y="96" width="11" height="70" rx="3"/><rect x="200" y="48" width="11" height="118" rx="3"/><rect x="216" y="106" width="11" height="60" rx="3"/><rect x="232" y="122" width="11" height="44" rx="3"/></g></svg>' }] }, { class = "cell w", children = [{ svg = '<svg class="g" viewBox="0 0 270 190"><defs><pattern id="hz" width="28" height="28" patternUnits="userSpaceOnUse" patternTransform="skewX(-45)"><rect width="28" height="28" fill="#1b1e25"/><rect width="14" height="28" fill="#ffc400"/></pattern></defs><rect x="20" y="24" width="230" height="142" rx="8" fill="url(#hz)"/><rect x="34" y="44" width="202" height="102" rx="4" fill="#1b1e25"/><text x="135" y="92" font-size="20" font-weight="bold" fill="#ffc400" text-anchor="middle">Reactor open</text><text x="135" y="118" font-size="14" font-weight="normal" fill="#d7dbe3" text-anchor="middle">Stay behind the line</text></svg>' }] }, { class = "cell", children = [{ svg = '<svg class="g" viewBox="0 0 270 190"><defs><linearGradient id="sg" gradientUnits="userSpaceOnUse" x1="0" y1="-16" x2="0" y2="18"><stop offset="0" stop-color="#8df0a4"/><stop offset="1" stop-color="#12643f"/></linearGradient><pattern id="sc" width="32" height="32" patternUnits="userSpaceOnUse" overflow="hidden"><rect width="32" height="32" fill="#0d3b28"/><circle cx="0" cy="32" r="17" fill="#2fae6b" stroke="#0d3b28" stroke-width="2.5"/><circle cx="32" cy="32" r="17" fill="#2fae6b" stroke="#0d3b28" stroke-width="2.5"/><circle cx="16" cy="16" r="17" fill="#38bd77" stroke="#0d3b28" stroke-width="2.5"/><circle cx="0" cy="0" r="17" fill="#2fae6b" stroke="#0d3b28" stroke-width="2.5"/><circle cx="32" cy="0" r="17" fill="#2fae6b" stroke="#0d3b28" stroke-width="2.5"/><circle cx="16" cy="-16" r="17" fill="#38bd77" stroke="#0d3b28" stroke-width="2.5"/></pattern><radialGradient id="sh" cx="0.35" cy="0.25" r="0.9"><stop offset="0" stop-color="#ffffff" stop-opacity="0.25"/><stop offset="1" stop-color="#001a10" stop-opacity="0.65"/></radialGradient></defs><rect width="270" height="190" fill="url(#sc)"/><rect width="270" height="190" fill="url(#sh)"/></svg>' }] }, { class = "cell w", children = [{ svg = '<svg class="g" viewBox="0 0 270 190"><defs><linearGradient id="cf" gradientUnits="userSpaceOnUse" x1="0" y1="46" x2="0" y2="166"><stop offset="0" stop-color="#4d7cfe" stop-opacity="0.55"/><stop offset="1" stop-color="#4d7cfe" stop-opacity="0"/></linearGradient></defs><path d="M20 128 L58 104 L92 116 L128 72 L164 88 L204 46 L250 58 V166 H20 Z" fill="url(#cf)"/><path d="M20 128 L58 104 L92 116 L128 72 L164 88 L204 46 L250 58" fill="none" stroke="#4d7cfe" stroke-width="4" stroke-linejoin="round"/><text x="20" y="32" font-size="16" font-weight="bold" fill="#1b1e25" text-anchor="start">Visitors</text><text x="250" y="32" font-size="16" font-weight="bold" fill="#1f9d55" text-anchor="end">+18%</text></svg>' }] }, { class = "cell p", children = [{ svg = '<svg class="g" viewBox="0 0 270 190"><defs><pattern id="gi" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="#e0245e"/><circle cx="5" cy="5" r="3.2" fill="white"/><circle cx="15" cy="15" r="3.2" fill="white"/></pattern></defs><rect x="75" y="78" width="120" height="86" fill="url(#gi)"/><rect x="67" y="58" width="136" height="26" rx="3" fill="#b3173f"/><path d="M124 58 H146 V164 H124 Z" fill="#ffd257"/><path d="M135 58 C100 58 92 26 112 24 C130 22 135 46 135 58 C135 46 140 22 158 24 C178 26 170 58 135 58 Z" fill="none" stroke="#ffd257" stroke-width="8" stroke-linejoin="round"/></svg>' }] }, { class = "cell", children = [{ svg = '<svg class="g" viewBox="0 0 270 190"><defs><linearGradient id="wd" gradientUnits="userSpaceOnUse" x1="40" y1="0" x2="230" y2="0"><stop offset="0" stop-color="#ff4d8d"/><stop offset="0.5" stop-color="#ffb02e"/><stop offset="1" stop-color="#3df5d0"/></linearGradient></defs><g fill="url(#wd)" font-weight="bold" font-size="46" text-anchor="middle"><text x="135" y="88">LEVEL</text><text x="135" y="138">UP!</text></g></svg>' }] }] }
+crop = ".uses"
+window = [20, 20, 900, 480]
+
+[[picture]]
+name = "sheet"
+allows = "reaches past its window's content"
+app = ""
+css = ".sh { width: 860px; height: 511px; background: #1a1226; }"
+stage = { children = [{ svg = """
+<svg class="sh" viewBox="0 0 360 214"><defs><linearGradient id="a1">      <stop offset="0" stop-color="#ff2e63"/>
+      <stop offset="1" stop-color="#ffd84d"/>
+</linearGradient><linearGradient id="a2" gradientUnits="userSpaceOnUse" x1="30" y1="0" x2="330" y2="0"><stop offset="0" stop-color="#ff2e63"/><stop offset="1" stop-color="#ffd84d"/></linearGradient></defs><g fill="url(#a1)"><rect x="32" y="16" width="26" height="38" rx="4"/><rect x="62" y="16" width="26" height="38" rx="4"/><rect x="92" y="16" width="26" height="38" rx="4"/><rect x="122" y="16" width="26" height="38" rx="4"/><rect x="152" y="16" width="26" height="38" rx="4"/><rect x="182" y="16" width="26" height="38" rx="4"/><rect x="212" y="16" width="26" height="38" rx="4"/><rect x="242" y="16" width="26" height="38" rx="4"/><rect x="272" y="16" width="26" height="38" rx="4"/><rect x="302" y="16" width="26" height="38" rx="4"/></g><text x="180" y="72" font-size="11" fill="#cfc4e0" text-anchor="middle">each piece has a gradient of its own</text><g transform="translate(0 86)"><rect x="30" y="4" width="300" height="78" fill="url(#a2)"/><path fill-rule="evenodd" d="M16 22 H344 V86 H16 Z M34 34 h18 a4 4 0 0 1 4 4 v30 a4 4 0 0 1 -4 4 h-18 a4 4 0 0 1 -4 -4 v-30 a4 4 0 0 1 4 -4 Z M64 34 h18 a4 4 0 0 1 4 4 v30 a4 4 0 0 1 -4 4 h-18 a4 4 0 0 1 -4 -4 v-30 a4 4 0 0 1 4 -4 Z M94 34 h18 a4 4 0 0 1 4 4 v30 a4 4 0 0 1 -4 4 h-18 a4 4 0 0 1 -4 -4 v-30 a4 4 0 0 1 4 -4 Z M124 34 h18 a4 4 0 0 1 4 4 v30 a4 4 0 0 1 -4 4 h-18 a4 4 0 0 1 -4 -4 v-30 a4 4 0 0 1 4 -4 Z M154 34 h18 a4 4 0 0 1 4 4 v30 a4 4 0 0 1 -4 4 h-18 a4 4 0 0 1 -4 -4 v-30 a4 4 0 0 1 4 -4 Z M184 34 h18 a4 4 0 0 1 4 4 v30 a4 4 0 0 1 -4 4 h-18 a4 4 0 0 1 -4 -4 v-30 a4 4 0 0 1 4 -4 Z M214 34 h18 a4 4 0 0 1 4 4 v30 a4 4 0 0 1 -4 4 h-18 a4 4 0 0 1 -4 -4 v-30 a4 4 0 0 1 4 -4 Z M244 34 h18 a4 4 0 0 1 4 4 v30 a4 4 0 0 1 -4 4 h-18 a4 4 0 0 1 -4 -4 v-30 a4 4 0 0 1 4 -4 Z M274 34 h18 a4 4 0 0 1 4 4 v30 a4 4 0 0 1 -4 4 h-18 a4 4 0 0 1 -4 -4 v-30 a4 4 0 0 1 4 -4 Z M304 34 h18 a4 4 0 0 1 4 4 v30 a4 4 0 0 1 -4 4 h-18 a4 4 0 0 1 -4 -4 v-30 a4 4 0 0 1 4 -4 Z" fill="#3a2d52" stroke="#55446f"/></g><text x="180" y="192" font-size="11" fill="#cfc4e0" text-anchor="middle">one gradient, behind ten holes</text></svg>
+""" }] }
+crop = ".sh"
+window = [20, 20, 900, 580]
+
+[[picture]]
+name = "start"
+step = 0
+app = ""
+allows = "reaches past its window's content"
+stage = { class = "page", children = [{ kind = "text", class = "level", text = "Level 12" }, { svg = """
+<svg class="bar" viewBox="0 0 300 44">
+  <defs>
+  </defs>
+
+  <rect class="piece full" x="2" y="7" width="26" height="30" rx="4"/>
+  <rect class="piece full" x="32" y="7" width="26" height="30" rx="4"/>
+  <rect class="piece full" x="62" y="7" width="26" height="30" rx="4"/>
+  <rect class="piece full" x="92" y="7" width="26" height="30" rx="4"/>
+  <rect class="piece full" x="122" y="7" width="26" height="30" rx="4"/>
+  <rect class="piece bonus" x="152" y="7" width="26" height="30" rx="4"/>
+  <rect class="piece bonus" x="182" y="7" width="26" height="30" rx="4"/>
+  <rect class="piece" x="212" y="7" width="26" height="30" rx="4"/>
+  <rect class="piece" x="242" y="7" width="26" height="30" rx="4"/>
+  <rect class="piece" x="272" y="7" width="26" height="30" rx="4"/>
+</svg>
+""" }, { kind = "text", class = "next", text = "500 to go, and a bonus of 200" }] }
+crop = ".page"
+
+[[picture]]
+name = "step-1"
+step = 1
+app = ""
+allows = "reaches past its window's content"
+stage = { class = "page", children = [{ kind = "text", class = "level", text = "Level 12" }, { svg = """
+<svg class="bar" viewBox="0 0 300 44">
+  <defs>
+    <linearGradient id="sweep">
+      <stop offset="0" stop-color="#ff2e63"/>
+      <stop offset="1" stop-color="#ffd84d"/>
+    </linearGradient>
+  </defs>
+
+  <rect class="piece full" x="2" y="7" width="26" height="30" rx="4"/>
+  <rect class="piece full" x="32" y="7" width="26" height="30" rx="4"/>
+  <rect class="piece full" x="62" y="7" width="26" height="30" rx="4"/>
+  <rect class="piece full" x="92" y="7" width="26" height="30" rx="4"/>
+  <rect class="piece full" x="122" y="7" width="26" height="30" rx="4"/>
+  <rect class="piece bonus" x="152" y="7" width="26" height="30" rx="4"/>
+  <rect class="piece bonus" x="182" y="7" width="26" height="30" rx="4"/>
+  <rect class="piece" x="212" y="7" width="26" height="30" rx="4"/>
+  <rect class="piece" x="242" y="7" width="26" height="30" rx="4"/>
+  <rect class="piece" x="272" y="7" width="26" height="30" rx="4"/>
+</svg>
+""" }, { kind = "text", class = "next", text = "500 to go, and a bonus of 200" }] }
+crop = ".page"
+
+[[picture]]
+name = "step-2"
+step = 2
+app = ""
+allows = "reaches past its window's content"
+stage = { class = "page", children = [{ kind = "text", class = "level", text = "Level 12" }, { svg = """
+<svg class="bar" viewBox="0 0 300 44">
+  <defs>
+    <linearGradient id="sweep" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="300" y2="0">
+      <stop offset="0" stop-color="#ff2e63"/>
+      <stop offset="1" stop-color="#ffd84d"/>
+    </linearGradient>
+  </defs>
+
+  <rect class="piece full" x="2" y="7" width="26" height="30" rx="4"/>
+  <rect class="piece full" x="32" y="7" width="26" height="30" rx="4"/>
+  <rect class="piece full" x="62" y="7" width="26" height="30" rx="4"/>
+  <rect class="piece full" x="92" y="7" width="26" height="30" rx="4"/>
+  <rect class="piece full" x="122" y="7" width="26" height="30" rx="4"/>
+  <rect class="piece bonus" x="152" y="7" width="26" height="30" rx="4"/>
+  <rect class="piece bonus" x="182" y="7" width="26" height="30" rx="4"/>
+  <rect class="piece" x="212" y="7" width="26" height="30" rx="4"/>
+  <rect class="piece" x="242" y="7" width="26" height="30" rx="4"/>
+  <rect class="piece" x="272" y="7" width="26" height="30" rx="4"/>
+</svg>
+""" }, { kind = "text", class = "next", text = "500 to go, and a bonus of 200" }] }
+crop = ".page"
+
+[[picture]]
+name = "step-3"
+step = 3
+app = ""
+allows = "reaches past its window's content"
+stage = { class = "page", children = [{ kind = "text", class = "level", text = "Level 12" }, { svg = """
+<svg class="bar" viewBox="0 0 300 44">
+  <defs>
+    <linearGradient id="sweep" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="300" y2="0">
+      <stop offset="0" stop-color="#ff2e63"/>
+      <stop offset="1" stop-color="#ffd84d"/>
+    </linearGradient>
+    <pattern id="stripes" width="14" height="10" patternUnits="userSpaceOnUse">
+      <rect class="stripe" x="0" y="0" width="7" height="10" fill="white" fill-opacity="0.45"/>
+    </pattern>
+  </defs>
+
+  <rect class="piece full" x="2" y="7" width="26" height="30" rx="4"/>
+  <rect class="piece full" x="32" y="7" width="26" height="30" rx="4"/>
+  <rect class="piece full" x="62" y="7" width="26" height="30" rx="4"/>
+  <rect class="piece full" x="92" y="7" width="26" height="30" rx="4"/>
+  <rect class="piece full" x="122" y="7" width="26" height="30" rx="4"/>
+  <rect class="piece bonus" x="152" y="7" width="26" height="30" rx="4"/>
+  <rect class="piece bonus" x="182" y="7" width="26" height="30" rx="4"/>
+  <rect class="piece" x="212" y="7" width="26" height="30" rx="4"/>
+  <rect class="piece" x="242" y="7" width="26" height="30" rx="4"/>
+  <rect class="piece" x="272" y="7" width="26" height="30" rx="4"/>
+
+  <g fill="url(#stripes)">
+    <rect x="152" y="7" width="26" height="30" rx="4"/>
+    <rect x="182" y="7" width="26" height="30" rx="4"/>
+  </g>
+</svg>
+""" }, { kind = "text", class = "next", text = "500 to go, and a bonus of 200" }] }
+crop = ".page"
+
+[[picture]]
+name = "step-4"
+step = 4
+app = ""
+allows = "reaches past its window's content"
+stage = { class = "page", children = [{ kind = "text", class = "level", text = "Level 12" }, { svg = """
+<svg class="bar" viewBox="0 0 300 44">
+  <defs>
+    <linearGradient id="sweep" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="300" y2="0">
+      <stop offset="0" stop-color="#ff2e63"/>
+      <stop offset="1" stop-color="#ffd84d"/>
+    </linearGradient>
+    <pattern id="stripes" width="14" height="10" patternUnits="userSpaceOnUse" patternTransform="skewX(-30)">
+      <rect class="stripe" x="0" y="0" width="7" height="10" fill="white" fill-opacity="0.45"/>
+    </pattern>
+  </defs>
+
+  <rect class="piece full" x="2" y="7" width="26" height="30" rx="4"/>
+  <rect class="piece full" x="32" y="7" width="26" height="30" rx="4"/>
+  <rect class="piece full" x="62" y="7" width="26" height="30" rx="4"/>
+  <rect class="piece full" x="92" y="7" width="26" height="30" rx="4"/>
+  <rect class="piece full" x="122" y="7" width="26" height="30" rx="4"/>
+  <rect class="piece bonus" x="152" y="7" width="26" height="30" rx="4"/>
+  <rect class="piece bonus" x="182" y="7" width="26" height="30" rx="4"/>
+  <rect class="piece" x="212" y="7" width="26" height="30" rx="4"/>
+  <rect class="piece" x="242" y="7" width="26" height="30" rx="4"/>
+  <rect class="piece" x="272" y="7" width="26" height="30" rx="4"/>
+
+  <g fill="url(#stripes)">
+    <rect x="152" y="7" width="26" height="30" rx="4"/>
+    <rect x="182" y="7" width="26" height="30" rx="4"/>
+  </g>
+</svg>
+""" }, { kind = "text", class = "next", text = "500 to go, and a bonus of 200" }] }
+crop = ".page"
+
+[[picture]]
+name = "step-5"
+step = 5
+app = ""
+allows = "reaches past its window's content"
+moving = true
+stage = { class = "page", children = [{ kind = "text", class = "level", text = "Level 12" }, { svg = """
+<svg class="bar" viewBox="0 0 300 44">
+  <defs>
+    <linearGradient id="sweep" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="300" y2="0">
+      <stop offset="0" stop-color="#ff2e63"/>
+      <stop offset="1" stop-color="#ffd84d"/>
+    </linearGradient>
+    <pattern id="stripes" width="14" height="10" patternUnits="userSpaceOnUse" patternTransform="skewX(-30)">
+      <rect class="stripe" x="0" y="0" width="7" height="10" fill="white" fill-opacity="0.45"/>
+      <rect class="stripe" x="-14" y="0" width="7" height="10" fill="white" fill-opacity="0.45"/>
+    </pattern>
+  </defs>
+
+  <rect class="piece full" x="2" y="7" width="26" height="30" rx="4"/>
+  <rect class="piece full" x="32" y="7" width="26" height="30" rx="4"/>
+  <rect class="piece full" x="62" y="7" width="26" height="30" rx="4"/>
+  <rect class="piece full" x="92" y="7" width="26" height="30" rx="4"/>
+  <rect class="piece full" x="122" y="7" width="26" height="30" rx="4"/>
+  <rect class="piece bonus" x="152" y="7" width="26" height="30" rx="4"/>
+  <rect class="piece bonus" x="182" y="7" width="26" height="30" rx="4"/>
+  <rect class="piece" x="212" y="7" width="26" height="30" rx="4"/>
+  <rect class="piece" x="242" y="7" width="26" height="30" rx="4"/>
+  <rect class="piece" x="272" y="7" width="26" height="30" rx="4"/>
+
+  <g fill="url(#stripes)">
+    <rect x="152" y="7" width="26" height="30" rx="4"/>
+    <rect x="182" y="7" width="26" height="30" rx="4"/>
+  </g>
+</svg>
+""" }, { kind = "text", class = "next", text = "500 to go, and a bonus of 200" }] }
+crop = ".page"
+clip = { seconds = 1.0, fps = 30, start = [], later = [] }
+
+[[picture]]
+name = "tile"
+allows = "reaches past its window's content"
+app = ""
+css = ".tl { width: 860px; height: 300px; background: #1a1226; }"
+stage = { children = [{ svg = '<svg class="tl" viewBox="0 0 860 300"><defs><pattern id="u1" width="14" height="10" patternUnits="userSpaceOnUse"><rect width="7" height="10" fill="white" fill-opacity="0.45"/></pattern><pattern id="u2" width="14" height="10" patternUnits="userSpaceOnUse" patternTransform="skewX(-30)"><rect width="7" height="10" fill="white" fill-opacity="0.45"/></pattern></defs><g transform="translate(48 58)"><rect width="196" height="140" fill="#ff9a50"/><rect width="98" height="140" fill="white" fill-opacity="0.45"/><rect width="196" height="140" fill="none" stroke="#ffd84d" stroke-width="4" stroke-dasharray="10 7"/></g><g transform="translate(335 34)"><rect width="190" height="200" rx="16" fill="#ff9a50"/><g transform="scale(6.6)"><rect width="28.8" height="30.3" rx="2.4" fill="url(#u1)"/></g></g><g transform="translate(620 34)"><rect width="190" height="200" rx="16" fill="#ff9a50"/><g transform="scale(6.6)"><rect width="28.8" height="30.3" rx="2.4" fill="url(#u2)"/></g></g><text x="146" y="272" font-size="17" fill="#cfc4e0" text-anchor="middle">one tile</text><text x="430" y="272" font-size="17" fill="#cfc4e0" text-anchor="middle">repeated</text><text x="715" y="272" font-size="17" fill="#cfc4e0" text-anchor="middle">and leaned over</text></svg>' }] }
+crop = ".tl"
+window = [20, 20, 900, 360]
+
+[[picture]]
+name = "slide"
+allows = "reaches past its window's content"
+app = ""
+moving = true
+css = ".sl { width: 560px; height: 220px; background: #1a1226; } .st { animation: go 2s linear infinite; } @keyframes go { to { translate: 196px 0; } }"
+stage = { children = [{ svg = '<svg class="sl" viewBox="0 0 560 220"><g transform="translate(182 40)"><g opacity="0.16"><rect class="st" x="0" y="0" width="98" height="140" fill="white"/><rect class="st" x="-196" y="0" width="98" height="140" fill="white"/></g><svg width="196" height="140" viewBox="0 0 196 140"><rect width="196" height="140" fill="#ff9a50"/><g opacity="0.55"><rect class="st" x="0" y="0" width="98" height="140" fill="white"/><rect class="st" x="-196" y="0" width="98" height="140" fill="white"/></g></svg><rect width="196" height="140" fill="none" stroke="#ffd84d" stroke-width="4" stroke-dasharray="10 7"/></g></svg>' }] }
+crop = ".sl"
+window = [20, 20, 600, 280]
+scale = 1.6
+clip = { seconds = 2.0, fps = 30, start = [], later = [] }
+
+[[picture]]
+name = "themes"
+allows = "reaches past its window's content"
+app = ""
+css = ".th { width: 860px; height: 290px; background: #1a1226; }"
+stage = { children = [{ svg = '<svg class="th" viewBox="0 0 860 290"><g transform="translate(20 24) scale(2.7333)"><defs><linearGradient id="t1" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="300" y2="0"><stop offset="0" stop-color="#ff2e63"/><stop offset="1" stop-color="#ffd84d"/></linearGradient></defs><rect x="2" y="0" width="26" height="24" rx="4" fill="url(#t1)"/><rect x="32" y="0" width="26" height="24" rx="4" fill="url(#t1)"/><rect x="62" y="0" width="26" height="24" rx="4" fill="url(#t1)"/><rect x="92" y="0" width="26" height="24" rx="4" fill="url(#t1)"/><rect x="122" y="0" width="26" height="24" rx="4" fill="url(#t1)"/><rect x="152" y="0" width="26" height="24" rx="4" fill="url(#t1)"/><rect x="182" y="0" width="26" height="24" rx="4" fill="url(#t1)"/><rect x="212" y="0" width="26" height="24" rx="4" fill="#ffffff1f"/><rect x="242" y="0" width="26" height="24" rx="4" fill="#ffffff1f"/><rect x="272" y="0" width="26" height="24" rx="4" fill="#ffffff1f"/></g><g transform="translate(20 112) scale(2.7333)"><defs><linearGradient id="t2" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="300" y2="0"><stop offset="0" stop-color="#2f6bff"/><stop offset="1" stop-color="#3df5d0"/></linearGradient></defs><rect x="2" y="0" width="26" height="24" rx="4" fill="url(#t2)"/><rect x="32" y="0" width="26" height="24" rx="4" fill="url(#t2)"/><rect x="62" y="0" width="26" height="24" rx="4" fill="url(#t2)"/><rect x="92" y="0" width="26" height="24" rx="4" fill="url(#t2)"/><rect x="122" y="0" width="26" height="24" rx="4" fill="url(#t2)"/><rect x="152" y="0" width="26" height="24" rx="4" fill="url(#t2)"/><rect x="182" y="0" width="26" height="24" rx="4" fill="url(#t2)"/><rect x="212" y="0" width="26" height="24" rx="4" fill="#ffffff1f"/><rect x="242" y="0" width="26" height="24" rx="4" fill="#ffffff1f"/><rect x="272" y="0" width="26" height="24" rx="4" fill="#ffffff1f"/></g><g transform="translate(20 200) scale(2.7333)"><defs><linearGradient id="t3" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="300" y2="0"><stop offset="0" stop-color="#1f9e5a"/><stop offset="1" stop-color="#e4f76b"/></linearGradient></defs><rect x="2" y="0" width="26" height="24" rx="4" fill="url(#t3)"/><rect x="32" y="0" width="26" height="24" rx="4" fill="url(#t3)"/><rect x="62" y="0" width="26" height="24" rx="4" fill="url(#t3)"/><rect x="92" y="0" width="26" height="24" rx="4" fill="url(#t3)"/><rect x="122" y="0" width="26" height="24" rx="4" fill="url(#t3)"/><rect x="152" y="0" width="26" height="24" rx="4" fill="url(#t3)"/><rect x="182" y="0" width="26" height="24" rx="4" fill="url(#t3)"/><rect x="212" y="0" width="26" height="24" rx="4" fill="#ffffff1f"/><rect x="242" y="0" width="26" height="24" rx="4" fill="#ffffff1f"/><rect x="272" y="0" width="26" height="24" rx="4" fill="#ffffff1f"/></g></svg>' }] }
+crop = ".th"
+window = [20, 20, 900, 350]
+
+[[picture]]
+name = "lean"
+allows = "reaches past its window's content"
+app = ""
+css = ".ln { width: 860px; height: 266px; background: #1a1226; }"
+stage = { children = [{ svg = """
+<svg class="ln" viewBox="0 0 860 266"><defs><linearGradient id="l1">      <stop offset="0" stop-color="#ff2e63"/>
+      <stop offset="1" stop-color="#ffd84d"/>
+</linearGradient></defs><rect x="45" y="24" width="210" height="190" rx="14" fill="url(#l1)"/><text x="150" y="244" font-family="monospace" font-size="15" fill="#cfc4e0" text-anchor="middle">no transform</text><defs><linearGradient id="l2" gradientTransform="rotate(45)">      <stop offset="0" stop-color="#ff2e63"/>
+      <stop offset="1" stop-color="#ffd84d"/>
+</linearGradient></defs><rect x="325" y="24" width="210" height="190" rx="14" fill="url(#l2)"/><text x="430" y="244" font-family="monospace" font-size="15" fill="#cfc4e0" text-anchor="middle">rotate(45)</text><defs><linearGradient id="l3" gradientTransform="rotate(90)">      <stop offset="0" stop-color="#ff2e63"/>
+      <stop offset="1" stop-color="#ffd84d"/>
+</linearGradient></defs><rect x="605" y="24" width="210" height="190" rx="14" fill="url(#l3)"/><text x="710" y="244" font-family="monospace" font-size="15" fill="#cfc4e0" text-anchor="middle">rotate(90)</text></svg>
+""" }] }
+crop = ".ln"
+window = [20, 20, 900, 330]
+
+[[picture]]
+name = "answer"
+step = 5
+app = ""
+allows = "reaches past its window's content"
+rules = ".stripe { animation: none; } .piece:not(.full):not(.bonus) { fill: url(#dots); }"
+stage = { class = "page", children = [{ kind = "text", class = "level", text = "Level 12" }, { svg = """
+<svg class="bar" viewBox="0 0 300 44">
+  <defs>
+    <linearGradient id="sweep" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="300" y2="0">
+      <stop offset="0" stop-color="#ff2e63"/>
+      <stop offset="1" stop-color="#ffd84d"/>
+    </linearGradient>
+    <pattern id="stripes" width="14" height="10" patternUnits="userSpaceOnUse" patternTransform="skewX(-30)">
+      <rect class="stripe" x="0" y="0" width="7" height="10" fill="white" fill-opacity="0.45"/>
+      <rect class="stripe" x="-14" y="0" width="7" height="10" fill="white" fill-opacity="0.45"/>
+    </pattern>
+    <pattern id="dots" width="6" height="6" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="1.2" fill="white" fill-opacity="0.3"/>
+    </pattern>
+  </defs>
+
+  <rect class="piece full" x="2" y="7" width="26" height="30" rx="4"/>
+  <rect class="piece full" x="32" y="7" width="26" height="30" rx="4"/>
+  <rect class="piece full" x="62" y="7" width="26" height="30" rx="4"/>
+  <rect class="piece full" x="92" y="7" width="26" height="30" rx="4"/>
+  <rect class="piece full" x="122" y="7" width="26" height="30" rx="4"/>
+  <rect class="piece bonus" x="152" y="7" width="26" height="30" rx="4"/>
+  <rect class="piece bonus" x="182" y="7" width="26" height="30" rx="4"/>
+  <rect class="piece" x="212" y="7" width="26" height="30" rx="4"/>
+  <rect class="piece" x="242" y="7" width="26" height="30" rx="4"/>
+  <rect class="piece" x="272" y="7" width="26" height="30" rx="4"/>
+
+  <g fill="url(#stripes)">
+    <rect x="152" y="7" width="26" height="30" rx="4"/>
+    <rect x="182" y="7" width="26" height="30" rx="4"/>
+  </g>
+</svg>
+""" }, { kind = "text", class = "next", text = "500 to go, and a bonus of 200" }] }
+crop = ".page"

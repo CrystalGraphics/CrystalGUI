@@ -1,5 +1,8 @@
 package com.crystalgui.style.property.layout.length;
 
+import java.util.Locale;
+import dev.vfyjxf.taffy.style.CalcExpression;
+import com.crystalgui.style.CssMath;
 import com.crystalgui.style.CssLength;
 import com.crystalgui.style.property.FontRelative;
 import com.crystalgui.style.property.StyleValue;
@@ -16,21 +19,28 @@ public class LPAValue extends StyleValue<LengthPercentageAuto>
     public LPAValue(String rawValue) {
         super(rawValue);
         this.emMultiple = FontRelative.multipleIn(rawValue);
+        this.mixesEm = Float.isNaN(emMultiple) && rawValue.indexOf('(') >= 0 && FontRelative.mentionsEm(rawValue)
+                && CssMath.is(rawValue.trim().toLowerCase(Locale.ROOT));
     }
+
+    /** {@code em} inside a mix, as in {@code calc(100% - 2em)}: pixels first, then the mix. Asked every frame. */
+    private final boolean mixesEm;
 
     @Override
     public boolean isFontRelative() {
-        return !Float.isNaN(emMultiple);
+        return !Float.isNaN(emMultiple) || mixesEm;
     }
 
     @Override
     public LengthPercentageAuto resolveAgainst(float fontSize) {
-        return LengthPercentageAuto.length(emMultiple * fontSize);
+        return mixesEm ? parse(FontRelative.inPixels(rawValue, fontSize))
+                : LengthPercentageAuto.length(emMultiple * fontSize);
     }
 
     @Override
     protected @Nullable LengthPercentageAuto doCompute(String rawValue) {
-        return parse(rawValue);
+        // With no element, an `em` in a mix is the reference size's, as one alone is
+        return parse(mixesEm ? FontRelative.inPixels(rawValue, FontRelative.REFERENCE_FONT_SIZE) : rawValue);
     }
 
     public static LengthPercentageAuto parse(String rawValue) {
@@ -50,7 +60,10 @@ public class LPAValue extends StyleValue<LengthPercentageAuto>
                 case "stretch" -> LengthPercentageAuto.stretch();
                 default -> {
                     CssLength length = CssLength.parse(trimmed);
-                    if (length == null) yield null;
+                    if (length == null) {
+                        CalcExpression mixed = CssMath.mixed(trimmed);
+                        yield mixed == null ? null : LengthPercentageAuto.calc(mixed);
+                    }
                     yield switch (length.unit()) {
                         case PX -> LengthPercentageAuto.length(length.value());
                         case PERCENT -> LengthPercentageAuto.percent(length.fraction());
@@ -75,7 +88,7 @@ public class LPAValue extends StyleValue<LengthPercentageAuto>
             case AUTO -> "auto";
             case LENGTH -> value.getValue() + "px";
             case PERCENT -> (value.getValue() * 100) + "%";  // Convert 0.0-1.0 to 0-100
-            case CALC -> "calc(...)";  // calc expressions can't be fully serialized
+            case CALC -> value.getCalcExpression().toString();
             case MIN_CONTENT -> "min-content";
             case MAX_CONTENT -> "max-content";
             case FIT_CONTENT -> "fit-content";

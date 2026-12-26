@@ -1,0 +1,169 @@
+# The pictures in docs/css/reference/layout/basics/grid-lanes.md
+#   python tools/studio/studio.py take css/reference/layout/basics/grid-lanes
+
+page = "docs/css/reference/layout/basics/grid-lanes.md"
+images = "docs/images/css/reference/layout/basics/grid-lanes"
+examples = []
+
+[[picture]]
+name = "make"
+setup = ""
+on = ".scene"
+crop = ".scene"
+around = 0
+columns = 2
+scale = 3
+window = [20, 20, 640, 400]
+cursor = false
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 280px; height: 220px; position: relative; align-items: center; justify-content: center; background: #2b3445; }
+text { color: #f8fafc; font-size: 15px; white-space: nowrap; }
+"""
+panel = [
+    { label = "a screenshot wall", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "w", children = [{ class = "c a", children = [{ kind = "text", text = "🏔️" }] }, { class = "c b", children = [{ kind = "text", text = "🐺" }] }, { class = "c d", children = [{ kind = "text", text = "🏠" }] }, { class = "c e", children = [{ kind = "text", text = "🌅" }] }] }] }] }, rules = """
+.w { width: 250px; display: grid-lanes; grid-template-columns: 1fr 1fr; gap: 9px; }
+.c { align-items: center; justify-content: center; border-radius: 14px; }
+.c text { font-size: 44px; }
+.a { height: 116px; background: #4a6a8a; }
+.b { height: 78px; background: #6b5a8e; }
+.d { height: 112px; background: #3f7a5c; }
+.e { height: 76px; background: #b4632f; }
+""" },
+    { label = "sticky notes", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "w", children = [{ class = "c a", children = [{ kind = "text", text = "🦴" }] }, { class = "c b", children = [{ kind = "text", text = "⛏️" }] }, { class = "c d", children = [{ kind = "text", text = "🍞" }] }, { class = "c e", children = [{ kind = "text", text = "🔥" }] }, { class = "c f", children = [{ kind = "text", text = "🎣" }] }, { class = "c g", children = [{ kind = "text", text = "💤" }] }] }] }] }, rules = """
+.w { width: 254px; display: grid-lanes; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+.c { align-items: center; justify-content: center; border-radius: 10px; }
+.c text { font-size: 32px; }
+.a { height: 104px; background: #fde68a; }
+.b { height: 70px; background: #a7f3d0; }
+.d { height: 86px; background: #fbcfe8; }
+.e { height: 98px; background: #bfdbfe; }
+.f { height: 82px; background: #ddd6fe; }
+.g { height: 74px; background: #fed7aa; }
+""" },
+    { label = "patch notes", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "w", children = [{ class = "c", children = [{ kind = "text", class = "h", text = "1.4" }, { kind = "text", text = "Wolves" }, { kind = "text", text = "Caves" }, { kind = "text", text = "Boats" }] }, { class = "c", children = [{ kind = "text", class = "h", text = "1.3" }, { kind = "text", text = "Bees" }] }, { class = "c", children = [{ kind = "text", class = "h", text = "1.2" }, { kind = "text", text = "Fixes" }, { kind = "text", text = "Maps" }] }, { class = "c", children = [{ kind = "text", class = "h", text = "1.1" }, { kind = "text", text = "Fish" }] }] }] }] }, rules = """
+.w { width: 252px; display: grid-lanes; grid-template-columns: 1fr 1fr; gap: 9px; }
+.c { gap: 4px; padding: 10px 12px; border-radius: 14px; background: #1d2431; }
+.h { color: #d9a93f; font-size: 19px; font-weight: bold; }
+""" },
+    { label = "achievements", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "w", children = [{ class = "c big", children = [{ kind = "text", text = "👑" }] }, { class = "c", children = [{ kind = "text", text = "🏆" }] }, { class = "c", children = [{ kind = "text", text = "⭐" }] }, { class = "c", children = [{ kind = "text", text = "💎" }] }] }] }] }, rules = """
+.w { width: 254px; display: grid-lanes; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+.c { height: 76px; align-items: center; justify-content: center; border-radius: 14px; background: #1d2431; }
+.c text { font-size: 38px; }
+.big { grid-column: span 2; height: 112px; border: 3px solid #d9a93f; background: #4a3f22; }
+.big text { font-size: 62px; }
+""" },
+]
+
+[[picture]]
+name = "overview"
+window = [20, 20, 820, 520]
+stage = { class = "stage", children = [{ class = "card", children = [{ class = "wall", children = [{ class = "tile", style = { height = "110px", background-color = "#e0614f" } }, { class = "tile", style = { height = "56px", background-color = "#ffd257" } }, { class = "tile", style = { height = "80px", background-color = "#7be08a" } }, { class = "tile", style = { height = "50px", background-color = "#7cc4ff" } }, { class = "tile", style = { height = "92px", background-color = "#c58cff" } }, { class = "tile", style = { height = "60px", background-color = "#ff9f5a" } }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { flex-direction: row; flex-wrap: wrap; width: 752px; gap: 16px; padding: 16px; background: #1e2227; }
+.card { width: 352px; height: 200px; align-items: center; justify-content: center; background: #475569; }
+text { color: #f8fafc; font-size: 24px; }
+
+.card { height: 330px; }
+.wall { grid-template-columns: 92px 92px 92px; gap: 10px; }
+.tile { border-radius: 8px; }
+"""
+on = ".wall"
+crop = ".card"
+around = 0
+columns = 2
+panel = [{ css = "display: grid;" }, { css = "display: grid-lanes;" }]
+
+# ── Eight numbered cards of different heights, in three lanes: the numbers show the order they were placed in ────────
+
+[defaults]
+window = [20, 20, 820, 560]
+stage = { class = "stage", children = [{ class = "card", children = [{ class = "wall", children = [{ class = "tile t1", style = { height = "110px", background-color = "#e0614f" }, children = [{ kind = "text", text = "1" }] }, { class = "tile t2", style = { height = "56px", background-color = "#ffd257" }, children = [{ kind = "text", text = "2" }] }, { class = "tile t3", style = { height = "80px", background-color = "#7cc4ff" }, children = [{ kind = "text", text = "3" }] }, { class = "tile t4", style = { height = "64px", background-color = "#7be08a" }, children = [{ kind = "text", text = "4" }] }, { class = "tile t5", style = { height = "96px", background-color = "#c084fc" }, children = [{ kind = "text", text = "5" }] }, { class = "tile t6", style = { height = "50px", background-color = "#f59e0b" }, children = [{ kind = "text", text = "6" }] }, { class = "tile t7", style = { height = "72px", background-color = "#5eead4" }, children = [{ kind = "text", text = "7" }] }, { class = "tile t8", style = { height = "88px", background-color = "#f472b6" }, children = [{ kind = "text", text = "8" }] }] }] }] }
+on = ".wall"
+crop = ".card"
+around = 0
+scale = 4
+cursor = false
+
+[[picture]]
+name = "span"
+columns = 2
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { width: 352px; height: 400px; align-items: center; justify-content: center; background: #475569; }
+.wall { display: grid-lanes; grid-template-columns: 92px 92px 92px; gap: 10px; }
+.tile { border-radius: 8px; align-items: center; justify-content: center; }
+.tile text { color: #1b140c; font-size: 26px; font-weight: bold; }
+"""
+panel = [
+    { label = "no span" },
+    { label = "card 3: grid-column: span 2;", first = ".t3 { grid-column: span 2; }" },
+]
+
+[[picture]]
+name = "direction"
+columns = 2
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { width: 352px; height: 400px; align-items: center; justify-content: center; background: #475569; }
+.wall { display: grid-lanes; grid-template-columns: 92px 92px 92px; gap: 10px; }
+.tile { border-radius: 8px; align-items: center; justify-content: center; }
+.tile text { color: #1b140c; font-size: 26px; font-weight: bold; }
+"""
+panel = [
+    { css = "grid-lanes-direction: column;" },
+    { css = "grid-lanes-direction: column fill-reverse;" },
+    { css = "grid-lanes-direction: column track-reverse;" },
+    { label = "grid-lanes-direction: row;", stage = { class = "stage", children = [{ class = "card", children = [{ class = "wall", children = [{ class = "tile t1", style = { width = "110px", background-color = "#e0614f" }, children = [{ kind = "text", text = "1" }] }, { class = "tile t2", style = { width = "56px", background-color = "#ffd257" }, children = [{ kind = "text", text = "2" }] }, { class = "tile t3", style = { width = "80px", background-color = "#7cc4ff" }, children = [{ kind = "text", text = "3" }] }, { class = "tile t4", style = { width = "64px", background-color = "#7be08a" }, children = [{ kind = "text", text = "4" }] }, { class = "tile t5", style = { width = "96px", background-color = "#c084fc" }, children = [{ kind = "text", text = "5" }] }, { class = "tile t6", style = { width = "50px", background-color = "#f59e0b" }, children = [{ kind = "text", text = "6" }] }, { class = "tile t7", style = { width = "72px", background-color = "#5eead4" }, children = [{ kind = "text", text = "7" }] }, { class = "tile t8", style = { width = "88px", background-color = "#f472b6" }, children = [{ kind = "text", text = "8" }] }] }] }] }, rules = ".wall { grid-lanes-direction: row; grid-template-columns: none; grid-template-rows: 92px 92px 92px; }" },
+]
+
+[[picture]]
+name = "pack"
+window = [20, 20, 820, 860]
+columns = 2
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { width: 352px; height: 400px; align-items: center; justify-content: center; background: #475569; }
+.wall { display: grid-lanes; grid-template-columns: 92px 92px 92px; gap: 10px; }
+.tile { border-radius: 8px; align-items: center; justify-content: center; }
+.tile text { color: #1b140c; font-size: 26px; font-weight: bold; }
+.card { height: 780px; }
+"""
+panel = [
+    { css = "fit-tolerance: infinite;\ngrid-lanes-pack: normal;" },
+    { css = "fit-tolerance: infinite;\ngrid-lanes-pack: dense;" },
+]
+
+[[picture]]
+name = "tolerance"
+columns = 2
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { width: 352px; height: 400px; align-items: center; justify-content: center; background: #475569; }
+.wall { display: grid-lanes; grid-template-columns: 92px 92px 92px; gap: 10px; }
+.tile { border-radius: 8px; align-items: center; justify-content: center; }
+.tile text { color: #1b140c; font-size: 26px; font-weight: bold; }
+"""
+panel = [
+    { css = "fit-tolerance: 0;" },
+    { css = "fit-tolerance: normal;" },
+    { css = "fit-tolerance: infinite;" },
+]
+
+[[picture]]
+name = "shorthand"
+columns = 2
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { width: 352px; height: 400px; align-items: center; justify-content: center; background: #475569; }
+.wall { display: grid-lanes; grid-template-columns: 92px 92px 92px; gap: 10px; }
+.tile { border-radius: 8px; align-items: center; justify-content: center; }
+.tile text { color: #1b140c; font-size: 26px; font-weight: bold; }
+.wall { width: 296px; }
+"""
+panel = [
+    { css = "grid-lanes: repeat(3, 1fr) column;" },
+    { css = "grid-lanes: 1fr 2fr;" },
+]
+

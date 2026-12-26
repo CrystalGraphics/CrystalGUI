@@ -1,0 +1,160 @@
+/* Docks: the workbench's tabs of open files, in groups you can split and drag between.
+ *
+ *   dockarea                     :state(dragging) while a tab is dragged
+ *     dockgroup                  :state(active) for the last one used, :state(empty) with no tabs
+ *       tabview                  its tabs: widgets/tabs.css
+ *         .dock-pane-host        an open file's page
+ *         .dock-bannered         the same, with banners above it
+ *           dockbannerbar        :state(info | warning | error)
+ *             .dock-banner-message
+ *             .dock-banner-action
+ *         .dock-missing          a tab whose content couldn't be made
+ *       .dock-drop-overlay       the half a dragged tab would take
+ *
+ * A theme sets --dock-*, --banner-* and --radius-panel. The buttons at the end of the tabs are in panel.css.
+ */
+
+dockarea {
+    width: 100%;
+    height: 100%;
+    flex-direction: column;
+}
+
+dockgroup {
+    position: relative;
+    min-width: 220px;
+    min-height: 140px;
+    flex-direction: column;
+    border-radius: var(--radius-panel);
+    background: var(--dock-bg);
+    backdrop-filter: var(--dock-glass);
+
+    &:state(active) {
+        outline: var(--dock-active-outline);
+    }
+
+    &:state(empty) {
+        background: var(--dock-empty-bg);
+
+        .tab-strip {
+            opacity: 0.5;
+        }
+    }
+
+    texteditor {
+        width: 100%;
+        height: 0;
+        flex-grow: 1;
+    }
+}
+
+.dock-drop-overlay {
+    border-radius: var(--radius-small);
+    background: var(--dock-drop-overlay);
+}
+
+.dock-missing {
+    flex-grow: 1;
+    background: var(--dock-missing-bg);
+}
+
+/* ── Rows of tabs, here and in a panel ───────────────────────────────── */
+
+dockgroup > tabview > .tab-strip,
+.panel-body tabview > .tab-strip {
+    min-height: var(--panel-header-height);
+    padding-left: 6px;
+    padding-right: 6px;
+
+    > .tab-rail {
+        height: 100%;
+        align-items: center;
+    }
+}
+
+dockgroup > tabview > .tab-strip {
+    /* Room for the button at the end */
+    padding-right: 40px;
+
+    > .tab-strip-actions {
+        right: 6px;
+    }
+
+    > .tab-strip-fade.fade-start {
+        border-radius: var(--radius-panel) 0 0 0;
+        background: linear-gradient(to left, transparent, var(--dock-bg));
+    }
+
+    > .tab-strip-fade.fade-end {
+        right: 38px;
+        background: linear-gradient(to right, transparent, var(--dock-bg));
+    }
+
+    > .tab-indicator {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+    }
+}
+
+/* Tabs on more than one line */
+dockgroup > tabview:state(wrap) > .tab-strip {
+    > .tab-rail {
+        height: auto;
+        flex-shrink: 0;
+
+        > tab {
+            margin-top: 5px;
+            margin-bottom: 5px;
+        }
+    }
+
+    > .tab-strip-actions {
+        bottom: auto;
+        height: var(--panel-header-height);
+    }
+}
+
+/* ── Banners ─────────────────────────────────────────────────────────── */
+
+.dock-bannered {
+    flex-direction: column;
+    flex-grow: 1;
+}
+
+dockbannerbar {
+    flex-direction: row;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 16px;
+    padding: 8px 16px;
+    border: var(--border-width) solid transparent;
+    border-bottom-color: var(--banner-border);
+
+    &:state(info) {
+        background: var(--banner-info-bg) padding-box;
+        color: var(--banner-info-fg);
+    }
+
+    &:state(warning) {
+        background: var(--banner-warning-bg) padding-box;
+        color: var(--banner-warning-fg);
+    }
+
+    &:state(error) {
+        background: var(--banner-error-bg) padding-box;
+        color: var(--banner-error-fg);
+    }
+}
+
+.dock-banner-message {
+    flex-grow: 1;
+    font-size: var(--font-size-title);
+}
+
+.dock-banner-action {
+    flex-shrink: 0;
+    padding: 4px 16px;
+    font-size: var(--font-size-title);
+}

@@ -24,7 +24,7 @@ import static org.junit.Assert.assertNotNull;
  * with no slider touched. The bar ships square and the radius field defaulted to 8, so the corners of a
  * full-width bar were rounded by the act of opening the panel that exists to show what is already on
  * screen: at each end the glass's arc cut away from the screen edge, the raw unblurred world showed
- * through the notch, and the {@code __edge__} hairline ran square across the top of it.</p>
+ * through the notch, and the hairline along its edge ran square across the top of it.</p>
  *
  * <p>The two halves are one test each because either alone passes against a wrong build: asserting the
  * bar stays square is equally satisfied by a designer that writes nothing at all, or by a probe that
@@ -47,7 +47,7 @@ public class TaskbarDesignerSeedTest extends UiDocumentTestBase {
 
     /** AND PUT IT BACK. The flag is STATIC, so leaving it off leaks into every later test in the
      *  run -- a governance test that asks whether every shipped rule still matches something then
-     *  finds `taskbar .__entry__.__animating__` matching nothing, because nothing animates. */
+     *  finds `.taskbar-entry:state(animating)` matching nothing, because nothing animates. */
     @After
     public void restoreAnimationsAfterTheFixture() {
         Desktop.setAnimationsEnabled(true);

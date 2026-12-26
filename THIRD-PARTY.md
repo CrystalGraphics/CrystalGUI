@@ -27,11 +27,11 @@ this split introduces, and nothing else detects it.
 | What | Where | Licence | Notes |
 |---|---|---|---|
 | **IntelliJ diff/merge algorithms** | `core/src/main/java/com/crystalgui/text/diff/` | **Apache 2.0** | © 2000–2024 JetBrains s.r.o. **Ported source, modified** — `DiffRange` (`util/Range`), `DiffIterable` (`comparison/iterables/FairDiffIterable`), `MergeRange` (`util/MergeRange`), `MergeRanges` (`ComparisonMergeUtil.FairMergeBuilder` + `ChangeBuilder`), `ComparisonPolicy` (`comparison/ComparisonPolicy` + the equality half of `ComparisonUtil`). Each class names its upstream file and its modifications in its own javadoc, per § 4(b) |
-| IntelliJ Platform icons | `core/src/main/resources/assets/crystalgui/ui/icons/filetypes/` | Apache 2.0 | © 2000–2021 JetBrains s.r.o. Verbatim. See [ATTRIBUTION.md](core/src/main/resources/assets/crystalgui/ui/icons/ATTRIBUTION.md) |
-| Feather icons | `core/src/main/resources/assets/crystalgui/ui/icons/` | MIT | © 2013–2023 Cole Bemis. Verbatim |
+| IntelliJ Platform icons | `core/src/main/resources/assets/crystalgui/ui/icons/` | Apache 2.0 | © 2000–2026 JetBrains s.r.o. and contributors. Most of the icons, some changed. See [ATTRIBUTION.md](core/src/main/resources/assets/crystalgui/ui/icons/ATTRIBUTION.md) |
+| Feather icons | `core/src/main/resources/assets/crystalgui/ui/icons/` | MIT | © 2013–2023 Cole Bemis. `actions/center` and `panels/profiler`, scaled to 16 units |
 | JetBrains Mono | `core/src/main/resources/assets/crystalgui/ui/fonts/` | **SIL OFL 1.1** | `JetBrainsMono.ttf` and `JetBrainsMono-Italic.ttf`, JetBrains' **variable** JetBrains Mono and its italic (`JetBrainsMono[wght].ttf` and `JetBrainsMono-Italic[wght].ttf` upstream; weights 100 to 800 on their `wght` axes). The **code** face — the editor and anything carrying `.__syntax__`. See [Fonts](#fonts) |
-| IBM Plex Sans | `core/src/main/resources/assets/crystalgui/ui/fonts/`, and the bank example's own copy, `examples/bank/src/main/resources/assets/bank/ui/fonts/` | **SIL OFL 1.1** | `IBMPlexSans.ttf` and `IBMPlexSans-Italic.ttf`, IBM's **variable** IBM Plex Sans and its italic (`IBM Plex Sans Var-Roman.ttf` and `Var-Italic.ttf` upstream; weights 100 to 700 on its `wght` axis; the bank example's copy is `IBMPlexSans-Regular.ttf`), © 2017 IBM Corp., Reserved Font Name "Plex". The **UI** face. Its notice, `IBMPlexSans-OFL.txt`, ships beside it. See [Fonts](#fonts) |
-| **Taffy** (`taffy-java`) | `taffy/` | **MIT** | © 2026 vfyjxf. A pure-Java port of Rust [Taffy](https://github.com/DioxusLabs/taffy). **VENDORED AND MODIFIED** — the sources of `dev.vfyjxf:taffy:1.1.4`, checked in and forked, because its leaf-measure path is wrong under `flex-wrap: wrap` and the defect is one line inside the flexbox algorithm. [`taffy/MODIFICATIONS.md`](taffy/MODIFICATIONS.md) is the statement of changes MIT requires; `taffy/LICENSE` is the notice. The package stays `dev.vfyjxf.taffy` because `runtime/mc/1710` relocates it when shipping. The pre-fork sources remain at `research_repos/taffy/` as the diff baseline |
+| IBM Plex Sans | `core/src/main/resources/assets/crystalgui/ui/fonts/`, and the bank example's own copy, `docs/examples/bank/src/main/resources/assets/bank/ui/fonts/` | **SIL OFL 1.1** | `IBMPlexSans.ttf` and `IBMPlexSans-Italic.ttf`, IBM's **variable** IBM Plex Sans and its italic (`IBM Plex Sans Var-Roman.ttf` and `Var-Italic.ttf` upstream; weights 100 to 700 on its `wght` axis; the bank example's copy is `IBMPlexSans-Regular.ttf`), © 2017 IBM Corp., Reserved Font Name "Plex". The **UI** face. Its notice, `IBMPlexSans-OFL.txt`, ships beside it. See [Fonts](#fonts) |
+| **Taffy** (`taffy-java`) | `taffy/` | **MIT** | © 2026 vfyjxf. A pure-Java port of Rust [Taffy](https://github.com/DioxusLabs/taffy). **VENDORED AND MODIFIED** — the sources of `dev.vfyjxf:taffy:1.1.4`, checked in and forked, because its leaf-measure path is wrong under `flex-wrap: wrap` and the defect is one line inside the flexbox algorithm. [`taffy/MODIFICATIONS.md`](taffy/MODIFICATIONS.md) is the statement of changes MIT requires; `taffy/LICENSE` is the notice. Its grid layout (`tree/grid`) is a later port of Rust Taffy's own, © 2018 Visly Inc., © 2026 Taffy Authors, also MIT. The package stays `dev.vfyjxf.taffy` because `runtime/mc/1710` relocates it when shipping. The pre-fork sources remain at `research_repos/taffy/` as the diff baseline |
 | ~~fastutil~~ | **no longer used** | Apache 2.0 | © 2002–2023 Sebastiano Vigna. Was Taffy's dependency for seven types, shaded and relocated — **19.65 MB of a 31.20 MB jar**, 12,808 of 15,892 entries. Reimplemented in `dev.vfyjxf.taffy.collection` on 2026-09-10 and the dependency dropped; the jar is 8.44 MB. Row kept because the version that used to sit in `gradle.properties` is the thing somebody will try to add back. See `taffy/MODIFICATIONS.md` §2 |
 | LDLib2 | `research_repos/LDLib2/` | — | In-repo checkout, read for pattern prior art. **Not** a dependency and nothing is copied from it |
 | Minecraft 1.20.1 sources | `research_repos/mc1201_sources/` | Proprietary | Decompiled reference. Not redistributed, not built |
@@ -296,6 +296,13 @@ BSD-3-Clause.
 
 **Modified**: no `url()` and no `calc()`; amounts are limited where the value is made rather than where it is parsed.
 
+## Chromium — reversing an interrupted transition (BSD-3-Clause)
+
+`AnimationEngine.transition()` (`core/src/main/java/com/crystalgui/style/animation/AnimationEngine.java`) ports the
+reversing rule of Blink's `CSSAnimations::CalculateTransitionUpdateForPropertyHandle`
+(`third_party/blink/renderer/core/animation/css/css_animations.cc`): a transition sent back to where it started is
+shortened by how far it had gone — Copyright 2013 Google Inc., licensed BSD-3-Clause.
+
 ## Chromium — CSS tokenizer and variables (BSD-3-Clause)
 
 `core/src/main/java/com/crystalgui/style/sheet/syntax/CssTokenizer.java` ports Blink's `CSSTokenizer`
@@ -342,6 +349,17 @@ it matches from, and sending a change up to the containers, are only their ideas
 `SelectorParserTest`, `SelectorMatchingTest`, `InvalidationReachTest`, `ScopeRuleTest`, `ShadowCascadeTest` and
 `HasSelectorTest` port cases from the Web Platform Tests — Copyright © web-platform-tests contributors, licensed BSD-3-Clause.
 
+`core/src/headlessTest/resources/com/crystalgui/style/custom-property-animation.tsv` holds the cases of the Web Platform Tests'
+`css/css-properties-values-api/animation` — Copyright © web-platform-tests contributors, licensed BSD-3-Clause. **Modified**: each
+call of its helpers is one row. It does not ship.
+
+## Layout tests recorded from a browser (MIT, BSD-3-Clause)
+
+`core/src/headlessTest/resources/browser-layout/grid.json` holds Rust [Taffy](https://github.com/DioxusLabs/taffy)'s grid
+test pages — Copyright © 2018 Visly Inc., © 2026 Taffy Authors, licensed MIT. `subgrid.json` holds the Web Platform Tests'
+`css/css-grid/subgrid` — Copyright © web-platform-tests contributors, licensed BSD-3-Clause. **Modified**: each page is
+kept as its elements, their styles and the boxes Chrome gave them, by `tools/browser-layout/record.py`. Neither ships.
+
 ## Chromium — `TableColumns` (BSD-3-Clause)
 
 `core/src/main/java/com/crystalgui/widget/text/TableColumns.java` is a port of Blink's table column
@@ -367,6 +385,22 @@ this class of problem, and table column sizing is one of the most-solved layout 
 > the shape any correct implementation has. It was not the source because `RenderTable` supports no
 > column or row spanning at all, and javadoc tables use `colspan` freely.
 
+## Chromium — `font-style` interpolation and `ObserverListThreadSafe` (BSD-3-Clause)
+
+`core/src/main/java/com/crystalgui/style/property/visual/text/FontStyle.java` (`interpolate`) follows Blink's
+`CSSFontStyleInterpolationType` (`third_party/blink/renderer/core/animation/`) — Copyright The Chromium Authors,
+licensed BSD-3-Clause: `normal` is 0 degrees, oblique angles change smoothly, and anything with `italic` changes at
+the halfway point.
+
+`core/src/main/java/com/crystalgui/core/async/Broadcast.java` takes the semantics of Chromium's
+`ObserverListThreadSafe` (`base/observer_list_threadsafe.h`) — each subscriber hears an event on the sequence it
+subscribed from — and none of its code.
+
+**Read, not ported:** Chromium's `css_properties.json5`, `css_selector.cc`, `media_feature_names.json5`,
+`at_rule_names.json5` and `navigation_query.cc` were read for their lists of names and for what `(preview)` answers
+(`NavigationState::IsInPreview`); the explainer for `max-content-sizing` was the spec for `ShrinkToFit`. No line of
+them is here.
+
 ## Fonts
 
 The code face is **JetBrains Mono**, © 2020 The JetBrains Mono Project Authors, under the
@@ -389,7 +423,7 @@ Three obligations, and the third is the one that catches people:
 > It was briefly the default for the **whole UI**, and that was an overreach: the argument above is about
 > code and says nothing about a menu bar or a tab strip, which read worse in it. Both references split it
 > the same way — IntelliJ uses **Inter** for the entire IDE and JetBrains Mono only in the editor, and VS
-> Code pairs the system UI font with a mono editor face. So `ua/editor.css` names the code surfaces and
+> Code pairs the system UI font with a mono editor face. So `editor/text-editor.css` names the code surfaces and
 > everything else inherits the proportional default.
 
 **IBM Plex Sans is the UI face**, and also the second entry in the code stack: `font-family` is a
@@ -416,7 +450,7 @@ coffee cup, the Python, Rust and Docker logos) belong to their owners regardless
 they arrive in.
 
 This matters for what we *ship*, not for what we test against. The IntelliJ Platform file-type icons in
-`ui/icons/filetypes/` are JetBrains' own drawings of documents and are not marks. `IntelliJ_IDEA_Icon.svg`
+`ui/icons/files/` are JetBrains' own drawings of documents and are not marks. `IntelliJ_IDEA_Icon.svg`
 **is** a mark, and lives in `core/src/test/resources/` for that reason — it is the SVG renderer's torture
 test (nested groups, four `userSpaceOnUse` gradients, entirely filled polygons) and is deliberately not in
 the jar.

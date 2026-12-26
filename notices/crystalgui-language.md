@@ -5,7 +5,7 @@ require the notice to reach whoever receives the binary, so it travels in the bi
 is present.
 
 The engine and the workbench are **not in this jar**. They ship in `crystalgui-<version>.jar`, which
-carries [its own notice](../notices/crystalgui.md).
+carries [its own notice](crystalgui.md).
 
 The repository-level index, with the full reasoning behind each entry, is
 [`THIRD-PARTY.md`](../THIRD-PARTY.md).

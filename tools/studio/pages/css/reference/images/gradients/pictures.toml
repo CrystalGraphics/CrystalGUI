@@ -5,13 +5,13 @@
 # result. In the clips, the label is the CSS for while players point at the card.
 
 page = "docs/css/reference/images/gradients.md"
-images = "images/css/reference/images/gradients"
+images = "docs/images/css/reference/images/gradients"
 
 [defaults]
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: image("studio:textures/bridge.png"); }
+.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: image("studio:textures/bridge.png"); background-size: 100% 100%; }
 """
 setup = "card"
 on = ".card"
@@ -135,7 +135,7 @@ css = """
 clip = { seconds = 0.84, fps = 14.285714285714286, start = [] }
 panel = [
     { setup = "cat", css = "picture-shadow: 0 0 6px 24px\n  distance-gradient(\n  white, #ffe14d 15%,\n  #ff7a18 35%,\n  #e5195f 60%,\n  #6a1bd100);" },
-    { setup = "cat", css = "stroke-width: 6px;\nstroke-image:\n  conic-gradient(\n  red, yellow, lime,\n  aqua, blue,\n  magenta, red);" },
+    { setup = "cat", css = "stroke-width: 6px;\nstroke-image:\n  conic-gradient(\n  red, yellow, lime,\n  aqua, blue,\n  magenta, red);", first = ".card { stroke-align: outset; }" },
     { setup = "cat", css = "picture-shadow: 0 0 0 22px\n  distance-gradient(\n  #00f0ff 0% 20%,\n  transparent 20% 40%,\n  #00f0ffaa 40% 58%,\n  transparent 58% 78%,\n  #00f0ff55 78% 92%,\n  transparent 92%);" },
 ]
 
@@ -150,7 +150,7 @@ css = """
 clip = { seconds = 0.84, fps = 25, start = [] }
 panel = [
     { setup = "star", css = "picture-shadow:\n  0 0 0 16px\n  distance-gradient(\n  white, #ffe600 15%,\n  #ff6a00 40%,\n  #e5004c 70%,\n  #4a0050),\n  0 0 20px 16px #ff2a00;" },
-    { setup = "star", css = "stroke-width: 8px;\nstroke-image:\n  distance-gradient(\n  white, #7ffcff 25%,\n  #0048ff);\npicture-shadow:\n  0 0 18px 10px #008cff;" },
+    { setup = "star", css = "stroke-width: 8px;\nstroke-image:\n  distance-gradient(\n  white, #7ffcff 25%,\n  #0048ff);\npicture-shadow:\n  0 0 18px 10px #008cff;", first = ".card { stroke-align: outset; }" },
     { setup = "star", css = "picture-shadow:\n  0 0 5px 18px\n  distance-gradient(\n  white, red 12%,\n  yellow 28%,\n  lime 44%,\n  aqua 60%,\n  blue 74%,\n  magenta 88%,\n  #ff00ff00);" },
 ]
 
@@ -166,7 +166,7 @@ css = """
 panel = [
     { setup = "mario", css = "picture-shadow: 0 0 4px 14px\n  distance-gradient(\n  white, #b8ff3d 25%,\n  #12b85a 60%,\n  #0a6a2a00);" },
     { setup = "mario", css = "fill-image:\n  linear-gradient(\n  135deg, #ff2bd6,\n  #ffd000 50%,\n  #00e5ff);\nfill-blend-mode: color;" },
-    { setup = "mario", css = "picture-shadow:\n  -8px 0 8px 2px #00e5ff,\n  8px 0 8px 2px #ff2bd6;\nstroke-width: 3px;\nstroke-image:\n  linear-gradient(\n  90deg, aqua, white,\n  magenta);" },
+    { setup = "mario", css = "picture-shadow:\n  -8px 0 8px 2px #00e5ff,\n  8px 0 8px 2px #ff2bd6;\nstroke-width: 3px;\nstroke-image:\n  linear-gradient(\n  90deg, aqua, white,\n  magenta);", first = ".card { stroke-align: outset; }" },
 ]
 
 # Letters: fills, outlines and glows, one word so only the gradient changes
@@ -200,7 +200,7 @@ stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
 .scene { width: 220px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
-.title { font-size: 64px; font-weight: bold; color: #14161b; stroke-width: 5px; }
+.title { font-size: 64px; font-weight: bold; color: #14161b; stroke-width: 5px; stroke-align: outset; }
 """
 panel = [
     { css = "stroke-image:\n  linear-gradient(\n  gold, tomato);" },
@@ -532,7 +532,7 @@ css = """
 """
 panel = [
     { css = "fill-image:\n  distance-gradient(\n  gold 0% 13%,\n  tomato 13% 26%,\n  #4a5cff 26%);" },
-    { css = "stroke-width: 9px;\nstroke-image:\n  distance-gradient(\n  gold 0% 33%,\n  tomato 33% 66%,\n  #4a5cff 66%);" },
+    { css = "stroke-width: 9px;\nstroke-image:\n  distance-gradient(\n  gold 0% 33%,\n  tomato 33% 66%,\n  #4a5cff 66%);", first = ".title { stroke-align: outset; }" },
     { css = "text-shadow:\n  0 0 0 12px\n  distance-gradient(\n  gold 0% 33%,\n  tomato 33% 66%,\n  #4a5cff 66%);" },
     { css = "text-shadow:\n  inset 0 0 0 9px\n  distance-gradient(\n  gold 0% 22%,\n  tomato 22% 44%,\n  #4a5cff 44%);" },
 ]
@@ -598,14 +598,13 @@ css = """
 .title { font-size: 100px; font-weight: bold; color: #ffffff; }
 """
 panel = [
-    { css = "stroke-width: 9px;\nstroke-image:\n  distance-gradient(\n  gold, tomato 50%,\n  #4a5cff);" },
+    { css = "stroke-width: 9px;\nstroke-image:\n  distance-gradient(\n  gold, tomato 50%,\n  #4a5cff);", first = ".title { stroke-align: outset; }" },
     { css = "stroke-width: 9px;\nstroke-align: center;\nstroke-image:\n  distance-gradient(\n  gold, tomato 50%,\n  #4a5cff);" },
     { css = "stroke-width: 9px;\nstroke-align: inset;\nstroke-image:\n  distance-gradient(\n  gold, tomato 50%,\n  #4a5cff);" },
 ]
 
 [[picture]]
 name = "distance-grow"
-lossless = true
 setup = ""
 columns = 2
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", text = "Burn", class = "title" }] }] }] }
@@ -654,4 +653,97 @@ clip = { seconds = 3.36, fps = 20, start = [["point", ".stage", 4, 4]], later = 
 panel = [
     { label = "fill-image", first = ".title { fill-image: linear-gradient(gold, tomato); transition: fill-image 1s; }\n.stage .card:hover .title { fill-image: linear-gradient(aqua, blue); }" },
     { label = "text-shadow", first = ".title { text-shadow: 0 0 0 10px distance-gradient(gold, tomato, #ff634700); transition: text-shadow 1s; }\n.stage .card:hover .title { text-shadow: 0 0 0 10px distance-gradient(aqua, blue, #0000ff00); }" },
+]
+
+# Stripes, rings and rays from the three repeating gradients
+[[picture]]
+name = "repeating"
+scale = 3
+columns = 3
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 240px; height: 150px; align-items: center; justify-content: center; background: #22262d; }
+.card { width: 216px; height: 126px; }
+"""
+panel = [
+    { css = "background-image:\n  repeating-linear-gradient(\n  45deg,\n  gold 0% 8%,\n  navy 8% 16%);" },
+    { css = "background-image:\n  repeating-linear-gradient(\n  90deg,\n  crimson 0% 7%,\n  white 7% 14%);" },
+    { css = "background-image:\n  repeating-linear-gradient(\n  0deg,\n  teal 0%,\n  aqua 12%,\n  teal 24%);" },
+    { css = "background-image:\n  repeating-radial-gradient(\n  circle,\n  white 0%,\n  teal 10%,\n  white 20%);" },
+    { css = "background-image:\n  repeating-radial-gradient(\n  circle,\n  tomato 0% 8%,\n  white 8% 16%);" },
+    { css = "background-image:\n  repeating-radial-gradient(\n  circle at 0% 100%,\n  gold 0%,\n  rebeccapurple 12%,\n  gold 24%);" },
+    { css = "background-image:\n  repeating-conic-gradient(\n  orange 0%,\n  black 12.5%);" },
+    { css = "background-image:\n  repeating-conic-gradient(\n  gold 0% 5%,\n  tomato 5% 10%);" },
+    { css = "background-image:\n  repeating-linear-gradient(\n  90deg, #c0202088 0% 8%,\n  transparent 8% 20%),\n  repeating-linear-gradient(\n  #c0202088 0% 13%,\n  transparent 13% 33%),\n  linear-gradient(\n  #f5e6c8, #f5e6c8);" },
+]
+
+# A repeating radial gradient stops at its ending shape
+[[picture]]
+name = "repeating-ending"
+scale = 3
+columns = 2
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 240px; height: 150px; align-items: center; justify-content: center; background: #22262d; }
+.card { width: 216px; height: 126px; }
+"""
+panel = [
+    { css = "background-image:\n  repeating-radial-gradient(\n  circle,\n  white 0%,\n  teal 10%,\n  white 20%);" },
+    { css = "background-image:\n  repeating-radial-gradient(\n  circle closest-side,\n  white 0%,\n  teal 10%,\n  white 20%);" },
+]
+
+# Stops in pixels keep their size on any element
+[[picture]]
+name = "pixel-stops"
+setup = ""
+columns = 2
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
+css = '''
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 236px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
+.card { width: 212px; height: 106px; }
+'''
+panel = [
+    { css = "background:\n  repeating-linear-gradient(45deg,\n    #e2b34a 0 10px, #2b2118 10px 20px);" },
+    { css = "background:\n  linear-gradient(90deg,\n    #e2b34a 40px, #2b2118 40px);" },
+    { css = "background:\n  repeating-radial-gradient(circle,\n    #e2b34a 0 8px, #2b2118 8px 16px);" },
+    { css = "background:\n  repeating-linear-gradient(\n    #e2b34a 0 2px, transparent 2px 12px);" },
+]
+
+# The same calc() on a narrow and a wide card
+[[picture]]
+name = "calc-stops"
+setup = ""
+columns = 2
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
+css = '''
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 300px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
+.card { height: 90px; background: linear-gradient(to right, gold calc(100% - 20px), #c0392b calc(100% - 20px)); }
+'''
+panel = [
+    { css = "width: 110px;" },
+    { css = "width: 270px;" },
+]
+
+# A hint moves the half-way mix
+[[picture]]
+name = "stops-hint"
+scale = 4
+columns = 3
+panel = [
+    { css = "background-image:\n  linear-gradient(to right,\n  gold, navy);" },
+    { css = "background-image:\n  linear-gradient(to right,\n  gold, 20%, navy);" },
+    { css = "background-image:\n  linear-gradient(to right,\n  gold, 80%, navy);" },
+]
+
+# The colour space the stops are mixed in
+[[picture]]
+name = "stops-space"
+scale = 4
+columns = 3
+panel = [
+    { css = "background-image:\n  linear-gradient(to right,\n  blue, yellow);" },
+    { css = "background-image:\n  linear-gradient(to right\n  in oklab,\n  blue, yellow);" },
+    { css = "background-image:\n  linear-gradient(to right\n  in oklch longer hue,\n  blue, yellow);" },
 ]

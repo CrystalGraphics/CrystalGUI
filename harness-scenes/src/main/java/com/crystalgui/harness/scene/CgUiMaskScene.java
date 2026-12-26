@@ -115,19 +115,19 @@ public class CgUiMaskScene extends UiDocumentScene {
                         + " linear-gradient(to bottom, #000000 50%, transparent 50%);",
                 pixels(2, new int[]{15, 15, 255}, new int[]{45, 15, 255}, new int[]{15, 45, 255}, new int[]{45, 45, 0}));
         add("shape", "mask: shape(checkmark);", partly(0.03, 0.7));
-        add("icon", "mask: icon(\"crystalgui:folder\");", partly(0.1, 0.9));
+        add("icon", "mask: icon(\"crystalgui:files/folder\");", partly(0.1, 0.9));
         add("grid", "mask: grid(20, #000000, 4);", partly(0.1, 0.6));
         add("cross-fade", "mask: cross-fade(#000000 50%, rgba(0, 0, 0, 0));", pixels(40, new int[]{30, 30, 128}));
         add("sliced picture", "mask: sprite(\"" + RIM + "\", \"0 0 48 48\", \"16 16 16 16\");", partly(0.85, 0.99));
-        add("picture region", "mask: image(\"crystalgui:textures/gui/ore_styles.png\", \"50 35 10 10\");",
+        add("picture region", "mask: image(\"crystalgui:textures/gui/ore_styles.png\", \"50 35 10 10\"); mask-size: 100% 100%;",
                 alphaOf("gui/ore_styles.png", 50, 35, 10, 10));
         add("sheet entry", "mask: asset(\"crystalgui:ore\", \"checkbox-check\");",
                 alphaOf("gui/ore_styles.png", 50, 35, 10, 10));
         add("material", "mask: material(cgui_harness:aurora);", partly(0.5, 1.0));
         // Turned, so rasterised each frame, and after a mask that filled its layer: nothing of that one may show
-        add("svg after another mask", "transform: rotate(180deg); mask: icon(\"crystalgui:folder\");",
+        add("svg after another mask", "transform: rotate(180deg); mask: icon(\"crystalgui:files/folder\");",
                 pixels(2, new int[]{2, 2, 0}, new int[]{57, 2, 0}, new int[]{2, 57, 0}, new int[]{57, 57, 0}));
-        add("missing picture", "mask: url(crystalgui:textures/gallery/none.png);", pixels(2, new int[]{30, 30, 255}));
+        add("missing picture", "mask: url(crystalgui:textures/gallery/none.png); mask-size: 100% 100%;", pixels(2, new int[]{30, 30, 255}));
         // The border and the outline are masked with the rest, and nothing past the mask's rect shows
         add("whole element", "border: 6px solid #0000ff; outline: 4px solid #0000ff; outline-offset: 2px;"
                         + " mask: linear-gradient(to right, #000000 50%, transparent 50%);",

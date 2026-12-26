@@ -30,7 +30,7 @@ import dev.vfyjxf.taffy.style.TaffyPosition;
  *
  * <pre>{@code
  * KindGlyphs.Glyph glyph = KindGlyphs.of(node);
- * glyph.icon();    // "crystalgui:nodes/ui/row"
+ * glyph.icon();    // "crystalgui:elements/row"
  * glyph.role();    // GlyphRole.LAYOUT
  * glyph.words();   // "Row layout"
  * }</pre>
@@ -56,7 +56,7 @@ public final class KindGlyphs {
     public record Glyph(String icon, GlyphRole role, String words) {
     }
 
-    private static final String ICONS = "crystalgui:nodes/ui/";
+    private static final String ICONS = "crystalgui:elements/";
 
     /** The mark for something that says nothing about itself. */
     public static final String COMPONENT_ICON = ICONS + "component";
@@ -120,7 +120,7 @@ public final class KindGlyphs {
      * null. Its words are the display name of the kind that ships it.
      *
      * <pre>{@code
-     * KindGlyphs.declared(Button.NAME).icon();   // "crystalgui:nodes/ui/button"
+     * KindGlyphs.declared(Button.NAME).icon();   // "crystalgui:elements/button"
      * }</pre>
      */
     @Nullable
@@ -131,7 +131,7 @@ public final class KindGlyphs {
             KindInfo info = UIElementRegistry.infoOf(kind);
             if (info.glyphRole() != null) {
                 String words = info.displayName() == null ? kind.local() : info.displayName();
-                String icon = info.glyphIcon() != null ? info.glyphIcon() : kind.namespace() + ":nodes/ui/" + kind.local();
+                String icon = info.glyphIcon() != null ? info.glyphIcon() : kind.namespace() + ":elements/" + kind.local();
                 return new Glyph(icon, info.glyphRole(), words);
             }
             kind = info.glyphOf();

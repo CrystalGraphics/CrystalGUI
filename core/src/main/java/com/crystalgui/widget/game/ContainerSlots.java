@@ -65,9 +65,9 @@ import com.crystalgui.core.CrystalGuiCore;
  */
 public final class ContainerSlots {
 
-    public static final String PLAYER_INVENTORY_CLASS = "__player-inventory__", CARRIED_CLASS = "__carried__";
-    /** A slot showing its share of a drag. */
-    public static final String DRAG_CLASS = "__drag__";
+    public static final String PLAYER_INVENTORY_CLASS = "player-inventory", CARRIED_CLASS = "carried-item";
+    /** On a slot while it shows its share of a drag. */
+    public static final String DRAG_SHARE_STATE = "drag-share";
     public static final String ROW_PART = "row", HOTBAR_PART = "hotbar";
 
     private final ContainerView view;
@@ -115,7 +115,7 @@ public final class ContainerSlots {
             UIDocument document = carried.document();
             if (document == null) return;
             document.promote(carried);
-            document.animation().every(carried, delta -> followPointer());
+            document.scheduler().every(carried, (delta, self) -> { if (!followPointer()) self.disconnect(); });
         });
         view.onUpdate.connect(this::update);
         // A view that already holds a menu (a preview, or one made late) shows it at once
@@ -148,9 +148,8 @@ public final class ContainerSlots {
         while (root.parentElement() != null) root = root.parentElement();
         ContainerSlots made = of(ContainerView.of(root, app.kind().menuType())).panel(root);
         BY_DOCUMENT.put(document, made);
-        document.animation().afterLayout(root, delta -> {
+        document.scheduler().afterLayout(root, delta -> {
             made.publish();
-            return true;
         });
         return made;
     }
@@ -321,10 +320,10 @@ public final class ContainerSlots {
     private <E extends UIElement> E adopt(int index, E made) {
         slots.put(index, made);
         indexOf.put(made, index);
-        made.onMouseEnter.subscribe((el, e) -> hovered = index, false, true);
-        made.onMouseLeave.subscribe((el, e) -> {
+        made.onMouseEnter.connect(e -> hovered = index);
+        made.onMouseLeave.connect(e -> {
             if (hovered == index) hovered = ContainerInteraction.NONE;
-        }, false, true);
+        });
         made.whileConnected(() -> {
             listen(made.document());
             return this::unlisten;
@@ -458,28 +457,28 @@ public final class ContainerSlots {
         for (Connection c : listeners) c.disconnect();
         listening = document;
         listeners = new Connection[] {
-                document.onMouseDown.subscribe((el, e) -> {
+                document.onMouseDown.connect(e -> {
                     int slot = slotAt(e.getTarget());
                     if (ownGestures.contains(slot)) return;
                     input.press(slot, e.getButtonId(), shift());
                     preview();
-                }, false, true),
-                document.onMouseUp.subscribe((el, e) -> {
+                }),
+                document.onMouseUp.connect(e -> {
                     int slot = slotAt(e.getTarget());
                     if (ownGestures.contains(slot)) return;
                     input.release(slot, e.getButtonId(), shift());
                     preview();
-                }, false, true),
-                document.onMouseMove.subscribe((el, e) -> {
+                }),
+                document.onMouseMove.connect(e -> {
                     int slot = slotAt(e.getTarget());
                     if (ownGestures.contains(slot)) return;
                     input.move(slot);
                     preview();
-                }, false, true),
+                }),
                 // A key a slot acted on is handled: left unhandled, it reaches the host's screen, which acts on it again
-                document.onKeyDown.subscribe((el, e) -> {
+                document.onKeyDown.connect(e -> {
                     if (key(e.getKeyCode())) e.preventDefault();
-                }, false, true),
+                }),
         };
     }
 
@@ -494,7 +493,7 @@ public final class ContainerSlots {
         CgContainers.Menu now = menu;
         for (int i : previewing) {
             if (!(slots.get(i) instanceof ItemSlot s)) continue;
-            s.removeClass(DRAG_CLASS);
+            s.setState(DRAG_SHARE_STATE, false);
             s.countText().set(null);
             show(s, now != null && i < now.slots().size() ? now.slot(i) : null);
         }
@@ -522,7 +521,7 @@ public final class ContainerSlots {
             if (!(slots.get(i) instanceof ItemSlot s)) continue;
             s.items().set(CgIngredient.of(held.withCount(count)));
             s.countText().set(text);
-            s.addClass(DRAG_CLASS);
+            s.setState(DRAG_SHARE_STATE, true);
             previewing.add(i);
         }
         // Vanilla draws nothing on the pointer once the drag has shared it all

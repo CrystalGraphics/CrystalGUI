@@ -1,0 +1,58 @@
+{
+ "add-up": {
+  "inputs": "94317a0a604ad67c",
+  "file": "658d2583d19a0a9e"
+ },
+ "auto": {
+  "inputs": "5b7d3ac1523f52fd",
+  "file": "caf57971e8e3222d"
+ },
+ "auto-push": {
+  "inputs": "27f9521b441b8f17",
+  "file": "ca9d138f63ecd263"
+ },
+ "auto-row": {
+  "inputs": "a01d4b5510e21a11",
+  "file": "67f5d199c4fccf68"
+ },
+ "make": {
+  "inputs": "8afb624d2ed4e341",
+  "file": "c7b0cc4e1b1a4c48"
+ },
+ "margin-block": {
+  "inputs": "5a168da393d6b2c5",
+  "file": "31e39366100f06be"
+ },
+ "margin-inline": {
+  "inputs": "f028a23fc9bd1a37",
+  "file": "b62ffc3bb5227f7a"
+ },
+ "margin-values": {
+  "inputs": "ae4a763e2ea0833f",
+  "file": "4b6c51f3d427600e"
+ },
+ "padding-block": {
+  "inputs": "b30451621f7a4f67",
+  "file": "5a7f9bd6fa84cb77"
+ },
+ "padding-inline": {
+  "inputs": "e381a982d6503dec",
+  "file": "00dd49a21cae3f5e"
+ },
+ "padding-percent": {
+  "inputs": "3bb7f7466a2ff932",
+  "file": "095842a8ea59443b"
+ },
+ "padding-values": {
+  "inputs": "e670d3340a3a3ef7",
+  "file": "06bad9cfb686e6cf"
+ },
+ "sides": {
+  "inputs": "95f844665b8ce1da",
+  "file": "cec299b03fb207a0"
+ },
+ "which": {
+  "inputs": "b948a68988eba48e",
+  "file": "2de9ba7fed925b5d"
+ }
+}

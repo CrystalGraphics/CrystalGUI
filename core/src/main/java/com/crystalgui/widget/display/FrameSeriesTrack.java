@@ -79,7 +79,7 @@ public abstract class FrameSeriesTrack extends TimelineTrack {
         // selecting a range is what this surface is for. The WHEEL is this row's own: it zooms and pans
         // the frame axis, which is how a ring of ten thousand frames is read one frame at a time.
         setNavigable(false);
-        onMouseScroll.attachListener((element, event) -> {
+        onMouseScroll.connect(event -> {
             float notches = event.getScroll();
             if (notches == 0f || frameCount() == 0) return;
             int modifiers = Input.modifiersNow();
@@ -94,7 +94,7 @@ public abstract class FrameSeriesTrack extends TimelineTrack {
                 zoomAt(x, notches > 0f ? ZOOM_PER_NOTCH : 1d / ZOOM_PER_NOTCH);
             }
             event.stopPropagation();
-        }, false, true);
+        });
     }
 
     /**

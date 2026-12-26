@@ -10,3 +10,8 @@
 	path = taffy
 	url = https://github.com/CrystalGraphics/taffy-java.git
 	branch = master
+[submodule "docs"]
+	path = docs
+	url = https://github.com/CrystalGraphics/CrystalGUI-Docs.git
+	branch = main
+	update = none

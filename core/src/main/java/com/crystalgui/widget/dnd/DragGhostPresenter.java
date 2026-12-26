@@ -86,10 +86,10 @@ public final class DragGhostPresenter implements DragPresenter {
     private void placeAfterLayout(DragPreview preview) {
         if (placementPending) return;
         placementPending = true;
-        document.animation().afterLayout(ghost, delta -> {
+        document.scheduler().afterLayout(ghost, (delta, self) -> {
             boolean waiting = showing && !place(preview);
             placementPending = waiting;
-            return waiting;
+            if (!waiting) self.disconnect();
         });
     }
 }

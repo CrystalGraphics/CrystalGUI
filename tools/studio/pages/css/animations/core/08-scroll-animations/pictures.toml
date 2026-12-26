@@ -1,0 +1,182 @@
+# The pictures in docs/css/animations/core/08-scroll-animations.md, in order.
+#   python tools/studio/studio.py take css/animations/core/08-scroll-animations
+#
+# The app after each step, on the harness.
+
+page = "docs/css/animations/core/08-scroll-animations.md"
+images = "docs/images/css/animations/core/08-scroll-animations"
+examples = ["css/animations/core/08-scroll-animations"]
+
+[defaults]
+app = "mymod:patch_notes"
+sheet = "mymod:patch-notes"
+window = [360, 40, 480, 540]
+crop = "window"
+
+[lesson]
+starter = "docs/examples/css/animations/core/08-scroll-animations"
+sheet = "src/main/resources/assets/mymod/ui/styles/patch-notes.css"
+in = { 1 = [".harbour"], 2 = [".harbour"], 3 = [".harbour"], 4 = [".notes"], 5 = [".title"], 6 = [".card"], 7 = [".stamp"] }
+
+[[picture]]
+name = "opening"
+step = 7
+scale = 2.2
+clip = { seconds = 6, fps = 30, start = [["point", ".notes", 240, 300]], later = [[0.4, ["scroll", ".notes", 1]], [0.67, ["scroll", ".notes", 1]], [0.94, ["scroll", ".notes", 1]], [1.21, ["scroll", ".notes", 1]], [1.48, ["scroll", ".notes", 1]], [1.75, ["scroll", ".notes", 1]], [2.02, ["scroll", ".notes", 1]], [2.29, ["scroll", ".notes", 1]], [3.1, ["scroll", ".notes", -1]], [3.37, ["scroll", ".notes", -1]], [3.64, ["scroll", ".notes", -1]], [3.91, ["scroll", ".notes", -1]], [4.18, ["scroll", ".notes", -1]], [4.45, ["scroll", ".notes", -1]], [4.72, ["scroll", ".notes", -1]], [4.99, ["scroll", ".notes", -1]]] }
+crop = ".page"
+
+[[picture]]
+name = "uses"
+app = ""
+window = [20, 10, 900, 620]
+stage = { class = "shot", children = [{ class = "uses", children = [{ class = "use rc", children = [{ class = "pg", children = [{ class = "st", children = [{ kind = "text", text = "Slice the leeks" }] }, { class = "st", children = [{ kind = "text", text = "Fry them gently" }] }, { class = "st", children = [{ kind = "text", text = "Add the potatoes" }] }, { class = "st", children = [{ kind = "text", text = "Pour in the water" }] }, { class = "st", children = [{ kind = "text", text = "Cook, then blend" }] }, { class = "st", children = [{ kind = "text", text = "Taste it" }] }] }, { class = "lit" }, { class = "bar" }] }, { class = "use ar", children = [{ class = "pg", children = [{ class = "hd" }, { class = "ln" }, { class = "ln" }, { class = "ln" }, { class = "ln" }, { class = "ln" }, { class = "ln" }, { class = "ln" }, { class = "ln" }, { class = "hd" }, { class = "ln" }, { class = "ln" }, { class = "ln" }, { class = "ln" }, { class = "ln" }, { class = "ln" }, { class = "ln" }, { class = "ln" }] }, { class = "rl" }, { class = "bar" }] }, { class = "use fm", children = [{ class = "rw", children = [{ class = "ps p1" }, { class = "ps p2" }, { class = "ps p3" }] }] }, { class = "use hs", children = [{ class = "pg", children = [{ children = [{ kind = "text", class = "yr", text = "1998" }, { kind = "text", text = "A shed, and two bicycles" }] }, { children = [{ kind = "text", class = "yr", text = "2006" }, { kind = "text", text = "The first shop" }] }, { children = [{ kind = "text", class = "yr", text = "2015" }, { kind = "text", text = "Two hundred of us" }] }, { children = [{ kind = "text", class = "yr", text = "2024" }, { kind = "text", text = "Bicycles for everybody" }] }] }, { class = "rail" }, { class = "drawn" }, { class = "bar" }] }, { class = "use pr", children = [{ class = "pg", children = [{ class = "ln" }, { class = "ln" }, { class = "ln" }, { class = "ln" }, { class = "ln" }, { class = "ln" }, { class = "ln" }, { class = "ln" }, { class = "ln" }, { class = "ln" }, { class = "ln" }, { class = "ln" }, { class = "ln" }, { class = "ln" }] }, { class = "top" }, { class = "me", children = [{ kind = "text", text = "M" }] }, { class = "bar" }] }, { class = "use tb", children = [{ class = "pg", children = [{ class = "tr", children = [{ kind = "text", text = "Harbour" }, { kind = "text", text = "212" }] }, { class = "tr", children = [{ kind = "text", text = "Old Town" }, { kind = "text", text = "198" }] }, { class = "tr", children = [{ kind = "text", text = "Museum" }, { kind = "text", text = "176" }] }, { class = "tr", children = [{ kind = "text", text = "Lakeside" }, { kind = "text", text = "154" }] }, { class = "tr", children = [{ kind = "text", text = "Mill Lane" }, { kind = "text", text = "131" }] }, { class = "tr", children = [{ kind = "text", text = "Park Row" }, { kind = "text", text = "120" }] }, { class = "tr", children = [{ kind = "text", text = "High Street" }, { kind = "text", text = "97" }] }, { class = "tr", children = [{ kind = "text", text = "The Green" }, { kind = "text", text = "80" }] }] }, { class = "th", children = [{ kind = "text", text = "Stop" }, { kind = "text", text = "People" }] }, { class = "bar" }] }] }] }
+css = '''
+.shot { width: 100%; height: 100%; align-items: center; justify-content: center; background: #0f1218; color: #e8ecf6; font-size: 16px; }
+.uses { flex-direction: row; flex-wrap: wrap; width: 868px; gap: 14px; }
+.use { width: 280px; height: 190px; border-radius: 16px; overflow: hidden; font-size: 14px; }
+@keyframes down { from, 6% { translate: 0px 0px; } 46%, 54% { translate: 0px -150px; } 94%, to { translate: 0px 0px; } }
+.pg { position: absolute; left: 0; top: 0; width: 280px; animation: down 6s ease-in-out infinite; }
+.bar { position: absolute; right: 5px; top: 8px; width: 4px; height: 60px; border-radius: 2px; background: #00000040; animation: thumb 6s ease-in-out infinite; }
+@keyframes thumb { from, 6% { translate: 0px 0px; } 46%, 54% { translate: 0px 112px; } 94%, to { translate: 0px 0px; } }
+.rc { background: #fbf4e6; color: #4a3d28; }
+.rc .pg { padding: 66px 22px; gap: 14px; }
+.st { height: 36px; padding: 0 14px; justify-content: center; border-radius: 10px; background: #f0e3c8; }
+.lit { position: absolute; left: 22px; top: 66px; width: 236px; height: 36px; border-radius: 10px; border: 3px solid #e8663d; }
+.ar { background: #ffffff; }
+.ar .pg { padding: 20px 26px; gap: 11px; }
+.ln { height: 9px; border-radius: 5px; background: #d9deea; }
+.hd { height: 18px; width: 150px; border-radius: 6px; background: #3a4257; }
+.rl { position: absolute; left: 0; top: 0; width: 280px; height: 5px; background: #5b6cff; transform-origin: left; animation: rl 6s ease-in-out infinite; }
+@keyframes rl { from, 6% { scale: 0 1; } 46%, 54% { scale: 1 1; } 94%, to { scale: 0 1; } }
+.fm { background: #14121f; justify-content: center; }
+.rw { flex-direction: row; gap: 12px; padding-left: 90px; animation: rw 6s ease-in-out infinite; }
+@keyframes rw { from, 6% { translate: 0px 0; } 46%, 54% { translate: -224px 0; } 94%, to { translate: 0px 0; } }
+.ps { width: 100px; height: 134px; border-radius: 10px; scale: 0.82; }
+@keyframes p1 { from, 6% { scale: 1.05; } 26%, 74% { scale: 0.82; } 94%, to { scale: 1.05; } }
+@keyframes p2 { from, 6% { scale: 0.82; } 26% { scale: 1.05; } 46%, 54% { scale: 0.82; } 74% { scale: 1.05; } 94%, to { scale: 0.82; } }
+@keyframes p3 { from, 26% { scale: 0.82; } 46%, 54% { scale: 1.05; } 74%, to { scale: 0.82; } }
+.p1 { animation: p1 6s ease-in-out infinite; background: linear-gradient(160deg, #ff8b5e, #a02f62); }
+.p2 { animation: p2 6s ease-in-out infinite; background: linear-gradient(160deg, #46c2ff, #3a3f9c); }
+.p3 { animation: p3 6s ease-in-out infinite; background: linear-gradient(160deg, #67cf94, #1f5e52); }
+.hs { background: #eef1f8; color: #26304a; }
+.hs .pg { padding: 24px 24px 24px 64px; gap: 38px; }
+.rail { position: absolute; left: 40px; top: 30px; width: 4px; height: 266px; background: #d3daea; }
+.drawn { position: absolute; left: 40px; top: 30px; width: 4px; height: 266px; background: #3f8fe0; transform-origin: top; animation: dr 6s ease-in-out infinite; }
+@keyframes dr { from, 6% { scale: 1 0.25; } 46%, 54% { scale: 1 1; } 94%, to { scale: 1 0.25; } }
+.yr { font-weight: bold; }
+.pr { background: #ffffff; color: #3a4257; }
+.pr .pg { padding: 118px 26px 0 26px; gap: 11px; }
+.top { position: absolute; left: 0; top: 0; width: 280px; height: 100px; background: linear-gradient(160deg, #8a63d8, #e0567f); animation: tp 6s ease-in-out infinite; transform-origin: top; }
+@keyframes tp { from, 6% { scale: 1 1; } 26%, 74% { scale: 1 0.46; } 94%, to { scale: 1 1; } }
+.me { position: absolute; left: 24px; top: 56px; width: 78px; height: 78px; border-radius: 39px; border: 4px solid #ffffff; align-items: center; justify-content: center; background: #e8663d; color: #ffffff; font-weight: bold; animation: me 6s ease-in-out infinite; transform-origin: left top; }
+.me text { font-size: 28px; }
+@keyframes me { from, 6% { translate: 0px 0px; scale: 1; } 26%, 74% { translate: -10px -52px; scale: 0.48; } 94%, to { translate: 0px 0px; scale: 1; } }
+.tb { background: #ffffff; color: #3a4257; }
+.tb .pg { padding: 48px 20px; gap: 0; }
+.tr { flex-direction: row; justify-content: space-between; height: 32px; align-items: center; border-bottom: 1px solid #e5e9f2; }
+.th { position: absolute; left: 0; top: 0; width: 280px; height: 40px; padding: 0 20px; flex-direction: row; justify-content: space-between; align-items: center; background: #f3f5fa; font-weight: bold; animation: th 6s ease-in-out infinite; }
+@keyframes th { from, 6% { box-shadow: 0 0px 0px #00000000; } 16%, 84% { box-shadow: 0 6px 14px #00000050; } 94%, to { box-shadow: 0 0px 0px #00000000; } }
+'''
+crop = ".uses"
+cursor = false
+moving = true
+scale = 1.6
+clip = { seconds = 6, fps = 30, start = [], later = [] }
+
+[[picture]]
+name = "timelines"
+app = ""
+window = [20, 10, 900, 620]
+stage = { class = "shot", children = [{ class = "board", children = [{ class = "left", children = [{ class = "lane", children = [{ kind = "text", class = "nm", text = "the clock" }, { class = "tk", children = [{ class = "mk clock" }] }] }, { class = "lane", children = [{ kind = "text", class = "nm", text = "the scrolling" }, { class = "tk", children = [{ class = "mk hand" }] }] }] }, { class = "win", children = [{ class = "pg", children = [{ class = "r" }, { class = "r" }, { class = "r" }, { class = "r" }, { class = "r" }, { class = "r" }, { class = "r" }, { class = "r" }, { class = "r" }, { class = "r" }, { class = "r" }] }, { class = "sb" }] }] }] }
+css = '''
+.shot { width: 100%; height: 100%; align-items: center; justify-content: center; background: #0f1218; color: #e8ecf6; font-size: 16px; }
+.board { width: 800px; height: 250px; padding: 30px; flex-direction: row; gap: 44px; align-items: center; border-radius: 18px; background: #1a1f2b; }
+.left { width: 470px; gap: 46px; }
+.lane { gap: 14px; }
+.tk { width: 470px; height: 10px; border-radius: 5px; background: #39425a; }
+.mk { position: absolute; top: -7px; left: 0; width: 24px; height: 24px; border-radius: 12px; background: #ffd257; }
+.clock { animation: run 2.5s linear infinite; }
+@keyframes run { to { translate: 446px 0; } }
+.hand { animation: hand 5s ease-in-out infinite; }
+@keyframes hand { from, 10% { translate: 0px 0; } 30%, 45% { translate: 300px 0; } 55%, 62% { translate: 180px 0; } 78%, 85% { translate: 446px 0; } to { translate: 0px 0; } }
+.win { width: 220px; height: 190px; border-radius: 12px; overflow: hidden; background: #f3efe6; }
+.pg { position: absolute; left: 0; top: 0; width: 220px; padding: 16px; gap: 10px; animation: pg 5s ease-in-out infinite; }
+.r { height: 30px; border-radius: 8px; background: #ffffff; }
+.r:nth-child(3n) { background: #ffd9b0; }
+@keyframes pg { from, 10% { translate: 0 0px; } 30%, 45% { translate: 0 -174px; } 55%, 62% { translate: 0 -104px; } 78%, 85% { translate: 0 -258px; } to { translate: 0 0px; } }
+.sb { position: absolute; right: 6px; top: 8px; width: 7px; height: 70px; border-radius: 4px; background: #8a7f6a; animation: sb 5s ease-in-out infinite; }
+@keyframes sb { from, 10% { translate: 0 0px; } 30%, 45% { translate: 0 70px; } 55%, 62% { translate: 0 42px; } 78%, 85% { translate: 0 104px; } to { translate: 0 0px; } }
+.nm { font-size: 18px; }
+'''
+crop = ".board"
+cursor = false
+moving = true
+clip = { seconds = 5, fps = 30, start = [], later = [] }
+
+[[picture]]
+name = "start"
+step = 0
+cursor = false
+
+[[picture]]
+name = "step-1"
+step = 1
+change = [["drift 3s linear;", "drift 3s linear infinite;"]]
+moving = true
+clip = { seconds = 3, fps = 30, start = [["point", ".notes", 240, 300]], later = [] }
+crop = ".page"
+
+[[picture]]
+name = "step-2"
+step = 2
+clip = { seconds = 3.4, fps = 30, start = [["point", ".notes", 240, 300]], later = [[0.4, ["scroll", ".notes", 1]], [0.7, ["scroll", ".notes", 1]], [1.0, ["scroll", ".notes", 1]], [1.9, ["scroll", ".notes", -1]], [2.2, ["scroll", ".notes", -1]], [2.5, ["scroll", ".notes", -1]]] }
+crop = ".page"
+
+[[picture]]
+name = "step-3"
+step = 3
+clip = { seconds = 3.4, fps = 30, start = [["point", ".notes", 240, 300]], later = [[0.4, ["scroll", ".notes", 1]], [0.7, ["scroll", ".notes", 1]], [1.0, ["scroll", ".notes", 1]], [1.9, ["scroll", ".notes", -1]], [2.2, ["scroll", ".notes", -1]], [2.5, ["scroll", ".notes", -1]]] }
+crop = ".page"
+
+[[picture]]
+name = "step-4"
+step = 4
+clip = { seconds = 6, fps = 30, start = [["point", ".notes", 240, 300]], later = [[0.4, ["scroll", ".notes", 1]], [0.67, ["scroll", ".notes", 1]], [0.94, ["scroll", ".notes", 1]], [1.21, ["scroll", ".notes", 1]], [1.48, ["scroll", ".notes", 1]], [1.75, ["scroll", ".notes", 1]], [2.02, ["scroll", ".notes", 1]], [2.29, ["scroll", ".notes", 1]], [3.1, ["scroll", ".notes", -1]], [3.37, ["scroll", ".notes", -1]], [3.64, ["scroll", ".notes", -1]], [3.91, ["scroll", ".notes", -1]], [4.18, ["scroll", ".notes", -1]], [4.45, ["scroll", ".notes", -1]], [4.72, ["scroll", ".notes", -1]], [4.99, ["scroll", ".notes", -1]]] }
+crop = ".page"
+
+[[picture]]
+name = "step-5"
+step = 5
+clip = { seconds = 3.4, fps = 30, start = [["point", ".notes", 240, 300]], later = [[0.4, ["scroll", ".notes", 1]], [0.7, ["scroll", ".notes", 1]], [1.0, ["scroll", ".notes", 1]], [1.9, ["scroll", ".notes", -1]], [2.2, ["scroll", ".notes", -1]], [2.5, ["scroll", ".notes", -1]]] }
+crop = ".page"
+
+[[picture]]
+name = "step-6"
+step = 6
+columns = 2
+label_size = 24
+panel = [{ label = "view()", change = [["    animation-range: entry;", "    animation-range: normal;"]] }, { label = "view(), and entry" }]
+clip = { seconds = 5, fps = 30, start = [["point", ".notes", 240, 300]], later = [[0.4, ["scroll", ".notes", 1]], [0.65, ["scroll", ".notes", 1]], [0.9, ["scroll", ".notes", 1]], [1.15, ["scroll", ".notes", 1]], [1.4, ["scroll", ".notes", 1]], [1.65, ["scroll", ".notes", 1]], [1.9, ["scroll", ".notes", 1]], [2.65, ["scroll", ".notes", -1]], [2.9, ["scroll", ".notes", -1]], [3.15, ["scroll", ".notes", -1]], [3.4, ["scroll", ".notes", -1]], [3.65, ["scroll", ".notes", -1]], [3.9, ["scroll", ".notes", -1]], [4.15, ["scroll", ".notes", -1]]] }
+crop = ".page"
+
+[[picture]]
+name = "step-7"
+step = 7
+clip = { seconds = 6, fps = 30, start = [["point", ".notes", 240, 300]], later = [[0.4, ["scroll", ".notes", 1]], [0.68, ["scroll", ".notes", 1]], [0.96, ["scroll", ".notes", 1]], [1.24, ["scroll", ".notes", 1]], [1.52, ["scroll", ".notes", 1]], [1.8, ["scroll", ".notes", 1]], [2.08, ["scroll", ".notes", 1]], [2.36, ["scroll", ".notes", 1]], [3.48, ["scroll", ".notes", -1]], [3.76, ["scroll", ".notes", -1]], [4.04, ["scroll", ".notes", -1]], [4.6, ["scroll", ".notes", 1]], [4.88, ["scroll", ".notes", 1]], [5.16, ["scroll", ".notes", 1]]] }
+crop = ".page"
+
+[[picture]]
+name = "launch"
+app = "mymod:launch"
+sheet = "mymod:launch"
+css_file = "docs/examples/css/animations/core/08-scroll-animations/src/main/resources/assets/mymod/ui/styles/launch.css"
+window = [360, 90, 480, 420]
+crop = ".page"
+scale = 2.2
+clip = { seconds = 5.4, fps = 30, start = [["point", ".story", 200, 200]], later = [[0.4, ["scroll", ".story", 1]], [0.67, ["scroll", ".story", 1]], [0.94, ["scroll", ".story", 1]], [1.21, ["scroll", ".story", 1]], [1.48, ["scroll", ".story", 1]], [1.75, ["scroll", ".story", 1]], [2.02, ["scroll", ".story", 1]], [2.83, ["scroll", ".story", -1]], [3.1, ["scroll", ".story", -1]], [3.37, ["scroll", ".story", -1]], [3.64, ["scroll", ".story", -1]], [3.91, ["scroll", ".story", -1]], [4.18, ["scroll", ".story", -1]], [4.45, ["scroll", ".story", -1]]] }
+
+[[picture]]
+name = "answer"
+answer = true
+clip = { seconds = 5.4, fps = 30, start = [["point", ".notes", 240, 300]], later = [[0.4, ["scroll", ".notes", 1]], [0.67, ["scroll", ".notes", 1]], [0.94, ["scroll", ".notes", 1]], [1.21, ["scroll", ".notes", 1]], [1.48, ["scroll", ".notes", 1]], [1.75, ["scroll", ".notes", 1]], [2.02, ["scroll", ".notes", 1]], [2.83, ["scroll", ".notes", -1]], [3.1, ["scroll", ".notes", -1]], [3.37, ["scroll", ".notes", -1]], [3.64, ["scroll", ".notes", -1]], [3.91, ["scroll", ".notes", -1]], [4.18, ["scroll", ".notes", -1]], [4.45, ["scroll", ".notes", -1]]] }
+crop = ".page"

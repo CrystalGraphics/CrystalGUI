@@ -1,15 +1,38 @@
 package com.crystalgui.style.property.layout.grid;
 
 import com.crystalgui.style.CssLength;
+import com.crystalgui.style.CssMath;
 import com.crystalgui.style.property.StyleValue;
-import dev.vfyjxf.taffy.style.*;
+import dev.vfyjxf.taffy.style.CalcExpression;
+import dev.vfyjxf.taffy.style.GridRepetition;
+import dev.vfyjxf.taffy.style.GridTemplateComponent;
+import dev.vfyjxf.taffy.style.LengthPercentage;
+import dev.vfyjxf.taffy.style.SubgridLineNames;
+import dev.vfyjxf.taffy.style.TrackSizingFunction;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
+import java.util.regex.Pattern;
 
+/**
+ * Reads and writes {@code grid-template-rows} and {@code grid-template-columns}.
+ *
+ * <pre>{@code
+ * GridTemplateValue.parse("[a b] 100px repeat(2, [c] 1fr 2fr)");
+ * GridTemplateValue.parse("subgrid [name] repeat(auto-fill, [offer])");
+ * GridTemplateValue.write(template);   // "none" for no tracks
+ * }</pre>
+ *
+ * <p>{@link #parse} returns null for what CSS can't read, such as {@code repeat(2, 1fr, 2fr)}: only the count has a
+ * comma.</p>
+ */
 public class GridTemplateValue extends StyleValue<GridTemplate> {
+
+    private static final Pattern NAME = Pattern.compile("(--|-?([a-zA-Z_\\u0080-\\uffff]|\\\\.))([\\w\\-\\u0080-\\uffff]|\\\\.)*");
+    private static final List<String> NOT_NAMES = List.of("auto", "span", "inherit", "initial", "unset", "revert",
+            "revert-layer", "default");
 
     public GridTemplateValue(String rawValue) {
         super(rawValue);
@@ -20,392 +43,314 @@ public class GridTemplateValue extends StyleValue<GridTemplate> {
         return parse(rawValue);
     }
 
-    public static GridTemplate parse(String rawValue) {
-        // `none` IS CSS's spelling for "no explicit tracks", and it was missing: only a blank string
-        // reached EMPTY, so the value could be read from a sheet and never written back to one. An
-        // empty declaration is not something to put in a stylesheet or on a clipboard.
-        if (rawValue == null || rawValue.trim().isEmpty()
-                || rawValue.trim().equalsIgnoreCase("none")) {
-            return GridTemplate.EMPTY;
+    @Nullable
+    public static GridTemplate parse(@Nullable String rawValue) {
+        String value = rawValue == null ? "" : rawValue.trim();
+        if (value.isEmpty() || value.equalsIgnoreCase("none")) return GridTemplate.EMPTY;
+        List<String> tokens = tokenize(value);
+        if (tokens == null) return null;
+        if (tokens.get(0).equalsIgnoreCase("subgrid")) {
+            SubgridLineNames names = subgrid(tokens.subList(1, tokens.size()));
+            return names == null ? null : new GridTemplate(List.of(), List.of(), names);
         }
-
-        try {
-            List<String> tokens = tokenize(rawValue.trim());
-            List<GridTemplateComponent> components = new ArrayList<>();
-            List<NamedGridLine> names = new ArrayList<>();
-
-            int trackIndex = 0;
-
-            for (String token : tokens) {
-                if (isNamedLine(token)) {
-                    // Parse named line
-                    NamedGridLine namedLine = parseNamedLine(token, trackIndex);
-                    if (namedLine != null) {
-                        names.add(namedLine);
-                    } else {
-                        return null;
-                    }
-                } else if (isRepeatFunction(token)) {
-                    // Parse repeat function
-                    GridTemplateComponent component = parseRepeat(token);
-                    if (component != null) {
-                        components.add(component);
-                        trackIndex++;
-                    } else {
-                        return null;
-                    }
-                } else {
-                    // Parse single track
-                    TrackSizingFunction track = parseTrack(token);
-                    if (track != null) {
-                        components.add(GridTemplateComponent.single(track));
-                        trackIndex++;
-                    } else {
-                        return null;
-                    }
-                }
+        Tracks tracks = tracks(tokens, true);
+        if (tracks == null) return null;
+        int repeating = 0;
+        boolean fixed = true;
+        for (GridTemplateComponent component : tracks.components) {
+            if (component.isAutoRepetition()) repeating++;
+            for (TrackSizingFunction track : component.isSingle() ? List.of(component.getSingle())
+                    : component.getRepeat().getTracks()) {
+                fixed &= isFixed(track);
             }
-
-            return new GridTemplate(components, names);
-        } catch (Exception e) {
-            return null;
         }
+        // auto-fill counts how many fit, so every track needs a size to count with
+        if (repeating > 1 || repeating == 1 && !fixed) return null;
+        return new GridTemplate(tracks.components, tracks.names);
     }
 
-    // ==================== Tokenization ====================
+    // Reading
 
+    /** Split at spaces outside brackets, with each {@code [names]} on its own; null when brackets don't match. */
+    @Nullable
     private static List<String> tokenize(String input) {
         List<String> tokens = new ArrayList<>();
-        StringBuilder current = new StringBuilder();
-        int depth = 0;
-        boolean inBracket = false;
-
+        int from = 0, depth = 0;
         for (int i = 0; i < input.length(); i++) {
             char c = input.charAt(i);
-
+            if (c == '(') depth++;
+            else if (c == ')' && --depth < 0) return null;
+            if (depth > 0) continue;
             if (c == '[') {
-                if (!current.isEmpty() && !inBracket) {
-                    tokens.add(current.toString().trim());
-                    current.setLength(0);
-                }
-                inBracket = true;
-                current.append(c);
-            } else if (c == ']') {
-                current.append(c);
-                inBracket = false;
-                tokens.add(current.toString().trim());
-                current.setLength(0);
-            } else if (c == '(') {
-                depth++;
-                current.append(c);
-            } else if (c == ')') {
-                depth--;
-                current.append(c);
-            } else if (Character.isWhitespace(c) && depth == 0 && !inBracket) {
-                if (!current.isEmpty()) {
-                    tokens.add(current.toString().trim());
-                    current.setLength(0);
-                }
-            } else {
-                current.append(c);
+                add(tokens, input.substring(from, i));
+                int close = input.indexOf(']', i);
+                if (close < 0) return null;
+                tokens.add(input.substring(i, close + 1));
+                i = close;
+                from = close + 1;
+            } else if (Character.isWhitespace(c)) {
+                add(tokens, input.substring(from, i));
+                from = i + 1;
             }
         }
+        add(tokens, input.substring(from));
+        return depth == 0 ? tokens : null;
+    }
 
-        if (!current.isEmpty()) {
-            tokens.add(current.toString().trim());
+    private static void add(List<String> tokens, String token) {
+        if (!token.isBlank()) tokens.add(token.trim());
+    }
+
+    private record Tracks(List<GridTemplateComponent> components, List<List<String>> names) {
+    }
+
+    /** Tracks with at most one set of names on each line, and at least one track. */
+    @Nullable
+    private static Tracks tracks(List<String> tokens, boolean repeats) {
+        List<GridTemplateComponent> components = new ArrayList<>();
+        List<List<String>> names = new ArrayList<>();
+        boolean named = false, any = false;
+        for (String token : tokens) {
+            if (token.startsWith("[")) {
+                List<String> set = named ? null : names(token);
+                if (set == null) return null;
+                names.add(set);
+                any |= !set.isEmpty();
+                named = true;
+                continue;
+            }
+            GridTemplateComponent component;
+            if (isRepeat(token)) {
+                component = repeats ? repeat(token) : null;
+            } else {
+                TrackSizingFunction track = track(token);
+                component = track == null ? null : GridTemplateComponent.single(track);
+            }
+            if (component == null) return null;
+            if (!named) names.add(List.of());
+            named = false;
+            components.add(component);
         }
-
-        return tokens;
+        if (components.isEmpty()) return null;
+        if (!named) names.add(List.of());
+        return new Tracks(components, any ? names : List.of());
     }
 
-    // ==================== Token Classification ====================
-
-    private static boolean isNamedLine(String token) {
-        return token.startsWith("[") && token.endsWith("]");
+    /** {@code [a b]} as its names, or null when one isn't a name. */
+    @Nullable
+    private static List<String> names(String token) {
+        List<String> names = new ArrayList<>();
+        for (String name : token.substring(1, token.length() - 1).trim().split("\\s+")) {
+            if (name.isEmpty()) continue;
+            if (!NAME.matcher(name).matches() || NOT_NAMES.contains(name.toLowerCase(Locale.ROOT))) return null;
+            names.add(name);
+        }
+        return names;
     }
 
-    private static boolean isRepeatFunction(String token) {
-        return token.startsWith("repeat(");
+    @Nullable
+    private static SubgridLineNames subgrid(List<String> tokens) {
+        if (tokens.isEmpty()) return SubgridLineNames.NONE;
+        List<SubgridLineNames.Part> parts = new ArrayList<>();
+        boolean filled = false;
+        for (String token : tokens) {
+            if (token.startsWith("[")) {
+                List<String> names = names(token);
+                if (names == null) return null;
+                parts.add(SubgridLineNames.once(names));
+                continue;
+            }
+            List<String> arguments = isRepeat(token) ? arguments(token) : List.of();
+            List<String> lines = arguments.size() == 2 ? tokenize(arguments.get(1)) : null;
+            if (lines == null || lines.isEmpty()) return null;
+            boolean fill = arguments.get(0).equalsIgnoreCase("auto-fill");
+            int count = fill ? SubgridLineNames.AUTO_FILL : count(arguments.get(0));
+            if (count < 0 || fill && filled) return null;
+            filled |= fill;
+            List<List<String>> names = new ArrayList<>();
+            for (String line : lines) {
+                List<String> set = line.startsWith("[") ? names(line) : null;
+                if (set == null) return null;
+                names.add(set);
+            }
+            parts.add(new SubgridLineNames.Part(count, names));
+        }
+        return new SubgridLineNames(parts);
     }
 
-    private static boolean isFunction(String token) {
-        return token.contains("(") && token.endsWith(")");
+    private static boolean isRepeat(String token) {
+        return token.regionMatches(true, 0, "repeat(", 0, 7) && token.endsWith(")");
     }
 
-    // ==================== Component Parsing ====================
-
-    private static NamedGridLine parseNamedLine(String token, int index) {
-        String name = token.substring(1, token.length() - 1).trim();
-        if (name.isEmpty()) return null;
-        return new NamedGridLine(name, index);
-    }
-
-    private static GridTemplateComponent parseRepeat(String token) {
+    /** A whole number from 1, or -1. */
+    private static int count(String text) {
         try {
-            String args = extractFunctionArgs(token);
-            String[] parts = splitArgs(args);
-
-            if (parts.length < 2) return null;
-
-            String countOrAuto = parts[0].trim();
-            List<TrackSizingFunction> tracks = new ArrayList<>();
-
-            // Parse tracks
-            for (int i = 1; i < parts.length; i++) {
-                TrackSizingFunction track = parseTrack(parts[i].trim());
-                if (track != null) {
-                    tracks.add(track);
-                }
-            }
-
-            if (tracks.isEmpty()) return null;
-
-            // Parse repetition type
-            if ("auto-fill".equals(countOrAuto)) {
-                return GridTemplateComponent.repeat(GridRepetition.autoFill(tracks));
-            } else if ("auto-fit".equals(countOrAuto)) {
-                return GridTemplateComponent.repeat(GridRepetition.autoFit(tracks));
-            } else {
-                try {
-                    int count = Integer.parseInt(countOrAuto);
-                    return GridTemplateComponent.repeat(GridRepetition.count(count, tracks));
-                } catch (NumberFormatException e) {
-                    return null;
-                }
-            }
-        } catch (Exception e) {
-            return null;
+            int count = Integer.parseInt(text);
+            return count < 1 ? -1 : count;
+        } catch (NumberFormatException e) {
+            return -1;
         }
     }
 
-    private static TrackSizingFunction parseTrack(String token) {
-        if (token == null || token.isEmpty()) return null;
-
-        token = token.trim();
-
-        // Check for keywords
-        if ("auto".equals(token)) {
-            return TrackSizingFunction.auto();
-        } else if ("min-content".equals(token)) {
-            return TrackSizingFunction.minContent();
-        } else if ("max-content".equals(token)) {
-            return TrackSizingFunction.maxContent();
+    @Nullable
+    private static GridTemplateComponent repeat(String token) {
+        List<String> arguments = arguments(token);
+        List<String> tokens = arguments.size() == 2 ? tokenize(arguments.get(1)) : null;
+        Tracks tracks = tokens == null ? null : tracks(tokens, false);
+        if (tracks == null) return null;
+        List<TrackSizingFunction> sizes = new ArrayList<>();
+        for (GridTemplateComponent component : tracks.components) sizes.add(component.getSingle());
+        GridRepetition repeat;
+        if (arguments.get(0).equalsIgnoreCase("auto-fill")) repeat = GridRepetition.autoFill(sizes);
+        else if (arguments.get(0).equalsIgnoreCase("auto-fit")) repeat = GridRepetition.autoFit(sizes);
+        else {
+            int count = count(arguments.get(0));
+            if (count < 0) return null;
+            repeat = GridRepetition.count(count, sizes);
         }
+        return GridTemplateComponent.repeat(repeat.named(tracks.names));
+    }
 
-        // Check for flex (fr)
-        if (token.endsWith("fr")) {
+    @Nullable
+    private static TrackSizingFunction track(String token) {
+        String lower = token.toLowerCase(Locale.ROOT);
+        switch (lower) {
+            case "auto":
+                return TrackSizingFunction.auto();
+            case "min-content":
+                return TrackSizingFunction.minContent();
+            case "max-content":
+                return TrackSizingFunction.maxContent();
+            default:
+        }
+        if (lower.endsWith("fr")) {
             try {
-                String numStr = token.substring(0, token.length() - 2).trim();
-                float value = Float.parseFloat(numStr);
-                return TrackSizingFunction.flex(value);
+                return TrackSizingFunction.flex(Float.parseFloat(lower.substring(0, lower.length() - 2)));
             } catch (NumberFormatException e) {
                 return null;
             }
         }
-
-        // Check for functions
-        if (isFunction(token)) {
-            if (token.startsWith("minmax(")) {
-                return parseMinmax(token);
-            } else if (token.startsWith("fit-content(")) {
-                return parseFitContent(token);
-            }
-        }
-
-        // Try to parse as length or percentage
-        LengthPercentage lp = parseLength(token);
-        if (lp != null) {
-            return TrackSizingFunction.fixed(lp);
-        }
-
-        return null;
-    }
-
-    private static TrackSizingFunction parseMinmax(String token) {
-        try {
-            String args = extractFunctionArgs(token);
-            String[] parts = splitArgs(args);
-
-            if (parts.length != 2) return null;
-
-            TrackSizingFunction min = parseTrack(parts[0].trim());
-            TrackSizingFunction max = parseTrack(parts[1].trim());
-
-            if (min == null || max == null) return null;
-
+        if (lower.startsWith("minmax(")) {
+            List<String> arguments = arguments(token);
+            if (arguments.size() != 2) return null;
+            TrackSizingFunction min = track(arguments.get(0)), max = track(arguments.get(1));
+            if (min == null || max == null || min.isFlexible() || min.isFitContent() || max.isFitContent()
+                    || min.isMinmax() || max.isMinmax()) return null;
             return TrackSizingFunction.minmax(min, max);
-        } catch (Exception e) {
-            return null;
         }
-    }
-
-    private static TrackSizingFunction parseFitContent(String token) {
-        try {
-            String args = extractFunctionArgs(token);
-            LengthPercentage limit = parseLength(args.trim());
-
-            if (limit == null) return null;
-
-            return TrackSizingFunction.fitContent(limit);
-        } catch (Exception e) {
-            return null;
+        if (lower.startsWith("fit-content(")) {
+            List<String> arguments = arguments(token);
+            LengthPercentage limit = arguments.size() == 1 ? length(arguments.get(0)) : null;
+            return limit == null ? null : TrackSizingFunction.fitContent(limit);
         }
+        LengthPercentage length = length(token);
+        return length == null ? null : TrackSizingFunction.fixed(length);
     }
 
-    // ==================== Helper Methods ====================
-
-    private static String extractFunctionArgs(String func) {
-        int start = func.indexOf('(');
-        int end = func.lastIndexOf(')');
-        if (start == -1 || end == -1 || start >= end) return "";
-        return func.substring(start + 1, end);
+    /** Whether {@code track} is a length, or a {@code minmax()} with one: CSS's fixed-size. */
+    private static boolean isFixed(TrackSizingFunction track) {
+        return track.isFixed() || track.isMinmax() && (track.getMinFunc().isFixed() || track.getMaxFunc().isFixed());
     }
 
-    private static String[] splitArgs(String args) {
-        List<String> parts = new ArrayList<>();
-        StringBuilder current = new StringBuilder();
-        int depth = 0;
-
-        for (int i = 0; i < args.length(); i++) {
-            char c = args.charAt(i);
-
-            if (c == '(') {
-                depth++;
-                current.append(c);
-            } else if (c == ')') {
-                depth--;
-                current.append(c);
-            } else if (c == ',' && depth == 0) {
-                parts.add(current.toString().trim());
-                current.setLength(0);
-            } else {
-                current.append(c);
+    /** What is between a function's brackets, split at its own commas. */
+    private static List<String> arguments(String function) {
+        List<String> out = new ArrayList<>();
+        int depth = 0, from = function.indexOf('(') + 1, end = function.length() - 1;
+        for (int i = from; i < end; i++) {
+            char c = function.charAt(i);
+            if (c == '(') depth++;
+            else if (c == ')') depth--;
+            else if (c == ',' && depth == 0) {
+                out.add(function.substring(from, i).trim());
+                from = i + 1;
             }
         }
-
-        if (current.length() > 0) {
-            parts.add(current.toString().trim());
-        }
-
-        return parts.toArray(new String[0]);
+        out.add(function.substring(from, Math.max(from, end)).trim());
+        return out;
     }
 
-    private static LengthPercentage parseLength(String value) {
-        if (value == null || value.trim().isEmpty()) return null;
+    @Nullable
+    private static LengthPercentage length(String value) {
         CssLength length = CssLength.parse(value);
-        if (length == null || length.unit() == CssLength.Unit.EM) return null;
+        if (length == null) {
+            // calc() mixing a percentage and a length stays an expression, which Taffy resolves against the container
+            CalcExpression mixed = CssMath.mixed(value);
+            return mixed == null ? null : LengthPercentage.calc(mixed);
+        }
+        if (length.unit() == CssLength.Unit.EM) return null;
         return length.unit() == CssLength.Unit.PERCENT ? LengthPercentage.percent(length.fraction())
                 : LengthPercentage.length(length.value());
     }
 
-    // ==================== Serialization to CSS String ====================
+    // Writing
 
-    public static String toString(GridTemplate template) {
-        if (template == null || template == GridTemplate.EMPTY) {
-            return "";
+    /** The CSS that gives {@code template}: {@code none} for no tracks. */
+    public static String write(@Nullable GridTemplate template) {
+        if (template == null) return "none";
+        StringBuilder out = new StringBuilder();
+        if (template.subgrid() != null) {
+            out.append("subgrid");
+            for (SubgridLineNames.Part part : template.subgrid().parts()) {
+                boolean fill = part.count() == SubgridLineNames.AUTO_FILL;
+                boolean repeated = fill || part.count() > 1 || part.lines().size() > 1;
+                if (repeated) out.append(" repeat(").append(fill ? "auto-fill" : String.valueOf(part.count())).append(',');
+                for (List<String> names : part.lines()) out.append(" [").append(String.join(" ", names)).append(']');
+                if (repeated) out.append(')');
+            }
+            return out.toString();
         }
-
-        StringBuilder sb = new StringBuilder();
-        int nameIndex = 0;
-        var names = template.names();
-
+        if (template.components().isEmpty()) return "none";
         for (int i = 0; i < template.components().size(); i++) {
-            // Add named lines before this track
-            while (nameIndex < names.size() && names.get(nameIndex).getIndex() == i) {
-                if (sb.length() > 0) sb.append(' ');
-                sb.append('[').append(names.get(nameIndex).getName()).append(']');
-                nameIndex++;
-            }
-
-            // Add the track/repeat
-            if (sb.length() > 0) sb.append(' ');
-            sb.append(componentToString(template.components().get(i)));
+            line(out, template.names(), i);
+            GridTemplateComponent component = template.components().get(i);
+            word(out, component.isSingle() ? write(component.getSingle()) : write(component.getRepeat()));
         }
-
-        // Add any trailing named lines
-        while (nameIndex < names.size()) {
-            if (sb.length() > 0) sb.append(' ');
-            sb.append('[').append(names.get(nameIndex).getName()).append(']');
-            nameIndex++;
-        }
-
-        return sb.toString();
+        line(out, template.names(), template.components().size());
+        return out.toString();
     }
 
-    private static String componentToString(GridTemplateComponent component) {
-        if (component.isSingle()) {
-            return trackToString(component.getSingle());
-        } else if (component.isRepeat()) {
-            GridRepetition repeat = component.getRepeat();
-            StringBuilder sb = new StringBuilder("repeat(");
-
-            switch (repeat.getType()) {
-                case COUNT -> sb.append(repeat.getCount());
-                case AUTO_FILL -> sb.append("auto-fill");
-                case AUTO_FIT -> sb.append("auto-fit");
-            }
-
-            for (TrackSizingFunction track : repeat.getTracks()) {
-                sb.append(", ").append(trackToString(track));
-            }
-
-            sb.append(')');
-            return sb.toString();
-        }
-        return "";
+    private static void line(StringBuilder out, List<List<String>> names, int line) {
+        if (line < names.size() && !names.get(line).isEmpty()) word(out, "[" + String.join(" ", names.get(line)) + "]");
     }
 
-    private static String trackToString(TrackSizingFunction track) {
+    private static void word(StringBuilder out, String word) {
+        if (out.length() > 0) out.append(' ');
+        out.append(word);
+    }
+
+    private static String write(GridRepetition repeat) {
+        StringBuilder tracks = new StringBuilder();
+        for (int i = 0; i < repeat.getTrackCount(); i++) {
+            line(tracks, repeat.getLineNames(), i);
+            word(tracks, write(repeat.getTracks().get(i)));
+        }
+        line(tracks, repeat.getLineNames(), repeat.getTrackCount());
+        String count = switch (repeat.getType()) {
+            case COUNT -> String.valueOf(repeat.getCount());
+            case AUTO_FILL -> "auto-fill";
+            case AUTO_FIT -> "auto-fit";
+        };
+        return "repeat(" + count + ", " + tracks + ")";
+    }
+
+    private static String write(TrackSizingFunction track) {
         return switch (track.getType()) {
             case AUTO -> "auto";
             case MIN_CONTENT -> "min-content";
             case MAX_CONTENT -> "max-content";
-            case FLEX -> formatFloat(track.getFlexValue()) + "fr";
-            case FIXED -> lengthToString(track.getFixedValue());
-            case FIT_CONTENT -> "fit-content(" + lengthToString(track.getFitContentArgument()) + ")";
-            case MINMAX -> "minmax(" + trackToString(track.getMinFunc()) + ", " + trackToString(track.getMaxFunc()) + ")";
+            case FLEX -> number(track.getFlexValue()) + "fr";
+            case FIXED -> write(track.getFixedValue());
+            case FIT_CONTENT -> "fit-content(" + write(track.getFitContentArgument()) + ")";
+            case MINMAX -> "minmax(" + write(track.getMinFunc()) + ", " + write(track.getMaxFunc()) + ")";
         };
     }
 
-    private static String lengthToString(LengthPercentage lp) {
-        if (lp.isPercent()) {
-            return formatFloat(lp.getValue() * 100) + "%";
-        } else {
-            return formatFloat(lp.getValue()) + "px";
-        }
+    private static String write(LengthPercentage length) {
+        if (length.isCalc()) return length.getCalcExpression().toString();
+        return length.isPercent() ? number(length.getValue() * 100) + "%" : number(length.getValue()) + "px";
     }
 
-    private static String formatFloat(float value) {
-        // Remove trailing .0 for integer values
-        if (value == (int) value) {
-            return String.valueOf((int) value);
-        }
-        return String.valueOf(value);
-    }
-
-    /**
-     * A template as the CSS its own {@link #parse} reads back.
-     *
-     * <p><b>Only {@code none} today</b>, and it throws for anything else rather than guessing. Writing a
-     * real track list means spelling {@code TrackSizingFunction}, {@code repeat()} and named lines, and
-     * a writer that produced something almost right would put a silently different layout on the
-     * clipboard. A grid template is declared in a stylesheet in practice — this path is reached only by
-     * one set INLINE on an element — so the honest refusal costs nothing and says exactly what is
-     * missing. @see com.crystalgui.serialization.style.StyleValueCodecs</p>
-     */
-    /**
-     * The declaration that would produce {@code template}, {@code none} when it has no tracks.
-     *
-     * <p>Every piece of this was already here — {@link #toString} walks the components in order,
-     * interleaving named lines by index, and {@code trackToString} covers all seven track types
-     * including {@code minmax()} and {@code fit-content()}. Only the wiring was missing, and without it
-     * an element with a real grid template could not be copied OR saved: {@code write} threw, which
-     * reaches a person as Copy Attributes crashing.</p>
-     */
-    public static String write(GridTemplate template) {
-        if (template == null || (template.components().isEmpty() && template.names().isEmpty())) {
-            return "none";
-        }
-        return toString(template);
+    private static String number(float value) {
+        return value == (int) value ? String.valueOf((int) value) : String.valueOf(value);
     }
 }

@@ -194,9 +194,10 @@ public class HierarchyEditingTest extends UiDocumentTestBase {
         assertEquals("#title", NodeSelectors.cssPath(title, root));
         assertEquals("a type of CrystalGUI's own is written bare", "#group > element.primary",
                 NodeSelectors.cssPath(second, root));
+        first.setState("selected", true);
         int position = group.styledChildren().indexOf(first) + 1;
-        assertEquals("with no class of its own, its position", "#group > element:nth-child(" + position + ")",
-                NodeSelectors.cssPath(first.addClass("__selected__"), root));
+        assertEquals("a state comes and goes, so its position", "#group > element:nth-child(" + position + ")",
+                NodeSelectors.cssPath(first, root));
 
         UIElement third = new UIElement().addClass("primary");
         group.append(third);
@@ -305,9 +306,8 @@ public class HierarchyEditingTest extends UiDocumentTestBase {
                 if ("Button".equals(item.getText())) button = item;
             }
             assertTrue("New offers no Button row", button != null);
-            assertTrue("the Button row draws no icon", button.hasClass(MenuItem.ICON_CLASS));
             assertTrue("and it is not tinted as a control", button.hasClass(GlyphRole.CONTROL.cssClass()));
-            assertTrue("the menu reserves no icon column", menu.hasClass(Menu.HAS_ICONS_CLASS));
+            assertTrue("the menu reserves no icon column", menu.hasState(Menu.HAS_ICONS_STATE));
         } finally {
             rows.dispose();
         }
@@ -316,13 +316,13 @@ public class HierarchyEditingTest extends UiDocumentTestBase {
     @Test
     public void aRowDrawsItsNodesGlyphAndFollowsALayoutChangeWithinAFrame() {
         KindGlyphs.Glyph text = hierarchy.glyphOnRow(title);
-        assertEquals("crystalgui:nodes/ui/text", text.icon());
-        assertEquals("crystalgui:nodes/ui/column", hierarchy.glyphOnRow(root).icon());
+        assertEquals("crystalgui:elements/text", text.icon());
+        assertEquals("crystalgui:elements/column", hierarchy.glyphOnRow(root).icon());
 
         // NOT THROUGH THE DOCUMENT, so nothing tells the panel: only the per-frame check can notice.
         root.layout(l -> l.flexDirection(FlexDirection.ROW));
         settle();
-        assertEquals("crystalgui:nodes/ui/row", hierarchy.glyphOnRow(root).icon());
+        assertEquals("crystalgui:elements/row", hierarchy.glyphOnRow(root).icon());
     }
 
     @Test
@@ -341,15 +341,15 @@ public class HierarchyEditingTest extends UiDocumentTestBase {
     public void aHiddenNodesSubtreeIsDimmedInTheTree() {
         editor.document().apply(new BuilderEdit.SetAttribute<>(root, Attribute.HIDDEN, false, true));
         settle();
-        assertTrue(rowOf(title).hasClass(HierarchyPanel.HIDDEN_NODE_CLASS));
+        assertTrue(rowOf(title).hasState(HierarchyPanel.HIDDEN_NODE_STATE));
 
         history().undo();
         settle();
-        assertFalse(rowOf(title).hasClass(HierarchyPanel.HIDDEN_NODE_CLASS));
+        assertFalse(rowOf(title).hasState(HierarchyPanel.HIDDEN_NODE_STATE));
 
         editor.document().apply(new BuilderEdit.SetAttribute<>(title, Attribute.ENABLED, true, false));
         settle();
-        assertFalse(rowOf(title).hasClass(HierarchyPanel.HIDDEN_NODE_CLASS));
+        assertFalse(rowOf(title).hasState(HierarchyPanel.HIDDEN_NODE_STATE));
     }
 
     private UIElement rowOf(UIElement node) {

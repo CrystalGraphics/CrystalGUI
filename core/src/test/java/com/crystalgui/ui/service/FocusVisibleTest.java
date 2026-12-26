@@ -23,7 +23,7 @@ import static org.junit.Assert.*;
  * {@code setFocused} directly would pass no matter which source mapped to which.</p>
  *
  * <p>In {@code core/src/test} rather than the headless set: {@link StyleSheet} can't class-load without
- * CrystalGraphics, since its {@code DEFAULT} field reads {@code default.css} through {@code CgIO} at
+ * CrystalGraphics, since its {@code DEFAULT} field reads the built-in stylesheet through {@code CgIO} at
  * class-init.</p>
  */
 public class FocusVisibleTest extends UiDocumentTestBase {

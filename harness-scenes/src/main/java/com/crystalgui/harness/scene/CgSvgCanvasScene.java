@@ -5,7 +5,7 @@ import java.util.List;
 
 import com.crystalgraphics.api.canvas.CgCanvas;
 import com.crystalgraphics.api.paint.brush.CgBrush;
-import com.crystalgraphics.api.vector.svg.CgSvg;
+import com.crystalgraphics.svg.SvgPicture;
 import com.crystalgraphics.harness.FrameInfo;
 import com.crystalgraphics.harness.InteractiveSceneLifecycle;
 import com.crystalgraphics.harness.config.HarnessContext;
@@ -24,25 +24,24 @@ import com.crystalgraphics.render.ui.path.CgPathCache;
 public final class CgSvgCanvasScene implements InteractiveSceneLifecycle {
 
     private static final String[] FILETYPES = {
-            "IntelliJ_IDEA_Icon", "anyType", "anyType_dark", "c", "c_dark", "css", "css_dark", "csv",
-            "csv_dark", "editorConfig", "editorConfig_dark", "folder", "folder_dark", "font",
-            "font_dark", "html", "html_dark", "image", "image_dark", "java", "javaScript",
-            "javaScript_dark", "java_dark", "json", "json_dark", "manifest", "manifest_dark", "markdown",
-            "markdown_dark", "python", "python_dark", "text", "text_dark", "typeScript",
-            "typeScript_dark", "xhtml", "xhtml_dark", "xml", "xml_dark", "yaml", "yaml_dark", "shader"};
-    private static final String[] CHROME = {"folder", "file-text", "image", "code", "package",
-            "general/search/search", "logo"};
+            "any", "any_dark", "c", "c_dark", "cgui", "config", "css", "css_dark", "csv", "csv_dark", "folder",
+            "folder_dark", "font", "html", "html_dark", "image", "image_dark", "java", "java_dark", "javascript",
+            "javascript_dark", "json", "json_dark", "manifest", "manifest_dark", "markdown", "markdown_dark",
+            "python", "python_dark", "shader", "text", "typescript", "typescript_dark", "xhtml", "xhtml_dark",
+            "xml", "xml_dark", "yaml", "yaml_dark"};
+    private static final String[] CHROME = {"files/folder", "files/text", "files/image", "files/any", "symbols/package",
+            "actions/search", "apps/crystal-editor"};
 
     /** The strip: {@code cgui-svg-icon}'s, so the two captures crop alike. */
-    private static final String STUDY = "crystalgui:ui/icons/nodes/java/package_dark.svg";
+    private static final String STUDY = "crystalgui:ui/icons/symbols/package_dark.svg";
     private static final int[] STUDY_SIZES = {16, 14, 12, 10, 8};
     private static final float UI_SCALE = 2f, MARGIN = 8f, STUDY_GAP = 12f;
 
     private static final float ICON = 32f, CELL_W = 62f, CELL_H = 50f;
     private static final int COLUMNS = 10;
 
-    private final List<CgSvg> icons = new ArrayList<>();
-    private CgSvg study;
+    private final List<SvgPicture> icons = new ArrayList<>();
+    private SvgPicture study;
     private CgRenderStage.Registration hud;
     private boolean running = true;
     private final boolean drift = Boolean.getBoolean("crystalgui.uisvg.drift");
@@ -50,8 +49,8 @@ public final class CgSvgCanvasScene implements InteractiveSceneLifecycle {
 
     @Override
     public void init(HarnessContext ctx) {
-        study = CgSvg.of(STUDY);
-        for (String name : FILETYPES) add("crystalgui:ui/icons/filetypes/" + name + ".svg");
+        study = SvgPicture.of(STUDY);
+        for (String name : FILETYPES) add("crystalgui:ui/icons/files/" + name + ".svg");
         for (String name : CHROME) add("crystalgui:ui/icons/" + name + ".svg");
         // The SCREEN stage, as cgui-svg-icon draws on: a 2D scene has no camera readout over the strip
         hud = CgRenderStage.SCREEN.register(CgRenderStage.SCREEN_WIDGETS, frame -> {
@@ -61,7 +60,7 @@ public final class CgSvgCanvasScene implements InteractiveSceneLifecycle {
     }
 
     private void add(String path) {
-        CgSvg icon = CgSvg.of(path);
+        SvgPicture icon = SvgPicture.of(path);
         // The list is cgui-svg-icon's, which marks a name no longer shipped red; here it is counted
         if (icon == null) missing++;
         else icons.add(icon);

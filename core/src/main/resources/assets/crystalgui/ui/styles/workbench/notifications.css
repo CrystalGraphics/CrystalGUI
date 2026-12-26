@@ -1,0 +1,263 @@
+/* Notifications: messages that pop up in the corner of the desktop, and the panel that keeps them.
+ *
+ *   notificationballoons
+ *     notificationcard.balloon        :state(exiting) while it fades out
+ *
+ *   notificationsview                 the panel
+ *     .notifications-head
+ *       .notifications-title
+ *       .notifications-clear
+ *     .notifications-list             of notificationcards
+ *     .notifications-empty
+ *
+ *   notificationcard                  :state(has-actions)
+ *     .notification-head
+ *       .notification-icon            .severity-info, .severity-warning or .severity-error
+ *       .notification-title
+ *       .notification-time            not in a balloon
+ *       .notification-close           only in a balloon
+ *     .notification-detail
+ *     .notification-actions
+ *       .notification-action          a link. :state(secondary) for a quieter one
+ *       .notification-source          who sent it
+ *         .notification-source-dot, .notification-source-name
+ *
+ * A theme sets --notifications-* for the panel, --notification-* for a card, and --balloon-*.
+ */
+
+/* ── A card ──────────────────────────────────────────────────────────── */
+
+notificationcard {
+    width: 100%;
+    flex-direction: column;
+    flex-shrink: 0;
+    gap: 8px;
+    padding: 10px;
+    border-radius: var(--radius-control);
+    background: var(--notification-bg);
+
+    &:hover {
+        background: var(--notification-hover-bg);
+    }
+}
+
+.notification-head {
+    width: 100%;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.notification-icon {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    overlay-size: contain;
+
+    &.severity-info {
+        overlay: icon("crystalgui:status/info");
+        color: var(--notification-info-fg);
+    }
+
+    &.severity-warning {
+        overlay: icon("crystalgui:status/warning");
+        color: var(--notification-warning-fg);
+    }
+
+    &.severity-error {
+        overlay: icon("crystalgui:status/error");
+        color: var(--notification-error-fg);
+    }
+}
+
+.notification-title {
+    min-width: 0;
+    flex: 1;
+    color: var(--notification-title-fg);
+    font-size: var(--font-size-small);
+    font-weight: bold;
+}
+
+.notification-time {
+    flex-shrink: 0;
+    padding-right: 8px;
+    color: var(--notification-time-fg);
+    font-size: 12px;
+}
+
+.notification-close {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    margin-left: 8px;
+    border-radius: var(--radius-small);
+    overlay: shape("cross");
+    color: var(--notification-close-fg);
+
+    &:hover {
+        background: var(--notification-close-hover-bg);
+        color: var(--notification-close-hover-fg);
+    }
+}
+
+/* Under the title, not the icon */
+.notification-detail,
+.notification-actions {
+    padding-left: 28px;
+}
+
+.notification-detail {
+    width: 100%;
+    margin-top: 4px;
+    margin-bottom: 6px;
+    color: var(--notification-detail-fg);
+    font-size: var(--font-size-caption);
+
+    notificationcard:state(has-actions) & {
+        margin-bottom: 0;
+    }
+}
+
+.notification-actions {
+    flex-direction: row;
+    flex-shrink: 0;
+    gap: 24px;
+}
+
+.notification-action {
+    flex-shrink: 0;
+    /* A text with no size or padding is never measured, so it would have no size */
+    padding-bottom: 4px;
+    color: var(--notifications-link-fg);
+    font-size: var(--font-size-caption);
+    cursor: pointer;
+
+    &:state(secondary) {
+        color: var(--notification-secondary-fg);
+    }
+
+    &:hover {
+        color: var(--notifications-link-hover-fg);
+        text-decoration-line: underline;
+    }
+
+    &:state(secondary):hover {
+        color: var(--notification-secondary-hover-fg);
+    }
+}
+
+.notification-source {
+    flex-direction: row;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 8px;
+    margin-left: 12px;
+}
+
+.notification-source-dot {
+    width: 6px;
+    height: 6px;
+    flex-shrink: 0;
+    border-radius: var(--radius-small);
+    background: var(--notification-source-fg);
+}
+
+.notification-source-name {
+    color: var(--notification-source-fg);
+    font-size: var(--font-size-caption);
+}
+
+/* ── Balloons ────────────────────────────────────────────────────────── */
+
+notificationballoons {
+    position: absolute;
+    right: 16px;
+    bottom: 16px;
+    width: 360px;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 12px;
+}
+
+/* NotificationBalloons keeps a balloon until its fade out has played */
+notificationcard.balloon {
+    min-width: 180px;
+    max-width: 100%;
+    outline: var(--border-width) solid var(--balloon-border);
+    border-radius: var(--balloon-radius);
+    background: var(--balloon-bg);
+    backdrop-filter: var(--balloon-glass);
+    box-shadow: var(--balloon-shadow);
+    opacity: 1;
+    transition: opacity var(--motion-fade-fast);
+
+    @starting-style {
+        opacity: 0;
+    }
+
+    &:hover {
+        background: var(--balloon-hover-bg);
+    }
+
+    &:state(exiting) {
+        opacity: 0;
+    }
+
+    .notification-time {
+        display: none;
+    }
+}
+
+/* ── The panel ───────────────────────────────────────────────────────── */
+
+notificationsview {
+    flex-direction: column;
+    flex-grow: 1;
+    padding: 12px;
+    background: var(--notifications-bg);
+
+    notificationcard {
+        min-width: 320px;
+    }
+}
+
+.notifications-head {
+    flex-direction: row;
+    flex-shrink: 0;
+    align-items: center;
+    padding-bottom: 12px;
+}
+
+.notifications-title {
+    min-width: 0;
+    flex-grow: 1;
+    flex-shrink: 1;
+    color: var(--notifications-title-fg);
+    font-size: var(--font-size-caption);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.notifications-clear {
+    flex-shrink: 0;
+    color: var(--notifications-link-fg);
+    font-size: var(--font-size-caption);
+
+    &:hover {
+        color: var(--notifications-link-hover-fg);
+    }
+}
+
+.notifications-list {
+    width: 100%;
+    height: 0;
+    flex-direction: column;
+    flex-grow: 1;
+    gap: 12px;
+}
+
+.notifications-empty {
+    padding: 16px;
+    color: var(--notifications-empty-fg);
+    font-size: var(--font-size-caption);
+}

@@ -1,0 +1,33 @@
+/* The small controls that float over a graph keep their built-in look. */
+
+graphview {
+    .port-editor textfield,
+    .port-editor dropdown {
+        min-width: revert;
+        height: revert;
+        min-height: revert;
+        padding: revert;
+        border-radius: revert;
+        background: revert;
+        color: revert;
+        font-size: revert;
+    }
+
+    .port-editor-label {
+        font-size: revert;
+    }
+
+    .port-editor checkbox,
+    .port-editor checkbox::part(mark) {
+        width: revert;
+        height: revert;
+        min-height: revert;
+    }
+
+    .color-channel textfield,
+    .color-hex-row textfield {
+        border-radius: revert;
+        background: revert;
+        color: revert;
+    }
+}

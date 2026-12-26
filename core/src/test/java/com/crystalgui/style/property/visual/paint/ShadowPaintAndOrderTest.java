@@ -23,9 +23,9 @@ import java.util.List;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
-import static org.junit.Assert.assertTrue;
 
 /** Text shadows' {@code fill}, {@code plus-lighter} and {@code material()}, and {@code paint-order}'s named layers. */
 public class ShadowPaintAndOrderTest extends UiDocumentTestBase {
@@ -124,5 +124,15 @@ public class ShadowPaintAndOrderTest extends UiDocumentTestBase {
         assertEquals("unnamed outer shadows stay at the bottom; a named inset can go under the fills",
                 List.of("shadow0", "inset1", "stroke1", "fill", "fill2", "fill1"),
                 ids(style(paints + " paint-order: inset-shadow stroke;")));
+    }
+
+    @Test
+    public void strokeBeforeFillReadsTheFirstFillOrStrokeWritten() {
+        assertTrue(PaintOrder.parse("stroke").strokeBeforeFill());
+        assertTrue(PaintOrder.parse("markers stroke fill").strokeBeforeFill());
+        assertTrue("a shadow is neither", PaintOrder.parse("shadow stroke fill").strokeBeforeFill());
+        assertFalse(PaintOrder.parse("fill stroke").strokeBeforeFill());
+        assertFalse(PaintOrder.parse("shadow fill").strokeBeforeFill());
+        assertFalse(PaintOrder.parse("normal").strokeBeforeFill());
     }
 }

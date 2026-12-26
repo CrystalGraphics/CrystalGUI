@@ -21,9 +21,9 @@ import java.util.function.Supplier;
  * SuggestionList<String> list = new SuggestionList<>(field, new Popover(), name -> new UIText(name), this::accept);
  * list.popover().addClass("my-suggestions");
  * field.claimKeys((key, typed, modifiers) -> list.claims(key));
- * field.onKeyDown.attachListener((element, event) -> {
+ * field.onKeyDown.connect(event -> {
  *     if (list.handle(event.getKeyCode())) { event.stopPropagation(); event.preventDefault(); }
- * }, false, true);
+ * });
  *
  * list.show(matchesFor(field.getText()));      // after each keystroke; an empty list closes it
  * }</pre>
@@ -40,23 +40,23 @@ import java.util.function.Supplier;
  *   <li>Rows are kept by item, so a keystroke that narrows the list rebuilds none it still shows; items must be
  *       distinct.</li>
  *   <li>A press in the list, on its scrollbar too, never takes focus from the field.</li>
- *   <li>The active row carries {@link #ACTIVE_CLASS}; with {@link #firstActive} the first row starts active, so Enter
+ *   <li>The active row carries {@link #ACTIVE_STATE}; with {@link #firstActive} the first row starts active, so Enter
  *       takes it at once.</li>
  * </ul>
  */
 public final class SuggestionList<T> {
 
     /** On the row the arrows have chosen. */
-    public static final String ACTIVE_CLASS = "__active__";
+    public static final String ACTIVE_STATE = "active";
 
     /** On the divider between two groups. */
-    public static final String SEPARATOR_CLASS = "__suggestion-separator__";
+    public static final String SEPARATOR_CLASS = "suggestion-separator";
 
     /** On the popover's scroller, which shrinks when the popover is fitted to the room beside its field. */
-    public static final String SCROLLER_CLASS = "__suggestion-scroller__";
+    public static final String SCROLLER_CLASS = "suggestion-scroller";
 
     /** On the column the rows are in, inside the popover's scroller: where a sheet spaces them. */
-    public static final String ROWS_CLASS = "__suggestion-rows__";
+    public static final String ROWS_CLASS = "suggestion-rows";
 
     private record Divider(int afterGroup) {
     }
@@ -100,10 +100,10 @@ public final class SuggestionList<T> {
         rows = new ChildList.Keyed<>(container, this::row);
         // A WHEEL OVER THE LIST NEVER SCROLLS WHAT IS UNDER IT. The scroller's overscroll-behavior keeps one at a long
         // list's end, but a list too short to scroll passes it on, as CSS has it: the popover takes what is left.
-        popover.onMouseScroll.attachListener((element, event) -> {
+        popover.onMouseScroll.connect(event -> {
             event.preventDefault();
             event.stopPropagation();
-        }, false, true);
+        });
     }
 
     /** The first row starts active, so Enter takes it without an arrow first. */
@@ -227,10 +227,10 @@ public final class SuggestionList<T> {
         T item = (T) key;
         UIElement row = rowFor.apply(item);
         row.setHitTest(true);
-        row.onMouseDown.attachListener((element, event) -> {
+        row.onMouseDown.connect(event -> {
             take(item);
             event.preventDefault();
-        }, false, true);
+        });
         return row;
     }
 
@@ -244,10 +244,10 @@ public final class SuggestionList<T> {
         T was = active();
         active = index;
         T now = active();
-        if (was != null && rows.get(was) != null) rows.get(was).removeClass(ACTIVE_CLASS);
+        if (was != null && rows.get(was) != null) rows.get(was).setState(ACTIVE_STATE, false);
         UIElement row = now == null ? null : rows.get(now);
         if (row == null) return;
-        row.addClass(ACTIVE_CLASS);
+        row.setState(ACTIVE_STATE, true);
         // THE ARROWS KEEP THE CHOICE IN VIEW, as any list scrolls to its focused row.
         if (row.box() != null) row.box().scrollIntoView();
     }

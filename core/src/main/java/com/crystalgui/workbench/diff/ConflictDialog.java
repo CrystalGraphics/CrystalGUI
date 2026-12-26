@@ -5,6 +5,7 @@ import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.widget.control.Button;
 import com.crystalgui.widget.overlay.Dialog;
+import com.crystalgui.widget.overlay.InputDialog;
 import com.crystalgui.widget.overlay.Tooltip;
 import com.crystalgui.widget.text.UIText;
 
@@ -49,10 +50,9 @@ import javax.annotation.Nullable;
  */
 public final class ConflictDialog {
 
-    public static final String CLASS = "__conflict__";
-    public static final String MESSAGE_CLASS = "__conflict-message__";
-    public static final String WHO_CLASS = "__conflict-who__";
-    public static final String ACTIONS_CLASS = "__conflict-actions__";
+    public static final String CLASS = "conflict-dialog";
+    public static final String MESSAGE_CLASS = "conflict-message";
+    public static final String WHO_CLASS = "conflict-editor";
 
     private ConflictDialog() {
     }
@@ -110,7 +110,7 @@ public final class ConflictDialog {
         }
 
         UIElement actions = new UIElement();
-        actions.addClass(ACTIONS_CLASS);
+        actions.addClass(InputDialog.ACTIONS_CLASS);
         dialog.getContent().append(actions);
 
         // READING ORDER PUTS THE DESTRUCTIVE PAIR FIRST AND THE WAY OUT LAST, which is the usual

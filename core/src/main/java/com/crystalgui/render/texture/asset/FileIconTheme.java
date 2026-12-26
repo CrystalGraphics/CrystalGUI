@@ -28,12 +28,12 @@ import javax.annotation.Nullable;
  *
  * <pre>{@code
  * {
- *   "file": "crystalgui:file-text",
- *   "folder": "crystalgui:folder",
- *   "folderExpanded": "crystalgui:folder",
- *   "fileExtensions": { "java": "crystalgui:code", "png": "crystalgui:image" },
- *   "fileNames":      { "package.json": "crystalgui:package" },
- *   "folderNames":    { "src": "crystalgui:folder" }
+ *   "file": "crystalgui:files/text",
+ *   "folder": "crystalgui:files/folder",
+ *   "folderExpanded": "crystalgui:files/folder",
+ *   "fileExtensions": { "java": "crystalgui:files/any", "png": "crystalgui:files/image" },
+ *   "fileNames":      { "package.json": "crystalgui:symbols/package" },
+ *   "folderNames":    { "src": "crystalgui:files/folder" }
  * }
  * }</pre>
  *
@@ -60,8 +60,8 @@ public final class FileIconTheme {
 
     private static final ConcurrentHashMap<String, FileIconTheme> CACHE = new ConcurrentHashMap<>();
 
-    /** The theme a resource pack overrides by shipping {@code assets/{ns}/ui/icons/default.json}. */
-    public static final String DEFAULT_PATH = "crystalgui:default";
+    /** The theme a resource pack overrides by shipping {@code assets/{ns}/ui/icons/files.json}. */
+    public static final String DEFAULT_PATH = "crystalgui:files";
 
     private final String fileIcon;
     private final String folderIcon;
@@ -118,9 +118,8 @@ public final class FileIconTheme {
      * Which of an icon's two drawings to use.
      *
      * <p>JetBrains ships each icon twice — {@code java.svg} and {@code java_dark.svg} — because an icon
-     * carries its own palette (which is why there is no per-type colour palette any more -- `filetypes.css` was that palette, and the icons replaced it), so it
-     * cannot be recoloured for a dark background the way a monochrome glyph can. The two files are
-     * genuinely different drawings, not one drawing inverted.</p>
+     * carries its own colours, so it cannot be recoloured for a dark background the way a monochrome glyph can.
+     * The two files are genuinely different drawings, not one drawing inverted.</p>
      */
     public enum Variant {
 

@@ -1,0 +1,110 @@
+/* Completions: the list of suggestions that opens as you type in a text editor.
+ *
+ *   completionpopup
+ *     .completion-row       :state(deprecated | inherited), :state(selected)
+ *       symbolicon          what kind of name it is
+ *       .completion-label   the name
+ *       .completion-params  a method's parameters, or a class's package
+ *       .completion-detail  its type, at the far end
+ *     .completion-hint      the strip along the bottom, which also drags the list
+ *       .completion-hint-text
+ *       .completion-options
+ *
+ * The letters that match what was typed are ::highlight(completion-match).
+ * A theme sets --completion-* (themes/base.css, Completions), and --palette-* for the box.
+ */
+
+completionpopup {
+    z-index: 900;
+    overflow: hidden;
+    resize: both;
+    padding: 4px;
+    outline: var(--border-width) solid var(--palette-border);
+    background: var(--palette-bg);
+
+    /* CompletionPopup.ROW_HEIGHT is the same number */
+    .completion-row {
+        height: 32px;
+        flex-direction: row;
+        align-items: center;
+        padding-left: 8px;
+        padding-right: 24px;
+        overflow: hidden;
+
+        &:state(selected) {
+            background-color: var(--completion-selected-bg);
+        }
+    }
+
+    .completion-label,
+    .completion-params,
+    .completion-detail {
+        min-width: 0;
+        font-size: var(--font-size-body);
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    /* In a narrow list the parameters give way first, then the name, then the type. flex-shrink is a ratio, so each is
+       ten times the next or more */
+    .completion-label {
+        flex-shrink: 100;
+        color: var(--completion-label);
+        font-weight: bold;
+
+        .completion-row:state(inherited) > & {
+            font-weight: normal;
+        }
+
+        &::highlight(completion-match) {
+            color: var(--completion-match);
+        }
+    }
+
+    .completion-params {
+        flex-shrink: 1000;
+        color: var(--completion-params);
+    }
+
+    .completion-detail {
+        flex-shrink: 1;
+        color: var(--completion-detail);
+    }
+
+    .completion-row:state(deprecated) > .completion-label,
+    .completion-row:state(deprecated) > .completion-params {
+        color: var(--completion-deprecated);
+        text-decoration-line: line-through;
+    }
+
+    /* ── The strip along the bottom ──────────────────────────────────────────────────────────────────────────────── */
+
+    .completion-hint {
+        height: 32px;
+        flex-direction: row;
+        align-items: center;
+        padding-left: 12px;
+        padding-right: 8px;
+        cursor: move;
+    }
+
+    .completion-hint-text {
+        color: var(--completion-hint);
+        font-size: var(--font-size-label);
+    }
+
+    .completion-options {
+        width: 28px;
+        min-width: 0;
+        height: 28px;
+        min-height: 0;
+        padding: 0;
+        background: icon("crystalgui:actions/more");
+        color: var(--completion-hint);
+
+        &:hover {
+            background-color: var(--completion-options-hover-bg);
+            color: var(--completion-label);
+        }
+    }
+}

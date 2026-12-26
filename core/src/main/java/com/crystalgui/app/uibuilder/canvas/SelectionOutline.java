@@ -12,7 +12,6 @@ import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.UIElement;
-import com.crystalgui.app.uibuilder.BuilderSelection;
 
 /**
  * What is selected, and what is laying it out.
@@ -29,8 +28,6 @@ public final class SelectionOutline extends UIElement {
 
     public static final Name NAME = Name.of("selectionoutline");
 
-    /** The selection's stroke reads this element's {@code color}; the parent's reads its {@code border-color}. */
-    public static final String OVERLAY_CLASS = "__selection-outline__";
 
     private static final float THICKNESS = 2f;
 
@@ -39,7 +36,6 @@ public final class SelectionOutline extends UIElement {
     public SelectionOutline(BuilderContext builder) {
         super(NAME);
         this.builder = builder;
-        addClass(OVERLAY_CLASS);
         set(Attribute.HIT_TEST, false);
         // AND NOT THE ANSWER TO A PICK EITHER. hit-test alone is not enough here: a design surface
         // resolves what is under the pointer with a PICK, which reaches through that attribute on

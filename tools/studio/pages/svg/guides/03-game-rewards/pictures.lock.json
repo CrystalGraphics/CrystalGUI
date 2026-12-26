@@ -1,0 +1,43 @@
+{
+ "changes": {
+  "inputs": "d1243ee614e40eea",
+  "file": "e64228f3a0b05b5d"
+ },
+ "chest": {
+  "inputs": "0fe636a322bb12c8",
+  "file": "85e1e17c5948bc20"
+ },
+ "coin": {
+  "inputs": "3bf63c836325861f",
+  "file": "7c1f65df6689c486"
+ },
+ "five": {
+  "inputs": "8f13136cc23e7092",
+  "file": "5b3dd2ddff363d6a"
+ },
+ "gem": {
+  "inputs": "fdb88108a8c9b665",
+  "file": "87c8336b2095bc0a"
+ },
+ "key": {
+  "inputs": "bb94579bfd089974",
+  "file": "58a752360af6e044"
+ },
+ "light": {
+  "inputs": "93fdcb2fa7a719ef",
+  "file": "8804effb3961c047"
+ },
+ "materials": {
+  "inputs": "2e417bcf5e31e080",
+  "file": "24c3f8eeec9131df"
+ },
+ "shield": {
+  "inputs": "da305efa2162c641",
+  "file": "26144a39a3f0bd7e"
+ },
+ "used": {
+  "inputs": "25554dccba4edcf9",
+  "file": "4be8246941a8abd5",
+  "cursor": "40b74ba2c589d5ac"
+ }
+}

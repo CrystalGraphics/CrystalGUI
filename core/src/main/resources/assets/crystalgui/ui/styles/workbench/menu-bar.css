@@ -1,0 +1,73 @@
+/* Menu bars: File, Edit and the rest along the top of an app. The menus themselves are in widgets/menu.css.
+ *
+ *   menubarview              :state(in-caption) inside a window's title bar, :state(collapsed)
+ *     .menu-bar-title        :state(open), :disabled
+ *     .menu-bar-burger       in place of the titles while they're collapsed
+ *
+ * A theme sets --menu-bar-*.
+ */
+
+menubarview {
+    height: var(--menu-bar-height);
+    flex-direction: row;
+    flex-shrink: 0;
+    align-items: center;
+    padding-left: 48px;
+    background: var(--menu-bar-bg);
+    backdrop-filter: var(--menu-bar-glass);
+
+    &:state(in-caption) {
+        padding-left: 8px;
+        background: none;
+        backdrop-filter: none;
+    }
+}
+
+.menu-bar-title {
+    height: var(--menu-bar-height);
+    flex-direction: row;
+    flex-shrink: 0;
+    align-items: center;
+    padding-left: 8px;
+    padding-right: 8px;
+    color: var(--menu-bar-fg);
+    cursor: pointer;
+
+    text {
+        font-size: var(--font-size-small);
+    }
+
+    &:hover:enabled {
+        background: var(--menu-bar-hover-bg);
+    }
+
+    &:disabled {
+        color: var(--menu-bar-disabled-fg);
+    }
+
+    &:state(open) {
+        background: var(--menu-bar-hover-bg);
+        color: var(--menu-bar-open-fg);
+    }
+}
+
+.menu-bar-burger {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    border-radius: var(--radius-control);
+    overlay: icon("crystalgui:actions/menu");
+    overlay-size: contain;
+    color: var(--menu-bar-burger-fg);
+    cursor: pointer;
+
+    &:hover {
+        background: var(--menu-bar-hover-bg);
+        color: var(--menu-bar-burger-hover-fg);
+    }
+}
+
+/* The letter of each title that opens it with Alt */
+::highlight(mnemonic) {
+    text-decoration-line: underline;
+}

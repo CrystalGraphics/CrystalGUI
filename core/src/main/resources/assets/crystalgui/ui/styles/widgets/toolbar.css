@@ -1,0 +1,79 @@
+/* Toolbars that change with what's chosen. What doesn't fit goes in a panel behind a button at the end.
+ *
+ *   contexttoolbar
+ *     .toolbar-page
+ *       .toolbar-separator
+ *         .toolbar-separator-line
+ *     .toolbar-overflow           the button
+ *   .toolbar-overflow-panel       its panel, with the same pieces one above another
+ *
+ * A theme sets --panel-bg and --status-bar-sep.
+ */
+
+contexttoolbar {
+    width: 100%;
+    height: var(--panel-header-height);
+    flex-direction: row;
+    align-items: center;
+    overflow: clip;
+
+    > .toolbar-page {
+        width: 0;
+        height: 100%;
+        flex-direction: row;
+        flex-grow: 1;
+        align-items: center;
+    }
+
+    > .toolbar-overflow {
+        margin-left: 4px;
+    }
+}
+
+.toolbar-overflow-panel {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 8px;
+    background: var(--panel-bg);
+}
+
+contexttoolbar,
+.toolbar-overflow-panel {
+    text,
+    textfield,
+    button::part(label),
+    dropdown::part(label),
+    :state(config-control) text,
+    :state(config-control) textfield {
+        font-size: var(--font-size-small);
+    }
+}
+
+.toolbar-separator {
+    width: 14px;
+    height: 100%;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+
+    > .toolbar-separator-line {
+        width: 2px;
+        height: 28px;
+        background-color: var(--status-bar-sep);
+    }
+}
+
+/* Lying down, between rows */
+.toolbar-overflow-panel > .toolbar-separator {
+    width: auto;
+    height: 14px;
+    flex-direction: column;
+    align-self: stretch;
+    align-items: stretch;
+
+    > .toolbar-separator-line {
+        width: auto;
+        height: 2px;
+    }
+}

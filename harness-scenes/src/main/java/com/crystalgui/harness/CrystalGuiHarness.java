@@ -3,14 +3,26 @@ package com.crystalgui.harness;
 import com.crystalgraphics.harness.HarnessExtension;
 import com.crystalgraphics.harness.SceneRegistry;
 import com.crystalgraphics.harness.config.SceneDescriptor;
+import com.crystalgraphics.platform.CgPlatform;
+import com.crystalgraphics.platform.service.CgGameDirectory;
 import com.crystalgui.harness.scene.CgGpuTraceProbeScene;
 import com.crystalgui.harness.scene.CgUiClientSurfaceProbeScene;
+import com.crystalgui.harness.scene.CgUiImageAnimationScene;
+import com.crystalgui.harness.scene.CgUiMotionStressScene;
+import com.crystalgui.harness.scene.CgUiExitAnimationScene;
+import com.crystalgui.harness.scene.CgUiSequenceHudScene;
+import com.crystalgui.harness.scene.CgUiSpringInterruptionScene;
+import com.crystalgui.harness.scene.CgWptCssScene;
+import com.crystalgui.harness.scene.CgWptSvgScene;
+import com.crystalgui.harness.scene.CgUiSvgCostScene;
+import com.crystalgui.harness.scene.CgUiSvgScene;
 import com.crystalgui.harness.scene.CgSceneBlendScene;
 import com.crystalgui.harness.scene.CgUiBlendScene;
 import com.crystalgui.harness.scene.CgUiMaskScene;
 import com.crystalgui.harness.scene.CgUiMaterialArgsScene;
 import com.crystalgui.harness.scene.CgUiMaterialFiltersScene;
 import com.crystalgui.harness.scene.CgUiMaterialPrecacheScene;
+import com.crystalgui.harness.scene.CgColorGlyphScene;
 import com.crystalgui.harness.scene.CgUiMaterialsScene;
 import com.crystalgui.harness.scene.CgUiPictureEffectsScene;
 import com.crystalgui.harness.scene.CgUiPictureMontageScene;
@@ -24,6 +36,7 @@ import com.crystalgui.harness.scene.CgUiNewEngineGalleryScene;
 import com.crystalgui.harness.scene.CgUiSpriteStressScene;
 import com.crystalgui.harness.scene.CgUiStylingScene;
 import com.crystalgui.harness.scene.CgSvgCanvasScene;
+import com.crystalgui.harness.scene.CgUiIconSheetScene;
 import com.crystalgui.harness.scene.CgUiSvgIconScene;
 import com.crystalgui.harness.scene.CgUiTextGammaScene;
 import com.crystalgui.harness.scene.CgUiTextScene;
@@ -32,10 +45,11 @@ import com.crystalgui.harness.scene.CgUiTextStressScene;
 import com.crystalgui.harness.scene.CgUiThemesScene;
 import com.crystalgui.harness.scene.CgUiTimelineScene;
 import com.crystalgui.harness.scene.CgUiVisualLayersScene;
-import com.crystalgui.harness.scene.RpgConsoleScene;
+import com.crystalgui.harness.scene.rpg.RpgConsoleScene;
 import com.crystalgui.harness.scene.StudioScene;
 import com.crystalgui.harness.scene.VfxLabScene;
 
+import java.nio.file.Path;
 import java.util.List;
 
 /**
@@ -49,6 +63,7 @@ public final class CrystalGuiHarness implements HarnessExtension {
 
     @Override
     public void registerScenes(SceneRegistry reg) {
+        studioGameFolder();
         reg.register(
             SceneDescriptor.builder("cgui-picture-effects")
                 .description("A picture's outline, glows and shadows from its silhouette: CgCanvas.pictureEffects on a star")
@@ -71,6 +86,17 @@ public final class CrystalGuiHarness implements HarnessExtension {
             () -> new CgUiTextRasterScene()
         );
         reg.register(
+            SceneDescriptor.builder("cgui-color-glyphs")
+                .description("Colour fonts' painted glyphs, the GPU's drawing against the CPU raster's")
+                .lifecycleMode(SceneDescriptor.LifecycleMode.INTERACTIVE)
+                .category(SceneDescriptor.Category.SCENE)
+                .needsFbo(false)
+                .needsDepthBuffer(false)
+                .clearColor(0.1f, 0.1f, 0.1f, 1.0f)
+                .build(),
+            () -> new CgColorGlyphScene()
+        );
+        reg.register(
             SceneDescriptor.builder("cgui-picture-zoom")
                 .description("A star file and an icon, stroked and glowing, magnified 5x into one PNG")
                 .lifecycleMode(SceneDescriptor.LifecycleMode.INTERACTIVE)
@@ -91,6 +117,114 @@ public final class CrystalGuiHarness implements HarnessExtension {
                 .clearColor(0.1f, 0.1f, 0.1f, 1.0f)
                 .build(),
             () -> new CgUiPictureMontageScene()
+        );
+
+        reg.register(
+            SceneDescriptor.builder("cgui-wpt-svg")
+                .description("web-platform-tests svg/ files one after another on an 800x600 stage, captured (-Dcrystalgui.harness.wpt.manifest, .root)")
+                .lifecycleMode(SceneDescriptor.LifecycleMode.INTERACTIVE)
+                .category(SceneDescriptor.Category.SCENE)
+                .needsFbo(false)
+                .needsDepthBuffer(false)
+                .clearColor(1f, 1f, 1f, 1.0f)
+                .build(),
+            () -> new CgWptSvgScene()
+        );
+
+        reg.register(
+            SceneDescriptor.builder("cgui-wpt-css")
+                .description("web-platform-tests CSS rendering tests one after another on an 800x600 stage, captured (-Dcrystalgui.harness.wpt.manifest)")
+                .lifecycleMode(SceneDescriptor.LifecycleMode.INTERACTIVE)
+                .category(SceneDescriptor.Category.SCENE)
+                .needsFbo(false)
+                .needsDepthBuffer(false)
+                .clearColor(1f, 1f, 1f, 1.0f)
+                .build(),
+            () -> new CgWptCssScene()
+        );
+
+        reg.register(
+            SceneDescriptor.builder("cgui-image-animation")
+                .description("image-animation on an animated picture: normal, running, stopped and paused (-Dcrystalgui.harness.imageAnimation.exit=true ends it)")
+                .lifecycleMode(SceneDescriptor.LifecycleMode.INTERACTIVE)
+                .category(SceneDescriptor.Category.SCENE)
+                .needsFbo(false)
+                .needsDepthBuffer(false)
+                .clearColor(0.1f, 0.1f, 0.1f, 1.0f)
+                .build(),
+            () -> new CgUiImageAnimationScene()
+        );
+
+        reg.register(
+            SceneDescriptor.builder("cgui-motion-stress")
+                .description("The animation engine under load: 1200 cells looping keyframes, a quarter retargeting transitions every 30 frames")
+                .lifecycleMode(SceneDescriptor.LifecycleMode.INTERACTIVE)
+                .category(SceneDescriptor.Category.SCENE)
+                .needsFbo(false)
+                .needsDepthBuffer(false)
+                .clearColor(0.1f, 0.1f, 0.1f, 1.0f)
+                .build(),
+            () -> new CgUiMotionStressScene()
+        );
+
+        reg.register(
+            SceneDescriptor.builder("cgui-spring-interruptions")
+                .description("What an interrupted transition keeps of its speed: a row per case, each sent elsewhere at 0.3 s")
+                .lifecycleMode(SceneDescriptor.LifecycleMode.INTERACTIVE)
+                .category(SceneDescriptor.Category.SCENE)
+                .needsFbo(false)
+                .needsDepthBuffer(false)
+                .clearColor(0.1f, 0.1f, 0.1f, 1.0f)
+                .build(),
+            () -> new CgUiSpringInterruptionScene()
+        );
+
+        reg.register(
+            SceneDescriptor.builder("cgui-sequence-hud")
+                .description("A HUD keeping time with a sequence: group and sequence effects on its playhead, sought back at 3.5 s")
+                .lifecycleMode(SceneDescriptor.LifecycleMode.INTERACTIVE)
+                .category(SceneDescriptor.Category.SCENE)
+                .needsFbo(false)
+                .needsDepthBuffer(false)
+                .clearColor(0.1f, 0.1f, 0.1f, 1.0f)
+                .build(),
+            () -> new CgUiSequenceHudScene()
+        );
+
+        reg.register(
+            SceneDescriptor.builder("cgui-exit-animations")
+                .description("Removals that wait for an exit: a toast that leaves, one added back, one whose box goes")
+                .lifecycleMode(SceneDescriptor.LifecycleMode.INTERACTIVE)
+                .category(SceneDescriptor.Category.SCENE)
+                .needsFbo(false)
+                .needsDepthBuffer(false)
+                .clearColor(0.1f, 0.1f, 0.1f, 1.0f)
+                .build(),
+            () -> new CgUiExitAnimationScene()
+        );
+
+        reg.register(
+            SceneDescriptor.builder("cgui-svg")
+                .description("SVG as elements: shapes styled by CSS inside an svg (-Dcrystalgui.harness.svg.exit=true ends it)")
+                .lifecycleMode(SceneDescriptor.LifecycleMode.INTERACTIVE)
+                .category(SceneDescriptor.Category.SCENE)
+                .needsFbo(false)
+                .needsDepthBuffer(false)
+                .clearColor(0.1f, 0.1f, 0.1f, 1.0f)
+                .build(),
+            () -> new CgUiSvgScene()
+        );
+
+        reg.register(
+            SceneDescriptor.builder("cgui-svg-cost")
+                .description("What an svg costs a frame, still and moving, plain and filtered; prints a table and ends")
+                .lifecycleMode(SceneDescriptor.LifecycleMode.INTERACTIVE)
+                .category(SceneDescriptor.Category.SCENE)
+                .needsFbo(false)
+                .needsDepthBuffer(false)
+                .clearColor(0.1f, 0.1f, 0.1f, 1.0f)
+                .build(),
+            () -> new CgUiSvgCostScene()
         );
 
         reg.register(
@@ -330,12 +464,14 @@ public final class CrystalGuiHarness implements HarnessExtension {
 
         reg.register(
             SceneDescriptor.builder("rpg-console")
-                .description("RPG-Core's Status screen as a STYLESHEET FIXTURE: authors rpgcore:console and rpgcore:menu with no Minecraft client. Needs -Pharness.assetRoots pointing at the mod's src/main/resources; Ctrl+R re-reads the theme AND the sheets")
+                .description("RPG-Core's V menu on a sample character: Q and E change tab, drag turns the fighter, Ctrl+R re-reads its CSS. -Dcrystalgui.rpg.shots=true takes its pictures and exits")
+                .defaultWidth(1920)
+                .defaultHeight(1080)
                 .lifecycleMode(SceneDescriptor.LifecycleMode.INTERACTIVE)
                 .category(SceneDescriptor.Category.SCENE)
                 .needsFbo(false)
-                .needsDepthBuffer(false)
-                .clearColor(0.02f, 0.10f, 0.14f, 1.0f)
+                .needsDepthBuffer(true)
+                .clearColor(0.01f, 0.03f, 0.04f, 1.0f)
                 .build(),
             () -> new RpgConsoleScene()
         );
@@ -364,6 +500,18 @@ public final class CrystalGuiHarness implements HarnessExtension {
                 .clearColor(0.1f, 0.1f, 0.1f, 1.0f)
                 .build(),
             () -> new CgUiSvgIconScene()
+        );
+
+        reg.register(
+            SceneDescriptor.builder("cgui-icon-sheet")
+                .description("SVG files side by side on light and dark, from the list -Dcrystalgui.iconsheet names")
+                .lifecycleMode(SceneDescriptor.LifecycleMode.INTERACTIVE)
+                .category(SceneDescriptor.Category.SCENE)
+                .needsFbo(false)
+                .needsDepthBuffer(false)
+                .clearColor(0.1f, 0.1f, 0.1f, 1.0f)
+                .build(),
+            () -> new CgUiIconSheetScene()
         );
 
         reg.register(
@@ -421,5 +569,19 @@ public final class CrystalGuiHarness implements HarnessExtension {
     @Override
     public List<String> shaderNamespaces() {
         return List.of("crystalgui");
+    }
+
+    /**
+     * A studio run's game folder is its own, so no picture shows this machine's emoji packs, emoji history or
+     * preferences. Provided before the engine reads any of them.
+     */
+    private static void studioGameFolder() {
+        String studio = System.getProperty("crystalgui.studio.folder");
+        if (studio == null) return;
+        Path game = Path.of(studio, "game").toAbsolutePath();
+        CgPlatform.provide(CgGameDirectory.HOST, new CgGameDirectory.Host() {
+            @Override public Path game() { return game; }
+            @Override public Path world() { return null; }
+        });
     }
 }

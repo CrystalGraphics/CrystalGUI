@@ -1,0 +1,21 @@
+/* Shader graph: the editor's page, and the code it makes.
+ *
+ *   shadergrapheditor
+ *     .shader-content
+ *       .shader-graph              a graphview
+ *
+ *   .shader-source                 the texteditor that shows the generated shader
+ */
+
+shadergrapheditor,
+.shader-content,
+.shader-graph,
+.shader-source {
+    width: 100%;
+    height: 0;
+    flex-grow: 1;
+}
+
+shadergrapheditor { background: var(--graph-canvas); }
+
+.shader-source { font-size: var(--font-size-caption); }

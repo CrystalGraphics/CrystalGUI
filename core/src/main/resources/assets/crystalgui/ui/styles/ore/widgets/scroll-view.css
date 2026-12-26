@@ -1,0 +1,56 @@
+/* Scrollbars, with the buttons at their ends that Crystal hides. */
+
+scroller {
+    &::part(track) {
+        background: asset("crystalgui:ore", "scroller-track");
+    }
+
+    &::part(thumb) {
+        height: 100%;
+        border-radius: 0;
+        background: asset("crystalgui:ore", "scroller-thumb");
+    }
+
+    &:state(vertical)::part(thumb) {
+        width: 100%;
+    }
+
+    &::part(thumb):hover {
+        background: asset("crystalgui:ore", "scroller-thumb-hover");
+    }
+
+    &::part(thumb):active {
+        background: asset("crystalgui:ore", "scroller-thumb-pressed");
+        background-tint: var(--ore-pressed-tint);
+    }
+
+    &::part(head),
+    &::part(tail) {
+        background: asset("crystalgui:ore", "button");
+    }
+
+    &::part(head):hover,
+    &::part(tail):hover {
+        background: asset("crystalgui:ore", "button-pressed");
+    }
+}
+
+scrollerview {
+    &::part(v-scroller) {
+        top: 0;
+        right: 0;
+        bottom: 0;
+        width: 16px;
+    }
+
+    &::part(h-scroller) {
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 16px;
+    }
+
+    &::part(corner) {
+        background: asset("crystalgui:ore", "scroller-track");
+    }
+}

@@ -27,7 +27,7 @@ import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.dom.UINode;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.service.AnchoredPlacement;
-import com.crystalgui.ui.service.Animation;
+import com.crystalgui.ui.service.FrameScheduler;
 import com.crystalgui.ui.service.Input;
 import com.crystalgui.core.data.DataKey;
 import com.crystalgui.core.data.DataProvider;
@@ -82,44 +82,34 @@ import java.util.Map;
  */
 public class Taskbar extends UIElement {
 
-    /** The cascade identity `ua/desktop.css` names. @see com.crystalgui.ui.dom.Name */
+    /** The cascade identity `desktop/taskbar.css` names. @see com.crystalgui.ui.dom.Name */
     public static final Name NAME = DesktopKinds.TASKBAR;
 
     /** The centred island the entries live in — the part that actually paints. */
-    public static final String ENTRIES_CLASS = "__entries__";
+    public static final String ENTRIES_CLASS = "taskbar-entries";
     /** One per live window. */
-    public static final String ENTRY_CLASS = "__entry__";
-    /** On the entry whose window is active. A class, like every other state the compositor flips. */
-    public static final String ACTIVE_CLASS = "__active__";
+    public static final String ENTRY_CLASS = "taskbar-entry";
+    /** On the entry whose window is active. {@code .taskbar-entry:state(active)}. */
+    public static final String ACTIVE_STATE = "active";
     /** On a pinned application's entry while it has no window: a launch button, with no running pill. */
-    public static final String LAUNCH_CLASS = "__launch__";
+    public static final String LAUNCH_STATE = "unopened";
     /** On a combined button standing for more than one window, for a theme that marks it. @see TaskbarCombine */
-    public static final String MULTIPLE_CLASS = "__multiple__";
+    public static final String MULTIPLE_STATE = "multiple";
     /** On the entry of a window that is currently hidden. */
-    public static final String HIDDEN_CLASS = "__hidden__";
+    public static final String HIDDEN_STATE = "hidden";
     /** The entry's icon slot, hidden until the window declares one. */
-    public static final String ICON_CLASS = "__icon__";
+    public static final String ICON_CLASS = "taskbar-entry-icon";
     /** On the entry of a window that opened without focus and has not been looked at yet. */
-    public static final String ATTENTION_CLASS = "__attention__";
+    public static final String ATTENTION_STATE = "attention";
     /** The entry's badge slot — an unsaved count, an error count. Absent until the window declares one. */
-    public static final String BADGE_CLASS = "__badge__";
+    public static final String BADGE_CLASS = "taskbar-entry-badge";
     /** On an entry whose window is reporting progress; the fill below is only laid out while it is on. */
-    public static final String BUSY_CLASS = "__busy__";
+    public static final String BUSY_STATE = "busy";
     /** The bar drawn behind an entry's label while its window reports progress. */
-    public static final String PROGRESS_CLASS = "__progress__";
+    public static final String PROGRESS_CLASS = "taskbar-entry-progress";
     /**
-     * The pill under every entry — Windows' running indicator. Every live window has one; the active
-     * window's is wider and takes the accent, which is the one place the strip says "this one" in colour.
-     * An internal child of the entry, built in its constructor, so it exists before the entry is attached.
-     */
-    public static final String INDICATOR_CLASS = "__indicator__";
-
-    /**
-     * The indicator's part name — what a sheet addresses it by.
-     *
-     * <p>It lives in the Button's shadow tree, so a descendant selector from {@code taskbar} reaches
-     * nothing: {@code taskbar .__entry__::part(indicator)} is the spelling, and the class beside it
-     * is kept only so the two engines' sheets can share a name while both run.</p>
+     * The pill under every entry, Windows' running indicator, in the button's shadow tree:
+     * {@code .taskbar-entry::part(indicator)}. The active window's is wider and takes the accent.
      */
     public static final String INDICATOR_PART = "indicator";
     /**
@@ -127,12 +117,12 @@ public class Taskbar extends UIElement {
      * {@code border-top-width} draws nothing here and the left-hand spelling draws all four edges — the
      * documented trap — and a single edge is how {@code statusbarview} spells its separators too.
      */
-    public static final String START_CLASS = "__start-button__";
+    public static final String START_CLASS = "taskbar-start";
 
-    public static final String EDGE_CLASS = "__edge__";
+    public static final String EDGE_CLASS = "taskbar-highlight";
 
     /** The show-desktop strip at the bar's right edge. */
-    public static final String SHOW_DESKTOP_CLASS = "__show-desktop__";
+    public static final String SHOW_DESKTOP_CLASS = "taskbar-show-desktop";
     /** The hairline along that strip's left side, in its shadow tree. */
     public static final String SHOW_DESKTOP_LINE_PART = "line";
 
@@ -147,43 +137,22 @@ public class Taskbar extends UIElement {
      * An entry collapsing out of the row — it is no longer in {@link #entryOf} and is not a target.
      * @see TaskbarEntryExit
      */
-    public static final String EXITING_CLASS = "__exiting__";
+    public static final String EXITING_STATE = "exiting";
 
     /**
-     * On an entry for as long as it is ramping, in either direction — the sheet clips it while it is
-     * narrower than its own label.
-     *
-     * <p>A CLASS rather than an inline {@code overflow} written from Java, and not merely for the
-     * no-properties-in-widgets rule: nothing in the sheet sets {@code overflow} on an entry, so an inline
-     * write is the ONLY candidate the property has, and withdrawing it at the end left the property with
-     * no value at any origin. {@code getComputed} answers null for that, and the {@code overflow}
-     * listener hands its argument straight to a switch — {@code NullPointerException} out of
-     * {@code resolveTouched}, on the frame an arriving entry settled. @see TaskbarEntryMotion
+     * On an entry for as long as it opens or closes: the sheet clips it while it is narrower than its own label.
+     * @see TaskbarEntryMotion
      */
-    /** An arriving entry while it is measured: invisible, since it has no box to carry an opacity yet. */
-    public static final String MEASURING_CLASS = "__measuring__";
-
-    public static final String ANIMATING_CLASS = "__animating__";
-
-    /**
-     * On an entry with nothing to write beside its icon.
-     *
-     * <p>An entry is an icon and a label in a row, so an empty label leaves the icon sitting against
-     * the leading padding with the gap and the trailing padding still spent after it -- 22px of
-     * space around a 16px icon, most of it on one side. A window may legitimately have no title, so
-     * this is a shape an entry has rather than a state to avoid: the sheet centres the icon and
-     * closes the padding up around it.</p>
-     */
-    public static final String ICONIC_CLASS = "__iconic__";
+    public static final String ANIMATING_STATE = "animating";
 
     /** On the entries row while an entry is dragged along it: the sheet lets the dragged entry paint past the row. */
-    public static final String REORDERING_CLASS = "__reordering__";
+    public static final String REORDERING_STATE = "reordering";
 
     /** How long the pointer rests on a button before its name shows: Windows' one second. */
     private static final float TOOLTIP_DELAY_SECONDS = 1f;
 
     /** On the tooltips naming the bar's buttons, which the sheet draws light, as Windows' are. */
-    public static final String TIP_CLASS = "__taskbar-tip__";
+    public static final String TIP_CLASS = "taskbar-tooltip";
 
     /** A button's name after a second's rest, sitting on the bar's top edge over it, as Windows' does. */
     private Tooltip nameOnTheBar(Tooltip tooltip) {
@@ -213,7 +182,7 @@ public class Taskbar extends UIElement {
      *
      * <p>A widget's cascade identity is its <b>tag</b>, so an unregistered {@code Taskbar} could not be
      * styled by {@code taskbar { ... }} at all — the lesson {@code Dropdown extends Button} paid for by
-     * laying out at zero height until {@code default.css} named it. Which is why the desktop is found by
+     * laying out at zero height until the built-in stylesheet named it. Which is why the desktop is found by
      * walking up rather than handed in: a factory has nothing to hand.</p>
      */
     public Taskbar() {
@@ -227,7 +196,7 @@ public class Taskbar extends UIElement {
         // stops when the bar leaves the tree and starts again when it comes back.
         onConnected(() -> {
             UIDocument document = document();
-            if (document != null) document.animation().everyIfAbsent(this, widthWatch);
+            if (document != null) document.scheduler().everyIfAbsent(this, widthWatch);
         });
         // An application installed late gives its pin a button
         whileConnected(() -> desktop().applications().onDidChange.connect(this::refresh));
@@ -287,7 +256,7 @@ public class Taskbar extends UIElement {
     List<UIElement> entryRow() {
         List<UIElement> row = new ArrayList<>();
         for (UIElement child : entries.children()) {
-            if (!child.hasClass(EXITING_CLASS)) row.add(child);
+            if (!child.hasState(EXITING_STATE)) row.add(child);
         }
         return row;
     }
@@ -427,7 +396,7 @@ public class Taskbar extends UIElement {
                 detach.run();
                 continue;
             }
-            entry.addClass(EXITING_CLASS);
+            entry.setState(EXITING_STATE, true);
             TaskbarEntryMotion collapse = TaskbarEntryMotion.closing(entry, detach);
             if (collapse.start()) exiting.put(key, collapse);
             else detach.run();
@@ -468,20 +437,19 @@ public class Taskbar extends UIElement {
             // running index steps over it; `insertAt` is a move, never a remove and an insert.
             // @see UIElement#insertAt
             List<UIElement> row = entries.children();
-            while (index < row.size() && row.get(index).hasClass(EXITING_CLASS)) index++;
+            while (index < row.size() && row.get(index).hasState(EXITING_STATE)) index++;
             if (entries.indexOf(entry) != index) entries.insertAt(index, entry);
             index++;
 
             entry.windows = key instanceof AppKey app ? List.copyOf(groups.get(app)) : List.of();
             WindowFrame frame = entry.frame;
-            setClass(entry, MULTIPLE_CLASS, entry.windows.size() > 1);
+            entry.setState(MULTIPLE_STATE, entry.windows.size() > 1);
             if (frame != null) {
                 entry.setText(frame.getTitle());
-                setClass(entry, ICONIC_CLASS, frame.getTitle().isEmpty());
                 applyIcon(entry, frame.iconName(), frame.iconTitle());
-                setClass(entry, LAUNCH_CLASS, false);
-                setClass(entry, ACTIVE_CLASS, frame == active);
-                setClass(entry, HIDDEN_CLASS, frame.state() == WindowState.HIDDEN);
+                entry.setState(LAUNCH_STATE, false);
+                entry.setState(ACTIVE_STATE, frame == active);
+                entry.setState(HIDDEN_STATE, frame.state() == WindowState.HIDDEN);
                 setAttention(entry, frame.isDemandingAttention());
                 applyBadge(entry, frame.badge());
                 applyProgress(entry, frame.progress());
@@ -490,11 +458,10 @@ public class Taskbar extends UIElement {
                 // A PIN, or an application shown off the desktop: running, put away while its screen is closed
                 Boolean hidden = offDesktop.get(entry.kind.id());
                 entry.setText(entry.kind.displayName());
-                setClass(entry, ICONIC_CLASS, false);
                 applyIcon(entry, entry.kind.icon(), entry.kind.displayName());
-                setClass(entry, LAUNCH_CLASS, hidden == null);
-                setClass(entry, ACTIVE_CLASS, false);
-                setClass(entry, HIDDEN_CLASS, Boolean.TRUE.equals(hidden));
+                entry.setState(LAUNCH_STATE, hidden == null);
+                entry.setState(ACTIVE_STATE, false);
+                entry.setState(HIDDEN_STATE, Boolean.TRUE.equals(hidden));
                 setAttention(entry, false);
                 applyBadge(entry, null);
                 applyProgress(entry, -1f);
@@ -513,11 +480,10 @@ public class Taskbar extends UIElement {
                     if (progress < 0f) progress = each.progress();
                 }
                 entry.setText(entry.kind.displayName());
-                setClass(entry, ICONIC_CLASS, false);
                 applyIcon(entry, first.iconName(), first.iconTitle());
-                setClass(entry, LAUNCH_CLASS, false);
-                setClass(entry, ACTIVE_CLASS, lit);
-                setClass(entry, HIDDEN_CLASS, allHidden);
+                entry.setState(LAUNCH_STATE, false);
+                entry.setState(ACTIVE_STATE, lit);
+                entry.setState(HIDDEN_STATE, allHidden);
                 setAttention(entry, attention);
                 applyBadge(entry, badge);
                 applyProgress(entry, progress);
@@ -763,13 +729,12 @@ public class Taskbar extends UIElement {
     private float refreshedWidth = -1f;
 
     /** Held, so the service can tell it is already live. Cheap: a width read a frame. */
-    private final Animation.Hook widthWatch = delta -> {
+    private final FrameScheduler.StoppingHook widthWatch = (delta, self) -> {
         Desktop desktop = desktop();
         Box bar = box();
-        if (desktop == null || bar == null) return desktop != null;
+        if (desktop == null || bar == null) { if (!(desktop != null)) self.disconnect(); return; }
         if (desktop.desktopSettings().taskbarCombine() == TaskbarCombine.WHEN_FULL
                 && Math.abs(bar.width() - refreshedWidth) > 0.5f) refresh();
-        return true;
     };
 
     /** Whether this refresh combined applications' windows onto one button. */
@@ -818,7 +783,7 @@ public class Taskbar extends UIElement {
      */
     private void applyProgress(Button entry, float progress) {
         boolean busy = progress >= 0f;
-        setClass(entry, BUSY_CLASS, busy);
+        entry.setState(BUSY_STATE, busy);
         UIElement fill = entry.getUnderlay();
         if (!busy) {
             if (fill != null) fill.setDisplayed(false);
@@ -868,8 +833,8 @@ public class Taskbar extends UIElement {
             // LIT WHILE ITS LIST IS UP, as Windows': the pointer leaves the entry for the list, and the entry still says whose
             // it is. Its pill stays the one it had: the window you were in is still the one you are in.
             if (jumpList == null) return;
-            entry.addClass(MENU_OPEN_CLASS);
-            jumpList.onClosed.connect(() -> entry.removeClass(MENU_OPEN_CLASS));
+            entry.setState(MENU_OPEN_STATE, true);
+            jumpList.onClosed.connect(() -> entry.setState(MENU_OPEN_STATE, false));
         }, false, false);
         previews.watch(entry, entry::shown);
         // DRAG TO REORDER, from a left press. Never from the keyboard: Space and Enter arrive as a synthesized
@@ -1039,79 +1004,25 @@ public class Taskbar extends UIElement {
         tile.show(iconName, title);
     }
 
-    /** On an attention entry between its pulses: the sheet fades it out. @see #setAttention */
-    public static final String FLASH_OFF_CLASS = "__flash-off__";
-    /** On an attention entry once its pulses are over: the sheet settles it to the tint it holds. */
-    public static final String FLASH_HELD_CLASS = "__flash-held__";
-    /**
-     * Windows' flash, measured (FlashWindowEx, seven toggles): eleven pulses (counted on screen), one every 1.41 s,
-     * each lit for 500 ms of it, then held lit at four fifths. The sheet's transitions are its rise and
-     * fall: lit over 467 ms, unlit over 567 ms, held over 400 ms.
-     */
-    private static final long FLASH_PERIOD_NANOS = 1_413_000_000L, FLASH_LIT_NANOS = 500_000_000L,
-            FLASH_SETTLE_NANOS = 667_000_000L;
-    private static final int PULSES = 11;
-    /** On an entry whose attention just ended: the sheet fades the orange out over {@link #FLASH_ENDING_NANOS}. */
-    public static final String FLASH_ENDING_CLASS = "__flash-ending__";
-    private static final long FLASH_ENDING_NANOS = 450_000_000L;
+    /** On an attention entry with animations off: the sheet holds it at the settled tint, with no pulses. */
+    public static final String FLASH_HELD_STATE = "flash-held";
+    /** On an entry whose attention just ended: the sheet fades the orange out over {@link #FLASH_ENDING_SECONDS}. */
+    public static final String FLASH_ENDING_STATE = "flash-ending";
+    private static final double FLASH_ENDING_SECONDS = 0.45;
 
     /**
-     * Lights {@code entry} for a window wanting attention, pulsing it as Windows' {@code FlashWindowEx} does a window
-     * that finished in the background, then holding it lit; off, its pulsing stops with it.
+     * Lights {@code entry} for a window wanting attention: the sheet pulses it as Windows' {@code FlashWindowEx} does a
+     * window that finished in the background (its {@code @keyframes}), then holds it lit; off, the orange fades out.
      */
     private void setAttention(UIElement entry, boolean on) {
-        boolean was = entry.hasClass(ATTENTION_CLASS);
-        setClass(entry, ATTENTION_CLASS, on);
-        if (!on) {
-            entry.removeClass(FLASH_OFF_CLASS);
-            entry.removeClass(FLASH_HELD_CLASS);
-            UIDocument ending = entry.document();
-            if (was && ending != null && WindowAnimator.isEnabled()) {
-                // The orange fades out to the entry's own state instead of cutting
-                entry.addClass(FLASH_ENDING_CLASS);
-                long begun = System.nanoTime();
-                ending.animation().every(entry, delta -> {
-                    if (entry.hasClass(ATTENTION_CLASS) || System.nanoTime() - begun >= FLASH_ENDING_NANOS) {
-                        entry.removeClass(FLASH_ENDING_CLASS);
-                        return false;
-                    }
-                    return true;
-                });
-            }
-        }
-        if (!on || was) return;
+        boolean was = entry.hasState(ATTENTION_STATE);
+        entry.setState(ATTENTION_STATE, on);
+        entry.setState(FLASH_HELD_STATE, on && !WindowAnimator.isEnabled());
         UIDocument document = entry.document();
-        if (document == null || !WindowAnimator.isEnabled()) {
-            entry.addClass(FLASH_HELD_CLASS);
-            return;
-        }
-        // UNLIT FOR ITS FIRST STYLED FRAME, so the first pulse rises like the rest: an entry first resolved lit has
-        // nothing to transition from and shows full orange at once.
-        entry.addClass(FLASH_OFF_CLASS);
-        boolean[] styled = {false};
-        long start = System.nanoTime();
-        document.animation().every(entry, delta -> {
-            if (!entry.hasClass(ATTENTION_CLASS)) return false;
-            if (!styled[0]) {
-                styled[0] = true;
-                return true;
-            }
-            long since = System.nanoTime() - start;
-            long pulse = since / FLASH_PERIOD_NANOS, into = since % FLASH_PERIOD_NANOS;
-            if (pulse >= PULSES - 1 && into >= FLASH_SETTLE_NANOS || pulse >= PULSES) {
-                entry.removeClass(FLASH_OFF_CLASS);
-                entry.addClass(FLASH_HELD_CLASS);
-                return false;
-            }
-            // The last pulse is not put out: it settles from lit to held
-            setClass(entry, FLASH_OFF_CLASS, pulse < PULSES - 1 && into >= FLASH_LIT_NANOS);
-            return true;
-        });
-    }
-
-    private static void setClass(UIElement element, String cls, boolean on) {
-        if (on) element.addClass(cls);
-        else element.removeClass(cls);
+        if (on || !was || document == null || !WindowAnimator.isEnabled()) return;
+        // The orange fades out to the entry's own state instead of cutting
+        entry.setState(FLASH_ENDING_STATE, true);
+        document.scheduler().after(entry, FLASH_ENDING_SECONDS, () -> entry.setState(FLASH_ENDING_STATE, false));
     }
 
     /** Hides the whole strip — what fullscreen (W13) does, and the reason the work area is a layout box
@@ -1121,14 +1032,14 @@ public class Taskbar extends UIElement {
         barShown = visible;
         stopMotion();
         if (visible) {
-            removeClass(LEAVING_CLASS);
+            setState(LEAVING_STATE, false);
             setDisplayed(true);
             playEnter();
             return;
         }
         // OUT OF FLOW WHILE IT LEAVES, so the work area takes the bar's row at once and the bar slides away over it.
-        addClass(LEAVING_CLASS);
-        motion = TaskbarMotion.leave(this, edge, buttons(), false, this::gone);
+        setState(LEAVING_STATE, true);
+        motion = TaskbarMotion.leave(this, buttons(), false, this::gone);
     }
 
     /**
@@ -1141,7 +1052,7 @@ public class Taskbar extends UIElement {
             done.run();
             return;
         }
-        motion = TaskbarMotion.leave(this, edge, buttons(), true, done);
+        motion = TaskbarMotion.leave(this, buttons(), true, done);
     }
 
     /** The desktop is opening again: the bar comes in, its buttons rising into it. */
@@ -1151,13 +1062,13 @@ public class Taskbar extends UIElement {
     }
 
     /** On an entry while its jump list is open, which the sheet lights as the active entry hovered. */
-    public static final String MENU_OPEN_CLASS = "__menu-open__";
+    public static final String MENU_OPEN_STATE = "menu-open";
 
     /** On a button while it rises in with the bar, which the sheet gives a picture of its own. */
-    public static final String RISING_CLASS = "__rising__";
+    public static final String RISING_STATE = "rising";
 
     /** On the bar while it slides off screen, which the sheet takes out of flow. */
-    public static final String LEAVING_CLASS = "__leaving__";
+    public static final String LEAVING_STATE = "hiding";
 
     /** Whether the bar is meant to be on screen: false from the moment it starts leaving. */
     private boolean barShown = true;
@@ -1188,7 +1099,7 @@ public class Taskbar extends UIElement {
 
     private void playEnter() {
         stopMotion();
-        motion = TaskbarMotion.enter(this, edge, buttons());
+        motion = TaskbarMotion.enter(this, buttons());
     }
 
     /** The start button, then the entries: the order they rise in. */
@@ -1200,7 +1111,7 @@ public class Taskbar extends UIElement {
     }
 
     private void gone() {
-        removeClass(LEAVING_CLASS);
+        setState(LEAVING_STATE, false);
         // `setDisplayed`, the engine's own attribute: the box tree gives a hidden node no box.
         setDisplayed(false);
     }
@@ -1303,7 +1214,6 @@ public class Taskbar extends UIElement {
             // translate. In the SHADOW TREE: a Button's shadow root ends in a slot, so a light child would
             // land in the flow after the label.
             UIElement indicator = new UIElement();
-            indicator.addClass(INDICATOR_CLASS);
             indicator.set(Attribute.PART, INDICATOR_PART);
             indicator.setHitTest(false);
             shadow().append(indicator);

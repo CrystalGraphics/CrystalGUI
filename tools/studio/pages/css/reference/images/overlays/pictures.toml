@@ -8,7 +8,7 @@
 # The `mymod:` pictures are in tools/studio/assets/mymod.
 
 page = "docs/css/reference/images/overlays.md"
-images = "images/css/reference/images/overlays"
+images = "docs/images/css/reference/images/overlays"
 examples = []
 
 # A card with a picture of the moon gate scene, and a word on it
@@ -17,7 +17,7 @@ stage = { class = "stage", children = [{ class = "scene", children = [{ class = 
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
 .scene { width: 236px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
-.card { background: image("studio:textures/moon-gate.png"); }
+.card { background: image("studio:textures/moon-gate.png"); background-size: 100% 100%; }
 """
 setup = "card"
 on = ".card"
@@ -75,7 +75,7 @@ small-badge = """
     width: 150px;
     height: 100px;
     overlay: image("mymod:textures/gui/badge.png");
-    overlay-size: none;
+    overlay-size: auto;
 }
 """
 tinted = """
@@ -111,7 +111,7 @@ stage = { class = "stage", children = [{ class = "scene", children = [{ class = 
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
 .scene { width: 220px; height: 150px; align-items: center; justify-content: center; background: #22262d; }
-.card { background: image("studio:textures/moon-gate.png"); }
+.card { background: image("studio:textures/moon-gate.png"); background-size: 100% 100%; }
 """
 setup = "big"
 clip = { seconds = 3.36, fps = 20, start = [] }
@@ -144,6 +144,7 @@ columns = 2
 
 [[picture]]
 name = "overlay-colour"
+columns = 4
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
 .scene { width: 236px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
@@ -152,8 +153,9 @@ css = """
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
 panel = [
     { css = "color: gold;\noverlay: shape(\"checkmark\");" },
-    { css = "color: gold;\noverlay:\n  icon(\"crystalgui:trash\");" },
-    { css = "color: gold;\noverlay:\n  icon(\"crystalgui:trash\",\n    skyblue);" },
+    { css = "color: gold;\noverlay:\n  icon(\"crystalgui:actions/delete\");" },
+    { css = "color: gold;\noverlay:\n  icon(\"crystalgui:actions/delete\",\n    skyblue);" },
+    { css = "color: gold;\noverlay:\n  shape(\"checkmark\"),\n  image(\"mymod:textures/gui/badge.png\");" },
 ]
 
 # The gold badge has position: absolute, so it's drawn in front of the overlay until isolation puts it behind
@@ -163,7 +165,7 @@ stage = { class = "stage", children = [{ class = "scene", children = [{ class = 
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
 .scene { width: 236px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
-.card { background: image("studio:textures/moon-gate.png"); }
+.card { background: image("studio:textures/moon-gate.png"); background-size: 100% 100%; }
 """
 setup = "cornered"
 panel = [
@@ -171,13 +173,20 @@ panel = [
     { css = "overlay: #000000bb;\nisolation: isolate;" },
 ]
 
-# Round corners don't cut off an overlay, but clip-path does
+# A heart overlay bigger than its card, then cut by overflow, then by round corners
 [[picture]]
 name = "overlay-corners"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 236px; height: 150px; align-items: center; justify-content: center; background: #22262d; }
+.card { background: image("studio:textures/moon-gate.png"); background-size: 100% 100%;
+        overlay: image("mymod:textures/gui/heart.png"); overlay-tint: #e0486ecc; }
+"""
 panel = [
-    { css = "border-radius: 24px;\noverlay: #3f8fd999;" },
-    { css = "border-radius: 24px;\noverlay: #3f8fd999;\nclip-path:\n  inset(0 round 24px);" },
+    { css = "overlay-size: cover;" },
+    { css = "overlay-size: cover;\noverflow: hidden;" },
+    { css = "overlay-size: cover;\nborder-radius: 40px;" },
 ]
 
 [[picture]]
@@ -218,7 +227,7 @@ css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
 .scene { padding: 12px 26px 14px 12px; background: #22262d; }
 .board { position: relative; padding-left: 30px; padding-top: 22px; }
-.file { width: 128px; height: 128px; background-image: image("mymod:textures/gui/badge.png"); }
+.file { width: 128px; height: 128px; background-image: image("mymod:textures/gui/badge.png"); background-size: 100% 100%; }
 .tick { position: absolute; font-size: 12px; color: #c8ccd4; }
 .across { top: 2px; width: 30px; text-align: center; }
 .down { left: 0px; width: 25px; text-align: right; }
@@ -239,10 +248,10 @@ name = "overlay-size"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
 setup = "badge"
 panel = [
-    { css = "overlay-size: fill;" },
+    { css = "overlay-size: 100% 100%;" },
     { css = "overlay-size: contain;" },
     { css = "overlay-size: cover;" },
-    { css = "overlay-size: none;" },
+    { css = "overlay-size: auto;" },
 ]
 columns = 2
 

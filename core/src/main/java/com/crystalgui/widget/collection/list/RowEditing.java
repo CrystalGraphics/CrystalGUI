@@ -63,7 +63,7 @@ import dev.vfyjxf.taffy.style.TaffyDisplay;
 public final class RowEditing<T> {
 
     /** On the row while it is being edited, so a theme can quiet the rest of it. */
-    public static final String EDITING_CLASS = "__editing__";
+    public static final String EDITING_STATE = "editing";
 
     private final ListView<?> list;
 
@@ -246,7 +246,7 @@ public final class RowEditing<T> {
         field.onSubmit.connect(text -> {
             if (field == primedField) commit(field.getText());
         });
-        field.onBlur.attachListener((element, event) -> {
+        field.onBlur.connect(event -> {
             // BLUR COMMITS, as VS Code's does: cancelling on blur throws away a name finished and clicked away
             // from, the more expensive of the two mistakes.
             //
@@ -256,14 +256,14 @@ public final class RowEditing<T> {
             if (list.isRecyclingRow() || asking) return;
             Edit<T> current = editing;
             if (current != null && Objects.equals(itemForRow.apply(row), current.item())) commit(field.getText());
-        }, false, true);
+        });
         field.claimKeys((key, typed, modifiers) -> key == CgKeyCodes.KEY_ESCAPE && editing != null);
-        field.onKeyDown.attachListener((element, event) -> {
+        field.onKeyDown.connect(event -> {
             if (event.getKeyCode() == CgKeyCodes.KEY_ESCAPE && editing != null) {
                 cancel();
                 event.stopPropagation();
             }
-        }, false, true);
+        });
     }
 
     private void markConflict(TextField field, String typed) {
@@ -282,9 +282,8 @@ public final class RowEditing<T> {
     public void apply(UIElement row, UIElement label, TextField field, T item) {
         Edit<T> current = editing;
         boolean active = current != null && Objects.equals(current.item(), item);
-        if (active != row.hasClass(EDITING_CLASS)) {
-            if (active) row.addClass(EDITING_CLASS);
-            else row.removeClass(EDITING_CLASS);
+        if (active != row.hasState(EDITING_STATE)) {
+            row.setState(EDITING_STATE, active);
         }
         StyleGroup.inlinePipeline(field.getStyle().getLayoutGroup(),
                 l -> l.display(active ? TaffyDisplay.FLEX : TaffyDisplay.NONE));

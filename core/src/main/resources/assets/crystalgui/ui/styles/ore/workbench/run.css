@@ -1,0 +1,5 @@
+/* The run panel's icon buttons keep their built-in look. */
+
+.run-action {
+    all: revert;
+}

@@ -1,0 +1,20 @@
+<!-- The slash down the left of the menu: the glass the pages' icons stand on, and the blade, whitening as it rises. slash-branch.svg is the thin one off its foot. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 1080" width="380" height="1080">
+    <defs>
+        <linearGradient id="dark" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#000" stop-opacity="0.95"/>
+            <stop offset="1" stop-color="#000" stop-opacity="0.72"/>
+        </linearGradient>
+        <linearGradient id="light" x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0" stop-color="#000" stop-opacity="0.2"/>
+            <stop offset="0.25" stop-color="#000" stop-opacity="0"/>
+            <stop offset="0.25" stop-color="#fff" stop-opacity="0"/>
+            <stop offset="0.5" stop-color="#fff" stop-opacity="0.3"/>
+            <stop offset="1" stop-color="#fff"/>
+        </linearGradient>
+    </defs>
+    <path d="M0 0H332L95 1080H0Z" fill="url(#dark)"/>
+    <path d="M0 0H332L95 1080H0Z" fill="currentColor" fill-opacity="0.08"/>
+    <path d="M339 0H350L121 1080H102Z" fill="currentColor"/>
+    <path d="M339 0H350L121 1080H102Z" fill="url(#light)"/>
+</svg>

@@ -24,7 +24,7 @@ public class ScreenTab extends UIElement {
 
     public static final Name NAME = Name.of("screentab");
 
-    public static final String CAPTION_CLASS = "__screen-caption__";
+    public static final String CAPTION_CLASS = "screen-caption";
 
     private final UIText caption = new UIText("");
     private final FrameImageView view = new FrameImageView();

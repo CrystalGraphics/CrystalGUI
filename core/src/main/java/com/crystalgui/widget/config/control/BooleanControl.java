@@ -49,10 +49,10 @@ public class BooleanControl extends ValueControl<Boolean> {
 
 
     /** On a {@linkplain ConfigDescriptor#toggle toggle}'s button. */
-    public static final String TOGGLE_CLASS = "__toggle__";
+    public static final String TOGGLE_CLASS = "boolean-toggle";
 
     /** On a toggle's button while it is on. */
-    public static final String ON_CLASS = "__on__";
+    public static final String ON_STATE = "on";
 
     @Nullable
     private final Checkbox checkbox;
@@ -62,7 +62,6 @@ public class BooleanControl extends ValueControl<Boolean> {
 
     public BooleanControl(ConfigDescriptor descriptor, boolean defaultValue) {
         super(NAME, descriptor, defaultValue);
-        addClass("__boolean__");
         if (descriptor.toggle()) {
             checkbox = null;
             // THE NAME IS ON THE BUTTON, as Blender draws a toggled property -- the short label when there
@@ -109,6 +108,6 @@ public class BooleanControl extends ValueControl<Boolean> {
     protected void writeToWidgets(@Nullable Boolean value) {
         boolean on = Boolean.TRUE.equals(value);
         if (checkbox != null) checkbox.setChecked(on);
-        if (toggle != null && toggle.hasClass(ON_CLASS) != on) toggle.toggleClass(ON_CLASS, on);
+        if (toggle != null && toggle.hasState(ON_STATE) != on) toggle.setState(ON_STATE, on);
     }
 }

@@ -1,5 +1,11 @@
 package com.crystalgui.ui.box;
 
+import com.crystalgui.style.property.visual.scroll.PositionScheme;
+import com.crystalgui.style.property.visual.DrawableAlign;
+import org.joml.Matrix3f;
+import org.joml.Vector4f;
+import com.crystalgui.style.property.visual.paint.PaintBlend;
+import com.crystalgui.style.property.visual.stacking.Isolation;
 import com.crystalgraphics.api.paint.effect.CgBackdropFilter;
 import com.crystalgraphics.api.paint.effect.CgFilter;
 import com.crystalgui.core.async.UiSequence;
@@ -7,14 +13,23 @@ import com.crystalgraphics.trace.CgTrace;
 import com.crystalgui.core.trace.UiTrace;
 import com.crystalgui.render.CgUiPaintContext;
 import com.crystalgui.style.ComputedStyle;
+import com.crystalgui.style.animation.CompositorAnimation;
+import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.StylePropertyRegistry;
+import com.crystalgui.style.property.visual.WebkitAxisProperties;
 import com.crystalgui.style.property.layout.LayoutProperties;
+import com.crystalgui.style.ZoomedLengths;
+import com.crystalgui.style.property.layout.dimension.CalcSize;
+import com.crystalgui.style.animation.AnimationEngine;
+import com.crystalgui.style.property.visual.compat.WebCompat;
 import com.crystalgui.style.property.visual.border.LengthPercent;
 import com.crystalgui.style.property.visual.transform.Transform;
 import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.style.Styleable;
 import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.ui.dom.ScrollControls;
+import dev.vfyjxf.taffy.util.MeasureFunc;
 import dev.vfyjxf.taffy.geometry.FloatSize;
 import dev.vfyjxf.taffy.geometry.TaffySize;
 import dev.vfyjxf.taffy.style.AvailableSpace;
@@ -74,7 +89,7 @@ import org.joml.Matrix4f;
 public final class BoxTree {
 
     private final UIDocument document;
-    private final TaffyTree taffy = new TaffyTree();
+    final TaffyTree taffy = new TaffyTree();
 
     /** The node's own box, for every node that has one. */
     private final Map<UIElement, Box> boxes = new IdentityHashMap<>();
@@ -97,7 +112,7 @@ public final class BoxTree {
     /** {@link Box#hitTest}'s radii scratch, apart from the painter's: a hit test can run mid-paint. */
     final BoxPainter.Radii hitRadii = new BoxPainter.Radii();
     /** A box's {@code clip-path} rect during a hit test. @see Box#insideClipPath */
-    final float[] hitClipPath = new float[6];
+    final float[] hitClipPath = new float[ClipGeometry.RECT];
 
     /** A subtree laid out again under another host. */
     private static final class Mirror {
@@ -226,7 +241,11 @@ public final class BoxTree {
      */
     public void layout(float width, float height) {
         document.require("layout");
+        // From the geometry on screen, before anything here can move it
+        scrolling.beforeLayout();
         boolean synced = structureDirty || root == null;
+        // A box built or destroyed alone could hold, or be, a fixed one
+        if (!synced && !toggled.isEmpty() && !fixed.isEmpty()) synced = true;
         if (!synced && !toggled.isEmpty()) {
             long syncing = CgTrace.stamp(UiTrace.FRAME);
             synced = !syncToggled();
@@ -269,6 +288,12 @@ public final class BoxTree {
             CgTrace.zoneDone(UiTrace.FRAME, "layout:restyle", restyled);
             CgTrace.add(UiTrace.FRAME, "layout-restyled-boxes", restyledBoxes);
         }
+        if (fixedStale) {
+            // Which box lays a fixed one out is the sync's to say
+            sync();
+            fixedStale = false;
+            transformsChanged();
+        }
         for (Mirror mirror : mirrors) pinMirrorSize(mirror);
         // The document's box IS the viewport, whatever its style says -- written after the style
         // refresh, which would otherwise hand it back its sheet's `auto` on the next restyle. And it
@@ -280,8 +305,12 @@ public final class BoxTree {
             root.bridge.setDisplay(TaffyDisplay.BLOCK);
         }
         if (viewportMoved) taffy.markDirty(root.taffyId);
+        if (!inline.isEmpty()) inline.measureBoxes(taffy, this::read);
         if (taffy.isDirty(root.taffyId)) {
             long computed = CgTrace.stamp(UiTrace.FRAME);
+            if (!tables.isEmpty()) tables.unpin(taffy);
+            if (!shrinking.isEmpty()) shrinking.unpin(taffy);
+            if (!calcSizes.isEmpty()) calcSizes.unpin(taffy);
             taffy.computeLayout(root.taffyId,
                     TaffySize.of(AvailableSpace.definite(width), AvailableSpace.definite(height)));
             CgTrace.zoneDone(UiTrace.FRAME, "layout:compute", computed);
@@ -289,10 +318,63 @@ public final class BoxTree {
             layoutPasses++;
             long readBack = CgTrace.stamp(UiTrace.FRAME);
             readBoxes = 0;
-            read(root);
+            readAll();
+            if (!inline.isEmpty()) inline.place(taffy);
+            // Columns and tables learn their sizes from a layout and write them back: bounded, as each pass settles
+            // one thing
+            for (int pass = 0; !(columns.isEmpty() && tables.isEmpty() && lanes.isEmpty() && shrinking.isEmpty()
+                    && calcSizes.isEmpty() && inline.isEmpty()) && pass < 3 && (columns.apply(taffy) | tables.apply(taffy)
+                    | lanes.apply(taffy) | shrinking.apply(taffy) | calcSizes.apply(taffy)
+                    | inline.apply(taffy, this::read)); pass++) {
+                taffy.computeLayout(root.taffyId,
+                        TaffySize.of(AvailableSpace.definite(width), AvailableSpace.definite(height)));
+                layoutPasses++;
+                readAll();
+                if (!inline.isEmpty()) inline.place(taffy);
+            }
+            for (Box b : ruled) b.tracks = taffy.gridTracks(b.taffyId);
             CgTrace.add(UiTrace.FRAME, "layout-read-boxes", readBoxes);
             CgTrace.zoneDone(UiTrace.FRAME, "layout:read", readBack);
+            composeIfDirty();
+            scrolling.afterLayout();
         }
+        if (document.styles().hasIntrinsicRequests()) measureIntrinsics(width, height);
+        composeIfDirty();
+    }
+
+    /**
+     * Sizes a transition to {@code auto}, {@code min-content}, {@code max-content} or {@code fit-content} needs: each
+     * box is laid out once with its keyword to read what it comes to, then as it was. Costs nothing but a check where
+     * no such transition waits.
+     */
+    private void measureIntrinsics(float width, float height) {
+        boolean measured = false;
+        for (AnimationEngine.Request request : document.styles().intrinsicRequests()) {
+            if (!(request.element() instanceof UIElement node)) continue;
+            Box box = boxes.get(node);
+            if (box == null || box.read && taffy.isDirty(box.taffyId)) continue;
+            boolean horizontal = request.property() == LayoutProperties.WIDTH;
+            float zoom = box.zoom();
+            if (horizontal) box.bridge.setWidth(ZoomedLengths.of(request.keyword(), zoom));
+            else box.bridge.setHeight(ZoomedLengths.of(request.keyword(), zoom));
+            taffy.markDirty(box.taffyId);
+            taffy.computeLayout(root.taffyId, TaffySize.of(AvailableSpace.definite(width), AvailableSpace.definite(height)));
+            layoutPasses++;
+            Layout layout = taffy.getLayout(box.taffyId);
+            float pixels = (horizontal ? layout.size().width : layout.size().height) / zoom;
+            // A calc-size(): what the measured size comes to
+            if (CalcSize.is(request.keyword())) pixels = ((CalcSize) request.keyword().getCalcExpression()).resolve(pixels);
+            // As it was: what the slot shows now
+            if (horizontal) box.bridge.setWidth(ZoomedLengths.of(node.computedStyle().get(LayoutProperties.WIDTH), zoom));
+            else box.bridge.setHeight(ZoomedLengths.of(node.computedStyle().get(LayoutProperties.HEIGHT), zoom));
+            taffy.markDirty(box.taffyId);
+            document.styles().resolveIntrinsic(request, pixels);
+            measured = true;
+        }
+        if (!measured) return;
+        taffy.computeLayout(root.taffyId, TaffySize.of(AvailableSpace.definite(width), AvailableSpace.definite(height)));
+        layoutPasses++;
+        readAll();
         composeIfDirty();
     }
 
@@ -347,6 +429,8 @@ public final class BoxTree {
             return;
         }
         paintEpoch++;
+        // Before the matrices, which a box moved onto its anchor needs: it follows a scroll with no relayout
+        if (!anchors.isEmpty()) anchors.place(this);
         long composed = CgTrace.stamp(UiTrace.FRAME);
         composedBoxes = 0;
         compose(root, SURFACE, 0f, 0f, false);
@@ -357,10 +441,39 @@ public final class BoxTree {
         if (!repaints.isEmpty()) composeRepaints();
     }
 
+    /** The {@code position: fixed} boxes. */
+    private final List<Box> fixed = new ArrayList<>();
+    /** A restyle found a box that has become fixed, or stopped, or a box that now holds fixed ones, or stopped. */
+    private boolean fixedStale;
+
+    /** The scroll containers, and what asks them to start somewhere. */
+    private final ScrollSettling scrolling = new ScrollSettling();
+
+    /** The tables. */
+    private final TableLayout tables = new TableLayout();
+    /** The inline runs. */
+    final InlineLayout inline = new InlineLayout();
+
+    /** The columned boxes. */
+    private final ColumnLayout columns = new ColumnLayout();
+    /** The grid lanes (masonry) containers. */
+    private final LanesLayout lanes = new LanesLayout();
+    /** The boxes that shrink to the widest line of their text. */
+    private final ShrinkToFit shrinking = new ShrinkToFit();
+    /** The boxes sized by a {@code calc-size()}, measured by their keyword and pinned. */
+    private final CalcSizes calcSizes = new CalcSizes();
+    /** Grids drawing gap rules, whose tracks are read after each layout. */
+    private final java.util.Set<Box> ruled = new java.util.LinkedHashSet<>();
+
+    /** The boxes that name an anchor or are placed against one. */
+    private final AnchorLayout anchors = new AnchorLayout();
+
     /** Boxes asked to repaint since the last pass. @see Box#requestRepaint */
     private final List<Box> repaints = new ArrayList<>();
 
     void repaintRequested(Box box) {
+        // An inline item's words are drawn by its container
+        if (box.inlineRun != null) repaintRequested(box.inlineRun.container);
         repaints.add(box);
     }
 
@@ -475,12 +588,11 @@ public final class BoxTree {
         }
         overridden.sort((a, b) -> Integer.compare(a.hostedSequence, b.hostedSequence));
         for (Box box : overridden) box.hostOverride.hosted.add(box);
-        // The layout engine's child lists follow the hosting, rewritten only where they differ.
-        for (Box box : inOrder) {
-            NodeId[] wanted = new NodeId[box.hosted.size()];
-            for (int i = 0; i < wanted.length; i++) wanted[i] = box.hosted.get(i).taffyId;
-            if (!sameChildren(box.taffyId, wanted)) taffy.setChildren(box.taffyId, wanted);
-        }
+        placeFixed(inOrder);
+        // The layout engine's child lists follow the hosting, rewritten only where they differ. What leaves a list
+        // goes first, or taking it out of its old one would take it out of its new one
+        for (Box box : inOrder) inCssOrder(box.hosted);
+        for (Box box : inOrder) setTaffyChildren(box);
         // WHAT STACKS WHERE follows the hosting: a box hosted elsewhere is a stacking context, and every list may
         // have gained or lost a box.
         for (Box box : inOrder) box.reclassify();
@@ -525,6 +637,8 @@ public final class BoxTree {
 
     /** One toggled node's subtree, built or destroyed. False when it turns out not to be local. */
     private boolean syncOne(UIElement node) {
+        // Its controls are its siblings' business as much as its own
+        if (node.scrollControls() != null) return false;
         Box box = boxes.get(node);
         UIElement parent = node.document() == document ? node.composedParent() : null;
         Box parentBox = parent == null ? null : boxes.get(parent);
@@ -570,8 +684,10 @@ public final class BoxTree {
 
     /** Whether {@code node} has a box when its parent does. The same questions {@link #syncNode} asks. */
     private boolean boxable(UIElement node) {
+        UIElement parent = node.composedParent();
         return node.computedStyle().get(LayoutProperties.DISPLAY) != TaffyDisplay.NONE && node.isDisplayed()
-                && !node.isFrozen();
+                && !node.isFrozen() && node.hasLayoutBox()
+                && (parent == null || !"hidden".equals(parent.computedStyle().get(WebCompat.CONTENT_VISIBILITY)));
     }
 
     /** {@code box}'s hosted list rebuilt: its natural children in composed order, then what is hosted on it. */
@@ -586,13 +702,66 @@ public final class BoxTree {
         }
         box.hosted.clear();
         box.hosted.addAll(wanted);
+        inCssOrder(box.hosted);
         setTaffyChildren(box);
     }
 
+    /** Sorts siblings by {@code order}, which layout, painting and hit testing all follow. Stable, and free at 0. */
+    private static void inCssOrder(List<Box> hosted) {
+        for (int i = 0; i < hosted.size(); i++) {
+            if (orderOf(hosted.get(i)) != 0) {
+                hosted.sort((a, b) -> Integer.compare(orderOf(a), orderOf(b)));
+                return;
+            }
+        }
+    }
+
+    // What is hosted from elsewhere keeps the place it was given
+    private static int orderOf(Box box) {
+        return box.hostOverride != null ? Integer.MAX_VALUE : box.node.computedStyle().get(StylePropertyRegistry.ORDER);
+    }
+
+    /** What the layout engine lays out under {@code box}: what it hosts that is not fixed, and what is fixed to it. */
     private void setTaffyChildren(Box box) {
-        NodeId[] wanted = new NodeId[box.hosted.size()];
-        for (int i = 0; i < wanted.length; i++) wanted[i] = box.hosted.get(i).taffyId;
+        List<Box> under = box.hosted;
+        boolean moved = box.holdsFixed != null;
+        for (int i = 0; i < box.hosted.size() && !moved; i++) moved = box.hosted.get(i).fixedIn != null;
+        if (moved) {
+            under = new ArrayList<>(box.hosted.size() + 1);
+            for (Box child : box.hosted) {
+                if (child.fixedIn == null) under.add(child);
+            }
+            if (box.holdsFixed != null) under.addAll(box.holdsFixed);
+        }
+        NodeId[] wanted = inline.children(taffy, box, under);
         if (!sameChildren(box.taffyId, wanted)) taffy.setChildren(box.taffyId, wanted);
+    }
+
+    /** Finds each {@code position: fixed} box and what it is placed against: the screen, or a box that contains it. */
+    private void placeFixed(List<Box> inOrder) {
+        fixed.clear();
+        for (Box box : inOrder) {
+            box.fixedIn = null;
+            box.holdsFixed = null;
+            box.letsFixedOut = false;
+            box.containedFixed = box.containsFixed();
+        }
+        for (Box box : inOrder) {
+            // A copy or a promoted box is placed where it is put
+            if (!wantsFixed(box)) continue;
+            Box in = box.naturalHost;
+            while (in != root && !in.containedFixed) in = in.host();
+            box.fixedIn = in;
+            if (in.holdsFixed == null) in.holdsFixed = new ArrayList<>(1);
+            in.holdsFixed.add(box);
+            for (Box between = box.naturalHost; between != in; between = between.host()) between.letsFixedOut = true;
+            fixed.add(box);
+        }
+    }
+
+    private boolean wantsFixed(Box box) {
+        return box != root && box.naturalHost != null && box.hostOverride == null && boxes.get(box.node) == box
+                && box.node.computedStyle().get(StylePropertyRegistry.POSITION_SCHEME) == PositionScheme.FIXED;
     }
 
     private static void collectHosted(Box box, List<Box> into) {
@@ -621,7 +790,7 @@ public final class BoxTree {
         // effectively did: `setDisplayed` wrote `display` at IMPORTANT origin from 74 sites, which no
         // author sheet could override either. @see com.crystalgui.ui.dom.Attribute#HIDDEN
         if (node != document && !node.isDisplayed()) return null;
-        if (node.isFrozen()) return null;
+        if (node.isFrozen() || !node.hasLayoutBox()) return null;
         Box box = realm.get(node);
         if (box == null) {
             box = new Box(this, node, mirror);
@@ -632,7 +801,19 @@ public final class BoxTree {
         box.naturalHost = naturalHost;
         live.add(box);
         inOrder.add(box);
-        for (UIElement child : node.composedChildren()) syncNode(child, box, realm, mirror, live, inOrder);
+        // content-visibility: hidden skips its contents: no box below it, so nothing there lays out, paints or is hit
+        if ("hidden".equals(node.computedStyle().get(WebCompat.CONTENT_VISIBILITY))) return box;
+        for (UIElement child : node.composedChildren()) {
+            // A carousel's controls are laid out beside it, in what lays it out
+            ScrollControls controls = child.scrollControls();
+            if (controls != null) {
+                for (UIElement each : controls.before()) syncNode(each, box, realm, mirror, live, inOrder);
+            }
+            syncNode(child, box, realm, mirror, live, inOrder);
+            if (controls != null) {
+                for (UIElement each : controls.after()) syncNode(each, box, realm, mirror, live, inOrder);
+            }
+        }
         return box;
     }
 
@@ -662,6 +843,15 @@ public final class BoxTree {
             if (box.node.box() == box) box.node.setBox(null);
         }
         if (taffy.containsNode(box.taffyId)) taffy.remove(box.taffyId);
+        anchors.removed(box);
+        scrolling.removed(box);
+        columns.removed(box);
+        lanes.removed(box);
+        shrinking.removed(box);
+        calcSizes.removed(box);
+        ruled.remove(box);
+        tables.removed(box);
+        inline.removed(taffy, box);
         if (box == root) root = null;
     }
 
@@ -670,14 +860,27 @@ public final class BoxTree {
         if (box.node instanceof Measurable) {
             Measurable measurable = (Measurable) box.node;
             // Author code, as a page's script: asked and answering in its own CSS pixels, laid out in device pixels
-            taffy.setMeasureFunc(id, (known, available) -> {
-                float z = box.zoom;
-                Measurable.Size size = measurable.measure(new Measurable.Constraints(
-                        known.width / z, known.height / z,
-                        available.width.isDefinite() ? available.width.getValue() / z : Float.NaN,
-                        available.height.isDefinite() ? available.height.getValue() / z : Float.NaN,
-                        fitOf(available.width), fitOf(available.height)));
-                return new FloatSize(size.width() * z, size.height() * z);
+            taffy.setMeasureFunc(id, new MeasureFunc() {
+                @Override
+                public FloatSize measure(FloatSize known, TaffySize<AvailableSpace> available) {
+                    float z = box.zoom;
+                    Measurable.Size size = measurable.measure(new Measurable.Constraints(
+                            known.width / z, known.height / z,
+                            available.width.isDefinite() ? available.width.getValue() / z : Float.NaN,
+                            available.height.isDefinite() ? available.height.getValue() / z : Float.NaN,
+                            fitOf(available.width), fitOf(available.height)));
+                    return new FloatSize(size.width() * z, size.height() * z);
+                }
+
+                @Override
+                public float firstBaseline(float contentWidth) {
+                    return measurable.baseline(contentWidth / box.zoom) * box.zoom;
+                }
+
+                @Override
+                public boolean replaced() {
+                    return measurable.replaced();
+                }
             });
         }
         return id;
@@ -752,6 +955,18 @@ public final class BoxTree {
     }
 
     /**
+     * What a box can change with no layout: Blink's paint and compositing style differences, for the properties that move
+     * on every frame of an animation or a hover. A property is only added once nothing under {@code ui.box}, and no
+     * {@code Measurable}, reads it for a size or a place.
+     */
+    private static final StyleProperty<?>[] DRAWN_ONLY = {
+            StylePropertyRegistry.OPACITY, StylePropertyRegistry.TRANSFORM, StylePropertyRegistry.TRANSLATE,
+            StylePropertyRegistry.ROTATE, StylePropertyRegistry.SCALE, StylePropertyRegistry.COLOR,
+            StylePropertyRegistry.BACKGROUND_COLOR, StylePropertyRegistry.BORDER_TOP_COLOR,
+            StylePropertyRegistry.BORDER_RIGHT_COLOR, StylePropertyRegistry.BORDER_BOTTOM_COLOR,
+            StylePropertyRegistry.BORDER_LEFT_COLOR, StylePropertyRegistry.OUTLINE_COLOR};
+
+    /**
      * Brings {@code box}'s applied style up to its computed one, then its children's. {@code changedOnly} stops at
      * a box whose style did not move: its children's answers are keyed on its, so they hold too unless they
      * dropped themselves, and then they are in the dropped set on their own.
@@ -762,7 +977,16 @@ public final class BoxTree {
         // BoxStyle.apply(.., hosted). Promoting a node changes no style of its own, so comparing the
         // computed style alone would leave a freshly promoted popup in flow.
         boolean hosted = box.hostOverride != null;
-        if (computed != box.appliedStyle || hosted != box.appliedHosted) {
+        if (computed != box.appliedStyle && hosted == box.appliedHosted && box.appliedStyle != null
+                && ComputedStyle.sameExcept(box.appliedStyle, computed, DRAWN_ONLY)) {
+            // Nothing layout reads moved, so what it wrote and its pins stand
+            box.appliedStyle = computed;
+            // A transform makes a box the one its fixed descendants are laid out in
+            if (!fixed.isEmpty() && box.containsFixed() != box.containedFixed) fixedStale = true;
+            restyledBoxes++;
+            transformsChanged(box);
+            box.reclassify();
+        } else if (computed != box.appliedStyle || hosted != box.appliedHosted) {
             box.appliedHosted = hosted;
             BoxStyle.apply(box.bridge, computed, hosted, box.mirrorRoot);
             if (box.zoom != computed.effectiveZoom()) {
@@ -785,6 +1009,24 @@ public final class BoxTree {
             box.pinnedWidth = Float.NaN;
             box.pinnedHeight = Float.NaN;
             box.appliedStyle = computed;
+            if (wantsFixed(box) != (box.fixedIn != null)
+                    || !fixed.isEmpty() && box.containsFixed() != box.containedFixed) {
+                fixedStale = true;
+            }
+            anchors.styled(box, computed);
+            scrolling.styled(box, computed);
+            columns.styled(box, computed);
+            lanes.styled(box, computed);
+            shrinking.styled(box, computed);
+            calcSizes.styled(box, computed);
+            GapRules.watch(taffy, box, computed);
+            if (taffy.watchingGridTracks(box.taffyId)) {
+                ruled.add(box);
+            } else {
+                ruled.remove(box);
+                box.tracks = null;
+            }
+            tables.styled(box, computed);
             restyledBoxes++;
             taffy.markDirty(box.taffyId);
             transformsChanged(box);
@@ -793,6 +1035,12 @@ public final class BoxTree {
             return;
         }
         for (int ci = 0; ci < box.hosted.size(); ci++) refreshStyles(box.hosted.get(ci), changedOnly);
+        // Which children run together is their styles' to say, and this box's
+        if (inline.concerns(box)) setTaffyChildren(box);
+        // Past any inline elements to the block whose lines this is part of
+        Box host = box.naturalHost;
+        while (host != null && host.inlineRun != null) host = host.naturalHost;
+        if (host != null && inline.concerns(host)) setTaffyChildren(host);
     }
 
     // ── Read + compose ───────────────────────────────────────────────────────
@@ -817,6 +1065,12 @@ public final class BoxTree {
      * subtree with no new layout anywhere (Yoga's {@code hasNewLayout}, carried up as a dirty descendant) is unchanged
      * and is not visited. A box's scroll range is its own layout's, so the same boxes are the only ones to clamp.
      */
+    /** The fixed boxes first: they are laid out where the walk down what hosts them may find nothing changed. */
+    private void readAll() {
+        for (int i = 0; i < fixed.size(); i++) read(fixed.get(i));
+        read(root);
+    }
+
     private void read(Box box) {
         NodeId id = box.taffyId;
         boolean fresh = !box.read;
@@ -881,16 +1135,27 @@ public final class BoxTree {
             hostScrollLeft = 0f;
             hostScrollTop = 0f;
         }
+        // A fixed box is placed in what it is fixed to, which no scroll between them moves
+        if (box.fixedIn != null) {
+            hostWorld = box.fixedIn.localToWorld;
+            hostScrollLeft = 0f;
+            hostScrollTop = 0f;
+        }
         // Layout and scroll are device pixels; a box's local space is its own CSS pixels. Its place is written in its
         // host's local units, then scaled by its zoom over its host's: world space stays device pixels
-        Box host = box.host();
+        Box host = box.placedIn();
         float hostZoom = host == null ? 1f : host.zoom;
-        box.composedLocalX = (box.x - hostScrollLeft) / hostZoom;
-        box.composedLocalY = (box.y - hostScrollTop) / hostZoom;
-        box.localToWorld.set(hostWorld).translate(box.composedLocalX, box.composedLocalY, 0f);
+        if (box.sticky) Sticky.place(box);
+        box.composedLocalX = (box.x + box.stickyX - hostScrollLeft) / hostZoom;
+        box.composedLocalY = (box.y + box.stickyY - hostScrollTop) / hostZoom;
+        box.localToWorld.set(hostWorld);
+        if (host != null) seenThrough(box.localToWorld, host);
+        box.localToWorld.translate(box.composedLocalX, box.composedLocalY, 0f);
         if (box.zoom != hostZoom) box.localToWorld.scale(box.zoom / hostZoom, box.zoom / hostZoom, 1f);
         Transform transform = box.transform();
-        box.transformed = !transform.isIdentity();
+        // A path places a box even where it has no transform of its own
+        boolean pathed = !box.mirrorRoot && !box.node.computedStyle().get(StylePropertyRegistry.OFFSET_PATH).isNone();
+        box.transformed = pathed || !transform.isIdentity();
         if (box.transformed) {
             if (box.restToWorld == null) box.restToWorld = new Matrix4f();
             box.restToWorld.set(box.localToWorld);
@@ -908,7 +1173,7 @@ public final class BoxTree {
                 // pose by hand -- `translate(left, top); scale(s, s); translate(-src.getX(), -src.getY())`
                 // -- and a pose scales about ITS origin, with `transform-origin` nowhere in it.
                 transform.applyTo(box.localToWorld, 0f, 0f, box.width(), box.height(), 0f, 0f);
-                box.localToWorld.invert(box.worldToLocal);
+                composed(box);
                 return;
             }
             ComputedStyle style = box.node.computedStyle();
@@ -918,12 +1183,77 @@ public final class BoxTree {
             Float pinnedY = box.transformOriginY();
             LengthPercent originX = style.get(StylePropertyRegistry.TRANSFORM_ORIGIN_X);
             LengthPercent originY = style.get(StylePropertyRegistry.TRANSFORM_ORIGIN_Y);
-            float width = box.width(), height = box.height();
-            transform.applyTo(box.localToWorld, 0f, 0f, width, height,
-                    pinnedX != null ? pinnedX : originX == null ? 0f : originX.resolve(width),
-                    pinnedY != null ? pinnedY : originY == null ? 0f : originY.resolve(height));
+            float left = 0f, top = 0f, width = box.width(), height = box.height();
+            if (style.get(StylePropertyRegistry.TRANSFORM_BOX).isContent()) {
+                FloatRect border = box.border(), padding = box.padding();
+                left = border.left + padding.left;
+                top = border.top + padding.top;
+                width -= left + border.right + padding.right;
+                height -= top + border.bottom + padding.bottom;
+            }
+            float aboutX = pinnedX != null ? pinnedX : originX == null ? 0f : originX.resolve(width);
+            float aboutY = pinnedY != null ? pinnedY : originY == null ? 0f : originY.resolve(height);
+            if (pathed) transform = MotionPath.apply(box, style, transform, left + aboutX, top + aboutY);
+            float aboutZ = style.get(StylePropertyRegistry.TRANSFORM_ORIGIN_Z);
+            if (aboutZ != 0f) box.localToWorld.translate(0f, 0f, aboutZ);
+            transform.applyTo(box.localToWorld, left, top, width, height, aboutX, aboutY);
+            if (aboutZ != 0f) box.localToWorld.translate(0f, 0f, -aboutZ);
         }
-        box.localToWorld.invert(box.worldToLocal);
+        composed(box);
+    }
+
+    /** What {@code host} does to its children's space: flattens it onto itself, then views it in perspective. */
+    private static void seenThrough(Matrix4f children, Box host) {
+        if (host.spatial && !host.preserves3d()) {
+            // Onto the host's plane: depth no longer moves anything
+            children.m02(0f).m12(0f).m32(0f).m20(0f).m21(0f).m23(0f).m22(1f);
+        }
+        ComputedStyle style = host.node.computedStyle();
+        float distance = style.get(StylePropertyRegistry.PERSPECTIVE);
+        if (distance <= 0f) return;
+        DrawableAlign origin = style.get(StylePropertyRegistry.PERSPECTIVE_ORIGIN);
+        float x = origin.xFactor() * host.width() + origin.xOffset();
+        float y = origin.yFactor() * host.height() + origin.yOffset();
+        // the old one-axis names replace that axis of `perspective-origin`
+        if (style.isSet(WebkitAxisProperties.WEBKIT_PERSPECTIVE_ORIGIN_X)) {
+            x = style.get(WebkitAxisProperties.WEBKIT_PERSPECTIVE_ORIGIN_X).resolve(host.width());
+        }
+        if (style.isSet(WebkitAxisProperties.WEBKIT_PERSPECTIVE_ORIGIN_Y)) {
+            y = style.get(WebkitAxisProperties.WEBKIT_PERSPECTIVE_ORIGIN_Y).resolve(host.height());
+        }
+        children.translate(x, y, 0f);
+        Transform.perspective(children, distance);
+        children.translate(-x, -y, 0f);
+    }
+
+    /**
+     * What follows a box's matrix: its inverse, and in 3D whether it faces away and how deep it lies. The inverse of a
+     * box out of the screen's plane is its PLANE's, so a point on screen lands where the ray through it meets the box.
+     */
+    private void composed(Box box) {
+        Matrix4f m = box.localToWorld;
+        box.spatial = m.m02() != 0f || m.m12() != 0f || m.m20() != 0f || m.m21() != 0f || m.m22() != 1f
+                || m.m32() != 0f || m.m03() != 0f || m.m13() != 0f || m.m23() != 0f;
+        boolean faced = box.backFace;
+        if (!box.spatial) {
+            box.backFace = false;
+            m.invert(box.worldToLocal);
+        } else {
+            box.backFace = new Matrix4f(m).invert().m22() < 0f;
+            Matrix3f plane = new Matrix3f(m.m00(), m.m01(), m.m03(), m.m10(), m.m11(), m.m13(), m.m30(), m.m31(), m.m33())
+                    .invert();
+            box.worldToLocal.identity().m00(plane.m00()).m01(plane.m01()).m03(plane.m02()).m10(plane.m10())
+                    .m11(plane.m11()).m13(plane.m12()).m30(plane.m20()).m31(plane.m21()).m33(plane.m22());
+        }
+        Box host = box.host();
+        if (host != null && host.preserves3d()) {
+            Vector4f middle = m.transform(new Vector4f(box.width() / 2f, box.height() / 2f, 0f, 1f));
+            float depth = middle.w > 0f ? middle.z / middle.w : 0f;
+            if (depth != box.depth || faced != box.backFace) {
+                box.depth = depth;
+                stackingChanged();
+            }
+        }
     }
 
     private final float[] inkLocal = new float[4];
@@ -969,8 +1299,12 @@ public final class BoxTree {
         boolean retainable = box.selfRetainable;
         boolean backdrop = box.selfBackdrop;
         boolean filtered = !box.node.computedStyle().get(StylePropertyRegistry.FILTER).isNone();
+        boolean blends = false;
         for (int ci = 0; ci < box.hosted.size(); ci++) {
             Box child = box.hosted.get(ci);
+            ComputedStyle childStyle = child.node.computedStyle();
+            blends |= childStyle.get(StylePropertyRegistry.MIX_BLEND_MODE) != PaintBlend.NORMAL
+                    || child.blendsWithin && childStyle.get(StylePropertyRegistry.ISOLATION) != Isolation.ISOLATE;
             inner = Math.max(inner, Math.max(child.placeRevision, child.innerRevision));
             retainable &= child.retainable;
             // Glass inside a filter sees nothing behind this box
@@ -979,6 +1313,7 @@ public final class BoxTree {
         box.innerRevision = inner;
         box.retainable = retainable;
         box.hasBackdrop = backdrop;
+        box.blendsWithin = blends;
     }
 
     /**
@@ -1002,6 +1337,17 @@ public final class BoxTree {
      * kept at all — are recomputed here and only here, since {@code ComputedStyle} is immutable and is
      * compared by identity.</p>
      */
+    /**
+     * Whether its style changed what it paints. A box the compositor animates, or one that keeps its picture, is
+     * restyled as it moves in its transform and opacity alone, and those only move its composite: Blink's
+     * compositing-only difference, so its kept picture holds. Drawn in place, each segment's key has both.
+     */
+    private static boolean restyled(Box box, ComputedStyle style) {
+        if (box.wasStyle == style) return false;
+        return box.wasStyle == null || !(box.keepsPicture() || box.animatesOnCompositor())
+                || !ComputedStyle.sameExcept(box.wasStyle, style, CompositorAnimation.COMPOSITABLE);
+    }
+
     private boolean damageCheck(Box box) {
         Matrix4f m = box.localToWorld;
         ComputedStyle style = box.node.computedStyle();
@@ -1025,7 +1371,7 @@ public final class BoxTree {
                 && box.wasM30 == m.m30() && box.wasM31 == m.m31()) {
             return false;
         }
-        if (box.repaintRequested || box.wasStyle != style || box.wasWidth != box.width || box.wasHeight != box.height) {
+        if (box.repaintRequested || restyled(box, style) || box.wasWidth != box.width || box.wasHeight != box.height) {
             box.contentRevision = paintEpoch;
         }
         box.repaintRequested = false;
@@ -1048,7 +1394,8 @@ public final class BoxTree {
         // A subtree is keepable only while nothing in it paints out of state the tree cannot see. Glass kept in a
         // picture filters that picture alone, which is redrawn with what changed. @see UIElement#paintsDynamically
         box.selfBackdrop = BoxPainter.backdrop(box.node, style) != CgBackdropFilter.NONE;
-        box.selfRetainable = !box.node.paintsDynamically();
+        // A fixed box is not part of what a scroll above it moves, so nothing replays it as though it were
+        box.selfRetainable = !box.node.paintsDynamically() && box.fixedIn == null;
         return true;
     }
 
@@ -1070,7 +1417,7 @@ public final class BoxTree {
 
     /** {@link #composeInkBounds} before the box's own {@code filter}, which takes in its {@code overflow} clip. */
     private void composeSourceBounds(Box box) {
-        worldAabb(box, box.localInkL, box.localInkT, box.localInkR, box.localInkB, inkLocal);
+        aabb(box.localToWorld, box.localInkL, box.localInkT, box.localInkR, box.localInkB, inkLocal);
         box.inkX0 = inkLocal[0];
         box.inkY0 = inkLocal[1];
         box.inkX1 = inkLocal[2];
@@ -1088,11 +1435,11 @@ public final class BoxTree {
         }
         if (x1 <= x0 || y1 <= y0) return;
 
-        if (box.clips()) {
+        if (box.clips() && !box.letsFixedOut) {
             // The PADDING box, which is what both clip paths use -- BoxPainter's scissor and the
-            // default `overflow: hidden` mask alike.
-            FloatRect b = box.border();
-            worldAabb(box, b.left, b.top,
+            // default `overflow: hidden` mask alike -- or further under `overflow-clip-margin`.
+            FloatRect b = box.overflowEdges();
+            aabb(box.localToWorld, b.left, b.top,
                     Math.max(b.left, box.width() - b.right), Math.max(b.top, box.height() - b.bottom), inkClip);
             x0 = Math.max(x0, inkClip[0]);
             y0 = Math.max(y0, inkClip[1]);
@@ -1106,15 +1453,97 @@ public final class BoxTree {
         box.inkY1 = Math.max(box.inkY1, y1);
     }
 
-    /** The world-space axis-aligned bound of a rect given in {@code box}'s own space. */
-    private static void worldAabb(Box box, float left, float top, float right, float bottom, float[] out) {
-        Matrix4f m = box.localToWorld;
+    /**
+     * What {@code box} and its subtree paint, as {@code left, top, right, bottom} in the box's own space: the same however
+     * it is turned, where {@link Box#inkX0() its ink} bounds it as it stands. Found again only once something in it changed.
+     */
+    void restInk(Box box, float[] out) {
+        if (box.restInkRevision != box.innerRevision) {
+            inkIn(box, new Matrix4f(box.localToWorld).invert(), out);
+            box.restInkX0 = out[0];
+            box.restInkY0 = out[1];
+            box.restInkX1 = out[2];
+            box.restInkY1 = out[3];
+            box.restInkRevision = box.innerRevision;
+        }
+        out[0] = box.restInkX0;
+        out[1] = box.restInkY0;
+        out[2] = box.restInkX1;
+        out[3] = box.restInkY1;
+    }
+
+    private final Matrix4f inkPose = new Matrix4f();
+
+    /** {@link #composeInkBounds}'s answer in the space {@code toSpace} takes the world to, for a whole subtree. */
+    private void inkIn(Box box, Matrix4f toSpace, float[] out) {
+        Matrix4f m = inkPose.set(toSpace).mul(box.localToWorld);
+        aabb(m, box.localInkL, box.localInkT, box.localInkR, box.localInkB, out);
+        float x0 = out[0], y0 = out[1], x1 = out[2], y1 = out[3];
+        if (!box.hosted.isEmpty()) {
+            float clipX0 = -Float.MAX_VALUE, clipY0 = -Float.MAX_VALUE, clipX1 = Float.MAX_VALUE, clipY1 = Float.MAX_VALUE;
+            if (box.clips() && !box.letsFixedOut) {
+                FloatRect b = box.overflowEdges();
+                aabb(m, b.left, b.top, Math.max(b.left, box.width() - b.right), Math.max(b.top, box.height() - b.bottom), out);
+                clipX0 = out[0];
+                clipY0 = out[1];
+                clipX1 = out[2];
+                clipY1 = out[3];
+            }
+            for (int ci = 0; ci < box.hosted.size(); ci++) {
+                Box child = box.hosted.get(ci);
+                if (!child.hasInk()) continue;
+                inkIn(child, toSpace, out);
+                float cx0 = Math.max(out[0], clipX0), cy0 = Math.max(out[1], clipY0);
+                float cx1 = Math.min(out[2], clipX1), cy1 = Math.min(out[3], clipY1);
+                if (cx1 <= cx0 || cy1 <= cy0) continue;
+                x0 = Math.min(x0, cx0);
+                y0 = Math.min(y0, cy0);
+                x1 = Math.max(x1, cx1);
+                y1 = Math.max(y1, cy1);
+            }
+        }
+        CgFilter filter = box.filter(box.node.computedStyle());
+        if (!filter.isNone() && x1 > x0 && y1 > y0) {
+            inkPose.set(toSpace).mul(box.localToWorld);
+            filter.reach(inkPose.m00(), inkPose.m01(), inkPose.m10(), inkPose.m11(), out);
+            x0 -= out[0];
+            y0 -= out[1];
+            x1 += out[2];
+            y1 += out[3];
+        }
+        out[0] = x0;
+        out[1] = y0;
+        out[2] = x1;
+        out[3] = y1;
+    }
+
+    /** The axis-aligned bound of a rectangle seen through {@code m}. */
+    private static void aabb(Matrix4f m, float left, float top, float right, float bottom, float[] out) {
         float m00 = m.m00(), m10 = m.m10(), m30 = m.m30();
         float m01 = m.m01(), m11 = m.m11(), m31 = m.m31();
         float ax = m00 * left + m10 * top + m30, ay = m01 * left + m11 * top + m31;
         float bx = m00 * right + m10 * top + m30, by = m01 * right + m11 * top + m31;
         float cx = m00 * right + m10 * bottom + m30, cy = m01 * right + m11 * bottom + m31;
         float dx = m00 * left + m10 * bottom + m30, dy = m01 * left + m11 * bottom + m31;
+        float m03 = m.m03(), m13 = m.m13(), m33 = m.m33();
+        if (m03 != 0f || m13 != 0f || m33 != 1f) {
+            // In perspective each corner is divided by its distance; one behind the viewer bounds nothing
+            float wa = m03 * left + m13 * top + m33, wb = m03 * right + m13 * top + m33;
+            float wc = m03 * right + m13 * bottom + m33, wd = m03 * left + m13 * bottom + m33;
+            if (wa <= 0f || wb <= 0f || wc <= 0f || wd <= 0f) {
+                out[0] = out[1] = -1e6f;
+                out[2] = out[3] = 1e6f;
+                return;
+            }
+            ax /= wa;
+            ay /= wa;
+            bx /= wb;
+            by /= wb;
+            cx /= wc;
+            cy /= wc;
+            dx /= wd;
+            dy /= wd;
+        }
         out[0] = Math.min(Math.min(ax, bx), Math.min(cx, dx));
         out[1] = Math.min(Math.min(ay, by), Math.min(cy, dy));
         out[2] = Math.max(Math.max(ax, bx), Math.max(cx, dx));
@@ -1175,6 +1604,7 @@ public final class BoxTree {
     }
 
     void markDirty(Box box) {
+        if (box.inlineRun != null) inline.changed(taffy, box.inlineRun);
         // BLAMED: a layout at rest computes only because something asked, and the count cannot say who.
         if (CgTrace.isEnabled(UiTrace.BLAME)) UiTrace.blame("relayout", "com.crystalgui.ui.box", "com.crystalgui.ui.dom.UIElement", "com.crystalgui.style");
         if (taffy.containsNode(box.taffyId)) taffy.markDirty(box.taffyId);

@@ -1,0 +1,37 @@
+{
+ "composite": {
+  "inputs": "ff90fca51088719c",
+  "file": "5b6eefea54744d99",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "control": {
+  "inputs": "6e746e80b1d6fa90",
+  "file": "1ba9a3228ea49944",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "recolour": {
+  "inputs": "2ceeb53c9ee6cbd6",
+  "file": "0f00e4d7239e1e7a",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "spin": {
+  "inputs": "dee53e678cdfaf05",
+  "file": "27762623494036f1",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "timing": {
+  "inputs": "0318b27b25ace0b8",
+  "file": "e6dbf7be04d96ee2",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "together": {
+  "inputs": "a0886d1abff05cc9",
+  "file": "4beeedfe3cd2412c",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "trigger": {
+  "inputs": "4af549507a5f4490",
+  "file": "eba3600d988c50de",
+  "cursor": "40b74ba2c589d5ac"
+ }
+}

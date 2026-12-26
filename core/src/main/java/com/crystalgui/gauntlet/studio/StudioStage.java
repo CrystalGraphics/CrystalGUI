@@ -7,6 +7,9 @@ import com.crystalgui.style.sheet.StyleSheetRegistry;
 import com.crystalgui.template.UiTemplates;
 import com.crystalgui.ui.dom.ShadowRoot;
 import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.widget.overlay.Tooltip;
+import com.crystalgui.widget.svg.SvgElement;
+import com.crystalgui.widget.text.UIText;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -24,12 +27,20 @@ import java.util.List;
  * <p>An element with the class {@value #SHADOW} keeps its children in its shadow tree, not its light tree, and one with
  * {@value #SCOPED} has the lane's {@code studio:scoped} sheet in its shadow root, as Java gives a widget a scoped
  * stylesheet: a document can say neither itself.</p>
+ *
+ * <p>A {@code text} with the class {@value #SVG} is SVG markup, and the {@code svg} it describes stands in its place.</p>
+ *
+ * <p>A {@code tooltip} in a document is the tooltip of the element holding it, shown by pointing there, with the
+ * tooltip's classes. One with the class {@value #SHOWN} stands where it is instead. Its text is
+ * {@code label|shortcut|description}, the last two optional.</p>
  */
 final class StudioStage {
 
-    static final String SHADOW = "studio-shadow", SCOPED = "studio-scoped";
+    static final String SHADOW = "studio-shadow", SCOPED = "studio-scoped", SHOWN = "studio-tooltip-shown",
+            SVG = "studio-svg";
     private static final String SHEET = "studio:stage", SCOPED_SHEET = "studio:scoped";
 
+    // Threads: guarded by the class
     private static final List<StudioStage> LANES = new ArrayList<>();
 
     final ApplicationKind kind;
@@ -76,8 +87,49 @@ final class StudioStage {
             String made = lane.document;
             UIElement root = UiTemplates.parse(made, "the studio's stage").inflate();
             shadow(root, lane.sheet(SCOPED_SHEET));
-            append(root);
+            tooltips(root);
+            UIElement page = svgs(root);
+            append(page);
             lane.shown = made;
+        }
+
+        /** {@code element} with every svg in it drawn; what stands in its own place. */
+        private static UIElement svgs(UIElement element) {
+            if (element instanceof UIText markup && markup.hasClass(SVG)) {
+                SvgElement svg = SvgElement.parse(markup.getText());
+                if (svg == null) throw new StudioFault("a stage's svg isn't SVG");
+                return svg;
+            }
+            for (UIElement child : new ArrayList<>(element.children())) {
+                UIElement drawn = svgs(child);
+                if (drawn == child) continue;
+                int at = element.indexOf(child);
+                element.remove(child);
+                element.insertAt(at, drawn);
+            }
+            return element;
+        }
+
+        private static void tooltips(UIElement element) {
+            for (UIElement child : new ArrayList<>(element.children())) tooltips(child);
+            if (!(element instanceof Tooltip tooltip)) return;
+            String[] said = tooltip.getBaseText().split("\\|", 3);
+            tooltip.setText(said[0])
+                    .setShortcut(said.length > 1 ? said[1] : null)
+                    .setDescription(said.length > 2 ? said[2] : null);
+            if (tooltip.hasClass(SHOWN)) {
+                tooltip.presentInline().setState(Tooltip.OPEN_STATE, true);
+                return;
+            }
+            UIElement anchor = element.parentElement();
+            anchor.remove(tooltip);
+            anchor.whileConnected(() -> {
+                Tooltip attached = Tooltip.attach(anchor, tooltip.getBaseText())
+                        .setShortcut(tooltip.getShortcut())
+                        .setDescription(tooltip.getDescription());
+                for (String name : tooltip.classes()) attached.addClass(name);
+                return attached::detach;
+            });
         }
 
         private static void shadow(UIElement element, String scoped) {

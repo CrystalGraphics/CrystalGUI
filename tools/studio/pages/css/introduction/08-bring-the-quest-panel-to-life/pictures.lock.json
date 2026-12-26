@@ -1,51 +1,51 @@
 {
  "answer-title": {
-  "inputs": "fc662868f12d4e44",
-  "file": "eafa11328deaa0a3",
+  "inputs": "d5e34be2a8bf73f9",
+  "file": "5eaf44e36b55a4ed",
   "cursor": "40b74ba2c589d5ac"
  },
  "button-built-in-outline": {
-  "inputs": "1c7984b55ea5284d",
-  "file": "876f510b034a35fb"
+  "inputs": "b3c012f915af3caf",
+  "file": "e0fe58a8183083bd"
  },
  "button-disabled": {
-  "inputs": "724e2eee5d1a557c",
-  "file": "2dc0b831bd63c001"
+  "inputs": "c9d243af96050d02",
+  "file": "e72f95cc96a314f4"
  },
  "button-hovered": {
-  "inputs": "55d514eb4c35d0ff",
-  "file": "7dc1a49686606a3b",
+  "inputs": "81418c7ad8829f59",
+  "file": "23e58ffe667cc2fe",
   "cursor": "40b74ba2c589d5ac"
  },
  "button-not-hovered": {
-  "inputs": "50903b85f6753c9f",
-  "file": "dad0b613e9b6e1fd"
+  "inputs": "7ae8d19d5b58db6d",
+  "file": "9d2259eb67a2f9c5"
  },
  "button-outline": {
-  "inputs": "6f21a428e43cab72",
-  "file": "96541b5e200eb8fe"
+  "inputs": "bfb9250affb781d3",
+  "file": "4e729a418adacf78"
  },
  "button-pressed": {
-  "inputs": "72badf11b8bc9d1c",
-  "file": "b5611fd54c1e4612",
+  "inputs": "0f6da95c1370e456",
+  "file": "374f5107a5f3ee44",
   "cursor": "40b74ba2c589d5ac"
  },
  "button-transition": {
-  "inputs": "f389cf22d891e85a",
-  "file": "562ab7a1522be377",
+  "inputs": "070b5c290476826d",
+  "file": "fbd4fb63b6a8119e",
   "cursor": "40b74ba2c589d5ac"
  },
  "strip-hovered": {
-  "inputs": "d6b177c4520f7181",
-  "file": "b7e0b670a3f98e3d",
+  "inputs": "a04cd7d174869292",
+  "file": "df7810699e44b777",
   "cursor": "40b74ba2c589d5ac"
  },
  "strip-not-hovered": {
-  "inputs": "82f9dfde21337a9e",
-  "file": "dad0b613e9b6e1fd"
+  "inputs": "28dc14899678936d",
+  "file": "9d2259eb67a2f9c5"
  },
  "switch-on": {
-  "inputs": "3a8df7e34a11ce13",
-  "file": "29e7caa0f56b2b9f"
+  "inputs": "18e6c4708bef0b6b",
+  "file": "9fdd650bad424876"
  }
 }

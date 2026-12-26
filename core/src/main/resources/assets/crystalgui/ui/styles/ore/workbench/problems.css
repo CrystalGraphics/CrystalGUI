@@ -1,0 +1,5 @@
+/* The button that chooses what's listed keeps its built-in look. */
+
+.problems-view-options {
+    all: revert;
+}

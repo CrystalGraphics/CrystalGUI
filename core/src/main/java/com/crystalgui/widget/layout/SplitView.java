@@ -32,11 +32,11 @@ import java.util.List;
  * <h3>Layout</h3>
  * <pre>
  * splitview            (row, or column when vertical; paints nothing itself)
- * ├── __split-pane__ __first__     pane 0        flex-grow = weight
- * ├── __divider__                   divider 0     fixed size, hit-testable, owns the drag
- * ├── __split-pane__ __second__     pane 1        flex-grow = weight
- * ├── __divider__                   divider 1     (only once there are three panes)
- * └── __split-pane__                pane 2…
+ * ├── .split-pane                  pane 0        flex-grow = weight
+ * ├── .split-divider                divider 0     fixed size, hit-testable, owns the drag
+ * ├── .split-pane                   pane 1        flex-grow = weight
+ * ├── .split-divider                divider 1     (only once there are three panes)
+ * └── .split-pane                   pane 2…
  * </pre>
  *
  * <h3>Why n and not two</h3>
@@ -126,22 +126,18 @@ public class SplitView extends UIElement implements MinimumSize {
         VERTICAL
     }
 
-    /** Pane 0. Named for the two-pane case, which is still the overwhelming majority of uses. */
-    public static final String FIRST_CLASS = "__first__";
-    public static final String DIVIDER_CLASS = "__divider__";
-    /** Pane 1. */
-    public static final String SECOND_CLASS = "__second__";
+    public static final String DIVIDER_CLASS = "split-divider";
     /**
      * On <b>every</b> pane, so a theme can style them uniformly however many there are.
      *
-     * <p>Deliberately not {@code __pane__}: that is {@link Tab}'s class, and a theme rule written against
+     * <p>Deliberately not {@code tab-pane}: that is {@link Tab}'s class, and a theme rule written against
      * it would hit both widgets unless every author remembered to scope it.</p>
      */
-    public static final String PANE_CLASS = "__split-pane__";
+    public static final String PANE_CLASS = "split-pane";
 
     /** Present on the root exactly while the orientation is {@link Orientation#VERTICAL}, so a
-     * stylesheet can flip the divider's own axis ({@code splitview.__vertical__ .__divider__}). */
-    public static final String VERTICAL_CLASS = "__vertical__";
+     * stylesheet can flip the divider's own axis ({@code splitview:state(vertical) > .split-divider}). */
+    public static final String VERTICAL_STATE = "vertical";
     /**
      * On the root while a divider drag is running, so the sheet can keep the resize cursor up for the
      * whole gesture.
@@ -151,7 +147,7 @@ public class SplitView extends UIElement implements MinimumSize {
      * it the cursor is correct while hovering the divider, reverts to the default arrow the moment you
      * press, and only comes back if you happen to release over the divider again.</p>
      */
-    public static final String DRAGGING_CLASS = "__dragging__";
+    public static final String DRAGGING_STATE = "dragging";
 
     /** Fires whenever the split actually moves, from any source. */
     public final Signal.Value<Float> onPercentageChanged = new Signal.Value<>();
@@ -195,7 +191,7 @@ public class SplitView extends UIElement implements MinimumSize {
         // is package-private to com.crystalgui.ui and this class lives in ui.elements. Listening on
         // the bubble path and filtering on the target gets both: the divider stays the hit-test
         // target (so its :hover works), and a press anywhere in a pane is ignored.
-        this.events.getGroup(MouseEvent.Down.class).attachListener((el, event) -> {
+        this.events.getGroup(MouseEvent.Down.class).connect(event -> {
             if (!isEnabled()) return;
             // Resolved from the event, never captured: dividers are inserted and removed as panes come
             // and go, so an index closed over at construction would move the wrong one the moment the
@@ -203,7 +199,7 @@ public class SplitView extends UIElement implements MinimumSize {
             int index = dividers.indexOf(((UIElement) event.getTarget()));
             if (index < 0) return;
             beginDrag(index, event.getPosition().x(), event.getPosition().y());
-        }, false, true);
+        });
 
         this.events.getGroup(KeyboardEvent.Down.class).attachListener((el, event) -> {
             if (!isEnabled()) return;
@@ -298,7 +294,7 @@ public class SplitView extends UIElement implements MinimumSize {
     /**
      * What a peer is told about: <b>what is in the panes</b>, never the panes themselves.
      *
-     * <p>A {@code __split-pane__} is a wrapper this widget makes so a theme can reach one, and the
+     * <p>A {@code .split-pane} is a wrapper this widget makes so a theme can reach one, and the
      * divider is its own. Describing them would have the far side rebuild its own panes in the
      * constructor and then be told to adopt three more - which a split view refuses, so decoding threw
      * {@code takes no public children} outright. The panes come back from the WEIGHTS, which are state;
@@ -433,36 +429,9 @@ public class SplitView extends UIElement implements MinimumSize {
                 dividers.add(index - 1, newDivider);
             }
         }
-        renamePaneClasses();
         return element;
     }
 
-    /**
-     * Keeps {@code __first__} and {@code __second__} on the panes that actually <em>are</em> first and
-     * second.
-     *
-     * <p>No shipped sheet targets them today, but they are public constants and part of the widget's
-     * contract, so a theme may. A pane inserted at the front has to take the class with it, or the rule
-     * stays on whatever used to be there and the new leading pane gets nothing — the same positional
-     * bookkeeping {@code TabView}'s strip does.</p>
-     */
-    private void renamePaneClasses() {
-        for (int i = 0; i < panes.size(); i++) {
-            UIElement element = panes.get(i).element;
-            setClass(element, PANE_CLASS, true);
-            setClass(element, FIRST_CLASS, i == 0);
-            setClass(element, SECOND_CLASS, i == 1);
-        }
-    }
-
-    private static void setClass(UIElement element, String cssClass, boolean present) {
-        if (present == element.hasClass(cssClass)) return;
-        if (present) {
-            element.addClass(cssClass);
-        } else {
-            element.removeClass(cssClass);
-        }
-    }
 
     /**
      * Panes clip, and size from their weight alone.
@@ -484,7 +453,7 @@ public class SplitView extends UIElement implements MinimumSize {
      * zero.</p>
      *
      * <p>That is a real bug and it shipped: two dock panels side by side put a {@code SplitView} above
-     * every group, and the shader graph — {@code shadergrapheditor > __shader-content__ > graphview}, all
+     * every group, and the shader graph — {@code shadergrapheditor > .shader-content > graphview}, all
      * three growing — came out <b>376px, 0px, 0px</b>. The pane was the right size, the widget was the
      * right size, and everything inside it was gone. A single panel has no split above it, which is why it
      * only appeared when the emitted source moved into a pane of its own, and why dragging the divider
@@ -713,8 +682,8 @@ public class SplitView extends UIElement implements MinimumSize {
      * <h3>Reading only the pane was the whole of the remaining bug</h3>
      *
      * <p>A pane is not the element a caller styles. {@code addPaneInternal} makes its own
-     * {@code __split-pane__} wrapper and the caller's element goes <em>inside</em> it, so a rule like
-     * {@code workbench .__region-sidebar__ { min-width: 120px }} lands one level below what this was
+     * {@code .split-pane} wrapper and the caller's element goes <em>inside</em> it, so a rule like
+     * {@code workbench regionhost:state(sidebar) { min-width: 120px }} lands one level below what this was
      * asking. The wrapper declares nothing, this answered "no limit", and the clamp was exactly as absent
      * as before the CSS half was written — the code above read correct and reached the wrong element.</p>
      *
@@ -842,9 +811,9 @@ public class SplitView extends UIElement implements MinimumSize {
         for (Pane pane : panes) configurePane(pane.element);
 
         if (vertical) {
-            addClass(VERTICAL_CLASS);
+            setState(VERTICAL_STATE, true);
         } else {
-            removeClass(VERTICAL_CLASS);
+            setState(VERTICAL_STATE, false);
         }
         return this;
     }
@@ -908,7 +877,7 @@ public class SplitView extends UIElement implements MinimumSize {
 
         float travel = travelLength();
         float total = totalWeight();
-        addClass(DRAGGING_CLASS);
+        setState(DRAGGING_STATE, true);
         Drag.start(this, rawMouseX, rawMouseY,
                 // Delta from the grab point, not absolute: grabbing the divider anywhere along its
                 // thickness must not teleport it so its centre lands under the cursor.
@@ -921,12 +890,12 @@ public class SplitView extends UIElement implements MinimumSize {
 
                     @Override
                     public void onDragEnd(float mx, float my) {
-                        removeClass(DRAGGING_CLASS);
+                        setState(DRAGGING_STATE, false);
                     }
 
                     @Override
                     public void onDragCancel() {
-                        removeClass(DRAGGING_CLASS);
+                        setState(DRAGGING_STATE, false);
                     }
                 });
     }

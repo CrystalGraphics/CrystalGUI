@@ -2,6 +2,7 @@ package com.crystalgui.desktop.notification;
 
 import com.crystalgui.core.notify.Notification;
 import com.crystalgui.core.notify.NotificationService;
+import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.text.UIText;
 import com.crystalgui.ui.input.FocusPolicy;
@@ -30,27 +31,27 @@ import java.util.Locale;
  *
  * <p>This was a static {@code build()} handing back an opaque {@link UIElement}, which meant a consumer
  * wanting to update a card had to <b>find its way back in through the selector engine</b> — a
- * {@code querySelector(".__message__")} per repeat, matching on a CSS class as though from outside. Both
+ * {@code querySelector(".notification-title")} per repeat, matching on a CSS class as though from outside. Both
  * consumers did it, and both then had to cope with it returning null. Holding the label in a field makes
  * a repeat a {@code setText} and makes the class name a styling detail again rather than a lookup key.</p>
  */
 public class NotificationCard extends UIElement {
 
-    // The classes the sheet styles a card by: shared with the workbench's list, which lays the same cards out.
-    public static final String ENTRY_CLASS = "__notification__";
-    public static final String ICON_CLASS = "__severity__";
-    public static final String MESSAGE_CLASS = "__message__";
-    public static final String TIME_CLASS = "__time__";
-    public static final String DETAIL_CLASS = "__detail__";
-    public static final String ACTIONS_CLASS = "__actions__";
-    public static final String ATTRIBUTION_CLASS = "__attribution__";
-    public static final String ATTRIBUTION_DOT_CLASS = "__attribution-dot__";
-    public static final String ATTRIBUTION_TEXT_CLASS = "__attribution-text__";
-    public static final String HAS_ACTIONS_CLASS = "__has-actions__";
-    public static final String ACTION_CLASS = "__action__";
-    public static final String ACTION_SECONDARY_CLASS = "__action-secondary__";
-    public static final String ENTRY_HEAD_CLASS = "__entry-head__";
-    public static final String CLOSE_CLASS = "__close__";
+    public static final Name NAME = Name.of("notificationcard");
+
+    public static final String ICON_CLASS = "notification-icon";
+    public static final String TITLE_CLASS = "notification-title";
+    public static final String TIME_CLASS = "notification-time";
+    public static final String DETAIL_CLASS = "notification-detail";
+    public static final String ACTIONS_CLASS = "notification-actions";
+    public static final String SOURCE_CLASS = "notification-source";
+    public static final String SOURCE_DOT_CLASS = "notification-source-dot";
+    public static final String SOURCE_NAME_CLASS = "notification-source-name";
+    public static final String HAS_ACTIONS_STATE = "has-actions";
+    public static final String ACTION_CLASS = "notification-action";
+    public static final String SECONDARY_STATE = "secondary";
+    public static final String HEAD_CLASS = "notification-head";
+    public static final String CLOSE_CLASS = "notification-close";
     public static final String SEVERITY_PREFIX = "severity-";
 
 
@@ -59,8 +60,8 @@ public class NotificationCard extends UIElement {
     private final UIElement head;
 
     public NotificationCard(Notification notification) {
+        super(NAME);
         this.notification = notification;
-        addClass(ENTRY_CLASS);
 
         UIElement icon = new UIElement();
         icon.addClass(ICON_CLASS);
@@ -72,7 +73,7 @@ public class NotificationCard extends UIElement {
         icon.setHitTest(false);
 
         message = new UIText(titleOf(notification));
-        message.addClass(MESSAGE_CLASS);
+        message.addClass(TITLE_CLASS);
         message.setHitTest(false);
         // SIZED BY ITS BOX, AND IT HAS TO SAY SO. The sheet gives this `flex-grow: 1; flex-shrink: 1;
         // min-width: 0` -- it takes the row's width and wraps against it. But the auto-detect decides
@@ -92,7 +93,7 @@ public class NotificationCard extends UIElement {
         // it should never have shrunk at all.
 
         UIElement head = new UIElement();
-        head.addClass(ENTRY_HEAD_CLASS);
+        head.addClass(HEAD_CLASS);
         head.append(icon);
         head.append(message);
         // BESIDE THE TIMESTAMP, because it is the same kind of thing: both say something ABOUT the event
@@ -101,19 +102,19 @@ public class NotificationCard extends UIElement {
         // change it describes.
         if (!notification.getAttribution().isEmpty()) {
             UIElement attribution = new UIElement();
-            attribution.addClass(ATTRIBUTION_CLASS);
+            attribution.addClass(SOURCE_CLASS);
             attribution.setHitTest(false);
 
             // A DRAWN MARK. It was a middle dot inside the string, which put it at the mercy of the font
             // -- a missing glyph draws a blank advance rather than failing -- and left it unsizeable,
             // since a character takes its line's font size or nothing.
             UIElement mark = new UIElement();
-            mark.addClass(ATTRIBUTION_DOT_CLASS);
+            mark.addClass(SOURCE_DOT_CLASS);
             mark.setHitTest(false);
             attribution.append(mark);
 
             UIText who = new UIText(notification.getAttribution());
-            who.addClass(ATTRIBUTION_TEXT_CLASS);
+            who.addClass(SOURCE_NAME_CLASS);
             who.setHitTest(false);
             attribution.append(who);
             head.append(attribution);
@@ -137,7 +138,7 @@ public class NotificationCard extends UIElement {
         boolean silenceable = notification.getNeverShowAgainId() != null;
         if (!notification.actions().isEmpty() || !notification.secondaryActions().isEmpty()
                 || silenceable) {
-            addClass(HAS_ACTIONS_CLASS);
+            setState(HAS_ACTIONS_STATE, true);
             UIElement actions = new UIElement();
             actions.addClass(ACTIONS_CLASS);
             for (Notification.Action action : notification.actions()) {
@@ -162,12 +163,12 @@ public class NotificationCard extends UIElement {
     private static UIText link(String label, Runnable run, boolean secondary) {
         UIText link = new UIText(label);
         link.addClass(ACTION_CLASS);
-        if (secondary) link.addClass(ACTION_SECONDARY_CLASS);
+        link.setState(SECONDARY_STATE, secondary);
         link.setFocusPolicy(FocusPolicy.CLICK);
-        link.onMouseDown.attachListener((element, event) -> {
+        link.onMouseDown.connect(event -> {
             event.stopPropagation();
             run.run();
-        }, false, true);
+        });
         return link;
     }
 
@@ -185,10 +186,10 @@ public class NotificationCard extends UIElement {
         UIElement close = new UIElement();
         close.addClass(CLOSE_CLASS);
         close.setFocusPolicy(FocusPolicy.CLICK);
-        close.onMouseDown.attachListener((element, event) -> {
+        close.onMouseDown.connect(event -> {
             event.stopPropagation();
             onClose.run();
-        }, false, true);
+        });
         head.append(close);
         return this;
     }

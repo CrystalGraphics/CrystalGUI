@@ -18,5 +18,9 @@ package com.crystalgui.style.property.visual.text;
 public enum TextDecorationLine {
     UNDERLINE,
     LINE_THROUGH,
-    OVERLINE
+    OVERLINE,
+    /** A wavy red underline, as a spelling checker marks a word. */
+    SPELLING_ERROR,
+    /** A wavy green one. */
+    GRAMMAR_ERROR
 }

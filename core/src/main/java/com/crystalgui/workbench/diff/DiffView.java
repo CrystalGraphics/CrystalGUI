@@ -1,6 +1,6 @@
 package com.crystalgui.workbench.diff;
 
-import com.crystalgui.ui.service.Animation;
+import com.crystalgui.ui.service.FrameScheduler;
 import com.crystalgui.core.signal.Signal;
 import com.crystalgui.text.TextPoint;
 import com.crystalgui.text.diff.DetailedDiff;
@@ -43,14 +43,13 @@ public final class DiffView extends UIElement {
     public static final Name NAME = Name.of("diffview");
 
 
-    public static final String CLASS = "__diff__";
-    public static final String TOOLBAR_CLASS = "__diff-toolbar__";
-    public static final String STATUS_CLASS = "__diff-status__";
-    public static final String PANES_CLASS = "__diff-panes__";
-    public static final String PANE_CLASS = "__diff-pane__";
-    public static final String PANE_TITLE_CLASS = "__diff-pane-title__";
-    public static final String PANE_EDITOR_CLASS = "__diff-editor__";
-    public static final String ACTIONS_CLASS = "__diff-actions__";
+    public static final String TOOLBAR_CLASS = "diff-toolbar";
+    public static final String STATUS_CLASS = "diff-status";
+    public static final String PANES_CLASS = "diff-panes";
+    public static final String PANE_CLASS = "diff-pane";
+    public static final String PANE_TITLE_CLASS = "diff-pane-title";
+    public static final String PANE_EDITOR_CLASS = "diff-editor";
+    public static final String ACTIONS_CLASS = "diff-actions";
 
     private final List<String> left;
     private List<DetailedDiff> diffs = List.of();
@@ -71,7 +70,6 @@ public final class DiffView extends UIElement {
     public DiffView(String leftTitle, String leftText, String rightTitle, String rightText) {
         super(NAME);
         this.left = LineDiff.lines(leftText);
-        addClass(CLASS);
 
         UIElement toolbar = new UIElement();
         toolbar.addClass(TOOLBAR_CLASS);
@@ -120,11 +118,11 @@ public final class DiffView extends UIElement {
         super.connected();
         UIDocument window = document();
         if (window == null) return;
-        window.animation().everyIfAbsent(this, tickHook);
+        window.scheduler().everyIfAbsent(this, tickHook);
     }
 
-    /** Held, so the service can tell it is already live. @see Animation#everyIfAbsent */
-    private final Animation.Hook tickHook = this::tickFrame;
+    /** Held, so the service can tell it is already live. @see FrameScheduler#everyIfAbsent */
+    private final FrameScheduler.Hook tickHook = this::tickFrame;
 
     private UIElement pane(String title, TextEditor editor) {
         UIElement pane = new UIElement();
@@ -258,7 +256,7 @@ public final class DiffView extends UIElement {
      * insertion. The blocks are the anchors.</p>
      */
     /** The per-frame hook, registered from {@link #connected()}. */
-    public boolean tickFrame(float delta) {
+    public void tickFrame(float delta) {
         float leftTop = leftPane.scrollTop();
         float rightTop = rightPane.scrollTop();
 
@@ -281,7 +279,6 @@ public final class DiffView extends UIElement {
 
         lastLeft = leftPane.scrollTop();
         lastRight = rightPane.scrollTop();
-        return true;
     }
 
     /** Translates a line between the two revisions, using the diff blocks as anchors. */

@@ -81,9 +81,11 @@ public final class EmojiMemory {
         }
     }
 
-    // All guarded by the class: documents on different threads share one player
+    // Documents on different threads share one player
+    // Threads: guarded by the class
     private static final LinkedHashSet<String> favourites = new LinkedHashSet<>();
     /** In the order each was first used, which breaks a tie. */
+    // Threads: guarded by the class
     private static final LinkedHashMap<String, Use> uses = new LinkedHashMap<>();
     private static int tone;
     private static boolean loaded;

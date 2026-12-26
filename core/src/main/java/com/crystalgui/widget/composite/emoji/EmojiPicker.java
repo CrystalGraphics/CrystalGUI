@@ -83,58 +83,58 @@ import java.util.Set;
 public final class EmojiPicker extends Popover implements DataProvider {
 
     /** On the picker. */
-    public static final String PICKER_CLASS = "__emoji-picker__";
+    public static final String PICKER_STATE = "emoji-picker";
     /** On the top bar, holding the search box and {@link #TONE_CLASS}. */
-    public static final String HEADER_CLASS = "__emoji-picker-header__";
+    public static final String HEADER_CLASS = "emoji-picker-header";
     /** On the skin tone button, on the popover of tones it opens and on each tone in it. */
-    public static final String TONE_CLASS = "__emoji-picker-tone__";
-    public static final String TONES_CLASS = "__emoji-picker-tones__";
-    public static final String TONE_CHOICE_CLASS = "__emoji-picker-tone-choice__";
+    public static final String TONE_CLASS = "emoji-picker-tone";
+    public static final String TONES_CLASS = "emoji-picker-tones";
+    public static final String TONE_CHOICE_CLASS = "emoji-picker-tone-choice";
     /** On everything under the header: the rail, then {@link #MAIN_CLASS}. */
-    public static final String BODY_CLASS = "__emoji-picker-body__";
-    public static final String MAIN_CLASS = "__emoji-picker-main__";
+    public static final String BODY_CLASS = "emoji-picker-body";
+    public static final String MAIN_CLASS = "emoji-picker-main";
     /**
      * On the category rail, each category's button, the button's mark at the rail's left edge and its icon.
-     * {@link #SELECTED_CLASS} is on the category in view; each button also carries {@code __category-<id>__}.
+     * {@link #SELECTED_STATE} is on the category in view; each button also carries {@code __category-<id>__}.
      */
-    public static final String RAIL_CLASS = "__emoji-picker-rail__";
-    public static final String TAB_CLASS = "__emoji-picker-tab__";
-    public static final String TAB_MARK_CLASS = "__emoji-picker-tab-mark__";
-    public static final String ICON_CLASS = "__emoji-picker-icon__";
-    public static final String SELECTED_CLASS = "__selected__";
+    public static final String RAIL_CLASS = "emoji-picker-rail";
+    public static final String TAB_CLASS = "emoji-picker-tab";
+    public static final String TAB_MARK_CLASS = "emoji-picker-tab-mark";
+    public static final String ICON_CLASS = "emoji-picker-icon";
+    public static final String SELECTED_STATE = "selected";
     /** On the area holding the grid and the heading pinned over its top. */
-    public static final String SCROLL_CLASS = "__emoji-picker-scroll__";
-    public static final String PINNED_CLASS = "__emoji-picker-pinned__";
+    public static final String SCROLL_CLASS = "emoji-picker-scroll";
+    public static final String PINNED_CLASS = "emoji-picker-pinned";
     /** On the grid, each of its rows, a heading row ({@link #HEADING_ROW_CLASS} beside the row class) and each cell. */
-    public static final String GRID_CLASS = "__emoji-picker-grid__";
-    public static final String ROW_CLASS = "__emoji-picker-row__";
-    public static final String HEADING_ROW_CLASS = "__emoji-picker-heading-row__";
+    public static final String GRID_CLASS = "emoji-picker-grid";
+    public static final String ROW_CLASS = "emoji-picker-row";
+    public static final String HEADING_ROW_CLASS = "emoji-picker-heading-row";
     /** On a heading, in the grid or pinned: its icon, its name ({@link #HEADING_CLASS}) and its chevron. */
-    public static final String HEADING_BAR_CLASS = "__emoji-picker-heading-bar__";
-    public static final String HEADING_CLASS = "__emoji-picker-heading__";
-    public static final String CHEVRON_CLASS = "__emoji-picker-chevron__";
+    public static final String HEADING_BAR_CLASS = "emoji-picker-heading-bar";
+    public static final String HEADING_CLASS = "emoji-picker-heading";
+    public static final String CHEVRON_CLASS = "emoji-picker-chevron";
     /** On a heading whose category is folded. */
-    public static final String FOLDED_CLASS = "__folded__";
-    public static final String CELL_CLASS = "__emoji-picker-cell__";
+    public static final String FOLDED_STATE = "folded";
+    public static final String CELL_CLASS = "emoji-picker-cell";
     /** On the rail's line between the packs' buttons and Discord's categories'. */
-    public static final String SEPARATOR_CLASS = "__emoji-picker-separator__";
+    public static final String SEPARATOR_CLASS = "emoji-picker-separator";
     /** On the icon box holding a pack's icon: a square the picture's size, which the sheet rounds. */
-    public static final String PACK_FRAME_CLASS = "__emoji-picker-pack-frame__";
+    public static final String PACK_FRAME_CLASS = "emoji-picker-pack-frame";
     /** On a rail button's tooltip, which is the document's child rather than the picker's. */
-    public static final String TIP_CLASS = "__emoji-picker-tip__";
+    public static final String TIP_CLASS = "emoji-picker-tip";
     /** On a pack's icon, in its rail button and heading. */
-    public static final String PACK_ICON_CLASS = "__emoji-picker-pack-icon__";
+    public static final String PACK_ICON_CLASS = "emoji-picker-pack-icon";
     /** On the footer's "from" line and the pack's name in it, shown for a pack's emoji. */
-    public static final String PREVIEW_FROM_CLASS = "__emoji-picker-preview-from__";
-    public static final String PREVIEW_PACK_CLASS = "__emoji-picker-preview-pack__";
+    public static final String PREVIEW_FROM_CLASS = "emoji-picker-preview-from";
+    public static final String PREVIEW_PACK_CLASS = "emoji-picker-preview-pack";
     /** On the footer, the emoji under the pointer and its {@code :name:}. */
-    public static final String PREVIEW_CLASS = "__emoji-picker-preview__";
-    public static final String PREVIEW_EMOJI_CLASS = "__emoji-picker-preview-emoji__";
-    public static final String PREVIEW_NAME_CLASS = "__emoji-picker-preview-name__";
+    public static final String PREVIEW_CLASS = "emoji-picker-preview";
+    public static final String PREVIEW_EMOJI_CLASS = "emoji-picker-preview-emoji";
+    public static final String PREVIEW_NAME_CLASS = "emoji-picker-preview-name";
     /** On the footer's column of name and "from" line. */
-    public static final String PREVIEW_TEXT_CLASS = "__emoji-picker-preview-text__";
+    public static final String PREVIEW_TEXT_CLASS = "emoji-picker-preview-text";
     /** On an emoji's right-click menu. */
-    public static final String MENU_CLASS = "__emoji-picker-menu__";
+    public static final String MENU_CLASS = "emoji-picker-menu";
 
     private static final ContextMenu CELL_MENU = ContextMenu.builder()
             .styled(MENU_CLASS)
@@ -212,7 +212,7 @@ public final class EmojiPicker extends Popover implements DataProvider {
 
     public EmojiPicker(EmojiShortcodeTyping.Host host) {
         this.host = host;
-        addClass(PICKER_CLASS);
+        setState(PICKER_STATE, true);
         setMode(Mode.AUTO);
         setOffset(1f);
         fitsRoom(true);
@@ -279,17 +279,17 @@ public final class EmojiPicker extends Popover implements DataProvider {
         EmojiCommands.register();
 
         // ESCAPE CLOSES IT HERE, before it bubbles on: attached beside an editor, the editor's own keys took it first
-        events.getGroup(KeyboardEvent.Down.class).attachListener((element, event) -> {
+        events.getGroup(KeyboardEvent.Down.class).connect(event -> {
             // An emoji's menu closes itself, and only itself
             if (event.getKeyCode() != CgKeyCodes.KEY_ESCAPE || !isOpen() || inMenu((UIElement) event.getTarget())) return;
             if (tones != null && tones.isOpen()) tones.hide();
             else hide();
             event.preventDefault();
             event.stopPropagation();
-        }, false, true);
+        });
         // A press on the picker's own scenery leaves the caret in the search box
         setRetainsFocus(true);
-        events.getGroup(KeyboardEvent.Down.class).attachListener((element, event) -> typeIntoSearch(event), false, true);
+        events.getGroup(KeyboardEvent.Down.class).connect(event -> typeIntoSearch(event));
     }
 
     private static boolean inMenu(@Nullable UIElement at) {
@@ -342,9 +342,8 @@ public final class EmojiPicker extends Popover implements DataProvider {
     protected void connected() {
         super.connected();
         UIDocument document = document();
-        if (document != null) document.animation().afterLayout(this, delta -> {
+        if (document != null) document.scheduler().afterLayout(this, delta -> {
             if (isOpen()) follow();
-            return true;
         });
     }
 
@@ -499,7 +498,7 @@ public final class EmojiPicker extends Popover implements DataProvider {
     }
 
     private String categoryClass(int index) {
-        return "__category-" + sections.get(index).id() + "__";
+        return "emoji-category-" + sections.get(index).id();
     }
 
     private static UIElement part(String className) {
@@ -511,11 +510,11 @@ public final class EmojiPicker extends Popover implements DataProvider {
     /** A left press runs {@code action} and takes nothing else: focus stays in the search box. */
     private static void press(UIElement element, Runnable action) {
         element.setHitTest(true);
-        element.onMouseDown.attachListener((target, event) -> {
+        element.onMouseDown.connect(event -> {
             if (event.getButtonId() != CgMouseCodes.LEFT_BUTTON) return;
             event.preventDefault();
             action.run();
-        }, false, true);
+        });
     }
 
     private void toggleTones() {
@@ -523,7 +522,7 @@ public final class EmojiPicker extends Popover implements DataProvider {
             tones = new Popover().restoresFocus(false);
             tones.setRetainsFocus(true);
             tones.events.getGroup(KeyboardEvent.Down.class)
-                    .attachListener((element, event) -> typeIntoSearch(event), false, true);
+                    .connect(event -> typeIntoSearch(event));
             tones.setMode(Mode.AUTO);
             tones.addClass(TONES_CLASS);
             tones.setOffset(4f);
@@ -625,8 +624,8 @@ public final class EmojiPicker extends Popover implements DataProvider {
             shownCategory = current;
             pinned.show(current);
             for (int i = 0; i < tabs.size(); i++) {
-                if (i == current) tabs.get(i).addClass(SELECTED_CLASS);
-                else tabs.get(i).removeClass(SELECTED_CLASS);
+                if (i == current) tabs.get(i).setState(SELECTED_STATE, true);
+                else tabs.get(i).setState(SELECTED_STATE, false);
             }
             reveal(tabs.get(current));
         }
@@ -678,8 +677,8 @@ public final class EmojiPicker extends Popover implements DataProvider {
             picture.setText(section.icon() == null ? "" : section.icon());
             picture.setDisplayed(section.icon() != null);
             icon.toggleClass(PACK_FRAME_CLASS, section.icon() != null);
-            if (folded.contains(section.id())) addClass(FOLDED_CLASS);
-            else removeClass(FOLDED_CLASS);
+            if (folded.contains(section.id())) setState(FOLDED_STATE, true);
+            else setState(FOLDED_STATE, false);
         }
     }
 
@@ -732,12 +731,12 @@ public final class EmojiPicker extends Popover implements DataProvider {
                 press(cell, () -> {
                     if (row.shown[at] != null) pick(row.shown[at]);
                 });
-                cell.onMouseEnter.attachListener((element, event) -> {
+                cell.onMouseEnter.connect(event -> {
                     if (row.shown[at] == null) return;
                     preview(row.shown[at]);
                     search.setPlaceholder(":" + row.shown[at].name() + ":");
-                }, false, true);
-                cell.onMouseLeave.attachListener((element, event) -> search.setPlaceholder(PLACEHOLDER), false, true);
+                });
+                cell.onMouseLeave.connect(event -> search.setPlaceholder(PLACEHOLDER));
                 row.cells[column] = cell;
                 row.append(cell);
             }

@@ -27,7 +27,6 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
-import com.crystalgui.ui.dom.Attribute;
 
 /**
  * {@link MenuBarView} and {@link MenuBuilder}.
@@ -179,7 +178,7 @@ public class MenuBarViewTest extends UiDocumentTestBase {
                 .toggledWhen(c -> on[0]).run(c -> ran.add("f.wrap")));
 
         MenuItem wrap = itemNamed(MenuBuilder.build(fileMenu, registry, root), "Wrap");
-        assertTrue("a toggle reserves its mark column", wrap.hasClass(MenuItem.CHECKABLE_CLASS));
+        assertTrue("a toggle reserves its mark column", wrap.hasState(MenuItem.CHECKABLE_STATE));
         assertTrue(wrap.isSelected());
 
         on[0] = false;
@@ -248,9 +247,9 @@ public class MenuBarViewTest extends UiDocumentTestBase {
     @Test
     public void theOpenTitleCarriesItsClassAndGivesItUp() {
         press(titleAt(0));
-        assertTrue(titleAt(0).hasClass(MenuBarView.OPEN_CLASS));
+        assertTrue(titleAt(0).hasState(MenuBarView.OPEN_STATE));
         press(titleAt(0));
-        assertFalse(titleAt(0).hasClass(MenuBarView.OPEN_CLASS));
+        assertFalse(titleAt(0).hasState(MenuBarView.OPEN_STATE));
     }
 
     @Test
@@ -505,7 +504,7 @@ public class MenuBarViewTest extends UiDocumentTestBase {
         frame();
         assertTrue(bar.isCollapsed());
         assertTrue("the bar says so, so a theme can restyle the whole row",
-                bar.hasClass(MenuBarView.COLLAPSED_CLASS));
+                bar.hasState(MenuBarView.COLLAPSED_STATE));
         assertEquals("a collapsed title takes no space", 0f,
                 widthOf(titleAt(1)), 0.01f);
     }
@@ -691,16 +690,8 @@ public class MenuBarViewTest extends UiDocumentTestBase {
     }
 
     private static int separatorsIn(Menu menu) {
-        int count = 0;
-        // A PART, not a class, and found by a DEEP query rather than a child walk. The codemod
-        // renamed the constant and left `hasClass`, so this asked whether a separator carried a CSS
-        // class called "separator" -- nothing does, so it counted zero and the sibling test asserting
-        // "no separator here" passed for free. And a menu's rows are composed through a slot, so the
-        // separators are not direct children of the items container either.
-        for (UIElement child : deepAll(menu, "." + Menu.SEPARATOR_PART)) {
-            if (Menu.SEPARATOR_PART.equals(child.get(Attribute.PART))) count++;
-        }
-        return count;
+        // A DEEP query: a menu\'s rows are composed through a slot, so the separators are not its direct children.
+        return deepAll(menu, "." + Menu.SEPARATOR_CLASS).size();
     }
 
     private static int countMenus(UIElement element) {

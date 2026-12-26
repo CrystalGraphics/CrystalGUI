@@ -1,5 +1,6 @@
 package com.crystalgui.ui.dom;
 
+import com.crystalgui.ui.service.TextSelection;
 import com.crystalgui.render.text.FontFamilyCache;
 import com.crystalgui.ui.service.AnchoredPlacement;
 import com.crystalgui.core.async.Broadcast;
@@ -15,9 +16,11 @@ import com.crystalgraphics.trace.CgTrace;
 import com.crystalgui.core.trace.UiTrace;
 import com.crystalgui.render.CgUiPaintContext;
 import com.crystalgui.style.StyleEngine;
+import com.crystalgui.style.animation.Animation;
+import com.crystalgui.style.animation.DocumentTimeline;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.box.BoxTree;
-import com.crystalgui.ui.service.Animation;
+import com.crystalgui.ui.service.FrameScheduler;
 import com.crystalgui.ui.service.Dismiss;
 import com.crystalgui.ui.service.Focus;
 import com.crystalgui.ui.service.Input;
@@ -111,7 +114,7 @@ public final class UIDocument extends UIElement {
     @Nullable
     private Focus focus;
     @Nullable
-    private Animation animation;
+    private FrameScheduler scheduler;
     @Nullable
     private Lifecycle lifecycle;
     @Nullable
@@ -123,6 +126,15 @@ public final class UIDocument extends UIElement {
         // Before any node is styled: services register more than names (a resize handle), and a tree built in
         // process decodes nothing that would bootstrap them. Idempotent.
         UIElementRegistry.bootstrap();
+        // The engine hands what Chromium's rule allows to the compositor that presents this document, if one does
+        styles.animations().compositor(this::compositesMotion,
+                () -> timeline().paused() ? 0 : timeline().playbackRate());
+    }
+
+    /** Whether a compositor presents this document's frames and plays its promoted animations. */
+    private boolean compositesMotion() {
+        Owner by = owner;
+        return by != null && by.compositesMotion();
     }
 
     // ── The frame thread ─────────────────────────────────────────────────────
@@ -454,18 +466,24 @@ public final class UIDocument extends UIElement {
     }
 
     /** One focus owner, one traversal, one inertness predicate — over focus navigation scopes. */
+    @Nullable
+    private TextSelection selection;
+
+    /** The text a player has selected in this document. */
+    public TextSelection selection() {
+        if (selection == null) selection = new TextSelection(this);
+        return selection;
+    }
+
     public Focus focus() {
         if (focus == null) focus = new Focus(this);
         return focus;
     }
 
-    /** Timelines and the per-frame hooks a tree is allowed to have. */
-    public Animation animation() {
-        if (animation == null) animation = new Animation(() -> {
-            Owner by = owner;
-            return by != null && by.compositesMotion();
-        });
-        return animation;
+    /** The document's frame callbacks: work each frame, after layout, on the next frame, and timers on its time. */
+    public FrameScheduler scheduler() {
+        if (scheduler == null) scheduler = new FrameScheduler(() -> timeline().nanos());
+        return scheduler;
     }
 
     // ── The top layer ────────────────────────────────────────────────────────
@@ -637,7 +655,7 @@ public final class UIDocument extends UIElement {
      *
      * <ul>
      *   <li>It stacks what it hosts by insertion and ignores {@code z-index}, per spec, so promoting again raises.</li>
-     *   <li>It takes no hit-test space ({@code ua/core.css}'s {@code top-layer} rule): only what is promoted into it
+     *   <li>It takes no hit-test space ({@code base/reset.css}'s {@code top-layer} rule): only what is promoted into it
      *       takes clicks.</li>
      * </ul>
      *
@@ -777,6 +795,8 @@ public final class UIDocument extends UIElement {
 
     private void runFrame(float deltaSeconds, float width, float height) {
         claimFrameThread();
+        // One time for the whole frame: every animation, transition and timer of it reads this
+        styles.getTimeline().sample();
         for (Runnable arrived; (arrived = inbox.poll()) != null; ) {
             UiSequence.checkpoint();
             arrived.run();
@@ -795,17 +815,19 @@ public final class UIDocument extends UIElement {
         remeasureForFonts();
         input().beginFrame();
         // Readings, not counts: a hook re-registered every frame without its twin dropped shows as growth here.
-        CgTrace.counter(UiTrace.FRAME, "anim-hooks", animation().hookCount());
-        CgTrace.counter(UiTrace.FRAME, "anim-after-layout-hooks", animation().afterLayoutCount());
+        CgTrace.counter(UiTrace.FRAME, "anim-hooks", scheduler().hookCount());
+        CgTrace.counter(UiTrace.FRAME, "anim-after-layout-hooks", scheduler().afterLayoutCount());
         long timed = CgTrace.stamp(UiTrace.FRAME);
-        animation().tick(deltaSeconds);
+        scheduler().tick(deltaSeconds);
         CgTrace.zoneDone(UiTrace.FRAME, "frame:hooks", timed);
+        styles.viewport(width, height);
         calculateStyle(deltaSeconds);
         timed = CgTrace.stamp(UiTrace.FRAME);
         layout(width, height);
         CgTrace.zoneDone(UiTrace.FRAME, "frame:layout", timed);
         // Before endFrame, so a placement made here is what the hover diff and the paint both see.
         timed = CgTrace.stamp(UiTrace.FRAME);
+        restyleForContainers(width, height);
         settleAfterLayout(width, height, deltaSeconds);
         CgTrace.zoneDone(UiTrace.FRAME, "frame:afterLayout", timed);
         timed = CgTrace.stamp(UiTrace.FRAME);
@@ -843,7 +865,7 @@ public final class UIDocument extends UIElement {
     private void settleAfterLayout(float width, float height, float deltaSeconds) {
         for (int pass = 0; pass < MAX_SETTLE_PASSES; pass++) {
             // Time passes once a frame, however many passes run.
-            if (!animation().tickAfterLayout(pass == 0 ? deltaSeconds : 0f)) break;
+            if (!scheduler().tickAfterLayout(pass == 0 ? deltaSeconds : 0f)) break;
             int before = boxes().layoutPasses();
             calculateStyle(0f);
             layout(width, height);
@@ -861,6 +883,15 @@ public final class UIDocument extends UIElement {
 
     /** A frame's worth of work with nothing drawn: style, then layout. */
     public void update(float width, float height) {
+        styles.viewport(width, height);
+        calculateStyle(0f);
+        layout(width, height);
+        restyleForContainers(width, height);
+    }
+
+    /** One more style and layout where a {@code @container} was asked about a size the layout then changed. */
+    private void restyleForContainers(float width, float height) {
+        if (!styles.containersResized()) return;
         calculateStyle(0f);
         layout(width, height);
     }
@@ -873,6 +904,110 @@ public final class UIDocument extends UIElement {
         boxes().paint(ctx);
         // Cursor art goes over everything, inside no scissor. @see CursorDecoration
         input().paintCursorDecoration(ctx);
+    }
+
+    /** The view transition running, if any. */
+    @Nullable
+    private ViewTransition viewTransition;
+
+    /**
+     * Runs {@code update} and animates what it changed, by each element's {@code view-transition-name}.
+     *
+     * <pre>{@code
+     * document.startViewTransition(() -> list.insertAt(0, row));
+     * }</pre>
+     *
+     * <p>One already running is skipped first. @see ViewTransition</p>
+     */
+    public ViewTransition startViewTransition(Runnable update) {
+        return startViewTransition(update, new String[0]);
+    }
+
+    /**
+     * {@link #startViewTransition(Runnable)} with types that CSS can tell apart:
+     *
+     * <pre>{@code
+     * document.startViewTransition(() -> show(next), "forwards");
+     * // :root:active-view-transition-type(forwards)::view-transition-old(root) { animation-name: leave-left; }
+     * }</pre>
+     */
+    public ViewTransition startViewTransition(Runnable update, String... types) {
+        if (viewTransition != null) viewTransition.skipTransition();
+        return viewTransition = new ViewTransition(this, this, update, types);
+    }
+
+    /**
+     * Every animation in the document, element by element in tree order: the web's {@code document.getAnimations()}.
+     * {@code getAnimations(false)} is the document element's own.
+     */
+    @Override
+    public List<Animation> getAnimations() {
+        return super.getAnimations(true);
+    }
+
+    /**
+     * The document's time, as the web's {@code document.timeline}: the frame clock read once a frame, with the
+     * document's own pause and playback rate. Every animation, transition and view transition here reads it.
+     *
+     * <pre>{@code
+     * double ms = document.timeline().currentTime();
+     * document.timeline().playbackRate(0.25);                 // slow motion, the whole document
+     * document.timeline().virtualClock(() -> now);            // a test's own time, in nanoseconds
+     * }</pre>
+     */
+    public DocumentTimeline timeline() {
+        return styles.getTimeline();
+    }
+
+    /**
+     * {@code element}'s document's time in seconds, as {@link #scheduler()} counts it: what a motion or a wait written in
+     * Java times itself by. The host's for an element in no document.
+     *
+     * <pre>{@code
+     * double started = UIDocument.timeOf(panel);
+     * double progress = (UIDocument.timeOf(panel) - started) / 0.25;   // over a quarter of a second
+     * }</pre>
+     */
+    public static double timeOf(UIElement element) {
+        UIDocument document = element.document();
+        return (document != null ? document.timeline().nanos() : DocumentTimeline.hostNanos()) / 1e9;
+    }
+
+    /** The scoped transitions running, by the element they cover. */
+    private final Map<UIElement, ViewTransition> scopedTransitions = new IdentityHashMap<>();
+
+    /** An element's own transition: {@link UIElement#startViewTransition}. */
+    ViewTransition startViewTransition(UIElement scope, Runnable update, String... types) {
+        ViewTransition running = scopedTransitions.get(scope);
+        if (running != null) running.skipTransition();
+        ViewTransition made = new ViewTransition(this, scope, update, types);
+        scopedTransitions.put(scope, made);
+        return made;
+    }
+
+    /** The scoped transition running on {@code scope}, or null. */
+    @Nullable
+    ViewTransition viewTransitionOn(UIElement scope) {
+        return scopedTransitions.get(scope);
+    }
+
+    /** Every view transition running: the document's, and those on elements. */
+    public List<ViewTransition> viewTransitions() {
+        if (viewTransition == null && scopedTransitions.isEmpty()) return List.of();
+        List<ViewTransition> out = new ArrayList<>(scopedTransitions.values());
+        if (viewTransition != null) out.add(0, viewTransition);
+        return out;
+    }
+
+    /** The view transition running, or null. */
+    @Nullable
+    public ViewTransition viewTransition() {
+        return viewTransition;
+    }
+
+    void finished(ViewTransition transition) {
+        if (viewTransition == transition) viewTransition = null;
+        scopedTransitions.values().remove(transition);
     }
 
     /**
@@ -911,7 +1046,22 @@ public final class UIDocument extends UIElement {
     /** Runs the style pass: re-matches what is dirty, ticks transitions. */
     public void calculateStyle(float deltaSeconds) {
         require("the style pass");
+        // Read again here for a pass outside a frame; within a frame the clock reads what the frame's start read
+        styles.getTimeline().sample();
         styles.calculateStyle(deltaSeconds);
+        boolean moved = styles.takeRestyled() | countersStale;
+        countersStale = false;
+        if (!moved || !styles.counts()) return;
+        CounterWalk.update(this);
+        // A box it made has yet to be matched
+        if (styles.hasPendingMatches()) styles.calculateStyle(0f);
+    }
+
+    /** Whether the tree or an attribute moved since counters were last walked. */
+    private boolean countersStale;
+
+    void countersStale() {
+        countersStale = true;
     }
 
     /**
@@ -935,6 +1085,7 @@ public final class UIDocument extends UIElement {
         if (self != null) into.add(self);
         for (UIElement child : at.children()) collect(child, into);
         if (self != null && self.shadowRoot() != null) collect(self.shadowRoot(), into);
+        if (self != null && self.generatedRoot != null) collect(self.generatedRoot, into);
     }
 
     // ── Ids ──────────────────────────────────────────────────────────────────
@@ -950,7 +1101,8 @@ public final class UIDocument extends UIElement {
     }
 
     void index(UIElement node) {
-        if (!node.id().isEmpty()) byId.putIfAbsent(node.id(), node);
+        // A use's copy keeps its id for selectors and is never what that id names
+        if (!node.id().isEmpty() && !node.takesOuterRules()) byId.putIfAbsent(node.id(), node);
     }
 
     void unindex(UIElement node) {

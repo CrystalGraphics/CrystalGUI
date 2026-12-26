@@ -1,0 +1,193 @@
+# The pictures in docs/css/reference/layout/positioning/anchor-positioning.md
+#   python tools/studio/studio.py take css/reference/layout/positioning/anchor-positioning
+
+page = "docs/css/reference/layout/positioning/anchor-positioning.md"
+images = "docs/images/css/reference/layout/positioning/anchor-positioning"
+examples = []
+
+[[picture]]
+name = "overview"
+narrow = true
+window = [20, 20, 290, 262]
+css = """
+.stage { width: 100%; height: 100%; }
+.field { width: 100%; height: 100%; position: relative; background: #475569; }
+text { color: #f8fafc; font-size: 17px; white-space: nowrap; }
+.who { position: absolute; left: 100px; top: 84px; width: 90px; height: 44px; align-items: center; justify-content: center; border-radius: 10px; background: #8c6a2f; anchor-name: --it; }
+.f { position: absolute; position-anchor: --it; padding: 5px 8px; border-radius: 8px; background: #ffd257; }
+.f text { color: #1b140e; font-weight: bold; font-size: 15px; }
+.name { position-area: top left; margin: 0 4px 4px 0; background: #7be08a; }
+.hint { position-area: top; margin-bottom: 7px; }
+.badge { position-area: top right; margin: 0 0 -10px -12px; min-width: 28px; align-items: center; border-radius: 14px; background: #e05252; }
+.badge text { color: #ffffff; }
+.off { position-area: left; margin-right: 6px; background: #2f3a4a; }
+.off text { color: #cbd5e1; }
+.lock { position-area: center; background: #14161be0; }
+.lock text { color: #ff9a9a; }
+.stat { position-area: right; margin-left: 5px; padding: 5px 6px; background: #7cc4ff; }
+.typing { position-area: bottom left; margin: 4px -40px 0 0; background: #e8edf5; }
+.menu { position-area: bottom; margin-top: 5px; flex-direction: column; align-items: center; gap: 3px; min-width: 90px; background: #2f3a4a; }
+.menu text { color: #f8fafc; font-weight: normal; }
+.sale { position-area: bottom right; margin: -10px 0 0 -18px; background: #c084fc; }
+"""
+crop = ".field"
+around = 0
+columns = 3
+scale = 4
+cursor = false
+panel = [
+    { label = "position-area: top left;", stage = { class = "stage", children = [{ class = "field", children = [{ class = "who", children = [{ kind = "text", text = "Steve" }] }, { class = "f name", children = [{ kind = "text", text = "Lv 12" }] }] }] } },
+    { label = "position-area: top;", stage = { class = "stage", children = [{ class = "field", children = [{ class = "who", children = [{ kind = "text", text = "Map" }] }, { class = "f hint", children = [{ kind = "text", text = "Open map" }] }] }] } },
+    { label = "position-area: top right;", stage = { class = "stage", children = [{ class = "field", children = [{ class = "who", children = [{ kind = "text", text = "Quests" }] }, { class = "f badge", children = [{ kind = "text", text = "3" }] }] }] } },
+    { label = "position-area: left;", stage = { class = "stage", children = [{ class = "field", children = [{ class = "who", children = [{ kind = "text", text = "Sound" }] }, { class = "f off", children = [{ kind = "text", text = "Muted" }] }] }] } },
+    { label = "position-area: center;", stage = { class = "stage", children = [{ class = "field", children = [{ class = "who", children = [{ kind = "text", text = "Nether" }] }, { class = "f lock", children = [{ kind = "text", text = "Locked" }] }] }] } },
+    { label = "position-area: right;", stage = { class = "stage", children = [{ class = "field", children = [{ class = "who", children = [{ kind = "text", text = "Sword" }] }, { class = "f stat", children = [{ kind = "text", text = "+7 attack" }] }] }] } },
+    { label = "position-area: bottom left;", stage = { class = "stage", children = [{ class = "field", children = [{ class = "who", children = [{ kind = "text", text = "Chat" }] }, { class = "f typing", children = [{ kind = "text", text = "Alex is typing" }] }] }] } },
+    { label = "position-area: bottom;", stage = { class = "stage", children = [{ class = "field", children = [{ class = "who", children = [{ kind = "text", text = "Sort" }] }, { class = "f menu", children = [{ kind = "text", text = "Name" }, { kind = "text", text = "Price" }, { kind = "text", text = "Newest" }] }] }] } },
+    { label = "position-area: bottom right;", stage = { class = "stage", children = [{ class = "field", children = [{ class = "who", children = [{ kind = "text", text = "Shop" }] }, { class = "f sale", children = [{ kind = "text", text = "-50%" }] }] }] } },
+]
+
+# position-try-fallbacks and position-visibility: a small window, so its top edge is near
+[[picture]]
+name = "fallbacks"
+window = [20, 20, 360, 260]
+stage = { class = "stage", children = [{ class = "field", children = [{ class = "who", children = [{ kind = "text", text = "Map" }] }, { class = "hint", children = [{ kind = "text", text = "Open the map" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; }
+.field { width: 100%; height: 100%; position: relative; background: #475569; }
+text { color: #f8fafc; font-size: 22px; }
+.who { position: absolute; left: 110px; width: 110px; height: 52px; align-items: center; justify-content: center; border-radius: 12px; background: #8c6a2f; anchor-name: --map; }
+.hint { position: absolute; position-anchor: --map; position-area: top; margin-bottom: 8px; padding: 6px 12px; border-radius: 10px; background: #ffd257; }
+.hint text { color: #1b140e; font-weight: bold; }
+"""
+crop = ".field"
+around = 0
+columns = 3
+scale = 4
+cursor = false
+panel = [
+    { label = "room above: flip-block", first = ".who { top: 120px; }\n.hint { position-try-fallbacks: flip-block; }" },
+    { label = "no room above: flip-block", first = ".who { top: 6px; }\n.hint { position-try-fallbacks: flip-block; }" },
+    { label = "no room above: no-overflow", first = ".who { top: 6px; }\n.hint { position-visibility: no-overflow; }" },
+]
+
+# position-try-order: both places fit, and there is far more room above the button than below
+[[picture]]
+name = "try-order"
+window = [20, 20, 360, 300]
+stage = { class = "stage", children = [{ class = "field", children = [{ class = "who", children = [{ kind = "text", text = "Map" }] }, { class = "hint", children = [{ kind = "text", text = "Open the map" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; }
+.field { width: 100%; height: 100%; position: relative; background: #475569; }
+text { color: #f8fafc; font-size: 22px; }
+.who { position: absolute; left: 110px; top: 164px; width: 110px; height: 46px; align-items: center; justify-content: center; border-radius: 12px; background: #8c6a2f; anchor-name: --map; }
+.hint { position: absolute; position-anchor: --map; position-area: bottom; margin-top: 6px; padding: 5px 12px; border-radius: 10px; background: #ffd257; position-try-fallbacks: flip-block; }
+.hint text { color: #1b140e; font-weight: bold; }
+"""
+crop = ".field"
+around = 0
+columns = 2
+scale = 4
+cursor = false
+on = ".hint"
+panel = [
+    { css = "position-try-order: normal;" },
+    { css = "position-try-order: most-height;" },
+]
+
+# anchor-name and position-anchor: two buttons, one gold tag
+[[picture]]
+name = "anchor-name"
+window = [20, 20, 820, 520]
+stage = { class = "stage", children = [{ class = "mat", children = [{ class = "field", children = [{ class = "btn map", children = [{ kind = "text", text = "Map" }] }, { class = "btn shop", children = [{ kind = "text", text = "Shop" }] }, { class = "tag", children = [{ kind = "text", text = "New!" }] }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.mat { width: 352px; height: 200px; align-items: center; justify-content: center; background: #475569; }
+text { color: #f8fafc; font-size: 22px; }
+.field { width: 330px; height: 180px; position: relative; }
+.btn { position: absolute; top: 110px; width: 110px; height: 52px; align-items: center; justify-content: center; border-radius: 12px; background: #8c6a2f; }
+.map { left: 30px; }
+.shop { left: 190px; }
+.tag { position: absolute; position-anchor: --map; position-area: top; margin-bottom: 8px; padding: 6px 14px; border-radius: 10px; background: #ffd257; }
+.tag text { color: #1b140e; font-weight: bold; }
+"""
+crop = ".mat"
+around = 0
+columns = 3
+scale = 4
+cursor = false
+panel = [
+    { label = "anchor-name: --map on Map", first = ".map { anchor-name: --map; }" },
+    { label = "anchor-name: --map on Shop", first = ".shop { anchor-name: --map; }" },
+    { label = "--map on both, outlined", rules = ".map, .shop { anchor-name: --map; border: 3px solid #ffd257; }" },
+]
+
+[[picture]]
+name = "position-anchor"
+window = [20, 20, 820, 520]
+stage = { class = "stage", children = [{ class = "mat", children = [{ class = "field", children = [{ class = "btn map", children = [{ kind = "text", text = "Map" }] }, { class = "btn shop", children = [{ kind = "text", text = "Shop" }] }, { class = "tag", children = [{ kind = "text", text = "New!" }] }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.mat { width: 352px; height: 200px; align-items: center; justify-content: center; background: #475569; }
+text { color: #f8fafc; font-size: 22px; }
+.field { width: 330px; height: 180px; position: relative; }
+.btn { position: absolute; top: 110px; width: 110px; height: 52px; align-items: center; justify-content: center; border-radius: 12px; background: #8c6a2f; }
+.map { left: 30px; anchor-name: --map; }
+.shop { left: 190px; anchor-name: --shop; }
+.tag { position: absolute; position-area: top; margin-bottom: 8px; padding: 6px 14px; border-radius: 10px; background: #ffd257; }
+.tag text { color: #1b140e; font-weight: bold; }
+"""
+on = ".tag"
+crop = ".mat"
+around = 0
+columns = 3
+scale = 4
+cursor = false
+panel = [{ css = "position-anchor: --map;" }, { css = "position-anchor: --shop;" }, { css = "position-anchor: auto;" }]
+
+# position-visibility: scroll the Map row out of the list
+[[picture]]
+name = "visibility"
+window = [20, 20, 820, 520]
+stage = { class = "stage", children = [{ class = "mat", children = [{ class = "field", children = [{ kind = "scrollerview", class = "list", children = [{ class = "row", children = [{ kind = "text", text = "Rex" }] }, { class = "row map", children = [{ kind = "text", text = "Map" }] }, { class = "row", children = [{ kind = "text", text = "Luna" }] }, { class = "row", children = [{ kind = "text", text = "Fang" }] }, { class = "row", children = [{ kind = "text", text = "Moss" }] }, { class = "row", children = [{ kind = "text", text = "Ash" }] }, { class = "row", children = [{ kind = "text", text = "Birch" }] }] }, { class = "hint", children = [{ kind = "text", text = "New!" }] }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.mat { width: 352px; height: 270px; align-items: center; justify-content: center; background: #475569; }
+text { color: #f8fafc; font-size: 20px; }
+.field { width: 330px; height: 250px; position: relative; justify-content: center; }
+.list { width: 150px; height: 150px; gap: 6px; }
+.row { height: 34px; flex-shrink: 0; padding: 0 12px; justify-content: center; background: #2b3442; }
+.map { background: #8c6a2f; anchor-name: --map; }
+.hint { position: absolute; position-anchor: --map; position-area: right; margin-left: 8px; padding: 4px 12px; border-radius: 10px; background: #ffd257; }
+.hint text { color: #1b140e; font-weight: bold; }
+"""
+on = ".hint"
+crop = ".mat"
+around = 0
+columns = 2
+scale = 4
+clip = { seconds = 4.0, fps = 25, start = [["point", ".list", 75, 75]], later = [[0.5, ["scroll", ".list", 1]], [0.9, ["scroll", ".list", 1]], [1.3, ["scroll", ".list", 1]], [2.3, ["scroll", ".list", -1]], [2.7, ["scroll", ".list", -1]], [3.1, ["scroll", ".list", -1]]] }
+panel = [{ css = "position-visibility: always;" }, { css = "position-visibility: anchors-visible;" }]
+
+# anchor-scope: two quest cards, each with its own --claim
+[[picture]]
+name = "anchor-scope"
+window = [20, 20, 820, 520]
+stage = { class = "stage", children = [{ class = "mat", children = [{ class = "card", children = [{ class = "claim", children = [{ kind = "text", text = "Claim" }] }, { class = "hint", children = [{ kind = "text", text = "Ready!" }] }] }, { class = "card", children = [{ class = "claim", children = [{ kind = "text", text = "Claim" }] }, { class = "hint", children = [{ kind = "text", text = "Ready!" }] }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.mat { width: 352px; height: 200px; flex-direction: row; gap: 16px; align-items: flex-end; justify-content: center; padding-bottom: 20px; background: #475569; }
+text { color: #f8fafc; font-size: 20px; }
+.card { width: 150px; height: 120px; align-items: center; justify-content: flex-end; padding-bottom: 12px; background: #2b3442; border-radius: 10px; }
+.claim { width: 100px; height: 40px; align-items: center; justify-content: center; border-radius: 10px; background: #8c6a2f; anchor-name: --claim; }
+.hint { position: absolute; position-anchor: --claim; position-area: top; margin-bottom: 6px; padding: 4px 10px; border-radius: 8px; background: #ffd257; }
+.hint text { color: #1b140e; font-weight: bold; }
+"""
+on = ".card"
+crop = ".mat"
+around = 0
+columns = 2
+scale = 4
+cursor = false
+panel = [{ css = "anchor-scope: none;" }, { css = "anchor-scope: --claim;" }]
+

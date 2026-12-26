@@ -44,7 +44,7 @@ public class CgUiPictureZoomScene extends UiDocumentScene {
             .page { flex-direction: row; gap: 24px; padding: 16px; width: 100%%; height: 100%%; background-color: #26282B; }
             .sample { width: 72px; height: 72px; }
             .file { overlay: image("crystalgui:textures/gallery/star.png"); image-rendering: smooth; %s }
-            .icon { overlay: icon("crystalgui:general/warningDialog"); %s }
+            .icon { overlay: icon("crystalgui:status/warning"); %s }
             """.formatted(LOOK, LOOK);
 
     private UIElement file, icon;

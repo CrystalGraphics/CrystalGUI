@@ -3,6 +3,7 @@ package com.crystalgui.language.page;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import javax.annotation.Nullable;
@@ -11,6 +12,7 @@ import com.crystalgui.application.page.script.PageScripts;
 import com.crystalgui.application.page.script.api.Callback;
 import com.crystalgui.application.page.script.api.Canvas;
 import com.crystalgui.application.page.script.api.Page;
+import com.crystalgui.application.page.script.api.PaintWorklet;
 import com.crystalgui.application.page.script.api.Painter;
 import com.crystalgui.language.engine.EngineHost;
 import com.crystalgui.language.engine.bridge.PageScriptEngine;
@@ -93,6 +95,31 @@ public final class LanguagePageScripts implements PageScripts {
             return value -> instance.call(handle, new Object[] {value});
         }
 
+        /** A script's {@code { inputProperties, inputArguments, paint }}, which the engine hands over as a map. */
+        PaintWorklet worklet(Object spec) {
+            Map<String, Object> fields = map(spec);
+            if (fields == null || fields.get("paint") == null) throw new IllegalArgumentException("registerPaint needs { paint: function }");
+            List<String> properties = names(fields.get("inputProperties"));
+            List<String> arguments = names(fields.get("inputArguments"));
+            Object paint = fields.get("paint");
+            return new PaintWorklet() {
+                @Override
+                public List<String> inputProperties() {
+                    return properties;
+                }
+
+                @Override
+                public List<String> inputArguments() {
+                    return arguments;
+                }
+
+                @Override
+                public void paint(Canvas canvas, Map<String, String> read, List<String> args) {
+                    instance.call(paint, new Object[] {canvasFacade(canvas), new HashMap<String, Object>(read), new ArrayList<Object>(args)});
+                }
+            };
+        }
+
         Painter painter(Object handle) {
             return canvas -> instance.call(handle, new Object[] {canvasFacade(canvas)});
         }
@@ -152,6 +179,10 @@ public final class LanguagePageScripts implements PageScripts {
         }));
         f.put("draw", fn(a -> {
             page.draw(str(a, 0), js.painter(at(a, 1)));
+            return null;
+        }));
+        f.put("registerPaint", fn(a -> {
+            page.registerPaint(str(a, 0), js.worklet(at(a, 1)));
             return null;
         }));
         f.put("t", fn(a -> page.t(str(a, 0), new ArrayList<>(Arrays.asList(a).subList(Math.min(1, a.length), a.length)))));
@@ -219,6 +250,13 @@ public final class LanguagePageScripts implements PageScripts {
     // 0xFFRRGGBB read as a double from JavaScript: its low 32 bits
     private static int argb(Object[] a, int i) {
         return (int) (long) num(a, i);
+    }
+
+    private static List<String> names(@Nullable Object v) {
+        List<String> out = new ArrayList<>();
+        if (v instanceof Iterable<?> each) for (Object one : each) out.add(String.valueOf(one));
+        else if (v instanceof Object[] each) for (Object one : each) out.add(String.valueOf(one));
+        return out;
     }
 
     @SuppressWarnings("unchecked")

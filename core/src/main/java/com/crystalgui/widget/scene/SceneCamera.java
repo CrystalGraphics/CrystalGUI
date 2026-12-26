@@ -13,6 +13,8 @@ import com.crystalgraphics.shape.bounds.CgAABBc;
 import com.crystalgraphics.easing.CgEasing;
 import com.crystalgraphics.easing.CgEasings;
 import com.crystalgui.core.property.Property;
+import com.crystalgui.style.animation.AnimatedValue;
+import com.crystalgui.ui.dom.UIElement;
 
 /**
  * A {@link SceneView}'s camera: it orbits a target point at a distance, as Blender's, Blockbench's and three.js's do. Its
@@ -81,10 +83,13 @@ public final class SceneCamera {
     /** What {@link #frame()} frames: every block and component; set by the view. */
     private Supplier<CgAABBc> everything = () -> null;
 
-    // A move under way: from, to, how far along (0 to 1) and how long it takes
-    private boolean moving;
-    private final Vector3f fromTarget = new Vector3f(), toTarget = new Vector3f();
-    private float fromDistance, toDistance, fromYaw, toYaw, fromPitch, toPitch, moved;
+    /** The element whose document times a move; without one a move is at once. @see #owner */
+    @Nullable
+    private UIElement owner;
+    /** A move: the target's three coordinates, the distance, the yaw and the pitch, on the owner's document's time. */
+    @Nullable
+    private AnimatedValue move;
+    private final float[] moveTo = new float[6];
     private long moveNanos = 250_000_000L;
     private CgEasing moveEasing = CgEasings.OUT_CUBIC;
     /** Set while this class writes its own properties, so a write of its own does not end the move. */
@@ -97,8 +102,9 @@ public final class SceneCamera {
     private final Vector3f scratch = new Vector3f(), right = new Vector3f(), up = new Vector3f(), forward = new Vector3f();
 
     public SceneCamera() {
+        // A property set from outside ends a move under way, where it is
         Runnable stop = () -> {
-            if (!writing) moving = false;
+            if (!writing && move != null) move.stop();
         };
         target.changed.connect((was, now) -> stop.run());
         distance.changed.connect((was, now) -> stop.run());
@@ -182,7 +188,7 @@ public final class SceneCamera {
      * }</pre>
      */
     public boolean moving() {
-        return moving;
+        return move != null && move.isRunning();
     }
 
     /** Toggles perspective and orthographic, as Blender's numpad 5. */
@@ -239,23 +245,14 @@ public final class SceneCamera {
         set(t, distance.get(), yaw.get(), pitch.get());
     }
 
-    /** One frame: a move under way, and what damping lets out. Returns whether anything moved. */
+    /** The element whose document times its moves: the view it belongs to. */
+    void owner(UIElement view) {
+        owner = view;
+    }
+
+    /** One frame of what damping lets out (a move plays on its own). Returns whether anything moved. */
     boolean advance(float deltaSeconds) {
         boolean changed = false;
-        if (moving) {
-            moved = Math.min(1f, moved + deltaSeconds * 1e9f / Math.max(1L, moveNanos));
-            float k = (float) moveEasing.ease(moved);
-            Vector3f t = new Vector3f(fromTarget).lerp(toTarget, k);
-            writing = true;
-            try {
-                set(t, fromDistance + (toDistance - fromDistance) * k, fromYaw + (toYaw - fromYaw) * k,
-                        fromPitch + (toPitch - fromPitch) * k);
-            } finally {
-                writing = false;
-            }
-            if (moved >= 1f) moving = false;
-            changed = true;
-        }
         float f = damping.get();
         if (f > 0f && (Math.abs(yawDelta) > 1e-5f || Math.abs(pitchDelta) > 1e-5f || panDelta.lengthSquared() > 1e-10f)) {
             // three.js: apply dampingFactor of the delta, keep the rest for the frames after, at 60 a second
@@ -360,21 +357,33 @@ public final class SceneCamera {
     // ── Inside ──────────────────────────────────────────────────────────────────────────────────
 
     private void moveTo(Vector3fc t, float d, float y, float p) {
-        if (moveNanos <= 0L) {
+        UIElement view = owner;
+        if (moveNanos <= 0L || view == null || view.document() == null) {
             set(t, d, y, p);
             return;
         }
-        fromTarget.set(target.get());
-        toTarget.set(t);
-        fromDistance = distance.get();
-        toDistance = d;
-        fromYaw = yaw.get();
+        Vector3fc at = target.get();
+        float fromYaw = yaw.get();
+        if (move == null) {
+            move = new AnimatedValue(view, value -> {
+                writing = true;
+                try {
+                    set(scratch.set(value.value(0), value.value(1), value.value(2)), value.value(3), value.value(4),
+                            value.value(5));
+                } finally {
+                    writing = false;
+                }
+            }, at.x(), at.y(), at.z(), distance.get(), fromYaw, pitch.get());
+        }
+        moveTo[0] = t.x();
+        moveTo[1] = t.y();
+        moveTo[2] = t.z();
+        moveTo[3] = d;
         // The short way round
-        toYaw = fromYaw + (float) Math.IEEEremainder(y - fromYaw, 2 * Math.PI);
-        fromPitch = pitch.get();
-        toPitch = clampPitch(p);
-        moved = 0f;
-        moving = true;
+        moveTo[4] = fromYaw + (float) Math.IEEEremainder(y - fromYaw, 2 * Math.PI);
+        moveTo[5] = clampPitch(p);
+        move.snapTo(at.x(), at.y(), at.z(), distance.get(), fromYaw, pitch.get())
+                .animateTo(moveNanos / 1e9, moveEasing, moveTo);
     }
 
     // Lets out a share of what the drags and damping hold

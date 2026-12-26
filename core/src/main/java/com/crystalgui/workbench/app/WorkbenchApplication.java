@@ -1,5 +1,6 @@
 package com.crystalgui.workbench.app;
 
+import com.crystalgui.core.signal.Connection;
 import com.crystalgui.desktop.app.AppWindows;
 import com.crystalgui.desktop.app.DesktopApplicationHost;
 
@@ -93,12 +94,10 @@ import com.crystalgui.workbench.editor.EditorService;
 public class WorkbenchApplication extends UIElement
         implements Application, WindowChrome, DataProvider {
 
-    /** {@code ua/workbench.css} names the tag. Was {@code crystaleditor}, when there was one product. */
+    /** {@code workbench/workbench.css} names the tag. Was {@code crystaleditor}, when there was one product. */
     public static final Name NAME = Name.of("application");
 
-    /** UNIQUE, never the shared {@code "__content__"} — {@code CanvasView} uses that name for its
-     * transformed world plane, so a descendant rule naming it also styles every graph plane below. */
-    public static final String CONTENT_CLASS = "__editor-content__";
+    public static final String CONTENT_CLASS = "application-content";
 
     public static final String USER_SETTINGS_FILE = "settings.json";
 
@@ -352,11 +351,11 @@ public class WorkbenchApplication extends UIElement
         // FOCUS ONCE THERE IS SOMETHING TO GIVE IT TO. An application decides where focus starts, and
         // with none the palette opens almost entirely dimmed -- every `enabledWhen` walks up from the
         // focused element and reports unavailable. Owned by this element, so it stops when it leaves.
-        document.animation().every(this, delta -> {
+        document.scheduler().every(this, (delta, self) -> {
             giveInitialFocus();
-            return !focusGiven;
+            if (focusGiven) self.disconnect();
         });
-        document.animation().every(this, this::autosave);
+        if (arrangementChanged) armAutosave();
     }
 
     /**
@@ -541,7 +540,8 @@ public class WorkbenchApplication extends UIElement
     private static final float AUTOSAVE_DELAY = 1f;
 
     private boolean arrangementChanged;
-    private float changedFor;
+    /** The wait after the last change before the session is written. */
+    private Connection autosaveDelay = Connection.DISCONNECTED;
 
     /**
      * Writes the session soon after the arrangement changes, as well as when the application quits: a client that is
@@ -558,24 +558,28 @@ public class WorkbenchApplication extends UIElement
 
     private void arrangementChanged() {
         arrangementChanged = true;
-        changedFor = 0f;
+        armAutosave();
     }
 
-    /** Once a frame while attached: writes the session when the arrangement has been still for the delay. */
-    private boolean autosave(float delta) {
-        if (!arrangementChanged || disposed || sessionKey == null) return true;
-        changedFor += delta;
-        if (changedFor < AUTOSAVE_DELAY) return true;
+    /** Waits the delay again from now; a change made while detached waits from the next attach. */
+    private void armAutosave() {
+        autosaveDelay.disconnect();
+        UIDocument document = document();
+        if (document != null) autosaveDelay = document.scheduler().after(this, AUTOSAVE_DELAY, this::autosave);
+    }
+
+    /** Writes the session, the arrangement having been still for the delay. */
+    private void autosave() {
+        if (!arrangementChanged || disposed || sessionKey == null) return;
         arrangementChanged = false;
         UIDocument surface = document();
         Box box = surface == null ? null : surface.box();
-        if (box == null) return true;
+        if (box == null) return;
         try {
             session.save(sessionKey, (int) box.width(), (int) box.height());
         } catch (RuntimeException failed) {
             CrystalGuiCore.LOGGER.error("[session] {} not saved: writing it failed", kind.id(), failed);
         }
-        return true;
     }
 
     /**

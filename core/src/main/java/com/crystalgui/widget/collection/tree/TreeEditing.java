@@ -47,7 +47,7 @@ import com.crystalgui.widget.overlay.ContextMenu;
  *       Mod+V, Mod+D, F2, Delete. {@link TreeEditCommands} holds the commands.</li>
  *   <li>Every verb acts on the selection, outermost items only, in tree order. With no model set every verb is
  *       disabled.</li>
- *   <li>A cut is performed at paste; until then its rows carry {@link #CUT_CLASS}.</li>
+ *   <li>A cut is performed at paste; until then its rows carry {@link #CUT_STATE}.</li>
  *   <li>A row drag shows the row's icon and label as its ghost, drawn by the host.</li>
  * </ul>
  */
@@ -58,7 +58,7 @@ public final class TreeEditing<T> {
     public static final DataKey<TreeEditing> KEY = DataKey.create("treeEditing", TreeEditing.class);
 
     /** On a row whose item a cut is holding. */
-    public static final String CUT_CLASS = "__cut__";
+    public static final String CUT_STATE = "cut";
 
     private final TreeView<T> tree;
 
@@ -307,9 +307,8 @@ public final class TreeEditing<T> {
     public void bindRow(UIElement row, UIElement label, TextField field, T item) {
         rows.apply(row, label, field, item);
         boolean cut = clipboard.isCut(item);
-        if (cut != row.hasClass(CUT_CLASS)) {
-            if (cut) row.addClass(CUT_CLASS);
-            else row.removeClass(CUT_CLASS);
+        if (cut != row.hasState(CUT_STATE)) {
+            row.setState(CUT_STATE, cut);
         }
     }
 

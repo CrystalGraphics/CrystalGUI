@@ -1,0 +1,175 @@
+# The pictures in docs/css/reference/at-rules/functions-and-mixins.md, in order.
+#   python tools/studio/studio.py take css/reference/at-rules/functions-and-mixins
+#
+# The page's shop card: three pieces of text, .price, .reward and .sale. Each picture's CSS after the arranging lines is
+# the page's own for that section.
+
+page = "docs/css/reference/at-rules/functions-and-mixins.md"
+images = "docs/images/css/reference/at-rules/functions-and-mixins"
+examples = []
+
+[defaults]
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "price", text = "40 gold" }, { kind = "text", class = "reward", text = "Wolf pelt" }, { kind = "text", class = "sale", text = "Sale" }] }] }] }
+window = [20, 40, 700, 460]
+crop = ".scene"
+scale = 4
+columns = 2
+cursor = false
+
+[[picture]]
+name = "overview"
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 360px; height: 220px; align-items: center; justify-content: center; background: #1e2227; }
+.card { width: 330px; height: 190px; gap: 12px; align-items: center; justify-content: center; background: #475569; }
+text { color: #f8fafc; font-size: 26px; }
+"""
+panel = [
+    { label = "no CSS of yours" },
+    { label = "the mixin, applied to all three", rules = "@mixin --tag(--fill: #d9a93f) {\n    background: var(--fill);\n    color: #2b2118;\n    border: 2px solid #5c4526;\n    padding: 4px 8px;\n}\n\n.price {\n    @apply --tag;\n}\n\n.reward {\n    @apply --tag;\n    border-radius: 8px;\n}\n\n.sale {\n    @apply --tag(tomato);\n}" },
+]
+
+[[picture]]
+name = "mixin"
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 360px; height: 220px; align-items: center; justify-content: center; background: #1e2227; }
+.card { width: 330px; height: 190px; gap: 12px; align-items: center; justify-content: center; background: #475569; }
+text { color: #f8fafc; font-size: 26px; }
+"""
+panel = [
+    { label = "without the rules" },
+    { label = "with them", rules = "@mixin --tag {\n    background: #d9a93f;\n    color: #2b2118;\n    border: 2px solid #5c4526;\n    padding: 4px 8px;\n}\n\n.price {\n    @apply --tag;\n}\n\n.reward {\n    @apply --tag;\n    border-radius: 8px;\n}" },
+]
+
+[[picture]]
+name = "arguments"
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 360px; height: 220px; align-items: center; justify-content: center; background: #1e2227; }
+.card { width: 330px; height: 190px; gap: 12px; align-items: center; justify-content: center; background: #475569; }
+text { color: #f8fafc; font-size: 26px; }
+
+@mixin --tag(--fill: #d9a93f) {
+    background: var(--fill);
+    color: #2b2118;
+    border: 2px solid #5c4526;
+    padding: 4px 8px;
+}
+
+.price {
+    @apply --tag;
+}
+"""
+panel = [
+    { rules = ".sale {\n    @apply --tag;\n}" },
+    { rules = ".sale {\n    @apply --tag(tomato);\n}" },
+]
+
+[[picture]]
+name = "contents"
+cursor = true
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 360px; height: 220px; align-items: center; justify-content: center; background: #1e2227; }
+.card { width: 330px; height: 190px; gap: 12px; align-items: center; justify-content: center; background: #475569; }
+text { color: #f8fafc; font-size: 26px; }
+
+@mixin --tag {
+    background: #d9a93f;
+    color: #2b2118;
+    border: 2px solid #5c4526;
+    padding: 4px 8px;
+}
+
+@mixin --hovered {
+    &:hover {
+        @contents {
+            opacity: 0.6;
+        }
+    }
+}
+
+.price {
+    @apply --tag;
+    @apply --hovered {
+        background: #ffd257;
+    }
+}
+
+.reward {
+    @apply --tag;
+    @apply --hovered;
+}
+"""
+panel = [
+    { label = "the mouse over 40 gold", do = [["point", ".price"]] },
+    { label = "the mouse over Wolf pelt", do = [["point", ".reward"]] },
+]
+
+[[picture]]
+name = "function"
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 360px; height: 220px; align-items: center; justify-content: center; background: #1e2227; }
+.card { width: 330px; height: 190px; gap: 12px; align-items: center; justify-content: center; background: #475569; }
+text { color: #f8fafc; font-size: 26px; }
+.reward, .sale { display: none; }
+
+@function --double(--size <length>) {
+    result: calc(var(--size) * 2);
+}
+
+.price {
+    background: #d9a93f;
+    color: #2b2118;
+    padding: --double(8px);
+}
+"""
+panel = [
+    { label = "padding: --double(2px);", change = [["--double(8px)", "--double(2px)"]] },
+    { label = "padding: --double(8px);" },
+    { label = "padding: --double(16px);", change = [["--double(8px)", "--double(16px)"]] },
+    { label = "padding: --double(gold);", change = [["--double(8px)", "--double(gold)"]] },
+]
+
+[[picture]]
+name = "if-media"
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 340px; height: 200px; align-items: center; justify-content: center; background: #1e2227; }
+.card { width: 310px; height: 170px; gap: 12px; align-items: center; justify-content: center; background: #475569; }
+text { color: #f8fafc; font-size: 26px; }
+.reward, .sale { display: none; }
+
+.price {
+    background: #d9a93f;
+    color: #2b2118;
+    padding: 4px 8px;
+    font-size: if(media(width >= 500px): 32px; else: 18px);
+}
+"""
+panel = [
+    { label = "a window 700 pixels wide" },
+    { label = "a window 380 pixels wide", window = [20, 40, 380, 460] },
+]
+
+[[picture]]
+name = "if-style"
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 360px; height: 220px; align-items: center; justify-content: center; background: #1e2227; }
+.card { width: 330px; height: 190px; gap: 12px; align-items: center; justify-content: center; background: #475569; }
+text { color: #f8fafc; font-size: 26px; }
+.reward, .sale { display: none; }
+
+.price {
+    background: #d9a93f;
+    color: #2b2118;
+    padding: if(style(--compact: yes): 2px 4px; else: 10px 20px);
+}
+"""
+panel = [
+    { label = "no --compact" },
+    { rules = ".card {\n    --compact: yes;\n}" },
+]

@@ -1,0 +1,42 @@
+/* An app's own pages, which it moves between, and the dialogs over them.
+ *
+ *   .navigator-view
+ *     .navigator-frame          what an app puts round its pages, if it does; the pages are then inside it
+ *     .navigator-pages
+ *     .navigator-dialogs        covers the pages while a dialog is open, with the dialog in the middle
+ *
+ * A theme sets --screen-scrim.
+ */
+
+.navigator-view {
+    width: 100%;
+    height: 100%;
+    flex-direction: column;
+}
+
+.navigator-frame {
+    flex-direction: column;
+    height: 0;
+    flex-grow: 1;
+}
+
+.navigator-pages {
+    height: 0;
+    flex-direction: column;
+    flex-grow: 1;
+
+    > * {
+        flex-grow: 1;
+    }
+}
+
+.navigator-dialogs {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    justify-content: center;
+    align-items: center;
+    background-color: var(--screen-scrim);
+}

@@ -1,0 +1,398 @@
+/* Taskbar: the bar along the bottom of the desktop.
+ *
+ *   taskbar                         :state(entering | leaving-screen | hiding)
+ *     .taskbar-highlight            the bright line along its top
+ *     .taskbar-start                the button that opens the launcher
+ *       ::part(pre-icon)            CrystalGUI's mark
+ *     .taskbar-entries              :state(reordering)
+ *       .taskbar-entry              :state(active | hidden | unopened | multiple | menu-open | attention | busy)
+ *         ::part(pre-icon)          its icon: window-icon.css
+ *         ::part(indicator)         the mark under it
+ *         .taskbar-entry-badge
+ *         .taskbar-entry-progress
+ *     .taskbar-show-desktop         the strip in the corner
+ *   .taskbar-tooltip                the name of a button
+ *
+ * A theme sets --taskbar-* (themes/base.css, Taskbar). What opens from a button: taskbar-previews.css.
+ */
+
+taskbar {
+    width: 100%;
+    min-height: var(--taskbar-height);
+    flex-direction: row;
+    flex-shrink: 0;
+    justify-content: center;
+    align-items: center;
+    padding: 6px 16px;
+    backdrop-filter: var(--taskbar-glass) fallback(var(--taskbar-bg));
+
+    /* Out of the flow at once, so the windows get its row while it slides away over them */
+    &:state(hiding) {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+    }
+
+    :focus-visible {
+        outline: var(--border-width) solid var(--taskbar-focus-ring);
+    }
+}
+
+/* An app's screen over the game is the whole window */
+desktop:state(screen-over-game) > taskbar {
+    display: none;
+}
+
+.taskbar-highlight {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: linear-gradient(90deg, var(--taskbar-edge-end), var(--taskbar-edge-mid), var(--taskbar-edge-end));
+}
+
+/* ── Buttons: Start, and one for each window ───────────────────────────────────────────────────────────── */
+
+.taskbar-start,
+.taskbar-entry {
+    height: 56px;
+    min-height: 0;
+    justify-content: center;
+    align-items: center;
+    border-radius: var(--taskbar-entry-radius);
+    background: none;
+    transition: background-color var(--motion-fade-fast), color var(--motion-fade-fast);
+
+    &:hover {
+        background-color: var(--taskbar-entry-hover-bg);
+    }
+
+    &::part(pre-icon) {
+        width: 36px;
+        height: 36px;
+        flex-shrink: 0;
+    }
+}
+
+.taskbar-start {
+    width: 56px;
+    flex-shrink: 0;
+    margin-right: 12px;
+    padding: 0;
+
+    &:active {
+        background-color: var(--taskbar-entry-active-bg);
+    }
+
+    &::part(pre-icon) {
+        overlay: icon("crystalgui:apps/launcher");
+        overlay-size: contain;
+        transition: overlay-tint var(--motion-fade-fast);
+    }
+
+    /* Not :hover, which the launcher open above it keeps on */
+    &:state(pointed)::part(pre-icon) {
+        overlay-tint: var(--taskbar-start-hover-tint);
+    }
+
+    &:active::part(pre-icon) {
+        overlay-tint: var(--taskbar-start-pressed-tint);
+    }
+}
+
+.taskbar-entries {
+    max-width: 100%;
+    flex-direction: row;
+    align-items: center;
+    gap: 4px;
+    overflow: hidden;
+
+    /* A dragged button is drawn past the ends of the row */
+    &:state(reordering) {
+        overflow: visible;
+    }
+}
+
+.taskbar-entry {
+    min-width: 0;
+    flex-shrink: 1;
+    gap: 0;
+    padding: 0 12px;
+    color: var(--taskbar-entry-fg);
+    cursor: default;
+
+    &:hover {
+        color: var(--taskbar-entry-hover-fg);
+    }
+
+    &:state(active) {
+        background-color: var(--taskbar-entry-active-bg);
+        color: var(--taskbar-entry-active-fg);
+
+        &:hover {
+            background-color: var(--taskbar-entry-active-hover-bg);
+        }
+    }
+
+    &:state(hidden) {
+        color: var(--taskbar-entry-hidden-fg);
+    }
+
+    /* Narrower than its icon while it opens and closes */
+    &:state(animating) {
+        overflow: clip;
+    }
+
+    &::part(pre-icon) {
+        padding: 6px;
+        border-radius: var(--window-icon-radius);
+    }
+
+    &::part(label) {
+        display: none;
+    }
+}
+
+.taskbar-start:state(menu-open),
+.taskbar-entry:state(menu-open) {
+    background-color: var(--taskbar-entry-active-hover-bg);
+    transition: background-color var(--motion-fade), color var(--motion-fade);
+}
+
+.taskbar-entry:state(menu-open) {
+    color: var(--taskbar-entry-active-fg);
+}
+
+/* The mark under a button: none for an app that isn't open, a dot for a window, a bar for the active one */
+.taskbar-entry {
+    &::part(indicator) {
+        position: absolute;
+        bottom: 2px;
+        left: 50%;
+        width: 12px;
+        height: 4px;
+        border-radius: 2px;
+        background-color: var(--taskbar-indicator);
+        transform: translateX(-50%);
+        transition: background-color var(--motion-fade-fast), width var(--motion-move-fast);
+    }
+
+    &:state(hidden)::part(indicator) {
+        background-color: var(--taskbar-indicator-hidden);
+    }
+
+    &:state(unopened)::part(indicator) {
+        width: 0;
+    }
+
+    &:state(active)::part(indicator) {
+        width: 32px;
+        background-color: var(--taskbar-indicator-active);
+    }
+
+    &:state(attention)::part(indicator) {
+        width: 32px;
+        background-color: var(--taskbar-indicator-attention);
+    }
+}
+
+.taskbar-entry-badge {
+    flex-shrink: 0;
+    padding: 2px 8px;
+    border-radius: var(--radius-card);
+    background-color: var(--taskbar-entry-badge-bg);
+    color: var(--taskbar-entry-badge-fg);
+    font-size: var(--font-size-small);
+}
+
+/* A task's progress, filling the button behind its icon */
+.taskbar-entry:state(busy) {
+    /* Keeps the fill's z-index inside the button */
+    isolation: isolate;
+}
+
+.taskbar-entry-progress {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: -1;
+    height: 100%;
+    border-radius: var(--taskbar-entry-radius);
+    background-color: var(--taskbar-entry-progress);
+}
+
+.taskbar-show-desktop {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 16px;
+    min-width: 0;
+    height: 100%;
+    min-height: 0;
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    transition: background-color var(--motion-fade-fast);
+    cursor: default;
+
+    &:hover {
+        background-color: var(--taskbar-entry-hover-bg);
+    }
+
+    &:active {
+        background-color: var(--taskbar-entry-active-bg);
+    }
+
+    &::part(line) {
+        position: absolute;
+        top: 40%;
+        left: 2px;
+        width: 2px;
+        height: 30%;
+        background-color: var(--taskbar-edge-mid);
+    }
+}
+
+/* Light in every theme, as Windows' are */
+.taskbar-tooltip {
+    outline: var(--border-width) solid var(--taskbar-tooltip-border);
+    background: var(--taskbar-tooltip-bg);
+
+    &::part(label) {
+        color: var(--taskbar-tooltip-fg);
+    }
+}
+
+/* ── Attention ─────────────────────────────────────────────────────────────────────────────────────────── */
+
+/* Windows' FlashWindowEx, measured: ten pulses one every 1.41 s, each lit over 467 ms, held to 500 ms and put out over
+   567 ms; an eleventh lit and settled to the held tint at four fifths */
+.taskbar-entry:state(attention) {
+    background-color: var(--taskbar-entry-attention-held-bg);
+    color: var(--taskbar-entry-attention-fg);
+    animation: taskbar-attention-pulse 1413ms linear 10, taskbar-attention-settle 1067ms linear 14130ms;
+
+    /* The player turned animations off */
+    &:state(flash-held) {
+        animation: none;
+    }
+}
+
+.taskbar-entry:state(flash-ending) {
+    transition: background-color var(--motion-fade-slow), color var(--motion-fade-slow);
+}
+
+@keyframes taskbar-attention-pulse {
+    0% {
+        background-color: var(--taskbar-entry-attention-off-bg);
+        animation-timing-function: cubic-bezier(0, 0, 0.2, 1);
+    }
+    33.05% { background-color: var(--taskbar-entry-attention-bg); }
+    35.39% {
+        background-color: var(--taskbar-entry-attention-bg);
+        animation-timing-function: cubic-bezier(0.4, 0, 1, 1);
+    }
+    75.51%, 100% { background-color: var(--taskbar-entry-attention-off-bg); }
+}
+
+@keyframes taskbar-attention-settle {
+    0% {
+        background-color: var(--taskbar-entry-attention-off-bg);
+        animation-timing-function: cubic-bezier(0, 0, 0.2, 1);
+    }
+    43.77% { background-color: var(--taskbar-entry-attention-bg); }
+    62.51% {
+        background-color: var(--taskbar-entry-attention-bg);
+        animation-timing-function: ease-in-out;
+    }
+    100% { background-color: var(--taskbar-entry-attention-held-bg); }
+}
+
+/* ── Coming on screen and leaving it ───────────────────────────────────────────────────────────────────── */
+
+/* The bar slides up on out-quint (sampled, within 0.3% of the curve), fading in over its first 120 ms. Its highlight
+   draws out from the middle from 110 ms. Each button (--taskbar-rise-index, from 0 at Start) rises 35 ms after the one
+   before, and pops on an out-back overshooting to 2.6 */
+taskbar:state(entering) {
+    animation: taskbar-slide-in 380ms linear(0, 0.1559, 0.2918, 0.4095, 0.5111, 0.5981, 0.6723, 0.7351, 0.7879, 0.8319, 0.8683, 0.8981, 0.9222, 0.9416, 0.9568, 0.9688, 0.9779, 0.9847, 0.9898, 0.9934, 0.9959, 0.9976, 0.9987, 0.9993, 0.9997, 0.9999, 1, 1, 1, 1, 1) both, taskbar-fade-in 120ms linear both;
+
+    .taskbar-highlight {
+        animation: taskbar-edge-draw 800ms cubic-bezier(0.333333, 1, 0.666667, 1) 110ms both,
+                   taskbar-fade-in 200ms linear 110ms both;
+    }
+
+    :state(rising) {
+        animation-name: taskbar-button-rise, taskbar-fade-in;
+        animation-duration: 320ms, 120ms;
+        animation-timing-function: cubic-bezier(0.333333, 1.866667, 0.666667, 1), linear;
+        animation-delay: calc(110ms + var(--taskbar-rise-index) * 35ms);
+        animation-fill-mode: both;
+    }
+}
+
+/* The buttons sink last first, all started within 60 ms, as the highlight pulls back in and the bar slides down, slowly
+   fading at first */
+taskbar:state(leaving-screen) {
+    animation: taskbar-slide-out 220ms cubic-bezier(0.333333, 1, 0.666667, 1) both,
+               taskbar-fade-out 220ms cubic-bezier(0.333333, 0, 0.666667, 0.333333) both;
+
+    .taskbar-highlight {
+        animation: taskbar-edge-gather 220ms cubic-bezier(0.333333, 0, 0.666667, 0) both,
+                   taskbar-fade-out 220ms cubic-bezier(0.333333, 0, 0.666667, 0) both;
+    }
+
+    :state(rising) {
+        animation-name: taskbar-button-sink, taskbar-fade-out;
+        animation-duration: 120ms;
+        animation-timing-function: cubic-bezier(0.333333, 0, 0.666667, -0.567193), linear;
+        animation-delay: calc(var(--taskbar-sink-index) * min(20ms, 60ms / var(--taskbar-sink-gaps)));
+        animation-fill-mode: both;
+    }
+}
+
+/* Each button moves as a picture of its own */
+taskbar :state(rising) {
+    will-change: transform;
+}
+
+@keyframes taskbar-slide-in {
+    from { transform: translate(0%, 100%); }
+    to { transform: translate(0%, 0%); }
+}
+
+@keyframes taskbar-slide-out {
+    from { transform: translate(0%, 0%); }
+    to { transform: translate(0%, 100%); }
+}
+
+@keyframes taskbar-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes taskbar-fade-out {
+    from { opacity: 1; }
+    to { opacity: 0; }
+}
+
+/* Not from zero: a box scaled to nothing has no picture to grow back from */
+@keyframes taskbar-edge-draw {
+    from { transform: scale(0.02, 1); }
+    to { transform: scale(1, 1); }
+}
+
+@keyframes taskbar-edge-gather {
+    from { transform: scale(1, 1); }
+    to { transform: scale(0.02, 1); }
+}
+
+@keyframes taskbar-button-rise {
+    from { transform: translate(0px, 12px) scale(0.6, 0.6); }
+    to { transform: translate(0px, 0px) scale(1, 1); }
+}
+
+@keyframes taskbar-button-sink {
+    from { transform: translate(0px, 0px) scale(1, 1); }
+    to { transform: translate(0px, 12px) scale(0.6, 0.6); }
+}

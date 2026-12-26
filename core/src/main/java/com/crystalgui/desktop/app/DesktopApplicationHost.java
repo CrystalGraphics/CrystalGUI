@@ -37,6 +37,8 @@ import com.crystalgui.fs.client.WorkspaceClient;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.service.TransferData;
+import com.crystalgui.style.animation.Animation;
+import com.crystalgui.desktop.motion.WindowAnimator;
 
 /**
  * How a desktop shows its runtime's applications: their documents, their windows, the Not responding and Stopped
@@ -432,15 +434,29 @@ public final class DesktopApplicationHost implements ApplicationHost {
             UIDocument at = desktop.document();
             if (sent[0] || at == null) return Connection.DISCONNECTED;
             boolean[] stopped = {false};
-            at.animation().afterLayout(desktop, delta -> {
-                if (stopped[0] || sent[0]) return false;
+            at.scheduler().afterLayout(desktop, (delta, self) -> {
+                if (stopped[0] || sent[0]) { self.disconnect(); return; }
+                // AFTER ITS OPEN: a build beside it held the frame rate under ten, and the open played in two frames
+                if (opening(loading)) return;
                 sent[0] = true;
                 waiting[0].disconnect();
                 applications.launchLater(kind, workspace).then(application -> handOver(kind, loading, application));
-                return false;
+                { self.disconnect(); return; }
             });
             return () -> stopped[0] = true;
         });
+    }
+
+    /**
+     * Whether the window still plays its open: its own animations, not its loading view's, which settles long after
+     * and would hold the build. A minimise or close started meanwhile does not hold it.
+     */
+    private static boolean opening(WindowFrame window) {
+        if (!window.hasState(WindowAnimator.OPENING)) return false;
+        for (Animation each : window.getAnimations()) {
+            if (each.playState() == Animation.PlayState.RUNNING && each.overallProgress() != null) return true;
+        }
+        return false;
     }
 
     /**
@@ -536,10 +552,7 @@ public final class DesktopApplicationHost implements ApplicationHost {
     private void watch() {
         if (watching) return;
         watching = true;
-        desktop.everyFrame(delta -> {
-            check(System.nanoTime());
-            return true;
-        });
+        desktop.everyFrame(delta -> check(System.nanoTime()));
     }
 
     /**

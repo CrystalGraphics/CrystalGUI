@@ -247,15 +247,15 @@ public class DesktopWindowTest extends UiDocumentTestBase {
     @Test
     public void aWindowNobodyPlacedIsCentredAndTheNextCascadedFromIt() {
         build();
-        WindowFrame first = Desktop.of(document).addWindow(new WindowFrame("One")).resizeTo(120, 100);
-        WindowFrame second = Desktop.of(document).addWindow(new WindowFrame("Two")).resizeTo(120, 100);
+        WindowFrame first = Desktop.of(document).addWindow(new WindowFrame("One")).resizeTo(240, 100);
+        WindowFrame second = Desktop.of(document).addWindow(new WindowFrame("Two")).resizeTo(240, 100);
         settle();
 
         assertTrue("the cascade must have placed both", first.isPlaced() && second.isPlaced());
         float step = captionOf(first);
         assertTrue("a caption has to have been measured for the step to mean anything", step > 0f);
         UIElement area = Desktop.of(document).windowLayer();
-        assertEquals((area.box().width() - 120f) / 2f, first.left(), 0.01f);
+        assertEquals((area.box().width() - 240f) / 2f, first.left(), 0.01f);
         assertEquals((area.box().height() - 100f) / 2f, first.top(), 0.01f);
         assertEquals(first.left() + step, second.left(), 0.01f);
         assertEquals(first.top() + step, second.top(), 0.01f);

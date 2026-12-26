@@ -25,7 +25,7 @@ public class ImageSamplingTest extends UiDocumentTestBase {
 
     /** 48 x 48. */
     private static final String RIM = "crystalgui:textures/gallery/rim.png";
-    private static final String NEAREST = "NEAREST", LINEAR = "LINEAR";
+    private static final String NEAREST = "NEAREST", LINEAR = "LINEAR", CRISP = "CRISP";
 
     /** Each picture draw's filter and element count for a {@code size} square box under {@code css}. */
     private List<String> sampled(int size, String css) {
@@ -65,7 +65,11 @@ public class ImageSamplingTest extends UiDocumentTestBase {
                     CgMaterialBindings bound = chunk.binding(d);
                     for (int t = 0; bound != null && t < bound.textures(); t++) {
                         CgSampler s = bound.sampler(t);
-                        if (s != null) out.add((s.filter() == CgSampler.Filter.NEAREST ? NEAREST : LINEAR)
+                        if (s != null) out.add(switch (s.filter()) {
+                            case NEAREST -> NEAREST;
+                            case CRISP -> CRISP;
+                            case BILINEAR, TRILINEAR -> LINEAR;
+                        }
                                 + (s.u() == CgSampler.Address.WRAP ? " wrap" : "") + " x" + chunk.instances(d));
                     }
                 }
@@ -74,14 +78,15 @@ public class ImageSamplingTest extends UiDocumentTestBase {
     }
 
     private static String picture(String rendering) {
-        return "background-image: url(" + RIM + ");" + (rendering.isEmpty() ? "" : " image-rendering: " + rendering + ";");
+        return "background-image: url(" + RIM + "); background-size: 100% 100%;" + (rendering.isEmpty() ? "" : " image-rendering: " + rendering + ";");
     }
 
+    /** So a picture scaled past its file's size, by a transition or an animation, never switches filters. */
     @Test
-    public void autoIsSharpAtTheFilesSizeAndLargerAndFilteredSmaller() {
-        assertEquals(List.of("NEAREST x1"), sampled(48, picture("")));
-        assertEquals(List.of("NEAREST x1"), sampled(96, picture("")));
-        assertEquals(List.of("LINEAR x1"), sampled(30, picture("")));
+    public void autoIsOneFilterAtEverySize() {
+        assertEquals(List.of("CRISP x1"), sampled(48, picture("")));
+        assertEquals(List.of("CRISP x1"), sampled(96, picture("")));
+        assertEquals(List.of("CRISP x1"), sampled(30, picture("")));
     }
 
     @Test
@@ -91,18 +96,26 @@ public class ImageSamplingTest extends UiDocumentTestBase {
         assertEquals(List.of("NEAREST x1"), sampled(30, picture("crisp-edges")));
     }
 
+    /** At its own size, the initial, a 48px picture is drawn again across a 96px box. */
     @Test
-    public void aPatternIsOneWrappingDrawFilteredByItsTilesSize() {
-        assertEquals(List.of("NEAREST wrap x1"), sampled(200, "background-image: pattern(url(" + RIM + "));"));
-        assertEquals(List.of("LINEAR wrap x1"), sampled(201, "background-image: pattern(url(" + RIM + "), 0.5, 30deg);"));
+    public void aBackgroundPictureTilesAtItsOwnSize() {
+        String own = "background-image: url(" + RIM + ");";
+        assertEquals(List.of("CRISP x4"), sampled(96, own));
+        assertEquals(List.of("CRISP x1"), sampled(96, own + " background-repeat: no-repeat;"));
+        assertEquals(List.of("CRISP x2"), sampled(96, own + " background-repeat: repeat-x;"));
     }
 
     @Test
-    public void aSlicedPictureIsJudgedByItsPixelsSizeNotItsBox() {
+    public void aPatternIsOneWrappingDraw() {
+        assertEquals(List.of("CRISP wrap x1"), sampled(200, "background-image: pattern(url(" + RIM + "));"));
+        assertEquals(List.of("CRISP wrap x1"), sampled(201, "background-image: pattern(url(" + RIM + "), 0.5, 30deg);"));
+    }
+
+    @Test
+    public void aSlicedPicturesPiecesShareItsFilter() {
         String sliced = "background-image: sprite(\"" + RIM + "\", \"0 0 48 48\", \"16 16 16 16\"";
-        // A box smaller than the file but larger than its corners: every pixel of a corner is still one unit
-        assertEquals(List.of("NEAREST x9"), sampled(40, sliced + ");"));
+        assertEquals(List.of("CRISP x9"), sampled(40, sliced + ");"));
         // Corners that do not fit are squeezed, and the middle is gone
-        assertEquals(List.of("LINEAR x4"), sampled(20, sliced + ");"));
+        assertEquals(List.of("CRISP x4"), sampled(20, sliced + ");"));
     }
 }

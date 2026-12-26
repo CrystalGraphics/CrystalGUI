@@ -1,0 +1,474 @@
+/* The emoji picker, laid out as Discord's and a quarter larger, and the list that opens while a :name: is typed.
+ *
+ *   popover:state(emoji-picker)
+ *     .emoji-picker-header
+ *       searchfield
+ *       .emoji-picker-tone                    opens the skin tones
+ *     .emoji-picker-body
+ *       .emoji-picker-rail                    a button for each category and each pack
+ *         .emoji-picker-tab                   :state(selected), and .emoji-category-people and the rest
+ *           .emoji-picker-tab-mark            the bar at its left
+ *           .emoji-picker-icon                or, for a pack, .emoji-picker-pack-frame > .emoji-picker-pack-icon
+ *         .emoji-picker-separator
+ *       .emoji-picker-main
+ *         .emoji-picker-scroll
+ *           .emoji-picker-grid                a list of .emoji-picker-row, each one cells or a heading
+ *             .emoji-picker-cell
+ *             .emoji-picker-heading-bar       :state(folded). In an .emoji-picker-heading-row
+ *           .emoji-picker-pinned              the heading of what's in view, kept at the top
+ *         .emoji-picker-preview               the emoji under the mouse, and its name
+ *   popover.emoji-picker-tones
+ *     .emoji-picker-tone-choice
+ *   menu.emoji-picker-menu                    an emoji's right-click menu
+ *   tooltip.emoji-picker-tip                  a rail button's name
+ *   popover.emoji-shortcodes
+ *     .emoji-shortcodes-heading
+ *     .emoji-shortcode                        :state(active)
+ *
+ * It takes its colours from the --menu-*, --search-field-* and --fg-* variables, and --surface-panel.
+ */
+
+/* What its emoji are drawn from. They never change size, and scrolling shows too many for a distance field each */
+popover:state(emoji-picker),
+popover.emoji-picker-tones {
+    --emoji-picker-raster: bitmap;
+}
+
+popover:state(emoji-picker) {
+    width: 623px;
+    gap: 0;
+    padding: 0;
+    /* A border, because an outline would be drawn over the scrollbar and the tabs' marks */
+    border: 1px solid var(--menu-separator);
+    outline: none;
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-popup);
+
+    /* ── The search and the skin tone ────────────────────────────────── */
+
+    .emoji-picker-header {
+        flex-direction: row;
+        align-items: center;
+        gap: 15px;
+        padding: 20px 20px 15px;
+        border-bottom: 1px solid var(--menu-separator);
+    }
+
+    searchfield {
+        width: 0;
+        height: 50px;
+        min-width: 0;
+        flex-grow: 1;
+        gap: 9px;
+        padding: 0 14px;
+        border: 1px solid var(--search-field-border);
+        outline-width: 0;
+        border-radius: var(--radius-control);
+
+        &:focus-within {
+            border-color: var(--search-field-focus-border);
+            outline-width: 2px;
+            outline-offset: -2px;
+        }
+
+        &::part(icon) {
+            width: 20px;
+            height: 20px;
+            margin-left: 0;
+            overlay: icon("crystalgui:actions/search");
+        }
+
+        &::part(field) {
+            height: 30px;
+            padding: 0;
+        }
+
+        &::part(clear) {
+            width: 16px;
+            height: 16px;
+            margin-right: 0;
+        }
+    }
+
+    .emoji-picker-tone {
+        width: 50px;
+        height: 50px;
+        border-radius: var(--radius-control);
+        font-size: 30px;
+    }
+
+    .emoji-picker-body {
+        height: 469px;
+        min-height: 0;
+        flex-direction: row;
+        flex-shrink: 1;
+    }
+
+    /* ── The rail ────────────────────────────────────────────────────── */
+
+    .emoji-picker-rail {
+        width: 60px;
+        min-height: 0;
+        align-items: center;
+        gap: 3px;
+        padding: 10px;
+        /* Fits inside the picker's own corner */
+        border-radius: 0 0 0 var(--radius-card);
+        background: var(--surface-panel);
+        overflow: auto;
+    }
+
+    /* Between the packs and the categories */
+    .emoji-picker-separator {
+        width: 32px;
+        height: 2px;
+        min-height: 2px;
+        margin: 6px 0;
+        background: var(--menu-separator);
+    }
+
+    .emoji-picker-tab {
+        width: 40px;
+        height: 40px;
+        justify-content: center;
+        align-items: center;
+        border-radius: var(--radius-control);
+        color: var(--fg-secondary);
+
+        &:hover,
+        &:state(selected) {
+            background: var(--menu-item-focus-bg);
+            color: var(--fg);
+        }
+
+        .emoji-picker-icon {
+            width: 36px;
+            height: 36px;
+        }
+
+        .emoji-picker-pack-frame {
+            width: 32px;
+            height: 32px;
+            border-radius: var(--radius-control);
+        }
+
+        .emoji-picker-pack-icon {
+            font-size: 32px;
+        }
+    }
+
+    .emoji-picker-tab-mark {
+        position: absolute;
+        left: -10px;
+        top: 0;
+        width: 5px;
+        height: 40px;
+        justify-content: center;
+
+        > * {
+            width: 5px;
+            height: 0;
+            border-radius: 0 5px 5px 0;
+            background: var(--fg);
+            transition: height var(--motion-move-fast);
+        }
+    }
+
+    .emoji-picker-tab:hover .emoji-picker-tab-mark > * {
+        height: 13px;
+    }
+
+    .emoji-picker-tab:state(selected) .emoji-picker-tab-mark > * {
+        height: 30px;
+    }
+
+    /* ── The grid and its headings ───────────────────────────────────── */
+
+    .emoji-picker-main {
+        min-width: 0;
+        min-height: 0;
+        flex-grow: 1;
+    }
+
+    .emoji-picker-scroll {
+        height: 0;
+        min-height: 0;
+        flex-grow: 1;
+        overflow: hidden;
+    }
+
+    .emoji-picker-grid {
+        --scrollbar-min-thumb: 50px;
+        height: 100%;
+        overscroll-behavior: contain;
+
+        &::part(v-scroller) {
+            width: 6px;
+        }
+    }
+
+    .emoji-picker-row {
+        flex-direction: row;
+        align-items: center;
+        padding-left: 10px;
+
+        &:hover {
+            background-color: transparent;
+        }
+    }
+
+    /* Every row has both, and shows one */
+    .emoji-picker-row:not(.emoji-picker-heading-row) .emoji-picker-heading-bar,
+    .emoji-picker-heading-row .emoji-picker-cell {
+        display: none;
+    }
+
+    .emoji-picker-cell {
+        width: 60px;
+        height: 60px;
+        border-radius: var(--radius-control);
+        font-size: 50px;
+    }
+
+    .emoji-picker-heading-bar {
+        height: 40px;
+        flex-direction: row;
+        align-items: center;
+        gap: 8px;
+        color: var(--fg);
+
+        .emoji-picker-icon {
+            width: 20px;
+            height: 20px;
+        }
+    }
+
+    .emoji-picker-heading {
+        font-size: var(--font-size-body);
+        font-weight: 600;
+    }
+
+    .emoji-picker-chevron {
+        width: 15px;
+        height: 15px;
+        margin-left: 3px;
+        overlay: icon("crystalgui:emoji/chevron-down");
+    }
+
+    :state(folded) .emoji-picker-chevron {
+        overlay: icon("crystalgui:emoji/chevron-right");
+    }
+
+    .emoji-picker-pinned {
+        position: absolute;
+        left: 0;
+        top: 0;
+        right: 10px;
+        padding-left: 10px;
+        background: var(--menu-bg);
+    }
+
+    /* ── The emoji under the mouse ───────────────────────────────────── */
+
+    .emoji-picker-preview {
+        height: 60px;
+        flex-direction: row;
+        align-items: center;
+        gap: 14px;
+        padding-left: 20px;
+        border-radius: 0 0 var(--radius-card) 0;
+        background: var(--surface-panel);
+
+        /* The pack it's from */
+        .emoji-picker-pack-frame {
+            width: 40px;
+            height: 40px;
+            margin-right: 14px;
+            border-radius: var(--radius-card);
+        }
+
+        .emoji-picker-pack-icon {
+            font-size: 40px;
+        }
+    }
+
+    .emoji-picker-preview-emoji {
+        font-size: 35px;
+        text-raster: var(--emoji-picker-raster);
+    }
+
+    .emoji-picker-preview-text {
+        min-width: 0;
+        flex-direction: column;
+        flex-grow: 1;
+        justify-content: center;
+    }
+
+    .emoji-picker-preview-name {
+        font-size: var(--font-size-body);
+        font-weight: 600;
+    }
+
+    .emoji-picker-preview-from {
+        flex-direction: row;
+        gap: 4px;
+        color: var(--fg-secondary);
+
+        text {
+            font-size: 15px;
+        }
+    }
+
+    .emoji-picker-preview-pack {
+        font-weight: 600;
+    }
+
+    /* ── Icons ───────────────────────────────────────────────────────── */
+
+    .emoji-picker-icon {
+        justify-content: center;
+        align-items: center;
+    }
+
+    /* Its corners clip a pack's icon, which is an emoji of its own */
+    .emoji-picker-pack-frame {
+        border-radius: var(--radius-small);
+        overflow: hidden;
+    }
+
+    .emoji-picker-pack-icon {
+        font-size: 20px;
+        text-raster: var(--emoji-picker-raster);
+    }
+
+    .emoji-category-favourites .emoji-picker-icon { overlay: icon("crystalgui:emoji/star"); }
+    .emoji-category-frequent .emoji-picker-icon   { overlay: icon("crystalgui:emoji/clock"); }
+    .emoji-category-people .emoji-picker-icon     { overlay: icon("crystalgui:emoji/people"); }
+    .emoji-category-nature .emoji-picker-icon     { overlay: icon("crystalgui:emoji/nature"); }
+    .emoji-category-food .emoji-picker-icon       { overlay: icon("crystalgui:emoji/food"); }
+    .emoji-category-activity .emoji-picker-icon   { overlay: icon("crystalgui:emoji/activity"); }
+    .emoji-category-travel .emoji-picker-icon     { overlay: icon("crystalgui:emoji/travel"); }
+    .emoji-category-objects .emoji-picker-icon    { overlay: icon("crystalgui:emoji/objects"); }
+    .emoji-category-symbols .emoji-picker-icon    { overlay: icon("crystalgui:emoji/symbols"); }
+    .emoji-category-flags .emoji-picker-icon      { overlay: icon("crystalgui:emoji/flags"); }
+}
+
+/* ── Emoji to press ──────────────────────────────────────────────────── */
+
+.emoji-picker-cell,
+.emoji-picker-tone,
+.emoji-picker-tone-choice {
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    text-raster: var(--emoji-picker-raster);
+
+    &:hover {
+        background: var(--menu-item-focus-bg);
+    }
+}
+
+popover.emoji-picker-tones {
+    min-width: 0;
+    padding: 5px;
+    border-radius: var(--radius-control);
+
+    .emoji-picker-tone-choice {
+        width: 48px;
+        height: 48px;
+        border-radius: var(--radius-small);
+        font-size: 30px;
+    }
+}
+
+/* ── What opens from it, at its size ─────────────────────────────────── */
+
+menu.emoji-picker-menu {
+    padding: 8px 4px;
+    border-radius: var(--radius-card);
+
+    menuitem {
+        min-height: 38px;
+        gap: 12px;
+        padding-left: 10px;
+        padding-right: 20px;
+        border-radius: var(--radius-control);
+
+        text,
+        &::part(label) {
+            font-size: 19px;
+        }
+    }
+
+    &:state(has-icons) menuitem::part(pre-icon) {
+        width: 22px;
+        height: 22px;
+        margin-right: 0;
+    }
+}
+
+/* Tall enough for its arrow to fit between its corners */
+tooltip.emoji-picker-tip {
+    padding: 10px 18px 12px;
+    border-radius: var(--radius-card);
+    font-weight: bold;
+
+    &::part(label) {
+        font-size: var(--font-size-body);
+    }
+}
+
+/* ── Typing a :name: ─────────────────────────────────────────────────── */
+
+popover.emoji-shortcodes {
+    min-width: 320px;
+    padding: 8px;
+    border-radius: var(--radius-control);
+
+    /* About ten rows. Its wheel never scrolls the page behind it */
+    scrollerview {
+        max-height: 540px;
+        overscroll-behavior: contain;
+    }
+
+    .suggestion-rows {
+        gap: 2px;
+    }
+
+    .emoji-shortcodes-heading {
+        padding: 6px 12px 12px;
+        color: var(--fg-secondary);
+        font-size: var(--font-size-label);
+    }
+
+    .emoji-shortcode {
+        min-height: 50px;
+        flex-direction: row;
+        align-items: center;
+        gap: 12px;
+        padding-left: 12px;
+        padding-right: 16px;
+        border-radius: var(--radius-small);
+
+        text {
+            font-size: var(--font-size-body);
+        }
+
+        /* Its emoji */
+        text:first-child {
+            font-size: 32px;
+        }
+
+        /* The pack it's from */
+        .emoji-shortcode-pack {
+            margin-left: auto;
+            color: var(--fg-secondary);
+            font-size: var(--font-size-small);
+        }
+
+        &:hover,
+        &:state(active) {
+            background: var(--menu-item-focus-bg);
+        }
+    }
+}

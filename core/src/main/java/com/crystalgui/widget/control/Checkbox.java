@@ -169,7 +169,7 @@ public class Checkbox extends UIElement {
      * — three dead pixels to the right of the only thing it draws. Harmless at a control's own size and
      * very visible on a canvas that draws a selection box around it, which is where it was reported.</p>
      *
-     * <p>{@code display: none} rather than a zero width, for the reason {@code tabview .__strip__} gives
+     * <p>{@code display: none} rather than a zero width, for the reason {@code tabview > .tab-strip} gives
      * about its own empty state: a sized-away box still sits in the line and still spends the gap.</p>
      */
     private void showLabel() {

@@ -66,10 +66,10 @@ public final class Preferences {
     public static final String TITLE = "Preferences";
 
     /** The variant class on the dialog. @see Preferences the class note on why this is not a tag */
-    public static final String DIALOG_CLASS = "__preferences__";
+    public static final String DIALOG_CLASS = "preferences-dialog";
 
     /** On each page, so the sheet can size it without reaching through the navigator. */
-    public static final String PANEL_CLASS = "__preferences-panel__";
+    public static final String PANEL_CLASS = "preferences-panel";
 
     /** Shown for a category that holds no settings of its own. */
     public static final String EMPTY_PAGE_TEXT = "Select a category";
@@ -136,19 +136,19 @@ public final class Preferences {
         // reason is the standing one: a resting value written from Java outranks every rule that would
         // ever want to restyle it, so the hiding belongs in the sheet and this only says WHEN.
         // Identical to InputDialog's prompt, which paid for it first.
-        dialog.addClass(InputDialog.PLACING_CLASS);
-        window.animation().afterLayout(dialog, delta -> {
+        dialog.setState(InputDialog.PLACING_STATE, true);
+        window.scheduler().afterLayout(dialog, (delta, self) -> {
             Box box = dialog.box();
             Box viewport = window.box();
-            if (dialog.document() == null) return false;
-            if (box == null || viewport == null) return true;
+            if (dialog.document() == null) { self.disconnect(); return; }
+            if (box == null || viewport == null) return;
             float width = box.width();
             float height = box.height();
-            if (width <= 0f || height <= 0f) return true;   // not laid out yet; look again next frame
+            if (width <= 0f || height <= 0f) return;   // not laid out yet; look again next frame
             dialog.moveTo(Math.max(0f, (viewport.width() - width) / 2f),
                     Math.max(0f, (viewport.height() - height) / 2f));
-            dialog.removeClass(InputDialog.PLACING_CLASS);
-            return false;
+            dialog.setState(InputDialog.PLACING_STATE, false);
+            { self.disconnect(); return; }
         });
     }
 

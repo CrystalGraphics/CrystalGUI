@@ -113,9 +113,16 @@ public abstract class UiDocumentTestBase extends UiTestBase {
     /** Monotonic, so a synthesised double-click is a decision rather than an accident of timing. */
     private long clock = 1_000L;
 
+    /**
+     * The document's time, in nanoseconds: each {@link #frame(float)} moves it on by its delta, so a delay, a blink or a
+     * smooth scroll runs as the frames say, never as fast as the test happens to run.
+     */
+    private long documentNanos = 1_000_000_000L;
+
     @Before
     public final void buildDocument() {
         document = new UIDocument().markFrameThread();
+        document.timeline().virtualClock(() -> documentNanos);
     }
 
     /** Installs the user-agent sheet. NOT automatic: a test that asserts on it must say so. */
@@ -166,8 +173,20 @@ public abstract class UiDocumentTestBase extends UiTestBase {
      * never having been advanced.</p>
      */
     protected final void frame(float deltaSeconds) {
+        documentNanos += (long) (deltaSeconds * 1e9);
         float zoom = document.styles().layoutZoom();
         document.frame(deltaSeconds, viewportW * zoom, viewportH * zoom);
+    }
+
+    /**
+     * Lets {@code seconds} of the document's time pass and runs what came due -- its timers and per-frame hooks --
+     * with no style, layout or pointer diff: for a timer under test that a whole frame's pointer diff would cancel,
+     * such as a hover's rest.
+     */
+    protected final void passTime(float seconds) {
+        documentNanos += (long) (seconds * 1e9);
+        document.timeline().sample();
+        document.scheduler().tick(seconds);
     }
 
     /**
@@ -225,7 +244,12 @@ public abstract class UiDocumentTestBase extends UiTestBase {
     }
 
     protected final void wheel(float notches) {
-        document.input().consumeMouseEvent(mouse(0f, 0f, -1, false, notches));
+        wheel(0f, 0f, notches);
+    }
+
+    /** The wheel turned with the pointer at {@code x y}. */
+    protected final void wheel(float x, float y, float notches) {
+        document.input().consumeMouseEvent(mouse(x, y, -1, false, notches));
     }
 
     /**
@@ -326,9 +350,7 @@ public abstract class UiDocumentTestBase extends UiTestBase {
     /**
      * A widget's PART by name, searched through its shadow tree.
      *
-     * <p>The old engine gave every internal child a `__double-underscore__` class, so a test found
-     * one with an ordinary selector. A part is not a class and it is not in the light tree, so no
-     * outer selector reaches it -- `querySelector(".thumb")` answers nothing, which reads as the
+     * <p>A part is not a class and it is not in the light tree, so no outer selector reaches it -- `querySelector(".thumb")` answers nothing, which reads as the
      * widget not having been built. Fails loudly rather than returning null, because every caller
      * is about to dereference it.</p>
      */
@@ -366,10 +388,8 @@ public abstract class UiDocumentTestBase extends UiTestBase {
      * or a query from outside cannot reach in. A test is the one caller with a legitimate reason to
      * look anyway, since it is asserting about structure the widget owns.</p>
      *
-     * <p>It is what most ported tests need. They were written when every internal child was an
-     * ordinary light child carrying a {@code __class__}, so {@code querySelector("." + X)} found it;
-     * now the same node is a shadow PART and the light-tree query answers nothing -- which reads as
-     * the widget not having been built rather than as the query not reaching it.</p>
+     * <p>A widget's own pieces are shadow parts, so {@code querySelector("." + X)} answers nothing for one -- which
+     * reads as the widget not having been built rather than as the query not reaching it.</p>
      *
      * <p>{@code selector} takes the shapes those tests already use: {@code .class}, a bare class
      * name, a {@code tag}, or a part name.</p>
@@ -397,17 +417,12 @@ public abstract class UiDocumentTestBase extends UiTestBase {
         // single-token match at first, which silently answered NOTHING for any selector with a
         // combinator in it (`.nested .item` matched no node, because no node has a class of that
         // name) and read as the tree not containing what it plainly contained.
-        // A BARE `__x__` IS A CLASS, not a type. The ported tests inherited both spellings from the
-        // old engine's token matcher, which accepted either; the real selector engine parses an
-        // undotted token as a TYPE and rejects one starting with underscores outright -- twelve
-        // status-bar tests failed with `Unparseable selector fragment` rather than finding nothing.
-        String query = selector.startsWith("__") ? "." + selector : selector;
         LinkedHashSet<UIElement> out = new LinkedHashSet<>();
         try {
-            out.addAll(scope.querySelectorAll(query));
+            out.addAll(scope.querySelectorAll(selector));
             for (UIElement node : scope.composedSubtree()) {
                 ShadowRoot shadow = node.shadowRoot();
-                if (shadow != null) out.addAll(shadow.querySelectorAll(query));
+                if (shadow != null) out.addAll(shadow.querySelectorAll(selector));
             }
         } catch (RuntimeException unparseable) {
             // Anything the engine will not parse falls through to the token match below, which is
@@ -418,23 +433,8 @@ public abstract class UiDocumentTestBase extends UiTestBase {
         // selector is never second-guessed.
         if (selector.indexOf(' ') < 0 && selector.indexOf('>') < 0) {
             String want = selector.startsWith(".") ? selector.substring(1) : selector;
-            // ...AND THE SAME NAME WITHOUT ITS WRAPPER. The old engine's parts were internal children
-            // wearing a `__double-underscore__` class, and the port turned each into a part named by
-            // the bare word -- `__mark__` became `mark`. Every ported test still asks for the old
-            // spelling, and a query that answers nothing for it reads as the part having been dropped
-            // rather than renamed.
             for (UIElement node : scope.composedSubtree()) {
                 if (node != scope && want.equals(node.get(Attribute.PART))) out.add(node);
-            }
-            // The bare name is a LAST RESORT, never a widening. Part names are short and shared --
-            // `label`, `mark`, `items`, `content` belong to a dozen widgets each -- so matching
-            // `__label__` against every part called `label` turns one status item into every label in
-            // the bar. Only when nothing else answered at all, which is the case it was added for.
-            if (out.isEmpty() && want.startsWith("__") && want.endsWith("__") && want.length() > 4) {
-                String bare = want.substring(2, want.length() - 2);
-                for (UIElement node : scope.composedSubtree()) {
-                    if (node != scope && bare.equals(node.get(Attribute.PART))) out.add(node);
-                }
             }
         }
         return new ArrayList<>(out);

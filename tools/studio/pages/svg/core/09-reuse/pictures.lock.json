@@ -1,0 +1,51 @@
+{
+ "answer": {
+  "inputs": "295db3a93abdb6aa",
+  "file": "61a00dc7cfb22234",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "copies": {
+  "inputs": "0d0dcf88ffb5d3cb",
+  "file": "5c2ad99973e8f23f"
+ },
+ "finished": {
+  "inputs": "800a55adeca4e0bf",
+  "file": "3b77e2e052f13e89"
+ },
+ "start": {
+  "inputs": "7029beb5621494b2",
+  "file": "e13eb72ff2ce31f8"
+ },
+ "step-1": {
+  "inputs": "d12e37983fd4a408",
+  "file": "0cae1a8d327321ec"
+ },
+ "step-2": {
+  "inputs": "a2a0da4ff5f802d5",
+  "file": "bfd7f60e98bc6c10"
+ },
+ "step-3": {
+  "inputs": "0e4bce4fbe9d464e",
+  "file": "fa6219c429fb30d0"
+ },
+ "step-4": {
+  "inputs": "82e9f98164bc13fd",
+  "file": "67d43912db0afb7b"
+ },
+ "step-5": {
+  "inputs": "119fa975625938f4",
+  "file": "4094047bc1684413"
+ },
+ "step-6": {
+  "inputs": "1894c3a98f84ac8e",
+  "file": "5711ccd46793c31e"
+ },
+ "step-7": {
+  "inputs": "354ddc352840a728",
+  "file": "b4f90ea2f409ced1"
+ },
+ "uses": {
+  "inputs": "4443a534de7ce08d",
+  "file": "ba138f04c0298179"
+ }
+}

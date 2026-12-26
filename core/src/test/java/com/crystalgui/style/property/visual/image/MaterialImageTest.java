@@ -7,7 +7,6 @@ import com.crystalgui.style.property.visual.shadow.ShadowList;
 import com.crystalgui.style.sheet.DeclarationParser;
 import com.crystalgui.style.sheet.StyleRule;
 import com.crystalgui.style.sheet.StyleSheet;
-import com.crystalgui.style.transition.TransitionEngine;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import org.junit.Test;
@@ -49,7 +48,7 @@ public class MaterialImageTest {
     public void textTakesAMaterialAndAPicture() {
         assertEquals(new CgUiImage.Material("mymod:fire"), computed("fill-image: material(mymod:fire);"));
         assertTrue(computed("fill-image: url(mymod:textures/a.png);") instanceof CgUiImage.Picture);
-        assertNull("an icon is no paint", computed("fill-image: icon(\"crystalgui:general/warningDialog\");"));
+        assertNull("an icon is no paint", computed("fill-image: icon(\"crystalgui:status/warning\");"));
     }
 
     @Test
@@ -93,15 +92,16 @@ public class MaterialImageTest {
     }
 
     @Test
-    public void aShadowsMaterialMixesOnlyWithItsOwnId() {
+    public void aShadowsMaterialMixesItsOwnIdAndFadesToAnother() {
         ShadowList red = (ShadowList) computed("text-shadow: 0 0 4px material(mymod:neon, _First red);");
         ShadowList blue = (ShadowList) computed("text-shadow: 0 0 8px material(mymod:neon, _First blue);");
         ShadowList other = (ShadowList) computed("text-shadow: 0 0 4px material(mymod:other);");
         CgUiImage mid = ShadowList.interpolate(red, blue, 0.25f).get(0).material();
         assertTrue(String.valueOf(mid), mid instanceof CgUiImage.CrossFade f && f.t() == 0.25f);
         assertEquals("mymod:neon", MaterialArguments.id(mid));
-        assertEquals(red.get(0).material(), ShadowList.interpolate(red, other, 0.25f).get(0).material());
-        assertEquals(other.get(0).material(), ShadowList.interpolate(red, other, 0.75f).get(0).material());
+        // Another id fades in over the first
+        assertTrue(ShadowList.interpolate(red, other, 0.25f).get(0).material() instanceof CgUiImage.CrossFade f
+                && f.from().equals(red.get(0).material()) && f.to().equals(other.get(0).material()));
     }
 
     @Test
@@ -111,17 +111,12 @@ public class MaterialImageTest {
                 + " fill-image: material(mymod:neon, _First var(--accent));"
                 + " transition: background-image 1s linear, fill-image 1s linear; }"
                 + " .card.hot { --accent: gold; }", "mymod:ui/card.css");
-        long[] now = {0};
-        TransitionEngine.timeSource(() -> now[0]);
-        try {
-            fade(sheet, now);
-        } finally {
-            TransitionEngine.timeSource(System::nanoTime);
-        }
+        fade(sheet, new long[] {0});
     }
 
     private static void fade(StyleSheet sheet, long[] now) {
         UIDocument document = new UIDocument();
+        document.timeline().virtualClock(() -> now[0]);
         document.styleEngine().addStylesheet(sheet);
         UIElement card = new UIElement();
         card.addClass("card");

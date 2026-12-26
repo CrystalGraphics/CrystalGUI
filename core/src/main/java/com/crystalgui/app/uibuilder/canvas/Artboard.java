@@ -33,8 +33,6 @@ public final class Artboard extends UIElement {
 
     public static final Name NAME = Name.of("artboard");
 
-    /** On the frame, for a theme to draw the page edge. */
-    public static final String FRAME_CLASS = "__artboard__";
 
     private static final float DEFAULT_WIDTH = 1600f;
     private static final float DEFAULT_HEIGHT = 960f;
@@ -47,7 +45,6 @@ public final class Artboard extends UIElement {
     public Artboard(UiBuilderDocument document, UIElement shown) {
         super(NAME);
         this.document = document;
-        addClass(FRAME_CLASS);
         float[] size = declaredSize(document);
         this.width = size[0];
         this.height = size[1];

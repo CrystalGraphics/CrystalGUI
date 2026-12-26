@@ -17,7 +17,7 @@ import javax.annotation.Nullable;
  *                 .inCategory("Controls")
  *                 .synonyms("press", "click")
  *                 .describedAs("A labelled push button.")
- *                 .glyph(GlyphRole.CONTROL)                    // draws crystalgui:nodes/ui/button
+ *                 .glyph(GlyphRole.CONTROL)                    // draws crystalgui:elements/button
  *                 .starter(() -> new Button("Button"))           // what placing one inserts
  *                 .preview(Preview.sample(() -> new Button("Save")).width(60)));   // what its card shows
  *
@@ -33,7 +33,7 @@ import javax.annotation.Nullable;
  * one gets {@link #derived}, which a reader fills in from the node itself.</p>
  *
  * <ul>
- *   <li>A kind's own glyph is found by its name: {@code mymod:machine} draws {@code ui/icons/nodes/ui/machine.svg}
+ *   <li>A kind's own glyph is found by its name: {@code mymod:machine} draws {@code ui/icons/elements/machine.svg}
  *       in the {@code mymod} namespace, drawn in {@code currentColor}; {@link #glyph(String, GlyphRole)} names
  *       another file. Declaring a glyph without shipping the file draws nothing.</li>
  *   <li>A kind with no glyph may still get one from its superclass or its layout — see the Hierarchy.</li>
@@ -88,7 +88,7 @@ public record KindInfo(String category, List<String> synonyms, @Nullable String 
         return new KindInfo(category, synonyms, description, displayName, glyphRole, glyphIcon, glyphOf, preview, listed, starter);
     }
 
-    /** This kind ships its own glyph, named after it — {@code mymod:machine} is {@code mymod:nodes/ui/machine} — tinted by {@code role}. */
+    /** This kind ships its own glyph, named after it — {@code mymod:machine} is {@code mymod:elements/machine} — tinted by {@code role}. */
     public KindInfo glyph(GlyphRole role) {
         return new KindInfo(category, synonyms, description, displayName, role, null, null, preview, listed, starter);
     }

@@ -1,0 +1,319 @@
+/* VFX Lab: plays an effect, and changes what it's made of while it plays.
+ *
+ *   vfxlab
+ *     .lab-toolbar
+ *       .lab-icon              a button that's only its icon, :state(on): .lab-play .lab-pause .lab-stop ...
+ *       .lab-speed             a labelled number or choice
+ *       .lab-separator  .lab-slack
+ *     .lab-rule                the line under the toolbar and over the status bar
+ *     .lab-panes
+ *       .lab-effects           a search field over .lab-tree
+ *         .lab-tree-row        :state(category)
+ *       .lab-viewport          a sceneview, with .lab-stats and .lab-hint over it
+ *       .lab-side
+ *         .lab-inspector       .lab-head (.lab-names, .lab-reset-all), then .lab-params
+ *     .lab-status
+ *       .lab-state-dot         :state(playing), :state(paused)
+ */
+
+vfxlab {
+    width: 100%;
+    height: 100%;
+    flex-direction: column;
+    font-size: var(--font-size-title);
+}
+
+/* ── Toolbar ─────────────────────────────────────────────────────────────────────────────────────────────────────── */
+
+.lab-toolbar {
+    width: 100%;
+    min-width: 0;
+    height: 68px;
+    flex-direction: row;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 4px;
+    padding-left: 12px;
+    padding-right: 12px;
+    overflow: hidden;
+}
+
+.lab-icon {
+    width: 56px;
+    min-width: 0;
+    height: 52px;
+    min-height: 0;
+    flex-shrink: 0;
+    padding: 10px;
+    border-radius: var(--radius-control);
+    background: none;
+    color: var(--fg-secondary);
+    overlay-origin: content-box;
+    overlay-size: contain;
+
+    &:hover {
+        background: var(--hover-bg);
+        color: var(--fg);
+    }
+
+    &:active { background: var(--pressed-bg); }
+
+    &:state(on) {
+        outline: var(--border-width) solid var(--accent);
+        background: var(--accent-soft);
+        color: var(--fg);
+    }
+}
+
+.lab-play,
+.lab-play:hover {
+    color: var(--run-live-fg);
+    overlay: icon("crystalgui:actions/play");
+}
+
+.lab-stop,
+.lab-stop:hover {
+    color: var(--error);
+    overlay: icon("crystalgui:actions/stop");
+}
+
+.lab-pause { overlay: icon("crystalgui:actions/pause"); }
+.lab-restart { overlay: icon("crystalgui:actions/restart"); }
+.lab-loop { overlay: icon("crystalgui:actions/loop"); }
+.lab-copy { overlay: icon("crystalgui:actions/copy"); }
+.lab-clear { overlay: icon("crystalgui:actions/delete"); }
+.lab-camera { overlay: icon("crystalgui:actions/center"); }
+
+.lab-separator {
+    width: 2px;
+    height: 36px;
+    flex-shrink: 0;
+    margin-left: 10px;
+    margin-right: 10px;
+    background: var(--status-bar-sep);
+}
+
+.lab-speed {
+    height: 52px;
+    flex-direction: row;
+    flex-shrink: 0;
+    align-items: center;
+    margin-right: 20px;
+
+    .config-label {
+        margin-right: 12px;
+        color: var(--fg-secondary);
+        font-size: var(--font-size-title);
+        white-space: nowrap;
+    }
+}
+
+.lab-slack {
+    width: 0;
+    flex-grow: 1;
+}
+
+.lab-rule {
+    width: 100%;
+    height: 2px;
+    flex-shrink: 0;
+    background: var(--status-bar-sep);
+}
+
+/* ── Effects ─────────────────────────────────────────────────────────────────────────────────────────────────────── */
+
+.lab-panes {
+    width: 100%;
+    height: 0;
+    min-height: 320px;
+    flex-grow: 1;
+}
+
+.lab-effects,
+.lab-inspector {
+    width: 100%;
+    height: 100%;
+    background: var(--panel-bg);
+}
+
+.lab-effects {
+    min-width: 240px;
+    max-width: 720px;
+    gap: 8px;
+    padding: 8px;
+
+    /* On the base surface: a field's own background is the panel's grey */
+    searchfield {
+        height: 48px;
+        flex-shrink: 0;
+        gap: 8px;
+        padding-left: 12px;
+        border-radius: var(--radius-control);
+        outline: var(--border-width) solid var(--button-border);
+        background: var(--surface-base);
+        font-size: var(--font-size-title);
+
+        &::part(field) {
+            background: none;
+            font-size: var(--font-size-title);
+        }
+    }
+}
+
+.lab-tree {
+    width: 100%;
+    height: 0;
+    flex-grow: 1;
+    background: none;
+}
+
+.lab-tree-row {
+    flex-direction: row;
+    align-items: center;
+    gap: 4px;
+    border-radius: var(--radius-control);
+    color: var(--tree-fg);
+
+    &:state(category) { color: var(--fg-secondary); }
+    &:hover { background: var(--list-hover-bg); }
+
+    &:state(selected) {
+        background: var(--accent);
+        color: var(--fg);
+    }
+}
+
+.lab-tree-label {
+    width: 0;
+    min-width: 0;
+    flex-grow: 1;
+    font-size: var(--font-size-title);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+/* ── The view, and what's written over it ────────────────────────────────────────────────────────────────────────── */
+
+.lab-viewport {
+    width: 100%;
+    min-width: 120px;
+    height: 100%;
+}
+
+.lab-stats,
+.lab-hint {
+    position: absolute;
+    white-space: nowrap;
+}
+
+.lab-stats {
+    top: 12px;
+    left: 16px;
+    color: var(--fg);
+    font-size: var(--font-size-title);
+}
+
+.lab-hint {
+    right: 16px;
+    bottom: 12px;
+    color: var(--fg-secondary);
+}
+
+/* ── Inspector ───────────────────────────────────────────────────────────────────────────────────────────────────── */
+
+.lab-side {
+    width: 100%;
+    min-width: 400px;
+    max-width: 1040px;
+    height: 100%;
+
+    .tab-panes { background: var(--panel-bg); }
+}
+
+.lab-head {
+    width: 100%;
+    flex-direction: row;
+    flex-shrink: 0;
+    align-items: center;
+    padding: 16px 16px 12px;
+}
+
+.lab-names {
+    width: 0;
+    min-width: 0;
+    flex-grow: 1;
+    gap: 4px;
+}
+
+.lab-title {
+    color: var(--fg);
+    font-size: var(--font-size-heading);
+}
+
+.lab-id { color: var(--fg-hint); }
+
+.lab-params {
+    width: 100%;
+    height: 0;
+    flex-grow: 1;
+}
+
+.lab-intensity {
+    flex-shrink: 0;
+    margin-left: 8px;
+}
+
+.lab-reset {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    margin-left: 8px;
+    margin-right: 8px;
+    color: var(--accent);
+    overlay: shape("arrow-left");
+
+    &:hover { color: var(--fg); }
+}
+
+.lab-reset-all {
+    width: 32px;
+    height: 32px;
+}
+
+/* ── Status bar ──────────────────────────────────────────────────────────────────────────────────────────────────── */
+
+.lab-status {
+    width: 100%;
+    height: 48px;
+    flex-direction: row;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 16px;
+    padding-left: 20px;
+    padding-right: 20px;
+    background: var(--status-bar-bg);
+    color: var(--status-bar-item-fg);
+    font-size: var(--font-size-title);
+    white-space: nowrap;
+}
+
+.lab-state-dot {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+    border-radius: var(--radius-control);
+    background: var(--status-bar-item-dim-fg);
+
+    &:state(playing) { background: var(--run-live-fg); }
+    &:state(paused) { background: var(--status-bar-warning-fg); }
+}
+
+.lab-status-separator {
+    width: 2px;
+    height: 24px;
+    flex-shrink: 0;
+    background: var(--status-bar-sep);
+}
+
+.lab-message { color: var(--fg); }
+.lab-status-effect { color: var(--status-bar-item-dim-fg); }

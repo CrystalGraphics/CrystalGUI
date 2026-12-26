@@ -1,0 +1,98 @@
+{
+ "basic-class": {
+  "inputs": "41feef6ffe9a5e4e",
+  "file": "0b3197a35e0c9786"
+ },
+ "basic-id": {
+  "inputs": "ee47007696fce9ef",
+  "file": "bfc15de2f30bf7e9"
+ },
+ "basic-type": {
+  "inputs": "28597d12f1584296",
+  "file": "f5595ac80f1473d9"
+ },
+ "board-map": {
+  "inputs": "d6b570b28f4dbb07",
+  "file": "25aadfc2aef9c777"
+ },
+ "cant-choose": {
+  "inputs": "91244f4b9e705e1e",
+  "file": "5c8d16394f386e63"
+ },
+ "finished": {
+  "inputs": "ed5940adc7cf470c",
+  "file": "8866ca88e4ae6158"
+ },
+ "inside-panel": {
+  "inputs": "93154f16af517d88",
+  "file": "24e9fb5c2df6a411"
+ },
+ "make": {
+  "inputs": "e586c9344d9b795b",
+  "file": "7e3a1538e1010fb0"
+ },
+ "step-10": {
+  "inputs": "911b1acc5accf357",
+  "file": "ed53d9111fc8f9fe"
+ },
+ "step-13-after": {
+  "inputs": "28ae63e72ba07367",
+  "file": "a9798dc92a1198f9"
+ },
+ "step-13-before": {
+  "inputs": "6fd9caf5ac4d25a5",
+  "file": "606eca224b7e2576"
+ },
+ "step-2": {
+  "inputs": "13df79412c7444fd",
+  "file": "35ae13a5492d8619"
+ },
+ "step-3": {
+  "inputs": "328ec01148b8c8bd",
+  "file": "251705e90fbb341c"
+ },
+ "step-4": {
+  "inputs": "7d795aad566a404b",
+  "file": "b5484c8006156fe5"
+ },
+ "step-4-close": {
+  "inputs": "6ea8ca58ec1b486c",
+  "file": "3dfe63b7e81036cc"
+ },
+ "step-5": {
+  "inputs": "9971f2944c0c3107",
+  "file": "7d4d5a5b224dac51"
+ },
+ "step-6": {
+  "inputs": "a7e07f7efd5ad23c",
+  "file": "a08a2f7a4f1e0de8"
+ },
+ "step-7": {
+  "inputs": "53f03d44d446338d",
+  "file": "16d020034d802421"
+ },
+ "step-7-close": {
+  "inputs": "285af14a6847e9b7",
+  "file": "32c832007f3fbc37"
+ },
+ "step-8": {
+  "inputs": "d4751229e0abdd34",
+  "file": "b142f9d6de569a60"
+ },
+ "step-9": {
+  "inputs": "4ab96eaa7147df97",
+  "file": "606eca224b7e2576"
+ },
+ "test-basic-selectors": {
+  "inputs": "9932ab301b3b6de8",
+  "file": "29ac200044cd4553"
+ },
+ "test-every-element": {
+  "inputs": "160493e3cab66060",
+  "file": "34390a20e0c6e3e6"
+ },
+ "try-it-answer": {
+  "inputs": "dfc3e7c1d4454246",
+  "file": "be5b36d85dbf480a"
+ }
+}

@@ -1,5 +1,7 @@
 package com.crystalgui.widget.texteditor;
 
+import com.crystalgui.core.signal.Connection;
+import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgraphics.platform.input.CgMouseCodes;
 import com.crystalgui.widget.composite.emoji.EmojiCommands;
 import com.crystalgui.widget.composite.emoji.EmojiPicker;
@@ -30,7 +32,7 @@ import com.crystalgui.core.search.SearchQuery;
 import com.crystalgui.core.signal.Signal;
 import com.crystalgui.core.undo.UndoScope;
 import com.crystalgui.core.undo.UndoStack;
-import com.crystalgui.render.text.FontFamilyCache;
+import com.crystalgui.render.text.ElementFont;
 import com.crystalgui.style.PseudoClasses;
 import com.crystalgui.style.StyleGroup;
 import com.crystalgui.style.property.StyleProperty;
@@ -200,7 +202,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
         return keymap;
     }
 
-    public static final String LINE_CLASS = "__line__";
+    public static final String LINE_CLASS = "editor-line";
 
     /**
      * Opt in to the {@code ::highlight()} vocabulary of §10.1 — the forty capture-name rules every
@@ -213,28 +215,28 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
     /** @see UIText#SYNTAX_CLASS — the definition; kept here because every scheme and half the editor
      * already names it through this class. */
     public static final String SYNTAX_CLASS = UIText.SYNTAX_CLASS;
-    public static final String CARET_CLASS = "__caret__";
-    public static final String SELECTION_CLASS = "__selection__";
+    public static final String CARET_CLASS = "editor-caret";
+    public static final String SELECTION_CLASS = "editor-selection";
 
     /** Difference decorations. The band spans the viewport; the mark sits on the characters it marks. */
-    public static final String DIFF_BAND_CLASS = "__diff-band__";
-    public static final String DIFF_MARK_CLASS = "__diff-mark__";
-    public static final String DIFF_ADDED_CLASS = "__diff-added__";
-    public static final String DIFF_REMOVED_CLASS = "__diff-removed__";
-    public static final String DIFF_CHANGED_CLASS = "__diff-changed__";
+    public static final String DIFF_BAND_CLASS = "editor-diff-band";
+    public static final String DIFF_MARK_CLASS = "editor-diff-mark";
+    public static final String DIFF_ADDED_STATE = "added";
+    public static final String DIFF_REMOVED_STATE = "removed";
+    public static final String DIFF_CHANGED_STATE = "changed";
     /** A change with no rows on this side: a rule at the boundary rather than a band over a line. */
-    public static final String DIFF_THIN_CLASS = "__diff-thin__";
+    public static final String DIFF_THIN_STATE = "thin";
     /** The gutter control that pushes one side of a difference onto the other. */
-    public static final String DIFF_CHEVRON_CLASS = "__diff-chevron__";
+    public static final String DIFF_CHEVRON_CLASS = "editor-diff-chevron";
     /** Present while the gutter is mirrored to the right-hand edge. @see #setGutterOnRight */
-    public static final String GUTTER_RIGHT_CLASS = "__gutter-right__";
-    public static final String GUTTER_CLASS = "__gutter__";
-    public static final String INDENT_GUIDE_CLASS = "__indent-guide__";
+    public static final String GUTTER_RIGHT_STATE = "gutter-right";
+    public static final String GUTTER_CLASS = "editor-gutter";
+    public static final String INDENT_GUIDE_CLASS = "editor-indent-guide";
     /** Added to the one guide belonging to the block the caret is in — see {@code layOutIndentGuides}. */
-    public static final String ACTIVE_GUIDE_CLASS = "__active__";
-    public static final String WHITESPACE_CLASS = "__whitespace__";
-    public static final String RULER_CLASS = "__ruler__";
-    public static final String GUTTER_EDGE_CLASS = "__gutter-edge__";
+    public static final String ACTIVE_GUIDE_STATE = "active";
+    public static final String WHITESPACE_CLASS = "editor-whitespace";
+    public static final String RULER_CLASS = "editor-ruler";
+    public static final String GUTTER_EDGE_CLASS = "editor-gutter-edge";
 
     /**
      * A container that carries the scroll offset for everything inside it — see {@link #linesLayer()}.
@@ -242,30 +244,30 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
      * <p>One class for all three because they differ only in which axes their transform uses, and that
      * is decided in Java where the offsets are. A sheet has nothing to say about any of them.</p>
      */
-    public static final String SCROLL_LAYER_CLASS = "__scroll-layer__";
-    public static final String TEXT_VIEWPORT_CLASS = "__text-viewport__";
-    public static final String ZOOM_INDICATOR_CLASS = "__zoom-indicator__";
-    public static final String ZOOM_LABEL_CLASS = "__zoom-label__";
-    public static final String ZOOM_RESET_CLASS = "__zoom-reset__";
+    public static final String SCROLL_LAYER_CLASS = "editor-scroll-layer";
+    public static final String TEXT_VIEWPORT_CLASS = "editor-viewport";
+    public static final String ZOOM_INDICATOR_CLASS = "editor-zoom";
+    public static final String ZOOM_LABEL_CLASS = "editor-zoom-label";
+    public static final String ZOOM_RESET_CLASS = "editor-zoom-reset";
     /** Present while the zoom indicator is holding; its removal is what the fade transitions on. */
-    public static final String SHOWN_CLASS = "__shown__";
-    public static final String LINE_NUMBER_CLASS = "__line-number__";
-    public static final String CURRENT_LINE_CLASS = "__current-line__";
+    public static final String SHOWN_STATE = "shown";
+    public static final String LINE_NUMBER_CLASS = "editor-line-number";
+    public static final String CURRENT_LINE_CLASS = "editor-current-line";
     /** The clickable fold arrow in the gutter, on the first row of a foldable region. */
-    public static final String FOLD_CLASS = "__fold__";
+    public static final String FOLD_CLASS = "editor-fold";
     /** The strip the arrows live in — the one part of the gutter region that answers the mouse. */
-    public static final String FOLD_COLUMN_CLASS = "__fold-column__";
+    public static final String FOLD_COLUMN_CLASS = "editor-fold-column";
     /** Added to a fold arrow whose region is closed, so the sheet can point it sideways. */
-    public static final String FOLD_COLLAPSED_CLASS = "__collapsed__";
+    public static final String FOLD_COLLAPSED_STATE = "collapsed";
     /** The marker drawn after a collapsed region's header, standing in for the rows it hides. */
-    public static final String FOLD_PLACEHOLDER_CLASS = "__fold-placeholder__";
+    public static final String FOLD_PLACEHOLDER_CLASS = "editor-fold-placeholder";
 
     // The fold arrows used to be "-"/"+" here — the bundled fonts have no triangle glyph at all
     // (Minecraft.otf covers none of U+25BE, U+25B8, U+22EF or even U+2026, and a missing
     // glyph draws a blank advance rather than falling back, so a triangle rendered as an invisible
     // but still-clickable control). Real IntelliJ-style triangles now come from
-    // `overlay: shape("chevron-down"/"chevron-right")` in default.css's texteditor .__fold__ rules,
-    // toggled by FOLD_COLLAPSED_CLASS exactly as before — no glyph constants needed any more.
+    // `overlay: shape("chevron-down"/"chevron-right")` in the built-in sheet's texteditor .editor-fold rules,
+    // toggled by FOLD_COLLAPSED_STATE exactly as before — no glyph constants needed any more.
 
     /** {@code "..."} for the same reason — U+22EF and U+2026 are both absent from the bundled fonts. */
     public static final String FOLD_PLACEHOLDER_TEXT = "...";
@@ -481,7 +483,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
     private final Set<Integer> staleRows = new HashSet<>();
 
     /** When the document was last edited. Only ever read while {@link #editing} — see the note there. */
-    private long lastEditNanos;
+    private double lastEdit;
 
     /** An edit has landed and typing has not settled since. */
     private boolean editing;
@@ -1065,7 +1067,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
         // What that looked like is worth writing down, because nothing about it says "line endings". A
         // `\r` left on the end of a row reaches the shaper, which treats it as a PARAGRAPH BREAK exactly
         // as it should — so every single-line row shaped as two paragraphs and reported double height.
-        // The row box stayed one line tall, `.__line__` centres its text, and centring a 26.4-tall child
+        // The row box stayed one line tall, `.editor-line` centres its text, and centring a 26.4-tall child
         // in a 14-tall box lifts it by 6.2px. The result was that every line of text in the file sat
         // half a row above its own line number, while the numbers — which never carry a `\r` — were
         // exactly right. It was reported as "the gutter drifts, but only in JavaScript", and the only
@@ -1519,7 +1521,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
         // Safe to widen: these handlers read `event.getPosition()`, which is surface pixels and says
         // nothing about what was hit, and the Down handler ends by stopping propagation -- so a control
         // INSIDE the editor that wants its own press still takes it first and this never sees it.
-        events.getGroup(MouseEvent.Down.class).attachListener((el, event) -> {
+        events.getGroup(MouseEvent.Down.class).connect(event -> {
             if (!isEnabled()) return;
             if (shortcodes != null) shortcodes.hide();
             // and its picker, which light dismiss spares as it was opened for this editor
@@ -1537,7 +1539,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
             // for the capturing element, so the matching mouse-UP was delivered to the editor instead of
             // to the button. `Button` activates on `isWasPressTarget()`, so the press was recorded on the
             // arrow, the release arrived at the editor, and the arrow never fired. Measured:
-            // `target=TextEditor pressTarget=Button __inspection-next__`. On screen the chevrons looked
+            // `target=TextEditor pressTarget=Button inspection-next`. On screen the chevrons looked
             // dead and merely moved the caret, which reads as them not being wired up.
             //
             // A SLOT is the one node that stands for content it does not own, so it and this editor are
@@ -1605,27 +1607,27 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
             if (window != null) window.input().setPointerCapture(this);
             requestFocusHere();
             event.stopPropagation();
-        }, false, true);
+        });
 
-        events.getGroup(MouseEvent.Move.class).attachListener((el, event) -> {
+        events.getGroup(MouseEvent.Move.class).connect(event -> {
             rememberPointer(event.getPosition().x(), event.getPosition().y());
             langFeatures.hover().pointerMoved();
             if (!selecting) return;
             extendDragTo(offsetAt(event.getPosition().x(), event.getPosition().y()));
-        }, false, true);
+        });
 
         // THE POINTER LEFT THE TEXT, which is not the same as it having left the popup -- the box sits
         // below the token, so reaching for it fires this immediately. The grace in the ticker is what
         // makes that survivable; hiding here would make the popup unreachable.
         onMouseLeave.attachListener((el, event) -> langFeatures.hover().cancel(), false, false);
 
-        events.getGroup(MouseEvent.Up.class).attachListener((el, event) -> {
+        events.getGroup(MouseEvent.Up.class).connect(event -> {
             selecting = false;
             columnAnchor = -1;
             dragGranularity = 1;
             dragAnchor = null;
             draggingAddedCaret = false;
-        }, false, true);
+        });
     }
 
     /** Records the pointer in this element's own space, for the autoscroll to steer by. */
@@ -2194,10 +2196,8 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
     public TextEditor setGutterOnRight(boolean value) {
         if (gutterOnRight == value) return this;
         gutterOnRight = value;
-        if (value) {
-            addClass(GUTTER_RIGHT_CLASS);
-        } else {
-            removeClass(GUTTER_RIGHT_CLASS);
+        setState(GUTTER_RIGHT_STATE, value);
+        if (!value) {
             // UNDO THE PLACEMENT, or the flag is one-way. layOutMirroredGutter writes at IMPORTANT and
             // then returns early once the flag is off, so the box would stay pinned to the far edge with
             // nothing left to explain why. Handing the properties back to `auto` returns the gutter to
@@ -2534,8 +2534,8 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
     }
 
     /** The overflow menu, and the lightbulb row inside it. */
-    public static final String CODE_ACTIONS_CLASS = "__code-actions__";
-    public static final String PREFERRED_ACTION_CLASS = "__preferred-action__";
+    public static final String CODE_ACTIONS_CLASS = "editor-code-actions";
+    public static final String PREFERRED_ACTION_CLASS = "editor-preferred-action";
 
     /** Moves the caret to {@code problem} and centres it — what clicking a stripe mark does. */
     public boolean goToDiagnostic(@Nullable Diagnostic problem) {
@@ -3129,7 +3129,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
      * <p>IntelliJ's {@code DaemonCodeAnalyzerSettings.getAutoReparseDelay()}, whose default is the same
      * 300ms.</p>
      */
-    private static final long TYPING_SETTLE_NANOS = 300_000_000L;
+    private static final double TYPING_SETTLE_SECONDS = 0.3;
 
     /**
      * <b>Nothing is re-highlighted while you are typing.</b>
@@ -3180,14 +3180,14 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
      * things that both mean "still typing" disagreeing is worse than either being wrong.</p>
      */
     public boolean isTyping() {
-        return editing && System.nanoTime() - lastEditNanos < TYPING_SETTLE_NANOS;
+        return editing && UIDocument.timeOf(this) - lastEdit < TYPING_SETTLE_SECONDS;
     }
 
     private void settleSyntaxIfIdle() {
         if (!editing) return;
         // Guarded on `editing` rather than on a "long ago" sentinel: nanoTime has an arbitrary origin and
         // may be negative, so a sentinel subtraction can overflow into a SMALL elapsed time.
-        if (System.nanoTime() - lastEditNanos < TYPING_SETTLE_NANOS) return;
+        if (UIDocument.timeOf(this) - lastEdit < TYPING_SETTLE_SECONDS) return;
         editing = false;
         if (!staleRows.isEmpty()) markHighlightsDirty();
     }
@@ -3474,7 +3474,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
      */
     private void mapRowSyntaxThroughEdit(ChangeSet change) {
         editing = true;
-        lastEditNanos = System.nanoTime();
+        lastEdit = UIDocument.timeOf(this);
 
         List<Change> changes = change.changes();
         // More than one change is a multi-cursor edit or a replace-all: cheap to reason about only by
@@ -3632,6 +3632,22 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
 
     public CaretStyle getCaretStyle() {
         return caretStyle;
+    }
+
+    @Override
+    public void computedChanged(StyleProperty<?> property, @Nullable Object oldValue, @Nullable Object newValue) {
+        super.computedChanged(property, oldValue, newValue);
+        if (property == StylePropertyRegistry.CARET_SHAPE) markTreeDirty();
+    }
+
+    /** The shape drawn: CSS {@code caret-shape} if it says one, else {@link #getCaretStyle}. */
+    public CaretStyle shownCaretStyle() {
+        return switch (computedStyle().get(StylePropertyRegistry.CARET_SHAPE)) {
+            case BAR -> CaretStyle.LINE;
+            case BLOCK -> CaretStyle.BLOCK;
+            case UNDERSCORE -> CaretStyle.UNDERLINE;
+            case AUTO -> caretStyle;
+        };
     }
 
     private CaretStyle caretStyle = CaretStyle.LINE;
@@ -4673,7 +4689,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
      * <p><b>Read back from the cascade rather than computed here</b>, along with {@link #gutterFoldWidth}
      * and {@link #codeLeftPad}. All three were Java constants of the {@code max(6f, fontSize * 0.9f)}
      * kind, which is exactly what this project's own rule forbids: a pixel value in a widget belongs in
-     * {@code default.css}. A theme can now change the gutter's proportions without touching Java, and the
+     * the built-in stylesheet. A theme can now change the gutter's proportions without touching Java, and the
      * three numbers sit next to each other in the sheet where they can be compared.</p>
      */
     public float gutterPadLeft() {
@@ -4693,7 +4709,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
      */
     private void refreshGutterMetrics() {
         // THE GUTTER GETS THE EDITOR'S FONT SIZE, and that is what makes the three `em` metrics below
-        // mean anything. font-size does NOT effectively inherit here -- ua/core.css opens with
+        // mean anything. font-size does NOT effectively inherit here -- base/reset.css opens with
         // `* { font-size: 10 }`, which is a candidate on every element, and inheritance only applies
         // where there is no candidate at any origin. So without this push the gutter's `em`s would
         // resolve against 10 at every zoom level while the digits beside them grew, which is precisely
@@ -4724,7 +4740,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
      * digits' shaped width both grow with zoom while a bare CSS length does not, so the gutter's
      * proportions visibly came apart from the code — and it was an {@code em} with no name, no way for a
      * sheet to opt out of, and a reference value that depended on when the editor happened to be created.
-     * The three metrics are authored in {@code em} now (see {@code ua/editor.css}) and the cascade
+     * The three metrics are authored in {@code em} now (see {@code editor/text-editor.css}) and the cascade
      * resolves them per element, so this is a plain read again.</p>
      */
     private float gutterMetric(StyleProperty<LengthPercentageAuto> property) {
@@ -4952,9 +4968,11 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
      */
     public RowMetrics rowMetrics(int row) {
         var general = getStyle().getGeneralGroup();
-        String fontKey = general.fontFamily() + "/" + general.fontSize();
+        // The face too: weight, features and the other font properties change widths without either of these
+        String fontKey = general.fontFamily() + "/" + general.fontSize() + "/" + System.identityHashCode(resolveFamily());
         if (!fontKey.equals(measuredFontKey)) {
             measuredRows.clear();
+            digitWidth = -1f;
             measuredFontKey = fontKey;
             textHeight = -1f;
         }
@@ -5048,8 +5066,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
     /** Expands tabs through {@link CursorColumns} and measures the result. */
     private RowMetrics measureRow(String line) {
         CursorColumns.Line expanded = CursorColumns.expand(line, tabSize);
-        CgFontFamily family = FontFamilyCache.resolve(getStyle().getGeneralGroup().fontFamily(),
-                Math.round(getStyle().getGeneralGroup().fontSize()));
+        CgFontFamily family = resolveFamily();
         return new RowMetrics(expanded, caretOffsets(expanded.display(), family, emojiPictures));
     }
 
@@ -5197,7 +5214,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
     /**
      * Sets the editor's font size.
      *
-     * <p>Written at {@code IMPORTANT} origin, and it has to be: {@code default.css} sets
+     * <p>Written at {@code IMPORTANT} origin, and it has to be: the built-in stylesheet sets
      * {@code * { font-size: 10 }}, and a {@code *} rule at USER_AGENT beats an inline write at any
      * specificity — the same trap {@code syncLineFonts} documents for the lines themselves. Everything
      * measured from the font is invalidated here rather than left to notice on its own: row metrics, the
@@ -5405,8 +5422,8 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
      *
      * <p>z-index only orders siblings, so splitting one parent into layers could have reordered the
      * whole editor. It does not, because the three spaces do not interleave: the sheet puts
-     * {@code __current-line__} at -2, {@code __selection__} and {@code __indent-guide__} at -1,
-     * {@code __line__} and {@code __whitespace__} at 0, {@code __caret__} at 1 and {@code __ruler__} at
+     * {@code editor-current-line} at -2, {@code editor-selection} and {@code editor-indent-guide} at -1,
+     * {@code editor-line} and {@code editor-whitespace} at 0, {@code editor-caret} at 1 and {@code editor-ruler} at
      * 4 — so everything moving into a layer occupies -1..1 with the viewport-space decorations strictly
      * below and strictly above. The layer sits at 0 between them and the inner order is untouched.</p>
      */
@@ -5531,7 +5548,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
         final float left = gutterLeft();
         final float width = gutterWidth;
         // IMPORTANT ORIGIN, and it has to be. A DEFAULT-origin write sits BELOW the user-agent sheet, and
-        // ua/editor.css styles `.__gutter__` -- so the box was told left=562 and laid out at 0, silently.
+        // editor/text-editor.css styles `.editor-gutter` -- so the box was told left=562 and laid out at 0, silently.
         // Measured before it was believed: the arithmetic was correct the whole time and the cascade was
         // throwing it away. Same reason UIText pushes its measured height back at IMPORTANT.
         StyleGroup.inlinePipeline(gutter.getStyle().getLayoutGroup(),
@@ -5772,9 +5789,10 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
                 + " (-" + removed + " +" + added + " of " + lineCount + ")", some);
     }
 
+    private final ElementFont font = new ElementFont();
+
     private CgFontFamily resolveFamily() {
-        var general = getStyle().getGeneralGroup();
-        return FontFamilyCache.resolve(general.fontFamily(), Math.round(general.fontSize()));
+        return font.face(this);
     }
 
     /**
@@ -6066,11 +6084,10 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
      * ordinary per-frame hook runs BEFORE layout, so on the frame an editor first appears it would
      * realise a window against a viewport of zero.</p>
      */
-    private boolean afterLayout(float deltaSeconds) {
+    private void afterLayout(float deltaSeconds) {
         // NO BOX, NOTHING ON SCREEN: a hidden tab's pane is display: none. The hook stays, and the frame the tab shows
         // lays the editor out before this runs, so the window is realised on that frame.
         if (box() != null) updateWindow();
-        return true;
     }
 
     /**
@@ -6086,8 +6103,8 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
         super.connected();
         UIDocument document = document();
         if (document == null) return;
-        document.animation().afterLayout(this, this::afterLayout);
-        document.animation().every(this, this::tickFrame);
+        document.scheduler().afterLayout(this, this::afterLayout);
+        document.scheduler().every(this, this::tickFrame);
     }
 
     /**
@@ -6103,8 +6120,8 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
      * <p>The work per tick is two early-outs when nothing moved: {@code updateWindow} returns immediately
      * on an unchanged range, and the font push no-ops on an unchanged value.</p>
      */
-    public boolean tickFrame(float deltaSeconds) {
-        if (box() == null) return true;
+    public void tickFrame(float deltaSeconds) {
+        if (box() == null) return;
         // THE JUMP THAT CAME IN TOO EARLY, now that there is a viewport to centre in. @see #pendingReveal
         if (pendingReveal && canCentre()) {
             pendingReveal = false;
@@ -6116,20 +6133,13 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
         // THE REST OF THE TICK, named. A frame measured `tick:TextEditor 35,010us` with `ed:updateWindow`
         // absent from the same line -- so 35ms was in one of the four calls below and nothing said which.
         profiled = CgTrace.stamp(UiTrace.FRAME);
-        viewCursorsPart.advanceBlink(deltaSeconds);
+        viewCursorsPart.updateBlink();
         CgTrace.zoneDone(UiTrace.FRAME, "ed:blink", profiled);
-        profiled = CgTrace.stamp(UiTrace.FRAME);
-        zoomIndicatorPart.tick(deltaSeconds);
-        CgTrace.zoneDone(UiTrace.FRAME, "ed:zoomIndicator", profiled);
         profiled = CgTrace.stamp(UiTrace.FRAME);
         autoScrollDuringDrag(deltaSeconds);
         CgTrace.zoneDone(UiTrace.FRAME, "ed:autoScrollDuringDrag", profiled);
         // A REST TIMER, so it belongs on the heartbeat rather than on the move event: what it measures is
         // the pointer NOT moving, and the last move is the one event that will not be followed by another.
-        profiled = CgTrace.stamp(UiTrace.FRAME);
-        langFeatures.hover().tick(deltaSeconds);
-        CgTrace.zoneDone(UiTrace.FRAME, "ed:hoverTick", profiled);
-        return true;
     }
 
     /** Realises exactly the rows on screen, plus {@link #OVERSCAN} either side. */

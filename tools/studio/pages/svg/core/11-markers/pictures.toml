@@ -1,0 +1,236 @@
+# The pictures in docs/svg/core/11-markers.md, in order.
+#   python tools/studio/studio.py take svg/core/11-markers
+#
+# The chart after each step, on a stage with the page's classes. The finished one is the mod's own window.
+
+page = "docs/svg/core/11-markers.md"
+images = "docs/images/svg/core/11-markers"
+examples = ["svg/core/11-markers-finished"]
+
+[defaults]
+app = "wolfquest:order"
+sheet = "wolfquest:order"
+window = [40, 40, 760, 460]
+crop = "window"
+cursor = false
+scale = 2
+
+[lesson]
+starter = "docs/examples/svg/core/11-markers"
+sheet = "src/main/resources/assets/wolfquest/ui/styles/order.css"
+
+[[picture]]
+name = "finished"
+step = 6
+
+[[picture]]
+name = "uses"
+allows = "reaches past its window's content"
+app = ""
+css = ".uses { width: 866px; height: 422px; padding: 14px; flex-direction: row; flex-wrap: wrap; gap: 14px; background: #0e1014; } .cell { width: 270px; height: 190px; border-radius: 10px; background: #1b1e25; overflow: hidden; } .g { width: 270px; height: 190px; } .w { background: #f5f6f8; } .t { background: #2e8b57; }"
+stage = { class = "uses", children = [{ class = "cell", children = [{ svg = '<svg class="g" viewBox="0 0 270 190"><rect x="18" y="26" width="92" height="62" rx="7" fill="#262b36" stroke="#3a4250"/><path d="M18 48 V33 a7 7 0 0 1 7 -7 H103 a7 7 0 0 1 7 7 V48 Z" fill="#8a4fd6"/><text x="28" y="42" font-size="12" font-weight="bold" fill="white" text-anchor="start">Noise</text><rect x="160" y="96" width="92" height="62" rx="7" fill="#262b36" stroke="#3a4250"/><path d="M160 118 V103 a7 7 0 0 1 7 -7 H245 a7 7 0 0 1 7 7 V118 Z" fill="#c8742c"/><text x="170" y="112" font-size="12" font-weight="bold" fill="white" text-anchor="start">Colour</text><defs><marker id="sock" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3.4" markerHeight="3.4"><circle cx="5" cy="5" r="4" fill="#ffd257" stroke="#1b1e25" stroke-width="1.5"/></marker></defs><path d="M110 66 C150 66 120 136 160 136" fill="none" stroke="#ffd257" stroke-width="3.5" marker-start="url(#sock)" marker-end="url(#sock)"/><text x="28" y="70" font-size="11" font-weight="normal" fill="#aab3c2" text-anchor="start">scale 4.0</text><text x="174" y="140" font-size="11" font-weight="normal" fill="#aab3c2" text-anchor="start">mix</text></svg>' }] }, { class = "cell w", children = [{ svg = '<svg class="g" viewBox="0 0 270 190"><defs><marker id="st" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="2.4" markerHeight="2.4"><circle cx="5" cy="5" r="3.6" fill="white" stroke="context-stroke" stroke-width="2.6"/></marker></defs><polyline points="24,150 70,150 104,116 104,78 138,44 190,44 246,44" fill="none" stroke="#e0245e" stroke-width="8" stroke-linejoin="round" marker-start="url(#st)" marker-mid="url(#st)" marker-end="url(#st)"/><polyline points="24,60 80,60 138,118 190,118 246,118" fill="none" stroke="#2f6fde" stroke-width="8" stroke-linejoin="round" marker-start="url(#st)" marker-mid="url(#st)" marker-end="url(#st)"/><text x="196" y="30" font-size="12" font-weight="bold" fill="#1b1e25" text-anchor="middle">Harbour</text><text x="200" y="146" font-size="12" font-weight="bold" fill="#1b1e25" text-anchor="middle">Old Mill</text></svg>' }] }, { class = "cell w", children = [{ svg = '<svg class="g" viewBox="0 0 270 190"><defs><marker id="d2" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#1b1e25"/></marker></defs><path d="M80 62 L150 44 L206 62 V120 L136 140 L80 120 Z" fill="#d9a566"/><path d="M80 62 L136 80 L206 62 L150 44 Z" fill="#edc48d"/><path d="M136 80 V140" stroke="#a87439" stroke-width="2"/><path d="M80 134 L136 154" stroke="#1b1e25" stroke-width="2" marker-start="url(#d2)" marker-end="url(#d2)"/><path d="M222 62 V120" stroke="#1b1e25" stroke-width="2" marker-start="url(#d2)" marker-end="url(#d2)"/><text x="96" y="164" font-size="13" font-weight="bold" fill="#1b1e25" text-anchor="middle">40 cm</text><text x="243" y="96" font-size="13" font-weight="bold" fill="#1b1e25" text-anchor="middle">30</text></svg>' }] }, { class = "cell t", children = [{ svg = '<svg class="g" viewBox="0 0 270 190"><defs><marker id="t1" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="context-stroke"/></marker></defs><g fill="none" stroke="#ffffff70" stroke-width="2"><path d="M12 12 H258 V178 H12 Z M135 12 V178"/><circle cx="135" cy="95" r="30"/><path d="M258 55 H218 V135 H258"/></g><circle cx="70" cy="60" r="9" fill="#e0245e" stroke="white" stroke-width="2"/><circle cx="80" cy="130" r="9" fill="#e0245e" stroke="white" stroke-width="2"/><circle cx="150" cy="80" r="9" fill="#e0245e" stroke="white" stroke-width="2"/><circle cx="190" cy="120" r="9" fill="#2f6fde" stroke="white" stroke-width="2"/><circle cx="196" cy="62" r="9" fill="#2f6fde" stroke="white" stroke-width="2"/><path d="M82 56 C120 24 170 24 206 34" fill="none" stroke="#ffe066" stroke-width="4" marker-end="url(#t1)"/><path d="M92 134 C130 160 170 160 212 150" fill="none" stroke="#ffe066" stroke-width="4" marker-end="url(#t1)"/><path d="M84 122 L136 88" fill="none" stroke="white" stroke-width="3" stroke-dasharray="7 5" marker-end="url(#t1)"/></svg>' }] }, { class = "cell w", children = [{ svg = '<svg class="g" viewBox="0 0 270 190"><defs><marker id="r1" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="2.6" markerHeight="2.6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="context-stroke"/></marker></defs><path d="M142.8 42.5 A56 56 0 0 1 191.0 100.0" fill="none" stroke="#3fae6a" stroke-width="13" marker-end="url(#r1)"/><path d="M179.1 132.5 A56 56 0 0 1 105.3 145.5" fill="none" stroke="#3fae6a" stroke-width="13" marker-end="url(#r1)"/><path d="M83.1 119.0 A56 56 0 0 1 108.7 48.6" fill="none" stroke="#3fae6a" stroke-width="13" marker-end="url(#r1)"/><text x="135" y="103" font-size="20" font-weight="bold" fill="#1f6b40" text-anchor="middle">82%</text></svg>' }] }, { class = "cell", children = [{ svg = '<svg class="g" viewBox="0 0 270 190"><defs><marker id="g1" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="context-stroke"/></marker></defs><rect x="24" y="116" width="222" height="48" rx="8" fill="#262b36"/><rect x="36" y="126" width="60" height="28" rx="5" fill="#3a4250"/><rect x="104" y="126" width="60" height="28" rx="5" fill="#3a4250"/><rect x="172" y="126" width="62" height="28" rx="5" fill="#4d7cfe"/><text x="203" y="145" font-size="13" font-weight="bold" fill="white" text-anchor="middle">Share</text><text x="66" y="145" font-size="13" font-weight="normal" fill="white" text-anchor="middle">Copy</text><text x="134" y="145" font-size="13" font-weight="normal" fill="white" text-anchor="middle">Save</text><text x="90" y="50" font-size="15" font-weight="bold" fill="#ffd257" text-anchor="middle">Then press this one</text><path d="M166 46 C202 46 206 74 204 116" fill="none" stroke="#ffd257" stroke-width="3.5" marker-end="url(#g1)"/></svg>' }] }] }
+crop = ".uses"
+window = [20, 20, 900, 480]
+
+[[picture]]
+name = "pin"
+allows = "reaches past its window's content"
+app = ""
+css = ".pn { width: 860px; height: 330px; background: #171b24; }"
+stage = { children = [{ svg = '<svg class="pn" viewBox="0 0 860 330"><g transform="translate(40 40)"><path d="M0 0 V220 M0 0 H220 M22 0 V220 M0 22 H220 M44 0 V220 M0 44 H220 M66 0 V220 M0 66 H220 M88 0 V220 M0 88 H220 M110 0 V220 M0 110 H220 M132 0 V220 M0 132 H220 M154 0 V220 M0 154 H220 M176 0 V220 M0 176 H220 M198 0 V220 M0 198 H220 M220 0 V220 M0 220 H220 " stroke="#ffffff22" stroke-width="1"/><path d="M0 0 L220 110 L0 220 Z" fill="#5aa9ff" fill-opacity="1"/><circle cx="0" cy="0" r="7" fill="#ff4d4d" stroke="white" stroke-width="2"/><circle cx="154" cy="110" r="7" fill="#6fdc8c" stroke="white" stroke-width="2"/></g><g transform="translate(330 0)"><path d="M0 150 H120" stroke="#8a96ab" stroke-width="22"/><g transform="translate(120 150)"><rect width="110" height="110" fill="none" stroke="#ffffff40" stroke-dasharray="4 4"/><path d="M0 0 L110 55 L0 110 Z" fill="#5aa9ff" fill-opacity="0.85"/></g><circle cx="120" cy="150" r="7" fill="#ff4d4d" stroke="white" stroke-width="2"/></g><g transform="translate(610 0)"><path d="M0 150 H120" stroke="#8a96ab" stroke-width="22"/><g transform="translate(43 95)"><rect width="110" height="110" fill="none" stroke="#ffffff40" stroke-dasharray="4 4"/><path d="M0 0 L110 55 L0 110 Z" fill="#5aa9ff" fill-opacity="0.85"/></g><circle cx="120" cy="150" r="7" fill="#6fdc8c" stroke="white" stroke-width="2"/></g><text x="150" y="310" font-family="monospace" font-size="16" fill="#c9d1dc" text-anchor="middle">the marker&apos;s paper</text><text x="440" y="310" font-family="monospace" font-size="16" fill="#c9d1dc" text-anchor="middle">0 0 on the line</text><text x="720" y="310" font-family="monospace" font-size="16" fill="#c9d1dc" text-anchor="middle">7 5 on the line</text></svg>' }] }
+crop = ".pn"
+window = [20, 20, 900, 400]
+
+[[picture]]
+name = "start"
+step = 0
+app = ""
+allows = "reaches past its window's content"
+stage = { class = "page", children = [{ svg = """
+<svg class="chart" viewBox="0 0 360 196">
+  <defs>
+  </defs>
+
+  <rect class="box done" x="20" y="24" width="80" height="40" rx="8"/>
+  <text x="60" y="44">Paid</text>
+  <rect class="box done" x="140" y="24" width="80" height="40" rx="8"/>
+  <text x="180" y="44">Packed</text>
+  <rect class="box done" x="260" y="24" width="80" height="40" rx="8"/>
+  <text x="300" y="44">Sent</text>
+  <rect class="box" x="260" y="110" width="80" height="40" rx="8"/>
+  <text x="300" y="130">Delivered</text>
+  <text class="note" x="180" y="166">sent back</text>
+
+  <g id="links">
+    <polyline class="link" points="100,44 136,44"/>
+    <polyline class="link" points="220,44 256,44"/>
+    <polyline class="link" points="300,64 300,106"/>
+    <polyline class="link back" points="300,150 300,176 60,176 60,68"/>
+  </g>
+</svg>
+""" }] }
+crop = ".page"
+
+[[picture]]
+name = "step-1"
+step = 1
+app = ""
+allows = "reaches past its window's content"
+stage = { class = "page", children = [{ svg = """
+<svg class="chart" viewBox="0 0 360 196">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" markerWidth="5" markerHeight="5">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#5d6980"/>
+    </marker>
+  </defs>
+
+  <rect class="box done" x="20" y="24" width="80" height="40" rx="8"/>
+  <text x="60" y="44">Paid</text>
+  <rect class="box done" x="140" y="24" width="80" height="40" rx="8"/>
+  <text x="180" y="44">Packed</text>
+  <rect class="box done" x="260" y="24" width="80" height="40" rx="8"/>
+  <text x="300" y="44">Sent</text>
+  <rect class="box" x="260" y="110" width="80" height="40" rx="8"/>
+  <text x="300" y="130">Delivered</text>
+  <text class="note" x="180" y="166">sent back</text>
+
+  <g id="links">
+    <polyline class="link" points="100,44 136,44"/>
+    <polyline class="link" points="220,44 256,44"/>
+    <polyline class="link" points="300,64 300,106"/>
+    <polyline class="link back" points="300,150 300,176 60,176 60,68"/>
+  </g>
+</svg>
+""" }] }
+crop = ".page"
+
+[[picture]]
+name = "step-2"
+allows = "reaches past its window's content"
+app = ""
+css = ".s2 { width: 860px; height: 250px; background: #171b24; }"
+stage = { children = [{ svg = '<svg class="s2" viewBox="0 0 860 250"><g transform="translate(20 -40)"><path d="M0 150 H140" stroke="#8a96ab" stroke-width="20"/><g transform="translate(140 150)"><path d="M0 0 L100 50 L0 100 Z" fill="#8a96ab"/></g></g><text x="130" y="222" font-family="monospace" font-size="16" fill="#c9d1dc" text-anchor="middle">refX="0" refY="0"</text><g transform="translate(310 -40)"><path d="M0 150 H140" stroke="#8a96ab" stroke-width="20"/><g transform="translate(70 100)"><path d="M0 0 L100 50 L0 100 Z" fill="#8a96ab"/></g></g><text x="420" y="222" font-family="monospace" font-size="16" fill="#c9d1dc" text-anchor="middle">refX="7" refY="5"</text><g transform="translate(600 -40)"><path d="M0 150 H140" stroke="#8a96ab" stroke-width="20"/><g transform="translate(40 100)"><path d="M0 0 L100 50 L0 100 Z" fill="#8a96ab"/></g></g><text x="710" y="222" font-family="monospace" font-size="16" fill="#c9d1dc" text-anchor="middle">refX="10" refY="5"</text></svg>' }] }
+crop = ".s2"
+window = [20, 20, 900, 320]
+
+[[picture]]
+name = "step-3"
+step = 3
+app = ""
+allows = "reaches past its window's content"
+stage = { class = "page", children = [{ svg = """
+<svg class="chart" viewBox="0 0 360 196">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#5d6980"/>
+    </marker>
+  </defs>
+
+  <rect class="box done" x="20" y="24" width="80" height="40" rx="8"/>
+  <text x="60" y="44">Paid</text>
+  <rect class="box done" x="140" y="24" width="80" height="40" rx="8"/>
+  <text x="180" y="44">Packed</text>
+  <rect class="box done" x="260" y="24" width="80" height="40" rx="8"/>
+  <text x="300" y="44">Sent</text>
+  <rect class="box" x="260" y="110" width="80" height="40" rx="8"/>
+  <text x="300" y="130">Delivered</text>
+  <text class="note" x="180" y="166">sent back</text>
+
+  <g id="links">
+    <polyline class="link" points="100,44 136,44"/>
+    <polyline class="link" points="220,44 256,44"/>
+    <polyline class="link" points="300,64 300,106"/>
+    <polyline class="link back" points="300,150 300,176 60,176 60,68"/>
+  </g>
+</svg>
+""" }] }
+crop = ".page"
+
+[[picture]]
+name = "step-4"
+step = 4
+app = ""
+allows = "reaches past its window's content"
+stage = { class = "page", children = [{ svg = """
+<svg class="chart" viewBox="0 0 360 196">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#5d6980"/>
+    </marker>
+    <marker id="dot" viewBox="0 0 10 10" refX="5" refY="5">
+      <circle cx="5" cy="5" r="5" fill="#5d6980"/>
+    </marker>
+  </defs>
+
+  <rect class="box done" x="20" y="24" width="80" height="40" rx="8"/>
+  <text x="60" y="44">Paid</text>
+  <rect class="box done" x="140" y="24" width="80" height="40" rx="8"/>
+  <text x="180" y="44">Packed</text>
+  <rect class="box done" x="260" y="24" width="80" height="40" rx="8"/>
+  <text x="300" y="44">Sent</text>
+  <rect class="box" x="260" y="110" width="80" height="40" rx="8"/>
+  <text x="300" y="130">Delivered</text>
+  <text class="note" x="180" y="166">sent back</text>
+
+  <g id="links">
+    <polyline class="link" points="100,44 136,44"/>
+    <polyline class="link" points="220,44 256,44"/>
+    <polyline class="link" points="300,64 300,106"/>
+    <polyline class="link back" points="300,150 300,176 60,176 60,68"/>
+  </g>
+</svg>
+""" }] }
+crop = ".page"
+
+[[picture]]
+name = "step-5"
+step = 5
+app = ""
+allows = "reaches past its window's content"
+stage = { class = "page", children = [{ svg = """
+<svg class="chart" viewBox="0 0 360 196">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="context-stroke"/>
+    </marker>
+    <marker id="dot" viewBox="0 0 10 10" refX="5" refY="5">
+      <circle cx="5" cy="5" r="5" fill="context-stroke"/>
+    </marker>
+  </defs>
+
+  <rect class="box done" x="20" y="24" width="80" height="40" rx="8"/>
+  <text x="60" y="44">Paid</text>
+  <rect class="box done" x="140" y="24" width="80" height="40" rx="8"/>
+  <text x="180" y="44">Packed</text>
+  <rect class="box done" x="260" y="24" width="80" height="40" rx="8"/>
+  <text x="300" y="44">Sent</text>
+  <rect class="box" x="260" y="110" width="80" height="40" rx="8"/>
+  <text x="300" y="130">Delivered</text>
+  <text class="note" x="180" y="166">sent back</text>
+
+  <g id="links">
+    <polyline class="link done" points="100,44 136,44"/>
+    <polyline class="link done" points="220,44 256,44"/>
+    <polyline class="link now" points="300,64 300,106"/>
+    <polyline class="link back" points="300,150 300,176 60,176 60,68"/>
+  </g>
+</svg>
+""" }] }
+crop = ".page"
+
+[[picture]]
+name = "ways"
+allows = "reaches past its window's content"
+app = ""
+css = ".wy { width: 860px; height: 320px; background: #171b24; }"
+stage = { children = [{ svg = '<svg class="wy" viewBox="0 0 860 320"><defs><marker id="w1" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="0"><path d="M0 0 L10 5 L0 10 Z" fill="context-stroke"/></marker></defs><g fill="none" stroke="#ffd257" stroke-width="5"><path d="M234.0 150.0 L308.0 150.0" marker-end="url(#w1)"/><path d="M217.0 179.4 L254.0 243.5" marker-end="url(#w1)"/><path d="M183.0 179.4 L146.0 243.5" marker-end="url(#w1)"/><path d="M166.0 150.0 L92.0 150.0" marker-end="url(#w1)"/><path d="M183.0 120.6 L146.0 56.5" marker-end="url(#w1)"/><path d="M217.0 120.6 L254.0 56.5" marker-end="url(#w1)"/><path d="M350 250 C300 210 420 160 360 60" stroke="#7fd4ff" marker-end="url(#w1)"/></g><text x="200" y="302" font-family="monospace" font-size="16" fill="#c9d1dc" text-anchor="middle">no orient</text><g transform="translate(430 0)"><defs><marker id="w2" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="context-stroke"/></marker></defs><g fill="none" stroke="#ffd257" stroke-width="5"><path d="M234.0 150.0 L308.0 150.0" marker-end="url(#w2)"/><path d="M217.0 179.4 L254.0 243.5" marker-end="url(#w2)"/><path d="M183.0 179.4 L146.0 243.5" marker-end="url(#w2)"/><path d="M166.0 150.0 L92.0 150.0" marker-end="url(#w2)"/><path d="M183.0 120.6 L146.0 56.5" marker-end="url(#w2)"/><path d="M217.0 120.6 L254.0 56.5" marker-end="url(#w2)"/><path d="M350 250 C300 210 420 160 360 60" stroke="#7fd4ff" marker-end="url(#w2)"/></g><text x="200" y="302" font-family="monospace" font-size="16" fill="#c9d1dc" text-anchor="middle">orient=&quot;auto&quot;</text></g></svg>' }] }
+crop = ".wy"
+window = [20, 20, 900, 400]
+
+[[picture]]
+name = "answer"
+step = 6
+moving = true
+scale = 1.6
+rules = ".link.now { stroke-dasharray: 5px 3px; animation: walk 0.6s linear infinite; } @keyframes walk { to { stroke-dashoffset: -8px; } }"
+clip = { seconds = 1.2, fps = 30, start = [], later = [] }

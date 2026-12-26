@@ -1,0 +1,445 @@
+# The pictures in docs/css/reference/motion/animations.md, in order.
+#   python tools/studio/studio.py take css/reference/motion/animations
+#
+# Each panel's label is its exact CSS. Pointing at the strip starts the animations, so every clip starts with them.
+
+page = "docs/css/reference/motion/animations.md"
+images = "docs/images/css/reference/motion/animations"
+examples = ["css/reference/motion/animations/queue", "css/reference/motion/animations/leaving"]
+
+[defaults]
+stage = { class = "stage", children = [{ class = "track", children = [{ class = "card" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.track { width: 300px; height: 44px; padding: 10px 14px; background: #22262d; }
+"""
+setup = "slide"
+on = ".card"
+window = [120, 80, 480, 360]
+crop = ".track"
+columns = 1
+
+[setups]
+slide = """
+.card {
+    width: 36px;
+    height: 24px;
+    border-radius: 6px;
+    background: #d9a93f;
+}
+
+.track:hover .card {
+    animation-name: slide;
+    animation-duration: 1.2s;
+}
+
+@keyframes slide {
+    from { transform: translateX(0); }
+    to   { transform: translateX(220px); }
+}
+"""
+overview = """
+.card {
+    width: 44px; height: 44px;
+    border-radius: 8px; background: #d9a93f;
+}
+.track:hover .card { animation-duration: 1s; animation-iteration-count: infinite; }
+.track:hover .a { animation-name: pulse; }
+.track:hover .b { animation-name: spin; animation-timing-function: linear; }
+.track:hover .c { animation-name: hop; animation-timing-function: ease-out; }
+.track:hover .d { animation-name: warm; animation-duration: 2s; }
+.track:hover .e { animation-name: fade; }
+.track:hover .f { animation-name: shake; animation-duration: 0.5s; }
+@keyframes pulse { 50% { transform: scale(1.3); } }
+@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes hop { from, to { transform: translateY(0); } 50% { transform: translateY(-18px); } }
+@keyframes warm { 33% { background-color: #d9483f; } 66% { background-color: #3f8fd9; } }
+@keyframes fade { 50% { opacity: 0.15; } }
+@keyframes shake { from, to { transform: translateX(0); } 25% { transform: translateX(-14px); } 75% { transform: translateX(14px); } }
+"""
+fill = """
+.card {
+    width: 36px;
+    height: 24px;
+    border-radius: 6px;
+    background: #d9a93f;
+}
+
+.track:hover .card {
+    animation-name: arrive;
+    animation-duration: 1s;
+    animation-delay: 0.5s;
+}
+
+@keyframes arrive {
+    from { transform: translateX(110px); }
+    to   { transform: translateX(220px); }
+}
+"""
+spin = """
+.card { width: 40px; height: 40px; border-radius: 6px; background: #d9a93f;
+    animation-name: spin; animation-duration: 1.2s; animation-timing-function: linear; animation-iteration-count: infinite; }
+.track:hover .card { animation-play-state: paused; }
+@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+"""
+
+[[picture]]
+name = "overview"
+stage = { class = "stage", children = [{ class = "track", children = [{ class = "card a" }, { class = "card b" }, { class = "card c" }, { class = "card d" }, { class = "card e" }, { class = "card f" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.track { width: 420px; height: 112px; flex-direction: row; align-items: center; justify-content: space-around; background: #22262d; }
+"""
+setup = "overview"
+panel = [{ css = "animation-iteration-count: infinite;" }]
+clip = { seconds = 4.0, fps = 30, start = [["point", ".track"]] }
+
+[[picture]]
+name = "more"
+setup = ""
+on = ".scene"
+crop = ".scene"
+around = 0
+columns = 2
+scale = 3
+window = [20, 20, 640, 400]
+cursor = false
+moving = true
+clip = { seconds = 2.4, fps = 30, start = [] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 280px; height: 220px; position: relative; background: #2b3445; }
+"""
+panel = [
+    { label = "loot waiting to be picked up", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "shade" }, { class = "loot", children = [{ kind = "text", text = "💎" }] }] }] }, rules = """
+.shade { position: absolute; left: 90px; top: 178px; width: 100px; height: 18px; border-radius: 9px; background: #141a26; animation: shade 2.4s ease-in-out infinite; }
+.loot { position: absolute; left: 84px; top: 52px; width: 112px; height: 112px; align-items: center; justify-content: center; border-radius: 28px; background: #2f6f7d; animation: float 2.4s ease-in-out infinite; }
+.loot text { font-size: 64px; }
+@keyframes float {
+    from, to { transform: translateY(8px); }
+    50% { transform: translateY(-26px); }
+}
+@keyframes shade {
+    from, to { transform: scale(1); opacity: 0.9; }
+    50% { transform: scale(0.6); opacity: 0.4; }
+}
+""" },
+    { label = "low health", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "ring" }, { class = "heart", children = [{ kind = "text", text = "❤️" }] }] }] }, rules = """
+.ring { position: absolute; left: 85px; top: 55px; width: 110px; height: 110px; border-radius: 55px; background: #e05252; animation: ring 1.2s ease-out infinite; }
+.heart { position: absolute; left: 85px; top: 55px; width: 110px; height: 110px; align-items: center; justify-content: center; border-radius: 55px; background: #7a3b46; animation: beat 1.2s ease-in-out infinite; }
+.heart text { font-size: 60px; }
+@keyframes beat {
+    from, 40%, to { transform: scale(1); }
+    15% { transform: scale(1.22); }
+}
+@keyframes ring {
+    from { transform: scale(1); opacity: 0.7; }
+    80%, to { transform: scale(1.75); opacity: 0; }
+}
+""" },
+    { label = "a reward to open", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "gift", children = [{ kind = "text", text = "🎁" }] }] }] }, rules = """
+.gift { position: absolute; left: 80px; top: 50px; width: 120px; height: 120px; align-items: center; justify-content: center; border-radius: 30px; background: #6b5a8e; animation: wobble 2.4s ease-in-out infinite; }
+.gift text { font-size: 68px; }
+@keyframes wobble {
+    from, 50%, to { transform: rotate(0deg) scale(1); }
+    10% { transform: rotate(-14deg) scale(1.08); }
+    20% { transform: rotate(12deg) scale(1.12); }
+    30% { transform: rotate(-8deg) scale(1.08); }
+    40% { transform: rotate(5deg) scale(1.03); }
+}
+""" },
+    { label = "a portal", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "portal" }, { class = "hole", children = [{ kind = "text", text = "🐺" }] }] }] }, rules = """
+.portal { position: absolute; left: 60px; top: 30px; width: 160px; height: 160px; border-radius: 80px; background: conic-gradient(#1fb6ff, #7a5cff, #ff5fd2, #1fb6ff); animation: turn 2.4s linear infinite; }
+.hole { position: absolute; left: 76px; top: 46px; width: 128px; height: 128px; align-items: center; justify-content: center; border-radius: 64px; background: #171c2b; }
+.hole text { font-size: 62px; animation: pull 2.4s ease-in-out infinite; }
+@keyframes turn {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+@keyframes pull {
+    from, to { transform: scale(1); }
+    50% { transform: scale(1.25); }
+}
+""" },
+]
+
+[[picture]]
+name = "timing"
+panel = [
+    { css = "animation-timing-function: linear;" },
+    { css = "animation-timing-function: ease;" },
+    { css = "animation-timing-function: ease-in;" },
+    { css = "animation-timing-function: ease-out;" },
+    { css = "animation-timing-function: steps(4);" },
+    { css = "animation-timing-function: cubic-bezier(0.3, 1.6, 0.6, 1);" },
+    { css = "animation-timing-function: spring(0.4);" },
+]
+clip = { seconds = 2.0, fps = 30, start = [["point", ".track"]] }
+
+[[picture]]
+name = "delay"
+panel = [
+    { css = "animation-delay: 0s;" },
+    { css = "animation-delay: 0.6s;" },
+    { css = "animation-delay: -0.6s;" },
+]
+clip = { seconds = 2.4, fps = 30, start = [["point", ".track"]] }
+
+[[picture]]
+name = "stagger"
+stage = { class = "stage", children = [{ class = "track", children = [{ class = "card" }, { class = "card" }, { class = "card" }, { class = "card" }, { class = "card" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.track { width: 300px; height: 84px; flex-direction: row; align-items: center; justify-content: center; gap: 10px; background: #22262d; }
+.card { width: 44px; height: 44px; border-radius: 8px; background: #d9a93f; }
+.track:hover .card { animation: rise 0.5s ease-out both; }
+@keyframes rise { from { opacity: 0; transform: translateY(24px); } }
+"""
+setup = ""
+on = ".track:hover .card"
+panel = [{ css = "animation-delay: 0s;" }, { css = "animation-delay: calc(sibling-index() * 0.12s);" }]
+clip = { seconds = 2.2, fps = 30, start = [["point", ".track"]] }
+
+[[picture]]
+name = "count"
+panel = [
+    { css = "animation-iteration-count: 1;" },
+    { css = "animation-iteration-count: 1.5;" },
+    { css = "animation-iteration-count: infinite;" },
+]
+clip = { seconds = 3.6, fps = 30, start = [["point", ".track"]] }
+
+[[picture]]
+name = "direction"
+panel = [
+    { first = ".track:hover .card { animation-iteration-count: infinite; }", css = "animation-direction: normal;" },
+    { first = ".track:hover .card { animation-iteration-count: infinite; }", css = "animation-direction: reverse;" },
+    { first = ".track:hover .card { animation-iteration-count: infinite; }", css = "animation-direction: alternate;" },
+    { first = ".track:hover .card { animation-iteration-count: infinite; }", css = "animation-direction: alternate-reverse;" },
+]
+clip = { seconds = 4.8, fps = 30, start = [["point", ".track"]] }
+
+[[picture]]
+name = "fill"
+setup = "fill"
+panel = [
+    { css = "animation-fill-mode: none;" },
+    { css = "animation-fill-mode: forwards;" },
+    { css = "animation-fill-mode: backwards;" },
+    { css = "animation-fill-mode: both;" },
+]
+clip = { seconds = 2.4, fps = 30, start = [["point", ".track"]] }
+
+[[picture]]
+name = "paused"
+stage = { class = "stage", children = [{ class = "track", children = [{ class = "card" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.track { width: 300px; height: 80px; align-items: center; justify-content: center; background: #22262d; }
+"""
+setup = "spin"
+panel = [{ css = "animation-play-state: running;" }]
+clip = { seconds = 3.0, fps = 30, start = [["point", ".stage", 40, 300]], later = [[1.2, ["point", ".track"]]] }
+
+# A bar that follows how far the list is scrolled
+[[picture]]
+name = "scroll-timeline"
+setup = ""
+on = ".scene"
+crop = ".scene"
+scale = 2
+window = [20, 20, 640, 480]
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "bar" }, { kind = "scrollerview", class = "list", children = [{ class = "item", children = [{ kind = "text", text = "Rex" }] }, { class = "item", children = [{ kind = "text", text = "Luna" }] }, { class = "item", children = [{ kind = "text", text = "Fang" }] }, { class = "item", children = [{ kind = "text", text = "Moss" }] }, { class = "item", children = [{ kind = "text", text = "Ash" }] }, { class = "item", children = [{ kind = "text", text = "Birch" }] }, { class = "item", children = [{ kind = "text", text = "Nova" }] }, { class = "item", children = [{ kind = "text", text = "Pip" }] }, { class = "item", children = [{ kind = "text", text = "Rook" }] }, { class = "item", children = [{ kind = "text", text = "Sage" }] }, { class = "item", children = [{ kind = "text", text = "Wren" }] }, { class = "item", children = [{ kind = "text", text = "Yara" }] }] }] }] }
+css = '''
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 240px; height: 200px; padding: 10px; background: #22262d; }
+.bar { width: 100%; height: 6px; margin-bottom: 6px; background: #d9a93f; transform-origin: left; }
+.list { width: 100%; height: 0; flex-grow: 1; }
+.item { height: 34px; margin-bottom: 6px; padding: 0 10px; justify-content: center; background: #5c4526; border-radius: 6px; }
+.item text { color: #f4e9d8; font-size: 14px; }
+.scene { timeline-scope: --list; }
+.list { scroll-timeline: --list; }
+@keyframes fill { from { transform: scaleX(0); } }
+.bar { animation: fill linear both; animation-timeline: --list; }
+'''
+panel = [{ label = "", first = "" }]
+clip = { seconds = 4.8, fps = 25, start = [["point", ".list", 110, 80]], later = [[0.4, ["scroll", ".list", 1]], [0.9, ["scroll", ".list", 1]], [1.4, ["scroll", ".list", 1]], [1.9, ["scroll", ".list", 1]], [2.8, ["scroll", ".list", -1]], [3.3, ["scroll", ".list", -1]], [3.8, ["scroll", ".list", -1]], [4.2, ["scroll", ".list", -1]]] }
+
+
+# Rows that grow in as they come into the list
+[[picture]]
+name = "view-timeline"
+setup = ""
+on = ".scene"
+crop = ".scene"
+scale = 2
+window = [20, 20, 640, 480]
+stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "scrollerview", class = "list", children = [{ class = "item", children = [{ kind = "text", text = "Rex" }] }, { class = "item", children = [{ kind = "text", text = "Luna" }] }, { class = "item", children = [{ kind = "text", text = "Fang" }] }, { class = "item", children = [{ kind = "text", text = "Moss" }] }, { class = "item", children = [{ kind = "text", text = "Ash" }] }, { class = "item", children = [{ kind = "text", text = "Birch" }] }, { class = "item", children = [{ kind = "text", text = "Nova" }] }, { class = "item", children = [{ kind = "text", text = "Pip" }] }, { class = "item", children = [{ kind = "text", text = "Rook" }] }, { class = "item", children = [{ kind = "text", text = "Sage" }] }, { class = "item", children = [{ kind = "text", text = "Wren" }] }, { class = "item", children = [{ kind = "text", text = "Yara" }] }] }] }] }
+css = '''
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 240px; height: 200px; padding: 10px; background: #22262d; }
+.bar { width: 100%; height: 6px; margin-bottom: 6px; background: #d9a93f; transform-origin: left; }
+.list { width: 100%; height: 0; flex-grow: 1; }
+.item { height: 34px; margin-bottom: 6px; padding: 0 10px; justify-content: center; background: #5c4526; border-radius: 6px; }
+.item text { color: #f4e9d8; font-size: 14px; }
+@keyframes arrive { from { opacity: 0.1; transform: translateX(-60px); } }
+.item { animation: arrive linear both; animation-timeline: view(); animation-range: entry; }
+'''
+panel = [{ label = "", first = "" }]
+clip = { seconds = 4.8, fps = 25, start = [["point", ".list", 110, 80]], later = [[0.4, ["scroll", ".list", 1]], [0.9, ["scroll", ".list", 1]], [1.4, ["scroll", ".list", 1]], [1.9, ["scroll", ".list", 1]], [2.8, ["scroll", ".list", -1]], [3.3, ["scroll", ".list", -1]], [3.8, ["scroll", ".list", -1]], [4.2, ["scroll", ".list", -1]]] }
+
+
+# Rows that slide in once they are wholly in the list, and keep to their own time
+[[picture]]
+name = "animation-trigger"
+setup = ""
+on = ".scene"
+crop = ".scene"
+scale = 2
+window = [20, 20, 640, 480]
+stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "scrollerview", class = "list", children = [{ class = "item", children = [{ kind = "text", text = "Rex" }] }, { class = "item", children = [{ kind = "text", text = "Luna" }] }, { class = "item", children = [{ kind = "text", text = "Fang" }] }, { class = "item", children = [{ kind = "text", text = "Moss" }] }, { class = "item", children = [{ kind = "text", text = "Ash" }] }, { class = "item", children = [{ kind = "text", text = "Birch" }] }, { class = "item", children = [{ kind = "text", text = "Nova" }] }, { class = "item", children = [{ kind = "text", text = "Pip" }] }, { class = "item", children = [{ kind = "text", text = "Rook" }] }, { class = "item", children = [{ kind = "text", text = "Sage" }] }, { class = "item", children = [{ kind = "text", text = "Wren" }] }, { class = "item", children = [{ kind = "text", text = "Yara" }] }] }] }] }
+css = '''
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 240px; height: 200px; padding: 10px; background: #22262d; }
+.bar { width: 100%; height: 6px; margin-bottom: 6px; background: #d9a93f; transform-origin: left; }
+.list { width: 100%; height: 0; flex-grow: 1; }
+.item { height: 34px; margin-bottom: 6px; padding: 0 10px; justify-content: center; background: #5c4526; border-radius: 6px; }
+.item text { color: #f4e9d8; font-size: 14px; }
+@keyframes arrive { from { opacity: 0; transform: translateX(-90px); } }
+.item { timeline-trigger: --seen view() contain; animation: arrive 0.5s ease-out both; animation-trigger: --seen play-forwards play-backwards; }
+'''
+panel = [{ label = "", first = "" }]
+clip = { seconds = 4.8, fps = 25, start = [["point", ".list", 110, 80]], later = [[0.4, ["scroll", ".list", 1]], [0.9, ["scroll", ".list", 1]], [1.4, ["scroll", ".list", 1]], [1.9, ["scroll", ".list", 1]], [2.8, ["scroll", ".list", -1]], [3.3, ["scroll", ".list", -1]], [3.8, ["scroll", ".list", -1]], [4.2, ["scroll", ".list", -1]]] }
+
+
+# @keyframes, animation, animation-name, animation-duration and animation-composition, on the same strip
+[[picture]]
+name = "keyframes"
+panel = [
+    { label = "from 0 to 220px" },
+    { label = "only 50%: out and back", rules = "@keyframes slide {\n    50% { transform: translateX(220px); }\n}" },
+    { label = "four moments", rules = "@keyframes slide {\n    from, 50% { transform: translateX(0); }\n    25%, to   { transform: translateX(220px); }\n}" },
+]
+clip = { seconds = 2.0, fps = 30, start = [["point", ".track"]] }
+
+[[picture]]
+name = "shorthand"
+panel = [
+    { label = "animation: slide 1.2s;", rules = ".track:hover .card {\n    animation: slide 1.2s;\n}" },
+    { label = "animation: slide 0.6s ease-in-out infinite alternate;", rules = ".track:hover .card {\n    animation: slide 0.6s ease-in-out infinite alternate;\n}" },
+    { label = "animation: slide 1.2s steps(4) 0.5s both;", rules = ".track:hover .card {\n    animation: slide 1.2s steps(4) 0.5s both;\n}" },
+]
+clip = { seconds = 2.4, fps = 30, start = [["point", ".track"]] }
+
+[[picture]]
+name = "name"
+panel = [
+    { label = "animation-name: slide;" },
+    { label = "animation-name: slide, glow;", rules = ".track:hover .card {\n    animation-name: slide, glow;\n}\n@keyframes glow {\n    50% { background-color: #d9483f; }\n}" },
+    { label = "animation-name: slyde;", rules = ".track:hover .card {\n    animation-name: slyde;\n}" },
+]
+clip = { seconds = 2.0, fps = 30, start = [["point", ".track"]] }
+
+[[picture]]
+name = "duration"
+panel = [
+    { label = "animation-duration: 0.6s;", rules = ".track:hover .card {\n    animation-duration: 0.6s;\n}" },
+    { label = "animation-duration: 1.2s;", rules = ".track:hover .card {\n    animation-duration: 1.2s;\n}" },
+    { label = "animation-duration: 2.4s;", rules = ".track:hover .card {\n    animation-duration: 2.4s;\n}" },
+]
+clip = { seconds = 2.8, fps = 30, start = [["point", ".track"]] }
+
+[[picture]]
+name = "composition"
+panel = [
+    { label = "transform: translateX(100px); animation-composition: replace;", rules = ".track:hover .card {\n    transform: translateX(100px);\n    animation-composition: replace;\n}\n@keyframes slide {\n    from { transform: translateX(0); }\n    to   { transform: translateX(100px); }\n}" },
+    { label = "transform: translateX(100px); animation-composition: add;", rules = ".track:hover .card {\n    transform: translateX(100px);\n    animation-composition: add;\n}\n@keyframes slide {\n    from { transform: translateX(0); }\n    to   { transform: translateX(100px); }\n}" },
+]
+clip = { seconds = 2.0, fps = 30, start = [["point", ".track"]] }
+
+[[picture]]
+name = "keyframe-easing"
+panel = [
+    { label = "animation-timing-function: linear;", rules = ".track:hover .card {\n    animation-timing-function: linear;\n}\n@keyframes slide {\n    0%   { transform: translateX(0); }\n    50%  { transform: translateX(110px); }\n    100% { transform: translateX(220px); }\n}" },
+    { label = "0% { animation-timing-function: steps(4); }   50% { animation-timing-function: ease-out; }", rules = "@keyframes slide {\n    0%   { transform: translateX(0);     animation-timing-function: steps(4); }\n    50%  { transform: translateX(110px); animation-timing-function: ease-out; }\n    100% { transform: translateX(220px); }\n}" },
+]
+clip = { seconds = 2.0, fps = 30, start = [["point", ".track"]] }
+
+[[picture]]
+name = "accumulate"
+panel = [
+    { label = "transform: scale(1.5); animation-composition: replace;", rules = ".card { width: 28px; height: 14px; margin-left: 40px; }\n.track:hover .card {\n    transform: scale(1.5);\n    animation-name: grow;\n    animation-timing-function: linear;\n    animation-composition: replace;\n}\n@keyframes grow {\n    from { transform: scale(1); }\n    to   { transform: scale(2); }\n}" },
+    { label = "transform: scale(1.5); animation-composition: add;", rules = ".card { width: 28px; height: 14px; margin-left: 40px; }\n.track:hover .card {\n    transform: scale(1.5);\n    animation-name: grow;\n    animation-timing-function: linear;\n    animation-composition: add;\n}\n@keyframes grow {\n    from { transform: scale(1); }\n    to   { transform: scale(2); }\n}" },
+    { label = "transform: scale(1.5); animation-composition: accumulate;", rules = ".card { width: 28px; height: 14px; margin-left: 40px; }\n.track:hover .card {\n    transform: scale(1.5);\n    animation-name: grow;\n    animation-timing-function: linear;\n    animation-composition: accumulate;\n}\n@keyframes grow {\n    from { transform: scale(1); }\n    to   { transform: scale(2); }\n}" },
+]
+clip = { seconds = 2.0, fps = 30, start = [["point", ".track"]] }
+
+# animation-delay-end: two queues whose Java shows the next note when the last one's animation ends
+
+[[picture]]
+name = "delay-end"
+stage = false
+app = "queue:queue"
+sheet = "queue:queue"
+window = [400, 150, 480, 220]
+crop = "window"
+scale = 2
+cursor = false
+css = """
+.queue-page {
+    width: 100%; height: 100%;
+    flex-direction: row; align-items: center; justify-content: center; gap: 24px;
+    background: #101012;
+}
+
+.column {
+    width: 200px;
+    align-items: center; gap: 10px;
+}
+
+.label {
+    color: #9a9aa5;
+    font-size: 13px;
+}
+
+.area {
+    width: 200px; height: 60px;
+    align-items: center; justify-content: center;
+}
+
+.note {
+    padding: 10px 16px;
+    border-radius: 10px; background: white; color: #17171a;
+    font-size: 16px; font-weight: bold;
+    animation: visit 1.2s ease-out both;
+}
+
+.later .note {
+    animation-delay-end: 0.8s;
+}
+
+@keyframes visit {
+    from { opacity: 0; transform: translateY(10px); }
+    20%, 70% { opacity: 1; transform: translateY(0); }
+    to { opacity: 0; }
+}
+"""
+clip = { seconds = 6.0, fps = 30, start = [] }
+
+# Let an element finish leaving
+
+[[picture]]
+name = "leaving"
+app = "leaving:leaving"
+stage = false
+sheet = "leaving:leaving"
+window = [400, 120, 480, 220]
+crop = ".players"
+around = 0
+scale = 2.2
+clip = { seconds = 4.5, fps = 30, start = [["point", ".players", 240, 160]], later = [
+    [0.3, ["glide", ".name @ Mia", 0.5]],
+    [1.0, ["click", ".name @ Mia"]],
+    [2.1, ["glide", ".name @ Noah", 0.4]],
+    [2.7, ["click", ".name @ Noah"]],
+] }

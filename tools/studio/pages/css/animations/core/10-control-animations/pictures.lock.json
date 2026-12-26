@@ -1,0 +1,68 @@
+{
+ "opening": {
+  "inputs": "3bff932d0680d4fc",
+  "file": "7e4fdada2cf73d0c",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "reminder": {
+  "inputs": "7c075532affb52ef",
+  "file": "89cc33e9a4e1c23a",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "ruler": {
+  "inputs": "21cb407c93f80345",
+  "file": "33adefb608340eaa"
+ },
+ "start": {
+  "inputs": "f2a7575ec1c49881",
+  "file": "925a93558094a04c"
+ },
+ "states": {
+  "inputs": "a62a147be660a8c3",
+  "file": "9e69c8dc4dfe0a3a"
+ },
+ "step-1": {
+  "inputs": "87589ea0835184b2",
+  "file": "ef58e7f5308ace96",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "step-2": {
+  "inputs": "a0f8bc6bf85d7461",
+  "file": "ed9d48282265cc61",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "step-3": {
+  "inputs": "b3513a78f3a11624",
+  "file": "d20bd65d3fca6abb",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "step-4": {
+  "inputs": "391cdbde9bc58a22",
+  "file": "112c5c3809d6e8c4",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "step-5": {
+  "inputs": "c9be157d308f1ca4",
+  "file": "3510e9a9167b80df",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "step-6": {
+  "inputs": "95ce182279accc9f",
+  "file": "87634564dd4894e8",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "step-7": {
+  "inputs": "e73f76499a6274f3",
+  "file": "48e8c58121733791",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "step-8": {
+  "inputs": "e43c7bebc467e9bc",
+  "file": "c2bb55a744138caf",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "uses": {
+  "inputs": "75b115704c2b8069",
+  "file": "998bc4875e04593e"
+ }
+}

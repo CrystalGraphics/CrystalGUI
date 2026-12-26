@@ -1,0 +1,54 @@
+{
+ "answer": {
+  "inputs": "f922e25bbdfafd84",
+  "file": "05a7238ca476a433"
+ },
+ "bends": {
+  "inputs": "476bd4ca1bc7c47e",
+  "file": "bf44c15d606705ee"
+ },
+ "finished": {
+  "inputs": "24703659b0b47148",
+  "file": "bf317ac08eec6961"
+ },
+ "graphs": {
+  "inputs": "4147063232c391b8",
+  "file": "ee7eb5d201c82927"
+ },
+ "start": {
+  "inputs": "79fe631ae062cc0d",
+  "file": "70a2b7a31da773e3"
+ },
+ "step-1": {
+  "inputs": "d672fa05727cc389",
+  "file": "1ef4ec1f66e7da49"
+ },
+ "step-2": {
+  "inputs": "43107d864bfc71c2",
+  "file": "8a0e56e49d05fe43"
+ },
+ "step-3": {
+  "inputs": "fae3402fa3536d75",
+  "file": "a7985fded97ba738"
+ },
+ "step-4": {
+  "inputs": "24bd99073213c511",
+  "file": "cf527e45a0a9c259"
+ },
+ "step-5": {
+  "inputs": "b1405fa2e2f4f9c2",
+  "file": "baca8ec7add2270a"
+ },
+ "step-6": {
+  "inputs": "f9da1c6393f65dca",
+  "file": "e53f36a7c732ef36"
+ },
+ "uses": {
+  "inputs": "f22c2826f24b0deb",
+  "file": "fc94c186b7e4038b"
+ },
+ "ways": {
+  "inputs": "484ab8d80a1953e2",
+  "file": "1d9337499a9517bf"
+ }
+}

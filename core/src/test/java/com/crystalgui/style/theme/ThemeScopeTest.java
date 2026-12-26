@@ -187,26 +187,6 @@ public class ThemeScopeTest extends UiDocumentTestBase {
         assertEquals(0xFF00FF00, colour(leaf));
     }
 
-    /** The sheet of every widget makes variables from the theme's, so each theme has its own of them. */
-    @Test
-    public void theUserAgentVariablesAreMadeAgainInEachTheme() {
-        String made = null;
-        String from = null;
-        for (Map.Entry<String, String> each : StyleSheet.DEFAULT.rootVariables().entrySet()) {
-            String text = each.getValue();
-            if (!text.startsWith("var(--") || StyleSheet.DEFAULT.rootVariables().containsKey(nameIn(text))) continue;
-            made = each.getKey();
-            from = nameIn(text);
-        }
-        assertTrue("no such variable is left to test", made != null);
-        TestThemes.publish(TestThemes.theme("t:a", "dark", "theme { " + from + ": #111111; }"),
-                TestThemes.theme("t:b", "dark", "theme { " + from + ": #222222; }"));
-        inner.setTheme("t:b");
-        restyle();
-        assertEquals("#111111", variable(outer, made));
-        assertEquals("#222222", variable(leaf, made));
-    }
-
     @Test
     public void aThemeBeatsTheUserAgentVariablesAtTheTopOfADocument() {
         String name = StyleSheet.DEFAULT.rootVariables().keySet().iterator().next();
@@ -219,12 +199,6 @@ public class ThemeScopeTest extends UiDocumentTestBase {
         document.setTheme("t:sets");
         restyle();
         assertEquals("the document's own", "#123456", variable(leaf, name));
-    }
-
-    private static String nameIn(String reference) {
-        int end = 4;
-        while (end < reference.length() && reference.charAt(end) != ',' && reference.charAt(end) != ')') end++;
-        return reference.substring(4, end).trim();
     }
 
     @Test

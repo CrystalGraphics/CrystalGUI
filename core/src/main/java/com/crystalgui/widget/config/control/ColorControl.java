@@ -47,12 +47,12 @@ public class ColorControl extends ValueControl<Integer> {
             ColorControl.class, "colorcontrol", StateTypes.INT, 0xFFFFFFFF, CHANGED);
 
 
-    public static final String SWATCH_CLASS = "__swatch__";
-    public static final String COLOR_BAR_CLASS = "__color-bar__";
-    public static final String ALPHA_BAR_CLASS = "__alpha-bar__";
-    public static final String ALPHA_FILL_CLASS = "__alpha-fill__";
+    public static final String SWATCH_CLASS = "color-swatch";
+    public static final String COLOR_BAR_CLASS = "color-bar";
+    public static final String ALPHA_BAR_CLASS = "alpha-bar";
+    public static final String ALPHA_FILL_CLASS = "alpha-fill";
     /** The colour as hex beside the swatch — hidden by the kit, shown where a panel wants compact rows. */
-    public static final String HEX_CLASS = "__color-hex__";
+    public static final String HEX_CLASS = "color-hex";
     /** The no-argument constructor the registry's factory needs, over a NEUTRAL
      * descriptor -- an unlabelled control of this kind, which is a real thing rather than a
      * placeholder. Nothing decodes one: the kit is {@code localOnly}, and the registration
@@ -62,15 +62,15 @@ public class ColorControl extends ValueControl<Integer> {
     }
 
     /** On the popup {@link Dialog} itself, so a theme can style the colour picker's dialog distinctly
-     * from every other {@code Dialog} in the engine (see {@code dialog.__picker__} in default.css) —
+     * from every other {@code Dialog} in the engine (see {@code dialog.color-picker-dialog}) —
      * {@code Dialog} is shared, generic chrome and carries no such hook of its own.
      *
      * <p>Needed for translucency specifically: a translucent {@code colorselector} laid directly over
      * an OPAQUE dialog composites right back to opaque (tinted, but alpha 1.0) — there is nothing
      * behind it to actually show through. Both layers have to be translucent together, the same way
      * {@code graphnode}'s own root is fully transparent (`#00000000`) underneath its translucent
-     * `.__inputs__`/`.__outputs__` bands, for either one to read as see-through at all.</p> */
-    public static final String PICKER_DIALOG_CLASS = "__picker__";
+     * `.node-inputs`/`.node-outputs` bands, for either one to read as see-through at all.</p> */
+    public static final String PICKER_DIALOG_CLASS = "color-picker-dialog";
 
     private static final int DEFAULT_COLOR = 0xFF000000;
 
@@ -88,7 +88,6 @@ public class ColorControl extends ValueControl<Integer> {
 
     public ColorControl(ConfigDescriptor descriptor, @Nullable Integer defaultValue) {
         super(NAME, descriptor, defaultValue == null ? DEFAULT_COLOR : defaultValue);
-        addClass("__color__");
         swatch.addClass(SWATCH_CLASS);
         colorBar.addClass(COLOR_BAR_CLASS);
         UIElement alphaBar = new UIElement();

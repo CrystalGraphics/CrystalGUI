@@ -1,0 +1,30 @@
+<!--
+  The end of RPG-Core's title ribbon, traced off its 1.7.10 menu_title.png: a diagonal, then a thin tail that fades out.
+  A dark rim, a bright bevel and a face, each cut out of the one round it so that the face can be see-through. scouter.css draws
+  the bar it ends, at the same 27 units tall.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 27" width="56" height="27">
+    <defs>
+        <!-- One ramp shared by all three, so the rim, the bevel and the face vanish together. -->
+        <linearGradient id="rim" x1="0" y1="0" x2="56" y2="0" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#2D444E"/>
+            <stop offset="43%" stop-color="#2D444E"/>
+            <stop offset="100%" stop-color="#2D444E00"/>
+        </linearGradient>
+        <linearGradient id="bevel" x1="0" y1="0" x2="56" y2="0" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#95ADB8"/>
+            <stop offset="43%" stop-color="#97BCC4"/>
+            <stop offset="100%" stop-color="#97BCC400"/>
+        </linearGradient>
+        <!-- Starts at the colour the bar ends on, so the join doesn't show. -->
+        <linearGradient id="face" x1="0" y1="0" x2="56" y2="0" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#4D5957"/>
+            <stop offset="43%" stop-color="#576664"/>
+            <stop offset="100%" stop-color="#57666400"/>
+        </linearGradient>
+    </defs>
+
+    <path d="M0 0 L56 0 L56 8 L13 8 L0 27 Z M0 2 L56 2 L56 6 L11.6 6 L0 25 Z" fill="url(#rim)" fill-rule="evenodd"/>
+    <path d="M0 2 L56 2 L56 6 L11.6 6 L0 25 Z M0 3 L56 3 L56 5 L11 5 L0 24 Z" fill="url(#bevel)" fill-rule="evenodd"/>
+    <path d="M0 3 L56 3 L56 5 L11 5 L0 24 Z" fill="url(#face)" fill-opacity="0.66"/>
+</svg>

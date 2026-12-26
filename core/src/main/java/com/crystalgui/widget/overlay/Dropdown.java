@@ -94,6 +94,8 @@ public class Dropdown extends Button {
 
     /** The options menu. {@code dropdown::part(menu)} in a sheet. */
     public static final String MENU_PART = "menu";
+    /** One of its options, {@code dropdown::part(option)} in a sheet; {@code :checked} is the chosen one. */
+    public static final String OPTION_PART = "option";
     /**
      * The disclosure arrow — {@code dropdown::part(post-icon)} in a sheet, not {@code ::part(chevron)}.
      *
@@ -132,7 +134,7 @@ public class Dropdown extends Button {
         shadow().append(menu);
 
         // The closed-state marker, via Button's post-icon slot: `dropdown { justify-content:
-        // space-between }` in default.css has had nothing to space against until now, so a dropdown
+        // space-between }` in the built-in stylesheet has had nothing to space against until now, so a dropdown
         // and a text field differed only by face colour. `overlay: shape("chevron-down")` in CSS draws
         // it — this constructor only claims the slot.
         UIElement chevron = new UIElement();
@@ -152,7 +154,9 @@ public class Dropdown extends Button {
     public Dropdown addOption(String label) {
         int index = options.size();
         options.add(label);
-        menu.addItem(label).attachListener(() -> select(index));
+        MenuItem option = menu.addCheckableItem(label);
+        option.set(Attribute.PART, OPTION_PART);
+        option.attachListener(() -> select(index));
         // The option list is state -- writeState says so -- so adding to it has to be announced.
         // Nothing else on this path would: applyLabel() is not called (the shown label does not
         // change when an option is appended to a non-empty list), so an option added after the

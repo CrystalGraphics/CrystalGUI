@@ -242,11 +242,11 @@ public class VariableCascadeTest extends UiDocumentTestBase {
 
     @Test
     public void aThemeIsUnderAuthorRulesAndOverTheUserAgents() {
-        theme(Map.of("--cfg-label-width", "#FF0000", "--mine", "#FF0000"));
+        theme(Map.of("--config-label-width", "#FF0000", "--mine", "#FF0000"));
         build("");
         document.styles().addStylesheet(StyleSheet.DEFAULT);
         add(":root { --mine: #00FF00; }");
-        assertEquals("#FF0000", leaf.getStyle().environment().get("--cfg-label-width"));
+        assertEquals("#FF0000", leaf.getStyle().environment().get("--config-label-width"));
         assertEquals("#00FF00", leaf.getStyle().environment().get("--mine"));
     }
 

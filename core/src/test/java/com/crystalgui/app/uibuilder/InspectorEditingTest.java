@@ -83,16 +83,17 @@ public class InspectorEditingTest extends UiDocumentTestBase {
         editor = new UIBuilderView(new UiBuilderDocument(SOURCE.getBytes(StandardCharsets.UTF_8), "test:page"));
         // SIDE BY SIDE, as a workbench docks them: stacked, the inspector's lower rows fell outside the window
         // and a press aimed at them landed on the document.
-        UIElement row = new UIElement().layout(l -> l.flexDirection(FlexDirection.ROW).width(W).height(H));
-        UIElement root = new UIElement().layout(l -> l.width(500).height(500));
+        viewport(2 * W, 2 * H);
+        UIElement row = new UIElement().layout(l -> l.flexDirection(FlexDirection.ROW).width(2 * W).height(2 * H));
+        UIElement root = new UIElement().layout(l -> l.width(1000).height(1000));
         root.append(editor.view());
         row.append(root);
         inspector = new Inspector();
-        inspector.layout(l -> l.width(300).height(H));
+        inspector.layout(l -> l.width(600).height(2 * H));
         row.append(inspector);
         document.append(row);
         document.styleEngine().addStylesheet(StyleSheet.DEFAULT);
-        document.update(W, H);
+        document.update(2 * W, 2 * H);
         frame();
 
         ok = (Button) editor.document().root().getElementById("ok");
@@ -198,15 +199,15 @@ public class InspectorEditingTest extends UiDocumentTestBase {
         inspect(ok);
         ClassChips chips = (ClassChips) control("classes");
         assertNotNull(chips);
-        assertFalse(chips.chipNames().contains(Button.LABELLED_CLASS));
+        assertFalse(chips.chipNames().contains(Button.LABELLED_STATE));
 
         chips.add("primary");
         assertTrue(ok.hasClass("primary"));
-        assertTrue(ok.hasClass(Button.LABELLED_CLASS));
+        assertTrue(ok.hasState(Button.LABELLED_STATE));
         assertEquals(1, model().history().undoDepth());
         String saved = new String(model().encode(), StandardCharsets.UTF_8);
         assertTrue(saved.contains("primary"));
-        assertFalse(saved.contains(Button.LABELLED_CLASS));
+        assertFalse(saved.contains(Button.LABELLED_STATE));
     }
 
     // ── Attributes and state ────────────────────────────────────────────────────────────────────
@@ -281,13 +282,13 @@ public class InspectorEditingTest extends UiDocumentTestBase {
     public void thePositionSectionTakesANodeOutOfFlow() {
         inspect(ok);
         assertFalse("a relative node lists no insets", rowOf("style.left").isDisplayed());
-        assertFalse(rowOf("style.flex-grow").hasClass(BuilderInspectorSections.INACTIVE_CLASS));
+        assertFalse(rowOf("style.flex-grow").hasState(BuilderInspectorSections.INACTIVE_STATE));
 
         this.<String>property("style.position").set("Absolute");
         frame();
         frame();
         assertTrue(rowOf("style.left").isDisplayed());
-        assertTrue("grow has no effect on an absolute node", rowOf("style.flex-grow").hasClass(BuilderInspectorSections.INACTIVE_CLASS));
+        assertTrue("grow has no effect on an absolute node", rowOf("style.flex-grow").hasState(BuilderInspectorSections.INACTIVE_STATE));
 
         this.<String>property("style.left").set("20px");
         frame();
@@ -492,7 +493,7 @@ public class InspectorEditingTest extends UiDocumentTestBase {
         assertNotNull(box);
 
         assertNull(ok.box());
-        assertTrue(box.hasClass(BoxModelEditor.NO_BOX_CLASS));
+        assertTrue(box.hasState(BoxModelEditor.NO_BOX_STATE));
         assertEquals("7", box.cellFor(LayoutProperties.PADDING_LEFT).shown());
         box.beginEdit(box.cellFor(LayoutProperties.PADDING_LEFT));
         assertNull("nothing to type into", box.field());

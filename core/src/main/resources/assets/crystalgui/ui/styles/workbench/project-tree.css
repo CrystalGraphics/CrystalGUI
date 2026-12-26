@@ -1,0 +1,116 @@
+/* The project's files, as a tree.
+ *
+ *   projectfiletree
+ *     .project-tree-content
+ *       .project-tree               a treeview
+ *         .project-tree-row         a tree row: widgets/tree.css. .decoration-* for a file's state: file-states.css
+ *           .project-tree-icon      .noderole-* for a folder with a job in the project
+ *           text                    its name
+ *           .project-tree-editor    in place of the name while it's renamed. :state(conflict) if the name is taken
+ *           .project-tree-badge     a letter for the file's state, such as M
+ *
+ * A theme sets --tree-*.
+ */
+
+projectfiletree {
+    flex-grow: 1;
+    padding: 8px;
+    background: var(--tree-bg);
+    color: var(--tree-fg);
+}
+
+.project-tree-content,
+.project-tree {
+    width: 100%;
+    flex-grow: 1;
+    flex-basis: 0;
+}
+
+.project-tree-row {
+    width: 100%;
+    min-width: 0;
+    height: 40px;
+    flex-direction: row;
+    align-items: center;
+    padding-right: 8px;
+
+    text {
+        min-width: 0;
+        flex-shrink: 1;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    /* No :hover beside it: two filled rows would look like two chosen files */
+    &:state(selected) {
+        background: var(--tree-selected-inactive-bg);
+        color: var(--tree-selected-inactive-fg);
+    }
+
+    treeview:focus-within &:state(selected) {
+        background: var(--tree-selected-bg);
+        color: var(--tree-selected-fg);
+    }
+
+    &:state(editing) .project-tree-badge {
+        display: none;
+    }
+
+    /* Rows are as wide as their names, and the tree scrolls to the end of them */
+    treeview:state(horizontal-scroll) & {
+        min-width: 100%;
+
+        text {
+            flex-shrink: 0;
+        }
+    }
+}
+
+.project-tree-icon {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    margin-right: 4px;
+    overlay-size: contain;
+}
+
+/* In breadcrumbs too */
+.noderole-module {
+    overlay: icon("crystalgui:symbols/module");
+}
+
+.noderole-source-root {
+    overlay: icon("crystalgui:symbols/source-root");
+}
+
+.noderole-package {
+    overlay: icon("crystalgui:symbols/package");
+}
+
+.project-tree-badge {
+    flex-shrink: 0;
+    margin-left: auto;
+    padding-left: 8px;
+    font-size: var(--font-size-title);
+
+    treeview:state(horizontal-scroll) & {
+        margin-left: 8px;
+    }
+}
+
+.project-tree-editor {
+    min-width: 0;
+    height: 32px;
+    flex-grow: 1;
+    flex-shrink: 1;
+    padding-left: 4px;
+    padding-right: 4px;
+    border: var(--border-width) solid var(--tree-editor-border);
+    border-radius: var(--radius-small);
+    background: var(--tree-editor-bg);
+    font-size: var(--font-size-body);
+
+    &:state(conflict) {
+        border-color: var(--field-conflict-border);
+    }
+}

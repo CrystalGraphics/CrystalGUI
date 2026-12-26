@@ -205,10 +205,6 @@ public final class ShadowLab {
 
     /**
      * A layer's color, wherever it sits among the lengths, or opaque black.
-     *
-     * <p><b>{@code parseCssColor}, never {@code parseColor}</b>: a color property also takes a decimal ARGB
-     * literal, so {@code parseColor("0")} is transparent black — and the {@code 0} in {@code 0 1px 2px #000}
-     * is an offset.</p>
      */
     static int colorOf(String layer) {
         for (String term : CssValues.terms(layer)) {

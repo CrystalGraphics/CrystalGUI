@@ -1,0 +1,50 @@
+{
+ "basic": {
+  "inputs": "13c260e1e833761f",
+  "file": "3de439842f2dd684"
+ },
+ "combinators": {
+  "inputs": "f840d1d27f31cacc",
+  "file": "dcd2afd957383851"
+ },
+ "empty": {
+  "inputs": "a4a1fa7452b6c1a9",
+  "file": "5a5286f5e86dfc3e"
+ },
+ "first-last-only": {
+  "inputs": "36e746291e39a631",
+  "file": "9fac064006a6c57a"
+ },
+ "has": {
+  "inputs": "776f0a4e8a75c790",
+  "file": "e089926e6d8afe71"
+ },
+ "is-where": {
+  "inputs": "373a0033e1ea1eac",
+  "file": "1060e5091573fd92"
+ },
+ "not": {
+  "inputs": "5f760656d45c67e1",
+  "file": "0e45fd0ba5b07981"
+ },
+ "nth-child": {
+  "inputs": "85043a2988778bea",
+  "file": "0be1c9a54e73238d"
+ },
+ "nth-child-of": {
+  "inputs": "61be1293885eecf2",
+  "file": "dc2acce37b98d5f6"
+ },
+ "of-type": {
+  "inputs": "7e965ccff8a94eb0",
+  "file": "ff6741626fca1ef4"
+ },
+ "overview": {
+  "inputs": "968cd82cbadd7e3a",
+  "file": "71b517236466d3a6"
+ },
+ "together": {
+  "inputs": "dcdc65680320fbf1",
+  "file": "157b6d5c7b6a7439"
+ }
+}

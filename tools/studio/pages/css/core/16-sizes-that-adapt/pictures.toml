@@ -1,0 +1,139 @@
+# The pictures in docs/css/core/16-sizes-that-adapt.md, in the order the page shows them.
+#   python tools/studio/studio.py take css/core/16-sizes-that-adapt
+
+page = "docs/css/core/16-sizes-that-adapt.md"
+images = "docs/images/css/core/16-sizes-that-adapt"
+examples = ["css/core/16-sizes-that-adapt"]
+scene = "default"
+
+[defaults]
+app = "wolfquest:title"
+sheet = "wolfquest:title"
+window = [30, 30, 700, 500]
+scale = 1.25
+crop = ".night"
+around = 0
+
+[lesson]
+starter = "docs/examples/css/core/16-sizes-that-adapt"
+sheet = "src/main/resources/assets/wolfquest/ui/styles/title.css"
+
+
+# Where you'd use it: four small game UIs
+
+[[picture]]
+name = "make"
+on = ".scene"
+crop = ".scene"
+around = 0
+columns = 2
+scale = 3
+window = [20, 20, 640, 400]
+cursor = false
+css = '''
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 280px; height: 220px; position: relative; align-items: center; justify-content: center; background: #2b3445; }
+text { color: #f8fafc; font-size: 15px; white-space: nowrap; }
+
+'''
+panel = [
+    { label = "padding: 0.4em 1em", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "col", children = [{ class = "b s1", children = [{ kind = "text", text = "Buy" }] }, { class = "b s2", children = [{ kind = "text", text = "Buy" }] }, { class = "b s3", children = [{ kind = "text", text = "Buy" }] }] }] }] }, rules = '''
+.col { gap: 12px; align-items: center; }
+.s1 { font-size: 14px; }
+.s2 { font-size: 22px; }
+.s3 { font-size: 36px; }
+.b { padding: 0.4em 1em; border-radius: 0.6em; background: #d9a93f; }
+.b text { color: #2b1d0c; font-size: inherit; font-weight: bold; }
+''' },
+    { label = "width: 1.1em", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "col", children = [{ class = "hp s1", children = [{ class = "h", children = [{ kind = "text", text = "❤️" }] }, { class = "h", children = [{ kind = "text", text = "❤️" }] }, { class = "h", children = [{ kind = "text", text = "❤️" }] }] }, { class = "hp s2", children = [{ class = "h", children = [{ kind = "text", text = "❤️" }] }, { class = "h", children = [{ kind = "text", text = "❤️" }] }, { class = "h", children = [{ kind = "text", text = "❤️" }] }] }, { class = "hp s3", children = [{ class = "h", children = [{ kind = "text", text = "❤️" }] }, { class = "h", children = [{ kind = "text", text = "❤️" }] }, { class = "h", children = [{ kind = "text", text = "❤️" }] }] }] }] }] }, rules = '''
+.col { gap: 14px; align-items: center; }
+.s1 .h { font-size: 18px; }
+.s2 .h { font-size: 32px; }
+.s3 .h { font-size: 50px; }
+.hp { flex-direction: row; gap: 6px; }
+.h { width: 1.1em; height: 1.1em; align-items: center; justify-content: center; }
+.h text { font-size: inherit; }
+''' },
+    { label = "width: calc(100% - 70px)", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "col", children = [{ class = "bar", children = [{ class = "find", children = [{ kind = "text", text = "Search" }] }, { class = "go", children = [{ kind = "text", text = "🔍" }] }] }, { class = "bar small", children = [{ class = "find", children = [{ kind = "text", text = "Search" }] }, { class = "go", children = [{ kind = "text", text = "🔍" }] }] }] }] }] }, rules = '''
+.col { gap: 18px; align-items: center; }
+.bar { width: 250px; flex-direction: row; gap: 10px; }
+.small { width: 170px; }
+.find { width: calc(100% - 70px); height: 46px; padding: 0 14px; justify-content: center; border-radius: 12px; background: #141a26; }
+.go { width: 60px; height: 46px; align-items: center; justify-content: center; border-radius: 12px; background: #3f6f8f; }
+.go text { font-size: 22px; }
+''' },
+    { label = "width: min(100%, 170px)", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "col", children = [{ class = "panel", children = [{ class = "tip", children = [{ kind = "text", text = "A wolf" }] }] }, { class = "panel small", children = [{ class = "tip", children = [{ kind = "text", text = "A wolf" }] }] }] }] }] }, rules = '''
+.col { gap: 16px; align-items: center; }
+.panel { width: 250px; padding: 12px; align-items: center; border-radius: 14px; background: #1d2431; }
+.small { width: 120px; }
+.tip { width: min(100%, 170px); height: 46px; align-items: center; justify-content: center; border-radius: 10px; background: #4b3a73; }
+''' },
+]
+
+# At the top: the finished screen, dragged narrow and wide
+
+[[picture]]
+name = "finished"
+step = 8
+window = [30, 30, 700, 500]
+crop = [10, 10, 1060, 540]
+clip = { seconds = 4.4, fps = 25, start = [["point", "desktop resizer:state(right)"]], later = [[0.2, ["press", "desktop resizer:state(right)"]], [0.3, ["glide", "desktop :root", 400, 270, 1.0]], [1.5, ["glide", "desktop :root", 1040, 270, 1.4]], [3.2, ["glide", "desktop :root", 730, 270, 0.8]], [4.2, ["release"]]] }
+
+# The mod as it starts, dragged the same way
+
+[[picture]]
+name = "start"
+css_file = "docs/examples/css/core/16-sizes-that-adapt/src/main/resources/assets/wolfquest/ui/styles/title.css"
+window = [30, 30, 700, 500]
+crop = [10, 10, 1060, 540]
+clip = { seconds = 4.4, fps = 25, start = [["point", "desktop resizer:state(right)"]], later = [[0.2, ["press", "desktop resizer:state(right)"]], [0.3, ["glide", "desktop :root", 400, 270, 1.0]], [1.5, ["glide", "desktop :root", 1040, 270, 1.4]], [3.2, ["glide", "desktop :root", 730, 270, 0.8]], [4.2, ["release"]]] }
+
+# Step 1: the title follows the window
+
+[[picture]]
+name = "step-1"
+step = 1
+window = [30, 30, 700, 500]
+crop = [10, 10, 1060, 540]
+clip = { seconds = 4.4, fps = 25, start = [["point", "desktop resizer:state(right)"]], later = [[0.2, ["press", "desktop resizer:state(right)"]], [0.3, ["glide", "desktop :root", 400, 270, 1.0]], [1.5, ["glide", "desktop :root", 1040, 270, 1.4]], [3.2, ["glide", "desktop :root", 730, 270, 0.8]], [4.2, ["release"]]] }
+
+# Step 2: the moon
+
+[[picture]]
+name = "step-2"
+step = 2
+
+# Step 4: words too big for their buttons
+
+[[picture]]
+name = "step-4"
+step = 4
+crop = ".choice:nth-child(5)"
+around = 56
+scale = 2.5
+
+# Step 5: buttons that fit their words
+
+[[picture]]
+name = "step-5"
+step = 5
+window = [30, 30, 700, 500]
+crop = [10, 10, 1060, 540]
+clip = { seconds = 4.4, fps = 25, start = [["point", "desktop resizer:state(right)"]], later = [[0.2, ["press", "desktop resizer:state(right)"]], [0.3, ["glide", "desktop :root", 400, 270, 1.0]], [1.5, ["glide", "desktop :root", 1040, 270, 1.4]], [3.2, ["glide", "desktop :root", 730, 270, 0.8]], [4.2, ["release"]]] }
+
+# Step 6: the edge under the letters, in a big window and a small one
+
+[[picture]]
+name = "step-6"
+step = 6
+window = [30, 30, 900, 500]
+crop = [150, 106, 660, 140]
+columns = 1
+panel = [{ label = "0 4px 0", rules = ".logo { text-shadow: 0 4px 0 #12365c; }" }, { label = "0 0.1em 0" }]
+
+# Step 7: the strip in a wide window
+
+[[picture]]
+name = "step-7"
+step = 7
+window = [30, 30, 1000, 500]

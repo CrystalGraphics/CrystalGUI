@@ -1,0 +1,132 @@
+# The pictures in docs/css/core/04-select-by-order-contents-and-attributes.md, in the order the page shows them.
+#   python tools/studio/studio.py take css/core/04-select-by-order-contents-and-attributes
+
+page = "docs/css/core/04-select-by-order-contents-and-attributes.md"
+images = "docs/images/css/core/04-select-by-order-contents-and-attributes"
+examples = ["css/core/04-select-by-order-contents-and-attributes"]
+scene = "default"
+
+[defaults]
+app = "wolfquest:scores"
+sheet = "wolfquest:scores"
+window = [200, 40, 520, 540]
+scale = 1.7
+crop = ".scores"
+around = 0
+
+[lesson]
+starter = "docs/examples/css/core/04-select-by-order-contents-and-attributes"
+sheet = "src/main/resources/assets/wolfquest/ui/styles/scores.css"
+remove = { 8 = [".row[team=\"frost\"] .name", ".row[team=\"ember\"] .name"] }
+
+# Where you'd use it: four small game UIs
+
+[[picture]]
+name = "make"
+on = ".scene"
+crop = ".scene"
+around = 0
+columns = 2
+scale = 3
+window = [20, 20, 640, 400]
+cursor = false
+css = '''
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 280px; height: 220px; position: relative; align-items: center; justify-content: center; background: #2b3445; }
+text { color: #f8fafc; font-size: 15px; white-space: nowrap; }
+
+'''
+panel = [
+    { label = ".opt:not(:last-child)", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "menu", children = [{ class = "opt", children = [{ kind = "text", text = "Resume" }] }, { class = "opt", children = [{ kind = "text", text = "Friends" }] }, { class = "opt", children = [{ kind = "text", text = "Settings" }] }, { class = "opt", children = [{ kind = "text", text = "Quit" }] }] }] }] }, rules = '''
+.menu { width: 190px; padding: 4px 18px; border-radius: 16px; background: #1d2431; }
+.opt { padding: 10px 0; align-items: center; }
+.opt text { font-size: 21px; }
+.opt:not(:last-child) { border-bottom: 2px solid #56657f; }
+''' },
+    { label = ".step:has(~ .now)", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "col", children = [{ kind = "text", class = "cap", text = "Tame a wolf" }, { class = "steps", children = [{ class = "step", children = [{ kind = "text", text = "1" }] }, { class = "step", children = [{ kind = "text", text = "2" }] }, { class = "step now", children = [{ kind = "text", text = "3" }] }, { class = "step", children = [{ kind = "text", text = "4" }] }, { class = "step", children = [{ kind = "text", text = "5" }] }] }] }] }] }, rules = '''
+.col { align-items: center; gap: 18px; }
+.cap { font-size: 22px; font-weight: bold; }
+.steps { flex-direction: row; gap: 8px; }
+.step { width: 42px; height: 42px; align-items: center; justify-content: center; border-radius: 21px; background: #1d2431; }
+.step text { font-size: 19px; font-weight: bold; }
+.step.now { border: 3px solid #ffd257; }
+.step:has(~ .now) { background: #3f8f5f; }
+''' },
+    { label = ".level:not(.open)", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "grid", children = [{ class = "level open", children = [{ kind = "text", text = "🌲" }] }, { class = "level open", children = [{ kind = "text", text = "🌵" }] }, { class = "level open", children = [{ kind = "text", text = "🌊" }] }, { class = "level", children = [{ kind = "text", text = "🌋" }] }, { class = "level", children = [{ kind = "text", text = "🏰" }] }, { class = "level", children = [{ kind = "text", text = "👑" }] }] }] }] }, rules = '''
+.grid { width: 210px; flex-direction: row; flex-wrap: wrap; gap: 10px; }
+.level { width: 62px; height: 62px; align-items: center; justify-content: center; border-radius: 14px; background: #3f6f8f; }
+.level text { font-size: 34px; }
+.level:not(.open) { background: #1d2431; opacity: 0.4; }
+''' },
+    { label = ".spell[element=\"fire\"]", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "col", children = [{ class = "spell", attrs = { element = "ice" }, children = [{ kind = "text", text = "❄️" }, { kind = "text", text = "Frost ring" }] }, { class = "spell", attrs = { element = "fire" }, children = [{ kind = "text", text = "🔥" }, { kind = "text", text = "Fireball" }] }, { class = "spell", attrs = { element = "ice" }, children = [{ kind = "text", text = "🧊" }, { kind = "text", text = "Ice wall" }] }] }] }] }, rules = '''
+.col { width: 210px; gap: 10px; }
+.spell { padding: 8px 14px; flex-direction: row; align-items: center; gap: 12px; border-radius: 14px; background: #1d2431; }
+.spell text { font-size: 20px; }
+.spell[element="fire"] { background: linear-gradient(to right, #b03a1e, #e08a2b); }
+''' },
+]
+
+# At the top: four rounds won
+
+[[picture]]
+name = "finished"
+step = 9
+clip = { seconds = 5.8, fps = 30, start = [["point", ".scores", 480, 470]], later = [[0.5, ["glide", ".win", 0.5]], [1.3, ["click", ".win"]], [2.2, ["click", ".win"]], [3.1, ["click", ".win"]], [4.0, ["click", ".win"]]] }
+
+# The mod as it starts
+
+[[picture]]
+name = "start"
+css_file = "docs/examples/css/core/04-select-by-order-contents-and-attributes/src/main/resources/assets/wolfquest/ui/styles/scores.css"
+
+# Steps 1 to 3: the order
+
+[[picture]]
+name = "step-1"
+step = 1
+
+
+[[picture]]
+name = "step-2"
+step = 2
+
+
+[[picture]]
+name = "step-3"
+step = 3
+
+# Step 4: three rounds won, and four wolves beaten
+
+[[picture]]
+name = "step-4"
+step = 4
+do = [["click", ".win"], ["click", ".win"], ["click", ".win"], ["away"]]
+
+# Step 5: the one to beat
+
+[[picture]]
+name = "step-5"
+step = 5
+
+# Step 6: the spotlight
+
+[[picture]]
+name = "step-6"
+step = 6
+clip = { seconds = 4.0, fps = 30, start = [["point", ".scores", 490, 60]], later = [[0.3, ["glide", ".row:nth-child(1)", 0.5]], [1.2, ["glide", ".row:nth-child(6)", 1.6]], [3.2, ["glide", ".scores", 490, 480, 0.5]]] }
+
+# Steps 7 to 9: the teams, and the two special rows
+
+[[picture]]
+name = "step-7"
+step = 7
+
+
+[[picture]]
+name = "step-8"
+step = 8
+
+
+[[picture]]
+name = "step-9"
+step = 9

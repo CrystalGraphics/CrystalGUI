@@ -51,12 +51,12 @@ public class TableView<T> extends ListView<T> {
 
     public static final Name NAME = Name.of("tableview");
 
-    public static final String HEADER_CLASS = "__header__";
-    public static final String HEADER_CELL_CLASS = "__header-cell__";
-    public static final String DIVIDER_CLASS = "__divider__";
-    public static final String CELL_CLASS = "__cell__";
-    public static final String SORTED_ASC_CLASS = "__sorted-asc__";
-    public static final String SORTED_DESC_CLASS = "__sorted-desc__";
+    public static final String HEADER_CLASS = "table-header";
+    public static final String HEADER_CELL_CLASS = "table-header-cell";
+    public static final String DIVIDER_CLASS = "table-divider";
+    public static final String CELL_CLASS = "table-cell";
+    public static final String SORTED_ASC_STATE = "sorted-ascending";
+    public static final String SORTED_DESC_STATE = "sorted-descending";
 
     @Getter
     private final ObservableList<T> source;
@@ -346,8 +346,8 @@ public class TableView<T> extends ListView<T> {
 
             UIElement cell = new UIElement();
             cell.addClass(HEADER_CELL_CLASS);
-            if (sortedColumn == column && sortOrder == SortOrder.ASCENDING) cell.addClass(SORTED_ASC_CLASS);
-            if (sortedColumn == column && sortOrder == SortOrder.DESCENDING) cell.addClass(SORTED_DESC_CLASS);
+            if (sortedColumn == column && sortOrder == SortOrder.ASCENDING) cell.setState(SORTED_ASC_STATE, true);
+            if (sortedColumn == column && sortOrder == SortOrder.DESCENDING) cell.setState(SORTED_DESC_STATE, true);
             StyleGroup.defaultPipeline(cell.getStyle().getLayoutGroup(), l -> l.width(width));
 
             UIText label = new UIText(column.getHeader());
@@ -398,11 +398,11 @@ public class TableView<T> extends ListView<T> {
     private void updateSortClasses() {
         for (int i = 0; i < headerCells.size() && i < columns.size(); i++) {
             UIElement cell = headerCells.get(i);
-            cell.removeClass(SORTED_ASC_CLASS);
-            cell.removeClass(SORTED_DESC_CLASS);
+            cell.setState(SORTED_ASC_STATE, false);
+            cell.setState(SORTED_DESC_STATE, false);
             if (columns.get(i) != sortedColumn) continue;
-            if (sortOrder == SortOrder.ASCENDING) cell.addClass(SORTED_ASC_CLASS);
-            if (sortOrder == SortOrder.DESCENDING) cell.addClass(SORTED_DESC_CLASS);
+            if (sortOrder == SortOrder.ASCENDING) cell.setState(SORTED_ASC_STATE, true);
+            if (sortOrder == SortOrder.DESCENDING) cell.setState(SORTED_DESC_STATE, true);
         }
     }
 
@@ -534,9 +534,8 @@ public class TableView<T> extends ListView<T> {
     @Override
     protected void connected() {
         super.connected();
-        document().animation().afterLayout(this, delta -> {
+        document().scheduler().afterLayout(this, delta -> {
             rebuildHeaderIfResized();
-            return true;
         });
     }
 

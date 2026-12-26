@@ -4,7 +4,7 @@
 # Each panel's label is its exact CSS.
 
 page = "docs/css/reference/values/colours.md"
-images = "images/css/reference/values/colours"
+images = "docs/images/css/reference/values/colours"
 examples = []
 
 [defaults]
@@ -37,7 +37,7 @@ panel = [
     { css = "background: hsl(280 60% 55%);" },
     { css = "background: oklch(75% 0.12 200);" },
     { css = "background:\n  color-mix(in srgb, red, blue);" },
-    { css = "background: rgb(217 169 63 / 50%);", first = ".stage .scene { background-image: image(\"studio:textures/rotunda.png\"); }" },
+    { css = "background: rgb(217 169 63 / 50%);", first = ".stage .scene { background-image: image(\"studio:textures/rotunda.png\"); background-size: 100% 100%; }" },
     { css = "background:\n  oklch(from #d9a93f l c 200);" },
 ]
 
@@ -48,4 +48,69 @@ columns = 2
 panel = [
     { css = "background:\n  color(srgb 0.5 0.5 0.5);" },
     { css = "background:\n  color(srgb-linear 0.5 0.5 0.5);" },
+]
+
+# The built-in controls, with and without accent-color
+[[picture]]
+name = "accent-color"
+window = [20, 20, 760, 420]
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "group plain", children = [{ kind = "checkbox", text = "Hide accepted quests", state = { checked = true } }, { kind = "switch", state = { checked = true } }, { kind = "slider", class = "volume", state = { min = 1, max = 10, step = 1, value = 6 } }] }, { class = "group gold", children = [{ kind = "checkbox", text = "Hide accepted quests", state = { checked = true } }, { kind = "switch", state = { checked = true } }, { kind = "slider", class = "volume", state = { min = 1, max = 10, step = 1, value = 6 } }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { flex-direction: row; gap: 60px; padding: 24px 30px; background: #22262d; }
+.group { width: 240px; align-items: flex-start; gap: 16px; }
+.volume { width: 220px; }
+.gold { accent-color: #e0a030; }
+"""
+panel = [{ label = "", first = "" }]
+on = ".scene"
+crop = ".scene"
+
+
+# Write a colour: the gold written nine ways, the see-through ones over the garden
+[[picture]]
+name = "write"
+columns = 3
+scale = 4
+cursor = false
+panel = [
+    { css = "background: #d9a93f;" },
+    { css = "background: #fd5;" },
+    { css = "background: #d9a93f80;", first = ".stage .scene { background-image: image(\"studio:textures/rotunda.png\"); background-size: 100% 100%; }" },
+    { css = "background: rgb(217 169 63);" },
+    { css = "background: hsl(40 66% 55%);" },
+    { css = "background: hsl(40 66% 55% / 50%);", first = ".stage .scene { background-image: image(\"studio:textures/rotunda.png\"); background-size: 100% 100%; }" },
+    { css = "background: oklch(0.75 0.12 80);" },
+    { css = "background: hwb(40 10% 15%);" },
+    { css = "background: color(srgb 0.64 0.4 0.9);" },
+]
+
+# Mix two colours: the table's six mixes
+[[picture]]
+name = "mix"
+columns = 2
+scale = 4
+cursor = false
+panel = [
+    { css = "background:\n  color-mix(in srgb, red, blue);" },
+    { css = "background:\n  color-mix(in oklab, #d9a93f 30%, white);" },
+    { css = "background:\n  color-mix(in srgb, #d9a93f 50%, transparent);", first = ".stage .scene { background-image: image(\"studio:textures/rotunda.png\"); background-size: 100% 100%; }" },
+    { css = "background:\n  color-mix(in srgb, #d9a93f 30%, white 20%);", first = ".stage .scene { background-image: image(\"studio:textures/rotunda.png\"); background-size: 100% 100%; }" },
+    { css = "background:\n  color-mix(in oklch, #d9a93f, #2b6cd9);" },
+    { css = "background:\n  color-mix(in oklch longer hue, #d9a93f, #2b6cd9);" },
+]
+
+# Make a colour from another one: the gold, changed five ways
+[[picture]]
+name = "from"
+columns = 3
+scale = 4
+cursor = false
+panel = [
+    { css = "background: #d9a93f;" },
+    { css = "background:\n  oklch(from #d9a93f l c 200);" },
+    { css = "background:\n  hsl(from #d9a93f h s calc(l - 20));" },
+    { css = "background:\n  rgb(from #d9a93f r g b / 50%);", first = ".stage .scene { background-image: image(\"studio:textures/rotunda.png\"); background-size: 100% 100%; }" },
+    { css = "background: rgb(from #d9a93f b g r);" },
+    { css = "background:\n  oklch(from #d9a93f calc(l + 0.1) c h);" },
 ]

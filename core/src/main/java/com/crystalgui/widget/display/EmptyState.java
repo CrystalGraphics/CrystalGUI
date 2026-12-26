@@ -70,7 +70,7 @@ public class EmptyState extends UIElement {
     public static final String CHORD_PART = "chord";
 
     /** On the host while its lines share a left edge. @see #setCentred */
-    public static final String START_ALIGNED_CLASS = "__start-aligned__";
+    public static final String START_ALIGNED_STATE = "start-aligned";
 
     // Two containers: the host centres the block, and the block aligns its lines against its widest one -- which a
     // start-aligned list needs, since one container can only centre each line on its own.
@@ -129,7 +129,7 @@ public class EmptyState extends UIElement {
 
     /** Whether each line is centred (the default) or all share the block's left edge, for a list of dashes. */
     public EmptyState setCentred(boolean centred) {
-        toggleClass(START_ALIGNED_CLASS, !centred);
+        setState(START_ALIGNED_STATE, !centred);
         return this;
     }
 

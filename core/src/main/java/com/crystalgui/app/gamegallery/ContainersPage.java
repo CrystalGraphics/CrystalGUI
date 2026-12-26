@@ -71,8 +71,8 @@ final class ContainersPage extends UIElement {
     final BlockView chest = new BlockView(CgBlockState.parse("minecraft:chest[facing=south]"));
     final BlockView furnace = new BlockView(CgBlockState.parse("minecraft:furnace[facing=south,lit=true]"));
     /** A creative tab's every item: the grid, the tab shown and how many items the game listed for it (-1 until answered). */
-    final UIElement tabGrid = GalleryKit.element("gg-grid");
-    private final UIElement tabBar = GalleryKit.element("gg-toolbar");
+    final UIElement tabGrid = GalleryKit.element("gallery-grid");
+    private final UIElement tabBar = GalleryKit.element("gallery-toolbar");
     @Nullable
     String tabShown;
     int tabListed = -1;
@@ -89,7 +89,7 @@ final class ContainersPage extends UIElement {
     private volatile Boolean timeSet;
 
     ContainersPage() {
-        addClass("gg-page");
+        addClass("gallery-page");
         slots = ContainerSlots.of(ContainerView.of(this));
 
         UIElement views = GalleryKit.card("Items",
@@ -98,13 +98,13 @@ final class ContainersPage extends UIElement {
         chance.chance().set(0.25f);
         ItemView amount = new ItemView(CgItemStack.of("minecraft:redstone", 1));
         amount.amount().set(12_500L);
-        UIElement tiles = GalleryKit.element("gg-tiles");
+        UIElement tiles = GalleryKit.element("gallery-tiles");
         tiles.append(GalleryKit.tile(mc(cycling), "Cycling", "#planks, one a second"),
                 GalleryKit.tile(mc(chance), "Chance", "25%"), GalleryKit.tile(mc(amount), "Amount", "12.5k"));
         views.append(tiles);
 
         UIElement roles = GalleryKit.card("Slots", "Vanilla's bevel, in Minecraft's units; what a slot is for is the mod's class to style");
-        UIElement roleTiles = GalleryKit.element("gg-tiles");
+        UIElement roleTiles = GalleryKit.element("gallery-tiles");
         ItemSlot fuel = new ItemSlot(CgItemStack.of("minecraft:coal", 3));
         fuel.addClass("fuel");
         roleTiles.append(GalleryKit.tile(mc(new ItemSlot()), "Empty"),
@@ -115,15 +115,15 @@ final class ContainersPage extends UIElement {
         UIElement inventory = GalleryKit.card("Your inventory",
                 "Live, through ContainerSlots: what the game holds, and every press sent as vanilla's click");
         Button open = new Button("Open the inventory screen");
-        open.addClass("gg-segment");
+        open.addClass("gallery-segment");
         open.attachListener(() -> InventoryScreen.show());
         UIElement panel = mc(slots.playerInventory());
         slots.panel(panel);
-        inventory.append(GalleryKit.row("gg-toolbar", open), panel);
+        inventory.append(GalleryKit.row("gallery-toolbar", open), panel);
 
         UIElement things = GalleryKit.card("Fluids, entities and blocks",
                 "Tanks animated as the game's, a mob from /summon data, a player by profile, blocks from /setblock text");
-        UIElement thingTiles = GalleryKit.element("gg-tiles");
+        UIElement thingTiles = GalleryKit.element("gallery-tiles");
         thingTiles.append(GalleryKit.tile(mc(lava), "Lava", "4,000 / 8,000 mB"),
                 GalleryKit.tile(mc(water), "Water", "full, from the left"),
                 GalleryKit.tile(mc(sheep), "Sheep", "sheep{Color:2b}"),
@@ -140,10 +140,9 @@ final class ContainersPage extends UIElement {
         onConnected(() -> {
             shown = this;
             if (tabShown == null) CgHostThread.CLIENT.call(CgCreativeTabs::tabs).then(this::listTabs);
-            if (document() != null) document().animation().every(this, dt -> {
+            if (document() != null) document().scheduler().every(this, dt -> {
                 CgItemStack now = cycling.shown();
                 if (!now.isEmpty()) cycled.add(now);
-                return true;
             });
         });
     }
@@ -153,7 +152,7 @@ final class ContainersPage extends UIElement {
         tabBar.removeAll();
         for (String id : tabs) {
             Button b = new Button(id.substring(id.indexOf(':') + 1).replace('_', ' '));
-            b.addClass("gg-segment");
+            b.addClass("gallery-segment");
             b.attachListener(() -> showTab(id));
             b.setId(tabButtonId(id));
             tabBar.append(b);
@@ -169,7 +168,7 @@ final class ContainersPage extends UIElement {
             tabGrid.removeAll();
             for (CgItemStack stack : items) tabGrid.append(new ItemView(stack));
             tabListed = items.size();
-            for (UIElement b : tabBar.children()) b.toggleClass("gg-on", tabButtonId(id).equals(b.getId()));
+            for (UIElement b : tabBar.children()) b.setState("on", tabButtonId(id).equals(b.getId()));
         });
     }
 
@@ -248,7 +247,7 @@ final class ContainersPage extends UIElement {
 
     // Shown at Minecraft's size, three screen pixels a unit
     private static UIElement mc(UIElement content) {
-        UIElement scaled = GalleryKit.element("gg-mc");
+        UIElement scaled = GalleryKit.element("gallery-minecraft-size");
         scaled.append(content);
         return scaled;
     }

@@ -1,8 +1,27 @@
 package com.crystalgui.widget.control;
 
+import com.crystalgraphics.api.text.CgDecorationStyle;
+import java.util.Set;
+import java.util.EnumSet;
+import com.crystalgui.style.property.visual.text.TextOverflow;
+import com.crystalgui.style.property.visual.text.TextDecorationLine;
+import com.crystalgui.style.ComputedStyle;
+import com.crystalgui.style.HighlightStyle;
+import com.crystalgraphics.api.text.CgTextDecoration;
+import com.crystalgui.style.property.visual.UserSelect;
+import com.crystalgui.style.property.visual.CaretAnimation;
+import com.crystalgui.style.property.visual.CaretShape;
+import com.crystalgui.style.StyleGroup;
+import com.crystalgui.style.property.visual.FieldSizing;
+import java.util.List;
+import com.crystalgui.style.property.StylePropertyRegistry;
+import com.crystalgui.style.property.visual.text.FontStyle;
+import com.crystalgui.style.property.visual.text.FontWeight;
+import com.crystalgraphics.api.text.CgStyleSpan;
+import com.crystalgraphics.api.text.CgStyledText;
 import com.crystalgraphics.api.text.CgFontVariantEmoji;
 import com.crystalgui.style.sheet.FontPalettes;
-import com.crystalgui.ui.service.Animation;
+import com.crystalgui.ui.service.FrameScheduler;
 import com.crystalgui.render.effect.CssEffects;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.widget.composite.emoji.EmojiShortcodeTyping;
@@ -29,9 +48,10 @@ import com.crystalgraphics.platform.input.CgKeyCodes;
 import com.crystalgraphics.platform.input.CgModifiers;
 import com.crystalgraphics.text.render.CgTextDraw;
 import com.crystalgui.core.property.Property;
+import com.crystalgui.core.signal.Connection;
 import com.crystalgui.core.signal.Signal;
 import com.crystalgui.render.CgUiPaintContext;
-import com.crystalgui.render.text.FontFamilyCache;
+import com.crystalgui.render.text.ElementFont;
 import com.crystalgui.render.text.CssTextStyle;
 import com.crystalgui.style.PseudoClasses;
 import com.crystalgui.style.property.visual.text.LineHeightValue;
@@ -111,7 +131,7 @@ public class TextField extends UIElement implements Measurable, DataProvider {
             .item(EmojiCommands.EMOJI);
 
     /** On a field with {@link #setEmojiButton} on: its right padding holds the button. */
-    public static final String EMOJI_BUTTON_CLASS = "__has-emoji-button__";
+    public static final String EMOJI_BUTTON_STATE = "has-emoji-button";
 
     public static final State<TextField, Mode> MODE =
             State.of("mode", StateTypes.enumOf(Mode.class), TextField::getMode, TextField::setMode, Mode.STRING)
@@ -223,7 +243,7 @@ public class TextField extends UIElement implements Measurable, DataProvider {
      * {@code :invalid}: the text is well-formed and still commits, which is what lets the owner offer a free
      * name instead. @see #setConflicting
      */
-    public static final String CONFLICT_CLASS = "__conflict__";
+    public static final String CONFLICT_STATE = "conflict";
 
     /** Exactly what's in the box, valid or not. */
     private String text = "";
@@ -248,10 +268,13 @@ public class TextField extends UIElement implements Measurable, DataProvider {
     private float[] prefixWidths = {0f};
     private CgFontVariantEmoji measuredVariant;
     private String measuredText = null;
+    private FontWeight measuredWeight;
+    private float measuredSpacing, measuredWordSpacing;
+    private FontStyle measuredSlant;
     private float measuredFontSize = -1f;
     /** The packs {@link #prefixWidths} were measured against: 0 where the text can hold no token. */
     private int measuredPacks;
-    private final Animation.Hook packWatch = delta -> watchPacks();
+    private final FrameScheduler.StoppingHook packWatch = (delta, self) -> { if (!watchPacks()) self.disconnect(); };
 
     private UpdateMode updateMode = UpdateMode.ON_COMMIT;
     /** Guards the two-way sync between {@link #value} and {@link #text} from feeding back on itself. */
@@ -286,10 +309,9 @@ public class TextField extends UIElement implements Measurable, DataProvider {
     /** Half-period. 0.53s is what Windows and Chrome use. */
     private static final float DEFAULT_BLINK_SECONDS = 0.53f;
     private float blinkSeconds = DEFAULT_BLINK_SECONDS;
-    private float blinkPhase = 0f;
-
-    /** The live blink ticker's number; an older one stops. */
-    private int blinkGeneration;
+    /** Flips the caret each half-period while it has focus; restarted, solid, by every caret move. */
+    private Connection blinkTimer = Connection.DISCONNECTED;
+    private boolean blinking;
     private boolean caretVisible = true;
 
     /** Its right-click menu names these, and Mod+E finds its picker through them. */
@@ -301,6 +323,9 @@ public class TextField extends UIElement implements Measurable, DataProvider {
 
     public TextField() {
         super(NAME);
+        // As wide as its text, until a sheet says `field-sizing: fixed`
+        StyleGroup.defaultPipeline(getStyle().getGeneralGroup(),
+                g -> g.set(StylePropertyRegistry.FIELD_SIZING, FieldSizing.CONTENT));
         setFocusPolicy(FocusPolicy.CLICK);
         ContextMenu.attach(this, Commands.process(), pressed -> MENU);
 
@@ -312,14 +337,13 @@ public class TextField extends UIElement implements Measurable, DataProvider {
             pushingToText = true;
             try {
                 String next = newValue == null ? "" : newValue;
-                writeRaw(next, next.length());
-                revalidate();
+                writeRaw(next, next.length(), false);
             } finally {
                 pushingToText = false;
             }
         });
 
-        this.events.getGroup(MouseEvent.Down.class).attachListener((el, event) -> {
+        this.events.getGroup(MouseEvent.Down.class).connect(event -> {
             if (!isEnabled()) return;
             if (shortcodes != null) shortcodes.hide();
             // A RIGHT PRESS KEEPS THE SELECTION, as a browser's does, so the menu it opens can copy it
@@ -335,6 +359,16 @@ public class TextField extends UIElement implements Measurable, DataProvider {
             // A PRESS BACK IN THE FIELD CLOSES ITS PICKER: light dismiss spares the widget it was opened for
             if (emojiPicker != null && emojiPicker.isOpen()) emojiPicker.hide();
             int index = indexAt(localX);
+            UserSelect select = computedStyle().get(StylePropertyRegistry.USER_SELECT);
+            if (select == UserSelect.ALL) {
+                selectAll();
+                return;
+            }
+            // Still a caret to type at, with nothing for the pointer to select
+            if (select == UserSelect.NONE) {
+                moveCaret(index, false);
+                return;
+            }
             if (event.getDetail() >= 2) {
                 selectWordAt(index);
                 return;
@@ -349,7 +383,7 @@ public class TextField extends UIElement implements Measurable, DataProvider {
             Drag.start(this,
                     event.getPosition().x(), event.getPosition().y(),
                     (mouseX, mouseY, startX, startY, dx, dy) -> moveCaret(indexAt(mouseX), true));
-        }, false, true);
+        });
 
         this.events.getGroup(KeyboardEvent.Down.class).attachListener((el, event) -> {
             if (!isEnabled()) return;
@@ -392,35 +426,29 @@ public class TextField extends UIElement implements Measurable, DataProvider {
         // Wheel-to-step, like a browser's number input. Gated on FOCUS so a wheel passing over a
         // field inside a scrolling list doesn't silently rewrite a value the user never touched —
         // the same reason browsers require focus for this.
-        this.events.getGroup(MouseEvent.Scroll.class).attachListener((el, event) -> {
+        this.events.getGroup(MouseEvent.Scroll.class).connect(event -> {
             if (!isFocused()) return;
             // NEGATED on purpose. getScroll() uses the SCROLLING convention — positive means "further
             // down the document", so a wheel push away from you arrives negative. A value spinner uses
             // the opposite convention: wheel up means MORE. Passing the raw sign through here would
             // make the field count down when you scroll up.
             if (stepBy(-Math.round(event.getScroll()))) event.stopPropagation();
-        }, false, true);
+        });
 
         // The first widget in the codebase to listen to its own focus. On a CLICK the Focus event is
         // emitted BEFORE MouseEvent.Down, so caret-to-end lands first and click-to-caret then
         // overrides it: Tab arrives at the end, a click arrives where you clicked.
         this.events.getGroup(FocusEvent.Focus.class).attachListener((el, event) -> {
             moveCaret(text.length(), false);
-            var window = document();
-            // ONE TICKER, THE NEWEST. Hooks are a list, so a refocus within one frame -- a press that blurs
-            // and refocuses, as a search tree's rows do -- added a second ticker before the first saw the
-            // blur, and every one after flipped the caret too: it blinked faster with each press. An older
-            // generation drops itself on its next tick.
-            if (window != null) {
-                int generation = ++blinkGeneration;
-                window.animation().every(this, delta -> generation == blinkGeneration && tickFrame(delta));
-            }
+            blinking = true;
+            resetBlink();
         }, false, false);
 
         this.events.getGroup(FocusEvent.Blur.class).attachListener((el, event) -> {
             // NOTE: isFocused() is ALREADY false here — emitAndLoseFocus clears it before emitting.
             // Do not gate this on focus state.
             commit();
+            blinking = false;
             resetBlink();
             if (shortcodes != null) shortcodes.hide();
         }, false, false);
@@ -500,8 +528,7 @@ public class TextField extends UIElement implements Measurable, DataProvider {
             // Caret to the END, as assigning to a browser input's .value does. Clamping the old
             // caret instead leaves it at 0 for the common set-then-type case, so the next keystroke
             // lands in front of the text you just installed.
-            writeRaw(next, next.length());
-            revalidate();
+            writeRaw(next, next.length(), true);
         }
         publishIfValid();
         return this;
@@ -512,6 +539,24 @@ public class TextField extends UIElement implements Measurable, DataProvider {
     }
 
     /** Half-strength, alpha kept — a hint should read as one without needing a colour of its own. */
+    /** {@code ::placeholder}'s {@code color}, else the field's own at half strength. */
+    private int placeholderColor(int own) {
+        if (document() == null) return dim(own);
+        return document().styles().highlightStyle(this, "placeholder").get(StylePropertyRegistry.COLOR, dim(own));
+    }
+
+    /** {@code ::selection}'s {@code background-color}, or {@code selection-color} where no rule gives one. */
+    int selectionFill(int own) {
+        if (document() == null) return own;
+        return document().styles().highlightStyle(this, "selection").get(StylePropertyRegistry.BACKGROUND_COLOR, own);
+    }
+
+    /** {@code ::selection}'s {@code color}, else {@code own}. */
+    int selectionText(int own) {
+        if (document() == null) return own;
+        return document().styles().highlightStyle(this, "selection").get(StylePropertyRegistry.COLOR, own);
+    }
+
     private static int dim(int argb) {
         int a = (argb >>> 24) & 0xFF;
         int r = ((argb >> 16) & 0xFF) / 2;
@@ -575,9 +620,10 @@ public class TextField extends UIElement implements Measurable, DataProvider {
             }
             candidate = formatNumber(Math.max(min, Math.min(max, parsed)));
         }
-        if (!candidate.equals(text)) writeRaw(candidate, candidate.length());
-        revalidate();
-        return publish(candidate);
+        boolean published = publish(candidate);
+        if (!candidate.equals(text)) writeRaw(candidate, candidate.length(), false);
+        else revalidate();
+        return published;
     }
 
     /** The IMMEDIATE / setText path: publish when valid, otherwise leave the text alone. */
@@ -598,8 +644,8 @@ public class TextField extends UIElement implements Measurable, DataProvider {
 
     private void revertToValue() {
         String published = value.get();
-        if (!published.equals(text)) writeRaw(published, published.length());
-        revalidate();
+        if (!published.equals(text)) writeRaw(published, published.length(), false);
+        else revalidate();
     }
 
     /** Parsed value for a number field, or {@code fallback} if the published value doesn't parse. */
@@ -679,22 +725,21 @@ public class TextField extends UIElement implements Measurable, DataProvider {
     }
 
     /**
-     * Marks the text as naming something that already exists — drawn by {@link #CONFLICT_CLASS}.
+     * Marks the text as naming something that already exists — drawn by {@link #CONFLICT_STATE}.
      *
      * <pre>{@code
      * field.onTextChanged.connect(text -> field.setConflicting(siblingHas(text)));
      * }</pre>
      */
     public TextField setConflicting(boolean conflicting) {
-        if (conflicting != hasClass(CONFLICT_CLASS)) {
-            if (conflicting) addClass(CONFLICT_CLASS);
-            else removeClass(CONFLICT_CLASS);
+        if (conflicting != hasState(CONFLICT_STATE)) {
+            setState(CONFLICT_STATE, conflicting);
         }
         return this;
     }
 
     public boolean isConflicting() {
-        return hasClass(CONFLICT_CLASS);
+        return hasState(CONFLICT_STATE);
     }
 
     /** Marks the whole value invalid without preventing editing. */
@@ -750,9 +795,7 @@ public class TextField extends UIElement implements Measurable, DataProvider {
         String formatted = formatNumber(next);
         if (formatted.equals(text)) return false;
 
-        writeRaw(formatted, formatted.length());
-        revalidate();
-        publishIfValid();
+        writeRaw(formatted, formatted.length(), true);
         return true;
     }
 
@@ -1020,26 +1063,22 @@ public class TextField extends UIElement implements Measurable, DataProvider {
     /** Restarts the blink solid. Called from every caret movement and every text write, as browsers
      * do — a caret that blinks out from under you while you type is maddening. */
     private void resetBlink() {
-        this.blinkPhase = 0f;
-        this.caretVisible = true;
+        caretVisible = true;
+        // One timer, replaced: a refocus within one frame, as a search tree's rows do, must not blink twice as fast
+        blinkTimer.disconnect();
+        UIDocument window = document();
+        if (blinking && blinkSeconds > 0f && window != null) {
+            blinkTimer = window.scheduler().repeat(this, blinkSeconds, this::blink);
+        }
     }
 
-    /** Owned by this node, so leaving the tree and being frozen both drop it. */
-    private boolean tickFrame(float deltaSeconds) {
-        if (!isFocused()) {
-            resetBlink();
-            return false;   // drop the ticker; refocusing re-registers it
-        }
-        if (blinkSeconds <= 0f) {
-            caretVisible = true;
-            return true;
-        }
-        blinkPhase += deltaSeconds;
-        while (blinkPhase >= blinkSeconds) {
-            blinkPhase -= blinkSeconds;
-            caretVisible = !caretVisible;
-        }
-        return true;
+    /** A half-period is over. Owned by this node, so leaving the tree and being frozen both hold it. */
+    private void blink() {
+        boolean shown = !isFocused()
+                || computedStyle().get(StylePropertyRegistry.CARET_ANIMATION) == CaretAnimation.MANUAL || !caretVisible;
+        if (shown == caretVisible) return;
+        caretVisible = shown;
+        repaint();
     }
 
     // ── Editing ─────────────────────────────────────────────────────────────
@@ -1077,13 +1116,12 @@ public class TextField extends UIElement implements Measurable, DataProvider {
      * new TextField().setEmojiButton(true);
      * }</pre>
      *
-     * <p>The button sits in the right padding, which {@link #EMOJI_BUTTON_CLASS} widens; a field with emoji turned off
+     * <p>The button sits in the right padding, which {@link #EMOJI_BUTTON_STATE} widens; a field with emoji turned off
      * ({@link #setEmojiShortcodes}) shows none.</p>
      */
     public TextField setEmojiButton(boolean on) {
         emojiButton = on;
-        if (on) addClass(EMOJI_BUTTON_CLASS);
-        else removeClass(EMOJI_BUTTON_CLASS);
+        setState(EMOJI_BUTTON_STATE, on);
         return this;
     }
 
@@ -1283,21 +1321,26 @@ public class TextField extends UIElement implements Measurable, DataProvider {
             moveCaret(newCaret, false);
             return;
         }
-        writeRaw(next, newCaret);
-        revalidate();
-        if (updateMode == UpdateMode.IMMEDIATE) publishIfValid();
+        writeRaw(next, newCaret, updateMode == UpdateMode.IMMEDIATE);
     }
 
-    /** Lowest level: swaps the text and caret and invalidates everything derived from them. */
-    private void writeRaw(String next, int newCaret) {
+    /**
+     * Lowest level: swaps the text and caret and invalidates everything derived from them. With {@code publishes}, a
+     * valid text is the value before {@link #onTextChanged} hears of it, so a listener reads both alike.
+     */
+    private void writeRaw(String next, int newCaret, boolean publishes) {
         this.text = next;
         this.caret = Math.max(0, Math.min(next.length(), newCaret));
         this.selectionAnchor = this.caret;
         this.measuredText = null;   // force a re-measure of prefixWidths
         resetBlink();
         onStyleChanged();
+        // Its width is the text's
+        if (computedStyle().get(StylePropertyRegistry.FIELD_SIZING) == FieldSizing.CONTENT) markTreeDirty();
         invalidateStyleMatch();     // :blank, :placeholder-shown, :valid and :invalid may have flipped
         notifyStateChanged();
+        revalidate();
+        if (publishes) publishIfValid();
         onTextChanged.emit(next);
     }
 
@@ -1411,9 +1454,10 @@ public class TextField extends UIElement implements Measurable, DataProvider {
 
     /** Style-driven, exactly as UIText resolves it — cached by (paths, size), so an unchanged
      * font-family/font-size returns the same instance. */
+    private final ElementFont font = new ElementFont();
+
     private CgFontFamily resolveFamily() {
-        var general = getStyle().getGeneralGroup();
-        return FontFamilyCache.resolve(general.fontFamily(), Math.round(general.fontSize()));
+        return font.face(this);
     }
 
     /**
@@ -1428,10 +1472,18 @@ public class TextField extends UIElement implements Measurable, DataProvider {
 
         float fontSize = getStyle().getGeneralGroup().fontSize();
         int packs = CgEmojiTokens.mayHold(text) ? CgEmojiPacks.generation() : 0;
-        if (packs != 0) document().animation().everyIfAbsent(this, packWatch);
+        if (packs != 0) document().scheduler().everyIfAbsent(this, packWatch);
         CgFontVariantEmoji variant = getStyle().getGeneralGroup().fontVariantEmoji();
+        FontWeight weight = getStyle().getGeneralGroup().fontWeight();
+        FontStyle slant = getStyle().getGeneralGroup().fontStyle();
         if (text.equals(measuredText) && fontSize == measuredFontSize && packs == measuredPacks
-                && variant == measuredVariant) return;
+                && variant == measuredVariant && weight.equals(measuredWeight) && slant.equals(measuredSlant)
+                && computedStyle().get(StylePropertyRegistry.LETTER_SPACING) == measuredSpacing
+                && computedStyle().get(StylePropertyRegistry.WORD_SPACING) == measuredWordSpacing) return;
+        this.measuredWordSpacing = computedStyle().get(StylePropertyRegistry.WORD_SPACING);
+        this.measuredSpacing = computedStyle().get(StylePropertyRegistry.LETTER_SPACING);
+        this.measuredWeight = weight;
+        this.measuredSlant = slant;
         this.measuredPacks = packs;
         this.measuredVariant = variant;
 
@@ -1449,10 +1501,62 @@ public class TextField extends UIElement implements Measurable, DataProvider {
         return laid(s, resolveFamily()).totalWidth();
     }
 
-    /** {@code s} laid out with the field's palette and emoji presentation, kept by the layout cache. */
+    /** {@code s} laid out with the field's weight, slant, palette and emoji presentation, kept by the layout cache. */
+    private static Set<CgTextDecoration> decorations(Set<TextDecorationLine> lines) {
+        Set<CgTextDecoration> out = EnumSet.noneOf(CgTextDecoration.class);
+        for (TextDecorationLine line : lines) {
+            out.add(switch (line) {
+                case UNDERLINE, SPELLING_ERROR, GRAMMAR_ERROR -> CgTextDecoration.UNDERLINE;
+                case LINE_THROUGH -> CgTextDecoration.STRIKETHROUGH;
+                case OVERLINE -> CgTextDecoration.OVERLINE;
+            });
+        }
+        return out;
+    }
+
+    /**
+     * {@code text} cut to {@code room} and marked, where it is longer and {@code text-overflow} asks:
+     * only while the box is not being typed in, when it scrolls instead, as a browser's does.
+     */
+    private String cutToFit(String text, CgFontFamily family, float room) {
+        TextOverflow overflow = computedStyle().get(StylePropertyRegistry.TEXT_OVERFLOW);
+        if (drawsFocused() || overflow == TextOverflow.CLIP) return text;
+        int length = Math.min(text.length(), prefixWidths.length - 1);
+        if (length != text.length() || prefixWidths[length] <= room) return text;
+        String ellipsis = overflow != TextOverflow.ELLIPSIS ? overflow.marker()
+                : family.getPrimarySource().canDisplayCodePoint(0x2026) ? "\u2026" : "...";
+        float left = room - laid(ellipsis, family).totalWidth();
+        while (length > 0 && prefixWidths[length] > left) length--;
+        // Not between the two halves of one character
+        if (length > 0 && Character.isHighSurrogate(text.charAt(length - 1))) length--;
+        return text.substring(0, length) + ellipsis;
+    }
+
     private CgTextLayout laid(String s, CgFontFamily family) {
         var general = getStyle().getGeneralGroup();
-        return CgTextLayout.of(s, family)
+        FontWeight weight = general.fontWeight();
+        FontStyle slant = general.fontStyle();
+        // A box's own lines only: a browser's input takes no decoration from around it
+        ComputedStyle computed = computedStyle();
+        Set<TextDecorationLine> lines = computed.get(StylePropertyRegistry.TEXT_DECORATION_LINE);
+        int lineColor = lines.contains(TextDecorationLine.SPELLING_ERROR) ? 0xFFFF3030
+                : lines.contains(TextDecorationLine.GRAMMAR_ERROR) ? 0xFF2E9E3E
+                : HighlightStyle.decorationArgb(computed.get(StylePropertyRegistry.TEXT_DECORATION_COLOR));
+        boolean error = lines.contains(TextDecorationLine.SPELLING_ERROR) || lines.contains(TextDecorationLine.GRAMMAR_ERROR);
+        var builder = weight.equals(FontWeight.NORMAL) && !slant.isSlanted() && lines.isEmpty()
+                ? CgTextLayout.of(s, family)
+                : CgTextLayout.of(new CgStyledText(s, List.of(new CgStyleSpan(0, s.length(), weight.value(),
+                        slant.italic(), slant.angle(), decorations(lines), 0, null, 0f,
+                        lineColor))),
+                        font.group(this));
+        if (!lines.isEmpty()) {
+            builder.underlineThickness(Math.max(0f, computed.get(StylePropertyRegistry.TEXT_DECORATION_THICKNESS)))
+                    .decorationStyle(error ? CgDecorationStyle.WAVY : computed.get(StylePropertyRegistry.TEXT_DECORATION_STYLE))
+                    .underlineOffset(computed.get(StylePropertyRegistry.TEXT_UNDERLINE_OFFSET));
+        }
+        return builder
+                .letterSpacing(computedStyle().get(StylePropertyRegistry.LETTER_SPACING))
+                .wordSpacing(computedStyle().get(StylePropertyRegistry.WORD_SPACING))
                 .palette(FontPalettes.resolve(general.fontPalette(), general.fontFamily()))
                 .variantEmoji(general.fontVariantEmoji())
                 .build();
@@ -1473,7 +1577,7 @@ public class TextField extends UIElement implements Measurable, DataProvider {
     public int indexAt(float localX) {
         ensureMeasured();
         // Must subtract the same nudge paintOverlay adds, or click-to-caret lands off by it.
-        float target = localX - textOriginX()
+        float target = localX - textOriginX() - alignShift()
                 - getStyle().getGeneralGroup().textOffsetX().resolve(box() == null ? 0f : box().width())
                 + displayOffset;
         int best = 0;
@@ -1503,6 +1607,15 @@ public class TextField extends UIElement implements Measurable, DataProvider {
         Box layout = box();
         if (layout == null) return 0f;
         return layout.border().left + layout.padding().left;
+    }
+
+    /** How far {@code text-align} moves what the field shows: nothing once it overflows, as a browser's input has it. */
+    private float alignShift() {
+        Box layout = box();
+        float fraction = getStyle().getGeneralGroup().textAlign().leadingFraction();
+        if (layout == null || fraction == 0f) return 0f;
+        float shown = text.isEmpty() ? measure(placeholder, measuredFontSize) : caretX(text.length());
+        return Math.max(0f, layout.contentBoxWidth() - shown) * fraction;
     }
 
     /**
@@ -1579,6 +1692,10 @@ public class TextField extends UIElement implements Measurable, DataProvider {
                 : fontSize * styleGen.lineHeight();
 
         if (constraints.hasKnownWidth()) return new Size(constraints.knownWidth(), lineHeight);
+        // Fixed is the web's twenty characters, whatever is typed
+        if (computedStyle().get(StylePropertyRegistry.FIELD_SIZING) == FieldSizing.FIXED) {
+            return new Size(measure("0", fontSize) * 20f, lineHeight);
+        }
         ensureMeasured();
         float textWidth = prefixWidths.length == 0 ? 0f : prefixWidths[prefixWidths.length - 1];
         return new Size(textWidth, lineHeight);
@@ -1608,7 +1725,7 @@ public class TextField extends UIElement implements Measurable, DataProvider {
         float offsetX = styleGen.textOffsetX().resolve(box.width());
         float offsetY = styleGen.textOffsetY().resolve(box.height());
 
-        float originX = textOriginX() - displayOffset + offsetX;
+        float originX = textOriginX() + alignShift() - displayOffset + offsetX;
 
         // The primary font's, which the line is placed by; the family's are the tallest of every font it lists.
         // Only painting reads them: a dedicated server runs the cascade with no fonts.
@@ -1647,7 +1764,7 @@ public class TextField extends UIElement implements Measurable, DataProvider {
         if (drawsFocused() && hasSelection()) {
             float from = originX + prefixWidths[getSelectionStart()];
             float to = originX + prefixWidths[getSelectionEnd()];
-            ctx.canvas().fill(from, originY, to - from, inkHeight, styleGen.selectionColor());
+            ctx.canvas().fill(from, originY, to - from, inkHeight, selectionFill(styleGen.selectionColor()));
         }
 
         // A PLACEHOLDER IS A HINT, AND ONLY WHILE YOU ARE TYPING INTO IT.
@@ -1667,7 +1784,8 @@ public class TextField extends UIElement implements Measurable, DataProvider {
             // next frame. @see CgUiPaintContext#textDegradedDrawCount
             long degradedBefore = ctx.canvas().degradedDraws();
             CgFontFamily family = resolveFamily();
-            int shownColor = showingPlaceholder ? dim(styleGen.color()) : styleGen.color();
+            if (!showingPlaceholder) shown = cutToFit(shown, family, layout.contentBoxWidth());
+            int shownColor = showingPlaceholder ? placeholderColor(styleGen.color()) : styleGen.color();
             CgTextDraw draw = ctx.canvas().textDraw()
                     .at(originX, originY)
                     .layout(laid(shown, family))
@@ -1675,6 +1793,18 @@ public class TextField extends UIElement implements Measurable, DataProvider {
             // currentcolor follows what is drawn, so a placeholder outlines in its dimmed colour.
             textStyle.applyTo(draw, family, styleGen, computedStyle(), shownColor);
             draw.submit();
+            // `::selection`'s colour: the line drawn again, cut to the selection, so nothing is shaped twice
+            int selected = drawsFocused() && hasSelection() && !showingPlaceholder ? selectionText(shownColor)
+                    : shownColor;
+            if (selected != shownColor) {
+                float from = originX + prefixWidths[getSelectionStart()];
+                ctx.canvas().save().clip(from, 0f, originX + prefixWidths[getSelectionEnd()] - from, box.height());
+                CgTextDraw again = ctx.canvas().textDraw().at(originX, originY).layout(laid(shown, family))
+                        .family(family);
+                textStyle.applyTo(again, family, styleGen, computedStyle(), selected);
+                again.submit();
+                ctx.canvas().restore();
+            }
             if (ctx.canvas().degradedDraws() != degradedBefore) repaint();
         }
 
@@ -1687,7 +1817,7 @@ public class TextField extends UIElement implements Measurable, DataProvider {
         paintedCaret = new float[] { originX + prefixWidths[Math.min(caret, prefixWidths.length - 1)], originY, inkHeight };
 
         // Caret only while focused, never alongside a selection, and only in the visible half of the
-        // blink. No invalidation needed: the tree repaints every frame and tickAnimations runs first.
+        // blink: blink() repaints at each flip.
         if (drawsFocused() && !hasSelection() && caretVisible) {
             float x = originX + prefixWidths[caret];
             // originY, not a re-centred value: the glyphs are drawn `.at(originY)` and CrystalGraphics
@@ -1696,7 +1826,22 @@ public class TextField extends UIElement implements Measurable, DataProvider {
             // glyphs do, for any `line-height`.
             // `caret-color`, `currentcolor` unless set: a search box reds its query when nothing matches, and a
             // red caret would read as the caret being wrong.
-            ctx.canvas().fill(x, originY, styleGen.caretWidth(), inkHeight, styleGen.caretColor());
+            CaretShape shape = computedStyle().get(StylePropertyRegistry.CARET_SHAPE);
+            if (shape == CaretShape.AUTO || shape == CaretShape.BAR) {
+                ctx.canvas().fill(x, originY, styleGen.caretWidth(), inkHeight, styleGen.caretColor());
+            } else {
+                // Over the character at the caret, or half an em past the end
+                float wide = caret + 1 < prefixWidths.length ? prefixWidths[caret + 1] - prefixWidths[caret]
+                        : styleGen.fontSize() * 0.5f;
+                if (shape == CaretShape.BLOCK) {
+                    // Half as opaque, so the character under it still reads
+                    int color = styleGen.caretColor();
+                    ctx.canvas().fill(x, originY, wide, inkHeight, color & 0xFFFFFF | (color >>> 25) << 24);
+                } else {
+                    float thick = Math.max(1f, styleGen.caretWidth());
+                    ctx.canvas().fill(x, originY + inkHeight - thick, wide, thick, styleGen.caretColor());
+                }
+            }
         }
 
         ctx.canvas().restore();

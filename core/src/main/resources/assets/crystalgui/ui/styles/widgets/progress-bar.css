@@ -1,0 +1,22 @@
+/* Progress bars: a track that fills.
+ *
+ *   progressbar           :indeterminate while nobody knows how far it is
+ *     ::part(fill)
+ *
+ * A theme sets --progress-track-bg and --progress-fill-bg.
+ */
+
+progressbar {
+    width: 240px;
+    height: 8px;
+    flex-shrink: 0;
+    border-radius: var(--radius-small);
+    background-color: var(--progress-track-bg);
+    overflow: hidden;
+
+    &::part(fill) {
+        height: 100%;
+        border-radius: var(--radius-small);
+        background-color: var(--progress-fill-bg);
+    }
+}

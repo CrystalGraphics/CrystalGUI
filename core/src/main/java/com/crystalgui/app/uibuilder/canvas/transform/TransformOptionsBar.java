@@ -53,10 +53,9 @@ public final class TransformOptionsBar extends UIElement {
 
     public static final Name NAME = Name.of("transformoptions");
 
-    public static final String BAR_CLASS = "__transform-options__";
 
     /** On the chain between W and H, which the sheet draws as a link. */
-    public static final String LINK_CLASS = "__transform-link__";
+    public static final String LINK_CLASS = "transform-link";
 
     private final TransformBox box;
 
@@ -74,7 +73,6 @@ public final class TransformOptionsBar extends UIElement {
     public TransformOptionsBar(TransformBox box) {
         super(NAME);
         this.box = box;
-        addClass(BAR_CLASS);
 
         // PHOTOSHOP'S GROUPS, with the pivot's own numbers beside the grid that picks them. Every number
         // here is unbounded, so each scrubs at one unit per pixel -- a percent, a pixel, a degree.

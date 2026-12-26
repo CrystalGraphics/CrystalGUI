@@ -32,11 +32,11 @@ import javax.annotation.Nullable;
  */
 public final class InputDialog {
 
-    public static final String PROMPT_CLASS = "__prompt__";
-    public static final String CAPTION_CLASS = "__prompt-caption__";
+    public static final String PROMPT_CLASS = "prompt-popover";
+    public static final String CAPTION_CLASS = "prompt-caption";
 
     /** The shared dialog button row. @see #confirm */
-    public static final String ACTIONS_CLASS = "__dialog-actions__";
+    public static final String ACTIONS_CLASS = "dialog-actions";
 
     private InputDialog() {
     }
@@ -133,8 +133,6 @@ public final class InputDialog {
         }
 
         UIElement actions = new UIElement();
-        // THE SHARED ROW, not ConflictDialog's own class: that one is scoped to `dialog.__conflict__`
-        // and borrowing it matches nothing, which the sheet's own comment records as silent and total.
         actions.addClass(ACTIONS_CLASS);
         dialog.getContent().append(actions);
 
@@ -158,7 +156,7 @@ public final class InputDialog {
     }
 
     /** The line under a question that says why it is being asked. @see #askYesNo */
-    public static final String DETAIL_CLASS = "__dialog-detail__";
+    public static final String DETAIL_CLASS = "prompt-detail";
 
     /**
      * Asks a question neither answer to which destroys anything — Windows' "Do you want to rename "a.md" to
@@ -308,38 +306,38 @@ public final class InputDialog {
      * there before it jumped to the middle. Every New File and every Delete opened with a visible hop
      * across the window.</p>
      *
-     * <p>Held down at {@code IMPORTANT} so it outranks the {@code popover.__open__} rule that would
+     * <p>Held down at {@code IMPORTANT} so it outranks the {@code popover:open} rule that would
      * otherwise fade it in immediately, and <b>removed</b> rather than set to 1 once placed — dropping the
      * candidate hands the property back to the stylesheet, so the popup fades in exactly as every other
      * popover does, in the right place, with the timing still owned by the sheet.</p>
      */
     /** On a prompt that has been shown but not yet placed. {@code opacity: 0} lives in the sheet. */
-    public static final String PLACING_CLASS = "__placing__";
+    public static final String PLACING_STATE = "placing";
 
     /** Puts {@code popup} in the middle of {@code window}, once it has a measured size. @see #prompt */
     public static void centre(UIDocument window, Popover popup) {
         // A CLASS, not an IMPORTANT write. The engine may not write into the cascade here at all, and
         // the reason is the same one the standing row gives: a resting value written from Java outranks
         // every rule that would ever want to restyle it, so the hiding belongs in the sheet
-        // (`popover.__placing__ { opacity: 0 }`) and this only says WHEN. Dropping the class hands the
+        // (`popover:state(placing) { opacity: 0 }`) and this only says WHEN. Dropping the class hands the
         // property back to the stylesheet exactly as withdrawing the candidate did, so the popup still
         // fades in on the sheet's own timing, in the right place.
-        popup.addClass(PLACING_CLASS);
+        popup.setState(PLACING_STATE, true);
         // AFTER LAYOUT: this reads the popup's own measured box to centre it, and an ordinary per-frame
         // hook runs BEFORE layout -- so on the opening frame it would centre a box of zero and correct
         // on the next, which is a visible jump. Same reason Popover and Tooltip place themselves here.
-        window.animation().afterLayout(popup, delta -> {
-            if (!popup.isOpen()) return false;
+        window.scheduler().afterLayout(popup, (delta, self) -> {
+            if (!popup.isOpen()) { self.disconnect(); return; }
             Box box = popup.box();
             Box viewport = window.box();
-            if (box == null || viewport == null) return true;
+            if (box == null || viewport == null) return;
             float width = box.width();
             float height = box.height();
-            if (width <= 0f || height <= 0f) return true;   // not laid out yet; look again next frame
+            if (width <= 0f || height <= 0f) return;   // not laid out yet; look again next frame
             popup.moveTo(Math.max(0f, (viewport.width() - width) / 2f),
                     Math.max(0f, (viewport.height() - height) / 2f));
-            popup.removeClass(PLACING_CLASS);
-            return false;
+            popup.setState(PLACING_STATE, false);
+            { self.disconnect(); return; }
         });
     }
 }

@@ -109,7 +109,7 @@ public class TaskbarEntryTest extends UiDocumentTestBase {
         assertSame("a background document stole focus", first, Desktop.of(document).windowManager().activeWindow());
         assertTrue("a background document appeared without asking for attention",
                 pushed.isDemandingAttention());
-        assertTrue("the entry does not show it", entryOf(pushed).hasClass(Taskbar.ATTENTION_CLASS));
+        assertTrue("the entry does not show it", entryOf(pushed).hasState(Taskbar.ATTENTION_STATE));
     }
 
     /**
@@ -148,7 +148,7 @@ public class TaskbarEntryTest extends UiDocumentTestBase {
 
         assertFalse("activating the document left it still asking for attention",
                 pushed.isDemandingAttention());
-        assertFalse("the entry is still flashing", entryOf(pushed).hasClass(Taskbar.ATTENTION_CLASS));
+        assertFalse("the entry is still flashing", entryOf(pushed).hasState(Taskbar.ATTENTION_STATE));
     }
 
     // ── Badge and progress ──────────────────────────────────────────────────────────────────────
@@ -190,16 +190,16 @@ public class TaskbarEntryTest extends UiDocumentTestBase {
     public void progressIsAbsentUntilReportedAndNaNIsNotProgress() {
         WindowFrame frame = Desktop.of(document).addWindow(new WindowFrame("Editor"));
         settle();
-        assertFalse("a fresh document is reporting progress", entryOf(frame).hasClass(Taskbar.BUSY_CLASS));
+        assertFalse("a fresh document is reporting progress", entryOf(frame).hasState(Taskbar.BUSY_STATE));
 
         frame.setProgress(0.5f);
         settle();
-        assertTrue("progress did not reach the entry", entryOf(frame).hasClass(Taskbar.BUSY_CLASS));
+        assertTrue("progress did not reach the entry", entryOf(frame).hasState(Taskbar.BUSY_STATE));
 
         frame.setProgress(Float.NaN);
         settle();
         assertFalse("NaN was accepted as a progress value",
-                entryOf(frame).hasClass(Taskbar.BUSY_CLASS));
+                entryOf(frame).hasState(Taskbar.BUSY_STATE));
         assertTrue("NaN was stored rather than refused", frame.progress() < 0f);
 
         frame.setProgress(4f);

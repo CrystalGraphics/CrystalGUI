@@ -1,0 +1,42 @@
+{
+ "answer-bolt": {
+  "inputs": "d92673ad130bc4d0",
+  "file": "964be13f8c394a75"
+ },
+ "closed": {
+  "inputs": "80cefd2570f52cd9",
+  "file": "fcc7c0b6feb4f854"
+ },
+ "diamond": {
+  "inputs": "7954011741450345",
+  "file": "456728fce6ebe7b3"
+ },
+ "diamond-map": {
+  "inputs": "d801ba638ef472d4",
+  "file": "537e61b5db896723"
+ },
+ "first-line": {
+  "inputs": "1c981c02d404b326",
+  "file": "597787c7c1c165d1"
+ },
+ "line-map": {
+  "inputs": "eceda9a07a8f2514",
+  "file": "f3d84809378cfe08"
+ },
+ "one-corner": {
+  "inputs": "2b178108677ddef5",
+  "file": "64f160505106af94"
+ },
+ "sparkle": {
+  "inputs": "957c12256c16f094",
+  "file": "76065c803c488e92"
+ },
+ "star-map": {
+  "inputs": "fd1795a976635266",
+  "file": "4c51107b35e5f934"
+ },
+ "star-steps": {
+  "inputs": "9e9525796e456730",
+  "file": "b48d9549f8cb2ef2"
+ }
+}

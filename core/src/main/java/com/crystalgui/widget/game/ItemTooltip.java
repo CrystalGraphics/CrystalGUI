@@ -32,8 +32,8 @@ import com.crystalgui.widget.text.UIText;
  *
  * <ul>
  *   <li>Follows its stack while shown: a cycling view's tooltip shows the alternative on screen.</li>
- *   <li>Placed by the top layer as any {@link Tooltip}. Class {@code __item__}, with {@code __minecraft__} or
- *       {@code __themed__} for how it is drawn; parts {@code picture} (Minecraft's drawing) and {@code lines} (the themed lines, and lines added
+ *   <li>Placed by the top layer as any {@link Tooltip}. Class {@code item-tooltip}, with
+ *       {@code :state(minecraft)} or {@code :state(themed)} for how it is drawn; parts {@code picture} (Minecraft's drawing) and {@code lines} (the themed lines, and lines added
  *       after either).</li>
  *   <li>Themed lines keep Minecraft's 16 text colours as highlights {@code mc-<colour>} ({@code mc-gold},
  *       {@code mc-dark_purple}), which the sheet colours; any other colour draws in the theme's.</li>
@@ -41,7 +41,8 @@ import com.crystalgui.widget.text.UIText;
  */
 public final class ItemTooltip extends Tooltip {
 
-    public static final String CLASS = "__item__", MINECRAFT_CLASS = "__minecraft__", THEMED_CLASS = "__themed__";
+    public static final String CLASS = "item-tooltip";
+    public static final String MINECRAFT_STATE = "minecraft", THEMED_STATE = "themed";
     public static final String PICTURE_PART = "picture", LINES_PART = "lines";
 
     /** Minecraft's legacy text colours, RGB to their names. */
@@ -85,7 +86,7 @@ public final class ItemTooltip extends Tooltip {
         shadowRoot().append(picture, lines);
         onConnected(() -> {
             UIDocument document = document();
-            if (document != null) document.animation().every(this, this::follow);
+            if (document != null) document.scheduler().every(this, this::follow);
         });
     }
 
@@ -95,27 +96,27 @@ public final class ItemTooltip extends Tooltip {
     }
 
     // Each frame it shows: rebuilt when its stack, its style, the item's lines or the added lines moved
-    private boolean follow(float deltaSeconds) {
-        if (!isShown()) return true;
+    private void follow(float deltaSeconds) {
+        if (!isShown()) return;
         CgItemStack now = stack.get();
         ItemView.TooltipStyle drawn = style.get();
         if (now == null || now.isEmpty() || drawn == ItemView.TooltipStyle.NONE) {
             hide();
-            return true;
+            return;
         }
         List<String> added = new ArrayList<>();
         if (extras != null) extras.accept(added);
         CgItemTooltip data = drawn == ItemView.TooltipStyle.THEMED ? CgItemTooltip.of(now) : null;
         long version = data == null ? 0L : data.version();
         if (now.equals(builtStack) && drawn == builtStyle && version == builtVersion && added.equals(builtExtras)) {
-            return true;
+            return;
         }
         builtStack = now;
         builtStyle = drawn;
         builtVersion = version;
         builtExtras = added;
-        toggleClass(THEMED_CLASS, drawn == ItemView.TooltipStyle.THEMED);
-        toggleClass(MINECRAFT_CLASS, drawn == ItemView.TooltipStyle.MINECRAFT);
+        setState(THEMED_STATE, drawn == ItemView.TooltipStyle.THEMED);
+        setState(MINECRAFT_STATE, drawn == ItemView.TooltipStyle.MINECRAFT);
         picture.picture(drawn == ItemView.TooltipStyle.MINECRAFT ? CgTooltipPicture.of(now) : null);
         lines.removeAll();
         if (data != null) {
@@ -123,7 +124,6 @@ public final class ItemTooltip extends Tooltip {
             for (CgPicture image : data.images()) lines.append(new PictureView(image));
         }
         for (String line : added) lines.append(new UIText(line));
-        return true;
     }
 
     /** A line as text, its legacy colours as {@code mc-} highlights. */

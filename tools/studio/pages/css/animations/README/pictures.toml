@@ -1,0 +1,60 @@
+# The pictures in docs/css/animations/README.md. Each lesson's clip is its own opening one.
+#   python tools/studio/studio.py take css/animations/README
+
+page = "docs/css/animations/README.md"
+images = "docs/images/css/animations/README"
+examples = []
+
+[defaults]
+app = ""
+window = [20, 10, 900, 620]
+cursor = false
+
+[[picture]]
+name = "today"
+stage = { class = "shot", children = [{ class = "two", children = [{ class = "day still", children = [{ class = "in", children = [{ kind = "text", class = "big", text = "Today" }, { kind = "text", class = "tag", text = "without animations" }, { svg = "<svg class='ring' viewBox='0 0 62 62'><circle cx='31' cy='31' r='26' fill='none' stroke='#e6eaf2' stroke-width='7'/><path d='M31 5 A26 26 0 0 1 31 57 A26 26 0 0 1 31 5' pathLength='100' stroke-dasharray='100 100' class='arc a-arc'/></svg>" }, { kind = "text", class = "no a-n3", text = "3" }, { kind = "text", class = "no a-n4", text = "4" }, { class = "row a-go", style = { top = "100px" }, children = [{ class = "ck" }, { kind = "text", text = "Water the plants" }, { svg = "<svg class='on a-on' viewBox='0 0 22 22'><circle cx='11' cy='11' r='11' fill='#2fae74'/><path d='M6 11 L10 15 L16 7' fill='none' stroke='#ffffff' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/></svg>" }, { class = "strike a-strike" }] }, { class = "row a-up", style = { top = "144px" }, children = [{ class = "ck" }, { kind = "text", text = "Post the parcel" }] }, { class = "row a-up", style = { top = "188px" }, children = [{ class = "ck" }, { kind = "text", text = "Ring Grandma" }] }, { class = "row a-new", style = { top = "188px" }, children = [{ class = "ck" }, { kind = "text", text = "Buy bread" }] }] }] }, { class = "day ", children = [{ class = "in", children = [{ kind = "text", class = "big", text = "Today" }, { kind = "text", class = "tag", text = "with them" }, { svg = "<svg class='ring' viewBox='0 0 62 62'><circle cx='31' cy='31' r='26' fill='none' stroke='#e6eaf2' stroke-width='7'/><path d='M31 5 A26 26 0 0 1 31 57 A26 26 0 0 1 31 5' pathLength='100' stroke-dasharray='100 100' class='arc a-arc'/></svg>" }, { kind = "text", class = "no a-n3", text = "3" }, { kind = "text", class = "no a-n4", text = "4" }, { class = "row a-go", style = { top = "100px" }, children = [{ class = "ck" }, { kind = "text", text = "Water the plants" }, { svg = "<svg class='on a-on' viewBox='0 0 22 22'><circle cx='11' cy='11' r='11' fill='#2fae74'/><path d='M6 11 L10 15 L16 7' fill='none' stroke='#ffffff' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/></svg>" }, { class = "strike a-strike" }] }, { class = "row a-up", style = { top = "144px" }, children = [{ class = "ck" }, { kind = "text", text = "Post the parcel" }] }, { class = "row a-up", style = { top = "188px" }, children = [{ class = "ck" }, { kind = "text", text = "Ring Grandma" }] }, { class = "row a-new", style = { top = "188px" }, children = [{ class = "ck" }, { kind = "text", text = "Buy bread" }] }] }] }] }] }
+css = '''
+.shot { width: 100%; height: 100%; align-items: center; justify-content: center; background: #0f1218; }
+.two { flex-direction: row; gap: 14px; }
+.day { width: 353px; height: 300px; border-radius: 18px; overflow: hidden; background: #ffffff; }
+.day text { color: #26304a; font-size: 16px; }
+.day .big { font-size: 26px; font-weight: bold; position: absolute; left: 24px; top: 24px; }
+.day .tag { position: absolute; left: 24px; top: 62px; color: #8a94ab; font-size: 14px; }
+.ring { position: absolute; right: 22px; top: 20px; width: 62px; height: 62px; }
+.day .no { position: absolute; right: 22px; top: 40px; width: 62px; text-align: center; font-size: 17px; font-weight: bold; }
+.row { position: absolute; left: 24px; width: 305px; height: 44px; flex-direction: row; align-items: center; gap: 12px; border-bottom: 1px solid #edf0f6; }
+.ck { width: 22px; height: 22px; border-radius: 11px; border: 2px solid #c3cbdb; }
+.on { position: absolute; left: 0; top: 10px; width: 22px; height: 22px; }
+.strike { position: absolute; left: 34px; top: 21px; width: 122px; height: 2px; background: #8a94ab; transform-origin: left; }
+.arc { fill: none; stroke: #2fae74; stroke-width: 7px; stroke-linecap: round; }
+@keyframes on { 0%, 14% { opacity: 0; scale: 0.3; } 19%, 100% { opacity: 1; scale: 1; } }
+@keyframes strike { 0%, 17% { scale: 0 1; } 26%, 100% { scale: 1 1; } }
+@keyframes go { 0%, 32% { translate: 0px 0px; opacity: 1; } 40%, 100% { translate: 60px 0px; opacity: 0; } }
+@keyframes up { 0%, 38% { translate: 0px 0px; } 47%, 100% { translate: 0px -44px; } }
+@keyframes new { 0%, 50% { translate: 0px 34px; opacity: 0; } 60%, 100% { translate: 0px 0px; opacity: 1; } }
+@keyframes arc { 0%, 16% { stroke-dashoffset: 50; } 30%, 100% { stroke-dashoffset: 33.4; } }
+@keyframes n3 { 0%, 22% { opacity: 1; } 24%, 100% { opacity: 0; } }
+@keyframes n4 { 0%, 22% { opacity: 0; } 24%, 100% { opacity: 1; } }
+@keyframes all { 0% { opacity: 0; } 4%, 95% { opacity: 1; } 100% { opacity: 0; } }
+.two:hover .a-on { animation: on 6s -0.5s ease-out infinite; } .two:hover .a-strike { animation: strike 6s -0.5s ease-out infinite; } .two:hover .a-go { animation: go 6s -0.5s ease-in infinite; } .two:hover .a-up { animation: up 6s -0.5s ease-in-out infinite; }
+.two:hover .a-new { animation: new 6s -0.5s ease-out infinite; } .two:hover .a-arc { animation: arc 6s -0.5s ease-out infinite; } .two:hover .a-n3 { animation: n3 6s -0.5s linear infinite; } .two:hover .a-n4 { animation: n4 6s -0.5s linear infinite; }
+.in { width: 353px; height: 300px; }
+.two:hover .in { animation: all 6s -0.5s linear infinite; }
+.two:hover .still .a-on, .two:hover .still .a-strike, .two:hover .still .a-n4 { animation: j1 6s -0.5s step-end infinite; }
+.two:hover .still .a-arc { animation: j2 6s -0.5s step-end infinite; }
+.two:hover .still .a-n3 { animation: j3 6s -0.5s step-end infinite; }
+.two:hover .still .a-go { animation: j4 6s -0.5s step-end infinite; }
+.two:hover .still .a-up { animation: j5 6s -0.5s step-end infinite; }
+.two:hover .still .a-new { animation: j6 6s -0.5s step-end infinite; }
+@keyframes j1 { 0% { opacity: 0; } 17%, 100% { opacity: 1; } }
+@keyframes j2 { 0% { stroke-dashoffset: 50; } 17%, 100% { stroke-dashoffset: 33.4; } }
+@keyframes j3 { 0% { opacity: 1; } 17%, 100% { opacity: 0; } }
+@keyframes j4 { 0% { opacity: 1; } 38%, 100% { opacity: 0; } }
+@keyframes j5 { 0% { translate: 0px 0px; } 38%, 100% { translate: 0px -44px; } }
+@keyframes j6 { 0% { opacity: 0; } 38%, 100% { opacity: 1; } }
+.arc { stroke-dashoffset: 50; }
+'''
+crop = ".two"
+moving = true
+scale = 2
+clip = { seconds = 6, fps = 30, start = [["point", ".two"]], later = [] }

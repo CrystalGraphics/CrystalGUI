@@ -103,13 +103,10 @@ public class ShippedStyleRoundTripTest {
 
     /** The user-agent parts, the themes, and the app sheets — everything shipped. */
     private static List<String> sheets() {
-        List<String> paths = new ArrayList<>(StyleSheetRegistry.DEFAULT_SHEET_PARTS.stream()
-                .map(part -> part.replace("crystalgui:", "crystalgui:ui/styles/") + ".css").toList());
+        List<String> paths = new ArrayList<>(StyleSheet.DEFAULT.importedFiles());
         paths.add("crystalgui:ui/themes/base.css");
         paths.add("crystalgui:ui/themes/crystal-dark.css");
-        paths.add("crystalgui:ui/styles/ore.css");
-        paths.add("crystalgui:ui/styles/filetypes.css");
-        paths.add("crystalgui:ui/styles/decorations.css");
+        paths.addAll(StyleSheetRegistry.of("crystalgui:ore").importedFiles());
         return paths;
     }
 }

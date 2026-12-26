@@ -1,0 +1,10 @@
+/* An application in a window: its page fills it. */
+
+application,
+application > .application-content {
+    width: 100%;
+    flex-grow: 1;
+    flex-basis: 0;
+}
+
+application { height: 100%; }

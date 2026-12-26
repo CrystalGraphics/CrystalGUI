@@ -149,11 +149,11 @@ public final class ShaderPortArity {
                 if (!isDynamic(port)) continue;
                 boolean widthChanged = port.setResolvedArity(arity);
                 // Colour follows the same resolution the label does. A dynamic port is otherwise stuck on
-                // the flat "unknown" grey `type-dynamic` paints, where Unity shows the resolved type's own
+                // the flat "unknown" grey an unknown type paints, where Unity shows the resolved type's own
                 // colour — the scalar one before anything is wired in. The WIRE follows for free: it reads
-                // the dot's computed border-colour back out of the cascade, so re-classing the port is the
-                // whole change. See NodePort.setResolvedTypeClass.
-                port.setResolvedTypeClass(typeClassFor(arity));
+                // the dot's computed border-colour back out of the cascade, so the port's state is the
+                // whole change. See NodePort.setResolvedType.
+                port.setResolvedType(typeFor(arity));
                 // Only on a real change: rebuilding every pass would throw away a control the user may
                 // be mid-edit in, and setResolvedArity is the one thing that knows the width moved.
                 if (widthChanged && onChange != null) {
@@ -259,7 +259,7 @@ public final class ShaderPortArity {
     }
 
     /**
-     * The {@code type-*} class a resolved width is drawn through, or {@code null} to leave the port on its
+     * The type a resolved width is drawn as, or {@code null} to leave the port on its
      * declared type.
      *
      * <p>Named from the GLSL type rather than the number so it lands on the palette {@code graph.css}
@@ -268,15 +268,14 @@ public final class ShaderPortArity {
      * were inferred.</p>
      */
     @Nullable
-    private static String typeClassFor(int arity) {
-        String glsl = switch (arity) {
+    private static String typeFor(int arity) {
+        return switch (arity) {
             case 1 -> "float";
             case 2 -> "vec2";
             case 3 -> "vec3";
             case 4 -> "vec4";
             default -> null;
         };
-        return glsl == null ? null : PortType.CSS_CLASS_PREFIX + glsl;
     }
 
     private static boolean isDynamic(NodePort port) {

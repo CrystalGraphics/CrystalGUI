@@ -1,0 +1,202 @@
+/* Blackboard: the panel over a shader graph that lists its properties. Its size and frame are in graph-inspector.css.
+ *
+ *   blackboard
+ *     .blackboard-head                     drags the panel
+ *       .blackboard-titles
+ *         .blackboard-title
+ *         .blackboard-subtitle
+ *       .blackboard-add
+ *     .blackboard-body
+ *       .blackboard-empty                  with no properties
+ *       propertycategory                   :state(collapsed), :state(renaming)
+ *         .property-category-arrow
+ *         .property-category-name
+ *         .property-rename                 the text box, while it's renamed
+ *       propertypill                       one property, :state(selected), :state(renaming)
+ *         .property-pill-capsule
+ *           .property-pill-dot             if materials can change it
+ *           .property-pill-name
+ *         .property-pill-type
+ *         .property-rename
+ *       .blackboard-drop-line              :state(active) while a property is dragged over the list
+ *
+ * A theme sets --blackboard-* (themes/base.css, The blackboard).
+ */
+
+blackboard {
+    top: 32px;
+    left: 32px;
+}
+
+.blackboard-head {
+    flex-direction: row;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    background: var(--graph-header);
+    color: var(--graph-text-bright);
+    cursor: move;
+}
+
+.blackboard-titles {
+    width: 0;
+    flex-direction: column;
+    flex-grow: 1;
+    flex-shrink: 1;
+    gap: 6px;
+}
+
+.blackboard-title,
+.blackboard-subtitle {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.blackboard-title {
+    color: var(--graph-text-bright);
+    font-size: var(--font-size-body);
+}
+
+.blackboard-subtitle {
+    color: var(--blackboard-subtitle-fg);
+    font-size: var(--font-size-small);
+}
+
+.blackboard-add {
+    width: 26px;
+    min-width: 20px;
+    height: 26px;
+    flex-shrink: 0;
+    overlay: shape("plus");
+    color: var(--graph-text-bright);
+    cursor: pointer;
+}
+
+/* ── The list ────────────────────────────────────────────────────────────────────────────────────────────────────── */
+
+.blackboard-body {
+    height: 0;
+    flex-direction: column;
+    flex-grow: 1;
+    align-items: start;
+    gap: 8px;
+    padding: 12px 8px;
+    overflow: auto;
+}
+
+.blackboard-empty {
+    padding-top: 8px;
+    padding-left: 12px;
+    color: var(--graph-text);
+    font-size: var(--font-size-body);
+    white-space: nowrap;
+}
+
+.blackboard-drop-line {
+    display: none;
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    height: 4px;
+    background: var(--blackboard-drop-line);
+
+    &:state(active) { display: flex; }
+}
+
+propertycategory {
+    min-width: 100%;
+    min-height: 32px;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+    padding: 4px 12px 0 4px;
+
+    .property-category-arrow {
+        width: 20px;
+        color: var(--blackboard-arrow-fg);
+        font-size: var(--font-size-caption);
+        text-align: center;
+    }
+
+    .property-category-name {
+        color: var(--graph-text-bright);
+        font-size: var(--font-size-body);
+    }
+
+    &:hover :is(.property-category-arrow, .property-category-name) { color: var(--blackboard-arrow-hover-fg); }
+}
+
+/* ── A property ──────────────────────────────────────────────────────────────────────────────────────────────────── */
+
+propertypill {
+    min-width: 100%;
+    min-height: 36px;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    padding-left: 12px;
+    padding-right: 12px;
+
+    .property-pill-capsule {
+        flex-direction: row;
+        flex-shrink: 1;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 16px;
+        border-radius: var(--radius-pill);
+        background: var(--graph-header);
+        cursor: pointer;
+
+        &:hover { outline: 2px solid var(--graph-node-hover-ring); }
+    }
+
+    &:state(selected) .property-pill-capsule {
+        outline: 4px solid var(--graph-selection-ring);
+
+        &:hover { outline-width: 6px; }
+    }
+
+    .property-pill-dot {
+        width: 8px;
+        min-width: 8px;
+        height: 8px;
+        flex-shrink: 0;
+        border-radius: 50%;
+        background: var(--graph-exposed-dot);
+    }
+
+    .property-pill-name,
+    .property-pill-type {
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    .property-pill-name {
+        color: var(--graph-text-bright);
+        font-size: var(--font-size-body);
+    }
+
+    .property-pill-type {
+        flex-grow: 1;
+        /* No shrink: a shrinkable item adds nothing to its row's min-content width */
+        flex-shrink: 0;
+        color: var(--blackboard-type-fg);
+        font-size: var(--font-size-small);
+        text-align: right;
+    }
+
+    &:state(renaming) :is(.property-pill-capsule, .property-pill-type) { display: none; }
+}
+
+propertypill .property-rename {
+    width: 0;
+    height: 28px;
+    min-height: 28px;
+    flex-grow: 1;
+    flex-shrink: 1;
+    font-size: var(--font-size-body);
+}

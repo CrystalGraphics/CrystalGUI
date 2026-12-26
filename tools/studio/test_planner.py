@@ -48,6 +48,13 @@ class PlannerTest(unittest.TestCase):
         self.assertEqual(3, len(batches))
         self.assertTrue(all(sum(planner.host_input(c.shot) for c in b.cards) == 1 for b in batches))
 
+    def test_a_press_never_shares_a_batch_with_keys(self):
+        shots = [shot("tab", do=[["click", "window", 5, 5], ["key", "tab"]]), shot("press", do=[["press", ".card"]]),
+                 shot("still"), shot("hover", do=[["point", ".card"]])]
+        batches = planner.plan(shots, AREA)
+        self.assertEqual(2, len(batches))
+        self.assertTrue(all({"tab", "press"} - {c.shot["id"] for c in b.cards} for b in batches))
+
     def test_pointing_in_an_application_shares_a_batch(self):
         shots = [shot(str(i), do=[["click", ".card"]]) for i in range(3)]
         self.assertEqual(1, len(planner.plan(shots, AREA)))
@@ -65,7 +72,7 @@ class PlannerTest(unittest.TestCase):
 
     def test_alone_ones_are_not_moved(self):
         shots = [shot("w", do=[["wait", "1"]]), shot("s", solo=True), shot("g", presents="screen"),
-                 shot("t", sheets={"theme/m:x": ""}), shot("d", do=[["click", "desktop .__taskbar__"]])]
+                 shot("t", sheets={"theme/m:x": ""}), shot("d", do=[["click", "desktop .taskbar-entry"]])]
         batches = planner.plan(shots, AREA)
         self.assertEqual(5, len(batches))
         self.assertTrue(all(b.alone and not b.cards[0].dx and not b.cards[0].dy for b in batches))
@@ -74,9 +81,9 @@ class PlannerTest(unittest.TestCase):
         self.assertEqual([176, 96, 1264, 944], planner.footprint(shot(around=32)))
         self.assertEqual([0, 0, 1200, 880], planner.footprint(shot(crop=[0, 0, 100, 100])))
 
-    def test_under_is_cut_to_the_scenes_picture(self):
+    def test_under_slides_to_stay_on_the_scenes_picture(self):
         moved = planner.shifted(planner.Card(shot(window=(900, 500, 480, 360), around=8), 48, 0))
-        self.assertEqual([1784, 984, 264, 296, 48, 0], moved["under"])
+        self.assertEqual([1056, 528, 992, 752, 776, 456], moved["under"])
 
     def test_shifted_moves_the_window_in_the_desktops_units(self):
         card = planner.Card(shot(crop=[130, 90, 10, 10], scale=1.5), 96, 48)

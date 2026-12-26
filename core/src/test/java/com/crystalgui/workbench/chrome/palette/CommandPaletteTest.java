@@ -73,7 +73,7 @@ public class CommandPaletteTest extends UiDocumentTestBase {
 
         document.append(root);
         // DEFAULT as well as the theme, and this is not incidental: every quickpick rule lives in
-        // default.css, so a document without it exercises a palette with no stylesheet at all. The geometry
+        // the built-in stylesheet, so a document without it exercises a palette with no stylesheet at all. The geometry
         // assertions below were passing for that reason while the harness showed an empty list.
         document.styleEngine().addStylesheet(StyleSheet.DEFAULT);
         document.styleEngine().addStylesheet(StyleSheetRegistry.of("crystalgui:ore"));
@@ -326,7 +326,7 @@ public class CommandPaletteTest extends UiDocumentTestBase {
      * The list is exactly as tall as the rows it is showing.
      *
      * <p>Asserted as a <b>relationship</b> rather than against a pixel count, so it catches drift in either
-     * direction: {@code QuickPick.ROW_HEIGHT} and {@code quickpick .__row__ { height }} in {@code default.css}
+     * direction: {@code QuickPick.ROW_HEIGHT} and {@code quickpick .list-row { height }} in the built-in stylesheet
      * are a forced pair (a virtualised list needs the row height in Java to map an index to a scroll offset,
      * and cannot read the cascade), and nothing else would notice them disagreeing.</p>
      *

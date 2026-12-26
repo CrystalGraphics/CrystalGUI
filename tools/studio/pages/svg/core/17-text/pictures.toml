@@ -1,0 +1,387 @@
+# The pictures in docs/svg/core/17-text.md, in order.
+#   python tools/studio/studio.py take svg/core/17-text
+#
+# The window after each step, on a stage with the page's classes. The finished one is the mod's own window.
+
+page = "docs/svg/core/17-text.md"
+images = "docs/images/svg/core/17-text"
+examples = ["svg/core/17-text-finished"]
+
+[defaults]
+app = "wolfquest:badges"
+sheet = "wolfquest:badges"
+window = [60, 20, 620, 470]
+crop = "window"
+cursor = false
+scale = 2
+
+[lesson]
+starter = "docs/examples/svg/core/17-text"
+sheet = "src/main/resources/assets/wolfquest/ui/styles/badges.css"
+
+[[picture]]
+name = "finished"
+step = 7
+cursor = true
+scale = 1.6
+clip = { seconds = 7.0, fps = 30, start = [["point", "window", 560, 420]], later = [[0.6, ["glide", ".people button:nth-child(2)", 0.6]], [1.4, ["click", ".people button:nth-child(2)"]], [2.8, ["glide", ".people button:nth-child(3)", 0.4]], [3.4, ["click", ".people button:nth-child(3)"]], [5.2, ["glide", ".people button:nth-child(1)", 0.5]], [5.9, ["click", ".people button:nth-child(1)"]], [6.3, ["glide", "window", 560, 420, 0.6]]] }
+
+[[picture]]
+name = "uses"
+allows = "reaches past its window's content"
+app = ""
+css = ".uses { width: 866px; height: 422px; padding: 14px; flex-direction: row; flex-wrap: wrap; gap: 14px; background: #0e1014; } .cell { width: 270px; height: 190px; border-radius: 10px; background: #1b1e25; overflow: hidden; } .g { width: 270px; height: 190px; }"
+stage = { class = "uses", children = [{ class = "cell", children = [{ svg = '<svg class="g" viewBox="0 0 270 190"><rect width="270" height="190" fill="#1f2430"/><path d="M95 130 C105 118 103 100 104 86 C105 62 118 50 135 50 C152 50 165 62 166 86 C167 100 165 118 175 130 Z M122 138 a13 13 0 0 0 26 0 Z" fill="#dfe4ee"/><circle cx="170" cy="58" r="24" fill="#ff3b5c" stroke="#1f2430" stroke-width="5"/><text x="170" y="58" font-size="28" font-weight="bold" fill="white" text-anchor="middle" dominant-baseline="central">3</text></svg>' }] }, { class = "cell", children = [{ svg = '<svg class="g" viewBox="0 0 270 190"><rect width="270" height="190" fill="#ffffff"/><path d="M48 150 H250" stroke="#dfe3ea"/><text x="40" y="150" font-size="13" font-weight="normal" fill="#6a7385" text-anchor="end" dominant-baseline="central">0</text><path d="M48 110 H250" stroke="#dfe3ea"/><text x="40" y="110" font-size="13" font-weight="normal" fill="#6a7385" text-anchor="end" dominant-baseline="central">20</text><path d="M48 70 H250" stroke="#dfe3ea"/><text x="40" y="70" font-size="13" font-weight="normal" fill="#6a7385" text-anchor="end" dominant-baseline="central">40</text><path d="M48 30 H250" stroke="#dfe3ea"/><text x="40" y="30" font-size="13" font-weight="normal" fill="#6a7385" text-anchor="end" dominant-baseline="central">60</text><rect x="58" y="90" width="20" height="60" rx="3" fill="#3f7cf4"/><text x="68" y="170" font-size="13" font-weight="normal" fill="#6a7385" text-anchor="middle">Jan</text><rect x="90" y="68" width="20" height="82" rx="3" fill="#3f7cf4"/><text x="100" y="170" font-size="13" font-weight="normal" fill="#6a7385" text-anchor="middle">Feb</text><rect x="122" y="102" width="20" height="48" rx="3" fill="#3f7cf4"/><text x="132" y="170" font-size="13" font-weight="normal" fill="#6a7385" text-anchor="middle">Mar</text><rect x="154" y="54" width="20" height="96" rx="3" fill="#3f7cf4"/><text x="164" y="170" font-size="13" font-weight="normal" fill="#6a7385" text-anchor="middle">Apr</text><rect x="186" y="40" width="20" height="110" rx="3" fill="#3f7cf4"/><text x="196" y="170" font-size="13" font-weight="normal" fill="#6a7385" text-anchor="middle">May</text><rect x="218" y="76" width="20" height="74" rx="3" fill="#3f7cf4"/><text x="228" y="170" font-size="13" font-weight="normal" fill="#6a7385" text-anchor="middle">Jun</text></svg>' }] }, { class = "cell", children = [{ svg = '<svg class="g" viewBox="0 0 270 190"><defs><path id="lo" d="M135 95 m-56 0 a56 56 0 1 1 112 0 a56 56 0 1 1 -112 0"/></defs><rect width="270" height="190" fill="#e9dcc7"/><circle cx="135" cy="95" r="80" fill="#4b2e1e"/><text font-size="17.5" font-weight="bold" fill="#f3e3c7"><textPath href="#lo">HARBOUR COFFEE · ROASTED HERE · </textPath></text><path d="M108 80 H156 V100 Q156 122 132 122 Q108 122 108 100 Z M156 86 h8 a9 9 0 0 1 0 22 h-10" fill="#f3e3c7" stroke="#f3e3c7" stroke-width="3" fill-rule="evenodd"/><path d="M122 70 q-5 -7 0 -13 M140 70 q-5 -7 0 -13" fill="none" stroke="#f3e3c7" stroke-width="3" stroke-linecap="round"/></svg>' }] }, { class = "cell", children = [{ svg = '<svg class="g" viewBox="0 0 270 190"><defs><path id="ri" d="M-10 130 C50 60 100 150 150 100 S230 40 290 70"/></defs><rect width="270" height="190" fill="#a8cf8a"/><path d="M0 0 H120 L60 50 L0 60 Z" fill="#8fbf74"/><use href="#ri" fill="none" stroke="#5aa9e6" stroke-width="34"/><text font-size="17" font-style="italic" fill="white" font-weight="bold" text-anchor="middle" dominant-baseline="central"><textPath href="#ri" startOffset="50%">River Harrow</textPath></text><circle cx="166" cy="150" r="5" fill="#3b3122"/><text x="176" y="156" font-size="16" font-weight="bold" fill="#3b3122" text-anchor="start">Millbrook</text><circle cx="60" cy="48" r="5" fill="#3b3122"/><text x="70" y="54" font-size="16" font-weight="bold" fill="#3b3122" text-anchor="start">Fenwick</text></svg>' }] }, { class = "cell", children = [{ svg = '<svg class="g" viewBox="0 0 270 190"><rect width="270" height="190" fill="#f7f4ec"/><path d="M30 34 H150 M30 54 H190 M30 74 H170 M30 150 H120" stroke="#cfc9ba" stroke-width="8" stroke-linecap="round"/><g transform="rotate(-14 160 105)" opacity="0.88"><rect x="80" y="68" width="160" height="74" rx="8" fill="none" stroke="#c8203c" stroke-width="7"/><text x="160" y="105" font-size="50" font-weight="bold" fill="#c8203c" text-anchor="middle" dominant-baseline="central">PAID</text></g></svg>' }] }, { class = "cell", children = [{ svg = '<svg class="g" viewBox="0 0 270 190"><rect width="270" height="190" fill="#0c0f16"/><path d="M65.7 152.0 A80 80 0 1 1 204.3 152.0" fill="none" stroke="#232b3b" stroke-width="12" stroke-linecap="round"/><path d="M65.7 152.0 A80 80 0 0 1 186.4 50.7" fill="none" stroke="#35e0c2" stroke-width="12" stroke-linecap="round"/><text x="83.0" y="142.0" font-size="12" font-weight="normal" fill="#7d8aa5" text-anchor="middle" dominant-baseline="central">0</text><text x="77.9" y="93.5" font-size="12" font-weight="normal" fill="#7d8aa5" text-anchor="middle" dominant-baseline="central">40</text><text x="110.6" y="57.2" font-size="12" font-weight="normal" fill="#7d8aa5" text-anchor="middle" dominant-baseline="central">80</text><text x="159.4" y="57.2" font-size="12" font-weight="normal" fill="#7d8aa5" text-anchor="middle" dominant-baseline="central">120</text><text x="192.1" y="93.5" font-size="12" font-weight="normal" fill="#7d8aa5" text-anchor="middle" dominant-baseline="central">160</text><text x="187.0" y="142.0" font-size="12" font-weight="normal" fill="#7d8aa5" text-anchor="middle" dominant-baseline="central">200</text><text x="135" y="106" font-size="50" font-weight="bold" fill="white" text-anchor="middle" dominant-baseline="central">132</text><text x="135" y="140" font-size="15" font-weight="normal" fill="#7d8aa5" text-anchor="middle">km/h</text></svg>' }] }] }
+crop = ".uses"
+window = [20, 20, 900, 480]
+
+[[picture]]
+name = "nine"
+allows = "reaches past its window's content"
+app = ""
+css = ".ni { width: 760px; height: 400px; }"
+stage = { children = [{ svg = '<svg class="ni" viewBox="0 0 760 400"><rect width="760" height="400" fill="#141a2e"/><text x="122" y="94" font-size="15" fill="#aab6d8" text-anchor="end" font-family="monospace">auto</text><text x="242" y="22" font-size="15" fill="#aab6d8" text-anchor="middle" font-family="monospace">start</text><rect x="144" y="36" width="196" height="108" rx="6" fill="#1f2947"/><path d="M152 90 H332 M242 42 V138" stroke="#4d5f96" stroke-dasharray="4 4"/><text x="242" y="90" font-size="46" font-weight="bold" fill="#ffdf8a" text-anchor="start" dominant-baseline="auto">Pay</text><circle cx="242" cy="90" r="6" fill="#ff4d6d"/><text x="450" y="22" font-size="15" fill="#aab6d8" text-anchor="middle" font-family="monospace">middle</text><rect x="352" y="36" width="196" height="108" rx="6" fill="#1f2947"/><path d="M360 90 H540 M450 42 V138" stroke="#4d5f96" stroke-dasharray="4 4"/><text x="450" y="90" font-size="46" font-weight="bold" fill="#ffdf8a" text-anchor="middle" dominant-baseline="auto">Pay</text><circle cx="450" cy="90" r="6" fill="#ff4d6d"/><text x="658" y="22" font-size="15" fill="#aab6d8" text-anchor="middle" font-family="monospace">end</text><rect x="560" y="36" width="196" height="108" rx="6" fill="#1f2947"/><path d="M568 90 H748 M658 42 V138" stroke="#4d5f96" stroke-dasharray="4 4"/><text x="658" y="90" font-size="46" font-weight="bold" fill="#ffdf8a" text-anchor="end" dominant-baseline="auto">Pay</text><circle cx="658" cy="90" r="6" fill="#ff4d6d"/><text x="122" y="214" font-size="15" fill="#aab6d8" text-anchor="end" font-family="monospace">central</text><rect x="144" y="156" width="196" height="108" rx="6" fill="#1f2947"/><path d="M152 210 H332 M242 162 V258" stroke="#4d5f96" stroke-dasharray="4 4"/><text x="242" y="210" font-size="46" font-weight="bold" fill="#ffdf8a" text-anchor="start" dominant-baseline="central">Pay</text><circle cx="242" cy="210" r="6" fill="#ff4d6d"/><rect x="352" y="156" width="196" height="108" rx="6" fill="#1f2947"/><path d="M360 210 H540 M450 162 V258" stroke="#4d5f96" stroke-dasharray="4 4"/><text x="450" y="210" font-size="46" font-weight="bold" fill="#ffdf8a" text-anchor="middle" dominant-baseline="central">Pay</text><circle cx="450" cy="210" r="6" fill="#ff4d6d"/><rect x="560" y="156" width="196" height="108" rx="6" fill="#1f2947"/><path d="M568 210 H748 M658 162 V258" stroke="#4d5f96" stroke-dasharray="4 4"/><text x="658" y="210" font-size="46" font-weight="bold" fill="#ffdf8a" text-anchor="end" dominant-baseline="central">Pay</text><circle cx="658" cy="210" r="6" fill="#ff4d6d"/><text x="122" y="334" font-size="15" fill="#aab6d8" text-anchor="end" font-family="monospace">hanging</text><rect x="144" y="276" width="196" height="108" rx="6" fill="#1f2947"/><path d="M152 330 H332 M242 282 V378" stroke="#4d5f96" stroke-dasharray="4 4"/><text x="242" y="330" font-size="46" font-weight="bold" fill="#ffdf8a" text-anchor="start" dominant-baseline="hanging">Pay</text><circle cx="242" cy="330" r="6" fill="#ff4d6d"/><rect x="352" y="276" width="196" height="108" rx="6" fill="#1f2947"/><path d="M360 330 H540 M450 282 V378" stroke="#4d5f96" stroke-dasharray="4 4"/><text x="450" y="330" font-size="46" font-weight="bold" fill="#ffdf8a" text-anchor="middle" dominant-baseline="hanging">Pay</text><circle cx="450" cy="330" r="6" fill="#ff4d6d"/><rect x="560" y="276" width="196" height="108" rx="6" fill="#1f2947"/><path d="M568 330 H748 M658 282 V378" stroke="#4d5f96" stroke-dasharray="4 4"/><text x="658" y="330" font-size="46" font-weight="bold" fill="#ffdf8a" text-anchor="end" dominant-baseline="hanging">Pay</text><circle cx="658" cy="330" r="6" fill="#ff4d6d"/></svg>' }] }
+crop = ".ni"
+window = [20, 20, 800, 460]
+
+[[picture]]
+name = "start"
+step = 0
+app = ""
+allows = "reaches past its window's content"
+stage = { class = "page", children = [{ svg = """
+<svg class="badge" viewBox="0 0 240 280">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffedb0"/>
+      <stop offset="1" stop-color="#d0902c"/>
+    </linearGradient>
+  </defs>
+
+  <path d="M224.0 120.0 A13.7 13.7 0 0 1 220.5 146.9 A13.7 13.7 0 0 1 210.1 172.0 A13.7 13.7 0 0 1 193.5 193.5 A13.7 13.7 0 0 1 172.0 210.1 A13.7 13.7 0 0 1 146.9 220.5 A13.7 13.7 0 0 1 120.0 224.0 A13.7 13.7 0 0 1 93.1 220.5 A13.7 13.7 0 0 1 68.0 210.1 A13.7 13.7 0 0 1 46.5 193.5 A13.7 13.7 0 0 1 29.9 172.0 A13.7 13.7 0 0 1 19.5 146.9 A13.7 13.7 0 0 1 16.0 120.0 A13.7 13.7 0 0 1 19.5 93.1 A13.7 13.7 0 0 1 29.9 68.0 A13.7 13.7 0 0 1 46.5 46.5 A13.7 13.7 0 0 1 68.0 29.9 A13.7 13.7 0 0 1 93.1 19.5 A13.7 13.7 0 0 1 120.0 16.0 A13.7 13.7 0 0 1 146.9 19.5 A13.7 13.7 0 0 1 172.0 29.9 A13.7 13.7 0 0 1 193.5 46.5 A13.7 13.7 0 0 1 210.1 68.0 A13.7 13.7 0 0 1 220.5 93.1 A13.7 13.7 0 0 1 224.0 120.0 Z" fill="url(#gold)"/>
+  <circle cx="120" cy="120" r="98" fill="#1c2b57"/>
+  <circle cx="120" cy="120" r="62" fill="#111a38" stroke="url(#gold)" stroke-width="4"/>
+
+  <path d="M8 240 H50 V276 H8 L20 258 Z M232 240 H190 V276 H232 L220 258 Z" fill="#8f1f3b"/>
+  <rect x="30" y="230" width="180" height="40" rx="3" fill="#cf3357"/>
+
+</svg>
+""" }, { class = "people", children = [{ kind = "button", text = "Mira" }, { kind = "button", text = "Kofi" }, { kind = "button", text = "Bartholomew" }] }] }
+crop = ".page"
+
+[[picture]]
+name = "step-1"
+step = 1
+app = ""
+allows = "reaches past its window's content"
+stage = { class = "page", children = [{ svg = """
+<svg class="badge" viewBox="0 0 240 280">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffedb0"/>
+      <stop offset="1" stop-color="#d0902c"/>
+    </linearGradient>
+  </defs>
+
+  <path d="M224.0 120.0 A13.7 13.7 0 0 1 220.5 146.9 A13.7 13.7 0 0 1 210.1 172.0 A13.7 13.7 0 0 1 193.5 193.5 A13.7 13.7 0 0 1 172.0 210.1 A13.7 13.7 0 0 1 146.9 220.5 A13.7 13.7 0 0 1 120.0 224.0 A13.7 13.7 0 0 1 93.1 220.5 A13.7 13.7 0 0 1 68.0 210.1 A13.7 13.7 0 0 1 46.5 193.5 A13.7 13.7 0 0 1 29.9 172.0 A13.7 13.7 0 0 1 19.5 146.9 A13.7 13.7 0 0 1 16.0 120.0 A13.7 13.7 0 0 1 19.5 93.1 A13.7 13.7 0 0 1 29.9 68.0 A13.7 13.7 0 0 1 46.5 46.5 A13.7 13.7 0 0 1 68.0 29.9 A13.7 13.7 0 0 1 93.1 19.5 A13.7 13.7 0 0 1 120.0 16.0 A13.7 13.7 0 0 1 146.9 19.5 A13.7 13.7 0 0 1 172.0 29.9 A13.7 13.7 0 0 1 193.5 46.5 A13.7 13.7 0 0 1 210.1 68.0 A13.7 13.7 0 0 1 220.5 93.1 A13.7 13.7 0 0 1 224.0 120.0 Z" fill="url(#gold)"/>
+  <circle cx="120" cy="120" r="98" fill="#1c2b57"/>
+  <circle cx="120" cy="120" r="62" fill="#111a38" stroke="url(#gold)" stroke-width="4"/>
+
+  <path d="M8 240 H50 V276 H8 L20 258 Z M232 240 H190 V276 H232 L220 258 Z" fill="#8f1f3b"/>
+  <rect x="30" y="230" width="180" height="40" rx="3" fill="#cf3357"/>
+
+  <text class="rank" id="rank" x="120" y="120">12</text>
+</svg>
+""" }, { class = "people", children = [{ kind = "button", text = "Mira" }, { kind = "button", text = "Kofi" }, { kind = "button", text = "Bartholomew" }] }] }
+crop = ".badge"
+
+[[picture]]
+name = "step-2"
+step = 2
+app = ""
+allows = "reaches past its window's content"
+stage = { class = "page", children = [{ svg = """
+<svg class="badge" viewBox="0 0 240 280">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffedb0"/>
+      <stop offset="1" stop-color="#d0902c"/>
+    </linearGradient>
+  </defs>
+
+  <path d="M224.0 120.0 A13.7 13.7 0 0 1 220.5 146.9 A13.7 13.7 0 0 1 210.1 172.0 A13.7 13.7 0 0 1 193.5 193.5 A13.7 13.7 0 0 1 172.0 210.1 A13.7 13.7 0 0 1 146.9 220.5 A13.7 13.7 0 0 1 120.0 224.0 A13.7 13.7 0 0 1 93.1 220.5 A13.7 13.7 0 0 1 68.0 210.1 A13.7 13.7 0 0 1 46.5 193.5 A13.7 13.7 0 0 1 29.9 172.0 A13.7 13.7 0 0 1 19.5 146.9 A13.7 13.7 0 0 1 16.0 120.0 A13.7 13.7 0 0 1 19.5 93.1 A13.7 13.7 0 0 1 29.9 68.0 A13.7 13.7 0 0 1 46.5 46.5 A13.7 13.7 0 0 1 68.0 29.9 A13.7 13.7 0 0 1 93.1 19.5 A13.7 13.7 0 0 1 120.0 16.0 A13.7 13.7 0 0 1 146.9 19.5 A13.7 13.7 0 0 1 172.0 29.9 A13.7 13.7 0 0 1 193.5 46.5 A13.7 13.7 0 0 1 210.1 68.0 A13.7 13.7 0 0 1 220.5 93.1 A13.7 13.7 0 0 1 224.0 120.0 Z" fill="url(#gold)"/>
+  <circle cx="120" cy="120" r="98" fill="#1c2b57"/>
+  <circle cx="120" cy="120" r="62" fill="#111a38" stroke="url(#gold)" stroke-width="4"/>
+
+  <path d="M8 240 H50 V276 H8 L20 258 Z M232 240 H190 V276 H232 L220 258 Z" fill="#8f1f3b"/>
+  <rect x="30" y="230" width="180" height="40" rx="3" fill="#cf3357"/>
+
+  <text class="rank" id="rank" x="120" y="120">12</text>
+</svg>
+""" }, { class = "people", children = [{ kind = "button", text = "Mira" }, { kind = "button", text = "Kofi" }, { kind = "button", text = "Bartholomew" }] }] }
+crop = ".badge"
+
+[[picture]]
+name = "step-3"
+step = 3
+app = ""
+allows = "reaches past its window's content"
+stage = { class = "page", children = [{ svg = """
+<svg class="badge" viewBox="0 0 240 280">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffedb0"/>
+      <stop offset="1" stop-color="#d0902c"/>
+    </linearGradient>
+  </defs>
+
+  <path d="M224.0 120.0 A13.7 13.7 0 0 1 220.5 146.9 A13.7 13.7 0 0 1 210.1 172.0 A13.7 13.7 0 0 1 193.5 193.5 A13.7 13.7 0 0 1 172.0 210.1 A13.7 13.7 0 0 1 146.9 220.5 A13.7 13.7 0 0 1 120.0 224.0 A13.7 13.7 0 0 1 93.1 220.5 A13.7 13.7 0 0 1 68.0 210.1 A13.7 13.7 0 0 1 46.5 193.5 A13.7 13.7 0 0 1 29.9 172.0 A13.7 13.7 0 0 1 19.5 146.9 A13.7 13.7 0 0 1 16.0 120.0 A13.7 13.7 0 0 1 19.5 93.1 A13.7 13.7 0 0 1 29.9 68.0 A13.7 13.7 0 0 1 46.5 46.5 A13.7 13.7 0 0 1 68.0 29.9 A13.7 13.7 0 0 1 93.1 19.5 A13.7 13.7 0 0 1 120.0 16.0 A13.7 13.7 0 0 1 146.9 19.5 A13.7 13.7 0 0 1 172.0 29.9 A13.7 13.7 0 0 1 193.5 46.5 A13.7 13.7 0 0 1 210.1 68.0 A13.7 13.7 0 0 1 220.5 93.1 A13.7 13.7 0 0 1 224.0 120.0 Z" fill="url(#gold)"/>
+  <circle cx="120" cy="120" r="98" fill="#1c2b57"/>
+  <circle cx="120" cy="120" r="62" fill="#111a38" stroke="url(#gold)" stroke-width="4"/>
+
+  <path d="M8 240 H50 V276 H8 L20 258 Z M232 240 H190 V276 H232 L220 258 Z" fill="#8f1f3b"/>
+  <rect x="30" y="230" width="180" height="40" rx="3" fill="#cf3357"/>
+
+  <text class="rank" id="rank" x="120" y="128">12</text>
+  <text class="small" x="120" y="86">LEVEL</text>
+</svg>
+""" }, { class = "people", children = [{ kind = "button", text = "Mira" }, { kind = "button", text = "Kofi" }, { kind = "button", text = "Bartholomew" }] }] }
+crop = ".badge"
+
+[[picture]]
+name = "step-4"
+step = 4
+app = ""
+allows = "reaches past its window's content"
+stage = { class = "page", children = [{ svg = """
+<svg class="badge" viewBox="0 0 240 280">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffedb0"/>
+      <stop offset="1" stop-color="#d0902c"/>
+    </linearGradient>
+    <path id="over" d="M46 120 A74 74 0 0 1 194 120"/>
+  </defs>
+
+  <path d="M224.0 120.0 A13.7 13.7 0 0 1 220.5 146.9 A13.7 13.7 0 0 1 210.1 172.0 A13.7 13.7 0 0 1 193.5 193.5 A13.7 13.7 0 0 1 172.0 210.1 A13.7 13.7 0 0 1 146.9 220.5 A13.7 13.7 0 0 1 120.0 224.0 A13.7 13.7 0 0 1 93.1 220.5 A13.7 13.7 0 0 1 68.0 210.1 A13.7 13.7 0 0 1 46.5 193.5 A13.7 13.7 0 0 1 29.9 172.0 A13.7 13.7 0 0 1 19.5 146.9 A13.7 13.7 0 0 1 16.0 120.0 A13.7 13.7 0 0 1 19.5 93.1 A13.7 13.7 0 0 1 29.9 68.0 A13.7 13.7 0 0 1 46.5 46.5 A13.7 13.7 0 0 1 68.0 29.9 A13.7 13.7 0 0 1 93.1 19.5 A13.7 13.7 0 0 1 120.0 16.0 A13.7 13.7 0 0 1 146.9 19.5 A13.7 13.7 0 0 1 172.0 29.9 A13.7 13.7 0 0 1 193.5 46.5 A13.7 13.7 0 0 1 210.1 68.0 A13.7 13.7 0 0 1 220.5 93.1 A13.7 13.7 0 0 1 224.0 120.0 Z" fill="url(#gold)"/>
+  <circle cx="120" cy="120" r="98" fill="#1c2b57"/>
+  <circle cx="120" cy="120" r="62" fill="#111a38" stroke="url(#gold)" stroke-width="4"/>
+
+  <path d="M8 240 H50 V276 H8 L20 258 Z M232 240 H190 V276 H232 L220 258 Z" fill="#8f1f3b"/>
+  <rect x="30" y="230" width="180" height="40" rx="3" fill="#cf3357"/>
+
+  <text class="rank" id="rank" x="120" y="128">12</text>
+  <text class="small" x="120" y="86">LEVEL</text>
+  <text class="rim">
+    <textPath id="title" href="#over" startOffset="50%">MASTER BAKER</textPath>
+  </text>
+</svg>
+""" }, { class = "people", children = [{ kind = "button", text = "Mira" }, { kind = "button", text = "Kofi" }, { kind = "button", text = "Bartholomew" }] }] }
+crop = ".badge"
+
+[[picture]]
+name = "step-5"
+step = 5
+app = ""
+allows = "reaches past its window's content"
+stage = { class = "page", children = [{ svg = """
+<svg class="badge" viewBox="0 0 240 280">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffedb0"/>
+      <stop offset="1" stop-color="#d0902c"/>
+    </linearGradient>
+    <path id="over" d="M46 120 A74 74 0 0 1 194 120"/>
+    <path id="under" d="M34 120 A86 86 0 0 0 206 120"/>
+  </defs>
+
+  <path d="M224.0 120.0 A13.7 13.7 0 0 1 220.5 146.9 A13.7 13.7 0 0 1 210.1 172.0 A13.7 13.7 0 0 1 193.5 193.5 A13.7 13.7 0 0 1 172.0 210.1 A13.7 13.7 0 0 1 146.9 220.5 A13.7 13.7 0 0 1 120.0 224.0 A13.7 13.7 0 0 1 93.1 220.5 A13.7 13.7 0 0 1 68.0 210.1 A13.7 13.7 0 0 1 46.5 193.5 A13.7 13.7 0 0 1 29.9 172.0 A13.7 13.7 0 0 1 19.5 146.9 A13.7 13.7 0 0 1 16.0 120.0 A13.7 13.7 0 0 1 19.5 93.1 A13.7 13.7 0 0 1 29.9 68.0 A13.7 13.7 0 0 1 46.5 46.5 A13.7 13.7 0 0 1 68.0 29.9 A13.7 13.7 0 0 1 93.1 19.5 A13.7 13.7 0 0 1 120.0 16.0 A13.7 13.7 0 0 1 146.9 19.5 A13.7 13.7 0 0 1 172.0 29.9 A13.7 13.7 0 0 1 193.5 46.5 A13.7 13.7 0 0 1 210.1 68.0 A13.7 13.7 0 0 1 220.5 93.1 A13.7 13.7 0 0 1 224.0 120.0 Z" fill="url(#gold)"/>
+  <circle cx="120" cy="120" r="98" fill="#1c2b57"/>
+  <circle cx="120" cy="120" r="62" fill="#111a38" stroke="url(#gold)" stroke-width="4"/>
+
+  <path d="M8 240 H50 V276 H8 L20 258 Z M232 240 H190 V276 H232 L220 258 Z" fill="#8f1f3b"/>
+  <rect x="30" y="230" width="180" height="40" rx="3" fill="#cf3357"/>
+
+  <text class="rank" id="rank" x="120" y="128">12</text>
+  <text class="small" x="120" y="86">LEVEL</text>
+  <text class="rim">
+    <textPath id="title" href="#over" startOffset="50%">MASTER BAKER</textPath>
+  </text>
+  <text class="rim">
+    <textPath href="#under" startOffset="50%">SINCE 2019</textPath>
+  </text>
+</svg>
+""" }, { class = "people", children = [{ kind = "button", text = "Mira" }, { kind = "button", text = "Kofi" }, { kind = "button", text = "Bartholomew" }] }] }
+crop = ".badge"
+
+[[picture]]
+name = "step-5-wrong"
+step = 5
+app = ""
+allows = "reaches past its window's content"
+stage = { class = "page", children = [{ svg = """
+<svg class="badge" viewBox="0 0 240 280">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffedb0"/>
+      <stop offset="1" stop-color="#d0902c"/>
+    </linearGradient>
+    <path id="over" d="M46 120 A74 74 0 0 1 194 120"/>
+    <path id="under" d="M206 120 A86 86 0 0 1 34 120"/>
+  </defs>
+
+  <path d="M224.0 120.0 A13.7 13.7 0 0 1 220.5 146.9 A13.7 13.7 0 0 1 210.1 172.0 A13.7 13.7 0 0 1 193.5 193.5 A13.7 13.7 0 0 1 172.0 210.1 A13.7 13.7 0 0 1 146.9 220.5 A13.7 13.7 0 0 1 120.0 224.0 A13.7 13.7 0 0 1 93.1 220.5 A13.7 13.7 0 0 1 68.0 210.1 A13.7 13.7 0 0 1 46.5 193.5 A13.7 13.7 0 0 1 29.9 172.0 A13.7 13.7 0 0 1 19.5 146.9 A13.7 13.7 0 0 1 16.0 120.0 A13.7 13.7 0 0 1 19.5 93.1 A13.7 13.7 0 0 1 29.9 68.0 A13.7 13.7 0 0 1 46.5 46.5 A13.7 13.7 0 0 1 68.0 29.9 A13.7 13.7 0 0 1 93.1 19.5 A13.7 13.7 0 0 1 120.0 16.0 A13.7 13.7 0 0 1 146.9 19.5 A13.7 13.7 0 0 1 172.0 29.9 A13.7 13.7 0 0 1 193.5 46.5 A13.7 13.7 0 0 1 210.1 68.0 A13.7 13.7 0 0 1 220.5 93.1 A13.7 13.7 0 0 1 224.0 120.0 Z" fill="url(#gold)"/>
+  <circle cx="120" cy="120" r="98" fill="#1c2b57"/>
+  <circle cx="120" cy="120" r="62" fill="#111a38" stroke="url(#gold)" stroke-width="4"/>
+
+  <path d="M8 240 H50 V276 H8 L20 258 Z M232 240 H190 V276 H232 L220 258 Z" fill="#8f1f3b"/>
+  <rect x="30" y="230" width="180" height="40" rx="3" fill="#cf3357"/>
+
+  <text class="rank" id="rank" x="120" y="128">12</text>
+  <text class="small" x="120" y="86">LEVEL</text>
+  <text class="rim">
+    <textPath id="title" href="#over" startOffset="50%">MASTER BAKER</textPath>
+  </text>
+  <text class="rim">
+    <textPath href="#under" startOffset="50%">SINCE 2019</textPath>
+  </text>
+</svg>
+""" }, { class = "people", children = [{ kind = "button", text = "Mira" }, { kind = "button", text = "Kofi" }, { kind = "button", text = "Bartholomew" }] }] }
+crop = ".badge"
+
+[[picture]]
+name = "step-6"
+step = 6
+stage = { class = "page", children = [{ svg = """
+<svg class="badge" viewBox="0 0 240 280">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffedb0"/>
+      <stop offset="1" stop-color="#d0902c"/>
+    </linearGradient>
+    <path id="over" d="M46 120 A74 74 0 0 1 194 120"/>
+    <path id="under" d="M34 120 A86 86 0 0 0 206 120"/>
+  </defs>
+
+  <path d="M224.0 120.0 A13.7 13.7 0 0 1 220.5 146.9 A13.7 13.7 0 0 1 210.1 172.0 A13.7 13.7 0 0 1 193.5 193.5 A13.7 13.7 0 0 1 172.0 210.1 A13.7 13.7 0 0 1 146.9 220.5 A13.7 13.7 0 0 1 120.0 224.0 A13.7 13.7 0 0 1 93.1 220.5 A13.7 13.7 0 0 1 68.0 210.1 A13.7 13.7 0 0 1 46.5 193.5 A13.7 13.7 0 0 1 29.9 172.0 A13.7 13.7 0 0 1 19.5 146.9 A13.7 13.7 0 0 1 16.0 120.0 A13.7 13.7 0 0 1 19.5 93.1 A13.7 13.7 0 0 1 29.9 68.0 A13.7 13.7 0 0 1 46.5 46.5 A13.7 13.7 0 0 1 68.0 29.9 A13.7 13.7 0 0 1 93.1 19.5 A13.7 13.7 0 0 1 120.0 16.0 A13.7 13.7 0 0 1 146.9 19.5 A13.7 13.7 0 0 1 172.0 29.9 A13.7 13.7 0 0 1 193.5 46.5 A13.7 13.7 0 0 1 210.1 68.0 A13.7 13.7 0 0 1 220.5 93.1 A13.7 13.7 0 0 1 224.0 120.0 Z" fill="url(#gold)"/>
+  <circle cx="120" cy="120" r="98" fill="#1c2b57"/>
+  <circle cx="120" cy="120" r="62" fill="#111a38" stroke="url(#gold)" stroke-width="4"/>
+
+  <path d="M8 240 H50 V276 H8 L20 258 Z M232 240 H190 V276 H232 L220 258 Z" fill="#8f1f3b"/>
+  <rect x="30" y="230" width="180" height="40" rx="3" fill="#cf3357"/>
+
+  <text class="rank" id="rank" x="120" y="128">7</text>
+  <text class="small" x="120" y="86">LEVEL</text>
+  <text class="rim">
+    <textPath id="title" href="#over" startOffset="50%">KEEPER OF THE KEYS</textPath>
+  </text>
+  <text class="rim">
+    <textPath href="#under" startOffset="50%">SINCE 2019</textPath>
+  </text>
+  <text class="name" id="name" x="120" y="251">Bartholomew Fitzgerald-Jones</text>
+</svg>
+""" }, { class = "people", children = [{ kind = "button", text = "Mira" }, { kind = "button", text = "Kofi" }, { kind = "button", text = "Bartholomew" }] }] }
+app = ""
+allows = "reaches past its window's content"
+crop = ".page"
+
+[[picture]]
+name = "step-7"
+step = 7
+crop = ".page"
+do = [["click", ".people button:nth-child(3)"], ["point", "window", 590, 420], ["wait", 0.4]]
+
+[[picture]]
+name = "answer"
+step = 7
+app = ""
+allows = "reaches past its window's content"
+css = """
+/* A badge for every member */
+
+.page {
+    width: 100%;
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    background: radial-gradient(#2c3a66, #0c1124);
+}
+
+.badge {
+    width: 300px;
+    height: 350px;
+}
+
+.people {
+    flex-direction: row;
+    gap: 10px;
+}
+
+.rank {
+    fill: url(#gold);
+    font-size: 60px;
+    font-weight: bold;
+    text-anchor: middle;
+    dominant-baseline: central;
+}
+
+.small {
+    fill: #9fb0e0;
+    font-size: 15px;
+    font-weight: bold;
+    text-anchor: middle;
+}
+
+.rim {
+    fill: white;
+    font-size: 17px;
+    font-weight: bold;
+    text-anchor: middle;
+    transform-origin: 120px 120px;
+    animation: round 8s linear infinite;
+}
+
+.name {
+    fill: white;
+    font-size: 23px;
+    font-weight: bold;
+    text-anchor: middle;
+    dominant-baseline: central;
+}
+
+@keyframes round { to { rotate: 360deg; } }
+"""
+stage = { class = "page", children = [{ svg = """
+<svg class="badge" viewBox="0 0 240 280">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffedb0"/>
+      <stop offset="1" stop-color="#d0902c"/>
+    </linearGradient>
+    <path id="over" d="M46 120 A74 74 0 0 1 194 120"/>
+    <path id="under" d="M34 120 A86 86 0 0 0 206 120"/>
+  </defs>
+
+  <path d="M224.0 120.0 A13.7 13.7 0 0 1 220.5 146.9 A13.7 13.7 0 0 1 210.1 172.0 A13.7 13.7 0 0 1 193.5 193.5 A13.7 13.7 0 0 1 172.0 210.1 A13.7 13.7 0 0 1 146.9 220.5 A13.7 13.7 0 0 1 120.0 224.0 A13.7 13.7 0 0 1 93.1 220.5 A13.7 13.7 0 0 1 68.0 210.1 A13.7 13.7 0 0 1 46.5 193.5 A13.7 13.7 0 0 1 29.9 172.0 A13.7 13.7 0 0 1 19.5 146.9 A13.7 13.7 0 0 1 16.0 120.0 A13.7 13.7 0 0 1 19.5 93.1 A13.7 13.7 0 0 1 29.9 68.0 A13.7 13.7 0 0 1 46.5 46.5 A13.7 13.7 0 0 1 68.0 29.9 A13.7 13.7 0 0 1 93.1 19.5 A13.7 13.7 0 0 1 120.0 16.0 A13.7 13.7 0 0 1 146.9 19.5 A13.7 13.7 0 0 1 172.0 29.9 A13.7 13.7 0 0 1 193.5 46.5 A13.7 13.7 0 0 1 210.1 68.0 A13.7 13.7 0 0 1 220.5 93.1 A13.7 13.7 0 0 1 224.0 120.0 Z" fill="url(#gold)"/>
+  <circle cx="120" cy="120" r="98" fill="#1c2b57"/>
+  <circle cx="120" cy="120" r="62" fill="#111a38" stroke="url(#gold)" stroke-width="4"/>
+
+  <path d="M8 240 H50 V276 H8 L20 258 Z M232 240 H190 V276 H232 L220 258 Z" fill="#8f1f3b"/>
+  <rect x="30" y="230" width="180" height="40" rx="3" fill="#cf3357"/>
+
+  <text class="rank" id="rank" x="120" y="128">12</text>
+  <text class="small" x="120" y="86">LEVEL</text>
+  <text class="rim">
+    <textPath id="title" href="#over" startOffset="50%">MASTER BAKER</textPath>
+  </text>
+  <text class="rim">
+    <textPath href="#under" startOffset="50%">SINCE 2019</textPath>
+  </text>
+  <text class="name" id="name" x="120" y="251">Mira</text>
+</svg>
+""" }, { class = "people", children = [{ kind = "button", text = "Mira" }, { kind = "button", text = "Kofi" }, { kind = "button", text = "Bartholomew" }] }] }
+crop = ".badge"
+moving = true
+scale = 1.6
+clip = { seconds = 8.0, fps = 20, start = [], later = [] }

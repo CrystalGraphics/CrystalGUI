@@ -45,14 +45,14 @@ public final class ViewContainerRegistry {
      *
      * <p><b>Kept beside the text rather than folded into it</b>, because the badge's own rules are shared
      * by every container on the rail: a caller that wanted a green dot and could only send a string would
-     * have to be styled by writing the colour into {@code .__dot__}, which is the Problems count's rule
+     * have to be styled by writing the colour into {@code :state(dot)}, which is the Problems count's rule
      * too. One green run would turn every count on the rail green.</p>
      *
      * <p>Not on {@link #onDidChangeBadge} either — it is a {@code Pair}, and widening it would touch both
      * rails' subscriptions to carry something they can already ask for. The style is read at the moment
      * the signal is handled, so the two cannot disagree.</p>
      */
-    private final Map<String, String> badgeStyles = new LinkedHashMap<>();
+    private final Map<String, String> badgeStates = new LinkedHashMap<>();
 
     /**
      * A container's badge changed — {@code (containerId, text)}, with a null text meaning cleared.
@@ -113,27 +113,27 @@ public final class ViewContainerRegistry {
     }
 
     /**
-     * The same, with a style class the rail puts on the badge — see {@link #badgeStyles}.
+     * The same, with a state the rail gives the badge — see {@link #badgeStates}.
      *
-     * <p>The class is compared as part of "did anything change", not only the text. Without that, moving a
+     * <p>The state is compared as part of "did anything change", not only the text. Without that, moving a
      * badge from one kind to another while the text stays {@link #DOT} — a container that is both busy and
      * has news — would be discarded as a no-op and the rail would keep the first colour forever.</p>
      */
-    public void setBadge(String containerId, @Nullable String text, @Nullable String styleClass) {
+    public void setBadge(String containerId, @Nullable String text, @Nullable String state) {
         if (containerId == null) return;
         boolean clearing = text == null || text.isEmpty();
-        String wantedStyle = clearing ? null : styleClass;
+        String wantedState = clearing ? null : state;
         if (java.util.Objects.equals(badges.get(containerId), text)
-                && java.util.Objects.equals(badgeStyles.get(containerId), wantedStyle)) {
+                && java.util.Objects.equals(badgeStates.get(containerId), wantedState)) {
             return;
         }
         if (clearing) {
             badges.remove(containerId);
-            badgeStyles.remove(containerId);
+            badgeStates.remove(containerId);
         } else {
             badges.put(containerId, text);
-            if (wantedStyle == null) badgeStyles.remove(containerId);
-            else badgeStyles.put(containerId, wantedStyle);
+            if (wantedState == null) badgeStates.remove(containerId);
+            else badgeStates.put(containerId, wantedState);
         }
         onDidChangeBadge.emit(containerId, text);
     }
@@ -145,7 +145,7 @@ public final class ViewContainerRegistry {
 
     /** The style class {@link #setBadge(String, String, String)} was given, or null. */
     @Nullable
-    public String badgeStyleOf(String containerId) {
-        return badgeStyles.get(containerId);
+    public String badgeStateOf(String containerId) {
+        return badgeStates.get(containerId);
     }
 }

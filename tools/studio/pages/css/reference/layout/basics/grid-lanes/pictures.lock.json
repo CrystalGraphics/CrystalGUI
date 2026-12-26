@@ -1,0 +1,30 @@
+{
+ "direction": {
+  "inputs": "66a19ebbd2b943da",
+  "file": "0f06a2a5621dfa1d"
+ },
+ "make": {
+  "inputs": "1e75aff1d30e2c6a",
+  "file": "353fb3ee12543864"
+ },
+ "overview": {
+  "inputs": "f1c757024dba9aaf",
+  "file": "f48d2f3449ef6810"
+ },
+ "pack": {
+  "inputs": "ef287a94b6055054",
+  "file": "e88eabc7a8d61efc"
+ },
+ "shorthand": {
+  "inputs": "3d8adc6ab332171f",
+  "file": "127e84ca4699773e"
+ },
+ "span": {
+  "inputs": "995c42d6a43fe262",
+  "file": "4ea4e2e9369451d5"
+ },
+ "tolerance": {
+  "inputs": "363310ff1d9aad2f",
+  "file": "4fcbb4315fb2c599"
+ }
+}

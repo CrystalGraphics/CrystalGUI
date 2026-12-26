@@ -31,11 +31,12 @@ import com.crystalgui.style.StyleGroup;
 import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.ui.dom.ViewTransition;
 import com.crystalgui.core.notify.NotificationService;
 import com.crystalgui.desktop.notification.NotificationBalloons;
 import com.crystalgui.widget.overlay.ContextMenu;
 import com.crystalgui.ui.box.Box;
-import com.crystalgui.ui.service.Animation;
+import com.crystalgui.ui.service.FrameScheduler;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.input.keymap.KeyChord;
 import com.crystalgui.ui.input.keymap.Keymap;
@@ -71,21 +72,21 @@ import java.util.concurrent.atomic.AtomicBoolean;
  */
 public class Desktop extends UIElement implements DataProvider {
 
-    /** The cascade identity `ua/desktop.css` names. @see com.crystalgui.ui.dom.Name */
+    /** The cascade identity `desktop/desktop.css` names. @see com.crystalgui.ui.dom.Name */
     public static final Name NAME = DesktopKinds.DESKTOP;
 
     /** The layer frames live on, and the work area they are bounded by. */
-    public static final String WINDOW_LAYER_CLASS = "__windows__";
+    public static final String WINDOW_LAYER_CLASS = "desktop-windows";
 
     private final WindowLayer windows = new WindowLayer();
 
     /** @see #overlayLayer() */
     private final UIElement overlayLayer = new UIElement();
 
-    /** The geometry class for the dialog band — {@code desktop .__overlays__}. */
-    public static final String OVERLAY_LAYER_CLASS = "__overlays__";
+    /** The geometry class for the dialog band — {@code .desktop-overlays}. */
+    public static final String OVERLAY_LAYER_CLASS = "desktop-overlays";
     /** While an application's screen is up over the game, with the desktop's own screen closed. */
-    public static final String SCREEN_OVER_GAME_CLASS = "__screen-over-game__";
+    public static final String SCREEN_OVER_GAME_STATE = "screen-over-game";
 
     /**
      * The one compositor on {@code document}, attached on first use. The compositor names the document, never
@@ -139,7 +140,7 @@ public class Desktop extends UIElement implements DataProvider {
         whileConnected(() -> document().focus().onDidChangeFocus.connect(this::focusMoved));
         StyleGroup.defaultPipeline(getStyle().getLayoutGroup(),
                 l -> l.flexDirection(FlexDirection.COLUMN));
-        // THE CLASS IS THE WHOLE OF THE LAYER'S GEOMETRY. Without it `desktop .__windows__` matches
+        // THE CLASS IS THE WHOLE OF THE LAYER'S GEOMETRY. Without it `.desktop-windows` matches
         // nothing, the work area sizes to content, and its children are all absolutely positioned --
         // so it measures 0x0 and every rule that reads the work area quietly stands down instead of
         // failing: no clamp, no cascade, windows written wherever they were asked to go.
@@ -204,7 +205,7 @@ public class Desktop extends UIElement implements DataProvider {
     }
 
     // Live (full size) while any window exists, or when the desktop is the surface; see syncPresence.
-    // The geometry is the sheet's (ua/desktop.css `desktop`, `desktop.__live__`), never a stylesheet's to move
+    // The geometry is the sheet's (desktop/desktop.css `desktop`, `desktop:state(live)`), never a stylesheet's to move
     // beyond that: a theme styles what the desktop paints, not where the compositor sits.
     // Live is the REGISTRY, not the window layer: the layer holds only visible windows, so minimising the
     // last one would collapse the desktop and its taskbar.
@@ -220,14 +221,15 @@ public class Desktop extends UIElement implements DataProvider {
     @Nullable
     private UIDocument suspendedIn;
 
-    public static final String LIVE_CLASS = "__live__";
+    /** On a desktop with something to show, which the sheet sizes full. */
+    public static final String LIVE_STATE = "live";
 
     /** Whether this desktop is being painted as the whole surface rather than over someone's screen. */
     private boolean coversSurface;
 
     /**
      * Whether the desktop is painted as the whole surface, taskbar and all, rather than its window layer over another
-     * screen: what its live class answers. Its host says so each frame. On the document.
+     * screen: what its live state answers. Its host says so each frame. On the document.
      */
     public void setCoversSurface(boolean covers) {
         if (covers == coversSurface) return;
@@ -236,17 +238,12 @@ public class Desktop extends UIElement implements DataProvider {
     }
 
     private void syncPresence() {
-        // A class, not a size: ua/desktop.css sizes `desktop.__live__` full and the base rule takes no space,
+        // A state, not a size: desktop/desktop.css sizes `desktop:state(live)` full and the base rule takes no space,
         // so forgetting it fails safe. Live when the desktop is the surface (its taskbar always shows) or
         // holds a window or an application's screen; one laid over a game screen with none stays zero-sized.
-        setClass(this, LIVE_CLASS, coversSurface || isLive() || showsScreen());
+        setState(LIVE_STATE, coversSurface || isLive() || showsScreen());
         // AN APPLICATION'S SCREEN OVER THE GAME IS THE WHOLE WINDOW: the taskbar, not drawn there, takes no space.
-        setClass(this, SCREEN_OVER_GAME_CLASS, !coversSurface && showsScreen());
-    }
-
-    private static void setClass(UIElement node, String className, boolean on) {
-        if (on) node.addClass(className);
-        else node.removeClass(className);
+        setState(SCREEN_OVER_GAME_STATE, !coversSurface && showsScreen());
     }
 
     /** The window manager: stacking, the active window, placement, snapping, the HUD. */
@@ -460,25 +457,23 @@ public class Desktop extends UIElement implements DataProvider {
         }
         // PROGRAMMATIC, so focus rings: nobody pointed at this window, so a keyboard user needs to be
         // told where focus went. The ring lands on whatever inside it takes focus -- never on the frame,
-        // which ua/core.css exempts along with every other pane-sized widget.
+        // which base/focus.css exempts along with every other pane-sized widget.
         windowManager.activate(frame, true);
         return frame;
     }
 
     /**
-     * Runs {@code hook} every frame of the desktop's document, for as long as the desktop is on it; a hook that answers
-     * false ends.
+     * Runs {@code hook} every frame of the desktop's document, for as long as the desktop is on it, until its connection
+     * is disconnected; {@link Connection#DISCONNECTED} when the desktop is on no document.
      *
      * <pre>{@code
-     * desktop.everyFrame(delta -> {
-     *     poll();
-     *     return true;
-     * });
+     * Connection watch = desktop.everyFrame(delta -> poll());
+     * watch.disconnect();                                   // stops it
      * }</pre>
      */
-    public void everyFrame(Animation.Hook hook) {
+    public Connection everyFrame(FrameScheduler.Hook hook) {
         UIDocument shell = document();
-        if (shell != null) shell.animation().every(windows, hook);
+        return shell != null ? shell.scheduler().every(windows, hook) : Connection.DISCONNECTED;
     }
 
     /** Puts a hidden window back on the layer. Driven by {@link WindowFrame#show}, which owns the state. */
@@ -694,7 +689,7 @@ public class Desktop extends UIElement implements DataProvider {
     private final List<WindowFrame> hideAfterRestore = new ArrayList<>();
 
     /** On a loading window's content: what an application's window shows until it has built. */
-    public static final String LOADING_CLASS = "__loading__";
+    public static final String LOADING_STATE = "loading";
 
     /** Each launching application's loading window, by its kind's id. @see #openLoadingWindow */
     private final Map<String, WindowFrame> loading = new HashMap<>();
@@ -726,7 +721,7 @@ public class Desktop extends UIElement implements DataProvider {
         // its window takes this one's place.
         frame.setApplication(kind).markApplicationMain();
         frame.setTheme(kind.theme());
-        frame.content().addClass(LOADING_CLASS);
+        frame.content().setState(LOADING_STATE, true);
         UIElement own = kind.makeLoadingView();
         frame.content().append(own != null ? own : new LoadingMark(kind.icon(), kind.displayName()));
         SessionRecord.Placement remembered = placementOfApplication(kind.id());
@@ -776,8 +771,6 @@ public class Desktop extends UIElement implements DataProvider {
 
     /** A frame this short is steady; this many in a row, the application has stopped holding the thread. */
     private static final float STEADY_FRAME_SECONDS = 0.04f;
-    /** The view fades in this long after the mark begins to leave; it ends with the mark's growth. @see WindowAnimator */
-    private static final long CROSSFADE_DELAY_NANOS = 100_000_000L;
     private static final int STEADY_FRAMES = 6, MAX_STEADY_WAIT_FRAMES = 300;
 
     /** {@code successor} where {@code starter} was on the taskbar, then the starter gone. */
@@ -787,14 +780,14 @@ public class Desktop extends UIElement implements DataProvider {
             // FLYING TO THE TASKBAR: replaced mid-flight the flight is cut, so the application waits hidden for it to land.
             // The starter's hook: an application gone meanwhile (closed, shown as a screen) takes the starter with it
             successor.hide();
-            flying.animation().every(starter, delta -> {
+            flying.scheduler().every(starter, (delta, self) -> {
                 if (successor.state() == WindowState.DESTROYED) {
                     starter.destroy();
-                    return false;
+                    { self.disconnect(); return; }
                 }
-                if (starter.isMinimizing() && starter.state() != WindowState.HIDDEN) return true;
+                if (starter.isMinimizing() && starter.state() != WindowState.HIDDEN) return;
                 replaceLoading(starter, successor);
-                return false;
+                { self.disconnect(); return; }
             });
             return;
         }
@@ -823,9 +816,8 @@ public class Desktop extends UIElement implements DataProvider {
         starter.setStackOrder(WindowManager.PINNED_BAND - 1);
         // THE APPLICATION IS NOT SEEN UNTIL THE VIEW COMES UP: beneath the glass it showed through as a dark ghost from the
         // swap, a crossfade begun long before the mark had moved.
-        successor.addClass(WindowFrame.HANDOVER_CLASS);
+        successor.setState(WindowFrame.HANDOVER_STATE, true);
         int[] state = { 0, 0 };   // smooth frames in a row, frames waited
-        long[] leaving = { 0L };   // when the mark began to leave
         boolean[] over = { false }, fading = { false };
         // EITHER WINDOW GOING ENDS IT, heard as a signal: a hook goes with its owner, and with a desktop put away
         starter.onDestroyed.connect(() -> {
@@ -846,34 +838,29 @@ public class Desktop extends UIElement implements DataProvider {
             UIDocument at = starter.document();
             if (at == null || over[0]) return Connection.DISCONNECTED;
             boolean[] stopped = { false };
-            at.animation().every(starter, delta -> {
-                if (stopped[0] || over[0]) return false;
+            at.scheduler().every(starter, (delta, self) -> {
+                if (stopped[0] || over[0]) { self.disconnect(); return; }
                 if (fading[0] || starter.isClosing()) {
                     // A FADE THE PUT-AWAY CUT ends here; a starter closed by hand takes its unseen application with it
                     if (!fading[0] && successor.state() != WindowState.DESTROYED) successor.destroy();
                     over[0] = true;
                     starter.destroy();
-                    return false;
+                    { self.disconnect(); return; }
                 }
-                if (leaving[0] == 0L) {
-                    // AND NOTHING STILL LOADING: the application's restore lands in replies over many frames, and one
-                    // landing after the mark began to leave stopped it mid-growth
-                    state[0] = delta <= STEADY_FRAME_SECONDS && !filesInFlight() ? state[0] + 1 : 0;
-                    if (state[0] < STEADY_FRAMES && ++state[1] < MAX_STEADY_WAIT_FRAMES) return true;
-                    LoadingMark.leaveInPlace(starter);
-                    leaving[0] = System.nanoTime();
-                }
-                // THE VIEW COMES UP 100 ms INTO THE MARK'S GROWTH, not as it begins: begun with it, the view was settled
-                // before the mark had gone
-                if (System.nanoTime() - leaving[0] < CROSSFADE_DELAY_NANOS) return true;
-                successor.removeClass(WindowFrame.HANDOVER_CLASS);
-                successor.playFadeIn();
+                // AND NOTHING STILL LOADING: the application's restore lands in replies over many frames, and one
+                // landing after the mark began to leave stopped it mid-growth
+                state[0] = delta <= STEADY_FRAME_SECONDS && !filesInFlight() ? state[0] + 1 : 0;
+                if (state[0] < STEADY_FRAMES && ++state[1] < MAX_STEADY_WAIT_FRAMES) return;
+                LoadingMark.leaveInPlace(starter);
+                // The cross-fade comes up 100 ms into the mark's growth, the sheet's delay; the application stays barely
+                // drawn until then
+                successor.playFadeIn(() -> successor.setState(WindowFrame.HANDOVER_STATE, false));
                 fading[0] = true;
                 starter.playTakeoverFade(() -> {
                     over[0] = true;
                     starter.destroy();
                 });
-                return false;
+                { self.disconnect(); return; }
             });
             return () -> stopped[0] = true;
         });
@@ -935,10 +922,9 @@ public class Desktop extends UIElement implements DataProvider {
         UIDocument window = document();
         if (window == null) return;
         restorePassArmed = true;
-        window.animation().every(this, deltaSeconds -> {
+        window.scheduler().nextFrame(this, () -> {
             restorePassArmed = false;
             runRestorePass();
-            return false;
         });
     }
 
@@ -1209,7 +1195,9 @@ public class Desktop extends UIElement implements DataProvider {
 
         @Override
         public UIElement insertAt(int index, UIElement child) {
-            if (!(child instanceof WindowFrame) && child != hosted && child != overlays && child != screen) {
+            // The fourth: a maximise's or a snap's view transition, whose overlay the layer holds while it plays
+            if (!(child instanceof WindowFrame) && child != hosted && child != overlays && child != screen
+                    && !ViewTransition.isOverlay(child)) {
                 throw new UnsupportedOperationException(
                         "The desktop's window layer holds WindowFrames — use Desktop.addWindow(frame)");
             }
@@ -1261,9 +1249,8 @@ public class Desktop extends UIElement implements DataProvider {
         protected void connected() {
             super.connected();
             UIDocument document = document();
-            if (document != null) document.animation().afterLayout(this, delta -> {
+            if (document != null) document.scheduler().afterLayout(this, delta -> {
                 placeAndClamp();
-                return true;
             });
         }
 

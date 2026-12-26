@@ -1,0 +1,784 @@
+/* Frame profiler: its window, timeline and tabs.
+ *
+ *   frameprofiler
+ *     .profiler-toolbar
+ *       .profiler-record           :state(recording)
+ *       .profiler-live             :state(following) while it shows the newest frame
+ *       .profiler-export-note  .profiler-stats
+ *     framestrip  framescrollbar   every frame, a bar each
+ *     .profiler-preview            the frame under the pointer
+ *     .profiler-header             the chosen frame
+ *       .profiler-headline  .profiler-figure (:state(mostly-untracked))  .profiler-absent
+ *       .profiler-caption  .profiler-spacer
+ *       .profiler-badge            :state(following)
+ *     splitview
+ *       flamechart
+ *         .flame-detail            :state(hint) with nothing under the pointer
+ *         .flame-row               .flame-label, then a timelineruler or a spantrack
+ *         .flame-empty
+ *       tabview                    zonestab  calltreetab  counterstab  hintstab  chainstab  comparetab
+ *                                  screentab  bufferstab  animationstab
+ *     .profiler-footer
+ *   profilersettings               the page its cog opens
+ *
+ * Each tab's pieces are listed above its rules. A strip or a track is drawn by Java, which reads its colours from
+ * background-color, color and border-color. A theme sets --profiler-* (themes/base.css, The profiler).
+ */
+
+frameprofiler {
+    width: 100%;
+    height: 100%;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px;
+    background: var(--profiler-timeline-bg);
+    color: var(--profiler-metric-fg);
+    font-family: var(--font-ui);
+    font-size: var(--font-size-title);
+}
+
+/* ── Toolbar ─────────────────────────────────────────────────────────────────────────────────────────────────────── */
+
+.profiler-toolbar {
+    width: 100%;
+    min-width: 0;
+    height: 52px;
+    flex-direction: row;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 4px;
+
+    button {
+        height: 48px;
+        min-height: 0;
+        padding-left: 18px;
+        padding-right: 18px;
+        border-radius: var(--radius-control);
+        background: none;
+        color: var(--profiler-heading-fg);
+        font-size: var(--font-size-title);
+
+        &:hover {
+            background: var(--hover-bg);
+            color: var(--profiler-metric-fg);
+        }
+
+        &:active { background: var(--pressed-bg); }
+        &:state(recording) { color: var(--profiler-recording-fg); }
+
+        &:state(following) {
+            background: var(--profiler-live-bg);
+            color: var(--profiler-live-fg);
+        }
+    }
+}
+
+.profiler-spacer {
+    width: 0;
+    flex-grow: 1;
+}
+
+.profiler-export-note,
+.profiler-stats {
+    width: 0;
+    min-width: 0;
+    flex-grow: 1;
+    flex-shrink: 1;
+    margin-left: 24px;
+    color: var(--profiler-caption-fg);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.profiler-stats {
+    font-family: var(--font-mono);
+    font-size: var(--font-size-body);
+    text-align: right;
+}
+
+/* ── Every frame, and the one under the pointer ──────────────────────────────────────────────────────────────────── */
+
+framestrip,
+framescrollbar {
+    width: 100%;
+    border-color: var(--profiler-playhead);
+    border-radius: var(--radius-panel);
+    background: var(--profiler-strip-bg);
+}
+
+framestrip {
+    height: 144px;
+    min-height: 64px;
+    flex-shrink: 1;
+    color: var(--profiler-bar-good);
+    font-family: var(--font-mono);
+    font-size: var(--font-size-label);
+}
+
+framescrollbar {
+    height: 24px;
+    flex-shrink: 0;
+    margin-top: -8px;
+    color: var(--profiler-scroll-thumb);
+}
+
+.profiler-preview {
+    position: absolute;
+    width: 400px;
+    height: 276px;
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px;
+    border: var(--border-width) solid var(--profiler-zone-ring);
+    border-radius: var(--radius-control);
+    background: var(--profiler-strip-bg);
+}
+
+.profiler-preview frameimage,
+screentab frameimage {
+    width: 100%;
+    height: 0;
+    flex-grow: 1;
+}
+
+/* ── The chosen frame ────────────────────────────────────────────────────────────────────────────────────────────── */
+
+.profiler-header {
+    width: 100%;
+    min-width: 0;
+    height: 64px;
+    flex-direction: row;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 12px;
+    padding-left: 8px;
+    padding-right: 8px;
+    overflow: hidden;
+}
+
+.profiler-headline {
+    margin-left: 12px;
+    margin-right: 12px;
+    color: var(--profiler-metric-fg);
+    font-family: var(--font-mono);
+    font-size: var(--font-size-heading);
+}
+
+.profiler-figure {
+    color: var(--profiler-heading-fg);
+    font-family: var(--font-mono);
+    font-size: var(--font-size-title);
+
+    &:state(mostly-untracked) { color: var(--profiler-untracked-fg); }
+}
+
+/* A number that hasn't arrived, which isn't zero: the GPU's come one to three frames late */
+.profiler-absent {
+    color: var(--profiler-pending);
+    font-family: var(--font-mono);
+    font-size: var(--font-size-title);
+    font-style: italic;
+}
+
+.profiler-caption {
+    margin-left: 16px;
+    color: var(--profiler-caption-fg);
+    font-size: var(--font-size-body);
+
+    .profiler-preview & {
+        flex-shrink: 0;
+        margin-left: 0;
+        font-family: var(--font-mono);
+    }
+}
+
+.profiler-badge {
+    padding: 4px 14px;
+    border-radius: var(--radius-control);
+    background: var(--profiler-badge-bg);
+    color: var(--profiler-caption-fg);
+    font-family: var(--font-mono);
+    font-size: var(--font-size-label);
+
+    &:state(following) {
+        background: var(--profiler-live-bg);
+        color: var(--profiler-live-fg);
+    }
+}
+
+/* ── Footer ──────────────────────────────────────────────────────────────────────────────────────────────────────── */
+
+.profiler-footer {
+    width: 100%;
+    min-width: 0;
+    height: 40px;
+    flex-direction: row;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 16px;
+    padding-left: 8px;
+
+    .profiler-caption {
+        width: 0;
+        min-width: 0;
+        flex-grow: 1;
+        margin-left: 0;
+        font-family: var(--font-mono);
+        font-size: var(--font-size-label);
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    button {
+        height: 36px;
+        min-height: 0;
+        padding-left: 16px;
+        padding-right: 16px;
+        background: none;
+        color: var(--profiler-playhead);
+        font-size: var(--font-size-body);
+
+        &:hover { background: var(--hover-bg); }
+    }
+}
+
+/* ── Flame chart ─────────────────────────────────────────────────────────────────────────────────────────────────── */
+
+frameprofiler splitview {
+    width: 100%;
+    height: 0;
+    min-height: 0;
+    flex-grow: 1;
+
+    &:state(vertical) > .split-divider {
+        height: 12px;
+        background: var(--profiler-timeline-bg);
+
+        &:hover,
+        &:active { background: var(--profiler-row-hover-bg); }
+    }
+}
+
+flamechart {
+    width: 100%;
+    height: 100%;
+    min-height: 80px;
+    flex-direction: column;
+    gap: 8px;
+    padding: 16px;
+    overflow: scroll;
+    border-radius: var(--radius-panel);
+    background: var(--profiler-panel-bg);
+}
+
+.flame-detail {
+    height: 32px;
+    flex-shrink: 0;
+    padding-left: 128px;
+    color: var(--profiler-metric-fg);
+    font-family: var(--font-mono);
+    font-size: var(--font-size-body);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+
+    &:state(hint) {
+        color: var(--profiler-caption-fg);
+        font-family: var(--font-ui);
+    }
+}
+
+.flame-row {
+    width: 100%;
+    flex-direction: row;
+    flex-shrink: 0;
+    align-items: flex-start;
+    gap: 16px;
+}
+
+.flame-label {
+    width: 112px;
+    flex-shrink: 0;
+    padding-top: 6px;
+    color: var(--profiler-caption-fg);
+    font-family: var(--font-mono);
+    font-size: var(--font-size-body);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+timelineruler {
+    width: 0;
+    flex-grow: 1;
+    color: var(--profiler-caption-fg);
+    font-family: var(--font-mono);
+    font-size: var(--font-size-label);
+}
+
+spantrack {
+    width: 0;
+    flex-grow: 1;
+    border-color: var(--profiler-zone-ring);
+    color: var(--profiler-zone-text);
+    font-family: var(--font-mono);
+    font-size: var(--font-size-body);
+}
+
+/* ── What the tabs share ─────────────────────────────────────────────────────────────────────────────────────────── */
+
+frameprofiler tabview {
+    width: 100%;
+    height: 100%;
+    min-height: 112px;
+    border-radius: var(--radius-panel);
+    background: var(--profiler-tabs-bg);
+    font-size: var(--font-size-title);
+}
+
+zonestab,
+calltreetab,
+counterstab,
+hintstab,
+chainstab,
+comparetab,
+screentab,
+bufferstab,
+animationstab {
+    width: 100%;
+    height: 100%;
+    flex-direction: column;
+    font-size: var(--font-size-title);
+
+    /* A height of its own: a list as tall as its contents would build every row */
+    tableview,
+    treeview,
+    scrollerview {
+        width: 100%;
+        height: 0;
+        flex-grow: 1;
+    }
+
+    .list-row:hover { background: var(--profiler-row-hover-bg); }
+    .list-row:state(selected) { background: var(--profiler-row-selected-bg); }
+
+    .table-cell {
+        font-family: var(--font-mono);
+        font-size: var(--font-size-body);
+    }
+
+    .table-header-cell {
+        color: var(--profiler-caption-fg);
+        font-size: var(--font-size-body);
+    }
+
+    .tree-twisty { margin-left: 8px; }
+}
+
+.flame-empty,
+.counters-empty,
+.hints-empty,
+.chains-empty,
+.animations-empty {
+    padding: 24px;
+    color: var(--profiler-caption-fg);
+    font-size: var(--font-size-title);
+}
+
+.flame-empty,
+.counters-empty { color: var(--profiler-pending); }
+
+/* ── Call tree and chains: a heading over a tree with columns of figures ─────────────────────────────────────────────
+ *
+ *   .call-side                              callees, and callers beside them
+ *     .call-heading                         .call-title, .call-cost
+ *     .call-row                             a tree row's contents, the same pieces
+ *   .chain-heading                          .chain-name, .chain-figure
+ *   .chain-row                              :state(wait), :state(stall)
+ */
+
+.call-side {
+    width: 100%;
+    min-width: 0;
+    height: 100%;
+    flex-direction: column;
+}
+
+.call-heading,
+.chain-heading {
+    width: 100%;
+    flex-direction: row;
+    flex-shrink: 0;
+    align-items: center;
+    padding: 12px 36px 4px 48px;
+
+    text {
+        color: var(--profiler-caption-fg);
+        font-size: var(--font-size-body);
+    }
+}
+
+.call-row,
+.chain-row {
+    width: 100%;
+    flex-direction: row;
+    align-items: center;
+    gap: 16px;
+    padding-right: 8px;
+    font-family: var(--font-mono);
+    font-size: var(--font-size-body);
+}
+
+.call-title,
+.chain-name {
+    width: 0;
+    min-width: 0;
+    flex-grow: 1;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.call-cost,
+.chain-figure {
+    flex-shrink: 0;
+    color: var(--profiler-caption-fg);
+    font-family: var(--font-mono);
+    font-size: var(--font-size-body);
+    text-align: right;
+}
+
+.call-cost { width: 144px; }
+.chain-figure { width: 160px; }
+
+.chain-row:state(wait) .chain-name { color: var(--profiler-caption-fg); }
+.chain-row:state(stall) :is(.chain-name, .chain-figure) { color: var(--profiler-hint-code-fg); }
+
+/* ── Counters ────────────────────────────────────────────────────────────────────────────────────────────────────────
+ *
+ *   countertrack                            :state(stale) with no reading this frame, :state(highlighted) from a hint
+ */
+
+counterstab {
+    padding-top: 12px;
+    padding-bottom: 12px;
+}
+
+countertrack {
+    width: 100%;
+    height: 68px;
+    flex-shrink: 0;
+    margin-bottom: 6px;
+    border-color: var(--profiler-playhead);
+    border-radius: var(--radius-control);
+    background: var(--profiler-strip-bg);
+    color: var(--profiler-bar-good);
+    font-family: var(--font-mono);
+    font-size: var(--font-size-label);
+
+    &:state(stale) { color: var(--profiler-pending); }
+    &:state(highlighted) { background: var(--profiler-row-selected-bg); }
+}
+
+/* ── Hints ───────────────────────────────────────────────────────────────────────────────────────────────────────────
+ *
+ *   .hint-row
+ *     .hint-head                            .hint-code, .hint-meta
+ *     .hint-text
+ *     .hint-links                           .hint-link, .hint-ref
+ */
+
+.hint-row {
+    width: 100%;
+    flex-direction: column;
+    gap: 6px;
+    padding: 16px;
+    border-radius: var(--radius-control);
+
+    &:hover { background: var(--profiler-row-hover-bg); }
+}
+
+.hint-head {
+    flex-direction: row;
+    align-items: center;
+    gap: 20px;
+}
+
+.hint-code {
+    color: var(--profiler-hint-code-fg);
+    font-family: var(--font-mono);
+    font-size: var(--font-size-title);
+}
+
+.hint-meta,
+.hint-ref {
+    color: var(--profiler-caption-fg);
+    font-size: var(--font-size-body);
+}
+
+.hint-ref { font-family: var(--font-mono); }
+
+.hint-text {
+    width: 100%;
+    color: var(--profiler-metric-fg);
+    font-size: var(--font-size-title);
+    white-space: normal;
+}
+
+.hint-links {
+    flex-direction: row;
+    gap: 12px;
+}
+
+.hint-link {
+    height: 40px;
+    min-height: 0;
+    padding-left: 12px;
+    padding-right: 12px;
+    background: none;
+    color: var(--profiler-playhead);
+    font-size: var(--font-size-body);
+
+    &:hover { background: var(--hover-bg); }
+}
+
+/* ── Compare ─────────────────────────────────────────────────────────────────────────────────────────────────────────
+ *
+ *   .compare-bar                            its buttons, and a .compare-side for each side
+ *   .compare-summary
+ *   .compare-cell                           :state(worse), :state(better)
+ */
+
+comparetab { gap: 8px; }
+
+.compare-bar {
+    width: 100%;
+    flex-direction: row;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 16px;
+    padding-top: 8px;
+
+    button {
+        height: 44px;
+        min-height: 0;
+        font-size: var(--font-size-body);
+    }
+}
+
+.compare-side {
+    margin-right: 16px;
+    color: var(--profiler-metric-fg);
+    font-family: var(--font-mono);
+    font-size: var(--font-size-body);
+}
+
+.compare-summary {
+    flex-shrink: 0;
+    padding-left: 8px;
+    color: var(--profiler-heading-fg);
+    font-family: var(--font-mono);
+    font-size: var(--font-size-title);
+}
+
+.compare-cell:state(worse) { color: var(--profiler-worse-fg); }
+.compare-cell:state(better) { color: var(--profiler-better-fg); }
+
+/* ── Screen and buffers ──────────────────────────────────────────────────────────────────────────────────────────── */
+
+screentab {
+    gap: 12px;
+    padding: 12px;
+}
+
+.screen-caption {
+    flex-shrink: 0;
+    color: var(--profiler-caption-fg);
+    font-size: var(--font-size-title);
+}
+
+bufferstab .buffers-elements { flex-grow: 2; }
+
+.buffers-status {
+    flex-shrink: 0;
+    padding: 8px 12px;
+    color: var(--profiler-caption-fg);
+    font-size: var(--font-size-title);
+}
+
+/* ── Animations ──────────────────────────────────────────────────────────────────────────────────────────────────────
+ *
+ *   .animation-targets                      a button for each document, :state(chosen)
+ *   .animation-toolbar                      a button for each speed, :state(chosen), then .animation-count
+ *   .animation-row
+ *     .animation-head                       .animation-name, and its play button
+ *     .animation-meta
+ *     slider
+ *     .animation-carried                    the values it carries now
+ */
+
+.animation-targets,
+.animation-toolbar {
+    flex-direction: row;
+    flex-shrink: 0;
+
+    button:state(chosen) { color: var(--profiler-playhead); }
+}
+
+.animation-targets {
+    gap: 8px;
+    padding: 8px 12px 0;
+
+    button {
+        height: 40px;
+        min-height: 0;
+        font-size: var(--font-size-body);
+    }
+}
+
+.animation-toolbar {
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+}
+
+.animation-count {
+    margin-left: 12px;
+    color: var(--profiler-caption-fg);
+    font-size: var(--font-size-body);
+}
+
+.animation-row {
+    width: 100%;
+    flex-direction: column;
+    gap: 6px;
+    padding: 12px 16px;
+    border-radius: var(--radius-control);
+
+    &:hover { background: var(--profiler-row-hover-bg); }
+
+    slider { width: 100%; }
+}
+
+.animation-head {
+    flex-direction: row;
+    align-items: center;
+    gap: 20px;
+}
+
+.animation-name {
+    color: var(--profiler-hint-code-fg);
+    font-family: var(--font-mono);
+}
+
+.animation-meta,
+.animation-carried {
+    color: var(--profiler-caption-fg);
+    font-size: var(--font-size-body);
+}
+
+/* ── Channels, in the toolbar ────────────────────────────────────────────────────────────────────────────────────── */
+
+channelscontrol {
+    min-width: 0;
+    flex-direction: row;
+    flex-shrink: 1;
+    align-items: center;
+
+    .mask-toggle {
+        height: 48px;
+        min-height: 0;
+        max-width: 400px;
+        padding-left: 18px;
+        padding-right: 18px;
+        border-radius: var(--radius-control);
+        background: none;
+        color: var(--profiler-heading-fg);
+        font-size: var(--font-size-title);
+
+        &:hover { background: var(--hover-bg); }
+
+        &::part(label) {
+            min-width: 0;
+            flex-shrink: 1;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+        }
+    }
+}
+
+/* ── Settings ────────────────────────────────────────────────────────────────────────────────────────────────────────
+ *
+ *   .profiler-settings-header
+ *     .profiler-settings-titles             .profiler-settings-title, .profiler-settings-summary
+ *   a panel of configurators
+ */
+
+profilersettings {
+    width: 100%;
+    height: 0;
+    flex-direction: column;
+    flex-grow: 1;
+    gap: 16px;
+    font-size: var(--font-size-title);
+
+    configuratorpanel {
+        width: 100%;
+        height: 0;
+        min-height: 0;
+        flex-grow: 1;
+        border-radius: var(--radius-panel);
+        background: var(--profiler-panel-bg);
+    }
+
+    /* Every value starts at the same place, however long its label */
+    configurator > .config-label {
+        width: 500px;
+        min-width: 500px;
+    }
+
+    configurator > .config-value > :state(config-control) {
+        width: 720px;
+        flex-grow: 0;
+    }
+
+    configurator > .config-value > notecontrol {
+        width: 0;
+        flex-grow: 1;
+        padding-left: 44px;
+        padding-bottom: 16px;
+    }
+
+    .note-text {
+        color: var(--profiler-caption-fg);
+        font-size: var(--font-size-body);
+    }
+}
+
+.profiler-settings-header {
+    width: 100%;
+    flex-direction: row;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 12px;
+    padding-left: 8px;
+    padding-right: 8px;
+}
+
+.profiler-settings-titles {
+    width: 0;
+    min-width: 0;
+    flex-direction: column;
+    flex-grow: 1;
+    gap: 4px;
+}
+
+.profiler-settings-title {
+    color: var(--profiler-metric-fg);
+    font-size: var(--font-size-heading);
+}
+
+.profiler-settings-summary {
+    color: var(--profiler-caption-fg);
+    font-family: var(--font-mono);
+    font-size: var(--font-size-body);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}

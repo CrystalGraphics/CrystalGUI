@@ -138,7 +138,7 @@ public class HeadlessTreeSmokeTest {
 
     /**
      * Parsing declarations must not drag in the user-agent sheet, whose static initialiser reads
-     * {@code default.css} off the classpath — which is exactly the sort of I/O a server shouldn't do
+     * the built-in stylesheet off the classpath — which is exactly the sort of I/O a server shouldn't do
      * to apply a value it was handed over a network.
      */
     @Test

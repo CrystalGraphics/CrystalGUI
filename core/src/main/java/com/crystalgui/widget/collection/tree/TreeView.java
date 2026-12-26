@@ -1,6 +1,7 @@
 package com.crystalgui.widget.collection.tree;
 
 import com.crystalgraphics.platform.input.CgKeyCodes;
+import com.crystalgui.core.signal.Connection;
 import com.crystalgui.core.collection.tree.TreeDataSource;
 import com.crystalgui.core.collection.tree.TreeRow;
 import com.crystalgui.core.command.Commands;
@@ -49,9 +50,21 @@ public class TreeView<T> extends ListView<TreeRow<T>> {
 
     public static final Name NAME = Name.of("treeview");
 
-    public static final String EXPANDED_CLASS = "__expanded__";
-    public static final String COLLAPSED_CLASS = "__collapsed__";
-    public static final String LEAF_CLASS = "__leaf__";
+    public static final String EXPANDED_STATE = "expanded";
+    public static final String COLLAPSED_STATE = "collapsed";
+    public static final String LEAF_STATE = "leaf";
+
+    /**
+     * The arrow a row opens and closes with. A renderer that puts this class on its own arrow gets the built-in look,
+     * turned by the row's {@link #EXPANDED_STATE} and {@link #COLLAPSED_STATE}, and none on a {@link #LEAF_STATE} row.
+     *
+     * <pre>{@code
+     * UIElement twisty = new UIElement();
+     * twisty.addClass(TreeView.TWISTY_CLASS);
+     * row.append(twisty, label);
+     * }</pre>
+     */
+    public static final String TWISTY_CLASS = "tree-twisty";
 
     @Getter
     private final TreeDataSource<T> source;
@@ -170,31 +183,9 @@ public class TreeView<T> extends ListView<TreeRow<T>> {
             public void bind(TreeRow<T> row, int index, UIElement template) {
                 final float indent = row.depth() * indentPerDepth;
                 StyleGroup.defaultPipeline(template.getStyle().getLayoutGroup(), l -> l.paddingLeft(indent));
-                // THE CLASS A ROW ALREADY HAS IS NOT A CHANGE, and this removed all three and added one
-                // back — so every bind removed the very class it was about to re-add. `addClass` and
-                // `removeClass` each no-op on an unchanged set, which is exactly why that ordering was
-                // expensive rather than free: the remove genuinely changed the set and the add changed it
-                // back, so the pair fired twice per row per bind and each one calls
-                // `invalidateStyleMatch()`, which re-matches the row and its subtree.
-                //
-                // Measured while typing into a document: 240 of the 246 elements re-matched per frame
-                // were raised from these three lines — ~5ms of `style:drainDirtyMatch` on every keystroke,
-                // spent arriving at the classes every row already had. AGENTS.md records the identical
-                // shape against the error stripe ("four invalidateStyleMatch() calls per problem per
-                // frame ... to arrive at the classes those marks already had"); this is that bug in the
-                // widget every tree in the application is built on.
-                //
-                // The guard is `hasClass(wanted)` rather than a per-class check because this method is
-                // the only writer of the three: it always leaves exactly one, so carrying the wanted one
-                // means the other two are already absent.
-                String wanted = !row.expandable() ? LEAF_CLASS
-                        : row.expanded() ? EXPANDED_CLASS : COLLAPSED_CLASS;
-                if (!template.hasClass(wanted)) {
-                    template.removeClass(EXPANDED_CLASS);
-                    template.removeClass(COLLAPSED_CLASS);
-                    template.removeClass(LEAF_CLASS);
-                    template.addClass(wanted);
-                }
+                template.setState(LEAF_STATE, !row.expandable());
+                template.setState(EXPANDED_STATE, row.expandable() && row.expanded());
+                template.setState(COLLAPSED_STATE, row.expandable() && !row.expanded());
                 renderer.bind(row.item(), row, index, template);
             }
 
@@ -311,9 +302,9 @@ public class TreeView<T> extends ListView<TreeRow<T>> {
     private final List<T> pendingToggles = new ArrayList<>();
 
     @Override
-    public boolean tickFrame(float deltaSeconds) {
+    public void tickFrame(float deltaSeconds, Connection self) {
         drainPendingToggles();
-        return super.tickFrame(deltaSeconds);
+        super.tickFrame(deltaSeconds, self);
     }
 
     /** @see #requestToggle */

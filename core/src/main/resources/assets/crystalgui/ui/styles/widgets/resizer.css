@@ -1,0 +1,68 @@
+/* Resize handles: the invisible strips along the edges of anything with a resize property.
+ *
+ *   resizer               :state(top | bottom | left | right), and the four corners, such as :state(top-left)
+ */
+
+resizer {
+    z-index: 10;
+
+    &:state(top),
+    &:state(bottom) {
+        left: 0;
+        width: 100%;
+        height: 8px;
+        cursor: ns-resize;
+    }
+
+    &:state(left),
+    &:state(right) {
+        top: 0;
+        width: 8px;
+        height: 100%;
+        cursor: ew-resize;
+    }
+
+    /* Over the edges they meet */
+    &:state(top-left),
+    &:state(top-right),
+    &:state(bottom-left),
+    &:state(bottom-right) {
+        z-index: 11;
+        width: 16px;
+        height: 16px;
+    }
+
+    &:state(top-left),
+    &:state(bottom-right) {
+        cursor: nwse-resize;
+    }
+
+    &:state(top-right),
+    &:state(bottom-left) {
+        cursor: nesw-resize;
+    }
+
+    &:state(top),
+    &:state(top-left),
+    &:state(top-right) {
+        top: 0;
+    }
+
+    &:state(bottom),
+    &:state(bottom-left),
+    &:state(bottom-right) {
+        bottom: 0;
+    }
+
+    &:state(left),
+    &:state(top-left),
+    &:state(bottom-left) {
+        left: 0;
+    }
+
+    &:state(right),
+    &:state(top-right),
+    &:state(bottom-right) {
+        right: 0;
+    }
+}

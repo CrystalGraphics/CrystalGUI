@@ -27,7 +27,7 @@ final class PictureMontages {
 
     /** The rows: the stress shapes, the gallery's star and a warning icon. */
     static final String[] SHAPES = {
-            "crystalgui:textures/gallery/star.png", "icon:crystalgui:general/warningDialog",
+            "crystalgui:textures/gallery/star.png", "icon:crystalgui:status/warning",
             "cgui_stress:textures/cat.png", "cgui_stress:textures/tree.png", "cgui_stress:textures/gear.png",
             "cgui_stress:textures/leaf.png", "cgui_stress:textures/horse.png", "cgui_stress:textures/skull.png",
             "cgui_stress:textures/hand.png", "cgui_stress:textures/bolt.png", "cgui_stress:textures/snowflake.png"};

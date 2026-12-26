@@ -1,0 +1,5 @@
+/* The button that puts the text back to its own size keeps its built-in look. */
+
+.editor-zoom-reset {
+    all: revert;
+}

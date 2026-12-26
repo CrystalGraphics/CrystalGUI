@@ -1,0 +1,321 @@
+# The pictures in docs/css/animations/guides/06-cards.md, in order.
+#   python tools/studio/studio.py take css/animations/guides/06-cards
+
+page = "docs/css/animations/guides/06-cards.md"
+images = "docs/images/css/animations/guides/06-cards"
+examples = ["css/animations/guides/06-cards-finished"]
+
+[defaults]
+app = "mymod:birds"
+sheet = "mymod:birds"
+css_file = "docs/examples/css/animations/guides/06-cards-finished/src/main/resources/assets/mymod/ui/styles/birds.css"
+window = [20, 20, 720, 560]
+crop = "window"
+
+[[picture]]
+name = "opening"
+moving = true
+clip = { seconds = 13.2, fps = 30, start = [["point", ".page", 655, 330]], later = [
+    [0.1, ["glide", ".page", 650, 415, 0.2]], [0.35, ["click", ".page", 650, 415]], [1.3, ["glide", ".page", 190, 430, 0.5]], [1.9, ["glide", ".page", 540, 430, 0.8]], [2.9, ["glide", ".page", 360, 430, 0.4]], [3.5, ["click", ".page", 360, 430]],
+    [4.1, ["glide", ".page", 270, 130, 0.5]], [4.8, ["glide", ".page", 460, 170, 0.8]], [5.7, ["glide", ".page", 450, 400, 0.6]], [6.4, ["glide", ".page", 270, 390, 0.7]], [7.2, ["glide", ".page", 170, 300, 0.4]], [7.8, ["click", ".page", 170, 300]],
+    [8.5, ["glide", ".page", 480, 160, 0.5]], [9.1, ["press", ".page", 480, 160]], [9.2, ["glide", ".page", 260, 160, 0.4]], [9.63, ["release"]],
+    [10.8, ["press", ".page", 260, 160]], [10.9, ["glide", ".page", 470, 160, 0.4]], [11.33, ["release"]],
+] }
+
+[[picture]]
+name = "light"
+app = ""
+allows = "reaches past its window's content"
+css = ".board { width: 820px; height: 280px; }"
+cursor = false
+window = [20, 20, 860, 360]
+crop = ".board"
+stage = { children = [{ svg = '''<svg class="board" viewBox="0 0 820 280"><rect width="820" height="280" fill="#1f4a3c"/><g transform="translate(20 0)"><path d="M18 130 C30 114 54 114 66 130 C54 146 30 146 18 130 Z" fill="#f3e9d2"/><circle cx="46" cy="130" r="8" fill="#17392f"/><path d="M74 130 L150 173" stroke="#f3e9d266" stroke-width="2" stroke-dasharray="5 5"/>
+<g transform="rotate(13 168 130)"><rect x="163" y="48" width="10" height="164" rx="4" fill="#f3e9d2"/><rect x="160" y="158" width="5" height="40" rx="2.5" fill="#ffd45e"/></g>
+<path d="M132 52 l0 20 l5 -5 l4 9 l4 -2 l-4 -8 l7 -1 Z" fill="#ffffff" stroke="#17392f" stroke-width="1.5"/><text x="120" y="250" font-size="17" fill="#f3e9d2" text-anchor="middle">pointer at the top</text></g><g transform="translate(295 0)"><path d="M18 130 C30 114 54 114 66 130 C54 146 30 146 18 130 Z" fill="#f3e9d2"/><circle cx="46" cy="130" r="8" fill="#17392f"/><path d="M74 130 L150 130" stroke="#f3e9d266" stroke-width="2" stroke-dasharray="5 5"/>
+<g transform="rotate(0 168 130)"><rect x="163" y="48" width="10" height="164" rx="4" fill="#f3e9d2"/><rect x="160" y="110" width="5" height="40" rx="2.5" fill="#ffd45e"/></g>
+<path d="M132 118 l0 20 l5 -5 l4 9 l4 -2 l-4 -8 l7 -1 Z" fill="#ffffff" stroke="#17392f" stroke-width="1.5"/><text x="120" y="250" font-size="17" fill="#f3e9d2" text-anchor="middle">in the middle</text></g><g transform="translate(570 0)"><path d="M18 130 C30 114 54 114 66 130 C54 146 30 146 18 130 Z" fill="#f3e9d2"/><circle cx="46" cy="130" r="8" fill="#17392f"/><path d="M74 130 L150 87" stroke="#f3e9d266" stroke-width="2" stroke-dasharray="5 5"/>
+<g transform="rotate(-13 168 130)"><rect x="163" y="48" width="10" height="164" rx="4" fill="#f3e9d2"/><rect x="160" y="62" width="5" height="40" rx="2.5" fill="#ffd45e"/></g>
+<path d="M132 186 l0 20 l5 -5 l4 9 l4 -2 l-4 -8 l7 -1 Z" fill="#ffffff" stroke="#17392f" stroke-width="1.5"/><text x="120" y="250" font-size="17" fill="#f3e9d2" text-anchor="middle">at the bottom</text></g><rect x="690" y="16" width="5" height="24" rx="2.5" fill="#ffd45e"/><text x="704" y="34" font-size="16" fill="#ffd45e">the light</text></svg>''' }] }
+
+[[picture]]
+name = "deal"
+crop = [120, 350, 610, 230]
+cursor = false
+moving = true
+columns = 2
+start = [["click", ".page", 650, 415], ["away"]]
+moments = [[0.1, "0.1s"], [0.3, "0.3s"], [0.5, "0.5s"], [0.9, "0.8s"]]
+
+[[picture]]
+name = "hand"
+crop = [120, 330, 500, 250]
+scale = 2.2
+moving = true
+clip = { seconds = 4.6, fps = 30, start = [["point", ".page", 360, 330]], later = [[0.3, ["glide", ".page", 215, 420, 0.4]], [0.9, ["glide", ".page", 500, 420, 1.6]], [2.7, ["glide", ".page", 360, 420, 0.8]], [3.9, ["glide", ".page", 360, 330, 0.3]]] }
+
+[[picture]]
+name = "lean"
+app = ""
+allows = "reaches past its window's content"
+window = [20, 20, 860, 480]
+crop = ".board"
+cursor = false
+scale = 2
+stage = { class = "page board", children = [{ class = "stand w1", children = [{ class = "lean", children = [{ class = "card", children = [{ class = "art barn-owl", children = [{ class = "moon" }, { class = "bird" }, { class = "grass" }, { class = "shine" }] }, { kind = "text", class = "name", text = "Barn owl" }] }] }, { kind = "text", class = "cap", text = "it leans" }] }, { class = "stand w2", children = [{ class = "lean", children = [{ class = "card", children = [{ class = "art barn-owl", children = [{ class = "moon" }, { class = "bird" }, { class = "grass" }, { class = "shine" }] }, { kind = "text", class = "name", text = "Barn owl" }] }] }, { kind = "text", class = "cap", text = "with light" }] }, { class = "stand w3", children = [{ class = "lean", children = [{ class = "card", children = [{ class = "art barn-owl", children = [{ class = "moon" }, { class = "bird" }, { class = "grass" }, { class = "shine" }] }, { kind = "text", class = "name", text = "Barn owl" }] }] }, { kind = "text", class = "cap", text = "with depth" }] }] }
+rules = '''
+.board.page { width: 820px; height: 400px; background: radial-gradient(circle at 50% 35%, #2d6350, #17392f); }
+.board { flex-direction: row; }
+.stand { width: 273px; height: 400px; align-items: center; padding-top: 26px; }
+.stand .lean { width: 216px; height: 302px; }
+.stand .card { border-radius: 14px; animation: tilt 5s linear infinite; }
+.stand .name { font-size: 22px; }
+.page .cap { font-size: 17px; margin-top: 18px; color: #f3e9d2; }
+.w2 .shine, .w3 .shine { opacity: 1; animation: gleam 5s linear infinite; }
+.w3 .moon { animation: far 5s linear infinite; }
+.w3 .bird { animation: near 5s linear infinite; }
+.w3 .grass { animation: nearest 5s linear infinite; }
+@keyframes tilt { 0.00% { transform: rotateY(14.00deg) rotateX(-0.00deg); } 8.33% { transform: rotateY(12.12deg) rotateX(-7.00deg); } 16.67% { transform: rotateY(7.00deg) rotateX(-12.12deg); } 25.00% { transform: rotateY(0.00deg) rotateX(-14.00deg); } 33.33% { transform: rotateY(-7.00deg) rotateX(-12.12deg); } 41.67% { transform: rotateY(-12.12deg) rotateX(-7.00deg); } 50.00% { transform: rotateY(-14.00deg) rotateX(-0.00deg); } 58.33% { transform: rotateY(-12.12deg) rotateX(7.00deg); } 66.67% { transform: rotateY(-7.00deg) rotateX(12.12deg); } 75.00% { transform: rotateY(-0.00deg) rotateX(14.00deg); } 83.33% { transform: rotateY(7.00deg) rotateX(12.12deg); } 91.67% { transform: rotateY(12.12deg) rotateX(7.00deg); } 100.00% { transform: rotateY(14.00deg) rotateX(0.00deg); } }
+@keyframes gleam { 0.00% { translate: -75.0px -0.0px; } 8.33% { translate: -65.0px -37.5px; } 16.67% { translate: -37.5px -65.0px; } 25.00% { translate: -0.0px -75.0px; } 33.33% { translate: 37.5px -65.0px; } 41.67% { translate: 65.0px -37.5px; } 50.00% { translate: 75.0px -0.0px; } 58.33% { translate: 65.0px 37.5px; } 66.67% { translate: 37.5px 65.0px; } 75.00% { translate: 0.0px 75.0px; } 83.33% { translate: -37.5px 65.0px; } 91.67% { translate: -65.0px 37.5px; } 100.00% { translate: -75.0px 0.0px; } }
+@keyframes far { 0.00% { translate: 13.0px 0.0px; } 8.33% { translate: 11.3px 6.5px; } 16.67% { translate: 6.5px 11.3px; } 25.00% { translate: 0.0px 13.0px; } 33.33% { translate: -6.5px 11.3px; } 41.67% { translate: -11.3px 6.5px; } 50.00% { translate: -13.0px 0.0px; } 58.33% { translate: -11.3px -6.5px; } 66.67% { translate: -6.5px -11.3px; } 75.00% { translate: -0.0px -13.0px; } 83.33% { translate: 6.5px -11.3px; } 91.67% { translate: 11.3px -6.5px; } 100.00% { translate: 13.0px -0.0px; } }
+@keyframes near { 0.00% { translate: -5.0px -0.0px; } 8.33% { translate: -4.3px -2.5px; } 16.67% { translate: -2.5px -4.3px; } 25.00% { translate: -0.0px -5.0px; } 33.33% { translate: 2.5px -4.3px; } 41.67% { translate: 4.3px -2.5px; } 50.00% { translate: 5.0px -0.0px; } 58.33% { translate: 4.3px 2.5px; } 66.67% { translate: 2.5px 4.3px; } 75.00% { translate: 0.0px 5.0px; } 83.33% { translate: -2.5px 4.3px; } 91.67% { translate: -4.3px 2.5px; } 100.00% { translate: -5.0px 0.0px; } }
+@keyframes nearest { 0.00% { translate: -11.0px -0.0px; } 8.33% { translate: -9.5px -4.0px; } 16.67% { translate: -5.5px -6.9px; } 25.00% { translate: -0.0px -8.0px; } 33.33% { translate: 5.5px -6.9px; } 41.67% { translate: 9.5px -4.0px; } 50.00% { translate: 11.0px -0.0px; } 58.33% { translate: 9.5px 4.0px; } 66.67% { translate: 5.5px 6.9px; } 75.00% { translate: 0.0px 8.0px; } 83.33% { translate: -5.5px 6.9px; } 91.67% { translate: -9.5px 4.0px; } 100.00% { translate: -11.0px 0.0px; } }
+'''
+moving = true
+clip = { seconds = 5, fps = 30 }
+
+[[picture]]
+name = "flick"
+crop = [20, 110, 720, 230]
+moving = true
+clip = { seconds = 6.4, fps = 30, start = [["point", ".page", 430, 160]], later = [[0.4, ["press", ".page", 430, 160]], [0.5, ["glide", ".page", 300, 160, 1.3]], [2.1, ["release"]], [2.9, ["glide", ".page", 430, 160, 0.5]], [3.7, ["press", ".page", 430, 160]], [3.77, ["glide", ".page", 300, 160, 0.17]], [3.86, ["release"]]] }
+
+[[picture]]
+name = "middle"
+cursor = false
+moving = true
+columns = 2
+do = [["point", ".page", 360, 430], ["wait", 0.5]]
+start = [["click", ".page", 360, 430], ["away"]]
+moments = [[0, "0s"], [0.1, "0.1s"], [0.2, "0.2s"], [0.4, "0.35s"]]
+
+[[picture]]
+name = "more"
+app = ""
+allows = "reaches past its window's content"
+window = [20, 20, 700, 400]
+crop = ".board"
+stage = { class = "board", children = [{ class = "cell", children = [{ class = "pass", children = [{ class = "main-part", children = [{ kind = "text", class = "words", text = "OSL  ›  LIS" }] }, { class = "stub", children = [{ kind = "text", class = "words", text = "14C" }] }] }] }, { class = "cell", children = [{ class = "pile", children = [{ class = "photo" }, { class = "photo" }, { class = "photo" }] }] }, { class = "cell", children = [{ class = "stamps", children = [{ class = "ring", children = [{ class = "ink" }] }, { class = "ring", children = [{ class = "ink" }] }, { class = "ring", children = [{ class = "ink" }] }, { class = "ring", children = [{ class = "ink" }] }, { class = "ring", children = [{ class = "ink" }] }] }] }, { class = "cell", children = [{ class = "book", children = [{ class = "leaf", children = [{ kind = "text", class = "words", text = "One" }] }, { class = "cover", children = [{ kind = "text", class = "words", text = "Owls" }] }] }] }, { class = "cell", children = [{ class = "peek", children = [{ class = "face", children = [{ kind = "text", class = "ace", text = "A" }] }, { class = "hidden" }, { class = "flap" }] }] }, { class = "cell", children = [{ class = "stairs", children = [{ class = "sheet" }, { class = "sheet" }, { class = "sheet" }, { class = "sheet" }, { class = "sheet" }, { class = "sheet" }] }] }] }
+css = '''
+.board { width: 660px; height: 320px; background: radial-gradient(circle at 50% 35%, #2d6350, #17392f); }
+.board { flex-direction: row; flex-wrap: wrap; }
+.cell { width: 220px; height: 160px; align-items: center; justify-content: center; }
+.board text { font-size: 17px; color: #2a2018; }
+.cell .cover text { color: #f3e9d2; }
+.cell .ace { font-size: 22px; }
+.pass {
+    flex-direction: row;
+}
+
+.main-part, .stub {
+    height: 62px;
+    align-items: center;
+    justify-content: center;
+    background: #f3e9d2;
+}
+
+.main-part {
+    width: 112px;
+    border-radius: 6px 0 0 6px;
+}
+
+.stub {
+    width: 44px;
+    border-left: 2px dashed #2a201880;
+    border-radius: 0 6px 6px 0;
+    transform-origin: left bottom;
+    transition: rotate 0.25s ease-in, translate 0.3s ease-in 0.2s;
+}
+
+.cell:hover .pass .stub {
+    rotate: 14deg;
+    translate: 14px 10px;
+}
+
+.pile {
+    width: 90px;
+    height: 80px;
+}
+
+.photo {
+    position: absolute;
+    left: 5px;
+    top: 5px;
+    width: 80px;
+    height: 70px;
+    border: 5px solid #ffffff;
+    border-bottom-width: 14px;
+    background: linear-gradient(#f0a868, #7d4a5a);
+    box-shadow: 0 2px 6px #00000059;
+    rotate: -9deg;
+}
+
+.photo:nth-child(2) {
+    background: linear-gradient(#8ec5d6, #37626f);
+    rotate: 5deg;
+}
+
+.photo:nth-child(3) {
+    background: linear-gradient(#2a3a66, #d58a6a);
+    rotate: 20deg;
+    translate: 40px -70px;
+    scale: 1.5;
+    opacity: 0;
+    transition: translate 0.3s ease-in, scale 0.3s ease-in, rotate 0.3s ease-in, opacity 0.1s;
+}
+
+.cell:hover .pile .photo:nth-child(3) {
+    rotate: -3deg;
+    translate: 0 0;
+    scale: 1;
+    opacity: 1;
+}
+
+.stamps {
+    padding: 14px 12px;
+    flex-direction: row;
+    gap: 7px;
+    border-radius: 6px;
+    background: #f3e9d2;
+}
+
+.ring {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 1.5px solid #2a201859;
+}
+
+.ink {
+    width: 21px;
+    height: 21px;
+    border-radius: 50%;
+    background: #a8432f;
+    rotate: -12deg;
+}
+
+.ring:last-child .ink {
+    opacity: 0;
+    scale: 2.6;
+    transition: scale 0.16s ease-in, opacity 0.1s;
+}
+
+.cell:hover .stamps .ring:last-child .ink {
+    opacity: 1;
+    scale: 1;
+}
+
+.book {
+    width: 74px;
+    height: 100px;
+    perspective: 500px;
+}
+
+.leaf, .cover {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 74px;
+    height: 100px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 2px 6px 6px 2px;
+    background: #fffaf0;
+}
+
+.cover {
+    background: #a8432f;
+    transform-origin: left center;
+    transition: transform 0.4s ease-in-out;
+}
+
+.cover text {
+    color: #f3e9d2;
+}
+
+.cell:hover .book .cover {
+    transform: rotateY(-55deg);
+}
+
+.peek, .face, .hidden {
+    width: 72px;
+    height: 102px;
+    border-radius: 6px;
+}
+
+.face {
+    padding: 2px 9px;
+    align-items: flex-end;
+    justify-content: flex-end;
+    background: #fffaf0;
+}
+
+.ace {
+    font-size: 22px;
+    font-weight: bold;
+}
+
+.hidden, .flap {
+    position: absolute;
+    left: 0;
+    top: 0;
+}
+
+.hidden {
+    background: repeating-linear-gradient(45deg, #a8432f 0 6px, #8c3323 6px 12px);
+    clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 100% 100%, 0% 100%);
+    transition: clip-path 0.3s ease-out;
+}
+
+.cell:hover .peek .hidden {
+    clip-path: polygon(0% 0%, 100% 0%, 100% 55%, 36% 100%, 0% 100%);
+}
+
+.flap {
+    width: 72px;
+    height: 102px;
+    background: #d9cbb0;
+    clip-path: polygon(100% 100%, 100% 100%, 100% 100%);
+    transition: clip-path 0.3s ease-out;
+}
+
+.cell:hover .peek .flap {
+    clip-path: polygon(100% 55%, 36% 100%, 42% 62%);
+}
+
+.stairs {
+    width: 150px;
+    height: 90px;
+}
+
+.sheet {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 60px;
+    height: 84px;
+    border-radius: 5px;
+    border: 3px solid #f3e9d2;
+    background: #a8432f;
+    box-shadow: -1px 0 4px #00000059;
+    transition: translate 0.3s ease-out;
+    transition-delay: calc(sibling-index() * 0.025s);
+}
+
+.cell:hover .stairs .sheet {
+    translate: calc((sibling-index() - 1) * 18px) 0;
+}
+
+'''
+moving = true
+clip = { seconds = 10.4, fps = 30, start = [["point", ".board", 330, 4]], later = [[0.3, ["glide", ".board", 110, 142, 0.3]], [1.8, ["glide", ".board", 330, 146, 0.35]], [3.3, ["glide", ".board", 550, 142, 0.35]], [4.9, ["glide", ".board", 110, 306, 0.5]], [6.4, ["glide", ".board", 330, 306, 0.35]], [7.9, ["glide", ".board", 550, 306, 0.35]], [9.4, ["glide", ".board", 550, 319, 0.1]], [9.6, ["glide", ".board", 330, 4, 0.5]]] }

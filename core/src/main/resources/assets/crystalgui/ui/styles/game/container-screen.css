@@ -1,0 +1,25 @@
+/* Container screen: a page laid out as one of Minecraft's container screens, such as a chest's.
+ *
+ *   .container-screen       fills the screen, its panel in the middle
+ *     .container-panel      the page's own element
+ *   .player-inventory
+ *     ::part(row)           three
+ *     ::part(hotbar)
+ */
+
+.game-screen.container-screen {
+    align-items: center;
+    justify-content: center;
+}
+
+/* Drawn once and kept while nothing in it changes, as a window is */
+.container-panel { will-change: transform; }
+
+.player-inventory {
+    flex-direction: column;
+
+    &::part(row),
+    &::part(hotbar) { flex-direction: row; }
+
+    &::part(hotbar) { margin-top: 4px; }
+}

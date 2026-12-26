@@ -1,0 +1,54 @@
+# The pictures in docs/css/reference/element-types.md
+#   python tools/studio/studio.py take css/reference/element-types
+#
+# One card for each element readers make, labelled with its Java class and its type.
+
+page = "docs/css/reference/element-types.md"
+images = "docs/images/css/reference/element-types"
+examples = []
+
+[defaults]
+window = [20, 20, 820, 520]
+
+[[picture]]
+name = "controls"
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { width: 280px; height: 110px; align-items: center; justify-content: center; background: #1e2227; }
+.card > text { color: #f8fafc; font-size: 24px; }
+"""
+crop = ".card"
+around = 0
+scale = 4
+columns = 3
+cursor = false
+panel = [
+    { label = "Button: button", stage = { class = "stage", children = [{ class = "card", children = [{ kind = "button", text = "Accept" }] }] } },
+    { label = "Checkbox: checkbox", stage = { class = "stage", children = [{ class = "card", children = [{ kind = "checkbox", text = "Hide accepted quests", state = { checked = true } }] }] } },
+    { label = "Switch: switch", stage = { class = "stage", children = [{ class = "card", children = [{ kind = "switch", state = { checked = true } }] }] } },
+    { label = "Slider: slider", stage = { class = "stage", children = [{ class = "card", children = [{ kind = "slider", style = { width = "240px" }, state = { min = 1, max = 10, step = 1, value = 4 } }] }] } },
+    { label = "TextField: textfield", stage = { class = "stage", children = [{ class = "card", children = [{ kind = "textfield", style = { width = "240px" }, state = { text = "Rex" } }] }] } },
+    { label = "SearchField: searchfield", stage = { class = "stage", children = [{ class = "card", children = [{ kind = "searchfield", style = { width = "240px" }, state = { placeholder = "Search quests", text = "wolf" } }] }] } },
+    { label = "Dropdown: dropdown", stage = { class = "stage", children = [{ class = "card", children = [{ kind = "dropdown", style = { width = "200px" }, state = { options = [{ label = "Wolf" }, { label = "Cat" }, { label = "Parrot" }], selected = 0 } }] }] } },
+    { label = "Tab: tab", stage = { class = "stage", children = [{ class = "card", children = [{ kind = "tab", text = "Quests" }] }] } },
+    { label = "ProgressBar: progressbar", stage = { class = "stage", children = [{ class = "card", children = [{ kind = "progressbar", style = { width = "240px" }, state = { fraction = 0.6 } }] }] } },
+]
+
+[[picture]]
+name = "basics"
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { width: 280px; height: 110px; align-items: center; justify-content: center; background: #1e2227; }
+.box { width: 180px; height: 80px; border-radius: 10px; align-items: center; justify-content: center; background: #2b3442; }
+.box text { color: #f8fafc; font-size: 20px; }
+.card > text { color: #f8fafc; font-size: 24px; }
+"""
+crop = ".card"
+around = 0
+scale = 4
+columns = 2
+cursor = false
+panel = [
+    { label = "UIText: text", stage = { class = "stage", children = [{ class = "card", children = [{ kind = "text", text = "Feed the wolves" }] }] } },
+    { label = "UIElement: element", stage = { class = "stage", children = [{ class = "card", children = [{ class = "box", children = [{ kind = "text", text = "a panel" }] }] }] } },
+]

@@ -629,7 +629,7 @@ public class FreeTransformTest extends UiDocumentTestBase {
                 Kind.MOVE, box().grip(corner.x - 14f, corner.y - 14f, false).kind());
         assertEquals("the pivot's own mark", Kind.PIVOT, box().grip(centre.x, centre.y, false).kind());
         assertEquals("well clear of the crosshair, so it is box and means Move",
-                Kind.MOVE, box().grip(centre.x + 8f, centre.y, false).kind());
+                Kind.MOVE, box().grip(centre.x + 16f, centre.y, false).kind());
     }
 
     /** Ctrl over an EDGE advertises a skew; over a corner it stays a scale, since a distort is refused. */

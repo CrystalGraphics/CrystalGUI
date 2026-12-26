@@ -90,11 +90,10 @@ public final class FoldingDecorationsPart extends EditorViewPart {
             int slot = used++;
             UIElement arrow = arrowAt(slot);
             arrowRows.set(slot, model.row());
-            // The triangle's direction is driven entirely by this class — default.css's
-            // texteditor .__fold__(.__collapsed__) rules swap the shape, the same way TreeView's
+            // The triangle's direction is driven entirely by this state — the built-in sheet's
+            // texteditor .editor-fold(:state(collapsed)) rules swap the shape, the same way TreeView's
             // own twisty state classes do. No Java decision about the glyph any more.
-            if (region.isCollapsed()) arrow.addClass(TextEditor.FOLD_COLLAPSED_CLASS);
-            else arrow.removeClass(TextEditor.FOLD_COLLAPSED_CLASS);
+            arrow.setState(TextEditor.FOLD_COLLAPSED_STATE, region.isCollapsed());
 
             // Relative to the COLUMN, so left is 0 rather than the gutter offset.
             final float top = editor.topOfViewLine(viewLine);
@@ -113,8 +112,8 @@ public final class FoldingDecorationsPart extends EditorViewPart {
             final int slot = arrows.size();
             UIElement arrow = new UIElement();
             arrow.addClass(TextEditor.FOLD_CLASS);
-            // A real vector triangle drawn directly by `overlay:` (see default.css's
-            // texteditor .__fold__ rules) — no child glyph needed, since a shape needs nowhere to
+            // A real vector triangle drawn directly by `overlay:` (see the built-in sheet's
+            // texteditor .editor-fold rules) — no child glyph needed, since a shape needs nowhere to
             // hide from hit-testing the way a click-through UIText child used to require.
             arrow.onMouseDown.attachListener((el, event) -> {
                 int row = slot < arrowRows.size() ? arrowRows.get(slot) : -1;
@@ -278,7 +277,7 @@ public final class FoldingDecorationsPart extends EditorViewPart {
      * The chip's horizontal breathing room, <b>as a fraction of the font size</b>.
      *
      * <p>Computed rather than declared, and a deliberate exception to the rule that geometry lives in
-     * {@code default.css}. The value has to track the editor's own zoom: a fixed {@code 5px} is half a
+     * the built-in stylesheet. The value has to track the editor's own zoom: a fixed {@code 5px} is half a
      * line's height at 8px and a rounding error at 31px, so the chip reads as fat at one zoom and cramped
      * at the other <em>while the glyphs inside it are provably the same size</em> — measured, not assumed.
      * This stylesheet has no font-relative unit to express a fraction of a character with, and a pixel in

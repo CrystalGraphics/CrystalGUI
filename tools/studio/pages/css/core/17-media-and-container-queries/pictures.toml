@@ -1,0 +1,154 @@
+# The pictures in docs/css/core/17-media-and-container-queries.md, in the order the page shows them.
+#   python tools/studio/studio.py take css/core/17-media-and-container-queries
+
+page = "docs/css/core/17-media-and-container-queries.md"
+images = "docs/images/css/core/17-media-and-container-queries"
+examples = ["css/core/17-media-and-container-queries"]
+scene = "default"
+
+[defaults]
+app = "wolfquest:pack"
+sheet = "wolfquest:pack"
+window = [30, 20, 760, 560]
+scale = 1.5
+crop = ".pack"
+around = 0
+
+[lesson]
+starter = "docs/examples/css/core/17-media-and-container-queries"
+sheet = "src/main/resources/assets/wolfquest/ui/styles/pack.css"
+
+
+# Where you'd use it: four small game UIs
+
+[[picture]]
+name = "make"
+on = ".scene"
+crop = ".scene"
+around = 0
+columns = 2
+scale = 3
+window = [20, 20, 640, 400]
+cursor = false
+css = '''
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 280px; height: 220px; position: relative; align-items: center; justify-content: center; background: #2b3445; }
+text { color: #f8fafc; font-size: 15px; white-space: nowrap; }
+
+'''
+panel = [
+    { label = "an offer", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "col", children = [{ class = "spot wide", children = [{ class = "offer", children = [{ kind = "text", class = "p", text = "🍖" }, { kind = "text", class = "n", text = "Wolf treats" }, { class = "go", children = [{ kind = "text", text = "Buy" }] }] }] }, { class = "spot thin", children = [{ class = "offer", children = [{ kind = "text", class = "p", text = "🍖" }, { kind = "text", class = "n", text = "Wolf treats" }, { class = "go", children = [{ kind = "text", text = "Buy" }] }] }] }] }] }] }, rules = '''
+.col { gap: 12px; align-items: center; }
+.spot { container-type: inline-size; }
+.wide { width: 250px; }
+.thin { width: 116px; }
+.offer { padding: 8px 12px; flex-direction: row; align-items: center; justify-content: space-between; border-radius: 14px; background: #1d2431; }
+.p { font-size: 34px; }
+.n { font-size: 17px; font-weight: bold; }
+.go { padding: 4px 16px; border-radius: 12px; background: #d9a93f; }
+.go text { color: #2b1d0c; font-weight: bold; }
+@container (max-width: 150px) {
+    .offer { flex-direction: column; gap: 4px; }
+}
+''' },
+    { label = "a toolbar", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "col", children = [{ class = "spot wide", children = [{ class = "bar", children = [{ class = "b", children = [{ kind = "text", text = "⛏️" }, { kind = "text", class = "w", text = "Dig" }] }, { class = "b", children = [{ kind = "text", text = "🧱" }, { kind = "text", class = "w", text = "Build" }] }] }] }, { class = "spot thin", children = [{ class = "bar", children = [{ class = "b", children = [{ kind = "text", text = "⛏️" }, { kind = "text", class = "w", text = "Dig" }] }, { class = "b", children = [{ kind = "text", text = "🧱" }, { kind = "text", class = "w", text = "Build" }] }] }] }] }] }] }, rules = '''
+.col { gap: 24px; align-items: center; }
+.spot { container-type: inline-size; }
+.wide { width: 240px; }
+.thin { width: 120px; }
+.bar { padding: 8px; flex-direction: row; justify-content: center; gap: 8px; border-radius: 16px; background: #1d2431; }
+.b { height: 44px; padding: 0 10px; flex-direction: row; align-items: center; gap: 6px; border-radius: 10px; background: #3f6f8f; }
+.b text { font-size: 21px; }
+@container (max-width: 180px) {
+    .w { display: none; }
+}
+''' },
+    { label = "a shop", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "col", children = [{ class = "spot wide", children = [{ class = "shop", children = [{ class = "s", children = [{ kind = "text", text = "🍎" }] }, { class = "s", children = [{ kind = "text", text = "🗡️" }] }, { class = "s", children = [{ kind = "text", text = "🧪" }] }, { class = "s", children = [{ kind = "text", text = "🛡️" }] }] }] }, { class = "spot thin", children = [{ class = "shop", children = [{ class = "s", children = [{ kind = "text", text = "🍎" }] }, { class = "s", children = [{ kind = "text", text = "🗡️" }] }, { class = "s", children = [{ kind = "text", text = "🧪" }] }, { class = "s", children = [{ kind = "text", text = "🛡️" }] }] }] }] }] }] }, rules = '''
+.col { gap: 12px; align-items: center; }
+.spot { container-type: inline-size; }
+.wide { width: 240px; }
+.thin { width: 116px; }
+.shop { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.s { height: 54px; align-items: center; justify-content: center; border-radius: 12px; background: #1d2431; }
+.s text { font-size: 28px; }
+@container (max-width: 150px) {
+    .shop { grid-template-columns: repeat(2, 1fr); }
+}
+''' },
+    { label = "a health bar", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "col", children = [{ class = "spot wide", children = [{ class = "hp", children = [{ kind = "text", class = "n", text = "Emberwing" }, { class = "bar", children = [{ class = "fill" }] }] }] }, { class = "spot thin", children = [{ class = "hp", children = [{ kind = "text", class = "n", text = "Emberwing" }, { class = "bar", children = [{ class = "fill" }] }] }] }] }] }] }, rules = '''
+.col { gap: 26px; align-items: center; }
+.spot { container-type: inline-size; }
+.wide { width: 250px; }
+.thin { width: 110px; }
+.hp { padding: 10px; flex-direction: row; align-items: center; gap: 12px; border-radius: 14px; background: #1d2431; }
+.n { font-size: 18px; font-weight: bold; }
+.bar { flex-grow: 1; height: 22px; padding: 4px; border-radius: 11px; background: #0f141d; }
+.fill { width: 70%; height: 14px; border-radius: 7px; background: #e05252; }
+@container (max-width: 180px) {
+    .n { display: none; }
+}
+''' },
+]
+
+# At the top: tucked in, then out, then a narrow window and back
+
+[[picture]]
+name = "finished"
+step = 6
+window = [30, 20, 760, 680]
+crop = [10, 0, 800, 720]
+allows = "reaches past its window's content"
+clip = { seconds = 7.0, fps = 25, start = [["point", ".pack", 600, 60]], later = [[0.3, ["glide", ".tuck", 0.5]], [1.0, ["click", ".tuck"]], [2.4, ["click", ".tuck"]], [3.0, ["glide", "desktop resizer:state(right)", 0.5]], [3.7, ["press", "desktop resizer:state(right)"]], [3.8, ["glide", "desktop :root", 470, 300, 1.0]], [5.6, ["glide", "desktop :root", 790, 300, 0.9]], [6.7, ["release"]]] }
+
+# The mod as it starts
+
+[[picture]]
+name = "start"
+css_file = "docs/examples/css/core/17-media-and-container-queries/src/main/resources/assets/wolfquest/ui/styles/pack.css"
+
+# Step 1: the page stacks
+
+[[picture]]
+name = "step-1"
+step = 1
+window = [30, 20, 760, 680]
+crop = [10, 0, 800, 720]
+allows = "reaches past its window's content"
+clip = { seconds = 3.8, fps = 25, start = [["point", "desktop resizer:state(right)"]], later = [[0.3, ["press", "desktop resizer:state(right)"]], [0.5, ["glide", "desktop :root", 470, 300, 1.1]], [2.3, ["glide", "desktop :root", 790, 300, 1.0]], [3.5, ["release"]]] }
+
+# Step 4: a portrait, and what the room does to it
+
+[[picture]]
+name = "step-4"
+step = 4
+window = [30, 20, 760, 560]
+
+[[picture]]
+name = "step-4-drag"
+step = 4
+window = [30, 20, 760, 680]
+crop = [10, 0, 800, 720]
+allows = "reaches past its window's content"
+clip = { seconds = 3.8, fps = 25, start = [["point", "desktop resizer:state(right)"]], later = [[0.3, ["press", "desktop resizer:state(right)"]], [0.5, ["glide", "desktop :root", 470, 300, 1.1]], [2.3, ["glide", "desktop :root", 790, 300, 1.0]], [3.5, ["release"]]] }
+
+# Step 5: the party tucked in, before its rules and with them
+
+[[picture]]
+name = "step-5-before"
+step = 4
+window = [30, 20, 760, 560]
+do = [["click", ".tuck"], ["away"]]
+allows = "reaches past its window's content"
+
+[[picture]]
+name = "step-5"
+step = 5
+window = [30, 20, 760, 560]
+clip = { seconds = 4.2, fps = 25, start = [["point", ".pack", 600, 60]], later = [[0.3, ["glide", ".tuck", 0.5]], [1.0, ["click", ".tuck"]], [2.8, ["click", ".tuck"]], [3.2, ["glide", ".pack", 600, 60, 0.5]]] }
+
+# Step 7: tickets
+
+[[picture]]
+name = "step-7"
+step = 7
+window = [30, 20, 760, 560]

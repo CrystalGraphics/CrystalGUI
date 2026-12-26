@@ -10,6 +10,8 @@ import org.junit.Test;
 import com.crystalgraphics.platform.input.CgModifiers;
 import com.crystalgraphics.platform.input.CgMouseCodes;
 import com.crystalgraphics.shape.bounds.CgAABB;
+import com.crystalgui.ui.dom.UIDocument;
+import com.crystalgui.ui.dom.UIElement;
 
 /** The orbit camera's projection, rays, framing and moves, and the navigation maps' bindings. */
 public class SceneCameraTest {
@@ -56,18 +58,44 @@ public class SceneCameraTest {
         assertTrue(eye.z > 3f);
     }
 
+    /** A move plays on its owner's document's time, arrives, and a write of the camera's own ends one under way. */
     @Test
     public void anAnimatedViewArrivesAndAWriteEndsIt() {
+        long[] now = { 1_000_000_000L };
+        UIDocument document = new UIDocument();
+        document.timeline().virtualClock(() -> now[0]);
+        UIElement view = new UIElement();
+        document.append(view);
         SceneCamera c = new SceneCamera();
+        c.owner(view);
+        Runnable frame = () -> {
+            now[0] += 16_000_000L;
+            document.frame(0.016f, 200f, 200f);
+        };
+        float start = c.pitch().get();
         c.view(SceneCamera.View.TOP);
-        for (int i = 0; i < 60; i++) c.advance(1f / 60f);
-        assertTrue(c.pitch().get() > 1.5f);
+        frame.run();
+        assertTrue("on its way", c.moving());
+        for (int i = 0; i < 4; i++) frame.run();
+        assertTrue("partway", c.pitch().get() > start && c.pitch().get() < 1.5f);
+        for (int i = 0; i < 30; i++) frame.run();
+        assertTrue("arrived", c.pitch().get() > 1.5f);
+        assertTrue(!c.moving());
         c.view(SceneCamera.View.FRONT);
-        c.advance(1f / 60f);
+        frame.run();
+        frame.run();
         c.yaw().set(1f);
         float pitch = c.pitch().get();
-        c.advance(1f / 60f);
+        frame.run();
         assertEquals("a write ends the move", pitch, c.pitch().get(), 0f);
+    }
+
+    /** Without an owner in a document there is no time to play on: a move is at once. */
+    @Test
+    public void withNoOwnerAMoveIsAtOnce() {
+        SceneCamera c = new SceneCamera();
+        c.view(SceneCamera.View.TOP);
+        assertTrue(c.pitch().get() > 1.5f);
     }
 
     @Test

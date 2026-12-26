@@ -1,0 +1,15 @@
+/* Application inspector: a tree of the open apps, as tall as its window. */
+
+.app-inspector {
+    width: 100%;
+    height: 100%;
+    flex-direction: column;
+    padding: 8px;
+}
+
+/* A height of its own: a list as tall as its contents would build every row */
+.app-inspector-tree {
+    width: 100%;
+    height: 0;
+    flex-grow: 1;
+}

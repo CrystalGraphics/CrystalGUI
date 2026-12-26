@@ -1,0 +1,174 @@
+# The pictures in docs/css/reference/at-rules/counter-styles.md, in order.
+#   python tools/studio/studio.py take css/reference/at-rules/counter-styles
+#
+# A slate card holding the page's .ranks list: a row for each name, each a list item with a gold marker. The overview
+# and counter() pictures use the page's three names; the montages use five, so each system shows what it does once its
+# three symbols run out. Each card's style is swapped in for STYLE.
+
+page = "docs/css/reference/at-rules/counter-styles.md"
+images = "docs/images/css/reference/at-rules/counter-styles"
+examples = []
+
+[defaults]
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ class = "ranks", children = [{ children = [{ kind = "text", text = "Alex" }] }, { children = [{ kind = "text", text = "Steve" }] }, { children = [{ kind = "text", text = "Efe" }] }, { children = [{ kind = "text", text = "Kai" }] }, { children = [{ kind = "text", text = "Noor" }] }] }] }] }] }
+window = [20, 40, 700, 460]
+crop = ".scene"
+scale = 4
+cursor = false
+
+[[picture]]
+name = "overview"
+columns = 2
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ class = "ranks", children = [{ children = [{ kind = "text", text = "Alex" }] }, { children = [{ kind = "text", text = "Steve" }] }, { children = [{ kind = "text", text = "Efe" }] }] }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 360px; height: 230px; align-items: center; justify-content: center; background: #1e2227; }
+.card { width: 330px; height: 200px; justify-content: center; background: #475569; }
+.ranks { gap: 4px; }
+text { color: #f8fafc; font-size: 22px; }
+.ranks > *::marker { color: #ffd257; font-weight: bold; }
+
+.ranks {
+    padding-left: 90px;
+}
+
+.ranks > * {
+    display: list-item;
+    list-style-type: STYLE;
+}
+
+@counter-style medal {
+    system: fixed;
+    symbols: "Gold" "Silver" "Bronze";
+    suffix: ": ";
+}
+"""
+panel = [
+    { label = "list-style-type: decimal;", change = [["STYLE", "decimal"]] },
+    { label = "list-style-type: medal;", change = [["STYLE", "medal"]] },
+]
+
+[[picture]]
+name = "systems"
+columns = 2
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 360px; height: 230px; align-items: center; justify-content: center; background: #1e2227; }
+.card { width: 330px; height: 200px; justify-content: center; background: #475569; }
+.ranks { gap: 4px; }
+text { color: #f8fafc; font-size: 22px; }
+.ranks > *::marker { color: #ffd257; font-weight: bold; }
+
+.ranks {
+    padding-left: 90px;
+}
+
+.ranks > * {
+    display: list-item;
+    list-style-type: STYLE;
+}
+
+@counter-style NAME {
+    system: SYSTEM;
+    symbols: "A" "B" "C";
+}
+"""
+panel = [
+    { label = "system: symbolic;", change = [["SYSTEM", "symbolic"], ["STYLE", "sys1"], ["NAME", "sys1"]] },
+    { label = "system: cyclic;", change = [["SYSTEM", "cyclic"], ["STYLE", "sys2"], ["NAME", "sys2"]] },
+    { label = "system: fixed;", change = [["SYSTEM", "fixed"], ["STYLE", "sys3"], ["NAME", "sys3"]] },
+    { label = "system: alphabetic;", change = [["SYSTEM", "alphabetic"], ["STYLE", "sys4"], ["NAME", "sys4"]] },
+    { label = "system: numeric;", change = [["SYSTEM", "numeric"], ["STYLE", "sys5"], ["NAME", "sys5"]] },
+    { label = "system: additive;", change = [["system: SYSTEM;\n    symbols: \"A\" \"B\" \"C\";", "system: additive;\n    additive-symbols: 5 \"V\", 1 \"I\";"], ["STYLE", "sys6"], ["NAME", "sys6"]] },
+    { label = "system: extends decimal;", change = [["system: SYSTEM;\n    symbols: \"A\" \"B\" \"C\";", "system: extends decimal;\n    suffix: \") \";"], ["STYLE", "sys7"], ["NAME", "sys7"]] },
+]
+
+[[picture]]
+name = "descriptors"
+columns = 2
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 360px; height: 230px; align-items: center; justify-content: center; background: #1e2227; }
+.card { width: 330px; height: 200px; justify-content: center; background: #475569; }
+.ranks { gap: 4px; }
+text { color: #f8fafc; font-size: 22px; }
+.ranks > *::marker { color: #ffd257; font-weight: bold; }
+
+.ranks {
+    padding-left: 90px;
+}
+
+.ranks > * {
+    display: list-item;
+    list-style-type: STYLE;
+}
+
+@counter-style NAME {
+    system: extends decimal;
+    DESCRIPTORS
+}
+"""
+panel = [
+    { label = "prefix: \"(\";\nsuffix: \") \";", change = [["DESCRIPTORS", "prefix: \"(\";\n    suffix: \") \";"], ["STYLE", "desc1"], ["NAME", "desc1"]] },
+    { label = "pad: 3 \"0\";", change = [["DESCRIPTORS", "pad: 3 \"0\";"], ["STYLE", "desc2"], ["NAME", "desc2"]] },
+    { label = "negative: \"(\" \")\";", change = [["DESCRIPTORS", "negative: \"(\" \")\";"], ["STYLE", "desc3"], ["NAME", "desc3"]], first = ".ranks { counter-reset: list-item -3; }" },
+    { label = "system: cyclic;\nsymbols: \"+\";\nrange: 1 3;\nfallback: upper-roman;", change = [["system: extends decimal;\n    DESCRIPTORS", "system: cyclic;\n    symbols: \"+\";\n    range: 1 3;\n    fallback: upper-roman;"], ["STYLE", "desc4"], ["NAME", "desc4"]] },
+]
+
+[[picture]]
+name = "counter"
+columns = 2
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ class = "ranks", children = [{ children = [{ kind = "text", text = "Alex" }] }, { children = [{ kind = "text", text = "Steve" }] }, { children = [{ kind = "text", text = "Efe" }] }] }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 360px; height: 230px; align-items: center; justify-content: center; background: #1e2227; }
+.card { width: 330px; height: 200px; justify-content: center; background: #475569; }
+.ranks { gap: 4px; }
+text { color: #f8fafc; font-size: 22px; }
+.ranks > *::marker { color: #ffd257; font-weight: bold; }
+
+.ranks {
+    padding-left: 90px;
+}
+
+.ranks > * {
+    display: list-item;
+    list-style-type: STYLE;
+}
+
+@counter-style medal {
+    system: fixed;
+    symbols: "Gold" "Silver" "Bronze";
+    suffix: ": ";
+}
+"""
+panel = [
+    { label = "as list markers", change = [["STYLE", "medal"]] },
+    { label = "with counter() in ::before", change = [["STYLE", "none"]], rules = ".ranks > *::before {\n    content: counter(list-item, medal) \" - \";\n    color: #ffd257;\n    font-weight: bold;\n}" },
+]
+
+[[picture]]
+name = "skipped"
+columns = 2
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 360px; height: 230px; align-items: center; justify-content: center; background: #1e2227; }
+.card { width: 330px; height: 200px; justify-content: center; background: #475569; }
+.ranks { gap: 4px; }
+text { color: #f8fafc; font-size: 22px; }
+.ranks > *::marker { color: #ffd257; font-weight: bold; }
+
+.ranks {
+    padding-left: 90px;
+}
+
+.ranks > * {
+    display: list-item;
+    list-style-type: STYLE;
+}
+"""
+allows = "is not a usable @counter-style"
+panel = [
+    { label = "alphabetic, with \"A\" \"B\"", first = "@counter-style working {\n    system: alphabetic;\n    symbols: \"A\" \"B\";\n}", change = [["STYLE", "working"]] },
+    { label = "alphabetic, with only \"A\"", first = "@counter-style broken {\n    system: alphabetic;\n    symbols: \"A\";\n}", change = [["STYLE", "broken"]] },
+]

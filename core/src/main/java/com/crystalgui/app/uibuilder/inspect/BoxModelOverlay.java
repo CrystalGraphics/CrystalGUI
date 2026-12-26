@@ -78,9 +78,8 @@ public final class BoxModelOverlay extends UIElement {
         BoxModelOverlay overlay = new BoxModelOverlay();
         if (document == null) return overlay;
         document.append(overlay);
-        document.animation().afterLayout(overlay, delta -> {
+        document.scheduler().afterLayout(overlay, delta -> {
             overlay.measure();
-            return true;
         });
         return overlay;
     }

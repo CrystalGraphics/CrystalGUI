@@ -1,0 +1,157 @@
+/* Activity bars: the columns of icons that open the workbench's panels, one along each side.
+ *
+ *   activitybar                    :state(left | right), :state(with-names) when each icon has its name under it
+ *     .activity-bar-item           a button. :checked while its panel is open, :state(panel-focused) while you're in it
+ *       ::part(pre-icon)           its icon
+ *       ::part(label)              its name
+ *       ::part(badge)              a number, or :state(dot). :state(running) while a script runs
+ *     .activity-bar-separator      between the panels of the top half and the bottom half
+ *     .activity-bar-spacer
+ *     .activity-bar-more           opens a menu of the hidden panels. :state(menu-open)
+ *     insertionmarker              where a dragged icon would land
+ *
+ * A theme sets --activity-bar-*.
+ */
+
+activitybar {
+    width: var(--activity-bar-width);
+    height: 100%;
+    flex-shrink: 0;
+    align-items: center;
+    padding-top: 8px;
+    background: var(--activity-bar-bg);
+    backdrop-filter: var(--activity-bar-glass);
+
+    insertionmarker {
+        margin-bottom: 4px;
+    }
+
+    /* The last icon sits 2px into the bar's bottom edge */
+    > .activity-bar-item:last-child {
+        margin-bottom: -2px;
+    }
+}
+
+.activity-bar-item,
+.activity-bar-more {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    margin-bottom: 4px;
+    border-radius: var(--activity-bar-item-radius);
+    background: none;
+    color: var(--activity-bar-item-fg);
+
+    &::part(pre-icon) {
+        width: 24px;
+        height: 24px;
+        flex-shrink: 0;
+        overlay-size: contain;
+    }
+
+    &:hover {
+        background: var(--activity-bar-item-hover-bg);
+    }
+}
+
+.activity-bar-item {
+    justify-content: center;
+    align-items: center;
+
+    &:checked {
+        background: var(--activity-bar-item-checked-bg);
+    }
+
+    &:checked:hover {
+        background: var(--activity-bar-item-hover-bg);
+    }
+
+    &:state(panel-focused),
+    &:state(panel-focused):hover {
+        background: var(--activity-bar-item-focused-bg);
+        color: var(--activity-bar-item-focused-fg);
+    }
+
+    /* ── Badges ──────────────────────────────────────────────────────── */
+
+    &::part(badge) {
+        font-size: var(--font-size-label);
+        color: var(--activity-bar-badge-fg);
+    }
+
+    &::part(badge):state(dot) {
+        position: absolute;
+        right: 0;
+        top: -4px;
+        width: 20px;
+        height: 20px;
+        overlay: icon("crystalgui:status/modified");
+        overlay-size: contain;
+        color: var(--activity-bar-dot-fg);
+    }
+
+    &::part(badge):state(running) {
+        color: var(--run-live-fg);
+    }
+}
+
+.activity-bar-more {
+    padding: 4px;
+    border-width: 0;
+    overlay-origin: content-box;
+    overlay-size: contain;
+    /* Its three dots are drawn in a column */
+    transform: rotate(90deg);
+
+    &::part(pre-icon) {
+        overlay-origin: content-box;
+    }
+
+    &:state(menu-open) {
+        background: var(--activity-bar-item-hover-bg);
+    }
+}
+
+.activity-bar-separator {
+    width: 24px;
+    height: 2px;
+    flex-shrink: 0;
+    margin-top: 6px;
+    margin-bottom: 10px;
+    background: var(--activity-bar-separator);
+}
+
+.activity-bar-spacer {
+    width: 100%;
+    height: 0;
+    flex-grow: 1;
+}
+
+/* ── With names ──────────────────────────────────────────────────────── */
+
+activitybar:state(with-names) {
+    width: auto;
+    min-width: var(--activity-bar-named-width);
+    padding: 4px 4px 0;
+
+    .activity-bar-item {
+        width: 100%;
+        height: auto;
+        flex-direction: column;
+        gap: 2px;
+        margin-bottom: 2px;
+        padding-top: 4px;
+        padding-bottom: 4px;
+        /* A name makes it :state(labelled), which has a border in a workbench */
+        border-width: 0;
+        border-radius: var(--radius-card);
+
+        &::part(label) {
+            color: var(--activity-bar-item-fg);
+            font-size: 12px;
+            text-align: center;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+        }
+    }
+}

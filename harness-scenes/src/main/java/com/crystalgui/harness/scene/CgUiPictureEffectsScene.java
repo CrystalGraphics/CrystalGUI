@@ -113,7 +113,7 @@ public class CgUiPictureEffectsScene extends UiDocumentScene {
             .cell { gap: 8px; }
             .cell text { color: #E0E0E0; }
             .star { width: 128px; height: 128px; }
-            .gpu-icon { width: 96px; height: 96px; overlay: icon("crystalgui:general/warningDialog");
+            .gpu-icon { width: 96px; height: 96px; overlay: icon("crystalgui:status/warning");
                 stroke-color: #101828; stroke-width: 3px; picture-shadow: 0 0 6px 2px #FFB020 plus-lighter; }
             pictureview.gpu-star { width: 128px; height: 128px; stroke-color: #2A1060; stroke-width: 4px;
                 picture-shadow: 0 0 5px 2px #30C0FF plus-lighter; }

@@ -1,0 +1,8 @@
+/* The icon buttons in a panel's header, and at the end of a row of tabs, keep their built-in look. */
+
+.panel-header-hide,
+.panel-header button:state(action),
+.panel-header-trailing button:state(action),
+dockgroup .tab-strip-actions button:state(action) {
+    all: revert;
+}

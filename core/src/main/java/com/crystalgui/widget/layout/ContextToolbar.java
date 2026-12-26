@@ -88,18 +88,18 @@ public class ContextToolbar extends UIElement {
     public static final Name NAME = Name.of("contexttoolbar");
 
     /** On every page the bar holds. */
-    public static final String PAGE_CLASS = "__context-page__";
+    public static final String PAGE_CLASS = "toolbar-page";
 
     /** The » at the row's end, shown only while the page does not fit. */
-    public static final String OVERFLOW_CLASS = "__context-overflow__";
+    public static final String OVERFLOW_CLASS = "toolbar-overflow";
 
     /** The popover » opens, holding what was folded. */
-    public static final String OVERFLOW_PANEL_CLASS = "__context-overflow-panel__";
+    public static final String OVERFLOW_PANEL_CLASS = "toolbar-overflow-panel";
 
     /** A {@link #separator()}, and the hairline inside it. */
-    public static final String SEPARATOR_CLASS = "__context-separator__";
+    public static final String SEPARATOR_CLASS = "toolbar-separator";
 
-    public static final String SEPARATOR_LINE_CLASS = "__context-separator-line__";
+    public static final String SEPARATOR_LINE_CLASS = "toolbar-separator-line";
 
     @Nullable
     private UIElement base;
@@ -171,9 +171,8 @@ public class ContextToolbar extends UIElement {
     @Override
     protected void connected() {
         super.connected();
-        document().animation().afterLayout(this, delta -> {
+        document().scheduler().afterLayout(this, delta -> {
             fit();
-            return true;
         });
     }
 

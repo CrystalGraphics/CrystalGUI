@@ -59,18 +59,18 @@ final class EntitiesPage extends UIElement {
     private float swingClock;
 
     EntitiesPage() {
-        addClass("gg-page");
+        addClass("gallery-page");
         PictureView me = view(player);
-        me.addClass("gg-entity-large");
+        me.addClass("gallery-entity-large");
         PictureView sheep = view(turntable);
-        sheep.addClass("gg-entity-large");
+        sheep.addClass("gallery-entity-large");
         UIElement live = GalleryKit.card("Living pictures", "Posed every frame from Java, drawn by Minecraft");
-        live.append(GalleryKit.row("gg-tiles",
+        live.append(GalleryKit.row("gallery-tiles",
                 GalleryKit.fullTile(me, "You", "Looking at the pointer, as the inventory's player does"),
                 GalleryKit.fullTile(sheep, "A turntable", "CgEntityPose.facing, turned 60 degrees a second")));
         UIElement mobs = GalleryKit.card("Made from their data", "Never added to the world, each posed: walking, its head "
                 + "turned past its body, an arm swinging");
-        UIElement row = GalleryKit.element("gg-tiles");
+        UIElement row = GalleryKit.element("gallery-tiles");
         row.append(mob("minecraft:zombie", "Zombie, walking", CgEntityPose.facing(-30, 0).walking(0.4f)));
         row.append(mob("minecraft:villager", "Villager, looking aside", CgEntityPose.FRONT.body(-30).head(20, 10)));
         row.append(GalleryKit.fullTile(view(swinger.pose(SWINGER.swinging(0f))), "Skeleton, swinging", "minecraft:skeleton"));
@@ -78,13 +78,12 @@ final class EntitiesPage extends UIElement {
         append(GalleryKit.header(GalleryPage.ENTITIES), live, mobs);
         onConnected(() -> {
             shown = this;
-            if (document() != null) document().animation().every(this, dt -> {
+            if (document() != null) document().scheduler().every(this, dt -> {
                 follow(me);
                 spin = (spin + SPIN * dt) % 360;
                 turntable.pose(CgEntityPose.facing(spin - 180, 0));
                 swingClock = (swingClock + dt) % SWING_EVERY;
                 swinger.pose(SWINGER.swinging(Math.min(1f, swingClock / SWING_SECONDS) % 1f));
-                return true;
             });
         });
     }
@@ -95,7 +94,7 @@ final class EntitiesPage extends UIElement {
 
     private PictureView view(CgEntityPicture picture) {
         PictureView v = new PictureView(picture);
-        v.addClass("gg-entity");
+        v.addClass("gallery-entity");
         views.add(v);
         return v;
     }

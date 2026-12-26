@@ -1,0 +1,17 @@
+{
+ "make": {
+  "inputs": "d2b3ebd76a26a13a",
+  "file": "1de94097c7496728",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "pointer-events": {
+  "inputs": "1a35b771ad6097f9",
+  "file": "06ba6bd4c3794a6a",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "resizing": {
+  "inputs": "19291d89533caad0",
+  "file": "c3c067dfbdabb925",
+  "cursor": "40b74ba2c589d5ac"
+ }
+}

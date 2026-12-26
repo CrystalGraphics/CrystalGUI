@@ -1,0 +1,68 @@
+/* Game screens: an app that opens like Minecraft's inventory, not in a window.
+ *
+ *   .game-screen                    any screen
+ *   .app-screen                     an app's: .app-screen-dim or .app-screen-blur over the game
+ *     clientportal                  its page
+ *     .app-screen-bar               its buttons, in the top right corner
+ *       .app-screen-to-window
+ *   .screen-fault-host              what it shows if the app stops working
+ *     .screen-fault
+ *       .screen-fault-title  .screen-fault-detail
+ *
+ * A theme sets --screen-*.
+ */
+
+.game-screen {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    flex-direction: column;
+}
+
+.app-screen > clientportal {
+    width: 100%;
+    height: 100%;
+}
+
+.app-screen-dim {
+    background-color: var(--screen-scrim);
+}
+
+.app-screen-blur {
+    background-color: var(--screen-scrim-blur);
+    backdrop-filter: var(--screen-glass) fallback(var(--screen-scrim));
+}
+
+.app-screen-bar {
+    position: absolute;
+    top: 0;
+    right: 0;
+    height: 32px;
+    flex-direction: row;
+}
+
+.app-screen-to-window {
+    overlay: icon("crystalgui:window/restore");
+}
+
+.screen-fault-host {
+    width: 100%;
+    height: 100%;
+    justify-content: center;
+    align-items: center;
+}
+
+.screen-fault {
+    width: 720px;
+    gap: 16px;
+    padding: 32px;
+    outline: var(--border-width) solid var(--accent);
+    background-color: var(--window-bg);
+    color: var(--window-fg);
+}
+
+.screen-fault-title {
+    font-size: var(--font-size-heading);
+}

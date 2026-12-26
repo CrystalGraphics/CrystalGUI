@@ -42,7 +42,7 @@ import java.util.Map;
 public final class ToolbarForm implements ConfigForm {
 
     /** On the page a toolbar form fills. */
-    public static final String FORM_CLASS = "__config-toolbar__";
+    public static final String FORM_CLASS = "config-toolbar";
 
     /** {@code (id, newValue)} for any field on the page, as {@link ConfiguratorPanel#changed} is for a panel. */
     public final Signal.Pair<String, Object> changed = new Signal.Pair<>();

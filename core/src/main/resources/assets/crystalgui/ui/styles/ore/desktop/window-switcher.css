@@ -1,0 +1,6 @@
+/* The window switcher's buttons keep their built-in look. */
+
+.window-switcher-entry,
+.window-switcher-close {
+    all: revert;
+}

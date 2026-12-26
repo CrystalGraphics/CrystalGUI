@@ -1,0 +1,37 @@
+/* Checkboxes: a square that fills and gets a tick, and its text.
+ *
+ *   checkbox              :checked, :disabled
+ *     ::part(mark)        the square
+ *     ::part(label)       the text
+ *
+ * A theme sets --checkbox-*.
+ */
+
+checkbox {
+    align-self: flex-start;
+    align-items: center;
+    gap: 4px;
+    padding: 2px;
+    text-shadow: none;
+    cursor: pointer;
+
+    &::part(mark) {
+        width: 24px;
+        height: 24px;
+        border-radius: var(--radius-small);
+        background: var(--checkbox-mark-bg);
+    }
+
+    &:hover::part(mark) {
+        background: var(--checkbox-mark-hover-bg);
+    }
+
+    &:checked::part(mark) {
+        background: var(--checkbox-checked-bg);
+        overlay: shape("checkmark");
+    }
+
+    &:disabled::part(mark) {
+        background: var(--checkbox-disabled-bg);
+    }
+}

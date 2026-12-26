@@ -84,9 +84,8 @@ import javax.annotation.Nullable;
  * a subclass answers its own tag, a state change reports once. What none of them can see is whether a
  * widget <em>draws</em>. A part that stayed a class still exists, still lays out, and still paints —
  * as an unstyled box. A {@code ::part()} twin that was added to the wrong sheet, or with the host's
- * pseudo-class in the wrong place, produces a rule that matches nothing and reports nothing. That is
- * the whole failure mode {@code SheetPortTest} exists to bound and cannot actually detect, and it is
- * what one look at this scene answers.</p>
+ * pseudo-class in the wrong place, produces a rule that matches nothing and reports nothing. No
+ * test sees that; one look at this scene does.</p>
  *
  * <h3>It scrolls, and that is a widget under test too</h3>
  *
@@ -156,7 +155,7 @@ public class CgUiNewEngineGalleryScene extends UiDocumentScene {
                 font-size: 13;
             }
             /* The twisty is the RENDERER's, so its look is the scene's too. Ported from the old
-               gallery: a vector chevron rotated by the __expanded__ class TreeView applies, and
+               gallery: a vector chevron rotated by the expanded state TreeView sets, and
                removed outright on a leaf. The rules are on the twisty's OWN box rather than on the
                row, because a row carries the depth indent as padding-left and a rule there would
                out-specify it and flatten the tree. */
@@ -166,8 +165,8 @@ public class CgUiNewEngineGalleryScene extends UiDocumentScene {
                 color: #98C379; overlay: shape("chevron-right");
             }
             .tv-row:hover .tv-twisty { color: #FFFFFF; }
-            .tv-row.__expanded__ > .tv-twisty { transform: rotate(90deg); }
-            .tv-row.__leaf__ > .tv-twisty { overlay: none; }
+            .tv-row:state(expanded) > .tv-twisty { transform: rotate(90deg); }
+            .tv-row:state(leaf) > .tv-twisty { overlay: none; }
             .row {
                 width: 100%;
                 flex-direction: row;
@@ -455,7 +454,7 @@ public class CgUiNewEngineGalleryScene extends UiDocumentScene {
      * The two static prompts, and the one thing worth watching is WHERE they appear.
      *
      * <p>A prompt is out of flow, so its size is unknown until it has been laid out: it opens
-     * transparent (a {@code __placing__} class the sheet owns) and centres itself from a post-layout
+     * transparent (a {@code :state(placing)} the sheet styles) and centres itself from a post-layout
      * hook, then drops the class. A prompt that flashes at the top-left before settling means that
      * hook ran before layout; one that never appears at all means the class was never dropped.</p>
      */
@@ -591,12 +590,11 @@ public class CgUiNewEngineGalleryScene extends UiDocumentScene {
                 l -> l.widthPercent(100f).height(360f));
 
         UIText counter = hint("");
-        document().animation().every(list, delta -> {
+        document().scheduler().every(list, delta -> {
             long realised = list.children().stream()
                     .filter(c -> c.hasClass(ListView.ROW_CLASS)).count();
             counter.setText(realised + " of 10,000 rows realised · "
                     + list.getSelectedIndices().size() + " selected");
-            return true;
         });
 
         UIElement box = new UIElement();
@@ -629,7 +627,7 @@ public class CgUiNewEngineGalleryScene extends UiDocumentScene {
         };
         TreeView<String> tree = new TreeView<>(source);
         // A TWISTY, BUILT BY THE RENDERER -- which is where it belongs on both engines: TreeView
-        // applies the indent and the __expanded__/__collapsed__/__leaf__ classes and nothing else, so
+        // applies the indent and the expanded, collapsed and leaf states and nothing else, so
         // a renderer that makes only a label produces a tree that cannot be opened with the mouse.
         // A real chevron rather than a glyph: the bundled Minecraft font has no triangle character.
         tree.setRenderer(new TreeRenderer<>() {
@@ -807,12 +805,11 @@ public class CgUiNewEngineGalleryScene extends UiDocumentScene {
         graph.connect(bOut, cIn);
 
         UIText status = hint("");
-        document().animation().every(graph, delta -> {
+        document().scheduler().every(graph, delta -> {
             status.setText(String.format("pan %.0f, %.0f · zoom %.2f · %d wires — "
                             + "middle-drag to pan, wheel to zoom, drag a port to rewire",
                     graph.getPanX(), graph.getPanY(), graph.getZoom(),
                     graph.getConnections().size()));
-            return true;
         });
 
         UIElement box = new UIElement();
@@ -851,7 +848,7 @@ public class CgUiNewEngineGalleryScene extends UiDocumentScene {
         }
 
         UIText status = hint("");
-        document().animation().every(canvas, delta -> {
+        document().scheduler().every(canvas, delta -> {
             int visible = 0;
             for (UIElement tile : tiles) {
                 Box box = tile.box();
@@ -860,7 +857,6 @@ public class CgUiNewEngineGalleryScene extends UiDocumentScene {
             status.setText(String.format("zoom %.2f · %d of %d tiles laid out — "
                             + "culled tiles keep their box and lose their opacity, never the reverse",
                     canvas.getZoom(), visible, tiles.size()));
-            return true;
         });
 
         UIElement box = new UIElement();

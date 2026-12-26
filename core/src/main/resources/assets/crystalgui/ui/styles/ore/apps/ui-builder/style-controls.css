@@ -1,0 +1,7 @@
+/* The small buttons between a style's numbers keep their built-in look. */
+
+.linked-chain,
+.length-unit,
+.corner-link {
+    all: revert;
+}

@@ -17,6 +17,7 @@ import com.crystalgui.widget.collection.tree.TreeRenderer;
 import com.crystalgui.core.collection.tree.TreeRow;
 import com.crystalgui.workbench.decoration.FileDecoration;
 import com.crystalgui.ui.service.Input;
+import com.crystalgui.widget.collection.tree.TreeView;
 
 import javax.annotation.Nullable;
 
@@ -67,7 +68,7 @@ final class FilesRenderer implements TreeRenderer<CgPath> {
         // how the editor's gutter arrows ended up toggling whichever row their slot was first used
         // for. A recycled row keeps its slots and bind() only ever writes into them.
         UIElement twisty = new UIElement();
-        twisty.addClass(ProjectFileTree.TWISTY_CLASS);
+        twisty.addClass(TreeView.TWISTY_CLASS);
         // A SYMBOL ICON, because a `.java` row is a DECLARATION and the rest are not.
         //
         // The same widget the completion popup and a library tab build, so a class glyph cannot come to
@@ -187,7 +188,7 @@ final class FilesRenderer implements TreeRenderer<CgPath> {
         tree.find().applyMarks(template, parts, item, row.expandable());
         String name = tree.source().rowLabel(item);
         // No manual indent and no "+ "/"- " prefix any more: TreeView already writes padding-left from
-        // the depth and puts __expanded__/__collapsed__/__leaf__ on the row, so doing either here
+        // the depth and sets the row's expanded, collapsed or leaf state, so doing either here
         // indented every row TWICE and spelled the twisty in text where CSS can draw it.
         parts.label().setText(name);
 
@@ -204,7 +205,7 @@ final class FilesRenderer implements TreeRenderer<CgPath> {
         // the one thing a reader scanning a tree is looking for.
         //
         // THE ROLE IS A CLASS AND NOTHING ELSE. The glyph for it is `noderole-*` in the stylesheet, beside
-        // the `completion-kind-*` vocabulary every other icon in the application is drawn from, and it
+        // the symbol icon vocabulary every other icon in the application is drawn from, and it
         // beats the theme's inline default because a rule outranks the DEFAULT origin written below. A
         // Java table of icon NAMES here would be the exact failure `SymbolIcon` was written to remove --
         // its javadoc says so: two tables saying one thing, and the wrong one looks like a tab with an

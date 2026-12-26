@@ -14,7 +14,7 @@ import java.util.Set;
 
 /**
  * The tests in some selectors that an element's own type, id, classes and states cannot decide, nor those of what is
- * above it: positions, {@code :empty}, {@code :has()} and the siblings before it, and those of what its slots and hosts are asked. A
+ * above it: positions, {@code :empty}, {@code :lang()}, {@code :has()} and the siblings before it, and those of what its slots and hosts are asked. A
  * test with {@code :scope} in it has an answer for each scope the element can be in. Two elements that agree on all of those and on
  * {@link #answers} match the same selectors, so they can share one match.
  *
@@ -50,6 +50,7 @@ public final class SharingTests {
     }
 
     private final Set<Asked> all = new LinkedHashSet<>();
+    private int states;
     private final Map<Test, Numbered> numbered = new HashMap<>();
     private final Map<String, List<Numbered>> byKey = new HashMap<>();
     private final List<Numbered> ofAny = new ArrayList<>();
@@ -58,6 +59,8 @@ public final class SharingTests {
     public void add(Selector selector, @Nullable ScopeRule scope) {
         collect(selector, Collections.emptySet());
         if (selector.pseudoElement() != null) collect(selector.pseudoElement().list());
+        // A state after ::part() is the part's own
+        for (SimpleSelector after : selector.subject().after()) state(after);
         for (ScopeRule at = scope; at != null; at = at.outer()) {
             collect(at.start());
             collect(at.limits());
@@ -71,10 +74,22 @@ public final class SharingTests {
     }
 
     public void addAll(SharingTests other) {
+        states |= other.states;
         for (Asked each : other.all) add(each.test(), each.keys());
     }
 
+    /** A bit for each built-in state some selector names, by ordinal: no other state can part two elements. */
+    public int states() {
+        return states;
+    }
+
+    private void state(SimpleSelector test) {
+        if (test.kind() == SimpleSelector.Kind.PSEUDO_CLASS) states |= 1 << test.pseudoClass().ordinal();
+        else if (test.list() != null) collect(test.list());
+    }
+
     public void clear() {
+        states = 0;
         all.clear();
         numbered.clear();
         byKey.clear();
@@ -133,7 +148,7 @@ public final class SharingTests {
             for (SimpleSelector test : tests) {
                 switch (test.kind()) {
                     // With everything in its brackets: what those read of the siblings is in the answer
-                    case NTH, EMPTY -> add(new Test(test, null, false, false), keys);
+                    case NTH, EMPTY, ATTRIBUTE, LANG -> add(new Test(test, null, false, false), keys);
                     // What is below the element, or after it
                     case HAS -> {
                         add(new Test(test, null, false, false), keys);
@@ -143,6 +158,7 @@ public final class SharingTests {
                         for (Selector each : test.list().selectors()) collect(each, keys);
                     }
                     case HOST -> collect(test.list());
+                    case PSEUDO_CLASS -> state(test);
                     default -> { }
                 }
             }

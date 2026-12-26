@@ -31,7 +31,6 @@ public class InfoControl extends ValueControl<String> {
 
     public static final Name NAME = Name.of("infocontrol");
 
-    public static final String INFO_CLASS = "__info__";
 
     private final UIText value;
 
@@ -42,9 +41,8 @@ public class InfoControl extends ValueControl<String> {
 
     public InfoControl(ConfigDescriptor descriptor, @Nullable String initial) {
         super(NAME, descriptor, initial == null ? "" : initial);
-        addClass(INFO_CLASS);
         value = new UIText(getValue());
-        value.addClass("__value__");
+        value.addClass("info-value");
         // Scenery, like a Configurator's label: nothing here is interactive, and a text run that ate the
         // pointer would make the row's whole right-hand side dead to a click that was aimed past it.
         value.setHitTest(false);

@@ -1,6 +1,6 @@
 package com.crystalgui.app.uibuilder.inspect;
 
-import com.crystalgui.ui.service.Animation;
+import com.crystalgui.ui.service.FrameScheduler;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -64,17 +64,17 @@ import dev.vfyjxf.taffy.style.TaffyDimension;
  */
 public final class BoxModelEditor extends UIElement implements Refillable<BoxModelEditor> {
 
-    public static final String BOX_CLASS = "__boxmodel__";
-    public static final String LAYER_CLASS = "__bm-layer__";
-    public static final String LABEL_CLASS = "__bm-label__";
-    public static final String ROW_CLASS = "__bm-row__";
-    public static final String HEAD_CLASS = "__bm-head__";
-    public static final String VALUE_CLASS = "__bm-value__";
-    public static final String AUTHORED_CLASS = "__authored__";
-    public static final String CONTENT_CLASS = "__bm-content__";
-    public static final String EDITOR_CLASS = "__bm-editor__";
+    public static final String BOX_CLASS = "box-model";
+    public static final String LAYER_CLASS = "box-model-layer";
+    public static final String LABEL_CLASS = "box-model-label";
+    public static final String ROW_CLASS = "box-model-row";
+    public static final String HEAD_CLASS = "box-model-head";
+    public static final String VALUE_CLASS = "box-model-value";
+    public static final String AUTHORED_STATE = "authored";
+    public static final String CONTENT_CLASS = "box-model-content";
+    public static final String EDITOR_CLASS = "box-model-editor";
     /** On the diagram while its node has no box, so what it shows is the style rather than the layout. */
-    public static final String NO_BOX_CLASS = "__no-box__";
+    public static final String NO_BOX_STATE = "no-box";
 
     /** One number on the diagram: where it is read from, and what property it writes. */
     public final class Cell {
@@ -93,7 +93,7 @@ public final class BoxModelEditor extends UIElement implements Refillable<BoxMod
             this.read = read;
             this.contentSize = contentSize;
             text.addClass(VALUE_CLASS);
-            text.addClass(NumberControl.SCRUB_HANDLE_CLASS);
+            text.setState(NumberControl.SCRUB_HANDLE_STATE, true);
             // A gesture needs the press, and a label is scenery with hit-testing off by default.
             text.setHitTest(true);
             // A margin may go negative; padding, border and a size may not.
@@ -105,7 +105,7 @@ public final class BoxModelEditor extends UIElement implements Refillable<BoxMod
             hint.setDescription(contentSize
                     ? "The content box. Double-click to set the " + property.name + ", padding and border included."
                     : "Drag to scrub, or double-click to type. Up and Down step by 1, Shift by 10, Alt by 0.1.");
-            text.onMouseDown.attachListener((element, event) -> {
+            text.onMouseDown.connect(event -> {
                 if (!(event instanceof MouseEvent.Down down)) return;
                 if (down.getDetail() >= 2) {
                     beginEdit(this);
@@ -113,7 +113,7 @@ public final class BoxModelEditor extends UIElement implements Refillable<BoxMod
                     scrub.begin(down.getPosition().x(), down.getPosition().y());
                 }
                 event.preventDefault();
-            }, false, true);
+            });
         }
 
         private void rescrub() {
@@ -147,8 +147,7 @@ public final class BoxModelEditor extends UIElement implements Refillable<BoxMod
         private void refresh() {
             Box box = node.box();
             text.setText(box == null ? declared(property) : format(read.apply(box)));
-            if (target.declares(property)) text.addClass(AUTHORED_CLASS);
-            else text.removeClass(AUTHORED_CLASS);
+            text.setState(AUTHORED_STATE, target.declares(property));
         }
     }
 
@@ -170,10 +169,9 @@ public final class BoxModelEditor extends UIElement implements Refillable<BoxMod
     @Nullable
     private UIElement focusBeforeEdit;
 
-    /** Held, so the service can tell it is already live. @see Animation#afterLayoutIfAbsent */
-    private final Animation.Hook follow = delta -> {
+    /** Held, so the service can tell it is already live. @see FrameScheduler#afterLayoutIfAbsent */
+    private final FrameScheduler.Hook follow =   delta -> {
         refresh();
-        return true;
     };
 
     /** The node's own inline style, recorded in {@code document}; read-only without one. */
@@ -251,7 +249,7 @@ public final class BoxModelEditor extends UIElement implements Refillable<BoxMod
                             StyleProperty<?> top, StyleProperty<?> right, StyleProperty<?> bottom, StyleProperty<?> left) {
         UIElement layer = new UIElement();
         layer.addClass(LAYER_CLASS);
-        layer.addClass("__bm-" + name + "__");
+        layer.addClass("box-model-" + name);
 
         UIElement head = new UIElement();
         head.addClass(ROW_CLASS);
@@ -282,16 +280,16 @@ public final class BoxModelEditor extends UIElement implements Refillable<BoxMod
         if (window == null) return;
         refresh();
         // AFTER LAYOUT: every number here is read from a box, and an ordinary hook runs before this frame's.
-        window.animation().afterLayoutIfAbsent(this, follow);
+        window.scheduler().afterLayoutIfAbsent(this, follow);
     }
 
     /** Re-reads every value but the one being typed. */
     public void refresh() {
         if (node.box() == null) {
             if (editing != null) cancel();
-            addClass(NO_BOX_CLASS);
+            setState(NO_BOX_STATE, true);
         } else {
-            removeClass(NO_BOX_CLASS);
+            setState(NO_BOX_STATE, false);
         }
         for (Cell cell : cells) {
             if (cell != editing) cell.refresh();
@@ -342,13 +340,13 @@ public final class BoxModelEditor extends UIElement implements Refillable<BoxMod
         input.setText(cell.text.getText());
         input.claimKeys((key, typed, modifiers) -> key == CgKeyCodes.KEY_RETURN || key == CgKeyCodes.KEY_ESCAPE
                 || key == CgKeyCodes.KEY_UP || key == CgKeyCodes.KEY_DOWN);
-        input.onKeyDown.attachListener((element, event) -> {
+        input.onKeyDown.connect(event -> {
             if (handleKey(event)) {
                 event.stopPropagation();
                 event.preventDefault();
             }
-        }, false, true);
-        input.onBlur.attachListener((element, event) -> commit(), false, true);
+        });
+        input.onBlur.connect(event -> commit());
         field = input;
 
         UIElement row = cell.text.parentElement();

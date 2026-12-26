@@ -1,0 +1,71 @@
+/* What an empty panel or editor says: a heading, and lines that can each end in a keyboard shortcut.
+ *
+ *   emptystate                :state(start-aligned) lines its lines up on the left
+ *     ::part(lines)
+ *       ::part(heading)
+ *       ::part(line)
+ *         ::part(chord)       the shortcut
+ *
+ * A theme sets --empty-state-*, and --editor-watermark-fg for the one behind an empty editor.
+ */
+
+emptystate {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
+    &::part(lines) {
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+    }
+
+    &::part(heading),
+    &::part(line) {
+        color: var(--empty-state-fg);
+        font-size: var(--font-size-label);
+        white-space: nowrap;
+    }
+
+    &::part(line) {
+        flex-direction: row;
+        align-items: baseline;
+        gap: 10px;
+    }
+
+    &::part(chord) {
+        color: var(--empty-state-chord-fg);
+        font-size: var(--font-size-label);
+        white-space: nowrap;
+    }
+
+    &:state(start-aligned)::part(lines) {
+        align-items: flex-start;
+    }
+
+    &:state(start-aligned)::part(heading) {
+        align-self: center;
+    }
+}
+
+/* Where editors open, it's bigger */
+dockgroup emptystate {
+    &::part(heading),
+    &::part(line) {
+        color: var(--editor-watermark-fg);
+        font-size: var(--font-size-body);
+    }
+
+    &::part(chord) {
+        font-size: var(--font-size-body);
+    }
+
+    &:state(start-aligned)::part(heading) {
+        align-self: flex-start;
+    }
+}

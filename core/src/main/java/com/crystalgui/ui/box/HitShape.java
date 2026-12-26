@@ -1,5 +1,10 @@
 package com.crystalgui.ui.box;
 
+import com.crystalgui.core.data.Transform2D;
+import javax.annotation.Nullable;
+
+import com.crystalgui.style.property.visual.ClipPath;
+import com.crystalgui.style.property.visual.border.CornerShape;
 import org.joml.Matrix4f;
 import org.joml.Vector4f;
 
@@ -21,20 +26,32 @@ public final class HitShape {
     private final float height;
     /** {@code rx, ry} per corner, from the top left clockwise; all zero for a square box. */
     private final float[] radii;
+    private final CornerShape[] shapes;
+    /** {@code border-shape}'s outer shape, which takes the corners' place: outlines, or {@link ClipGeometry#rect}. */
+    @Nullable
+    private final ClipPath.Outlines outlines;
+    @Nullable
+    private final float[] rect;
 
-    HitShape(Matrix4f worldToLocal, float width, float height, float[] radii) {
+    HitShape(Matrix4f worldToLocal, float width, float height, float[] radii, CornerShape[] shapes,
+             @Nullable ClipPath.Outlines outlines, @Nullable float[] rect) {
         this.worldToLocal = new Matrix4f(worldToLocal);
         this.width = width;
         this.height = height;
         this.radii = radii;
+        this.shapes = shapes;
+        this.outlines = outlines;
+        this.rect = rect;
     }
 
-    /** Whether the world point falls on the box: inside its border box and its rounded corners. */
+    /** Whether the world point falls on the box: inside its border box and its corners, or its {@code border-shape}. */
     public boolean contains(float worldX, float worldY) {
         Vector4f p = new Vector4f(worldX, worldY, 0f, 1f);
-        worldToLocal.transform(p);
+        if (!Transform2D.flat(worldToLocal.transform(p))) return false;
+        if (outlines != null) return outlines.contains(p.x, p.y);
+        if (rect != null) return ClipGeometry.inside(rect, p.x, p.y);
         if (p.x < 0f || p.y < 0f || p.x >= width || p.y >= height) return false;
-        return Box.insideCorners(p.x, p.y, width, height, radii);
+        return Box.insideCorners(p.x, p.y, width, height, radii, shapes);
     }
 
     @Override

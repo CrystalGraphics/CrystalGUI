@@ -1,0 +1,350 @@
+# The pictures in docs/css/animations/core/15-mistakes.md, in order.
+#   python tools/studio/studio.py take css/animations/core/15-mistakes
+#
+# The app after each step, and one mod with the Animations tab beside the page.
+
+page = "docs/css/animations/core/15-mistakes.md"
+images = "docs/images/css/animations/core/15-mistakes"
+examples = ["css/animations/core/15-mistakes", "css/animations/core/steps/ordersteps"]
+
+[defaults]
+app = "mymod:order"
+sheet = "mymod:order"
+window = [380, 30, 460, 560]
+crop = "window"
+
+[lesson]
+starter = "docs/examples/css/animations/core/15-mistakes"
+sheet = "src/main/resources/assets/mymod/ui/styles/order.css"
+in = { 3 = [".page"] }
+not_sheet = { 3 = [0] }
+remove = { 1 = ["@keyframes drvie"] }
+
+[[picture]]
+name = "opening"
+step = 0
+columns = 2
+label_size = 20
+moving = true
+panel = [{ label = "broken" }, { label = "mended", step = 6 }]
+clip = { seconds = 5.0, fps = 30, start = [["point", ".page", 220, 20]], later = [[0.3, ["glide", ".row", 200, 23, 0.3]], [0.8, ["click", ".row"]], [1.6, ["glide", "button @ Pay 9.60", 50, 20, 0.3]], [2.1, ["click", "button @ Pay 9.60"]], [2.9, ["glide", ".call", 70, 20, 0.4]], [4.0, ["glide", ".row", 200, 23, 0.4]], [4.5, ["click", ".row"]]] }
+crop = ".page"
+
+[[picture]]
+name = "pairs"
+app = ""
+window = [20, 10, 900, 620]
+stage = { class = "shot", children = [{ class = "uses", children = [{ class = "use", children = [{ class = "hf l", children = [{ svg = "<svg class='k' viewBox='0 0 16 16'><path d='M3 3 L13 13 M13 3 L3 13' stroke='#ff7a5c' stroke-width='3' stroke-linecap='round'/></svg>" }, { class = "c x0" }, { kind = "text", class = "cap", text = "it jumps" }] }, { class = "hf r", children = [{ svg = "<svg class='k' viewBox='0 0 16 16'><path d='M2 9 L6 13 L14 3' fill='none' stroke='#4fdc8b' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/></svg>" }, { class = "c y0" }, { kind = "text", class = "cap", text = "it glides" }] }] }, { class = "use", children = [{ class = "hf l", children = [{ svg = "<svg class='k' viewBox='0 0 16 16'><path d='M3 3 L13 13 M13 3 L3 13' stroke='#ff7a5c' stroke-width='3' stroke-linecap='round'/></svg>" }, { class = "c x1" }, { kind = "text", class = "cap", text = "it blinks on" }] }, { class = "hf r", children = [{ svg = "<svg class='k' viewBox='0 0 16 16'><path d='M2 9 L6 13 L14 3' fill='none' stroke='#4fdc8b' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/></svg>" }, { class = "c y1" }, { kind = "text", class = "cap", text = "it fades in" }] }] }, { class = "use", children = [{ class = "hf l", children = [{ svg = "<svg class='k' viewBox='0 0 16 16'><path d='M3 3 L13 13 M13 3 L3 13' stroke='#ff7a5c' stroke-width='3' stroke-linecap='round'/></svg>" }, { class = "c x2" }, { kind = "text", class = "cap", text = "it stutters" }] }, { class = "hf r", children = [{ svg = "<svg class='k' viewBox='0 0 16 16'><path d='M2 9 L6 13 L14 3' fill='none' stroke='#4fdc8b' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/></svg>" }, { class = "c y2" }, { kind = "text", class = "cap", text = "it runs" }] }] }, { class = "use", children = [{ class = "hf l", children = [{ svg = "<svg class='k' viewBox='0 0 16 16'><path d='M3 3 L13 13 M13 3 L3 13' stroke='#ff7a5c' stroke-width='3' stroke-linecap='round'/></svg>" }, { class = "c x3" }, { kind = "text", class = "cap", text = "it stands still" }] }, { class = "hf r", children = [{ svg = "<svg class='k' viewBox='0 0 16 16'><path d='M2 9 L6 13 L14 3' fill='none' stroke='#4fdc8b' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/></svg>" }, { class = "c y3" }, { kind = "text", class = "cap", text = "it beats" }] }] }, { class = "use", children = [{ class = "hf l", children = [{ svg = "<svg class='k' viewBox='0 0 16 16'><path d='M3 3 L13 13 M13 3 L3 13' stroke='#ff7a5c' stroke-width='3' stroke-linecap='round'/></svg>" }, { class = "c x4" }, { kind = "text", class = "cap", text = "it plays once" }] }, { class = "hf r", children = [{ svg = "<svg class='k' viewBox='0 0 16 16'><path d='M2 9 L6 13 L14 3' fill='none' stroke='#4fdc8b' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/></svg>" }, { class = "c y4" }, { kind = "text", class = "cap", text = "it goes on" }] }] }, { class = "use", children = [{ class = "hf l", children = [{ svg = "<svg class='k' viewBox='0 0 16 16'><path d='M3 3 L13 13 M13 3 L3 13' stroke='#ff7a5c' stroke-width='3' stroke-linecap='round'/></svg>" }, { class = "c x5" }, { kind = "text", class = "cap", text = "it springs back" }] }, { class = "hf r", children = [{ svg = "<svg class='k' viewBox='0 0 16 16'><path d='M2 9 L6 13 L14 3' fill='none' stroke='#4fdc8b' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/></svg>" }, { class = "c y5" }, { kind = "text", class = "cap", text = "it stays" }] }] }] }] }
+css = '''
+.shot { width: 100%; height: 100%; align-items: center; justify-content: center; background: #0f1218; color: #e8ecf6; font-size: 16px; }
+.uses { flex-direction: row; flex-wrap: wrap; width: 868px; gap: 14px; }
+.use { width: 280px; height: 150px; border-radius: 16px; overflow: hidden; background: #1a1f2b; }
+.hf { position: absolute; top: 0; width: 140px; height: 150px; } .l { left: 0; } .r { left: 140px; background: #202737; }
+.k { position: absolute; left: 12px; top: 10px; width: 16px; height: 16px; }
+.c { position: absolute; left: 52px; top: 62px; width: 36px; height: 36px; border-radius: 10px; background: #ff7a5c; } .r .c { background: #4fdc8b; }
+.cap { position: absolute; left: 0; top: 118px; width: 140px; text-align: center; font-size: 14px; color: #a9b2c8; }
+@keyframes a1 { 0%, 49.9% { translate: -28px 0px; } 50%, 100% { translate: 28px 0px; } }
+@keyframes a2 { 0%, 40% { translate: -28px 0px; } 50%, 90% { translate: 28px 0px; } 100% { translate: -28px 0px; } }
+@keyframes b1 { 0%, 49.9% { opacity: 0; } 50%, 100% { opacity: 1; } }
+@keyframes b2 { 0%, 40% { opacity: 0; translate: 0px 10px; } 52%, 92% { opacity: 1; translate: 0px 0px; } 100% { opacity: 0; translate: 0px 0px; } }
+@keyframes g1 { 0% { translate: -34px 0px; } 50% { translate: 34px 0px; } 100% { translate: -34px 0px; } }
+@keyframes g2 { 0% { translate: -34px 0px; } 6% { translate: -26px 0px; } 6.1%, 21% { translate: -26px 0px; } 21.1% { translate: 2px 0px; } 28%, 42% { translate: 8px 0px; } 42.1% { translate: 24px 0px; } 50% { translate: 34px 0px; } 57% { translate: 26px 0px; } 57.1%, 74% { translate: 24px 0px; } 74.1% { translate: 0px 0px; } 80%, 91% { translate: -8px 0px; } 91.1% { translate: -24px 0px; } 100% { translate: -34px 0px; } }
+@keyframes d2 { 0%, 100% { scale: 1; } 50% { scale: 1.5; } }
+@keyframes e1 { 0% { rotate: 0deg; } 25%, 100% { rotate: 90deg; } }
+@keyframes e2 { 0% { rotate: 0deg; } 100% { rotate: 360deg; } }
+@keyframes f1 { 0%, 15% { translate: 0px 0px; } 45% { translate: 0px -34px; } 45.1%, 100% { translate: 0px 0px; } }
+@keyframes f2 { 0%, 15% { translate: 0px 0px; } 45%, 88% { translate: 0px -34px; } 100% { translate: 0px 0px; } }
+.x0 { animation: a1 2.4s ease-in-out infinite; }
+.y0 { animation: a2 2.4s ease-in-out infinite; }
+.x1 { animation: b1 2.4s linear infinite; }
+.y1 { animation: b2 2.4s ease-in-out infinite; }
+.x2 { animation: g2 2.4s linear infinite; }
+.y2 { animation: g1 2.4s ease-in-out infinite; }
+.y3 { animation: d2 1.2s ease-in-out infinite; }
+.x4 { animation: e1 4.8s ease-in-out infinite; }
+.y4 { animation: e2 1.2s linear infinite; }
+.x5 { animation: f1 2.4s ease-out infinite; }
+.y5 { animation: f2 2.4s ease-in-out infinite; }
+'''
+crop = ".uses"
+cursor = false
+moving = true
+scale = 1.6
+clip = { seconds = 4.8, fps = 30, start = [], later = [] }
+
+[[picture]]
+name = "questions"
+app = ""
+window = [20, 10, 900, 620]
+stage = { class = "shot", children = [{ class = "three", children = [{ class = "card", children = [{ svg = "<svg class='art' viewBox='0 0 279 180'><path d='M20 146 H259' stroke='#cbb996' stroke-width='5' stroke-linecap='round'/><path d='M118 146 V128' stroke='#ffffff' stroke-width='6'/><g transform='translate(74 52)' fill='none' stroke='#d6713c' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'><path d='M20 26 L12 54 L26 70 L20 92 M12 54 L0 72 L-16 74 M18 34 L36 44 L46 36 M18 34 L2 42 L-4 54'/><circle cx='26' cy='10' r='7' fill='#d6713c'/></g><path d='M206 146 V110' stroke='#4a3826' stroke-width='7' stroke-linecap='round'/><rect x='186' y='22' width='40' height='92' rx='10' fill='#4a3826'/><circle cx='206' cy='41' r='11' fill='#e23a4e'/><circle cx='206' cy='68' r='11' fill='#6d5a45'/><circle cx='206' cy='95' r='11' fill='#6d5a45'/></svg>" }, { kind = "text", class = "q", text = "Did it start?" }] }, { class = "card", children = [{ svg = "<svg class='art' viewBox='0 0 279 180'><path d='M20 146 H259' stroke='#cbb996' stroke-width='5' stroke-linecap='round'/><path d='M150 34 V146' stroke='#4a3826' stroke-width='5' stroke-linecap='round'/><rect x='150' y='34' width='11' height='11' fill='#ffffff'/><rect x='150' y='45' width='11' height='11' fill='#4a3826'/><rect x='150' y='56' width='11' height='11' fill='#ffffff'/><rect x='161' y='34' width='11' height='11' fill='#4a3826'/><rect x='161' y='45' width='11' height='11' fill='#ffffff'/><rect x='161' y='56' width='11' height='11' fill='#4a3826'/><rect x='172' y='34' width='11' height='11' fill='#ffffff'/><rect x='172' y='45' width='11' height='11' fill='#4a3826'/><rect x='172' y='56' width='11' height='11' fill='#ffffff'/><rect x='183' y='34' width='11' height='11' fill='#4a3826'/><rect x='183' y='45' width='11' height='11' fill='#ffffff'/><rect x='183' y='56' width='11' height='11' fill='#4a3826'/><g transform='translate(120 52)' fill='none' stroke='#d6713c' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'><path d='M20 26 L12 54 L26 70 L20 92 M12 54 L0 72 L-16 74 M18 34 L36 44 L46 36 M18 34 L2 42 L-4 54'/><circle cx='26' cy='10' r='7' fill='#d6713c'/></g></svg>" }, { kind = "text", class = "q", text = "Does it have somewhere to go?" }] }, { class = "card", children = [{ svg = "<svg class='art' viewBox='0 0 279 180'><path d='M90 146 H190' stroke='#4a3826' stroke-width='12' stroke-linecap='round'/><path d='M140 142 V52' stroke='#8c7a64' stroke-width='9' stroke-linecap='round'/><circle cx='140' cy='44' r='15' fill='#d6334f'/><path d='M126 44 H50 m0 0 l16 -13 m-16 13 l16 13' fill='none' stroke='#d6713c' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/><path d='M154 44 H230 m0 0 l-16 -13 m16 13 l-16 13' fill='none' stroke='#2f8f5b' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/></svg>" }, { kind = "text", class = "q", text = "Is something else winning?" }] }] }] }
+css = '''
+.shot { width: 100%; height: 100%; align-items: center; justify-content: center; background: #0f1218; color: #e8ecf6; font-size: 16px; }
+.three { flex-direction: row; gap: 14px; }
+.card { width: 279px; height: 230px; border-radius: 16px; align-items: center; background: #fbf5ea; }
+.art { position: absolute; left: 0; top: 0; width: 279px; height: 180px; }
+.q { position: absolute; left: 0; top: 186px; width: 279px; text-align: center; font-size: 17px; font-weight: bold; color: #4a3826; }
+'''
+crop = ".three"
+
+[[picture]]
+name = "start"
+step = 0
+cursor = false
+moving = true
+
+[[picture]]
+name = "tab-before"
+app = "ordersteps:tab"
+sheet = "ordersteps:tab"
+css = '''
+/* Where your bread is. Six movements in here are broken, on purpose */
+
+.page {
+    width: 100%;
+    height: 100%;
+    padding: 24px 26px;
+    gap: 18px;
+    background: #fbf5ea;
+}
+
+.page * {
+    color: #4a3826;
+    font-size: 16px;
+}
+
+.page .title {
+    font-size: 25px;
+    font-weight: bold;
+}
+
+.page .small {
+    color: #8c7a64;
+    font-size: 14px;
+}
+
+.road {
+    flex-direction: row;
+    justify-content: space-between;
+    width: 408px;
+    height: 92px;
+    padding-top: 48px;
+}
+
+.track {
+    position: absolute;
+    left: 46px;
+    top: 54px;
+    width: 316px;
+    height: 4px;
+    border-radius: 2px;
+    background: #e2d4bd;
+}
+
+.stop {
+    align-items: center;
+    gap: 8px;
+    width: 92px;
+}
+
+.stop text {
+    font-size: 14px;
+}
+
+.dot {
+    width: 16px;
+    height: 16px;
+    border-radius: 8px;
+    background: #cbb996;
+}
+
+.van {
+    position: absolute;
+    left: 122px;
+    top: 6px;
+    width: 66px;
+    height: 40px;
+    background: url("mymod:textures/gui/van.svg") center / contain no-repeat;
+    animation: drive 2.4s ease-in-out infinite alternate;
+}
+
+@keyframes drvie {
+    to {
+        translate: 98px 0;
+    }
+}
+
+.here .dot {
+    background: #d6713c;
+    animation: beat ease-in-out infinite alternate both;
+}
+
+@keyframes beat {
+    to {
+        scale: 1.5;
+    }
+}
+
+.bag {
+    width: 408px;
+    border-radius: 12px;
+    background: #ffffff;
+    overflow: clip;
+    cursor: pointer;
+}
+
+.row, .line {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    height: 46px;
+    padding: 0 18px;
+}
+
+.line {
+    height: 34px;
+}
+
+.arrow {
+    width: 9px;
+    height: 9px;
+    border-right: 3px solid #8c7a64;
+    border-bottom: 3px solid #8c7a64;
+    rotate: 45deg;
+}
+
+.list {
+    height: 0;
+    overflow: hidden;
+    transition: height 0.3s;
+}
+
+.bag.open .list {
+    height: auto;
+}
+
+.money {
+    flex-direction: row;
+    align-items: center;
+    gap: 16px;
+    height: 40px;
+}
+
+.page button {
+    height: 40px;
+    padding: 0 22px;
+    border: none;
+    border-radius: 20px;
+    background: #4a3826;
+    color: #ffffff;
+}
+
+.paid {
+    display: none;
+    transition: opacity 0.4s, translate 0.4s;
+}
+
+.paid.shown {
+    display: flex;
+}
+
+.paid text {
+    color: #2f8f5b;
+    font-weight: bold;
+}
+
+.bar {
+    width: 408px;
+    height: 8px;
+    border-radius: 4px;
+    background: #ece0cb;
+    overflow: hidden;
+}
+
+.fill {
+    width: 408px;
+    height: 8px;
+    border-radius: 4px;
+    background: #d6713c;
+    animation: load 3s linear infinite;
+}
+
+@keyframes load {
+    from {
+        width: 0;
+    }
+}
+
+.page .call {
+    align-self: flex-start;
+    background: #d6713c;
+    transition: scale 0.15s;
+    animation: arrive 0.4s ease-out both;
+}
+
+.page .call:hover {
+    scale: 1.08;
+}
+
+@keyframes arrive {
+    from {
+        scale: 0.6;
+        opacity: 0;
+    }
+    to {
+        scale: 1;
+        opacity: 1;
+    }
+}
+.both { width: 100%; height: 100%; flex-direction: row; }
+.beside { width: 260px; height: 100%; overflow: clip; }
+animationstab { width: 640px; height: 100%; }
+'''
+window = [20, 30, 900, 560]
+crop = "animationstab"
+cursor = false
+moving = true
+
+[[picture]]
+name = "step-1"
+step = 1
+cursor = false
+moving = true
+clip = { seconds = 4.8, fps = 30, start = [], later = [] }
+crop = ".page"
+
+[[picture]]
+name = "step-2"
+step = 2
+cursor = false
+moving = true
+clip = { seconds = 4.8, fps = 30, start = [], later = [] }
+crop = [380, 72, 460, 170]
+
+[[picture]]
+name = "step-3"
+step = 3
+moving = true
+clip = { seconds = 2.6, fps = 30, start = [["point", ".row", 200, 23]], later = [[0.4, ["click", ".row"]], [1.6, ["click", ".row"]]] }
+crop = ".page"
+
+[[picture]]
+name = "step-4"
+step = 4
+moving = true
+clip = { seconds = 1.8, fps = 30, start = [["point", "button @ Pay 9.60"]], later = [[0.4, ["click", "button @ Pay 9.60"]]] }
+crop = ".page"
+
+[[picture]]
+name = "step-5"
+step = 5
+moving = true
+clip = { seconds = 2.2, fps = 30, start = [["point", ".page", 330, 500]], later = [[0.4, ["glide", ".call", 80, 20, 0.3]], [1.4, ["glide", ".page", 330, 500, 0.3]]] }
+crop = ".page"
+
+[[picture]]
+name = "step-6"
+step = 6
+cursor = false
+moving = true
+clip = { seconds = 3, fps = 30, start = [], later = [] }
+crop = [380, 380, 460, 170]

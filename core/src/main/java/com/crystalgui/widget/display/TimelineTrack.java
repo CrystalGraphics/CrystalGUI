@@ -71,7 +71,7 @@ public abstract class TimelineTrack extends UIElement implements Measurable {
         // The axis is shared, so its own change is this track's repaint: one scroll moves every row.
         axis.onChanged(this::repaint);
 
-        onMouseScroll.attachListener((element, event) -> {
+        onMouseScroll.connect(event -> {
             if (!navigable) return;
             float local = localX(event);
             // A POSITIVE notch is the wheel rolled DOWN (HostPointer.scroll), which zooms OUT.
@@ -79,8 +79,8 @@ public abstract class TimelineTrack extends UIElement implements Measurable {
             axis.setPixels(width());
             axis.zoomAt(local, factor);
             event.stopPropagation();
-        }, false, true);
-        onMouseDown.attachListener((element, event) -> {
+        });
+        onMouseDown.connect(event -> {
             // THE MIDDLE BUTTON PANS, on every row, whatever the left button means there -- the
             // convention of every map and every node editor, and the one gesture a strip whose left drag
             // is a range selection has for moving.
@@ -109,8 +109,8 @@ public abstract class TimelineTrack extends UIElement implements Measurable {
                 dragLastX = pointerX;
             }
             onPressed(pointerX, localY(event), axis.timeAt(pointerX));
-        }, false, true);
-        onMouseMove.attachListener((element, event) -> {
+        });
+        onMouseMove.connect(event -> {
             float local = localX(event);
             if (pressed && Math.abs(local - pressX) > CLICK_SLOP) travelled = true;
             if (dragging || panning) {
@@ -123,8 +123,8 @@ public abstract class TimelineTrack extends UIElement implements Measurable {
                 onHovered(local, pointerY, axis.timeAt(local));
                 repaint();
             }
-        }, false, true);
-        onMouseUp.attachListener((element, event) -> {
+        });
+        onMouseUp.connect(event -> {
             if (panning && event.getButtonId() == CgMouseCodes.MIDDLE_BUTTON) {
                 panning = false;
                 UIDocument document = document();
@@ -142,13 +142,13 @@ public abstract class TimelineTrack extends UIElement implements Measurable {
             // range) is not navigable and always hears the release.
             if (navigable && travelled) return;
             onPicked(local, localY(event), axis.timeAt(local));
-        }, false, true);
-        onMouseLeave.attachListener((element, event) -> {
+        });
+        onMouseLeave.connect(event -> {
             if (pressed || panning) return;       // captured: the gesture is still ours
             pointerX = Float.NaN;
             onHovered(Float.NaN, Float.NaN, 0L);
             repaint();
-        }, false, true);
+        });
     }
 
     /** How far a press may wander and still count as a click, in track pixels. */

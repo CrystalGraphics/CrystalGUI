@@ -1,11 +1,17 @@
 package com.crystalgui.gauntlet.studio;
 
+import com.crystalgraphics.platform.service.CgCursorService;
+import com.crystalgui.core.cursor.Cursor;
+import com.crystalgui.core.cursor.CursorArt;
+import com.crystalgui.core.cursor.CursorBitmaps;
+import java.util.Base64;
 import com.crystalgraphics.mc.CgAssetReloader;
 import com.crystalgraphics.platform.input.CgInputStage;
 import com.crystalgraphics.platform.input.CgKeyCodes;
 import com.crystalgraphics.platform.input.CgSystemInput;
 import com.crystalgraphics.platform.io.CgAtomicFile;
 import com.crystalgraphics.platform.service.CgScreens;
+import com.crystalgraphics.render.CgFrameClock;
 import com.crystalgraphics.render.precache.CgPipelinePrecache;
 import com.crystalgraphics.serialization.format.CgJsonOps;
 import com.crystalgraphics.variable.CgVar;
@@ -17,6 +23,7 @@ import com.crystalgui.application.ApplicationFrame;
 import com.crystalgui.application.ApplicationKind;
 import com.crystalgui.application.ApplicationRuntime;
 import com.crystalgui.application.Presentation;
+import com.crystalgui.core.notify.NotificationService;
 import com.crystalgui.core.settings.Preferences;
 import com.crystalgui.desktop.Desktop;
 import com.crystalgui.desktop.app.AppDocument;
@@ -133,7 +140,7 @@ public final class StudioPlayer {
     /** Where the pointer waits: the screen's own corner, which no window covers. */
     private static final int AWAY = 1;
 
-    private static final List<String> PRESSES = Arrays.asList("press", "release", "click", "type", "key", "keydown", "keyup");
+    private static final List<String> PRESSES = Arrays.asList("press", "release", "click", "type", "key", "keydown", "keyup", "drawing");
     private static final Map<String, Integer> KEYS = Map.ofEntries(Map.entry("enter", CgKeyCodes.KEY_RETURN),
             Map.entry("escape", CgKeyCodes.KEY_ESCAPE), Map.entry("tab", CgKeyCodes.KEY_TAB),
             Map.entry("space", CgKeyCodes.KEY_SPACE), Map.entry("backspace", CgKeyCodes.KEY_BACK),
@@ -141,6 +148,9 @@ public final class StudioPlayer {
             Map.entry("down", CgKeyCodes.KEY_DOWN), Map.entry("left", CgKeyCodes.KEY_LEFT),
             Map.entry("right", CgKeyCodes.KEY_RIGHT), Map.entry("home", CgKeyCodes.KEY_HOME),
             Map.entry("end", CgKeyCodes.KEY_END));
+    /** The keys that are called what's printed on them. Their codes follow each other along a row of the keyboard. */
+    private static final String[] KEY_ROWS = {"1234567890", "qwertyuiop", "asdfghjkl", "zxcvbnm"};
+    private static final int[] ROW_STARTS = {CgKeyCodes.KEY_1, CgKeyCodes.KEY_Q, CgKeyCodes.KEY_A, CgKeyCodes.KEY_Z};
 
     /** A picture read back: rows top first, {@code 0xRRGGBB}. */
     private record Picture(int x, int y, int width, int height, int[] pixels) {
@@ -550,7 +560,9 @@ public final class StudioPlayer {
         for (StudioCard card : cards) if (card.needsHostInput() || card.gameScreen()) hostCard = card;
         StudioCard first = cards.get(0);
         gameScreen = first.gameScreen();
-        clock.run();
+        // An opening shot's clip starts as its app opens: nothing it does as it appears has happened yet
+        if (flag(first.shot, "opening")) clock.hold();
+        else clock.run();
         batch.then("open the desktop", () -> {
             if (!CgUiScreen.isOpen()) CgUiScreen.open();
             return true;
@@ -563,8 +575,14 @@ public final class StudioPlayer {
         // Always afresh: nothing of the last shot's focus, scroll or text
         batch.then("close what is open", () -> {
             CgUiScreen.run(() -> {
+                // The tip about switching windows shows once, over whichever picture is being taken
+                NotificationService.current().suppress("desktop.switcherHint");
                 for (Application each : StudioElements.applications().running()) {
                     CgUiScreen.desktop().applicationHost().close(each);
+                }
+                // An app that failed to launch leaves a window no running app owns: the wait below would never end
+                for (WindowFrame left : new ArrayList<>(CgUiScreen.desktop().windowManager().visibleWindows())) {
+                    left.requestClose();
                 }
             });
             return true;
@@ -809,6 +827,11 @@ public final class StudioPlayer {
             want[0] = theme != null ? theme : StudioElements.applications().kindOf(card.application).theme();
             if (!Objects.equals(context.theme(), want[0])) context.setTheme(want[0]);
             from[0] = card.elements.document() instanceof AppDocument document ? document.presentedFrames() : 0;
+            // A drag's speed on the studio's time, as what it moves
+            card.elements.document().ask(() -> {
+                card.elements.document().document().input().useClock(() -> (long) (CgFrameClock.seconds() * 1000));
+                return true;
+            });
             return true;
         });
         card.steps.until("the theme is drawn", () -> card.elements.document() instanceof AppDocument document
@@ -836,6 +859,8 @@ public final class StudioPlayer {
         steps.then("save the theme " + id, () -> {
             write(folder.resolve(path), css);
             CgAssetReloader.changed(path);
+            // A theme no mod lists, such as a reference page's own, is only found once it is registered
+            if (ThemeRegistry.get(id) == null) ThemeRegistry.registerTheme(id);
             return true;
         });
         // The file's own @id, which is the id the page gives it too
@@ -897,7 +922,7 @@ public final class StudioPlayer {
                         .append("px; top: ").append((y + dy) / scale).append("px; width: ").append(w / scale)
                         .append("px; height: ").append(h / scale).append("px; background: image(\"").append(picture)
                         .append("\", \"").append(x).append(' ').append(y).append(' ').append(w).append(' ').append(h)
-                        .append("\"); image-rendering: pixelated; }\n");
+                        .append("\"); background-size: 100% 100%; image-rendering: pixelated; }\n");
             }
             under = StyleSheet.parse(css.toString());
             CgUiScreen.document().styles().addStylesheet(under);
@@ -1015,12 +1040,26 @@ public final class StudioPlayer {
                     () -> !card.failed.isEmpty() || card.elements.look(on) != null);
             // As the page's Java does, such as feedPanel.setTheme(...): ["theme", ".panel", "mymod:winter-den"]
             case "theme" -> forCard(card, name, () -> card.elements.setTheme(on, action.get(2).getAsString()));
+            // As Java does: svg.setCurrentTime(0): ["svgtime", ".loader", 0]
+            case "svgtime" -> forCard(card, name, () -> card.elements.setSvgTime(on, action.get(2).getAsFloat()));
+            // As saving the drawing's file does: ["drawing", ".drawing", "<svg ...>...</svg>"]
+            case "drawing" -> forCard(card, name, () -> card.elements.setDrawing(on, action.get(2).getAsString()));
+            // As Java does: textField.setEmojiButton(true)
+            case "emojibutton" -> forCard(card, name, () -> card.elements.showEmojiButton(on));
+            // As Java does: document.startViewTransition(() -> card.addClass("big")), toggling the class.
+            // ["transition", ".panel", "swap", "scope"] starts it on that element: panel.startViewTransition(...)
+            case "transition" -> forCard(card, name, () -> card.elements.transition(on, action.get(2).getAsString(),
+                    action.size() > 3 && action.get(3).getAsString().equals("scope")));
             default -> throw new StudioFault("no action is called " + verb);
         }
     }
 
     private static int keyCalled(String name) {
         Integer key = KEYS.get(name);
+        for (int row = 0; key == null && name.length() == 1 && row < KEY_ROWS.length; row++) {
+            int at = KEY_ROWS[row].indexOf(name);
+            if (at >= 0) key = ROW_STARTS[row] + at;
+        }
         if (key == null) throw new StudioFault("no key is called " + name);
         return key;
     }
@@ -1059,14 +1098,62 @@ public final class StudioPlayer {
         float x = own ? card.pointerX : card == hostCard ? pointerX : AWAY;
         float y = own ? card.pointerY : card == hostCard ? pointerY : AWAY;
         if (gameScreen || x == AWAY && y == AWAY) return JsonNull.INSTANCE;
-        String[] cursor = new String[1];
-        if (own) CgUiScreen.run(() -> cursor[0] = card.elements.portal().cursorAt(0f, 0f).cssName);
-        else cursor[0] = CgUiScreen.document().input().currentCursor().cssName;
+        Cursor[] cursor = new Cursor[1];
+        CgCursorService.Image[] chosen = new CgCursorService.Image[1];
+        if (own) {
+            CgUiScreen.run(() -> {
+                cursor[0] = card.elements.portal().cursorAt(0f, 0f);
+                chosen[0] = card.elements.portal().cursorImageAt(0f, 0f);
+            });
+        } else {
+            cursor[0] = CgUiScreen.document().input().currentCursor();
+            chosen[0] = CgUiScreen.document().input().currentCursorImage();
+        }
         JsonObject at = new JsonObject();
         at.add("x", new JsonPrimitive(x - left));
         at.add("y", new JsonPrimitive(y - top));
-        at.add("cursor", new JsonPrimitive(cursor[0]));
+        at.add("cursor", new JsonPrimitive(cursor[0].cssName));
+        JsonObject art = art(cursor[0], chosen[0]);
+        if (art != null) at.add("art", art);
         return at;
+    }
+
+    /**
+     * The cursor's own pixels: a {@code url()} picture, or a keyword's shape. Null for the arrow and the pointing hand,
+     * which the computer's own show and the studio draws a likeness of.
+     */
+    @Nullable
+    private static JsonObject art(Cursor cursor, @Nullable CgCursorService.Image picture) {
+        int[] argb;
+        int width = CursorBitmaps.SIZE, height = CursorBitmaps.SIZE, hotX, hotY;
+        if (picture != null) {
+            argb = picture.argb();
+            width = picture.width();
+            height = picture.height();
+            hotX = picture.hotspotX();
+            hotY = picture.hotspotY();
+        } else {
+            CursorArt shape = cursor == Cursor.POINTER ? null : CursorBitmaps.artFor(cursor);
+            if (shape == null) return null;
+            argb = shape.draw();
+            hotX = shape.hotspotX();
+            hotY = shape.hotspotY();
+            if (argb == null) return null;
+        }
+        byte[] rgba = new byte[argb.length * 4];
+        for (int i = 0; i < argb.length; i++) {
+            rgba[i * 4] = (byte) (argb[i] >> 16);
+            rgba[i * 4 + 1] = (byte) (argb[i] >> 8);
+            rgba[i * 4 + 2] = (byte) argb[i];
+            rgba[i * 4 + 3] = (byte) (argb[i] >>> 24);
+        }
+        JsonObject art = new JsonObject();
+        art.add("width", new JsonPrimitive(width));
+        art.add("height", new JsonPrimitive(height));
+        art.add("x", new JsonPrimitive(hotX));
+        art.add("y", new JsonPrimitive(hotY));
+        art.add("rgba", new JsonPrimitive(Base64.getEncoder().encodeToString(rgba)));
+        return art;
     }
 
     /** Away first, so letting go presses nothing. */
@@ -1140,7 +1227,7 @@ public final class StudioPlayer {
             });
             return true;
         });
-        double settle = number(cards.get(0).shot, "settle", SETTLE);
+        double settle = flag(cards.get(0).shot, "opening") ? 0 : number(cards.get(0).shot, "settle", SETTLE);
         batch.then("move time on", () -> {
             clock.forward(settle);
             return true;

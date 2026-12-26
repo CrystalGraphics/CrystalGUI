@@ -41,6 +41,13 @@ public final class Attribute<T> {
             .describedAs("Why its content is refused. It matches :invalid while this is set.");
 
     /** The HTML {@code inert} attribute: the subtree keeps its box and stops being interactive. */
+    /** A link to an element in the same document, {@code #its-id}: what a {@code scroll-target-group} scrolls to. */
+    public static final Attribute<String> HREF = of("href", String.class, "");
+    /** What {@code :required} and {@code :optional} read: a control the player has to fill in. */
+    public static final Attribute<Boolean> REQUIRED = of("required", Boolean.class, false);
+    /** What {@code :default} reads: the control Enter presses, or the choice taken when none is made. */
+    public static final Attribute<Boolean> DEFAULT = of("default", Boolean.class, false);
+
     public static final Attribute<Boolean> INERT = of("inert", Boolean.class, false)
             .describedAs("Takes no input and no focus, and neither does anything inside it.");
     /** Whether hit-testing may land on this subtree; {@code pointer-events: none} when false. */
@@ -160,6 +167,19 @@ public final class Attribute<T> {
      */
     public static final Attribute<String> THEME = of("theme", String.class, "")
             .describedAs("The theme for this and everything inside it, such as crystalgui:crystal-light.");
+
+    /**
+     * The language of this node and everything in it, a BCP 47 tag like {@code en-US}; empty for whatever is above it.
+     * Read by {@code hyphens: auto}.
+     *
+     * @see UIElement#contentLanguage
+     */
+    /** Whether the page points at this, as a URL's {@code #id} does: what {@code :target} matches. */
+    public static final Attribute<Boolean> TARGET = of("is-target", Boolean.class, false)
+            .describedAs("Whether the page points at this: :target.");
+
+    public static final Attribute<String> LANG = of("lang", String.class, "")
+            .describedAs("The language of this and everything inside it, such as en-US.");
 
     /**
      * This box does not move with what it is hosted in — a scrollbar, a gutter, a find bar.

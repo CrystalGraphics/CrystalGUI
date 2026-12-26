@@ -181,7 +181,7 @@ public final class Property<T> {
      * Re-reads a derived property and emits {@link #changed} if its model moved since it was last seen.
      *
      * <pre>{@code
-     * window.animation().afterLayout(owner, delta -> { angle.refresh(); return true; });
+     * window.scheduler().afterLayout(owner, delta -> angle.refresh());
      * }</pre>
      *
      * <p>The first call only records what the model holds — there is nothing yet to have moved from. A

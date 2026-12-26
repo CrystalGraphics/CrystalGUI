@@ -1,5 +1,9 @@
 package com.crystalgui.widget.scroll;
 
+import com.crystalgui.style.property.visual.ScrollbarColor;
+import com.crystalgraphics.api.paint.CgColor;
+import com.crystalgui.style.property.visual.ScrollbarWidth;
+import com.crystalgui.style.property.visual.scroll.ScrollbarGutter;
 import com.crystalgui.ui.contract.ViewState;
 import com.crystalgraphics.serialization.CgStateMap;
 import com.crystalgui.ui.service.Input;
@@ -8,6 +12,9 @@ import com.crystalgui.ui.dom.*;
 import dev.vfyjxf.taffy.style.AlignContent;
 import dev.vfyjxf.taffy.style.AlignItems;
 import com.crystalgraphics.platform.input.CgModifiers;
+import dev.vfyjxf.taffy.style.LengthPercentage;
+import dev.vfyjxf.taffy.style.LengthPercentageAuto;
+import com.crystalgui.style.property.layout.length.LPSize;
 import com.crystalgui.style.StyleGroup;
 import com.crystalgui.ui.input.FocusPolicy;
 import com.crystalgui.style.property.StyleProperty;
@@ -54,63 +61,17 @@ import javax.annotation.Nullable;
  */
 public class ScrollerView extends UIElement implements ViewState {
 
-    // The scroll extents live on the BOX now -- they are geometry, and geometry is not the node's.
-    // Wrapped here rather than spelled at each of the dozen call sites, and answering 0 with no box,
-    // which is the honest answer for a view nothing has laid out.
-    /**
-     * Where a smooth scroll is HEADING, not where it has got to.
-     *
-     * <p>Every relative nudge — a bar button, a track page, a wheel notch — applies to this rather
-     * than to the rendered offset, or a second click during an in-flight ease starts over from
-     * wherever the animation happened to be and repeated clicks do not accumulate.</p>
-     *
-     * <p>The old engine kept the target inside its scroll animation and exposed it. The animation is
-     * the {@code Animation} service's here and it does not answer that question, so the view keeps
-     * its own: written on every scroll it requests, and re-read from the box whenever something ELSE
-     * moved the scroll (a {@code scrollIntoView}, a drag, a direct write), which is what stops it
-     * drifting away from the truth. Compared with a tolerance because both are floats settled by an
-     * ease.</p>
-     */
-    /** Package-private, not private: where a smooth scroll is HEADED is the only thing that
-     *  separates "it settled correctly" from "it never moved", and the covering test sits here. */
+    /** Where a smooth scroll is heading, which is the offset itself when nothing is easing. */
     float getTargetScrollTop() {
-        return easing() ? targetTop : scrollTop();
+        return scrolled() ? scrollState().aimTop() : scrollTop();
     }
 
     /** @see #getTargetScrollTop() */
     float getTargetScrollLeft() {
-        return easing() ? targetLeft : scrollLeft();
+        return scrolled() ? scrollState().aimLeft() : scrollLeft();
     }
 
-    /**
-     * Whether a smooth scroll is still running.
-     *
-     * <p>The one question that separates "the target is a promise" from "the target is history".
-     * While nothing is easing the rendered offset IS the target, so reading the box is both simpler
-     * and immune to anything else having moved the scroll — a {@code scrollIntoView}, a drag, a
-     * direct write. Deliberately not a flag of our own: a flag would have to be cleared by whoever
-     * finished the animation, and a missed clear leaves every later nudge accumulating onto a target
-     * from a gesture that ended minutes ago.</p>
-     */
-    private boolean easing() {
-        return document() != null && document().animation().isAnimating();
-    }
-
-    /** {@link UIElement#scrollTo} plus the target this view nudges from. */
-    private void scrollAimingAt(float left, float top) {
-        // CLAMP THE TARGET, not only the position it produces. A target past maxScroll is somewhere
-        // the view can never arrive, so `getTargetScrollTop()` answers with a number the scroll then
-        // settles away from -- and a held step button accumulates one step per frame, so it runs off
-        // indefinitely while the view sits at the end. Releasing it then looks like the repeat kept
-        // running, because the reported target keeps changing after the button came up.
-        targetLeft = Math.max(0f, Math.min(maxScrollLeft(), left));
-        targetTop = Math.max(0f, Math.min(maxScrollTop(), top));
-        scrollTo(targetLeft, targetTop);
-    }
-
-    private float targetLeft;
-    private float targetTop;
-
+    // The scroll extents live on the box: geometry, which is not the node's. 0 with no box.
     private float maxScrollTop() {
         return box() == null ? 0f : box().maxScrollTop();
     }
@@ -148,7 +109,7 @@ public class ScrollerView extends UIElement implements ViewState {
      * links the two, and the omission is silent — the inspector simply never scrolled smoothly while
      * every other panel did.</p>
      */
-    public static final String SCROLL_VIEW_CLASS = "__scroll-view__";
+    public static final String SCROLL_VIEW_STATE = "scroll-view";
 
     public static final String V_SCROLLER_PART = "v-scroller";
     /** {@code scrollerview::part(h-scroller)}. */
@@ -171,7 +132,11 @@ public class ScrollerView extends UIElement implements ViewState {
      * down its right-hand edge. That makes the gutter appear with the bar, which is what every stable
      * gutter trades away — and the trade is right here, where most panels never scroll at all.</p>
      */
-    public static final String V_GUTTER_CLASS = "__v-gutter__";
+    public static final String V_GUTTER_STATE = "gutter";
+    /** On the view while it keeps a gutter on the other side too, for {@code scrollbar-gutter: stable both-edges}. */
+    public static final String V_GUTTER_BOTH_STATE = "gutter-both-edges";
+    /** On the view while {@code scrollbar-width} is {@code thin}. */
+    public static final String THIN_BARS_STATE = "thin-scrollbars";
 
     private final ShadowRoot shadow;
     private final UISlot viewport;
@@ -203,7 +168,7 @@ public class ScrollerView extends UIElement implements ViewState {
      */
     protected ScrollerView(Name name) {
         super(name);
-        addClass(SCROLL_VIEW_CLASS);
+        setState(SCROLL_VIEW_STATE, true);
         // CLICKING A SCROLLING PANEL FOCUSES IT, which is what makes the arrows scroll it and what tells
         // the chrome around it that it is the panel you are working in.
         //
@@ -293,29 +258,32 @@ public class ScrollerView extends UIElement implements ViewState {
             if (syncing) return;
             float top = v * maxScrollTop();
             if (verticalScroller.isDragging()) setScrollOffsets(scrollLeft(), top);
-            else scrollAimingAt(scrollLeft(), top);
+            else scrollTo(scrollLeft(), top);
         });
         horizontalScroller.attachListener(v -> {
             if (syncing) return;
             float left = v * maxScrollLeft();
             if (horizontalScroller.isDragging()) setScrollOffsets(left, scrollTop());
-            else scrollAimingAt(left, scrollTop());
+            else scrollTo(left, scrollTop());
         });
 
         // Relative nudges (buttons, track paging) apply to the TARGET, not the rendered offset —
         // otherwise a second click during an in-flight animation would start over from wherever the
         // ease had got to, and repeated clicks wouldn't accumulate.
         verticalScroller.onScrollIntent.connect(
-                f -> scrollAimingAt(scrollLeft(), getTargetScrollTop() + f * scrollHeight()));
+                f -> scrollBy(0f, f * scrollHeight()));
         horizontalScroller.onScrollIntent.connect(
-                f -> scrollAimingAt(getTargetScrollLeft() + f * scrollWidth(), scrollTop()));
+                f -> scrollBy(f * scrollWidth(), 0f));
+        // A drag writes the offset itself; letting go snaps from where it was left
+        verticalScroller.onDragging.connect(held -> scrollState().hold(held));
+        horizontalScroller.onDragging.connect(held -> scrollState().hold(held));
 
         // The wheel is handled HERE, not by the engine. A bare UIElement is programmatic-only however
         // its overflow is set; opting in is what makes something a scroll *view*. Relative to the
         // target so notches spun in quick succession accumulate instead of each restarting the ease.
         // A BUBBLE listener, not attachDefaultListener: the wheel's target is whichever row is under
         // the cursor, not this view, and default listeners only fire in the TARGET phase.
-        this.events.getGroup(MouseEvent.Scroll.class).attachListener((el, event) -> {
+        this.events.getGroup(MouseEvent.Scroll.class).connect(event -> {
             if (!isEnabled()) return;
             // Mod+wheel is NOT scrolling. Declining it here is what lets it fall through to the keymap,
             // where `editor.zoomIn` and anything else can bind it -- and declining is the only way, since
@@ -351,21 +319,22 @@ public class ScrollerView extends UIElement implements ViewState {
             if (latched != null && latched != this && isComposedAncestor(latched)) return;
 
             float before = horizontal ? getTargetScrollLeft() : getTargetScrollTop();
-            if (horizontal) scrollAimingAt(before + delta, scrollTop());
-            else scrollAimingAt(scrollLeft(), before + delta);
+            if (horizontal) scrollBy(delta, 0f);
+            else scrollBy(0f, delta);
             float after = horizontal ? getTargetScrollLeft() : getTargetScrollTop();
 
             // Claimed when it moved us, when the gesture is already ours, or when this view contains its
             // overscroll; otherwise it chains to an outer scroller, as browsers do between gestures.
             boolean scrollable = (horizontal ? maxScrollLeft() : maxScrollTop()) > 0f;
-            OverscrollBehavior overscroll = getStyle().computed().get(StylePropertyRegistry.OVERSCROLL_BEHAVIOR);
+            OverscrollBehavior overscroll = getStyle().computed().get(horizontal
+                    ? StylePropertyRegistry.OVERSCROLL_BEHAVIOR_X : StylePropertyRegistry.OVERSCROLL_BEHAVIOR_Y);
             boolean contains = scrollable && overscroll != null && overscroll != OverscrollBehavior.AUTO;
             if (after != before || latched == this || contains) {
                 if (window != null && (after != before || latched == this)) window.input().latchWheel(this);
                 event.preventDefault();
                 event.stopPropagation();
             }
-        }, false, true);
+        });
     }
 
     private boolean isComposedAncestor(UIElement candidate) {
@@ -414,8 +383,8 @@ public class ScrollerView extends UIElement implements ViewState {
      * <p>Call after the content changes. Cheap and idempotent.</p>
      */
     /**
-     * Gives the slot the view's own {@code flex-direction}, {@code align-items} and
-     * {@code justify-content}.
+     * Gives the slot the view's own {@code flex-direction}, {@code align-items}, {@code justify-content},
+     * {@code flex-wrap} and gaps.
      *
      * <p><b>A slot is a real box between a host and its content, so it is the flex container the
      * content actually lays out in</b> — and none of the three inherits. The slot used to state
@@ -444,10 +413,11 @@ public class ScrollerView extends UIElement implements ViewState {
      * a row, because only one of the two is reproducible.</p>
      */
     private void mirrorFlexContainer() {
-        FlexDirection direction = computedStyle().get(LayoutProperties.FLEX_DIRECTION);
-        AlignItems align = computedStyle().get(LayoutProperties.ALIGN_ITEMS);
-        AlignContent justify = computedStyle().get(LayoutProperties.JUSTIFY_CONTENT);
-        FlexWrap wrap = computedStyle().get(LayoutProperties.FLEX_WRAP);
+        // getStyle(), not computedStyle(): computedChanged runs before that snapshot is dropped
+        FlexDirection direction = getStyle().getComputed(LayoutProperties.FLEX_DIRECTION);
+        AlignItems align = getStyle().getComputed(LayoutProperties.ALIGN_ITEMS);
+        AlignContent justify = getStyle().getComputed(LayoutProperties.JUSTIFY_CONTENT);
+        FlexWrap wrap = getStyle().getComputed(LayoutProperties.FLEX_WRAP);
         boolean row = direction == FlexDirection.ROW || direction == FlexDirection.ROW_REVERSE;
         StyleGroup.defaultPipeline(viewport.getStyle().getLayoutGroup(),
                 l -> {
@@ -455,6 +425,8 @@ public class ScrollerView extends UIElement implements ViewState {
                     if (align != null) l.alignItems(align);
                     if (justify != null) l.justifyContent(justify);
                     l.flexWrap(wrap == null ? FlexWrap.NO_WRAP : wrap);
+                    l.set(LayoutProperties.ROW_GAP, gap(LayoutProperties.ROW_GAP, true));
+                    l.set(LayoutProperties.COLUMN_GAP, gap(LayoutProperties.COLUMN_GAP, false));
                     // THE VIEW'S LENGTH ALONG THE CONTENT'S AXIS, or content-sized. @see #setFitsMainAxis
                     boolean fitsWidth = row ? fitsMainAxis : fitsCrossAxis;
                     boolean fitsHeight = row ? fitsCrossAxis : fitsMainAxis;
@@ -463,6 +435,15 @@ public class ScrollerView extends UIElement implements ViewState {
                     if (fitsHeight) l.heightPercent(100f);
                     else l.heightAuto();
                 });
+    }
+
+    private LengthPercentageAuto gap(StyleProperty<LengthPercentageAuto> own, boolean rows) {
+        LengthPercentageAuto longhand = getStyle().getComputed(own);
+        if (longhand != null) return longhand;
+        LPSize both = getStyle().getComputed(LayoutProperties.GAP);
+        if (both == null) return LengthPercentageAuto.ZERO;
+        LengthPercentage part = rows ? both.size().height : both.size().width;
+        return part.isPercent() ? LengthPercentageAuto.percent(part.getValue()) : LengthPercentageAuto.length(part.getValue());
     }
 
     /**
@@ -509,7 +490,10 @@ public class ScrollerView extends UIElement implements ViewState {
         if (property == LayoutProperties.FLEX_DIRECTION
                 || property == LayoutProperties.ALIGN_ITEMS
                 || property == LayoutProperties.JUSTIFY_CONTENT
-                || property == LayoutProperties.FLEX_WRAP) mirrorFlexContainer();
+                || property == LayoutProperties.FLEX_WRAP
+                || property == LayoutProperties.GAP
+                || property == LayoutProperties.ROW_GAP
+                || property == LayoutProperties.COLUMN_GAP) mirrorFlexContainer();
     }
 
     public void refreshScrollers() {
@@ -521,8 +505,14 @@ public class ScrollerView extends UIElement implements ViewState {
             float maxTop = maxScrollTop();
             float maxLeft = maxScrollLeft();
 
-            boolean showsVertical = scrollbarsVisible && overflowY.showsScrollbar(maxTop > 0f);
-            toggleClass(V_GUTTER_CLASS, showsVertical);
+            paintBars(computedStyle().get(StylePropertyRegistry.SCROLLBAR_COLOR));
+            setState(THIN_BARS_STATE, computedStyle().get(StylePropertyRegistry.SCROLLBAR_WIDTH) == ScrollbarWidth.THIN);
+            boolean showsVertical = barsShown() && overflowY.showsScrollbar(maxTop > 0f);
+            // A stable gutter is kept with nothing to scroll, for any value that could
+            ScrollbarGutter gutter = computedStyle().get(StylePropertyRegistry.SCROLLBAR_GUTTER);
+            boolean room = showsVertical || gutter.stable() && barsShown() && overflowY.isScrollContainer();
+            setState(V_GUTTER_STATE, room);
+            setState(V_GUTTER_BOTH_STATE, room && gutter.bothEdges());
             updateBar(verticalScroller, overflowY, maxTop > 0f,
                     clientHeight(), scrollHeight(), maxTop > 0f ? scrollTop() / maxTop : 0f);
             updateBar(horizontalScroller, overflowX, maxLeft > 0f,
@@ -544,7 +534,7 @@ public class ScrollerView extends UIElement implements ViewState {
      * stylesheet can know.</p>
      */
     private void reserveCorner(Overflow overflowX, Overflow overflowY, boolean vOverflowing, boolean hOverflowing) {
-        boolean both = scrollbarsVisible
+        boolean both = barsShown()
                 && overflowY.showsScrollbar(vOverflowing) && overflowX.showsScrollbar(hOverflowing);
         // NULL-CHECKED, and zero is the right answer here specifically: a bar that is not shown is
         // `display: none`, so it HAS no box, and a bar that is not there reserves no corner. Written
@@ -595,9 +585,29 @@ public class ScrollerView extends UIElement implements ViewState {
         return this;
     }
 
+    private ScrollbarColor barColor = ScrollbarColor.AUTO;
+
+    /** The bars read their colours from these variables, so {@code scrollbar-color} only sets them. */
+    private void paintBars(ScrollbarColor color) {
+        if (color.equals(barColor)) return;
+        barColor = color;
+        String thumb = color.auto() ? null : CgColor.toHex(color.thumb());
+        String track = color.auto() ? null : CgColor.toHex(color.track());
+        for (Scroller bar : new Scroller[]{verticalScroller, horizontalScroller}) {
+            bar.setVariable("--scrollbar-thumb", thumb);
+            bar.setVariable("--scrollbar-thumb-hover", thumb);
+            bar.setVariable("--scrollbar-thumb-pressed", thumb);
+            bar.setVariable("--scrollbar-track", track);
+        }
+    }
+
+    private boolean barsShown() {
+        return scrollbarsVisible && computedStyle().get(StylePropertyRegistry.SCROLLBAR_WIDTH) != ScrollbarWidth.NONE;
+    }
+
     private void updateBar(Scroller bar, Overflow overflow, boolean overflowing,
                            float client, float content, float value) {
-        boolean visible = scrollbarsVisible && overflow.showsScrollbar(overflowing);
+        boolean visible = barsShown() && overflow.showsScrollbar(overflowing);
         StyleGroup.inlinePipeline(bar.getStyle().getLayoutGroup(),
                 l -> l.display(visible ? TaffyDisplay.FLEX : TaffyDisplay.NONE));
         if (!visible) return;
@@ -650,7 +660,7 @@ public class ScrollerView extends UIElement implements ViewState {
     }
 
     public ScrollerView setScroll(float left, float top) {
-        scrollAimingAt(left, top);
+        scrollTo(left, top);
         if (!syncing) refreshScrollers();
         return this;
     }
@@ -678,13 +688,12 @@ public class ScrollerView extends UIElement implements ViewState {
         // so it has to be recomputed after every layout rather than after every call that might have
         // changed one. Dropped for free when the view leaves the tree or is frozen -- the hook is
         // owned by this node.
-        document().animation().afterLayout(this, this::refreshAfterLayout);
+        document().scheduler().afterLayout(this, this::refreshAfterLayout);
     }
 
-    private boolean refreshAfterLayout(float deltaSeconds) {
+    private void refreshAfterLayout(float deltaSeconds) {
         if (restoring != null) applyRestore();
         if (!syncing) refreshScrollers();
-        return true;
     }
 
 

@@ -30,7 +30,7 @@ import com.crystalgui.widget.texteditor.TextEditor;
 public final class GeneratedSourceView {
 
     /** On the editor, which the sheets style as the generated file. */
-    public static final String SOURCE_CLASS = "__shader-source__";
+    public static final String SOURCE_CLASS = "shader-source";
 
     /**
      * Which node emitted the line the caret is on — a separate status item from the compile summary, since it

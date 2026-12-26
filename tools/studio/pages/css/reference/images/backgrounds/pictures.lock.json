@@ -1,39 +1,92 @@
 {
  "background": {
-  "inputs": "b38175e2400ee6e7",
-  "file": "a42ef27fc11e87d9"
+  "inputs": "1df3f36d9625de05",
+  "file": "2a01b3d478a0bdca"
  },
- "background-color": {
-  "inputs": "73f4cf6349fee6ab",
-  "file": "96a3dbee76ceb297"
- },
- "background-image": {
-  "inputs": "aa9552deda12ac1f",
-  "file": "ddbab23c85449cac"
- },
- "background-image-change": {
-  "inputs": "206cf50190496e22",
-  "file": "835e33b56236ac90",
+ "background-attachment": {
+  "inputs": "8d3d7ac2436b2774",
+  "file": "318c55b99dd88a84",
   "cursor": "40b74ba2c589d5ac"
  },
+ "background-clip": {
+  "inputs": "a6828222fdb3b705",
+  "file": "a195cf19b34140ab"
+ },
+ "background-clip-text": {
+  "inputs": "45cb532f5fb18acc",
+  "file": "b702ac7eb7309367"
+ },
+ "background-color": {
+  "inputs": "17f0ead49aec845d",
+  "file": "360533d31e84cd36"
+ },
+ "background-image": {
+  "inputs": "c29ea4199ae2025b",
+  "file": "8e3ce09e3a68668c"
+ },
+ "background-image-change": {
+  "inputs": "46d90e885263cc22",
+  "file": "cadbad087dc6fa18",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "background-layers": {
+  "inputs": "11c4e83dc7c9dcad",
+  "file": "0deb75378431b4eb"
+ },
+ "background-origin": {
+  "inputs": "e679cb2918928bef",
+  "file": "ca7265c6b6eafdc7"
+ },
+ "background-parts": {
+  "inputs": "1feb7a21b62b8b67",
+  "file": "773ec824024781d9"
+ },
+ "background-position": {
+  "inputs": "0e0e1f7c0670fba3",
+  "file": "1f0d9df3b5d9dbe4"
+ },
+ "background-position-lengths": {
+  "inputs": "294b833cf32f9fc5",
+  "file": "01c50e42eca0b677"
+ },
+ "background-repeat": {
+  "inputs": "fa9e29a06ae0c114",
+  "file": "f392c6139ad93030"
+ },
+ "background-repeat-pairs": {
+  "inputs": "bc4c87fc3e0d2a95",
+  "file": "313d1d0db369ce28"
+ },
+ "background-size": {
+  "inputs": "d0d827e724dd750b",
+  "file": "03124f26e9a225da"
+ },
+ "background-size-gradient": {
+  "inputs": "a5a416f91f4baa6f",
+  "file": "4324c155cefd4249"
+ },
  "background-tint": {
-  "inputs": "a87d1ba255d464cf",
-  "file": "29df5b15423663c8"
+  "inputs": "9657439122d0acf2",
+  "file": "04d6d87d4f4a2362"
  },
  "background-tint-kinds": {
-  "inputs": "b61fc71dae03e6a1",
-  "file": "6563aaeb7c761c25"
+  "inputs": "ae7bc90501ff7019",
+  "file": "31992a3f45d57c75"
  },
  "cycle-period": {
-  "inputs": "e43185116d7c0db2",
-  "file": "175cfe3345205f01"
+  "inputs": "d56ac322d05caafc",
+  "file": "013d6cb836650d8b"
  },
  "object-fit": {
-  "inputs": "de1a280387066f36",
-  "file": "2a66e38b880f08b7"
+  "inputs": "4be07d15a4f8624b",
+  "file": "ecd4bad139fe3e59"
+ },
+ "object-position": {
+  "inputs": "655a4b30f4ec9ccb",
+  "file": "bf7a456a05348fef"
  },
  "overview": {
-  "inputs": "6f2556e60f697dcc",
-  "file": "eb421401bd1d27e8"
+  "inputs": "83e957d3dcffff4b",
+  "file": "e778c61e95c60c41"
  }
 }

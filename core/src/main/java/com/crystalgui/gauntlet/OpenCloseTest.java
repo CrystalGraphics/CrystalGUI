@@ -94,7 +94,7 @@ public final class OpenCloseTest extends DesktopRun {
         StringBuilder frames = new StringBuilder();
         long[] worst = {0L, 0L};   // longest gap while leaving, and when, ms since the press
         boolean[] seen = {false};
-        desktop.document().animation().every(desktop.taskbar(), delta -> {
+        desktop.document().scheduler().every(desktop.taskbar(), (delta, self) -> {
             char phase = handoverPhase(desktop);
             long at = (System.nanoTime() - pressed) / 1_000_000L;
             long gap = Math.round(delta * 1000.0);
@@ -107,14 +107,14 @@ public final class OpenCloseTest extends DesktopRun {
                 worst[0] = gap;
                 worst[1] = at;
             }
-            if (phase != '.' || !seen[0] && at < 20_000L) return true;
+            if (phase != '.' || !seen[0] && at < 20_000L) return;
             if (seen[0]) {
                 info("open-close.handover", worst[0] + " ms longest frame while the mark left, " + worst[1]
                         + " ms after the press");
                 CrystalGuiCore.LOGGER.info("{} handover frames (s starting, h waiting with file requests out, l leaving,"
                         + " x crossfade; ms since the press, phase, frame ms):{}", ID, frames);
             }
-            return false;
+            { self.disconnect(); return; }
         });
     }
 
@@ -122,8 +122,8 @@ public final class OpenCloseTest extends DesktopRun {
     private static char handoverPhase(Desktop desktop) {
         boolean starter = false, cover = false, handover = false;
         for (WindowFrame frame : desktop.windowManager().windows()) {
-            if (frame.hasClass(WindowFrame.HANDOVER_CLASS)) handover = true;
-            if (!frame.content().hasClass(Desktop.LOADING_CLASS)) continue;
+            if (frame.hasState(WindowFrame.HANDOVER_STATE)) handover = true;
+            if (!frame.content().hasState(Desktop.LOADING_STATE)) continue;
             starter = true;
             for (UIElement child : frame.content().children()) {
                 if (child.hasClass(LoadingMark.COVER_CLASS)) cover = true;

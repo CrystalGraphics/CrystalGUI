@@ -95,10 +95,9 @@ public final class PropertyWatch {
         UIDocument window = owner.document();
         if (property.isPolled() && window != null) {
             Property<?> polled = property;
-            window.animation().afterLayout(owner, delta -> {
-                if (mine != generation) return false;
+            window.scheduler().afterLayout(owner, (delta, self) -> {
+                if (mine != generation) { self.disconnect(); return; }
                 if (owner.box() != null) polled.refresh();
-                return true;
             });
         }
         return this::stop;

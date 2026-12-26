@@ -80,7 +80,7 @@ public class AttributeTransferTest extends UiDocumentTestBase {
         UIElement element = new UIElement().layout(l -> l.width(40f).height(40f));
         StyleGroup.inlinePipeline(element.getStyle().getGeneralGroup(), g -> g
                 .backdropFilter(BackdropFilterValue.parse("blur(12px) tint(#2B2D3088)"))
-                .mask(ImageValue.parse("linear-gradient(45deg, #FF0000FF, #0000FFFF)"))
+                .maskImage(ImageValue.parse("linear-gradient(45deg, #FF0000FF, #0000FFFF)"))
                 .overlay(ImageValue.parse("grid(16, #6EDCD024)")));
         model.root().append(element);
         document.update(W, H);

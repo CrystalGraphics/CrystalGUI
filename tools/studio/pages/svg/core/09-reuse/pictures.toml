@@ -1,0 +1,471 @@
+# The pictures in docs/svg/core/09-reuse.md, in order.
+#   python tools/studio/studio.py take svg/core/09-reuse
+#
+# The drawing after each step, on a stage with the page's classes. The finished one is the mod's own window.
+
+page = "docs/svg/core/09-reuse.md"
+images = "docs/images/svg/core/09-reuse"
+examples = ["svg/core/09-reuse-finished"]
+
+[defaults]
+app = "wolfquest:skills"
+sheet = "wolfquest:skills"
+window = [60, 40, 680, 480]
+crop = "window"
+cursor = false
+scale = 2
+
+[lesson]
+starter = "docs/examples/svg/core/09-reuse"
+sheet = "src/main/resources/assets/wolfquest/ui/styles/skills.css"
+
+[[picture]]
+name = "finished"
+step = 8
+
+[[picture]]
+name = "uses"
+allows = "reaches past its window's content"
+app = ""
+css = '.uses { width: 866px; height: 422px; padding: 14px; flex-direction: row; flex-wrap: wrap; gap: 14px; background: #0e1014; } .cell { width: 270px; height: 190px; border-radius: 10px; background: #1b1e25; overflow: hidden; } .g { width: 270px; height: 190px; } .w { background: #f5f6f8; } .f { background: image("studio:textures/moon-gate.png") center / cover; } .t { background: #1f6b4a; }'
+stage = { class = "uses", children = [{ class = "cell w", children = [{ svg = '<svg class="g" viewBox="0 0 270 190"><g transform="translate(22 44) scale(1.250)"><path d="M12 2 L15 9 L22 9.5 L16.5 14 L18.5 21 L12 17 L5.5 21 L7.5 14 L2 9.5 L9 9 Z" fill="#ffb02e"/></g><g transform="translate(56 44) scale(1.250)"><path d="M12 2 L15 9 L22 9.5 L16.5 14 L18.5 21 L12 17 L5.5 21 L7.5 14 L2 9.5 L9 9 Z" fill="#ffb02e"/></g><g transform="translate(90 44) scale(1.250)"><path d="M12 2 L15 9 L22 9.5 L16.5 14 L18.5 21 L12 17 L5.5 21 L7.5 14 L2 9.5 L9 9 Z" fill="#ffb02e"/></g><g transform="translate(124 44) scale(1.250)"><path d="M12 2 L15 9 L22 9.5 L16.5 14 L18.5 21 L12 17 L5.5 21 L7.5 14 L2 9.5 L9 9 Z" fill="#ffb02e"/></g><g transform="translate(158 44) scale(1.250)"><path d="M12 2 L15 9 L22 9.5 L16.5 14 L18.5 21 L12 17 L5.5 21 L7.5 14 L2 9.5 L9 9 Z" fill="#dfe3ea"/></g><text x="22" y="104" font-size="15" font-weight="bold" fill="#1b1e25" text-anchor="start">Quick, and it was still warm.</text><text x="22" y="126" font-size="13" font-weight="normal" fill="#5b6472" text-anchor="start">Rowan, last Tuesday</text></svg>' }] }, { class = "cell", children = [{ svg = '<svg class="g" viewBox="0 0 270 190"><rect x="55" y="15" width="20" height="20" fill="#e9d6b0"/><rect x="75" y="15" width="20" height="20" fill="#7a5a34"/><circle cx="85" cy="25" r="7.5" fill="#2b2320" stroke="#00000055"/><rect x="95" y="15" width="20" height="20" fill="#e9d6b0"/><rect x="115" y="15" width="20" height="20" fill="#7a5a34"/><circle cx="125" cy="25" r="7.5" fill="#2b2320" stroke="#00000055"/><rect x="135" y="15" width="20" height="20" fill="#e9d6b0"/><rect x="155" y="15" width="20" height="20" fill="#7a5a34"/><circle cx="165" cy="25" r="7.5" fill="#2b2320" stroke="#00000055"/><rect x="175" y="15" width="20" height="20" fill="#e9d6b0"/><rect x="195" y="15" width="20" height="20" fill="#7a5a34"/><circle cx="205" cy="25" r="7.5" fill="#2b2320" stroke="#00000055"/><rect x="55" y="35" width="20" height="20" fill="#7a5a34"/><circle cx="65" cy="45" r="7.5" fill="#2b2320" stroke="#00000055"/><rect x="75" y="35" width="20" height="20" fill="#e9d6b0"/><rect x="95" y="35" width="20" height="20" fill="#7a5a34"/><circle cx="105" cy="45" r="7.5" fill="#2b2320" stroke="#00000055"/><rect x="115" y="35" width="20" height="20" fill="#e9d6b0"/><rect x="135" y="35" width="20" height="20" fill="#7a5a34"/><circle cx="145" cy="45" r="7.5" fill="#2b2320" stroke="#00000055"/><rect x="155" y="35" width="20" height="20" fill="#e9d6b0"/><rect x="175" y="35" width="20" height="20" fill="#7a5a34"/><circle cx="185" cy="45" r="7.5" fill="#2b2320" stroke="#00000055"/><rect x="195" y="35" width="20" height="20" fill="#e9d6b0"/><rect x="55" y="55" width="20" height="20" fill="#e9d6b0"/><rect x="75" y="55" width="20" height="20" fill="#7a5a34"/><circle cx="85" cy="65" r="7.5" fill="#2b2320" stroke="#00000055"/><rect x="95" y="55" width="20" height="20" fill="#e9d6b0"/><rect x="115" y="55" width="20" height="20" fill="#7a5a34"/><rect x="135" y="55" width="20" height="20" fill="#e9d6b0"/><rect x="155" y="55" width="20" height="20" fill="#7a5a34"/><circle cx="165" cy="65" r="7.5" fill="#2b2320" stroke="#00000055"/><rect x="175" y="55" width="20" height="20" fill="#e9d6b0"/><rect x="195" y="55" width="20" height="20" fill="#7a5a34"/><circle cx="205" cy="65" r="7.5" fill="#2b2320" stroke="#00000055"/><rect x="55" y="75" width="20" height="20" fill="#7a5a34"/><rect x="75" y="75" width="20" height="20" fill="#e9d6b0"/><rect x="95" y="75" width="20" height="20" fill="#7a5a34"/><rect x="115" y="75" width="20" height="20" fill="#e9d6b0"/><rect x="135" y="75" width="20" height="20" fill="#7a5a34"/><rect x="155" y="75" width="20" height="20" fill="#e9d6b0"/><rect x="175" y="75" width="20" height="20" fill="#7a5a34"/><rect x="195" y="75" width="20" height="20" fill="#e9d6b0"/><rect x="55" y="95" width="20" height="20" fill="#e9d6b0"/><rect x="75" y="95" width="20" height="20" fill="#7a5a34"/><rect x="95" y="95" width="20" height="20" fill="#e9d6b0"/><rect x="115" y="95" width="20" height="20" fill="#7a5a34"/><rect x="135" y="95" width="20" height="20" fill="#e9d6b0"/><rect x="155" y="95" width="20" height="20" fill="#7a5a34"/><rect x="175" y="95" width="20" height="20" fill="#e9d6b0"/><rect x="195" y="95" width="20" height="20" fill="#7a5a34"/><rect x="55" y="115" width="20" height="20" fill="#7a5a34"/><circle cx="65" cy="125" r="7.5" fill="#f7f1e6" stroke="#00000055"/><rect x="75" y="115" width="20" height="20" fill="#e9d6b0"/><rect x="95" y="115" width="20" height="20" fill="#7a5a34"/><circle cx="105" cy="125" r="7.5" fill="#f7f1e6" stroke="#00000055"/><rect x="115" y="115" width="20" height="20" fill="#e9d6b0"/><rect x="135" y="115" width="20" height="20" fill="#7a5a34"/><rect x="155" y="115" width="20" height="20" fill="#e9d6b0"/><rect x="175" y="115" width="20" height="20" fill="#7a5a34"/><circle cx="185" cy="125" r="7.5" fill="#f7f1e6" stroke="#00000055"/><rect x="195" y="115" width="20" height="20" fill="#e9d6b0"/><rect x="55" y="135" width="20" height="20" fill="#e9d6b0"/><rect x="75" y="135" width="20" height="20" fill="#7a5a34"/><circle cx="85" cy="145" r="7.5" fill="#f7f1e6" stroke="#00000055"/><rect x="95" y="135" width="20" height="20" fill="#e9d6b0"/><rect x="115" y="135" width="20" height="20" fill="#7a5a34"/><circle cx="125" cy="145" r="7.5" fill="#f7f1e6" stroke="#00000055"/><rect x="135" y="135" width="20" height="20" fill="#e9d6b0"/><rect x="155" y="135" width="20" height="20" fill="#7a5a34"/><circle cx="165" cy="145" r="7.5" fill="#f7f1e6" stroke="#00000055"/><rect x="175" y="135" width="20" height="20" fill="#e9d6b0"/><rect x="195" y="135" width="20" height="20" fill="#7a5a34"/><circle cx="205" cy="145" r="7.5" fill="#f7f1e6" stroke="#00000055"/><rect x="55" y="155" width="20" height="20" fill="#7a5a34"/><circle cx="65" cy="165" r="7.5" fill="#f7f1e6" stroke="#00000055"/><rect x="75" y="155" width="20" height="20" fill="#e9d6b0"/><rect x="95" y="155" width="20" height="20" fill="#7a5a34"/><circle cx="105" cy="165" r="7.5" fill="#f7f1e6" stroke="#00000055"/><rect x="115" y="155" width="20" height="20" fill="#e9d6b0"/><rect x="135" y="155" width="20" height="20" fill="#7a5a34"/><circle cx="145" cy="165" r="7.5" fill="#f7f1e6" stroke="#00000055"/><rect x="155" y="155" width="20" height="20" fill="#e9d6b0"/><rect x="175" y="155" width="20" height="20" fill="#7a5a34"/><circle cx="185" cy="165" r="7.5" fill="#f7f1e6" stroke="#00000055"/><rect x="195" y="155" width="20" height="20" fill="#e9d6b0"/><circle cx="125" cy="85" r="7.5" fill="#2b2320" stroke="#ffd257" stroke-width="2"/></svg>' }] }, { class = "cell f", children = [{ svg = '<svg class="g" viewBox="0 0 270 190"><rect x="14" y="140" width="190" height="36" rx="8" fill="#00000080"/><g transform="translate(22 146) scale(1.000)"><path d="M12 21 C4 15 2.5 11.5 2.5 8.5 A5 5 0 0 1 12 6.5 A5 5 0 0 1 21.5 8.5 C21.5 11.5 20 15 12 21 Z" fill="#ff4d5e"/></g><g transform="translate(57 146) scale(1.000)"><path d="M12 21 C4 15 2.5 11.5 2.5 8.5 A5 5 0 0 1 12 6.5 A5 5 0 0 1 21.5 8.5 C21.5 11.5 20 15 12 21 Z" fill="#ff4d5e"/></g><g transform="translate(92 146) scale(1.000)"><path d="M12 21 C4 15 2.5 11.5 2.5 8.5 A5 5 0 0 1 12 6.5 A5 5 0 0 1 21.5 8.5 C21.5 11.5 20 15 12 21 Z" fill="#ff4d5e"/></g><g transform="translate(127 146) scale(1.000)"><path d="M12 21 C4 15 2.5 11.5 2.5 8.5 A5 5 0 0 1 12 6.5 A5 5 0 0 1 21.5 8.5 C21.5 11.5 20 15 12 21 Z" fill="#ff4d5e"/></g><g transform="translate(162 146) scale(1.000)"><path d="M12 21 C4 15 2.5 11.5 2.5 8.5 A5 5 0 0 1 12 6.5 A5 5 0 0 1 21.5 8.5 C21.5 11.5 20 15 12 21 Z" fill="#ffffff40"/></g></svg>' }] }, { class = "cell", children = [{ svg = '<svg class="g" viewBox="0 0 270 190"><rect width="270" height="190" fill="#cfe3ef"/><path d="M0 120 Q70 92 140 112 T270 100 V190 H0 Z" fill="#a9c7bd"/><g transform="translate(14 126) scale(0.6)"><path d="M-3 0 H3 V-10 H-3 Z" fill="#5a3d28"/><path d="M0 -58 L16 -34 H8 L22 -10 H-22 L-8 -34 H-16 Z" fill="#7fae9c"/></g><g transform="translate(40 124) scale(0.6)"><path d="M-3 0 H3 V-10 H-3 Z" fill="#5a3d28"/><path d="M0 -58 L16 -34 H8 L22 -10 H-22 L-8 -34 H-16 Z" fill="#7fae9c"/></g><g transform="translate(66 122) scale(0.6)"><path d="M-3 0 H3 V-10 H-3 Z" fill="#5a3d28"/><path d="M0 -58 L16 -34 H8 L22 -10 H-22 L-8 -34 H-16 Z" fill="#7fae9c"/></g><g transform="translate(92 126) scale(0.6)"><path d="M-3 0 H3 V-10 H-3 Z" fill="#5a3d28"/><path d="M0 -58 L16 -34 H8 L22 -10 H-22 L-8 -34 H-16 Z" fill="#7fae9c"/></g><g transform="translate(118 124) scale(0.6)"><path d="M-3 0 H3 V-10 H-3 Z" fill="#5a3d28"/><path d="M0 -58 L16 -34 H8 L22 -10 H-22 L-8 -34 H-16 Z" fill="#7fae9c"/></g><g transform="translate(144 122) scale(0.6)"><path d="M-3 0 H3 V-10 H-3 Z" fill="#5a3d28"/><path d="M0 -58 L16 -34 H8 L22 -10 H-22 L-8 -34 H-16 Z" fill="#7fae9c"/></g><g transform="translate(170 126) scale(0.6)"><path d="M-3 0 H3 V-10 H-3 Z" fill="#5a3d28"/><path d="M0 -58 L16 -34 H8 L22 -10 H-22 L-8 -34 H-16 Z" fill="#7fae9c"/></g><g transform="translate(196 124) scale(0.6)"><path d="M-3 0 H3 V-10 H-3 Z" fill="#5a3d28"/><path d="M0 -58 L16 -34 H8 L22 -10 H-22 L-8 -34 H-16 Z" fill="#7fae9c"/></g><g transform="translate(222 122) scale(0.6)"><path d="M-3 0 H3 V-10 H-3 Z" fill="#5a3d28"/><path d="M0 -58 L16 -34 H8 L22 -10 H-22 L-8 -34 H-16 Z" fill="#7fae9c"/></g><g transform="translate(248 126) scale(0.6)"><path d="M-3 0 H3 V-10 H-3 Z" fill="#5a3d28"/><path d="M0 -58 L16 -34 H8 L22 -10 H-22 L-8 -34 H-16 Z" fill="#7fae9c"/></g><path d="M0 150 Q90 128 180 146 T270 140 V190 H0 Z" fill="#6f9c82"/><g transform="translate(30 161.8) scale(1.15)"><path d="M-3 0 H3 V-10 H-3 Z" fill="#5a3d28"/><path d="M0 -58 L16 -34 H8 L22 -10 H-22 L-8 -34 H-16 Z" fill="#2f6b45"/></g><g transform="translate(78 158.2) scale(0.85)"><path d="M-3 0 H3 V-10 H-3 Z" fill="#5a3d28"/><path d="M0 -58 L16 -34 H8 L22 -10 H-22 L-8 -34 H-16 Z" fill="#2f6b45"/></g><g transform="translate(128 163.6) scale(1.3)"><path d="M-3 0 H3 V-10 H-3 Z" fill="#5a3d28"/><path d="M0 -58 L16 -34 H8 L22 -10 H-22 L-8 -34 H-16 Z" fill="#2f6b45"/></g><g transform="translate(186 159.4) scale(0.95)"><path d="M-3 0 H3 V-10 H-3 Z" fill="#5a3d28"/><path d="M0 -58 L16 -34 H8 L22 -10 H-22 L-8 -34 H-16 Z" fill="#2f6b45"/></g><g transform="translate(238 162.4) scale(1.2)"><path d="M-3 0 H3 V-10 H-3 Z" fill="#5a3d28"/><path d="M0 -58 L16 -34 H8 L22 -10 H-22 L-8 -34 H-16 Z" fill="#2f6b45"/></g></svg>' }] }, { class = "cell t", children = [{ svg = '<svg class="g" viewBox="0 0 270 190"><g transform="translate(84 106) rotate(-16)"><rect x="-32" y="-48" width="64" height="96" rx="7" fill="white" stroke="#00000030"/><g transform="translate(-8 -8) scale(0.667)"><path d="M12 21 C4 15 2.5 11.5 2.5 8.5 A5 5 0 0 1 12 6.5 A5 5 0 0 1 21.5 8.5 C21.5 11.5 20 15 12 21 Z" fill="#e0245e"/></g><text x="-24" y="-32" font-size="13" font-weight="bold" fill="#e0245e" text-anchor="middle">A</text></g><g transform="translate(116 98) rotate(-5)"><rect x="-32" y="-48" width="64" height="96" rx="7" fill="white" stroke="#00000030"/><g transform="translate(-8 -30) scale(0.667)"><path d="M12 21 C4 15 2.5 11.5 2.5 8.5 A5 5 0 0 1 12 6.5 A5 5 0 0 1 21.5 8.5 C21.5 11.5 20 15 12 21 Z" fill="#e0245e"/></g><g transform="translate(-8 14) scale(0.667)"><path d="M12 21 C4 15 2.5 11.5 2.5 8.5 A5 5 0 0 1 12 6.5 A5 5 0 0 1 21.5 8.5 C21.5 11.5 20 15 12 21 Z" fill="#e0245e"/></g><text x="-24" y="-32" font-size="13" font-weight="bold" fill="#e0245e" text-anchor="middle">2</text></g><g transform="translate(150 98) rotate(6)"><rect x="-32" y="-48" width="64" height="96" rx="7" fill="white" stroke="#00000030"/><g transform="translate(-8 -34) scale(0.667)"><path d="M12 21 C4 15 2.5 11.5 2.5 8.5 A5 5 0 0 1 12 6.5 A5 5 0 0 1 21.5 8.5 C21.5 11.5 20 15 12 21 Z" fill="#e0245e"/></g><g transform="translate(-8 -8) scale(0.667)"><path d="M12 21 C4 15 2.5 11.5 2.5 8.5 A5 5 0 0 1 12 6.5 A5 5 0 0 1 21.5 8.5 C21.5 11.5 20 15 12 21 Z" fill="#e0245e"/></g><g transform="translate(-8 18) scale(0.667)"><path d="M12 21 C4 15 2.5 11.5 2.5 8.5 A5 5 0 0 1 12 6.5 A5 5 0 0 1 21.5 8.5 C21.5 11.5 20 15 12 21 Z" fill="#e0245e"/></g><text x="-24" y="-32" font-size="13" font-weight="bold" fill="#e0245e" text-anchor="middle">3</text></g><g transform="translate(184 106) rotate(17)"><rect x="-32" y="-48" width="64" height="96" rx="7" fill="white" stroke="#00000030"/><g transform="translate(-21 -32) scale(0.667)"><path d="M12 21 C4 15 2.5 11.5 2.5 8.5 A5 5 0 0 1 12 6.5 A5 5 0 0 1 21.5 8.5 C21.5 11.5 20 15 12 21 Z" fill="#e0245e"/></g><g transform="translate(5 -32) scale(0.667)"><path d="M12 21 C4 15 2.5 11.5 2.5 8.5 A5 5 0 0 1 12 6.5 A5 5 0 0 1 21.5 8.5 C21.5 11.5 20 15 12 21 Z" fill="#e0245e"/></g><g transform="translate(-8 -8) scale(0.667)"><path d="M12 21 C4 15 2.5 11.5 2.5 8.5 A5 5 0 0 1 12 6.5 A5 5 0 0 1 21.5 8.5 C21.5 11.5 20 15 12 21 Z" fill="#e0245e"/></g><g transform="translate(-21 16) scale(0.667)"><path d="M12 21 C4 15 2.5 11.5 2.5 8.5 A5 5 0 0 1 12 6.5 A5 5 0 0 1 21.5 8.5 C21.5 11.5 20 15 12 21 Z" fill="#e0245e"/></g><g transform="translate(5 16) scale(0.667)"><path d="M12 21 C4 15 2.5 11.5 2.5 8.5 A5 5 0 0 1 12 6.5 A5 5 0 0 1 21.5 8.5 C21.5 11.5 20 15 12 21 Z" fill="#e0245e"/></g><text x="-24" y="-32" font-size="13" font-weight="bold" fill="#e0245e" text-anchor="middle">5</text></g></svg>' }] }, { class = "cell w", children = [{ svg = '<svg class="g" viewBox="0 0 270 190"><path d="M135 38 V68 H75 V96 M135 68 H195 V154 M75 96 V126 H45 V154 M75 126 H105 V154" fill="none" stroke="#c3cad6" stroke-width="3"/><g transform="translate(135 38)"><circle r="19" fill="#ffb86b"/><circle cy="-5" r="6" fill="#1b1e25" fill-opacity="0.7"/><path d="M-10 11 A10 9 0 0 1 10 11 Z" fill="#1b1e25" fill-opacity="0.7"/></g><g transform="translate(75 96)"><circle r="19" fill="#7cc3ff"/><circle cy="-5" r="6" fill="#1b1e25" fill-opacity="0.7"/><path d="M-10 11 A10 9 0 0 1 10 11 Z" fill="#1b1e25" fill-opacity="0.7"/></g><g transform="translate(195 96)"><circle r="19" fill="#9be28b"/><circle cy="-5" r="6" fill="#1b1e25" fill-opacity="0.7"/><path d="M-10 11 A10 9 0 0 1 10 11 Z" fill="#1b1e25" fill-opacity="0.7"/></g><g transform="translate(45 154)"><circle r="19" fill="#ff9bb0"/><circle cy="-5" r="6" fill="#1b1e25" fill-opacity="0.7"/><path d="M-10 11 A10 9 0 0 1 10 11 Z" fill="#1b1e25" fill-opacity="0.7"/></g><g transform="translate(105 154)"><circle r="19" fill="#c5a3ff"/><circle cy="-5" r="6" fill="#1b1e25" fill-opacity="0.7"/><path d="M-10 11 A10 9 0 0 1 10 11 Z" fill="#1b1e25" fill-opacity="0.7"/></g><g transform="translate(195 154)"><circle r="19" fill="#ffe08a"/><circle cy="-5" r="6" fill="#1b1e25" fill-opacity="0.7"/><path d="M-10 11 A10 9 0 0 1 10 11 Z" fill="#1b1e25" fill-opacity="0.7"/></g></svg>' }] }] }
+crop = ".uses"
+window = [20, 20, 900, 480]
+
+[[picture]]
+name = "copies"
+allows = "reaches past its window's content"
+app = ""
+css = ".cp { width: 860px; height: 260px; background: #171b2e; }"
+stage = { children = [{ svg = '<svg class="cp" viewBox="0 0 860 260"><g transform="translate(24 24)"><rect x="0" y="0" width="150" height="210" rx="10" fill="#101426" stroke="#7fd4ff" stroke-width="2"/><rect x="0" y="0" width="150" height="34" rx="10" fill="#7fd4ff"/><text x="75" y="23" font-family="monospace" font-size="17" font-weight="bold" fill="#101426" text-anchor="middle">defs</text><g transform="translate(75 112) scale(2)"><circle r="17" fill="#c6cde0"/><circle r="11" fill="#101426"/></g><text x="75" y="190" font-family="monospace" font-size="15" fill="#aab3c2" text-anchor="middle">id="node"</text><path d="M118 112 C200 112 230 36 288 36" fill="none" stroke="#7fd4ff" stroke-width="2" stroke-dasharray="6 5"/><g transform="translate(330 36) scale(1.7)"><circle r="17" fill="#ffcf5a"/><circle r="11" fill="#101426"/></g><path d="M118 112 C200 112 230 112 320 112" fill="none" stroke="#7fd4ff" stroke-width="2" stroke-dasharray="6 5"/><g transform="translate(362 112) scale(1.7)"><circle r="17" fill="#7fd4ff"/><circle r="11" fill="#101426"/></g><path d="M118 112 C200 112 230 188 288 188" fill="none" stroke="#7fd4ff" stroke-width="2" stroke-dasharray="6 5"/><g transform="translate(330 188) scale(1.7)"><circle r="17" fill="#ff8fa3"/><circle r="11" fill="#101426"/></g></g><path d="M430 20 V240" stroke="#39426a" stroke-width="2"/><g transform="translate(454 24)"><rect x="0" y="0" width="150" height="210" rx="10" fill="#101426" stroke="#7fd4ff" stroke-width="2"/><rect x="0" y="0" width="150" height="34" rx="10" fill="#7fd4ff"/><text x="75" y="23" font-family="monospace" font-size="17" font-weight="bold" fill="#101426" text-anchor="middle">defs</text><g transform="translate(75 112) scale(2)"><polygon points="0,-16 14,-8 14,8 0,16 -14,8 -14,-8" fill="#c6cde0"/><polygon points="0,-12 10.5,-6 10.5,6 0,12 -10.5,6 -10.5,-6" fill="#101426"/></g><text x="75" y="190" font-family="monospace" font-size="15" fill="#aab3c2" text-anchor="middle">id="node"</text><path d="M118 112 C200 112 230 36 288 36" fill="none" stroke="#7fd4ff" stroke-width="2" stroke-dasharray="6 5"/><g transform="translate(330 36) scale(1.7)"><polygon points="0,-16 14,-8 14,8 0,16 -14,8 -14,-8" fill="#ffcf5a"/><polygon points="0,-12 10.5,-6 10.5,6 0,12 -10.5,6 -10.5,-6" fill="#101426"/></g><path d="M118 112 C200 112 230 112 320 112" fill="none" stroke="#7fd4ff" stroke-width="2" stroke-dasharray="6 5"/><g transform="translate(362 112) scale(1.7)"><polygon points="0,-16 14,-8 14,8 0,16 -14,8 -14,-8" fill="#7fd4ff"/><polygon points="0,-12 10.5,-6 10.5,6 0,12 -10.5,6 -10.5,-6" fill="#101426"/></g><path d="M118 112 C200 112 230 188 288 188" fill="none" stroke="#7fd4ff" stroke-width="2" stroke-dasharray="6 5"/><g transform="translate(330 188) scale(1.7)"><polygon points="0,-16 14,-8 14,8 0,16 -14,8 -14,-8" fill="#ff8fa3"/><polygon points="0,-12 10.5,-6 10.5,6 0,12 -10.5,6 -10.5,-6" fill="#101426"/></g></g></svg>' }] }
+crop = ".cp"
+window = [20, 20, 900, 340]
+
+[[picture]]
+name = "start"
+step = 0
+app = ""
+allows = "reaches past its window's content"
+stage = { class = "page", children = [{ svg = """
+<svg class="tree" viewBox="0 0 320 200">
+  <defs>
+        <symbol id="heart" viewBox="0 0 24 24">
+      <path d="M12 21 C4 15 2.5 11.5 2.5 8.5 A5 5 0 0 1 12 6.5 A5 5 0 0 1 21.5 8.5 C21.5 11.5 20 15 12 21 Z"/>
+    </symbol>
+    <symbol id="blade" viewBox="0 0 24 24">
+      <path d="M17 3 H21 V7 L10.5 17.5 L6.5 13.5 Z M5 14 L10 19 L8.5 20.5 L7 19 L4 22 L2 20 L5 17 L3.5 15.5 Z"/>
+    </symbol>
+    <symbol id="shield" viewBox="0 0 24 24">
+      <path d="M12 2 L20 5 V11 C20 16.5 16.5 20 12 22 C7.5 20 4 16.5 4 11 V5 Z"/>
+    </symbol>
+    <symbol id="flame" viewBox="0 0 24 24">
+      <path d="M13 2 C14 6 18 8.5 18 14 A6 6 0 0 1 6 14 C6 11 8 9.5 8.5 7 C10 8 10.5 9.5 10.5 11 C12.5 9 13.5 6 13 2 Z"/>
+    </symbol>
+    <symbol id="bolt" viewBox="0 0 24 24">
+      <path d="M14 2 L5 13.5 H11 L10 22 L19 10 H13 Z"/>
+    </symbol>
+    <symbol id="star" viewBox="0 0 24 24">
+      <path d="M12 2 L15 9 L22 9.5 L16.5 14 L18.5 21 L12 17 L5.5 21 L7.5 14 L2 9.5 L9 9 Z"/>
+    </symbol>
+  </defs>
+
+    <path d="M160 178 L96 142 L52 104 V60 M160 178 L224 142 L268 104 V60 M160 178 V40 M96 142 L108 92 L160 40 M224 142 L212 92 L160 40" fill="none" stroke="#39426a" stroke-width="3"/>
+  <path d="M160 178 L96 142 L52 104 M160 178 V122" fill="none" stroke="#ffcf5a" stroke-width="3"/>
+</svg>
+""" }] }
+crop = ".page"
+
+[[picture]]
+name = "step-1"
+allows = "reaches past its window's content"
+app = ""
+step = 1
+stage = { class = "page", children = [{ svg = """
+<svg class="tree" viewBox="0 0 320 200">
+  <defs>
+        <symbol id="heart" viewBox="0 0 24 24">
+      <path d="M12 21 C4 15 2.5 11.5 2.5 8.5 A5 5 0 0 1 12 6.5 A5 5 0 0 1 21.5 8.5 C21.5 11.5 20 15 12 21 Z"/>
+    </symbol>
+    <symbol id="blade" viewBox="0 0 24 24">
+      <path d="M17 3 H21 V7 L10.5 17.5 L6.5 13.5 Z M5 14 L10 19 L8.5 20.5 L7 19 L4 22 L2 20 L5 17 L3.5 15.5 Z"/>
+    </symbol>
+    <symbol id="shield" viewBox="0 0 24 24">
+      <path d="M12 2 L20 5 V11 C20 16.5 16.5 20 12 22 C7.5 20 4 16.5 4 11 V5 Z"/>
+    </symbol>
+    <symbol id="flame" viewBox="0 0 24 24">
+      <path d="M13 2 C14 6 18 8.5 18 14 A6 6 0 0 1 6 14 C6 11 8 9.5 8.5 7 C10 8 10.5 9.5 10.5 11 C12.5 9 13.5 6 13 2 Z"/>
+    </symbol>
+    <symbol id="bolt" viewBox="0 0 24 24">
+      <path d="M14 2 L5 13.5 H11 L10 22 L19 10 H13 Z"/>
+    </symbol>
+    <symbol id="star" viewBox="0 0 24 24">
+      <path d="M12 2 L15 9 L22 9.5 L16.5 14 L18.5 21 L12 17 L5.5 21 L7.5 14 L2 9.5 L9 9 Z"/>
+    </symbol>
+  </defs>
+
+    <path d="M160 178 L96 142 L52 104 V60 M160 178 L224 142 L268 104 V60 M160 178 V40 M96 142 L108 92 L160 40 M224 142 L212 92 L160 40" fill="none" stroke="#39426a" stroke-width="3"/>
+  <path d="M160 178 L96 142 L52 104 M160 178 V122" fill="none" stroke="#ffcf5a" stroke-width="3"/>
+
+    <g id="node">
+    <circle r="16" fill="#39426a"/>
+    <circle r="12" fill="#191e3a"/>
+  </g>
+  <use href="#node" x="160" y="178"/>
+</svg>
+""" }] }
+crop = ".page"
+
+[[picture]]
+name = "step-2"
+allows = "reaches past its window's content"
+app = ""
+step = 2
+stage = { class = "page", children = [{ svg = """
+<svg class="tree" viewBox="0 0 320 200">
+  <defs>
+        <g id="node">
+      <circle r="16" fill="#39426a"/>
+      <circle r="12" fill="#191e3a"/>
+    </g>
+
+        <symbol id="heart" viewBox="0 0 24 24">
+      <path d="M12 21 C4 15 2.5 11.5 2.5 8.5 A5 5 0 0 1 12 6.5 A5 5 0 0 1 21.5 8.5 C21.5 11.5 20 15 12 21 Z"/>
+    </symbol>
+    <symbol id="blade" viewBox="0 0 24 24">
+      <path d="M17 3 H21 V7 L10.5 17.5 L6.5 13.5 Z M5 14 L10 19 L8.5 20.5 L7 19 L4 22 L2 20 L5 17 L3.5 15.5 Z"/>
+    </symbol>
+    <symbol id="shield" viewBox="0 0 24 24">
+      <path d="M12 2 L20 5 V11 C20 16.5 16.5 20 12 22 C7.5 20 4 16.5 4 11 V5 Z"/>
+    </symbol>
+    <symbol id="flame" viewBox="0 0 24 24">
+      <path d="M13 2 C14 6 18 8.5 18 14 A6 6 0 0 1 6 14 C6 11 8 9.5 8.5 7 C10 8 10.5 9.5 10.5 11 C12.5 9 13.5 6 13 2 Z"/>
+    </symbol>
+    <symbol id="bolt" viewBox="0 0 24 24">
+      <path d="M14 2 L5 13.5 H11 L10 22 L19 10 H13 Z"/>
+    </symbol>
+    <symbol id="star" viewBox="0 0 24 24">
+      <path d="M12 2 L15 9 L22 9.5 L16.5 14 L18.5 21 L12 17 L5.5 21 L7.5 14 L2 9.5 L9 9 Z"/>
+    </symbol>
+  </defs>
+
+    <path d="M160 178 L96 142 L52 104 V60 M160 178 L224 142 L268 104 V60 M160 178 V40 M96 142 L108 92 L160 40 M224 142 L212 92 L160 40" fill="none" stroke="#39426a" stroke-width="3"/>
+  <path d="M160 178 L96 142 L52 104 M160 178 V122" fill="none" stroke="#ffcf5a" stroke-width="3"/>
+
+    <use href="#node" x="160" y="178"/>
+</svg>
+""" }] }
+crop = ".page"
+
+[[picture]]
+name = "step-3"
+allows = "reaches past its window's content"
+app = ""
+step = 3
+stage = { class = "page", children = [{ svg = """
+<svg class="tree" viewBox="0 0 320 200">
+  <defs>
+        <g id="node">
+      <circle r="16" fill="#39426a"/>
+      <circle r="12" fill="#191e3a"/>
+    </g>
+
+        <symbol id="heart" viewBox="0 0 24 24">
+      <path d="M12 21 C4 15 2.5 11.5 2.5 8.5 A5 5 0 0 1 12 6.5 A5 5 0 0 1 21.5 8.5 C21.5 11.5 20 15 12 21 Z"/>
+    </symbol>
+    <symbol id="blade" viewBox="0 0 24 24">
+      <path d="M17 3 H21 V7 L10.5 17.5 L6.5 13.5 Z M5 14 L10 19 L8.5 20.5 L7 19 L4 22 L2 20 L5 17 L3.5 15.5 Z"/>
+    </symbol>
+    <symbol id="shield" viewBox="0 0 24 24">
+      <path d="M12 2 L20 5 V11 C20 16.5 16.5 20 12 22 C7.5 20 4 16.5 4 11 V5 Z"/>
+    </symbol>
+    <symbol id="flame" viewBox="0 0 24 24">
+      <path d="M13 2 C14 6 18 8.5 18 14 A6 6 0 0 1 6 14 C6 11 8 9.5 8.5 7 C10 8 10.5 9.5 10.5 11 C12.5 9 13.5 6 13 2 Z"/>
+    </symbol>
+    <symbol id="bolt" viewBox="0 0 24 24">
+      <path d="M14 2 L5 13.5 H11 L10 22 L19 10 H13 Z"/>
+    </symbol>
+    <symbol id="star" viewBox="0 0 24 24">
+      <path d="M12 2 L15 9 L22 9.5 L16.5 14 L18.5 21 L12 17 L5.5 21 L7.5 14 L2 9.5 L9 9 Z"/>
+    </symbol>
+  </defs>
+
+    <path d="M160 178 L96 142 L52 104 V60 M160 178 L224 142 L268 104 V60 M160 178 V40 M96 142 L108 92 L160 40 M224 142 L212 92 L160 40" fill="none" stroke="#39426a" stroke-width="3"/>
+  <path d="M160 178 L96 142 L52 104 M160 178 V122" fill="none" stroke="#ffcf5a" stroke-width="3"/>
+
+    <use href="#node" x="160" y="178"/>
+  <use href="#node" x="96" y="142"/>
+  <use href="#node" x="160" y="122"/>
+  <use href="#node" x="224" y="142"/>
+  <use href="#node" x="108" y="92"/>
+  <use href="#node" x="52" y="104"/>
+  <use href="#node" x="52" y="60"/>
+  <use href="#node" x="212" y="92"/>
+  <use href="#node" x="268" y="104"/>
+  <use href="#node" x="268" y="60"/>
+  <use href="#node" x="160" y="40"/>
+</svg>
+""" }] }
+crop = ".page"
+
+[[picture]]
+name = "step-4"
+allows = "reaches past its window's content"
+app = ""
+step = 4
+stage = { class = "page", children = [{ svg = """
+<svg class="tree" viewBox="0 0 320 200">
+  <defs>
+        <g id="node">
+      <polygon points="0,-16 14,-8 14,8 0,16 -14,8 -14,-8" fill="#39426a"/>
+      <polygon points="0,-12 10.5,-6 10.5,6 0,12 -10.5,6 -10.5,-6" fill="#191e3a"/>
+    </g>
+
+        <symbol id="heart" viewBox="0 0 24 24">
+      <path d="M12 21 C4 15 2.5 11.5 2.5 8.5 A5 5 0 0 1 12 6.5 A5 5 0 0 1 21.5 8.5 C21.5 11.5 20 15 12 21 Z"/>
+    </symbol>
+    <symbol id="blade" viewBox="0 0 24 24">
+      <path d="M17 3 H21 V7 L10.5 17.5 L6.5 13.5 Z M5 14 L10 19 L8.5 20.5 L7 19 L4 22 L2 20 L5 17 L3.5 15.5 Z"/>
+    </symbol>
+    <symbol id="shield" viewBox="0 0 24 24">
+      <path d="M12 2 L20 5 V11 C20 16.5 16.5 20 12 22 C7.5 20 4 16.5 4 11 V5 Z"/>
+    </symbol>
+    <symbol id="flame" viewBox="0 0 24 24">
+      <path d="M13 2 C14 6 18 8.5 18 14 A6 6 0 0 1 6 14 C6 11 8 9.5 8.5 7 C10 8 10.5 9.5 10.5 11 C12.5 9 13.5 6 13 2 Z"/>
+    </symbol>
+    <symbol id="bolt" viewBox="0 0 24 24">
+      <path d="M14 2 L5 13.5 H11 L10 22 L19 10 H13 Z"/>
+    </symbol>
+    <symbol id="star" viewBox="0 0 24 24">
+      <path d="M12 2 L15 9 L22 9.5 L16.5 14 L18.5 21 L12 17 L5.5 21 L7.5 14 L2 9.5 L9 9 Z"/>
+    </symbol>
+  </defs>
+
+    <path d="M160 178 L96 142 L52 104 V60 M160 178 L224 142 L268 104 V60 M160 178 V40 M96 142 L108 92 L160 40 M224 142 L212 92 L160 40" fill="none" stroke="#39426a" stroke-width="3"/>
+  <path d="M160 178 L96 142 L52 104 M160 178 V122" fill="none" stroke="#ffcf5a" stroke-width="3"/>
+
+    <use href="#node" x="160" y="178"/>
+  <use href="#node" x="96" y="142"/>
+  <use href="#node" x="160" y="122"/>
+  <use href="#node" x="224" y="142"/>
+  <use href="#node" x="108" y="92"/>
+  <use href="#node" x="52" y="104"/>
+  <use href="#node" x="52" y="60"/>
+  <use href="#node" x="212" y="92"/>
+  <use href="#node" x="268" y="104"/>
+  <use href="#node" x="268" y="60"/>
+  <use href="#node" x="160" y="40"/>
+</svg>
+""" }] }
+crop = ".page"
+
+[[picture]]
+name = "step-5"
+allows = "reaches past its window's content"
+app = ""
+step = 5
+stage = { class = "page", children = [{ svg = """
+<svg class="tree" viewBox="0 0 320 200">
+  <defs>
+        <g id="node">
+      <polygon points="0,-16 14,-8 14,8 0,16 -14,8 -14,-8"/>
+      <polygon points="0,-12 10.5,-6 10.5,6 0,12 -10.5,6 -10.5,-6" fill="#191e3a"/>
+    </g>
+
+        <symbol id="heart" viewBox="0 0 24 24">
+      <path d="M12 21 C4 15 2.5 11.5 2.5 8.5 A5 5 0 0 1 12 6.5 A5 5 0 0 1 21.5 8.5 C21.5 11.5 20 15 12 21 Z"/>
+    </symbol>
+    <symbol id="blade" viewBox="0 0 24 24">
+      <path d="M17 3 H21 V7 L10.5 17.5 L6.5 13.5 Z M5 14 L10 19 L8.5 20.5 L7 19 L4 22 L2 20 L5 17 L3.5 15.5 Z"/>
+    </symbol>
+    <symbol id="shield" viewBox="0 0 24 24">
+      <path d="M12 2 L20 5 V11 C20 16.5 16.5 20 12 22 C7.5 20 4 16.5 4 11 V5 Z"/>
+    </symbol>
+    <symbol id="flame" viewBox="0 0 24 24">
+      <path d="M13 2 C14 6 18 8.5 18 14 A6 6 0 0 1 6 14 C6 11 8 9.5 8.5 7 C10 8 10.5 9.5 10.5 11 C12.5 9 13.5 6 13 2 Z"/>
+    </symbol>
+    <symbol id="bolt" viewBox="0 0 24 24">
+      <path d="M14 2 L5 13.5 H11 L10 22 L19 10 H13 Z"/>
+    </symbol>
+    <symbol id="star" viewBox="0 0 24 24">
+      <path d="M12 2 L15 9 L22 9.5 L16.5 14 L18.5 21 L12 17 L5.5 21 L7.5 14 L2 9.5 L9 9 Z"/>
+    </symbol>
+  </defs>
+
+    <path d="M160 178 L96 142 L52 104 V60 M160 178 L224 142 L268 104 V60 M160 178 V40 M96 142 L108 92 L160 40 M224 142 L212 92 L160 40" fill="none" stroke="#39426a" stroke-width="3"/>
+  <path d="M160 178 L96 142 L52 104 M160 178 V122" fill="none" stroke="#ffcf5a" stroke-width="3"/>
+
+    <use href="#node" x="160" y="178" class="done"/>
+  <use href="#node" x="96" y="142" class="done"/>
+  <use href="#node" x="160" y="122" class="done"/>
+  <use href="#node" x="224" y="142" class="ready"/>
+  <use href="#node" x="108" y="92" class="ready"/>
+  <use href="#node" x="52" y="104" class="done"/>
+  <use href="#node" x="52" y="60" class="ready"/>
+  <use href="#node" x="212" y="92" class="locked"/>
+  <use href="#node" x="268" y="104" class="locked"/>
+  <use href="#node" x="268" y="60" class="locked"/>
+  <use href="#node" x="160" y="40" class="locked"/>
+</svg>
+""" }] }
+crop = ".page"
+
+[[picture]]
+name = "step-6"
+allows = "reaches past its window's content"
+app = ""
+step = 6
+stage = { class = "page", children = [{ svg = """
+<svg class="tree" viewBox="0 0 320 200">
+  <defs>
+        <g id="node">
+      <polygon points="0,-16 14,-8 14,8 0,16 -14,8 -14,-8"/>
+      <polygon points="0,-12 10.5,-6 10.5,6 0,12 -10.5,6 -10.5,-6" class="inside"/>
+    </g>
+
+        <symbol id="heart" viewBox="0 0 24 24">
+      <path d="M12 21 C4 15 2.5 11.5 2.5 8.5 A5 5 0 0 1 12 6.5 A5 5 0 0 1 21.5 8.5 C21.5 11.5 20 15 12 21 Z"/>
+    </symbol>
+    <symbol id="blade" viewBox="0 0 24 24">
+      <path d="M17 3 H21 V7 L10.5 17.5 L6.5 13.5 Z M5 14 L10 19 L8.5 20.5 L7 19 L4 22 L2 20 L5 17 L3.5 15.5 Z"/>
+    </symbol>
+    <symbol id="shield" viewBox="0 0 24 24">
+      <path d="M12 2 L20 5 V11 C20 16.5 16.5 20 12 22 C7.5 20 4 16.5 4 11 V5 Z"/>
+    </symbol>
+    <symbol id="flame" viewBox="0 0 24 24">
+      <path d="M13 2 C14 6 18 8.5 18 14 A6 6 0 0 1 6 14 C6 11 8 9.5 8.5 7 C10 8 10.5 9.5 10.5 11 C12.5 9 13.5 6 13 2 Z"/>
+    </symbol>
+    <symbol id="bolt" viewBox="0 0 24 24">
+      <path d="M14 2 L5 13.5 H11 L10 22 L19 10 H13 Z"/>
+    </symbol>
+    <symbol id="star" viewBox="0 0 24 24">
+      <path d="M12 2 L15 9 L22 9.5 L16.5 14 L18.5 21 L12 17 L5.5 21 L7.5 14 L2 9.5 L9 9 Z"/>
+    </symbol>
+  </defs>
+
+    <path d="M160 178 L96 142 L52 104 V60 M160 178 L224 142 L268 104 V60 M160 178 V40 M96 142 L108 92 L160 40 M224 142 L212 92 L160 40" fill="none" stroke="#39426a" stroke-width="3"/>
+  <path d="M160 178 L96 142 L52 104 M160 178 V122" fill="none" stroke="#ffcf5a" stroke-width="3"/>
+
+    <use href="#node" x="160" y="178" class="done"/>
+  <use href="#node" x="96" y="142" class="done"/>
+  <use href="#node" x="160" y="122" class="done"/>
+  <use href="#node" x="224" y="142" class="ready"/>
+  <use href="#node" x="108" y="92" class="ready"/>
+  <use href="#node" x="52" y="104" class="done"/>
+  <use href="#node" x="52" y="60" class="ready"/>
+  <use href="#node" x="212" y="92" class="locked"/>
+  <use href="#node" x="268" y="104" class="locked"/>
+  <use href="#node" x="268" y="60" class="locked"/>
+  <use href="#node" x="160" y="40" class="locked"/>
+</svg>
+""" }] }
+crop = ".page"
+
+[[picture]]
+name = "step-7"
+allows = "reaches past its window's content"
+app = ""
+step = 7
+stage = { class = "page", children = [{ svg = """
+<svg class="tree" viewBox="0 0 320 200">
+  <defs>
+        <g id="node">
+      <polygon points="0,-16 14,-8 14,8 0,16 -14,8 -14,-8"/>
+      <polygon points="0,-12 10.5,-6 10.5,6 0,12 -10.5,6 -10.5,-6" class="inside"/>
+    </g>
+
+        <symbol id="heart" viewBox="0 0 24 24">
+      <path d="M12 21 C4 15 2.5 11.5 2.5 8.5 A5 5 0 0 1 12 6.5 A5 5 0 0 1 21.5 8.5 C21.5 11.5 20 15 12 21 Z"/>
+    </symbol>
+    <symbol id="blade" viewBox="0 0 24 24">
+      <path d="M17 3 H21 V7 L10.5 17.5 L6.5 13.5 Z M5 14 L10 19 L8.5 20.5 L7 19 L4 22 L2 20 L5 17 L3.5 15.5 Z"/>
+    </symbol>
+    <symbol id="shield" viewBox="0 0 24 24">
+      <path d="M12 2 L20 5 V11 C20 16.5 16.5 20 12 22 C7.5 20 4 16.5 4 11 V5 Z"/>
+    </symbol>
+    <symbol id="flame" viewBox="0 0 24 24">
+      <path d="M13 2 C14 6 18 8.5 18 14 A6 6 0 0 1 6 14 C6 11 8 9.5 8.5 7 C10 8 10.5 9.5 10.5 11 C12.5 9 13.5 6 13 2 Z"/>
+    </symbol>
+    <symbol id="bolt" viewBox="0 0 24 24">
+      <path d="M14 2 L5 13.5 H11 L10 22 L19 10 H13 Z"/>
+    </symbol>
+    <symbol id="star" viewBox="0 0 24 24">
+      <path d="M12 2 L15 9 L22 9.5 L16.5 14 L18.5 21 L12 17 L5.5 21 L7.5 14 L2 9.5 L9 9 Z"/>
+    </symbol>
+  </defs>
+
+    <path d="M160 178 L96 142 L52 104 V60 M160 178 L224 142 L268 104 V60 M160 178 V40 M96 142 L108 92 L160 40 M224 142 L212 92 L160 40" fill="none" stroke="#39426a" stroke-width="3"/>
+  <path d="M160 178 L96 142 L52 104 M160 178 V122" fill="none" stroke="#ffcf5a" stroke-width="3"/>
+
+    <use href="#node" x="160" y="178" class="done"/>
+  <use href="#node" x="96" y="142" class="done"/>
+  <use href="#node" x="160" y="122" class="done"/>
+  <use href="#node" x="224" y="142" class="ready"/>
+  <use href="#node" x="108" y="92" class="ready"/>
+  <use href="#node" x="52" y="104" class="done"/>
+  <use href="#node" x="52" y="60" class="ready"/>
+  <use href="#node" x="212" y="92" class="locked"/>
+  <use href="#node" x="268" y="104" class="locked"/>
+  <use href="#node" x="268" y="60" class="locked"/>
+  <use href="#node" x="160" y="40" class="locked"/>
+
+  <use href="#heart" class="icon done" x="152" y="170" width="16" height="16"/>
+  <use href="#blade" class="icon done" x="88" y="134" width="16" height="16"/>
+  <use href="#flame" class="icon done" x="152" y="114" width="16" height="16"/>
+</svg>
+""" }] }
+crop = [150, 230, 380, 256]
+around = 0
+
+[[picture]]
+name = "answer"
+allows = "reaches past its window's content"
+app = ""
+step = 8
+rules = ".ready { cursor: pointer; }"
+cursor = true
+stage = { class = "page", children = [{ svg = """
+<svg class="tree" viewBox="0 0 320 200">
+  <defs>
+        <g id="node">
+      <polygon points="0,-16 14,-8 14,8 0,16 -14,8 -14,-8"/>
+      <polygon points="0,-12 10.5,-6 10.5,6 0,12 -10.5,6 -10.5,-6" class="inside"/>
+    </g>
+
+        <symbol id="heart" viewBox="0 0 24 24">
+      <path d="M12 21 C4 15 2.5 11.5 2.5 8.5 A5 5 0 0 1 12 6.5 A5 5 0 0 1 21.5 8.5 C21.5 11.5 20 15 12 21 Z"/>
+    </symbol>
+    <symbol id="blade" viewBox="0 0 24 24">
+      <path d="M17 3 H21 V7 L10.5 17.5 L6.5 13.5 Z M5 14 L10 19 L8.5 20.5 L7 19 L4 22 L2 20 L5 17 L3.5 15.5 Z"/>
+    </symbol>
+    <symbol id="shield" viewBox="0 0 24 24">
+      <path d="M12 2 L20 5 V11 C20 16.5 16.5 20 12 22 C7.5 20 4 16.5 4 11 V5 Z"/>
+    </symbol>
+    <symbol id="flame" viewBox="0 0 24 24">
+      <path d="M13 2 C14 6 18 8.5 18 14 A6 6 0 0 1 6 14 C6 11 8 9.5 8.5 7 C10 8 10.5 9.5 10.5 11 C12.5 9 13.5 6 13 2 Z"/>
+    </symbol>
+    <symbol id="bolt" viewBox="0 0 24 24">
+      <path d="M14 2 L5 13.5 H11 L10 22 L19 10 H13 Z"/>
+    </symbol>
+    <symbol id="star" viewBox="0 0 24 24">
+      <path d="M12 2 L15 9 L22 9.5 L16.5 14 L18.5 21 L12 17 L5.5 21 L7.5 14 L2 9.5 L9 9 Z"/>
+    </symbol>
+  </defs>
+
+    <path d="M160 178 L96 142 L52 104 V60 M160 178 L224 142 L268 104 V60 M160 178 V40 M96 142 L108 92 L160 40 M224 142 L212 92 L160 40" fill="none" stroke="#39426a" stroke-width="3"/>
+  <path d="M160 178 L96 142 L52 104 M160 178 V122" fill="none" stroke="#ffcf5a" stroke-width="3"/>
+
+  <g class="done" transform="translate(160 178)"><use href="#node"/><use href="#heart" class="icon" x="-8" y="-8" width="16" height="16"/></g>
+  <g class="done" transform="translate(96 142)"><use href="#node"/><use href="#blade" class="icon" x="-8" y="-8" width="16" height="16"/></g>
+  <g class="done" transform="translate(160 122)"><use href="#node"/><use href="#flame" class="icon" x="-8" y="-8" width="16" height="16"/></g>
+  <g class="done" transform="translate(224 142)"><use href="#node"/><use href="#shield" class="icon" x="-8" y="-8" width="16" height="16"/></g>
+  <g class="ready" transform="translate(108 92)"><use href="#node"/><use href="#bolt" class="icon" x="-8" y="-8" width="16" height="16"/></g>
+  <g class="done" transform="translate(52 104)"><use href="#node"/><use href="#blade" class="icon" x="-8" y="-8" width="16" height="16"/></g>
+  <g class="ready" transform="translate(52 60)"><use href="#node"/><use href="#blade" class="icon" x="-8" y="-8" width="16" height="16"/></g>
+  <g class="locked" transform="translate(212 92)"><use href="#node"/><use href="#heart" class="icon" x="-8" y="-8" width="16" height="16"/></g>
+  <g class="locked" transform="translate(268 104)"><use href="#node"/><use href="#shield" class="icon" x="-8" y="-8" width="16" height="16"/></g>
+  <g class="locked" transform="translate(268 60)"><use href="#node"/><use href="#shield" class="icon" x="-8" y="-8" width="16" height="16"/></g>
+  <g class="locked" transform="translate(160 40) scale(1.7)"><use href="#node"/><use href="#star" class="icon" x="-8" y="-8" width="16" height="16"/></g>
+</svg>
+""" }] }
+crop = ".page"
+do = [["point", ".tree", 448, 284]]

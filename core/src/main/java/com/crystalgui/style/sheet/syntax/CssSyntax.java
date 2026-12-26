@@ -1,10 +1,16 @@
 package com.crystalgui.style.sheet.syntax;
 
+import java.util.concurrent.atomic.AtomicLong;
+import java.util.function.Predicate;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import com.crystalgui.core.CrystalGuiCore;
+import com.crystalgui.style.CssParsingUtil;
 
 /**
  * A stylesheet's structure: its rules, their selectors and their declarations, each with where it is in the text. The
@@ -25,11 +31,17 @@ import java.util.Locale;
  *
  * <ul>
  *   <li>a declaration with no {@code :} or no value is skipped to its {@code ;}. A custom property may be empty;</li>
+ *   <li>{@code @layer}'s rules are read, each with its {@link Rule#layer};</li>
+ *   <li>{@code @media}'s, {@code @container}'s and {@code @starting-style}'s rules are read, each with its
+ *       {@link Rule#media};</li>
+ *   <li>{@code @supports}'s rules are read, or left out by {@link #rules(String, java.util.function.Predicate)};</li>
  *   <li>{@code @scope}'s rules are read, and numbered with the rest, whatever its brackets say. Each has its
  *       {@link Rule#scope}. A declaration in it that is in no rule is a {@link Rule} that {@link Rule#isStray};</li>
  *   <li>any other at-rule is skipped with its block, and is a {@link Rule} with {@link Rule#atRule} and nothing
  *       else;</li>
- *   <li>a rule nested in another is skipped with its block;</li>
+ *   <li>a rule nested in another is read as a rule of its own, after its parent, its selectors written out against the
+ *       parent's: {@code .card { &:hover { } .title { } }} is {@code .card:hover} and {@code .card .title}. A nested
+ *       at-rule is skipped;</li>
  *   <li>what the end of the text left open, it closes.</li>
  * </ul>
  */
@@ -95,17 +107,24 @@ public final class CssSyntax {
      * @param end       after its closing brace
      * @param atRule    {@code @media}, {@code @import}: the name of an at-rule, else null
      * @param scope     the innermost {@code @scope} it is in, or null
+     * @param media     the conditions of the {@code @media} blocks it is in, a line each, or null
+     * @param layer     the {@code @layer} it is in, outer names first, joined by dots, or null. An {@code @layer} rule
+     *                  holds the names it declares, joined by commas
      */
     public record Rule(int order, List<Selector> selectors, List<Declaration> declarations,
                        int start, int bodyStart, int bodyEnd, int end, @Nullable String atRule,
-                       @Nullable Scope scope) {
+                       @Nullable Scope scope, @Nullable String layer, @Nullable String media) {
 
         static Rule at(String name, int start, int end) {
-            return new Rule(-1, List.of(), List.of(), start, end, end, end, name, null);
+            return at(name, start, end, null);
+        }
+
+        static Rule at(String name, int start, int end, @Nullable String layer) {
+            return new Rule(-1, List.of(), List.of(), start, end, end, end, name, null, layer, null);
         }
 
         private static Rule stray(int start, int end, Scope scope) {
-            return new Rule(-1, List.of(), List.of(), start, -1, -1, end, null, scope);
+            return new Rule(-1, List.of(), List.of(), start, -1, -1, end, null, scope, null, null);
         }
 
         /** Whether it is only text that is in an {@code @scope} and in no rule: a declaration with no selector. */
@@ -114,22 +133,62 @@ public final class CssSyntax {
         }
     }
 
+    /** Rules nested deeper than this are skipped, rather than overflow the stack. */
+    private static final int MAX_NESTING = 32;
+
     private final String source;
     private final CssTokenizer tokens;
     private int order;
+    /** The {@code @layer} block being read, its names joined by dots, or null. */
+    private String layer;
+    private static final AtomicLong UNNAMED_LAYERS = new AtomicLong();
+
+    /** A name for a layer written without one. Unique across sheets, whose layers merge by name. */
+    public static String unnamedLayer() {
+        return "#" + UNNAMED_LAYERS.incrementAndGet();
+    }
+    private Predicate<String> supported = condition -> true;
+    /** How many {@code @supports} and {@code @media} blocks are being read. */
+    private int conditions;
+    /** The {@code @media} blocks being read, their conditions a line each, or null. */
+    private String media;
+    /** The {@code @mixin} rules of this text, by name: found before the rules are, so one may come after its use. */
+    private Map<String, Mixins.Mixin> mixins = new LinkedHashMap<>();
+    /** Whether it is only finding the mixins: an {@code @apply} is passed over. */
+    private boolean collecting;
 
     private CssSyntax(String source) {
         this.source = source;
         this.tokens = new CssTokenizer(source, true);
     }
 
-    /** Every rule of a stylesheet, in order. */
+    /** Every rule of a stylesheet, in order, those in every {@code @supports} block among them. */
     public static List<Rule> rules(String source) {
+        return rules(source, condition -> true);
+    }
+
+    /**
+     * Every rule, leaving out those in an {@code @supports} block whose condition {@code supported} says no to. They
+     * are numbered as if they were there, so every reader agrees on each rule's number.
+     */
+    public static List<Rule> rules(String source, Predicate<String> supported) {
         CssSyntax parser = new CssSyntax(source);
+        parser.supported = supported;
+        if (source.contains("@apply") && source.contains("@mixin")) parser.mixins = mixinsOf(source);
         List<Rule> out = new ArrayList<>();
         parser.tokens.next();
         parser.rules(out, null);
         return out;
+    }
+
+    /** The {@code @mixin} rules {@code source} holds, by name, the last of a name winning. */
+    public static Map<String, Mixins.Mixin> mixinsOf(String source) {
+        if (!source.contains("@mixin")) return Map.of();
+        CssSyntax parser = new CssSyntax(source);
+        parser.collecting = true;
+        parser.tokens.next();
+        parser.rules(new ArrayList<>(), null);
+        return parser.mixins;
     }
 
     /** The declarations of a block written without its braces, as an element's inline style is. */
@@ -155,9 +214,9 @@ public final class CssSyntax {
     /** Every rule up to the end of the text, or of {@code scope}'s block. */
     private void rules(List<Rule> out, @Nullable Scope scope) {
         while (tokens.type() != CssToken.EOF) {
-            if (scope != null && tokens.type().blank()) {
+            if (inside(scope) && tokens.type().blank()) {
                 tokens.next();
-            } else if (scope != null && tokens.type() == CssToken.RIGHT_BRACE) {
+            } else if (inside(scope) && tokens.type() == CssToken.RIGHT_BRACE) {
                 tokens.next();
                 return;
             } else {
@@ -170,6 +229,10 @@ public final class CssSyntax {
     /** One rule, or null when it is nothing, or an {@code @scope}, whose rules it adds to {@code out}. */
     @Nullable
     private Rule rule(List<Rule> out, @Nullable Scope scope) {
+        if (tokens.type() == CssToken.AT_KEYWORD && tokens.text().equalsIgnoreCase("@apply")) {
+            applyHere(out, scope);
+            return null;
+        }
         int start = tokens.start();
         List<Selector> selectors = new ArrayList<>();
         String atRule = null;
@@ -186,8 +249,10 @@ public final class CssSyntax {
                 atRuleEnd = tokens.end();
             }
             if (atRule != null && type == CssToken.SEMICOLON && depth == 0) {
+                String names = atRule.equalsIgnoreCase("@layer") && scope == null
+                        ? named(source.substring(atRuleEnd, tokens.start())) : null;
                 tokens.next();
-                return Rule.at(atRule, start, tokens.start());
+                return Rule.at(atRule, start, tokens.start(), names);
             }
             // A declaration in an @scope ends here, or it would be read as part of the next rule's selector
             if (scope != null && type == CssToken.SEMICOLON && depth == 0) {
@@ -199,6 +264,8 @@ public final class CssSyntax {
                 return anything && atRule == null ? Rule.stray(start, tokens.start(), scope) : null;
             }
             if (type == CssToken.LEFT_BRACE) break;
+            // It closes the layer or the @supports
+            if (type == CssToken.RIGHT_BRACE && (layer != null || conditions > 0)) return null;
             if (type == CssToken.RIGHT_BRACE) {
                 // One too many closes nothing: the rule after it is whole.
                 tokens.next();
@@ -219,16 +286,68 @@ public final class CssSyntax {
             rules(out, inner);
             return null;
         }
+        if (atRule != null && atRule.equalsIgnoreCase("@supports") && depth == 0
+                && conditions < MAX_NESTED_SCOPES) {
+            boolean holds = supported.test(source.substring(atRuleEnd, tokens.start()).trim());
+            tokens.next();
+            conditions++;
+            List<Rule> inner = new ArrayList<>();
+            rules(inner, scope);
+            conditions--;
+            if (holds) out.addAll(inner);
+            return null;
+        }
+        if (atRule != null && (atRule.equalsIgnoreCase("@media") || atRule.equalsIgnoreCase("@container")
+                || atRule.equalsIgnoreCase("@navigation")
+                || atRule.equalsIgnoreCase(STARTING)) && depth == 0 && conditions < MAX_NESTED_SCOPES) {
+            String outer = media;
+            String written = source.substring(atRuleEnd, tokens.start()).trim();
+            // A container's question keeps its keyword, which says what to ask it of
+            if (atRule.equalsIgnoreCase("@container")) written = CONTAINER + written;
+            if (atRule.equalsIgnoreCase("@navigation")) written = NAVIGATION + written;
+            if (atRule.equalsIgnoreCase(STARTING)) written = STARTING;
+            media = outer == null ? written : outer + "\n" + written;
+            tokens.next();
+            conditions++;
+            rules(out, scope);
+            conditions--;
+            media = outer;
+            return null;
+        }
+        if (atRule != null && atRule.equalsIgnoreCase("@layer") && scope == null && depth == 0) {
+            String written = source.substring(atRuleEnd, tokens.start()).trim();
+            String outer = layer;
+            // An unnamed one is a layer of its own
+            layer = (outer == null ? "" : outer + ".") + (written.isEmpty() ? unnamedLayer() : written);
+            out.add(Rule.at(atRule, start, tokens.end(), layer));
+            tokens.next();
+            rules(out, null);
+            layer = outer;
+            return null;
+        }
         if (atRule != null && (atRule.equalsIgnoreCase("@font-face")
-                || atRule.equalsIgnoreCase("@font-palette-values")) && scope == null) {
+                || atRule.equalsIgnoreCase("@font-palette-values") || atRule.equalsIgnoreCase("@property")
+                || atRule.equalsIgnoreCase("@position-try") || atRule.equalsIgnoreCase("@counter-style")
+                || atRule.equalsIgnoreCase("@function") || atRule.equalsIgnoreCase("@mixin")
+                || atRule.equalsIgnoreCase("@location") || atRule.equalsIgnoreCase("@view-transition")) && scope == null) {
             // Its descriptors read as declarations; it chooses nothing, so it has no order
             int bodyStart = tokens.end();
+            String prelude = source.substring(atRuleEnd, tokens.start());
             tokens.next();
+            // A mixin's body is read as its own text, the declarations being only what a block makes of it
+            boolean mixin = atRule.equalsIgnoreCase("@mixin");
+            boolean was = collecting;
+            collecting = true;
             List<Declaration> descriptors = block(bodyStart);
+            collecting = was;
             int bodyEnd = tokens.start();
+            if (mixin) {
+                Mixins.Mixin made = Mixins.parse(prelude, source.substring(bodyStart, bodyEnd));
+                if (made != null) mixins.put(made.name(), made);
+            }
             int end = tokens.end();
             if (tokens.type() == CssToken.RIGHT_BRACE) tokens.next();
-            return new Rule(-1, List.of(), descriptors, start, bodyStart, bodyEnd, end, atRule, null);
+            return new Rule(-1, List.of(), descriptors, start, bodyStart, bodyEnd, end, atRule, null, null, null);
         }
         if (atRule != null) {
             skipBlock();
@@ -237,13 +356,37 @@ public final class CssSyntax {
         select(selectors, from, tokens.start());
         int bodyStart = tokens.end();
         tokens.next();
-        List<Declaration> declarations = block(bodyStart);
+        List<Rule> nested = new ArrayList<>();
+        List<Declaration> declarations = block(bodyStart, selectors, nested, scope, 1);
         int bodyEnd = tokens.start();
         int end = tokens.end();
         if (tokens.type() == CssToken.RIGHT_BRACE) tokens.next();
-        boolean kept = !selectors.isEmpty() && !declarations.isEmpty();
-        return new Rule(kept ? order++ : -1, selectors, declarations,
-                selectors.isEmpty() ? start : selectors.get(0).start(), bodyStart, bodyEnd, end, null, scope);
+        out.add(numbered(new Rule(0, selectors, declarations,
+                selectors.isEmpty() ? start : selectors.get(0).start(), bodyStart, bodyEnd, end, null, scope, layer, media)));
+        for (Rule each : nested) out.add(numbered(each));
+        return null;
+    }
+
+    /** {@code rule} with its number, or -1 when it can do nothing: a parent's comes before its nested rules'. */
+    private Rule numbered(Rule rule) {
+        boolean kept = !rule.selectors().isEmpty() && !rule.declarations().isEmpty();
+        return new Rule(kept ? order++ : -1, rule.selectors(), rule.declarations(), rule.start(), rule.bodyStart(),
+                rule.bodyEnd(), rule.end(), rule.atRule(), rule.scope(), rule.layer(), rule.media());
+    }
+
+    private boolean inside(@Nullable Scope scope) {
+        return scope != null || layer != null || conditions > 0;
+    }
+
+    /** {@code a, b} as written after {@code @layer}, each under the layer being read. */
+    private String named(String written) {
+        StringBuilder out = new StringBuilder();
+        for (String each : written.split(",")) {
+            if (each.isBlank()) continue;
+            if (out.length() > 0) out.append(',');
+            out.append(layer == null ? "" : layer + ".").append(each.trim());
+        }
+        return out.toString();
     }
 
     /** Reads {@code (start) to (limits)}, either of which can be left out, from {@code from..to}. */
@@ -299,19 +442,183 @@ public final class CssSyntax {
 
     /** Declarations up to the brace that ends the block, or the end of the text. */
     private List<Declaration> block(int from) {
+        return block(from, List.of(), null, null, 0);
+    }
+
+    /** As {@link #block(int)}, adding the rules nested in it to {@code nested}, written out against {@code parents}. */
+    private List<Declaration> block(int from, List<Selector> parents, @Nullable List<Rule> nested,
+                                    @Nullable Scope scope, int depth) {
         List<Declaration> out = new ArrayList<>();
         int start = from;
         while (true) {
             while (tokens.type().blank()) tokens.next();
             if (tokens.type() == CssToken.EOF || tokens.type() == CssToken.RIGHT_BRACE) return out;
             if (tokens.type() != CssToken.SEMICOLON) {
+                int item = tokens.start();
+                if (tokens.type() == CssToken.AT_KEYWORD && tokens.text().equalsIgnoreCase("@apply")) {
+                    apply(item, out, parents, nested, scope, depth);
+                    if (tokens.type() == CssToken.SEMICOLON) tokens.next();
+                    start = tokens.start();
+                    continue;
+                }
                 Declaration declaration = tokens.type() == CssToken.IDENT ? declaration(start) : null;
                 if (declaration != null) out.add(declaration);
-                else skipDeclaration();
+                else if (skipDeclaration(nested != null && !parents.isEmpty() && depth <= MAX_NESTING
+                        && (source.charAt(item) != '@' || source.regionMatches(true, item, "@media", 0, 6)
+                        || source.regionMatches(true, item, "@supports", 0, 9)
+                        || source.regionMatches(true, item, "@container", 0, 10)
+                        || source.regionMatches(true, item, STARTING, 0, STARTING.length())))) {
+                    if (source.charAt(item) == '@') nestCondition(item, parents, nested, scope, depth);
+                    else nest(item, parents, nested, scope, depth);
+                }
             }
             if (tokens.type() == CssToken.SEMICOLON) tokens.next();
             start = tokens.start();
         }
+    }
+
+    /** One {@code @apply}: what it names and passes, and where it ends. */
+    private record Application(String prelude, @Nullable String contents, int end) {
+    }
+
+    /** Reads the {@code @apply} the tokens are on, to its {@code ;} or block, which are left current. */
+    private Application scanApply() {
+        tokens.next();
+        int preludeStart = tokens.start();
+        int depth = 0;
+        while (true) {
+            CssToken type = tokens.type();
+            if (type == CssToken.EOF || type == CssToken.RIGHT_BRACE && depth == 0) break;
+            if (depth == 0 && (type == CssToken.SEMICOLON || type == CssToken.LEFT_BRACE)) break;
+            if (type.opens()) depth++;
+            else if (type.closes()) depth--;
+            tokens.next();
+        }
+        String prelude = source.substring(preludeStart, tokens.start()).trim();
+        String contents = null;
+        if (tokens.type() == CssToken.LEFT_BRACE) {
+            int from = tokens.end();
+            int braces = 1;
+            while (tokens.next() != CssToken.EOF) {
+                if (tokens.type().opens()) braces++;
+                else if (tokens.type().closes() && --braces == 0) break;
+            }
+            contents = source.substring(from, Math.min(tokens.start(), source.length()));
+            if (tokens.type() == CssToken.RIGHT_BRACE) tokens.next();
+        }
+        return new Application(prelude, contents, Math.min(tokens.start(), source.length()));
+    }
+
+    /** A parser for {@code text}, which an expanded mixin is read with, in the state this one is in. */
+    private CssSyntax reading(String text) {
+        CssSyntax inner = new CssSyntax(text);
+        inner.mixins = mixins;
+        inner.supported = supported;
+        inner.layer = layer;
+        inner.media = media;
+        inner.conditions = conditions;
+        inner.tokens.next();
+        return inner;
+    }
+
+    /** The mixin {@code call} applies, read as text, or null with a warning. {@link Mixins#leave} follows a non-null answer. */
+    @Nullable
+    private String expanded(Application call) {
+        String prelude = call.prelude();
+        int open = prelude.indexOf('(');
+        String name = (open < 0 ? prelude : prelude.substring(0, open)).trim();
+        Mixins.Mixin mixin = mixins.get(name);
+        if (mixin == null) mixin = Mixins.find(name);
+        if (mixin == null || open >= 0 && !prelude.endsWith(")")) {
+            CrystalGuiCore.LOGGER.warn("'@apply {}' is skipped: no '@mixin {}' of that name, or its brackets are not closed",
+                    prelude, name);
+            return null;
+        }
+        List<String> arguments = new ArrayList<>();
+        if (open >= 0) {
+            String inside = prelude.substring(open + 1, prelude.length() - 1).trim();
+            if (!inside.isEmpty()) {
+                List<String> each = CssParsingUtil.splitTopLevelCommas(inside);
+                for (int i = 0; i < each.size(); i++) {
+                    if (each.get(i).isBlank() && i == each.size() - 1) continue;
+                    arguments.add(each.get(i));
+                }
+            }
+        }
+        if (!Mixins.enter(mixin.name())) {
+            CrystalGuiCore.LOGGER.warn("'@apply {}' is skipped: the mixin applies itself, or the applications are too deep", prelude);
+            return null;
+        }
+        String text = Mixins.expand(mixin, arguments, call.contents());
+        if (text == null) {
+            Mixins.leave();
+            CrystalGuiCore.LOGGER.warn("'@apply {}' is skipped: an argument is missing, or there are too many", prelude);
+        }
+        return text;
+    }
+
+    /**
+     * {@code @apply --name(arguments) { contents }} inside a rule, put in place as the mixin's declarations and the
+     * rules nested in it. They all take the {@code @apply}'s place in the text, so an editor that moves one moves the
+     * line that writes it.
+     */
+    private void apply(int item, List<Declaration> out, List<Selector> parents, @Nullable List<Rule> nested,
+                       @Nullable Scope scope, int depth) {
+        Application call = scanApply();
+        if (collecting) return;
+        String text = expanded(call);
+        if (text == null) return;
+        try {
+            CssSyntax inner = reading(text.replace(Mixins.SPLIT, "\n"));
+            List<Rule> rules = new ArrayList<>();
+            for (Declaration each : inner.block(0, parents, nested != null ? rules : null, scope, depth)) {
+                out.add(movedTo(each, item, call.end()));
+            }
+            for (Rule each : rules) nested.add(movedTo(each, item, call.end()));
+        } finally {
+            Mixins.leave();
+        }
+    }
+
+    /** {@code @apply} among a sheet's rules: the mixin's own rules, selectors and all. */
+    private void applyHere(List<Rule> out, @Nullable Scope scope) {
+        int item = tokens.start();
+        Application call = scanApply();
+        if (tokens.type() == CssToken.SEMICOLON) tokens.next();
+        if (collecting) return;
+        String text = expanded(call);
+        if (text == null) return;
+        try {
+            // Its parameters and private names are set in each rule it holds, so they are seen there
+            int split = text.indexOf(Mixins.SPLIT);
+            List<Declaration> private_ = declarations(text.substring(0, split));
+            List<Rule> rules = new ArrayList<>();
+            reading(text.substring(split + 1)).rules(rules, scope);
+            for (Rule each : rules) {
+                if (!each.selectors().isEmpty() && each.atRule() == null) {
+                    List<Declaration> all = new ArrayList<>(private_);
+                    all.addAll(each.declarations());
+                    each = new Rule(each.order(), each.selectors(), all, each.start(), each.bodyStart(), each.bodyEnd(),
+                            each.end(), each.atRule(), each.scope(), each.layer(), each.media());
+                }
+                out.add(numbered(movedTo(each, item, call.end())));
+            }
+        } finally {
+            Mixins.leave();
+        }
+    }
+
+    private static Declaration movedTo(Declaration each, int item, int end) {
+        return new Declaration(each.name(), each.value(), each.important(), item, end, item, item, item, end, end);
+    }
+
+    private static Rule movedTo(Rule each, int item, int end) {
+        List<Selector> selectors = new ArrayList<>();
+        for (Selector one : each.selectors()) selectors.add(new Selector(one.text(), item, end));
+        List<Declaration> declarations = new ArrayList<>();
+        for (Declaration one : each.declarations()) declarations.add(movedTo(one, item, end));
+        return new Rule(each.order(), selectors, declarations, item, item, end, end, each.atRule(), each.scope(),
+                each.layer(), each.media());
     }
 
     @Nullable
@@ -368,21 +675,143 @@ public final class CssSyntax {
         return new Declaration(name, said, important, start, end, nameStart, nameEnd, valueStart, valueEnd, limit);
     }
 
-    /** Skips what is not a declaration: to its {@code ;}, past a nested rule's block, or to the block's end. */
-    private void skipDeclaration() {
+    /**
+     * Skips what is not a declaration: to its {@code ;}, past a block, or to the end of the block it is in. With
+     * {@code stop}, it stops on a block's brace instead, and says so.
+     */
+    private boolean skipDeclaration(boolean stop) {
         int depth = 0;
         while (true) {
             CssToken type = tokens.type();
-            if (type == CssToken.EOF || type == CssToken.RIGHT_BRACE) return;
-            if (type == CssToken.SEMICOLON && depth == 0) return;
+            if (type == CssToken.EOF || type == CssToken.RIGHT_BRACE) return false;
+            if (type == CssToken.SEMICOLON && depth == 0) return false;
             if (type == CssToken.LEFT_BRACE) {
+                if (stop) return true;
                 skipBlock();
-                return;
+                return false;
             }
             if (type.opens()) depth++;
             else if (type.closes() && depth > 0) depth--;
             tokens.next();
         }
+    }
+
+    /** The rule whose selectors start at {@code from} and whose brace is current, and the rules nested in it. */
+    private void nest(int from, List<Selector> parents, List<Rule> into, @Nullable Scope scope, int depth) {
+        List<Selector> written = split(from, tokens.start());
+        String parent = parents.size() == 1 ? parents.get(0).text() : null;
+        StringBuilder list = new StringBuilder(":is(");
+        for (int i = 0; i < parents.size(); i++) list.append(i == 0 ? "" : ", ").append(parents.get(i).text());
+        String grouped = list.append(')').toString();
+        List<Selector> selectors = new ArrayList<>(written.size());
+        for (Selector each : written) {
+            selectors.add(new Selector(against(each.text(), parent, grouped), each.start(), each.end()));
+        }
+        int bodyStart = tokens.end();
+        tokens.next();
+        List<Rule> inner = new ArrayList<>();
+        List<Declaration> declarations = block(bodyStart, selectors, inner, scope, depth + 1);
+        int bodyEnd = tokens.start();
+        int end = tokens.end();
+        if (tokens.type() == CssToken.RIGHT_BRACE) tokens.next();
+        into.add(new Rule(0, selectors, declarations, from, bodyStart, bodyEnd, end, null, scope, layer, media));
+        into.addAll(inner);
+    }
+
+    /** The {@code media} line of a rule in {@code @starting-style}: it holds only while an element's first style is read. */
+    public static final String STARTING = "@starting-style";
+
+    /** What a rule's {@code media} line starts with when it asks a container, not the screen. */
+    public static final String CONTAINER = "@container ";
+    /** The first words of the {@code media} line of a rule in {@code @navigation}: the rest is its condition. */
+    public static final String NAVIGATION = "@navigation ";
+
+    /**
+     * {@code @media} or {@code @supports} inside a style rule: its declarations are the rule's own, under the
+     * condition, and the rules nested in it are written out against the rule's selectors as any are.
+     */
+    private void nestCondition(int from, List<Selector> parents, List<Rule> into, @Nullable Scope scope, int depth) {
+        boolean asked = source.regionMatches(true, from, "@supports", 0, 9);
+        boolean container = source.regionMatches(true, from, "@container", 0, 10);
+        boolean starting = source.regionMatches(true, from, STARTING, 0, STARTING.length());
+        String outer = media;
+        String written = starting ? STARTING
+                : source.substring(from + (asked ? "@supports" : container ? "@container" : "@media").length(),
+                tokens.start()).trim();
+        boolean holds = !asked || supported.test(written);
+        if (container) written = CONTAINER + written;
+        if (starting) written = STARTING;
+        if (!asked) media = outer == null ? written : outer + "\n" + written;
+        int bodyStart = tokens.end();
+        tokens.next();
+        List<Rule> inner = new ArrayList<>();
+        List<Declaration> declarations = block(bodyStart, parents, inner, scope, depth + 1);
+        int bodyEnd = tokens.start();
+        int end = tokens.end();
+        if (tokens.type() == CssToken.RIGHT_BRACE) tokens.next();
+        if (holds) {
+            into.add(new Rule(0, parents, declarations, from, bodyStart, bodyEnd, end, null, scope, layer, media));
+            into.addAll(inner);
+        }
+        media = outer;
+    }
+
+    /** What {@code from..to} says, split at its commas. */
+    private List<Selector> split(int from, int to) {
+        List<Selector> out = new ArrayList<>();
+        CssTokenizer inside = new CssTokenizer(source.substring(from, to), true);
+        int depth = 0, at = from;
+        while (inside.next() != CssToken.EOF) {
+            if (inside.type().opens()) depth++;
+            else if (inside.type().closes()) depth--;
+            else if (inside.type() == CssToken.COMMA && depth == 0) {
+                select(out, at, from + inside.start());
+                at = from + inside.end();
+            }
+        }
+        select(out, at, to);
+        return out;
+    }
+
+    /** Whether {@code selector} has no combinator, so it can be written wherever an {@code &} is. */
+    private static boolean isCompound(String selector) {
+        int depth = 0;
+        for (int i = 0; i < selector.length(); i++) {
+            char c = selector.charAt(i);
+            if (c == '(' || c == '[') depth++;
+            else if (c == ')' || c == ']') depth--;
+            else if (depth == 0 && (Character.isWhitespace(c) || c == '>' || c == '+' || c == '~')) return false;
+        }
+        return true;
+    }
+
+    /**
+     * A nested selector against its parent: each {@code &} outside a string is the parent, and one with no {@code &}
+     * is below it, or after it by its leading combinator. {@code parent}, one selector, is written as it is where it
+     * means the same: first, or anywhere if it has no combinator and no type name that would run into what is before
+     * it. Otherwise, and for a list ({@code parent} null), it is {@code grouped}, in {@code :is()}.
+     */
+    private static String against(String child, @Nullable String parent, String grouped) {
+        StringBuilder out = new StringBuilder();
+        boolean found = false;
+        char quote = 0;
+        for (int i = 0; i < child.length(); i++) {
+            char c = child.charAt(i);
+            if (quote != 0) {
+                if (c == quote) quote = 0;
+            } else if (c == '"' || c == '\'') {
+                quote = c;
+            } else if (c == '&') {
+                found = true;
+                boolean starts = i == 0 || " >+~(,".indexOf(child.charAt(i - 1)) >= 0;
+                boolean joins = parent != null && ".#:[".indexOf(parent.charAt(0)) >= 0;
+                boolean plain = parent != null && (i == 0 || isCompound(parent) && (starts || joins));
+                out.append(plain ? parent : grouped);
+                continue;
+            }
+            out.append(c);
+        }
+        return found ? out.toString() : (parent == null ? grouped : parent) + ' ' + child;
     }
 
     /** From an opening brace, past the one that closes it. */

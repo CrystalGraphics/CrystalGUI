@@ -89,16 +89,19 @@ A host never writes that by hand: `CgUiViewport.frame(stage, content)` records i
 > node and the replay and stacking epochs. **A surface walked again executes only its damage**: each segment's
 > placement (`CgKeptLayer.Placement`) damages its old and new places when it drew anew, moved or vanished. **A surface
 > holds the whole window at rest**, not cut to the screen and without the box's own `transform`, which is drawn over
-> its node, so a window off the edge, a minimise flight and a turn leave the picture as it is. A `Surface.Owner`
+> its node, so a window off the edge, a minimise flight and a turn leave the picture as it is: sized from
+> `BoxTree.restInk`, never from the box's ink, which bounds it as turned and so is another size at each angle. A `Surface.Owner`
 > keeps it while unpainted: a minimised `WindowFrame`'s taskbar preview draws `Surface.drawThumbnail`, painting
 > nothing of the window. A surface past 4096 px a side, or under `withoutRetention`, is not kept.
+> **A box seen in perspective is kept too**, flat, as `Surface.plane` pictures of what it draws under and over its
+> children: a turn places them again, and only a change inside draws them.
 > `-Dcrystalgui.paint.damage=false` executes all of it; `-Dcrystalgui.paint.surfaces=false` draws into the frame.
 
 > **Every arm of the desktop draws at CrystalGraphics' GUI stages**: `CgRenderStage.HUD` over the in-game HUD and
 > `CgRenderStage.SCREEN` over a screen. `CgUiScreen.install` puts the compositor on both at `CgUiScreen.ORDER`: the HUD
 > arm on `HUD`; on `SCREEN` whichever arm is current -- our own screen's desktop, the overlay over somebody else's, or
 > the HUD arm on the frame a screen closed itself while it drew. One arm a frame. While the loading screen is up,
-> `SCREEN` rehearses a throwaway desktop (`DesktopRehearsal`, `docs/CGUI_BUILDING_UIS.md` § 7b). In a gauntlet run
+> `SCREEN` rehearses a throwaway desktop (`DesktopRehearsal`, `dev-docs/CGUI_BUILDING_UIS.md` § 7b). In a gauntlet run
 > `DesktopTest` draws a mark on both the way a mod does, and its `desktop.stage-screen` check fails a client whose
 > screen stage never drew.
 
@@ -106,7 +109,7 @@ A host never writes that by hand: `CgUiViewport.frame(stage, content)` records i
 > `Box`): geometric, as in CSS, so the background never masks the children. Past the canvas's clip depth it falls
 > back to a path mask. **Opacity over overlapping children, a `filter` and a `mask` image are a group layer**
 > (`layer(ink).opacity(a)`, `paintFiltered`, `paintMasked`); a lone draw's opacity is a flat multiply. The tint-vs-layer-opacity
-> distinction is the thing most likely to be got wrong here: `docs/CGUI_STYLE_RENDER_PIPELINE.md` §5 and §8.
+> distinction is the thing most likely to be got wrong here: `dev-docs/CGUI_STYLE_RENDER_PIPELINE.md` §5 and §8.
 
 > **Glass captures once a turn.** `backdrop-filter` is a `CgBackdropFilter` on a canvas box, whose capture serves every
 > pane after it until something is painted over what a pane samples or a layer opens (CrystalGraphics' retake rule),
@@ -153,7 +156,7 @@ image becomes draws**; `BoxPainter` owns one.
 
 ```java
 CgUiImage.color(0xFF2B2D30);                         // a flat colour
-CgUiImage.icon("crystalgui:folder");                  // a named icon: its light or dark drawing chosen as it draws
+CgUiImage.icon("crystalgui:files/folder");                  // a named icon: its light or dark drawing chosen as it draws
 CgUiImage.findIcon(name);                             // the same, or null when the file will not draw
 CgUiImage.Picture.of("mymod:textures/gui/panel.png").reference(256, 256).region(29, 1, 13, 13).slices(1, 1, 11, 11);
 CgUiImage.mark(CgUiMark.CHEVRON_DOWN);                // a mark, in the element's `color`
@@ -171,7 +174,7 @@ images.fit(image, x, y, w, h, DrawableFit.CONTAIN, align, out);            // wh
 | `Picture` | `url(...)`, `image(...)`, `sprite(...)` | a `CgImage`, still or animated (GIF, WebP, APNG): a box filled with its `CgBrush` (region, `CgNineSlice`, `CgTiling`), sampled as `image-rendering` says |
 | `Tiled` | `pattern(url(...), scale, angle, x y, fixed)` | over a box, one quad of whole tiles under the tiling's transform, clipped, with a wrapping sampler; over text and picture effects, `CgEffectPaint.tiled`. Both place it the same way |
 | `Sheet` | `asset("sheet", "element")` | `CgSpriteSheet`'s brush, re-read when a reload moves `CgSpriteSheet.generation()` |
-| `Icon` | `icon("name", ...)` | `canvas.image(CgBrush.svg(...))`, its document re-read on a variant or `CgSvg.generation()` change; snapped where a hinted icon is |
+| `Icon` | `icon("name", ...)` | `canvas.image(CgBrush.svg(...))`, its document re-read on a variant or `SvgPicture.generation()` change; snapped where a hinted icon is |
 | `Mark` | `shape("checkmark")` | `CgUiMark`'s path, in `color` |
 | `Painted` | `paint(name)` | `CgUiPainter.paint(canvas, w, h, color)`; `CgUiPainter.register` names one for CSS |
 | `CrossFade`, `Layers` | `cross-fade(...)`, a comma list | both added in a layer at `1 - t` and `t`, colour and coverage (`CgBlendMode.PLUS`), the border once; each layer, the first on top |
@@ -184,12 +187,12 @@ images.fit(image, x, y, w, h, DrawableFit.CONTAIN, align, out);            // wh
   (`smooth`, or `auto` drawn below its file's size) is decoded no larger than it is drawn (an array holds no mips); a
   nearest one is never resampled. **Give a brush a nine-slice or tiling only where it has one**: the canvas draws
   either as pieces and reads the whole file. A file that
-  cannot be read draws the missing-texture checkerboard and masks nothing.
+  cannot be read draws the missing-texture checkerboard, and as a mask lets nothing through.
 - **An `http(s)` `url()` is a web picture** (`CgImages`): nothing until its bytes land, its size from the web cache
   meanwhile, and nothing drawn if it fails. `CgUiImagePainter.loadState` is what a widget shows a spinner or a broken
   mark from.
 - **`url()` is the `image` kind**; `image()` and `sprite()` take one as their path. A file or address named `.svg`, and
-  a `data:image/svg+xml` URL, is an icon; a web or `data:` one is read on a worker (`CgSvg`) and drawn once it lands,
+  a `data:image/svg+xml` URL, is an icon; a web or `data:` one is read on a worker (`SvgPicture`) and drawn once it lands,
   nothing where it fails.
 - **Everything resolved is cached by value, shared by every painter**: a picture's brush, a sheet's
   brush, an icon's document. A frame allocates nothing.

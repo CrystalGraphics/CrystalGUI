@@ -1,0 +1,14 @@
+/* What the rest of these files share. An app can set them again on its own :root.
+ *
+ *   --ore-fg               text on a sprite, which is always light
+ *   --ore-disabled-fg
+ *   --ore-pressed-tint     over a sprite while it's pressed
+ *   --ore-focus-ring       round whatever the keyboard is on
+ */
+
+:root {
+    --ore-fg: #222222;
+    --ore-disabled-fg: #666666;
+    --ore-pressed-tint: #DDDDDD;
+    --ore-focus-ring: asset("crystalgui:ore", "focus-ring");
+}

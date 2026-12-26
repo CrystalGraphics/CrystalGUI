@@ -60,21 +60,19 @@ public class NavigatorView<T> extends UIElement {
     public static final Name NAME = Name.of("navigatorview");
 
     /** On the search BAR — the box, its count and its mode button. @see TreeSearch */
-    public static final String SEARCH_CLASS = "__nav-search__";
-    public static final String SIDEBAR_CLASS = "__nav-sidebar__";
-    public static final String DETAIL_CLASS = "__nav-detail__";
-    public static final String HEADER_CLASS = "__nav-header__";
-    public static final String BACK_CLASS = "__nav-back__";
-    public static final String FORWARD_CLASS = "__nav-forward__";
+    public static final String SEARCH_CLASS = "nav-search";
+    public static final String SIDEBAR_CLASS = "nav-sidebar";
+    public static final String DETAIL_CLASS = "nav-detail";
+    public static final String HEADER_CLASS = "nav-header";
+    public static final String BACK_CLASS = "nav-back";
+    public static final String FORWARD_CLASS = "nav-forward";
 
     /** On a tree node drawn by the default renderer. */
-    public static final String NODE_CLASS = "__nav-node__";
+    public static final String NODE_CLASS = "nav-row";
 
-    /** The expander on a node that has children. Empty on a leaf — the sheet draws the glyph. */
-    public static final String ARROW_CLASS = "__nav-arrow__";
 
     /** The node's text. */
-    public static final String LABEL_CLASS = "__nav-label__";
+    public static final String LABEL_CLASS = "nav-label";
 
     /** Emits whenever the shown item changes, however it was reached. */
     public final Signal.Value<T> onNavigated = new Signal.Value<>();
@@ -261,9 +259,8 @@ public class NavigatorView<T> extends UIElement {
      */
     @Override
     protected void connected() {
-        document().animation().afterLayout(this, delta -> {
+        document().scheduler().afterLayout(this, delta -> {
             fitSidebarToRows();
-            return true;
         });
     }
 
@@ -540,7 +537,7 @@ public class NavigatorView<T> extends UIElement {
      *
      * <p>Indentation is {@code TreeView}'s own — it writes {@code padding-left} from {@code TreeRow.depth}
      * at DEFAULT origin, so <b>a sheet rule setting padding on this element silently flattens the whole
-     * tree</b>. It also adds {@code __expanded__} / {@code __collapsed__} / {@code __leaf__} to the
+     * tree</b>. It also adds {@code :state(expanded)}, {@code :state(collapsed)} or {@code :state(leaf)} to the
      * template, which is what lets the arrow be a stylesheet's business rather than a string chosen
      * here.</p>
      *
@@ -555,14 +552,14 @@ public class NavigatorView<T> extends UIElement {
             row.addClass(NODE_CLASS);
 
             UIElement arrow = new UIElement();
-            arrow.addClass(ARROW_CLASS);
-            arrow.onMouseDown.attachListener((element, event) -> {
+            arrow.addClass(TreeView.TWISTY_CLASS);
+            arrow.onMouseDown.connect(event -> {
                 if (tree == null) return;
-                int at = tree.indexOfRowElement(element.parentElement());
+                int at = tree.indexOfRowElement(arrow.parentElement());
                 if (at < 0) return;
                 event.stopPropagation();
                 tree.requestToggleAt(at);
-            }, false, true);
+            });
             row.append(arrow);
 
             UIText label = new UIText("");

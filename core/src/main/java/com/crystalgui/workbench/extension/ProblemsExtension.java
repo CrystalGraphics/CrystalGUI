@@ -73,7 +73,7 @@ public final class ProblemsExtension implements WorkbenchExtension {
 
         Disposable registration = workbench.registerToolWindow(
                 ToolWindowKind.of(TYPE, "Problems")
-                        .icon("crystalgui:toolwindows/problems")
+                        .icon("crystalgui:panels/problems")
                         .anchor(DockDropZone.SPLIT_DOWN)
                         .view(panel)
                         .toggle(SHOW)

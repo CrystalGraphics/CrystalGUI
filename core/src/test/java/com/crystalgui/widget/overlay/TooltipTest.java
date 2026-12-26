@@ -1,5 +1,6 @@
 package com.crystalgui.widget.overlay;
 
+import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.ui.dom.UIElement;
 import dev.vfyjxf.taffy.style.TaffyDisplay;
 import dev.vfyjxf.taffy.style.LengthPercentageAuto;
@@ -18,7 +19,7 @@ import static org.junit.Assert.*;
 /**
  * {@link Tooltip} — the first real consumer of the top layer, and the thing that proves it works.
  *
- * <p>Sizes are set explicitly here rather than coming from {@code default.css}, so these tests pin
+ * <p>Sizes are set explicitly here rather than coming from the built-in stylesheet, so these tests pin
  * <em>placement logic</em> and don't turn red the moment someone re-tunes the user-agent sheet's
  * tooltip padding.</p>
  */
@@ -188,7 +189,7 @@ public class TooltipTest extends UiDocumentTestBase {
         assertEquals("centred on the button rather than sharing its top edge",
                 anchorCentre, tipCentre, 0.5f);
         assertTrue("and the sheet is told, so the gap stops being a vertical margin",
-                tip.hasClass(Tooltip.BESIDE_CLASS));
+                tip.hasState(Tooltip.BESIDE_STATE));
     }
 
     @Test
@@ -685,6 +686,26 @@ public class TooltipTest extends UiDocumentTestBase {
         movePointerTo(centrePoint(onlyAnchor()));
         frame();
         assertTrue("a zero delay made the tooltip wait anyway", tip.isShown());
+    }
+
+    /** CSS {@code interest-delay}, on the anchor: it overrides the tip's own wait, and holds the tip after a leave. */
+    @Test
+    public void theAnchorsInterestDelayTimesBothEnds() {
+        Tooltip tip = hoverTooltipWaiting(5f);
+        document.styles().addStylesheet(StyleSheet.parse("* { interest-delay: 100ms 1s; }"));
+        frame();
+
+        movePointerTo(centrePoint(onlyAnchor()));
+        frame();
+        frame(0.2f);
+        assertTrue("the anchor's start delay did not replace the tip's", tip.isShown());
+
+        movePointerTo(awayFromEverything());
+        frame();
+        frame(0.5f);
+        assertTrue("the tip went before its end delay", tip.isShown());
+        frame(0.6f);
+        assertFalse("the tip outlived its end delay", tip.isShown());
     }
 
     /**

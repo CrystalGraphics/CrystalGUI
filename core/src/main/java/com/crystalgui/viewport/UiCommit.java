@@ -1,7 +1,8 @@
 package com.crystalgui.viewport;
 
 import com.crystalgraphics.api.canvas.CgCanvasFrame;
-import com.crystalgui.ui.service.CompositorAnimation;
+import com.crystalgui.style.animation.CompositorAnimation;
+import com.crystalgui.style.animation.DocumentTimeline;
 import org.joml.Matrix4f;
 
 import javax.annotation.Nullable;
@@ -14,22 +15,23 @@ import java.util.List;
  * <ul>
  *   <li>{@code frame} is null when the frame painted nothing.</li>
  *   <li>{@code follow} and {@code motions} are filled only where the compositor moves things between frames.</li>
+ *   <li>{@code time} maps the host's time at a present to the document's, which {@code motions} are sampled at.</li>
  * </ul>
  */
 record UiCommit(@Nullable CgCanvasFrame frame, Readouts readouts, long index, @Nullable Follow follow,
-                List<Motion> motions) {
+                List<Motion> motions, DocumentTimeline.Mapping time) {
 
     /**
      * An animation the compositor plays on one box of this frame. {@code moved} is 0 when the box drew under no node
      * here: the animation's clock still starts when this frame is presented, and nothing is moved.
      *
      * <p>The box's world in its node's parent space is {@code place × M(t)}, M the animation's transform about its
-     * origin in box units; the frame recorded it at {@code M(recorded)}, so the node takes
-     * {@code place × M(t) × recordedInverse × placeInverse} ahead of its recorded corner. Matrices are copies, read
-     * on the render thread only.</p>
+     * origin in box units. The node holds the box drawn from its corner at rest under the scale or turn baked into it,
+     * so it takes {@code place × M(t) × placeInverse × translate(corner) × bakedInverse}. Matrices are copies, read on
+     * the render thread only.</p>
      */
     record Motion(CompositorAnimation animation, int moved, int faded, Matrix4f place, Matrix4f placeInverse,
-                  Matrix4f recordedInverse, float width, float height, float originX, float originY,
+                  Matrix4f bakedInverse, float width, float height, float originX, float originY,
                   float cornerX, float cornerY) {
     }
 

@@ -7,7 +7,7 @@
 # because a reader needs it for the same result. The rest only arranges the picture.
 
 page = "docs/css/reference/images/filters.md"
-images = "images/css/reference/images/filters"
+images = "docs/images/css/reference/images/filters"
 examples = []
 
 # Glass: a card in front of a picture of the rotunda scene
@@ -15,7 +15,7 @@ examples = []
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }, { class = "corner" }, { class = "detail" }] }] }
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: image("studio:textures/rotunda.png"); }
+.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: image("studio:textures/rotunda.png"); background-size: 100% 100%; }
 .corner { position: absolute; left: 12px; top: 10px; width: 90px; height: 63px; }
 .detail { position: absolute; left: 16px; top: 14px; width: 60px; height: 42px; }
 """
@@ -95,10 +95,9 @@ panel = [
 columns = 2
 # once round the ripple's wave
 clip = { seconds = 1.5708, fps = 19.098593, start = [] }
-lossy = 85
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 220px; height: 112px; align-items: center; justify-content: center; background: image("studio:textures/rotunda.png"); }
+.scene { width: 220px; height: 112px; align-items: center; justify-content: center; background: image("studio:textures/rotunda.png"); background-size: 100% 100%; }
 .corner { position: absolute; left: 12px; top: 10px; width: 90px; height: 63px; }
 .detail { position: absolute; left: 16px; top: 14px; width: 60px; height: 42px; }
 """
@@ -127,13 +126,12 @@ name = "backdrop-filter-presets-change"
 # turns into its preset, then back. The page's words give the transition; the preset is on :hover
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: image("studio:textures/rotunda.png"); }
+.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: image("studio:textures/rotunda.png"); background-size: 100% 100%; }
 .corner { position: absolute; left: 12px; top: 10px; width: 90px; height: 63px; }
 .detail { position: absolute; left: 16px; top: 14px; width: 60px; height: 42px; }
 .scene .card { transition: backdrop-filter 1s; }
 """
 fresh = true
-lossy = 85
 clip = { seconds = 3.0, fps = 15, start = [["point", ".stage", 4, 4]], later = [[0.1, ["glide", ".card", 120, 70, 0.3]], [1.6, ["glide", ".stage", 4, 4, 0.3]]] }
 panel = [
     { label = "Default", on = ".card:hover", quoted = "*Default* has" },
@@ -237,6 +235,7 @@ panel = [
 
 [[picture]]
 name = "bezel"
+webp = "it shows single pixels"
 panel = [
     { css = "backdrop-filter:\n  blur(8px);" },
     { css = "backdrop-filter:\n  blur(8px)\n  bezel(6px);" },
@@ -248,6 +247,7 @@ zoom = 2
 
 [[picture]]
 name = "ior"
+webp = "it shows single pixels"
 panel = [
     { css = "backdrop-filter:\n  bezel(12px)\n  ior(1);" },
     { css = "backdrop-filter:\n  bezel(12px)\n  ior(1.5);" },
@@ -258,6 +258,7 @@ zoom = 2
 
 [[picture]]
 name = "chromatic"
+webp = "it shows single pixels"
 panel = [
     { css = "backdrop-filter:\n  bezel(20px)\n  ior(2)\n  chromatic(0);" },
     { css = "backdrop-filter:\n  bezel(20px)\n  ior(2)\n  chromatic(1);" },
@@ -268,6 +269,7 @@ zoom = 3
 
 [[picture]]
 name = "specular"
+webp = "it shows single pixels"
 panel = [
     { css = "backdrop-filter:\n  specular(0)\n  edge(0.5)\n  edge-width(2px);" },
     { css = "backdrop-filter:\n  specular(0.5)\n  edge(0.5)\n  edge-width(2px);" },
@@ -286,6 +288,7 @@ panel = [
 
 [[picture]]
 name = "edge"
+webp = "it shows single pixels"
 panel = [
     { css = "backdrop-filter:\n  specular(1)\n  edge(0.2)\n  edge-width(2px);" },
     { css = "backdrop-filter:\n  specular(1)\n  edge(0.5)\n  edge-width(2px);" },
@@ -296,6 +299,7 @@ zoom = 2
 
 [[picture]]
 name = "edge-width"
+webp = "it shows single pixels"
 panel = [
     { css = "backdrop-filter:\n  specular(1)\n  edge(0.5)\n  edge-width(1px);" },
     { css = "backdrop-filter:\n  specular(1)\n  edge(0.5)\n  edge-width(4px);" },
@@ -315,6 +319,7 @@ panel = [
 
 [[picture]]
 name = "noise"
+webp = "it shows single pixels"
 panel = [
     { css = "backdrop-filter:\n  noise(0);" },
     { css = "backdrop-filter:\n  noise(0.05);" },
@@ -361,7 +366,7 @@ stage = { class = "stage", children = [{ class = "scene", children = [{ class = 
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
 .scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: #e6dfcf; }
-.picture { width: 118px; height: 50px; border-radius: 6px; background: image("studio:textures/rotunda.png"); }
+.picture { width: 118px; height: 50px; border-radius: 6px; background: image("studio:textures/rotunda.png"); background-size: 100% 100%; }
 """
 setup = "filtered"
 panel = [{ css = "filter: none;" }, { css = "filter:\n  grayscale(1)\n  brightness(0.6);" }]
@@ -524,7 +529,7 @@ stage = { class = "stage", children = [{ class = "scene", children = [{ class = 
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
 .scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: #e6dfcf; }
-.picture { width: 118px; height: 50px; border-radius: 6px; background: image("studio:textures/rotunda.png"); }
+.picture { width: 118px; height: 50px; border-radius: 6px; background: image("studio:textures/rotunda.png"); background-size: 100% 100%; }
 """
 setup = "filtered"
 panel = [
@@ -539,11 +544,10 @@ stage = { class = "stage", children = [{ class = "scene", children = [{ class = 
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
 .scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: #e6dfcf; }
-.picture { width: 118px; height: 50px; border-radius: 6px; background: image("studio:textures/rotunda.png"); }
+.picture { width: 118px; height: 50px; border-radius: 6px; background: image("studio:textures/rotunda.png"); background-size: 100% 100%; }
 """
 setup = "filtered"
 clip = { seconds = 1.5708, fps = 19.098593, start = [] }
-lossy = 85
 panel = [
     { css = "filter:\n  material(\n  mymod:ripple,\n  _Wave 1);" },
     { css = "filter:\n  material(\n  mymod:ripple,\n  _Wave 3);" },
@@ -557,7 +561,7 @@ stage = { class = "stage", children = [{ class = "scene", children = [{ class = 
 setup = "glass"
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: image("studio:textures/rotunda.png"); }
+.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: image("studio:textures/rotunda.png"); background-size: 100% 100%; }
 .corner { position: absolute; left: 12px; top: 10px; width: 90px; height: 63px; }
 .detail { position: absolute; left: 16px; top: 14px; width: 60px; height: 42px; }
 .scene .card { border: 1px solid #ffffff; }
@@ -574,13 +578,12 @@ stage = { class = "stage", children = [{ class = "scene", children = [{ class = 
 setup = "glass"
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: image("studio:textures/rotunda.png"); }
+.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: image("studio:textures/rotunda.png"); background-size: 100% 100%; }
 .corner { position: absolute; left: 12px; top: 10px; width: 90px; height: 63px; }
 .detail { position: absolute; left: 16px; top: 14px; width: 60px; height: 42px; }
 .scene .card { border: 1px solid #ffffff; }
 """
 clip = { seconds = 1.5708, fps = 19.098593, start = [] }
-lossy = 85
 panel = [
     { css = "backdrop-filter:\n  material(\n  mymod:ripple,\n  _Wave 1);" },
     { css = "backdrop-filter:\n  material(\n  mymod:ripple,\n  _Wave 3);" },
@@ -594,12 +597,11 @@ stage = { class = "stage", children = [{ class = "scene", children = [{ class = 
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
 .scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: #e6dfcf; }
-.picture { width: 118px; height: 50px; border-radius: 6px; background: image("studio:textures/rotunda.png"); }
+.picture { width: 118px; height: 50px; border-radius: 6px; background: image("studio:textures/rotunda.png"); background-size: 100% 100%; }
 .scene .card { transition: filter 1s; }
 """
 setup = "filtered"
 fresh = true
-lossy = 85
 # two rounds of the ripple wave
 clip = { seconds = 3.14159, fps = 15.2789, start = [["point", ".stage", 4, 4]], later = [[0.1, ["glide", ".card", 70, 40, 0.3]], [1.6, ["glide", ".stage", 4, 4, 0.3]]] }
 panel = [
@@ -614,14 +616,13 @@ stage = { class = "stage", children = [{ class = "scene", children = [{ class = 
 setup = "glass"
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: image("studio:textures/rotunda.png"); }
+.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: image("studio:textures/rotunda.png"); background-size: 100% 100%; }
 .corner { position: absolute; left: 12px; top: 10px; width: 90px; height: 63px; }
 .detail { position: absolute; left: 16px; top: 14px; width: 60px; height: 42px; }
 .scene .card { border: 1px solid #ffffff; }
 .scene .card { transition: backdrop-filter 1s; }
 """
 fresh = true
-lossy = 85
 # two rounds of the ripple wave
 clip = { seconds = 3.14159, fps = 15.2789, start = [["point", ".stage", 4, 4]], later = [[0.1, ["glide", ".card", 70, 40, 0.3]], [1.6, ["glide", ".stage", 4, 4, 0.3]]] }
 panel = [
@@ -637,13 +638,12 @@ stage = { class = "stage", children = [{ class = "scene", children = [{ class = 
 setup = "glass"
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: image("studio:textures/rotunda.png"); }
+.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: image("studio:textures/rotunda.png"); background-size: 100% 100%; }
 .corner { position: absolute; left: 12px; top: 10px; width: 90px; height: 63px; }
 .detail { position: absolute; left: 16px; top: 14px; width: 60px; height: 42px; }
 .scene .card { border: 1px solid #ffffff; }
 """
 clip = { seconds = 1.5708, fps = 19.098593, start = [] }
-lossy = 85
 panel = [
     { css = "backdrop-filter:\n  material(\n  mymod:ripple)\n  blur(2px);" },
     { css = "backdrop-filter:\n  material(\n  mymod:pixelate)\n  material(\n  mymod:ripple);" },
@@ -658,12 +658,11 @@ stage = { class = "stage", children = [{ class = "scene", children = [{ class = 
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
 .scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: #e6dfcf; }
-.picture { width: 118px; height: 50px; border-radius: 6px; background: image("studio:textures/rotunda.png"); }
+.picture { width: 118px; height: 50px; border-radius: 6px; background: image("studio:textures/rotunda.png"); background-size: 100% 100%; }
 .scene .card { transition: filter 1s; }
 """
 setup = "filtered"
 fresh = true
-lossy = 85
 # two rounds of the ripple wave
 clip = { seconds = 3.14159, fps = 15.2789, start = [["point", ".stage", 4, 4]], later = [[0.1, ["glide", ".card", 70, 40, 0.3]], [1.6, ["glide", ".stage", 4, 4, 0.3]]] }
 panel = [
@@ -677,16 +676,55 @@ stage = { class = "stage", children = [{ class = "scene", children = [{ class = 
 setup = "glass"
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: image("studio:textures/rotunda.png"); }
+.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: image("studio:textures/rotunda.png"); background-size: 100% 100%; }
 .corner { position: absolute; left: 12px; top: 10px; width: 90px; height: 63px; }
 .detail { position: absolute; left: 16px; top: 14px; width: 60px; height: 42px; }
 .scene .card { border: 1px solid #ffffff; }
 .scene .card { transition: backdrop-filter 1s; }
 """
 fresh = true
-lossy = 85
 # two rounds of the ripple wave
 clip = { seconds = 3.14159, fps = 15.2789, start = [["point", ".stage", 4, 4]], later = [[0.1, ["glide", ".card", 70, 40, 0.3]], [1.6, ["glide", ".stage", 4, 4, 0.3]]] }
 panel = [
     { label = "pixelate to ripple", first = ".scene .card { backdrop-filter: material(mymod:pixelate, _Size 6); } .scene .card:hover { backdrop-filter: material(mymod:ripple, _Wave 6); }" },
 ]
+
+[[picture]]
+name = "webkit-box-reflect"
+window = [20, 20, 820, 520]
+stage = { class = "stage", children = [{ class = "mat", children = [{ class = "portrait", children = [{ kind = "text", text = "Iron" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { flex-direction: row; flex-wrap: wrap; width: 752px; gap: 16px; padding: 16px; background: #1e2227; }
+.mat { width: 352px; height: 200px; align-items: center; justify-content: center; background: #475569; }
+text { color: #f8fafc; font-size: 24px; }
+
+.mat { height: 330px; justify-content: flex-start; align-items: flex-start; padding: 24px 0 0 34px; }
+.portrait { width: 130px; height: 120px; border-radius: 18px; align-items: center; justify-content: center; background: linear-gradient(135deg, #7cc4ff, #c58cff); }
+.portrait text { font-size: 34px; font-weight: bold; }
+"""
+on = ".portrait"
+crop = ".mat"
+around = 0
+columns = 2
+panel = [{ css = "-webkit-box-reflect: below 6px;" }, { css = "-webkit-box-reflect: right 6px;" }]
+
+[[picture]]
+name = "webkit-box-reflect-fade"
+window = [20, 20, 820, 520]
+stage = { class = "stage", children = [{ class = "mat", children = [{ class = "portrait", children = [{ kind = "text", text = "Iron" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { flex-direction: row; flex-wrap: wrap; width: 752px; gap: 16px; padding: 16px; background: #1e2227; }
+.mat { width: 352px; height: 200px; align-items: center; justify-content: center; background: #475569; }
+text { color: #f8fafc; font-size: 24px; }
+
+.mat { height: 330px; justify-content: flex-start; align-items: flex-start; padding: 24px 0 0 34px; }
+.portrait { width: 130px; height: 120px; border-radius: 18px; align-items: center; justify-content: center; background: linear-gradient(135deg, #7cc4ff, #c58cff); }
+.portrait text { font-size: 34px; font-weight: bold; }
+"""
+on = ".portrait"
+crop = ".mat"
+around = 0
+columns = 1
+panel = [{ css = "-webkit-box-reflect: below 6px linear-gradient(transparent 35%, white);" }, { css = "-webkit-box-reflect: below 6px linear-gradient(white, transparent 65%);" }]

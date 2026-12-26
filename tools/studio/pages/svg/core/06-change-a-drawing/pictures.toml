@@ -1,0 +1,160 @@
+# The pictures in docs/svg/core/06-change-a-drawing.md, in order.
+#   python tools/studio/studio.py take svg/core/06-change-a-drawing
+#
+# The finished mod, with the stylesheet as it is after each step. Nothing shows a crack before step 7.
+
+page = "docs/svg/core/06-change-a-drawing.md"
+images = "docs/images/svg/core/06-change-a-drawing"
+examples = ["svg/core/06-change-a-drawing-finished"]
+
+[defaults]
+app = "wolfquest:boss"
+sheet = "wolfquest:boss"
+window = [60, 40, 640, 540]
+crop = "window"
+cursor = false
+scale = 2
+
+[lesson]
+starter = "docs/examples/svg/core/06-change-a-drawing"
+sheet = "src/main/resources/assets/wolfquest/ui/styles/boss.css"
+
+[[picture]]
+name = "finished"
+step = 8
+cursor = true
+scale = 1.6
+clip = { seconds = 8.0, fps = 30, start = [["point", ".buttons button:nth-child(1)"]], later = [[0.6, ["click", ".buttons button:nth-child(1)"]], [1.5499999999999998, ["click", ".buttons button:nth-child(1)"]], [2.5, ["click", ".buttons button:nth-child(1)"]], [3.4499999999999997, ["click", ".buttons button:nth-child(1)"]], [4.3999999999999995, ["click", ".buttons button:nth-child(1)"]], [5.35, ["click", ".buttons button:nth-child(1)"]]] }
+
+[[picture]]
+name = "uses"
+allows = "reaches past its window's content"
+app = ""
+css = '.uses { width: 866px; height: 422px; padding: 14px; flex-direction: row; flex-wrap: wrap; gap: 14px; background: #0e1014; } .cell { width: 270px; height: 190px; border-radius: 10px; background: #1b1e25; overflow: hidden; } .g { width: 270px; height: 190px; } .w { background: #f5f6f8; } .b { background: #11202b; } .f { background: image("studio:textures/bridge.png") center / cover; }'
+stage = { class = "uses", children = [{ class = "cell", children = [{ svg = '<svg class="g" viewBox="0 0 270 190"><rect x="60" y="62" width="140" height="66" rx="14" fill="none" stroke="white" stroke-width="5"/><rect x="204" y="82" width="8" height="26" rx="3" fill="white"/><rect x="70" y="72" width="26" height="46" rx="6" fill="#ff4d4d"/><text x="135" y="164" font-size="18" font-weight="bold" fill="#ff8080" text-anchor="middle">18% left</text></svg>' }] }, { class = "cell w", children = [{ svg = '<svg class="g" viewBox="0 0 270 190"><text x="20" y="38" font-size="18" font-weight="bold" fill="#1b1e25" text-anchor="start">This disk</text><rect x="20" y="58" width="230" height="22" rx="5" fill="#dfe3ea"/><path d="M25 58 H110 V80 H25 a5 5 0 0 1 -5 -5 V63 a5 5 0 0 1 5 -5 Z" fill="#4d7cfe"/><rect x="110" y="58" width="62" height="22" fill="#ffb02e"/><rect x="172" y="58" width="48" height="22" fill="#2bb6a3"/><text x="20" y="112" font-size="15" font-weight="normal" fill="#5b6472" text-anchor="start">442 GB of 512 GB used</text><text x="20" y="146" font-size="14" font-weight="bold" fill="#4d7cfe" text-anchor="start">● Games</text><text x="100" y="146" font-size="14" font-weight="bold" fill="#d98c10" text-anchor="start">● Films</text><text x="172" y="146" font-size="14" font-weight="bold" fill="#1f9483" text-anchor="start">● Apps</text></svg>' }] }, { class = "cell", children = [{ svg = '<svg class="g" viewBox="0 0 270 190"><text x="20" y="42" font-size="16" font-weight="normal" fill="#aab3c2" text-anchor="start">New password</text><rect x="20" y="56" width="230" height="40" rx="6" fill="#0f1115" stroke="#3a4250"/><text x="34" y="83" font-size="18" font-weight="bold" fill="white" text-anchor="start">••••••••••</text><rect x="20" y="112" width="72" height="6" rx="3" fill="#6fdc8c"/><rect x="99" y="112" width="72" height="6" rx="3" fill="#6fdc8c"/><rect x="178" y="112" width="72" height="6" rx="3" fill="#3a4250"/><text x="20" y="146" font-size="13" font-weight="normal" fill="#aab3c2" text-anchor="start">Good. One more number would help</text></svg>' }] }, { class = "cell f", children = [{ svg = '<svg class="g" viewBox="0 0 270 190"><circle cx="222" cy="146" r="26" fill="#000" fill-opacity="0.55"/><circle cx="222" cy="146" r="26" fill="none" stroke="#fff" stroke-opacity="0.25" stroke-width="6"/><path d="M222 120 A26 26 0 1 1 196 146" fill="none" stroke="#8fe36b" stroke-width="6" stroke-linecap="round"/><path d="M226 132 L214 149 H221 L218 161 L231 143 H224 Z" fill="#8fe36b"/></svg>' }] }, { class = "cell", children = [{ svg = '<svg class="g" viewBox="0 0 270 190"><text x="20" y="42" font-size="18" font-weight="bold" fill="white" text-anchor="start">harbour-map.zip</text><text x="20" y="64" font-size="14" font-weight="normal" fill="#9aa4b5" text-anchor="start">64%, 12 seconds left</text><rect x="20" y="86" width="230" height="10" rx="5" fill="#ffffff20"/><rect x="20" y="86" width="147" height="10" rx="5" fill="#4d7cfe"/><rect x="20" y="124" width="92" height="36" rx="6" fill="#ffffff18"/><text x="66" y="147" font-size="15" font-weight="normal" fill="white" text-anchor="middle">Pause</text></svg>' }] }, { class = "cell b", children = [{ svg = '<svg class="g" viewBox="0 0 270 190"><path d="M92 40 H178 L168 156 H102 Z" fill="none" stroke="#d6ecfb" stroke-width="5" stroke-linejoin="round"/><path d="M99.5 98 Q117 90 135 98 T170.5 98 L165.7 152 H104.3 Z" fill="#53b7ff"/><text x="135" y="180" font-size="14" font-weight="normal" fill="#9cc9e6" text-anchor="middle">4 of 8 glasses</text></svg>' }] }] }
+crop = ".uses"
+window = [20, 20, 900, 480]
+
+[[picture]]
+name = "one-number"
+allows = "reaches past its window's content"
+app = ""
+css = ".one { width: 860px; height: 340px; background: #121017; }"
+stage = { children = [{ svg = """
+<svg class="one" viewBox="0 0 860 340">
+<defs><radialGradient id="fire2"><stop offset="0" stop-color="#ff5a1f"/><stop offset="1" stop-color="#ff5a1f" stop-opacity="0"/></radialGradient><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#ffd257"/></marker></defs>
+<g transform="translate(20 20)"><rect width="250" height="130" rx="10" fill="#1d1a26"/><rect x="25" y="44" width="200" height="18" fill="#2f2938"/><rect x="25" y="44" width="80" height="18" fill="#e0a83a"/><text x="125" y="116" font-size="15" fill="#c9c3d6" text-anchor="middle">a size: 80 wide</text></g>
+<g transform="translate(20 190)"><rect width="250" height="130" rx="10" fill="#1d1a26"/><rect x="25" y="44" width="200" height="18" fill="#2f2938"/><rect x="25" y="44" width="80" height="18" fill="#ff3d3d"/><text x="125" y="116" font-size="15" fill="#c9c3d6" text-anchor="middle">a look, once it is low</text></g>
+<g transform="translate(590 20)"><rect width="250" height="130" rx="10" fill="#1d1a26"/><circle cx="125" cy="48" r="44" fill="url(#fire2)"/><g transform="translate(5 -28) "><polygon points="131,78 147,70 141,80" fill="#ffb02e"/><polygon points="109,78 93,70 99,80" fill="#ffb02e"/></g><text x="125" y="116" font-size="15" fill="#c9c3d6" text-anchor="middle">a look, by how much</text></g>
+<g transform="translate(590 190)"><rect width="250" height="130" rx="10" fill="#1d1a26"/><rect x="25" y="44" width="200" height="18" fill="#2f2938"/><rect x="25" y="44" width="80" height="18" fill="#e0a83a"/><path d="M105 40 l-4 7 l6 5 l-4 8 l5 6" fill="none" stroke="white" stroke-width="2.5"/><text x="125" y="116" font-size="15" fill="#c9c3d6" text-anchor="middle">one more shape</text></g>
+<g fill="none" stroke="#ffd257" stroke-width="3" marker-end="url(#ar)"><path d="M337 150 C320 140 310 100 278 90"/><path d="M337 190 C320 200 310 240 278 250"/><path d="M523 150 C540 140 550 100 582 90"/><path d="M523 190 C540 200 550 240 582 250"/></g>
+<rect x="335" y="130" width="190"  height="80" rx="40" fill="#ffd257"/><text x="430" y="179" font-family="monospace" font-size="24" font-weight="bold" fill="#1d1a26" text-anchor="middle">health = 80</text></svg>
+""" }] }
+crop = ".one"
+window = [20, 20, 900, 400]
+
+[[picture]]
+name = "start"
+step = 0
+rules = ".buttons { display: none; }"
+
+[[picture]]
+name = "step-1"
+app = ""
+step = 0
+stage = { class = "page", children = [{ kind = "text", class = "name", text = "Vael of the Ashen Peak" }, { svg = """
+<svg class="boss" viewBox="0 0 240 160">
+  <defs>
+    <radialGradient id="fire">
+      <stop offset="0" stop-color="#ff5a1f"/>
+      <stop offset="1" stop-color="#ff5a1f" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <circle class="glow" cx="120" cy="72" r="72" fill="url(#fire)" opacity="0"/>
+
+    <g class="dragon">
+    <polygon fill="#454058" points="136,70 150,86 139,92 120,92"/>
+    <polygon fill="#454058" points="104,70 90,86 101,92 120,92"/>
+    <polygon fill="#8d8799" points="132,42 146,16 170,2 166,26 152,50"/>
+    <polygon fill="#8d8799" points="108,42 94,16 70,2 74,26 88,50"/>
+    <polygon fill="#6f6a7d" points="152,52 180,38 162,66"/>
+    <polygon fill="#6f6a7d" points="88,52 60,38 78,66"/>
+    <polygon fill="#5a5568" points="160,70 184,68 162,84"/>
+    <polygon fill="#5a5568" points="80,70 56,68 78,84"/>
+    <polygon fill="#4b4660" points="120,26 134,40 152,50 160,72 150,86 136,70 120,60"/>
+    <polygon fill="#4b4660" points="120,26 106,40 88,50 80,72 90,86 104,70 120,60"/>
+    <polygon fill="#5d5776" points="120,26 134,40 136,70 120,60"/>
+    <polygon fill="#5d5776" points="120,26 106,40 104,70 120,60"/>
+    <polygon fill="#3d394f" points="160,72 162,94 148,108 138,92 150,86"/>
+    <polygon fill="#3d394f" points="80,72 78,94 92,108 102,92 90,86"/>
+    <polygon fill="#6a6486" points="120,60 136,70 139,92 120,96"/>
+    <polygon fill="#6a6486" points="120,60 104,70 101,92 120,96"/>
+    <polygon fill="#544f6c" points="120,96 139,92 133,118 120,124"/>
+    <polygon fill="#544f6c" points="120,96 101,92 107,118 120,124"/>
+    <polygon fill="#2b283a" points="126,72 146,64 152,74 142,84 130,82"/>
+    <polygon fill="#2b283a" points="114,72 94,64 88,74 98,84 110,82"/>
+    <polygon fill="#1d1a28" points="125,110 131,105 130,113"/>
+    <polygon fill="#1d1a28" points="115,110 109,105 110,113"/>
+  </g>
+  <g class="eyes" fill="#ffb02e" opacity="0.25">
+    <polygon points="131,78 147,70 141,80"/>
+    <polygon points="109,78 93,70 99,80"/>
+  </g>
+
+    <rect class="empty" x="20" y="138" width="200" height="12" fill="#2a2530"/>
+  <rect id="lost" class="lost" x="20" y="138" width="200" height="12" fill="white"/>
+  <rect id="health" class="health" x="20" y="138" width="170" height="12" fill="#e0a83a"/>
+</svg>
+""" }, { class = "buttons", children = [{ kind = "button", text = "Hit it" }] }] }
+crop = ".page"
+
+[[picture]]
+name = "step-4"
+step = 4
+rules = " .crack { display: none; } .buttons button:nth-child(2) { display: none; }"
+cursor = true
+scale = 1.6
+clip = { seconds = 4.6, fps = 30, start = [["point", ".buttons button:nth-child(1)"]], later = [[0.5, ["click", ".buttons button:nth-child(1)"]], [1.8, ["click", ".buttons button:nth-child(1)"]], [3.1, ["click", ".buttons button:nth-child(1)"]]] }
+
+[[picture]]
+name = "step-5"
+step = 5
+rules = " .crack { display: none; } .buttons button:nth-child(2) { display: none; }"
+do = [["click", ".buttons button:nth-child(1)"], ["click", ".buttons button:nth-child(1)"], ["click", ".buttons button:nth-child(1)"], ["click", ".buttons button:nth-child(1)"], ["click", ".buttons button:nth-child(1)"], ["wait", 1.2]]
+
+[[picture]]
+name = "step-6"
+step = 6
+rules = " .crack { display: none; }"
+crop = ".boss"
+columns = 4
+label_size = 26
+panel = [
+    { label = "200 health", do = [["wait", 1.2]] },
+    { label = "140 health", do = [["click", ".buttons button:nth-child(1)"], ["click", ".buttons button:nth-child(1)"], ["wait", 1.2]] },
+    { label = "80 health", do = [["click", ".buttons button:nth-child(1)"], ["click", ".buttons button:nth-child(1)"], ["click", ".buttons button:nth-child(1)"], ["click", ".buttons button:nth-child(1)"], ["wait", 1.2]] },
+    { label = "20 health", do = [["click", ".buttons button:nth-child(1)"], ["click", ".buttons button:nth-child(1)"], ["click", ".buttons button:nth-child(1)"], ["click", ".buttons button:nth-child(1)"], ["click", ".buttons button:nth-child(1)"], ["click", ".buttons button:nth-child(1)"], ["wait", 1.2]] },
+]
+
+[[picture]]
+name = "step-7"
+step = 7
+rules = " .buttons button:nth-child(2) { display: none; }"
+do = [["click", ".buttons button:nth-child(1)"], ["click", ".buttons button:nth-child(1)"], ["click", ".buttons button:nth-child(1)"], ["wait", 1.2]]
+crop = [140, 432, 480, 64]
+around = 0
+
+[[picture]]
+name = "step-8"
+step = 8
+cursor = true
+scale = 1.6
+do = [["click", ".buttons button:nth-child(1)"], ["click", ".buttons button:nth-child(1)"], ["click", ".buttons button:nth-child(1)"], ["click", ".buttons button:nth-child(1)"], ["click", ".buttons button:nth-child(1)"], ["wait", 1.2], ["point", ".buttons button:nth-child(2)"]]
+clip = { seconds = 3.4, fps = 30, start = [], later = [[0.8, ["click", ".buttons button:nth-child(2)"]]] }
+
+[[picture]]
+name = "answer"
+step = 8
+rules = ".empty { stroke: #6cb8ff; stroke-width: 4px; }"
+do = [["click", ".buttons button:nth-child(1)"], ["click", ".buttons button:nth-child(1)"], ["wait", 1.2]]

@@ -10,9 +10,9 @@ import com.crystalgui.ui.dom.UIElement;
 
 import javax.annotation.Nullable;
 
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.Set;
 
 /**
@@ -21,8 +21,8 @@ import java.util.Set;
  *
  * <h3>One widget, because there were two of everything</h3>
  *
- * <p>The completion popup grew this first: a box whose picture comes from a {@code completion-kind-*}
- * class, with two full-size mark layers parented to it. Then a library viewer's tab needed the same
+ * <p>The completion popup grew this first: a box whose picture comes from a state naming its
+ * kind, with two full-size mark layers parented to it. Then a library viewer's tab needed the same
  * answer and got a second implementation — a Java table of icon NAMES, resolved to a drawable and set as
  * an overlay, with no marks at all because those are elements rather than a name.</p>
  *
@@ -31,12 +31,17 @@ import java.util.Set;
  * the completion row and the tab now build the same element and the vocabulary exists once, in the
  * stylesheet, where a theme can reach it.</p>
  *
- * <h3>The class prefix still says {@code completion-}</h3>
+ * <h3>Styling one</h3>
  *
- * <p>Deliberately. It was never really the popup's — the documentation popup's owner band already used
- * it, on the stated ground that "one kind means one glyph everywhere" — and renaming it would rewrite
- * two dozen rules to say the same thing, breaking every theme that had learnt them. The name is
- * historical; the vocabulary is shared.</p>
+ * <pre>{@code
+ * symbolicon:state(method) { background: icon("mymod:method"); }
+ * symbolicon:state(class):state(abstract) { background: icon("mymod:abstract-class"); }
+ *
+ * // inside a tab or a button, whose icon is its part pre-icon:
+ * ::part(pre-icon):state(symbol):state(method) { background: icon("mymod:method"); }
+ * }</pre>
+ *
+ * <p>The state is the {@link SymbolKind}'s name in lower case with hyphens, such as {@code enum-member}.</p>
  *
  * <h3>Kind and modifier are two axes</h3>
  *
@@ -51,15 +56,10 @@ public class SymbolIcon extends UIElement {
 
     public static final Name NAME = Name.of("symbolicon");
 
-    /**
-     * The box itself. Sized and given its picture by the cascade.
-     *
-     * <p>A CLASS and not a part, because it is on the widget itself: a part names something a rule can
-     * reach INTO a widget for, and there is nothing to reach into here. Kept as a class rather than
-     * folded into the {@code symbolicon} tag because two dozen rules in three sheets name it, and the
-     * class is also what a caller puts on a plain box to borrow the vocabulary without the widget.</p>
-     */
-    public static final String ICON_CLASS = "__completion-icon__";
+    /** On every symbol icon: inside another widget's shadow tree a sheet can't name its type. */
+    public static final String SYMBOL_STATE = "symbol";
+    /** On one drawing an abstract type or method. */
+    public static final String ABSTRACT_STATE = "abstract";
 
     /**
      * The same answer in words — "Final class", "Interface", "Abstract class".
@@ -149,22 +149,21 @@ public class SymbolIcon extends UIElement {
     }
 
     /**
-     * The {@code static} mark. {@code .__completion-icon__::part(completion-mark-static)} in a sheet.
+     * The {@code static} mark. {@code symbolicon::part(static-mark)} in a sheet.
      *
      * <p>A FULL-SIZE layer, not a badge in a corner box: JetBrains draws each mark on its own 16x16
      * canvas with the glyph already placed -- static bottom-left, final top-left -- which is what lets
      * both show at once. Scaled into a small corner instead, a mark silently draws a third too large
      * and in the wrong corner, and reads as bad artwork.</p>
      */
-    public static final String STATIC_MARK_PART = "completion-mark-static";
+    public static final String STATIC_MARK_PART = "static-mark";
     /** The {@code final} mark. See {@link #STATIC_MARK_PART}. */
-    public static final String FINAL_MARK_PART = "completion-mark-final";
+    public static final String FINAL_MARK_PART = "final-mark";
 
-    /** {@code completion-kind-interface} — what the stylesheet keys the glyph on. */
     /**
      * What a DIRECTORY is, as a class: {@code noderole-source-root}.
      *
-     * <p>Here beside the kind and modifier prefixes because this is already where "what is this node"
+     * <p>Here because this is already where "what is this node"
      * is answered -- {@link #describe(SourceRoots.Role)} is a few lines up. Two readers want it, the
      * project tree and the status trail, and a package drawn one way in a tree and another in a
      * breadcrumb is exactly what one rule in one place prevents.</p>
@@ -178,25 +177,27 @@ public class SymbolIcon extends UIElement {
                 : NODEROLE_CLASS_PREFIX + role.name().toLowerCase(Locale.ROOT).replace('_', '-');
     }
 
-    public static final String KIND_CLASS_PREFIX = "completion-kind-";
-
-    /** {@code completion-mod-abstract} — the one modifier that changes the glyph itself. */
-    public static final String MODIFIER_CLASS_PREFIX = "completion-mod-";
+    /** The state that draws {@code kind}'s glyph, such as {@code enum-member}. Null is {@code unknown}. */
+    public static String stateFor(@Nullable SymbolKind kind) {
+        return kind == null ? "unknown" : kind.name().toLowerCase(Locale.ROOT).replace('_', '-');
+    }
 
     private final ShadowRoot shadow;
     private final UIElement staticMark = new UIElement();
     private final UIElement finalMark = new UIElement();
+    @Nullable
+    private String kindState;
 
     public SymbolIcon() {
         super(NAME);
-        addClass(ICON_CLASS);
+        setState(SYMBOL_STATE, true);
         // NOT HITTABLE BY DEFAULT, which is what every current consumer wants: a completion row is
         // clicked as a whole, and a tab's icon must not swallow the press that selects the tab.
         // A caller that needs the icon itself to be hoverable turns it back on -- see setHitTest.
         setHitTest(false);
 
         // A SHADOW TREE, which is what replaced markAsInternal/addInternalChild and the
-        // __double-underscore__ class together: an outer rule cannot reach a mark at all except
+        // class together: an outer rule cannot reach a mark at all except
         // through the part name this class chose to expose.
         this.shadow = attachShadow();
 
@@ -211,20 +212,11 @@ public class SymbolIcon extends UIElement {
         show(null, Collections.emptySet());
     }
 
-    /**
-     * Draws {@code kind}, refined by {@code modifiers}. Null kind draws the unknown glyph.
-     *
-     * <p>Written as a swap rather than an add, for the reason a recycled row already records: a template
-     * is a different declaration every time the view reuses it, so adding {@code completion-kind-class}
-     * without removing {@code completion-kind-interface} leaves both on the element and the cascade
-     * resolves whichever rule happens to win — which reads as a random glyph rather than a stale one.</p>
-     */
+    /** Draws {@code kind}, refined by {@code modifiers}, in place of what it drew. Null kind draws the unknown glyph. */
     public SymbolIcon show(@Nullable SymbolKind kind, @Nullable Set<SymbolModifier> modifiers) {
         Set<SymbolModifier> marks = modifiers == null ? Collections.emptySet() : modifiers;
-        swapPrefixed(this, KIND_CLASS_PREFIX,
-                KIND_CLASS_PREFIX + (kind == null ? "unknown" : kind.name().toLowerCase(Locale.ROOT)));
-        swapPrefixed(this, MODIFIER_CLASS_PREFIX,
-                marks.contains(SymbolModifier.ABSTRACT) ? MODIFIER_CLASS_PREFIX + "abstract" : null);
+        showKind(stateFor(kind));
+        setState(ABSTRACT_STATE, marks.contains(SymbolModifier.ABSTRACT));
         staticMark.setDisplayed(marks.contains(SymbolModifier.STATIC));
         finalMark.setDisplayed(marks.contains(SymbolModifier.FINAL));
         return this;
@@ -236,22 +228,22 @@ public class SymbolIcon extends UIElement {
      * <p>Distinct from {@code show(null, …)}, which draws the <b>unknown</b> glyph: that is the right
      * answer for a completion row, where every row IS a declaration and one whose kind could not be
      * worked out still needs a picture. A file tree is not like that. Most of its rows are folders and
-     * plain files, and they carry their own icon already — so the kind class has to come off entirely,
+     * plain files, and they carry their own icon already — so the kind has to come off entirely,
      * or the unknown glyph paints as a BACKGROUND under the file-type icon\'s overlay and every ordinary
      * row grows a second picture behind the first.</p>
      */
     public SymbolIcon showNothing() {
-        swapPrefixed(this, KIND_CLASS_PREFIX, null);
-        swapPrefixed(this, MODIFIER_CLASS_PREFIX, null);
+        showKind(null);
+        setState(ABSTRACT_STATE, false);
         staticMark.setDisplayed(false);
         finalMark.setDisplayed(false);
         return this;
     }
 
-    private static void swapPrefixed(UIElement element, String prefix, @Nullable String wanted) {
-        for (String name : new ArrayList<>(element.classes())) {
-            if (name.startsWith(prefix) && !name.equals(wanted)) element.removeClass(name);
-        }
-        if (wanted != null) element.addClass(wanted);
+    private void showKind(@Nullable String state) {
+        if (Objects.equals(state, kindState)) return;
+        if (kindState != null) setState(kindState, false);
+        if (state != null) setState(state, true);
+        kindState = state;
     }
 }

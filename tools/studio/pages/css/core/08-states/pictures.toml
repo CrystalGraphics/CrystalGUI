@@ -1,0 +1,190 @@
+# The pictures in docs/css/core/08-states.md, in the order the page shows them.
+#   python tools/studio/studio.py take css/core/08-states
+#
+# The page starts from the starter board (docs/examples/css/core/starter). The game runs docs/examples/css/core/08-states, which has
+# the page's finished files, including step 5's setPattern line.
+
+page = "docs/css/core/08-states.md"
+images = "docs/images/css/core/08-states"
+examples = ["css/core/08-states"]
+scene = "default"
+
+[defaults]
+app = "wolfquest:quest"
+sheet = "wolfquest:quest"
+window = [280, 140, 800, 480]
+# The board needs an 800 by 480 window, which only fits on the screen with some room around it below scale 2
+scale = 1.5
+crop = "window"
+around = 24
+
+[lesson]
+starter = "docs/examples/css/core/starter"
+sheet = "src/main/resources/assets/wolfquest/ui/styles/quest.css"
+place = { "textfield:focus" = "textfield:invalid" }
+# Step 8 shows a selector that doesn't work before the right one, and step 9 deletes the starter's .accept:focus-visible
+remove = { 8 = [".search:not(:blank) .panel.accepted"], 9 = [".accept:focus-visible"] }
+
+# Where you'd use it: four small game UIs
+
+[[picture]]
+name = "make"
+on = ".scene"
+crop = ".scene"
+around = 0
+columns = 2
+scale = 3
+window = [20, 20, 640, 400]
+moving = true
+css = '''
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 280px; height: 220px; position: relative; align-items: center; justify-content: center; background: #2b3445; }
+text { color: #f8fafc; font-size: 15px; white-space: nowrap; }
+
+'''
+panel = [
+    { label = ".s:hover", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "inv", children = [{ class = "s", children = [{ kind = "text", text = "🍎" }] }, { class = "s it", children = [{ kind = "text", text = "🗡️" }] }, { class = "s", children = [{ kind = "text", text = "🪵" }] }, { class = "s", children = [{ kind = "text", text = "🧪" }] }, { class = "s", children = [{ kind = "text", text = "🍞" }] }, { class = "s", children = [{ kind = "text", text = "🔮" }] }] }] }] }, clip = { seconds = 3.2, fps = 30, start = [["point", ".scene", 250, 205]], later = [[0.3, ["glide", ".it", 0.7]], [2.2, ["glide", ".scene", 250, 205, 0.5]]] }, rules = '''
+.inv { width: 190px; flex-direction: row; flex-wrap: wrap; gap: 10px; }
+.s { width: 54px; height: 54px; align-items: center; justify-content: center; border: 3px solid #3b475c; border-radius: 12px; background: #1d2431; }
+.s text { font-size: 30px; }
+.s, .s text { transition: all 0.15s; }
+.s:hover { border-color: #ffd257; background: #5a4430; }
+.s:hover text { transform: scale(1.3); }
+''' },
+    { label = "button:active", stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "button", class = "go", text = "Craft" }] }] }, clip = { seconds = 3.2, fps = 30, start = [["point", ".scene", 250, 205]], later = [[0.3, ["glide", ".go", 0.6]], [1.2, ["press", ".go"]], [1.8, ["release", ".go"]], [2.3, ["glide", ".scene", 250, 205, 0.5]]] }, rules = '''
+button { width: 180px; height: 64px; border-radius: 16px; background: #3f8f5f; color: white; font-size: 26px; font-weight: bold; box-shadow: 0 8px 0 #245a3a; transition: all 0.08s; }
+button:hover { background: #4ca871; }
+button:active { background: #357a50; box-shadow: 0 2px 0 #245a3a; transform: translateY(6px); }
+''' },
+    { label = ".row:has(switch:checked)", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "row", children = [{ kind = "text", text = "Sprint" }, { kind = "switch", class = "sw" }] }] }] }, clip = { seconds = 3.2, fps = 30, start = [["point", ".scene", 250, 205]], later = [[0.2, ["glide", ".sw", 0.5]], [0.9, ["click", ".sw"]], [2.0, ["click", ".sw"]], [2.4, ["glide", ".scene", 250, 205, 0.5]]] }, rules = '''
+.row { width: 230px; padding: 18px; flex-direction: row; align-items: center; justify-content: space-between; border-radius: 16px; background: #1d2431; transition: background 0.25s; }
+.row text { font-size: 24px; font-weight: bold; }
+.row:has(switch:checked) { background: #2f6f4d; }
+''' },
+    { label = ".card:hover", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "cards", children = [{ class = "card", children = [{ kind = "text", class = "icon", text = "🌋" }, { kind = "text", text = "Lava keep" }] }, { class = "card two", children = [{ kind = "text", class = "icon", text = "🏰" }, { kind = "text", text = "Old fort" }] }] }] }] }, clip = { seconds = 3.2, fps = 30, start = [["point", ".scene", 250, 205]], later = [[0.3, ["glide", ".card", 0.7]], [1.4, ["glide", ".two", 0.4]], [2.3, ["glide", ".scene", 250, 205, 0.5]]] }, rules = '''
+.cards { flex-direction: row; gap: 14px; }
+.card { width: 110px; height: 140px; align-items: center; justify-content: center; gap: 8px; border: 3px solid #3b475c; border-radius: 18px; background: #1d2431; transition: all 0.2s; }
+.icon { font-size: 54px; }
+.card:hover { border-color: #ffd257; background: #39435a; transform: translateY(-12px); }
+''' },
+]
+
+# ── At the top: the finished board, Feed the wolves accepted, the mouse over Find the lost wolf ──────────────────────
+
+[[picture]]
+name = "finished"
+step = 11
+# The bar is full and the checkbox used before it starts, so its end matches its beginning
+do = [["click", ".panel .accept"], ["click", "checkbox"], ["click", "checkbox"], ["wait", 3]]
+clip = { seconds = 4.6, fps = 25, start = [["point", ".note"]], later = [[0.3, ["glide", "#quests > .panel:last-child .details", 0.6]], [1.5, ["glide", "checkbox", 0.6]], [2.3, ["click", "checkbox"]], [3.2, ["click", "checkbox"]], [3.6, ["glide", ".note", 0.6]]] }
+
+# ── What a state is: an Accept button, not pointed at and pointed at ───────────────────────────────────────────────
+
+[[picture]]
+name = "hover"
+step = 1
+crop = ".panel .accept"
+around = 12
+panel = [{ label = "the mouse away", do = [["away"]] }, { label = "the mouse over it", do = [["point", ".panel .accept"]] }]
+
+# ── React to the mouse ───────────────────────────────────────────────────────────────────────────────────────────────
+
+[[picture]]
+name = "step-1"
+step = 1
+crop = "#quests"
+around = 22
+clip = { seconds = 3.4, fps = 30, start = [["point", ".status"]], later = [[0.3, ["glide", ".panel .details", 0.5]], [1.4, ["glide", ".panel:last-child .details", 0.5]], [2.6, ["glide", ".status", 0.5]]] }
+
+[[picture]]
+name = "step-2"
+step = 2
+do = [["click", ".panel .accept"], ["point", ".panel .details"]]
+
+# The same with .panel.accepted above .panel:hover: lighter brown while pointed at
+
+[[picture]]
+name = "step-2-order"
+step = 2
+crop = ".panel"
+around = 12
+do = [["click", ".panel .accept"], ["point", ".panel .details"]]
+change = [[".panel:hover {\n    background: #3a2c1f;\n    box-shadow: 0 10px 18px #00000090;\n    transform: translateY(-5px);\n}\n\n.panel.accepted {\n    background: darkolivegreen;\n}\n", ".panel.accepted {\n    background: darkolivegreen;\n}\n\n.panel:hover {\n    background: #3a2c1f;\n    box-shadow: 0 10px 18px #00000090;\n    transform: translateY(-5px);\n}\n"]]
+
+[[picture]]
+name = "step-3"
+step = 3
+do = [["point", "#quests > .panel:last-child .details"]]
+
+# ── React to what players type and tick ──────────────────────────────────────────────────────────────────────────────
+
+# Close-ups of the row with the search box and the checkbox, so the change sits where readers know it
+
+[[picture]]
+name = "step-4"
+step = 4
+crop = ".options"
+around = 12
+panel = [{ label = "empty", do = [["away"]] }, { label = "the typed", do = [["click", ".search"], ["type", "the"], ["away"]] }]
+
+[[picture]]
+name = "step-5"
+step = 5
+crop = ".options"
+around = 12
+do = [["click", ".search"], ["type", "the 7"], ["away"]]
+
+[[picture]]
+name = "step-6"
+step = 6
+crop = ".options"
+around = 12
+panel = [{ label = "not ticked", do = [["away"]] }, { label = "ticked", do = [["click", "checkbox"], ["away"]] }]
+
+[[picture]]
+name = "step-7"
+step = 7
+columns = 2
+crop = ".options"
+around = 12
+panel = [
+    { label = "not ticked", do = [["away"]] },
+    { label = "not ticked, pointed at", do = [["point", "checkbox"]] },
+    { label = "ticked", do = [["click", "checkbox"], ["away"]] },
+    { label = "ticked, pointed at", do = [["click", "checkbox"], ["point", "checkbox"]] },
+]
+
+[[picture]]
+name = "step-8"
+step = 8
+do = [["click", ".panel .accept"], ["click", ".search"], ["type", "the"], ["away"]]
+
+# ── Show what the keyboard is using ──────────────────────────────────────────────────────────────────────────────────
+
+[[picture]]
+name = "step-9"
+step = 9
+do = [["click", "window", 400, 470], ["key", "tab"], ["key", "tab"]]
+cursor = false
+
+[[picture]]
+name = "step-10"
+step = 10
+crop = ".options"
+around = 12
+panel = [
+    { label = "just clicked", do = [["click", ".search"], ["away"]] },
+    { label = "the 7 typed", do = [["click", ".search"], ["type", "the 7"], ["away"]] },
+]
+
+[[picture]]
+name = "step-11"
+step = 11
+do = [["click", ".search"], ["away"]]
+
+# ── Try it yourself: an accepted panel's pale green border while it's pointed at ────────────────────────────────────
+
+[[picture]]
+name = "try-it-answer"
+answer = true
+do = [["click", ".panel .accept"], ["point", ".panel .details"]]

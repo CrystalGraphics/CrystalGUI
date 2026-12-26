@@ -46,18 +46,17 @@ public final class GradientBar extends ValueControl<Gradient> {
 
     public static final Name NAME = Name.of("gradientbar");
 
-    public static final String BAR_CLASS = "__gradient-bar__";
     /** The strip the gradient is drawn in, over its checkerboard. */
-    public static final String RAMP_CLASS = "__gradient-ramp__";
-    public static final String FILL_CLASS = "__gradient-fill__";
+    public static final String RAMP_CLASS = "gradient-ramp";
+    public static final String FILL_CLASS = "gradient-fill";
     /** Where the stops' swatches sit, under the ramp. */
-    public static final String TRACK_CLASS = "__gradient-track__";
-    public static final String STOP_CLASS = "__gradient-stop__";
-    public static final String POINTER_CLASS = "__gradient-stop-pointer__";
-    public static final String SWATCH_CLASS = "__gradient-stop-swatch__";
-    public static final String ACTIVE_CLASS = "__active__";
+    public static final String TRACK_CLASS = "gradient-track";
+    public static final String STOP_CLASS = "gradient-stop";
+    public static final String POINTER_CLASS = "gradient-stop-pointer";
+    public static final String SWATCH_CLASS = "gradient-stop-swatch";
+    public static final String ACTIVE_STATE = "active";
     /** On a stop dragged far enough off the track that letting go removes it. */
-    public static final String REMOVING_CLASS = "__removing__";
+    public static final String REMOVING_STATE = "removing";
 
     /** How far off the track a stop is dragged before letting go removes it, in px. */
     private static final float REMOVE_DISTANCE = 56f;
@@ -79,7 +78,6 @@ public final class GradientBar extends ValueControl<Gradient> {
         super(NAME, ConfigDescriptor.text(id, ""), Gradient.DEFAULT);
         this.property = property;
         this.selected = selected;
-        addClass(BAR_CLASS);
         ramp.addClass(RAMP_CLASS);
         fill.addClass(FILL_CLASS);
         track.addClass(TRACK_CLASS);
@@ -93,7 +91,7 @@ public final class GradientBar extends ValueControl<Gradient> {
         // claimed by the stop, so only an empty place reaches here.
         for (UIElement strip : new UIElement[] {ramp, track}) {
             strip.setHitTest(true);
-            strip.onMouseDown.attachListener((element, event) -> {
+            strip.onMouseDown.connect(event -> {
                 if (!(event instanceof MouseEvent.Down down) || down.getButtonId() != CgMouseCodes.LEFT_BUTTON
                         || down.isDefaultPrevented()) {
                     return;
@@ -103,11 +101,11 @@ public final class GradientBar extends ValueControl<Gradient> {
                 commitAndShow(now.withStopAt(where));
                 selected.set(now.indexAt(where));
                 event.preventDefault();
-            }, false, true);
+            });
         }
 
         setFocusPolicy(FocusPolicy.CLICK);
-        onKeyDown.attachListener((element, event) -> {
+        onKeyDown.connect(event -> {
             if (!(event instanceof KeyboardEvent.Down down)) return;
             int key = down.getKeyCode();
             int at = picked();
@@ -124,7 +122,7 @@ public final class GradientBar extends ValueControl<Gradient> {
                 selected.set(Math.max(0, at - 1));
                 event.preventDefault();
             }
-        }, false, true);
+        });
         PropertyWatch.follow(this, selected, index -> paintSelection());
     }
 
@@ -154,7 +152,7 @@ public final class GradientBar extends ValueControl<Gradient> {
 
     private void paintSelection() {
         int at = picked();
-        for (int i = 0; i < handles.size(); i++) handles.get(i).toggleClass(ACTIVE_CLASS, i == at);
+        for (int i = 0; i < handles.size(); i++) handles.get(i).setState(ACTIVE_STATE, i == at);
     }
 
     private int picked() {
@@ -192,9 +190,9 @@ public final class GradientBar extends ValueControl<Gradient> {
                 at[0] = next;
                 selected.set(next);
             }
-            for (int i = 0; i < handles.size(); i++) handles.get(i).toggleClass(REMOVING_CLASS, off[0] && i == at[0]);
+            for (int i = 0; i < handles.size(); i++) handles.get(i).setState(REMOVING_STATE, off[0] && i == at[0]);
         }, () -> {
-            for (int i = 0; i < handles.size(); i++) handles.get(i).removeClass(REMOVING_CLASS);
+            for (int i = 0; i < handles.size(); i++) handles.get(i).setState(REMOVING_STATE, false);
             if (off[0]) {
                 commitAndShow(gradient().withoutStop(at[0]));
                 selected.set(Math.max(0, at[0] - 1));

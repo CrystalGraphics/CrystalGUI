@@ -1,0 +1,31 @@
+# The pictures in docs/svg/core/00-get-the-drawing-board.md, in order.
+#   python tools/studio/studio.py take svg/core/00-get-the-drawing-board
+#
+# Both are the starter itself, docs/examples/svg/core/starter.
+
+page = "docs/svg/core/00-get-the-drawing-board.md"
+images = "docs/images/svg/core/00-get-the-drawing-board"
+examples = ["svg/core/starter"]
+
+[defaults]
+app = "wolfquest:drawing"
+sheet = "wolfquest:drawing"
+css_file = "docs/examples/svg/core/starter/src/main/resources/assets/wolfquest/ui/styles/drawing.css"
+window = [120, 80, 440, 440]
+crop = "window"
+around = 28
+
+[[picture]]
+name = "board"
+
+[[picture]]
+name = "hover"
+rules = """
+.dot:hover {
+    fill: white;
+}
+"""
+clip = { seconds = 3.0, fps = 30, start = [["point", "window", 60, 400]], later = [
+    [0.4, ["glide", ".drawing", 205, 215, 0.5]],
+    [1.9, ["glide", "window", 60, 400, 0.5]],
+] }

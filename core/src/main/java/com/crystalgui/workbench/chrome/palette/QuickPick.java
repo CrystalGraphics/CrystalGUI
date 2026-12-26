@@ -79,48 +79,47 @@ public class QuickPick extends Popover {
      */
     private boolean userSizedHeight;
 
-    public static final String CONTENT_CLASS = "__content__";
+    public static final String CONTENT_CLASS = "quick-pick-content";
 
     /** The bar above the search field. A title, and the surface the whole popup is dragged by. */
-    public static final String HEADER_CLASS = "__qp-header__";
+    public static final String HEADER_CLASS = "quick-pick-header";
 
     /** The text in that bar. @see #setTitle */
-    public static final String TITLE_CLASS = "__qp-title__";
+    public static final String TITLE_CLASS = "quick-pick-title";
 
     /** Pushes the truncation hint to the right-hand end of the header. */
-    public static final String HEADER_SPACER_CLASS = "__qp-header-spacer__";
+    public static final String HEADER_SPACER_CLASS = "quick-pick-header-spacer";
 
     /** "100+ matches", shown only when the list was cut short. @see #isTruncated */
-    public static final String TRUNCATION_CLASS = "__qp-truncated__";
+    public static final String TRUNCATION_CLASS = "quick-pick-truncated";
 
-    public static final String SEARCH_CLASS = "__search__";
-    public static final String RESULTS_CLASS = "__results__";
-    public static final String CATEGORY_CLASS = "__qp-category__";
-    public static final String LABEL_CLASS = "__qp-label__";
+    public static final String SEARCH_CLASS = "quick-pick-search";
+    public static final String RESULTS_CLASS = "quick-pick-results";
+    public static final String CATEGORY_CLASS = "quick-pick-category";
+    public static final String LABEL_CLASS = "quick-pick-label";
 
     /** The dim text after the label — a symbol's package. @see QuickPickItem#description */
-    public static final String DESCRIPTION_CLASS = "__qp-description__";
+    public static final String DESCRIPTION_CLASS = "quick-pick-description";
 
     /** The kind glyph before the label. Present on every row, hidden when the item is not a symbol. */
-    public static final String ICON_CLASS = "__qp-icon__";
+    public static final String ICON_CLASS = "quick-pick-icon";
 
     /** The file glyph before the label, for a row that is not a symbol. @see QuickPickItem#iconName */
-    public static final String FILE_ICON_CLASS = "__qp-file-icon__";
-    public static final String SPACER_CLASS = "__qp-spacer__";
-    public static final String ACCELERATOR_CLASS = "__qp-accelerator__";
+    public static final String FILE_ICON_CLASS = "quick-pick-file-icon";
+    public static final String SPACER_CLASS = "quick-pick-spacer";
+    public static final String ACCELERATOR_CLASS = "quick-pick-keys";
 
     /** One key of a chord — {@code Ctrl}, {@code K} — each in its own box, as VS Code draws them. */
-    public static final String KEY_CLASS = "__qp-key__";
+    public static final String KEY_CLASS = "quick-pick-key";
 
     /** The {@code +} between two keys. Not a key, so it gets no box. */
-    public static final String KEY_SEPARATOR_CLASS = "__qp-key-sep__";
+    public static final String KEY_SEPARATOR_CLASS = "quick-pick-key-separator";
 
     /** Slots per row. Four covers every chord the engine can express; a longer one is truncated. */
     private static final int MAX_KEYS_PER_CHORD = 4;
-    public static final String EMPTY_CLASS = "__qp-empty__";
 
     /** A row that is listed but cannot be chosen — see {@link QuickPickItem#enabled()}. */
-    public static final String DISABLED_CLASS = "__qp-disabled__";
+    public static final String DISABLED_STATE = "disabled";
 
     /** The highlight name a stylesheet targets with {@code ::highlight(quickpick-match)}. */
     public static final String MATCH_HIGHLIGHT = "quickpick-match";
@@ -138,7 +137,7 @@ public class QuickPick extends Popover {
     private static final float TOP_OFFSET = 48f;
 
     /**
-     * Row height, in logical px. <b>Must match {@code quickpick .__row__ { height }} in {@code default.css}</b>
+     * Row height, in logical px. <b>Must match {@code quickpick .list-row { height }} in {@code workbench/quick-pick.css}</b>
      * — the two are a pair, and the duplication is forced rather than sloppy.
      *
      * <p>A virtualised list already needs its row height in Java: {@code FixedHeightStrategy} is what turns
@@ -199,7 +198,7 @@ public class QuickPick extends Popover {
         truncation.addClass(TRUNCATION_CLASS);
         truncation.setHitTest(false);
         header.append(truncation);
-        header.onMouseDown.attachListener((el, event) -> beginMove(event), false, true);
+        header.onMouseDown.connect(event -> beginMove(event));
         content.append(header);
         // Marked internal exactly ONCE, while empty. markAsInternal() RECURSES, so stamping a populated
         // subtree marks every descendant internal too -- and removeChild silently refuses internal
@@ -615,7 +614,7 @@ public class QuickPick extends Popover {
          * The kind glyph, built with the template and hidden when unused.
          *
          * <p>{@link SymbolIcon} rather than a name resolved to a drawable, because that widget is where
-         * the {@code completion-kind-*} vocabulary lives and a second table saying the same thing drifts
+         * the symbol icon vocabulary lives and a second table saying the same thing drifts
          * invisibly — a class glyph on an interface reads as a row with an icon, not a row with the wrong
          * one. Built here and not in {@code bind} for the reason {@link #keyBoxes} records at length.</p>
          */
@@ -710,8 +709,8 @@ public class QuickPick extends Popover {
             // A single click accepts. VS Code's palette does the same -- there is nothing else a click on
             // a palette row could mean, and requiring a double-click would be a second gesture for the
             // only gesture available.
-            row.onMouseDown.attachListener((el, event) -> {
-                int clicked = ((Row) el).index;
+            row.onMouseDown.connect(event -> {
+                int clicked = row.index;
                 if (clicked < 0 || clicked >= results.size()) return;
                 // Consumed either way, including for a dimmed row: letting the press through would reach
                 // light dismiss and close the palette, so clicking an unavailable command would look like
@@ -720,7 +719,7 @@ public class QuickPick extends Popover {
                 if (!results.get(clicked).item().enabled()) return;
                 list.setFocusedIndex(clicked);
                 accept();
-            }, false, true);
+            });
             return row;
         }
 
@@ -762,8 +761,8 @@ public class QuickPick extends Popover {
 
             // Set AND cleared, because rows are recycled -- a row that showed a disabled command and is
             // reused for an enabled one would otherwise stay dimmed and unclickable-looking forever.
-            if (item.enabled()) row.removeClass(DISABLED_CLASS);
-            else row.addClass(DISABLED_CLASS);
+            if (item.enabled()) row.setState(DISABLED_STATE, false);
+            else row.setState(DISABLED_STATE, true);
 
             apply(row.label, entry.labelRanges());
             apply(row.category, entry.categoryRanges());

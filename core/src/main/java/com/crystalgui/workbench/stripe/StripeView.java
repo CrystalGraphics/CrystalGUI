@@ -1,7 +1,7 @@
 package com.crystalgui.workbench.stripe;
 
 import com.crystalgui.render.image.CgUiImage;
-import com.crystalgui.ui.service.Animation;
+import com.crystalgui.ui.service.FrameScheduler;
 import dev.vfyjxf.taffy.style.TaffyDisplay;
 import com.crystalgraphics.platform.input.CgMouseCodes;
 import com.crystalgui.core.command.Command;
@@ -52,6 +52,7 @@ import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -99,29 +100,16 @@ import java.util.Map;
  */
 public class StripeView extends UIElement {
     /** One rail of tool-window buttons. */
-    public static final Name NAME = Name.of("stripeview");
+    public static final Name NAME = Name.of("activitybar");
 
 
-    /**
-     * The rail itself.
-     *
-     * <p>Still {@code __activity-bar__} though the class is {@code StripeView} now: it is VS Code's term
-     * for this exact thing, a theme's selectors are a compatibility surface, and renaming it would buy
-     * nothing but a chance to miss one.</p>
-     */
-    public static final String BAR_CLASS = "__activity-bar__";
 
-    /** Which rail this is, so a sheet can put the two on opposite edges. */
-    public static final String LEFT_CLASS = "__stripe-left__";
-    public static final String RIGHT_CLASS = "__stripe-right__";
 
-    /** The count over a rail icon. @see ItemButton#setBadge */
-    public static final String BADGE_CLASS = "__badge__";
 
     /**
      * The badge's part name — what a sheet addresses it by.
      *
-     * <p>It lives in the Button's shadow tree, so a descendant selector from {@code .__activity-bar__}
+     * <p>It lives in the Button's shadow tree, so a descendant selector from {@code activitybar}
      * reaches nothing; the class beside it is kept only so both engines' sheets can share a name while
      * both run.</p>
      */
@@ -134,13 +122,13 @@ public class StripeView extends UIElement {
      * draws it in the icon's top-right corner, which is a placement decision and not something to hard-code
      * beside the text it replaces.</p>
      */
-    public static final String DOT_CLASS = "__dot__";
+    public static final String DOT_STATE = "dot";
 
     /** One tool-window button. */
-    public static final String ITEM_CLASS = "__activity-item__";
+    public static final String ITEM_CLASS = "activity-bar-item";
     /** On the rail button whose panel currently owns the focus — at most one at a time, and none at
      * all while the editor is focused, since the editor region has no rail button. */
-    public static final String PANEL_FOCUSED_CLASS = "__panel-focused__";
+    public static final String PANEL_FOCUSED_STATE = "panel-focused";
 
     /**
      * The stretch between the two groups, which is what pushes the bottom one to the foot of the rail.
@@ -156,7 +144,7 @@ public class StripeView extends UIElement {
      * <p>One element that is always present and always between the groups cannot do any of that. Nothing
      * has to work out which button leads, so nothing can get it wrong while a drag is rearranging them.</p>
      */
-    public static final String SPACER_CLASS = "__stripe-spacer__";
+    public static final String SPACER_CLASS = "activity-bar-spacer";
 
     /**
      * The rule between an anchor's two halves — IntelliJ's {@code StripeButtonSeparator}.
@@ -171,7 +159,7 @@ public class StripeView extends UIElement {
      * <p>Shown only when both halves have something in them, since a rule above or below nothing is a
      * boundary between one thing and no things.</p>
      */
-    public static final String SEPARATOR_CLASS = "__stripe-separator__";
+    public static final String SEPARATOR_CLASS = "activity-bar-separator";
 
     /**
      * The tool window a rail button stands for — what its context menu's commands resolve against.
@@ -182,10 +170,10 @@ public class StripeView extends UIElement {
     public static final DataKey<String> BUTTON_TYPE = DataKey.create("stripeButton", String.class);
 
     /** On the rail while it labels its buttons. @see ToolWindowManager#isShowingNames() */
-    public static final String NAMES_CLASS = "__with-names__";
+    public static final String NAMES_STATE = "with-names";
 
     /** The ⋯ button that lists what has been hidden. @see #more */
-    public static final String MORE_CLASS = "__more__";
+    public static final String MORE_CLASS = "activity-bar-more";
 
     /** What ⋯ says on hover — IntelliJ's wording. */
     private static final String MORE_TOOLTIP = "More tool windows";
@@ -198,7 +186,7 @@ public class StripeView extends UIElement {
      * is the same affordance {@code :checked} gives a rail button whose panel is open, said as a class
      * because the menu's lifetime is not a cascade state.</p>
      */
-    public static final String MORE_OPEN_CLASS = "__menu-open__";
+    public static final String MORE_OPEN_STATE = "menu-open";
 
     /** Command ids are {@code view.} plus the panel type — {@code view.project}, {@code view.problems}. */
     public static final String COMMAND_PREFIX = "view.";
@@ -291,8 +279,7 @@ public class StripeView extends UIElement {
         super(NAME);
         this.workbench = workbench;
         this.rail = rail;
-        addClass(BAR_CLASS);
-        addClass(rail == StripeRail.RIGHT ? RIGHT_CLASS : LEFT_CLASS);
+        setState(rail.name().toLowerCase(Locale.ROOT), true);
         insertion.parkIn(this);
         spacer.addClass(SPACER_CLASS);
         spacer.setHitTest(false);
@@ -303,7 +290,7 @@ public class StripeView extends UIElement {
         StripeCommands.register();
         more.addClass(MORE_CLASS);
         more.setFocusPolicy(FocusPolicy.CLICK_NOT_TABBABLE);
-        applyIcon(more, "crystalgui:more-vertical");
+        applyIcon(more, "crystalgui:actions/more");
         more.setDisplayed(false);
         more.attachListener(this::openMore);
         Tooltip.attach(more, MORE_TOOLTIP)
@@ -339,7 +326,7 @@ public class StripeView extends UIElement {
         // A SECOND PRESS CLOSES what the first opened: this button is the menu's invoker, so light dismiss
         // leaves the menu to it. ActionButton does exactly this.
         if (!moreLive.isEmpty()) {
-            more.removeClass(MORE_OPEN_CLASS);
+            more.setState(MORE_OPEN_STATE, false);
             MenuBuilder.discard(moreLive);
             return;
         }
@@ -347,9 +334,9 @@ public class StripeView extends UIElement {
         if (built.getItemCount() == 0) return;
         UIElement before = window.focus().focused();
         moreLive.addAll(MenuBuilder.present(built, more, window));
-        more.addClass(MORE_OPEN_CLASS);
+        more.setState(MORE_OPEN_STATE, true);
         built.onClosed.connect(() -> {
-            more.removeClass(MORE_OPEN_CLASS);
+            more.setState(MORE_OPEN_STATE, false);
             MenuBuilder.discard(moreLive);
             // THE KEYS GO BACK where they were: the menu took them for its rows, and a detached row is
             // nowhere a keymap can resolve from. ActionButton and ContextMenu.attach both do this.
@@ -548,7 +535,7 @@ public class StripeView extends UIElement {
                         // along something they can already ask for.
                         if (button != null) {
                             button.setBadge(text, workbench.toolWindowManager().viewContainers()
-                                    .badgeStyleOf(containerId));
+                                    .badgeStateOf(containerId));
                         }
                     });
         }
@@ -678,7 +665,7 @@ public class StripeView extends UIElement {
             }
             // NOTHING ELSE PER BUTTON. Which group it belongs to is not stamped on it: reorder() asks
             // slotButtons, so the answer is derived at layout time from the placement rather than cached
-            // on the element where it could go stale. A `__bottom-anchored__` class used to live here and
+            // on the element where it could go stale. A class used to live here and
             // was read by exactly one method, which is one more copy of the truth than is needed.
         }
         reorder();
@@ -695,8 +682,7 @@ public class StripeView extends UIElement {
      */
     private void refreshNames() {
         boolean names = workbench.toolWindowManager().isShowingNames();
-        if (names) addClass(NAMES_CLASS);
-        else removeClass(NAMES_CLASS);
+        setState(NAMES_STATE, names);
         for (ItemButton button : buttons.values()) button.setText(names ? button.title : "");
     }
 
@@ -1109,18 +1095,18 @@ public class StripeView extends UIElement {
         pendingSync = true;
         UIDocument window = document();
         if (window == null) return;
-        window.animation().everyIfAbsent(this, syncHook);
+        window.scheduler().everyIfAbsent(this, syncHook);
     }
 
-    /** Held, so the service can tell it is already live. @see Animation#everyIfAbsent */
-    private final Animation.Hook syncHook = this::tickSync;
+    /** Held, so the service can tell it is already live. @see FrameScheduler#everyIfAbsent */
+    private final FrameScheduler.StoppingHook syncHook = this::tickSync;
 
-    private boolean tickSync(float deltaSeconds) {
+    private void tickSync(float deltaSeconds, Connection self) {
         if (pendingSync && commands != null) {
             pendingSync = false;
             sync(commands);
         }
-        return false;
+        { self.disconnect(); return; }
     }
 
     // ── Dragging a container between rails ──────────────────────────────────────────────────────
@@ -1307,7 +1293,7 @@ public class StripeView extends UIElement {
         private final UIText badge = new UIText("");
 
         /** The caller's style class currently on {@link #badge}, so it can be swapped rather than added. */
-        @Nullable private String badgeStyle;
+        @Nullable private String badgeState;
 
         ItemButton(Workbench workbench, String typeId, String title) {
             super("");
@@ -1315,7 +1301,6 @@ public class StripeView extends UIElement {
             this.typeId = typeId;
             this.title = title;
             this.lastKnownOpen = workbench.isPanelOpen(typeId);
-            badge.addClass(BADGE_CLASS);
             badge.set(Attribute.PART, BADGE_PART);
             // Never a click target: the badge sits over the icon, and a press on it means the button.
             badge.setHitTest(false);
@@ -1337,17 +1322,17 @@ public class StripeView extends UIElement {
             setBadge(text, null);
         }
 
-        void setBadge(@Nullable String text, @Nullable String styleClass) {
+        void setBadge(@Nullable String text, @Nullable String state) {
             if (text == null || text.isEmpty()) {
                 shadow().remove(badge);
                 // AND THE DOT CLASS. The element is pooled rather than discarded, so a class left on it
                 // is a class the next badge inherits -- a later count would come back wearing the dot's
                 // absolute positioning and its 10px box.
-                badge.removeClass(DOT_CLASS);
+                badge.setState(DOT_STATE, false);
                 // CLEARED HERE TOO, not only on the next set. The element is pooled -- clearing detaches it
                 // rather than discarding it -- so a class left behind is a class the next badge inherits,
                 // and a Problems count would come back wearing the last run's green.
-                swapStyle(null);
+                swapState(null);
                 return;
             }
             // A DOT CARRIES NO TEXT. The class is what draws it, so the label is emptied rather than left
@@ -1365,9 +1350,8 @@ public class StripeView extends UIElement {
             //
             // Set on every call, because one element serves both forms and the decision must follow the
             // form rather than whichever one happened to be first.
-            if (dot) badge.addClass(DOT_CLASS);
-            else badge.removeClass(DOT_CLASS);
-            swapStyle(styleClass);
+            badge.setState(DOT_STATE, dot);
+            swapState(state);
             // THE SHADOW TREE, NOT `append`. A Button's shadow root ends in a UISlot, so a light child
             // lands IN the slot -- and an absolutely positioned box resolves against the box that HOSTS
             // it, which is then the slot rather than the button. The slot has no size of its own and an
@@ -1389,11 +1373,11 @@ public class StripeView extends UIElement {
          * rather than as a stale class. The same rule a recycled tree row follows for its
          * {@code filetype-*} and {@code decoration-*} classes.</p>
          */
-        private void swapStyle(@Nullable String styleClass) {
-            if (java.util.Objects.equals(badgeStyle, styleClass)) return;
-            if (badgeStyle != null) badge.removeClass(badgeStyle);
-            badgeStyle = styleClass;
-            if (badgeStyle != null) badge.addClass(badgeStyle);
+        private void swapState(@Nullable String state) {
+            if (java.util.Objects.equals(badgeState, state)) return;
+            if (badgeState != null) badge.setState(badgeState, false);
+            badgeState = state;
+            if (badgeState != null) badge.setState(badgeState, true);
         }
 
         @Override
@@ -1433,16 +1417,15 @@ public class StripeView extends UIElement {
             lastKnownFocused = focused;
             // A CLASS, not a pseudo-class -- the engine re-evaluates a pseudo-class on its terms and
             // this state depends on an element in a different subtree, so nothing would ever tell it
-            // to look again. The same reason the search toggles use `__on__`.
-            if (focused) addClass(PANEL_FOCUSED_CLASS);
-            else removeClass(PANEL_FOCUSED_CLASS);
+            // to look again. The same reason the search toggles use a state.
+            setState(PANEL_FOCUSED_STATE, focused);
             // AND THE ICON FLIPS TO ITS DARK DRAWING, because the focused chip is the ACCENT in both
             // themes -- so in a light theme this button is the one place on screen where a light-theme
             // icon is being asked to sit on a dark ground, and the two-tone toolwindow icons go muddy on
             // it. IntelliJ ships problems_dark.svg and selects it for exactly this state.
             //
             // Only the palette icons care: a currentColor mark takes the button's own `color`, which the
-            // .__panel-focused__ rule already sets to white, so it needs nothing from here. Calling this
+            // panel-focused rule already sets to white, so it needs nothing from here. Calling this
             // for both kinds is harmless -- an icon with no dark variant on disk falls back to its base
             // file, which is how a variant-neutral icon ships once.
             if (glyph != null && glyphSlot != null) {

@@ -11,7 +11,7 @@ import com.crystalgui.ui.dom.UIElement;
  * {@link #bind} runs per row and writes data. Same contract, same reason.</p>
  *
  * <p>The renderer does <b>not</b> apply indentation or draw the twisty's state — {@code TreeView} sets
- * {@code padding-left} from the depth and puts {@code __expanded__}/{@code __collapsed__}/{@code __leaf__}
+ * {@code padding-left} from the depth and sets {@code expanded}, {@code collapsed} or {@code leaf}
  * on the row, so a theme draws the marker and the renderer never has to know the rules. What the renderer
  * does own is the expander <em>element</em>, if it wants one, and calling
  * {@link TreeView#toggleExpandedAt} from its listener.</p>

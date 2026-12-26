@@ -1,0 +1,84 @@
+/* Tooltips.
+ *
+ *   tooltip                   :state(shown), and where it is: :state(above | beside), below when it's neither
+ *                             .delayed waits a moment first, :state(arrow) points at what it's about
+ *     ::part(heading)         the label and shortcut, side by side
+ *       ::part(label)
+ *       ::part(shortcut)
+ *     ::part(description)
+ *     ::part(arrow)
+ *
+ * A theme sets --tooltip-* and --radius-control.
+ */
+
+tooltip {
+    margin-top: 6px;
+    padding: 6px 12px 8px;
+    outline: var(--border-width) solid var(--tooltip-border);
+    border-radius: var(--radius-control);
+    background: var(--tooltip-bg);
+    background-clip: padding-box;
+    backdrop-filter: var(--tooltip-glass);
+    box-shadow: var(--tooltip-shadow);
+    opacity: 0;
+    transition: opacity var(--motion-fade-fast);
+    tooltip-delay: 0s;
+
+    &:state(shown) {
+        opacity: 1;
+    }
+
+    &:state(above),
+    &:state(beside) {
+        margin-top: 0;
+    }
+
+    /* A border, because an outline would be drawn over the arrow's base. Its width comes out of the padding */
+    &:state(arrow) {
+        margin-top: 0;
+        padding: 4px 10px 6px;
+        border: var(--border-width) solid var(--tooltip-border);
+        outline: none;
+    }
+
+    &::part(heading) {
+        flex-shrink: 0;
+        align-items: center;
+        gap: 12px;
+    }
+
+    /* The width limit is on the text itself, which is what wraps. white-space inherits from what the tooltip is on */
+    &::part(label),
+    &::part(description) {
+        max-width: 340px;
+        flex-shrink: 0;
+        font-size: var(--font-size-small);
+        white-space: normal;
+    }
+
+    &::part(label) {
+        color: var(--tooltip-fg);
+    }
+
+    &::part(description) {
+        margin-top: 4px;
+        color: var(--fg-secondary);
+    }
+
+    &::part(shortcut) {
+        flex-shrink: 0;
+        color: var(--fg-secondary);
+        font-size: var(--font-size-small);
+        white-space: nowrap;
+    }
+
+    &::part(arrow) {
+        width: 24px;
+        height: 12px;
+        border-radius: var(--radius-small);
+    }
+}
+
+tooltip.delayed {
+    tooltip-delay: 0.5s;
+}

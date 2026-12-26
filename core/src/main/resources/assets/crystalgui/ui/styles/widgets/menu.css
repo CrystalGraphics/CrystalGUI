@@ -1,0 +1,151 @@
+/* Menus: rows to choose from. The panel they're on is in popover.css.
+ *
+ *   menu                       :state(has-checks), :state(has-icons): every row leaves room for one
+ *     ::part(scroller)         scrolls when the menu is taller than the window
+ *       ::part(items)          holds the rows
+ *         menuitem             :state(checkable), :state(has-submenu), :checked, :disabled
+ *           ::part(pre-icon)   its tick or icon
+ *           ::part(label)
+ *           ::part(post-icon)  its keyboard shortcut, or the arrow of a submenu
+ *         .menu-separator      a line between groups
+ *
+ * A dropdown's rows are dropdown::part(option), because they're inside the dropdown.
+ * A theme sets --menu-* and --kind-glyph-*.
+ */
+
+menu {
+    padding-top: 6px;
+    padding-bottom: 6px;
+
+    &:focus-visible {
+        outline: var(--border-width) solid var(--menu-border);
+    }
+
+    /* Its height is limited by Menu, which knows how much room there is */
+    &::part(scroller) {
+        min-height: 0;
+        flex-shrink: 1;
+    }
+
+    &::part(items) {
+        flex-direction: column;
+        gap: 4px;
+    }
+}
+
+.menu-separator {
+    height: 2px;
+    min-height: 2px;
+    flex-shrink: 0;
+    margin: 6px 4px;
+    background: var(--menu-separator);
+}
+
+/* ── Rows ────────────────────────────────────────────────────────────── */
+
+menuitem,
+dropdown::part(option) {
+    min-height: 22px;
+    justify-content: flex-start;
+    align-items: center;
+    margin-left: 4px;
+    margin-right: 8px;
+    padding: 2px 8px 2px 12px;
+    border-radius: var(--radius-small);
+    background: transparent;
+    cursor: pointer;
+}
+
+menuitem:hover,
+menuitem:focus,
+dropdown::part(option):hover,
+dropdown::part(option):focus {
+    background: var(--menu-item-focus-bg);
+}
+
+menuitem:focus-visible,
+dropdown::part(option):focus-visible {
+    outline: none;
+}
+
+menuitem:disabled {
+    background: transparent;
+    color: var(--menu-item-disabled-fg);
+}
+
+menuitem {
+    text,
+    &::part(label),
+    &::part(post-icon) {
+        font-size: var(--font-size-caption);
+    }
+
+    &::part(post-icon) {
+        margin-left: auto;
+        padding-left: 48px;
+        color: var(--menu-accelerator);
+        white-space: nowrap;
+    }
+
+    &:state(has-submenu)::part(label) {
+        margin-right: 48px;
+    }
+
+    &:state(has-submenu)::part(post-icon) {
+        width: 18px;
+        height: 18px;
+        flex-shrink: 0;
+        padding-left: 0;
+        overlay: shape("chevron-right");
+        color: var(--menu-arrow);
+    }
+}
+
+/* ── The column for ticks and icons ──────────────────────────────────── */
+
+/* No room at all until a row of the menu has something to put there */
+menuitem::part(pre-icon) {
+    width: 0;
+    flex-shrink: 0;
+    margin-right: 0;
+}
+
+menuitem:state(checkable)::part(pre-icon),
+menu:state(has-checks) menuitem::part(pre-icon) {
+    width: 24px;
+    height: 24px;
+    align-self: center;
+    margin-right: 2px;
+    color: var(--menu-mark);
+}
+
+menuitem:state(checkable):checked::part(pre-icon) {
+    overlay: shape("checkmark");
+}
+
+menu:state(has-checks) menuitem,
+dropdown::part(option) {
+    padding-left: 0;
+}
+
+menu:state(has-icons) menuitem {
+    padding-left: 8px;
+
+    &::part(pre-icon) {
+        width: 20px;
+        height: 20px;
+        align-self: center;
+        margin-right: 10px;
+        overlay-size: contain;
+    }
+}
+
+/* An icon that stands for a kind of element takes the kind's colour: GlyphRole */
+menuitem {
+    &.glyph-layout::part(pre-icon)     { color: var(--kind-glyph-layout); }
+    &.glyph-text::part(pre-icon)       { color: var(--kind-glyph-text); }
+    &.glyph-control::part(pre-icon)    { color: var(--kind-glyph-control); }
+    &.glyph-collection::part(pre-icon) { color: var(--kind-glyph-collection); }
+    &.glyph-overlay::part(pre-icon)    { color: var(--kind-glyph-overlay); }
+    &.glyph-addon::part(pre-icon)      { color: var(--kind-glyph-addon); }
+}

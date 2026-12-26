@@ -1,0 +1,3 @@
+# The world behind the V menu, as a wall and a glass floor: backdrop-filter: blur(7px) material(harness:rpg_glass)
+_v: 1
+shader: harness:shaders/rpg/glass.shader

@@ -57,7 +57,6 @@ public class SliderControl extends ValueControl<Double> {
 
     public SliderControl(ConfigDescriptor descriptor, double defaultValue) {
         super(NAME, descriptor, defaultValue);
-        addClass("__slider__");
         track(track(descriptor));
         slider.setValue((float) defaultValue);
 

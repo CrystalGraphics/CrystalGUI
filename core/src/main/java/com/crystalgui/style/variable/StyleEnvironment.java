@@ -52,7 +52,11 @@ public final class StyleEnvironment {
     @Nullable
     public String get(String name) {
         // The same instance every VarText names, so no string compare on the way to a variable
-        if (name == VarText.SCHEME) return theme.isLight() ? "light" : "dark";
+        if (name == VarText.SCHEME) {
+            // What `color-scheme` set, else the theme's own side
+            String set = own.isEmpty() ? null : own.get(name);
+            return "light".equals(set) || "dark".equals(set) ? set : theme.isLight() ? "light" : "dark";
+        }
         if (!own.isEmpty()) {
             String value = own.get(name);
             if (value != null || own.containsKey(name)) return value;
@@ -98,6 +102,23 @@ public final class StyleEnvironment {
         Set<String> changed = new HashSet<>(all.keySet());
         for (String name : table.dependents(changed)) all.put(name, table.definition(name));
         return with(all);
+    }
+
+    /** {@code text} with each {@code var()} in it worked out here, or null where one comes to nothing. */
+    @Nullable
+    public String work(String text) {
+        if (!VarText.mayReference(text)) return text;
+        return VariableResolver.resolve(Collections.singletonMap("--", VarText.parse(text)), this::get).get("--");
+    }
+
+    /** This with {@code values} over it, worked out already: what animations show of the element's variables. */
+    public StyleEnvironment showing(Map<String, String> values) {
+        return values.isEmpty() ? this : and(values);
+    }
+
+    /** This, with {@code name} having no value; this instance when it has none. */
+    public StyleEnvironment without(String name) {
+        return and(Collections.singletonMap(name, null));
     }
 
     private StyleEnvironment and(Map<String, String> values) {

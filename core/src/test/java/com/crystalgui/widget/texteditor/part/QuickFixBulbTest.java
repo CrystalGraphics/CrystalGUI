@@ -31,7 +31,7 @@ import static org.junit.Assert.assertTrue;
  */
 public class QuickFixBulbTest extends UiDocumentTestBase {
 
-    private static final String BULB_CLASS = "__quick-fix-bulb__";
+    private static final String BULB_CLASS = "editor-quick-fix";
 
     private TextEditor editor;
 
@@ -115,7 +115,7 @@ public class QuickFixBulbTest extends UiDocumentTestBase {
         UIElement found = bulb();
         assertNotNull("no bulb was created", found);
 
-        UIElement squiggle = findClass(editor, "__squiggle__");
+        UIElement squiggle = findClass(editor, "editor-squiggle");
         assertNotNull("no squiggle to compare against", squiggle);
         float line = editor.lineHeight();
         assertEquals("the bulb is not on the same row as the problem it marks",

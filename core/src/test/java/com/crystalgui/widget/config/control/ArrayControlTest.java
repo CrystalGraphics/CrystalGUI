@@ -40,7 +40,7 @@ public class ArrayControlTest extends UiDocumentTestBase {
 
     private static void pressAdd(ArrayControl list) {
         for (UIElement each : list.composedSubtree()) {
-            if (each instanceof Button button && button.hasClass("__add__")) {
+            if (each instanceof Button button && button.hasClass("array-add")) {
                 button.onPressed.emit();
                 return;
             }

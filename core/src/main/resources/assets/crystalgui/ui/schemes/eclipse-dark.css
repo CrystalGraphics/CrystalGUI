@@ -3,121 +3,94 @@
  * @kind   dark
  * @author crystalgui
  *
- * IntelliJ's Eclipse Dark Theme, on Darcula's neutrals.
- * An editor scheme: the second, independent axis to the UI theme.
+ * IntelliJ's Eclipse Dark, on Darcula's page. It gives nearly every kind of name a colour.
+ * Its background was measured in the IDE, as the scheme's own file has none.
+ * schemes/base.css has the rest: which colour follows which.
  */
 
 theme {
-    /* The paper is Darcula's, inherited: the .icls carries no TEXT background, so it was measured in the IDE. */
-    --editor-bg: #2b2b2b;
+    /* The page */
+    --editor-bg: #2B2B2B;
     --editor-fg: #BCBEC4;
     --editor-caret: #CED0D6;
     --editor-current-line: #393939;
     --editor-selection-bg: #214283;
-    --editor-gutter-bg: #2b2b2b;
-    --editor-gutter-edge: #414141;
+    --editor-occurrence-bg: #2F3A44;
+    --editor-selection-occurrence-bg: #26303A;
+    --find-match-bg: #C87D2E;
+    --find-match-fg: #232323;
+    --search-excluded-fg: #6F737A;
+
+    /* Code */
+    --syntax-keyword: #CC6C1D;
+    --syntax-type: #1290C3;
+    --syntax-function: #A7EC21;
+    --syntax-variable: #F2F250;
+    --syntax-string: #17C6A3;
+    --syntax-string-escape: #DB771D;
+    --syntax-number: #2AACB8;
+    --syntax-constant: #8DDAF8;
+    --syntax-comment: #7A7E85;
+    --syntax-punctuation: #F9FAF4;
+    --syntax-bracket: #17C6A3;
+    --syntax-attribute: #A0A0A0;
+    --syntax-error: #F75464;
+    --syntax-deprecated: #6F737A;
+    --syntax-unnecessary: #5E6269;
+    --syntax-captured-underline: #3C8FA3;
+    --syntax-reassigned-underline: #00000000;
+
+    /* Keywords, and what reads as one */
+    --syntax-keyword-weight: bold;
+
+    /* Types */
+    --syntax-type-parameter: #BFA4A4;
+    --syntax-type-interface: #80F2F6;
+    --syntax-type-enum: #CC81BA;
+    --syntax-type-enum-style: italic;
+
+    /* Functions */
+    --syntax-function-static-style: italic;
+    --syntax-function-method: #1EB540;
+
+    /* Variables */
+    --syntax-variable-parameter: #79ABFF;
+    --syntax-property: #66E1F8;
+    --syntax-parameter-reassigned-underline: #707D95;
+
+    /* Values */
+    --syntax-constant-style: italic;
+    --syntax-constant-weight: bold;
+
+    /* Comments and documentation */
+    --syntax-comment-doc: #808080;
+    --syntax-doc-tag: #8E8070;
+    --syntax-doc-tag-style: italic;
+    --syntax-doc-tag-weight: bold;
+    --syntax-doc-value: #9A8C7C;
+    --syntax-doc-markup: #1E789B;
+
+    /* Everything else in code */
+    --syntax-operator: #E6E6FA;
+    --syntax-bracket-weight: bold;
+    --syntax-attribute-style: italic;
+    --syntax-module: #1290C3;
+    --syntax-markup: #1E789B;
+
+    /* The gutter and guides */
     --editor-line-number: #6B6B6B;
     --editor-indent-guide: #414141;
     --editor-indent-guide-active: #7A7A7A;
     --editor-whitespace: #5C5C5C;
-    --editor-ruler: #414141;
 
+    /* Folded code */
     --editor-fold: #6B6B6B;
-    --editor-fold-active: #BCBEC4;
     --editor-fold-placeholder-bg: #3C3C3C;
     --editor-fold-placeholder-fg: #8A8E96;
     --editor-fold-placeholder-hover-bg: #4A4A4A;
     --editor-fold-placeholder-hover-fg: #DFE1E5;
 
-    --editor-zoom-bg: #3C3C3C;
-    --editor-zoom-fg: #BCBEC4;
+    /* The zoom indicator */
     --editor-zoom-link: #548AF7;
     --editor-zoom-link-pressed: #3B6FD4;
-
-    --find-match-bg: #C87D2E;
-    --find-match-fg: #232323;
-    --search-excluded-fg: #6F737A;
-
-    --editor-occurrence-bg: #2F3A44;
-
-    --editor-selection-occurrence-bg: #26303A;
-
-    --syntax-keyword: #CC6C1D;
-    --syntax-keyword-control: #CC6C1D;
-    --syntax-keyword-operator: #CC6C1D;
-
-    /* Types are tinted here, unlike Islands: Eclipse Dark does. */
-    --syntax-type: #1290C3;
-    --syntax-type-parameter: #BFA4A4;
-
-    --syntax-type-interface: #80F2F6;
-    --syntax-type-enum: #CC81BA;
-    --syntax-type-enum-style: italic;
-    --syntax-type-builtin: #CC6C1D;
-    --syntax-type-qualifier: #CC6C1D;
-
-    --syntax-function: #A7EC21;
-    --syntax-function-builtin: #A7EC21;
-    --syntax-function-special: #1EB540;
-    --syntax-function-method: #1EB540;
-    --syntax-function-call: #A7EC21;
-    --syntax-function-static: #A7EC21;
-    --syntax-function-static-style: italic;
-
-    --syntax-string: #17C6A3;
-    --syntax-string-escape: #DB771D;
-    --syntax-string-special: #DB771D;
-
-    --syntax-number: #2AACB8;
-    --syntax-boolean: #CC6C1D;
-    --syntax-constant: #8DDAF8;
-    --syntax-constant-builtin: #CC6C1D;
-
-    --syntax-comment: #7A7E85;
-    --syntax-comment-doc: #808080;
-    --syntax-doc-tag: #8E8070;
-    --syntax-doc-value: #9A8C7C;
-    --syntax-doc-markup: #1E789B;
-    --syntax-doc-tag-style: italic;
-    --syntax-doc-tag-weight: bold;
-    --syntax-doc-value-style: normal;
-
-    --syntax-variable: #F2F250;
-    --syntax-variable-builtin: #CC6C1D;
-    --syntax-variable-parameter: #79ABFF;
-    --syntax-variable-member: #66E1F8;
-    --syntax-variable-captured: #66E1F8;
-    --syntax-captured-underline: #3C8FA3;
-
-    /* No mark on a reassigned local: Eclipse Dark bases it on the plain local, deliberately. */
-    --syntax-reassigned-underline: #00000000;
-    --syntax-parameter-reassigned-underline: #707D95;
-
-    --syntax-property: #66E1F8;
-    --syntax-attribute: #A0A0A0;
-    --syntax-tag: #CC6C1D;
-    --syntax-constructor: #1290C3;
-    --syntax-embedded: #BCBEC4;
-    --syntax-label: #CC6C1D;
-    --syntax-markup: #1E789B;
-
-    --syntax-module: #1290C3;
-    --syntax-error: #F75464;
-    --syntax-unresolved: #F75464;
-    --syntax-deprecated: #6F737A;
-    --syntax-unnecessary: #5E6269;
-
-    --syntax-operator: #E6E6FA;
-    --syntax-punctuation: #F9FAF4;
-    --syntax-punctuation-bracket: #F9FAF4;
-    --syntax-punctuation-delimiter: #F9FAF4;
-
-    --syntax-comment-style: normal;
-    --syntax-constant-style: italic;
-    --syntax-attribute-style: italic;
-    --syntax-keyword-weight: bold;
-    --syntax-constant-weight: bold;
-    --syntax-bracket-weight: bold;
-
-    --syntax-bracket: #17C6A3;
 }

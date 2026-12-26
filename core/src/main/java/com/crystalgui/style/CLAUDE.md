@@ -4,7 +4,7 @@
 
 ## Stack 2: Style — the cascade
 
-> **Full reference: `docs/CGUI_STYLE_RENDER_PIPELINE.md`.** This is the map, not the territory.
+> **Full reference: `dev-docs/CGUI_STYLE_RENDER_PIPELINE.md`.** This is the map, not the territory.
 > It's the largest stack in the engine.
 
 ### Origins
@@ -12,7 +12,7 @@
 `StyleOrigin` is priority-ordered: `DEFAULT(0) < USER_AGENT(1) < STYLESHEET(2) < INLINE(3) <
 IMPORTANT(4) < ANIMATION(5)`. Two are easy to get backwards and both are deliberate:
 
-- **`USER_AGENT`** is `default.css`, sitting *below* author sheets so a theme always wins at any
+- **`USER_AGENT`** is the built-in sheet, `ui/styles/crystal.css` and what it imports, sitting *below* author sheets so a theme always wins at any
   specificity — exactly how a browser's UA sheet behaves.
 - **`ANIMATION`** sits *above* `IMPORTANT` because a transition must be able to override an
   `!important` value mid-flight. Matches CSS Cascade L4/5.
@@ -37,6 +37,16 @@ and everything Java sets, above it for a tree further out (`::part()`), below it
 own shadow tree (`::slotted()`, `:host`). The higher wins; it's negated for `!important`, so there the inner wins. **An `unset` slot can win**, and then the property takes its inherited or initial value: what a `var()` that
 comes to nothing makes. Never read a null value as *no candidate*. `replaceOrPutCandidate` **no-ops when the pushed
 value is unchanged** — which is what makes widget-driven geometry feedback loops settle instead of oscillating.
+
+### What the style pass must not do
+
+- **Never call `computed()` inside it** (a listener, `computedChanged`, a check after resolving): it builds the
+  element's whole `ComputedStyle`, for every element. Read the one property with `getComputed`.
+- **A longhand that a shorthand resets on nearly every element is `elideReset()`** (the `background-*` seven): the
+  cascade stores its initial only where something else sets it.
+- **Nothing per rule tried may allocate**, as `::part()`'s name check once did with a `split`.
+
+Measure with `plan/crystalgui/css-selectors/tools/StyleBench.java`.
 
 ### Writing styles — the origin pipelines
 
@@ -72,32 +82,60 @@ Properties also carry change listeners — this is how `LayoutProperties.init()`
 property straight through to `TaffyBridge`.
 
 **Registered CSS properties** (`StylePropertyRegistry`) — the full set, alphabetically, so a missing
-entry is visible rather than merely absent: `backdrop-filter`, `background-blend-mode`, `bevel`, `background-color`, `background-image`, `background-tint`,
-`border-image-{source,slice,width,outset,repeat}`, `border-{top,right,bottom,left}-color`, `border-{top,right,bottom,left}-style`, `box-shadow`, `caret-color`, `caret-width`, `clip-path`, `color`,
-`cursor`, `cursor-image`, `cycle-period`, `fill-blend-mode`, `fill-break`, `fill-color`, `fill-image`, `fill-opacity`, `filter`,
-`font-family`, `font-palette`, `font-size`, `font-style`, `font-variant-emoji`, `font-weight`, `image-rendering`, `isolation`, `light-altitude`, `light-angle`, `line-height`, `mask`, `mask-composite`, `mask-size`,
-`mask-offset`, `mask-origin`, `mask-position`, `mix-blend-mode`, `object-fit`, `opacity`, `outline-color`, `outline-image-{source,slice,width,repeat}`, `outline-style`,
-`outline-offset-{top,right,bottom,left}`, `outline-width`, `overflow-x`, `overflow-y`, `overlay`, `overlay-size`,
-`overlay-origin`, `overlay-position`, `overlay-tint`, `overscroll-behavior`, `paint-order`, `picture-shadow`, `resize`, `satin`, `scroll-behavior`, `scroll-duration`,
+entry is visible rather than merely absent: `anchor-name`, `anchor-scope`, `border-collapse`, `border-spacing`, `caption-side`, `empty-cells`, `table-display`, `table-layout`, `break-{before,after,inside}`, `column-count`, `column-fill`, `{column,row}-rule-{width,style,color,break,visibility-items,inset-{cap,junction}-{start,end}}`, `rule-overlap`, `column-span`, `column-width`, `backface-visibility`, `perspective`, `perspective-origin`, `transform-box`, `transform-style`, `transform-origin-z`, `offset-{path,distance,rotate,anchor,position}`, `reading-flow`, `reading-order`, `interactivity`, `field-sizing`, `caret-animation`, `animation-{name,duration,timing-function,delay,delay-end,iteration-count,direction,fill-mode,play-state,composition,timeline,range-start,range-end}`, `scroll-timeline-{name,axis}`, `view-timeline-{name,axis,inset}`, `timeline-scope`, `animation-trigger`, `timeline-trigger-{name,source,activation-range-*,active-range-*}`, `trigger-scope`, `view-transition-class`, `view-transition-group`, `view-transition-name`, `view-transition-scope`, `position-anchor`, `position-area`, `position-try-fallbacks`, `position-try-order`, `position-visibility`, `backdrop-filter`, `background-blend-mode`, `bevel`, `background-color`, `background-image`, `background-tint`,
+`background-attachment`, `background-clip`, `background-origin`, `background-position-x`, `background-position-y`, `background-repeat`, `background-size`,
+`border-image-{source,slice,width,outset,repeat}`, `border-shape`, `border-{top,right,bottom,left}-color`, `border-{top,right,bottom,left}-style`, `box-shadow`, `caret-color`, `caret-shape`, `caret-width`, `clip-path`, `color`,
+`container-name`, `container-type`, `content`, `counter-{increment,reset,set}`, `corner-{top-left,top-right,bottom-right,bottom-left}-shape`, `cursor`, `cursor-image`, `cycle-period`, `fill-blend-mode`, `fill-break`, `fill-color`, `fill-image`, `fill-opacity`, `filter`,
+`font-family`, `font-feature-settings`, `font-kerning`, `font-language-override`, `font-optical-sizing`, `font-palette`, `font-size`, `font-size-adjust`, `font-style`, `font-synthesis-{weight,style,small-caps,position}`, `font-variant-{alternates,caps,east-asian,emoji,ligatures,numeric,position}`, `font-variation-settings`, `font-weight`, `font-width`, `text-box-edge`, `text-box-trim`, `vertical-align`, `image-rendering`, `interest-delay-{start,end}`, `isolation`, `letter-spacing`, `light-altitude`, `light-angle`, `line-clamp`, `line-height`, `mask-border-{source,slice,width,outset,repeat,mode}`, `mask-clip`, `mask-composite`, `mask-image`, `mask-mode`, `mask-repeat`, `mask-size`,
+`mask-offset`, `mask-origin`, `mask-position`, `mix-blend-mode`, `object-fit`, `object-position`, `opacity`, `order`, `pointer-events`, `outline-color`, `outline-image-{source,slice,width,repeat}`, `outline-style`,
+`outline-offset-{top,right,bottom,left}`, `outline-width`, `overflow-clip-margin`, `overflow-wrap`, `overflow-x`, `overflow-y`, `overlay`, `overlay-size`,
+`overlay-origin`, `overlay-position`, `overlay-tint`, `overscroll-behavior-{x,y}`, `paint-order`, `picture-shadow`, `quotes`, `resize`, `rotate`, `satin`, `scale`, `scroll-behavior`, `scroll-duration`, `overflow-anchor`, `position-scheme`, `scroll-axis-lock`, `scroll-initial-target`, `scroll-margin-{top,right,bottom,left}`, `scroll-marker-group`, `scroll-padding-{top,right,bottom,left}`, `scroll-snap-align`, `scroll-snap-stop`, `scroll-snap-type`, `scroll-target-group`, `scrollbar-gutter`, `scrollbar-color`, `scrollbar-width`,
 `selection-color`, `stroke-align`, `stroke-blend-mode`, `stroke-break`, `stroke-color`, `stroke-image`,
-`stroke-linejoin`, `stroke-opacity`, `stroke-width`, `text-align`, `text-decoration-color`, `text-decoration-line`,
-`text-offset-x`, `text-offset-y`, `text-overflow`, `text-raster`, `text-shadow`, `tooltip-delay`,
-`transform`, `transform-origin-x`, `transform-origin-y`, `transition`, `white-space`, `will-change`, `z-index`, `zoom` — plus the
+`stroke-linejoin`, `stroke-opacity`, `stroke-width`, `text-align`, `text-decoration-color`, `text-decoration-line`, `text-decoration-style`, `text-decoration-thickness`, `text-underline-offset`,
+`hanging-punctuation`, `hyphenate-character`, `hyphenate-limit-chars`, `hyphens`, `line-break`, `max-lines`, `tab-size`, `text-align-last`, `text-autospace`, `text-decoration-inset`, `text-decoration-skip-ink`, `text-emphasis-{color,position,style}`, `text-indent`, `text-justify`, `text-spacing-trim`, `text-underline-position`, `text-offset-x`, `text-offset-y`, `text-overflow`, `text-raster`, `text-shadow`, `text-transform`, `text-wrap-style`, `tooltip-delay`,
+`user-select`, `transform`, `translate`, `transform-origin-x`, `transform-origin-y`, `transition`, `transition-{property,duration,timing-function,delay,behavior}`, `interpolate-size`, `visibility`, `white-space`, `will-change`, `word-break`, `word-spacing`, `z-index`, `zoom` — plus the
 whole layout set from `LayoutProperties`.
 
 > **Shorthands are NOT in that list**, because they are not registered: each is a `Shorthand` in `Shorthands`, which
-> `DeclarationParser` asks before the registry and `TransitionEngine` asks for `transition: <shorthand>`. A new one is
+> `DeclarationParser` asks before the registry and the `AnimationEngine` asks for `transition: <shorthand>`. A new one is
 > a line in `Shorthands.ALL`; it sets every longhand it names, an omitted part at its initial value, as CSS does.
-> `mask` sets `mask-image` and `mask-composite`; `mask-image` is the property named `mask`. `cursor: [url() [x y],]* <keyword>` sets `cursor` and `cursor-image`, the
-> pictures (first frame, 128 px at most); `GeneralGroup.cursor` sets both. `list-style-image` and `content` are no
-> properties: there are no lists or generated content.
+> `mask` sets `mask-image`, `-composite`, `-position`, `-size`, `-repeat` and `-origin`. `cursor: [url() [x y],]* <keyword>` sets `cursor` and `cursor-image`, the
+> pictures (128 px at most; an animated one plays); `GeneralGroup.cursor` sets both. `list-style-image` is no property:
+> there are no lists.
 >
 > **Some longhands are not written by name**: `cursor-image`, `text-offset-x`/`-y`, `transform-origin-x`/`-y`, the eight
 > `border-*-radius-x`/`-y` and `outline-offset-<edge>` are this engine's, not CSS's, so `setAuthoredThrough` sends a
 > sheet to the shorthand while `byName` keeps resolving them, which `InlineStyleCodec` requires.
 >
+> **Values are the web's alone.** A keyword is hyphenated (`flex_start` is nothing), and what CSS refuses is refused:
+> `StyleProperty.refusing(CssRefusals...)` where the value type could hold it, `parsing(...)` where CSS spells a value
+> differently from the Java constant (`nowrap`, `normal`, `row dense`). `WebFormsTest` holds the list.
+> **`text-decoration-*` is not inherited**: `UIText` draws its ancestors' decorations, and a change repaints below.
+>
 > **A colour whose CSS initial is `currentcolor`** (border sides, outline, caret, text decoration, stroke, fill) is a
 > `StyleColorProperty` holding a `StyleColor`; read the ARGB to paint with `ComputedStyle.argb(property)`.
+
+> **`WebCompat` holds the web's properties that are read and kept and draw nothing** (`float`, `contain`, `writing-mode`,
+> `list-style`, `touch-action`, `accent-color`...), each with Chromium's grammar and initial value, as text; its class javadoc says which
+> have no counterpart here and which could be given an effect. Give one an effect by moving it out into its own typed
+> property, never by reading the string.
+
+> **Aliases are not registered either.** `PropertyAliases` maps Chromium's other spellings (`-webkit-transform`,
+> `-webkit-box-shadow`, `word-wrap`...) to the property, and `StylePropertyRegistry.byName` and `Shorthands.byName` fall
+> back to it, after the name's own lookup. A new place that reads a property name from text calls one of those, or
+> `PropertyAliases.canonical` (a `transition` list does): never `PROPERTIES_BY_NAME` or a raw string compare.
+>
+> **The `-webkit-` names with no standard twin** are four kinds: an alias with a value word mapped (`PropertyAliases.value`:
+> `-webkit-box-pack: justify`, `-webkit-column-break-*: always`); the old box's axis and direction
+> (`LegacyBoxProperties`, read by `BoxStyle`, with `display: -webkit-box` expanded in `DeclarationParser`); one axis of a
+> pair (`WebkitAxisProperties`, read where the pair is: `TableLayout`, `BoxTree`); and properties that draw nothing here
+> (`WebkitInertProperties`: they cascade and inherit, so a sheet loads whole). `-webkit-text-security` is `TextSecurity`,
+> read by `UIText.ownContent`.
+>
+> **`AcceptedProperties`** are Chromium's unprefixed properties that draw nothing here (`speak`, `color-rendering`,
+> `app-region`...): registered with Chromium's own keywords so a sheet loads whole and `@supports`
+> answers as Chromium does. A property there that comes to draw something moves out of it. `clip` is an alias of
+> `clip-path` (`rect()`), `text-spacing` and `page-break-*` are shorthands.
 
 > **Renaming one is a DATA migration, not a rename.** `InlineStyleCodec` refuses a document naming a
 > property it does not know — `CgCodecException: Unknown style property 'gap-all'` — rather than skipping
@@ -191,8 +229,8 @@ came out 166px tall with its rows in the top 43 and nothing errored.
 | `flex-direction` | `COLUMN` | `row` |
 | `flex-shrink` | `0` | `1` |
 | `box-sizing` | `BORDER_BOX` | `content-box` |
-| `align-content` | `FLEX_START` | `stretch` |
-| `min-size` | `0` both axes | `auto` |
+| `align-content` | `FLEX_START` on a flexbox; a grid's is CSS's | `normal`, which stretches |
+| `min-size` | `0` both axes; in a grid, `auto` until it's set | `auto` |
 
 `border-box` is a project choice matching the common UI-framework convention (Bootstrap et al.) where
 a declared width already includes padding+border. It happens to match Taffy's own default too, but is
@@ -265,12 +303,42 @@ paints the whole paragraph. `::part` arrived with spike S2 (`plan/engine-rewrite
 **`::highlight(name)`** — the CSS Custom Highlight API, for styling text
 ranges without wrapping them in elements. It never matches the originating element (that is what
 `matchesOriginating` is for), and `StyleEngine` cascades it into a `HighlightStyle` kept apart from
-`ElementStyle`. `::before`/`::after` are rejected at parse time — shadow parts are the substitute.
+`ElementStyle`. **`::before` and `::after` are two reserved highlight names that also take `content`** (`GeneratedContent`): a text
+element shapes the string around its own text. `counter()` and the quote words are written by `ui.dom.CounterWalk`, a
+walk of the whole flat tree after a style pass, made only once a pseudo has used one. A box's own animation of `content`
+or of a variable its `counter-*` reads wins over the rules (`UIElement.pseudoContent`, `pseudoCounters`).
 
-**Not supported:** attribute selectors, `@media`, and `:host-context()`. Attribute selectors would have to be
-in `SharingTests`.
+**On a container the two are real elements** (`GeneratedBox`, a `UIText`), in a second shadow root, so no program
+walking `children()` sees them and their events are retargeted. `composedChildren()` is `[before, flat, after]`. They
+match only their owner's pseudo rules (`matchGenerated`), never share a match, and re-match with their owner
+(`markThrough`). An element that draws its own content (`Measurable`) gets none.
 
-`PseudoClasses` — every built-in state, from `:hover` to `:popover-open` (`docs/CGUI_WIDGETS.md` has the table) —
+**An attribute selector reads `Styleable.attributeText`** (a declared `ui.dom.Attribute`), is in `SharingTests`, and a
+change to a name a sheet asks for re-matches the whole tree.
+
+**`@layer` is a rank inside the tree's `context`** (`StyleEngine.layerRanks`), so `!important` reverses it with no
+code of its own. **Nesting is expanded by `CssSyntax`**, so nothing after it knows about `&`.
+
+**Math is folded before any parser sees it** (`CssMath.fold`, in `DeclarationParser`, `var()` substitution and after
+`em` or viewport units become pixels), so a value type never reads `calc()` itself. A mix of percentages and pixels
+stays a `CalcExpression`, which Taffy dimensions and `LengthPercent` take.
+
+**`@media` is asked as rules are matched** (`StyleEngine.viewport`, given by the document before its style pass); a
+resize re-matches everything only when an answer moves.
+
+**`@container` is a rule's condition too**, answered against the nearest `container-type` ancestor's last laid-out
+size (`containersResized`, one more style and layout where it moved). Any sheet with one turns style sharing off.
+
+`::backdrop` chooses a modal dialog's scrim besides its own rules (`setBackdrop`).
+
+**`::scroll-marker`, `::scroll-marker-group` and `::scroll-button()` are generated elements too** (`ui.dom.ScrollControls`),
+but the group and buttons are laid out as their scroll container's siblings, and a marker lives in the group while it
+matches the rules of the item it stands for. A state after one (`::scroll-marker:target-current`) is the generated
+element's own.
+
+**Not supported:** `:host-context()`.
+
+`PseudoClasses` — every built-in state, from `:hover` to `:popover-open` (`dev-docs/CGUI_WIDGETS.md` has the table) —
 each bound to a real `UINode` getter. **A widget gets a pseudo-class for free by overriding the
 getter**; `Tab.isChecked()` is the whole implementation of `tab:checked`. **One with a state CSS doesn't have uses
 `setState(name, on)`**, which `:state(name)` reads.
@@ -284,7 +352,8 @@ getter**; `Tab.isChecked()` is the whole implementation of `tab:checked`. **One 
   resolved, so they name resource ids.
 - **`@import` reads another sheet first**, from the classpath, resource packs or the web: `@import "sub/colors.css";`
   or `url()`, relative to the importing file, at the top of the sheet only. Not taken, with a warning: conditions,
-  layers, `data:` addresses, a cycle, a chain past 16. `StyleSheetRegistry.reload` of an imported file reads
+  `data:` addresses, a cycle, a chain past 16. `layer(name)` or `layer` after
+  the address puts the whole file in a layer. `StyleSheetRegistry.reload` of an imported file reads
   its importers again; `source()` is the sheet's own text, and a theme's variables do not follow imports.
 - **A sheet importing one from the web has no rules until it lands** (`WebSheets`), then is read again at its next use, moving
   `revision()`, which `StyleEngine` re-matches on. One that fails is left out and the rest applies. A web sheet's
@@ -307,10 +376,16 @@ getter**; `Tab.isChecked()` is the whole implementation of `tab:checked`. **One 
   (`CssSourceModel.Rule.scoped`).
 - `@font-face` — a `FontFaceRule` each, declared into `FontFaces` when the sheet parses; the family is then a
   `font-family` entry in every document. `CGUI_STYLE_RENDER_PIPELINE.md` §8c′.
+  Its `adjust()` keeps `font-display`, `font-stretch`, `size-adjust`, the metric overrides and the feature and
+  variation settings, checked and not yet drawn with.
+- `@counter-style` — a `CounterStyleRule` each (CSS Counter Styles 3's algorithms), declared into `CounterStyles` as
+  `@font-face` is; `counter(name, style)` finds the style by name when it writes the number, so a later sheet's rule
+  counts. `@page` is read and does nothing: nothing here prints. `@view-transition { navigation: auto; types: ... }` makes a
+  `Navigator`'s page changes view transitions (`ViewTransitionRule`, read from a sheet's own text).
 - `StyleSheet.DEFAULT` — the user-agent sheet (see the headless trap above). **Not applied
   automatically**: a host calls `UiThemeManager.getInstance().installInto(document.styles())`, which adds it with the
   theme slots. A test that only needs the sheet calls `document.styles().addStylesheet(StyleSheet.DEFAULT)`. One that
-  asserts on `default.css` behaviour without it silently exercises no CSS and passes for the wrong reason.
+  asserts on its behaviour without it silently exercises no CSS and passes for the wrong reason.
 
 ### `StyleEngine` — the per-window driver
 
@@ -337,6 +412,24 @@ Ask for the cheapest that covers the change:
 > Sheet order is registration order, and re-adding a sheet **appends** it — i.e. at the *highest*
 > priority. This matters for any runtime theme switch.
 
+### Values that differ per element
+
+A matched value is shared by every element its rule chooses. These are worked out for each one in
+`StyleEngine.resolve`, and the `Resolved` remembers what it was worked out from:
+
+| Value | Worked out from | Marked again by |
+|---|---|---|
+| `em` (`FontRelative`; `FontRelativeValue` for a value with `em` among its words) | the font size | `markFontRelative` |
+| `bolder`, `lighter` | the inherited weight | `markWeightRelative` |
+| `currentcolor` on a plain colour property (`CurrentColorValue`) | the element's `color`, or the inherited one on `color` itself | `markColorRelative` |
+| viewport and container units | the screen or container | `remeasure`, `containersResized` |
+
+**A new one needs all three**: deferred in `matched()`, in the `Resolved` and its reuse test, and marked from
+`UIElement.computedChanged`. Miss the last and a child keeps the value of a parent that moved. A property whose CSS
+initial is `currentcolor` is a `StyleColorProperty` instead and resolves at paint.
+
+**`@property`** is applied over each element's environment (`registeredIn`), and costs nothing in a document with none.
+
 ### Variables and themes
 
 `style/variable/` and `style/theme/`. An element's `StyleEnvironment` is its theme's `VariableTable`, shared by everything
@@ -351,10 +444,60 @@ in that theme, under the few variables that rules or inline styles defined.
 
 ### Transitions
 
-`transition: <prop> <dur> <easing>` on any property with `allowTransition`. `TransitionEngine` writes
-at `ANIMATION` origin via `startAnimationSlot`/`tickAnimationSlot`/`endAnimationSlot`. Easings are CrystalGraphics'
+`transition: <prop> <dur> <easing>` on any property with `allowTransition`. **One engine, `AnimationEngine`, runs
+transitions and animations**: a transition is an `Animation` whose effect is two keyframes, from and to, sampled in the
+web's composite order (transitions, then CSS animations, then Java's; a later one wins a property) and written at
+`ANIMATION` origin via `startAnimationSlot`/`tickAnimationSlot`/`endAnimationSlot`. Easings are CrystalGraphics'
 shared stack, `com.crystalgraphics.easing`: `CgEasing`, the library `CgEasings` (Penner's families, CSS's keywords,
 `cubicBezier`, `linear`, `bake`), `CgCubicBezier`, `CgPiecewiseLinear`, and `CgKeyframes` for eased keyframes.
+
+### Animations
+
+`style/animation/` — `@keyframes` (kept per sheet, the last sheet's wins) and the `animation-*` longhands.
+`AnimationEngine` writes the same `ANIMATION` slot transitions do, after them, so an animation wins a property both
+move. It is told of a change by `ElementStyle.resolveTouched`, and `UIElement.onAnimation` says start, iteration and
+end. `display: none` on the element or anything it is in cancels its CSS animations (`Animated.hidden`, looked at each tick), and shown
+or attached again they are new ones; one whose keyframes move `display` is left to play.
+
+**From Java**: `UIElement.animate(keyframes, timing)` and `getAnimations()` give `Animation` objects (play, pause, seek,
+rate, reverse, finish, cancel, `commitStyles`). An `Animation` holds the engine's own state for it (`Running`), so a CSS
+animation or transition is controlled the same way, through the same fields. `new Animation(effect, timeline)` is idle
+until it plays, which finds the engine of its effect's target; `effect(...)` and `timeline(...)` change a running one
+at the time it is at. A script animation (`Running.scripted`) survives a re-read of the style; a CSS one you play or pause stays
+so (`userPlayState`) until the CSS stops asking for it. Times are milliseconds at the API, nanoseconds inside.
+`Timeline`s (`DocumentTimeline`, `ScrollTimeline`, `ViewTimeline`, and `DrivenTimeline`, whose progress Java sets and
+`DrivenTimeline.publish` names for `animation-timeline`) and `TimelineTrigger` are the Java forms of
+`animation-timeline` and `timeline-trigger`: an `AnimationTimeline` with a `source` element is what the engine reads. A
+`KeyframesRule` (`StyleSheet.keyframesRule`) edits `@keyframes` live.
+
+**A registered variable moves too**: `VariableProperty` is a custom property as a `StyleProperty<String>`, blended by its `@property`
+syntax (`TypedValue.mix`). It has no slot: what an animation shows is `ElementStyle.animateVariable`, laid over the environment the
+cascade settled (`settledEnvironment()`), and `StyleEngine` drains once more after the tick so what uses it has this frame's
+value. A transition starts in `StyleEngine.glide`, before the match is applied, from the `transition` the match brings.
+
+**Groups** (`GroupEffect`, `SequenceEffect`: Web Animations Level 2) play several effects as one `Animation`. The engine
+keeps a group's root `Running` in its own list (`groups`), settled each tick before anything samples, and a keyframe leaf on
+each element whose time is its parent's transformed time (`cur` through `parent`; `UNRESOLVED` where the group clips it). A
+leaf is never taken off at its own end, and is promoted only while every group above it maps time linearly
+(`linearOffset`). `SequenceTimeline` holds and seeks the animations it follows to a `CgSequencePlayer`'s playhead each
+frame. **A finished animation's time holds at its end** (`timeNanos`), unless it was sought there: the web's finished
+state.
+
+**One clock, the document's**: `UIDocument.timeline()` (`StyleEngine.getTimeline()`) is the host's time
+(`DocumentTimeline.hostNanos()`: `CgFrameClock`, or the wall until a host has advanced it, as in a test) read
+once at the start of each frame and style pass, through the document's own pause and playback rate. Both engines, view
+transitions and every motion written in Java (`UIDocument.timeOf(element)`, in seconds as `scheduler()` takes) read it, never `System.nanoTime`. A test
+gives its document a clock of its own, `document.timeline().virtualClock(() -> now)`; nothing swaps the process's.
+
+**The compositor plays what the engine promotes**, by Chromium's rule: a transform or opacity animation on a box, at a
+document rate of 1, where a compositor presents the document (`AnimationEngine.promoted()`). It starts pending, at the
+present of the frame carrying it; what started in that frame waits with it. A box inside a kept picture (a moving
+window's, `Box.insideKeptSurface`), a motion path, `transform-box: content`, a z origin, or two animations moving one
+property keep it on the document; glass is promoted, its backdrop read where it is moved. A promoted box's restyle in its
+transform and opacity alone repaints nothing (`BoxTree.restyled`). It is drawn in place under its movable node, its fade an effect
+node where its opacity folds (Chromium's layer with no render surface), and keeps a surface of its own only when asked
+(`will-change: transform`, following the pointer, a `Surface.Owner`); faded in from 0, it is painted all the same. `-Dcrystalgui.animation.compositor=false` turns
+promotion off, for an A/B.
 
 ### `transform`
 
@@ -371,5 +514,7 @@ and a field-per-function decomposition cannot represent the difference at all.
 - `applyTo` is the **single definition** used by both the hit-test transform chain and the render
   `PoseStack`. They must produce an identical matrix or clicks land somewhere other than what the user
   sees.
-- Divergences: `matrix()` unsupported; axis variants (`translateX`) **collapse** into their
+- **In perspective the canvas cannot draw a box**: `BoxPainter` draws it flat into `CgCanvas.projectedLayer`. A box's
+  `worldToLocal` is then its plane's inverse, so divide by `w` (`Transform2D.flat`) wherever a point goes through it.
+- Divergences: `matrix()` is read as the functions composing to it; axis variants (`translateX`) **collapse** into their
   two-argument form at parse time, so they interpolate against each other instead of snapping.

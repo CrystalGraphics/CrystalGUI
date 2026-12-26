@@ -41,9 +41,7 @@ public final class LengthField extends ValueControl<String> implements Refillabl
 
     public static final Name NAME = Name.of("lengthfield");
 
-    /** The row: the number, then the unit. */
-    public static final String FIELD_CLASS = "__length-field__";
-    public static final String UNIT_CLASS = "__length-unit__";
+    public static final String UNIT_CLASS = "length-unit";
 
     /** The keyword units, which carry no number. */
     public static final String AUTO = "auto";
@@ -69,7 +67,6 @@ public final class LengthField extends ValueControl<String> implements Refillabl
     public LengthField(String id, List<String> units) {
         super(NAME, ConfigDescriptor.text(id, ""), "");
         this.units = units.isEmpty() ? List.of("px") : units;
-        addClass(FIELD_CLASS);
 
         number = new NumberControl(ConfigDescriptor.number(id + ".n", "")
                 .scrubRate(SCRUB_RATE).step(1f).decimals(2).placeholder(AUTO), 0d);

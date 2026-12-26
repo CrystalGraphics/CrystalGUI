@@ -6,7 +6,7 @@
 # at scale 4, and the cards are as big on the page as text/effects'.
 
 page = "docs/css/reference/text/lines-and-wrapping.md"
-images = "images/css/reference/text/lines-and-wrapping"
+images = "docs/images/css/reference/text/lines-and-wrapping"
 examples = []
 
 [defaults]
@@ -77,9 +77,26 @@ panel = [
     { css = "white-space: nowrap;" },
 ]
 
-# A text box sized by its line-height: the built-in 32px height is replaced with auto
+# A wrapped title at four line heights, its element outlined
 [[picture]]
 name = "line-height"
+like = "lines-and-wrapping"
+columns = 2
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 360px; height: 170px; align-items: center; justify-content: center; background: #1e2227; }
+.scene .card { width: 300px; }
+"""
+panel = [
+    { css = "line-height: normal;" },
+    { css = "line-height: 1;" },
+    { css = "line-height: 1.5;" },
+    { css = "line-height: 2;" },
+]
+
+# A text box sized by its line-height: the built-in 32px height is replaced with auto
+[[picture]]
+name = "line-height-field"
 columns = 1
 stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "textfield", class = "field", text = "Feed the wolves" }] }] }
 css = """
@@ -104,21 +121,31 @@ panel = [
     { css = "text-align: right;" },
 ]
 
-# The limit: wrapped lines move together, each starting where the widest one starts
+# Each line of a wrapped title is placed on its own
 [[picture]]
 name = "text-align-wrapped"
 like = "lines-and-wrapping"
 columns = 1
-# A wider card, and a long last word that wraps early, so the widest line leaves plenty of room to move the block
-stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "Feed the wolves at Silverpinefrostlakeshore" }] }] }] }
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "Feed the wolves at the frozen lake before nightfall" }] }] }] }
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 560px; height: 190px; justify-content: center; padding-left: 20px; background: #1e2227; }
-.scene .card { width: 460px; }
+.scene { width: 520px; height: 190px; justify-content: center; padding-left: 20px; background: #1e2227; }
+.scene .card { width: 360px; }
 """
 panel = [
+    { css = "text-align: left;" },
     { css = "text-align: center;" },
     { css = "text-align: right;" },
+]
+
+[[picture]]
+name = "letter-spacing"
+columns = 2
+panel = [
+    { css = "letter-spacing: normal;" },
+    { css = "letter-spacing: 4px;" },
+    { css = "letter-spacing: 12px;" },
+    { css = "letter-spacing: -3px;" },
 ]
 
 [[picture]]
@@ -139,6 +166,57 @@ panel = [
     { css = "width: 120px;\nwhite-space: nowrap;\ntext-overflow: ellipsis;" },
 ]
 
+[[picture]]
+name = "text-wrap"
+like = "lines-and-wrapping"
+columns = 2
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "Feed the wolves at night" }] }] }] }
+panel = [
+    { css = "text-align: center;" },
+    { css = "text-align: center;\ntext-wrap: balance;" },
+]
+
+[[picture]]
+name = "overflow-wrap"
+like = "lines-and-wrapping"
+columns = 2
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "Visit Llanfairpwllgwyngyllgogery today" }] }] }] }
+panel = [
+    { css = "overflow-wrap: break-word;" },
+    { css = "overflow-wrap: normal;" },
+]
+
+[[picture]]
+name = "word-break"
+like = "lines-and-wrapping"
+columns = 2
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "Visit Llanfairpwllgwyngyllgogery today" }] }] }] }
+panel = [
+    { css = "word-break: normal;" },
+    { css = "word-break: break-all;" },
+]
+
+[[picture]]
+name = "word-break-keep-all"
+like = "lines-and-wrapping"
+columns = 2
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "버섯 열 개를 모은 다음 야영지로 돌아가세요" }] }] }] }
+panel = [
+    { css = "word-break: normal;" },
+    { css = "word-break: keep-all;" },
+]
+
+[[picture]]
+name = "line-clamp"
+like = "lines-and-wrapping"
+columns = 1
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "Feed the wolves at the frozen lake before night falls" }] }] }] }
+panel = [
+    { css = "line-clamp: none;" },
+    { css = "line-clamp: 1;" },
+    { css = "line-clamp: 2;" },
+]
+
 # A big word with its UIText's edges dashed: the letters move, the element doesn't
 [[picture]]
 name = "text-offset"
@@ -148,6 +226,8 @@ panel = [
     { css = "text-offset: 0;" },
     { css = "text-offset: 0 8px;" },
     { css = "text-offset: 8px 0;" },
+    { css = "text-offset: 0 -8px;" },
+    { css = "font-family:\n  \"Minecraft\";" },
     { css = "font-family:\n  \"Minecraft\";\ntext-offset: 0 2px;" },
 ]
 
@@ -178,3 +258,227 @@ panel = [
     { css = "text-decoration-line: underline;" },
     { css = "text-decoration-line: underline;\ntext-decoration-color: tomato;" },
 ]
+
+[[picture]]
+name = "text-decoration-style"
+like = "text-decoration-color"
+columns = 2
+panel = [
+    { css = "text-decoration: underline 6px solid;" },
+    { css = "text-decoration: underline 6px double;" },
+    { css = "text-decoration: underline 6px dotted;" },
+    { css = "text-decoration: underline 6px dashed;" },
+    { css = "text-decoration: underline 6px wavy;" },
+]
+
+[[picture]]
+name = "text-decoration-thickness"
+like = "text-decoration-color"
+columns = 3
+panel = [
+    { css = "text-decoration-line: underline;" },
+    { css = "text-decoration-line: underline;\ntext-decoration-thickness: 10px;" },
+    { css = "text-decoration-line: underline;\ntext-decoration-thickness: 18px;" },
+]
+
+[[picture]]
+name = "text-underline-offset"
+like = "text-decoration-color"
+columns = 3
+panel = [
+    { css = "text-decoration-line: underline;" },
+    { css = "text-decoration-line: underline;\ntext-underline-offset: 0px;" },
+    { css = "text-decoration-line: underline;\ntext-underline-offset: 22px;" },
+]
+
+[[picture]]
+name = "word-spacing"
+like = "lines-and-wrapping"
+columns = 2
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "Feed the wolves" }] }] }] }
+panel = [
+    { css = "word-spacing: normal;" },
+    { css = "word-spacing: 12px;" },
+    { css = "word-spacing: 30px;" },
+    { css = "word-spacing: -6px;" },
+]
+
+# ── Filled lines, indents, tabs and hyphens ─────────────────────────────────────────────────────────────────────────
+
+[[picture]]
+name = "text-align-justify"
+like = "text-align-wrapped"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "Feed the wolves at the frozen lake before the long cold night" }] }] }] }
+panel = [
+    { css = "text-align: left;" },
+    { css = "text-align: justify;" },
+    { css = "text-align: justify-all;" },
+]
+
+[[picture]]
+name = "text-align-last"
+like = "text-align-justify"
+columns = 2
+panel = [
+    { css = "text-align: justify;\ntext-align-last: auto;" },
+    { css = "text-align: justify;\ntext-align-last: center;" },
+    { css = "text-align: justify;\ntext-align-last: right;" },
+    { css = "text-align: justify;\ntext-align-last: justify;" },
+]
+
+[[picture]]
+name = "text-justify"
+like = "text-align-justify"
+panel = [
+    { css = "text-align: justify;\ntext-justify: inter-word;" },
+    { css = "text-align: justify;\ntext-justify: inter-character;" },
+]
+
+[[picture]]
+name = "text-indent"
+like = "text-align-wrapped"
+columns = 2
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "Feed the wolves at the frozen lake.\nThen walk back to your camp." }] }] }] }
+panel = [
+    { css = "text-indent: 0;" },
+    { css = "text-indent: 2em;" },
+    { css = "text-indent: 2em hanging;" },
+    { css = "text-indent: 2em each-line;" },
+]
+
+[[picture]]
+name = "tab-size"
+like = "text-align-wrapped"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "sword\t12\nlamp\t3\nrope\t7" }] }] }] }
+panel = [
+    { css = "tab-size: 8;" },
+    { css = "tab-size: 20;" },
+    { css = "tab-size: 200px;" },
+]
+
+[[picture]]
+name = "hyphens"
+like = "text-align-wrapped"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "The village celebrates every adventurer's extraordinary accomplishments", attrs = { lang = "en" } }] }] }] }
+panel = [
+    { css = "text-align: justify;\nhyphens: manual;" },
+    { css = "text-align: justify;\nhyphens: auto;" },
+]
+
+[[picture]]
+name = "hyphenate-limit-chars"
+like = "hyphens"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "Adventurers occasionally underestimate the temperature of mountainous country", attrs = { lang = "en" } }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 520px; height: 190px; justify-content: center; padding-left: 20px; background: #1e2227; }
+.scene .card { width: 360px; }
+"""
+panel = [
+    { css = "text-align: justify;\nhyphens: auto;" },
+    { css = "text-align: justify;\nhyphens: auto;\nhyphenate-limit-chars: 12 4 4;" },
+]
+
+[[picture]]
+name = "hyphenate-character"
+like = "text-align-wrapped"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "Visit Llanfairpwll­gwyngyllgogery" }] }] }] }
+panel = [
+    { css = "hyphenate-character: auto;" },
+    { css = "hyphenate-character: \"=\";" },
+    { css = "hyphenate-character: \"\";" },
+]
+
+[[picture]]
+name = "line-clamp-marker"
+like = "text-align-wrapped"
+panel = [
+    { css = "line-clamp: 2;" },
+    { css = "line-clamp: 2 \" [more]\";" },
+    { css = "line-clamp: 2 no-ellipsis;" },
+]
+
+[[picture]]
+name = "max-lines"
+like = "line-clamp"
+panel = [
+    { css = "max-lines: none;" },
+    { css = "max-lines: 2;" },
+]
+
+# ── Lines on the text ───────────────────────────────────────────────────────────────────────────────────────────────
+
+[[picture]]
+name = "text-decoration-errors"
+like = "text-decoration-style"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "Wolvs" }] }] }] }
+panel = [
+    { css = "text-decoration-line: spelling-error;" },
+    { css = "text-decoration-line: grammar-error;" },
+]
+
+[[picture]]
+name = "text-underline-position"
+like = "text-decoration-style"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "gypsy" }] }] }] }
+panel = [
+    { css = "text-decoration-line: underline;\ntext-underline-position: auto;" },
+    { css = "text-decoration-line: underline;\ntext-underline-position: under;" },
+]
+
+[[picture]]
+name = "text-decoration-skip-ink"
+like = "text-underline-position"
+panel = [
+    { css = "text-decoration-line: underline;\ntext-decoration-skip-ink: none;" },
+    { css = "text-decoration-line: underline;\ntext-decoration-skip-ink: auto;" },
+]
+
+[[picture]]
+name = "text-decoration-inset"
+like = "text-decoration-style"
+panel = [
+    { css = "text-decoration-line: underline;\ntext-decoration-inset: 0;" },
+    { css = "text-decoration-line: underline;\ntext-decoration-inset: 20px;" },
+    { css = "text-decoration-line: underline;\ntext-decoration-inset: -16px;" },
+]
+
+[[picture]]
+name = "white-space-collapse"
+window = [20, 20, 820, 520]
+stage = { class = "stage", children = [{ class = "card", children = [{ kind = "text", class = "story", text = """
+The wolves   came
+at   night.""" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { flex-direction: row; flex-wrap: wrap; width: 752px; gap: 16px; padding: 16px; background: #1e2227; }
+.card { width: 352px; height: 200px; align-items: center; justify-content: center; background: #475569; }
+text { color: #f8fafc; font-size: 24px; }
+
+.card { height: 160px; }
+.story { font-size: 26px; }
+"""
+on = ".story"
+crop = ".card"
+around = 0
+columns = 2
+panel = [{ css = "white-space-collapse: preserve;" }, { css = "white-space-collapse: collapse;" }, { css = "white-space-collapse: preserve-breaks;" }]
+
+[[picture]]
+name = "text-wrap-style"
+window = [20, 20, 820, 520]
+stage = { class = "stage", children = [{ class = "card", children = [{ kind = "text", class = "heading", text = "The wolves came down at night" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { flex-direction: row; flex-wrap: wrap; width: 752px; gap: 16px; padding: 16px; background: #1e2227; }
+.card { width: 352px; height: 200px; align-items: center; justify-content: center; background: #475569; }
+text { color: #f8fafc; font-size: 24px; }
+
+.card { height: 170px; }
+.heading { width: 318px; font-size: 27px; text-align: center; }
+"""
+on = ".heading"
+crop = ".card"
+around = 0
+columns = 2
+panel = [{ css = "text-wrap-style: auto;" }, { css = "text-wrap-style: balance;" }]

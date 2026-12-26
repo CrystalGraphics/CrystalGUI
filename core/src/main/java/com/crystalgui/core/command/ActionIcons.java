@@ -1,6 +1,5 @@
 package com.crystalgui.core.command;
 
-import com.crystalgui.core.command.ActionIcons;
 /**
  * The names of the shipped action marks — what {@link Command#icon} and {@code ActionButton.icon} take.
  *
@@ -17,7 +16,7 @@ import com.crystalgui.core.command.ActionIcons;
  * turns that into a compile error, which is the whole of the argument.</p>
  *
  * <p>The ids were literals in twelve files before this existed, several of them repeated — `copy` in
- * three, `collapseAll` in six.</p>
+ * three, `collapse-all` in six.</p>
  *
  * <h3>Only marks that follow the cascade belong here</h3>
  *
@@ -34,9 +33,9 @@ import com.crystalgui.core.command.ActionIcons;
  */
 public final class ActionIcons {
 
-    private static final String ACTION = "crystalgui:general/action/";
+    private static final String ACTION = "crystalgui:actions/";
     /** Shapes rather than verbs — the Main Preview's meshes. Ours; the set has none. */
-    private static final String MESH = "crystalgui:nodes/mesh/";
+    private static final String MESH = "crystalgui:meshes/";
 
     // Clipboard — the three marks a reader already knows, and the only ones IntelliJ puts in a context menu.
     public static final String CUT = ACTION + "cut";
@@ -54,32 +53,32 @@ public final class ActionIcons {
     public static final String SETTINGS = ACTION + "settings";
 
     // Coloured — see COLOURED below before using one.
-    public static final String INTENTION_BULB = ACTION + "intentionBulb";
-    public static final String ADD_FILE = ACTION + "addFile";
-    public static final String ADD_DIRECTORY = ACTION + "addDirectory";
+    public static final String INTENTION_BULB = ACTION + "quick-fix";
+    public static final String ADD_FILE = ACTION + "add-file";
+    public static final String ADD_DIRECTORY = ACTION + "add-folder";
 
     // Tree and panel title actions.
     public static final String EDIT = ACTION + "edit";
     public static final String ADD = ACTION + "add";
     /** Every verb that destroys the thing it names — Delete, Delete Group, Remove, Remove from Group. */
     public static final String DELETE = ACTION + "delete";
-    public static final String EXPAND_ALL = ACTION + "expandAll";
-    public static final String COLLAPSE_ALL = ACTION + "collapseAll";
+    public static final String EXPAND_ALL = ACTION + "expand-all";
+    public static final String COLLAPSE_ALL = ACTION + "collapse-all";
     public static final String LOCATE = ACTION + "locate";
 
     /** The transform box with its corner handles — ours; the set has no free-transform mark. */
-    public static final String FREE_TRANSFORM = ACTION + "freeTransform";
+    public static final String FREE_TRANSFORM = ACTION + "free-transform";
 
     /** A text field with its caret — ours; the set has no rename mark. */
     public static final String RENAME = ACTION + "rename";
     /** Copy's two sheets with a plus on the front one — ours. */
     public static final String DUPLICATE = ACTION + "duplicate";
     /** The set's {@code copy} with a selector's {@code #} in place of its text lines. */
-    public static final String COPY_SELECTOR = ACTION + "copySelector";
+    public static final String COPY_SELECTOR = ACTION + "copy-selector";
     /** The set's {@code copy} with two sliders in place of its text lines — a style, not content. */
-    public static final String COPY_ATTRIBUTES = ACTION + "copyAttributes";
+    public static final String COPY_ATTRIBUTES = ACTION + "copy-attributes";
     /** The set's {@code paste} with the same two sliders. */
-    public static final String PASTE_ATTRIBUTES = ACTION + "pasteAttributes";
+    public static final String PASTE_ATTRIBUTES = ACTION + "paste-attributes";
 
     // The preview meshes, each with one or two seams so it reads as a solid at 12px.
     public static final String MESH_SPHERE = MESH + "sphere";
@@ -88,29 +87,29 @@ public final class ActionIcons {
     public static final String MESH_CUBE = MESH + "cube";
     public static final String MESH_QUAD = MESH + "quad";
     /** A faceted gem: some mesh, not a stock shape. */
-    public static final String MESH_CUSTOM = MESH + "customMesh";
+    public static final String MESH_CUSTOM = MESH + "custom";
 
     // The Library's two view faces.
-    public static final String VIEW_ROWS = ACTION + "viewRows";
-    public static final String VIEW_CARDS = ACTION + "viewCards";
+    public static final String VIEW_ROWS = ACTION + "view-rows";
+    public static final String VIEW_CARDS = ACTION + "view-cards";
 
     /** The eye and the struck-through eye — a {@link Command#whenToggled} pair, never used singly. */
-    public static final String SHOW = "crystalgui:general/show";
-    public static final String HIDE = "crystalgui:general/hide";
+    public static final String SHOW = "crystalgui:actions/show";
+    public static final String HIDE = "crystalgui:actions/hide";
 
     // Kind glyphs — what a row CREATES rather than what it does to it. Artwork; see carriesItsOwnPalette.
     /** The FILE — what package-info.java is. A row that makes a type wants {@link #JAVA_CLASS}. */
-    public static final String JAVA_FILE = "crystalgui:filetypes/java";
+    public static final String JAVA_FILE = "crystalgui:files/java";
     /** The TYPE, as a completion list and a structure view draw it. */
-    public static final String JAVA_CLASS = "crystalgui:nodes/java/class";
-    public static final String JAVASCRIPT_FILE = "crystalgui:filetypes/javaScript";
-    public static final String PACKAGE = "crystalgui:nodes/java/package";
+    public static final String JAVA_CLASS = "crystalgui:symbols/class";
+    public static final String JAVASCRIPT_FILE = "crystalgui:files/javascript";
+    public static final String PACKAGE = "crystalgui:symbols/package";
 
     /**
      * Marks whose palette is the meaning, and which therefore may <b>not</b> be tinted.
      *
-     * <p>{@code intentionBulb}'s amber glass says "there is something to do here"; the blue {@code +} on
-     * {@code addFile} and {@code addDirectory} is the whole of what makes them <i>new</i> rather than
+     * <p>{@code quick-fix}'s amber glass says "there is something to do here"; the blue {@code +} on
+     * {@code add-file} and {@code add-folder} is the whole of what makes them <i>new</i> rather than
      * <i>open</i>. Recolouring any of the three from CSS flattens it to one tone and throws that away,
      * which is why they keep their hard-coded fills and their {@code _dark} twins — two real drawings,
      * one per background, exactly as JetBrains ships them.</p>
@@ -126,7 +125,7 @@ public final class ActionIcons {
      *
      * <p>Two groups, and the line between them is the one {@code ui/icons/ATTRIBUTION.md} draws:
      * <b>whether the colour carries meaning</b>. An action mark is chrome and follows the row; a kind
-     * glyph — anything under {@code filetypes/} or {@code nodes/} — is a drawing of a <i>thing</i>, and
+     * glyph — a file, a symbol, an element or a mesh — is a drawing of a <i>thing</i>, and
      * Java's red-brown circle and the shader's magenta are how it is recognised. {@link #COLOURED} is
      * the short list of action marks on the artwork side of that line.</p>
      *
@@ -136,8 +135,10 @@ public final class ActionIcons {
     public static boolean carriesItsOwnPalette(String iconId) {
         return iconId != null
                 && (COLOURED.contains(iconId)
-                || iconId.startsWith("crystalgui:filetypes/")
-                || iconId.startsWith("crystalgui:nodes/"));
+                || iconId.startsWith("crystalgui:files/")
+                || iconId.startsWith("crystalgui:symbols/")
+                || iconId.startsWith("crystalgui:elements/")
+                || iconId.startsWith("crystalgui:meshes/"));
     }
 
     private ActionIcons() {

@@ -34,7 +34,7 @@ import com.crystalgui.workbench.dock.layout.DockLeaf;
 public final class DockWindow {
 
     /** On the frame, so a sheet can tell a document window from a tool window's. */
-    public static final String DOCK_WINDOW_CLASS = "__dock-window__";
+    public static final String DOCK_WINDOW_CLASS = "dock-window";
 
     /** Where a torn-out editor appears when nothing says otherwise, in logical pixels. */
     public static final float DEFAULT_WIDTH = 480f;
@@ -142,12 +142,12 @@ public final class DockWindow {
         UIDocument document = area.document();
         if (document == null) return;
         closePending = true;
-        document.animation().every(area, delta -> {
-            if (window.state() == WindowState.DESTROYED) return false;
-            if (document.input().mode(Drag.class) != null) return true;
+        document.scheduler().every(area, (delta, self) -> {
+            if (window.state() == WindowState.DESTROYED) { self.disconnect(); return; }
+            if (document.input().mode(Drag.class) != null) return;
             closePending = false;
             closeIfEmpty();
-            return false;
+            { self.disconnect(); return; }
         });
     }
 }

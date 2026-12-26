@@ -1,0 +1,49 @@
+{
+  "_comment": "Default file-icon theme. Values are icon names resolving to assets/{ns}/ui/icons/{name}.svg. A resource pack overrides this by shipping the same path.",
+  "_icons": "IntelliJ Platform icons, 2023 'New UI' set (Apache 2.0, JetBrains s.r.o.) -- see ui/icons/ATTRIBUTION.md. They carry their own palette, so filetypes.css does NOT tint them; it colours the row label and anything monochrome. A theme that wants them flattened to one colour can say icon(\"...\", monochrome) in CSS.",
+  "_variants": "An icon can have a second file for dark themes, name_dark.svg. The theme names only the stem; FileIconTheme.withVariant appends the suffix for the active variant and falls back to the stem when an icon has no dark drawing. Do NOT list _dark names here.",
+  "_grouping": "A key may list several names separated by commas -- \"png, jpg, jpeg\" is exactly equivalent to three entries. They are split at load, so each still matches on its own and still gets its own .filetype-* class; grouping is shorthand for whoever writes the file, not a concept the engine carries.",
+  "_gap": "An entry resolving to 'text' below is one with no icon yet -- that is the outstanding list, and it is deliberately readable straight off this file rather than restated in a comment that would go stale. Most live in per-language IntelliJ PLUGIN modules rather than the Platform; GLSL has no JetBrains icon at all. They are listed anyway, because listing them is what gives each its own .filetype-* class for the cascade to colour, so a Kotlin file can differ from a Rust one on the label today. Replace the value as an icon arrives; nothing else has to change.",
+
+  "file": "crystalgui:files/any",
+  "folder": "crystalgui:files/folder",
+  "folderExpanded": "crystalgui:files/folder",
+
+  "fileExtensions": {
+    "java": "crystalgui:files/java",
+    "js, mjs, cjs, jsx": "crystalgui:files/javascript",
+    "py, pyi": "crystalgui:files/python",
+
+    "json": "crystalgui:files/json",
+    "xml": "crystalgui:files/xml",
+    "xhtml": "crystalgui:files/xhtml",
+    "html, htm": "crystalgui:files/html",
+    "css": "crystalgui:files/css",
+    "csv": "crystalgui:files/csv",
+    "yaml, yml": "crystalgui:files/yaml",
+    "md, markdown": "crystalgui:files/markdown",
+
+    "png, jpg, jpeg, gif, bmp, webp, svg, ico, tga": "crystalgui:files/image",
+    "ttf, otf, woff, woff2": "crystalgui:files/font",
+
+    "class, bin, dat, zip, jar, tar, tar.gz, gz, 7z, rar": "crystalgui:files/any",
+
+    "txt, log": "crystalgui:files/text",
+    "properties, toml, cfg, ini, conf, config": "crystalgui:files/config",
+    "kt, kts": "crystalgui:files/text",
+    "ts, tsx, d.ts": "crystalgui:files/typescript",
+    "c, h, cpp, hpp, cs": "crystalgui:files/c",
+    "rs, go, rb, php, lua, sql": "crystalgui:files/text",
+    "sh, bat, cmd, ps1, gradle": "crystalgui:files/text",
+    "mf": "crystalgui:files/manifest",
+    
+    "glsl, vert, frag, vsh, fsh, shader, shadergraph": "crystalgui:files/shader",
+    "cgui": "crystalgui:files/cgui"
+  },
+
+  "fileNames": {
+    "package.json": "crystalgui:files/json"
+  },
+
+  "folderNames": {}
+}

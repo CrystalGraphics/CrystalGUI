@@ -5,7 +5,7 @@
 # the text box. The stills are taken at scale 4, and the boxes are as big on the page as text/effects' cards.
 
 page = "docs/css/reference/text/text-boxes.md"
-images = "images/css/reference/text/text-boxes"
+images = "docs/images/css/reference/text/text-boxes"
 examples = []
 
 [defaults]
@@ -51,6 +51,17 @@ panel = [
     { css = "selection-color: #d9a93f80;", do = [["press", ".field", 330, 28], ["point", ".field", 2, 28], ["release", ".field"]] },
 ]
 
+# One drag, three values
+[[picture]]
+name = "user-select"
+columns = 1
+do = [["press", ".field", 170, 28], ["point", ".field", 2, 28], ["release", ".field"]]
+panel = [
+    { css = "user-select: auto;" },
+    { css = "user-select: all;" },
+    { css = "user-select: none;" },
+]
+
 [[picture]]
 name = "caret-width"
 columns = 1
@@ -69,3 +80,46 @@ panel = [
     { css = "selection-color: #3C852780;" },
     { css = "selection-color: #d9a93f80;" },
 ]
+
+# Clicked just before the o, so the block and the underscore have a letter to cover
+[[picture]]
+name = "caret-shape"
+columns = 1
+do = [["click", ".field", 150, 28]]
+panel = [
+    { css = "caret-shape: bar;\ncaret-width: 3px;" },
+    { css = "caret-shape: block;" },
+    { css = "caret-shape: underscore;\ncaret-width: 3px;" },
+]
+
+# Long text in a box nobody is typing in: cut with an ellipsis, and underlined
+[[picture]]
+name = "box-lines"
+columns = 1
+on = "textfield"
+do = []
+panel = [
+    { css = "text-overflow: clip;" },
+    { css = "text-overflow: ellipsis;" },
+    { css = "text-decoration: underline wavy gold;" },
+]
+stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "textfield", class = "field", text = "Feed the wolves before nightfall" }] }] }
+
+
+[[picture]]
+name = "webkit-text-security"
+window = [20, 20, 820, 520]
+stage = { class = "stage", children = [{ class = "mat", children = [{ kind = "text", class = "code", text = "WOLF-4821" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.mat { width: 352px; height: 200px; align-items: center; justify-content: center; background: #475569; }
+text { color: #f8fafc; font-size: 24px; }
+
+.code { font-size: 44px; padding: 14px 20px; border-radius: 10px; background: #2b3442; -webkit-text-security: disc; }
+.code:hover { -webkit-text-security: none; }
+"""
+crop = ".mat"
+around = 0
+columns = 2
+scale = 2
+panel = [{ label = "at rest" }, { label = ":hover", do = [["point", ".code", 120, 62]] }]

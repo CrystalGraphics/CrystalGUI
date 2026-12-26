@@ -1,5 +1,39 @@
 package com.crystalgui.style;
 
+import com.crystalgui.style.transition.TransitionSpec;
+import com.crystalgui.style.variable.TypedValue;
+import com.crystalgui.style.variable.VariableProperty;
+import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.style.property.visual.inline.InlineDisplay;
+import com.crystalgui.style.property.layout.LayoutProperties;
+import com.crystalgui.style.property.visual.color.CurrentColorValue;
+import com.crystalgui.style.property.visual.text.FontWeight;
+import com.crystalgui.style.property.visual.text.FontWeightValue;
+import com.crystalgui.style.property.visual.scroll.ScrollTargetGroup;
+import dev.vfyjxf.taffy.style.TaffyDisplay;
+import java.util.StringJoiner;
+import java.util.Arrays;
+import java.util.Iterator;
+import com.crystalgui.style.sheet.syntax.CssSyntax;
+import java.util.Objects;
+import com.crystalgui.style.property.StylePropertyRegistry;
+import com.crystalgui.style.property.visual.text.GeneratedContent;
+import com.crystalgui.style.property.ViewportValue;
+import com.crystalgui.style.sheet.MediaQuery;
+import com.crystalgui.style.sheet.NavigationQuery;
+import com.crystalgui.style.sheet.NavigationState;
+import com.crystalgui.style.sheet.PositionTryRule;
+import com.crystalgui.style.sheet.PropertyRule;
+import java.util.concurrent.ConcurrentHashMap;
+import com.crystalgui.style.animation.Animation;
+import com.crystalgui.style.animation.AnimationEngine;
+import com.crystalgui.style.animation.AnimationTimeline;
+import com.crystalgui.style.animation.DocumentTimeline;
+import com.crystalgui.style.animation.KeyframeEffect;
+import com.crystalgui.style.animation.Keyframes;
+import com.crystalgui.style.sheet.ViewTransitionRule;
+import com.crystalgui.style.property.CssWideValue;
+import com.crystalgui.style.property.CssWide;
 import com.crystalgui.core.async.Published;
 import com.crystalgui.core.async.UiSequence;
 import com.crystalgraphics.job.CgJob;
@@ -24,7 +58,7 @@ import com.crystalgui.style.sheet.StyleSheetRegistry;
 import com.crystalgui.style.property.StyleValue;
 import com.crystalgui.style.theme.ResolvedTheme;
 import com.crystalgui.style.theme.ThemeSet;
-import com.crystalgui.style.transition.TransitionEngine;
+import com.crystalgui.style.variable.Conditions;
 import com.crystalgui.style.variable.DeferredValue;
 import com.crystalgui.style.variable.StyleEnvironment;
 import com.crystalgui.style.variable.VarText;
@@ -41,6 +75,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.Collection;
@@ -50,7 +85,7 @@ import java.util.function.Supplier;
 
 /**
  * One document's cascade: its stylesheets, the elements waiting to be restyled, and its transitions
- * ({@link TransitionEngine}). Driven once per frame from {@code UIDocument.frame}, before layout.
+ * ({@link AnimationEngine}). Driven once per frame from {@code UIDocument.frame}, before layout.
  *
  * <p>An element is restyled in three steps, parents first:</p>
  * <ol>
@@ -151,8 +186,84 @@ public final class StyleEngine {
     /** The rules of the themes elements here were matched in: what a state or a class change also has to ask. */
     private final List<StyleSheet> themeRules = new ArrayList<>();
 
+    /** The document's time: what every transition and animation here is timed by. {@code UIDocument.timeline()}. */
     @Getter
-    private final TransitionEngine transitionEngine = new TransitionEngine();
+    private final DocumentTimeline timeline = DocumentTimeline.forDocument();
+
+
+    /** What the sheets' {@code @view-transition} says: the last that has one decides. */
+    public ViewTransitionRule navigationViewTransition() {
+        List<StyleSheet> all = getSheets();
+        for (int i = all.size() - 1; i >= 0; i--) {
+            ViewTransitionRule rule = ViewTransitionRule.of(all.get(i));
+            if (rule.auto() || !rule.types().isEmpty()) return rule;
+        }
+        return new ViewTransitionRule(false, List.of());
+    }
+
+    /** A sheet's {@code @keyframes} were edited from Java: the animations running them look their frames up again. */
+    public void keyframesEdited() {
+        readSheets();
+        animationEngine.keyframesChanged();
+    }
+
+    /** Whether a size transition waits for a layout to measure the keyword it goes to. */
+    public boolean hasIntrinsicRequests() {
+        return animationEngine.hasRequests();
+    }
+
+    public List<AnimationEngine.Request> intrinsicRequests() {
+        return animationEngine.requests();
+    }
+
+    public void resolveIntrinsic(AnimationEngine.Request request, float pixels) {
+        animationEngine.resolve(request, pixels);
+    }
+    private final AnimationEngine animationEngine = new AnimationEngine(this::keyframes, timeline::nanos);
+    /** The element {@link #restyle} is on, which takes what an animation makes of its variables in the same go. */
+    @Nullable
+    private Styleable restyling;
+    /** An animation moved a variable since the last drain: what uses it is worked out before the frame goes on. */
+    private boolean variablesMoved;
+
+    {
+        animationEngine.variables(name -> asked().registered().get(name), element -> {
+            if (element == restyling) return;
+            variablesMoved = true;
+            markUnresolved(element);
+        });
+        animationEngine.animationPlace(this::placeOfAnimation);
+    }
+
+    /** The {@code @keyframes} named {@code name}: the last sheet's that defines it, as CSS has it. */
+    @Nullable
+    public Keyframes keyframes(String name) {
+        for (int i = reachingSheets() - 1; i >= 0; i--) {
+            Keyframes found = reachingSheet(i).keyframes(name);
+            if (found != null) return found;
+        }
+        return null;
+    }
+
+    /** @see AnimationEngine#animate */
+    public Animation animate(Styleable element, KeyframeEffect effect) {
+        return animationEngine.animate(element, effect);
+    }
+
+    /** @see AnimationEngine#animate(Styleable, KeyframeEffect, AnimationTimeline) */
+    public Animation animate(Styleable element, KeyframeEffect effect, AnimationTimeline timeline) {
+        return animationEngine.animate(element, effect, timeline);
+    }
+
+    /** The animations on {@code element} in the web's order: its transitions, its CSS animations, then Java's. */
+    public List<Animation> animationsOf(Styleable element) {
+        return animationEngine.animationsOf(element);
+    }
+
+    /** The document's animation engine: every transition and animation of it. */
+    public AnimationEngine animations() {
+        return animationEngine;
+    }
 
     private final List<Installed> sheets = new ArrayList<>();
     /** Waiting to be matched. */
@@ -166,7 +277,9 @@ public final class StyleEngine {
 
     /** What every sheet's rules ask beyond an element and what is above it. The lists leave out sheets that don't. */
     private record Asked(List<InvalidationSets> siblings, List<InvalidationSets> empty, SharingTests sharing,
-                         boolean host, boolean slotted, @Nullable InvalidationSet belowHosts, @Nullable UpReaches up) {
+                         boolean host, boolean slotted, @Nullable InvalidationSet belowHosts, @Nullable UpReaches up,
+                         Map<String, Integer> layers, boolean containers, boolean starts,
+                         Map<String, PropertyRule> registered) {
     }
 
     /** Null until it is needed after a sheet changes. */
@@ -201,6 +314,7 @@ public final class StyleEngine {
     public void addStylesheet(StyleSheet sheet, @Nullable StyleScope root) {
         sheet.warmValues();
         adoptIfNew();
+        sheet.attach(this);
         sheets.add(new Installed(sheet, sheet.revision(), root));
         sheetsRevision++;
         asked = null;
@@ -293,6 +407,8 @@ public final class StyleEngine {
         UiTrace.blame("markAllDirty", "com.crystalgui.style");
         CgTrace.add(UiTrace.FRAME, "whole-window-invalidations", 1);
         dirtyMatch.addAll(elements.get());
+        // Re-matching says nothing of an element whose own values stay: edited frames reach it from here
+        animationEngine.keyframesChanged();
     }
 
     /**
@@ -316,6 +432,14 @@ public final class StyleEngine {
             out = InvalidationReach.join(out, reachingSheet(i).invalidation().ofCustomState(state, changed));
         }
         return out;
+    }
+
+    /** Whether any sheet selects on attribute {@code name}, so a change to it restyles more than its element. */
+    public boolean readsAttribute(String name) {
+        for (int i = 0; i < reachingSheets(); i++) {
+            if (reachingSheet(i).invalidation().readsAttribute(name)) return true;
+        }
+        return false;
     }
 
     /** As {@link #reachOfState}, for an element gaining or losing {@code cls}. */
@@ -407,6 +531,11 @@ public final class StyleEngine {
      * walk. Nothing is kept when no rule reads positions or siblings.
      */
     public void childrenMoved(SiblingGroup parent, int before, int after) {
+        // sibling-index() and sibling-count() move with the children, whatever the selectors read
+        Set<Styleable> counted = countingBelow.get(parent);
+        if (counted != null) {
+            for (Styleable element : counted) markUnresolved(element);
+        }
         if (asked().siblings().isEmpty()) return;
         treeChanged = true;
         siblingChanges.computeIfAbsent(parent, k -> new SiblingChanges()).moved(before, after);
@@ -455,6 +584,24 @@ public final class StyleEngine {
         return index < sheets.size() ? sheets.get(index).sheet() : themeRules.get(index - sheets.size());
     }
 
+    /** Where the last rule that gives {@code element} the animation {@code name} was written, or null for none. For a warning. */
+    @Nullable
+    String placeOfAnimation(Styleable element, String name) {
+        for (int i = reachingSheets() - 1; i >= 0; i--) {
+            List<StyleRule> rules = reachingSheet(i).getRules();
+            for (int r = rules.size() - 1; r >= 0; r--) {
+                StyleRule rule = rules.get(r);
+                for (StyleRule.Declaration each : rule.declarations()) {
+                    if (each.property() == StylePropertyRegistry.ANIMATION_NAME && each.value().compute() instanceof List<?> names
+                            && names.contains(name) && rule.selector().matches(element)) {
+                        return rule.place().of("animation");
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
     /** Called from {@link Styleable#invalidateStyleMatch()} — marks an element for re-matching. */
     public void markDirty(Styleable element) {
         treeChanged = true;
@@ -470,6 +617,7 @@ public final class StyleEngine {
     /** Called when an element joins the tree: it is matched, and its theme, if it has one, starts there. */
     public void onElementAttached(Styleable element) {
         if (element.themeId() != null) themeStarts.add(element);
+        animationEngine.onElementAttached(element);
         markDirty(element);
     }
 
@@ -491,6 +639,18 @@ public final class StyleEngine {
         if (element.getStyle().applied != null) dirtyResolve.add(element);
     }
 
+    /** As {@link #markUnresolved}, unless nothing it matched is {@code bolder} or {@code lighter}. */
+    public void markWeightRelative(Styleable element) {
+        Applied applied = element.getStyle().applied;
+        if (applied != null && applied.resolved().inheritedWeight() != null) dirtyResolve.add(element);
+    }
+
+    /** As {@link #markUnresolved}, unless nothing it matched names {@code currentcolor}. */
+    public void markColorRelative(Styleable element) {
+        Applied applied = element.getStyle().applied;
+        if (applied != null && applied.resolved().currentColor() != null) dirtyResolve.add(element);
+    }
+
     /** As {@link #markUnresolved}, unless nothing it matched is in {@code em}. */
     public void markFontRelative(Styleable element) {
         Applied applied = element.getStyle().applied;
@@ -505,7 +665,7 @@ public final class StyleEngine {
      * }</pre>
      */
     public boolean isTransitioning() {
-        return transitionEngine.isAnimating();
+        return animationEngine.isAnimating();
     }
 
     /**
@@ -517,22 +677,74 @@ public final class StyleEngine {
         dirtyMatch.remove(element);
         dirtyResolve.remove(element);
         themeStarts.remove(element);
-        transitionEngine.onElementDetached(element);
+        measured.remove(element);
+        uncounting(element);
+        animationEngine.onElementDetached(element);
     }
 
     /** Called from {@code UIDocument.frame}, before layout is recomputed — and again afterwards for
      * as long as {@link #hasPendingMatches()} reports work that layout itself created. */
     public void calculateStyle(float deltaSeconds) {
         adoptIfNew();
+        try (Conditions.Scope ignored = Conditions.screen(screen())) {
+            calculate(deltaSeconds);
+        }
+    }
+
+    private void calculate(float deltaSeconds) {
+        calculatePass(deltaSeconds);
+        // A navigation under way has been styled once: it commits, and the rules of the committed state follow
+        NavigationState next = settling;
+        if (next != null) {
+            settling = null;
+            navigation(next);
+            calculatePass(deltaSeconds);
+        }
+    }
+
+    private final List<ElementStyle> arrivals = new ArrayList<>();
+
+    /**
+     * {@code root} and everything in it are coming back into the document after being out of it. Their next style pass
+     * is a first one: nothing transitions from what they last held, and {@code @starting-style} applies.
+     *
+     * <pre>{@code
+     * layer.append(keptPage);
+     * document.styles().arriving(keptPage);
+     * }</pre>
+     */
+    public void arriving(UIElement root) {
+        for (UIElement each : root.composedSubtree()) {
+            ElementStyle style = each.getStyle();
+            style.cascaded = false;
+            style.arriving = true;
+            arrivals.add(style);
+        }
+        root.getStyle().cascaded = false;
+        root.getStyle().arriving = true;
+        arrivals.add(root.getStyle());
+    }
+
+    private void calculatePass(float deltaSeconds) {
         // THE TWO HALVES REPORTED APART. They cost differently and for unrelated reasons -- the drain is
         // proportional to how many elements were invalidated, the tick to how many transitions are in
         // flight -- so one `style` bucket cannot say which of them a slow frame is.
         long timed = CgTrace.stamp(UiTrace.FRAME);
         drainDirtyMatch();
+        if (!arrivals.isEmpty()) {
+            for (ElementStyle style : arrivals) style.arriving = false;
+            arrivals.clear();
+        }
         CgTrace.zoneDone(UiTrace.FRAME, "style:drainDirtyMatch", timed);
         timed = CgTrace.stamp(UiTrace.FRAME);
-        transitionEngine.tick(deltaSeconds);
-        CgTrace.zoneDone(UiTrace.FRAME, "style:transitions", timed);
+        animationEngine.tick();
+        CgTrace.zoneDone(UiTrace.FRAME, "style:animations", timed);
+        if (variablesMoved) {
+            variablesMoved = false;
+            timed = CgTrace.stamp(UiTrace.FRAME);
+            drainDirtyMatch();
+            CgTrace.zoneDone(UiTrace.FRAME, "style:animatedVariables", timed);
+        }
     }
 
     /**
@@ -552,6 +764,11 @@ public final class StyleEngine {
         ResolvedTheme player = themes.player();
         boolean playerMoved = top.theme() != player;
         if (playerMoved) top = StyleEnvironment.of(player);
+        // `prefers-color-scheme` may have another answer, which the sheets' rules were chosen by
+        if (playerMoved && reaskMedia()) {
+            treeChanged = true;
+            markAllDirty();
+        }
         if (readSheets()) {
             markAllDirty();
         } else {
@@ -601,8 +818,15 @@ public final class StyleEngine {
         boolean slotted = false;
         InvalidationSet belowHosts = null;
         UpReaches up = null;
+        boolean containers = false, starts = false;
+        Map<String, PropertyRule> registered = new HashMap<>();
         for (int i = 0; i < reachingSheets(); i++) {
             StyleSheet sheet = reachingSheet(i);
+            registered.putAll(sheet.properties());
+            for (StyleRule rule : sheet.getRules()) {
+                containers |= rule.media() != null && rule.media().contains(CssSyntax.CONTAINER);
+                starts |= rule.media() != null && rule.media().contains(CssSyntax.STARTING);
+            }
             if (sheet.invalidation().readsSiblings()) siblings.add(sheet.invalidation());
             if (sheet.invalidation().readsEmpty()) empty.add(sheet.invalidation());
             tests.addAll(sheet.sharingTests());
@@ -614,7 +838,7 @@ public final class StyleEngine {
                 up.addAll(sheet.invalidation().up());
             }
         }
-        asked = new Asked(siblings, empty, tests, host, slotted, belowHosts, up);
+        asked = new Asked(siblings, empty, tests, host, slotted, belowHosts, up, layerRanks(), containers, starts, registered);
         return asked;
     }
 
@@ -691,7 +915,8 @@ public final class StyleEngine {
         int total = 0;
         resolvedAgain = 0;
         matchedAgain = 0;
-        sharing = shareStyles ? new HashMap<>() : null;
+        // What a container rule answers depends on where an element is, which no sharing key holds
+        sharing = shareStyles && !asked().containers() ? new HashMap<>() : null;
         chains = shareStyles ? new IdentityHashMap<>() : null;
         chainIds = shareStyles ? new HashMap<>() : null;
         sharedHits = 0;
@@ -723,7 +948,7 @@ public final class StyleEngine {
                 if (!matching.contains(element)) level(levels, depthOf(element)).add(element);
             }
             // NAMES WHAT IS CHURNING, not merely how much. "Style is slow" is not actionable; "2,143
-            // elements re-matched, 2,000 of them .__error-stripe__" is a fix. On the blame channel: it asks
+            // elements re-matched, 2,000 of them errorstripe" is a fix. On the blame channel: it asks
             // who is churning, and eight shifting counters a batch would bury the frame's own.
             if (CgTrace.isEnabled(UiTrace.BLAME)) profileBatch(matching);
             if (recordRematches) rematchedForTesting.addAll(matching);
@@ -755,6 +980,8 @@ public final class StyleEngine {
         startings.clear();
         environments.clear();
         resolutions.clear();
+        counted = null;
+        places.clear();
         // A prematched element's lookup counts as a shared hit; its match was made once, on a worker.
         CgTrace.add(UiTrace.FRAME, "style-matched", total - sharedHits + prematched);
         CgTrace.add(UiTrace.FRAME, "style-shared", sharedHits - prematched);
@@ -894,7 +1121,9 @@ public final class StyleEngine {
 
     /** What a match comes to in one environment, and at one font size when {@code fontRelative}. Never mutated. */
     record Resolved(StyleEnvironment environment, int fontBits, boolean fontRelative, List<StyleSlot<?>> slots,
-                    @Nullable Map<String, HighlightStyle> highlights) {
+                    @Nullable Map<String, HighlightStyle> highlights, @Nullable float[] container, boolean measured,
+                    int inheritedBits, @Nullable FontWeight inheritedWeight, @Nullable Long currentColor,
+                    boolean scrollButtons, long siblings) {
     }
 
     /** One drain's environments and resolutions, shared by the elements that would work out the same. */
@@ -931,7 +1160,15 @@ public final class StyleEngine {
         long done = timed ? System.nanoTime() : 0L;
 
         StyleEnvironment had = style.resolvedEnvironment();
-        StyleEnvironment environment = environmentOf(above, own, parent == null, matched, style.inlineDefinitions());
+        StyleEnvironment settled = environmentOf(above, own, parent == null, matched, style.inlineDefinitions());
+        boolean starts = match && asked().starts() && appearing(element, before, matched, settled);
+        Match starting = starts ? startingMatch(element, theme) : null;
+        if (!asked().registered().isEmpty()) {
+            StyleEnvironment from = starts ? environmentOf(above, own, parent == null, starting, style.inlineDefinitions())
+                    : style.cascaded && !style.arriving ? style.settledEnvironment() : null;
+            if (from != null) glide(element, from, settled, matched);
+        }
+        StyleEnvironment environment = style.shown(settled);
         boolean moved = !environment.equals(had);
         if (moved) {
             style.setEnvironment(environment);
@@ -940,13 +1177,118 @@ public final class StyleEngine {
             environment = had;       // the same instance, so the same inputs are found by identity below
         }
 
-        if (match || resolve || moved && !matched.isReady()) apply(element, matched, environment);
+        // On the root itself a `rem` is the initial size, or `font-size: 2rem` there would never settle
+        rem = parent == null ? FontRelative.REFERENCE_FONT_SIZE : rootFontSize;
+        if (match || resolve || moved && !matched.isReady()) {
+            if (starts) start(element, starting, environment);
+            apply(element, matched, environment);
+        }
+        if (parent == null) {
+            float size = style.getGeneralGroup().fontSize();
+            if (size != rootFontSize) {
+                rootFontSize = size;
+                remeasure();
+            }
+        }
         if (match || resolve || moved) style.resolveInline(environment);
         if (timed) {
             matchNanos += done - began;
             applyNanos += System.nanoTime() - done;
         }
         return moved;
+    }
+
+    /** Whether {@code element} is about to be shown for the first time, or again after {@code display: none}. */
+    private boolean appearing(Styleable element, @Nullable Applied before, Match matched, StyleEnvironment environment) {
+        if (before == null) return true;
+        if (element.getStyle().computed().get(LayoutProperties.DISPLAY) != TaffyDisplay.NONE) return false;
+        List<StyleSlot<?>> next = resolutionOf(matched, environment, element.getStyle().getGeneralGroup().fontSize(),
+                element).slots();
+        StyleSlot<?> shown = null;
+        for (StyleSlot<?> slot : next) {
+            if (slot.property() == LayoutProperties.DISPLAY && (shown == null || slot.compareTo(shown) > 0)) shown = slot;
+        }
+        return shown == null || shown.value() != TaffyDisplay.NONE;
+    }
+
+    /**
+     * Puts {@code element}'s starting style on it: its rules with {@code @starting-style}'s among them, set without a
+     * transition. The rules it matches then are applied over this, and transition from it.
+     */
+    private void start(Styleable element, Match from, StyleEnvironment environment) {
+        ElementStyle style = element.getStyle();
+        style.starting = true;
+        try {
+            apply(element, from, environment);
+        } finally {
+            style.starting = false;
+        }
+    }
+
+    private Match startingMatch(Styleable element, ResolvedTheme theme) {
+        matchingStart = true;
+        try {
+            return match(element, theme, matcher);
+        } finally {
+            matchingStart = false;
+        }
+    }
+
+    /**
+     * Offers each registered variable that {@code element}'s rules now give another value to its {@code transition}, as
+     * they now have it. One that starts shows where it starts from at once.
+     */
+    private void glide(Styleable element, StyleEnvironment from, StyleEnvironment to, Match matched) {
+        if (from.equals(to)) return;
+        List<TransitionSpec> specs = null;
+        restyling = element;
+        try {
+            for (PropertyRule rule : asked().registered().values()) {
+                String was = from.get(rule.name()), now = to.get(rule.name());
+                if (rule.syntax().equals("*") || Objects.equals(was, now)) continue;
+                if (specs == null) specs = transitionsOf(element, matched, to);
+                animationEngine.transition(element, VariableProperty.of(rule.name(), rule.syntax()), was, now, specs);
+            }
+        } finally {
+            restyling = null;
+        }
+    }
+
+    /** What {@code transition} and its longhands come to on {@code element} once {@code match} is on it. */
+    private List<TransitionSpec> transitionsOf(Styleable element, Match match, StyleEnvironment environment) {
+        List<StyleSlot<?>> next = resolutionOf(match, environment, element.getStyle().getGeneralGroup().fontSize(),
+                element).slots();
+        return TransitionSpec.overlay(upcoming(element, next, StylePropertyRegistry.TRANSITION),
+                upcoming(element, next, StylePropertyRegistry.TRANSITION_PROPERTY),
+                upcoming(element, next, StylePropertyRegistry.TRANSITION_DURATION),
+                upcoming(element, next, StylePropertyRegistry.TRANSITION_TIMING_FUNCTION),
+                upcoming(element, next, StylePropertyRegistry.TRANSITION_DELAY),
+                upcoming(element, next, StylePropertyRegistry.TRANSITION_BEHAVIOR));
+    }
+
+    /** {@code property} among the slots about to be put on {@code element}, or where Java set it, that. */
+    @Nullable
+    @SuppressWarnings("unchecked")
+    private static <T> T upcoming(Styleable element, List<StyleSlot<?>> next, StyleProperty<T> property) {
+        StyleSlot<?> found = null;
+        for (StyleSlot<?> slot : next) {
+            if (slot.property() == property && (found == null || slot.compareTo(found) > 0)) found = slot;
+        }
+        if (element.getStyle().isSetByJava(property)) return element.getStyle().getComputed(property);
+        return found == null ? null : (T) found.value();
+    }
+
+    /** Set on the document's thread while {@link #start} matches, when no worker is matching. */
+    private boolean matchingStart;
+
+    /** The {@code @position-try} rule named {@code name}, the last sheet's, or null. */
+    @Nullable
+    public PositionTryRule positionTry(String name) {
+        for (int i = reachingSheets() - 1; i >= 0; i--) {
+            PositionTryRule rule = reachingSheet(i).positionTry(name);
+            if (rule != null) return rule;
+        }
+        return null;
     }
 
     /** The theme set on {@code element} itself, or null where none is in force. */
@@ -957,7 +1299,10 @@ public final class StyleEngine {
 
     private Match matchOf(Styleable element, ResolvedTheme theme) {
         if (treeChanged) forgetMatches();
-        if (sharing == null) return match(element, theme, matcher);
+        // A generated box matches by its owner's rules, which no two of them share by their own looks
+        if (sharing == null || element.generatedFor() != null || element.backdropOf() != null) {
+            return match(element, theme, matcher);
+        }
         SharingKey key = sharingKey(element, theme);
         Match found = sharing.get(key);
         if (found != null) {
@@ -977,6 +1322,52 @@ public final class StyleEngine {
      */
     private StyleEnvironment environmentOf(StyleEnvironment above, @Nullable ResolvedTheme own, boolean atTop,
                                            Match match, @Nullable Map<String, VarText> inline) {
+        StyleEnvironment defined = definedIn(above, own, atTop, match, inline);
+        return asked().registered().isEmpty() ? defined : registeredIn(defined, above, match, inline);
+    }
+
+    /** {@code @property}: its initial value where nothing here sets it and none is inherited, or it does not inherit. */
+    private StyleEnvironment registeredIn(StyleEnvironment environment, StyleEnvironment above, Match match,
+                                          @Nullable Map<String, VarText> inline) {
+        Map<String, VarText> initial = new HashMap<>();
+        for (PropertyRule each : asked().registered().values()) {
+            if (match.variables().containsKey(each.name()) || inline != null && inline.containsKey(each.name())
+                    || each.inherits() && environment.get(each.name()) != null) {
+                if (isOf(each, environment.get(each.name()))) continue;
+            }
+            // One refused is as if it were not set, so an inherited one is what it is above
+            String inherited = each.inherits() ? above.get(each.name()) : null;
+            if (inherited != null && isOf(each, inherited)) {
+                environment = environment.showing(Collections.singletonMap(each.name(), inherited));
+            } else if (each.initial() != null) initial.put(each.name(), each.initial());
+            else environment = environment.without(each.name());
+        }
+        return environment.with(initial);
+    }
+
+    /** Whether {@code value} is of the variable's syntax, as CSS checks it; one that is not is said once in the log. */
+    private boolean isOf(PropertyRule rule, @Nullable String value) {
+        if (value == null) return false;
+        if (rule.syntax().equals("*")) return true;
+        Map<String, Boolean> known = typedValues.computeIfAbsent(rule, r -> new HashMap<>());
+        Boolean is = known.get(value);
+        if (is == null) {
+            // A function is worked out where it is used, a calc() among them
+            is = value.indexOf('(') >= 0 || TypedValue.compute(rule.syntax(), value) != null;
+            // A moving value is another each frame
+            if (known.size() >= 256) known.clear();
+            known.put(value, is);
+            if (!is) {
+                CrystalGuiCore.LOGGER.warn("{}: '{}' is no {}, so it is ignored", rule.name(), value, rule.syntax());
+            }
+        }
+        return is;
+    }
+
+    private final Map<PropertyRule, Map<String, Boolean>> typedValues = new HashMap<>();
+
+    private StyleEnvironment definedIn(StyleEnvironment above, @Nullable ResolvedTheme own, boolean atTop,
+                                       Match match, @Nullable Map<String, VarText> inline) {
         StyleEnvironment from = own == null ? above : entered.computeIfAbsent(own, k -> new IdentityHashMap<>(2))
                 .computeIfAbsent(above, each -> each.enter(own));
         boolean starts = own != null || atTop;
@@ -1014,11 +1405,44 @@ public final class StyleEngine {
     private void apply(Styleable element, Match match, StyleEnvironment environment) {
         GeneralGroup general = element.getStyle().getGeneralGroup();
         float fontSize = general.fontSize();
-        Resolved resolved = resolutionOf(match, environment, fontSize);
+        Resolved resolved = resolutionOf(match, environment, fontSize, element);
         put(element, match, resolved);
-        if (!resolved.fontRelative()) return;
+        restyled = true;
+        if (resolved.measured()) measured.add(element);
+        if (resolved.siblings() >= 0) counting(element);
+        // A list item counts itself
+        if (!counts && element.getStyle().getComputed(StylePropertyRegistry.INLINE_DISPLAY) == InlineDisplay.LIST_ITEM) {
+            counts = true;
+        }
+        if (!counts && resolved.highlights() != null) {
+            counts = counts(resolved.highlights().get(GeneratedContent.BEFORE))
+                    || counts(resolved.highlights().get(GeneratedContent.AFTER))
+                    || counts(resolved.highlights().get("::scroll-marker"));
+        }
+        if (!resolved.fontRelative() && resolved.currentColor() == null) return;
+        // The same twice-over for `currentcolor`, whose `color` these rules may have set
         float settled = general.fontSize();
-        if (settled != fontSize) put(element, match, resolutionOf(match, environment, settled));
+        if (settled != fontSize || resolved.currentColor() != null && resolved.currentColor() != colours(element)) {
+            put(element, match, resolutionOf(match, environment, settled, element));
+        }
+    }
+
+    private boolean restyled, counts;
+
+    private static boolean counts(@Nullable HighlightStyle pseudo) {
+        return pseudo != null && pseudo.get(StylePropertyRegistry.CONTENT, GeneratedContent.NONE).counts();
+    }
+
+    /** Whether any element has had a {@code counter()} or a quote word to write. */
+    public boolean counts() {
+        return counts;
+    }
+
+    /** Whether anything has been restyled since this was last asked. */
+    public boolean takeRestyled() {
+        boolean was = restyled;
+        restyled = false;
+        return was;
     }
 
     private static void put(Styleable element, Match match, Resolved resolved) {
@@ -1031,25 +1455,142 @@ public final class StyleEngine {
         // from that.
         style.replaceApplied(before == null ? Collections.emptyList() : before.resolved().slots(), resolved.slots());
         style.cascaded = true;
+        if (generated(before == null ? null : before.resolved(), GeneratedContent.BEFORE, resolved)
+                || generated(before == null ? null : before.resolved(), GeneratedContent.AFTER, resolved)
+                || generated(before == null ? null : before.resolved(), GeneratedContent.MARKER, resolved)) {
+            element.generatedContentChanged();
+        }
+        if (controls(element, before == null ? null : before.resolved(), resolved)) element.scrollControlsChanged();
     }
 
-    private Resolved resolutionOf(Match match, StyleEnvironment environment, float fontSize) {
+    private static boolean controls(Styleable element, @Nullable Resolved before, Resolved now) {
+        // Read alone: computed() here would build every element's whole style inside the style pass
+        var group = element.getStyle().getComputed(StylePropertyRegistry.SCROLL_MARKER_GROUP);
+        var target = element.getStyle().getComputed(StylePropertyRegistry.SCROLL_TARGET_GROUP);
+        if (group != null && group.generates() || target != null && target != ScrollTargetGroup.NONE) return true;
+        return before != null && before.scrollButtons() || now.scrollButtons() || element.hasScrollControls();
+    }
+
+    private static boolean scrollButtons(@Nullable Map<String, HighlightStyle> highlights) {
+        if (highlights == null) return false;
+        for (String name : highlights.keySet()) {
+            if (name.startsWith("::scroll-button(")) return true;
+        }
+        return false;
+    }
+
+    /** The {@code ::before} or {@code ::after} written after {@code ::part()}, or null. */
+    @Nullable
+    private static String generatedAfterPart(Selector selector) {
+        for (SimpleSelector each : selector.subject().after()) {
+            if (each.kind() == SimpleSelector.Kind.HIGHLIGHT) return each.name();
+        }
+        return null;
+    }
+
+    /** Whether {@code pseudo}'s style differs between the two resolutions. */
+    private static boolean generated(@Nullable Resolved was, String pseudo, Resolved now) {
+        HighlightStyle old = was == null || was.highlights() == null ? null : was.highlights().get(pseudo);
+        HighlightStyle next = now.highlights() == null ? null : now.highlights().get(pseudo);
+        return !Objects.equals(old, next);
+    }
+
+    private Resolved resolutionOf(Match match, StyleEnvironment environment, float fontSize, Styleable element) {
         int fontBits = Float.floatToIntBits(fontSize);
         List<Resolved> made = resolutions.computeIfAbsent(match, k -> new ArrayList<>(1));
         for (int i = 0; i < made.size(); i++) {
             Resolved each = made.get(i);
             if ((each.environment() == environment || match.isReady())
-                    && (!each.fontRelative() || each.fontBits() == fontBits)) {
+                    && (!each.fontRelative() || each.fontBits() == fontBits)
+                    && (each.inheritedBits() == 0 || each.inheritedBits() == Float.floatToIntBits(inheritedSize(element)))
+                    && (each.inheritedWeight() == null || each.inheritedWeight().equals(inheritedWeight(element)))
+                    && (each.currentColor() == null || each.currentColor() == colours(element))
+                    && (each.container() == null || Arrays.equals(each.container(), containerSize(element)))
+                    && (each.siblings() < 0 || each.siblings() == siblingsOf(element))) {
                 return each;
             }
         }
-        Resolved resolved = resolve(match, environment, fontSize);
+        Resolved resolved = resolve(match, environment, fontSize, element);
         made.add(resolved);
         return resolved;
     }
 
-    private static Resolved resolve(Match match, StyleEnvironment environment, float fontSize) {
+    /** The font size {@code element} inherits: what a {@code font-size} in {@code em} or {@code %} is of. */
+    private float inheritedSize(Styleable element) {
+        Styleable from = element.inheritsFrom();
+        return from == null ? FontRelative.REFERENCE_FONT_SIZE : from.getStyle().getGeneralGroup().fontSize();
+    }
+
+    /** The font weight {@code element} inherits: what {@code bolder} and {@code lighter} are of. */
+    private static FontWeight inheritedWeight(Styleable element) {
+        Styleable from = element.inheritsFrom();
+        return from == null ? FontWeight.NORMAL : from.getStyle().getGeneralGroup().fontWeight();
+    }
+
+    /** The element's colour and the one it inherits: what {@code currentcolor} is, on any property and on {@code color}. */
+    private static long colours(Styleable element) {
+        Styleable from = element.inheritsFrom();
+        int inherited = from == null ? 0xFFFFFFFF : from.getStyle().getGeneralGroup().color();
+        return (long) element.getStyle().getGeneralGroup().color() << 32 | inherited & 0xFFFFFFFFL;
+    }
+
+    /** The content size container units are measured against for {@code element}, NaN before any layout. */
+    private float[] containerSize(Styleable element) {
+        Styleable container = element.containerAbove("");
+        // With no container above, the document is one
+        return container == null ? new float[] {viewportWidth, viewportHeight}
+                : containers.computeIfAbsent(container, Styleable::contentSize);
+    }
+
+    /** What a function's {@code @container} asks, pointed at the element being resolved: one per engine, on its thread. */
+    private final class ContainerAsk implements Conditions.Container {
+        Styleable element;
+
+        @Override
+        public boolean holds(String condition) {
+            return element != null && containerHolds(condition, element);
+        }
+
+        @Override
+        public String attribute(String name) {
+            return element == null ? null : element.attributeText(name);
+        }
+
+        @Override
+        public String key() {
+            if (element == null) return "";
+            StringBuilder key = new StringBuilder();
+            for (String name : Conditions.attributesRead()) {
+                String value = element.attributeText(name);
+                key.append(name).append('=').append(value == null ? "" : value).append(';');
+            }
+            for (Styleable at = element.containerAbove(""); at != null; at = at.containerAbove("")) {
+                float[] size = containers.computeIfAbsent(at, Styleable::contentSize);
+                key.append(size[0]).append('x').append(size[1]).append(',');
+            }
+            return key.toString();
+        }
+    }
+
+    private final ContainerAsk containerAsk = new ContainerAsk();
+
+    private Resolved resolve(Match match, StyleEnvironment environment, float fontSize, Styleable element) {
+        containerAsk.element = element;
+        try (Conditions.Scope ignored = Conditions.container(containerAsk)) {
+            return resolveIn(match, environment, fontSize, element);
+        } finally {
+            containerAsk.element = null;
+        }
+    }
+
+    private Resolved resolveIn(Match match, StyleEnvironment environment, float fontSize, Styleable element) {
         boolean fontRelative = false;
+        int inheritedBits = 0;
+        FontWeight inheritedWeight = null;
+        Long currentColor = null;
+        float[] container = null;
+        boolean sized = false;
+        long siblings = -1L;
         List<StyleSlot<?>> slots = match.ready();
         if (slots == null) {
             slots = new ArrayList<>(match.declarations().size());
@@ -1058,9 +1599,55 @@ public final class StyleEngine {
                     slots.add(each.slot());
                     continue;
                 }
-                StyleValue<?> value = valueIn(each.value(), environment);
+                StyleValue<?> value = valueIn(element, each.value(), environment);
+                // An if(media()) or a function that may ask is worked out again when the document's size changes
+                if (each.value() instanceof DeferredValue<?> asking && asking.readsScreen()) {
+                    sized = true;
+                    // A function may ask @container: this value is worked out again when its container's size moves
+                    if (container == null) container = containerSize(element);
+                }
+                if (value instanceof ViewportValue<?> viewport && viewport.ofSiblings()) {
+                    sized |= viewport.ofScreen();
+                    // A rule from a tree further out counts nothing of this one (Chromium's tree-scoped sibling-index)
+                    long place = each.slot().context() > 0 ? 1L << 32 | 1L : siblingsOf(element);
+                    siblings = place;
+                    container = viewport.ofContainer() ? containerSize(element) : container;
+                    value = viewport.at(viewportWidth, viewportHeight, rem,
+                            container == null || Float.isNaN(container[0]) ? viewportWidth : container[0],
+                            container == null || Float.isNaN(container[1]) ? viewportHeight : container[1],
+                            (int) (place >>> 32), (int) place);
+                } else if (value instanceof ViewportValue<?> viewport) {
+                    sized = true;
+                    if (viewport.ofContainer()) {
+                        container = containerSize(element);
+                        value = viewport.at(viewportWidth, viewportHeight, rem,
+                                Float.isNaN(container[0]) ? viewportWidth : container[0],
+                                Float.isNaN(container[1]) ? viewportHeight : container[1]);
+                    } else {
+                        value = viewport.at(viewportWidth, viewportHeight, rem);
+                    }
+                }
                 fontRelative |= isFontRelative(value);
-                StyleSlot<?> slot = fill(each.slot(), value, fontSize);
+                float against = fontSize;
+                // `font-size` itself is of the size around the element, not of its own
+                if (each.slot().property() == StylePropertyRegistry.FONT_SIZE && isFontRelative(value)) {
+                    against = inheritedSize(element);
+                    inheritedBits = Float.floatToIntBits(against);
+                }
+                if (value instanceof FontWeightValue weight && weight.isRelative()) {
+                    inheritedWeight = inheritedWeight(element);
+                    slots.add(weighted(each.slot(), weight.against(inheritedWeight)));
+                    continue;
+                }
+                if (value instanceof CurrentColorValue colour) {
+                    currentColor = colours(element);
+                    // On `color` itself it is the inherited one
+                    Integer argb = colour.against(each.slot().property() == StylePropertyRegistry.COLOR
+                            ? currentColor.intValue() : (int) (currentColor >>> 32));
+                    if (argb != null) slots.add(coloured(each.slot(), argb));
+                    continue;
+                }
+                StyleSlot<?> slot = fill(each.slot(), value, against);
                 if (slot != null) slots.add(slot);
             }
         }
@@ -1071,23 +1658,61 @@ public final class StyleEngine {
                 Map<StyleProperty<?>, Object> values = new HashMap<>();
                 for (Matched each : named.getValue().values()) {
                     // NaN: an `em` in a highlight stays at its reference size, as it has no element of its own.
-                    StyleSlot<?> slot = each.value() == null ? each.slot()
-                            : fill(each.slot(), valueIn(each.value(), environment), Float.NaN);
+                    StyleValue<?> value = each.value() == null ? null : valueIn(element, each.value(), environment);
+                    StyleSlot<?> slot = each.value() == null ? each.slot() : fill(each.slot(), value, Float.NaN);
+                    // `currentcolor` there is the element's own colour
+                    if (value instanceof CurrentColorValue colour) {
+                        currentColor = colours(element);
+                        Integer argb = colour.against((int) (currentColor >>> 32));
+                        slot = argb == null ? null : coloured(each.slot(), argb);
+                    }
                     if (slot != null && !slot.unset()) values.put(slot.property(), slot.value());
                 }
                 highlights.put(named.getKey(), new HighlightStyle(values));
             }
         }
-        return new Resolved(environment, Float.floatToIntBits(fontSize), fontRelative, slots, highlights);
+        return new Resolved(environment, Float.floatToIntBits(fontSize), fontRelative, slots, highlights, container, sized,
+                inheritedBits, inheritedWeight, currentColor, scrollButtons(highlights), siblings);
+    }
+
+    /** The list {@link #siblingsOf} last counted, and each element's place in it. */
+    @Nullable
+    private List<? extends Styleable> counted;
+    private final Map<Styleable, Integer> places = new IdentityHashMap<>();
+
+    /**
+     * {@code element}'s place among the elements beside it, from 1, and how many there are, as one number: the place in
+     * the high half. Siblings resolve one after another, so the list is counted once for them all, as Chromium's
+     * {@code NthIndexCache} does.
+     */
+    private long siblingsOf(Styleable element) {
+        List<? extends Styleable> siblings = element.siblings();
+        if (siblings != counted) {
+            counted = siblings;
+            places.clear();
+            for (int i = 0; i < siblings.size(); i++) places.put(siblings.get(i), i + 1);
+        }
+        Integer place = places.get(element);
+        return (long) (place == null ? 1 : place) << 32 | siblings.size();
+    }
+
+    @SuppressWarnings("unchecked")
+    private static StyleSlot<?> coloured(StyleSlot<?> place, int argb) {
+        return ((StyleSlot<Integer>) place).withValue(argb);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static StyleSlot<?> weighted(StyleSlot<?> place, FontWeight weight) {
+        return ((StyleSlot<FontWeight>) place).withValue(weight);
     }
 
     /** {@code value} with {@code environment}'s variables; null, and said why, when that comes to nothing. */
     @Nullable
-    private static StyleValue<?> valueIn(StyleValue<?> value, StyleEnvironment environment) {
+    private static StyleValue<?> valueIn(Styleable element, StyleValue<?> value, StyleEnvironment environment) {
         if (!(value instanceof DeferredValue<?> deferred)) return value;
         StyleValue<?> resolved = deferred.resolve(environment);
-        // Without a theme a document has no variables to miss: its sheets are on their fallbacks.
-        if (resolved == null && environment.theme() != ResolvedTheme.NONE) deferred.reportInvalid(environment);
+        // Away from any document there are no variables to miss
+        if (resolved == null && environment.theme() != ResolvedTheme.NONE && !element.isTemplate()) deferred.reportInvalid(environment);
         return resolved;
     }
 
@@ -1133,7 +1758,7 @@ public final class StyleEngine {
         boolean themed = anyThemeHasRules();
         for (List<Styleable> level : levels) {
             for (Styleable element : level) {
-                if (!matching.contains(element)) continue;
+                if (!matching.contains(element) || element.generatedFor() != null) continue;
                 ResolvedTheme theme = themed ? themeAbove(element) : top.theme();
                 if (distinct.putIfAbsent(sharingKey(element, theme), element) == null) in.add(theme);
             }
@@ -1314,7 +1939,8 @@ public final class StyleEngine {
         Integer known = chains.get(element);
         if (known != null) return known;
         int state = 0;
-        for (PseudoClasses pseudo : PSEUDO) {
+        for (int asked = asked().sharing().states(); asked != 0; asked &= asked - 1) {
+            PseudoClasses pseudo = PSEUDO[Integer.numberOfTrailingZeros(asked)];
             if (pseudo.applies(element)) state |= 1 << pseudo.ordinal();
         }
         ChainKey key = new ChainKey(chainOf(element.getParent()), element.tagName(), element.getId(),
@@ -1336,7 +1962,40 @@ public final class StyleEngine {
         /** {@code ::part()}, from its host. */
         PART,
         /** {@code ::slotted()}, from the slot it is in. */
-        SLOT
+        SLOT,
+        /** {@code ::before} or {@code ::after}, to the box made for it. */
+        GENERATED,
+        /** {@code ::part(x)::before}, to the box made for a part. */
+        GENERATED_PART,
+        /** {@code ::backdrop}, to the element behind a modal. */
+        BACKDROP
+    }
+
+    private static final String BACKDROP = "::backdrop";
+
+    /** Whether {@code element}'s part names include every one of {@code wanted}, as {@code ::part(a b)} asks. */
+    private static boolean hasParts(Styleable element, String wanted) {
+        String parts = element.partName();
+        if (parts == null) return false;
+        if (parts.equals(wanted)) return true;
+        // No split: this is asked of every part against every ::part rule
+        for (int from = 0; from < wanted.length(); ) {
+            int to = wanted.indexOf(' ', from);
+            if (to < 0) to = wanted.length();
+            if (!hasWord(parts, wanted, from, to - from)) return false;
+            from = to + 1;
+        }
+        return true;
+    }
+
+    /** Whether the whitespace-separated {@code words} hold the {@code length} characters of {@code wanted} at {@code from}. */
+    private static boolean hasWord(String words, String wanted, int from, int length) {
+        for (int at = 0; at + length <= words.length(); at++) {
+            if ((at == 0 || Character.isWhitespace(words.charAt(at - 1)))
+                    && (at + length == words.length() || Character.isWhitespace(words.charAt(at + length)))
+                    && words.regionMatches(at, wanted, from, length)) return true;
+        }
+        return false;
     }
 
     /**
@@ -1347,6 +2006,7 @@ public final class StyleEngine {
      * {@link StyleSlot#context}: the trees that can reach one element are always in this order, outermost first.</p>
      */
     private Match match(Styleable element, ResolvedTheme theme, SelectorMatcher matcher) {
+        if (element.generatedFor() != null) return matchGenerated(element, element.generatedFor(), theme, matcher);
         MatchBuilder matched = new MatchBuilder();
         Styleable host = element.shadowHost();
         StyleScope own = element.ownShadow();
@@ -1375,7 +2035,8 @@ public final class StyleEngine {
                 }
             }
             // ENCAPSULATION: a rule of a sheet with no root does not choose what is in a shadow tree.
-            int proximity = root != null ? proximityOf(element, root) : host == null ? StyleSlot.UNSCOPED : -1;
+            int proximity = root != null ? proximityOf(element, root)
+                    : host == null || element.takesOuterRules() ? StyleSlot.UNSCOPED : -1;
             if (proximity >= 0) {
                 collect(matched, matcher, sheet.candidatesFor(element), Via.ITSELF, element, false, element, sheet,
                         index, proximity, 0);
@@ -1393,6 +2054,48 @@ public final class StyleEngine {
                         -1 - slots.size());
             }
         }
+        Styleable behind = element.backdropOf();
+        if (behind != null) {
+            for (int index = 0; index < sheets.size(); index++) {
+                StyleScope root = sheets.get(index).root();
+                StyleSheet sheet = sheets.get(index).sheet();
+                if (sheet == ThemeSet.THEME) sheet = theme.rules();
+                else if (sheet == ThemeSet.SCHEME) sheet = theme.schemeRules();
+                if (sheet == null) continue;
+                int proximity = root != null ? proximityOf(behind, root)
+                        : behind.shadowHost() == null ? StyleSlot.UNSCOPED : -1;
+                if (proximity >= 0) {
+                    collect(matched, matcher, sheet.candidatesFor(behind), Via.BACKDROP, behind, false, element,
+                            sheet, index, proximity, 0);
+                }
+            }
+        }
+        return matched.build(theme);
+    }
+
+    /** A generated box's rules: those written for the pseudo-element on {@code origin}, and nothing else. */
+    private Match matchGenerated(Styleable element, Styleable origin, ResolvedTheme theme, SelectorMatcher matcher) {
+        MatchBuilder matched = new MatchBuilder();
+        Styleable host = origin.shadowHost();
+        for (int index = 0; index < sheets.size(); index++) {
+            StyleScope root = sheets.get(index).root();
+            StyleSheet sheet = sheets.get(index).sheet();
+            if (sheet == ThemeSet.THEME) sheet = theme.rules();
+            else if (sheet == ThemeSet.SCHEME) sheet = theme.schemeRules();
+            if (sheet == null) continue;
+            if (host != null) {
+                int fromHost = root == null ? StyleSlot.UNSCOPED : proximityOf(host, root);
+                if (fromHost >= 0) {
+                    collect(matched, matcher, sheet.candidatesFor(host), Via.GENERATED_PART, host, false, element,
+                            sheet, index, fromHost, 1);
+                }
+            }
+            int proximity = root != null ? proximityOf(origin, root) : host == null ? StyleSlot.UNSCOPED : -1;
+            if (proximity >= 0) {
+                collect(matched, matcher, sheet.candidatesFor(origin), Via.GENERATED, origin, false, element, sheet,
+                        index, proximity, 0);
+            }
+        }
         return matched.build(theme);
     }
 
@@ -1407,12 +2110,23 @@ public final class StyleEngine {
             StyleRule rule = rules.get(i);
             Selector selector = rule.selector();
             SimpleSelector pseudo = selector.pseudoElement();
+            if (rule.media() != null && !conditionsHold(rule.media(), element)) continue;
             boolean gets = switch (via) {
-                case ITSELF -> pseudo == null || pseudo.kind() == SimpleSelector.Kind.HIGHLIGHT;
+                // A state after the pseudo-element is the generated element's, and is not its owner's to hold
+                case ITSELF -> pseudo == null
+                        || pseudo.kind() == SimpleSelector.Kind.HIGHLIGHT && !pseudo.name().equals(BACKDROP)
+                        && selector.subject().after().isEmpty();
                 // What follows `::part()` is about the part, and not its host
                 case PART -> pseudo != null && pseudo.kind() == SimpleSelector.Kind.PART
-                        && pseudo.name().equals(element.partName()) && matcher.matchesAfterPart(selector, element);
+                        && hasParts(element, pseudo.name()) && matcher.matchesAfterPart(selector, element);
+                case BACKDROP -> pseudo != null && pseudo.name().equals(BACKDROP);
                 case SLOT -> matcher.matchesSlotted(selector, element);
+                case GENERATED -> pseudo != null && pseudo.kind() == SimpleSelector.Kind.HIGHLIGHT
+                        && element.isPseudo(pseudo.name()) && matcher.matchesAfterPart(selector, element);
+                case GENERATED_PART -> pseudo != null && pseudo.kind() == SimpleSelector.Kind.PART
+                        && hasParts(element.generatedFor(), pseudo.name())
+                        && matcher.matchesAfterPart(selector, element.generatedFor())
+                        && element.generatedName().equals(generatedAfterPart(selector));
             };
             if (!gets) continue;
             int near = proximity;
@@ -1429,10 +2143,280 @@ public final class StyleEngine {
             } else if (!(asHost ? matcher.matchesHost(selector, from) : matcher.matchesOriginating(selector, from))) {
                 continue;
             }
-            // ::highlight() is paint over the element's text, and no part of its own cascade
-            if (via == Via.ITSELF && pseudo != null) into.addHighlight(pseudo.name(), rule, sheet, index, near, context);
-            else into.add(rule, sheet, index, near, context);
+            int ranked = context * LAYER_SPAN
+                    + (rule.layer() == null ? 0 : asked().layers().getOrDefault(rule.layer(), 0));
+            // ::highlight() is paint over the element's text, and no part of its own cascade; `::part(x)::before` is the
+            // part's
+            String painted = via == Via.ITSELF && pseudo != null ? pseudo.name()
+                    : via == Via.PART ? generatedAfterPart(selector) : null;
+            if (painted != null) into.addHighlight(painted, rule, sheet, index, near, ranked, element.generatesBoxes());
+            else into.add(rule, sheet, index, near, ranked);
         }
+    }
+
+    private float viewportWidth, viewportHeight;
+    /** Whose values were resolved against that size or the root's font size: all a change of either resolves again. */
+    private final Set<Styleable> measured = Collections.newSetFromMap(new IdentityHashMap<>());
+    /**
+     * Elements with a value that counts their siblings, by the parent whose children they are: resolved again when that
+     * parent's children change, so a move reaches one list, not every counting element.
+     */
+    private final Map<Object, Set<Styleable>> countingBelow = new IdentityHashMap<>();
+    /** The parent each counting element was filed under, which may have moved by the time it is detached. */
+    private final Map<Styleable, Object> countedUnder = new IdentityHashMap<>();
+
+    private void counting(Styleable element) {
+        Object parent = element.getParent();
+        Object was = countedUnder.put(element, parent);
+        if (was == parent) return;
+        if (was != null) unfile(element, was);
+        countingBelow.computeIfAbsent(parent, k -> Collections.newSetFromMap(new IdentityHashMap<>())).add(element);
+    }
+
+    private void uncounting(Styleable element) {
+        Object was = countedUnder.remove(element);
+        if (was != null) unfile(element, was);
+    }
+
+    private void unfile(Styleable element, Object parent) {
+        Set<Styleable> below = countingBelow.get(parent);
+        if (below == null) return;
+        below.remove(element);
+        if (below.isEmpty()) countingBelow.remove(parent);
+    }
+    /** The root element's font size, a {@code rem}; and the one in force for what is being resolved. */
+    private float rootFontSize = FontRelative.REFERENCE_FONT_SIZE, rem = FontRelative.REFERENCE_FONT_SIZE;
+    /** Each {@code @media} condition asked since the size last changed, and its answer. */
+    private final Map<String, Boolean> media = new ConcurrentHashMap<>();
+
+    /**
+     * The size {@code @media} is answered against: the document's in device pixels, given before its style pass, and
+     * read in CSS pixels by the zoom. A change that moves an answer re-matches everything; one that moves none costs a
+     * few comparisons.
+     */
+    public void viewport(float deviceWidth, float deviceHeight) {
+        float width = deviceWidth / (deviceScale * pageZoom), height = deviceHeight / (deviceScale * pageZoom);
+        if (width == viewportWidth && height == viewportHeight) return;
+        viewportWidth = width;
+        viewportHeight = height;
+        if (reaskMedia()) {
+            treeChanged = true;
+            markAllDirty();
+        } else {
+            remeasure();
+        }
+    }
+
+    /** Resolves again what was measured against the document, with nothing re-matched. */
+    private void remeasure() {
+        if (measured.isEmpty()) return;
+        resolutions.clear();
+        for (Styleable element : measured) markUnresolved(element);
+    }
+
+    /** Answers every {@code @media} condition asked so far again; whether one changed. */
+    private boolean reaskMedia() {
+        boolean moved = false;
+        MediaQuery.Screen screen = screen();
+        for (Map.Entry<String, Boolean> each : media.entrySet()) {
+            boolean now = MediaQuery.holds(each.getKey(), screen);
+            moved |= now != each.getValue();
+            each.setValue(now);
+        }
+        return moved;
+    }
+
+    private MediaQuery.Screen screen() {
+        return new MediaQuery.Screen(viewportWidth, viewportHeight, deviceScale * pageZoom, !top.theme().isLight());
+    }
+
+    /** Each container a rule has asked about, and the width and height it was last given. */
+    private final Map<Styleable, float[]> containers = new IdentityHashMap<>();
+
+    /** A rule's conditions, one a line: the screen's, or a container's above {@code element}. */
+    private boolean conditionsHold(String conditions, Styleable element) {
+        if (conditions.contains(CssSyntax.STARTING)) {
+            if (!matchingStart) return false;
+            StringJoiner rest = new StringJoiner("\n");
+            for (String line : conditions.split("\n")) {
+                if (!line.equals(CssSyntax.STARTING)) rest.add(line);
+            }
+            return rest.length() == 0 || conditionsHold(rest.toString(), element);
+        }
+        if (!conditions.contains(CssSyntax.CONTAINER) && !conditions.contains(CssSyntax.NAVIGATION)) {
+            return mediaHolds(conditions);
+        }
+        for (String line : conditions.split("\n")) {
+            boolean holds = line.startsWith(CssSyntax.NAVIGATION)
+                    ? navigationHolds(line.substring(CssSyntax.NAVIGATION.length()))
+                    : !line.startsWith(CssSyntax.CONTAINER) ? mediaHolds(line)
+                    : containerHolds(line.substring(CssSyntax.CONTAINER.length()).trim(), element);
+            if (!holds) return false;
+        }
+        return true;
+    }
+
+    // Threads: the state is given on the document's thread before its style pass; answers are asked from workers too
+    private volatile NavigationState navigation = NavigationState.NONE;
+    private final Map<String, Boolean> navigationAnswers = new ConcurrentHashMap<>();
+
+    /** What {@code @navigation} is answered against now. */
+    public NavigationState navigation() {
+        return navigation;
+    }
+
+    /** The committed state a navigation under way settles into once its style pass has run, or null. */
+    private NavigationState settling;
+
+    /**
+     * Where the document's navigator is, which {@code @navigation} is answered against: given when it moves. A
+     * navigation is given while under way ({@code from} and {@code to}, not yet committed): it holds for the next
+     * style pass, and the state it settles into is given after that, so a rule for the page arriving can start a
+     * transition the committed one ends. A change that moves an answer re-matches everything.
+     */
+    public void navigation(NavigationState state) {
+        if (state.equals(navigation)) return;
+        settling = state.to() != null && !state.committed()
+                ? new NavigationState(state.to(), null, null, null, true, state.preview()) : null;
+        navigation = state;
+        boolean moved = false;
+        for (Map.Entry<String, Boolean> each : navigationAnswers.entrySet()) {
+            boolean now = NavigationQuery.holds(each.getKey(), state);
+            moved |= now != each.getValue();
+            each.setValue(now);
+        }
+        if (moved) {
+            treeChanged = true;
+            markAllDirty();
+        }
+    }
+
+    private boolean navigationHolds(String query) {
+        return navigationAnswers.computeIfAbsent(query, k -> NavigationQuery.holds(k, navigation));
+    }
+
+    /** {@code [<name>] <query>} against the nearest container above, by the size it was last laid out at. */
+    private boolean containerHolds(String condition, Styleable element) {
+        if (condition.contains("scroll-state(")) return scrollStateHolds(condition, element);
+        int open = condition.indexOf('(');
+        if (open < 0) return false;
+        String name = condition.substring(0, open).trim(), query = condition.substring(open);
+        if (name.equalsIgnoreCase("not")) {
+            name = "";
+            query = condition;
+        }
+        Styleable container = element.containerAbove(name);
+        if (container == null) return false;
+        float[] size = containers.computeIfAbsent(container, Styleable::contentSize);
+        return !Float.isNaN(size[0]) && MediaQuery.holds(query,
+                new MediaQuery.Screen(size[0], size[1], deviceScale * pageZoom, !top.theme().isLight()));
+    }
+
+    /** Each scroll-state container a rule has asked about, and its answers as they were. */
+    private final Map<Styleable, Long> scrollContainers = new IdentityHashMap<>();
+
+    /** {@code [<name>] [not] scroll-state(feature: value) [and|or ...]} against the nearest scroll-state container above. */
+    private boolean scrollStateHolds(String condition, Styleable element) {
+        List<String> words = CssParsingUtil.splitTopLevelSpaces(condition.trim());
+        String name = "";
+        int at = 0;
+        if (!words.isEmpty() && !words.get(0).startsWith("scroll-state(") && !words.get(0).equalsIgnoreCase("not")) {
+            name = words.get(0);
+            at = 1;
+        }
+        Styleable container = element.scrollStateContainerAbove(name);
+        if (container == null) return false;
+        scrollContainers.computeIfAbsent(container, Styleable::scrollStateSignature);
+        boolean negate = false;
+        if (at < words.size() && words.get(at).equalsIgnoreCase("not")) {
+            negate = true;
+            at++;
+        }
+        Boolean answer = null;
+        String joiner = null;
+        for (boolean expected = true; at < words.size(); at++, expected = !expected) {
+            String word = words.get(at);
+            if (!expected) {
+                String lower = word.toLowerCase(Locale.ROOT);
+                if (!lower.equals("and") && !lower.equals("or") || joiner != null && !joiner.equals(lower)) return false;
+                joiner = lower;
+                continue;
+            }
+            if (!word.startsWith("scroll-state(") || !word.endsWith(")")) return false;
+            String inside = word.substring("scroll-state(".length(), word.length() - 1);
+            int colon = inside.indexOf(':');
+            boolean next = colon > 0 && container.scrollStateHolds(inside.substring(0, colon), inside.substring(colon + 1));
+            answer = answer == null ? next : "or".equals(joiner) ? Boolean.valueOf(answer | next) : Boolean.valueOf(answer & next);
+        }
+        return answer != null && negate != answer;
+    }
+
+    /**
+     * After a layout: whether a container a rule asked about has another size, its contents marked to be matched again.
+     * The document then restyles and lays out once more.
+     */
+    public boolean containersResized() {
+        boolean moved = false;
+        for (Iterator<Map.Entry<Styleable, float[]>> each = containers.entrySet().iterator(); each.hasNext(); ) {
+            Map.Entry<Styleable, float[]> entry = each.next();
+            float[] now = entry.getKey().contentSize();
+            if (Arrays.equals(now, entry.getValue())) continue;
+            entry.setValue(now);
+            if (entry.getKey().markContents(this)) moved = true;
+            else each.remove();
+        }
+        // A scroll-state container whose answers moved: what is inside it is matched again
+        for (Iterator<Map.Entry<Styleable, Long>> each = scrollContainers.entrySet().iterator(); each.hasNext(); ) {
+            Map.Entry<Styleable, Long> entry = each.next();
+            long now = entry.getKey().scrollStateSignature();
+            if (now == entry.getValue()) continue;
+            entry.setValue(now);
+            if (entry.getKey().markContents(this)) moved = true;
+            else each.remove();
+        }
+        return moved;
+    }
+
+    // Asked from workers too
+    private boolean mediaHolds(String condition) {
+        return media.computeIfAbsent(condition, k -> MediaQuery.holds(k, screen()));
+    }
+
+    /** Layers are this many apart inside one tree's context: more than any document names. */
+    private static final int LAYER_SPAN = 4096;
+
+    /**
+     * Each {@code @layer}'s rank across the sheets, below 0: a later one over an earlier, and a layer's own rules over
+     * those of the layers inside it. A rule in no layer is 0, over them all. Reversed by {@code !important}, with the
+     * context it is added to.
+     */
+    private Map<String, Integer> layerRanks() {
+        Map<String, Map<String, ?>> tree = new LinkedHashMap<>();
+        for (int i = 0; i < reachingSheets(); i++) {
+            for (String name : reachingSheet(i).layers()) {
+                Map<String, Map<String, ?>> at = tree;
+                for (String part : name.split("\\.")) {
+                    @SuppressWarnings("unchecked")
+                    Map<String, Map<String, ?>> under = (Map<String, Map<String, ?>>) at.computeIfAbsent(part,
+                            k -> new LinkedHashMap<String, Map<String, ?>>());
+                    at = under;
+                }
+            }
+        }
+        if (tree.isEmpty()) return Map.of();
+        List<String> lowestFirst = new ArrayList<>();
+        flatten(tree, "", lowestFirst);
+        Map<String, Integer> ranks = new HashMap<>();
+        for (int i = 0; i < lowestFirst.size(); i++) ranks.put(lowestFirst.get(i), i - lowestFirst.size());
+        return ranks;
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void flatten(Map<String, Map<String, ?>> tree, String prefix, List<String> out) {
+        tree.forEach((name, under) -> {
+            flatten((Map<String, Map<String, ?>>) under, prefix + name + ".", out);
+            out.add(prefix + name);
+        });
     }
 
     /** The root of an {@code @scope} with no start, for {@code from}: what its sheet is installed for, {@code root}. */
@@ -1529,25 +2513,60 @@ public final class StyleEngine {
          * {@code font-size} here would reflow the text as you typed in a search box. Silently ignoring it
          * would leave an author with a rule that looks right and does nothing.</p>
          */
-        void addHighlight(String name, StyleRule rule, StyleSheet sheet, int sheetIndex, int proximity, int context) {
+        void addHighlight(String name, StyleRule rule, StyleSheet sheet, int sheetIndex, int proximity, int context,
+                          boolean boxed) {
+            // An element that draws its own content, such as text, has no marker for the rule to style
+            if (!boxed && name.equals(GeneratedContent.MARKER)) return;
             int specificity = rule.selector().specificity();
             List<StyleRule.Declaration> declared = rule.declarations();
             for (int i = 0; i < declared.size(); i++) {
                 StyleRule.Declaration declaration = declared.get(i);
-                if (!HighlightStyle.ALLOWED.contains(declaration.property())) {
+                boolean content = name.startsWith("::") && HighlightStyle.GENERATED.contains(declaration.property());
+                // A carousel control is an element with a cascade of its own; its owner needs only its content
+                if (!content && name.startsWith("::scroll-")) continue;
+                // Nor is a property refused that a generated element takes in its own cascade
+                if (boxed && name.startsWith("::") && !HighlightStyle.ALLOWED.contains(declaration.property())
+                        && !content) continue;
+                if (!content && !HighlightStyle.ALLOWED.contains(declaration.property())) {
                     if (declaration.value().reportOnce()) refuseInHighlight(name, rule, declaration.property());
                     continue;
                 }
                 Matched matched = matched(rule, declaration, sheet, context, specificity, proximity,
                         orderOf(rule, sheetIndex, i));
                 if (matched == null) continue;
-                if (highlights == null) highlights = new HashMap<>();
-                Map<StyleProperty<?>, Matched> winners = highlights.computeIfAbsent(name, k -> new HashMap<>());
-                Matched had = winners.get(declaration.property());
-                if (had == null || StyleSlot.compare(had.slot(), matched.slot()) < 0) {
-                    winners.put(declaration.property(), matched);
+                if (name.startsWith("::scroll-button(")) {
+                    for (String button : scrollButtonsNamed(name)) win(button, declaration.property(), matched);
+                } else {
+                    win(name, declaration.property(), matched);
                 }
             }
+        }
+
+        private void win(String name, StyleProperty<?> property, Matched matched) {
+            if (highlights == null) highlights = new HashMap<>();
+            Map<StyleProperty<?>, Matched> winners = highlights.computeIfAbsent(name, k -> new HashMap<>());
+            Matched had = winners.get(property);
+            if (had == null || StyleSlot.compare(had.slot(), matched.slot()) < 0) winners.put(property, matched);
+        }
+
+        /**
+         * The buttons a {@code ::scroll-button()} name chooses, each cascaded on its own so {@code (*)}, a side and
+         * {@code prev} or {@code next} compete. {@code +along} is that side while it pages along the content.
+         */
+        private static List<String> scrollButtonsNamed(String name) {
+            List<String> sides = switch (name) {
+                case "::scroll-button(*)" -> List.of("up", "left", "right", "down");
+                case "::scroll-button(prev)" -> List.of("up", "left");
+                case "::scroll-button(next)" -> List.of("right", "down");
+                default -> List.of(name.substring(16, name.length() - 1));
+            };
+            boolean pagingOnly = name.endsWith("(prev)") || name.endsWith("(next)");
+            List<String> out = new ArrayList<>(sides.size() * 2);
+            for (String side : sides) {
+                if (!pagingOnly) out.add("::scroll-button(" + side + ")");
+                out.add("::scroll-button(" + side + ")+along");
+            }
+            return out;
         }
 
         private static void refuseInHighlight(String name, StyleRule rule, StyleProperty<?> property) {
@@ -1577,7 +2596,13 @@ public final class StyleEngine {
             StyleOrigin origin = originOf(sheet, declaration.important());
             int place = contextOf(context, declaration.important());
             StyleValue<?> value = declaration.value();
-            if (value instanceof DeferredValue || isFontRelative(value)) {
+            if (value instanceof CssWideValue<?> wide) {
+                return new Matched(keywordSlot(declaration.property(), wide.keyword(), origin, place, specificity,
+                        proximity, order), null);
+            }
+            if (value instanceof DeferredValue || value instanceof ViewportValue || isFontRelative(value)
+                    || value instanceof FontWeightValue weight && weight.isRelative()
+                    || value instanceof CurrentColorValue) {
                 return new Matched(StyleSlot.unset(declaration.property(), origin, place, specificity,
                         proximity, order), value);
             }
@@ -1611,6 +2636,16 @@ public final class StyleEngine {
             return new Match(declarations, ready, highlights, deferredHighlights, variables, userAgent, important,
                     variablePlaces, theme.rules(), theme.schemeRules());
         }
+    }
+
+    /** The candidate a CSS-wide keyword makes: the initial value itself, or an unset one the cascade reads. */
+    private static <T> StyleSlot<T> keywordSlot(StyleProperty<T> property, CssWide keyword, StyleOrigin origin,
+                                                int context, int specificity, int proximity, long order) {
+        if (keyword == CssWide.INITIAL && property.initialValue != null) {
+            return StyleSlot.of(property, origin, context, specificity, proximity, order, property.initialValue);
+        }
+        StyleSlot<T> unset = StyleSlot.unset(property, origin, context, specificity, proximity, order);
+        return keyword == CssWide.INHERIT || keyword == CssWide.REVERT ? unset.written(keyword) : unset;
     }
 
     /**

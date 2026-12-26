@@ -42,6 +42,39 @@ parent, and it is silently wrong otherwise — wrong by an amount that depends o
 they are. `Box.centreIn(box, space)` and `Box.originIn(box, space)` are the conversion, through
 `worldToLocal`, which also carries the intervening transforms and scrolls that a subtraction never did.
 
+### `position: fixed` splits layout from hosting
+
+A fixed box stays hosted where it sits, so it paints, stacks and inherits opacity there, but the layout engine lays it
+out under `Box.fixedIn` (the screen, or the nearest ancestor with a transform or filter) and composing places it from
+that box. Its `x()` is relative to `fixedIn`. Anything walking up to ask where a box is or what scrolls it uses
+`placedIn()`, and anything asking what clips it skips the boxes between it and `fixedIn`. A stacking context that also
+clips still cuts it.
+
+### Passes beside the one layout
+
+Each is empty, and costs a check, in a tree that asks for none of it.
+
+| Pass | When | What it may do |
+|---|---|---|
+| `ColumnLayout`, `TableLayout`, `LanesLayout`, `ShrinkToFit` | after a layout that measured | write widths and heights and lay out again, three passes at most; `ShrinkToFit` (`max-content-sizing`) unpins its widths before the first compute |
+| `InlineLayout` | before the compute (boxes in lines), inside it (one anonymous leaf per run), and after each | form runs in `display: block` containers, and write every inline item's geometry, scrolled and clipped by the container |
+| `AnchorLayout` | between layout and compose | move and hide a `position-area` box; never resize it, so a scroll needs no layout |
+| `Sticky` | while composing | offset a box inside its scroller |
+| `ScrollTimelines` | in the style pass | read the last layout and the scroll now |
+
+**An inline item is not the layout engine's child.** Its position is `InlineLayout`'s to write, and reading its node
+back (`BoxTree.read`) puts it at the origin: whatever lays one out apart must put it back or place again. Its words are
+drawn by the container, so an item's text paints nothing itself (`Box.isInline`).
+
+**A `@position-try` rule takes only what `AnchorLayout` can apply** (`position-area`, margins). Anything that changes a
+size would need a layout inside the placement.
+
+### A restyle lays out unless only `DRAWN_ONLY` moved
+
+`BoxTree.refreshStyles` marks a restyled box for layout, unless the two styles differ only in `DRAWN_ONLY` (opacity, the
+transforms, the colours): then it recomposes and nothing is laid out. **Reading one of those for a size or a place, here or in a
+`Measurable`, takes it off that list.** `DrawnOnlyRestyleTest`.
+
 ### The engine writes nothing into the cascade
 
 `BoxStyle` READS `ComputedStyle`. Where the old engine pushed geometry back at `IMPORTANT` origin — 117

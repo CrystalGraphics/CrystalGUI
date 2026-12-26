@@ -1,0 +1,788 @@
+/* Settings: rows of a name and a control, in groups that fold. Inspectors, preferences and node settings are made of
+ * them.
+ *
+ *   configuratorpanel
+ *     configuratorgroup             :state(collapsed)
+ *       .config-group-header
+ *         .config-group-arrow, .config-group-title
+ *       .config-group-content
+ *         configurator              one setting. :state(list) when its control is a list, :state(compact) in a toolbar
+ *           .config-label
+ *           .config-value           holds the control
+ *     .config-separator
+ *   inspector                       the settings of what's chosen
+ *   .config-toolbar                 settings side by side, in a toolbar
+ *
+ * Every control has :state(config-control), and a type of its own:
+ *
+ *   textcontrol                     :state(suggests) with a .suggest-arrow
+ *   numbercontrol                   :state(scrubbing) while its number is dragged
+ *   slidercontrol, vectorcontrol, matrixcontrol, selectcontrol, booleancontrol, maskcontrol, anchorcontrol,
+ *   colorcontrol, assetcontrol, arraycontrol, classchips, headercontrol, infocontrol, notecontrol
+ *
+ * A theme sets --config-*. The sizes below can be set on any element, for the settings inside it.
+ */
+
+:root {
+    --config-row-height: 40px;
+    --config-control-height: 36px;
+    --config-control-min-width: 144px;
+    --config-check-size: 26px;
+    /* Where a short name's control starts. A longer name pushes its own along */
+    --config-label-width: 176px;
+    --config-label-gutter: 16px;
+    --config-gap: 8px;
+    --config-padding-x: 12px;
+    --config-padding-y: 2px;
+    /* How far each group inside another moves in */
+    --config-indent: 16px;
+}
+
+inspector {
+    width: 100%;
+    height: 0;
+    flex-grow: 1;
+}
+
+configuratorpanel {
+    flex-direction: column;
+    padding-top: var(--config-padding-y);
+    padding-bottom: var(--config-padding-y);
+    background: var(--config-panel-bg);
+    overflow: auto;
+
+    /* Its headers keep clear of the scrollbar instead, and its rows run under it */
+    &:state(gutter) {
+        padding-right: 0;
+    }
+}
+
+.config-separator {
+    height: 2px;
+    margin-top: 6px;
+    margin-bottom: 6px;
+    background-color: var(--status-bar-sep);
+}
+
+/* ── One setting ─────────────────────────────────────────────────────── */
+
+configurator {
+    min-height: var(--config-row-height);
+    flex-direction: row;
+    align-items: center;
+    gap: var(--config-gap);
+    padding-top: var(--config-padding-y);
+    padding-bottom: var(--config-padding-y);
+
+    /* flex-basis and not width: a width would let the name be squeezed smaller than its text */
+    > .config-label {
+        min-width: auto;
+        flex: 0 1 var(--config-label-width);
+        padding-left: var(--config-padding-x);
+        padding-right: var(--config-label-gutter);
+        color: var(--config-label-fg);
+        white-space: nowrap;
+    }
+
+    > .config-value {
+        width: 0;
+        flex-direction: row;
+        flex-grow: 1;
+        align-items: center;
+
+        /* :where() lets a control's own rule win */
+        > :where(:state(config-control)) {
+            width: 0;
+            min-width: var(--config-control-min-width);
+            flex-grow: 1;
+            padding-right: var(--config-padding-x);
+        }
+    }
+
+    &:state(list) {
+        align-items: flex-start;
+
+        > .config-label {
+            margin-top: 8px;
+        }
+    }
+}
+
+/* ── Settings in a toolbar ───────────────────────────────────────────── */
+
+.config-toolbar {
+    flex-direction: row;
+    align-items: center;
+}
+
+configurator:state(compact) {
+    height: 100%;
+    min-height: 0;
+    gap: 4px;
+    padding-top: 0;
+    padding-bottom: 0;
+
+    > .config-label {
+        flex-basis: auto;
+        flex-shrink: 0;
+        padding-left: 0;
+        padding-right: 0;
+    }
+
+    > .config-value {
+        width: auto;
+        height: 100%;
+        flex-grow: 0;
+
+        > :where(:state(config-control)) {
+            width: auto;
+            min-width: 0;
+            flex-grow: 0;
+            padding-right: 0;
+        }
+
+        numbercontrol {
+            width: 76px;
+        }
+
+        textcontrol,
+        assetcontrol {
+            width: 160px;
+        }
+
+        anchorcontrol {
+            height: 100%;
+        }
+
+        selectcontrol dropdown {
+            width: auto;
+            min-width: 144px;
+            flex-grow: 0;
+        }
+    }
+}
+
+/* ── Groups ──────────────────────────────────────────────────────────── */
+
+configuratorgroup {
+    flex-direction: column;
+
+    > .config-group-header {
+        min-height: var(--config-row-height);
+        flex-direction: row;
+        align-items: center;
+        gap: var(--config-gap);
+        margin-top: 4px;
+        margin-bottom: 2px;
+        padding-left: var(--config-padding-x);
+        padding-right: var(--config-padding-x);
+        border-radius: var(--radius-control);
+        background: var(--config-band-bg);
+        color: var(--config-label-fg);
+        cursor: pointer;
+
+        > .config-group-arrow {
+            width: 16px;
+            height: 16px;
+            flex-shrink: 0;
+            justify-content: center;
+            align-items: center;
+            overlay: shape("chevron-down");
+        }
+
+        > .config-group-title {
+            width: auto;
+            flex-grow: 1;
+            flex-shrink: 0;
+            white-space: nowrap;
+        }
+    }
+
+    > .config-group-content {
+        flex-direction: column;
+
+        > configurator > .config-label,
+        > configuratorgroup > .config-group-header {
+            padding-left: var(--config-indent);
+        }
+    }
+
+    &:state(collapsed) {
+        > .config-group-header > .config-group-arrow {
+            transform: rotate(-90deg);
+        }
+
+        > .config-group-content {
+            display: none;
+        }
+    }
+}
+
+:state(gutter) configuratorgroup > .config-group-header {
+    margin-right: 12px;
+}
+
+configuratorgroup configuratorgroup > .config-group-content {
+    > configurator > .config-label,
+    > configuratorgroup > .config-group-header {
+        padding-left: calc(var(--config-indent) * 2);
+    }
+}
+
+configuratorgroup configuratorgroup configuratorgroup > .config-group-content > configurator > .config-label {
+    padding-left: calc(var(--config-indent) * 3);
+}
+
+/* ── What every control shares ───────────────────────────────────────── */
+
+/* :where(), so whatever a control holds can still have a look of its own, as the colour picker does */
+:where(:state(config-control)) {
+    font-size: var(--font-size-body);
+
+    text,
+    textfield,
+    dropdown,
+    button {
+        font-size: var(--font-size-body);
+    }
+
+    textfield,
+    dropdown,
+    button,
+    slider {
+        height: var(--config-control-height);
+        min-height: var(--config-control-height);
+    }
+
+    textfield {
+        border: var(--border-width) solid var(--config-field-border);
+        border-top-color: var(--config-field-border-top);
+        border-bottom-color: var(--config-field-border-bottom);
+        border-radius: var(--radius-control);
+        background: var(--config-field-bg);
+        color: var(--config-value-fg);
+    }
+
+    dropdown {
+        justify-content: space-between;
+        background: var(--config-popup-bg);
+        color: var(--config-value-fg);
+    }
+
+    button:hover,
+    dropdown:hover {
+        background: var(--config-dropdown-hover-bg);
+    }
+
+    button:active,
+    dropdown:active {
+        background: var(--config-dropdown-pressed-bg);
+    }
+}
+
+/* A name or a letter that changes its number when it's dragged */
+:state(scrub-handle) {
+    cursor: slide-arrow;
+}
+
+/* ── Text and numbers ────────────────────────────────────────────────── */
+
+textcontrol,
+numbercontrol,
+selectcontrol {
+    flex-direction: row;
+
+    textfield,
+    dropdown {
+        width: 0;
+        flex-grow: 1;
+    }
+}
+
+textcontrol:state(suggests) {
+    position: relative;
+
+    textfield {
+        padding-right: 40px;
+    }
+
+    .suggest-arrow {
+        position: absolute;
+        top: 0;
+        right: 16px;
+        width: 16px;
+        height: 100%;
+        overlay: shape("chevron-down");
+        overlay-size: contain;
+        cursor: pointer;
+    }
+}
+
+slidercontrol {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--config-gap);
+
+    /* It gives way, so the number beside it is never pushed out */
+    slider {
+        width: 0;
+        flex-grow: 1;
+        flex-shrink: 1;
+
+        &::part(fill) {
+            background: var(--config-slider-fill);
+        }
+    }
+
+    numbercontrol {
+        width: 76px;
+        flex-shrink: 0;
+    }
+}
+
+vectorcontrol {
+    flex-direction: row;
+    gap: var(--config-gap);
+
+    .vector-cell {
+        width: 0;
+        flex-direction: row;
+        flex-grow: 1;
+        align-items: center;
+        gap: 4px;
+    }
+
+    /* The letter before each number, such as X */
+    .vector-axis {
+        flex-shrink: 0;
+        color: var(--config-label-fg);
+    }
+
+    numbercontrol {
+        width: 0;
+        flex-grow: 1;
+    }
+}
+
+matrixcontrol {
+    flex-direction: column;
+    gap: 2px;
+
+    .matrix-row {
+        flex-direction: row;
+        gap: 2px;
+    }
+
+    .matrix-cell {
+        width: 0;
+        flex-grow: 1;
+    }
+}
+
+/* ── Choices ─────────────────────────────────────────────────────────── */
+
+booleancontrol {
+    flex-direction: row;
+    flex-grow: 0;
+
+    checkbox,
+    checkbox::part(mark) {
+        width: var(--config-check-size);
+        height: var(--config-check-size);
+        min-height: var(--config-check-size);
+    }
+
+    checkbox::part(mark) {
+        border: var(--border-width) solid var(--button-border);
+        border-radius: var(--radius-control);
+        background: transparent;
+    }
+
+    checkbox:checked::part(mark) {
+        background: transparent;
+        overlay: shape("checkmark");
+        color: var(--checkbox-checked-fg);
+    }
+
+    checkbox:hover::part(mark) {
+        background: var(--config-check-hover-bg);
+    }
+
+    /* A button that stays in, where there's no room for a checkbox */
+    .boolean-toggle:state(on) {
+        background: var(--config-dropdown-pressed-bg);
+    }
+}
+
+maskcontrol {
+    .mask-toggle {
+        width: 100%;
+        justify-content: space-between;
+
+        &::part(post-icon) {
+            width: 16px;
+            height: 16px;
+            flex-shrink: 0;
+            overlay: shape("chevron-down");
+        }
+    }
+
+    .mask-row {
+        width: 100%;
+        padding: 4px;
+
+        &::part(mark) {
+            background: var(--config-field-bg);
+        }
+
+        &:checked::part(mark) {
+            overlay: shape("checkmark");
+        }
+
+        &:hover::part(mark) {
+            background: var(--config-check-hover-bg);
+        }
+    }
+}
+
+/* Nine squares, for a corner, an edge or the middle */
+anchorcontrol {
+    min-height: var(--config-control-height);
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+
+    > .anchor-line {
+        flex-direction: row;
+        gap: 2px;
+    }
+
+    .anchor-cell {
+        width: 8px;
+        height: 8px;
+        background-color: var(--border-strong);
+        cursor: pointer;
+
+        &:state(on) {
+            background-color: var(--accent);
+        }
+    }
+}
+
+/* ── Colours and assets ──────────────────────────────────────────────── */
+
+colorcontrol {
+    .color-swatch {
+        width: 100%;
+        height: var(--config-control-height);
+        flex-direction: column;
+        outline: var(--border-width) solid var(--config-swatch-border);
+        outline-offset: 0;
+        border-radius: var(--radius-small);
+        cursor: pointer;
+    }
+
+    .color-bar {
+        width: 100%;
+        height: 0;
+        flex-grow: 1;
+    }
+
+    /* How see-through the colour is: ColorControl sets the width of what fills it */
+    .alpha-bar {
+        width: 100%;
+        height: 6px;
+        background: var(--config-alpha-bg);
+    }
+
+    .alpha-fill {
+        height: 6px;
+        background: var(--config-alpha-fill);
+    }
+
+    /* Only the UI Builder shows it */
+    .color-hex {
+        display: none;
+    }
+}
+
+assetcontrol {
+    flex-direction: row;
+    gap: var(--config-gap);
+
+    .asset-field {
+        width: 0;
+        flex-grow: 1;
+    }
+
+    .asset-browse {
+        width: var(--config-control-height);
+        flex-grow: 0;
+    }
+}
+
+/* ── Lists ───────────────────────────────────────────────────────────── */
+
+arraycontrol {
+    flex-direction: column;
+
+    > .array-header {
+        min-height: var(--config-row-height);
+        flex-direction: row;
+        align-items: center;
+        padding-left: var(--config-padding-x);
+        background: var(--config-list-head-bg);
+        color: var(--config-label-fg);
+
+        > text {
+            width: 0;
+            flex-grow: 1;
+            flex-shrink: 1;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+            overflow: hidden;
+        }
+    }
+
+    > .array-body {
+        flex-direction: column;
+        padding-top: 2px;
+        padding-bottom: 2px;
+        background: var(--config-list-body-bg);
+    }
+
+    .array-entry {
+        min-height: var(--config-row-height);
+        flex-direction: row;
+        align-items: center;
+        padding-left: var(--config-padding-x);
+        padding-right: var(--config-padding-x);
+
+        > :state(config-control) {
+            width: 0;
+            flex-grow: 1;
+        }
+    }
+
+    .array-empty {
+        min-height: var(--config-row-height);
+        padding-left: var(--config-padding-x);
+    }
+
+    > .array-footer {
+        min-height: 28px;
+        flex-direction: row;
+        justify-content: flex-end;
+        align-self: flex-end;
+        gap: 2px;
+        padding-left: 6px;
+        padding-right: 6px;
+        background: var(--config-list-body-bg);
+
+        button {
+            width: 28px;
+            height: 24px;
+            min-height: 24px;
+            flex-grow: 0;
+        }
+    }
+
+    /* Beside its name and not in a box of its own, with its buttons at the end of the first row */
+    &:state(inline) {
+        flex-direction: row;
+        align-items: flex-start;
+        gap: 6px;
+
+        > .array-body {
+            flex-grow: 1;
+            flex-basis: 0;
+            padding-top: 0;
+            padding-bottom: 0;
+            background: transparent;
+        }
+
+        .array-entry {
+            padding-left: 0;
+            padding-right: 0;
+        }
+
+        .array-empty {
+            padding-left: 0;
+            color: var(--fg-hint);
+        }
+
+        > .array-footer {
+            height: var(--config-row-height);
+            align-self: flex-start;
+            align-items: center;
+            gap: 4px;
+            padding-left: 0;
+            padding-right: 0;
+            background: transparent;
+
+            button {
+                width: var(--config-control-height);
+                height: var(--config-control-height);
+                min-height: var(--config-control-height);
+            }
+        }
+    }
+}
+
+/* ── Names as chips ──────────────────────────────────────────────────── */
+
+classchips {
+    flex-direction: column;
+
+    /* Looks like a text box */
+    .chips {
+        position: relative;
+        width: 100%;
+        min-height: var(--config-control-height);
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+        padding: 4px;
+        border: var(--border-width) solid var(--config-field-border);
+        border-top-color: var(--config-field-border-top);
+        border-bottom-color: var(--config-field-border-bottom);
+        border-radius: var(--radius-control);
+        background: var(--config-field-bg);
+    }
+
+    .chip {
+        height: 28px;
+        flex-direction: row;
+        align-items: center;
+        gap: 4px;
+        padding-left: 10px;
+        padding-right: 4px;
+        outline: var(--border-width) solid var(--button-border);
+        border-radius: var(--radius-control);
+        background: var(--config-field-bg);
+
+        /* A name nothing uses */
+        &:state(flagged) {
+            outline-color: var(--warning);
+        }
+    }
+
+    .chip-label {
+        color: var(--fg);
+    }
+
+    .chip-remove {
+        width: 24px;
+        height: 24px;
+        flex-shrink: 0;
+        padding: 4px;
+        border-radius: var(--radius-control);
+        overlay: icon("crystalgui:actions/close");
+        overlay-size: contain;
+        overlay-origin: content-box;
+        color: var(--fg-secondary);
+        cursor: pointer;
+
+        &:hover {
+            background: var(--config-check-hover-bg);
+            color: var(--fg);
+        }
+    }
+
+    /* The text box after the last chip */
+    .chip-prompt {
+        width: 0;
+        height: 28px;
+        min-width: 80px;
+        min-height: 28px;
+        flex-grow: 1;
+        border-width: 0;
+        background: transparent;
+    }
+
+    .chip-hint {
+        position: absolute;
+        left: 12px;
+        top: 6px;
+        color: var(--fg-hint);
+    }
+}
+
+/* What a chip prompt or a textcontrol suggests */
+.chip-suggestions {
+    min-width: 240px;
+    padding: 4px;
+
+    scrollerview {
+        max-height: 480px;
+    }
+
+    .chip-suggestion {
+        padding: 4px 12px;
+        border-radius: var(--radius-control);
+        color: var(--fg);
+
+        &:hover,
+        &:state(active) {
+            background: var(--accent-soft);
+        }
+    }
+
+    .suggestion-separator {
+        height: 2px;
+        margin: 8px 12px;
+        background: var(--fg-hint);
+    }
+}
+
+/* ── Rows that only say something ────────────────────────────────────── */
+
+configurator > .config-value {
+    > headercontrol {
+        height: var(--config-control-height);
+        min-height: var(--config-control-height);
+        flex-direction: row;
+        flex-shrink: 0;
+        align-items: center;
+        padding-left: var(--config-padding-x);
+        padding-right: var(--config-padding-x);
+        border-radius: var(--radius-control);
+        background: var(--config-band-bg);
+        color: var(--config-label-fg);
+    }
+
+    > infocontrol {
+        width: auto;
+        min-height: var(--config-control-height);
+        flex-direction: row;
+        flex-shrink: 0;
+        align-items: center;
+    }
+
+    > notecontrol {
+        min-height: var(--config-control-height);
+        flex-direction: row;
+        padding-left: var(--config-padding-x);
+    }
+}
+
+headercontrol .header-title {
+    width: auto;
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+
+infocontrol .info-value {
+    width: auto;
+    flex-grow: 1;
+    flex-shrink: 0;
+    color: var(--config-value-fg);
+    white-space: nowrap;
+}
+
+notecontrol .note-text {
+    width: 100%;
+    color: var(--config-label-fg);
+    white-space: normal;
+}

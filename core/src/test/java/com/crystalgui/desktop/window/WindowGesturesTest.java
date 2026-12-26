@@ -81,8 +81,9 @@ public class WindowGesturesTest extends UiDocumentTestBase {
         settle();
     }
 
+    /** Three frames that take no time: layout settles, and nothing timed moves on. */
     private void settle() {
-        for (int i = 0; i < 3; i++) frame();
+        for (int i = 0; i < 3; i++) frame(0f);
     }
 
     private boolean barVisible() {
@@ -155,7 +156,7 @@ public class WindowGesturesTest extends UiDocumentTestBase {
     @Test
     public void theStripStaysHiddenWhileASecondWindowIsStillFullscreen() {
         WindowFrame other = Desktop.of(document).addWindow(new WindowFrame("Other"));
-        other.resizeTo(300, 200).moveTo(360, 40);
+        other.resizeTo(480, 200).moveTo(300, 40);
         settle();
 
         frame.enterFullscreen();
@@ -320,13 +321,7 @@ public class WindowGesturesTest extends UiDocumentTestBase {
      *
      * <p>The only assertion that separates "animating" from "applied instantly" is whether the first
      * frame shows the <em>start</em> value: a timeline that jumped to its destination would satisfy any
-     * test written against the end state, which is what every one of the tests around this does.
-     * {@code WindowGeometryAnimation} writes its start rect in its constructor for exactly that reason —
-     * a frame's gap between "asked for" and "showing its first value" is a visible flash of the end
-     * state at the beginning of every gesture.</p>
-     *
-     * <p>Intermediate frames stay untestable, since the driver advances on {@code System.nanoTime()}.
-     * "Did it start where it should" is reachable, and it is the half that breaks.</p>
+     * test written against the end state, which is what every one of the tests around this does.</p>
      */
     @Test
     public void theSnapPreviewMorphsOutOfTheWindow() {
@@ -433,7 +428,7 @@ public class WindowGesturesTest extends UiDocumentTestBase {
     /** <b>Contacting the left edge tiles to the left half</b>, through the same resize/move a caller uses. */
     @Test
     public void draggingToTheLeftEdgeSnapsToTheLeftHalf() {
-        frame.resizeTo(300, 200).moveTo(300, 200);
+        frame.resizeTo(480, 200).moveTo(200, 200);
         settle();
         Box area = Desktop.of(document).windowLayer().box();
         float midHeight = area.height() / 2f;
@@ -462,7 +457,7 @@ public class WindowGesturesTest extends UiDocumentTestBase {
      */
     @Test
     public void draggingToACornerSnapsToTheQuarter() {
-        frame.resizeTo(300, 200).moveTo(300, 200);
+        frame.resizeTo(480, 200).moveTo(200, 200);
         settle();
         Box area = Desktop.of(document).windowLayer().box();
 
@@ -513,7 +508,7 @@ public class WindowGesturesTest extends UiDocumentTestBase {
      */
     @Test
     public void aSnappedWindowAnimatesIntoItsHalf() {
-        frame.resizeTo(300, 200).moveTo(300, 200);
+        frame.resizeTo(480, 200).moveTo(200, 200);
         settle();
         Box area = Desktop.of(document).windowLayer().box();
         float midHeight = area.height() / 2f;
@@ -530,7 +525,7 @@ public class WindowGesturesTest extends UiDocumentTestBase {
             // never goes through applyPosition, so `placedLeft` holds the drag's last value for the whole
             // timeline and then steps to the destination. It would read as a jump on a build that eases.
             assertNearer("width", frame.box().width(),
-                    300f, Math.floor(area.width() / 2f));
+                    480f, Math.floor(area.width() / 2f));
             assertNearer("height", frame.box().height(), 200f, area.height());
             assertNearer("left", frame.box().x(), draggedX, area.x());
         } finally {
@@ -547,7 +542,7 @@ public class WindowGesturesTest extends UiDocumentTestBase {
      */
     @Test
     public void aZoneAlreadyOccupiedStillAcceptsAnotherWindow() {
-        frame.resizeTo(300, 200).moveTo(300, 200);
+        frame.resizeTo(480, 200).moveTo(200, 200);
         settle();
         Box area = Desktop.of(document).windowLayer().box();
         float half = (float) Math.floor(area.width() / 2f);
@@ -558,7 +553,7 @@ public class WindowGesturesTest extends UiDocumentTestBase {
                 frame.box().width(), 1f);
 
         WindowFrame other = Desktop.of(document).addWindow(new WindowFrame("Other"));
-        other.resizeTo(300, 200).moveTo(360, 40);
+        other.resizeTo(480, 200).moveTo(300, 40);
         settle();
 
         snapToLeftEdge(other, midHeight);
@@ -586,7 +581,7 @@ public class WindowGesturesTest extends UiDocumentTestBase {
     public void theSnapPreviewDrawsAboveTheWindowsItCovers() {
         Box area = Desktop.of(document).windowLayer().box();
         WindowFrame other = Desktop.of(document).addWindow(new WindowFrame("Other"));
-        other.resizeTo(300, 200).moveTo(360, 40);
+        other.resizeTo(480, 200).moveTo(300, 40);
         settle();
         Desktop.of(document).windowManager().activate(frame);
         settle();

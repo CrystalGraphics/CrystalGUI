@@ -1,0 +1,43 @@
+{
+ "finished": {
+  "inputs": "82d138e28355a431",
+  "file": "8b6f736bd012ffee",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "make": {
+  "inputs": "5e2280b6d51fefe8",
+  "file": "039de9aa2bc167fe"
+ },
+ "start": {
+  "inputs": "c6f7c022cde6fc14",
+  "file": "816d0a2d862d01b3"
+ },
+ "step-1": {
+  "inputs": "cb48a256ac67b0df",
+  "file": "f66762d6e7d12959",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "step-2": {
+  "inputs": "9981b4d5ebf3061f",
+  "file": "c746b80190d47dd9",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "step-4": {
+  "inputs": "6c6c5f6eafcb235b",
+  "file": "a8daec03953fac4b",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "step-6": {
+  "inputs": "6ed4a437997186f5",
+  "file": "c0a2bfdebc0598e8"
+ },
+ "step-7": {
+  "inputs": "f5df8df727c620a9",
+  "file": "a89693213f43f1fa"
+ },
+ "step-8": {
+  "inputs": "1f3652add4f990a6",
+  "file": "3ab025f0e0dfe9ad",
+  "cursor": "40b74ba2c589d5ac"
+ }
+}

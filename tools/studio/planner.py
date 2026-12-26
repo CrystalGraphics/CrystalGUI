@@ -65,10 +65,22 @@ def host_input(shot):
                and (action[1] == "window" or action[1].startswith("desktop ")) for action in actions(shot))
 
 
+def typing(shot):
+    """Whether it types or presses keys, which go to whatever has the focus."""
+    return any(verb in KEYS for verb in verbs(shot))
+
+
+def presses(shot):
+    """Whether it takes the focus: a press anywhere does."""
+    return bool(verbs(shot) & {"press", "click"})
+
+
 def alone(shot):
     """Why this shot can't share the screen, or None."""
     if shot.get("solo"):
         return "it says solo"
+    if shot.get("opening"):
+        return "its clip starts as its app opens, so the batch's clock stands still"
     if shot.get("presents") == "screen":
         return "it's a game screen"
     if "window" not in shot:
@@ -157,11 +169,15 @@ class _Open:
 
     def __init__(self, area, step):
         self.screen, self.batch, self.input, self.fps = _Screen(area, step), Batch(), False, None
+        self.typing, self.presses = False, False
 
     def add(self, shot):
         """Puts the shot on this screen if it may and can, and says whether it did."""
         fps = rate(shot)
         if host_input(shot) and self.input or fps is not None and self.fps not in (None, fps):
+            return False
+        # A press in another card would take the focus from the one whose keys need it
+        if typing(shot) and self.presses or presses(shot) and self.typing:
             return False
         box = footprint(shot)
         at = self.screen.place(box)
@@ -170,6 +186,8 @@ class _Open:
         self.screen.use(box, at)
         self.batch.cards.append(Card(shot, *at))
         self.input |= host_input(shot)
+        self.typing |= typing(shot)
+        self.presses |= presses(shot)
         self.fps = self.fps or fps
         return True
 
@@ -218,9 +236,11 @@ def shifted(card, picture=(2048, 1280)):
             shot["under"] = [0, 0, picture[0], picture[1], 0, 0]
         return shot
     left, top, right, bottom = footprint(card.shot)
-    left, top, right, bottom = max(left, 0), max(top, 0), min(right, picture[0]), min(bottom, picture[1])
-    if right > left and bottom > top:
-        shot["under"] = [left, top, right - left, bottom - top, card.dx, card.dy]
+    if picture != (0, 0):
+        # Slid, not cut: with nothing behind part of a window, its glass has a dark patch
+        across, down = min(right - left, picture[0]), min(bottom - top, picture[1])
+        x, y = max(0, min(left, picture[0] - across)), max(0, min(top, picture[1] - down))
+        shot["under"] = [x, y, across, down, left - x + card.dx, top - y + card.dy]
     if not card.dx and not card.dy:
         return shot
     scale = shot.get("scale", SCALE)

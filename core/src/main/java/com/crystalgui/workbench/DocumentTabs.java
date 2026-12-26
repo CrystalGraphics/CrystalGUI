@@ -73,7 +73,7 @@ public final class DocumentTabs {
             Resource resource = document.resource();
             // The TAB goes too, and this is the half that is easy to forget: a document dropped with its
             // tab left behind leaves the dock asking the registry to rebuild a panel for a file that no
-            // longer exists, which comes back as the "__missing__" placeholder.
+            // longer exists, which comes back as the {@code .dock-missing} placeholder.
             workbench.dock.removePanel(workbench.refForResource(resource));
         });
         // AND WITH THE TAB, which is sooner. A document outlives its tab whenever something else holds it
@@ -262,7 +262,7 @@ public final class DocumentTabs {
      * The glyph for a viewer tab showing a DECLARATION, or null to fall back to a file icon.
      *
      * <p>{@link SymbolIcon} is the union point: the completion popup builds the same widget from the
-     * same {@code completion-kind-*} vocabulary, so a tab and a completion row cannot come to disagree
+     * same symbol icon vocabulary, so a tab and a completion row cannot come to disagree
      * about what an interface looks like. It also carries the {@code static} and {@code final} marks,
      * which an icon NAME cannot — they are layers stacked over the glyph rather than a picture.</p>
      *

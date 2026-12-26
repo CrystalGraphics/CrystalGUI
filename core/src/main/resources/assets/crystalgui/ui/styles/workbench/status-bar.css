@@ -1,0 +1,96 @@
+/* Status bars: the line of small facts along the bottom of an app. Work that takes a while is in processes.css.
+ *
+ *   statusbarview
+ *     .status-bar-left
+ *       breadcrumbs                 where the open file is: breadcrumbs.css
+ *     .status-bar-spacer
+ *     .status-bar-right
+ *       .status-bar-separator       before every item but the first
+ *       .status-bar-item            :state(clickable) when it runs a command, :state(first)
+ *                                   .severity-error or .severity-warning
+ *
+ * A theme sets --status-bar-*.
+ */
+
+statusbarview {
+    height: var(--status-bar-height);
+    flex-direction: row;
+    flex-grow: 0;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 16px;
+    padding-left: 8px;
+    padding-right: 48px;
+    background: var(--status-bar-bg);
+    backdrop-filter: var(--status-bar-glass);
+    color: var(--status-bar-fg);
+    overflow: hidden;
+
+    tooltip::part(label) {
+        max-width: 510px;
+    }
+}
+
+.status-bar-left,
+.status-bar-right {
+    flex-direction: row;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 24px;
+}
+
+.status-bar-spacer {
+    min-width: 0;
+    flex-grow: 1;
+    flex-shrink: 1;
+}
+
+.status-bar-item {
+    flex-shrink: 0;
+    color: var(--status-bar-item-fg);
+    font-size: var(--font-size-caption);
+    white-space: nowrap;
+
+    &.severity-error {
+        color: var(--status-bar-error-fg);
+    }
+
+    &.severity-warning {
+        color: var(--status-bar-warning-fg);
+    }
+
+    &:state(clickable) {
+        cursor: pointer;
+    }
+
+    &:state(clickable):hover {
+        color: var(--status-bar-hover-fg);
+    }
+}
+
+.status-bar-separator {
+    width: 2px;
+    height: 24px;
+    flex-shrink: 0;
+    background: var(--status-bar-sep);
+}
+
+.status-bar-left breadcrumbs {
+    min-width: 0;
+    flex-shrink: 1;
+    gap: 4px;
+
+    .breadcrumb-item {
+        color: var(--status-bar-crumb-fg);
+        font-size: var(--font-size-caption);
+    }
+
+    .breadcrumb-icon {
+        margin-right: 0;
+    }
+
+    .breadcrumb-separator {
+        width: 18px;
+        height: 18px;
+    }
+}

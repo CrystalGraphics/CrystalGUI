@@ -1,0 +1,5 @@
+/* A preview's cross keeps its built-in look. */
+
+.window-preview-close {
+    all: revert;
+}

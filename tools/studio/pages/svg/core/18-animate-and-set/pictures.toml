@@ -1,0 +1,697 @@
+# The pictures in docs/svg/core/18-animate-and-set.md, in order.
+#   python tools/studio/studio.py take svg/core/18-animate-and-set
+#
+# The window after each step, on a stage with the page's classes. The finished one is the mod's own window.
+
+page = "docs/svg/core/18-animate-and-set.md"
+images = "docs/images/svg/core/18-animate-and-set"
+examples = ["svg/core/18-animate-and-set-finished"]
+
+[defaults]
+app = "wolfquest:sync"
+sheet = "wolfquest:sync"
+window = [60, 20, 560, 420]
+crop = "window"
+cursor = false
+scale = 2
+
+[lesson]
+starter = "docs/examples/svg/core/18-animate-and-set"
+sheet = "src/main/resources/assets/wolfquest/ui/styles/sync.css"
+
+[[picture]]
+name = "finished"
+step = 6
+moving = true
+scale = 1.6
+clip = { seconds = 4.8, fps = 30, start = [], later = [] }
+
+[[picture]]
+name = "start"
+step = 0
+app = ""
+allows = "reaches past its window's content"
+css = """
+/* Something's on its way */
+
+.page {
+    width: 100%;
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    background: #171b26;
+    color: #dfe5f2;
+}
+
+.spinner {
+    width: 120px;
+    height: 120px;
+}
+
+.words {
+    font-size: 24px;
+}
+
+.row {
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 16px;
+    border-radius: 8px;
+    background: #242b3b;
+    color: #aeb9cf;
+}
+
+.icon {
+    width: 22px;
+    height: 22px;
+    background: url("wolfquest:textures/gui/spinner.svg") center / contain no-repeat;
+}
+
+.icn, .ic { width: 22px; height: 22px; }
+"""
+stage = { class = "page", children = [{ svg = """
+<svg class="spinner" viewBox="0 0 60 60">
+  <g id="dots" fill="#7db4ff">
+    <circle cx="30" cy="8" r="5"/>
+    <circle cx="46" cy="14" r="5"/>
+    <circle cx="52" cy="30" r="5"/>
+    <circle cx="46" cy="46" r="5"/>
+    <circle cx="30" cy="52" r="5"/>
+    <circle cx="14" cy="46" r="5"/>
+    <circle cx="8" cy="30" r="5"/>
+    <circle cx="14" cy="14" r="5"/>
+  </g>
+</svg>
+""" }, { kind = "text", class = "words", text = "Fetching your photos..." }, { class = "row", children = [{ class = "icn", children = [{ svg = """
+<svg class="ic" viewBox="0 0 60 60">
+  <g id="dots" fill="#7db4ff">
+    <circle cx="30" cy="8" r="5"/>
+    <circle cx="46" cy="14" r="5"/>
+    <circle cx="52" cy="30" r="5"/>
+    <circle cx="46" cy="46" r="5"/>
+    <circle cx="30" cy="52" r="5"/>
+    <circle cx="14" cy="46" r="5"/>
+    <circle cx="8" cy="30" r="5"/>
+    <circle cx="14" cy="14" r="5"/>
+  </g>
+</svg>
+""" }] }, { kind = "text", text = "harbour-at-night.png" }] }, { kind = "button", text = "It's done" }] }
+crop = ".page"
+
+[[picture]]
+name = "step-1"
+step = 1
+app = ""
+allows = "reaches past its window's content"
+css = """
+/* Something's on its way */
+
+.page {
+    width: 100%;
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    background: #171b26;
+    color: #dfe5f2;
+}
+
+.spinner {
+    width: 120px;
+    height: 120px;
+}
+
+.words {
+    font-size: 24px;
+}
+
+.row {
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 16px;
+    border-radius: 8px;
+    background: #242b3b;
+    color: #aeb9cf;
+}
+
+.icon {
+    width: 22px;
+    height: 22px;
+    background: url("wolfquest:textures/gui/spinner.svg") center / contain no-repeat;
+}
+
+.icn, .ic { width: 22px; height: 22px; }
+"""
+stage = { class = "page", children = [{ svg = """
+<svg class="spinner" viewBox="0 0 60 60">
+  <g id="dots" fill="#7db4ff">
+    <circle cx="30" cy="8" r="5">
+      <animate attributeName="opacity" values="1;0.15" dur="0.8s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="46" cy="14" r="5"/>
+    <circle cx="52" cy="30" r="5"/>
+    <circle cx="46" cy="46" r="5"/>
+    <circle cx="30" cy="52" r="5"/>
+    <circle cx="14" cy="46" r="5"/>
+    <circle cx="8" cy="30" r="5"/>
+    <circle cx="14" cy="14" r="5"/>
+  </g>
+</svg>
+""" }, { kind = "text", class = "words", text = "Fetching your photos..." }, { class = "row", children = [{ class = "icn", children = [{ svg = """
+<svg class="ic" viewBox="0 0 60 60">
+  <g id="dots" fill="#7db4ff">
+    <circle cx="30" cy="8" r="5">
+      <animate attributeName="opacity" values="1;0.15" dur="0.8s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="46" cy="14" r="5"/>
+    <circle cx="52" cy="30" r="5"/>
+    <circle cx="46" cy="46" r="5"/>
+    <circle cx="30" cy="52" r="5"/>
+    <circle cx="14" cy="46" r="5"/>
+    <circle cx="8" cy="30" r="5"/>
+    <circle cx="14" cy="14" r="5"/>
+  </g>
+</svg>
+""" }] }, { kind = "text", text = "harbour-at-night.png" }] }, { kind = "button", text = "It's done" }] }
+crop = ".page"
+moving = true
+scale = 1.6
+clip = { seconds = 1.6, fps = 30, start = [], later = [] }
+
+[[picture]]
+name = "step-2"
+step = 2
+app = ""
+allows = "reaches past its window's content"
+css = """
+/* Something's on its way */
+
+.page {
+    width: 100%;
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    background: #171b26;
+    color: #dfe5f2;
+}
+
+.spinner {
+    width: 120px;
+    height: 120px;
+}
+
+.words {
+    font-size: 24px;
+}
+
+.row {
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 16px;
+    border-radius: 8px;
+    background: #242b3b;
+    color: #aeb9cf;
+}
+
+.icon {
+    width: 22px;
+    height: 22px;
+    background: url("wolfquest:textures/gui/spinner.svg") center / contain no-repeat;
+}
+
+.icn, .ic { width: 22px; height: 22px; }
+"""
+stage = { class = "page", children = [{ svg = """
+<svg class="spinner" viewBox="0 0 60 60">
+  <g id="dots" fill="#7db4ff">
+    <circle cx="30" cy="8" r="5">
+      <animate attributeName="opacity" values="1;0.15" dur="0.8s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="46" cy="14" r="5">
+      <animate attributeName="opacity" values="1;0.15" dur="0.8s" begin="0.1s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="52" cy="30" r="5"/>
+    <circle cx="46" cy="46" r="5"/>
+    <circle cx="30" cy="52" r="5"/>
+    <circle cx="14" cy="46" r="5"/>
+    <circle cx="8" cy="30" r="5"/>
+    <circle cx="14" cy="14" r="5"/>
+  </g>
+</svg>
+""" }, { kind = "text", class = "words", text = "Fetching your photos..." }, { class = "row", children = [{ class = "icn", children = [{ svg = """
+<svg class="ic" viewBox="0 0 60 60">
+  <g id="dots" fill="#7db4ff">
+    <circle cx="30" cy="8" r="5">
+      <animate attributeName="opacity" values="1;0.15" dur="0.8s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="46" cy="14" r="5">
+      <animate attributeName="opacity" values="1;0.15" dur="0.8s" begin="0.1s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="52" cy="30" r="5"/>
+    <circle cx="46" cy="46" r="5"/>
+    <circle cx="30" cy="52" r="5"/>
+    <circle cx="14" cy="46" r="5"/>
+    <circle cx="8" cy="30" r="5"/>
+    <circle cx="14" cy="14" r="5"/>
+  </g>
+</svg>
+""" }] }, { kind = "text", text = "harbour-at-night.png" }] }, { kind = "button", text = "It's done" }] }
+crop = ".page"
+moving = true
+scale = 1.6
+clip = { seconds = 1.6, fps = 30, start = [], later = [] }
+
+[[picture]]
+name = "step-3"
+step = 3
+app = ""
+allows = "reaches past its window's content"
+css = """
+/* Something's on its way */
+
+.page {
+    width: 100%;
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    background: #171b26;
+    color: #dfe5f2;
+}
+
+.spinner {
+    width: 120px;
+    height: 120px;
+}
+
+.words {
+    font-size: 24px;
+}
+
+.row {
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 16px;
+    border-radius: 8px;
+    background: #242b3b;
+    color: #aeb9cf;
+}
+
+.icon {
+    width: 22px;
+    height: 22px;
+    background: url("wolfquest:textures/gui/spinner.svg") center / contain no-repeat;
+}
+
+.icn, .ic { width: 22px; height: 22px; }
+"""
+stage = { class = "page", children = [{ svg = """
+<svg class="spinner" viewBox="0 0 60 60">
+  <g id="dots" fill="#7db4ff">
+    <circle cx="30" cy="8" r="5">
+      <animate attributeName="opacity" values="1;0.15" dur="0.8s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="46" cy="14" r="5">
+      <animate attributeName="opacity" values="1;0.15" dur="0.8s" begin="0.1s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="52" cy="30" r="5">
+      <animate attributeName="opacity" values="1;0.15" dur="0.8s" begin="0.2s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="46" cy="46" r="5">
+      <animate attributeName="opacity" values="1;0.15" dur="0.8s" begin="0.3s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="30" cy="52" r="5">
+      <animate attributeName="opacity" values="1;0.15" dur="0.8s" begin="0.4s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="14" cy="46" r="5">
+      <animate attributeName="opacity" values="1;0.15" dur="0.8s" begin="0.5s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="8" cy="30" r="5">
+      <animate attributeName="opacity" values="1;0.15" dur="0.8s" begin="0.6s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="14" cy="14" r="5">
+      <animate attributeName="opacity" values="1;0.15" dur="0.8s" begin="0.7s" repeatCount="indefinite"/>
+    </circle>
+  </g>
+</svg>
+""" }, { kind = "text", class = "words", text = "Fetching your photos..." }, { class = "row", children = [{ class = "icn", children = [{ svg = """
+<svg class="ic" viewBox="0 0 60 60">
+  <g id="dots" fill="#7db4ff">
+    <circle cx="30" cy="8" r="5">
+      <animate attributeName="opacity" values="1;0.15" dur="0.8s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="46" cy="14" r="5">
+      <animate attributeName="opacity" values="1;0.15" dur="0.8s" begin="0.1s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="52" cy="30" r="5">
+      <animate attributeName="opacity" values="1;0.15" dur="0.8s" begin="0.2s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="46" cy="46" r="5">
+      <animate attributeName="opacity" values="1;0.15" dur="0.8s" begin="0.3s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="30" cy="52" r="5">
+      <animate attributeName="opacity" values="1;0.15" dur="0.8s" begin="0.4s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="14" cy="46" r="5">
+      <animate attributeName="opacity" values="1;0.15" dur="0.8s" begin="0.5s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="8" cy="30" r="5">
+      <animate attributeName="opacity" values="1;0.15" dur="0.8s" begin="0.6s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="14" cy="14" r="5">
+      <animate attributeName="opacity" values="1;0.15" dur="0.8s" begin="0.7s" repeatCount="indefinite"/>
+    </circle>
+  </g>
+</svg>
+""" }] }, { kind = "text", text = "harbour-at-night.png" }] }, { kind = "button", text = "It's done" }] }
+crop = ".page"
+moving = true
+scale = 1.6
+clip = { seconds = 1.6, fps = 30, start = [], later = [] }
+
+[[picture]]
+name = "step-4"
+step = 4
+app = ""
+allows = "reaches past its window's content"
+css = """
+/* Something's on its way */
+
+.page {
+    width: 100%;
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    background: #171b26;
+    color: #dfe5f2;
+}
+
+.spinner {
+    width: 120px;
+    height: 120px;
+}
+
+.words {
+    font-size: 24px;
+}
+
+.row {
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 16px;
+    border-radius: 8px;
+    background: #242b3b;
+    color: #aeb9cf;
+}
+
+.icon {
+    width: 22px;
+    height: 22px;
+    background: url("wolfquest:textures/gui/spinner.svg") center / contain no-repeat;
+}
+
+.icn, .ic { width: 22px; height: 22px; }
+"""
+stage = { class = "page", children = [{ svg = """
+<svg class="spinner" viewBox="0 0 60 60">
+  <g id="dots" fill="#7db4ff" opacity="0">
+    <circle cx="30" cy="8" r="5">
+      <animate attributeName="opacity" values="1;0.15" dur="0.8s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="46" cy="14" r="5">
+      <animate attributeName="opacity" values="1;0.15" dur="0.8s" begin="0.1s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="52" cy="30" r="5">
+      <animate attributeName="opacity" values="1;0.15" dur="0.8s" begin="0.2s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="46" cy="46" r="5">
+      <animate attributeName="opacity" values="1;0.15" dur="0.8s" begin="0.3s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="30" cy="52" r="5">
+      <animate attributeName="opacity" values="1;0.15" dur="0.8s" begin="0.4s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="14" cy="46" r="5">
+      <animate attributeName="opacity" values="1;0.15" dur="0.8s" begin="0.5s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="8" cy="30" r="5">
+      <animate attributeName="opacity" values="1;0.15" dur="0.8s" begin="0.6s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="14" cy="14" r="5">
+      <animate attributeName="opacity" values="1;0.15" dur="0.8s" begin="0.7s" repeatCount="indefinite"/>
+    </circle>
+    <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.18;0.28;0.99;1" dur="3.2s" repeatCount="indefinite"/>
+  </g>
+</svg>
+""" }, { kind = "text", class = "words", text = "Fetching your photos..." }, { class = "row", children = [{ class = "icn", children = [{ svg = """
+<svg class="ic" viewBox="0 0 60 60">
+  <g id="dots" fill="#7db4ff" opacity="0">
+    <circle cx="30" cy="8" r="5">
+      <animate attributeName="opacity" values="1;0.15" dur="0.8s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="46" cy="14" r="5">
+      <animate attributeName="opacity" values="1;0.15" dur="0.8s" begin="0.1s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="52" cy="30" r="5">
+      <animate attributeName="opacity" values="1;0.15" dur="0.8s" begin="0.2s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="46" cy="46" r="5">
+      <animate attributeName="opacity" values="1;0.15" dur="0.8s" begin="0.3s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="30" cy="52" r="5">
+      <animate attributeName="opacity" values="1;0.15" dur="0.8s" begin="0.4s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="14" cy="46" r="5">
+      <animate attributeName="opacity" values="1;0.15" dur="0.8s" begin="0.5s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="8" cy="30" r="5">
+      <animate attributeName="opacity" values="1;0.15" dur="0.8s" begin="0.6s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="14" cy="14" r="5">
+      <animate attributeName="opacity" values="1;0.15" dur="0.8s" begin="0.7s" repeatCount="indefinite"/>
+    </circle>
+    <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.18;0.28;0.99;1" dur="3.2s" repeatCount="indefinite"/>
+  </g>
+</svg>
+""" }] }, { kind = "text", text = "harbour-at-night.png" }] }, { kind = "button", text = "It's done" }] }
+crop = ".page"
+moving = true
+scale = 1.6
+clip = { seconds = 3.2, fps = 30, start = [], later = [] }
+
+[[picture]]
+name = "step-5"
+step = 5
+app = ""
+allows = "reaches past its window's content"
+css = ".tw { width: 560px; height: 200px; flex-direction: row; align-items: center; justify-content: center; gap: 110px; background: #171b26; } .big { width: 140px; height: 140px; }"
+stage = { class = "tw", children = [{ svg = """
+<svg class="big" viewBox="0 0 60 60">
+  <g id="dots" fill="#7db4ff">
+    <circle cx="30" cy="8" r="5" opacity="0.36"/>
+    <circle cx="46" cy="14" r="5" opacity="0.47"/>
+    <circle cx="52" cy="30" r="5" opacity="0.57"/>
+    <circle cx="46" cy="46" r="5" opacity="0.68"/>
+    <circle cx="30" cy="52" r="5" opacity="0.78"/>
+    <circle cx="14" cy="46" r="5" opacity="0.89"/>
+    <circle cx="8" cy="30" r="5" opacity="1"/>
+    <circle cx="14" cy="14" r="5" opacity="0.25"/>
+  </g>
+</svg>
+""" }, { svg = """
+<svg class="big" viewBox="0 0 60 60">
+  <g id="dots" fill="#ffb347">
+    <circle cx="30" cy="8" r="5" opacity="0.36"/>
+    <circle cx="46" cy="14" r="5" opacity="0.47"/>
+    <circle cx="52" cy="30" r="5" opacity="0.57"/>
+    <circle cx="46" cy="46" r="5" opacity="0.68"/>
+    <circle cx="30" cy="52" r="5" opacity="0.78"/>
+    <circle cx="14" cy="46" r="5" opacity="0.89"/>
+    <circle cx="8" cy="30" r="5" opacity="1"/>
+    <circle cx="14" cy="14" r="5" opacity="0.25"/>
+  </g>
+</svg>
+""" }] }
+crop = ".tw"
+window = [20, 20, 600, 260]
+
+[[picture]]
+name = "step-6"
+step = 6
+cursor = true
+moving = true
+scale = 1.6
+clip = { seconds = 4.6, fps = 30, start = [["point", "window", 500, 350]], later = [[1.4, ["glide", "button", 0.6]], [2.3, ["click", "button"]], [3.6, ["glide", "window", 500, 350, 0.6]]] }
+
+[[picture]]
+name = "answer"
+step = 6
+app = ""
+allows = "reaches past its window's content"
+css = """
+/* Something's on its way */
+
+.page {
+    width: 100%;
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    background: #171b26;
+    color: #dfe5f2;
+}
+
+.spinner {
+    width: 120px;
+    height: 120px;
+}
+
+.words {
+    font-size: 24px;
+}
+
+.row {
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 16px;
+    border-radius: 8px;
+    background: #242b3b;
+    color: #aeb9cf;
+}
+
+.icon {
+    width: 22px;
+    height: 22px;
+    background: url("wolfquest:textures/gui/spinner.svg") center / contain no-repeat;
+}
+
+.icn, .ic { width: 22px; height: 22px; }
+"""
+stage = { class = "page", children = [{ svg = """
+<svg class="spinner" viewBox="0 0 60 60">
+  <g id="dots" fill="#7db4ff">
+    <circle cx="30" cy="8" r="5">
+      <animate attributeName="opacity" values="1;0.15" dur="0.8s" repeatCount="indefinite"/>
+      <animate attributeName="r" values="6;2" dur="0.8s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="46" cy="14" r="5">
+      <animate attributeName="opacity" values="1;0.15" dur="0.8s" begin="0.1s" repeatCount="indefinite"/>
+      <animate attributeName="r" values="6;2" dur="0.8s" begin="0.1s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="52" cy="30" r="5">
+      <animate attributeName="opacity" values="1;0.15" dur="0.8s" begin="0.2s" repeatCount="indefinite"/>
+      <animate attributeName="r" values="6;2" dur="0.8s" begin="0.2s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="46" cy="46" r="5">
+      <animate attributeName="opacity" values="1;0.15" dur="0.8s" begin="0.3s" repeatCount="indefinite"/>
+      <animate attributeName="r" values="6;2" dur="0.8s" begin="0.3s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="30" cy="52" r="5">
+      <animate attributeName="opacity" values="1;0.15" dur="0.8s" begin="0.4s" repeatCount="indefinite"/>
+      <animate attributeName="r" values="6;2" dur="0.8s" begin="0.4s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="14" cy="46" r="5">
+      <animate attributeName="opacity" values="1;0.15" dur="0.8s" begin="0.5s" repeatCount="indefinite"/>
+      <animate attributeName="r" values="6;2" dur="0.8s" begin="0.5s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="8" cy="30" r="5">
+      <animate attributeName="opacity" values="1;0.15" dur="0.8s" begin="0.6s" repeatCount="indefinite"/>
+      <animate attributeName="r" values="6;2" dur="0.8s" begin="0.6s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="14" cy="14" r="5">
+      <animate attributeName="opacity" values="1;0.15" dur="0.8s" begin="0.7s" repeatCount="indefinite"/>
+      <animate attributeName="r" values="6;2" dur="0.8s" begin="0.7s" repeatCount="indefinite"/>
+    </circle>
+  </g>
+</svg>
+""" }, { kind = "text", class = "words", text = "Fetching your photos..." }, { class = "row", children = [{ class = "icn", children = [{ svg = """
+<svg class="ic" viewBox="0 0 60 60">
+  <g id="dots" fill="#7db4ff">
+    <circle cx="30" cy="8" r="5">
+      <animate attributeName="opacity" values="1;0.15" dur="0.8s" repeatCount="indefinite"/>
+      <animate attributeName="r" values="6;2" dur="0.8s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="46" cy="14" r="5">
+      <animate attributeName="opacity" values="1;0.15" dur="0.8s" begin="0.1s" repeatCount="indefinite"/>
+      <animate attributeName="r" values="6;2" dur="0.8s" begin="0.1s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="52" cy="30" r="5">
+      <animate attributeName="opacity" values="1;0.15" dur="0.8s" begin="0.2s" repeatCount="indefinite"/>
+      <animate attributeName="r" values="6;2" dur="0.8s" begin="0.2s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="46" cy="46" r="5">
+      <animate attributeName="opacity" values="1;0.15" dur="0.8s" begin="0.3s" repeatCount="indefinite"/>
+      <animate attributeName="r" values="6;2" dur="0.8s" begin="0.3s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="30" cy="52" r="5">
+      <animate attributeName="opacity" values="1;0.15" dur="0.8s" begin="0.4s" repeatCount="indefinite"/>
+      <animate attributeName="r" values="6;2" dur="0.8s" begin="0.4s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="14" cy="46" r="5">
+      <animate attributeName="opacity" values="1;0.15" dur="0.8s" begin="0.5s" repeatCount="indefinite"/>
+      <animate attributeName="r" values="6;2" dur="0.8s" begin="0.5s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="8" cy="30" r="5">
+      <animate attributeName="opacity" values="1;0.15" dur="0.8s" begin="0.6s" repeatCount="indefinite"/>
+      <animate attributeName="r" values="6;2" dur="0.8s" begin="0.6s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="14" cy="14" r="5">
+      <animate attributeName="opacity" values="1;0.15" dur="0.8s" begin="0.7s" repeatCount="indefinite"/>
+      <animate attributeName="r" values="6;2" dur="0.8s" begin="0.7s" repeatCount="indefinite"/>
+    </circle>
+  </g>
+</svg>
+""" }] }, { kind = "text", text = "harbour-at-night.png" }] }, { kind = "button", text = "It's done" }] }
+crop = ".page"
+moving = true
+scale = 1.6
+clip = { seconds = 1.6, fps = 30, start = [], later = [] }
+
+[[picture]]
+name = "uses"
+allows = "reaches past its window's content"
+app = ""
+css = ".uses { width: 868px; height: 422px; padding: 14px; flex-direction: row; flex-wrap: wrap; gap: 14px; background: #0e1014; } .cell { width: 270px; height: 190px; border-radius: 10px; background: #1b1e25; overflow: hidden; } .g { width: 270px; height: 190px; }"
+stage = { class = "uses", children = [{ class = "cell", children = [{ svg = '<svg class="g" viewBox="0 0 270 190"><rect width="270" height="190" fill="#1f2636"/><rect x="66" y="64" width="138" height="64" rx="32" fill="#34405a"/><path d="M84 118 L70 144 L108 126 Z" fill="#34405a"/><circle cx="105" cy="96" r="9" fill="#cdd8ef"><animate attributeName="cy" values="96;84;96;96;96" dur="1s" repeatCount="indefinite"/></circle><circle cx="135" cy="96" r="9" fill="#cdd8ef"><animate attributeName="cy" values="96;96;84;96;96" dur="1s" repeatCount="indefinite"/></circle><circle cx="165" cy="96" r="9" fill="#cdd8ef"><animate attributeName="cy" values="96;96;96;84;96" dur="1s" repeatCount="indefinite"/></circle></svg>' }] }, { class = "cell", children = [{ svg = '<svg class="g" viewBox="0 0 270 190"><rect width="270" height="190" fill="#101318"/><circle cx="82" cy="95" r="16" fill="#ff3b3b"><animate attributeName="opacity" values="1;1;0;0;1" dur="1s" keyTimes="0;0.45;0.55;0.9;1" repeatCount="indefinite"/></circle><text x="112" y="108" font-size="40" font-weight="bold" fill="#f3f5f8" text-anchor="start">00:42</text></svg>' }] }, { class = "cell", children = [{ svg = '<svg class="g" viewBox="0 0 270 190"><rect width="270" height="190" fill="#3a1d52"/><g fill="#ff8ad8"><rect x="57" y="80.0" width="12" height="30" rx="6"><animate attributeName="height" values="30;70;30" dur="1s" repeatCount="indefinite"/><animate attributeName="y" values="80.0;60.0;80.0" dur="1s" repeatCount="indefinite"/></rect><rect x="77" y="53.0" width="12" height="84" rx="6"><animate attributeName="height" values="84;36;84" dur="1s" repeatCount="indefinite"/><animate attributeName="y" values="53.0;77.0;53.0" dur="1s" repeatCount="indefinite"/></rect><rect x="97" y="70.0" width="12" height="50" rx="6"><animate attributeName="height" values="50;100;50" dur="1s" repeatCount="indefinite"/><animate attributeName="y" values="70.0;45.0;70.0" dur="1s" repeatCount="indefinite"/></rect><rect x="117" y="40.0" width="12" height="110" rx="6"><animate attributeName="height" values="110;44;110" dur="1s" repeatCount="indefinite"/><animate attributeName="y" values="40.0;73.0;40.0" dur="1s" repeatCount="indefinite"/></rect><rect x="137" y="63.0" width="12" height="64" rx="6"><animate attributeName="height" values="64;104;64" dur="1s" repeatCount="indefinite"/><animate attributeName="y" values="63.0;43.0;63.0" dur="1s" repeatCount="indefinite"/></rect><rect x="157" y="47.0" width="12" height="96" rx="6"><animate attributeName="height" values="96;30;96" dur="1s" repeatCount="indefinite"/><animate attributeName="y" values="47.0;80.0;47.0" dur="1s" repeatCount="indefinite"/></rect><rect x="177" y="75.0" width="12" height="40" rx="6"><animate attributeName="height" values="40;86;40" dur="1s" repeatCount="indefinite"/><animate attributeName="y" values="75.0;52.0;75.0" dur="1s" repeatCount="indefinite"/></rect><rect x="197" y="82.0" width="12" height="26" rx="6"><animate attributeName="height" values="26;56;26" dur="1s" repeatCount="indefinite"/><animate attributeName="y" values="82.0;67.0;82.0" dur="1s" repeatCount="indefinite"/></rect></g></svg>' }] }, { class = "cell", children = [{ svg = '<svg class="g" viewBox="0 0 270 190"><rect width="270" height="190" fill="#cfe0ee"/><g stroke="#3f7fc0" stroke-width="6" stroke-linecap="round"><path d="M96 112 l-6 16"><animateTransform attributeName="transform" type="translate" values="0 -10;-14 38" dur="1s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" dur="1s" repeatCount="indefinite"/></path><path d="M122 112 l-6 16"><animateTransform attributeName="transform" type="translate" values="0 -10;-14 38" dur="1s" begin="-0.3s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" dur="1s" begin="-0.3s" repeatCount="indefinite"/></path><path d="M148 112 l-6 16"><animateTransform attributeName="transform" type="translate" values="0 -10;-14 38" dur="1s" begin="-0.6s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" dur="1s" begin="-0.6s" repeatCount="indefinite"/></path><path d="M174 112 l-6 16"><animateTransform attributeName="transform" type="translate" values="0 -10;-14 38" dur="1s" begin="-0.9s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" dur="1s" begin="-0.9s" repeatCount="indefinite"/></path></g><path d="M88 116 a30 30 0 0 1 4 -59 a42 42 0 0 1 80 -4 a32 32 0 0 1 10 63 Z" fill="#7f93a8"/></svg>' }] }, { class = "cell", children = [{ svg = """
+<svg class="g" viewBox="0 0 270 190"><rect width="270" height="190" fill="#17110f"/><circle cx="135" cy="70" r="58" fill="#ff9a3c" opacity="0.14"><animate attributeName="r" values="58;66;58" dur="1s" repeatCount="indefinite"/></circle><rect x="117" y="100" width="36" height="80" rx="4" fill="#efe3cc"/><path d="M135 100 V88" stroke="#3b2a20" stroke-width="4"/><g transform="translate(99 30) scale(1.2)"><path fill="#ffb347"><animate attributeName="d" dur="1s" repeatCount="indefinite" values="      M30 6 C42 24 46 34 30 48 C14 34 18 24 30 6 Z;
+      M36 8 C40 24 48 36 30 48 C16 36 22 26 36 8 Z;
+      M30 6 C42 24 46 34 30 48 C14 34 18 24 30 6 Z"/></path></g><ellipse cx="135" cy="78" rx="7" ry="12" fill="#fff1c0"/></svg>
+""" }] }, { class = "cell", children = [{ svg = '<svg class="g" viewBox="0 0 270 190"><rect width="270" height="190" fill="#14161c"/><circle cx="88" cy="95" r="12" fill="none" stroke="#ff4060" stroke-width="4"><animate attributeName="r" values="12;38" dur="1s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0" dur="1s" repeatCount="indefinite"/></circle><circle cx="88" cy="95" r="12" fill="#ff4060"/><text x="134" y="109" font-size="40" font-weight="bold" fill="white" text-anchor="start">LIVE</text></svg>' }] }] }
+crop = ".uses"
+window = [20, 20, 900, 480]
+moving = true
+scale = 1.6
+clip = { seconds = 1.0, fps = 30, start = [], later = [] }
+
+[[picture]]
+name = "sentence"
+allows = "reaches past its window's content"
+app = ""
+css = ".se { width: 866px; height: 112px; background: #171b26; }"
+stage = { children = [{ svg = '<svg class="se" viewBox="0 0 866 112"><text x="20" y="44" font-size="14.5" font-family="monospace" fill="#7db4ff">attributeName=&quot;opacity&quot;</text><path d="M20 56 V62 H214 V56" fill="none" stroke="#7db4ff" stroke-width="2"/><text x="117.0" y="88" font-size="16" fill="#7db4ff" text-anchor="middle" >change how solid it is</text><text x="240" y="44" font-size="14.5" font-family="monospace" fill="#ffd257">values=&quot;1;0.15&quot;</text><path d="M240 56 V62 H452 V56" fill="none" stroke="#ffd257" stroke-width="2"/><text x="346.0" y="88" font-size="16" fill="#ffd257" text-anchor="middle" >from all of it, to nearly nothing</text><text x="478" y="44" font-size="14.5" font-family="monospace" fill="#8be08b">dur=&quot;0.8s&quot;</text><path d="M478 56 V62 H580 V56" fill="none" stroke="#8be08b" stroke-width="2"/><text x="529.0" y="88" font-size="16" fill="#8be08b" text-anchor="middle" >in 0.8 seconds</text><text x="606" y="44" font-size="14.5" font-family="monospace" fill="#ff9ac0">repeatCount=&quot;indefinite&quot;</text><path d="M606 56 V62 H820 V56" fill="none" stroke="#ff9ac0" stroke-width="2"/><text x="713.0" y="88" font-size="16" fill="#ff9ac0" text-anchor="middle" >again and again, for ever</text></svg>' }] }
+crop = ".se"
+window = [20, 20, 900, 170]
+
+[[picture]]
+name = "flame"
+allows = "reaches past its window's content"
+app = ""
+css = ".fl { width: 300px; height: 211px; }"
+stage = { children = [{ svg = """
+<svg class="fl" viewBox="0 0 270 190"><rect width="270" height="190" fill="#17110f"/><circle cx="135" cy="70" r="58" fill="#ff9a3c" opacity="0.14"><animate attributeName="r" values="58;66;58" dur="1.2s" repeatCount="indefinite"/></circle><rect x="117" y="100" width="36" height="80" rx="4" fill="#efe3cc"/><path d="M135 100 V88" stroke="#3b2a20" stroke-width="4"/><g transform="translate(99 30) scale(1.2)"><path fill="#ffb347"><animate attributeName="d" dur="1.2s" repeatCount="indefinite" values="      M30 6 C42 24 46 34 30 48 C14 34 18 24 30 6 Z;
+      M36 8 C40 24 48 36 30 48 C16 36 22 26 36 8 Z;
+      M30 6 C42 24 46 34 30 48 C14 34 18 24 30 6 Z"/></path></g><ellipse cx="135" cy="78" rx="7" ry="12" fill="#fff1c0"/></svg>
+""" }] }
+crop = ".fl"
+window = [20, 20, 340, 270]
+moving = true
+scale = 2
+clip = { seconds = 1.2, fps = 30, start = [], later = [] }

@@ -10,6 +10,7 @@ import com.crystalgraphics.trace.CgGpuTrace;
 import com.crystalgraphics.trace.CgTrace;
 import com.crystalgraphics.trace.CgTraceAggregate;
 import com.crystalgraphics.trace.CgTraceLog;
+import com.crystalgui.core.signal.Connection;
 import com.crystalgui.core.signal.Signal;
 import com.crystalgui.core.trace.TraceFiles;
 import com.crystalgui.style.StyleGroup;
@@ -80,20 +81,20 @@ public class FrameProfilerPanel extends UIElement implements WindowChrome {
 
     public static final Name NAME = Name.of("frameprofiler");
 
-    public static final String TOOLBAR_CLASS = "__toolbar__";
-    public static final String SPACER_CLASS = "__spacer__";
-    public static final String STATS_CLASS = "__stats__";
-    public static final String EXPORT_NOTE_CLASS = "__export-note__";
-    public static final String RECORD_CLASS = "__record__";
-    public static final String RECORDING_CLASS = "__recording__";
-    public static final String LIVE_CLASS = "__live__";
-    public static final String FOLLOWING_CLASS = "__following__";
-    public static final String HEADER_CLASS = "__frame-header__";
-    public static final String CAPTION_CLASS = "__caption__";
-    public static final String HEADLINE_CLASS = "__headline__";
-    public static final String FIGURE_CLASS = "__figure__";
-    public static final String ABSENT_CLASS = "__absent__";
-    public static final String BADGE_CLASS = "__badge__";
+    public static final String TOOLBAR_CLASS = "profiler-toolbar";
+    public static final String SPACER_CLASS = "profiler-spacer";
+    public static final String STATS_CLASS = "profiler-stats";
+    public static final String EXPORT_NOTE_CLASS = "profiler-export-note";
+    public static final String RECORD_CLASS = "profiler-record";
+    public static final String RECORDING_STATE = "recording";
+    public static final String LIVE_CLASS = "profiler-live";
+    public static final String FOLLOWING_STATE = "following";
+    public static final String HEADER_CLASS = "profiler-header";
+    public static final String CAPTION_CLASS = "profiler-caption";
+    public static final String HEADLINE_CLASS = "profiler-headline";
+    public static final String FIGURE_CLASS = "profiler-figure";
+    public static final String ABSENT_CLASS = "profiler-absent";
+    public static final String BADGE_CLASS = "profiler-badge";
 
     private final ProfilerSettings settings;
     private final ProfilerModel model;
@@ -129,13 +130,14 @@ public class FrameProfilerPanel extends UIElement implements WindowChrome {
     private final ChainsTab chains = new ChainsTab();
     private final CompareTab compare = new CompareTab(model);
     private final ScreenTab screen = new ScreenTab();
+    private final AnimationsTab animations = new AnimationsTab();
     private final BuffersTab buffers;
 
     /** What the strip's hovered frame looked like, floating under the pointer. @see #showPreview */
     private final UIElement preview = new UIElement();
     private final FrameImageView previewImage = new FrameImageView();
     private final UIText previewCaption = new UIText("");
-    public static final String PREVIEW_CLASS = "__frame-preview__";
+    public static final String PREVIEW_CLASS = "profiler-preview";
     /** What the Compare tab was last built for — it re-reads only when a pinned side changes. */
     @Nullable
     private String shownCompare;
@@ -238,9 +240,9 @@ public class FrameProfilerPanel extends UIElement implements WindowChrome {
         });
         model.onChanged.connect(this::render);
 
-        onKeyDown.attachListener((element, event) -> {
+        onKeyDown.connect(event -> {
             if (handleKey(event)) event.stopPropagation();
-        }, false, true);
+        });
 
         onConnected(() -> {
             model.refresh();
@@ -248,15 +250,17 @@ public class FrameProfilerPanel extends UIElement implements WindowChrome {
             // value change between two rows of the same table, and re-snapshotting sixty times a
             // second would make the window's own cost the loudest thing in the trace it is showing.
             UIDocument document = document();
-            if (document != null) document.animation().every(this, this::tick);
+            if (document != null) document.scheduler().every(this, this::tick);
+            armRefresh();
         });
     }
 
-    private float sinceRefresh;
+    /** The wait to the next snapshot, at the settings' interval as it is when each one is armed. */
+    private Connection refreshTimer = Connection.DISCONNECTED;
 
     // ── The footer: what the window is not showing, and what tracing costs ─────────────────
 
-    public static final String FOOTER_CLASS = "__footer__";
+    public static final String FOOTER_CLASS = "profiler-footer";
 
     private final UIElement footer = new UIElement();
     private final UIText footerText = new UIText("");
@@ -331,7 +335,7 @@ public class FrameProfilerPanel extends UIElement implements WindowChrome {
     /** The selection the strip last scrolled to. @see #render */
     private int revealedIndex = -1;
 
-    private boolean tick(float deltaSeconds) {
+    private void tick(float deltaSeconds) {
         // A background refresh's answer lands here, on the frame thread, and redraws through onChanged.
         model.drainJobs();
         boolean following = model.isFollowing() && model.isCapturing();
@@ -340,18 +344,22 @@ public class FrameProfilerPanel extends UIElement implements WindowChrome {
         // snapshot taken again under somebody reading it.
         // A PICTURE LANDING for a paused frame is drawn at once: it is what the Screen tab is waiting on.
         if (!following && model.landImages()) render();
-        if (!following && !model.selectionAwaitsGpu()) return true;
-        sinceRefresh += deltaSeconds;
-        // A SETTING, and four times a second by default: fast enough that the strip visibly fills, slow
-        // enough to read, and cheap enough that the viewer does not become the thing worth profiling.
-        if (sinceRefresh < settings.refreshSeconds()) return true;
-        sinceRefresh = 0f;
-        if (following) {
-            model.refreshInBackground();
-        } else {
-            render();
-        }
-        return true;
+    }
+
+    /**
+     * Snapshots again after the settings' interval, then arms the next. A SETTING, and four times a second by
+     * default: fast enough that the strip visibly fills, slow enough to read, and cheap enough that the viewer does
+     * not become the thing worth profiling.
+     */
+    private void armRefresh() {
+        refreshTimer.disconnect();
+        UIDocument document = document();
+        if (document == null) return;
+        refreshTimer = document.scheduler().after(this, settings.refreshSeconds(), () -> {
+            if (model.isFollowing() && model.isCapturing()) model.refreshInBackground();
+            else if (model.selectionAwaitsGpu()) render();
+            armRefresh();
+        });
     }
 
     /**
@@ -421,8 +429,8 @@ public class FrameProfilerPanel extends UIElement implements WindowChrome {
             gear.attachListener(this::toggleSettings);
             Tooltip.attach(gear, "Settings").addClass(Tooltip.WAIT_CLASS);
             onSettingsToggled.connect(open -> {
-                if (open) gear.addClass(WindowChrome.ACTION_ON_CLASS);
-                else gear.removeClass(WindowChrome.ACTION_ON_CLASS);
+                if (open) gear.setState(WindowChrome.ACTION_ON_STATE, true);
+                else gear.setState(WindowChrome.ACTION_ON_STATE, false);
             });
             captionActions = new UIElement();
             captionActions.append(gear);
@@ -564,6 +572,8 @@ public class FrameProfilerPanel extends UIElement implements WindowChrome {
         screenTab = tabs.addTab("Screen");
         screenTab.content().append(screen);
         tabs.addTab("Buffers").content().append(buffers);
+        animationsTab = tabs.addTab("Animations");
+        animationsTab.content().append(animations);
         // The counter series are built only while their tab shows, so selecting it builds them now.
         tabs.onTabSelected.connect(tab -> {
             if (tab == countersTab) render();
@@ -575,6 +585,11 @@ public class FrameProfilerPanel extends UIElement implements WindowChrome {
     private Tab chainsTab;
     private Tab compareTab;
     private Tab screenTab;
+    private Tab animationsTab;
+
+    public Tab animationsTab() {
+        return animationsTab;
+    }
 
     public Tab screenTab() {
         return screenTab;
@@ -586,6 +601,10 @@ public class FrameProfilerPanel extends UIElement implements WindowChrome {
 
     public BuffersTab buffers() {
         return buffers;
+    }
+
+    public AnimationsTab animations() {
+        return animations;
     }
 
     public UIElement preview() {
@@ -905,11 +924,11 @@ public class FrameProfilerPanel extends UIElement implements WindowChrome {
         String stopped = model.stopReason();
         record.setText(recording ? "Recording" : stopped != null ? "Record again"
                 : model.isFrozen() ? "Resume" : "Record");
-        toggleClass(record, RECORDING_CLASS, recording);
+        record.setState(RECORDING_STATE, recording);
 
         // A TOGGLE THAT IS LIT, not a label that flips: "Paused" on a button read as an instruction to
         // pause. The header's badge says which state the window is in; this says how to change it.
-        toggleClass(live, FOLLOWING_CLASS, model.isFollowing());
+        live.setState(FOLLOWING_STATE, model.isFollowing());
 
         // THE RING AT A GLANCE, on the right where it never moves: how many frames, what a typical
         // one cost, what the slow tail cost, and how many missed.
@@ -1032,7 +1051,7 @@ public class FrameProfilerPanel extends UIElement implements WindowChrome {
         if (outside > 1_000_000L) {
             pieces.add(caption("outside zones"));
             UIElement untracked = figure(ms(outside));
-            if (outside * 2L > frame.wallNanos()) untracked.addClass(MOSTLY_CLASS);
+            if (outside * 2L > frame.wallNanos()) untracked.setState(MOSTLY_UNTRACKED_STATE, true);
             pieces.add(untracked);
         }
         if (frame.leakedZones() > 0) pieces.add(absent(frame.leakedZones() + " zones left open"));
@@ -1049,7 +1068,7 @@ public class FrameProfilerPanel extends UIElement implements WindowChrome {
         boolean stopped = model.stopReason() != null;
         UIText badge = new UIText(stopped ? "STOPPED" : model.isFollowing() ? "LIVE" : "PAUSED");
         badge.addClass(BADGE_CLASS);
-        if (!stopped && model.isFollowing()) badge.addClass(FOLLOWING_CLASS);
+        if (!stopped && model.isFollowing()) badge.setState(FOLLOWING_STATE, true);
         return badge;
     }
 
@@ -1096,7 +1115,7 @@ public class FrameProfilerPanel extends UIElement implements WindowChrome {
     }
 
     /** On the "outside zones" figure when that time is most of the frame. */
-    public static final String MOSTLY_CLASS = "__mostly__";
+    public static final String MOSTLY_UNTRACKED_STATE = "mostly-untracked";
 
     private void renderRangeHeader() {
         List<CgFrameRecord> frames = model.frames();
@@ -1134,11 +1153,6 @@ public class FrameProfilerPanel extends UIElement implements WindowChrome {
     private static String ms(long nanos) {
         double millis = nanos / 1_000_000d;
         return millis >= 100d ? String.format("%.0f ms", millis) : String.format("%.2f ms", millis);
-    }
-
-    private static void toggleClass(UIElement element, String name, boolean on) {
-        if (on) element.addClass(name);
-        else element.removeClass(name);
     }
 
     private static UIElement caption(String text) {

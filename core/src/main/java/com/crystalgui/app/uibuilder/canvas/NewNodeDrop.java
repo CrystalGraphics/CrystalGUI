@@ -43,7 +43,7 @@ final class NewNodeDrop {
     }
 
     void installOn(UIElement target) {
-        target.events.getGroup(DragEvent.Over.class).attachListener((element, event) -> {
+        target.events.getGroup(DragEvent.Over.class).connect(event -> {
             if (!(event.getPayload() instanceof NewNode) || !ctx.isDesignMode()) return;
             float x = event.getPosition().x();
             float y = event.getPosition().y();
@@ -54,16 +54,16 @@ final class NewNodeDrop {
             lastY = y;
             startHovering();
             if (drop != null) event.preventDefault();
-        }, false, true);
+        });
         target.events.getGroup(DragEvent.Leave.class).attachListener((element, event) -> {
             if (event.getTarget() == target) stopHovering();
         }, false, false);
-        target.events.getGroup(DragEvent.Drop.class).attachListener((element, event) -> {
+        target.events.getGroup(DragEvent.Drop.class).connect(event -> {
             if (!(event.getPayload() instanceof NewNode created)) return;
             DropResolver.Drop drop = resolve(event.getPosition().x(), event.getPosition().y());
             stopHovering();
             if (drop != null) Placement.at(ctx, drop.target(), drop.index(), created.build().get());
-        }, false, true);
+        });
     }
 
     @Nullable
@@ -79,13 +79,12 @@ final class NewNodeDrop {
         hovering = true;
         int mine = ++generation;
         pan.start(() -> ctx.dropIndicator().show(resolve(lastX, lastY)));
-        window.animation().every(ctx, delta -> {
-            if (mine != generation) return false;
+        window.scheduler().every(ctx, (delta, self) -> {
+            if (mine != generation) { self.disconnect(); return; }
             if (window.input().mode(Drag.class) == null) {
                 stopHovering();
-                return false;
+                { self.disconnect(); return; }
             }
-            return true;
         });
     }
 

@@ -1,0 +1,128 @@
+/*
+ * The scouter: the player's own world behind the menu, read through a scouter's glass, with a line from the fighter to
+ * their Battle Power. The ribbon and the pills are RPG-Core's own from 1.7.10.
+ */
+
+@layer rpgcore {
+    .look-scouter {
+        --rpg-chosen: #45f08c;
+        --rpg-on-chosen: #03190d;
+        --scan: #8fe9f5;
+
+        /* A picture stands in for the world here. In the game it's a backdrop-filter over the real one */
+        background: transparent;
+        .menu-room { background: none; }
+        .menu-room::after {
+            content: ""; position: absolute; inset: 0;
+            backdrop-filter: saturate(0.85) blur(7px);
+            background:
+                material(harness:rpg_room, GROUND on, _Across 100, _Turn var(--room-turn), _Line var(--scan)),
+                linear-gradient(90deg, rgb(1 12 18 / 0.86), rgb(1 12 18 / 0.7) 640px, rgb(1 12 18 / 0) 940px),
+                linear-gradient(270deg, rgb(1 12 18 / 0.9), rgb(1 12 18 / 0.78) 440px, rgb(1 12 18 / 0) 780px),
+                rgb(3 52 66 / 0.4);
+        }
+
+        /* The title ribbon, 4px to each of its art's units: the bar, then the end of it. The gold line runs under both */
+        .status-who {
+            position: absolute; left: 0; top: 36px; width: 1044px; height: 108px; padding-left: 80px;
+            flex-direction: row; align-items: center; gap: 26px;
+            isolation: isolate;
+        }
+        .status-who::before {
+            content: ""; position: absolute; z-index: -1; left: 0; top: 0; width: 822px; height: 108px;
+            background: linear-gradient(180deg,
+                #2d444e 8px, #95adb8 8px 12px, transparent 12px 96px, #95adb8 96px 100px, #2d444e 100px),
+                linear-gradient(90deg, rgb(53 59 58 / 0.66), rgb(77 89 87 / 0.66));
+            mask: linear-gradient(90deg, transparent, rgb(0 0 0 / 0.55) 200px, #000 460px);
+        }
+        .status-who::after {
+            content: ""; position: absolute; z-index: -1; left: 820px; top: 0; width: 224px; height: 108px;
+            background: url("harness:textures/rpg/ribbon-cap.svg") center / 100% 100%;
+        }
+        .status::before {
+            content: ""; position: absolute; left: 0; top: 154px; width: 1300px; height: 3px;
+            background: linear-gradient(90deg, rgb(255 222 162 / 0), #ffdea2 460px 900px, rgb(255 222 162 / 0));
+        }
+        .status-name { font-size: min(84px, calc(760px / var(--letters, 5))); }
+        .status-race { color: #c5d3d6; }
+
+        /*
+         * Pills out of the screen's edge, in the ribbon's metal and fading the way it does. The chosen one is lit, and
+         * reaches further in. They stand level with the fighter
+         */
+        .menu-head {
+            top: 0; right: auto; bottom: 0; width: 340px; height: auto; padding: 287px 0 0;
+            flex-direction: column; align-items: flex-start; justify-content: flex-start;
+        }
+        .menu-tabs { flex-direction: column; align-items: flex-start; gap: 12px; }
+        .menu-tab {
+            width: 248px; height: 54px; padding: 0 0 0 80px;
+            flex-direction: row; align-items: center; justify-content: flex-start;
+            background: linear-gradient(90deg, rgb(77 89 87 / 0.1), rgb(77 89 87 / 0.62) 200px); color: #dfe9ec;
+            border: 2px solid #95adb8; border-left: none; border-radius: 0 27px 27px 0;
+            mask: linear-gradient(90deg, transparent, #000 78px);
+            font-weight: 500;
+            transition: width 120ms ease-out;
+
+            &::part(label) { text-shadow: 0 1px 3px rgb(0 0 0 / 0.8); }
+            &:hover { width: 264px; background: rgb(110 128 128 / 0.62); border-color: #e6f1f4; }
+            &.chosen {
+                width: 316px;
+                background: linear-gradient(90deg, #17b562, #45f08c); border-color: #b9ffd6;
+                color: var(--rpg-on-chosen); font-weight: 700;
+                mask: linear-gradient(90deg, rgb(0 0 0 / 0.3), #000 80px);
+                &::part(label) { text-shadow: none; }
+            }
+        }
+        .keycap { margin: 0 0 0 80px; }
+
+        /* The points fill the corner of the screen, as they always have */
+        .menu-points {
+            position: absolute; left: 0; bottom: 0; width: 330px; height: 84px; padding: 0 0 0 80px;
+            background: linear-gradient(90deg, rgb(2 12 17 / 0.94), rgb(20 34 38 / 0.86));
+            border: 3px solid #95adb8; border-left: none; border-bottom: none; border-radius: 0 42px 0 0;
+        }
+        .menu-lamp { display: none; }
+        .menu-points-value, .menu-points-unit { color: var(--rpg-points); }
+
+        /* The chart, and the attributes in its colours */
+        .status-chart { display: flex; left: 405px; top: 206px; width: 350px; height: 350px; }
+        .status-chart::before {
+            content: ""; position: absolute; inset: -6px;
+            background: rgb(1 14 20 / 0.6); clip-path: polygon(25% 6.7%, 75% 6.7%, 100% 50%, 75% 93.3%, 25% 93.3%, 0 50%);
+        }
+        .attributes { position: absolute; left: 380px; top: 582px; width: 400px; height: 372px; }
+        .row-colour { display: none; }
+        .row-name { color: color-mix(in oklab, var(--stat) 62%, white); font-weight: 600; }
+        .status-foot { position: absolute; left: 380px; top: 978px; width: 400px; height: 34px; }
+        .status-amount { padding: 0 9px; }
+        .status-cost { font-size: 16px; }
+
+        /* The fighter, a step right of the middle, on the ring the scouter lays round their feet */
+        .stage { margin-left: -350px; }
+        .stage-radar, .stage-radar-next, .stage-label { display: none; }
+        .stage-disc { left: -250px; top: -250px; width: 500px; height: 500px; border-radius: 250px; background: radial-gradient(closest-side, rgb(143 233 245 / 0), rgb(143 233 245 / 0.2)); border: 4px solid var(--scan); }
+        .stage-disc::before { content: ""; position: absolute; inset: 34px; border: 10px dashed rgb(143 233 245 / 0.55); border-radius: 50%; }
+
+        /* What the scouter reads. It starts and ends with the fighter; the rest of the numbers wait for a list of their own */
+        .status-reading { position: absolute; right: 80px; top: 176px; width: 460px; height: 206px; justify-content: flex-end; gap: 10px; }
+        .status-power { font-size: min(132px, calc(1150px / var(--letters, 5))); }
+        .status-reading::before {
+            content: ""; position: absolute; left: -262px; top: 218px; width: 263px; height: 2px;
+            background: var(--scan); transform-origin: right; transform: rotate(20deg);
+        }
+        .status-reading::after { content: ""; position: absolute; left: 0; top: 218px; width: 460px; height: 2px; background: var(--scan); }
+
+        .resources-scroll { right: 80px; top: 452px; width: 460px; }
+        .resource { padding: 13px 0; }
+        .resource:nth-child(n+6) { display: none; }
+        .stats-scroll { right: 80px; top: 849px; width: 460px; }
+        .stats {
+            padding-top: 18px;
+            flex-direction: row; flex-wrap: wrap; row-gap: 14px;
+            border-top: 1px solid var(--rpg-line);
+        }
+        .stat { width: 50%; }
+        .stat:nth-child(n+5) { display: none; }
+    }
+}

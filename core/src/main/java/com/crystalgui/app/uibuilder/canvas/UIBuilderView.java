@@ -191,9 +191,9 @@ public final class UIBuilderView implements DocumentEditor {
         document.onChanged().connect(this::followDocument);
         // AND ON AN UNDO'S STEP, which the document marks as touched only once the step has been taken.
         document.history().onDidStep.connect(step -> followDocument());
-        artboard.onConnected(() -> artboard.document().animation().every(artboard, delta -> {
+        artboard.onConnected(() -> artboard.document().scheduler().every(artboard, delta -> {
             followDocument();
-            return true;
+            return;
         }));
         // AND THE SHEETS IT NAMES: the Document tab edits the list, and a sheet added there has to restyle the
         // canvas it is shown beside.

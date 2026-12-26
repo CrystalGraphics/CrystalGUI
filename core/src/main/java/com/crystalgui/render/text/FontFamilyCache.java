@@ -1,5 +1,6 @@
 package com.crystalgui.render.text;
 
+import com.crystalgraphics.storage.web.CgDataUrl;
 import com.crystalgraphics.storage.web.CgWebUrl;
 import com.crystalgraphics.text.cache.CgFontRegistry;
 import com.crystalgraphics.api.font.CgFont;
@@ -16,6 +17,13 @@ import com.crystalgraphics.api.font.CgSystemFonts;
 import com.crystalgraphics.text.font.CodePointCoverage;
 import com.crystalgraphics.util.io.CgIO;
 import com.crystalgui.core.CrystalGuiCore;
+import com.crystalgraphics.api.text.CgFontFeature;
+import com.crystalgui.style.property.Shorthand;
+import com.crystalgui.style.property.Shorthands;
+import com.crystalgui.style.property.StylePropertyRegistry;
+import com.crystalgui.style.property.visual.text.font.FontFeatures;
+import com.crystalgui.style.property.visual.text.font.FontVariations;
+import com.crystalgui.style.sheet.StyleRule;
 import com.crystalgui.style.sheet.FontFaceRule;
 import com.crystalgui.style.sheet.FontFaces;
 
@@ -31,6 +39,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.LongSupplier;
 
 /**
  * Resolves a {@code font-family} stack and a pixel size into a {@link CgFontFamily}, cached.
@@ -77,6 +86,49 @@ public final class FontFamilyCache {
     /** Resource fonts unsized, by weight and path: every size is taken from one reading of the file. */
     private static final Map<String, Optional<CgFont>> RESOURCE_FONTS = new ConcurrentHashMap<>();
     private static final Map<FaceKey, Optional<CgFont>> DECLARED_FONTS = new ConcurrentHashMap<>();
+    /** When a web face was first asked for while it was still on its way: what {@code font-display} counts from. */
+    private static final Map<FontFaceRule, Long> FIRST_ASKED = new ConcurrentHashMap<>();
+    /** Web faces whose {@code font-display} period ended before they arrived: text keeps its fallback for good. */
+    private static final Set<FontFaceRule> ABANDONED = ConcurrentHashMap.newKeySet();
+    /** How long {@code font-display: optional} waits for a face, and {@code fallback} for it to be swapped in. */
+    private static final long OPTIONAL_NANOS = 100_000_000L, FALLBACK_NANOS = 3_000_000_000L;
+    /** {@code font-display: block}'s period, in which text is drawn invisible, its room kept. */
+    private static final long BLOCK_NANOS = 3_000_000_000L;
+    /** When each {@code font-display: block} face's period ends, while its web font is still on its way. */
+    private static final Map<FontFaceRule, Long> BLOCKED_UNTIL = new ConcurrentHashMap<>();
+    // Threads: written by tests before any document runs, read by frames
+    private static volatile LongSupplier clock = System::nanoTime;
+    private static volatile boolean held;
+
+    /** Test seam: the clock {@code font-display} counts on. */
+    static void useClock(LongSupplier nanos) {
+        clock = nanos;
+    }
+
+    /** Test seam: every web font is on its way for as long as this is set, however fast it would arrive. */
+    static void holdWebFonts(boolean on) {
+        held = on;
+        BLOCKED_UNTIL.clear();
+        FIRST_ASKED.clear();
+        ABANDONED.clear();
+        arrived();
+    }
+
+    /**
+     * Whether text in {@code stack} is drawn invisible now: a {@code font-display: block} face of it is still on its
+     * way and its first three seconds have not passed. The text keeps its room, in the fallback.
+     */
+    public static boolean blocksText(List<String> stack) {
+        if (BLOCKED_UNTIL.isEmpty()) return false;
+        long now = clock.getAsLong();
+        for (String entry : stack) {
+            for (FontFaceRule rule : FontFaces.family(entry)) {
+                Long until = BLOCKED_UNTIL.get(rule);
+                if (until != null && now < until) return true;
+            }
+        }
+        return false;
+    }
 
     /** One {@code @font-face} rule's font at a size. */
     private record FaceKey(FontFaceRule rule, int targetPx) {
@@ -106,6 +158,8 @@ public final class FontFamilyCache {
         CACHE.clear();
         GROUP_CACHE.clear();
         DECLARED_FONTS.clear();
+        FIRST_ASKED.clear();
+        ABANDONED.clear();
         generation++;
     }
 
@@ -119,11 +173,20 @@ public final class FontFamilyCache {
      */
     public static int generation() {
         dropIfFacesChanged();
+        if (!BLOCKED_UNTIL.isEmpty()) endBlockPeriods();
         return generation;
+    }
+
+    /** A block period that has passed shows its text: what was laid out and painted is made again. */
+    private static synchronized void endBlockPeriods() {
+        long now = clock.getAsLong();
+        boolean ended = BLOCKED_UNTIL.values().removeIf(until -> now >= until);
+        if (ended) generation++;
     }
 
     /** A web font landed: what was built while it was missing is built again. */
     private static synchronized void arrived() {
+        BLOCKED_UNTIL.clear();
         CACHE.clear();
         GROUP_CACHE.clear();
         DECLARED_FONTS.clear();
@@ -139,6 +202,8 @@ public final class FontFamilyCache {
             CACHE.clear();
             GROUP_CACHE.clear();
             DECLARED_FONTS.clear();
+            FIRST_ASKED.clear();
+            ABANDONED.clear();
             facesVersion = now;
             generation++;
         }
@@ -164,6 +229,17 @@ public final class FontFamilyCache {
         GROUP_CACHE.clear();
         DECLARED_FONTS.clear();
         generation++;
+    }
+
+    /**
+     * {@code family} with its fallback fonts chosen for text in {@code language}, a BCP 47 tag: Japanese faces for Han
+     * characters under {@code ja}, whatever the player reads. The family itself for an empty tag or the player's own.
+     */
+    public static CgFontFamily inLanguage(CgFontFamily family, String language) {
+        CgSystemFonts fonts = systemFonts;
+        if (fonts == null || language.isEmpty()) return family;
+        Locale wanted = Locale.forLanguageTag(language);
+        return wanted.equals(locale) ? family : family.withFallback(fonts.fallback(wanted));
     }
 
     /** The family for {@code stack} at {@code targetPx}; throws only when no font at all can be found. */
@@ -264,12 +340,13 @@ public final class FontFamilyCache {
                     for (FontFaceRule rule : declared) {
                         faces.add(CgFontFamilyGroup.Face.lazy(rule.capabilities(), rule.italic(), () -> {
                             CgFont font = declaredFont(rule, targetPx, fonts);
-                            return font == null ? null : behind(List.of(new CgFontSource(font)), rest, targetPx,
+                            return font == null ? null : behind(List.of(sourceOf(rule, font, targetPx)), rest, targetPx,
                                     styleOf(rule.capabilities()), fonts);
                         }));
                     }
                 }
-                return CgFontFamilyGroup.of(faces);
+                // None of them may load: the rest of the stack answers then
+                return CgFontFamilyGroup.of(faces).otherwise(() -> regular);
             }
             if (isAFile(entry)) continue;
             if (fonts == null) continue;
@@ -342,7 +419,7 @@ public final class FontFamilyCache {
             if (!primary && range.contains(' ')) {
                 CgFont font = declaredFont(rule, targetPx, fonts);
                 if (font != null) {
-                    out.add(new CgFontSource(font).limitedTo(rule.range()));
+                    out.add(sourceOf(rule, font, targetPx).limitedTo(rule.range()));
                     primary = true;
                     continue;
                 }
@@ -365,6 +442,12 @@ public final class FontFamilyCache {
             for (CgFontSource source : segments(declared, best, targetPx, fonts)) {
                 if (source.isDeferred() || keys.add(source.getKey())) sources.add(source);
             }
+            return;
+        }
+        List<FontFaceRule> faces = FontFaces.family(entry);
+        CgFontSource declaredSource = faces.isEmpty() ? null : declaredSource(faces, targetPx, style, fonts);
+        if (declaredSource != null) {
+            if (keys.add(declaredSource.getKey())) sources.add(declaredSource);
             return;
         }
         CgFont font = load(entry, targetPx, style, fonts);
@@ -395,6 +478,14 @@ public final class FontFamilyCache {
     /** The face of a declared family that best draws {@code style}, loaded; null when none of its faces loads. */
     @Nullable
     private static CgFont declaredFont(List<FontFaceRule> rules, int targetPx, CgFontStyle style, @Nullable CgSystemFonts fonts) {
+        CgFontSource source = declaredSource(rules, targetPx, style, fonts);
+        return source == null ? null : source.getFont();
+    }
+
+    /** The best face of {@code rules} for {@code style} that loads, with its rule's line metrics. */
+    @Nullable
+    private static CgFontSource declaredSource(List<FontFaceRule> rules, int targetPx, CgFontStyle style,
+                                               @Nullable CgSystemFonts fonts) {
         List<CgFontCapabilities> candidates = new ArrayList<>();
         for (FontFaceRule rule : rules) candidates.add(rule.capabilities());
         CgFontCapabilities wanted = CgFontCapabilities.of(style);
@@ -402,31 +493,88 @@ public final class FontFamilyCache {
             int best = CgFontSelection.best(candidates, wanted.minWeight(), wanted.minSlope());
             if (best < 0) return null;
             CgFont font = declaredFont(rules.get(best), targetPx, fonts);
-            if (font != null) return font;
+            if (font != null) return sourceOf(rules.get(best), font, targetPx);
             candidates.set(best, null);
         }
     }
 
     /** One {@code @font-face}'s font: the first of its sources that loads. */
     @Nullable
+    /** The size a face is loaded at: {@code size-adjust} times the size asked for, a whole pixel at least. */
+    private static int adjustedPx(FontFaceRule rule, int targetPx) {
+        float adjust = rule.adjust().sizeAdjust();
+        return adjust == 1f ? targetPx : Math.max(1, Math.round(targetPx * adjust));
+    }
+
+    /**
+     * {@code font} as a source with the rule's line metrics: {@code ascent-override}, {@code descent-override} and
+     * {@code line-gap-override} are fractions of the used size, which {@code size-adjust} has already scaled.
+     */
+    private static CgFontSource sourceOf(FontFaceRule rule, CgFont font, int targetPx) {
+        FontFaceRule.Adjustments a = rule.adjust();
+        float used = targetPx * a.sizeAdjust();
+        CgFontSource source = new CgFontSource(font).withLineMetrics(a.ascent() * used, a.descent() * used, a.lineGap() * used);
+        // font-stretch: the face draws only these widths, and a request outside them is the nearest (percent of normal)
+        if (a.minWidth() != 1f || a.maxWidth() != 1f) {
+            source = source.withAxisLimit("wdth", a.minWidth() * 100f, a.maxWidth() * 100f);
+        }
+        // font-variation-settings, font-variant and font-feature-settings: what the face does until the text says otherwise
+        if (a.variations() != null) {
+            FontVariations variations = StylePropertyRegistry.FONT_VARIATION_SETTINGS.valueParser.parse(a.variations()).compute();
+            if (variations != null && !variations.axes().isEmpty()) source = source.withAxisDefaults(variations.axes());
+        }
+        List<CgFontFeature> features = new ArrayList<>();
+        if (a.variant() != null) {
+            List<StyleRule.Declaration> expanded = new ArrayList<>();
+            Shorthand variant = Shorthands.byName("font-variant");
+            if (variant != null && variant.expand(expanded, a.variant(), false)) {
+                for (StyleRule.Declaration each : expanded) {
+                    if (each.value().compute() instanceof FontFeatures set) features.addAll(set.features());
+                }
+            }
+        }
+        if (a.features() != null) {
+            FontFeatures settings = StylePropertyRegistry.FONT_FEATURE_SETTINGS.valueParser.parse(a.features()).compute();
+            if (settings != null) features.addAll(settings.features());
+        }
+        return source.withDefaultFeatures(features);
+    }
+
     private static CgFont declaredFont(FontFaceRule rule, int targetPx, @Nullable CgSystemFonts fonts) {
         // A web source on its way is waited for, as a browser waits: the sources after it are not tried meanwhile,
         // and nothing is kept
         for (FontFaceRule.Source source : rule.sources()) {
             if (source.local() || !CgWebUrl.is(source.name())) break;
-            WebFonts.Entry web = WebFonts.of(source.name(), FontFamilyCache::arrived);
-            if (web.pending()) return null;
-            if (web.bytes() != null) break;
+            // A held font (a test's) is never asked for, so nothing can land
+            WebFonts.Entry web = held ? null : WebFonts.of(source.name(), FontFamilyCache::arrived);
+            if (web == null || web.pending()) {
+                long first = FIRST_ASKED.computeIfAbsent(rule, r -> clock.getAsLong());
+                if (rule.adjust().display().equals("block")) BLOCKED_UNTIL.putIfAbsent(rule, first + BLOCK_NANOS);
+                return null;
+            }
+            if (web.bytes() != null) {
+                // font-display: past its period, a face that arrives is not swapped in (block and swap always are)
+                Long first = FIRST_ASKED.get(rule);
+                String display = rule.adjust().display();
+                if (first != null && (display.equals("optional") && clock.getAsLong() - first > OPTIONAL_NANOS
+                        || display.equals("fallback") && clock.getAsLong() - first > FALLBACK_NANOS)) {
+                    ABANDONED.add(rule);
+                }
+                if (ABANDONED.contains(rule)) return null;
+                break;
+            }
         }
         return DECLARED_FONTS.computeIfAbsent(new FaceKey(rule, targetPx), key -> {
+            // size-adjust scales glyphs and advances: the file is drawn at that fraction of the size asked for
+            int drawnPx = adjustedPx(rule, targetPx);
             CgFontStyle style = styleOf(rule.capabilities());
             for (FontFaceRule.Source source : rule.sources()) {
                 CgFont font = null;
                 if (!source.local()) {
-                    font = loadResource(source.name(), targetPx, style);
+                    font = loadResource(source.name(), drawnPx, style);
                 } else if (fonts != null) {
                     CgSystemFontFace face = fonts.find(source.name(), style);
-                    font = face == null ? null : fonts.load(face, style, targetPx);
+                    font = face == null ? null : fonts.load(face, style, drawnPx);
                 }
                 if (font != null) return Optional.of(font);
             }
@@ -521,8 +669,21 @@ public final class FontFamilyCache {
         byte[] fetched = web;
         return RESOURCE_FONTS.computeIfAbsent(weight + "@" + path,
                 ignored -> Optional.ofNullable(fetched != null ? fromBytes(fetched, path, weight)
-                        : readResource(path, weight)))
+                        : CgDataUrl.is(path) ? fromAddress(path, weight) : readResource(path, weight)))
                 .map(font -> font.atSize(targetPx)).orElse(null);
+    }
+
+    /** The largest font a {@code data:} address holds. */
+    private static final int MAX_DATA_FONT = 16 << 20;
+
+    @Nullable
+    private static CgFont fromAddress(String address, int weight) {
+        try {
+            return fromBytes(CgDataUrl.parse(address, MAX_DATA_FONT).body(), address, weight);
+        } catch (IOException e) {
+            CrystalGuiCore.LOGGER.warn("FontFamilyCache: {}: {}", CgDataUrl.describe(address), e.getMessage());
+            return null;
+        }
     }
 
     private static final String STAND_IN = "crystalgui:ui/fonts/IBMPlexSans.ttf";
@@ -532,7 +693,8 @@ public final class FontFamilyCache {
             if (CgFont.hasWeightAxis(bytes)) return CgFont.loadAtWeight(bytes, path, weight);
             return CgFont.load(bytes, path, CgFontStyle.REGULAR);
         } catch (RuntimeException broken) {
-            CrystalGuiCore.LOGGER.warn("FontFamilyCache: font '{}' does not load: {}", path, broken.getMessage());
+            CrystalGuiCore.LOGGER.warn("FontFamilyCache: font '{}' does not load: {}",
+                    CgDataUrl.is(path) ? CgDataUrl.describe(path) : path, broken.getMessage());
             return null;
         }
     }

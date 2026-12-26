@@ -42,7 +42,7 @@ import java.util.logging.Logger;
  *
  * <pre>
  * ./gradlew :gl-debug-harness:runHarness --args="--mode=cgui-text-raster" \
- *     -Dcrystalgui.harness.raster.font=&lt;IBMPlexSans.ttf&gt; -Dcrystalgui.harness.raster.out=images/css/reference/text/raster
+ *     -Dcrystalgui.harness.raster.font=&lt;IBMPlexSans.ttf&gt; -Dcrystalgui.harness.raster.out=docs/images/css/reference/text/raster
  * </pre>
  *
  * <p>World text is always drawn from the distance field, so the close-up's bitmap side is a bitmap word drawn once at

@@ -1,0 +1,10 @@
+/* A class of its own, for any element that should look like one of Minecraft's menus:
+ *
+ *   new UIElement().addClass("panel")
+ */
+
+.panel {
+    gap: 8px;
+    padding: 10px 10px 14px;
+    background: asset("crystalgui:ore", "panel");
+}

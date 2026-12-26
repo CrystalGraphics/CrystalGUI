@@ -54,13 +54,16 @@ public final class MaterialArguments {
 
     private static final String LOADING = "loading";
     /** The picture behind each texture argument, held until {@link #forget}. Under {@code READS}'s monitor. */
+    // Threads: guarded by READS
     private static final Map<String, CgImage> PICTURES = new HashMap<>();
     private static final Set<String> REPORTED = ConcurrentHashMap.newKeySet();
     /** Frames within which another new value counts towards {@link #changesOften}. */
     private static final int RECENT = 30;
     // Threads: each under its own monitor. Weak keys: a value or definition nothing holds is forgotten
     private static final Map<CgMaterialDefinition, Map<CgUiImage.Material, Read>> READS = new WeakHashMap<>();
+    // Threads: guarded by itself
     private static final Map<CgUiImage.Material, Boolean> SEEN = new WeakHashMap<>();
+    // Threads: guarded by SEEN
     private static final Map<String, long[]> CHANGED = new HashMap<>();
 
     /** Whether a canvas can draw a material without compiling; a test has no render thread to build one. */

@@ -53,7 +53,6 @@ public final class ReorderInFlow extends UIElement {
 
     public static final Name NAME = Name.of("reorderinflow");
 
-    public static final String LAYER_CLASS = "__reorder-in-flow__";
 
     /** How a carried node is drawn in the cell it still holds. */
     public static final float CARRIED_OPACITY = 0.4f;
@@ -84,7 +83,6 @@ public final class ReorderInFlow extends UIElement {
         this.ctx = ctx;
         this.document = document;
         this.pan = new EdgePan(ctx.surface());
-        addClass(LAYER_CLASS);
         set(Attribute.HIT_TEST, false);
         set(Attribute.HIT_TRANSPARENT, true);
         StyleGroup.defaultPipeline(getStyle().getLayoutGroup(),

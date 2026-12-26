@@ -1,0 +1,105 @@
+# The pictures in docs/svg/introduction/06-round-lines.md, in order.
+#   python tools/studio/studio.py take svg/introduction/06-round-lines
+#
+# `arc-routes` has the four ways round, as in step 5.
+
+page = "docs/svg/introduction/06-round-lines.md"
+images = "docs/images/svg/introduction/06-round-lines"
+examples = ["svg/introduction/09-animate-it"]
+
+[lesson]
+mod = "docs/examples/svg/introduction/06-round-lines"
+after = "docs/examples/svg/introduction/05-curves"
+answers = "docs/examples/svg/introduction/try-it-yourself/06-round-lines"
+sheet = "src/main/resources/assets/wolfquest/ui/styles/drawing.css"
+drawing = "src/main/resources/assets/wolfquest/textures/gui/potion.svg"
+steps = "tools/studio/pages/svg/introduction/06-round-lines"
+
+[defaults]
+app = "wolfquest:drawing"
+sheet = "wolfquest:drawing"
+window = [120, 80, 440, 440]
+crop = "window"
+around = 28
+
+[[picture]]
+name = "ring"
+step = 1
+
+[[picture]]
+name = "neck-lines"
+step = 2
+
+[[picture]]
+name = "short-way"
+step = 3
+
+[[picture]]
+name = "glass"
+step = 4
+
+[[picture]]
+name = "arc-routes"
+window = [20, 20, 640, 460]
+crop = ".card"
+scale = 3
+around = 0
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { width: 200px; height: 200px; background: #1b140e; }
+"""
+columns = 4
+panel = [
+    { label = '0 0 0', stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="16 16 88 88">
+  <g fill="none" stroke="#5c4526" stroke-width="1" stroke-dasharray="3 2">
+    <circle cx="60" cy="44" r="20"/>
+    <circle cx="60" cy="76" r="20"/>
+  </g>
+  <path d="M48 60 A20 20 0 0 0 72 60" fill="none" stroke="#ffd257" stroke-width="2.5"/>
+  <circle cx="48" cy="60" r="2" fill="#ffffff"/>
+  <circle cx="72" cy="60" r="2" fill="#ffffff"/>
+</svg>""" }] } },
+    { label = '0 0 1', stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="16 16 88 88">
+  <g fill="none" stroke="#5c4526" stroke-width="1" stroke-dasharray="3 2">
+    <circle cx="60" cy="44" r="20"/>
+    <circle cx="60" cy="76" r="20"/>
+  </g>
+  <path d="M48 60 A20 20 0 0 1 72 60" fill="none" stroke="#ffd257" stroke-width="2.5"/>
+  <circle cx="48" cy="60" r="2" fill="#ffffff"/>
+  <circle cx="72" cy="60" r="2" fill="#ffffff"/>
+</svg>""" }] } },
+    { label = '0 1 1', stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="16 16 88 88">
+  <g fill="none" stroke="#5c4526" stroke-width="1" stroke-dasharray="3 2">
+    <circle cx="60" cy="44" r="20"/>
+    <circle cx="60" cy="76" r="20"/>
+  </g>
+  <path d="M48 60 A20 20 0 1 1 72 60" fill="none" stroke="#ffd257" stroke-width="2.5"/>
+  <circle cx="48" cy="60" r="2" fill="#ffffff"/>
+  <circle cx="72" cy="60" r="2" fill="#ffffff"/>
+</svg>""" }] } },
+    { label = '0 1 0', stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="16 16 88 88">
+  <g fill="none" stroke="#5c4526" stroke-width="1" stroke-dasharray="3 2">
+    <circle cx="60" cy="44" r="20"/>
+    <circle cx="60" cy="76" r="20"/>
+  </g>
+  <path d="M48 60 A20 20 0 1 0 72 60" fill="none" stroke="#ffd257" stroke-width="2.5"/>
+  <circle cx="48" cy="60" r="2" fill="#ffffff"/>
+  <circle cx="72" cy="60" r="2" fill="#ffffff"/>
+</svg>""" }] } },
+]
+
+[[picture]]
+name = "liquid-outline"
+step = 6
+
+[[picture]]
+name = "liquid"
+step = 7
+
+[[picture]]
+name = "answer-crescent"
+answer = true

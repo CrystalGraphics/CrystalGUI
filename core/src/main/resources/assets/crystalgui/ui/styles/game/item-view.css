@@ -1,0 +1,58 @@
+/* Item view: an item's icon at Minecraft's 16 units, with what's drawn over it.
+ *
+ *   itemview                its look is an itemslot's too, whose own is in item-slot.css
+ *     ::part(icon)
+ *     ::part(overlay)       its durability, cooldown and glint
+ *     ::part(chance)        top left
+ *     ::part(amount)        bottom right, where Minecraft puts a stack's count
+ *   .carried-item           the itemview at the pointer, moved to it each frame
+ *
+ * Every theme has the same --mc-* colours (themes/base.css, Minecraft's own).
+ */
+
+itemview {
+    width: 16px;
+    height: 16px;
+}
+
+itemview,
+itemslot {
+    flex-shrink: 0;
+    cycle-period: 1s;
+
+    &::part(icon) {
+        width: 100%;
+        height: 100%;
+    }
+
+    &::part(overlay) {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+    }
+
+    &::part(chance) {
+        position: absolute;
+        top: 0;
+        left: 0;
+        color: var(--mc-yellow);
+        font-size: 7px;
+    }
+
+    &::part(amount) {
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        color: var(--mc-white);
+        font-size: 7px;
+        white-space: nowrap;
+    }
+}
+
+.carried-item {
+    position: absolute;
+    top: 0;
+    left: 0;
+}

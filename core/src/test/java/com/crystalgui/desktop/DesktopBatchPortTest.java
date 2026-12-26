@@ -63,7 +63,7 @@ public class DesktopBatchPortTest extends UiDocumentTestBase {
 
     /** AND PUT IT BACK. The flag is STATIC, so leaving it off leaks into every later test in the
      *  run -- a governance test that asks whether every shipped rule still matches something then
-     *  finds `taskbar .__entry__.__animating__` matching nothing, because nothing animates. */
+     *  finds `.taskbar-entry:state(animating)` matching nothing, because nothing animates. */
 
 
     private Desktop desktop;
@@ -133,7 +133,7 @@ public class DesktopBatchPortTest extends UiDocumentTestBase {
         assertNotNull("the desktop has no box at all", box);
         assertEquals("an empty desktop claimed width", 0f, box.width(), 0.01f);
         assertEquals("an empty desktop claimed height", 0f, box.height(), 0.01f);
-        assertFalse("the live class is on an empty desktop", d.hasClass(Desktop.LIVE_CLASS));
+        assertFalse("the live class is on an empty desktop", d.hasState(Desktop.LIVE_STATE));
     }
 
     /**
@@ -146,12 +146,12 @@ public class DesktopBatchPortTest extends UiDocumentTestBase {
     public void theSurfaceComesBackWhenTheLastWindowIsDestroyed() {
         Desktop d = desktop();
         WindowFrame frame = open("One");
-        assertTrue("a live desktop is not marked live", d.hasClass(Desktop.LIVE_CLASS));
+        assertTrue("a live desktop is not marked live", d.hasState(Desktop.LIVE_STATE));
         assertTrue("a live desktop claimed no width", widthOf(d) > 0f);
 
         frame.destroy();
         frame();
-        assertFalse("the class survived the last window", d.hasClass(Desktop.LIVE_CLASS));
+        assertFalse("the class survived the last window", d.hasState(Desktop.LIVE_STATE));
         assertEquals("the surface was not given back", 0f, d.box().width(), 0.01f);
     }
 
@@ -169,7 +169,7 @@ public class DesktopBatchPortTest extends UiDocumentTestBase {
         frame.hide();
         frame();
         assertEquals("a hidden window is not HIDDEN", WindowState.HIDDEN, frame.state());
-        assertTrue("hiding the only window collapsed the desktop", d.hasClass(Desktop.LIVE_CLASS));
+        assertTrue("hiding the only window collapsed the desktop", d.hasState(Desktop.LIVE_STATE));
         assertTrue("the work area went to zero", widthOf(d) > 0f);
     }
 
@@ -221,7 +221,7 @@ public class DesktopBatchPortTest extends UiDocumentTestBase {
         // the taskbar is laid out BELOW it -- so at depth one the two readings agree and this test
         // could not fail. A taskbar entry is three levels down and its own x is an offset inside the
         // strip's centred row, which is nowhere near its position on screen: that difference is exactly
-        // what `WindowAnimator.toward` gets wrong if it subtracts two boxes' offsets, and it is what
+        // what `WindowAnimator.aimAtTaskbar` gets wrong if it subtracts two boxes' offsets, and it is what
         // sent every wire in the graph to one short segment at 6.4.
         UIElement entry = d.taskbar().entryFor(frame);
         assertNotNull("no taskbar entry to measure against", entry);
@@ -264,7 +264,7 @@ public class DesktopBatchPortTest extends UiDocumentTestBase {
         WindowFrame frame = open("One");
         int handles = 0;
         for (UIElement child : frame.children()) {
-            if (child.hasClass(Resizer.RESIZER_CLASS)) handles++;
+            if (child instanceof Resizer) handles++;
         }
         assertEquals("a window did not get all eight handles", 8, handles);
     }
@@ -289,14 +289,14 @@ public class DesktopBatchPortTest extends UiDocumentTestBase {
         UIElement edge = hit(box.worldX() + 1f, box.worldY() + box.height() / 2f);
         assertNotNull("nothing at all is on the window's left edge", edge);
         assertTrue("the window's left edge is not a resize handle: " + edge.classes(),
-                edge.hasClass(Resizer.RESIZER_CLASS));
+                edge instanceof Resizer);
     }
 
     /**
      * A closed owned dialog leaves NOTHING over the window it belonged to.
      *
-     * <p>The property the {@code __overlays__} slot existed to provide, asserted against the mechanism
-     * that provides it now. The slot took a full-size box from an {@code __occupied__} class that Java
+     * <p>The property the {@code desktop-overlays} slot existed to provide, asserted against the mechanism
+     * that provides it now. The slot took a full-size box from an {@code occupied} class that Java
      * toggled from a set of what was showing, so a dialog that closed without the matching release left
      * a transparent sheet over the whole window — reported as a window whose caption buttons and
      * content had all stopped responding after a modal had been opened once.</p>
@@ -523,7 +523,7 @@ public class DesktopBatchPortTest extends UiDocumentTestBase {
             // had not changed and that was all it compared. The mirror was left clamped by
             // `window { max-width: 100% }` against its own thumbnail. It held until the first restyle
             // of that node, so a switcher tile looked right for a frame or two and then broke.
-            source.addClass("__restyled__");
+            source.addClass("restyled");
             frame();
             assertEquals("a restyle lost the mirror's pinned width",
                     sourceBox.width(), mirror.width(), 0.5f);
@@ -654,9 +654,8 @@ public class DesktopBatchPortTest extends UiDocumentTestBase {
     public void hidingAWindowDropsWhatItsSubtreeOwned() {
         WindowFrame frame = open("One");
         boolean[] ran = {false};
-        document.animation().every(frame, delta -> {
+        document.scheduler().every(frame, delta -> {
             ran[0] = true;
-            return true;
         });
         frame();
         assertTrue("the hook never ran while the window was up", ran[0]);
@@ -823,8 +822,7 @@ public class DesktopBatchPortTest extends UiDocumentTestBase {
                 Transform.IDENTITY, box.transform());
         assertTrue("the box carries no compositor opacity mid-animation", box.opacity() < 1f);
 
-        // CANCEL, never a wait: a timeline advances on wall time a test loop cannot step, and every
-        // ending here runs through the same teardown. @see WindowAnimation#cancel
+        // CANCEL: every ending here runs through the same teardown. @see WindowAnimator#cancel
         frame.cancelAnimation();
         frame();
         Box settled = frame.box();

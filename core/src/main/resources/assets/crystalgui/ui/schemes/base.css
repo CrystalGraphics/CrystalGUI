@@ -1,0 +1,95 @@
+/* What every editor scheme starts from: which colour follows which.
+ *
+ * A scheme sets the page and the code colours below, then only what it wants different.
+ * Set --syntax-keyword, and true, null and a tag's name are that colour too.
+ */
+
+theme {
+    /* A scheme sets these itself:
+     *
+     *   The page: --editor-bg, --editor-fg, --editor-caret, --editor-current-line, --editor-selection-bg,
+     *       --editor-occurrence-bg, --editor-selection-occurrence-bg, --find-match-bg, --find-match-fg,
+     *       --search-excluded-fg
+     *   Code: --syntax-keyword, --syntax-type, --syntax-function, --syntax-variable, --syntax-string,
+     *       --syntax-string-escape, --syntax-number, --syntax-constant, --syntax-comment, --syntax-punctuation,
+     *       --syntax-bracket, --syntax-attribute, --syntax-error, --syntax-deprecated, --syntax-unnecessary,
+     *       --syntax-captured-underline, --syntax-reassigned-underline
+     *   The gutter and guides: --editor-line-number, --editor-indent-guide, --editor-indent-guide-active,
+     *       --editor-whitespace
+     *   Folded code: --editor-fold, --editor-fold-placeholder-bg, --editor-fold-placeholder-fg,
+     *       --editor-fold-placeholder-hover-bg, --editor-fold-placeholder-hover-fg
+     *   The zoom indicator: --editor-zoom-link, --editor-zoom-link-pressed
+     */
+
+    /* Keywords, and what reads as one */
+    --syntax-keyword-weight: normal;
+    --syntax-keyword-control: var(--syntax-keyword);
+    --syntax-keyword-operator: var(--syntax-keyword);
+    --syntax-boolean: var(--syntax-keyword);
+    --syntax-constant-builtin: var(--syntax-keyword);
+    --syntax-variable-builtin: var(--syntax-keyword);
+    --syntax-type-builtin: var(--syntax-keyword);
+    --syntax-type-qualifier: var(--syntax-keyword);
+    --syntax-tag: var(--syntax-keyword);
+    --syntax-label: var(--syntax-keyword-control);
+
+    /* Types */
+    --syntax-type-parameter: var(--syntax-type);
+    --syntax-type-interface: var(--syntax-type);
+    --syntax-type-enum: var(--syntax-type);
+    --syntax-type-enum-style: normal;
+    --syntax-constructor: var(--syntax-type);
+
+    /* Functions */
+    --syntax-function-call: var(--syntax-function);
+    --syntax-function-static: var(--syntax-function);
+    --syntax-function-static-style: normal;
+    --syntax-function-builtin: var(--syntax-function);
+    --syntax-function-method: var(--syntax-function);
+    --syntax-function-special: var(--syntax-function-method);
+
+    /* Variables */
+    --syntax-variable-parameter: var(--syntax-variable);
+    --syntax-property: var(--syntax-variable);
+    --syntax-variable-member: var(--syntax-property);
+    --syntax-variable-captured: var(--syntax-variable-member);
+    --syntax-parameter-reassigned-underline: var(--syntax-reassigned-underline);
+
+    /* Values */
+    --syntax-string-special: var(--syntax-string-escape);
+    --syntax-constant-style: normal;
+    --syntax-constant-weight: normal;
+
+    /* Comments and documentation */
+    --syntax-comment-style: normal;
+    --syntax-comment-doc: var(--syntax-comment);
+    --syntax-doc-tag: var(--syntax-keyword);
+    --syntax-doc-tag-style: normal;
+    --syntax-doc-tag-weight: normal;
+    --syntax-doc-value: var(--syntax-variable);
+    --syntax-doc-value-style: normal;
+    --syntax-doc-markup: var(--syntax-doc-tag);
+
+    /* Everything else in code */
+    --syntax-operator: var(--editor-fg);
+    --syntax-punctuation-bracket: var(--syntax-punctuation);
+    --syntax-punctuation-delimiter: var(--syntax-punctuation);
+    --syntax-bracket-weight: normal;
+    --syntax-attribute-style: normal;
+    --syntax-module: var(--editor-fg);
+    --syntax-embedded: var(--editor-fg);
+    --syntax-markup: var(--editor-fg);
+    --syntax-unresolved: var(--syntax-error);
+
+    /* The gutter and guides */
+    --editor-gutter-bg: var(--editor-bg);
+    --editor-gutter-edge: var(--editor-indent-guide);
+    --editor-ruler: var(--editor-indent-guide);
+
+    /* Folded code */
+    --editor-fold-active: var(--editor-fg);
+
+    /* The zoom indicator */
+    --editor-zoom-bg: var(--editor-fold-placeholder-bg);
+    --editor-zoom-fg: var(--editor-fold-active);
+}

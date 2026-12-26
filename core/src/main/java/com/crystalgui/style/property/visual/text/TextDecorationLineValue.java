@@ -31,9 +31,23 @@ public final class TextDecorationLineValue extends StyleValue<Set<TextDecoration
         if (trimmed.isEmpty() || trimmed.equals("none")) return Collections.emptySet();
 
         EnumSet<TextDecorationLine> lines = EnumSet.noneOf(TextDecorationLine.class);
+        boolean blink = false;
         for (String token : trimmed.split("\\s+")) {
             if (token.isEmpty()) continue;
-            lines.add(TextDecorationLine.valueOf(token.replace('-', '_').toUpperCase(Locale.ROOT)));
+            if (token.indexOf('_') >= 0) throw new IllegalArgumentException("not a text-decoration-line: " + token);
+            // CSS's `blink` is read and draws nothing, as browsers have it
+            if (token.equals("blink") && !blink) {
+                blink = true;
+                continue;
+            }
+            if (!lines.add(TextDecorationLine.valueOf(token.replace('-', '_').toUpperCase(Locale.ROOT)))) {
+                throw new IllegalArgumentException("a line written twice: " + raw);
+            }
+        }
+        // The spelling and grammar marks are each a value of their own
+        if (lines.size() + (blink ? 1 : 0) > 1 && (lines.contains(TextDecorationLine.SPELLING_ERROR)
+                || lines.contains(TextDecorationLine.GRAMMAR_ERROR))) {
+            throw new IllegalArgumentException("an error mark takes no other line: " + raw);
         }
         return Collections.unmodifiableSet(lines);
     }

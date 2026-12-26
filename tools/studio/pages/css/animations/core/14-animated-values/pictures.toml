@@ -1,0 +1,149 @@
+# The pictures in docs/css/animations/core/14-animated-values.md, in order.
+#   python tools/studio/studio.py take css/animations/core/14-animated-values
+#
+# The game runs the finished chart, and one mod with the chart after each of steps 1 to 5.
+
+page = "docs/css/animations/core/14-animated-values.md"
+images = "docs/images/css/animations/core/14-animated-values"
+examples = ["css/animations/core/14-animated-values-finished", "css/animations/core/steps/chartsteps"]
+
+[defaults]
+app = "mymod:steps"
+sheet = "mymod:steps"
+window = [320, 60, 560, 440]
+crop = "window"
+
+[lesson]
+starter = "docs/examples/css/animations/core/14-animated-values"
+sheet = "src/main/resources/assets/mymod/ui/styles/steps.css"
+
+[[picture]]
+name = "opening"
+scale = 2
+clip = { seconds = 4.2, fps = 30, start = [["point", "button @ Month"]], later = [[0.4, ["click", "button @ Month"]], [0.62, ["glide", "button @ Year", 36, 17, 0.16]], [0.82, ["click", "button @ Year"]], [2.3, ["glide", "button @ Week", 36, 17, 0.3]], [2.7, ["click", "button @ Week"]]] }
+crop = ".page"
+
+[[picture]]
+name = "uses"
+app = ""
+window = [20, 10, 900, 620]
+stage = { class = "shot", children = [{ class = "uses", children = [{ class = "use u1", children = [{ class = "fm", children = [{ class = "bb", style = { height = "29px" } }, { class = "bb", style = { height = "40px" } }, { class = "bb", style = { height = "32px" } }, { class = "bb", style = { height = "36px" } }, { class = "bb", style = { height = "26px" } }, { class = "bb", style = { height = "30px" } }, { class = "bb", style = { height = "28px" } }, { class = "bb", style = { height = "26px" } }, { class = "bb", style = { height = "34px" } }, { class = "bb", style = { height = "30px" } }, { class = "bb", style = { height = "32px" } }, { class = "bb", style = { height = "30px" } }, { class = "bb", style = { height = "28px" } }, { class = "bb bad", style = { height = "70px" } }, { class = "bb", style = { height = "36px" } }, { class = "bb", style = { height = "30px" } }, { class = "bb", style = { height = "29px" } }, { class = "bb", style = { height = "28px" } }, { class = "bb", style = { height = "26px" } }, { class = "bb", style = { height = "28px" } }, { class = "bb bad", style = { height = "70px" } }, { class = "bb", style = { height = "40px" } }, { class = "bb", style = { height = "29px" } }, { class = "bb", style = { height = "40px" } }, { class = "bb", style = { height = "32px" } }, { class = "bb", style = { height = "36px" } }, { class = "bb", style = { height = "26px" } }, { class = "bb", style = { height = "30px" } }, { class = "bb", style = { height = "28px" } }, { class = "bb", style = { height = "26px" } }, { class = "bb", style = { height = "34px" } }, { class = "bb", style = { height = "30px" } }, { class = "bb", style = { height = "32px" } }, { class = "bb", style = { height = "30px" } }, { class = "bb", style = { height = "28px" } }, { class = "bb bad", style = { height = "70px" } }, { class = "bb", style = { height = "36px" } }, { class = "bb", style = { height = "30px" } }, { class = "bb", style = { height = "29px" } }, { class = "bb", style = { height = "28px" } }] }, { class = "lim" }, { kind = "text", class = "n", text = "Frame times", style = { left = "18px", top = "14px" } }] }, { class = "use u2", children = [{ svg = "<svg class='fl' viewBox='0 0 540 400'><g fill='#f6f2e8' stroke='#8a7f6a' stroke-width='6'><rect x='20' y='20' width='180' height='150'/><rect x='200' y='20' width='130' height='150'/><rect x='330' y='20' width='190' height='220' fill='#ffd9b0'/><rect x='20' y='170' width='310' height='200'/><rect x='330' y='240' width='190' height='130'/></g><g fill='#b98a5a'><rect x='360' y='60' width='70' height='110' rx='8'/><rect x='455' y='50' width='40' height='60' rx='6'/><rect x='60' y='230' width='130' height='60' rx='10'/><circle cx='260' cy='270' r='34'/><rect x='50' y='44' width='120' height='34' rx='5'/><rect x='225' y='50' width='80' height='40' rx='6'/><rect x='360' y='290' width='120' height='36' rx='8'/></g></svg>" }] }, { class = "use u3", children = [{ class = "ch", style = { left = "28px" }, children = [{ class = "lv" }, { class = "gap g0" }] }, { class = "ch", style = { left = "68px" }, children = [{ class = "lv" }, { class = "gap g1" }] }, { class = "ch", style = { left = "108px" }, children = [{ class = "lv" }, { class = "gap g2" }] }, { class = "ch", style = { left = "148px" }, children = [{ class = "lv" }, { class = "gap g3" }] }, { class = "ch", style = { left = "188px" }, children = [{ class = "lv" }, { class = "gap g4" }] }, { class = "ch", style = { left = "228px" }, children = [{ class = "lv" }, { class = "gap g5" }] }] }, { class = "use u4", children = [{ svg = "<svg class='p' viewBox='0 0 280 190'><g fill='none' stroke='#ffffff40' stroke-width='2'><polygon points='140,26 204,63 204,137 140,174 76,137 76,63'/><polygon points='140,52 182,76 182,124 140,148 98,124 98,76'/><polygon points='140,76 161,88 161,112 140,124 119,112 119,88'/></g><path class='sk' d='M140,34 L166,85 L185,126 L140,170 L117,113 L98,76 Z'/></svg>" }] }, { class = "use u5", children = [{ svg = "<svg class='hb' viewBox='0 0 560 190'><path d='M0 100 H90 l10 -10 l10 10 h14 l8 14 l14 -78 l14 100 l10 -36 h20 l12 -14 l12 14 H280 H370 l10 -10 l10 10 h14 l8 14 l14 -78 l14 100 l10 -36 h20 l12 -14 l12 14 H560' fill='none' stroke='#7fe0a8' stroke-width='5' stroke-linejoin='round'/></svg>" }, { kind = "text", class = "n", text = "72", style = { left = "18px", top = "14px" } }] }, { class = "use u6", children = [{ svg = "<svg class='p' viewBox='0 0 280 190'><path d='M74 78 h26 l34 -30 v94 l-34 -30 h-26 Z' fill='#ffffff'/><path class='wv o0' d='M156 76 a28 28 0 0 1 0 38'/><path class='wv o1' d='M174 58 a54 54 0 0 1 0 74'/><path class='wv o2' d='M192 40 a80 80 0 0 1 0 110'/></svg>" }] }] }] }
+css = '''
+.shot { width: 100%; height: 100%; align-items: center; justify-content: center; background: #0f1218; color: #e8ecf6; font-size: 16px; }
+.uses { flex-direction: row; flex-wrap: wrap; width: 868px; gap: 14px; }
+.use { width: 280px; height: 190px; border-radius: 16px; overflow: hidden; }
+.use text { font-size: 15px; }
+.p { position: absolute; left: 0; top: 0; width: 280px; height: 190px; }
+.n { position: absolute; left: 18px; top: 14px; font-weight: bold; }
+.u1 { background: #141a24; color: #b9c4d8; }
+.fm { position: absolute; left: 18px; top: 44px; width: 440px; height: 126px; flex-direction: row; align-items: flex-end; gap: 4px; animation: slide 6s linear infinite; }
+.bb { width: 7px; border-radius: 2px 2px 0 0; background: #4fdc8b; }
+.bad { background: #ff7a5c; }
+.lim { position: absolute; left: 0; top: 112px; width: 280px; height: 2px; background: #ffd25780; }
+@keyframes slide { to { translate: -242px 0px; } }
+.u2 { background: #e9e4d8; }
+.fl { position: absolute; left: -130px; top: -110px; width: 540px; height: 400px; transform-origin: 0 0; animation: cam 6s ease-in-out infinite; }
+@keyframes cam { 0%, 10% { translate: 60px 50px; scale: 0.8; } 32%, 45% { translate: 60px 60px; scale: 1.05; } 68%, 80% { translate: -200px -120px; scale: 1.2; } 100% { translate: 60px 50px; scale: 0.8; } }
+.u3 { background: #22262f; }
+.ch { position: absolute; top: 24px; width: 26px; height: 142px; border-radius: 5px; background: #14171d; overflow: hidden; }
+.lv { position: absolute; left: 0; bottom: 0; width: 26px; height: 142px; background: linear-gradient(#ff5b4a 12%, #ffd257 30%, #4fdc8b 55%); }
+.gap { position: absolute; left: 0; top: 0; width: 26px; height: 142px; background: #14171d; transform-origin: top; }
+.u4 { background: #2b2350; color: #ffffff; }
+.sk { fill: #ffd25755; stroke: #ffd257; stroke-width: 4px; stroke-linejoin: round; animation: sk 6s ease-in-out infinite; }
+.u5 { background: #0f1a18; color: #7fe0a8; }
+.hb { position: absolute; left: 0; top: 0; width: 560px; height: 190px; animation: hb 3s linear infinite; }
+@keyframes hb { to { translate: -280px 0px; } }
+.u6 { background: linear-gradient(160deg, #ffb27a, #e0567f); color: #ffffff; }
+.wv { fill: none; stroke: #ffffff; stroke-width: 9px; stroke-linecap: round; }
+@keyframes sk { 0% { d: path("M140,34 L166,85 L185,126 L140,170 L117,113 L98,76 Z"); } 18% { d: path("M140,34 L166,85 L185,126 L140,170 L117,113 L98,76 Z"); } 33% { d: path("M140,66 L195,68 L166,115 L140,142 L81,134 L90,71 Z"); } 51% { d: path("M140,66 L195,68 L166,115 L140,142 L81,134 L90,71 Z"); } 66% { d: path("M140,40 L192,70 L201,135 L140,130 L105,120 L119,88 Z"); } 84% { d: path("M140,40 L192,70 L201,135 L140,130 L105,120 L119,88 Z"); } 100% { d: path("M140,34 L166,85 L185,126 L140,170 L117,113 L98,76 Z"); } }
+@keyframes g0 { 0.0% { scale: 1 0.28; } 8.3% { scale: 1 0.76; } 16.7% { scale: 1 0.42; } 25.0% { scale: 1 0.68; } 33.3% { scale: 1 0.20; } 41.7% { scale: 1 0.58; } 50.0% { scale: 1 0.46; } 58.3% { scale: 1 0.24; } 66.7% { scale: 1 0.83; } 75.0% { scale: 1 0.15; } 83.3% { scale: 1 0.69; } 91.7% { scale: 1 0.82; } 100.0% { scale: 1 0.28; } }
+.g0 { animation: g0 6s ease-in-out infinite; }
+@keyframes g1 { 0.0% { scale: 1 0.27; } 8.3% { scale: 1 0.27; } 16.7% { scale: 1 0.37; } 25.0% { scale: 1 0.29; } 33.3% { scale: 1 0.76; } 41.7% { scale: 1 0.59; } 50.0% { scale: 1 0.28; } 58.3% { scale: 1 0.83; } 66.7% { scale: 1 0.29; } 75.0% { scale: 1 0.83; } 83.3% { scale: 1 0.42; } 91.7% { scale: 1 0.17; } 100.0% { scale: 1 0.27; } }
+.g1 { animation: g1 6s ease-in-out infinite; }
+@keyframes g2 { 0.0% { scale: 1 0.44; } 8.3% { scale: 1 0.81; } 16.7% { scale: 1 0.33; } 25.0% { scale: 1 0.38; } 33.3% { scale: 1 0.72; } 41.7% { scale: 1 0.56; } 50.0% { scale: 1 0.57; } 58.3% { scale: 1 0.65; } 66.7% { scale: 1 0.20; } 75.0% { scale: 1 0.40; } 83.3% { scale: 1 0.36; } 91.7% { scale: 1 0.64; } 100.0% { scale: 1 0.44; } }
+.g2 { animation: g2 6s ease-in-out infinite; }
+@keyframes g3 { 0.0% { scale: 1 0.28; } 8.3% { scale: 1 0.48; } 16.7% { scale: 1 0.27; } 25.0% { scale: 1 0.33; } 33.3% { scale: 1 0.81; } 41.7% { scale: 1 0.81; } 50.0% { scale: 1 0.40; } 58.3% { scale: 1 0.43; } 66.7% { scale: 1 0.53; } 75.0% { scale: 1 0.44; } 83.3% { scale: 1 0.41; } 91.7% { scale: 1 0.74; } 100.0% { scale: 1 0.28; } }
+.g3 { animation: g3 6s ease-in-out infinite; }
+@keyframes g4 { 0.0% { scale: 1 0.47; } 8.3% { scale: 1 0.65; } 16.7% { scale: 1 0.59; } 25.0% { scale: 1 0.82; } 33.3% { scale: 1 0.23; } 41.7% { scale: 1 0.32; } 50.0% { scale: 1 0.72; } 58.3% { scale: 1 0.47; } 66.7% { scale: 1 0.51; } 75.0% { scale: 1 0.77; } 83.3% { scale: 1 0.33; } 91.7% { scale: 1 0.47; } 100.0% { scale: 1 0.47; } }
+.g4 { animation: g4 6s ease-in-out infinite; }
+@keyframes g5 { 0.0% { scale: 1 0.56; } 8.3% { scale: 1 0.70; } 16.7% { scale: 1 0.41; } 25.0% { scale: 1 0.36; } 33.3% { scale: 1 0.45; } 41.7% { scale: 1 0.83; } 50.0% { scale: 1 0.30; } 58.3% { scale: 1 0.51; } 66.7% { scale: 1 0.40; } 75.0% { scale: 1 0.25; } 83.3% { scale: 1 0.34; } 91.7% { scale: 1 0.64; } 100.0% { scale: 1 0.56; } }
+.g5 { animation: g5 6s ease-in-out infinite; }
+@keyframes o0 { 0%, 12% { opacity: 1; } 58% { opacity: 1; } 68%, 86% { opacity: 0.12; } 96%, 100% { opacity: 1; } }
+.o0 { animation: o0 6s linear infinite; }
+@keyframes o1 { 0%, 12% { opacity: 1; } 44% { opacity: 1; } 54%, 86% { opacity: 0.12; } 96%, 100% { opacity: 1; } }
+.o1 { animation: o1 6s linear infinite; }
+@keyframes o2 { 0%, 12% { opacity: 1; } 30% { opacity: 1; } 40%, 86% { opacity: 0.12; } 96%, 100% { opacity: 1; } }
+.o2 { animation: o2 6s linear infinite; }
+'''
+crop = ".uses"
+cursor = false
+moving = true
+scale = 1.6
+clip = { seconds = 6, fps = 30, start = [], later = [] }
+
+[[picture]]
+name = "travel"
+app = ""
+window = [20, 10, 900, 620]
+stage = { class = "shot", children = [{ class = "board", children = [{ svg = "<svg class='gr' viewBox='0 0 866 290'><path d='M40 236 H826 M40 66 H826' stroke='#39425a' stroke-width='2' stroke-dasharray='6 7'/><path d='M80.0 236.0 L88.6 235.2 L97.2 233.0 L105.8 229.7 L114.4 225.5 L123.0 220.7 L131.6 215.3 L140.2 209.5 L148.8 203.5 L157.4 197.3 L166.0 191.1 L174.6 184.8 L183.2 178.6 L191.8 172.6 L200.4 166.6 L209.0 160.8 L217.6 155.2 L226.2 149.9 L234.8 144.7 L243.4 139.7 L252.0 135.0 L260.6 130.5 L269.2 126.3 L277.8 122.2 L286.4 118.4 L295.0 114.8 L303.6 111.5 L312.2 108.3 L320.8 105.3 L329.4 102.5 L338.0 99.9 L346.6 97.4 L355.2 95.1 L363.8 93.0 L372.4 91.0 L381.0 89.1 L389.6 87.4 L398.2 85.8 L406.8 84.3 L415.4 82.9 L424.0 81.6 L432.6 80.4 L441.2 79.3 L449.8 78.2 L458.4 77.3 L467.0 76.4 L475.6 75.6 L484.2 74.8 L492.8 74.1 L501.4 73.5 L510.0 72.9 L518.6 72.3 L527.2 71.8 L535.8 71.3 L544.4 70.9 L553.0 70.5 L561.6 70.1 L570.2 69.8 L578.8 69.5 L587.4 69.2 L596.0 68.9 L604.6 68.7 L613.2 68.5 L621.8 68.3 L630.4 68.1 L639.0 67.9 L647.6 67.8 L656.2 67.6 L664.8 67.5 L673.4 67.4 L682.0 67.2 L690.6 67.1 L699.2 67.0 L707.8 67.0 L716.4 66.9 L725.0 66.8' fill='none' stroke='#7fe0a8' stroke-width='4'/><path d='M105.8 229.7 L146.5 211.8' stroke='#ff9b8a' stroke-width='4'/><polygon points='154.7,208.2 142.9,220.1 138.0,208.9' fill='#ff9b8a'/><circle cx='105.8' cy='229.7' r='7' fill='#ffd257'/><path d='M166.0 191.1 L225.5 147.8' stroke='#ff9b8a' stroke-width='4'/><polygon points='232.8,142.5 223.7,156.6 216.6,146.8' fill='#ff9b8a'/><circle cx='166.0' cy='191.1' r='7' fill='#ffd257'/><path d='M234.8 144.7 L286.1 114.5' stroke='#ff9b8a' stroke-width='4'/><polygon points='293.9,110.0 283.5,123.1 277.3,112.6' fill='#ff9b8a'/><circle cx='234.8' cy='144.7' r='7' fill='#ffd257'/><path d='M338.0 99.9 L366.6 91.4' stroke='#ff9b8a' stroke-width='4'/><polygon points='375.3,88.8 362.0,99.1 358.6,87.4' fill='#ff9b8a'/><circle cx='338.0' cy='99.9' r='7' fill='#ffd257'/><path d='M561.6 70.1 L577.6 69.5' stroke='#ff9b8a' stroke-width='4'/><polygon points='586.6,69.1 571.2,75.8 570.7,63.7' fill='#ff9b8a'/><circle cx='561.6' cy='70.1' r='7' fill='#ffd257'/></svg>" }, { kind = "text", class = "num", text = "8,247", style = { left = "119px", top = "239px" } }, { kind = "text", class = "num", text = "8,450", style = { left = "180px", top = "201px" } }, { kind = "text", class = "num", text = "8,693", style = { left = "248px", top = "154px" } }, { kind = "text", class = "num", text = "8,928", style = { left = "352px", top = "109px" } }, { kind = "text", class = "num", text = "9,084", style = { left = "575px", top = "80px" } }, { kind = "text", class = "n", text = "8,214, where it was", style = { left = "300px", top = "242px" } }, { kind = "text", class = "n", text = "9,106, where it is going", style = { left = "40px", top = "40px" } }, { kind = "text", class = "sp", text = "the arrows: how fast it is going", style = { left = "600px", top = "242px" } }] }] }
+css = '''
+.shot { width: 100%; height: 100%; align-items: center; justify-content: center; background: #0f1218; color: #e8ecf6; font-size: 16px; }
+.board { width: 866px; height: 290px; border-radius: 18px; background: #1a1f2b; }
+.gr { position: absolute; left: 0; top: 0; width: 866px; height: 290px; }
+.num { position: absolute; font-size: 17px; font-weight: bold; color: #ffd257; } .n { position: absolute; font-size: 15px; color: #a9b2c8; } .sp { position: absolute; font-size: 15px; color: #ff9b8a; }
+'''
+crop = ".board"
+
+[[picture]]
+name = "start"
+step = 0
+app = "chartsteps:steps1"
+sheet = "chartsteps:steps"
+cursor = false
+
+[[picture]]
+name = "step-1"
+app = "chartsteps:steps1"
+sheet = "chartsteps:steps"
+crop = [320, 100, 560, 136]
+clip = { seconds = 1.8, fps = 30, start = [["point", "button @ Month"]], later = [[0.3, ["click", "button @ Month"]]] }
+
+[[picture]]
+name = "step-2"
+app = "chartsteps:steps2"
+sheet = "chartsteps:steps"
+crop = [320, 100, 560, 136]
+do = [["click", "button @ Month"]]
+cursor = false
+
+[[picture]]
+name = "step-3"
+app = "chartsteps:steps3"
+sheet = "chartsteps:steps"
+crop = [320, 100, 560, 136]
+clip = { seconds = 3.2, fps = 30, start = [["point", "button @ Month"]], later = [[0.3, ["click", "button @ Month"]], [0.52, ["glide", "button @ Year", 36, 17, 0.16]], [0.72, ["click", "button @ Year"]], [0.94, ["glide", "button @ Week", 36, 17, 0.16]], [1.14, ["click", "button @ Week"]]] }
+
+[[picture]]
+name = "step-4"
+app = "chartsteps:steps4"
+sheet = "chartsteps:steps"
+clip = { seconds = 3.6, fps = 30, start = [["point", "button @ Month"]], later = [[0.4, ["click", "button @ Month"]], [1.5, ["glide", "button @ Year", 36, 17, 0.2]], [1.9, ["click", "button @ Year"]]] }
+crop = ".page"
+
+[[picture]]
+name = "step-5"
+app = "chartsteps:steps5"
+sheet = "chartsteps:steps"
+clip = { seconds = 3.4, fps = 30, start = [["point", "button @ Year"]], later = [[0.4, ["click", "button @ Year"]], [1.8, ["glide", "button @ Week", 36, 17, 0.3]], [2.2, ["click", "button @ Week"]]] }
+crop = ".page"
+
+[[picture]]
+name = "wind"
+app = "mymod:wind"
+sheet = "mymod:wind"
+css_file = "docs/examples/css/animations/core/14-animated-values-finished/src/main/resources/assets/mymod/ui/styles/wind.css"
+window = [340, 120, 460, 300]
+crop = ".page"
+cursor = false
+moving = true
+clip = { seconds = 4, fps = 30, start = [], later = [] }

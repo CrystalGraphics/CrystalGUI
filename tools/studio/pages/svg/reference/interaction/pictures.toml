@@ -1,0 +1,324 @@
+# The pictures in docs/svg/reference/interaction.md, in order.
+#   python tools/studio/studio.py take svg/reference/interaction
+#
+# Each clip is one svg, drawn from the markup the page shows, with the pointer that starts the change. click-land and link are
+# apps in docs/examples/svg/reference/interaction/lands.
+
+page = "docs/svg/reference/interaction.md"
+images = "docs/images/svg/reference/interaction"
+examples = ["svg/reference/interaction/lands"]
+
+[defaults]
+window = [20, 20, 640, 400]
+crop = ".card"
+cursor = false
+
+[[picture]]
+name = "made"
+columns = 2
+moving = true
+cursor = true
+scale = 2
+clip = { seconds = 4.2, fps = 30, start = [["point", ".stage", 20, 20]], later = [
+    [0.3, ["glide", ".card", 91, 72, 0.4]],
+    [1.3, ["glide", ".card", 140, 72, 0.4]],
+    [2.3, ["glide", ".card", 189, 72, 0.4]],
+    [3.4, ["glide", ".stage", 20, 20, 0.4]],
+] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { width: 280px; height: 140px; background: #22262d; }
+"""
+panel = [
+    { label = "a map", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 240 120">
+  <rect fill="#1d3557" width="240" height="120"/>
+  <g class="lands">
+    <path d="M24 40 L60 18 L96 26 L104 58 L92 92 L52 104 L22 78 Z"/>
+    <path d="M96 26 L128 12 L146 34 L140 78 L116 100 L92 92 L104 58 Z"/>
+    <path d="M146 34 L186 20 L218 48 L208 88 L164 106 L140 78 Z"/>
+  </g>
+</svg>""" }] }, rules = """
+.lands path {
+    fill: #3f7a5a;
+    stroke: #1d3557;
+    stroke-width: 3px;
+    transition: fill 0.2s;
+}
+.lands path:hover { fill: #ffd257; }
+""" },
+    { label = "a weapon wheel", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 240 120">
+  <g class="wheel">
+    <path d="M103.7 74.7 L79.9 96.1 A54 54 0 0 1 79.9 23.9 L103.7 45.3 A22 22 0 0 0 103.7 74.7 Z"/>
+    <path d="M105.3 43.7 L83.9 19.9 A54 54 0 0 1 156.1 19.9 L134.7 43.7 A22 22 0 0 0 105.3 43.7 Z"/>
+    <path d="M136.3 45.3 L160.1 23.9 A54 54 0 0 1 160.1 96.1 L136.3 74.7 A22 22 0 0 0 136.3 45.3 Z"/>
+    <path d="M134.7 76.3 L156.1 100.1 A54 54 0 0 1 83.9 100.1 L105.3 76.3 A22 22 0 0 0 134.7 76.3 Z"/>
+    <circle cx="120" cy="60" r="17"/>
+  </g>
+</svg>""" }] }, rules = """
+.wheel path, .wheel circle {
+    fill: #2f3b52;
+    stroke: #6ec6ff;
+    stroke-width: 2px;
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: fill 0.2s, scale 0.2s;
+}
+.wheel path:hover, .wheel circle:hover { fill: #6ec6ff; scale: 1.08; }
+""" },
+    { label = "a skill tree", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 240 120">
+  <path stroke="#4b5563" stroke-width="5" d="M78 61 L120 61 L162 61 M120 61 L120 100 M78 61 L78 22"/>
+  <g class="skills">
+    <path d="M78 41 L98 61 L78 81 L58 61 Z"/><path d="M120 41 L140 61 L120 81 L100 61 Z"/><path d="M162 41 L182 61 L162 81 L142 61 Z"/>
+    <circle cx="120" cy="103" r="9"/><circle cx="78" cy="18" r="9"/>
+  </g>
+</svg>""" }] }, rules = """
+.skills * {
+    fill: #3a2a55;
+    stroke: #b04fd6;
+    stroke-width: 3px;
+    transition: fill 0.2s, stroke 0.2s;
+}
+.skills *:hover { fill: #e08cff; stroke: white; }
+""" },
+    { label = "singing crystals", stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 240 120">
+  <g class="crystals">
+    <path d="M56 104 V58 L66 40 L76 58 V104 Z"/><path d="M80 104 V44 L91 22 L102 44 V104 Z"/>
+    <path d="M106 104 V34 L120 8 L134 34 V104 Z"/>
+    <path d="M138 104 V44 L149 22 L160 44 V104 Z"/><path d="M164 104 V58 L174 40 L184 58 V104 Z"/>
+  </g>
+  <path fill="#3a3f4b" d="M36 104 H204 L192 116 H48 Z"/>
+</svg>""" }] }, rules = """
+.crystals path {
+    fill: #2f7d8a;
+    filter: drop-shadow(0 0 0px #7df9ff);
+    transition: fill 0.25s, filter 0.25s;
+}
+.crystals path:hover { fill: #c8fbff; filter: drop-shadow(0 0 8px #7df9ff); }
+""" },
+]
+
+[[picture]]
+name = "hover"
+columns = 2
+moving = true
+cursor = true
+scale = 2
+clip = { seconds = 4.0, fps = 30, start = [["point", ".stage", 20, 20]], later = [
+    [0.4, ["glide", ".card", 96, 48, 0.5]],
+    [1.8, ["press", ".card", 96, 48]],
+    [2.7, ["release"]],
+    [3.2, ["glide", ".stage", 20, 20, 0.5]],
+] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { width: 280px; height: 140px; background: #22262d; }
+.land path {
+    fill: #3f7a5a;
+    transition: fill 0.2s;
+}
+
+.name {
+    fill: white;
+    font-size: 14px;
+    font-weight: bold;
+    transition: fill 0.2s;
+}
+"""
+stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 240 120">
+  <rect fill="#1d3557" width="240" height="120"/>
+  <g class="land">
+    <path d="M40 40 L96 14 L168 20 L206 56 L186 98 L104 108 L48 84 Z"/>
+    <text class="name" x="120" y="68" text-anchor="middle">Whispering Wood</text>
+  </g>
+</svg>""" }] }
+panel = [
+    { label = ".land path:hover and :active", rules = """
+.land path:hover {
+    fill: #ffd257;
+}
+
+.land path:active {
+    fill: #ff8a3d;
+}
+""" },
+    { label = ".land:hover .name", rules = """
+.land {
+    cursor: pointer;
+}
+
+.land:hover .name {
+    fill: #ffd257;
+}
+""" },
+]
+
+[[picture]]
+name = "click-land"
+app = "lands:map"
+sheet = "lands:map"
+css_file = "docs/examples/svg/reference/interaction/lands/src/main/resources/assets/lands/ui/styles/map.css"
+window = [400, 120, 420, 340]
+crop = "window"
+cursor = true
+scale = 2
+clip = { seconds = 4.6, fps = 30, start = [["point", "window", 40, 320]], later = [
+    [0.3, ["glide", ".map", 90, 80, 0.5]],
+    [1.1, ["click", ".map", 90, 80]],
+    [2.2, ["glide", ".map", 236, 80, 0.5]],
+    [3.0, ["click", ".map", 236, 80]],
+] }
+
+[[picture]]
+name = "forecast"
+app = "lands:forecast"
+sheet = "lands:forecast"
+css_file = "docs/examples/svg/reference/interaction/lands/src/main/resources/assets/lands/ui/styles/forecast.css"
+window = [400, 120, 420, 340]
+crop = "window"
+cursor = true
+scale = 2
+clip = { seconds = 5.0, fps = 30, start = [["point", ".chart", 10, 100]], later = [
+    [0.4, ["glide", ".chart", 330, 100, 2.0]],
+    [2.8, ["glide", ".chart", 10, 100, 1.8]],
+] }
+
+[[picture]]
+name = "curve"
+app = "lands:curve"
+sheet = "lands:curve"
+css_file = "docs/examples/svg/reference/interaction/lands/src/main/resources/assets/lands/ui/styles/curve.css"
+window = [400, 120, 420, 340]
+crop = "window"
+cursor = true
+scale = 2
+clip = { seconds = 5.4, fps = 30, start = [["point", ".graph", 90, 75]], later = [
+    [0.4, ["press", ".graph", 90, 75]],
+    [0.6, ["glide", ".graph", 250, 190, 1.0]],
+    [1.9, ["glide", ".graph", 300, 60, 0.9]],
+    [3.1, ["glide", ".graph", 90, 75, 1.1]],
+    [4.5, ["release"]],
+] }
+
+[[picture]]
+name = "hit-area"
+wrap = true
+columns = 2
+moving = true
+cursor = true
+scale = 2
+on = ".ring"
+clip = { seconds = 4.4, fps = 30, start = [["point", ".stage", 10, 90]], later = [
+    [0.3, ["glide", ".card", 27, 90, 0.4]],
+    [1.4, ["glide", ".card", 90, 90, 0.4]],
+    [2.7, ["glide", ".card", 20, 20, 0.4]],
+    [3.7, ["glide", ".stage", 10, 90, 0.4]],
+] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { width: 180px; height: 180px; background: #22262d; }
+.ring { fill: none; stroke: #6ec6ff; stroke-width: 12px; }
+.ring:hover { stroke: #ffd257; }
+"""
+panel = [
+    { css = "pointer-events: auto;" },
+    { css = "pointer-events: fill;" },
+    { css = "pointer-events: bounding-box;" },
+    { css = "pointer-events: none;" },
+]
+stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 120 120">
+  <circle class="ring" cx="60" cy="60" r="42"/>
+</svg>""" }] }
+
+[[picture]]
+name = "tooltip"
+moving = true
+cursor = true
+scale = 2
+window = [20, 20, 420, 300]
+crop = ".stage"
+clip = { seconds = 4.6, fps = 30, start = [["point", ".stage", 20, 20]], later = [
+    [0.3, ["glide", ".card", 86, 84, 0.4]],
+    [2.3, ["glide", ".card", 238, 84, 0.4]],
+    [4.1, ["glide", ".stage", 20, 20, 0.4]],
+] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { width: 320px; height: 160px; background: #22262d; }
+"""
+stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 240 120">
+  <rect fill="#1d3557" width="240" height="120"/>
+  <path fill="#3f7a5a" d="M20 40 L60 18 L108 28 L112 80 L60 104 L22 78 Z">
+    <title>The Whispering Wood</title>
+  </path>
+  <path fill="#9a7b4f" d="M136 34 L186 20 L222 48 L212 88 L160 106 L132 78 Z">
+    <title>The Copper Hills</title>
+  </path>
+</svg>""" }] }
+
+[[picture]]
+name = "link"
+app = "lands:sign"
+sheet = "lands:sign"
+css_file = "docs/examples/svg/reference/interaction/lands/src/main/resources/assets/lands/ui/styles/sign.css"
+window = [400, 120, 420, 340]
+crop = "window"
+cursor = true
+scale = 2
+clip = { seconds = 4.6, fps = 30, start = [["point", "window", 40, 320]], later = [
+    [0.3, ["glide", ".sign", 90, 54, 0.5]],
+    [1.1, ["click", ".sign", 90, 54]],
+    [2.2, ["glide", ".sign", 230, 104, 0.5]],
+    [3.0, ["click", ".sign", 230, 104]],
+] }
+
+[[picture]]
+name = "focus"
+moving = true
+scale = 2
+clip = { seconds = 3.6, fps = 30, start = [["click", "window", 20, 60]], later = [
+    [0.4, ["key", "tab"]],
+    [1.4, ["key", "tab"]],
+    [2.4, ["key", "tab"]],
+] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { width: 360px; height: 180px; background: #22262d; }
+.gems circle { fill: #3a2a55; stroke: #b04fd6; stroke-width: 3px; }
+.gems circle:focus-visible { fill: #e08cff; }
+"""
+stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 240 120">
+  <g class="gems">
+    <circle tabindex="0" cx="60" cy="60" r="20"/>
+    <circle tabindex="0" cx="120" cy="60" r="20"/>
+    <circle tabindex="0" cx="180" cy="60" r="20"/>
+  </g>
+</svg>""" }] }
+
+[[picture]]
+name = "select"
+cursor = true
+moving = true
+scale = 2
+clip = { seconds = 3.6, fps = 30, start = [["point", ".card", 56, 82]], later = [
+    [0.4, ["press", ".card", 56, 82]],
+    [0.6, ["glide", ".card", 300, 82, 1.0]],
+    [2.0, ["release"]],
+    [3.0, ["click", ".stage", 20, 20]],
+] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.card { width: 360px; height: 180px; background: #22262d; }
+"""
+stage = { class = "stage", children = [{ svg = """
+<svg class="card" viewBox="0 0 240 120">
+  <path fill="#5c3b22" stroke="#d9a93f" stroke-width="4" d="M20 26 H220 V92 H20 Z"/>
+  <text fill="#ffe9b0" x="120" y="67" font-size="23" font-weight="bold" text-anchor="middle">Beware the wolf</text>
+</svg>""" }] }

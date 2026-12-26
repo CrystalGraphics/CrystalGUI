@@ -116,16 +116,21 @@ public class LoadingWindowTest extends UiDocumentTestBase {
         assertTrue("the record put back the window it had before the maximise", main.isMaximized());
     }
 
-    /** The build does not wait for the mark: the loading window fades out over the application and goes after. */
+    /**
+     * The build waits for the loading window's 350 ms open, not its mark: the loading window then fades out over the
+     * application and goes after.
+     */
     @Test
     public void theLoadingWindowFadesOutOverTheApplicationAndGoesAfter() throws InterruptedException {
         Desktop.setAnimationsEnabled(true);
         desktop.applicationHost().launchBehindLoading(kind, null);
         frames(3);
-        assertEquals("it waited on its mark to build", 1, built);
+        assertEquals("it built during its open", 0, built);
+        frames(22);
+        assertEquals("its mark held the build", 1, built);
         WindowFrame main = applicationWindow();
         assertNotNull(main);
-        slowFrames(45);
+        slowFrames(55);
         assertFalse("a second mark left over the first", hasChild(main, LoadingMark.COVER_CLASS));
         assertEquals("the loading window outlived the fade", 1, desktop.windowManager().registry().windows().size());
     }
@@ -144,11 +149,11 @@ public class LoadingWindowTest extends UiDocumentTestBase {
     public void closingTheLoadingWindowAfterTheBuildClosesTheApplication() throws InterruptedException {
         Desktop.setAnimationsEnabled(true);
         desktop.applicationHost().launchBehindLoading(kind, null);
-        frames(3);
+        frames(25);
         assertEquals(1, built);
         WindowFrame loading = null;
         for (WindowFrame window : desktop.windowManager().registry().windows()) {
-            if (window.content().hasClass(Desktop.LOADING_CLASS)) loading = window;
+            if (window.content().hasState(Desktop.LOADING_STATE)) loading = window;
         }
         assertTrue("the mark was gone before it could be closed", loading != null && !loading.isClosing());
 

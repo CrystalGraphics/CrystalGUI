@@ -1,9 +1,11 @@
 package com.crystalgui.style.property.visual.backdrop;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
+import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
 
@@ -28,6 +30,17 @@ public class BackdropFilterValueTest {
         assertEquals(0.3f, taskbar.luminosity(), 0f);
         assertEquals(0.02f, taskbar.lens().grain(), 0f);
         assertEquals(taskbar, BackdropFilterValue.parse(BackdropFilterValue.write(taskbar)));
+    }
+
+    @Test
+    public void noFilterWithAFallbackIsItsColour() {
+        CgBackdropFilter solid = BackdropFilterValue.parse("none fallback(#191A1C)");
+        assertTrue(BackdropFilterValue.solid(solid));
+        assertEquals(0xFF191A1C, solid.fallback());
+        assertEquals(solid, BackdropFilterValue.parse(BackdropFilterValue.write(solid)));
+        assertFalse(BackdropFilterValue.solid(CgBackdropFilter.NONE));
+        assertFalse(BackdropFilterValue.solid(BackdropFilterValue.parse("blur(0px) fallback(#191A1C)")));
+        assertNull(BackdropFilterValue.parse("none blur(4px)"));
     }
 
     @Test

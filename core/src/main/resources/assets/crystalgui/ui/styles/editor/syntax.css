@@ -1,0 +1,253 @@
+/* Syntax colours: code, wherever it's shown.
+ *
+ *   .syntax-text                  a text showing code
+ *     ::highlight(keyword)        a kind of code, by its capture name: punctuation.bracket falls back to punctuation
+ *
+ * A scheme sets --syntax-* (schemes/base.css).
+ */
+
+.syntax-text::highlight(bracket) {
+    color: var(--syntax-bracket);
+    font-weight: var(--syntax-bracket-weight);
+}
+
+.syntax-text::highlight(ime-composition) {
+    text-decoration-line: underline;
+}
+
+.syntax-text::highlight(occurrence) {
+    background-color: var(--editor-occurrence-bg);
+}
+
+.syntax-text::highlight(selection-occurrence) {
+    background-color: var(--editor-selection-occurrence-bg);
+}
+
+.syntax-text::highlight(unnecessary) {
+    color: var(--syntax-unnecessary);
+}
+
+.syntax-text::highlight(keyword) {
+    color: var(--syntax-keyword);
+    font-weight: var(--syntax-keyword-weight);
+}
+
+.syntax-text::highlight(keyword.control) {
+    color: var(--syntax-keyword-control);
+    font-weight: var(--syntax-keyword-weight);
+}
+
+.syntax-text::highlight(keyword.operator) {
+    color: var(--syntax-keyword-operator);
+    font-weight: var(--syntax-keyword-weight);
+}
+
+.syntax-text::highlight(module) {
+    color: var(--syntax-module);
+}
+
+.syntax-text::highlight(type) {
+    color: var(--syntax-type);
+}
+
+.syntax-text::highlight(type.parameter) {
+    color: var(--syntax-type-parameter);
+}
+
+.syntax-text::highlight(type.interface) {
+    color: var(--syntax-type-interface);
+}
+
+.syntax-text::highlight(type.enum) {
+    color: var(--syntax-type-enum);
+    font-style: var(--syntax-type-enum-style);
+}
+
+.syntax-text::highlight(type.builtin) {
+    color: var(--syntax-type-builtin);
+    font-weight: var(--syntax-keyword-weight);
+}
+
+.syntax-text::highlight(type.qualifier) {
+    color: var(--syntax-type-qualifier);
+    font-weight: var(--syntax-keyword-weight);
+}
+
+.syntax-text::highlight(function) {
+    color: var(--syntax-function);
+}
+
+.syntax-text::highlight(function.builtin) {
+    color: var(--syntax-function-builtin);
+}
+
+.syntax-text::highlight(function.special) {
+    color: var(--syntax-function-special);
+}
+
+.syntax-text::highlight(function.method) {
+    color: var(--syntax-function-method);
+}
+
+.syntax-text::highlight(function.static) {
+    color: var(--syntax-function-static);
+    font-style: var(--syntax-function-static-style);
+}
+
+.syntax-text::highlight(function.call) {
+    color: var(--syntax-function-call);
+}
+
+.syntax-text::highlight(string) {
+    color: var(--syntax-string);
+}
+
+.syntax-text::highlight(string.escape) {
+    color: var(--syntax-string-escape);
+}
+
+.syntax-text::highlight(string.special) {
+    color: var(--syntax-string-special);
+}
+
+.syntax-text::highlight(number) {
+    color: var(--syntax-number);
+}
+
+.syntax-text::highlight(boolean) {
+    color: var(--syntax-boolean);
+    font-weight: var(--syntax-keyword-weight);
+}
+
+.syntax-text::highlight(constant) {
+    color: var(--syntax-constant);
+    font-style: var(--syntax-constant-style);
+    font-weight: var(--syntax-constant-weight);
+}
+
+.syntax-text::highlight(constant.builtin) {
+    color: var(--syntax-constant-builtin);
+    font-weight: var(--syntax-keyword-weight);
+}
+
+.syntax-text::highlight(comment) {
+    color: var(--syntax-comment);
+    font-style: var(--syntax-comment-style);
+}
+
+.syntax-text::highlight(comment.doc) {
+    color: var(--syntax-comment-doc);
+    font-style: var(--syntax-comment-style);
+}
+
+.syntax-text::highlight(comment.doc.tag) {
+    color: var(--syntax-doc-tag);
+    font-style: var(--syntax-doc-tag-style);
+    font-weight: var(--syntax-doc-tag-weight);
+}
+
+.syntax-text::highlight(comment.doc.value) {
+    color: var(--syntax-doc-value);
+    font-style: var(--syntax-doc-value-style);
+    font-weight: normal;
+}
+
+.syntax-text::highlight(comment.doc.markup) {
+    color: var(--syntax-doc-markup);
+    font-style: var(--syntax-comment-style);
+}
+
+.syntax-text::highlight(variable) {
+    color: var(--syntax-variable);
+}
+
+.syntax-text::highlight(variable.builtin) {
+    color: var(--syntax-variable-builtin);
+    font-weight: var(--syntax-keyword-weight);
+}
+
+.syntax-text::highlight(variable.parameter) {
+    color: var(--syntax-variable-parameter);
+}
+
+.syntax-text::highlight(variable.reassigned) {
+    color: var(--syntax-variable);
+    text-decoration-line: underline;
+    text-decoration-color: var(--syntax-reassigned-underline);
+}
+
+.syntax-text::highlight(variable.parameter.reassigned) {
+    color: var(--syntax-variable-parameter);
+    text-decoration-line: underline;
+    text-decoration-color: var(--syntax-parameter-reassigned-underline);
+}
+
+.syntax-text::highlight(variable.captured) {
+    color: var(--syntax-variable-captured);
+    text-decoration-line: underline;
+    text-decoration-color: var(--syntax-captured-underline);
+}
+
+.syntax-text::highlight(variable.member) {
+    color: var(--syntax-variable-member);
+}
+
+.syntax-text::highlight(property) {
+    color: var(--syntax-property);
+}
+
+.syntax-text::highlight(attribute) {
+    color: var(--syntax-attribute);
+    font-style: var(--syntax-attribute-style);
+}
+
+.syntax-text::highlight(tag) {
+    color: var(--syntax-tag);
+    font-weight: var(--syntax-keyword-weight);
+}
+
+.syntax-text::highlight(constructor) {
+    color: var(--syntax-constructor);
+}
+
+.syntax-text::highlight(embedded) {
+    color: var(--syntax-embedded);
+}
+
+.syntax-text::highlight(label) {
+    color: var(--syntax-label);
+    font-weight: var(--syntax-keyword-weight);
+}
+
+.syntax-text::highlight(markup) {
+    color: var(--syntax-markup);
+}
+
+.syntax-text::highlight(error) {
+    color: var(--syntax-error);
+}
+
+.syntax-text::highlight(unresolved) {
+    color: var(--syntax-unresolved);
+}
+
+.syntax-text::highlight(deprecated) {
+    color: var(--syntax-deprecated);
+    text-decoration-line: line-through;
+}
+
+.syntax-text::highlight(operator) {
+    color: var(--syntax-operator);
+}
+
+.syntax-text::highlight(punctuation) {
+    color: var(--syntax-punctuation);
+}
+
+.syntax-text::highlight(punctuation.bracket) {
+    color: var(--syntax-punctuation-bracket);
+}
+
+.syntax-text::highlight(punctuation.delimiter) {
+    color: var(--syntax-punctuation-delimiter);
+}

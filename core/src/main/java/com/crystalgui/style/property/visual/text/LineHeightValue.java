@@ -1,5 +1,7 @@
 package com.crystalgui.style.property.visual.text;
 
+import com.crystalgui.style.CssLength;
+import com.crystalgui.style.property.FontRelative;
 import com.crystalgui.style.property.StyleValue;
 
 import javax.annotation.Nullable;
@@ -23,13 +25,19 @@ import java.util.Locale;
  * during cascade resolution, which a dedicated server performs with no CrystalGraphics on the classpath
  * at all — see {@code TextField.paintOverlay}, the one place that turns {@code NaN} into pixels.</p>
  */
-public class LineHeightValue extends StyleValue<Float> {
+public class LineHeightValue extends StyleValue<Float> implements FontRelative<Float> {
 
     /** CSS's {@code normal}: derive the line box from the font. */
     public static final float NORMAL = Float.NaN;
 
+    /** A length in pixels, which becomes a multiple of the element's font size; NaN for every other form. */
+    private final float pixels;
+
     public LineHeightValue(String rawValue) {
         super(rawValue);
+        CssLength length = CssLength.parse(rawValue.trim());
+        pixels = length != null && length.unit() == CssLength.Unit.PX && length.value() >= 0f
+                && !rawValue.trim().matches("[+-]?[\\d.eE+-]+") ? length.value() : Float.NaN;
     }
 
     /** Whether {@code lineHeight} is CSS's {@code normal} rather than a multiplier. */
@@ -41,10 +49,30 @@ public class LineHeightValue extends StyleValue<Float> {
     protected @Nullable Float doCompute(String rawValue) {
         String trimmed = rawValue.trim();
         if (trimmed.equalsIgnoreCase("normal")) return NORMAL;
+        if (!Float.isNaN(pixels)) return pixels / REFERENCE_FONT_SIZE;
+        // `150%` and `1.5em` are one and a half of the font size, as the bare number is
+        float scale = 1f;
+        if (trimmed.endsWith("%")) {
+            trimmed = trimmed.substring(0, trimmed.length() - 1);
+            scale = 0.01f;
+        } else if (!Float.isNaN(FontRelative.multipleIn(trimmed))) {
+            trimmed = trimmed.substring(0, trimmed.length() - 2);
+        }
         try {
-            return Float.parseFloat(trimmed);
+            float times = Float.parseFloat(trimmed) * scale;
+            return times >= 0f ? times : null;
         } catch (NumberFormatException e) {
             return null;
         }
+    }
+
+    @Override
+    public boolean isFontRelative() {
+        return !Float.isNaN(pixels);
+    }
+
+    @Override
+    public Float resolveAgainst(float fontSize) {
+        return fontSize > 0f ? pixels / fontSize : 0f;
     }
 }

@@ -17,6 +17,7 @@ It opens again by itself for another page, or when Java or an engine file it was
 file of assets/ again. README.md says what a shot list can do.
 """
 import argparse
+import ctypes
 import hashlib
 import itertools
 import msvcrt
@@ -30,6 +31,7 @@ import time
 import threading
 import tomllib
 from concurrent.futures import ThreadPoolExecutor
+from ctypes import wintypes
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -39,13 +41,14 @@ from PIL import Image, ImageColor
 import clips
 import compose
 import cursor
+import engine_cursor
 import keepopen
 import planner
 import preview
 import prove
 import raws
 import scenes
-from lesson import FENCE, EpisodeLesson, Guide, Lesson, PageError, SeriesLesson, quoted, read
+from lesson import FENCE, DrawingLesson, EpisodeLesson, Guide, Lesson, PageError, SeriesLesson, quoted, read
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -96,6 +99,8 @@ def use(backend):
     """Points every path below at `backend`'s game, for this thread: its inbox, outbox, ready file and logs."""
     _HERE.path = BASE / backend
 SAID = re.compile(r"/(WARN|ERROR|FATAL)\] \[([^\]]*?)/?\]: (.*)")
+# The harness writes the level alone. What it says about its own loading is no fault of a picture's
+HARNESS_SAID = re.compile(r"^(WARN|ERROR|FATAL)\s+(?!\s|\[(?:studio|loading)\]|Sound )(.*)")
 # A game from any launcher: only one may run while the build's own files are in use
 GAMES = "devlaunch|KnotClient|GradleStart|NewLaunch|BootstrapLauncher|clientRunProgramArgs|FontDebugHarnessMain"
 START_SECONDS, SHOT_SECONDS = 1200, 60
@@ -155,13 +160,38 @@ def stays(backend, keep_open):
     return keep_open or (backend in IDLE_MINUTES and not KEPT["close"])
 
 
+def sender_lives(name):
+    """Whether the script that sent this job still runs. Windows reuses process ids, so it has to have started before the
+    job was sent, which the job's name says: `<time in ns>-<process id>-<count>`."""
+    sent, pid = name.split("-")[:2]
+    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel.OpenProcess.restype = wintypes.HANDLE
+    kernel.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
+    kernel.GetProcessTimes.argtypes = [wintypes.HANDLE] + [ctypes.POINTER(wintypes.FILETIME)] * 4
+    kernel.WaitForSingleObject.argtypes = [wintypes.HANDLE, wintypes.DWORD]
+    kernel.CloseHandle.argtypes = [wintypes.HANDLE]
+    process = kernel.OpenProcess(0x1000 | 0x100000, False, int(pid))    # its times, and waiting for it to end
+    if not process:
+        return ctypes.get_last_error() == 5    # access denied: there is one, and it can't be asked
+    try:
+        times = [wintypes.FILETIME() for _ in range(4)]
+        if kernel.WaitForSingleObject(process, 0) == 0 or not kernel.GetProcessTimes(process, *map(ctypes.byref, times)):
+            return False
+        began = (times[0].dwHighDateTime << 32 | times[0].dwLowDateTime) * 100 - 11644473600 * 10**9    # since 1970
+        return began <= int(sent)
+    finally:
+        kernel.CloseHandle(process)
+
+
 def busy():
-    """A job is waiting for the game, or being played: whoever sent it hasn't seen it finish."""
-    inbox = WORK / "inbox"
-    if inbox.is_dir() and any(inbox.glob("*.json")):
-        return True
-    out = WORK / "out"
-    return out.is_dir() and any(not (each / "result.json").is_file() for each in out.iterdir() if each.is_dir())
+    """A job is waiting for the game, or being played, for a script that waits for it. One whose script has died is nobody's."""
+    inbox, out = WORK / "inbox", WORK / "out"
+    jobs = [each.stem for each in inbox.glob("*.json") if each.stem != "quit"] if inbox.is_dir() else []
+    if out.is_dir():
+        jobs += [each.name for each in out.iterdir() if each.is_dir() and not (each / "result.json").is_file()]
+    return any(map(sender_lives, jobs))
+
+
 # The log a shot's warnings are read from: the game's, or the harness run's
 class _Log:
     def __getitem__(self, key):
@@ -223,7 +253,8 @@ class Page:
         self.examples = self.list.get("examples", [])
         self.defaults = self.list.get("defaults", {})
         settings = self.list.get("lesson")
-        self.lesson = (None if not settings else SeriesLesson(self.text, settings, ROOT) if "mod" in settings
+        self.lesson = (None if not settings else DrawingLesson(self.text, settings, ROOT) if "drawing" in settings
+                       else SeriesLesson(self.text, settings, ROOT) if "mod" in settings
                        else EpisodeLesson(self.text, settings, ROOT) if "starter" in settings
                        else Lesson(self.text, settings))
         self.guide = Guide(self.text, self.list["guide"]) if "guide" in self.list else None
@@ -241,12 +272,12 @@ class Page:
             raise Trouble(f"{self.file.name} names {', '.join(sorted(twice))} twice")
 
     def example(self):
-        return ROOT / "examples" / self.examples[0]
+        return ROOT / "docs/examples" / self.examples[0]
 
     def problems(self):
         found = self.lesson.problems(self.example()) if self.lesson else []
         if self.guide:
-            found += self.guide.problems(ROOT / "examples")
+            found += self.guide.problems(ROOT / "docs/examples")
         blocks = [body for kind, body in FENCE.findall(self.text) if kind == "css"]
         found += [f"the page doesn't show the setup called {name}" for name, css in self.setups.items() if css not in blocks]
         return found
@@ -260,13 +291,16 @@ class Page:
     def shots(self, picture):
         """The shots a picture is made from: one, or one for each panel of a comparison."""
         base = {k: v for k, v in {**self.defaults, **picture}.items() if k not in NOT_SHOT}
+        if base.get("stage") is False:
+            # An app's picture on a page whose others are stages: no stage, so the app opens
+            base.pop("stage")
         if "of" in picture:
             return self.shots({**self.picture(picture["of"]), **{k: picture[k] for k in ("name", "crop", "around") if k in picture},
                                "measure": measured(picture)})
         panels = picture.get("panel") or [{}]
         out = []
         for i, panel in enumerate(panels):
-            shot = {**base, **{k: v for k, v in panel.items() if k not in ("css", "label", "quoted", "section", "on", "first", "change", "also", "look")}}
+            shot = {**base, **{k: v for k, v in panel.items() if k not in ("css", "label", "quoted", "section", "on", "first", "change", "also", "look", "rules")}}
             shot["id"] = "--".join([self.name.replace("/", "-"), picture["name"]] + ([str(i + 1)] if len(panels) > 1 else []))
             if os.environ.get("STUDIO_EVERY_FRAME") and "clip" in shot:
                 # Every frame of a clip held to two matching reads, to compare with the quick way: what a clip is
@@ -275,8 +309,8 @@ class Page:
             if shot.get("presents") == "screen":
                 shot.pop("window", None)
             if shot.get("app") == "":
-                # The desktop, with nothing open
-                for key in ("app", "sheet", "window"):
+                # The desktop, with nothing open, or a stage on a page whose shots have an app: it keeps its window's size
+                for key in ("app", "sheet") if "stage" in shot else ("app", "sheet", "window"):
                     shot.pop(key, None)
             if "moment" in picture:
                 # A clip's second frame, which is always exactly this long after what starts it
@@ -286,6 +320,10 @@ class Page:
                 step = moment_step(picture)
                 last = max(at for at, _ in picture["moments"])
                 shot["clip"] = {"seconds": last + step, "fps": 1 / step, "start": picture["start"]}
+            if "drawings" in shot:
+                # Each of these svgs, as it is after a step: its file is beside the shot list
+                drawn = [["drawing", on, read(self.file.parent / file)] for on, file in shot.pop("drawings").items()]
+                shot["do"] = drawn + shot.get("do", [])
             css = self.css(picture, panel)
             sheet = "studio:stage" if "stage" in shot else shot.pop("sheet", None)
             shot.pop("sheet", None)
@@ -310,10 +348,12 @@ class Page:
     def css(self, picture, panel):
         picture = {**self.defaults, **picture}
         css = None
-        if "step" in picture:
-            css = self.lesson.css(picture["step"], picture.get("before_deleting", False))
+        step = panel.get("step", picture.get("step"))
+        if step is not None:
+            css = self.lesson.css(step, picture.get("before_deleting", False))
         if "css_file" in picture:
-            css = read(ROOT / picture["css_file"])
+            files = picture["css_file"]
+            css = "\n".join(read(ROOT / file) for file in ([files] if isinstance(files, str) else files))
         section = {**picture, **panel}.get("section")
         if section is not None:
             css = self.guide.css(section)
@@ -329,9 +369,15 @@ class Page:
             if (css or "").count(old) != 1:
                 raise Trouble(f"{picture['name']} changes {old!r}, which is in its CSS {(css or '').count(old)} times, not once")
             css = css.replace(old, new)
+        if picture.get("rules"):
+            # Whole rules for every panel, before each one's own
+            css = (css or "") + "\n" + picture["rules"].strip() + "\n"
         if "first" in panel:
             # Another stylesheet listed before this one, such as a shared one: its rules lose any tie with the picture's
             css = panel["first"].strip() + "\n\n" + (css or "")
+        if "rules" in panel:
+            # Whole rules of the panel's own, at-rules too, after the picture's: they win its ties, and are its label
+            css = (css or "") + "\n" + panel["rules"].strip() + "\n"
         if "css" in panel or "quoted" in panel:
             # The label is the CSS, exactly: one rule for the element the comparison is about. Quoted CSS is too long for one.
             # A named look's label is its name, and the page shows its CSS under the picture
@@ -343,6 +389,10 @@ class Page:
             css = (css or "") + f"\n{panel.get('on', picture.get('on'))} {{\n{lines}\n}}\n"
         return css
 
+    def saved_as(self, picture):
+        """The name of a picture's file."""
+        return picture["name"] + clips.ending({**self.defaults, **picture})
+
     def inputs(self, picture):
         """A hash of everything that decides how a picture looks: what makes it out of date."""
         # Not lesson.py, scenes.toml or scenes/: the CSS is in the shots, and the page's own scene is hashed with them
@@ -353,7 +403,7 @@ class Page:
         own = (self.lesson or self.guide).settings["sheet"] if self.lesson or self.guide else ""
         for example in self.examples:
             # The page's own sheet is in the shot, so the example's copy doesn't decide how it looks
-            files += [p for p in (ROOT / "examples" / example / "src/main").rglob("*")
+            files += [p for p in (ROOT / "docs/examples" / example / "src/main").rglob("*")
                       if p.is_file() and not (own and p.as_posix().endswith(own))]
         digest = hashlib.sha256(json.dumps([self.shots(picture), picture, scene(self.list)], sort_keys=True).encode())
         # Only the parts of compose.py that make this kind of picture, so changing a map's badges leaves the rest alone
@@ -382,8 +432,8 @@ def assets_in(text):
 
 
 NOT_SHOT = {"name", "panel", "css", "css_file", "step", "answer", "on", "columns", "outline", "numbered", "four_parts", "same_as", "of", "measure",
-            "moment", "start", "change", "section", "setup", "zoom", "cursor", "label_size", "list_columns", "label_rule", "moments", "also", "before_deleting",
-            "edges", "lossy", "lossless", "narrow", "identical"}
+            "moment", "start", "change", "section", "setup", "zoom", "cursor", "cursor_size", "label_size", "wrap", "list_columns", "label_rule", "moments", "also", "before_deleting",
+            "edges", "lossy", "lossless", "quality", "webp", "narrow", "identical", "rules"}
 
 
 def measured(picture):
@@ -403,6 +453,9 @@ def stage(root):
         return json.loads((ROOT / root).read_text(encoding="utf-8"))
 
     def node(of):
+        if "svg" in of:
+            # Markup in a text, which the game swaps for the svg it describes
+            return {"kind": "text", "class": "studio-svg", "state": {"text": of["svg"].strip()}}
         out = {"kind": of.get("kind", "element")}
         out.update({key: of[key] for key in ("id", "class", "style") if key in of})
         if "attrs" in of:
@@ -473,6 +526,21 @@ MOD_ID = re.compile(r'modId\s*=\s*"([a-z][a-z0-9_]*)"')
 PLUGINS = "resources/META-INF/services/com.crystalgui.CrystalGuiPlugin"
 
 
+def uncompiled():
+    """The first line of each shader error the game's log has."""
+    lines = Path(LOG["file"]).read_text(encoding="utf-8", errors="replace").splitlines()
+    return list(dict.fromkeys(line.split("ERROR ", 1)[-1][:300] for line in lines if "Compile failed for '" in line))
+
+
+def lay_materials(mod):
+    """A mod's materials and shaders, laid in the run's assets: a namespace's assets are read from the first folder that
+    has it, and the studio's own `mymod` would hide the mod's."""
+    for space in (mod / "src/main/resources/assets").glob("*"):
+        for folder in ("materials", "shaders"):
+            if (space / folder).is_dir():
+                shutil.copytree(space / folder, WORK / "assets" / space.name / folder, dirs_exist_ok=True)
+
+
 def mod_id(mod):
     """A mod's id: its own mods.toml's, else its folder's name, as examples/build.gradle.kts reads it."""
     own = mod / "src/main/resources/META-INF/mods.toml"
@@ -489,9 +557,11 @@ def aliases(page):
     m = re.match(r"(\d+)-", page.name.rsplit("/", 1)[-1])
     parts = page.name.split("/")
     own = re.sub(r"[^a-z0-9_]", "_", (parts[-2] if len(parts) > 1 else "") + (m[1] if m else "_" + parts[-1]))
+    # Two pages can have the same folder and number, such as css/core/10 and css/animations/core/10
+    own += "_" + hashlib.sha256(page.name.encode()).hexdigest()[:4]
     out = {}
     for example in page.examples:
-        old = mod_id(ROOT / "examples" / example)
+        old = mod_id(ROOT / "docs/examples" / example)
         new = f"{old}_{own}"
         if len(new) > 64:
             # Forge's limit
@@ -565,7 +635,7 @@ def needs_minecraft(shots, place, page=None):
         return True
     for example in getattr(page, "examples", []):
         if any(GAME_WIDGETS.search(file.read_text(encoding="utf-8", errors="replace"))
-               for file in (ROOT / "examples" / example / "src/main").rglob("*.java")):
+               for file in (ROOT / "docs/examples" / example / "src/main").rglob("*.java")):
             return True
     for shot in shots:
         text = json.dumps(shot)
@@ -585,7 +655,7 @@ def needs_world(shots, place, page=None):
         return True
     for example in getattr(page, "examples", []):
         if any(re.search("EntityView", file.read_text(encoding="utf-8", errors="replace"))
-               for file in (ROOT / "examples" / example / "src/main").rglob("*.java")):
+               for file in (ROOT / "docs/examples" / example / "src/main").rglob("*.java")):
             return True
     for shot in shots:
         text = json.dumps(shot)
@@ -670,20 +740,61 @@ def timeline():
     TIMELINE.clear()
 
 
+# Why this take may close the game its own session opened for other pages: take's --again
+AGAIN = {"why": None}
+
+
+def me():
+    return {"session": os.environ.get("CLAUDE_CODE_SESSION_ID") or os.environ.get("USERNAME", ""), "pid": os.getpid()}
+
+
+def refuse_second(up, page):
+    """Fails a take that would restart the game this session has just opened for other pages: they belong in one take.
+    Another session's, a game whose code has changed, and the games of one take pass."""
+    try:
+        opener = json.loads((WORK / "opener.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return
+    if AGAIN["why"] or opener.get("session") != me()["session"] or opener.get("pid") == me()["pid"]:
+        return
+    if keepopen.compare(keepopen.load(WORK / "stamp.json"), keepopen.take(ROOT, ASSETS))[0] == "restart":
+        return
+    opened, asked = str(up.get("page")).split(", "), page.name.split(", ")
+    if set(opened) <= set(asked):
+        return
+    both = " ".join(dict.fromkeys(opened + asked))
+    raise Trouble(f"""you already have the studio open for {up.get("page")}. A take of its own for {page.name} would close it and start the game
+again, which takes longer than the pictures do. Take them together, in ONE command, with every other page you're about to take:
+
+  python tools/studio/studio.py take {both}
+
+If the first ones are finished and this really is new work, say why, with --again""")
+
+
+def same_game(up, wanted):
+    """Whether the open game can take another page's pictures. With no examples there is nothing of a page in it but its name."""
+    def made_from(game):
+        return {key: value for key, value in game.items() if key != "page"}
+    return up == wanted or not wanted["examples"] and not wanted["copies"] and made_from(up) == made_from(wanted)
+
+
 def start(page, backend="minecraft"):
     """Opens the game for one page, or for several (`runs`). Another page's examples would be in its launcher, so its game
     can't be used. `page.copies` has the renamed mods a game for several pages runs: (example, its id, the copy's, the page's ids)."""
     use(backend)
     USED.add(backend)
     place = scene(page.list)
-    wanted = {"page": page.name, "examples": page.examples, "scene": place["name"], "blocks": place.get("blocks"),
+    wanted = {"page": page.name, "examples": page.examples, "copies": str(getattr(page, "copies", None) or ""),
+              "scene": place["name"], "blocks": place.get("blocks"),
               "backend": backend, "hidden": not os.environ.get("STUDIO_SHOW"), "area": list(area(backend))}
     LOG["file"] = WORK / "gradle.log" if backend == "harness" else RUN / "logs/latest.log"
     if running():
         up = json.loads((WORK / "started.json").read_text(encoding="utf-8"))
-        if up == wanted and not renew():
+        fits = same_game(up, wanted)
+        if fits and not renew():
             return
-        if up != wanted:
+        if not fits:
+            refuse_second(up, page)
             if busy():
                 print(f"the studio is playing jobs for {up.get('page')}: waiting for them to finish")
                 began = time.monotonic()
@@ -726,10 +837,13 @@ def start(page, backend="minecraft"):
         shutil.copyfile(file, laid / file.name)
     keepopen.save(WORK / "stamp.json", stamp)
     for example, old, new, ids in copies:
-        copy_mod(ROOT / "examples" / example, old, new, WORK / "mods" / new, dict(ids))
+        copy_mod(ROOT / "docs/examples" / example, old, new, WORK / "mods" / new, dict(ids))
+    for mod in [WORK / "mods" / new for _, _, new, _ in copies] if copies else [ROOT / "docs/examples" / e for e in page.examples]:
+        lay_materials(mod)
     if backend == "minecraft":
         prepare_game_folder(place)
     (WORK / "started.json").write_text(json.dumps(wanted), encoding="utf-8")
+    (WORK / "opener.json").write_text(json.dumps(me()), encoding="utf-8")
     flags = {"crystalgraphics.demo": "false", "crystalgraphics.gauntlet": "crystalgui:studio",
              "crystalgraphics.gauntlet.out": WORK / "run", "crystalgraphics.gauntlet.world": "studio",
              # STUDIO_SHOW=1 leaves the game's window on the screen, to watch it
@@ -751,7 +865,7 @@ def start(page, backend="minecraft"):
                       "crystalgraphics.harness.targetSize": "x".join(map(str, area(backend))),
                       "crystalgraphics.harness.keyAt": "1:F1",
                       # The engine's own Goku kit and the effects' rehearsal: nothing a picture of CSS shows
-                      "crystalgraphics.assets.skip": "kk", "crystalgraphics.vfx.rehearse": "false"})
+                      "crystalgraphics.assets.skip": "gokukit", "crystalgraphics.vfx.rehearse": "false"})
         command = [gradle(), ":gl-debug-harness:runHarness", f"-PcgExample={','.join(examples) or 'none'}",
                    "--console=plain", *([f"-PcgStudioMods={WORK / 'mods'}"] if copies else []),
                    f"--args=--mode=studio --width={SCREEN[0]} --height={SCREEN[1]}",
@@ -877,14 +991,20 @@ def stop():
 
 
 def closed():
-    """Waits for a game that has been told to close."""
+    """Waits for a game that has been told to close. One whose engine was rebuilt while it was open can't: its shutdown needs
+    classes that aren't there any more, and it plays on. It's only the studio's, so it's ended."""
     mark("told to close")
-    for _ in range(60):
-        if not any(ours for _, ours in games(WORK)):
+    for second in range(60):
+        left = [pid for pid, ours in games(WORK) if ours]
+        if not left:
             (WORK / "ready").unlink(missing_ok=True)
+            (WORK / "inbox/quit.json").unlink(missing_ok=True)
             mark("closed")
             print("the studio has closed")
             return
+        if second >= 20 and not busy():
+            for pid in left:
+                subprocess.run(["taskkill", "/F", "/PID", str(pid)], capture_output=True)
         time.sleep(1)
     raise Trouble("the studio was told to close, and is still open after a minute")
 
@@ -973,6 +1093,11 @@ def job(scene_, batches, sent=None, done=None):
         time.sleep(0.05)
     took = time.monotonic() - began
     mark(f"job of {len(shots)} shots finished")
+    broken = uncompiled()
+    if broken:
+        # Its pictures have nothing where the shader draws. The next take opens the game again, as this one's log keeps the error
+        (WORK / "stamp.json").unlink(missing_ok=True)
+        raise Trouble("a shader didn't compile, so no picture was changed:" + "".join(f"{chr(10)}  {each}" for each in broken))
     print(f"{len(shots)} shots in {len(batches)} batches in {took:.1f} s ({took / len(shots):.2f} s a shot)")
     # Each result says where its files are, since a picture's shots can come from more than one job
     results = {shot: {**result, "dir": str(out)} for shot, result in answer.items()}
@@ -987,6 +1112,9 @@ def job(scene_, batches, sent=None, done=None):
             if not any(wanted in line for line in lines):
                 results[shot["id"]] = {**results[shot["id"]], "ok": False, "error": f"the log doesn't say {wanted!r}"}
             lines = [line for line in lines if wanted not in line]
+        # A warning the page describes that the game says only once, so it may have been said already: let through
+        if shot.get("allows"):
+            lines = [line for line in lines if shot["allows"] not in line]
         if shot["id"] in results and lines:
             why = [] if results[shot["id"]]["ok"] else [results[shot["id"]]["error"]]
             results[shot["id"]] = {**results[shot["id"]], "ok": False,
@@ -1012,6 +1140,9 @@ def warnings(log):
             if gui or graphics and level != "WARN":
                 for shot in shots:
                     out[shot].append(text[:300])
+        elif shots and (said := HARNESS_SAID.match(line)):
+            for shot in shots:
+                out[shot].append(said[2][:300])
     return out
 
 
@@ -1030,7 +1161,7 @@ def says_game(page, shot):
 def uses_game(page):
     """Whether any of the page's mods uses a widget only the game draws, so an application's shot may show one."""
     return any(GAME_WIDGETS.search(file.read_text(encoding="utf-8", errors="replace"))
-               for example in page.examples for file in (ROOT / "examples" / example / "src/main").rglob("*.java"))
+               for example in page.examples for file in (ROOT / "docs/examples" / example / "src/main").rglob("*.java"))
 
 
 def one_game(game, together):
@@ -1039,7 +1170,7 @@ def one_game(game, together):
         return game[0][0]
     names_ = list(dict.fromkeys(page.name for page, *_ in game))
     # Once each: a page in the game twice, on the menu and in the world, has one copy of its mods
-    copies = dict.fromkeys((example, mod_id(ROOT / "examples" / example), aliases(page)[mod_id(ROOT / "examples" / example)],
+    copies = dict.fromkeys((example, mod_id(ROOT / "docs/examples" / example), aliases(page)[mod_id(ROOT / "docs/examples" / example)],
                             tuple(aliases(page).items()))
                            for page, *_ in game for example in page.examples)
     return SimpleNamespace(name=", ".join(names_), examples=[], list=game[0][0].list, copies=list(copies))
@@ -1282,7 +1413,9 @@ def finish(page, wanted, out, results, early=None):
                 shutil.copyfile(file, final)
                 changed.append(picture["name"])
             record(page, picture, final, cursors[picture["name"]])
-        sheets.append((f"{picture['name']}  ({final.stat().st_size // 1024} KB)", final))
+        # A dry run saves nothing, so a picture that's new isn't there
+        shown = final if final.is_file() else file
+        sheets.append((f"{picture['name']}  ({shown.stat().st_size // 1024} KB)", shown))
     mark("finished pictures copied")
     if sheets:
         sheet = WORK / "sheets" / f"{page.name}.png"
@@ -1339,8 +1472,10 @@ def label_size(picture, shots):
 
 def make(page, picture, shots, out, results):
     """The finished picture, beside the shots until every check has passed, and whether it shows the cursor."""
-    file = out / "finished" / page.name.replace("/", "-") / f"{picture['name']}.webp"
-    allowed, drawn = {**page.defaults, **picture}.get("cursor", True), []
+    # The list's defaults count here as in its shots, such as `columns`
+    picture = {**page.defaults, **picture}
+    file = out / "finished" / page.name.replace("/", "-") / page.saved_as(picture)
+    allowed, drawn = picture.get("cursor", True), []
 
     def taken(shot, frame=None):
         """What a shot looked like, with the cursor where its pointer was."""
@@ -1348,18 +1483,18 @@ def make(page, picture, shots, out, results):
         plain = raws.load(raws.path(Path(result.get("dir", out)), shot["id"], frame))
         # The game leaves a still's pointer out of its result when it's away
         pointer = result.get("pointer") if frame is None else result["pointers"][frame]
-        shown = cursor.with_cursor(plain, pointer) if allowed else plain
+        shown = engine_cursor.with_cursor(plain, pointer, picture.get("cursor_size", 1)) if allowed else plain
         if shown is not plain:
             drawn.append(shot["id"])
         return shown
 
     if "moment" in picture:
-        compose.save(taken(shots[0], 1), file)
+        clips.save_still(taken(shots[0], 1), file)
         return file, bool(drawn)
     if "moments" in picture:
         step = moment_step(picture)
         frames = [taken(shots[0], round(at / step)) for at, _ in picture["moments"]]
-        compose.save(compose.comparison(frames, [label for _, label in picture["moments"]], picture.get("columns"),
+        clips.save_still(compose.comparison(frames, [label for _, label in picture["moments"]], picture.get("columns"),
                                         label_size(picture, shots)), file)
         return file, bool(drawn)
     if "frames" in results[shots[0]["id"]]:
@@ -1368,10 +1503,11 @@ def make(page, picture, shots, out, results):
         if picture.get("identical"):
             alike(panels, lambda frame: f" at frame {frame}")
         frames = panels[0] if len(shots) == 1 else [
-            compose.comparison([panel[i] for panel in panels], labels(picture), picture.get("columns"), label_size(picture, shots)) for i in range(count)]
+            compose.comparison([panel[i] for panel in panels], fitted(picture, shots, panels[0][0]), picture.get("columns"), label_size(picture, shots)) for i in range(count)]
         if picture.get("lossy") and picture.get("lossless"):
             raise ValueError("a clip is lossy or lossless, not both")
-        clips.save(frames, fps, file, quality=picture.get("lossy", clips.QUALITY), lossless=bool(picture.get("lossless")))
+        clips.save(frames, fps, file, quality=picture.get("quality" if file.suffix == ".avif" else "lossy"),
+                   lossless=bool(picture.get("lossless")))
         return file, bool(drawn)
     panels = [compose.zoomed(taken(shot), picture.get("zoom", 1)) for shot in shots]
     if picture.get("edges"):
@@ -1382,7 +1518,7 @@ def make(page, picture, shots, out, results):
         for i in range(len(panels) - 1):
             if not picture.get("identical") and compose.same(panels[i], panels[i + 1]):
                 raise ValueError(f"panels {i + 1} and {i + 2} are exactly the same")
-        done = compose.comparison(panels, labels(picture), picture.get("columns"), label_size(picture, shots))
+        done = compose.comparison(panels, fitted(picture, shots, panels[0]), picture.get("columns"), label_size(picture, shots))
     elif "outline" in picture:
         places = results[shots[0]["id"]]["places"]
         done = (compose.numbered(panels[0], places, picture["outline"], picture.get("list_columns", 1)) if picture.get("numbered")
@@ -1392,7 +1528,7 @@ def make(page, picture, shots, out, results):
         done = compose.four_parts(panels[0], results[shots[0]["id"]]["places"][parts["element"]], parts.get("notes", {}))
     else:
         done = panels[0]
-    compose.save(done, file)
+    clips.save_still(done, file)
     return file, bool(drawn)
 
 
@@ -1441,11 +1577,35 @@ def labels(picture):
             return panel["label"]
         if "look" in panel:
             return panel["look"]
+        if "rules" in panel:
+            return panel["rules"].strip()
         css = panel.get("css", "").strip()
         if "on" in panel and picture.get("label_rule") and css:
             return f"{panel['on']} {{ {css} }}"
         return panel["on"] if "on" in panel else css
     return [label(panel) for panel in picture["panel"]]
+
+
+def fitted(picture, shots, panel):
+    """The panels' labels. With `wrap`, one that's wider than its panel goes over several lines, a declaration to a line
+    where that's enough and at its spaces where it isn't, so a long label never makes the cards small."""
+    if not picture.get("wrap"):
+        return labels(picture)
+    face, room = compose.font(label_size(picture, shots), code=True), panel.size[0] - 12 * compose.SCALE
+
+    def lines(line):
+        if compose.width_of(line, face) <= room:
+            return [line]
+        out = []
+        for part in re.split(r"(?<=;) ", line):
+            for i, word in enumerate(part.split(" ")):
+                longer = f"{out[-1]} {word}" if out and i else word
+                if i and compose.width_of(longer, face) <= room:
+                    out[-1] = longer
+                else:
+                    out.append(word)
+        return out
+    return ["\n".join(fit for line in label.split("\n") for fit in lines(line)) for label in labels(picture)]
 
 
 def scenery(out, shots, results):
@@ -1477,7 +1637,7 @@ def unchanged(page, made):
     matching, seen = {}, {}
     for picture in page.pictures:
         name = picture["name"]
-        file = files.get(name, page.images / f"{name}.webp")
+        file = files.get(name, page.images / page.saved_as(picture))
         if picture.get("may_match") or not file.is_file():
             continue
         looks = hashlib.sha256(file.read_bytes()).digest()
@@ -1530,7 +1690,7 @@ def relock(names, why):
     for page in (Page(name) for name in names):
         lock = read_lock(page)
         for picture in page.pictures:
-            final, was = page.images / f"{picture['name']}.webp", lock.get(picture["name"])
+            final, was = page.images / page.saved_as(picture), lock.get(picture["name"])
             if not was or not final.is_file() or was["file"] != hashlib.sha256(final.read_bytes()).hexdigest()[:16]:
                 kept.append(f"{page.name}: {picture['name']}")
                 continue
@@ -1553,7 +1713,7 @@ def check(names):
         for problem in page.problems():
             say(problem)
         lock = read_lock(page)
-        wanted = {f"{picture['name']}.webp": picture for picture in page.pictures}
+        wanted = {page.saved_as(picture): picture for picture in page.pictures}
         for file, picture in wanted.items():
             final, was = page.images / file, lock.get(picture["name"])
             if not final.is_file():
@@ -1563,6 +1723,9 @@ def check(names):
                 say(f"{file} is out of date")
             elif was["file"] != hashlib.sha256(final.read_bytes()).hexdigest()[:16]:
                 say(f"{file} was changed after it was made")
+        # Clips that cut.py makes out of this page's own film
+        cuts = PAGES / page.name / "cuts.toml"
+        cut = {one["name"] + clips.ENDING for one in tomllib.loads(cuts.read_text(encoding="utf-8"))["cut"]} if cuts.is_file() else set()
         used = set()
         for m in IMAGE.finditer(page.text):
             alt, target = (m[1], m[2]) if m[2] else (attribute(m[0], "alt"), attribute(m[0], "src"))
@@ -1575,7 +1738,7 @@ def check(names):
                 say(f"{target} has no alt text")
             if file.parent == page.images.resolve():
                 used.add(file.name)
-                if file.name not in wanted:
+                if file.name not in wanted and file.name not in cut:
                     say(f"the page shows {file.name}, which isn't in its shot list")
         for file in sorted(set(wanted) - used):
             say(f"no part of the page shows {file}")
@@ -1584,7 +1747,9 @@ def check(names):
         if page.images.is_dir():
             for file in damaged(sorted(p for p in page.images.iterdir() if p.is_file())):
                 say(f"{file.name} would be damaged in Git: it isn't binary in .gitattributes")
-            for file in sorted(p.name for p in page.images.iterdir() if p.name not in wanted):
+            # The clips already converted for CrystalGUI-Docs wait beside their WebPs, ignored by Git
+            waiting = {name.replace(".webp", ".avif") for name in {*wanted, *cut}} if clips.ENDING == ".webp" else set()
+            for file in sorted(p.name for p in page.images.iterdir() if p.name not in {*wanted, *cut, *waiting}):
                 say(f"{file} is in {page.images.name}/, but not in the shot list")
         if used and f"studio.py take {page.name}" not in page.text:
             say(f"the page doesn't say how to remake its pictures (studio.py take {page.name})")
@@ -1623,7 +1788,7 @@ def small_openings(page):
     for m in IMAGE.finditer(page.text.split("\n## ")[0]):
         file = (page.page.parent / (m[2] or attribute(m[0], "src"))).resolve()
         # Another page's picture counts too: the reader sees it here
-        if not file.is_file() or not file.is_relative_to(ROOT / "images"):
+        if not file.is_file() or not file.is_relative_to(ROOT / "docs/images"):
             continue
         # `narrow`: cards the user asked for three across, which the column cannot show that big
         if any(p["name"] == file.stem and p.get("narrow") for p in page.pictures):
@@ -1656,6 +1821,7 @@ def main():
     one.add_argument("pages", nargs="+")
     one.add_argument("--only", nargs="+", default=[], metavar="NAME")
     one.add_argument("--keep-open", action="store_true", help="no longer needed: the game stays open for the next take")
+    one.add_argument("--again", metavar="WHY", help="close the game you opened for other pages, and why these weren't in that take")
     one.add_argument("--close", action="store_true", help="close the game after the last shot: it closes itself otherwise, "
                      "after 30 minutes without a take (15 for Minecraft)")
     commands.add_parser("check").add_argument("pages", nargs="*")
@@ -1675,6 +1841,7 @@ def main():
         if args.command in ("take", "prove", "scene"):
             args.keep_open = getattr(args, "keep_open", False)
             KEPT["open"], KEPT["close"] = args.keep_open, getattr(args, "close", False)
+            AGAIN["why"] = getattr(args, "again", None)
             try:
                 if args.command == "scene":
                     look(args.name)

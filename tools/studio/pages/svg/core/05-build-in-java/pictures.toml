@@ -1,0 +1,159 @@
+# The pictures in docs/svg/core/05-build-in-java.md, in order.
+#   python tools/studio/studio.py take svg/core/05-build-in-java
+#
+# The chart after each step, drawn from the same numbers that the Java works out. The game runs the finished mod.
+
+page = "docs/svg/core/05-build-in-java.md"
+images = "docs/images/svg/core/05-build-in-java"
+examples = ["svg/core/05-build-in-java-finished"]
+
+[defaults]
+app = "wolfquest:practice"
+sheet = "wolfquest:practice"
+window = [60, 60, 460, 500]
+crop = "window"
+cursor = false
+scale = 2
+
+[lesson]
+starter = "docs/examples/svg/core/05-build-in-java"
+sheet = "src/main/resources/assets/wolfquest/ui/styles/practice.css"
+
+[[picture]]
+name = "opening"
+allows = "reaches past its window's content"
+app = ""
+css = """
+.open { width: 880px; height: 420px; flex-direction: row; align-items: center; justify-content: center; gap: 50px; background: #171a21; color: #f2f4f8; } .list { width: 250px; gap: 8px; font-size: 22px; } .r { flex-direction: row; } .r text { flex-grow: 1; } .r .n { flex-grow: 0; } .top { color: #ffd257; } .chart {
+    width: 360px;
+    height: 360px;
+}
+.bar {
+    fill: #4d7cfe;
+    rx: 3px;
+}
+.day {
+    fill: #aab3c2;
+    font-size: 7px;
+    text-anchor: middle;
+}
+.best {
+    fill: #ffd257;
+}
+"""
+stage = { class = "open", children = [{ class = "list", children = [{ class = "r", children = [{ kind = "text", text = "Monday" }, { kind = "text", class = "n", text = "40 min" }] }, { class = "r", children = [{ kind = "text", text = "Tuesday" }, { kind = "text", class = "n", text = "70 min" }] }, { class = "r", children = [{ kind = "text", text = "Wednesday" }, { kind = "text", class = "n", text = "25 min" }] }, { class = "r", children = [{ kind = "text", text = "Thursday" }, { kind = "text", class = "n", text = "55 min" }] }, { class = "r top", children = [{ kind = "text", text = "Friday" }, { kind = "text", class = "n", text = "80 min" }] }, { class = "r", children = [{ kind = "text", text = "Saturday" }, { kind = "text", class = "n", text = "35 min" }] }, { class = "r", children = [{ kind = "text", text = "Sunday" }, { kind = "text", class = "n", text = "60 min" }] }] }, { svg = '<svg class="chart" viewBox="0 0 120 120"><rect class="bar" x="6" y="60" width="12" height="40"/><text class="day" x="12" y="112">Mon</text><rect class="bar" x="22" y="30" width="12" height="70"/><text class="day" x="28" y="112">Tue</text><rect class="bar" x="38" y="75" width="12" height="25"/><text class="day" x="44" y="112">Wed</text><rect class="bar" x="54" y="45" width="12" height="55"/><text class="day" x="60" y="112">Thu</text><rect class="bar best" x="70" y="20" width="12" height="80"/><text class="day" x="76" y="112">Fri</text><rect class="bar" x="86" y="65" width="12" height="35"/><text class="day" x="92" y="112">Sat</text><rect class="bar" x="102" y="40" width="12" height="60"/><text class="day" x="108" y="112">Sun</text></svg>' }] }
+crop = ".open"
+window = [20, 20, 920, 480]
+
+[[picture]]
+name = "uses"
+allows = "reaches past its window's content"
+app = ""
+css = """
+.uses { width: 866px; height: 422px; padding: 14px; flex-direction: row; flex-wrap: wrap; gap: 14px; background: #0e1014; color: white; font-size: 16px; } .cell { width: 270px; height: 190px; border-radius: 10px; background: #1b1e25; overflow: hidden; } .g { width: 270px; height: 190px; }
+.w { background: #ffffff; color: #1b1e25; padding: 16px 18px; gap: 9px; } .b { font-size: 18px; font-weight: bold; } .vote { width: 234px; height: 32px; border-radius: 6px; background: #e8ebf1; justify-content: center; }  .v196 { background: linear-gradient(90deg, #a9c6ff 196px, #e8ebf1 196px); } .v120 { background: linear-gradient(90deg, #a9c6ff 120px, #e8ebf1 120px); } .v52 { background: linear-gradient(90deg, #a9c6ff 52px, #e8ebf1 52px); } .vote text { padding: 0 10px; }
+.team { padding: 10px 18px; gap: 7px; justify-content: center; background: #14231c; } .pl { gap: 4px; } .hb { width: 234px; height: 9px; border-radius: 3px; background: #ffffff25; } .hb .h { height: 9px; border-radius: 3px; background: #6fdc8c; } .low { background: #ff5c5c !important; }
+"""
+stage = { class = "uses", children = [{ class = "cell", children = [{ svg = '<svg class="g" viewBox="0 0 270 190"><text x="18" y="34" font-size="18" font-weight="bold" fill="white">Damage</text><text x="18" y="54" font-size="14" fill="#9aa4b5">the last fight</text><polyline points="18,176 18,170 39,152 61,160 82,116 103,130 124,90 146,108 167,60 188,84 210,72 231,50 252,66 252,176" fill="#ff5c5c" fill-opacity="0.18"/><polyline points="18,170 39,152 61,160 82,116 103,130 124,90 146,108 167,60 188,84 210,72 231,50 252,66" fill="none" stroke="#ff5c5c" stroke-width="3" stroke-linejoin="round"/></svg>' }] }, { class = "cell", children = [{ svg = '<svg class="g" viewBox="0 0 270 190"><text x="18" y="34" font-size="18" font-weight="bold" fill="white">Voice note</text><text x="18" y="54" font-size="14" fill="#9aa4b5">0:14</text><rect x="18" y="112" width="5" height="12" rx="2.5" fill="#ff8bd1"/><rect x="27" y="95" width="5" height="47" rx="2.5" fill="#ff8bd1"/><rect x="36" y="82" width="5" height="73" rx="2.5" fill="#ff8bd1"/><rect x="45" y="75" width="5" height="86" rx="2.5" fill="#ff8bd1"/><rect x="54" y="85" width="5" height="65" rx="2.5" fill="#ff8bd1"/><rect x="63" y="98" width="5" height="40" rx="2.5" fill="#ff8bd1"/><rect x="72" y="109" width="5" height="18" rx="2.5" fill="#ff8bd1"/><rect x="81" y="94" width="5" height="48" rx="2.5" fill="#ff8bd1"/><rect x="90" y="77" width="5" height="82" rx="2.5" fill="#ff8bd1"/><rect x="99" y="82" width="5" height="73" rx="2.5" fill="#ff8bd1"/><rect x="108" y="87" width="5" height="63" rx="2.5" fill="#ff8bd1"/><rect x="117" y="107" width="5" height="22" rx="2.5" fill="#ff8bd1"/><rect x="126" y="103" width="5" height="29" rx="2.5" fill="#ff8bd1"/><rect x="135" y="94" width="5" height="48" rx="2.5" fill="#ff8bd1"/><rect x="144" y="83" width="5" height="70" rx="2.5" fill="#ffffff50"/><rect x="153" y="84" width="5" height="67" rx="2.5" fill="#ffffff50"/><rect x="162" y="101" width="5" height="35" rx="2.5" fill="#ffffff50"/><rect x="171" y="110" width="5" height="15" rx="2.5" fill="#ffffff50"/><rect x="180" y="101" width="5" height="34" rx="2.5" fill="#ffffff50"/><rect x="189" y="81" width="5" height="74" rx="2.5" fill="#ffffff50"/><rect x="198" y="78" width="5" height="79" rx="2.5" fill="#ffffff50"/><rect x="207" y="93" width="5" height="49" rx="2.5" fill="#ffffff50"/><rect x="216" y="97" width="5" height="43" rx="2.5" fill="#ffffff50"/><rect x="225" y="110" width="5" height="16" rx="2.5" fill="#ffffff50"/><rect x="234" y="94" width="5" height="48" rx="2.5" fill="#ffffff50"/><rect x="243" y="92" width="5" height="52" rx="2.5" fill="#ffffff50"/></svg>' }] }, { class = "cell w", children = [{ kind = "text", class = "b", text = "Where should we build?" }, { class = "vote v196", children = [{ kind = "text", text = "By the lake" }] }, { class = "vote v120", children = [{ kind = "text", text = "On the hill" }] }, { class = "vote v52", children = [{ kind = "text", text = "In the wood" }] }] }, { class = "cell", children = [{ svg = '<svg class="g" viewBox="0 0 270 190"><text x="18" y="34" font-size="18" font-weight="bold" fill="white">Frame time</text><text x="18" y="54" font-size="14" fill="#9aa4b5">one slow frame</text><rect x="18" y="146" width="4" height="24" fill="#6fdc8c"/><rect x="24" y="133" width="4" height="37" fill="#6fdc8c"/><rect x="30" y="146" width="4" height="24" fill="#6fdc8c"/><rect x="36" y="143" width="4" height="27" fill="#6fdc8c"/><rect x="42" y="134" width="4" height="36" fill="#6fdc8c"/><rect x="48" y="143" width="4" height="27" fill="#6fdc8c"/><rect x="54" y="144" width="4" height="26" fill="#6fdc8c"/><rect x="60" y="133" width="4" height="37" fill="#6fdc8c"/><rect x="66" y="144" width="4" height="26" fill="#6fdc8c"/><rect x="72" y="142" width="4" height="28" fill="#6fdc8c"/><rect x="78" y="141" width="4" height="29" fill="#6fdc8c"/><rect x="84" y="143" width="4" height="27" fill="#6fdc8c"/><rect x="90" y="138" width="4" height="32" fill="#6fdc8c"/><rect x="96" y="132" width="4" height="38" fill="#6fdc8c"/><rect x="102" y="136" width="4" height="34" fill="#6fdc8c"/><rect x="108" y="136" width="4" height="34" fill="#6fdc8c"/><rect x="114" y="143" width="4" height="27" fill="#6fdc8c"/><rect x="120" y="144" width="4" height="26" fill="#6fdc8c"/><rect x="126" y="135" width="4" height="35" fill="#6fdc8c"/><rect x="132" y="143" width="4" height="27" fill="#6fdc8c"/><rect x="138" y="132" width="4" height="38" fill="#6fdc8c"/><rect x="144" y="140" width="4" height="30" fill="#6fdc8c"/><rect x="150" y="142" width="4" height="28" fill="#6fdc8c"/><rect x="156" y="146" width="4" height="24" fill="#6fdc8c"/><rect x="162" y="141" width="4" height="29" fill="#6fdc8c"/><rect x="168" y="140" width="4" height="30" fill="#6fdc8c"/><rect x="174" y="144" width="4" height="26" fill="#6fdc8c"/><rect x="180" y="74" width="4" height="96" fill="#ff5c5c"/><rect x="186" y="132" width="4" height="38" fill="#6fdc8c"/><rect x="192" y="144" width="4" height="26" fill="#6fdc8c"/><rect x="198" y="142" width="4" height="28" fill="#6fdc8c"/><rect x="204" y="145" width="4" height="25" fill="#6fdc8c"/><rect x="210" y="141" width="4" height="29" fill="#6fdc8c"/><rect x="216" y="142" width="4" height="28" fill="#6fdc8c"/><rect x="222" y="133" width="4" height="37" fill="#6fdc8c"/><rect x="228" y="137" width="4" height="33" fill="#6fdc8c"/><rect x="234" y="137" width="4" height="33" fill="#6fdc8c"/><rect x="240" y="146" width="4" height="24" fill="#6fdc8c"/><rect x="246" y="137" width="4" height="33" fill="#6fdc8c"/></svg>' }] }, { class = "cell", children = [{ svg = '<svg class="g" viewBox="0 0 270 190"><text x="18" y="34" font-size="18" font-weight="bold" fill="white">Battery</text><text x="18" y="54" font-size="14" fill="#9aa4b5">since this morning</text><polygon points="18,176 18,74 44,78 70,92 96,96 122,118 148,126 174,150 200,158 226,96 252,70 252,176" fill="#6fdc8c" fill-opacity="0.2"/><polyline points="18,74 44,78 70,92 96,96 122,118 148,126 174,150 200,158 226,96 252,70" fill="none" stroke="#6fdc8c" stroke-width="3" stroke-linejoin="round"/></svg>' }] }, { class = "cell team", children = [{ class = "pl", children = [{ kind = "text", text = "Maple" }, { class = "hb", children = [{ class = "h", style = { width = "206px" } }] }] }, { class = "pl", children = [{ kind = "text", text = "Juniper" }, { class = "hb", children = [{ class = "h", style = { width = "150px" } }] }] }, { class = "pl", children = [{ kind = "text", text = "Fern" }, { class = "hb", children = [{ class = "h low", style = { width = "44px" } }] }] }, { class = "pl", children = [{ kind = "text", text = "Rowan" }, { class = "hb", children = [{ class = "h", style = { width = "180px" } }] }] }] }] }
+crop = ".uses"
+window = [20, 20, 900, 480]
+
+[[picture]]
+name = "numbers"
+allows = "reaches past its window's content"
+app = ""
+css = ".d { width: 760px; height: 570px; background: #1b140e; }"
+stage = { children = [{ svg = """
+<svg class="d" viewBox="-54 0 160 120"><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#ffd257"/></marker><rect x="-54" y="0" width="54" height="120" fill="#0e0a07"/><pattern id="sq" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10 0 H0 V10" fill="none" stroke="#4a3b2a" stroke-width="0.5"/></pattern><rect x="0" y="0" width="240" height="120" fill="url(#sq)"/><path d="M0 100 H200" stroke="#f4e9d8" stroke-width="0.8"/><text x="70" y="98" font-size="5" fill="#f4e9d8">the floor, at 100</text><rect x="6" y="60" width="12" height="40" fill="#4d7cfe"/>
+<path d="M0 76 V84 M6 76 V84 M0 80 H6" stroke="#ffd257" stroke-width="1.2"/><text x="-4" y="82.5" font-size="6.5" font-weight="bold" fill="#ffd257" text-anchor="end">x: 6 across</text><path d="M12 0 L12 60" stroke="#ffd257" stroke-width="0.9" marker-start="url(#ar)" marker-end="url(#ar)"/><text x="16" y="30" font-size="6.5" font-weight="bold" fill="#ffd257" text-anchor="start">y: 60 down</text><path d="M24 60 L24 100" stroke="#ffd257" stroke-width="0.9" marker-start="url(#ar)" marker-end="url(#ar)"/><text x="28" y="82" font-size="6.5" font-weight="bold" fill="#ffd257" text-anchor="start">height: 40</text><path d="M6 106 L18 106" stroke="#ffd257" stroke-width="0.9" marker-start="url(#ar)" marker-end="url(#ar)"/><text x="22" y="108" font-size="6.5" font-weight="bold" fill="#ffd257" text-anchor="start">width: 12</text></svg>
+""" }] }
+crop = ".d"
+window = [20, 20, 800, 640]
+
+[[picture]]
+name = "start"
+app = ""
+step = 0
+stage = { class = "page", children = [{ kind = "text", class = "title", text = "Guitar practice" }, { svg = '<svg class="chart" viewBox="0 0 120 120"></svg>' }] }
+crop = ".page"
+
+[[picture]]
+name = "step-1"
+step = 1
+stage = { class = "page", children = [{ kind = "text", class = "title", text = "Guitar practice" }, { svg = '<svg class="chart" viewBox="0 0 120 120"><rect x="6" y="60" width="12" height="40"/></svg>' }] }
+app = ""
+crop = ".chart"
+
+[[picture]]
+name = "step-2"
+step = 2
+stage = { class = "page", children = [{ kind = "text", class = "title", text = "Guitar practice" }, { svg = '<svg class="chart" viewBox="0 0 120 120"><rect class="bar" x="6" y="60" width="12" height="40"/></svg>' }] }
+app = ""
+crop = ".chart"
+
+[[picture]]
+name = "step-3"
+step = 3
+stage = { class = "page", children = [{ kind = "text", class = "title", text = "Guitar practice" }, { svg = '<svg class="chart" viewBox="0 0 120 120"><rect class="bar" x="6" y="60" width="12" height="40"/><rect class="bar" x="22" y="60" width="12" height="70"/></svg>' }] }
+app = ""
+crop = ".chart"
+
+[[picture]]
+name = "floor"
+allows = "reaches past its window's content"
+app = ""
+css = ".d { width: 760px; height: 570px; background: #1b140e; }"
+stage = { children = [{ svg = """
+<svg class="d" viewBox="-10 0 160 120"><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#ffd257"/></marker><pattern id="sq" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10 0 H0 V10" fill="none" stroke="#4a3b2a" stroke-width="0.5"/></pattern><rect x="-40" y="0" width="240" height="120" fill="url(#sq)"/><path d="M-40 100 H200" stroke="#f4e9d8" stroke-width="0.8"/><text x="104" y="98" font-size="5" fill="#f4e9d8">the floor, at 100</text><rect x="14" y="60" width="16" height="40" fill="#4d7cfe"/><rect x="74" y="30" width="16" height="70" fill="#4d7cfe"/>
+<text x="22" y="110" font-size="6.5" font-weight="bold" fill="#f4e9d8" text-anchor="middle">Monday</text><text x="82" y="110" font-size="6.5" font-weight="bold" fill="#f4e9d8" text-anchor="middle">Tuesday</text><path d="M34 60 L34 100" stroke="#ffd257" stroke-width="0.9" marker-start="url(#ar)" marker-end="url(#ar)"/><text x="38" y="82" font-size="6.5" font-weight="bold" fill="#ffd257" text-anchor="start">40</text><path d="M94 30 L94 100" stroke="#ffd257" stroke-width="0.9" marker-start="url(#ar)" marker-end="url(#ar)"/><text x="98" y="68" font-size="6.5" font-weight="bold" fill="#ffd257" text-anchor="start">70</text><text x="22" y="54" font-size="6.5" font-weight="bold" fill="#ffd257" text-anchor="middle">100 - 40 = 60</text><text x="82" y="24" font-size="6.5" font-weight="bold" fill="#ffd257" text-anchor="middle">100 - 70 = 30</text></svg>
+""" }] }
+crop = ".d"
+window = [20, 20, 800, 640]
+
+[[picture]]
+name = "step-4"
+step = 4
+stage = { class = "page", children = [{ kind = "text", class = "title", text = "Guitar practice" }, { svg = '<svg class="chart" viewBox="0 0 120 120"><rect class="bar" x="6" y="60" width="12" height="40"/><rect class="bar" x="22" y="30" width="12" height="70"/></svg>' }] }
+app = ""
+crop = ".chart"
+
+[[picture]]
+name = "step-6"
+step = 6
+stage = { class = "page", children = [{ kind = "text", class = "title", text = "Guitar practice" }, { svg = '<svg class="chart" viewBox="0 0 120 120"><rect class="bar" x="6" y="60" width="12" height="40"/><rect class="bar" x="22" y="30" width="12" height="70"/><rect class="bar" x="38" y="75" width="12" height="25"/><rect class="bar" x="54" y="45" width="12" height="55"/><rect class="bar" x="70" y="20" width="12" height="80"/><rect class="bar" x="86" y="65" width="12" height="35"/><rect class="bar" x="102" y="40" width="12" height="60"/></svg>' }] }
+app = ""
+crop = ".chart"
+
+[[picture]]
+name = "step-7"
+step = 7
+stage = { class = "page", children = [{ kind = "text", class = "title", text = "Guitar practice" }, { svg = '<svg class="chart" viewBox="0 0 120 120"><rect class="bar" x="6" y="60" width="12" height="40"/><text class="day" x="12" y="112">Mon</text><rect class="bar" x="22" y="30" width="12" height="70"/><text class="day" x="28" y="112">Tue</text><rect class="bar" x="38" y="75" width="12" height="25"/><text class="day" x="44" y="112">Wed</text><rect class="bar" x="54" y="45" width="12" height="55"/><text class="day" x="60" y="112">Thu</text><rect class="bar" x="70" y="20" width="12" height="80"/><text class="day" x="76" y="112">Fri</text><rect class="bar" x="86" y="65" width="12" height="35"/><text class="day" x="92" y="112">Sat</text><rect class="bar" x="102" y="40" width="12" height="60"/><text class="day" x="108" y="112">Sun</text></svg>' }] }
+app = ""
+crop = ".chart"
+
+[[picture]]
+name = "step-8"
+step = 8
+stage = { class = "page", children = [{ kind = "text", class = "title", text = "Guitar practice" }, { svg = '<svg class="chart" viewBox="0 0 120 120"><rect class="bar" x="6" y="60" width="12" height="40"/><text class="day" x="12" y="112">Mon</text><rect class="bar" x="22" y="30" width="12" height="70"/><text class="day" x="28" y="112">Tue</text><rect class="bar" x="38" y="75" width="12" height="25"/><text class="day" x="44" y="112">Wed</text><rect class="bar" x="54" y="45" width="12" height="55"/><text class="day" x="60" y="112">Thu</text><rect class="bar best" x="70" y="20" width="12" height="80"/><text class="day" x="76" y="112">Fri</text><rect class="bar" x="86" y="65" width="12" height="35"/><text class="day" x="92" y="112">Sat</text><rect class="bar" x="102" y="40" width="12" height="60"/><text class="day" x="108" y="112">Sun</text></svg>' }] }
+app = ""
+crop = ".chart"
+
+[[picture]]
+name = "finished"
+step = 9
+
+[[picture]]
+name = "line"
+step = 9
+rules = ".line { fill: none; stroke: #ffd257; stroke-width: 3px; stroke-linejoin: round; stroke-linecap: round; } .chart { background: #171a21; }"
+stage = { class = "page", children = [{ kind = "text", class = "title", text = "Guitar practice" }, { svg = '<svg class="chart" viewBox="0 0 120 120"><polyline class="line" points="12,60 28,30 44,75 60,45 76,20 92,65 108,40"/><text class="day" x="12" y="112">Mon</text><text class="day" x="28" y="112">Tue</text><text class="day" x="44" y="112">Wed</text><text class="day" x="60" y="112">Thu</text><text class="day" x="76" y="112">Fri</text><text class="day" x="92" y="112">Sat</text><text class="day" x="108" y="112">Sun</text></svg>' }] }
+app = ""
+crop = ".chart"
+
+[[picture]]
+name = "answer"
+step = 9
+rules = ".chart { background: #171a21; }"
+stage = { class = "page", children = [{ kind = "text", class = "title", text = "Guitar practice" }, { svg = '<svg class="chart" viewBox="0 0 120 120"><rect class="bar" x="6" y="60" width="12" height="40"/><text class="day" x="12" y="112">Mon</text><rect class="bar" x="22" y="30" width="12" height="70"/><text class="day" x="28" y="112">Tue</text><rect class="bar" x="38" y="75" width="12" height="25"/><text class="day" x="44" y="112">Wed</text><rect class="bar" x="54" y="45" width="12" height="55"/><text class="day" x="60" y="112">Thu</text><rect class="bar best" x="70" y="20" width="12" height="80"/><text class="day" x="76" y="16">80</text><text class="day" x="76" y="112">Fri</text><rect class="bar" x="86" y="65" width="12" height="35"/><text class="day" x="92" y="112">Sat</text><rect class="bar" x="102" y="40" width="12" height="60"/><text class="day" x="108" y="112">Sun</text></svg>' }] }
+app = ""
+crop = ".chart"

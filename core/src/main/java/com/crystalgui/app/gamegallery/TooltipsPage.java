@@ -42,61 +42,60 @@ final class TooltipsPage extends UIElement {
     private final List<Long> themedVersion = new ArrayList<>();
 
     TooltipsPage() {
-        addClass("gg-page");
+        addClass("gallery-page");
         UIElement card = GalleryKit.card("One stack, three ways",
                 "Its slot with the overlay Minecraft draws (count, durability, cooldown), its tooltip as Minecraft and every "
                         + "tooltip mod draw it, and the same lines as data, styled here");
-        card.append(GalleryKit.row("gg-tip-row", head("Slot", "gg-tip-slot"), head("Drawn by Minecraft", "gg-tip-cell"),
-                head("As data, in your style", "gg-tip-cell")));
+        card.append(GalleryKit.row("gallery-tip-row", head("Slot", "gallery-tip-slot"), head("Drawn by Minecraft", "gallery-tip-cell"),
+                head("As data, in your style", "gallery-tip-cell")));
         for (CgItemStack s : samples()) card.append(tip(s));
         append(GalleryKit.header(GalleryPage.TOOLTIPS), card);
         onConnected(() -> {
             shown = this;
-            if (document() != null) document().animation().every(this, dt -> {
+            if (document() != null) document().scheduler().every(this, dt -> {
                 restyle();
-                return true;
             });
         });
     }
 
     // A column's heading, as wide as the column it heads
     private static UIElement head(String text, String column) {
-        UIElement head = GalleryKit.text(text, "gg-column-head");
+        UIElement head = GalleryKit.text(text, "gallery-column-head");
         head.addClass(column);
         return head;
     }
 
     private UIElement slot(CgItemStack stack) {
         UIElement slot = new UIElement();
-        slot.addClass("gg-slot");
+        slot.addClass("gallery-slot");
         CgItemIcon icon = CgItemIcons.of(stack);
         PictureView item = new PictureView(icon), overlay = new PictureView(icon.overlay());
-        item.addClass("gg-icon-64");
-        overlay.addClass("gg-icon-64");
-        overlay.addClass("gg-overlay");
+        item.addClass("gallery-icon-64");
+        overlay.addClass("gallery-icon-64");
+        overlay.addClass("gallery-overlay");
         slot.append(item, overlay);
         overlays.add(overlay);
         return slot;
     }
 
     private UIElement tip(CgItemStack stack) {
-        UIElement row = GalleryKit.element("gg-tip-row");
-        UIElement slotStage = GalleryKit.element("gg-stage");
-        slotStage.addClass("gg-tip-slot");
+        UIElement row = GalleryKit.element("gallery-tip-row");
+        UIElement slotStage = GalleryKit.element("gallery-stage");
+        slotStage.addClass("gallery-tip-slot");
         slotStage.append(slot(stack));
         row.append(slotStage);
         PictureView tip = new PictureView(CgTooltipPicture.of(stack));
-        tip.addClass("gg-tip");
+        tip.addClass("gallery-tip");
         tip.zoom(2f);
         tips.add(tip);
         UIElement lines = new UIElement();
-        lines.addClass("gg-themed-tip");
+        lines.addClass("gallery-themed-tip");
         themed.add(lines);
         themedVersion.add(Long.MIN_VALUE);
         data.add(CgItemTooltip.of(stack));
-        UIElement drawn = GalleryKit.element("gg-tip-cell");
+        UIElement drawn = GalleryKit.element("gallery-tip-cell");
         drawn.append(tip);
-        UIElement styled = GalleryKit.element("gg-tip-cell");
+        UIElement styled = GalleryKit.element("gallery-tip-cell");
         styled.append(lines);
         row.append(drawn, styled);
         return row;
@@ -115,7 +114,7 @@ final class TooltipsPage extends UIElement {
             // Its images (a bundle's contents), each a picture at its own size
             for (CgPicture image : t.images()) {
                 PictureView v = new PictureView(image);
-                v.addClass("gg-tip");
+                v.addClass("gallery-tip");
                 box.append(v);
             }
         }

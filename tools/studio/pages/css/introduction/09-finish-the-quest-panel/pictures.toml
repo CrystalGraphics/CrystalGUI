@@ -5,7 +5,7 @@
 # Each step's CSS comes from the page itself: `step = 1` is the whole stylesheet, as it is after step 1.
 
 page = "docs/css/introduction/09-finish-the-quest-panel.md"
-images = "images/css/introduction/09-finish-the-quest-panel"
+images = "docs/images/css/introduction/09-finish-the-quest-panel"
 examples = ["css/introduction/09-finish-the-quest-panel"]
 scene = "default"
 
@@ -17,9 +17,9 @@ crop = "window"
 around = 28
 
 [lesson]
-mod = "examples/css/introduction/09-finish-the-quest-panel"
-after = "examples/css/introduction/08-bring-the-quest-panel-to-life"
-answers = "examples/css/introduction/try-it-yourself/09-finish-the-quest-panel"
+mod = "docs/examples/css/introduction/09-finish-the-quest-panel"
+after = "docs/examples/css/introduction/08-bring-the-quest-panel-to-life"
+answers = "docs/examples/css/introduction/try-it-yourself/09-finish-the-quest-panel"
 sheet = "src/main/resources/assets/wolfquest/ui/styles/quest.css"
 # The panel is finished, so the example's stylesheet has to match too
 last = true

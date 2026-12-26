@@ -1,0 +1,42 @@
+{
+ "bars": {
+  "inputs": "2db229b04294413a",
+  "file": "308da7ff14f7a1d0"
+ },
+ "cooldown": {
+  "inputs": "8d6dd75fb5875b9f",
+  "file": "643a206ff804ee92"
+ },
+ "energy": {
+  "inputs": "bf6932d4d119f9fc",
+  "file": "c950981a30003f8e"
+ },
+ "film": {
+  "inputs": "ccb2f5dbaa6cec0d",
+  "file": "6442b29d1c0183a9"
+ },
+ "hit": {
+  "inputs": "54966a2a8cf8a179",
+  "file": "5104ad0ccf4b6bf0"
+ },
+ "low": {
+  "inputs": "922e2f771e66b651",
+  "file": "09d0280f275c8bae"
+ },
+ "numbers": {
+  "inputs": "579bdb18b83b4c85",
+  "file": "b677f7989a116a4d"
+ },
+ "orb": {
+  "inputs": "e047382e828c0b6b",
+  "file": "b8fd1183f2ae922e"
+ },
+ "shake": {
+  "inputs": "9ed35ecbc2543e77",
+  "file": "46f2bac13b2461e6"
+ },
+ "swap": {
+  "inputs": "929a8dfc277cfb09",
+  "file": "78e44885cb9f5456"
+ }
+}

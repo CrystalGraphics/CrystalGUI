@@ -61,6 +61,7 @@ public class CgUiTextScene extends UiDocumentScene {
             .card {
                 background-color: #FF00FFFF;
                 border-width: 1px;
+                border-style: solid;
                 border-color: #555555;
                 padding: 8px;
             }

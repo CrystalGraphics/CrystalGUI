@@ -103,15 +103,15 @@ public class ClientPortalTest {
         page.addClass("glass");
         WindowFrame frame = AppWindows.open(desktop, KIND, document, WindowSpec.titled("Own").content(page)).frame();
         ((ClientPortal) frame.content().children().get(0)).client().setClientSize(400f, 300f);
-        assertFalse("nothing until it has been laid out", frame.hasClass(WindowFrame.PAGE_GLASS_CLASS));
+        assertFalse("nothing until it has been laid out", frame.hasState(WindowFrame.PAGE_GLASS_STATE));
 
         commit();
-        assertTrue(frame.hasClass(WindowFrame.PAGE_GLASS_CLASS));
+        assertTrue(frame.hasState(WindowFrame.PAGE_GLASS_STATE));
         assertEquals(4f, frame.getStyle().getComputed(StylePropertyRegistry.BACKDROP_FILTER).blur(), 0.001f);
 
         page.removeClass("glass");
         commit();
-        assertFalse(frame.hasClass(WindowFrame.PAGE_GLASS_CLASS));
+        assertFalse(frame.hasState(WindowFrame.PAGE_GLASS_STATE));
         assertFalse("the sheet's decides again", frame.getStyle().containsCandidate(StylePropertyRegistry.BACKDROP_FILTER,
                 slot -> slot.origin() == StyleOrigin.INLINE));
     }

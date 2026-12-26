@@ -40,9 +40,7 @@ public class ButtonPortTest extends UiDocumentTestBase {
     /**
      * The parts are a SHADOW TREE: not light children, not reachable by a descendant selector.
      *
-     * <p>What replaces four separate mechanisms — {@code markAsInternal}, {@code addInternalChild},
-     * the {@code __part__} class and {@code acceptsPublicChildren} — and the reason
-     * {@code .__content__} claimed by three unrelated widgets cannot happen again.</p>
+     * <p>So two widgets can name a piece alike, and neither's rules reach the other's.</p>
      */
     @Test
     public void itsPartsAreAShadowTreeAndNotLightChildren() {
@@ -80,7 +78,7 @@ public class ButtonPortTest extends UiDocumentTestBase {
         UIElement label = composed(b).stream()
                                      .filter(n -> "label".equals(n.get(Attribute.PART))).findFirst().orElseThrow();
 
-        // ua/widgets.css: `button::part(label) { overflow: hidden; ... }` -- the twin of the old
+        // widgets/button.css: `button::part(label) { overflow: hidden; ... }` -- the twin of the old
         // `button text` rule, which reaches the label by TAG and therefore cannot see into a shadow.
         assertEquals("the ::part rule found it", Overflow.HIDDEN,
                 label.computedStyle().get(StylePropertyRegistry.OVERFLOW_X));

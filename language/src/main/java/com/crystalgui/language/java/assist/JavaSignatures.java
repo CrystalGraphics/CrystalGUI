@@ -679,7 +679,7 @@ public final class JavaSignatures {
         // The pad is the keyword's own length plus its space -- 11 for `implements`, 8 for an
         // interface's `extends` -- so it is derived rather than a magic number.
         //
-        // Exact only in a monospace font. `.__syntax__`, which the popup's signature carries, declares
+        // Exact only in a monospace font. `.syntax-text`, which the popup's signature carries, declares
         // JetBrainsMono.ttf; it under-indents where that fails to resolve and a proportional
         // fallback draws instead.
         boolean perLine = broken && interfaces.length > 1;
@@ -1674,7 +1674,7 @@ public final class JavaSignatures {
              * plain in the editor. Each time the fix was the same edit in the other file, which is what a
              * rule with two homes looks like.</p>
              *
-             * <p>The stylesheet half was already shared: {@code .__syntax__::highlight(...)} styles the
+             * <p>The stylesheet half was already shared: {@code .syntax-text::highlight(...)} styles the
              * editor's lines and this popup's signature from one set of rules. This is the other half —
              * the popup now asks the semantic layer what a name is rather than working it out again, so a
              * name has one answer and the two views cannot disagree about it.</p>

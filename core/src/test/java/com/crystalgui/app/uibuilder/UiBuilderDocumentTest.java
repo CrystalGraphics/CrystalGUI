@@ -179,8 +179,8 @@ public class UiBuilderDocumentTest {
 
         Box page = editor.artboard().box();
         assertNotNull("the artboard must have a box", page);
-        assertEquals(800f, page.width(), 1f);
-        assertEquals(480f, page.height(), 1f);
+        assertEquals(1600f, page.width(), 1f);
+        assertEquals(960f, page.height(), 1f);
 
         editor.disposeView();
     }
@@ -207,7 +207,7 @@ public class UiBuilderDocumentTest {
         assertSame("the artboard shows this pane's copy", editor.shownTree().root(), board.children().get(0));
         assertNotSame("and never the document's own tree, which one pane would take from another",
                 document.root(), board.children().get(0));
-        assertEquals(800f, board.boardWidth(), 0.001f);
+        assertEquals(1600f, board.boardWidth(), 0.001f);
 
         editor.disposeView();
     }
@@ -253,26 +253,26 @@ public class UiBuilderDocumentTest {
     }
 
     /**
-     * <b>Engine classes are the widget's, not the author's.</b> A labelled button saves without
-     * {@code __labelled__}, a class edit leaves it on the node, and undo does not take it away.
+     * A state is its element's own: a labelled button saves without it, and neither a class edit nor its undo
+     * touches it.
      */
     @Test
-    public void engineClassesAreNeitherSavedNorWrittenByAClassEdit() {
+    public void aStateIsNeitherSavedNorWrittenByAClassEdit() {
         UIElementRegistry.bootstrap();
         UiBuilderDocument document = new UiBuilderDocument(("{ \"cgui\": 1, \"root\": { \"kind\": \"element\","
                 + " \"children\": [ { \"kind\": \"button\", \"id\": \"ok\", \"state\": { \"text\": \"OK\" } } ] } }")
                 .getBytes(StandardCharsets.UTF_8), "test:button");
         UIElement button = document.root().getElementById("ok");
-        assertTrue("the widget labels itself", button.hasClass(Button.LABELLED_CLASS));
-        assertFalse(encoded(document), encoded(document).contains(Button.LABELLED_CLASS));
+        assertTrue("the widget labels itself", button.hasState(Button.LABELLED_STATE));
+        assertFalse(encoded(document), encoded(document).contains(Button.LABELLED_STATE));
 
         document.apply(new BuilderEdit.SetClasses(button, List.copyOf(button.classes()), List.of("primary")));
         assertTrue(button.hasClass("primary"));
-        assertTrue("left alone", button.hasClass(Button.LABELLED_CLASS));
-        assertFalse(encoded(document).contains(Button.LABELLED_CLASS));
+        assertTrue("left alone", button.hasState(Button.LABELLED_STATE));
+        assertFalse(encoded(document).contains(Button.LABELLED_STATE));
 
         document.history().undo();
         assertFalse(button.hasClass("primary"));
-        assertTrue("and undo does not take it either", button.hasClass(Button.LABELLED_CLASS));
+        assertTrue("and undo does not take it either", button.hasState(Button.LABELLED_STATE));
     }
 }

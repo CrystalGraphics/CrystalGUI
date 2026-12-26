@@ -51,11 +51,11 @@ public class ArrayControl extends ValueControl<List<Object>> {
 
     public static final Name NAME = Name.of("arraycontrol");
 
-    public static final String HEAD_CLASS = "__head__";
-    public static final String BODY_CLASS = "__body__";
-    public static final String FOOT_CLASS = "__foot__";
-    public static final String ENTRY_CLASS = "__entry__";
-    public static final String EMPTY_CLASS = "__empty__";
+    public static final String HEAD_CLASS = "array-header";
+    public static final String BODY_CLASS = "array-body";
+    public static final String FOOT_CLASS = "array-footer";
+    public static final String ENTRY_CLASS = "array-entry";
+    public static final String EMPTY_CLASS = "array-empty";
 
     /**
      * The entries, each as the text its own control shows.
@@ -82,7 +82,7 @@ public class ArrayControl extends ValueControl<List<Object>> {
                     .build());
 
     /** On a list drawn in its row: no band, the buttons beside the entries. @see ConfigDescriptor#inlineList */
-    public static final String INLINE_CLASS = "__inline-list__";
+    public static final String INLINE_STATE = "inline";
 
     private final UIElement body = new UIElement();
     private final UIElement foot = new UIElement();
@@ -101,8 +101,7 @@ public class ArrayControl extends ValueControl<List<Object>> {
     public ArrayControl(ConfigDescriptor descriptor, @Nullable List<Object> defaultValue) {
         super(NAME, descriptor, defaultValue == null ? List.of() : List.copyOf(defaultValue));
         this.element = elementOf(descriptor);
-        addClass("__array__");
-        if (descriptor.inlineList()) addClass(INLINE_CLASS);
+        if (descriptor.inlineList()) setState(INLINE_STATE, true);
         UIElement head = new UIElement();
         head.addClass(HEAD_CLASS);
         UIText title = new UIText(descriptor.label());
@@ -112,7 +111,7 @@ public class ArrayControl extends ValueControl<List<Object>> {
         body.addClass(BODY_CLASS);
 
         Button add = new Button("+");
-        add.addClass("__add__");
+        add.addClass("array-add");
         add.attachListener(() -> {
             // A BLANK ROW IS NOT A VALUE YET, so it is not committed until it is typed into: a model that refuses
             // an empty entry -- a size, a sheet id -- would write the list back without it, and the row would vanish
@@ -121,7 +120,7 @@ public class ArrayControl extends ValueControl<List<Object>> {
             rebuild();
         });
         Button remove = new Button("-");
-        remove.addClass("__remove__");
+        remove.addClass("array-remove");
         remove.attachListener(() -> {
             if (values.isEmpty()) return;
             values.remove(values.size() - 1);

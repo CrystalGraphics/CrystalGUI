@@ -31,13 +31,11 @@ public class FrozenHooksComeBackTest extends UiDocumentTestBase {
 
     private Counter install(UIElement owner) {
         Counter counter = new Counter();
-        document.animation().every(owner, delta -> {
+        document.scheduler().every(owner, delta -> {
             counter.frames++;
-            return true;
         });
-        document.animation().afterLayout(owner, delta -> {
+        document.scheduler().afterLayout(owner, delta -> {
             counter.afterLayout++;
-            return true;
         });
         return counter;
     }

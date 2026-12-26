@@ -55,9 +55,9 @@ final class ItemsPage extends UIElement {
     private static volatile ItemsPage shown;
 
     private final List<CgItemStack> items = items();
-    private final UIElement grid = GalleryKit.element("gg-grid");
+    private final UIElement grid = GalleryKit.element("gallery-grid");
     private final TextField search = new TextField();
-    private final UIText count = GalleryKit.text("", "gg-card-sub");
+    private final UIText count = GalleryKit.text("", "gallery-card-sub");
     private final Map<Integer, Button> sizeButtons = new HashMap<>();
     private final Map<String, CgCustomPicture> vanilla = new HashMap<>();
     /** The glinted sword's view and a still one's: what {@link #checks} watches. */
@@ -68,14 +68,14 @@ final class ItemsPage extends UIElement {
     private boolean versus;
 
     ItemsPage() {
-        addClass("gg-page");
-        search.addClass("gg-search");
+        addClass("gallery-page");
+        search.addClass("gallery-search");
         search.setPlaceholder("Search " + items.size() + " items").setPlaceholderShownUnfocused(true);
         search.onTextChanged.connect(text -> fill());
-        UIElement sizes = GalleryKit.element("gg-segmented");
+        UIElement sizes = GalleryKit.element("gallery-segmented");
         for (int s : SIZES) {
             Button b = new Button(s + " px");
-            b.addClass("gg-segment");
+            b.addClass("gallery-segment");
             b.attachListener(() -> {
                 size = s;
                 fill();
@@ -88,14 +88,14 @@ final class ItemsPage extends UIElement {
             versus = on;
             fill();
         });
-        UIElement compare = GalleryKit.row("gg-labelled", versusSwitch, GalleryKit.text("Beside vanilla's own drawing", "gg-label"));
-        UIElement toolbar = GalleryKit.row("gg-toolbar", search, sizes, GalleryKit.element("gg-spacer"), compare);
+        UIElement compare = GalleryKit.row("gallery-labelled", versusSwitch, GalleryKit.text("Beside vanilla's own drawing", "gallery-label"));
+        UIElement toolbar = GalleryKit.row("gallery-toolbar", search, sizes, GalleryKit.element("gallery-spacer"), compare);
 
         glinted = showcase(CgItemStack.of("minecraft:diamond_sword", 1).withEnchantment(sharpness(), 1));
         still = showcase(CgItemStack.of("minecraft:diamond_sword", 1));
         UIElement animated = GalleryKit.card("Alive where Minecraft animates them",
                 "Drawn again at the game's animation pace only while they move; a still icon is drawn once");
-        animated.append(GalleryKit.row("gg-tiles",
+        animated.append(GalleryKit.row("gallery-tiles",
                 GalleryKit.tile(glinted, "Glint"),
                 GalleryKit.tile(showcase(CgItemStack.of("minecraft:book", 1).withEnchantment(sharpness(), 1)), "Enchanted book"),
                 GalleryKit.tile(showcase(CgItemStack.of("minecraft:clock", 1)), "Clock"),
@@ -114,7 +114,7 @@ final class ItemsPage extends UIElement {
         grid.removeAll();
         views.removeAll(gridViews);
         gridViews.clear();
-        for (Map.Entry<Integer, Button> e : sizeButtons.entrySet()) e.getValue().toggleClass("gg-on", e.getKey() == size);
+        for (Map.Entry<Integer, Button> e : sizeButtons.entrySet()) e.getValue().setState("on", e.getKey() == size);
         String q = search.getText() == null ? "" : search.getText().trim().toLowerCase(Locale.ROOT);
         int n = 0, matched = 0;
         for (CgItemStack s : items) {
@@ -124,12 +124,12 @@ final class ItemsPage extends UIElement {
             n++;
             PictureView v = icon(s);
             gridViews.add(v);
-            UIElement cell = GalleryKit.element("gg-cell");
+            UIElement cell = GalleryKit.element("gallery-cell");
             cell.append(v);
             if (versus && n <= MAX_VERSUS) {
                 PictureView ref = new PictureView(vanilla.computeIfAbsent(s.item(), ItemsPage::vanilla));
-                ref.addClass("gg-icon-" + size);
-                cell.addClass("gg-cell-pair");
+                ref.addClass("gallery-icon-" + size);
+                cell.addClass("gallery-cell-pair");
                 cell.append(ref);
             }
             grid.append(cell);
@@ -141,14 +141,14 @@ final class ItemsPage extends UIElement {
     // An icon on a stage of its own, at the stage's size whatever the grid's
     private PictureView showcase(CgItemStack s) {
         PictureView v = new PictureView(CgItemIcons.of(s));
-        v.addClass("gg-icon-showcase");
+        v.addClass("gallery-icon-showcase");
         views.add(v);
         return v;
     }
 
     private PictureView icon(CgItemStack s) {
         PictureView v = new PictureView(CgItemIcons.of(s));
-        v.addClass("gg-icon-" + size);
+        v.addClass("gallery-icon-" + size);
         views.add(v);
         return v;
     }

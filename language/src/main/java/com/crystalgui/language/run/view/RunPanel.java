@@ -43,7 +43,7 @@ import java.util.function.BooleanSupplier;
 public final class RunPanel extends UIElement {
 
     /**
-     * This panel's kind, which 49 rules in {@code ua/panels.css} are written against.
+     * This panel's kind, which 49 rules in {@code workbench/run.css} are written against.
      *
      * <p>The old engine derived one: {@code tagName()} fell back to the class's lowercased simple
      * name, so a class that registered nothing still answered {@code runpanel} and its rules matched.
@@ -54,22 +54,22 @@ public final class RunPanel extends UIElement {
      */
     public static final Name NAME = Name.of("runpanel");
 
-    public static final String NOTICE_CLASS = "__run-notice__";
-    public static final String INPUT_CLASS = "__run-input__";
-    public static final String BODY_CLASS = "__run-body__";
+    public static final String NOTICE_CLASS = "run-notice";
+    public static final String INPUT_CLASS = "run-input";
+    public static final String BODY_CLASS = "run-body";
 
-    public static final String STRIPE_CLASS = "__run-stripe__";
-    public static final String LEFT_CLASS = "__run-left__";
-    public static final String RUNBAR_CLASS = "__run-bar__";
-    public static final String SEP_CLASS = "__run-sep__";
-    public static final String RERUN_CLASS = "__run-rerun__";
-    public static final String ACTION_CLASS = "__run-action__";
-    public static final String STOP_CLASS = "__run-stop__";
-    public static final String WRAP_CLASS = "__run-wrap__";
-    public static final String END_CLASS = "__run-end__";
+    public static final String STRIPE_CLASS = "run-tools";
+    public static final String LEFT_CLASS = "run-sidebar";
+    public static final String RUNBAR_CLASS = "run-toolbar";
+    public static final String SEP_CLASS = "run-divider";
+    public static final String RERUN_CLASS = "run-rerun";
+    public static final String ACTION_CLASS = "run-action";
+    public static final String STOP_CLASS = "run-stop";
+    public static final String WRAP_CLASS = "run-wrap";
+    public static final String END_CLASS = "run-to-end";
     /** On the soft-wrap button while wrapping is on. A CLASS, not a pseudo-class: the widget flips it. */
-    public static final String ON_CLASS = "__on__";
-    public static final String CLEAR_CLASS = "__run-clear__";
+    public static final String ON_STATE = "on";
+    public static final String CLEAR_CLASS = "run-clear";
 
     /** Fired when a navigable span is clicked — the line it was on, and the span. @see ConsoleFilter */
     public final Signal.Pair<RunConsole.Line, ConsoleFilter.Link> onLinkActivated = new Signal.Pair<>();
@@ -194,7 +194,7 @@ public final class RunPanel extends UIElement {
      * The same, for the tail-follow button.
      *
      * <p>False rather than true, which is not an arbitrary initial value: it mirrors what is on the
-     * ELEMENT, and the element starts with no {@code __on__} class. The lock itself starts armed, so
+     * ELEMENT, and the element starts without {@code :state(on)}. The lock itself starts armed, so
      * seeding this to match <em>it</em> instead would make the first frame agree that nothing had
      * changed — and the button would sit unlit over a console that was following.</p>
      */
@@ -232,7 +232,7 @@ public final class RunPanel extends UIElement {
         notice.setHitTest(false);
 
         // NO markAsInternal() ON THIS. It recurses and would make the panel's own selector subject
-        // unstyleable -- `runpanel .__run-console__` would match while `runpanel` itself did not, so the
+        // unstyleable -- `runpanel .run-console` would match while `runpanel` itself did not, so the
         // panel would have no size and children that looked fine. `addInternalChild` marks each part
         // individually, which is the correct half of that pair.
         inputField.addClass(INPUT_CLASS);
@@ -423,7 +423,7 @@ public final class RunPanel extends UIElement {
 
         // SOFT WRAP IS A TOGGLE, so its on-ness is a class this widget writes rather than a pseudo-class
         // the engine evaluates -- :checked is re-evaluated on the engine's terms and has cost a round here
-        // before. @see RunPanel#ON_CLASS
+        // before. @see RunPanel#ON_STATE
         wrap.addClass(ACTION_CLASS);
         wrap.addClass(WRAP_CLASS);
         // THE STATE IS NOT WRITTEN HERE. This flips the editor; `refreshActions` reads the editor back
@@ -701,8 +701,7 @@ public final class RunPanel extends UIElement {
         boolean wrapping = view.isSoftWrap();
         if (wrapping != wrapShown) {
             wrapShown = wrapping;
-            if (wrapping) wrap.addClass(ON_CLASS);
-            else wrap.removeClass(ON_CLASS);
+            wrap.setState(ON_STATE, wrapping);
         }
 
         // SCROLL TO END IS A STATE AS WELL AS A VERB, which is IntelliJ's own control: its button stays
@@ -712,8 +711,7 @@ public final class RunPanel extends UIElement {
         boolean following = view.isFollowingTail();
         if (following != followShown) {
             followShown = following;
-            if (following) toEnd.addClass(ON_CLASS);
-            else toEnd.removeClass(ON_CLASS);
+            toEnd.setState(ON_STATE, following);
         }
 
         // CLEAR IS DEAD OVER AN EMPTY TRANSCRIPT, as IntelliJ's is. The same rule Stop and Rerun already
@@ -966,7 +964,7 @@ public final class RunPanel extends UIElement {
     protected void connected() {
         super.connected();
         if (!ticking) {
-            document().animation().every(this, this::tickFrame);
+            document().scheduler().every(this, this::tickFrame);
             ticking = true;
         }
     }
@@ -1001,11 +999,11 @@ public final class RunPanel extends UIElement {
      * one-way and made "return false when your element has left" a rule each ticker had to remember.
      * The false return below is now an early stop rather than the only one.</p>
      */
-    public boolean tickFrame(float deltaSeconds) {
+    public void tickFrame(float deltaSeconds, Connection self) {
         UIDocument window = document();
         if (window == null) {
             ticking = false;
-            return false;
+            { self.disconnect(); return; }
         }
         view.drain();
         RunConsole showing = console;
@@ -1023,6 +1021,6 @@ public final class RunPanel extends UIElement {
             if (wanted && notice.parent() == null) append(notice);
             else if (!wanted && notice.parent() != null) remove(notice);
         }
-        return true;
+        return;
     }
 }

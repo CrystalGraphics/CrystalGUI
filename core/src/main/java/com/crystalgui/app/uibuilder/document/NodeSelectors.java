@@ -5,7 +5,6 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
-import com.crystalgui.ui.dom.ClassNames;
 import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.UIElement;
 
@@ -23,8 +22,7 @@ import com.crystalgui.ui.dom.UIElement;
  * when a sibling of the same type needs telling apart, or {@code :nth-child(n)} when classes can't do it.</p>
  *
  * <ul>
- *   <li>Engine state classes ({@code __selected__}, {@code __labelled__}) are left out: a sheet does not
- *       write them and they come and go.</li>
+ *   <li>A state is left out, such as {@code :state(labelled)}: it comes and goes.</li>
  *   <li>A type of CrystalGUI's own is written bare ({@code button}), and a mod's with its namespace
  *       ({@code mymod|gauge}).</li>
  *   <li>{@code root} is where the walk stops, never above it — the canvas is not part of the document.</li>
@@ -97,6 +95,6 @@ public final class NodeSelectors {
     }
 
     private static Set<String> authoredClasses(UIElement node) {
-        return new LinkedHashSet<>(ClassNames.authored(node.getClasses()));
+        return new LinkedHashSet<>(node.getClasses());
     }
 }

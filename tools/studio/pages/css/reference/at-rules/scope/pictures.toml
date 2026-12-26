@@ -1,0 +1,82 @@
+# The pictures in docs/css/reference/at-rules/scope.md, in order.
+#   python tools/studio/studio.py take css/reference/at-rules/scope
+#
+# One cast all through, the page's Java: a board with its heading, Quest board, and a slate quest card holding its title,
+# Feed the wolves, and a dark tip titled Wolves like bones. Every piece of text has the class title. A panel's label is
+# its exact CSS. The arranging CSS sets text's colour only through the type `text`, so every rule on the page beats it.
+
+page = "docs/css/reference/at-rules/scope.md"
+images = "docs/images/css/reference/at-rules/scope"
+examples = []
+
+[defaults]
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "board", children = [{ kind = "text", class = "title", text = "Quest board" }, { class = "quest", children = [{ kind = "text", class = "title", text = "Feed the wolves" }, { class = "tip", children = [{ kind = "text", class = "title", text = "Wolves like bones" }] }] }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 360px; height: 250px; align-items: center; justify-content: center; background: #1e2227; }
+.board { width: 330px; height: 220px; padding: 14px; gap: 10px; background: #2b3440; }
+.quest { flex-grow: 1; padding: 12px; gap: 10px; background: #475569; }
+.tip { padding: 8px 10px; background: #1f2a37; }
+text { color: #f8fafc; font-size: 20px; }
+.board > text { font-size: 26px; font-weight: bold; }
+"""
+window = [20, 40, 700, 480]
+crop = ".scene"
+scale = 4
+cursor = false
+
+[[picture]]
+name = "overview"
+columns = 2
+panel = [
+    { rules = ".title {\n    color: #ffd257;\n}" },
+    { rules = "@scope (.quest) {\n    .title {\n        color: #ffd257;\n    }\n}" },
+]
+
+[[picture]]
+name = "to"
+columns = 2
+panel = [
+    { rules = "@scope (.quest) {\n    .title {\n        color: #ffd257;\n    }\n}" },
+    { rules = "@scope (.quest) to (.tip) {\n    .title {\n        color: #ffd257;\n    }\n}" },
+]
+
+[[picture]]
+name = "scope-itself"
+columns = 2
+panel = [
+    { rules = "@scope (.quest) {\n    .quest {\n        background: #5c4526;\n        border: 2px solid #ffd257;\n    }\n}" },
+    { rules = "@scope (.quest) {\n    :scope {\n        background: #5c4526;\n        border: 2px solid #ffd257;\n    }\n}" },
+]
+
+[[picture]]
+name = "against-no-scope"
+columns = 2
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 360px; height: 250px; align-items: center; justify-content: center; background: #1e2227; }
+.board { width: 330px; height: 220px; padding: 14px; gap: 10px; background: #2b3440; }
+.quest { flex-grow: 1; padding: 12px; gap: 10px; background: #475569; }
+.tip { padding: 8px 10px; background: #1f2a37; }
+text { color: #f8fafc; font-size: 20px; }
+.board > text { font-size: 26px; font-weight: bold; }
+
+@scope (.quest) {
+    .title {
+        color: #ffd257;
+    }
+}
+"""
+panel = [
+    { rules = ".title {\n    color: #7cc4ff;\n}" },
+    { rules = ".quest .title {\n    color: #7cc4ff;\n}" },
+]
+
+[[picture]]
+name = "nearer"
+columns = 2
+identical = true
+panel = [
+    { label = "the board's scope written last", rules = "@scope (.quest) {\n    .title {\n        color: #ffd257;\n    }\n}\n\n@scope (.board) {\n    .title {\n        color: #7cc4ff;\n    }\n}" },
+    { label = "the card's scope written last", rules = "@scope (.board) {\n    .title {\n        color: #7cc4ff;\n    }\n}\n\n@scope (.quest) {\n    .title {\n        color: #ffd257;\n    }\n}" },
+]

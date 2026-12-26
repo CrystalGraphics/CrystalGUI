@@ -1,0 +1,112 @@
+/* Search boxes, with a magnifying glass, a cross that clears them and their options.
+ *
+ *   searchfield               :focus-within, :state(not-found) when nothing matches
+ *     ::part(icon)
+ *     ::part(field)           the text box
+ *     ::part(clear)
+ *     ::part(options)
+ *       .search-option        :state(on)
+ *                             .search-option-match-case, -words, -regex or -preserve-case
+ *
+ * A theme sets --search-field-* and --radius-control.
+ */
+
+searchfield {
+    width: 100%;
+    height: 32px;
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+    padding-left: 8px;
+    padding-right: 6px;
+    outline: var(--border-width) solid var(--search-field-border);
+    border-radius: var(--radius-control);
+    background: var(--search-field-bg);
+
+    &:focus-within {
+        outline-color: var(--search-field-focus-border);
+    }
+
+    &::part(icon) {
+        width: 24px;
+        height: 24px;
+        flex-shrink: 0;
+        margin-left: 6px;
+        overlay: icon("crystalgui:actions/search");
+        overlay-size: contain;
+        color: var(--search-field-icon-fg);
+    }
+
+    &::part(field) {
+        width: 0;
+        height: 28px;
+        min-width: 0;
+        flex-grow: 1;
+        flex-shrink: 1;
+        outline-width: 0;
+        background: none;
+        color: var(--search-field-fg);
+        font-size: var(--font-size-body);
+    }
+
+    &:state(not-found)::part(field) {
+        color: var(--search-field-error-fg);
+        caret-color: var(--search-field-caret);
+    }
+
+    &::part(clear) {
+        width: 12px;
+        height: 12px;
+        flex-shrink: 0;
+        margin-right: 6px;
+        overlay: icon("crystalgui:actions/close");
+        overlay-size: contain;
+        color: var(--search-field-clear-fg);
+        cursor: pointer;
+    }
+
+    &::part(clear):hover {
+        background-color: var(--search-field-clear-hover-bg);
+        color: var(--search-field-clear-hover-fg);
+    }
+
+    &::part(options) {
+        flex-direction: row;
+        flex-shrink: 0;
+        align-items: center;
+        gap: 4px;
+        margin-left: 4px;
+    }
+}
+
+.search-option {
+    width: 24px;
+    height: 20px;
+    /* A button's own is taller */
+    min-height: 0;
+    flex-shrink: 0;
+    padding: 0;
+    border-radius: var(--radius-small);
+    background: transparent;
+    overlay-size: contain;
+    color: var(--search-field-option-fg);
+
+    &:hover {
+        background: var(--search-field-option-hover-bg);
+        color: var(--search-field-option-hover-fg);
+    }
+
+    &:state(on) {
+        background: var(--search-field-option-on-bg);
+        color: var(--search-field-option-on-fg);
+    }
+
+    &:state(on):hover {
+        background: var(--search-field-option-on-hover-bg);
+    }
+}
+
+.search-option-match-case    { overlay: icon("crystalgui:actions/match-case"); }
+.search-option-words         { overlay: icon("crystalgui:actions/exact-words"); }
+.search-option-regex         { overlay: icon("crystalgui:actions/regex"); }
+.search-option-preserve-case { overlay: icon("crystalgui:actions/preserve-case"); }

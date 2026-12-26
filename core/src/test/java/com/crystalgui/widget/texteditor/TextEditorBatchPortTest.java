@@ -77,7 +77,7 @@ public class TextEditorBatchPortTest extends UiDocumentTestBase {
         assertEquals("the fixture starts with the caret somewhere other than the origin",
                 0, editor.selections().primary().head());
 
-        press(box.worldX() + 60f, box.worldY() + 8f);
+        press(box.worldX() + 160f, box.worldY() + 16f);
         frame();
 
         assertTrue("a press in the text did not move the caret",
@@ -107,7 +107,7 @@ public class TextEditorBatchPortTest extends UiDocumentTestBase {
      * The editor answers {@code texteditor}, not its superclass's tag.
      *
      * <p>A subclass that declares no {@code NAME} inherits one, so this would have reported
-     * {@code scrollerview} and matched every rule written for a scroll view — while {@code ua/editor.css}'s
+     * {@code scrollerview} and matched every rule written for a scroll view — while {@code editor/text-editor.css}'s
      * 174 rules, all keyed on {@code texteditor}, reached nothing. It reads as the widget not having
      * been built rather than as it not being styled, which is the {@code ToolWindowFrame} lesson.</p>
      */
@@ -124,7 +124,7 @@ public class TextEditorBatchPortTest extends UiDocumentTestBase {
         TextEditor e = editor("hello");
         Box box = e.box();
         assertNotNull("the editor has no box", box);
-        // `ua/editor.css` gives `texteditor` a font and a background; a widget matching nothing would
+        // `editor/text-editor.css` gives `texteditor` a font and a background; a widget matching nothing would
         // fall back to the initial font size, which is not what the sheet says.
         assertTrue("the editor was not laid out at all", box.width() > 0f && box.height() > 0f);
     }
@@ -222,14 +222,14 @@ public class TextEditorBatchPortTest extends UiDocumentTestBase {
     @Test
     public void theEditorsHooksStopWhenItLeavesTheTree() {
         TextEditor e = editor("hello");
-        int before = document.animation().hookCount();
+        int before = document.scheduler().hookCount();
         assertTrue("the editor registered no per-frame hook", before > 0);
 
         e.removeSelf();
         frame();
         frame();
         assertTrue("a detached editor is still holding hooks",
-                document.animation().hookCount() < before);
+                document.scheduler().hookCount() < before);
     }
 
     /**
@@ -288,7 +288,7 @@ public class TextEditorBatchPortTest extends UiDocumentTestBase {
 
         UIElement row = null;
         for (UIElement child : editor.linesLayer().children()) {
-            if (child.box() != null && child.classes().contains("__line__")) {
+            if (child.box() != null && child.classes().contains("editor-line")) {
                 row = child;
                 break;
             }
@@ -303,7 +303,7 @@ public class TextEditorBatchPortTest extends UiDocumentTestBase {
      * Hovering the text shows the I-beam, without a button held.
      *
      * <p>{@code cursor: auto} resolves to {@code text} over an editable node, and the sheets rely on it
-     * outright — {@code ua/config-kit.css} says so where it declines to declare one on {@code textfield}.
+     * outright — {@code widgets/config-panel.css} says so where it declines to declare one on {@code textfield}.
      * It asked the HIT node, which inside an editor is a row in a layer and never the editor, so every
      * line of text in the application showed the arrow.</p>
      *
@@ -314,7 +314,7 @@ public class TextEditorBatchPortTest extends UiDocumentTestBase {
     @Test
     public void hoveringTheTextShowsTheTextCursor() {
         editor("hello world" + System.lineSeparator() + "second line");
-        move(60f, 20f);
+        move(160f, 20f);
         frame();
         assertEquals(Cursor.TEXT, document.input().currentCursor());
     }
@@ -348,7 +348,7 @@ public class TextEditorBatchPortTest extends UiDocumentTestBase {
      * press that bubbled up from a control inside it. For those it moved the caret to the text behind the
      * control AND took pointer capture for the selection drag, which substitutes the hit: the mouse-UP
      * was delivered to the editor, {@code isWasPressTarget()} answered false, and the control never
-     * activated. Measured: {@code target=TextEditor pressTarget=Button __inspection-next__}.</p>
+     * activated. Measured: {@code target=TextEditor pressTarget=Button inspection-next}.</p>
      *
      * <p>The Problems widget's arrows are the visible case — they looked dead and merely moved the caret.
      * Asserted through a press at a POINT, because the whole mechanism is hit-testing and capture.</p>
@@ -364,7 +364,7 @@ public class TextEditorBatchPortTest extends UiDocumentTestBase {
         frame();
         frame();
 
-        UIElement next = findByClass(editor, "__inspection-next__");
+        UIElement next = findByClass(editor, "inspection-next");
         assertNotNull("the Problems widget offers a next-problem arrow", next);
         Box box = next.box();
         assertNotNull("and it is laid out", box);

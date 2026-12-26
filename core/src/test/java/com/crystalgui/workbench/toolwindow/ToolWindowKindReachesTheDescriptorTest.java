@@ -85,7 +85,7 @@ public class ToolWindowKindReachesTheDescriptorTest {
     public void aDeclaredIconAndAnchorSurviveRegistration() {
         Disposable handle = workbench.registerToolWindow(
                 ToolWindowKind.of(TYPE, "Test Panel")
-                        .icon("crystalgui:toolwindows/problems")
+                        .icon("crystalgui:panels/problems")
                         .anchor(DockDropZone.SPLIT_DOWN)
                         .region(DockRegion.AUXILIARY)
                         .side(RegionSide.SECONDARY)
@@ -95,7 +95,7 @@ public class ToolWindowKindReachesTheDescriptorTest {
             assertNotNull("the panel was not registered at all", registered);
 
             assertEquals("the icon never reached the descriptor, so the rail button draws nothing",
-                    "crystalgui:toolwindows/problems", registered.icon());
+                    "crystalgui:panels/problems", registered.icon());
             assertEquals("the anchor never reached the descriptor", DockDropZone.SPLIT_DOWN,
                     registered.anchor());
 

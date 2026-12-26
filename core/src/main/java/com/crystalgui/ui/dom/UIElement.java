@@ -1,5 +1,31 @@
 package com.crystalgui.ui.dom;
 
+import java.util.Arrays;
+import com.crystalgui.ui.box.ScrollStates;
+import com.crystalgui.ui.box.ScrollTimelines;
+import com.crystalgui.style.animation.AnimationRange;
+import com.crystalgui.style.animation.AnimationTimeline;
+import com.crystalgui.style.property.visual.BackgroundAttachment;
+import com.crystalgui.style.property.visual.ContainerType;
+import com.crystalgui.ui.box.ScrollState;
+import com.crystalgui.style.HighlightStyle;
+import com.crystalgui.style.property.visual.text.CounterChanges;
+import com.crystalgui.style.property.visual.text.GeneratedContent;
+import com.crystalgui.ui.box.Measurable;
+import com.crystalgui.core.signal.Signal;
+import com.crystalgui.style.animation.Animation;
+import com.crystalgui.style.animation.AnimationEvent;
+import com.crystalgui.style.animation.EffectTiming;
+import com.crystalgui.style.animation.Keyframe;
+import com.crystalgui.style.animation.KeyframeEffect;
+import com.crystalgui.style.animation.ScrollTimeline;
+import com.crystalgui.style.animation.Timeline;
+import com.crystalgui.style.animation.ViewTimeline;
+import com.crystalgui.style.transition.TransitionEvent;
+import com.crystalgui.style.transition.ViewTransitionScope;
+import com.crystalgui.style.transition.TransitionPhase;
+import com.crystalgui.style.animation.AnimationPhase;
+import java.util.Locale;
 import com.crystalgui.core.signal.Connection;
 import com.crystalgui.core.property.Property;
 import com.crystalgui.ui.contract.SlotBindings;
@@ -24,6 +50,7 @@ import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgraphics.easing.CgEasings;
 import com.crystalgui.style.property.layout.LayoutProperties;
+import com.crystalgui.style.property.visual.compat.WebCompat;
 import dev.vfyjxf.taffy.style.TaffyPosition;
 import com.crystalgui.style.property.visual.ScrollBehavior;
 import com.crystalgui.core.command.CommandContext;
@@ -47,6 +74,7 @@ import java.util.Collections;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.Iterator;
 import java.util.LinkedHashSet;
 import java.util.EnumMap;
@@ -117,6 +145,8 @@ public class UIElement extends UINode implements EventTarget, Styleable {
 
     private float scrollLeft;
     private float scrollTop;
+    @Nullable
+    private ScrollState scrollState;
 
     /** The cascade's store for this node, created on first use. */
     @Nullable
@@ -141,6 +171,249 @@ public class UIElement extends UINode implements EventTarget, Styleable {
     public final EventListenerGroup<UIElement, MouseEvent.Down> onMouseDown = events.getGroup(MouseEvent.Down.class);
     public final EventListenerGroup<UIElement, MouseEvent.Up> onMouseUp = events.getGroup(MouseEvent.Up.class);
     public final EventListenerGroup<UIElement, MouseEvent.Scroll> onMouseScroll = events.getGroup(MouseEvent.Scroll.class);
+
+    /**
+     * A CSS animation of this element started, began another iteration or ended.
+     *
+     * <pre>{@code
+     * toast.onAnimation.connect(event -> {
+     *     if (event.phase() == AnimationPhase.END) toast.removeSelf();
+     * });
+     * }</pre>
+     */
+    public final Signal.Value<AnimationEvent> onAnimation = new Signal.Value<>();
+
+    @Override
+    public void animationEvent(String name, AnimationPhase phase) {
+        onAnimation.emit(new AnimationEvent(name, phase));
+    }
+
+    /**
+     * Animates this element from Java, as the web's {@code element.animate()}: the keyframes over the timing, running at once.
+     *
+     * <pre>{@code
+     * card.animate(List.of(Keyframe.at(0).set("opacity", "0"), Keyframe.at(1).set("opacity", "1")), EffectTiming.of(300));
+     * card.animate(List.of(Keyframe.of().set("transform", "scale(1.1)")), EffectTiming.of(600).iterations(Double.POSITIVE_INFINITY)
+     *         .direction(EffectTiming.Direction.ALTERNATE));
+     * }</pre>
+     *
+     * <p>It plays after the CSS animations, so it wins a property both move. With no fill it leaves nothing behind when it ends.</p>
+     *
+     * <p>Before the element is in a document, as in a page's constructor, it waits: it plays as the element is first
+     * shown.</p>
+     */
+    public Animation animate(List<Keyframe> keyframes, EffectTiming timing) {
+        return animate(new KeyframeEffect(this, keyframes, timing));
+    }
+
+    /** As {@link #animate(List, EffectTiming)}, once over {@code ms} milliseconds. */
+    public Animation animate(List<Keyframe> keyframes, double ms) {
+        return animate(keyframes, EffectTiming.of(ms));
+    }
+
+    /**
+     * As {@link #animate(List, EffectTiming)}, once over {@code ms} milliseconds, its keyframes one after another.
+     *
+     * <pre>{@code
+     * count.animate(600, Keyframe.at(0).set("color", "gold"), Keyframe.at(1).set("color", "white"));
+     * }</pre>
+     */
+    public Animation animate(double ms, Keyframe... keyframes) {
+        return animate(Arrays.asList(keyframes), EffectTiming.of(ms));
+    }
+
+    /**
+     * As {@link #animate(List, EffectTiming)}, for an effect already made: on its target, or the pseudo-element it
+     * names ({@link KeyframeEffect#pseudoElement()}).
+     */
+    public Animation animate(KeyframeEffect effect) {
+        return animate(effect, AnimationTimeline.AUTO);
+    }
+
+    /**
+     * As {@link #animate(KeyframeEffect)}, its progress following {@code timeline}: a {@link ScrollTimeline} or
+     * {@link ViewTimeline} made from Java, or the document's clock.
+     *
+     * <pre>{@code
+     * bar.animate(new KeyframeEffect(bar, grow, EffectTiming.of(1)), new ScrollTimeline(list, AnimationTimeline.Axis.BLOCK));
+     * }</pre>
+     */
+    public Animation animate(KeyframeEffect effect, Timeline timeline) {
+        return timeline.adopt(animate(effect, timeline.spec()));
+    }
+
+    private Animation animate(KeyframeEffect effect, AnimationTimeline timeline) {
+        UIDocument owner = document();
+        if (owner != null) return owner.styles().animate(effect.effectTarget(), effect, timeline);
+        Animation waiting = new Animation(effect, timeline);
+        waiting.play();
+        return waiting;
+    }
+
+    /**
+     * The CSS animation {@code name} on this element: what {@code @keyframes} calls it.
+     *
+     * <pre>{@code
+     * ball.getAnimation("run").pause();
+     * ball.getAnimation("run").currentTime(1200);
+     * }</pre>
+     *
+     * <ul>
+     *   <li>Where the element does not play it now, an idle one that shows nothing whatever is asked of it, never null.</li>
+     *   <li>A name no {@code @keyframes} has is said once in the log.</li>
+     *   <li>Ask for it each time: the CSS can start another by that name.</li>
+     * </ul>
+     */
+    public Animation getAnimation(String name) {
+        List<Animation> all = getAnimations();
+        for (int i = all.size() - 1; i >= 0; i--) {
+            if (name.equals(all.get(i).animationName())) return all.get(i);
+        }
+        UIDocument owner = document();
+        if (owner != null && owner.styles().keyframes(name) == null) owner.styles().animations().unknownKeyframes(this, name);
+        return Animation.idle(this);
+    }
+
+    /** As {@link #getAnimations()}, for {@code "::before"}, {@code "::after"} or {@code "::marker"} of this element. */
+    public List<Animation> getAnimations(String pseudoElement) {
+        for (Object child : composedChildren()) {
+            if (child instanceof UIElement made && made.generatedFor() == this && pseudoElement.equals(made.generatedName())) {
+                return made.getAnimations();
+            }
+        }
+        return List.of();
+    }
+
+    /**
+     * Where this element's middle is, in {@code other}'s own pixels from its top-left corner: what it takes to send one
+     * element to another.
+     *
+     * <pre>{@code
+     * Vector2f from = item.centreIn(page), to = bag.centreIn(page);
+     * copy.animate(450, Keyframe.at(1).set("translate", (to.x - from.x) + "px " + (to.y - from.y) + "px"));
+     * }</pre>
+     *
+     * <p>{@code (0, 0)} until both have been laid out: ask in a press or later, never in a constructor.</p>
+     */
+    public Vector2f centreIn(UIElement other) {
+        return Box.centreIn(box(), other.box());
+    }
+
+    /** Every animation on this element, in the web's order: CSS animations, then those made from Java. */
+    public List<Animation> getAnimations() {
+        return getAnimations(false);
+    }
+
+    /** As {@link #getAnimations()}; {@code subtree} adds those on everything inside, in tree order. */
+    public List<Animation> getAnimations(boolean subtree) {
+        UIDocument owner = document();
+        if (owner == null) return List.of();
+        List<Animation> out = new ArrayList<>(owner.styles().animationsOf(this));
+        if (subtree) {
+            for (Object child : composedChildren()) {
+                if (child instanceof UIElement each) out.addAll(each.getAnimations(true));
+            }
+        }
+        return out;
+    }
+
+    /**
+     * Runs {@code update} and animates what it changed inside this element only, which needs
+     * {@code view-transition-scope: all}. The document's transition and other elements' are not touched.
+     *
+     * <pre>{@code
+     * panel.generalStyle(g -> g.set(StylePropertyRegistry.VIEW_TRANSITION_SCOPE, ViewTransitionScope.ALL));   // or CSS
+     * panel.startViewTransition(() -> list.insertAt(0, row));
+     * }</pre>
+     *
+     * @throws IllegalStateException when the element is not a scope, or is not in a document
+     */
+    public ViewTransition startViewTransition(Runnable update, String... types) {
+        UIDocument owner = document();
+        if (owner == null) throw new IllegalStateException("<" + name + "> is not in a document");
+        if (computedStyle().get(StylePropertyRegistry.VIEW_TRANSITION_SCOPE) != ViewTransitionScope.ALL) {
+            throw new IllegalStateException("<" + name + "> has no view-transition-scope: all, so it has no transitions of its own");
+        }
+        return owner.startViewTransition(this, update, types);
+    }
+
+    /** The view transition running inside this element, or null. */
+    @Nullable
+    public ViewTransition activeViewTransition() {
+        UIDocument owner = document();
+        return owner == null ? null : owner.viewTransitionOn(this);
+    }
+
+    /**
+     * Fires as each {@code transition} on this element is created, begins, ends or is cancelled: CSS's
+     * {@code transitionrun}, {@code transitionstart}, {@code transitionend} and {@code transitioncancel}.
+     *
+     * <pre>{@code
+     * panel.onTransition.connect(event -> {
+     *     if (event.phase() == TransitionPhase.END && event.property().equals("opacity")) panel.removeSelf();
+     * });
+     * }</pre>
+     */
+    public final Signal.Value<TransitionEvent> onTransition = new Signal.Value<>();
+
+    @Override
+    public void transitionEvent(String property, TransitionPhase phase) {
+        onTransition.emit(new TransitionEvent(property, phase));
+    }
+
+    @Override
+    public double[] viewOffsets(AnimationTimeline timeline) {
+        return ScrollTimelines.viewOffsets(this, timeline);
+    }
+
+    @Override
+    public float measuredSize(boolean horizontal) {
+        var box = box();
+        return box == null ? Float.NaN : horizontal ? box.width() : box.height();
+    }
+
+    @Override
+    public double edgeProgress(AnimationTimeline timeline, AnimationRange range, AnimationRange.Edge edge) {
+        return ScrollTimelines.edgeProgress(this, timeline, range, edge);
+    }
+
+    @Override
+    public boolean canPlayOnCompositor() {
+        Box box = box();
+        // Inside a kept picture it lands in that picture, which the compositor moves whole or not at all
+        if (box == null || box.insideKeptSurface()) return false;
+        // What the compositor's matrix, about the border box's origin, cannot say: Chromium's
+        // kTransformRelatedPropertyCannotBeAcceleratedOnTarget
+        ComputedStyle style = computedStyle();
+        return style.get(StylePropertyRegistry.OFFSET_PATH).isNone() && !style.get(StylePropertyRegistry.TRANSFORM_BOX).isContent()
+                && style.get(StylePropertyRegistry.TRANSFORM_ORIGIN_Z) == 0f;
+    }
+
+    @Override
+    public boolean laidOut() {
+        return box() != null;
+    }
+
+    @Override
+    public void compositorChanged() {
+        Box box = box();
+        if (box == null) return;
+        // Under a movable node for the animation's life, or back out of it: one recording each way
+        box.reclassify();
+        Box host = box.host();
+        (host != null ? host : box).requestRepaint();
+    }
+
+    @Override
+    public double timelineProgress(AnimationTimeline timeline, AnimationRange range) {
+        return ScrollTimelines.progress(this, timeline, range);
+    }
+
+    @Override
+    public int triggerState(String name, boolean wasActive) {
+        return ScrollTimelines.trigger(this, name, wasActive);
+    }
+
     public final EventListenerGroup<UIElement, MouseEvent.Move> onMouseMove = events.getGroup(MouseEvent.Move.class);
     public final EventListenerGroup<UIElement, MouseEvent.Enter> onMouseEnter = events.getGroup(MouseEvent.Enter.class);
     public final EventListenerGroup<UIElement, MouseEvent.Leave> onMouseLeave = events.getGroup(MouseEvent.Leave.class);
@@ -259,6 +532,165 @@ public class UIElement extends UINode implements EventTarget, Styleable {
 
     public final void removeSelf() {
         if (parent != null) parent.remove(this);
+    }
+
+    // ── Exiting: a removal that waits for the element's exit animations ──────────────────────────────────────
+
+    /** {@code :state(exiting)}, which the element holds while it plays its exit. */
+    private static final String EXITING = "exiting";
+    private boolean exitOnRemove;
+    @Nullable
+    private Connection exit;
+    private boolean inertBeforeExit;
+    /** In the removal its exit ends with: {@link #startsExit} lets it go. */
+    private boolean leaving;
+
+    /**
+     * Lets {@link #remove} wait for this element's exit animations before it leaves the tree, as Framer Motion's
+     * {@code AnimatePresence}: on removal it holds {@code :state(exiting)}, which the stylesheet animates, and is inert:
+     * no pointer, no keys, and focus leaves it; once nothing with an end runs on it or inside it, it goes.
+     *
+     * <pre>{@code
+     * toast.exitOnRemove(true);
+     * // .toast:state(exiting) { animation: toast-out 200ms ease-in forwards; }
+     * toast.removeSelf();                          // fades out, then leaves
+     * }</pre>
+     *
+     * An exit from Java is an animation started before the removal:
+     *
+     * <pre>{@code
+     * card.animate(List.of(Keyframe.at(1).set("opacity", "0")), EffectTiming.of(250));
+     * card.removeSelf();                           // leaves when the fade ends
+     * }</pre>
+     *
+     * <ul>
+     *   <li>Added back while it exits, it stays: the exit is cancelled.</li>
+     *   <li>Its parent leaving takes it at once: only the element removed plays its exit.</li>
+     *   <li>Nothing animating on removal: it leaves after the next frame's style pass.</li>
+     *   <li>An animation that repeats for ever does not hold it.</li>
+     * </ul>
+     */
+    public UIElement exitOnRemove(boolean on) {
+        exitOnRemove = on;
+        return this;
+    }
+
+    /** Whether it is playing its exit: removed, and still in the tree until its exit animations end. */
+    public final boolean isExiting() {
+        return exit != null;
+    }
+
+    /** Starts its exit where {@link #exitOnRemove} asked for one; whether it did, or one was already running. */
+    boolean startsExit() {
+        UIDocument document = document();
+        if (!exitOnRemove || leaving || document == null) return false;
+        if (exit != null) return true;
+        // Inert, as Focus and hit-testing both read it, and focus leaves it as a removal's would
+        inertBeforeExit = get(Attribute.INERT);
+        setInert(true);
+        document.focus().forget(this);
+        // Everything with an end inside it holds an exit, an animation Java started before the removal too
+        exit = playState(EXITING, this::finishExit, true);
+        return true;
+    }
+
+    /**
+     * Holds {@code :state(name)} on this element and runs {@code done} once the animations it started have ended, on it
+     * or inside it: the stylesheet decides what the state plays, Java only what follows it.
+     *
+     * <pre>{@code
+     * // window:state(closing) { animation: window-close 200ms ease-out both; }
+     * Connection closing = frame.playState("closing", frame::destroy);
+     * closing.disconnect();      // stopped: the state goes and done does not run
+     * }</pre>
+     *
+     * A motion that holds its end, until something else takes over:
+     *
+     * <pre>{@code
+     * Connection leaving = bar.playState("leaving", () -> {});   // stays at its end, with its state, once done
+     * leaving.disconnect();                                      // back at rest
+     * }</pre>
+     *
+     * <ul>
+     *   <li>The state stays once done, so a {@code both}-filled end holds, until the connection is disconnected.</li>
+     *   <li>Nothing animating once a style pass has seen it: done runs that frame, so a theme with no motion still
+     *       gets its continuation.</li>
+     *   <li>Only what the state started holds it: an animation already running inside it, or one that repeats for
+     *       ever, does not.</li>
+     *   <li>Off a document, done runs at once and nothing is held. Its wait goes with the element, as a hook does.</li>
+     * </ul>
+     */
+    public Connection playState(String name, @Nullable Runnable done) {
+        return playState(name, done, false);
+    }
+
+    /** As {@link #playState(String, Runnable)}; with {@code everything}, waits on whatever with an end runs inside it. */
+    private Connection playState(String name, @Nullable Runnable done, boolean everything) {
+        UIDocument document = document();
+        if (document == null) {
+            if (done != null) done.run();
+            return Connection.DISCONNECTED;
+        }
+        // What already plays inside it is not the state's: a window's own content animating does not hold its close
+        Set<Animation> before = everything ? null : Collections.newSetFromMap(new IdentityHashMap<>());
+        if (before != null) before.addAll(getAnimations(true));
+        setState(name, true);
+        List<Animation> started = new ArrayList<>();
+        int[] ticks = {0};
+        Connection waiting = document.scheduler().every(this, (delta, self) -> {
+            // Hooks run before the frame's style pass: the second tick is the first after one has seen the state, so
+            // its animations have started
+            if (++ticks[0] == 1) return;
+            if (ticks[0] == 2 && before != null) {
+                for (Animation each : getAnimations(true)) if (!before.contains(each)) started.add(each);
+            }
+            if (before == null ? animationsPlaying() : anyPlaying(started)) return;
+            self.disconnect();
+            if (done != null) done.run();
+        });
+        return () -> {
+            waiting.disconnect();
+            setState(name, false);
+        };
+    }
+
+    /** Back as it was before its exit began. */
+    void cancelExit() {
+        if (exit == null) return;
+        Connection was = exit;
+        exit = null;
+        was.disconnect();
+        setInert(inertBeforeExit);
+    }
+
+    /** Its exit is over: it leaves the tree. */
+    void finishExit() {
+        if (exit == null) return;
+        cancelExit();
+        UINode from = parent;
+        if (from == null) return;
+        // Through remove(), so a container that keeps its own list of children hears of it
+        leaving = true;
+        try {
+            from.remove(this);
+        } finally {
+            leaving = false;
+        }
+    }
+
+    private static boolean anyPlaying(List<Animation> animations) {
+        for (int i = 0; i < animations.size(); i++) {
+            Animation each = animations.get(i);
+            if (each.playState() == Animation.PlayState.RUNNING && each.overallProgress() != null) return true;
+        }
+        return false;
+    }
+
+    private boolean animationsPlaying() {
+        for (Animation each : getAnimations(true)) {
+            if (each.playState() == Animation.PlayState.RUNNING && each.overallProgress() != null) return true;
+        }
+        return false;
     }
 
     @Override
@@ -478,6 +910,16 @@ public class UIElement extends UINode implements EventTarget, Styleable {
     }
 
     /** Sets, reporting one {@code attributeChanged}; a value equal to the current one reports nothing. */
+    @Override
+    @Nullable
+    public String attributeText(String name) {
+        Attribute<?> key = Attribute.named(name);
+        if (key == null) return null;
+        Object value = get(key);
+        if (value instanceof Enum<?> named) return named.name().toLowerCase(Locale.ROOT).replace('_', '-');
+        return value == null ? null : value.toString();
+    }
+
     public <T> UIElement set(Attribute<T> key, T value) {
         Objects.requireNonNull(key, "key");
         Object current = attributes.containsKey(key) ? attributes.get(key) : key.initial();
@@ -500,11 +942,340 @@ public class UIElement extends UINode implements EventTarget, Styleable {
             if (key == Attribute.SCROLL_EXEMPT && box != null) box.tree().transformsChanged(box);
             if (key != Attribute.THEME) invalidateStyleMatch();
             else if (document != null) document.styles().onThemeSet(this);
+            // An attribute selector can reach anywhere from here, `:has()` upward too: only for a name a sheet asks
+            if (document != null && document.styles().readsAttribute(key.name())) {
+                UIElement top = this;
+                while (top.parent() instanceof UIElement above) top = above;
+                top.markSubtreeDirty(document.styles());
+            }
+            if (key == Attribute.LANG) {
+                for (UIElement at : composedSubtree()) at.languageChanged();
+            }
+            attributeSet(key);
             m.observe(() -> TreeObserver.Dispatch.attributeChanged(observer, this));
         } finally {
             m.end();
         }
         return this;
+    }
+
+    /**
+     * The language here, a BCP 47 tag: the nearest {@link Attribute#LANG} up the composed tree; empty where none
+     * says.
+     */
+    public final String contentLanguage() {
+        for (UIElement at = this; at != null; at = at.composedParent()) {
+            String lang = at.get(Attribute.LANG);
+            if (!lang.isEmpty()) return lang;
+        }
+        return "";
+    }
+
+    /** {@link #contentLanguage} may have changed, here or above. */
+    protected void languageChanged() {
+    }
+
+    /** After {@link #set} changed {@code key}, for an element whose drawing reads attributes. */
+    protected void attributeSet(Attribute<?> key) {
+        if (document != null) document.countersStale();
+        if (generatedBefore != null || generatedAfter != null) generatedContentChanged();     // content: attr()
+    }
+
+    /**
+     * Whether a {@code ::before} or {@code ::after} here gets an element of its own, laid out before or after the
+     * children. Not where an element draws its content itself: text splices the strings into its own.
+     */
+    @Override
+    public boolean generatesBoxes() {
+        return pseudoName == null && !(this instanceof Measurable) && !(this instanceof UISlot);
+    }
+
+    @Override
+    public void generatedContentChanged() {
+        if (!generatesBoxes() || document == null) return;
+        generatedBefore = generate(generatedBefore, GeneratedContent.BEFORE);
+        generatedAfter = generate(generatedAfter, GeneratedContent.AFTER);
+        generatedMarker = generate(generatedMarker, GeneratedContent.MARKER);
+    }
+
+    /** The text {@link CounterWalk} counted for a list item's {@code ::marker}. */
+    @Nullable
+    private String countedMarkerText;
+
+    /** Takes the marker a list item counts to, null for none; whether it moved. */
+    boolean countedListMarker(@Nullable String text) {
+        if (Objects.equals(countedMarkerText, text)) return false;
+        countedMarkerText = text;
+        return true;
+    }
+
+    /** The element this is the {@code ::backdrop} of, and the backdrop this has. */
+    @Nullable
+    private UIElement backdropFor, backdrop;
+
+    /** Makes {@code behind} this element's {@code ::backdrop}: it takes those rules besides its own. */
+    protected void setBackdrop(UIElement behind) {
+        backdrop = behind;
+        behind.backdropFor = this;
+    }
+
+    @Override
+    @Nullable
+    public Styleable backdropOf() {
+        return backdropFor;
+    }
+
+    /** Whether this generated box shows a picture. */
+    private boolean pictureBox;
+
+    /** What {@code counter()} and the quote words come to here, as {@link CounterWalk} last found them. */
+    @Nullable
+    private String countedBefore, countedAfter;
+
+    /** The string {@code pseudo}'s {@code content} writes here, or null for none. */
+    @Nullable
+    protected String generatedString(String pseudo, GeneratedContent content) {
+        if (!content.counts()) return content.text(this::attributeText);
+        return GeneratedContent.BEFORE.equals(pseudo) ? countedBefore : countedAfter;
+    }
+
+    /** Takes what {@code pseudo} counts to; whether it moved. */
+    boolean counted(String pseudo, @Nullable String text) {
+        boolean before = GeneratedContent.BEFORE.equals(pseudo);
+        if (Objects.equals(before ? countedBefore : countedAfter, text)) return false;
+        if (before) countedBefore = text;
+        else countedAfter = text;
+        return true;
+    }
+
+    @Nullable
+    private UIElement generatedBox(String pseudo) {
+        return GeneratedContent.BEFORE.equals(pseudo) ? generatedBefore
+                : GeneratedContent.AFTER.equals(pseudo) ? generatedAfter : generatedMarker;
+    }
+
+    /** {@code pseudo}'s {@code content} now: what an animation on its box shows, else what the rules in {@code style} say. */
+    final GeneratedContent pseudoContent(String pseudo, HighlightStyle style) {
+        if (style.isEmpty()) return GeneratedContent.NONE;
+        UIElement box = generatedBox(pseudo);
+        if (box != null && box.getStyle().isAnimated(StylePropertyRegistry.CONTENT)) {
+            GeneratedContent shown = box.computedStyle().get(StylePropertyRegistry.CONTENT);
+            // Taking the box away would end the animation that said so
+            if (shown != GeneratedContent.NONE) return shown;
+        }
+        return style.get(StylePropertyRegistry.CONTENT, GeneratedContent.NONE);
+    }
+
+    /** One of {@code pseudo}'s {@code counter-*} now: its box's own, whose variables can be animated, once it has been styled. */
+    final CounterChanges pseudoCounters(String pseudo, HighlightStyle style, StyleProperty<CounterChanges> property) {
+        UIElement box = generatedBox(pseudo);
+        return box != null && box.getStyle().containsCandidate(property, slot -> true) ? box.computedStyle().get(property)
+                : style.get(property, CounterChanges.NONE);
+    }
+
+    /** {@code had}, made, kept or removed as {@code pseudo}'s {@code content} now says. */
+    @Nullable
+    private UIElement generate(@Nullable UIElement had, String pseudo) {
+        HighlightStyle style = document.styles().highlightStyle(this, pseudo);
+        GeneratedContent wanted = pseudoContent(pseudo, style);
+        String picture = wanted.picture();
+        String content = picture != null ? picture : generatedString(pseudo, wanted);
+        if (GeneratedContent.MARKER.equals(pseudo)) {
+            // A list item's marker is its count unless a rule writes one; nothing else has a marker
+            if (countedMarkerText == null) content = null;
+            else if (wanted == GeneratedContent.NONE) content = countedMarkerText;
+        }
+        UIElement made = had;
+        // A box that shows the other kind of content is made again
+        if (made != null && (content == null || made.pictureBox != (picture != null))) {
+            if (made == generatedBefore) generatedBefore = null;
+            else if (made == generatedAfter) generatedAfter = null;
+            else generatedMarker = null;
+            generatedRoot.remove(made);
+            structureChanged();
+            made = null;
+        }
+        if (content == null) return null;
+        if (made == null) {
+            made = GeneratedBox.create(picture != null);
+            if (made == null) return null;
+            made.pictureBox = picture != null;
+            made.pseudoName = pseudo;
+            if (generatedRoot == null) {
+                generatedRoot = new ShadowRoot(this, false);
+                generatedRoot.propagate(document, true, null);
+            }
+            // The field first: the new element is matched against this one the moment it joins
+            if (GeneratedContent.BEFORE.equals(pseudo)) generatedBefore = made;
+            else if (GeneratedContent.AFTER.equals(pseudo)) generatedAfter = made;
+            else generatedMarker = made;
+            generatedRoot.append(made);
+            structureChanged();
+        }
+        // A marker's trailing space is its gap from the text: not one to be trimmed away
+        if (GeneratedContent.MARKER.equals(pseudo) && content.endsWith(" ")) {
+            content = content.substring(0, content.length() - 1) + '\u00A0';
+        }
+        ((GeneratedBox) made).generate(content);
+        // Inside, a marker is the item's first word; outside, the default rule hangs it before the item
+        if (GeneratedContent.MARKER.equals(pseudo)) {
+            boolean inside = "inside".equals(computedStyle().get(WebCompat.LIST_STYLE_POSITION));
+            if (inside) made.layout(l -> l.positionType(TaffyPosition.RELATIVE).rightAuto());
+            else made.getStyle().clearInline();
+        }
+        return made;
+    }
+
+    @Override
+    @Nullable
+    public Styleable generatedFor() {
+        if (generatedOrigin != null) return generatedOrigin;
+        return pseudoName != null && parent instanceof ShadowRoot root ? root.host() : null;
+    }
+
+    @Override
+    public boolean isPseudo(String name) {
+        if (pseudoName == null) return false;
+        if (name.equals(pseudoName)) return true;
+        if (!pseudoName.startsWith("::scroll-button(")) return false;
+        boolean first = pseudoName.endsWith("(up)") || pseudoName.endsWith("(left)");
+        return name.equals("::scroll-button(*)")
+                || pagesAlong && name.equals(first ? "::scroll-button(prev)" : "::scroll-button(next)");
+    }
+
+    // ── Carousel controls. @see ScrollControls ──────────────────────────────
+
+    @Nullable
+    private ScrollControls scrollControls;
+    @Nullable
+    private PseudoClasses target;
+    private boolean linked;
+
+    @Override
+    public void scrollControlsChanged() {
+        scrollControls = ScrollControls.update(this, scrollControls);
+    }
+
+    @Override
+    public boolean hasScrollControls() {
+        return scrollControls != null;
+    }
+
+    /** Its {@code ::scroll-marker-group} and {@code ::scroll-button()}s, or null. For the box tree. */
+    @Nullable
+    public final ScrollControls scrollControls() {
+        return scrollControls;
+    }
+
+    /** Hosts {@code control} out of sight of anything walking this element's children, as a {@code ::before} is. */
+    final void addControl(UIElement control, String pseudo) {
+        control.pseudoName = pseudo;
+        if (generatedRoot == null) {
+            generatedRoot = new ShadowRoot(this, false);
+            generatedRoot.propagate(document, true, null);
+        }
+        generatedRoot.append(control);
+    }
+
+    final void removeControl(UIElement control) {
+        if (generatedRoot != null) generatedRoot.remove(control);
+    }
+
+    /** For a scroll button: whether it goes the way its container's content runs, as {@code prev} and {@code next} do. */
+    private boolean pagesAlong;
+
+    final void setPagesAlong(boolean along) {
+        if (pagesAlong == along) return;
+        pagesAlong = along;
+        StyleEngine engine = styleEngine();
+        if (engine != null) engine.markDirty(this);
+    }
+
+    /** True the first time, so a link is listened to once. */
+    final boolean followsLink() {
+        if (linked) return false;
+        return linked = true;
+    }
+
+    final void setTarget(@Nullable PseudoClasses state) {
+        if (target == state) return;
+        PseudoClasses was = target;
+        target = state;
+        if (was != null) invalidateStateMatch(was);
+        if (state != null) invalidateStateMatch(state);
+    }
+
+    @Override
+    public boolean isTargetCurrent() {
+        return target == PseudoClasses.TARGET_CURRENT;
+    }
+
+    @Override
+    public boolean isTargetBefore() {
+        return target == PseudoClasses.TARGET_BEFORE;
+    }
+
+    @Override
+    public boolean isTargetAfter() {
+        return target == PseudoClasses.TARGET_AFTER;
+    }
+
+    @Override
+    @Nullable
+    public String generatedName() {
+        return pseudoName;
+    }
+
+    @Override
+    @Nullable
+    public Styleable containerAbove(String name) {
+        for (UIElement at = composedParent(); at != null; at = at.composedParent()) {
+            ComputedStyle style = at.computedStyle();
+            if (style.get(StylePropertyRegistry.CONTAINER_TYPE) == ContainerType.NORMAL) continue;
+            if (name.isEmpty() || List.of(style.get(StylePropertyRegistry.CONTAINER_NAME).split("\\s+")).contains(name)) {
+                return at;
+            }
+        }
+        return null;
+    }
+
+    @Override
+    @Nullable
+    public Styleable scrollStateContainerAbove(String name) {
+        for (UIElement at = composedParent(); at != null; at = at.composedParent()) {
+            ComputedStyle style = at.computedStyle();
+            if (style.get(StylePropertyRegistry.CONTAINER_TYPE) != ContainerType.SCROLL_STATE) continue;
+            if (name.isEmpty() || List.of(style.get(StylePropertyRegistry.CONTAINER_NAME).split("\\s+")).contains(name)) {
+                return at;
+            }
+        }
+        return null;
+    }
+
+    @Override
+    public boolean scrollStateHolds(String feature, String value) {
+        return ScrollStates.holds(this, feature, value);
+    }
+
+    @Override
+    public long scrollStateSignature() {
+        return ScrollStates.signature(this);
+    }
+
+    @Override
+    public float[] contentSize() {
+        Box laid = box();
+        return laid == null ? new float[] {Float.NaN, Float.NaN} : new float[] {laid.contentBoxWidth(),
+                laid.height() - laid.border().top - laid.border().bottom - laid.padding().top - laid.padding().bottom};
+    }
+
+    @Override
+    public boolean markContents(StyleEngine engine) {
+        if (document == null) return false;
+        for (UIElement inside : composedSubtree()) {
+            if (inside != this) engine.markDirty(inside);
+        }
+        return true;
     }
 
     /** Every key something has set on this node, for the codec. */
@@ -1029,8 +1800,42 @@ public class UIElement extends UINode implements EventTarget, Styleable {
                 for (UIElement node : composedSubtree()) engine.markFontRelative(node);
             }
         }
+        // `currentcolor` here and below is of the colour that moved
+        if (property == StylePropertyRegistry.COLOR && oldValue != null) {
+            StyleEngine engine = styleEngine();
+            if (engine != null) {
+                for (UIElement node : composedSubtree()) engine.markColorRelative(node);
+            }
+        }
+        // `bolder` and `lighter` below are of the weight that moved
+        if (property == StylePropertyRegistry.FONT_WEIGHT && oldValue != null) {
+            StyleEngine engine = styleEngine();
+            if (engine != null) {
+                for (UIElement node : composedSubtree()) engine.markWeightRelative(node);
+            }
+        }
+        // A generated box's own animation can change what its owner writes in it
+        if (pseudoName != null && oldValue != null && document != null && generatedFor() instanceof UIElement owner) {
+            boolean content = property == StylePropertyRegistry.CONTENT;
+            if (content) owner.generatedContentChanged();
+            if (content || property == StylePropertyRegistry.COUNTER_RESET || property == StylePropertyRegistry.COUNTER_SET
+                    || property == StylePropertyRegistry.COUNTER_INCREMENT) document.countersStale();
+        }
         // display: none is a structural fact -- a box exists or it does not.
         if (property == LayoutProperties.DISPLAY) displayChanged();
+        // The box tree hosts siblings in `order`, so a change re-hosts them
+        if (property == StylePropertyRegistry.ORDER) structureChanged();
+        // content-visibility: hidden takes the contents' boxes away, so it changes what the box tree walks
+        if (property == WebCompat.CONTENT_VISIBILITY) structureChanged();
+        // Decorations are drawn by the text below, whose own style doesn't change with them
+        // The line is read alone: computedStyle() here would build the whole style on every colour change
+        var decoration = property == StylePropertyRegistry.COLOR
+                ? getStyle().getComputed(StylePropertyRegistry.TEXT_DECORATION_LINE) : null;
+        if (property == StylePropertyRegistry.TEXT_DECORATION_LINE
+                || property == StylePropertyRegistry.TEXT_DECORATION_COLOR
+                || decoration != null && !decoration.isEmpty()) {
+            for (UIElement node : composedSubtree()) node.repaint();
+        }
         // RESIZE IS AMBIENT, like overflow making any element a scroll container. The engine says WHEN
         // the handles should exist; the widget layer supplies them. @see ResizeHandles
         if (property == StylePropertyRegistry.RESIZE) {
@@ -1073,8 +1878,8 @@ public class UIElement extends UINode implements EventTarget, Styleable {
      * Marks this node and everything a rule could reach THROUGH it.
      *
      * <p><b>Descendants too, and the old engine said why.</b> A descendant selector can key off this
-     * node's own state or classes — {@code checkbox:checked .__mark__},
-     * {@code .__configurator-group__.__collapsed__ > .__content__} — so a change here decides
+     * node's own state or classes — {@code checkbox:checked::part(mark)},
+     * {@code configuratorgroup:state(collapsed) > .config-group-content} — so a change here decides
      * which rules apply further down. Marking only this node leaves every descendant holding the
      * match it made under the PREVIOUS state, permanently.</p>
      *
@@ -1249,6 +2054,7 @@ public class UIElement extends UINode implements EventTarget, Styleable {
      * what {@code :host(...)} rules choose in its own shadow tree, and, if it is a slot, what is in it.
      */
     private void markThrough(StyleEngine engine) {
+        if (backdrop != null && backdrop.styleEngine() == engine) engine.markDirty(backdrop);
         if (shadowRoot != null) {
             markExposedParts(shadowRoot, engine);
             InvalidationSet below = engine.reachBelowHost();
@@ -1259,6 +2065,9 @@ public class UIElement extends UINode implements EventTarget, Styleable {
             }
         }
         if (this instanceof UISlot slot) slot.markSlotted(engine);
+        if (generatedRoot != null) {
+            for (UIElement box : generatedRoot.children) engine.markDirty(box);
+        }
     }
 
     /**
@@ -1343,8 +2152,8 @@ public class UIElement extends UINode implements EventTarget, Styleable {
     private Set<String> customStates = Collections.emptySet();
 
     /**
-     * Turns a state of this element's own on or off. CSS reads it with {@code :state()}, and only the element's own
-     * class can change it: the web's {@code ElementInternals.states}.
+     * Turns a state of this element's own on or off. CSS reads it with {@code :state()}, as the web's
+     * {@code ElementInternals.states}.
      *
      * <pre>{@code
      * public class QuestSlot extends UIElement {
@@ -1359,7 +2168,13 @@ public class UIElement extends UINode implements EventTarget, Styleable {
      * .board::part(slot):state(locked)    { opacity: 0.5; }
      * }</pre>
      *
+     * <p>An element that is built from others can set theirs:</p>
+     * <pre>{@code
+     * row.setState("selected", row == chosen);     // .quest-row:state(selected)
+     * }</pre>
+     *
      * <ul>
+     *   <li>Set a state only on your own elements and the ones you made. Another class's states are its own.</li>
      *   <li>The name has no colon, and is a CSS name: letters, numbers, {@code -} and {@code _}, not starting with a
      *       number.</li>
      *   <li>It is never saved or sent, as {@code :hover} is not. Set it on each side from what is.</li>
@@ -1368,7 +2183,7 @@ public class UIElement extends UINode implements EventTarget, Styleable {
      *
      * @throws IllegalArgumentException for a name that is not a CSS name
      */
-    protected final void setState(String name, boolean on) {
+    public final void setState(String name, boolean on) {
         if (!CssSyntax.isName(name)) {
             throw new IllegalArgumentException("a state's name is a CSS name with no colon, such as 'locked': " + name);
         }
@@ -1603,11 +2418,33 @@ public class UIElement extends UINode implements EventTarget, Styleable {
      * {@code IMPORTANT} from 74 sites. @see Attribute#HIDDEN
      */
     public UIElement setDisplayed(boolean displayed) {
-        return set(Attribute.HIDDEN, !displayed);
+        boolean was = isDisplayed();
+        set(Attribute.HIDDEN, !displayed);
+        // Shown again, as after display: none: its next style is a first one, so nothing transitions from what it held
+        // while hidden, and @starting-style applies
+        UIDocument at = document();
+        if (displayed && !was && at != null) at.styles().arriving(this);
+        return this;
     }
 
     public final boolean isDisplayed() {
         return !get(Attribute.HIDDEN);
+    }
+
+    /**
+     * What a pointer at world point {@code (worldX, worldY)}, which fell on this element's box, is over: this element, or
+     * one of its descendants that have no box of their own. An {@code svg} answers the shape under the point.
+     */
+    public UIElement refineHit(float worldX, float worldY) {
+        return this;
+    }
+
+    /**
+     * Whether the element has a box of its own. An element that says no is styled and sits in the tree but is never laid
+     * out or painted by the box tree: whatever holds it draws it, as an {@code svg} element draws its shapes.
+     */
+    public boolean hasLayoutBox() {
+        return true;
     }
 
     /** @see Attribute#SCROLL_EXEMPT */
@@ -1732,6 +2569,18 @@ public class UIElement extends UINode implements EventTarget, Styleable {
         return scrollLeft;
     }
 
+    private float scrolledX, scrolledY;
+
+    /** The way the last scroll went across: -1 left, 1 right, 0 before any. */
+    public final float lastScrolledX() {
+        return scrolledX;
+    }
+
+    /** The way the last scroll went down: -1 up, 1 down, 0 before any. */
+    public final float lastScrolledY() {
+        return scrolledY;
+    }
+
     public final float scrollTop() {
         return scrollTop;
     }
@@ -1739,12 +2588,18 @@ public class UIElement extends UINode implements EventTarget, Styleable {
     /** The box's, once it has clamped against the content it laid out. */
     public final void setScrollOffsets(float left, float top) {
         if (left == scrollLeft && top == scrollTop) return;
+        // The way it went, for scroll-state(scrolled: ...)
+        if (left != scrollLeft) scrolledX = Math.signum(left - scrollLeft);
+        if (top != scrollTop) scrolledY = Math.signum(top - scrollTop);
         this.scrollLeft = left;
         this.scrollTop = top;
         // What the box hosts moves, which only a recompose of this box shows. Widgets write offsets
         // directly during a thumb drag, so the box's own setter is not the only way in.
         Box box = box();
         if (box != null) box.tree().transformsChanged(box);
+        // A `local` background moves with the contents, so this element's own picture changed too
+        if (box != null && computedStyle().get(StylePropertyRegistry.BACKGROUND_ATTACHMENT).values()
+                .contains(BackgroundAttachment.LOCAL)) repaint();
     }
 
     /**
@@ -1765,35 +2620,40 @@ public class UIElement extends UINode implements EventTarget, Styleable {
     }
 
     /**
-     * Scrolls this node's content, honouring {@code scroll-behavior}.
+     * Scrolls this node's content to an offset, as the web's {@code scrollTo}: snapped by {@code scroll-snap-type} and
+     * eased by {@code scroll-behavior}.
      *
-     * <p>The behaviour is why this is on the node and {@link Box#setScroll} is not: {@code smooth}
-     * means a timeline, a timeline needs the document's animation service, and a box should not have
-     * to reach for one. A wheel notch and a keyboard page come through here; a scrollbar thumb drag
-     * calls the box directly, because easing toward a thumb the hand is already holding makes it lag
-     * by the animation's duration.</p>
+     * <pre>{@code
+     * list.scrollTo(0f, 0f);        // back to the top
+     * strip.scrollBy(40f, 0f);      // one wheel notch right, to the next snap point if it snaps
+     * }</pre>
+     *
+     * <p>A scrollbar thumb drag calls {@link Box#setScroll} instead: easing toward a thumb the hand is holding makes
+     * it lag by the animation's duration.</p>
      */
     public final void scrollTo(float left, float top) {
-        Box b = box();
-        if (b == null) return;
-        UIDocument doc = document();
-        ScrollBehavior behaviour = computedStyle().get(StylePropertyRegistry.SCROLL_BEHAVIOR);
-        if (doc == null || behaviour != ScrollBehavior.SMOOTH) {
-            b.setScroll(left, top);
-            return;
-        }
-        float targetLeft = Math.max(0f, Math.min(b.maxScrollLeft(), left));
-        float targetTop = Math.max(0f, Math.min(b.maxScrollTop(), top));
-        float fromLeft = scrollLeft;
-        float fromTop = scrollTop;
-        if (targetLeft == fromLeft && targetTop == fromTop) return;
-        float duration = Math.max(0.01f, computedStyle().get(StylePropertyRegistry.SCROLL_DURATION));
-        doc.animation().start(duration, CgEasings.LINEAR, t -> {
-            Box live = box();
-            if (live != null) {
-                live.setScroll(fromLeft + (targetLeft - fromLeft) * t, fromTop + (targetTop - fromTop) * t);
-            }
-        }, null);
+        if (box() != null) scrollState().scroll(left, top, false);
+    }
+
+    /**
+     * Scrolls by an amount from where the scroll is heading, so notches in quick succession add up. A snapping
+     * container goes on to the next point that way, and stops at a {@code scroll-snap-stop: always}.
+     */
+    public final void scrollBy(float left, float top) {
+        if (box() == null) return;
+        ScrollState state = scrollState();
+        state.scroll(state.aimLeft() + left, state.aimTop() + top, true);
+    }
+
+    /** What this node's scrolling remembers between frames, made on first use. */
+    public final ScrollState scrollState() {
+        if (scrollState == null) scrollState = new ScrollState(this);
+        return scrollState;
+    }
+
+    /** Whether {@link #scrollState} has been made: nothing has scrolled or snapped here otherwise. */
+    public final boolean scrolled() {
+        return scrollState != null;
     }
 
     // ── The fluent style writers ─────────────────────────────────────────────
@@ -1931,10 +2791,10 @@ public class UIElement extends UINode implements EventTarget, Styleable {
     // overrides one method; nothing has to be implemented, registered or looked up to be resizable.
 
     /** On a node whose WIDTH the reader has taken. @see #markUserSized */
-    public static final String USER_SIZED_WIDTH_CLASS = "__user-sized-width__";
+    public static final String USER_SIZED_WIDTH_STATE = "user-sized-width";
 
     /** On a node whose HEIGHT the reader has taken. @see #markUserSized */
-    public static final String USER_SIZED_HEIGHT_CLASS = "__user-sized-height__";
+    public static final String USER_SIZED_HEIGHT_STATE = "user-sized-height";
 
     /**
      * The box a resize is kept inside, or {@code null} for no clamp.
@@ -2072,18 +2932,18 @@ public class UIElement extends UINode implements EventTarget, Styleable {
      * rather than a pseudo-class.</p>
      */
     public void markUserSized(boolean width, boolean height) {
-        if (width) addClass(USER_SIZED_WIDTH_CLASS);
-        if (height) addClass(USER_SIZED_HEIGHT_CLASS);
+        if (width) setState(USER_SIZED_WIDTH_STATE, true);
+        if (height) setState(USER_SIZED_HEIGHT_STATE, true);
     }
 
     /** @see #markUserSized */
     public boolean isUserSizedWidth() {
-        return hasClass(USER_SIZED_WIDTH_CLASS);
+        return hasState(USER_SIZED_WIDTH_STATE);
     }
 
     /** @see #markUserSized */
     public boolean isUserSizedHeight() {
-        return hasClass(USER_SIZED_HEIGHT_CLASS);
+        return hasState(USER_SIZED_HEIGHT_STATE);
     }
 
     /**
@@ -2100,8 +2960,8 @@ public class UIElement extends UINode implements EventTarget, Styleable {
      */
     public void clearUserSizing() {
         if (!isUserSizedWidth() && !isUserSizedHeight()) return;
-        removeClass(USER_SIZED_WIDTH_CLASS);
-        removeClass(USER_SIZED_HEIGHT_CLASS);
+        setState(USER_SIZED_WIDTH_STATE, false);
+        setState(USER_SIZED_HEIGHT_STATE, false);
         getStyle().removeCandidates(LayoutProperties.WIDTH, slot -> slot.origin() == StyleOrigin.INLINE);
         getStyle().removeCandidates(LayoutProperties.HEIGHT, slot -> slot.origin() == StyleOrigin.INLINE);
     }

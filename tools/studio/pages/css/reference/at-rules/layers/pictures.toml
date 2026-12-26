@@ -1,0 +1,296 @@
+# The pictures in docs/css/reference/at-rules/layers.md, in order.
+#   python tools/studio/studio.py take css/reference/at-rules/layers
+#
+# One cast all through: a slate shop card with a Buy button. Each layer gives the button a whole look of its own, so the
+# winner shows without reading a label: the shared kit's gray square, the theme's gold round button, the event's purple
+# pill. A panel's label is its exact CSS (`rules`), or the words that name it where the page shows the CSS above it.
+# Taken at scale 4, as text/fonts' cards are, so the cards are the same size on the page.
+
+page = "docs/css/reference/at-rules/layers.md"
+images = "docs/images/css/reference/at-rules/layers"
+examples = []
+
+[defaults]
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card shop", children = [{ kind = "button", id = "buy", text = "Buy" }] }] }] }
+window = [20, 40, 700, 420]
+crop = ".scene"
+scale = 4
+cursor = false
+
+# ── The fight layers end ─────────────────────────────────────────────────────────────────────────────────────────────
+
+[[picture]]
+name = "overview"
+columns = 2
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 360px; height: 180px; align-items: center; justify-content: center; background: #1e2227; }
+.card { width: 330px; height: 140px; align-items: center; justify-content: center; background: #475569; }
+.card > * { width: 180px; height: 70px; font-size: 32px; }
+
+button {
+    background: #d9a93f;
+    color: #2b2118;
+    border-radius: 12px;
+}
+"""
+panel = [
+    { label = "both rules as they are", first = ".shop #buy {\n    background: #6b7280;\n    color: white;\n    border-radius: 0;\n}" },
+    { label = "the shared rule in a layer", first = "@layer shared {\n    .shop #buy {\n        background: #6b7280;\n        color: white;\n        border-radius: 0;\n    }\n}" },
+]
+
+# ── The order line ───────────────────────────────────────────────────────────────────────────────────────────────────
+
+[[picture]]
+name = "order"
+columns = 2
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 360px; height: 180px; align-items: center; justify-content: center; background: #1e2227; }
+.card { width: 330px; height: 140px; align-items: center; justify-content: center; background: #475569; }
+.card > * { width: 180px; height: 70px; font-size: 32px; }
+
+@layer kit, theme, event;
+
+@layer kit {
+    .shop #buy {
+        background: #6b7280;
+        color: white;
+        border-radius: 0;
+    }
+}
+
+@layer theme {
+    .shop button {
+        background: #d9a93f;
+        color: #2b2118;
+        border-radius: 12px;
+    }
+}
+
+@layer event {
+    button {
+        background: #7c3aed;
+        color: #fde68a;
+        border-radius: 999px;
+    }
+}
+"""
+panel = [
+    { label = "@layer kit, theme, event;" },
+    { label = "@layer event, theme, kit;", change = [["@layer kit, theme, event;", "@layer event, theme, kit;"]] },
+    { label = "@layer kit, event, theme;", change = [["@layer kit, theme, event;", "@layer kit, event, theme;"]] },
+]
+
+# ── A block with a name, written again ───────────────────────────────────────────────────────────────────────────────
+
+[[picture]]
+name = "named-block"
+columns = 2
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 360px; height: 180px; align-items: center; justify-content: center; background: #1e2227; }
+.card { width: 330px; height: 140px; align-items: center; justify-content: center; background: #475569; }
+.card > * { width: 180px; height: 70px; font-size: 32px; }
+
+@layer kit, theme;
+
+@layer theme {
+    .shop button {
+        background: #d9a93f;
+        color: #2b2118;
+    }
+}
+"""
+panel = [
+    { label = "without the kit block" },
+    { label = "with the kit block written last", rules = "@layer kit {\n    .shop #buy {\n        background: #6b7280;\n        color: white;\n        border-radius: 999px;\n    }\n}" },
+]
+
+# ── A block with no name ─────────────────────────────────────────────────────────────────────────────────────────────
+
+[[picture]]
+name = "unnamed-block"
+columns = 2
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 360px; height: 180px; align-items: center; justify-content: center; background: #1e2227; }
+.card { width: 330px; height: 140px; align-items: center; justify-content: center; background: #475569; }
+.card > * { width: 180px; height: 70px; font-size: 32px; }
+
+@layer theme {
+    .shop button {
+        background: #d9a93f;
+        color: #2b2118;
+        border-radius: 12px;
+    }
+}
+"""
+panel = [
+    { label = "written after the theme layer", rules = "@layer {\n    button {\n        background: #7c3aed;\n        color: #fde68a;\n        border-radius: 999px;\n    }\n}" },
+    { label = "written before the theme layer", first = "@layer {\n    button {\n        background: #7c3aed;\n        color: #fde68a;\n        border-radius: 999px;\n    }\n}" },
+]
+
+# ── A layer inside a layer ───────────────────────────────────────────────────────────────────────────────────────────
+
+[[picture]]
+name = "nested"
+columns = 2
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 360px; height: 180px; align-items: center; justify-content: center; background: #1e2227; }
+.card { width: 330px; height: 140px; align-items: center; justify-content: center; background: #475569; }
+.card > * { width: 180px; height: 70px; font-size: 32px; }
+
+@layer theme {
+    .shop button {
+        background: #d9a93f;
+        color: #2b2118;
+        border-radius: 12px;
+    }
+
+    @layer buttons {
+        .shop #buy {
+            background: #7c3aed;
+            color: #fde68a;
+            border-radius: 999px;
+        }
+    }
+}
+"""
+panel = [
+    { label = "only the buttons layer inside theme", change = [[".shop button {\n        background: #d9a93f;\n        color: #2b2118;\n        border-radius: 12px;\n    }\n", ""]] },
+    { label = "with theme's own rule" },
+]
+
+# ── !important ───────────────────────────────────────────────────────────────────────────────────────────────────────
+
+[[picture]]
+name = "important"
+columns = 2
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 360px; height: 180px; align-items: center; justify-content: center; background: #1e2227; }
+.card { width: 330px; height: 140px; align-items: center; justify-content: center; background: #475569; }
+.card > * { width: 180px; height: 70px; font-size: 32px; color: white; border-radius: 12px; }
+
+@layer kit, theme;
+
+@layer kit {
+    .shop #buy {
+        background: #6b7280 !important;
+    }
+}
+
+@layer theme {
+    .shop button {
+        background: #d9a93f !important;
+    }
+}
+"""
+panel = [
+    { label = "without !important", change = [["#6b7280 !important", "#6b7280"], ["#d9a93f !important", "#d9a93f"]] },
+    { label = "with !important on both" },
+]
+
+[[picture]]
+name = "important-outside"
+columns = 2
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 360px; height: 180px; align-items: center; justify-content: center; background: #1e2227; }
+.card { width: 330px; height: 140px; align-items: center; justify-content: center; background: #475569; }
+.card > * { width: 180px; height: 70px; font-size: 32px; color: white; border-radius: 12px; }
+
+@layer kit {
+    .shop #buy {
+        background: #6b7280 !important;
+    }
+}
+
+button {
+    background: #7c3aed !important;
+}
+"""
+panel = [
+    { label = "without !important", change = [["#6b7280 !important", "#6b7280"], ["#7c3aed !important", "#7c3aed"]] },
+    { label = "with !important on both" },
+]
+
+# ── Built-in styles ──────────────────────────────────────────────────────────────────────────────────────────────────
+
+[[picture]]
+name = "built-in"
+columns = 2
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 360px; height: 180px; align-items: center; justify-content: center; background: #1e2227; }
+.card { width: 330px; height: 140px; align-items: center; justify-content: center; background: #475569; }
+.card > * { width: 180px; height: 70px; font-size: 32px; }
+"""
+panel = [
+    { label = "no CSS of yours" },
+    { rules = "@layer kit {\n    * {\n        background: #6b7280;\n        border-radius: 0;\n    }\n}" },
+]
+
+# ── A theme's rules ──────────────────────────────────────────────────────────────────────────────────────────────────
+
+[[picture]]
+name = "theme"
+columns = 2
+also = { "theme/mymod:shop" = { css = """/*
+ * @theme   Shop
+ * @id      mymod:shop
+ * @kind    dark
+ * @extends crystalgui:crystal-dark
+ */
+
+theme {
+}
+
+button {
+    background: #0f766e;
+    color: white;
+    border-radius: 4px;
+}
+""" } }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 360px; height: 180px; align-items: center; justify-content: center; background: #1e2227; }
+.card { width: 330px; height: 140px; align-items: center; justify-content: center; background: #475569; }
+.card > * { width: 180px; height: 70px; font-size: 32px; }
+
+@layer kit {
+    .shop #buy {
+        background: #6b7280;
+        color: white;
+        border-radius: 0;
+    }
+}
+"""
+panel = [
+    { label = "in no theme" },
+    { label = "in the theme with its own button rule", do = [["theme", ".card", "mymod:shop"]] },
+]
+
+# ── @import ... layer() ──────────────────────────────────────────────────────────────────────────────────────────────
+
+[[picture]]
+name = "import"
+columns = 2
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 360px; height: 180px; align-items: center; justify-content: center; background: #1e2227; }
+.card { width: 330px; height: 140px; align-items: center; justify-content: center; background: #475569; }
+.card > * { width: 180px; height: 70px; font-size: 32px; }
+
+button {
+    background: #d9a93f;
+    color: #2b2118;
+    border-radius: 12px;
+}
+"""
+panel = [
+    { label = "@import \"mymod:ui/styles/kit.css\";", first = "@import \"mymod:ui/styles/kit.css\";" },
+    { label = "@import \"mymod:ui/styles/kit.css\" layer(kit);", first = "@import \"mymod:ui/styles/kit.css\" layer(kit);" },
+]

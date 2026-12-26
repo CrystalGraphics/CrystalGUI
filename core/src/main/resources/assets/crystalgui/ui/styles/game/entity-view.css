@@ -1,0 +1,40 @@
+/* Entity view and label view: an entity, and a title in Minecraft's font.
+ *
+ *   entityview
+ *     ::part(name)          its nametag; EntityView sets its top and size, half a block over the head
+ *   labelview
+ *     ::part(text)          only where no host draws the label
+ *
+ * Every theme has the same --mc-* colours (themes/base.css, Minecraft's own).
+ */
+
+/* The size of the player's square in Minecraft's inventory */
+entityview {
+    width: 49px;
+    height: 70px;
+    flex-shrink: 0;
+}
+
+/* As the game draws a nametag: its background is an eighth of a letter past the words on each side */
+entityview::part(name) {
+    position: absolute;
+    top: 0;
+    align-self: center;
+    padding: 0 0.125em;
+    background: var(--mc-nametag-bg);
+    color: var(--mc-white);
+    font-family: "Minecraft";
+    font-size: 8px;
+    line-height: 1.125;
+    white-space: nowrap;
+}
+
+labelview {
+    flex-shrink: 0;
+
+    &::part(text) {
+        color: var(--mc-label-fg);
+        font-size: 8px;
+        white-space: nowrap;
+    }
+}

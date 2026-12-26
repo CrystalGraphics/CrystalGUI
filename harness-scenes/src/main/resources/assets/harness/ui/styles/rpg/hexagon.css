@@ -1,0 +1,68 @@
+/* The hexagon: the attributes stand behind the fighter, as tall as they are, and each is raised at its own corner. */
+
+@layer rpgcore {
+    .look-hexagon {
+        --reach: 380px;
+
+        .menu-room { background: material(harness:rpg_room, _Turn var(--room-turn), _Line #3f8ea0, _Haze #155f72); }
+
+        .status { background: linear-gradient(0deg, rgb(1 9 14 / 0.8) 90px, rgb(1 9 14 / 0) 260px); }
+
+        .status-chart {
+            display: flex;
+            left: calc(50% - var(--reach)); top: calc(552px - var(--reach)); width: calc(2 * var(--reach)); height: calc(2 * var(--reach));
+        }
+        .status-chart::before {
+            content: ""; position: absolute; inset: 0;
+            background: rgb(1 12 18 / 0.72); clip-path: polygon(25% 6.7%, 75% 6.7%, 100% 50%, 75% 93.3%, 25% 93.3%, 0 50%);
+        }
+        .status-radar::part(fill) { background: rgb(255 255 255 / 0.74); }
+        .stage-disc, .stage-radar, .stage-radar-next, .stage-label { display: none; }
+
+        /* Each attribute at its corner: the name, then what it is and the button */
+        .attributes { position: absolute; left: 50%; top: 552px; width: 0; height: 0; }
+        .row {
+            position: absolute; width: 250px; height: 104px; flex-grow: 0;
+            flex-wrap: wrap; align-content: center; column-gap: 16px;
+            border: none;
+        }
+        .row-colour { display: none; }
+        .row-name { width: 100%; flex-grow: 0; font-size: 26px; font-weight: 600; color: color-mix(in oklab, var(--stat) 62%, white); }
+        .row-value, .row-next { margin: 0; font-family: var(--rpg-font-big); font-size: 60px; font-width: 40%; line-height: 1; }
+        .row-raise { margin: 0; }
+        /* Past the button, so the button stays under the pointer: 88 +10 98 */
+        .row-next { order: 1; }
+        .row:nth-child(1) { left: -464px; top: -390px; }
+        .row:nth-child(2) { left: 214px; top: -390px; }
+        .row:nth-child(3) { left: 404px; top: -52px; }
+        .row:nth-child(4) { left: 214px; top: 286px; }
+        .row:nth-child(5) { left: -464px; top: 286px; }
+        .row:nth-child(6) { left: -654px; top: -52px; }
+        .row:nth-child(1), .row:nth-child(5), .row:nth-child(6) {
+            flex-direction: row-reverse;
+            .row-name { text-align: right; }
+        }
+
+        .status-who { position: absolute; left: 80px; top: 140px; gap: 10px; }
+        .status-reading { position: absolute; left: 80px; top: 372px; gap: 6px; }
+        .status-name { font-size: min(150px, calc(760px / var(--letters, 5))); }
+        .status-power { font-size: 72px; font-width: 40%; }
+        .status-reading .status-race { font-size: 20px; }
+
+        .status-foot { position: absolute; right: 80px; top: 124px; flex-direction: column; align-items: flex-end; gap: 12px; }
+
+        .stats-scroll { right: 80px; top: 372px; width: 220px; }
+        .stat { height: 38px; flex-direction: row; align-items: center; justify-content: space-between; }
+        .stat-value { order: 1; font-size: 20px; }
+
+        .resources-scroll { left: 80px; right: 80px; top: 966px; }
+        .resources { flex-direction: row; gap: 28px; }
+        .resource { width: 0; flex-grow: 1; padding: 0; gap: 8px; }
+        .resource-head { flex-wrap: wrap; column-gap: 6px; row-gap: 0; }
+        .resource-name { font-size: 19px; }
+        .resource-value { font-size: 21px; }
+        .resource-max { font-size: 16px; }
+        .resource-head .status-hint { display: none; }
+        .resource-bar { height: 5px; }
+    }
+}

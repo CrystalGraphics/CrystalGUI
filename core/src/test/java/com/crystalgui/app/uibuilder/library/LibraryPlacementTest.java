@@ -43,15 +43,16 @@ public class LibraryPlacementTest extends UiDocumentTestBase {
     public void openABuilderAndTheLibrary() {
         UIElementRegistry.bootstrap();
         withDefaultStyles();
+        viewport(2 * W, 2 * H);
         model = new UiBuilderDocument(UiBuilderDocument.EMPTY.getBytes(StandardCharsets.UTF_8), "probe:library.cgui");
         group = new UIElement().layout(l -> l.width(200).height(80));
         label = new UIText("words");
         model.root().append(group, label);
 
         editor = new UIBuilderView(model);
-        UIElement canvasHost = new UIElement().layout(l -> l.width(400).height(260));
+        UIElement canvasHost = new UIElement().layout(l -> l.width(800).height(520));
         canvasHost.append(editor.view());
-        UIElement libraryHost = new UIElement().layout(l -> l.width(300).height(300));
+        UIElement libraryHost = new UIElement().layout(l -> l.width(600).height(600));
         library = new LibraryPanel(LibraryCatalog.current());
         libraryHost.append(library);
         hierarchy = new HierarchyPanel(editor.surface());

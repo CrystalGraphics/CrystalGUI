@@ -1,0 +1,154 @@
+# The pictures in docs/css/core/07-inheritance.md, in the order the page shows them.
+#   python tools/studio/studio.py take css/core/07-inheritance
+#
+# The page starts from the starter board (docs/examples/css/core/starter). The game runs docs/examples/css/core/starter, which has
+# the page's finished files. Step 5 quotes the built-in rule for buttons; it isn't the reader's, so it's removed.
+
+page = "docs/css/core/07-inheritance.md"
+images = "docs/images/css/core/07-inheritance"
+examples = ["css/core/starter"]
+scene = "default"
+
+[defaults]
+app = "wolfquest:quest"
+sheet = "wolfquest:quest"
+window = [280, 140, 800, 480]
+# The board needs an 800 by 480 window, which only fits on the screen with some room around it below scale 2
+scale = 1.5
+crop = "window"
+around = 24
+do = [["click", ".panel .accept"], ["away"], ["wait", 1]]
+
+[lesson]
+starter = "docs/examples/css/core/starter"
+sheet = "src/main/resources/assets/wolfquest/ui/styles/quest.css"
+remove = { 5 = ["button"], 7 = [".board .accept"] }
+
+# Where you'd use it: four small game UIs
+
+[[picture]]
+name = "make"
+on = ".scene"
+crop = ".scene"
+around = 0
+columns = 2
+scale = 3
+window = [20, 20, 640, 400]
+cursor = false
+do = []
+css = '''
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 280px; height: 220px; position: relative; align-items: center; justify-content: center; background: #2b3445; }
+text { color: #f8fafc; font-size: 15px; white-space: nowrap; }
+
+'''
+panel = [
+    { label = "a whisper", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "box", children = [{ kind = "text", text = "Luna whispers:" }, { kind = "text", text = "Meet me by the old well." }, { kind = "text", text = "Tell nobody." }] }] }] }, rules = '''
+.box { width: 220px; padding: 14px; gap: 6px; border-radius: 14px; background: #2a2140; color: #cbb0ff; font-style: italic; }
+text { color: inherit; font-size: 17px; }
+''' },
+    { label = "an item's description", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "box", children = [{ kind = "text", text = "Sword of the Pack" }, { kind = "text", text = "+7 attack" }, { kind = "text", text = "Howls at night" }] }] }] }, rules = '''
+.box { width: 230px; padding: 14px; gap: 8px; border: 2px solid #5b2fb0; background: #14081f; font-family: "Minecraft"; }
+text { font-size: 18px; }
+''' },
+    { label = "a finished quest", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "box", children = [{ kind = "text", text = "Find 5 bones" }, { kind = "text", text = "Feed the pups" }, { kind = "text", text = "Howl at the moon" }] }] }] }, rules = '''
+.box { width: 220px; padding: 14px; gap: 8px; border-radius: 14px; background: #1d2431; color: #7c8798; text-decoration-line: line-through; }
+text { color: inherit; font-size: 19px; }
+''' },
+    { label = "a villain", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "box", children = [{ kind = "text", text = "You should not" }, { kind = "text", text = "have come here," }, { kind = "text", text = "little wolf." }] }] }] }, rules = '''
+.box { width: 220px; padding: 16px; gap: 4px; border-radius: 14px; background: #1c0c0c; color: #ff6b5e; font-weight: bold; text-shadow: 0 0 10px #a01818; }
+text { color: inherit; font-size: 23px; }
+''' },
+]
+
+# ── At the top: the finished board, with Feed the wolves accepted ────────────────────────────────────────────────────
+
+[[picture]]
+name = "finished"
+step = 6
+
+# ── Step 1: the accepted panel, all of its text italic, the word Accept too ──────────────────────────────────────────
+
+[[picture]]
+name = "step-1"
+step = 1
+
+# ── Step 2: the word Accept upright again, the rest of the accepted panel still italic ──────────────────────────────
+
+[[picture]]
+name = "step-2"
+step = 2
+crop = ".panel .bottom"
+# Less than the panel's 10px gap, so the details above stay out
+around = 6
+
+# ── Step 3: pale green only reaches the details ──────────────────────────────────────────────────────────────────────
+
+[[picture]]
+name = "step-3"
+step = 3
+
+# ── Step 4: Reward keeps the light brown of words, in the accepted quest's bottom row, up close ─────────────────────
+
+[[picture]]
+name = "step-4"
+step = 4
+crop = ".panel .bottom"
+around = 12
+
+# ── Step 5: the board's shadow on the accepted panel's text, but not on its button, up close ───────────────────────────────────────────────
+
+[[picture]]
+name = "step-5"
+step = 5
+# The shadows are too thin to see on the whole board
+crop = ".panel"
+around = 12
+
+# ── Step 6: the cream line around the bar, up close ──────────────────────────────────────────────────────────────────
+
+[[picture]]
+name = "step-6"
+step = 6
+crop = ".status"
+around = 12
+
+# ── Step 6: the board's colour changed to lightblue reaches only what inherits it ─────────────────────────────────────
+
+[[picture]]
+name = "step-6-lightblue"
+step = 6
+change = [["    background: #140f0a;\n    color: #f4e9d8;\n", "    background: #140f0a;\n    color: lightblue;\n"]]
+
+# ── Try it yourself: each part's answer on its own board ─────────────────────────────────────────────────────────────
+
+[[picture]]
+name = "try-it-answer"
+step = 6
+columns = 2
+label_rule = true
+crop = ".board"
+around = 0
+label_size = 18
+panel = [
+    { on = ".panel.accepted .words", css = "color: #d5e8b0;" },
+    { on = "#quests", css = "font-weight: bold;" },
+    { on = "*", css = "color: red;" },
+]
+
+# ── Step 7: the word Accept with each of the four words ─────────────────────────────────────────────────────────────
+
+[[picture]]
+name = "step-7"
+step = 7
+before_deleting = true
+# Find the lost wolf's: the table is about the quest that isn't accepted
+crop = "#quests > .panel:last-child .accept"
+around = 12
+columns = 4
+panel = [
+    { label = "color: inherit;", change = [["color: inherit;", "color: inherit;"]] },
+    { label = "color: initial;", change = [["color: inherit;", "color: initial;"]] },
+    { label = "color: unset;", change = [["color: inherit;", "color: unset;"]] },
+    { label = "color: revert;", change = [["color: inherit;", "color: revert;"]] },
+]

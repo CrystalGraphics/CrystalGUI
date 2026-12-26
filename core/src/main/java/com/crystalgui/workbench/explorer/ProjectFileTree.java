@@ -1,6 +1,7 @@
 package com.crystalgui.workbench.explorer;
 
-import com.crystalgui.ui.service.Animation;
+import com.crystalgui.ui.service.FrameScheduler;
+import com.crystalgui.core.signal.Connection;
 import com.crystalgui.core.command.ActionIcons;
 import com.crystalgui.core.command.Commands;
 import com.crystalgui.core.command.MenuId;
@@ -95,7 +96,7 @@ import java.util.function.Supplier;
  * layer to keep in step rather than a seam. What is worth porting is the decomposition.</p>
  *
  * <p>Two things deliberately did <b>not</b> move. The CSS class names stay here, because a stylesheet
- * targets {@code projectfiletree .__find-bar__} — they belong to the widget a selector names rather than
+ * targets {@code projectfiletree .find-bar} — they belong to the widget a selector names rather than
  * to whichever part happens to write them. And the public surface stays: {@code ExplorerCommands} asks
  * the <em>panel</em> to rename, not the panel's editing part.</p>
  */
@@ -110,18 +111,13 @@ public class ProjectFileTree extends UIElement
     // editor sharing the window. The explorer's chords (Mod+N, F5, Mod+P, Alt+Shift+S) are the opposite
     // case and are declared on the commands.
 
-    /** UNIQUE, never the shared "__content__". CanvasView uses that name for its transformed world
-     * plane, so any descendant rule naming it also styles every graph plane below -- and a flex rule on
-     * an absolutely positioned plane is what put layoutAbsoluteChildren in a hung thread dump. */
-    public static final String CONTENT_CLASS = "__tree-content__";
-    public static final String TREE_CLASS = "__project-tree__";
-    public static final String ROW_CLASS = "__project-row__";
-    /** The fold marker. Drawn by CSS from the row's own {@code __expanded__}/{@code __collapsed__}. */
-    public static final String TWISTY_CLASS = "__twisty__";
-    /** The file-type icon slot. {@code __pre-icon__} is the engine's established name for this. */
-    public static final String ICON_CLASS = "__pre-icon__";
+    public static final String CONTENT_CLASS = "project-tree-content";
+    public static final String TREE_CLASS = "project-tree";
+    public static final String ROW_CLASS = "project-tree-row";
+    /** The file-type icon slot. */
+    public static final String ICON_CLASS = "project-tree-icon";
     /** The decoration letter at the row's trailing edge. */
-    public static final String BADGE_CLASS = "__badge__";
+    public static final String BADGE_CLASS = "project-tree-badge";
 
     /** Class prefixes the row swaps per bind; see {@link #swapPrefixedClass}. */
     static final String FILETYPE_PREFIX = "filetype-";
@@ -194,8 +190,8 @@ public class ProjectFileTree extends UIElement
      */
     private final Map<UIElement, CgPath> rowItems = new HashMap<>();
 
-    /** Held, so the service can tell it is already live. @see Animation#everyIfAbsent */
-    private final Animation.Hook tickHook = this::drain;
+    /** Held, so the service can tell it is already live. @see FrameScheduler#everyIfAbsent */
+    private final FrameScheduler.StoppingHook tickHook = this::drain;
     private boolean projectsRequested;
 
     /**
@@ -362,13 +358,13 @@ public class ProjectFileTree extends UIElement
         // answers null inside disconnected() anyway. @see #PROJECT_TREE
         UIDocument surface = document();
         if (surface != null) surface.addDataProvider(this);
-        if (document() != null) document().animation().everyIfAbsent(this, tickHook);
+        if (document() != null) document().scheduler().everyIfAbsent(this, tickHook);
         if (document() != null) pendingRefresh = true;
     }
 
-    private boolean drain(float deltaSeconds) {
+    private void drain(float deltaSeconds, Connection self) {
         UIDocument window = document();
-        if (window == null) return false;
+        if (window == null) { self.disconnect(); return; }
         // FIRST, and only while attached, which is the whole point of doing it here — CrystalOS W11.
         //
         // A reconnect leaves every listing describing a server this client is no longer talking to. The
@@ -391,7 +387,7 @@ public class ProjectFileTree extends UIElement
         // Re-driven every frame while a reveal is outstanding: each step needs one more listing, and the
         // listing arrives on some later frame.
         if (revealTarget != null) stepReveal();
-        return true;
+        return;
     }
 
     /**
@@ -608,10 +604,10 @@ public class ProjectFileTree extends UIElement
     public static final String FIND_HIGHLIGHT = TreeSearch.HIGHLIGHT;
 
     /** On a row whose own name matches, in Highlight mode. */
-    public static final String MATCH_CLASS = TreeSearch.MATCH_CLASS;
+    public static final String MATCH_STATE = TreeSearch.MATCH_STATE;
 
     /** On a row that matches nothing and contains nothing that does. */
-    public static final String DIMMED_CLASS = TreeSearch.DIMMED_CLASS;
+    public static final String MISS_STATE = TreeSearch.MISS_STATE;
 
     private final ExplorerFind find = new ExplorerFind(this);
 
@@ -677,10 +673,10 @@ public class ProjectFileTree extends UIElement
     // What stays here is what a FILE adds: the sibling rule, and the placeholder a new entry is named in.
 
     /** On the row's inline input, hidden unless that row is being edited. */
-    public static final String EDITOR_CLASS = "__row-editor__";
+    public static final String EDITOR_CLASS = "project-tree-editor";
 
     /** On the row while it is being edited, so a theme can quiet the rest of it. */
-    public static final String EDITING_CLASS = RowEditing.EDITING_CLASS;
+    public static final String EDITING_CLASS = RowEditing.EDITING_STATE;
 
     private final TreeEditing<CgPath> editing;
 

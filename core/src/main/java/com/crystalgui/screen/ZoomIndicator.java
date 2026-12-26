@@ -1,9 +1,7 @@
 package com.crystalgui.screen;
 
-import com.crystalgraphics.easing.CgEasings;
 import com.crystalgui.core.settings.Preferences;
 import com.crystalgui.desktop.app.ClientRoot;
-import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.input.FocusPolicy;
@@ -21,39 +19,8 @@ import java.util.WeakHashMap;
  */
 final class ZoomIndicator {
 
-    private static final StyleSheet SHEET = StyleSheet.parse("""
-            .__zoom-indicator__ {
-                position: absolute; top: 8px; right: 12px; z-index: 1000;
-                flex-direction: row; align-items: center; gap: 2px;
-                padding: 8px 10px 8px 18px; border-radius: 12px;
-                background-color: var(--surface-overlay, #2B2C2F);
-                border: 1px var(--border-base, #46484C);
-                opacity: 0; transition: opacity 0.2s;
-            }
-            .__zoom-indicator__.__shown__ { opacity: 1; }
-            .__zoom-indicator__ .__zoom-percent__ {
-                min-width: 56px; font-size: 13px; color: var(--fg, #E3E3E3); white-space: nowrap;
-            }
-            .__zoom-indicator__ button.__zoom-step__ {
-                width: 32px; height: 32px; min-height: 0px; padding: 0px;
-                justify-content: center; align-items: center;
-                font-size: 20px; color: var(--fg, #E3E3E3);
-                background: #00000000; border-radius: 16px;
-                transition: background-color 0.12s;
-            }
-            .__zoom-indicator__ button.__zoom-step__:hover { background: #FFFFFF1A; }
-            .__zoom-indicator__ button.__zoom-reset__ {
-                min-height: 0px; padding: 7px 18px; margin-left: 10px;
-                font-size: 13px; color: var(--accent-fg, #A8C7FA);
-                background: #00000000; border-radius: 999px;
-                border: 1px var(--accent-fg, #A8C7FA);
-                transition: background-color 0.12s;
-            }
-            .__zoom-indicator__ button.__zoom-reset__:hover { background: #A8C7FA1F; }
-            """);
-
-    private static final String CLASS = "__zoom-indicator__";
-    private static final String SHOWN = "__shown__";
+    private static final String CLASS = "zoom-indicator";
+    private static final String SHOWN = "shown";
     /** As Chrome's: long enough to reach for its buttons. */
     private static final float HOLD_SECONDS = 2.5f;
 
@@ -75,22 +42,21 @@ final class ZoomIndicator {
     private ZoomIndicator(UIDocument document, String app) {
         this.document = document;
         this.app = app;
-        document.styles().addStylesheet(SHEET);
         panel.addClass(CLASS);
-        label.addClass("__zoom-percent__");
+        label.addClass("zoom-percent");
         label.setHitTest(false);
         panel.append(label,
-                button("−", "__zoom-step__", () -> UiScale.zoomOut(app)),
-                button("+", "__zoom-step__", () -> UiScale.zoomIn(app)),
-                button("Reset", "__zoom-reset__", () -> UiScale.resetZoom(app)));
-        panel.onMouseEnter.attachListener((el, event) -> {
+                button("−", "zoom-step", () -> UiScale.zoomOut(app)),
+                button("+", "zoom-step", () -> UiScale.zoomIn(app)),
+                button("Reset", "zoom-reset", () -> UiScale.resetZoom(app)));
+        panel.onMouseEnter.connect(event -> {
             hovered = true;
             shows++;   // the hold under way no longer hides it
-        }, false, true);
-        panel.onMouseLeave.attachListener((el, event) -> {
+        });
+        panel.onMouseLeave.connect(event -> {
             hovered = false;
             hold();
-        }, false, true);
+        });
         panel.setHitTest(false);
     }
 
@@ -119,7 +85,7 @@ final class ZoomIndicator {
             host.append(panel);
         }
         label.setText(Preferences.percent(Preferences.current().zoom(app)));
-        panel.addClass(SHOWN);
+        panel.setState(SHOWN, true);
         panel.setHitTest(true);
         hold();
     }
@@ -127,9 +93,9 @@ final class ZoomIndicator {
     private void hold() {
         int mine = ++shows;
         if (hovered) return;
-        document.animation().start(HOLD_SECONDS, CgEasings.LINEAR, progress -> { }, () -> {
+        document.scheduler().after(panel, HOLD_SECONDS, () -> {
             if (mine != shows || hovered) return;   // shown or hovered since: that decides
-            panel.removeClass(SHOWN);
+            panel.setState(SHOWN, false);
             panel.setHitTest(false);
         });
     }
@@ -141,7 +107,7 @@ final class ZoomIndicator {
             if (!(child instanceof ClientRoot client)) continue;
             if (client.isFocusWithin()) return client;
             if (first == null) first = client;
-            if (front == null && client.hasClass("__client-front__")) front = client;
+            if (front == null && client.hasState(ClientRoot.FRONT_STATE)) front = client;
         }
         if (front != null) return front;
         return first != null ? first : document;

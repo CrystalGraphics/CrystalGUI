@@ -1,10 +1,13 @@
 package com.crystalgui.style.property.visual.image;
 
+import com.crystalgraphics.svg.SvgPicture;
 import com.crystalgui.render.image.MaterialArguments;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.Set;
 
 import javax.annotation.Nullable;
@@ -13,10 +16,15 @@ import com.crystalgui.render.image.CgUiImage;
 import com.crystalgui.render.image.CgUiImage.Gradient;
 import com.crystalgui.render.image.CgUiMark;
 import com.crystalgui.render.image.CgUiPainter;
+import com.crystalgui.render.image.PaintInput;
 import com.crystalgui.style.CssAngle;
+import com.crystalgui.style.CssLength;
+import com.crystalgui.style.CssMath;
 import com.crystalgui.style.CssParsingUtil;
 import com.crystalgui.style.property.StyleValue;
 import com.crystalgui.style.property.visual.color.ColorValue;
+
+import dev.vfyjxf.taffy.style.CalcExpression;
 
 /**
  * Parses an image property ({@code background}, {@code overlay}, {@code mask}, {@code outline}) into a
@@ -113,7 +121,7 @@ public class ImageValue extends StyleValue<CgUiImage> {
         Float cellX = number(cells[0]);
         Float cellY = cells.length == 2 ? number(cells[1]) : cellX;
         if (cellX == null || cellY == null || cellX <= 0f || cellY <= 0f) return null;
-        Integer color = ColorValue.parseColor(parts.get(1).trim());
+        Integer color = ColorValue.parseCssColor(parts.get(1).trim());
         if (color == null) return null;
         float line = 1f;
         if (parts.size() == 3) {
@@ -127,7 +135,8 @@ public class ImageValue extends StyleValue<CgUiImage> {
     /** {@code linear-gradient([<angle> | to <side> | to <corner>,] <stop>, <stop>...)}. */
     @Nullable
     static CgUiImage parseLinearGradient(String args) {
-        List<String> parts = CssParsingUtil.splitTopLevelCommas(args);
+        List<String> parts = new ArrayList<>(CssParsingUtil.splitTopLevelCommas(args));
+        String space = space(parts);
         if (parts.isEmpty()) return null;
         float angle = 180f;
         Gradient.Corner corner = null;
@@ -165,7 +174,13 @@ public class ImageValue extends StyleValue<CgUiImage> {
         }
         List<Gradient.Stop> stops = stops(parts, first);
         if (stops == null) return null;
-        return corner != null ? Gradient.linear(corner, stops) : Gradient.linear(angle, stops);
+        return in(corner != null ? Gradient.linear(corner, stops) : Gradient.linear(angle, stops), space);
+    }
+
+    /** {@code repeating-linear-gradient()} and its radial and conic kin. */
+    @Nullable
+    static CgUiImage repeating(@Nullable CgUiImage once) {
+        return once instanceof Gradient g ? g.as(Gradient.Variant.REPEATING) : null;
     }
 
     /** {@code reflected-gradient([<angle> | to <side>], <stop>...)}: ours, Photoshop's Reflected. */
@@ -226,7 +241,8 @@ public class ImageValue extends StyleValue<CgUiImage> {
     /** {@code radial-gradient([circle | ellipse] [<extent> | <length>{1,2}] [at <position>], <stop>...)}. */
     @Nullable
     static CgUiImage parseRadialGradient(String args) {
-        List<String> parts = CssParsingUtil.splitTopLevelCommas(args);
+        List<String> parts = new ArrayList<>(CssParsingUtil.splitTopLevelCommas(args));
+        String space = space(parts);
         if (parts.isEmpty()) return null;
         Gradient.Radial radial = Gradient.Radial.DEFAULT;
         int first = 0;
@@ -236,13 +252,14 @@ public class ImageValue extends StyleValue<CgUiImage> {
             first = 1;
         }
         List<Gradient.Stop> stops = stops(parts, first);
-        return stops == null ? null : Gradient.radial(radial, stops);
+        return stops == null ? null : in(Gradient.radial(radial, stops), space);
     }
 
     /** {@code conic-gradient([from <angle>] [at <position>], <stop>...)}, a stop's position a percentage or an angle. */
     @Nullable
     static CgUiImage parseConicGradient(String args) {
-        List<String> parts = CssParsingUtil.splitTopLevelCommas(args);
+        List<String> parts = new ArrayList<>(CssParsingUtil.splitTopLevelCommas(args));
+        String space = space(parts);
         if (parts.isEmpty()) return null;
         Gradient.Conic conic = Gradient.Conic.DEFAULT;
         int first = 0;
@@ -251,8 +268,8 @@ public class ImageValue extends StyleValue<CgUiImage> {
             if (conic == null) return null;
             first = 1;
         }
-        List<Gradient.Stop> stops = stops(parts, first, parts.size(), true);
-        return stops == null || stops.size() < 2 ? null : Gradient.conic(conic, stops);
+        List<Gradient.Stop> stops = whole(stops(parts, first, parts.size(), true));
+        return stops == null ? null : in(Gradient.conic(conic, stops), space);
     }
 
     @Nullable
@@ -326,10 +343,29 @@ public class ImageValue extends StyleValue<CgUiImage> {
     @Nullable
     private static Gradient.Length[] centre(String[] tokens, int at) {
         int count = tokens.length - at - 1;
+        if (count == 4) {
+            // `right 30% top 60px`: two sides, each with how far in from it
+            Gradient.Length x = null, y = null;
+            for (int i = at + 1; i < tokens.length; i += 2) {
+                String side = tokens[i];
+                Gradient.Length in = length(tokens[i + 1]);
+                boolean across = side.equals("left") || side.equals("right");
+                boolean far = side.equals("right") || side.equals("bottom");
+                if (in == null || !across && !side.equals("top") && !side.equals("bottom")) return null;
+                // Pixels in from the far side are a share and pixels at once, which a centre cannot hold
+                if (far && !in.percent()) return null;
+                if (far) in = new Gradient.Length(1f - in.value(), true);
+                if ((across ? x : y) != null) return null;
+                if (across) x = in;
+                else y = in;
+            }
+            return new Gradient.Length[]{x, y};
+        }
         if (count < 1 || count > 2) return null;
         String a = tokens[at + 1], b = count == 2 ? tokens[at + 2] : "center";
-        // `top left` and `top` alone name the vertical first; CSS reads either order of keywords
-        if (a.equals("top") || a.equals("bottom") || b.equals("left") || b.equals("right")) {
+        // `top left` and `top` alone name the vertical first; two keywords read in either order, a length never moves
+        if ((a.equals("top") || a.equals("bottom") || b.equals("left") || b.equals("right"))
+                && length(a) == null && length(b) == null) {
             String swap = a;
             a = b;
             b = swap;
@@ -355,16 +391,92 @@ public class ImageValue extends StyleValue<CgUiImage> {
         return new Gradient.Length(value, percent);
     }
 
-    /** The stops from {@code parts[first]} on: at least two, or null. */
+    /** The stops from {@code parts[first]} on, or null: at least one colour, a hint only between two. */
     @Nullable
     private static List<Gradient.Stop> stops(List<String> parts, int first) {
-        List<Gradient.Stop> stops = stops(parts, first, parts.size(), false);
-        return stops == null || stops.size() < 2 ? null : stops;
+        return whole(stops(parts, first, parts.size(), false));
+    }
+
+    @Nullable
+    private static List<Gradient.Stop> whole(@Nullable List<Gradient.Stop> stops) {
+        if (stops == null || stops.isEmpty()) return null;
+        for (int i = 0; i < stops.size(); i++) {
+            if (stops.get(i).hint() && (i == 0 || i == stops.size() - 1 || stops.get(i - 1).hint())) return null;
+        }
+        // One colour is the whole gradient, as CSS Images 4 has it
+        return stops.size() == 1 ? List.of(stops.get(0), stops.get(0)) : stops;
+    }
+
+    private static final Pattern IN_SPACE = Pattern.compile("(?<![\\w-])in\\s+(srgb|srgb-linear|display-p3|a98-rgb"
+            + "|prophoto-rgb|rec2020|xyz|xyz-d50|xyz-d65|lab|oklab|hsl|hwb|lch|oklch)"
+            + "(\\s+(shorter|longer|increasing|decreasing)\\s+hue)?(?![\\w-])");
+
+    /** Takes CSS's {@code in <space>} out of the first part, which it may be all of; null with none written. */
+    @Nullable
+    private static String space(List<String> parts) {
+        if (parts.isEmpty()) return null;
+        Matcher found = IN_SPACE.matcher(parts.get(0).toLowerCase(Locale.ROOT));
+        if (!found.find()) return null;
+        String rest = (parts.get(0).substring(0, found.start()) + parts.get(0).substring(found.end())).trim();
+        String space = found.group(1) + (found.group(2) == null ? "" : " " + found.group(3) + " hue");
+        // A hue's way round is only for a space with hues
+        if (found.group(2) != null && !space.startsWith("hsl") && !space.startsWith("hwb") && !space.startsWith("lch")
+                && !space.startsWith("oklch")) {
+            parts.set(0, "in?");
+            return null;
+        }
+        if (rest.isEmpty()) parts.remove(0);
+        else parts.set(0, rest);
+        return space;
+    }
+
+    private static CgUiImage in(Gradient gradient, @Nullable String space) {
+        return space == null ? gradient : gradient.in(space);
     }
 
     @Nullable
     private static List<Gradient.Stop> stops(List<String> parts, int first, int end) {
         return stops(parts, first, end, false);
+    }
+
+    /** The last space outside every bracket: {@code calc(50% + 4px)} and {@code rgba(...)} have their own. */
+    private static int lastSpace(String text) {
+        for (int i = text.length() - 1, depth = 0; i >= 0; i--) {
+            char c = text.charAt(i);
+            if (c == ')') depth++;
+            else if (c == '(') depth--;
+            else if (c == ' ' && depth == 0) return i;
+        }
+        return -1;
+    }
+
+    /** Where a stop is, its colour unset: a percentage, pixels, a {@code calc()} of them, a bare 0, or on a conic gradient an angle. */
+    @Nullable
+    private static Gradient.Stop stopAt(String token, boolean angles) {
+        if (token.endsWith(")") && !angles) {
+            CssLength length = CssLength.parse(token);
+            if (length != null) {
+                return switch (length.unit()) {
+                    case PERCENT -> new Gradient.Stop(length.fraction(), 0);
+                    case PX -> new Gradient.Stop(length.value(), 0, true);
+                    default -> null;
+                };
+            }
+            CalcExpression sum = CssMath.mixed(token);
+            return sum == null ? null : new Gradient.Stop(0f, 0, false, false, sum);
+        }
+        if (token.endsWith("%")) {
+            Float share = fraction(token.substring(0, token.length() - 1).trim());
+            return share == null ? null : new Gradient.Stop(share, 0);
+        }
+        if (token.equals("0")) return new Gradient.Stop(0f, 0);
+        if (angles) {
+            Float degrees = CssAngle.parseDegrees(token);
+            return degrees == null ? null : new Gradient.Stop(degrees / 360f, 0);
+        }
+        if (!token.endsWith("px")) return null;
+        Float pixels = number(token);
+        return pixels == null ? null : new Gradient.Stop(pixels, 0, true);
     }
 
     /**
@@ -376,33 +488,26 @@ public class ImageValue extends StyleValue<CgUiImage> {
         List<Gradient.Stop> stops = new ArrayList<>();
         for (int i = first; i < end; i++) {
             String stop = parts.get(i).trim();
-            float position = Float.NaN;
-            int lastSpace = stop.lastIndexOf(' ');
-            if (lastSpace > 0 && stop.endsWith("%")) {
-                Float fraction = fraction(stop.substring(lastSpace + 1, stop.length() - 1).trim());
-                if (fraction == null) return null;
-                position = fraction;
-                stop = stop.substring(0, lastSpace).trim();
-            } else if (lastSpace > 0 && angles) {
-                Float degrees = CssAngle.parseDegrees(stop.substring(lastSpace + 1));
-                if (degrees != null) {
-                    position = degrees / 360f;
-                    stop = stop.substring(0, lastSpace).trim();
-                }
+            Gradient.Stop hint = lastSpace(stop) < 0 ? stopAt(stop, angles) : null;
+            if (hint != null) {
+                stops.add(hint.asHint());
+                continue;
             }
-            // CSS's two positions, `red 10% 20%`: two stops of one colour
-            float before = Float.NaN;
-            lastSpace = stop.lastIndexOf(' ');
-            if (!Float.isNaN(position) && lastSpace > 0 && stop.endsWith("%")) {
-                Float fraction = fraction(stop.substring(lastSpace + 1, stop.length() - 1).trim());
-                if (fraction == null) return null;
-                before = fraction;
-                stop = stop.substring(0, lastSpace).trim();
+            // Up to CSS's two positions, `red 10px 20px`: two stops of one colour
+            Gradient.Stop last = null, before = null;
+            for (int n = 0; n < 2; n++) {
+                int space = lastSpace(stop);
+                if (space <= 0) break;
+                Gradient.Stop at = stopAt(stop.substring(space + 1), angles);
+                if (at == null) break;
+                if (last == null) last = at;
+                else before = at;
+                stop = stop.substring(0, space).trim();
             }
-            Integer color = ColorValue.parseColor(stop);
+            Integer color = ColorValue.parseCssColor(stop);
             if (color == null) return null;
-            if (!Float.isNaN(before)) stops.add(new Gradient.Stop(before, color));
-            stops.add(new Gradient.Stop(position, color));
+            if (before != null) stops.add(before.withArgb(color));
+            stops.add(last == null ? new Gradient.Stop(Float.NaN, color) : last.withArgb(color));
         }
         return stops;
     }
@@ -422,7 +527,7 @@ public class ImageValue extends StyleValue<CgUiImage> {
                 icon = icon.monochrome(true);
                 continue;
             }
-            Integer tint = ColorValue.parseColor(arg);
+            Integer tint = ColorValue.parseCssColor(arg);
             if (tint == null) return null;
             icon = icon.tint(tint);
         }
@@ -494,16 +599,22 @@ public class ImageValue extends StyleValue<CgUiImage> {
     @Nullable
     static CgUiImage parseUrl(String args) {
         String path = unquote(args.trim());
-        if (path.isEmpty()) return null;
+        return path.isEmpty() ? null : ofAddress(path);
+    }
+
+    /**
+     * The picture at an address, as {@code url()} reads it: an {@code .svg} is drawn as shapes, sharp at any size, and
+     * anything else is a picture made of pixels.
+     *
+     * <pre>{@code
+     * CgUiImage lantern = ImageValue.ofAddress("mymod:textures/gui/lantern.svg");
+     * CgUiImage gem = ImageValue.ofAddress("mymod:textures/gui/loot.svg#gem");       // one drawing in the file
+     * CgUiImage avatar = ImageValue.ofAddress("https://example.com/avatar.webp");
+     * }</pre>
+     */
+    public static CgUiImage ofAddress(String path) {
         // An SVG is a vector, drawn through the icon path: a file or address named .svg, or a data: URL of its type
-        int end = path.length();
-        for (char mark : new char[] {'?', '#'}) {
-            int at = path.indexOf(mark);
-            if (at >= 0 && at < end) end = at;
-        }
-        boolean svg = path.regionMatches(true, 0, "data:", 0, 5) ? path.regionMatches(true, 5, "image/svg+xml", 0, 13)
-                : path.substring(0, end).toLowerCase(Locale.ROOT).endsWith(".svg");
-        if (svg) {
+        if (SvgPicture.named(path)) {
             return new CgUiImage.Icon(path, false, 0xFFFFFFFF, false, 0f, null);
         }
         return CgUiImage.Picture.of(path);
@@ -523,6 +634,15 @@ public class ImageValue extends StyleValue<CgUiImage> {
     static CgUiImage parseImage(String args) {
         List<String> parts = CssParsingUtil.splitTopLevelCommas(args);
         if (parts.isEmpty()) return null;
+        String first = parts.get(0).trim();
+        boolean quoted = first.startsWith("\"") || first.startsWith("'");
+        if (!quoted) {
+            // CSS's `image(<color>)`: a solid colour
+            Integer solid = ColorValue.parseCssColor(first);
+            if (solid != null) return parts.size() == 1 ? CgUiImage.color(solid) : null;
+            // A path names a namespace, a folder or an extension: a bare word is a mistake
+            if (first.indexOf(':') < 0 && first.indexOf('.') < 0 && first.indexOf('/') < 0) return null;
+        }
         CgUiImage.Picture picture = CgUiImage.Picture.of(path(parts.get(0)));
         for (int i = 1; i < parts.size(); i++) {
             String arg = unquote(parts.get(i).trim());
@@ -536,7 +656,7 @@ public class ImageValue extends StyleValue<CgUiImage> {
                 picture = picture.reference(reference[0], reference[1]);
                 continue;
             }
-            Integer tint = ColorValue.parseColor(arg);
+            Integer tint = ColorValue.parseCssColor(arg);
             if (tint == null) return null;
             picture = picture.tint(tint);
         }
@@ -592,9 +712,24 @@ public class ImageValue extends StyleValue<CgUiImage> {
     /** {@code paint(name)}: the painter registered under {@code name}, looked up when it draws. */
     @Nullable
     static CgUiImage parsePaint(String args) {
-        String name = unquote(args.trim());
-        if (name.isEmpty() || name.contains(",")) return null;
-        return new CgUiImage.Painted(name, new CgUiPainter.ByName(name));
+        List<String> parts = CssParsingUtil.splitTopLevelCommas(args);
+        if (parts.isEmpty()) return null;
+        String name = unquote(parts.get(0).trim());
+        if (name.isEmpty()) return null;
+        List<String> arguments = new ArrayList<>();
+        for (int i = 1; i < parts.size(); i++) {
+            String argument = parts.get(i).trim();
+            if (argument.isEmpty()) return null;
+            arguments.add(argument);
+        }
+        // A painter known now says what its arguments are; one registered later is asked when it draws
+        CgUiPainter known = CgUiPainter.registered(name);
+        if (known != null && !known.inputArguments().isEmpty()) {
+            List<String> syntaxes = known.inputArguments();
+            if (syntaxes.size() != arguments.size()) return null;
+            for (int i = 0; i < syntaxes.size(); i++) if (!PaintInput.matches(syntaxes.get(i), arguments.get(i))) return null;
+        }
+        return new CgUiImage.Painted(name, new CgUiPainter.ByName(name), List.copyOf(arguments));
     }
 
     /** {@code cross-fade(<a> <p>%, <b>)}: {@code a} at {@code p}, {@code b} at the rest. */
@@ -602,14 +737,42 @@ public class ImageValue extends StyleValue<CgUiImage> {
     static CgUiImage parseCrossFade(String args) {
         List<String> parts = CssParsingUtil.splitTopLevelCommas(args);
         if (parts.size() != 2) return null;
-        String first = parts.get(0).trim();
-        int space = first.lastIndexOf(' ');
-        if (space <= 0 || !first.endsWith("%")) return null;
-        Float percent = number(first.substring(space + 1, first.length() - 1));
-        if (percent == null || percent < 0f || percent > 100f) return null;
-        CgUiImage from = layer(first.substring(0, space).trim()), to = layer(parts.get(1).trim());
-        if (from == null || to == null) return null;
-        return new CgUiImage.CrossFade(from, to, 1f - percent / 100f);
+        // Each side may say its share, before or after; one that doesn't takes what the other leaves, or half
+        float[] shares = {Float.NaN, Float.NaN};
+        CgUiImage[] sides = new CgUiImage[2];
+        for (int i = 0; i < 2; i++) {
+            String side = parts.get(i).trim();
+            int space = side.lastIndexOf(' ');
+            String share = null;
+            if (space > 0 && side.endsWith("%")) {
+                share = side.substring(space + 1);
+                side = side.substring(0, space).trim();
+            } else if ((space = side.indexOf(' ')) > 0 && side.substring(0, space).endsWith("%")) {
+                share = side.substring(0, space);
+                side = side.substring(space + 1).trim();
+            }
+            if (share != null) {
+                Float percent = number(share.substring(0, share.length() - 1));
+                if (percent == null || percent < 0f || percent > 100f) return null;
+                shares[i] = percent / 100f;
+            }
+            if ((sides[i] = faded(side)) == null) return null;
+        }
+        float first = !Float.isNaN(shares[0]) ? shares[0] : !Float.isNaN(shares[1]) ? 1f - shares[1] : 0.5f;
+        // Two shares that don't make a whole are scaled to one
+        if (!Float.isNaN(shares[0]) && !Float.isNaN(shares[1]) && shares[0] + shares[1] > 0f) {
+            first = shares[0] / (shares[0] + shares[1]);
+        }
+        return new CgUiImage.CrossFade(sides[0], sides[1], 1f - first);
+    }
+
+    /** One side of a {@code cross-fade()}: an image, or a colour by name. */
+    @Nullable
+    private static CgUiImage faded(String value) {
+        CgUiImage image = layer(value);
+        if (image != null) return image;
+        Integer solid = ColorValue.parseCssColor(value);
+        return solid == null ? null : CgUiImage.color(solid);
     }
 
     // ── Tokens ────────────────────────────────────────────────────────────────

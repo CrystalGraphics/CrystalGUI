@@ -52,7 +52,6 @@ final class DeclarationList extends UIElement {
         this.panel = panel;
         this.fields = fields;
         this.node = node;
-        addClass(BuilderStyleSections.LIST_CLASS);
         append(groups);
         families = new ChildList.Keyed<>(groups, this::group).onRemoved((family, group) -> rows.remove(family));
         if (fields.canWrite()) append(addRow());
@@ -109,25 +108,25 @@ final class DeclarationList extends UIElement {
                 : panel.row(key.name(), id, field.control());
         row.addClass(BuilderStyleSections.STYLE_ROW_CLASS);
         // A VALUE SIZED BY WHAT IT SAYS: a chip's lines are its floor, where a field shrinks to its column.
-        row.toggleClass(BuilderStyleSections.CHIP_ROW_CLASS, field.control() instanceof StyleChip);
+        row.setState(BuilderStyleSections.CHIP_ROW_STATE, field.control() instanceof StyleChip);
         if (key.disabled()) {
-            row.addClass(BuilderStyleSections.HIDDEN_CLASS);
+            row.setState(BuilderStyleSections.HIDDEN_STATE, true);
             // THE WHOLE VALUE COLUMN, whatever the row built into it: a plain field took typing that went nowhere.
             for (UIElement part : row.children()) {
                 if (part.hasClass(Configurator.INLINE_CLASS)) part.setInert(true);
             }
         } else {
             PropertyWatch.follow(row, Property.derived(() -> fields.wins(key.name())),
-                    won -> row.toggleClass(BuilderStyleSections.OVERRIDDEN_CLASS, !won));
+                    won -> row.setState(BuilderStyleSections.OVERRIDDEN_STATE, !won));
         }
         if (!fields.canWrite()) return row;
         // THE EYE FIRST, before the name, as DevTools' checkbox is: switched off it stays up, so a hidden declaration
         // is found down the row's left edge.
         UIElement eye = action("", () -> fields.setEnabled(key.name(), key.disabled()));
         eye.addClass(BuilderStyleSections.ROW_EYE_CLASS);
-        eye.toggleClass(BuilderStyleSections.OFF_CLASS, key.disabled());
+        eye.setState(BuilderStyleSections.OFF_STATE, key.disabled());
         row.insertAt(0, eye);
-        row.addClass(BuilderStyleSections.EYED_ROW_CLASS);
+        row.setState(BuilderStyleSections.EYED_ROW_STATE, true);
         UIElement remove = action("×", () -> fields.remove(key.name()));
         row.append(remove);
         // THE ROW'S HINT OVER ITS NAME AND VALUE ONLY, and the buttons saying what they do: regions of the one tooltip,
@@ -170,10 +169,10 @@ final class DeclarationList extends UIElement {
         button.addClass(BuilderStyleSections.ROW_ACTION_CLASS);
         button.setHitTest(true);
         button.append(new UIText(glyph));
-        button.onMouseDown.attachListener((element, event) -> {
+        button.onMouseDown.connect(event -> {
             done.run();
             event.preventDefault();
-        }, false, true);
+        });
         return button;
     }
 
@@ -187,10 +186,10 @@ final class DeclarationList extends UIElement {
         // NOT A HIT TARGET: a press on the glyphs selects them. The row takes the press instead.
         label.setHitTest(false);
         row.append(label);
-        row.onMouseDown.attachListener((element, event) -> {
+        row.onMouseDown.connect(event -> {
             PropertyPalette.open(row, name -> fields.declared(name) != null, this::pick);
             event.preventDefault();
-        }, false, true);
+        });
         return row;
     }
 
@@ -237,9 +236,12 @@ final class DeclarationList extends UIElement {
      * must not capture and blur the surface behind it to draw nothing — so there was no value to write and the pick
      * failed outright. It starts where the glass lab starts.</p>
      */
-    private static final Map<String, String> STARTERS = Map.of("stroke-color", "#000000", "stroke-width", "2px",
-            StyleFields.BORDER_RADIUS, "8px", StyleFields.BORDER_WIDTH, "2px", StyleFields.OUTLINE_OFFSET, "4px",
-            "backdrop-filter", GlassLab.DEFAULT, "filter", "blur(4px)");
+    private static final Map<String, String> STARTERS = Map.ofEntries(Map.entry("stroke-color", "#000000"),
+            Map.entry("stroke-width", "2px"), Map.entry(StyleFields.BORDER_RADIUS, "8px"),
+            Map.entry(StyleFields.BORDER_WIDTH, "2px"), Map.entry(StyleFields.OUTLINE_OFFSET, "4px"),
+            Map.entry("backdrop-filter", GlassLab.DEFAULT), Map.entry("filter", "blur(4px)"),
+            Map.entry("grid-row-start", "auto"), Map.entry("grid-row-end", "auto"),
+            Map.entry("grid-column-start", "auto"), Map.entry("grid-column-end", "auto"));
     // `outline` had a width-and-colour entry here and could never reach it -- the registry holds `outline` itself,
     // as the drawable slot, whose parser reads no such value. It starts at its own initial, as it always did.
 

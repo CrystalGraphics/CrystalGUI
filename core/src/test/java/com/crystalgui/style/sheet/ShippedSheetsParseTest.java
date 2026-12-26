@@ -1,5 +1,6 @@
 package com.crystalgui.style.sheet;
 
+import com.crystalgui.style.property.CssWideValue;
 import com.crystalgraphics.util.io.CgIO;
 import com.crystalgui.style.property.StyleValue;
 import com.crystalgui.style.sheet.syntax.CssSyntax;
@@ -44,6 +45,10 @@ public class ShippedSheetsParseTest {
             }
         }
         assertTrue("the shipped sheets are not being read: " + sheets.keySet(), sheets.size() >= 15);
+        // Java sets these, on each taskbar button
+        for (String index : List.of("--taskbar-rise-index", "--taskbar-sink-index", "--taskbar-sink-gaps")) {
+            definitions.putIfAbsent(index, VarText.parse("1"));
+        }
         StyleEnvironment environment = StyleEnvironment.EMPTY.with(definitions);
 
         List<String> failures = new ArrayList<>();
@@ -68,7 +73,8 @@ public class ShippedSheetsParseTest {
                     for (StyleRule.Declaration d : out) {
                         StyleValue<?> value = d.value() instanceof DeferredValue<?> deferred
                                 ? deferred.resolve(environment) : d.value();
-                        if (value == null || value.compute() == null) {
+                        // `inherit` and its kin hold no value of their own
+                        if (value == null || !(value instanceof CssWideValue) && value.compute() == null) {
                             failures.add(d.property().name + " does not parse  " + where);
                         }
                     }
@@ -83,13 +89,12 @@ public class ShippedSheetsParseTest {
 
     /** The user-agent parts, the themes, and the app sheets, as ShippedStyleRoundTripTest reads them. */
     private static List<String> sheets() {
-        List<String> paths = new ArrayList<>(StyleSheetRegistry.DEFAULT_SHEET_PARTS.stream()
-                .map(StyleSheetRegistry::toResourcePath).toList());
+        List<String> paths = new ArrayList<>(StyleSheet.DEFAULT.importedFiles());
         paths.add("crystalgui:ui/themes/base.css");
         paths.add("crystalgui:ui/themes/crystal-dark.css");
-        paths.add("crystalgui:ui/styles/ore.css");
-        paths.add("crystalgui:ui/styles/filetypes.css");
-        paths.add("crystalgui:ui/styles/decorations.css");
+        paths.add("crystalgui:ui/schemes/base.css");
+        paths.add("crystalgui:ui/schemes/islands-dark.css");
+        paths.addAll(StyleSheetRegistry.of("crystalgui:ore").importedFiles());
         return paths;
     }
 }

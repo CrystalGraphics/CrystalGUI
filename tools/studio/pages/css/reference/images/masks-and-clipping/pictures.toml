@@ -8,7 +8,7 @@
 # The `mymod:` pictures are in tools/studio/assets/mymod.
 
 page = "docs/css/reference/images/masks-and-clipping.md"
-images = "images/css/reference/images/masks-and-clipping"
+images = "docs/images/css/reference/images/masks-and-clipping"
 examples = []
 
 # A card with a picture of the moon gate scene, and a word on it
@@ -17,7 +17,7 @@ stage = { class = "stage", children = [{ class = "scene", children = [{ class = 
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
 .scene { width: 236px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
-.card { background: image("studio:textures/moon-gate.png"); }
+.card { background: image("studio:textures/moon-gate.png"); background-size: 100% 100%; }
 """
 setup = "card"
 on = ".card"
@@ -73,6 +73,7 @@ masked-layers = """
     height: 100px;
     border: 4px solid #ffd257;
     mask: url("mymod:textures/gui/heart.png"), linear-gradient(90deg, white 50%, rgb(0 0 0 / 0) 50%);
+    mask-size: 100% 100%;
 }
 """
 shapes = """
@@ -88,6 +89,8 @@ masked-box = """
     padding: 14px;
     border: 10px solid #5c4526;
     mask: image("mymod:textures/gui/heart.png");
+    mask-size: 100% 100%;
+    mask-repeat: no-repeat;
 }
 """
 heart = """
@@ -95,6 +98,9 @@ heart = """
     width: 150px;
     height: 100px;
     mask: image("mymod:textures/gui/heart.png");
+    mask-size: 100% 100%;
+    mask-position: center;
+    mask-repeat: no-repeat;
 }
 """
 small-heart = """
@@ -103,6 +109,7 @@ small-heart = """
     height: 100px;
     mask: image("mymod:textures/gui/heart.png");
     mask-size: auto;
+    mask-repeat: no-repeat;
 }
 """
 opening = """
@@ -136,13 +143,13 @@ stage = { class = "stage", children = [{ class = "scene", children = [{ class = 
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
 .scene { width: 320px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
-.picture { width: 100%; height: 100%; background: image("studio:textures/fountain.png"); }
+.picture { width: 100%; height: 100%; background: image("studio:textures/fountain.png"); background-size: 100% 100%; }
 """
 setup = "compared"
 panel = [
     { css = "overlay: none;" },
     { css = "overlay: linear-gradient(\n  transparent, #000000cc);" },
-    { css = "mask: image(\n  \"mymod:textures/gui/heart.png\");" },
+    { css = "mask: image(\n  \"mymod:textures/gui/heart.png\");\nmask-size: 100% 100%;" },
     { css = "clip-path: inset(15px 30px);" },
 ]
 columns = 2
@@ -162,8 +169,8 @@ css = """
 .scene { flex-direction: row; gap: 36px; padding: 18px 28px 14px 28px; background: #22262d; }
 .side { align-items: center; gap: 10px; }
 .file { width: 96px; height: 96px; outline: 1px solid #8a909c; outline-offset: 0; }
-.heart { background-image: image("mymod:textures/gui/heart.png"); }
-.spotlight { background-image: image("mymod:textures/gui/spotlight.png"); }
+.heart { background-image: image("mymod:textures/gui/heart.png"); background-size: 100% 100%; }
+.spotlight { background-image: image("mymod:textures/gui/spotlight.png"); background-size: 100% 100%; }
 .caption { font-size: 12px; color: #c8ccd4; }
 """
 
@@ -173,13 +180,13 @@ stage = { class = "stage", children = [{ class = "scene", children = [{ class = 
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
 .scene { width: 220px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
-.card { background: image("studio:textures/fountain.png"); align-items: center; justify-content: center; color: #ffffff; }
+.card { background: image("studio:textures/fountain.png"); background-size: 100% 100%; align-items: center; justify-content: center; color: #ffffff; }
 """
 setup = "masked"
 panel = [
     { css = "mask: none;" },
-    { css = "mask: image(\n  \"mymod:textures/gui/heart.png\");" },
-    { css = "mask: image(\n  \"mymod:textures/gui/spotlight.png\");" },
+    { css = "mask: image(\n  \"mymod:textures/gui/heart.png\");\nmask-size: 100% 100%;" },
+    { css = "mask: image(\n  \"mymod:textures/gui/spotlight.png\");\nmask-size: 100% 100%;" },
     { css = "mask: linear-gradient(\n  90deg, black, transparent);" },
     { css = "mask: grid(\n  16px, white, 8px);" },
     { css = "mask: #ffffff80;" },
@@ -194,16 +201,15 @@ stage = { class = "stage", children = [{ class = "scene", children = [{ class = 
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
 .scene { width: 260px; height: 150px; align-items: center; justify-content: center; background: #22262d; }
-.card { background: image("studio:textures/fountain.png"); }
+.card { background: image("studio:textures/fountain.png"); background-size: 100% 100%; }
 """
 setup = "shapes"
 clip = { seconds = 3.36, fps = 14.285714285714286, start = [] }
-lossy = 85
 panel = [
     { css = "mask: material(mymod:dissolve);" },
     { css = "mask: material(mymod:rings);" },
-    { css = "mask: url(\n  \"mymod:textures/gui/star-spin.webp\");" },
-    { css = "mask: url(\n  \"mymod:textures/gui/star-spin.webp\")\n  exclude, material(mymod:rings);" },
+    { css = "mask: url(\n  \"mymod:textures/gui/star-spin.webp\");\nmask-size: 100% 100%;" },
+    { css = "mask: url(\n  \"mymod:textures/gui/star-spin.webp\")\n  exclude, material(mymod:rings);\nmask-size: 100% 100%;" },
 ]
 columns = 2
 
@@ -213,16 +219,16 @@ stage = { class = "stage", children = [{ class = "scene", children = [{ class = 
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
 .scene { width: 240px; height: 150px; align-items: center; justify-content: center; background: #22262d; }
-.card { background: image("studio:textures/fountain.png"); }
+.card { background: image("studio:textures/fountain.png"); background-size: 100% 100%; }
 """
 setup = "shapes"
 panel = [
-    { css = "mask: url(\n  \"mymod:textures/gui/brush.png\");" },
-    { css = "mask: url(\n  \"mymod:textures/gui/halftone.png\");" },
-    { css = "mask: url(\n  \"mymod:textures/gui/hexagons.png\");" },
+    { css = "mask: url(\n  \"mymod:textures/gui/brush.png\");\nmask-size: 100% 100%;" },
+    { css = "mask: url(\n  \"mymod:textures/gui/halftone.png\");\nmask-size: 100% 100%;" },
+    { css = "mask: url(\n  \"mymod:textures/gui/hexagons.png\");\nmask-size: 100% 100%;" },
     { css = "mask: conic-gradient(white\n  75%, rgb(0 0 0 / 0) 75%);" },
-    { css = "mask: url(\n  \"mymod:ui/icons/sunburst.svg\");" },
-    { css = "mask: url(\n  \"mymod:ui/icons/shield.svg\");" },
+    { css = "mask: url(\n  \"mymod:ui/icons/sunburst.svg\");\nmask-size: 100% 100%;" },
+    { css = "mask: url(\n  \"mymod:ui/icons/shield.svg\");\nmask-size: 100% 100%;" },
 ]
 columns = 2
 
@@ -232,11 +238,11 @@ stage = { class = "stage", children = [{ class = "scene", children = [{ class = 
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
 .scene { width: 220px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
-.card { background: image("studio:textures/fountain.png"); align-items: center; justify-content: center; color: #ffffff; }
+.card { background: image("studio:textures/fountain.png"); background-size: 100% 100%; align-items: center; justify-content: center; color: #ffffff; }
 """
 setup = "masked"
 panel = [
-    { css = "mask: url(\n  \"mymod:textures/gui/heart.png\");" },
+    { css = "mask: url(\n  \"mymod:textures/gui/heart.png\");\nmask-size: 100% 100%;" },
     { css = "mask: linear-gradient(90deg,\n  white 50%, rgb(0 0 0 / 0) 50%);" },
 ]
 columns = 2
@@ -247,12 +253,12 @@ stage = { class = "stage", children = [{ class = "scene", children = [{ class = 
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
 .scene { width: 220px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
-.card { background: image("studio:textures/fountain.png"); align-items: center; justify-content: center; color: #ffffff; }
+.card { background: image("studio:textures/fountain.png"); background-size: 100% 100%; align-items: center; justify-content: center; color: #ffffff; }
 """
 setup = "masked"
 panel = [
     { css = "mask-image: none;" },
-    { css = "mask-image: url(\n  \"mymod:textures/gui/heart.png\");" },
+    { css = "mask-image: url(\n  \"mymod:textures/gui/heart.png\");", first = ".card { mask-size: 100% 100%; }" },
 ]
 columns = 2
 
@@ -262,7 +268,7 @@ stage = { class = "stage", children = [{ class = "scene", children = [{ class = 
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
 .scene { width: 220px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
-.card { background: image("studio:textures/fountain.png"); align-items: center; justify-content: center; color: #ffffff; }
+.card { background: image("studio:textures/fountain.png"); background-size: 100% 100%; align-items: center; justify-content: center; color: #ffffff; }
 """
 setup = "masked-layers"
 panel = [
@@ -279,12 +285,12 @@ stage = { class = "stage", children = [{ class = "scene", children = [{ class = 
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
 .scene { width: 220px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
-.card { background: image("studio:textures/fountain.png"); align-items: center; justify-content: center; color: #ffffff; }
+.card { background: image("studio:textures/fountain.png"); background-size: 100% 100%; align-items: center; justify-content: center; color: #ffffff; }
 """
 setup = "masked"
 panel = [
-    { css = "mask: url(\n  \"mymod:textures/gui/heart.png\");" },
-    { css = "mask: url(\n  \"mymod:textures/gui/heart.png\") exclude,\n  linear-gradient(white, white);" },
+    { css = "mask: url(\n  \"mymod:textures/gui/heart.png\");\nmask-size: 100% 100%;" },
+    { css = "mask: url(\n  \"mymod:textures/gui/heart.png\") exclude,\n  linear-gradient(white, white);\nmask-size: 100% 100%;" },
 ]
 columns = 2
 
@@ -294,7 +300,7 @@ stage = { class = "stage", children = [{ class = "scene", children = [{ class = 
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
 .scene { width: 220px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
-.picture { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: image("studio:textures/fountain.png"); }
+.picture { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: image("studio:textures/fountain.png"); background-size: 100% 100%; }
 """
 setup = "masked-box"
 panel = [
@@ -312,7 +318,7 @@ css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
 .scene { width: 220px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
 .frame { width: 150px; height: 100px; background: #5c4526; }
-.card { background: image("studio:textures/fountain.png"); }
+.card { background: image("studio:textures/fountain.png"); background-size: 100% 100%; }
 """
 setup = "heart"
 panel = [
@@ -365,7 +371,7 @@ stage = { class = "stage", children = [{ class = "scene", children = [{ class = 
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
 .scene { width: 236px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
-.card { background: image("studio:textures/fountain.png"); }
+.card { background: image("studio:textures/fountain.png"); background-size: 100% 100%; }
 """
 setup = "opening"
 panel = [{ css = "transition: none;" }, { css = "transition: mask-offset 1s;" }]
@@ -374,6 +380,36 @@ clip = { seconds = 4.4, fps = 30, start = [["away"]], later = [
     [0.4, ["point", ".scene", 118, 126]],
     [2.4, ["away"]],
 ] }
+
+# mask-mode: alpha reads how solid each part of the mask is, luminance how bright
+[[picture]]
+name = "mask-mode"
+panel = [
+    { css = "mask: linear-gradient(\n  to right,\n  black, white);" },
+    { css = "mask: linear-gradient(\n  to right,\n  black, white)\n  luminance;" },
+    { css = "mask: radial-gradient(\n  white, black 70%)\n  luminance;" },
+]
+columns = 3
+
+# mask-clip: where the mask stops. The card has a gold border and some padding
+[[picture]]
+name = "mask-clip"
+panel = [
+    { css = "border: 10px solid gold;\npadding: 14px;\nmask: linear-gradient(black, black);\nmask-clip: border-box;" },
+    { css = "border: 10px solid gold;\npadding: 14px;\nmask: linear-gradient(black, black);\nmask-clip: padding-box;" },
+    { css = "border: 10px solid gold;\npadding: 14px;\nmask: linear-gradient(black, black);\nmask-clip: content-box;" },
+]
+columns = 3
+
+# mask-border: nine slices of an image as a mask
+[[picture]]
+name = "mask-border"
+panel = [
+    { css = "mask-border:\n  radial-gradient(\n    black 60%, transparent 61%)\n  40% / 30px;" },
+    { css = "mask-border:\n  radial-gradient(\n    black 60%, transparent 61%)\n  40% fill / 30px;" },
+    { css = "mask-border:\n  radial-gradient(\n    black, transparent)\n  45% fill / 20px;" },
+]
+columns = 3
 
 # ── clip-path ─────────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -387,8 +423,8 @@ css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
 .scene { padding: 16px; background: #22262d; }
 .board { position: relative; width: 240px; height: 160px; }
-.ghost { position: absolute; left: 0; top: 0; width: 240px; height: 160px; background: image("studio:textures/moon-gate.png"); opacity: 0.3; }
-.card { position: absolute; left: 0; top: 0; width: 240px; height: 160px; background: image("studio:textures/moon-gate.png"); clip-path: inset(20px 40px 30px 60px); }
+.ghost { position: absolute; left: 0; top: 0; width: 240px; height: 160px; background: image("studio:textures/moon-gate.png"); background-size: 100% 100%; opacity: 0.3; }
+.card { position: absolute; left: 0; top: 0; width: 240px; height: 160px; background: image("studio:textures/moon-gate.png"); background-size: 100% 100%; clip-path: inset(20px 40px 30px 60px); }
 .kept { position: absolute; left: 60px; top: 20px; width: 140px; height: 110px; border: 2px solid gold; }
 .gap { position: absolute; font-size: 12px; color: #ffffff; text-align: center; text-shadow: 1px 1px 0px #000000; }
 .top { left: 100px; top: 3px; width: 60px; }
@@ -406,6 +442,75 @@ panel = [
     { css = "clip-path:\n  inset(0 0 50% 0\n    round 8px);" },
     { css = "clip-path:\n  inset(4px round 24px);" },
     { css = "clip-path:\n  inset(0 round 50%);" },
+]
+columns = 3
+
+# Corners each of their own size, and corners as extents
+[[picture]]
+name = "clip-path-corners-each"
+panel = [
+    { css = "clip-path:\n  inset(0 round\n    40px 0);" },
+    { css = "clip-path:\n  inset(0 round\n    40px 8px 0 24px);" },
+    { css = "clip-path:\n  inset(0 round\n    60px / 20px);" },
+    { css = "clip-path:\n  circle(closest-corner\n    at 30px 50px);" },
+    { css = "clip-path:\n  ellipse(\n    closest-corner\n    at 40% 60%);" },
+    { css = "clip-path:\n  polygon(round 18px,\n    50% 0, 100% 100%,\n    0 100%);" },
+]
+columns = 3
+
+# shape(): CSS's own path commands, which grow with the element
+[[picture]]
+name = "clip-path-shape"
+panel = [
+    { css = "clip-path: shape(\n  from 0 0,\n  hline to 100%,\n  vline to 70%,\n  curve to 0 70%\n    with 50% 130%,\n  close);" },
+    { css = "clip-path: shape(\n  from 0 30%,\n  curve to 100% 30%\n    with 50% -30%,\n  vline to 100%,\n  hline to 0,\n  close);" },
+    { css = "clip-path: shape(\n  from 0 0,\n  hline to 100%,\n  vline to 100%,\n  hline to 0,\n  arc to 0 0\n    of 50px ccw,\n  close);" },
+]
+columns = 3
+
+# Which box a shape is measured in. The card has a gold border and some padding
+[[picture]]
+name = "clip-path-box"
+panel = [
+    { css = "border: 10px solid gold;\npadding: 14px;\nclip-path: border-box;" },
+    { css = "border: 10px solid gold;\npadding: 14px;\nclip-path: padding-box;" },
+    { css = "border: 10px solid gold;\npadding: 14px;\nclip-path: content-box;" },
+    { css = "border: 10px solid gold;\npadding: 14px;\nclip-path: circle(closest-side)\n  content-box;" },
+
+]
+columns = 4
+
+# Circles and ovals, at several sizes and places
+[[picture]]
+name = "clip-path-circle"
+panel = [
+    { css = "clip-path: circle();" },
+    { css = "clip-path: circle(30px);" },
+    { css = "clip-path:\n  circle(farthest-side);" },
+    { css = "clip-path:\n  circle(60%\n    at left top);" },
+    { css = "clip-path:\n  ellipse(50% 50%);" },
+    { css = "clip-path:\n  ellipse(45% 25%\n    at 50% 70%);" },
+]
+columns = 3
+
+# Shapes with straight sides
+[[picture]]
+name = "clip-path-path"
+panel = [
+    { css = 'clip-path: path("M75 95C-10 40 20-10 75 28C130-10 160 40 75 95Z");' },
+    { css = 'clip-path: path("M10 0H140Q150 0 150 10V60Q150 70 140 70H60L35 100L40 70H10Q0 70 0 60V10Q0 0 10 0Z");' },
+    { css = 'clip-path: path(evenodd, "M75 0a50 50 0 1 1-.1 0zM75 25a25 25 0 1 1-.1 0z");' },
+]
+
+[[picture]]
+name = "clip-path-polygon"
+panel = [
+    { css = "clip-path: polygon(50% 0,\n  100% 50%, 50% 100%, 0 50%);" },
+    { css = "clip-path: polygon(25% 0,\n  100% 0, 100% 100%, 0 100%);" },
+    { css = "clip-path: polygon(\n  25% 0, 75% 0, 100% 50%,\n  75% 100%, 25% 100%, 0 50%);" },
+    { css = "clip-path: polygon(\n  0 0, 100% 0, 80% 50%,\n  100% 100%, 0 100%);" },
+    { css = "clip-path: polygon(\n  0 30%, 60% 30%, 60% 0,\n  100% 50%, 60% 100%,\n  60% 70%, 0 70%);" },
+    { css = "clip-path: polygon(evenodd,\n  50% 0, 80% 100%, 0 35%,\n  100% 35%, 20% 100%);" },
 ]
 columns = 3
 
@@ -440,16 +545,13 @@ stage = { class = "stage", children = [{ class = "scene", children = [{ class = 
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
 .scene { width: 236px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
-.card { background: image("studio:textures/moon-gate.png"); }
+.card { background: image("studio:textures/moon-gate.png"); background-size: 100% 100%; }
 """
 setup = "cornered"
-name = "clip-path-isolation"
-panel = [{ css = """
+name = "clip-path-inside"
+panel = [{ css = "clip-path: none;" }, { css = """
 clip-path:
-  inset(26px round 8px);""" }, { css = """
-clip-path:
-  inset(26px round 8px);
-isolation: isolate;""" }]
+  inset(26px round 8px);""" }]
 
 # Each one changes to inset(0 0 50%) while players point at the scene
 [[picture]]
@@ -457,7 +559,7 @@ name = "clip-path-change"
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
 .scene { width: 236px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
-.card { background: image("studio:textures/moon-gate.png"); }
+.card { background: image("studio:textures/moon-gate.png"); background-size: 100% 100%; }
 """
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
 setup = "cutting"
@@ -466,3 +568,39 @@ clip = { seconds = 4.4, fps = 30, start = [["away"]], later = [
     [0.4, ["point", ".scene", 118, 126]],
     [2.4, ["away"]],
 ] }
+
+# A small heart mask, four ways
+[[picture]]
+name = "mask-repeat"
+setup = ""
+columns = 2
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
+css = '''
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 236px; height: 150px; align-items: center; justify-content: center; background: #22262d; }
+.card { width: 212px; height: 126px; background: image("studio:textures/moon-gate.png"); background-size: 100% 100%; mask-image: url("mymod:textures/gui/heart.png"); }
+'''
+panel = [
+    { css = "mask-repeat: repeat;" },
+    { css = "mask-repeat: repeat-x;" },
+    { css = "mask-repeat: repeat-y;" },
+    { css = "mask-repeat: no-repeat;" },
+    { css = "mask-repeat: round;" },
+    { css = "mask-repeat: space;" },
+]
+
+# Two mask images, each with its own size and place
+[[picture]]
+name = "mask-each-layer"
+setup = ""
+columns = 2
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
+css = '''
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 236px; height: 150px; align-items: center; justify-content: center; background: #22262d; }
+.card { width: 212px; height: 126px; background: image("studio:textures/moon-gate.png") center / cover; mask-image: url("mymod:textures/gui/heart.png"), url("mymod:textures/gui/heart.png"); mask-repeat: no-repeat; }
+'''
+panel = [
+    { css = "mask-position:\n  left top, right bottom;\nmask-size: 96px;" },
+    { css = "mask-position:\n  left, right;\nmask-size:\n  contain, 48px;" },
+]

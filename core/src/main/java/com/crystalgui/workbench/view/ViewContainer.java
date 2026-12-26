@@ -54,55 +54,24 @@ public class ViewContainer extends UIElement implements WindowChrome, DataProvid
     /** The container a command was invoked in — what the ⋮ menu's View Mode acts on. */
     public static final DataKey<ViewContainer> KEY = DataKey.create("viewContainer", ViewContainer.class);
 
-    public static final String CONTAINER_CLASS = "__view-container__";
-    public static final String HEADER_CLASS = "__header__";
-    public static final String TITLE_CLASS = "__title__";
-    public static final String HIDE_CLASS = "__hide__";
+    /** The title row. WindowChrome can move it into a window's title bar, so rules start from this class. */
+    public static final String HEADER_CLASS = "panel-header";
+    public static final String TITLE_CLASS = "panel-header-title";
+    public static final String HIDE_CLASS = "panel-header-hide";
 
     /** The right-aligned row holding the title actions, ⋮ and Hide. */
-    public static final String TITLE_TRAILING_CLASS = "__title-trailing__";
+    public static final String TITLE_TRAILING_CLASS = "panel-header-trailing";
 
     /** The row a {@link TitleActionsContributor}'s buttons go in, before ⋮ and Hide. */
-    public static final String TITLE_ACTIONS_CLASS = "__title-actions__";
+    public static final String TITLE_ACTIONS_CLASS = "panel-header-actions";
 
     /** The ⋮ button. */
-    public static final String OPTIONS_CLASS = "__options__";
+    public static final String OPTIONS_CLASS = "panel-header-options";
 
-    /**
-     * On the header as well as {@link #HEADER_CLASS}, and it is what its styling is keyed off.
-     *
-     * <h3>Why the ancestor cannot be the scope</h3>
-     *
-     * <p>{@code __header__} is used by three widgets — {@code TableView}, {@code HeaderControl} and
-     * this one — so a bare {@code .__header__} rule would reach all of them. Scoping through
-     * {@code .__view-container__} disambiguates and was right for as long as a header stayed inside
-     * its container.</p>
-     *
-     * <p>It does not. {@code WindowChrome} <b>moves</b> this element into a window's caption, and every
-     * rule written through the ancestor stops matching the instant it leaves: the title lost its weight
-     * and colour, the row lost {@code flex-direction: row} and wrapped its tabs onto a second line, and
-     * the selected tab lost its focus tint. Nothing was wrong with any of those rules — they were
-     * simply describing an element that had moved.</p>
-     *
-     * <p>So the identity travels with the element instead. This is the same lesson
-     * {@code WindowFrame.ADOPTED_CHROME_CLASS} records from the other side: what must STOP applying
-     * after a move goes on a class the mover removes, and what must KEEP applying goes on a class the
-     * element already carries. An ancestor is the wrong place for either.</p>
-     */
-    public static final String PANEL_HEADER_CLASS = "__panel-header__";
 
     /** What the hide mark says on hover. The same verb {@code WindowFrame}'s minimise performs. */
     public static final String HIDE_TOOLTIP = "Hide";
-    /**
-     * UNIQUE, never the shared {@code "__content__"}.
-     *
-     * <p>{@code ConfiguratorGroup} names its body that too, so a descendant rule written against
-     * {@code .__view-container__ .__content__} reaches <b>every group in every panel inside this
-     * container</b> — which gave each one {@code height: 0} and collapsed Preview, Compile and About to a
-     * sliver while their chevrons said open. {@code CrystalEditor.CONTENT_CLASS} carries the same warning
-     * for the same reason.</p>
-     */
-    public static final String CONTENT_CLASS = "__view-content__";
+    public static final String CONTENT_CLASS = "panel-body";
 
     private final String containerId;
     private final UIElement header = new UIElement();
@@ -130,9 +99,7 @@ public class ViewContainer extends UIElement implements WindowChrome, DataProvid
     public ViewContainer(String containerId, String titleText) {
         super(NAME);
         this.containerId = containerId;
-        addClass(CONTAINER_CLASS);
         header.addClass(HEADER_CLASS);
-        header.addClass(PANEL_HEADER_CLASS);
         title.addClass(TITLE_CLASS);
         title.setText(titleText);
         title.setHitTest(false);
@@ -154,14 +121,14 @@ public class ViewContainer extends UIElement implements WindowChrome, DataProvid
 
         // IntelliJ's gear, as ⋮: the view's own options, then View Mode, which every tool window has.
         ToolWindowCommands.register();
-        options = ActionButton.menu("Options", this::optionsMenu).icon("crystalgui:more-vertical");
+        options = ActionButton.menu("Options", this::optionsMenu).icon("crystalgui:actions/more");
         options.setDropdownMark(false);
         options.addClass(OPTIONS_CLASS);
         trailing.append(options);
 
         // NO GLYPH. The bundled Minecraft font has no U+2715 and it renders as tofu -- the same trap
         // UIText records for U+2026 and ConfiguratorGroup for its chevron. The mark is a real vector icon
-        // set in default.css, so a theme can restyle it and no Java names a character.
+        // set in the built-in stylesheet, so a theme can restyle it and no Java names a character.
         hide = new Button("");
         hide.addClass(HIDE_CLASS);
         hide.onPressed.connect(onHideRequested::emit);
@@ -183,9 +150,9 @@ public class ViewContainer extends UIElement implements WindowChrome, DataProvid
         // A PRESS ON THE HEADER ACTIVATES THE TOOL WINDOW, as in IntelliJ: the keys go into the view, so its
         // selection shows focused. Title actions are on the header, so pressing one does it too. Bubbling,
         // so it runs after the press has focused whatever it landed on.
-        header.events.getGroup(MouseEvent.Down.class).attachListener((element, event) -> {
+        header.events.getGroup(MouseEvent.Down.class).connect(event -> {
             if (event.getButtonId() == CgMouseCodes.LEFT_BUTTON) focusView();
-        }, false, true);
+        });
 
         // ── A TOOL WINDOW TAKES FOCUS WHEN YOU CLICK IT ──────────────────────────────────────────
         //
@@ -344,9 +311,9 @@ public class ViewContainer extends UIElement implements WindowChrome, DataProvid
      */
     public void reclaimChrome() {
         if (header.parentElement() != this) insertAt(0, header);
-        header.removeClass(WindowFrame.ADOPTED_CHROME_CLASS);
+        header.setState(WindowFrame.ADOPTED_CHROME_STATE, false);
         if (trailing.parentElement() != header) header.append(trailing);
-        trailing.removeClass(WindowFrame.ADOPTED_CHROME_CLASS);
+        trailing.setState(WindowFrame.ADOPTED_CHROME_STATE, false);
     }
 
     /**

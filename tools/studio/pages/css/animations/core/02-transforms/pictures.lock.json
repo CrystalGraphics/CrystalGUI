@@ -1,0 +1,88 @@
+{
+ "answer": {
+  "inputs": "99c7d7c2f3199455",
+  "file": "9b41835adfb8dd29",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "hand": {
+  "inputs": "a11e655bcd5963cd",
+  "file": "5303211e76c77e75",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "margin-or-translate": {
+  "inputs": "c7f9ec31c1b30919",
+  "file": "45d11fb0e2eab164"
+ },
+ "opening": {
+  "inputs": "56b211508ce7545a",
+  "file": "e00c107889b70808",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "order": {
+  "inputs": "b3b5a5218d57f156",
+  "file": "1591fe46e12fb852"
+ },
+ "origins": {
+  "inputs": "db907871b5ec3cc6",
+  "file": "8484b78f07ac2435"
+ },
+ "perspective": {
+  "inputs": "40ba68f96ffa6a31",
+  "file": "4e3bc6d1cf0f5d00"
+ },
+ "probe-a": {
+  "inputs": "d56777bd791e7b95",
+  "file": "e723438e0ce28347"
+ },
+ "probe-b": {
+  "inputs": "77215db0d5fc4b27",
+  "file": "a6710dd12fa31d96"
+ },
+ "probe-c": {
+  "inputs": "1247815ea2a29cc9",
+  "file": "3ba926fbdec31bb2"
+ },
+ "start": {
+  "inputs": "308c89cfb47b15f0",
+  "file": "dfc07b356388e3f0"
+ },
+ "step-1": {
+  "inputs": "dceaa8fb9e93ac5c",
+  "file": "dc3019aa5bac0fae",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "step-2": {
+  "inputs": "3af20a846858e3fe",
+  "file": "e57cb39e012e1bbd",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "step-3": {
+  "inputs": "308ae8a8394359d0",
+  "file": "cbcce762f0ae5de2",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "step-4": {
+  "inputs": "02e141eb61b34f5f",
+  "file": "e0a4c77921298bed",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "step-6": {
+  "inputs": "cc73643a017b838a",
+  "file": "1edcf40703825175",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "step-8": {
+  "inputs": "a5643d404581716d",
+  "file": "97213db5bd4ca3c0",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "step-9": {
+  "inputs": "cf13eb7429fe3e8a",
+  "file": "7b39af629f694b6a",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "uses": {
+  "inputs": "2f4dac2d1061849e",
+  "file": "afbc967a16e4bcc2"
+ }
+}

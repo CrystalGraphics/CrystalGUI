@@ -25,7 +25,7 @@ public class HeadlessClasspathSanityTest {
         assertPresent("dev.vfyjxf.taffy.tree.TaffyTree");
     }
 
-    /** It reads default.css through CgIO when it initialises, which needs core and no GL. */
+    /** It reads the built-in stylesheet through CgIO when it initialises, which needs core and no GL. */
     @Test
     public void styleSheetLoads() {
         assertPresent("com.crystalgui.style.sheet.StyleSheet");

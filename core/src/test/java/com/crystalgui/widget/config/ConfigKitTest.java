@@ -28,7 +28,7 @@ import static org.junit.Assert.*;
  */
 public class ConfigKitTest extends UiDocumentTestBase {
 
-    /** From `--cfg-ctrl-h`. Restated, because a test that reads its expectation out of the sheet
+    /** From `--config-control-height`. Restated, because a test that reads its expectation out of the sheet
      * asserts only that the sheet agrees with itself — which it always does.
      *
      * <p>18, measured off Unity's own inspector: a 20px row pitch with an 18px control in it. */
@@ -150,7 +150,7 @@ public class ConfigKitTest extends UiDocumentTestBase {
             }
         }
         assertTrue("controls off the kit height (" + CTRL_H + "px) — add the tag to the kit selector "
-                + "in default.css:\n  " + String.join("\n  ", wrong), wrong.isEmpty());
+                + "in the built-in stylesheet:\n  " + String.join("\n  ", wrong), wrong.isEmpty());
     }
 
     /** Every kind either builds or is a NAMED gap. A blank row is the failure this prevents. */
@@ -303,7 +303,7 @@ public class ConfigKitTest extends UiDocumentTestBase {
                 CTRL_H, height(row.control()), 0.5f);
         assertEquals("a header takes the SAME band a group's head uses — one language for 'a section "
                         + "starts here', not two",
-                0xFF383838, backgroundOf(row.control()));
+                0xFF2B2B2B, backgroundOf(row.control()));
 
         int[] emits = { 0 };
         row.control().changed.connect(v -> emits[0]++);
@@ -318,7 +318,7 @@ public class ConfigKitTest extends UiDocumentTestBase {
      * a screenshot under ore.css (a wider font, {@code Minecraft.otf}) caught each one wrapping
      * onto a second line in turn, ONE AT A TIME, because each is a separate rule with no shared
      * ancestor to have fixed them all at once. The label column already solves this for an ordinary
-     * row ({@code .__configurator__ > .__label__}); a header, a group head and an array's head are all
+     * row ({@code configurator > .config-label}); a header, a group head and an array's head are all
      * full-width with no such column to have inherited the fix from, so each needed its own — three
      * separate CSS rules is exactly why this was found one screenshot at a time instead of all at once.
      */
@@ -332,11 +332,11 @@ public class ConfigKitTest extends UiDocumentTestBase {
                 .element(ConfigDescriptor.text("entries.e", "")), null);
         frame();
 
-        UIElement headerTitle = deepAll(header.control(), ".__title__").get(0);
-        UIElement groupTitle = deepAll(group.head(), ".__title__").get(0);
-        // Scoped to `.__head__ text`, not a bare "text" query — an empty array ALSO shows a
-        // `.__empty__` placeholder, itself a `text` tag, and the two must not be confused.
-        UIElement arrayTitle = deepAll(array.control(), ".__head__ text").get(0);
+        UIElement headerTitle = deepAll(header.control(), ".header-title").get(0);
+        UIElement groupTitle = deepAll(group.head(), ".config-group-title").get(0);
+        // Scoped to `.array-header text`, not a bare "text" query — an empty array ALSO shows a
+        // `.array-empty` placeholder, itself a `text` tag, and the two must not be confused.
+        UIElement arrayTitle = deepAll(array.control(), ".array-header text").get(0);
         // NOWRAP IS THE INVARIANT, and it survives the change below: a title on two lines breaks the
         // band's rhythm whatever else is true, and it is also what makes a title's min-content its whole
         // string, which is what lets the two that now GROW carry themselves out to the row.
@@ -412,7 +412,7 @@ public class ConfigKitTest extends UiDocumentTestBase {
         assertNotNull("step 6's leaves must all be reachable too", panel.control("transform"));
         // Every row shares the panel's width, which is the property a ragged label column breaks.
         float panelWidth = panel.box().width();
-        for (UIElement row : deepAll(panel, "." + Configurator.ROW_CLASS)) {
+        for (UIElement row : deepAll(panel, "configurator")) {
             // A row inside something that is not showing -- a folded group, an unshown picker -- has
             // NO box here rather than a zero one, and it is not on screen to be too wide.
             if (row.box() == null) continue;
@@ -494,7 +494,7 @@ public class ConfigKitTest extends UiDocumentTestBase {
      *
      * <p>Sampled from Unity and written into the token block — but a token is only worth as much as the
      * rule that uses it, and every one of these has a base rule in the same sheet competing with it.
-     * {@code checkbox:checked .__mark__} shipped green (#3C8527) and beat a configurator rule that set
+     * {@code checkbox:checked::part(mark)} shipped green (#3C8527) and beat a configurator rule that set
      * the size and forgot the colour: the size looked deliberate, so the green looked deliberate too.
      * Asserting the resolved value is the only way that fails instead of merely looking odd.</p>
      */
@@ -508,28 +508,22 @@ public class ConfigKitTest extends UiDocumentTestBase {
         frame();
 
         assertEquals("a dropdown must take the RAISED popup face, not the base sheet's button grey",
-                0xFF4B4B4B, backgroundOf(deepAll(select.control(), "dropdown").get(0)));
+                0xFF2B2D30, backgroundOf(deepAll(select.control(), "dropdown").get(0)));
         assertEquals("a text field must take the RECESSED field face",
-                0xFF1E1E1E, backgroundOf(deepAll(text.control(), "textfield").get(0)));
+                0xFF131416, backgroundOf(deepAll(text.control(), "textfield").get(0)));
 
-        // The inset bevel: this is the property most likely to resolve-but-not-paint, since
-        // border-top-color/border-bottom-color only DO anything when border-width is also non-zero —
-        // a theme could set the colours and forget the width (or vice versa) and nothing would warn.
+        // A border's colours only do anything with a width, and nothing warns about one without the other.
         UIElement field = deepAll(text.control(), "textfield").get(0);
-        assertEquals("the field must carry a non-zero border for the bevel colours to have anything "
+        assertEquals("the field must carry a non-zero border for the colours to have anything "
                         + "to stroke", 2f, field.box().border().left, 0.01f);
-        assertEquals("top edge must be the DARK bevel colour",
-                0xFF121212, field.getStyle().getGeneralGroup().borderTopColor());
-        assertEquals("bottom edge must be the LIGHT bevel colour",
-                0xFF545454, field.getStyle().getGeneralGroup().borderBottomColor());
-        assertNotEquals("top and bottom must actually differ, or the split-border shader path never "
-                        + "engages and this is just a slower way to draw a uniform border",
-                field.getStyle().getGeneralGroup().borderTopColor(),
-                field.getStyle().getGeneralGroup().borderBottomColor());
+        assertEquals("the top edge's colour",
+                0xFF393B40, field.getStyle().getGeneralGroup().borderTopColor());
+        assertEquals("the bottom edge's",
+                0xFF393B40, field.getStyle().getGeneralGroup().borderBottomColor());
         // NOT the base sheet's green FACE, which is the half of this that has always been true; what
         // changed is the neutral it lands on. The mark is an outline now -- an empty face with the
         // shell's own control border -- so the assertion is that nothing FILLS it, rather than that it
-        // fills with --cfg-field. @see ua/inspector.css
+        // fills with --config-field-bg. @see widgets/config-panel.css
         UIElement mark = deepAll(bool.control(), "." + Checkbox.MARK_PART).get(0);
         assertEquals("a checked box must not fill — the tick carries the state, so a column of rows "
                         + "does not become a column of status lights",
@@ -541,22 +535,18 @@ public class ConfigKitTest extends UiDocumentTestBase {
         assertTrue("the on/off distinction must be the vector checkmark, not a colour swap",
                 overlay instanceof CgUiImage.Mark m && m.mark() == CgUiMark.CHECKMARK);
 
-        // A mask panel's checkboxes are NOT `.__config-control__.__boolean__ checkbox` — MaskControl
-        // adds `.__mask-row__` straight onto the Checkbox itself, so the boolean row's fix does not
+        // A mask panel's checkboxes are NOT inside a `booleancontrol` — MaskControl
+        // adds `.mask-row` straight onto the Checkbox itself, so the boolean row's fix does not
         // reach them by construction. Caught by eye: a screenshot of an open mask panel showed the
         // base sheet's green squares sitting right next to a BooleanControl drawing the neutral one.
         Configurator mask = panel.add(ConfigDescriptor.mask("m", "M", List.of("X")), Set.of("X"));
         frame();
-        // TWO STEPS, because one selector cannot make this journey any more: `.__mask-row__ .__mark__`
-        // reaches through a CLASS into what is now a PART, and `::part()` has no spelling for a part
-        // under a descendant -- it is one of the shipped rules the port counts as unexpressible.
-        // Finding the row and then querying inside it crosses the boundary the same way the cascade
-        // will have to when `exportparts` exists.
-        UIElement maskRow = deepAll(mask.control(), ".__mask-row__").get(0);
+        // Two steps: the mark is a part of the checkbox, and querySelector doesn't look inside one.
+        UIElement maskRow = deepAll(mask.control(), ".mask-row").get(0);
         UIElement maskMark = deepAll(maskRow, "." + Checkbox.MARK_PART).get(0);
         assertEquals("a checked mask row must match BooleanControl's neutral field colour, not the "
                         + "base sheet's green",
-                0xFF1E1E1E, backgroundOf(maskMark));
+                0xFF131416, backgroundOf(maskMark));
         var maskOverlay = maskMark.getStyle().getGeneralGroup().overlay();
         assertTrue("a mask row's on/off distinction must also be the vector checkmark",
                 maskOverlay instanceof CgUiImage.Mark m && m.mark() == CgUiMark.CHECKMARK);
@@ -620,17 +610,17 @@ public class ConfigKitTest extends UiDocumentTestBase {
      * off the VALUE while the label column held its full width beside it: "size" against a column two
      * characters wide, with "COLUMN" broken over three lines.</p>
      *
-     * <p>Both halves are floored — the label at its own text, the control at {@code --cfg-ctrl-min} — so
+     * <p>Both halves are floored — the label at its own text, the control at {@code --config-control-min-width} — so
      * neither column absorbs the shortfall. What overflows instead is the FACT'S OWN TEXT, and the panel
      * scrolls to reach it: the row itself stays viewport-wide, because a row that carried its own width
-     * put the panel's layout in a loop it could not settle. @see ua/inspector.css `.__inline__`</p>
+     * put the panel's layout in a loop it could not settle. @see widgets/config-panel.css</p>
      */
     @Test
     public void aNarrowPanelSqueezesNeitherColumn() {
         ConfiguratorPanel panel = openPanel();
         Configurator row = panel.add(ConfigDescriptor.info("size", "size"), "64.0 x 24.0");
 
-        // 88, from --cfg-label-w, restated rather than read: it is where a SHORT label's value starts.
+        // 88, from --config-label-width, restated rather than read: it is where a SHORT label's value starts.
         // A label wider than it pushes its own row out instead -- aLongLabelWidensItsRowRatherThanEllipsizing.
         assertEquals("the column a short label's value lines up against", 176f,
                 labelWidth(row, 600f), 1f);
@@ -652,10 +642,10 @@ public class ConfigKitTest extends UiDocumentTestBase {
                 + panel.box().scrollWidth(), panel.box().scrollWidth() > 300f);
     }
 
-    /** The `__value__` a fact draws, found through the composed tree since it is a shadow part. */
+    /** The `info-value` a fact draws, found through the composed tree since it is a shadow part. */
     private static UIText titleOrValueIn(UIElement from) {
         for (UIElement child : from.composedSubtree()) {
-            if (child instanceof UIText text && text.hasClass("__value__")) return text;
+            if (child instanceof UIText text && text.hasClass("info-value")) return text;
         }
         return null;
     }
@@ -700,7 +690,7 @@ public class ConfigKitTest extends UiDocumentTestBase {
         assertEquals("the long fact wrapped instead of running on: " + wide.box().height()
                 + " vs one line at " + oneLine, oneLine, wide.box().height(), 1f);
         // THE PANEL'S EXTENT, not the row's width. The row is viewport-wide now and it is the fact's own
-        // text that overflows it -- see the class note on `.__inline__`. What matters to a reader is
+        // text that overflows it -- see the note on this test. What matters to a reader is
         // unchanged: there is somewhere to scroll to.
         assertTrue("the panel never grew past its viewport, so there is nothing to scroll to: "
                 + panel.box().scrollWidth(), panel.box().scrollWidth() > 200f);
@@ -773,9 +763,9 @@ public class ConfigKitTest extends UiDocumentTestBase {
     }
 
     private static UIText titleIn(UIElement from) {
-        if (from instanceof UIText text && text.hasClass("__title__")) return text;
+        if (from instanceof UIText text && text.hasClass("header-title")) return text;
         for (UIElement child : from.composedSubtree()) {
-            if (child instanceof UIText text && text.hasClass("__title__")) return text;
+            if (child instanceof UIText text && text.hasClass("header-title")) return text;
         }
         return null;
     }

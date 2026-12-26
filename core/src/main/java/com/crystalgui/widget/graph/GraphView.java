@@ -1,6 +1,7 @@
 package com.crystalgui.widget.graph;
 
 import com.crystalgui.core.trace.UiTrace;
+import com.crystalgui.core.signal.Connection;
 import com.crystalgraphics.trace.CgTrace;
 import com.crystalgui.widget.overlay.ContextMenu;
 import com.crystalgui.core.command.MenuId;
@@ -33,7 +34,7 @@ import com.crystalgui.core.command.Commands;
 import com.crystalgui.core.data.DataKey;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.event.MouseEvent;
-import com.crystalgui.ui.service.Animation;
+import com.crystalgui.ui.service.FrameScheduler;
 import com.crystalgui.ui.service.Input;
 import org.joml.Vector2f;
 import com.crystalgui.widget.canvas.CanvasView;
@@ -252,7 +253,7 @@ public class GraphView extends SurfaceEditor implements GraphContext {
     }
 
     /** Hooks asked for before this graph joined a document. @see #everyFrame */
-    private final List<Animation.Hook> pendingFrameHooks = new ArrayList<>();
+    private final List<FrameScheduler.Hook> pendingFrameHooks = new ArrayList<>();
 
     /**
      * @see GraphContext#everyFrame
@@ -264,13 +265,13 @@ public class GraphView extends SurfaceEditor implements GraphContext {
      * discovery is one, and losing it left a Color node drawing nothing but its output port.</p>
      */
     @Override
-    public void everyFrame(Animation.Hook hook) {
+    public void everyFrame(FrameScheduler.Hook hook) {
         UIDocument window = document();
         if (window == null) {
             pendingFrameHooks.add(hook);
             return;
         }
-        window.animation().every(this, hook);
+        window.scheduler().every(this, hook);
     }
 
     /** @see GraphContext#viewportBox */
@@ -345,7 +346,7 @@ public class GraphView extends SurfaceEditor implements GraphContext {
         setCullExempt(wireLayer, true);
         installContextMenus();
 
-        this.events.getGroup(MouseEvent.Down.class).attachListener((el, event) -> {
+        this.events.getGroup(MouseEvent.Down.class).connect(event -> {
             if (!isEnabled() || event.getButtonId() != CgMouseCodes.LEFT_BUTTON) return;
             // Not a real pointer press. Space/Enter on a focused element synthesize a mouse press so
             // Button and friends get keyboard activation for free, and this view has to be focusable for
@@ -375,12 +376,12 @@ public class GraphView extends SurfaceEditor implements GraphContext {
             if (beginMarqueeOrPickWire(event.getPosition().x(), event.getPosition().y())) {
                 event.stopPropagation();
             }
-        }, false, true);
+        });
 
         // A wire is painted, not laid out, so nothing in the hit-test tree knows where it is and it can
         // never receive a :hover of its own — the same trade that makes pickWire exist for presses. The
         // pointer position has to be re-tested against the curves each time it moves.
-        this.events.getGroup(MouseEvent.Move.class).attachListener((el, event) -> {
+        this.events.getGroup(MouseEvent.Move.class).connect(event -> {
             GraphConnection was = hoveredWire;
             hoveredWire = isBackgroundGestureExempt(((UIElement) event.getTarget()))
                     ? null
@@ -388,7 +389,7 @@ public class GraphView extends SurfaceEditor implements GraphContext {
             // Nothing to invalidate — the layer repaints every frame and reads this directly. Kept as a
             // field rather than recomputed in paint so the pick runs once per move, not once per frame.
             if (was != hoveredWire) markTreeDirty();
-        }, false, true);
+        });
         // LAST, and see ensureExtensions: an extension activated any earlier gets a GraphView whose
         // wire layer, ports and library are all still null.
         ensureExtensions();
@@ -415,7 +416,7 @@ public class GraphView extends SurfaceEditor implements GraphContext {
     }
 
     /** On the rubber band, so a theme owns its look. */
-    public static final String MARQUEE_CLASS = "__marquee__";
+    public static final String MARQUEE_CLASS = Marquee.BAND_CLASS;
 
     /** The rubber-band element, for a theme or a test. */
     public UIElement marqueeElement() {
@@ -442,10 +443,10 @@ public class GraphView extends SurfaceEditor implements GraphContext {
      * {@link CanvasView#tickFrame}'s own early-out. Not an override of it, or the canvas's culling hook
      * would run this too.</p>
      */
-    private boolean tickPorts(float deltaSeconds) {
+    private void tickPorts(float deltaSeconds, Connection self) {
         CgTrace.add(UiTrace.FRAME, "graph-tick-calls", 1);
         try (CgTrace.Zone ignored = CgTrace.zone(UiTrace.FRAME, "graph:tick")) {
-            return tickPortsTraced();
+            { if (!(tickPortsTraced())) self.disconnect(); return; }
         }
     }
 
@@ -1107,16 +1108,16 @@ public class GraphView extends SurfaceEditor implements GraphContext {
     @Override
     protected void connected() {
         super.connected();
-        // Once per attach: `Animation.every` is a plain add. Registered from a post-layout hook, this was
+        // Once per attach: `FrameScheduler.every` is a plain add. Registered from a post-layout hook, this was
         // one more hook every frame for as long as the graph stayed open.
-        document().animation().everyIfAbsent(this, tickHook);
+        document().scheduler().everyIfAbsent(this, tickHook);
         // @see #everyFrame. Drained rather than replayed: `every` is owned by this node, so a re-attach
         // would otherwise register each hook a second time.
-        for (Animation.Hook hook : pendingFrameHooks) document().animation().every(this, hook);
+        for (FrameScheduler.Hook hook : pendingFrameHooks) document().scheduler().every(this, hook);
         pendingFrameHooks.clear();
     }
 
-    /** Held, so the service can tell it is already live. @see Animation#everyIfAbsent */
-    private final Animation.Hook tickHook = this::tickPorts;
+    /** Held, so the service can tell it is already live. @see FrameScheduler#everyIfAbsent */
+    private final FrameScheduler.StoppingHook tickHook = this::tickPorts;
 
 }

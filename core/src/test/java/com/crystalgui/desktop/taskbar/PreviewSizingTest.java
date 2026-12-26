@@ -109,12 +109,12 @@ public class PreviewSizingTest extends UiDocumentTestBase {
         float from = copy(preview(tall).thumbnailBox())[0];
 
         hover(medium);
-        long hovered = System.nanoTime();
-        while (System.nanoTime() < hovered + 150L * 1_000_000L) frame();
+        // 150 ms of the document's time, a frame at a time
+        for (int i = 0; i < 9; i++) frame();
         assertEquals("the panel switched before the pointer had rested, as Windows' does not", tall,
                 desktop.taskbar().previewedWindow());
         // 100ms into the move, after the 250ms switch delay
-        while (System.nanoTime() < hovered + 350L * 1_000_000L) frame();
+        for (int i = 0; i < 13; i++) frame();
         WindowPreview panel = panelOf();
         float during = panel.thumbnailBox().width();
 
@@ -129,6 +129,36 @@ public class PreviewSizingTest extends UiDocumentTestBase {
         AnchoredPlacement.Rect anchor = AnchoredPlacement.anchorRectInRoot(desktop.taskbar().entryFor(medium), document);
         float panelCentre = self.x() - root.x() + self.width() / 2f;
         assertEquals("the panel landed off its entry's centre", anchor.x() + anchor.width() / 2f, panelCentre, 3f);
+    }
+
+    /**
+     * A preview shown again, after the last one went, rises at its window's width: the cell does not widen from the
+     * last window's, which drew the picture drifting across the panel as it rose.
+     */
+    @Test
+    public void aFreshPreviewRisesAtItsOwnWidth() {
+        WindowFrame tall = open("Tall", 200f, 300f);
+        WindowFrame medium = open("Medium", 300f, 200f);
+        preview(tall);
+
+        input.consumeMouseEvent(new CgSystemInput.Mouse.Event(1, 1, 0, 0, -1, false, 0f, -1L));
+        long until = System.nanoTime() + 700L * 1_000_000L;
+        while (System.nanoTime() < until) frame();
+        assertEquals("the preview did not go", null, desktop.taskbar().previewedWindow());
+
+        hover(medium);
+        WindowPreview panel = panelOf();
+        float first = Float.NaN;
+        until = System.nanoTime() + 700L * 1_000_000L;
+        while (System.nanoTime() < until) {
+            frame();
+            if (Float.isNaN(first) && panel.box() != null && !panel.hasState(TaskbarPreviews.PLACING_STATE)) {
+                first = panel.thumbnailBox().width();
+            }
+        }
+        float settled = panel.thumbnailBox().width();
+        assertTrue("the preview never showed", !Float.isNaN(first));
+        assertEquals("the cell widened from the last window's width as it rose", settled, first, 0.5f);
     }
 
     private void hover(WindowFrame target) {

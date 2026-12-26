@@ -40,7 +40,6 @@ public final class BuilderToolbar extends UIElement {
 
     public static final Name NAME = Name.of("buildertoolbar");
 
-    public static final String BAR_CLASS = "__builder-toolbar__";
 
     /**
      * On the preview field, always.
@@ -49,7 +48,7 @@ public final class BuilderToolbar extends UIElement {
      * changes what the editor IS, so it sits apart from them, which is where IntelliJ puts the same switch
      * on a Markdown file.</p>
      */
-    public static final String PREVIEW_CLASS = "__preview__";
+    public static final String PREVIEW_CLASS = "builder-preview";
 
     /** The scales Minecraft itself offers, which is what a document will be seen at. */
     private static final int[] UI_SCALES = {1, 2, 3, 4};
@@ -78,7 +77,6 @@ public final class BuilderToolbar extends UIElement {
     public BuilderToolbar(BuilderSurfaceHost host) {
         super(NAME);
         this.host = host;
-        addClass(BAR_CLASS);
         buildPresets();
 
         ToolbarForm form = ToolbarForm.into(this);

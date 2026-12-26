@@ -1,0 +1,215 @@
+# The pictures in docs/css/core/13-variables.md, in the order the page shows them.
+#   python tools/studio/studio.py take css/core/13-variables
+#
+# Steps 1 to 8 use the -steps-1-to-8 mod, the starter under its own names: step 9 changes the Java, and before it an
+# accepted quest's bar is filled by Java's width. The rest use the page's finished mod.
+page = "docs/css/core/13-variables.md"
+images = "docs/images/css/core/13-variables"
+examples = ["css/core/13-variables", "css/core/13-variables-steps-1-to-8"]
+scene = "default"
+
+[defaults]
+app = "wolfqueststeps:quest"
+sheet = "wolfqueststeps:quest"
+window = [280, 140, 800, 480]
+# The board needs an 800 by 480 window, which only fits on the screen with some room around it below scale 2
+scale = 1.5
+crop = "window"
+around = 24
+
+
+[lesson]
+starter = "docs/examples/css/core/starter"
+sheet = "src/main/resources/assets/wolfquest/ui/styles/quest.css"
+# Step 1 puts :root near the top, above .board; step 3's gap line goes in three rules; step 9's test rule is deleted
+place = { ":root" = ".board" }
+in = { 3 = [".board", "#quests", ".bottom"] }
+remove = { 9 = [".board .bar .progress"] }
+
+# Where you'd use it: four small game UIs
+
+[[picture]]
+name = "make"
+on = ".scene"
+crop = ".scene"
+around = 0
+columns = 2
+scale = 3
+window = [20, 20, 640, 400]
+cursor = false
+css = '''
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 280px; height: 220px; position: relative; align-items: center; justify-content: center; background: #2b3445; }
+text { color: #f8fafc; font-size: 15px; white-space: nowrap; }
+.card { width: 170px; height: 176px; align-items: center; justify-content: center; gap: 8px; border: 3px solid var(--team); border-radius: 22px; background: #1d2431; box-shadow: 0 0 16px var(--team); }
+.icon { font-size: 50px; }
+.name { color: var(--team); font-size: 24px; font-weight: bold; }
+.go { padding: 5px 24px; border-radius: 14px; background: var(--team); }
+.go text { color: #1d2431; font-size: 17px; font-weight: bold; }
+'''
+panel = [
+    { label = "--team: #ff6b5e", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "icon", text = "🔥" }, { kind = "text", class = "name", text = "Embers" }, { class = "go", children = [{ kind = "text", text = "Join" }] }] }] }] }, rules = '''
+.card { --team: #ff6b5e; }
+''' },
+    { label = "--team: #5fb4ff", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "icon", text = "🌊" }, { kind = "text", class = "name", text = "Tides" }, { class = "go", children = [{ kind = "text", text = "Join" }] }] }] }] }, rules = '''
+.card { --team: #5fb4ff; }
+''' },
+    { label = "--team: #6fdc8c", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "icon", text = "🌿" }, { kind = "text", class = "name", text = "Thorns" }, { class = "go", children = [{ kind = "text", text = "Join" }] }] }] }] }, rules = '''
+.card { --team: #6fdc8c; }
+''' },
+    { label = "--team: #c79bff", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "icon", text = "🌙" }, { kind = "text", class = "name", text = "Howlers" }, { class = "go", children = [{ kind = "text", text = "Join" }] }] }] }] }, rules = '''
+.card { --team: #c79bff; }
+''' },
+]
+
+# ── At the top: the finished board, Feed the wolves accepted, the mouse over Find the lost wolf ─────────────────────
+
+[[picture]]
+name = "finished"
+app = "wolfquest:quest"
+sheet = "wolfquest:quest"
+css_file = "docs/examples/css/core/13-variables/src/main/resources/assets/wolfquest/ui/styles/quest.css"
+do = [["click", ".panel .accept"], ["point", "#quests > .panel:last-child .details"]]
+
+# ── The root element: the app's document, its window's page and the board ──────────────────────────────────────────
+
+[[picture]]
+name = "root-map"
+app = "wolfquest:quest"
+sheet = "wolfquest:quest"
+css_file = "docs/examples/css/core/13-variables/src/main/resources/assets/wolfquest/ui/styles/quest.css"
+numbered = true
+outline = [
+    { element = ":root", text = "document", note = "the root element, which :root chooses", badge = [0, 0], outset = 6 },
+    { element = "clientroot", text = "clientroot", note = "the part of the window that shows your page", badge = [0.5, 0], outset = 3 },
+    { element = ".board", text = ".board", note = "your page", badge = [1, 0] },
+]
+
+# ── Steps 1 to 8 ─────────────────────────────────────────────────────────────────────────────────────────────────
+
+[[picture]]
+name = "step-1"
+step = 1
+change = [["    --quest-text: #f4e9d8;", "    --quest-text: lightblue;"]]
+do = [["click", "window", 400, 460], ["key", "tab"], ["key", "tab"], ["key", "tab"]]
+cursor = false
+
+[[picture]]
+name = "step-2"
+step = 2
+change = [["    --quest-highlight: #ffd257;", "    --quest-highlight: tomato;"]]
+do = [["click", ".panel .accept"], ["away"], ["wait", 1]]
+
+[[picture]]
+name = "step-3"
+step = 3
+columns = 2
+crop = ".board"
+around = 0
+label_size = 26
+panel = [{ label = "--quest-space: 12px" }, { label = "--quest-space: 4px", change = [["    --quest-space: 12px;", "    --quest-space: 4px;"]] }]
+
+[[picture]]
+name = "step-4"
+step = 4
+do = [["point", "#quests > .panel:last-child .details"]]
+
+[[picture]]
+name = "step-5"
+step = 5
+do = [["click", ".panel .accept"], ["point", ".panel .details"], ["wait", 1]]
+
+[[picture]]
+name = "step-6"
+step = 6
+crop = "#quests > .panel:last-child"
+around = 12
+do = [["point", "#quests > .panel:last-child .details"]]
+panel = [
+    { label = "--quest-title on .panel" },
+    { label = "--quest-title on :root", change = [["    --quest-title: var(--quest-highlight);\n    flex-grow: 1;", "    flex-grow: 1;"], ["    --quest-space: 12px;\n}", "    --quest-space: 12px;\n    --quest-title: var(--quest-highlight);\n}"]] },
+]
+
+[[picture]]
+name = "color-mix"
+step = 6
+change = [["    --quest-title: var(--quest-highlight);", "    --quest-title: color-mix(in srgb, var(--quest-highlight) 70%, white);"]]
+crop = "#quests"
+around = 12
+do = [["point", "#quests > .panel:last-child .details"]]
+
+[[picture]]
+name = "step-7"
+# The page quotes this warning: the variable has no value yet
+expects = "'.progress { width }' uses '--quest-done', which nothing sets"
+step = 7
+crop = ".status"
+around = 12
+
+[[picture]]
+name = "step-8"
+app = "wolfquest:quest"
+sheet = "wolfquest:quest"
+css_file = "docs/examples/css/core/13-variables/src/main/resources/assets/wolfquest/ui/styles/quest.css"
+crop = ".status"
+around = 12
+
+# ── Step 9 and after, on the finished mod ────────────────────────────────────────────────────────────────────────
+
+[[picture]]
+name = "step-9"
+app = "wolfquest:quest"
+sheet = "wolfquest:quest"
+css_file = "docs/examples/css/core/13-variables/src/main/resources/assets/wolfquest/ui/styles/quest.css"
+crop = ".status"
+around = 12
+do = [["click", ".panel .accept"], ["away"], ["wait", 1]]
+panel = [{ label = "one quest accepted" }, { label = "with .board .bar .progress { width: 10%; }", change = [[".panel.accepted {", ".board .bar .progress {\n    width: 10%;\n}\n\n.panel.accepted {"]] }]
+
+[[picture]]
+name = "try-it-1"
+app = "wolfquest:quest"
+sheet = "wolfquest:quest"
+css_file = "docs/examples/css/core/13-variables/src/main/resources/assets/wolfquest/ui/styles/quest.css"
+change = [
+    ["    --quest-space: 12px;\n}", "    --quest-space: 12px;\n    --quest-edge: goldenrod;\n}"],
+    ["    padding: 6px;\n    border: 1px solid #5c4526;", "    padding: 6px;\n    border: 1px solid var(--quest-edge);"],
+    ["    padding: 12px;\n    border: 1px solid #5c4526;", "    padding: 12px;\n    border: 1px solid var(--quest-edge);"],
+    ["    height: 10px;\n    border: 1px solid #5c4526;", "    height: 10px;\n    border: 1px solid var(--quest-edge);"],
+]
+
+[[picture]]
+name = "try-it-2"
+app = "wolfquest:quest"
+sheet = "wolfquest:quest"
+css_file = "docs/examples/css/core/13-variables/src/main/resources/assets/wolfquest/ui/styles/quest.css"
+crop = ".options"
+around = 12
+do = [["click", ".search"], ["type", "wolf"], ["away"]]
+panel = [
+    { label = "--quest-text: plum", change = [[".panel.accepted {", ".options {\n    --quest-text: plum;\n}\n\n.panel.accepted {"]] },
+    { label = "and color: var(--quest-text)", change = [[".panel.accepted {", ".options {\n    --quest-text: plum;\n    color: var(--quest-text);\n}\n\n.panel.accepted {"]] },
+]
+
+[[picture]]
+name = "try-it-3"
+app = "wolfquest:quest"
+sheet = "wolfquest:quest"
+css_file = "docs/examples/css/core/13-variables/src/main/resources/assets/wolfquest/ui/styles/quest.css"
+change = [[".panel.accepted {", "#heading {\n    color: var(--quest-title, tomato);\n}\n\n.panel.accepted {"]]
+crop = "#heading"
+around = 12
+
+# ── Steps 11 and 12: --quest-frame passed down to the row, then not ─────────────────────────────────────────────────
+
+[[picture]]
+name = "step-11"
+step = 11
+crop = "#quests"
+around = 12
+
+[[picture]]
+name = "step-12"
+step = 12
+crop = "#quests"
+around = 12

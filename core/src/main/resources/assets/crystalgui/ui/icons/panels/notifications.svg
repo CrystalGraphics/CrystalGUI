@@ -1,0 +1,6 @@
+<!-- Copyright 2000-2022 JetBrains s.r.o. and contributors. Use of this source code is governed by the Apache 2.0 license. -->
+<!-- Changed for CrystalGUI: the same shapes are written as lines and arcs. -->
+<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M4.67 10.34 Q4.75 10.18 4.75 10 V7 C4.75 3.1 7.7 1.75 10 1.75 S15.25 3.1 15.25 7 V10 Q15.25 10.18 15.33 10.34 L17.46 14.61 A0.44 0.44 0 0 1 17.07 15.25 H2.93 A0.44 0.44 0 0 1 2.54 14.61 Z" stroke="currentColor" stroke-width="1.5"/>
+<path d="M8.68 17.56 H11.32 A1.43 1.43 0 0 1 8.68 17.56 Z" stroke="currentColor" stroke-width="1.125"/>
+</svg>

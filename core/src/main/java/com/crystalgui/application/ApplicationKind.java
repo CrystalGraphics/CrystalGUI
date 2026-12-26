@@ -2,6 +2,7 @@ package com.crystalgui.application;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -684,6 +685,8 @@ public final class ApplicationKind {
         @Nullable
         private Routes routes;
         @Nullable
+        private BiFunction<AppContext, UIElement, ? extends UIElement> frame;
+        @Nullable
         private Object start;
         private int historyLimit = 64;
         private boolean built;
@@ -1059,6 +1062,34 @@ public final class ApplicationKind {
             return this;
         }
 
+        /**
+         * What stands round every page of its {@link #routes} and stays while they change, such as a menu's title and tabs.
+         * Built once with the application; it places {@code pages}, the element the current page shows in.
+         *
+         * <pre>{@code
+         * .routes(r -> r.page("status", StatusPage::new).page("skills", SkillsPage::new)).start("status")
+         * .frame(MenuFrame::new)
+         *
+         * MenuFrame(AppContext app, UIElement pages) {
+         *     Button skills = new Button("Skills");
+         *     skills.onPressed.connect(() -> app.nav().replace("skills"));     // Escape closes the menu from any tab
+         *     app.nav().onPageReveal.connect(move -> mark(app.nav().current()));  // the tab of the page now shown
+         *     mark(app.nav().current());                                          // and of the first
+         *     append(title, skills, new UIElement().addClass("content").append(pages));
+         * }
+         * }</pre>
+         *
+         * <ul>
+         *   <li>{@code open().at(route)} shows the route's page inside it, and a dialog of {@code app.nav()} covers all of it.</li>
+         *   <li>{@code pages} fills what is left of a column; in a row, give it a column of its own.</li>
+         *   <li>A frame that does not place {@code pages} fails the launch.</li>
+         * </ul>
+         */
+        public Builder frame(BiFunction<AppContext, UIElement, ? extends UIElement> frame) {
+            this.frame = Objects.requireNonNull(frame, "frame");
+            return this;
+        }
+
         /** The page it opens on. Required with {@link #routes}. */
         public Builder start(Object route) {
             // a name is the page of that name, as a document names one
@@ -1083,15 +1114,19 @@ public final class ApplicationKind {
                             + "', whose id must start with '" + path + "' to list on its page");
                 }
             }
+            if (frame != null && routes == null) throw new IllegalStateException("'" + id + "' declares frame(...) and no routes(...)");
             if (routes != null) {
                 if (start == null) throw new IllegalStateException("'" + id + "' declares routes and no start(...)");
                 Routes pages = routes;
                 Object first = start;
                 int limit = historyLimit;
+                BiFunction<AppContext, UIElement, ? extends UIElement> round = frame;
                 Function<AppContext, Application> given = factory;
                 // THE NAVIGATOR FIRST, so a launch factory finds app.nav(); a kind with only routes shows it.
                 factory = app -> {
-                    app.useNav(new Navigator(app, pages, first, limit));
+                    Navigator nav = new Navigator(app, pages, first, limit);
+                    app.useNav(nav);
+                    if (round != null) nav.useFrame(shown -> round.apply(app, shown));
                     return given != null ? given.apply(app) : new Shown(app.nav());
                 };
             }
@@ -1207,6 +1242,7 @@ public final class ApplicationKind {
         private Background background = Background.DIM;
         private boolean fills;
         private boolean gameScale;
+        private float designWidth, designHeight;
         private int[] closeKeys = new int[0];
 
         /** What is drawn behind its content. */
@@ -1234,12 +1270,55 @@ public final class ApplicationKind {
          */
         public Screen gameScale() {
             this.gameScale = true;
+            this.designWidth = this.designHeight = 0f;
             return this;
         }
 
         /** Whether it is laid out at the game's GUI scale. @see #gameScale() */
         public boolean followsGameScale() {
             return gameScale;
+        }
+
+        /**
+         * The game window its sheet is written for: in any other, the whole page is drawn larger or smaller to fit, as a
+         * game's own menus are. The default draws every window at the same scale, with more or less room.
+         *
+         * <pre>{@code
+         * .screen(s -> s.fills().designedFor(1920, 1080))     // 100px is 100 pixels at 1080p, 200 at 4K, 67 at 720p
+         * }</pre>
+         *
+         * <p>Until the player zooms it, the room it is laid out in is never smaller than the size it names, and is larger along one side in a window
+         * of another shape, so pin what belongs at an edge to that edge:</p>
+         *
+         * <pre>{@code
+         * // 2560 x 1080, a wide window: laid out in 2560 x 1080.  1024 x 768: in 1920 x 1440, at 53 %
+         * .points { position: absolute; left: 16px; bottom: 16px; }
+         * }</pre>
+         *
+         * <ul>
+         *   <li>The display's scaling and the desktop's do not apply; the player's zoom of the application still does.</li>
+         *   <li>In a desktop window it keeps the scale the game window gives it, and reflows as any other page.</li>
+         *   <li>Of this and {@link #gameScale}, the last one called holds.</li>
+         * </ul>
+         *
+         * @throws IllegalArgumentException for a size that is not positive
+         */
+        public Screen designedFor(float width, float height) {
+            if (!(width > 0f) || !(height > 0f)) throw new IllegalArgumentException("designed for " + width + " x " + height);
+            this.designWidth = width;
+            this.designHeight = height;
+            this.gameScale = false;
+            return this;
+        }
+
+        /** Whether it names the window it is {@link #designedFor}. */
+        public boolean hasDesignSize() {
+            return designWidth > 0f;
+        }
+
+        /** Device pixels a CSS pixel in a game window of this size, where it {@link #hasDesignSize}; 1 where it has none. */
+        public float designScale(int windowWidth, int windowHeight) {
+            return hasDesignSize() ? Math.min(windowWidth / designWidth, windowHeight / designHeight) : 1f;
         }
 
         /** Its content fills the game window, where by default it is centred at its own size. */

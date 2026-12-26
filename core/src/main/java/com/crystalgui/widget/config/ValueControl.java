@@ -242,12 +242,12 @@ public abstract class ValueControl<T> extends ConfigControl {
         UIDocument window = document();
         if (window == null) return;
         staleWhileEditing = true;
-        window.animation().afterLayout(this, delta -> {
-            if (isEditing() || isInteracting()) return true;
+        window.scheduler().afterLayout(this, (delta, self) -> {
+            if (isEditing() || isInteracting()) return;
             staleWhileEditing = false;
             show(source.get());
             notifyStateChanged();
-            return false;
+            { self.disconnect(); return; }
         });
     }
 

@@ -1,6 +1,7 @@
 package com.crystalgui.workbench.server;
 
 import java.util.LinkedHashMap;
+import com.crystalgui.core.signal.Connection;
 import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Objects;
@@ -18,7 +19,7 @@ import com.crystalgui.application.state.Replica;
 import com.crystalgui.application.state.StateKey;
 import com.crystalgui.desktop.window.LoadingMark;
 import com.crystalgui.ui.dom.UIElement;
-import com.crystalgui.ui.service.Animation;
+import com.crystalgui.ui.service.FrameScheduler;
 import com.crystalgui.workbench.Workbench;
 import com.crystalgui.workbench.dock.panel.DockInput;
 import com.crystalgui.workbench.dock.layout.DockPanelRef;
@@ -51,7 +52,7 @@ public final class ServerPanels {
     private final Map<String, Tab> tabs = new LinkedHashMap<>();
     /** Tabs that asked with no connection to ask through. */
     private final Set<Tab> waiting = new LinkedHashSet<>();
-    private final Animation.Hook retry = this::retry;
+    private final FrameScheduler.StoppingHook retry = this::retry;
     @Nullable
     private ApplicationRuntime runtime;
 
@@ -109,9 +110,9 @@ public final class ServerPanels {
         return runtime != null ? runtime : ApplicationRuntime.client();
     }
 
-    private boolean retry(float delta) {
+    private void retry(float delta, Connection self) {
         for (Tab tab : Set.copyOf(waiting)) tab.ask();
-        return !waiting.isEmpty();
+        { if (!(!waiting.isEmpty())) self.disconnect(); return; }
     }
 
     /** One tab: its replica, and the session that fills it. */
@@ -145,7 +146,7 @@ public final class ServerPanels {
             CgProtocolConnection<Object> connection = here == null ? null : ClientSessions.connectionOf(here);
             if (connection == null || connection.isClosed()) {
                 waiting.add(this);
-                if (workbench.document() != null) workbench.document().animation().everyIfAbsent(workbench, retry);
+                if (workbench.document() != null) workbench.document().scheduler().everyIfAbsent(workbench, retry);
                 return;
             }
             waiting.remove(this);

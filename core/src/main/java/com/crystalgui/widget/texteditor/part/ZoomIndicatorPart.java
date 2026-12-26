@@ -5,6 +5,8 @@ import com.crystalgraphics.api.text.CgTextLayout;
 import com.crystalgui.render.text.FontFamilyCache;
 import com.crystalgui.style.StyleGroup;
 import com.crystalgui.ui.box.Box;
+import com.crystalgui.core.signal.Connection;
+import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.control.Button;
 import com.crystalgui.widget.text.UIText;
@@ -25,13 +27,13 @@ public final class ZoomIndicatorPart extends EditorViewPart {
      * How long the indicator stays up after the last zoom, before it starts fading.
      *
      * <p>Roughly IntelliJ's. The <b>fade itself is not here</b> — this only holds a class on the indicator
-     * and drops it when the hold expires; {@code default.css} owns how long the fade takes and what it
+     * and drops it when the hold expires; the built-in stylesheet owns how long the fade takes and what it
      * eases on. A timing in Java would be the same mistake the gutter's metrics were.</p>
      */
     private float holdSeconds = 4f;
 
-    /** Seconds left on screen; zero means hidden. */
-    private float secondsLeft;
+    /** The hold's countdown to the fade. */
+    private Connection holdTimer = Connection.DISCONNECTED;
 
     private UIElement panel;
     private UIText label;
@@ -48,7 +50,9 @@ public final class ZoomIndicatorPart extends EditorViewPart {
 
     /** Shows the current size and restarts the hold — pressing zoom again keeps it up. */
     public void show(float baseFontSize) {
-        secondsLeft = holdSeconds;
+        holdTimer.disconnect();
+        UIDocument document = editor.document();
+        if (document != null) holdTimer = document.scheduler().after(editor, holdSeconds, this::fade);
         panel();
         label.setText("Font size: " + Math.round(editor.getFontSize()) + "px");
         // The reset button names the size it will go back to, as IntelliJ's does. That is the whole reason
@@ -59,25 +63,21 @@ public final class ZoomIndicatorPart extends EditorViewPart {
         // A faded indicator must not be clickable. Opacity is paint, not hit testing -- without this the
         // reset button stays live over the text for as long as the element exists.
         panel.setHitTest(true);
-        // addClass invalidates the style match itself, so the transition sees the change.
-        panel.addClass(TextEditor.SHOWN_CLASS);
+        // setState invalidates the style match itself, so the transition sees the change.
+        panel.setState(TextEditor.SHOWN_STATE, true);
         editor.markTreeDirty();
     }
 
     /**
-     * Counts the hold down and hands the fade to the cascade.
+     * The hold is over: hands the fade to the cascade.
      *
-     * <p>Dropping the class rather than writing an opacity is what keeps the timing in the sheet: the
+     * <p>Dropping the state rather than writing an opacity is what keeps the timing in the sheet: the
      * transition on {@code opacity} runs because the computed value changed, and the widget never learns
      * how long it takes.</p>
      */
-    public void tick(float deltaSeconds) {
-        if (secondsLeft <= 0f) return;
-        secondsLeft -= deltaSeconds;
-        if (secondsLeft > 0f) return;
-        secondsLeft = 0f;
+    private void fade() {
         if (panel != null) {
-            panel.removeClass(TextEditor.SHOWN_CLASS);
+            panel.setState(TextEditor.SHOWN_STATE, false);
             panel.setHitTest(false);
         }
     }
@@ -120,7 +120,7 @@ public final class ZoomIndicatorPart extends EditorViewPart {
         // Both label widths are SHAPED text measurements, so an indicator nobody has summoned was paying
         // for two of them sixty times a second -- the same trap the gutter's digit and the editor's space
         // advance each record, arrived at from the third direction.
-        if (!panel.hasClass(TextEditor.SHOWN_CLASS)) return;
+        if (!panel.hasState(TextEditor.SHOWN_STATE)) return;
         // AND ONLY WHEN SOMETHING IT MEASURES HAS MOVED. The two labels change on a zoom gesture and the
         // chrome size on a theme change; between those the answer is last frame's.
         final float chrome = label.getStyle().getGeneralGroup().fontSize();
@@ -133,7 +133,7 @@ public final class ZoomIndicatorPart extends EditorViewPart {
         //
         // They are multiples of the LABEL's font size, and the panel's `em` would resolve against the
         // PANEL's -- two different elements, since font-size does not effectively inherit here. They
-        // happen to be the same number today (the sheet pins the label at 10 and ua/core.css gives the
+        // happen to be the same number today (the sheet pins the label at 10 and base/reset.css gives the
         // panel 10), so an `em` here would be right by coincidence and would quietly stop being right
         // the first time a theme restyled the label. And the width they contribute to is measured
         // shaped text, which no sheet can compute at all.

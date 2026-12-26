@@ -1,5 +1,7 @@
 package com.crystalgui.ui.service;
 
+import com.crystalgui.core.data.Transform2D;
+import com.crystalgraphics.easing.CgVelocityTracker;
 import com.crystalgraphics.platform.input.CgKeyCodes;
 import com.crystalgraphics.platform.input.CgMouseCodes;
 import com.crystalgui.ui.box.Box;
@@ -71,6 +73,22 @@ public final class Drag implements InputMode {
         default void onDragEnd(float x, float y) {
         }
 
+        /**
+         * As {@link #onDragEnd(float, float)}, with how fast the pointer was moving as it let go, in the source's own
+         * units a second: what a drawer or a list flings with. The pointer's last moves are fitted, as Flutter's
+         * {@code VelocityTracker} does, so one late move does not decide it; a pointer held still before letting go
+         * is 0.
+         *
+         * <pre>{@code
+         * public void onDragEnd(float x, float y, float velocityX, float velocityY) {
+         *     open.release(x > 120 ? 1 : 0, velocityX / 240f);
+         * }
+         * }</pre>
+         */
+        default void onDragEnd(float x, float y, float velocityX, float velocityY) {
+            onDragEnd(x, y);
+        }
+
         default void onDragCancel() {
         }
     }
@@ -86,6 +104,8 @@ public final class Drag implements InputMode {
     private final float startX;
     private final float startY;
 
+    /** Whose units its distances and speed are in. */
+    private UIElement measured;
     private boolean activated;
     private @Nullable DragPreview preview;
     /** Where the press landed within the source, in surface pixels: what a {@linkplain DragPreview#grabbing grabbing} preview keeps. */
@@ -93,11 +113,14 @@ public final class Drag implements InputMode {
     private @Nullable UIElement dropTarget;
     private boolean dropAccepted;
     private boolean live = true;
+    /** The pointer's recent moves on the surface, for its speed as it lets go. */
+    private final CgVelocityTracker tracker = new CgVelocityTracker();
 
     private Drag(Input input, UIElement source, float surfaceX, float surfaceY, int button,
                  @Nullable Object payload, float threshold, Listener listener) {
         this.input = input;
         this.source = source;
+        this.measured = source;
         this.listener = listener;
         this.payload = payload;
         this.button = button;
@@ -164,7 +187,7 @@ public final class Drag implements InputMode {
      */
     public static void scrub(UIElement handle, UIElement focus, DragScrub.Target target) {
         handle.setHitTest(true);
-        handle.onMouseDown.attachListener((element, event) -> {
+        handle.onMouseDown.connect(event -> {
             float rawX = event.getPosition().x(), rawY = event.getPosition().y();
             // A synthesized activation press carries the cursor's position, nowhere near this handle.
             if (!handle.containsSurfacePoint(rawX, rawY)) return;
@@ -199,7 +222,7 @@ public final class Drag implements InputMode {
                 }
             });
             event.stopPropagation();
-        }, false, true);
+        });
     }
 
     public static Drag start(UIElement source, float surfaceX, float surfaceY, Listener listener) {
@@ -254,6 +277,15 @@ public final class Drag implements InputMode {
     }
 
     // ── The preview ──────────────────────────────────────────────────────────
+
+    /**
+     * Reports how far and how fast the pointer went in {@code space}'s units and directions, not the source's: for a source
+     * that turns or grows as it is dragged, whose own would turn with it. Its place stays the source's.
+     */
+    public Drag measuredIn(UIElement space) {
+        measured = space;
+        return this;
+    }
 
     /**
      * What this drag looks like under the pointer, drawn by the host from activation to the end: the shell while the
@@ -346,6 +378,7 @@ public final class Drag implements InputMode {
             input.dragPreview(preview);
         }
         if (preview != null) showPreview(x, y);
+        tracker.add(input.millis(), x, y);
         float[] local = toLocal(source, x, y);
         // THE DELTA IS A VECTOR, NOT A DIFFERENCE OF TWO POINTS, and it has to be: `toLocal` puts the
         // box's own origin at zero (M6.1), so a source that MOVES WITH THE DRAG changes the frame its
@@ -357,7 +390,7 @@ public final class Drag implements InputMode {
         // rotation, so the answer is in the source's units and independent of where the source is.
         // Every earlier consumer was a Slider, a Scroller or a TextField, none of which moves; the
         // Dialog is the first drag whose source travels, and SplitView's divider is the second.
-        float[] delta = toLocalVector(source, x - pressSurfaceX, y - pressSurfaceY);
+        float[] delta = toLocalVector(measured, x - pressSurfaceX, y - pressSurfaceY);
         listener.onDragUpdate(local[0], local[1],
                 local[0] - delta[0], local[1] - delta[1], delta[0], delta[1]);
         if (payload != null) updateDropTarget(x, y);
@@ -368,6 +401,8 @@ public final class Drag implements InputMode {
     public boolean pointerButton(int pressedButton, boolean pressed, float x, float y) {
         if (pressed || pressedButton != button) return false;
         if (activated) input.markReleaseEndedDrag();
+        // It never travelled, so this is a click: the release is for what is under it, and not for what held the pointer
+        else if (input.pointerCaptureTarget() == source) input.releasePointerCapture();
         end(x, y);
         // NOT consumed: the release must still reach whatever it landed on, which is what lets a
         // click complete when a drag never passed its threshold.
@@ -386,7 +421,12 @@ public final class Drag implements InputMode {
             input.send(dropOn, new DragEvent.Drop(dropOn, input.pointer(), source, payload));
         }
         float[] local = toLocal(source, x, y);
-        listener.onDragEnd(local[0], local[1]);
+        long now = input.millis();
+        tracker.add(now, x, y);
+        tracker.estimate(now);
+        // A speed is a vector: its frame drops the source's place and keeps its scale and turn
+        float[] speed = toLocalVector(measured, (float) tracker.velocityX(), (float) tracker.velocityY());
+        listener.onDragEnd(local[0], local[1], speed[0], speed[1]);
     }
 
     /** Abandons the drag: the target hears a Leave, the source hears a Cancel, capture is released. */
@@ -535,7 +575,7 @@ public final class Drag implements InputMode {
         Box box = node.box();
         if (box == null) return new float[]{surfaceX, surfaceY};
         Vector4f point = new Vector4f(surfaceX, surfaceY, 0f, 1f);
-        box.worldToLocal().transform(point);
+        Transform2D.flat(box.worldToLocal().transform(point));
         return new float[]{point.x, point.y};
     }
 }

@@ -32,9 +32,9 @@ public class Breadcrumbs extends UIElement {
 
     public static final Name NAME = Name.of("breadcrumbs");
 
-    public static final String SEGMENT_CLASS = "__crumb__";
+    public static final String SEGMENT_CLASS = "breadcrumb-item";
     /** The glyph before a segment's text. Hidden unless that crumb supplied one. */
-    public static final String ICON_CLASS = "__crumb-icon__";
+    public static final String ICON_CLASS = "breadcrumb-icon";
     /** What {@link Crumb#iconClass()} is swapped under. The icons carry their own palette, so nothing tints it. */
     public static final String FILETYPE_PREFIX = "filetype-";
 
@@ -46,10 +46,10 @@ public class Breadcrumbs extends UIElement {
      * looking for it to take away. The same reason {@code FilesRenderer} swaps its two separately.</p>
      */
     public static final String NODEROLE_PREFIX = SymbolIcon.NODEROLE_CLASS_PREFIX;
-    public static final String SEPARATOR_CLASS = "__crumb-sep__";
+    public static final String SEPARATOR_CLASS = "breadcrumb-separator";
 
     /** On the last segment — where you are, rather than somewhere you could go. */
-    public static final String CURRENT_CLASS = "__crumb-current__";
+    public static final String CURRENT_STATE = "current";
 
     /** How many levels deep a trail may go before it stops growing slots. */
     public static final int MAX_SEGMENTS = 8;
@@ -135,11 +135,11 @@ public class Breadcrumbs extends UIElement {
             // READ PER EVENT is unnecessary here -- a slot's index never changes, unlike a pooled list
             // row whose index moves as the view scrolls. Capturing it is correct precisely because these
             // slots are positional rather than recycled across different contents.
-            segment.onMouseDown.attachListener((element, event) -> {
+            segment.onMouseDown.connect(event -> {
                 if (index >= trail.size() - 1) return;   // the last segment is not a link
                 event.stopPropagation();
                 onSegmentChosen.emit(index);
-            }, false, true);
+            });
             segments.add(segment);
             append(segment);
         }
@@ -168,14 +168,13 @@ public class Breadcrumbs extends UIElement {
             segment.setDisplayed(visible);
             if (!visible) {
                 icon.setDisplayed(false);
-                segment.removeClass(CURRENT_CLASS);
+                segment.setState(CURRENT_STATE, false);
                 continue;
             }
             Crumb crumb = shown.get(i);
             segment.setText(crumb.text());
             // The last one is where you are: not a link, and styled to say so.
-            if (i == shown.size() - 1) segment.addClass(CURRENT_CLASS);
-            else segment.removeClass(CURRENT_CLASS);
+            segment.setState(CURRENT_STATE, i == shown.size() - 1);
 
             icon.setDisplayed(crumb.hasGlyph());
             // WHAT IT DECLARES BEATS WHAT IT IS NAMED. `showNothing()` rather than `show(null, ...)`,

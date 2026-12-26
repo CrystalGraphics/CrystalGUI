@@ -1,11 +1,13 @@
 package com.crystalgui.widget.scroll;
 
 import com.crystalgui.ui.service.Input;
+import com.crystalgui.core.signal.Connection;
 import com.crystalgraphics.platform.input.CgMouseCodes;
 import com.crystalgui.core.signal.Signal;
 import com.crystalgui.style.StyleGroup;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.Attribute;
+import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.ShadowRoot;
 import com.crystalgui.ui.dom.UIElement;
@@ -19,18 +21,18 @@ import com.crystalgui.ui.service.Drag;
  * <h3>Layout</h3>
  * <pre>
  * scroller            flex along the bar's axis
- * ├── __head__        step-back button — display:none by default
- * ├── __track__       the groove; flex-grow 1
- * │   └── __thumb__   length = viewport/content ratio, position = value
- * └── __tail__        step-forward button — display:none by default
+ * ├── ::part(head)        step-back button — display:none by default
+ * ├── ::part(track)       the groove; flex-grow 1
+ * │   └── ::part(thumb)   length = viewport/content ratio, position = value
+ * └── ::part(tail)        step-forward button — display:none by default
  * </pre>
  *
  * <p>Four nodes to LDLib's five: its extra wrapper between track and bar is dropped. The buttons are
  * {@code display: none} in the shipped themes (Ore hides them too), which costs no layout at all —
- * and because they're flex items, hiding them makes {@code __track__} fill the whole bar, so the
+ * and because they're flex items, hiding them makes {@code track} fill the whole bar, so the
  * geometry with buttons off is identical to having no buttons.</p>
  *
- * <p>The groove is {@code __track__} rather than the root precisely so the thumb's percentages are
+ * <p>The groove is {@code track} rather than the root precisely so the thumb's percentages are
  * measured <em>between the buttons</em>. Painting the groove on the root would make the thumb's
  * travel wrong the moment a theme turned the buttons on.</p>
  *
@@ -64,9 +66,9 @@ public class Scroller extends UIElement {
      * Present while the orientation is vertical, so CSS can flip the bar's own axis.
      *
      * <p>A CLASS and not a part: it goes on the bar ITSELF, and a part names something a rule reaches
-     * INTO a widget for. {@code scroller.__vertical__::part(thumb)} is the shape a theme writes.</p>
+     * INTO a widget for. {@code scroller:state(vertical)::part(thumb)} is the shape a theme writes.</p>
      */
-    public static final String VERTICAL_CLASS = "__vertical__";
+    public static final String VERTICAL_STATE = "vertical";
 
     /** Fires whenever the value actually changes, from any source. 0..1. */
     public final Signal.Value<Float> onValueChanged = new Signal.Value<>();
@@ -81,6 +83,9 @@ public class Scroller extends UIElement {
      * accumulate. A relative intent lets the container apply it to its own target instead.</p>
      */
     public final Signal.Value<Float> onScrollIntent = new Signal.Value<>();
+
+    /** True as the thumb is taken, false as it is let go. */
+    public final Signal.Value<Boolean> onDragging = new Signal.Value<>();
 
     private final UIElement head;
     private final UIElement track;
@@ -172,13 +177,13 @@ public class Scroller extends UIElement {
         // The track and the scroller's own body both mean "jump to here": one listener, on the host,
         // reached by a press on the track that nothing above consumed and by a press on the scroller
         // outside the track.
-        this.events.getGroup(MouseEvent.Down.class).attachListener((el, event) -> {
+        this.events.getGroup(MouseEvent.Down.class).connect(event -> {
             if (!isEnabled()) return;
             // Jump to where you clicked, centring the thumb there, rather than paging by a
             // screenful. Absolute rather than relative on purpose: setValue routes through the
             // container's normal (eased) path, so the thumb glides to the spot.
             setValue(valueForThumbCentredAt(event));
-        }, false, true);
+        });
     }
 
     private UIElement newPart(String partName) {
@@ -269,9 +274,9 @@ public class Scroller extends UIElement {
         StyleGroup.defaultPipeline(getStyle().getLayoutGroup(),
                 l -> l.flexDirection(vertical ? FlexDirection.COLUMN : FlexDirection.ROW));
         if (vertical) {
-            addClass(VERTICAL_CLASS);
+            setState(VERTICAL_STATE, true);
         } else {
-            removeClass(VERTICAL_CLASS);
+            setState(VERTICAL_STATE, false);
         }
         applyThumb();
         return this;
@@ -298,8 +303,8 @@ public class Scroller extends UIElement {
 
     /** 0 when nothing is held, otherwise -1 (head) or +1 (tail). */
     private float heldDirection = 0f;
-    private float heldElapsed = 0f;
-    private float repeatTimer = 0f;
+    /** The pause before a held button repeats. */
+    private Connection repeatDelay = Connection.DISCONNECTED;
 
     /**
      * Steps once, then keeps stepping while the button stays down — the auto-repeat every desktop
@@ -309,9 +314,17 @@ public class Scroller extends UIElement {
     private void beginRepeat(float direction) {
         requestScroll(direction * stepFraction);
         this.heldDirection = direction;
-        this.heldElapsed = 0f;
-        this.repeatTimer = 0f;
-        if (document() != null) document().animation().every(this, this::tickFrame);
+        repeatDelay.disconnect();
+        UIDocument document = document();
+        if (document == null) return;
+        repeatDelay = document.scheduler().after(this, REPEAT_DELAY_SECONDS, () -> {
+            // Let go before the pause ended: one step, and no repeat
+            if (heldDirection != 0f && Input.isButtonDownNow(CgMouseCodes.LEFT_BUTTON)) {
+                document.scheduler().every(this, this::tickFrame);
+            } else {
+                heldDirection = 0f;
+            }
+        });
     }
 
     /**
@@ -321,21 +334,19 @@ public class Scroller extends UIElement {
      * so leaving the tree and being frozen both drop it. The old contract made that every ticker's own
      * business and named the hidden window that keeps ticking as a standing hazard.</p>
      */
-    private boolean tickFrame(float deltaSeconds) {
-        if (heldDirection == 0f) return false;
+    private void tickFrame(float deltaSeconds, Connection self) {
+        if (heldDirection == 0f) { self.disconnect(); return; }
         // Poll the document's held button rather than wait for a mouse-up here: a release off the button
         // (or outside the window) reaches Input but never this listener, and the repeat would run forever.
         if (!Input.isButtonDownNow(CgMouseCodes.LEFT_BUTTON)) {
             heldDirection = 0f;
-            return false;
+            { self.disconnect(); return; }
         }
 
-        heldElapsed += deltaSeconds;
-        if (heldElapsed < REPEAT_DELAY_SECONDS) return true;
 
         // A fraction of a line per frame, not a whole line per tick — small steps at full frame rate.
         requestScroll(heldDirection * stepFraction * HOLD_LINES_PER_SECOND * deltaSeconds);
-        return true;
+        return;
     }
 
     /**
@@ -428,6 +439,7 @@ public class Scroller extends UIElement {
         if (window == null) return;
         this.dragStartValue = this.value;
         this.dragging = true;
+        onDragging.emit(true);
         float travel = travelLength();
         // An anonymous class rather than a lambda so onDragEnd can clear the dragging flag — a
         // container reads it to decide between an instant landing and an eased one.
@@ -444,6 +456,7 @@ public class Scroller extends UIElement {
                     @Override
                     public void onDragEnd(float mx, float my) {
                         dragging = false;
+                        onDragging.emit(false);
                     }
                 });
     }

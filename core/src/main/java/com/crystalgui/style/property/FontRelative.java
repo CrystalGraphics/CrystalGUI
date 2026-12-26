@@ -1,5 +1,8 @@
 package com.crystalgui.style.property;
 
+import com.crystalgui.style.CssMath;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import com.crystalgui.style.CssLength;
 /**
  * A parsed value that is a multiple of <b>the element's own font size</b> — CSS's {@code em}.
@@ -27,7 +30,7 @@ import com.crystalgui.style.CssLength;
  * <p>{@link #compute()} on a font-relative value answers against {@link #REFERENCE_FONT_SIZE} rather than
  * failing, so a consumer that never resolves — serialization, a test reading a declaration directly —
  * gets a sane number instead of one that is silently a tenth of what it should be. It is the size
- * {@code ua/core.css}'s universal rule gives every element, so for an unstyled element it is also the
+ * {@code base/reset.css}'s universal rule gives every element, so for an unstyled element it is also the
  * right answer.</p>
  */
 public interface FontRelative<T> {
@@ -35,7 +38,7 @@ public interface FontRelative<T> {
     /**
      * The font size an unresolved {@code em} is computed against.
      *
-     * <p>{@code * { font-size: 10 }} in {@code ua/core.css} — see the type note. Deliberately the same
+     * <p>{@code * { font-size: 10 }} in {@code base/reset.css} — see the type note. Deliberately the same
      * number rather than a private constant, because the two being different would make an unresolved
      * value wrong in a way nothing would report.</p>
      */
@@ -50,13 +53,32 @@ public interface FontRelative<T> {
      * fallback throws and the whole declaration is dropped with a warning about a value that is perfectly
      * well formed.</p>
      *
-     * <p>{@code em} and not {@code rem}. A root-relative unit needs a root font size, and this engine's
-     * universal {@code * { font-size: 10 }} means every element already has one — so {@code rem} would be
-     * a second name for a constant rather than a second unit.</p>
+     * <p>{@code em} only: {@code rem} is the root's size, not the element's, and goes with the viewport units
+     * ({@link ViewportValue}).</p>
      */
     static float multipleIn(String raw) {
         CssLength length = CssLength.parse(raw);
         return length != null && length.unit() == CssLength.Unit.EM ? length.value() : Float.NaN;
+    }
+
+    /** A number written in {@code em} anywhere inside a longer value, as a shape's lengths are. */
+    Pattern IN_EM = Pattern.compile("(?<![\\w.])([+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+))(em|ex|ch|cap|ic|lh)\\b",
+            Pattern.CASE_INSENSITIVE);
+
+    static boolean mentionsEm(String raw) {
+        return IN_EM.matcher(raw).find();
+    }
+
+    /** {@code raw} with every {@code em} length written in pixels. */
+    static String inPixels(String raw, float fontSize) {
+        Matcher found = IN_EM.matcher(raw);
+        StringBuilder out = new StringBuilder();
+        while (found.find()) {
+            float ems = CssLength.parse(found.group(1) + found.group(2)).value();
+            found.appendReplacement(out, (ems * fontSize) + "px");
+        }
+        found.appendTail(out);
+        return CssMath.fold(out.toString());
     }
 
     /** Whether this value was authored in {@code em}. False for every ordinary length. */

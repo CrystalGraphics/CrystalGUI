@@ -32,7 +32,7 @@ import javax.annotation.Nullable;
 /**
  * The cue picker, an application: a window with a column per namespace, each its cues as a tree of their paths'
  * folders. A press on a cue plays it where the viewer stands; on a folder, folds it. The cue playing is lit, and the
- * folders over its path. Styled by {@code ua/cues.css}.
+ * folders over its path. Styled by {@code apps/cues.css}.
  *
  * <pre>{@code
  * // Installed with the rest of the jar's applications; a desktop launches it like any other:
@@ -52,7 +52,7 @@ public final class CueSelector {
 
     /** The picker as an application: a window per launch. */
     public static final ApplicationKind KIND = ApplicationKind.define(ID).title("Cues").multiInstance()
-            .icon(ID)
+            .icon("crystalgui:apps/cue-selector")
             .keywords("cues", "hits", "kit")
             .window(win -> win.fraction(0.5f))
             .launch(Instance::new).build();
@@ -157,11 +157,11 @@ public final class CueSelector {
         Node node;
 
         Row() {
-            addClass("cue-selector-row");
-            twisty.addClass("__twisty__");
-            prefix.addClass("cue-selector-prefix");
-            count.addClass("cue-selector-count");
-            line.addClass("cue-selector-line");
+            addClass("cue-row");
+            twisty.addClass(TreeView.TWISTY_CLASS);
+            prefix.addClass("cue-prefix");
+            count.addClass("cue-count");
+            line.addClass("cue-line");
             line.append(twisty, prefix, label, count);
             append(line);
         }
@@ -239,17 +239,17 @@ public final class CueSelector {
         private UIElement build() {
             UIElement screen = new UIElement();
             screen.addClass("cue-selector");
-            search.addClass("cue-selector-search");
+            search.addClass("cue-search");
             search.setPlaceholder("Filter cues");
             search.field().setPlaceholderShownUnfocused(true);
             search.onQueryChanged.connect(this::filter);
             ScrollerView chipScroll = new ScrollerView();
-            chipScroll.addClass("cue-selector-chip-scroll");
+            chipScroll.addClass("cue-chip-scroll");
             UIElement chips = new UIElement();
-            chips.addClass("cue-selector-chips");
+            chips.addClass("cue-chips");
             chipScroll.append(chips);
             UIElement panels = new UIElement();
-            panels.addClass("cue-selector-columns");
+            panels.addClass("cue-columns");
             int index = 0;
             for (Map.Entry<String, Column> ns : columns.entrySet()) {
                 Column column = ns.getValue();
@@ -257,7 +257,7 @@ public final class CueSelector {
                 chips.append(chip(ns.getKey(), column));
                 panels.append(panel(ns.getKey(), column));
             }
-            status.addClass("cue-selector-status");
+            status.addClass("cue-status");
             screen.append(search, chipScroll, panels, status);
             applyVisibility();
             return screen;
@@ -266,16 +266,16 @@ public final class CueSelector {
         /** A kit's switch: pressed, its column shows. Beside the name, the cues it holds or, filtered, the ones that match. */
         private UIElement chip(String namespace, Column column) {
             UIElement chip = new UIElement();
-            chip.addClass("cue-selector-chip");
+            chip.addClass("cue-chip");
             UIText name = new UIText(namespace);
             UIText count = new UIText("");
-            count.addClass("cue-selector-chip-count");
+            count.addClass("cue-chip-count");
             chip.append(name, count);
-            chip.onMouseDown.attachListener((element, event) -> {
+            chip.onMouseDown.connect(event -> {
                 column.on = !column.on;
                 applyVisibility();
                 event.stopPropagation();
-            }, false, true);
+            });
             column.chip = chip;
             column.chipCount = count;
             return chip;
@@ -286,25 +286,25 @@ public final class CueSelector {
             boolean filtering = !search.getText().trim().isEmpty();
             for (Column column : columns.values()) {
                 boolean empty = filtering && column.matches == 0;
-                column.chip.toggleClass("cue-selector-chip-on", column.on);
-                column.chip.toggleClass("cue-selector-chip-empty", empty);
+                column.chip.setState("on", column.on);
+                column.chip.setState("no-matches", empty);
                 column.chipCount.setText(String.valueOf(column.matches));
-                column.panel.toggleClass("cue-selector-hidden", !column.on || empty);
+                column.panel.setState("hidden", !column.on || empty);
             }
         }
 
         private UIElement panel(String namespace, Column column) {
             UIElement panel = new UIElement();
-            panel.addClass("cue-selector-panel");
+            panel.addClass("cue-panel");
             column.panel = panel;
             UIText header = new UIText(namespace);
-            header.addClass("cue-selector-header");
+            header.addClass("cue-header");
             TreeView<Node> tree = new TreeView<>(new TreeDataSource<>() {
                 @Override public List<Node> roots() { return column.shown; }
                 @Override public List<Node> children(Node parent) { return parent.children; }
                 @Override public boolean hasChildren(Node item) { return !item.children.isEmpty(); }
             });
-            tree.addClass("cue-selector-tree");
+            tree.addClass("cue-tree");
             tree.setItemHeight(44f);
             // Only the twisty folds: a double press on a cue is two plays, not a fold
             tree.setFoldsOnActivate(false);
@@ -400,11 +400,11 @@ public final class CueSelector {
                 Row row = new Row();
                 // A press acts, as a game's list does: a cue plays, a folder folds. A cue with cues under it plays, and
                 // its chevron folds it
-                row.twisty.onMouseDown.attachListener((element, event) -> {
+                row.twisty.onMouseDown.connect(event -> {
                     if (row.node != null && !row.node.children.isEmpty()) tree.requestToggle(row.node);
                     event.stopPropagation();
-                }, false, true);
-                row.onMouseDown.attachListener((element, event) -> {
+                });
+                row.onMouseDown.connect(event -> {
                     Node node = row.node;
                     if (node == null) return;
                     if (node.cue != null) {
@@ -413,7 +413,7 @@ public final class CueSelector {
                     }
                     else if (!node.children.isEmpty()) tree.requestToggle(node);
                     event.stopPropagation();
-                }, false, true);
+                });
                 return row;
             }
 
@@ -425,10 +425,10 @@ public final class CueSelector {
                 view.label.setText(item.name);
                 view.count.setText(item.children.isEmpty() ? "" : String.valueOf(item.count));
                 boolean current = item.cue != null && item.cue.equals(selection.current());
-                view.toggleClass("cue-selector-current", current);
-                view.toggleClass("cue-selector-folder", item.cue == null);
-                view.toggleClass("cue-selector-lit", lit(item));
-                view.toggleClass("cue-selector-failed", current && selection.state() == CueSelection.State.FAILED);
+                view.setState("current", current);
+                view.setState("folder", item.cue == null);
+                view.setState("lit", lit(item));
+                view.setState("failed", current && selection.state() == CueSelection.State.FAILED);
             }
         }
 

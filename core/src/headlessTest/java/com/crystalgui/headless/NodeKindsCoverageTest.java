@@ -55,10 +55,18 @@ public class NodeKindsCoverageTest {
      *
      * <p>{@code ActionButton} is a {@code button} so every button rule styles a title line's glyphs; it is
      * chrome a view builds, never a node a description carries, so decoding {@code button} to a plain
-     * {@code Button} cannot drop one.</p>
+     * {@code Button} cannot drop one. The rest are the same: built by code, styled as their parent.</p>
      */
     private static final Set<String> SHARES_ITS_PARENTS_KIND = Set.of(
-            "com.crystalgui.widget.composite.ActionButton");
+            "com.crystalgui.widget.composite.ActionButton",
+            "com.crystalgui.widget.composite.emoji.EmojiPicker",
+            "com.crystalgui.widget.game.ItemTooltip",
+            // One class each for several tags (path, rect... / title, desc, metadata), named when SvgReader
+            // builds them: nothing decodes a description into either
+            // One element class stands for every svg tag: it declares no name of its own
+            "com.crystalgui.widget.svg.SvgTwin",
+            "com.crystalgui.widget.scene.tool.SceneToolButton",
+            "com.crystalgui.desktop.app.PopupLayer");
 
     /**
      * Every {@link UIElement} subclass under a ported layer that declares a {@code public static final

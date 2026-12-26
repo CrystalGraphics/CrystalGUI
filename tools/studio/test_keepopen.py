@@ -18,7 +18,7 @@ class KeepOpen(unittest.TestCase):
         self.root = Path(self.dir.name)
         self.assets = self.root / "studio-assets"
         write(self.root / "core/src/main/Thing.java", "class Thing {}")
-        write(self.root / "examples/mod/Mod.java", "class Mod {}")
+        write(self.root / "docs/examples/mod/Mod.java", "class Mod {}")
         write(self.assets / "mymod/materials/glow.yaml", "a: 1")
         write(self.root / "CrystalGraphics/core/src/main/resources/assets/crystalgraphics/shaders/ui/text.shader", "a")
         self.was = keepopen.take(self.root, self.assets)
@@ -43,7 +43,7 @@ class KeepOpen(unittest.TestCase):
         self.assertEqual(self.what()[0], "restart")
 
     def test_an_example_restarts(self):
-        write(self.root / "examples/mod/Other.java", "class Other {}")
+        write(self.root / "docs/examples/mod/Other.java", "class Other {}")
         self.assertEqual(self.what()[0], "restart")
 
     def test_a_deleted_java_file_restarts(self):

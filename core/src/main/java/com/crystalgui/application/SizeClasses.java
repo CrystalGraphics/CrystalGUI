@@ -36,11 +36,10 @@ public final class SizeClasses {
         root.toggleClass(IN_SCREEN, presentation == Presentation.SCREEN);
         root.toggleClass(IN_HUD, presentation == Presentation.HUD);
         if (compactBelow <= 0f || root.document() == null) return;
-        root.document().animation().afterLayout(root, delta -> {
+        root.document().scheduler().afterLayout(root, delta -> {
             UIElement client = root.parentElement();
             Box box = client == null ? null : client.box();
             if (box != null) root.toggleClass(COMPACT, box.width() < compactBelow);
-            return true;
         });
     }
 }

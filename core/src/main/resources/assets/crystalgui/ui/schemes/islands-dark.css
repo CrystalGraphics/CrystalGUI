@@ -3,119 +3,82 @@
  * @kind   dark
  * @author crystalgui
  *
- * IntelliJ's Islands Dark, the scheme Crystal Dark suggests.
- * An editor scheme: the second, independent axis to the UI theme.
+ * IntelliJ's Islands Dark, which Crystal Dark suggests.
+ * schemes/base.css has the rest: which colour follows which.
  */
 
 theme {
+    /* The page */
     --editor-bg: #191A1C;
     --editor-fg: #BCBEC4;
     --editor-caret: #CED0D6;
     --editor-current-line: #1F2024;
     --editor-selection-bg: #214283;
-    --editor-gutter-bg: #191A1C;
+    --editor-occurrence-bg: #2F3A44;
+    --editor-selection-occurrence-bg: #26303A;
+    --find-match-bg: #C87D2E;
+    --find-match-fg: #1E1F22;
+    --search-excluded-fg: #6F737A;
+
+    /* Code */
+    --syntax-keyword: #CF8E6D;
+    --syntax-type: #BCBEC4;
+    --syntax-function: #BCBEC4;
+    --syntax-variable: #BCBEC4;
+    --syntax-string: #6AAB73;
+    --syntax-string-escape: #CF8E6D;
+    --syntax-number: #2AACB8;
+    --syntax-constant: #C77DBB;
+    --syntax-comment: #7A7E85;
+    --syntax-punctuation: #BCBEC4;
+    --syntax-bracket: #6AAB73;
+    --syntax-attribute: #B3AE60;
+    --syntax-error: #F75464;
+    --syntax-deprecated: #6F737A;
+    --syntax-unnecessary: #5E6269;
+    --syntax-captured-underline: #9E6294;
+    --syntax-reassigned-underline: #84868C;
+
+    /* Types */
+    --syntax-type-parameter: #16BAAC;
+
+    /* Functions */
+    --syntax-function-static-style: italic;
+    --syntax-function-builtin: #CF8E6D;
+    --syntax-function-method: #56A8F5;
+
+    /* Variables */
+    --syntax-property: #C77DBB;
+
+    /* Values */
+    --syntax-constant-style: italic;
+
+    /* Comments and documentation */
+    --syntax-comment-style: italic;
+    --syntax-comment-doc: #5F826B;
+    --syntax-doc-tag: #67A37C;
+    --syntax-doc-tag-style: italic;
+    --syntax-doc-value: #ABADB3;
+    --syntax-doc-markup: #68A67E;
+
+    /* Everything else in code */
+    --syntax-bracket-weight: bold;
+
+    /* The gutter and guides */
     --editor-gutter-edge: #303236;
     --editor-line-number: #4B5059;
     --editor-indent-guide: #323438;
     --editor-indent-guide-active: #6F737A;
     --editor-whitespace: #6F737A;
-    --editor-ruler: #323438;
 
+    /* Folded code */
     --editor-fold: #5A5D63;
-    --editor-fold-active: #BCBEC4;
     --editor-fold-placeholder-bg: #2B2D30;
     --editor-fold-placeholder-fg: #8A8E96;
     --editor-fold-placeholder-hover-bg: #393B40;
     --editor-fold-placeholder-hover-fg: #DFE1E5;
 
-    --editor-zoom-bg: #2B2D30;
-    --editor-zoom-fg: #BCBEC4;
+    /* The zoom indicator */
     --editor-zoom-link: #548AF7;
     --editor-zoom-link-pressed: #3B6FD4;
-
-    --find-match-bg: #C87D2E;
-    --find-match-fg: #1E1F22;
-    --search-excluded-fg: #6F737A;
-
-    --editor-occurrence-bg: #2F3A44;
-
-    --editor-selection-occurrence-bg: #26303A;
-
-    --syntax-keyword: #CF8E6D;
-    --syntax-keyword-control: #CF8E6D;
-    --syntax-keyword-operator: #CF8E6D;
-
-    /* Types stay the default foreground, as IntelliJ's: tinting them turns a screen of Java into stripes. */
-    --syntax-type: #BCBEC4;
-    --syntax-type-parameter: #16BAAC;
-
-    /* Interfaces and enums are spelled like classes: only an engine can tell them apart. */
-    --syntax-type-interface: #BCBEC4;
-    --syntax-type-enum: #BCBEC4;
-    --syntax-type-enum-style: normal;
-    --syntax-type-builtin: #CF8E6D;
-    --syntax-type-qualifier: #CF8E6D;
-
-    --syntax-function: #BCBEC4;
-    --syntax-function-builtin: #CF8E6D;
-    --syntax-function-special: #56A8F5;
-    --syntax-function-method: #56A8F5;
-    --syntax-function-call: #BCBEC4;
-    --syntax-function-static: #BCBEC4;
-    --syntax-function-static-style: italic;
-
-    --syntax-string: #6AAB73;
-    --syntax-string-escape: #CF8E6D;
-    --syntax-string-special: #CF8E6D;
-
-    --syntax-number: #2AACB8;
-    --syntax-boolean: #CF8E6D;
-    --syntax-constant: #C77DBB;
-    --syntax-constant-builtin: #CF8E6D;
-
-    --syntax-comment: #7A7E85;
-    --syntax-comment-doc: #5F826B;
-    --syntax-doc-tag: #67A37C;
-    --syntax-doc-value: #ABADB3;
-    --syntax-doc-markup: #68A67E;
-    --syntax-doc-tag-style: italic;
-    --syntax-doc-tag-weight: normal;
-    --syntax-doc-value-style: normal;
-
-    --syntax-variable: #BCBEC4;
-    --syntax-variable-builtin: #CF8E6D;
-    --syntax-variable-parameter: #BCBEC4;
-    --syntax-variable-member: #C77DBB;
-    --syntax-variable-captured: #C77DBB;
-    --syntax-captured-underline: #9E6294;
-    --syntax-reassigned-underline: #84868C;
-    --syntax-parameter-reassigned-underline: #84868C;
-
-    --syntax-property: #C77DBB;
-    --syntax-attribute: #B3AE60;
-    --syntax-tag: #CF8E6D;
-    --syntax-constructor: #BCBEC4;
-    --syntax-embedded: #BCBEC4;
-    --syntax-label: #CF8E6D;
-    --syntax-markup: #BCBEC4;
-
-    --syntax-module: #BCBEC4;
-    --syntax-error: #F75464;
-    --syntax-unresolved: #F75464;
-    --syntax-deprecated: #6F737A;
-    --syntax-unnecessary: #5E6269;
-
-    --syntax-operator: #BCBEC4;
-    --syntax-punctuation: #BCBEC4;
-    --syntax-punctuation-bracket: #BCBEC4;
-    --syntax-punctuation-delimiter: #BCBEC4;
-
-    --syntax-comment-style: italic;
-    --syntax-constant-style: italic;
-    --syntax-attribute-style: normal;
-    --syntax-keyword-weight: normal;
-    --syntax-constant-weight: normal;
-    --syntax-bracket-weight: bold;
-
-    --syntax-bracket: #6AAB73;
 }
