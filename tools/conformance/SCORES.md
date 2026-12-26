@@ -4,7 +4,7 @@ web-platform-tests `0a65532a3871`.
 
 | Suite | Right | Of | | Left out |
 |---|---|---|---|---|
-| block | 306 | 327 | 93.5% |  |
+| block | 309 | 327 | 94.4% |  |
 | css_flexbox | 940 | 1,321 | 71.1% | 35: form controls, which only a web page has; 7: frames and video, which aren't CSS; 124: needs JavaScript to run |
 | flexbox | 707 | 711 | 99.4% | 11: scrollbars that take up room, as a browser's own do |
 | float | 61 | 63 | 96.8% |  |
