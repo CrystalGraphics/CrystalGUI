@@ -127,7 +127,7 @@ public class LayoutConformanceTest {
             if (box != null) {
                 w = box.width();
                 h = box.height();
-                for (Box at = box; at != null && at != page.body.box(); at = at.host()) {
+                for (Box at = box; at != null && at != page.body.box(); at = at.placedIn()) {
                     x += at.x();
                     y += at.y();
                 }
