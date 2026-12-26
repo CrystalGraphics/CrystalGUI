@@ -17,6 +17,8 @@ import com.crystalgui.style.property.visual.backdrop.BackdropFilterValue;
 import com.crystalgui.style.property.visual.border.image.BorderImageSides;
 import com.crystalgui.style.property.visual.border.image.BorderImageSlice;
 import com.crystalgui.style.property.visual.motion.OffsetRotate;
+import org.joml.AxisAngle4f;
+import org.joml.Quaternionf;
 import com.crystalgui.style.property.visual.text.font.FontSizeAdjust;
 import com.crystalgui.style.property.visual.transform.TransformPartProperty;
 import com.crystalgui.style.variable.TypedValue;
@@ -194,7 +196,28 @@ final class Composition {
                 return Transform.IDENTITY.then(Transform.Op.scale(a.fx() * b.fx(), a.fy() * b.fy()));
             }
         }
+        if (property.equals("rotate") && under.ops().size() == 1 && over.ops().size() == 1) {
+            return Transform.IDENTITY.then(rotations(under.ops().get(0), over.ops().get(0)));
+        }
         return accumulate(under, over);
+    }
+
+    /** Two rotations as the one they come to, as CSS composes {@code rotate}. */
+    private static Transform.Op rotations(Transform.Op under, Transform.Op over) {
+        Transform.Op same = pair(under, over);
+        if (same != null) return same;
+        AxisAngle4f turn = new AxisAngle4f(turned(under).mul(turned(over)));
+        return Transform.Op.rotate3d(turn.x, turn.y, turn.z, turn.angle);
+    }
+
+    private static Quaternionf turned(Transform.Op op) {
+        Quaternionf turn = new Quaternionf();
+        return switch (op.kind()) {
+            case ROTATE_X -> turn.rotationX(op.fx());
+            case ROTATE_Y -> turn.rotationY(op.fx());
+            case ROTATE_AXIS -> turn.fromAxisAngleRad(op.lx().value, op.ly().value, op.fy(), op.fx());
+            default -> turn.rotationZ(op.fx());
+        };
     }
 
     private static Transform add(Transform under, Transform over) {
