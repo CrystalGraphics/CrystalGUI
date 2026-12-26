@@ -278,6 +278,14 @@ public final class WebCompat {
         return sum == null ? over : written(sum);
     }
 
+    /** Two lengths in pixels added, as {@code shape-margin} composes them; else {@code over}. */
+    public static String addPixels(String under, String over) {
+        CssLength a = CssLength.parse(under), b = CssLength.parse(over);
+        if (a == null || b == null || a.unit() != CssLength.Unit.PX || b.unit() != CssLength.Unit.PX) return over;
+        float sum = a.value() + b.value();
+        return (sum == (int) sum ? String.valueOf((int) sum) : String.valueOf(sum)) + "px";
+    }
+
     /** A basic shape in the one form a blend writes, and anything else as it was. */
     private static String canonical(String value) {
         ClipPath read = shapeOf(value);
