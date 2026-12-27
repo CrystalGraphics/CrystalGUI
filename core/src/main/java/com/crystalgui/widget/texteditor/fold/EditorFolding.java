@@ -164,13 +164,16 @@ public final class EditorFolding {
             else install(next);
             return;
         }
+        // The one asked now: by the time the job runs, a file that has opened may have set its own, which only this
+        // thread may ask
+        FoldingRangeProvider asked = provider;
         JobScheduler.shared()
                 .job(CgJobKey.of(this, "folding"), CgJobLane.LATENCY,
-                        context -> provider.compute(document, tabSize))
+                        context -> asked.compute(document, tabSize))
                 .onDone(next -> {
                     // Null is a cancelled or superseded job -- an edit landed and re-dirtied us, so a
                     // newer compute is already queued and this answer describes text nobody is showing.
-                    if (next != null) install(next);
+                    if (next != null && asked == provider) install(next);
                 })
                 .submit();
     }

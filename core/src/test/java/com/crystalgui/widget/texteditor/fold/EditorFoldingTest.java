@@ -3,6 +3,8 @@ package com.crystalgui.widget.texteditor.fold;
 import com.crystalgraphics.platform.input.CgKeyCodes;
 import com.crystalgui.core.cursor.Cursor;
 import com.crystalgui.style.property.StylePropertyRegistry;
+import com.crystalgui.text.Rope;
+import com.crystalgui.text.fold.FoldingRangeProvider;
 import com.crystalgui.text.fold.FoldingRegions;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.texteditor.EditorTestBase;
@@ -10,6 +12,7 @@ import com.crystalgui.widget.text.UIText;
 import com.crystalgui.widget.texteditor.TextEditor;
 import org.junit.Test;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.Assert.*;
@@ -970,6 +973,34 @@ public class EditorFoldingTest extends EditorTestBase {
         ready[0] = true;
         settle();
         assertEquals(List.of(1), collapsedStartRows());
+    }
+
+    /** A provider set while another's job waits is asked on the editor's own thread, and the other's answer is dropped. */
+    @Test
+    public void aJobAsksTheProviderItStartedWith() {
+        buildFoldable();
+        editor.setFoldingProvider(new FoldingRangeProvider() {
+            @Override
+            public FoldingRegions compute(Rope document, int tabSize) {
+                return new FoldingRegions(new int[] {0}, new int[] {5});
+            }
+
+            @Override
+            public boolean computesOffThread() {
+                return true;
+            }
+        });
+        editor.setCollapsedRows();      // starts its job
+        Thread own = Thread.currentThread();
+        List<Thread> askedOn = new ArrayList<>();
+        editor.setFoldingProvider((document, tabSize) -> {
+            askedOn.add(Thread.currentThread());
+            return new FoldingRegions(new int[] {1}, new int[] {4});
+        });
+        settle();
+        for (Thread each : askedOn) assertSame(own, each);
+        assertEquals(1, editor.foldingModel().regions().length());
+        assertEquals(1, editor.foldingModel().regions().getStartLineNumber(0));
     }
 
     /** The arrows show while the pointer is over the gutter, numbers included, and a folded block's always does. */
