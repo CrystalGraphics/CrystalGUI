@@ -37,8 +37,22 @@ public final class SheetVariables {
     private static final int MOST_SHEETS = 200;
     private static final long DEBOUNCE_MILLIS = 150;
 
-    /** One sheet's definitions, as written. */
-    private record Sheet(String text, boolean theme, Map<String, String> root, Map<String, String> elsewhere) {
+    /** What one sheet sets, as written. */
+    private record Definitions(boolean theme, Map<String, String> root, Map<String, String> elsewhere) {
+        static final Definitions NONE = new Definitions(false, Map.of(), Map.of());
+    }
+
+    private record Sheet(String text, Definitions definitions) {
+    }
+
+    /** All a table is made from: while it is the same, so is the table. */
+    private record Inputs(Definitions own, List<Definitions> others, ResolvedTheme theme) {
+    }
+
+    private record Made(Inputs from, VariableTable table) {
+    }
+
+    private record Nearest(List<CgPath> of, List<CgPath> paths) {
     }
 
     private final Workbench workbench;
@@ -46,9 +60,20 @@ public final class SheetVariables {
     private final Signal.Action changed = new Signal.Action();
     /** Read by the job, so a sheet nobody edited is parsed once. */
     private final Map<CgPath, Sheet> read = new ConcurrentHashMap<>();
+    private final Map<CgPath, Made> made = new ConcurrentHashMap<>();
+    private final Map<CgPath, Nearest> nearest = new ConcurrentHashMap<>();
+    /** Whether the last job was without some sheet's text, which any news may be the arrival of. */
+    private volatile boolean waiting;
+
     private Map<CgPath, VariableTable> tables = Map.of();
     private boolean moved = true;
+    /** Whether {@link #moved} is about a stylesheet for certain, and not some file of the project. */
+    private boolean sheetMoved = true;
     private ThemeSet themes;
+    private List<CgPath> files;
+    private List<CgPath> sheets = List.of();
+    /** The open sheets' text at the last job. */
+    private Map<CgPath, String> open = Map.of();
 
     public SheetVariables(Workbench workbench, ProjectIndex index) {
         this.workbench = workbench;
@@ -63,7 +88,7 @@ public final class SheetVariables {
             editor.setVariables(tables.get(path));
             return changed.connect(() -> editor.setVariables(tables.get(path)));
         });
-        moved = true;
+        moved = sheetMoved = true;
     }
 
     /** Some file's text, or the list of them, is another one. */
@@ -74,27 +99,54 @@ public final class SheetVariables {
     /** A file was written, by this client or anything else: what was read of it is out of date. */
     public void fileChanged(CgPath path) {
         index.invalidate(path);
-        moved = true;
+        if (isSheet(path)) moved = sheetMoved = true;
     }
 
     /** Once a frame. */
     public void tick() {
         ThemeSet now = ThemeSet.current();
         if (!moved && now == themes) return;
-        moved = false;
+        boolean sheetsMoved = now != themes || sheetMoved || waiting;
+        moved = sheetMoved = false;
         themes = now;
-        List<CgPath> open = workbench.openPaths().stream().filter(SheetVariables::isSheet).toList();
-        if (open.isEmpty()) return;
-        List<CgPath> sheets = workbench.crawledFiles.stream().filter(SheetVariables::isSheet).toList();
+        if (files != workbench.crawledFiles) {
+            files = workbench.crawledFiles;
+            List<CgPath> found = files.stream().filter(SheetVariables::isSheet).toList();
+            sheetsMoved |= !found.equals(sheets);
+            // The same list while it says the same, as what is nearest is kept by it
+            if (!found.equals(sheets)) sheets = found;
+        }
+        Map<CgPath, String> opened = new HashMap<>();
+        workbench.bufferSnapshot.forEach((path, text) -> {
+            if (isSheet(path)) opened.put(path, text);
+        });
+        sheetsMoved |= !opened.equals(open);
+        open = opened;
+        if (!sheetsMoved || opened.isEmpty()) return;
+        List<CgPath> wanted = List.copyOf(opened.keySet()), all = sheets;
         ResolvedTheme theme = now.player();
-        JobScheduler.shared().job(CgJobKey.of(this, "variables"), CgJobLane.LATENCY, ctx -> {
-            Map<CgPath, VariableTable> made = new HashMap<>();
-            for (CgPath each : open) made.put(each, variablesOf(each, sheets, theme));
-            return made;
-        }).debounce(DEBOUNCE_MILLIS).onDone(made -> {
-            tables = made;
-            changed.emit();
-        }).submit();
+        JobScheduler.shared().job(CgJobKey.of(this, "variables"), CgJobLane.LATENCY, ctx -> tablesOf(wanted, all, theme))
+                .debounce(DEBOUNCE_MILLIS).onDone(next -> {
+                    if (next.equals(tables)) return;
+                    tables = next;
+                    changed.emit();
+                }).submit();
+    }
+
+    /** What the job does. A sheet's table is the last one again where nothing it is made from is different. */
+    Map<CgPath, VariableTable> tablesOf(List<CgPath> open, List<CgPath> sheets, ResolvedTheme theme) {
+        boolean[] missing = {false};
+        Map<CgPath, VariableTable> out = new HashMap<>();
+        for (CgPath own : open) {
+            Inputs from = inputsOf(own, sheets, theme, missing);
+            Made last = made.get(own);
+            if (last == null || !last.from().equals(from)) made.put(own, last = new Made(from, tableOf(from)));
+            out.put(own, last.table());
+        }
+        waiting = missing[0];
+        made.keySet().retainAll(open);
+        nearest.keySet().retainAll(open);
+        return out;
     }
 
     public void dispose() {
@@ -105,29 +157,38 @@ public final class SheetVariables {
         return "css".equalsIgnoreCase(path.extension());
     }
 
-    private VariableTable variablesOf(CgPath own, List<CgPath> sheets, ResolvedTheme theme) {
-        List<CgPath> nearest = new ArrayList<>();
-        for (CgPath each : sheets) if (each.project().equals(own.project()) && !each.equals(own)) nearest.add(each);
-        nearest.sort(Comparator.comparingInt(each -> -shared(own, each)));
-        List<Sheet> others = new ArrayList<>();
-        for (CgPath each : nearest.subList(0, Math.min(MOST_SHEETS, nearest.size()))) {
-            Sheet sheet = sheetAt(each);
-            // A theme's are only in force where it is, and the player's is asked for below
-            if (sheet != null && !sheet.theme()) others.add(sheet);
+    private Inputs inputsOf(CgPath own, List<CgPath> sheets, ResolvedTheme theme, boolean[] missing) {
+        List<Definitions> others = new ArrayList<>();
+        for (CgPath each : nearestTo(own, sheets)) {
+            Definitions definitions = definitionsAt(each, missing);
+            // A theme's are only in force where it is, and the player's is asked for apart
+            if (definitions != Definitions.NONE && !definitions.theme()) others.add(definitions);
         }
+        return new Inputs(definitionsAt(own, missing), others, theme);
+    }
 
+    private static VariableTable tableOf(Inputs from) {
         // The furthest first, so each nearer one replaces it
         Map<String, String> all = new LinkedHashMap<>();
+        List<Definitions> others = from.others();
         for (int i = others.size() - 1; i >= 0; i--) all.putAll(others.get(i).elsewhere());
-        VariableTable themed = theme.variables();
+        VariableTable themed = from.theme().variables();
         for (String name : themed.values().keySet()) all.put(name, themed.definition(name).text());
         for (int i = others.size() - 1; i >= 0; i--) all.putAll(others.get(i).root());
-        Sheet mine = sheetAt(own);
-        if (mine != null) {
-            all.putAll(mine.elsewhere());
-            all.putAll(mine.root());
-        }
-        return VariableTable.of(all, theme.isLight());
+        all.putAll(from.own().elsewhere());
+        all.putAll(from.own().root());
+        return VariableTable.of(all, from.theme().isLight());
+    }
+
+    private List<CgPath> nearestTo(CgPath own, List<CgPath> sheets) {
+        Nearest known = nearest.get(own);
+        if (known != null && known.of() == sheets) return known.paths();
+        List<CgPath> paths = new ArrayList<>();
+        for (CgPath each : sheets) if (each.project().equals(own.project()) && !each.equals(own)) paths.add(each);
+        paths.sort(Comparator.comparingInt(each -> -shared(own, each)));
+        List<CgPath> kept = List.copyOf(paths.subList(0, Math.min(MOST_SHEETS, paths.size())));
+        nearest.put(own, new Nearest(sheets, kept));
+        return kept;
     }
 
     /** How many folders the two are both in. */
@@ -139,18 +200,23 @@ public final class SheetVariables {
         return same * 1024 - (two.size() - same);
     }
 
-    /** Null until its text is here: the index says when it is. */
-    private Sheet sheetAt(CgPath path) {
+    /** None until its text is here: the index says when it is. */
+    private Definitions definitionsAt(CgPath path, boolean[] missing) {
         String text = index.textOf(path);
-        if (text == null) return null;
+        if (text == null) {
+            missing[0] = true;
+            return Definitions.NONE;
+        }
         Sheet known = read.get(path);
-        if (known != null && known.text().equals(text)) return known;
-        Sheet sheet = read(text);
-        read.put(path, sheet);
-        return sheet;
+        if (known != null && known.text().equals(text)) return known.definitions();
+        Definitions now = read(text);
+        // The ones it had, where the edit was to something else: comparing what a table is made from is then quick
+        if (known != null && known.definitions().equals(now)) now = known.definitions();
+        read.put(path, new Sheet(text, now));
+        return now;
     }
 
-    private static Sheet read(String text) {
+    private static Definitions read(String text) {
         Map<String, String> root = new LinkedHashMap<>(), sometimes = new LinkedHashMap<>(), elsewhere = new LinkedHashMap<>();
         boolean theme = false;
         for (CssSyntax.Rule rule : CssSyntax.rules(text)) {
@@ -169,6 +235,6 @@ public final class SheetVariables {
             }
         }
         sometimes.forEach(root::putIfAbsent);
-        return new Sheet(text, theme, root, elsewhere);
+        return root.isEmpty() && elsewhere.isEmpty() ? Definitions.NONE : new Definitions(theme, root, elsewhere);
     }
 }
