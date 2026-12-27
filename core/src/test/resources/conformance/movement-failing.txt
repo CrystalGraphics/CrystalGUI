@@ -102,17 +102,11 @@ css/css-masking/animations/clip-interpolation.html
   transition-all clip from [rect(auto, 0px, auto, 10px)] to [rect(auto, 50px, 50px, auto)] at 0.0 is [rect(auto, 50px, 50px, auto)]
   transition clip from [rect(auto, 0px, auto, 10px)] to [rect(auto, 50px, 50px, auto)] at 0.3 is [rect(auto, 50px, 50px, auto)]
   transition-all clip from [rect(auto, 0px, auto, 10px)] to [rect(auto, 50px, 50px, auto)] at 0.3 is [rect(auto, 50px, 50px, auto)]
-css/css-masking/animations/clip-path-composition.html
-  animation clip-path over [circle(100px at 20px 20%)] from add [circle(50px at 50px 50%)] to [circle(50% at 150px 150%)] at 1.5 is [circle(calc(-75px + 75%) at 190px 190%)]
-  animate clip-path over [circle(100px at 20px 20%)] from add [circle(50px at 50px 50%)] to [circle(50% at 150px 150%)] at 1.5 is [circle(calc(-75px + 75%) at 190px 190%)]
 css/css-masking/animations/clip-path-interpolation-shape.html
   transition clip-path from [shape(from 5px -5%, hline to 10px, vline by 10rem, hline by 8.25px, close, vline by 3pt)] to [shape(from -5px 5px, hline to 20px, vline by 10%, hline by 1em, close, vline by 6pt)] at -0.3 is [shape(from 8px calc(-6.5% - 1.5px), hline to 7px, vline by calc(-3% + 208px), hline by 5.92px, close, vline by 2.8px)]
   transition-all clip-path from [shape(from 5px -5%, hline to 10px, vline by 10rem, hline by 8.25px, close, vline by 3pt)] to [shape(from -5px 5px, hline to 20px, vline by 10%, hline by 1em, close, vline by 6pt)] at -0.3 is [shape(from 8px calc(-6.5% - 1.5px), hline to 7px, vline by calc(-3% + 208px), hline by 5.92px, close, vline by 2.8px)]
   animation clip-path from [shape(from 5px -5%, hline to 10px, vline by 10rem, hline by 8.25px, close, vline by 3pt)] to [shape(from -5px 5px, hline to 20px, vline by 10%, hline by 1em, close, vline by 6pt)] at -0.3 is [shape(from 8px calc(-6.5% - 1.5px), hline to 7px, vline by calc(-3% + 208px), hline by 5.92px, close, vline by 2.8px)]
   animate clip-path from [shape(from 5px -5%, hline to 10px, vline by 10rem, hline by 8.25px, close, vline by 3pt)] to [shape(from -5px 5px, hline to 20px, vline by 10%, hline by 1em, close, vline by 6pt)] at -0.3 is [shape(from 8px calc(-6.5% - 1.5px), hline to 7px, vline by calc(-3% + 208px), hline by 5.92px, close, vline by 2.8px)]
-css/css-shapes/animation/shape-outside-composition.html
-  animation shape-outside over [circle(100px at 20px 20%)] from add [circle(50px at 50px 50%)] to [circle(50% at 150px 150%)] at 1.5 is [circle(calc(-75px + 75%) at 190px 190%)]
-  animate shape-outside over [circle(100px at 20px 20%)] from add [circle(50px at 50px 50%)] to [circle(50% at 150px 150%)] at 1.5 is [circle(calc(-75px + 75%) at 190px 190%)]
 css/css-sizing/animation/width-interpolation.html
   transition width from [10px] to [100%] at -0.3 is [0px]
   transition-all width from [10px] to [100%] at -0.3 is [0px]

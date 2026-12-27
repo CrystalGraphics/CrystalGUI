@@ -134,7 +134,8 @@ public final class ClipPathProperty extends StyleProperty<ClipPath> {
     }
 
     private static LengthPercent atLeastZero(LengthPercent length) {
-        return length.value >= 0f ? length : length.percent ? LengthPercent.percent(0f) : LengthPercent.px(0f);
+        // A calc()'s value is only its pixels: what it comes to is known where it is resolved
+        return length.isCalc() || length.value >= 0f ? length : length.percent ? LengthPercent.percent(0f) : LengthPercent.px(0f);
     }
 
     private static final class Value extends StyleValue<ClipPath> implements FontRelative<ClipPath> {
