@@ -26,14 +26,12 @@ css/css-animations/parsing/animation-name-computed.html
 css/css-animations/parsing/animation-range-end-computed.html
   computes animation-range-end: 0
   computes animation-range-end: entry 1em
-  computes animation-range-end: exit calc(1em + 10px)
 css/css-animations/parsing/animation-range-shorthand.html
   computes animation-range: entry 10em exit 20em
   computes animation-range: 10em exit 20em
 css/css-animations/parsing/animation-range-start-computed.html
   computes animation-range-start: 0
   computes animation-range-start: entry 1em
-  computes animation-range-start: exit calc(1em + 10px)
 css/css-borders/tentative/parsing/border-shape-computed.html
   computes border-shape: circle() border-box circle() padding-box
 css/css-box/parsing/margin-computed.html
@@ -48,27 +46,13 @@ css/css-box/parsing/padding-computed.html
   computes padding-right: calc(10% + 40px)
 css/css-color/color-mix-currentcolor-visited-getcomputedstyle.html
   computes background-color: color-mix(in srgb, currentcolor, white)
-css/css-color/parsing/alpha-color-computed.html
-  computes background-color: alpha(from currentcolor / 0.5)
-  computes background-color: alpha(from currentcolor / alpha)
-  computes background-color: alpha(from currentcolor / none)
-  computes background-color: alpha(from currentcolor / 50%)
-  computes background-color: alpha(from currentcolor / calc(alpha * 0.5))
-css/css-color/parsing/color-computed-color-function.html
-  computes color: color(srgb calc(0.5 + (sign(2cqw - 10px) * 0.1)) 0 0 / 0.52)
 css/css-color/parsing/color-computed-color-mix-function.html
   computes color: color-mix(in oklch, white, blue)
   computes color: color-mix(white 10%, blue)
   computes color: color-mix(in oklab, white 10%, blue)
-css/css-color/parsing/color-computed-hwb.html
-  computes color: hwb(calc(110deg + (sign(2cqw - 10px) * 10deg)) 30 50 / 52%)
 css/css-color/parsing/color-computed-lab.html
   computes color: oklab(4 0 0.1/50%)
   computes color: oklab(calc(0.5 * 3) calc(0.5 - 1) calc(1.5) / calc(-0.5 + 1))
-  computes color: lab(calc(50 + (sign(2cqw - 10px) * 10)) 30 50 / 0.52)
-  computes color: oklab(calc(0.5 + (sign(2cqw - 10px) * 0.1)) 0.3 0.5 / 0.52)
-  computes color: lch(calc(50 + (sign(2cqw - 10px) * 10)) 30 50 / 0.52)
-  computes color: oklch(calc(0.5 + (sign(2cqw - 10px) * 0.1)) 0.3 50 / 0.52)
 css/css-color/parsing/color-computed-powerless.html
   computes color: hsl(from hsl(180 0.001% 50%) h s l)
   computes color: color(from hsl(180 0.001% 50%) display-p3 r g b)
@@ -76,32 +60,12 @@ css/css-color/parsing/color-computed-powerless.html
   computes color: color(from hwb(180 49.999% 50%) display-p3 r g b)
   computes color: color-mix(in oklch, lch(20 0.0015 180), oklch(0.11 0.33 0.44))
 css/css-color/parsing/color-computed-relative-color.html
-  computes background-color: rgb(from currentColor r g b)
-  computes background-color: rgb(from color-mix(in srgb, currentColor, red) r g b / alpha)
-  computes background-color: rgb(from rgb(from currentColor r g b) r g b)
   computes color: hsl(from rgb(20%, 40%, 60%, 80%) h alpha alpha / alpha)
   computes color: hsl(from hsl(50 50 50) h s calc((sin(l * (50rad / 50)) + 1) * 50))
   computes color: hsl(from hsl(50 50 50) h s calc((sin(l * (50rad / (50deg * (180 / pi)))) + 1) * 50))
-  computes background-color: hsl(from currentColor h s l)
-  computes background-color: hsl(from currentColor calc((h / 360) * 360deg) s l)
   computes color: hwb(from rgb(20%, 40%, 60%, 80%) h alpha w / b)
   computes color: hwb(from rgb(20%, 40%, 60%, 80%) h alpha alpha / alpha)
   computes color: hwb(from hwb(20 30 40 / 0.8) calc(h + 1) calc(w + 1) calc(b + 1) / calc(alpha + 0.01))
-  computes background-color: hwb(from currentColor h w b)
-  computes background-color: lab(from currentColor l a b)
-  computes background-color: oklab(from currentColor l a b)
-  computes background-color: lch(from currentColor l c h)
-  computes background-color: oklch(from currentColor l c h)
-  computes background-color: color(from currentColor srgb r g b)
-  computes background-color: color(from currentColor srgb-linear r g b)
-  computes background-color: color(from currentColor a98-rgb r g b)
-  computes background-color: color(from currentColor rec2020 r g b)
-  computes background-color: color(from currentColor prophoto-rgb r g b)
-  computes background-color: color(from currentColor display-p3 r g b)
-  computes background-color: color(from currentColor display-p3-linear r g b)
-  computes background-color: color(from currentColor xyz x y z)
-  computes background-color: color(from currentColor xyz-d50 x y z)
-  computes background-color: color(from currentColor xyz-d65 x y z)
   computes color: rgb(from var(--bg-color) r g b / 80%)
   computes color: lch(from var(--color) calc(l / 2) c h)
   computes color: rgb(from var(--color) calc(r * .3 + g * .59 + b * .11) calc(r * .3 + g * .59 + b * .11) calc(r * .3 + g * .59 + b * .11))
@@ -119,7 +83,6 @@ css/css-color/parsing/color-computed-relative-color.html
 css/css-color/parsing/color-computed-rgb.html
   computes color: r\gb(00, 51, 102)
   computes color: r\67 b(00, 51, 102)
-  computes color: rgba(calc(50% + (sign(2cqw - 10px) * 10%)), 0%, 0%, 52%)
 css/css-color/relative-currentcolor-visited-getcomputedstyle.html
   computes background-color: rgb(from currentcolor r g b)
 css/css-color/system-color-consistency.html
@@ -426,8 +389,6 @@ css/css-shapes/shape-outside/values/shape-outside-gradient-computed.html
   computes shape-outside: conic-gradient(from 0.5turn at 20% 30%, red, blue calc(50% - 25%))
 css/css-size-adjust/parsing/text-size-adjust-computed.html
   computes text-size-adjust: none
-css/css-sizing/contain-intrinsic-size/parsing/contain-intrinsic-size-computed.html
-  computes contain-intrinsic-size: inherit
 css/css-text-decor/parsing/text-decoration-inset-computed.html
   computes text-decoration-inset: -1ch -1ch
   computes text-decoration-inset: 1ch -1ch
@@ -467,50 +428,6 @@ css/css-values/using-font-relative-units-in-font-properties.html
   computes font-style: oblique calc(1em / 1px * 1deg)
   computes font-variation-settings: "xhgt" calc(1em / 1px)
   computes font-weight: calc(1em / 1px)
-css/css-viewport/zoom/svg-computed-style.html
-  computes border-spacing: inherit
-  computes border-spacing: inherit  #2
-  computes border-width: inherit
-  computes border-width: inherit  #2
-  computes box-shadow: inherit
-  computes box-shadow: inherit  #2
-  computes filter: inherit
-  computes filter: inherit  #2
-  computes height: inherit
-  computes height: inherit  #2
-  computes inset: inherit
-  computes inset: inherit  #2
-  computes line-height: inherit
-  computes line-height: inherit  #2
-  computes margin: inherit
-  computes margin: inherit  #2
-  computes max-height: inherit
-  computes max-height: inherit  #2
-  computes max-width: inherit
-  computes max-width: inherit  #2
-  computes min-height: inherit
-  computes min-height: inherit  #2
-  computes min-width: inherit
-  computes min-width: inherit  #2
-  computes padding: inherit
-  computes padding: inherit  #2
-  computes scroll-padding: inherit
-  computes scroll-padding: inherit  #2
-  computes scroll-margin: inherit
-  computes scroll-margin: inherit  #2
-  computes text-decoration-thickness: inherit
-  computes text-decoration-thickness: inherit  #2
-  computes text-shadow: inherit
-  computes text-shadow: inherit  #2
-  computes -webkit-text-stroke-width: inherit
-  computes -webkit-text-stroke-width: inherit  #2
-  computes stroke-width: inherit
-  computes stroke-width: inherit  #2
-  computes width: inherit
-  computes width: inherit  #2
-css/css-viewport/zoom/text-indent-computed.html
-  computes text-indent: inherit
-  computes text-indent: inherit  #2
 css/fill-stroke/webkit-text-stroke-computed.html
   computes -webkit-text-stroke: green
   computes -webkit-text-stroke: 3px
