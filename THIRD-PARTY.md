@@ -387,6 +387,13 @@ elements and the calls it makes to the tests' helpers, with what Chrome answered
 © 2009–2025 Jonathan Hedley. `org.jsoup:jsoup` reads web-platform-tests' pages in `core`'s conformance tests. A test
 dependency: it is in no jar.
 
+## Ahem test fonts (public domain, CC0; tests only)
+
+`core/src/test/resources/assets/cguitest/fonts/` holds `Ahem.ttf` and `ahem-ex-500.otf` from the
+[Web Platform Tests](https://github.com/web-platform-tests/wpt), whose glyphs have known measures. Both declare
+themselves public domain, with [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) where that isn't
+recognised. None of it ships.
+
 ## Unicode's test files (Unicode License v3)
 
 `core/src/test/resources/conformance/text-*-failing.txt` holds lines of the Unicode Character Database's break test files —

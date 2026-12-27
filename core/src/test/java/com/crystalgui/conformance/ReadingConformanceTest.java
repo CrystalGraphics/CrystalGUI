@@ -221,12 +221,18 @@ public class ReadingConformanceTest {
         return rounded(Float.toString(value)).replaceFirst("\\.0$", "") + "px";
     }
 
+    private static final String AHEM = "@font-face { font-family: Ahem; src: url(\"cguitest:fonts/Ahem.ttf\"); }";
+
     private static UIDocument document(String... sheets) {
         UIDocument document = new UIDocument();
         // Chrome's recording, so a browser's starting values
         document.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         for (String css : sheets) {
-            if (css != null) document.styles().addStylesheet(StyleSheet.parse(css));
+            if (css == null) continue;
+            // web-platform-tests' own test fonts, which a page links or names beside itself
+            if (css.contains("Ahem")) document.styles().addStylesheet(StyleSheet.parse(AHEM));
+            document.styles().addStylesheet(StyleSheet.parse(
+                    css.replace("url(ahem-ex-500.otf)", "url(\"cguitest:fonts/ahem-ex-500.otf\")")));
         }
         return document;
     }
