@@ -1812,9 +1812,9 @@ public final class StyleEngine {
                 if (value instanceof CurrentColorValue colour) {
                     currentColor = colours(element);
                     // On `color` itself it is the inherited one
-                    Integer argb = colour.against(each.slot().property() == StylePropertyRegistry.COLOR
+                    Object made = colour.against(each.slot().property() == StylePropertyRegistry.COLOR
                             ? currentColor.intValue() : (int) (currentColor >>> 32));
-                    if (argb != null) slots.add(coloured(each.slot(), argb));
+                    if (made != null) slots.add(coloured(each.slot(), made));
                     continue;
                 }
                 StyleSlot<?> slot = fill(each.slot(), value, against);
@@ -1833,8 +1833,8 @@ public final class StyleEngine {
                     // `currentcolor` there is the element's own colour
                     if (value instanceof CurrentColorValue colour) {
                         currentColor = colours(element);
-                        Integer argb = colour.against((int) (currentColor >>> 32));
-                        slot = argb == null ? null : coloured(each.slot(), argb);
+                        Object made = colour.against((int) (currentColor >>> 32));
+                        slot = made == null ? null : coloured(each.slot(), made);
                     }
                     if (slot != null && !slot.unset()) values.put(slot.property(), slot.value());
                 }
@@ -1923,8 +1923,8 @@ public final class StyleEngine {
     }
 
     @SuppressWarnings("unchecked")
-    private static StyleSlot<?> coloured(StyleSlot<?> place, int argb) {
-        return ((StyleSlot<Integer>) place).withValue(argb);
+    private static StyleSlot<?> coloured(StyleSlot<?> place, Object value) {
+        return ((StyleSlot<Object>) place).withValue(value);
     }
 
     @SuppressWarnings("unchecked")

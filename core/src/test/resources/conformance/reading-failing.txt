@@ -102,8 +102,6 @@ css/css-images/image-set/image-set-parsing.html
   takes content: -webkit-image-set(linear-gradient(black, white) 1x, url("example.png") 4x)
   takes content: image-set(url("example.png") 192dpi, linear-gradient(black, white) 1x)
   takes content: -webkit-image-set(url("example.png") 192dpi, linear-gradient(black, white) 1x)
-css/css-images/parsing/image-function-valid.html
-  takes background-image: image(currentcolor)
 css/css-inline/inheritance.html
   baseline-shift isn't inherited
 css/css-logical/inheritance.html
@@ -136,12 +134,6 @@ css/css-text/inheritance.html
   overflow-wrap is inherited
   white-space-collapse is inherited
   word-wrap is inherited
-css/css-text/parsing/letter-spacing-valid.html
-  takes letter-spacing: calc(2ch - 30%)
-  takes letter-spacing: calc(40% + 50px)
-css/css-text/parsing/word-spacing-valid.html
-  takes word-spacing: calc(2ch - 30%)
-  takes word-spacing: calc(40% + 50px)
 css/css-transforms/inheritance.html
   perspective-origin isn't inherited
   transform-origin isn't inherited
