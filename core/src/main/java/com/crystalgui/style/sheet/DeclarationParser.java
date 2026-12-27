@@ -243,6 +243,8 @@ public final class DeclarationParser {
         if (property.valueParser.parse(folded).compute() != null) return folded;
         String within = within(written);
         if (!within.equals(folded) && property.valueParser.parse(within).compute() != null) return within;
+        String whole = whole(written);
+        if (!whole.equals(folded) && property.valueParser.parse(whole).compute() != null) return whole;
         for (int floor : FLOORS) {
             String held = atLeast(written, floor);
             if (!held.equals(folded) && property.valueParser.parse(held).compute() != null) return held;
@@ -281,10 +283,20 @@ public final class DeclarationParser {
                                          boolean important) {
         if (!MATH.matcher(written).find()) return false;
         if (shorthand.expand(out, within(written), important)) return true;
+        if (shorthand.expand(out, whole(written), important)) return true;
         for (int floor : FLOORS) {
             if (shorthand.expand(out, atLeast(written, floor), important)) return true;
         }
         return false;
+    }
+
+    /** {@code value} folded, a number its math came to rounded: CSS rounds math where a whole number is wanted. */
+    private static String whole(String value) {
+        return replaced(value, (math, result) -> {
+            Matcher literal = LITERAL.matcher(result);
+            if (!literal.matches() || !literal.group(2).isEmpty()) return result;
+            return Integer.toString(Math.round(Float.parseFloat(literal.group(1))));
+        });
     }
 
     /**
