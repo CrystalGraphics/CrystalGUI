@@ -542,9 +542,12 @@ theme {
     --hidden-veil-recessed: rgb(from var(--surface-recessed) r g b / 60%);
 
     /* The sidebar of a settings page */
+    --nav-bg: var(--surface-panel);
+    --nav-fg: color-mix(in srgb, var(--fg) 93%, var(--surface-panel));
     --nav-arrow-fg: var(--fg-secondary);
-    --nav-label-fg: var(--fg-secondary);
-    --nav-sidebar-bg: var(--surface-panel);
+    --nav-divider: var(--surface-base);
+    --nav-selected-bg: var(--accent-soft);
+    --nav-link-fg: color-mix(in srgb, var(--accent-hover) 78%, var(--fg));
 
     /* The command palette and prompts */
     --palette-bg: var(--surface-panel);

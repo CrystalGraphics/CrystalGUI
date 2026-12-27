@@ -9,6 +9,7 @@ import com.crystalgui.core.data.DataKey;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.style.sheet.StyleSheetRegistry;
 import com.crystalgui.testsupport.UiDocumentTestBase;
+import com.crystalgui.widget.overlay.Popover;
 import com.crystalgui.workbench.chrome.menu.ChromeCommands;
 import com.crystalgui.core.collection.pick.QuickPickItem;
 import com.crystalgui.ui.input.FocusPolicy;
@@ -205,6 +206,25 @@ public class CommandPaletteTest extends UiDocumentTestBase {
     private static QuickPickItem itemFor(QuickPick pick, String id) {
         return pick.visibleEntries().stream().map(e -> e.item())
                 .filter(c -> c.id().equals(id)).findFirst().orElseThrow();
+    }
+
+    /** Opened from a menu, whose row is gone once a command is picked: the command is about what opened the menu. */
+    @Test
+    public void aCommandPickedAfterAMenuRunsAgainstWhatOpenedTheMenu() {
+        Popover menu = new Popover();
+        UIElement row = new UIElement();
+        row.setFocusPolicy(FocusPolicy.FOCUSABLE);
+        menu.append(row);
+        menu.showFor(inner, null);
+        frame();
+        document.focus().requestFocus(row);
+        assertSame(row, document.focus().focused());
+
+        QuickPick pick = CommandPalette.open(document);
+        selectById(pick, SCOPED);
+        pick.accept();
+
+        assertSame(inner, invokedWith.get(0));
     }
 
     private void selectById(QuickPick pick, String id) {

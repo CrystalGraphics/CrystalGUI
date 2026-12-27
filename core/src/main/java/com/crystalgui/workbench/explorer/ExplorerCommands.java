@@ -24,7 +24,6 @@ import com.crystalgui.widget.overlay.InputDialog;
 
 import com.crystalgui.workbench.Workbench;
 import com.crystalgui.workbench.WorkbenchSettings;
-import com.crystalgui.workbench.chrome.palette.CommandPalette;
 import com.crystalgui.workbench.search.GoToFile;
 import java.util.List;
 import com.crystalgui.core.command.MenuEntry;
@@ -36,7 +35,6 @@ import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import com.crystalgui.core.settings.Settings;
 import com.crystalgui.ui.data.UiDataKeys;
-import com.crystalgui.workbench.chrome.preferences.Preferences;
 
 /**
  * What the Project panel can do beyond editing the selection — New, Copy Path, Reload, Restore Deleted.
@@ -206,12 +204,15 @@ public final class ExplorerCommands {
         registry.register(Command.of(PREFERENCES, "Preferences…")
                 .icon(ActionIcons.SETTINGS)
                 .binding("Alt+Shift+S")
-                .run(context -> openPreferences(context, null)));
+                .run(context -> openPreferences(context, null))
+                // The desktop is asked before the app in its window: enabled there, it would take the key and do nothing
+                .enabledWhen(context -> workbenchFor(context) != null));
 
         registry.register(Command.of(CONFIGURE_EDITOR_TABS, "Configure Editor Tabs…")
                 .menu(MenuId.EDITOR_GROUP_OPTIONS, "9_configure", 10)
                 .menu(MenuId.EDITOR_TAB_CONTEXT, "4_window", 20)
-                .run(context -> openPreferences(context, WorkbenchSettings.EDITOR_TABS_PAGE)));
+                .run(context -> openPreferences(context, WorkbenchSettings.EDITOR_TABS_PAGE))
+                .enabledWhen(context -> workbenchFor(context) != null));
 
         registry.register(Command.of(SELECT_OPENED_FILE, "Select Opened File")
                 // IntelliJ's locate button: expands to the active file, selects it and scrolls it in.
@@ -645,8 +646,8 @@ public final class ExplorerCommands {
 
     /** The preferences window, on {@code page} or the first. */
     private static void openPreferences(CommandContext context, @Nullable String page) {
-        UIDocument window = context.data().get(CommandPalette.SURFACE);
-        if (window == null) return;
+        Workbench workbench = workbenchFor(context);
+        if (workbench == null) return;
         // THE STORE THE APPLICATION SAYS IT LISTENS ON -- asked, not derived.
         //
         // This used to be `window.settings()`, on the reasoning that settings
@@ -665,6 +666,6 @@ public final class ExplorerCommands {
         // Invisible in the harness, whose scene is `new UIDocument(Ui.of(editor))` -- there the
         // editor IS the root element and the two expressions are the same object.
         Settings host = context.data().get(UiDataKeys.SETTINGS_HOST);
-        Preferences.open(window, host != null ? host : window.settings(), page);
+        workbench.showPreferences(host != null ? host : workbench.document().settings(), page);
     }
 }

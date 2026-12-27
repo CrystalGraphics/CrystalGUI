@@ -234,7 +234,7 @@ public final class WorkbenchSettings {
         SettingsCategory.page("editor.appearance", "Appearance");
         SettingsCategory.section("editor.appearance.a11y", "Accessibility");
         SettingsCategory.page("editor.codeStyle", "Code Style");
-        SettingsCategory.page("editor.codeStyle.java", "Java But This One Is Really Look like goddamn");
+        SettingsCategory.page("editor.codeStyle.java", "Java");
         SettingsCategory.page("editor.codeStyle.glsl", "GLSL");
         SettingsCategory.page("appearance.notifications", "Notifications");
         SettingsCategory.page("build", "Build & Deployment");
