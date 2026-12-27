@@ -9,19 +9,25 @@ public class LengthPercentValue extends StyleValue<LengthPercent> implements Fon
 
     private final float emMultiple;
 
+    private final boolean relative;
+
     public LengthPercentValue(String rawValue) {
         super(rawValue);
         emMultiple = FontRelative.multipleIn(rawValue);
+        // Once: asked on every resolve, and mentionsEm runs a pattern
+        relative = !Float.isNaN(emMultiple) || FontRelative.mentionsEm(rawValue);
     }
 
     @Override
     public boolean isFontRelative() {
-        return !Float.isNaN(emMultiple);
+        return relative;
     }
 
     @Override
     public LengthPercent resolveAgainst(float fontSize) {
-        return LengthPercent.px(emMultiple * fontSize);
+        // An em inside calc() is put in pixels first
+        return Float.isNaN(emMultiple) ? LengthPercent.parse(FontRelative.inPixels(rawValue, fontSize))
+                : LengthPercent.px(emMultiple * fontSize);
     }
 
     @Override

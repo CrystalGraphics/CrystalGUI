@@ -1423,6 +1423,12 @@ public class UIElement extends UINode implements EventTarget, Styleable {
         return parentElement();
     }
 
+    /** Not the top of a shadow tree, which has no light parent either: {@code :root} never matches in one. */
+    @Override
+    public boolean isRoot() {
+        return getParent() == null && !(parent() instanceof ShadowRoot);
+    }
+
     /** Whether this is the engine's own, such as a resize handle: its parent has it as a child, and CSS does not. */
     boolean ambient;
 

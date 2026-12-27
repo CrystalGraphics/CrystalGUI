@@ -90,7 +90,9 @@ public final class PaintImageProperty extends StyleProperty<CgUiImage> {
             if (lower.equals("none")) return CgUiImage.NONE;
             CgUiImage image = ImageValue.parse(css);
             if (image instanceof CgUiImage.Material || image instanceof CgUiImage.Picture
-                    || image instanceof CgUiImage.Tiled || image instanceof CgUiImage.Gradient g && g.fitsAnySpan()) {
+                    || image instanceof CgUiImage.Tiled || image instanceof CgUiImage.Gradient g && g.fitsAnySpan()
+                    // url(file.svg#id) is a drawing's paint server
+                    || image instanceof CgUiImage.Icon icon && icon.source().indexOf('#') >= 0) {
                 return image;
             }
             throw new IllegalArgumentException("an effect paints a gradient (not toward a corner, nor sized in px), a"

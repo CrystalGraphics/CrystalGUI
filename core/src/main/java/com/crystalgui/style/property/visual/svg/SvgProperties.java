@@ -172,7 +172,7 @@ public final class SvgProperties {
         return StylePropertyRegistry.create(name, String.class, "none", raw -> {
             String text = raw.trim();
             return StyleValue.of(raw, text.equalsIgnoreCase("none") ? "none"
-                    : text.matches("(?i)url\\(\\s*#[^)\\s]+\\s*\\)") ? text : null);
+                    : text.matches("(?i)url\\(\\s*[\"']?[^)\"'\\s]*#[^)\"'\\s]+[\"']?\\s*\\)") ? text : null);
         }).setInheritable(true);
     }
 }

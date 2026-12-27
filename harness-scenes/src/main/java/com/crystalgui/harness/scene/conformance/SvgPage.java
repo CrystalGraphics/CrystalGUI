@@ -14,6 +14,7 @@ import com.crystalgraphics.api.paint.CgCssColors;
 import com.crystalgraphics.harness.ui.HarnessThemes;
 import com.crystalgraphics.image.CgImage;
 import com.crystalgraphics.image.CgImages;
+import com.crystalgraphics.util.io.CgIO;
 import com.crystalgui.render.image.CgUiImage;
 import com.crystalgui.style.StyleEngine;
 import com.crystalgui.style.sheet.StyleSheet;
@@ -106,6 +107,9 @@ final class SvgPage implements Page {
         HarnessThemes.install(styles, null);
         styles.addStylesheet(StyleSheet.DEFAULT);
         styles.addStylesheet(SHEET_OF_STAGE);
+        // Each drawing has its file's address, as in a browser, so what it names beside it loads
+        String files = CgIO.projectNamespace("wpt");
+        CgIO.mount(files, root);
         UIElement stage = new UIElement().addClass("stage");
         Pages.fill(document, stage);
         String text = Files.readString(root.resolve(path), StandardCharsets.UTF_8);
@@ -130,6 +134,7 @@ final class SvgPage implements Page {
                     ok = false;
                     break;
                 }
+                svg.svgDocument().base(files + ":" + path);
                 // -Dcrystalgui.harness.wpt.time=<seconds>: the animation clock held there, for SMIL against a browser's
                 String frozen = System.getProperty("crystalgui.harness.wpt.time");
                 if (frozen != null) svg.pauseAnimations().setCurrentTime(Float.parseFloat(frozen));

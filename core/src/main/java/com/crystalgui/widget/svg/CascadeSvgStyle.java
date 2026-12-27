@@ -272,19 +272,28 @@ final class CascadeSvgStyle implements SvgStyle {
     @Override
     public Paint fill() {
         ComputedStyle style = cs();
-        return paint(style.argb(StylePropertyRegistry.FILL_COLOR), server(style.get(StylePropertyRegistry.FILL_IMAGE)));
+        return paint(style.argb(StylePropertyRegistry.FILL_COLOR), paintServer(style.get(StylePropertyRegistry.FILL_IMAGE)));
     }
 
     @Override
     public Paint stroke() {
         ComputedStyle style = cs();
         int argb = style.get(StylePropertyRegistry.STROKE_COLOR).colors().get(0).resolve(style.get(StylePropertyRegistry.COLOR));
-        return paint(argb, server(style.get(StylePropertyRegistry.STROKE_IMAGE)));
+        return paint(argb, paintServer(style.get(StylePropertyRegistry.STROKE_IMAGE)));
     }
 
     /** A child has its parent's {@code currentcolor} as a colour already, so the colour is what tells. */
     private Paint paint(int argb, @Nullable String server) {
         return new Paint(argb, server, picture && argb == AMBIENT);
+    }
+
+    /** What a paint names: {@code #id} here, or {@code file.svg#id} beside this file. */
+    @Nullable
+    private static String paintServer(CgUiImage image) {
+        String here = server(image);
+        if (here != null) return here;
+        // An .svg address parses as an icon
+        return image instanceof CgUiImage.Icon icon && icon.source().indexOf('#') >= 0 ? icon.source() : null;
     }
 
     /** The id a {@code url(#id)} picture names, or null for any other picture. */
@@ -411,12 +420,12 @@ final class CascadeSvgStyle implements SvgStyle {
         return markerId(cs().get(SvgProperties.MARKER_END));
     }
 
-    /** The id of {@code url(#id)}, or null for anything else. */
+    /** The id of {@code url(#id)} or {@code url(file.svg#id)}, or null for anything else. */
     @Nullable
     private static String markerId(@Nullable String written) {
         if (written == null || !written.regionMatches(true, 0, "url(", 0, 4) || !written.endsWith(")")) return null;
         String id = written.substring(4, written.length() - 1).trim().replace("\"", "").replace("'", "");
-        return id.startsWith("#") ? id.substring(1) : null;
+        return id.startsWith("#") ? id.substring(1) : id.contains(".svg#") ? id : null;
     }
 
     @Override

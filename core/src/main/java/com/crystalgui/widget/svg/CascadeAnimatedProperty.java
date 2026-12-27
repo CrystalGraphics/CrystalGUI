@@ -13,6 +13,7 @@ import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.visual.border.LengthPercent;
 import com.crystalgui.style.property.visual.color.StyleColor;
+import com.crystalgui.style.property.visual.paint.StrokeColorList;
 import com.crystalgui.style.property.visual.paint.StrokeWidthList;
 import com.crystalgui.style.property.visual.transform.Transform;
 import com.crystalgui.ui.dom.UIElement;
@@ -87,6 +88,9 @@ final class CascadeAnimatedProperty implements SvgAnimatedProperty {
             LengthPercent sum = summed(x.at(0), y.at(0));
             return sum == null ? null : StrokeWidthList.of(sum);
         }
+        if (a instanceof StrokeColorList x && b instanceof StrokeColorList y) {
+            return StrokeColorList.of((StyleColor) add(x.colors().get(0), y.colors().get(0)));
+        }
         // Channels summed, as SMIL adds colours. The painted colour clamps.
         if (a instanceof StyleColor x && b instanceof StyleColor y) {
             return new StyleColor(x.red() + y.red(), x.green() + y.green(), x.blue() + y.blue(), x.alpha() + y.alpha(),
@@ -120,6 +124,7 @@ final class CascadeAnimatedProperty implements SvgAnimatedProperty {
         if (type == LengthPercent.class) return LengthPercent.ZERO;
         if (type == Transform.class) return Transform.IDENTITY;
         if (type == StyleColor.class) return new StyleColor(0d, 0d, 0d, 0d, 0d);
+        if (type == StrokeColorList.class) return StrokeColorList.of(new StyleColor(0d, 0d, 0d, 0d, 0d));
         if (type == Integer.class && isColor()) return 0;
         return null;
     }
@@ -160,6 +165,7 @@ final class CascadeAnimatedProperty implements SvgAnimatedProperty {
             return Math.abs(x.getValue() - y.getValue());
         }
         if (a instanceof StyleColor x && b instanceof StyleColor y) return between(x.literalArgb(), y.literalArgb());
+        if (a instanceof StrokeColorList x && b instanceof StrokeColorList y) return distance(x.colors().get(0), y.colors().get(0));
         if (a instanceof Integer x && b instanceof Integer y && isColor()) return between(x, y);
         return -1f;
     }

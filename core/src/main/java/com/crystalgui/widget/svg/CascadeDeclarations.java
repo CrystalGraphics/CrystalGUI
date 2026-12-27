@@ -82,17 +82,20 @@ final class CascadeDeclarations {
     /** Properties SVG lets be written as a bare number, which CSS reads as pixels. */
     private static final Set<String> BARE_LENGTHS = Set.of("stroke-width", "stroke-dashoffset",
             "stroke-dasharray", "cx", "cy", "r", "rx", "ry", "x", "y", "width", "height");
+    /** A whole math function, whose numbers are numbers, or else a bare number (group 1). */
     private static final Pattern BARE_NUMBER = Pattern.compile(
-            "(?<![\\w.#-])([+-]?(?:\\d+\\.?\\d*|\\.\\d+)(?:[eE][+-]?\\d+)?)(?![\\w.%])");
+            "(?i:calc|min|max|clamp)\\((?:[^()]|\\((?:[^()]|\\([^()]*\\))*\\))*\\)"
+                    + "|(?<![\\w.#-])([+-]?(?:\\d+\\.?\\d*|\\.\\d+)(?:[eE][+-]?\\d+)?)(?![\\w.%])");
 
     /** Whether {@code property} may be written as bare numbers. */
     static boolean takesBare(String property) {
         return BARE_LENGTHS.contains(property) || property.equals("font-size") || property.endsWith("-spacing");
     }
 
-    /** {@code value} with its bare numbers given {@code px}. */
+    /** {@code value} with its bare numbers given {@code px}: {@code calc(5 * 5%)} keeps its 5. */
     static String bare(String value) {
-        return BARE_NUMBER.matcher(value).replaceAll(m -> m.group(1).matches("[+-]?0+(\\.0*)?") ? m.group(1) : m.group(1) + "px");
+        return BARE_NUMBER.matcher(value).replaceAll(m -> Matcher.quoteReplacement(
+                m.group(1) == null || m.group(1).matches("[+-]?0+(\\.0*)?") ? m.group() : m.group() + "px"));
     }
 
     /** A declaration of one of {@link #BARE_LENGTHS}: in a sheet it ends at a brace as well as at a semicolon. */

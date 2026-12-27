@@ -81,6 +81,18 @@ public class SvgElementTest extends UiDocumentTestBase {
     }
 
     @Test
+    public void aMathFunctionKeepsItsNumbersAndReadsEmFromTheFontSize() {
+        document.styles().addStylesheet(StyleSheet.parse("circle { font-size: 40px; cx: calc(2em + 10%); }"));
+        SvgElement svg = svg();
+        SvgShape circle = SvgShape.circle(0, 25, 10);
+        circle.presentation("r", "calc(5 * 4%)");
+        svg.append(circle);
+        frame();
+        assertEquals(90f, el(circle).computedStyle().get(SvgProperties.CX).resolve(100f), 1e-4f);
+        assertEquals(20f, el(circle).computedStyle().get(SvgProperties.R).resolve(100f), 1e-4f);
+    }
+
+    @Test
     public void aSheetsRuleBeatsAPresentationAttribute() {
         document.styles().addStylesheet(StyleSheet.parse("circle { r: 30px; }"));
         SvgElement svg = svg();
