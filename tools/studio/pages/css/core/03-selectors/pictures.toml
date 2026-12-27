@@ -23,7 +23,9 @@ around = 24
 starter = "docs/examples/css/core/starter"
 sheet = "src/main/resources/assets/wolfquest/ui/styles/quest.css"
 # Each test rule is deleted at the end of its step, and step 3 changes `.new` to `.panel.new`
-remove = { 1 = ["*"], 3 = [".new"], 10 = [".panel .new"] }
+# The starter has a `*` rule of its own
+append = { 1 = ["*"] }
+remove = { 1 = ["*#2"], 3 = [".new"], 10 = [".panel .new"] }
 
 # Where you'd use it: four small game UIs
 
