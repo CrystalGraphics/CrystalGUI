@@ -22,10 +22,6 @@ css/css-fonts/parsing/font-size-adjust-computed.html
   computes font-size-adjust: ch-width from-font
   computes font-size-adjust: ic-width from-font
   computes font-size-adjust: ic-height from-font
-css/css-shapes/parsing/shape-outside-computed.html
-  computes shape-outside: rect(0px calc(100% - 20px) 2% 3em)
-css/css-shapes/shape-functions/xywh-function-computed.html
-  computes shape-outside: xywh(0px calc(100% - 20px) 2% 3em)
 css/css-shapes/shape-outside/values/shape-outside-gradient-computed.html
   computes shape-outside: radial-gradient(ellipse calc(-0.5em + 10px) calc(0.5em + 10px) at 20px 30px, rgb(255, 0, 0), rgb(0, 0, 255))
 css/css-text-decor/parsing/text-decoration-inset-computed.html
