@@ -116,6 +116,8 @@ public class DimensionValue extends StyleValue<TaffyDimension> implements FontRe
         if (parts == null) return null;
         String basisText = parts[0], written = parts[1];
         boolean nested = basisText.startsWith("calc-size(") && basisText.endsWith(")");
+        // A bare number is no size, `0` included
+        if (BARE.matcher(basisText).matches()) return null;
         boolean any = basisText.equals("any");
         if (any && SIZE.matcher(written).find()) return null;
         // `size` is the basis: a percentage of it, whose basis is the size
@@ -145,6 +147,8 @@ public class DimensionValue extends StyleValue<TaffyDimension> implements FontRe
         }
         return TaffyDimension.calc(new CalcSize(text, basis, expression));
     }
+
+    private static final Pattern BARE = Pattern.compile("[+-]?[\\d.]+");
 
     private static final Pattern SIZE = Pattern.compile("\\bsize\\b");
 
