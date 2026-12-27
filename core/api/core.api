@@ -11729,6 +11729,7 @@ com/crystalgui/style/property/CssRefusals
   extends java/lang/Object
   field public,static,final AUTO Ljava/util/function/Predicate;
   field public,static,final NEGATIVE Ljava/util/function/Predicate;
+  field public,static,final PERCENT Ljava/util/function/Predicate;
 com/crystalgui/style/property/CssWide
   access public,final,enum
   extends java/lang/Enum
