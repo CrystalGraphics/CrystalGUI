@@ -590,10 +590,27 @@ final class InlineLayout {
         CgLineShape shape = new CgLineShape(cuts);
         CgTextLayout laid = run.shaped == null ? null : run.shaped.layout(room, 0f, shape);
         float textWidth = laid == null ? 0f : laid.totalWidth();
-        return new Flowed(laid, floats, shape, floats.isEmpty() || run.text.isEmpty() ? Math.max(textWidth, across)
-                : textWidth + (room > 0f ? 0f : across),
+        float wide = floats.isEmpty() || run.text.isEmpty() ? Math.max(textWidth, across)
+                : room > 0f ? Math.max(textWidth, besideRight(laid, floats, shape)) : textWidth + across;
+        return new Flowed(laid, floats, shape, wide,
                 Math.max(laid == null ? 0f : laid.totalHeight() - trim(run, laid, true) - trim(run, laid, false), bottom),
                 null);
+    }
+
+    /** How wide lines and floats are together: a line's advance has what is left of it, not what a float takes right. */
+    private static float besideRight(@Nullable CgTextLayout laid, List<float[]> floats, CgLineShape shape) {
+        float wide = 0f;
+        for (float[] f : floats) wide = Math.max(wide, shape.left(f[1], f[3]) + shape.right(f[1], f[3]));
+        if (laid == null) return wide;
+        float y = 0f;
+        float[] heights = laid.baked().lineHeight();
+        for (int i = 0; i < laid.lines().size() && i < heights.length; i++) {
+            float advance = 0f;
+            for (CgShapedRun run : laid.lines().get(i)) advance += run.totalAdvance();
+            wide = Math.max(wide, advance + shape.right(y, heights[i]));
+            y += heights[i];
+        }
+        return wide;
     }
 
     private static void shape(Run run) {

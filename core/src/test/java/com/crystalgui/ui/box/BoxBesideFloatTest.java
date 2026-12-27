@@ -100,4 +100,23 @@ public class BoxBesideFloatTest extends UiDocumentTestBase {
         assertEquals("beside the float", 100f, table.box().x(), 0.5f);
         assertEquals("all that is left", 200f, table.box().width(), 0.5f);
     }
+
+    /** A shrink-to-fit box is as wide as its right float and the line beside it together. */
+    @Test
+    public void aShrunkBoxHasRoomForARightFloatAndItsLine() {
+        document.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
+        document.styles().addStylesheet(StyleSheet.parse("body { margin: 0; } .shrunk { float: left; } "
+                + ".float { float: right; width: 100px; height: 40px; } "
+                + ".item { display: inline-block; width: 100px; height: 40px; vertical-align: top; }"));
+        UIElement shrunk = new UIElement(), floated = new UIElement(), item = new UIElement();
+        shrunk.addClass("shrunk");
+        floated.addClass("float");
+        item.addClass("item");
+        shrunk.append(floated);
+        shrunk.append(item);
+        document.append(shrunk);
+        document.update(W, H);
+        assertEquals(200f, shrunk.box().width(), 0.5f);
+        assertEquals(0f, item.box().y(), 0.5f);
+    }
 }
