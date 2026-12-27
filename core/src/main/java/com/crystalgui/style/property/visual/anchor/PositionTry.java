@@ -1,12 +1,13 @@
 package com.crystalgui.style.property.visual.anchor;
 
-import java.util.Set;
-import java.util.HashSet;
 import com.crystalgui.style.CssParsingUtil;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 import java.util.StringJoiner;
 
 /**
@@ -56,7 +57,7 @@ public record PositionTry(List<Fallback> fallbacks) {
         List<Fallback> out = new ArrayList<>();
         for (String entry : CssParsingUtil.splitTopLevelCommas(raw)) {
             String text = entry.trim();
-            String lower = text.toLowerCase(java.util.Locale.ROOT);
+            String lower = text.toLowerCase(Locale.ROOT);
             if (!lower.startsWith("flip-") && !lower.contains("--")) {
                 PositionArea area = PositionArea.parse(lower);
                 if (area == null || area.isNone()) return null;
@@ -76,8 +77,8 @@ public record PositionTry(List<Fallback> fallbacks) {
                     name = word;
                     continue;
                 }
-                if (!seen.add(word.toLowerCase(java.util.Locale.ROOT))) return null;
-                switch (word.toLowerCase(java.util.Locale.ROOT)) {
+                if (!seen.add(word.toLowerCase(Locale.ROOT))) return null;
+                switch (word.toLowerCase(Locale.ROOT)) {
                     case "flip-block", "flip-y" -> block = !block;
                     case "flip-inline", "flip-x" -> inline = !inline;
                     case "flip-start" -> {

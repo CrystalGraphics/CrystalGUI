@@ -6,3 +6,4 @@ refuses max-lines: none | docs/css/reference/text/lines-and-wrapping.md
 refuses grid-auto-rows: none | docs/css/reference/layout/basics/grid.md
 refuses grid-auto-columns: none | docs/css/reference/layout/basics/grid.md
 refuses outline-offset: 2px 3px | docs/css/reference/borders/outlines.md
+refuses box-shadow: 1 2 | docs/css/reference/borders/box-shadow.md

@@ -35,6 +35,7 @@ import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.visual.color.StyleColorProperty;
 import com.crystalgui.style.property.StyleValue;
+import com.crystalgui.style.property.layout.LayoutProperties;
 import com.crystalgui.style.property.ViewportValue;
 import com.crystalgui.style.sheet.DeclarationParser;
 import com.crystalgui.style.sheet.StyleRule;
@@ -199,12 +200,17 @@ public class ReadingConformanceTest {
         return switch (property) {
             case "width", "inline-size" -> box != null && px(box.contentBoxWidth()).equals(used);
             case "height", "block-size" -> box != null && px(box.contentBoxHeight()).equals(used);
-            case "min-width", "min-height", "min-inline-size", "min-block-size" -> used.equals("0px");
+            // `auto` is used as 0 here, and nothing else is
+            case "min-width", "min-inline-size" -> used.equals("0px")
+                    && element.computedStyle().get(LayoutProperties.MIN_WIDTH).isAuto();
+            case "min-height", "min-block-size" -> used.equals("0px")
+                    && element.computedStyle().get(LayoutProperties.MIN_HEIGHT).isAuto();
             case "perspective-origin", "transform-origin" -> {
                 String[] at = used.replace("left ", "").replace("top ", "").split(" ");
                 yield box != null && at.length == 2 && at[0].equals(px(box.width() / 2)) && at[1].equals(px(box.height() / 2));
             }
-            case "column-rule-color" -> differs("color", element,
+            case "column-rule-color" -> text(element, StylePropertyRegistry.byName(property)).equals("currentcolor")
+                    && differs("color", element,
                     target(page.css(), "#target#target { color: " + used + " }")) == null;
             default -> false;
         };

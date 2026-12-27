@@ -1,6 +1,5 @@
 package com.crystalgui.widget.scroll;
 
-import java.util.Objects;
 import com.crystalgui.style.property.visual.ScrollbarColor;
 import com.crystalgraphics.api.paint.CgColor;
 import com.crystalgui.style.property.visual.ScrollbarWidth;
@@ -597,17 +596,19 @@ public class ScrollerView extends UIElement implements ViewState {
         return this;
     }
 
-    /** What the bars were last told, {@code thumb} and {@code track} in hex; null for the theme's own. */
-    @Nullable
-    private String barColors;
+    /** What the bars were last told; the theme's own while {@code barThemed}. */
+    private boolean barThemed = true;
+    private int barThumb, barTrack;
 
     /** The bars read their colours from these variables, so {@code scrollbar-color} only sets them. */
     private void paintBars(ScrollbarColor color, int current) {
-        String thumb = color.auto() ? null : CgColor.toHex(color.thumb().resolve(current));
-        String track = color.auto() ? null : CgColor.toHex(color.track().resolve(current));
-        String colors = color.auto() ? null : thumb + track;
-        if (Objects.equals(colors, barColors)) return;
-        barColors = colors;
+        boolean themed = color.auto();
+        int thumbArgb = themed ? 0 : color.thumb().resolve(current), trackArgb = themed ? 0 : color.track().resolve(current);
+        if (themed == barThemed && thumbArgb == barThumb && trackArgb == barTrack) return;
+        barThemed = themed;
+        barThumb = thumbArgb;
+        barTrack = trackArgb;
+        String thumb = themed ? null : CgColor.toHex(thumbArgb), track = themed ? null : CgColor.toHex(trackArgb);
         for (Scroller bar : new Scroller[]{verticalScroller, horizontalScroller}) {
             bar.setVariable("--scrollbar-thumb", thumb);
             bar.setVariable("--scrollbar-thumb-hover", thumb);
