@@ -1,5 +1,6 @@
 package com.crystalgui.style.animation;
 
+import com.crystalgui.style.property.visual.text.FontShorthand;
 import com.crystalgui.style.property.visual.compat.WebCompat;
 import com.crystalgui.style.property.visual.LayerList;
 import com.crystalgui.style.property.visual.color.CurrentColorValue;
@@ -2581,6 +2582,9 @@ public final class AnimationEngine {
                 found = (T) (argb != null ? colour.against(argb, element.getStyle().environment().darkScheme()) : value.compute());
             } else {
                 found = (T) value.compute();
+                if (property == StylePropertyRegistry.FONT_FAMILY && found != null) {
+                    found = (T) FontShorthand.systemFamily((List<String>) found, element.getStyle().webDefaultsInside());
+                }
             }
         }
         return found;

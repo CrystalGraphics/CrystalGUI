@@ -14,7 +14,8 @@ import java.util.Map;
  * {@code font: italic bold 16px/1.5 "Minecraft", sans-serif}: style and weight first, in any order, then the size,
  * its line height after a slash, and the family list. What is left out goes back to its initial value.
  *
- * <p>A system font keyword alone, such as {@code font: caption}, is {@code system-ui} at Chrome's size for it.</p>
+ * <p>A system font keyword alone, such as {@code font: caption}, is at Chrome's size for it, in {@code system-ui}, or on
+ * the web's defaults in the family Chrome takes from Windows: see {@link #systemFamily}.</p>
  */
 public final class FontShorthand implements Shorthand {
 
@@ -34,10 +35,32 @@ public final class FontShorthand implements Shorthand {
     private static final Map<String, String> SYSTEM = Map.of("caption", "medium", "icon", "medium", "menu", "12px",
             "message-box", "medium", "small-caption", "12px", "status-bar", "12px");
 
+    private static final String SYSTEM_MARK = "-cg-system-";
+
+    /**
+     * The families {@code font: menu} and the other system fonts come to on an element, and any other list as it is.
+     *
+     * <pre>{@code
+     * FontShorthand.systemFamily(families, true);   // [Segoe UI] for menu, [Arial] for caption
+     * FontShorthand.systemFamily(families, false);  // [system-ui]
+     * }</pre>
+     *
+     * @param web whether the element is on the web's defaults
+     */
+    public static List<String> systemFamily(List<String> families, boolean web) {
+        if (families.isEmpty() || !families.get(0).startsWith(SYSTEM_MARK)) return families;
+        if (!web) return List.of("system-ui");
+        String keyword = families.get(0).substring(SYSTEM_MARK.length());
+        boolean small = keyword.equals("menu") || keyword.equals("small-caption") || keyword.equals("status-bar");
+        return List.of(small ? "Segoe UI" : "Arial");
+    }
+
     @Override
     public boolean expand(List<StyleRule.Declaration> out, String value, boolean important) {
         String system = SYSTEM.get(value.trim().toLowerCase(Locale.ROOT));
-        if (system != null) return expand(out, system + " system-ui", important);
+        // The family depends on the element, so it is marked and chosen there; unchosen, it draws as `system-ui`
+        String keyword = value.trim().toLowerCase(Locale.ROOT);
+        if (system != null) return expand(out, system + " " + SYSTEM_MARK + keyword + ", system-ui", important);
         List<String> words = CssParsingUtil.splitTopLevelSpaces(value.replaceAll("\\s*/\\s*", "/"));
         String style = null, weight = null, caps = null, width = null;
         int at = 0, normals = 0;

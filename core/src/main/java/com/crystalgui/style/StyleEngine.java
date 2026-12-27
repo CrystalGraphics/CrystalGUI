@@ -1,6 +1,7 @@
 package com.crystalgui.style;
 
 import dev.vfyjxf.taffy.style.TaffyDirection;
+import com.crystalgui.style.property.visual.text.FontShorthand;
 import com.crystalgui.style.property.layout.WritingMode;
 import com.crystalgui.style.property.layout.WritingFlow;
 import com.crystalgui.style.property.visual.text.LineHeightValue;
@@ -1559,6 +1560,7 @@ public final class StyleEngine {
         // here, not from what was.
         List<StyleSlot<?>> slots = style.webDefaults() ? webInitials(resolved.slots(), style.webDefaultsInside()) : resolved.slots();
         if (style.webDefaultsInside()) slots = keywordSized(element, match, resolved, slots);
+        slots = systemFont(slots, style.webDefaultsInside());
         style.applied = new Applied(match, resolved, slots);
         // IN ONE STEP: taking the old away first would leave a moment with neither, and a transition would start
         // from that.
@@ -1570,6 +1572,21 @@ public final class StyleEngine {
             element.generatedContentChanged();
         }
         if (controls(element, before == null ? null : before.resolved(), resolved)) element.scrollControlsChanged();
+    }
+
+    /** {@code slots} with a system font's family chosen for the element, see {@link FontShorthand#systemFamily}. */
+    @SuppressWarnings("unchecked")
+    private static List<StyleSlot<?>> systemFont(List<StyleSlot<?>> slots, boolean web) {
+        for (int i = 0; i < slots.size(); i++) {
+            StyleSlot<?> slot = slots.get(i);
+            if (slot.property() != StylePropertyRegistry.FONT_FAMILY || slot.unset() || !(slot.value() instanceof List)) continue;
+            List<String> written = (List<String>) slot.value(), chosen = FontShorthand.systemFamily(written, web);
+            if (chosen == written) continue;
+            List<StyleSlot<?>> out = new ArrayList<>(slots);
+            out.set(i, ((StyleSlot<List<String>>) slot).withValue(chosen));
+            return out;
+        }
+        return slots;
     }
 
     /** CSS's {@code medium}. */

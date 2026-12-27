@@ -202,43 +202,6 @@ css/css-fonts/animations/font-variation-settings-interpolation.html
 css/css-fonts/animations/font-weight-composition.html
   animation font-weight over [200] from add [600] to [500] at -0.3 is [889.75]
   animate font-weight over [200] from add [600] to [500] at -0.3 is [889.75]
-css/css-fonts/animations/system-fonts.html
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [caption] at 0.6 is [Arial] for font-family
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [caption] at 1.0 is [Arial] for font-family
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [caption] at 1.5 is [Arial] for font-family
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [caption] at 0.6 is [Arial] for font-family
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [caption] at 1.0 is [Arial] for font-family
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [caption] at 1.5 is [Arial] for font-family
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [icon] at 0.6 is [Arial] for font-family
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [icon] at 1.0 is [Arial] for font-family
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [icon] at 1.5 is [Arial] for font-family
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [icon] at 0.6 is [Arial] for font-family
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [icon] at 1.0 is [Arial] for font-family
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [icon] at 1.5 is [Arial] for font-family
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [menu] at 0.6 is ["Segoe UI"] for font-family
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [menu] at 1.0 is ["Segoe UI"] for font-family
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [menu] at 1.5 is ["Segoe UI"] for font-family
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [menu] at 0.6 is ["Segoe UI"] for font-family
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [menu] at 1.0 is ["Segoe UI"] for font-family
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [menu] at 1.5 is ["Segoe UI"] for font-family
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [message-box] at 0.6 is [Arial] for font-family
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [message-box] at 1.0 is [Arial] for font-family
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [message-box] at 1.5 is [Arial] for font-family
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [message-box] at 0.6 is [Arial] for font-family
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [message-box] at 1.0 is [Arial] for font-family
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [message-box] at 1.5 is [Arial] for font-family
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [small-caption] at 0.6 is ["Segoe UI"] for font-family
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [small-caption] at 1.0 is ["Segoe UI"] for font-family
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [small-caption] at 1.5 is ["Segoe UI"] for font-family
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [small-caption] at 0.6 is ["Segoe UI"] for font-family
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [small-caption] at 1.0 is ["Segoe UI"] for font-family
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [small-caption] at 1.5 is ["Segoe UI"] for font-family
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [status-bar] at 0.6 is ["Segoe UI"] for font-family
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [status-bar] at 1.0 is ["Segoe UI"] for font-family
-  animation font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [status-bar] at 1.5 is ["Segoe UI"] for font-family
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [status-bar] at 0.6 is ["Segoe UI"] for font-family
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [status-bar] at 1.0 is ["Segoe UI"] for font-family
-  animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [status-bar] at 1.5 is ["Segoe UI"] for font-family
 css/css-gaps/animation/rule-color-interpolation-repeaters-001.html
   transition column-rule-color from [repeat(auto, black, black)] to [repeat(auto, blue, red)] at 1.5 is [repeat(auto, rgb(0, 0, 255), rgb(255, 0, 0)]
   transition-all column-rule-color from [repeat(auto, black, black)] to [repeat(auto, blue, red)] at 1.5 is [repeat(auto, rgb(0, 0, 255), rgb(255, 0, 0)]
