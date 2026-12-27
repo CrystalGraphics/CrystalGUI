@@ -328,4 +328,22 @@ public class HtmlViewTest extends UiDocumentTestBase {
         assertTrue(legend.width() < 100f);
         assertEquals("under the legend", 30f, inside.y(), 0.01f);
     }
+
+    /** A list item's number is on its first line's baseline, however far raised text pushes that down. */
+    @Test
+    public void aMarkerIsOnItsLinesBaseline() {
+        show("<ol><li>plain<li>x<sup>2</sup></ol>", "sup { line-height: 60px }");
+        List<UIElement> items = List.copyOf(tag("ol").children());
+        float[] down = new float[2];
+        for (int i = 0; i < 2; i++) {
+            Box item = items.get(i).box(), marker = null, words = null;
+            for (Box each : item.children()) {
+                if (each.node().isPseudo("::marker")) marker = each;
+                else if (words == null) words = each;
+            }
+            down[i] = words.y() - marker.y();
+            assertTrue("the second line is taller", i == 0 || item.height() > items.get(0).box().height() + 5f);
+        }
+        assertEquals(down[0], down[1], 0.5f);
+    }
 }

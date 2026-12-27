@@ -33,6 +33,7 @@ import com.crystalgraphics.api.text.CgStyleSpan;
 import com.crystalgraphics.api.text.CgStyledText;
 import com.crystalgraphics.api.text.CgTextLayout;
 import com.crystalgui.style.ComputedStyle;
+import com.crystalgui.style.property.visual.text.GeneratedContent;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.visual.table.TableDisplay;
 import com.crystalgui.style.property.layout.LayoutProperties;
@@ -1087,6 +1088,43 @@ final class InlineLayout {
         for (Box container : containers) {
             for (Run run : container.inlineRuns) place(taffy, run);
         }
+        for (Box container : containers) hangMarkers(taffy, container);
+    }
+
+    /** Sets the marker of each list item that starts with {@code container}'s first line on that line's baseline. */
+    private static void hangMarkers(TaffyTree taffy, Box container) {
+        Run run = container.inlineRuns.get(0);
+        float y = Float.NaN;
+        for (Box at = container; at.host() != null; at = at.host()) {
+            Box marker = markerOf(at);
+            if (marker != null) {
+                if (Float.isNaN(y)) {
+                    Layout leaf = taffy.getLayout(run.leaf);
+                    CgTextLayout laid = flow(run, leaf.size().width / container.zoom).text();
+                    if (laid == null || laid.lines().isEmpty()) return;
+                    y = leaf.location().y + (halfLeading(run, laid) + laid.baked().lineAscent()[0] - trim(run, laid, true)) * container.zoom;
+                    for (Box below = container; below != at; below = below.host()) y += below.y;
+                }
+                float baseline = baselineOf(marker);
+                if (!Float.isNaN(baseline) && marker.y != y - baseline) {
+                    marker.y = y - baseline;
+                    marker.tree.transformsChanged(marker);
+                    marker.node.repaint();
+                }
+            }
+            if (edge(at.host(), true) != at) return;
+            if (!Float.isNaN(y)) y += at.y;
+        }
+    }
+
+    /** The marker hung outside {@code item}, or null. */
+    @Nullable
+    private static Box markerOf(Box item) {
+        for (int i = 0; i < item.hosted.size(); i++) {
+            Box each = item.hosted.get(i);
+            if (each.node.isPseudo(GeneratedContent.MARKER)) return outOfFlow(each) ? each : null;
+        }
+        return null;
     }
 
     private void place(TaffyTree taffy, Run run) {
