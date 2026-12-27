@@ -360,6 +360,8 @@ public final class AnimationEngine {
             spareSet = Collections.newSetFromMap(new IdentityHashMap<>());
     /** The animations started this tick, which wait with a promoted one started beside them. */
     private final List<Running> startedNow = new ArrayList<>();
+    /** What was on the compositor last tick and still waited for its first present. Reused. */
+    private final List<CompositorAnimation> withdrawn = new ArrayList<>();
     @Nullable
     private CompositorAnimation groupStart;
 
@@ -1521,6 +1523,8 @@ public final class AnimationEngine {
             for (Styleable element : changed) read(element, now);
             changed.clear();
         }
+        withdrawn.clear();
+        for (int i = 0; i < promoted.size(); i++) if (promoted.get(i).pending()) withdrawn.add(promoted.get(i));
         promoted.clear();
         startedNow.clear();
         groupStart = null;
@@ -1554,6 +1558,8 @@ public final class AnimationEngine {
         } finally {
             ticking = false;
         }
+        // Taken back before its frame was presented: nothing will start it, so it starts here for whatever waits on it
+        for (int i = 0; i < withdrawn.size(); i++) if (!promoted.contains(withdrawn.get(i))) withdrawn.get(i).startAt(now);
         announcePromotion();
         // Chromium's synchronized start: what started beside a promoted animation waits for the compositor's start too
         if (groupStart != null) {

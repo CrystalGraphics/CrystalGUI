@@ -81,6 +81,27 @@ public class PopupLayerTest {
         assertSame(layer, applicationDocument.topLayerNode());
     }
 
+    /** A popup's fade on the compositor, which moves nothing in the layer's picture, left it open and see-through. */
+    @Test
+    public void aPopupFadesInTheApplicationFromItsFirstFrame() throws InterruptedException {
+        applicationDocument.styles().animations().compositor(() -> true, () -> 1);
+        applicationDocument.styles().addStylesheet(StyleSheet.parse("popover { transition: opacity 0.1s; opacity: 0; } popover:popover-open { opacity: 1; }"));
+        Popover popover = new Popover();
+        popover.append(new UIText("A menu"));
+        applicationDocument.append(popover);
+        applicationDocument.frame(0.02f, 400, 300);
+        popover.showAt(20f, 20f, null);
+        // The fade runs on the wall's clock here
+        long until = System.nanoTime() + 3_000_000_000L;
+        for (int i = 0; i < 3 || popover.box().opacity() < 1f && System.nanoTime() < until; i++) {
+            Thread.sleep(5);
+            applicationDocument.frame(0.02f, 400, 300);
+            layer.committed();
+            assertNull("frame " + i, applicationDocument.styles().animations().promoted(popover));
+        }
+        assertEquals(1f, popover.box().opacity(), 0.001f);
+    }
+
     @Test
     public void nothingIsOccupiedUntilSomethingIsShown() {
         applicationDocument.update(400, 300);
