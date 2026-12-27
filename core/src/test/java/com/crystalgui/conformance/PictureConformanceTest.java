@@ -90,6 +90,10 @@ public class PictureConformanceTest {
         Path recording = Path.of(System.getProperty("user.home"), ".cache", "crystalgui", "conformance", name);
         if (Boolean.getBoolean("crystalgui.conformance.record")) record(name, recording);
         Map<String, Integer> recorded = recorded(recording);
+        if (!recorded.isEmpty() && !current(recording)) {
+            PROGRESS.println("  Chrome's pictures of " + name + " are from an older recorder, so they aren't used: --record takes them again.");
+            recorded = Map.of();
+        }
         Path wpt = WptCheckout.here(PROGRESS);
         Path out = Score.results().resolve(name).toAbsolutePath();
         mount(wpt, out.resolve("assets"));
@@ -228,6 +232,12 @@ public class PictureConformanceTest {
             found.put(part[1], Integer.parseInt(part[0]));
         }
         return found;
+    }
+
+    /** Whether the pictures were taken by this recorder: {@code RECORDER} in {@code take.py}. */
+    private static boolean current(Path recording) throws IOException {
+        Path version = recording.resolve("version.txt");
+        return Files.exists(version) && Files.readAllLines(version, StandardCharsets.UTF_8).contains("recorder 2");
     }
 
     private static void record(String name, Path recording) throws IOException, InterruptedException {

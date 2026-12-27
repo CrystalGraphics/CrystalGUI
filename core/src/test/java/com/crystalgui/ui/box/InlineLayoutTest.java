@@ -301,4 +301,33 @@ public class InlineLayoutTest {
         styled(".p { width: 300px; font-size: 20px; } .i, .i text { display: inline; } .i::before { content: \"a\"; }", p);
         assertTrue(p.box().height() < 40f);
     }
+
+    /** A sync of the whole tree visits the outer inline element too, and must leave its line's marks alone. */
+    @Test
+    public void theTextOfNestedInlineElementsIsTheLinesToDraw() {
+        UIElement p = new UIElement().addClass("p");
+        UIElement outer = new UIElement().addClass("in"), inner = new UIElement().addClass("in");
+        UIText text = new UIText("words");
+        text.addClass("in");
+        inner.append(text);
+        outer.append(inner);
+        p.append(outer);
+        styled(".p { display: block; width: 300px; } .in { display: inline; }", p);
+        assertTrue(inner.box().isInline());
+        assertTrue(text.box().isInline());
+    }
+
+    @Test
+    public void onTheWebsDefaultsPreservedSpacesAtTheStartOfALineStay() {
+        UIElement p = new UIElement().addClass("p"), q = new UIElement().addClass("p");
+        p.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
+        q.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
+        UIText afterBare = new UIText("y"), afterIndented = new UIText("y");
+        p.append(new UIText("x")).append(afterBare);
+        q.append(new UIText("    x")).append(afterIndented);
+        UIElement root = new UIElement();
+        root.append(p).append(q);
+        styled(".p { width: 300px; white-space: pre; } .p text { display: inline; }", root);
+        assertTrue(afterIndented.box().x() > afterBare.box().x() + 4f);
+    }
 }

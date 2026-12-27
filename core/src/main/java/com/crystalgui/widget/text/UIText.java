@@ -378,7 +378,10 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
         content();      // brings `lead` and `trail` up to date
         if (unsized()) return "";
         String piece = lead + ownContent(true) + trail;
-        return afterSpace && piece.startsWith(" ") ? piece.substring(1) : piece;
+        String mode = computedStyle().get(WebCompat.WHITE_SPACE_COLLAPSE);
+        // Today's values start at preserve and have always dropped it, so only an app on the web's keeps it
+        boolean kept = getStyle().webDefaultsInside() && (mode.equals("preserve") || mode.equals("break-spaces"));
+        return afterSpace && !kept && piece.startsWith(" ") ? piece.substring(1) : piece;
     }
 
     @Override
@@ -486,11 +489,12 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
     }
 
     /**
-     * Device pixels per CSS pixel where line metrics are whole pixels, as Blink's are: in an app on the web's values. 0
+     * Device pixels per CSS pixel where line metrics are whole pixels, as Blink's are: in an app on the web's values,
+     * unless {@code pixel-snap} is {@code none}. 0
      * elsewhere, a widget's own label in another app included.
      */
     private float wholePixels() {
-        if (!getStyle().webDefaultsInside()) return 0f;
+        if (!getStyle().wholePixels()) return 0f;
         Box box = box();
         return box == null ? 1f : box.zoom();
     }

@@ -68,7 +68,10 @@ inspector,
 insertmenu,
 nodecreationmenu,
 blockview,
-texteditor {
+texteditor,
+listview,
+tableview,
+treeview {
     display: flex;
     box-sizing: border-box;
 }
@@ -348,7 +351,10 @@ nodecreationmenu::part(popover-content),
 .find-bar .find-bar-rows,
 .find-bar .find-bar-row,
 .find-bar .find-bar-count,
-.find-bar .find-bar-trailing {
+.find-bar .find-bar-trailing,
+tableview .table-header-cell,
+tableview .table-cell,
+:state(scroll-view) .tree-twisty {
     display: flex;
     position: relative;
     box-sizing: border-box;
@@ -391,7 +397,10 @@ texteditor .editor-line-number,
 texteditor .editor-current-line,
 texteditor .editor-fold,
 texteditor .editor-fold-column,
-texteditor .editor-fold-placeholder {
+texteditor .editor-fold-placeholder,
+:state(scroll-view) .list-row,
+tableview .table-header,
+tableview .table-divider {
     position-scheme: none;
     display: flex;
     box-sizing: border-box;
@@ -733,6 +742,15 @@ texteditor .editor-line-number,
 texteditor .editor-current-line,
 texteditor .editor-fold,
 texteditor .editor-fold-column,
-texteditor .editor-fold-placeholder {
+texteditor .editor-fold-placeholder,
+listview,
+tableview,
+treeview,
+listview .list-row,
+treeview .list-row,
+tableview .table-header-cell,
+tableview .table-cell,
+tableview .table-divider,
+:state(scroll-view) .tree-twisty {
     flex-direction: column;
 }

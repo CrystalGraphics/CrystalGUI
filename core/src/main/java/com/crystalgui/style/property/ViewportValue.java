@@ -173,6 +173,16 @@ public final class ViewportValue<T> extends StyleValue<T> {
         return out.append(value.substring(copied)).toString();
     }
 
+    /**
+     * MurmurHash3's finalizer. Two keys' string hashes differ by the same amount for every element, so a plain
+     * multiplication would pick {@code left} and {@code top} that move together: a scatter drawn as a line.
+     */
+    private static int mixed(int hash) {
+        hash = (hash ^ hash >>> 16) * 0x85EBCA6B;
+        hash = (hash ^ hash >>> 13) * 0xC2B2AE35;
+        return hash ^ hash >>> 16;
+    }
+
     /** What is inside {@code random()}'s brackets as math, or null where CSS refuses it. */
     @Nullable
     private static String asMath(String args, String property, long element, int[] nth) {
@@ -217,9 +227,7 @@ public final class ViewportValue<T> extends StyleValue<T> {
         if (Float.isNaN(fraction)) {
             String key = name + '|' + (ofProperty || ofIndex ? property : "") + '|' + (ofIndex ? at : "") + '|'
                     + (own ? element : "");
-            // Spread the string's hash, whose high bits barely move between keys that differ at the end
-            int mixed = key.hashCode() * 0x9E3779B9;
-            fraction = ((mixed ^ mixed >>> 16) >>> 8) / (float) (1 << 24);
+            fraction = (mixed(key.hashCode()) >>> 8) / (float) (1 << 24);
         }
         String min = parts.get(0), max = parts.get(1);
         String from = CssMath.fold("calc" + min), to = CssMath.fold("calc" + max);

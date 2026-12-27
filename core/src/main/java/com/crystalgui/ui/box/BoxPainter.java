@@ -1512,7 +1512,7 @@ public final class BoxPainter {
      * after snapping, so a box it moves by part of a pixel shows that.
      */
     private boolean onWholePixels(Box box) {
-        return transforms == 0 && box.node().getStyle().webDefaultsInside();
+        return transforms == 0 && box.node().getStyle().wholePixels();
     }
 
     private final float[] onPixels = new float[4];

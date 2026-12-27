@@ -164,7 +164,8 @@ public class SvgReaderTest extends UiDocumentTestBase {
         var ref = ClipPath.parse("url(#round)");
         assertEquals("round", ref.reference());
         assertTrue(ref.isNone());
-        assertNull(ClipPath.parse("url(round)"));
+        // An address that names no element is taken, as in Chrome, and clips nothing
+        assertTrue(ClipPath.parse("url(round)").isNone());
         document.styles().addStylesheet(StyleSheet.DEFAULT);
         SvgElement svg = SvgElement.parse("""
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10" width="100" height="100">
