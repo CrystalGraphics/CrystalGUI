@@ -28,8 +28,15 @@ public record BorderImageSides(Side top, Side right, Side bottom, Side left) {
 
     public enum Kind { NUMBER, LENGTH, PERCENT, AUTO }
 
-    /** One side: {@code value} is the multiple, the pixels or the fraction, by its kind. */
-    public record Side(Kind kind, float value) {
+    /**
+     * One side: {@code value} is the multiple, the pixels or the fraction, by its kind. A percentage can have
+     * {@code pixels} added to it, as part-way between a percentage and a length.
+     */
+    public record Side(Kind kind, float value, float pixels) {
+
+        public Side(Kind kind, float value) {
+            this(kind, value, 0f);
+        }
 
         /**
          * In pixels.
@@ -42,7 +49,7 @@ public record BorderImageSides(Side top, Side right, Side bottom, Side left) {
             return switch (kind) {
                 case NUMBER -> value * border;
                 case LENGTH -> value;
-                case PERCENT -> value * extent;
+                case PERCENT -> Math.max(0f, value * extent + pixels);
                 case AUTO -> slice;
             };
         }
@@ -51,7 +58,8 @@ public record BorderImageSides(Side top, Side right, Side bottom, Side left) {
             return switch (kind) {
                 case NUMBER -> number(value);
                 case LENGTH -> number(value) + "px";
-                case PERCENT -> number(value * 100f) + "%";
+                case PERCENT -> pixels == 0f ? number(value * 100f) + "%"
+                        : "calc(" + number(value * 100f) + "% + " + number(pixels) + "px)";
                 case AUTO -> "auto";
             };
         }
@@ -62,6 +70,10 @@ public record BorderImageSides(Side top, Side right, Side bottom, Side left) {
             Float number = parseNumber(token);
             if (number != null) return number < 0f ? null : new Side(Kind.NUMBER, number);
             LengthPercent length = LengthPercent.parse(token);
+            if (length != null && length.isCalc() && !outset) {
+                float none = length.resolve(0f);
+                return new Side(Kind.PERCENT, length.resolve(1f) - none, none);
+            }
             if (length == null || length.value < 0f || length.percent && outset) return null;
             return new Side(length.percent ? Kind.PERCENT : Kind.LENGTH, length.value);
         }
@@ -141,15 +153,34 @@ public record BorderImageSides(Side top, Side right, Side bottom, Side left) {
 
     /** Partway between two, side by side. Every side must keep its kind, or the whole value changes halfway. */
     public static BorderImageSides interpolate(BorderImageSides from, BorderImageSides to, float t) {
-        if (from.top().kind() != to.top().kind() || from.right().kind() != to.right().kind()
-                || from.bottom().kind() != to.bottom().kind() || from.left().kind() != to.left().kind()) {
+        if (!blends(from.top(), to.top()) || !blends(from.right(), to.right()) || !blends(from.bottom(), to.bottom())
+                || !blends(from.left(), to.left())) {
             return t < 0.5f ? from : to;
         }
         return new BorderImageSides(between(from.top(), to.top(), t), between(from.right(), to.right(), t),
                 between(from.bottom(), to.bottom(), t), between(from.left(), to.left(), t));
     }
 
+    private static boolean blends(Side from, Side to) {
+        return from.kind() == to.kind() || measured(from.kind()) && measured(to.kind());
+    }
+
+    private static boolean measured(Kind kind) {
+        return kind == Kind.LENGTH || kind == Kind.PERCENT;
+    }
+
     private static Side between(Side from, Side to, float t) {
-        return new Side(from.kind(), Math.max(0f, from.value() + (to.value() - from.value()) * t));
+        if (from.kind() == to.kind() && from.pixels() == 0f && to.pixels() == 0f) {
+            return new Side(from.kind(), Math.max(0f, mix(from.value(), to.value(), t)));
+        }
+        // A length is all pixels, a percentage its share and whatever was added
+        float share = mix(from.kind() == Kind.PERCENT ? from.value() : 0f, to.kind() == Kind.PERCENT ? to.value() : 0f, t);
+        float pixels = mix(from.kind() == Kind.LENGTH ? from.value() : from.pixels(),
+                to.kind() == Kind.LENGTH ? to.value() : to.pixels(), t);
+        return new Side(Kind.PERCENT, share, pixels);
+    }
+
+    private static float mix(float from, float to, float t) {
+        return from + (to - from) * t;
     }
 }

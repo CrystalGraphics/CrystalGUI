@@ -200,7 +200,7 @@ final class Composition {
     }
 
     private static BorderImageSides.Side side(BorderImageSides.Side under, BorderImageSides.Side over) {
-        return new BorderImageSides.Side(over.kind(), under.value() + over.value());
+        return new BorderImageSides.Side(over.kind(), under.value() + over.value(), under.pixels() + over.pixels());
     }
 
     private static BorderImageSlice.Offset offset(BorderImageSlice.Offset under, BorderImageSlice.Offset over) {
