@@ -8,6 +8,7 @@ import com.crystalgraphics.text.atlas.CgGlyphAtlas;
 import com.crystalgraphics.text.cache.CgFontRegistry;
 import com.crystalgraphics.trace.CgTrace;
 import com.crystalgui.core.trace.UiTrace;
+import com.crystalgui.render.image.CgUiImagePainter;
 import javax.annotation.Nullable;
 
 import java.util.Arrays;
@@ -37,13 +38,14 @@ final class PaintSegments {
     private int depth;
 
     private long epoch, seenFontGeneration, seenEvictions;
-    private int seenSvgs = SvgPicture.generation();
+    private int seenSvgs = SvgPicture.generation(), seenMaterials = CgUiImagePainter.materialGeneration();
 
     /** What the last segment drew, x0, y0, x1, y1 in the device pixels of the node drawn in, and whether that is known. */
     private final float[] drawn = new float[4];
     private boolean drawnKnown;
 
-    /** At a frame's start: an evicted glyph page ends every kept surface, and so does an svg file read again. */
+    /** At a frame's start: an evicted glyph page ends every kept surface, and so does an svg file read again, or a material that
+     * failed until now. */
     void beginFrame() {
         long evicted = CgFontRegistry.get().getAtlasEvictionGeneration();
         if (evicted != seenFontGeneration) {
@@ -54,6 +56,11 @@ final class PaintSegments {
         if (svgs != seenSvgs) {
             seenSvgs = svgs;
             invalidate("replay-epoch-svg");
+        }
+        int materials = CgUiImagePainter.materialGeneration();
+        if (materials != seenMaterials) {
+            seenMaterials = materials;
+            invalidate("replay-epoch-material");
         }
         depth = 0;
     }

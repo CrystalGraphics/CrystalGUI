@@ -42,6 +42,20 @@ public class SheetUrlsTest {
     }
 
     @Test
+    public void aProjectsSheetReadsFromTheProjectAndNoOthersCan() {
+        String sheet = "@orrery:ui/styles/orrery.css";
+        assertEquals("@orrery:ui/styles/sun.svg", SheetUrls.against("sun.svg", sheet));
+        assertEquals("@orrery:textures/sun.png", SheetUrls.against("/textures/sun.png", sheet));
+        assertEquals("@orrery:a.png", SheetUrls.against("../../../a.png", sheet));
+        assertEquals("a mod may use one, on the computer it is on", "@orrery:a.png", SheetUrls.against("@orrery:a.png", FILE));
+        // An address on its own server, as any other relative one
+        assertEquals("server+https://example.com/ui/@orrery:a.png",
+                SheetUrls.against("@orrery:a.png", "server+https://example.com/ui/main.css"));
+        assertEquals("https://example.com/ui/@orrery:a.png",
+                SheetUrls.against("@orrery:a.png", "https://example.com/ui/main.css"));
+    }
+
+    @Test
     public void onlyUrlsAreRewritten() {
         assertEquals("url(\"mymod:ui/styles/menus/a.png\")", SheetUrls.resolve("url(a.png)", FILE));
         assertEquals("url( \"mymod:ui/styles/menus/a b.png\" )", SheetUrls.resolve("url( 'a b.png' )", FILE));
