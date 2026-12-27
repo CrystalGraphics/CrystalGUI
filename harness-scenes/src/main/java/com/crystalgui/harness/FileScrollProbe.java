@@ -12,6 +12,7 @@ import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.texteditor.TextEditor;
 import com.crystalgui.workbench.Workbench;
+import com.crystalgui.workbench.preview.MarkdownPreview;
 import com.crystalgui.workbench.preview.PreviewLayout;
 import com.crystalgui.workbench.preview.PreviewSplit;
 import org.joml.Vector2f;
@@ -145,7 +146,7 @@ public final class FileScrollProbe {
         PreviewSplit split = split();
         if (split == null) return;
         if (split.layout() != at.layout) split.choose(at.layout);
-        UIElement over = at.overText ? text() : split.preview().view();
+        UIElement over = at.overText ? text() : ((MarkdownPreview) split.preview()).scroller();
         Box box = over.box();
         if (box == null || box.height() < 1f) return;
         shown = at.overText || box.maxScrollTop() > 0f;
@@ -154,7 +155,7 @@ public final class FileScrollProbe {
     private void wheel(Turn at) {
         PreviewSplit split = split();
         if (split == null) return;
-        UIElement over = at.overText ? text() : split.preview().view();
+        UIElement over = at.overText ? text() : ((MarkdownPreview) split.preview()).scroller();
         Box box = over.box();
         if (box == null) return;
         Vector2f p = Transform2D.apply(box.localToWorld(), box.width() * 0.4f, box.height() * 0.5f);

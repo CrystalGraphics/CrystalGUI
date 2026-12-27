@@ -1,5 +1,10 @@
 package com.crystalgui.html.view;
 
+import java.net.URLDecoder;
+import java.io.UnsupportedEncodingException;
+import com.crystalgui.style.sheet.MediaQuery;
+import com.crystalgui.html.element.HtmlDetails;
+import com.crystalgui.core.signal.Connection;
 import com.crystalgui.html.element.HtmlAttributes;
 import com.crystalgui.html.element.HtmlElement;
 import com.crystalgui.html.element.HtmlElementFactory;
@@ -55,7 +60,7 @@ public class HtmlView extends UIElement {
     public HtmlView(HtmlHost host) {
         super(NAME);
         this.host = host;
-        factory = new HtmlElementFactory(host, this::finish);
+        factory = new HtmlElementFactory(new Inside(), this::finish);
         onConnected(this::attach);
     }
 
@@ -152,6 +157,104 @@ public class HtmlView extends UIElement {
     @Nullable
     public UIElement elementOf(HtmlNode node) {
         return factory.made(node);
+    }
+
+    /**
+     * Scrolls to the part of the page a link to {@code #name} means, as a browser does: what has that {@code id}, or an
+     * {@code <a name>}. {@code "top"} and nothing at all are its top.
+     *
+     * <pre>{@code
+     * view.scrollTo("quests");     // <h2 id="quests">, opening any <details> it is in
+     * }</pre>
+     *
+     * @return whether the page has it
+     */
+    public boolean scrollTo(String name) {
+        if (page == null) return false;
+        HtmlNode target = target(page, name);
+        if (target == null && name.indexOf('%') >= 0) target = target(page, decoded(name));
+        UIElement to = target == null ? null : elementOf(target);
+        if (to == null) {
+            if (!name.isEmpty() && !name.equalsIgnoreCase("top")) return false;
+            to = this;
+        }
+        for (UIElement at = to; at != null && at != this; at = at.composedParent()) {
+            if (at instanceof HtmlDetails details && !details.isOpen()) details.attribute("open", "");
+        }
+        scrolling.disconnect();
+        if (document() == null) return true;
+        UIElement start = to;
+        // What was far away is laid out only now that it is near, and takes the size it has
+        int[] left = {SCROLL_FRAMES};
+        scrolling = document().scheduler().afterLayout(this, (seconds, self) -> {
+            // One in what is far away has no box yet: what it is in comes near first
+            UIElement near = start;
+            while (near != null && near.box() == null) near = near.composedParent();
+            if (left[0]-- == 0 || near == null) self.disconnect();
+            else near.box().scrollToStart();
+        });
+        return true;
+    }
+
+    private static final int SCROLL_FRAMES = 8;
+    private Connection scrolling = Connection.DISCONNECTED;
+
+    /** What a link to {@code #name} means in {@code in}: the first with that {@code id}, or else the first link of that name. */
+    @Nullable
+    public static HtmlNode target(HtmlNode in, String name) {
+        if (name.isEmpty()) return null;
+        HtmlNode found = having(in, "id", name);
+        return found != null ? found : having(in, "name", name);
+    }
+
+    @Nullable
+    private static HtmlNode having(HtmlNode in, String attribute, String value) {
+        for (HtmlNode each : in.children()) {
+            if (each.kind() == HtmlNode.Kind.ELEMENT && value.equals(each.attribute(attribute)) && (attribute.equals("id") || each.is("a"))) return each;
+            HtmlNode below = having(each, attribute, value);
+            if (below != null) return below;
+        }
+        return null;
+    }
+
+    private static String decoded(String name) {
+        try {
+            return URLDecoder.decode(name.replace("+", "%2B"), "UTF-8");
+        } catch (IllegalArgumentException | UnsupportedEncodingException written) {
+            return name;
+        }
+    }
+
+    /** What the page's elements ask: its host, but for a link to a part of this page. */
+    private final class Inside implements HtmlHost {
+
+        @Override
+        @Nullable
+        public String picture(String address) {
+            return host.picture(address);
+        }
+
+        @Override
+        @Nullable
+        public String stylesheet(String address) {
+            return host.stylesheet(address);
+        }
+
+        @Override
+        public void open(String address) {
+            if (address.startsWith("#")) scrollTo(address.substring(1));
+            else host.open(address);
+        }
+
+        @Override
+        public void over(@Nullable String address) {
+            host.over(address);
+        }
+
+        @Override
+        public MediaQuery.Screen screen() {
+            return host.screen();
+        }
     }
 
     /** An element is made, with everything in it, and in no page yet: answers it, or one of the view's own around it. */

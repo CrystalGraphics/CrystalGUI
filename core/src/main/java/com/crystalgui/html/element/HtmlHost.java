@@ -37,6 +37,13 @@ public interface HtmlHost {
     default void open(String address) {
     }
 
+    /**
+     * The pointer came onto a link to {@code address}, as it is written, or left it: null. For showing where it goes, as
+     * {@link com.crystalgui.html.view.LinkBubble} does.
+     */
+    default void over(@Nullable String address) {
+    }
+
     /** What a {@code <source>}'s {@code media} and {@code srcset} are chosen for. */
     default MediaQuery.Screen screen() {
         return new MediaQuery.Screen(1280f, 720f, 1f, true);

@@ -1,5 +1,7 @@
 package com.crystalgui.workbench.preview;
 
+import com.crystalgui.html.view.LinkBubble;
+import com.crystalgui.html.view.HtmlView;
 import com.crystalgraphics.job.CgJobKey;
 import com.crystalgraphics.job.CgJobLane;
 import com.crystalgraphics.serialization.CgStateMap;
@@ -44,19 +46,25 @@ public final class MarkdownPreview implements DocumentEditor {
 
     private final WorkbenchContext workbench;
     private final Document document;
-    private final ScrollerView root = new ScrollerView();
+    private final UIElement root = new UIElement();
+    private final ScrollerView scroller = new ScrollerView();
+    private final LinkBubble bubble = new LinkBubble();
     private final MarkdownView page = new MarkdownView(new Project());
     /** What the project's pictures on another computer are, by address; empty for one that isn't there. */
     private final Map<String, String> fetched = new HashMap<>();
     private boolean stale = true, refetched;
     /** The text's scroll offset the page was last put at. */
     private float followed = Float.NaN, kept = Float.NaN;
+    /** The part of the page to go to once there is one, as a link names it. */
+    @Nullable
+    private String section;
 
     public MarkdownPreview(WorkbenchContext workbench, Document document) {
         this.workbench = workbench;
         this.document = document;
         root.addClass(CLASS);
-        root.append(page);
+        root.append(scroller).append(bubble);
+        scroller.append(page);
         root.whileConnected(() -> document.model().onChanged().connect(() -> stale = true));
         root.onConnected(() -> {
             root.document().scheduler().every(root, seconds -> tick());
@@ -73,6 +81,16 @@ public final class MarkdownPreview implements DocumentEditor {
         return page;
     }
 
+    /** What the page scrolls in. */
+    public ScrollerView scroller() {
+        return scroller;
+    }
+
+    /** Puts the part of the page that a link to {@code #name} means at the top, now or once the page is made. */
+    public void showSection(String name) {
+        section = name;
+    }
+
     /** Whether {@code address} is a page for the browser, and not a file, a script or anything else. */
     public static boolean isWeb(String address) {
         return WebLink.of(address) != null;
@@ -84,6 +102,10 @@ public final class MarkdownPreview implements DocumentEditor {
             refetched = false;
             page.show(page.page());
         }
+        if (section != null && page.page() != null && !stale) {
+            page.scrollTo(section);
+            section = null;
+        }
         if (!stale) return;
         stale = false;
         Rope text = ((TextDocumentModel) document.model()).buffer().document();
@@ -94,9 +116,9 @@ public final class MarkdownPreview implements DocumentEditor {
 
     /** Puts the page where the text is, when the text was scrolled and only then. */
     private void follow() {
-        if (page.page() == null || root.box() == null) return;
+        if (page.page() == null || scroller.box() == null) return;
         if (!Float.isNaN(kept)) {
-            root.box().setScroll(0f, kept);
+            scroller.box().setScroll(0f, kept);
             kept = Float.NaN;
         }
         PreviewSplit split = PreviewSplit.around(root);
@@ -108,7 +130,7 @@ public final class MarkdownPreview implements DocumentEditor {
         followed = top;
         // Opened where it was last left: the text hasn't moved since
         // At once, not eased: the text eases already, and the page would trail behind it
-        if (!first) root.box().setScroll(0f, Math.min(topOf(text), root.box().maxScrollTop()));
+        if (!first) scroller.box().setScroll(0f, Math.min(topOf(text), scroller.box().maxScrollTop()));
     }
 
     /** How far down the page is what the text has at its top. */
@@ -119,14 +141,14 @@ public final class MarkdownPreview implements DocumentEditor {
         float into = line > 0f ? text.scrollTop() / line - (float) Math.floor(text.scrollTop() / line) : 0f;
         float at = start + into * (length + 1);
         HtmlNode body = page.page().first("body");
-        float zoom = page.computedStyle().effectiveZoom() / root.computedStyle().effectiveZoom();
-        float from = 0f, fromY = 0f, end = source.length(), endY = root.box().scrollHeight();
+        float zoom = page.computedStyle().effectiveZoom() / scroller.computedStyle().effectiveZoom();
+        float from = 0f, fromY = 0f, end = source.length(), endY = scroller.box().scrollHeight();
         for (HtmlNode each : body.children()) {
             if (each.kind() != HtmlNode.Kind.ELEMENT || each.from() < 0) continue;
             UIElement made = page.elementOf(each);
             Box box = made == null ? null : made.box();
             if (box == null) continue;
-            float y = Box.originIn(box, root.box()).y + root.scrollTop();
+            float y = Box.originIn(box, scroller.box()).y + scroller.scrollTop();
             if (each.from() > at) {
                 end = each.from();
                 endY = y;
@@ -147,7 +169,7 @@ public final class MarkdownPreview implements DocumentEditor {
 
     @Override
     public <T> void writeViewState(CgStateMap<T> out) {
-        out.putFloat(SCROLL, root.scrollTop());
+        out.putFloat(SCROLL, scroller.scrollTop());
     }
 
     @Override
@@ -188,8 +210,33 @@ public final class MarkdownPreview implements DocumentEditor {
                 return;
             }
             CgPath path = file(address);
-            if (path != null) workbench.openFile(path);
+            if (path == null) return;
+            int hash = address.indexOf('#');
+            String part = hash < 0 ? "" : address.substring(hash + 1);
+            if (path.equals(document.resource().asPath())) page.scrollTo(part);
+            else workbench.openFile(path, part.isEmpty() ? null : () -> showSection(path, part));
         }
+
+        @Override
+        public void over(@Nullable String address) {
+            CgPath path = address == null || address.startsWith("#") ? null : file(address);
+            int rest = path == null ? -1 : address.indexOf('#');
+            bubble.show(path == null ? address : String.join("/", path.segments()) + (rest < 0 ? "" : address.substring(rest)));
+        }
+    }
+
+    /** Another file was opened by a link to a part of it: its page goes there, and its text where the text is what shows. */
+    private void showSection(CgPath path, String part) {
+        TextEditor text = workbench.editorFor(path);
+        PreviewSplit split = text == null ? null : PreviewSplit.around(text);
+        if (split == null || !(split.preview() instanceof MarkdownPreview other)) return;
+        other.showSection(part);
+        if (split.layout() == PreviewLayout.PREVIEW) return;
+        Rope source = text.buffer().document();
+        JobScheduler.shared().job(CgJobKey.of(other, "section"), CgJobLane.LATENCY, ctx -> HtmlView.target(MarkdownHtml.of(source.toString()), part))
+                .onDone(found -> {
+                    if (found != null && found.from() >= 0) text.setCaret(found.from()).revealCaret();
+                }).submit();
     }
 
     /** The project file {@code address} means, by way of nothing outside the project; null where it is none. */

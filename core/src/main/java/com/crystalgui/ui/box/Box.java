@@ -1554,6 +1554,21 @@ public final class Box {
         NEAREST
     }
 
+    /**
+     * Scrolls so that this box is at the top of its scroller, as far as there is something to scroll: a browser's
+     * {@code scrollIntoView({block: "start"})}, and what a link to a part of a page does. At once, not eased.
+     */
+    public void scrollToStart() {
+        scrollIntoView();
+        Box scroller = placedIn();
+        while (scroller != null && !scroller.isScrollContainer()) scroller = scroller.placedIn();
+        if (scroller == null) return;
+        tree.composeIfDirty();
+        float top = originIn(this, scroller).y - ScrollSnap.margin(this, false, false) - scroller.border().top
+                - ScrollSnap.padding(scroller, false, false);
+        scroller.setScroll(scroller.scrollLeft(), scroller.scrollTop() + top);
+    }
+
     /** {@link #scrollIntoView(Reach)} over every clipping ancestor. */
     public void scrollIntoView() {
         scrollIntoView(Reach.ALL);

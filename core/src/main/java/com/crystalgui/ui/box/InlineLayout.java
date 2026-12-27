@@ -408,9 +408,13 @@ final class InlineLayout {
         }
     }
 
-    private static void unmark(Box box) {
+    /** What {@link #children} took out of the lines, to put back in what is still in one: a line that comes out the same is not placed again. */
+    private final Map<Box, float[]> lines = new IdentityHashMap<>();
+
+    private void unmark(Box box) {
         if (box.inlineRun == null) return;
         box.inlineRun = null;
+        if (box.fragments != null) lines.put(box, box.fragments);
         box.fragments = null;
         for (Box child : box.hosted) unmark(child);
     }
@@ -421,6 +425,7 @@ final class InlineLayout {
      */
     NodeId[] children(TaffyTree taffy, Box box, List<Box> under) {
         List<Run> before = box.inlineRuns;
+        lines.clear();
         // What an inline element of a line hosts was marked by the line's own container
         if (box.inlineRun == null || !opens(box)) {
             for (int i = 0; i < box.hosted.size(); i++) unmark(box.hosted.get(i));
@@ -484,6 +489,10 @@ final class InlineLayout {
         if (before != null) {
             for (int i = runs == null ? 0 : runs.size(); i < before.size(); i++) drop(taffy, before.get(i));
         }
+        lines.forEach((each, kept) -> {
+            if (each.inlineRun != null) each.fragments = kept;
+        });
+        lines.clear();
         box.inlineRuns = runs;
         box.inline = this;
         if (runs == null) containers.remove(box);

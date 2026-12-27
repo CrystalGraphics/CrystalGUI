@@ -1,0 +1,47 @@
+/* Where a link goes, in a page's corner while the pointer is on it.
+ *
+ *   .link-bubble              :state(shown), and :state(aside) at the right while the pointer is where it would be
+ *     .link-bubble-address
+ *
+ * What it's in has position: relative. A theme sets --tooltip-* and --radius-control.
+ */
+
+.link-bubble {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    z-index: 3;
+    max-width: 40%;
+    padding: 4px 10px 5px;
+    border: var(--border-width) solid var(--tooltip-border);
+    border-width: var(--border-width) var(--border-width) 0 0;
+    border-top-right-radius: var(--radius-control);
+    background: var(--tooltip-bg);
+    opacity: 0;
+    /* It goes a moment after the pointer does, so it doesn't flicker from one link to the next */
+    transition: opacity 200ms linear 250ms;
+
+    &:state(shown) {
+        max-width: 100%;
+        opacity: 1;
+        /* A long address is given its room once the pointer has rested */
+        transition: opacity 120ms linear 80ms, max-width 150ms 1.6s;
+    }
+
+    &:state(aside) {
+        left: auto;
+        right: 0;
+        border-width: var(--border-width) 0 0 var(--border-width);
+        border-top-left-radius: var(--radius-control);
+        border-top-right-radius: 0;
+    }
+}
+
+.link-bubble-address {
+    max-width: 100%;
+    overflow: hidden;
+    color: var(--tooltip-fg);
+    font-size: var(--font-size-small);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
