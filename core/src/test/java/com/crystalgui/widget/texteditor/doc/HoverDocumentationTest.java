@@ -248,10 +248,30 @@ public class HoverDocumentationTest extends UiDocumentTestBase {
         assertTrue(popupOpen());
 
         editor.hoverPointerForTest(-1);
-        passTime(0.1f);
+        passTime(0.05f);
         assertTrue("hiding this fast makes the popup impossible to reach", popupOpen());
 
-        passTime(0.3f);
+        passTime(0.15f);
+        assertFalse(popupOpen());
+    }
+
+    /** Off onto another word closes it as soon, and moving on across words does not put that off. */
+    @Test
+    public void leavingAcrossOtherWordsClosesItToo() {
+        hoverOver(6, PAST_THE_DELAY);
+        editor.hoverPointerForTest(0);
+        passTime(0.08f);
+        editor.hoverPointerForTest(-1);
+        passTime(0.08f);
+        assertFalse(popupOpen());
+    }
+
+    /** Scrolling moves the word out from under it. */
+    @Test
+    public void scrollingClosesIt() {
+        hoverOver(6, PAST_THE_DELAY);
+        assertTrue(popupOpen());
+        editor.langFeatures().hover().scrolledTo(editor.scrollTop() + 30f, editor.scrollLeft());
         assertFalse(popupOpen());
     }
 

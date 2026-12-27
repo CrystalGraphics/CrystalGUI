@@ -5473,6 +5473,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
      * editor with no gutter never makes one.</p>
      */
     private void syncScrollLayers() {
+        langFeatures.hover().scrolledTo(scrollTop(), scrollLeft());
         final float x = -finiteOrZero(scrollLeft());
         final float y = -finiteOrZero(scrollTop());
         // THE BOX'S COMPOSITOR TRANSFORM, not the node's own scroll offset, and the three layers are
