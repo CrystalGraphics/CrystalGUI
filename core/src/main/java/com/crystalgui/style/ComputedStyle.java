@@ -104,7 +104,8 @@ public final class ComputedStyle {
             Object justify = out.get(LayoutProperties.JUSTIFY_ITEMS);
             if (justify == null || justify == AlignItems.AUTO) out.put(LayoutProperties.JUSTIFY_ITEMS, above);
         }
-        scrollBothAxes(out);
+        // The web's pairing, so only where the web's values were chosen: it clips what an app lets stick out
+        if (style.webDefaultsInside()) scrollBothAxes(out);
         Object zoom = out.get(StylePropertyRegistry.ZOOM);
         // The parent's array itself where this element adds no name to it: most elements
         StyleProperty<?>[] inherited = inheritFrom == null ? NONE_INHERITED : inheritFrom.inherited;

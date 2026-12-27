@@ -7,6 +7,7 @@ import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.layout.LayoutProperties;
 import com.crystalgui.style.property.visual.text.OverflowWrap;
 import com.crystalgui.style.sheet.StyleSheet;
+import com.crystalgui.style.property.visual.Overflow;
 import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.Name;
 import com.crystalgui.widget.scroll.ScrollerView;
@@ -59,6 +60,17 @@ public class CssDefaultsTest {
         styled("");
         assertEquals(0f, shrink(plain), 0f);
         assertEquals(FlexDirection.COLUMN, direction(plain));
+    }
+
+    @Test
+    public void visibleBesideAScrollingAxisIsAutoOnTheWebAlone() {
+        UIElement today = add(document, "row");
+        UIElement page = add(document);
+        page.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
+        UIElement web = add(page, "row");
+        styled(".row { overflow-x: hidden; }");
+        assertEquals(Overflow.VISIBLE, today.getStyle().computed().get(StylePropertyRegistry.OVERFLOW_Y));
+        assertEquals(Overflow.AUTO, web.getStyle().computed().get(StylePropertyRegistry.OVERFLOW_Y));
     }
 
     /** A widget's parts take the web's values in every app, but text in them starts as the app's does. */
