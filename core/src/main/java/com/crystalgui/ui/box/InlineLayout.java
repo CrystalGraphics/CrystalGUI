@@ -1144,7 +1144,7 @@ final class InlineLayout {
      * what the app chose: a widget's parts are on the web's values in every app, and keep its lines' heights.
      */
     private static float wholePixels(Run run) {
-        return run.container.node.getStyle().webDefaultsInside() ? run.container.zoom : 0f;
+        return run.container.node.getStyle().wholePixels() ? run.container.zoom : 0f;
     }
 
     /** {@code font}'s metrics as {@code run}'s lines measure them. */

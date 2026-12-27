@@ -92,6 +92,8 @@ public class LayoutProperties {
             StylePropertyRegistry.create("writing-mode", WritingMode.class, WritingMode.HORIZONTAL_TB).setInheritable(true);
     public static final StyleProperty<TextOrientation> TEXT_ORIENTATION =
             StylePropertyRegistry.create("text-orientation", TextOrientation.class, TextOrientation.MIXED).setInheritable(true);
+    public static final StyleProperty<PixelSnap> PIXEL_SNAP =
+            StylePropertyRegistry.create("pixel-snap", PixelSnap.class, PixelSnap.AUTO).setInheritable(true);
     public static final StyleProperty<TaffyDimension> FLEX_BASIS = create("flex-basis", TaffyDimension.auto())
             .refusing(CssRefusals.NEGATIVE)
             .parsing(parser -> raw -> raw.trim().equalsIgnoreCase("content") ? contentBasis(raw) : parser.parse(raw));

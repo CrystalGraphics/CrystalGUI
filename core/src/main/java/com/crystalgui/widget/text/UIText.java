@@ -486,11 +486,11 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
     }
 
     /**
-     * Device pixels per CSS pixel where line metrics are whole pixels, as Blink's are: in an app on the web's values. 0
+     * Device pixels per CSS pixel where line metrics are whole pixels, as Blink's are: in an app on the web's values that leaves {@code pixel-snap} alone. 0
      * elsewhere, a widget's own label in another app included.
      */
     private float wholePixels() {
-        if (!getStyle().webDefaultsInside()) return 0f;
+        if (!getStyle().wholePixels()) return 0f;
         Box box = box();
         return box == null ? 1f : box.zoom();
     }
