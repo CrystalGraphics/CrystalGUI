@@ -191,6 +191,11 @@ public class ComputedConformanceTest {
             return text.replace("style layout paint", "content").replace("size content", "strict");
         }
         if (property.name.equals("text-size-adjust")) return text.replace("none", "100%");
+        // A corner is one corner in either order
+        if (text.contains("-gradient(to ")) {
+            return text.replace("to top right", "to right top").replace("to bottom right", "to right bottom")
+                    .replace("to top left", "to left top").replace("to bottom left", "to left bottom");
+        }
         // A name is one name however it is escaped or quoted
         if (property.name.equals("animation-name") || property.name.startsWith("grid-")) {
             return CssParsingUtil.unescape(text).replace("\"", "");

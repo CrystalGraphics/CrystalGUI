@@ -102,10 +102,20 @@ public final class DeclarationParser {
         return value;
     }
 
+    /** A function's name with escapes in it, as {@code r\gb(} is, read: the value parsers match it as written. */
+    private static String functionNames(String value) {
+        if (value.indexOf('\\') < 0 || value.indexOf('"') >= 0 || value.indexOf('\'') >= 0) return value;
+        return ESCAPED_FUNCTION.matcher(value)
+                .replaceAll(found -> Matcher.quoteReplacement(CssParsingUtil.unescape(found.group())));
+    }
+
+    private static final Pattern ESCAPED_FUNCTION = Pattern.compile(
+            "(?:[\\w-]|\\\\(?:[0-9a-fA-F]{1,6}\\s?|[^0-9a-fA-F\\s]))*\\\\(?:[0-9a-fA-F]{1,6}\\s?|[^0-9a-fA-F\\s])[\\w-]*(?=\\()");
+
     private static void parseNamed(List<StyleRule.Declaration> out, CssSyntax.Declaration declared, SourcePlace place) {
         // A custom property never comes here: every other name ignores case
         String name = declared.name().toLowerCase(Locale.ROOT);
-        String value = closed(declared.value());
+        String value = functionNames(closed(declared.value()));
         boolean important = declared.important();
 
         if (value.toLowerCase(Locale.ROOT).contains("env(")) value = environment(value);
@@ -407,6 +417,11 @@ public final class DeclarationParser {
     private static <T> StyleRule.Declaration heldInRange(StyleProperty<T> property, String value, boolean important) {
         return new StyleRule.Declaration(property, new FontRelativeValue<>(value, pixels -> {
             T computed = property.valueParser.parse(CssMath.fold(pixels)).compute();
+            // One alone first: a gradient's radius is held without moving a centre left of its box
+            for (Matcher negative = NEGATIVE.matcher(pixels); computed == null && negative.find(); ) {
+                computed = property.valueParser.parse(pixels.substring(0, negative.start()) + "0"
+                        + pixels.substring(negative.end())).compute();
+            }
             // The last first: a shadow's blur follows its offsets, which may be negative
             for (String held = atZero(pixels); computed == null && held != null; held = atZero(held)) {
                 computed = property.valueParser.parse(held).compute();

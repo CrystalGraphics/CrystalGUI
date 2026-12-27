@@ -6,14 +6,9 @@ css/css-anchor-position/anchor-ident-function.html
 css/css-color/parsing/color-computed-powerless.html
   computes color: color-mix(in oklch, lch(20 0.0015 180), oklch(0.11 0.33 0.44))
 css/css-color/parsing/color-computed-relative-color.html
-  computes color: hsl(from hsl(50 50 50) h s calc((sin(l * (50rad / 50)) + 1) * 50))
   computes color: hsl(from hsl(50 50 50) h s calc((sin(l * (50rad / (50deg * (180 / pi)))) + 1) * 50))
   computes color: LCH(from var(--accent) l c calc(h + 180 * sibling-index()))
-css/css-color/parsing/color-computed-rgb.html
-  computes color: r\gb(00, 51, 102)
-  computes color: r\67 b(00, 51, 102)
 css/css-content/parsing/content-computed.html
-  computes content: linear-gradient(to top right, red calc(10% + 2em), blue
   computes content: radial-gradient(ellipse 50% 40% at calc(2em + 10px) 30%, red, blue)
   computes content: conic-gradient(from 1.5708rad, red 0deg, blue calc(180deg - 10deg))
 css/css-flexbox/parsing/flex-basis-computed.html
@@ -45,8 +40,6 @@ css/css-images/parsing/gradient-position-computed.html
   computes background-image: conic-gradient(at bottom 20px left 30px, red, blue)
 css/css-masking/parsing/clip-path-computed.html
   computes clip-path: circle(calc(10px - 0.5em) at 50% -50%)
-css/css-masking/parsing/mask-image-computed.html
-  computes mask-image: radial-gradient(circle calc(-0.5em + 10px) at calc(-1em + 10px) calc(-2em + 10px), red, blue)
 css/css-shapes/parsing/shape-outside-computed.html
   computes shape-outside: rect(0px calc(100% - 20px) 2% 3em)
   computes shape-outside: circle(at calc(75% + 0px) calc(75% + 0px))
