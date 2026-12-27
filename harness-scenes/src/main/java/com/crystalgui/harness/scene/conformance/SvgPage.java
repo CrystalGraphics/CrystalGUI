@@ -42,8 +42,6 @@ final class SvgPage implements Page {
             .m0 { margin: 0; }
             .m8 { margin: 8px; }
             .m20 { margin: 20px; }
-            /* A browser page starts at 16px Times, which the W3C pages are laid out in */
-            .stage svg { font-size: 16px; font-family: "Times New Roman"; }
             /* A standalone file's percentages are of the window */
             .window { width: 800px; height: 600px; align-items: flex-start; }
             """;
@@ -57,6 +55,22 @@ final class SvgPage implements Page {
     /** The file {@code name} means in a page beside {@code beside}: from the suite's root where it starts with a slash. */
     private Path suiteFile(String name, Path beside) {
         return name.startsWith("/") ? root.resolve(name.substring(1)) : beside.resolve(name);
+    }
+
+    private static final Pattern ROOT = Pattern.compile("<svg\\b[^>]*>");
+
+    /**
+     * A browser page starts at 16px Times, which the W3C pages are laid out in. Given as attributes where the root has
+     * none: a rule would beat the drawing's own.
+     */
+    private static String pageFont(String source) {
+        Matcher tag = ROOT.matcher(source);
+        if (!tag.find()) return source;
+        String add = "";
+        if (!tag.group().matches("(?s).*\\sfont-size\\s*=.*")) add += " font-size=\"16\"";
+        if (!tag.group().matches("(?s).*\\sfont-family\\s*=.*")) add += " font-family=\"Times New Roman\"";
+        int at = tag.start() + "<svg".length();
+        return source.substring(0, at) + add + source.substring(at);
     }
 
     private String inline(String text, Path beside) throws IOException {
@@ -139,6 +153,7 @@ final class SvgPage implements Page {
                 source = SHORTHAND.matcher(source).replaceAll("$0, 'Times New Roman'");
                 // The suite's fonts are files outside the game, which a sheet may not name: given to it written out
                 source = inline(source, root.resolve(path).getParent());
+                source = pageFont(source);
                 SvgElement svg = SvgElement.parse(source);
                 if (svg == null) {
                     ok = false;
@@ -152,9 +167,23 @@ final class SvgPage implements Page {
                 page.append(svg);
                 for (Matcher m = DATA_IMAGE.matcher(source); m.find(); ) pictures.add(CgImages.of(m.group(1)));
             }
-            if (ok && html) covers(text, page);
+            if (ok && html) {
+                covers(text, page);
+                body(text, page, styles);
+            }
             if (!ok) throw new IllegalStateException("no drawing in " + path);
             stage.append(page);
+    }
+
+    /** The size and transform a page gives its {@code body}, which the drawings are sized and placed by. */
+    private static void body(String source, UIElement page, StyleEngine styles) {
+        StringBuilder box = new StringBuilder();
+        for (Matcher rule = BODY_RULE.matcher(source); rule.find(); ) {
+            for (Matcher m = BODY_BOX.matcher(rule.group(1)); m.find(); ) box.append(m.group()).append(';');
+        }
+        if (box.length() == 0) return;
+        page.addClass("body");
+        styles.addStylesheet(StyleSheet.parse(".body { " + box + " }"));
     }
 
     private static final Pattern COVER = Pattern.compile("<div style=\"position: absolute; background: (\\w+); "
@@ -177,10 +206,11 @@ final class SvgPage implements Page {
     private static final Pattern TAG = Pattern.compile("<(/?)svg\\b[^>]*?(/?)>", Pattern.CASE_INSENSITIVE);
     private static final Pattern OPEN_TAG = Pattern.compile("<[a-zA-Z][^>]*>");
     private static final Pattern UNQUOTED = Pattern.compile("(\\s[\\w:-]+=)([^\\s\"'>]+)(?=[\\s/>])(?=(?:[^\"']*([\"'])(?:(?!\\3).)*\\3)*[^\"']*$)");
-    private static final Pattern PAGE_RULE = Pattern.compile("\\bsvg(?:#[\\w-]+)?\\s*\\{([^}]*)}");
+    private static final Pattern PAGE_RULE = Pattern.compile("\\bsvg(#[\\w-]+)?\\s*\\{([^}]*)}");
     private static final Pattern STYLE = Pattern.compile("\\sstyle=[\"']");
     private static final Pattern SHEET = Pattern.compile("<style[^>]*>(.*?)</style>", Pattern.DOTALL);
-    private static final Pattern SVG_RULE = Pattern.compile("(?<=^|})\\s*svg(?:#[\\w-]+)?\\s*\\{[^}]*}");
+    private static final Pattern BODY_RULE = Pattern.compile("(?<![-\\w.#])body\\s*\\{([^}]*)}");
+    private static final Pattern BODY_BOX = Pattern.compile("(?<![-\\w])(width|height|transform|transform-origin)\\s*:[^;}]+");
     private static final Pattern BARE_VIEWBOX = Pattern.compile("\\sviewBox(?=[\\s/>])", Pattern.CASE_INSENSITIVE);
     private static final Pattern WINDOW = Pattern.compile("(\\d+(?:\\.\\d+)?)v([wh])\\b");
 
@@ -190,13 +220,10 @@ final class SvgPage implements Page {
      * only holds what the next names.
      */
     private static List<String> drawings(String page) {
-        StringBuilder rules = new StringBuilder();
-        Matcher rule = PAGE_RULE.matcher(page);
-        while (rule.find()) rules.append(rule.group(1).replaceAll("\\s+", " "));
         StringBuilder sheet = new StringBuilder();
         int first = page.indexOf("<svg");
         for (Matcher m = SHEET.matcher(first < 0 ? page : page.substring(0, first)); m.find(); ) {
-            sheet.append(SVG_RULE.matcher(m.group(1).trim()).replaceAll(""));
+            sheet.append(m.group(1).trim());
         }
         String others = sheet.toString().isBlank() ? "" : "<style><![CDATA[" + sheet + "]]></style>";
         List<String> out = new ArrayList<>();
@@ -216,6 +243,13 @@ final class SvgPage implements Page {
             if (head.contains("display: none") || head.contains("display:none")) {
                 hidden = "<defs>" + svg.substring(body, svg.lastIndexOf("</")) + "</defs>";
                 continue;
+            }
+            StringBuilder rules = new StringBuilder();
+            for (Matcher rule = PAGE_RULE.matcher(page); rule.find(); ) {
+                // A rule that names another element by id stays in the style sheet, for that element
+                String id = rule.group(1);
+                if (id != null && !Pattern.compile("\\sid=[\"']" + id.substring(1) + "[\"']").matcher(head).find()) continue;
+                rules.append(rule.group(2).replaceAll("\\s+", " "));
             }
             if (rules.length() > 0) {
                 // The element's own style is written after the page's, so it wins

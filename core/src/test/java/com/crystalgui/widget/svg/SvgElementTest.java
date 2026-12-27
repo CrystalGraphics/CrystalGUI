@@ -4,6 +4,7 @@ import com.crystalgraphics.svg.SvgNode;
 import com.crystalgraphics.svg.anim.SvgAnimation;
 import com.crystalgraphics.svg.element.SvgForeignObject;
 import com.crystalgraphics.svg.element.SvgGroup;
+import com.crystalgraphics.svg.element.SvgText;
 import com.crystalgraphics.svg.element.SvgShape;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
@@ -468,5 +469,13 @@ public class SvgElementTest extends UiDocumentTestBase {
                     .applyTo(new Matrix4f(), 0f, 0f, 1f, 1f, 0f, 0f);
             assertTrue(motion + " -> " + m.m30() + "," + m.m31(), Float.isFinite(m.m30()) && Float.isFinite(m.m31()));
         }
+    }
+
+    @Test
+    public void aLinksOwnWordsInTextAreRunsOfIt() {
+        SvgElement svg = SvgElement.parse("<svg xmlns='http://www.w3.org/2000/svg'><text>A <a href='x.svg'>link</a>"
+                + " <a href='y.svg'><tspan>around</tspan></a> end</text></svg>");
+        SvgText text = (SvgText) svg.svgDocument().children().get(0);
+        assertEquals("A link around end", text.plainText());
     }
 }
