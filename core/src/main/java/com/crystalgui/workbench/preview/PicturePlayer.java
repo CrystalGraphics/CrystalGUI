@@ -20,8 +20,8 @@ import javax.annotation.Nullable;
  * The controls of a picture that moves, over the bottom of its canvas: play or pause between a frame back and a frame on, the
  * time, a timeline, the frame, which can be typed over, the speed, and whether it loops.
  *
- * <p>Pointing at the timeline shows the frame there, small, over it. While the picture plays and the pointer is still, the
- * controls fade out of its way.</p>
+ * <p>Pointing at the timeline shows the frame there, small, over it. While the pointer is still or elsewhere, the controls
+ * fade out of the picture's way, playing or paused; a move, a step, or play or pause brings them back.</p>
  */
 final class PicturePlayer extends UIElement {
 
@@ -56,8 +56,13 @@ final class PicturePlayer extends UIElement {
     private CgImageTimeline marked;
     private float markedWidth;
     private int peekFrame = -1;
-    private float pointer, unpointed;
+    /** The value under the pointer, on the timeline. */
+    private float pointer;
+    private float pointerX = Float.NaN, pointerY = Float.NaN;
+    private float unpointed;
     private float still;
+    /** The frame it was held at, or -1 while it plays: a change of it was asked for. */
+    private int heldAt = -1;
     /** While the timeline is dragged: the picture holds, and plays on after if it did before. */
     private boolean dragging, resume;
     /** While this moves the handle itself. */
@@ -135,9 +140,17 @@ final class PicturePlayer extends UIElement {
         closePeek();
     }
 
-    /** The pointer moved over the preview. */
-    void stir() {
+    /** The pointer is here, over the preview: said every frame, moved or not. */
+    void pointerAt(float x, float y) {
+        if (x == pointerX && y == pointerY) return;
+        pointerX = x;
+        pointerY = y;
         still = 0f;
+    }
+
+    /** The pointer left the preview. */
+    void rest() {
+        still = REST_SECONDS;
     }
 
     /** To the frame at {@code ms}, whole: a press between two of them is on the one before it. */
@@ -154,7 +167,7 @@ final class PicturePlayer extends UIElement {
     private void dragged(boolean on) {
         CgImage image = canvas.image();
         dragging = on;
-        stir();
+        still = 0f;
         if (image == null) return;
         if (on) {
             resume = PictureCommands.plays(canvas);
@@ -192,7 +205,9 @@ final class PicturePlayer extends UIElement {
         peek(times, seconds);
 
         boolean busy = isHovered() || dragging || typing || speed.isMenuOpen();
-        still = busy || !PictureCommands.plays(canvas) ? 0f : still + seconds;
+        int held = PictureCommands.plays(canvas) ? -1 : PictureCommands.frameOf(canvas);
+        still = busy || held != heldAt ? 0f : still + seconds;
+        heldAt = held;
         setState(RESTING_STATE, still > REST_SECONDS);
     }
 

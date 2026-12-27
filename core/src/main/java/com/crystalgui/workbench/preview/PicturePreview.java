@@ -98,7 +98,8 @@ public final class PicturePreview implements DocumentEditor {
         root.onFocus.connect(event -> {
             if (event.getTarget() == root) root.document().focus().requestPointerFocus(canvas);
         });
-        stage.onMouseMove.attachListener((element, event) -> player.stir(), true, false);
+        stage.onMouseMove.attachListener((element, event) -> player.pointerAt(event.getPosition().x(), event.getPosition().y()), true, false);
+        stage.onMouseLeave.connect(event -> player.rest());
         root.whileConnected(() -> document.model().onChanged().connect(() -> stale = true));
         root.onConnected(() -> root.document().scheduler().every(root, this::tick));
     }

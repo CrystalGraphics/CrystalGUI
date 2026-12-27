@@ -418,6 +418,63 @@ public class FilePreviewTest extends UiDocumentTestBase {
         assertFalse("it plays, from one press", image.playback().paused());
     }
 
+    /** Out of the picture's way once the pointer rests, held or playing, and back for a step. */
+    @Test
+    public void itFadesWhilePausedToo() throws InterruptedException {
+        workbench.openFile(FILM);
+        frames(12);
+        PicturePreview preview = (PicturePreview) workbench.editors().tabFor(EditorInput.of(Resource.of(FILM))).editor();
+        CgImage image = preview.canvas().image();
+        until(() -> image.timeline() != null);
+        frames(3);
+        UIElement player = (UIElement) preview.view().querySelector(".picture-player");
+        clickOn(preview.canvas());
+        image.playback().pause();
+        frames(3);
+        assertFalse(player.hasState("resting"));
+        frames(200);
+        assertTrue(player.hasState("resting"));
+        key(CgKeyCodes.KEY_PERIOD, true);
+        key(CgKeyCodes.KEY_PERIOD, false);
+        frames(2);
+        assertFalse("a step shows where it went", player.hasState("resting"));
+        move(2f, 2f);
+        frames(3);
+        assertTrue("at once when the pointer leaves", player.hasState("resting"));
+    }
+
+    /** A press shows on the way down and up, and a hover fades in: on every button of the player. */
+    @Test
+    public void itsButtonsAnswerToAPress() throws InterruptedException {
+        workbench.openFile(FILM);
+        frames(12);
+        PicturePreview preview = (PicturePreview) workbench.editors().tabFor(EditorInput.of(Resource.of(FILM))).editor();
+        until(() -> preview.canvas().image() != null && preview.canvas().image().timeline() != null);
+        frames(3);
+        for (UIElement button : preview.view().querySelectorAll(".picture-player button")) {
+            int[] at = centreOf(button);
+            String resting = background(button);
+            move(at[0], at[1]);
+            frames(3);
+            String coming = background(button);
+            frames(30);
+            String pointed = background(button);
+            assertFalse(button + " says it is pointed at", pointed.equals(resting));
+            assertFalse(button + " fades there", coming.equals(pointed));
+            press(at[0], at[1]);
+            frames(20);
+            String down = String.valueOf(button.computedStyle().get(StylePropertyRegistry.SCALE));
+            move(2f, 2f);
+            release(2f, 2f);
+            frames(40);
+            assertFalse(button + " goes down", down.equals(String.valueOf(button.computedStyle().get(StylePropertyRegistry.SCALE))));
+        }
+    }
+
+    private static String background(UIElement of) {
+        return String.valueOf(of.computedStyle().get(StylePropertyRegistry.BACKGROUND_COLOR));
+    }
+
     private void hold(int key, int times) {
         for (int i = 0; i < times; i++) {
             document.input().consumeKeyboardEvent(new CgSystemInput.Keyboard.Event((char) 0, key, true, i > 0, 1000 + i * 33));
