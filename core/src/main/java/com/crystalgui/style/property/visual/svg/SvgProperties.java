@@ -113,7 +113,15 @@ public final class SvgProperties {
                 String text = raw.trim().toLowerCase(Locale.ROOT);
                 boolean ok = text.matches("sub|super|top|center|bottom") || LengthPercent.parse(text) != null;
                 return StyleValue.of(raw, ok ? text : null);
-            });
+            }).setAllowTransition(true).setInterpolator(SvgProperties::blendShift);
+
+    /** Two lengths in pixels blend; a keyword or a percentage swaps halfway. */
+    private static String blendShift(String from, String to, float t) {
+        LengthPercent a = LengthPercent.parse(from), b = LengthPercent.parse(to);
+        if (a == null || b == null || a.percent || b.percent) return t < 0.5f ? from : to;
+        float mixed = a.value + (b.value - a.value) * t;
+        return (mixed == (int) mixed ? String.valueOf((int) mixed) : String.valueOf(mixed)) + "px";
+    }
     public static final StyleProperty<MaskType> MASK_TYPE =
             StylePropertyRegistry.create("mask-type", MaskType.class, MaskType.LUMINANCE);
     public static final StyleProperty<StyleColor> STOP_COLOR = StylePropertyRegistry.create(
