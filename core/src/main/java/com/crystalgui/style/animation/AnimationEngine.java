@@ -2583,8 +2583,11 @@ public final class AnimationEngine {
             if (value instanceof CssWideValue<?> wide) {
                 found = keyword(element, property, wide.keyword());
             } else if (value instanceof FontRelative<?> relative && relative.isFontRelative()) {
-                // The size in effect, as the style pass resolves an `em` against: an element need not set its own
-                found = (T) relative.resolveAgainst(element.getStyle().getGeneralGroup().fontSize());
+                // The size in effect, as the style pass resolves an `em` against: an element need not set its own.
+                // On `font-size` itself it is the inherited one.
+                Styleable of = property == StylePropertyRegistry.FONT_SIZE && element.inheritsFrom() != null
+                        ? element.inheritsFrom() : element;
+                found = (T) relative.resolveAgainst(of.getStyle().getGeneralGroup().fontSize());
             } else if (value instanceof CurrentColorValue colour) {
                 // On `color` itself it is the inherited one
                 Styleable of = property == StylePropertyRegistry.COLOR ? element.inheritsFrom() : element;

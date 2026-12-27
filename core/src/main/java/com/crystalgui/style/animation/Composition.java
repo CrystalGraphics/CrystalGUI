@@ -292,6 +292,8 @@ final class Composition {
                 out.add(a.get(i));
             } else {
                 Transform.Op both = pair(a.get(i), b.get(i));
+                // A matrix that cannot be taken apart has nothing to add its parts to
+                if (both == null && a.get(i).kind() == Transform.Kind.MATRIX_3D && b.get(i).kind() == Transform.Kind.MATRIX_3D) return over;
                 if (both == null) return add(under, over);
                 out.add(both);
             }
