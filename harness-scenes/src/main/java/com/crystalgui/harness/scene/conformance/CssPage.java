@@ -67,6 +67,9 @@ final class CssPage implements Page {
             :where(big) { font-size: larger; }
             :where(.wpt-text) { display: inline; }
             :where(br[data-wpt-line]) { height: 1lh; }
+            /* Inside an inline element a br is a preserved newline: a block there breaks nothing */
+            :where(span, a, b, i, em, strong, code, font, u, s, small, big, label, mark) > br:not([data-wpt-line]) { display: inline; }
+            :where(span, a, b, i, em, strong, code, font, u, s, small, big, label, mark) > br:not([data-wpt-line])::before { content: "\\A"; white-space: pre; }
             :where(ruby) { display: ruby; }
             :where(rt) { display: ruby-text; font-size: 50%; line-height: normal; }
             :where(rp) { display: none; }
@@ -85,7 +88,7 @@ final class CssPage implements Page {
 
     private static final String STAGE = """
             .wpt-stage { width: 800px; height: 600px; background-color: #FFFFFF; overflow: hidden; display: block;
-                         pointer-events: none; }
+                         pointer-events: none; isolation: isolate; }
             .wpt-bits { position: fixed !important; left: 640px !important; top: 596px !important; flex-direction: row !important; height: 4px !important; z-index: 2147483647 !important; display: flex !important; }
             .wpt-bit { width: 9px !important; height: 4px !important; display: block !important; }
             .wpt-on { background-color: #000000 !important; }

@@ -277,4 +277,28 @@ public class InlineLayoutTest {
         document.update(400, 300);
         assertTrue(b.box().x() > before);
     }
+
+    /** Two paragraphs of one run each both start at offset 0, so the second is not told apart by going backwards. */
+    @Test
+    public void whatFollowsANewlineInAnElementIsNotCreditedToIt() {
+        UIElement p = new UIElement().addClass("p");
+        UIElement a = new UIElement().addClass("s"), b = new UIElement().addClass("s");
+        a.append(new UIText("one\n"));
+        b.append(new UIText("two"));
+        p.append(a).append(b);
+        styled(".p { display: block; width: 300px; white-space: pre; } .s { display: inline; }", p);
+        assertTrue(b.box().y() > a.box().y());
+        assertTrue(b.box().width() > 0f);
+    }
+
+    @Test
+    public void onTheWebsDefaultsAPseudoElementStartsInline() {
+        UIElement p = new UIElement().addClass("p");
+        p.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
+        UIElement i = new UIElement().addClass("i");
+        i.append(new UIText("b"));
+        p.append(i);
+        styled(".p { width: 300px; font-size: 20px; } .i, .i text { display: inline; } .i::before { content: \"a\"; }", p);
+        assertTrue(p.box().height() < 40f);
+    }
 }
