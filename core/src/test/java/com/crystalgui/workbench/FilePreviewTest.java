@@ -32,6 +32,7 @@ import com.crystalgraphics.serialization.CgStateMap;
 import com.crystalgui.app.crystaleditor.ReferencePaths;
 import com.crystalgui.core.command.CommandContext;
 import com.crystalgui.core.command.Commands;
+import com.crystalgui.core.cursor.Cursor;
 import com.crystalgui.fs.CgPath;
 import com.crystalgui.fs.client.WorkspaceClient;
 import com.crystalgui.fs.project.ProjectRegistry;
@@ -416,6 +417,72 @@ public class FilePreviewTest extends UiDocumentTestBase {
         assertEquals(200, image.playback().positionMs());
         hold(CgKeyCodes.KEY_SPACE, 4);
         assertFalse("it plays, from one press", image.playback().paused());
+    }
+
+    /** Out of the picture's way once the pointer rests, held or playing, and back for a step. */
+    @Test
+    public void itFadesWhilePausedToo() throws InterruptedException {
+        workbench.openFile(FILM);
+        frames(12);
+        PicturePreview preview = (PicturePreview) workbench.editors().tabFor(EditorInput.of(Resource.of(FILM))).editor();
+        CgImage image = preview.canvas().image();
+        until(() -> image.timeline() != null);
+        frames(3);
+        UIElement player = (UIElement) preview.view().querySelector(".picture-player");
+        clickOn(preview.canvas());
+        image.playback().pause();
+        frames(3);
+        assertFalse(player.hasState("resting"));
+        assertFalse(Cursor.NONE == preview.canvas().computedStyle().get(StylePropertyRegistry.CURSOR));
+        frames(200);
+        assertTrue(player.hasState("resting"));
+        assertSame("the pointer goes with it", Cursor.NONE, preview.canvas().computedStyle().get(StylePropertyRegistry.CURSOR));
+        int[] near = centreOf(preview.canvas());
+        move(near[0] + 5, near[1]);
+        frames(3);
+        assertFalse(player.hasState("resting"));
+        assertFalse(Cursor.NONE == preview.canvas().computedStyle().get(StylePropertyRegistry.CURSOR));
+        frames(200);
+        key(CgKeyCodes.KEY_PERIOD, true);
+        key(CgKeyCodes.KEY_PERIOD, false);
+        frames(2);
+        assertFalse("a step shows where it went", player.hasState("resting"));
+        move(2f, 2f);
+        frames(3);
+        assertTrue("at once when the pointer leaves", player.hasState("resting"));
+    }
+
+    /** A hover fades in on every button of the player, and only the play button dips when it is pressed. */
+    @Test
+    public void itsButtonsAnswerToAPress() throws InterruptedException {
+        workbench.openFile(FILM);
+        frames(12);
+        PicturePreview preview = (PicturePreview) workbench.editors().tabFor(EditorInput.of(Resource.of(FILM))).editor();
+        until(() -> preview.canvas().image() != null && preview.canvas().image().timeline() != null);
+        frames(3);
+        for (UIElement button : preview.view().querySelectorAll(".picture-player button")) {
+            int[] at = centreOf(button);
+            String resting = background(button);
+            move(at[0], at[1]);
+            frames(3);
+            String coming = background(button);
+            frames(30);
+            String pointed = background(button);
+            assertFalse(button + " says it is pointed at", pointed.equals(resting));
+            assertFalse(button + " fades there", coming.equals(pointed));
+            press(at[0], at[1]);
+            frames(20);
+            String down = String.valueOf(button.computedStyle().get(StylePropertyRegistry.SCALE));
+            move(2f, 2f);
+            release(2f, 2f);
+            frames(40);
+            boolean dipped = !down.equals(String.valueOf(button.computedStyle().get(StylePropertyRegistry.SCALE)));
+            assertEquals(button + " dips", button.hasClass("picture-player-play"), dipped);
+        }
+    }
+
+    private static String background(UIElement of) {
+        return String.valueOf(of.computedStyle().get(StylePropertyRegistry.BACKGROUND_COLOR));
     }
 
     private void hold(int key, int times) {
