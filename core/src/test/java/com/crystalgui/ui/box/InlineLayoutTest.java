@@ -301,4 +301,18 @@ public class InlineLayoutTest {
         styled(".p { width: 300px; font-size: 20px; } .i, .i text { display: inline; } .i::before { content: \"a\"; }", p);
         assertTrue(p.box().height() < 40f);
     }
+
+    @Test
+    public void onTheWebsDefaultsPreservedSpacesAtTheStartOfALineStay() {
+        UIElement p = new UIElement().addClass("p"), q = new UIElement().addClass("p");
+        p.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
+        q.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
+        UIText afterBare = new UIText("y"), afterIndented = new UIText("y");
+        p.append(new UIText("x")).append(afterBare);
+        q.append(new UIText("    x")).append(afterIndented);
+        UIElement root = new UIElement();
+        root.append(p).append(q);
+        styled(".p { width: 300px; white-space: pre; } .p text { display: inline; }", root);
+        assertTrue(afterIndented.box().x() > afterBare.box().x() + 4f);
+    }
 }
