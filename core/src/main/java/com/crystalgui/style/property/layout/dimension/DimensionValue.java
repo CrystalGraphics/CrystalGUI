@@ -126,13 +126,15 @@ public class DimensionValue extends StyleValue<TaffyDimension> implements FontRe
         if (any && SIZE.matcher(written).find()) return null;
         // `size` is the basis: a percentage of it, whose basis is the size
         String sized = SIZE.matcher(written).replaceAll("100%");
-        String wrapped = sized.startsWith("calc(") || CssMath.is(sized) ? sized : "calc(" + sized + ")";
+        // Always: `sign(size) * size` starts with a function and is more than it
+        String wrapped = "calc(" + sized + ")";
         CalcExpression expression = CssMath.ofBasis(wrapped);
         if (expression == null) return null;
         // With no basis, a percentage in the expression is of the container
         if (any) return parse(wrapped);
         // Never by putting the inner text where `size` stands: that doubles with every level that says it twice
-        TaffyDimension basis = nested ? calcSize(basisText) : parse(basisText);
+        TaffyDimension basis = nested ? calcSize(basisText)
+                : basisText.equals("content") ? TaffyDimension.content() : parse(basisText);
         if (basis == null) return null;
         if (basis.isLength()) return TaffyDimension.length(expression.resolve(basis.getValue()));
         if (basis.isPercent()) {

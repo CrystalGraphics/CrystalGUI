@@ -1,5 +1,6 @@
 package com.crystalgui.style.property.layout;
 
+import java.util.function.Predicate;
 import com.crystalgui.style.property.layout.grid.GridValue;
 import java.util.Locale;
 import com.crystalgui.style.property.LineWidthKeywords;
@@ -167,19 +168,22 @@ public class LayoutProperties {
         return value == Math.rint(value) ? String.valueOf((long) value) : String.valueOf(value);
     }
 
+    /** {@code calc-size(content, …)}, which only {@code flex-basis} takes. */
+    private static final Predicate<String> CONTENT_BASIS = raw -> raw.toLowerCase(Locale.ROOT).contains("calc-size(content");
+
     public static final StyleProperty<TaffyDimension> WIDTH = create("width", TaffyDimension.auto())
-            .refusing(CssRefusals.NEGATIVE);
+            .refusing(CssRefusals.NEGATIVE.or(CONTENT_BASIS));
 
     public static final StyleProperty<TaffyDimension> HEIGHT = create("height", TaffyDimension.auto())
-            .refusing(CssRefusals.NEGATIVE);
+            .refusing(CssRefusals.NEGATIVE.or(CONTENT_BASIS));
 
     public static final StyleProperty<TaffyDimension> MIN_WIDTH = create("min-width", TaffyDimension.ZERO)
-            .refusing(CssRefusals.NEGATIVE).webInitial(TaffyDimension.AUTO);
+            .refusing(CssRefusals.NEGATIVE.or(CONTENT_BASIS)).webInitial(TaffyDimension.AUTO);
     public static final StyleProperty<TaffyDimension> MIN_HEIGHT = create("min-height", TaffyDimension.ZERO)
-            .refusing(CssRefusals.NEGATIVE).webInitial(TaffyDimension.AUTO);
+            .refusing(CssRefusals.NEGATIVE.or(CONTENT_BASIS)).webInitial(TaffyDimension.AUTO);
 
-    public static final StyleProperty<TaffyDimension> MAX_WIDTH = maximum(create("max-width", TaffyDimension.auto()));
-    public static final StyleProperty<TaffyDimension> MAX_HEIGHT = maximum(create("max-height", TaffyDimension.auto()));
+    public static final StyleProperty<TaffyDimension> MAX_WIDTH = maximum(create("max-width", TaffyDimension.auto())).refusing(CONTENT_BASIS);
+    public static final StyleProperty<TaffyDimension> MAX_HEIGHT = maximum(create("max-height", TaffyDimension.auto())).refusing(CONTENT_BASIS);
 
     public static final StyleProperty<Float> ASPECT_RATIO = StylePropertyRegistry.create(new AutoFloatProperty("aspect-ratio", Float.NaN))
             .parsing(CssNumbers::ratio).setWriter(value -> Float.isNaN(value) ? "auto" : String.valueOf(value))

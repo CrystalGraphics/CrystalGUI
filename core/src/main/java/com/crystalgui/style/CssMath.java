@@ -162,7 +162,7 @@ public final class CssMath {
         Term term = whole(function);
         if (term == null || term.type == Type.MIXED) return null;
         // A colour channel reads its own, where an infinite hue is 0
-        if (term.type == Type.NUMBER && !Double.isFinite(term.value)) return null;
+        if (term.type == Type.NUMBER && Double.isInfinite(term.value)) return null;
         // As CSS computes it at the top of an expression: NaN is 0, and infinity is as far as a browser goes
         float value = Double.isNaN(term.value) ? 0f : (float) Math.max(-HUGE, Math.min(HUGE, term.value));
         String number = value == Math.rint(value) && Math.abs(value) < 1e9f ? String.valueOf((long) value)
@@ -290,7 +290,7 @@ public final class CssMath {
                 else return null;
             } else if (take("/")) {
                 Term right = factor();
-                if (right == null || right.type != Type.NUMBER || right.value == 0d) return null;
+                if (right == null || right.type != Type.NUMBER) return null;
                 left = scaled(left, 1d / right.value);
             } else {
                 // what follows may be a `+`, which needs the space before it

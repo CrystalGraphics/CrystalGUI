@@ -3,12 +3,3 @@ css/css-align/inheritance.html
 css/css-anchor-position/at-position-try-parse.html
   takes rule @position-try --foo { top: 1px; }
   takes rule @position-try --foo { backround-color: green; }
-css/css-easing/linear-timing-functions-syntax.html
-  takes animation-timing-function: linear(calc(0/0), 1)
-css/css-flexbox/flex-shorthand-calc.html
-  expands flex: sign(1em - 1px) sibling-index()
-css/css-grid/parsing/grid-area-valid.html
-  takes grid-column-start: span calc(sibling-index() - 2)
-css/css-values/calc-size/calc-size-parsing.html
-  takes width: calc-size(10px, sign(size) * size)
-  takes flex-basis: calc-size(content, size)

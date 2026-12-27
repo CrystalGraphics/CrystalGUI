@@ -141,7 +141,10 @@ public class ReadingConformanceTest {
                 names.add(name);
             }
             UIDocument document = document("#actual { " + property + ": " + value + " } #expected { " + longhands + " }");
-            UIElement actual = element(document, "actual"), expected = element(document, "expected");
+            // Each the only child of its parent, so sibling-index() is the same for both
+            UIElement actual = new UIElement().setId("actual"), expected = new UIElement().setId("expected");
+            element(document, "first").append(actual);
+            element(document, "second").append(expected);
             document.update(800f, 600f);
             for (String name : names) {
                 String problem = differs(name, actual, expected);
@@ -270,8 +273,8 @@ public class ReadingConformanceTest {
 
     /** Whether one declaration is taken. A value no property reads is kept as one that comes to nothing, so it is asked. */
     static boolean takes(String property, String value) {
-        // random() is worked out for an element, so only a sheet can say what it takes
-        if (value.contains("random(")) {
+        // random() and sibling-index() are worked out for an element, so only a sheet can say what it takes
+        if (value.contains("random(") || value.contains("sibling-")) {
             StyleSheet sheet = kept("a { " + property + ": " + value + " }");
             List<StyleRule.Declaration> read = sheet.getRules().stream().flatMap(rule -> rule.declarations().stream()).toList();
             return warned == 0 && !read.isEmpty() && read.stream().allMatch(each -> each.value().compute() != null);
