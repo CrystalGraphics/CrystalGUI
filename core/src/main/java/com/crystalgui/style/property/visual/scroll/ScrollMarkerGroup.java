@@ -27,7 +27,7 @@ public record ScrollMarkerGroup(boolean generates, boolean before, @Nullable Str
         if (words.length == 1 && words[0].equals("none")) return NONE;
         // The side first, then how it reads
         if (words.length > 2 || !words[0].equals("before") && !words[0].equals("after")) return null;
-        String mode = words.length == 2 ? words[1] : null;
+        String mode = words.length == 2 ? words[1] : "links";
         if (mode != null && !mode.equals("links") && !mode.equals("tabs")) return null;
         return new ScrollMarkerGroup(true, words[0].equals("before"), mode);
     }

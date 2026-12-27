@@ -1781,10 +1781,10 @@ public final class StyleEngine {
                 boolean lines = isFontRelative(value) && FontUnits.ofLines(value.rawValue);
                 if (glyphs || lines) {
                     fontUnitsUsed = true;
-                    boolean sizing = each.slot().property() == StylePropertyRegistry.FONT_SIZE;
+                    boolean sizing = ofFontAround(each.slot().property());
                     long units = 0L;
                     float line = 0f;
-                    // `ex` and `ch` are of the element's font, and in `font-size` of the one around it
+                    // `ex` and `ch` are of the element's font, and in a `font-*` property of the one around it
                     if (glyphs && sizing) units = parentUnits = FontUnits.of(element.inheritsFrom());
                     else if (glyphs) units = fontUnits = FontUnits.of(element);
                     // `lh` is of the element's line, and in `font-size` and `line-height` of the one around it
@@ -1802,8 +1802,8 @@ public final class StyleEngine {
                     value = each.slot().property().valueParser.parse(FontUnits.inEm(value.rawValue, units, line));
                 }
                 float against = fontSize;
-                // `font-size` itself is of the size around the element, not of its own
-                if (each.slot().property() == StylePropertyRegistry.FONT_SIZE && isFontRelative(value)) {
+                // A `font-*` property is of the size around the element, not of its own, as `font-size` is
+                if (ofFontAround(each.slot().property()) && isFontRelative(value)) {
                     against = inheritedSize(element);
                     inheritedBits = Float.floatToIntBits(against);
                 }
@@ -1937,6 +1937,10 @@ public final class StyleEngine {
 
     /** {@code value} with {@code environment}'s variables; null, and said why, when that comes to nothing. */
     @Nullable
+    private static boolean ofFontAround(StyleProperty<?> property) {
+        return property.name.startsWith("font-");
+    }
+
     private static StyleValue<?> valueIn(Styleable element, StyleValue<?> value, StyleEnvironment environment) {
         if (!(value instanceof DeferredValue<?> deferred)) return value;
         StyleValue<?> resolved = deferred.resolve(environment);

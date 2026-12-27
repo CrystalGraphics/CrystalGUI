@@ -1,6 +1,7 @@
 package com.crystalgui.style;
 
 import org.jetbrains.annotations.Nullable;
+import dev.vfyjxf.taffy.style.CalcExpression;
 import dev.vfyjxf.taffy.style.TableStyle;
 import com.crystalgui.style.property.layout.grid.Grid;
 import com.crystalgui.style.property.layout.grid.GridAuto;
@@ -646,9 +647,18 @@ public class TaffyBridge {
      * variant) — the style properties feeding them are {@code LengthPercentageAuto} (shared type with
      * margin/inset), so this converts at the write boundary. AUTO itself has no LengthPercentage
      * equivalent; falls back to zero. */
+    /** A padding's, border's or gap's math: CSS holds what comes out below zero at zero. */
+    private record AtLeastZero(CalcExpression of) implements CalcExpression {
+        @Override
+        public float resolve(float basis) {
+            return Math.max(0f, of.resolve(basis));
+        }
+    }
+
     private static LengthPercentage toLP(LengthPercentageAuto lpa) {
         if (lpa.isPercent()) return LengthPercentage.percent(lpa.getValue());
         if (lpa.isLength()) return LengthPercentage.length(lpa.getValue());
+        if (lpa.isCalc()) return LengthPercentage.calc(new AtLeastZero(lpa.getCalcExpression()));
         return LengthPercentage.ZERO;
     }
 
@@ -713,6 +723,7 @@ public class TaffyBridge {
         public static LengthPercentage toLP(LengthPercentageAuto lpa) {
             if (lpa.isPercent()) return LengthPercentage.percent(lpa.getValue());
             if (lpa.isLength()) return LengthPercentage.length(lpa.getValue());
+            if (lpa.isCalc()) return LengthPercentage.calc(new AtLeastZero(lpa.getCalcExpression()));
             return LengthPercentage.ZERO;
         }
     }

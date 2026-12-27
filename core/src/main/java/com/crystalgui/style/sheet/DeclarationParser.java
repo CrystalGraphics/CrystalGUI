@@ -102,10 +102,20 @@ public final class DeclarationParser {
         return value;
     }
 
+    /** A function's name with escapes in it, as {@code r\gb(} is, read: the value parsers match it as written. */
+    private static String functionNames(String value) {
+        if (value.indexOf('\\') < 0 || value.indexOf('"') >= 0 || value.indexOf('\'') >= 0) return value;
+        return ESCAPED_FUNCTION.matcher(value)
+                .replaceAll(found -> Matcher.quoteReplacement(CssParsingUtil.unescape(found.group())));
+    }
+
+    private static final Pattern ESCAPED_FUNCTION = Pattern.compile(
+            "(?:[\\w-]|\\\\(?:[0-9a-fA-F]{1,6}\\s?|[^0-9a-fA-F\\s]))*\\\\(?:[0-9a-fA-F]{1,6}\\s?|[^0-9a-fA-F\\s])[\\w-]*(?=\\()");
+
     private static void parseNamed(List<StyleRule.Declaration> out, CssSyntax.Declaration declared, SourcePlace place) {
         // A custom property never comes here: every other name ignores case
         String name = declared.name().toLowerCase(Locale.ROOT);
-        String value = closed(declared.value());
+        String value = functionNames(closed(declared.value()));
         boolean important = declared.important();
 
         if (value.toLowerCase(Locale.ROOT).contains("env(")) value = environment(value);
@@ -238,10 +248,12 @@ public final class DeclarationParser {
         StyleRule.Declaration read = viewport ? inViewport(property, null, value, important)
                 : declaration(property, value, text, important, place);
         if (!viewport && text == null && MATH.matcher(declared.value()).find() && read.value() instanceof FontRelative<?> em
-                && em.isFontRelative() && !value.contains("%") && FontRelative.mentionsEm(value)) {
+                && em.isFontRelative() && (!value.contains("%") || value.startsWith("circle(") || value.startsWith("ellipse("))
+                && FontRelative.mentionsEm(value)) {
             read = heldInRange(property, value, important);
-        } else if (!viewport && text == null && waitsForTheFont(value) && read.value().compute() == null
-                && property.valueParser.parse(inReferenceFont(value)).compute() != null) {
+        } else if (!viewport && text == null && COMPUTES.matcher(declared.value()).find() && waitsForTheFont(value)
+                && read.value().compute() == null
+                && held(property, FontRelative.inPixels(declared.value(), FontRelative.REFERENCE_FONT_SIZE)) != null) {
             // Math that mixes em and pixels, which only the element's font size can add up
             read = heldInRange(property, value, important);
         }
@@ -255,6 +267,9 @@ public final class DeclarationParser {
     private static final int[] FLOORS = {0, 1};
 
     private static final Pattern MATH = Pattern.compile("(?i)(?<![\\w-])(?:calc|min|max|clamp)\\(");
+
+    /** Math a range is held for: {@link #MATH}, and {@code sign()}. */
+    private static final Pattern COMPUTES = Pattern.compile("(?i)(?<![\\w-])(?:calc|min|max|clamp|sign)\\(");
 
     private static final Pattern LITERAL = Pattern.compile("(-?[\\d.]+(?:e[+-]?\\d+)?)([a-zA-Z%]*)");
 
@@ -397,14 +412,29 @@ public final class DeclarationParser {
 
     /** Math in {@code em} comes out of range only once the font size is known, and is clamped there. */
     private static <T> StyleRule.Declaration heldInRange(StyleProperty<T> property, String value, boolean important) {
-        return new StyleRule.Declaration(property, new FontRelativeValue<>(value, pixels -> {
-            T computed = property.valueParser.parse(CssMath.fold(pixels)).compute();
-            // The last first: a shadow's blur follows its offsets, which may be negative
-            for (String held = atZero(pixels); computed == null && held != null; held = atZero(held)) {
-                computed = property.valueParser.parse(held).compute();
-            }
-            return computed;
-        }), important);
+        return new StyleRule.Declaration(property,
+                new FontRelativeValue<>(value, pixels -> held(property, pixels)), important);
+    }
+
+    /** What {@code pixels} comes to, its math held to the property's range where that takes it, or null. */
+    @Nullable
+    private static <T> T held(StyleProperty<T> property, String pixels) {
+        T computed = property.valueParser.parse(CssMath.fold(pixels)).compute();
+        // One alone first: a gradient's radius is held without moving a centre left of its box
+        for (Matcher negative = NEGATIVE.matcher(pixels); computed == null && negative.find(); ) {
+            computed = property.valueParser.parse(pixels.substring(0, negative.start()) + "0"
+                    + pixels.substring(negative.end())).compute();
+        }
+        // The last first: a shadow's blur follows its offsets, which may be negative
+        for (String zeroed = atZero(pixels); computed == null && zeroed != null; zeroed = atZero(zeroed)) {
+            computed = property.valueParser.parse(zeroed).compute();
+        }
+        if (computed == null && MATH.matcher(pixels).find()) {
+            computed = property.valueParser.parse(clamped(property, pixels, CssMath.fold(pixels))).compute();
+            // `steps()` that jumps at neither end takes at least 2
+            if (computed == null) computed = property.valueParser.parse(atLeast(pixels, 2)).compute();
+        }
+        return computed;
     }
 
     private static boolean waitsForTheFont(String value) {

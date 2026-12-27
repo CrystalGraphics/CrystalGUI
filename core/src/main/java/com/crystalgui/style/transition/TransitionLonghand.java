@@ -4,6 +4,7 @@ import com.crystalgui.style.CssParsingUtil;
 import com.crystalgui.style.property.StyleValue;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Locale;
 import java.util.List;
 import java.util.function.Predicate;
 
@@ -29,7 +30,10 @@ public final class TransitionLonghand extends StyleValue<List<String>> {
     @Nullable
     protected List<String> doCompute(String raw) {
         if (raw.trim().equalsIgnoreCase("initial")) return List.of();
-        List<String> out = CssParsingUtil.splitTopLevelCommas(raw).stream().map(String::trim).toList();
+        // The keywords compute to lower case, a property's name keeps its own
+        List<String> out = CssParsingUtil.splitTopLevelCommas(raw).stream().map(String::trim)
+                .map(item -> item.equalsIgnoreCase("all") || item.equalsIgnoreCase("none")
+                        ? item.toLowerCase(Locale.ROOT) : item).toList();
         // `none` stands alone, in whichever list it is
         if (out.size() > 1 && out.stream().anyMatch(item -> item.equalsIgnoreCase("none"))) return null;
         return out.isEmpty() || !out.stream().allMatch(accepts) ? null : out;

@@ -2,6 +2,7 @@ package com.crystalgui.style.property.visual.compat;
 
 import com.crystalgraphics.api.paint.CgColor;
 import com.crystalgui.style.property.FontRelative;
+import java.math.BigDecimal;
 import java.util.Collections;
 import java.util.regex.Pattern;
 import java.util.regex.Matcher;
@@ -305,7 +306,10 @@ public final class WebCompat {
     private static String threshold(String value) {
         float number = value.endsWith("%") ? Float.parseFloat(value.substring(0, value.length() - 1)) / 100f
                 : Float.parseFloat(value);
-        return number <= 0f ? "0" : number >= 1f ? "1" : value;
+        if (number <= 0f) return "0";
+        if (number >= 1f) return "1";
+        // A percentage computes to its number
+        return value.endsWith("%") ? new BigDecimal(Float.toString(number)).stripTrailingZeros().toPlainString() : value;
     }
 
     private static String canonical(String value) {

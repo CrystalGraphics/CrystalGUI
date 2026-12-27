@@ -35,6 +35,7 @@ import com.crystalgraphics.api.paint.CgCssColors;
 import com.crystalgraphics.svg.parse.SvgPathData;
 import com.crystalgraphics.easing.CgEasing;
 import com.crystalgui.style.transition.CssTimingFunction;
+import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.UIElement;
 
 import dev.vfyjxf.taffy.style.GridRepetition;
@@ -130,7 +131,8 @@ public class ComputedConformanceTest {
         }
         if (value instanceof List<?> items && property.name.startsWith("animation-range-")) {
             String whole = property.name.endsWith("start") ? "0%" : "100%";
-            return items.stream().map(item -> edge((String) item, whole)).toList().toString();
+            float size = element.computedStyle().get(StylePropertyRegistry.FONT_SIZE);
+            return items.stream().map(item -> edge(pixels((String) item, size), whole)).toList().toString();
         }
         if (property.name.equals("line-height")) {
             float size = element.computedStyle().get(StylePropertyRegistry.FONT_SIZE);
@@ -156,7 +158,12 @@ public class ComputedConformanceTest {
         }
         String text = pixels(paths(ReadingConformanceTest.text(element, property)),
                 element.computedStyle().get(StylePropertyRegistry.FONT_SIZE));
-        if (property.name.endsWith("-shadow") || property.name.endsWith("rule-color")) {
+        // A share of the container, and `auto`, are answered with what layout made of them
+        if (element.box() != null && (text.contains("%") || text.startsWith("calc") || text.equals("auto") || text.endsWith("-content"))) {
+            String laid = laidOut(element.box(), property.name, text);
+            if (laid != null) return laid;
+        }
+        if (property.name.endsWith("-shadow") || property.name.endsWith("rule-color") || property.name.equals("stroke-color")) {
             return colors(text, element.computedStyle().get(StylePropertyRegistry.COLOR));
         }
         // A rectangle kept as text, as offset-path keeps it
@@ -170,13 +177,34 @@ public class ComputedConformanceTest {
         text = points(text).replace("symbols(symbolic ", "symbols(");
         if (text.contains("-gradient(")) text = colors(text, element.computedStyle().get(StylePropertyRegistry.COLOR));
         if (property.name.equals("border-shape")) return defaultBoxes(text.replace("(closest-side at 50% 50%)", "()"));
+        // `auto` computes to no time where nothing drives the animation
+        if (property.name.equals("animation-duration")) return seconds(text.replace("auto", "0s"));
         if (property.name.endsWith("duration") || property.name.endsWith("delay")) return seconds(text);
         // The long form of a keyword CSS writes short
         if (property.name.equals("text-emphasis-style")) return text.replace("filled ", "");
         if (property.name.equals("text-emphasis-position")) return text.replace(" right", "");
         if (property.name.equals("text-fit")) return text.replace(" consistent", "");
-        if (property.name.equals("margin-trim")) return text.replace("block-start block-end", "block");
-        if (property.name.equals("contain")) return text.replace("style layout paint", "content");
+        if (property.name.equals("margin-trim")) {
+            return text.replace("block-start block-end", "block").replace("block-end block-start", "block");
+        }
+        if (property.name.equals("contain")) {
+            return text.replace("style layout paint", "content").replace("size content", "strict");
+        }
+        if (property.name.equals("text-size-adjust")) return text.replace("none", "100%");
+        // A gradient a text property keeps as written is the same one `background-image` reads it as
+        if ((property.name.equals("shape-outside") || property.name.equals("content")) && text.contains("-gradient(")) {
+            String read = written(StylePropertyRegistry.BACKGROUND_IMAGE, text);
+            if (read != null) return read;
+        }
+        // A corner is one corner in either order
+        if (text.contains("-gradient(to ")) {
+            return text.replace("to top right", "to right top").replace("to bottom right", "to right bottom")
+                    .replace("to top left", "to left top").replace("to bottom left", "to left bottom");
+        }
+        // A name is one name however it is escaped or quoted
+        if (property.name.equals("animation-name") || property.name.startsWith("grid-")) {
+            return CssParsingUtil.unescape(text).replace("\"", "");
+        }
         if (property.name.startsWith("animation-range-") && text.equals("[0]")) return "[0px]";
         if (property.name.equals("filter")) return colors(text, element.computedStyle().get(StylePropertyRegistry.COLOR));
         // A name written as a string is that name, and a language tag's padding says nothing
@@ -187,6 +215,32 @@ public class ComputedConformanceTest {
         if (property.name.equals("font-palette")) return shares(text);
         if (property.name.equals("dynamic-range-limit") && text.startsWith("dynamic-range-limit-mix(")) return range(text);
         return text;
+    }
+
+    /** {@code text} as {@code property} writes it, or null where it takes none of it. */
+    private static <T> String written(StyleProperty<T> property, String text) {
+        T value = property.valueParser.parse(text).compute();
+        return value == null ? null : property.write(value);
+    }
+
+    private static String laidOut(Box box, String name, String written) {
+        Float pixels = switch (name) {
+            case "padding-top" -> box.padding().top;
+            case "padding-right" -> box.padding().right;
+            case "padding-bottom" -> box.padding().bottom;
+            case "padding-left" -> box.padding().left;
+            case "margin-top" -> box.margin().top;
+            case "margin-right" -> box.margin().right;
+            case "margin-bottom" -> box.margin().bottom;
+            case "margin-left" -> box.margin().left;
+            case "width" -> box.contentBoxWidth();
+            case "height" -> box.contentBoxHeight();
+            case "min-width", "min-height" -> written.equals("auto") ? 0f : null;
+            // A positioned box's resolved inset is from its containing block's padding edge
+            case "left" -> box.placedIn() == null ? null : box.x() - box.placedIn().border().left - box.margin().left;
+            default -> null;
+        };
+        return pixels == null ? null : BigDecimal.valueOf(Math.round(pixels * 100f), 2).stripTrailingZeros().toPlainString() + "px";
     }
 
     /** By tag, the last of a tag winning. */
@@ -248,6 +302,12 @@ public class ComputedConformanceTest {
         while (found.find()) shapes.add(new String[]{found.group(1), found.group(2)});
         if (shapes.isEmpty()) return text;
         if (shapes.size() == 2 && Arrays.equals(shapes.get(0), shapes.get(1))) shapes.remove(1);
+        if (shapes.size() == 2 && shapes.get(0)[0].equals(shapes.get(1)[0])
+                && (shapes.get(0)[1] == null || shapes.get(0)[1].equals("border-box"))
+                && (shapes.get(1)[1] == null || shapes.get(1)[1].equals("padding-box"))) {
+            shapes.remove(1);
+            shapes.get(0)[1] = null;
+        }
         StringBuilder out = new StringBuilder();
         for (int i = 0; i < shapes.size(); i++) {
             String usual = shapes.size() == 1 ? "half-border-box" : i == 0 ? "border-box" : "padding-box";
@@ -389,6 +449,8 @@ public class ComputedConformanceTest {
 
     private static String edge(String item, String whole) {
         String[] words = item.trim().split("\\s+");
+        for (int i = 0; i < words.length; i++) if (words[i].equals("0")) words[i] = "0px";
+        item = String.join(" ", words);
         if (words.length == 2 && words[1].equals(whole)) return words[0];
         return words.length == 1 && words[0].equals(whole) ? "normal" : item;
     }

@@ -1,6 +1,7 @@
 package com.crystalgui.style;
 
 import dev.vfyjxf.taffy.style.AlignItems;
+import com.crystalgui.style.property.visual.Overflow;
 import com.crystalgui.style.property.layout.LayoutProperties;
 import com.crystalgui.style.property.StyleSlot;
 import com.crystalgui.style.property.CssWide;
@@ -103,6 +104,8 @@ public final class ComputedStyle {
             Object justify = out.get(LayoutProperties.JUSTIFY_ITEMS);
             if (justify == null || justify == AlignItems.AUTO) out.put(LayoutProperties.JUSTIFY_ITEMS, above);
         }
+        // The web's pairing, so only where the web's values were chosen: it clips what an app lets stick out
+        if (style.webDefaultsInside()) scrollBothAxes(out);
         Object zoom = out.get(StylePropertyRegistry.ZOOM);
         // The parent's array itself where this element adds no name to it: most elements
         StyleProperty<?>[] inherited = inheritFrom == null ? NONE_INHERITED : inheritFrom.inherited;
@@ -128,6 +131,14 @@ public final class ComputedStyle {
      * float device = style.effectiveZoom() * cssPixels;
      * }</pre>
      */
+    /** Beside an axis that scrolls, {@code visible} computes to {@code auto}; {@code clip} stays, as in Chrome. */
+    private static void scrollBothAxes(Map<StyleProperty<?>, Object> out) {
+        Object x = out.get(StylePropertyRegistry.OVERFLOW_X), y = out.get(StylePropertyRegistry.OVERFLOW_Y);
+        boolean across = x != null && ((Overflow) x).isScrollContainer(), down = y != null && ((Overflow) y).isScrollContainer();
+        if (across == down || (across ? y : x) == Overflow.CLIP) return;
+        out.put(across ? StylePropertyRegistry.OVERFLOW_Y : StylePropertyRegistry.OVERFLOW_X, Overflow.AUTO);
+    }
+
     public float effectiveZoom() {
         return effectiveZoom;
     }

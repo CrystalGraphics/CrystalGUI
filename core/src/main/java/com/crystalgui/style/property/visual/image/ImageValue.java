@@ -306,7 +306,8 @@ public class ImageValue extends StyleValue<CgUiImage> implements FontRelative<Cg
 
     @Nullable
     private static Gradient.Conic conicShape(String head) {
-        String[] tokens = head.split("\\s+");
+        String[] tokens = CssParsingUtil.splitTopLevelSpaces(head).toArray(new String[0]);
+        if (tokens.length == 0) return null;
         int i = 0;
         float from = 0f;
         if (tokens[0].equals("from")) {
@@ -329,7 +330,8 @@ public class ImageValue extends StyleValue<CgUiImage> implements FontRelative<Cg
 
     @Nullable
     private static Gradient.Radial radialShape(String head) {
-        String[] tokens = head.split("\\s+");
+        String[] tokens = CssParsingUtil.splitTopLevelSpaces(head).toArray(new String[0]);
+        if (tokens.length == 0) return null;
         int at = -1;
         for (int i = 0; i < tokens.length; i++) {
             if (tokens[i].equals("at")) {
@@ -384,9 +386,10 @@ public class ImageValue extends StyleValue<CgUiImage> implements FontRelative<Cg
                 boolean across = side.equals("left") || side.equals("right");
                 boolean far = side.equals("right") || side.equals("bottom");
                 if (in == null || !across && !side.equals("top") && !side.equals("bottom")) return null;
-                // Pixels in from the far side are a share and pixels at once, which a centre cannot hold
-                if (far && !in.percent()) return null;
-                if (far) in = new Gradient.Length(1f - in.value(), true);
+                if (far) {
+                    in = in.percent() ? new Gradient.Length(1f - in.value(), true)
+                            : in.value() == 0f ? new Gradient.Length(1f, true) : new Gradient.Length(1f, true, -in.value());
+                }
                 if ((across ? x : y) != null) return null;
                 if (across) x = in;
                 else y = in;
@@ -424,6 +427,13 @@ public class ImageValue extends StyleValue<CgUiImage> implements FontRelative<Cg
     /** As {@link #length}, negative too: a centre may be outside the box. */
     @Nullable
     private static Gradient.Length signed(String token) {
+        if (token.startsWith("calc(")) {
+            // A share and pixels, as `calc(100% - 10px)`
+            CalcExpression mixed = CssMath.mixed(token);
+            if (mixed == null) return null;
+            float offset = mixed.resolve(0f);
+            return new Gradient.Length((mixed.resolve(100f) - offset) / 100f, true, offset);
+        }
         boolean percent = token.endsWith("%");
         Float value = percent ? fraction(token.substring(0, token.length() - 1)) : number(token);
         return value == null ? null : new Gradient.Length(value, percent);
