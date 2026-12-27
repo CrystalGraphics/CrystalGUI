@@ -259,12 +259,7 @@ css/css-ui/parsing/cursor-invalid.html
 css/css-ui/parsing/outline-offset-invalid.html
   refuses outline-offset: 2px 3px
 css/css-values/calc-size/calc-size-parsing.html
-  takes width: calc-size(any, 25em)
   takes width: calc-size(10px, sign(size) * size)
-  takes width: calc-size(30px, 25em)
-  takes width: calc-size(calc-size(any, 30px), 25em)
-  takes width: calc-size(calc-size(2in, 30px), 25em)
-  takes width: calc-size(calc-size(min-content, 30px), 25em)
   takes flex-basis: calc-size(content, size)
 css/css-writing-modes/inheritance.html
   direction is inherited
