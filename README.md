@@ -67,7 +67,7 @@ We give CrystalGUI and Chrome the same tests, and compare the answers. **We didn
 | **Text** | [Unicode](tools/conformance/README.md#unicodes-tests-for-text) | **100%** (604,696 of 604,696) | letters run in the right direction, and lines, words and characters end where Unicode says they do |
 | **Reading&nbsp;CSS** | [the browser makers](tools/conformance/README.md#web-platform-tests-the-browsers-own-tests) | **100%** (29,342 of 29,342) | a value, a selector or a rule is accepted or refused, as in Chrome |
 | **Computed&nbsp;values** | [the browser makers](tools/conformance/README.md#web-platform-tests-the-browsers-own-tests) | **100%** (14,492 of 14,492) | a value is worked out to the same answer as Chrome's, such as `calc(10px - 0.5em)` in `40px` text, which is `-10px` |
-| **Movement** | [the browser makers](tools/conformance/README.md#web-platform-tests-the-browsers-own-tests) | **99%** (53,978 of 53,980) | partway through an animation or a transition, the value is the same as Chrome's |
+| **Movement** | [the browser makers](tools/conformance/README.md#web-platform-tests-the-browsers-own-tests) | **100%** (53,980 of 53,980) | partway through an animation or a transition, the value is the same as Chrome's |
 | **Flexbox** | [Taffy](tools/conformance/README.md#taffys-tests-for-layout) | **100%** (711 of 711) | every element is where Chrome puts it, to within a pixel |
 | **Grid** | [Taffy, and the browser makers](tools/conformance/README.md#taffys-tests-for-layout) | **100%** (713 of 713) | the same |
 | **SVG&nbsp;pictures** | [the browser makers and the W3C](tools/conformance/README.md#web-platform-tests-the-browsers-own-tests) | **75%** (570 of 753) | our picture is the one the test asks for, and matches Chrome's |
@@ -184,7 +184,7 @@ built masonry, tables, columns, floats and anchored popups around it.
 Without animation, a UI jumps from one look to the next: a menu is closed, and then it's open. Here, the menu slides out, a
 card flips over, and one page turns into another, so people can see what changed and where it went. We check our
 animations against Chrome's with [the tests that browser makers share](https://github.com/web-platform-tests/wpt), at 53,980 moments partway
-through a change. **Today, 99% of them come out [exactly right](#how-close-is-it-to-chrome).**
+through a change. **Today, 100% of them come out [exactly right](#how-close-is-it-to-chrome).**
 
 **One engine runs all of it, and it's the web's own Web Animations API, in Java.** A transition, a keyframe animation, one that
 follows the scroll bar and one you make in Java are all the same `Animation` object. So you can pause, rewind, speed up or wait
