@@ -880,6 +880,7 @@ Islands Dark's own colours.
 | `--syntax-at-rule-operator` | `var(--syntax-property-name)` | schemes/base.css |
 | `--syntax-attribute` | `#B3AE60` | islands-dark.css |
 | `--syntax-attribute-style` | `normal` | schemes/base.css |
+| `--syntax-attribute-value` | `var(--syntax-value-color)` | schemes/base.css |
 | `--syntax-boolean` | `var(--syntax-keyword)` | schemes/base.css |
 | `--syntax-bracket` | `#6AAB73` | islands-dark.css |
 | `--syntax-bracket-weight` | `normal` | schemes/base.css |
@@ -913,7 +914,7 @@ Islands Dark's own colours.
 | `--syntax-keyword-operator` | `var(--syntax-keyword)` | schemes/base.css |
 | `--syntax-keyword-weight` | `normal` | schemes/base.css |
 | `--syntax-label` | `var(--syntax-keyword-control)` | schemes/base.css |
-| `--syntax-markup` | `var(--editor-fg)` | schemes/base.css |
+| `--syntax-markup` | `var(--syntax-tag-mark)` | schemes/base.css |
 | `--syntax-module` | `var(--editor-fg)` | schemes/base.css |
 | `--syntax-number` | `#2AACB8` | islands-dark.css |
 | `--syntax-operator` | `var(--editor-fg)` | schemes/base.css |
@@ -932,7 +933,11 @@ Islands Dark's own colours.
 | `--syntax-string` | `#6AAB73` | islands-dark.css |
 | `--syntax-string-escape` | `#CF8E6D` | islands-dark.css |
 | `--syntax-string-special` | `var(--syntax-string-escape)` | schemes/base.css |
-| `--syntax-tag` | `var(--syntax-keyword)` | schemes/base.css |
+| `--syntax-tag` | `var(--syntax-selector-tag)` | schemes/base.css |
+| `--syntax-tag-attribute` | `var(--syntax-property-name)` | schemes/base.css |
+| `--syntax-tag-declaration` | `var(--syntax-at-rule)` | schemes/base.css |
+| `--syntax-tag-entity` | `var(--syntax-property-name)` | schemes/base.css |
+| `--syntax-tag-mark` | `var(--syntax-selector-mark)` | schemes/base.css |
 | `--syntax-type` | `#BCBEC4` | islands-dark.css |
 | `--syntax-type-builtin` | `var(--syntax-keyword)` | schemes/base.css |
 | `--syntax-type-enum` | `var(--syntax-type)` | schemes/base.css |

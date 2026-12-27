@@ -57,6 +57,15 @@ theme {
     --syntax-at-rule: var(--syntax-keyword-control);
     --syntax-at-rule-operator: var(--syntax-keyword);
 
+    /* HTML, XML and SVG, in VS Code's colours */
+    --syntax-tag: var(--syntax-keyword);
+    --syntax-tag-mark: #808080;
+    --syntax-markup: var(--editor-fg);
+    --syntax-tag-attribute: var(--syntax-attribute);
+    --syntax-attribute-value: var(--syntax-string);
+    --syntax-tag-entity: var(--syntax-keyword);
+    --syntax-tag-declaration: var(--syntax-keyword);
+
     /* The gutter and guides */
     --editor-line-number: #6B6E76;
     --editor-indent-guide: #2B2D30;

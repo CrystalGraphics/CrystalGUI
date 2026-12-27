@@ -30,7 +30,6 @@ theme {
     --syntax-variable-builtin: var(--syntax-keyword);
     --syntax-type-builtin: var(--syntax-keyword);
     --syntax-type-qualifier: var(--syntax-keyword);
-    --syntax-tag: var(--syntax-keyword);
     --syntax-label: var(--syntax-keyword-control);
 
     /* Types */
@@ -79,6 +78,16 @@ theme {
     --syntax-at-rule: light-dark(#CF222E, #FF7B72);
     --syntax-at-rule-operator: var(--syntax-property-name);
 
+    /* HTML, XML and SVG, in the same colours: a tag's name and its < = and >, the text between tags, an attribute and
+       its value, an entity such as &amp;, and a word such as DOCTYPE */
+    --syntax-tag: var(--syntax-selector-tag);
+    --syntax-tag-mark: var(--syntax-selector-mark);
+    --syntax-markup: var(--syntax-tag-mark);
+    --syntax-tag-attribute: var(--syntax-property-name);
+    --syntax-attribute-value: var(--syntax-value-color);
+    --syntax-tag-entity: var(--syntax-property-name);
+    --syntax-tag-declaration: var(--syntax-at-rule);
+
     /* Comments and documentation */
     --syntax-comment-style: normal;
     --syntax-comment-doc: var(--syntax-comment);
@@ -97,7 +106,6 @@ theme {
     --syntax-attribute-style: normal;
     --syntax-module: var(--editor-fg);
     --syntax-embedded: var(--editor-fg);
-    --syntax-markup: var(--editor-fg);
     --syntax-unresolved: var(--syntax-error);
 
     /* The gutter and guides */

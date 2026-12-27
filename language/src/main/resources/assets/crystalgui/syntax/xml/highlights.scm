@@ -1,25 +1,26 @@
 ;; XML declaration
 
-"xml" @keyword
+"xml" @tag
 
-[ "version" "encoding" "standalone" ] @property
+[ "version" "encoding" "standalone" ] @tag.attribute
 
-(EncName) @string.special
-
-(VersionNum) @number
-
-[ "yes" "no" ] @boolean
+[
+  (EncName)
+  (VersionNum)
+  "yes"
+  "no"
+] @string.attribute
 
 ;; Processing instructions
 
 (PI) @embedded
 
-(PI (PITarget) @keyword)
+(PI (PITarget) @tag)
 
 ;; Element declaration
 
 (elementdecl
-  "ELEMENT" @keyword
+  "ELEMENT" @tag.declaration
   (Name) @tag)
 
 (contentspec
@@ -34,45 +35,45 @@
 ;; Entity declaration
 
 (GEDecl
-  "ENTITY" @keyword
-  (Name) @constant)
+  "ENTITY" @tag.declaration
+  (Name) @tag.entity)
 
-(GEDecl (EntityValue) @string)
+(GEDecl (EntityValue) @string.attribute)
 
 (NDataDecl
-  "NDATA" @keyword
+  "NDATA" @tag.declaration
   (Name) @label)
 
 ;; Parsed entity declaration
 
 (PEDecl
-  "ENTITY" @keyword
+  "ENTITY" @tag.declaration
   "%" @operator
-  (Name) @constant)
+  (Name) @tag.entity)
 
-(PEDecl (EntityValue) @string)
+(PEDecl (EntityValue) @string.attribute)
 
 ;; Notation declaration
 
 (NotationDecl
-  "NOTATION" @keyword
-  (Name) @constant)
+  "NOTATION" @tag.declaration
+  (Name) @tag.entity)
 
 (NotationDecl
   (ExternalID
-    (SystemLiteral (URI) @string.special)))
+    (SystemLiteral (URI) @string.attribute)))
 
 ;; Attlist declaration
 
 (AttlistDecl
-  "ATTLIST" @keyword
+  "ATTLIST" @tag.declaration
   (Name) @tag)
 
-(AttDef (Name) @property)
+(AttDef (Name) @tag.attribute)
 
-(AttDef (Enumeration (Nmtoken) @string))
+(AttDef (Enumeration (Nmtoken) @string.attribute))
 
-(DefaultDecl (AttValue) @string)
+(DefaultDecl (AttValue) @string.attribute)
 
 [
   (StringType)
@@ -85,43 +86,39 @@
   "#REQUIRED"
   "#IMPLIED"
   "#FIXED"
-] @attribute
+] @tag.declaration
 
 ;; Entities
 
-(EntityRef) @constant
-
-((EntityRef) @constant.builtin
- (#any-of? @constant.builtin
-   "&amp;" "&lt;" "&gt;" "&quot;" "&apos;"))
-
-(CharRef) @constant
-
-(PEReference) @constant
+[
+  (EntityRef)
+  (CharRef)
+  (PEReference)
+] @tag.entity
 
 ;; External references
 
-[ "PUBLIC" "SYSTEM" ] @keyword
+[ "PUBLIC" "SYSTEM" ] @tag.declaration
 
-(PubidLiteral) @string.special
+(PubidLiteral) @string.attribute
 
-(SystemLiteral (URI) @markup.link)
+(SystemLiteral (URI) @string.attribute)
 
 ;; Processing instructions
 
-(XmlModelPI "xml-model" @keyword)
+(XmlModelPI "xml-model" @tag)
 
-(StyleSheetPI "xml-stylesheet" @keyword)
+(StyleSheetPI "xml-stylesheet" @tag)
 
-(PseudoAtt (Name) @property)
+(PseudoAtt (Name) @tag.attribute)
 
-(PseudoAtt (PseudoAttValue) @string)
+(PseudoAtt (PseudoAttValue) @string.attribute)
 
 ;; Doctype declaration
 
-(doctypedecl "DOCTYPE" @keyword)
+(doctypedecl "DOCTYPE" @tag.declaration)
 
-(doctypedecl (Name) @type)
+(doctypedecl (Name) @tag.entity)
 
 ;; Tags
 
@@ -133,9 +130,9 @@
 
 ;; Attributes
 
-(Attribute (Name) @property)
+(Attribute (Name) @tag.attribute)
 
-(Attribute (AttValue) @string)
+(Attribute (AttValue) @string.attribute)
 
 ;; Delimiters & punctuation
 
@@ -144,22 +141,23 @@
  "<!" "]]>"
  "<" ">"
  "</" "/>"
-] @punctuation.delimiter
+ "="
+] @tag.mark
 
 [ "(" ")" "[" "]" ] @punctuation.bracket
 
-[ "\"" "'" ] @punctuation.delimiter
+[ "\"" "'" ] @string.attribute
 
-[ "," "|" "=" ] @operator
+[ "," "|" ] @operator
 
 ;; Text
 
 (CharData) @markup
 
 (CDSect
-  (CDStart) @markup.heading
-  (CData) @markup.raw
-  "]]>" @markup.heading)
+  (CDStart) @string.attribute
+  (CData) @string.attribute
+  "]]>" @string.attribute)
 
 ;; Misc
 

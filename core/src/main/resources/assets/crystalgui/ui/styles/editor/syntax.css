@@ -203,7 +203,26 @@
 
 .syntax-text::highlight(tag) {
     color: var(--syntax-tag);
-    font-weight: var(--syntax-keyword-weight);
+}
+
+.syntax-text::highlight(tag.mark) {
+    color: var(--syntax-tag-mark);
+}
+
+.syntax-text::highlight(tag.attribute) {
+    color: var(--syntax-tag-attribute);
+}
+
+.syntax-text::highlight(string.attribute) {
+    color: var(--syntax-attribute-value);
+}
+
+.syntax-text::highlight(tag.entity) {
+    color: var(--syntax-tag-entity);
+}
+
+.syntax-text::highlight(tag.declaration) {
+    color: var(--syntax-tag-declaration);
 }
 
 .syntax-text::highlight(selector) {

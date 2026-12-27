@@ -41,7 +41,6 @@ theme {
 
     /* Keywords, and what reads as one */
     --syntax-keyword-control: #AF00DB;
-    --syntax-tag: #800000;
 
     /* Comments and documentation */
     --syntax-doc-markup: #800000;
@@ -65,6 +64,14 @@ theme {
     --syntax-value-important: var(--syntax-keyword);
     --syntax-at-rule: var(--syntax-keyword-control);
     --syntax-at-rule-operator: var(--syntax-keyword);
+
+    /* HTML, XML and SVG, in VS Code's colours */
+    --syntax-tag: #800000;
+    --syntax-tag-mark: #800000;
+    --syntax-tag-attribute: var(--syntax-attribute);
+    --syntax-attribute-value: #0000FF;
+    --syntax-tag-entity: var(--syntax-keyword);
+    --syntax-tag-declaration: var(--syntax-keyword);
 
     /* The gutter and guides */
     --editor-line-number: #9A9AA0;

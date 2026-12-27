@@ -75,7 +75,6 @@ theme {
     --syntax-bracket-weight: bold;
     --syntax-attribute-style: italic;
     --syntax-module: #1290C3;
-    --syntax-markup: #1E789B;
 
     /* The gutter and guides */
     --editor-line-number: #6B6B6B;
