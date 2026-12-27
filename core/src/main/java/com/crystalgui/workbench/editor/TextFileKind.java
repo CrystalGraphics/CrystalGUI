@@ -71,7 +71,7 @@ public final class TextFileKind {
                     // NOT A TEXT EDITOR FOR SOMETHING THAT IS NOT TEXT. A viewer says what the file is
                     // and offers no way to write nonsense back; VS Code's binary editor and IntelliJ's
                     // "file is not displayable" occupy the same slot.
-                    DocumentEditor preview = workbench.previews().open(document);
+                    DocumentEditor preview = workbench.previews().open(workbench, document);
                     if (document.model() instanceof BytesDocumentModel binary) {
                         if (preview != null) return preview;
                         return new BinaryFileView(document.resource(), binary);

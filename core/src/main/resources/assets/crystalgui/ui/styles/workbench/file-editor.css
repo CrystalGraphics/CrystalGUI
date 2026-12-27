@@ -6,6 +6,7 @@
  *     .binary-file-detail       its size and kind
  *   .file-preview-split         a file's text beside what it looks like, a splitview
  *     .file-preview-text        its texteditor
+ *   .markdown-preview           a Markdown file as a page, scrolling by itself
  *   .picture-preview            what an SVG or a picture file looks like
  *     .picture-toolbar
  *       .picture-toolbar-rule   between two groups of buttons
@@ -93,6 +94,18 @@ texteditor.file-editor {
         height: 0;
         flex-grow: 1;
         overflow: auto;
+    }
+}
+
+.markdown-preview {
+    width: 100%;
+    height: 0;
+    flex-grow: 1;
+    background: var(--editor-bg);
+
+    > htmlview {
+        width: 100%;
+        padding: 20px 0;
     }
 }
 

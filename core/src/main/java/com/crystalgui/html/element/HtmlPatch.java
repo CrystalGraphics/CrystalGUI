@@ -1,8 +1,11 @@
 package com.crystalgui.html.element;
 
+import com.crystalgui.html.tree.HtmlAttribute;
 import com.crystalgui.html.tree.HtmlNode;
 import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.widget.text.UIText;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
@@ -29,6 +32,19 @@ public final class HtmlPatch {
                 && a.attributes().equals(b.attributes());
     }
 
+    /** {@link #alike}, or but for its {@code id}: a heading's is made of its words, so each letter typed in one changes it. */
+    private static boolean nearly(HtmlNode a, HtmlNode b) {
+        if (alike(a, b)) return true;
+        return a.kind() == HtmlNode.Kind.ELEMENT && b.kind() == a.kind() && a.space() == b.space() && a.name().equals(b.name())
+                && a.attribute("id") != null && b.attribute("id") != null && withoutId(a).equals(withoutId(b));
+    }
+
+    private static List<HtmlAttribute> withoutId(HtmlNode node) {
+        List<HtmlAttribute> rest = new ArrayList<>(node.attributes());
+        rest.removeIf(each -> each.qualified().equals("id"));
+        return rest;
+    }
+
     /** {@code element} was made of {@code before}, which is {@link #alike} {@code after}. */
     public static void apply(HtmlElementFactory factory, HtmlElement element, HtmlNode before, HtmlNode after) {
         List<HtmlNode> old = before.children(), next = after.children();
@@ -53,8 +69,12 @@ public final class HtmlPatch {
             UIElement kept = factory.made(was);
             if (was.same(node)) {
                 keep(factory, was, node);
+            } else if (kept instanceof UIText words) {
+                factory.moved(was, node);
+                words.setText(node.text());
             } else {
                 factory.moved(was, node);
+                ((HtmlElement) kept).attribute("id", node.attribute("id"));
                 apply(factory, (HtmlElement) kept, was, node);
             }
             if (kept != null) at = element.children().indexOf(kept) + 1;
@@ -89,7 +109,8 @@ public final class HtmlPatch {
 
     private static int worth(HtmlElementFactory factory, HtmlNode was, HtmlNode node) {
         if (was.same(node)) return 3;
-        return alike(was, node) && factory.made(was) instanceof HtmlElement element && opens(element, was, node) ? 2 : 0;
+        if (was.kind() == HtmlNode.Kind.TEXT && node.kind() == HtmlNode.Kind.TEXT) return factory.made(was) instanceof UIText ? 1 : 0;
+        return nearly(was, node) && factory.made(was) instanceof HtmlElement element && opens(element, was, node) ? 2 : 0;
     }
 
     /** Whether its children in the page are the elements of its nodes, one for one, and none of them is held apart. */

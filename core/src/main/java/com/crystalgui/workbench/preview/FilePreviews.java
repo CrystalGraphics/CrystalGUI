@@ -7,6 +7,7 @@ import com.crystalgui.document.Document;
 import com.crystalgui.document.DocumentEditor;
 import com.crystalgui.document.DocumentKind;
 import com.crystalgui.fs.Resource;
+import com.crystalgui.workbench.WorkbenchContext;
 
 import java.util.List;
 
@@ -27,6 +28,9 @@ public final class FilePreviews {
         FilePreview pictures = FilePreview.of("crystalgui:picture", "Picture").view(PicturePreview::new);
         for (String each : PICTURES) pictures.files(DocumentKind.FilePatterns.extension(each));
         contribute(Owner.PROCESS, pictures);
+        contribute(Owner.PROCESS, FilePreview.of("crystalgui:markdown", "Markdown")
+                .files(DocumentKind.FilePatterns.extension("md"), DocumentKind.FilePatterns.extension("markdown"))
+                .view(MarkdownPreview::new));
     }
 
     public static FilePreviews process() {
@@ -52,8 +56,8 @@ public final class FilePreviews {
 
     /** The preview of an open file, or null where it has none. */
     @Nullable
-    public DocumentEditor open(Document document) {
+    public DocumentEditor open(WorkbenchContext workbench, Document document) {
         FilePreview preview = forResource(document.resource());
-        return preview == null ? null : preview.create(document);
+        return preview == null ? null : preview.create(workbench, document);
     }
 }

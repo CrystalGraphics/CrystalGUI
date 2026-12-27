@@ -46,6 +46,7 @@ import com.crystalgui.fs.server.WorkspaceService;
 import com.crystalgui.document.DocumentEditor;
 import com.crystalgui.document.EditorInput;
 import com.crystalgui.fs.Resource;
+import com.crystalgui.html.tree.HtmlNode;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.visual.ClipPath;
 import com.crystalgui.style.sheet.StyleSheet;
@@ -53,15 +54,18 @@ import com.crystalgui.testsupport.UiDocumentTestBase;
 import com.crystalgui.text.Change;
 import com.crystalgui.text.ChangeSet;
 import com.crystalgui.text.TextPoint;
+import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.composite.ActionButton;
 import com.crystalgui.widget.control.Slider;
 import com.crystalgui.widget.control.TextField;
+import com.crystalgui.widget.scroll.ScrollerView;
 import com.crystalgui.widget.overlay.MenuItem;
 import com.crystalgui.widget.text.UIText;
 import com.crystalgui.widget.texteditor.TextEditor;
 import com.crystalgui.widget.texteditor.doc.DocumentationPopup;
 import com.crystalgui.workbench.dock.DockGroup;
+import com.crystalgui.workbench.preview.MarkdownPreview;
 import com.crystalgui.workbench.preview.PictureCanvas;
 import com.crystalgui.workbench.preview.PictureCommands;
 import com.crystalgui.workbench.preview.PicturePreview;
@@ -73,7 +77,8 @@ public class FilePreviewTest extends UiDocumentTestBase {
 
     private static final String PROJECT = "scratch";
     private static final CgPath ICON = CgPath.of(PROJECT, "icon.svg"), PLAIN = CgPath.of(PROJECT, "plain.txt"),
-            SHEET = CgPath.of(PROJECT, "styles/card.css"), FILM = CgPath.of(PROJECT, "film.webp");
+            SHEET = CgPath.of(PROJECT, "styles/card.css"), FILM = CgPath.of(PROJECT, "film.webp"),
+            GUIDE = CgPath.of(PROJECT, "guide.md");
     private static final String SVG = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect width=\"64\" height=\"64\"/></svg>";
 
     private Workbench workbench;
@@ -87,6 +92,7 @@ public class FilePreviewTest extends UiDocumentTestBase {
         InMemoryFileSystem files = new InMemoryFileSystem().seed(ICON.toString(), SVG).seed(PLAIN.toString(), "one")
                 .seed(SHEET.toString(), "a { background: url(\"../icon.svg\"); }\nb { background: url(\"gone.svg\"); }");
         files.write(FILM, film(), true, false);
+        files.seed(GUIDE.toString(), guide());
         WorkspaceService service = new WorkspaceService(
                 new ProjectRegistry().register(() -> List.of(new WorkspaceProject(PROJECT, "Scratch", Paths.get("/srv/scratch")))),
                 files, WorkspacePermission.ALLOW_ALL);
@@ -582,5 +588,58 @@ public class FilePreviewTest extends UiDocumentTestBase {
         until(() -> preview.canvas().image() != null);
         assertEquals(300, preview.canvas().image().playback().positionMs());
         assertTrue(preview.canvas().image().playback().paused());
+    }
+
+    /** The page follows each edit and the text's scrolling, and its own scrolling leaves the text alone. */
+    @Test
+    public void aMarkdownPageFollowsItsTextAndNeverLeadsIt() throws InterruptedException {
+        workbench.openFile(GUIDE);
+        frames(12);
+        PreviewSplit split = (PreviewSplit) workbench.editors().tabFor(EditorInput.of(Resource.of(GUIDE))).editor();
+        MarkdownPreview preview = (MarkdownPreview) split.preview();
+        TextEditor text = split.text().editor();
+        until(() -> preview.page().page() != null);
+        frames(3);
+        ScrollerView scroller = (ScrollerView) preview.view();
+        assertEquals("opens at its top", 0f, scroller.scrollTop(), 0f);
+
+        type(text, "Heading 0", "Renamed");
+        until(() -> preview.page().page().text().contains("Renamed"));
+        frames(3);
+
+        float row = text.lineHeight() * (4 * 20);
+        text.scrollTo(0f, row);
+        until(() -> text.scrollTop() == row);
+        frames(3);
+        HtmlNode twentieth = preview.page().page().first("body").children().stream()
+                .filter(each -> each.is("h2") && each.text().equals("Heading 20")).findFirst().get();
+        assertEquals("heading 20 is at the top of both", 0f,
+                Box.originIn(preview.page().elementOf(twentieth).box(), scroller.box()).y, 1.5f);
+
+        float at = text.scrollTop();
+        scroller.scrollTo(0f, 0f);
+        until(() -> scroller.scrollTop() == 0f);
+        frames(5);
+        assertEquals(at, text.scrollTop(), 0f);
+        assertEquals("and stays where the reader put it", 0f, scroller.scrollTop(), 0f);
+
+        type(text, "Renamed", "Again");
+        until(() -> preview.page().page().text().contains("Again"));
+        frames(3);
+        assertEquals("an edit doesn't move it either", 0f, scroller.scrollTop(), 0f);
+    }
+
+    @Test
+    public void onlyAWebPageGoesToTheBrowser() {
+        for (String each : new String[] {"javascript:alert(1)", "file:///c:/a.exe", "a.md", "//x", "https:", "ftp://a/b", "https://a b"}) {
+            assertFalse(each, MarkdownPreview.isWeb(each));
+        }
+        assertTrue(MarkdownPreview.isWeb("https://example.com/a?b=c#d"));
+    }
+
+    private static String guide() {
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < 60; i++) out.append("## Heading ").append(i).append("\n\nWords of *it*.\n\n");
+        return out.toString();
     }
 }

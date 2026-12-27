@@ -4,11 +4,13 @@ import com.crystalgui.document.Document;
 import com.crystalgui.document.DocumentEditor;
 import com.crystalgui.document.DocumentKind;
 import com.crystalgui.fs.Resource;
+import com.crystalgui.workbench.WorkbenchContext;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.BiFunction;
 import java.util.function.Function;
 
 /**
@@ -41,7 +43,7 @@ public final class FilePreview {
     private final String id;
     private final String name;
     private final List<DocumentKind.Matcher> matchers = new ArrayList<>();
-    private Function<Document, DocumentEditor> view;
+    private BiFunction<WorkbenchContext, Document, DocumentEditor> view;
 
     private FilePreview(String id, String name) {
         this.id = Objects.requireNonNull(id, "id");
@@ -60,6 +62,12 @@ public final class FilePreview {
 
     /** Makes the preview of an open file, once for each pane that shows it. */
     public FilePreview view(Function<Document, DocumentEditor> factory) {
+        Objects.requireNonNull(factory, "factory");
+        return view((workbench, document) -> factory.apply(document));
+    }
+
+    /** As {@link #view(Function)}, for one that opens or reads other files of the project. */
+    public FilePreview view(BiFunction<WorkbenchContext, Document, DocumentEditor> factory) {
         this.view = Objects.requireNonNull(factory, "factory");
         return this;
     }
@@ -78,8 +86,8 @@ public final class FilePreview {
         return false;
     }
 
-    DocumentEditor create(Document document) {
-        return view.apply(document);
+    DocumentEditor create(WorkbenchContext workbench, Document document) {
+        return view.apply(workbench, document);
     }
 
     boolean complete() {

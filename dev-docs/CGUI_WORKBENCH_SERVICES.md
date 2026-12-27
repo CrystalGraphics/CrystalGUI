@@ -686,8 +686,9 @@ Every shipped kind splits:
 
 ### Previews: a file beside what it looks like
 
-`workbench.previews()` (`FilePreviews`) holds a `FilePreview` for each kind of file that has one: SVGs and picture files
-are built in. A text file opens as a `PreviewSplit`, its text beside its preview; one that isn't text opens as the preview alone.
+`workbench.previews()` (`FilePreviews`) holds a `FilePreview` for each kind of file that has one: SVGs, picture files
+and Markdown are built in. `.view(document -> …)` makes it; `.view((workbench, document) -> …)` for one that opens or reads the
+project's other files. A text file opens as a `PreviewSplit`, its text beside its preview; one that isn't text opens as the preview alone.
 
 ```java
 workbench.previews().contribute(workbench.owner(), FilePreview.of("mymod:recipe", "Recipe")
