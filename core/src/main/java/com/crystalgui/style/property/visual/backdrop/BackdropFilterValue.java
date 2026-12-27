@@ -185,11 +185,11 @@ public class BackdropFilterValue extends StyleValue<CgBackdropFilter> {
      * }</pre>
      */
     public static CgBackdropFilter interpolate(CgBackdropFilter from, CgBackdropFilter to, float t) {
-        if (from.equals(to)) return from;
+        if (from.equals(to) && held(from)) return from;
         // Where the lists differ in length an end is padded too, as Chrome keeps it
         boolean padded = from.filter().steps().size() != to.filter().steps().size();
-        if (!padded && t == 0f) return from;
-        if (!padded && t == 1f) return to;
+        if (!padded && t == 0f && held(from)) return from;
+        if (!padded && t == 1f && held(to)) return to;
         // Two colours blend; a colour and glass have nothing between them
         if (solid(from) && solid(to)) {
             return CgBackdropFilter.of(CgFilter.NONE)
@@ -266,7 +266,8 @@ public class BackdropFilterValue extends StyleValue<CgBackdropFilter> {
             }
             CgFilter.Step x = under.get(i), y = over.get(i);
             if (x.function() != y.function() || isMaterial(x) || x.function() == CgFilter.Fn.TINT) return null;
-            out.add(step(x.function(), x.value() + y.value() - neutral(x).value(), y.color()));
+            // Past its range until the blend has taken it, as CSS clamps only what comes out
+            out.add(unheld(x.function(), x.value() + y.value() - neutral(x).value(), y.color()));
         }
         return out;
     }
@@ -280,6 +281,35 @@ public class BackdropFilterValue extends StyleValue<CgBackdropFilter> {
     }
 
     /** One step of the chain, as the parser makes it: {@code color} is a tint's or a luminosity's, else unused. */
+    /** Whether no amount is past what its function takes, as an accumulated one can be. */
+    private static boolean held(CgBackdropFilter filter) {
+        for (CgFilter.Step step : filter.filter().steps()) {
+            float value = step.value();
+            boolean past = switch (step.function()) {
+                case BLUR, BRIGHTNESS, CONTRAST, SATURATE -> value < 0f;
+                case GRAYSCALE, INVERT, OPACITY, SEPIA -> value != fraction(value);
+                default -> false;
+            };
+            if (past) return false;
+        }
+        return true;
+    }
+
+    /** {@link #step} with the amount as it is. */
+    private static CgFilter.Step unheld(CgFilter.Fn function, float value, int color) {
+        CgFilter filter = switch (function) {
+            case BRIGHTNESS -> CgFilter.brightness(value);
+            case CONTRAST -> CgFilter.contrast(value);
+            case GRAYSCALE -> CgFilter.grayscale(value);
+            case INVERT -> CgFilter.invert(value);
+            case OPACITY -> CgFilter.opacity(value);
+            case SATURATE -> CgFilter.saturate(value);
+            case SEPIA -> CgFilter.sepia(value);
+            default -> null;
+        };
+        return filter == null ? step(function, value, color) : filter.steps().get(0);
+    }
+
     private static CgFilter.Step step(CgFilter.Fn function, float value, int color) {
         CgFilter filter = switch (function) {
             case BLUR -> CgFilter.blur(Math.max(0f, value));
