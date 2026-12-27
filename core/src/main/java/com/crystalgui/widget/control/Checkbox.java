@@ -94,6 +94,11 @@ public class Checkbox extends UIElement {
     @Nullable
     private CheckboxGroup group;
 
+    @Override
+    public Name webDefaultsFor() {
+        return NAME;
+    }
+
     /** The no-argument constructor the registry's factory needs. See {@link Button#Button()}. */
     public Checkbox() {
         this("");

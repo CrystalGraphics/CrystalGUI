@@ -7,6 +7,7 @@ import com.crystalgui.style.property.layout.LayoutProperties;
 import com.crystalgui.style.property.visual.column.ColumnBreak;
 import com.crystalgui.style.property.visual.column.ColumnFill;
 import com.crystalgui.style.property.visual.column.ColumnSpan;
+import dev.vfyjxf.taffy.style.BoxSizing;
 import dev.vfyjxf.taffy.style.LengthPercentageAuto;
 import dev.vfyjxf.taffy.style.TaffyDimension;
 import dev.vfyjxf.taffy.style.TaffyPosition;
@@ -76,7 +77,7 @@ final class ColumnLayout {
     static Geometry geometry(Box box, float width) {
         ComputedStyle style = box.node.computedStyle();
         float font = style.get(StylePropertyRegistry.FONT_SIZE) * box.zoom();
-        float gap = style.isSet(LayoutProperties.COLUMN_GAP) || style.isSet(LayoutProperties.GAP)
+        float gap = style.isSet(LayoutProperties.COLUMN_GAP)
                 ? Math.max(0f, box.columnGapPx(style, width)) : font;
         int count = style.get(StylePropertyRegistry.COLUMN_COUNT);
         CssLength wanted = style.get(StylePropertyRegistry.COLUMN_WIDTH);
@@ -106,9 +107,12 @@ final class ColumnLayout {
         float gap = columns.gap(), column = columns.width();
         int count = columns.count();
 
+        boolean content = box.bridge.style.boxSizing == BoxSizing.CONTENT_BOX;
+        if (content) borderBox(box, added);
+
         boolean again = false;
         float padding = width - column;
-        if (Math.abs(padding - added) > 0.01f || Float.isNaN(state.padding)) {
+        if (content || Math.abs(padding - added) > 0.01f || Float.isNaN(state.padding)) {
             float base = box.padding.right - added;
             box.bridge.setPaddingRight(LengthPercentageAuto.length(base + padding));
             state.padding = padding;
@@ -153,6 +157,23 @@ final class ColumnLayout {
             }
         }
         return again;
+    }
+
+    /**
+     * The same box as {@code border-box}: the padding added for a column's width would widen a {@code content-box} one.
+     * A percentage size then counts its padding and border in.
+     */
+    private static void borderBox(Box box, float added) {
+        TaffyDimension width = box.bridge.style.size.width, height = box.bridge.style.size.height;
+        box.bridge.setBoxSizing(BoxSizing.BORDER_BOX);
+        if (width.getType() == TaffyDimension.Type.LENGTH) {
+            box.bridge.setWidth(TaffyDimension.length(width.getValue()
+                    + box.border.left + box.border.right + box.padding.left + box.padding.right - added));
+        }
+        if (height.getType() == TaffyDimension.Type.LENGTH) {
+            box.bridge.setHeight(TaffyDimension.length(height.getValue()
+                    + box.border.top + box.border.bottom + box.padding.top + box.padding.bottom));
+        }
     }
 
     /** Puts one run of children into columns from {@code top}, and answers where the next thing starts. */

@@ -178,6 +178,7 @@ public class SceneView extends UIElement {
 
     static final String PART_HOVER = "hover", PART_SELECTION = "selection", PART_CAMERA = "camera", PART_CYCLE = "cycle";
     static final String PART_PREVIEW = "preview", PART_REMOVAL = "removal", PART_MARQUEE = "marquee";
+    static final String PART_CONTENT = "content";
     /** Blocks a pick reaches. */
     private static final double REACH = 512.0;
     /** three.js's dolly step a wheel notch: 0.95 to the zoom speed. */
@@ -271,6 +272,11 @@ public class SceneView extends UIElement {
     private long paintedCamera;
     private final double[] anchorScratch = new double[3];
 
+    @Override
+    public Name webDefaultsFor() {
+        return NAME;
+    }
+
     /** A view of a scene of its own. */
     public SceneView() {
         this(null);
@@ -298,8 +304,10 @@ public class SceneView extends UIElement {
         if (shown instanceof CgPocketLevel pocket) adopt(pocket);
         setFocusPolicy(FocusPolicy.CLICK);
 
+        UISlot slot = new UISlot();
+        slot.set(Attribute.PART, PART_CONTENT);
         ShadowRoot shadow = attachShadow();
-        shadow.append(hoverPart, selectionPart, cameraPart, cyclePart, previewPart, removalPart, marqueePart, new UISlot());
+        shadow.append(hoverPart, selectionPart, cameraPart, cyclePart, previewPart, removalPart, marqueePart, slot);
 
         camera.everything(this::everything);
         layers.changed.connect((was, now) -> applyLayers());

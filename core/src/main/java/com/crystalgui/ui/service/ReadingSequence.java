@@ -51,7 +51,7 @@ final class ReadingSequence {
             linesAreColumns = direction == FlexDirection.COLUMN || direction == FlexDirection.COLUMN_REVERSE;
             if (flow == ReadingFlow.FLEX_FLOW) {
                 backwards = direction == FlexDirection.ROW_REVERSE || direction == FlexDirection.COLUMN_REVERSE;
-                linesBackwards = node.computedStyle().get(LayoutProperties.FLEX_WRAP) == FlexWrap.WRAP_REVERSE;
+                linesBackwards = node.computedStyle().get(LayoutProperties.FLEX_WRAP).isReverse();
             }
         }
         byPlace(node, children, linesAreColumns, backwards, linesBackwards);

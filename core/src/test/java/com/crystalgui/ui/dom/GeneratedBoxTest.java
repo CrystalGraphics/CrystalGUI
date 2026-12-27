@@ -126,6 +126,25 @@ public class GeneratedBoxTest extends UiDocumentTestBase {
         assertEquals(1, host.composedChildren().size());
     }
 
+    /** What is in a slot, styled from inside the shadow tree: its own box, and a box of a container's. */
+    @Test
+    public void aSlottedElementsBoxIsStyledFromItsSlotsTree() {
+        UIElement host = new UIElement();
+        ShadowRoot root = host.attachShadow();
+        root.append(new UISlot());
+        document.styles().addStylesheet(StyleSheet.parse(
+                "::slotted(.item)::before { content: \"\"; width: 12px; height: 12px; }"), root);
+        UIElement item = new UIElement().addClass("item");
+        UIElement other = new UIElement();
+        host.append(item);
+        host.append(other);
+        document.append(host);
+        update();
+        assertEquals(1, item.composedChildren().size());
+        assertEquals(12f, item.composedChildren().get(0).box().width(), 0.01f);
+        assertEquals(0, other.composedChildren().size());
+    }
+
     /** Two owners that look alike still style their own boxes. */
     @Test
     public void eachOwnerStylesItsOwn() {

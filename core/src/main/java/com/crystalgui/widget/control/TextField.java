@@ -1675,7 +1675,7 @@ public class TextField extends UIElement implements Measurable, DataProvider {
         var metrics = resolveFamily().getLayoutMetrics();
         float lineHeight = LineHeightValue.isNormal(styleGen.lineHeight())
                 ? metrics.getLineHeight()
-                : fontSize * styleGen.lineHeight();
+                : LineHeightValue.pixels(styleGen.lineHeight(), fontSize);
 
         if (constraints.hasKnownWidth()) return new Size(constraints.knownWidth(), lineHeight);
         // Fixed is the web's twenty characters, whatever is typed

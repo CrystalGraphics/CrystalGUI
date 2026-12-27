@@ -1,5 +1,6 @@
 package com.crystalgui.ui.box;
 
+import org.joml.Vector2f;
 import com.crystalgui.core.data.Transform2D;
 import org.joml.Matrix3f;
 import org.joml.Vector4f;
@@ -643,6 +644,8 @@ public final class BoxPainter {
         pose(canvas, poseScratch.set(base).mul(box.localToWorld()));
         UIElement outer = ctx.paintingElement();
         ctx.paintingElement(node);
+        if (box.isTransformed()) transforms++;
+        canvas.pixelSnap(onWholePixels(box));
         try {
             if (!clipPath(box, style, canvas)) return;
             Radii radii = radiiOf(style, box.width(), box.height());
@@ -736,6 +739,7 @@ public final class BoxPainter {
             }
             box.noteFadedNode(fade, ctx.frameId());
         } finally {
+            if (box.isTransformed()) transforms--;
             ctx.paintingElement(outer);
             canvas.restore();
         }
@@ -997,10 +1001,22 @@ public final class BoxPainter {
      */
     private void paintContents(Box box, ComputedStyle style, CgUiPaintContext ctx, Matrix4f base, Radii radii,
                                boolean shaped, boolean square, boolean asContext, boolean glass) {
-        paintOwnBefore(box, style, box.node(), ctx, radii, glass);
-        if (shaped) clipChildren(box, style, ctx, base, asContext);
-        else paintChildren(box, ctx, base, square, asContext);
-        paintOwnAfter(box, style, box.node(), ctx);
+        ComputedStyle outer = ctx.textBehind();
+        Box outerBox = behindBox;
+        ComputedStyle own = clippedToText(box);
+        if (own != null) {
+            ctx.textBehind(own);
+            behindBox = box;
+        }
+        try {
+            paintOwnBefore(box, style, box.node(), ctx, radii, glass);
+            if (shaped) clipChildren(box, style, ctx, base, asContext);
+            else paintChildren(box, ctx, base, square, asContext);
+            paintOwnAfter(box, style, box.node(), ctx);
+        } finally {
+            ctx.textBehind(outer);
+            behindBox = outerBox;
+        }
     }
 
     /** {@link #paintBoxIn}'s transform scratch: set on the canvas at once, never read after a child paints. */
@@ -1190,7 +1206,12 @@ public final class BoxPainter {
             if (drawn == null) continue;
             InlineLayout.Columns columns = drawn.columns();
             if (columns == null) {
-                drawn.lead().inlineDraw(ctx, drawn.layout(), drawn.x(), drawn.y(), drawn.shadows());
+                if (box.writing() == null) {
+                    drawn.lead().inlineDraw(ctx, drawn.layout(), drawn.x(), drawn.y(), drawn.shadows());
+                } else {
+                    box.drawTurned(canvas, drawn.y(), drawn.layout(), () -> drawn.lead().inlineDraw(ctx,
+                            drawn.layout(), drawn.x(), drawn.y(), drawn.shadows()));
+                }
                 continue;
             }
             // The same lines once for each column: clipped to it, and moved up by the columns before
@@ -1387,6 +1408,10 @@ public final class BoxPainter {
         k[8] = Math.min(ink[2], clip[2]);
         k[9] = Math.min(ink[3], clip[3]);
         k[10] = canvas.currentOpacity();
+        // Letters keep drawing a background set above them, so another one records them again
+        ComputedStyle behind = ctx.textBehind();
+        k[11] = behind == null ? 0f : behindKey(box, ctx, behind);
+        k[12] = onWholePixels(box) ? 1f : 0f;
         if (box.replay == null) box.replay = new BoxReplay();
         boolean same = box.replay.sameAs(segment, k, box.contentRevision, ctx.replayEpoch());
         CgTrace.add(UiTrace.FRAME, same ? "segments-unchanged" : "segments-changed", 1);
@@ -1416,7 +1441,7 @@ public final class BoxPainter {
             int content = 0;
             Matrix4f contentBase = base;
             if (NODES.get() && box.isScrollContainer()
-                    && (box.maxScrollLeft() > 0f || box.maxScrollTop() > 0f)) {
+                    && (box.maxScrollLeft() > box.minScrollLeft() || box.maxScrollTop() > 0f)) {
                 Matrix4f origin = nodeOrigin.set(base).mul(box.localToWorld())
                         .translate(-box.scrollLeft(), -box.scrollTop(), 0f);
                 float x = Math.round(origin.m30()), y = Math.round(origin.m31());
@@ -1478,15 +1503,50 @@ public final class BoxPainter {
     /** A moved box's world before rounding, handed to the box at once. */
     private final Matrix4f movedWorld = new Matrix4f();
 
-    /** Clips to the box's padding box, in its own space: the transform now. */
+    /** How many boxes with a {@code transform} what is painted now is inside, itself included. */
+    private int transforms;
+
+    /**
+     * Whether {@code box}'s edges go to whole device pixels, as Blink snaps every box it paints. Only in an app on a
+     * browser's starting values: elsewhere they sit where layout puts them. Not under a transform, which Blink applies
+     * after snapping, so a box it moves by part of a pixel shows that.
+     */
+    private boolean onWholePixels(Box box) {
+        return transforms == 0 && box.node().getStyle().webDefaultsInside();
+    }
+
+    private final float[] onPixels = new float[4];
+
+    /**
+     * The box's padding box in its own space, which is the transform now, as {@code x, y, width, height}: inside its
+     * border as {@link #onWholePixels} moved it.
+     */
+    private float[] paddingBox(Box box, CgCanvas canvas) {
+        FloatRect b = box.overflowEdges();
+        float x0 = 0f, y0 = 0f, x1 = box.width(), y1 = box.height();
+        float[] t = canvas.transform(affine);
+        if (onWholePixels(box) && t[1] == 0f && t[2] == 0f && t[0] > 0f && t[3] > 0f) {
+            x0 = (Math.round(t[4]) - t[4]) / t[0];
+            y0 = (Math.round(t[5]) - t[5]) / t[3];
+            x1 = (Math.round(x1 * t[0] + t[4]) - t[4]) / t[0];
+            y1 = (Math.round(y1 * t[3] + t[5]) - t[5]) / t[3];
+        }
+        float[] out = onPixels;
+        out[0] = x0 + b.left;
+        out[1] = y0 + b.top;
+        out[2] = Math.max(0f, x1 - x0 - b.left - b.right);
+        out[3] = Math.max(0f, y1 - y0 - b.top - b.bottom);
+        return out;
+    }
+
     private static float clipped(float radius, float inset, CornerShape shape) {
         return radius <= 0f ? 0f : Math.max(0f, radius - inset * shape.innerShrink());
     }
 
-    private static void paddingClip(Box box, CgCanvas canvas) {
-        FloatRect b = box.overflowEdges();
-        canvas.clip(b.left, b.top, Math.max(0f, box.width() - b.left - b.right),
-                Math.max(0f, box.height() - b.top - b.bottom));
+    /** Clips to the box's padding box, in its own space: the transform now. */
+    private void paddingClip(Box box, CgCanvas canvas) {
+        float[] p = paddingBox(box, canvas);
+        canvas.clip(p[0], p[1], p[2], p[3]);
     }
 
     /**
@@ -1499,7 +1559,8 @@ public final class BoxPainter {
             canvas.clip(ClipGeometry.path(shape.inner() != null ? shape.inner() : shape.outer(), box, clipPathRect));
             return;
         }
-        cornerClip(box, radiiOf(style, box.width(), box.height()), canvas);
+        float[] p = paddingBox(box, canvas);
+        cornerClip(box, radiiOf(style, box.width(), box.height()), canvas, p[0], p[1], p[2], p[3]);
     }
 
     /**
@@ -1514,10 +1575,13 @@ public final class BoxPainter {
      */
     public static void clipCorners(Box box, ComputedStyle style, CgCanvas canvas) {
         Radii r = radiiOf(style, box.width(), box.height(), new Radii());
-        if (!r.isZero()) cornerClip(box, r, canvas);
+        if (r.isZero()) return;
+        FloatRect b = box.overflowEdges();
+        cornerClip(box, r, canvas, b.left, b.top, Math.max(0f, box.width() - b.left - b.right),
+                Math.max(0f, box.height() - b.top - b.bottom));
     }
 
-    private static void cornerClip(Box box, Radii r, CgCanvas canvas) {
+    private static void cornerClip(Box box, Radii r, CgCanvas canvas, float x, float y, float w, float h) {
         FloatRect b = box.overflowEdges();
         if (r.shaped()) {
             canvas.clip(CornerShapes.inner(box.width(), box.height(), r, b.top, b.right, b.bottom, b.left));
@@ -1534,8 +1598,7 @@ public final class BoxPainter {
                 || kept.bottomLeftX() != blx || kept.bottomLeftY() != bly || kept.cuts() != r.cuts()) {
             box.clipRadii = kept = new CgCornerRadii(tlx, tly, trx, try_, brx, bry, blx, bly, r.cuts());
         }
-        canvas.clip(b.left, b.top, Math.max(0f, box.width() - b.left - b.right),
-                Math.max(0f, box.height() - b.top - b.bottom), kept);
+        canvas.clip(x, y, w, h, kept);
     }
 
     /** A context's list, each box painted through the clips of every box between it and {@code context}. */
@@ -1895,9 +1958,45 @@ public final class BoxPainter {
         // A canvas paints its root's background, which the root then leaves out. @see UIElement#backgroundFrom
         UIElement from = backgroundNode(box.node());
         ComputedStyle painted = from == null ? null : from == box.node() ? style : from.computedStyle();
-        // A text element's letters draw this one themselves
-        return painted != null && box.node() instanceof UIText
-                && painted.get(StylePropertyRegistry.BACKGROUND_CLIP).at(0) == BoxOrigin.TEXT ? null : painted;
+        // The letters draw this one, those of this element and everything in it
+        return painted != null && painted.get(StylePropertyRegistry.BACKGROUND_CLIP).at(0) == BoxOrigin.TEXT
+                ? null : painted;
+    }
+
+    /** The box whose clipped background the letters being painted draw, or null. */
+    @Nullable
+    private Box behindBox;
+
+    /**
+     * Places {@link #behindBox}'s padding box in {@code box}'s coordinates, and answers a key for what its letters
+     * draw, so a move or a resize records them again.
+     */
+    private float behindKey(Box box, CgUiPaintContext ctx, ComputedStyle behind) {
+        float x = 0f, y = 0f, width = 0f, height = 0f;
+        if (behindBox != null && behindBox != box) {
+            Vector2f at = Box.originIn(box, behindBox);
+            FloatRect border = behindBox.border();
+            x = border.left - at.x;
+            y = border.top - at.y;
+            width = behindBox.width() - border.left - border.right;
+            height = behindBox.height() - border.top - border.bottom;
+        }
+        ctx.textBehindArea(x, y, width, height);
+        int key = System.identityHashCode(behind);
+        key = 31 * key + Float.floatToIntBits(x);
+        key = 31 * key + Float.floatToIntBits(y);
+        key = 31 * key + Float.floatToIntBits(width);
+        key = 31 * key + Float.floatToIntBits(height);
+        return key >>> 8;
+    }
+
+    /** The style whose background {@code box} draws through its letters and its subtree's, or null. */
+    @Nullable
+    private static ComputedStyle clippedToText(Box box) {
+        UIElement from = backgroundNode(box.node());
+        if (from == null) return null;
+        ComputedStyle style = from.computedStyle();
+        return style.get(StylePropertyRegistry.BACKGROUND_CLIP).at(0) == BoxOrigin.TEXT ? style : null;
     }
 
     private void paintBackground(Box box, ComputedStyle style, CgUiPaintContext ctx, Radii radii, boolean bordered) {

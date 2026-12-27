@@ -1,7 +1,7 @@
 // Runs in each page: turns it into what CrystalGUI has too (flex columns for blocks, a sized block for text), then records
 // every element's own CSS and where the browser put it.
 (function () {
-  const KEEP = /^(display|position|top|left|right|bottom|width|height|(min|max)-(width|height)|(min-|max-)?(inline|block)-size|margin-.*|padding-.*|border-(top|left|right|bottom)-width|box-sizing|flex-(direction|wrap|grow|shrink|basis)|order|(row|column)-gap|(align|justify)-(items|self|content)|grid-.*|overflow-[xy]|direction|aspect-ratio|container-type)$/;
+  const KEEP = /^(display|position|top|left|right|bottom|width|height|(min|max)-(width|height)|(min-|max-)?(inline|block)-size|margin-.*|padding-.*|border-(top|left|right|bottom)-width|box-sizing|flex-(direction|wrap|grow|shrink|basis|line-count)|order|(row|column)-gap|(align|justify)-(items|self|content)|grid-.*|overflow-[xy]|direction|writing-mode|aspect-ratio|container-type|contain|float|clear)$/;
   const px = n => Math.round(n * 1000) / 1000;
   const all = () => [...document.body.querySelectorAll('*')].filter(e => !/^(SCRIPT|STYLE|LINK|BR|TITLE|META|TEMPLATE)$/.test(e.tagName));
   // In shrinking pages (flexbox's own tests) items keep their flex-shrink; elsewhere none shrinks, there or here
@@ -30,29 +30,41 @@
       line.style.cssText = 'display:flex;flex-flow:row wrap;align-content:flex-start;align-items:flex-start';
       for (const w of words) {
         const word = document.createElement('div');
-        word.style.cssText = `display:block;flex-shrink:0;width:${size * w.length}px;height:${size}px`;
+        // A vertical line's words run down it
+        const [along, across] = getComputedStyle(t.parentElement).writingMode === 'horizontal-tb' ? ['width', 'height'] : ['inline-size', 'block-size'];
+        word.style.cssText = `display:block;flex-shrink:0;${along}:${size * w.length}px;${across}:${size}px`;
         line.append(word);
       }
       t.replaceWith(line);
     }
     const old = new Map(all().map(e => [e, getComputedStyle(e).display]));
+    // Floats only do anything among blocks, so a page with one keeps its blocks. CrystalGUI has both
+    const flows = [...old.keys()].some(e => getComputedStyle(e).float !== 'none');
     for (const [e, d] of old) {
       const c = getComputedStyle(e);
-      if (c.float !== 'none') skip.push('float');
-      if (c.contain !== 'none') skip.push('contain');
-      if (c.writingMode !== 'horizontal-tb') skip.push('writing-mode');
-      if (/^(FIELDSET|BUTTON|INPUT|TABLE|IMG|CANVAS|TEXTAREA|LEGEND)$/.test(e.tagName)) skip.push(e.tagName.toLowerCase());
+      if (/^(FIELDSET|BUTTON|INPUT|SELECT|TEXTAREA|LEGEND|IFRAME|VIDEO)$/.test(e.tagName)) skip.push(e.tagName.toLowerCase());
       if (/scroll/.test(c.overflowX + c.overflowY + c.scrollbarGutter) || c.scrollbarGutter !== 'auto') skip.push('scrollbar');
-      if (/auto/.test(c.overflowX + c.overflowY)) skip.push('overflow auto');
-      if (c.position === 'sticky' || c.position === 'fixed') skip.push(c.position);
-      if (/table|list-item|contents/.test(d)) skip.push(d);
+      // `auto` lays out as `hidden` does until something overflows and a scrollbar takes room
+      if (/auto/.test(c.overflowX + c.overflowY) && (e.scrollWidth > e.clientWidth || e.scrollHeight > e.clientHeight)) skip.push('overflow auto');
+      if (c.position === 'fixed') skip.push(c.position);
+      if (/list-item|contents/.test(d)) skip.push(d);
     }
-    document.body.style.cssText = 'display:flex;flex-direction:column;flex-wrap:nowrap;margin:0;padding:0;width:800px;position:relative;align-items:stretch';
+    // A flow-root body, so no child's margin moves the whole page
+    document.body.style.cssText = (flows ? 'display:flow-root'
+      : 'display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch') + ';margin:0;padding:0;width:800px;position:relative';
     for (const [e, d] of old) {
-      if (/^inline/.test(d)) e.style.setProperty('align-self', 'flex-start', 'important');
-      if (/grid/.test(d)) e.style.setProperty('display', 'grid', 'important');
+      const table = /table/.test(d);
+      // A table is as wide as its content where a block around it, rewritten as a column, would stretch it
+      if (/^inline/.test(d) || (table && /^(inline-)?table$/.test(d) && !/flex|grid/.test(old.get(e.parentElement) || '')))
+        e.style.setProperty('align-self', 'flex-start', 'important');
+      if (table) e.style.setProperty('display', d, 'important');
+      else if (/grid/.test(d)) e.style.setProperty('display', 'grid', 'important');
       else if (/flex/.test(d)) e.style.setProperty('display', 'flex', 'important');
-      else if (d !== 'none') {
+      else if (d !== 'none' && flows) {
+        e.style.setProperty('display', /^(flow-root|inline-block)$/.test(d) ? 'flow-root' : 'block', 'important');
+        // An inline box took no width, and was as wide as its content
+        if (d === 'inline') e.style.setProperty('inline-size', 'fit-content', 'important');
+      } else if (d !== 'none') {
         e.style.setProperty('display', 'flex', 'important');
         e.style.setProperty('flex-direction', 'column', 'important');
         for (const p of ['align-items', 'justify-content', 'align-content', 'row-gap', 'column-gap']) e.style.setProperty(p, 'normal', 'important');
@@ -61,14 +73,16 @@
       if (!shrinking || !/flex/.test(old.get(e.parentElement) || '')) e.style.setProperty('flex-shrink', '0', 'important');
     }
     const rules = [];
-    for (const sheet of document.styleSheets) { try { for (const r of sheet.cssRules) if (r.style) rules.push(r); } catch (x) {} }
+    for (const sheet of document.styleSheets) { try { for (const r of sheet.cssRules) if (r.style && r.selectorText) rules.push(r); } catch (x) {} }
     const weight = s => (s.match(/#/g) || []).length * 100 + (s.match(/[.\[:]/g) || []).length * 10 + (s.match(/(^|[\s>+~])[a-z]/gi) || []).length;
     const own = e => {
       const out = {}, root = parseFloat(getComputedStyle(document.documentElement).fontSize), em = parseFloat(getComputedStyle(e).fontSize);
+      const vertical = getComputedStyle(e).writingMode !== 'horizontal-tb';
       const put = (style, important) => {
         for (const p of style) if (KEEP.test(p) && (style.getPropertyPriority(p) === 'important') === important) {
           const v = style.getPropertyValue(p);
-          if (v) out[p.replace('inline-size', 'width').replace('block-size', 'height')] = v.replace(/(-?[\d.]+)(rem|em)\b/g, (m, n, unit) => px(n * (unit === 'em' ? em : root)) + 'px');
+          // A vertical element keeps its logical names: which side each is, the page under test decides
+          if (v) out[vertical ? p : p.replace('inline-size', 'width').replace('block-size', 'height')] = v.replace(/(-?[\d.]+)(rem|em)\b/g, (m, n, unit) => px(n * (unit === 'em' ? em : root)) + 'px');
         }
       };
       const hits = [];
@@ -83,16 +97,29 @@
       if (/^(P|H[1-6])$/.test(e.tagName)) for (const side of ['top', 'bottom']) out[`margin-${side}`] ||= c[`margin-${side}`];
       const logical = { 'block-start': 'top', 'block-end': 'bottom', 'inline-start': c.direction === 'rtl' ? 'right' : 'left',
         'inline-end': c.direction === 'rtl' ? 'left' : 'right' };
-      for (const [from, to] of Object.entries(logical)) {
+      for (const [from, to] of vertical ? [] : Object.entries(logical)) {
         for (const p of ['margin-', 'padding-']) {
           if (out[p + from]) { out[p + to] = out[p + from]; delete out[p + from]; }
         }
       }
       for (const p of Object.keys(out)) {
-        if (p !== 'display' && !(/^(margin|grid-template)/.test(p) && out[p] === 'auto') && /^(initial|unset|revert|normal|auto|none)$/.test(out[p]) || (out[p] === '0px' && /^(margin|padding|border)/.test(p))
+        // `align-self: normal` overrides the parent's align-items, so it isn't unset
+        if (p !== 'display' && !(p === 'align-self' && out[p] === 'normal') && !(/^(margin|grid-template)/.test(p) && out[p] === 'auto') && /^(initial|unset|revert|normal|auto|none)$/.test(out[p]) || (out[p] === '0px' && /^(margin|padding|border)/.test(p))
           || (out[p] === '0' && /^flex/.test(p)) || (out[p] === 'row' && p === 'grid-auto-flow') || (out[p] === 'nowrap' && p === 'flex-wrap')) delete out[p];
       }
       if (shrinking && c.flexShrink !== '0') out['flex-shrink'] = c.flexShrink;
+      // What the browser's own stylesheet and HTML's attributes give a table's parts
+      if (/table/.test(old.get(e) || '')) {
+        for (const p of ['box-sizing', 'border-spacing', 'border-collapse', 'table-layout', 'caption-side', 'empty-cells',
+          'vertical-align', 'padding-top', 'padding-right', 'padding-bottom', 'padding-left']) out[p] = c.getPropertyValue(p);
+      }
+      // The width and height attributes of a picture or a table's part are CSS no rule wrote
+      if (/^(IMG|TABLE|TD|TH|COL|COLGROUP|TR)$/.test(e.tagName)) for (const side of ['width', 'height']) {
+        const v = e.getAttribute(side);
+        if (v && !out[side]) out[side] = /%$/.test(v) ? v : parseFloat(v) + 'px';
+      }
+      // The dir attribute is a direction no rule wrote
+      if (e.hasAttribute('dir')) out.direction ||= c.direction;
       return out;
     };
     const origin = document.body.getBoundingClientRect();
@@ -100,12 +127,27 @@
       const r = e.getBoundingClientRect(), css = own(e), c = getComputedStyle(e);
       const n = { css, box: [px(r.left - origin.left), px(r.top - origin.top), px(r.width), px(r.height)] };
       if (e.id) n.id = e.id;
+      // A picture's own size, which layout sizes it from
+      if (e.tagName === 'IMG') n.natural = [e.naturalWidth, e.naturalHeight];
+      else if (e.tagName === 'CANVAS') n.natural = [e.width, e.height];
+      else if (e.tagName === 'svg') {
+        const box = e.viewBox.baseVal, set = ['width', 'height'].map(a => parseFloat(e.getAttribute(a)));
+        n.natural = set.every(v => v >= 0) ? set : box && box.width ? [box.width, box.height] : [300, 150];
+      }
       if (/grid/.test(c.display)) n.tracks = [c.gridTemplateColumns, c.gridTemplateRows];
-      const kids = [...e.children].filter(k => !/^(SCRIPT|STYLE|LINK|BR|TEMPLATE)$/.test(k.tagName)).map(node);
+      // Its shapes are drawing, not boxes
+      const kids = e.tagName === 'svg' ? [] : [...e.children].filter(k => !/^(SCRIPT|STYLE|LINK|BR|TEMPLATE)$/.test(k.tagName)).map(node);
       if (kids.length) n.kids = kids;
       return n;
     };
     const kids = [...document.body.children].filter(k => !/^(SCRIPT|STYLE|LINK|BR|TEMPLATE)$/.test(k.tagName)).map(node);
-    return { skip: [...new Set(skip)], kids };
+    // What body says of itself, past what's set on it here
+    const body = own(document.body);
+    for (const p of Object.keys(body)) if (/^(display|width|position|margin-.*|flex-.*|align-items|overflow-[xy])$/.test(p)) delete body[p];
+    if (getComputedStyle(document.body).direction === 'rtl') body.direction = 'rtl';
+    // The root may have said it, with no rule on body
+    const mode = getComputedStyle(document.body).writingMode;
+    if (mode !== 'horizontal-tb') body['writing-mode'] = mode;
+    return { skip: [...new Set(skip)], flows, ...(Object.keys(body).length && { body }), kids };
   };
 })();

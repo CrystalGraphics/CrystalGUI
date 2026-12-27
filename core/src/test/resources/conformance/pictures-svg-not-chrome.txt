@@ -1,0 +1,5 @@
+svg/linking/reftests/href-feImage-element.html
+svg/linking/reftests/href-image-element.html
+svg/shapes/reftests/pathlength-003.svg
+svg/styling/image-sizing-min-content.tentative.svg
+svg/text/reftests/textpath-shape-001.svg

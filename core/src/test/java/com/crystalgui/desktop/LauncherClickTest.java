@@ -2,6 +2,7 @@ package com.crystalgui.desktop;
 
 
 
+import com.crystalgraphics.platform.input.CgKeyCodes;
 import com.crystalgui.application.ApplicationKind;
 import com.crystalgui.desktop.launcher.Launcher;
 import com.crystalgui.desktop.launcher.LauncherButton;
@@ -19,6 +20,7 @@ import org.junit.Test;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 /**
@@ -75,6 +77,23 @@ public class LauncherClickTest extends UiDocumentTestBase {
         click(p[0], p[1]);
         for (int i = 0; i < 60; i++) frame();
         assertTrue("a press on the row opened no window", desktop.windowManager().windows().size() > before);
+        assertFalse("the menu stayed open over what it launched", launcher.isOpen());
+    }
+
+    /** Open, type, Enter: the search has the keyboard from the start, and Enter opens the first match. */
+    @Test
+    public void typingAndEnterOpenTheFirstMatch() {
+        desktop.applications().install(ApplicationKind.define("test:alpha").title("Alpha").multiInstance()
+                .content(app -> new UIElement()).build());
+        start.toggle();
+        for (int i = 0; i < 5; i++) frame();
+        Launcher launcher = start.launcher();
+        assertSame("the search did not take the keyboard", launcher.searchField().field(), document.focus().focused());
+        launcher.search("Alpha");
+        int before = desktop.windowManager().windows().size();
+        keyPress(CgKeyCodes.KEY_RETURN);
+        for (int i = 0; i < 60; i++) frame();
+        assertTrue("Enter opened no window", desktop.windowManager().windows().size() > before);
         assertFalse("the menu stayed open over what it launched", launcher.isOpen());
     }
 

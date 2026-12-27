@@ -60,6 +60,9 @@ public final class CssMath {
         }
     }
 
+    /** What {@code calc(infinity)} comes to: Blink's largest length. */
+    private static final double HUGE = 33554400;
+
     private interface Op {
         double apply(double[] values);
     }
@@ -157,8 +160,11 @@ public final class CssMath {
     @Nullable
     private static String literal(String function) {
         Term term = whole(function);
-        if (term == null || term.type == Type.MIXED || !Double.isFinite(term.value)) return null;
-        float value = (float) term.value;
+        if (term == null || term.type == Type.MIXED) return null;
+        // A colour channel reads its own, where an infinite hue is 0
+        if (term.type == Type.NUMBER && !Double.isFinite(term.value)) return null;
+        // As CSS computes it at the top of an expression: NaN is 0, and infinity is as far as a browser goes
+        float value = Double.isNaN(term.value) ? 0f : (float) Math.max(-HUGE, Math.min(HUGE, term.value));
         String number = value == Math.rint(value) && Math.abs(value) < 1e9f ? String.valueOf((long) value)
                 : String.valueOf(value);
         return number + switch (term.type) {

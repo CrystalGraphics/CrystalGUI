@@ -56,6 +56,11 @@ public record StyleSlot<T> (
         return new StyleSlot<>(property, origin, context, specificity, proximity, sourceOrder, value, false, null);
     }
 
+    /** This candidate as one written {@code initial}, holding {@code value}. */
+    public StyleSlot<T> written(T value, CssWide keyword) {
+        return new StyleSlot<>(property, origin, context, specificity, proximity, sourceOrder, value, false, keyword);
+    }
+
     /** This unset candidate as one written {@code inherit} or {@code revert}. */
     public StyleSlot<T> written(CssWide keyword) {
         return new StyleSlot<>(property, origin, context, specificity, proximity, sourceOrder, null, true, keyword);

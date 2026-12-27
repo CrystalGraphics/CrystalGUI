@@ -21,7 +21,8 @@ import java.util.Locale;
  * .scores text { display: table-cell; }
  * }</pre>
  *
- * <p>{@code table-column} and {@code table-column-group} show nothing.</p>
+ * <p>{@code table-column} and {@code table-column-group} show nothing: they have a box for their width and, in the web
+ * layout, their place.</p>
  */
 public final class DisplayShorthand implements Shorthand {
 
@@ -33,7 +34,7 @@ public final class DisplayShorthand implements Shorthand {
     @Override
     public List<StyleProperty<?>> longhands() {
         return List.of(LayoutProperties.DISPLAY, StylePropertyRegistry.TABLE_DISPLAY, GridLanes.DISPLAY,
-                StylePropertyRegistry.INLINE_DISPLAY);
+                StylePropertyRegistry.INLINE_DISPLAY, LayoutProperties.FLOW_DISPLAY);
     }
 
     @Override
@@ -60,9 +61,11 @@ public final class DisplayShorthand implements Shorthand {
             case "inline" -> InlineDisplay.INLINE;
             case "inline-block", "inline-flex", "inline-grid" -> InlineDisplay.INLINE_BLOCK;
             case "list-item" -> InlineDisplay.LIST_ITEM;
+            case "ruby" -> InlineDisplay.RUBY;
+            case "ruby-text" -> InlineDisplay.RUBY_TEXT;
             default -> InlineDisplay.NONE;
         };
-        if (!part.equals("none")) display = part.equals("column") ? "none" : "flex";
+        if (!part.equals("none")) display = "flex";
         else if (!lanes.equals("none")) display = "grid";
         else display = value;
         if (level != InlineDisplay.NONE) {
@@ -79,6 +82,8 @@ public final class DisplayShorthand implements Shorthand {
         out.add(Shorthand.declaration(GridLanes.DISPLAY, lanes, important));
         out.add(Shorthand.declaration(StylePropertyRegistry.INLINE_DISPLAY, level.name().toLowerCase(Locale.ROOT).replace('_', '-'),
                 important));
+        out.add(Shorthand.declaration(LayoutProperties.FLOW_DISPLAY,
+                value.trim().equalsIgnoreCase("flow-root") ? "flow-root" : "none", important));
         return true;
     }
 }

@@ -197,6 +197,40 @@ public interface Styleable extends StyleScope {
         return false;
     }
 
+    /** Which starting values it was told to take, for it and what is inside it. */
+    default CssDefaults cssDefaults() {
+        return CssDefaults.INHERITED;
+    }
+
+    /**
+     * Whether this is a widget the built-in styles name, where they can reach it: its parts take the web's starting
+     * values, as its rules there are written for them.
+     *
+     * @see com.crystalgui.ui.dom.UIElement#webDefaultsFor()
+     */
+    default boolean reachedByItsWidgetRules() {
+        return false;
+    }
+
+    /** It and everything in it, down the composed tree. */
+    default Iterable<? extends Styleable> composedSubtree() {
+        return Collections.singletonList(this);
+    }
+
+    /**
+     * The element whose values it takes in place of the one above it: what opened it, for a popup appended somewhere
+     * else. Null for the one above.
+     */
+    @Nullable
+    default Styleable defaultsSource() {
+        return null;
+    }
+
+    /** Whether it is a piece of a widget: in its shadow tree. */
+    default boolean isPart() {
+        return false;
+    }
+
     /** The language here, a BCP 47 tag, or empty: what {@code :lang()} asks. */
     default String contentLanguage() {
         return "";

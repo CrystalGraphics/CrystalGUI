@@ -49,7 +49,7 @@ public record FontWeight(float value) {
         return value == Math.rint(value) ? String.valueOf((int) value) : String.valueOf(value);
     }
 
-    /** Between two weights, as CSS animates one: by number. */
+    /** Between two weights, as CSS animates one: by number, and past an end only as far as 1 or 1000. */
     public static FontWeight interpolate(FontWeight from, FontWeight to, float t) {
         return of(Math.max(1f, Math.min(1000f, from.value + (to.value - from.value) * t)));
     }

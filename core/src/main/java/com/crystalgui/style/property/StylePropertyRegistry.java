@@ -1,5 +1,8 @@
 package com.crystalgui.style.property;
 
+import com.crystalgui.style.property.visual.text.RubyPosition;
+import com.crystalgui.style.property.visual.text.RubyAlign;
+import com.crystalgui.style.property.visual.text.RubyOverhang;
 import com.crystalgui.style.sheet.syntax.CssTokenizer;
 import com.crystalgui.style.sheet.FontPalettes;
 import com.crystalgui.style.CssParsingUtil;
@@ -349,7 +352,7 @@ public class StylePropertyRegistry {
      */
     public static final StyleProperty<Float> FONT_SIZE = create("font-size", Float.class, 16f, FontSizeValue::new)
             .setInheritable(true).setWriter(size -> plainNumber(size) + "px")
-            .setAllowTransition(true).setInterpolator((from, to, t) -> from + (to - from) * t);
+            .setAllowTransition(true).setInterpolator((from, to, t) -> Math.max(0f, from + (to - from) * t));
 
     /**
      * The UI's default face — <b>proportional</b>, and monospace is applied to code surfaces instead.
@@ -495,6 +498,7 @@ public class StylePropertyRegistry {
                     // THE KEYWORD, not the sentinel: the default writer spelled `normal` as NaN, which no sheet
                     // parses, and an editor adding the property at its initial value wrote exactly that.
                     .setWriter(value -> LineHeightValue.isNormal((Float) value) ? "normal"
+                            : (Float) value < 0f ? StylePropertyRegistry.plainNumber(-(Float) value) + "px"
                             : StylePropertyRegistry.plainNumber((Float) value));
     /** {@code 1.5} rather than {@code 1.5f}'s {@code 1.5}, and {@code 2} rather than {@code 2.0}. */
     static String plainNumber(float value) {
@@ -503,15 +507,19 @@ public class StylePropertyRegistry {
 
     /** The caret's width. Ours: browsers derive it and expose only {@code caret-color}. Inherited. */
     public static final StyleProperty<Float> CARET_WIDTH = create("caret-width", 1f).setInheritable(true);
+    /** {@code caret-color: auto}: the text colour, as {@code currentcolor} is, but nothing blends with it. */
+    private static final StyleColor CARET_AUTO = new StyleColor(0, 0, 0, 0, 1);
     /**
      * CSS {@code caret-color}, initially {@code currentcolor}. It matters where the TEXT is recoloured to say
      * something about itself: a search box reds its query when nothing matches, and a red caret would say
      * the caret is wrong.
      */
     public static final StyleProperty<StyleColor> CARET_COLOR =
-             create(new StyleColorProperty("caret-color", StyleColor.CURRENT)).setInheritable(true)
-                     // `auto` is the text colour here
-                     .parsing(parser -> raw -> parser.parse(raw.trim().equalsIgnoreCase("auto") ? "currentcolor" : raw));
+             create(new StyleColorProperty("caret-color", CARET_AUTO)).setInheritable(true)
+                     .parsing(parser -> raw -> raw.trim().equalsIgnoreCase("auto")
+                             ? StyleValue.of(raw, CARET_AUTO) : parser.parse(raw))
+                     .setInterpolator((from, to, t) -> from == CARET_AUTO || to == CARET_AUTO
+                             ? t < 0.5f ? from : to : StyleColor.lerp(from, to, t));
 
     // CSS spells this `::selection { background-color }`; there are no pseudo-elements here, so it is
     // a plain inheritable property instead. Fill only — text inside a selection keeps its `color`.
@@ -675,7 +683,7 @@ public class StylePropertyRegistry {
 
     /** CSS {@code text-align} (CSS Text 3). Inherited, initial {@code left}. @see TextAlign */
     public static final StyleProperty<TextAlign> TEXT_ALIGN =
-            create("text-align", TextAlign.class, TextAlign.LEFT).setInheritable(true);
+            create("text-align", TextAlign.class, TextAlign.START).setInheritable(true);
     /** CSS {@code white-space}, wrapping half only. Inherited, initial {@code normal}. @see WhiteSpace */
     public static final StyleProperty<WhiteSpace> WHITE_SPACE =
             create("white-space", WhiteSpace.class, WhiteSpace.NORMAL).setInheritable(true);
@@ -1110,22 +1118,27 @@ public class StylePropertyRegistry {
     // band along one edge while hugging the other three.
     public static final StyleProperty<LengthPercent> OUTLINE_OFFSET_TOP =
             create(new LengthPercentProperty("outline-offset-top", LengthPercent.ZERO))
+                    .refusing(CssRefusals.PERCENT)
                     .setAuthoredThrough("outline-offset");
     public static final StyleProperty<LengthPercent> OUTLINE_OFFSET_RIGHT =
             create(new LengthPercentProperty("outline-offset-right", LengthPercent.ZERO))
+                    .refusing(CssRefusals.PERCENT)
                     .setAuthoredThrough("outline-offset");
     public static final StyleProperty<LengthPercent> OUTLINE_OFFSET_BOTTOM =
             create(new LengthPercentProperty("outline-offset-bottom", LengthPercent.ZERO))
+                    .refusing(CssRefusals.PERCENT)
                     .setAuthoredThrough("outline-offset");
     public static final StyleProperty<LengthPercent> OUTLINE_OFFSET_LEFT =
             create(new LengthPercentProperty("outline-offset-left", LengthPercent.ZERO))
+                    .refusing(CssRefusals.PERCENT)
                     .setAuthoredThrough("outline-offset");
     // Stroke form of the outline, drawn as an SDF ring that follows border-radius. Used only when
     // outline-image-source is none — same precedence CSS gives border-image over border.
     // LengthPercent, not Taffy's LengthPercentageAuto: like border-radius, this is a paint-time
     // quantity Taffy must never see (an outline is layout-free by definition).
     public static final StyleProperty<LengthPercent> OUTLINE_WIDTH =
-            create(new LengthPercentProperty("outline-width", LengthPercent.px(3f)));
+            create(new LengthPercentProperty("outline-width", LengthPercent.px(3f)))
+                    .refusing(CssRefusals.PERCENT);
     static {
         OUTLINE_WIDTH.refusing(CssRefusals.NEGATIVE).parsing(LineWidthKeywords::reading);
     }
@@ -1206,7 +1219,8 @@ public class StylePropertyRegistry {
                     raw -> StyleValue.of(raw, ScrollbarGutter.parse(raw))).setWriter(ScrollbarGutter::toString);
     /** Whether {@code position} said {@code sticky} or {@code fixed}. @see com.crystalgui.style.property.visual.scroll.PositionShorthand */
     public static final StyleProperty<PositionScheme> POSITION_SCHEME =
-            create("position-scheme", PositionScheme.class, PositionScheme.NONE);
+            create("position-scheme", PositionScheme.class, PositionScheme.NONE)
+                    .webInitial(PositionScheme.STATIC);
     public static final StyleProperty<OverflowAnchor> OVERFLOW_ANCHOR =
             create("overflow-anchor", OverflowAnchor.class, OverflowAnchor.AUTO);
     /** CSS {@code scroll-padding}: how far inside its edges a scroll container snaps and reveals to. */
@@ -1258,8 +1272,10 @@ public class StylePropertyRegistry {
     public static final StyleProperty<CssLength> COLUMN_WIDTH = create(new StyleProperty<>("column-width", CssLength.class,
             AUTO_COLUMN_WIDTH, raw -> {
         if (raw.trim().equalsIgnoreCase("auto")) return StyleValue.of(raw, AUTO_COLUMN_WIDTH);
-        CssLength length = CssLength.parse(raw);
-        return StyleValue.of(raw, length == null || length.unit() == CssLength.Unit.PERCENT || length.value() < 0f ? null : length);
+        return new FontRelativeValue<>(raw, text -> {
+            CssLength length = CssLength.parse(text);
+            return length == null || length.unit() == CssLength.Unit.PERCENT || length.value() < 0f ? null : length;
+        });
     }).setWriter(length -> length.value() < 0f ? "auto"
             : plainNumber(length.value()) + (length.unit() == CssLength.Unit.EM ? "em" : "px"))
             .setAllowTransition(true).setInterpolator(CssLength::interpolate));
@@ -1279,6 +1295,14 @@ public class StylePropertyRegistry {
     /** The table part {@code display} names; written through it. */
     public static final StyleProperty<TableDisplay> TABLE_DISPLAY =
             create("table-display", TableDisplay.class, TableDisplay.NONE).setAuthoredThrough("display");
+    public static final StyleProperty<RubyAlign> RUBY_ALIGN =
+            create("ruby-align", RubyAlign.class, RubyAlign.SPACE_AROUND).setInheritable(true);
+    public static final StyleProperty<RubyOverhang> RUBY_OVERHANG =
+            create("ruby-overhang", RubyOverhang.class, RubyOverhang.AUTO).setInheritable(true)
+                    .parsing(parser -> raw -> parser.parse(raw.trim().equalsIgnoreCase("none") ? "spaces" : raw));
+    public static final StyleProperty<RubyPosition> RUBY_POSITION =
+            create("ruby-position", RubyPosition.class, RubyPosition.OVER).setInheritable(true);
+
     /** The inline level {@code display} names; written through it. */
     public static final StyleProperty<InlineDisplay> INLINE_DISPLAY =
             create("inline-display", InlineDisplay.class, InlineDisplay.NONE).setAuthoredThrough("display");
@@ -1328,7 +1352,7 @@ public class StylePropertyRegistry {
             raw -> StyleValue.of(raw, PositionVisibility.parse(raw))).setWriter(PositionVisibility::css);
 
     public static final StyleProperty<OverflowWrap> OVERFLOW_WRAP =
-            create("overflow-wrap", OverflowWrap.class, OverflowWrap.BREAK_WORD).setInheritable(true);
+            create("overflow-wrap", OverflowWrap.class, OverflowWrap.BREAK_WORD).setInheritable(true).webInitial(OverflowWrap.NORMAL);
     /** CSS's old {@code word-break: break-word} is {@code normal}, as {@code overflow-wrap} already breaks. */
     public static final StyleProperty<CgWordBreak> WORD_BREAK =
             create("word-break", CgWordBreak.class, CgWordBreak.NORMAL).setInheritable(true)
@@ -1360,7 +1384,8 @@ public class StylePropertyRegistry {
                     .setWriter(px -> Float.isNaN(px) ? "auto" : px == -1f ? "from-font" : plainNumber(px) + "px")
                     // Neither keyword has anything between it and a length
                     .setAllowTransition(true).setInterpolator((from, to, t) -> from < 0f || to < 0f
-                            ? t < 0.5f ? from : to : Math.max(0f, CssNumbers.blendAuto(from, to, t)));
+                            ? t < 0.5f ? from : to : Math.max(0f, CssNumbers.blendAuto(from, to, t)))
+                    .setNegativeCoded(true);
     public static final StyleProperty<Float> TEXT_UNDERLINE_OFFSET =
             create("text-underline-offset", Float.class, Float.NaN, DecorationLengthValue::new).setInheritable(true)
                     .refusing(raw -> raw.trim().equalsIgnoreCase("from-font"))

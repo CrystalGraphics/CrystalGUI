@@ -1,5 +1,7 @@
 package com.crystalgui.ui.box;
 
+import dev.vfyjxf.taffy.style.TableStyle;
+import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.ComputedStyle;
 import com.crystalgui.style.CssLength;
 import com.crystalgui.style.ZoomedLengths;
@@ -45,6 +47,11 @@ final class TableLayout {
     /** What a table part's style asks of the flex layout, written over what was just applied. */
     void styled(Box box, ComputedStyle style) {
         TableDisplay role = style.get(StylePropertyRegistry.TABLE_DISPLAY);
+        // The web layout's tables are taffy's
+        if (box.bridge.style.webLayout) {
+            tables.remove(box);
+            return;
+        }
         if (role == TableDisplay.CELL) align(box);
         // Whatever its other rules say, a table and its row groups stack their rows
         if (role == TableDisplay.TABLE || role == TableDisplay.INLINE_TABLE || role == TableDisplay.ROW_GROUP
@@ -62,6 +69,35 @@ final class TableLayout {
             box.bridge.setAlignItems(AlignItems.STRETCH);
             for (Box cell : cells(box)) align(cell);
         }
+    }
+
+    /** What taffy's table computer reads of a part, or null for a box that is none. */
+    static TableStyle web(ComputedStyle style, TableDisplay role) {
+        TableStyle.Part part = switch (role) {
+            case TABLE, INLINE_TABLE -> TableStyle.Part.TABLE;
+            case HEADER_GROUP -> TableStyle.Part.HEADER_GROUP;
+            case ROW_GROUP -> TableStyle.Part.ROW_GROUP;
+            case FOOTER_GROUP -> TableStyle.Part.FOOTER_GROUP;
+            case ROW -> TableStyle.Part.ROW;
+            case CELL -> TableStyle.Part.CELL;
+            case CAPTION -> TableStyle.Part.CAPTION;
+            case COLUMN -> TableStyle.Part.COLUMN;
+            default -> null;
+        };
+        if (part == null) return null;
+        float zoom = style.effectiveZoom(), font = style.get(StylePropertyRegistry.FONT_SIZE) * zoom;
+        return new TableStyle(part, style.get(StylePropertyRegistry.TABLE_LAYOUT) == TableSizing.FIXED,
+                style.get(StylePropertyRegistry.BORDER_COLLAPSE) == BorderCollapse.COLLAPSE,
+                spacing(style, true, font, zoom), spacing(style, false, font, zoom),
+                style.get(StylePropertyRegistry.CAPTION_SIDE) == CaptionSide.BOTTOM);
+    }
+
+    /** {@code border-spacing} on one axis, which the old one-axis name replaces. */
+    private static float spacing(ComputedStyle style, boolean across, float font, float zoom) {
+        StyleProperty<CssLength> own = across ? WebkitAxisProperties.WEBKIT_BORDER_HORIZONTAL_SPACING
+                : WebkitAxisProperties.WEBKIT_BORDER_VERTICAL_SPACING;
+        BorderSpacing both = style.get(StylePropertyRegistry.BORDER_SPACING);
+        return px(style.isSet(own) ? style.get(own) : across ? both.x() : both.y(), font, zoom);
     }
 
     /** {@code vertical-align} on a cell, or on its row: where what the cell holds sits in the row's height. */
@@ -119,13 +155,9 @@ final class TableLayout {
         ComputedStyle style = table.node.computedStyle();
         List<Box> rows = rows(table);
         boolean collapse = style.get(StylePropertyRegistry.BORDER_COLLAPSE) == BorderCollapse.COLLAPSE;
-        BorderSpacing spacing = style.get(StylePropertyRegistry.BORDER_SPACING);
         float font = style.get(StylePropertyRegistry.FONT_SIZE) * table.zoom();
-        // the old one-axis names replace that axis of `border-spacing`
-        float sx = collapse ? 0f : px(style.isSet(WebkitAxisProperties.WEBKIT_BORDER_HORIZONTAL_SPACING)
-                ? style.get(WebkitAxisProperties.WEBKIT_BORDER_HORIZONTAL_SPACING) : spacing.x(), font, table.zoom());
-        float sy = collapse ? 0f : px(style.isSet(WebkitAxisProperties.WEBKIT_BORDER_VERTICAL_SPACING)
-                ? style.get(WebkitAxisProperties.WEBKIT_BORDER_VERTICAL_SPACING) : spacing.y(), font, table.zoom());
+        float sx = collapse ? 0f : spacing(style, true, font, table.zoom());
+        float sy = collapse ? 0f : spacing(style, false, font, table.zoom());
 
         int columns = 0;
         for (Box row : rows) columns = Math.max(columns, cells(row).size());

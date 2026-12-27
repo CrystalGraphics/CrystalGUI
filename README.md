@@ -20,7 +20,7 @@ anything newer.
   can search, change and listen to, arranged with flexbox, grid, masonry and more.
 - **[A full animation engine](#a-full-animation-engine-where-every-change-flows).** The web's own animation engine, in Java:
   menus that slide, pages that turn into each other, and drawers you can throw.
-- **[A full SVG engine](#a-full-svg-engine-where-every-shape-is-alive).** With full SMIL parity, every filter effect, and
+- **[A full SVG engine](#a-full-svg-engine-where-every-shape-is-alive).** With SMIL animations, every filter effect, and
   shapes you can style, click and drag.
 - **[Looks beyond the web](#looks-beyond-the-web-real-glass-photoshop-effects-and-your-own-shaders).** Glass that bends light,
   Photoshop's layer styles and your own shaders, all from CSS.
@@ -65,14 +65,14 @@ We give CrystalGUI and Chrome the same tests, and compare the answers. **We didn
 |---|---|---|---|
 | **Property names** | [Chromium's own list](tools/conformance/README.md#chromiums-own-list-of-css-properties) | **100%** (764 of 764) | every CSS property in Chromium's source that a stylesheet can use is accepted. [Here's every one of its 836 names](tools/conformance/README.md#what-happens-to-every-css-property) |
 | **Text** | [Unicode](tools/conformance/README.md#unicodes-tests-for-text) | **100%** (604,696 of 604,696) | letters run in the right direction, and lines, words and characters end where Unicode says they do |
-| **Reading CSS** | [the browser makers](tools/conformance/README.md#web-platform-tests-the-browsers-own-tests) | **75%** (22,043 of 29,342) | a value, a selector or a rule is accepted or refused, as in Chrome |
-| **Movement** | [the browser makers](tools/conformance/README.md#web-platform-tests-the-browsers-own-tests) | **88%** (47,522 of 53,980) | partway through an animation or a transition, the value is the same as Chrome's |
-| **Flexbox** | [Taffy](tools/conformance/README.md#taffys-tests-for-layout) | **99%** (707 of 711) | every element is where Chrome puts it, to within a pixel |
-| **Grid** | [Taffy, and the browser makers](tools/conformance/README.md#taffys-tests-for-layout) | **94%** (678 of 715) | the same |
-| **SVG pictures** | [the browser makers and the W3C](tools/conformance/README.md#web-platform-tests-the-browsers-own-tests) | **100%** (753 of 753) | our picture matches Chrome's, or comes close |
-| **SVG animations** | [the W3C, and the browser makers](tools/conformance/README.md#web-platform-tests-the-browsers-own-tests) | **100%** (74 of 74) | the same, partway through the animation |
+| **Reading CSS** | [the browser makers](tools/conformance/README.md#web-platform-tests-the-browsers-own-tests) | **98%** (29,033 of 29,342) | a value, a selector or a rule is accepted or refused, as in Chrome |
+| **Movement** | [the browser makers](tools/conformance/README.md#web-platform-tests-the-browsers-own-tests) | **92%** (49,812 of 53,980) | partway through an animation or a transition, the value is the same as Chrome's |
+| **Flexbox** | [Taffy](tools/conformance/README.md#taffys-tests-for-layout) | **99%** (710 of 711) | every element is where Chrome puts it, to within a pixel |
+| **Grid** | [Taffy, and the browser makers](tools/conformance/README.md#taffys-tests-for-layout) | **96%** (685 of 713) | the same |
+| **SVG pictures** | [the browser makers and the W3C](tools/conformance/README.md#web-platform-tests-the-browsers-own-tests) | **75%** (570 of 753) | our picture is the one the test asks for, and matches Chrome's |
+| **SVG animations** | [the W3C, and the browser makers](tools/conformance/README.md#web-platform-tests-the-browsers-own-tests) | **91%** (68 of 74) | the same, partway through the animation |
 
-**What we can't do yet counts against us,** such as text that runs from top to bottom.
+**What we can't do yet counts against us.**
 
 **You don't have to take our word for it.** With Java 25 and a copy of this repository, you can run the tests yourself:
 
@@ -80,14 +80,19 @@ We give CrystalGUI and Chrome the same tests, and compare the answers. **We didn
 ./gradlew conformance
 ```
 
-You'll get the same scores, and a page that shows every test that failed, with Chrome's answer beside ours. The SVG tests aren't
-part of that command yet.
+You'll get the same scores, and a page that shows every test that failed, with Chrome's answer beside ours.
 
 **[What each test is, who made it, and why it matters](tools/conformance/README.md)**
 
 ---
 
 ## Practically full CSS parity with Chromium
+
+<!-- DRAFT PICTURE, prices dashboard: start -->
+
+<img src="docs/images/readme/dashboard.avif" width="880" alt="A prices app made with CrystalGUI: a table of coffee, wheat, copper and other goods with live prices, beside a photo and a chart of the one that's chosen. The chart bends into each new one, and then night comes down the whole page">
+
+<!-- DRAFT PICTURE, prices dashboard: end -->
 
 This isn't a small language that looks like CSS. It's the CSS you'd write for Chrome, read and drawn by an engine written in
 Java. **CrystalGUI accepts all 764 CSS properties in Chromium's source that a stylesheet can use,** and we
@@ -111,7 +116,7 @@ Java. **CrystalGUI accepts all 764 CSS properties in Chromium's source that a st
 **Save a stylesheet while you're developing, and the open window changes.** Themes work the same way, and one can restyle a
 single panel or everything at once.
 
-65 of those 764 do nothing here. Some are for things such as touch screens and printing, and some are for features we haven't
+52 of those 764 do nothing here. Some are for things such as touch screens and printing, and some are for features we haven't
 built yet. A few values are missing too. [One page lists them all](https://github.com/CrystalGraphics/CrystalGUI-Docs/blob/main/css/reference/web-compatibility.md). A few things also
 [start out differently](https://github.com/CrystalGraphics/CrystalGUI-Docs/blob/main/css/README.md#you-know-css-already) from the web, such as a flexbox, which is a column until you
 make it a row. [The CSS guides](https://github.com/CrystalGraphics/CrystalGUI-Docs/blob/main/css/README.md) teach the rest from the start.
@@ -178,7 +183,7 @@ built masonry, tables, columns, floats and anchored popups around it.
 Without animation, a UI jumps from one look to the next: a menu is closed, and then it's open. Here, the menu slides out, a
 card flips over, and one page turns into another, so people can see what changed and where it went. We check our
 animations against Chrome's with [the tests that browser makers share](https://github.com/web-platform-tests/wpt), at 53,980 moments partway
-through a change. **Today, 88% of them come out [exactly right](#how-close-is-it-to-chrome).**
+through a change. **Today, 92% of them come out [exactly right](#how-close-is-it-to-chrome).**
 
 **One engine runs all of it, and it's the web's own Web Animations API, in Java.** A transition, a keyframe animation, one that
 follows the scroll bar and one you make in Java are all the same `Animation` object. So you can pause, rewind, speed up or wait
@@ -205,16 +210,21 @@ And it goes further than a browser does:
 
 ## A full SVG engine, where every shape is alive
 
+<!-- DRAFT PICTURE, transit map: start -->
+
+<img src="docs/images/readme/transit-map.avif" width="880" alt="A map of a city's trains made with CrystalGUI, with white trains sliding along five coloured lines. Pointing at a line in the list brings it forward, and pressing a station zooms in to it and counts its next trains down to now">
+
+<!-- DRAFT PICTURE, transit map: end -->
+
 Most UI libraries can load an SVG as a picture. Here, every shape in it is a real element that you can style, animate and
-click. CrystalGUI takes nearly every SVG element that Chromium does, and we compare what it draws with Chrome, using the
-browsers' own test pictures. **100% of the still pictures** (753 of 753) and **100% of the SMIL animations** (74 of 74) match
-or come close.
+click. CrystalGUI takes nearly every SVG element that Chromium does. We check what it draws with the browsers' own tests, and
+[the scores are in the table](#how-close-is-it-to-chrome).
 
 - **Draw anything:** paths, gradients, patterns, markers, masks, clipping, nested drawings, and shapes you reuse
 - **All of SVG's filter effects:** blur, lighting, noise, distortion and the rest, joined together however you like. Any
   element can use them, not only a drawing.
 - **Real text:** along a curve, from top to bottom, letter by letter, or stretched to fit a width. People can select it.
-- **Full SMIL parity with Chromium.** SMIL is SVG's own animation language, and its timing here is ported from Chromium's
+- **SMIL animations, timed the way Chromium times them.** SMIL is SVG's own animation language, and our timing is ported from Chromium's
   engine. With `animate`, `animateTransform`, `animateMotion` and `set`, shapes turn into other shapes, follow a path, and wait
   for each other or for a click.
 
@@ -226,7 +236,7 @@ And a drawing can do what a button can:
 - **Put real widgets inside it,** such as a button on a map
 - **Build it or change it in Java** while it's on the screen, and measure any shape or path
 
-The main thing missing is scripts: any inside an SVG file don't run.
+The main feature missing is scripts: any inside an SVG file don't run.
 
 [The SVG guides](https://github.com/CrystalGraphics/CrystalGUI-Docs/blob/main/svg/README.md) start from your first circle.
 
@@ -265,6 +275,12 @@ fire can grow when somebody points at it.
 
 ## A browser's typography, sharp at any size
 
+<!-- DRAFT PICTURE, book of poems: start -->
+
+<img src="docs/images/readme/poems.avif" width="880" alt="A book of poems made with CrystalGUI. Its pages turn like paper, from Emily Dickinson's verse in giant italics to a Japanese poem that reads down the page, an Arabic one, one that falls like rain, and a Chinese one inside a full moon, which zooms in to a single sharp character">
+
+<!-- DRAFT PICTURE, book of poems: end -->
+
 Blurry, uneven text gives a UI away. CrystalGUI shapes its letters with **HarfBuzz, the same library that Chrome
 uses**, and draws them on the graphics card, so a word stays crisp whether it's a tiny label or fills the whole screen.
 
@@ -287,6 +303,12 @@ can be gold, glow, or be on fire.
 ---
 
 ## A full app framework: one app, as a window, a screen or an overlay
+
+<!-- DRAFT PICTURE, player in a small window: start -->
+
+<img src="docs/images/readme/one-app.avif" width="880" alt="A music player made with CrystalGUI, open in a window over a Minecraft garden. As its corner is dragged in, its wall of album covers fits itself to each size, until only the playing song's cover and its controls are left">
+
+<!-- DRAFT PICTURE, player in a small window: end -->
 
 You don't build screens in CrystalGUI. You build apps. Write one once, and the same code runs in **a window, across the whole
 screen, or as an overlay** on top of your program, with a stylesheet that adapts to each.
@@ -335,6 +357,12 @@ The server itself needs no screen, no graphics card and no fonts.
 
 ## A complete desktop environment, windows and taskbar included
 
+<!-- DRAFT PICTURE, the desktop: start -->
+
+<img src="docs/images/readme/desktop.avif" width="880" alt="CrystalGUI's desktop, over a Minecraft garden. A music player is open. The launcher finds a transit map by name and opens it, the taskbar shows a small live picture of the player behind it, and the two windows are dragged to the edges of the screen to sit side by side">
+
+<!-- DRAFT PICTURE, the desktop: end -->
+
 CrystalGUI brings a whole desktop environment with it, drawn over the program it's in. If you've used Windows,
 you already know how it works.
 
@@ -347,6 +375,12 @@ you already know how it works.
   with your own theme.
 
 ## A full IDE, inside the running program
+
+<!-- DRAFT PICTURE, the code editor: start -->
+
+<img src="docs/images/readme/code-editor.avif" width="880" alt="The code editor, open over a Minecraft garden. A line that adds Saturn is typed into a Java file with a suggestion's help, Run Script is picked from the list of commands, and a small solar system opens in a window beside the code">
+
+<!-- DRAFT PICTURE, the code editor: end -->
 
 An ordinary IDE sits outside your program and looks in at its files. This one runs inside it. It sees every class that's
 really loaded, and what you write runs right there.
@@ -376,6 +410,18 @@ An IDE inside your program sounds heavy. This one is light, and here's why:
 - **It's a small download.** The Java and JavaScript engines are under 20 MB, fetched once, and they're optional.
 
 ## A UI designer, a shader graph and a profiler, built in
+
+<!-- DRAFT PICTURE, the UI Builder: start -->
+
+<img src="docs/images/readme/ui-builder.avif" width="880" alt="The UI Builder with a card about Saturn. The planet is picked from the tree of elements, and dragging its Left value in the inspector moves it across the card until its ring fits">
+
+<!-- DRAFT PICTURE, the UI Builder: end -->
+
+<!-- DRAFT PICTURE, the shader graph: start -->
+
+<img src="docs/images/readme/shader-graph.avif" width="880" alt="A shader graph that paints a small Earth. Dragging one number changes the shape of its land, and the small picture on every node follows, along with the planet">
+
+<!-- DRAFT PICTURE, the shader graph: end -->
 
 They open inside your running program too, so you can design a page, write its code, run it and see what it costs without
 leaving.

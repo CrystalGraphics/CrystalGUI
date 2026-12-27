@@ -12,6 +12,7 @@ import java.util.Objects;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
+import java.util.regex.Pattern;
 
 @SuppressWarnings("unchecked")
 @Accessors(chain = true)
@@ -37,6 +38,12 @@ public class StyleProperty<VALUE> {
     /** Whether the values cannot be blended, so a transition of it needs {@code transition-behavior: allow-discrete}. */
     @Setter @Getter
     private boolean discrete = false;
+    /**
+     * Whether a negative {@code Float} of this property is no number below zero but stands for something else, as
+     * {@code line-height} keeps a height: an animation then leaves it alone, and the interpolator keeps the limits.
+     */
+    @Setter @Getter
+    private boolean negativeCoded = false;
     /** Whether an element with no candidate at any origin for this property falls back to its
      * parent's computed value instead of {@link #initialValue} — e.g. {@code color} in real CSS.
      * Most properties (anything box-model/layout: width, margin, display, position, ...) do not
@@ -63,7 +70,17 @@ public class StyleProperty<VALUE> {
         this.type = type;
         this.initialValue = initialValue;
         this.reading = valueParser;
-        this.valueParser = raw -> reading.parse(raw);
+        this.valueParser = this::read;
+    }
+
+    /** {@code calc(10px + 0.5em)} comes to nothing until the font size is known: read then, by the same parser. */
+    private static final Pattern MATH = Pattern.compile("(?i)(?<![\\w-])(calc|min|max|clamp)\\(");
+
+    private StyleValue<VALUE> read(String raw) {
+        StyleValue<VALUE> value = reading.parse(raw);
+        if (!FontRelative.mentionsEm(raw) || !MATH.matcher(raw).find()) return value;
+        if (value instanceof FontRelative<?> relative && relative.isFontRelative()) return value;
+        return new FontRelativeValue<>(raw, text -> reading.parse(text).compute());
     }
 
     /**
@@ -83,6 +100,33 @@ public class StyleProperty<VALUE> {
 
     public boolean isResetElided() {
         return resetElided;
+    }
+
+    /** A browser's starting value, where it isn't {@link #initialValue}. */
+    @Nullable
+    private VALUE webInitial;
+
+    /**
+     * Says it starts somewhere else in a browser. Set where the property is declared.
+     *
+     * <pre>{@code
+     * FLEX_SHRINK = create("flex-shrink", 0f).webInitial(1f);
+     * }</pre>
+     */
+    public StyleProperty<VALUE> webInitial(VALUE value) {
+        webInitial = value;
+        return this;
+    }
+
+    /**
+     * What it starts at on an element, by which values that element's unsaid properties take.
+     *
+     * <pre>{@code
+     * float shrink = FLEX_SHRINK.initialValue(element.getStyle().webDefaults());
+     * }</pre>
+     */
+    public VALUE initialValue(boolean web) {
+        return web && webInitial != null ? webInitial : initialValue;
     }
 
     public static <T> StyleProperty<T> of(String name, Class<T> type, T initialValue, ValueParser<T> valueParser) {

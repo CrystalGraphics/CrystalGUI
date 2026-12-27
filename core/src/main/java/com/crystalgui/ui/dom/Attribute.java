@@ -1,5 +1,6 @@
 package com.crystalgui.ui.dom;
 
+import com.crystalgui.style.CssDefaults;
 import com.crystalgui.ui.input.FocusPolicy;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -167,6 +168,14 @@ public final class Attribute<T> {
      */
     public static final Attribute<String> THEME = of("theme", String.class, "")
             .describedAs("The theme for this and everything inside it, such as crystalgui:crystal-light.");
+
+    /**
+     * Which starting values this and everything inside it take: a browser's, or this engine's.
+     *
+     * @see CssDefaults
+     */
+    public static final Attribute<CssDefaults> CSS_DEFAULTS = of("css-defaults", CssDefaults.class, CssDefaults.INHERITED)
+            .describedAs("Where an unsaid CSS property starts: WEB as in a browser, TODAY as this engine always has.");
 
     /**
      * The language of this node and everything in it, a BCP 47 tag like {@code en-US}; empty for whatever is above it.

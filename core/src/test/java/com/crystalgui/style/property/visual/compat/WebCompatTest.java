@@ -1,5 +1,8 @@
 package com.crystalgui.style.property.visual.compat;
 
+import com.crystalgui.style.property.layout.WritingMode;
+import com.crystalgui.style.property.layout.LayoutProperties;
+import dev.vfyjxf.taffy.style.TaffyFloat;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
 
@@ -55,10 +58,10 @@ public class WebCompatTest {
         a.append(b);
         document.append(a);
         document.update(100f, 100f);
-        assertEquals("vertical-rl", a.computedStyle().get(WebCompat.WRITING_MODE));
-        assertEquals("vertical-rl", b.computedStyle().get(WebCompat.WRITING_MODE));
-        assertEquals("right", a.computedStyle().get(WebCompat.FLOAT));
-        assertEquals("float is not inherited", "none", b.computedStyle().get(WebCompat.FLOAT));
+        assertEquals(WritingMode.VERTICAL_RL, a.computedStyle().get(LayoutProperties.WRITING_MODE));
+        assertEquals(WritingMode.VERTICAL_RL, b.computedStyle().get(LayoutProperties.WRITING_MODE));
+        assertEquals(TaffyFloat.RIGHT, a.computedStyle().get(LayoutProperties.FLOAT));
+        assertEquals("float is not inherited", TaffyFloat.NONE, b.computedStyle().get(LayoutProperties.FLOAT));
         assertEquals("layout paint", a.computedStyle().get(WebCompat.CONTAIN));
     }
 

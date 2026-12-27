@@ -139,6 +139,11 @@ public class ItemView extends UIElement {
     @Nullable
     private ItemTooltip tip;
 
+    @Override
+    public Name webDefaultsFor() {
+        return NAME;
+    }
+
     public ItemView() {
         this(NAME);
     }

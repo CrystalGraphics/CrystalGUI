@@ -1,8 +1,11 @@
 package com.crystalgui.style.property.visual.compat;
 
+import com.crystalgraphics.api.paint.CgColor;
 import com.crystalgui.style.property.FontRelative;
 import java.util.regex.Pattern;
 import java.util.regex.Matcher;
+import com.crystalgui.style.property.visual.color.StyleColor;
+import com.crystalgui.style.property.visual.color.StyleColorProperty;
 import com.crystalgui.style.property.visual.ClipPath;
 import com.crystalgui.style.property.visual.ClipPathProperty;
 import javax.annotation.Nullable;
@@ -39,13 +42,15 @@ import java.util.function.UnaryOperator;
  * <ul>
  *   <li><b>No such thing here</b>: {@code orphans}, {@code widows}, {@code page},
  *       {@code box-decoration-break} (no pages; an inline box is always sliced);
- *       {@code writing-mode}, {@code text-orientation}, {@code text-combine-upright}, {@code ruby-*},
- *       {@code unicode-bidi}, {@code initial-letter}, {@code math-*} (no vertical, ruby, bidi or math layout);
+ *       {@code text-combine-upright}, {@code initial-letter}, {@code math-*} (no such text or math layout);
  *       {@code shape-outside}, {@code shape-margin}, {@code shape-image-threshold}, {@code object-view-box},
  *       {@code link-parameters}, {@code window-drag},
  *       {@code frame-sizing}, {@code touch-action}.</li>
+ *   <li><b>Bidi on inline elements</b>: {@code unicode-bidi} reorders an inline element's words; on a block it does
+ *       nothing.</li>
  *   <li><b>Paint containment</b>: {@code contain: paint}, {@code strict} and {@code content} clip what the box hosts to
- *       its border box, as {@code overflow: clip} does; the rest of {@code contain} does nothing.</li>
+ *       its border box, as {@code overflow: clip} does. It and {@code contain: layout} stop a grid being a subgrid; the rest
+ *       of {@code contain} does nothing.</li>
  *   <li><b>A second route to what a theme sets</b>: {@code accent-color}. A checkbox, switch or slider takes its
  *       checked and fill colours from its own rules ({@code checkbox:checked::part(mark)}), which a theme already
  *       sets, so reading it would add a second way to the same colours.</li>
@@ -54,7 +59,7 @@ import java.util.function.UnaryOperator;
  *       {@code image-orientation}, {@code text-rendering}, {@code text-size-adjust}, {@code text-fit},
  *       {@code text-decoration-skip-spaces}, {@code white-space-collapse}, {@code margin-trim},
  *       {@code column-height}, {@code column-wrap},
- *       {@code flex-line-count}, {@code baseline-source}, {@code dynamic-range-limit}.</li>
+ *       {@code baseline-source}, {@code dynamic-range-limit}.</li>
  * </ul>
  */
 public final class WebCompat {
@@ -282,6 +287,13 @@ public final class WebCompat {
     }
 
     /** A basic shape in the one form a blend writes, and anything else as it was. */
+    /** As CSS computes it: a number from 0 to 1. */
+    private static String threshold(String value) {
+        float number = value.endsWith("%") ? Float.parseFloat(value.substring(0, value.length() - 1)) / 100f
+                : Float.parseFloat(value);
+        return number <= 0f ? "0" : number >= 1f ? "1" : value;
+    }
+
     private static String canonical(String value) {
         ClipPath read = shapeOf(value);
         return read == null ? value : written(read);
@@ -317,10 +329,6 @@ public final class WebCompat {
 
     // ── boxes and floats ──
 
-    public static final StyleProperty<String> FLOAT = keyword("float", "none", false,
-            "none", "left", "right", "inline-start", "inline-end", "top", "bottom", "start", "end");
-    public static final StyleProperty<String> CLEAR = keyword("clear", "none", false,
-            "none", "left", "right", "both", "inline-start", "inline-end");
     public static final StyleProperty<String> BOX_DECORATION_BREAK = keyword("box-decoration-break", "slice", false,
             "slice", "clone");
     public static final StyleProperty<String> ORPHANS = prop("orphans", "2", true, v -> integer(v, 1))
@@ -332,7 +340,6 @@ public final class WebCompat {
             v -> v.equals("auto") || length(v, false))
             .setAllowTransition(true).setInterpolator(WebCompat::blendPixels);
     public static final StyleProperty<String> COLUMN_WRAP = keyword("column-wrap", "auto", false, "auto", "nowrap", "wrap");
-    public static final StyleProperty<String> FLEX_LINE_COUNT = prop("flex-line-count", "1", false, v -> integer(v, 1));
     public static final StyleProperty<String> BASELINE_SOURCE = keyword("baseline-source", "auto", false,
             "auto", "first", "last");
     public static final StyleProperty<String> MARGIN_TRIM = prop("margin-trim", "none", false,
@@ -346,6 +353,15 @@ public final class WebCompat {
             v.equals("none") || v.equals("strict") || v.equals("content")
                     || some("size", "layout", "style", "paint", "inline-size").test(v)
                     && !(v.matches(".*(^| )size( |$).*") && v.contains("inline-size")));
+
+    /** Whether a {@code contain} value contains layout or paint, which lays the contents out on their own. */
+    public static boolean containsLayoutOrPaint(String contain) {
+        if (contain.equals("none")) return false;
+        for (String word : contain.trim().split("\\s+")) {
+            if (word.equals("layout")) return true;
+        }
+        return containsPaint(contain);
+    }
 
     /** Whether a {@code contain} value contains paint: {@code paint}, {@code strict} or {@code content}. */
     public static boolean containsPaint(String contain) {
@@ -386,26 +402,17 @@ public final class WebCompat {
 
     // ── text and writing ──
 
-    public static final StyleProperty<String> WRITING_MODE = keyword("writing-mode", "horizontal-tb", true,
-            "horizontal-tb", "vertical-rl", "vertical-lr", "sideways-rl", "sideways-lr");
-    public static final StyleProperty<String> TEXT_ORIENTATION = keyword("text-orientation", "mixed", true,
-            "sideways", "mixed", "upright", "sideways-right");
     public static final StyleProperty<String> TEXT_COMBINE_UPRIGHT = prop("text-combine-upright", "none", true,
             v -> v.equals("none") || v.equals("all") || v.equals("digits") || v.matches("digits [2-4]"));
     public static final StyleProperty<String> UNICODE_BIDI = keyword("unicode-bidi", "normal", false,
             "normal", "embed", "bidi-override", "isolate", "plaintext", "isolate-override");
-    public static final StyleProperty<String> RUBY_ALIGN = keyword("ruby-align", "space-around", true,
-            "space-around", "start", "center", "space-between");
-    public static final StyleProperty<String> RUBY_OVERHANG = keyword("ruby-overhang", "auto", true,
-            "auto", "none", "spaces");
-    public static final StyleProperty<String> RUBY_POSITION = keyword("ruby-position", "over", true, "over", "under", "inter-character");
     /**
      * What {@code UIText} does with runs of spaces and line breaks. <b>Its initial is {@code preserve}, not CSS's
      * {@code collapse}</b>: text here has always kept its spaces and breaks as written, and a UI's strings, which
      * are not markup, rely on it. {@code collapse} and {@code preserve-breaks} turn it on.
      */
     public static final StyleProperty<String> WHITE_SPACE_COLLAPSE = keyword("white-space-collapse", "preserve", true,
-            "collapse", "preserve", "preserve-breaks", "break-spaces");
+            "collapse", "preserve", "preserve-breaks", "break-spaces").webInitial("collapse");
     public static final StyleProperty<String> TEXT_RENDERING = keyword("text-rendering", "auto", true,
             "auto", "optimizespeed", "optimizelegibility", "geometricprecision");
     public static final StyleProperty<String> TEXT_SIZE_ADJUST = prop("text-size-adjust", "auto", true,
@@ -449,7 +456,7 @@ public final class WebCompat {
     public static final StyleProperty<String> SHAPE_MARGIN = prop("shape-margin", "0px", false, v -> length(v, true))
             .setAllowTransition(true).setInterpolator(WebCompat::blendNumbers);
     public static final StyleProperty<String> SHAPE_IMAGE_THRESHOLD = prop("shape-image-threshold", "0", false,
-            v -> number(v) || v.endsWith("%") && number(v.substring(0, v.length() - 1)))
+            v -> number(v) || v.endsWith("%") && number(v.substring(0, v.length() - 1)), WebCompat::threshold)
             .setAllowTransition(true).setInterpolator(WebCompat::blendThreshold);
     public static final StyleProperty<String> OBJECT_VIEW_BOX = prop("object-view-box", "none", false,
             v -> v.equals("none") || basicShape(v, "inset", "rect", "xywh"), WebCompat::canonical)
@@ -475,9 +482,16 @@ public final class WebCompat {
         for (String word : t.subList(from, to)) if (!ident(word) || word.equals("normal") || word.equals("only")) return false;
         return true;
     });
-    public static final StyleProperty<String> ACCENT_COLOR = prop("accent-color", "auto", true,
-            v -> v.equals("auto") || com.crystalgraphics.api.paint.CgCssColors.parse(v) != null
-                    || v.equals("currentcolor"));
+    /** {@code auto}: looks as {@code currentcolor} does, but nothing blends with it. */
+    private static final StyleColor ACCENT_AUTO = new StyleColor(0, 0, 0, 0, 1);
+    public static final StyleProperty<StyleColor> ACCENT_COLOR = StylePropertyRegistry
+            .create(new StyleColorProperty("accent-color", ACCENT_AUTO)).setInheritable(true)
+            .parsing(parser -> raw -> raw.trim().equalsIgnoreCase("auto")
+                    ? StyleValue.of(raw, ACCENT_AUTO) : parser.parse(raw))
+            .setInterpolator((from, to, amount) -> from == ACCENT_AUTO || to == ACCENT_AUTO
+                    ? amount < 0.5f ? from : to : StyleColor.lerp(from, to, amount))
+            .setWriter(color -> color == ACCENT_AUTO ? "auto"
+                    : color.isCurrentColor() ? "currentcolor" : CgColor.toHex(color.literalArgb()));
     public static final StyleProperty<String> PRINT_COLOR_ADJUST = keyword("print-color-adjust", "economy", true,
             "economy", "exact");
     public static final StyleProperty<String> FORCED_COLOR_ADJUST = keyword("forced-color-adjust", "auto", true,

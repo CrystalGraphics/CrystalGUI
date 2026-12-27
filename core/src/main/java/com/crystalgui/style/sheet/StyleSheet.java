@@ -40,8 +40,10 @@ import javax.annotation.Nullable;
 
 import lombok.Getter;
 
+import java.util.Collection;
 import java.util.Collections;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Set;
 import java.util.LinkedHashSet;
 import java.util.Deque;
@@ -295,6 +297,11 @@ public final class StyleSheet {
         engagedEngines();
     }
 
+    private static void unnamedLayers(SourcePlace at) {
+        CrystalGuiCore.LOGGER.warn("{}:{} Skipping '@layer': it takes names, as '@layer base, theme.dark;', or one name"
+                + " before a block", at.sheet(), at.line());
+    }
+
     /** The {@code @layer}s it names, in the order first named; a nested one as {@code outer.inner}. */
     public List<String> layers() {
         return layers;
@@ -323,9 +330,12 @@ public final class StyleSheet {
 
     private final boolean theme;
 
+    private Object declarationKey;
+
     private StyleSheet(Source source, List<StyleRule> rules, Set<String> imported, StyleOrigin origin, boolean theme) {
         this.theme = theme;
         this.source = source;
+        this.declarationKey = declarationKey(source);
         this.imported = imported;
         // A COPY the sheet owns: replaceRules has to be able to empty it.
         this.rules = new ArrayList<>(rules);
@@ -679,6 +689,7 @@ public final class StyleSheet {
             // `@layer a, b;` before the imports is allowed, and only declares
             if (rule.atRule() != null && rule.atRule().equalsIgnoreCase("@layer")) {
                 if (rule.layer() != null) Collections.addAll(imports.layers, rule.layer().split(","));
+                else unnamedLayers(source.place(line, "@layer"));
                 continue;
             }
             leading = false;
@@ -715,9 +726,9 @@ public final class StyleSheet {
                     }
                 }
                 // A name with nothing to match is valid, and matches nothing
-                boolean empty = head.startsWith("--") && pathname == null && rule.declarations().isEmpty();
-                if (empty) continue;
-                if (!head.startsWith("--") || pathname == null) {
+                boolean named = head.startsWith("--") && !head.matches("(?s).*[\\s,].*");
+                if (named && pathname == null && rule.declarations().isEmpty()) continue;
+                if (!named || pathname == null) {
                     SourcePlace at = source.place(line, "@location");
                     CrystalGuiCore.LOGGER.warn("{}:{} Skipping '@location {}': it needs a name written with two hyphens and a"
                             + " pathname: '@location --offers {{ pathname: \"/offers/:index\"; }}'", at.sheet(), at.line(), head);
@@ -793,6 +804,17 @@ public final class StyleSheet {
                 if (read != null) featureValues.add(read);
                 continue;
             }
+            if (rule.atRule() != null && rule.atRule().equalsIgnoreCase("@page")) {
+                String head = source.text().substring(rule.start() + "@page".length(), rule.end());
+                int body = head.indexOf('{');
+                head = body < 0 ? head : head.substring(0, body);
+                if (!head.isBlank() && Arrays.stream(head.split(",", -1)).anyMatch(String::isBlank)) {
+                    SourcePlace at = source.place(line, "@page");
+                    CrystalGuiCore.LOGGER.warn("{}:{} Skipping '@page': its list of pages has an empty one", at.sheet(),
+                            at.line());
+                }
+                continue;
+            }
             // The web's printing and its cross-document navigations: read, and nothing here prints or navigates
             if (rule.atRule() != null && (rule.atRule().equalsIgnoreCase("@page")
                     || rule.atRule().equalsIgnoreCase("@view-transition"))) {
@@ -832,7 +854,8 @@ public final class StyleSheet {
                 if (each.name().equalsIgnoreCase(ColorSchemes.NAME)) {
                     ColorSchemes.declare(each, place, variables);
                 } else if (each.name().equalsIgnoreCase(AccentColor.NAME)) {
-                    AccentColor.declare(each, place, variables);
+                    // The variables are what the controls paint with; the property is what a program reads
+                    if (AccentColor.declare(each, place, variables)) DeclarationParser.parse(declarations, each, place);
                 } else if (!each.isCustom()) {
                     DeclarationParser.parse(declarations, each, place);
                 } else if (!themeVariables) {
@@ -855,9 +878,7 @@ public final class StyleSheet {
                 }
             }
         }
-        String name = source.names().firstEntry().getValue();
-        // A sheet parsed again replaces its faces; one with no name is known by its text
-        Object key = name.equals(UNNAMED) ? source : name;
+        Object key = declarationKey(source);
         FontFaces.declare(key, faces);
         CounterStyles.declare(key, counterStyles);
         CustomMedia.declare(key, customMedia);
@@ -1171,11 +1192,23 @@ public final class StyleSheet {
         return rules.isEmpty();
     }
 
+    /** What this sheet's named at-rules are declared under. @see PageDeclarations */
+    public Object declarationKey() {
+        return declarationKey;
+    }
+
+    /** A sheet parsed again replaces what it declared; one with no name is known by its text. */
+    private static Object declarationKey(Source source) {
+        String name = source.names().firstEntry().getValue();
+        return name.equals(UNNAMED) ? source : name;
+    }
+
     /** Reads {@code next} in place of the text this was made from, for a hot reload: the file's text changed. */
     void refill(Source next) {
         Imports imports = new Imports(typeNames);
         List<StyleRule> rules = rulesOf(next, theme, imports);
         source = next;
+        declarationKey = declarationKey(next);
         imported = imports.files;
         layers = List.copyOf(imports.layers);
         keyframes = Map.copyOf(imports.keyframes);
@@ -1194,5 +1227,16 @@ public final class StyleSheet {
      */
     public String source() {
         return source.text();
+    }
+
+    /**
+     * What its text was read from: its own name, and that of each sheet it imports.
+     *
+     * <pre>{@code
+     * StyleSheetRegistry.of("mymod:shop").names();   // [mymod:shop, mymod:theme]
+     * }</pre>
+     */
+    public Collection<String> names() {
+        return List.copyOf(source.names().values());
     }
 }

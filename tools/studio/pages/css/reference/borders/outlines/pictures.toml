@@ -105,7 +105,7 @@ name = "outline-width"
 panel = [
     { css = "outline-width: 1px;\noutline-color: gold;", first = ".card { outline-style: solid; }" },
     { css = "outline-width: 3px;\noutline-color: gold;", first = ".card { outline-style: solid; }" },
-    { css = "outline-width: 5%;\noutline-color: gold;", first = ".card { outline-style: solid; }" },
+    { css = "outline-width: 8px;\noutline-color: gold;", first = ".card { outline-style: solid; }" },
 ]
 
 [[picture]]
@@ -141,7 +141,7 @@ panel = [
     { css = "outline: 2px solid gold;\noutline-offset: 0;" },
     { css = "outline: 2px solid gold;\noutline-offset: 4px;" },
     { css = "outline: 2px solid gold;\noutline-offset: -12px;" },
-    { css = "outline: 2px solid gold;\noutline-offset: 10%;" },
+    { css = "outline: 2px solid gold;\noutline-offset: 12px;" },
     { css = "outline: 2px solid gold;\noutline-offset: 4px 20px;" },
 ]
 columns = 3

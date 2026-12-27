@@ -62,6 +62,21 @@
 
 /* ── The bar ─────────────────────────────────────────────────────────── */
 
+/* What ScrollerView says in Java too, which web-widgets.css would undo */
+:state(scroll-view)::part(corner),
+:state(scroll-view)::part(v-scroller),
+:state(scroll-view)::part(h-scroller) {
+    position: absolute;
+}
+
+/* Its minimum is ScrollerView's to say, so it isn't in web-widgets.css */
+:state(scroll-view)::part(viewport) {
+    display: flex;
+    position: relative;
+    box-sizing: border-box;
+    flex-shrink: 0;
+}
+
 scroller {
     &::part(track) {
         background: var(--scrollbar-track);

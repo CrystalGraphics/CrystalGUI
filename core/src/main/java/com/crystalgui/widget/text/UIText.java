@@ -17,6 +17,7 @@ import com.crystalgui.style.property.visual.text.TextEmphasis;
 import com.crystalgui.style.property.visual.text.DecorationInset;
 import com.crystalgraphics.api.text.CgHyphens;
 import com.crystalgui.style.property.visual.text.Hyphenate;
+import com.crystalgraphics.api.text.CgTextDirection;
 import com.crystalgraphics.api.text.CgTextFlow;
 import com.crystalgui.style.property.visual.text.LineClamp;
 import com.crystalgui.style.property.visual.text.TextAlignLast;
@@ -61,7 +62,6 @@ import com.crystalgui.render.text.CssTextStyle;
 import com.crystalgui.render.text.ElementFont;
 import com.crystalgui.style.property.visual.table.TableDisplay;
 import com.crystalgui.style.property.visual.text.VerticalAlign;
-import com.crystalgui.style.property.visual.text.TextBoxTrim;
 import com.crystalgui.render.text.FontFamilyCache;
 import com.crystalgui.style.ComputedStyle;
 import com.crystalgui.style.GeneralGroup;
@@ -74,8 +74,13 @@ import com.crystalgui.style.property.visual.compat.WebCompat;
 import com.crystalgui.style.property.visual.text.TextSecurity;
 import com.crystalgui.style.property.visual.text.TextDecorationLine;
 import com.crystalgui.style.property.visual.text.TextOverflow;
+import com.crystalgraphics.api.text.CgTextOrientation;
+import com.crystalgui.style.property.layout.WritingMode;
 import com.crystalgui.ui.box.Box;
+import dev.vfyjxf.taffy.geometry.FloatRect;
+import org.joml.Vector2f;
 import com.crystalgui.render.InkOverflow;
+import com.crystalgui.style.property.visual.inline.InlineDisplay;
 import com.crystalgui.ui.box.Measurable;
 import com.crystalgui.ui.contract.State;
 import com.crystalgui.ui.contract.StateTypes;
@@ -89,13 +94,13 @@ import dev.vfyjxf.taffy.style.BoxSizing;
 import dev.vfyjxf.taffy.style.LengthPercentageAuto;
 import dev.vfyjxf.taffy.style.TaffyDimension;
 import dev.vfyjxf.taffy.style.TaffyPosition;
+import dev.vfyjxf.taffy.style.TaffyDirection;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Deque;
 import java.util.EnumSet;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -332,6 +337,8 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
         float width = constraints.wrapWidth();
         boolean wraps = wraps();
         if (Float.isNaN(width)) width = wraps && constraints.wantsMinContentWidth() ? minContentWidth() : 0f;
+        // No room at all still wraps at its words; the layout reads 0 as no limit
+        else if (width == 0f && constraints.hasKnownWidth()) width = minContentWidth();
         if (!wraps) width = 0f;   // one line however long; the ellipsis happens at paint
 
         // ONLY WHILE WRAPPING. `max-width` caps the BOX; it is not a wrap width, and applying it to
@@ -378,31 +385,34 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
         int length = content.length();
         CgFontFamilyGroup fonts = resolveGroup();
         int color = getStyle().getGeneralGroup().color();
+        // A paragraph has one palette, its first text's, so each text's spans name their own
+        CgFontPalette palette = FontPalettes.resolve(getStyle().getGeneralGroup().fontPalette(),
+                getStyle().getGeneralGroup().fontFamily());
         // Highlights count from the text with its ends trimmed
         int shift = content.startsWith(" ") ? 1 : 0;
         List<CgStyleSpan> spans = toCgSpans(resolveHighlightStyles(), content().length());
-        if (spans.isEmpty()) {
-            spans = List.of(new CgStyleSpan(0, length, drawnWeight().value(), getStyle().getGeneralGroup().fontStyle().italic(),
-                    getStyle().getGeneralGroup().fontStyle().angle(), Set.of(), 0, null, 0f, ownDecorationColor()));
-            shift = 0;
-        }
+        if (spans.isEmpty()) shift = 0;
         List<CgStyleSpan> out = new ArrayList<>(spans.size() + 2);
         int covered = 0;
         for (CgStyleSpan span : spans) {
             int start = Math.min(length, span.start() + shift), end = Math.min(length, span.end() + shift);
             if (start >= end) continue;
-            if (start > covered) out.add(inRun(at + covered, at + start, fonts, color));
+            if (start > covered) out.add(plain(at + covered, at + start, fonts, color, palette));
             out.add(new CgStyleSpan(at + start, at + end, span.weight(), span.italic(), span.oblique(), span.decorations(),
                     span.argbColor() == 0 ? color : span.argbColor(), span.fontFeatures(), span.baselineShift(),
-                    span.decorationArgb(), fonts, null, 0f, 0f));
+                    span.decorationArgb(), fonts, null, 0f, 0f, palette));
             covered = end;
         }
-        if (covered < length) out.add(inRun(at + covered, at + length, fonts, color));
+        if (covered < length) out.add(plain(at + covered, at + length, fonts, color, palette));
         return out;
     }
 
-    private static CgStyleSpan inRun(int start, int end, CgFontFamilyGroup fonts, int color) {
-        return CgStyleSpan.builder().start(start).end(end).argbColor(color).family(fonts).build();
+    /** A span in this element's own style: what no highlight covers, its end spaces among them. */
+    private CgStyleSpan plain(int start, int end, CgFontFamilyGroup fonts, int color, CgFontPalette palette) {
+        FontStyle style = getStyle().getGeneralGroup().fontStyle();
+        return new CgStyleSpan(start, end, drawnWeight().value(), style.italic(), style.angle(),
+                toCgDecorations(ownDecorations()), color, null, 0f, ownDecorationColor(), fonts, null, 0f, 0f,
+                palette);
     }
 
     @Override
@@ -413,7 +423,8 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
         CgFontFamily family = resolveFamily();
         CgTextDraw draw = ctx.canvas().textDraw().layout(paragraph).family(family).at(x, y);
         if (shadows.isEmpty()) {
-            textStyle.applyTo(draw, family, general, computedStyle(), general.color(), List.of(), null);
+            textStyle.applyTo(draw, family, general, computedStyle(), general.color(), List.of(), null,
+                    ctx.textBehind());
         } else {
             List<HighlightStyle> styles = new ArrayList<>(shadows.size());
             for (Shadowed each : shadows) styles.add(HighlightStyle.shadowOnly(each.shadow()));
@@ -431,8 +442,9 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
                     glyph += count;
                 }
             }
-            textStyle.applyTo(draw, family, general, computedStyle(), general.color(), styles, scopes);
+            textStyle.applyTo(draw, family, general, computedStyle(), general.color(), styles, scopes, ctx.textBehind());
         }
+        ctx.spanBehind(draw);
         draw.submit();
         if (ctx.canvas().degradedDraws() != degradedBefore) repaint();
     }
@@ -440,6 +452,11 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
     @Override
     public ShadowList inlineShadow() {
         return getStyle().getGeneralGroup().textShadow();
+    }
+
+    @Override
+    public float inlineLineHeight() {
+        return lineHeightPx();
     }
 
     @Override
@@ -455,26 +472,41 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
         return halfLeading(metrics) + metrics.getAscender() - trimStart(metrics);
     }
 
+    @Override
+    public float lastBaseline(float width) {
+        float first = baseline(width);
+        if (Float.isNaN(first)) return first;
+        CgTextLayout laid = ensureShaped().layout(wraps() ? width : 0f, 0f);
+        return first + Math.max(0, laid.lines().size() - 1) * lineBox(laid.metrics());
+    }
+
     private float halfLeading(CgFontMetrics metrics) {
         return (lineBox(metrics) - metrics.getAscender() - metrics.getDescender()) / 2f;
     }
 
     /** What {@code text-box-trim} cuts from above the first line: down to the edge {@code text-box-edge} names. */
     private float trimStart(CgFontMetrics metrics) {
-        TextBoxTrim trim = computedStyle().get(StylePropertyRegistry.TEXT_BOX_TRIM);
-        if (trim != TextBoxTrim.TRIM_START && trim != TextBoxTrim.TRIM_BOTH) return 0f;
-        String over = computedStyle().get(StylePropertyRegistry.TEXT_BOX_EDGE).over();
-        float edge = over.equals("cap") ? metrics.getCapHeight() : over.equals("ex") ? metrics.getXHeight()
-                : metrics.getAscender();
-        return halfLeading(metrics) + metrics.getAscender() - edge;
+        if (!trimmed(true)) return 0f;
+        return computedStyle().get(StylePropertyRegistry.TEXT_BOX_EDGE)
+                .above(halfLeading(metrics), metrics.getAscender(), metrics.getCapHeight(), metrics.getXHeight());
     }
 
     /** What it cuts from below the last. */
     private float trimEnd(CgFontMetrics metrics) {
-        TextBoxTrim trim = computedStyle().get(StylePropertyRegistry.TEXT_BOX_TRIM);
-        if (trim != TextBoxTrim.TRIM_END && trim != TextBoxTrim.TRIM_BOTH) return 0f;
-        boolean baseline = computedStyle().get(StylePropertyRegistry.TEXT_BOX_EDGE).under().equals("alphabetic");
-        return lineBox(metrics) - halfLeading(metrics) - metrics.getAscender() - (baseline ? 0f : metrics.getDescender());
+        if (!trimmed(false)) return 0f;
+        return computedStyle().get(StylePropertyRegistry.TEXT_BOX_EDGE)
+                .below(lineBox(metrics), halfLeading(metrics), metrics.getAscender(), metrics.getDescender());
+    }
+
+    /** By its own {@code text-box-trim}, or a block's that it starts or ends. */
+    private boolean trimmed(boolean start) {
+        Box box = box();
+        return box != null && box.trimsText(start);
+    }
+
+    @Override
+    protected void blockTrimChanged() {
+        invalidateShaping();
     }
 
     /**
@@ -680,14 +712,19 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
                 || property == StylePropertyRegistry.TEXT_TRANSFORM
                 || property == TextSecurity.PROPERTY
                 || property == WebCompat.WHITE_SPACE_COLLAPSE
+                || property == WebCompat.UNICODE_BIDI
+                || property == LayoutProperties.DIRECTION
                 || property == StylePropertyRegistry.LETTER_SPACING
                 || property == StylePropertyRegistry.WORD_SPACING
                 || property == StylePropertyRegistry.WORD_BREAK
+                || property == LayoutProperties.WRITING_MODE
+                || property == LayoutProperties.TEXT_ORIENTATION
                 || property == StylePropertyRegistry.OVERFLOW_WRAP
                 || property == StylePropertyRegistry.LINE_CLAMP
                 || property == StylePropertyRegistry.MAX_LINES
                 || property == StylePropertyRegistry.TEXT_ALIGN_LAST
                 || property == StylePropertyRegistry.TEXT_JUSTIFY
+                || property == StylePropertyRegistry.RUBY_ALIGN
                 || property == StylePropertyRegistry.TEXT_INDENT
                 || property == StylePropertyRegistry.TAB_SIZE
                 || property == StylePropertyRegistry.HYPHENS
@@ -828,7 +865,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
                 || decorationColor != shapedDecorationColor
                 || !weight.equals(shapedWeight)
                 || !fontStyle.equals(shapedFontStyle)
-                || getStyle().getGeneralGroup().textAlign() != shapedAlign
+                || alignment() != shapedAlign
                 || lineHeightPx() != shapedLineHeight
                 || computedStyle().get(StylePropertyRegistry.LETTER_SPACING) != shapedLetterSpacing
                 || computedStyle().get(StylePropertyRegistry.WORD_SPACING) != shapedWordSpacing
@@ -843,7 +880,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
                 || Float.compare(ownDecoration(StylePropertyRegistry.TEXT_UNDERLINE_OFFSET), shapedUnderlineOffset) != 0
                 || !palette.equals(shapedPalette)) {
             paragraph = shape(currentText, family, styles);
-            emphasisMarks.clear();
+            emphasisMark = null;
             minContent = Float.NaN;
             shapedPalette = palette;
             shapedText = currentText;
@@ -854,7 +891,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
             shapedDecorationColor = decorationColor;
             shapedWeight = weight;
             shapedFontStyle = fontStyle;
-            shapedAlign = getStyle().getGeneralGroup().textAlign();
+            shapedAlign = alignment();
             shapedLineHeight = lineHeightPx();
             shapedLetterSpacing = computedStyle().get(StylePropertyRegistry.LETTER_SPACING);
             shapedWordSpacing = computedStyle().get(StylePropertyRegistry.WORD_SPACING);
@@ -871,20 +908,60 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
         return paragraph;
     }
 
+    /** {@code text-align}, with {@code start} and {@code end} read against {@code direction: rtl}. */
+    private TextAlign alignment() {
+        TextAlign align = getStyle().getGeneralGroup().textAlign();
+        if (computedStyle().get(LayoutProperties.DIRECTION) != TaffyDirection.RTL) return align;
+        return switch (align) {
+            case START -> TextAlign.RIGHT;
+            case END -> TextAlign.LEFT;
+            default -> align;
+        };
+    }
+
+    /** How much of the room an unwrapped line leaves goes before it. */
+    private float leadingFraction() {
+        TextAlign align = alignment();
+        // a justified paragraph that fits is all last line, which starts where the paragraph does
+        return align == TextAlign.JUSTIFY && computedStyle().get(LayoutProperties.DIRECTION) == TaffyDirection.RTL
+                ? 1f : align.leadingFraction();
+    }
+
+    /** The paragraph's base direction: {@code direction} where it is set, else the text's first strong character. */
+    private CgTextDirection baseDirection() {
+        TaffyDirection direction = computedStyle().get(LayoutProperties.DIRECTION);
+        return direction == TaffyDirection.RTL ? CgTextDirection.RTL
+                : direction == TaffyDirection.LTR ? CgTextDirection.LTR : CgTextDirection.AUTO;
+    }
+
     /** A layout request with this text's emoji, palette and presentation. */
+    /** Which way characters face: only in {@code vertical-rl} and {@code vertical-lr}, the modes that set any upright. */
+    private CgTextOrientation orientation() {
+        ComputedStyle style = computedStyle();
+        WritingMode mode = style.get(LayoutProperties.WRITING_MODE);
+        if (mode != WritingMode.VERTICAL_RL && mode != WritingMode.VERTICAL_LR) return CgTextOrientation.HORIZONTAL;
+        return switch (style.get(LayoutProperties.TEXT_ORIENTATION)) {
+            case MIXED -> CgTextOrientation.MIXED;
+            case UPRIGHT -> CgTextOrientation.UPRIGHT;
+            case SIDEWAYS, SIDEWAYS_RIGHT -> CgTextOrientation.HORIZONTAL;
+        };
+    }
+
     private CgTextLayout.Request styled(CgTextLayout.Request request) {
         var general = getStyle().getGeneralGroup();
         return request.emoji(emojiPictures)
                 .palette(FontPalettes.resolve(general.fontPalette(), general.fontFamily()))
                 .variantEmoji(general.fontVariantEmoji())
                 // a wrapped paragraph aligns line by line; an unwrapped one is placed by what its box leaves over
-                .align(switch (general.textAlign()) {
+                .direction(baseDirection())
+                .align(switch (alignment()) {
                     case LEFT, START -> CgTextAlign.LEFT;
                     case CENTER -> CgTextAlign.CENTER;
                     case RIGHT, END -> CgTextAlign.RIGHT;
                     case JUSTIFY, JUSTIFY_ALL -> CgTextAlign.JUSTIFY;
                 })
                 .flow(flow())
+                .orientation(orientation())
                 .tabStopWidth(tabStop())
                 .lineHeightOverride(lineHeightPx())
                 .letterSpacing(computedStyle().get(StylePropertyRegistry.LETTER_SPACING))
@@ -911,16 +988,38 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
         return clamp.marker() != null ? clamp.marker() : ellipsisFor(resolveFamily());
     }
 
+    /** How this text fills a ruby column wider than it: it is a base or an annotation, or in one. */
+    private CgTextFlow.Spread rubySpread(ComputedStyle style) {
+        Box box = box();
+        Box up = box == null ? null : box.host();
+        for (int i = 0; i < 2 && up != null; i++, up = up.host()) {
+            if (up.node().computedStyle().get(StylePropertyRegistry.INLINE_DISPLAY) != InlineDisplay.RUBY) continue;
+            return switch (style.get(StylePropertyRegistry.RUBY_ALIGN)) {
+                case SPACE_AROUND -> CgTextFlow.Spread.AROUND;
+                case SPACE_BETWEEN -> CgTextFlow.Spread.BETWEEN;
+                default -> CgTextFlow.Spread.NONE;
+            };
+        }
+        return CgTextFlow.Spread.NONE;
+    }
+
     /** The indent, last line and justification the sheet asks for. */
     private CgTextFlow flow() {
         ComputedStyle style = computedStyle();
         TextIndent indent = style.get(StylePropertyRegistry.TEXT_INDENT);
         float fixed = indent.amount().resolve(0f);
         TextAlignLast last = style.get(StylePropertyRegistry.TEXT_ALIGN_LAST);
+        boolean rtl = style.get(LayoutProperties.DIRECTION) == TaffyDirection.RTL;
         CgTextAlign lastAlign = switch (last) {
-            case AUTO -> getStyle().getGeneralGroup().textAlign() == TextAlign.JUSTIFY_ALL ? CgTextAlign.JUSTIFY : null;
-            case START, LEFT -> CgTextAlign.LEFT;
-            case END, RIGHT -> CgTextAlign.RIGHT;
+            case AUTO -> switch (getStyle().getGeneralGroup().textAlign()) {
+                case JUSTIFY_ALL -> CgTextAlign.JUSTIFY;
+                case JUSTIFY -> rtl ? CgTextAlign.RIGHT : null;
+                default -> null;
+            };
+            case LEFT -> CgTextAlign.LEFT;
+            case RIGHT -> CgTextAlign.RIGHT;
+            case START -> rtl ? CgTextAlign.RIGHT : CgTextAlign.LEFT;
+            case END -> rtl ? CgTextAlign.LEFT : CgTextAlign.RIGHT;
             case CENTER -> CgTextAlign.CENTER;
             case JUSTIFY -> CgTextAlign.JUSTIFY;
         };
@@ -929,6 +1028,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
                 .indentHanging(indent.hanging()).indentEachLine(indent.eachLine())
                 .breakSpaces(style.get(WebCompat.WHITE_SPACE_COLLAPSE).equals("break-spaces"))
                 .alignLast(lastAlign)
+                .spread(rubySpread(style))
                 .justify(style.get(StylePropertyRegistry.TEXT_JUSTIFY))
                 .hyphens(hyphens(style))
                 .cjk(cjk(style))
@@ -980,25 +1080,26 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
         return from + (Float.isNaN(offset) ? 0f : offset);
     }
 
-    /** One {@code text-emphasis} mark laid out, for one of the fonts the paragraph is drawn in. */
+    /** The {@code text-emphasis} mark laid out: one for the element, whatever fonts its text falls back to. */
     private record EmphasisMark(CgTextLayout layout, CgFontFamily family, float ascent, float descent) {
     }
 
-    private final Map<CgFont, EmphasisMark> emphasisMarks = new HashMap<>(2);
+    @Nullable
+    private EmphasisMark emphasisMark;
     private String emphasisMarked = "";
     private int emphasisSize;
+    private final CssTextStyle emphasisStyle = new CssTextStyle();
 
-    /** The mark beside text in {@code own}, made once for each font and paragraph. */
-    private EmphasisMark emphasisMark(@Nullable CgFont own, CgFontFamily family) {
-        EmphasisMark made = emphasisMarks.get(own);
-        if (made != null) return made;
-        // The text's own font has the mark that suits its script: a Japanese face's circle fills its em
-        CgFontFamily drawn = own != null && own.canDisplayCodePoint(emphasisMarked.codePointAt(0))
-                ? CgFontFamily.of(own.atSize(emphasisSize)) : family.atSize(emphasisSize);
+    /** The mark beside text in {@code own}, made once for the element until its mark, size or font changes. */
+    private EmphasisMark emphasisMark(CgFontFamily family, @Nullable CgFont text) {
+        if (emphasisMark != null) return emphasisMark;
+        // The mark of the font the text starts in, which suits its script, as a browser's default font for a
+        // language does: a Japanese face's circle fills its em
+        CgFontFamily drawn = text != null && text.canDisplayCodePoint(emphasisMarked.codePointAt(0))
+                ? CgFontFamily.of(text.atSize(emphasisSize)) : family.atSize(emphasisSize);
         CgTextLayout layout = CgTextLayout.of(emphasisMarked, drawn).build();
-        made = new EmphasisMark(layout, drawn, layout.metrics().getAscender(), layout.metrics().getDescender());
-        emphasisMarks.put(own, made);
-        return made;
+        return emphasisMark = new EmphasisMark(layout, drawn, layout.metrics().getAscender(),
+                layout.metrics().getDescender());
     }
 
     /** The marks of {@code text-emphasis}, over or under every character but spaces and punctuation, as in Blink. */
@@ -1010,7 +1111,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
         if (size != emphasisSize || !marks.mark().equals(emphasisMarked)) {
             emphasisSize = size;
             emphasisMarked = marks.mark();
-            emphasisMarks.clear();
+            emphasisMark = null;
         }
         int color = computedStyle().argb(StylePropertyRegistry.TEXT_EMPHASIS_COLOR);
         String content = content();
@@ -1031,7 +1132,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
                 int from = paragraph + run.sourceStart(), to = paragraph + run.sourceEnd();
                 int[] chars = from < to && to <= content.length()
                         ? charsByByte(content.substring(from, to)) : null;
-                EmphasisMark made = emphasisMark(run.resolvedFont(), family);
+                EmphasisMark made = emphasisMark(family, line.get(0).resolvedFont());
                 CgTextLayout mark = made.layout();
                 float ascent = made.ascent(), descent = made.descent();
                 // Blink places the mark's own em box against the text's ascent or descent
@@ -1042,8 +1143,15 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
                     if (chars != null && run.clusterIds()[g] < chars.length) {
                         int c = content.codePointAt(from + chars[run.clusterIds()[g]]);
                         if (takesEmphasis(c)) {
-                            ctx.canvas().textDraw().layout(mark).family(made.family()).color(color)
-                                    .at(x + pen + (advances[g] - mark.totalWidth()) / 2f, y + top).submit();
+                            CgTextDraw draw = ctx.canvas().textDraw().layout(mark).family(made.family()).color(color)
+                                    .at(x + pen + (advances[g] - mark.totalWidth()) / 2f, y + top);
+                            // Over a clipped background a mark draws it too, as the letters under it do
+                            if (ctx.textBehind() != null) {
+                                emphasisStyle.applyTo(draw, made.family(), getStyle().getGeneralGroup(), computedStyle(),
+                                        color, List.of(), null, ctx.textBehind());
+                            }
+                            ctx.spanBehind(draw);
+                            draw.submit();
                         }
                     }
                     pen += advances[g];
@@ -1095,7 +1203,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
     private float lineHeightPx() {
         var general = getStyle().getGeneralGroup();
         float times = general.lineHeight();
-        if (!LineHeightValue.isNormal(times)) return Math.max(0f, times * general.fontSize());
+        if (!LineHeightValue.isNormal(times)) return LineHeightValue.pixels(times, general.fontSize());
         // Emphasis marks are half the text's size, and a normal line makes room for them
         if (computedStyle().get(StylePropertyRegistry.TEXT_EMPHASIS_STYLE).mark().isEmpty()) return 0f;
         return resolveFamily().getLayoutMetrics().getLineHeight() + general.fontSize() / 2f;
@@ -1134,7 +1242,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
 
     /** How far one line of a layout starts from the content box's left, for what is placed beside the glyphs. */
     private float lineStart(CgTextLayout layout, int line, float contentWidth) {
-        float fraction = getStyle().getGeneralGroup().textAlign().leadingFraction();
+        float fraction = leadingFraction();
         if (fraction == 0f) return 0f;
         // where the layout put the line's first glyph, and what an unwrapped block is moved by besides
         int[] starts = layout.baked().lineStart();
@@ -1409,20 +1517,23 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
     public int offsetAt(float localX, float localY) {
         Box box = box();
         if (box == null || content().isEmpty()) return -1;
-        float wrapAt = wraps() ? balanced(box.contentBoxWidth()) : 0f;
+        float room = lineRoom(box);
+        float wrapAt = wraps() ? balanced(room) : 0f;
         CgTextLayout layout = ensureShaped().layout(wrapAt, 0f);
         List<List<CgShapedRun>> lines = layout.lines();
         if (lines.isEmpty()) return -1;
 
-        float contentX = box.border().left + box.padding().left + balancedShift(box.contentBoxWidth(), wrapAt);
-        float contentY = box.border().top + box.padding().top + lineShift(box, layout);
-        float y = localY - contentY;
+        Vector2f point = box.inLines(localX, localY);
+        FloatRect border = box.alongLines(box.border()), padding = box.alongLines(box.padding());
+        float contentX = border.left + padding.left + balancedShift(room, wrapAt);
+        float contentY = border.top + padding.top + lineShift(box, layout);
+        float y = point.y - contentY;
         if (y < 0f) return -1;
         float lineHeight = layout.totalHeight() / lines.size();
         int lineIndex = (int) (y / Math.max(1f, lineHeight));
         if (lineIndex < 0 || lineIndex >= lines.size()) return -1;
 
-        float x = localX - contentX - lineStart(layout, lineIndex, box.contentBoxWidth());
+        float x = point.x - contentX - lineStart(layout, lineIndex, room);
         if (x < 0f) return -1;
         float at = 0f;
         for (CgShapedRun run : lines.get(lineIndex)) {
@@ -1495,16 +1606,18 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
         var local = toLocal(surfaceX, surfaceY);
         Box box = box();
         if (box == null || content().isEmpty()) return 0;
-        float wrapAt = wraps() ? balanced(box.contentBoxWidth()) : 0f;
+        float room = lineRoom(box);
+        float wrapAt = wraps() ? balanced(room) : 0f;
         CgTextLayout layout = ensureShaped().layout(wrapAt, 0f);
         List<List<CgShapedRun>> lines = layout.lines();
         if (lines.isEmpty()) return 0;
-        float y = local.y() - box.border().top - box.padding().top - lineShift(box, layout);
+        Vector2f point = box.inLines(local.x(), local.y());
+        FloatRect border = box.alongLines(box.border()), padding = box.alongLines(box.padding());
+        float y = point.y - border.top - padding.top - lineShift(box, layout);
         if (y < 0f) return 0;
         int line = (int) (y / Math.max(1f, layout.totalHeight() / lines.size()));
         if (line >= lines.size()) return textLength();
-        float x = local.x() - box.border().left - box.padding().left - balancedShift(box.contentBoxWidth(), wrapAt)
-                - lineStart(layout, line, box.contentBoxWidth());
+        float x = point.x - border.left - padding.left - balancedShift(room, wrapAt) - lineStart(layout, line, room);
         int start = paragraphStart(lines, line), caret = start;
         float edge = 0f;
         for (CgShapedRun run : lines.get(line)) {
@@ -1626,7 +1739,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
     }
 
     private float balancedShift(float width, float wrapAt) {
-        return wrapAt <= 0f ? 0f : (width - wrapAt) * getStyle().getGeneralGroup().textAlign().leadingFraction();
+        return wrapAt <= 0f ? 0f : (width - wrapAt) * leadingFraction();
     }
 
     // ── Painting ─────────────────────────────────────────────────────────────
@@ -1636,11 +1749,13 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
         // In a line with its siblings, the run draws the words
         if (box.isInline()) return;
         var general = getStyle().getGeneralGroup();
-        float contentWidth = box.contentBoxWidth();
-        float contentX = box.border().left + box.padding().left
-                + general.textOffsetX().resolve(box.width());
-        float contentY = box.border().top + box.padding().top
-                + general.textOffsetY().resolve(box.height());
+        // A vertical box's words are placed as its lines see it, and turned to it as they are drawn
+        boolean vertical = box.writing() != null;
+        float width = vertical ? box.height() : box.width(), height = vertical ? box.width() : box.height();
+        FloatRect border = box.alongLines(box.border()), padding = box.alongLines(box.padding());
+        float contentWidth = lineRoom(box);
+        float contentX = border.left + padding.left + general.textOffsetX().resolve(width);
+        float contentY = border.top + padding.top + general.textOffsetY().resolve(height);
 
         CgFontFamily family = resolveFamily();
         boolean wraps = wraps();
@@ -1658,9 +1773,28 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
         // than inside the layout: the paragraph does not know how wide its box is.
         float leftover = wraps ? 0f : Math.max(0f, contentWidth - layout.totalWidth());
         contentY += lineShift(box, layout);
+        if (!vertical) {
+            paintWords(ctx, box, family, layout, contentX, contentY, contentWidth, leftover);
+            return;
+        }
+        float x = contentX, y = contentY, room = contentWidth;
+        CgTextLayout turned = layout;
+        box.drawTurned(ctx.canvas(), y, turned, () -> paintWords(ctx, box, family, turned, x, y, room, leftover));
+    }
+
+    /** How long a line of {@code box} may be. */
+    private static float lineRoom(Box box) {
+        if (box.writing() == null) return box.contentBoxWidth();
+        FloatRect border = box.alongLines(box.border()), padding = box.alongLines(box.padding());
+        return Math.max(0f, box.height() - border.left - border.right - padding.left - padding.right);
+    }
+
+    private void paintWords(CgUiPaintContext ctx, Box box, CgFontFamily family, CgTextLayout layout, float contentX,
+                            float contentY, float contentWidth, float leftover) {
+        var general = getStyle().getGeneralGroup();
         paintSelection(ctx, layout, contentX, contentY, contentWidth);
         paintHighlightBands(ctx, layout, contentX, contentY, contentWidth);
-        contentX += leftover * general.textAlign().leadingFraction();
+        contentX += leftover * leadingFraction();
 
         if (layout.lines().isEmpty() || content().isEmpty()) return;
         // font-display: block: the text keeps its room and is not drawn until its font lands or three seconds pass
@@ -1678,16 +1812,18 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
         CgFontMetrics metrics = layout.metrics();
         float halfLeading = halfLeading(metrics);
         CgTextDraw draw = ctx.canvas().textDraw().layout(layout).family(family).at(contentX, contentY + halfLeading);
-        applyTextStyle(draw, family, general, computed, layout, color);
+        applyTextStyle(draw, family, general, computed, layout, color, ctx.textBehind());
         // OVERFLOW CLIPS THE ELEMENT'S OWN TEXT, as CSS's does -- the painter's clip covers only its children, and a
         // squeezed tab's label ran on under the next tab. Only when the line is wider than the box.
-        boolean clip = box.clips() && layout.totalWidth() > contentWidth + 0.5f;
+        // A vertical box's own clip is physical, and these are line space
+        boolean clip = box.writing() == null && box.clips() && layout.totalWidth() > contentWidth + 0.5f;
         if (clip) {
             var edge = box.border();
             ctx.canvas().save().clip(edge.left, edge.top, Math.max(0f, box.width() - edge.left - edge.right),
                     Math.max(0f, box.height() - edge.top - edge.bottom));
         }
         try {
+            ctx.spanBehind(draw);
             draw.submit();
             paintEmphasis(ctx, layout, family, contentX, contentY + halfLeading);
         } finally {
@@ -1729,7 +1865,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
      * them, line by line and run by run.</p>
      */
     private void applyTextStyle(CgTextDraw draw, CgFontFamily family, GeneralGroup general, ComputedStyle computed,
-                                CgTextLayout layout, int color) {
+                                CgTextLayout layout, int color, @Nullable ComputedStyle behind) {
         HighlightStyle[] perChar = highlightPerChar;
         List<HighlightStyle> scoped = null;
         int[] scopes = null;
@@ -1757,7 +1893,8 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
                 }
             }
         }
-        textStyle.applyTo(draw, family, general, computed, color, scoped == null ? List.of() : scoped, scopes);
+        textStyle.applyTo(draw, family, general, computed, color, scoped == null ? List.of() : scoped, scopes,
+                behind);
     }
 
     /**

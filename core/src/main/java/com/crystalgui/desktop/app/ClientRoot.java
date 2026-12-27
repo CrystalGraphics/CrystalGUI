@@ -179,6 +179,7 @@ public final class ClientRoot extends UIElement implements Surface.Owner {
 
     /** The root scroller, and the canvas: it paints its content's background over the whole window. */
     private final class Viewport extends ScrollerView {
+
         @Nullable
         private Object seenStyle;
 

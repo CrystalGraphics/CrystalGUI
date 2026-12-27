@@ -1,5 +1,6 @@
 package com.crystalgui.style.property;
 
+import com.crystalgui.style.CssDefaults;
 import com.crystalgui.style.sheet.StyleRule;
 
 import java.util.List;
@@ -51,7 +52,8 @@ public interface Shorthand {
 
     /** {@code property} at its initial value. */
     static <T> StyleRule.Declaration initial(StyleProperty<T> property, boolean important) {
-        return new StyleRule.Declaration(property,
-                StyleValue.of(property.write(property.initialValue), property.initialValue), important);
+        // Written `initial` where a browser starts it elsewhere, so each element takes its own
+        return new StyleRule.Declaration(property, CssDefaults.differs(property) ? new CssWideValue<>(CssWide.INITIAL)
+                : StyleValue.of(property.write(property.initialValue), property.initialValue), important);
     }
 }

@@ -216,6 +216,21 @@ final class StudioElements {
         });
     }
 
+    /**
+     * What a picture of this would be made of, as {@link StudioNumbers}: the application's document, and its window on
+     * the desktop. With no window of its own, the whole desktop.
+     */
+    String numbers() {
+        StringBuilder out = new StringBuilder();
+        CgUiScreen.run(() -> {
+            WindowFrame frame = window();
+            StudioNumbers.write(out, "desktop", CgUiScreen.document(), frame == null ? CgUiScreen.document() : frame);
+        });
+        ApplicationDocument document = document();
+        if (document != null) document.run(() -> StudioNumbers.write(out, "app", document.document(), document.document()));
+        return out.toString();
+    }
+
     /** Stops every text box in the application's window blinking its caret, so a shot shows it and can hold still. */
     void steadyCarets() {
         ApplicationDocument document = document();

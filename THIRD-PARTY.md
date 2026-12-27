@@ -382,6 +382,11 @@ kept as its elements, their styles and the boxes Chrome gave them, by `tools/con
 `css` pages — Copyright © web-platform-tests contributors, licensed BSD-3-Clause. **Modified**: each page is kept as its CSS, its
 elements and the calls it makes to the tests' helpers, with what Chrome answered, by `tools/conformance/record.py`. None of it ships.
 
+## jsoup (MIT, tests only)
+
+© 2009–2025 Jonathan Hedley. `org.jsoup:jsoup` reads web-platform-tests' pages in `core`'s conformance tests. A test
+dependency: it is in no jar.
+
 ## Unicode's test files (Unicode License v3)
 
 `core/src/test/resources/conformance/text-*-failing.txt` holds lines of the Unicode Character Database's break test files —
@@ -533,3 +538,10 @@ maintained files for all six of our languages under terms this repository alread
 
 `@indent.align` is the one capture of the dialect that is read and ignored: it needs a *column* rather
 than a level, which is not what `IndentationProvider` answers in. `TreeIndents` says so in its own header.
+
+## Chromium — CSS table layout (BSD-3-Clause)
+
+`dev.vfyjxf.taffy.tree.TableComputer`, in the taffy fork, ports Chromium's column constraints, column and row size
+distribution and placing from `third_party/blink/renderer/core/layout/table/` (`table_layout_utils.cc`,
+`table_layout_algorithm.cc`, `table_layout_algorithm_types.cc`) — Copyright The Chromium Authors, licensed
+BSD-3-Clause.

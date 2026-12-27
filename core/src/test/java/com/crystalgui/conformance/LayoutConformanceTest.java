@@ -6,12 +6,17 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.junit.Test;
 
 import com.crystalgraphics.serialization.format.CgJsonOps;
+import com.crystalgui.style.CssDefaults;
 import com.crystalgui.style.sheet.StyleSheet;
+import com.crystalgui.ui.box.Measurable;
+import com.crystalgui.widget.display.UIImage;
 import com.crystalgui.ui.box.Box;
+import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import com.google.gson.JsonArray;
@@ -19,9 +24,8 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 
 /**
- * Grids and flexboxes laid out as Chrome lays them out, to within a pixel. {@code tools/conformance/layout.py} wrote down the
- * pages and Chrome's boxes: {@code grid.json} and {@code flexbox.json} are Taffy's own, and {@code subgrid.json} the web
- * platform tests' {@code css-grid/subgrid}.
+ * Pages laid out as Chrome lays them out, to within a pixel. {@code tools/conformance/layout.py} wrote down the pages and
+ * Chrome's boxes: {@code subgrid.json} and {@code css_flexbox.json} are the web platform tests', and the rest Taffy's own.
  */
 public class LayoutConformanceTest {
 
@@ -30,8 +34,6 @@ public class LayoutConformanceTest {
             + "min-width: auto; min-height: auto; box-sizing: content-box; border-style: solid; border-width: 0; ";
 
     private static final String PARENT_HOLDS = "an absolutely positioned element's containing block is always its parent here";
-    private static final String NO_SAFE = "no safe, self-start or self-end alignment, or last baseline";
-    private static final String SHRINK_TO_FIT = "a flex item that doesn't shrink keeps its content's width";
 
     /** Why a page fails, where that's known. It counts as a failure all the same. */
     private static final Map<String, String> WHY = Map.ofEntries(
@@ -41,25 +43,15 @@ public class LayoutConformanceTest {
             Map.entry("grid_absolute_hoisted_descendant_grid_area", PARENT_HOLDS),
             Map.entry("grid_absolute_safe_static_outer_cb_tentative", PARENT_HOLDS),
             Map.entry("grid_absolute_static_container_static_position_content_box", PARENT_HOLDS),
-            Map.entry("subgrid-baseline-005", NO_SAFE),
-            Map.entry("subgrid-baseline-007", NO_SAFE),
-            Map.entry("grid_absolute_justify_self_self_start_child_rtl", NO_SAFE),
-            Map.entry("grid_justify_items_self_end_child_rtl", NO_SAFE),
-            Map.entry("grid_justify_self_self_start_child_rtl", NO_SAFE),
-            Map.entry("grid_safe_align_content_center_overflow", NO_SAFE),
-            Map.entry("grid_safe_align_content_end_overflow", NO_SAFE),
-            Map.entry("grid_safe_align_self_end_overflow", NO_SAFE),
-            Map.entry("grid_safe_justify_content_center_overflow", NO_SAFE),
-            Map.entry("grid_safe_justify_content_end_overflow", NO_SAFE),
-            Map.entry("grid_safe_justify_self_center_overflow", NO_SAFE),
-            Map.entry("grid_safe_justify_self_end_overflow", NO_SAFE),
-            Map.entry("grid_justify_self_start_shrink_to_fit_excludes_margin", SHRINK_TO_FIT),
-            Map.entry("grid_size_child_fixed_tracks", SHRINK_TO_FIT),
-            Map.entry("xgrid_aspect_ratio_fill_child_min_width", "Taffy differs too, and leaves its own test of it out"),
-            Map.entry("xgrid_span_2_max_content_minmax_max_content_min_content_indefinite", "as above"),
-            Map.entry("subgrid-item-aspect-ratio-001", "as the test itself expects; Chrome fails it"),
+            Map.entry("absolute_safe_static_outer_cb_tentative", PARENT_HOLDS),
+            Map.entry("xgrid_span_2_max_content_minmax_max_content_min_content_indefinite",
+                    "Taffy differs too, and leaves its own test of it out"),
+            Map.entry("independent-formatting-context", "Chrome gives a size-contained subgrid no height, despite height: 100px"),
             Map.entry("standalone-axis-size-002", "min-content stays as wide as the tracks' percentages are of"),
             Map.entry("subgrid-paint-containment-change-crash", "a list of names gives the span, as the spec says; Chrome's is 1"));
+
+    private static final Set<String> FORMS = Set.of("button", "fieldset", "input", "textarea", "select", "legend");
+    private static final Set<String> SCROLLBARS_LEFT_OUT = Set.of("grid", "flexbox");
 
     private record Page(UIDocument document, UIElement body, List<JsonObject> nodes, List<UIElement> elements) {}
 
@@ -70,9 +62,26 @@ public class LayoutConformanceTest {
     }
 
     private static Page build(JsonObject page) {
-        StringBuilder css = new StringBuilder("* { ").append(INITIAL).append("} #body { flex-direction: column; width: 800px; "
+        // #body keeps the height of its pages, as Chrome's does: stretched, it would make theirs definite
+        StringBuilder css = new StringBuilder("* { ").append(INITIAL).append("} #body { align-self: flex-start; flex-direction: column; width: 800px; position: relative; "
                 + "align-items: stretch; }\n");
+        if (page.has("body")) {
+            css.append("#body { ");
+            for (Map.Entry<String, JsonElement> each : page.getAsJsonObject("body").entrySet()) {
+                css.append(each.getKey()).append(": ").append(each.getValue().getAsString()).append("; ");
+            }
+            css.append("}\n");
+        }
+        // A browser gives the whole viewport the body's writing mode
+        if (page.has("body") && page.getAsJsonObject("body").has("writing-mode")) {
+            css.append(":root { writing-mode: ").append(page.getAsJsonObject("body").get("writing-mode").getAsString()).append("; display: block; }\n");
+            // There the pages' height is the line's length, which body fills
+            css.append("#body { align-self: stretch; }\n");
+        }
+        // A page with floats was recorded as blocks
+        if (page.has("flows") && page.get("flows").getAsBoolean()) css.append("#body { display: flow-root; }\n");
         UIDocument document = new UIDocument();
+        document.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         UIElement body = new UIElement();
         body.setId("body");
         List<JsonObject> nodes = new ArrayList<>();
@@ -80,12 +89,13 @@ public class LayoutConformanceTest {
         for (JsonElement each : page.getAsJsonArray("kids")) body.append(element(each.getAsJsonObject(), css, nodes, elements));
         document.styles().addStylesheet(StyleSheet.parse(css.toString()));
         document.append(body);
-        document.update(1000f, 5000f);
+        // The size of the frame Chrome laid each page out in
+        document.update(800f, 600f);
         return new Page(document, body, nodes, elements);
     }
 
     private static UIElement element(JsonObject node, StringBuilder css, List<JsonObject> nodes, List<UIElement> elements) {
-        UIElement element = new UIElement();
+        UIElement element = node.has("natural") ? picture(node.getAsJsonArray("natural")) : new UIElement();
         element.setId("n" + nodes.size());
         css.append("#n").append(nodes.size()).append(" { ");
         for (Map.Entry<String, JsonElement> each : node.getAsJsonObject("css").entrySet()) {
@@ -100,6 +110,17 @@ public class LayoutConformanceTest {
         return element;
     }
 
+    /** An {@code img} or a {@code canvas}: a UIImage whose picture is this size. */
+    private static UIElement picture(JsonArray size) {
+        Measurable.Size natural = new Measurable.Size(size.get(0).getAsFloat(), size.get(1).getAsFloat());
+        return new UIImage() {
+            @Override
+            protected Measurable.Size naturalSize() {
+                return natural;
+            }
+        };
+    }
+
     /** What is wrong with a page's boxes: empty when each is where Chrome has it. */
     private static String faults(JsonObject json) {
         Page page = build(json);
@@ -112,7 +133,7 @@ public class LayoutConformanceTest {
             if (box != null) {
                 w = box.width();
                 h = box.height();
-                for (Box at = box; at != null && at != page.body.box(); at = at.host()) {
+                for (Box at = box; at != null && at != page.body.box(); at = at.placedIn()) {
                     x += at.x();
                     y += at.y();
                 }
@@ -131,18 +152,32 @@ public class LayoutConformanceTest {
         return count == 0 ? "" : count + " of " + page.nodes.size() + ":" + wrong;
     }
 
-    private static void play(Score score, String file, String pages) throws IOException {
+    /** Plays one recording, each page named {@code pages + its name + suffix} in the failing list. */
+    private static void play(Score score, String file, String pages, String suffix) throws IOException {
         for (Map.Entry<String, JsonElement> each : read(file).entrySet()) {
             JsonObject page = each.getValue().getAsJsonObject();
             String name = each.getKey();
             List<String> without = new ArrayList<>();
             for (JsonElement reason : page.getAsJsonArray("skip")) without.add(reason.getAsString());
             String reason = String.join(", ", without);
-            if (reason.contains("button") || reason.contains("fieldset")) {
+            if (name.equals("subgrid-item-aspect-ratio-001")) {
+                score.leaveOut("Chrome fails it too");
+                continue;
+            }
+            if (reason.equals("script")) {
+                score.leaveOut("needs JavaScript to run");
+                continue;
+            }
+            if (without.contains("iframe") || without.contains("video")) {
+                score.leaveOut("frames and video, which aren't CSS");
+                continue;
+            }
+            if (without.stream().anyMatch(FORMS::contains)) {
                 score.leaveOut("form controls, which only a web page has");
                 continue;
             }
-            if (reason.contains("scrollbar")) {
+            // The sets scored before scrollbars had to count; a new one counts them as anything else we lack
+            if (reason.contains("scrollbar") && SCROLLBARS_LEFT_OUT.contains(score.name())) {
                 score.leaveOut("scrollbars that take up room, as a browser's own do");
                 continue;
             }
@@ -150,7 +185,7 @@ public class LayoutConformanceTest {
                 score.leaveOut("the page can't be recorded");
                 continue;
             }
-            score.check(pages + name + ".html", "every element is where Chrome puts it", () -> {
+            score.check(pages + name + suffix, "every element is where Chrome puts it", () -> {
                 // CSS that the recorded pages can't ask for: a feature that isn't checked is a failure, not an exception
                 if (!reason.isEmpty()) return "not checked yet: " + reason;
                 String wrong = faults(page);
@@ -163,15 +198,50 @@ public class LayoutConformanceTest {
     @Test
     public void grid() throws IOException {
         Score score = new Score("grid");
-        play(score, "grid.json", "taffy/grid/");
-        play(score, "subgrid.json", "css/css-grid/subgrid/");
+        play(score, "grid.json", "taffy/grid/", ".html");
+        play(score, "subgrid.json", "css/css-grid/subgrid/", ".html");
         score.hold();
     }
 
     @Test
     public void flexbox() throws IOException {
         Score score = new Score("flexbox");
-        play(score, "flexbox.json", "taffy/flex/");
+        play(score, "flexbox.json", "taffy/flex/", ".html");
+        score.hold();
+    }
+
+    @Test
+    public void block() throws IOException {
+        Score score = new Score("block");
+        for (String set : List.of("block", "blockflex", "blockgrid", "gridflex")) play(score, set + ".json", "taffy/" + set + "/", ".html");
+        score.hold();
+    }
+
+    @Test
+    public void floats() throws IOException {
+        Score score = new Score("float");
+        play(score, "float.json", "taffy/float/", ".html");
+        score.hold();
+    }
+
+    @Test
+    public void gridLanes() throws IOException {
+        Score score = new Score("grid_lanes");
+        play(score, "grid_lanes.json", "taffy/grid_lanes/", ".html");
+        score.hold();
+    }
+
+    @Test
+    public void cssFlexbox() throws IOException {
+        Score score = new Score("css_flexbox");
+        play(score, "css_flexbox.json", "css/css-flexbox/", "");
+        score.hold();
+    }
+
+    @Test
+    public void cssTables() throws IOException {
+        Score score = new Score("css_tables");
+        play(score, "css_tables.json", "css/css-tables/", "");
         score.hold();
     }
 }

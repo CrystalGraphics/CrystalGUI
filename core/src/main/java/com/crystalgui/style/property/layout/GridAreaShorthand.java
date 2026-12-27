@@ -5,6 +5,7 @@ import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.sheet.StyleRule;
 
 import java.util.List;
+import java.util.StringJoiner;
 
 /**
  * {@code grid-area: header}, or {@code row-start / column-start / row-end / column-end}. A name left out of the end is
@@ -38,7 +39,10 @@ public final class GridAreaShorthand implements Shorthand {
         String columnEnd = part.length > 3 ? part[3] : isName(columnStart) ? columnStart : "auto";
         out.add(Shorthand.declaration(LayoutProperties.GRID_ROW, line(rowStart, rowEnd), important));
         out.add(Shorthand.declaration(LayoutProperties.GRID_COLUMN, line(columnStart, columnEnd), important));
-        for (StyleProperty<?> end : longhands().subList(2, 6)) out.add(Shorthand.initial(end, important));
+        out.add(Shorthand.declaration(LayoutProperties.GRID_ROW_START, canonical(rowStart), important));
+        out.add(Shorthand.declaration(LayoutProperties.GRID_ROW_END, canonical(rowEnd), important));
+        out.add(Shorthand.declaration(LayoutProperties.GRID_COLUMN_START, canonical(columnStart), important));
+        out.add(Shorthand.declaration(LayoutProperties.GRID_COLUMN_END, canonical(columnEnd), important));
         return true;
     }
 
@@ -47,7 +51,24 @@ public final class GridAreaShorthand implements Shorthand {
         return start.equals(end) && isName(start) ? start : start + " / " + end;
     }
 
-    private static boolean isName(String part) {
-        return part.indexOf(' ') < 0 && !part.equals("auto") && !part.isEmpty() && Character.isLetter(part.charAt(0));
+    static boolean isName(String part) {
+        return part.indexOf(' ') < 0 && !part.equals("auto") && !part.isEmpty() && !part.matches("[+-]?[\\d.].*");
+    }
+
+    /** A grid line as CSS writes it back: {@code span}, then the number, then the name. */
+    static String canonical(String line) {
+        if (line.indexOf('(') >= 0) return line;
+        String span = null, number = null, name = null;
+        for (String token : line.split("\\s+")) {
+            if (token.equalsIgnoreCase("span")) span = "span";
+            else if (token.matches("[+-]?\\d{1,9}")) number = String.valueOf(Integer.parseInt(token));
+            else name = token;
+        }
+        StringJoiner out = new StringJoiner(" ");
+        if (span != null) out.add(span);
+        // A span of one says nothing beside a name
+        if (number != null && !(span != null && name != null && number.equals("1"))) out.add(number);
+        if (name != null) out.add(name);
+        return out.toString();
     }
 }

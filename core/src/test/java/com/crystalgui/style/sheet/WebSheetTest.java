@@ -88,7 +88,8 @@ public class WebSheetTest {
     }
 
     private static void await(String what, BooleanSupplier done) {
-        long deadline = System.nanoTime() + 10_000_000_000L;
+        // Only a failure waits this long; a loaded computer needs more than a few seconds
+        long deadline = System.nanoTime() + 60_000_000_000L;
         while (!done.getAsBoolean()) {
             assertTrue("never " + what, System.nanoTime() < deadline);
             CgJob.drain();

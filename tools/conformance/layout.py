@@ -1,8 +1,8 @@
 """Asks Chrome where it puts every element of the layout tests' pages, for LayoutConformanceTest to hold CrystalGUI to.
 
-    python -I -X utf8 tools/conformance/layout.py grid        # or subgrid, or flexbox
+    python -I -X utf8 tools/conformance/layout.py grid        # or any other name in SUITES
 
-Grid and flexbox are the pages of Taffy, the layout library, and subgrid's are the web platform tests'. Each is downloaded once, opened in
+subgrid, css_flexbox and css_tables are the web platform tests' pages, and the rest are Taffy's, the layout library. Each set is downloaded once, opened in
 headless Chrome, rewritten into CSS both have (layout.js says how), and its boxes written down in
 core/src/test/resources/conformance/<suite>.json. --out <folder> writes it somewhere else.
 """
@@ -25,7 +25,11 @@ TAFFY = "35996e71c7bf3aaccdd94eb1d446398f7a07ad57"
 # Taffy's pages leave their base stylesheet to a link
 BASE = ("<style>div{display:flex;box-sizing:border-box;position:relative;border:0 solid}"
         "#test-root{align-self:flex-start;font-size:10px}</style>")
-SUITES = {"grid": "test_fixtures/grid", "flexbox": "test_fixtures/flex", "subgrid": "css/css-grid/subgrid"}
+WEB = {"subgrid": "css/css-grid/subgrid", "css_flexbox": "css/css-flexbox", "css_tables": "css/css-tables"}
+SUITES = {"grid": "test_fixtures/grid", "flexbox": "test_fixtures/flex", **WEB,
+          **{name: "test_fixtures/" + name for name in ("block", "blockflex", "blockgrid", "gridflex", "grid_lanes", "float")}}
+# Folders of a web platform set that hold no test of their own, and those whose tests only a script can judge
+NOT_TESTS, SCRIPTED = {"reference", "support", "resources"}, {"parsing", "getcomputedstyle"}
 
 
 def taffy():
@@ -44,6 +48,36 @@ def taffy():
         git("fetch", "-q", "--depth", "1", "origin", TAFFY)
     git("checkout", "-q", "--detach", TAFFY)
     return home
+
+
+def web_tests(root, folder):
+    """Every test under a web platform folder, by its path there, with the stylesheets it links written into it."""
+    found = {}
+    for file in sorted(folder.rglob("*")):
+        inside = file.relative_to(folder)
+        if file.suffix not in (".html", ".htm", ".xht", ".xhtml") or NOT_TESTS & set(inside.parts[:-1]):
+            continue
+        if re.search(r"-(ref|notref)(-\d+)?$", file.stem):
+            continue
+        text = file.read_text(encoding="utf-8", errors="replace")
+
+        def inline(link):
+            href = re.search(r"href\s*=\s*[\"']?([^\"'\s>]+)", link.group(0))
+            if not href or not re.search(r"rel\s*=\s*[\"']?stylesheet", link.group(0), re.I):
+                return ""
+            sheet = root / href.group(1).lstrip("/") if href.group(1).startswith("/") else file.parent / href.group(1)
+            return "<style>" + sheet.read_text(encoding="utf-8", errors="replace") + "</style>" if sheet.is_file() else ""
+
+        if file.suffix in (".xht", ".xhtml"):
+            # Read as HTML, where <div/> only opens one
+            text = text.replace("<![CDATA[", "").replace("]]>", "")
+            text = re.sub(r"<(?!(?:meta|link|br|img|input|hr)\b)([a-zA-Z][\w-]*)((?:[^<>\"']|\"[^\"]*\"|'[^']*')*?)/>", r"<\1\2></\1>", text)
+        text = re.sub(r"<link[^>]*>", inline, text, flags=re.I)
+        # Where the page's images are, after the doctype: before it, a page is read in quirks mode
+        doctype = re.search(r"<!doctype[^>]*>", text, re.I)
+        at = doctype.end() if doctype else 0
+        found[inside.as_posix()] = (text[:at] if doctype else "<!DOCTYPE html>") + f'<base href="{file.parent.as_uri()}/">' + text[at:]
+    return found
 
 
 def record(pages, shrinking):
@@ -75,7 +109,7 @@ onload = () => {
         with wrote.open("wb") as out, said.open("wb") as log:
             subprocess.run([browser, "--headless=new", "--disable-gpu", "--no-first-run",
                             f"--user-data-dir={folder}/profile", "--force-device-scale-factor=1", "--dump-dom", file.as_uri()],
-                           stdout=out, stderr=log, timeout=20)
+                           stdout=out, stderr=log, timeout=45)
         found = re.search(r'<pre id="out">(.*?)</pre>', wrote.read_text(encoding="utf-8", errors="replace"), re.S)
         if not found or not found.group(1):
             raise SystemExit("the browser wrote nothing:\n" + said.read_text(encoding="utf-8", errors="replace")[-2000:])
@@ -99,11 +133,16 @@ def main():
     options.add_argument("suite", choices=SUITES)
     options.add_argument("--out", type=Path, default=chrome.OUT)
     options = options.parse_args()
-    folder = (wpt.here() if options.suite == "subgrid" else taffy()) / SUITES[options.suite]
-    pages = {file.stem: file.read_text(encoding="utf-8") for file in sorted(folder.glob("*.html"))
-             if not file.stem.endswith("-ref")}
-    if options.suite != "subgrid":
+    root = wpt.here() if options.suite in WEB else taffy()
+    folder = root / SUITES[options.suite]
+    if options.suite.startswith("css_"):
+        pages = web_tests(root, folder)
+    else:
+        pages = {file.stem: file.read_text(encoding="utf-8") for file in sorted(folder.glob("*.html"))
+                 if not file.stem.endswith("-ref")}
+    if options.suite not in WEB:
         pages = {name: text.replace("<body", BASE + "<body", 1) for name, text in pages.items()}
+    scripted = {name for name in pages if SCRIPTED & set(name.split("/")[:-1])}
     # Many at a time, since opening the browser is the slow part: a page that hangs the browser loses its own group, and says so
     # One that hung it last time goes alone, or finding it again takes minutes
     ours = chrome.OUT / f"{options.suite}.json"
@@ -112,10 +151,16 @@ def main():
     names = [name for name in pages if name not in alone]
     groups = [[name] for name in alone] + [names[i:i + 100] for i in range(0, len(names), 100)]
     result = {}
-    # Only flexbox's own pages keep each item's flex-shrink. In the others nothing shrinks, in Chrome or here
+    # Items keep their flex-shrink, except in the grid pages, where nothing shrinks, in Chrome or here
     with ThreadPoolExecutor(4) as pool:
-        for got in pool.map(lambda group: attempt({name: pages[name] for name in group}, options.suite == "flexbox"), groups):
+        for got in pool.map(lambda group: attempt({name: pages[name] for name in group}, options.suite not in ("grid", "subgrid")), groups):
             result.update(got)
+    for name, text in pages.items():
+        if re.search(r"<frameset", text, re.I):
+            result[name] = {"skip": ["iframe"], "kids": []}
+        # Nothing to compare until its script has made something
+        elif name in scripted or (name in result and not result[name]["kids"] and not result[name]["skip"] and "<script" in text):
+            result[name] = {"skip": ["script"], "kids": []}
     lines = [f"{json.dumps(name)}: {json.dumps(result[name], separators=(',', ':'))}" for name in pages]
     options.out.mkdir(parents=True, exist_ok=True)
     (options.out / f"{options.suite}.json").write_text("{\n" + ",\n".join(lines) + "\n}\n", encoding="utf-8", newline="\n")

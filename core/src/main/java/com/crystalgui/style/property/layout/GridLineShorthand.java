@@ -49,9 +49,13 @@ public final class GridLineShorthand implements Shorthand {
     @Override
     public boolean expand(List<StyleRule.Declaration> out, String value, boolean important) {
         if (GridValue.parse(value) == null) return false;
+        String[] line = value.split("/", -1);
+        String first = line[0].trim();
+        // An omitted end is the start's name, or auto
+        String last = line.length > 1 ? line[1].trim() : GridAreaShorthand.isName(first) ? first : "auto";
         out.add(Shorthand.declaration(pair, value, important));
-        out.add(Shorthand.initial(start, important));
-        out.add(Shorthand.initial(end, important));
+        out.add(Shorthand.declaration(start, GridAreaShorthand.canonical(first), important));
+        out.add(Shorthand.declaration(end, GridAreaShorthand.canonical(last), important));
         return true;
     }
 }
