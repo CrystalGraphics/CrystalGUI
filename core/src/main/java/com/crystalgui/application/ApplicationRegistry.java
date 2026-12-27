@@ -72,6 +72,8 @@ public final class ApplicationRegistry {
     private final ApplicationRuntime runtime;
     private final List<ApplicationKind> installed = new ArrayList<>();
     private final List<Application> running = new ArrayList<>();
+    /** What {@link #installRun} installed, by id: each withdraws it. */
+    private final Map<String, Disposable> ran = new HashMap<>();
     /** The kind each running instance was launched from. */
     private final Map<Application, ApplicationKind> kinds = new ConcurrentHashMap<>();
     /** Each running application's own client on the workspace, released when it quits. */
@@ -149,6 +151,22 @@ public final class ApplicationRegistry {
             for (Disposable d : servers) d.dispose();
             if (installed.remove(kind)) onDidChange.emit();
         };
+    }
+
+    /**
+     * Installs {@code kind} in place of the one {@link ApplicationKind#run} listed under its id before, quitting what
+     * runs of that. The host's thread.
+     */
+    void installRun(ApplicationKind kind) {
+        if (isInstalled(kind)) return;
+        Disposable before = ran.remove(kind.id());
+        if (before != null) {
+            for (Application old : running(kind)) quit(old);
+            before.dispose();
+        } else if (byId(kind.id()) != null) {
+            throw new IllegalStateException("'" + kind.id() + "' is another application's id here: run yours under its own");
+        }
+        ran.put(kind.id(), install(kind));
     }
 
     /**

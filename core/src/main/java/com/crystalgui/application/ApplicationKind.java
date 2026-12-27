@@ -520,12 +520,45 @@ public final class ApplicationKind {
         return new Opening(this);
     }
 
+    /**
+     * Lists this application and opens it: for one no jar lists, as a script's is. Run again, it takes the place of the
+     * one that ran before it, closing what is open of that. Any thread.
+     *
+     * <pre>{@code
+     * public class Orrery {
+     *     public static final ApplicationKind APP = ApplicationKind.define("orrery:sky")
+     *             .title("Orrery")
+     *             .sheet("@orrery:orrery")
+     *             .routes(r -> r.page("main", app -> new Sky()))
+     *             .start("main")
+     *             .build();
+     *
+     *     public static void main(String[] args) {
+     *         APP.run();
+     *     }
+     * }
+     * }</pre>
+     *
+     * <ul>
+     *   <li>A jar lists its applications in its {@link com.crystalgui.CrystalGuiPlugin}, and opens them with
+     *       {@link #open()}.</li>
+     *   <li>The reply fails where the id is an application's that a jar lists.</li>
+     * </ul>
+     */
+    public CgReply<ApplicationView> run() {
+        Opening opening = new Opening(this);
+        opening.lists = true;
+        return opening.show();
+    }
+
     /** An open of a kind, until {@link #show()}. */
     public static final class Opening {
         private final ApplicationKind kind;
         private Presentation as;
         @Nullable
         private Object at;
+        /** Whether it is listed first, {@link ApplicationKind#run}. */
+        private boolean lists;
 
         Opening(ApplicationKind kind) {
             this.kind = kind;
@@ -569,6 +602,14 @@ public final class ApplicationKind {
 
         /** The host's thread: opens it, and the reply hears of any failure, so a caller is never left waiting. */
         private void openOn(ApplicationRuntime runtime, Presentation where, CgPendingReply<ApplicationView> reply) {
+            if (lists) {
+                try {
+                    runtime.applications().installRun(kind);
+                } catch (RuntimeException refused) {
+                    reply.fail(CgReplyError.failed(refused));
+                    throw refused;
+                }
+            }
             // ITS STATE IS THE SERVER'S: the server opens it, through the kind's onAsk
             CgProtocolConnection<Object> connection = kind.states().isEmpty() ? null : ClientSessions.connectionOf(runtime);
             if (connection != null) {

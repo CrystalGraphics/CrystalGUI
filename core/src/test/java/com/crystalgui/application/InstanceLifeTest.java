@@ -122,6 +122,34 @@ public class InstanceLifeTest {
         Desktop.setAnimationsEnabled(animationsWere);
     }
 
+    /** A script's application, run twice: the second takes the first's place, and a jar's id is refused. */
+    @Test
+    public void anApplicationRunAgainReplacesTheOneThatRan() {
+        ApplicationKind first = script("test:script", "First"), second = script("test:script", "Second");
+        run(first);
+        run(first);
+        assertEquals("the same one is brought forward", 1, registry.running().size());
+        run(second);
+        assertEquals(1, registry.running().size());
+        assertSame(second, registry.kindOf(registry.running().get(0)));
+        assertFalse(registry.isInstalled(first));
+        assertSame(second, registry.byId("test:script"));
+
+        ApplicationKind listed = kind("test:listed", b -> { });
+        assertThrows(IllegalStateException.class, () -> run(script("test:listed", "Another")));
+        assertTrue(registry.isInstalled(listed));
+    }
+
+    /** What {@link ApplicationKind#run} does on the host's thread. */
+    private void run(ApplicationKind kind) {
+        registry.installRun(kind);
+        registry.launch(kind, null);
+    }
+
+    private static ApplicationKind script(String id, String title) {
+        return ApplicationKind.define(id).title(title).content(a -> new UIElement()).build();
+    }
+
     /** A frame is built once and stays round every page, the one it opens at included, and a dialog covers it. */
     @Test
     public void aFrameStaysRoundEveryPage() {
