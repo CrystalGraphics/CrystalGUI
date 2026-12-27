@@ -44,8 +44,8 @@ public final class GapDecoration {
             String p = axis + "-rule-";
             width = StylePropertyRegistry.create(p + "width", widthInitial(), raw -> list(raw, GapDecoration::oneWidth))
                     .setAllowTransition(true)
-                    // A browser computes a row rule's width in whole pixels, and a column rule's as blended
-                    .setInterpolator((from, to, t) -> blendWidths(from, to, t, axis.equals("row")));
+                    // Whole pixels are the element's to ask for: wholeWidths
+                    .setInterpolator(GapDecoration::blendWidths);
             style = StylePropertyRegistry.create(p + "style", styleInitial(), raw -> list(raw, GapDecoration::oneStyle));
             color = StylePropertyRegistry.create(p + "color", colorInitial(), raw -> list(raw, GapDecoration::oneColor))
                     .setAllowTransition(true).setInterpolator(GapDecoration::blendColors);
@@ -74,13 +74,10 @@ public final class GapDecoration {
                 .setAllowTransition(true).setInterpolator(GapDecoration::blend);
     }
 
-    private static RuleList<CssLength> blendWidths(RuleList<CssLength> from, RuleList<CssLength> to, float t,
-                                                   boolean whole) {
-        // A lone column rule's width stays as blended, as CSS's multi-column one does; a list's is in whole pixels
-        boolean snapped = whole || listed(from) || listed(to);
+    private static RuleList<CssLength> blendWidths(RuleList<CssLength> from, RuleList<CssLength> to, float t) {
         RuleList<CssLength> mixed = RuleList.blend(from, to, (a, b) -> a.unit() != b.unit() && a.value() != 0f
-                && b.value() != 0f ? null : lineWidth(a.value() + (b.value() - a.value()) * t,
-                a.value() == 0f ? b.unit() : a.unit(), snapped), CssLength::toString);
+                && b.value() != 0f ? null : new CssLength(Math.max(0f, a.value() + (b.value() - a.value()) * t),
+                a.value() == 0f ? b.unit() : a.unit()), CssLength::toString);
         return mixed != null ? mixed : t < 0.5f ? from : to;
     }
 
@@ -88,11 +85,29 @@ public final class GapDecoration {
         return list.items().size() > 1 || list.items().get(0).values().size() > 1;
     }
 
-    /** A blended width; {@code whole} in whole pixels, one for anything between none and one. */
-    private static CssLength lineWidth(float value, CssLength.Unit unit, boolean whole) {
-        if (!whole || unit != CssLength.Unit.PX) return new CssLength(Math.max(0f, value), unit);
+    /**
+     * A blended rule width in the whole pixels a browser computes it in, one for anything between none and one; any other
+     * value as it is. A row rule's widths and a list's are, a lone column rule's is not.
+     *
+     * <pre>{@code
+     * if (element.getStyle().wholePixels()) value = GapDecoration.wholeWidths(property, value);
+     * }</pre>
+     */
+    @SuppressWarnings("unchecked")
+    public static <T> T wholeWidths(StyleProperty<?> property, T value) {
+        boolean row = property == ROW.width;
+        if (!row && property != COLUMN.width) return value;
+        RuleList<CssLength> widths = (RuleList<CssLength>) value;
+        if (!row && !listed(widths)) return value;
+        RuleList<CssLength> whole = RuleList.blend(widths, widths, (a, b) -> whole(a), CssLength::toString);
+        return whole != null ? (T) whole : value;
+    }
+
+    private static CssLength whole(CssLength width) {
+        if (width.unit() != CssLength.Unit.PX) return width;
+        float value = width.value();
         // Half a hundredth below a whole pixel is that pixel, not the one under it
-        return new CssLength(value <= 0f ? 0f : value < 1f ? 1f : (float) Math.floor(value + 0.005f), unit);
+        return new CssLength(value <= 0f ? 0f : value < 1f ? 1f : (float) Math.floor(value + 0.005f), width.unit());
     }
 
     private static RuleList<StyleColor> blendColors(RuleList<StyleColor> from, RuleList<StyleColor> to, float t) {

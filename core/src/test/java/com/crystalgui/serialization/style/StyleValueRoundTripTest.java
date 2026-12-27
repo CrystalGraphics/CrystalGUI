@@ -1,5 +1,8 @@
 package com.crystalgui.serialization.style;
 
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertEquals;
+import com.crystalgui.style.property.visual.ClipPath;
 import static org.junit.Assert.assertTrue;
 
 import java.util.ArrayList;
@@ -41,6 +44,21 @@ public class StyleValueRoundTripTest {
                 + " StyleProperty.write() that its own ValueParser accepts — a subclass override, or"
                 + " setWriter() where the property is declared:\n  " + String.join("\n  ", broken),
                 broken.isEmpty());
+    }
+
+    /** Values whose text says more than the number they hold. */
+    @Test
+    public void valuesThatAreNotTheInitialReadBack() {
+        UIElementRegistry.bootstrap();
+        assertReadsBack(StylePropertyRegistry.PERSPECTIVE, "0px");
+        assertReadsBack(StylePropertyRegistry.CLIP_PATH, ClipPath.CLIPS + "rect(auto 10px 20px auto)");
+    }
+
+    private static <V> void assertReadsBack(StyleProperty<V> property, String raw) {
+        V value = property.valueParser.parse(raw).compute();
+        assertNotNull(raw, value);
+        assertEquals(property.name + " wrote " + property.write(value), value,
+                property.valueParser.parse(property.write(value)).compute());
     }
 
     /** The property's own initial value, out and back. Null when it survives. */

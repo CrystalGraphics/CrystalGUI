@@ -1624,7 +1624,7 @@ public class StylePropertyRegistry {
     /** CSS {@code perspective}: how far the viewer is from this element's children, in pixels; 0 for {@code none}. */
     public static final StyleProperty<Float> PERSPECTIVE =
             create("perspective", Float.class, 0f, PerspectiveValue::new).setAllowTransition(true)
-                    .setInterpolator(PerspectiveValue::lerp)
+                    .setInterpolator(PerspectiveValue::lerp).setWriter(PerspectiveValue::write)
                     .setWriter(px -> px == 0f ? "none" : plainNumber(px) + "px");
     public static final StyleProperty<DrawableAlign> PERSPECTIVE_ORIGIN =
             create("perspective-origin", DrawableAlign.class, DrawableAlign.CENTER, DrawableAlign.Value::new)

@@ -1069,6 +1069,10 @@ public record ClipPath(@Nullable LengthPercent top, @Nullable LengthPercent righ
         return written() + measured;
     }
 
+    private String edge(int index, LengthPercent value) {
+        return (autos & 1 << index) != 0 ? "auto" : value.toString();
+    }
+
     private String written() {
         if (shape != null) return shape.written();
         if (polygon != null && polygon.path() != null) {
@@ -1091,6 +1095,11 @@ public record ClipPath(@Nullable LengthPercent top, @Nullable LengthPercent righ
                     + (ellipse.circle() ? "" : " " + radius(ellipse.radiusY(), ellipse.extentY()));
             return (ellipse.circle() ? "circle(" : "ellipse(") + radii + " at " + ellipse.centreX() + " "
                     + ellipse.centreY() + ")";
+        }
+        if (reading == Reading.RECT && autos != 0) {
+            // As `clip`'s alias hands it on, which is what keeps an `auto` edge an `auto` one
+            return CLIPS + "rect(" + edge(0, top) + " " + edge(1, right) + " " + edge(2, bottom) + " " + edge(3, left)
+                    + round.written() + ")";
         }
         if (reading == Reading.RECT) return "rect(" + top + " " + right + " " + bottom + " " + left + round.written() + ")";
         if (reading == Reading.XYWH) return "xywh(" + left + " " + top + " " + right + " " + bottom + round.written() + ")";

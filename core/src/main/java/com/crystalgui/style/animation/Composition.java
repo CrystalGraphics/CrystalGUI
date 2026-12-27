@@ -209,6 +209,8 @@ final class Composition {
             length = length(one);
         }
         if (keyword == null || length == null) return null;
+        // A maximum's `auto` is CSS's `none`, which has no size to add to
+        if (keyword.equals("auto") && (property == LayoutProperties.MAX_WIDTH || property == LayoutProperties.MAX_HEIGHT)) return null;
         StyleValue<?> sum = property.valueParser.parse("calc-size(" + keyword + ", size + " + length + ")");
         return sum == null ? null : (TaffyDimension) sum.compute();
     }

@@ -9,6 +9,11 @@ import javax.annotation.Nullable;
 /** {@code perspective: none | <length>}, as pixels with 0 for none. */
 public final class PerspectiveValue extends StyleValue<Float> implements FontRelative<Float> {
 
+    /** A distance written as CSS reads it back: {@code none}, {@code 0px} or pixels. */
+    public static String write(float distance) {
+        return distance == 0f ? "none" : (distance <= NEAREST ? "0" : String.valueOf(distance)) + "px";
+    }
+
     /** What {@code 0px} is kept as: 0 is {@code none}. */
     private static final float NEAREST = 1e-4f;
 

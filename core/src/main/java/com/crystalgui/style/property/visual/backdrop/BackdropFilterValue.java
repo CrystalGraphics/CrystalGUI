@@ -280,7 +280,6 @@ public class BackdropFilterValue extends StyleValue<CgBackdropFilter> {
         return step == null ? CgUiImage.NONE : MaterialFilterSource.image(CgFilter.of(List.of(step)));
     }
 
-    /** One step of the chain, as the parser makes it: {@code color} is a tint's or a luminosity's, else unused. */
     /** Whether no amount is past what its function takes, as an accumulated one can be. */
     private static boolean held(CgBackdropFilter filter) {
         for (CgFilter.Step step : filter.filter().steps()) {
@@ -310,6 +309,7 @@ public class BackdropFilterValue extends StyleValue<CgBackdropFilter> {
         return filter == null ? step(function, value, color) : filter.steps().get(0);
     }
 
+    /** One step of the chain, as the parser makes it: {@code color} is a tint's or a luminosity's, else unused. */
     private static CgFilter.Step step(CgFilter.Fn function, float value, int color) {
         CgFilter filter = switch (function) {
             case BLUR -> CgFilter.blur(Math.max(0f, value));

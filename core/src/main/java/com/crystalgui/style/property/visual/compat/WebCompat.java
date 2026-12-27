@@ -308,10 +308,6 @@ public final class WebCompat {
 
     private static final Pattern NUMBER_AND_UNIT = Pattern.compile("([+-]?(?:\\d*\\.)?\\d+)([a-z%]*)");
 
-    /**
-     * Word by word, numbers of one unit blended and never below zero, which none of these take; a {@code 0} needs no
-     * unit. Any other difference changes the whole value halfway.
-     */
     /** A {@code calc()} of pixels and a percentage. */
     private static boolean sum(String value) {
         LengthPercent length = value.indexOf('(') < 0 ? null : LengthPercent.parse(value);
@@ -324,6 +320,10 @@ public final class WebCompat {
         return LengthPercent.lerp(a, b, t).toString();
     }
 
+    /**
+     * Word by word, numbers of one unit blended and never below zero, which none of these take; a {@code 0} needs no
+     * unit. Any other difference changes the whole value halfway.
+     */
     private static String blendNumbers(String from, String to, float t) {
         String[] a = from.trim().split("\\s+"), b = to.trim().split("\\s+");
         String nearer = t < 0.5f ? from : to;

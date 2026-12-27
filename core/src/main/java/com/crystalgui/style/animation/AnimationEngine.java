@@ -1,5 +1,7 @@
 package com.crystalgui.style.animation;
 
+import com.crystalgui.style.property.visual.rule.GapDecoration;
+import com.crystalgui.style.property.layout.PixelSnap;
 import com.crystalgui.style.property.visual.border.BorderStyle;
 import com.crystalgui.style.property.ViewportValue;
 import com.crystalgui.style.property.visual.text.FontShorthand;
@@ -1147,7 +1149,7 @@ public final class AnimationEngine {
             if (!Double.isNaN(at)) values(element, one, at);
             return;
         }
-        show(one.transitioned, transitionValue(one, progress), sampled.indexOf(one.transitioned));
+        show(one.transitioned, snapped(element, one.transitioned, transitionValue(one, progress)), sampled.indexOf(one.transitioned));
     }
 
     /** How far through its duration {@code one} is at {@code now}: 0 through its delay. */
@@ -2251,7 +2253,8 @@ public final class AnimationEngine {
         if (flipsOnTheWeb(element, from, to)) return local < 0.5f ? from : to;
         // `auto` and a length have nothing between them, as for a transition
         if (keywordAgainstNumber(from, to) && intrinsicEnds(element, property, from, to) == null) return local < 0.5f ? from : to;
-        return inRange(property, property.getInterpolator().interpolate(from, to, local));
+        T mixed = inRange(property, property.getInterpolator().interpolate(from, to, local));
+        return snapped(element, property, mixed);
     }
 
     /** Whether a property reads no negative value: asked of its parser once. */
@@ -2568,6 +2571,17 @@ public final class AnimationEngine {
         float[] at = new float[offsets.size()];
         for (int i = 0; i < at.length; i++) at[i] = offsets.get(i);
         return new CompositorAnimation.Track(property, at, values.toArray(), easings.toArray(new CgEasing[0]), base);
+    }
+
+    /**
+     * {@code value} in whole pixels, where a browser computes it so and the element asks for them: a gap line's width.
+     * The two properties are read, not {@code wholePixels()}: that builds the computed style, and this can be in the
+     * style pass.
+     */
+    private static <T> T snapped(Styleable element, StyleProperty<?> property, T value) {
+        boolean whole = element.getStyle().webDefaultsInside()
+                && element.getStyle().getComputed(LayoutProperties.PIXEL_SNAP) != PixelSnap.NONE;
+        return whole ? GapDecoration.wholeWidths(property, value) : value;
     }
 
     private <T> T declared(Styleable element, Keyframes.Frame frame, StyleProperty<T> property) {
