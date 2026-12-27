@@ -225,6 +225,8 @@ public class ComputedConformanceTest {
             case "width" -> box.contentBoxWidth();
             case "height" -> box.contentBoxHeight();
             case "min-width", "min-height" -> written.equals("auto") ? 0f : null;
+            // A positioned box's resolved inset is from its containing block's padding edge
+            case "left" -> box.placedIn() == null ? null : box.x() - box.placedIn().border().left - box.margin().left;
             default -> null;
         };
         return pixels == null ? null : BigDecimal.valueOf(Math.round(pixels * 100f), 2).stripTrailingZeros().toPlainString() + "px";

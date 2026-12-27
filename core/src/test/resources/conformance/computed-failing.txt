@@ -1,8 +1,3 @@
-css/css-anchor-position/anchor-ident-function.html
-  computes left: anchor(--a1 left)
-  computes left: anchor(--a2 left)
-  computes left: anchor(--a3 left)
-  computes left: calc(anchor(--a1 left)*4)
 css/css-color/parsing/color-computed-powerless.html
   computes color: color-mix(in oklch, lch(20 0.0015 180), oklch(0.11 0.33 0.44))
 css/css-color/parsing/color-computed-relative-color.html
