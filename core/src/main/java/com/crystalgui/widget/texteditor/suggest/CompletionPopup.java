@@ -267,6 +267,11 @@ public final class CompletionPopup extends Popover {
      */
     private boolean userMoved;
 
+    @Override
+    public Name webDefaultsFor() {
+        return NAME;
+    }
+
     public CompletionPopup() {
         super(NAME);
         setMode(Mode.MANUAL);
