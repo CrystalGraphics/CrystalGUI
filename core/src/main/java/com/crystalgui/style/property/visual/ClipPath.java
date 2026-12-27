@@ -42,7 +42,7 @@ import javax.annotation.Nullable;
  * @param box     the box the shape is measured in, or null for the border box
  * @param ownsBox a box named alone, whose corners are the element's
  * @param reference the id in {@code url(#id)}, a {@code clipPath} of an {@code svg}. {@link #isNone} is true with one, so
- *                  check both
+ *                  check both. Any other address is kept after a space, which no id has, and clips nothing
  */
 public record ClipPath(@Nullable LengthPercent top, @Nullable LengthPercent right,
                        @Nullable LengthPercent bottom, @Nullable LengthPercent left, Corners round,
@@ -826,7 +826,8 @@ public record ClipPath(@Nullable LengthPercent top, @Nullable LengthPercent righ
         if (written.equalsIgnoreCase("none")) return NONE;
         if (written.regionMatches(true, 0, "url(", 0, 4) && written.endsWith(")")) {
             String id = written.substring(4, written.length() - 1).trim().replace("\"", "").replace("'", "");
-            return id.length() > 1 && id.startsWith("#") ? reference(id.substring(1)) : null;
+            if (id.startsWith("#")) return id.length() > 1 ? reference(id.substring(1)) : null;
+            return id.isEmpty() ? null : reference(" " + id);
         }
         GeometryBox box = null;
         String function = null;
@@ -1048,6 +1049,9 @@ public record ClipPath(@Nullable LengthPercent top, @Nullable LengthPercent righ
 
     @Override
     public String toString() {
+        if (reference != null) {
+            return "url(\"" + (reference.startsWith(" ") ? reference.substring(1) : "#" + reference) + "\")";
+        }
         if (isNone()) return "none";
         if (ownsBox) return String.valueOf(box);
         String measured = box == null ? "" : " " + box;

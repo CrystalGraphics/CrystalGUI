@@ -36,6 +36,7 @@ public final class ViewportValue<T> extends StyleValue<T> {
             Pattern.compile("(?i)(?<![\\w.#-])([+-]?(?:\\d+\\.?\\d*|\\.\\d+))([sld]?v(?:w|h|i|b|min|max)|rem|rlh|rex|rch|rcap|ric|cqw|cqh|cqi|cqb|cqmin|cqmax)(?![\\w-])");
     private static final Pattern SIBLING = Pattern.compile("(?i)(?<![\\w-])sibling-(index|count)\\(\\s*\\)");
     private static final Pattern RANDOM = Pattern.compile("(?i)(?<![\\w-])random\\(");
+    private static final Pattern MATH = Pattern.compile("(?i)(?<![\\w-])(?:calc|min|max|clamp)\\(");
     private static final Pattern FRACTION = Pattern.compile("(?<![\\w.])-?\\d*\\.\\d+(?![\\w.%])");
     private static final Pattern NEGATIVE = Pattern.compile("(?<![\\w.-])-\\d*\\.?\\d+");
     private static final Pattern NUMBER_WITH_UNIT = Pattern.compile("(-?[\\d.]+)([a-zA-Z%]*)");
@@ -267,7 +268,7 @@ public final class ViewportValue<T> extends StyleValue<T> {
                 boolean random = RANDOM.matcher(rawValue).find();
                 // A whole number is rounded to before it is read, which would otherwise warn
                 parsed = property.valueParser.parse(random && wholeNumbers() ? rounded(pixels) : pixels);
-                if (parsed.compute() == null && random) parsed = inRange(pixels);
+                if (parsed.compute() == null && (random || MATH.matcher(rawValue).find())) parsed = inRange(pixels);
             } else {
                 parsed = null;
                 List<StyleRule.Declaration> out = new ArrayList<>();
@@ -284,8 +285,11 @@ public final class ViewportValue<T> extends StyleValue<T> {
     /** As CSS takes math out of range: rounded where a whole number is asked for, and held at 0 where none below is. */
     private StyleValue<T> inRange(String pixels) {
         StyleValue<T> rounded = property.valueParser.parse(rounded(pixels));
-        return rounded.compute() != null ? rounded
-                : property.valueParser.parse(NEGATIVE.matcher(pixels).replaceAll("0"));
+        if (rounded.compute() != null) return rounded;
+        StyleValue<T> held = property.valueParser.parse(NEGATIVE.matcher(pixels).replaceAll("0"));
+        if (held.compute() != null || property != StylePropertyRegistry.FONT_WEIGHT) return held;
+        // A weight is 1 to 1000
+        return property.valueParser.parse(pixels.startsWith("-") ? "1" : "1000");
     }
 
     private boolean wholeNumbers() {
