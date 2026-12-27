@@ -42,7 +42,7 @@ css = '''
 .two:hover .a-on { animation: on 6s -0.5s ease-out infinite; } .two:hover .a-strike { animation: strike 6s -0.5s ease-out infinite; } .two:hover .a-go { animation: go 6s -0.5s ease-in infinite; } .two:hover .a-up { animation: up 6s -0.5s ease-in-out infinite; }
 .two:hover .a-new { animation: new 6s -0.5s ease-out infinite; } .two:hover .a-arc { animation: arc 6s -0.5s ease-out infinite; } .two:hover .a-n3 { animation: n3 6s -0.5s linear infinite; } .two:hover .a-n4 { animation: n4 6s -0.5s linear infinite; }
 .in { position: relative; display: flex; flex-direction: column; width: 353px; height: 300px; }
-.two:hover .in { position: relative; display: flex; flex-direction: column; animation: all 6s -0.5s linear infinite; }
+.two:hover .in { animation: all 6s -0.5s linear infinite; }
 .two:hover .still .a-on, .two:hover .still .a-strike, .two:hover .still .a-n4 { animation: j1 6s -0.5s step-end infinite; }
 .two:hover .still .a-arc { animation: j2 6s -0.5s step-end infinite; }
 .two:hover .still .a-n3 { animation: j3 6s -0.5s step-end infinite; }
