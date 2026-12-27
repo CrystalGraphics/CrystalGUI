@@ -19,6 +19,8 @@ The repository-level index, with the full reasoning behind each entry, is
 | **JetBrains Mono** | `assets/crystalgui/ui/fonts/JetBrainsMono.ttf`, `JetBrainsMono-Italic.ttf` | SIL OFL 1.1 | JetBrains' variable fonts (`JetBrainsMono[wght].ttf`, `JetBrainsMono-Italic[wght].ttf` upstream), verbatim, renamed |
 | **IBM Plex Sans** | `assets/crystalgui/ui/fonts/IBMPlexSans.ttf`, `IBMPlexSans-Italic.ttf` | SIL OFL 1.1 — © 2017 IBM Corp., Reserved Font Name "Plex" | IBM's variable fonts (`IBM Plex Sans Var-Roman.ttf`, `Var-Italic.ttf` upstream), verbatim, renamed. Licence: `IBMPlexSans-OFL.txt`, beside it |
 | **GrapesJS** sorter | `com/crystalgui/widget/dnd/SortPlacement`, `com/crystalgui/widget/surface/EdgePan`, `com/crystalgui/app/uibuilder/canvas/DropResolver`, `com/crystalgui/app/uibuilder/document/{TreeDropRules,TreeMoves}` | BSD-3-Clause — © 2017–current Artur Arseniev | **Ported source, modified.** Licence below |
+| **Chromium (Blink)** HTML parser | `com/crystalgui/html/parser/` | BSD-2-Clause — © 2008, 2010–2011, 2014 Apple Inc., © 2009 Torch Mobile, Inc., © 2010 Google, Inc. | **Ported source, modified.** Licence below |
+| **HTML standard**'s character references | `assets/crystalgui/html/entities.txt` | CC BY 4.0 — © WHATWG | The list, as text |
 | **Chromium (Blink)** shadow parsing and interpolation | `com/crystalgui/style/property/visual/shadow/{ShadowParser,ShadowList}` | BSD-3-Clause — © The Chromium Authors | **Ported source, modified.** Licence below |
 | **Chromium (Blink)** filter parsing and interpolation | `com/crystalgui/style/property/visual/filter/{FilterParser,FilterList}` | BSD-3-Clause — © The Chromium Authors | **Ported source, modified.** Licence below |
 | **Chromium (Blink)** CSS tokenizer and variable resolution | `com/crystalgui/style/sheet/syntax/CssTokenizer`, `com/crystalgui/style/variable/{VariableResolver,VarText,DeferredValue}` | BSD-3-Clause — © The Chromium Authors | **Ported source, modified.** Licence below |
@@ -65,6 +67,27 @@ ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ```
+
+## Chromium's HTML parser — BSD-2-Clause
+
+Copyright (C) 2008, 2010, 2011, 2014 Apple Inc. Copyright (C) 2009 Torch Mobile, Inc. Copyright (C) 2010 Google, Inc. All
+rights reserved.
+
+Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following
+conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this list of conditions and the following
+   disclaimer.
+2. Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following
+   disclaimer in the documentation and/or other materials provided with the distribution.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED
+TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE
+COPYRIGHT HOLDERS OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR
+BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
+SUCH DAMAGE.
 
 ## GrapesJS — BSD-3-Clause
 

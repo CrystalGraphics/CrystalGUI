@@ -262,6 +262,20 @@ drawing it, © 2021 Floating UI contributors, MIT.
 
 **Modified**: the shape is one vector path with its joins rounded as well as its tip, stroked into the host's border.
 
+## Chromium — the HTML parser (BSD-2-Clause)
+
+`core/src/main/java/com/crystalgui/html/parser/` ports Blink's `third_party/blink/renderer/core/html/parser/`:
+`html_tokenizer.cc`, `html_entity_parser.cc`, `html_tree_builder.cc`, `html_construction_site.cc`, `html_element_stack.cc`
+and `html_formatting_element_list.cc` — © 2008, 2010–2011, 2014 Apple Inc., © 2009 Torch Mobile, Inc., © 2010 Google, Inc.,
+licensed BSD-2-Clause.
+
+**Modified**: rewritten in Java over a whole text and an immutable tree, with source ranges; no scripts, form submission,
+shadow roots, sanitizer or incremental parsing.
+
+`assets/crystalgui/html/entities.txt` is the HTML standard's list of character references (© WHATWG, CC BY 4.0). The tests
+in `core/src/headlessTest/resources/com/crystalgui/html/html5lib-tests.zip` are html5lib-tests' (MIT) and
+web-platform-tests' (BSD-3-Clause), unchanged; they aren't in any jar.
+
 ## Chromium — CSS shadow values (BSD-3-Clause)
 
 `core/src/main/java/com/crystalgui/style/property/visual/shadow/ShadowParser.java` ports Blink's
