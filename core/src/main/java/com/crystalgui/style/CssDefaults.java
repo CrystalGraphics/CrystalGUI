@@ -40,6 +40,6 @@ public enum CssDefaults {
 
     /** Whether {@code property} starts somewhere else under {@link #WEB}. */
     public static boolean differs(StyleProperty<?> property) {
-        return property.initialValue(true) != property.initialValue;
+        return property.initialValue(true) != property.initialValue || property.hasKeywordInitial();
     }
 }

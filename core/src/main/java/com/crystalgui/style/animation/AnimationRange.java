@@ -105,7 +105,7 @@ public record AnimationRange(Edge start, Edge end) {
             if (first == null) continue;
             if (split == words.size()) {
                 start = first;
-                end = first.phase() != Phase.NORMAL && first.offset() == null ? first : Edge.NORMAL;
+                end = first.phase() != Phase.NORMAL ? new Edge(first.phase(), null) : Edge.NORMAL;
                 break;
             }
             Edge second = Edge.parse(String.join(" ", words.subList(split, words.size())));

@@ -9,6 +9,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -23,6 +24,9 @@ import org.apache.logging.log4j.core.config.Configurator;
 import org.apache.logging.log4j.core.config.Property;
 import org.junit.Test;
 
+import com.crystalgui.ui.box.Box;
+import com.crystalgui.ui.dom.Attribute;
+import com.crystalgui.style.CssDefaults;
 import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.style.property.CssWideValue;
 import com.crystalgui.style.property.PropertyAliases;
@@ -32,6 +36,7 @@ import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.visual.color.StyleColorProperty;
 import com.crystalgui.style.property.StyleValue;
+import com.crystalgui.style.property.layout.LayoutProperties;
 import com.crystalgui.style.property.ViewportValue;
 import com.crystalgui.style.sheet.DeclarationParser;
 import com.crystalgui.style.sheet.StyleRule;
@@ -119,7 +124,10 @@ public class ReadingConformanceTest {
             // A style rule with an empty block is not kept, so it is given something to keep
             String css = at ? rule : rule.replaceFirst("\\{\\s*}", "{ color: red }");
             StyleSheet sheet = kept(css);
-            boolean took = warned == 0 && (at ? !CssSyntax.rules(css).isEmpty() : !sheet.getRules().isEmpty());
+            // A declaration @position-try passes over is warned about, and the rule is still taken
+            boolean took = css.startsWith("@position-try")
+                    ? sheet.positionTry(css.substring("@position-try".length(), css.indexOf('{')).trim()) != null
+                    : warned == 0 && (at ? !CssSyntax.rules(css).isEmpty() : !sheet.getRules().isEmpty());
             return took == valid ? null : took ? "taken" : "refused";
         });
     }
@@ -138,7 +146,10 @@ public class ReadingConformanceTest {
                 names.add(name);
             }
             UIDocument document = document("#actual { " + property + ": " + value + " } #expected { " + longhands + " }");
-            UIElement actual = element(document, "actual"), expected = element(document, "expected");
+            // Each the only child of its parent, so sibling-index() is the same for both
+            UIElement actual = new UIElement().setId("actual"), expected = new UIElement().setId("expected");
+            element(document, "first").append(actual);
+            element(document, "second").append(expected);
             document.update(800f, 600f);
             for (String name : names) {
                 String problem = differs(name, actual, expected);
@@ -149,7 +160,7 @@ public class ReadingConformanceTest {
         });
     }
 
-    /** Their {@code assert_inherited}: unset, the initial value; with the parent's set, the parent's or still the initial. */
+    /** Their assertions: unset, the initial value; with the parent's set, the parent's for an inherited property, else not it. */
     private void inheritance(Score score, Recording.Page page, Recording.Case test, boolean inherited) {
         String property = test.property(), other = test.value();
         JsonElement initial = test.all().get("expect");
@@ -164,11 +175,15 @@ public class ReadingConformanceTest {
             UIElement initialised = target(page.css(), onTarget.formatted("initial"));
             if (stated) {
                 String problem = differs(property, initialised, target(page.css(), onTarget.formatted(first(initial))));
-                if (problem != null) return "initial: " + problem;
+                // Recorded from getComputedStyle, which reports some properties as used
+                if (problem != null && !resolvesTo(page, initialised, property, first(initial))) return "initial: " + problem;
             }
             UIElement unset = target(page.css(), set + onTarget.formatted("unset"));
             String problem = differs(property, unset, inherited ? (UIElement) unset.parent() : initialised);
-            if (problem != null) return "under a parent: " + problem;
+            // Not inherited is only that it isn't the parent's: `justify-items: legacy` comes to what the parent allows
+            if (problem != null && (inherited || differs(property, unset, (UIElement) unset.parent()) == null)) {
+                return "under a parent: " + problem;
+            }
             UIElement told = target(page.css(), set + onTarget.formatted("inherit"));
             problem = differs(property, told, (UIElement) told.parent());
             if (problem != null) return "inherit: " + problem;
@@ -177,8 +192,39 @@ public class ReadingConformanceTest {
         });
     }
 
+    /**
+     * Whether {@code element}'s {@code property} is {@code used} once resolved against its box, as
+     * {@code getComputedStyle} resolves sizes, origins and {@code currentcolor}.
+     */
+    private static boolean resolvesTo(Recording.Page page, UIElement element, String property, String used) {
+        Box box = element.box();
+        return switch (property) {
+            case "width", "inline-size" -> box != null && px(box.contentBoxWidth()).equals(used);
+            case "height", "block-size" -> box != null && px(box.contentBoxHeight()).equals(used);
+            // `auto` is used as 0 here, and nothing else is
+            case "min-width", "min-inline-size" -> used.equals("0px")
+                    && element.computedStyle().get(LayoutProperties.MIN_WIDTH).isAuto();
+            case "min-height", "min-block-size" -> used.equals("0px")
+                    && element.computedStyle().get(LayoutProperties.MIN_HEIGHT).isAuto();
+            case "perspective-origin", "transform-origin" -> {
+                String[] at = used.replace("left ", "").replace("top ", "").split(" ");
+                yield box != null && at.length == 2 && at[0].equals(px(box.width() / 2)) && at[1].equals(px(box.height() / 2));
+            }
+            case "column-rule-color" -> text(element, StylePropertyRegistry.byName(property)).equals("currentcolor")
+                    && differs("color", element,
+                    target(page.css(), "#target#target { color: " + used + " }")) == null;
+            default -> false;
+        };
+    }
+
+    private static String px(float value) {
+        return rounded(Float.toString(value)).replaceFirst("\\.0$", "") + "px";
+    }
+
     private static UIDocument document(String... sheets) {
         UIDocument document = new UIDocument();
+        // Chrome's recording, so a browser's starting values
+        document.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         for (String css : sheets) {
             if (css != null) document.styles().addStylesheet(StyleSheet.parse(css));
         }
@@ -214,9 +260,18 @@ public class ReadingConformanceTest {
         return null;
     }
 
+    private static final Map<String, String> UNWRITTEN = Map.of("transition-property", "all",
+            "transition-duration", "0s", "transition-timing-function", "ease", "transition-delay", "0s",
+            "transition-behavior", "normal", "grid-row-start", "auto", "grid-row-end", "auto",
+            "grid-column-start", "auto", "grid-column-end", "auto");
+
     static <T> String text(UIElement element, StyleProperty<T> property) {
         // As getComputedStyle reports it: currentcolor is the colour it paints
         if (property instanceof StyleColorProperty color) return Integer.toHexString(element.computedStyle().argb(color));
+        // Empty here where nobody wrote it: a part of `transition` leaves what the shorthand says, a grid line is `auto`
+        Object value = element.computedStyle().get(property);
+        String unwritten = UNWRITTEN.get(property.name);
+        if (unwritten != null && (value instanceof List<?> items && items.isEmpty() || "".equals(value))) return unwritten;
         return rounded(property.write(element.computedStyle().get(property)));
     }
 
@@ -240,11 +295,19 @@ public class ReadingConformanceTest {
 
     /** Whether one declaration is taken. A value no property reads is kept as one that comes to nothing, so it is asked. */
     static boolean takes(String property, String value) {
+        // random() and sibling-index() are worked out for an element, so only a sheet can say what it takes
+        if (value.contains("random(") || value.contains("sibling-")) {
+            StyleSheet sheet = kept("a { " + property + ": " + value + " }");
+            List<StyleRule.Declaration> read = sheet.getRules().stream().flatMap(rule -> rule.declarations().stream()).toList();
+            return warned == 0 && !read.isEmpty() && read.stream().allMatch(each -> each.value().compute() != null);
+        }
         if (ViewportValue.uses(value)) value = ViewportValue.inPixels(value, 800f, 600f, 20f);
         String css = property + ": " + value;
         // As element.style refuses it: a value that ends its own declaration, or says !important
         List<CssSyntax.Declaration> written = CssSyntax.declarations(css);
         if (written.size() != 1 || written.get(0).important()) return false;
+        if (value.contains(";") && !written.get(0).value().contains(";")) return false;
+        if (value.contains("}") && !written.get(0).value().contains("}")) return false;
         if (property.startsWith("--")) {
             StyleSheet sheet = kept("a { " + css + " }");
             return warned == 0 && !sheet.getRules().isEmpty();

@@ -1,5 +1,7 @@
 package com.crystalgui.style.property.visual.image;
 
+import com.crystalgui.style.property.visual.color.CurrentColorValue;
+import com.crystalgui.style.property.StyleValue;
 import com.crystalgui.render.image.CgUiImage;
 import com.crystalgui.style.property.StyleProperty;
 
@@ -10,9 +12,14 @@ import com.crystalgui.style.property.StyleProperty;
 public class ImageProperty extends StyleProperty<CgUiImage> {
 
     public ImageProperty(String name) {
-        super(name, CgUiImage.class, CgUiImage.NONE, ImageValue::new);
+        super(name, CgUiImage.class, CgUiImage.NONE, ImageProperty::read);
         setAllowTransition(true);
         setInterpolator(CgUiImage::interpolate);
+    }
+
+    private static StyleValue<CgUiImage> read(String raw) {
+        if (!CurrentColorValue.names(raw)) return new ImageValue(raw);
+        return new CurrentColorValue<>(raw, css -> new ImageValue(css).compute());
     }
 
     @Override

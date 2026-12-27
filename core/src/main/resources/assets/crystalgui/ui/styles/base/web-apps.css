@@ -1,0 +1,445 @@
+/*
+ * The desktop and the IDE: what their pieces need said on the web's starting values to look as they do.
+ * The widgets' own are in web-widgets.css. Grouped by what each needs said.
+ */
+
+desktop .desktop-windows,
+viewcontainer .panel-body {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    min-width: 0;
+    min-height: 0;
+    flex-shrink: 0;
+}
+
+activitybar .activity-bar-spacer,
+animationstab .animation-count,
+animationstab .animations-empty,
+application .application-content,
+application .application-content > workbench,
+bufferstab .table-header-cell > text,
+chainstab .chains-empty,
+comparetab .compare-side,
+comparetab .table-header-cell > text,
+desktop .desktop-overlays,
+desktop .window-switcher,
+dockarea > element,
+dockgroup .dock-drop-overlay,
+flamechart .flame-empty,
+frameprofiler .profiler-absent,
+frameprofiler .profiler-caption,
+frameprofiler .profiler-preview > frameimage,
+gallery .gallery-brand-sub,
+gallery .gallery-brand-title,
+gallery .gallery-card-sub,
+gallery .gallery-card-title,
+gallery .gallery-chip,
+gallery .gallery-heading-lead,
+gallery .gallery-heading-title,
+gallery .gallery-label,
+gallery .gallery-nav-title,
+gallery .gallery-running,
+gallery .gallery-spacer,
+gallery .gallery-summary > text,
+gallery .gallery-summary-dot,
+gallery .gallery-tile-caption,
+launcher .launcher-empty,
+launcher .launcher-row-name,
+launcherbutton::part(button-content),
+launcherbutton::part(label),
+menubarview .menu-bar-title > text,
+problemspanel .problems-empty,
+progressstatusitem .progress-count,
+progressstatusitem .progress-label,
+regiondropoverlay .region-drop-preview,
+sceneview .lab-hint,
+sceneview .lab-stats,
+screentab > frameimage,
+taskbar .taskbar-highlight,
+vfxlab .color-channel > text,
+vfxlab .color-hex-row > text,
+vfxlab .lab-id,
+vfxlab .lab-inspector,
+vfxlab .lab-message,
+vfxlab .lab-slack,
+vfxlab .lab-status > text,
+vfxlab .lab-status-effect,
+vfxlab .lab-title,
+viewcontainer .problems-tab > text,
+window .cue-status,
+window .in-window,
+window .inventory-panel,
+window .navigator-dialogs,
+window .screen-example > text,
+window > resizer,
+workbench .split-pane > regionhost,
+workbench .workbench-content > regiondropoverlay,
+workbench .workbench-regions,
+zonestab .table-header-cell > text {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    min-width: 0;
+    min-height: 0;
+    flex-shrink: 0;
+}
+
+workbench .workbench-content {
+    position: relative;
+    display: flex;
+    box-sizing: border-box;
+    min-width: 0;
+    min-height: 0;
+    flex-shrink: 0;
+}
+
+problemspanel .problems-content {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    min-width: 0;
+    min-height: 0;
+}
+
+desktop .desktop-overlays > notificationballoons,
+document > desktop,
+frameprofiler .profiler-preview,
+frameprofiler .tab-pane > animationstab,
+frameprofiler .tab-pane > bufferstab,
+frameprofiler .tab-pane > calltreetab,
+frameprofiler .tab-pane > chainstab,
+frameprofiler .tab-pane > comparetab,
+frameprofiler .tab-pane > counterstab,
+frameprofiler .tab-pane > hintstab,
+frameprofiler .tab-pane > screentab,
+frameprofiler .tab-pane > zonestab,
+gallery .gallery-brand,
+gallery .gallery-brand-words,
+gallery .gallery-card,
+gallery .gallery-card-head,
+gallery .gallery-cell,
+gallery .gallery-chips,
+gallery .gallery-grid,
+gallery .gallery-header,
+gallery .gallery-heading,
+gallery .gallery-labelled,
+gallery .gallery-page,
+gallery .gallery-segmented,
+gallery .gallery-sidebar-foot,
+gallery .gallery-tile,
+gallery .gallery-tiles,
+gallery .gallery-toolbar,
+taskbar .taskbar-entries,
+taskbar .window-preview,
+taskbar .window-preview-row,
+viewcontainer .panel-content,
+viewcontainer .problems-tab,
+window .cue-chips,
+window .cue-columns,
+window .cue-selector,
+window .navigator-pages,
+window .navigator-pages > frameprofiler,
+windowswitcher .window-switcher-panel {
+    display: flex;
+    box-sizing: border-box;
+    min-width: 0;
+    min-height: 0;
+    flex-shrink: 0;
+}
+
+calltreetab .call-title,
+chainstab .chain-name,
+vfxlab .lab-effects,
+vfxlab .lab-names,
+vfxlab .lab-tree-label {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    min-height: 0;
+    flex-shrink: 0;
+}
+
+regionhost .region-half > viewcontainer {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    min-width: 0;
+    flex-shrink: 0;
+}
+
+breadcrumbs .breadcrumb-item,
+breadcrumbs .breadcrumb-separator,
+bufferstab .buffers-status,
+calltreetab .call-cost,
+chainstab .chain-figure,
+comparetab .compare-summary,
+flamechart .flame-detail,
+gallery .gallery-brand-logo,
+launcher .launcher-row-running,
+launcherbutton::part(pre-icon),
+problemspanel .problems-toolbar,
+progressstatusitem .progress-cancel,
+screentab .screen-caption,
+vfxlab .lab-reset,
+vfxlab .lab-rule,
+vfxlab .lab-separator,
+vfxlab .lab-state-dot,
+vfxlab .lab-status-separator,
+viewcontainer .panel-header-title,
+viewcontainer .problems-tab-count,
+windowpreview .window-thumbnail,
+workbench .workbench-content > activitybar {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    min-width: 0;
+    min-height: 0;
+}
+
+launcherbutton > launcher {
+    box-sizing: border-box;
+    min-width: 0;
+    min-height: 0;
+    flex-shrink: 0;
+}
+
+calltreetab .call-side,
+workbench .workbench-dock {
+    display: flex;
+    box-sizing: border-box;
+    min-height: 0;
+    flex-shrink: 0;
+}
+
+frameprofiler .split-pane > flamechart {
+    display: flex;
+    box-sizing: border-box;
+    min-width: 0;
+    flex-shrink: 0;
+}
+
+animationstab .animation-targets,
+animationstab .animation-toolbar,
+calltreetab .call-heading,
+chainstab .chain-heading,
+comparetab .compare-bar,
+gallery .gallery-summary,
+problemspanel .problems-body,
+statusbarview .status-bar-left,
+statusbarview .status-bar-right,
+vfxlab .config-toolbar,
+vfxlab .lab-head,
+vfxlab .lab-status,
+viewcontainer .panel-header-actions,
+viewcontainer .panel-header-trailing,
+viewcontainer .problems-tabs,
+window .window-caption > menubarview,
+window .window-controls,
+windowpreview .window-preview-header,
+workbench > statusbarview {
+    display: flex;
+    box-sizing: border-box;
+    min-width: 0;
+    min-height: 0;
+}
+
+gallery .gallery-stage,
+regionhost .region-half {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    flex-shrink: 0;
+}
+
+frameprofiler .profiler-export-note,
+frameprofiler .profiler-stats,
+statusbarview .status-bar-spacer,
+window .window-title,
+windowpreview .window-preview-title {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    min-height: 0;
+}
+
+activitybar .activity-bar-separator,
+menubarview .menu-bar-burger {
+    flex-direction: column;
+    box-sizing: border-box;
+    min-width: 0;
+    min-height: 0;
+}
+
+menubarview .menu-bar-title,
+problemspanel .find-bar,
+statusbarview .status-bar-right > progressstatusitem {
+    box-sizing: border-box;
+    min-width: 0;
+    min-height: 0;
+}
+
+desktop window,
+dockarea dockgroup,
+window .navigator-pages > gallery {
+    display: flex;
+    box-sizing: border-box;
+    flex-shrink: 0;
+}
+
+bufferstab .profiler-toolbar,
+frameprofiler .profiler-footer,
+frameprofiler .profiler-header,
+frameprofiler .profiler-toolbar,
+frameprofiler .profiler-toolbar > channelscontrol,
+statusbarview .status-bar-left > breadcrumbs,
+vfxlab .lab-toolbar,
+window .window-caption {
+    display: flex;
+    box-sizing: border-box;
+    min-height: 0;
+}
+
+desktop > taskbar,
+gallery .gallery-nav-item,
+taskbar .taskbar-start,
+viewcontainer .panel-header,
+window .window-title-bar {
+    display: flex;
+    box-sizing: border-box;
+    min-width: 0;
+}
+
+launcher windowicon,
+window .window-icon,
+window windowicon,
+windowpreview windowicon,
+windowthumbnail windowicon {
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+}
+
+animationstab > scrollerview,
+bufferstab .buffers-elements,
+bufferstab > tableview,
+calltreetab .call-side > treeview,
+chainstab > treeview,
+channelscontrol .mask-row,
+comparetab > tableview,
+counterstab > scrollerview,
+dockgroup .tab-rail,
+dockgroup > emptystate,
+dockgroup > tabview,
+frameprofiler .tab-rail,
+frameprofiler .tab-rail > tab,
+gallery .gallery-labelled > switch,
+gallery .gallery-rail,
+gallery .gallery-scroll,
+gallery .gallery-search,
+gallery .tab-rail,
+hintstab > scrollerview,
+launcher > searchfield,
+problemspanel .problems-list,
+vfxlab .dialog-content > colorselector,
+vfxlab .lab-params,
+vfxlab .lab-params > configuratorgroup,
+vfxlab .lab-tree,
+vfxlab .tab-rail,
+vfxlab .tab-rail > tab,
+viewcontainer .panel-body > emptystate,
+viewcontainer .panel-content > tabview,
+viewcontainer .tab-rail,
+window .cue-search,
+workbench .workbench-centre,
+workbench .workbench-split,
+zonestab > tableview {
+    min-width: 0;
+    min-height: 0;
+    flex-shrink: 0;
+}
+
+channelscontrol .mask-panel,
+problemspanel > menu,
+statusbarview > menu,
+vfxlab .lab-side {
+    min-height: 0;
+    flex-shrink: 0;
+}
+
+animationstab .animation-toolbar > button,
+bufferstab .profiler-toolbar > button,
+calltreetab > splitview,
+channelscontrol .mask-toggle,
+comparetab .compare-bar > button,
+comparetab .compare-bar > dropdown,
+frameprofiler .profiler-footer > button,
+frameprofiler .profiler-live,
+frameprofiler .profiler-record,
+frameprofiler .profiler-toolbar > button,
+frameprofiler .split-pane > tabview,
+frameprofiler > splitview,
+gallery .gallery-run,
+problemspanel menu > menuitem,
+vfxlab .config-group-content > configurator,
+vfxlab .lab-panes,
+vfxlab .lab-speed > configurator,
+vfxlab booleancontrol > checkbox,
+vfxlab numbercontrol > textfield,
+vfxlab selectcontrol > dropdown,
+window .screen-example > button {
+    min-width: 0;
+    flex-shrink: 0;
+}
+
+activitybar > insertionmarker,
+breadcrumbs .breadcrumb-icon,
+dockgroup .tab-rail > insertionmarker,
+frameprofiler > framescrollbar,
+gallery .gallery-brand-icon,
+gallery .gallery-icon-32,
+gallery .gallery-icon-showcase,
+gallery .gallery-nav-icon,
+launcher > listview,
+progressstatusitem > progressbar,
+vfxlab .lab-effects > searchfield,
+window .cue-chip-scroll,
+window .inventory-placed,
+window .window-content {
+    min-width: 0;
+    min-height: 0;
+}
+
+gallery .gallery-segment,
+taskbar .taskbar-show-desktop,
+vfxlab .color-channel > slider,
+vfxlab .color-channel > textfield,
+vfxlab .color-channel-column > dropdown,
+vfxlab .color-hex-row > textfield,
+vfxlab .color-picker-dialog,
+vfxlab .lab-viewport {
+    flex-shrink: 0;
+}
+
+problemspanel .find-bar-input {
+    min-height: 0;
+}
+
+activitybar .activity-bar-item,
+activitybar .activity-bar-more,
+dockgroup .tab-strip-actions > button,
+frameprofiler > framestrip,
+problemspanel .find-bar-close,
+problemspanel .find-bar-mode,
+problemspanel .find-bar-next,
+problemspanel .find-bar-previous,
+problemspanel .problems-view-options,
+problemspanel .search-option,
+vfxlab slidercontrol > slider,
+viewcontainer .panel-header-actions > button,
+viewcontainer .panel-header-hide,
+viewcontainer .panel-header-options {
+    min-width: 0;
+}

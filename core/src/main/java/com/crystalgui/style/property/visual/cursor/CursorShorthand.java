@@ -31,6 +31,12 @@ public final class CursorShorthand implements Shorthand {
         return List.of(CURSOR, CURSOR_IMAGE);
     }
 
+    /** {@code light-dark()} chooses a cursor between addresses and {@code none}: a gradient is neither. */
+    @Override
+    public boolean refuses(String written) {
+        return written.contains("light-dark(") && written.contains("-gradient(");
+    }
+
     @Override
     public boolean expand(List<StyleRule.Declaration> out, String value, boolean important) {
         List<String> parts = CssParsingUtil.splitTopLevelCommas(value);
@@ -38,7 +44,7 @@ public final class CursorShorthand implements Shorthand {
         String keyword = parts.get(parts.size() - 1).trim();
         if (CURSOR.valueParser.parse(keyword).compute() == null) return false;
         String images = String.join(", ", parts.subList(0, parts.size() - 1));
-        if (!images.isEmpty() && CursorImages.parse(images) == null) return false;
+        if (!images.isEmpty() && (CursorImages.parse(images) == null || refuses(images))) return false;
         out.add(Shorthand.declaration(CURSOR, keyword, important));
         out.add(images.isEmpty() ? Shorthand.initial(CURSOR_IMAGE, important)
                 : Shorthand.declaration(CURSOR_IMAGE, images, important));

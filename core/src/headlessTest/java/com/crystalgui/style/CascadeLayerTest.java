@@ -28,6 +28,13 @@ public class CascadeLayerTest {
     }
 
     @Test
+    public void revertLayerGoesBackOneLayer() {
+        assertEquals(10f, width("@layer base { .a { width: 10px; } } @layer theme { .a { width: 20px; } #c { width: revert-layer; } }"),
+                0.5f);
+        assertEquals(20f, width("@layer theme { .a { width: 20px; } } #c { width: revert-layer; }"), 0.5f);
+    }
+
+    @Test
     public void unlayeredBeatsEveryLayer() {
         assertEquals(30f, width(".a { width: 30px; } @layer theme { #c { width: 20px; } }"), 0.5f);
     }

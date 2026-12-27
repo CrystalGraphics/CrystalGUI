@@ -1,5 +1,6 @@
 package com.crystalgui.style.property.visual.text;
 
+import com.crystalgui.style.property.visual.image.ImageValue;
 import com.crystalgui.style.property.StyleValue;
 import com.crystalgui.style.sheet.syntax.CssToken;
 import com.crystalgui.style.sheet.syntax.CssTokenizer;
@@ -12,7 +13,7 @@ import java.util.function.Function;
 
 /**
  * CSS {@code content} on {@code ::before} and {@code ::after}: strings, {@code attr()}, {@code counter()},
- * {@code counters()} and the quote words, joined, or one {@code url()} picture; {@code none} and {@code normal}
+ * {@code counters()}, the quote words and pictures ({@code url()}, {@code image-set()} or a gradient), side by side; {@code none} and {@code normal}
  * generate nothing, and {@code ""} generates an empty string.
  *
  * <pre>{@code
@@ -29,7 +30,7 @@ import java.util.function.Function;
  */
 public record GeneratedContent(@Nullable List<Piece> pieces) {
 
-    public enum Kind { STRING, ATTR, COUNTER, COUNTERS, OPEN_QUOTE, CLOSE_QUOTE, NO_OPEN_QUOTE, NO_CLOSE_QUOTE, URL }
+    public enum Kind { STRING, ATTR, COUNTER, COUNTERS, OPEN_QUOTE, CLOSE_QUOTE, NO_OPEN_QUOTE, NO_CLOSE_QUOTE, URL, IMAGE }
 
     /**
      * @param value     a string's text, a URL, or the name of an attribute or counter
@@ -37,6 +38,10 @@ public record GeneratedContent(@Nullable List<Piece> pieces) {
      * @param style     how a counter's number is written
      */
     public record Piece(Kind kind, String value, String extra, CounterFormat style) {
+        boolean isPicture() {
+            return kind == Kind.URL || kind == Kind.IMAGE;
+        }
+
         static Piece of(Kind kind, String value) {
             return new Piece(kind, value, "", CounterStyle.DECIMAL);
         }
@@ -95,7 +100,7 @@ public record GeneratedContent(@Nullable List<Piece> pieces) {
                 case CLOSE_QUOTE, NO_CLOSE_QUOTE -> {
                     if (counting != null) out.append(counting.closeQuote(piece.kind() == Kind.CLOSE_QUOTE));
                 }
-                case URL -> {
+                case URL, IMAGE -> {
                 }
             }
         }
@@ -105,7 +110,29 @@ public record GeneratedContent(@Nullable List<Piece> pieces) {
     /** The {@code url()}'s address where the content is a picture, else null. */
     @Nullable
     public String picture() {
-        return pieces != null && pieces.size() == 1 && pieces.get(0).kind() == Kind.URL ? pieces.get(0).value() : null;
+        return pieces != null && pieces.size() == 1 && pieces.get(0).isPicture() ? pieces.get(0).value() : null;
+    }
+
+    /**
+     * Where a picture stands beside anything else, the content cut into what each box shows, in order: a picture
+     * alone, or the text between two. Null where one box shows it all.
+     *
+     * <pre>{@code
+     * GeneratedContent.parse("url(coin.png) \"40\"").runs();   // the picture, then "40"
+     * }</pre>
+     */
+    @Nullable
+    public List<GeneratedContent> runs() {
+        if (pieces == null || pieces.size() < 2 || pieces.stream().noneMatch(Piece::isPicture)) return null;
+        List<GeneratedContent> out = new ArrayList<>();
+        int from = 0;
+        for (int i = 0; i <= pieces.size(); i++) {
+            if (i < pieces.size() && !pieces.get(i).isPicture()) continue;
+            if (i > from) out.add(new GeneratedContent(pieces.subList(from, i)));
+            if (i < pieces.size()) out.add(new GeneratedContent(pieces.subList(i, i + 1)));
+            from = i + 1;
+        }
+        return out;
     }
 
     public boolean readsAttributes() {
@@ -138,7 +165,7 @@ public record GeneratedContent(@Nullable List<Piece> pieces) {
         String value = raw.trim();
         if (value.equalsIgnoreCase("none") || value.equalsIgnoreCase("normal")) return NONE;
         List<Piece> pieces = new ArrayList<>();
-        boolean alternative = false, picture = false;
+        boolean alternative = false;
         int i = 0;
         while (i < value.length()) {
             char c = value.charAt(i);
@@ -172,7 +199,6 @@ public record GeneratedContent(@Nullable List<Piece> pieces) {
                 if (close < 0) return null;
                 Piece piece = function(word, value.substring(end + 1, close).trim());
                 if (piece == null) return null;
-                picture |= piece.kind() == Kind.URL;
                 pieces.add(piece);
                 i = close + 1;
                 continue;
@@ -188,8 +214,7 @@ public record GeneratedContent(@Nullable List<Piece> pieces) {
             pieces.add(Piece.of(quote, ""));
             i = end;
         }
-        // A picture is a box of its own here, so it can have nothing beside it
-        if (pieces.isEmpty() || picture && pieces.size() > 1) return null;
+        if (pieces.isEmpty()) return null;
         return new GeneratedContent(List.copyOf(pieces));
     }
 
@@ -251,6 +276,11 @@ public record GeneratedContent(@Nullable List<Piece> pieces) {
                 return separator == null || style == null ? null
                         : new Piece(all ? Kind.COUNTERS : Kind.COUNTER, counter, separator, style);
             }
+            case "image-set", "-webkit-image-set", "linear-gradient", "radial-gradient", "conic-gradient",
+                 "repeating-linear-gradient", "repeating-radial-gradient", "repeating-conic-gradient": {
+                String written = name + "(" + inside + ")";
+                return ImageValue.parse(written) == null ? null : Piece.of(Kind.IMAGE, written);
+            }
             default:
                 return null;
         }
@@ -306,6 +336,7 @@ public record GeneratedContent(@Nullable List<Piece> pieces) {
                 case COUNTERS -> out.append("counters(").append(piece.value()).append(", ")
                         .append(CssStrings.write(piece.extra())).append(style).append(')');
                 case URL -> out.append("url(").append(CssStrings.write(piece.value())).append(')');
+                case IMAGE -> out.append(piece.value());
                 default -> out.append(piece.kind().name().toLowerCase(Locale.ROOT).replace('_', '-'));
             }
         }

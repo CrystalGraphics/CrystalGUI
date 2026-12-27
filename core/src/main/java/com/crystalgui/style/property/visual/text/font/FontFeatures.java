@@ -1,5 +1,6 @@
 package com.crystalgui.style.property.visual.text.font;
 
+import com.crystalgui.style.CssParsingUtil;
 import com.crystalgraphics.api.text.CgFontFeature;
 import org.jetbrains.annotations.Nullable;
 
@@ -42,8 +43,9 @@ public record FontFeatures(String css, List<CgFontFeature> features) {
         };
     }
 
-    private static final Pattern SETTING = Pattern.compile("\\s*([\"'])([\\x20-\\x7e]{4})\\1\\s*(\\d+|on|off)?\\s*",
-            Pattern.CASE_INSENSITIVE);
+    private static final Pattern SETTING = Pattern.compile(
+            "\\s*(?:\"((?:\\\\.|[^\"\\\\])*)\"|'((?:\\\\.|[^'\\\\])*)')\\s*(\\d+|on|off)?\\s*", Pattern.CASE_INSENSITIVE);
+    private static final Pattern TAG = Pattern.compile("[\\x20-\\x7e]{4}");
 
     /** {@code font-feature-settings}: a list of four-letter tags, each with a number, {@code on} or {@code off}. */
     @Nullable
@@ -57,9 +59,11 @@ public record FontFeatures(String css, List<CgFontFeature> features) {
             String value = found.group(3) == null ? "on" : found.group(3).toLowerCase(Locale.ROOT);
             if (value.length() > 5 && !value.equals("off")) return null;
             int number = value.equals("on") ? 1 : value.equals("off") ? 0 : Integer.parseInt(value);
-            out.add(new CgFontFeature(found.group(2), number));
+            String tag = CssParsingUtil.unescape(found.group(1) != null ? found.group(1) : found.group(2));
+            if (!TAG.matcher(tag).matches()) return null;
+            out.add(new CgFontFeature(tag, number));
             if (!css.isEmpty()) css.append(", ");
-            css.append('"').append(found.group(2)).append('"');
+            css.append('"').append(tag.replace("\\", "\\\\").replace("\"", "\\\"")).append('"');
             if (number != 1) css.append(' ').append(number);
             at = found.end();
             if (at == raw.length()) return new FontFeatures(css.toString(), List.copyOf(out));

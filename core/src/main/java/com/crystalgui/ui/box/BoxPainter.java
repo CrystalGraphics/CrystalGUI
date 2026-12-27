@@ -1331,7 +1331,7 @@ public final class BoxPainter {
         // A background that doesn't cover the box has its border drawn separately, over it
         FloatRect b = box.border();
         if (primitives > 0 && (b.left > 0f || b.top > 0f || b.right > 0f || b.bottom > 0f)
-                && (style.get(StylePropertyRegistry.BACKGROUND_CLIP).at(0) != BoxOrigin.BORDER_BOX
+                && (clipAt(style, 0) != BoxOrigin.BORDER_BOX
                 || background != CgUiImage.NONE
                 && (style.get(StylePropertyRegistry.BACKGROUND_ORIGIN).at(0) != BoxOrigin.BORDER_BOX
                 || style.get(StylePropertyRegistry.BACKGROUND_SIZE).at(0) != DrawableFit.FILL))) {
@@ -1512,7 +1512,7 @@ public final class BoxPainter {
      * after snapping, so a box it moves by part of a pixel shows that.
      */
     private boolean onWholePixels(Box box) {
-        return transforms == 0 && box.node().getStyle().webDefaultsInside();
+        return transforms == 0 && box.node().getStyle().wholePixels();
     }
 
     private final float[] onPixels = new float[4];
@@ -2061,7 +2061,7 @@ public final class BoxPainter {
     }
 
     private boolean tileCoversBox(Box box, ComputedStyle painted, CgUiImage layer, int index) {
-        if (!wholeBox(box, painted.get(StylePropertyRegistry.BACKGROUND_CLIP).at(index))) return false;
+        if (!wholeBox(box, clipAt(painted, index))) return false;
         layBackground(box, painted, layer, index);
         return laid[0] == 0f && laid[1] == 0f && laid[2] == box.width() && laid[3] == box.height();
     }
@@ -2080,10 +2080,16 @@ public final class BoxPainter {
         };
     }
 
+    /** Where layer {@code index} is cut off: {@code border-area} paints as the whole box. */
+    private static BoxOrigin clipAt(ComputedStyle painted, int index) {
+        BoxOrigin clip = painted.get(StylePropertyRegistry.BACKGROUND_CLIP).at(index);
+        return clip == BoxOrigin.BORDER_AREA ? BoxOrigin.BORDER_BOX : clip;
+    }
+
     /** The colour is cut where the bottom layer is. */
     private static BoxOrigin colorClip(ComputedStyle painted, CgUiImage background) {
         int bottom = background instanceof CgUiImage.Layers l ? l.layers().size() - 1 : 0;
-        return painted.get(StylePropertyRegistry.BACKGROUND_CLIP).at(bottom);
+        return clipAt(painted, bottom);
     }
 
     /** One tile of layer {@code index}, as its origin, size, position and attachment put it, in {@link #laid}. */
@@ -2160,7 +2166,7 @@ public final class BoxPainter {
         boolean cutApart = painted.get(StylePropertyRegistry.BACKGROUND_CLIP).values().size() > 1;
         canvas.save();
         try {
-            if (!cutApart) cut(canvas, box, painted.get(StylePropertyRegistry.BACKGROUND_CLIP).at(0), corners);
+            if (!cutApart) cut(canvas, box, clipAt(painted, 0), corners);
             PaintBlendList blends = painted.get(StylePropertyRegistry.BACKGROUND_BLEND_MODE);
             if (blends.equals(PaintBlendList.NORMAL)) {
                 paintLayers(box, painted, ctx, background, color, blends, cutApart, corners);
@@ -2207,7 +2213,7 @@ public final class BoxPainter {
         ImageRendering rendering = rendering(painted);
         for (int i = layers.size() - 1; i >= 0; i--) {
             CgUiImage layer = layers.get(i);
-            BoxOrigin clip = painted.get(StylePropertyRegistry.BACKGROUND_CLIP).at(i);
+            BoxOrigin clip = clipAt(painted, i);
             canvas.save();
             try {
                 if (cutApart) cut(canvas, box, clip, corners);

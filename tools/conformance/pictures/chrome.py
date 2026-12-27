@@ -128,7 +128,8 @@ class Chrome:
         self.log = open(folder / "log.txt", "wb")
         self.process = subprocess.Popen(
             [self.browser, "--headless=new", "--no-first-run", f"--user-data-dir={folder / 'profile'}", "--force-device-scale-factor=1",
-             "--hide-scrollbars", "--disable-background-timer-throttling", "--disable-renderer-backgrounding",
+             # ClearType colours text's edges by the screen's subpixels, which no picture of ours has
+             "--disable-lcd-text", "--hide-scrollbars", "--disable-background-timer-throttling", "--disable-renderer-backgrounding",
              "--disable-backgrounding-occluded-windows", "--remote-debugging-port=0", "about:blank"],
             stdout=self.log, stderr=self.log)
         port = folder / "profile" / "DevToolsActivePort"

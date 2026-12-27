@@ -15,5 +15,10 @@ public enum BoxOrigin {
     /** Inside both border and padding — the same box text is laid out in. */
     CONTENT_BOX,
     /** {@code background-clip: text} alone: a text element's background shows through its letters and nowhere else. */
-    TEXT
+    TEXT,
+    /**
+     * {@code background-clip: border-area}: taken, and painted as {@link #BORDER_BOX}. Nothing cuts a background to the
+     * border's ring alone.
+     */
+    BORDER_AREA
 }

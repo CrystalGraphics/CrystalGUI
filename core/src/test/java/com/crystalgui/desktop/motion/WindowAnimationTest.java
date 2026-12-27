@@ -274,6 +274,30 @@ public class WindowAnimationTest extends UiDocumentTestBase {
         }
     }
 
+    /** Taken off the compositor before its first present, which is what starts it: it plays on the document instead. */
+    @Test
+    public void aFlightTakenBackBeforeItIsPresentedStillPlays() {
+        enableAnimations();
+        try {
+            boolean[] presented = {true};
+            document.styles().animations().compositor(() -> presented[0], () -> 1);
+            document.styles().addStylesheet(StyleSheet.parse(".opaque { backdrop-filter: none !important; }"));
+            WindowFrame frame = new WindowFrame("Taken back");
+            frame.addClass("opaque");
+            Desktop.of(document).addWindow(frame);
+            frame.resizeTo(200, 140);
+            frame();
+            frame();
+            assertNotNull(document.styles().animations().promoted(frame));
+            presented[0] = false;
+            for (int i = 0; i < 90; i++) frame();
+            assertEquals("landed", 1f, frame.box().opacity(), 0.001f);
+            assertTrue("at rest", frame.getAnimations().isEmpty());
+        } finally {
+            disableAnimations();
+        }
+    }
+
     /**
      * Brought back before its minimise landed, the window's flight turns back from where it is and lands at rest, still
      * on screen: the hide its minimise would have ended in never runs.

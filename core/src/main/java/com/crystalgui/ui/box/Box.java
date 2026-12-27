@@ -843,6 +843,8 @@ public final class Box {
     public boolean insideKeptSurface() {
         for (Box above = host(); above != null; above = above.host()) {
             if (above.keepsSurface() || above.spatial && !above.preserves3d()) return true;
+            // Shown only as a picture, though not in one yet: a popup layer is, a frame after what opens in it
+            if (above.node() instanceof Surface.Owner owner && owner.shownAsPicture()) return true;
         }
         return false;
     }

@@ -54,6 +54,11 @@ public class NodeCreationMenu extends CreateMenu<NodeMenuTree.Node, NodeTypeRegi
     private boolean filterFromOutput;
     private TypeCompatibility compatibility = TypeCompatibility.EXACT;
 
+    @Override
+    public Name webDefaultsFor() {
+        return NAME;
+    }
+
     public NodeCreationMenu(NodeTypeRegistry library) {
         super(NAME, "Insert Node");
         this.library = library;

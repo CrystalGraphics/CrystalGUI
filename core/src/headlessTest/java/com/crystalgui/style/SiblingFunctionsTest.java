@@ -1,6 +1,7 @@
 package com.crystalgui.style;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotEquals;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -72,5 +73,24 @@ public class SiblingFunctionsTest {
         build(3, "@keyframes in { from { opacity: 0; } } .row { animation: in 1s; animation-delay: calc(sibling-index() * 100ms); }");
         assertEquals(List.of("100ms"), rows.get(0).getStyle().getComputed(StylePropertyRegistry.ANIMATION_DELAY));
         assertEquals(List.of("300ms"), rows.get(2).getStyle().getComputed(StylePropertyRegistry.ANIMATION_DELAY));
+    }
+
+    @Test
+    public void randomIsEachElementsOwnAndKeptAcrossRestyles() {
+        build(3, ".row { width: random(10px, 90px); }");
+        float first = width(0);
+        assertNotEquals(first, width(1), 0.01f);
+        assertNotEquals(width(1), width(2), 0.01f);
+        addRow();
+        document.update(400f, 400f);
+        assertEquals("its own, wherever it stands", first, width(0), 0.01f);
+    }
+
+    @Test
+    public void aNamedRandomIsOneForAllThatNameIt() {
+        build(3, ".row { width: random(--size, 10px, 90px, 5px); }");
+        assertEquals(width(0), width(1), 0.01f);
+        assertEquals(width(1), width(2), 0.01f);
+        assertEquals("a step from the minimum", 0f, (width(0) - 10f) % 5f, 0.01f);
     }
 }

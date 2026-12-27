@@ -2,6 +2,7 @@ package com.crystalgui.widget.collection.tree;
 
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgraphics.platform.input.CgKeyCodes;
+import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.testsupport.UiDocumentTestBase;
 import com.crystalgui.core.collection.list.SelectionMode;
 import com.crystalgui.core.collection.tree.TreeDataSource;
@@ -219,6 +220,23 @@ public class TreeViewTest extends UiDocumentTestBase {
         settle();
 
         assertEquals("b", renderedAt(1));
+    }
+
+    /** A sheet that sets the rows' display, as the built-in ones do, can't keep a closed branch's rows on screen. */
+    @Test
+    public void collapsingTakesTheRowsOffTheScreenWhateverTheirDisplay() {
+        document.styles().addStylesheet(StyleSheet.parse(".list-row { display: flex; }"));
+        build();
+        tree.setExpanded("a", true);
+        settle();
+        UIElement closed = tree.realisedRows().get(4);
+        assertNotNull(closed.box());
+
+        tree.collapseAll();
+        settle();
+
+        assertEquals(3, tree.realisedRows().size());
+        assertNull("the pooled row still has a box", closed.box());
     }
 
     /** What the renderer last wrote into the realised row at {@code index} — the display, not the model. */

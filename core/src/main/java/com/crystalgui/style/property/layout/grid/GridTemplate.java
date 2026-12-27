@@ -81,16 +81,23 @@ public record GridTemplate(List<GridTemplateComponent> components, List<List<Str
         List<TrackSizingFunction> tracks = new ArrayList<>(x.getTrackCount());
         for (int i = 0; i < x.getTrackCount(); i++) {
             TrackSizingFunction one = x.getTracks().get(i), other = y.getTracks().get(i);
-            // Inside a repeat() a track that does not blend swaps the whole list
-            if (!blend(one, other)) return null;
+            // A counted repeat() swaps such a track alone; auto-fill and auto-fit swap the whole list
+            if ((x.getType() == GridRepetition.RepetitionType.AUTO_FILL || x.getType() == GridRepetition.RepetitionType.AUTO_FIT) && !blend(one, other)) {
+                return null;
+            }
             tracks.add(track(one, other, t));
         }
-        GridRepetition repeat = switch (x.getType()) {
+        return repeated(t < 0.5f ? x : y, tracks);
+    }
+
+    /** A {@code repeat()} of {@code tracks}, counted and named as {@code like} is. */
+    private static GridTemplateComponent repeated(GridRepetition like, List<TrackSizingFunction> tracks) {
+        GridRepetition repeat = switch (like.getType()) {
             case AUTO_FILL -> GridRepetition.autoFill(tracks);
             case AUTO_FIT -> GridRepetition.autoFit(tracks);
-            default -> GridRepetition.count(x.getCount(), tracks);
+            default -> GridRepetition.count(like.getCount(), tracks);
         };
-        return GridTemplateComponent.repeat(repeat.named((t < 0.5f ? x : y).getLineNames()));
+        return GridTemplateComponent.repeat(repeat.named(like.getLineNames()));
     }
 
     /**
@@ -102,8 +109,19 @@ public record GridTemplate(List<GridTemplateComponent> components, List<List<Str
         List<GridTemplateComponent> out = new ArrayList<>(over.components.size());
         for (int i = 0; i < over.components.size(); i++) {
             GridTemplateComponent a = under.components.get(i), b = over.components.get(i);
-            if (!a.isSingle()) return over;
-            out.add(GridTemplateComponent.single(sum(a.getSingle(), b.getSingle())));
+            if (a.isSingle()) {
+                out.add(GridTemplateComponent.single(sum(a.getSingle(), b.getSingle())));
+                continue;
+            }
+            GridRepetition x = a.getRepeat(), y = b.getRepeat();
+            if (x.getType() != y.getType() || x.getCount() != y.getCount() || x.getTrackCount() != y.getTrackCount()) return over;
+            List<TrackSizingFunction> tracks = new ArrayList<>(x.getTrackCount());
+            for (int j = 0; j < x.getTrackCount(); j++) {
+                TrackSizingFunction one = x.getTracks().get(j), other = y.getTracks().get(j);
+                if (!blend(one, other)) return over;
+                tracks.add(sum(one, other));
+            }
+            out.add(repeated(y, tracks));
         }
         return new GridTemplate(out, over.names);
     }

@@ -1,5 +1,7 @@
 package com.crystalgui.style;
 
+import dev.vfyjxf.taffy.style.AlignItems;
+import com.crystalgui.style.property.layout.LayoutProperties;
 import com.crystalgui.style.property.StyleSlot;
 import com.crystalgui.style.property.CssWide;
 import com.crystalgui.style.property.StyleProperty;
@@ -42,7 +44,7 @@ public final class ComputedStyle {
     private final StyleProperty<?>[] inherited;
     private final float effectiveZoom;
     /** Whether what nothing set starts at a browser's value. */
-    private boolean web;
+    private boolean web, webInside;
 
     private ComputedStyle(Map<StyleProperty<?>, Object> values, StyleProperty<?>[] inherited, float effectiveZoom) {
         this.values = values;
@@ -95,6 +97,12 @@ public final class ComputedStyle {
                 if (!out.containsKey(property)) out.put(property, inheritFrom.values.get(property));
             }
         }
+        // CSS's `legacy`: a box with no `justify-items` of its own takes its parent's
+        if (inheritFrom != null && inheritFrom.values.get(LayoutProperties.JUSTIFY_ITEMS) instanceof AlignItems above
+                && (above == AlignItems.LEGACY_LEFT || above == AlignItems.LEGACY_RIGHT || above == AlignItems.LEGACY_CENTER)) {
+            Object justify = out.get(LayoutProperties.JUSTIFY_ITEMS);
+            if (justify == null || justify == AlignItems.AUTO) out.put(LayoutProperties.JUSTIFY_ITEMS, above);
+        }
         Object zoom = out.get(StylePropertyRegistry.ZOOM);
         // The parent's array itself where this element adds no name to it: most elements
         StyleProperty<?>[] inherited = inheritFrom == null ? NONE_INHERITED : inheritFrom.inherited;
@@ -107,6 +115,7 @@ public final class ComputedStyle {
                 zoom == null ? zoomBase : zoomBase * (Float) zoom);
         made.inheritsExplicitly = explicit;
         made.web = style.webDefaults();
+        made.webInside = style.webDefaultsInside();
         return made;
     }
 
@@ -161,7 +170,7 @@ public final class ComputedStyle {
      * answer saves a repaint.
      */
     public static boolean sameExcept(ComputedStyle a, ComputedStyle b, StyleProperty<?>[] except) {
-        if (a.effectiveZoom != b.effectiveZoom || a.web != b.web) return false;
+        if (a.effectiveZoom != b.effectiveZoom || a.web != b.web || a.webInside != b.webInside) return false;
         int skippedA = 0, skippedB = 0;
         for (StyleProperty<?> each : except) {
             if (a.values.containsKey(each)) skippedA++;
@@ -190,7 +199,7 @@ public final class ComputedStyle {
     @SuppressWarnings("unchecked")
     public <T> T get(StyleProperty<T> property) {
         Object value = values.get(property);
-        return value != null ? (T) value : property.initialValue(web);
+        return value != null ? (T) value : property.initialValue(property.isInheritable() ? webInside : web);
     }
 
     /** Whether its element takes a browser's starting values. @see CssDefaults */

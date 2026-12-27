@@ -1,5 +1,6 @@
 package com.crystalgui.ui.box;
 
+import dev.vfyjxf.taffy.style.AlignItems;
 import com.crystalgui.style.AnchorExpression;
 import com.crystalgui.style.ComputedStyle;
 import com.crystalgui.style.StyleEngine;
@@ -74,7 +75,7 @@ final class AnchorLayout {
         } else {
             unshift(box, measured.remove(box));
         }
-        boolean asks = !style.get(StylePropertyRegistry.POSITION_AREA).isNone()
+        boolean asks = (!style.get(StylePropertyRegistry.POSITION_AREA).isNone() || centredAcross(style) || centredDown(style))
                 && (box.hostOverride != null || style.get(LayoutProperties.POSITION) == TaffyPosition.ABSOLUTE);
         if (asks) {
             placed.add(box);
@@ -312,6 +313,15 @@ final class AnchorLayout {
         PositionArea own = style.get(StylePropertyRegistry.POSITION_AREA);
         List<PositionTry.Fallback> fallbacks = style.get(StylePropertyRegistry.POSITION_TRY_FALLBACKS).fallbacks();
         TryOrder order = style.get(StylePropertyRegistry.POSITION_TRY_ORDER);
+        if (own.isNone()) {
+            // Only `anchor-center`: one way on the anchor, the other where layout put it
+            float centreX = ax + (anchor.width - box.width + box.margin.left - box.margin.right) / 2f - hostX
+                    + (box.screenFixed ? 0f : host.scrollLeft() * host.zoom());
+            float centreY = ay + (anchor.height - box.height + box.margin.top - box.margin.bottom) / 2f - hostY
+                    + (box.screenFixed ? 0f : host.scrollTop() * host.zoom());
+            move(tree, box, centredAcross(style) ? centreX : box.x, centredDown(style) ? centreY : box.y);
+            return;
+        }
 
         boolean fits = at(box, ax, ay, anchor, own, null, null);
         float atX = x, atY = y;
@@ -337,11 +347,7 @@ final class AnchorLayout {
         }
         float x = atX - hostX + (box.screenFixed ? 0f : host.scrollLeft() * host.zoom());
         float y = atY - hostY + (box.screenFixed ? 0f : host.scrollTop() * host.zoom());
-        if (x != box.x || y != box.y) {
-            box.x = x;
-            box.y = y;
-            tree.transformsChanged(box);
-        }
+        move(tree, box, x, y);
         PositionVisibility visibility = style.get(StylePropertyRegistry.POSITION_VISIBILITY);
         boolean hidden = visibility.noOverflow() && !fits
                 || visibility.anchorsVisible() && scrolledAway(anchor, ax, ay);
@@ -374,10 +380,28 @@ final class AnchorLayout {
                 mb = swap;
             }
         }
-        x = along(area.xFirst(), area.xLast(), ax, anchor.width, box.width, ml, mr);
-        y = along(area.yFirst(), area.yLast(), ay, anchor.height, box.height, mt, mb);
+        ComputedStyle style = box.node.computedStyle();
+        x = centredAcross(style) ? along(0, 2, ax, anchor.width, box.width, ml, mr)
+                : along(area.xFirst(), area.xLast(), ax, anchor.width, box.width, ml, mr);
+        y = centredDown(style) ? along(0, 2, ay, anchor.height, box.height, mt, mb)
+                : along(area.yFirst(), area.yLast(), ay, anchor.height, box.height, mt, mb);
         return x - ml >= left - 0.5f && y - mt >= top - 0.5f
                 && x + box.width + mr <= right + 0.5f && y + box.height + mb <= bottom + 0.5f;
+    }
+
+    private static boolean centredAcross(ComputedStyle style) {
+        return style.get(LayoutProperties.JUSTIFY_SELF) == AlignItems.ANCHOR_CENTER;
+    }
+
+    private static boolean centredDown(ComputedStyle style) {
+        return style.get(LayoutProperties.ALIGN_SELF) == AlignItems.ANCHOR_CENTER;
+    }
+
+    private static void move(BoxTree tree, Box box, float x, float y) {
+        if (x == box.x && y == box.y) return;
+        box.x = x;
+        box.y = y;
+        tree.transformsChanged(box);
     }
 
     /** Where along one way: pushed against the anchor from a region beside it, centred on it from one over it. */

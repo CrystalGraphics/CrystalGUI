@@ -1,7 +1,10 @@
 package com.crystalgui.style.animation;
 
+import com.crystalgui.style.property.visual.LayerList;
+import com.crystalgui.style.property.visual.color.CurrentColorValue;
 import com.crystalgui.style.property.general.floats.FloatProperty;
 import dev.vfyjxf.taffy.style.LengthPercentage;
+import java.util.Locale;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
@@ -130,6 +133,8 @@ public final class AnimationEngine {
         /** What changes one image into the other, where a transition's {@code material()} drives an image. */
         @Nullable
         CgUiImage.Material material;
+        /** Two pictures with nothing between them: the value swaps halfway. */
+        boolean flips;
         /** It has sent {@code transitionstart}. */
         boolean begun;
         /**
@@ -355,6 +360,8 @@ public final class AnimationEngine {
             spareSet = Collections.newSetFromMap(new IdentityHashMap<>());
     /** The animations started this tick, which wait with a promoted one started beside them. */
     private final List<Running> startedNow = new ArrayList<>();
+    /** What was on the compositor last tick and still waited for its first present. Reused. */
+    private final List<CompositorAnimation> withdrawn = new ArrayList<>();
     @Nullable
     private CompositorAnimation groupStart;
 
@@ -970,8 +977,11 @@ public final class AnimationEngine {
             return false;
         }
         TransitionSpec spec = specs == null ? transitionSpec(element, property) : specFor(specs, property);
+        from = (T) limit(element, property, from, to);
+        to = (T) limit(element, property, to, from);
         // A property that cannot be blended changes at once unless the transition says `allow-discrete`
-        boolean discrete = property.isDiscrete() || property.getInterpolator() == IValueInterpolator.BINARY
+        boolean flips = (spec == null || spec.material() == null) && flipsOnTheWeb(element, from, to);
+        boolean discrete = flips || property.isDiscrete() || property.getInterpolator() == IValueInterpolator.BINARY
                 || property instanceof VariableProperty variable && TypedValue.mix(variable.syntax, (String) from, (String) to, 0.5f) == null;
         if (spec != null && spec.durationNanos() <= 0 && springOf(spec.easing()) != null) zeroSpring(property, spec);
         // One with no duration still waits out its delay, as CSS's combined duration has it
@@ -1022,6 +1032,7 @@ public final class AnimationEngine {
         one.from = animateFrom;
         one.to = to;
         one.material = drivenByMaterial(property) ? spec.material() : null;
+        one.flips = flips;
         one.start = now;
         one.carries = carries;
         one.reversingStart = reversingStart != null ? reversingStart : animateFrom;
@@ -1150,7 +1161,29 @@ public final class AnimationEngine {
             if (progress >= 1) return one.to;
             return new CgUiImage.Change((CgUiImage) one.from, (CgUiImage) one.to, eased, one.material);
         }
+        if (one.flips) {
+            CgEasing easing = one.spec.effectEasing();
+            return (easing == null ? progress : easing.ease((float) progress)) < 0.5 ? one.from : one.to;
+        }
         return transitionValue(one.transitioned, one.from, one.to, one.carries, one.spec.effectEasing(), progress);
+    }
+
+    /**
+     * Whether {@code from} and {@code to} are pictures a browser has nothing between, in an app on the web's starting
+     * values: any two but a pair of {@code cross-fade()}s or colours. There they swap halfway, and transition only with
+     * {@code allow-discrete}. A widget's parts are on those values in every app, and go on fading in the others.
+     */
+    private static boolean flipsOnTheWeb(Styleable element, Object from, Object to) {
+        if (!element.getStyle().webDefaultsInside() || from.equals(to)) return false;
+        if (from instanceof LayerList<?> a && to instanceof LayerList<?> b) {
+            for (int i = 0, count = Math.max(a.values().size(), b.values().size()); i < count; i++) {
+                if (flipsOnTheWeb(element, a.at(i), b.at(i))) return true;
+            }
+            return false;
+        }
+        return from instanceof CgUiImage a && to instanceof CgUiImage b
+                && !(a instanceof CgUiImage.CrossFade && b instanceof CgUiImage.CrossFade)
+                && !(a instanceof CgUiImage.Color && b instanceof CgUiImage.Color);
     }
 
     /**
@@ -1363,10 +1396,10 @@ public final class AnimationEngine {
     }
 
     private static boolean keyword(TaffyDimension size) {
-        if (CalcSize.is(size)) return true;
         TaffyDimension.Type type = size.getType();
         return type == TaffyDimension.Type.AUTO || type == TaffyDimension.Type.MIN_CONTENT
-                || type == TaffyDimension.Type.MAX_CONTENT || type == TaffyDimension.Type.FIT_CONTENT;
+                || type == TaffyDimension.Type.MAX_CONTENT || type == TaffyDimension.Type.FIT_CONTENT
+                || type == TaffyDimension.Type.STRETCH;
     }
 
     /** What a size transition runs between with {@code interpolate-size: allow-keywords}, or null for the ordinary one. */
@@ -1375,10 +1408,9 @@ public final class AnimationEngine {
         if (property != LayoutProperties.WIDTH && property != LayoutProperties.HEIGHT) return null;
         if (!(from instanceof TaffyDimension f) || !(to instanceof TaffyDimension t)) return null;
         boolean fromKeyword = keyword(f), toKeyword = keyword(t);
-        if (!fromKeyword && !toKeyword) return null;
-        // A calc-size() interpolates by itself; the words need `interpolate-size`
-        boolean words = fromKeyword && !CalcSize.is(f) || toKeyword && !CalcSize.is(t);
-        if (words && element.getStyle().getComputed(StylePropertyRegistry.INTERPOLATE_SIZE) != InterpolateSize.ALLOW_KEYWORDS) {
+        // A calc-size() blends as a calculation, which layout resolves: nothing is measured. Nor do two words blend
+        if (fromKeyword == toKeyword || CalcSize.is(f) || CalcSize.is(t)) return null;
+        if (element.getStyle().getComputed(StylePropertyRegistry.INTERPOLATE_SIZE) != InterpolateSize.ALLOW_KEYWORDS) {
             return null;
         }
         if (!(fromKeyword || f.isLength()) || !(toKeyword || t.isLength())) return null;
@@ -1386,13 +1418,33 @@ public final class AnimationEngine {
         return Float.isNaN(pixels) ? null : new Ends(TaffyDimension.length(pixels), toKeyword);
     }
 
+    /**
+     * On {@code min-*} and {@code max-*}, a sizing keyword against a length as {@code calc-size(keyword, size)} where
+     * {@code interpolate-size} allows it, which blends with the length; anything else as it is. Layout measures the
+     * keyword, so no end is measured here.
+     */
+    private static Object limit(Styleable element, StyleProperty<?> property, Object value, Object other) {
+        if (property != LayoutProperties.WIDTH && property != LayoutProperties.HEIGHT
+                && property != LayoutProperties.MIN_WIDTH && property != LayoutProperties.MIN_HEIGHT
+                && property != LayoutProperties.MAX_WIDTH && property != LayoutProperties.MAX_HEIGHT) return value;
+        if (!(value instanceof TaffyDimension size) || CalcSize.is(size) || !keyword(size)) return value;
+        // A maximum's `auto` is CSS's `none`, which has nothing between it and a length
+        if (size.isAuto() && (property == LayoutProperties.MAX_WIDTH || property == LayoutProperties.MAX_HEIGHT)) return value;
+        if (!(other instanceof TaffyDimension against) || !(against.isLength() || CalcSize.is(against))) return value;
+        if (element.getStyle().getComputed(StylePropertyRegistry.INTERPOLATE_SIZE) != InterpolateSize.ALLOW_KEYWORDS) {
+            return value;
+        }
+        String word = size.getType().name().toLowerCase(Locale.ROOT).replace('_', '-');
+        return TaffyDimension.calc(new CalcSize("calc-size(" + word + ", size)", size, basis -> basis));
+    }
+
     private static boolean keywordAgainstNumber(Object from, Object to) {
+        // Whether a calc-size() blends with the other end is the interpolator's to say
         return from instanceof TaffyDimension f && to instanceof TaffyDimension t && f.getType() != t.getType()
-                && (!numeric(f) || !numeric(t));
+                && !CalcSize.is(f) && !CalcSize.is(t) && (!numeric(f) || !numeric(t));
     }
 
     private static boolean numeric(TaffyDimension size) {
-        if (CalcSize.is(size)) return false;
         return size.getType() == TaffyDimension.Type.LENGTH || size.getType() == TaffyDimension.Type.PERCENT
                 || size.getType().name().equals("CALC");
     }
@@ -1471,6 +1523,8 @@ public final class AnimationEngine {
             for (Styleable element : changed) read(element, now);
             changed.clear();
         }
+        withdrawn.clear();
+        for (int i = 0; i < promoted.size(); i++) if (promoted.get(i).pending()) withdrawn.add(promoted.get(i));
         promoted.clear();
         startedNow.clear();
         groupStart = null;
@@ -1504,6 +1558,8 @@ public final class AnimationEngine {
         } finally {
             ticking = false;
         }
+        // Taken back before its frame was presented: nothing will start it, so it starts here for whatever waits on it
+        for (int i = 0; i < withdrawn.size(); i++) if (!promoted.contains(withdrawn.get(i))) withdrawn.get(i).startAt(now);
         announcePromotion();
         // Chromium's synchronized start: what started beside a promoted animation waits for the compositor's start too
         if (groupStart != null) {
@@ -2161,6 +2217,11 @@ public final class AnimationEngine {
         if (to == null) to = base;
         if (from == null || to == null) return from != null ? from : to;
         if (toAt <= fromAt) return to;
+        // A keyword added to what is under it stays a keyword
+        if (!added) {
+            from = (T) limit(element, property, from, to);
+            to = (T) limit(element, property, to, from);
+        }
         CgEasing easing = fromFrame != null && fromFrame.easing() != null ? fromFrame.easing() : spec.easing();
         double x = (at - fromAt) / (toAt - fromAt);
         // Past an end the curve carries on at the slope it had there, as CSS's does; an easing alone would hold
@@ -2171,6 +2232,7 @@ public final class AnimationEngine {
         if (added && from instanceof GridTemplate a && to instanceof GridTemplate b && !GridTemplate.blendsThroughout(a, b)) {
             return local < 0.5f ? from : to;
         }
+        if (flipsOnTheWeb(element, from, to)) return local < 0.5f ? from : to;
         // `auto` and a length have nothing between them, as for a transition
         if (keywordAgainstNumber(from, to) && intrinsicEnds(element, property, from, to) == null) return local < 0.5f ? from : to;
         return inRange(property, property.getInterpolator().interpolate(from, to, local));
@@ -2502,6 +2564,11 @@ public final class AnimationEngine {
             } else if (value instanceof FontRelative<?> relative && relative.isFontRelative()) {
                 // The size in effect, as the style pass resolves an `em` against: an element need not set its own
                 found = (T) relative.resolveAgainst(element.getStyle().getGeneralGroup().fontSize());
+            } else if (value instanceof CurrentColorValue colour) {
+                // On `color` itself it is the inherited one
+                Styleable of = property == StylePropertyRegistry.COLOR ? element.inheritsFrom() : element;
+                Integer argb = of == null ? null : of.getStyle().getComputed(StylePropertyRegistry.COLOR);
+                found = (T) (argb != null ? colour.against(argb) : value.compute());
             } else {
                 found = (T) value.compute();
             }
@@ -2512,6 +2579,8 @@ public final class AnimationEngine {
     /** What a CSS-wide keyword in a keyframe comes to on {@code element}. */
     @Nullable
     private static <T> T keyword(Styleable element, StyleProperty<T> property, CssWide keyword) {
+        // Under an animation, a layer back is what the element settles to without it
+        if (keyword == CssWide.REVERT_LAYER) return element.getStyle().getSettled(property);
         if (keyword == CssWide.REVERT) {
             StyleSlot<T> under = element.getStyle().candidateAt(property, StyleOrigin.USER_AGENT);
             if (under == null) under = element.getStyle().candidateAt(property, StyleOrigin.DEFAULT);
@@ -2523,7 +2592,7 @@ public final class AnimationEngine {
             T inherited = parent == null ? null : parent.getStyle().getComputed(property);
             if (inherited != null) return inherited;
         }
-        return property.initialValue(element.getStyle().webDefaults());
+        return element.getStyle().startingValue(property);
     }
 
     /**

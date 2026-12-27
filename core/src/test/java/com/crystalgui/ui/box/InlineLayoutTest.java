@@ -278,6 +278,30 @@ public class InlineLayoutTest {
         assertTrue(b.box().x() > before);
     }
 
+    /** Two paragraphs of one run each both start at offset 0, so the second is not told apart by going backwards. */
+    @Test
+    public void whatFollowsANewlineInAnElementIsNotCreditedToIt() {
+        UIElement p = new UIElement().addClass("p");
+        UIElement a = new UIElement().addClass("s"), b = new UIElement().addClass("s");
+        a.append(new UIText("one\n"));
+        b.append(new UIText("two"));
+        p.append(a).append(b);
+        styled(".p { display: block; width: 300px; white-space: pre; } .s { display: inline; }", p);
+        assertTrue(b.box().y() > a.box().y());
+        assertTrue(b.box().width() > 0f);
+    }
+
+    @Test
+    public void onTheWebsDefaultsAPseudoElementStartsInline() {
+        UIElement p = new UIElement().addClass("p");
+        p.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
+        UIElement i = new UIElement().addClass("i");
+        i.append(new UIText("b"));
+        p.append(i);
+        styled(".p { width: 300px; font-size: 20px; } .i, .i text { display: inline; } .i::before { content: \"a\"; }", p);
+        assertTrue(p.box().height() < 40f);
+    }
+
     /** A sync of the whole tree visits the outer inline element too, and must leave its line's marks alone. */
     @Test
     public void theTextOfNestedInlineElementsIsTheLinesToDraw() {
@@ -305,5 +329,19 @@ public class InlineLayoutTest {
         document.append(p);
         document.update(400, 300);
         assertEquals(Math.round(p.box().height()), p.box().height(), 0.001f);
+    }
+
+    @Test
+    public void onTheWebsDefaultsPreservedSpacesAtTheStartOfALineStay() {
+        UIElement p = new UIElement().addClass("p"), q = new UIElement().addClass("p");
+        p.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
+        q.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
+        UIText afterBare = new UIText("y"), afterIndented = new UIText("y");
+        p.append(new UIText("x")).append(afterBare);
+        q.append(new UIText("    x")).append(afterIndented);
+        UIElement root = new UIElement();
+        root.append(p).append(q);
+        styled(".p { width: 300px; white-space: pre; } .p text { display: inline; }", root);
+        assertTrue(afterIndented.box().x() > afterBare.box().x() + 4f);
     }
 }

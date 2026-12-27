@@ -227,6 +227,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
     private FontStyle shapedFontStyle;
     private TextAlign shapedAlign;
     private float shapedLineHeight;
+    private float shapedPixels;
     private float shapedLetterSpacing, shapedWordSpacing;
     private CgWordBreak shapedWordBreak;
     private OverflowWrap shapedOverflowWrap;
@@ -234,7 +235,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
     private CgTextFlow shapedFlow;
     private int shapedMaxLines;
     private TabSize shapedTab;
-    private float shapedThickness, shapedUnderlineOffset;
+    private float shapedThickness, shapedUnderlineOffset, shapedInsets;
     private CgDecorationStyle shapedDecorationStyle;
     private CgFontPalette shapedPalette;
 
@@ -377,7 +378,10 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
         content();      // brings `lead` and `trail` up to date
         if (unsized()) return "";
         String piece = lead + ownContent(true) + trail;
-        return afterSpace && piece.startsWith(" ") ? piece.substring(1) : piece;
+        String mode = computedStyle().get(WebCompat.WHITE_SPACE_COLLAPSE);
+        // Today's values start at preserve and have always dropped it, so only an app on the web's keeps it
+        boolean kept = getStyle().webDefaultsInside() && (mode.equals("preserve") || mode.equals("break-spaces"));
+        return afterSpace && !kept && piece.startsWith(" ") ? piece.substring(1) : piece;
     }
 
     @Override
@@ -481,7 +485,18 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
     }
 
     private float halfLeading(CgFontMetrics metrics) {
-        return (lineBox(metrics) - metrics.getAscender() - metrics.getDescender()) / 2f;
+        return metrics.halfLeading(lineBox(metrics), wholePixels());
+    }
+
+    /**
+     * Device pixels per CSS pixel where line metrics are whole pixels, as Blink's are: in an app on the web's values,
+     * unless {@code pixel-snap} is {@code none}. 0
+     * elsewhere, a widget's own label in another app included.
+     */
+    private float wholePixels() {
+        if (!getStyle().wholePixels()) return 0f;
+        Box box = box();
+        return box == null ? 1f : box.zoom();
     }
 
     /** What {@code text-box-trim} cuts from above the first line: down to the edge {@code text-box-edge} names. */
@@ -867,6 +882,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
                 || !fontStyle.equals(shapedFontStyle)
                 || alignment() != shapedAlign
                 || lineHeightPx() != shapedLineHeight
+                || wholePixels() != shapedPixels
                 || computedStyle().get(StylePropertyRegistry.LETTER_SPACING) != shapedLetterSpacing
                 || computedStyle().get(StylePropertyRegistry.WORD_SPACING) != shapedWordSpacing
                 || computedStyle().get(StylePropertyRegistry.WORD_BREAK) != shapedWordBreak
@@ -878,6 +894,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
                 || Float.compare(ownDecorationThickness(), shapedThickness) != 0
                 || decorationStyle() != shapedDecorationStyle
                 || Float.compare(ownDecoration(StylePropertyRegistry.TEXT_UNDERLINE_OFFSET), shapedUnderlineOffset) != 0
+                || Float.compare(insets(), shapedInsets) != 0
                 || !palette.equals(shapedPalette)) {
             paragraph = shape(currentText, family, styles);
             emphasisMark = null;
@@ -893,6 +910,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
             shapedFontStyle = fontStyle;
             shapedAlign = alignment();
             shapedLineHeight = lineHeightPx();
+            shapedPixels = wholePixels();
             shapedLetterSpacing = computedStyle().get(StylePropertyRegistry.LETTER_SPACING);
             shapedWordSpacing = computedStyle().get(StylePropertyRegistry.WORD_SPACING);
             shapedWordBreak = computedStyle().get(StylePropertyRegistry.WORD_BREAK);
@@ -904,6 +922,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
             shapedThickness = ownDecorationThickness();
             shapedDecorationStyle = decorationStyle();
             shapedUnderlineOffset = ownDecoration(StylePropertyRegistry.TEXT_UNDERLINE_OFFSET);
+            shapedInsets = insets();
         }
         return paragraph;
     }
@@ -962,6 +981,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
                 })
                 .flow(flow())
                 .orientation(orientation())
+                .wholePixelLines(wholePixels())
                 .tabStopWidth(tabStop())
                 .lineHeightOverride(lineHeightPx())
                 .letterSpacing(computedStyle().get(StylePropertyRegistry.LETTER_SPACING))
@@ -1049,8 +1069,28 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
     private CgDecorationRules decorationRules() {
         if (ownDecorations().isEmpty()) return CgDecorationRules.DEFAULT;
         DecorationInset inset = ownDecoration(StylePropertyRegistry.TEXT_DECORATION_INSET);
+        float basis = decoratingWidth();
         return new CgDecorationRules(computedStyle().get(StylePropertyRegistry.TEXT_DECORATION_SKIP_INK),
-                inset.start(), inset.end());
+                inset.start().resolve(basis), inset.end().resolve(basis));
+    }
+
+    /** The width an inset's percentage is of: the decorating box's, as last laid out. */
+    private float decoratingWidth() {
+        for (UIElement at = this; at != null; at = decoratedBy(at)) {
+            if (at.computedStyle().get(StylePropertyRegistry.TEXT_DECORATION_LINE).isEmpty()) continue;
+            Box box = at.box();
+            if (box != null) return box.contentBoxWidth();
+            break;
+        }
+        return box() == null ? 0f : box().contentBoxWidth();
+    }
+
+    /** Both insets in pixels, which a percentage moves when the box's width does. */
+    private float insets() {
+        if (ownDecorations().isEmpty()) return 0f;
+        DecorationInset inset = ownDecoration(StylePropertyRegistry.TEXT_DECORATION_INSET);
+        float basis = decoratingWidth();
+        return inset.start().resolve(basis) * 31f + inset.end().resolve(basis);
     }
 
     /** Whether any line here is a spelling or grammar mark, which is wavy and in its own colour. */

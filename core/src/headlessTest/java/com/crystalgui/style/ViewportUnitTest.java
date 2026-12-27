@@ -58,4 +58,14 @@ public class ViewportUnitTest {
         assertEquals(60f, card.box().width(), 0.5f);
         assertEquals(30f, card.box().height(), 0.5f);
     }
+
+    @Test
+    public void mathBelowTheRangeIsHeldAtItsEdge() {
+        UIDocument document = new UIDocument();
+        document.styles().addStylesheet(StyleSheet.parse(".c { align-self: flex-start; width: 40px; width: calc(1vw - 500px); height: 4px; }"));
+        UIElement card = new UIElement().addClass("c");
+        document.append(card);
+        document.update(600f, 400f);
+        assertEquals(0f, card.box().width(), 0.5f);
+    }
 }

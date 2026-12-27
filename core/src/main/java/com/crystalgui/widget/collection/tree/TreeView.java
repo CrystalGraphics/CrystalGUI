@@ -90,6 +90,11 @@ public class TreeView<T> extends ListView<TreeRow<T>> {
     /** Fires when a node is expanded or collapsed, with the item and its new state. */
     public final Signal.Pair<T, Boolean> onExpandChanged = new Signal.Pair<>();
 
+    @Override
+    public Name webDefaultsFor() {
+        return NAME;
+    }
+
     public TreeView(TreeDataSource<T> source) {
         // The list model is OURS, not the caller's: it holds flattened rows and is rebuilt on every
         // expansion change. That is why this constructor takes a source rather than an ObservableList —

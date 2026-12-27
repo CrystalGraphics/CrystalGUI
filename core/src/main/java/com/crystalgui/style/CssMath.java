@@ -36,7 +36,7 @@ public final class CssMath {
 
     private static final Pattern NUMBER = Pattern.compile("[+-]?(?:\\d+\\.?\\d*|\\.\\d+)(?:e[+-]?\\d+)?([a-z]+|%)?");
     private static final Pattern FUNCTION = Pattern.compile(
-            "(?:calc|min|max|clamp|round|mod|rem|abs|sign|sin|cos|tan|asin|acos|atan|atan2|pow|sqrt|hypot|log|exp)\\(");
+            "(?:calc|min|max|clamp|round|mod|rem|abs|sign|sin|cos|tan|asin|acos|atan|atan2|pow|sqrt|hypot|log|exp|progress)\\(");
 
     private enum Type { NUMBER, PX, PERCENT, EM, ANGLE, TIME, MIXED }
 
@@ -162,7 +162,7 @@ public final class CssMath {
         Term term = whole(function);
         if (term == null || term.type == Type.MIXED) return null;
         // A colour channel reads its own, where an infinite hue is 0
-        if (term.type == Type.NUMBER && !Double.isFinite(term.value)) return null;
+        if (term.type == Type.NUMBER && Double.isInfinite(term.value)) return null;
         // As CSS computes it at the top of an expression: NaN is 0, and infinity is as far as a browser goes
         float value = Double.isNaN(term.value) ? 0f : (float) Math.max(-HUGE, Math.min(HUGE, term.value));
         String number = value == Math.rint(value) && Math.abs(value) < 1e9f ? String.valueOf((long) value)
@@ -290,7 +290,7 @@ public final class CssMath {
                 else return null;
             } else if (take("/")) {
                 Term right = factor();
-                if (right == null || right.type != Type.NUMBER || right.value == 0d) return null;
+                if (right == null || right.type != Type.NUMBER) return null;
                 left = scaled(left, 1d / right.value);
             } else {
                 // what follows may be a `+`, which needs the space before it
@@ -410,6 +410,12 @@ public final class CssMath {
             }
         }
         if (name.equals("clamp")) return clamp();
+        // `progress(no-clamp 150px, 0px, 100px)` is 1.5; without the word, 1
+        boolean unclamped = false;
+        if (name.equals("progress")) {
+            blank();
+            unclamped = take("no-clamp");
+        }
         List<Term> args = arguments();
         if (args == null) return null;
         int count = args.size();
@@ -461,6 +467,11 @@ public final class CssMath {
         Term a = terms[0];
         double radians = a.type == Type.ANGLE ? Math.toRadians(a.value) : a.value;
         return switch (name) {
+            case "progress" -> {
+                if (count != 3) yield null;
+                double progress = terms[2].value == terms[1].value ? 0 : (a.value - terms[1].value) / (terms[2].value - terms[1].value);
+                yield new Term(Type.NUMBER, unclamped ? progress : Math.max(0, Math.min(1, progress)));
+            }
             case "sign" -> count != 1 ? null : new Term(Type.NUMBER, Math.signum(a.value));
             case "sin" -> trig(a, count, Math.sin(radians));
             case "cos" -> trig(a, count, Math.cos(radians));

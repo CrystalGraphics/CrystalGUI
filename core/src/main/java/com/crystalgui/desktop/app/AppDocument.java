@@ -342,8 +342,10 @@ public final class AppDocument implements ApplicationDocument {
     public <T> T callShell(UIDocument shell, Supplier<T> work) {
         if (shell == null || shell.isCurrent()) return work.get();
         FutureTask<T> task = new FutureTask<>(work::get);
-        if (waiting) pump.add(task);
-        else shell.execute(task);
+        if (!shell.runHeld(task)) {
+            if (waiting) pump.add(task);
+            else shell.execute(task);
+        }
         try {
             return task.get();
         } catch (ExecutionException failed) {

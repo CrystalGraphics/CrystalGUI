@@ -1,5 +1,6 @@
 package com.crystalgui.ui.box;
 
+import dev.vfyjxf.taffy.style.AlignItems;
 import com.crystalgui.style.property.layout.FlexShorthand;
 import dev.vfyjxf.taffy.style.TableStyle;
 import com.crystalgui.style.property.visual.table.TableDisplay;
@@ -112,6 +113,14 @@ public final class BoxStyle {
     /** A side's used width: 0 when unset or when its style is {@code none} or {@code hidden}, as CSS computes it. */
     private static final LengthPercentageAuto MEDIUM = LengthPercentageAuto.length(3f);
 
+    /** {@code legacy} and {@code anchor-center} are plain positions to layout; {@link AnchorLayout} reads the latter. */
+    private static AlignItems centred(AlignItems align) {
+        return switch (align) {
+            case ANCHOR_CENTER, LEGACY_LEFT, LEGACY_RIGHT, LEGACY_CENTER -> align.keyword();
+            default -> align;
+        };
+    }
+
     private static LengthPercentageAuto borderWidth(ComputedStyle c, StyleProperty<LengthPercentageAuto> width,
                                                     StyleProperty<BorderStyle> style) {
         if (!c.get(style).draws()) return LengthPercentageAuto.ZERO;
@@ -156,14 +165,14 @@ public final class BoxStyle {
 
         // Alignment
         bridge.setAlignItems(c.get(LayoutProperties.ALIGN_ITEMS));
-        bridge.setAlignSelf(c.get(LayoutProperties.ALIGN_SELF));
+        bridge.setAlignSelf(centred(c.get(LayoutProperties.ALIGN_SELF)));
         // `normal` stretches, as CSS does; a flexbox that says nothing starts its lines at the top (style/CLAUDE.md)
         AlignContent alignContent = c.get(LayoutProperties.ALIGN_CONTENT);
         bridge.setAlignContent(alignContent != AlignContent.AUTO ? alignContent
                 : bridge.style.display == TaffyDisplay.GRID || c.webDefaults() || c.isSet(LayoutProperties.ALIGN_CONTENT)
                 ? null : AlignContent.FLEX_START);
-        bridge.setJustifyItems(c.get(LayoutProperties.JUSTIFY_ITEMS));
-        bridge.setJustifySelf(c.get(LayoutProperties.JUSTIFY_SELF));
+        bridge.setJustifyItems(centred(c.get(LayoutProperties.JUSTIFY_ITEMS)));
+        bridge.setJustifySelf(centred(c.get(LayoutProperties.JUSTIFY_SELF)));
         // `normal` is Taffy's unset: flex-start in a flex line, and a grid's auto columns stretch
         AlignContent justify = c.get(LayoutProperties.JUSTIFY_CONTENT);
         bridge.setJustifyContent(justify == AlignContent.AUTO ? null : justify);
@@ -273,8 +282,7 @@ public final class BoxStyle {
         GridTemplate template = c.get(property);
         if (template.subgrid() == null) return ZoomedLengths.of(template, zoom);
         ContainerType container = c.get(StylePropertyRegistry.CONTAINER_TYPE);
-        boolean alone = container == ContainerType.SIZE || container == ContainerType.INLINE_SIZE
-                || WebCompat.containsLayoutOrPaint(c.get(WebCompat.CONTAIN));
+        boolean alone = container.sizes() || WebCompat.containsLayoutOrPaint(c.get(WebCompat.CONTAIN));
         return alone ? GridTemplate.EMPTY : template;
     }
 

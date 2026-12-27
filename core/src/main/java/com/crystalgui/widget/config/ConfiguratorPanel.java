@@ -67,6 +67,11 @@ public class ConfiguratorPanel extends ScrollerView {
      */
     private final Map<String, Boolean> groupCollapsed = new LinkedHashMap<>();
 
+    @Override
+    public Name webDefaultsFor() {
+        return NAME;
+    }
+
     public ConfiguratorPanel() {
         super(NAME);
     }

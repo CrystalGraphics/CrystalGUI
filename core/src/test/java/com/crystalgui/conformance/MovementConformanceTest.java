@@ -1,5 +1,12 @@
 package com.crystalgui.conformance;
 
+import dev.vfyjxf.taffy.style.TaffyPosition;
+import com.crystalgui.style.property.layout.dimension.CalcSize;
+import com.crystalgui.style.property.visual.filter.FilterList;
+import com.crystalgui.style.property.layout.LayoutProperties;
+import com.crystalgui.style.CssParsingUtil;
+import com.crystalgui.style.CssDefaults;
+import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.style.property.visual.shadow.ShadowList;
 import com.crystalgui.style.property.visual.shadow.Shadow;
 import com.crystalgui.style.property.visual.rule.RuleList;
@@ -202,6 +209,7 @@ public class MovementConformanceTest {
         css.append(WANTED).append(" { ").append(declaration(read, expect)).append(" }\n");
 
         UIDocument document = new UIDocument();
+        document.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         document.timeline().virtualClock(() -> 1_000_000_000L);
         document.styles().addStylesheet(CHROMES);
         document.styles().addStylesheet(sheets.computeIfAbsent(page, p -> StyleSheet.parse(p.css())));
@@ -293,6 +301,11 @@ public class MovementConformanceTest {
                     y = resolved(b, wanted.computedStyle().get(StylePropertyRegistry.COLOR));
             if (x.equals(y)) return null;
         }
+        if (is instanceof FilterList a && should instanceof FilterList b) {
+            String x = a.toCg(moved.computedStyle().get(StylePropertyRegistry.COLOR)).toString(),
+                    y = b.toCg(wanted.computedStyle().get(StylePropertyRegistry.COLOR)).toString();
+            if (x.equals(y)) return null;
+        }
         // `rect()`, `xywh()` and `inset()` are three ways to say one rectangle
         ClipPath cut = is instanceof OffsetPath path ? path.shape() : is instanceof ClipPath clip ? clip : null;
         ClipPath wantedCut = should instanceof OffsetPath path ? path.shape() : should instanceof ClipPath clip ? clip : null;
@@ -301,9 +314,14 @@ public class MovementConformanceTest {
             return wrong != null ? wrong : differs(edges(cut, 1000f), edges(wantedCut, 1000f));
         }
         String written = rounded(property.write(is)), wantedWritten = rounded(property.write(should));
-        // calc-size() carries a size keyword beside its calc, which working the calc out would drop
-        if (written.startsWith("calc-size(") || wantedWritten.startsWith("calc-size(")) return differs(written, wantedWritten);
         Box box = moved.box(), containing = box == null ? null : ((UIElement) moved.parent()).box();
+        // A browser reads `width` and `height` back as the size used, so a keyword or calc-size() is compared by its box
+        boolean wide = property.name.equals("width");
+        if ((wide || property.name.equals("height")) && box != null && wanted.box() != null
+                && (sized(is) || sized(should))) {
+            return differs(rounded(String.valueOf(wide ? box.width() : box.height())),
+                    rounded(String.valueOf(wide ? wanted.box().width() : wanted.box().height())));
+        }
         if (property.name.equals("transform") && box != null) {
             return differs(matrix((Transform) is, box.width(), box.height()), matrix((Transform) should, box.width(), box.height()));
         }
@@ -321,8 +339,11 @@ public class MovementConformanceTest {
             return differs(worked(written, basis), worked(wantedWritten, basis));
         }
         if (containing != null && USED.contains(property.name)) {
+            // A percentage is of the containing block: the padding box for what is positioned out of the flow
+            boolean absolute = moved.computedStyle().get(LayoutProperties.POSITION) == TaffyPosition.ABSOLUTE;
             float basis = property.name.equals("height") || property.name.equals("top") || property.name.equals("bottom")
-                    ? containing.height() : containing.width();
+                    ? absolute ? containing.clientHeight() : containing.contentBoxHeight()
+                    : absolute ? containing.clientWidth() : containing.contentBoxWidth();
             String used = pixels(is, basis), wantedUsed = pixels(should, basis);
             if (used != null && wantedUsed != null) return differs(used, wantedUsed);
         }
@@ -335,7 +356,26 @@ public class MovementConformanceTest {
             String wrong = differs(worked(written, 100f), worked(wantedWritten, 100f));
             return wrong != null ? wrong : differs(worked(written, 1000f), worked(wantedWritten, 1000f));
         }
-        return differs(written, wantedWritten);
+        // A path or shape has many spellings; blended with itself it is written the one way
+        if (written.contains("path(") || written.contains("shape(")) {
+            return differs(canonical(property, is), canonical(property, should));
+        }
+        return differs(current(written, moved), current(wantedWritten, wanted));
+    }
+
+    private static boolean sized(Object value) {
+        return value instanceof TaffyDimension size && (CalcSize.is(size)
+                || size.getType() != TaffyDimension.Type.LENGTH && size.getType() != TaffyDimension.Type.PERCENT && !size.isCalc());
+    }
+
+    private static String current(String written, UIElement element) {
+        if (!written.contains("currentcolor")) return written;
+        return written.replace("currentcolor", String.format("%08x", element.computedStyle().get(StylePropertyRegistry.COLOR))).trim();
+    }
+
+    private static <T> String canonical(StyleProperty<T> property, Object value) {
+        T typed = property.type.cast(value);
+        return rounded(property.write(property.getInterpolator().interpolate(typed, typed, 0.5f)));
     }
 
     /** A shadow list with each {@code currentcolor} share read in the element's {@code color}. */
@@ -372,8 +412,8 @@ public class MovementConformanceTest {
 
     /** A position's two lengths in pixels of {@code box}, without the sides it names them from the start of. */
     private static String position(String written, Box box) {
-        String[] parts = written.replaceAll("\\b(left|top) ", "").trim().split(" ");
-        return parts.length == 2 ? worked(parts[0], box.width()) + " " + worked(parts[1], box.height()) : written;
+        List<String> parts = CssParsingUtil.splitTopLevelSpaces(written.replaceAll("\\b(left|top) ", "").trim());
+        return parts.size() == 2 ? worked(parts.get(0), box.width()) + " " + worked(parts.get(1), box.height()) : written;
     }
 
     /** {@code written} with each percentage taken of {@code basis} and its math worked out. */
@@ -425,7 +465,7 @@ public class MovementConformanceTest {
             if (item.count() == RuleList.AUTO) out.append("auto[");
             for (int i = 0; i < Math.max(1, item.count()); i++) {
                 for (Object value : item.values()) out.append(value instanceof StyleColor color
-                        ? color.isCurrentColor() ? "currentcolor " : Integer.toHexString(color.resolve(current)) + " "
+                        ? Integer.toHexString(color.resolve(current)) + " "
                         : rounded(value.toString()) + " ");
             }
             if (item.count() == RuleList.AUTO) out.append("] ");

@@ -1,5 +1,6 @@
 package com.crystalgui.style.property.layout;
 
+import java.util.function.Predicate;
 import com.crystalgui.style.property.layout.grid.GridValue;
 import java.util.Locale;
 import com.crystalgui.style.property.LineWidthKeywords;
@@ -55,9 +56,9 @@ public class LayoutProperties {
             (from, to, progress) -> {
                 if (progress >= 1f) return to;
                 // Whichever end is not `none`: the element stays laid out for the whole transition, so
-                // there is something on screen to animate.
-                if (from != TaffyDisplay.NONE) return from;
-                return to != TaffyDisplay.NONE ? to : from;
+                // there is something on screen to animate. Two that show swap halfway.
+                if (from == TaffyDisplay.NONE) return to;
+                return to == TaffyDisplay.NONE || progress < 0.5f ? from : to;
             };
 
     /**
@@ -87,11 +88,14 @@ public class LayoutProperties {
             .parsing(parser -> raw -> parser.parse(raw.trim().matches("(?i)top|bottom|start|end") ? "none" : raw));
     /** Starts a block below the floats on these sides. */
     public static final StyleProperty<TaffyClear> CLEAR = StylePropertyRegistry.create("clear", TaffyClear.class, TaffyClear.NONE);
-    public static final StyleProperty<TaffyDirection> DIRECTION = StylePropertyRegistry.create("direction", TaffyDirection.class, TaffyDirection.INHERIT).setInheritable(true);
+    public static final StyleProperty<TaffyDirection> DIRECTION = StylePropertyRegistry.create("direction", TaffyDirection.class, TaffyDirection.INHERIT).setInheritable(true)
+            .webKeywordInitial(TaffyDirection.LTR);
     public static final StyleProperty<WritingMode> WRITING_MODE =
             StylePropertyRegistry.create("writing-mode", WritingMode.class, WritingMode.HORIZONTAL_TB).setInheritable(true);
     public static final StyleProperty<TextOrientation> TEXT_ORIENTATION =
             StylePropertyRegistry.create("text-orientation", TextOrientation.class, TextOrientation.MIXED).setInheritable(true);
+    public static final StyleProperty<PixelSnap> PIXEL_SNAP =
+            StylePropertyRegistry.create("pixel-snap", PixelSnap.class, PixelSnap.AUTO).setInheritable(true);
     public static final StyleProperty<TaffyDimension> FLEX_BASIS = create("flex-basis", TaffyDimension.auto())
             .refusing(CssRefusals.NEGATIVE)
             .parsing(parser -> raw -> raw.trim().equalsIgnoreCase("content") ? contentBasis(raw) : parser.parse(raw));
@@ -128,15 +132,19 @@ public class LayoutProperties {
     public static final StyleProperty<LengthPercentageAuto> PADDING_BOTTOM = padding("padding-bottom");
 
     public static final StyleProperty<LengthPercentageAuto> BORDER_LEFT = create("border-left-width", LengthPercentageAuto.ZERO)
+            .webKeywordInitial(LengthPercentageAuto.length(3f))
             .refusing(CssRefusals.NEGATIVE.or(CssRefusals.AUTO).or(CssRefusals.PERCENT))
             .parsing(LineWidthKeywords::reading);
     public static final StyleProperty<LengthPercentageAuto> BORDER_TOP = create("border-top-width", LengthPercentageAuto.ZERO)
+            .webKeywordInitial(LengthPercentageAuto.length(3f))
             .refusing(CssRefusals.NEGATIVE.or(CssRefusals.AUTO).or(CssRefusals.PERCENT))
             .parsing(LineWidthKeywords::reading);
     public static final StyleProperty<LengthPercentageAuto> BORDER_RIGHT = create("border-right-width", LengthPercentageAuto.ZERO)
+            .webKeywordInitial(LengthPercentageAuto.length(3f))
             .refusing(CssRefusals.NEGATIVE.or(CssRefusals.AUTO).or(CssRefusals.PERCENT))
             .parsing(LineWidthKeywords::reading);
     public static final StyleProperty<LengthPercentageAuto> BORDER_BOTTOM = create("border-bottom-width", LengthPercentageAuto.ZERO)
+            .webKeywordInitial(LengthPercentageAuto.length(3f))
             .refusing(CssRefusals.NEGATIVE.or(CssRefusals.AUTO).or(CssRefusals.PERCENT))
             .parsing(LineWidthKeywords::reading);
 
@@ -160,19 +168,22 @@ public class LayoutProperties {
         return value == Math.rint(value) ? String.valueOf((long) value) : String.valueOf(value);
     }
 
+    /** {@code calc-size(content, …)}, which only {@code flex-basis} takes. */
+    private static final Predicate<String> CONTENT_BASIS = raw -> raw.toLowerCase(Locale.ROOT).contains("calc-size(content");
+
     public static final StyleProperty<TaffyDimension> WIDTH = create("width", TaffyDimension.auto())
-            .refusing(CssRefusals.NEGATIVE);
+            .refusing(CssRefusals.NEGATIVE.or(CONTENT_BASIS));
 
     public static final StyleProperty<TaffyDimension> HEIGHT = create("height", TaffyDimension.auto())
-            .refusing(CssRefusals.NEGATIVE);
+            .refusing(CssRefusals.NEGATIVE.or(CONTENT_BASIS));
 
     public static final StyleProperty<TaffyDimension> MIN_WIDTH = create("min-width", TaffyDimension.ZERO)
-            .refusing(CssRefusals.NEGATIVE).webInitial(TaffyDimension.AUTO);
+            .refusing(CssRefusals.NEGATIVE.or(CONTENT_BASIS)).webInitial(TaffyDimension.AUTO);
     public static final StyleProperty<TaffyDimension> MIN_HEIGHT = create("min-height", TaffyDimension.ZERO)
-            .refusing(CssRefusals.NEGATIVE).webInitial(TaffyDimension.AUTO);
+            .refusing(CssRefusals.NEGATIVE.or(CONTENT_BASIS)).webInitial(TaffyDimension.AUTO);
 
-    public static final StyleProperty<TaffyDimension> MAX_WIDTH = maximum(create("max-width", TaffyDimension.auto()));
-    public static final StyleProperty<TaffyDimension> MAX_HEIGHT = maximum(create("max-height", TaffyDimension.auto()));
+    public static final StyleProperty<TaffyDimension> MAX_WIDTH = maximum(create("max-width", TaffyDimension.auto())).refusing(CONTENT_BASIS);
+    public static final StyleProperty<TaffyDimension> MAX_HEIGHT = maximum(create("max-height", TaffyDimension.auto())).refusing(CONTENT_BASIS);
 
     public static final StyleProperty<Float> ASPECT_RATIO = StylePropertyRegistry.create(new AutoFloatProperty("aspect-ratio", Float.NaN))
             .parsing(CssNumbers::ratio).setWriter(value -> Float.isNaN(value) ? "auto" : String.valueOf(value))
@@ -320,10 +331,12 @@ public class LayoutProperties {
         boolean across = property.name.startsWith("justify");
         property.parsing(parser -> raw -> {
             String text = raw.trim().toLowerCase(Locale.ROOT).replaceAll("\\s+", " ");
-            // `justify-items` alone takes `legacy`, which asks inheritance of SVG-era content: the position applies
+            // `justify-items` alone takes `legacy`, which an unset child inherits (ComputedStyle)
             if (property.name.equals("justify-items")) {
-                if (text.equals("legacy")) text = "normal";
-                else text = text.replaceFirst("^legacy (?=(left|right|center)$)|(?<=^(left|right|center)) legacy$", "");
+                if (text.equals("legacy")) return parser.parse("normal");
+                if (text.matches("legacy (left|right|center)|(left|right|center) legacy")) {
+                    return parser.parse("legacy-" + text.replaceFirst(" ?legacy ?", ""));
+                }
             }
             boolean guarded = text.startsWith("safe ") || text.startsWith("unsafe ");
             boolean safe = text.startsWith("safe ");
@@ -334,9 +347,10 @@ public class LayoutProperties {
                     || text.endsWith("baseline") || text.startsWith("space-"))
                     || !across && (text.equals("left") || text.equals("right"))
                     || !items && text.startsWith("self-")
+                    || text.equals("anchor-center") && !property.name.endsWith("-self")
                     || !items && across && text.endsWith("baseline")
                     // the values' own names aren't CSS's
-                    || text.startsWith("safe-") || text.equals("last-baseline");
+                    || text.startsWith("safe-") || text.startsWith("legacy-") || text.equals("last-baseline");
             if (refused) return StyleValue.of(raw, null);
             String position = switch (text) {
                 // content keeps the side, which the layout reads against its axis and direction
@@ -419,7 +433,7 @@ public class LayoutProperties {
     /** {@code none}, {@code max-width}'s name for no limit, where the engine's type says {@code auto}. */
     private static StyleProperty<TaffyDimension> maximum(StyleProperty<TaffyDimension> property) {
         // none is read ahead of the refusals, so the auto it means is not refused as a written auto is
-        property.refusing(CssRefusals.NEGATIVE.or(CssRefusals.AUTO))
+        property.refusing(CssRefusals.NEGATIVE.or(CssRefusals.AUTO).or(raw -> raw.contains("calc-size(auto")))
                 .parsing(parser -> raw -> raw.trim().equalsIgnoreCase("none")
                         ? StyleValue.of(raw, TaffyDimension.auto()) : parser.parse(raw));
         property.setWriter(value -> instead(value, "none"));

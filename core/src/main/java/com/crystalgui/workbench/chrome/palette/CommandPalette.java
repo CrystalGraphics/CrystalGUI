@@ -8,6 +8,7 @@ import com.crystalgui.core.command.CommandContext;
 import com.crystalgui.core.command.Commands;
 import com.crystalgui.core.data.DataKey;
 import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.widget.overlay.Popover;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.input.keymap.KeyChord;
 import com.crystalgui.ui.input.keymap.Keymap;
@@ -92,8 +93,7 @@ public final class CommandPalette {
      */
     public static QuickPick open(UIDocument window) {
         // BEFORE showing -- see the class javadoc. This is the load-bearing line.
-        UIElement invokedFrom = window.focus().focused();
-        UIElement source = invokedFrom != null ? invokedFrom : window;
+        UIElement source = invokedFrom(window);
 
         Commands registry = window.getCommands();
         List<QuickPickItem> items = itemsFor(registry, source);
@@ -108,6 +108,19 @@ public final class CommandPalette {
             pick.removeSelf();
         });
         return pick.open(window);
+    }
+
+    /**
+     * What the commands are about: the focused element, or what opened the menu that holds it. The menu's row is gone
+     * by the time a command is picked, and a command asked from it finds no workbench.
+     */
+    private static UIElement invokedFrom(UIDocument window) {
+        UIElement source = window.focus().focused();
+        for (UIElement at = source; at != null; at = at.parentElement()) {
+            if (at instanceof Popover popup) at = source = popup.opener();
+            if (at == null) break;
+        }
+        return source != null ? source : window;
     }
 
     /**

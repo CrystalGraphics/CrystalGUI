@@ -9,7 +9,6 @@ import com.crystalgui.style.property.visual.text.OverflowWrap;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.Name;
-import com.crystalgui.widget.control.Button;
 import com.crystalgui.widget.scroll.ScrollerView;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
@@ -60,6 +59,22 @@ public class CssDefaultsTest {
         styled("");
         assertEquals(0f, shrink(plain), 0f);
         assertEquals(FlexDirection.COLUMN, direction(plain));
+    }
+
+    /** A widget's parts take the web's values in every app, but text in them starts as the app's does. */
+    @Test
+    public void anInheritedPropertyStartsAsTheAppsDoes() {
+        ScrollerView today = new ScrollerView(), web = new ScrollerView();
+        document.append(today);
+        UIElement page = add(document);
+        page.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
+        page.append(web);
+        builtIns();
+        styled(".none { width: 1px; }");
+        UIElement part = today.shadowChildren().get(0), webPart = web.shadowChildren().get(0);
+        assertTrue(part.getStyle().webDefaults());
+        assertEquals(-1, (int) part.getStyle().computed().get(StylePropertyRegistry.COLOR));
+        assertEquals(0xFF000000, (int) webPart.getStyle().computed().get(StylePropertyRegistry.COLOR));
     }
 
     @Test
@@ -188,14 +203,16 @@ public class CssDefaultsTest {
     }
 
     @Test
-    public void aButtonShrinksInAWebAppsRowAndNotInTodays() {
+    public void aWidgetShrinksInAWebAppsRowAndNotInTodays() {
         builtIns();
-        Button today = new Button(""), web = new Button("");
+        ScrollerView today = new ScrollerView(), web = new ScrollerView();
+        today.addClass("wide");
+        web.addClass("wide");
         UIElement first = add(document, "row"), second = add(document, "row");
         second.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         first.append(today);
         second.append(web);
-        styled(".row { display: flex; flex-direction: row; width: 100px; } button { width: 200px; }");
+        styled(".row { display: flex; flex-direction: row; width: 100px; } .wide { width: 200px; }");
         assertEquals(200f, today.box().width(), 0f);
         assertEquals(100f, web.box().width(), 0f);
     }

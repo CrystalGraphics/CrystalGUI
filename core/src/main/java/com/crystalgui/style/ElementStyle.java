@@ -1,6 +1,8 @@
 package com.crystalgui.style;
 
 import com.crystalgui.style.animation.AnimationEngine;
+import com.crystalgui.style.property.layout.PixelSnap;
+import com.crystalgui.style.property.layout.LayoutProperties;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.CssWide;
 import com.crystalgui.core.CrystalGuiCore;
@@ -576,7 +578,7 @@ public final class ElementStyle {
                 if (v != null) return v;
             }
         }
-        return p.initialValue(web);
+        return startingValue(p);
     }
 
     // ── Transition-engine-internal write path (style/transition/) ─────────────────────────────
@@ -636,11 +638,15 @@ public final class ElementStyle {
             }
         }
         // `revert` rolls back to the origins under its own: an author's to the built-in styles, theirs to the defaults
-        while (best != null && best.wide() == CssWide.REVERT) {
+        // `revert-layer` rolls back one cascade layer, and to the origins under only where there is no layer below
+        while (best != null && (best.wide() == CssWide.REVERT || best.wide() == CssWide.REVERT_LAYER)) {
+            boolean layer = best.wide() == CssWide.REVERT_LAYER;
             int floor = Math.min(best.origin().priority, StyleOrigin.STYLESHEET.priority);
             StyleSlot<?> under = null;
             for (var slot : list) {
-                if (slot.origin().priority >= floor) continue;
+                if (layer ? slot.origin().priority > best.origin().priority
+                        || slot.origin() == best.origin() && slot.context() >= best.context()
+                        : slot.origin().priority >= floor) continue;
                 if (under == null || StyleSlot.compare(under, slot) < 0) under = slot;
             }
             best = under;
@@ -661,7 +667,7 @@ public final class ElementStyle {
      */
     public <T> T getSettled(StyleProperty<T> p) {
         T set = settledSet(p);
-        return set != null ? set : p.initialValue(web);
+        return set != null ? set : startingValue(p);
     }
 
     /** {@link #getSettled}, or null where nothing set it here or above. */
@@ -831,6 +837,19 @@ public final class ElementStyle {
      */
     public boolean webDefaultsInside() {
         return webInside;
+    }
+
+    /**
+     * What {@code p} is on this element where nothing sets it. An inherited property would come from the app round it, so
+     * it starts as the app's do: a widget's text isn't black in an app whose text starts white.
+     */
+    public <T> T startingValue(StyleProperty<T> p) {
+        return p.initialValue(p.isInheritable() ? webInside : web);
+    }
+
+    /** Whether its lines and boxes go to whole pixels: in an app on the web's values, unless {@code pixel-snap: none}. */
+    public boolean wholePixels() {
+        return webInside && computed().get(LayoutProperties.PIXEL_SNAP) != PixelSnap.NONE;
     }
 
     /** What this element's parts take: {@link #webDefaults()}, and always the web's under a widget. */

@@ -56,6 +56,8 @@ public class CssMathValuesTest extends UiDocumentTestBase {
         assertEquals("200ms", CssMath.fold("calc(0.1s * 2)"));
         assertEquals("1", CssMath.fold("sin(90deg)"));
         assertEquals("7", CssMath.fold("sqrt(pow(7, 2))"));
+        assertEquals("1", CssMath.fold("progress(150px, 0px, 100px)"));
+        assertEquals("1.5", CssMath.fold("progress(no-clamp 150px, 0px, 100px)"));
         assertEquals("calc(100% - 2px)", CssMath.fold("calc(100% - 2px)"));
         assertEquals("calc(1px + 1s)", CssMath.fold("calc(1px + 1s)"));
         assertEquals("url(max(1,2).png) \"calc(1)\"", CssMath.fold("url(max(1,2).png) \"calc(1)\""));

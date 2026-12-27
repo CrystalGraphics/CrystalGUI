@@ -105,6 +105,7 @@ public class StyleProperty<VALUE> {
     /** A browser's starting value, where it isn't {@link #initialValue}. */
     @Nullable
     private VALUE webInitial;
+    private VALUE webKeywordInitial;
 
     /**
      * Says it starts somewhere else in a browser. Set where the property is declared.
@@ -119,11 +120,35 @@ public class StyleProperty<VALUE> {
     }
 
     /**
+     * What a browser gives a written {@code initial} or {@code unset}, where that isn't what an element saying nothing
+     * starts at: a {@code div} is a block, and {@code display: initial} is inline.
+     *
+     * <pre>{@code
+     * INLINE_DISPLAY.webKeywordInitial(InlineDisplay.INLINE);
+     * }</pre>
+     */
+    public StyleProperty<VALUE> webKeywordInitial(VALUE value) {
+        webKeywordInitial = value;
+        return this;
+    }
+
+    public boolean hasKeywordInitial() {
+        return webKeywordInitial != null;
+    }
+
+    /** What a written {@code initial} is under a browser's values. */
+    public VALUE writtenInitial() {
+        return webKeywordInitial != null ? webKeywordInitial : initialValue(true);
+    }
+
+    /**
      * What it starts at on an element, by which values that element's unsaid properties take.
      *
      * <pre>{@code
-     * float shrink = FLEX_SHRINK.initialValue(element.getStyle().webDefaults());
+     * float shrink = FLEX_SHRINK.initialValue(true);    // 1, as in a browser
      * }</pre>
+     *
+     * <p>For an element, ask {@code ElementStyle.startingValue}, which knows the values it takes.</p>
      */
     public VALUE initialValue(boolean web) {
         return web && webInitial != null ? webInitial : initialValue;

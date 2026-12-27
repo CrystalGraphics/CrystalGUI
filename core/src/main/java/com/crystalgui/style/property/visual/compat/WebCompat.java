@@ -2,6 +2,7 @@ package com.crystalgui.style.property.visual.compat;
 
 import com.crystalgraphics.api.paint.CgColor;
 import com.crystalgui.style.property.FontRelative;
+import java.util.Collections;
 import java.util.regex.Pattern;
 import java.util.regex.Matcher;
 import com.crystalgui.style.property.visual.color.StyleColor;
@@ -56,6 +57,7 @@ import java.util.function.UnaryOperator;
  *       sets, so reading it would add a second way to the same colours.</li>
  *   <li><b>No effect yet</b>: {@code contain-intrinsic-*}, {@code content-visibility},
  *       {@code appearance}, {@code print-color-adjust}, {@code forced-color-adjust},
+ *       {@code size},
  *       {@code image-orientation}, {@code text-rendering}, {@code text-size-adjust}, {@code text-fit},
  *       {@code text-decoration-skip-spaces}, {@code white-space-collapse}, {@code margin-trim},
  *       {@code column-height}, {@code column-wrap},
@@ -92,6 +94,18 @@ public final class WebCompat {
     private static boolean length(String v, boolean percent) {
         CssLength l = CssLength.parse(v);
         return l != null && l.value() >= 0f && (percent || l.unit() != CssLength.Unit.PERCENT);
+    }
+
+    /** {@code @page}'s {@code size}: {@code auto}, one or two lengths, or a paper's name and its way up. */
+    private static boolean pageSize(String v) {
+        if (v.equals("auto")) return true;
+        List<String> parts = CssParsingUtil.splitTopLevelSpaces(v);
+        if (parts.isEmpty() || parts.size() > 2) return false;
+        if (parts.stream().allMatch(part -> length(part, false))) return true;
+        Predicate<String> paper = words("a5", "a4", "a3", "b5", "b4", "jis-b5", "jis-b4", "letter", "legal", "ledger");
+        Predicate<String> way = words("portrait", "landscape");
+        long papers = parts.stream().filter(paper).count(), ways = parts.stream().filter(way).count();
+        return papers <= 1 && ways <= 1 && papers + ways == parts.size();
     }
 
     private static boolean integer(String v, int least) {
@@ -278,7 +292,7 @@ public final class WebCompat {
         return sum == null ? over : written(sum);
     }
 
-    /** Two lengths in pixels added, as {@code shape-margin} composes them; else {@code over}. */
+    /** Two lengths in pixels added, as {@code shape-margin} and {@code baseline-shift} compose; else {@code over}. */
     public static String addPixels(String under, String over) {
         CssLength a = CssLength.parse(under), b = CssLength.parse(over);
         if (a == null || b == null || a.unit() != CssLength.Unit.PX || b.unit() != CssLength.Unit.PX) return over;
@@ -336,6 +350,7 @@ public final class WebCompat {
     public static final StyleProperty<String> WIDOWS = prop("widows", "2", true, v -> integer(v, 1))
             .setAllowTransition(true).setInterpolator(WebCompat::blendLines);
     public static final StyleProperty<String> PAGE = prop("page", "auto", false, v -> ident(v));
+    public static final StyleProperty<String> SIZE = prop("size", "auto", false, WebCompat::pageSize);
     public static final StyleProperty<String> COLUMN_HEIGHT = prop("column-height", "auto", false,
             v -> v.equals("auto") || length(v, false))
             .setAllowTransition(true).setInterpolator(WebCompat::blendPixels);
@@ -431,7 +446,9 @@ public final class WebCompat {
             "start end", true, v -> v.equals("none") || v.equals("all") || some("start", "end").test(v));
     public static final StyleProperty<String> INITIAL_LETTER = prop("initial-letter", "normal", false, v -> {
         if (v.equals("normal")) return true;
-        List<String> t = CssParsingUtil.splitTopLevelSpaces(v);
+        List<String> t = new ArrayList<>(CssParsingUtil.splitTopLevelSpaces(v));
+        // The keyword may come first
+        if (t.size() == 2 && (t.get(0).equals("drop") || t.get(0).equals("raise"))) Collections.reverse(t);
         if (t.isEmpty() || t.size() > 2 || !number(t.get(0)) || Float.parseFloat(t.get(0)) < 1f) return false;
         return t.size() == 1 || integer(t.get(1), 1) || t.get(1).equals("drop") || t.get(1).equals("raise");
     });

@@ -32,7 +32,11 @@ public class DimensionValue extends StyleValue<TaffyDimension> implements FontRe
         super(rawValue);
         this.emMultiple = FontRelative.multipleIn(rawValue);
         this.mixesEm = Float.isNaN(emMultiple) && rawValue.indexOf('(') >= 0 && FontRelative.mentionsEm(rawValue)
-                && CssMath.is(rawValue.trim().toLowerCase(Locale.ROOT));
+                && isMath(rawValue.trim().toLowerCase(Locale.ROOT));
+    }
+
+    private static boolean isMath(String value) {
+        return value.startsWith("calc-size(") || CssMath.is(value);
     }
 
     /** {@code em} inside a mix, as in {@code calc(100% - 2em)}: pixels first, then the mix. Asked every frame. */
@@ -116,17 +120,21 @@ public class DimensionValue extends StyleValue<TaffyDimension> implements FontRe
         if (parts == null) return null;
         String basisText = parts[0], written = parts[1];
         boolean nested = basisText.startsWith("calc-size(") && basisText.endsWith(")");
+        // A bare number is no size, `0` included
+        if (BARE.matcher(basisText).matches()) return null;
         boolean any = basisText.equals("any");
         if (any && SIZE.matcher(written).find()) return null;
         // `size` is the basis: a percentage of it, whose basis is the size
         String sized = SIZE.matcher(written).replaceAll("100%");
-        String wrapped = sized.startsWith("calc(") || CssMath.is(sized) ? sized : "calc(" + sized + ")";
+        // Always: `sign(size) * size` starts with a function and is more than it
+        String wrapped = "calc(" + sized + ")";
         CalcExpression expression = CssMath.ofBasis(wrapped);
         if (expression == null) return null;
         // With no basis, a percentage in the expression is of the container
         if (any) return parse(wrapped);
         // Never by putting the inner text where `size` stands: that doubles with every level that says it twice
-        TaffyDimension basis = nested ? calcSize(basisText) : parse(basisText);
+        TaffyDimension basis = nested ? calcSize(basisText)
+                : basisText.equals("content") ? TaffyDimension.content() : parse(basisText);
         if (basis == null) return null;
         if (basis.isLength()) return TaffyDimension.length(expression.resolve(basis.getValue()));
         if (basis.isPercent()) {
@@ -145,6 +153,8 @@ public class DimensionValue extends StyleValue<TaffyDimension> implements FontRe
         }
         return TaffyDimension.calc(new CalcSize(text, basis, expression));
     }
+
+    private static final Pattern BARE = Pattern.compile("[+-]?[\\d.]+");
 
     private static final Pattern SIZE = Pattern.compile("\\bsize\\b");
 

@@ -347,6 +347,11 @@ public final class DocumentationPopup extends Popover {
     @Getter
     private boolean pinned;
 
+    @Override
+    public Name webDefaultsFor() {
+        return NAME;
+    }
+
     public DocumentationPopup() {
         super(NAME);
         // AUTO: light dismiss and Escape, both from the stacks UIDocument already keeps. MANUAL would mean
