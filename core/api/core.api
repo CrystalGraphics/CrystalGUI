@@ -9508,6 +9508,8 @@ com/crystalgui/markdown/MarkdownHtml
   access public,final
   extends java/lang/Object
   method public,static of (Ljava/lang/String;)Lcom/crystalgui/html/tree/HtmlNode;
+  method public,static pastFrontMatter (Ljava/lang/String;)I
+  method public,static tree (Ljava/lang/String;)Lcom/crystalgui/markdown/node/Node;
 com/crystalgui/markdown/extension/alerts/Alert
   access public
   extends com/crystalgui/markdown/node/CustomBlock
@@ -10526,6 +10528,23 @@ com/crystalgui/markdown/parser/internal/util/Parsing
   field public,static CODE_BLOCK_INDENT I
   method public <init> ()V
   method public,static columnsToNextTabStop (I)I
+com/crystalgui/markdown/syntax/FenceLanguages
+  access public,final
+  extends java/lang/Object
+  method public,static of (Ljava/lang/String;)Lcom/crystalgui/text/syntax/Language;
+com/crystalgui/markdown/syntax/MarkdownTokenizer
+  access public,final
+  extends java/lang/Object
+  implements com/crystalgui/text/fold/FoldingRangeProvider
+  implements com/crystalgui/text/syntax/CodeAreas
+  implements com/crystalgui/text/syntax/SyntaxTokenizer
+  method public <init> (Lcom/crystalgui/core/async/JobScheduler;)V
+  method public areasIn (II)Ljava/util/List;
+  method public close ()V
+  method public compute (Lcom/crystalgui/text/Rope;I)Lcom/crystalgui/text/fold/FoldingRegions;
+  method public edited (Lcom/crystalgui/text/Rope;Lcom/crystalgui/text/ChangeSet;)V
+  method public setInvalidationListener (Lcom/crystalgui/text/syntax/SyntaxTokenizer$InvalidationListener;)V
+  method public tokenize (Lcom/crystalgui/text/Rope;II)Ljava/util/List;
 com/crystalgui/markdown/text/AsciiMatcher
   access public
   extends java/lang/Object
@@ -11801,6 +11820,7 @@ com/crystalgui/style/HighlightStyle
   method public get (Lcom/crystalgui/style/property/StyleProperty;Ljava/lang/Object;)Ljava/lang/Object;
   method public hashCode ()I
   method public isEmpty ()Z
+  method public over (Lcom/crystalgui/style/HighlightStyle;)Lcom/crystalgui/style/HighlightStyle;
   method public textShadow ()Lcom/crystalgui/style/property/visual/shadow/ShadowList;
   method public toString ()Ljava/lang/String;
   method public weight (Lcom/crystalgui/style/property/visual/text/FontWeight;)Lcom/crystalgui/style/property/visual/text/FontWeight;
@@ -19327,6 +19347,7 @@ com/crystalgui/text/fold/FoldingRegions
   method public toRegion (I)Lcom/crystalgui/text/fold/FoldingRegions$Region;
   method public toString ()Ljava/lang/String;
   method public,static empty ()Lcom/crystalgui/text/fold/FoldingRegions;
+  method public,static of (Ljava/util/List;I)Lcom/crystalgui/text/fold/FoldingRegions;
 com/crystalgui/text/fold/FoldingRegions$FoldSource
   access public,final,enum
   extends java/lang/Enum
@@ -19876,6 +19897,27 @@ com/crystalgui/text/search/TextSearch
   method public,static findAll (Lcom/crystalgui/text/Rope;Lcom/crystalgui/core/search/SearchQuery;)Ljava/util/List;
   method public,static findAll (Ljava/lang/CharSequence;Lcom/crystalgui/core/search/SearchQuery;)Ljava/util/List;
   method public,static preserveCase (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+com/crystalgui/text/syntax/CodeAreas
+  access public,abstract,interface
+  extends java/lang/Object
+  method public,abstract areasIn (II)Ljava/util/List;
+com/crystalgui/text/syntax/CodeAreas$Area
+  access public,final,record
+  extends java/lang/Record
+  method public <init> (IILcom/crystalgui/text/syntax/CodeAreas$Kind;)V
+  method public from ()I
+  method public kind ()Lcom/crystalgui/text/syntax/CodeAreas$Kind;
+  method public to ()I
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
+com/crystalgui/text/syntax/CodeAreas$Kind
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final CODE Lcom/crystalgui/text/syntax/CodeAreas$Kind;
+  field public,static,final QUOTE Lcom/crystalgui/text/syntax/CodeAreas$Kind;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/text/syntax/CodeAreas$Kind;
+  method public,static values ()[Lcom/crystalgui/text/syntax/CodeAreas$Kind;
 com/crystalgui/text/syntax/DocComments
   access public,final
   extends java/lang/Object
@@ -19898,10 +19940,14 @@ com/crystalgui/text/syntax/KeywordTokenizer
 com/crystalgui/text/syntax/Language
   access public,final,record
   extends java/lang/Record
+  field public,static,final CSS Lcom/crystalgui/text/syntax/Language;
   field public,static,final GLSL Lcom/crystalgui/text/syntax/Language;
+  field public,static,final HTML Lcom/crystalgui/text/syntax/Language;
   field public,static,final JAVA Lcom/crystalgui/text/syntax/Language;
   field public,static,final JAVASCRIPT Lcom/crystalgui/text/syntax/Language;
+  field public,static,final MARKDOWN Lcom/crystalgui/text/syntax/Language;
   field public,static,final PLAIN Lcom/crystalgui/text/syntax/Language;
+  field public,static,final XML Lcom/crystalgui/text/syntax/Language;
   method public <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;)V
   method public blockCommentEnd ()Ljava/lang/String;
   method public blockCommentStart ()Ljava/lang/String;
@@ -21083,6 +21129,7 @@ com/crystalgui/ui/dom/UIElement
   method public,final holdFocusLook (ZZ)V
   method public,final id ()Ljava/lang/String;
   method public,final invalidateStyleMatch ()V
+  method public,final isAmbient ()Z
   method public,final isBackdropBehind ()Z
   method public,final isDisplayed ()Z
   method public,final isExiting ()Z
@@ -26646,6 +26693,7 @@ com/crystalgui/widget/texteditor/TextEditor
   field public,final onSelectionChanged Lcom/crystalgui/core/signal/Signal$Action;
   field public,final onWindowChanged Lcom/crystalgui/core/signal/Signal$Action;
   field public,static,final ACTIVE_GUIDE_STATE Ljava/lang/String;
+  field public,static,final AREA_CLASS Ljava/lang/String;
   field public,static,final CARET_CLASS Ljava/lang/String;
   field public,static,final CODE_ACTIONS_CLASS Ljava/lang/String;
   field public,static,final COLOR_SWATCH_CLASS Ljava/lang/String;
@@ -27200,6 +27248,11 @@ com/crystalgui/widget/texteditor/lang/EditorLanguageFeatures
   method public showDocumentationAt (ILjava/util/function/BooleanSupplier;)Z
   method public showProblemPopupAt (Lcom/crystalgui/text/diagnostic/Diagnostic;Lcom/crystalgui/ui/dom/UIElement;)V
   method public showQuickDocumentation ()Z
+com/crystalgui/widget/texteditor/part/CodeAreasPart
+  access public,final
+  extends com/crystalgui/widget/texteditor/part/EditorViewPart
+  method public <init> (Lcom/crystalgui/widget/texteditor/TextEditor;)V
+  method public render (II)V
 com/crystalgui/widget/texteditor/part/ColorSwatches
   access public,final
   extends java/lang/Object
