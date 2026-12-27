@@ -150,6 +150,8 @@ public final class BoxStyle {
             direction = TurnedLayout.rightToLeft(c.get(LayoutProperties.WRITING_MODE)) ? TaffyDirection.RTL : TaffyDirection.LTR;
         }
         bridge.setDirection(direction);
+        String contain = c.get(WebCompat.CONTAIN);
+        bridge.setSizeContained(contain.equals("strict") || (" " + contain + " ").contains(" size "));
         // Its columns are the screen's rows, and run the way its lines do
         bridge.setGridRowsReversed(bridge.swapsGrid() && (c.get(LayoutProperties.DIRECTION) == TaffyDirection.RTL)
                 != (c.get(LayoutProperties.WRITING_MODE) == WritingMode.SIDEWAYS_LR));
