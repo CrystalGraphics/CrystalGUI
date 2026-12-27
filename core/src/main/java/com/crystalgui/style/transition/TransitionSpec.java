@@ -47,7 +47,7 @@ public record TransitionSpec(String propertyNameOrAll, long durationNanos, long 
 
     private static final Pattern TIME = Pattern.compile("(?i)^(-?\\d+(?:\\.\\d+)?)(ms|s)$");
     private static final Pattern CUBIC_BEZIER = Pattern.compile(
-            "(?i)^cubic-bezier\\(\\s*([-\\d.]+)\\s*,\\s*([-\\d.]+)\\s*,\\s*([-\\d.]+)\\s*,\\s*([-\\d.]+)\\s*\\)$");
+            "(?i)^cubic-bezier\\(\\s*([-+\\d.eE]+)\\s*,\\s*([-+\\d.eE]+)\\s*,\\s*([-+\\d.eE]+)\\s*,\\s*([-+\\d.eE]+)\\s*\\)$");
 
     /**
      * Parses the full {@code transition} value: comma-separated entries. Comma-splitting is

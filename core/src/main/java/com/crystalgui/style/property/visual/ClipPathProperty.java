@@ -27,7 +27,7 @@ public final class ClipPathProperty extends StyleProperty<ClipPath> {
             return pairsUp(one, other) && from.box() == to.box() && one.shape() != null && other.shape() != null
                     ? ClipPath.shape(one.shape().mix(other.shape(), t)).in(from.box()) : nearer;
         }
-        if (!pairsUp(from, to) || from.box() != to.box() || from.autos() != to.autos()) return nearer;
+        if (!pairsUp(from, to) || from.box() != to.box()) return nearer;
         if (from.shape() != null) return ClipPath.shape(from.shape().mix(to.shape(), t)).in(from.box());
         ClipPath.Polygon p = from.polygon(), q = to.polygon();
         if (p != null) {
@@ -108,6 +108,8 @@ public final class ClipPathProperty extends StyleProperty<ClipPath> {
      */
     public static boolean pairsUp(ClipPath from, ClipPath to) {
         if (from.isNone() || to.isNone() || from.ownsBox() || to.ownsBox()) return false;
+        // Nothing lies between an `auto` edge of `clip`'s and a length
+        if (from.autos() != to.autos()) return false;
         if (from.shape() != null || to.shape() != null) {
             from = from.asShape();
             to = to.asShape();

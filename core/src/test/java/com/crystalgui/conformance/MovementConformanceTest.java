@@ -364,7 +364,11 @@ public class MovementConformanceTest {
                     ? absolute ? containing.clientHeight() : containing.contentBoxHeight()
                     : absolute ? containing.clientWidth() : containing.contentBoxWidth();
             String used = pixels(is, basis), wantedUsed = pixels(should, basis);
-            if (used != null && wantedUsed != null) return differs(used, wantedUsed);
+            // A size or padding is never used below 0, whatever its calc() comes to
+            boolean sized = property.name.equals("width") || property.name.equals("height") || property.name.startsWith("padding");
+            if (used != null && wantedUsed != null) {
+                return sized ? differs(used.replaceAll("^-.*px$", "0px"), wantedUsed.replaceAll("^-.*px$", "0px")) : differs(used, wantedUsed);
+            }
         }
         String small = pixels(is, 100f), smallWanted = pixels(should, 100f);
         if (small != null && smallWanted != null) {

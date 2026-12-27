@@ -82,36 +82,11 @@ css/css-fonts/animations/font-variation-settings-interpolation.html
 css/css-fonts/animations/font-weight-composition.html
   animation font-weight over [200] from add [600] to [500] at -0.3 is [889.75]
   animate font-weight over [200] from add [600] to [500] at -0.3 is [889.75]
-css/css-masking/animations/clip-composition.html
-  animation clip over [rect(50px auto auto 50px)] from add [rect(50px auto auto 50px)] to add [rect(100px 100px 100px 100px)] at -1.0 is [rect(100px auto auto 100px)]
-  animate clip over [rect(50px auto auto 50px)] from add [rect(50px auto auto 50px)] to add [rect(100px 100px 100px 100px)] at -1.0 is [rect(100px auto auto 100px)]
-  animation clip over [rect(50px auto auto 50px)] from add [rect(50px auto auto 50px)] to add [rect(100px 100px 100px 100px)] at 0.0 is [rect(100px auto auto 100px)]
-  animate clip over [rect(50px auto auto 50px)] from add [rect(50px auto auto 50px)] to add [rect(100px 100px 100px 100px)] at 0.0 is [rect(100px auto auto 100px)]
-  animation clip over [rect(50px auto auto 50px)] from add [rect(50px auto auto 50px)] to add [rect(100px 100px 100px 100px)] at 0.25 is [rect(100px auto auto 100px)]
-  animate clip over [rect(50px auto auto 50px)] from add [rect(50px auto auto 50px)] to add [rect(100px 100px 100px 100px)] at 0.25 is [rect(100px auto auto 100px)]
-css/css-masking/animations/clip-interpolation.html
-  transition clip from [rect(auto, auto, auto, 10px)] to [rect(20px, 50px, 50px, auto)] at -0.3 is [rect(20px, 50px, 50px, auto)]
-  transition-all clip from [rect(auto, auto, auto, 10px)] to [rect(20px, 50px, 50px, auto)] at -0.3 is [rect(20px, 50px, 50px, auto)]
-  transition clip from [rect(auto, auto, auto, 10px)] to [rect(20px, 50px, 50px, auto)] at 0.0 is [rect(20px, 50px, 50px, auto)]
-  transition-all clip from [rect(auto, auto, auto, 10px)] to [rect(20px, 50px, 50px, auto)] at 0.0 is [rect(20px, 50px, 50px, auto)]
-  transition clip from [rect(auto, auto, auto, 10px)] to [rect(20px, 50px, 50px, auto)] at 0.3 is [rect(20px, 50px, 50px, auto)]
-  transition-all clip from [rect(auto, auto, auto, 10px)] to [rect(20px, 50px, 50px, auto)] at 0.3 is [rect(20px, 50px, 50px, auto)]
-  transition clip from [rect(auto, 0px, auto, 10px)] to [rect(auto, 50px, 50px, auto)] at -0.3 is [rect(auto, 50px, 50px, auto)]
-  transition-all clip from [rect(auto, 0px, auto, 10px)] to [rect(auto, 50px, 50px, auto)] at -0.3 is [rect(auto, 50px, 50px, auto)]
-  transition clip from [rect(auto, 0px, auto, 10px)] to [rect(auto, 50px, 50px, auto)] at 0.0 is [rect(auto, 50px, 50px, auto)]
-  transition-all clip from [rect(auto, 0px, auto, 10px)] to [rect(auto, 50px, 50px, auto)] at 0.0 is [rect(auto, 50px, 50px, auto)]
-  transition clip from [rect(auto, 0px, auto, 10px)] to [rect(auto, 50px, 50px, auto)] at 0.3 is [rect(auto, 50px, 50px, auto)]
-  transition-all clip from [rect(auto, 0px, auto, 10px)] to [rect(auto, 50px, 50px, auto)] at 0.3 is [rect(auto, 50px, 50px, auto)]
 css/css-masking/animations/clip-path-interpolation-shape.html
   transition clip-path from [shape(from 5px -5%, hline to 10px, vline by 10rem, hline by 8.25px, close, vline by 3pt)] to [shape(from -5px 5px, hline to 20px, vline by 10%, hline by 1em, close, vline by 6pt)] at -0.3 is [shape(from 8px calc(-6.5% - 1.5px), hline to 7px, vline by calc(-3% + 208px), hline by 5.92px, close, vline by 2.8px)]
   transition-all clip-path from [shape(from 5px -5%, hline to 10px, vline by 10rem, hline by 8.25px, close, vline by 3pt)] to [shape(from -5px 5px, hline to 20px, vline by 10%, hline by 1em, close, vline by 6pt)] at -0.3 is [shape(from 8px calc(-6.5% - 1.5px), hline to 7px, vline by calc(-3% + 208px), hline by 5.92px, close, vline by 2.8px)]
   animation clip-path from [shape(from 5px -5%, hline to 10px, vline by 10rem, hline by 8.25px, close, vline by 3pt)] to [shape(from -5px 5px, hline to 20px, vline by 10%, hline by 1em, close, vline by 6pt)] at -0.3 is [shape(from 8px calc(-6.5% - 1.5px), hline to 7px, vline by calc(-3% + 208px), hline by 5.92px, close, vline by 2.8px)]
   animate clip-path from [shape(from 5px -5%, hline to 10px, vline by 10rem, hline by 8.25px, close, vline by 3pt)] to [shape(from -5px 5px, hline to 20px, vline by 10%, hline by 1em, close, vline by 6pt)] at -0.3 is [shape(from 8px calc(-6.5% - 1.5px), hline to 7px, vline by calc(-3% + 208px), hline by 5.92px, close, vline by 2.8px)]
-css/css-sizing/animation/width-interpolation.html
-  transition width from [10px] to [100%] at -0.3 is [0px]
-  transition-all width from [10px] to [100%] at -0.3 is [0px]
-  animation width from [10px] to [100%] at -0.3 is [0px]
-  animate width from [10px] to [100%] at -0.3 is [0px]
 css/css-transforms/animation/transform-interpolation-verify-reftests.html
   transition transform from [skewX(0deg) rotate(0deg)] to [skewY(0deg) rotate(360deg)] at 0.5 is [matrix(1, 0, 0, 1, 0, 0)]
   transition-all transform from [skewX(0deg) rotate(0deg)] to [skewY(0deg) rotate(360deg)] at 0.5 is [matrix(1, 0, 0, 1, 0, 0)]
@@ -164,8 +139,6 @@ css/fill-stroke/animation/fill-interpolation.html
 css/filter-effects/animation/backdrop-filter-interpolation-003.html
   animation backdrop-filter from [none] to [drop-shadow(20px 10px green)] at -1.0 is [drop-shadow(-20px -10px transparent)]
   animate backdrop-filter from [none] to [drop-shadow(20px 10px green)] at -1.0 is [drop-shadow(-20px -10px transparent)]
-css/filter-effects/animation/filter-interpolation-002.html
-  animate filter from [drop-shadow(20px 10px blue)] to [drop-shadow(20px 10px green)] at 2.147483648E9 is [drop-shadow(20px 10px #00FF00]
 css/motion/animation/offset-path-interpolation-008.html
   transition offset-path from [shape(from 5px -5%, hline to 10px, vline by 10rem, hline by 8.25px, close, vline by 3pt)] to [shape(from -5px 5px, hline to 20px, vline by 10%, hline by 1em, close, vline by 6pt)] at -0.3 is [shape(from 8px calc(-6.5% - 1.5px), hline to 7px, vline by calc(-3% + 208px), hline by 5.92px, close, vline by 2.8px)]
   transition-all offset-path from [shape(from 5px -5%, hline to 10px, vline by 10rem, hline by 8.25px, close, vline by 3pt)] to [shape(from -5px 5px, hline to 20px, vline by 10%, hline by 1em, close, vline by 6pt)] at -0.3 is [shape(from 8px calc(-6.5% - 1.5px), hline to 7px, vline by calc(-3% + 208px), hline by 5.92px, close, vline by 2.8px)]

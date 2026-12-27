@@ -85,8 +85,9 @@ final class Composition {
         if (over instanceof Float f && under instanceof Float u) return u + f;
         if (over instanceof ClipPath d && under instanceof ClipPath u && d.reading() == ClipPath.Reading.RECT
                 && u.reading() == ClipPath.Reading.RECT && d.autos() == u.autos() && d.top() != null && u.top() != null && inPixels(d) && inPixels(u)) {
-            return new ClipPath(u.top().plus(d.top()), u.right().plus(d.right()), u.bottom().plus(d.bottom()),
-                    u.left().plus(d.left()), d.round(), null, null, d.reading(), null, d.box(), d.ownsBox(), null, d.autos());
+            // An `auto` edge is that edge of the box in both, so it stays one
+            return new ClipPath(edge(u.top(), d.top(), d, 0), edge(u.right(), d.right(), d, 1), edge(u.bottom(), d.bottom(), d, 2),
+                    edge(u.left(), d.left(), d, 3), d.round(), null, null, d.reading(), null, d.box(), d.ownsBox(), null, d.autos());
         }
         if (over instanceof FontWeight d && under instanceof FontWeight u) {
             return FontWeight.of(Math.min(1000f, u.value() + d.value()));
@@ -232,8 +233,14 @@ final class Composition {
     }
 
     /** Whether no edge is {@code auto}, which is a percentage here and has nothing to add. */
+    /** Whether every edge of it that is not {@code auto} is in pixels. */
     private static boolean inPixels(ClipPath rect) {
-        return !rect.top().percent && !rect.right().percent && !rect.bottom().percent && !rect.left().percent;
+        return (!rect.top().percent || (rect.autos() & 1) != 0) && (!rect.right().percent || (rect.autos() & 2) != 0)
+                && (!rect.bottom().percent || (rect.autos() & 4) != 0) && (!rect.left().percent || (rect.autos() & 8) != 0);
+    }
+
+    private static LengthPercent edge(LengthPercent under, LengthPercent over, ClipPath rect, int index) {
+        return (rect.autos() & 1 << index) != 0 ? over : under.plus(over);
     }
 
     private static BorderImageSides.Side side(BorderImageSides.Side under, BorderImageSides.Side over) {
