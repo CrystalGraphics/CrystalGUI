@@ -28,6 +28,8 @@ BASE = ("<style>div{display:flex;box-sizing:border-box;position:relative;border:
 WEB = {"subgrid": "css/css-grid/subgrid", "css_flexbox": "css/css-flexbox", "css_tables": "css/css-tables"}
 SUITES = {"grid": "test_fixtures/grid", "flexbox": "test_fixtures/flex", **WEB,
           **{name: "test_fixtures/" + name for name in ("block", "blockflex", "blockgrid", "gridflex", "grid_lanes", "float")}}
+# What a suite needs that Chrome keeps behind a switch: the switch, and what Chrome answers yes to once it is on
+SWITCHED = {"grid_lanes": ("--enable-blink-features=CSSGridLanesLayout", "CSS.supports('display', 'grid-lanes')")}
 # Folders of a web platform set that hold no test of their own, and those whose tests only a script can judge
 NOT_TESTS, SCRIPTED = {"reference", "support", "resources"}, {"parsing", "getcomputedstyle"}
 
@@ -80,7 +82,7 @@ def web_tests(root, folder):
     return found
 
 
-def record(pages, shrinking):
+def record(pages, shrinking, switch, supported):
     script = (HERE / "layout.js").read_text(encoding="utf-8")
     frames = []
     for name, text in pages.items():
@@ -93,13 +95,15 @@ def record(pages, shrinking):
     page = "<!DOCTYPE html><meta charset=utf-8><body>" + "".join(frames) + """<pre id="out"></pre><script>
 onload = () => {
   const out = {};
+  // Without the feature every page lays out as something else, and a replay agrees with it
+  if (!(SUPPORTED)) { document.getElementById('out').textContent = 'null'; return; }
   for (const f of document.querySelectorAll('iframe')) {
     try { out[f.name] = f.contentWindow.record(SHRINKING); } catch (e) { out[f.name] = { skip: ['error: ' + e], kids: [] }; }
   }
   document.querySelectorAll('iframe').forEach(f => f.remove());
   document.getElementById('out').textContent = JSON.stringify(out);
 };
-</script>""".replace("SHRINKING", "true" if shrinking else "false")
+</script>""".replace("SHRINKING", "true" if shrinking else "false").replace("SUPPORTED", supported)
     browser = chrome.browser()
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
         file = Path(folder) / "pages.html"
@@ -108,24 +112,28 @@ onload = () => {
         wrote, said = Path(folder) / "out.html", Path(folder) / "log.txt"
         with wrote.open("wb") as out, said.open("wb") as log:
             subprocess.run([browser, "--headless=new", "--disable-gpu", "--no-first-run",
-                            f"--user-data-dir={folder}/profile", "--force-device-scale-factor=1", "--dump-dom", file.as_uri()],
+                            f"--user-data-dir={folder}/profile", "--force-device-scale-factor=1", *switch, "--dump-dom", file.as_uri()],
                            stdout=out, stderr=log, timeout=45)
         found = re.search(r'<pre id="out">(.*?)</pre>', wrote.read_text(encoding="utf-8", errors="replace"), re.S)
         if not found or not found.group(1):
             raise SystemExit("the browser wrote nothing:\n" + said.read_text(encoding="utf-8", errors="replace")[-2000:])
-    return json.loads(html.unescape(found.group(1)))
+    result = json.loads(html.unescape(found.group(1)))
+    if result is None:
+        raise SystemExit(f"Chrome doesn't answer yes to {supported} with {list(switch)}, so nothing was recorded")
+    return result
 
 
-def attempt(pages, shrinking):
+def attempt(pages, shrinking, switch, supported):
     try:
-        return record(pages, shrinking)
+        return record(pages, shrinking, switch, supported)
     except subprocess.TimeoutExpired:
         # One of them never finishes loading: find it, and keep the others
         if len(pages) == 1:
             return {name: {"skip": ["hangs the browser"], "kids": []} for name in pages}
         names = list(pages)
         half = len(names) // 2
-        return {**attempt({n: pages[n] for n in names[:half]}, shrinking), **attempt({n: pages[n] for n in names[half:]}, shrinking)}
+        return {**attempt({n: pages[n] for n in names[:half]}, shrinking, switch, supported),
+                **attempt({n: pages[n] for n in names[half:]}, shrinking, switch, supported)}
 
 
 def main():
@@ -151,9 +159,12 @@ def main():
     names = [name for name in pages if name not in alone]
     groups = [[name] for name in alone] + [names[i:i + 100] for i in range(0, len(names), 100)]
     result = {}
+    switch, supported = SWITCHED.get(options.suite, (None, "true"))
+    switches = (switch,) if switch else ()
     # Items keep their flex-shrink, except in the grid pages, where nothing shrinks, in Chrome or here
     with ThreadPoolExecutor(4) as pool:
-        for got in pool.map(lambda group: attempt({name: pages[name] for name in group}, options.suite not in ("grid", "subgrid")), groups):
+        shrinking = options.suite not in ("grid", "subgrid")
+        for got in pool.map(lambda group: attempt({name: pages[name] for name in group}, shrinking, switches, supported), groups):
             result.update(got)
     for name, text in pages.items():
         if re.search(r"<frameset", text, re.I):
@@ -161,6 +172,10 @@ def main():
         # Nothing to compare until its script has made something
         elif name in scripted or (name in result and not result[name]["kids"] and not result[name]["skip"] and "<script" in text):
             result[name] = {"skip": ["script"], "kids": []}
+    if switch:
+        browser = chrome.browser()
+        for each in result.values():
+            each["chrome"] = f"{chrome.browser_version(browser)} {switch}"
     lines = [f"{json.dumps(name)}: {json.dumps(result[name], separators=(',', ':'))}" for name in pages]
     options.out.mkdir(parents=True, exist_ok=True)
     (options.out / f"{options.suite}.json").write_text("{\n" + ",\n".join(lines) + "\n}\n", encoding="utf-8", newline="\n")
