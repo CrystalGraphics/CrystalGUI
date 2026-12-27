@@ -2165,7 +2165,8 @@ public final class AnimationEngine {
             StyleProperty<?> property = typed(named);
             int had = sampled.indexOf(property);
             Object under = had < 0 ? underlying(element, property) : sampledValues.get(had);
-            Object value = between(element, one.resolved != null ? one.resolved : one.frames, one.spec, property, at, under);
+            Object value = between(element, one.resolved != null ? one.resolved : one.frames, one.spec, property, at, under,
+                    one.transitioned != null);
             if (value == null) continue;
             if (one.iteration > 0 && one.effect != null && one.effect.iterationComposite() == Composite.ACCUMULATE) {
                 value = accumulated(element, one, property, value);
@@ -2204,7 +2205,7 @@ public final class AnimationEngine {
      */
     @Nullable
     private <T> T between(Styleable element, Keyframes frames, AnimationSpec spec, StyleProperty<T> property,
-                                 double at, @Nullable Object under) {
+                                 double at, @Nullable Object under, boolean transition) {
         float fromAt = 0, toAt = 1;
         T from = null, to = null;
         Keyframes.Frame fromFrame = null;
@@ -2245,6 +2246,8 @@ public final class AnimationEngine {
                 : easing.ease(x));
         // An animation below its start shows the start, where a transition of `display` shows the other end
         if (at < 0 && property.isDiscrete()) return from;
+        // Nor has an animation of `display` whose easing undershoots; a transition's box stays up
+        if (!transition && local < 0 && property == LayoutProperties.DISPLAY) return from;
         if (flipsOnTheWeb(element, from, to)) return local < 0.5f ? from : to;
         // `auto` and a length have nothing between them, as for a transition
         if (keywordAgainstNumber(from, to) && intrinsicEnds(element, property, from, to) == null) return local < 0.5f ? from : to;

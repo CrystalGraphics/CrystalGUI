@@ -327,7 +327,14 @@ final class Composition {
                 return Transform.Op.rotate(a.fx() + b.fx());
             case MATRIX_3D:
                 return Transform.Op.accumulatedMatrix(a, b);
+            case PERSPECTIVE:
+                // Nearness adds, as it blends: the reciprocal of the distance, none being 0
+                if (a.fx() == 0f || b.fx() == 0f) return a.fx() == 0f ? b : a;
+                return Transform.Op.perspective(1f / (1f / a.fx() + 1f / b.fx()));
             case SKEW:
+                // skewX() and skewY() are two functions to CSS
+                if (a.fy() == 0f && b.fx() == 0f && a.fx() != 0f && b.fy() != 0f
+                        || a.fx() == 0f && b.fy() == 0f && a.fy() != 0f && b.fx() != 0f) return null;
                 return Transform.Op.skew(a.fx() + b.fx(), a.fy() + b.fy());
             case TRANSLATE_Z:
                 return Transform.Op.translateZ(a.fx() + b.fx());
