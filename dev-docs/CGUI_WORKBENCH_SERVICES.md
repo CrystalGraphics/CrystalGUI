@@ -684,6 +684,27 @@ Every shipped kind splits:
   geometry and computed style come from the drawing: `BuilderContext.shown(node)`,
   `UIBuilderView.drawnSelection(context)`.
 
+### Previews: a file beside what it looks like
+
+`workbench.previews()` (`FilePreviews`) holds a `FilePreview` for each kind of file that has one: SVGs and picture files
+are built in. A text file opens as a `PreviewSplit`, its text beside its preview; one that isn't text opens as the preview alone.
+
+```java
+workbench.previews().contribute(workbench.owner(), FilePreview.of("mymod:recipe", "Recipe")
+        .files(DocumentKind.FilePatterns.extension("recipe"))
+        .view(document -> new RecipeCard(document)));          // a DocumentEditor, made once per pane
+```
+
+- **A view's editor may be a split**, so never cast it: `TextEditorView.in(editor)` is the text in it, or null.
+- **Follow the model, not the disk**: `document.model().onChanged()` fires for unsaved edits. Read on a job, and keep the
+  last good picture while the text doesn't parse.
+- **A picture goes on a `PictureCanvas`**, which has the panning, zooming, right-click menu and keys (`PictureCommands`).
+- The layout last chosen is `WorkbenchSettings.PREVIEW_LAYOUT`, and each tab keeps its own in its view state.
+
+### Buttons at the end of the tab strip — `EditorActionsContributor`
+
+A tab's content that implements it puts its buttons before the `⋮` while it is in front. The preview's three are the example.
+
 ## Making things — `NewDocumentKinds`
 
 `DocumentKind` says how to **open** a format; `NewDocumentKind` how to **make** one.

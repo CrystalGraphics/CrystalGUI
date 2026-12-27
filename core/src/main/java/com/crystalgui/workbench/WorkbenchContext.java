@@ -1,5 +1,7 @@
 package com.crystalgui.workbench;
 
+import com.crystalgui.workbench.preview.FilePreview;
+import com.crystalgui.workbench.preview.FilePreviews;
 import com.crystalgui.core.settings.SettingsScope;
 import com.crystalgui.workbench.explorer.WorkspaceTreeSource;
 import com.crystalgui.core.signal.Signal;
@@ -101,6 +103,9 @@ public interface WorkbenchContext extends SettingsScope {
 
     /** Every kind of document the process can open: contribute one with {@link #owner()}. @see #contribute */
     DocumentKinds kinds();
+
+    /** What files look like beside their text: contribute one with {@link #owner()}. @see FilePreview */
+    FilePreviews previews();
 
     /** What <b>New ▸</b> can make — where a contributor offers its own document, with {@link #owner()}. */
     NewDocumentKinds newDocuments();

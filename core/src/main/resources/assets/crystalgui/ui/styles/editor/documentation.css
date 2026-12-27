@@ -1,6 +1,6 @@
 /* Documentation: the box a text editor shows for the name or the problem under the mouse.
  *
- *   documentationpopup             :state(pinned | problem-only | package)
+ *   documentationpopup             :state(pinned | problem-only | package | card)
  *     .documentation-problem       :state(no-message) when there are only fixes to offer
  *       .documentation-problem-message
  *       .documentation-problem-actions
@@ -48,6 +48,13 @@ documentationpopup {
     &:state(package) {
         min-width: 0;
         padding: 8px 14px;
+    }
+
+    /* What a hover shows that isn't documentation, such as a picture: as large as it is */
+    &:state(card) {
+        min-width: 0;
+        padding: 10px;
+        resize: none;
     }
 
     /* ── The problem, across the top ─────────────────────────────────────────────────────────────────────────────── */

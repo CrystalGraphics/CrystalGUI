@@ -691,8 +691,11 @@ Islands Dark's own colours.
 | `--panel-header-icon` | `var(--fg-secondary)` | base.css |
 | `--panel-header-icon-hover` | `var(--fg)` | base.css |
 | `--panel-header-icon-hover-bg` | `var(--border-base)` | base.css |
+| `--panel-header-icon-selected-bg` | `var(--pressed-bg)` | base.css |
 | `--panel-header-sep` | `var(--surface-base)` | base.css |
 | `--panel-min-height` | `120px` | base.css |
+| `--picture-square-a` | `light-dark(#E6E6E6, #2B2D30)` | base.css |
+| `--picture-square-b` | `light-dark(#FFFFFF, #393B40)` | base.css |
 | `--pressed-bg` | `#35373B` | crystal-dark.css |
 | `--preview-close-hover-bg` | `var(--error)` | base.css |
 | `--preview-close-hover-fg` | `var(--fg-on-accent)` | base.css |

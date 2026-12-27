@@ -4,6 +4,17 @@
  *   .binary-file                a file with no text to show
  *     .binary-file-name
  *     .binary-file-detail       its size and kind
+ *   .file-preview-split         a file's text beside what it looks like, a splitview
+ *     .file-preview-text        its texteditor
+ *   .picture-preview            what an SVG or a picture file looks like
+ *     .picture-toolbar
+ *       .picture-toolbar-rule   between two groups of buttons
+ *       .picture-playing        the buttons of one that moves
+ *       .picture-info           its size and zoom
+ *     .picture-canvas           a canvasview, :state(transparency)
+ *       .picture-canvas-picture
+ *     .picture-problem          what is unfinished in the text
+ *   .picture-card               the picture an address names, in the box a hover opens
  */
 
 .file-editor {
@@ -36,4 +47,95 @@ texteditor.file-editor {
 .binary-file-detail {
     color: var(--fg-secondary);
     font-size: var(--font-size-body);
+}
+
+/* ── Previews ────────────────────────────────────────────────────────── */
+
+.file-preview-split {
+    height: 0;
+    flex-grow: 1;
+
+    /* A line, with room beside it to take hold of */
+    > .split-divider {
+        width: 7px;
+        background: linear-gradient(var(--border-base), var(--border-base)) center / 1px 100% no-repeat;
+    }
+
+    > .split-pane > texteditor.file-preview-text {
+        width: 100%;
+        height: 0;
+        flex-grow: 1;
+        overflow: auto;
+    }
+}
+
+.picture-preview {
+    width: 100%;
+    height: 0;
+    flex-grow: 1;
+    background: var(--surface-editor);
+}
+
+.picture-toolbar {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+    column-gap: 2px;
+    height: 32px;
+    padding: 0 8px;
+}
+
+.picture-playing {
+    flex-direction: row;
+    align-items: center;
+    column-gap: 2px;
+}
+
+.picture-toolbar-rule {
+    width: 1px;
+    height: 16px;
+    margin: 0 5px;
+    background: var(--border-base);
+}
+
+.picture-info {
+    margin-left: auto;
+    color: var(--fg-secondary);
+    font-size: var(--font-size-caption);
+}
+
+canvasview.picture-canvas {
+    width: 100%;
+    height: 0;
+    flex-grow: 1;
+    cursor: grab;
+
+    &:state(panning) {
+        cursor: grabbing;
+    }
+}
+
+canvasview.picture-canvas:state(transparency) .picture-canvas-picture,
+.picture-card .picture-canvas-picture {
+    /* The canvas sets this as it zooms, so a square stays as big on screen */
+    --picture-square: 8px;
+    background-image: repeating-conic-gradient(var(--picture-square-a) 0% 25%, var(--picture-square-b) 0% 50%);
+    background-size: calc(var(--picture-square) * 2) calc(var(--picture-square) * 2);
+}
+
+.picture-card {
+    align-items: center;
+    row-gap: 8px;
+
+    > .picture-info {
+        margin-left: 0;
+    }
+}
+
+.picture-problem {
+    flex-shrink: 0;
+    padding: 6px 10px;
+    background: var(--surface-raised);
+    color: var(--fg-secondary);
+    font-size: var(--font-size-caption);
 }

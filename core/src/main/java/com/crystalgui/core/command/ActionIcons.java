@@ -93,6 +93,22 @@ public final class ActionIcons {
     public static final String VIEW_ROWS = ACTION + "view-rows";
     public static final String VIEW_CARDS = ACTION + "view-cards";
 
+    // What a picture's canvas does, and what a tab with a preview shows
+    public static final String FIT = ACTION + "fit";
+    public static final String ACTUAL_SIZE = ACTION + "actual-size";
+    public static final String ZOOM_IN = ACTION + "zoom-in";
+    public static final String ZOOM_OUT = ACTION + "zoom-out";
+    public static final String TRANSPARENCY = ACTION + "transparency";
+    public static final String PIXEL_GRID = ACTION + "pixel-grid";
+    public static final String TEXT_ONLY = ACTION + "text-only";
+    public static final String TEXT_AND_PREVIEW = ACTION + "text-and-preview";
+    public static final String PREVIEW_ONLY = ACTION + "preview-only";
+    public static final String PLAY = ACTION + "play";
+    public static final String PAUSE = ACTION + "pause";
+    public static final String RESTART = ACTION + "restart";
+    public static final String BACK = ACTION + "back";
+    public static final String FORWARD = ACTION + "forward";
+
     /** The eye and the struck-through eye — a {@link Command#whenToggled} pair, never used singly. */
     public static final String SHOW = "crystalgui:actions/show";
     public static final String HIDE = "crystalgui:actions/hide";

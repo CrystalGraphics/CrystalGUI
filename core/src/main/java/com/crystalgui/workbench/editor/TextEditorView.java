@@ -1,5 +1,6 @@
 package com.crystalgui.workbench.editor;
 
+import com.crystalgui.workbench.preview.PreviewSplit;
 import com.crystalgraphics.serialization.CgStateMap;
 import com.crystalgui.core.data.DataContext;
 import com.crystalgui.core.notify.StatusBar;
@@ -79,6 +80,18 @@ public final class TextEditorView implements DocumentEditor {
 
     public TextEditorView(TextEditor editor) {
         this.editor = editor;
+    }
+
+    /** The text's own view in {@code view}: itself, or the text beside a preview. Null for one with no text. */
+    @Nullable
+    public static TextEditorView in(@Nullable DocumentEditor view) {
+        if (view instanceof PreviewSplit split) return split.text();
+        return view instanceof TextEditorView text ? text : null;
+    }
+
+    /** Shows the text in {@code view} where only its preview is: before a caret is put in it. */
+    public static void bringForward(@Nullable DocumentEditor view) {
+        if (view instanceof PreviewSplit split) split.showText();
     }
 
     @Override
