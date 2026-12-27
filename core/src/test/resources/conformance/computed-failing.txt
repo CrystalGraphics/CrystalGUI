@@ -73,13 +73,6 @@ css/css-masking/parsing/clip-path-computed.html
   computes clip-path: circle(calc(10px - 0.5em) at 50% -50%)
 css/css-masking/parsing/mask-image-computed.html
   computes mask-image: radial-gradient(circle calc(-0.5em + 10px) at calc(-1em + 10px) calc(-2em + 10px), red, blue)
-css/css-overflow/parsing/overflow-computed.html
-  computes overflow: auto visible
-  computes overflow: hidden visible
-  computes overflow: scroll visible
-  computes overflow: visible auto
-  computes overflow: visible hidden
-  computes overflow: visible scroll
 css/css-overflow/parsing/scroll-markers-computed.html
   computes scroll-marker-group: before
   computes scroll-marker-group: after
