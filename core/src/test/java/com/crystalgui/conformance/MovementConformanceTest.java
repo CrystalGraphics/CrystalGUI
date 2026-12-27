@@ -431,7 +431,11 @@ public class MovementConformanceTest {
 
     /** A position's two lengths in pixels of {@code box}, without the sides it names them from the start of. */
     private static String position(String written, Box box) {
-        List<String> parts = CssParsingUtil.splitTopLevelSpaces(written.replaceAll("\\b(left|top) ", "").trim());
+        String lengths = written.replaceAll("\\b(left|top) ", "").trim();
+        if (lengths.equals("center")) lengths = "50% 50%";
+        lengths = lengths.replaceAll("\\bcenter\\b", "50%").replaceAll("\\b(left|top)\\b", "0%")
+                .replaceAll("\\b(right|bottom)\\b", "100%");
+        List<String> parts = CssParsingUtil.splitTopLevelSpaces(lengths);
         return parts.size() == 2 ? worked(parts.get(0), box.width()) + " " + worked(parts.get(1), box.height()) : written;
     }
 

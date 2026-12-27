@@ -112,18 +112,6 @@ css/css-sizing/animation/width-interpolation.html
   transition-all width from [10px] to [100%] at -0.3 is [0px]
   animation width from [10px] to [100%] at -0.3 is [0px]
   animate width from [10px] to [100%] at -0.3 is [0px]
-css/css-transforms/animation/perspective-origin-composition.html
-  animation perspective-origin over [top 20% left 40%] from add [left 60% top 80%] to add [right 80% bottom 40%] at 0.0 is [200px 200px]
-  animate perspective-origin over [top 20% left 40%] from add [left 60% top 80%] to add [right 80% bottom 40%] at 0.0 is [200px 200px]
-css/css-transforms/animation/perspective-origin-interpolation.html
-  transition perspective-origin from [initial] to [20px 20px] at 0.0 is [25px 25px]
-  transition-all perspective-origin from [initial] to [20px 20px] at 0.0 is [25px 25px]
-  animation perspective-origin from [initial] to [20px 20px] at 0.0 is [25px 25px]
-  animate perspective-origin from [initial] to [20px 20px] at 0.0 is [25px 25px]
-  transition perspective-origin from [unset] to [20px 20px] at 0.0 is [25px 25px]
-  transition-all perspective-origin from [unset] to [20px 20px] at 0.0 is [25px 25px]
-  animation perspective-origin from [unset] to [20px 20px] at 0.0 is [25px 25px]
-  animate perspective-origin from [unset] to [20px 20px] at 0.0 is [25px 25px]
 css/css-transforms/animation/transform-interpolation-verify-reftests.html
   transition transform from [skewX(0deg) rotate(0deg)] to [skewY(0deg) rotate(360deg)] at 0.5 is [matrix(1, 0, 0, 1, 0, 0)]
   transition-all transform from [skewX(0deg) rotate(0deg)] to [skewY(0deg) rotate(360deg)] at 0.5 is [matrix(1, 0, 0, 1, 0, 0)]
