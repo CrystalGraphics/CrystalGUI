@@ -40,8 +40,8 @@ symbolicon:state(class):state(abstract), ::part(pre-icon):state(class):state(abs
     position: absolute;
     top: 0;
     left: 0;
-    width: 24px;
-    height: 24px;
+    width: 100%;
+    height: 100%;
 }
 
 ::part(static-mark) { background: icon("crystalgui:symbols/static-mark"); }
