@@ -1,5 +1,7 @@
 package com.crystalgui.style.property.visual.color;
 
+import javax.annotation.Nullable;
+
 import com.crystalgraphics.api.paint.CgColor;
 import com.crystalgui.style.property.StyleValue;
 
@@ -22,6 +24,38 @@ public class ColorValue extends StyleValue<Integer> {
 
     public ColorValue(String rawValue) {
         super(rawValue);
+    }
+
+    private StyleColor finer;
+    private boolean looked;
+
+    /**
+     * The colour as written, where the int has lost something of it: a {@code color()} or {@code lab()} form, which
+     * blends in OKLab, or an alpha between two levels, as {@code rgb(0 0 0 / 50%)}. Null for every other colour.
+     */
+    @Nullable
+    public StyleColor finer() {
+        if (!looked) {
+            looked = true;
+            finer = finer(rawValue);
+        }
+        return finer;
+    }
+
+    @Nullable
+    private static StyleColor finer(String raw) {
+        // Hex and named colours are whole levels
+        if (raw.indexOf('(') < 0) return null;
+        Integer argb = parseCssColor(raw);
+        if (argb == null) return null;
+        StyleColor colour = StyleColor.written(raw, argb);
+        double alpha = CgColor.css(raw).a() * 255.0;
+        if (Math.abs(alpha - Math.rint(alpha)) < 1e-3 || alpha < 0 || alpha > 255) {
+            return colour.modern() ? colour : null;
+        }
+        double scale = colour.alpha() == 0 ? 0 : alpha / colour.alpha();
+        return new StyleColor(colour.red() * scale, colour.green() * scale, colour.blue() * scale, alpha, 0.0,
+                colour.modern());
     }
 
     /** Whether {@code token} is a CSS {@code <color>}, {@code currentcolor} included. For shorthands sorting their parts. */

@@ -7,6 +7,8 @@ import com.crystalgui.style.property.ViewportValue;
 import com.crystalgui.style.property.visual.text.FontShorthand;
 import com.crystalgui.style.property.visual.compat.WebCompat;
 import com.crystalgui.style.property.visual.LayerList;
+import com.crystalgui.style.property.visual.color.ColorValue;
+import com.crystalgui.style.property.visual.color.StyleColor;
 import com.crystalgui.style.property.visual.color.CurrentColorValue;
 import com.crystalgui.style.property.general.floats.FloatProperty;
 import dev.vfyjxf.taffy.style.LengthPercentage;
@@ -137,6 +139,9 @@ public final class AnimationEngine {
         @Nullable
         StyleProperty<?> transitioned;
         Object from, to;
+        /** The two colours unrounded, blended in place of {@link #from} and {@link #to}; null where the ints say it all. */
+        @Nullable
+        StyleColor fromExact, toExact;
         /** What changes one image into the other, where a transition's {@code material()} drives an image. */
         @Nullable
         CgUiImage.Material material;
@@ -976,12 +981,23 @@ public final class AnimationEngine {
      * from the value it shows. Where none starts, the caller shows {@code to} at once.
      */
     public <T> boolean transition(Styleable element, StyleProperty<T> property, @Nullable T from, @Nullable T to) {
-        return transition(element, property, from, to, null);
+        return transition(element, property, from, to, (List<TransitionSpec>) null);
+    }
+
+    /** As the four-argument form, from a colour known more exactly than {@code from} holds it. */
+    public <T> boolean transition(Styleable element, StyleProperty<T> property, @Nullable T from, @Nullable T to,
+                                  @Nullable StyleColor fromExact) {
+        return transition(element, property, from, to, null, fromExact);
     }
 
     /** As the four-argument form, by {@code specs} where the element's own {@code transition} is not on it yet. */
     public <T> boolean transition(Styleable element, StyleProperty<T> property, @Nullable T from, @Nullable T to,
                                   @Nullable List<TransitionSpec> specs) {
+        return transition(element, property, from, to, specs, null);
+    }
+
+    private <T> boolean transition(Styleable element, StyleProperty<T> property, @Nullable T from, @Nullable T to,
+                                   @Nullable List<TransitionSpec> specs, @Nullable StyleColor fromExact) {
         // Nothing to blend with an unset end: the caller shows the new value, and a stale transition stops
         if (from == null || to == null) {
             cancelTransition(element, property);
@@ -1023,6 +1039,9 @@ public final class AnimationEngine {
             boolean waits = awaiting.containsKey(inFlight);
             double progress = waits ? 0 : transitionProgress(inFlight, now);
             animateFrom = waits ? inFlight.from : transitionValue(inFlight, progress);
+            // From the colour it was showing, not the int it showed
+            fromExact = inFlight.toExact == null ? null : waits ? inFlight.fromExact
+                    : blendedExact(inFlight, progress);
             CgSpringEasing spring = springOf(easing);
             // A timed transition back to where the last one started runs for as long as that one had run, as the web's
             // reversing rule (Blink's CalculateTransitionUpdateForPropertyHandle)
@@ -1046,6 +1065,13 @@ public final class AnimationEngine {
         one.transitioned = property;
         one.from = animateFrom;
         one.to = to;
+        if (property instanceof ColorProperty && !flips) {
+            StyleColor toExact = element.getStyle().exactColour(property);
+            if (fromExact != null || toExact != null) {
+                one.fromExact = fromExact != null ? fromExact : StyleColor.of((Integer) animateFrom);
+                one.toExact = toExact != null ? toExact : StyleColor.of((Integer) to);
+            }
+        }
         one.material = drivenByMaterial(property) ? spec.material() : null;
         one.flips = flips;
         one.start = now;
@@ -1180,7 +1206,14 @@ public final class AnimationEngine {
             CgEasing easing = one.spec.effectEasing();
             return (easing == null ? progress : easing.ease((float) progress)) < 0.5 ? one.from : one.to;
         }
+        // A spring's carried speed is blended on the ints
+        if (one.toExact != null && one.carries == null) return blendedExact(one, progress).literalArgb();
         return transitionValue(one.transitioned, one.from, one.to, one.carries, one.spec.effectEasing(), progress);
+    }
+
+    private static StyleColor blendedExact(Running one, double progress) {
+        CgEasing easing = one.spec.effectEasing();
+        return StyleColor.lerp(one.fromExact, one.toExact, (float) (easing == null ? progress : easing.ease(progress)));
     }
 
     /**
@@ -2211,7 +2244,7 @@ public final class AnimationEngine {
                                  double at, @Nullable Object under, boolean transition) {
         float fromAt = 0, toAt = 1;
         T from = null, to = null;
-        Keyframes.Frame fromFrame = null;
+        Keyframes.Frame fromFrame = null, toFrame = null;
         boolean added = false;
         // An easing that overshoots carries the first or last interval on past its end, as Web Animations does
         double within = at < 0 ? 0 : at >= 1 ? Math.nextDown(1f) : at;
@@ -2228,6 +2261,7 @@ public final class AnimationEngine {
             }
             if (frame.offset() > within) {
                 to = value;
+                toFrame = frame;
                 toAt = frame.offset();
                 break;
             }
@@ -2254,6 +2288,14 @@ public final class AnimationEngine {
         if (flipsOnTheWeb(element, from, to)) return local < 0.5f ? from : to;
         // `auto` and a length have nothing between them, as for a transition
         if (keywordAgainstNumber(from, to) && intrinsicEnds(element, property, from, to) == null) return local < 0.5f ? from : to;
+        if (property instanceof ColorProperty && !added) {
+            StyleColor exactFrom = exact(element, fromFrame, property), exactTo = exact(element, toFrame, property);
+            if (exactFrom != null || exactTo != null) {
+                StyleColor blended = StyleColor.lerp(exactFrom != null ? exactFrom : StyleColor.of((Integer) from),
+                        exactTo != null ? exactTo : StyleColor.of((Integer) to), local);
+                return (T) (Integer) blended.literalArgb();
+            }
+        }
         T mixed = inRange(property, property.getInterpolator().interpolate(from, to, local));
         // As a browser has it, calc(infinity) stays infinite through an animation, where a transition starts it finite
         if (!transition) mixed = endless(from, to, mixed);
@@ -2605,6 +2647,27 @@ public final class AnimationEngine {
         boolean wanted = element.getStyle().webDefaultsInside()
                 && element.getStyle().getComputed(LayoutProperties.PIXEL_SNAP) != PixelSnap.NONE;
         return wanted ? whole : value;
+    }
+
+    /** The colour {@code frame} gives {@code property} unrounded, or the element's own where there is no frame. */
+    @Nullable
+    private StyleColor exact(Styleable element, @Nullable Keyframes.Frame frame, StyleProperty<?> property) {
+        if (frame == null) return element.getStyle().exactColour(property);
+        StyleColor found = null;
+        for (StyleRule.Declaration declaration : frame.declarations()) {
+            if (declaration.property() != property) continue;
+            StyleValue<?> value = declaration.value();
+            if (value instanceof DeferredValue<?> deferred) value = deferred.resolve(environmentNow(element, property.name));
+            if (value instanceof ColorValue colour) {
+                found = colour.finer();
+            } else if (value instanceof CurrentColorValue<?> current && current.rawValue.trim().equalsIgnoreCase("currentcolor")) {
+                Styleable of = property == StylePropertyRegistry.COLOR ? element.inheritsFrom() : element;
+                found = of == null ? null : of.getStyle().exactColour(StylePropertyRegistry.COLOR);
+            } else {
+                found = null;
+            }
+        }
+        return found;
     }
 
     private <T> T declared(Styleable element, Keyframes.Frame frame, StyleProperty<T> property) {

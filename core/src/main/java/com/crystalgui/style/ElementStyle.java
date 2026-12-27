@@ -1,6 +1,7 @@
 package com.crystalgui.style;
 
 import com.crystalgui.style.animation.AnimationEngine;
+import com.crystalgui.style.property.visual.color.StyleColor;
 import com.crystalgui.style.property.layout.PixelSnap;
 import com.crystalgui.style.property.layout.LayoutProperties;
 import com.crystalgui.style.property.StylePropertyRegistry;
@@ -508,12 +509,17 @@ public final class ElementStyle {
         var oldRealValues = new HashMap<StyleProperty<?>, Object>();
         var wasResolved = new HashSet<StyleProperty<?>>();
         Set<StyleProperty<?>> wasInherit = null;
+        Map<StyleProperty<?>, StyleColor> oldExact = null;
         boolean shownMoved = false, animates = false;
         for (var p : touched) {
             animates |= AnimationEngine.reads(p);
             if (realSlots.containsKey(p)) wasResolved.add(p);
             var oldRealSlot = realSlots.get(p);
             oldRealValues.put(p, oldRealSlot == null ? null : oldRealSlot.value());
+            if (oldRealSlot != null && oldRealSlot.exact() != null) {
+                if (oldExact == null) oldExact = new HashMap<>(2);
+                oldExact.put(p, oldRealSlot.exact());
+            }
             if (oldRealSlot != null && oldRealSlot.wide() == CssWide.INHERIT) {
                 if (wasInherit == null) wasInherit = new HashSet<>();
                 wasInherit.add(p);
@@ -528,7 +534,8 @@ public final class ElementStyle {
         }
 
         for (var p : touched) {
-            resolveOne(p, oldRealValues.get(p), wasResolved.contains(p), wasInherit != null && wasInherit.contains(p));
+            resolveOne(p, oldRealValues.get(p), wasResolved.contains(p), wasInherit != null && wasInherit.contains(p),
+                    oldExact == null ? null : oldExact.get(p));
         }
         var styling = host.styleEngine();
         if (styling != null && animates) styling.animations().changed(host);
@@ -545,7 +552,8 @@ public final class ElementStyle {
      * ANIMATION-origin slot instead of applying it instantly, or retarget an in-flight one);
      * otherwise listeners are notified with the real old/new pair.
      */
-    private <T> void resolveOne(StyleProperty<T> p, Object oldRealValueRaw, boolean wasResolved, boolean wasInherit) {
+    private <T> void resolveOne(StyleProperty<T> p, Object oldRealValueRaw, boolean wasResolved, boolean wasInherit,
+                                @Nullable StyleColor oldExact) {
         T oldValue = cast(oldRealValueRaw);
         var newRealSlot = realSlots.get(p);
         T newValue = newRealSlot == null ? null : cast(newRealSlot.value());
@@ -559,11 +567,33 @@ public final class ElementStyle {
             T transitionFrom = oldValue != null ? oldValue : inheritedOrInitial(p, false, wasInherit);
             T transitionTo = newValue != null ? newValue
                     : inheritedOrInitial(p, true, newRealSlot != null && newRealSlot.wide() == CssWide.INHERIT);
-            if (engine.animations().transition(host, p, transitionFrom, transitionTo)) {
+            StyleColor from = oldExact == null ? null : resolvedExact(p, oldExact);
+            if (engine.animations().transition(host, p, transitionFrom, transitionTo, from)) {
                 return;
             }
         }
         host.computedChanged(p, oldValue, newValue);
+    }
+
+    /**
+     * {@code property}'s settled colour as it was written, where its int has lost something of it; null where the int
+     * says it all. Inherited as the value is.
+     */
+    @Nullable
+    public StyleColor exactColour(StyleProperty<?> property) {
+        var slot = realSlots.get(property);
+        if (slot != null && !slot.unset()) return slot.exact() == null ? null : resolvedExact(property, slot.exact());
+        var parent = property.isInheritable() ? host.inheritsFrom() : null;
+        return parent == null ? null : parent.getStyle().exactColour(property);
+    }
+
+    @Nullable
+    private StyleColor resolvedExact(StyleProperty<?> property, StyleColor written) {
+        if (written != StyleColor.CURRENT) return written;
+        // On `color` itself it is the inherited one
+        if (property != StylePropertyRegistry.COLOR) return exactColour(StylePropertyRegistry.COLOR);
+        var parent = host.inheritsFrom();
+        return parent == null ? null : parent.getStyle().exactColour(property);
     }
 
     /**

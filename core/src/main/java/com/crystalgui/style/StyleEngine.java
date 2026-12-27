@@ -11,6 +11,8 @@ import com.crystalgui.style.variable.TypedValue;
 import com.crystalgui.style.variable.VariableProperty;
 import com.crystalgui.style.property.visual.inline.InlineDisplay;
 import com.crystalgui.style.property.layout.LayoutProperties;
+import com.crystalgui.style.property.visual.color.ColorValue;
+import com.crystalgui.style.property.visual.color.StyleColor;
 import com.crystalgui.style.property.visual.color.CurrentColorValue;
 import com.crystalgui.style.property.visual.text.FontWeight;
 import com.crystalgui.style.property.visual.text.FontWeightValue;
@@ -1945,7 +1947,7 @@ public final class StyleEngine {
                     // On `color` itself it is the inherited one
                     Object made = colour.against(each.slot().property() == StylePropertyRegistry.COLOR
                             ? currentColor.intValue() : (int) (currentColor >>> 32), environment.darkScheme());
-                    if (made != null) slots.add(coloured(each.slot(), made));
+                    if (made != null) slots.add(coloured(each.slot(), made).exactly(exactCurrent(colour)));
                     continue;
                 }
                 StyleSlot<?> slot = fill(each.slot(), value, against);
@@ -1965,7 +1967,7 @@ public final class StyleEngine {
                     if (value instanceof CurrentColorValue colour) {
                         currentColor = colours(element);
                         Object made = colour.against((int) (currentColor >>> 32), environment.darkScheme());
-                        slot = made == null ? null : coloured(each.slot(), made);
+                        slot = made == null ? null : coloured(each.slot(), made).exactly(exactCurrent(colour));
                     }
                     if (slot != null && !slot.unset()) values.put(slot.property(), slot.value());
                 }
@@ -2029,7 +2031,7 @@ public final class StyleEngine {
     private static <T> StyleSlot<T> turned(StyleSlot<T> slot, WritingFlow flow) {
         StyleProperty<T> property = flow.turn(slot.property());
         return property == slot.property() ? slot : new StyleSlot<>(property, slot.origin(), slot.context(),
-                slot.specificity(), slot.proximity(), slot.sourceOrder(), slot.value(), slot.unset(), slot.wide());
+                slot.specificity(), slot.proximity(), slot.sourceOrder(), slot.value(), slot.unset(), slot.wide(), slot.exact());
     }
 
     /** The list {@link #siblingsOf} last counted, and each element's place in it. */
@@ -2092,7 +2094,7 @@ public final class StyleEngine {
         // and an element are both in hand. @see FontRelative
         T computed = (T) (isFontRelative(value) && Float.isFinite(fontSize)
                 ? ((FontRelative<?>) value).resolveAgainst(fontSize) : value.compute());
-        return computed == null ? null : place.withValue(computed);
+        return computed == null ? null : place.withValue(computed).exactly(exact(value));
     }
 
     /**
@@ -3049,12 +3051,26 @@ public final class StyleEngine {
                                    int specificity, int proximity, long order, SourcePlace place) {
         StyleProperty<T> property = (StyleProperty<T>) declaration.property();
         T value = (T) declaration.value().compute();
-        if (value != null) return StyleSlot.of(property, origin, context, specificity, proximity, order, value);
+        if (value != null) {
+            return StyleSlot.of(property, origin, context, specificity, proximity, order, value)
+                    .exactly(exact(declaration.value()));
+        }
         if (declaration.value().reportOnce()) {
             CrystalGuiCore.LOGGER.warn("{} is '{}', which the property does not take — skipping declaration",
                     place.of(property.name), declaration.value().rawValue);
         }
         return null;
+    }
+
+    @Nullable
+    private static StyleColor exact(StyleValue<?> value) {
+        return value instanceof ColorValue colour ? colour.finer() : null;
+    }
+
+    /** {@code currentcolor} alone, which an animation resolves again without rounding; a mix of it is its int. */
+    @Nullable
+    private static StyleColor exactCurrent(CurrentColorValue<?> value) {
+        return value.rawValue.trim().equalsIgnoreCase("currentcolor") ? StyleColor.CURRENT : null;
     }
 
     private static boolean isFontRelative(@Nullable StyleValue<?> value) {
