@@ -10,6 +10,7 @@ import com.crystalgui.style.property.visual.scroll.PositionScheme;
 import com.crystalgui.style.ComputedStyle;
 import com.crystalgui.style.TaffyBridge;
 import dev.vfyjxf.taffy.style.TaffyDirection;
+import com.crystalgui.style.property.layout.WritingMode;
 import com.crystalgui.style.ZoomedLengths;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.visual.border.BorderStyle;
@@ -145,8 +146,13 @@ public final class BoxStyle {
         TaffyDirection direction = c.get(LayoutProperties.DIRECTION);
         // A swapped vertical-rl grid's RTL is the layout's own, and nothing in it inherits that
         if (bridge.swapsPlacement() && direction.isInherit()) direction = TaffyDirection.LTR;
-        bridge.setDirection(bridge.swapsGrid() && TurnedLayout.rightToLeft(c.get(LayoutProperties.WRITING_MODE))
-                ? TaffyDirection.RTL : direction);
+        if (bridge.swapsGrid()) {
+            direction = TurnedLayout.rightToLeft(c.get(LayoutProperties.WRITING_MODE)) ? TaffyDirection.RTL : TaffyDirection.LTR;
+        }
+        bridge.setDirection(direction);
+        // Its columns are the screen's rows, and run the way its lines do
+        bridge.setGridRowsReversed(bridge.swapsGrid() && (c.get(LayoutProperties.DIRECTION) == TaffyDirection.RTL)
+                != (c.get(LayoutProperties.WRITING_MODE) == WritingMode.SIDEWAYS_LR));
         bridge.setPosition(hosted ? TaffyPosition.ABSOLUTE : c.get(LayoutProperties.POSITION));
         bridge.setBoxSizing(c.get(LayoutProperties.BOX_SIZING));
 

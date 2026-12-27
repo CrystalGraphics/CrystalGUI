@@ -285,6 +285,8 @@ final class TurnedLayout {
                 float height = turnedHost ? given.width : given.height;
                 float along = box.writing != null ? height : width;
                 float stack = box.writing != null ? width : height;
+                // Float sums in the host can lose a sliver, which would wrap the last thing off the line
+                if (Math.abs(along - box.turnedAlong) < 0.01f) along = box.turnedAlong;
                 pinned.size = TaffySize.of(TaffyDimension.length(along), TaffyDimension.length(stack));
                 // A percentage here is of the host's width, which this root's own layout can't see
                 FloatRect padding = physical(taffy.getLayout(box.proxy).padding(), holder(box).writing);

@@ -385,6 +385,12 @@ public class TaffyBridge {
         return swapGrid;
     }
 
+    public void setGridRowsReversed(boolean reversed) {
+        if (style.gridRowsReversed == reversed) return;
+        style.gridRowsReversed = reversed;
+        styleList.markTaffyStyleDirty();
+    }
+
     /** Whether its grid lines are written for a container that {@link #swapsGrid()}. */
     public boolean swapsPlacement() {
         return swapPlacement;
