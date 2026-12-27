@@ -104,6 +104,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.Deque;
 import java.util.EnumSet;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -1486,8 +1487,9 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
                             ownDecorationColor()));
         }
 
-        // Winner per character, then run-length encoded -- the only way to get disjoint spans out of
-        // ranges that may overlap across names.
+        // Each laid over those before it, property by property (css-highlight-api 4.2), then run-length encoded.
+        // One object per combination, since a run is what shares one.
+        Map<HighlightStyle, Map<HighlightStyle, HighlightStyle>> laid = null;
         HighlightStyle[] perChar = new HighlightStyle[limit];
         this.highlightPerChar = perChar;
         // A range is into the element's own text, which starts `lead` along; `limit` is of the whole drawn string
@@ -1496,7 +1498,21 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
             for (TextRange range : highlights.get(entry.getKey())) {
                 TextRange clipped = TextRange.of(drawnOffset(range.start()), drawnOffset(range.end())).clippedTo(own);
                 if (clipped == null) continue;
-                for (int i = clipped.start(); i < clipped.end(); i++) perChar[i + lead.length()] = entry.getValue();
+                HighlightStyle style = entry.getValue(), under = null, both = null;
+                for (int i = clipped.start() + lead.length(); i < clipped.end() + lead.length(); i++) {
+                    if (perChar[i] == null) {
+                        perChar[i] = style;
+                        continue;
+                    }
+                    if (perChar[i] != under) {
+                        under = perChar[i];
+                        if (laid == null) laid = new IdentityHashMap<>();
+                        Map<HighlightStyle, HighlightStyle> over = laid.computeIfAbsent(under, key -> new IdentityHashMap<>());
+                        both = over.get(style);
+                        if (both == null) over.put(style, both = style.over(under));
+                    }
+                    perChar[i] = both;
+                }
             }
         }
         HighlightStyle before = styles.get(GeneratedContent.BEFORE), after = styles.get(GeneratedContent.AFTER);

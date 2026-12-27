@@ -18,6 +18,7 @@ import dev.vfyjxf.taffy.style.LengthPercentageAuto;
 import javax.annotation.Nullable;
 
 import java.util.Collections;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
@@ -134,6 +135,30 @@ public final class HighlightStyle {
     public static final HighlightStyle EMPTY = new HighlightStyle(Collections.emptyMap());
 
     private final Map<StyleProperty<?>, Object> values;
+
+    /** This one laid over {@code under}: what it says, and what {@code under} says of the rest. Lines of both are drawn. */
+    public HighlightStyle over(HighlightStyle under) {
+        if (under.isEmpty() || under == this) return this;
+        if (isEmpty()) return under;
+        Map<StyleProperty<?>, Object> both = new HashMap<>(under.values);
+        // A band has one shape, its own
+        if (values.containsKey(StylePropertyRegistry.BACKGROUND_COLOR)) both.keySet().removeAll(BAND);
+        both.putAll(values);
+        Set<TextDecorationLine> below = under.decorations(), own = decorations();
+        if (!below.isEmpty() && !own.isEmpty() && !own.containsAll(below)) {
+            Set<TextDecorationLine> lines = EnumSet.copyOf(below);
+            lines.addAll(own);
+            both.put(StylePropertyRegistry.TEXT_DECORATION_LINE, lines);
+        }
+        return new HighlightStyle(both);
+    }
+
+    private static final Set<StyleProperty<?>> BAND = Set.of(
+            BorderRadiusProperties.TOP_LEFT_X, BorderRadiusProperties.TOP_LEFT_Y,
+            BorderRadiusProperties.TOP_RIGHT_X, BorderRadiusProperties.TOP_RIGHT_Y,
+            BorderRadiusProperties.BOTTOM_RIGHT_X, BorderRadiusProperties.BOTTOM_RIGHT_Y,
+            BorderRadiusProperties.BOTTOM_LEFT_X, BorderRadiusProperties.BOTTOM_LEFT_Y,
+            LayoutProperties.PADDING_LEFT, LayoutProperties.PADDING_RIGHT);
 
     /** A style that only casts {@code shadow}: an inline element's own, over its part of a line. */
     public static HighlightStyle shadowOnly(ShadowList shadow) {
