@@ -172,7 +172,10 @@ texteditor {
         z-index: 5;
         justify-content: center;
         align-items: center;
-        overlay: shape("chevron-down");
+        overlay: icon("crystalgui:actions/fold");
+        /* Of the row's height, and clear of the run arrow: the arrow takes a press anywhere in its column */
+        overlay-size: auto 84%;
+        overlay-position: 0% 50%;
         color: var(--editor-fold);
         opacity: 0;
         transition: opacity var(--motion-fade-fast);
@@ -183,8 +186,7 @@ texteditor {
         }
 
         &:state(collapsed) {
-            overlay: shape("chevron-right");
-            color: var(--editor-fold-active);
+            overlay: icon("crystalgui:actions/unfold");
         }
     }
 

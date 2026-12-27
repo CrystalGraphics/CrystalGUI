@@ -72,7 +72,7 @@ theme {
     --editor-whitespace: #6F737A;
 
     /* Folded code */
-    --editor-fold: #5A5D63;
+    --editor-fold: #6F737A;
     --editor-fold-placeholder-bg: #2B2D30;
     --editor-fold-placeholder-fg: #8A8E96;
     --editor-fold-placeholder-hover-bg: #393B40;

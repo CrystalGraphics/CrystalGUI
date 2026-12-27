@@ -274,14 +274,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
     /** The marker drawn after a collapsed region's header, standing in for the rows it hides. */
     public static final String FOLD_PLACEHOLDER_CLASS = "editor-fold-placeholder";
 
-    // The fold arrows used to be "-"/"+" here — the bundled fonts have no triangle glyph at all
-    // (Minecraft.otf covers none of U+25BE, U+25B8, U+22EF or even U+2026, and a missing
-    // glyph draws a blank advance rather than falling back, so a triangle rendered as an invisible
-    // but still-clickable control). Real IntelliJ-style triangles now come from
-    // `overlay: shape("chevron-down"/"chevron-right")` in the built-in sheet's texteditor .editor-fold rules,
-    // toggled by FOLD_COLLAPSED_STATE exactly as before — no glyph constants needed any more.
-
-    /** {@code "..."} for the same reason — U+22EF and U+2026 are both absent from the bundled fonts. */
+    /** Three dots, as U+22EF and U+2026 are both absent from the bundled fonts. */
     public static final String FOLD_PLACEHOLDER_TEXT = "...";
 
     /** Rows kept realised beyond the viewport, so a scroll does not expose an unpainted band. */

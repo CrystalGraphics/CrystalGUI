@@ -84,7 +84,7 @@ theme {
     --editor-whitespace: #5C5C5C;
 
     /* Folded code */
-    --editor-fold: #6B6B6B;
+    --editor-fold: #6F737A;
     --editor-fold-placeholder-bg: #3C3C3C;
     --editor-fold-placeholder-fg: #8A8E96;
     --editor-fold-placeholder-hover-bg: #4A4A4A;

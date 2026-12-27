@@ -378,7 +378,7 @@ Islands Dark's own colours.
 | `--editor-caret` | `#CED0D6` | islands-dark.css |
 | `--editor-current-line` | `#1F2024` | islands-dark.css |
 | `--editor-fg` | `#BCBEC4` | islands-dark.css |
-| `--editor-fold` | `#5A5D63` | islands-dark.css |
+| `--editor-fold` | `#6F737A` | islands-dark.css |
 | `--editor-fold-active` | `var(--editor-fg)` | schemes/base.css |
 | `--editor-fold-placeholder-bg` | `#2B2D30` | islands-dark.css |
 | `--editor-fold-placeholder-fg` | `#8A8E96` | islands-dark.css |
