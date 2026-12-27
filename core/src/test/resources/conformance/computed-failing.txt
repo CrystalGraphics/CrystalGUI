@@ -1,5 +1,3 @@
-css/css-align/parsing/column-gap-computed.html
-  computes column-gap: calc(10px - 0.5em)
 css/css-align/parsing/gap-computed.html
   computes gap: calc(-0.5em + 10px)
   computes gap: calc(-0.5em + 10px) calc(0.5em + 10px)
@@ -12,8 +10,6 @@ css/css-align/parsing/grid-row-gap-computed.html
   computes grid-row-gap: calc(-0.5em + 10px)
 css/css-align/parsing/place-items-computed.html
   computes place-items: flex-end legacy
-css/css-align/parsing/row-gap-computed.html
-  computes row-gap: calc(-0.5em + 10px)
 css/css-anchor-position/anchor-center-001.html
   computes align-self: anchor-center
   computes justify-self: anchor-center
@@ -36,8 +32,6 @@ css/css-animations/parsing/animation-name-computed.html
   computes animation-name: "---\22---"
   computes animation-name: "multi word string"
 css/css-animations/parsing/animation-range-end-computed.html
-  computes animation-range-end: COVER 0%
-  computes animation-range-end: COVER 100%
   computes animation-range-end: 0
   computes animation-range-end: entry 1em
   computes animation-range-end: exit calc(1em + 10px)
@@ -45,8 +39,6 @@ css/css-animations/parsing/animation-range-shorthand.html
   computes animation-range: entry 10em exit 20em
   computes animation-range: 10em exit 20em
 css/css-animations/parsing/animation-range-start-computed.html
-  computes animation-range-start: COVER 0%
-  computes animation-range-start: COVER 100%
   computes animation-range-start: 0
   computes animation-range-start: entry 1em
   computes animation-range-start: exit calc(1em + 10px)
@@ -62,16 +54,8 @@ css/css-backgrounds/parsing/background-computed.html
 css/css-backgrounds/parsing/background-position-computed.html
   computes background-position: calc(10px + 0.5em) calc(10px - 0.5em)
   computes background-position: calc(10px - 0.5em) calc(10px + 0.5em)
-css/css-backgrounds/parsing/background-size-computed.html
-  computes background-size: calc(10px + 0.5em) calc(10px - 0.5em)
-  computes background-size: calc(10px - 0.5em) calc(10px + 0.5em)
 css/css-borders/parsing/border-image-outset-computed.html
-  computes border-image-outset: 0 calc(0.5em + 10px) 3 calc(-0.5em + 10px)
   computes border-image-outset: calc(10 + (sign(2cqw - 10px) * 5)) calc(20px + (sign(2cqw - 10px) * 5px)
-css/css-borders/parsing/border-image-width-computed.html
-  computes border-image-width: calc(-0.5em + 10px)
-css/css-borders/parsing/border-width-computed.html
-  computes border-bottom-width: calc(-0.5em + 10px)
 css/css-borders/tentative/parsing/border-shape-computed.html
   computes border-shape: circle() border-box circle() padding-box
 css/css-box/parsing/margin-computed.html
@@ -85,7 +69,6 @@ css/css-box/parsing/padding-computed.html
   computes padding-right: 20%
   computes padding-top: calc(10% - 40px)
   computes padding-right: calc(10% + 40px)
-  computes padding-bottom: calc(10px - 0.5em)
 css/css-break/parsing/break-inside-computed.html
   computes break-inside: avoid-page
 css/css-color/color-mix-currentcolor-visited-getcomputedstyle.html
@@ -268,7 +251,6 @@ css/css-easing/timing-functions-syntax-computed.html
 css/css-flexbox/balance/flex-line-count-computed.html
   computes flex-line-count: calc(NaN)
 css/css-flexbox/parsing/flex-basis-computed.html
-  computes flex-basis: calc(10px - 0.5em)
   computes flex-basis: calc(10% + 0px)
 css/css-flexbox/parsing/flex-computed.html
   computes flex: calc(10px + 0.5em)
@@ -325,11 +307,7 @@ css/css-gaps/parsing/gap-decorations-color-computed.html
   computes rule-color: repeat(auto, rgb(from lime r g b))
   computes rule-color: rgb(from yellow calc(255 - r) calc(255 - g) calc(255 - b))
 css/css-gaps/parsing/gap-decorations-width-computed.html
-  computes column-rule-width: calc(10px - 0.5em)
-  computes row-rule-width: calc(10px - 0.5em)
   computes rule-width: calc(10px - 0.5em)
-css/css-grid/grid-lanes/grid-lanes-grid-template-columns-computed-withcontent.html
-  computes grid-template-columns: calc(-0.5em + 10px)
 css/css-grid/grid-lanes/tentative/parsing/grid-subgridded-to-grid-lanes/grid-lanes-column-subgrid-computed.html
   computes grid-template-rows: subgrid
   computes grid-template-rows: subgrid [a]
@@ -352,18 +330,9 @@ css/css-grid/parsing/grid-area-computed.html
   computes grid-column-start: span 1 i
   computes grid-column-end: \31st
   computes grid-column-end: \31 st
-css/css-grid/parsing/grid-auto-columns-computed.html
-  computes grid-auto-columns: calc(10px - 0.5em)
-  computes grid-auto-columns: minmax(calc(10px - 0.5em), max-content)
-  computes grid-auto-columns: fit-content(calc(10px - 0.5em))
-css/css-grid/parsing/grid-auto-rows-computed.html
-  computes grid-auto-rows: calc(10px - 0.5em)
-  computes grid-auto-rows: minmax(calc(10px - 0.5em), max-content)
-  computes grid-auto-rows: fit-content(calc(10px - 0.5em))
 css/css-grid/parsing/grid-template-columns-computed-withcontent.html
   computes grid-template-columns: none
   computes grid-template-columns: 20%
-  computes grid-template-columns: calc(-0.5em + 10px)
   computes grid-template-columns: calc(30% + 40px)
   computes grid-template-columns: 5fr
   computes grid-template-columns: min-content
@@ -441,7 +410,6 @@ css/css-grid/parsing/grid-template-repeat-auto-computed-withcontent-002.html
 css/css-grid/parsing/grid-template-rows-computed-withcontent.html
   computes grid-template-rows: none
   computes grid-template-rows: 20%
-  computes grid-template-rows: calc(-0.5em + 10px)
   computes grid-template-rows: calc(30% + 40px)
   computes grid-template-rows: 5fr
   computes grid-template-rows: min-content
@@ -555,15 +523,6 @@ css/css-masking/parsing/mask-computed.html
   computes mask: conic-gradient(black 1turn, white
 css/css-masking/parsing/mask-image-computed.html
   computes mask-image: radial-gradient(circle calc(-0.5em + 10px) at calc(-1em + 10px) calc(-2em + 10px), red, blue)
-  computes mask-image: radial-gradient(ellipse calc(-0.5em + 10px) calc(0.5em + 10px) at 20px 30px, red, blue)
-  computes mask-image: radial-gradient(ellipse calc(0.5em + 10px) calc(-0.5em + 10px) at 20px 30px, red, blue)
-css/css-masking/parsing/mask-size-computed.html
-  computes mask-size: calc(10px + 0.5em) calc(10px - 0.5em)
-  computes mask-size: calc(10px - 0.5em) calc(10px + 0.5em)
-css/css-multicol/parsing/column-rule-width-computed.html
-  computes column-rule-width: calc(10px - 0.5em)
-css/css-multicol/parsing/column-width-computed.html
-  computes column-width: calc(10px - 0.5em)
 css/css-overflow/parsing/overflow-computed.html
   computes overflow: auto visible
   computes overflow: hidden visible
@@ -584,10 +543,6 @@ css/css-scroll-snap/parsing/scroll-padding-block-inline-computed.html
   computes scroll-padding-block: calc(10px - 0.5em)
   computes scroll-padding-inline: calc(10px - 0.5em)
 css/css-scroll-snap/parsing/scroll-padding-computed.html
-  computes scroll-padding-top: calc(10px - 0.5em)
-  computes scroll-padding-right: calc(10px - 0.5em)
-  computes scroll-padding-bottom: calc(10px - 0.5em)
-  computes scroll-padding-left: calc(10px - 0.5em)
   computes scroll-padding: calc(10px - 0.5em)
 css/css-shapes/parsing/shape-image-threshold-computed.html
   computes shape-image-threshold: 50%
@@ -609,17 +564,6 @@ css/css-size-adjust/parsing/text-size-adjust-computed.html
   computes text-size-adjust: none
 css/css-sizing/contain-intrinsic-size/parsing/contain-intrinsic-size-computed.html
   computes contain-intrinsic-size: inherit
-css/css-sizing/parsing/max-height-computed.html
-  computes max-height: calc(10px - 0.5em)
-css/css-sizing/parsing/max-width-computed.html
-  computes max-width: calc(10px - 0.5em)
-css/css-sizing/parsing/min-height-computed.html
-  computes min-height: calc(10px - 0.5em)
-css/css-sizing/parsing/min-width-computed.html
-  computes min-width: calc(10px - 0.5em)
-css/css-tables/parsing/border-spacing-computed.html
-  computes border-spacing: calc(10px + 0.5em) calc(10px - 0.5em)
-  computes border-spacing: calc(10px - 0.5em) calc(10px + 0.5em)
 css/css-text-decor/parsing/text-decoration-inset-computed.html
   computes text-decoration-inset: -1ch -1ch
   computes text-decoration-inset: 1ch -1ch
@@ -639,14 +583,10 @@ css/css-text-decor/parsing/text-emphasis-style-computed-vertical-lr.html
   computes text-emphasis-style: open
 css/css-text-decor/parsing/text-emphasis-style-computed.html
   computes text-emphasis-style: filled circle
-css/css-text-decor/text-shadow/parsing/text-shadow-computed.html
-  computes text-shadow: calc(-0.5em + 10px) calc(-0.5em + 10px) calc(-0.5em + 10px)
 css/css-text/parsing/hyphenate-limit-chars-computed.html
   computes hyphenate-limit-chars: 5 2 calc(3.1)
 css/css-text/parsing/letter-spacing-computed.html
   computes letter-spacing: calc(10px - (5% + 10%)
-css/css-text/parsing/tab-size-computed.html
-  computes tab-size: calc(10px - 0.5em)
 css/css-text/parsing/text-fit-computed.html
   computes text-fit: grow consistent
   computes text-fit: grow consistent 300%
@@ -679,7 +619,6 @@ css/css-ui/accent-color-computed.html
   computes accent-color: currentcolor
 css/css-ui/parsing/outline-width-computed.html
   computes outline-width: 2.5px
-  computes outline-width: calc(10px - 0.5em)
 css/css-values/calc-infinity-nan-computed.html
   computes width: calc(NaN * 1%)
   computes width: min(50%, NaN * 1px)
