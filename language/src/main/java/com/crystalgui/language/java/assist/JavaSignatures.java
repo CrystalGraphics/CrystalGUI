@@ -1016,6 +1016,14 @@ public final class JavaSignatures {
         return qualified;
     }
 
+    /** What the file {@code binding} is declared in is for: its outermost type's kind. */
+    @Nullable
+    private static SymbolKind fileKindOf(IBinding binding) {
+        ITypeBinding type = declaringTypeOf(binding);
+        while (type != null && type.getDeclaringClass() != null) type = type.getDeclaringClass();
+        return type == null ? null : kindOf(type);
+    }
+
     private static ITypeBinding declaringTypeOf(IBinding binding) {
         if (binding instanceof ITypeBinding) return (ITypeBinding) binding;
         if (binding instanceof IMethodBinding) return ((IMethodBinding) binding).getDeclaringClass();
@@ -1063,7 +1071,7 @@ public final class JavaSignatures {
         ASTNode declaration = source.unit().findDeclaringNode(key);
         if (declaration == null) return null;
         DeclarationSite site = siteOf(source.unit(), declaration, topLevel, source.workspacePath());
-        return site == null ? null : site.from(source.origin());
+        return site == null ? null : site.from(source.origin()).declaring(fileKindOf(binding));
     }
 
     /**
@@ -1101,7 +1109,7 @@ public final class JavaSignatures {
         // method declared", and the top of the file is where every member of every sourceless class used
         // to arrive. @see DeclarationSite#member
         DeclarationSite site = DeclarationSite.inLibraryMember(topLevel, memberNameOf(binding));
-        return site == null ? null : site.from("decompiled");
+        return site == null ? null : site.from("decompiled").declaring(fileKindOf(binding));
     }
 
     /**

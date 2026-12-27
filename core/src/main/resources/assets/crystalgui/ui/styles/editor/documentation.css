@@ -218,6 +218,7 @@ documentationpopup {
         width: 22px;
         height: 22px;
         flex-shrink: 0;
+        margin-right: 0;
     }
 
     .documentation-footer-text {

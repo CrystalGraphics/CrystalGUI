@@ -11,6 +11,7 @@ import com.crystalgui.language.engine.bridge.SourceAnalyzer;
 import com.crystalgui.text.TextPoint;
 import com.crystalgui.text.lang.DeclarationSite;
 import com.crystalgui.text.lang.SymbolInfo;
+import com.crystalgui.text.lang.SymbolKind;
 
 import org.junit.Assume;
 import org.junit.BeforeClass;
@@ -109,6 +110,7 @@ public class DecompiledMemberSiteTest {
         assertNotNull("a nested type was given nowhere to go", site);
         assertTrue(site.isLibrary());
         assertEquals("a nested type must say which member to land on", "Result", site.member());
+        assertEquals("the file is for the interface it is nested in", SymbolKind.INTERFACE, site.declares());
     }
 
     /** ...and a TOP-LEVEL type names none, because the top of the file is where its declaration is. */
