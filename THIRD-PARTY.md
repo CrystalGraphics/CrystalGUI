@@ -313,6 +313,11 @@ reversing rule of Blink's `CSSAnimations::CalculateTransitionUpdateForPropertyHa
 (`third_party/blink/renderer/core/animation/css/css_animations.cc`): a transition sent back to where it started is
 shortened by how far it had gone — Copyright 2013 Google Inc., licensed BSD-3-Clause.
 
+## Chromium — how a wheel notch scrolls (BSD-3-Clause)
+
+`ScrollState` takes a notch's time, and how it shortens as the scroll falls behind the wheel, from
+`cc/animation/scroll_offset_animation_curve.cc` — Copyright The Chromium Authors, licensed BSD-3-Clause.
+
 ## Chromium — word movement (BSD-3-Clause, BSD-2-Clause)
 
 `core/src/main/java/com/crystalgui/text/PageWords.java` ports Blink's `position_units_word.cc` and the word side a

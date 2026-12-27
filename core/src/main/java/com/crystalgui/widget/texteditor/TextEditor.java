@@ -1984,6 +1984,12 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
         return this;
     }
 
+    /** Three of its own lines, as IntelliJ's, whatever the font size. */
+    @Override
+    protected float wheelStep() {
+        return WHEEL_LINES * lineHeight();
+    }
+
     /**
      * The height of one row, in pixels.
      *

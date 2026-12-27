@@ -81,11 +81,29 @@ public final class ScrollState {
         placed = true;
         float[] to = {left, top};
         ScrollSnap.snap(box, aimLeft(), aimTop(), to, relative);
-        move(box, to[0], to[1]);
+        move(box, to[0], to[1], relative);
     }
 
     /** To an offset already decided, as the style's {@code scroll-behavior} says. */
     void move(Box box, float left, float top) {
+        move(box, left, top, false);
+    }
+
+    /**
+     * How long a notch takes when it leaves {@code left} and {@code top} still to go: the further behind the wheel, the
+     * quicker, to half the time, and never longer than its speed needs, or it would overshoot and come back.
+     * Chromium's {@code ScrollOffsetAnimationCurve}, {@code kInverseDelta} (BSD-3-Clause, {@code THIRD-PARTY.md}).
+     */
+    private float notchDuration(float full, float left, float top) {
+        boolean across = Math.abs(left) > Math.abs(top);
+        float far = across ? left : top;
+        float behind = Math.max(0f, Math.min(1f, (Math.abs(far) - 120f) / 360f));
+        float duration = full * (1f - 0.5f * behind);
+        float speed = moving() ? motion.velocity(across ? 0 : 1) : 0f;
+        return speed * far > 0f ? Math.min(duration, far / speed * 2.5f) : duration;
+    }
+
+    private void move(Box box, float left, float top, boolean notch) {
         left = Math.max(box.minScrollLeft(), Math.min(box.maxScrollLeft(), left));
         top = Math.max(0f, Math.min(box.maxScrollTop(), top));
         if (moving() && left == aimLeft() && top == aimTop()) return;
@@ -102,6 +120,7 @@ public final class ScrollState {
             motion = new AnimatedValue(of, this::step, wroteLeft, wroteTop).threshold(0.5f);
         }
         float duration = Math.max(0.01f, of.computedStyle().get(StylePropertyRegistry.SCROLL_DURATION));
+        if (notch) duration = notchDuration(duration, left - of.scrollLeft(), top - of.scrollTop());
         motion.animateTo(duration, CgEasings.EASE_IN_OUT, left, top);
     }
 

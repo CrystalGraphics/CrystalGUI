@@ -25,7 +25,7 @@
 /* :where() keeps these weak, so any element's own padding rule beats them */
 :where(:state(scroll-view)) {
     scroll-behavior: smooth;
-    scroll-duration: 0.18s;
+    scroll-duration: 0.2s;
 
     &:state(gutter) {
         padding-right: var(--scrollbar-gutter);

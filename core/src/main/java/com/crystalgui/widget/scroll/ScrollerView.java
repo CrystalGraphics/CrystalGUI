@@ -316,8 +316,6 @@ public class ScrollerView extends UIElement implements ViewState {
             // the gesture and the binding never fired. Plain and Shift+wheel stay ours.
             if (KeyStroke.hasMod(modifiers)) return;
 
-            float delta = event.getScroll() * WHEEL_PIXELS_PER_NOTCH;
-
             // Shift+wheel scrolls horizontally — the convention everywhere, and the only way to reach
             // a horizontal overflow with a plain vertical wheel.
             boolean horizontal = CgModifiers.hasShift(modifiers);
@@ -326,6 +324,10 @@ public class ScrollerView extends UIElement implements ViewState {
             // Otherwise a horizontal-only strip (a tab bar, a toolbar) simply ignores the wheel and
             // looks broken — you'd have to know to hold shift. Browsers do the same.
             if (!horizontal && maxScrollTop() <= 0f && horizontalRange() > 0f) horizontal = true;
+
+            Box shown = box();
+            float view = shown == null ? 0f : horizontal ? shown.clientWidth() : shown.clientHeight();
+            float delta = event.getScroll() * Math.min(wheelStep(), Math.max(1f, view * WHEEL_MOST_OF_VIEW));
 
             // THE GESTURE BELONGS TO ONE VIEW. A view further out holding it lets this one pass the wheel on
             // untouched; this one holding it keeps it even at the end. @see Input#wheelLatch
@@ -636,12 +638,31 @@ public class ScrollerView extends UIElement implements ViewState {
         bar.setValue(value);
     }
 
-    /** One "line" — what a single scrollbar-arrow click moves. Matches the wheel's per-notch step. */
+    /** What a single scrollbar-arrow click moves. */
     private static final float LINE_HEIGHT_PX = 80f;
 
     /** Wheel deltas arrive already normalised to this engine's top-left-origin convention (same sign
      * as Y), so a positive notch is wheel-DOWN and increases scrollTop. */
-    private static final float WHEEL_PIXELS_PER_NOTCH = 40f;
+    private static final float WHEEL_PIXELS_PER_NOTCH = 100f;
+
+    /** How many lines of text one wheel notch moves: Windows' default. */
+    protected static final int WHEEL_LINES = 3;
+
+    /** How far a notch goes at most, as a share of the view, so what was at its edge stays in sight: Chromium's. */
+    private static final float WHEEL_MOST_OF_VIEW = 0.875f;
+
+    /**
+     * How far one wheel notch scrolls, in pixels: Chrome's 100. A view with lines of its own answers three of those.
+     *
+     * <pre>{@code
+     * protected float wheelStep() {
+     *     return WHEEL_LINES * lineHeight();
+     * }
+     * }</pre>
+     */
+    protected float wheelStep() {
+        return WHEEL_PIXELS_PER_NOTCH;
+    }
 
     /**
      * Scrolls, and keeps the bars with it.

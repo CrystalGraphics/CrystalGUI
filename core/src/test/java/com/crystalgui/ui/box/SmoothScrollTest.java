@@ -66,4 +66,18 @@ public class SmoothScrollTest extends UiDocumentTestBase {
         for (int f = 0; f < 40; f++) frame();
         assertEquals("the smooth scroll gave way", 40f, list.scrollTop(), 0f);
     }
+
+    /** Far behind the wheel it hurries, and it never runs past the end to come back. */
+    @Test
+    public void aLongWayBehindItTakesHalfTheTime() {
+        UIElement list = list();
+        list.scrollBy(0, 1000);
+        float last = 0f;
+        for (int f = 0; f < 11; f++) {
+            frame();
+            assertTrue("it went back from " + last + " to " + list.scrollTop(), list.scrollTop() >= last);
+            last = list.scrollTop();
+        }
+        assertEquals("in 0.15 s of its 0.3", 1000f, last, 0.5f);
+    }
 }
