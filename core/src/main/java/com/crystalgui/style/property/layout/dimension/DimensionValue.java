@@ -32,7 +32,11 @@ public class DimensionValue extends StyleValue<TaffyDimension> implements FontRe
         super(rawValue);
         this.emMultiple = FontRelative.multipleIn(rawValue);
         this.mixesEm = Float.isNaN(emMultiple) && rawValue.indexOf('(') >= 0 && FontRelative.mentionsEm(rawValue)
-                && CssMath.is(rawValue.trim().toLowerCase(Locale.ROOT));
+                && isMath(rawValue.trim().toLowerCase(Locale.ROOT));
+    }
+
+    private static boolean isMath(String value) {
+        return value.startsWith("calc-size(") || CssMath.is(value);
     }
 
     /** {@code em} inside a mix, as in {@code calc(100% - 2em)}: pixels first, then the mix. Asked every frame. */
