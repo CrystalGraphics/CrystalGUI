@@ -10,6 +10,7 @@ import com.crystalgui.ui.input.FocusPolicy;
 import com.crystalgui.widget.composite.ActionButton;
 import com.crystalgui.widget.control.Slider;
 import com.crystalgui.widget.control.TextField;
+import com.crystalgui.widget.overlay.ContextMenu;
 import com.crystalgui.widget.text.UIText;
 
 import java.util.Locale;
@@ -110,7 +111,7 @@ final class PicturePlayer extends UIElement {
         });
         frames.addClass("picture-player-of");
 
-        speed = ActionButton.menu("Speed", PictureCommands.SPEED_MENU).context(canvas);
+        speed = ActionButton.menu("Speed", () -> ContextMenu.of(PictureCommands.SPEED_MENU).styled("picture-player-menu")).context(canvas);
         speed.addClass("picture-player-speed");
         // The mark would sit on its text
         speed.setDropdownMark(false);
