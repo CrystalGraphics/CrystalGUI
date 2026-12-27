@@ -301,4 +301,19 @@ public class InlineLayoutTest {
         styled(".p { width: 300px; font-size: 20px; } .i, .i text { display: inline; } .i::before { content: \"a\"; }", p);
         assertTrue(p.box().height() < 40f);
     }
+
+    /** A sync of the whole tree visits the outer inline element too, and must leave its line's marks alone. */
+    @Test
+    public void theTextOfNestedInlineElementsIsTheLinesToDraw() {
+        UIElement p = new UIElement().addClass("p");
+        UIElement outer = new UIElement().addClass("in"), inner = new UIElement().addClass("in");
+        UIText text = new UIText("words");
+        text.addClass("in");
+        inner.append(text);
+        outer.append(inner);
+        p.append(outer);
+        styled(".p { display: block; width: 300px; } .in { display: inline; }", p);
+        assertTrue(inner.box().isInline());
+        assertTrue(text.box().isInline());
+    }
 }
