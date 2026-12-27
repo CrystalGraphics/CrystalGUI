@@ -47,6 +47,16 @@ final class MatrixBlend {
         return out;
     }
 
+    /** Two matrices accumulated, or null where either cannot be taken apart. */
+    @Nullable
+    static Transform.Op accumulate(Transform.Op under, Transform.Op over) {
+        Parts x = Parts.of(matrix(List.of(under), 0f, 0f)), y = Parts.of(matrix(List.of(over), 0f, 0f));
+        if (x == null || y == null) return null;
+        List<Float> sixteen = new ArrayList<>(16);
+        for (float cell : x.plus(y).compose().get(new float[16])) sixteen.add(cell);
+        return Transform.Op.matrix3d(sixteen);
+    }
+
     /** Whether {@code op} is a matrix that cannot be taken apart. */
     static boolean flattens(Transform.Op op) {
         return op.kind() == Transform.Kind.MATRIX_3D && Parts.of(matrix(List.of(op), 0f, 0f)) == null;
@@ -124,6 +134,15 @@ final class MatrixBlend {
                     new Quaternionf(rotation).slerp(other.rotation, t),
                     new Vector3f(skew).lerp(other.skew, t),
                     new Vector3f(scale).lerp(other.scale, t));
+        }
+
+        /** Part by part, as CSS accumulates two matrices: scales and the perspective's last term add less one. */
+        Parts plus(Parts other) {
+            return new Parts(new Vector4f(perspective).add(other.perspective).sub(0f, 0f, 0f, 1f),
+                    new Vector3f(translation).add(other.translation),
+                    new Quaternionf(rotation).mul(other.rotation),
+                    new Vector3f(skew).add(other.skew),
+                    new Vector3f(scale).add(other.scale).sub(1f, 1f, 1f));
         }
 
         Matrix4f compose() {

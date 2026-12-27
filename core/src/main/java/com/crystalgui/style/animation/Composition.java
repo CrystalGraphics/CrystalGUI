@@ -288,6 +288,8 @@ final class Composition {
                 return Transform.Op.scaleZ(a.fx() + b.fx() - 1f);
             case ROTATE:
                 return Transform.Op.rotate(a.fx() + b.fx());
+            case MATRIX_3D:
+                return Transform.Op.accumulatedMatrix(a, b);
             case SKEW:
                 return Transform.Op.skew(a.fx() + b.fx(), a.fy() + b.fy());
             case TRANSLATE_Z:

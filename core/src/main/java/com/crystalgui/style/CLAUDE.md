@@ -525,5 +525,5 @@ and a field-per-function decomposition cannot represent the difference at all.
   sees.
 - **In perspective the canvas cannot draw a box**: `BoxPainter` draws it flat into `CgCanvas.projectedLayer`. A box's
   `worldToLocal` is then its plane's inverse, so divide by `w` (`Transform2D.flat`) wherever a point goes through it.
-- Divergences: `matrix()` is read as the functions composing to it; axis variants (`translateX`) **collapse** into their
+- Divergences: axis variants (`translateX`) **collapse** into their
   two-argument form at parse time, so they interpolate against each other instead of snapping.

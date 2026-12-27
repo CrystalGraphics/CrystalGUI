@@ -96,20 +96,8 @@ public class TransformValue extends StyleValue<Transform> implements FontRelativ
             if (each == null || args.get(i).trim().endsWith("%")) return false;
             m[i] = each;
         }
-        float a = m[0], b = m[1], c = m[2], d = m[3];
-        // One that flattens has no rotation or skew to read, and CSS blends nothing with it: it stays a matrix
-        if (Math.abs(a * d - b * c) < 1e-6f) {
-            into.add(Transform.Op.matrix3d(List.of(a, b, 0f, 0f, c, d, 0f, 0f, 0f, 0f, 1f, 0f, m[4], m[5], 0f, 1f)));
-            return true;
-        }
-        float sx = (float) Math.hypot(a, b);
-        float angle = (float) Math.atan2(b, a);
-        float cos = (float) Math.cos(angle), sin = (float) Math.sin(angle);
-        float shear = cos * c + sin * d, sy = -sin * c + cos * d;
-        into.add(Transform.Op.translate(LengthPercent.px(m[4]), LengthPercent.px(m[5])));
-        if (angle != 0f) into.add(Transform.Op.rotate(angle));
-        if (shear != 0f && sy != 0f) into.add(Transform.Op.skew((float) Math.atan(shear / sy), 0f));
-        into.add(Transform.Op.scale(sx, sy));
+        // Kept as a matrix: CSS takes each apart to blend or accumulate it, which its functions cannot say
+        into.add(Transform.Op.matrix3d(List.of(m[0], m[1], 0f, 0f, m[2], m[3], 0f, 0f, 0f, 0f, 1f, 0f, m[4], m[5], 0f, 1f)));
         return true;
     }
 

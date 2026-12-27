@@ -32,8 +32,8 @@ import java.util.List;
  *
  * <h3>Known divergences from CSS</h3>
  * <ul>
- *   <li>{@code matrix()} is read as the translate, rotate, skewX and scale composing to it, so it writes back as
- *       those. {@code matrix3d()} is kept as its sixteen numbers, and blends as a matrix.</li>
+ *   <li>{@code matrix()} and {@code matrix3d()} are one function kept as sixteen numbers, which blends as a matrix;
+ *       one that is flat writes back as {@code matrix()}.</li>
  *   <li>The axis variants <b>collapse</b> into their two-argument form at parse time —
  *       {@code translateX(5px)} becomes {@code translate(5px, 0)}. CSS keeps them distinct so that
  *       interpolation only matches identical function names; collapsing means {@code translateX(10px)}
@@ -131,6 +131,14 @@ public final class Transform {
 
         public static Op matrix3d(List<Float> sixteen) {
             return new Op(Kind.MATRIX_3D, LengthPercent.ZERO, LengthPercent.ZERO, 0f, 0f, List.copyOf(sixteen));
+        }
+
+        /**
+         * Two {@link #matrix3d}s as {@code animation-composition: accumulate} has them, their parts added; null where
+         * either cannot be taken apart.
+         */
+        public static Op accumulatedMatrix(Op under, Op over) {
+            return MatrixBlend.accumulate(under, over);
         }
 
         public static Op translate(LengthPercent x, LengthPercent y) {
@@ -329,6 +337,12 @@ public final class Transform {
         return ops.hashCode();
     }
 
+    /** Whether sixteen numbers move nothing out of the plane, so six of them say it all. */
+    private static boolean flat(List<Float> c) {
+        return c.get(2) == 0f && c.get(3) == 0f && c.get(6) == 0f && c.get(7) == 0f && c.get(8) == 0f && c.get(9) == 0f
+                && c.get(10) == 1f && c.get(11) == 0f && c.get(14) == 0f && c.get(15) == 1f;
+    }
+
     @Override
     public String toString() {
         if (ops.isEmpty()) return "none";
@@ -348,8 +362,13 @@ public final class Transform {
                         .append(", ").append(op.fy()).append(", ").append(op.fx()).append("rad)");
                 case PERSPECTIVE -> sb.append("perspective(").append(op.fx() == 0f ? "none" : op.fx() + "px").append(')');
                 case MATRIX_3D -> {
-                    sb.append("matrix3d(");
-                    for (int i = 0; i < 16; i++) sb.append(i == 0 ? "" : ", ").append(op.cells().get(i));
+                    boolean flat = flat(op.cells());
+                    sb.append(flat ? "matrix(" : "matrix3d(");
+                    for (int i = 0, written = 0; i < 16; i++) {
+                        // A flat one's six: the x, y and translation of its first, second and last columns
+                        if (flat && (i % 4 > 1 || i / 4 == 2)) continue;
+                        sb.append(written++ == 0 ? "" : ", ").append(op.cells().get(i));
+                    }
                     sb.append(')');
                 }
             }
