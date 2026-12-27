@@ -1422,7 +1422,8 @@ public final class AnimationEngine {
      * keyword, so no end is measured here.
      */
     private static Object limit(Styleable element, StyleProperty<?> property, Object value, Object other) {
-        if (property != LayoutProperties.MIN_WIDTH && property != LayoutProperties.MIN_HEIGHT
+        if (property != LayoutProperties.WIDTH && property != LayoutProperties.HEIGHT
+                && property != LayoutProperties.MIN_WIDTH && property != LayoutProperties.MIN_HEIGHT
                 && property != LayoutProperties.MAX_WIDTH && property != LayoutProperties.MAX_HEIGHT) return value;
         if (!(value instanceof TaffyDimension size) || CalcSize.is(size) || !keyword(size)) return value;
         // A maximum's `auto` is CSS's `none`, which has nothing between it and a length
