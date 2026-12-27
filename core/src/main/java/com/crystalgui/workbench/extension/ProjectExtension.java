@@ -6,6 +6,8 @@ import java.util.Set;
 
 import javax.annotation.Nullable;
 
+import com.crystalgui.style.CssDefaults;
+import com.crystalgui.ui.dom.Attribute;
 import com.google.gson.JsonElement;
 
 import com.crystalgraphics.serialization.CgStateMap;
@@ -64,6 +66,7 @@ public final class ProjectExtension implements WorkbenchExtension {
     public Disposable activate(WorkbenchContext workbench) {
         ProjectFileTree tree = new ProjectFileTree(workbench.workspace(),
                 workbench.projectListing(), workbench.decorations());
+        tree.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         // At construction, not on the first frame with a window: the registry is global, so there is
         // nothing left to wait for.
         tree.setContextMenu(Commands.process(), ExplorerCommands::menu);

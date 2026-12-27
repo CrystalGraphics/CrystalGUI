@@ -1,6 +1,7 @@
 package com.crystalgui.workbench.preview;
 
 import com.crystalgraphics.serialization.CgStateMap;
+import com.crystalgui.workbench.dock.panel.ContributedContent;
 import com.crystalgui.core.command.Command;
 import com.crystalgui.core.command.CommandContext;
 import com.crystalgui.core.command.Commands;
@@ -8,6 +9,8 @@ import com.crystalgui.core.command.MenuId;
 import com.crystalgui.core.data.DataKey;
 import com.crystalgui.core.data.DataProvider;
 import com.crystalgui.document.DocumentEditor;
+import com.crystalgui.style.CssDefaults;
+import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.composite.ActionButton;
 import com.crystalgui.widget.layout.SplitView;
@@ -57,8 +60,9 @@ public final class PreviewSplit implements DocumentEditor {
         this.chosen = chosen;
         this.turned = turned;
         text.view().addClass("file-preview-text");
-        root.first(text.view()).second(preview.view());
+        root.first(text.view()).second(ContributedContent.hosted(preview.view()));
         root.addClass(CLASS);
+        root.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         // Over 1 each: a lone pane that grows by less than 1 leaves the rest of the tab empty
         root.setWeights(50f, 50f);
         for (PreviewLayout each : PreviewLayout.values()) {

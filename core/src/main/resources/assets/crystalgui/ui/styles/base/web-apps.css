@@ -996,3 +996,68 @@ hierarchypanel .find-bar-previous,
 hierarchypanel .search-option {
     min-width: 0;
 }
+
+/* The canvas fills what its bar leaves, wherever the pane is put */
+builderpane {
+    display: flex;
+    box-sizing: border-box;
+    min-width: 0;
+    min-height: 0;
+}
+
+/* A preview and a graph fill their pane, and their bars stay one row */
+.picture-preview,
+.picture-stage,
+.picture-toolbar,
+.picture-toolbar-split,
+shadergrapheditor,
+shadergrapheditor > .shader-content,
+shadergrapheditor graphview {
+    display: flex;
+    box-sizing: border-box;
+    min-width: 0;
+    min-height: 0;
+}
+
+.picture-preview,
+.picture-stage,
+shadergrapheditor,
+shadergrapheditor > .shader-content {
+    flex-direction: column;
+}
+
+.picture-stage,
+.picture-stage > canvasview,
+.picture-stage > canvasview > .canvas-content {
+    position-scheme: none;
+}
+
+/* A film's controls: their rows come from their own sheet, and their absolute parts are placed against them */
+.picture-player,
+.picture-player-buttons,
+.picture-player-time,
+.picture-player-track,
+.picture-player-marks,
+.picture-player-peek,
+.picture-player-frames {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    min-width: 0;
+    min-height: 0;
+    position-scheme: none;
+}
+
+/* The history panel stacks its head over its cards, wherever it is put */
+notificationsview,
+.notifications-head,
+.notifications-title,
+.notifications-clear,
+.notifications-list,
+.notifications-empty {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    min-width: 0;
+    min-height: 0;
+}
