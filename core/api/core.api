@@ -20965,6 +20965,7 @@ com/crystalgui/widget/collection/list/ListView
   method public tickFrame (FLcom/crystalgui/core/signal/Connection;)V
   method public toggle (I)Lcom/crystalgui/widget/collection/list/ListView;
   method public updateWindow ()V
+  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
   method public,static getDEFAULT_ROW_HEIGHT ()F
   method public,static setDefaultContextMenuInstaller (Ljava/util/function/Consumer;)V
 com/crystalgui/widget/collection/list/RowEditing
@@ -21053,6 +21054,7 @@ com/crystalgui/widget/collection/table/TableView
   method public resizeColumnTo (Lcom/crystalgui/widget/collection/table/TableColumn;F)Lcom/crystalgui/widget/collection/table/TableView;
   method public resolvedWidths ()Ljava/util/List;
   method public toggleSort (Lcom/crystalgui/widget/collection/table/TableColumn;)Lcom/crystalgui/widget/collection/table/TableView;
+  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
 com/crystalgui/widget/collection/tree/TreeClipboard
   access public,final
   extends java/lang/Object
@@ -21279,6 +21281,7 @@ com/crystalgui/widget/collection/tree/TreeView
   method public toggleExpanded (Ljava/lang/Object;)Lcom/crystalgui/widget/collection/tree/TreeView;
   method public toggleExpandedAt (I)Lcom/crystalgui/widget/collection/tree/TreeView;
   method public visibleRows ()Ljava/util/List;
+  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
 com/crystalgui/widget/collection/tree/TreeViewCommands
   access public,final
   extends java/lang/Object
