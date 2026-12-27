@@ -200,6 +200,12 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
     private final HighlightRegistry highlights =
             new HighlightRegistry(registry -> invalidateShaping());
 
+    /** As when a scheme's colours are edited: the ranges stay, and what they are drawn with does not. */
+    @Override
+    public void highlightStylesChanged() {
+        if (!highlights.entries().isEmpty()) invalidateShaping();
+    }
+
     // ── The retained paragraph, and everything it was shaped for ─────────────
     //
     // The memo key is every input to shaping, and each entry earned its place. Text and family are

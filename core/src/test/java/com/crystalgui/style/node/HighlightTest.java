@@ -461,4 +461,21 @@ public class HighlightTest extends UiDocumentTestBase {
         assertEquals(0, text.highlightBandCount());
     }
 
+
+    /** A scheme edited while its text is on the screen: only a variable its highlights read has changed. */
+    @Test
+    public void aHighlightWhoseVariableChangesIsDrawnAgain() {
+        UIText text = build(SENTENCE, "text::highlight(code) { color: var(--code); }");
+        root.setVariable("--code", "#ff0000");
+        text.highlights().set("code", TextRange.of(0, 3));
+        settle();
+        settle();
+        long was = text.box().innerRevision();
+        settle();
+        assertEquals("nothing changed", was, text.box().innerRevision());
+
+        root.setVariable("--code", "#00ff00");
+        settle();
+        assertNotEquals("the text was not drawn again", was, text.box().innerRevision());
+    }
 }

@@ -42,6 +42,10 @@ public interface Styleable extends StyleScope {
     boolean hasClass(String className);
 
     /** One of its CSS animations started, began another iteration or ended. */
+    /** Some {@code ::highlight()} style of its own is another one, though no value of the element's is. */
+    default void highlightStylesChanged() {
+    }
+
     /** Its {@code ::before} or {@code ::after} style is another one: whoever draws them lays itself out again. */
     default void generatedContentChanged() {
     }

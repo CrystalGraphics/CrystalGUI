@@ -1588,6 +1588,8 @@ public final class StyleEngine {
             element.generatedContentChanged();
         }
         if (controls(element, before == null ? null : before.resolved(), resolved)) element.scrollControlsChanged();
+        Map<String, HighlightStyle> painted = before == null ? null : before.resolved().highlights();
+        if (painted != resolved.highlights() && !Objects.equals(painted, resolved.highlights())) element.highlightStylesChanged();
     }
 
     /** CSS's {@code medium}. */
