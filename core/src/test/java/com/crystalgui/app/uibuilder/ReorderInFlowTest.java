@@ -74,6 +74,7 @@ public class ReorderInFlowTest extends UiDocumentTestBase {
         UIElement host = new UIElement().layout(l -> l.width(400).height(300));
         host.append(editor.view());
         document.append(host);
+        withDefaultStyles();
         document.update(W, H);
     }
 
