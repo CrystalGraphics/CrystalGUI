@@ -310,14 +310,14 @@ public final class MarkdownHtml {
                 String kind = alert.getType().toLowerCase(Locale.ROOT);
                 page.line();
                 at(alert);
-                page.start("div", new HtmlAttribute("class", "markdown-alert markdown-alert-" + kind)).line();
+                page.start("blockquote", new HtmlAttribute("class", "markdown-alert markdown-alert-" + kind)).line();
                 page.start("p", new HtmlAttribute("class", "markdown-alert-title"));
                 if (alert.getFirstChild() instanceof AlertTitle title) visitChildren(title);
                 else page.text(kind.substring(0, 1).toUpperCase(Locale.ROOT) + kind.substring(1));
                 page.end("p").line();
                 visitChildren(alert);
                 at(alert);
-                page.line().end("div").line();
+                page.line().end("blockquote").line();
             }
             // A footnote is written where it is named, or not at all
         }

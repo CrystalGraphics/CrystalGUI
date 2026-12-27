@@ -1,0 +1,173 @@
+/*
+ * Markdown as IntelliJ shows it: the Markdown plugin's default.css and the rules PreviewLAFThemeStyles makes, with the
+ * theme's own variables for colours, so a change of theme or editor scheme changes the page at once.
+ *
+ *   --markdown-font-size          the size of a paragraph; everything else is in proportion
+ *   .code > pre > .copy           on a block of code, while it is pointed at
+ *   .markdown-alert-note          and tip, important, warning, caution: their colour and icon
+ *
+ * Copyright (c) JetBrains and Sindre Sorhus, MIT (THIRD-PARTY.md). The alerts' icons are GitHub's Octicons, MIT.
+ */
+
+:root {
+    --markdown-font-size: var(--font-size-body);
+    --markdown-separator: var(--border-strong);
+    --markdown-fence: light-dark(rgba(212, 222, 231, 0.25), rgba(212, 222, 231, 0.1));
+    --markdown-mono: "JetBrains Mono", Consolas, "Liberation Mono", Menlo, Courier, monospace;
+}
+
+body {
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: var(--markdown-font-size);
+    line-height: 1.6;
+    overflow-wrap: break-word;
+    margin: 0 2em;
+    background-color: var(--editor-bg);
+    color: var(--editor-fg);
+}
+
+body * { box-sizing: border-box; }
+body > *:first-child { margin-top: 0 !important; }
+body > *:last-child { margin-bottom: 0 !important; }
+
+strong { font-weight: bold; }
+mark { background-color: var(--find-match-bg); color: inherit; }
+
+a { color: var(--link); text-decoration: none; }
+a:hover, a:active { text-decoration: underline; color: var(--link); }
+
+hr { height: 1px; padding: 0; margin: 20px 0; border: none; background-color: var(--markdown-separator); }
+
+/* ---- headings */
+
+h1, h2, h3, h4, h5, h6 { position: relative; margin-top: 1em; margin-bottom: 16px; font-weight: bold; line-height: 1.4; }
+h1 { font-size: 2.2em; padding-top: 0.6em; }
+h2 { font-size: 1.8em; line-height: 1.2; padding-top: 0.6em; }
+h3 { font-size: 1.3em; line-height: 1; padding-top: 0.6em; }
+h4, h5, h6 { font-size: 1em; }
+h6 { color: var(--fg-secondary); }
+
+/* ---- blocks */
+
+p, blockquote, ul, ol, dl, table, pre { margin-top: 16px; margin-bottom: 16px; }
+
+ul, ol { padding: 0 0 0 2em; }
+ol ol, ul ol { list-style-type: lower-roman; }
+ul ul ol, ul ol ol, ol ul ol, ol ol ol { list-style-type: lower-alpha; }
+ul ul, ul ol, ol ol, ol ul { margin-top: 0; margin-bottom: 0; }
+li > p { margin-top: 0; margin-bottom: 0; }
+
+dl { padding: 0; }
+dl dt { padding: 0; margin-top: 16px; font-size: 1em; font-style: italic; font-weight: bold; }
+dl dd { padding: 0 16px; margin-left: 0; margin-bottom: 16px; }
+
+blockquote {
+    margin: 16px 0;
+    padding: 10px 10px 10px 16px;
+    border-left: 2px solid color-mix(in srgb, var(--link) 40%, transparent);
+    border-radius: 0 3px 3px 0;
+    background-color: var(--markdown-fence);
+}
+blockquote > :first-child { margin-top: 0; }
+blockquote > :last-child { margin-bottom: 0; }
+
+table {
+    display: block;
+    width: 100%;
+    overflow: auto;
+    word-break: normal;
+    border-collapse: collapse;
+    border-spacing: 0;
+    font-size: 1em;
+}
+table th { font-weight: bold; }
+table th, table td { padding: 6px 13px; background: transparent; border: 1px solid var(--markdown-separator); }
+table tr { border: 1px solid var(--markdown-separator); }
+blockquote table th, blockquote table td { background-color: var(--editor-bg); }
+
+img { max-width: 100%; border: 0; }
+
+/* ---- code */
+
+code, kbd { font: 0.9em var(--markdown-mono); padding: 0.2em 0.4em; margin: 2px; border-radius: 3px; }
+code { font-weight: inherit; font-style: inherit; background-color: var(--markdown-fence); }
+kbd { border: 1px solid var(--markdown-separator); }
+pre {
+    font: 0.85em var(--markdown-mono);
+    padding: 16px;
+    overflow: auto;
+    line-height: 1.45;
+    border-radius: 3px;
+    background-color: var(--markdown-fence);
+}
+pre code { padding: 0; margin: 0; font-size: 100%; line-height: inherit; white-space: pre; overflow-wrap: normal; background: transparent; border: 0; }
+
+.code { display: block; position: relative; }
+.copy {
+    display: block;
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    background: url("crystalgui:ui/icons/actions/copy.svg") center / 16px 16px no-repeat var(--surface-raised);
+    opacity: 0;
+    cursor: pointer;
+}
+.code:hover > .copy { opacity: 1; }
+.copy:hover { background-color: var(--hover-bg); }
+.copy:active { background-color: var(--pressed-bg); }
+
+/* ---- task lists */
+
+input[type="checkbox"] {
+    width: 14px;
+    height: 14px;
+    margin: 0;
+    padding: 0;
+    border: 1px solid currentcolor;
+    border-radius: 3px;
+    background: transparent;
+    position: relative;
+    vertical-align: middle;
+}
+input[type="checkbox"]:checked { border-color: var(--link); background: var(--link); }
+input[type="checkbox"]:checked::after {
+    content: "";
+    position: absolute;
+    left: 3px;
+    top: 0;
+    width: 4px;
+    height: 8px;
+    border-style: solid;
+    border-color: var(--editor-bg);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+.task-list-item { list-style-type: none; }
+.task-list-item + .task-list-item { margin-top: 3px; }
+.task-list-item input { margin: 0 0.35em 0.25em -0.6em; vertical-align: middle; }
+
+/* ---- alerts and footnotes */
+
+.markdown-alert-note { --alert: var(--info); --alert-icon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8Zm8-6.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM6.5 7.75A.75.75 0 0 1 7.25 7h1a.75.75 0 0 1 .75.75v2.75h.25a.75.75 0 0 1 0 1.5h-2a.75.75 0 0 1 0-1.5h.25v-2h-.25a.75.75 0 0 1-.75-.75ZM8 6a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z'/></svg>"); }
+.markdown-alert-tip { --alert: var(--success-icon); --alert-icon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M8 1.5c-2.363 0-4 1.69-4 3.75 0 .984.424 1.625.984 2.304l.214.253c.223.264.47.556.673.848.284.411.537.896.621 1.49a.75.75 0 0 1-1.484.211c-.04-.282-.163-.547-.37-.847a8.456 8.456 0 0 0-.542-.68c-.084-.1-.173-.205-.268-.32C3.201 7.75 2.5 6.766 2.5 5.25 2.5 2.31 4.863 0 8 0s5.5 2.31 5.5 5.25c0 1.516-.701 2.5-1.328 3.259-.095.115-.184.22-.268.319-.207.245-.383.453-.541.681-.208.3-.33.565-.37.847a.751.751 0 0 1-1.485-.212c.084-.593.337-1.078.621-1.489.203-.292.45-.584.673-.848.075-.088.147-.173.213-.253.561-.679.985-1.32.985-2.304 0-2.06-1.637-3.75-4-3.75ZM5.75 12h4.5a.75.75 0 0 1 0 1.5h-4.5a.75.75 0 0 1 0-1.5ZM6 15.25a.75.75 0 0 1 .75-.75h2.5a.75.75 0 0 1 0 1.5h-2.5a.75.75 0 0 1-.75-.75Z'/></svg>"); }
+.markdown-alert-important { --alert: light-dark(#8250df, #ab7df8); --alert-icon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M0 1.75C0 .784.784 0 1.75 0h12.5C15.216 0 16 .784 16 1.75v9.5A1.75 1.75 0 0 1 14.25 13H8.06l-2.573 2.573A1.458 1.458 0 0 1 3 14.543V13H1.75A1.75 1.75 0 0 1 0 11.25Zm1.75-.25a.25.25 0 0 0-.25.25v9.5c0 .138.112.25.25.25h2a.75.75 0 0 1 .75.75v2.19l2.72-2.72a.749.749 0 0 1 .53-.22h6.5a.25.25 0 0 0 .25-.25v-9.5a.25.25 0 0 0-.25-.25Zm7 2.25v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 9a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z'/></svg>"); }
+.markdown-alert-warning { --alert: var(--warning); --alert-icon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z'/></svg>"); }
+.markdown-alert-caution { --alert: var(--error); --alert-icon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M4.47.22A.749.749 0 0 1 5 0h6c.199 0 .389.079.53.22l4.25 4.25c.141.14.22.331.22.53v6a.749.749 0 0 1-.22.53l-4.25 4.25A.749.749 0 0 1 11 16H5a.749.749 0 0 1-.53-.22L.22 11.53A.749.749 0 0 1 0 11V5c0-.199.079-.389.22-.53Zm.84 1.28L1.5 5.31v5.38l3.81 3.81h5.38l3.81-3.81V5.31L10.69 1.5ZM8 4a.75.75 0 0 1 .75.75v3.5a.75.75 0 0 1-1.5 0v-3.5A.75.75 0 0 1 8 4Zm0 8a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z'/></svg>"); }
+.markdown-alert { border-left-color: var(--alert); }
+.markdown-alert-title { display: flex; align-items: center; font-weight: bold; margin-top: 0; margin-bottom: 8px; color: var(--alert); }
+.markdown-alert-title::before {
+    content: "";
+    display: block;
+    width: 1.2em;
+    height: 1.2em;
+    margin-right: 8px;
+    flex-shrink: 0;
+    background-color: var(--alert);
+    mask: var(--alert-icon) center / contain no-repeat;
+}
+.markdown-alert-title + * { margin-top: 0; }
+
+.footnotes { margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--markdown-separator); }

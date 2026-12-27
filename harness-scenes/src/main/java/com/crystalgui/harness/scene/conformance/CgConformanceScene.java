@@ -137,7 +137,7 @@ public class CgConformanceScene implements InteractiveSceneLifecycle {
         }
     }
 
-    /** {@code index css tree}, {@code index html file} or {@code index svg path kind margin}, then {@code refs=} and {@code chrome=} where known. */
+    /** {@code index css tree}, {@code index html file}, {@code index markdown file sheet} or {@code index svg path kind margin}, then {@code refs=} and {@code chrome=} where known. */
     private void page(String[] test) {
         int index = Integer.parseInt(test[0]);
         for (String field : test) {
@@ -146,6 +146,7 @@ public class CgConformanceScene implements InteractiveSceneLifecycle {
         }
         waiting.add(test[1].equals("css") ? new HtmlPage(index, () -> ChromeTree.read(Paths.get(test[2])))
                 : test[1].equals("html") ? new HtmlPage(index, () -> HtmlPage.file(Paths.get(test[2])))
+                : test[1].equals("markdown") ? new HtmlPage(index, () -> HtmlPage.markdown(Paths.get(test[2]), Paths.get(test[3])))
                 : new SvgPage(index, root, test[2], test[3], test.length > 4 ? test[4] : "0"));
     }
 

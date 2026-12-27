@@ -15,6 +15,7 @@ import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.ShadowRoot;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.ui.dom.UINode;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -120,9 +121,14 @@ public class HtmlView extends UIElement {
             factory.fill(around, page.children());
             shadow.append(around);
         }
+        made(shadow);
         for (HtmlElement each : new HtmlElement[] {part("html"), part("body")}) if (each != null) each.onBackground(this::background);
         attach();
         return this;
+    }
+
+    /** Its elements are made, and in no document yet: for a view that adds to them. */
+    protected void made(UINode page) {
     }
 
     /** {@code html} itself, or its {@code body}. */

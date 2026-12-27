@@ -7,6 +7,8 @@ import com.crystalgui.html.element.HtmlTag;
 import com.crystalgui.html.parser.HtmlParser;
 import com.crystalgui.html.tree.HtmlNode;
 import com.crystalgui.html.view.HtmlView;
+import com.crystalgui.markdown.MarkdownHtml;
+import com.crystalgui.markdown.view.MarkdownView;
 import com.crystalgui.style.sheet.MediaQuery;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.UIDocument;
@@ -33,7 +35,10 @@ import java.util.Locale;
 final class HtmlPage implements Page, HtmlHost {
 
     /** What to show, and a sheet over a browser's own; empty for none. */
-    record Source(HtmlNode document, String css) {
+    record Source(HtmlNode document, String css, boolean markdown) {
+        Source(HtmlNode document, String css) {
+            this(document, css, false);
+        }
     }
 
     interface Reader {
@@ -54,6 +59,11 @@ final class HtmlPage implements Page, HtmlHost {
     static Source file(Path file) throws IOException {
         String text = Files.readString(file, StandardCharsets.UTF_8).replace("url(", "url(wpt:").replace("url(wpt:\"data", "url(\"data");
         return new Source(HtmlParser.document(text), "");
+    }
+
+    /** One of Markdown, and a sheet that sets the theme's variables and how far down it is. */
+    static Source markdown(Path file, Path sheet) throws IOException {
+        return new Source(MarkdownHtml.of(Files.readString(file, StandardCharsets.UTF_8)), Files.readString(sheet, StandardCharsets.UTF_8), true);
     }
 
     @Override
@@ -92,8 +102,8 @@ final class HtmlPage implements Page, HtmlHost {
     public void build(UIDocument document) throws Exception {
         document.styles().addStylesheet(Pages.STAGE_SHEET);
         UIElement top = new UIElement(), stage = new UIElement().addClass("wpt-stage");
-        view = new HtmlView(this);
         Source source = reader.read();
+        view = source.markdown() ? new MarkdownView(this) : new HtmlView(this);
         if (!source.css().isEmpty()) view.addStylesheet(HtmlView.sheet(source.css(), "a wpt test " + index));
         view.show(source.document());
         // The window: what a height of 100% is of, and as much as the page behind it paints

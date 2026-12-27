@@ -3,7 +3,7 @@
     python tools/conformance/pictures/run.py --manifest css.txt --chrome shots --out out --assets assetroot
     python tools/conformance/pictures/run.py --manifest svg.txt --chrome shots --out out --only 260,261
 
-manifest: a test a line, `index<TAB>css<TAB>tree file`, `index<TAB>html<TAB>page` or `index<TAB>svg<TAB>path<TAB>kind<TAB>margin`.
+manifest: a test a line, `index<TAB>css<TAB>tree file`, `index<TAB>html<TAB>page`, `index<TAB>markdown<TAB>page<TAB>sheet` or `index<TAB>svg<TAB>path<TAB>kind<TAB>margin`.
 chrome:   Chrome's pictures, t<index>.png and, for CSS, r<index>.png of the reference.
 out:      results.tsv (index, status, differs, inked cells, frames) and the pictures that don't match.
 
