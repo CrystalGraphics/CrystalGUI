@@ -49,7 +49,7 @@ statusbarview {
     flex-shrink: 0;
     color: var(--status-bar-item-fg);
     font-size: var(--font-size-caption);
-    white-space: nowrap;
+    white-space: pre;
 
     &.severity-error {
         color: var(--status-bar-error-fg);

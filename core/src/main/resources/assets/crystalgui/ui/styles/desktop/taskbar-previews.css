@@ -110,7 +110,7 @@ menu.jump-list:state(rising) {
     flex-shrink: 1;
     color: var(--preview-fg);
     font-size: var(--font-size-label);
-    white-space: nowrap;
+    white-space: pre;
     text-overflow: ellipsis;
 }
 

@@ -23,6 +23,7 @@ import com.crystalgui.widget.layout.TabView;
 import com.crystalgui.widget.overlay.ContextMenu;
 import com.crystalgui.widget.overlay.Tooltip;
 import com.crystalgui.workbench.dock.banner.DockBannerBar;
+import com.crystalgui.workbench.dock.panel.ContributedContent;
 import com.crystalgui.workbench.dock.drag.DockDropZone;
 import com.crystalgui.workbench.dock.drag.DockDropZones;
 import com.crystalgui.workbench.dock.layout.DockLeaf;
@@ -707,7 +708,7 @@ public class DockGroup extends UIElement {
         }
 
         UIElement host = content.get(active);
-        if (host != null) host.setOnlyChild(pane.view());
+        if (host != null) host.setOnlyChild(ContributedContent.hosted(pane.view()));
     }
 
     /**
@@ -880,7 +881,7 @@ public class DockGroup extends UIElement {
             return host;
         }
         UIElement built = area.registry().create(ref);
-        if (built != null) return built;
+        if (built != null) return ContributedContent.hosted(built);
         // An unbuildable panel is shown as an empty box rather than skipped: a tab with nothing
         // behind it is visible and reportable, while a silently absent tab looks like the layout
         // failed to restore.

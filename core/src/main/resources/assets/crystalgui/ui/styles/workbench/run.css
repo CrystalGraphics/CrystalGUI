@@ -38,7 +38,7 @@ runpanel {
     padding-left: 12px;
     padding-right: 12px;
     color: var(--run-notice-fg);
-    white-space: nowrap;
+    white-space: pre;
     text-overflow: ellipsis;
 }
 
@@ -220,7 +220,7 @@ runrail {
     flex-grow: 1;
     color: var(--run-rail-fg);
     font-size: var(--font-size-label);
-    white-space: nowrap;
+    white-space: pre;
     text-overflow: ellipsis;
 }
 
@@ -228,7 +228,7 @@ runrail {
     flex-shrink: 0;
     color: var(--run-rail-time-fg);
     font-size: var(--font-size-small);
-    white-space: nowrap;
+    white-space: pre;
 }
 
 /* ── The output ──────────────────────────────────────────────────────── */

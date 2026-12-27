@@ -30,7 +30,9 @@ problemspanel {
 }
 
 .problems-body {
-    flex: 1;
+    /* 0px high before it grows, or a panel of no set height takes the content's height */
+    flex: 1 1 0;
+    height: 0;
     flex-direction: row;
 }
 
@@ -174,7 +176,7 @@ problemspanel {
     flex-shrink: 1;
     color: var(--problems-message-fg);
     font-size: var(--font-size-caption);
-    white-space: nowrap;
+    white-space: pre;
     text-overflow: ellipsis;
 
     /* Scrolls to the end of a long message, so it isn't cut short */

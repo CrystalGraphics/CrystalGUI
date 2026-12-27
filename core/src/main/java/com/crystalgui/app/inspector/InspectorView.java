@@ -1,5 +1,7 @@
 package com.crystalgui.app.inspector;
 
+import com.crystalgui.style.CssDefaults;
+import com.crystalgui.ui.dom.Attribute;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -58,6 +60,7 @@ final class InspectorView extends UIElement {
     private double shownAt;
 
     InspectorView(AppContext app) {
+        set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         this.app = app;
         addClass("app-inspector");
         tree = new TreeView<>(new TreeDataSource<>() {

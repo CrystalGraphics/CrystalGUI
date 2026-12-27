@@ -55,7 +55,7 @@ quickpick {
     color: var(--panel-header-fg);
     font-size: var(--font-size-body);
     font-weight: bold;
-    white-space: nowrap;
+    white-space: pre;
     text-overflow: ellipsis;
 }
 
@@ -68,7 +68,7 @@ quickpick {
     flex-shrink: 0;
     color: var(--palette-category-fg);
     font-size: var(--font-size-body);
-    white-space: nowrap;
+    white-space: pre;
 }
 
 .quick-pick-search {
@@ -139,7 +139,7 @@ quickpick {
     flex-shrink: 1;
     margin-left: 12px;
     color: var(--palette-category-fg);
-    white-space: nowrap;
+    white-space: pre;
     text-overflow: ellipsis;
 }
 

@@ -1,5 +1,7 @@
 package com.crystalgui.app.uibuilder.library;
 
+import com.crystalgui.style.CssDefaults;
+import com.crystalgui.ui.dom.Attribute;
 import java.util.List;
 
 import javax.annotation.Nullable;
@@ -48,6 +50,7 @@ public final class LibraryToolWindow extends UIElement implements TitleActionsCo
     /** @param extensionId the extension this panel ships with, whose store keeps the user's groups */
     public LibraryToolWindow(WorkbenchContext workbench, String extensionId) {
         super(NAME);
+        set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         this.workbench = workbench;
         this.extensionId = extensionId;
         append(panel);

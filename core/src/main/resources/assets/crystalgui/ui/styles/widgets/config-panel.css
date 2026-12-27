@@ -81,7 +81,7 @@ configurator {
         padding-left: var(--config-padding-x);
         padding-right: var(--config-label-gutter);
         color: var(--config-label-fg);
-        white-space: nowrap;
+        white-space: pre;
     }
 
     > .config-value {
@@ -194,7 +194,7 @@ configuratorgroup {
             width: auto;
             flex-grow: 1;
             flex-shrink: 0;
-            white-space: nowrap;
+            white-space: pre;
         }
     }
 
@@ -530,7 +530,7 @@ arraycontrol {
             width: 0;
             flex-grow: 1;
             flex-shrink: 1;
-            white-space: nowrap;
+            white-space: pre;
             text-overflow: ellipsis;
             overflow: hidden;
         }
@@ -762,7 +762,7 @@ configurator > .config-value {
 headercontrol .header-title {
     width: auto;
     flex-shrink: 0;
-    white-space: nowrap;
+    white-space: pre;
 }
 
 infocontrol .info-value {
@@ -770,11 +770,11 @@ infocontrol .info-value {
     flex-grow: 1;
     flex-shrink: 0;
     color: var(--config-value-fg);
-    white-space: nowrap;
+    white-space: pre;
 }
 
 notecontrol .note-text {
     width: 100%;
     color: var(--config-label-fg);
-    white-space: normal;
+    white-space: pre-wrap;
 }

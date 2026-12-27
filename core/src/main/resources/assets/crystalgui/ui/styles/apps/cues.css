@@ -158,6 +158,6 @@
     align-self: center;
     color: var(--fg-secondary);
     font-size: var(--font-size-title);
-    white-space: nowrap;
+    white-space: pre;
     text-overflow: ellipsis;
 }

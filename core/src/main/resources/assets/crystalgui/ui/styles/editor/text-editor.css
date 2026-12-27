@@ -78,7 +78,7 @@ texteditor {
         z-index: 0;
         min-width: 100%;
         justify-content: center;
-        white-space: nowrap;
+        white-space: pre;
     }
 
     .editor-current-line {
@@ -108,7 +108,7 @@ texteditor {
     .editor-whitespace {
         z-index: 0;
         color: var(--editor-whitespace);
-        white-space: nowrap;
+        white-space: pre;
     }
 
     /* Its background is the colour */
@@ -137,7 +137,7 @@ texteditor {
         justify-content: center;
         align-items: flex-end;
         color: var(--editor-line-number);
-        white-space: nowrap;
+        white-space: pre;
     }
 
     .editor-gutter-edge {
@@ -202,7 +202,7 @@ texteditor {
         align-items: center;
         background-color: var(--editor-fold-placeholder-bg);
         color: var(--editor-fold-placeholder-fg);
-        white-space: nowrap;
+        white-space: pre;
         cursor: pointer;
 
         &:hover {
@@ -233,7 +233,7 @@ texteditor {
     .editor-zoom-label {
         color: var(--editor-zoom-fg);
         font-size: var(--font-size-body);
-        white-space: nowrap;
+        white-space: pre;
     }
 
     /* A button that looks like a link */
@@ -246,7 +246,7 @@ texteditor {
         color: var(--editor-zoom-link);
         font-size: var(--font-size-body);
         text-shadow: none;
-        white-space: nowrap;
+        white-space: pre;
 
         &:hover {
             background: none;

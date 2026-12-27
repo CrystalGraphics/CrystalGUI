@@ -1,5 +1,7 @@
 package com.crystalgui.app.uibuilder.panel;
 
+import com.crystalgui.style.CssDefaults;
+import com.crystalgui.ui.dom.Attribute;
 import java.util.List;
 
 import javax.annotation.Nullable;
@@ -43,6 +45,7 @@ public final class HierarchyToolWindow extends UIElement implements TitleActions
 
     public HierarchyToolWindow(WorkbenchContext workbench) {
         super(NAME);
+        set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         this.workbench = workbench;
         whileConnected(() -> workbench.editors().follow(UIBuilderView.class, this::show));
     }

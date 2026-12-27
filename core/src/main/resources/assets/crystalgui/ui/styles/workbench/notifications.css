@@ -234,7 +234,7 @@ notificationsview {
     flex-shrink: 1;
     color: var(--notifications-title-fg);
     font-size: var(--font-size-caption);
-    white-space: nowrap;
+    white-space: pre;
     text-overflow: ellipsis;
 }
 

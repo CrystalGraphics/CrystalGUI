@@ -63,7 +63,7 @@
         padding: 10px 20px;
         border-top: var(--border-width) solid var(--insert-menu-divider);
         color: var(--insert-menu-hint-fg);
-        white-space: nowrap;
+        white-space: pre;
         text-overflow: ellipsis;
         overflow: hidden;
     }
@@ -127,7 +127,7 @@
         width: 0;
         flex-grow: 1;
         flex-shrink: 1;
-        white-space: nowrap;
+        white-space: pre;
         text-overflow: ellipsis;
         overflow: hidden;
     }
@@ -148,7 +148,7 @@
     .category-segment {
         flex-shrink: 1;
         color: var(--insert-menu-hint-fg);
-        white-space: nowrap;
+        white-space: pre;
         text-overflow: ellipsis;
         overflow: hidden;
     }
@@ -167,6 +167,6 @@
         margin-left: 12px;
         color: var(--insert-menu-hint-fg);
         font-size: var(--font-size-label);
-        white-space: nowrap;
+        white-space: pre;
     }
 }

@@ -150,7 +150,7 @@ activitybar:state(with-names) {
             color: var(--activity-bar-item-fg);
             font-size: 12px;
             text-align: center;
-            white-space: nowrap;
+            white-space: pre;
             text-overflow: ellipsis;
         }
     }

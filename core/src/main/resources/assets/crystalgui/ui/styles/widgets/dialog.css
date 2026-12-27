@@ -64,7 +64,7 @@ dialog {
             min-width: 0;
             flex: 1 0 0;
             font-weight: bold;
-            white-space: nowrap;
+            white-space: pre;
             text-overflow: ellipsis;
             overflow: hidden;
         }

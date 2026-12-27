@@ -47,7 +47,7 @@ itemslot {
         bottom: 0;
         color: var(--mc-white);
         font-size: 7px;
-        white-space: nowrap;
+        white-space: pre;
     }
 }
 

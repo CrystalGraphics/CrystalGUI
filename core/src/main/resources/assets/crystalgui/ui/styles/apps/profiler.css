@@ -86,7 +86,7 @@ frameprofiler {
     flex-shrink: 1;
     margin-left: 24px;
     color: var(--profiler-caption-fg);
-    white-space: nowrap;
+    white-space: pre;
     text-overflow: ellipsis;
 }
 
@@ -225,7 +225,7 @@ screentab frameimage {
         margin-left: 0;
         font-family: var(--font-mono);
         font-size: var(--font-size-label);
-        white-space: nowrap;
+        white-space: pre;
         text-overflow: ellipsis;
     }
 
@@ -278,7 +278,7 @@ flamechart {
     color: var(--profiler-metric-fg);
     font-family: var(--font-mono);
     font-size: var(--font-size-body);
-    white-space: nowrap;
+    white-space: pre;
     text-overflow: ellipsis;
 
     &:state(hint) {
@@ -302,7 +302,7 @@ flamechart {
     color: var(--profiler-caption-fg);
     font-family: var(--font-mono);
     font-size: var(--font-size-body);
-    white-space: nowrap;
+    white-space: pre;
     text-overflow: ellipsis;
 }
 
@@ -432,7 +432,7 @@ animationstab {
     width: 0;
     min-width: 0;
     flex-grow: 1;
-    white-space: nowrap;
+    white-space: pre;
     text-overflow: ellipsis;
 }
 
@@ -519,7 +519,7 @@ countertrack {
     width: 100%;
     color: var(--profiler-metric-fg);
     font-size: var(--font-size-title);
-    white-space: normal;
+    white-space: pre-wrap;
 }
 
 .hint-links {
@@ -698,7 +698,7 @@ channelscontrol {
         &::part(label) {
             min-width: 0;
             flex-shrink: 1;
-            white-space: nowrap;
+            white-space: pre;
             text-overflow: ellipsis;
         }
     }
@@ -779,6 +779,6 @@ profilersettings {
     color: var(--profiler-caption-fg);
     font-family: var(--font-mono);
     font-size: var(--font-size-body);
-    white-space: nowrap;
+    white-space: pre;
     text-overflow: ellipsis;
 }

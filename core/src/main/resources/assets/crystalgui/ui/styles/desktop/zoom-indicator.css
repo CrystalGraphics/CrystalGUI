@@ -33,7 +33,7 @@
     min-width: 56px;
     color: var(--zoom-indicator-fg);
     font-size: var(--font-size-caption);
-    white-space: nowrap;
+    white-space: pre;
 }
 
 .zoom-step,

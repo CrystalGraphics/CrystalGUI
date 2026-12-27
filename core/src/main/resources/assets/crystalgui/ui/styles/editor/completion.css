@@ -41,7 +41,7 @@ completionpopup {
     .completion-detail {
         min-width: 0;
         font-size: var(--font-size-body);
-        white-space: nowrap;
+        white-space: pre;
         text-overflow: ellipsis;
     }
 

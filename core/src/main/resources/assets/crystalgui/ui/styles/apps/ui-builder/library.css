@@ -80,7 +80,7 @@ librarypanel {
 .library-label {
     min-width: 0;
     flex-shrink: 1;
-    white-space: nowrap;
+    white-space: pre;
     text-overflow: ellipsis;
 
     treeview:state(horizontal-scroll) & {
@@ -136,7 +136,7 @@ previewcard {
     color: var(--tree-fg);
     font-size: var(--font-size-label);
     text-align: center;
-    white-space: nowrap;
+    white-space: pre;
     text-overflow: ellipsis;
     overflow: hidden;
 }

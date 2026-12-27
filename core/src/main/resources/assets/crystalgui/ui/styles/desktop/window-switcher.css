@@ -96,7 +96,7 @@
     flex-shrink: 1;
     color: var(--switcher-fg);
     font-size: var(--font-size-body);
-    white-space: nowrap;
+    white-space: pre;
     text-overflow: ellipsis;
 }
 

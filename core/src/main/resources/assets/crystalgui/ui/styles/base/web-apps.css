@@ -50,6 +50,7 @@ launcher .launcher-row-name,
 launcherbutton::part(button-content),
 launcherbutton::part(label),
 menubarview .menu-bar-title > text,
+notificationcard .notification-detail,
 problemspanel .problems-empty,
 progressstatusitem .progress-count,
 progressstatusitem .progress-label,
@@ -74,6 +75,7 @@ window .inventory-panel,
 window .navigator-dialogs,
 window .screen-example > text,
 window > resizer,
+windowswitcher .window-thumbnail,
 workbench .split-pane > regionhost,
 workbench .workbench-content > regiondropoverlay,
 workbench .workbench-regions,
@@ -105,6 +107,7 @@ problemspanel .problems-content {
 }
 
 desktop .desktop-overlays > notificationballoons,
+dockgroup .dock-editor-actions,
 document > desktop,
 frameprofiler .profiler-preview,
 frameprofiler .tab-pane > animationstab,
@@ -132,6 +135,7 @@ gallery .gallery-sidebar-foot,
 gallery .gallery-tile,
 gallery .gallery-tiles,
 gallery .gallery-toolbar,
+notificationcard .notification-head,
 taskbar .taskbar-entries,
 taskbar .window-preview,
 taskbar .window-preview-row,
@@ -180,6 +184,8 @@ flamechart .flame-detail,
 gallery .gallery-brand-logo,
 launcher .launcher-row-running,
 launcherbutton::part(pre-icon),
+notificationcard .notification-close,
+notificationcard .notification-icon,
 problemspanel .problems-toolbar,
 progressstatusitem .progress-cancel,
 screentab .screen-caption,
@@ -239,6 +245,8 @@ viewcontainer .problems-tabs,
 window .window-caption > menubarview,
 window .window-controls,
 windowpreview .window-preview-header,
+windowswitcher .window-switcher-entry,
+windowswitcher .window-switcher-header,
 workbench > statusbarview {
     display: flex;
     box-sizing: border-box;
@@ -256,9 +264,11 @@ regionhost .region-half {
 
 frameprofiler .profiler-export-note,
 frameprofiler .profiler-stats,
+notificationcard .notification-title,
 statusbarview .status-bar-spacer,
 window .window-title,
-windowpreview .window-preview-title {
+windowpreview .window-preview-title,
+windowswitcher .window-switcher-title {
     display: flex;
     flex-direction: column;
     box-sizing: border-box;
@@ -266,7 +276,8 @@ windowpreview .window-preview-title {
 }
 
 activitybar .activity-bar-separator,
-menubarview .menu-bar-burger {
+menubarview .menu-bar-burger,
+notificationcard .notification-time {
     flex-direction: column;
     box-sizing: border-box;
     min-width: 0;
@@ -294,6 +305,7 @@ frameprofiler .profiler-footer,
 frameprofiler .profiler-header,
 frameprofiler .profiler-toolbar,
 frameprofiler .profiler-toolbar > channelscontrol,
+notificationballoons .balloon,
 statusbarview .status-bar-left > breadcrumbs,
 vfxlab .lab-toolbar,
 window .window-caption {
@@ -316,6 +328,8 @@ launcher windowicon,
 window .window-icon,
 window windowicon,
 windowpreview windowicon,
+windowswitcher .window-icon,
+windowswitcher windowicon,
 windowthumbnail windowicon {
     flex-direction: column;
     min-width: 0;
@@ -352,6 +366,7 @@ vfxlab .tab-rail > tab,
 viewcontainer .panel-body > emptystate,
 viewcontainer .panel-content > tabview,
 viewcontainer .tab-rail,
+window .app-inspector-tree,
 window .cue-search,
 workbench .workbench-centre,
 workbench .workbench-split,
@@ -442,4 +457,59 @@ viewcontainer .panel-header-actions > button,
 viewcontainer .panel-header-hide,
 viewcontainer .panel-header-options {
     min-width: 0;
+}
+
+/* Standing alone, outside the desktop that lays them out, each still starts as it did */
+launcher,
+notificationballoons,
+problemspanel,
+windowswitcher {
+    box-sizing: border-box;
+    min-width: 0;
+    min-height: 0;
+    flex-shrink: 0;
+}
+
+/* Not the launcher: a popover's display is what hides it */
+notificationballoons,
+problemspanel,
+windowswitcher {
+    display: flex;
+    flex-direction: column;
+}
+
+/* The panel's parts are only ever inside it */
+problemspanel .problems-body,
+problemspanel .problems-toolbar,
+problemspanel .problems-content {
+    display: flex;
+    min-width: 0;
+    min-height: 0;
+}
+
+/* White is what text started as with nothing above it saying a colour; the web's set starts black */
+/* The problems panel only where nothing is around it: in a workbench it inherits the theme's */
+document > problemspanel,
+launcher,
+notificationballoons,
+taskbar,
+windowswitcher {
+    color: white;
+}
+
+/* Our own look keeps lines and box edges between pixels, which the web's set would snap */
+.app-inspector,
+.window-title-bar,
+application,
+frameprofiler,
+gallery,
+hierarchytoolwindow,
+launcher,
+librarytoolwindow,
+notificationballoons,
+problemspanel,
+taskbar,
+vfxlab,
+windowswitcher {
+    pixel-snap: none;
 }

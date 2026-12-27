@@ -1,5 +1,7 @@
 package com.crystalgui.app.gallery;
 
+import com.crystalgui.style.CssDefaults;
+import com.crystalgui.ui.dom.Attribute;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -47,6 +49,7 @@ public final class GalleryPanel extends UIElement {
 
     public GalleryPanel(Gallery gallery) {
         super(NAME);
+        set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         this.gallery = gallery;
         gallery.registerOnce();
 

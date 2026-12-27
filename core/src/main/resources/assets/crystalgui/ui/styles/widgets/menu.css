@@ -80,7 +80,7 @@ menuitem {
         margin-left: auto;
         padding-left: 48px;
         color: var(--menu-accelerator);
-        white-space: nowrap;
+        white-space: pre;
     }
 
     &:state(has-submenu)::part(label) {

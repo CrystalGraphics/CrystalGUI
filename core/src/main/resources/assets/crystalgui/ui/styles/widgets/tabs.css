@@ -101,7 +101,7 @@ tabview:state(squeeze) > .tab-strip > .tab-rail {
         &::part(label) {
             min-width: 0;
             flex-shrink: 1;
-            white-space: nowrap;
+            white-space: pre;
             overflow: hidden;
         }
 

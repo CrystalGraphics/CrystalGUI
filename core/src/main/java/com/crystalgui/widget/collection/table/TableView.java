@@ -474,7 +474,7 @@ public class TableView<T> extends ListView<T> {
                             g -> g.overflow(Overflow.HIDDEN));
                     for (UIElement inner : cell.children()) {
                         StyleGroup.defaultPipeline(inner.getStyle().getGeneralGroup(),
-                                g -> g.whiteSpace(WhiteSpace.NOWRAP)
+                                g -> g.whiteSpace(WhiteSpace.PRE)
                                         .textOverflow(TextOverflow.ELLIPSIS));
                     }
                     row.append(cell);

@@ -2,6 +2,7 @@ package com.crystalgui.desktop.taskbar;
 
 import com.crystalgui.desktop.DesktopKinds;
 
+import com.crystalgui.style.CssDefaults;
 import com.crystalgui.ui.data.UiDataKeys;
 import com.crystalgui.core.window.WindowState;
 import com.crystalgui.desktop.Desktop;
@@ -187,6 +188,7 @@ public class Taskbar extends UIElement {
      */
     public Taskbar() {
         super(NAME);
+        set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         // `desktop()` walks parents, so it can only answer once this is in a tree -- which is exactly
         // when the supplier runs. @see UINode#whileConnected
         whileConnected(() -> desktop().windowManager().registry().onDidChange.connect(this::refresh));

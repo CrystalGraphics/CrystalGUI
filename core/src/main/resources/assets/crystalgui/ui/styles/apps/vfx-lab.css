@@ -104,7 +104,7 @@ vfxlab {
         margin-right: 12px;
         color: var(--fg-secondary);
         font-size: var(--font-size-title);
-        white-space: nowrap;
+        white-space: pre;
     }
 }
 
@@ -188,7 +188,7 @@ vfxlab {
     min-width: 0;
     flex-grow: 1;
     font-size: var(--font-size-title);
-    white-space: nowrap;
+    white-space: pre;
     text-overflow: ellipsis;
 }
 
@@ -203,7 +203,7 @@ vfxlab {
 .lab-stats,
 .lab-hint {
     position: absolute;
-    white-space: nowrap;
+    white-space: pre;
 }
 
 .lab-stats {
@@ -294,7 +294,7 @@ vfxlab {
     background: var(--status-bar-bg);
     color: var(--status-bar-item-fg);
     font-size: var(--font-size-title);
-    white-space: nowrap;
+    white-space: pre;
 }
 
 .lab-state-dot {

@@ -46,7 +46,7 @@ mergeview {
     width: 0;
     flex-grow: 1;
     color: var(--fg-secondary);
-    white-space: nowrap;
+    white-space: pre;
     text-overflow: ellipsis;
 }
 

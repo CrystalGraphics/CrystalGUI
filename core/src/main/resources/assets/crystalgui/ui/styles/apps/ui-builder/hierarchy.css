@@ -80,7 +80,7 @@ hierarchypanel {
 .hierarchy-label {
     min-width: 0;
     flex-shrink: 1;
-    white-space: nowrap;
+    white-space: pre;
     text-overflow: ellipsis;
 
     treeview:state(horizontal-scroll) & {
@@ -162,7 +162,7 @@ hierarchypanel {
     color: var(--fg-hint);
     font-family: var(--font-mono);
     font-size: var(--font-size-small);
-    white-space: nowrap;
+    white-space: pre;
 }
 
 /* ── The menu that adds an element ─────────────────────────────────────────────────────────────────────── */
@@ -185,7 +185,7 @@ insertmenu {
 .insert-relation {
     flex-shrink: 0;
     color: var(--insert-menu-relation-fg);
-    white-space: nowrap;
+    white-space: pre;
 }
 
 .insert-target {
@@ -193,7 +193,7 @@ insertmenu {
     flex-shrink: 1;
     color: var(--insert-menu-target-fg);
     font-weight: bold;
-    white-space: nowrap;
+    white-space: pre;
     text-overflow: ellipsis;
     overflow: hidden;
 }

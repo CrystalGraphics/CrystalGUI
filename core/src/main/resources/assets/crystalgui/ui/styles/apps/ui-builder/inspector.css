@@ -263,7 +263,7 @@ configurator.style-row {
         .color-hex {
             display: flex;
             color: var(--fg-secondary);
-            white-space: nowrap;
+            white-space: pre;
             cursor: pointer;
         }
 
@@ -398,7 +398,7 @@ stylechip {
 .style-chip-text {
     flex-shrink: 0;
     color: var(--fg-secondary);
-    white-space: nowrap;
+    white-space: pre;
 
     &:state(continued) {
         margin-left: 24px;

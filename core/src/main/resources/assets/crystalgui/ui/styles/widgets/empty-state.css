@@ -29,7 +29,7 @@ emptystate {
     &::part(line) {
         color: var(--empty-state-fg);
         font-size: var(--font-size-label);
-        white-space: nowrap;
+        white-space: pre;
     }
 
     &::part(line) {
@@ -41,7 +41,7 @@ emptystate {
     &::part(chord) {
         color: var(--empty-state-chord-fg);
         font-size: var(--font-size-label);
-        white-space: nowrap;
+        white-space: pre;
     }
 
     &:state(start-aligned)::part(lines) {

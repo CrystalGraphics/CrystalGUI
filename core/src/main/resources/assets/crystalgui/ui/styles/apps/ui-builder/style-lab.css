@@ -92,7 +92,7 @@ dialog.style-lab {
 .style-lab-sample {
     font-size: 56px;
     font-weight: bold;
-    white-space: nowrap;
+    white-space: pre;
 
     .transform-lab & {
         color: var(--style-lab-mark);
@@ -206,7 +206,7 @@ dialog.style-lab {
 .style-lab-line {
     position: absolute;
     color: var(--style-lab-ground-light);
-    white-space: nowrap;
+    white-space: pre;
 }
 
 .style-lab-word {
@@ -326,7 +326,7 @@ dialog.style-lab {
     outline-image: linear-gradient(to bottom, var(--config-field-border) 0%, transparent 1%);
     color: var(--fg-hint);
     font-size: var(--font-size-label);
-    white-space: normal;
+    white-space: pre-wrap;
 }
 
 .style-lab-css {
@@ -335,5 +335,5 @@ dialog.style-lab {
     color: var(--fg-secondary);
     font-family: var(--font-mono);
     font-size: var(--font-size-label);
-    white-space: normal;
+    white-space: pre-wrap;
 }

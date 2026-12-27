@@ -14,7 +14,6 @@ import org.junit.Test;
 import java.util.ArrayList;
 import java.util.List;
 import com.crystalgui.widget.overlay.Dropdown;
-import com.crystalgui.style.property.visual.text.WhiteSpace;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.visual.text.TextOverflow;
 import com.crystalgui.widget.composite.ColorSelector;
@@ -158,10 +157,9 @@ public class NodeControlKitTest extends UiDocumentTestBase {
         UIElement dropdownLabel = part(dropdown, Button.LABEL_PART);
 
         for (UIElement label : List.of(title, controlLabel, dropdownLabel)) {
-            assertEquals("must not wrap onto a second line: " + label,
-                    WhiteSpace.NOWRAP,
+            assertFalse("must not wrap onto a second line: " + label,
                     label.getStyle().getComputed(
-                            StylePropertyRegistry.WHITE_SPACE));
+                            StylePropertyRegistry.WHITE_SPACE).wraps());
             assertEquals("must clip with an ellipsis instead: " + label,
                     TextOverflow.ELLIPSIS,
                     label.getStyle().getComputed(

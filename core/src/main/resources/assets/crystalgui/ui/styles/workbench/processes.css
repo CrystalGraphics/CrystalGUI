@@ -29,14 +29,14 @@ progressstatusitem {
     max-width: 480px;
     color: var(--status-bar-item-fg);
     font-size: var(--font-size-label);
-    white-space: nowrap;
+    white-space: pre;
     text-overflow: ellipsis;
 }
 
 .progress-count {
     color: var(--status-bar-item-dim-fg);
     font-size: var(--font-size-label);
-    white-space: nowrap;
+    white-space: pre;
 }
 
 .progress-cancel,
@@ -116,7 +116,7 @@ processespopover {
 
 .process-label,
 .process-detail {
-    white-space: nowrap;
+    white-space: pre;
     text-overflow: ellipsis;
 }
 

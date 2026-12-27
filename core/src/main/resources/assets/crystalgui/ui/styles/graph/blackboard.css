@@ -50,7 +50,7 @@ blackboard {
 .blackboard-title,
 .blackboard-subtitle {
     overflow: hidden;
-    white-space: nowrap;
+    white-space: pre;
     text-overflow: ellipsis;
 }
 
@@ -91,7 +91,7 @@ blackboard {
     padding-left: 12px;
     color: var(--graph-text);
     font-size: var(--font-size-body);
-    white-space: nowrap;
+    white-space: pre;
 }
 
 .blackboard-drop-line {
@@ -171,7 +171,7 @@ propertypill {
     .property-pill-name,
     .property-pill-type {
         overflow: hidden;
-        white-space: nowrap;
+        white-space: pre;
         text-overflow: ellipsis;
     }
 

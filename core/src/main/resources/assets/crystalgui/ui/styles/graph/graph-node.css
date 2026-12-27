@@ -81,7 +81,7 @@ graphnode {
         flex-shrink: 1;
         overflow: hidden;
         font-size: var(--font-size-label);
-        white-space: nowrap;
+        white-space: pre;
         text-overflow: ellipsis;
     }
 
@@ -202,7 +202,7 @@ graphnode {
         min-width: 0;
         flex-shrink: 1;
         overflow: hidden;
-        white-space: nowrap;
+        white-space: pre;
         text-overflow: ellipsis;
     }
 
@@ -319,7 +319,7 @@ nodeport {
 
     .port-label {
         flex-shrink: 1;
-        white-space: nowrap;
+        white-space: pre;
         text-overflow: ellipsis;
     }
 

@@ -13,6 +13,8 @@ import com.crystalgui.core.data.DataProvider;
 import com.crystalgui.desktop.DesktopCommands;
 import com.crystalgui.application.ApplicationKind;
 import com.crystalgui.desktop.window.WindowIcon;
+import com.crystalgui.style.CssDefaults;
+import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.service.AnchoredPlacement;
 import com.crystalgui.ui.dom.UIElement;
@@ -74,6 +76,7 @@ public class Launcher extends Popover {
 
     public Launcher() {
         super(NAME);
+        set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         // OVER ITS BUTTON, opening upward off the bar and centred on Start, as Windows 11's. The bar is at the
         // desktop's foot, so naming the side saves relying on the flip; the clamp keeps it on screen at an edge.
         setPreferredSide(AnchoredPlacement.Side.TOP, 6f);

@@ -125,7 +125,7 @@
 
     .failure-detail {
         width: auto;
-        white-space: nowrap;
+        white-space: pre;
     }
 
     .failure-footer {

@@ -37,7 +37,7 @@ searchreplacebar {
     text {
         color: var(--find-bar-fg);
         font-size: var(--font-size-body);
-        white-space: nowrap;
+        white-space: pre;
     }
 }
 
@@ -98,7 +98,7 @@ searchreplacebar .find-bar-count {
     flex-shrink: 1;
     overflow: hidden;
     color: var(--find-bar-count-fg);
-    white-space: nowrap;
+    white-space: pre;
     text-overflow: ellipsis;
 
     &:state(not-found) {

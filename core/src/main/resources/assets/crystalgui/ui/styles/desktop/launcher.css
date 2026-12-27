@@ -59,7 +59,7 @@ launcher {
     flex-grow: 1;
     color: var(--fg);
     font-size: var(--font-size-title);
-    white-space: nowrap;
+    white-space: pre;
     text-overflow: ellipsis;
 }
 

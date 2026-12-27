@@ -100,7 +100,7 @@ dialog.paste-attributes {
     &::part(label) {
         min-width: auto;
         flex-shrink: 0;
-        white-space: nowrap;
+        white-space: pre;
         text-overflow: clip;
         overflow: visible;
     }

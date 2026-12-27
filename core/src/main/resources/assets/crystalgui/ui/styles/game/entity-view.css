@@ -26,7 +26,7 @@ entityview::part(name) {
     font-family: "Minecraft";
     font-size: 8px;
     line-height: 1.125;
-    white-space: nowrap;
+    white-space: pre;
 }
 
 labelview {
@@ -35,6 +35,6 @@ labelview {
     &::part(text) {
         color: var(--mc-label-fg);
         font-size: 8px;
-        white-space: nowrap;
+        white-space: pre;
     }
 }

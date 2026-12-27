@@ -337,14 +337,13 @@ public class ConfigKitTest extends UiDocumentTestBase {
         // Scoped to `.array-header text`, not a bare "text" query — an empty array ALSO shows a
         // `.array-empty` placeholder, itself a `text` tag, and the two must not be confused.
         UIElement arrayTitle = deepAll(array.control(), ".array-header text").get(0);
-        // NOWRAP IS THE INVARIANT, and it survives the change below: a title on two lines breaks the
+        // NOT WRAPPING IS THE INVARIANT, and it survives the change below: a title on two lines breaks the
         // band's rhythm whatever else is true, and it is also what makes a title's min-content its whole
         // string, which is what lets the two that now GROW carry themselves out to the row.
         for (UIElement title : List.of(headerTitle, groupTitle, arrayTitle)) {
-            assertEquals("must not wrap onto a second line",
-                    com.crystalgui.style.property.visual.text.WhiteSpace.NOWRAP,
+            assertFalse("must not wrap onto a second line",
                     title.getStyle().getComputed(
-                            com.crystalgui.style.property.StylePropertyRegistry.WHITE_SPACE));
+                            com.crystalgui.style.property.StylePropertyRegistry.WHITE_SPACE).wraps());
         }
 
         // THE ARRAY'S HEAD STILL CLIPS, and is now the only one that does. A section heading and a

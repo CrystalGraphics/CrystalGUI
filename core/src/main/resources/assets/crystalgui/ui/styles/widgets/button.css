@@ -40,7 +40,7 @@ dropdown {
         min-width: 0;
         flex-shrink: 1;
         overflow: hidden;
-        white-space: nowrap;
+        white-space: pre;
         text-overflow: ellipsis;
     }
 }

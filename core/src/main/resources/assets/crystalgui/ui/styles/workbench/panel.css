@@ -63,7 +63,7 @@ dockgroup > tabview > .tab-panes {
     color: var(--panel-header-fg);
     font-size: var(--font-size-body);
     font-weight: bold;
-    white-space: nowrap;
+    white-space: pre;
     text-overflow: ellipsis;
 }
 

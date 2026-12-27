@@ -117,7 +117,7 @@ window:state(page-glass) {
     flex: 1 0 0;
     overflow: hidden;
     font-size: var(--font-size-small);
-    white-space: nowrap;
+    white-space: pre;
     text-overflow: ellipsis;
 }
 

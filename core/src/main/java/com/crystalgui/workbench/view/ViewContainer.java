@@ -1,6 +1,8 @@
 package com.crystalgui.workbench.view;
 
+import com.crystalgui.style.CssDefaults;
 import com.crystalgui.style.StyleGroup;
+import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.Name;
 import javax.annotation.Nullable;
 
@@ -16,6 +18,7 @@ import com.crystalgui.widget.overlay.ContextMenu;
 import com.crystalgui.workbench.toolwindow.ToolWindowCommands;
 
 import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.workbench.dock.panel.ContributedContent;
 import com.crystalgui.desktop.window.WindowChrome;
 import com.crystalgui.desktop.window.WindowFrame;
 import com.crystalgui.ui.input.FocusPolicy;
@@ -204,7 +207,7 @@ public class ViewContainer extends UIElement implements WindowChrome, DataProvid
         if (views.isEmpty()) return;
 
         if (views.size() == 1) {
-            UIElement only = views.get(0).build();
+            UIElement only = ContributedContent.hosted(views.get(0).build());
             content.setOnlyChild(only);
             placeEmptyState(content, only);
             mounted = only;
@@ -213,7 +216,13 @@ public class ViewContainer extends UIElement implements WindowChrome, DataProvid
             // container, and one view's controls sitting beside it would look like they governed both.
             if (only instanceof HeaderContributor contributor) {
                 contributed = contributor.headerContent();
-                if (contributed != null) header.insertAt(1, contributed);
+                if (contributed != null) {
+                    // It reads as part of the view it belongs to, so it starts from what the view does
+                    if (contributed.cssDefaults() == CssDefaults.INHERITED) {
+                        contributed.set(Attribute.CSS_DEFAULTS, only.cssDefaults());
+                    }
+                    header.insertAt(1, contributed);
+                }
             }
             if (only instanceof TitleActionsContributor actions) {
                 for (ActionButton button : actions.titleActions()) titleActions.append(button);
@@ -226,7 +235,7 @@ public class ViewContainer extends UIElement implements WindowChrome, DataProvid
         }
         for (ViewContainerRegistry.ViewEntry view : views) {
             Tab tab = tabs.addTab(view.title());
-            UIElement built = view.build();
+            UIElement built = ContributedContent.hosted(view.build());
             tab.content().append(built);
             placeEmptyState(tab.content(), built);
         }

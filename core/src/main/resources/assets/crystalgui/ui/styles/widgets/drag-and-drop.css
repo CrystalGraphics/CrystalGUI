@@ -35,7 +35,7 @@ dragghost {
         border-radius: var(--radius-small);
         background: var(--ghost-label-bg);
         color: var(--ghost-label-fg);
-        white-space: nowrap;
+        white-space: pre;
     }
 
     &:state(flipped)::part(label) {

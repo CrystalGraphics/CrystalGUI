@@ -86,7 +86,7 @@ documentationpopup {
         margin-bottom: -6px;
         color: var(--editor-fg);
         font-size: var(--font-size-small);
-        white-space: normal;
+        white-space: pre-wrap;
     }
 
     .documentation-problem-actions {
@@ -135,7 +135,7 @@ documentationpopup {
         flex-shrink: 0;
         color: var(--doc-owner-fg);
         font-size: var(--font-size-small);
-        white-space: nowrap;
+        white-space: pre;
 
         &::highlight(doc-owner-note) {
             color: var(--doc-owner-note-fg);
@@ -151,7 +151,7 @@ documentationpopup {
     .documentation-definition {
         color: var(--editor-fg);
         font-size: var(--font-size-small);
-        white-space: nowrap;
+        white-space: pre;
 
         &::highlight(doc-modifier) { color: var(--syntax-keyword); }
         &::highlight(doc-type) { color: var(--syntax-type); }
@@ -238,14 +238,14 @@ documentationpopup {
         flex-shrink: 0;
         color: var(--doc-body-fg);
         font-size: var(--font-size-small);
-        white-space: nowrap;
+        white-space: pre;
     }
 
     .documentation-footer-origin {
         flex-shrink: 0;
         color: var(--doc-footer-fg);
         font-size: var(--font-size-small);
-        white-space: nowrap;
+        white-space: pre;
     }
 
     .documentation-footer-go {
