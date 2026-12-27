@@ -1357,7 +1357,8 @@ public final class StyleEngine {
                 String was = from.get(rule.name()), now = to.get(rule.name());
                 if (rule.syntax().equals("*") || Objects.equals(was, now)) continue;
                 if (specs == null) specs = transitionsOf(element, matched, to);
-                animationEngine.transition(element, VariableProperty.of(rule.name(), rule.syntax()), was, now, specs);
+                animationEngine.transition(element, VariableProperty.of(rule.name(), rule.syntax()),
+                        typed(rule, was), typed(rule, now), specs);
             }
         } finally {
             restyling = null;
@@ -1472,6 +1473,14 @@ public final class StyleEngine {
             }
         }
         return is;
+    }
+
+    /** A registered variable's value as it computes, to blend from or to: {@code rem} and {@code calc()} worked out. */
+    private @Nullable String typed(PropertyRule rule, @Nullable String value) {
+        if (value == null || VarText.mayReference(value)) return value;
+        String computed = TypedValue.compute(rule.syntax(), ViewportValue.uses(value)
+                ? ViewportValue.inPixels(value, viewportWidth, viewportHeight, rootFontSize) : value);
+        return computed != null ? computed : value;
     }
 
     private final Map<PropertyRule, Map<String, Boolean>> typedValues = new HashMap<>();
