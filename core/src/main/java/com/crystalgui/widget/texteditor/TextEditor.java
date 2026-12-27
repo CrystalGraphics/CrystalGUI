@@ -994,8 +994,17 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
         });
 
         // EVERY producer's problems get tracked ranges, not only the engine's. See retrackDiagnostics.
-        diagnostics().onChanged.connect(problems::retrack);
         bufferDiagnostics = diagnostics().onChanged.connect(problems::retrack);
+    }
+
+    /**
+     * Stops following its document, which may outlive it in another pane: for one that will not be shown again. The
+     * document is not this editor's to dispose of.
+     */
+    public void letGoOfBuffer() {
+        if (bufferChanged != null) bufferChanged.disconnect();
+        if (bufferSelectionsRestored != null) bufferSelectionsRestored.disconnect();
+        if (bufferDiagnostics != null) bufferDiagnostics.disconnect();
     }
 
     /**
@@ -1018,9 +1027,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
      */
     public TextEditor setBuffer(TextBuffer next) {
         if (next == null || next == buffer) return this;
-        if (bufferChanged != null) bufferChanged.disconnect();
-        if (bufferSelectionsRestored != null) bufferSelectionsRestored.disconnect();
-        if (bufferDiagnostics != null) bufferDiagnostics.disconnect();
+        letGoOfBuffer();
 
         buffer = next;
         subscribeToBuffer();

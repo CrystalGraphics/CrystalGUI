@@ -103,6 +103,7 @@ public final class ProblemsExtension implements WorkbenchExtension {
 
         void bind() {
             lifetime.add(workbench.documents().onDidOpen.connect(this::index));
+            lifetime.add(workbench.documents().onDidClose.connect(closed -> workbench.markers().detach(closed.resource())));
             for (Document already : workbench.documents().all()) index(already);
             lifetime.add(workbench.markers().onDidChange.connect(resource -> refreshCount()));
             // WHICH FILE IS IN FRONT, told on every tab change whether or not the filter is on -- so

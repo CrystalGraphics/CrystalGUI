@@ -233,7 +233,7 @@ public final class TextEditorView implements DocumentEditor {
     }
 
     /**
-     * Releases what this VIEW owns, which is nothing.
+     * Stops following the document. What it holds is not this VIEW's to release.
      *
      * <p>The parse tree, the language engine and the buffer belong to {@code TextDocumentModel} and are
      * released when the last reference to the document goes. Freeing them here would release them on
@@ -241,6 +241,7 @@ public final class TextEditorView implements DocumentEditor {
      */
     @Override
     public void disposeView() {
+        editor.letGoOfBuffer();
     }
 
     /** {@code "3,17,42"} — one string rather than a list of one-field maps, which is what a list costs. */
