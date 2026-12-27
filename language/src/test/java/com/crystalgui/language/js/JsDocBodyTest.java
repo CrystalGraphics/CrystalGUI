@@ -82,7 +82,7 @@ public class JsDocBodyTest {
                 + "function documented() { }\n"
                 + "documented();\n", "documented();");
         assertNotNull(docs);
-        assertTrue("bold was left as its own markers: " + docs, docs.contains("<b>bold</b>"));
+        assertTrue("bold was left as its own markers: " + docs, docs.contains("<strong>bold</strong>"));
         assertTrue("a code span was left as backticks: " + docs, docs.contains("<code>code</code>"));
         assertTrue("a link was left as brackets: " + docs, docs.contains("<a href=\"https://example.com\""));
         assertTrue("a list was left as hyphens: " + docs, docs.contains("<li>"));
@@ -121,6 +121,8 @@ public class JsDocBodyTest {
                 docs.contains("<code>name</code>"));
         assertTrue("its type belongs beside it: " + docs, docs.contains("<code>string</code>"));
         assertTrue("the prose belongs after the dash: " + docs, docs.contains("the name to show"));
+
+        assertTrue("words after a type are no name: " + docs, docs.contains("<code>string</code> \u2014 the label"));
 
         assertTrue("the sections are in section order, not source order: " + docs,
                 docs.indexOf("Params:") < docs.indexOf("Returns:"));
@@ -196,7 +198,7 @@ public class JsDocBodyTest {
         assertTrue(docs, docs.contains("const t = make('rows');"));
         assertTrue("its line breaks are its structure: " + docs,
                 docs.contains("console.log(t.size * 2);"));
-        assertFalse("an asterisk in code was read as emphasis: " + docs, docs.contains("<i>"));
+        assertFalse("an asterisk in code was read as emphasis: " + docs, docs.contains("<em>"));
     }
 
     /** Several authors are one list; several references are not. */

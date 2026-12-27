@@ -11,11 +11,8 @@ import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.event.MouseEvent;
 import com.crystalgui.ui.service.TransferData;
 import com.crystalgui.ui.service.UiClipboard;
-import com.crystalgui.widget.text.SyntaxHighlighting;
-import com.crystalgui.widget.text.UIText;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
 
 /**
  * Shows Markdown as IntelliJ does, in the colours of the theme and the editor's scheme, its code coloured.
@@ -53,13 +50,7 @@ public class MarkdownView extends HtmlView {
         if (code == null || !code.is("code")) return made;
         String source = code.text();
         Language language = language(code.attribute("class"));
-        if (language != null && !source.isEmpty()) {
-            UIText text = new UIText(source);
-            SyntaxHighlighting.highlight(text, source, language);
-            UIElement inside = made.children().get(0);
-            for (UIElement each : new ArrayList<>(inside.children())) inside.remove(each);
-            inside.append(text);
-        }
+        if (language != null && !source.isEmpty()) code(made.children().get(0), source, language);
         UIElement copy = new UIElement().addClass("copy");
         copy.events.getGroup(MouseEvent.Up.class).connect(event -> {
             if (event.getButtonId() == 0 && event.isWasPressTarget()) UiClipboard.process().put(TransferData.of(source));
@@ -72,7 +63,7 @@ public class MarkdownView extends HtmlView {
 
     /** The language a fence names, as {@code language-java}, or null for one nothing here colours. */
     @Nullable
-    static Language language(@Nullable String classes) {
+    public static Language language(@Nullable String classes) {
         return classes == null || !classes.startsWith("language-") ? null : FenceLanguages.of(classes.substring("language-".length()));
     }
 }

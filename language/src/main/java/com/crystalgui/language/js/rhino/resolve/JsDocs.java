@@ -1,6 +1,8 @@
 package com.crystalgui.language.js.rhino.resolve;
 
-import com.crystalgui.text.markup.Markdown;
+import com.crystalgui.html.tree.HtmlNode;
+import com.crystalgui.markdown.MarkdownHtml;
+import com.crystalgui.markdown.parser.Parser;
 
 import javax.annotation.Nullable;
 
@@ -24,22 +26,10 @@ import java.util.Map;
  * <h3>The description is MARKDOWN, and that is the whole difference</h3>
  *
  * <p>Javadoc's is HTML, so {@code JavaDocs} passes an author's markup straight through. JSDoc's is
- * Markdown, so it is converted first — by {@link Markdown}, which lives in {@code core} because
- * nothing about it is JavaScript's, and which emits only tags {@code MarkupParser} already reads.</p>
+ * Markdown, so {@link MarkdownHtml} makes HTML of it, with {@link DocTags} for {@code {@link name}}.</p>
  *
- * <p>Untouched prose was what shipped before this: {@code RhinoResolution} handed the description
- * across raw, so a documented function hovered with its markdown markers intact — asterisks around
- * words meant to be bold, backticks around names meant to be code, and a fenced example as three lines
- * of prose beginning with three backticks.</p>
- *
- * <h3>Child-side, and what that permits</h3>
- *
- * <p>This reads {@link RhinoJsDoc}, which reads Rhino's AST, so it is loaded by the engine band. The
- * rule for such a class is that it may name JDK types, the bridge, and {@code com.crystalgui.text.*} —
- * everything else under {@code com.crystalgui.language.*} is child-first and would be silently
- * redefined inside the band. {@code Markdown} is in {@code com.crystalgui.text.markup}, so it crosses
- * as one type rather than two, which is the same reason the tag grammar may hand back plain
- * strings.</p>
+ * <p>Loaded by the engine band, as it reads Rhino's tree. What it names under {@code com.crystalgui.language} would be
+ * defined again there; the Markdown reader is shared ({@code EngineClassLoader}).</p>
  */
 final class JsDocs {
 
@@ -56,7 +46,7 @@ final class JsDocs {
     static String render(RhinoJsDoc doc) {
         if (doc == null) return null;
         StringBuilder out = new StringBuilder();
-        out.append(Markdown.toHtml(doc.markdown()));
+        out.append(html(doc.markdown()));
 
         List<Section> sections = new ArrayList<>();
         for (RhinoJsDoc.Tag tag : doc.tags()) {
@@ -125,14 +115,14 @@ final class JsDocs {
             // AS WRITTEN, not as markdown. An example is code even when it contains an asterisk, and
             // `Markdown` would read that asterisk as emphasis. A fence the author wrote themselves still
             // works, because a fenced block is passed through verbatim by the converter either way.
-            return text.contains("```") ? Markdown.toHtml(text)
+            return text.contains("```") ? html(text)
                     : "<pre>" + escape(text.stripTrailing()) + "</pre>";
         }
         if (!hasASubject(tag.name())) return inline(text);
 
         String type = braced(text);
         String rest = type == null ? text : text.substring(text.indexOf('}') + 1).stripLeading();
-        String name = firstWord(rest);
+        String name = type != null && isUnnamed(tag.name()) ? "" : firstWord(rest);
         String prose = rest.substring(name.length()).stripLeading();
 
         StringBuilder row = new StringBuilder();
@@ -151,16 +141,25 @@ final class JsDocs {
         return row.toString();
     }
 
-    /**
-     * A tag's prose, as markdown — with the paragraph wrapper taken back off.
-     *
-     * <p>{@link Markdown} answers a document and every document opens a block; here the value is going
-     * INTO one, and a {@code <p>} inside a {@code <dd>} that already starts a paragraph is an empty line
-     * before every row.</p>
-     */
+    private static final Parser PARSER = MarkdownHtml.parser(List.of(new DocTags()));
+
+    private static String html(@Nullable String markdown) {
+        return markdown == null ? "" : inside(MarkdownHtml.of(markdown, PARSER).first("body"));
+    }
+
+    /** A tag's words, which go in a paragraph already started: without the one Markdown puts around them. */
     private static String inline(String text) {
-        String html = Markdown.toHtml(text.strip());
-        return html.startsWith("<p>") ? html.substring(3) : html;
+        HtmlNode body = MarkdownHtml.of(text.strip(), PARSER).first("body"), first = body.first("p");
+        if (first == null || first.parent() != body || body.children().get(0) != first) return inside(body);
+        StringBuilder out = new StringBuilder(inside(first));
+        first.remove();
+        return out.append(inside(body)).toString().stripTrailing();
+    }
+
+    private static String inside(HtmlNode node) {
+        StringBuilder out = new StringBuilder();
+        for (HtmlNode each : node.children()) out.append(each.markup());
+        return out.toString();
     }
 
     /** Whether the tag's first word is a NAME the rest describes. */
@@ -187,6 +186,14 @@ final class JsDocs {
             default:
                 return false;
         }
+    }
+
+    /** Whether words follow its type, and not a name: {@code @returns {number} how many}. */
+    private static boolean isUnnamed(String tag) {
+        return switch (tag) {
+            case "returns", "return", "yields", "throws", "exception", "type" -> true;
+            default -> false;
+        };
     }
 
     /** Tags whose value is a sample rather than a sentence. */

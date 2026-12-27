@@ -74,6 +74,9 @@ public final class EngineClassLoader extends URLClassLoader {
             // SyntaxToken -- and a perfectly correct assignment fails with
             // `SyntaxToken cannot be cast to SyntaxToken`.
             "com.crystalgui.text.",
+            // What a comment's Markdown is read with: pure Java too, and loaded once
+            "com.crystalgui.markdown.",
+            "com.crystalgui.html.",
     };
 
     private final EngineBand band;

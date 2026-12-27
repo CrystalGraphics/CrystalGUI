@@ -93,8 +93,7 @@ public class LayeringTest {
             // `com/crystalgui/widget/layout/` -- and scroll sits BELOW layout, so the package failed
             // against its own parent. Loosening the match to let a sub-package off would silently
             // permit scroll -> layout, which is the one edge the ordering exists to forbid. The
-            // dependencies agree with the flat shape: `widget/text/MarkupView` uses a ScrollerView,
-            // and layout/scroll imported nothing from layout at all.
+            // dependencies agree with the flat shape: layout/scroll imported nothing from layout at all.
             "com/crystalgui/widget/scroll/",
             "com/crystalgui/widget/overlay/",
             "com/crystalgui/widget/layout/",

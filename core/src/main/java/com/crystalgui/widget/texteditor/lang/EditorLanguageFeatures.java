@@ -1,5 +1,6 @@
 package com.crystalgui.widget.texteditor.lang;
 
+import com.crystalgui.html.view.WebLink;
 import com.crystalgui.widget.texteditor.doc.HoverCards;
 import com.crystalgraphics.trace.CgTrace;
 import com.crystalgui.core.trace.UiTrace;
@@ -473,7 +474,12 @@ public final class EditorLanguageFeatures {
      * replaces what you were reading.</p>
      */
     private void followDocumentationLink(String target) {
-        if (target == null || editor.languageServices() == null) return;
+        if (target == null) return;
+        if (WebLink.of(target) != null) {
+            WebLink.open(WebLink.of(target));
+            return;
+        }
+        if (editor.languageServices() == null) return;
         int scheme = target.indexOf(':');
         String name = scheme < 0 ? target : target.substring(scheme + 1);
         if (name.isEmpty()) return;

@@ -16,6 +16,8 @@ import com.crystalgraphics.mc.render.entity.CgEntityPose;
 import com.crystalgraphics.mc.fluid.CgFluidStack;
 import com.crystalgraphics.mc.item.CgIngredient;
 import com.crystalgraphics.mc.item.CgItemStack;
+import com.crystalgui.html.element.HtmlHost;
+import com.crystalgui.markdown.view.MarkdownView;
 import com.crystalgui.core.collection.tree.TreeDataSource;
 import com.crystalgui.core.collection.tree.TreeRow;
 import com.crystalgui.core.config.ConfigDescriptor;
@@ -23,7 +25,6 @@ import com.crystalgui.core.property.ObservableList;
 import com.crystalgui.style.PseudoClasses;
 import com.crystalgui.style.StyleGroup;
 import com.crystalgui.text.lang.SymbolKind;
-import com.crystalgui.text.markup.MarkupParser;
 import com.crystalgui.text.syntax.Language;
 import com.crystalgui.text.syntax.SyntaxToken;
 import com.crystalgui.ui.dom.Preview;
@@ -81,7 +82,6 @@ import com.crystalgui.widget.overlay.Menu;
 import com.crystalgui.widget.overlay.Popover;
 import com.crystalgui.widget.overlay.Tooltip;
 import com.crystalgui.widget.scroll.ScrollerView;
-import com.crystalgui.widget.text.MarkupView;
 import com.crystalgui.widget.text.SyntaxHighlighting;
 import com.crystalgui.widget.text.UIText;
 import com.crystalgui.widget.texteditor.TextEditor;
@@ -223,10 +223,9 @@ public final class WidgetSamples {
     // ── Text ─────────────────────────────────────────────────────────────
 
     /** A document, not a label: a heading, a list with emphasis and a code block — what plain text cannot draw. */
-    public static Preview markupView() {
-        return Preview.sample(() -> new MarkupView(MarkupParser.parse(
-                "<h1>Guide</h1><ul><li><b>Bold</b> and <i>italic</i></li><li>A <a href=\"#\">link</a></li></ul>"
-                        + "<pre>let x = 1;</pre>"))).width(200f).whole();
+    public static Preview page() {
+        return Preview.sample(() -> new MarkdownView(HtmlHost.NONE).text(
+                "# Guide\n- **Bold** and *italic*\n- A [link](#guide)\n```java\nint x = 1;\n```")).width(200f).whole();
     }
 
     /** Coloured code with its gutter, read-only so the card never takes a caret. */

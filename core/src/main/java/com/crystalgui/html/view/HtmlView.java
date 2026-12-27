@@ -20,7 +20,10 @@ import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.ShadowRoot;
 import com.crystalgui.ui.dom.UIDocument;
+import com.crystalgui.text.syntax.Language;
 import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.widget.text.SyntaxHighlighting;
+import com.crystalgui.widget.text.UIText;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -260,6 +263,14 @@ public class HtmlView extends UIElement {
     /** An element is made, with everything in it, and in no page yet: answers it, or one of the view's own around it. */
     protected UIElement finish(HtmlNode node, UIElement made) {
         return made;
+    }
+
+    /** Puts {@code source} in {@code holder} in place of what is there, in the colours of {@code language}. */
+    protected static void code(UIElement holder, String source, Language language) {
+        UIText text = new UIText(source);
+        SyntaxHighlighting.highlight(text, source, language);
+        for (UIElement each : new ArrayList<>(holder.children())) holder.remove(each);
+        holder.append(text);
     }
 
     /** {@code html} itself, or its {@code body}. */
