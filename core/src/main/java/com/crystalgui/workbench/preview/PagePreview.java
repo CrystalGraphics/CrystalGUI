@@ -1,0 +1,306 @@
+package com.crystalgui.workbench.preview;
+
+import com.crystalgraphics.job.CgJobKey;
+import com.crystalgraphics.job.CgJobLane;
+import com.crystalgraphics.serialization.CgStateMap;
+import com.crystalgraphics.util.io.CgIO;
+import com.crystalgui.core.async.JobScheduler;
+import com.crystalgui.core.command.Commands;
+import com.crystalgui.core.data.DataKey;
+import com.crystalgui.core.data.DataProvider;
+import com.crystalgui.document.Document;
+import com.crystalgui.document.DocumentEditor;
+import com.crystalgui.document.TextDocumentModel;
+import com.crystalgui.fs.CgPath;
+import com.crystalgui.fs.Resource;
+import com.crystalgui.fs.client.WorkspaceClient;
+import com.crystalgui.fs.project.SourceRoots;
+import com.crystalgui.html.element.HtmlHost;
+import com.crystalgui.html.tree.HtmlNode;
+import com.crystalgui.html.view.HtmlView;
+import com.crystalgui.html.view.LinkBubble;
+import com.crystalgui.html.view.WebLink;
+import com.crystalgui.text.Rope;
+import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.widget.scroll.ScrollerView;
+import com.crystalgui.widget.texteditor.TextEditor;
+import com.crystalgui.widget.texteditor.part.FontSizePill;
+import com.crystalgui.workbench.WorkbenchContext;
+
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Base64;
+import java.util.HashMap;
+import java.util.Locale;
+import java.util.Map;
+
+import javax.annotation.Nullable;
+
+/**
+ * A text file as the page it makes, saved or not: read on a worker after each edit, with its pictures, stylesheets and links
+ * looked up beside the file.
+ */
+public abstract class PagePreview implements DocumentEditor {
+
+    /** The preview a command is about. */
+    public static final DataKey<PagePreview> PAGE = DataKey.create("workbench.pagePreview", PagePreview.class);
+
+    private static final String SCROLL = "page.scroll";
+
+    protected final WorkbenchContext workbench;
+    protected final Document document;
+    protected final Root root = new Root();
+    protected final FontSizePill pill = new FontSizePill(this::resetZoom);
+    protected final HtmlHost host = new Project();
+    private final LinkBubble bubble = new LinkBubble();
+    /** What the project's pictures on another computer are, by address; empty for one that isn't there. */
+    private final Map<String, String> fetched = new HashMap<>();
+    /** The stylesheets the page links to, by path. */
+    private final Map<CgPath, Linked> linked = new HashMap<>();
+    private boolean stale = true, refetched;
+    /** Where the page was scrolled to when it was last open; NaN once it is there. */
+    private float kept = Float.NaN;
+    /** The part of the page to go to once there is one, as a link names it. */
+    @Nullable
+    private String section;
+
+    protected PagePreview(WorkbenchContext workbench, Document document) {
+        this.workbench = workbench;
+        this.document = document;
+        root.whileConnected(() -> document.model().onChanged().connect(() -> stale = true));
+        root.onConnected(() -> {
+            root.document().scheduler().every(root, seconds -> tick());
+            root.document().scheduler().afterLayout(root, seconds -> restore());
+        });
+    }
+
+    /** Puts {@code content}, which holds the page, under the link's address and the zoom. */
+    protected final void holds(UIElement content) {
+        root.append(content).append(bubble).append(pill);
+    }
+
+    @Override
+    public UIElement view() {
+        return root;
+    }
+
+    public abstract HtmlView page();
+
+    /** What the page scrolls in. */
+    public abstract ScrollerView scroller();
+
+    /** The page {@code text} makes. On a worker. */
+    protected abstract HtmlNode read(String text);
+
+    /** Makes the page {@code steps} sizes bigger, and says so. */
+    public abstract void zoomBy(int steps);
+
+    public abstract void resetZoom();
+
+    /** Whether {@link #zoomBy} would change anything. */
+    public abstract boolean canZoom(int steps);
+
+    /** Puts the part of the page that a link to {@code #name} means at the top, now or once the page is made. */
+    public void showSection(String name) {
+        section = name;
+    }
+
+    private void tick() {
+        if (root.box() == null) return;
+        for (Linked each : linked.values()) refetched |= each.moved();
+        if (refetched && page().page() != null) {
+            refetched = false;
+            page().show(page().page());
+        }
+        if (section != null && page().page() != null && !stale) {
+            page().scrollTo(section);
+            section = null;
+        }
+        if (!stale) return;
+        stale = false;
+        Rope text = ((TextDocumentModel) document.model()).buffer().document();
+        JobScheduler.shared().job(CgJobKey.of(this, "read"), CgJobLane.LATENCY, ctx -> read(text.toString())).onDone(read -> {
+            if (read != null) page().update(read);
+        }).submit();
+    }
+
+    private void restore() {
+        if (Float.isNaN(kept) || page().page() == null || scroller().box() == null) return;
+        scroller().box().setScroll(0f, kept);
+        kept = Float.NaN;
+    }
+
+    @Override
+    public <T> void writeViewState(CgStateMap<T> out) {
+        out.putFloat(SCROLL, scroller().scrollTop());
+    }
+
+    @Override
+    public <T> void readViewState(CgStateMap<T> in) {
+        kept = in.getFloat(SCROLL, 0f);
+    }
+
+    @Override
+    public void disposeView() {
+        for (Linked each : linked.values()) each.watch.dispose();
+        linked.clear();
+        if (JobScheduler.hasShared()) JobScheduler.shared().cancelAll(this);
+    }
+
+    protected final class Root extends UIElement implements DataProvider {
+
+        @Override
+        public Object getData(DataKey<?> key) {
+            return key == PAGE ? PagePreview.this : null;
+        }
+
+        @Override
+        protected void registerCommands(Commands registry) {
+            super.registerCommands(registry);
+            PageCommands.register();
+        }
+
+        @Override
+        protected void bindKeys() {
+            super.bindKeys();
+            PageCommands.bindKeys(keymap());
+        }
+    }
+
+    /** A stylesheet of the project that the page links to: as it is in an editor, or as it was last saved. */
+    private final class Linked {
+
+        private final CgPath path;
+        private final WorkspaceClient.Watch watch;
+        @Nullable
+        private String saved;
+        @Nullable
+        private Rope shown;
+
+        Linked(CgPath path) {
+            this.path = path;
+            watch = workbench.workspace().watch(Resource.of(path), false);
+            watch.onChanged.connect(changes -> fetch());
+            fetch();
+        }
+
+        private void fetch() {
+            workbench.workspace().read(Resource.of(path)).then(found -> {
+                saved = new String(found.bytes(), StandardCharsets.UTF_8);
+                if (edited() == null) refetched = true;
+            });
+        }
+
+        @Nullable
+        private Rope edited() {
+            Document open = workbench.documentFor(path);
+            return open != null && open.model() instanceof TextDocumentModel text ? text.buffer().document() : null;
+        }
+
+        /** Whether it reads otherwise in its editor than when the page last asked. */
+        boolean moved() {
+            return edited() != shown;
+        }
+
+        @Nullable
+        String text() {
+            shown = edited();
+            return shown != null ? shown.toString() : saved;
+        }
+    }
+
+    /** The page's pictures and links, looked up beside the file and then from the project's folder. */
+    private final class Project implements HtmlHost {
+
+        @Override
+        @Nullable
+        public String picture(String address) {
+            if (address.startsWith("data:") || WebLink.of(address) != null) return address;
+            CgPath path = file(address);
+            if (path == null) return null;
+            String local = onDisk(path);
+            if (local != null) return local;
+            String known = fetched.get(path.toString());
+            if (known != null) return known.isEmpty() ? null : known;
+            fetched.put(path.toString(), "");
+            workbench.workspace().read(Resource.of(path)).then(found -> {
+                fetched.put(path.toString(), "data:" + type(path) + ";base64," + Base64.getEncoder().encodeToString(found.bytes()));
+                refetched = true;
+            });
+            return null;
+        }
+
+        @Override
+        @Nullable
+        public String stylesheet(String address) {
+            CgPath path = file(address);
+            return path == null ? null : linked.computeIfAbsent(path, Linked::new).text();
+        }
+
+        @Override
+        public void open(String address) {
+            if (WebLink.of(address) != null) {
+                WebLink.open(WebLink.of(address));
+                return;
+            }
+            CgPath path = file(address);
+            if (path == null) return;
+            int hash = address.indexOf('#');
+            String part = hash < 0 ? "" : address.substring(hash + 1);
+            if (path.equals(document.resource().asPath())) page().scrollTo(part);
+            else workbench.openFile(path, part.isEmpty() ? null : () -> showSection(path, part));
+        }
+
+        @Override
+        public void over(@Nullable String address) {
+            CgPath path = address == null || address.startsWith("#") ? null : file(address);
+            int rest = path == null ? -1 : address.indexOf('#');
+            bubble.show(path == null ? address : String.join("/", path.segments()) + (rest < 0 ? "" : address.substring(rest)));
+        }
+    }
+
+    /** Another file was opened by a link to a part of it: its page goes there, and its text where the text is what shows. */
+    private void showSection(CgPath path, String part) {
+        TextEditor text = workbench.editorFor(path);
+        PreviewSplit split = text == null ? null : PreviewSplit.around(text);
+        if (split == null || !(split.preview() instanceof PagePreview other)) return;
+        other.showSection(part);
+        if (split.layout() == PreviewLayout.PREVIEW) return;
+        Rope source = text.buffer().document();
+        JobScheduler.shared().job(CgJobKey.of(other, "section"), CgJobLane.LATENCY, ctx -> HtmlView.target(other.read(source.toString()), part))
+                .onDone(found -> {
+                    if (found != null && found.from() >= 0) text.setCaret(found.from()).revealCaret();
+                }).submit();
+    }
+
+    /** The project file {@code address} means, by way of nothing outside the project; null where it is none. */
+    @Nullable
+    private CgPath file(String address) {
+        CgPath here = document.resource().asPath();
+        String name = address.replaceFirst("[?#].*$", "").replace("%20", " ");
+        if (here == null || name.isEmpty() || name.indexOf(':') >= 0) return null;
+        CgPath folder = name.startsWith("/") ? CgPath.of(here.project(), "") : here.parent();
+        try {
+            return folder == null ? null : folder.resolve(name.startsWith("/") ? name.substring(1) : name);
+        } catch (IllegalArgumentException outside) {
+            return null;
+        }
+    }
+
+    /** Where the file is on this computer, or null for a project on another. */
+    @Nullable
+    private static String onDisk(CgPath path) {
+        Path folder = CgIO.mounts().get(CgIO.projectNamespace(path.project()));
+        if (folder == null || !folder.endsWith(SourceRoots.RESOURCES)) return null;
+        for (int up = SourceRoots.RESOURCES.split("/").length; up > 0 && folder != null; up--) folder = folder.getParent();
+        if (folder == null) return null;
+        Path file = folder.resolve(String.join("/", path.segments()));
+        return Files.isRegularFile(file) ? file.toAbsolutePath().toString().replace('\\', '/') : null;
+    }
+
+    private static String type(CgPath path) {
+        String name = path.toString(), extension = name.substring(name.lastIndexOf('.') + 1).toLowerCase(Locale.ROOT);
+        return "image/" + (extension.equals("svg") ? "svg+xml" : extension.equals("jpg") ? "jpeg" : extension);
+    }
+}

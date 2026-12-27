@@ -71,6 +71,7 @@ import com.crystalgui.widget.text.UIText;
 import com.crystalgui.widget.texteditor.TextEditor;
 import com.crystalgui.widget.texteditor.doc.DocumentationPopup;
 import com.crystalgui.workbench.dock.DockGroup;
+import com.crystalgui.workbench.preview.HtmlPreview;
 import com.crystalgui.workbench.preview.MarkdownPreview;
 import com.crystalgui.workbench.preview.PictureCanvas;
 import com.crystalgui.workbench.preview.PictureCommands;
@@ -84,7 +85,7 @@ public class FilePreviewTest extends UiDocumentTestBase {
     private static final String PROJECT = "scratch";
     private static final CgPath ICON = CgPath.of(PROJECT, "icon.svg"), PLAIN = CgPath.of(PROJECT, "plain.txt"),
             SHEET = CgPath.of(PROJECT, "styles/card.css"), FILM = CgPath.of(PROJECT, "film.webp"),
-            GUIDE = CgPath.of(PROJECT, "guide.md");
+            GUIDE = CgPath.of(PROJECT, "guide.md"), PAGE = CgPath.of(PROJECT, "site/index.html"), LOOK = CgPath.of(PROJECT, "site/look.css");
     private static final String SVG = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><rect width=\"64\" height=\"64\"/></svg>";
 
     private Workbench workbench;
@@ -99,6 +100,7 @@ public class FilePreviewTest extends UiDocumentTestBase {
                 .seed(SHEET.toString(), "a { background: url(\"../icon.svg\"); }\nb { background: url(\"gone.svg\"); }");
         files.write(FILM, film(), true, false);
         files.seed(GUIDE.toString(), guide());
+        files.seed(PAGE.toString(), "<!DOCTYPE html>\n<link rel=\"stylesheet\" href=\"look.css\">\n<h1>Wolves</h1>\n").seed(LOOK.toString(), "h1 { color: #ff0000 }");
         files.seed(CgPath.of(PROJECT, "notes/start.md").toString(), "See [thirty](../guide.md#heading-30) and [the web](https://example.com/a).\n");
         WorkspaceService service = new WorkspaceService(
                 new ProjectRegistry().register(() -> List.of(new WorkspaceProject(PROJECT, "Scratch", Paths.get("/srv/scratch")))),
@@ -716,6 +718,38 @@ public class FilePreviewTest extends UiDocumentTestBase {
         Box heading = guide.page().elementOf(HtmlView.target(guide.page().page(), "heading-30")).box();
         float y = Box.originIn(heading, guide.scroller().box()).y;
         assertTrue("and it is in view in the page: " + y, y > -1f && y < guide.scroller().box().height());
+    }
+
+    /** An HTML file is a page as wide as its half of the tab, in the colours its stylesheet has now, saved or not. */
+    @Test
+    public void anHtmlPageFollowsItsTextAndItsStylesheet() throws InterruptedException {
+        workbench.openFile(PAGE);
+        frames(12);
+        PreviewSplit split = (PreviewSplit) workbench.editors().tabFor(EditorInput.of(Resource.of(PAGE))).editor();
+        HtmlPreview preview = (HtmlPreview) split.preview();
+        until(() -> preview.page().page() != null && colour(preview) == 0xFFFF0000);
+
+        workbench.openFile(LOOK);
+        frames(12);
+        type(workbench.editorFor(LOOK), "#ff0000", "#0000ff");
+        workbench.openFile(PAGE);
+        until(() -> colour(preview) == 0xFF0000FF);
+
+        type(split.text().editor(), "Wolves", "Foxes");
+        until(() -> preview.page().page().text().contains("Foxes"));
+        frames(3);
+        assertEquals(0xFF0000FF, colour(preview));
+
+        preview.zoomBy(1);
+        assertEquals(110, preview.zoom());
+        preview.zoomBy(-2);
+        preview.resetZoom();
+        assertEquals(100, preview.zoom());
+    }
+
+    private static int colour(HtmlPreview preview) {
+        UIElement title = preview.page().elementOf(preview.page().page().first("h1"));
+        return title == null ? 0 : title.computedStyle().get(StylePropertyRegistry.COLOR);
     }
 
     private int pointedX, pointedY;

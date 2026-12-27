@@ -45,7 +45,7 @@ public record TransitionSpec(String propertyNameOrAll, long durationNanos, long 
 
     public static final String ALL = "all";
 
-    private static final Pattern TIME = Pattern.compile("(?i)^(-?\\d+(?:\\.\\d+)?)(ms|s)$");
+    private static final Pattern TIME = Pattern.compile("(?i)^([-+]?(?:\\d+(?:\\.\\d+)?|\\.\\d+))(ms|s)$");
     private static final Pattern CUBIC_BEZIER = Pattern.compile(
             "(?i)^cubic-bezier\\(\\s*([-+\\d.eE]+)\\s*,\\s*([-+\\d.eE]+)\\s*,\\s*([-+\\d.eE]+)\\s*,\\s*([-+\\d.eE]+)\\s*\\)$");
 

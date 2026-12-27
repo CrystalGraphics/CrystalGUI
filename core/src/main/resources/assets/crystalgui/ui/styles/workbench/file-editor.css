@@ -10,6 +10,10 @@
  *     scrollerview              what it scrolls in
  *     .link-bubble
  *     .editor-zoom              its text size, as it changes
+ *   .html-preview               an HTML file as a browser shows it
+ *     htmlframe                 the window its page is in
+ *     .link-bubble
+ *     .editor-zoom              its zoom, as it changes
  *   .picture-preview            what an SVG or a picture file looks like
  *     .picture-toolbar
  *       .picture-toolbar-rule   between two groups of buttons
@@ -100,23 +104,18 @@ texteditor.file-editor {
     }
 }
 
-.markdown-preview {
+.markdown-preview,
+.html-preview {
     position: relative;
     width: 100%;
     height: 0;
     flex-grow: 1;
     background: var(--editor-bg);
 
-    > scrollerview {
+    > scrollerview,
+    > htmlframe {
         width: 100%;
         height: 100%;
-    }
-
-    htmlview {
-        width: 100%;
-        /* A long file is not measured, all of it, to find how wide it would like to be */
-        contain: inline-size;
-        padding: 12px 0;
     }
 
     > .editor-zoom {
@@ -126,6 +125,13 @@ texteditor.file-editor {
         height: calc(var(--font-size-body) * 2);
         transform: translateX(-50%);
     }
+}
+
+.markdown-preview htmlview {
+    width: 100%;
+    /* A long file is not measured, all of it, to find how wide it would like to be */
+    contain: inline-size;
+    padding: 12px 0;
 }
 
 .picture-preview {
