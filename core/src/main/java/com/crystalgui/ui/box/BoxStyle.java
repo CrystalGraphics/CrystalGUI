@@ -112,9 +112,12 @@ public final class BoxStyle {
     /** A side's used width: 0 when unset or when its style is {@code none} or {@code hidden}, as CSS computes it. */
     private static final LengthPercentageAuto MEDIUM = LengthPercentageAuto.length(3f);
 
-    /** {@code anchor-center} is {@code center} to layout; {@link AnchorLayout} centres the box on its anchor. */
+    /** {@code legacy} and {@code anchor-center} are plain positions to layout; {@link AnchorLayout} reads the latter. */
     private static AlignItems centred(AlignItems align) {
-        return align == AlignItems.ANCHOR_CENTER ? AlignItems.CENTER : align;
+        return switch (align) {
+            case ANCHOR_CENTER, LEGACY_LEFT, LEGACY_RIGHT, LEGACY_CENTER -> align.keyword();
+            default -> align;
+        };
     }
 
     private static LengthPercentageAuto borderWidth(ComputedStyle c, StyleProperty<LengthPercentageAuto> width,
@@ -165,7 +168,7 @@ public final class BoxStyle {
         bridge.setAlignContent(alignContent != AlignContent.AUTO ? alignContent
                 : bridge.style.display == TaffyDisplay.GRID || c.webDefaults() || c.isSet(LayoutProperties.ALIGN_CONTENT)
                 ? null : AlignContent.FLEX_START);
-        bridge.setJustifyItems(c.get(LayoutProperties.JUSTIFY_ITEMS));
+        bridge.setJustifyItems(centred(c.get(LayoutProperties.JUSTIFY_ITEMS)));
         bridge.setJustifySelf(centred(c.get(LayoutProperties.JUSTIFY_SELF)));
         // `normal` is Taffy's unset: flex-start in a flex line, and a grid's auto columns stretch
         AlignContent justify = c.get(LayoutProperties.JUSTIFY_CONTENT);

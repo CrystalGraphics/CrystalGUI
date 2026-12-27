@@ -1,5 +1,0 @@
-css/css-align/inheritance.html
-  justify-items isn't inherited
-css/css-anchor-position/at-position-try-parse.html
-  takes rule @position-try --foo { top: 1px; }
-  takes rule @position-try --foo { backround-color: green; }

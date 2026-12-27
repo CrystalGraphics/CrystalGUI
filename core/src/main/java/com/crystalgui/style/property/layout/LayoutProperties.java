@@ -331,10 +331,12 @@ public class LayoutProperties {
         boolean across = property.name.startsWith("justify");
         property.parsing(parser -> raw -> {
             String text = raw.trim().toLowerCase(Locale.ROOT).replaceAll("\\s+", " ");
-            // `justify-items` alone takes `legacy`, which asks inheritance of SVG-era content: the position applies
+            // `justify-items` alone takes `legacy`, which an unset child inherits (ComputedStyle)
             if (property.name.equals("justify-items")) {
-                if (text.equals("legacy")) text = "normal";
-                else text = text.replaceFirst("^legacy (?=(left|right|center)$)|(?<=^(left|right|center)) legacy$", "");
+                if (text.equals("legacy")) return parser.parse("normal");
+                if (text.matches("legacy (left|right|center)|(left|right|center) legacy")) {
+                    return parser.parse("legacy-" + text.replaceFirst(" ?legacy ?", ""));
+                }
             }
             boolean guarded = text.startsWith("safe ") || text.startsWith("unsafe ");
             boolean safe = text.startsWith("safe ");
@@ -348,7 +350,7 @@ public class LayoutProperties {
                     || text.equals("anchor-center") && !property.name.endsWith("-self")
                     || !items && across && text.endsWith("baseline")
                     // the values' own names aren't CSS's
-                    || text.startsWith("safe-") || text.equals("last-baseline");
+                    || text.startsWith("safe-") || text.startsWith("legacy-") || text.equals("last-baseline");
             if (refused) return StyleValue.of(raw, null);
             String position = switch (text) {
                 // content keeps the side, which the layout reads against its axis and direction

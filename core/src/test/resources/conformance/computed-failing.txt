@@ -10,9 +10,6 @@ css/css-align/parsing/grid-row-gap-computed.html
   computes grid-row-gap: calc(-0.5em + 10px)
 css/css-align/parsing/place-items-computed.html
   computes place-items: flex-end legacy
-css/css-anchor-position/anchor-center-001.html
-  computes align-self: anchor-center
-  computes justify-self: anchor-center
 css/css-anchor-position/anchor-ident-function.html
   computes left: anchor(--a1 left)
   computes left: anchor(--a2 left)
@@ -155,13 +152,9 @@ css/css-color/system-color-consistency.html
 css/css-contain/parsing/contain-computed.html
   computes contain: size style layout paint
 css/css-content/parsing/content-computed.html
-  computes content: url("https://www.example.com/picture.svg") "hello"
-  computes content: url("https://www.example.com/picture.svg") "hello" / "alt text"
   computes content: linear-gradient(to top right, red calc(10% + 2em), blue
   computes content: radial-gradient(ellipse 50% 40% at calc(2em + 10px) 30%, red, blue)
   computes content: conic-gradient(from 1.5708rad, red 0deg, blue calc(180deg - 10deg))
-css/css-flexbox/balance/flex-line-count-computed.html
-  computes flex-line-count: calc(NaN)
 css/css-flexbox/parsing/flex-basis-computed.html
   computes flex-basis: calc(10% + 0px)
 css/css-flexbox/parsing/flex-computed.html

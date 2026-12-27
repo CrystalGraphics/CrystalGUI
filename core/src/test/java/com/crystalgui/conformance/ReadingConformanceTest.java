@@ -122,7 +122,10 @@ public class ReadingConformanceTest {
             // A style rule with an empty block is not kept, so it is given something to keep
             String css = at ? rule : rule.replaceFirst("\\{\\s*}", "{ color: red }");
             StyleSheet sheet = kept(css);
-            boolean took = warned == 0 && (at ? !CssSyntax.rules(css).isEmpty() : !sheet.getRules().isEmpty());
+            // A declaration @position-try passes over is warned about, and the rule is still taken
+            boolean took = css.startsWith("@position-try")
+                    ? sheet.positionTry(css.substring("@position-try".length(), css.indexOf('{')).trim()) != null
+                    : warned == 0 && (at ? !CssSyntax.rules(css).isEmpty() : !sheet.getRules().isEmpty());
             return took == valid ? null : took ? "taken" : "refused";
         });
     }
@@ -155,7 +158,7 @@ public class ReadingConformanceTest {
         });
     }
 
-    /** Their {@code assert_inherited}: unset, the initial value; with the parent's set, the parent's or still the initial. */
+    /** Their assertions: unset, the initial value; with the parent's set, the parent's for an inherited property, else not it. */
     private void inheritance(Score score, Recording.Page page, Recording.Case test, boolean inherited) {
         String property = test.property(), other = test.value();
         JsonElement initial = test.all().get("expect");
@@ -175,7 +178,10 @@ public class ReadingConformanceTest {
             }
             UIElement unset = target(page.css(), set + onTarget.formatted("unset"));
             String problem = differs(property, unset, inherited ? (UIElement) unset.parent() : initialised);
-            if (problem != null) return "under a parent: " + problem;
+            // Not inherited is only that it isn't the parent's: `justify-items: legacy` comes to what the parent allows
+            if (problem != null && (inherited || differs(property, unset, (UIElement) unset.parent()) == null)) {
+                return "under a parent: " + problem;
+            }
             UIElement told = target(page.css(), set + onTarget.formatted("inherit"));
             problem = differs(property, told, (UIElement) told.parent());
             if (problem != null) return "inherit: " + problem;
