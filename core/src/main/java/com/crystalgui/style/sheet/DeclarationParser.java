@@ -268,6 +268,8 @@ public final class DeclarationParser {
 
     private static final Pattern MATH = Pattern.compile("(?i)(?<![\\w-])(?:calc|min|max|clamp)\\(");
 
+    private static final Pattern STEPS = Pattern.compile("(?<=steps\\()(?:-\\d+|0)(?=[,)])");
+
     /** Math a range is held for: {@link #MATH}, and {@code sign()}. */
     private static final Pattern COMPUTES = Pattern.compile("(?i)(?<![\\w-])(?:calc|min|max|clamp|sign)\\(");
 
@@ -433,6 +435,10 @@ public final class DeclarationParser {
             computed = property.valueParser.parse(clamped(property, pixels, CssMath.fold(pixels))).compute();
             // `steps()` that jumps at neither end takes at least 2
             if (computed == null) computed = property.valueParser.parse(atLeast(pixels, 2)).compute();
+        }
+        // `em` math arrives folded, so a step count below its floor is only a number by now
+        for (int floor = 1; computed == null && floor <= 2; floor++) {
+            computed = property.valueParser.parse(STEPS.matcher(pixels).replaceAll(String.valueOf(floor))).compute();
         }
         return computed;
     }
