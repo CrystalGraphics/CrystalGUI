@@ -300,8 +300,6 @@ css/css-ui/parsing/cursor-invalid.html
 css/css-ui/parsing/outline-offset-invalid.html
   refuses outline-offset: 2px 3px
 css/css-values/calc-size/calc-size-parsing.html
-  refuses max-height: calc-size(auto, size)
-  refuses max-width: calc-size(auto, size)
   takes width: calc-size(any, 25em)
   takes width: calc-size(10px, sign(size) * size)
   takes width: calc-size(30px, 25em)
@@ -309,7 +307,6 @@ css/css-values/calc-size/calc-size-parsing.html
   takes width: calc-size(calc-size(2in, 30px), 25em)
   takes width: calc-size(calc-size(min-content, 30px), 25em)
   takes flex-basis: calc-size(content, size)
-  refuses width: calc-size(0, 0px)
 css/css-values/random-serialize.tentative.html
   takes width: random(0px, 100px)
   takes width: random(fixed 0.5, 0px, 100px)

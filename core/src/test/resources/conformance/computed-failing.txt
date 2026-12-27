@@ -88,20 +88,6 @@ css/css-box/parsing/padding-computed.html
   computes padding-bottom: calc(10px - 0.5em)
 css/css-break/parsing/break-inside-computed.html
   computes break-inside: avoid-page
-css/css-color-hdr/computed.html
-  computes dynamic-range-limit: dynamic-range-limit-mix(no-limit 100%, standard 0%)
-  computes dynamic-range-limit: dynamic-range-limit-mix(no-limit 100%, no-limit 0%)
-  computes dynamic-range-limit: dynamic-range-limit-mix(no-limit 25%, standard 25%, standard 25%, standard 25%)
-  computes dynamic-range-limit: dynamic-range-limit-mix(no-limit 25%, standard 75%)
-  computes dynamic-range-limit: dynamic-range-limit-mix(no-limit 100%, standard 100%)
-  computes dynamic-range-limit: dynamic-range-limit-mix(no-limit 80%, standard 60%, constrained 60%)
-  computes dynamic-range-limit: dynamic-range-limit-mix(constrained 75%, standard 25%)
-  computes dynamic-range-limit: dynamic-range-limit-mix(constrained 25%, no-limit 25%)
-  computes dynamic-range-limit: dynamic-range-limit-mix(standard 10%, constrained 20%, no-limit 20%)
-  computes dynamic-range-limit: dynamic-range-limit-mix(no-limit 10%, standard 30%)
-  computes dynamic-range-limit: dynamic-range-limit-mix(dynamic-range-limit-mix(standard 10%, no-limit 30%) 20%, standard 80%)
-  computes dynamic-range-limit: dynamic-range-limit-mix(dynamic-range-limit-mix(standard 25%, no-limit 75%) 20%, dynamic-range-limit-mix(standard 25%, constrained 75%) 40%, dynamic-range-limit-mix(constrained 25%, no-limit 75%) 40%)
-  computes dynamic-range-limit: dynamic-range-limit-mix(no-limit 10%, dynamic-range-limit-mix(standard 25%, constrained 75%) 20%, dynamic-range-limit-mix(constrained 10%, no-limit 30%) 20%)
 css/css-color/color-mix-currentcolor-visited-getcomputedstyle.html
   computes background-color: color-mix(in srgb, currentcolor, white)
 css/css-color/parsing/alpha-color-computed.html
@@ -126,11 +112,6 @@ css/css-color/parsing/color-computed-lab.html
   computes color: lch(calc(50 + (sign(2cqw - 10px) * 10)) 30 50 / 0.52)
   computes color: oklch(calc(0.5 + (sign(2cqw - 10px) * 0.1)) 0.3 50 / 0.52)
 css/css-color/parsing/color-computed-none.html
-  computes color: color-mix(in hsl, lch(none 20 180), hsl(11 33 44))
-  computes color: color-mix(in hsl, oklch(none 0.2 180), hsl(11 33 44))
-  computes color: color-mix(in hsl, lab(none none 10), hsl(11 33 44))
-  computes color: color-mix(in hsl, oklab(none 0.1 0.1), hsl(11 33 44))
-  computes color: color-mix(in hsl, oklab(none none 0.1), hsl(11 33 44))
   computes color: hwb(from lch(none none 180) h w b)
   computes color: hwb(from oklch(none none 180) h w b)
   computes color: color-mix(in hwb, lch(none none 180), hwb(11 33 44))
@@ -138,8 +119,6 @@ css/css-color/parsing/color-computed-none.html
 css/css-color/parsing/color-computed-powerless.html
   computes color: hsl(from hsl(180 0.001% 50%) h s l)
   computes color: color(from hsl(180 0.001% 50%) display-p3 r g b)
-  computes color: color-mix(in hsl, lch(0 20 180), hsl(11 33 44))
-  computes color: color-mix(in hsl, oklch(0 0.2 180), hsl(11 33 44))
   computes color: hwb(from hwb(180 49.999% 50%) h w b)
   computes color: color(from hwb(180 49.999% 50%) display-p3 r g b)
   computes color: color-mix(in oklch, lch(20 0.0015 180), oklch(0.11 0.33 0.44))
@@ -224,8 +203,6 @@ css/css-contain/parsing/contain-computed.html
   computes contain: style layout paint
   computes contain: size style layout paint
 css/css-content/parsing/content-computed.html
-  computes content: counter(counter-name, symbols(symbolic "a"))
-  computes content: counter(counter-name, symbols(symbolic "a")) / "alt text"
   computes content: url("https://www.example.com/picture.svg") "hello"
   computes content: url("https://www.example.com/picture.svg") "hello" / "alt text"
   computes content: linear-gradient(to top right, red calc(10% + 2em), blue
@@ -345,23 +322,6 @@ css/css-fonts/parsing/font-style-computed.html
   computes font-style: oblique calc(-100deg)
 css/css-fonts/parsing/font-weight-computed.html
   computes font-weight: calc(600 + 700)
-css/css-fonts/parsing/palette-mix-computed.html
-  computes font-palette: palette-mix(in xyz, light 10%, dark)
-  computes font-palette: palette-mix(in srgb, dark 50%, light 50%)
-  computes font-palette: palette-mix(in srgb, dark 10%, light 90%)
-  computes font-palette: palette-mix(in srgb, dark 50%, light 40%)
-  computes font-palette: palette-mix(in srgb, dark 40%, light 50%)
-  computes font-palette: palette-mix(in srgb, dark 30%, light 40%)
-  computes font-palette: palette-mix(in srgb, dark 75%, light 75%)
-  computes font-palette: palette-mix(in srgb, dark 0%, light 0%)
-  computes font-palette: palette-mix(in srgb, dark 50%, light calc(10%))
-  computes font-palette: palette-mix(in srgb, dark 50%, light)
-  computes font-palette: palette-mix(in srgb, dark 10%, light)
-  computes font-palette: palette-mix(in srgb, dark, light 50%)
-  computes font-palette: palette-mix(in srgb, dark, light 90%)
-  computes font-palette: palette-mix(in srgb, dark, light calc(50%))
-  computes font-palette: palette-mix(in srgb, dark, light calc(90%))
-  computes font-palette: palette-mix(in srgb, dark, light)
 css/css-gaps/parsing/gap-decorations-color-computed.html
   computes column-rule-color: color-mix(in srgb, red 50%, blue 50%)
   computes column-rule-color: color-mix(in srgb, lime 25%, yellow 75%)
@@ -714,20 +674,8 @@ css/css-text/parsing/word-spacing-computed.html
   computes word-spacing: calc(10px - (5% + 10%)
 css/css-transforms/parsing/scale-parsing-computed.html
   computes scale: 2 calc(300% * sign(1em - 1px)
-css/css-transforms/parsing/transform-computed.html
-  computes transform: perspective(none)
-  computes transform: perspective(10px)
-  computes transform: matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1)
-  computes -webkit-transform: perspective(none)
-  computes -webkit-transform: perspective(10px)
-  computes -webkit-transform: matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1)
 css/css-transforms/parsing/transform-origin-computed.html
   computes transform-origin: calc(-100% + 10px - 0.5em) calc(10px - 0.5em) calc(10px - 0.5em)
-css/css-transforms/parsing/translate-parsing-computed.html
-  computes translate: 100px calc(10px - 10%)
-  computes translate: 100px 200px 0px
-  computes translate: 100px 0px 0px
-  computes translate: 1px 2px 0
 css/css-transitions/parsing/transition-duration-computed.html
   computes transition-duration: 500ms
   computes transition-duration: calc(2 * 3s)

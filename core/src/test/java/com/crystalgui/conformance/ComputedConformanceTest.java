@@ -12,11 +12,14 @@ import java.util.TreeMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import org.joml.Matrix4f;
 import org.junit.Test;
 
 import com.google.gson.JsonElement;
 
 import com.crystalgui.style.CssMath;
+import com.crystalgui.style.CssParsingUtil;
+import com.crystalgui.style.property.visual.transform.Transform;
 import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.layout.grid.GridTemplate;
@@ -127,6 +130,7 @@ public class ComputedConformanceTest {
             return Math.round((at.xFactor() * element.box().width() + at.xOffset()) * 10f) / 10f + " "
                     + Math.round((at.yFactor() * element.box().height() + at.yOffset()) * 10f) / 10f;
         }
+        if (value instanceof Transform transform) return matrix(transform, element);
         if (value instanceof GridTemplate grid) return GridTemplateValue.write(expanded(grid));
         String text = pixels(paths(ReadingConformanceTest.text(element, property)),
                 element.computedStyle().get(StylePropertyRegistry.FONT_SIZE));
@@ -141,12 +145,13 @@ public class ComputedConformanceTest {
         if (property.name.endsWith("rule-width")) return text.replace("medium", "3px");
         if (property.name.startsWith("font-") && property.name.endsWith("-settings")) return settings(text);
         text = text.replace("polygon(nonzero, ", "polygon(");
-        text = points(text);
+        text = points(text).replace("symbols(symbolic ", "symbols(");
         if (text.contains("-gradient(")) text = colors(text, element.computedStyle().get(StylePropertyRegistry.COLOR));
         if (property.name.equals("border-shape")) return defaultBoxes(text.replace("(closest-side at 50% 50%)", "()"));
         if (property.name.equals("animation-duration") || property.name.endsWith("delay")) return seconds(text);
         if (property.name.equals("rotate")) return axis(text);
         if (property.name.equals("font-palette")) return shares(text);
+        if (property.name.equals("dynamic-range-limit") && text.startsWith("dynamic-range-limit-mix(")) return range(text);
         return text;
     }
 
@@ -181,6 +186,15 @@ public class ComputedConformanceTest {
     private static String pixels(String text, float fontSize) {
         return EM.matcher(text).replaceAll(found -> new BigDecimal(found.group(1))
                 .multiply(BigDecimal.valueOf(fontSize)).stripTrailingZeros().toPlainString() + "px");
+    }
+
+    /** What a transform comes to on the element's box, as getComputedStyle reports the matrix. */
+    private static String matrix(Transform transform, UIElement element) {
+        float[] values = transform.applyTo(new Matrix4f(), 0f, 0f, element.box().width(), element.box().height(), 0f, 0f)
+                .get(new float[16]);
+        StringBuilder out = new StringBuilder("matrix");
+        for (float each : values) out.append(' ').append(Math.round(each * 1000f) / 1000f + 0f);
+        return out.toString();
     }
 
     private static final Pattern POINTS = Pattern.compile("(?<![\\w.])(-?[\\d.]+)pt\\b");
@@ -282,12 +296,39 @@ public class ComputedConformanceTest {
         return text;
     }
 
+    /** A range-limit mix as one share of each limit: nested mixes opened out, shares scaled to 100%. */
+    private static String range(String text) {
+        Map<String, Double> shares = new TreeMap<>();
+        add(shares, text, 1);
+        shares.values().removeIf(share -> share < 1e-6);
+        return shares.size() == 1 ? shares.keySet().iterator().next() : shares.entrySet().stream()
+                .map(each -> each.getKey() + " " + Math.round(each.getValue() * 1000) / 10.0).toList().toString();
+    }
+
+    private static void add(Map<String, Double> shares, String text, double weight) {
+        if (!text.startsWith("dynamic-range-limit-mix(")) {
+            shares.merge(text, weight, Double::sum);
+            return;
+        }
+        List<String> parts = CssParsingUtil.splitTopLevelCommas(
+                text.substring("dynamic-range-limit-mix(".length(), text.length() - 1));
+        double[] written = parts.stream().mapToDouble(part -> {
+            String share = part.substring(part.lastIndexOf(' ') + 1, part.length() - 1);
+            return Double.parseDouble(share.replace("calc(", ""));
+        }).toArray();
+        double total = Arrays.stream(written).sum();
+        for (int i = 0; i < written.length; i++) {
+            String part = parts.get(i).trim();
+            add(shares, part.substring(0, part.lastIndexOf(' ')).trim(), weight * written[i] / total);
+        }
+    }
+
     private static final Pattern MIX = Pattern.compile(
             "palette-mix\\(([^,()]+), ([\\w-]+)(?: ([\\d.]+)%)?, ([\\w-]+)(?: ([\\d.]+)%)?\\)");
 
     /** Each share written, and the hue's default way left unsaid. */
     private static String shares(String text) {
-        Matcher mix = MIX.matcher(text.replace(" shorter hue", ""));
+        Matcher mix = MIX.matcher(text.replaceAll("\\s+", " ").replace("in xyz,", "in xyz-d65,").replace(" shorter hue", ""));
         if (!mix.matches()) return text;
         double first = mix.group(3) != null ? Double.parseDouble(mix.group(3))
                 : mix.group(5) != null ? 100 - Double.parseDouble(mix.group(5)) : 50;
