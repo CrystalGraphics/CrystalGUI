@@ -183,9 +183,6 @@ css/css-multicol/inheritance.html
   column-rule-width isn't inherited
 css/css-overflow/parsing/max-lines-invalid.html
   refuses max-lines: none
-css/css-overflow/parsing/webkit-line-clamp-invalid.html
-  refuses -webkit-line-clamp: 1 no-ellipsis
-  refuses -webkit-line-clamp: 1 "~"
 css/css-paint-api/parsing/paint-function-valid.https.html
   takes background-image: paint(mypaint
   takes background-image: paint( mypaint
