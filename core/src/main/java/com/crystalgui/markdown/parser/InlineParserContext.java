@@ -2,12 +2,15 @@
 package com.crystalgui.markdown.parser;
 
 import com.crystalgui.markdown.parser.delimiter.DelimiterProcessor;
+import com.crystalgui.markdown.parser.inline.InlineContentParserFactory;
 import com.crystalgui.markdown.parser.inline.LinkProcessor;
 
 import java.util.List;
 
 /** What a line's text is read with: what the {@link Parser} adds, and everything the document defines. */
 public interface InlineParserContext {
+
+    List<InlineContentParserFactory> getCustomInlineContentParserFactories();
 
     List<DelimiterProcessor> getCustomDelimiterProcessors();
 

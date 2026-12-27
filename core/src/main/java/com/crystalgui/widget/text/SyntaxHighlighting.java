@@ -28,7 +28,7 @@ import java.util.Map;
  *
  * <p>Colouring code outside the editor turned out to be three separate things doing the same work:
  * {@code DocumentationPopup} colours a declaration across however many lines the engine broke it into,
- * {@link com.crystalgui.ui.elements.MarkupView} colours a {@code <pre>} sample inside a rendered doc
+ * {@code DocumentationView} colours a {@code <pre>} sample inside a rendered doc
  * comment, and {@code TextEditor} does it per realised row. The editor's version is genuinely different
  * — it is incremental, cached per row and merged with semantic tokens — but the other two are the same
  * twenty lines, and the second one was about to be written by copying the first.</p>

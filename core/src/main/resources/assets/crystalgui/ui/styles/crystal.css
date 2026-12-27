@@ -23,7 +23,6 @@
 @import "widgets/split-view.css" layer(widgets);
 @import "widgets/toolbar.css" layer(widgets);
 @import "widgets/tabs.css" layer(widgets);
-@import "widgets/markup.css" layer(widgets);
 @import "widgets/tree.css" layer(widgets);
 @import "widgets/drag-and-drop.css" layer(widgets);
 @import "widgets/scroll-view.css" layer(widgets);

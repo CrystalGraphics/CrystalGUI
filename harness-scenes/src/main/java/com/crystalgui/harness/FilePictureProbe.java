@@ -21,13 +21,14 @@ import java.util.List;
 /**
  * Opens files in the editor, one after another, and has each photographed: its text and its preview side by side. A Markdown
  * page has the pointer on its first link in view and its text zoomed by a step and back, so the address and the size show.
+ * A shot that names a word shows its documentation.
  */
 public final class FilePictureProbe {
 
-    private static final long WAIT_NANOS = 2_500_000_000L;
+    private static final long WAIT_NANOS = 2_500_000_000L, ENGINE_NANOS = 15_000_000_000L;
 
-    /** A file, and the row of its text to put at the top. */
-    public record Shot(CgPath file, int row) {
+    /** A file, the row of its text to put at the top, and the word whose documentation shows, or null. */
+    public record Shot(CgPath file, int row, @Nullable String word) {
     }
 
     private final int startFrame;
@@ -49,7 +50,7 @@ public final class FilePictureProbe {
     public String frame() {
         if (frame++ < startFrame || done()) return null;
         long now = System.nanoTime();
-        if (at >= 0 && now - since < WAIT_NANOS) return null;
+        if (at >= 0 && now - since < (stage > 0 && shots.get(at).word() != null ? ENGINE_NANOS : WAIT_NANOS)) return null;
         since = now;
         if (at < 0 || stage == 3) {
             if (at++ >= 0 && done()) return null;
@@ -60,7 +61,7 @@ public final class FilePictureProbe {
         } else {
             stage++;
             String name = shots.get(at).file().name().replace('.', '-') + "-" + shots.get(at).row();
-            return name;
+            return shots.get(at).word() == null ? name : name + "-" + shots.get(at).word().replaceAll("\\W+", "-");
         }
         stage++;
         return null;
@@ -74,6 +75,16 @@ public final class FilePictureProbe {
         TextEditor text = workbench.editorFor(shots.get(at).file());
         PreviewSplit split = text == null ? null : PreviewSplit.around(text);
         if (text != null) text.scrollTo(0f, text.lineHeight() * shots.get(at).row());
+        String word = shots.get(at).word();
+        if (text != null && word != null) {
+            text.setCaret(Math.max(0, text.getText().indexOf(word)));
+            // Asked again until its engine has read the file
+            for (int seconds = 1; seconds < 14; seconds += 3) {
+                application.document().scheduler().after(text, seconds, () -> {
+                    if (text.documentationPopup() == null || !text.documentationPopup().isOpen()) text.showQuickDocumentation();
+                });
+            }
+        }
         if (split == null) return;
         split.choose(PreviewLayout.BOTH);
         if (!(split.preview() instanceof MarkdownPreview preview)) return;

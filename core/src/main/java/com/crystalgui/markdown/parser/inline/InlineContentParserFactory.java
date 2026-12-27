@@ -6,7 +6,7 @@ import java.util.Set;
 /**
  * A factory for extending inline content parsing.
  *
- * <p>See {@link com.crystalgui.markdown.parser.Parser.Builder#customInlineContentParserFactory} for how to
+ * <p>See {@link com.crystalgui.markdown.parser.Parser#inlines} for how to
  * register it.
  */
 public interface InlineContentParserFactory {

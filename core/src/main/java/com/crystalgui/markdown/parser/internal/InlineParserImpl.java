@@ -58,8 +58,9 @@ public class InlineParserImpl implements InlineParser, InlineParserState {
 
     public InlineParserImpl(InlineParserContext context) {
         this.context = context;
-        this.inlineContentParserFactories =
-                CONTENT;
+        List<InlineContentParserFactory> factories = new ArrayList<>(context.getCustomInlineContentParserFactories());
+        factories.addAll(CONTENT);
+        this.inlineContentParserFactories = factories;
         this.delimiterProcessors =
                 calculateDelimiterProcessors(context.getCustomDelimiterProcessors());
         this.linkProcessors = calculateLinkProcessors(context.getCustomLinkProcessors());

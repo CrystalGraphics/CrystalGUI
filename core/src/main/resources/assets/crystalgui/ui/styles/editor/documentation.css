@@ -11,7 +11,7 @@
  *       .documentation-definition  a line of its signature
  *     .documentation-separator
  *     .documentation-scroll        :state(more-below)
- *       .documentation-body        what its comment says (widgets/markup.css)
+ *       .documentation-body        what its comment says (html/documentation.css)
  *     .documentation-footer        the file it comes from, and the way there
  *       .documentation-footer-icon  .documentation-footer-text  .documentation-footer-origin
  *       .documentation-footer-go
@@ -195,20 +195,6 @@ documentationpopup {
 
     .documentation-body {
         width: 100%;
-        color: var(--doc-body-fg);
-        line-height: 1.45;
-    }
-
-    .markup-paragraph,
-    .markup-bullet {
-        font-size: var(--font-size-label);
-        line-height: 1.45;
-    }
-
-    /* The size of the signature */
-    .markup-code > text {
-        font-size: var(--font-size-small);
-        line-height: 1.45;
     }
 
     /* ── Where it comes from ─────────────────────────────────────────────────────────────────────────────────────── */

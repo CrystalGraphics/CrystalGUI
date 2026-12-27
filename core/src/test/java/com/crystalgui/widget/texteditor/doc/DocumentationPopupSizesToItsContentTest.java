@@ -1,5 +1,6 @@
 package com.crystalgui.widget.texteditor.doc;
 
+import com.crystalgui.html.element.HtmlElement;
 import com.crystalgui.text.TextPoint;
 import com.crystalgui.text.diagnostic.Diagnostic;
 import static org.junit.Assert.assertEquals;
@@ -20,7 +21,6 @@ import com.crystalgui.text.lang.SymbolInfo;
 import com.crystalgui.text.lang.SymbolKind;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.overlay.Popover;
-import com.crystalgui.widget.text.MarkupView;
 import com.crystalgui.widget.text.UIText;
 
 /**
@@ -243,7 +243,7 @@ public class DocumentationPopupSizesToItsContentTest extends UiDocumentTestBase 
         show(prose(300) + "<pre>" + "x".repeat(400) + "</pre>");
         assertEquals("the sheet's max-width", 1040f, popup.box().width(), 1f);
         assertEquals(popup.box().width() - POPUP_PADDING * 2f, deepestBody().box().width(), SCROLLBAR_GUTTER + 2f);
-        UIElement sample = withClass(MarkupView.CODE_BLOCK_CLASS);
+        UIElement sample = tag("pre");
         assertTrue("the sample scrolls by itself", sample.box().maxScrollLeft() > 0f);
         assertEquals("and nothing round it does", 0f, withClass(DocumentationPopup.SCROLL_CLASS).box().maxScrollLeft(), 1f);
 
@@ -293,6 +293,11 @@ public class DocumentationPopupSizesToItsContentTest extends UiDocumentTestBase 
     private void show(String docs) {
         popup.show(document, new SymbolInfo("System", SymbolKind.CLASS, null, "java.lang", docs, Set.of(), null), 600f, 400f, 28f);
         for (int i = 0; i < 5; i++) frame();
+    }
+
+    private UIElement tag(String name) {
+        for (UIElement node : popup.composedSubtree()) if (node instanceof HtmlElement page && page.html().tag().equals(name)) return node;
+        throw new AssertionError("no " + name);
     }
 
     private UIElement withClass(String name) {

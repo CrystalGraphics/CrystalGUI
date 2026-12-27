@@ -167,7 +167,7 @@ frame.
 | Jobs | `crystalgraphics.async` | `CgJob`: `job.then`, `job.task`; `frame:jobs` is the drain |
 | The editor | frame, flow | `widget/texteditor/TextEditor`, its `part/`, `fold/`, `lang/`, `doc/` |
 | Text model | flow | `text/TextBuffer`, `text/wrap/ProjectedLines` |
-| Markup, syntax | flow | `widget/text/MarkupView`, `SyntaxHighlighting` |
+| Documentation, syntax | flow | `DocumentationPopup`, `SyntaxHighlighting` |
 | Workbench actions | flow | `workbench/DocumentTabs`, `dock/DockArea`, `dock/WorkbenchOpener`, `search/GoToFile`, `chrome/palette/QuickPick`, `explorer/ExplorerCommands` |
 | Language stack | frame, flow | `language/…/grammar`, `engine/AnalysedLanguageServices`, `java/*`, `js/JsLanguageServices` |
 | Node graph, shader graph | frame | `canvas:cull`, `graph:tick`, `graph:paintNode`, `graph:paintWires`, `blackboard:tick`, `sg:previews`, `sg:mainPreview`, `sg:toShaderGraph`, `sg:compile`, `sg:paintPreview`; counters `graph-*`, `sg-*` (`sg-preview-lost`: a preview that blinked) |

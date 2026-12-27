@@ -4,11 +4,17 @@ package com.crystalgui.markdown.parser.internal;
 import com.crystalgui.markdown.parser.InlineParserContext;
 import com.crystalgui.markdown.parser.Parser;
 import com.crystalgui.markdown.parser.delimiter.DelimiterProcessor;
+import com.crystalgui.markdown.parser.inline.InlineContentParserFactory;
 import com.crystalgui.markdown.parser.inline.LinkProcessor;
 
 import java.util.List;
 
 record InlineParserContextImpl(Parser parser, Definitions definitions) implements InlineParserContext {
+
+    @Override
+    public List<InlineContentParserFactory> getCustomInlineContentParserFactories() {
+        return parser.inlines();
+    }
 
     @Override
     public List<DelimiterProcessor> getCustomDelimiterProcessors() {
