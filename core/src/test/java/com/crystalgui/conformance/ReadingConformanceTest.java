@@ -240,6 +240,12 @@ public class ReadingConformanceTest {
 
     /** Whether one declaration is taken. A value no property reads is kept as one that comes to nothing, so it is asked. */
     static boolean takes(String property, String value) {
+        // random() is worked out for an element, so only a sheet can say what it takes
+        if (value.contains("random(")) {
+            StyleSheet sheet = kept("a { " + property + ": " + value + " }");
+            List<StyleRule.Declaration> read = sheet.getRules().stream().flatMap(rule -> rule.declarations().stream()).toList();
+            return warned == 0 && !read.isEmpty() && read.stream().allMatch(each -> each.value().compute() != null);
+        }
         if (ViewportValue.uses(value)) value = ViewportValue.inPixels(value, 800f, 600f, 20f);
         String css = property + ": " + value;
         // As element.style refuses it: a value that ends its own declaration, or says !important
