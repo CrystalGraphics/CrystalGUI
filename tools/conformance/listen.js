@@ -28,8 +28,8 @@
     done.is = e.style.getPropertyValue(done.property);
   });
   wrap('test_invalid_value', (property, value) => ({ kind: 'invalid', property, value }), verdict);
-  // What the page's script had set inline by now: the target's own, but for the property under test, and its ancestors'
-  // together, the root's first so a closer one wins
+  // What the page's script had set inline by now: the target's own, but for the property under test, its ancestors'
+  // together, the root's first so a closer one wins, and those of the elements in it that have an id, as rules
   // A value naming currentcolor also takes the target's colour, which a rule of the page's may have given it
   const styled = (property, value) => {
     const e = document.getElementById('target');
@@ -42,7 +42,10 @@
     for (let each = e.parentElement; each; each = each.parentElement) {
       if (each.style && each.style.cssText) above = each.style.cssText + ' ' + above;
     }
-    return { ...(own.cssText ? { on: own.cssText } : {}), ...(above ? { above: above.trim() } : {}) };
+    const inside = [...e.querySelectorAll('[id][style]')].filter(each => each.style.cssText)
+      .map(each => `:is(#${CSS.escape(each.id)}, #no#no#no) { ${each.style.cssText} }`).join(' ');
+    return { ...(own.cssText ? { on: own.cssText } : {}), ...(above ? { above: above.trim() } : {}),
+      ...(inside ? { inside } : {}) };
   };
   // `close`: the page compares with a tolerance of its own
   wrap('test_computed_value', (property, value, computed, title, options) =>

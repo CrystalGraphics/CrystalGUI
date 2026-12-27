@@ -108,30 +108,6 @@ css/css-grid/parsing/grid-area-computed.html
   computes grid-row-start: span calc(sibling-index() - 2)
   computes grid-column-start: span 1 i
   computes grid-column-end: \31st
-css/css-grid/parsing/grid-template-repeat-auto-computed-withcontent-001.html
-  computes grid-template-columns: [a] 1px [b] 2px [c d] repeat(auto-fit, [e f] 3px [g] 4px [h]) [i] 5px [k] 6px [l m]  #2
-  computes grid-template-columns: [a] 1px [b] 2px [c d] repeat(auto-fit, [e f] 3px [g] 4px [h]) [i] 5px [k] 6px [l m]  #3
-  computes grid-template-columns: [a] 1px [b] 2px [c d] repeat(auto-fit, [e f] 3px [g] 4px [h]) [i] 5px [k] 6px [l m]  #4
-  computes grid-template-columns: [a] 1px [b] 2px [c d] repeat(auto-fit, [e f] 3px [g] 4px [h]) [i] 5px [k] 6px [l m]  #5
-  computes grid-template-columns: [a] 1px [b] 2px [c d] repeat(auto-fit, [e f] 3px [g] 4px [h]) [i] 5px [k] 6px [l m]  #6
-  computes grid-template-columns: [a] 1px [b] 2px [c d] repeat(auto-fit, [e f] 3px [g] 4px [h]) [i] 5px [k] 6px [l m]  #7
-css/css-grid/parsing/grid-template-repeat-auto-computed-withcontent-002.html
-  computes grid-template-rows: [a] 1px [b] 2px [c d] repeat(auto-fit, [e f] 3px [g] 4px [h] 5px [i j]) [k] 7px [k] 8px [l m]  #2
-  computes grid-template-rows: [a] 1px [b] 2px [c d] repeat(auto-fit, [e f] 3px [g] 4px [h] 5px [i j]) [k] 7px [k] 8px [l m]  #3
-  computes grid-template-rows: [a] 1px [b] 2px [c d] repeat(auto-fit, [e f] 3px [g] 4px [h] 5px [i j]) [k] 7px [k] 8px [l m]  #4
-  computes grid-template-rows: [a] 1px [b] 2px [c d] repeat(auto-fit, [e f] 3px [g] 4px [h] 5px [i j]) [k] 7px [k] 8px [l m]  #5
-  computes grid-template-columns: [a] 1px [b] 2px [c d] repeat(auto-fit, [e f] 3px [g] 4px [h] 5px [i j]) [k] 7px [k] 8px [l m]
-  computes grid-template-columns: [a] 1px [b] 2px [c d] repeat(auto-fit, [e f] 3px [g] 4px [h] 5px [i j]) [k] 7px [k] 8px [l m]  #2
-  computes grid-template-columns: [a] 1px [b] 2px [c d] repeat(auto-fit, [e f] 3px [g] 4px [h] 5px [i j]) [k] 7px [k] 8px [l m]  #3
-  computes grid-template-columns: [a] 1px [b] 2px [c d] repeat(auto-fit, [e f] 3px [g] 4px [h] 5px [i j]) [k] 7px [k] 8px [l m]  #4
-  computes grid-template-columns: [a] 1px [b] 2px [c d] repeat(auto-fit, [e f] 3px [g] 4px [h] 5px [i j]) [k] 7px [k] 8px [l m]  #5
-  computes grid-template-columns: [a] 1px [b] 2px [c d] repeat(auto-fit, [e f] 3px [g] 4px [h] 5px [i j]) [k] 7px [k] 8px [l m]  #6
-  computes grid-template-columns: [a] 1px [b] 2px [c d] repeat(auto-fit, [e f] 3px [g] 4px [h] 5px [i j]) [k] 7px [k] 8px [l m]  #7
-  computes grid-template-columns: [a] 1px [b] 2px [c d] repeat(auto-fit, [e f] 3px [g] 4px [h]) [i j] 7px [k] 8px [l m]
-  computes grid-template-columns: [a] 1px [b] 2px [c d] repeat(auto-fit, [e f] 3px [g] 4px [h]) [i j] 7px [k] 8px [l m]  #2
-  computes grid-template-columns: [a] 1px [b] 2px [c d] repeat(auto-fit, [e f] 3px [g] 4px [h]) [i j] 7px [k] 8px [l m]  #3
-  computes grid-template-columns: [a] 1px [b] 2px [c d] repeat(auto-fit, [e f] 3px [g] 4px [h]) [i j] 7px [k] 8px [l m]  #4
-  computes grid-template-columns: [a] 1px [b] 2px [c d] repeat(auto-fit, [e f] 3px [g] 4px [h]) [i j] 7px [k] 8px [l m]  #5
 css/css-images/parsing/gradient-position-computed.html
   computes background-image: conic-gradient(at right 10px top 20px, red, blue)
   computes background-image: conic-gradient(at left 5% bottom 10px, red, blue)

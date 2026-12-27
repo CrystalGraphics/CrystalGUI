@@ -78,8 +78,9 @@ public class ComputedConformanceTest {
                 JsonElement expect = test.all().get("expect");
                 List<JsonElement> answers = expect.isJsonArray() ? expect.getAsJsonArray().asList() : List.of(expect);
                 // What the page's script had set by then, which the value is read under
-                String above = test.text("above"), on = test.text("on");
+                String above = test.text("above"), on = test.text("on"), inside = test.text("inside");
                 String onTarget = (above == null ? "" : ":has(> #target):has(> #target) { " + above + " } ")
+                        + (inside == null ? "" : inside.replace("%", "%%") + " ")
                         + "#target#target { " + (on == null ? "" : on.replace("%", "%%") + " ") + property + ": %s }";
                 UIElement actual = ReadingConformanceTest.target(page.css(), page.body(), onTarget.formatted(value));
                 String problem = null;
