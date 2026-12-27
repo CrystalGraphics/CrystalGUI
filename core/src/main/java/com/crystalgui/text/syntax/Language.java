@@ -127,6 +127,14 @@ public record Language(
     public static final Language HTML = new Language("html", null, "<!--", "-->", List.of());
     public static final Language XML = new Language("xml", null, "<!--", "-->", List.of());
 
+    /** JSON, with the comments that settings files have. */
+    public static final Language JSON = new Language("json", "//", "/*", "*/", List.of(
+            new BracketPair('[', ']', true), new BracketPair('{', '}', true), new BracketPair('"', '"', false)));
+
+    public static final Language YAML = new Language("yaml", "#", null, null, List.of(
+            new BracketPair('[', ']', true), new BracketPair('{', '}', true), new BracketPair('"', '"', false),
+            new BracketPair('\'', '\'', false)));
+
     /** Markdown, whose comment is HTML's. */
     public static final Language MARKDOWN = new Language("markdown", null, "<!--", "-->", List.of(
             new BracketPair('(', ')', false), new BracketPair('[', ']', false), new BracketPair('{', '}', false),

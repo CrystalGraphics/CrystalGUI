@@ -208,6 +208,7 @@ public enum Grammar {
         // run on, deliberately: two copies of this rule would agree right up until the first one was
         // fixed.
         JAVASCRIPT.filterSourceWith(JsImports::blank);
+        CSS.filterSourceWith(CssRanges::older);
     }
 
     /** @see #sourceFilter */

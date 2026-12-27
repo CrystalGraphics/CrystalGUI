@@ -147,6 +147,9 @@ public final class LanguageRegistry {
         Entry javascript = new Entry(Language.JAVASCRIPT, KeywordTokenizer::javascript);
         registerExtensions(javascript, "js", "mjs", "cjs");
 
+        registerExtensions(new Entry(Language.JSON, JsonTokenizer::new), "json", "json5", "jsonc", "mcmeta");
+        registerExtensions(new Entry(Language.YAML, YamlTokenizer::new), "yml", "yaml");
+
         Entry markdown = new Entry(Language.MARKDOWN, () -> new MarkdownTokenizer(JobScheduler.hasShared() ? JobScheduler.shared() : null))
                 .withStaticTokenizer(() -> new MarkdownTokenizer(null));
         registerExtensions(markdown, "md", "markdown");
