@@ -58,6 +58,7 @@
       if (/^inline/.test(d) || (table && /^(inline-)?table$/.test(d) && !/flex|grid/.test(old.get(e.parentElement) || '')))
         e.style.setProperty('align-self', 'flex-start', 'important');
       if (table) e.style.setProperty('display', d, 'important');
+      else if (/grid-lanes/.test(d)) e.style.setProperty('display', 'grid-lanes', 'important');
       else if (/grid/.test(d)) e.style.setProperty('display', 'grid', 'important');
       else if (/flex/.test(d)) e.style.setProperty('display', 'flex', 'important');
       else if (d !== 'none' && flows) {
