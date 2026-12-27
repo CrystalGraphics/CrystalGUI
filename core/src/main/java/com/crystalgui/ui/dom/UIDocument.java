@@ -172,6 +172,14 @@ public final class UIDocument extends UIElement {
         /** Runs {@code work} on the document's thread, after what is queued there. */
         void execute(Runnable work);
 
+        /**
+         * Runs {@code work} on the document's thread now if the calling thread holds it further up its stack, waiting for
+         * the caller: a posted task would then never run. Answers whether it ran.
+         */
+        default boolean runHeld(Runnable work) {
+            return false;
+        }
+
         /** For messages: what runs the document. */
         String name();
 
@@ -250,6 +258,12 @@ public final class UIDocument extends UIElement {
         if (by != null) return by.isCurrent();
         Thread known = frameThread;
         return known == null || known == Thread.currentThread();
+    }
+
+    /** {@link Owner#runHeld}: for a caller about to wait for this document, which may be waiting for it. */
+    public boolean runHeld(Runnable work) {
+        Owner by = owner;
+        return by != null && by.runHeld(work);
     }
 
     /**

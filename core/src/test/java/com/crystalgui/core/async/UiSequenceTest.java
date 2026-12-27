@@ -154,6 +154,19 @@ public class UiSequenceTest {
         assertSame(a, deliveredOn.get());
     }
 
+    /** The shell hands a key to an app and waits; the app's answer needs the shell: a window opened by a shortcut. */
+    @Test(timeout = 10_000)
+    public void aSequenceWaitingForItsCallerRunsWhatTheCallerAsksOfIt() {
+        UiSequence shell = sequence("shell"), app = sequence("app");
+        AtomicReference<UiSequence> ranAs = new AtomicReference<>(), after = new AtomicReference<>();
+        shell.runNow(() -> app.runNow(() -> {
+            shell.runNow(() -> ranAs.set(UiSequence.current()));
+            after.set(UiSequence.current());
+        }));
+        assertSame(shell, ranAs.get());
+        assertSame("the caller is itself again", app, after.get());
+    }
+
     /** A service that kept the process-wide scheduler at registration, as the language stack does, then used on a sequence. */
     @Test
     public void aSchedulerKeptFromBeforeTheSequenceStillAnswersOnIt() throws Exception {
