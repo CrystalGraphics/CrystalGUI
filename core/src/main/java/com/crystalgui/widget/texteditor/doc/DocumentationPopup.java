@@ -249,7 +249,7 @@ public final class DocumentationPopup extends Popover {
 
     private final UIElement footerRow = new UIElement();
 
-    private final UIElement footerIcon = new UIElement();
+    private final SymbolIcon footerIcon = new SymbolIcon();
 
     private final UIText footerText = new UIText("");
 
@@ -1326,7 +1326,10 @@ public final class DocumentationPopup extends Popover {
         String name = resource.name();
         // A library's file is named for its class, com.example.Thing
         if (site.isLibrary()) name = name.substring(name.lastIndexOf('.') + 1) + ".java";
-        CgUiImage glyph = FileIconTheme.getDefault().imageFor(name, false, false);
+        // Its type's icon, as its tab and the project have; a file of no one type has its file icon
+        if (site.declares() != null) footerIcon.show(site.declares(), null);
+        else footerIcon.showNothing();
+        CgUiImage glyph = site.declares() != null ? null : FileIconTheme.getDefault().imageFor(name, false, false);
         StyleGroup.defaultPipeline(footerIcon.getStyle().getGeneralGroup(), g -> g.overlay(glyph == null ? CgUiImage.NONE : glyph));
         footerText.setText(site.hasPosition() ? name + ":" + (site.start().row() + 1) : name);
         footerOrigin.setDisplayed(site.origin() != null);

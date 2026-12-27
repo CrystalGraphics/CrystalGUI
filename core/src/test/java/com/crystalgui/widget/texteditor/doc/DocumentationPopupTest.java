@@ -635,13 +635,19 @@ public class DocumentationPopupTest extends UiDocumentTestBase {
     @Test
     public void theFooterSaysWhatItOpens() {
         show(field("x", "int").withDeclaration(
-                DeclarationSite.inLibrary("org.joml.Matrix4f", new TextPoint(41, 4), new TextPoint(41, 5)).from("joml 1.10.8")));
+                DeclarationSite.inLibrary("org.joml.Matrix4f", new TextPoint(41, 4), new TextPoint(41, 5)).from("joml 1.10.8").declaring(SymbolKind.INTERFACE)));
+        assertTrue("its type's icon", footerIcon().hasState("interface"));
         assertEquals("Matrix4f.java:42", footer(DocumentationPopup.FOOTER_TEXT_CLASS));
         assertEquals("joml 1.10.8", footer(DocumentationPopup.FOOTER_ORIGIN_CLASS));
 
         show(field("x", "int").withDeclaration(DeclarationSite.inLibraryMember("org.joml.Matrix4f", "x").from("decompiled")));
         assertEquals("Matrix4f.java", footer(DocumentationPopup.FOOTER_TEXT_CLASS));
         assertEquals("decompiled", footer(DocumentationPopup.FOOTER_ORIGIN_CLASS));
+    }
+
+    private UIElement footerIcon() {
+        for (UIElement each : popup.composedSubtree()) if (each.hasClass(DocumentationPopup.FOOTER_ICON_CLASS)) return each;
+        throw new AssertionError();
     }
 
     private String footer(String part) {
