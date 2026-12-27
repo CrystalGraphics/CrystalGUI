@@ -161,7 +161,7 @@ public enum Grammar {
         if (sourceFilter != null) tokenizer.filterSourceWith(sourceFilter);
         if (hasInjections()) {
             timed = CgTrace.stamp(UiTrace.FLOW);
-            tokenizer.withInjections(this, scheduler);
+            tokenizer.withInjections(this);
             CgTrace.spanDone(UiTrace.FLOW, "grammar.withInjections " + directory, timed);
         }
         return tokenizer;
