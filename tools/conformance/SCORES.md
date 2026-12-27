@@ -11,7 +11,7 @@ web-platform-tests `0a65532a3871`.
 | flexbox | 711 | 711 | 100.0% | 11: scrollbars that take up room, as a browser's own do |
 | float | 61 | 63 | 96.8% |  |
 | grid | 704 | 713 | 98.7% | 1: Chrome fails it too; 3: form controls, which only a web page has; 2: needs JavaScript to run; 13: scrollbars that take up room, as a browser's own do; 2: the page can't be recorded |
-| grid_lanes | 117 | 119 | 98.3% |  |
+| grid_lanes | 48 | 119 | 40.3% |  |
 | movement | 52,405 | 53,980 | 97.0% | 3318: Chrome fails it too; 28: not a moment: the reading suite has it |
 | names | 764 | 764 | 100.0% | 36: Chromium's own, which no stylesheet can use; 3: written in @page, for printing; 33: written in an at-rule, such as @font-face |
 | pictures-css | 4,589 | 21,032 | 21.8% | 421: for printing; 562: forms, frames or video; 2: names no reference here: judged only against Chrome's picture, which --record takes; 4359: needs JavaScript; 76: needs a web page's own address |
@@ -26,3 +26,5 @@ web-platform-tests `0a65532a3871`.
 | text-lines | 19,346 | 19,346 | 100.0% |  |
 | text-lines-java8 | 19,346 | 19,346 | 100.0% |  |
 | text-words | 1,944 | 1,944 | 100.0% |  |
+
+Recorded again: `grid_lanes`, whose score isn't comparable with its earlier one.
