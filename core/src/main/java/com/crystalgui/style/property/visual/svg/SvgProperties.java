@@ -104,7 +104,13 @@ public final class SvgProperties {
     public static final StyleProperty<TextAnchor> TEXT_ANCHOR =
             StylePropertyRegistry.create("text-anchor", TextAnchor.class, TextAnchor.START).setInheritable(true);
     public static final StyleProperty<DominantBaseline> DOMINANT_BASELINE =
-            StylePropertyRegistry.create("dominant-baseline", DominantBaseline.class, DominantBaseline.AUTO).setInheritable(true);
+            StylePropertyRegistry.create("dominant-baseline", DominantBaseline.class, DominantBaseline.AUTO).setInheritable(true)
+                    // SVG 1.1's names for text-top and text-bottom, which a browser still takes
+                    .parsing(parser -> raw -> parser.parse(switch (raw.trim().toLowerCase(Locale.ROOT)) {
+                        case "text-before-edge" -> "text-top";
+                        case "text-after-edge" -> "text-bottom";
+                        default -> raw;
+                    }));
     public static final StyleProperty<AlignmentBaseline> ALIGNMENT_BASELINE =
             StylePropertyRegistry.create("alignment-baseline", AlignmentBaseline.class, AlignmentBaseline.BASELINE)
                     // SVG 1.1's other three words, which CSS refuses

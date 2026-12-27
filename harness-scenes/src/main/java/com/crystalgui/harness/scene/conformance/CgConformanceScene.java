@@ -6,6 +6,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayDeque;
+import java.util.concurrent.CompletableFuture;
 
 import javax.annotation.Nullable;
 
@@ -13,6 +14,8 @@ import com.crystalgraphics.api.canvas.CgCanvasFrame;
 import com.crystalgraphics.harness.FrameInfo;
 import com.crystalgraphics.harness.InteractiveSceneLifecycle;
 import com.crystalgraphics.harness.config.HarnessContext;
+import com.crystalgraphics.job.CgJob;
+import com.crystalgraphics.job.CgJobLane;
 import com.crystalgraphics.render.stage.CgRenderStage;
 import com.crystalgraphics.render.stage.CgStageFrame;
 import com.crystalgraphics.text.cache.CgFontRegistry;
@@ -46,6 +49,8 @@ public class CgConformanceScene implements InteractiveSceneLifecycle {
     private static final long STAND_IN_NANOS = 250_000_000L, STAND_IN_MOST_NANOS = 6_000_000_000L;
     /** A page is given at least this many frames before its patience counts. */
     private static final int CEILING = 240;
+    /** The longest the startup's own jobs may keep a page's patience from counting. */
+    private static final long STARTUP_MOST_NANOS = 60_000_000_000L;
     private static final float STEP = 1f / 120f;
     /** How often a slot still waiting is painted again: every frame would be hundreds of paints for one answer. */
     private static final long REPAINT_NANOS = 20_000_000L;
@@ -71,6 +76,8 @@ public class CgConformanceScene implements InteractiveSceneLifecycle {
     private CgRenderStage.Registration screen;
     private int reading, taken, frames;
     private long started, loading, drawing, slowest;
+    /** Done once the jobs queued at startup have run: web fonts and data: drawings wait their turn behind them. */
+    private CompletableFuture<Void> startup;
     private String slowestWhat = "";
     private boolean running = true;
     @Override
@@ -89,7 +96,10 @@ public class CgConformanceScene implements InteractiveSceneLifecycle {
     }
 
     private void draw(CgStageFrame stage) {
-        if (started == 0) started = System.nanoTime();
+        if (started == 0) {
+            started = System.nanoTime();
+            startup = CompletableFuture.runAsync(() -> { }, CgJob.executor(CgJobLane.BACKGROUND));
+        }
         frames++;
         boolean busy = !waiting.isEmpty();
         int drawingNow = 0;
@@ -183,6 +193,7 @@ public class CgConformanceScene implements InteractiveSceneLifecycle {
                     && fonts && !slot.fontsAwaited
                     && page.ready()
                     && frame.picture() != null;
+            if (!startup.isDone() && System.nanoTime() - started < STARTUP_MOST_NANOS) slot.since = System.nanoTime();
             if (!done && (slot.age < CEILING || System.nanoTime() - slot.since < page.patienceNanos())) {
                 if (slot.age >= FLOOR) slot.paintAt = System.nanoTime() + REPAINT_NANOS;
                 return;

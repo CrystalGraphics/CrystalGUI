@@ -50,15 +50,23 @@ final class SvgPage implements Page {
     private static final StyleSheet SHEET_OF_STAGE = StyleSheet.parse(STYLES, "the wpt svg scene");
 
     private static final Pattern DATA_IMAGE = Pattern.compile("href\\s*=\\s*[\"'](data:image/(?!svg)[^\"']+)[\"']");
-    private static final Pattern WOFF = Pattern.compile("url\\(\\s*['\"]?([\\w./-]+\\.woff)['\"]?\\s*\\)");
+    private static final Pattern FONT_FILE = Pattern.compile("url\\(\\s*['\"]?([\\w./-]+\\.(woff|ttf|otf))['\"]?\\s*\\)");
+    private static final Pattern LINKED = Pattern.compile("<(?:\\w+:)?link\\b[^>]*\\brel\\s*=\\s*[\"']stylesheet[\"'][^>]*>");
+    private static final Pattern HREF = Pattern.compile("\\bhref\\s*=\\s*[\"']([^\"']+)[\"']");
 
-    private static String inline(String text, Path beside) throws IOException {
-        Matcher found = WOFF.matcher(text);
+    /** The file {@code name} means in a page beside {@code beside}: from the suite's root where it starts with a slash. */
+    private Path suiteFile(String name, Path beside) {
+        return name.startsWith("/") ? root.resolve(name.substring(1)) : beside.resolve(name);
+    }
+
+    private String inline(String text, Path beside) throws IOException {
+        Matcher found = FONT_FILE.matcher(text);
         StringBuilder out = new StringBuilder();
         while (found.find()) {
-            Path file = beside.resolve(found.group(1));
+            Path file = suiteFile(found.group(1), beside);
             if (!Files.exists(file)) continue;
-            found.appendReplacement(out, "url(data:font/woff;base64," + Base64.getEncoder().encodeToString(Files.readAllBytes(file)) + ")");
+            found.appendReplacement(out, "url(data:font/" + found.group(2) + ";base64,"
+                    + Base64.getEncoder().encodeToString(Files.readAllBytes(file)) + ")");
         }
         return found.appendTail(out).toString();
     }
@@ -108,6 +116,13 @@ final class SvgPage implements Page {
         UIElement stage = new UIElement().addClass("stage");
         Pages.fill(document, stage);
         String text = Files.readString(root.resolve(path), StandardCharsets.UTF_8);
+            // The sheets the page links, as Ahem's
+            for (Matcher link = LINKED.matcher(text); link.find(); ) {
+                Matcher href = HREF.matcher(link.group());
+                if (!href.find()) continue;
+                Path sheet = suiteFile(href.group(1), root.resolve(path).getParent());
+                if (Files.exists(sheet)) styles.addStylesheet(StyleSheet.parse(inline(Files.readString(sheet), sheet.getParent())));
+            }
             String margin = this.margin;
             boolean html = kind.equals("html");
             if (html && text.contains("<body style=\"margin:20px\">")) margin = "20";
