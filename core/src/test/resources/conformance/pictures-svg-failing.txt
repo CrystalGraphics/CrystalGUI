@@ -1,7 +1,6 @@
 svg/coordinate-systems
   svg/coordinate-systems/out-of-flow-svg-root.html
 svg/embedded
-  svg/embedded/image-embedding-svg-with-auto-height.svg
   svg/embedded/image-embedding-svg-with-viewport-units-inline-style.svg
   svg/embedded/image-embedding-svg-with-viewport-units.svg
   svg/embedded/image-fractional-width-vertical-fidelity.svg
@@ -24,15 +23,11 @@ svg/import
   svg/import/filters-light-02-f-manual.svg
   svg/import/filters-turb-02-f-manual.svg
   svg/import/fonts-elem-07-b-manual.svg
-  svg/import/interact-cursor-01-f-manual.svg
-  svg/import/linking-a-09-b-manual.svg
-  svg/import/masking-path-03-b-manual.svg
   svg/import/masking-path-07-b-manual.svg
   svg/import/masking-path-08-b-manual.svg
   svg/import/pservers-grad-05-b-manual.svg
   svg/import/script-specify-01-f-manual.svg
   svg/import/struct-use-10-f-manual.svg
-  svg/import/styling-css-06-b-manual.svg
   svg/import/styling-css-08-f-manual.svg
   svg/import/styling-css-10-f-manual.svg
   svg/import/styling-pres-04-f-manual.svg
@@ -41,7 +36,6 @@ svg/import
   svg/import/text-deco-01-b-manual.svg
   svg/import/text-intro-03-b-manual.svg
   svg/import/text-spacing-01-b-manual.svg
-  svg/import/text-text-08-b-manual.svg
 svg/layout
   svg/layout/svg-intrinsic-size-min-size.html
 svg/linking
@@ -56,9 +50,6 @@ svg/painting
   svg/painting/reftests/marker-path-003.svg
   svg/painting/reftests/marker-path-013.svg
   svg/painting/reftests/markers-orient-002.svg
-  svg/painting/reftests/non-scaling-stroke-001.html
-  svg/painting/reftests/non-scaling-stroke-003.html
-  svg/painting/reftests/non-scaling-stroke-004.html
   svg/painting/reftests/paint-context-003.svg
   svg/painting/reftests/paint-context-006.svg
   svg/painting/reftests/paint-order-002.svg
@@ -72,9 +63,6 @@ svg/path
   svg/path/distance/path-length-css-property.tentative.svg
   svg/path/distance/path-length-css-zero.tentative.svg
   svg/path/distance/path-length-css-zoom.tentative.svg
-  svg/path/distance/pathLength-positive-percentage.svg
-  svg/path/distance/pathLength-zero-percentage.svg
-  svg/path/distance/pathlength-path-zero.svg
 svg/pservers
   svg/pservers/reftests/gradient-color-interpolation.svg
   svg/pservers/reftests/gradient-inheritance-not-in-rendertree-01.tentative.svg
@@ -103,7 +91,6 @@ svg/text
   svg/text/reftests/dominant-baseline-text-after-edge.svg
   svg/text/reftests/dominant-baseline-text-before-edge.svg
   svg/text/reftests/first-letter.svg
-  svg/text/reftests/lengthAdjust-large-font-vertical.svg
   svg/text/reftests/lengthAdjust-large-font.svg
   svg/text/reftests/opacity.svg
   svg/text/reftests/rtl-text-path.html
