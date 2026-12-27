@@ -217,8 +217,11 @@ public final class FileOperations {
 
     /** How much of a transfer is asked for at a time; the server may answer with less. */
     private static final int PIECE_BYTES = 64 * 1024;
-    /** How many pieces are on their way at once: one at a time costs a big file a round trip for each. */
-    private static final int PIECES_AHEAD = 16;
+    /**
+     * How many pieces are on their way at once, at first and at most: one at a time costs a big file a round trip for
+     * each. Doubled every time as many as that have landed, as TCP's slow start is.
+     */
+    private static final int FIRST_AHEAD = 64, MOST_AHEAD = 256;
 
     /** One transfer being read: pieces are asked for ahead, and handed on in order whatever order they land in. */
     private final class Pull {
@@ -228,6 +231,7 @@ public final class FileOperations {
         private final long size;
         private final Map<Long, byte[]> early = new HashMap<>();
         private long asked, handedOn;
+        private long ahead = (long) FIRST_AHEAD * PIECE_BYTES, doubleAt = ahead;
         private boolean over;
 
         Pull(CgPendingStream<byte[]> stream, String transfer, long size) {
@@ -237,7 +241,7 @@ public final class FileOperations {
         }
 
         void more() {
-            while (!over && asked < size && asked - handedOn < (long) PIECES_AHEAD * PIECE_BYTES) {
+            while (!over && asked < size && asked - handedOn < ahead) {
                 long offset = asked;
                 int length = (int) Math.min(PIECE_BYTES, size - offset);
                 asked += length;
@@ -263,6 +267,10 @@ public final class FileOperations {
             for (byte[] next = early.remove(handedOn); next != null; next = early.remove(handedOn)) {
                 handedOn += next.length;
                 stream.emit(next);
+            }
+            if (handedOn >= doubleAt && ahead < (long) MOST_AHEAD * PIECE_BYTES) {
+                ahead *= 2;
+                doubleAt = handedOn + ahead;
             }
             if (handedOn < size) {
                 more();
