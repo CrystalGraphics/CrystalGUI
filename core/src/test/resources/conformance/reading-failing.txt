@@ -183,9 +183,6 @@ css/css-multicol/inheritance.html
   column-rule-width isn't inherited
 css/css-overflow/parsing/max-lines-invalid.html
   refuses max-lines: none
-css/css-overflow/parsing/webkit-line-clamp-invalid.html
-  refuses -webkit-line-clamp: 1 no-ellipsis
-  refuses -webkit-line-clamp: 1 "~"
 css/css-paint-api/parsing/paint-function-valid.https.html
   takes background-image: paint(mypaint
   takes background-image: paint( mypaint
@@ -278,5 +275,3 @@ css/filter-effects/parsing/filter-parsing-valid.html
   takes filter: url(picture.svg#f)
   takes filter: url("https://www.example.com/picture.svg#f")
   takes filter: blur(10px) url("picture.svg#f") contrast(20) brightness(30)
-css/motion/parsing/offset-path-parsing-valid.html
-  takes offset-path: url("http://www.example.com/index.html#polyline1")
