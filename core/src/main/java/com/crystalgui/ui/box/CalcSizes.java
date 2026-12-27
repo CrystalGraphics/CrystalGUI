@@ -80,7 +80,10 @@ final class CalcSizes {
             Box in = box.placedIn();
             boolean absolute = style.get(LayoutProperties.POSITION) == TaffyPosition.ABSOLUTE;
             float across = in == null ? Float.NaN : absolute ? in.clientWidth() : in.contentBoxWidth();
-            float down = in == null ? Float.NaN : absolute ? in.clientHeight() : in.contentBoxHeight();
+            // A height that follows its contents is no size to take a percentage of
+            float down = in == null ? Float.NaN : absolute ? in.clientHeight()
+                    : in.placedIn() != null && in.node.computedStyle().get(LayoutProperties.HEIGHT).isAuto() ? 0f
+                    : in.contentBoxHeight();
             if (measured(style, LayoutProperties.WIDTH, LayoutProperties.MIN_WIDTH, LayoutProperties.MAX_WIDTH) != null) {
                 float basis = box.width();
                 TaffyDimension min = style.get(LayoutProperties.MIN_WIDTH), max = style.get(LayoutProperties.MAX_WIDTH);

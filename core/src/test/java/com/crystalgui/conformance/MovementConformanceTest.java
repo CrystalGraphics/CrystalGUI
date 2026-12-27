@@ -121,14 +121,15 @@ public class MovementConformanceTest {
      * without the animation; {@code underlying} is what it has, where the case says.
      */
     private record Change(String property, String from, String to, Composite fromAs, Composite toAs, String underlying,
-                          String behavior) {
+                          String behavior, String root, String sheet) {
 
         static Change of(Recording.Case test) {
             JsonObject all = test.all();
             boolean composed = test.kind().equals("composition");
             End from = composed ? End.composed(all, "From") : new End(keyframe(all.get("from")), Composite.REPLACE);
             End to = composed ? End.composed(all, "To") : new End(keyframe(all.get("to")), Composite.REPLACE);
-            return new Change(test.property(), from.value, to.value, from.as, to.as, test.text("underlying"), test.text("behavior"));
+            return new Change(test.property(), from.value, to.value, from.as, to.as, test.text("underlying"), test.text("behavior"),
+                    test.text("root"), test.text("sheet"));
         }
 
         String said() {
@@ -213,10 +214,13 @@ public class MovementConformanceTest {
         document.timeline().virtualClock(() -> 1_000_000_000L);
         document.styles().addStylesheet(CHROMES);
         document.styles().addStylesheet(sheets.computeIfAbsent(page, p -> StyleSheet.parse(p.css())));
+        if (change.sheet() != null) document.styles().addStylesheet(StyleSheet.parse(change.sheet()));
         document.styles().addStylesheet(StyleSheet.parse(css.toString()));
         Markup template = templates.computeIfAbsent(page, p -> Markup.template(p.body()));
         Markup.Tag body = new Markup.Tag("body");
         Markup.Tag html = new Markup.Tag("html");
+        // What the page's script had set on its root element when it played this
+        if (change.root() != null) for (String each : change.root().split(" ")) html.addClass(each);
         html.append(body);
         UIElement moved = target(body, template, "actual", "moved"), wanted = target(body, template, "expected", "wanted");
         document.append(html);

@@ -56,6 +56,11 @@ public final class ZoomedLengths {
         if (CalcSize.measures(value)) {
             return of(((CalcSize) value.getCalcExpression()).basis(), zoom);
         }
+        // A calc-size() with no percentage in it is a length, and stays one where the containing block has no size
+        if (CalcSize.is(value)) {
+            float pixels = ((CalcSize) value.getCalcExpression()).calculation().resolve(0f, Float.NaN);
+            if (!Float.isNaN(pixels)) return TaffyDimension.length(Math.max(0f, pixels) * zoom);
+        }
         if (zoom == 1f) return value;
         if (value.isLength()) return TaffyDimension.length(value.getValue() * zoom);
         if (value.isCalc()) return TaffyDimension.calc(calc(value.getCalcExpression(), zoom));
