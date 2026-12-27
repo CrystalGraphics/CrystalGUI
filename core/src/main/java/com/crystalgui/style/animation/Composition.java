@@ -1,5 +1,7 @@
 package com.crystalgui.style.animation;
 
+import com.crystalgui.style.property.visual.svg.SvgProperties;
+import com.crystalgui.style.property.layout.LayoutProperties;
 import com.crystalgui.style.property.visual.motion.OffsetPoint;
 import com.crystalgui.style.property.visual.motion.OffsetPath;
 import com.crystalgui.style.property.visual.LayerList;
@@ -72,6 +74,11 @@ final class Composition {
         if (under == null) return over;
         // `perspective: none` adds nothing to a length, nor a length to it
         if (property == StylePropertyRegistry.PERSPECTIVE && ((Float) over == 0f || (Float) under == 0f)) return over;
+        // Ratios blend in log space, so they add there too: by multiplying
+        if (property == LayoutProperties.ASPECT_RATIO) {
+            float a = (Float) under, b = (Float) over;
+            return a > 0f && b > 0f ? (Object) (a * b) : over;
+        }
         if (over instanceof Float f && under instanceof Float u) return u + f;
         if (over instanceof ClipPath d && under instanceof ClipPath u && d.reading() == ClipPath.Reading.RECT
                 && u.reading() == ClipPath.Reading.RECT && d.top() != null && u.top() != null && inPixels(d) && inPixels(u)) {
@@ -87,7 +94,7 @@ final class Composition {
             return sum != null ? sum : over;
         }
         if (over instanceof FontVariations d && under instanceof FontVariations u) return FontVariations.add(u, d);
-        if (property == WebCompat.SHAPE_MARGIN) return WebCompat.addPixels((String) under, (String) over);
+        if (property == WebCompat.SHAPE_MARGIN || property == SvgProperties.BASELINE_SHIFT) return WebCompat.addPixels((String) under, (String) over);
         if (over instanceof TextIndent d && under instanceof TextIndent u && d.hanging() == u.hanging()
                 && d.eachLine() == u.eachLine()) {
             return new TextIndent(u.amount().plus(d.amount()), d.hanging(), d.eachLine());

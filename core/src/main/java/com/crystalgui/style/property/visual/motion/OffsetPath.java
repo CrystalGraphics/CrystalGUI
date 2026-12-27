@@ -87,7 +87,8 @@ public record OffsetPath(String written, @Nullable ClipPath shape, boolean place
         if (!pairsUp(from, to)) return nearer;
         if (from.ray != null) {
             Ray a = from.ray, b = to.ray;
-            Ray ray = new Ray(a.degrees() + (b.degrees() - a.degrees()) * t, a.size(), a.contain(), a.at());
+            DrawableAlign at = a.at() == null ? null : DrawableAlign.interpolate(a.at(), b.at(), t);
+            Ray ray = new Ray(a.degrees() + (b.degrees() - a.degrees()) * t, a.size(), a.contain(), at);
             return new OffsetPath(written(ray, from.shape), from.shape, false, ray);
         }
         ClipPath shape = ClipPathProperty.interpolate(from.shape, to.shape, t);
@@ -107,7 +108,7 @@ public record OffsetPath(String written, @Nullable ClipPath shape, boolean place
         if (from.ray != null || to.ray != null) {
             if (from.ray == null || to.ray == null) return false;
             Ray a = from.ray, b = to.ray;
-            return a.size() == b.size() && a.contain() == b.contain() && Objects.equals(a.at(), b.at())
+            return a.size() == b.size() && a.contain() == b.contain() && (a.at() == null) == (b.at() == null)
                     && Objects.equals(from.shape, to.shape);
         }
         return from.shape != null && to.shape != null && from.placed == to.placed
@@ -118,7 +119,7 @@ public record OffsetPath(String written, @Nullable ClipPath shape, boolean place
         StringBuilder out = new StringBuilder("ray(").append(ray.degrees()).append("deg ")
                 .append(ray.size().name().toLowerCase(Locale.ROOT).replace('_', '-'));
         if (ray.contain()) out.append(" contain");
-        if (ray.at() != null) out.append(" at ").append(ray.at());
+        if (ray.at() != null) out.append(" at ").append(DrawableAlign.write(ray.at()));
         out.append(')');
         if (box != null) out.append(' ').append(box);
         return out.toString();

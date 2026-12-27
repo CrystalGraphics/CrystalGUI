@@ -812,6 +812,8 @@ css/css-inline/animation/baseline-shift-composition.html
   animate baseline-shift over [50px] from add [100px] to [200px] at 0.5 is [175px]
   animation baseline-shift over [50px] from add [100px] to [200px] at 1.5 is [225px]
   animate baseline-shift over [50px] from add [100px] to [200px] at 1.5 is [225px]
+  animation baseline-shift over [50px] from add [100px] to add [200px] at 0.5 is [200px]
+  animate baseline-shift over [50px] from add [100px] to add [200px] at 0.5 is [200px]
 css/css-lists/animations/list-style-image-interpolation.html
   transition list-style-image from [null] to [url(../resources/stripes-20.png)] at -0.3 is [url(../resources/green-20.png)]
   transition-all list-style-image from [null] to [url(../resources/stripes-20.png)] at -0.3 is [url(../resources/green-20.png)]
