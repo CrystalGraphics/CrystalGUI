@@ -151,6 +151,12 @@ public record GridTemplate(List<GridTemplateComponent> components, List<List<Str
             if (!a.isRepeat() || !b.isRepeat()) return false;
             GridRepetition x = a.getRepeat(), y = b.getRepeat();
             if (x.getType() != y.getType() || x.getCount() != y.getCount() || x.getTrackCount() != y.getTrackCount()) return false;
+            // An auto-fill or auto-fit with a track that does not blend swaps whole, so there is no transition
+            if (x.getType() == GridRepetition.RepetitionType.AUTO_FILL || x.getType() == GridRepetition.RepetitionType.AUTO_FIT) {
+                for (int j = 0; j < x.getTrackCount(); j++) {
+                    if (!blend(x.getTracks().get(j), y.getTracks().get(j))) return false;
+                }
+            }
         }
         return true;
     }
