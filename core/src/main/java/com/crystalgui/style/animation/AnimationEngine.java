@@ -1,5 +1,6 @@
 package com.crystalgui.style.animation;
 
+import com.crystalgui.style.property.ViewportValue;
 import com.crystalgui.style.property.visual.text.FontShorthand;
 import com.crystalgui.style.property.visual.compat.WebCompat;
 import com.crystalgui.style.property.visual.LayerList;
@@ -310,6 +311,8 @@ public final class AnimationEngine {
     private Function<String, PropertyRule> registered = name -> null;
     /** A variable's keyframe with its viewport and root units as pixels, so two of them blend. */
     private UnaryOperator<String> absolute = UnaryOperator.identity();
+    /** A keyframe's viewport or root units, against the document as it is. */
+    private Function<ViewportValue<?>, StyleValue<?>> sizedNow = value -> value;
     private Consumer<Styleable> variableMoved = element -> {
     };
 
@@ -318,7 +321,8 @@ public final class AnimationEngine {
      * {@code moved} hears of each element one of whose variables shows another value now. Set by the style engine.
      */
     public void variables(Function<String, PropertyRule> registered, Consumer<Styleable> moved,
-                          UnaryOperator<String> absolute) {
+                          UnaryOperator<String> absolute, Function<ViewportValue<?>, StyleValue<?>> sizedNow) {
+        this.sizedNow = sizedNow;
         this.registered = registered;
         this.absolute = absolute;
         this.variableMoved = moved;
@@ -2569,6 +2573,7 @@ public final class AnimationEngine {
             if (declaration.property() != property) continue;
             StyleValue<?> value = declaration.value();
             if (value instanceof DeferredValue<?> deferred) value = deferred.resolve(environmentNow(element, property.name));
+            if (value instanceof ViewportValue<?> viewport) value = sizedNow.apply(viewport);
             if (value == null) continue;
             if (value instanceof CssWideValue<?> wide) {
                 found = keyword(element, property, wide.keyword());
