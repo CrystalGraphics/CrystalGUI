@@ -1,5 +1,6 @@
 package com.crystalgui.style;
 
+import com.crystalgui.style.sheet.syntax.CssTokenizer;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Matcher;
@@ -54,6 +55,12 @@ public final class CssParsingUtil {
         int start = -1;
         for (int i = 0; i < raw.length(); i++) {
             char c = raw.charAt(i);
+            if (c == '\\' && i + 1 < raw.length()) {
+                // An escape, its space included, is part of the word it is in
+                if (start < 0) start = i;
+                i = escapeEnd(raw, i) - 1;
+                continue;
+            }
             if (quote != 0) {
                 if (c == quote) quote = 0;
             } else if (c == '"' || c == '\'') {
@@ -130,5 +137,60 @@ public final class CssParsingUtil {
         }
         parts.add(raw.substring(start));
         return parts;
+    }
+
+    /** Just past the CSS escape starting at {@code at}: {@code \x}, or up to six hex digits and one space after them. */
+    private static int escapeEnd(String text, int at) {
+        int i = at + 1;
+        while (i < text.length() && i < at + 7 && Character.digit(text.charAt(i), 16) >= 0) i++;
+        if (i == at + 1) return Math.min(text.length(), at + 2);
+        return i < text.length() && Character.isWhitespace(text.charAt(i)) ? i + 1 : i;
+    }
+
+    /**
+     * {@code text} with its CSS escapes read.
+     *
+     * <pre>{@code
+     * CssParsingUtil.unescape("\\31 st");    // 1st
+     * CssParsingUtil.unescape("a\\ 8");      // a 8
+     * }</pre>
+     */
+    public static String unescape(String text) {
+        if (text.indexOf('\\') < 0) return text;
+        StringBuilder out = new StringBuilder(text.length());
+        for (int i = 0; i < text.length(); ) {
+            char c = text.charAt(i);
+            if (c != '\\' || i + 1 >= text.length()) {
+                out.append(c);
+                i++;
+                continue;
+            }
+            int end = escapeEnd(text, i);
+            if (Character.digit(text.charAt(i + 1), 16) < 0) out.append(text.charAt(i + 1));
+            else {
+                int code = Integer.parseInt(text.substring(i + 1, end).trim(), 16);
+                out.appendCodePoint(code == 0 || code > Character.MAX_CODE_POINT ? 0xFFFD : code);
+            }
+            i = end;
+        }
+        return out.toString();
+    }
+
+    /**
+     * Whether {@code word} is a name an author may choose, escapes included, as CSS's {@code <custom-ident>}.
+     *
+     * <pre>{@code
+     * CssParsingUtil.isCustomIdent("\\31st");    // true: a name starting with an escaped 1
+     * CssParsingUtil.isCustomIdent("31st");      // false
+     * }</pre>
+     */
+    public static boolean isCustomIdent(String word) {
+        StringBuilder plain = new StringBuilder(word.length());
+        for (int i = 0; i < word.length(); ) {
+            boolean escape = word.charAt(i) == '\\' && i + 1 < word.length();
+            plain.append(escape ? 'a' : word.charAt(i));
+            i = escape ? escapeEnd(word, i) : i + 1;
+        }
+        return CssTokenizer.NAME.matcher(plain).matches() && !CssTokenizer.isReserved(word);
     }
 }

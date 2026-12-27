@@ -1,5 +1,6 @@
 package com.crystalgui.style.property;
 
+import com.crystalgui.style.sheet.DeclarationParser;
 import com.crystalgui.style.CssParsingUtil;
 import com.crystalgui.style.CssMath;
 import com.crystalgui.style.sheet.StyleRule;
@@ -39,6 +40,7 @@ public final class ViewportValue<T> extends StyleValue<T> {
     private static final Pattern MATH = Pattern.compile("(?i)(?<![\\w-])(?:calc|min|max|clamp)\\(");
     private static final Pattern FRACTION = Pattern.compile("(?<![\\w.])-?\\d*\\.\\d+(?![\\w.%])");
     private static final Pattern NEGATIVE = Pattern.compile("(?<![\\w.-])-\\d*\\.?\\d+");
+    private static final Pattern ZERO = Pattern.compile("(?<![\\w.-])-?0(?![\\w.%])");
     private static final Pattern NUMBER_WITH_UNIT = Pattern.compile("(-?[\\d.]+)([a-zA-Z%]*)");
     /**
      * The place read with no element: Chromium parses a tree-counting function as an integer it does not know yet, so
@@ -279,11 +281,9 @@ public final class ViewportValue<T> extends StyleValue<T> {
                 if (parsed.compute() == null && (random || MATH.matcher(rawValue).find())) parsed = inRange(pixels);
             } else {
                 parsed = null;
-                List<StyleRule.Declaration> out = new ArrayList<>();
-                if (shorthand.expand(out, pixels, false)) {
-                    for (StyleRule.Declaration each : out) {
-                        if (each.property() == property) parsed = (StyleValue<T>) each.value();
-                    }
+                // As any declaration is read, so math and `em` in a longhand are held as they would be
+                for (StyleRule.Declaration each : DeclarationParser.parseBlock(shorthand.name() + ": " + pixels)) {
+                    if (each.property() == property) parsed = (StyleValue<T>) each.value();
                 }
             }
         }
@@ -295,7 +295,10 @@ public final class ViewportValue<T> extends StyleValue<T> {
         StyleValue<T> rounded = property.valueParser.parse(rounded(pixels));
         if (rounded.compute() != null) return rounded;
         StyleValue<T> held = property.valueParser.parse(NEGATIVE.matcher(pixels).replaceAll("0"));
-        if (held.compute() != null || property != StylePropertyRegistry.FONT_WEIGHT) return held;
+        if (held.compute() != null) return held;
+        // A grid line's `span` is at least 1
+        StyleValue<T> one = property.valueParser.parse(ZERO.matcher(CssMath.fold(pixels)).replaceAll("1"));
+        if (one.compute() != null || property != StylePropertyRegistry.FONT_WEIGHT) return one;
         // A weight is 1 to 1000
         return property.valueParser.parse(pixels.startsWith("-") ? "1" : "1000");
     }

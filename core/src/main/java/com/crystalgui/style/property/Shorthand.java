@@ -45,6 +45,11 @@ public interface Shorthand {
     /** Appends the declarations {@code value} expands to; false, appending nothing, when it does not parse. */
     boolean expand(List<StyleRule.Declaration> out, String value, boolean important);
 
+    /** Whether {@code written}, which waits for a substitution, can already be told to be no value of this. */
+    default boolean refuses(String written) {
+        return false;
+    }
+
     /** {@code property} parsed from {@code raw}. */
     static <T> StyleRule.Declaration declaration(StyleProperty<T> property, String raw, boolean important) {
         return new StyleRule.Declaration(property, property.valueParser.parse(raw), important);

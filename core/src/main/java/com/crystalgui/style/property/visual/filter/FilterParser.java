@@ -38,7 +38,7 @@ final class FilterParser {
         }
 
         FilterFunction resolve(float fontSize) {
-            if (kind == FilterFunction.Kind.REFERENCE) return FilterFunction.reference(((CgUiImage.Picture) material).path().substring(1));
+            if (kind == FilterFunction.Kind.REFERENCE) return FilterFunction.url(((CgUiImage.Picture) material).path());
             if (material != null) return FilterFunction.material(material);
             if (shadow == null) return FilterFunction.of(kind, em ? amount * fontSize : amount);
             ShadowList list = shadow.isFontRelative() ? shadow.resolveAgainst(fontSize) : shadow.compute();
@@ -88,7 +88,7 @@ final class FilterParser {
         if (open <= 0 || !token.endsWith(")")) return null;
         if (token.regionMatches(true, 0, "url(", 0, 4)) {
             String id = token.substring(4, token.length() - 1).trim().replace("\"", "").replace("'", "");
-            return id.length() > 1 && id.startsWith("#") && id.chars().noneMatch(Character::isWhitespace)
+            return !id.isEmpty() && !id.equals("#") && id.chars().noneMatch(Character::isWhitespace)
                     ? new Written(FilterFunction.Kind.REFERENCE, 0f, false, null, CgUiImage.Picture.of(id)) : null;
         }
         FilterFunction.Kind kind = kind(token.substring(0, open).toLowerCase(Locale.ROOT));
@@ -142,8 +142,8 @@ final class FilterParser {
         for (int i = 0; i < list.size(); i++) {
             FilterFunction f = list.get(i);
             if (i > 0) out.append(' ');
-            if (f.referenceId() != null) {
-                out.append("url(#").append(f.referenceId()).append(')');
+            if (f.address() != null) {
+                out.append("url(").append(f.address()).append(')');
                 continue;
             } else if (f.material() != null) {
                 out.append(MaterialArguments.nearer(f.material(), 0f).css());

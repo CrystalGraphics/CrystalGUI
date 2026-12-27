@@ -1,5 +1,6 @@
 package com.crystalgui.widget.scroll;
 
+import java.util.Objects;
 import com.crystalgui.style.property.visual.ScrollbarColor;
 import com.crystalgraphics.api.paint.CgColor;
 import com.crystalgui.style.property.visual.ScrollbarWidth;
@@ -515,7 +516,8 @@ public class ScrollerView extends UIElement implements ViewState {
             float maxTop = maxScrollTop();
             float maxLeft = horizontalRange();
 
-            paintBars(computedStyle().get(StylePropertyRegistry.SCROLLBAR_COLOR));
+            paintBars(computedStyle().get(StylePropertyRegistry.SCROLLBAR_COLOR),
+                    computedStyle().get(StylePropertyRegistry.COLOR));
             setState(THIN_BARS_STATE, computedStyle().get(StylePropertyRegistry.SCROLLBAR_WIDTH) == ScrollbarWidth.THIN);
             boolean showsVertical = barsShown() && overflowY.showsScrollbar(maxTop > 0f);
             // A stable gutter is kept with nothing to scroll, for any value that could
@@ -595,14 +597,17 @@ public class ScrollerView extends UIElement implements ViewState {
         return this;
     }
 
-    private ScrollbarColor barColor = ScrollbarColor.AUTO;
+    /** What the bars were last told, {@code thumb} and {@code track} in hex; null for the theme's own. */
+    @Nullable
+    private String barColors;
 
     /** The bars read their colours from these variables, so {@code scrollbar-color} only sets them. */
-    private void paintBars(ScrollbarColor color) {
-        if (color.equals(barColor)) return;
-        barColor = color;
-        String thumb = color.auto() ? null : CgColor.toHex(color.thumb());
-        String track = color.auto() ? null : CgColor.toHex(color.track());
+    private void paintBars(ScrollbarColor color, int current) {
+        String thumb = color.auto() ? null : CgColor.toHex(color.thumb().resolve(current));
+        String track = color.auto() ? null : CgColor.toHex(color.track().resolve(current));
+        String colors = color.auto() ? null : thumb + track;
+        if (Objects.equals(colors, barColors)) return;
+        barColors = colors;
         for (Scroller bar : new Scroller[]{verticalScroller, horizontalScroller}) {
             bar.setVariable("--scrollbar-thumb", thumb);
             bar.setVariable("--scrollbar-thumb-hover", thumb);

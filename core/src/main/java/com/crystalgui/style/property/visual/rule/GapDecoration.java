@@ -107,7 +107,7 @@ public final class GapDecoration {
     }
 
     private static RuleList<CssLength> widthInitial() {
-        return RuleList.of(new CssLength(3f, CssLength.Unit.PX), "medium");
+        return RuleList.of(new CssLength(3f, CssLength.Unit.PX), "3px");
     }
 
     private static RuleList<OutlineStyle> styleInitial() {

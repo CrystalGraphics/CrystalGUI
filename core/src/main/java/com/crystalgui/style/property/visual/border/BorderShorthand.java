@@ -1,5 +1,7 @@
 package com.crystalgui.style.property.visual.border;
 
+import com.crystalgui.style.CssMath;
+import com.crystalgui.style.property.FontRelative;
 import com.crystalgui.style.property.LineWidthKeywords;
 import com.crystalgui.style.CssLength;
 import com.crystalgui.style.CssParsingUtil;
@@ -90,7 +92,10 @@ public record BorderShorthand(String name, List<StyleProperty<?>> widths, List<S
 
         private static @Nullable String widthOf(String token) {
             String width = LineWidthKeywords.pixels(token);
-            return CssLength.parse(width) != null ? width : null;
+            // Math mixing em and pixels is a length once the font size is known
+            String sample = FontRelative.mentionsEm(width)
+                    ? CssMath.fold(FontRelative.inPixels(width, FontRelative.REFERENCE_FONT_SIZE)) : width;
+            return CssLength.parse(sample) != null ? width : null;
         }
     }
 }

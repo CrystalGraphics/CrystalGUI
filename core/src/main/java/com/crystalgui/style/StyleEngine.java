@@ -1580,7 +1580,7 @@ public final class StyleEngine {
     }
 
     private static <T> StyleSlot<T> webInitial(StyleSlot<T> slot) {
-        return slot.written(slot.property().initialValue(true), CssWide.INITIAL);
+        return slot.written(slot.property().writtenInitial(), CssWide.INITIAL);
     }
 
     private static boolean controls(Styleable element, @Nullable Resolved before, Resolved now) {
@@ -1812,9 +1812,9 @@ public final class StyleEngine {
                 if (value instanceof CurrentColorValue colour) {
                     currentColor = colours(element);
                     // On `color` itself it is the inherited one
-                    Integer argb = colour.against(each.slot().property() == StylePropertyRegistry.COLOR
+                    Object made = colour.against(each.slot().property() == StylePropertyRegistry.COLOR
                             ? currentColor.intValue() : (int) (currentColor >>> 32));
-                    if (argb != null) slots.add(coloured(each.slot(), argb));
+                    if (made != null) slots.add(coloured(each.slot(), made));
                     continue;
                 }
                 StyleSlot<?> slot = fill(each.slot(), value, against);
@@ -1833,8 +1833,8 @@ public final class StyleEngine {
                     // `currentcolor` there is the element's own colour
                     if (value instanceof CurrentColorValue colour) {
                         currentColor = colours(element);
-                        Integer argb = colour.against((int) (currentColor >>> 32));
-                        slot = argb == null ? null : coloured(each.slot(), argb);
+                        Object made = colour.against((int) (currentColor >>> 32));
+                        slot = made == null ? null : coloured(each.slot(), made);
                     }
                     if (slot != null && !slot.unset()) values.put(slot.property(), slot.value());
                 }
@@ -1923,8 +1923,8 @@ public final class StyleEngine {
     }
 
     @SuppressWarnings("unchecked")
-    private static StyleSlot<?> coloured(StyleSlot<?> place, int argb) {
-        return ((StyleSlot<Integer>) place).withValue(argb);
+    private static StyleSlot<?> coloured(StyleSlot<?> place, Object value) {
+        return ((StyleSlot<Object>) place).withValue(value);
     }
 
     @SuppressWarnings("unchecked")
@@ -2882,13 +2882,15 @@ public final class StyleEngine {
     /** The candidate a CSS-wide keyword makes: the initial value itself, or an unset one the cascade reads. */
     private static <T> StyleSlot<T> keywordSlot(StyleProperty<T> property, CssWide keyword, StyleOrigin origin,
                                                 int context, int specificity, int proximity, long order) {
-        if (keyword == CssWide.INITIAL && property.initialValue != null) {
+        // `unset` is `initial` on what isn't inherited, which shows where a written one differs from none at all
+        boolean unsetAsInitial = keyword == CssWide.UNSET && property.hasKeywordInitial() && !property.isInheritable();
+        if ((keyword == CssWide.INITIAL || unsetAsInitial) && property.initialValue != null) {
             StyleSlot<T> slot = StyleSlot.of(property, origin, context, specificity, proximity, order, property.initialValue);
             // Marked where a browser's differs, for the element it is put on to swap
             return CssDefaults.differs(property) ? slot.written(property.initialValue, CssWide.INITIAL) : slot;
         }
         StyleSlot<T> unset = StyleSlot.unset(property, origin, context, specificity, proximity, order);
-        return keyword == CssWide.INHERIT || keyword == CssWide.REVERT ? unset.written(keyword) : unset;
+        return keyword == CssWide.UNSET || keyword == CssWide.INITIAL ? unset : unset.written(keyword);
     }
 
     /**

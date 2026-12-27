@@ -10,9 +10,6 @@ css/css-align/parsing/grid-row-gap-computed.html
   computes grid-row-gap: calc(-0.5em + 10px)
 css/css-align/parsing/place-items-computed.html
   computes place-items: flex-end legacy
-css/css-anchor-position/anchor-center-001.html
-  computes align-self: anchor-center
-  computes justify-self: anchor-center
 css/css-anchor-position/anchor-ident-function.html
   computes left: anchor(--a1 left)
   computes left: anchor(--a2 left)
@@ -20,10 +17,6 @@ css/css-anchor-position/anchor-ident-function.html
   computes left: calc(anchor(--a1 left)*4)
   computes width: calc(anchor-size(--a1)*2)
   computes width: anchor-size(--a1)
-css/css-anchor-position/container-queries/container-type-anchored-computed.html
-  computes container-type: anchored
-  computes container-type: anchored size
-  computes container-type: inline-size anchored
 css/css-animations/parsing/animation-duration-computed.html
   computes animation-duration: auto
   computes animation-duration: auto, auto
@@ -41,20 +34,6 @@ css/css-animations/parsing/animation-range-start-computed.html
   computes animation-range-start: 0
   computes animation-range-start: entry 1em
   computes animation-range-start: exit calc(1em + 10px)
-css/css-backgrounds/parsing/background-clip-computed.html
-  computes background-clip: border-area
-  computes background-clip: border-box, padding-box, content-box, border-area
-  computes background-clip: border-area text
-  computes background-clip: text border-area
-css/css-backgrounds/parsing/background-computed.html
-  computes background-clip: content-box, border-box, border-area
-  computes background-clip: border-area text
-  computes background-clip: border-area text, content-box
-css/css-backgrounds/parsing/background-position-computed.html
-  computes background-position: calc(10px + 0.5em) calc(10px - 0.5em)
-  computes background-position: calc(10px - 0.5em) calc(10px + 0.5em)
-css/css-borders/parsing/border-image-outset-computed.html
-  computes border-image-outset: calc(10 + (sign(2cqw - 10px) * 5)) calc(20px + (sign(2cqw - 10px) * 5px)
 css/css-borders/tentative/parsing/border-shape-computed.html
   computes border-shape: circle() border-box circle() padding-box
 css/css-box/parsing/margin-computed.html
@@ -67,8 +46,6 @@ css/css-box/parsing/padding-computed.html
   computes padding-right: 20%
   computes padding-top: calc(10% - 40px)
   computes padding-right: calc(10% + 40px)
-css/css-break/parsing/break-inside-computed.html
-  computes break-inside: avoid-page
 css/css-color/color-mix-currentcolor-visited-getcomputedstyle.html
   computes background-color: color-mix(in srgb, currentcolor, white)
 css/css-color/parsing/alpha-color-computed.html
@@ -172,85 +149,16 @@ css/css-color/system-color-consistency.html
   computes color: Field  #12
   computes color: FieldText  #12
   computes color: LinkText
-css/css-conditional/container-queries/scroll-state/container-type-scroll-state-computed.html
-  computes container-type: scroll-state size
-  computes container-type: inline-size scroll-state
 css/css-contain/parsing/contain-computed.html
   computes contain: size style layout paint
 css/css-content/parsing/content-computed.html
-  computes content: url("https://www.example.com/picture.svg") "hello"
-  computes content: url("https://www.example.com/picture.svg") "hello" / "alt text"
   computes content: linear-gradient(to top right, red calc(10% + 2em), blue
   computes content: radial-gradient(ellipse 50% 40% at calc(2em + 10px) 30%, red, blue)
   computes content: conic-gradient(from 1.5708rad, red 0deg, blue calc(180deg - 10deg))
-css/css-display/parsing/display-computed.html
-  computes display: contents
-  computes display: flow list-item
-  computes display: list-item flow
-  computes display: flow-root list-item
-  computes display: list-item flow-root
-  computes display: block flow
-  computes display: flow block
-  computes display: flow-root block
-  computes display: block flow-root
-  computes display: flex block
-  computes display: block flex
-  computes display: grid block
-  computes display: block grid
-  computes display: table block
-  computes display: block table
-  computes display: block ruby
-  computes display: ruby block
-  computes display: block list-item
-  computes display: list-item block
-  computes display: flow block list-item
-  computes display: block flow list-item
-  computes display: flow list-item block
-  computes display: block list-item flow
-  computes display: list-item block flow
-  computes display: list-item flow block
-  computes display: flow-root block list-item
-  computes display: block flow-root list-item
-  computes display: flow-root list-item block
-  computes display: block list-item flow-root
-  computes display: list-item block flow-root
-  computes display: list-item flow-root block
-  computes display: inline flow
-  computes display: flow inline
-  computes display: flow-root inline
-  computes display: inline flow-root
-  computes display: flex inline
-  computes display: inline flex
-  computes display: grid inline
-  computes display: inline grid
-  computes display: table inline
-  computes display: inline table
-  computes display: inline ruby
-  computes display: ruby inline
-  computes display: inline list-item
-  computes display: list-item inline
-  computes display: flow inline list-item
-  computes display: inline flow list-item
-  computes display: flow list-item inline
-  computes display: inline list-item flow
-  computes display: list-item inline flow
-  computes display: list-item flow inline
-  computes display: flow-root inline list-item
-  computes display: inline flow-root list-item
-  computes display: flow-root list-item inline
-  computes display: inline list-item flow-root
-  computes display: list-item inline flow-root
-  computes display: list-item flow-root inline
-css/css-flexbox/balance/flex-line-count-computed.html
-  computes flex-line-count: calc(NaN)
 css/css-flexbox/parsing/flex-basis-computed.html
   computes flex-basis: calc(10% + 0px)
 css/css-flexbox/parsing/flex-computed.html
   computes flex: calc(10px - 0.5em)
-  computes flex: 1 1 calc(-10em)
-  computes flex: calc(-1) calc(-1) 0
-css/css-fonts/font-variation-settings-calc.html
-  computes font-variation-settings: "wght" sign(1em - 1px)
 css/css-fonts/font-weight-sign-function.html
   computes font-weight: calc(sign(1rem - 1px) * -10000)
   computes font-weight: calc(sign(1rem - 1px) * 10000)
@@ -298,7 +206,6 @@ css/css-grid/parsing/grid-area-computed.html
   computes grid-row-start: span calc(sibling-index() - 2)
   computes grid-column-start: span 1 i
   computes grid-column-end: \31st
-  computes grid-column-end: \31 st
 css/css-grid/parsing/grid-template-columns-computed-withcontent.html
   computes grid-template-columns: none
   computes grid-template-columns: 20%
@@ -439,8 +346,6 @@ css/css-images/parsing/gradient-position-computed.html
   computes background-image: conic-gradient(at left 5% bottom 10px, red, blue)
   computes background-image: conic-gradient(at top 5px right 10px, red, blue)
   computes background-image: conic-gradient(at bottom 20px left 30px, red, blue)
-css/css-inline/parsing/alignment-baseline-computed.html
-  computes alignment-baseline: hanging
 css/css-logical/parsing/block-size-computed.html
   computes block-size: auto
   computes block-size: 20%
@@ -483,9 +388,6 @@ css/css-logical/parsing/padding-block-inline-computed.html
   computes padding-inline-end: calc(10px - 0.5em)
 css/css-masking/parsing/clip-path-computed.html
   computes clip-path: circle(calc(10px - 0.5em) at 50% -50%)
-css/css-masking/parsing/mask-computed.html
-  computes mask: linear-gradient(calc(90deg - 45deg), rgb(0, 128, 0), rgb(0, 0, 255)
-  computes mask: conic-gradient(black 1turn, white
 css/css-masking/parsing/mask-image-computed.html
   computes mask-image: radial-gradient(circle calc(-0.5em + 10px) at calc(-1em + 10px) calc(-2em + 10px), red, blue)
 css/css-overflow/parsing/overflow-computed.html
@@ -498,8 +400,6 @@ css/css-overflow/parsing/overflow-computed.html
 css/css-overflow/parsing/scroll-markers-computed.html
   computes scroll-marker-group: before
   computes scroll-marker-group: after
-css/css-position/overlay/overlay-computed.html
-  computes overlay: auto
 css/css-scroll-snap/parsing/scroll-padding-block-inline-computed.html
   computes scroll-padding-block-start: calc(10px - 0.5em)
   computes scroll-padding-block-end: calc(10px - 0.5em)
@@ -520,7 +420,6 @@ css/css-shapes/parsing/shape-outside-computed.html
 css/css-shapes/shape-functions/xywh-function-computed.html
   computes shape-outside: xywh(0px calc(100% - 20px) 2% 3em)
 css/css-shapes/shape-outside/values/shape-outside-gradient-computed.html
-  computes shape-outside: linear-gradient(calc(90deg - 45deg), rgb(0, 128, 0), rgb(0, 0, 255)
   computes shape-outside: radial-gradient(circle at calc(10px + 5%), red, blue)
   computes shape-outside: radial-gradient(ellipse calc(-0.5em + 10px) calc(0.5em + 10px) at 20px 30px, rgb(255, 0, 0), rgb(0, 0, 255))
   computes shape-outside: radial-gradient(black 0% 0.5em, 25%, green 30% 60%, calc(100% * 3 / 4), white calc(100% - 20%) 100%
@@ -533,31 +432,10 @@ css/css-text-decor/parsing/text-decoration-inset-computed.html
   computes text-decoration-inset: -1ch -1ch
   computes text-decoration-inset: 1ch -1ch
   computes text-decoration-inset: calc(1em / 4) calc(-1ch)
-  computes text-decoration-inset: 10%
-  computes text-decoration-inset: 0 20%
-  computes text-decoration-inset: 10% 20%
-  computes text-decoration-inset: 10px -20%
-  computes text-decoration-inset: calc(10% - 1em) 0
   computes text-decoration-inset: calc(10% + 1ch) calc(-20%)
 css/css-text-decor/parsing/text-emphasis-style-computed-vertical-lr.html
   computes text-emphasis-style: filled
   computes text-emphasis-style: open
-css/css-text/parsing/letter-spacing-computed.html
-  computes letter-spacing: calc(10px - (5% + 10%)
-css/css-text/parsing/text-transform-computed.html
-  computes text-transform: math-auto
-css/css-text/parsing/white-space-shorthand.html
-  computes white-space: collapse
-  computes white-space: collapse wrap
-  computes white-space: wrap collapse
-  computes white-space: collapse nowrap
-  computes white-space: nowrap collapse
-css/css-text/parsing/word-spacing-computed.html
-  computes word-spacing: calc(10px - (5% + 10%)
-css/css-transforms/parsing/scale-parsing-computed.html
-  computes scale: 2 calc(300% * sign(1em - 1px)
-css/css-transforms/parsing/transform-origin-computed.html
-  computes transform-origin: calc(-100% + 10px - 0.5em) calc(10px - 0.5em) calc(10px - 0.5em)
 css/css-transitions/parsing/transition-property-computed.html
   computes transition-property: ALL, INVALID, SYNTAX, SRC
 css/css-transitions/parsing/transition-timing-function-computed.html
@@ -566,7 +444,6 @@ css/css-transitions/parsing/transition-timing-function-computed.html
   computes transition-timing-function: steps(calc(2 * sign(1em - 1000px)), start)
 css/css-ui/accent-color-computed.html
   computes accent-color: inherit
-  computes accent-color: currentcolor
 css/css-ui/parsing/outline-width-computed.html
   computes outline-width: 2.5px
 css/css-values/calc-infinity-nan-computed.html
@@ -590,10 +467,6 @@ css/css-values/using-font-relative-units-in-font-properties.html
   computes font-style: oblique calc(1em / 1px * 1deg)
   computes font-variation-settings: "xhgt" calc(1em / 1px)
   computes font-weight: calc(1em / 1px)
-css/css-view-transitions/parsing/view-transition-class-computed.html
-  computes view-transition-class: revert-layer
-css/css-view-transitions/parsing/view-transition-name-computed.html
-  computes view-transition-name: revert-layer
 css/css-viewport/zoom/svg-computed-style.html
   computes border-spacing: inherit
   computes border-spacing: inherit  #2
@@ -641,6 +514,3 @@ css/css-viewport/zoom/text-indent-computed.html
 css/fill-stroke/webkit-text-stroke-computed.html
   computes -webkit-text-stroke: green
   computes -webkit-text-stroke: 3px
-  computes -webkit-text-stroke: 1px red
-css/filter-effects/parsing/filter-computed.html
-  computes filter: blur(10px) url("https://www.example.com/picture.svg#f") contrast(20) brightness(30)

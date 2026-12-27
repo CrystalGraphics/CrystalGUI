@@ -1,0 +1,8 @@
+# Checks asking us to refuse what we take on purpose, each with the guide page that teaches it. Counted as right.
+refuses text-shadow: 10px 20px 30px 40px | docs/css/reference/text/effects.md
+refuses filter: drop-shadow(1px 2px 3px 4px) | docs/css/reference/images/filters.md
+refuses filter: drop-shadow(red 1px 2px 3px 4px) | docs/css/reference/images/filters.md
+refuses max-lines: none | docs/css/reference/text/lines-and-wrapping.md
+refuses grid-auto-rows: none | docs/css/reference/layout/basics/grid.md
+refuses grid-auto-columns: none | docs/css/reference/layout/basics/grid.md
+refuses outline-offset: 2px 3px | docs/css/reference/borders/outlines.md

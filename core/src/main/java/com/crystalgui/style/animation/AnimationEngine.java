@@ -2573,6 +2573,8 @@ public final class AnimationEngine {
     /** What a CSS-wide keyword in a keyframe comes to on {@code element}. */
     @Nullable
     private static <T> T keyword(Styleable element, StyleProperty<T> property, CssWide keyword) {
+        // Under an animation, a layer back is what the element settles to without it
+        if (keyword == CssWide.REVERT_LAYER) return element.getStyle().getSettled(property);
         if (keyword == CssWide.REVERT) {
             StyleSlot<T> under = element.getStyle().candidateAt(property, StyleOrigin.USER_AGENT);
             if (under == null) under = element.getStyle().candidateAt(property, StyleOrigin.DEFAULT);

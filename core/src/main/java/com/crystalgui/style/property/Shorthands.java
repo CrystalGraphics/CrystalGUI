@@ -235,6 +235,7 @@ public final class Shorthands {
             new PairShorthand("text-offset", TEXT_OFFSET_X, TEXT_OFFSET_Y, "0"),
             new FillShorthand(),
             new StrokeShorthand(),
+            new TextStrokeShorthand(),
             new TextSpacingShorthand(),
             new MarkerShorthand(),
             new PageBreakShorthand("page-break-before", StylePropertyRegistry.BREAK_BEFORE, false),

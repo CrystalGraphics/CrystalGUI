@@ -1,5 +1,7 @@
 package com.crystalgui.style;
 
+import dev.vfyjxf.taffy.style.AlignItems;
+import com.crystalgui.style.property.layout.LayoutProperties;
 import com.crystalgui.style.property.StyleSlot;
 import com.crystalgui.style.property.CssWide;
 import com.crystalgui.style.property.StyleProperty;
@@ -94,6 +96,12 @@ public final class ComputedStyle {
             for (StyleProperty<?> property : inheritFrom.inherited) {
                 if (!out.containsKey(property)) out.put(property, inheritFrom.values.get(property));
             }
+        }
+        // CSS's `legacy`: a box with no `justify-items` of its own takes its parent's
+        if (inheritFrom != null && inheritFrom.values.get(LayoutProperties.JUSTIFY_ITEMS) instanceof AlignItems above
+                && (above == AlignItems.LEGACY_LEFT || above == AlignItems.LEGACY_RIGHT || above == AlignItems.LEGACY_CENTER)) {
+            Object justify = out.get(LayoutProperties.JUSTIFY_ITEMS);
+            if (justify == null || justify == AlignItems.AUTO) out.put(LayoutProperties.JUSTIFY_ITEMS, above);
         }
         Object zoom = out.get(StylePropertyRegistry.ZOOM);
         // The parent's array itself where this element adds no name to it: most elements

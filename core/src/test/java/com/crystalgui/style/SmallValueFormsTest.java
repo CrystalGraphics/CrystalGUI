@@ -86,7 +86,7 @@ public class SmallValueFormsTest extends UiDocumentTestBase {
         computes("align-items: center; align-items: left;", LayoutProperties.ALIGN_ITEMS, AlignItems.CENTER);
         computes("justify-content: center; justify-content: baseline;", LayoutProperties.JUSTIFY_CONTENT, AlignContent.CENTER);
         computes("align-self: center; align-self: safe auto;", LayoutProperties.ALIGN_SELF, AlignItems.CENTER);
-        computes("justify-items: legacy right;", LayoutProperties.JUSTIFY_ITEMS, AlignItems.END);
+        computes("justify-items: legacy right;", LayoutProperties.JUSTIFY_ITEMS, AlignItems.LEGACY_RIGHT);
         computes("align-content: center; place-content: left start;", LayoutProperties.ALIGN_CONTENT, AlignContent.CENTER);
         assertEquals(0f, styled("position: relative; left: min-content; width: 10px; height: 10px;").box().x(), 0.5f);
         computes("flex: 1 2 0;", LayoutProperties.FLEX_SHRINK, 2f);
@@ -116,7 +116,7 @@ public class SmallValueFormsTest extends UiDocumentTestBase {
     @Test
     public void theRestOfThePlaceShorthands() {
         computes("place-content: baseline;", LayoutProperties.JUSTIFY_CONTENT, AlignContent.START);
-        computes("place-items: stretch legacy left;", LayoutProperties.JUSTIFY_ITEMS, AlignItems.START);
+        computes("place-items: stretch legacy left;", LayoutProperties.JUSTIFY_ITEMS, AlignItems.LEGACY_LEFT);
         computes("align-items: safe normal;", LayoutProperties.ALIGN_ITEMS, AlignItems.STRETCH);
     }
 

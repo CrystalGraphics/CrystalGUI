@@ -54,7 +54,8 @@ def main():
              "| Suite | Right | Of | | Left out |", "|---|---|---|---|---|"]
     for each in results:
         out = "; ".join(f"{count}: {why}" for why, count in each["leftOut"].items())
-        rows[each["suite"]] = (f"| {each['suite']} | {each['passed']:,} | {each['run']:,} | {1000 * each['passed'] // each['run'] / 10:.1f}% | {out} |")
+        right = f"{each['passed']:,}" + (f" ({each['ours']} of them extras of ours)" if each.get("ours") else "")
+        rows[each["suite"]] = (f"| {each['suite']} | {right} | {each['run']:,} | {1000 * each['passed'] // each['run'] / 10:.1f}% | {out} |")
     lines += [rows[suite] for suite in sorted(rows)]
     print("\n".join(lines))
     if "--check" in sys.argv:

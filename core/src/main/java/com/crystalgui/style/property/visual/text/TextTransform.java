@@ -25,13 +25,15 @@ import java.util.StringJoiner;
  * TextTransform.UPPERCASE.apply("θεϊκό", "el");        // ΘΕΪΚΟ
  * }</pre>
  *
+ * <p>{@code math-auto} is taken and changes nothing: there is no maths layout.</p>
+ *
  * @param letters      the case letters are drawn in
  * @param fullWidth    letters, digits and signs in the wide forms that line up with Chinese and Japanese
  * @param fullSizeKana small kana drawn at full size, so they stay readable in small text
  */
 public record TextTransform(Letters letters, boolean fullWidth, boolean fullSizeKana) {
 
-    public enum Letters { AS_WRITTEN, UPPERCASE, LOWERCASE, CAPITALIZE }
+    public enum Letters { AS_WRITTEN, UPPERCASE, LOWERCASE, CAPITALIZE, MATH_AUTO }
 
     public static final TextTransform NONE = new TextTransform(Letters.AS_WRITTEN, false, false);
     public static final TextTransform UPPERCASE = new TextTransform(Letters.UPPERCASE, false, false);
@@ -48,6 +50,7 @@ public record TextTransform(Letters letters, boolean fullWidth, boolean fullSize
     public static TextTransform parse(String raw) {
         String text = raw.trim().toLowerCase(Locale.ROOT);
         if (text.equals("none")) return NONE;
+        if (text.equals("math-auto")) return new TextTransform(Letters.MATH_AUTO, false, false);
         Letters letters = Letters.AS_WRITTEN;
         boolean wide = false, kana = false;
         for (String word : text.split("\\s+")) {
@@ -75,7 +78,7 @@ public record TextTransform(Letters letters, boolean fullWidth, boolean fullSize
     public String css() {
         if (equals(NONE)) return "none";
         StringJoiner out = new StringJoiner(" ");
-        if (letters != Letters.AS_WRITTEN) out.add(letters.name().toLowerCase(Locale.ROOT));
+        if (letters != Letters.AS_WRITTEN) out.add(letters.name().toLowerCase(Locale.ROOT).replace('_', '-'));
         if (fullWidth) out.add("full-width");
         if (fullSizeKana) out.add("full-size-kana");
         return out.toString();
@@ -94,7 +97,7 @@ public record TextTransform(Letters letters, boolean fullWidth, boolean fullSize
         if (equals(NONE) || text.isEmpty()) return text;
         Locale locale = casing(language);
         String cased = switch (letters) {
-            case AS_WRITTEN -> text;
+            case AS_WRITTEN, MATH_AUTO -> text;
             case UPPERCASE -> isGreek(language) ? greekCapitals(text) : text.toUpperCase(locale);
             case LOWERCASE -> text.toLowerCase(locale);
             case CAPITALIZE -> capitalized(text, locale);

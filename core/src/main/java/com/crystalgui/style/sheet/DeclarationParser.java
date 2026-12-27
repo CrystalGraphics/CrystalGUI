@@ -17,6 +17,8 @@ import com.crystalgui.style.property.layout.LayoutProperties;
 import com.crystalgui.style.property.layout.LegacyBoxProperties;
 import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.StylePropertyRegistry;
+import com.crystalgui.style.sheet.syntax.CssTokenizer;
+import com.crystalgui.style.sheet.syntax.CssToken;
 import com.crystalgui.style.sheet.syntax.CssSyntax;
 import com.crystalgui.style.variable.DeferredValue;
 import com.crystalgui.style.variable.VarText;
@@ -103,7 +105,7 @@ public final class DeclarationParser {
     private static void parseNamed(List<StyleRule.Declaration> out, CssSyntax.Declaration declared, SourcePlace place) {
         // A custom property never comes here: every other name ignores case
         String name = declared.name().toLowerCase(Locale.ROOT);
-        String value = declared.value();
+        String value = closed(declared.value());
         boolean important = declared.important();
 
         if (value.toLowerCase(Locale.ROOT).contains("env(")) value = environment(value);
@@ -168,6 +170,10 @@ public final class DeclarationParser {
                 return;
             }
             if (!text.hasReferences()) text = null;
+            else if (hasBadToken(value)) {
+                CrystalGuiCore.LOGGER.warn("{} has a broken string or url() in '{}' — skipping declaration", place.of(name), value);
+                return;
+            }
         }
 
         if (text == null && MATH.matcher(declared.value()).find() && mathWhereItsTypeCannotGo(name, declared.value())) {
@@ -188,7 +194,8 @@ public final class DeclarationParser {
         }
         if (shorthand != null) {
             if (viewport) {
-                if (!shorthand.expand(new ArrayList<>(), ViewportValue.inPixels(value, 800f, 600f, 20f), important)) {
+                if (!shorthand.expand(new ArrayList<>(), inReferenceFont(ViewportValue.inPixels(value, 800f, 600f, 20f)),
+                        important)) {
                     CrystalGuiCore.LOGGER.warn("{} is '{}', which the shorthand does not take — skipping declaration",
                             place.of(name), value);
                     return;
@@ -196,10 +203,14 @@ public final class DeclarationParser {
                 for (StyleProperty<?> longhand : shorthand.longhands()) {
                     out.add(inViewport(longhand, shorthand, value, important));
                 }
+            } else if (text != null && shorthand.refuses(value)) {
+                CrystalGuiCore.LOGGER.warn("{} is '{}', which the shorthand does not take — skipping declaration",
+                        place.of(name), value);
             } else if (text != null) {
                 out.addAll(DeferredValue.expand(shorthand, text, important, place));
-            } else if (!shorthand.expand(out, value, important)
-                    && !expandClamped(shorthand, out, declared.value(), important)) {
+            } else if (!expands(shorthand, out, value, MATH.matcher(declared.value()).find(), important)
+                    && !expandClamped(shorthand, out, declared.value(), important)
+                    && !expandInFont(shorthand, out, declared.value(), important)) {
                 CrystalGuiCore.LOGGER.warn("{} is '{}', which the shorthand does not take — skipping declaration",
                         place.of(name), value);
             }
@@ -224,6 +235,10 @@ public final class DeclarationParser {
                 : declaration(property, value, text, important, place);
         if (!viewport && text == null && MATH.matcher(declared.value()).find() && read.value() instanceof FontRelative<?> em
                 && em.isFontRelative() && !value.contains("%") && FontRelative.mentionsEm(value)) {
+            read = heldInRange(property, value, important);
+        } else if (!viewport && text == null && waitsForTheFont(value) && read.value().compute() == null
+                && property.valueParser.parse(inReferenceFont(value)).compute() != null) {
+            // Math that mixes em and pixels, which only the element's font size can add up
             read = heldInRange(property, value, important);
         }
         out.add(read);
@@ -282,10 +297,10 @@ public final class DeclarationParser {
     private static boolean expandClamped(Shorthand shorthand, List<StyleRule.Declaration> out, String written,
                                          boolean important) {
         if (!MATH.matcher(written).find()) return false;
-        if (shorthand.expand(out, within(written), important)) return true;
-        if (shorthand.expand(out, whole(written), important)) return true;
+        if (expands(shorthand, out, within(written), true, important)) return true;
+        if (expands(shorthand, out, whole(written), true, important)) return true;
         for (int floor : FLOORS) {
-            if (shorthand.expand(out, atLeast(written, floor), important)) return true;
+            if (expands(shorthand, out, atLeast(written, floor), true, important)) return true;
         }
         return false;
     }
@@ -379,7 +394,7 @@ public final class DeclarationParser {
     /** Math in {@code em} comes out of range only once the font size is known, and is clamped there. */
     private static <T> StyleRule.Declaration heldInRange(StyleProperty<T> property, String value, boolean important) {
         return new StyleRule.Declaration(property, new FontRelativeValue<>(value, pixels -> {
-            T computed = property.valueParser.parse(pixels).compute();
+            T computed = property.valueParser.parse(CssMath.fold(pixels)).compute();
             // The last first: a shadow's blur follows its offsets, which may be negative
             for (String held = pixels; computed == null; computed = property.valueParser.parse(held).compute()) {
                 Matcher negative = NEGATIVE.matcher(held);
@@ -392,6 +407,60 @@ public final class DeclarationParser {
                 held = held.substring(0, at) + "0" + held.substring(end);
             }
             return computed;
+        }), important);
+    }
+
+    private static boolean waitsForTheFont(String value) {
+        return value.indexOf('(') >= 0 && FontRelative.mentionsEm(value);
+    }
+
+    private static String inReferenceFont(String value) {
+        return waitsForTheFont(value) ? CssMath.fold(FontRelative.inPixels(value, FontRelative.REFERENCE_FONT_SIZE)) : value;
+    }
+
+    /** As {@link Shorthand#expand}, but false too where math left a longhand with nothing, so it is read another way. */
+    private static boolean expands(Shorthand shorthand, List<StyleRule.Declaration> out, String value, boolean math,
+                                   boolean important) {
+        List<StyleRule.Declaration> made = new ArrayList<>();
+        if (!shorthand.expand(made, value, important)) return false;
+        if (math || waitsForTheFont(value)) {
+            for (StyleRule.Declaration each : made) {
+                if (!(each.value() instanceof CssWideValue<?>) && each.value().compute() == null) return false;
+            }
+        }
+        out.addAll(made);
+        return true;
+    }
+
+    /** A shorthand whose math mixes em and pixels, expanded again against each element's font size. */
+    private static boolean expandInFont(Shorthand shorthand, List<StyleRule.Declaration> out, String written,
+                                        boolean important) {
+        if (!waitsForTheFont(written) || !expandAt(shorthand, new ArrayList<>(), written, FontRelative.REFERENCE_FONT_SIZE,
+                important)) {
+            return false;
+        }
+        for (StyleProperty<?> longhand : shorthand.longhands()) out.add(atFont(longhand, shorthand, written, important));
+        return true;
+    }
+
+    private static boolean expandAt(Shorthand shorthand, List<StyleRule.Declaration> out, String written, float fontSize,
+                                    boolean important) {
+        String pixels = FontRelative.inPixels(written, fontSize);
+        return expands(shorthand, out, CssMath.fold(pixels), true, important)
+                || expandClamped(shorthand, out, pixels, important);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <T> StyleRule.Declaration atFont(StyleProperty<T> property, Shorthand shorthand, String written,
+                                                    boolean important) {
+        return new StyleRule.Declaration(property, new FontRelativeValue<>(written, pixels -> {
+            List<StyleRule.Declaration> made = new ArrayList<>();
+            // Already in pixels, so the size given changes nothing
+            if (!expandAt(shorthand, made, pixels, FontRelative.REFERENCE_FONT_SIZE, important)) return null;
+            for (StyleRule.Declaration each : made) {
+                if (each.property() == property) return (T) each.value().compute();
+            }
+            return null;
         }), important);
     }
 
@@ -415,5 +484,25 @@ public final class DeclarationParser {
         CrystalGuiCore.LOGGER.warn("{} has a malformed var() in '{}' — skipping declaration",
                 place.of(declared.name()), declared.value());
         return null;
+    }
+    /** CSS closes what a sheet or a style attribute leaves open at its end, as {@code paint(mypaint}. */
+    private static String closed(String value) {
+        int open = 0;
+        CssTokenizer tokens = new CssTokenizer(value, false);
+        while (tokens.next() != CssToken.EOF) {
+            if (tokens.type() == CssToken.FUNCTION || tokens.type() == CssToken.LEFT_PARENTHESIS) open++;
+            else if (tokens.type() == CssToken.RIGHT_PARENTHESIS) open--;
+            // A stray brace is an error, which no closing mends
+            else if (tokens.type() == CssToken.LEFT_BRACE || tokens.type() == CssToken.RIGHT_BRACE) return value;
+        }
+        return open > 0 ? value + ")".repeat(open) : value;
+    }
+
+    private static boolean hasBadToken(String value) {
+        CssTokenizer tokens = new CssTokenizer(value, false);
+        while (tokens.next() != CssToken.EOF) {
+            if (tokens.type() == CssToken.BAD_URL || tokens.type() == CssToken.BAD_STRING) return true;
+        }
+        return false;
     }
 }

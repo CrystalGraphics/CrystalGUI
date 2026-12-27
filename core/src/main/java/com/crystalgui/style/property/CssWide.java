@@ -12,6 +12,7 @@ import java.util.Locale;
  * .card text { margin: inherit; }  // the parent's, though margin does not inherit
  * .card text { color: unset; }     // inherit for a property that inherits, else initial
  * button     { all: revert; }      // back to the built-in styles
+ * .card      { color: revert-layer; } // back to what the layers below say
  * }</pre>
  *
  * <ul>
@@ -21,18 +22,19 @@ import java.util.Locale;
  * </ul>
  */
 public enum CssWide {
-    INITIAL, INHERIT, UNSET, REVERT;
+    INITIAL, INHERIT, UNSET, REVERT, REVERT_LAYER;
 
     /** The keyword {@code value} is, in any case, or null for an ordinary value. */
     @Nullable
     public static CssWide of(String value) {
         String text = value.trim();
-        if (text.length() < 5 || text.length() > 7) return null;
+        if (text.length() < 5 || text.length() > 12) return null;
         return switch (text.toLowerCase(Locale.ROOT)) {
             case "initial" -> INITIAL;
             case "inherit" -> INHERIT;
             case "unset" -> UNSET;
             case "revert" -> REVERT;
+            case "revert-layer" -> REVERT_LAYER;
             default -> null;
         };
     }

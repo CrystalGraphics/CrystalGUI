@@ -20,7 +20,7 @@ public class ColorProperty extends StyleProperty<Integer> {
     }
 
     private static StyleValue<Integer> value(String raw) {
-        if (CurrentColorValue.names(raw)) return new CurrentColorValue(raw);
+        if (CurrentColorValue.names(raw)) return new CurrentColorValue<>(raw, ColorValue::parseCssColor);
         // `sign(1em - 10px)` in a channel waits for the element's font size, then folds
         return FontRelative.mentionsEm(raw)
                 ? new FontRelativeValue<>(raw, text -> ColorValue.parseCssColor(CssMath.fold(text)))

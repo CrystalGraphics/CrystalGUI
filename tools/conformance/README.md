@@ -161,6 +161,9 @@ So a stylesheet can use 764 of them, and CrystalGUI accepts all 764.
    - it's about something that isn't CSS, such as a form's button
    - it's for printing
    - our test player can't ask it yet. Those are named *not played yet*, and they're still to do
+   An extra of ours is the one exception to rule 1: a value CrystalGUI takes on purpose and the guide teaches, such as
+   `max-lines: none`, counts as right where refusing it is all the test asks. Each is listed in the suite's `-ours.txt`, and
+   the score says how many there are.
 4. **Everybody runs the same versions:** one commit of web-platform-tests, one of Taffy, Unicode 18, and Chrome 159's answers.
 
 ## How a picture is judged

@@ -9,7 +9,7 @@ import java.util.function.Predicate;
 
 /**
  * One of {@code transition-property}, {@code -duration}, {@code -timing-function} and {@code -delay}: a comma list
- * that overrides that part of {@code transition}. Empty, written {@code initial}, leaves the shorthand's.
+ * that overrides that part of {@code transition}. Empty, which {@code initial} reads as, leaves the shorthand's.
  *
  * <pre>{@code
  * .card { transition: opacity 200ms; }
@@ -36,7 +36,7 @@ public final class TransitionLonghand extends StyleValue<List<String>> {
     }
 
     public static String write(List<String> items) {
-        return items.isEmpty() ? "initial" : String.join(", ", items);
+        return String.join(", ", items);
     }
 
     public static boolean isName(String item) {
