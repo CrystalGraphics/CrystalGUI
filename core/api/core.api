@@ -23267,6 +23267,7 @@ com/crystalgui/widget/graph/node/NodeCreationMenu
   method public openAll (FFLcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/widget/graph/node/NodeCreationMenu;
   method public openForInput (Ljava/lang/String;Lcom/crystalgui/graph/TypeCompatibility;FFLcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/widget/graph/node/NodeCreationMenu;
   method public openForOutput (Ljava/lang/String;Lcom/crystalgui/graph/TypeCompatibility;FFLcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/widget/graph/node/NodeCreationMenu;
+  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
 com/crystalgui/widget/graph/node/NodeFieldBinder
   access public,final
   extends java/lang/Object
@@ -24493,6 +24494,7 @@ com/crystalgui/widget/surface/insert/InsertMenu
   method public header ()Lcom/crystalgui/ui/dom/UIElement;
   method public openAtWorld (FF)Lcom/crystalgui/widget/surface/insert/InsertMenu;
   method public showHeader (Z)Lcom/crystalgui/widget/surface/insert/InsertMenu;
+  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
 com/crystalgui/widget/surface/insert/InsertMenu$Row
   access public,final,record
   extends java/lang/Record
@@ -25560,6 +25562,7 @@ com/crystalgui/widget/texteditor/doc/DocumentationPopup
   method public showProblems (Lcom/crystalgui/ui/dom/UIDocument;Ljava/util/List;Lcom/crystalgui/ui/dom/UIElement;)V
   method public showProblemsAt (Lcom/crystalgui/ui/dom/UIDocument;Ljava/util/List;FFF)V
   method public shownSymbol ()Lcom/crystalgui/text/lang/SymbolInfo;
+  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
 com/crystalgui/widget/texteditor/doc/HoverDocumentation
   access public,final
   extends java/lang/Object
@@ -25811,6 +25814,7 @@ com/crystalgui/widget/texteditor/suggest/CompletionPopup
   method public rowList ()Lcom/crystalgui/widget/collection/list/ListView;
   method public setAnchor (FFF)V
   method public visibleRows ()Ljava/util/List;
+  method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
 com/crystalgui/widget/texteditor/suggest/CompletionPopup$AcceptKey
   access public,final,record
   extends java/lang/Record
