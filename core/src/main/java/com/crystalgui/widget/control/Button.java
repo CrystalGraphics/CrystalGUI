@@ -210,6 +210,12 @@ public class Button extends UIElement {
             // fakes a click rather than calling into Button.
             if (event.isWasPressTarget()) press(event);
         });
+        // Between what a caller put inside, or on what lets the pointer through, the slot is what's hit
+        content.onMouseUp.connect(event -> {
+            UIDocument document = document();
+            if (event.getTarget() == content && document != null && document.input().pressBeganIn(this)
+                    && !document.input().releaseEndedDrag()) press(event);
+        });
         // A press on what a caller put inside, such as an icon, is the button's too
         onMouseUp.connect(event -> {
             if (event.getPhase() == PropagationPhase.BUBBLE && !event.isDefaultPrevented() && isOnPlainContents(event)) press(event);

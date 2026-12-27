@@ -286,6 +286,26 @@ public final class Command {
         return this;
     }
 
+    /**
+     * Runs again and again while its shortcut is held, as the keyboard repeats it: for a step, never for a toggle.
+     *
+     * <pre>{@code
+     * Command.of("player.nextFrame", "Next Frame").run(this::next).repeats();
+     * }</pre>
+     *
+     * <p>Without it, a held shortcut runs its command once. A shortcut of several strokes never repeats.</p>
+     */
+    public Command repeats() {
+        this.repeating = true;
+        return this;
+    }
+
+    public boolean isRepeating() {
+        return repeating;
+    }
+
+    private boolean repeating;
+
     /** {@link #toggledWhen} stated over the {@link DataContext}. @see #enabledWhereData */
     public Command toggledWhereData(Predicate<DataContext> predicate) {
         return toggledWhen(context -> predicate.test(context.data()));

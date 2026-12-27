@@ -9,15 +9,20 @@ import static org.junit.Assert.fail;
 
 import java.lang.ref.WeakReference;
 import java.nio.file.Paths;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.BooleanSupplier;
 
+import org.joml.Vector3f;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
 import com.crystalgraphics.image.CgImage;
+import com.crystalgraphics.platform.input.CgKeyCodes;
+import com.crystalgraphics.platform.input.CgSystemInput;
 import com.crystalgraphics.image.codec.webp.CgWebpMux;
 import com.crystalgraphics.net.CgInMemoryTransport;
 import com.crystalgraphics.net.protocol.CgProtocolConnection;
@@ -40,13 +45,19 @@ import com.crystalgui.fs.server.WorkspaceService;
 import com.crystalgui.document.DocumentEditor;
 import com.crystalgui.document.EditorInput;
 import com.crystalgui.fs.Resource;
+import com.crystalgui.style.property.StylePropertyRegistry;
+import com.crystalgui.style.property.visual.ClipPath;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.testsupport.UiDocumentTestBase;
 import com.crystalgui.text.Change;
 import com.crystalgui.text.ChangeSet;
 import com.crystalgui.text.TextPoint;
 import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.widget.composite.ActionButton;
 import com.crystalgui.widget.control.Slider;
+import com.crystalgui.widget.control.TextField;
+import com.crystalgui.widget.overlay.MenuItem;
+import com.crystalgui.widget.text.UIText;
 import com.crystalgui.widget.texteditor.TextEditor;
 import com.crystalgui.widget.texteditor.doc.DocumentationPopup;
 import com.crystalgui.workbench.dock.DockGroup;
@@ -285,10 +296,172 @@ public class FilePreviewTest extends UiDocumentTestBase {
         frames(1);
         assertEquals(900f, timeline.getValue(), 0f);
         timeline.setValue(450f);
-        assertEquals(450, canvas.image().playback().positionMs());
+        assertEquals("the frame there, whole", 400, canvas.image().playback().positionMs());
+        assertEquals(400f, timeline.getValue(), 0f);
         assertTrue("a place on it is held, not played from", canvas.image().playback().paused());
         Commands.process().run(PictureCommands.RESTART, on);
         assertFalse(canvas.image().playback().paused());
+
+        Commands.process().run("picture.speed.0.5", on);
+        assertEquals(0.5, canvas.image().playback().speed(), 0.0);
+        frames(1);
+        assertEquals("0.5×", ((ActionButton) preview.view().querySelector(".picture-player-speed")).getText());
+        boolean looped = canvas.image().loops();
+        Commands.process().run(PictureCommands.LOOP, on);
+        assertEquals(!looped, canvas.image().loops());
+
+        TextField frame = (TextField) preview.view().querySelector(".picture-player-frame");
+        document.focus().requestFocus(frame);
+        frames(2);
+        assertTrue("it holds still to be typed over", canvas.image().playback().paused());
+        frame.setText("7");
+        frame.onSubmit.emit("7");
+        assertEquals(600, canvas.image().playback().positionMs());
+    }
+
+    /** The triangle's two halves become the two bars, and not all at once. */
+    @Test
+    public void thePlayMarkTurnsIntoThePauseMark() throws InterruptedException {
+        workbench.openFile(FILM);
+        frames(12);
+        PicturePreview preview = (PicturePreview) workbench.editors().tabFor(EditorInput.of(Resource.of(FILM))).editor();
+        CgImage image = preview.canvas().image();
+        until(() -> image.timeline() != null);
+        UIElement mark = (UIElement) preview.view().querySelector(".picture-player-mark");
+        image.playback().pause();
+        frames(60);
+        ClipPath triangle = mark.computedStyle().get(StylePropertyRegistry.CLIP_PATH);
+        image.playback().play();
+        Set<String> shapes = new LinkedHashSet<>();
+        for (int i = 0; i < 60; i++) {
+            frames(1);
+            shapes.add(String.valueOf(mark.computedStyle().get(StylePropertyRegistry.CLIP_PATH)));
+        }
+        assertFalse("it ends as the bars", triangle.equals(mark.computedStyle().get(StylePropertyRegistry.CLIP_PATH)));
+        assertTrue("through shapes between them: " + shapes, shapes.size() > 4);
+    }
+
+    /** Every control leaves the keys with the picture, and the play button takes a press anywhere on it. */
+    @Test
+    public void itsControlsLeaveTheKeysWithThePicture() throws InterruptedException {
+        workbench.openFile(FILM);
+        frames(12);
+        PicturePreview preview = (PicturePreview) workbench.editors().tabFor(EditorInput.of(Resource.of(FILM))).editor();
+        CgImage image = preview.canvas().image();
+        until(() -> image.timeline() != null);
+        frames(3);
+        UIElement play = (UIElement) preview.view().querySelector(".picture-player-play");
+        clickOn((UIElement) preview.view().querySelector(".picture-player-speed"));
+        frames(3);
+        for (UIElement each : document.querySelectorAll("menuitem")) {
+            if (((MenuItem) each).getText().startsWith("0.5")) {
+                clickOn(each);
+                break;
+            }
+        }
+        frames(20);
+        assertEquals(0.5, image.playback().speed(), 0.0);
+        assertSame(preview.canvas(), document.focus().focused());
+        UIElement speed = (UIElement) preview.view().querySelector(".picture-player-speed");
+        UIElement track = (UIElement) preview.view().querySelector(".picture-player-track");
+        float width = track.box().width();
+        for (double each : new double[] {0.2, 1.0, 1.1, 4.0}) {
+            image.playback().speed(each);
+            frames(2);
+            assertEquals("the timeline stays as it is at " + each, width, track.box().width(), 0.01f);
+            UIText label = (UIText) speed.shadowRoot().querySelector("[part=label]");
+            assertTrue("and the speed fits", label.box().width() <= speed.box().width());
+        }
+        image.playback().speed(0.5);
+        int[] over = centreOf(speed);
+        wheel(over[0], over[1], 1f);
+        frames(1);
+        assertEquals("a notch of the wheel is a tenth", 0.6, image.playback().speed(), 0.0);
+        for (int i = 0; i < 8; i++) {
+            wheel(over[0], over[1], -1f);
+            frames(1);
+        }
+        assertEquals("and never stops it", 0.1, image.playback().speed(), 0.0);
+
+        clickOn(play);
+        assertTrue("a press on its mark", image.playback().paused());
+        int[] at = centreOf(play);
+        click(at[0] - 13, at[1]);
+        assertFalse("a press beside it", image.playback().paused());
+        for (String control : new String[] {".picture-player-play", ".picture-player-timeline", ".picture-player-buttons > button", ".picture-toolbar > button"}) {
+            clickOn((UIElement) preview.view().querySelector(control));
+            assertSame(control, preview.canvas(), document.focus().focused());
+            boolean before = image.playback().paused();
+            key(CgKeyCodes.KEY_SPACE, true);
+            key(CgKeyCodes.KEY_SPACE, false);
+            assertEquals("Space after " + control, !before, image.playback().paused());
+        }
+    }
+
+    /** A held step runs on through the frames; a held toggle is one press. */
+    @Test
+    public void aHeldKeyStepsAndNeverToggles() throws InterruptedException {
+        workbench.openFile(FILM);
+        frames(12);
+        PicturePreview preview = (PicturePreview) workbench.editors().tabFor(EditorInput.of(Resource.of(FILM))).editor();
+        CgImage image = preview.canvas().image();
+        until(() -> image.timeline() != null);
+        frames(3);
+        clickOn(preview.canvas());
+        image.playback().pause();
+        image.playback().seek(0);
+        hold(CgKeyCodes.KEY_PERIOD, 5);
+        assertEquals(500, image.playback().positionMs());
+        hold(CgKeyCodes.KEY_COMMA, 3);
+        assertEquals(200, image.playback().positionMs());
+        hold(CgKeyCodes.KEY_SPACE, 4);
+        assertFalse("it plays, from one press", image.playback().paused());
+    }
+
+    private void hold(int key, int times) {
+        for (int i = 0; i < times; i++) {
+            document.input().consumeKeyboardEvent(new CgSystemInput.Keyboard.Event((char) 0, key, true, i > 0, 1000 + i * 33));
+            frames(1);
+        }
+        key(key, false);
+    }
+
+    private void clickOn(UIElement on) {
+        int[] at = centreOf(on);
+        move(at[0], at[1]);
+        frames(2);
+        click(at[0], at[1]);
+        frames(2);
+    }
+
+    /** Pointing along the timeline shows the frame there and leaves the picture where it is; a press goes to it. */
+    @Test
+    public void pointingAtTheTimelineShowsTheFrameThere() throws InterruptedException {
+        workbench.openFile(FILM);
+        frames(12);
+        PicturePreview preview = (PicturePreview) workbench.editors().tabFor(EditorInput.of(Resource.of(FILM))).editor();
+        CgImage image = preview.canvas().image();
+        until(() -> image.timeline() != null);
+        image.playback().pause();
+        image.playback().seek(0);
+        frames(3);
+        UIElement line = (UIElement) preview.view().querySelector(".picture-player-timeline");
+        UIElement peek = (UIElement) preview.view().querySelector(".picture-player-peek");
+        assertFalse(peek.hasState("shown"));
+        Vector3f at = line.box().localToWorld().transformPosition(new Vector3f(line.box().width() * 0.5f, line.box().height() / 2f, 0f));
+        move(at.x(), at.y());
+        frames(2);
+        assertTrue(peek.hasState("shown"));
+        assertEquals("Frame 5", ((UIText) peek.querySelector("text")).getText());
+        assertEquals("the picture stays where it is", 0, image.playback().positionMs());
+        assertEquals("a mark between each two frames' starts", 8, preview.view().querySelector(".picture-player-marks").children().size());
+        press(at.x(), at.y());
+        release(at.x(), at.y());
+        frames(2);
+        assertEquals(400, image.playback().positionMs());
+        move(2f, 2f);
+        frames(2);
+        assertFalse(peek.hasState("shown"));
     }
 
     /** Closing a preview's tab leaves nothing of it: no picture at any size, no view, no copy of the file. */

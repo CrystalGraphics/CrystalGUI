@@ -107,7 +107,7 @@ public final class KeymapResolver {
     }
 
     /**
-     * @param repeat the platform's auto-repeat flag. Repeats are ignored outright — see below.
+     * @param repeat the platform's auto-repeat flag. Only a command that asked to runs again — see {@link Command#repeats}.
      */
     public boolean resolve(@Nullable KeymapScope focused, KeyStroke stroke, KeyEventType type,
                            long nowMillis, boolean repeat) {
@@ -122,7 +122,7 @@ public final class KeymapResolver {
         // chord is in flight, so Tab traversal does not get a look at it mid-chord.
         if (stroke.isBareModifier()) return !pending.isEmpty();
 
-        // Auto-repeat is ignored, and this is not merely a preference.
+        // Auto-repeat only reaches a command that asked for it, and this is not merely a preference.
         //
         // Holding Mod+K made every repeat try to extend the chord with a SECOND Mod+K. Nothing starts
         // with `Mod+K Mod+K`, so each repeat cancelled the prefix and the next one re-armed it — the
@@ -130,9 +130,13 @@ public final class KeymapResolver {
         // could only be completed by holding the first stroke down.
         //
         // Ignoring repeats is also the right default independently: a shortcut is an event, not a state.
-        // Nobody wants Mod+S to fire thirty times because they leaned on the key. A binding that genuinely
-        // wants repeat (arrow-key navigation) is a per-binding opt-in worth adding when something asks.
-        if (repeat) return !pending.isEmpty();
+        // Nobody wants Mod+S to fire thirty times because they leaned on the key.
+        if (repeat) {
+            if (!pending.isEmpty()) return true;
+            KeyBinding held = type == KeyEventType.PRESS ? heldBinding(focused, stroke) : null;
+            Command command = held == null ? null : commands.get(held.getCommandId());
+            return command != null && command.isRepeating() && fire(held, focused);
+        }
 
         // A RELEASE never touches chord state. It cannot start a chord, cannot continue one, and — the
         // bug this guard exists for — must not CANCEL one: letting go of Mod+K used to wipe the prefix
@@ -206,6 +210,18 @@ public final class KeymapResolver {
 
     private static final int NONE = 0, PREFIX = 1, FIRED = 2;
 
+    /** What {@code stroke} by itself runs from {@code focused}: the one its first press ran, while that is enabled. */
+    @Nullable
+    private KeyBinding heldBinding(KeymapScope focused, KeyStroke stroke) {
+        found = null;
+        match(focused, List.of(stroke), false);
+        return found;
+    }
+
+    /** What {@link #match} last answered {@link #FIRED} for. */
+    @Nullable
+    private KeyBinding found;
+
     /**
      * The one walk both {@link #resolve} and {@link #claimedStrokes} take: scopes innermost first, then the
      * declared defaults. With {@code fire} false an enabled full match counts as {@link #FIRED} and nothing runs.
@@ -242,7 +258,10 @@ public final class KeymapResolver {
                     prefixMatched = true;
                     continue;
                 }
-                if (fire ? fire(binding, focused) : applicable(binding, focused)) return FIRED;
+                if (fire ? fire(binding, focused) : applicable(binding, focused)) {
+                    found = binding;
+                    return FIRED;
+                }
                 // Bound but disabled. Keep walking: an outer scope may have its own binding for this
                 // chord that IS applicable, which is what lets a disabled editor command fall through to
                 // an application-wide one.
@@ -263,7 +282,10 @@ public final class KeymapResolver {
                 prefixMatched = true;
                 continue;
             }
-            if (fire ? fire(binding, focused) : applicable(binding, focused)) return FIRED;
+            if (fire ? fire(binding, focused) : applicable(binding, focused)) {
+                found = binding;
+                return FIRED;
+            }
         }
         return prefixMatched ? PREFIX : NONE;
     }

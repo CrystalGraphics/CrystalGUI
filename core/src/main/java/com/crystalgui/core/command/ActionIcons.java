@@ -110,6 +110,7 @@ public final class ActionIcons {
     public static final String FROM_START = ACTION + "from-start";
     public static final String PREVIOUS_FRAME = ACTION + "previous-frame";
     public static final String NEXT_FRAME = ACTION + "next-frame";
+    public static final String LOOP = ACTION + "loop";
 
     /** The eye and the struck-through eye — a {@link Command#whenToggled} pair, never used singly. */
     public static final String SHOW = "crystalgui:actions/show";

@@ -229,6 +229,11 @@ public class ActionButton extends Button {
         return menu != null;
     }
 
+    /** Whether the menu it drops down is open. */
+    public boolean isMenuOpen() {
+        return !live.isEmpty();
+    }
+
     /** The tooltip, brought up to date: the label, the live chord as its shortcut, the description or hint. */
     public Tooltip tooltip() {
         refreshTooltip();

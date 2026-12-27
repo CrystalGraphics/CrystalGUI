@@ -32,6 +32,9 @@ public final class PictureCommands {
     public static final String RESTART = "picture.restart";
     public static final String PREVIOUS_FRAME = "picture.previousFrame";
     public static final String NEXT_FRAME = "picture.nextFrame";
+    public static final String LOOP = "picture.loop";
+    static final MenuId SPEED_MENU = MenuId.of("workbench/picture/speed");
+    private static final double[] SPEEDS = {0.2, 0.5, 1.0, 2.0};
     public static final String COPY_SIZE = "picture.copySize";
 
     private PictureCommands() {
@@ -52,12 +55,13 @@ public final class PictureCommands {
         keymap.bind("HOME", RESTART);
         keymap.bind(",", PREVIOUS_FRAME);
         keymap.bind(".", NEXT_FRAME);
+        keymap.bind("L", LOOP);
     }
 
     private static void declare(Commands registry) {
         registry.register(on(ACTUAL_SIZE, "Actual Size", PictureCanvas::actualSize).icon(ActionIcons.ACTUAL_SIZE).menu(MENU, "1_view", 20));
-        registry.register(on(ZOOM_IN, "Zoom In", PictureCanvas::zoomIn).icon(ActionIcons.ZOOM_IN).menu(MENU, "1_view", 0));
-        registry.register(on(ZOOM_OUT, "Zoom Out", PictureCanvas::zoomOut).icon(ActionIcons.ZOOM_OUT).menu(MENU, "1_view", 10));
+        registry.register(on(ZOOM_IN, "Zoom In", PictureCanvas::zoomIn).repeats().icon(ActionIcons.ZOOM_IN).menu(MENU, "1_view", 0));
+        registry.register(on(ZOOM_OUT, "Zoom Out", PictureCanvas::zoomOut).repeats().icon(ActionIcons.ZOOM_OUT).menu(MENU, "1_view", 10));
         registry.register(on(FIT, "Fit Zoom to Window", PictureCanvas::fit).icon(ActionIcons.FIT)
                 .toggledWhen(when(PictureCanvas::isFitted)).menu(MENU, "1_view", 30));
         registry.register(on(TRANSPARENCY, "Transparency Squares", canvas -> canvas.setTransparencyShown(!canvas.isTransparencyShown()))
@@ -78,10 +82,20 @@ public final class PictureCommands {
                 .toggledWhen(when(canvas -> plays(canvas))));
         registry.register(on(RESTART, "Play from the Start", canvas -> canvas.image().playback().restart())
                 .icon(ActionIcons.FROM_START).enabledWhen(when(PictureCommands::moves)));
-        registry.register(on(PREVIOUS_FRAME, "Previous Frame", canvas -> step(canvas, -1))
+        registry.register(on(PREVIOUS_FRAME, "Previous Frame", canvas -> step(canvas, -1)).repeats()
                 .icon(ActionIcons.PREVIOUS_FRAME).enabledWhen(when(PictureCommands::moves)));
-        registry.register(on(NEXT_FRAME, "Next Frame", canvas -> step(canvas, 1))
+        registry.register(on(NEXT_FRAME, "Next Frame", canvas -> step(canvas, 1)).repeats()
                 .icon(ActionIcons.NEXT_FRAME).enabledWhen(when(PictureCommands::moves)));
+
+        registry.register(on(LOOP, "Loop", canvas -> canvas.image().loop(!canvas.image().loops()))
+                .icon(ActionIcons.LOOP).enabledWhen(when(PictureCommands::moves))
+                .toggledWhen(when(canvas -> moves(canvas) && canvas.image().loops())));
+        for (int i = 0; i < SPEEDS.length; i++) {
+            double each = SPEEDS[i];
+            registry.register(on("picture.speed." + each, speedName(each), canvas -> canvas.image().playback().speed(each))
+                    .enabledWhen(when(PictureCommands::moves))
+                    .toggledWhen(when(canvas -> moves(canvas) && canvas.image().playback().speed() == each)).menu(SPEED_MENU, "1_speed", i * 10));
+        }
 
         // Only where they mean something: a still has nothing to play, and a PNG's tab has no text to show
         registry.contributeMenu(MENU, (menu, context) -> {
@@ -92,6 +106,8 @@ public final class PictureCommands {
                 rows.add(row(registry, RESTART, "3_play", 10, context));
                 rows.add(row(registry, PREVIOUS_FRAME, "3_play", 20, context));
                 rows.add(row(registry, NEXT_FRAME, "3_play", 30, context));
+                rows.add(row(registry, LOOP, "3_play", 40, context));
+                rows.add(new MenuEntry.Submenu(SPEED_MENU, "Speed", "3_play", 50));
             }
             PreviewSplit split = context.data().get(PreviewSplit.SPLIT);
             if (split != null) {
@@ -107,6 +123,18 @@ public final class PictureCommands {
     /** {@code 64 × 48}, as a person reads it. */
     static String sizeOf(PictureCanvas canvas) {
         return Math.round(canvas.pictureWidth()) + " × " + Math.round(canvas.pictureHeight());
+    }
+
+    /** {@code notches} of the wheel on from {@code speed}: a tenth each, over the tenths. */
+    static double speedStep(double speed, float notches) {
+        double tenths = speed * 10.0;
+        double next = notches > 0f ? Math.floor(tenths + 1e-6) + 1 : Math.ceil(tenths - 1e-6) - 1;
+        return Math.max(1.0, Math.min(40.0, next)) / 10.0;
+    }
+
+    /** {@code 0.2×}, {@code 1×}. */
+    static String speedName(double speed) {
+        return (speed == Math.rint(speed) ? String.valueOf((long) speed) : String.valueOf(speed)) + "×";
     }
 
     static boolean moves(PictureCanvas canvas) {

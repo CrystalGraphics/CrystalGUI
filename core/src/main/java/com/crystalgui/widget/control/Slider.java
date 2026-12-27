@@ -327,6 +327,18 @@ public class Slider extends UIElement {
         return min + Math.max(0f, Math.min(1f, t)) * (max - min);
     }
 
+    /**
+     * The value a press at a pointer event's position would choose: what a bubble over the track shows before one.
+     *
+     * <pre>{@code
+     * slider.onMouseMove.attachListener((el, event) ->
+     *         bubble.setText(format(slider.valueAt(event.getPosition().x(), event.getPosition().y()))), true, false);
+     * }</pre>
+     */
+    public float valueAt(float pointerX, float pointerY) {
+        return clampAndSnap(valueAtX(toLocal(pointerX, pointerY).x()));
+    }
+
     /** Takes a local x, like everything else in this section. */
     private boolean isOverThumb(float mouseX) {
         Box t = thumb.box();
