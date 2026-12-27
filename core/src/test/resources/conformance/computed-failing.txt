@@ -112,11 +112,6 @@ css/css-color/parsing/color-computed-lab.html
   computes color: lch(calc(50 + (sign(2cqw - 10px) * 10)) 30 50 / 0.52)
   computes color: oklch(calc(0.5 + (sign(2cqw - 10px) * 0.1)) 0.3 50 / 0.52)
 css/css-color/parsing/color-computed-none.html
-  computes color: color-mix(in hsl, lch(none 20 180), hsl(11 33 44))
-  computes color: color-mix(in hsl, oklch(none 0.2 180), hsl(11 33 44))
-  computes color: color-mix(in hsl, lab(none none 10), hsl(11 33 44))
-  computes color: color-mix(in hsl, oklab(none 0.1 0.1), hsl(11 33 44))
-  computes color: color-mix(in hsl, oklab(none none 0.1), hsl(11 33 44))
   computes color: hwb(from lch(none none 180) h w b)
   computes color: hwb(from oklch(none none 180) h w b)
   computes color: color-mix(in hwb, lch(none none 180), hwb(11 33 44))
@@ -124,8 +119,6 @@ css/css-color/parsing/color-computed-none.html
 css/css-color/parsing/color-computed-powerless.html
   computes color: hsl(from hsl(180 0.001% 50%) h s l)
   computes color: color(from hsl(180 0.001% 50%) display-p3 r g b)
-  computes color: color-mix(in hsl, lch(0 20 180), hsl(11 33 44))
-  computes color: color-mix(in hsl, oklch(0 0.2 180), hsl(11 33 44))
   computes color: hwb(from hwb(180 49.999% 50%) h w b)
   computes color: color(from hwb(180 49.999% 50%) display-p3 r g b)
   computes color: color-mix(in oklch, lch(20 0.0015 180), oklch(0.11 0.33 0.44))
