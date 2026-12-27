@@ -411,4 +411,11 @@ public class HtmlViewTest extends UiDocumentTestBase {
         assertEquals(51f, tag("textarea").box().height(), 1f);
         assertTrue("as wide as its widest choice", tag("select").box().width() > 80f);
     }
+
+    @Test
+    public void aStyleAttributeSetsVariables() {
+        show("<section style='--wide: 40px'><div style='--tall: 30px; width: calc(var(--wide) * 2)'></div></section>", "div { height: var(--tall) }");
+        assertEquals(80f, tag("div").box().width(), 0.1f);
+        assertEquals(30f, tag("div").box().height(), 0.1f);
+    }
 }

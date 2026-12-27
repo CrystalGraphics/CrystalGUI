@@ -27,6 +27,8 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.function.BinaryOperator;
 import java.util.regex.Matcher;
@@ -43,7 +45,8 @@ import java.util.regex.Pattern;
  * <ul>
  *   <li>A value that names a {@code var()} is a {@link DeferredValue}, as no element has been asked for its
  *       variables; its {@code compute()} is what its fallbacks come to.</li>
- *   <li>Custom properties, {@code --name}, are not here: a rule keeps them apart.</li>
+ *   <li>Custom properties, {@code --name}, are not with them: a rule keeps them apart, and {@link #parseVariables} reads a
+ *       block's.</li>
  *   <li>{@code initial}, {@code inherit}, {@code unset} and {@code revert} go to every property, each of a shorthand's,
  *       and with {@code all} to every one there is ({@link CssWide}).</li>
  *   <li>A declaration that cannot be used is skipped, with a warning.</li>
@@ -63,6 +66,14 @@ public final class DeclarationParser {
         for (CssSyntax.Declaration each : CssSyntax.declarations(declarations)) {
             if (!each.isCustom()) parse(out, each, SourcePlace.INLINE);
         }
+        return out;
+    }
+
+    /** The custom properties of a bare declaration block, {@code --name: value}, the last of a name winning. */
+    public static Map<String, String> parseVariables(String declarations) {
+        Map<String, String> out = new LinkedHashMap<>();
+        if (!declarations.contains("--")) return out;
+        for (CssSyntax.Declaration each : CssSyntax.declarations(declarations)) if (each.isCustom()) out.put(each.name(), each.value());
         return out;
     }
 

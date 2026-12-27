@@ -122,6 +122,9 @@ public final class HtmlAttributes {
         element.getStyle().setHinted(ofFont);
         String inline = values.get("style");
         element.getStyle().setDeclared(inline == null ? null : DeclarationParser.parseBlock(inline));
+        Map<String, String> now = inline == null ? Map.of() : DeclarationParser.parseVariables(inline);
+        for (String gone : element.getStyle().inlineVariables().keySet().toArray(new String[0])) if (!now.containsKey(gone)) element.getStyle().setInlineVariable(gone, null);
+        now.forEach(element.getStyle()::setInlineVariable);
     }
 
     private static final Pattern FONT_SIZED = Pattern.compile("[0-9.]em\\b");
