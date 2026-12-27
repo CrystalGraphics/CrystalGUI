@@ -12,7 +12,7 @@ web-platform-tests `0a65532a3871`.
 | float | 61 | 63 | 96.8% |  |
 | grid | 713 | 713 | 100.0% | 1: Chrome fails it too; 3: form controls, which only a web page has; 2: needs JavaScript to run; 13: scrollbars that take up room, as a browser's own do; 2: the page can't be recorded |
 | grid_lanes | 48 | 119 | 40.3% |  |
-| movement | 53,978 | 53,980 | 99.9% | 3318: Chrome fails it too; 28: not a moment: the reading suite has it |
+| movement | 53,980 | 53,980 | 100.0% | 3318: Chrome fails it too; 28: not a moment: the reading suite has it |
 | names | 764 | 764 | 100.0% | 36: Chromium's own, which no stylesheet can use; 3: written in @page, for printing; 33: written in an at-rule, such as @font-face |
 | pictures-css | 4,589 | 21,032 | 21.8% | 421: for printing; 562: forms, frames or video; 2: names no reference here: judged only against Chrome's picture, which --record takes; 4359: needs JavaScript; 76: needs a web page's own address |
 | pictures-smil | 68 | 74 | 91.8% | 6: holds more than SVG; 24: needs JavaScript |
