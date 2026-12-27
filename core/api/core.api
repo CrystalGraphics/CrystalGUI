@@ -10956,6 +10956,7 @@ com/crystalgui/style/TaffyBridge
   field public,static,final DEFAULT_TAFFY_STYLE Ldev/vfyjxf/taffy/style/TaffyStyle;
   method public <init> (Lcom/crystalgui/style/ElementStyle;)V
   method public getStyleList ()Lcom/crystalgui/style/ElementStyle;
+  method public gridAxes (ZZ)V
   method public pinGridLines (ZLcom/crystalgui/style/property/layout/grid/Grid;)Z
   method public setAlignContent (Ldev/vfyjxf/taffy/style/AlignContent;)V
   method public setAlignItems (Ldev/vfyjxf/taffy/style/AlignItems;)V
@@ -10984,6 +10985,7 @@ com/crystalgui/style/TaffyBridge
   method public setGridAutoRows (Lcom/crystalgui/style/property/layout/grid/GridAuto;)V
   method public setGridColumn (Lcom/crystalgui/style/property/layout/grid/Grid;)V
   method public setGridRow (Lcom/crystalgui/style/property/layout/grid/Grid;)V
+  method public setGridRowsReversed (Z)V
   method public setGridTemplateAreas (Lcom/crystalgui/style/property/layout/grid/GridTemplateAreas;)V
   method public setGridTemplateColumns (Lcom/crystalgui/style/property/layout/grid/GridTemplate;)V
   method public setGridTemplateRows (Lcom/crystalgui/style/property/layout/grid/GridTemplate;)V
@@ -11012,6 +11014,8 @@ com/crystalgui/style/TaffyBridge
   method public setTop (Ldev/vfyjxf/taffy/style/LengthPercentageAuto;)V
   method public setWebLayout (Z)V
   method public setWidth (Ldev/vfyjxf/taffy/style/TaffyDimension;)V
+  method public swapsGrid ()Z
+  method public swapsPlacement ()Z
   method public turned (Lcom/crystalgui/style/property/layout/WritingMode;)V
 com/crystalgui/style/TaffyBridge$LPSizeData
   access public
@@ -12590,7 +12594,10 @@ com/crystalgui/style/property/layout/grid/GridTemplateAreas
   extends java/lang/Record
   field public,static,final EMPTY Lcom/crystalgui/style/property/layout/grid/GridTemplateAreas;
   method public <init> (Ljava/util/List;)V
+  method public <init> (Ljava/util/List;II)V
   method public areas ()Ljava/util/List;
+  method public columns ()I
+  method public rows ()I
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
@@ -13777,7 +13784,7 @@ com/crystalgui/style/property/visual/color/CurrentColorValue
   access public,final
   extends com/crystalgui/style/property/StyleValue
   method public <init> (Ljava/lang/String;Ljava/util/function/Function;)V
-  method public against (I)Ljava/lang/Object;
+  method public against (IZ)Ljava/lang/Object;
   method public,static names (Ljava/lang/String;)Z
 com/crystalgui/style/property/visual/color/StyleColor
   access public,final,record
@@ -16786,6 +16793,7 @@ com/crystalgui/style/variable/StyleEnvironment
   extends java/lang/Object
   field public,static,final EMPTY Lcom/crystalgui/style/variable/StyleEnvironment;
   method public atThemeRoot (Ljava/util/Map;Ljava/util/Set;)Lcom/crystalgui/style/variable/StyleEnvironment;
+  method public darkScheme ()Z
   method public enter (Lcom/crystalgui/style/theme/ResolvedTheme;)Lcom/crystalgui/style/variable/StyleEnvironment;
   method public equals (Ljava/lang/Object;)Z
   method public get (Ljava/lang/String;)Ljava/lang/String;
@@ -18801,6 +18809,8 @@ com/crystalgui/ui/box/Box
   method public drawTurned (Lcom/crystalgraphics/api/canvas/CgCanvas;FLcom/crystalgraphics/api/text/CgTextLayout;Ljava/lang/Runnable;)V
   method public fadedNode (J)I
   method public fadesOnCompositor ()Z
+  method public gridColumns ()Lcom/crystalgui/style/property/layout/grid/GridTemplate;
+  method public gridRows ()Lcom/crystalgui/style/property/layout/grid/GridTemplate;
   method public hasBackdrop ()Z
   method public hasInk ()Z
   method public height ()F
@@ -23603,16 +23613,23 @@ com/crystalgui/widget/overlay/Dropdown
   field public,final onSelectionChanged Lcom/crystalgui/core/signal/Signal$Value;
   field public,static,final CHEVRON_PART Ljava/lang/String;
   field public,static,final CONTRACT Lcom/crystalgui/ui/contract/WidgetContract;
+  field public,static,final GROUPS Lcom/crystalgui/ui/contract/State;
+  field public,static,final HEADING_PART Ljava/lang/String;
   field public,static,final MENU_PART Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   field public,static,final OPTIONS Lcom/crystalgui/ui/contract/State;
   field public,static,final OPTION_PART Ljava/lang/String;
+  field public,static,final OPTION_STATE Ljava/lang/String;
   field public,static,final SELECTED Lcom/crystalgui/ui/contract/State;
   field public,static,final SELECTION Lcom/crystalgui/ui/contract/Event;
+  field public,static,final SEPARATOR_PART Ljava/lang/String;
+  field public,static,final WIDTH_VARIABLE Ljava/lang/String;
   method public <init> ()V
   method public <init> (Ljava/lang/String;)V
+  method public addHeading (Ljava/lang/String;)Lcom/crystalgui/widget/overlay/Dropdown;
   method public addOption (Ljava/lang/String;)Lcom/crystalgui/widget/overlay/Dropdown;
   method public addOptions ([Ljava/lang/String;)Lcom/crystalgui/widget/overlay/Dropdown;
+  method public addSeparator ()Lcom/crystalgui/widget/overlay/Dropdown;
   method public attachSelectionListener (Lcom/crystalgui/core/signal/Signal$Value$Listener;)Lcom/crystalgui/widget/overlay/Dropdown;
   method public clearOptions ()V
   method public getMenu ()Lcom/crystalgui/widget/overlay/Menu;
@@ -23620,9 +23637,20 @@ com/crystalgui/widget/overlay/Dropdown
   method public getOptions ()Ljava/util/List;
   method public getSelectedIndex ()I
   method public getSelectedOption ()Ljava/lang/String;
+  method public groups ()Ljava/util/List;
   method public select (I)Lcom/crystalgui/widget/overlay/Dropdown;
   method public select (Ljava/lang/String;)Lcom/crystalgui/widget/overlay/Dropdown;
+  method public setGroups (Ljava/util/List;)Lcom/crystalgui/widget/overlay/Dropdown;
   method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
+com/crystalgui/widget/overlay/Dropdown$Group
+  access public,final,record
+  extends java/lang/Record
+  method public <init> (ILjava/lang/String;)V
+  method public at ()I
+  method public heading ()Ljava/lang/String;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
 com/crystalgui/widget/overlay/InputDialog
   access public,final
   extends java/lang/Object
