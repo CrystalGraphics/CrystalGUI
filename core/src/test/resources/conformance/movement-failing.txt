@@ -101,11 +101,6 @@ css/css-borders/animations/border-image-width-interpolation.html
   transition-all border-image-width from [10px] to [20%] at 1.5 is [calc(-5px + 30%)]
   animation border-image-width from [10px] to [20%] at 1.5 is [calc(-5px + 30%)]
   animate border-image-width from [10px] to [20%] at 1.5 is [calc(-5px + 30%)]
-css/css-borders/animations/border-radius-interpolation.html
-  transition border-top-left-radius from [10px] to [100%] at 1.5 is [calc(-5px + 150%)]
-  transition-all border-top-left-radius from [10px] to [100%] at 1.5 is [calc(-5px + 150%)]
-  animation border-top-left-radius from [10px] to [100%] at 1.5 is [calc(-5px + 150%)]
-  animate border-top-left-radius from [10px] to [100%] at 1.5 is [calc(-5px + 150%)]
 css/css-borders/animations/border-width-interpolation.html
   transition border-left-width from [initial] to [23px] at 0.0 is [3px]
   transition-all border-left-width from [initial] to [23px] at 0.0 is [3px]
@@ -329,31 +324,6 @@ css/css-fonts/animations/system-fonts.html
   animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [status-bar] at 0.6 is ["Segoe UI"] for font-family
   animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [status-bar] at 1.0 is ["Segoe UI"] for font-family
   animate font from [italic 100 small-caps ultra-expanded 100px / 100px Ahem] to [status-bar] at 1.5 is ["Segoe UI"] for font-family
-css/css-gaps/animation/row-rule-width-interpolation.html
-  transition row-rule-width from [initial] to [40px] at 0.3 is [14px]
-  transition-all row-rule-width from [initial] to [40px] at 0.3 is [14px]
-  animation row-rule-width from [initial] to [40px] at 0.3 is [14px]
-  animate row-rule-width from [initial] to [40px] at 0.3 is [14px]
-  transition row-rule-width from [initial] to [40px] at 0.6 is [25px]
-  transition-all row-rule-width from [initial] to [40px] at 0.6 is [25px]
-  animation row-rule-width from [initial] to [40px] at 0.6 is [25px]
-  animate row-rule-width from [initial] to [40px] at 0.6 is [25px]
-  transition row-rule-width from [initial] to [40px] at 1.5 is [58px]
-  transition-all row-rule-width from [initial] to [40px] at 1.5 is [58px]
-  animation row-rule-width from [initial] to [40px] at 1.5 is [58px]
-  animate row-rule-width from [initial] to [40px] at 1.5 is [58px]
-  transition row-rule-width from [unset] to [40px] at 0.3 is [14px]
-  transition-all row-rule-width from [unset] to [40px] at 0.3 is [14px]
-  animation row-rule-width from [unset] to [40px] at 0.3 is [14px]
-  animate row-rule-width from [unset] to [40px] at 0.3 is [14px]
-  transition row-rule-width from [unset] to [40px] at 0.6 is [25px]
-  transition-all row-rule-width from [unset] to [40px] at 0.6 is [25px]
-  animation row-rule-width from [unset] to [40px] at 0.6 is [25px]
-  animate row-rule-width from [unset] to [40px] at 0.6 is [25px]
-  transition row-rule-width from [unset] to [40px] at 1.5 is [58px]
-  transition-all row-rule-width from [unset] to [40px] at 1.5 is [58px]
-  animation row-rule-width from [unset] to [40px] at 1.5 is [58px]
-  animate row-rule-width from [unset] to [40px] at 1.5 is [58px]
 css/css-gaps/animation/rule-color-interpolation-repeaters-001.html
   transition column-rule-color from [repeat(auto, black, black)] to [repeat(auto, blue, red)] at 1.5 is [repeat(auto, rgb(0, 0, 255), rgb(255, 0, 0)]
   transition-all column-rule-color from [repeat(auto, black, black)] to [repeat(auto, blue, red)] at 1.5 is [repeat(auto, rgb(0, 0, 255), rgb(255, 0, 0)]

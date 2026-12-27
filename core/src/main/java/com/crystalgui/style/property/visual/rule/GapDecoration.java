@@ -43,7 +43,9 @@ public final class GapDecoration {
         private Axis(String axis) {
             String p = axis + "-rule-";
             width = StylePropertyRegistry.create(p + "width", widthInitial(), raw -> list(raw, GapDecoration::oneWidth))
-                    .setAllowTransition(true).setInterpolator(GapDecoration::blendWidths);
+                    .setAllowTransition(true)
+                    // A browser computes a row rule's width in whole pixels, and a column rule's as blended
+                    .setInterpolator((from, to, t) -> blendWidths(from, to, t, axis.equals("row")));
             style = StylePropertyRegistry.create(p + "style", styleInitial(), raw -> list(raw, GapDecoration::oneStyle));
             color = StylePropertyRegistry.create(p + "color", colorInitial(), raw -> list(raw, GapDecoration::oneColor))
                     .setAllowTransition(true).setInterpolator(GapDecoration::blendColors);
@@ -72,11 +74,19 @@ public final class GapDecoration {
                 .setAllowTransition(true).setInterpolator(GapDecoration::blend);
     }
 
-    private static RuleList<CssLength> blendWidths(RuleList<CssLength> from, RuleList<CssLength> to, float t) {
+    private static RuleList<CssLength> blendWidths(RuleList<CssLength> from, RuleList<CssLength> to, float t,
+                                                   boolean whole) {
         RuleList<CssLength> mixed = RuleList.blend(from, to, (a, b) -> a.unit() != b.unit() && a.value() != 0f
-                && b.value() != 0f ? null : new CssLength(Math.max(0f, a.value() + (b.value() - a.value()) * t),
-                a.value() == 0f ? b.unit() : a.unit()), CssLength::toString);
+                && b.value() != 0f ? null : lineWidth(a.value() + (b.value() - a.value()) * t,
+                a.value() == 0f ? b.unit() : a.unit(), whole), CssLength::toString);
         return mixed != null ? mixed : t < 0.5f ? from : to;
+    }
+
+    /** A blended width; {@code whole} in whole pixels, one for anything between none and one. */
+    private static CssLength lineWidth(float value, CssLength.Unit unit, boolean whole) {
+        if (!whole || unit != CssLength.Unit.PX) return new CssLength(Math.max(0f, value), unit);
+        // Half a hundredth below a whole pixel is that pixel, not the one under it
+        return new CssLength(value <= 0f ? 0f : value < 1f ? 1f : (float) Math.floor(value + 0.005f), unit);
     }
 
     private static RuleList<StyleColor> blendColors(RuleList<StyleColor> from, RuleList<StyleColor> to, float t) {

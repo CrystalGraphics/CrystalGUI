@@ -2248,7 +2248,7 @@ public final class AnimationEngine {
                 && size.getValue() < 0f && neverNegative(property, "1px")) {
             return (T) (size.isLength() ? TaffyDimension.length(0f) : TaffyDimension.percent(0f));
         }
-        if (value instanceof LengthPercent length && length.value < 0f && neverNegative(property, "1px")) {
+        if (value instanceof LengthPercent length && !length.isCalc() && length.value < 0f && neverNegative(property, "1px")) {
             return (T) (length.percent ? LengthPercent.percent(0f) : LengthPercent.px(0f));
         }
         if (value instanceof LengthPercentage length && !length.isCalc() && length.getValue() < 0f
