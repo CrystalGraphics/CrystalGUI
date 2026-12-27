@@ -111,7 +111,7 @@ public final class SvgProperties {
                     .refusing(raw -> raw.trim().toLowerCase(Locale.ROOT).matches("bottom|center|top"));
     /** {@code baseline-shift}: a length, {@code sub}, {@code super}, {@code top}, {@code center} or {@code bottom}. */
     public static final StyleProperty<String> BASELINE_SHIFT = StylePropertyRegistry.create("baseline-shift", String.class,
-            "0", raw -> {
+            "0px", raw -> {
                 String text = raw.trim().toLowerCase(Locale.ROOT);
                 if (FontRelative.mentionsEm(text)
                         && LengthPercent.parse(FontRelative.inPixels(text, FontRelative.REFERENCE_FONT_SIZE)) != null) {

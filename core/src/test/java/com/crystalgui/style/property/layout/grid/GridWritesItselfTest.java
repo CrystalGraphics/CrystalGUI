@@ -95,7 +95,8 @@ public class GridWritesItselfTest {
     @Test
     public void nothingIsSpelledNone() {
         assertEquals("none", LayoutProperties.GRID_TEMPLATE_COLUMNS.write(GridTemplate.EMPTY));
-        assertEquals("none", LayoutProperties.GRID_AUTO_ROWS.write(GridAuto.EMPTY));
+        // CSS has no `none` for grid-auto-*: no sizes is its initial, `auto`
+        assertEquals("auto", LayoutProperties.GRID_AUTO_ROWS.write(GridAuto.EMPTY));
         assertEquals("none", LayoutProperties.GRID_TEMPLATE_AREAS.write(GridTemplateAreas.EMPTY));
 
         assertEquals(GridTemplate.EMPTY,

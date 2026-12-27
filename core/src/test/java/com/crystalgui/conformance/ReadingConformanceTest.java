@@ -23,6 +23,7 @@ import org.apache.logging.log4j.core.config.Configurator;
 import org.apache.logging.log4j.core.config.Property;
 import org.junit.Test;
 
+import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.style.CssDefaults;
 import com.crystalgui.core.CrystalGuiCore;
@@ -166,7 +167,8 @@ public class ReadingConformanceTest {
             UIElement initialised = target(page.css(), onTarget.formatted("initial"));
             if (stated) {
                 String problem = differs(property, initialised, target(page.css(), onTarget.formatted(first(initial))));
-                if (problem != null) return "initial: " + problem;
+                // Recorded from getComputedStyle, which reports some properties as used
+                if (problem != null && !resolvesTo(page, initialised, property, first(initial))) return "initial: " + problem;
             }
             UIElement unset = target(page.css(), set + onTarget.formatted("unset"));
             String problem = differs(property, unset, inherited ? (UIElement) unset.parent() : initialised);
@@ -177,6 +179,30 @@ public class ReadingConformanceTest {
             counted(property);
             return null;
         });
+    }
+
+    /**
+     * Whether {@code element}'s {@code property} is {@code used} once resolved against its box, as
+     * {@code getComputedStyle} resolves sizes, origins and {@code currentcolor}.
+     */
+    private static boolean resolvesTo(Recording.Page page, UIElement element, String property, String used) {
+        Box box = element.box();
+        return switch (property) {
+            case "width", "inline-size" -> box != null && px(box.contentBoxWidth()).equals(used);
+            case "height", "block-size" -> box != null && px(box.contentBoxHeight()).equals(used);
+            case "min-width", "min-height", "min-inline-size", "min-block-size" -> used.equals("0px");
+            case "perspective-origin", "transform-origin" -> {
+                String[] at = used.replace("left ", "").replace("top ", "").split(" ");
+                yield box != null && at.length == 2 && at[0].equals(px(box.width() / 2)) && at[1].equals(px(box.height() / 2));
+            }
+            case "column-rule-color" -> differs("color", element,
+                    target(page.css(), "#target#target { color: " + used + " }")) == null;
+            default -> false;
+        };
+    }
+
+    private static String px(float value) {
+        return rounded(Float.toString(value)).replaceFirst("\\.0$", "") + "px";
     }
 
     private static UIDocument document(String... sheets) {

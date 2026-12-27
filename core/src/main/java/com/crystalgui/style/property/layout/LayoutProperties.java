@@ -87,7 +87,8 @@ public class LayoutProperties {
             .parsing(parser -> raw -> parser.parse(raw.trim().matches("(?i)top|bottom|start|end") ? "none" : raw));
     /** Starts a block below the floats on these sides. */
     public static final StyleProperty<TaffyClear> CLEAR = StylePropertyRegistry.create("clear", TaffyClear.class, TaffyClear.NONE);
-    public static final StyleProperty<TaffyDirection> DIRECTION = StylePropertyRegistry.create("direction", TaffyDirection.class, TaffyDirection.INHERIT).setInheritable(true);
+    public static final StyleProperty<TaffyDirection> DIRECTION = StylePropertyRegistry.create("direction", TaffyDirection.class, TaffyDirection.INHERIT).setInheritable(true)
+            .webKeywordInitial(TaffyDirection.LTR);
     public static final StyleProperty<WritingMode> WRITING_MODE =
             StylePropertyRegistry.create("writing-mode", WritingMode.class, WritingMode.HORIZONTAL_TB).setInheritable(true);
     public static final StyleProperty<TextOrientation> TEXT_ORIENTATION =
@@ -130,15 +131,19 @@ public class LayoutProperties {
     public static final StyleProperty<LengthPercentageAuto> PADDING_BOTTOM = padding("padding-bottom");
 
     public static final StyleProperty<LengthPercentageAuto> BORDER_LEFT = create("border-left-width", LengthPercentageAuto.ZERO)
+            .webKeywordInitial(LengthPercentageAuto.length(3f))
             .refusing(CssRefusals.NEGATIVE.or(CssRefusals.AUTO).or(CssRefusals.PERCENT))
             .parsing(LineWidthKeywords::reading);
     public static final StyleProperty<LengthPercentageAuto> BORDER_TOP = create("border-top-width", LengthPercentageAuto.ZERO)
+            .webKeywordInitial(LengthPercentageAuto.length(3f))
             .refusing(CssRefusals.NEGATIVE.or(CssRefusals.AUTO).or(CssRefusals.PERCENT))
             .parsing(LineWidthKeywords::reading);
     public static final StyleProperty<LengthPercentageAuto> BORDER_RIGHT = create("border-right-width", LengthPercentageAuto.ZERO)
+            .webKeywordInitial(LengthPercentageAuto.length(3f))
             .refusing(CssRefusals.NEGATIVE.or(CssRefusals.AUTO).or(CssRefusals.PERCENT))
             .parsing(LineWidthKeywords::reading);
     public static final StyleProperty<LengthPercentageAuto> BORDER_BOTTOM = create("border-bottom-width", LengthPercentageAuto.ZERO)
+            .webKeywordInitial(LengthPercentageAuto.length(3f))
             .refusing(CssRefusals.NEGATIVE.or(CssRefusals.AUTO).or(CssRefusals.PERCENT))
             .parsing(LineWidthKeywords::reading);
 
@@ -220,7 +225,7 @@ public class LayoutProperties {
     private static StyleProperty<String> gridLine(String name) {
         return StylePropertyRegistry.create(name, String.class, "", raw -> StyleValue.of(raw,
                         raw.indexOf('/') >= 0 || GridValue.parse(raw) == null ? null : raw.trim()))
-                .setWriter(line -> line);
+                .setWriter(line -> line.isEmpty() ? "auto" : line);
     }
 
     /**

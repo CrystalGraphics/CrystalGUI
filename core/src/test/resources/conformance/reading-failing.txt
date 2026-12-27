@@ -6,24 +6,13 @@ css/css-anchor-position/anchor-center-001.html
 css/css-anchor-position/at-position-try-parse.html
   takes rule @position-try --foo { top: 1px; }
   takes rule @position-try --foo { backround-color: green; }
-css/css-color/inheritance.html
-  color is inherited
 css/css-content/parsing/content-valid.html
   takes content: url("picture.svg") "hello"
   takes content: url("picture.svg") "hello" / "alt text"
-css/css-display/inheritance.html
-  display isn't inherited
 css/css-easing/linear-timing-functions-syntax.html
   takes animation-timing-function: linear(calc(0/0), 1)
 css/css-flexbox/flex-shorthand-calc.html
   expands flex: sign(1em - 1px) sibling-index()
-css/css-grid/inheritance.html
-  grid-auto-columns isn't inherited
-  grid-auto-rows isn't inherited
-  grid-column-end isn't inherited
-  grid-column-start isn't inherited
-  grid-row-end isn't inherited
-  grid-row-start isn't inherited
 css/css-grid/parsing/grid-area-valid.html
   takes grid-column-start: span calc(sibling-index() - 2)
 css/css-images/image-set/image-set-parsing.html
@@ -39,33 +28,6 @@ css/css-images/image-set/image-set-parsing.html
   takes content: -webkit-image-set(linear-gradient(black, white) 1x, url("example.png") 4x)
   takes content: image-set(url("example.png") 192dpi, linear-gradient(black, white) 1x)
   takes content: -webkit-image-set(url("example.png") 192dpi, linear-gradient(black, white) 1x)
-css/css-inline/inheritance.html
-  baseline-shift isn't inherited
-css/css-logical/inheritance.html
-  block-size isn't inherited
-  border-block-end-width isn't inherited
-  border-block-start-width isn't inherited
-  border-inline-end-width isn't inherited
-  border-inline-start-width isn't inherited
-  inline-size isn't inherited
-  min-block-size isn't inherited
-  min-inline-size isn't inherited
-css/css-multicol/inheritance.html
-  column-rule-color isn't inherited
-  column-rule-width isn't inherited
-css/css-sizing/inheritance-002.html
-  height isn't inherited
-  width isn't inherited
-css/css-transforms/inheritance.html
-  perspective-origin isn't inherited
-  transform-origin isn't inherited
-css/css-transitions/inheritance.html
-  transition-delay isn't inherited
-  transition-duration isn't inherited
-  transition-property isn't inherited
-  transition-timing-function isn't inherited
 css/css-values/calc-size/calc-size-parsing.html
   takes width: calc-size(10px, sign(size) * size)
   takes flex-basis: calc-size(content, size)
-css/css-writing-modes/inheritance.html
-  direction is inherited

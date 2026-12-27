@@ -337,7 +337,8 @@ public class StylePropertyRegistry {
             .setInterpolator(CssNumbers::blendZoom);
     // Matches real CSS: `color` inherits by default. Layout/box-model properties below (z-index,
     // clip, and everything in LayoutProperties) do not — none of them are inherited in real CSS either.
-    public static final StyleProperty<Integer> COLOR = create(new ColorProperty("color", -1)).setInheritable(true);
+    public static final StyleProperty<Integer> COLOR = create(new ColorProperty("color", -1)).setInheritable(true)
+            .webInitial(0xFF000000);
     // Matches real CSS: font-size/font-family both inherit by default. Default font-family points
     // at the same default font CgUiPaintContext already loads, so an element with no font-family
     // anywhere in its ancestor chain still resolves to something that works.
@@ -1159,24 +1160,25 @@ public class StylePropertyRegistry {
 
     /** Each lays over that part of {@link #TRANSITION}; empty leaves it. @see TransitionLonghand */
     public static final StyleProperty<List<String>> TRANSITION_PROPERTY =
-            transitionPart("transition-property", TransitionLonghand::isName);
+            transitionPart("transition-property", TransitionLonghand::isName, "all");
     public static final StyleProperty<List<String>> TRANSITION_DURATION =
-            transitionPart("transition-duration", TransitionLonghand::isDuration);
+            transitionPart("transition-duration", TransitionLonghand::isDuration, "0s");
     public static final StyleProperty<List<String>> TRANSITION_TIMING_FUNCTION =
-            transitionPart("transition-timing-function", TransitionLonghand::isTimingFunction);
+            transitionPart("transition-timing-function", TransitionLonghand::isTimingFunction, "ease");
     public static final StyleProperty<List<String>> TRANSITION_DELAY =
-            transitionPart("transition-delay", TransitionLonghand::isTime);
+            transitionPart("transition-delay", TransitionLonghand::isTime, "0s");
 
     /** {@code allow-discrete} lets a property that cannot be blended, such as {@code display}, flip at the halfway point. */
     public static final StyleProperty<List<String>> TRANSITION_BEHAVIOR =
-            transitionPart("transition-behavior", TransitionLonghand::isBehavior);
+            transitionPart("transition-behavior", TransitionLonghand::isBehavior, "normal");
 
     public static final StyleProperty<InterpolateSize> INTERPOLATE_SIZE =
             create("interpolate-size", InterpolateSize.class, InterpolateSize.NUMERIC_ONLY).setInheritable(true);
 
-    private static StyleProperty<List<String>> transitionPart(String name, Predicate<String> accepts) {
+    /** {@code unset} is how an empty list, which leaves the shorthand's part, reads: the part's CSS initial. */
+    private static StyleProperty<List<String>> transitionPart(String name, Predicate<String> accepts, String unset) {
         return create(name, List.<String>of(), raw -> new TransitionLonghand(raw, accepts))
-                .setWriter(TransitionLonghand::write);
+                .setWriter(items -> items.isEmpty() ? unset : TransitionLonghand.write(items));
     }
 
     public static final StyleProperty<Float> LETTER_SPACING =
@@ -1310,7 +1312,8 @@ public class StylePropertyRegistry {
 
     /** The inline level {@code display} names; written through it. */
     public static final StyleProperty<InlineDisplay> INLINE_DISPLAY =
-            create("inline-display", InlineDisplay.class, InlineDisplay.NONE).setAuthoredThrough("display");
+            create("inline-display", InlineDisplay.class, InlineDisplay.NONE).setAuthoredThrough("display")
+                    .webKeywordInitial(InlineDisplay.INLINE);
     public static final StyleProperty<BorderCollapse> BORDER_COLLAPSE =
             create("border-collapse", BorderCollapse.class, BorderCollapse.SEPARATE).setInheritable(true);
     public static final StyleProperty<BorderSpacing> BORDER_SPACING = create("border-spacing", BorderSpacing.class,
