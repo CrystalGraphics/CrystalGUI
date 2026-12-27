@@ -1,5 +1,7 @@
 package com.crystalgui.style.property.visual.anchor;
 
+import java.util.Set;
+import java.util.HashSet;
 import com.crystalgui.style.CssParsingUtil;
 
 import javax.annotation.Nullable;
@@ -43,7 +45,7 @@ public record PositionTry(List<Fallback> fallbacks) {
             if (block) words.add("flip-block");
             if (inline) words.add("flip-inline");
             if (start) words.add("flip-start");
-            return words.toString();
+            return words.length() == 0 ? "flip-block flip-y" : words.toString();
         }
     }
 
@@ -64,6 +66,8 @@ public record PositionTry(List<Fallback> fallbacks) {
             boolean block = false, inline = false, start = false;
             String name = null;
             String[] words = text.split("\\s+");
+            // flip-x and flip-y turn the same way as the logical two, so one of each undoes the other
+            Set<String> seen = new HashSet<>();
             for (int i = 0; i < words.length; i++) {
                 String word = words[i];
                 if (word.startsWith("--")) {
@@ -72,15 +76,10 @@ public record PositionTry(List<Fallback> fallbacks) {
                     name = word;
                     continue;
                 }
+                if (!seen.add(word.toLowerCase(java.util.Locale.ROOT))) return null;
                 switch (word.toLowerCase(java.util.Locale.ROOT)) {
-                    case "flip-block", "flip-y" -> {
-                        if (block) return null;
-                        block = true;
-                    }
-                    case "flip-inline", "flip-x" -> {
-                        if (inline) return null;
-                        inline = true;
-                    }
+                    case "flip-block", "flip-y" -> block = !block;
+                    case "flip-inline", "flip-x" -> inline = !inline;
                     case "flip-start" -> {
                         if (start) return null;
                         start = true;

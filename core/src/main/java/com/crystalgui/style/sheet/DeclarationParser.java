@@ -105,7 +105,7 @@ public final class DeclarationParser {
     private static void parseNamed(List<StyleRule.Declaration> out, CssSyntax.Declaration declared, SourcePlace place) {
         // A custom property never comes here: every other name ignores case
         String name = declared.name().toLowerCase(Locale.ROOT);
-        String value = declared.value();
+        String value = closed(declared.value());
         boolean important = declared.important();
 
         if (value.toLowerCase(Locale.ROOT).contains("env(")) value = environment(value);
@@ -485,6 +485,19 @@ public final class DeclarationParser {
                 place.of(declared.name()), declared.value());
         return null;
     }
+    /** CSS closes what a sheet or a style attribute leaves open at its end, as {@code paint(mypaint}. */
+    private static String closed(String value) {
+        int open = 0;
+        CssTokenizer tokens = new CssTokenizer(value, false);
+        while (tokens.next() != CssToken.EOF) {
+            if (tokens.type() == CssToken.FUNCTION || tokens.type() == CssToken.LEFT_PARENTHESIS) open++;
+            else if (tokens.type() == CssToken.RIGHT_PARENTHESIS) open--;
+            // A stray brace is an error, which no closing mends
+            else if (tokens.type() == CssToken.LEFT_BRACE || tokens.type() == CssToken.RIGHT_BRACE) return value;
+        }
+        return open > 0 ? value + ")".repeat(open) : value;
+    }
+
     private static boolean hasBadToken(String value) {
         CssTokenizer tokens = new CssTokenizer(value, false);
         while (tokens.next() != CssToken.EOF) {

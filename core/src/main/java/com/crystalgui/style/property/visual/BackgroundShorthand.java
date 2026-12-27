@@ -85,7 +85,7 @@ public final class BackgroundShorthand implements Shorthand {
             down.add(y);
             repeats.add(layer.repeat);
             // One box is both; two are the origin then the clip
-            origins.add(layer.origin);
+            origins.add(layer.origin == null && layer.area ? "border-box" : layer.origin);
             clips.add(layer.intoText ? "text" : layer.area ? "border-area" : layer.clip == null ? layer.origin : layer.clip);
             attachments.add(layer.attachment);
         }

@@ -6,14 +6,6 @@ css/css-anchor-position/anchor-center-001.html
 css/css-anchor-position/at-position-try-parse.html
   takes rule @position-try --foo { top: 1px; }
   takes rule @position-try --foo { backround-color: green; }
-css/css-anchor-position/parsing/position-try-fallbacks-parsing.html
-  takes position-try-fallbacks: flip-start flip-inline flip-y flip-block flip-x
-css/css-animations/parsing/animation-shorthand.html
-  expands animation: anim paused both reverse, 4 1s -3s cubic-bezier(0, -2, 1, 3)
-  expands animation: 4 1s -3s cubic-bezier(0, -2, 1, 3), anim paused both reverse
-css/css-backgrounds/parsing/background-valid.html
-  expands background: border-area
-  expands background: border-area text
 css/css-color/inheritance.html
   color is inherited
 css/css-content/parsing/content-valid.html
@@ -121,12 +113,11 @@ css/css-logical/inheritance.html
   border-inline-end-width isn't inherited
   border-inline-start-width isn't inherited
   inline-size isn't inherited
+css/css-mixins/functions/dashed-function-parsing.html
+  refuses top: --func(})
 css/css-multicol/inheritance.html
   column-rule-color isn't inherited
   column-rule-width isn't inherited
-css/css-paint-api/parsing/paint-function-valid.https.html
-  takes background-image: paint(mypaint
-  takes background-image: paint( mypaint
 css/css-position/inheritance.html
   position isn't inherited
 css/css-sizing/inheritance-001.html
