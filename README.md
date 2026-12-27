@@ -70,8 +70,8 @@ We give CrystalGUI and Chrome the same tests, and compare the answers. **We didn
 | **Movement** | [the browser makers](tools/conformance/README.md#web-platform-tests-the-browsers-own-tests) | **100%** (53,980 of 53,980) | partway through an animation or a transition, the value is the same as Chrome's |
 | **Flexbox** | [Taffy](tools/conformance/README.md#taffys-tests-for-layout) | **100%** (711 of 711) | every element is where Chrome puts it, to within a pixel |
 | **Grid** | [Taffy, and the browser makers](tools/conformance/README.md#taffys-tests-for-layout) | **100%** (713 of 713) | the same |
-| **SVG&nbsp;pictures** | [the browser makers and the W3C](tools/conformance/README.md#web-platform-tests-the-browsers-own-tests) | **75%** (570 of 753) | our picture is the one the test asks for, and matches Chrome's |
-| **SVG&nbsp;animations** | [the W3C, and the browser makers](tools/conformance/README.md#web-platform-tests-the-browsers-own-tests) | **91%** (68 of 74) | the same, partway through the animation |
+| **SVG&nbsp;pictures** | [the browser makers and the W3C](tools/conformance/README.md#web-platform-tests-the-browsers-own-tests) | **84%** (634 of 753) | our picture is the one the test asks for, and matches Chrome's |
+| **SVG&nbsp;animations** | [the W3C, and the browser makers](tools/conformance/README.md#web-platform-tests-the-browsers-own-tests) | **98%** (73 of 74) | the same, partway through the animation |
 
 **What we can't do yet counts against us.**
 
