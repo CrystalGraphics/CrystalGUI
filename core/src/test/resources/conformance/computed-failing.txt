@@ -641,6 +641,5 @@ css/css-viewport/zoom/text-indent-computed.html
 css/fill-stroke/webkit-text-stroke-computed.html
   computes -webkit-text-stroke: green
   computes -webkit-text-stroke: 3px
-  computes -webkit-text-stroke: 1px red
 css/filter-effects/parsing/filter-computed.html
   computes filter: blur(10px) url("https://www.example.com/picture.svg#f") contrast(20) brightness(30)
