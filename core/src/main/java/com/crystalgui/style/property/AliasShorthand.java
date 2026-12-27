@@ -20,6 +20,8 @@ public record AliasShorthand(String name, StyleProperty<?> longhand) implements 
 
     @Override
     public boolean expand(List<StyleRule.Declaration> out, String value, boolean important) {
+        // The old name takes a count of lines alone, where line-clamp also takes what replaces the rest
+        if (name.equals("-webkit-line-clamp") && !value.trim().matches("(?i)none|[^\\s\"']+|[a-z]+\\(.*\\)")) return false;
         StyleRule.Declaration made = Shorthand.declaration(longhand, value, important);
         // What the longhand would refuse under its own name is refused under this one
         if (made.value().compute() == null) return false;
