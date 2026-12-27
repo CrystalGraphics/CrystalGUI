@@ -51,14 +51,3 @@ css/css-transforms/animation/transform-interpolation-verify-reftests.html
 css/css-transforms/animation/transform-skew-composition.html
   animation transform over [skewX(45deg)] from accumulate [skewY(45deg)] to accumulate [skewY(45deg)] at 0.5 is [matrix(1, 1, 0.5, 1.5, 0, 0)]
   animate transform over [skewX(45deg)] from accumulate [skewY(45deg)] to accumulate [skewY(45deg)] at 0.5 is [matrix(1, 1, 0.5, 1.5, 0, 0)]
-css/css-values/animations/calc-interpolation.html
-  animation left from [0px] to [calc(infinity * 1px)] at -0.25 is [-33554400px]
-  animate left from [0px] to [calc(infinity * 1px)] at -0.25 is [-33554400px]
-  animation left from [0px] to [calc(infinity * 1px)] at 0.25 is [33554400px]
-  animate left from [0px] to [calc(infinity * 1px)] at 0.25 is [33554400px]
-  animation left from [0px] to [calc(infinity * 1px)] at 0.5 is [33554400px]
-  animate left from [0px] to [calc(infinity * 1px)] at 0.5 is [33554400px]
-  animation left from [0px] to [calc(infinity * 1px)] at 0.75 is [33554400px]
-  animate left from [0px] to [calc(infinity * 1px)] at 0.75 is [33554400px]
-  animation left from [0px] to [calc(infinity * 1px)] at 1.25 is [33554400px]
-  animate left from [0px] to [calc(infinity * 1px)] at 1.25 is [33554400px]

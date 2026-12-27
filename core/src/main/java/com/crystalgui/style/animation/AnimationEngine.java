@@ -2255,6 +2255,8 @@ public final class AnimationEngine {
         // `auto` and a length have nothing between them, as for a transition
         if (keywordAgainstNumber(from, to) && intrinsicEnds(element, property, from, to) == null) return local < 0.5f ? from : to;
         T mixed = inRange(property, property.getInterpolator().interpolate(from, to, local));
+        // As a browser has it, calc(infinity) stays infinite through an animation, where a transition starts it finite
+        if (!transition) mixed = endless(from, to, mixed);
         return snapped(element, property, mixed);
     }
 
@@ -2572,6 +2574,23 @@ public final class AnimationEngine {
         float[] at = new float[offsets.size()];
         for (int i = 0; i < at.length; i++) at[i] = offsets.get(i);
         return new CompositorAnimation.Track(property, at, values.toArray(), easings.toArray(new CgEasing[0]), base);
+    }
+
+    /** What {@code calc(infinity * 1px)} comes to. */
+    private static final float ENDLESS = 33554400f;
+
+    /** {@code mixed} taken as far as a length goes, where it is some share of one that already is. */
+    @SuppressWarnings("unchecked")
+    private static <T> T endless(Object from, Object to, T mixed) {
+        if (mixed instanceof LengthPercentageAuto length && length.isLength() && length.getValue() != 0f
+                && (endless(from) || endless(to))) {
+            return (T) LengthPercentageAuto.length(Math.copySign(ENDLESS, length.getValue()));
+        }
+        return mixed;
+    }
+
+    private static boolean endless(Object value) {
+        return value instanceof LengthPercentageAuto length && length.isLength() && Math.abs(length.getValue()) >= ENDLESS;
     }
 
     /**
