@@ -335,7 +335,16 @@ public class MovementConformanceTest {
             String wrong = differs(worked(written, 100f), worked(wantedWritten, 100f));
             return wrong != null ? wrong : differs(worked(written, 1000f), worked(wantedWritten, 1000f));
         }
+        // A path or shape has many spellings; blended with itself it is written the one way
+        if (written.contains("path(") || written.contains("shape(")) {
+            return differs(canonical(property, is), canonical(property, should));
+        }
         return differs(written, wantedWritten);
+    }
+
+    private static <T> String canonical(StyleProperty<T> property, Object value) {
+        T typed = property.type.cast(value);
+        return rounded(property.write(property.getInterpolator().interpolate(typed, typed, 0.5f)));
     }
 
     /** A shadow list with each {@code currentcolor} share read in the element's {@code color}. */

@@ -81,8 +81,10 @@ public record GridTemplate(List<GridTemplateComponent> components, List<List<Str
         List<TrackSizingFunction> tracks = new ArrayList<>(x.getTrackCount());
         for (int i = 0; i < x.getTrackCount(); i++) {
             TrackSizingFunction one = x.getTracks().get(i), other = y.getTracks().get(i);
-            // Inside a repeat() a track that does not blend swaps the whole list
-            if (!blend(one, other)) return null;
+            // A counted repeat() swaps such a track alone; auto-fill and auto-fit swap the whole list
+            if ((x.getType() == GridRepetition.RepetitionType.AUTO_FILL || x.getType() == GridRepetition.RepetitionType.AUTO_FIT) && !blend(one, other)) {
+                return null;
+            }
             tracks.add(track(one, other, t));
         }
         return repeated(t < 0.5f ? x : y, tracks);
