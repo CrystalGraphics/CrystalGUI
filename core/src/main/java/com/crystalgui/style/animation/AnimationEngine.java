@@ -4,6 +4,7 @@ import com.crystalgui.style.property.visual.LayerList;
 import com.crystalgui.style.property.visual.color.CurrentColorValue;
 import com.crystalgui.style.property.general.floats.FloatProperty;
 import dev.vfyjxf.taffy.style.LengthPercentage;
+import java.util.Locale;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
@@ -974,6 +975,8 @@ public final class AnimationEngine {
             return false;
         }
         TransitionSpec spec = specs == null ? transitionSpec(element, property) : specFor(specs, property);
+        from = (T) limit(element, property, from, to);
+        to = (T) limit(element, property, to, from);
         // A property that cannot be blended changes at once unless the transition says `allow-discrete`
         boolean flips = (spec == null || spec.material() == null) && flipsOnTheWeb(element, from, to);
         boolean discrete = flips || property.isDiscrete() || property.getInterpolator() == IValueInterpolator.BINARY
@@ -1402,14 +1405,33 @@ public final class AnimationEngine {
         if (property != LayoutProperties.WIDTH && property != LayoutProperties.HEIGHT) return null;
         if (!(from instanceof TaffyDimension f) || !(to instanceof TaffyDimension t)) return null;
         boolean fromKeyword = keyword(f), toKeyword = keyword(t);
-        // A calc-size() blends as a calculation, which layout resolves: nothing is measured
-        if (!fromKeyword && !toKeyword || CalcSize.is(f) || CalcSize.is(t)) return null;
+        // A calc-size() blends as a calculation, which layout resolves: nothing is measured. Nor do two words blend
+        if (fromKeyword == toKeyword || CalcSize.is(f) || CalcSize.is(t)) return null;
         if (element.getStyle().getComputed(StylePropertyRegistry.INTERPOLATE_SIZE) != InterpolateSize.ALLOW_KEYWORDS) {
             return null;
         }
         if (!(fromKeyword || f.isLength()) || !(toKeyword || t.isLength())) return null;
         float pixels = fromKeyword ? element.measuredSize(property == LayoutProperties.WIDTH) : f.getValue();
         return Float.isNaN(pixels) ? null : new Ends(TaffyDimension.length(pixels), toKeyword);
+    }
+
+    /**
+     * On {@code min-*} and {@code max-*}, a sizing keyword against a length as {@code calc-size(keyword, size)} where
+     * {@code interpolate-size} allows it, which blends with the length; anything else as it is. Layout measures the
+     * keyword, so no end is measured here.
+     */
+    private static Object limit(Styleable element, StyleProperty<?> property, Object value, Object other) {
+        if (property != LayoutProperties.MIN_WIDTH && property != LayoutProperties.MIN_HEIGHT
+                && property != LayoutProperties.MAX_WIDTH && property != LayoutProperties.MAX_HEIGHT) return value;
+        if (!(value instanceof TaffyDimension size) || CalcSize.is(size) || !keyword(size)) return value;
+        // A maximum's `auto` is CSS's `none`, which has nothing between it and a length
+        if (size.isAuto() && (property == LayoutProperties.MAX_WIDTH || property == LayoutProperties.MAX_HEIGHT)) return value;
+        if (!(other instanceof TaffyDimension against) || !(against.isLength() || CalcSize.is(against))) return value;
+        if (element.getStyle().getComputed(StylePropertyRegistry.INTERPOLATE_SIZE) != InterpolateSize.ALLOW_KEYWORDS) {
+            return value;
+        }
+        String word = size.getType().name().toLowerCase(Locale.ROOT).replace('_', '-');
+        return TaffyDimension.calc(new CalcSize("calc-size(" + word + ", size)", size, basis -> basis));
     }
 
     private static boolean keywordAgainstNumber(Object from, Object to) {
@@ -2187,6 +2209,11 @@ public final class AnimationEngine {
         if (to == null) to = base;
         if (from == null || to == null) return from != null ? from : to;
         if (toAt <= fromAt) return to;
+        // A keyword added to what is under it stays a keyword
+        if (!added) {
+            from = (T) limit(element, property, from, to);
+            to = (T) limit(element, property, to, from);
+        }
         CgEasing easing = fromFrame != null && fromFrame.easing() != null ? fromFrame.easing() : spec.easing();
         double x = (at - fromAt) / (toAt - fromAt);
         // Past an end the curve carries on at the slope it had there, as CSS's does; an easing alone would hold
