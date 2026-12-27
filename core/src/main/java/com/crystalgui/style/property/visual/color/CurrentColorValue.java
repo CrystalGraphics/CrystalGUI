@@ -10,7 +10,8 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * A value that names {@code currentcolor}, or a system colour that a dark {@code color-scheme} changes, where the computed value holds plain ARGB: a colour, alone or inside
+ * A value that names {@code currentcolor}, or a system colour that a dark {@code color-scheme} changes, where the
+ * computed value holds plain ARGB: a colour, alone or inside
  * {@code color-mix()} or {@code contrast-color()}, or an image, as {@code image(currentcolor)}. The cascade resolves it
  * for each element ({@link #against}), and again when the element's {@code color} moves.
  *
