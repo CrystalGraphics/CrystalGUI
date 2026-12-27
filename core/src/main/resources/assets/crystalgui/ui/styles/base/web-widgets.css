@@ -81,6 +81,7 @@ treeview {
 button,
 dropdown,
 framestats,
+symbolicon,
 :state(scroll-view) {
     position-scheme: none;
 }

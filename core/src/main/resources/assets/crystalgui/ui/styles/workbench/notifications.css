@@ -72,7 +72,7 @@ notificationcard {
 
 .notification-title {
     min-width: 0;
-    flex: 1;
+    flex: 1 1 0;
     color: var(--notification-title-fg);
     font-size: var(--font-size-small);
     font-weight: bold;

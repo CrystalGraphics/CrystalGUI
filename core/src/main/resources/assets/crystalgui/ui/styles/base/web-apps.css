@@ -69,11 +69,18 @@ vfxlab .lab-status > text,
 vfxlab .lab-status-effect,
 vfxlab .lab-title,
 viewcontainer .problems-tab > text,
-window .cue-status,
-window .in-window,
-window .inventory-panel,
-window .navigator-dialogs,
-window .screen-example > text,
+:is(window,
+clientroot) .cue-status,
+:is(window,
+clientroot) :is(.in-window,
+.in-screen,
+.in-hud),
+:is(window,
+clientroot) .inventory-panel,
+:is(window,
+clientroot) .navigator-dialogs,
+:is(window,
+clientroot) .screen-example > text,
 window > resizer,
 windowswitcher .window-thumbnail,
 workbench .split-pane > regionhost,
@@ -141,11 +148,16 @@ taskbar .window-preview,
 taskbar .window-preview-row,
 viewcontainer .panel-content,
 viewcontainer .problems-tab,
-window .cue-chips,
-window .cue-columns,
-window .cue-selector,
-window .navigator-pages,
-window .navigator-pages > frameprofiler,
+:is(window,
+clientroot) .cue-chips,
+:is(window,
+clientroot) .cue-columns,
+:is(window,
+clientroot) .cue-selector,
+:is(window,
+clientroot) .navigator-pages,
+:is(window,
+clientroot) .navigator-pages > frameprofiler,
 windowswitcher .window-switcher-panel {
     display: flex;
     box-sizing: border-box;
@@ -294,7 +306,8 @@ statusbarview .status-bar-right > progressstatusitem {
 
 desktop window,
 dockarea dockgroup,
-window .navigator-pages > gallery {
+:is(window,
+clientroot) .navigator-pages > gallery {
     display: flex;
     box-sizing: border-box;
     flex-shrink: 0;
@@ -366,8 +379,10 @@ vfxlab .tab-rail > tab,
 viewcontainer .panel-body > emptystate,
 viewcontainer .panel-content > tabview,
 viewcontainer .tab-rail,
-window .app-inspector-tree,
-window .cue-search,
+:is(window,
+clientroot) .app-inspector-tree,
+:is(window,
+clientroot) .cue-search,
 workbench .workbench-centre,
 workbench .workbench-split,
 zonestab > tableview {
@@ -404,7 +419,8 @@ vfxlab .lab-speed > configurator,
 vfxlab booleancontrol > checkbox,
 vfxlab numbercontrol > textfield,
 vfxlab selectcontrol > dropdown,
-window .screen-example > button {
+:is(window,
+clientroot) .screen-example > button {
     min-width: 0;
     flex-shrink: 0;
 }
@@ -420,8 +436,10 @@ gallery .gallery-nav-icon,
 launcher > listview,
 progressstatusitem > progressbar,
 vfxlab .lab-effects > searchfield,
-window .cue-chip-scroll,
-window .inventory-placed,
+:is(window,
+clientroot) .cue-chip-scroll,
+:is(window,
+clientroot) .inventory-placed,
 window .window-content {
     min-width: 0;
     min-height: 0;
@@ -487,6 +505,18 @@ problemspanel .problems-content {
     min-height: 0;
 }
 
+/* Tool windows that only fill once a file or a selection is open */
+.app-inspector,
+hierarchytoolwindow,
+librarytoolwindow {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    min-width: 0;
+    min-height: 0;
+    flex-shrink: 0;
+}
+
 /* White is what text started as with nothing above it saying a colour; the web's set starts black */
 /* The problems panel only where nothing is around it: in a workbench it inherits the theme's */
 document > problemspanel,
@@ -499,6 +529,11 @@ windowswitcher {
 
 /* Our own look keeps lines and box edges between pixels, which the web's set would snap */
 .app-inspector,
+.command-palette,
+.cue-selector,
+.failure-window > .window-content,
+.preferences-window navigatorview,
+.taskbar-designer-content,
 .window-title-bar,
 application,
 frameprofiler,
@@ -512,4 +547,452 @@ taskbar,
 vfxlab,
 windowswitcher {
     pixel-snap: none;
+}
+
+navigatorview .nav-detail,
+navigatorview .nav-sidebar,
+window .color-channel > text,
+window .color-hex-row > text,
+window .failure-detail,
+window .failure-message,
+window .failure-text,
+window .taskbar-designer-content,
+window .window-content > navigatorview {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    min-height: 0;
+    min-width: 0;
+}
+
+navigatorview .nav-label,
+window .failure-icon {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    min-width: 0;
+}
+
+navigatorview .nav-header > breadcrumbs,
+window .failure-body,
+window .failure-footer,
+window .taskbar-designer-actions {
+    box-sizing: border-box;
+    display: flex;
+    flex-shrink: 0;
+    min-height: 0;
+    min-width: 0;
+}
+
+navigatorview .nav-header {
+    box-sizing: border-box;
+    display: flex;
+    min-height: 0;
+    min-width: 0;
+}
+
+navigatorview .nav-sidebar > treeview {
+    flex-shrink: 0;
+    min-height: 0;
+    min-width: 0;
+    padding-right: 0;
+}
+
+navigatorview .find-bar {
+    box-sizing: border-box;
+    min-height: 0;
+    min-width: 0;
+}
+
+navigatorview .nav-detail > pagestack,
+navigatorview > splitview,
+window .dialog-content > colorselector,
+window .taskbar-designer-form {
+    flex-shrink: 0;
+    min-height: 0;
+    min-width: 0;
+}
+
+navigatorview .preferences-panel > configurator,
+window .taskbar-designer-actions > button,
+window .taskbar-designer-form > configurator,
+window .taskbar-designer-readout,
+window booleancontrol > checkbox,
+window numbercontrol > textfield {
+    flex-shrink: 0;
+    min-width: 0;
+}
+
+configuratorpanel::part(corner),
+configuratorpanel::part(h-scroller) {
+    display: flex;
+}
+
+navigatorview selectcontrol > dropdown,
+window .color-channel > slider,
+window .color-channel > textfield,
+window .color-channel-column > dropdown,
+window .color-hex-row > textfield,
+window .color-picker-dialog {
+    flex-shrink: 0;
+}
+
+navigatorview .find-bar-input {
+    min-height: 0;
+}
+
+navigatorview .find-bar-close,
+navigatorview .find-bar-mode,
+navigatorview .find-bar-next,
+navigatorview .find-bar-previous,
+navigatorview .search-option,
+window slidercontrol > slider {
+    min-width: 0;
+}
+
+projectfiletree .project-tree-content {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    min-height: 0;
+    min-width: 0;
+}
+
+projectfiletree .find-bar {
+    box-sizing: border-box;
+    min-height: 0;
+    min-width: 0;
+}
+
+projectfiletree .project-tree {
+    flex-shrink: 0;
+    min-height: 0;
+    min-width: 0;
+}
+
+projectfiletree .find-bar-input {
+    min-height: 0;
+}
+
+projectfiletree .find-bar-close,
+projectfiletree .find-bar-mode,
+projectfiletree .find-bar-next,
+projectfiletree .find-bar-previous,
+projectfiletree .search-option {
+    min-width: 0;
+}
+
+blackboard .blackboard-empty,
+blackboard .blackboard-subtitle,
+blackboard .blackboard-title,
+blackboard > resizer,
+builderpane > buildersurface,
+buildersurface .canvas-content > artboard,
+buildersurface > dropindicator,
+buildersurface > hoverhighlight,
+buildersurface > moveoutofflow,
+buildersurface > reorderinflow,
+buildersurface > resizehandles,
+buildersurface > selectionoutline,
+buildersurface > smartguides,
+buildersurface > textedit,
+buildersurface > transformbox,
+dockgroup .file-editor,
+headercontrol .kind-spacer,
+mainpreview .main-preview-surface,
+mainpreview > resizer,
+resizehandles .resize-badge,
+resizehandles .resize-badge > text,
+resizehandles .resize-handle,
+shadergrapheditor .shader-content,
+shadergrapheditor nodecreationmenu > resizer,
+splitview .editor-line-number > text,
+splitview .inspection-number,
+splitview .markdown-preview > htmlview,
+splitview .syntax-text,
+viewcontainer .suggestion-rows {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    min-height: 0;
+    min-width: 0;
+}
+
+headercontrol .glyph-layout,
+headercontrol .kind-tag,
+mainpreview .main-preview-title,
+problemspanel .filetype-shadergraph,
+problemspanel .problem-count,
+problemspanel .problem-icon,
+problemspanel .problem-line,
+splitview .inspection-icon,
+splitview .inspection-ok,
+statusbarview .severity-error,
+statusbarview .status-bar-separator {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    min-width: 0;
+}
+
+splitview .inspection,
+splitview .inspection-count {
+    box-sizing: border-box;
+    display: flex;
+    flex-shrink: 0;
+    min-height: 0;
+    min-width: 0;
+}
+
+blackboard .blackboard-drop-line,
+buildersurface .surface-marquee {
+    box-sizing: border-box;
+    flex-direction: column;
+    flex-shrink: 0;
+    min-height: 0;
+    min-width: 0;
+}
+
+blackboard .blackboard-add,
+problemspanel .problem-message,
+projectfiletree .project-tree-badge {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+blackboard .blackboard-head,
+blackboard .blackboard-titles {
+    box-sizing: border-box;
+    display: flex;
+    min-height: 0;
+    min-width: 0;
+}
+
+shadergrapheditor .shader-graph > blackboard,
+shadergrapheditor .shader-graph > mainpreview {
+    box-sizing: border-box;
+    display: flex;
+    flex-shrink: 0;
+}
+
+mainpreview .main-preview-head {
+    box-sizing: border-box;
+    display: flex;
+    min-width: 0;
+}
+
+projectfiletree .project-tree-row > text {
+    box-sizing: border-box;
+    flex-direction: column;
+    min-height: 0;
+}
+
+blackboard .blackboard-body,
+builderpane > contexttoolbar,
+dockgroup .decoration-error,
+dockgroup .tab-rail > tab,
+shadergrapheditor .canvas-content > nodewirelayer,
+shadergrapheditor .shader-graph,
+splitview .file-preview-text,
+splitview .markdown-preview,
+textedit > textfield,
+viewcontainer .inspector-scroll,
+viewcontainer .inspector-scroll > configuratorgroup,
+viewcontainer .tab-rail > tab {
+    flex-shrink: 0;
+    min-height: 0;
+    min-width: 0;
+}
+
+mainpreview > menu,
+viewcontainer .chip-suggestions {
+    flex-shrink: 0;
+    min-height: 0;
+}
+
+builderpane .toolbar-overflow,
+buildertoolbar .boolean-toggle,
+buildertoolbar .builder-preview,
+buildertoolbar > configurator,
+mainpreview menu > menuitem,
+splitview .inspection-next,
+splitview .inspection-previous,
+viewcontainer .config-group-content > configurator,
+viewcontainer .inspector-scroll > configurator,
+viewcontainer selectcontrol > dropdown,
+viewcontainer textcontrol > textfield {
+    flex-shrink: 0;
+    min-width: 0;
+}
+
+projectfiletree .filetype-folder {
+    min-height: 0;
+    min-width: 0;
+}
+
+buildertoolbar selectcontrol > dropdown,
+shadergrapheditor .shader-graph > nodecreationmenu {
+    flex-shrink: 0;
+}
+
+projectfiletree .project-tree-editor {
+    min-height: 0;
+}
+
+viewcontainer .suggestion-scroller {
+    min-width: 0;
+}
+
+/* Java places these absolutely: they fill their surface, as on today's values */
+buildersurface,
+buildersurface .canvas-content,
+buildersurface > dropindicator,
+buildersurface > hoverhighlight,
+buildersurface > moveoutofflow,
+buildersurface > reorderinflow,
+buildersurface > resizehandles,
+buildersurface > selectionoutline,
+buildersurface > smartguides,
+buildersurface > textedit,
+buildersurface > transformbox {
+    position-scheme: none;
+}
+
+librarydetail .library-detail-description,
+librarydetail .library-detail-tag,
+librarydetail .library-detail-words > text,
+previewcard .preview-label,
+previewcard .preview-stage {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    min-height: 0;
+    min-width: 0;
+}
+
+librarydetail .library-detail-words,
+librarypanel .library-content,
+librarytoolwindow > librarypanel {
+    box-sizing: border-box;
+    display: flex;
+    flex-shrink: 0;
+    min-height: 0;
+    min-width: 0;
+}
+
+librarypanel > element {
+    box-sizing: border-box;
+    flex-direction: column;
+    flex-shrink: 0;
+    min-height: 0;
+    min-width: 0;
+}
+
+librarydetail .library-detail-preview {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+librarypanel .library-strip > previewcard {
+    box-sizing: border-box;
+    display: flex;
+    min-height: 0;
+    min-width: 0;
+}
+
+librarypanel .kind-glyph {
+    box-sizing: border-box;
+    flex-direction: column;
+    min-height: 0;
+    min-width: 0;
+}
+
+librarypanel .library-strip {
+    box-sizing: border-box;
+    flex-shrink: 0;
+    min-height: 0;
+    min-width: 0;
+}
+
+librarypanel .library-label {
+    box-sizing: border-box;
+    flex-direction: column;
+    min-height: 0;
+}
+
+librarypanel > librarydetail {
+    box-sizing: border-box;
+    min-height: 0;
+    min-width: 0;
+}
+
+librarydetail > scrollerview {
+    flex-shrink: 0;
+    min-height: 0;
+}
+
+librarypanel .library-content > searchtree {
+    min-height: 0;
+    min-width: 0;
+}
+
+hierarchypanel .glyph-control,
+hierarchypanel .glyph-layout,
+hierarchypanel .glyph-text {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    min-width: 0;
+}
+
+hierarchypanel .hierarchy-content,
+hierarchytoolwindow > hierarchypanel {
+    box-sizing: border-box;
+    display: flex;
+    flex-shrink: 0;
+    min-height: 0;
+    min-width: 0;
+}
+
+hierarchypanel .hierarchy-content > treeview {
+    flex-shrink: 0;
+    min-height: 0;
+    min-width: 0;
+    padding-right: 0;
+}
+
+hierarchypanel .hierarchy-label {
+    box-sizing: border-box;
+    flex-direction: column;
+    min-height: 0;
+}
+
+hierarchypanel .find-bar {
+    box-sizing: border-box;
+    min-height: 0;
+    min-width: 0;
+}
+
+hierarchypanel .find-bar-input,
+hierarchypanel .hierarchy-rename {
+    min-height: 0;
+}
+
+hierarchypanel .find-bar-close,
+hierarchypanel .find-bar-mode,
+hierarchypanel .find-bar-next,
+hierarchypanel .find-bar-previous,
+hierarchypanel .search-option {
+    min-width: 0;
 }

@@ -12,6 +12,8 @@ import com.crystalgui.core.collection.tree.TreeRow;
 import com.crystalgui.application.AppContext;
 import com.crystalgui.application.Application;
 import com.crystalgui.application.ApplicationKind;
+import com.crystalgui.style.CssDefaults;
+import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.collection.tree.TreeRenderer;
 import com.crystalgui.widget.composite.SearchField;
@@ -239,6 +241,7 @@ public final class CueSelector {
         private UIElement build() {
             UIElement screen = new UIElement();
             screen.addClass("cue-selector");
+            screen.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
             search.addClass("cue-search");
             search.setPlaceholder("Filter cues");
             search.field().setPlaceholderShownUnfocused(true);
