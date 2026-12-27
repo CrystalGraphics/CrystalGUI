@@ -1,0 +1,44 @@
+package com.crystalgui.html.element;
+
+import com.crystalgui.style.sheet.MediaQuery;
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * What a page asks of whatever shows it: where its files are, and what a click on a link does.
+ *
+ * <pre>{@code
+ * HtmlHost beside = new HtmlHost() {
+ *     public String picture(String address) { return address.contains(":") ? address : "mymod:docs/" + address; }
+ *     public void open(String address)      { pages.show(address); }
+ * };
+ * HtmlView view = new HtmlView(beside);
+ * }</pre>
+ *
+ * <p>The default answers show pictures the page names in full, and do nothing on a link.</p>
+ */
+public interface HtmlHost {
+
+    HtmlHost NONE = new HtmlHost() {
+    };
+
+    /** What to load for a picture the page calls {@code address}, as {@code UIImage.src} takes it; null for none, which shows its {@code alt}. */
+    @Nullable
+    default String picture(String address) {
+        return address;
+    }
+
+    /** The text of a stylesheet the page links to, or null. */
+    @Nullable
+    default String stylesheet(String address) {
+        return null;
+    }
+
+    /** A click on a link to {@code address}, as it is written. A link inside the page is not asked about. */
+    default void open(String address) {
+    }
+
+    /** What a {@code <source>}'s {@code media} and {@code srcset} are chosen for. */
+    default MediaQuery.Screen screen() {
+        return new MediaQuery.Screen(1280f, 720f, 1f, true);
+    }
+}

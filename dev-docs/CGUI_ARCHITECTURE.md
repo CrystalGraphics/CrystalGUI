@@ -243,6 +243,9 @@ com.crystalgui.fs              Resource, CgPath, CgFileError, CgFileSystemExcept
                                UiBudget times), FileOperations, FsCall, WorkspaceDocuments, ContentProvider +
                                ContentProviders, Backup (hot exit), LocalHistory, Health
 
+com.crystalgui.html            HTML pages, nothing at its root: .tree (HtmlNode, a parsed page), .parser
+                               (HtmlParser, Blink's tokenizer and tree builder), .element (a UIElement per tag, its
+                               attributes' hints, HtmlHost: what a page asks of its owner; .media, .form), .view (HtmlView)
 com.crystalgui.serialization   style codecs only; the codecs are CrystalGraphics' com.crystalgraphics.serialization
   .style                       StyleValueCodecs, InlineStyleCodec
 

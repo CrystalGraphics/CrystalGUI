@@ -3,7 +3,7 @@
     python tools/conformance/pictures/run.py --manifest css.txt --chrome shots --out out --assets assetroot
     python tools/conformance/pictures/run.py --manifest svg.txt --chrome shots --out out --only 260,261
 
-manifest: a test a line, `index<TAB>css<TAB>tree file` or `index<TAB>svg<TAB>path<TAB>kind<TAB>margin`.
+manifest: a test a line, `index<TAB>css<TAB>tree file`, `index<TAB>html<TAB>page` or `index<TAB>svg<TAB>path<TAB>kind<TAB>margin`.
 chrome:   Chrome's pictures, t<index>.png and, for CSS, r<index>.png of the reference.
 out:      results.tsv (index, status, differs, inked cells, frames) and the pictures that don't match.
 
@@ -63,7 +63,7 @@ def draw(tests, out, args, launch):
         # An argument file: the class path alone is longer than a Windows command line may be
         flags = [flag + "manifest=" + todo.as_posix(), flag + "chrome=" + pathlib.Path(args.chrome).resolve().as_posix(),
                  flag + "out=" + out.as_posix(), "-Dcrystalgui.harness.wpt.root=" + pathlib.Path(args.wpt).as_posix(),
-                 "-Dcrystalgraphics.harness.background=true", "-Dcrystalgraphics.harness.fps=0"]
+                 flag + "keep=" + str(args.keep).lower(), "-Dcrystalgraphics.harness.background=true", "-Dcrystalgraphics.harness.fps=0"]
         argfile = out / "java.args"
         argfile.write_text("\n".join(['"%s"' % f for f in flags] + jvm) + "\n"
                            + "--mode=cgui-conformance --width=800 --height=600\n", encoding="utf-8")
@@ -91,6 +91,7 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--assets", help="asset root the tests' wpt: locations resolve in")
     ap.add_argument("--wpt", default=str(pathlib.Path.home() / ".cache/crystalgui/wpt"))
+    ap.add_argument("--keep", action="store_true", help="write every picture, not only those that don't match")
     ap.add_argument("--only", help="indexes, comma separated")
     ap.add_argument("--jobs", type=int, default=1, help="harnesses at once (default 1; about 1.5 GB each, and one is the rule while lanes share the machine)")
     args = ap.parse_args()

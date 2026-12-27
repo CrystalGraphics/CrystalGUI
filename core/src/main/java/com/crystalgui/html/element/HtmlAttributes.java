@@ -1,0 +1,129 @@
+package com.crystalgui.html.element;
+
+import com.crystalgui.html.tree.HtmlAttribute;
+import com.crystalgui.html.tree.HtmlNode;
+import com.crystalgui.style.sheet.DeclarationParser;
+import com.crystalgui.style.sheet.ElementDeclarations;
+import com.crystalgui.ui.dom.Attribute;
+import com.crystalgui.ui.dom.Name;
+import com.crystalgui.ui.dom.UIElement;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.AbstractMap;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Consumer;
+
+/**
+ * What every element made from an HTML tag has, whichever class it is: its attributes as written, which selectors ask,
+ * and the style they stand for. An {@link HtmlTag} holds one.
+ */
+public final class HtmlAttributes {
+
+    public static final String NAMESPACE = "html";
+
+    /** The types of a page's sheets: {@code p} there is the page's, and not an element of the UI. */
+    public static final Map<String, String> TYPES = new AbstractMap<>() {
+        @Override
+        public String get(Object type) {
+            return NAMESPACE + ":" + local((String) type);
+        }
+
+        @Override
+        public Set<Entry<String, String>> entrySet() {
+            return Collections.emptySet();
+        }
+    };
+
+    private final UIElement element;
+    private HtmlNode node;
+    private final Map<String, String> values = new LinkedHashMap<>();
+
+    public HtmlAttributes(UIElement element, HtmlNode node) {
+        this.element = element;
+        this.node = node;
+        for (HtmlAttribute each : node.attributes()) put(each.qualified(), each.value());
+    }
+
+    /** What an element made from {@code tag} is called: {@code html:p}. */
+    public static Name name(String tag) {
+        return Name.of(NAMESPACE, local(tag));
+    }
+
+    /** A tag as a name may be written: a page can call one anything. */
+    private static String local(String tag) {
+        return tag.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9_.-]", "-");
+    }
+
+    /** What it was made from, which says where in the file it is. */
+    public HtmlNode node() {
+        return node;
+    }
+
+    public String tag() {
+        return node.name();
+    }
+
+    @Nullable
+    public String get(String name) {
+        return values.get(name);
+    }
+
+    public boolean has(String name) {
+        return values.containsKey(name);
+    }
+
+    boolean put(String name, @Nullable String value) {
+        String was = value == null ? values.remove(name) : values.put(name, value);
+        if (value == null ? was == null : value.equals(was)) return false;
+        String now = value == null ? "" : value;
+        switch (name) {
+            case "id" -> element.setId(now);
+            case "class" -> {
+                for (String each : words(was)) element.removeClass(each);
+                for (String each : words(now)) element.addClass(each);
+            }
+            case "lang" -> element.set(Attribute.LANG, now);
+            default -> {
+            }
+        }
+        return true;
+    }
+
+    private static String[] words(@Nullable String value) {
+        return value == null || value.trim().isEmpty() ? new String[0] : value.trim().split("\\s+");
+    }
+
+    /** Writes what the attributes say of its style. Once it is where it goes, as a cell asks its table. */
+    void style() {
+        ElementDeclarations.clearHints(element);
+        String hints = HtmlHints.of(node);
+        if (!hints.isEmpty()) ElementDeclarations.hint(element, DeclarationParser.parseBlock(hints));
+        String inline = values.get("style");
+        if (inline != null && !inline.isEmpty()) ElementDeclarations.inline(element, DeclarationParser.parseBlock(inline));
+    }
+
+    /** Takes the attributes of {@code other}, telling {@code changed} the name of each that is not as it was. */
+    boolean become(HtmlNode other, Consumer<String> changed) {
+        node = other;
+        boolean any = false;
+        Map<String, String> next = new LinkedHashMap<>();
+        for (HtmlAttribute each : other.attributes()) next.put(each.qualified(), each.value());
+        for (String gone : values.keySet().toArray(new String[0])) {
+            if (!next.containsKey(gone) && put(gone, null)) {
+                any = true;
+                changed.accept(gone);
+            }
+        }
+        for (Map.Entry<String, String> each : next.entrySet()) {
+            if (put(each.getKey(), each.getValue())) {
+                any = true;
+                changed.accept(each.getKey());
+            }
+        }
+        return any;
+    }
+}

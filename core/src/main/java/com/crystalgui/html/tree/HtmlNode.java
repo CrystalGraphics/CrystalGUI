@@ -4,6 +4,9 @@ import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Set;
+import java.util.HashSet;
+import java.util.Arrays;
 import java.util.Locale;
 
 /**
@@ -162,6 +165,54 @@ public final class HtmlNode {
             if (each.kind == Kind.TEXT) out.append(each.text);
             else each.collect(out);
         }
+    }
+
+    private static final Set<String> VOID = new HashSet<>(Arrays.asList("area", "base", "br", "col", "embed", "hr", "img", "input",
+            "link", "meta", "param", "source", "track", "wbr"));
+
+    /** This and everything in it, written as HTML: a script's {@code outerHTML}. */
+    public String markup() {
+        StringBuilder out = new StringBuilder();
+        write(out);
+        return out.toString();
+    }
+
+    private void write(StringBuilder out) {
+        switch (kind) {
+            case TEXT -> {
+                boolean raw = parent != null && (parent.is("script") || parent.is("style"));
+                out.append(raw ? text() : escaped(text(), false));
+                return;
+            }
+            case COMMENT -> {
+                out.append("<!--").append(text).append("-->");
+                return;
+            }
+            case INSTRUCTION -> {
+                out.append("<?").append(name).append(' ').append(text).append('>');
+                return;
+            }
+            case DOCTYPE -> {
+                out.append("<!DOCTYPE ").append(name).append('>');
+                return;
+            }
+            case ELEMENT -> {
+                out.append('<').append(name);
+                for (HtmlAttribute each : attributes) {
+                    out.append(' ').append(each.qualified()).append("=\"").append(escaped(each.value(), true)).append('"');
+                }
+                out.append('>');
+            }
+            default -> {
+            }
+        }
+        for (HtmlNode each : (content == null ? this : content).children) each.write(out);
+        if (kind == Kind.ELEMENT && !(space == Space.HTML && VOID.contains(name))) out.append("</").append(name).append('>');
+    }
+
+    private static String escaped(String text, boolean attribute) {
+        String out = text.replace("&", "&amp;").replace("\u00A0", "&#160;").replace("<", "&lt;").replace(">", "&gt;");
+        return attribute ? out.replace("\"", "&quot;") : out;
     }
 
     /** The first HTML element {@code tag} inside this, in document order; null where there is none. */

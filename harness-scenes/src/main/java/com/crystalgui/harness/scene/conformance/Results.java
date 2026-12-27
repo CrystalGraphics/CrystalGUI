@@ -93,12 +93,15 @@ final class Results implements AutoCloseable {
         if (references.isReference(index)) workers.execute(() -> references.lost(index).forEach(this::judged));
     }
 
+    /** Every picture is written, not only those that don't match. */
+    private static final boolean KEEP = Boolean.getBoolean("crystalgui.harness.conformance.keep");
+
     private void judge(int index, Comparison comparison, int[] pixels, int frames, boolean stoodIn) throws IOException {
         if (comparison == Comparison.CSS) {
             // The index the page draws in cells: a picture of another test shows another number
             int drawn = 0;
-            int middle = (CssPage.BITS_Y + 2) * WIDTH + CssPage.BITS_X + 4;
-            for (int k = 0; k < CssPage.BITS; k++) if ((pixels[middle + CssPage.CELL * k] >> 16 & 255) < 128) drawn |= 1 << k;
+            int middle = (Pages.BITS_Y + 2) * WIDTH + Pages.BITS_X + 4;
+            for (int k = 0; k < Pages.BITS; k++) if ((pixels[middle + Pages.CELL * k] >> 16 & 255) < 128) drawn |= 1 << k;
             if (drawn != index) {
                 line(index, "stale", 0, 0, frames);
                 write(index, pixels);
@@ -119,7 +122,7 @@ final class Results implements AutoCloseable {
             return;
         }
         line(index, verdict.status(), verdict.differs(), verdict.ink(), frames);
-        if (!verdict.status().equals("match")) write(index, pixels);
+        if (KEEP || !verdict.status().equals("match")) write(index, pixels);
     }
 
     private void judged(References.Judged test) {
@@ -152,8 +155,8 @@ final class Results implements AutoCloseable {
 
     /** The cells blanked, in the old recordings' place too: they differ between any two pages. */
     private static void unstamp(int[] pixels) {
-        for (int y = CssPage.BITS_Y; y < HEIGHT; y++) {
-            for (int x = CssPage.BITS_X; x < WIDTH; x++) pixels[y * WIDTH + x] = 0xFFFFFF;
+        for (int y = Pages.BITS_Y; y < HEIGHT; y++) {
+            for (int x = Pages.BITS_X; x < WIDTH; x++) pixels[y * WIDTH + x] = 0xFFFFFF;
         }
     }
 

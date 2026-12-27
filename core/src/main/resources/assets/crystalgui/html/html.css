@@ -1,0 +1,293 @@
+/*
+ * What each HTML tag looks like before a page says anything: the HTML Standard's suggested rendering
+ * (https://html.spec.whatwg.org/multipage/rendering.html), Copyright WHATWG, BSD-3-Clause.
+ * Where the standard leaves a look to the browser, as with form controls, it is ours, measured against Chrome's.
+ * An attribute that needs reading first, such as width or bgcolor, is HtmlHints'.
+ */
+
+/* Everything inherited starts over here, whatever the view is in */
+html {
+    display: flow-root;
+    color: black;
+    font: normal 16px "Times New Roman", serif;
+    letter-spacing: normal;
+    word-spacing: normal;
+    line-height: normal;
+    text-align: start;
+    text-indent: 0;
+    text-shadow: none;
+    text-transform: none;
+    white-space: normal;
+    overflow-wrap: normal;
+    word-break: normal;
+    cursor: auto;
+}
+
+/* A tag nobody knows is inline, as a span is */
+* { display: inline; }
+
+/* ---- 15.3.1 to 15.3.3: hidden elements, the page and flow content */
+
+area, base, basefont, datalist, head, link, meta, noembed, noframes, noscript, param, rp, script, style, template, title,
+source, track, option, optgroup, dialog:not([open]), audio:not([controls]) {
+    display: none;
+}
+
+body { display: block; margin: 8px; }
+
+address, article, aside, blockquote, center, details, div, figcaption, figure, footer, form, header, hgroup, hr, legend, listing,
+main, nav, p, plaintext, pre, search, section, summary, xmp, h1, h2, h3, h4, h5, h6, dir, dd, dl, dt, menu, ol, ul, fieldset {
+    display: block;
+}
+
+blockquote, figure, listing, p, plaintext, pre, xmp { margin-block: 1em; }
+blockquote, figure { margin-inline: 40px; }
+address { font-style: italic; }
+
+/* A browser's monospace is 13px where the rest is 16 */
+listing, plaintext, pre, xmp { font-family: monospace; font-size: 0.8125em; white-space: pre; }
+
+dialog {
+    display: block;
+    position: absolute;
+    left: 0;
+    right: 0;
+    width: fit-content;
+    margin: auto;
+    border: solid;
+    padding: 1em;
+    background-color: white;
+    color: black;
+}
+
+/* ---- 15.3.4: phrasing content */
+
+cite, dfn, em, i, var { font-style: italic; }
+b, strong { font-weight: bolder; }
+code, kbd, samp, tt { font-family: monospace; font-size: 0.8125em; }
+:is(pre, code, kbd, samp, tt) :is(code, kbd, samp, tt) { font-size: 1em; }
+big { font-size: larger; }
+small, sub, sup { font-size: smaller; }
+sub { vertical-align: sub; }
+sup { vertical-align: super; }
+ruby { display: ruby; }
+rt { display: ruby-text; font-size: 50%; line-height: normal; }
+a:any-link { color: #0000ee; text-decoration: underline; cursor: pointer; }
+a:any-link:active { color: #ff0000; }
+:is(a, summary, input):focus-visible { outline: 2px solid #101010; outline-offset: 1px; }
+mark { background-color: yellow; color: black; }
+abbr[title], acronym[title] { text-decoration: dotted underline; }
+ins, u { text-decoration: underline; }
+del, s, strike { text-decoration: line-through; }
+q::before { content: open-quote; }
+q::after { content: close-quote; }
+br { white-space: pre; }
+nobr { white-space: nowrap; }
+
+/* ---- 15.3.5: bidirectional text */
+
+[dir="ltr" i] { direction: ltr; }
+[dir="rtl" i] { direction: rtl; }
+bdi, output, [dir="ltr" i], [dir="rtl" i], [dir="auto" i] { unicode-bidi: isolate; }
+bdo, bdo[dir] { unicode-bidi: isolate-override; }
+:is(pre, textarea)[dir="auto" i] { unicode-bidi: plaintext; }
+
+/* ---- 15.3.6: headings */
+
+h1, h2, h3, h4, h5, h6 { font-weight: bold; }
+h1 { margin-block: 0.67em; font-size: 2em; }
+h2 { margin-block: 0.83em; font-size: 1.5em; }
+h3 { margin-block: 1em; font-size: 1.17em; }
+h4 { margin-block: 1.33em; }
+h5 { margin-block: 1.67em; font-size: 0.83em; }
+h6 { margin-block: 2.33em; font-size: 0.67em; }
+
+/* ---- 15.3.7: lists */
+
+li { display: list-item; }
+dir, dl, menu, ol, ul { margin-block: 1em; }
+:is(dir, dl, menu, ol, ul) :is(dir, dl, menu, ol, ul) { margin-block: 0; }
+dd { margin-inline-start: 40px; }
+dir, menu, ol, ul { padding-inline-start: 40px; counter-reset: list-item; }
+ol { list-style-type: decimal; }
+dir, menu, ul { list-style-type: disc; }
+:is(dir, menu, ol, ul) :is(dir, menu, ul) { list-style-type: circle; }
+:is(dir, menu, ol, ul) :is(dir, menu, ol, ul) :is(dir, menu, ul) { list-style-type: square; }
+ol[reversed] > li { counter-increment: list-item -1; }
+*::marker { position: absolute; right: 100%; white-space: pre; }
+
+:is(ol, li)[type="1"] { list-style-type: decimal; }
+:is(ol, li)[type="a"] { list-style-type: lower-alpha; }
+:is(ol, li)[type="A"] { list-style-type: upper-alpha; }
+:is(ol, li)[type="i"] { list-style-type: lower-roman; }
+:is(ol, li)[type="I"] { list-style-type: upper-roman; }
+:is(ul, li)[type="none" i] { list-style-type: none; }
+:is(ul, li)[type="disc" i] { list-style-type: disc; }
+:is(ul, li)[type="circle" i] { list-style-type: circle; }
+:is(ul, li)[type="square" i] { list-style-type: square; }
+
+/* ---- 15.3.8: tables */
+
+table {
+    display: table;
+    box-sizing: border-box;
+    border-spacing: 2px;
+    border-collapse: separate;
+    border-color: gray;
+    text-indent: 0;
+}
+caption { display: table-caption; text-align: center; }
+colgroup { display: table-column-group; }
+col { display: table-column; }
+thead { display: table-header-group; }
+tbody { display: table-row-group; }
+tfoot { display: table-footer-group; }
+tr { display: table-row; }
+td, th { display: table-cell; padding: 1px; }
+th { font-weight: bold; text-align: center; }
+:is(thead, tbody, tfoot, tr)[align] > th, :is(thead, tbody, tfoot)[align] > tr > th { text-align: inherit; }
+thead, tbody, tfoot, table > tr { vertical-align: middle; }
+tr, td, th { vertical-align: inherit; }
+thead, tbody, tfoot, tr { border-color: inherit; }
+
+table[align="left" i] { float: left; }
+table[align="right" i] { float: right; }
+table[align="center" i] { margin-inline: auto; }
+caption[align="bottom" i] { caption-side: bottom; }
+:is(thead, tbody, tfoot, tr, td, th)[valign="top" i] { vertical-align: top; }
+:is(thead, tbody, tfoot, tr, td, th)[valign="middle" i] { vertical-align: middle; }
+:is(thead, tbody, tfoot, tr, td, th)[valign="bottom" i] { vertical-align: bottom; }
+:is(thead, tbody, tfoot, tr, td, th)[valign="baseline" i] { vertical-align: baseline; }
+:is(td, th)[nowrap] { white-space: nowrap; }
+
+table:is([rules="none" i], [rules="groups" i], [rules="rows" i], [rules="cols" i], [rules="all" i]) {
+    border-color: black;
+    border-style: hidden;
+    border-collapse: collapse;
+}
+table[frame]:not([border]) { border-width: 1px; }
+table[frame="void" i] { border-style: hidden; }
+table[frame="above" i] { border-style: outset hidden hidden hidden; }
+table[frame="below" i] { border-style: hidden hidden outset hidden; }
+table[frame="hsides" i] { border-style: outset hidden outset hidden; }
+table[frame="lhs" i] { border-style: hidden hidden hidden outset; }
+table[frame="rhs" i] { border-style: hidden outset hidden hidden; }
+table[frame="vsides" i] { border-style: hidden outset; }
+table:is([frame="box" i], [frame="border" i]) { border-style: outset; }
+table[rules="cols" i] :is(td, th) { border: 1px black; border-inline-style: solid; }
+table[rules="all" i] :is(td, th) { border: 1px solid black; }
+table[rules="groups" i] > colgroup { border-inline: 1px solid; }
+table[rules="groups" i] > :is(thead, tbody, tfoot) { border-block: 1px solid; }
+table[rules="rows" i] tr { border-block: 1px solid; }
+
+/* ---- align, on what holds text */
+
+:is(p, div, h1, h2, h3, h4, h5, h6, caption, thead, tbody, tfoot, tr, td, th)[align="left" i] { text-align: left; }
+:is(p, div, h1, h2, h3, h4, h5, h6, caption, thead, tbody, tfoot, tr, td, th)[align="right" i] { text-align: right; }
+:is(p, div, h1, h2, h3, h4, h5, h6, caption, thead, tbody, tfoot, tr, td, th)[align="justify" i] { text-align: justify; }
+center, :is(p, div, h1, h2, h3, h4, h5, h6, caption, thead, tbody, tfoot, tr, td, th):is([align="center" i], [align="middle" i], [align="absmiddle" i]) {
+    text-align: center;
+}
+/* "Align descendants": a block narrower than its container goes to that side too */
+:is(center, :is(div, td, th):is([align="center" i], [align="middle" i])) > :is(table, hr, div, p):not([align]) { margin-inline: auto; }
+:is(div, td, th)[align="right" i] > :is(table, hr):not([align]) { margin-left: auto; margin-right: 0; }
+
+/* ---- 15.3.10: form controls */
+
+label { cursor: default; }
+
+input, button, select, textarea {
+    display: inline-block;
+    font: 400 13.333px Arial, sans-serif;
+    letter-spacing: normal;
+    word-spacing: normal;
+    text-transform: none;
+    text-indent: 0;
+    text-shadow: none;
+    text-align: start;
+    color: black;
+    background-color: white;
+    border: 1px solid #767676;
+    border-radius: 2px;
+    padding: 2px 3px;
+    box-sizing: content-box;
+    white-space: pre;
+    overflow: hidden;
+    cursor: text;
+}
+input { width: 169px; min-height: 15px; }
+textarea { font-family: monospace; width: 160px; height: 30px; white-space: pre-wrap; }
+input[type="hidden" i] { display: none; }
+button, select, input:is([type="button" i], [type="submit" i], [type="reset" i]) {
+    width: auto;
+    border-radius: 3px;
+    background-color: #efefef;
+    padding: 2px 7px;
+    text-align: center;
+    cursor: default;
+}
+select {
+    padding: 0 18px 0 4px;
+    background: white url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'><path d='M1.5 3.2 5 6.8 8.5 3.2' fill='none' stroke='black' stroke-width='1.7'/></svg>") right 4px center / 10px 10px no-repeat;
+}
+/* Closed, it shows one of its choices */
+select > option:first-of-type, select > option[selected] { display: inline; }
+select:has(> option[selected]) > option:not([selected]) { display: none; }
+input:is([type="checkbox" i], [type="radio" i]) {
+    width: 11px;
+    height: 11px;
+    min-height: 0;
+    padding: 0;
+    cursor: default;
+}
+/* Its bottom edge is on the baseline, and its margin below that */
+input[type="checkbox" i] { margin: 3px 3px 3px 4px; vertical-align: -3px; }
+input[type="radio" i] { border-radius: 50%; margin: 3px 3px 0 5px; }
+input[type="checkbox" i]:checked {
+    border-color: #0075ff;
+    background: #0075ff url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 11'><path d='M1.6 5.6 4.3 8.2 9.4 2.8' fill='none' stroke='white' stroke-width='1.9'/></svg>") center / 100% 100% no-repeat;
+}
+input[type="radio" i]:checked { border-color: #0075ff; box-shadow: inset 0 0 0 2px white; background-color: #0075ff; }
+:is(input, button, select, textarea)[disabled] { color: #545454; border-color: #c5c5c5; }
+input:is([type="checkbox" i], [type="radio" i])[disabled] { border-color: #d1d1d1; }
+input[type="checkbox" i][disabled]:checked { background-color: #c5c5c5; border-color: #c5c5c5; }
+input[placeholder]:not([value]) { color: #757575; }
+
+/* ---- 15.3.11 and 15.3.12: hr, fieldset and legend */
+
+hr { overflow: hidden; margin: 0.5em auto; border: 1px inset #eeeeee; color: gray; box-sizing: content-box; }
+hr[align="left" i] { margin-left: 0; margin-right: auto; }
+hr[align="right" i] { margin-left: auto; margin-right: 0; }
+hr:is([color], [noshade]) { border-style: solid; border-color: currentcolor; }
+
+fieldset { margin-inline: 2px; border: 2px groove #c0c0c0; padding-block: 0.35em 0.625em; padding-inline: 0.75em; }
+legend { padding-inline: 2px; }
+
+/* ---- 15.4: pictures and other embedded content */
+
+img, canvas, embed, object { object-fit: fill; }
+video { object-fit: contain; }
+iframe { display: inline-block; width: 300px; height: 150px; border: 2px inset #eeeeee; }
+iframe:is([frameborder="0"], [frameborder="no" i]) { border: none; }
+
+:is(embed, iframe, img, input, object)[align="left" i] { float: left; }
+:is(embed, iframe, img, input, object)[align="right" i] { float: right; }
+:is(embed, iframe, img, input, object)[align="top" i] { vertical-align: top; }
+:is(embed, iframe, img, input, object)[align="texttop" i] { vertical-align: text-top; }
+:is(embed, iframe, img, input, object):is([align="absmiddle" i], [align="abscenter" i], [align="middle" i], [align="center" i]) { vertical-align: middle; }
+:is(embed, iframe, img, input, object)[align="absbottom" i] { vertical-align: bottom; }
+
+/* A picture with nothing to load is its words */
+.-html-no-picture { display: inline; }
+
+/* ---- 15.5: details, and what an attribute turns off or on */
+
+details > summary:first-of-type { display: list-item; list-style-type: disclosure-closed; list-style-position: inside; }
+details[open] > summary:first-of-type { list-style-type: disclosure-open; }
+
+pre[wrap] { white-space: pre-wrap; }
+br[clear="left" i] { clear: left; }
+br[clear="right" i] { clear: right; }
+br:is([clear="all" i], [clear="both" i]) { clear: both; }
+
+[hidden]:not([hidden="until-found" i]) { display: none; }

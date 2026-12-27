@@ -1,0 +1,137 @@
+package com.crystalgui.html.element;
+
+import com.crystalgui.html.element.form.HtmlInput;
+import com.crystalgui.html.element.media.HtmlImage;
+import com.crystalgui.html.tree.HtmlNode;
+import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.ui.dom.UINode;
+import com.crystalgui.ui.event.MouseEvent;
+import com.crystalgui.widget.svg.SvgElement;
+import com.crystalgui.widget.text.UIText;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
+
+/**
+ * Makes elements from a page's tree.
+ *
+ * <pre>{@code
+ * HtmlElementFactory factory = new HtmlElementFactory(host);
+ * UIElement list = factory.create(HtmlParser.fragment("<ul><li>one").first("ul"));   // with everything in it
+ * }</pre>
+ *
+ * <p>They look like a page only in an {@link com.crystalgui.html.view.HtmlView}, whose sheets say how.</p>
+ */
+public final class HtmlElementFactory {
+
+    private final HtmlHost host;
+
+    public HtmlElementFactory(HtmlHost host) {
+        this.host = host;
+    }
+
+    /** The element of {@code node} and all that is in it, or null for what shows nothing: a comment, a script. */
+    @Nullable
+    public UIElement create(HtmlNode node) {
+        if (node.kind() == HtmlNode.Kind.TEXT) return UIText.node(node.text());
+        if (node.kind() != HtmlNode.Kind.ELEMENT) return null;
+        if (node.space() == HtmlNode.Space.SVG && node.name().equals("svg")) {
+            return SvgElement.parse(node.markup());
+        }
+        switch (node.name()) {
+            case "img", "image" -> {
+                return image(node);
+            }
+            case "video" -> {
+                if (node.attribute("poster") != null) return styled(new HtmlImage(node, host));
+            }
+            case "object", "embed" -> {
+                // One that is not a picture shows what is in it
+                if (HtmlImage.shows(node)) return styled(new HtmlImage(node, host));
+            }
+            case "input" -> {
+                return styled(new HtmlInput(node));
+            }
+            case "details" -> {
+                return details(node);
+            }
+            case "br" -> {
+                HtmlElement line = new HtmlElement(node);
+                line.append(UIText.node("\n"));
+                line.html().style();
+                return line;
+            }
+            case "script", "style", "title", "meta", "link", "base", "template", "noscript", "textarea" -> {
+                HtmlElement silent = new HtmlElement(node);
+                if (node.name().equals("textarea") && !node.text().isEmpty()) silent.append(UIText.node(node.text()));
+                silent.html().style();
+                return silent;
+            }
+            default -> {
+            }
+        }
+        HtmlElement made = new HtmlElement(node);
+        made.html().style();
+        if (node.is("a")) link(made);
+        fill(made, node.children());
+        return made;
+    }
+
+    private static <T extends UIElement & HtmlTag> T styled(T made) {
+        made.html().style();
+        return made;
+    }
+
+    /** Appends an element for each of {@code nodes} that has one. */
+    public void fill(UINode parent, List<HtmlNode> nodes) {
+        boolean text = false;
+        for (HtmlNode each : nodes) {
+            UIElement made = create(each);
+            if (made == null) continue;
+            text |= made.isTextNode();
+            parent.append(made);
+        }
+        if (parent instanceof HtmlElement element) element.holdsText(text);
+    }
+
+    private UIElement image(HtmlNode node) {
+        if (HtmlImage.address(node, host) != null) return styled(new HtmlImage(node, host));
+        // Nothing to load: the words that stand for it
+        HtmlElement words = new HtmlElement(node);
+        words.html().style();
+        String alt = node.attribute("alt");
+        if (alt != null && !alt.isEmpty()) words.append(UIText.node(alt));
+        words.addClass("-html-no-picture");
+        return words;
+    }
+
+    private UIElement details(HtmlNode node) {
+        HtmlDetails details = new HtmlDetails(node);
+        details.html().style();
+        boolean summarised = false;
+        for (HtmlNode each : node.children()) {
+            UIElement made = create(each);
+            if (made == null) continue;
+            if (!summarised && each.is("summary")) {
+                details.summary(made);
+                summarised = true;
+            }
+            details.append(made);
+        }
+        if (!summarised) {
+            UIElement words = create(HtmlNode.element("summary").append(HtmlNode.text("Details")));
+            details.summary(words);
+            details.insertAt(0, words);
+        }
+        return details;
+    }
+
+    private void link(HtmlElement link) {
+        link.events.getGroup(MouseEvent.Up.class).connect(event -> {
+            String address = link.attribute("href");
+            if (address == null || event.getButtonId() != 0 || !event.isWasPressTarget()) return;
+            host.open(address);
+            event.stopPropagation();
+        });
+    }
+}

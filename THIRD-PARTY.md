@@ -276,6 +276,21 @@ shadow roots, sanitizer or incremental parsing.
 in `core/src/headlessTest/resources/com/crystalgui/html/html5lib-tests.zip` are html5lib-tests' (MIT) and
 web-platform-tests' (BSD-3-Clause), unchanged; they aren't in any jar.
 
+## The HTML Standard — what each tag looks like (BSD-3-Clause)
+
+`assets/crystalgui/html/html.css` and `core/src/main/java/com/crystalgui/html/element/HtmlHints.java` follow the
+standard's [Rendering](https://html.spec.whatwg.org/multipage/rendering.html) chapter — Copyright © WHATWG (Apple, Google,
+Mozilla, Microsoft), whose text is BSD-3-Clause where it is in source code. **Modified**: long selector lists written with
+`:is()`, no quirks mode, and form controls of our own.
+
+**Never port Blink's `html.css` or its `html_*_element.cc`: they are LGPL.** Chrome is only measured against.
+
+## Chromium — list bullets and shaded border colours (BSD-3-Clause)
+
+`core/src/main/java/com/crystalgui/widget/text/ListSymbol.java` follows Blink's `core/layout/list/list_marker.cc` and
+`TextFragmentPainter::PaintSymbol`, and `BoxPainter.shaded` follows `box_border_painter.cc`'s `CalculateInsetOutsetColor` —
+Copyright The Chromium Authors, licensed BSD-3-Clause. **Modified**: in Java, over this engine's boxes and canvas.
+
 ## Chromium — CSS shadow values (BSD-3-Clause)
 
 `core/src/main/java/com/crystalgui/style/property/visual/shadow/ShadowParser.java` ports Blink's

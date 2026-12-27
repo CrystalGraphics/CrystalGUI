@@ -3,11 +3,11 @@ package com.crystalgui.conformance;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
+import com.crystalgui.html.parser.HtmlParser;
+import com.crystalgui.html.tree.HtmlAttribute;
+import com.crystalgui.html.tree.HtmlNode;
 import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.UIElement;
 
@@ -37,46 +37,35 @@ record Markup(String tag, Map<String, String> attributes, List<Markup> children)
         }
     }
 
-    private static final Pattern TEMPLATE = Pattern.compile("<template[^>]*id=\"target-template\"[^>]*>(.*?)</template>", Pattern.DOTALL);
-    private static final Pattern UNSHOWN = Pattern.compile("(?s)<(script|style|template)\\b.*?</\\1>|<!--.*?-->");
-    private static final Pattern TAG = Pattern.compile("<(/?)([a-zA-Z][\\w-]*)((?:\\s+[\\w-]+(?:\\s*=\\s*(?:\"[^\"]*\"|'[^']*'|[^\\s>]+))?)*)\\s*/?>");
-    private static final Pattern ATTRIBUTE = Pattern.compile("([\\w-]+)(?:\\s*=\\s*(?:\"([^\"]*)\"|'([^']*)'|([^\\s>]+)))?");
-    private static final List<String> VOID = List.of("br", "img", "input", "hr", "meta", "link");
-
     /** The template's content, under a nameless root; null where {@code body} has no template. */
     static Markup template(String body) {
-        Matcher template = TEMPLATE.matcher(body);
-        return template.find() ? of(template.group(1)) : null;
+        HtmlNode template = template(HtmlParser.document(body));
+        return template == null ? null : new Markup("", Map.of(), elements(template.content()));
+    }
+
+    private static HtmlNode template(HtmlNode in) {
+        for (HtmlNode each : in.children()) {
+            if (each.is("template") && "target-template".equals(each.attribute("id"))) return each;
+            HtmlNode found = template(each);
+            if (found != null) return found;
+        }
+        return null;
     }
 
     /** {@code html}'s elements under a nameless root, its scripts, styles and comments left out. */
     static Markup of(String html) {
-        Markup root = new Markup("", Map.of(), new ArrayList<>());
-        List<Markup> open = new ArrayList<>(List.of(root));
-        Matcher tag = TAG.matcher(UNSHOWN.matcher(html).replaceAll(""));
-        while (tag.find()) {
-            String name = tag.group(2).toLowerCase(Locale.ROOT);
-            if (tag.group(1).equals("/")) {
-                for (int i = open.size() - 1; i > 0; i--) {
-                    if (open.get(i).tag.equals(name)) {
-                        open.subList(i, open.size()).clear();
-                        break;
-                    }
-                }
-                continue;
-            }
+        return new Markup("", Map.of(), elements(HtmlParser.fragment(html)));
+    }
+
+    private static List<Markup> elements(HtmlNode in) {
+        List<Markup> out = new ArrayList<>();
+        for (HtmlNode each : in.children()) {
+            if (each.kind() != HtmlNode.Kind.ELEMENT || each.is("script") || each.is("style") || each.is("template")) continue;
             Map<String, String> attributes = new HashMap<>();
-            Matcher attribute = ATTRIBUTE.matcher(tag.group(3));
-            while (attribute.find()) {
-                String value = attribute.group(2) != null ? attribute.group(2)
-                        : attribute.group(3) != null ? attribute.group(3) : attribute.group(4);
-                attributes.put(attribute.group(1), value == null ? "" : value);
-            }
-            Markup made = new Markup(name, attributes, new ArrayList<>());
-            open.get(open.size() - 1).children.add(made);
-            if (!VOID.contains(name)) open.add(made);
+            for (HtmlAttribute one : each.attributes()) attributes.put(one.name(), one.value());
+            out.add(new Markup(each.name(), attributes, elements(each)));
         }
-        return root;
+        return out;
     }
 
     /** Makes this root's elements inside {@code parent}. */
