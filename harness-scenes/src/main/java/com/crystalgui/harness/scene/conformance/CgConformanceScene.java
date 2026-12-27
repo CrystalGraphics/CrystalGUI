@@ -76,6 +76,8 @@ public class CgConformanceScene implements InteractiveSceneLifecycle {
     private CgRenderStage.Registration screen;
     private int reading, taken, frames;
     private long started, loading, drawing, slowest;
+    /** When a page last finished. Patience counts from here too: while others finish, what a page waits for is queued. */
+    private long progressed;
     /** Done once the jobs queued at startup have run: web fonts and data: drawings wait their turn behind them. */
     private CompletableFuture<Void> startup;
     private String slowestWhat = "";
@@ -194,7 +196,8 @@ public class CgConformanceScene implements InteractiveSceneLifecycle {
                     && page.ready()
                     && frame.picture() != null;
             if (!startup.isDone() && System.nanoTime() - started < STARTUP_MOST_NANOS) slot.since = System.nanoTime();
-            if (!done && (slot.age < CEILING || System.nanoTime() - slot.since < page.patienceNanos())) {
+            long waited = System.nanoTime() - Math.max(slot.since, progressed);
+            if (!done && (slot.age < CEILING || waited < page.patienceNanos())) {
                 if (slot.age >= FLOOR) slot.paintAt = System.nanoTime() + REPAINT_NANOS;
                 return;
             }
@@ -203,6 +206,7 @@ public class CgConformanceScene implements InteractiveSceneLifecycle {
         } catch (RuntimeException | StackOverflowError e) {
             results.failed(page.index(), e.toString());
         }
+        progressed = System.nanoTime();
         page.dispose();
         slot.page = null;
         slot.document = null;

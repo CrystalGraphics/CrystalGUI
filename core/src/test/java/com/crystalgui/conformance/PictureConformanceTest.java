@@ -140,7 +140,9 @@ public class PictureConformanceTest {
         }
         Map<Integer, Drawing> all = new LinkedHashMap<>();
         for (Drawing each : references.values()) all.put(each.index, each);
-        draw(out, recording, all, pages, flag, verdicts, chromes);
+        Set<String> failing = new HashSet<>();
+        for (String line : resource(name + "-failing.txt")) if (line.startsWith("  ")) failing.add(line.trim());
+        draw(out, recording, all, pages, failing, flag, verdicts, chromes);
 
         Set<String> notChrome = new HashSet<>(resource(name + "-not-chrome.txt"));
         List<String> found = new ArrayList<>();
@@ -252,22 +254,33 @@ public class PictureConformanceTest {
         if (code != 0) throw new IOException("Chrome couldn't be asked for its pictures");
     }
 
+    /** More lost than this is a change, not chance: they are not drawn a second time, which goes one by one. */
+    private static final int MOST_AGAIN = 200;
+
+    /** Whether a line of the results is a test that came out right: its reference's picture, and Chrome's where known. */
+    private static boolean right(String[] row, Drawing test) {
+        return row[1].equals("match") && (test.references.isEmpty() || row[5].equals("match") || row[5].equals("-")
+                || row[5].equals("chrome-fails"));
+    }
+
     /**
      * Each test's verdict by number. A harness that dies is started again on what is left; a page that was next when it
-     * died twice is failed, and the tests that name it. A test the harness calls {@code near} is drawn again at the
-     * end, alone: its verdict then is the same in every run.
+     * died twice is failed, and the tests that name it. Drawn again at the end, alone, where the verdict is the same in
+     * every run: a test the harness calls {@code near}, and one that is not among the {@code failing} but failed.
      */
     private static void draw(Path out, Path recording, Map<Integer, Drawing> references, Map<Integer, Drawing> tests,
-            String flag, Map<Integer, String> verdicts, Map<Integer, String> chromes) throws IOException, InterruptedException {
+            Set<String> failing, String flag, Map<Integer, String> verdicts, Map<Integer, String> chromes) throws IOException, InterruptedException {
         Path results = out.resolve("results.tsv"), log = out.resolve("run.log");
         List<String> launch = Files.readAllLines(Path.of(LAUNCH), StandardCharsets.UTF_8);
         Map<Integer, Integer> died = new HashMap<>();
         Set<Integer> dead = new HashSet<>();
         Map<Integer, Drawing> left = new LinkedHashMap<>(tests), near = new LinkedHashMap<>();
         boolean alone = false;
+        int again = 0;
         while (!left.isEmpty() || !near.isEmpty()) {
             if (left.isEmpty()) {
-                PROGRESS.println("  drawing again, alone, the " + near.size() + " that all but match or were taken with stand-ins");
+                PROGRESS.println("  drawing again, alone, the " + near.size()
+                        + " that all but match, were taken with stand-ins or used to come out right");
                 left.putAll(near);
                 near.clear();
                 alone = true;
@@ -298,6 +311,10 @@ public class PictureConformanceTest {
                 args.add(property + "alone=true");
                 // Glyphs then finish in the order they were asked for
                 args.add("-Dcrystalgraphics.job.threads=1");
+            } else {
+                // Gradle may hold this to a few cores, where fonts and data: drawings would share one worker with every glyph
+                args.add("-Dcrystalgraphics.job.threads=5");
+                args.add("-Dcrystalgraphics.job.backgroundThreads=4");
             }
             args.add("-Dcrystalgraphics.resourceOverrideDirs=" + out.resolve("assets"));
             // Listing the whole suite as a library's assets holds a worker for a minute, and web fonts wait behind it
@@ -324,7 +341,8 @@ public class PictureConformanceTest {
                     drawn.add(index);
                     Drawing test = left.remove(index);
                     if (test == null) continue;
-                    if (row[1].equals("near") && !alone) {
+                    boolean lost = !failing.isEmpty() && !failing.contains(test.path) && !right(row, test);
+                    if (!alone && (row[1].equals("near") || lost && ++again <= MOST_AGAIN)) {
                         near.put(index, test);
                         continue;
                     }
