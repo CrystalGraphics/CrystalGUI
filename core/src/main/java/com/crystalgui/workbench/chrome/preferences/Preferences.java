@@ -5,12 +5,12 @@ import com.crystalgui.core.settings.Settings;
 import com.crystalgui.core.settings.SettingsCategory;
 import com.crystalgui.core.settings.SettingsLayer;
 import com.crystalgui.core.settings.SettingsRegistry;
-import com.crystalgui.ui.box.Box;
+import com.crystalgraphics.platform.input.CgKeyCodes;
+import com.crystalgui.desktop.app.AppWindow;
+import com.crystalgui.desktop.app.FloatSpace;
+import com.crystalgui.desktop.app.WindowSpec;
 import com.crystalgui.ui.dom.UIElement;
-import com.crystalgui.ui.dom.UIDocument;
-import com.crystalgui.widget.overlay.Dialog;
-import com.crystalgui.widget.overlay.InputDialog;
-import com.crystalgui.widget.text.UIText;
+import com.crystalgui.widget.control.Button;
 import com.crystalgui.widget.config.ConfigForm;
 import com.crystalgui.widget.config.ConfiguratorPanel;
 import com.crystalgui.widget.config.PanelForm;
@@ -20,6 +20,7 @@ import com.crystalgui.core.search.SearchMatcher;
 import com.crystalgui.core.search.SearchQuery;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -36,13 +37,15 @@ import javax.annotation.Nullable;
  * groups. What is left here is the four questions only settings can answer: which ids to show, what a
  * query means, what a page contains, and how a section is titled.</p>
  *
- * <h3>A plain {@link Dialog} with a class, not a subclass of one</h3>
+ * <h3>A window the editor owns</h3>
  *
- * <p>It was a subclass, briefly, and every {@code dialog …} rule in the sheet stopped applying: a widget's
- * cascade identity is its <b>tag</b>, so {@code Preferences extends Dialog} is a {@code preferences}. The
- * symptom was a title bar with no height and a close button stretched across it — the same failure
- * {@code AGENTS.md} records for {@code Dropdown extends Button}, and the reason {@link NavigatorView}
- * composes a {@code SplitView} rather than extending one.</p>
+ * <pre>{@code
+ * Preferences preferences = new Preferences(settings);
+ * preferences.show(floats, "editor.tabs");   // or null for the first page
+ * }</pre>
+ *
+ * <p>It moves on its own, stays above the editor and closes with it. Its place and size are remembered under
+ * {@link #WINDOW_KEY}. Escape closes it while focus is inside.</p>
  *
  * <h3>Only what is writable at {@link SettingsLayer#USER}</h3>
  *
@@ -65,16 +68,29 @@ public final class Preferences {
 
     public static final String TITLE = "Preferences";
 
-    /** The variant class on the dialog. @see Preferences the class note on why this is not a tag */
-    public static final String DIALOG_CLASS = "preferences-dialog";
+    /** The name its place and size are remembered under. */
+    public static final String WINDOW_KEY = "crystalgui:preferences";
+
+    /** On its window's frame. */
+    public static final String WINDOW_CLASS = "preferences-window";
+
+    /** How big it opens the first time. */
+    public static final float WIDTH = 900f, HEIGHT = 680f;
 
     /** On each page, so the sheet can size it without reaching through the navigator. */
     public static final String PANEL_CLASS = "preferences-panel";
 
-    /** Shown for a category that holds no settings of its own. */
-    public static final String EMPTY_PAGE_TEXT = "Select a category";
+    /** On the page of a category with no settings of its own: a link to each category inside it. */
+    public static final String LINKS_CLASS = "preferences-links";
 
-    private final Dialog dialog = new Dialog(TITLE);
+    /** On each of those links. */
+    public static final String LINK_CLASS = "preferences-link";
+
+    /** The categories that come first, as in IntelliJ. The others follow in the order they were declared. */
+    private static final List<String> FIRST = List.of("appearance", "editor");
+
+    @Nullable
+    private AppWindow window;
     private final NavigatorView<String> navigator = new NavigatorView<>();
     private final Settings settings;
     private final List<Setting<?>> shown = new ArrayList<>();
@@ -82,8 +98,11 @@ public final class Preferences {
 
     public Preferences(Settings settings) {
         this.settings = settings;
-        dialog.addClass(DIALOG_CLASS);
-        dialog.getContent().append(navigator);
+        navigator.onKeyDown.connect(event -> {
+            if (window == null || event.getKeyCode() != CgKeyCodes.KEY_ESCAPE) return;
+            window.close();
+            event.stopPropagation();
+        });
 
         paths = new PathTreeSource(editableIds(), SettingsCategory::isPage, SettingsCategory::titleOf);
 
@@ -92,64 +111,31 @@ public final class Preferences {
         navigator.setTrailFunction(this::trailFor);
         navigator.setMatcher(this::matches);
         navigator.setPageFactory(this::buildPage);
-        navigator.setPlaceholder(new UIText(EMPTY_PAGE_TEXT));
 
         List<String> roots = paths.roots();
         if (!roots.isEmpty()) navigator.navigateTo(roots.get(0));
     }
 
-    /** Opens it centred and <b>not</b> modal. Escape closes it while focus is inside — see {@link Dialog}. */
-    public static Preferences open(UIDocument window, Settings settings) {
-        return open(window, settings, null);
+    /**
+     * Shows it on {@code page}, a category id such as {@code "editor.tabs"}, or where it was for null or a page nothing
+     * declares. Already open, it comes forward.
+     */
+    public void show(FloatSpace floats, @Nullable String page) {
+        if (page != null && SettingsCategory.isPage(page)) navigator.navigateTo(page);
+        if (window != null) {
+            window.activate();
+        } else {
+            window = floats.openOwned(WindowSpec.titled(TITLE).icon(iconOf(floats.main())).key(WINDOW_KEY).toolWindow().unmaximizable()
+                    .styled(WINDOW_CLASS).size(WIDTH, HEIGHT).centredOnOwner().content(navigator));
+            window.onClosed(() -> window = null);
+        }
+        navigator.giveFocus();
     }
 
-    /**
-     * As {@link #open(UIDocument, Settings)}, on {@code page} — a category id such as {@code "editor.tabs"} — for a
-     * command about one part of the settings. Null, or a page nothing declares, opens on the first.
-     */
-    public static Preferences open(UIDocument window, Settings settings, @Nullable String page) {
-        Preferences preferences = new Preferences(settings);
-        if (page != null && SettingsCategory.isPage(page)) preferences.navigator.navigateTo(page);
-        Dialog dialog = preferences.dialog;
-        window.addOverlay(dialog, null);
-        dialog.show();
-        // PROMOTED though not modal: `show` leaves a dialog in normal flow, and against a root that
-        // refuses public children that means a zero-sized overlay layer -- every position write then
-        // clamps to the corner and it can be neither centred, dragged nor resized.
-        window.promote(dialog);
-        dialog.onClosed.connect(() -> window.demote(dialog));
-        centre(window, dialog);
-        preferences.navigator.giveFocus();
-        return preferences;
-    }
-
-    /**
-     * Puts the dialog in the middle, once it has a size to be the middle of.
-     *
-     * <p>It cannot be done at open time: nothing has laid out, so the width is zero and the "centre" is
-     * the top-left corner. Held invisible for the frame in between rather than allowed to appear in the
-     * corner and jump — and the {@code opacity} candidate is <b>removed</b> rather than set back to 1, so
-     * the sheet keeps ownership of how a dialog appears.</p>
-     */
-    private static void centre(UIDocument window, Dialog dialog) {
-        // A CLASS, not a style write. The engine may not write into the cascade here at all, and the
-        // reason is the standing one: a resting value written from Java outranks every rule that would
-        // ever want to restyle it, so the hiding belongs in the sheet and this only says WHEN.
-        // Identical to InputDialog's prompt, which paid for it first.
-        dialog.setState(InputDialog.PLACING_STATE, true);
-        window.scheduler().afterLayout(dialog, (delta, self) -> {
-            Box box = dialog.box();
-            Box viewport = window.box();
-            if (dialog.document() == null) { self.disconnect(); return; }
-            if (box == null || viewport == null) return;
-            float width = box.width();
-            float height = box.height();
-            if (width <= 0f || height <= 0f) return;   // not laid out yet; look again next frame
-            dialog.moveTo(Math.max(0f, (viewport.width() - width) / 2f),
-                    Math.max(0f, (viewport.height() - height) / 2f));
-            dialog.setState(InputDialog.PLACING_STATE, false);
-            { self.disconnect(); return; }
-        });
+    /** The editor's own icon, as every window of an application shows it. */
+    @Nullable
+    private static String iconOf(@Nullable AppWindow over) {
+        return over == null || over.frame().application() == null ? null : over.frame().application().icon();
     }
 
     // ── The four settings-shaped questions ──────────────────────────────────────────────────────
@@ -160,6 +146,10 @@ public final class Preferences {
         for (Setting<?> setting : SettingsRegistry.get().all()) {
             if (setting.isWritableAt(SettingsLayer.USER)) ids.add(setting.getId());
         }
+        ids.sort(Comparator.comparingInt(id -> {
+            int at = FIRST.indexOf(id.split("[.]")[0]);
+            return at < 0 ? FIRST.size() : at;
+        }));
         return ids;
     }
 
@@ -227,13 +217,12 @@ public final class Preferences {
     /**
      * One page: the settings declared directly on this node, under a heading per section.
      *
-     * <p>Null when the node holds nothing of its own — a parent category whose settings all live in its
-     * children. {@link PageStack} shows the placeholder for those rather than an empty box.</p>
+     * <p>A category with no settings of its own gets a link to each category inside it.</p>
      */
     @Nullable
     private UIElement buildPage(String path) {
         List<String> ids = paths.idsDirectlyUnder(path);
-        if (ids.isEmpty()) return null;
+        if (ids.isEmpty()) return buildLinks(path);
 
         ConfiguratorPanel panel = new ConfiguratorPanel();
         panel.addClass(PANEL_CLASS);
@@ -250,6 +239,20 @@ public final class Preferences {
         return panel;
     }
 
+    private UIElement buildLinks(String path) {
+        UIElement links = new UIElement().addClass(LINKS_CLASS);
+        for (String child : paths.children(path)) {
+            Button link = new Button(paths.title(child));
+            link.addClass(LINK_CLASS);
+            link.attachListener(() -> {
+                navigator.tree().setExpanded(path, true);
+                navigator.navigateTo(child);
+            });
+            links.append(link);
+        }
+        return links;
+    }
+
     /** A declared title if the section has one, else the segment made legible. */
     private static String sectionTitle(String path, String section) {
         String declared = SettingsCategory.titleOf(path + "." + section);
@@ -259,8 +262,10 @@ public final class Preferences {
 
     // ── Parts ───────────────────────────────────────────────────────────────────────────────────
 
-    public Dialog dialog() {
-        return dialog;
+    /** Its window while it is open, or null. */
+    @Nullable
+    public AppWindow window() {
+        return window;
     }
 
     public Settings settings() {

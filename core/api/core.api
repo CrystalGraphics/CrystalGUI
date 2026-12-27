@@ -6345,6 +6345,8 @@ com/crystalgui/desktop/app/WindowSpec
   extends java/lang/Object
   method public at (FF)Lcom/crystalgui/desktop/app/WindowSpec;
   method public background ()Lcom/crystalgui/desktop/app/WindowSpec;
+  method public centred ()Z
+  method public centredOnOwner ()Lcom/crystalgui/desktop/app/WindowSpec;
   method public classes ()Ljava/util/List;
   method public content ()Lcom/crystalgui/ui/dom/UIElement;
   method public content (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/desktop/app/WindowSpec;
@@ -19482,6 +19484,7 @@ com/crystalgui/ui/dom/UIDocument
   method public promotionHost (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/ui/dom/UIElement;
   method public removeDataProvider (Lcom/crystalgui/core/data/DataProvider;)V
   method public require (Ljava/lang/String;)V
+  method public runHeld (Ljava/lang/Runnable;)Z
   method public scheduler ()Lcom/crystalgui/ui/service/FrameScheduler;
   method public scopeProviders ()Ljava/util/List;
   method public selection ()Lcom/crystalgui/ui/service/TextSelection;
@@ -19513,6 +19516,7 @@ com/crystalgui/ui/dom/UIDocument$Owner
   access public,abstract,interface
   extends java/lang/Object
   method public compositesMotion ()Z
+  method public runHeld (Ljava/lang/Runnable;)Z
   method public,abstract execute (Ljava/lang/Runnable;)V
   method public,abstract isCurrent ()Z
   method public,abstract name ()Ljava/lang/String;
@@ -26063,6 +26067,7 @@ com/crystalgui/workbench/Workbench
   method public setJobScheduler (Lcom/crystalgui/core/async/JobScheduler;)Lcom/crystalgui/workbench/Workbench;
   method public setQuickOpen (Lcom/crystalgui/workbench/chrome/palette/QuickPick;)Lcom/crystalgui/workbench/Workbench;
   method public showPanel (Ljava/lang/String;)Z
+  method public showPreferences (Lcom/crystalgui/core/settings/Settings;Ljava/lang/String;)Lcom/crystalgui/workbench/chrome/preferences/Preferences;
   method public statusBar ()Lcom/crystalgui/core/notify/StatusBar;
   method public statusBarView ()Lcom/crystalgui/workbench/chrome/status/StatusBarView;
   method public stripe (Lcom/crystalgui/workbench/stripe/StripeRail;)Lcom/crystalgui/workbench/stripe/StripeView;
@@ -26341,6 +26346,7 @@ com/crystalgui/workbench/chrome/preferences/NavigatorView
   field public,static,final NODE_CLASS Ljava/lang/String;
   field public,static,final SEARCH_CLASS Ljava/lang/String;
   field public,static,final SIDEBAR_CLASS Ljava/lang/String;
+  field public,static,final TOP_STATE Ljava/lang/String;
   method protected connected ()V
   method public <init> ()V
   method public breadcrumbs ()Lcom/crystalgui/workbench/chrome/status/Breadcrumbs;
@@ -26364,19 +26370,22 @@ com/crystalgui/workbench/chrome/preferences/NavigatorView
 com/crystalgui/workbench/chrome/preferences/Preferences
   access public,final
   extends java/lang/Object
-  field public,static,final DIALOG_CLASS Ljava/lang/String;
-  field public,static,final EMPTY_PAGE_TEXT Ljava/lang/String;
+  field public,static,final HEIGHT F
+  field public,static,final LINKS_CLASS Ljava/lang/String;
+  field public,static,final LINK_CLASS Ljava/lang/String;
   field public,static,final PANEL_CLASS Ljava/lang/String;
   field public,static,final TITLE Ljava/lang/String;
+  field public,static,final WIDTH F
+  field public,static,final WINDOW_CLASS Ljava/lang/String;
+  field public,static,final WINDOW_KEY Ljava/lang/String;
   method public <init> (Lcom/crystalgui/core/settings/Settings;)V
-  method public dialog ()Lcom/crystalgui/widget/overlay/Dialog;
   method public navigator ()Lcom/crystalgui/workbench/chrome/preferences/NavigatorView;
   method public page ()Lcom/crystalgui/ui/dom/UIElement;
   method public paths ()Lcom/crystalgui/core/collection/tree/PathTreeSource;
   method public settings ()Lcom/crystalgui/core/settings/Settings;
+  method public show (Lcom/crystalgui/desktop/app/FloatSpace;Ljava/lang/String;)V
   method public shownSettings ()Ljava/util/List;
-  method public,static open (Lcom/crystalgui/ui/dom/UIDocument;Lcom/crystalgui/core/settings/Settings;)Lcom/crystalgui/workbench/chrome/preferences/Preferences;
-  method public,static open (Lcom/crystalgui/ui/dom/UIDocument;Lcom/crystalgui/core/settings/Settings;Ljava/lang/String;)Lcom/crystalgui/workbench/chrome/preferences/Preferences;
+  method public window ()Lcom/crystalgui/desktop/app/AppWindow;
 com/crystalgui/workbench/chrome/problems/ProblemsCommands
   access public,final
   extends java/lang/Object
@@ -27797,6 +27806,7 @@ com/crystalgui/workbench/toolwindow/ToolWindowManager
   method public floatPanel (Ljava/lang/String;FFLcom/crystalgui/workbench/toolwindow/ToolWindowType;)V
   method public floatPanelUnder (Ljava/lang/String;FF)V
   method public floatingGeometryOf (Ljava/lang/String;)Lcom/crystalgui/workbench/toolwindow/ToolWindowState$Bounds;
+  method public floats (Lcom/crystalgui/ui/dom/UIDocument;Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/desktop/app/FloatSpace;
   method public groupOf (Lcom/crystalgui/workbench/region/DockRegion;Lcom/crystalgui/workbench/region/RegionSide;)Ljava/util/List;
   method public hidden ()Ljava/util/List;
   method public hidePanel (Ljava/lang/String;)Z

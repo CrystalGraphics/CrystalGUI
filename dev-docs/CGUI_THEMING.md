@@ -624,8 +624,11 @@ Islands Dark's own colours.
 | `--motion-move-fast` | `150ms ease-out` | base.css |
 | `--motion-move-slow` | `350ms cubic-bezier(0, 0, 0, 1)` | base.css |
 | `--nav-arrow-fg` | `var(--fg-secondary)` | base.css |
-| `--nav-label-fg` | `var(--fg-secondary)` | base.css |
-| `--nav-sidebar-bg` | `var(--surface-panel)` | base.css |
+| `--nav-bg` | `var(--surface-panel)` | base.css |
+| `--nav-divider` | `var(--surface-base)` | base.css |
+| `--nav-fg` | `color-mix(in srgb, var(--fg) 93%, var(--surface-panel))` | base.css |
+| `--nav-link-fg` | `color-mix(in srgb, var(--accent-hover) 78%, var(--fg))` | base.css |
+| `--nav-selected-bg` | `var(--accent-soft)` | base.css |
 | `--notification-bg` | `var(--surface-base)` | base.css |
 | `--notification-close-fg` | `var(--fg-hint)` | base.css |
 | `--notification-close-hover-bg` | `var(--hover-bg)` | base.css |

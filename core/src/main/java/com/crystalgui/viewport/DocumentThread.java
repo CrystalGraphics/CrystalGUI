@@ -270,6 +270,13 @@ abstract class DocumentThread implements UIDocument.Owner {
         }
 
         @Override
+        public boolean runHeld(Runnable work) {
+            if (sequence.runningThread() != Thread.currentThread()) return false;
+            sequence.runNow(work);
+            return true;
+        }
+
+        @Override
         void run(Runnable work) {
             sequence.runNow(work);
         }

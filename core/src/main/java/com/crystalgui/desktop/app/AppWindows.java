@@ -9,6 +9,7 @@ import java.util.List;
 import javax.annotation.Nullable;
 
 import com.crystalgui.desktop.Desktop;
+import com.crystalgui.desktop.window.WindowBounds;
 import com.crystalgui.desktop.window.WindowFrame;
 
 /**
@@ -140,6 +141,11 @@ public final class AppWindows {
         else frame.setTheme(desktop.applicationHost().themeFor(frame));
         if (spec.width() > 0 && spec.height() > 0) frame.resizeTo(spec.width(), spec.height());
         if (spec.placed()) frame.moveTo(spec.left(), spec.top());
+        else if (spec.centred() && spec.owner() != null) {
+            WindowBounds over = spec.owner().frame().bounds(spec.width(), spec.height());
+            frame.moveTo(Math.max(0f, over.left() + (over.width() - spec.width()) / 2f),
+                    Math.max(0f, over.top() + (over.height() - spec.height()) / 2f));
+        }
         desktop.addWindow(frame, spec.takesFocus());
         if (client != null) {
             document.showPopupsIn(desktop.home());
