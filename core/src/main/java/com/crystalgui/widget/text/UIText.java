@@ -1113,7 +1113,10 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
     }
 
     private CgDecorationRules decorationRules() {
-        if (ownDecorations().isEmpty()) return CgDecorationRules.DEFAULT;
+        if (ownDecorations().isEmpty()) {
+            // The first text of a line stands for it, and a link further along has its gaps all the same
+            return new CgDecorationRules(computedStyle().get(StylePropertyRegistry.TEXT_DECORATION_SKIP_INK), 0f, 0f);
+        }
         DecorationInset inset = ownDecoration(StylePropertyRegistry.TEXT_DECORATION_INSET);
         float basis = decoratingWidth();
         return new CgDecorationRules(computedStyle().get(StylePropertyRegistry.TEXT_DECORATION_SKIP_INK),

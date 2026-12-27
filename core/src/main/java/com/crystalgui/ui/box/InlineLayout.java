@@ -714,7 +714,7 @@ final class InlineLayout {
                     continue;
                 }
                 padded(content.inlineSpans(text.length(), piece), part.before() / zoom, part.after() / zoom, part.drop(),
-                        web(run) ? extent(run, item) : null, spans);
+                        web(run) ? extent(run, item) : null, part.drop() - raisedInside(run, item), decoratedSize(run, item), spans);
                 text.append(piece);
             } else {
                 CgInlineBox held;
@@ -813,15 +813,36 @@ final class InlineLayout {
         return extent;
     }
 
-    /** {@code spans} with room before the first and after the last, {@code drop} lower, as tall as {@code extent}. */
+    /** How much of what raises {@code item}'s words is inside the element whose underline is on them, which so doesn't rise with them. */
+    private static float raisedInside(Run run, Box item) {
+        float inside = 0f;
+        for (Box at = item; at != null && at != run.container; at = at.host()) {
+            if (!at.node.computedStyle().get(StylePropertyRegistry.TEXT_DECORATION_LINE).isEmpty()) return inside;
+            inside += drop(at);
+        }
+        return inside;
+    }
+
+    /** How big the text of the element whose underline is on {@code item}'s words is, against theirs. */
+    private static float decoratedSize(Run run, Box item) {
+        for (Box at = item; at != null && at != run.container; at = at.host()) {
+            ComputedStyle style = at.node.computedStyle();
+            if (style.get(StylePropertyRegistry.TEXT_DECORATION_LINE).isEmpty()) continue;
+            float own = item.node.computedStyle().get(StylePropertyRegistry.FONT_SIZE);
+            return own > 0f ? style.get(StylePropertyRegistry.FONT_SIZE) / own : 1f;
+        }
+        return 1f;
+    }
+
+    /** {@code spans} with room before the first and after the last, {@code drop} lower, as tall as {@code extent}, their lines {@code decorated} lower and {@code scale} as big. */
     private static void padded(List<CgStyleSpan> spans, float before, float after, float drop, @Nullable CgInlineExtent extent,
-                               List<CgStyleSpan> out) {
+                               float decorated, float scale, List<CgStyleSpan> out) {
         for (int i = 0; i < spans.size(); i++) {
             CgStyleSpan span = spans.get(i);
             float start = i == 0 ? before : 0f, end = i == spans.size() - 1 ? after : 0f;
-            out.add(start == 0f && end == 0f && drop == 0f && extent == null ? span : new CgStyleSpan(span.start(), span.end(), span.weight(), span.italic(),
+            out.add(start == 0f && end == 0f && drop == 0f && decorated == 0f && scale == 1f && extent == null ? span : new CgStyleSpan(span.start(), span.end(), span.weight(), span.italic(),
                     span.oblique(), span.decorations(), span.argbColor(), span.fontFeatures(), span.baselineShift() + drop,
-                    span.decorationArgb(), span.family(), span.box(), start, end, span.palette(), extent));
+                    span.decorationArgb(), span.family(), span.box(), start, end, span.palette(), extent, decorated, scale));
         }
     }
 
