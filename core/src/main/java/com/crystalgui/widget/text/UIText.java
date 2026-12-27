@@ -1,5 +1,6 @@
 package com.crystalgui.widget.text;
 
+import com.crystalgui.render.image.CgUiImagePainter;
 import com.crystalgui.style.property.visual.shadow.ShadowList;
 import com.crystalgui.ui.box.InlineText;
 import com.crystalgui.ui.dom.UIDocument;
@@ -9,6 +10,7 @@ import com.crystalgui.ui.data.UiDataKeys;
 import com.crystalgui.core.data.DataKey;
 import com.crystalgui.core.data.DataProvider;
 import com.crystalgui.ui.service.SelectableText;
+import com.crystalgraphics.api.vector.CgCornerRadii;
 import com.crystalgraphics.text.layout.CgWebLineBreaks;
 import com.crystalgraphics.api.text.CgCjkRules;
 import com.crystalgraphics.api.text.CgDecorationRules;
@@ -2012,8 +2014,18 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
         if (style == null || width <= 0f) return;
         int background = style.backgroundColor();
         if ((background >>> 24) == 0) return;
-        ctx.canvas().fill(x, y, width, height, background);
+        CgCornerRadii corners = style.cornerRadii(width, height);
+        if (corners == null) {
+            ctx.canvas().fill(x, y, width, height, background);
+            return;
+        }
+        if (roundedBands == null) roundedBands = new CgUiImagePainter();
+        roundedBands.fill(ctx, background, x, y, width, height).radii(corners).draw();
     }
+
+    /** For a band with a border-radius; most text never has one. */
+    @Nullable
+    private CgUiImagePainter roundedBands;
 
     // ── Ellipsis ─────────────────────────────────────────────────────────────
 
