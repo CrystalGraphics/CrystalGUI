@@ -4632,6 +4632,7 @@ com/crystalgui/core/command/ActionIcons
   field public,static,final JAVA_CLASS Ljava/lang/String;
   field public,static,final JAVA_FILE Ljava/lang/String;
   field public,static,final LOCATE Ljava/lang/String;
+  field public,static,final LOOP Ljava/lang/String;
   field public,static,final MESH_CAPSULE Ljava/lang/String;
   field public,static,final MESH_CUBE Ljava/lang/String;
   field public,static,final MESH_CUSTOM Ljava/lang/String;
@@ -4645,6 +4646,7 @@ com/crystalgui/core/command/ActionIcons
   field public,static,final PAUSE Ljava/lang/String;
   field public,static,final PIXEL_GRID Ljava/lang/String;
   field public,static,final PLAY Ljava/lang/String;
+  field public,static,final PREVIEW_BELOW Ljava/lang/String;
   field public,static,final PREVIEW_ONLY Ljava/lang/String;
   field public,static,final PREVIOUS_FRAME Ljava/lang/String;
   field public,static,final REDO Ljava/lang/String;
@@ -4688,11 +4690,13 @@ com/crystalgui/core/command/Command
   method public iconFor (Lcom/crystalgui/core/command/CommandContext;)Ljava/lang/String;
   method public isCheckable ()Z
   method public isEnabled (Lcom/crystalgui/core/command/CommandContext;)Z
+  method public isRepeating ()Z
   method public isShown (Lcom/crystalgui/core/command/CommandContext;)Z
   method public isToggled (Lcom/crystalgui/core/command/CommandContext;)Z
   method public labelFor (Lcom/crystalgui/core/command/CommandContext;)Ljava/lang/String;
   method public menu (Lcom/crystalgui/core/command/MenuId;Ljava/lang/String;I)Lcom/crystalgui/core/command/Command;
   method public menus ()Ljava/util/List;
+  method public repeats ()Lcom/crystalgui/core/command/Command;
   method public run (Ljava/lang/Runnable;)Lcom/crystalgui/core/command/Command;
   method public run (Ljava/util/function/Consumer;)Lcom/crystalgui/core/command/Command;
   method public runWithData (Ljava/util/function/Consumer;)Lcom/crystalgui/core/command/Command;
@@ -7147,6 +7151,7 @@ com/crystalgui/document/BytesDocumentModel
   extends com/crystalgui/document/AbstractDocumentModel
   method public <init> ([B)V
   method public adopt ([B)V
+  method public bytes ()[B
   method public encode ()[B
   method public size ()I
 com/crystalgui/document/Document
@@ -21421,6 +21426,7 @@ com/crystalgui/widget/composite/ActionButton
   method public description (Ljava/lang/String;)Lcom/crystalgui/widget/composite/ActionButton;
   method public hint (Ljava/lang/String;Ljava/lang/String;)Lcom/crystalgui/widget/composite/ActionButton;
   method public icon (Ljava/lang/String;)Lcom/crystalgui/widget/composite/ActionButton;
+  method public isMenuOpen ()Z
   method public opensMenu ()Z
   method public refreshEnabled ()V
   method public tooltip ()Lcom/crystalgui/widget/overlay/Tooltip;
@@ -22331,6 +22337,7 @@ com/crystalgui/widget/control/Slider
   method public setRange (FF)Lcom/crystalgui/widget/control/Slider;
   method public setStep (F)Lcom/crystalgui/widget/control/Slider;
   method public setValue (F)Lcom/crystalgui/widget/control/Slider;
+  method public valueAt (FF)F
   method public webDefaultsFor ()Lcom/crystalgui/ui/dom/Name;
 com/crystalgui/widget/control/Switch
   access public
@@ -25493,6 +25500,7 @@ com/crystalgui/widget/texteditor/TextEditor
   method public langFeatures ()Lcom/crystalgui/widget/texteditor/lang/EditorLanguageFeatures;
   method public language ()Lcom/crystalgui/text/syntax/Language;
   method public languageServices ()Lcom/crystalgui/text/lang/LanguageServices;
+  method public letGoOfBuffer ()V
   method public lineHeight ()F
   method public linesLayer ()Lcom/crystalgui/ui/dom/UIElement;
   method public markHighlightsDirty ()V
@@ -26364,6 +26372,7 @@ com/crystalgui/workbench/WorkbenchSettings
   field public,static,final EDITOR_SCHEME Lcom/crystalgui/core/settings/Setting;
   field public,static,final EDITOR_TABS_PAGE Ljava/lang/String;
   field public,static,final FOLDING Lcom/crystalgui/core/settings/Setting;
+  field public,static,final PREVIEW_BELOW Lcom/crystalgui/core/settings/Setting;
   field public,static,final PREVIEW_LAYOUT Lcom/crystalgui/core/settings/Setting;
   field public,static,final RESTORE_SESSION Lcom/crystalgui/core/settings/Setting;
   field public,static,final RESTORE_VIEW_STATE Lcom/crystalgui/core/settings/Setting;
@@ -26379,7 +26388,9 @@ com/crystalgui/workbench/WorkbenchSettings
   method public,static applyTo (Lcom/crystalgui/workbench/Workbench;Lcom/crystalgui/widget/texteditor/TextEditor;)V
   method public,static declare ()V
   method public,static install (Lcom/crystalgui/workbench/Workbench;Lcom/crystalgui/core/settings/Settings;)V
+  method public,static keepPreviewBelow (Lcom/crystalgui/workbench/Workbench;Z)V
   method public,static keepPreviewLayout (Lcom/crystalgui/workbench/Workbench;Lcom/crystalgui/workbench/preview/PreviewLayout;)V
+  method public,static previewBelow (Lcom/crystalgui/workbench/Workbench;)Z
   method public,static previewLayout (Lcom/crystalgui/workbench/Workbench;)Lcom/crystalgui/workbench/preview/PreviewLayout;
   method public,static sortOrder (Lcom/crystalgui/workbench/Workbench;)Lcom/crystalgui/workbench/explorer/WorkspaceTreeSource$SortOrder;
   method public,static tabOverflow (Lcom/crystalgui/workbench/Workbench;)Lcom/crystalgui/widget/layout/TabView$TabOverflow;
@@ -27770,6 +27781,7 @@ com/crystalgui/workbench/preview/PictureCommands
   field public,static,final COPY_SIZE Ljava/lang/String;
   field public,static,final FIT Ljava/lang/String;
   field public,static,final GRID Ljava/lang/String;
+  field public,static,final LOOP Ljava/lang/String;
   field public,static,final MENU Lcom/crystalgui/core/command/MenuId;
   field public,static,final NEXT_FRAME Ljava/lang/String;
   field public,static,final PLAY Ljava/lang/String;
@@ -27817,14 +27829,16 @@ com/crystalgui/workbench/preview/PreviewSplit
   field public,static,final CLASS Ljava/lang/String;
   field public,static,final SPLIT Lcom/crystalgui/core/data/DataKey;
   implements com/crystalgui/document/DocumentEditor
-  method public <init> (Lcom/crystalgui/workbench/editor/TextEditorView;Lcom/crystalgui/document/DocumentEditor;Lcom/crystalgui/workbench/preview/PreviewLayout;Ljava/util/function/Consumer;)V
+  method public <init> (Lcom/crystalgui/workbench/editor/TextEditorView;Lcom/crystalgui/document/DocumentEditor;Lcom/crystalgui/workbench/preview/PreviewLayout;Ljava/util/function/Consumer;ZLjava/util/function/Consumer;)V
   method public activated (Z)V
   method public choose (Lcom/crystalgui/workbench/preview/PreviewLayout;)V
   method public disposeView ()V
+  method public isStacked ()Z
   method public layout ()Lcom/crystalgui/workbench/preview/PreviewLayout;
   method public preview ()Lcom/crystalgui/document/DocumentEditor;
   method public readViewState (Lcom/crystalgraphics/serialization/CgStateMap;)V
   method public setReadOnly (Z)V
+  method public setStacked (Z)V
   method public showText ()V
   method public text ()Lcom/crystalgui/workbench/editor/TextEditorView;
   method public view ()Lcom/crystalgui/ui/dom/UIElement;
