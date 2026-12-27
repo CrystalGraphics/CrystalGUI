@@ -74,12 +74,12 @@ final class TurnedLayout {
     }
 
     /**
-     * Whether {@code box} is a vertical subgrid of a horizontal grid: it is laid out on the screen's axes, to share its
-     * container's tracks, so its rows are the engine's columns.
+     * Whether {@code box} is a subgrid crossing its container's grid, vertical in a horizontal one or the reverse: it is
+     * laid out on the container's axes, to share its tracks, so its rows are the engine's columns.
      */
     static boolean swapsGrid(Box box, ComputedStyle computed) {
         return computed.get(LayoutProperties.WRITING_MODE).isVertical()
-                && (box.naturalHost == null || box.naturalHost.writing == null)
+                != (box.naturalHost != null && box.naturalHost.writing != null)
                 && (computed.get(LayoutProperties.GRID_TEMPLATE_ROWS).subgrid() != null
                 || computed.get(LayoutProperties.GRID_TEMPLATE_COLUMNS).subgrid() != null);
     }

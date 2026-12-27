@@ -1275,6 +1275,11 @@ public final class BoxTree {
             box.bridge.gridAxes(TurnedLayout.swapsGrid(box, computed),
                     box.naturalHost != null && box.naturalHost.bridge.swapsGrid());
             BoxStyle.apply(box.bridge, computed, hosted, box.mirrorRoot);
+            // A horizontal subgrid of a vertical grid: its columns are the engine's rows, which stack the container's way
+            if (box.bridge.swapsGrid() && !computed.get(LayoutProperties.WRITING_MODE).isVertical()) {
+                box.bridge.setGridRowsReversed(TurnedLayout.rightToLeft(box.naturalHost.writing)
+                        != (computed.get(LayoutProperties.DIRECTION) == TaffyDirection.RTL));
+            }
             // A picture is a replaced element, which a container on the web's layout doesn't stretch
             Box host = box.host();
             box.bridge.style.itemIsReplaced = box.node instanceof UIImage && host != null
