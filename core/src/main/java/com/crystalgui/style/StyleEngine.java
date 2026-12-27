@@ -2386,6 +2386,7 @@ public final class StyleEngine {
     private Match match(Styleable element, ResolvedTheme theme, SelectorMatcher matcher) {
         if (element.generatedFor() != null) return matchGenerated(element, element.generatedFor(), theme, matcher);
         MatchBuilder matched = new MatchBuilder();
+        if (element.isTextNode()) return matched.build(theme);
         Styleable host = element.shadowHost();
         StyleScope own = element.ownShadow();
         List<Styleable> slots = Collections.emptyList();

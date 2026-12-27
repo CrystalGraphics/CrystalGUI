@@ -547,7 +547,7 @@ public abstract class UINode implements KeymapScope, SettingsScope, StyleScope, 
             int at = children.indexOf(child);
             children.remove(at);
             childMoved(child, at, false);
-            child.ambient = false;
+            child.ambient = child.isTextNode();
             child.parent = null;
             inheritanceMoved();
             child.detached();

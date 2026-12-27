@@ -39,6 +39,7 @@ import com.crystalgui.style.property.visual.transform.Transform;
 import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.style.Styleable;
+import com.crystalgui.style.property.visual.text.GeneratedContent;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.dom.ScrollControls;
 import dev.vfyjxf.taffy.util.MeasureFunc;
@@ -320,8 +321,10 @@ public final class BoxTree {
             root.bridge.setDisplay(TaffyDisplay.BLOCK);
         }
         if (viewportMoved) taffy.markDirty(root.taffyId);
-        if (!inline.isEmpty()) inline.measureBoxes(taffy, this::read);
+        boolean measured = !inline.isEmpty() && inline.measureBoxes(taffy, this::read);
         turned.measure(taffy, width, height);
+        // Measured, and as big as it was: nothing else is laid out again, and reading it lost its place in the line
+        if (measured && !taffy.isDirty(root.taffyId)) inline.place(taffy);
         if (taffy.isDirty(root.taffyId)) {
             long computed = CgTrace.stamp(UiTrace.FRAME);
             if (!tables.isEmpty()) tables.unpin(taffy);
@@ -748,7 +751,7 @@ public final class BoxTree {
             }
             if (box.holdsFixed != null) under.addAll(box.holdsFixed);
         }
-        NodeId[] wanted = inline.children(taffy, box, under);
+        NodeId[] wanted = AnonymousTables.wrap(taffy, box, under, inline.children(taffy, box, under));
         if (!turned.isEmpty()) wanted = TurnedLayout.withProxies(under, wanted);
         if (moved) wanted = withStands(box, wanted);
         if (!sameChildren(box.taffyId, wanted)) taffy.setChildren(box.taffyId, wanted);
@@ -792,6 +795,8 @@ public final class BoxTree {
     private boolean wantsOut(Box box) {
         if (box == root || box.naturalHost == null || box.hostOverride != null || boxes.get(box.node) != box) return false;
         if (isFixed(box)) return true;
+        // A marker hangs beside its own item, whatever the item is placed against
+        if (box.node.isPseudo(GeneratedContent.MARKER)) return false;
         // An absolute box in a static one
         return box.node.computedStyle().get(LayoutProperties.POSITION) == TaffyPosition.ABSOLUTE
                 && box.naturalHost.isStatic() && !box.naturalHost.containsFixed();
@@ -1084,6 +1089,7 @@ public final class BoxTree {
         ruled.remove(box);
         tables.removed(box);
         inline.removed(taffy, box);
+        AnonymousTables.drop(taffy, box);
         if (box == root) root = null;
     }
 
@@ -1351,6 +1357,7 @@ public final class BoxTree {
             box.read = true;
             readBoxes++;
         }
+        AnonymousTables.moved(taffy, box);
         for (int ci = 0; ci < box.hosted.size(); ci++) read(box.hosted.get(ci));
         taffy.acknowledgeSubtree(id);
     }
@@ -1366,6 +1373,11 @@ public final class BoxTree {
                 x += taffy.getLayout(column).location().x;
                 y += taffy.getLayout(column).location().y;
             }
+        }
+        NodeId table = AnonymousTables.around(box);
+        if (table != null) {
+            x += taffy.getLayout(table).location().x;
+            y += taffy.getLayout(table).location().y;
         }
         float width = layout.size().width, height = layout.size().height;
         float contentWidth = layout.contentSize().width, contentHeight = layout.contentSize().height;

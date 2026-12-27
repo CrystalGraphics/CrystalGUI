@@ -121,6 +121,8 @@ public final class Box {
     @Nullable InlineLayout.Run inlineRun;
     /** A {@code display: ruby} element's columns, each a node of the layout engine's between it and what it holds. */
     @Nullable List<RubyLayout.Column> rubyColumns;
+    /** The tables round what it has of a table with none, on the web's layout; null for no such. */
+    @Nullable List<AnonymousTables.Held> anonymousTables;
     /**
      * Where an inline element lies on each line, when on more than one: x, y, width, height for each, in device pixels
      * from this box's origin. Its rectangle is their union, and only these are painted and hit.

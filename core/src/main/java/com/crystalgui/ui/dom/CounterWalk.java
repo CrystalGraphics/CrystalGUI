@@ -82,7 +82,9 @@ final class CounterWalk implements GeneratedContent.Counting {
         if (style.get(StylePropertyRegistry.INLINE_DISPLAY) == InlineDisplay.LIST_ITEM) {
             Counter counter = innermost(LIST_ITEM);
             if (counter == null || counter.depth < depth - 1) counter = make(LIST_ITEM, 0);
-            if (style.get(StylePropertyRegistry.COUNTER_INCREMENT).changes().stream().noneMatch(c -> c.name().equals(LIST_ITEM))) {
+            // Its own set comes after the one it adds, so it stands
+            if (style.get(StylePropertyRegistry.COUNTER_INCREMENT).changes().stream().noneMatch(c -> c.name().equals(LIST_ITEM))
+                    && style.get(StylePropertyRegistry.COUNTER_SET).changes().stream().noneMatch(c -> c.name().equals(LIST_ITEM))) {
                 counter.value++;
             }
             text = markerText(style.get(WebCompat.LIST_STYLE_TYPE), counter.value);

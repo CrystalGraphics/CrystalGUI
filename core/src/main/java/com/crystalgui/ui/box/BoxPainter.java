@@ -2312,6 +2312,11 @@ public final class BoxPainter {
     /** Draws {@code draw} with the box's border, each side its own width, colour and line style. */
     private static void bordered(CgUiImagePainter.Draw draw, CgUiPaintContext ctx, Box box, ComputedStyle style,
                                  @Nullable CgCornerRadii corners) {
+        if (CollapsedBorders.of(box)) {
+            draw.draw();
+            CollapsedBorders.paint(ctx.canvas(), box);
+            return;
+        }
         FloatRect b = box.border();
         if (b.left <= 0f && b.top <= 0f && b.right <= 0f && b.bottom <= 0f) {
             draw.draw();
@@ -2345,17 +2350,30 @@ public final class BoxPainter {
 
     /**
      * A side of {@code inset} or {@code outset}: lit from the top left, so {@code inset} darkens the top and left and
-     * {@code outset} the others. Chromium's {@code Color::Dark}, from {@code color.cc} (BSD-3-Clause).
+     * lights the others, and {@code outset} the other way. Chromium's {@code CalculateInsetOutsetColor}, from
+     * {@code box_border_painter.cc}, and {@code Color::Light} and {@code Dark}, from {@code color.cc} (BSD-3-Clause).
      */
     static int shaded(int argb, BorderStyle style, boolean topLeft) {
         if (style != BorderStyle.INSET && style != BorderStyle.OUTSET) return argb;
-        if ((style == BorderStyle.INSET) != topLeft) return argb;
+        boolean darken = (style == BorderStyle.INSET) == topLeft;
+        float light = 0.2126f * linear(argb >> 16) + 0.7152f * linear(argb >> 8) + 0.0722f * linear(argb);
+        // Near black there is nothing darker, so both are lit, one more than the other
+        if (light <= 0.014443844f) return darken ? lit(argb, 0.33f) : lit(lit(argb, 0.33f), 0.33f);
+        return darken ? lit(argb, -0.33f) : light > 0.83077f ? argb : lit(argb, 0.33f);
+    }
+
+    private static float linear(int channel) {
+        float c = (channel & 0xFF) / 255f;
+        return c <= 0.04045f ? c / 12.92f : (float) Math.pow((c + 0.055f) / 1.055f, 2.4f);
+    }
+
+    /** {@code argb} with its brightest channel {@code by} brighter, and the others in proportion. */
+    private static int lit(int argb, float by) {
         int r = argb >> 16 & 0xFF, g = argb >> 8 & 0xFF, b = argb & 0xFF;
-        // Black has nothing to darken: Chromium shows a dim gray there
-        if (r == 0 && g == 0 && b == 0) return argb & 0xFF000000 | 0x545454;
         float v = Math.max(r, Math.max(g, b)) / 255f;
-        float by = Math.max(0f, (v - 0.33f) / v);
-        return argb & 0xFF000000 | Math.round(r * by) << 16 | Math.round(g * by) << 8 | Math.round(b * by);
+        if (v == 0f) return by < 0f ? argb : argb & 0xFF000000 | 0x545454;
+        float times = Math.min(1f, Math.max(0f, v + by)) / v;
+        return argb & 0xFF000000 | Math.round(r * times) << 16 | Math.round(g * times) << 8 | Math.round(b * times);
     }
 
     /** The box's corners as the canvas takes them, kept on the box while they hold; null when square. */

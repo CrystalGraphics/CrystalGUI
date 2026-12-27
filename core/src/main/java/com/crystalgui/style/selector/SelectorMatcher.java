@@ -614,8 +614,8 @@ public final class SelectorMatcher {
     }
 
     private static boolean attributeMatches(SimpleSelector test, Styleable element) {
+        if (test.value() == null) return element.hasAttribute(test.name());
         String actual = element.attributeText(test.name());
-        if (test.value() == null) return actual != null && !actual.isEmpty() && !actual.equals("false");
         return actual != null && test.value().matches(actual);
     }
 

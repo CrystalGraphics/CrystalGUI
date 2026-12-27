@@ -17,7 +17,7 @@ import java.util.Locale;
  */
 public enum CounterStyle implements CounterFormat {
     DECIMAL, DECIMAL_LEADING_ZERO, LOWER_ROMAN, UPPER_ROMAN, LOWER_ALPHA, UPPER_ALPHA, LOWER_GREEK, DISC, CIRCLE,
-    SQUARE;
+    SQUARE, DISCLOSURE_OPEN, DISCLOSURE_CLOSED;
 
     private static final String ALPHABET = "abcdefghijklmnopqrstuvwxyz";
     private static final String GREEK = "αβγδεζηθικλμνξοπρστυφχψω";
@@ -54,6 +54,8 @@ public enum CounterStyle implements CounterFormat {
             case DISC -> "•";
             case CIRCLE -> "◦";
             case SQUARE -> "■";   // not CSS's ▪, which draws as a colour emoji
+            case DISCLOSURE_OPEN -> "▾";
+            case DISCLOSURE_CLOSED -> "▸";
         };
     }
 

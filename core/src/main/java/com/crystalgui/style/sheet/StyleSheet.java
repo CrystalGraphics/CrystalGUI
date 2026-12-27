@@ -433,6 +433,11 @@ public final class StyleSheet {
         return parse(Source.of(source, name), StyleOrigin.USER_AGENT);
     }
 
+    /** As {@link #userAgent(String, String)}, with types that are another's, as in {@link #parse(String, String, Map)}. */
+    public static StyleSheet userAgent(String source, String name, Map<String, String> typeNames) {
+        return read(Source.of(source, name), false, StyleOrigin.USER_AGENT, typeNames);
+    }
+
     static StyleSheet parse(Source source, StyleOrigin origin) {
         return read(source, false, origin, Map.of());
     }

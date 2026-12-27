@@ -7,13 +7,10 @@ import java.util.regex.Pattern;
 import java.util.List;
 
 import com.crystalgui.style.StyleOrigin;
-import com.crystalgui.style.property.CssWide;
-import com.crystalgui.style.property.CssWideValue;
 import com.crystalgui.style.property.StyleProperty;
-import com.crystalgui.style.property.StyleSlot;
 import com.crystalgui.style.sheet.DeclarationParser;
+import com.crystalgui.style.sheet.ElementDeclarations;
 import com.crystalgui.style.sheet.StyleRule;
-import com.crystalgui.style.property.StyleValue;
 import com.crystalgui.ui.dom.UIElement;
 
 /**
@@ -48,12 +45,12 @@ final class CascadeDeclarations {
         List<StyleRule.Declaration> declarations = DeclarationParser.parseBlock(property + ": " + spaced(property, css));
         // An attribute cannot say !important: one that does is invalid, and sets nothing
         for (StyleRule.Declaration each : declarations) if (each.important()) return;
-        declare(node, declarations, StyleOrigin.STYLESHEET, -1);
+        ElementDeclarations.hint(node, declarations);
     }
 
     /** The declarations of a {@code style} attribute. */
     static void inline(UIElement node, String block) {
-        declare(node, inlineBlock(block), StyleOrigin.INLINE, 0);
+        ElementDeclarations.inline(node, inlineBlock(block));
     }
 
     private static List<StyleRule.Declaration> inlineBlock(String block) {
@@ -124,29 +121,5 @@ final class CascadeDeclarations {
         if (BARE_LENGTHS.contains(property) || property.equals("transform-origin")) return bare(css);
         if (!property.equals("fill") && !property.equals("stroke")) return css;
         return PAINT_FALLBACK.matcher(property + ": " + css).replaceAll(m -> m.group(2) + ", " + fallback(m.group(3))).replaceFirst("^" + property + ": ", "");
-    }
-
-    /** {@code inherit}, {@code initial} and the rest: the candidate a sheet's rule makes of one. */
-    private static StyleSlot<Object> keyword(StyleProperty<Object> property, CssWide keyword, StyleOrigin origin, long order) {
-        if (keyword == CssWide.INITIAL && property.initialValue != null) {
-            return StyleSlot.of(property, origin, 0, order, property.initialValue);
-        }
-        StyleSlot<Object> unset = StyleSlot.unset(property, origin, 0, 0, StyleSlot.UNSCOPED, order);
-        return keyword == CssWide.INHERIT || keyword == CssWide.REVERT ? unset.written(keyword) : unset;
-    }
-
-    @SuppressWarnings("unchecked")
-    private static void declare(UIElement node, List<StyleRule.Declaration> declarations, StyleOrigin origin, long order) {
-        for (StyleRule.Declaration each : declarations) {
-            StyleValue<?> value = each.value();
-            StyleProperty<Object> property = (StyleProperty<Object>) each.property();
-            if (value instanceof CssWideValue<?> wide) {
-                node.getStyle().replaceOrPutCandidate(property, keyword(property, wide.keyword(), origin, order));
-                continue;
-            }
-            Object computed = value.compute();
-            if (computed == null) continue;
-            node.getStyle().replaceOrPutCandidate(property, StyleSlot.of(property, origin, each.important() ? 1 : 0, order, computed));
-        }
     }
 }

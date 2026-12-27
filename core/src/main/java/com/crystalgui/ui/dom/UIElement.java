@@ -828,6 +828,13 @@ public class UIElement extends UINode implements EventTarget, Styleable {
         if (document != null && document.styles().readsAttribute("class")) restyleTree();
     }
 
+    /** Tells the cascade that what {@link #attributeText} answers for {@code name} changed. */
+    protected final void attributeTextChanged(String name) {
+        if (document == null) return;
+        invalidateStyleMatch();
+        if (document.styles().readsAttribute(name)) restyleTree();
+    }
+
     private void restyleTree() {
         UIElement top = this;
         while (top.parent() instanceof UIElement above) top = above;
@@ -1444,6 +1451,19 @@ public class UIElement extends UINode implements EventTarget, Styleable {
 
     /** Whether this is the engine's own, such as a resize handle: its parent has it as a child, and CSS does not. */
     boolean ambient;
+
+    private boolean textNode;
+
+    /** Makes this words of whatever it is put in. Before it is put anywhere. @see #isTextNode */
+    protected final void becomeTextNode() {
+        textNode = true;
+        ambient = true;
+    }
+
+    @Override
+    public final boolean isTextNode() {
+        return textNode;
+    }
 
     @Override
     public final List<UIElement> styledChildren() {

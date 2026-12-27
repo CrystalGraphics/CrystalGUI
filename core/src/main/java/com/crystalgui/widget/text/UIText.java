@@ -308,6 +308,21 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
 
     // ── Content ──────────────────────────────────────────────────────────────
 
+    /**
+     * Words of a page, as a browser's text node is: no rule chooses it, {@code :nth-child()} does not count it, and it
+     * looks as the element it is in says.
+     *
+     * <pre>{@code
+     * paragraph.append(UIText.node("Some words, "));
+     * paragraph.append(emphasis);
+     * }</pre>
+     */
+    public static UIText node(String text) {
+        UIText made = new UIText(text);
+        made.becomeTextNode();
+        return made;
+    }
+
     public String getText() {
         return text.get();
     }
@@ -378,6 +393,10 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
         // a space hanging past the wrap width takes no room
         float inked = width > 0f ? Math.min(laid.totalWidth(), width) : laid.totalWidth();
         CgFontMetrics metrics = laid.metrics();
+        ListSymbol symbol = ListSymbol.of(this);
+        if (symbol != null) {
+            inked = symbol.width(metrics.getAscender(), getStyle().getGeneralGroup().fontSize(), ListSymbol.inside(this));
+        }
         return new Size(inked, Math.max(0f, laid.totalHeight() - trimStart(metrics) - trimEnd(metrics)));
     }
 
@@ -433,7 +452,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
         long degradedBefore = ctx.canvas().degradedDraws();
         var general = getStyle().getGeneralGroup();
         CgFontFamily family = resolveFamily();
-        CgTextDraw draw = ctx.canvas().textDraw().layout(paragraph).family(family).at(x, y);
+        CgTextDraw draw = ctx.canvas().textDraw().layout(paragraph).family(family).at(x, onPixel(ctx, y));
         if (shadows.isEmpty()) {
             textStyle.applyTo(draw, family, general, computedStyle(), general.color(), List.of(), null,
                     ctx.textBehind());
@@ -641,6 +660,24 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
     @Override
     public void generatedContentChanged() {
         invalidateShaping();
+    }
+
+    private final float[] affine = new float[6];
+
+    /**
+     * {@code y} moved so that it is on a whole device pixel, the nearest, where the style asks for whole ones: a
+     * browser rounds a line's place, and a glyph's own goes down to the pixel it is on.
+     */
+    private float onPixel(CgUiPaintContext ctx, float y) {
+        if (!getStyle().wholePixels()) return y;
+        float[] t = ctx.canvas().transform(affine);
+        if (t[1] != 0f || t[2] != 0f || t[3] <= 0f) return y;
+        return (Math.round(y * t[3] + t[5]) - t[5]) / t[3];
+    }
+
+    /** Whether it is a bullet of a list: a shape, and no words of a line it is in. */
+    public boolean isListSymbol() {
+        return ListSymbol.of(this) != null;
     }
 
     /** As the {@code ::before} or {@code ::after} box of a container, which it also is. */
@@ -1799,6 +1836,13 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
 
     @Override
     public void paintContent(CgUiPaintContext ctx, Box box) {
+        ListSymbol symbol = ListSymbol.of(this);
+        if (symbol != null) {
+            CgFontMetrics metrics = ensureShaped().layout(0f, 0f).metrics();
+            symbol.paint(ctx.canvas(), 0f, onPixel(ctx, halfLeading(metrics)), metrics.getAscender(),
+                    getStyle().getGeneralGroup().fontSize(), ListSymbol.inside(this), getStyle().getGeneralGroup().color());
+            return;
+        }
         // In a line with its siblings, the run draws the words
         if (box.isInline()) return;
         var general = getStyle().getGeneralGroup();
@@ -1825,7 +1869,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
         // text-align is a distribution of what is LEFT OVER, which is why it is applied here rather
         // than inside the layout: the paragraph does not know how wide its box is.
         float leftover = wraps ? 0f : Math.max(0f, contentWidth - layout.totalWidth());
-        contentY += lineShift(box, layout);
+        contentY = onPixel(ctx, contentY + lineShift(box, layout));
         if (!vertical) {
             paintWords(ctx, box, family, layout, contentX, contentY, contentWidth, leftover);
             return;

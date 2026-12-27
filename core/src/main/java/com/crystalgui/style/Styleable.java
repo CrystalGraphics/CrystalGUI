@@ -181,6 +181,15 @@ public interface Styleable extends StyleScope {
     }
 
     /**
+     * What {@code [name]} asks. An element of the engine has one that is set to something, as its attributes always
+     * have a value.
+     */
+    default boolean hasAttribute(String name) {
+        String value = attributeText(name);
+        return value != null && !value.isEmpty() && !value.equals("false");
+    }
+
+    /**
      * Whether the sheets outside this element's shadow tree style it too, which they otherwise never do: an
      * {@code svg}'s {@code use} copy is the case. Combinators still stop at the shadow root.
      */
@@ -233,6 +242,14 @@ public interface Styleable extends StyleScope {
     /** The language here, a BCP 47 tag, or empty: what {@code :lang()} asks. */
     default String contentLanguage() {
         return "";
+    }
+
+    /**
+     * Whether this is words of the element it is in and not an element of its own, as a page's text is: no rule chooses
+     * it, nothing counts it, and it takes everything from the element above.
+     */
+    default boolean isTextNode() {
+        return false;
     }
 
     /** The type a selector's type component matches against. */
