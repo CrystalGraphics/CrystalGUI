@@ -225,7 +225,7 @@ final class TurnedLayout {
                 boolean turnedHost = host.writing != null;
                 outer.minSize = TaffySize.of(TaffyDimension.length(turnedHost ? height : width),
                         TaffyDimension.length(turnedHost ? width : height));
-            taffy.setStyle(box.proxy, outer);
+                taffy.setStyle(box.proxy, outer);
                 // Left dirty, for the pinned layout that follows
                 taffy.setStyle(box.taffyId, declared);
             }
