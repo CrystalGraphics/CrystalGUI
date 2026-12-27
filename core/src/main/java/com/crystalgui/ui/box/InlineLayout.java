@@ -1118,9 +1118,12 @@ final class InlineLayout {
         return laid.metrics().halfLeading(height, wholePixels(run));
     }
 
-    /** Device pixels per CSS pixel where {@code run}'s line metrics are whole pixels, as Blink's are; 0 elsewhere. */
+    /**
+     * Device pixels per CSS pixel where {@code run}'s line metrics are whole pixels, as Blink's are; 0 elsewhere. Asks
+     * what the app chose: a widget's parts are on the web's values in every app, and keep its lines' heights.
+     */
     private static float wholePixels(Run run) {
-        return run.container.node.computedStyle().webDefaults() ? run.container.zoom : 0f;
+        return run.container.node.getStyle().webDefaultsInside() ? run.container.zoom : 0f;
     }
 
     /** {@code font}'s metrics as {@code run}'s lines measure them. */
