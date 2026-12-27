@@ -259,7 +259,8 @@ window .window-controls,
 windowpreview .window-preview-header,
 windowswitcher .window-switcher-entry,
 windowswitcher .window-switcher-header,
-workbench > statusbarview {
+menubarview,
+statusbarview {
     display: flex;
     box-sizing: border-box;
     min-width: 0;
@@ -783,8 +784,8 @@ blackboard .blackboard-titles {
     min-width: 0;
 }
 
-shadergrapheditor .shader-graph > blackboard,
-shadergrapheditor .shader-graph > mainpreview {
+blackboard,
+mainpreview {
     box-sizing: border-box;
     display: flex;
     flex-shrink: 0;

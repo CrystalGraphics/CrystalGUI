@@ -82,6 +82,10 @@ button,
 dropdown,
 framestats,
 symbolicon,
+canvasview,
+graphview,
+surface,
+buildersurface,
 :state(scroll-view) {
     position-scheme: none;
 }
@@ -292,6 +296,7 @@ spantrack .span-row,
 :state(config-control) .color-hex,
 :state(config-control) .color-swatch,
 :state(config-control) .matrix-cell,
+:state(config-control) .matrix-row,
 :state(config-control) .suggest-arrow,
 :state(config-control) .header-title,
 :state(config-control) .info-value,
