@@ -22639,6 +22639,7 @@ com/crystalgui/widget/display/UIImage
   field public,static,final SRC Lcom/crystalgui/ui/contract/State;
   implements com/crystalgui/ui/box/Measurable
   implements com/crystalgui/ui/dom/GeneratedBox
+  method protected <init> (Lcom/crystalgui/ui/dom/Name;)V
   method protected naturalSize ()Lcom/crystalgui/ui/box/Measurable$Size;
   method public <init> ()V
   method public <init> (Lcom/crystalgui/render/image/CgUiImage;)V

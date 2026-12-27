@@ -52,7 +52,8 @@ import org.xml.sax.ext.DefaultHandler2;
  * }</pre>
  *
  * Sheets are joined in document order with {@code @import} inlined; a file's {@code url()} becomes a {@code wpt:} asset;
- * a {@code style} attribute becomes a rule that outranks the sheets. No script runs.
+ * a {@code style} attribute becomes a rule that outranks the sheets; an element that shows a picture file gets its
+ * {@code wpt:} address in {@code data-wpt-src}. No script runs.
  */
 final class WptPage {
 
@@ -335,6 +336,8 @@ final class WptPage {
         }
         Part out = new Part(part.tag);
         out.attributes.putAll(part.attributes);
+        String picture = picture(part);
+        if (picture != null) out.attributes.put("data-wpt-src", picture);
         String style = part.attribute("style");
         if (!style.isBlank()) {
             String number = Integer.toString(inline.size() + 1);
@@ -372,6 +375,22 @@ final class WptPage {
             if (!text.isEmpty() && (kept || !stripSpaces(text, true, true).isEmpty())) out.children.add(text);
         }
         return out;
+    }
+
+    private static final Pattern PICTURE = Pattern.compile("(?i).*\\.(png|jpe?g|gif|svg|webp|bmp|ico|apng)$");
+
+    /** The address of the picture file {@code part} shows: an {@code img}, or what stands for one. */
+    @Nullable
+    private String picture(Part part) {
+        String url = switch (part.tag) {
+            case "img", "embed" -> part.attribute("src");
+            case "object" -> part.attribute("data");
+            case "input" -> part.attribute("type").equalsIgnoreCase("image") ? part.attribute("src") : "";
+            default -> "";
+        };
+        if (url.startsWith("data:image/")) return url;
+        Path target = url.isBlank() ? null : resolve(base, url);
+        return target != null && PICTURE.matcher(target.toString()).matches() ? "wpt:" + relative(target) : null;
     }
 
     private static boolean endsText(Part parent) {
