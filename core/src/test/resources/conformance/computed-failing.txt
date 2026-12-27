@@ -1,7 +1,3 @@
-css/css-color/parsing/color-computed-powerless.html
-  computes color: color-mix(in oklch, lch(20 0.0015 180), oklch(0.11 0.33 0.44))
-css/css-color/parsing/color-computed-relative-color.html
-  computes color: LCH(from var(--accent) l c calc(h + 180 * sibling-index()))
 css/css-fonts/parsing/font-computed.html
   computes font: normal normal small-caps condensed xx-large/1.2 monospace
   computes font: normal normal expanded normal medium/normal monospace

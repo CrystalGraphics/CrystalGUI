@@ -1,5 +1,6 @@
 package com.crystalgui.style.variable;
 
+import com.crystalgui.style.property.ViewportValue;
 import com.crystalgui.style.CssMath;
 import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.style.property.Shorthand;
@@ -108,7 +109,9 @@ public abstract class DeferredValue<T> extends StyleValue<T> {
             this.text = text;
             this.place = place;
             results = new InputCache<>(text, said -> {
-                StyleValue<T> value = property.valueParser.parse(CssMath.fold(said));
+                // Screen units and sibling-index() wait for the element, as written without var()
+                StyleValue<T> value = place != SourcePlace.INLINE && ViewportValue.uses(said)
+                        ? new ViewportValue<>(property, null, said) : property.valueParser.parse(CssMath.fold(said));
                 return value.compute() == null ? null : value;
             });
         }

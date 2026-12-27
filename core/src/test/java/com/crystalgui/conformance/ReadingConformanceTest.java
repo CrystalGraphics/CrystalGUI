@@ -330,7 +330,9 @@ public class ReadingConformanceTest {
                 || value.contains("sign(") && ViewportValue.uses(value)) {
             StyleSheet sheet = kept("a { " + property + ": " + value + " }");
             List<StyleRule.Declaration> read = sheet.getRules().stream().flatMap(rule -> rule.declarations().stream()).toList();
-            return warned == 0 && !read.isEmpty() && read.stream().allMatch(each -> each.value().compute() != null);
+            // var() comes to something only on an element
+            return warned == 0 && !read.isEmpty()
+                    && read.stream().allMatch(each -> each.value() instanceof DeferredValue<?> || each.value().compute() != null);
         }
         if (ViewportValue.uses(value)) value = ViewportValue.inPixels(value, 800f, 600f, 20f);
         String css = property + ": " + value;
