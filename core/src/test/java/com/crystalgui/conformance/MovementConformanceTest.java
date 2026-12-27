@@ -354,7 +354,12 @@ public class MovementConformanceTest {
         if (written.contains("path(") || written.contains("shape(")) {
             return differs(canonical(property, is), canonical(property, should));
         }
-        return differs(written, wantedWritten);
+        return differs(current(written, moved), current(wantedWritten, wanted));
+    }
+
+    private static String current(String written, UIElement element) {
+        if (!written.contains("currentcolor")) return written;
+        return written.replace("currentcolor", String.format("%08x", element.computedStyle().get(StylePropertyRegistry.COLOR))).trim();
     }
 
     private static <T> String canonical(StyleProperty<T> property, Object value) {
@@ -449,7 +454,7 @@ public class MovementConformanceTest {
             if (item.count() == RuleList.AUTO) out.append("auto[");
             for (int i = 0; i < Math.max(1, item.count()); i++) {
                 for (Object value : item.values()) out.append(value instanceof StyleColor color
-                        ? color.isCurrentColor() ? "currentcolor " : Integer.toHexString(color.resolve(current)) + " "
+                        ? Integer.toHexString(color.resolve(current)) + " "
                         : rounded(value.toString()) + " ");
             }
             if (item.count() == RuleList.AUTO) out.append("] ");
