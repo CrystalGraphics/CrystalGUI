@@ -31,6 +31,9 @@ public final class FilePreviews {
         contribute(Owner.PROCESS, FilePreview.of("crystalgui:markdown", "Markdown")
                 .files(DocumentKind.FilePatterns.extension("md"), DocumentKind.FilePatterns.extension("markdown"))
                 .view(MarkdownPreview::new));
+        contribute(Owner.PROCESS, FilePreview.of("crystalgui:html", "Page")
+                .files(DocumentKind.FilePatterns.extension("html"), DocumentKind.FilePatterns.extension("htm"))
+                .view(HtmlPreview::new));
     }
 
     public static FilePreviews process() {

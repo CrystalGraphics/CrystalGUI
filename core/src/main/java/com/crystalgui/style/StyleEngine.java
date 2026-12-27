@@ -1271,7 +1271,7 @@ public final class StyleEngine {
                     @Nullable Map<String, HighlightStyle> highlights, @Nullable float[] container, boolean measured,
                     int inheritedBits, @Nullable FontWeight inheritedWeight, @Nullable Long currentColor,
                     boolean scrollButtons, long siblings, long fontUnits, long parentUnits, int ownLine, int parentLine,
-                    @Nullable WritingFlow flow, @Nullable FontSizeAdjust fromFont, float ratio) {
+                    @Nullable WritingFlow flow, @Nullable FontSizeAdjust fromFont, float ratio, float rem) {
     }
 
     /** One drain's environments and resolutions, shared by the elements that would work out the same. */
@@ -1326,8 +1326,7 @@ public final class StyleEngine {
             environment = had;       // the same instance, so the same inputs are found by identity below
         }
 
-        // On the root itself a `rem` is the initial size, or `font-size: 2rem` there would never settle
-        rem = parent == null ? FontRelative.REFERENCE_FONT_SIZE : rootFontSize;
+        float pageSize = style.startsPage() ? style.getGeneralGroup().fontSize() : 0f;
         if (match || resolve || switched || moved && !matched.isReady()) {
             if (starts) start(element, starting, environment);
             apply(element, matched, environment);
@@ -1338,6 +1337,8 @@ public final class StyleEngine {
                 rootFontSize = size;
                 remeasure();
             }
+        } else if (style.startsPage() && style.getGeneralGroup().fontSize() != pageSize) {
+            remeasure();
         }
         if (match || resolve || moved) style.resolveInline(environment);
         if (timed) {
@@ -1815,6 +1816,7 @@ public final class StyleEngine {
                     && (each.flow() == null || each.flow().equals(flowOf(match, element, environment)))
                     && (each.currentColor() == null || each.currentColor() == colours(element))
                     && (each.container() == null || Arrays.equals(each.container(), containerSize(element)))
+                    && (!each.measured() || each.rem() == remOf(element))
                     && (each.siblings() < 0 || each.siblings() == siblingsOf(element))) {
                 return each;
             }
@@ -1954,7 +1956,7 @@ public final class StyleEngine {
                     if (!viewport.rawValue.contains("sibling-")) place = (long) System.identityHashCode(element) << 32;
                     siblings = place;
                     container = viewport.ofContainer() ? containerSize(element) : container;
-                    value = viewport.at(viewportWidth, viewportHeight, rem,
+                    value = viewport.at(viewportWidth, viewportHeight, remOf(element),
                             container == null || Float.isNaN(container[0]) ? viewportWidth : container[0],
                             container == null || Float.isNaN(container[1]) ? viewportHeight : container[1],
                             (int) (place >>> 32), (int) place);
@@ -1962,11 +1964,11 @@ public final class StyleEngine {
                     sized = true;
                     if (viewport.ofContainer()) {
                         container = containerSize(element);
-                        value = viewport.at(viewportWidth, viewportHeight, rem,
+                        value = viewport.at(viewportWidth, viewportHeight, remOf(element),
                                 Float.isNaN(container[0]) ? viewportWidth : container[0],
                                 Float.isNaN(container[1]) ? viewportHeight : container[1]);
                     } else {
-                        value = viewport.at(viewportWidth, viewportHeight, rem);
+                        value = viewport.at(viewportWidth, viewportHeight, remOf(element));
                     }
                 }
                 if (value != null && value.compute() instanceof FontSizeAdjust adjust && adjust.fromFont()) {
@@ -2047,7 +2049,7 @@ public final class StyleEngine {
         }
         return new Resolved(environment, Float.floatToIntBits(fontSize), fontRelative, slots, highlights, container, sized,
                 inheritedBits, inheritedWeight, currentColor, scrollButtons(highlights), siblings, fontUnits, parentUnits,
-                ownLine, parentLine, flow, fromFont, ratio);
+                ownLine, parentLine, flow, fromFont, ratio, sized ? remOf(element) : 0f);
     }
 
     /**
@@ -2645,8 +2647,18 @@ public final class StyleEngine {
         below.remove(element);
         if (below.isEmpty()) countingBelow.remove(parent);
     }
-    /** The root element's font size, a {@code rem}; and the one in force for what is being resolved. */
-    private float rootFontSize = FontRelative.REFERENCE_FONT_SIZE, rem = FontRelative.REFERENCE_FONT_SIZE;
+    /** The font size of the document's root. */
+    private float rootFontSize = FontRelative.REFERENCE_FONT_SIZE;
+
+    /** What a {@code rem} is to {@code element}: the font size of its page's {@code html}, or of the document's root. */
+    private float remOf(Styleable element) {
+        // On the root itself it is the initial size, or `font-size: 2rem` there would never settle
+        for (Styleable at = element; at != null; at = at.inheritsFrom()) {
+            if (at.getStyle().startsPage()) return at == element ? MEDIUM : at.getStyle().getGeneralGroup().fontSize();
+        }
+        return element.getParent() == null ? FontRelative.REFERENCE_FONT_SIZE : rootFontSize;
+    }
+
     /** Each {@code @media} condition asked since the size last changed, and its answer. */
     private final Map<String, Boolean> media = new ConcurrentHashMap<>();
 
