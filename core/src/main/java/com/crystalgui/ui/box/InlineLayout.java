@@ -383,7 +383,10 @@ final class InlineLayout {
      */
     NodeId[] children(TaffyTree taffy, Box box, List<Box> under) {
         List<Run> before = box.inlineRuns;
-        for (int i = 0; i < box.hosted.size(); i++) unmark(box.hosted.get(i));
+        // What an inline element of a line hosts was marked by the line's own container
+        if (box.inlineRun == null || !opens(box)) {
+            for (int i = 0; i < box.hosted.size(); i++) unmark(box.hosted.get(i));
+        }
         List<Run> runs = null;
         List<NodeId> out = new ArrayList<>(under.size());
         boolean block = formsRuns(box);
