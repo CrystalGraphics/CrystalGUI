@@ -329,6 +329,8 @@ textfield.picture-player-frame {
 .picture-player-timeline {
     width: 100%;
     height: 100%;
+    /* Half the handle at each end: the marks have it too */
+    padding: 0 6px;
 
     &::part(fill),
     &::part(spacer) {
@@ -366,10 +368,17 @@ textfield.picture-player-frame {
     }
 }
 
-/* Where each frame starts, cut into the line */
+/* Where each frame starts, cut into the line while it's pointed at: where a drag along it stops */
 .picture-player-marks {
     position: absolute;
-    inset: 0;
+    inset: 0 6px;
+    opacity: 0;
+    transition: opacity var(--motion-fade-fast);
+
+    .picture-player-track:hover > &,
+    .picture-player-track:active > & {
+        opacity: 1;
+    }
 
     > * {
         position: absolute;

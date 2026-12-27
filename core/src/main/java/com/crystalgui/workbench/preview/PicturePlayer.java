@@ -3,6 +3,7 @@ package com.crystalgui.workbench.preview;
 import com.crystalgraphics.image.CgImage;
 import com.crystalgraphics.image.CgImageTimeline;
 import com.crystalgui.core.command.ActionIcons;
+import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.input.FocusPolicy;
@@ -251,7 +252,8 @@ final class PicturePlayer extends UIElement {
         peek.setState("shown", pointed);
         unpointed = pointed ? 0f : unpointed + seconds;
         if (unpointed > PEEK_SECONDS) closePeek();
-        if (!pointed || track.box() == null) return;
+        Box line = timeline.box();
+        if (!pointed || line == null) return;
         if (peekedFrom != canvas.image()) openPeek();
         float ms = dragging ? timeline.getValue() : pointer;
         int shown = times.frameAt((long) ms);
@@ -261,8 +263,8 @@ final class PicturePlayer extends UIElement {
             peekPicture.repaint();
             peeked.setText("Frame " + (shown + 1));
         }
-        float width = peek.box() == null ? 0f : peek.box().width(), room = track.box().width();
-        float left = Math.max(0f, Math.min(room - width, ms / Math.max(1f, timeline.getMax()) * room - width / 2f));
+        float width = peek.box() == null ? 0f : peek.box().width(), along = ms / Math.max(1f, timeline.getMax());
+        float left = Math.max(0f, Math.min(line.width() - width, line.padding().left + along * line.contentBoxWidth() - width / 2f));
         peek.layout(l -> l.left(left));
     }
 

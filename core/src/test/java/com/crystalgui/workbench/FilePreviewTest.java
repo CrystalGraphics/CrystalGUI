@@ -522,10 +522,13 @@ public class FilePreviewTest extends UiDocumentTestBase {
         assertEquals("Frame 5", ((UIText) peek.querySelector("text")).getText());
         assertEquals("the picture stays where it is", 0, image.playback().positionMs());
         assertEquals("a mark between each two frames' starts", 8, preview.view().querySelector(".picture-player-marks").children().size());
+        UIElement mark = preview.view().querySelector(".picture-player-marks").children().get(3);
+        UIElement thumb = (UIElement) line.shadowRoot().querySelector("[part=thumb]");
         press(at.x(), at.y());
         release(at.x(), at.y());
         frames(2);
         assertEquals(400, image.playback().positionMs());
+        assertEquals("the handle is on that frame's mark", centreOf(mark)[0], centreOf(thumb)[0], 1f);
         move(2f, 2f);
         frames(2);
         assertFalse(peek.hasState("shown"));
