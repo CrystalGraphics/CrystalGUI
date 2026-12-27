@@ -4,6 +4,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
+import java.util.List;
 import java.util.Set;
 
 import org.junit.Before;
@@ -12,6 +13,7 @@ import org.junit.Test;
 import com.crystalgui.style.StyleGroup;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.testsupport.UiDocumentTestBase;
+import com.crystalgui.text.lang.Signature;
 import com.crystalgui.text.lang.SymbolInfo;
 import com.crystalgui.text.lang.SymbolKind;
 import com.crystalgui.ui.dom.UIElement;
@@ -276,6 +278,17 @@ public class DocumentationPopupSizesToItsContentTest extends UiDocumentTestBase 
     private UIElement withClass(String name) {
         for (UIElement node : popup.composedSubtree()) if (node.hasClass(name)) return node;
         throw new AssertionError("no ." + name);
+    }
+
+    /** A long value is all there to scroll to. */
+    @Test
+    public void aLongDeclarationScrolls() {
+        popup.show(document, new SymbolInfo("CSS", SymbolKind.FIELD, null, "com.orrery.Orrery", null, Set.of(), null)
+                .withSignature(new Signature("String CSS = " + ".sun { width: 42px; }\n".repeat(80), List.of())), 600f, 400f, 28f);
+        for (int i = 0; i < 5; i++) frame();
+        UIElement scroll = withClass(DocumentationPopup.SCROLL_CLASS);
+        assertEquals(400f, scroll.box().height(), 1f);
+        assertTrue(scroll.box().maxScrollTop() > 500f);
     }
 
     /** Nothing is left empty under what it shows, whatever its comment is made of. */

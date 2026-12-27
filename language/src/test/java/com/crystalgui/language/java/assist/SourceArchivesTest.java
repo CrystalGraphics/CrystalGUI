@@ -357,4 +357,20 @@ public class SourceArchivesTest {
             zip.closeEntry();
         }
     }
+
+    /** A reader's names for them: the library with its version, and the JDK's feature release. */
+    @Test
+    public void anArchiveIsNamedForItsReader() throws Exception {
+        assertEquals("joml 1.10.8", SourceArchives.libraryLabel("joml-1.10.8-sources.jar"));
+        assertEquals("fastutil", SourceArchives.libraryLabel("fastutil-src.jar"));
+
+        File home = folder.newFolder("home"), lib = new File(home, "lib");
+        assertTrue(lib.mkdir());
+        try (OutputStream out = new FileOutputStream(new File(home, "release"))) {
+            out.write("JAVA_VERSION=\"25.0.2\"\n".getBytes(StandardCharsets.UTF_8));
+        }
+        assertEquals("JDK 25", SourceArchives.jdkLabel(new File(lib, "src.zip")));
+        assertEquals("JDK 17", SourceArchives.jdkLabel(new File(folder.newFolder("fetched"), "jdk-17-sources.zip")));
+        assertEquals("JDK", SourceArchives.jdkLabel(new File(folder.newFolder("bare"), "src.zip")));
+    }
 }

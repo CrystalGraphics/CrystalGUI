@@ -146,7 +146,7 @@ public final class AttachedSources {
      *                      is a plain string because {@code com.crystalgui.fs} is not parent-first on the
      *                      band loader. @see com.crystalgui.text.lang.DeclarationSite#inProject
      */
-    record Attached(CompilationUnit unit, String text, String workspacePath) {
+    record Attached(CompilationUnit unit, String text, String workspacePath, @Nullable String origin) {
     }
 
     /**
@@ -282,7 +282,7 @@ public final class AttachedSources {
     private Attached parseProject(String topLevelName, String text, String workspacePath) {
         try {
             CompilationUnit unit = parseSource(topLevelName, text, false);
-            return unit == null ? null : new Attached(unit, text, workspacePath);
+            return unit == null ? null : new Attached(unit, text, workspacePath, null);
         } catch (RuntimeException | LinkageError refused) {
             return null;
         }
@@ -307,7 +307,7 @@ public final class AttachedSources {
                 }
                 System.err.println(who);
             }
-            return unit == null ? null : new Attached(unit, found.text, null);
+            return unit == null ? null : new Attached(unit, found.text, null, found.origin);
         } catch (RuntimeException | LinkageError refused) {
             // A source archive this band cannot read -- a JDK 21 src.zip under band 8's JDT is the
             // obvious case, and a configuration a user can genuinely be in. Nothing is broken by it:

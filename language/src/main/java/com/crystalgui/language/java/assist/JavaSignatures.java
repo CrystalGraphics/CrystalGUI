@@ -1062,7 +1062,8 @@ public final class JavaSignatures {
         if (key == null) return null;
         ASTNode declaration = source.unit().findDeclaringNode(key);
         if (declaration == null) return null;
-        return siteOf(source.unit(), declaration, topLevel, source.workspacePath());
+        DeclarationSite site = siteOf(source.unit(), declaration, topLevel, source.workspacePath());
+        return site == null ? null : site.from(source.origin());
     }
 
     /**
@@ -1099,7 +1100,8 @@ public final class JavaSignatures {
         // -- there is nothing to compute one from yet -- but a type is not the answer to "where is this
         // method declared", and the top of the file is where every member of every sourceless class used
         // to arrive. @see DeclarationSite#member
-        return DeclarationSite.inLibraryMember(topLevel, memberNameOf(binding));
+        DeclarationSite site = DeclarationSite.inLibraryMember(topLevel, memberNameOf(binding));
+        return site == null ? null : site.from("decompiled");
     }
 
     /**
@@ -1483,8 +1485,8 @@ public final class JavaSignatures {
         }
     }
 
-    /** A declaration longer than this stops being a signature and starts being the file. */
-    private static final int MAX_DECLARATION_CHARS = 400;
+    /** A long value is shown whole, and the popup scrolls. Past this it is generated, and would hold up the frame. */
+    private static final int MAX_DECLARATION_CHARS = 8000;
 
     /**
      * {@code = null}, {@code = '\t'}, {@code = 1.618_033_988_749d} — the initializer <b>as written</b>.

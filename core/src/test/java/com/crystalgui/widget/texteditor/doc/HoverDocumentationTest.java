@@ -1,5 +1,10 @@
 package com.crystalgui.widget.texteditor.doc;
 
+import java.util.ArrayList;
+import com.crystalgui.text.lang.DeclarationSite;
+import com.crystalgui.text.TextPoint;
+import com.crystalgui.fs.CgPath;
+import com.crystalgui.fs.Resource;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.testsupport.UiDocumentTestBase;
 import com.crystalgui.text.lang.LanguageServices;
@@ -48,6 +53,7 @@ public class HoverDocumentationTest extends UiDocumentTestBase {
 
         /** Set to model an unresolved name — the shape a "did you mean" fix is offered for. */
         private boolean answerNothing;
+        private DeclarationSite site;
 
         @Override
         public void resolveAt(int offset, Consumer<Versioned<SymbolInfo>> answer) {
@@ -55,7 +61,7 @@ public class HoverDocumentationTest extends UiDocumentTestBase {
             lastOffset = offset;
             answer.accept(answerNothing ? Versioned.of(version, null)
                     : Versioned.of(version, new SymbolInfo("beta", SymbolKind.FIELD,
-                            TypeRef.of("int"), "com.example.Host", null, Set.of(), null)));
+                            TypeRef.of("int"), "com.example.Host", null, Set.of(), site)));
         }
 
         @Override
@@ -322,5 +328,22 @@ public class HoverDocumentationTest extends UiDocumentTestBase {
         hoverOver(6, 2f);
         assertFalse(popupOpen());
         assertEquals("nothing should even have been asked", 0, resolver.asks);
+    }
+
+    /** The footer goes where the hovered word is declared, wherever the caret was. */
+    @Test
+    public void theFooterGoesToTheHoveredWordsDeclaration() {
+        resolver.site = new DeclarationSite(Resource.of(CgPath.parse("mymod.proj:src/Other.java")),
+                new TextPoint(9, 2), new TextPoint(9, 7));
+        List<DeclarationSite> chosen = new ArrayList<>();
+        editor.onDefinitionChosen.connect(chosen::add);
+        editor.setCaret(0);
+        hoverOver(6, PAST_THE_DELAY);
+
+        editor.documentationPopup().onGoToDeclaration.emit();
+
+        assertEquals(List.of(resolver.site), chosen);
+        assertEquals("so that going back returns to the word", 6, editor.getCaret());
+        assertFalse(popupOpen());
     }
 }

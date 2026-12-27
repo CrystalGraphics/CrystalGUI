@@ -102,7 +102,7 @@ public final class ReadableSymbols {
         DeclarationSite site = shown.declaration();
         if (site == null || site.member() == null || !site.member().equals(symbol.name())) return shown;
         return shown.withDeclaration(new DeclarationSite(site.resource(), site.start(), site.end(),
-                readable));
+                readable, site.origin()));
     }
 
     /**
