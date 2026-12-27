@@ -96,7 +96,20 @@ public class UIImage extends UIElement implements Measurable, GeneratedBox {
     private CgCornerRadii corners;
 
     public UIImage() {
-        super(NAME);
+        this(NAME);
+    }
+
+    /**
+     * For a subclass that stylesheets know by another element name.
+     *
+     * <pre>{@code
+     * class Portrait extends UIImage {
+     *     Portrait() { super(Name.of("portrait")); }     // portrait { object-fit: cover; }
+     * }
+     * }</pre>
+     */
+    protected UIImage(Name name) {
+        super(name);
         src.changed.connect((was, now) -> {
             image = parse(now);
             repaint();
