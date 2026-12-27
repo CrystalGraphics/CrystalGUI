@@ -346,4 +346,11 @@ public class HtmlViewTest extends UiDocumentTestBase {
         }
         assertEquals(down[0], down[1], 0.5f);
     }
+
+    @Test
+    public void scopeOutsideAScopeIsThePage() {
+        show("<p>words", ":scope { color: #00ff00 } :scope p { font-size: 33px }");
+        assertEquals(0xFF00FF00, color("html"));
+        assertEquals(33f, tag("p").computedStyle().get(StylePropertyRegistry.FONT_SIZE), 0f);
+    }
 }
