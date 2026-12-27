@@ -1,5 +1,6 @@
 package com.crystalgui.html.element;
 
+import com.crystalgui.widget.overlay.Tooltip;
 import com.crystalgui.html.tree.HtmlAttribute;
 import com.crystalgui.html.tree.HtmlNode;
 import com.crystalgui.style.sheet.DeclarationParser;
@@ -40,6 +41,9 @@ public final class HtmlAttributes {
 
     private final UIElement element;
     private HtmlNode node;
+    /** Says its {@code title} while the pointer rests on it. */
+    @Nullable
+    private Tooltip hint;
     private final Map<String, String> values = new LinkedHashMap<>();
 
     public HtmlAttributes(UIElement element, HtmlNode node) {
@@ -87,6 +91,10 @@ public final class HtmlAttributes {
                 for (String each : words(now)) element.addClass(each);
             }
             case "lang" -> element.set(Attribute.LANG, now);
+            case "title" -> {
+                if (hint == null && !now.isEmpty()) hint = Tooltip.attach(element, now);
+                else if (hint != null) hint.setText(now);
+            }
             default -> {
             }
         }

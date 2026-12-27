@@ -176,5 +176,7 @@ public final class HtmlElementFactory {
             host.open(address);
             event.stopPropagation();
         });
+        link.events.getGroup(MouseEvent.Enter.class).connect(event -> host.over(link.attribute("href")));
+        link.events.getGroup(MouseEvent.Leave.class).connect(event -> host.over(null));
     }
 }

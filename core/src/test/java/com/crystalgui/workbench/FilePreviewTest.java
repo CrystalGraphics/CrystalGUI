@@ -1,5 +1,11 @@
 package com.crystalgui.workbench;
 
+import com.crystalgui.testsupport.TestPlatformService;
+import com.crystalgraphics.platform.input.CgModifiers;
+import com.crystalgui.widget.texteditor.part.FontSizePill;
+import com.crystalgui.html.view.LinkBubble;
+import com.crystalgui.html.view.HtmlView;
+import com.crystalgraphics.platform.input.CgMouseCodes;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
@@ -93,6 +99,7 @@ public class FilePreviewTest extends UiDocumentTestBase {
                 .seed(SHEET.toString(), "a { background: url(\"../icon.svg\"); }\nb { background: url(\"gone.svg\"); }");
         files.write(FILM, film(), true, false);
         files.seed(GUIDE.toString(), guide());
+        files.seed(CgPath.of(PROJECT, "notes/start.md").toString(), "See [thirty](../guide.md#heading-30) and [the web](https://example.com/a).\n");
         WorkspaceService service = new WorkspaceService(
                 new ProjectRegistry().register(() -> List.of(new WorkspaceProject(PROJECT, "Scratch", Paths.get("/srv/scratch")))),
                 files, WorkspacePermission.ALLOW_ALL);
@@ -600,7 +607,7 @@ public class FilePreviewTest extends UiDocumentTestBase {
         TextEditor text = split.text().editor();
         until(() -> preview.page().page() != null);
         frames(3);
-        ScrollerView scroller = (ScrollerView) preview.view();
+        ScrollerView scroller = preview.scroller();
         assertEquals("opens at its top", 0f, scroller.scrollTop(), 0f);
 
         List<HtmlNode> blocks = preview.page().page().first("body").children().stream().filter(each -> !each.text().isBlank()).toList();
@@ -632,6 +639,99 @@ public class FilePreviewTest extends UiDocumentTestBase {
         until(() -> preview.page().page().text().contains("Again"));
         frames(3);
         assertEquals("an edit doesn't move it either", 0f, scroller.scrollTop(), 0f);
+    }
+
+    /** Ctrl and the wheel over a page change its text's size, for every preview and not for the text. */
+    @Test
+    public void theWheelZoomsThePageAloneAndSaysSo() throws InterruptedException {
+        workbench.openFile(GUIDE);
+        frames(12);
+        PreviewSplit split = (PreviewSplit) workbench.editors().tabFor(EditorInput.of(Resource.of(GUIDE))).editor();
+        MarkdownPreview preview = (MarkdownPreview) split.preview();
+        until(() -> preview.page().page() != null);
+        frames(3);
+        float text = split.text().editor().getFontSize();
+        UIElement words = preview.page().elementOf(preview.page().page().first("p"));
+        assertEquals(20f, words.computedStyle().get(StylePropertyRegistry.FONT_SIZE) * words.computedStyle().effectiveZoom(), 0.1f);
+
+        preview.scroller().scrollTo(0f, 900f);
+        until(() -> preview.scroller().scrollTop() == 900f);
+        frames(3);
+        UIElement top = topmost(preview);
+        float at = Box.originIn(top.box(), preview.scroller().box()).y;
+
+        point(preview.scroller());
+        TestPlatformService.holdModifiers(CgModifiers.CTRL);
+        try {
+            for (int i = 0; i < 4; i++) {
+                document.input().consumeMouseEvent(new CgSystemInput.Mouse.Event(pointedX, pointedY, 0, 0, CgMouseCodes.NONE, false, -1f, 5L + i));
+                frames(2);
+            }
+        } finally {
+            TestPlatformService.holdModifiers(0);
+        }
+        assertEquals(24, preview.fontSize());
+        assertEquals(24f, words.computedStyle().get(StylePropertyRegistry.FONT_SIZE) * words.computedStyle().effectiveZoom(), 0.1f);
+        assertEquals("the text has its own", text, split.text().editor().getFontSize(), 0f);
+        frames(3);
+        assertEquals("what was at the top still is", at, Box.originIn(top.box(), preview.scroller().box()).y, 2f);
+        FontSizePill pill = (FontSizePill) preview.view().children().get(2);
+        assertTrue(pill.isShown());
+
+        preview.resetZoom();
+        frames(2);
+        assertEquals(20, preview.fontSize());
+    }
+
+    private static UIElement topmost(MarkdownPreview preview) {
+        for (HtmlNode each : preview.page().page().first("body").children()) {
+            UIElement made = preview.page().elementOf(each);
+            if (made != null && made.box() != null && Box.originIn(made.box(), preview.scroller().box()).y >= 0f) return made;
+        }
+        throw new AssertionError("nothing in view");
+    }
+
+    /** A link to a part of another file opens that file there, its text and its page. */
+    @Test
+    public void aLinkIntoAnotherFileOpensItAtThatPart() throws InterruptedException {
+        CgPath start = CgPath.of(PROJECT, "notes/start.md");
+        workbench.openFile(start);
+        frames(12);
+        MarkdownPreview from = (MarkdownPreview) ((PreviewSplit) workbench.editors().tabFor(EditorInput.of(Resource.of(start))).editor()).preview();
+        until(() -> from.page().page() != null);
+        frames(3);
+        LinkBubble bubble = (LinkBubble) from.view().children().get(1);
+        point(from.page().elementOf(from.page().page().first("a")));
+        assertTrue(bubble.isShown());
+        assertEquals("as the project has it", "guide.md#heading-30", bubble.text());
+
+        press();
+        until(() -> workbench.editors().tabFor(EditorInput.of(Resource.of(GUIDE))) != null);
+        PreviewSplit split = (PreviewSplit) workbench.editors().tabFor(EditorInput.of(Resource.of(GUIDE))).editor();
+        MarkdownPreview guide = (MarkdownPreview) split.preview();
+        TextEditor text = split.text().editor();
+        until(() -> guide.page().page() != null && text.getCaret() > 0);
+        frames(12);
+        assertEquals("the text's caret is at the heading", text.buffer().document().toString().indexOf("## Heading 30"), text.getCaret());
+        Box heading = guide.page().elementOf(HtmlView.target(guide.page().page(), "heading-30")).box();
+        float y = Box.originIn(heading, guide.scroller().box()).y;
+        assertTrue("and it is in view in the page: " + y, y > -1f && y < guide.scroller().box().height());
+    }
+
+    private int pointedX, pointedY;
+
+    private void point(UIElement at) {
+        Box box = at.box();
+        pointedX = Math.round(box.worldX() + 4f);
+        pointedY = Math.round(box.worldY() + box.height() / 2f);
+        document.input().consumeMouseEvent(new CgSystemInput.Mouse.Event(pointedX, pointedY, 0, 0, CgMouseCodes.NONE, false, 0f, 1L));
+        frames(2);
+    }
+
+    private void press() {
+        document.input().consumeMouseEvent(new CgSystemInput.Mouse.Event(pointedX, pointedY, 0, 0, 0, true, 0f, 2L));
+        document.input().consumeMouseEvent(new CgSystemInput.Mouse.Event(pointedX, pointedY, 0, 0, 0, false, 0f, 3L));
+        frames(2);
     }
 
     @Test

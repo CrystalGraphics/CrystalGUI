@@ -1,5 +1,12 @@
 package com.crystalgui.html.view;
 
+import static org.junit.Assert.assertFalse;
+import java.util.List;
+import java.util.ArrayList;
+import com.crystalgui.widget.scroll.ScrollerView;
+import com.crystalgui.ui.box.Box;
+import com.crystalgraphics.platform.input.CgSystemInput;
+import com.crystalgraphics.platform.input.CgMouseCodes;
 import com.crystalgui.html.element.HtmlElement;
 import com.crystalgui.html.element.HtmlHost;
 import com.crystalgui.html.element.HtmlTag;
@@ -215,5 +222,86 @@ public class HtmlViewTest extends UiDocumentTestBase {
             out.append('(').append(outline(each)).append(')');
         }
         return out.toString();
+    }
+
+    /** A link before words that wrap: their box is as tall as both lines, and only the lines take the pointer. */
+    @Test
+    public void wordsThatWrapLeaveTheLinkBeforeThemAlone() {
+        show("<p><a href=x>Howl</a> and then many more words that go on to a second line and a third</p><p id=after>x</p>",
+                "body { width: 160px } p { margin-top: 0px }");
+        Box link = tag("a").box();
+        assertSame(tag("a"), hitAt(link.worldX() + 3f, link.worldY() + link.height() / 2f));
+        // The line's boxes are put together again, and come out as they were
+        tag("p").parentElement().insertAt(0, new UIElement());
+        document.update(400, 300);
+        link = tag("a").box();
+        assertSame(tag("a"), hitAt(link.worldX() + 3f, link.worldY() + link.height() / 2f));
+    }
+
+    private UIElement hitAt(float x, float y) {
+        Box hit = document.boxes().hitTest(x, y);
+        UIElement at = hit == null ? null : hit.node();
+        while (at != null && !(at instanceof HtmlElement)) at = at.composedParent();
+        return at;
+    }
+
+    @Test
+    public void aLinkToAPartOfThePageScrollsToItAndOpensWhatItIsIn() {
+        List<String> opened = new ArrayList<>(), over = new ArrayList<>();
+        HtmlView page = new HtmlView(new HtmlHost() {
+            @Override
+            public void open(String address) {
+                opened.add(address);
+            }
+
+            @Override
+            public void over(String address) {
+                over.add(address);
+            }
+        });
+        page.addStylesheet(HtmlView.sheet("body > * { content-visibility: auto; contain-intrinsic-size: auto 5px } div { height: 60px }", "a test's page"));
+        page.show(HtmlParser.document("<a href=#deep>go</a>" + "<div>x</div>".repeat(30)
+                + "<details><summary>s</summary><div>a</div><h2 id=deep>Deep</h2></details><a name=old></a>" + "<div>x</div>".repeat(30)));
+        ScrollerView scroller = new ScrollerView();
+        document.styles().addStylesheet(StyleSheet.parse("scrollerview { width: 300px; height: 200px } htmlview { width: 100% }"));
+        scroller.append(page);
+        document.append(scroller);
+        frames(3);
+
+        assertFalse("nothing is called that", page.scrollTo("nowhere"));
+        assertTrue(page.scrollTo("deep"));
+        frames(12);
+        UIElement deep = page.elementOf(HtmlView.target(page.page(), "deep"));
+        assertNotNull("the details round it opened", deep.box());
+        assertEquals("at the top, though most above it had never been laid out", 0f, Box.originIn(deep.box(), scroller.box()).y, 1f);
+
+        assertTrue(page.scrollTo("old"));
+        frames(12);
+        assertTrue(page.scrollTo("top"));
+        frames(12);
+        assertEquals(0f, scroller.scrollTop(), 1f);
+
+        UIElement link = page.elementOf(page.page().first("a"));
+        press(link);
+        frames(12);
+        assertNotNull(deep.box());
+        assertEquals(0f, Box.originIn(deep.box(), scroller.box()).y, 1f);
+        assertTrue("the host isn't asked about its own page", opened.isEmpty());
+        assertEquals("#deep", over.get(0));
+        assertNull("and it left as the page moved from under the pointer", over.get(over.size() - 1));
+    }
+
+    private void frames(int count) {
+        for (int i = 0; i < count; i++) document.frame(0.016f, 400, 300);
+    }
+
+    private void press(UIElement on) {
+        Box box = on.box();
+        int x = Math.round(box.worldX() + 3f), y = Math.round(box.worldY() + box.height() / 2f);
+        document.input().consumeMouseEvent(new CgSystemInput.Mouse.Event(x, y, 0, 0, CgMouseCodes.NONE, false, 0f, 1L));
+        frames(1);
+        document.input().consumeMouseEvent(new CgSystemInput.Mouse.Event(x, y, 0, 0, 0, true, 0f, 2L));
+        document.input().consumeMouseEvent(new CgSystemInput.Mouse.Event(x, y, 0, 0, 0, false, 0f, 3L));
+        frames(1);
     }
 }

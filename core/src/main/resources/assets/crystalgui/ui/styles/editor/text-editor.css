@@ -210,54 +210,54 @@ texteditor {
             color: var(--editor-fold-placeholder-hover-fg);
         }
     }
+}
 
-    /* ── The size of the text, shown as it changes ───────────────────────────────────────────────────────────────── */
+/* ── The size of the text, shown as it changes: here and in a preview ────────────────────────────────────────── */
 
-    .editor-zoom {
-        z-index: 7;
-        flex-direction: row;
-        justify-content: center;
-        align-items: center;
-        gap: 12px;
-        padding: 0 16px;
-        border-radius: var(--radius-control);
-        background-color: var(--editor-zoom-bg);
-        opacity: 0;
-        transition: opacity var(--motion-fade-slow);
+.editor-zoom {
+    z-index: 7;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    padding: 0 16px;
+    border-radius: var(--radius-control);
+    background-color: var(--editor-zoom-bg);
+    opacity: 0;
+    transition: opacity var(--motion-fade-slow);
 
-        &:state(shown) {
-            opacity: 1;
-        }
+    &:state(shown) {
+        opacity: 1;
     }
+}
 
-    .editor-zoom-label {
-        color: var(--editor-zoom-fg);
-        font-size: var(--font-size-body);
-        white-space: pre;
-    }
+.editor-zoom-label {
+    color: var(--editor-zoom-fg);
+    font-size: var(--font-size-body);
+    white-space: pre;
+}
 
-    /* A button that looks like a link */
-    .editor-zoom-reset {
-        min-height: 0;
-        padding: 0;
-        outline: none;
-        border-radius: 0;
+/* A button that looks like a link */
+.editor-zoom-reset {
+    min-height: 0;
+    padding: 0;
+    outline: none;
+    border-radius: 0;
+    background: none;
+    color: var(--editor-zoom-link);
+    font-size: var(--font-size-body);
+    text-shadow: none;
+    white-space: pre;
+
+    &:hover {
         background: none;
         color: var(--editor-zoom-link);
-        font-size: var(--font-size-body);
-        text-shadow: none;
-        white-space: pre;
+        text-decoration-line: underline;
+    }
 
-        &:hover {
-            background: none;
-            color: var(--editor-zoom-link);
-            text-decoration-line: underline;
-        }
-
-        &:active {
-            background: none;
-            color: var(--editor-zoom-link-pressed);
-            text-decoration-line: underline;
-        }
+    &:active {
+        background: none;
+        color: var(--editor-zoom-link-pressed);
+        text-decoration-line: underline;
     }
 }

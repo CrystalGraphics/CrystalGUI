@@ -1,5 +1,7 @@
 package com.crystalgui.workbench;
 
+import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.core.settings.SettingsScope;
 import com.crystalgui.ui.data.UiDataKeys;
 import com.crystalgui.core.data.DataContext;
 import com.crystalgui.workbench.preview.PreviewLayout;
@@ -160,9 +162,19 @@ public final class WorkbenchSettings {
         keep(workbench, PREVIEW_BELOW, below);
     }
 
+    /** How big the text of a Markdown file's preview is. Zooming one changes it for them all, and not the text editor's. */
+    public static final Setting<Integer> PREVIEW_FONT_SIZE =
+            Setting.integer("editor.previewFontSize", "Font size of a Markdown preview", 20)
+                    .description("In pixels. Ctrl and the wheel over a preview change it.");
+
     private static <T> void keep(Workbench workbench, Setting<T> setting, T value) {
-        Settings host = DataContext.from(workbench).get(UiDataKeys.SETTINGS_HOST);
-        (host == null ? workbench.settings() : host).set(EDITED_AT, setting, value);
+        host(workbench, workbench).set(EDITED_AT, setting, value);
+    }
+
+    /** Where a preference is written and heard from: the application's, or {@code scope}'s own with none. */
+    public static Settings host(UIElement in, SettingsScope scope) {
+        Settings host = DataContext.from(in).get(UiDataKeys.SETTINGS_HOST);
+        return host == null ? scope.settings() : host;
     }
 
     /** The stored choice as the strip's mode. */
@@ -252,6 +264,7 @@ public final class WorkbenchSettings {
         registry.register(TAB_OVERFLOW);
         registry.register(PREVIEW_LAYOUT);
         registry.register(PREVIEW_BELOW);
+        registry.register(PREVIEW_FONT_SIZE);
         registry.register(RESTORE_SESSION);
         registry.register(RESTORE_VIEW_STATE);
         registry.register(UI_THEME);

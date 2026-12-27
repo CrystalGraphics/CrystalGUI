@@ -414,6 +414,7 @@ public class StyleGovernanceTest {
             ".loading-cover:state(leaving) > .loading-mark",
             "taskbar > .window-preview", ".window-preview-row",        // WinUI's 83 ms flyout close
             ":is(taskbar > .window-preview, .window-preview-row):state(closing)",
+            ".link-bubble", ".link-bubble:state(shown)",                // Chromium's status bubble
             "sceneview::part(cycle)", ".style-lab-shapes");
 
     private static final Pattern TIME = Pattern.compile("(?<![\\w.-])\\d*\\.?\\d+m?s\\b");
