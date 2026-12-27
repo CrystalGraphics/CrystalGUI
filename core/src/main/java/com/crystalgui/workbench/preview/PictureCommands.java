@@ -59,7 +59,7 @@ public final class PictureCommands {
         registry.register(on(ZOOM_IN, "Zoom In", PictureCanvas::zoomIn).icon(ActionIcons.ZOOM_IN).menu(MENU, "1_view", 0));
         registry.register(on(ZOOM_OUT, "Zoom Out", PictureCanvas::zoomOut).icon(ActionIcons.ZOOM_OUT).menu(MENU, "1_view", 10));
         registry.register(on(FIT, "Fit Zoom to Window", PictureCanvas::fit).icon(ActionIcons.FIT)
-                .enabledWhen(when(canvas -> !canvas.isFitted())).menu(MENU, "1_view", 30));
+                .toggledWhen(when(PictureCanvas::isFitted)).menu(MENU, "1_view", 30));
         registry.register(on(TRANSPARENCY, "Transparency Squares", canvas -> canvas.setTransparencyShown(!canvas.isTransparencyShown()))
                 .icon(ActionIcons.TRANSPARENCY).toggledWhen(when(PictureCanvas::isTransparencyShown)).menu(MENU, "2_show", 0));
         registry.register(on(GRID, "Pixel Grid", canvas -> canvas.setGridShown(!canvas.isGridShown()))
@@ -93,7 +93,9 @@ public final class PictureCommands {
                 rows.add(row(registry, PREVIOUS_FRAME, "3_play", 20, context));
                 rows.add(row(registry, NEXT_FRAME, "3_play", 30, context));
             }
-            if (context.data().get(PreviewSplit.SPLIT) != null) {
+            PreviewSplit split = context.data().get(PreviewSplit.SPLIT);
+            if (split != null) {
+                if (split.layout() == PreviewLayout.BOTH) rows.add(new MenuEntry.Submenu(PreviewSplit.SPLIT_MENU, "Split Layout", "5_layout", 100));
                 for (PreviewLayout each : PreviewLayout.values()) {
                     rows.add(row(registry, PreviewSplit.commandOf(each), "5_layout", each.ordinal(), context));
                 }

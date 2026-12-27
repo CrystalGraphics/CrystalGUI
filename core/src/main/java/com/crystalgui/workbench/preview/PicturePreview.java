@@ -53,8 +53,16 @@ public final class PicturePreview implements DocumentEditor {
     private final UIElement root = new UIElement(), toolbar = new UIElement(), stage = new UIElement();
     private final PictureCanvas canvas = new PictureCanvas();
     private final PicturePlayer player = new PicturePlayer(canvas);
-    private final UIText info = new UIText(""), problem = new UIText("");
-    private final ActionButton squares, grid;
+    private final UIText info = new UIText(""), zoom = new UIText(""), problem = new UIText("");
+    private final ActionButton squares, grid, fit;
+    /** Which way the split it is in goes, while both halves of one are up. */
+    private final UIElement turning = new UIElement();
+    private final ActionButton turn = ActionButton.menu("Split Layout", PreviewSplit.SPLIT_MENU).icon(ActionIcons.TEXT_AND_PREVIEW);
+    private boolean stacked;
+    private static final float AWAY_SECONDS = 20f;
+    private float away;
+    private long resumeAt;
+    private boolean resumePaused;
     private boolean stale = true;
     private long bytes;
 
@@ -63,13 +71,20 @@ public final class PicturePreview implements DocumentEditor {
         root.addClass(CLASS);
         toolbar.addClass(TOOLBAR_CLASS);
         info.addClass(INFO_CLASS);
+        info.addClass("picture-details");
+        zoom.addClass(INFO_CLASS);
+        zoom.addClass("picture-zoom");
         problem.addClass(PROBLEM_CLASS);
         squares = button(PictureCommands.TRANSPARENCY, ActionIcons.TRANSPARENCY);
         grid = button(PictureCommands.GRID, ActionIcons.PIXEL_GRID);
+        fit = button(PictureCommands.FIT, ActionIcons.FIT);
         toolbar.append(squares, grid,
                 rule(), button(PictureCommands.ZOOM_IN, ActionIcons.ZOOM_IN), button(PictureCommands.ZOOM_OUT, ActionIcons.ZOOM_OUT),
-                button(PictureCommands.ACTUAL_SIZE, ActionIcons.ACTUAL_SIZE), button(PictureCommands.FIT, ActionIcons.FIT));
-        toolbar.append(info);
+                button(PictureCommands.ACTUAL_SIZE, ActionIcons.ACTUAL_SIZE), fit);
+        turning.append(rule(), turn);
+        turning.addClass("picture-toolbar-split");
+        turning.setDisplayed(false);
+        toolbar.append(turning, info, zoom);
         problem.setDisplayed(false);
         stage.addClass(STAGE_CLASS);
         stage.append(canvas, player);
@@ -102,21 +117,47 @@ public final class PicturePreview implements DocumentEditor {
     }
 
     private void tick(float seconds) {
-        if (root.box() == null) return;
+        if (root.box() == null) {
+            away += seconds;
+            if (away > AWAY_SECONDS && !stale) putAway();
+            return;
+        }
+        away = 0f;
         if (stale) {
             stale = false;
             read();
         }
         squares.setState(PreviewSplit.SELECTED_STATE, canvas.isTransparencyShown());
         grid.setState(PreviewSplit.SELECTED_STATE, canvas.isGridShown());
+        // Lit for as long as the picture keeps to the window
+        fit.setState(PreviewSplit.SELECTED_STATE, canvas.isFitted());
+        PreviewSplit split = PreviewSplit.around(root);
+        boolean turns = split != null && split.layout() == PreviewLayout.BOTH;
+        if (turning.isDisplayed() != turns) turning.setDisplayed(turns);
+        if (turns && split.isStacked() != stacked) {
+            stacked = split.isStacked();
+            turn.icon(stacked ? ActionIcons.PREVIEW_BELOW : ActionIcons.TEXT_AND_PREVIEW);
+        }
         CgImage image = canvas.image();
         player.tick(seconds);
         if (image != null && image.error() != null) say("This picture can't be read: " + image.error());
         String now = canvas.pictureWidth() <= 0f ? "" : PictureCommands.sizeOf(canvas) + "   "
                 + frames()
-                + document.resource().extension().toUpperCase(Locale.ROOT) + "   " + BinaryFileView.size((int) bytes) + "   "
-                + Math.round(canvas.getZoom() * 100f) + "%";
+                + document.resource().extension().toUpperCase(Locale.ROOT) + "   " + BinaryFileView.size((int) bytes);
         if (!now.equals(info.getText())) info.setText(now);
+        String scale = canvas.pictureWidth() <= 0f ? "" : Math.round(canvas.getZoom() * 100f) + "%";
+        if (!scale.equals(zoom.getText())) zoom.setText(scale);
+    }
+
+    /** Behind another tab for a while: nothing is kept decoded, and coming back reads it again, where it was. */
+    private void putAway() {
+        CgImage image = canvas.image();
+        if (image != null) {
+            resumeAt = image.playback().positionMs();
+            resumePaused = image.playback().paused();
+        }
+        canvas.clear();
+        stale = true;
     }
 
     private String frames() {
@@ -128,7 +169,14 @@ public final class PicturePreview implements DocumentEditor {
         if (document.model() instanceof BytesDocumentModel file) {
             bytes = file.size();
             say(null);
-            canvas.show(CgImages.of(document.resource().name(), file.encode()));
+            CgImage image = CgImages.of(document.resource().name(), file.bytes());
+            if (resumeAt > 0 || resumePaused) {
+                if (resumePaused) image.playback().pause();
+                image.playback().seek(resumeAt);
+            }
+            resumeAt = 0;
+            resumePaused = false;
+            canvas.show(image);
             return;
         }
         Rope text = ((TextDocumentModel) document.model()).buffer().document();

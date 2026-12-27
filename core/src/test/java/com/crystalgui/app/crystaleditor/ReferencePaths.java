@@ -40,7 +40,7 @@ import java.util.stream.Stream;
  * no public iteration (an executor's work queue) is still invisible, which is why "no path" here means
  * "nothing in this jar's statics holds it", not "it is collectable".</p>
  */
-final class ReferencePaths {
+public final class ReferencePaths {
 
     private ReferencePaths() {
     }
@@ -51,7 +51,7 @@ final class ReferencePaths {
      * @param extraRoots things that outlive the subject and are not statics — a workspace, a connection
      * @return the chain, or null when there is none
      */
-    static String find(Object target, Map<Object, String> extraRoots) {
+    public static String find(Object target, Map<Object, String> extraRoots) {
         Map<Object, String> roots = new IdentityHashMap<>(extraRoots);
         for (Class<?> type : ourClasses()) {
             for (Field field : declaredFields(type)) {

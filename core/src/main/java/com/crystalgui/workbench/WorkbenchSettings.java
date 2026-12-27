@@ -144,8 +144,25 @@ public final class WorkbenchSettings {
     }
 
     public static void keepPreviewLayout(Workbench workbench, PreviewLayout layout) {
+        keep(workbench, PREVIEW_LAYOUT, layout.label());
+    }
+
+    /** Which way a file and its preview are put. Its toolbar's Split Layout changes it for the next one. */
+    public static final Setting<Boolean> PREVIEW_BELOW =
+            Setting.bool("editor.previewBelow", "Put the preview under the text", false)
+                    .description("Beside it otherwise.");
+
+    public static boolean previewBelow(Workbench workbench) {
+        return workbench.resolve(PREVIEW_BELOW);
+    }
+
+    public static void keepPreviewBelow(Workbench workbench, boolean below) {
+        keep(workbench, PREVIEW_BELOW, below);
+    }
+
+    private static <T> void keep(Workbench workbench, Setting<T> setting, T value) {
         Settings host = DataContext.from(workbench).get(UiDataKeys.SETTINGS_HOST);
-        (host == null ? workbench.settings() : host).set(EDITED_AT, PREVIEW_LAYOUT, layout.label());
+        (host == null ? workbench.settings() : host).set(EDITED_AT, setting, value);
     }
 
     /** The stored choice as the strip's mode. */
@@ -234,6 +251,7 @@ public final class WorkbenchSettings {
         registry.register(CARET_BLINK);
         registry.register(TAB_OVERFLOW);
         registry.register(PREVIEW_LAYOUT);
+        registry.register(PREVIEW_BELOW);
         registry.register(RESTORE_SESSION);
         registry.register(RESTORE_VIEW_STATE);
         registry.register(UI_THEME);

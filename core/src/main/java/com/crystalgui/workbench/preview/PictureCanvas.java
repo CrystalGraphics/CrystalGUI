@@ -49,7 +49,11 @@ public final class PictureCanvas extends CanvasView implements DataProvider {
 
     private final PictureElement picture = new PictureElement(this);
     private final Vector2f lastSize = new Vector2f(), lastPicture = new Vector2f();
-    private final FrameScheduler.Hook settle = delta -> settle();
+    private static final float REST_SECONDS = 1f;
+
+    private final FrameScheduler.Hook settle = this::settle;
+    /** Since it last moved or zoomed. */
+    private float still;
     private boolean gridShown, transparencyShown = true;
     /** The user has moved or zoomed it. */
     private boolean moved;
@@ -73,6 +77,7 @@ public final class PictureCanvas extends CanvasView implements DataProvider {
                 moved = true;
                 fitted = false;
             }
+            still = 0f;
             picture.repaint();
         });
         ContextMenu.attach(this, Commands.process(), on -> ContextMenu.of(PictureCommands.MENU));
@@ -165,7 +170,9 @@ public final class PictureCanvas extends CanvasView implements DataProvider {
         setState(TRANSPARENCY_STATE, shown);
     }
 
-    private void settle() {
+    private void settle(float seconds) {
+        still += seconds;
+        if (still > REST_SECONDS) picture.letGoOfOtherSizes();
         Box box = box();
         if (box == null || box.width() <= 0f || box.height() <= 0f || pictureWidth() <= 0f || pictureHeight() <= 0f) return;
         if (kept != null) {

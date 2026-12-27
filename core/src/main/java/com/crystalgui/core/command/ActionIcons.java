@@ -103,6 +103,8 @@ public final class ActionIcons {
     public static final String TEXT_ONLY = ACTION + "text-only";
     public static final String TEXT_AND_PREVIEW = ACTION + "text-and-preview";
     public static final String PREVIEW_ONLY = ACTION + "preview-only";
+    /** As {@link #TEXT_AND_PREVIEW}, one above the other. */
+    public static final String PREVIEW_BELOW = ACTION + "preview-below";
     public static final String PLAY = ACTION + "play";
     public static final String PAUSE = ACTION + "pause";
     public static final String FROM_START = ACTION + "from-start";

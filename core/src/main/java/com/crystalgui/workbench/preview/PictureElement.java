@@ -32,6 +32,9 @@ final class PictureElement extends UIImage {
     private CgImage image;
     @Nullable
     private CgBrush brush;
+    /** The size of it drawn, and the last one the others were let go for. */
+    @Nullable
+    private CgImage drawnAs, keptFor;
 
     PictureElement(@Nullable PictureCanvas canvas) {
         this.canvas = canvas;
@@ -43,6 +46,7 @@ final class PictureElement extends UIImage {
         if (image != null && image != pixels) image.release();
         drawing = next;
         image = pixels;
+        drawnAs = keptFor = null;
         brush = next != null ? CgBrush.svg(next) : pixels != null ? CgBrush.image(pixels) : null;
         Box box = box();
         if (box != null) box.markLayoutDirty();
@@ -52,6 +56,13 @@ final class PictureElement extends UIImage {
     @Nullable
     CgImage image() {
         return image;
+    }
+
+    /** Each size a zoom passed through is decoded, in memory and on the GPU: once it rests, only the one drawn is kept. */
+    void letGoOfOtherSizes() {
+        if (drawnAs == null || drawnAs == keptFor || !drawnAs.loaded()) return;
+        keptFor = drawnAs;
+        image.keepOnly(drawnAs);
     }
 
     float pictureWidth() {
@@ -76,6 +87,7 @@ final class PictureElement extends UIImage {
         boolean close = out.deviceScale() * width / Math.max(1f, pictureWidth()) >= PIXELS_SHOW;
         CgBrush drawn = image != null ? brush.sampler(close ? CgSampler.NEAREST_CLAMP : CgSampler.BILINEAR_CLAMP)
                 : brush.color(computedStyle().get(StylePropertyRegistry.COLOR));
+        if (image != null) drawnAs = close ? image : image.sized(width * out.deviceScale(), height * out.deviceScale());
         // Drawn here with the picture, not as its CSS background: a background's size would follow a zoom a frame late.
         // The sheet's background is the squares between these
         int squares = computedStyle().argb(StylePropertyRegistry.BORDER_TOP_COLOR);

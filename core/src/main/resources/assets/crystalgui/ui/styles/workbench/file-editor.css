@@ -9,7 +9,9 @@
  *   .picture-preview            what an SVG or a picture file looks like
  *     .picture-toolbar
  *       .picture-toolbar-rule   between two groups of buttons
- *       .picture-info           its size and zoom
+ *       .picture-toolbar-split  beside its text only: which way the two are put
+ *       .picture-details        its size, frames, kind and weight, where there's room; a .picture-info
+ *       .picture-zoom           a .picture-info
  *     .picture-stage
  *       .picture-canvas         a canvasview, :state(transparency)
  *         .picture-canvas-picture
@@ -66,6 +68,12 @@ texteditor.file-editor {
         background: linear-gradient(var(--border-base), var(--border-base)) center / 1px 100% no-repeat;
     }
 
+    &:state(vertical) > .split-divider {
+        width: auto;
+        height: 7px;
+        background-size: 100% 1px;
+    }
+
     > .split-pane > texteditor.file-preview-text {
         width: 100%;
         height: 0;
@@ -75,6 +83,7 @@ texteditor.file-editor {
 }
 
 .picture-preview {
+    container-type: inline-size;
     width: 100%;
     height: 0;
     flex-grow: 1;
@@ -97,14 +106,32 @@ texteditor.file-editor {
     background: var(--border-base);
 }
 
-.picture-info {
+.picture-toolbar-split {
+    flex-direction: row;
+    align-items: center;
+}
+
+.picture-toolbar > .picture-details {
     margin-left: auto;
+}
+
+/* Kept at any width, at the end */
+.picture-zoom {
+    flex-grow: 1;
+    text-align: right;
+}
+
+.picture-toolbar > .picture-details + .picture-zoom {
+    flex-grow: 0;
+    margin-left: 12px;
+}
+
+.picture-info {
     color: var(--fg-secondary);
     font-size: var(--font-size-caption);
 }
 
 .picture-stage {
-    container-type: inline-size;
     width: 100%;
     height: 0;
     flex-grow: 1;
@@ -219,6 +246,12 @@ canvasview.picture-canvas:state(transparency) .picture-canvas-picture,
 }
 
 /* Beside its text, there's only room to play it and move along it */
+@container (max-width: 480px) {
+    .picture-details {
+        display: none;
+    }
+}
+
 @container (max-width: 380px) {
     .picture-player-buttons > button:state(action):not(.picture-player-play),
     .picture-player-time:last-child {

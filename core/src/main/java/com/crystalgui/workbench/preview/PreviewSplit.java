@@ -4,6 +4,7 @@ import com.crystalgraphics.serialization.CgStateMap;
 import com.crystalgui.core.command.Command;
 import com.crystalgui.core.command.CommandContext;
 import com.crystalgui.core.command.Commands;
+import com.crystalgui.core.command.MenuId;
 import com.crystalgui.core.data.DataKey;
 import com.crystalgui.core.data.DataProvider;
 import com.crystalgui.document.DocumentEditor;
@@ -18,6 +19,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.function.Consumer;
 
+import javax.annotation.Nullable;
+
 /**
  * A text file and its preview in one tab, either or both on screen: IntelliJ's {@code TextEditorWithPreview}.
  *
@@ -30,20 +33,29 @@ public final class PreviewSplit implements DocumentEditor {
 
     /** On a button whose choice is the one in use. */
     static final String SELECTED_STATE = "selected";
-    private static final String LAYOUT = "preview.layout", SHARE = "preview.share";
+    /** Which way the two are put: what the toolbar's button drops down, and a submenu of the picture's menu. */
+    static final MenuId SPLIT_MENU = MenuId.of("workbench/preview/split");
+    private static final String LAYOUT = "preview.layout", STACKED = "preview.stacked", SHARE = "preview.share";
 
     private final TextEditorView text;
     private final DocumentEditor preview;
     private final Consumer<PreviewLayout> chosen;
+    private final Consumer<Boolean> turned;
     private final Root root = new Root();
     private final List<ActionButton> buttons = new ArrayList<>();
     private PreviewLayout layout;
 
-    /** @param chosen told of each layout the user picks, to open the next file so */
-    public PreviewSplit(TextEditorView text, DocumentEditor preview, PreviewLayout layout, Consumer<PreviewLayout> chosen) {
+    /**
+     * @param stacked the preview under the text, not beside it
+     * @param chosen  told of each layout the user picks, to open the next file so
+     * @param turned  the same for {@code stacked}
+     */
+    public PreviewSplit(TextEditorView text, DocumentEditor preview, PreviewLayout layout, Consumer<PreviewLayout> chosen,
+                        boolean stacked, Consumer<Boolean> turned) {
         this.text = text;
         this.preview = preview;
         this.chosen = chosen;
+        this.turned = turned;
         text.view().addClass("file-preview-text");
         root.first(text.view()).second(preview.view());
         root.addClass(CLASS);
@@ -53,6 +65,7 @@ public final class PreviewSplit implements DocumentEditor {
             buttons.add(ActionButton.command(commandOf(each)).icon(each.icon()).context(root));
         }
         apply(layout);
+        stack(stacked);
     }
 
     public TextEditorView text() {
@@ -71,6 +84,21 @@ public final class PreviewSplit implements DocumentEditor {
     public void choose(PreviewLayout next) {
         apply(next);
         chosen.accept(next);
+    }
+
+    /** Whether the preview is under the text. */
+    public boolean isStacked() {
+        return root.getOrientation() == SplitView.Orientation.VERTICAL;
+    }
+
+    /** Puts the preview under the text or beside it, here and in files opened after. */
+    public void setStacked(boolean stacked) {
+        stack(stacked);
+        turned.accept(stacked);
+    }
+
+    private void stack(boolean stacked) {
+        root.setOrientation(stacked ? SplitView.Orientation.VERTICAL : SplitView.Orientation.HORIZONTAL);
     }
 
     /** Brings the text back beside a preview shown alone, for something that is about to show a place in it. */
@@ -108,6 +136,7 @@ public final class PreviewSplit implements DocumentEditor {
         text.writeViewState(out);
         preview.writeViewState(out);
         out.putString(LAYOUT, layout.name());
+        out.putBool(STACKED, isStacked());
         out.putFloat(SHARE, root.getPercentage());
     }
 
@@ -117,6 +146,7 @@ public final class PreviewSplit implements DocumentEditor {
         preview.readViewState(in);
         String kept = in.getString(LAYOUT, "");
         for (PreviewLayout each : PreviewLayout.values()) if (each.name().equals(kept)) apply(each);
+        stack(in.getBool(STACKED, isStacked()));
         float share = in.getFloat(SHARE, 0f);
         if (share > 0f) root.setPercentage(share);
     }
@@ -127,8 +157,29 @@ public final class PreviewSplit implements DocumentEditor {
         preview.disposeView();
     }
 
+    /** The split {@code preview} is one half of, or null. */
+    @Nullable
+    static PreviewSplit around(UIElement preview) {
+        for (UIElement at = preview.parentElement(); at != null; at = at.parentElement()) {
+            if (at instanceof Root found) return found.split();
+        }
+        return null;
+    }
+
     static String commandOf(PreviewLayout layout) {
         return "editor.preview." + layout.name().toLowerCase(Locale.ROOT);
+    }
+
+    static final String BESIDE_COMMAND = "editor.preview.beside", BELOW_COMMAND = "editor.preview.below";
+
+    private static Command turn(String id, String label, boolean stacked) {
+        return Command.of(id, label)
+                .enabledWhen(context -> of(context) != null && of(context).layout == PreviewLayout.BOTH)
+                .toggledWhen(context -> of(context) != null && of(context).isStacked() == stacked)
+                .run(context -> {
+                    PreviewSplit split = of(context);
+                    if (split != null) split.setStacked(stacked);
+                });
     }
 
     private static PreviewSplit of(CommandContext context) {
@@ -136,6 +187,10 @@ public final class PreviewSplit implements DocumentEditor {
     }
 
     private final class Root extends SplitView implements DataProvider, EditorActionsContributor {
+
+        PreviewSplit split() {
+            return PreviewSplit.this;
+        }
 
         @Override
         public Object getData(DataKey<?> key) {
@@ -150,6 +205,8 @@ public final class PreviewSplit implements DocumentEditor {
         @Override
         protected void registerCommands(Commands registry) {
             super.registerCommands(registry);
+            registry.register(turn(BESIDE_COMMAND, "Vertical Layout", false).menu(SPLIT_MENU, "1_split", 0));
+            registry.register(turn(BELOW_COMMAND, "Horizontal Layout", true).menu(SPLIT_MENU, "1_split", 10));
             for (PreviewLayout each : PreviewLayout.values()) {
                 registry.register(Command.of(commandOf(each), each.label())
                         .icon(each.icon())

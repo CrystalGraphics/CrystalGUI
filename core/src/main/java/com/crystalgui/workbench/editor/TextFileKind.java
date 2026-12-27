@@ -119,7 +119,8 @@ public final class TextFileKind {
                     workbench.textEditorMade(created, document.resource());
                     TextEditorView text = new TextEditorView(created);
                     return preview == null ? text : new PreviewSplit(text, preview, WorkbenchSettings.previewLayout(workbench),
-                            chosen -> WorkbenchSettings.keepPreviewLayout(workbench, chosen));
+                            chosen -> WorkbenchSettings.keepPreviewLayout(workbench, chosen),
+                            WorkbenchSettings.previewBelow(workbench), below -> WorkbenchSettings.keepPreviewBelow(workbench, below));
                 });
     }
 }

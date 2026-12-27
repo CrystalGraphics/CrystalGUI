@@ -33,6 +33,11 @@ public final class BytesDocumentModel extends AbstractDocumentModel {
         adopted();
     }
 
+    /** What it holds, not copied as {@link #encode} is: only to read. Another array once the file changes. */
+    public byte[] bytes() {
+        return bytes;
+    }
+
     /** How big it is, which is most of what a viewer for one of these can honestly say. */
     public int size() {
         return bytes.length;

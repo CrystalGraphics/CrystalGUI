@@ -5,21 +5,26 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
 
+import java.lang.ref.WeakReference;
 import java.nio.file.Paths;
 import java.util.List;
+import java.util.Map;
 import java.util.function.BooleanSupplier;
 
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
+import com.crystalgraphics.image.CgImage;
 import com.crystalgraphics.image.codec.webp.CgWebpMux;
 import com.crystalgraphics.net.CgInMemoryTransport;
 import com.crystalgraphics.net.protocol.CgProtocolConnection;
 import com.crystalgraphics.net.protocol.CgProtocols;
 import com.crystalgraphics.serialization.CgPlainOps;
 import com.crystalgraphics.serialization.CgStateMap;
+import com.crystalgui.app.crystaleditor.ReferencePaths;
 import com.crystalgui.core.command.CommandContext;
 import com.crystalgui.core.command.Commands;
 import com.crystalgui.fs.CgPath;
@@ -32,6 +37,7 @@ import com.crystalgui.fs.server.WorkspaceActor;
 import com.crystalgui.fs.server.WorkspaceBinding;
 import com.crystalgui.fs.server.WorkspacePermission;
 import com.crystalgui.fs.server.WorkspaceService;
+import com.crystalgui.document.DocumentEditor;
 import com.crystalgui.document.EditorInput;
 import com.crystalgui.fs.Resource;
 import com.crystalgui.style.sheet.StyleSheet;
@@ -190,6 +196,16 @@ public class FilePreviewTest extends UiDocumentTestBase {
         assertEquals(PreviewLayout.BOTH, split.layout());
         assertNotNull(split.preview().view().box());
 
+        UIElement text = split.text().view(), picture = split.preview().view();
+        assertEquals("side by side", text.box().height(), picture.box().height(), 1f);
+        Commands.process().run("editor.preview.below", CommandContext.of(canvas(split)));
+        frames(3);
+        assertEquals("one above the other", text.box().width(), picture.box().width(), 1f);
+        assertTrue(text.box().width() > group.box().width() - 6f);
+        assertTrue("the next one opens the same", WorkbenchSettings.previewBelow(workbench));
+        split.setStacked(false);
+        frames(3);
+
         split.choose(PreviewLayout.TEXT);
         frames(3);
         assertSame(null, split.preview().view().box());
@@ -273,5 +289,55 @@ public class FilePreviewTest extends UiDocumentTestBase {
         assertTrue("a place on it is held, not played from", canvas.image().playback().paused());
         Commands.process().run(PictureCommands.RESTART, on);
         assertFalse(canvas.image().playback().paused());
+    }
+
+    /** Closing a preview's tab leaves nothing of it: no picture at any size, no view, no copy of the file. */
+    @Test
+    public void closingOneLetsGoOfItAll() throws InterruptedException {
+        workbench.openFile(PLAIN);
+        List<WeakReference<Object>> held = List.of(openedAndClosed(FILM), openedAndClosed(ICON));
+        frames(5);
+        for (int i = 0; i < 40 && held.stream().anyMatch(each -> each.get() != null); i++) {
+            System.gc();
+            frames(1);
+            Thread.sleep(10);
+        }
+        for (WeakReference<Object> each : held) {
+            Object still = each.get();
+            if (still != null) fail("held by " + ReferencePaths.find(still, Map.of(workbench, "workbench", document, "document")));
+        }
+    }
+
+    private WeakReference<Object> openedAndClosed(CgPath path) throws InterruptedException {
+        workbench.openFile(path);
+        frames(12);
+        DocumentEditor view = workbench.editors().tabFor(EditorInput.of(Resource.of(path))).editor();
+        PicturePreview preview = (PicturePreview) (view instanceof PreviewSplit split ? split.preview() : view);
+        until(() -> preview.canvas().pictureWidth() > 0f);
+        CgImage image = preview.canvas().image();
+        if (image != null) {
+            until(() -> image.ready() && image.sized(4, 4).ready());
+        }
+        workbench.dock().closePanel(workbench.refFor(path));
+        frames(5);
+        if (image != null) assertFalse("its frames are freed at once", image.loaded() || image.sized(4, 4).loaded());
+        return new WeakReference<>(preview);
+    }
+
+    /** Behind another tab for a while, it keeps nothing decoded, and comes back where it was. */
+    @Test
+    public void oneLeftBehindIsPutAway() throws InterruptedException {
+        workbench.openFile(FILM);
+        frames(12);
+        PicturePreview preview = (PicturePreview) workbench.editors().tabFor(EditorInput.of(Resource.of(FILM))).editor();
+        until(() -> preview.canvas().image() != null && preview.canvas().image().timeline() != null);
+        preview.canvas().image().playback().pause();
+        preview.canvas().image().playback().seek(300);
+        workbench.openFile(PLAIN);
+        until(() -> preview.canvas().image() == null);
+        workbench.openFile(FILM);
+        until(() -> preview.canvas().image() != null);
+        assertEquals(300, preview.canvas().image().playback().positionMs());
+        assertTrue(preview.canvas().image().playback().paused());
     }
 }
