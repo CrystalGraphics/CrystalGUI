@@ -191,6 +191,67 @@ public final class WebCompat {
         return true;
     }
 
+    /** The three limits a mix is of, in the order Chrome writes them. */
+    private static final String[] LIMITS = {"standard", "constrained", "no-limit"};
+
+    /** How much of each of {@link #LIMITS} a value is, adding to 1; null where a percentage waits for the element. */
+    @Nullable
+    private static float[] limits(String value) {
+        float[] out = new float[LIMITS.length];
+        for (int i = 0; i < LIMITS.length; i++) {
+            if (!value.equals(LIMITS[i])) continue;
+            out[i] = 1f;
+            return out;
+        }
+        if (!value.startsWith("dynamic-range-limit-mix(")) return null;
+        float total = 0f;
+        for (String item : CssParsingUtil.splitTopLevelCommas(
+                value.substring("dynamic-range-limit-mix(".length(), value.length() - 1))) {
+            List<String> t = CssParsingUtil.splitTopLevelSpaces(item);
+            String percent = t.get(1);
+            float[] part = limits(t.get(0));
+            if (part == null || !percent.endsWith("%") || percent.startsWith("calc(")) return null;
+            float share = Float.parseFloat(percent.substring(0, percent.length() - 1));
+            total += share;
+            for (int i = 0; i < out.length; i++) out[i] += part[i] * share;
+        }
+        for (int i = 0; i < out.length; i++) out[i] /= total;
+        return out;
+    }
+
+    /** One limit alone as its keyword, else a mix of those there are, as CSS computes it. */
+    private static String writtenLimits(float[] shares) {
+        StringBuilder mix = new StringBuilder("dynamic-range-limit-mix(");
+        String only = null;
+        int parts = 0;
+        for (int i = 0; i < shares.length; i++) {
+            float percent = Math.round(shares[i] * 10000f) / 100f;
+            if (percent <= 0f) continue;
+            only = LIMITS[i];
+            if (parts++ > 0) mix.append(", ");
+            mix.append(LIMITS[i]).append(' ')
+                    .append(percent == (int) percent ? String.valueOf((int) percent) : String.valueOf(percent)).append('%');
+        }
+        return parts == 1 ? only : mix.append(')').toString();
+    }
+
+    private static String rangeLimit(String value) {
+        float[] shares = limits(value);
+        return shares == null ? value : writtenLimits(shares);
+    }
+
+    private static String blendRangeLimit(String from, String to, float t) {
+        float[] a = limits(from), b = limits(to);
+        if (a == null || b == null) return t < 0.5f ? from : to;
+        float total = 0f;
+        for (int i = 0; i < a.length; i++) {
+            a[i] = Math.max(0f, a[i] + (b[i] - a[i]) * t);
+            total += a[i];
+        }
+        for (int i = 0; i < a.length; i++) a[i] /= total;
+        return writtenLimits(a);
+    }
+
     /** {@code dynamic-range-limit-mix([<limit> <percentage>]#{2,})}, the percentages not all nothing. */
     private static boolean rangeLimitMix(String value) {
         if (!function(value, "dynamic-range-limit-mix")) return false;
@@ -535,7 +596,8 @@ public final class WebCompat {
             "none", "from-image");
     public static final StyleProperty<String> DYNAMIC_RANGE_LIMIT = prop("dynamic-range-limit", "no-limit", true,
             v -> v.equals("standard") || v.equals("no-limit") || v.equals("constrained")
-                    || rangeLimitMix(v));
+                    || rangeLimitMix(v), WebCompat::rangeLimit)
+            .setAllowTransition(true).setInterpolator(WebCompat::blendRangeLimit);
     public static final StyleProperty<String> TOUCH_ACTION = prop("touch-action", "auto", false, v -> {
         if (v.equals("auto") || v.equals("none") || v.equals("manipulation")) return true;
         boolean x = false, y = false, pinch = false;
