@@ -43,6 +43,8 @@ public class TransformProperty extends StyleProperty<Transform> {
         for (int i = 0; i < a.size(); i++) {
             Transform.Op fromOp = a.get(i);
             Transform.Op toOp = b.get(i);
+            // Even against itself: CSS takes each pair of matrices apart, and the whole list flips where it cannot
+            if (MatrixBlend.flattens(fromOp) || MatrixBlend.flattens(toOp)) return snap(from, to, t);
             float[] turn = turnAxis(fromOp), other = turnAxis(toOp);
             if (turn != null && other != null && fromOp.kind() != Transform.Kind.ROTATE) {
                 // Two turns about one axis, or from no turn at all, blend their angles

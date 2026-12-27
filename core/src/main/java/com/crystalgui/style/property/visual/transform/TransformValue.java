@@ -97,6 +97,11 @@ public class TransformValue extends StyleValue<Transform> implements FontRelativ
             m[i] = each;
         }
         float a = m[0], b = m[1], c = m[2], d = m[3];
+        // One that flattens has no rotation or skew to read, and CSS blends nothing with it: it stays a matrix
+        if (Math.abs(a * d - b * c) < 1e-6f) {
+            into.add(Transform.Op.matrix3d(List.of(a, b, 0f, 0f, c, d, 0f, 0f, 0f, 0f, 1f, 0f, m[4], m[5], 0f, 1f)));
+            return true;
+        }
         float sx = (float) Math.hypot(a, b);
         float angle = (float) Math.atan2(b, a);
         float cos = (float) Math.cos(angle), sin = (float) Math.sin(angle);

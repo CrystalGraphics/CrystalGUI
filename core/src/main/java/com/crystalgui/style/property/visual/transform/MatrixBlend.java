@@ -47,6 +47,11 @@ final class MatrixBlend {
         return out;
     }
 
+    /** Whether {@code op} is a matrix that cannot be taken apart. */
+    static boolean flattens(Transform.Op op) {
+        return op.kind() == Transform.Kind.MATRIX_3D && Parts.of(matrix(List.of(op), 0f, 0f)) == null;
+    }
+
     private static Matrix4f matrix(List<Transform.Op> ops, float width, float height) {
         return Transform.of(ops).applyTo(new Matrix4f(), 0f, 0f, width, height, 0f, 0f);
     }
