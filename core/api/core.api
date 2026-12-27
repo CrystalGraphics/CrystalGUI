@@ -12362,6 +12362,8 @@ com/crystalgui/style/property/layout/LengthMix
   method public,static of (Ldev/vfyjxf/taffy/style/LengthPercentageAuto;Ldev/vfyjxf/taffy/style/LengthPercentageAuto;F)Ldev/vfyjxf/taffy/style/LengthPercentageAuto;
   method public,static of (Ldev/vfyjxf/taffy/style/TaffyDimension;Ldev/vfyjxf/taffy/style/TaffyDimension;F)Ldev/vfyjxf/taffy/style/TaffyDimension;
   method public,static plus (Ldev/vfyjxf/taffy/style/LengthPercentage;Ldev/vfyjxf/taffy/style/LengthPercentage;)Ldev/vfyjxf/taffy/style/LengthPercentage;
+  method public,static plus (Ldev/vfyjxf/taffy/style/LengthPercentageAuto;Ldev/vfyjxf/taffy/style/LengthPercentageAuto;)Ldev/vfyjxf/taffy/style/LengthPercentageAuto;
+  method public,static plus (Ldev/vfyjxf/taffy/style/TaffyDimension;Ldev/vfyjxf/taffy/style/TaffyDimension;)Ldev/vfyjxf/taffy/style/TaffyDimension;
 com/crystalgui/style/property/layout/dimension/CalcSize
   access public,final,record
   extends java/lang/Record

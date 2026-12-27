@@ -19,6 +19,7 @@ import com.crystalgui.style.property.visual.border.image.BorderImageSlice;
 import com.crystalgui.style.property.visual.motion.OffsetRotate;
 import com.crystalgui.style.property.visual.text.font.FontVariations;
 import com.crystalgui.style.property.visual.text.TextIndent;
+import com.crystalgui.style.property.layout.LengthMix;
 import org.joml.AxisAngle4f;
 import org.joml.Quaternionf;
 import com.crystalgui.style.property.visual.text.font.FontSizeAdjust;
@@ -165,11 +166,13 @@ final class Composition {
         if (over instanceof ShadowList f && under instanceof ShadowList u) {
             return accumulate ? ShadowList.accumulate(u, f) : ShadowList.concat(u, f);
         }
-        if (over instanceof TaffyDimension d && under instanceof TaffyDimension u && d.isLength() && u.isLength()) {
-            return TaffyDimension.length(u.getValue() + d.getValue());
+        if (over instanceof TaffyDimension d && under instanceof TaffyDimension u) {
+            TaffyDimension sum = LengthMix.plus(u, d);
+            return sum != null ? sum : over;
         }
-        if (over instanceof LengthPercentageAuto d && under instanceof LengthPercentageAuto u && d.isLength() && u.isLength()) {
-            return LengthPercentageAuto.length(u.getValue() + d.getValue());
+        if (over instanceof LengthPercentageAuto d && under instanceof LengthPercentageAuto u) {
+            LengthPercentageAuto sum = LengthMix.plus(u, d);
+            return sum != null ? sum : over;
         }
         if (over instanceof LengthPercent d && under instanceof LengthPercent u) return u.plus(d);
         return over;
