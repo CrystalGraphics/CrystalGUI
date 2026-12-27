@@ -6,17 +6,20 @@ import java.util.Set;
 
 import com.crystalgui.style.ComputedStyle;
 import com.crystalgui.style.ZoomedLengths;
+import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.layout.LayoutProperties;
 import com.crystalgui.style.property.layout.dimension.CalcSize;
 import dev.vfyjxf.taffy.style.TaffyDimension;
 import dev.vfyjxf.taffy.tree.TaffyTree;
 
 /**
- * {@code calc-size(auto, size + 20px)}: a box whose width or height is worked out from what a keyword comes to.
+ * {@code calc-size(auto, size + 20px)}: a box whose width or height, or a limit on one, is worked out from what a keyword
+ * comes to.
  *
- * <p>Layout gives the box the expression's keyword and measures it; after that this asks the expression what the measured
- * size comes to, pins the box to it and lays out again. Only a box something changed in is measured again, so a box
- * that is left alone keeps its pinned size.</p>
+ * <p>Layout gives the box the keyword as its width or height and measures it; after that this asks each expression what
+ * the measured size comes to, pins the property to it and lays out again. Only a box something changed in is measured
+ * again, so a box that is left alone keeps its pinned sizes. One axis is measured once: {@code min-*} and {@code max-*}
+ * with another keyword than the size's are worked out from the size's.</p>
  */
 final class CalcSizes {
 
@@ -26,8 +29,12 @@ final class CalcSizes {
 
     /** As a box's style is applied. */
     void styled(Box box, ComputedStyle style) {
-        if (CalcSize.is(style.get(LayoutProperties.WIDTH)) || CalcSize.is(style.get(LayoutProperties.HEIGHT))) boxes.add(box);
-        else removed(box);
+        if (measured(style, LayoutProperties.WIDTH, LayoutProperties.MIN_WIDTH, LayoutProperties.MAX_WIDTH) != null
+                || measured(style, LayoutProperties.HEIGHT, LayoutProperties.MIN_HEIGHT, LayoutProperties.MAX_HEIGHT) != null) {
+            boxes.add(box);
+        } else {
+            removed(box);
+        }
     }
 
     void removed(Box box) {
@@ -45,11 +52,18 @@ final class CalcSizes {
             if (!taffy.isDirty(box.taffyId)) continue;
             pinned.remove(box);
             ComputedStyle style = box.node.computedStyle();
-            if (CalcSize.is(style.get(LayoutProperties.WIDTH))) {
-                box.bridge.setWidth(ZoomedLengths.of(style.get(LayoutProperties.WIDTH), box.zoom()));
+            float zoom = box.zoom();
+            CalcSize width = measured(style, LayoutProperties.WIDTH, LayoutProperties.MIN_WIDTH, LayoutProperties.MAX_WIDTH);
+            if (width != null) {
+                box.bridge.setWidth(ZoomedLengths.of(width.basis(), zoom));
+                if (CalcSize.is(style.get(LayoutProperties.MIN_WIDTH))) box.bridge.setMinWidth(TaffyDimension.length(0f));
+                if (CalcSize.is(style.get(LayoutProperties.MAX_WIDTH))) box.bridge.setMaxWidth(TaffyDimension.auto());
             }
-            if (CalcSize.is(style.get(LayoutProperties.HEIGHT))) {
-                box.bridge.setHeight(ZoomedLengths.of(style.get(LayoutProperties.HEIGHT), box.zoom()));
+            CalcSize height = measured(style, LayoutProperties.HEIGHT, LayoutProperties.MIN_HEIGHT, LayoutProperties.MAX_HEIGHT);
+            if (height != null) {
+                box.bridge.setHeight(ZoomedLengths.of(height.basis(), zoom));
+                if (CalcSize.is(style.get(LayoutProperties.MIN_HEIGHT))) box.bridge.setMinHeight(TaffyDimension.length(0f));
+                if (CalcSize.is(style.get(LayoutProperties.MAX_HEIGHT))) box.bridge.setMaxHeight(TaffyDimension.auto());
             }
         }
     }
@@ -61,19 +75,48 @@ final class CalcSizes {
             if (!pinned.add(box)) continue;
             ComputedStyle style = box.node.computedStyle();
             float zoom = box.zoom();
-            TaffyDimension width = style.get(LayoutProperties.WIDTH), height = style.get(LayoutProperties.HEIGHT);
-            if (CalcSize.is(width)) {
-                float target = ((CalcSize) width.getCalcExpression()).resolve(box.width());
-                box.bridge.setWidth(TaffyDimension.length(Math.max(0f, target) * zoom));
+            boolean wrote = false;
+            if (measured(style, LayoutProperties.WIDTH, LayoutProperties.MIN_WIDTH, LayoutProperties.MAX_WIDTH) != null) {
+                float basis = box.width();
+                TaffyDimension min = style.get(LayoutProperties.MIN_WIDTH), max = style.get(LayoutProperties.MAX_WIDTH);
+                TaffyDimension width = style.get(LayoutProperties.WIDTH);
+                box.bridge.setWidth(CalcSize.is(width) ? pin(width, basis, zoom) : ZoomedLengths.of(width, zoom));
+                // A browser's `auto` minimum is nothing to add to
+                if (CalcSize.is(min)) box.bridge.setMinWidth(pin(min, auto(min) ? 0f : basis, zoom));
+                if (CalcSize.is(max)) box.bridge.setMaxWidth(pin(max, basis, zoom));
+                wrote = true;
+            }
+            if (measured(style, LayoutProperties.HEIGHT, LayoutProperties.MIN_HEIGHT, LayoutProperties.MAX_HEIGHT) != null) {
+                float basis = box.height();
+                TaffyDimension min = style.get(LayoutProperties.MIN_HEIGHT), max = style.get(LayoutProperties.MAX_HEIGHT);
+                TaffyDimension height = style.get(LayoutProperties.HEIGHT);
+                box.bridge.setHeight(CalcSize.is(height) ? pin(height, basis, zoom) : ZoomedLengths.of(height, zoom));
+                if (CalcSize.is(min)) box.bridge.setMinHeight(pin(min, auto(min) ? 0f : basis, zoom));
+                if (CalcSize.is(max)) box.bridge.setMaxHeight(pin(max, basis, zoom));
+                wrote = true;
+            }
+            if (wrote) {
+                taffy.markDirty(box.taffyId);
                 again = true;
             }
-            if (CalcSize.is(height)) {
-                float target = ((CalcSize) height.getCalcExpression()).resolve(box.height());
-                box.bridge.setHeight(TaffyDimension.length(Math.max(0f, target) * zoom));
-                again = true;
-            }
-            if (again) taffy.markDirty(box.taffyId);
         }
         return again;
+    }
+
+    /** The {@code calc-size()} whose keyword an axis is measured at: the size's, else a limit's; null where none is one. */
+    private static CalcSize measured(ComputedStyle style, StyleProperty<TaffyDimension> size,
+                                     StyleProperty<TaffyDimension> min, StyleProperty<TaffyDimension> max) {
+        TaffyDimension each = style.get(size);
+        if (!CalcSize.is(each)) each = style.get(min);
+        if (!CalcSize.is(each)) each = style.get(max);
+        return CalcSize.is(each) ? (CalcSize) each.getCalcExpression() : null;
+    }
+
+    private static boolean auto(TaffyDimension size) {
+        return ((CalcSize) size.getCalcExpression()).basis().isAuto();
+    }
+
+    private static TaffyDimension pin(TaffyDimension size, float basis, float zoom) {
+        return TaffyDimension.length(Math.max(0f, ((CalcSize) size.getCalcExpression()).resolve(basis)) * zoom);
     }
 }
