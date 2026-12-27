@@ -71,6 +71,8 @@ public record Language(
      * exists produces a popup listing the wrong things rather than no popup at all.</p>
      */
     public boolean isCompletionTrigger(char c) {
+        // A link's address, and a fence's language: each of these ends a word, and starts what comes next in one
+        if (name.equals("markdown")) return "./#-(`".indexOf(c) >= 0;
         return c == '.' && !brackets.isEmpty();
     }
 

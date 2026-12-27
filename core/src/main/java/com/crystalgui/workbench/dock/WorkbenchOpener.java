@@ -27,6 +27,8 @@ import com.crystalgui.workbench.dock.panel.DockOpenOptions;
 import com.crystalgui.workbench.dock.panel.DockPanelDescriptor;
 import com.crystalgui.workbench.editor.EditorService;
 import com.crystalgui.workbench.editor.TextEditorView;
+import com.crystalgui.html.view.WebLink;
+import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
 import javax.annotation.Nullable;
@@ -372,6 +374,11 @@ public final class WorkbenchOpener {
     public void routeDefinitionsOf(TextEditor editor) {
         editor.onDefinitionChosen.connect(site -> {
             if (site.resource() == null) return;
+            URI web = WebLink.of(site.resource().scheme() + ":" + site.resource().path());
+            if (web != null) {
+                WebLink.open(web);
+                return;
+            }
             // A RESOURCE THE WORKSPACE DOES NOT HOLD goes to a viewer. This used to return here, so
             // Ctrl+B into anything on the classpath did nothing -- and it read as the engine having
             // no answer, when the engine had simply never been asked for one.

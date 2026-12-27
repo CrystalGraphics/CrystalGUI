@@ -65,6 +65,12 @@ public final class MarkdownTyping implements TypingRules {
     @Nullable
     @Override
     public Edit typed(Rope text, Selection at, char typed) {
+        if (at.isEmpty() && typed == '`') {
+            // The third of a fence stands alone, where one more would be closed
+            int row = text.offsetToPoint(at.head()).row(), start = text.lineStartOffset(row);
+            String line = text.line(row);
+            if (line.trim().equals("``") && at.head() == start + line.length()) return Edit.of(at.head(), at.head(), "`");
+        }
         if (at.isEmpty()) return typed == '|' || typed == '\\' ? null : Tables.typed(text, at.head(), String.valueOf(typed));
         // Over a selection, a mark goes around it
         if (typed != '*' && typed != '_' && typed != '~') return null;

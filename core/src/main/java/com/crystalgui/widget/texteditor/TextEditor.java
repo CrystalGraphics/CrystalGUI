@@ -4036,6 +4036,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
             insertAtCaret(String.valueOf(typed) + closer);
             // Put the caret between the pair rather than after it.
             moveEach(head -> head - 1, false);
+            if (language.isCompletionTrigger(typed)) maybeTriggerCompletion(typed);
             return;
         }
         insertAtCaret(String.valueOf(typed));

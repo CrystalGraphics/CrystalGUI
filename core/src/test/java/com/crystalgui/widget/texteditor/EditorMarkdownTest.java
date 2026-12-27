@@ -47,6 +47,16 @@ public class EditorMarkdownTest extends EditorTestBase {
     }
 
     @Test
+    public void aFenceIsThreeTicks() {
+        markdown("");
+        type("```");
+        holds("```");
+        type("java");
+        key(CgKeyCodes.KEY_RETURN);
+        holds("```java\n");
+    }
+
+    @Test
     public void noOtherLanguageHasThem() {
         build("- a");
         editor.setCaret(3);
