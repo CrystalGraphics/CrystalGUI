@@ -1,5 +1,6 @@
 package com.crystalgui.headless;
 
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
@@ -166,5 +167,26 @@ public class TwoApplicationsOneFileTest {
 
         assertEquals("two applications hold clients of one workspace", 2, workspace.clientCount());
         assertEquals("a connection has one workspace", workspace, Workspace.of(clientSide));
+    }
+
+    /** Each opens files with the kind it contributed itself, whichever of them came first. */
+    @Test
+    public void eachReadsItsOwnKind() {
+        DocumentKinds kinds = new DocumentKinds();
+        Owner first = Owner.of("first"), second = Owner.of("second"), other = Owner.of("other");
+        DocumentKind of1 = text("First"), of2 = text("Second");
+        kinds.seenBy(first).contribute(first, of1);
+        kinds.seenBy(second).contribute(second, of2);
+        assertSame(of1, kinds.seenBy(first).byId("file"));
+        assertSame(of2, kinds.seenBy(second).byId("file"));
+        assertSame(of2, kinds.seenBy(second).forResource(Resource.of(CgPath.of("p", "a.txt"))));
+        assertSame("one with none of its own reads the first", of1, kinds.seenBy(other).byId("file"));
+        assertEquals(1, kinds.seenBy(second).all().size());
+        kinds.removeOwner(first);
+        assertSame(of2, kinds.seenBy(other).byId("file"));
+    }
+
+    private static DocumentKind text(String name) {
+        return DocumentKind.of("file", name).fallback().model((resource, bytes) -> TextDocumentModel.of(bytes));
     }
 }

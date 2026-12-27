@@ -230,8 +230,8 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
     /** Who this workbench is to the process-wide registries: what it contributes leaves when it is disposed. */
     private final Owner owner = Owner.of("workbench");
 
-    /** Every kind of document the process can open: what this workbench contributes is read by all of them. */
-    public final DocumentKinds kinds = DocumentKinds.process();
+    /** Every kind of document the process can open, this workbench's own first: theirs opens files in another window. */
+    public final DocumentKinds kinds = DocumentKinds.process().seenBy(owner);
 
     /**
      * What <b>New ▸</b> can make here — the creation-side twin of {@link #kinds}.

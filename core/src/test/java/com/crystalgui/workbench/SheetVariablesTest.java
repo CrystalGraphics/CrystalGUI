@@ -99,7 +99,7 @@ public class SheetVariablesTest extends UiDocumentTestBase {
 
     /** The colour on {@code row}, or 0 for none: once it is {@code wanted}, or after a wait no busy computer needs. */
     private int colorOn(TextEditor editor, int row, int wanted) throws InterruptedException {
-        for (long end = System.nanoTime() + 60_000_000_000L; System.nanoTime() < end; ) {
+        for (long end = System.nanoTime() + 20_000_000_000L; System.nanoTime() < end; ) {
             List<ColorSwatches.Swatch> on = editor.colorSwatches().on(row);
             if (!on.isEmpty() && on.get(0).argb() == wanted) break;
             frameAndPump();

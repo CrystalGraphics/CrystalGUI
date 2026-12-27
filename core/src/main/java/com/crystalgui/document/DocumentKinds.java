@@ -28,21 +28,48 @@ import java.util.Objects;
  *
  * <p>One owner contributing an id twice is refused rather than silently winning, for the reason a duplicate project
  * id is: which one applies would depend on load order. Another owner contributing the id is a second holder of it
- * (every application activates the same extension), and the first contributed is the one read.</p>
+ * (every application activates the same extension): the first contributed is the one read, except by an owner that has
+ * its own, {@link #seenBy}.</p>
  */
 public final class DocumentKinds {
 
     private static final DocumentKinds PROCESS = new DocumentKinds();
 
-    private final Contributions<DocumentKind> contributed =
-            Contributions.of("document-kinds", DocumentKind::id, Contributions.Conflict.SHARED);
+    private final Contributions<DocumentKind> contributed;
 
     /** Each id once, in the order first contributed. */
-    private final Contributions.Index<List<DocumentKind>> distinct = contributed.index(entries -> {
-        Map<String, DocumentKind> byId = new LinkedHashMap<>();
-        for (Contributions.Entry<DocumentKind> entry : entries) byId.putIfAbsent(entry.item().id(), entry.item());
-        return List.copyOf(byId.values());
-    });
+    private final Contributions.Index<List<DocumentKind>> distinct;
+
+    public DocumentKinds() {
+        this(Contributions.of("document-kinds", DocumentKind::id, Contributions.Conflict.SHARED), null);
+    }
+
+    private DocumentKinds(Contributions<DocumentKind> contributed, @Nullable Owner reader) {
+        this.contributed = contributed;
+        this.distinct = contributed.index(entries -> {
+            Map<String, DocumentKind> byId = new LinkedHashMap<>();
+            for (Contributions.Entry<DocumentKind> entry : entries) {
+                // Put again, it keeps its place in the order
+                if (reader != null && entry.owner() == reader) byId.put(entry.item().id(), entry.item());
+                else byId.putIfAbsent(entry.item().id(), entry.item());
+            }
+            return List.copyOf(byId.values());
+        });
+    }
+
+    /**
+     * The same kinds as {@code reader} reads them: where several contributed one id, its own. A kind's editors are made
+     * by whoever contributed it, so a workbench reading another's would open files with that one's settings.
+     *
+     * <pre>{@code
+     * DocumentKinds kinds = DocumentKinds.process().seenBy(owner);
+     * kinds.contribute(owner, textFiles);      // there for everyone, as on the kinds it is a view of
+     * kinds.byId("file");                      // this one, whoever contributed a "file" before it
+     * }</pre>
+     */
+    public DocumentKinds seenBy(Owner reader) {
+        return new DocumentKinds(contributed, Objects.requireNonNull(reader, "reader"));
+    }
 
     /** The kinds every workbench reads. */
     public static DocumentKinds process() {
