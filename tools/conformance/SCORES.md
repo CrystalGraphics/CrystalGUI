@@ -12,12 +12,12 @@ web-platform-tests `0a65532a3871`.
 | float | 61 | 63 | 96.8% |  |
 | grid | 685 | 713 | 96.0% | 1: Chrome fails it too; 3: form controls, which only a web page has; 2: needs JavaScript to run; 13: scrollbars that take up room, as a browser's own do; 2: the page can't be recorded |
 | grid_lanes | 116 | 119 | 97.4% |  |
-| movement | 50,566 | 53,980 | 93.6% | 3318: Chrome fails it too; 28: not a moment: the reading suite has it |
+| movement | 50,865 | 53,980 | 94.2% | 3318: Chrome fails it too; 28: not a moment: the reading suite has it |
 | names | 764 | 764 | 100.0% | 36: Chromium's own, which no stylesheet can use; 3: written in @page, for printing; 33: written in an at-rule, such as @font-face |
 | pictures-css | 4,589 | 21,032 | 21.8% | 421: for printing; 562: forms, frames or video; 2: names no reference here: judged only against Chrome's picture, which --record takes; 4359: needs JavaScript; 76: needs a web page's own address |
 | pictures-smil | 68 | 74 | 91.8% | 6: holds more than SVG; 24: needs JavaScript |
 | pictures-svg | 570 | 753 | 75.6% | 86: animated, scored with the animations; 220: holds more than SVG; 1076: needs JavaScript |
-| reading | 29,059 | 29,342 | 99.0% | 1467: Chrome fails it too; 16129: not played yet: computed; 3: not reading: the movement suite's |
+| reading | 29,130 | 29,342 | 99.2% | 1467: Chrome fails it too; 16129: not played yet: computed; 3: not reading: the movement suite's |
 | text-bidi | 582,553 | 582,553 | 100.0% |  |
 | text-bidi-java8 | 582,553 | 582,553 | 100.0% |  |
 | text-characters | 853 | 853 | 100.0% |  |
