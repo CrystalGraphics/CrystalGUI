@@ -31,7 +31,7 @@ text { color: #f8fafc; font-size: 15px; white-space: nowrap; }
 """
 panel = [
     { label = "a lore book", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "b", children = [{ kind = "text", text = "The first winter was the worst. We had one torch, half a loaf of bread and a dog who would not stop barking at the dark. By spring we had walls." }] }] }] }, rules = """
-.b { box-sizing: border-box;
+.b { flex-shrink: 0; box-sizing: border-box;
     display: block; width: 262px; column-count: 2; column-gap: 20px; padding: 16px; border-radius: 10px; background: #f0e2bf; column-rule: 2px solid #c8ad75; }
 .b text { color: #4a3a1c; font-size: 16px; white-space: normal; }
 """ },

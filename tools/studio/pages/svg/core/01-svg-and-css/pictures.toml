@@ -199,7 +199,7 @@ css = """
 .num { position: absolute; font-size: 24px; font-weight: bold; }
 .menu { display: flex; flex-direction: column; box-sizing: border-box;
     padding: 12px 0; justify-content: center; background: linear-gradient(120deg, #1d3357, #0c1220); font-size: 19px; }
-.line { display: flex; box-sizing: border-box;
+.line { flex-shrink: 0; display: flex; box-sizing: border-box;
     flex-direction: row; align-items: center; gap: 14px; height: 42px; padding: 0 22px; color: #ffffffb0; }
 .line.on { background: white; color: #101828; font-weight: bold; }
 .player { display: flex; flex-direction: column;

@@ -25,7 +25,7 @@ css = """
 .scene { display: flex; flex-direction: column;
     width: 600px; height: 200px; align-items: center; justify-content: center; background: #1e2227; }
 .scores { display: table; border-spacing: 6px; }
-.line { display: table-row; }
+.line { flex-shrink: 0; display: table-row; }
 .box { box-sizing: border-box; display: table-cell; width: 130px; padding: 8px; background: #475569; }
 .word { color: #f8fafc; font-size: 28px; }
 .a { vertical-align: top; }
