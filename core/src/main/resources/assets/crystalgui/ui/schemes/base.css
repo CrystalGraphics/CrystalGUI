@@ -60,6 +60,21 @@ theme {
     --syntax-constant-style: normal;
     --syntax-constant-weight: normal;
 
+    /* CSS, in GitHub's colours, light then dark: a selector's elements, its classes and ids, its states, a part's name,
+       and its # . : and ::; a property; a value's words, variables, colours, numbers, their units, and functions */
+    --syntax-selector-tag: light-dark(#0550AE, #7EE787);
+    --syntax-selector: light-dark(#0550AE, #79C0FF);
+    --syntax-selector-pseudo: var(--syntax-selector);
+    --syntax-selector-part: var(--syntax-selector-tag);
+    --syntax-selector-mark: light-dark(#1F2328, #F0F6FC);
+    --syntax-property-name: var(--syntax-selector);
+    --syntax-value: var(--syntax-selector-mark);
+    --syntax-value-variable: var(--syntax-value);
+    --syntax-value-color: light-dark(#0A3069, #A5D6FF);
+    --syntax-value-number: var(--syntax-property-name);
+    --syntax-value-unit: var(--syntax-value);
+    --syntax-value-function: light-dark(#6639BA, #D2A8FF);
+
     /* Comments and documentation */
     --syntax-comment-style: normal;
     --syntax-comment-doc: var(--syntax-comment);

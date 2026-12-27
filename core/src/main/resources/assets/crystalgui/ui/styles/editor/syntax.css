@@ -206,6 +206,54 @@
     font-weight: var(--syntax-keyword-weight);
 }
 
+.syntax-text::highlight(selector) {
+    color: var(--syntax-selector);
+}
+
+.syntax-text::highlight(selector.tag) {
+    color: var(--syntax-selector-tag);
+}
+
+.syntax-text::highlight(selector.pseudo) {
+    color: var(--syntax-selector-pseudo);
+}
+
+.syntax-text::highlight(value) {
+    color: var(--syntax-value);
+}
+
+.syntax-text::highlight(selector.part) {
+    color: var(--syntax-selector-part);
+}
+
+.syntax-text::highlight(selector.mark) {
+    color: var(--syntax-selector-mark);
+}
+
+.syntax-text::highlight(value.variable) {
+    color: var(--syntax-value-variable);
+}
+
+.syntax-text::highlight(value.color) {
+    color: var(--syntax-value-color);
+}
+
+.syntax-text::highlight(value.unit) {
+    color: var(--syntax-value-unit);
+}
+
+.syntax-text::highlight(value.function) {
+    color: var(--syntax-value-function);
+}
+
+.syntax-text::highlight(property.name) {
+    color: var(--syntax-property-name);
+}
+
+.syntax-text::highlight(value.number) {
+    color: var(--syntax-value-number);
+}
+
 .syntax-text::highlight(constructor) {
     color: var(--syntax-constructor);
 }

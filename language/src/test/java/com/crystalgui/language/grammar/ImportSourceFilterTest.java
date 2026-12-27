@@ -133,8 +133,8 @@ public class ImportSourceFilterTest {
         List<SyntaxToken> tokens = tokenize(NO_SEMICOLON);
         Assume.assumeFalse(tokens.isEmpty());
 
-        assertTrue("console.log lost its member colouring",
-                capturesAt(tokens, NO_SEMICOLON.indexOf("log"), 3).contains("property"));
+        assertTrue("console.log is no longer a call",
+                capturesAt(tokens, NO_SEMICOLON.indexOf("log"), 3).contains("function.call"));
         // The one in the BODY -- the first `ArrayList` in the file is on the blanked import line, and
         // the whole point of the test above is that nothing is reported there.
         assertTrue("a constructed type below the import is not being seen as one",

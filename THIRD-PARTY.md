@@ -513,7 +513,7 @@ the jar.
 
 ## Query families: folds, indents and scopes
 
-`highlights.scm` and `injections.scm` come from **the grammar author's own** `queries/` directory, which
+`highlights.scm` (but CSS's, below) and `injections.scm` come from **the grammar author's own** `queries/` directory, which
 is the rule `lib/tree-sitter/README.md` records and the reason those are not listed separately here: they
 travel under their grammar's own licence.
 
@@ -546,7 +546,10 @@ maintained files for all six of our languages under terms this repository alread
    argument resolves to nothing and renders as an ordinary local — which is the one distinction that
    family exists to draw. Three patterns are appended by `Queries.captureJavaScriptParameters`, marked in
    the query text as ours. The vendored resource is untouched.
-3. **`css/locals.scm` is absent** because upstream ships none. CSS keeps the grammar's own colouring.
+3. **`css/locals.scm` is absent** because upstream ships none.
+4. **`css/highlights.scm` is nvim-treesitter's too, and changed.** The grammar author's own calls classes, ids and
+   properties one thing and leaves a value's words out. Ours renames what a selector and a value are captured as and
+   adds what upstream leaves out, as the file's header lists.
 
 `@indent.align` is the one capture of the dialect that is read and ignored: it needs a *column* rather
 than a level, which is not what `IndentationProvider` answers in. `TreeIndents` says so in its own header.

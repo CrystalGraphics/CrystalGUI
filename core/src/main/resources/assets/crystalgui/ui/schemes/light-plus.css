@@ -51,6 +51,18 @@ theme {
     --syntax-embedded: #000000;
     --syntax-markup: #000000;
 
+    /* CSS, in VS Code's colours */
+    --syntax-selector-tag: #800000;
+    --syntax-selector: #800000;
+    --syntax-selector-mark: #800000;
+    --syntax-property-name: #E50000;
+    --syntax-value: #0451A5;
+    --syntax-value-variable: #E50000;
+    --syntax-value-color: #0451A5;
+    --syntax-value-number: #098658;
+    --syntax-value-unit: #098658;
+    --syntax-value-function: #795E26;
+
     /* The gutter and guides */
     --editor-line-number: #9A9AA0;
     --editor-indent-guide: #E4E4E8;

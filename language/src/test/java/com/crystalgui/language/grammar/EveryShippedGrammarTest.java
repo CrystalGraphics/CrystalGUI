@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
@@ -48,8 +49,60 @@ public class EveryShippedGrammarTest {
         Set<String> names = captures(tokenizer, ".panel > a:hover { color: #FF0000; margin: 4px; }\n");
         assertFalse("the CSS grammar produced nothing", names.isEmpty());
         assertTrue("expected a property capture, got " + names,
-                names.contains("property") || names.contains("attribute"));
+                names.contains("property.name") || names.contains("attribute"));
         tokenizer.close();
+    }
+
+    /** A selector, a property and a value each have a capture of their own, and an element keeps its own beside a part. */
+    @Test
+    public void cssTellsItsSelectorsPropertiesAndValuesApart() {
+        assumeNativeAvailable();
+        String source = "#card .label, slider::part(thumb), switch:checked { position: absolute; margin: -3.5px var(--gap);\n"
+                + "  --size: 74%; background: radial-gradient(circle, #1d6076, red) !important; content: \"hi\"; }\n"
+                + "@media screen and (min-width: 40em) { a[href=x] { top: 0; } }\n";
+        TreeSitterTokenizer tokenizer = Grammar.CSS.newTokenizer(null);
+        try {
+            List<SyntaxToken> tokens = tokenizer.tokenize(Rope.of(source), 0, source.length());
+            String[][] wanted = {
+                    {"#", "selector.mark"}, {"card", "selector"}, {"label", "selector"}, {"slider", "selector.tag"}, {"::", "selector.mark"}, {"part", "selector.pseudo"},
+                    {"thumb", "selector.part"}, {"switch", "selector.tag"}, {"checked", "selector.pseudo"},
+                    {"position", "property.name"}, {"absolute", "value"}, {"3.5", "value.number"}, {"px", "value.unit"}, {"--gap", "value.variable"},
+                    {"--size", "property.name"}, {"74", "value.number"}, {"%", "value.unit"}, {"radial-gradient", "value.function"}, {"circle", "value"},
+                    {"#1d6076", "value.color"}, {"red", "value"}, {"!important", "keyword"}, {"\"hi\"", "string"},
+                    {"@media", "keyword"}, {"screen", "value"}, {"min-width", "property.name"}, {"40", "value.number"}, {"em", "value.unit"},
+                    {"href", "attribute"}, {"[", "punctuation.bracket"}, {"{", "punctuation.bracket"}, {";", "punctuation.delimiter"}};
+            Set<String> ranges = new HashSet<>();
+            for (SyntaxToken token : tokens) {
+                assertTrue("one answer for " + token, ranges.add(token.start() + ".." + token.end()));
+            }
+            for (String[] each : wanted) {
+                int from = source.indexOf(each[0]);
+                for (int at = from; at < from + each[0].length(); at++) {
+                    String last = null;
+                    for (SyntaxToken token : tokens) if (token.start() <= at && at < token.end()) last = token.name();
+                    assertEquals(each[0] + " at its character " + (at - from), each[1], last);
+                }
+            }
+        } finally {
+            tokenizer.close();
+        }
+    }
+
+    /** Reading its query again leaves a file coloured as it was, and has its editor ask for every token. */
+    @Test
+    public void aSavedQueryHasItsOpenFilesAskAgain() {
+        assumeNativeAvailable();
+        String source = "a { top: 0; }\n";
+        for (Grammar grammar : new Grammar[] {Grammar.CSS, Grammar.HTML, Grammar.JAVA}) {
+            TreeSitterTokenizer tokenizer = grammar.newTokenizer(null);
+            int[] asked = {0};
+            tokenizer.setInvalidationListener((from, to) -> asked[0]++);
+            List<SyntaxToken> before = tokenizer.tokenize(Rope.of(source), 0, source.length());
+            tokenizer.reloadHighlights("css");
+            assertEquals(grammar + " is or embeds CSS", grammar == Grammar.JAVA ? 0 : 1, asked[0]);
+            assertEquals(before, tokenizer.tokenize(Rope.of(source), 0, source.length()));
+            tokenizer.close();
+        }
     }
 
     @Test

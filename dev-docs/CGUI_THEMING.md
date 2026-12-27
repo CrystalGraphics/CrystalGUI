@@ -142,6 +142,9 @@ In a dev run, saving a theme, a scheme or either `base.css` shows it at once whe
 through `@extends`. F3+T reads them all again. A file with a mistake is refused, with the reason in the log, and the
 version before it stays. Correct it and save: that registers it even if it had never been accepted.
 
+A language's `highlights.scm` works the same: saving it recolours the open files. Its other queries (`folds`, `indents`,
+`locals`, `injections`) are read when a file opens.
+
 ### How a theme moves
 
 A theme also decides how the UI moves. `base.css` holds the motions, a time and a curve in one variable each, so every
@@ -170,6 +173,10 @@ theme may define none of them. Both directions are build-enforced; the split is 
 a boolean is a keyword's, so a scheme sets its palette, then only what differs. The six general syntax names (`keyword`, `type`,
 `function`, `string`, `number`, `comment`) cover every tokenizer — specialised names like
 `function.builtin` fall back to their general form.
+
+CSS has colours of its own, `--syntax-selector*`, `--syntax-property-name` and `--syntax-value*`, as nearly every word of
+it is coloured and a palette made for Java shouts there. `schemes/base.css` has GitHub's, light and dark, so a scheme
+that sets none of them gets those.
 
 ## 5. Process rules (the anti-rot half)
 
@@ -909,10 +916,16 @@ Islands Dark's own colours.
 | `--syntax-operator` | `var(--editor-fg)` | schemes/base.css |
 | `--syntax-parameter-reassigned-underline` | `var(--syntax-reassigned-underline)` | schemes/base.css |
 | `--syntax-property` | `var(--syntax-variable)` | schemes/base.css |
+| `--syntax-property-name` | `var(--syntax-selector)` | schemes/base.css |
 | `--syntax-punctuation` | `#BCBEC4` | islands-dark.css |
 | `--syntax-punctuation-bracket` | `var(--syntax-punctuation)` | schemes/base.css |
 | `--syntax-punctuation-delimiter` | `var(--syntax-punctuation)` | schemes/base.css |
 | `--syntax-reassigned-underline` | `#84868C` | islands-dark.css |
+| `--syntax-selector` | `light-dark(#0550AE, #79C0FF)` | schemes/base.css |
+| `--syntax-selector-mark` | `light-dark(#1F2328, #F0F6FC)` | schemes/base.css |
+| `--syntax-selector-part` | `var(--syntax-selector-tag)` | schemes/base.css |
+| `--syntax-selector-pseudo` | `var(--syntax-selector)` | schemes/base.css |
+| `--syntax-selector-tag` | `light-dark(#0550AE, #7EE787)` | schemes/base.css |
 | `--syntax-string` | `#6AAB73` | islands-dark.css |
 | `--syntax-string-escape` | `#CF8E6D` | islands-dark.css |
 | `--syntax-string-special` | `var(--syntax-string-escape)` | schemes/base.css |
@@ -926,6 +939,12 @@ Islands Dark's own colours.
 | `--syntax-type-qualifier` | `var(--syntax-keyword)` | schemes/base.css |
 | `--syntax-unnecessary` | `#5E6269` | islands-dark.css |
 | `--syntax-unresolved` | `var(--syntax-error)` | schemes/base.css |
+| `--syntax-value` | `var(--syntax-selector-mark)` | schemes/base.css |
+| `--syntax-value-color` | `light-dark(#0A3069, #A5D6FF)` | schemes/base.css |
+| `--syntax-value-function` | `light-dark(#6639BA, #D2A8FF)` | schemes/base.css |
+| `--syntax-value-number` | `var(--syntax-property-name)` | schemes/base.css |
+| `--syntax-value-unit` | `var(--syntax-value)` | schemes/base.css |
+| `--syntax-value-variable` | `var(--syntax-value)` | schemes/base.css |
 | `--syntax-variable` | `#BCBEC4` | islands-dark.css |
 | `--syntax-variable-builtin` | `var(--syntax-keyword)` | schemes/base.css |
 | `--syntax-variable-captured` | `var(--syntax-variable-member)` | schemes/base.css |

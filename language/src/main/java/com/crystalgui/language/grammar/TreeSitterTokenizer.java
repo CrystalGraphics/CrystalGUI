@@ -4,6 +4,8 @@ import com.crystalgraphics.trace.CgTrace;
 import com.crystalgui.core.trace.UiTrace;
 import com.crystalgraphics.job.CgJobKey;
 import com.crystalgraphics.job.CgJobLane;
+import com.crystalgraphics.job.CgJobLoop;
+import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.core.async.JobScheduler;
 import com.crystalgui.text.Change;
 import com.crystalgui.text.ChangeSet;
@@ -31,8 +33,11 @@ import javax.annotation.Nullable;
 import java.nio.charset.StandardCharsets;
 import java.util.function.UnaryOperator;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.regex.Pattern;
 
 /**
@@ -78,7 +83,7 @@ public final class TreeSitterTokenizer
     private static final int MAX_BYTES_TO_QUERY = 16 * 1024;
 
     private final TSLanguage language;
-    private final TSQuery query;
+    private TSQuery query;
     private final TSParser parser;
 
     /**
@@ -110,14 +115,14 @@ public final class TreeSitterTokenizer
      * names that cannot change for the life of the query. Interning them here also means the strings
      * handed out are reference-equal, which is what lets a consumer key a cache on them.</p>
      */
-    private final String[] captureNames;
+    private String[] captureNames;
 
     /**
      * Text conditions lifted out of the query, applied here because the pattern that carried them could
      * not fire at all. See {@code Queries.liftUnambiguousPredicates} — a name is only in this map when
      * every use of it in the query was guarded by the same test.
      */
-    private final Map<String, Pattern> captureFilters;
+    private Map<String, Pattern> captureFilters;
 
     /**
      * The lifted {@code #match?} tests, keyed by the PATTERN that carried each one.
@@ -126,7 +131,7 @@ public final class TreeSitterTokenizer
      * keep both meanings — see {@code Queries.filtersByPattern}. Keyed by name alone,
      * {@code @type}’s four guarded patterns could not be lifted at all and contributed nothing.</p>
      */
-    private final Map<Integer, Map<String, Pattern>> patternFilters;
+    private Map<Integer, Map<String, Pattern>> patternFilters;
 
     /**
      * The injections query, or {@code null} for a language that embeds nothing.
@@ -175,15 +180,46 @@ public final class TreeSitterTokenizer
         this.language = language;
         this.parser = new TSParser();
         this.parser.setLanguage(language);
-        this.query = new TSQuery(language, prepared.text());
-        this.patternFilters = Queries.filtersByPattern(this.query, prepared);
-        this.captureFilters = prepared.captureFilters();
         this.scheduler = scheduler;
+        useHighlights(prepared);
+    }
 
-        this.captureNames = new String[query.getCaptureCount()];
-        for (int i = 0; i < captureNames.length; i++) {
-            String name = query.getCaptureNameForId(i);
-            captureNames[i] = name == null ? null : name.intern();
+    private void useHighlights(Queries.Prepared prepared) {
+        TSQuery next = new TSQuery(language, prepared.text());      // throws on a mistake, before anything is replaced
+        this.patternFilters = Queries.filtersByPattern(next, prepared);
+        this.captureFilters = prepared.captureFilters();
+        String[] names = new String[next.getCaptureCount()];
+        for (int i = 0; i < names.length; i++) {
+            String name = next.getCaptureNameForId(i);
+            names[i] = name == null ? null : name.intern();
+        }
+        this.captureNames = names;
+        TSQuery last = query;
+        this.query = next;
+        if (last != null) closeQuietly(last);
+    }
+
+    /**
+     * Reads {@code directory}'s {@code highlights.scm} again, or every language's when null, here and in what this one
+     * embeds, and has the document asked for its tokens again. A file with a mistake is logged and changes nothing.
+     */
+    void reloadHighlights(@Nullable String directory) {
+        boolean changed = reloadOwn(grammarDirectory, directory);
+        for (Map.Entry<String, TreeSitterTokenizer> child : injected.entrySet()) {
+            changed |= child.getValue().reloadOwn(child.getKey(), directory);
+        }
+        if (changed && invalidationListener != null) invalidationListener.tokensChanged(0, InvalidationListener.EVERYTHING);
+    }
+
+    private boolean reloadOwn(@Nullable String own, @Nullable String directory) {
+        Grammar grammar = own == null || directory != null && !directory.equals(own) ? null : Grammar.byDirectory(own);
+        if (grammar == null) return false;
+        try {
+            useHighlights(Queries.loadForHighlighting(grammar.queryPath("highlights.scm")));
+            return true;
+        } catch (RuntimeException mistake) {
+            CrystalGuiCore.LOGGER.warn("[hot reload] {}/highlights.scm keeps its last good version: {}", own, mistake.toString());
+            return false;
         }
     }
 
@@ -425,6 +461,8 @@ public final class TreeSitterTokenizer
     @Override
     public void setInvalidationListener(InvalidationListener listener) {
         this.invalidationListener = listener;
+        if (listener == null) QueryReload.closed(this);
+        else QueryReload.opened(this, CgJobLoop.current());
     }
 
     // ── Parsing ─────────────────────────────────────────────────────────────────────────────────
@@ -517,7 +555,22 @@ public final class TreeSitterTokenizer
         // engine's answer still outranks this by construction. Getting that backwards would read as a
         // colour-scheme bug rather than an ordering one, because both names resolve to real colours.
         appendLocals(sorted, startByte, endByte);
-        return sorted;
+        return lastAnswerForEach(sorted);
+    }
+
+    /**
+     * Of the tokens with exactly the same range, only the last. An editor draws one line's colours by name, in the order
+     * the names first appear on it, so two for one word would leave the choice to whatever came earlier on the line.
+     */
+    private static List<SyntaxToken> lastAnswerForEach(List<SyntaxToken> tokens) {
+        Set<Long> answered = new HashSet<>(tokens.size() * 2);
+        List<SyntaxToken> kept = new ArrayList<>(tokens.size());
+        for (int i = tokens.size() - 1; i >= 0; i--) {
+            SyntaxToken token = tokens.get(i);
+            if (answered.add((long) token.start() << 32 | token.end())) kept.add(token);
+        }
+        Collections.reverse(kept);
+        return kept;
     }
 
     // ── Indentation ─────────────────────────────────────────────────────────────────────────────
@@ -1265,6 +1318,7 @@ public final class TreeSitterTokenizer
 
     @Override
     public void close() {
+        QueryReload.closed(this);
         // The tree, the parser, the query and the cursor all hold native memory, and this class is created
         // per document -- so "closed when the document closes" is the whole lifecycle. Dropping only the
         // tree, as this used to, left a parser and a compiled query per file ever opened.

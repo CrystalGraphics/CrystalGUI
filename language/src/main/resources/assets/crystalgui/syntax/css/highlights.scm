@@ -1,70 +1,18 @@
+; css/highlights.scm
+;
+; Vendored from nvim-treesitter, Apache License 2.0.
+;   https://github.com/nvim-treesitter/nvim-treesitter/blob/main/runtime/queries/css/highlights.scm
+;
+; Not the grammar author's file, as the other languages' are: that one calls a class, an id and a property
+; all a property, leaves a value's words out, and gives `slider` in `slider::part(thumb)` its part's capture.
+;
+; MODIFICATIONS: what a selector, a value and an at-rule are called, so a scheme can give CSS colours of its
+; own; a selector's `#`, `.`, `:` and `::` and a colour's `#` go with their names; a part's or a state's name in
+; brackets, a value's words and `!important`'s value are added; the spelling captures are gone.
+;
+; See THIRD-PARTY.md.
+
 (comment) @comment
-
-(tag_name) @tag
-(nesting_selector) @tag
-(universal_selector) @tag
-
-"~" @operator
-">" @operator
-"+" @operator
-"-" @operator
-"*" @operator
-"/" @operator
-"=" @operator
-"^=" @operator
-"|=" @operator
-"~=" @operator
-"$=" @operator
-"*=" @operator
-
-"and" @operator
-"or" @operator
-"not" @operator
-"only" @operator
-
-(attribute_selector (plain_value) @string)
-
-; ADDED, not vendored -- the upstream query stops at the string. An escape inside one is a
-; different thing from the text around it and every reference bands it, which is why the java
-; query has this rule and is why the identical literal read flat in one editor and banded in
-; another. Checked across every shipped grammar rather than only the one that was reported:
-; html and xml genuinely have no such node (they escape with entities), and the rest did.
-(escape_sequence) @string.escape
-
-((property_name) @variable
- (#match? @variable "^--"))
-((plain_value) @variable
- (#match? @variable "^--"))
-
-(class_name) @property
-(id_name) @property
-(namespace_name) @property
-(property_name) @property
-(feature_name) @property
-
-(pseudo_element_selector (tag_name) @attribute)
-(pseudo_class_selector (class_name) @attribute)
-(attribute_name) @attribute
-
-(function_name) @function
-
-"@media" @keyword
-"@import" @keyword
-"@charset" @keyword
-"@namespace" @keyword
-"@supports" @keyword
-"@keyframes" @keyword
-(at_keyword) @keyword
-(to) @keyword
-(from) @keyword
-(important) @keyword
-
-(string_value) @string
-(color_value) @string.special
-
-(integer_value) @number
-(float_value) @number
-(unit) @type
 
 [
   "#"
@@ -80,4 +28,115 @@
   ")"
   "("
   "}"
+  "["
+  "]"
 ] @punctuation.bracket
+
+[
+  "~"
+  ">"
+  "+"
+  "-"
+  "*"
+  "/"
+  "="
+  "^="
+  "|="
+  "~="
+  "$="
+  "*="
+] @operator
+
+; At-rules
+
+[
+  "@media"
+  "@charset"
+  "@namespace"
+  "@supports"
+  "@keyframes"
+  "@import"
+  "@scope"
+  (at_keyword)
+  (to)
+  (from)
+  (important)
+] @keyword
+
+[
+  "and"
+  "or"
+  "not"
+  "only"
+] @keyword.operator
+
+(keyword_query) @value
+
+(keyframes_name) @selector
+
+(namespace_name) @module
+
+; Selectors
+
+[
+  (tag_name)
+  (nesting_selector)
+  (universal_selector)
+] @selector.tag
+
+(class_selector
+  "."
+  (class_name) @selector)
+
+(id_selector
+  (id_name) @selector)
+
+(class_selector "." @selector.mark)
+
+(id_selector "#" @selector.mark)
+
+(pseudo_class_selector
+  ":" @selector.mark
+  (class_name) @selector.pseudo)
+
+(pseudo_element_selector
+  "::" @selector.mark
+  (tag_name) @selector.pseudo)
+
+(pseudo_element_selector
+  (arguments (tag_name) @selector.part))
+
+(attribute_name) @attribute
+
+; Declarations
+
+[
+  (property_name)
+  (feature_name)
+] @property.name
+
+(function_name) @value.function
+
+(plain_value) @value
+
+(attribute_selector
+  (plain_value) @string)
+
+((plain_value) @value.variable
+  (#match? @value.variable "^--"))
+
+(string_value) @string
+
+(escape_sequence) @string.escape
+
+(color_value) @value.color
+
+(color_value "#" @value.color)
+
+[
+  (integer_value)
+  (float_value)
+] @value.number
+
+; Inside its number
+(unit) @value.unit

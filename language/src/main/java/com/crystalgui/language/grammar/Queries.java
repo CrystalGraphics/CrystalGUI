@@ -1,5 +1,6 @@
 package com.crystalgui.language.grammar;
 
+import com.crystalgraphics.util.io.CgIO;
 import org.treesitter.TSQuery;
 
 import javax.annotation.Nullable;
@@ -553,8 +554,15 @@ final class Queries {
         return load(resourcePath);
     }
 
+    /** A dev run's own source folder first, so an edited file is read; the jar otherwise. */
+    @Nullable
+    private static InputStream open(String resourcePath) {
+        InputStream edited = CgIO.openStream(resourcePath);
+        return edited != null ? edited : Queries.class.getClassLoader().getResourceAsStream(resourcePath);
+    }
+
     static String load(String resourcePath) {
-        try (InputStream in = Queries.class.getClassLoader().getResourceAsStream(resourcePath)) {
+        try (InputStream in = open(resourcePath)) {
             if (in == null) {
                 throw new IllegalStateException("highlight query not on the classpath: " + resourcePath);
             }
