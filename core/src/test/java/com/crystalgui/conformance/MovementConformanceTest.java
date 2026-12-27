@@ -338,8 +338,8 @@ public class MovementConformanceTest {
             String wrong = differs(edges(cut, 100f), edges(wantedCut, 100f));
             return wrong != null ? wrong : differs(edges(cut, 1000f), edges(wantedCut, 1000f));
         }
-        // Chrome keeps a weight in quarter units, so half a unit off is its rounding
-        if (is instanceof FontWeight a && should instanceof FontWeight b && Math.abs(a.value() - b.value()) <= 0.5f) {
+        // Chrome keeps a weight in quarter units, so a quarter off is its rounding
+        if (is instanceof FontWeight a && should instanceof FontWeight b && Math.abs(a.value() - b.value()) <= 0.25f) {
             return null;
         }
         String written = rounded(property.write(is)), wantedWritten = rounded(property.write(should));
