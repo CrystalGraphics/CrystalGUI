@@ -58,7 +58,7 @@ public final class CssTextStyle {
     private ComputedStyle askedBehind;
     private int askedColor;
     private CssEffects.Inputs built;
-    private int builtPx = -1;
+    private float builtPx = -1;
     private CgTextStyle.Raster builtRaster;
 
     /** As {@link #applyTo(CgTextDraw, CgFontFamily, GeneralGroup, ComputedStyle, int, List, int[])} with no highlight. */
@@ -112,7 +112,7 @@ public final class CssTextStyle {
         askedComputed = computed;
         askedBehind = behind;
         askedColor = color;
-        int px = Math.max(1, Math.round(general.fontSize()));
+        float px = Math.max(1f, general.fontSize());
         CssEffects.Inputs in = CssEffects.Inputs.text(general, computed, color, highlights, behind);
         if (px != builtPx || general.textRaster() != builtRaster || !in.equals(built)) {
             built = in;

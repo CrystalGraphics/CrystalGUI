@@ -276,7 +276,7 @@ public abstract class TimelineTrack extends UIElement implements Measurable {
     protected CgFontFamily labelFont() {
         GeneralGroup general = getStyle().getGeneralGroup();
         try {
-            return FontFamilyCache.resolve(general.fontFamily(), Math.round(general.fontSize()));
+            return FontFamilyCache.resolve(general.fontFamily(), general.fontSize());
         } catch (RuntimeException unavailable) {
             // No font stack in this process — a headless test, or a context with no glyphs. The row
             // still draws its bars; only the labels go.

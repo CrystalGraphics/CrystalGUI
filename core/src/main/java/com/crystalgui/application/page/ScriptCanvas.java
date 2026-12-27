@@ -113,7 +113,7 @@ public final class ScriptCanvas extends UIElement {
     private CgFontFamily font() {
         GeneralGroup general = getStyle().getGeneralGroup();
         try {
-            return FontFamilyCache.resolve(general.fontFamily(), Math.round(general.fontSize()));
+            return FontFamilyCache.resolve(general.fontFamily(), general.fontSize());
         } catch (RuntimeException unavailable) {
             return null;
         }

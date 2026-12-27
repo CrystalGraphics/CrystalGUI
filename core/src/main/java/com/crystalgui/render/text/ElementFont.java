@@ -69,7 +69,18 @@ public final class ElementFont {
     private final Object[] seen = new Object[PROPERTIES.size()];
     private int generation = -1;
     private String lang = "";
-    private int px;
+    private float px;
+
+    /**
+     * Fonts are kept at every size for good, so a size that keeps moving, as an animated one or one in {@code vw} under a
+     * dragged window, takes whole pixels until it has held still this long.
+     */
+    private static final long STILL_NANOS = 250_000_000L;
+    private static final int MOVING_AFTER = 4;
+    private float lastSize = Float.NaN;
+    private long movedAt;
+    private int moves;
+    private boolean moving;
     private CgFontSettings settings = CgFontSettings.NONE;
     private Map<String, Float> axes = Map.of();
     @Nullable
@@ -134,7 +145,7 @@ public final class ElementFont {
                 same = false;
             }
         }
-        if (same) return;
+        if (same && !(moving && System.nanoTime() - movedAt > STILL_NANOS)) return;
         generation = FontFamilyCache.generation();
         family = face = null;
         group = null;
@@ -163,7 +174,8 @@ public final class ElementFont {
                 .build();
 
         float size = computed.get(StylePropertyRegistry.FONT_SIZE);
-        px = Math.max(1, Math.round(adjusted(stack(), size, computed.get(StylePropertyRegistry.FONT_SIZE_ADJUST))));
+        float wantedPx = Math.max(1f, adjusted(stack(), size, computed.get(StylePropertyRegistry.FONT_SIZE_ADJUST)));
+        px = moves(wantedPx) ? Math.round(wantedPx) : wantedPx;
 
         Map<String, Float> wanted = new LinkedHashMap<>();
         float width = computed.get(StylePropertyRegistry.FONT_WIDTH);
@@ -173,6 +185,17 @@ public final class ElementFont {
         // A face is made and kept for every distinct value, so an animated axis is stepped
         wanted.replaceAll((tag, value) -> new BigDecimal(value, AXIS_DIGITS).floatValue());
         axes = wanted;
+    }
+
+    private boolean moves(float size) {
+        long now = System.nanoTime();
+        boolean lately = now - movedAt < STILL_NANOS;
+        if (size != lastSize) {
+            moves = lately ? moves + 1 : 0;
+            movedAt = now;
+            lastSize = size;
+        }
+        return moving = lately && moves >= MOVING_AFTER;
     }
 
     /** {@code font-stretch} as a fraction, which chooses among a declared family's faces. */
