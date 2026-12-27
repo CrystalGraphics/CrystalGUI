@@ -2215,7 +2215,7 @@ public final class AnimationEngine {
             if (value == null) continue;
             added |= (frame.composition() == null ? spec.composition() : Composition.Mode.of(frame.composition()))
                     != Composition.Mode.REPLACE;
-            value = composed(spec, frame, property, under, value);
+            value = composed(element, spec, frame, property, under, value);
             if (frame.offset() <= within) {
                 from = value;
                 fromAt = frame.offset();
@@ -2290,10 +2290,18 @@ public final class AnimationEngine {
     }
 
     @SuppressWarnings("unchecked")
-    private static <T> T composed(AnimationSpec spec, Keyframes.Frame frame, StyleProperty<T> property,
+    private static <T> T composed(Styleable element, AnimationSpec spec, Keyframes.Frame frame, StyleProperty<T> property,
                                   @Nullable Object under, T value) {
         Composition.Mode mode = frame.composition() == null ? spec.composition() : Composition.Mode.of(frame.composition());
-        return mode == Composition.Mode.REPLACE ? value : (T) Composition.combine(mode, property, under, value);
+        if (mode == Composition.Mode.REPLACE) return value;
+        T sum = (T) Composition.combine(mode, property, under, value);
+        // A keyword takes a length only where the element lets keywords be sized
+        if (sum == value && value instanceof TaffyDimension over && under instanceof TaffyDimension below
+                && element.getStyle().getComputed(StylePropertyRegistry.INTERPOLATE_SIZE) == InterpolateSize.ALLOW_KEYWORDS) {
+            TaffyDimension sized = Composition.onKeyword(property, below, over);
+            if (sized != null) return (T) sized;
+        }
+        return sum;
     }
 
     private static <T> T underlying(Styleable element, StyleProperty<T> property) {

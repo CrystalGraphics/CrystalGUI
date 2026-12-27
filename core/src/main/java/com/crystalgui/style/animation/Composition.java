@@ -30,6 +30,7 @@ import com.crystalgui.style.property.visual.transform.TransformPartProperty;
 import com.crystalgui.style.variable.TypedValue;
 import com.crystalgui.style.variable.VariableProperty;
 import com.crystalgui.style.property.StyleProperty;
+import com.crystalgui.style.property.StyleValue;
 import com.crystalgui.style.property.visual.border.LengthPercent;
 import com.crystalgui.style.property.visual.color.ColorProperty;
 import com.crystalgui.style.property.visual.filter.FilterList;
@@ -187,6 +188,30 @@ final class Composition {
         }
         if (over instanceof LengthPercent d && under instanceof LengthPercent u) return u.plus(d);
         return over;
+    }
+
+    /** A length added to a size that is a keyword, or a keyword to a length: {@code calc-size(auto, size + 100px)}. */
+    @Nullable
+    static TaffyDimension onKeyword(StyleProperty<?> property, TaffyDimension one, TaffyDimension other) {
+        String keyword = keyword(one), length = length(other);
+        if (keyword == null || length == null) {
+            keyword = keyword(other);
+            length = length(one);
+        }
+        if (keyword == null || length == null) return null;
+        StyleValue<?> sum = property.valueParser.parse("calc-size(" + keyword + ", size + " + length + ")");
+        return sum == null ? null : (TaffyDimension) sum.compute();
+    }
+
+    @Nullable
+    private static String keyword(TaffyDimension size) {
+        if (size.isLength() || size.isPercent() || size.isCalc()) return null;
+        return size.getType().name().toLowerCase(Locale.ROOT).replace('_', '-');
+    }
+
+    @Nullable
+    private static String length(TaffyDimension size) {
+        return size.isLength() ? size.getValue() + "px" : size.isPercent() ? size.getValue() * 100f + "%" : null;
     }
 
     private static DrawableAlign sum(DrawableAlign under, DrawableAlign over) {
