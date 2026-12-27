@@ -61,6 +61,22 @@ public class CssDefaultsTest {
         assertEquals(FlexDirection.COLUMN, direction(plain));
     }
 
+    /** A widget's parts take the web's values in every app, but text in them starts as the app's does. */
+    @Test
+    public void anInheritedPropertyStartsAsTheAppsDoes() {
+        ScrollerView today = new ScrollerView(), web = new ScrollerView();
+        document.append(today);
+        UIElement page = add(document);
+        page.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
+        page.append(web);
+        builtIns();
+        styled(".none { width: 1px; }");
+        UIElement part = today.shadowChildren().get(0), webPart = web.shadowChildren().get(0);
+        assertTrue(part.getStyle().webDefaults());
+        assertEquals(-1, (int) part.getStyle().computed().get(StylePropertyRegistry.COLOR));
+        assertEquals(0xFF000000, (int) webPart.getStyle().computed().get(StylePropertyRegistry.COLOR));
+    }
+
     @Test
     public void aSetReachesWhatIsInside() {
         UIElement page = add(document);

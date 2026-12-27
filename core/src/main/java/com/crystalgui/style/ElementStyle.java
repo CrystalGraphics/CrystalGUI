@@ -578,7 +578,7 @@ public final class ElementStyle {
                 if (v != null) return v;
             }
         }
-        return p.initialValue(web);
+        return startingValue(p);
     }
 
     // ── Transition-engine-internal write path (style/transition/) ─────────────────────────────
@@ -667,7 +667,7 @@ public final class ElementStyle {
      */
     public <T> T getSettled(StyleProperty<T> p) {
         T set = settledSet(p);
-        return set != null ? set : p.initialValue(web);
+        return set != null ? set : startingValue(p);
     }
 
     /** {@link #getSettled}, or null where nothing set it here or above. */
@@ -837,6 +837,14 @@ public final class ElementStyle {
      */
     public boolean webDefaultsInside() {
         return webInside;
+    }
+
+    /**
+     * What {@code p} is on this element where nothing sets it. An inherited property would come from the app round it, so
+     * it starts as the app's do: a widget's text isn't black in an app whose text starts white.
+     */
+    public <T> T startingValue(StyleProperty<T> p) {
+        return p.initialValue(p.isInheritable() ? webInside : web);
     }
 
     /** Whether its lines and boxes go to whole pixels: in an app on the web's values, unless {@code pixel-snap: none}. */

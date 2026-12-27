@@ -1553,7 +1553,7 @@ public final class StyleEngine {
         Applied before = style.applied;
         // RECORDED FIRST: this runs listeners, and whatever one of them asks for has to start from what is being put
         // here, not from what was.
-        List<StyleSlot<?>> slots = style.webDefaults() ? webInitials(resolved.slots()) : resolved.slots();
+        List<StyleSlot<?>> slots = style.webDefaults() ? webInitials(resolved.slots(), style.webDefaultsInside()) : resolved.slots();
         style.applied = new Applied(match, resolved, slots);
         // IN ONE STEP: taking the old away first would leave a moment with neither, and a transition would start
         // from that.
@@ -1567,12 +1567,15 @@ public final class StyleEngine {
         if (controls(element, before == null ? null : before.resolved(), resolved)) element.scrollControlsChanged();
     }
 
-    /** {@code shared} with each written {@code initial} holding a browser's: the same list where none differs. */
-    private static List<StyleSlot<?>> webInitials(List<StyleSlot<?>> shared) {
+    /**
+     * {@code shared} with each written {@code initial} holding a browser's: the same list where none differs. An inherited
+     * property's only where the app is on those values ({@code inside}), as {@code ElementStyle.startingValue}.
+     */
+    private static List<StyleSlot<?>> webInitials(List<StyleSlot<?>> shared, boolean inside) {
         List<StyleSlot<?>> out = null;
         for (int i = 0; i < shared.size(); i++) {
             StyleSlot<?> slot = shared.get(i);
-            if (slot.wide() != CssWide.INITIAL) continue;
+            if (slot.wide() != CssWide.INITIAL || slot.property().isInheritable() && !inside) continue;
             if (out == null) out = new ArrayList<>(shared);
             out.set(i, webInitial(slot));
         }

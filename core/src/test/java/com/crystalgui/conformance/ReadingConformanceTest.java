@@ -9,6 +9,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -259,9 +260,18 @@ public class ReadingConformanceTest {
         return null;
     }
 
+    private static final Map<String, String> UNWRITTEN = Map.of("transition-property", "all",
+            "transition-duration", "0s", "transition-timing-function", "ease", "transition-delay", "0s",
+            "transition-behavior", "normal", "grid-row-start", "auto", "grid-row-end", "auto",
+            "grid-column-start", "auto", "grid-column-end", "auto");
+
     static <T> String text(UIElement element, StyleProperty<T> property) {
         // As getComputedStyle reports it: currentcolor is the colour it paints
         if (property instanceof StyleColorProperty color) return Integer.toHexString(element.computedStyle().argb(color));
+        // Empty here where nobody wrote it: a part of `transition` leaves what the shorthand says, a grid line is `auto`
+        Object value = element.computedStyle().get(property);
+        String unwritten = UNWRITTEN.get(property.name);
+        if (unwritten != null && (value instanceof List<?> items && items.isEmpty() || "".equals(value))) return unwritten;
         return rounded(property.write(element.computedStyle().get(property)));
     }
 

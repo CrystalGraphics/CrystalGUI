@@ -412,10 +412,6 @@ window .window-content {
     min-height: 0;
 }
 
-scrollerview::part(v-scroller) {
-    display: flex;
-}
-
 gallery .gallery-segment,
 taskbar .taskbar-show-desktop,
 vfxlab .color-channel > slider,

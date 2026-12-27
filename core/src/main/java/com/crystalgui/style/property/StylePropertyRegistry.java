@@ -1160,25 +1160,24 @@ public class StylePropertyRegistry {
 
     /** Each lays over that part of {@link #TRANSITION}; empty leaves it. @see TransitionLonghand */
     public static final StyleProperty<List<String>> TRANSITION_PROPERTY =
-            transitionPart("transition-property", TransitionLonghand::isName, "all");
+            transitionPart("transition-property", TransitionLonghand::isName);
     public static final StyleProperty<List<String>> TRANSITION_DURATION =
-            transitionPart("transition-duration", TransitionLonghand::isDuration, "0s");
+            transitionPart("transition-duration", TransitionLonghand::isDuration);
     public static final StyleProperty<List<String>> TRANSITION_TIMING_FUNCTION =
-            transitionPart("transition-timing-function", TransitionLonghand::isTimingFunction, "ease");
+            transitionPart("transition-timing-function", TransitionLonghand::isTimingFunction);
     public static final StyleProperty<List<String>> TRANSITION_DELAY =
-            transitionPart("transition-delay", TransitionLonghand::isTime, "0s");
+            transitionPart("transition-delay", TransitionLonghand::isTime);
 
     /** {@code allow-discrete} lets a property that cannot be blended, such as {@code display}, flip at the halfway point. */
     public static final StyleProperty<List<String>> TRANSITION_BEHAVIOR =
-            transitionPart("transition-behavior", TransitionLonghand::isBehavior, "normal");
+            transitionPart("transition-behavior", TransitionLonghand::isBehavior);
 
     public static final StyleProperty<InterpolateSize> INTERPOLATE_SIZE =
             create("interpolate-size", InterpolateSize.class, InterpolateSize.NUMERIC_ONLY).setInheritable(true);
 
-    /** {@code unset} is how an empty list, which leaves the shorthand's part, reads: the part's CSS initial. */
-    private static StyleProperty<List<String>> transitionPart(String name, Predicate<String> accepts, String unset) {
+    private static StyleProperty<List<String>> transitionPart(String name, Predicate<String> accepts) {
         return create(name, List.<String>of(), raw -> new TransitionLonghand(raw, accepts))
-                .setWriter(items -> items.isEmpty() ? unset : TransitionLonghand.write(items));
+                .setWriter(TransitionLonghand::write);
     }
 
     public static final StyleProperty<Float> LETTER_SPACING =

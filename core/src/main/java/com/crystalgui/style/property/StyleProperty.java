@@ -145,8 +145,10 @@ public class StyleProperty<VALUE> {
      * What it starts at on an element, by which values that element's unsaid properties take.
      *
      * <pre>{@code
-     * float shrink = FLEX_SHRINK.initialValue(element.getStyle().webDefaults());
+     * float shrink = FLEX_SHRINK.initialValue(true);    // 1, as in a browser
      * }</pre>
+     *
+     * <p>For an element, ask {@code ElementStyle.startingValue}, which knows the values it takes.</p>
      */
     public VALUE initialValue(boolean web) {
         return web && webInitial != null ? webInitial : initialValue;

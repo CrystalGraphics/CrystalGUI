@@ -2586,7 +2586,7 @@ public final class AnimationEngine {
             T inherited = parent == null ? null : parent.getStyle().getComputed(property);
             if (inherited != null) return inherited;
         }
-        return property.initialValue(element.getStyle().webDefaults());
+        return element.getStyle().startingValue(property);
     }
 
     /**

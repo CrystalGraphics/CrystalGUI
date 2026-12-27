@@ -229,7 +229,7 @@ public class LayoutProperties {
     private static StyleProperty<String> gridLine(String name) {
         return StylePropertyRegistry.create(name, String.class, "", raw -> StyleValue.of(raw,
                         raw.indexOf('/') >= 0 || GridValue.parse(raw) == null ? null : raw.trim()))
-                .setWriter(line -> line.isEmpty() ? "auto" : line);
+                .setWriter(line -> line);
     }
 
     /**
