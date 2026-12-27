@@ -24,12 +24,12 @@ import javax.annotation.Nullable;
  * PictureCanvas canvas = new PictureCanvas();
  * canvas.show(SvgPicture.draft(text, null));          // its place on the canvas stays the user's
  * canvas.show(CgImages.of("card.png", bytes));
- * canvas.resetView();
+ * canvas.fit();
  * }</pre>
  *
  * <ul>
- *   <li>Until the user moves it, it is where {@link #resetView} puts it: a small picture enlarged, one bigger than the
- *       canvas shrunk to fit, any other at its own size, in the middle; and that follows the canvas's size.</li>
+ *   <li>It opens in the middle: a small picture enlarged, one bigger than the canvas shrunk to fit, any other at its own
+ *       size. That, and {@link #fit}, follow the canvas's size until the user moves it.</li>
  *   <li>It lets go of each picture it is given once it is shown another, or {@link #clear}ed.</li>
  * </ul>
  */
@@ -44,10 +44,8 @@ public final class PictureCanvas extends CanvasView implements DataProvider {
     /** A picture smaller than this both ways starts enlarged to about it: IntelliJ's ZoomOptions. */
     private static final float SMALL = 128f;
     private static final float MARGIN = 8f;
-    /** A square of the transparency's, in the canvas's pixels at any zoom. */
-    private static final float SQUARE = 8f;
     private static final String ZOOM = "picture.zoom", X = "picture.x", Y = "picture.y",
-            SQUARES = "picture.transparency", LINES = "picture.grid";
+            FITTED = "picture.fitted", SQUARES = "picture.transparency", LINES = "picture.grid";
 
     private final PictureElement picture = new PictureElement(this);
     private final Vector2f lastSize = new Vector2f(), lastPicture = new Vector2f();
@@ -55,6 +53,8 @@ public final class PictureCanvas extends CanvasView implements DataProvider {
     private boolean gridShown, transparencyShown = true;
     /** The user has moved or zoomed it. */
     private boolean moved;
+    /** As large as the canvas has room for, rather than as it opened. */
+    private boolean fitted;
     /** While this moves it itself. */
     private boolean placing;
     /** Where a session left it, until there is a size to put it back in: zoom, then the point in the middle. */
@@ -69,8 +69,10 @@ public final class PictureCanvas extends CanvasView implements DataProvider {
         setState(TRANSPARENCY_STATE, true);
         addNode(picture, 0f, 0f);
         onViewChanged.connect(() -> {
-            if (!placing) moved = true;
-            picture.setVariable("--picture-square", SQUARE / getZoom() + "px");
+            if (!placing) {
+                moved = true;
+                fitted = false;
+            }
             picture.repaint();
         });
         ContextMenu.attach(this, Commands.process(), on -> ContextMenu.of(PictureCommands.MENU));
@@ -107,8 +109,9 @@ public final class PictureCanvas extends CanvasView implements DataProvider {
 
     // -- The view
 
-    /** Puts the picture back where it was before anybody moved it. */
-    public void resetView() {
+    /** As large as the canvas has room for, in the middle, and kept so as the canvas changes size. */
+    public void fit() {
+        fitted = true;
         moved = false;
         kept = null;
         place();
@@ -119,6 +122,7 @@ public final class PictureCanvas extends CanvasView implements DataProvider {
         zoomTo(1f);
         if (box() != null) centerOnWorld(pictureWidth() * 0.5f, pictureHeight() * 0.5f);
         moved = true;
+        fitted = false;
     }
 
     public void zoomIn() {
@@ -137,9 +141,9 @@ public final class PictureCanvas extends CanvasView implements DataProvider {
         centerOnWorld(middle.x, middle.y);
     }
 
-    /** Whether it is where {@link #resetView} puts it. */
-    public boolean isReset() {
-        return !moved && kept == null;
+    /** Whether {@link #fit} is still in effect. */
+    public boolean isFitted() {
+        return fitted;
     }
 
     public boolean isGridShown() {
@@ -191,7 +195,7 @@ public final class PictureCanvas extends CanvasView implements DataProvider {
         float zoom = firstZoom(w, h, SMALL);
         placing = true;
         try {
-            setZoom(Math.min(zoom, fits));
+            setZoom(fitted ? fits : Math.min(zoom, fits));
             centerOnWorld(w * 0.5f, h * 0.5f);
         } finally {
             placing = false;
@@ -199,7 +203,7 @@ public final class PictureCanvas extends CanvasView implements DataProvider {
     }
 
     public <T> void writeViewState(CgStateMap<T> out) {
-        out.putBool(SQUARES, transparencyShown).putBool(LINES, gridShown);
+        out.putBool(FITTED, fitted).putBool(SQUARES, transparencyShown).putBool(LINES, gridShown);
         float[] at = kept;
         Box box = box();
         if (at == null && moved && box != null) {
@@ -212,6 +216,7 @@ public final class PictureCanvas extends CanvasView implements DataProvider {
     public <T> void readViewState(CgStateMap<T> in) {
         setTransparencyShown(in.getBool(SQUARES, true));
         setGridShown(in.getBool(LINES, false));
+        if (in.getBool(FITTED, false)) fit();
         float zoom = in.getFloat(ZOOM, 0f);
         if (zoom > 0f) kept = new float[] {zoom, in.getFloat(X, 0f), in.getFloat(Y, 0f)};
     }

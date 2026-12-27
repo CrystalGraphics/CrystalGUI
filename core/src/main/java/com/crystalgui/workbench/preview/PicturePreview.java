@@ -39,6 +39,8 @@ public final class PicturePreview implements DocumentEditor {
 
     public static final String CLASS = "picture-preview";
     public static final String TOOLBAR_CLASS = "picture-toolbar";
+    /** The canvas, with a moving picture's player over it. */
+    public static final String STAGE_CLASS = "picture-stage";
     public static final String INFO_CLASS = "picture-info";
     public static final String PROBLEM_CLASS = "picture-problem";
 
@@ -48,8 +50,9 @@ public final class PicturePreview implements DocumentEditor {
     }
 
     private final Document document;
-    private final UIElement root = new UIElement(), toolbar = new UIElement(), playing = new UIElement();
+    private final UIElement root = new UIElement(), toolbar = new UIElement(), stage = new UIElement();
     private final PictureCanvas canvas = new PictureCanvas();
+    private final PicturePlayer player = new PicturePlayer(canvas);
     private final UIText info = new UIText(""), problem = new UIText("");
     private final ActionButton squares, grid;
     private boolean stale = true;
@@ -65,17 +68,15 @@ public final class PicturePreview implements DocumentEditor {
         grid = button(PictureCommands.GRID, ActionIcons.PIXEL_GRID);
         toolbar.append(squares, grid,
                 rule(), button(PictureCommands.ZOOM_IN, ActionIcons.ZOOM_IN), button(PictureCommands.ZOOM_OUT, ActionIcons.ZOOM_OUT),
-                button(PictureCommands.ACTUAL_SIZE, ActionIcons.ACTUAL_SIZE), button(PictureCommands.RESET_VIEW, ActionIcons.FIT));
-        playing.addClass("picture-playing");
-        playing.append(rule(), button(PictureCommands.PREVIOUS_FRAME, ActionIcons.BACK),
-                button(PictureCommands.PLAY, ActionIcons.PLAY).whenToggled(ActionIcons.PAUSE, "Pause"),
-                button(PictureCommands.NEXT_FRAME, ActionIcons.FORWARD));
-        playing.setDisplayed(false);
-        toolbar.append(playing, info);
+                button(PictureCommands.ACTUAL_SIZE, ActionIcons.ACTUAL_SIZE), button(PictureCommands.FIT, ActionIcons.FIT));
+        toolbar.append(info);
         problem.setDisplayed(false);
-        root.append(toolbar, canvas, problem);
+        stage.addClass(STAGE_CLASS);
+        stage.append(canvas, player);
+        root.append(toolbar, stage, problem);
+        stage.onMouseMove.attachListener((element, event) -> player.stir(), true, false);
         root.whileConnected(() -> document.model().onChanged().connect(() -> stale = true));
-        root.onConnected(() -> root.document().scheduler().every(root, delta -> tick()));
+        root.onConnected(() -> root.document().scheduler().every(root, this::tick));
     }
 
     private ActionButton button(String command, String icon) {
@@ -100,7 +101,7 @@ public final class PicturePreview implements DocumentEditor {
         return root;
     }
 
-    private void tick() {
+    private void tick(float seconds) {
         if (root.box() == null) return;
         if (stale) {
             stale = false;
@@ -109,13 +110,18 @@ public final class PicturePreview implements DocumentEditor {
         squares.setState(PreviewSplit.SELECTED_STATE, canvas.isTransparencyShown());
         grid.setState(PreviewSplit.SELECTED_STATE, canvas.isGridShown());
         CgImage image = canvas.image();
-        boolean moves = PictureCommands.moves(canvas);
-        if (playing.isDisplayed() != moves) playing.setDisplayed(moves);
+        player.tick(seconds);
         if (image != null && image.error() != null) say("This picture can't be read: " + image.error());
         String now = canvas.pictureWidth() <= 0f ? "" : PictureCommands.sizeOf(canvas) + "   "
+                + frames()
                 + document.resource().extension().toUpperCase(Locale.ROOT) + "   " + BinaryFileView.size((int) bytes) + "   "
                 + Math.round(canvas.getZoom() * 100f) + "%";
         if (!now.equals(info.getText())) info.setText(now);
+    }
+
+    private String frames() {
+        return PictureCommands.moves(canvas) ? "Frame " + (PictureCommands.frameOf(canvas) + 1) + " of "
+                + canvas.image().timeline().count() + "   " : "";
     }
 
     private void read() {

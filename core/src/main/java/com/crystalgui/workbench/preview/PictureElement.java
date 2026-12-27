@@ -2,13 +2,13 @@ package com.crystalgui.workbench.preview;
 
 import com.crystalgraphics.api.canvas.CgCanvas;
 import com.crystalgraphics.api.paint.brush.CgBrush;
+import com.crystalgraphics.api.paint.pattern.CgGrid;
 import com.crystalgraphics.api.texture.CgSampler;
 import com.crystalgraphics.image.CgImage;
 import com.crystalgraphics.svg.SvgPicture;
 import com.crystalgui.render.CgUiPaintContext;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.ui.box.Box;
-import com.crystalgui.widget.canvas.WorldRect;
 import com.crystalgui.widget.display.UIImage;
 
 import javax.annotation.Nullable;
@@ -20,7 +20,9 @@ final class PictureElement extends UIImage {
 
     /** From this many screen pixels to one of the picture's, its pixels are drawn square and the grid shows: both IDEs' 3. */
     private static final float PIXELS_SHOW = 3f;
-    private static final int GRID = 0x59808080;
+    private static final CgGrid GRID = CgGrid.lines(0x59808080).cell(1f);
+    /** A transparency square, in the canvas's pixels at any zoom. */
+    private static final float SQUARE = 8f;
 
     @Nullable
     private final PictureCanvas canvas;
@@ -74,19 +76,14 @@ final class PictureElement extends UIImage {
         boolean close = out.deviceScale() * width / Math.max(1f, pictureWidth()) >= PIXELS_SHOW;
         CgBrush drawn = image != null ? brush.sampler(close ? CgSampler.NEAREST_CLAMP : CgSampler.BILINEAR_CLAMP)
                 : brush.color(computedStyle().get(StylePropertyRegistry.COLOR));
+        // Drawn here with the picture, not as its CSS background: a background's size would follow a zoom a frame late.
+        // The sheet's background is the squares between these
+        int squares = computedStyle().argb(StylePropertyRegistry.BORDER_TOP_COLOR);
+        if (squares >>> 24 != 0) {
+            out.fill(0f, 0f, width, height, CgGrid.checker(squares, 0).cell(canvas == null ? SQUARE : SQUARE / canvas.getZoom()));
+        }
         out.image(drawn, 0f, 0f, width, height);
-        if (canvas != null && canvas.isGridShown() && close) grid(out, width, height);
+        if (canvas != null && canvas.isGridShown() && close) out.fill(0f, 0f, width, height, GRID.width(1f / out.deviceScale()));
         if (out.incompleteDraws() != loading) repaint();
-    }
-
-    /** One line a screen pixel wide between the picture's, only where the canvas is looking. */
-    private void grid(CgCanvas out, float width, float height) {
-        WorldRect seen = canvas.visibleWorldRect();
-        float line = 1f / out.deviceScale();
-        float left = Math.max(0f, seen.x()), top = Math.max(0f, seen.y());
-        float right = Math.min(width, seen.x() + seen.width()), bottom = Math.min(height, seen.y() + seen.height());
-        if (right <= left || bottom <= top) return;
-        for (int x = (int) Math.ceil(left); x <= right; x++) out.fill(x - line * 0.5f, top, line, bottom - top, GRID);
-        for (int y = (int) Math.ceil(top); y <= bottom; y++) out.fill(left, y - line * 0.5f, right - left, line, GRID);
     }
 }

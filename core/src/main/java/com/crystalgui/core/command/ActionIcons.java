@@ -105,9 +105,9 @@ public final class ActionIcons {
     public static final String PREVIEW_ONLY = ACTION + "preview-only";
     public static final String PLAY = ACTION + "play";
     public static final String PAUSE = ACTION + "pause";
-    public static final String RESTART = ACTION + "restart";
-    public static final String BACK = ACTION + "back";
-    public static final String FORWARD = ACTION + "forward";
+    public static final String FROM_START = ACTION + "from-start";
+    public static final String PREVIOUS_FRAME = ACTION + "previous-frame";
+    public static final String NEXT_FRAME = ACTION + "next-frame";
 
     /** The eye and the struck-through eye — a {@link Command#whenToggled} pair, never used singly. */
     public static final String SHOW = "crystalgui:actions/show";
