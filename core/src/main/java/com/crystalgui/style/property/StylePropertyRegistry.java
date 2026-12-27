@@ -1500,15 +1500,21 @@ public class StylePropertyRegistry {
         return create(name, List.of(initial), raw -> new AnimationList(raw, item)).setWriter(AnimationList::write);
     }
 
+    /** A range's edges, which are keywords and lengths: read in any case, kept in lower. */
+    private static StyleProperty<List<String>> rangeEdges(String name, String initial, Predicate<String> item) {
+        return create(name, List.of(initial), raw -> new AnimationList(raw.toLowerCase(Locale.ROOT), item))
+                .setWriter(AnimationList::write);
+    }
+
     public static final StyleProperty<List<String>> ANIMATION_COMPOSITION =
             animation("animation-composition", "replace", AnimationGrammar.COMPOSITION);
     // ── Scroll-driven animations. @see com.crystalgui.style.animation.AnimationTimeline ──
     public static final StyleProperty<List<String>> ANIMATION_TIMELINE =
             animation("animation-timeline", "auto", AnimationGrammar.TIMELINE);
     public static final StyleProperty<List<String>> ANIMATION_RANGE_START =
-            animation("animation-range-start", "normal", AnimationGrammar.RANGE_EDGE);
+            rangeEdges("animation-range-start", "normal", AnimationGrammar.RANGE_EDGE);
     public static final StyleProperty<List<String>> ANIMATION_RANGE_END =
-            animation("animation-range-end", "normal", AnimationGrammar.RANGE_EDGE);
+            rangeEdges("animation-range-end", "normal", AnimationGrammar.RANGE_EDGE);
     public static final StyleProperty<List<String>> SCROLL_TIMELINE_NAME =
             animation("scroll-timeline-name", "none", AnimationGrammar.TIMELINE_NAME);
     public static final StyleProperty<List<String>> SCROLL_TIMELINE_AXIS =
@@ -1570,13 +1576,13 @@ public class StylePropertyRegistry {
     public static final StyleProperty<List<String>> TIMELINE_TRIGGER_SOURCE =
             animation("timeline-trigger-source", "auto", AnimationGrammar.TIMELINE);
     public static final StyleProperty<List<String>> ACTIVATION_RANGE_START =
-            animation("timeline-trigger-activation-range-start", "normal", AnimationGrammar.RANGE_EDGE);
+            rangeEdges("timeline-trigger-activation-range-start", "normal", AnimationGrammar.RANGE_EDGE);
     public static final StyleProperty<List<String>> ACTIVATION_RANGE_END =
-            animation("timeline-trigger-activation-range-end", "normal", AnimationGrammar.RANGE_EDGE);
+            rangeEdges("timeline-trigger-activation-range-end", "normal", AnimationGrammar.RANGE_EDGE);
     public static final StyleProperty<List<String>> ACTIVE_RANGE_START =
-            animation("timeline-trigger-active-range-start", "auto", AnimationGrammar.ACTIVE_EDGE);
+            rangeEdges("timeline-trigger-active-range-start", "auto", AnimationGrammar.ACTIVE_EDGE);
     public static final StyleProperty<List<String>> ACTIVE_RANGE_END =
-            animation("timeline-trigger-active-range-end", "auto", AnimationGrammar.ACTIVE_EDGE);
+            rangeEdges("timeline-trigger-active-range-end", "auto", AnimationGrammar.ACTIVE_EDGE);
     public static final StyleProperty<List<String>> TRIGGER_SCOPE = create(dashedNames("trigger-scope", true));
     /** CSS {@code timeline-scope}: names declared anywhere below this element, seen by all of it. */
     public static final StyleProperty<List<String>> TIMELINE_SCOPE = create(dashedNames("timeline-scope", true));
