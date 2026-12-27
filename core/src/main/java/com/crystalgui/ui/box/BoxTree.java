@@ -834,11 +834,14 @@ public final class BoxTree {
     private static TaffyStyle standStyle(Box box) {
         TaffyStyle style = box.bridge.style.copy();
         style.position = TaffyPosition.ABSOLUTE;
+        // An axis with an inset has no use for the static position, so it adds nothing to what the parent scrolls
+        float width = style.inset.left.isAuto() && style.inset.right.isAuto() ? box.width : 0f;
+        float height = style.inset.top.isAuto() && style.inset.bottom.isAuto() ? box.height : 0f;
         style.inset = TaffyRect.all(LengthPercentageAuto.AUTO);
         // The stand-in is in its parent's space, which may be turned another way than the box
         WritingMode space = box.naturalHost.writing;
         style.margin = TurnedLayout.returned(style.margin, box.writing, null);
-        style.size = TaffySize.of(TaffyDimension.length(box.width), TaffyDimension.length(box.height));
+        style.size = TaffySize.of(TaffyDimension.length(width), TaffyDimension.length(height));
         style.minSize = TaffySize.of(TaffyDimension.AUTO, TaffyDimension.AUTO);
         style.maxSize = TaffySize.of(TaffyDimension.AUTO, TaffyDimension.AUTO);
         style.boxSizing = BoxSizing.BORDER_BOX;
