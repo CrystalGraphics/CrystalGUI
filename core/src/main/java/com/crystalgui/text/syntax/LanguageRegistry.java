@@ -1,5 +1,7 @@
 package com.crystalgui.text.syntax;
 
+import com.crystalgui.core.async.JobScheduler;
+import com.crystalgui.markdown.syntax.MarkdownTokenizer;
 import com.crystalgui.CrystalGuiPlugins;
 
 import com.crystalgui.core.CrystalGuiCore;
@@ -144,6 +146,10 @@ public final class LanguageRegistry {
 
         Entry javascript = new Entry(Language.JAVASCRIPT, KeywordTokenizer::javascript);
         registerExtensions(javascript, "js", "mjs", "cjs");
+
+        Entry markdown = new Entry(Language.MARKDOWN, () -> new MarkdownTokenizer(JobScheduler.hasShared() ? JobScheduler.shared() : null))
+                .withStaticTokenizer(() -> new MarkdownTokenizer(null));
+        registerExtensions(markdown, "md", "markdown");
     }
 
     private LanguageRegistry() {

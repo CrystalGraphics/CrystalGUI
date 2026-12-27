@@ -68,6 +68,9 @@ theme {
     --syntax-tag-entity: var(--syntax-keyword);
     --syntax-tag-declaration: var(--syntax-keyword);
 
+    /* Markdown */
+    --editor-area: #2A2A2C;
+
     /* The gutter and guides */
     --editor-line-number: #6B6E76;
     --editor-indent-guide: #2B2D30;

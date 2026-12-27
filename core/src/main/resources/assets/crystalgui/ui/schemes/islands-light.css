@@ -62,6 +62,9 @@ theme {
     --syntax-doc-value-style: italic;
     --syntax-doc-markup: #1E789B;
 
+    /* Markdown */
+    --syntax-markdown-address: #00627A;
+
     /* Everything else in code */
     --syntax-operator: #000000;
     --syntax-bracket-weight: bold;

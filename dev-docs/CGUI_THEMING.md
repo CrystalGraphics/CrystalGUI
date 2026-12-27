@@ -374,6 +374,7 @@ Islands Dark's own colours.
 | `--dropdown-hover-bg` | `var(--hover-bg)` | base.css |
 | `--dropdown-radius` | `var(--radius-small)` | base.css |
 | `--dropdown-selected-bg` | `var(--accent-soft)` | base.css |
+| `--editor-area` | `light-dark(#F4F7F9, #3C3D3D)` | schemes/base.css |
 | `--editor-bg` | `#191A1C` | islands-dark.css |
 | `--editor-caret` | `#CED0D6` | islands-dark.css |
 | `--editor-current-line` | `#1F2024` | islands-dark.css |
@@ -917,6 +918,27 @@ Islands Dark's own colours.
 | `--syntax-keyword-operator` | `var(--syntax-keyword)` | schemes/base.css |
 | `--syntax-keyword-weight` | `normal` | schemes/base.css |
 | `--syntax-label` | `var(--syntax-keyword-control)` | schemes/base.css |
+| `--syntax-markdown-address` | `var(--syntax-function-static)` | schemes/base.css |
+| `--syntax-markdown-caution` | `light-dark(#CE0505, #F0524F)` | schemes/base.css |
+| `--syntax-markdown-caution-bg` | `light-dark(#FCA4A7, #772E2C)` | schemes/base.css |
+| `--syntax-markdown-code` | `var(--editor-fg)` | schemes/base.css |
+| `--syntax-markdown-heading` | `var(--syntax-constant)` | schemes/base.css |
+| `--syntax-markdown-important` | `light-dark(#B309B3, #A771BF)` | schemes/base.css |
+| `--syntax-markdown-important-bg` | `light-dark(#F3D2F3, #5C4069)` | schemes/base.css |
+| `--syntax-markdown-label` | `var(--syntax-keyword)` | schemes/base.css |
+| `--syntax-markdown-language` | `var(--syntax-constant)` | schemes/base.css |
+| `--syntax-markdown-link` | `light-dark(#006DCC, #548AF7)` | schemes/base.css |
+| `--syntax-markdown-link-mark` | `var(--syntax-string)` | schemes/base.css |
+| `--syntax-markdown-list-marker` | `var(--syntax-comment)` | schemes/base.css |
+| `--syntax-markdown-marker` | `var(--syntax-keyword)` | schemes/base.css |
+| `--syntax-markdown-note` | `light-dark(#063FDB, #3993D4)` | schemes/base.css |
+| `--syntax-markdown-note-bg` | `light-dark(#C4DBFA, #245980)` | schemes/base.css |
+| `--syntax-markdown-quote-marker` | `var(--syntax-comment)` | schemes/base.css |
+| `--syntax-markdown-tip` | `light-dark(#067D17, #5C962C)` | schemes/base.css |
+| `--syntax-markdown-tip-bg` | `light-dark(#B5E7BE, #39511F)` | schemes/base.css |
+| `--syntax-markdown-title` | `var(--syntax-string)` | schemes/base.css |
+| `--syntax-markdown-warning` | `light-dark(#B28C00, #A68A0D)` | schemes/base.css |
+| `--syntax-markdown-warning-bg` | `light-dark(#F7E79F, #5C4F17)` | schemes/base.css |
 | `--syntax-markup` | `var(--syntax-tag-mark)` | schemes/base.css |
 | `--syntax-module` | `var(--editor-fg)` | schemes/base.css |
 | `--syntax-number` | `#2AACB8` | islands-dark.css |

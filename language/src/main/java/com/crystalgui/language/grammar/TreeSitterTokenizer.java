@@ -310,8 +310,8 @@ public final class TreeSitterTokenizer
         if (tree == null) return FoldingRegions.empty();
 
         // ALREADY COMPUTED, on the worker that built this tree. @see #foldsOnWorker
-        if (foldRanges != null) return foldingRegionsOf(foldRanges, document.lineCount());
-        return foldingRegionsOf(foldRangesOf(folds, tree, cursor), document.lineCount());
+        if (foldRanges != null) return FoldingRegions.of(foldRanges, document.lineCount());
+        return FoldingRegions.of(foldRangesOf(folds, tree, cursor), document.lineCount());
     }
 
     /**
@@ -392,63 +392,6 @@ public final class TreeSitterTokenizer
 
     /** Fold ranges for the current tree, or null to query on demand. @see #foldsOnWorker */
     private List<int[]> foldRanges;
-
-    /**
-     * The captured ranges as {@link FoldingRegions} wants them: sorted by start row and strictly nested.
-     *
-     * <p>Both properties are load-bearing rather than tidy — {@code FoldingRegions} binary searches the
-     * list and packs parent indices on the assumption, so an out-of-order provider produces wrong answers
-     * instead of an exception. A query yields matches in the cursor's own order, which is neither.</p>
-     *
-     * <p><b>One region per start row.</b> Several nodes routinely begin on one line — a method
-     * declaration and its body block, a rule set and its block — and they would be two arrows in one
-     * gutter cell and two entries claiming the same handle. The widest wins, which is the outer construct
-     * and the one a reader means.</p>
-     */
-    private static FoldingRegions foldingRegionsOf(List<int[]> ranges, int lineCount) {
-        ranges.sort((a, b) -> a[0] != b[0] ? Integer.compare(a[0], b[0]) : Integer.compare(b[1], a[1]));
-
-        List<int[]> kept = new ArrayList<>(ranges.size());
-        int lastStart = -1;
-        // The end rows of the regions still open above this one, so nesting can be enforced by construction
-        // rather than checked afterwards.
-        List<Integer> openEnds = new ArrayList<>();
-        for (int[] range : ranges) {
-            int start = range[0];
-            int end = Math.min(range[1], Math.max(0, lineCount - 1));
-            if (start == lastStart || end <= start) continue;
-
-            while (!openEnds.isEmpty() && openEnds.get(openEnds.size() - 1) < start) {
-                openEnds.remove(openEnds.size() - 1);
-            }
-            // `} else {` ends one block and starts the next: the first gives up that row
-            if (!openEnds.isEmpty() && openEnds.get(openEnds.size() - 1) == start && end > start) {
-                openEnds.remove(openEnds.size() - 1);
-                for (int i = kept.size() - 1; i >= 0; i--) {
-                    if (kept.get(i)[1] != start) continue;
-                    kept.get(i)[1] = start - 1;
-                    if (kept.get(i)[1] <= kept.get(i)[0]) kept.remove(i);
-                    break;
-                }
-            }
-            // A REGION THAT ESCAPES ITS PARENT IS DROPPED, not clamped. Overlapping-but-not-nested ranges
-            // are what a query produces when two patterns describe the same construct differently, and
-            // clamping one to fit invents a region the grammar never claimed.
-            if (!openEnds.isEmpty() && end > openEnds.get(openEnds.size() - 1)) continue;
-
-            kept.add(new int[]{start, end});
-            openEnds.add(end);
-            lastStart = start;
-        }
-
-        int[] starts = new int[kept.size()];
-        int[] ends = new int[kept.size()];
-        for (int i = 0; i < kept.size(); i++) {
-            starts[i] = kept.get(i)[0];
-            ends[i] = kept.get(i)[1];
-        }
-        return new FoldingRegions(starts, ends);
-    }
 
     @Nullable
     private TSQuery foldQuery() {

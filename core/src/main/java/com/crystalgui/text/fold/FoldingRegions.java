@@ -1,5 +1,7 @@
 package com.crystalgui.text.fold;
 
+import java.util.List;
+import java.util.ArrayList;
 import java.util.BitSet;
 
 /**
@@ -74,6 +76,59 @@ public final class FoldingRegions {
         this.userDefinedStates = new BitSet(startIndexes.length);
         this.recoveredStates = new BitSet(startIndexes.length);
         this.parentsComputed = false;
+    }
+
+    /**
+     * The regions of {@code ranges}, each a first and a last row, in any order. One starts on a row, the longest of those
+     * that do, and one that runs past the end of the one it is in is left out.
+     *
+     * <pre>{@code
+     * FoldingRegions regions = FoldingRegions.of(new ArrayList<>(List.of(new int[] {0, 9}, new int[] {2, 4})), 10);
+     * }</pre>
+     */
+    public static FoldingRegions of(List<int[]> ranges, int lineCount) {
+        ranges.sort((a, b) -> a[0] != b[0] ? Integer.compare(a[0], b[0]) : Integer.compare(b[1], a[1]));
+
+        List<int[]> kept = new ArrayList<>(ranges.size());
+        int lastStart = -1;
+        // The end rows of the regions still open above this one, so nesting can be enforced by construction
+        // rather than checked afterwards.
+        List<Integer> openEnds = new ArrayList<>();
+        for (int[] range : ranges) {
+            int start = range[0];
+            int end = Math.min(range[1], Math.max(0, lineCount - 1));
+            if (start == lastStart || end <= start) continue;
+
+            while (!openEnds.isEmpty() && openEnds.get(openEnds.size() - 1) < start) {
+                openEnds.remove(openEnds.size() - 1);
+            }
+            // `} else {` ends one block and starts the next: the first gives up that row
+            if (!openEnds.isEmpty() && openEnds.get(openEnds.size() - 1) == start && end > start) {
+                openEnds.remove(openEnds.size() - 1);
+                for (int i = kept.size() - 1; i >= 0; i--) {
+                    if (kept.get(i)[1] != start) continue;
+                    kept.get(i)[1] = start - 1;
+                    if (kept.get(i)[1] <= kept.get(i)[0]) kept.remove(i);
+                    break;
+                }
+            }
+            // A REGION THAT ESCAPES ITS PARENT IS DROPPED, not clamped. Overlapping-but-not-nested ranges
+            // are what a query produces when two patterns describe the same construct differently, and
+            // clamping one to fit invents a region the grammar never claimed.
+            if (!openEnds.isEmpty() && end > openEnds.get(openEnds.size() - 1)) continue;
+
+            kept.add(new int[]{start, end});
+            openEnds.add(end);
+            lastStart = start;
+        }
+
+        int[] starts = new int[kept.size()];
+        int[] ends = new int[kept.size()];
+        for (int i = 0; i < kept.size(); i++) {
+            starts[i] = kept.get(i)[0];
+            ends[i] = kept.get(i)[1];
+        }
+        return new FoldingRegions(starts, ends);
     }
 
     /** The empty set — what a document with no foldable structure has, and the safe initial value. */

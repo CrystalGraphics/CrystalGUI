@@ -305,6 +305,18 @@ JetBrains, itself from github-markdown-css, Copyright (c) Sindre Sorhus, MIT. `h
 plugin's `PreviewLAFThemeStyles.kt` (Apache-2.0) with this theme's variables. The five alert icons in it are GitHub's Octicons —
 Copyright (c) GitHub Inc., MIT.
 
+## IntelliJ's Markdown colouring — Apache-2.0
+
+`core/src/main/java/com/crystalgui/markdown/syntax/MarkdownSyntax.java` follows its Markdown plugin's `MarkdownHighlightingAnnotator.kt`,
+`MarkdownSyntaxHighlighter.kt`, `MarkdownBackgroundHighlightingPassFactory.kt` and `MarkdownFoldingBuilder.kt`, and
+`widget/texteditor/part/CodeAreasPart.java` its `MarkdownBackgroundRenderer.kt` — Copyright 2000–2026 JetBrains s.r.o. and
+contributors. **Modified**: in Java, over this engine's own Markdown parser and editor. The colours are its schemes'.
+
+## Chromium — a link's address (BSD-3-Clause)
+
+`core/src/main/java/com/crystalgui/html/view/LinkBubble.java` and `ui/styles/widgets/link-bubble.css` follow
+`chrome/browser/ui/views/status_bubble_views.cc` — Copyright 2012 The Chromium Authors. **Modified**: an element and a stylesheet.
+
 ## Chromium — list bullets and shaded border colours (BSD-3-Clause)
 
 `core/src/main/java/com/crystalgui/widget/text/ListSymbol.java` follows Blink's `core/layout/list/list_marker.cc` and

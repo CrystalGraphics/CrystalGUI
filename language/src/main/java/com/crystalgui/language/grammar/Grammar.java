@@ -41,7 +41,7 @@ public enum Grammar {
     JAVA(Language.JAVA, "java", org.treesitter.TreeSitterJava::new, List.of(),
             "java"),
 
-    CSS(Language.PLAIN, "css", org.treesitter.TreeSitterCss::new, List.of(),
+    CSS(Language.CSS, "css", org.treesitter.TreeSitterCss::new, List.of(),
             "css"),
 
     /**
@@ -65,7 +65,7 @@ public enum Grammar {
      * and a row that lists what it can host is the honest place. A body whose language is not in this list
      * simply stays uncoloured, which is what an unhandled injection should look like.</p>
      */
-    HTML(Language.PLAIN, "html", org.treesitter.TreeSitterHtml::new, List.of("css", "javascript"),
+    HTML(Language.HTML, "html", org.treesitter.TreeSitterHtml::new, List.of("css", "javascript"),
             "html", "htm"),
 
     /**
@@ -85,7 +85,7 @@ public enum Grammar {
      * needs to know which schema a document claims to follow. An SVG's {@code <style>} and {@code <script>} are CSS
      * and JavaScript, as a page's are.</p>
      */
-    XML(Language.PLAIN, "xml", org.treesitter.TreeSitterXml::new, List.of("css", "javascript"),
+    XML(Language.XML, "xml", org.treesitter.TreeSitterXml::new, List.of("css", "javascript"),
             "xml", "xsd", "xsl", "xslt", "svg", "plist", "wsdl");
 
     private static final String QUERY_ROOT = "assets/crystalgui/syntax/";

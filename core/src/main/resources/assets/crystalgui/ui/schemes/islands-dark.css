@@ -61,6 +61,11 @@ theme {
     --syntax-doc-value: #ABADB3;
     --syntax-doc-markup: #68A67E;
 
+    /* Markdown */
+    --syntax-markdown-link: #56A8F5;
+    --syntax-markdown-address: #57AAF7;
+    --editor-area: #2B2D30;
+
     /* Everything else in code */
     --syntax-bracket-weight: bold;
 

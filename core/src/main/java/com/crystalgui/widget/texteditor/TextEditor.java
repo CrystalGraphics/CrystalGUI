@@ -86,6 +86,7 @@ import com.crystalgui.widget.composite.emoji.EmojiShortcodeTyping;
 import com.crystalgui.widget.texteditor.part.ColorSwatches;
 import com.crystalgui.widget.texteditor.part.ColorSwatchesPart;
 import com.crystalgui.widget.texteditor.part.CurrentLinePart;
+import com.crystalgui.widget.texteditor.part.CodeAreasPart;
 import com.crystalgui.widget.texteditor.part.DiffBandsPart;
 import com.crystalgui.widget.texteditor.part.DiffChevronPart;
 import com.crystalgui.widget.texteditor.part.GutterMarksPart;
@@ -226,6 +227,8 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
 
     /** Difference decorations. The band spans the viewport; the mark sits on the characters it marks. */
     public static final String DIFF_BAND_CLASS = "editor-diff-band";
+    /** Behind a block of a text, such as the code in a Markdown file. */
+    public static final String AREA_CLASS = "editor-area";
     public static final String DIFF_MARK_CLASS = "editor-diff-mark";
     public static final String DIFF_ADDED_STATE = "added";
     public static final String DIFF_REMOVED_STATE = "removed";
@@ -649,6 +652,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
     private final InspectionWidgetPart inspectionWidgetPart = new InspectionWidgetPart(this);
     private final QuickFixBulbPart quickFixBulbPart = new QuickFixBulbPart(this);
     private final DiffBandsPart diffBandsPart = new DiffBandsPart(this);
+    private final CodeAreasPart codeAreasPart = new CodeAreasPart(this);
     private final DiffChevronPart diffChevronPart = new DiffChevronPart(this);
     private final GutterMarksPart gutterMarksPart = new GutterMarksPart(this);
     /** Every part, in paint order, so the frame drives one list rather than a dozen named calls. */
@@ -656,7 +660,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
             // BEFORE the current-line band and the selection, so a diff band is the backmost of the
             // three. All three can be true of one row at once, and the one that answers "where am I"
             // must not be buried under the one that answers "what changed".
-            diffBandsPart, gutterEdgePart, indentGuidesPart, whitespacePart, colorSwatchesPart, rulersPart,
+            codeAreasPart, diffBandsPart, gutterEdgePart, indentGuidesPart, whitespacePart, colorSwatchesPart, rulersPart,
             foldingDecorationsPart, gutterMarksPart,
             zoomIndicatorPart, lineNumbersPart, currentLinePart, selectionsPart, squigglesPart, errorStripePart, inspectionWidgetPart,
             quickFixBulbPart, viewCursorsPart, diffChevronPart);
@@ -2766,7 +2770,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
         return emojiPicker;
     }
 
-    /** This editor to its shortcodes: one caret, no selection, plain text or a comment, the list under the shortcode. */
+    /** This editor to its shortcodes: one caret, no selection, plain text, Markdown or a comment, the list under the shortcode. */
     private EmojiShortcodeTyping.Host shortcodeHost() {
         return new EmojiShortcodeTyping.Host() {
             @Override public UIElement element() { return TextEditor.this; }
@@ -2775,7 +2779,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
             @Override public boolean drawsPackEmoji() { return emojiPictures; }
             @Override public boolean typesShortcodes(int offset) {
                 return !readOnly && caretCount() == 1 && !hasSelection()
-                        && (language == Language.PLAIN || isInComment(offset));
+                        && (language == Language.PLAIN || language == Language.MARKDOWN || isInComment(offset));
             }
             @Override public void replace(int start, int end, String emoji) {
                 applyChanges(List.of(new Change(start, end, emoji)));

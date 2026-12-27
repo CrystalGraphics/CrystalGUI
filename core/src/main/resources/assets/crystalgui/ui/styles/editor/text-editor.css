@@ -8,6 +8,7 @@
  *       .editor-fold                the arrow beside a block, :state(collapsed)
  *       .editor-gutter-mark         a button beside a row, :state(run)
  *     .editor-viewport              what shows of the text
+ *       .editor-area              behind a block of code, :state(quote), :state(first), :state(last)
  *       .editor-current-line
  *       .editor-ruler
  *       .editor-scroll-layer        moves as the text scrolls
@@ -57,7 +58,7 @@ texteditor {
     /* ── The text ────────────────────────────────────────────────────────────────────────────────────────────────── */
 
     /* Every layer has its own z-index: at the same one, what was made first is drawn first, and the caret is made
-       before the lines. From the back: the current line, the selection and guides, the text, the caret */
+       before the lines. From the back: the areas, the current line, the selection and guides, the text, the caret */
 
     .editor-viewport {
         z-index: 0;
@@ -79,6 +80,20 @@ texteditor {
         min-width: 100%;
         justify-content: center;
         white-space: pre;
+    }
+
+    .editor-area {
+        z-index: -3;
+        background-color: var(--editor-area);
+
+        &:state(first) { border-radius: 4px 4px 0 0; }
+        &:state(last) { border-radius: 0 0 4px 4px; }
+        &:state(first):state(last) { border-radius: 4px; }
+
+        /* A quote is square on its left */
+        &:state(quote):state(first) { border-radius: 0 4px 0 0; }
+        &:state(quote):state(last) { border-radius: 0 0 4px 0; }
+        &:state(quote):state(first):state(last) { border-radius: 0 4px 4px 0; }
     }
 
     .editor-current-line {
@@ -241,7 +256,6 @@ texteditor {
 .editor-zoom-reset {
     min-height: 0;
     padding: 0;
-    border: none;
     outline: none;
     border-radius: 0;
     background: none;

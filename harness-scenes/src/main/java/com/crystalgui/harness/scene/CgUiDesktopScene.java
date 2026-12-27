@@ -655,6 +655,9 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
         if (emojiScroll != null && emojiScroll.frame()) emojiScrollDone = true;
         if (fileScroll != null && !fileScrollDone && fileScroll.frame()) fileScrollDone = true;
         if (filePicture != null) {
+            if (viewport.presentedFrames() == 100) viewport.run(() -> {
+                for (WindowFrame window : desktop.windowManager().windows()) if (!window.isMaximized()) window.maximize();
+            });
             String shot = filePicture.frame();
             if (shot != null) ctx.getArtifactService().requestCapture(shot);
         }

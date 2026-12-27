@@ -24,6 +24,8 @@ The repository-level index, with the full reasoning behind each entry, is
 | **commonmark-java** 0.33.0, the parser | `com/crystalgui/markdown/` | BSD-2-Clause — © 2015 Atlassian Pty Ltd | **Ported source, modified.** Licence below |
 | **cmark-gfm** bare links | `com/crystalgui/markdown/extension/autolinks/Autolinks` | BSD-2-Clause — © 2014 John MacFarlane, © GitHub, Inc. | **Ported source, modified.** The same licence |
 | **IntelliJ**'s Markdown stylesheet | `assets/crystalgui/html/intellij/default.css` | MIT — © JetBrains, © Sindre Sorhus | **Unmodified.** Licence below |
+| **IntelliJ**'s Markdown colouring | `com/crystalgui/markdown/syntax/MarkdownSyntax`, `com/crystalgui/widget/texteditor/part/CodeAreasPart` | Apache 2.0 — © 2000–2026 JetBrains s.r.o. and contributors | **Ported, modified**: in Java, over CrystalGUI's own parser and editor |
+| **Chromium** a link's address | `com/crystalgui/html/view/LinkBubble` | BSD-3-Clause — © The Chromium Authors | **Ported, modified.** Licence below |
 | **Octicons**, five alert icons | `assets/crystalgui/html/markdown.css` | MIT — © GitHub Inc. | **Unmodified paths.** The same licence |
 | **HTML standard**'s suggested rendering | `assets/crystalgui/html/html.css`, `com/crystalgui/html/element/HtmlHints` | BSD-3-Clause — © WHATWG (Apple, Google, Mozilla, Microsoft) | **Modified.** Licence below |
 | **Chromium (Blink)** list bullets and shaded borders | `com/crystalgui/widget/text/ListSymbol`, `com/crystalgui/ui/box/BoxPainter` | BSD-3-Clause — © The Chromium Authors | **Ported source, modified.** Licence below |

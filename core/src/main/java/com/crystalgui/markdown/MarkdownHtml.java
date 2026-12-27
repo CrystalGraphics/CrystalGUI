@@ -96,16 +96,22 @@ public final class MarkdownHtml {
     public static HtmlNode of(String text) {
         int start = pastFrontMatter(text);
         Writer writer = new Writer(start);
-        writer.write(PARSER.parse(start == 0 ? text : text.substring(start)));
+        writer.write(tree(start == 0 ? text : text.substring(start)));
         HtmlNode page = writer.page.finish();
         // What a stylesheet for Markdown looks for, GitHub's and IntelliJ's
         page.first("body").offer(new HtmlAttribute("class", "markdown-body"));
         return page;
     }
 
+    /** The text as its parser has it, for what needs its marks too. Front matter is not told from the rest: {@link #pastFrontMatter}. */
+    public static Node tree(String text) {
+        return PARSER.parse(text);
+    }
+
     private static final Pattern FIELD = Pattern.compile("\\s*(#.*\\s+)*[\\w-]+[ \\t]*:");
 
-    private static int pastFrontMatter(String text) {
+    /** Where the text starts: past its front matter, or 0 with none. */
+    public static int pastFrontMatter(String text) {
         int at = lineEnd(text, 0);
         // A rule can be the first line too, and what is under it isn't "name: value"
         if (at < 0 || !text.substring(0, at).stripTrailing().equals("---") || !FIELD.matcher(text).region(at, text.length()).lookingAt()) return 0;

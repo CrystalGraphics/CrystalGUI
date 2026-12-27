@@ -127,6 +127,7 @@
 
 .syntax-text::highlight(constant.builtin) {
     color: var(--syntax-constant-builtin);
+    font-style: normal;
     font-weight: var(--syntax-keyword-weight);
 }
 
@@ -341,4 +342,116 @@
 
 .syntax-text::highlight(punctuation.delimiter) {
     color: var(--syntax-punctuation-delimiter);
+}
+
+/* ── Markdown ────────────────────────────────────────────────────────────────────────────────────────────────────── */
+
+.syntax-text::highlight(markdown.heading) {
+    color: var(--syntax-markdown-heading);
+    font-style: var(--syntax-constant-style);
+    font-weight: var(--syntax-constant-weight);
+}
+
+.syntax-text::highlight(markdown.strong) {
+    font-weight: bold;
+}
+
+.syntax-text::highlight(markdown.emphasis) {
+    font-style: italic;
+}
+
+.syntax-text::highlight(markdown.struck) {
+    text-decoration-line: line-through;
+}
+
+.syntax-text::highlight(markdown.marker) {
+    color: var(--syntax-markdown-marker);
+    font-weight: var(--syntax-keyword-weight);
+}
+
+.syntax-text::highlight(markdown.marker.list) {
+    color: var(--syntax-markdown-list-marker);
+}
+
+.syntax-text::highlight(markdown.marker.quote) {
+    color: var(--syntax-markdown-quote-marker);
+}
+
+.syntax-text::highlight(markdown.code.span) {
+    color: var(--syntax-markdown-code);
+    background-color: var(--editor-area);
+    border-radius: 4px;
+}
+
+.syntax-text::highlight(markdown.code.block) {
+    color: var(--syntax-markdown-code);
+    background-color: var(--editor-area);
+}
+
+.syntax-text::highlight(markdown.code.fence) {
+    color: var(--syntax-markdown-code);
+}
+
+.syntax-text::highlight(markdown.language) {
+    color: var(--syntax-markdown-language);
+    font-style: var(--syntax-constant-style);
+    font-weight: var(--syntax-constant-weight);
+}
+
+.syntax-text::highlight(markdown.link) {
+    color: var(--syntax-markdown-link-mark);
+}
+
+.syntax-text::highlight(markdown.link.text) {
+    color: var(--syntax-markdown-link);
+    text-decoration-line: underline;
+}
+
+.syntax-text::highlight(markdown.link.bare) {
+    color: var(--syntax-markdown-link);
+    text-decoration-line: underline;
+}
+
+.syntax-text::highlight(markdown.link.address) {
+    color: var(--syntax-markdown-address);
+    font-style: var(--syntax-function-static-style);
+}
+
+.syntax-text::highlight(markdown.link.label) {
+    color: var(--syntax-markdown-label);
+    font-weight: var(--syntax-keyword-weight);
+}
+
+.syntax-text::highlight(markdown.link.title) {
+    color: var(--syntax-markdown-title);
+}
+
+.syntax-text::highlight(markdown.footnote) {
+    color: var(--syntax-markdown-code);
+    background-color: var(--editor-area);
+}
+
+.syntax-text::highlight(markdown.alert.note) {
+    color: var(--syntax-markdown-note);
+    background-color: var(--syntax-markdown-note-bg);
+}
+
+.syntax-text::highlight(markdown.alert.tip) {
+    color: var(--syntax-markdown-tip);
+    background-color: var(--syntax-markdown-tip-bg);
+}
+
+.syntax-text::highlight(markdown.alert.important) {
+    color: var(--syntax-markdown-important);
+    background-color: var(--syntax-markdown-important-bg);
+}
+
+.syntax-text::highlight(markdown.alert.warning) {
+    color: var(--syntax-markdown-warning);
+    background-color: var(--syntax-markdown-warning-bg);
+}
+
+.syntax-text::highlight(markdown.alert.caution) {
+    color: var(--syntax-markdown-caution);
+    background-color: var(--syntax-markdown-caution-bg);
 }

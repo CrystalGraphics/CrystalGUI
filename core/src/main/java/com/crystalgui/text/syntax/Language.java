@@ -120,6 +120,18 @@ public record Language(
         return new Language(c.name(), c.lineComment(), c.blockCommentStart(), c.blockCommentEnd(), pairs);
     }
 
+    /** CSS: the C family's pairs, and block comments alone. */
+    public static final Language CSS = new Language("css", null, "/*", "*/", cFamily("css").brackets());
+
+    /** HTML and XML pair nothing: an apostrophe in their text is an apostrophe. */
+    public static final Language HTML = new Language("html", null, "<!--", "-->", List.of());
+    public static final Language XML = new Language("xml", null, "<!--", "-->", List.of());
+
+    /** Markdown, whose comment is HTML's. */
+    public static final Language MARKDOWN = new Language("markdown", null, "<!--", "-->", List.of(
+            new BracketPair('(', ')', false), new BracketPair('[', ']', false), new BracketPair('{', '}', false),
+            new BracketPair('`', '`', false)));
+
     /** @see #JAVA */
     public static Language java() {
         return JAVA;

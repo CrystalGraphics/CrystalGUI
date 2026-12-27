@@ -1,12 +1,12 @@
 package com.crystalgui.markdown.view;
 
+import com.crystalgui.markdown.syntax.FenceLanguages;
 import com.crystalgui.html.element.HtmlHost;
 import com.crystalgui.html.tree.HtmlNode;
 import com.crystalgui.html.view.HtmlView;
 import com.crystalgui.markdown.MarkdownHtml;
 import com.crystalgui.style.sheet.StyleSheetRegistry;
 import com.crystalgui.text.syntax.Language;
-import com.crystalgui.text.syntax.LanguageRegistry;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.event.MouseEvent;
 import com.crystalgui.ui.service.TransferData;
@@ -16,7 +16,6 @@ import com.crystalgui.widget.text.UIText;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
-import java.util.Locale;
 
 /**
  * Shows Markdown as IntelliJ does, in the colours of the theme and the editor's scheme, its code coloured.
@@ -74,20 +73,6 @@ public class MarkdownView extends HtmlView {
     /** The language a fence names, as {@code language-java}, or null for one nothing here colours. */
     @Nullable
     static Language language(@Nullable String classes) {
-        if (classes == null || !classes.startsWith("language-")) return null;
-        String name = classes.substring("language-".length()).toLowerCase(Locale.ROOT);
-        String extension = switch (name) {
-            case "javascript" -> "js";
-            case "typescript" -> "ts";
-            case "python" -> "py";
-            case "kotlin" -> "kt";
-            case "bash", "shell", "zsh" -> "sh";
-            case "markdown" -> "md";
-            case "yaml" -> "yml";
-            case "jsonc", "json5" -> "json";
-            default -> name;
-        };
-        String file = "code." + extension;
-        return LanguageRegistry.isKnown(file) ? LanguageRegistry.forFileName(file).language() : null;
+        return classes == null || !classes.startsWith("language-") ? null : FenceLanguages.of(classes.substring("language-".length()));
     }
 }
