@@ -5,7 +5,7 @@ web-platform-tests `0a65532a3871`.
 | Suite | Right | Of | | Left out |
 |---|---|---|---|---|
 | block | 309 | 327 | 94.4% |  |
-| computed | 13,927 | 14,492 | 96.1% | 1568: Chrome fails it too; 69: not played yet: a pseudo-element's |
+| computed | 13,939 | 14,492 | 96.1% | 1568: Chrome fails it too; 69: not played yet: a pseudo-element's |
 | css_flexbox | 1,120 | 1,321 | 84.7% | 35: form controls, which only a web page has; 7: frames and video, which aren't CSS; 124: needs JavaScript to run |
 | css_tables | 172 | 338 | 50.8% | 7: form controls, which only a web page has; 1: frames and video, which aren't CSS; 17: needs JavaScript to run; 1: the page can't be recorded |
 | flexbox | 710 | 711 | 99.8% | 11: scrollbars that take up room, as a browser's own do |
