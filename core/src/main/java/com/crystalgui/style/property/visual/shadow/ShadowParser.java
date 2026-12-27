@@ -39,6 +39,8 @@ final class ShadowParser {
         private final float[][] lengths;   // per shadow: x, y, blur, spread, as authored numbers
         private final boolean[][] em;      // per shadow: which of those are em multiples
         private final int[] argb;
+        /** The colour of an entry written in a modern syntax, or null. */
+        private final StyleColor[] modern;
         private final boolean[] currentColor;
         private final boolean[] inset;
         private final boolean[] fromFill;
@@ -66,6 +68,7 @@ final class ShadowParser {
             fromCentre = new boolean[count];
             knockout = new boolean[count];
             argb = new int[count];
+            modern = new StyleColor[count];
             currentColor = new boolean[count];
             inset = new boolean[count];
             fromFill = new boolean[count];
@@ -86,7 +89,7 @@ final class ShadowParser {
             for (int i = 0; i < count; i++) {
                 float x = px(i, X, fontSize), y = px(i, Y, fontSize);
                 float blur = px(i, BLUR, fontSize), spread = px(i, SPREAD, fontSize);
-                StyleColor color = currentColor[i] ? StyleColor.CURRENT : StyleColor.of(argb[i]);
+                StyleColor color = currentColor[i] ? StyleColor.CURRENT : modern[i] != null ? modern[i] : StyleColor.of(argb[i]);
                 boolean plain = contour[i] == null && noise[i] == 0f && !cast[i] && range[i] == 1f && jitter[i] == 0f
                         && !precise[i] && !fromCentre[i] && !knockout[i];
                 Shadow.Falloff falloff = plain ? null : new Shadow.Falloff(contour[i], antiAliased[i], noise[i],
@@ -268,11 +271,12 @@ final class ShadowParser {
             out.currentColor[index] = true;
         } else {
             out.argb[index] = color.argb;
+            if (color.css != null) out.modern[index] = StyleColor.written(color.css, color.argb);
         }
         return true;
     }
 
-    private record Color(int argb, boolean current) {
+    private record Color(int argb, boolean current, @Nullable String css) {
     }
 
     /** {@code ConsumeColor}: a colour token, or nothing consumed. */
@@ -282,12 +286,12 @@ final class ShadowParser {
         String token = cursor.peek();
         if (token.equalsIgnoreCase("currentcolor")) {
             cursor.advance();
-            return new Color(0, true);
+            return new Color(0, true, null);
         }
         Integer argb = ColorValue.parseCssColor(token);
         if (argb == null) return null;
         cursor.advance();
-        return new Color(argb, false);
+        return new Color(argb, false, token);
     }
 
     /**
@@ -348,7 +352,7 @@ final class ShadowParser {
             Shadow s = list.get(i);
             if (i > 0) out.append(", ");
             out.append(s.material() != null ? s.material().css()
-                    : s.color().isCurrentColor() ? "currentcolor" : CgColor.toHex(s.color().literalArgb()));
+                    : s.color().isCurrentColor() ? "currentcolor" : s.color().css());
             Shadow.Falloff f = s.falloff();
             if (f != null && f.cast()) out.append(" light(").append(px(f.lightDistance())).append(')');
             else out.append(' ').append(px(s.x())).append(' ').append(px(s.y()));
