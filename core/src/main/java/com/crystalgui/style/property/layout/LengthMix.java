@@ -48,6 +48,24 @@ public final class LengthMix {
         return half == null ? null : of(LengthPercentage.length(0f), half, 2f);
     }
 
+    /** As {@link #plus(LengthPercentage, LengthPercentage)}; null where either is {@code auto}. */
+    @Nullable
+    public static LengthPercentageAuto plus(LengthPercentageAuto one, LengthPercentageAuto other) {
+        if (one.isAuto() || other.isAuto()) return null;
+        LengthPercentageAuto half = of(one, other, 0.5f);
+        return half == null ? null : of(LengthPercentageAuto.length(0f), half, 2f);
+    }
+
+    /** As {@link #plus(LengthPercentage, LengthPercentage)}; null where either is a keyword. */
+    @Nullable
+    public static TaffyDimension plus(TaffyDimension one, TaffyDimension other) {
+        if (!(one.isLength() || one.isPercent() || one.isCalc()) || !(other.isLength() || other.isPercent() || other.isCalc())) {
+            return null;
+        }
+        TaffyDimension half = of(one, other, 0.5f);
+        return half == null ? null : of(TaffyDimension.length(0f), half, 2f);
+    }
+
     @Nullable
     public static LengthPercentageAuto of(LengthPercentageAuto from, LengthPercentageAuto to, float t) {
         Sum a = sum(from.isLength(), from.isPercent(), from.getValue(), from.isCalc() ? from.getCalcExpression() : null);

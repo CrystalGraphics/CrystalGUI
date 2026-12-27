@@ -49,10 +49,6 @@
   "inputs": "93f32cf0e91a71e3",
   "file": "ca13d2fa0aa55153"
  },
- "border-shape": {
-  "inputs": "2160703dc58fd062",
-  "file": "51b966beff37429b"
- },
  "border-side": {
   "inputs": "85442eb2026cfba0",
   "file": "6a431a20e6d0e12a"
@@ -70,21 +66,13 @@
   "file": "60057ad6fba23851"
  },
  "border-width": {
-  "inputs": "d3cddf1c9305955f",
-  "file": "6cb9dad2479df90c"
+  "inputs": "31e9a3c427a28b02",
+  "file": "cf83331c18c52a9d"
  },
  "border-width-change": {
   "inputs": "f0e4a8620a6602ed",
   "file": "af33f72bf16d0c78",
   "cursor": "40b74ba2c589d5ac"
- },
- "corner-shape-borders": {
-  "inputs": "264a9b566520af6c",
-  "file": "5f483a8f291d1ed5"
- },
- "corner-shape-keywords": {
-  "inputs": "31bed7185e29c414",
-  "file": "2a6a658d31b5f288"
  },
  "round-corners": {
   "inputs": "6af92602f78e97b8",

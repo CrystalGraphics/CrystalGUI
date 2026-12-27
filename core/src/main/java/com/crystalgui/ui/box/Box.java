@@ -1,5 +1,6 @@
 package com.crystalgui.ui.box;
 
+import com.crystalgui.style.property.layout.WritingMode;
 import dev.vfyjxf.taffy.style.TaffyDisplay;
 import com.crystalgraphics.svg.render.SvgPaths;
 import com.crystalgraphics.api.vector.CgVectorPath;
@@ -34,6 +35,8 @@ import com.crystalgui.core.data.Transform2D;
 import com.crystalgui.style.ComputedStyle;
 import com.crystalgui.style.TaffyBridge;
 import com.crystalgui.style.property.StylePropertyRegistry;
+import com.crystalgraphics.api.canvas.CgCanvas;
+import com.crystalgraphics.api.text.CgTextLayout;
 import com.crystalgraphics.api.canvas.CgKeptLayer;
 import com.crystalgraphics.api.vector.CgCornerRadii;
 import com.crystalgui.style.property.layout.LayoutProperties;
@@ -160,6 +163,13 @@ public final class Box {
     /** A held box's stand-in in its own parent's layout, what it was last sized from, and where the layout put it. */
     @Nullable
     NodeId stand;
+    /** Its writing mode where that is vertical; null is horizontal. */
+    @Nullable WritingMode writing;
+    /** Its stand-in in its host's Taffy tree, where its lines run the other way: see {@link TurnedLayout}. */
+    @Nullable NodeId proxy;
+    /** As a root of its own: the content size it measured, and the size it was last given. */
+    float turnedWidth, turnedHeight, givenWidth, givenHeight;
+    boolean pinnedTurn;
     @Nullable
     ComputedStyle standFor;
     /** The style of the stand-in's parent when it was last fitted, whose padding places it in a grid. */
@@ -370,11 +380,6 @@ public final class Box {
 
     /** {@code column-gap} in device pixels over a box {@code width} wide. */
     float columnGapPx(ComputedStyle style, float width) {
-        // The longhand starts at zero and must not hide `gap`
-        if (!style.isSet(LayoutProperties.COLUMN_GAP) && style.isSet(LayoutProperties.GAP)) {
-            dev.vfyjxf.taffy.style.LengthPercentage part = style.get(LayoutProperties.GAP).size().width;
-            return part.resolveOrZero(width) * (part.isPercent() ? 1f : zoom());
-        }
         LengthPercentageAuto gap = style.get(LayoutProperties.COLUMN_GAP);
         return gap.isPercent() ? gap.getValue() * width : gap.getValue() * zoom();
     }
@@ -934,6 +939,67 @@ public final class Box {
         return zoom;
     }
 
+    /** The writing mode its lines run in where that is vertical; null is horizontal. */
+    public @Nullable WritingMode writing() {
+        return writing;
+    }
+
+    /**
+     * {@code edges}, a border or a padding, named as its lines see them: left is where a line starts and top where the
+     * first one is. As they are in a horizontal box.
+     */
+    public FloatRect alongLines(FloatRect edges) {
+        if (writing == null) return edges;
+        boolean up = writing == WritingMode.SIDEWAYS_LR;
+        boolean leftwards = writing == WritingMode.VERTICAL_RL || writing == WritingMode.SIDEWAYS_RL;
+        return new FloatRect(up ? edges.bottom : edges.top, up ? edges.top : edges.bottom,
+                leftwards ? edges.right : edges.left, leftwards ? edges.left : edges.right);
+    }
+
+    /**
+     * A point of the box as its lines see it: x along a line from where one starts, y across the lines from the first.
+     * What {@link #drawTurned} drew, read back.
+     */
+    public Vector2f inLines(float x, float y) {
+        if (writing == null) return new Vector2f(x, y);
+        boolean leftwards = writing == WritingMode.VERTICAL_RL || writing == WritingMode.SIDEWAYS_RL;
+        return new Vector2f(writing == WritingMode.SIDEWAYS_LR ? height() - y : y, leftwards ? width() - x : x);
+    }
+
+    /**
+     * Draws a vertical box's lines, which are laid out horizontal: turned a quarter, so {@code draw} works in line
+     * space, x along a line and y across the lines, {@code height()} by {@code width()}.
+     *
+     * <pre>{@code
+     * if (box.writing() == null) draw.run();
+     * else box.drawTurned(canvas, top, layout, draw);   // draw paints layout with its first line at y = top
+     * }</pre>
+     *
+     * <p>{@code draw} runs once per line in {@code vertical-lr}, whose lines stack the other way.</p>
+     */
+    public void drawTurned(CgCanvas canvas, float top, CgTextLayout layout, Runnable draw) {
+        canvas.save();
+        if (writing == WritingMode.SIDEWAYS_LR) canvas.translate(0f, height()).rotate(-90f);
+        else canvas.translate(width(), 0f).rotate(90f);
+        float[] lines = layout.baked().lineHeight();
+        if (writing != WritingMode.VERTICAL_LR) {
+            draw.run();
+        } else {
+            float before = 0f;
+            for (float line : lines) {
+                // Where this line goes with the block's first line at the left
+                float at = width() - top - before - line;
+                canvas.save();
+                if (lines.length > 1) canvas.clip(0f, at, height(), line);
+                canvas.translate(0f, at - top - before);
+                draw.run();
+                canvas.restore();
+                before += line;
+            }
+        }
+        canvas.restore();
+    }
+
     public FloatRect border() {
         return css(border);
     }
@@ -1102,7 +1168,7 @@ public final class Box {
         // scroll perfectly happily. Here rather than in `UIElement.scrollTo`, because a thumb drag calls
         // the box directly and would otherwise slip past the check.
         if (!isScrollContainer()) return;
-        left = clamp(left, 0f, maxScrollLeft());
+        left = clamp(left, minScrollLeft(), maxScrollLeft());
         top = clamp(top, 0f, maxScrollTop());
         node.setScrollOffsets(left, top);
     }
@@ -1190,7 +1256,23 @@ public final class Box {
      * "there is nothing to scroll".</p>
      */
     public float maxScrollLeft() {
-        return scrollRange(scrollWidth() - clientWidth());
+        return startsAtRight() ? 0f : scrollRange(scrollWidth() - clientWidth());
+    }
+
+    /**
+     * The least {@code scrollLeft} can be: 0, or for a box whose lines stack leftwards ({@code vertical-rl}) minus what
+     * overflows, as the web counts it from the right edge.
+     *
+     * <pre>{@code
+     * boolean scrollsAcross = box.maxScrollLeft() > box.minScrollLeft();
+     * }</pre>
+     */
+    public float minScrollLeft() {
+        return startsAtRight() ? -scrollRange(scrollWidth() - clientWidth()) : 0f;
+    }
+
+    private boolean startsAtRight() {
+        return writing == WritingMode.VERTICAL_RL || writing == WritingMode.SIDEWAYS_RL;
     }
 
     /** How far a {@code position: sticky} box is held off its place, across and down, in device pixels. */
@@ -1229,7 +1311,7 @@ public final class Box {
     public void clampScroll() {
         float left = node.scrollLeft();
         float top = node.scrollTop();
-        if (left >= 0f && top >= 0f && left <= maxScrollLeft() && top <= maxScrollTop()) return;
+        if (left >= minScrollLeft() && top >= 0f && left <= maxScrollLeft() && top <= maxScrollTop()) return;
         setScroll(left, top);
     }
 

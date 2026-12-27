@@ -1,6 +1,7 @@
 package com.crystalgui.style.selector;
 
 import java.util.Arrays;
+import com.crystalgui.style.property.visual.text.CssStrings;
 import com.crystalgui.style.property.visual.text.GeneratedContent;
 import com.crystalgui.style.PseudoClasses;
 import com.crystalgui.style.sheet.syntax.CssToken;
@@ -304,9 +305,8 @@ final class SelectorParser {
                 inert = true;
             } else if (pseudoElement == null) {
                 pseudoElement = next;
-            } else if (pseudoElement.kind() == SimpleSelector.Kind.PART && next.kind() == SimpleSelector.Kind.HIGHLIGHT
-                    && !next.name().equals(BACKDROP)) {
-                after.add(next);       // `::part(label)::before`, `::part(field)::placeholder`
+            } else if (followsElement(pseudoElement, next)) {
+                after.add(next);       // `::part(label)::before`, `::slotted(p)::marker`
             } else {
                 throw wrong("it can only have one pseudo-element");
             }
@@ -337,12 +337,6 @@ final class SelectorParser {
         if (first.kind() == SimpleSelector.Kind.PART) {
             return name.equals(BACKDROP) || name.equals("::-webkit-resizer");
         }
-        if (first.kind() == SimpleSelector.Kind.SLOTTED) {
-            return next.kind() == SimpleSelector.Kind.HIGHLIGHT && !name.equals(BACKDROP)
-                    && (name.startsWith("::") || name.equals("placeholder"))
-                    // A slotted element's first letter and line are not its to style
-                    && !name.startsWith("::first-");
-        }
         return switch (first.name()) {
             case "::picker" -> name.equals("::before") || name.equals("::after") || name.equals("::picker")
                     || name.equals("placeholder") || name.equals(GeneratedContent.MARKER);
@@ -350,6 +344,17 @@ final class SelectorParser {
             case "::column" -> name.equals("::scroll-marker");
             default -> false;
         };
+    }
+
+    /** Whether {@code next} is a pseudo-element of the element that {@code first} chooses in another tree. */
+    private static boolean followsElement(SimpleSelector first, SimpleSelector next) {
+        String name = next.name();
+        if (next.kind() != SimpleSelector.Kind.HIGHLIGHT || name.equals(BACKDROP)) return false;
+        if (first.kind() == SimpleSelector.Kind.PART) return true;
+        return first.kind() == SimpleSelector.Kind.SLOTTED
+                && (name.startsWith("::") || name.equals("placeholder"))
+                // A slotted element's first letter and line are not its to style
+                && !name.startsWith("::first-");
     }
 
     /** Whether the state or class {@code next} can follow {@code pseudoElement}, with {@code after} already there. */
@@ -780,30 +785,7 @@ final class SelectorParser {
     /** The token's name, its CSS escapes read: {@code a\\ b} is {@code a b}, {@code \\31 } is {@code 1}. */
     private String name(int token) {
         String name = textOf(token);
-        return name.indexOf('\\') < 0 ? name : unescape(name);
-    }
-
-    private static String unescape(String name) {
-        StringBuilder out = new StringBuilder(name.length());
-        for (int i = 0; i < name.length(); i++) {
-            char c = name.charAt(i);
-            if (c != '\\' || i + 1 >= name.length()) {
-                out.append(c);
-                continue;
-            }
-            int end = i + 1;
-            while (end < name.length() && end <= i + 6 && Character.digit(name.charAt(end), 16) >= 0) end++;
-            if (end == i + 1) {
-                out.append(name.charAt(++i));
-                continue;
-            }
-            int point = Integer.parseInt(name.substring(i + 1, end), 16);
-            out.appendCodePoint(point == 0 || point > Character.MAX_CODE_POINT || point >= 0xD800 && point <= 0xDFFF
-                    ? 0xFFFD : point);
-            // One space after the digits ends the escape
-            i = end < name.length() && Character.isWhitespace(name.charAt(end)) ? end : end - 1;
-        }
-        return out.toString();
+        return CssStrings.identifier(name);
     }
 
     private boolean isDelimiter(int token, char c) {

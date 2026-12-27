@@ -12,9 +12,7 @@ import com.crystalgui.ui.dom.*;
 import dev.vfyjxf.taffy.style.AlignContent;
 import dev.vfyjxf.taffy.style.AlignItems;
 import com.crystalgraphics.platform.input.CgModifiers;
-import dev.vfyjxf.taffy.style.LengthPercentage;
 import dev.vfyjxf.taffy.style.LengthPercentageAuto;
-import com.crystalgui.style.property.layout.length.LPSize;
 import com.crystalgui.style.StyleGroup;
 import com.crystalgui.ui.input.FocusPolicy;
 import com.crystalgui.style.property.StyleProperty;
@@ -76,8 +74,13 @@ public class ScrollerView extends UIElement implements ViewState {
         return box() == null ? 0f : box().maxScrollTop();
     }
 
-    private float maxScrollLeft() {
-        return box() == null ? 0f : box().maxScrollLeft();
+    private float minScrollLeft() {
+        return box() == null ? 0f : box().minScrollLeft();
+    }
+
+    /** How far there is to scroll across. A {@code vertical-rl} view scrolls leftwards, from {@link #minScrollLeft} to 0. */
+    private float horizontalRange() {
+        return box() == null ? 0f : box().maxScrollLeft() - box().minScrollLeft();
     }
 
     private float clientWidth() {
@@ -274,7 +277,7 @@ public class ScrollerView extends UIElement implements ViewState {
         });
         horizontalScroller.attachListener(v -> {
             if (syncing) return;
-            float left = v * maxScrollLeft();
+            float left = minScrollLeft() + v * horizontalRange();
             if (horizontalScroller.isDragging()) setScrollOffsets(left, scrollTop());
             else scrollTo(left, scrollTop());
         });
@@ -322,7 +325,7 @@ public class ScrollerView extends UIElement implements ViewState {
             // ...and on a view that can ONLY scroll sideways, the plain wheel drives that axis too.
             // Otherwise a horizontal-only strip (a tab bar, a toolbar) simply ignores the wheel and
             // looks broken — you'd have to know to hold shift. Browsers do the same.
-            if (!horizontal && maxScrollTop() <= 0f && maxScrollLeft() > 0f) horizontal = true;
+            if (!horizontal && maxScrollTop() <= 0f && horizontalRange() > 0f) horizontal = true;
 
             // THE GESTURE BELONGS TO ONE VIEW. A view further out holding it lets this one pass the wheel on
             // untouched; this one holding it keeps it even at the end. @see Input#wheelLatch
@@ -337,7 +340,7 @@ public class ScrollerView extends UIElement implements ViewState {
 
             // Claimed when it moved us, when the gesture is already ours, or when this view contains its
             // overscroll; otherwise it chains to an outer scroller, as browsers do between gestures.
-            boolean scrollable = (horizontal ? maxScrollLeft() : maxScrollTop()) > 0f;
+            boolean scrollable = (horizontal ? horizontalRange() : maxScrollTop()) > 0f;
             OverscrollBehavior overscroll = getStyle().computed().get(horizontal
                     ? StylePropertyRegistry.OVERSCROLL_BEHAVIOR_X : StylePropertyRegistry.OVERSCROLL_BEHAVIOR_Y);
             boolean contains = scrollable && overscroll != null && overscroll != OverscrollBehavior.AUTO;
@@ -437,8 +440,8 @@ public class ScrollerView extends UIElement implements ViewState {
                     if (align != null) l.alignItems(align);
                     if (justify != null) l.justifyContent(justify);
                     l.flexWrap(wrap == null ? FlexWrap.NO_WRAP : wrap);
-                    l.set(LayoutProperties.ROW_GAP, gap(LayoutProperties.ROW_GAP, true));
-                    l.set(LayoutProperties.COLUMN_GAP, gap(LayoutProperties.COLUMN_GAP, false));
+                    l.set(LayoutProperties.ROW_GAP, gap(LayoutProperties.ROW_GAP));
+                    l.set(LayoutProperties.COLUMN_GAP, gap(LayoutProperties.COLUMN_GAP));
                     // THE VIEW'S LENGTH ALONG THE CONTENT'S AXIS, or content-sized. @see #setFitsMainAxis
                     boolean fitsWidth = row ? fitsMainAxis : fitsCrossAxis;
                     boolean fitsHeight = row ? fitsCrossAxis : fitsMainAxis;
@@ -449,13 +452,9 @@ public class ScrollerView extends UIElement implements ViewState {
                 });
     }
 
-    private LengthPercentageAuto gap(StyleProperty<LengthPercentageAuto> own, boolean rows) {
+    private LengthPercentageAuto gap(StyleProperty<LengthPercentageAuto> own) {
         LengthPercentageAuto longhand = getStyle().getComputed(own);
-        if (longhand != null) return longhand;
-        LPSize both = getStyle().getComputed(LayoutProperties.GAP);
-        if (both == null) return LengthPercentageAuto.ZERO;
-        LengthPercentage part = rows ? both.size().height : both.size().width;
-        return part.isPercent() ? LengthPercentageAuto.percent(part.getValue()) : LengthPercentageAuto.length(part.getValue());
+        return longhand != null ? longhand : LengthPercentageAuto.ZERO;
     }
 
     /**
@@ -503,7 +502,6 @@ public class ScrollerView extends UIElement implements ViewState {
                 || property == LayoutProperties.ALIGN_ITEMS
                 || property == LayoutProperties.JUSTIFY_CONTENT
                 || property == LayoutProperties.FLEX_WRAP
-                || property == LayoutProperties.GAP
                 || property == LayoutProperties.ROW_GAP
                 || property == LayoutProperties.COLUMN_GAP) mirrorFlexContainer();
     }
@@ -515,7 +513,7 @@ public class ScrollerView extends UIElement implements ViewState {
             Overflow overflowY = getStyle().getGeneralGroup().overflowY();
 
             float maxTop = maxScrollTop();
-            float maxLeft = maxScrollLeft();
+            float maxLeft = horizontalRange();
 
             paintBars(computedStyle().get(StylePropertyRegistry.SCROLLBAR_COLOR));
             setState(THIN_BARS_STATE, computedStyle().get(StylePropertyRegistry.SCROLLBAR_WIDTH) == ScrollbarWidth.THIN);
@@ -528,7 +526,7 @@ public class ScrollerView extends UIElement implements ViewState {
             updateBar(verticalScroller, overflowY, maxTop > 0f,
                     clientHeight(), scrollHeight(), maxTop > 0f ? scrollTop() / maxTop : 0f);
             updateBar(horizontalScroller, overflowX, maxLeft > 0f,
-                    clientWidth(), scrollWidth(), maxLeft > 0f ? scrollLeft() / maxLeft : 0f);
+                    clientWidth(), scrollWidth(), maxLeft > 0f ? (scrollLeft() - minScrollLeft()) / maxLeft : 0f);
             reserveCorner(overflowX, overflowY, maxTop > 0f, maxLeft > 0f);
         } finally {
             syncing = false;

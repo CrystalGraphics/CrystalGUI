@@ -39,6 +39,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.LongSupplier;
 
 /**
@@ -134,8 +135,11 @@ public final class FontFamilyCache {
     private record FaceKey(FontFaceRule rule, int targetPx) {
     }
 
-    /** {@link FontFaces#version()} when the caches were last emptied for it. */
-    private static volatile int facesVersion = FontFaces.version();
+    /** {@link FontFaces#version()} last seen, and {@link FontFaces#replaced()} the caches were last emptied for. */
+    private static volatile int facesVersion = FontFaces.version(), facesReplaced = FontFaces.replaced();
+    /** A number for each set of faces a page has seen behind a name, for the cache's keys. */
+    private static final Map<List<FontFaceRule>, Integer> FACE_SETS = new ConcurrentHashMap<>();
+    private static final AtomicInteger NEXT_FACE_SET = new AtomicInteger();
 
     private static volatile CgSystemFonts systemFonts =
             Boolean.parseBoolean(System.getProperty("crystalgui.font.systemFonts", "true")) ? CgSystemFonts.get() : null;
@@ -199,11 +203,16 @@ public final class FontFamilyCache {
         if (now == facesVersion) return;
         synchronized (FontFamilyCache.class) {
             if (now == facesVersion) return;
-            CACHE.clear();
-            GROUP_CACHE.clear();
-            DECLARED_FONTS.clear();
-            FIRST_ASKED.clear();
-            ABANDONED.clear();
+            // A sheet that only declares more changes no key already cached: the faces are part of it
+            if (facesReplaced != FontFaces.replaced()) {
+                facesReplaced = FontFaces.replaced();
+                CACHE.clear();
+                GROUP_CACHE.clear();
+                DECLARED_FONTS.clear();
+                FIRST_ASKED.clear();
+                ABANDONED.clear();
+                FACE_SETS.clear();
+            }
             facesVersion = now;
             generation++;
         }
@@ -335,6 +344,8 @@ public final class FontFamilyCache {
             List<String> rest = stack.subList(i + 1, stack.size());
             List<FontFaceRule> declared = declared(entry, width);
             if (!declared.isEmpty()) {
+                // Nothing here will ever load: the stack goes on, so bold and italic are the next entry's
+                if (absent(declared, fonts)) continue;
                 List<CgFontFamilyGroup.Face> faces = new ArrayList<>();
                 if (ranged(declared)) {
                     // Rules of one weight and style are one face between them
@@ -381,6 +392,18 @@ public final class FontFamilyCache {
             }
         }
         return CgFontFamilyGroup.ofRegular(regular);
+    }
+
+    /** Whether every source of every rule is a {@code local()} that is not installed. */
+    private static boolean absent(List<FontFaceRule> rules, @Nullable CgSystemFonts fonts) {
+        for (FontFaceRule rule : rules) {
+            for (FontFaceRule.Source source : rule.sources()) {
+                if (!source.local() || fonts != null && fonts.find(source.name(), styleOf(rule.capabilities())) != null) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
     /** {@code face}, then every entry of {@code rest} that loads at {@code style}, then the installed fonts. */
@@ -754,8 +777,20 @@ public final class FontFamilyCache {
         }
     }
 
+    /** The stack and size, and which faces the page asking has for each name. */
     private static String key(List<String> stack, int targetPx, float width) {
-        return targetPx + (width == 1f ? "" : "x" + width) + "@" + String.join(",", stack);
+        StringBuilder key = new StringBuilder().append(targetPx);
+        if (width != 1f) key.append('x').append(width);
+        key.append('@');
+        for (String entry : stack) {
+            key.append(entry);
+            List<FontFaceRule> faces = FontFaces.family(entry);
+            if (!faces.isEmpty()) {
+                key.append('#').append(FACE_SETS.computeIfAbsent(faces, set -> NEXT_FACE_SET.incrementAndGet()));
+            }
+            key.append(',');
+        }
+        return key.toString();
     }
 
     private static byte[] readAllBytes(InputStream in) throws IOException {

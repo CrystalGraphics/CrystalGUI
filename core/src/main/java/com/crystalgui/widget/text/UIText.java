@@ -74,7 +74,11 @@ import com.crystalgui.style.property.visual.compat.WebCompat;
 import com.crystalgui.style.property.visual.text.TextSecurity;
 import com.crystalgui.style.property.visual.text.TextDecorationLine;
 import com.crystalgui.style.property.visual.text.TextOverflow;
+import com.crystalgraphics.api.text.CgTextOrientation;
+import com.crystalgui.style.property.layout.WritingMode;
 import com.crystalgui.ui.box.Box;
+import dev.vfyjxf.taffy.geometry.FloatRect;
+import org.joml.Vector2f;
 import com.crystalgui.render.InkOverflow;
 import com.crystalgui.style.property.visual.inline.InlineDisplay;
 import com.crystalgui.ui.box.Measurable;
@@ -223,6 +227,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
     private FontStyle shapedFontStyle;
     private TextAlign shapedAlign;
     private float shapedLineHeight;
+    private float shapedPixels;
     private float shapedLetterSpacing, shapedWordSpacing;
     private CgWordBreak shapedWordBreak;
     private OverflowWrap shapedOverflowWrap;
@@ -477,7 +482,17 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
     }
 
     private float halfLeading(CgFontMetrics metrics) {
-        return (lineBox(metrics) - metrics.getAscender() - metrics.getDescender()) / 2f;
+        return metrics.halfLeading(lineBox(metrics), wholePixels());
+    }
+
+    /**
+     * Device pixels per CSS pixel where line metrics are whole pixels, as Blink's are: in an app on the web's values. 0
+     * elsewhere, a widget's own label in another app included.
+     */
+    private float wholePixels() {
+        if (!getStyle().webDefaultsInside()) return 0f;
+        Box box = box();
+        return box == null ? 1f : box.zoom();
     }
 
     /** What {@code text-box-trim} cuts from above the first line: down to the edge {@code text-box-edge} names. */
@@ -713,6 +728,8 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
                 || property == StylePropertyRegistry.LETTER_SPACING
                 || property == StylePropertyRegistry.WORD_SPACING
                 || property == StylePropertyRegistry.WORD_BREAK
+                || property == LayoutProperties.WRITING_MODE
+                || property == LayoutProperties.TEXT_ORIENTATION
                 || property == StylePropertyRegistry.OVERFLOW_WRAP
                 || property == StylePropertyRegistry.LINE_CLAMP
                 || property == StylePropertyRegistry.MAX_LINES
@@ -861,6 +878,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
                 || !fontStyle.equals(shapedFontStyle)
                 || alignment() != shapedAlign
                 || lineHeightPx() != shapedLineHeight
+                || wholePixels() != shapedPixels
                 || computedStyle().get(StylePropertyRegistry.LETTER_SPACING) != shapedLetterSpacing
                 || computedStyle().get(StylePropertyRegistry.WORD_SPACING) != shapedWordSpacing
                 || computedStyle().get(StylePropertyRegistry.WORD_BREAK) != shapedWordBreak
@@ -887,6 +905,7 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
             shapedFontStyle = fontStyle;
             shapedAlign = alignment();
             shapedLineHeight = lineHeightPx();
+            shapedPixels = wholePixels();
             shapedLetterSpacing = computedStyle().get(StylePropertyRegistry.LETTER_SPACING);
             shapedWordSpacing = computedStyle().get(StylePropertyRegistry.WORD_SPACING);
             shapedWordBreak = computedStyle().get(StylePropertyRegistry.WORD_BREAK);
@@ -929,6 +948,18 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
     }
 
     /** A layout request with this text's emoji, palette and presentation. */
+    /** Which way characters face: only in {@code vertical-rl} and {@code vertical-lr}, the modes that set any upright. */
+    private CgTextOrientation orientation() {
+        ComputedStyle style = computedStyle();
+        WritingMode mode = style.get(LayoutProperties.WRITING_MODE);
+        if (mode != WritingMode.VERTICAL_RL && mode != WritingMode.VERTICAL_LR) return CgTextOrientation.HORIZONTAL;
+        return switch (style.get(LayoutProperties.TEXT_ORIENTATION)) {
+            case MIXED -> CgTextOrientation.MIXED;
+            case UPRIGHT -> CgTextOrientation.UPRIGHT;
+            case SIDEWAYS, SIDEWAYS_RIGHT -> CgTextOrientation.HORIZONTAL;
+        };
+    }
+
     private CgTextLayout.Request styled(CgTextLayout.Request request) {
         var general = getStyle().getGeneralGroup();
         return request.emoji(emojiPictures)
@@ -943,6 +974,8 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
                     case JUSTIFY, JUSTIFY_ALL -> CgTextAlign.JUSTIFY;
                 })
                 .flow(flow())
+                .orientation(orientation())
+                .wholePixelLines(wholePixels())
                 .tabStopWidth(tabStop())
                 .lineHeightOverride(lineHeightPx())
                 .letterSpacing(computedStyle().get(StylePropertyRegistry.LETTER_SPACING))
@@ -1498,20 +1531,23 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
     public int offsetAt(float localX, float localY) {
         Box box = box();
         if (box == null || content().isEmpty()) return -1;
-        float wrapAt = wraps() ? balanced(box.contentBoxWidth()) : 0f;
+        float room = lineRoom(box);
+        float wrapAt = wraps() ? balanced(room) : 0f;
         CgTextLayout layout = ensureShaped().layout(wrapAt, 0f);
         List<List<CgShapedRun>> lines = layout.lines();
         if (lines.isEmpty()) return -1;
 
-        float contentX = box.border().left + box.padding().left + balancedShift(box.contentBoxWidth(), wrapAt);
-        float contentY = box.border().top + box.padding().top + lineShift(box, layout);
-        float y = localY - contentY;
+        Vector2f point = box.inLines(localX, localY);
+        FloatRect border = box.alongLines(box.border()), padding = box.alongLines(box.padding());
+        float contentX = border.left + padding.left + balancedShift(room, wrapAt);
+        float contentY = border.top + padding.top + lineShift(box, layout);
+        float y = point.y - contentY;
         if (y < 0f) return -1;
         float lineHeight = layout.totalHeight() / lines.size();
         int lineIndex = (int) (y / Math.max(1f, lineHeight));
         if (lineIndex < 0 || lineIndex >= lines.size()) return -1;
 
-        float x = localX - contentX - lineStart(layout, lineIndex, box.contentBoxWidth());
+        float x = point.x - contentX - lineStart(layout, lineIndex, room);
         if (x < 0f) return -1;
         float at = 0f;
         for (CgShapedRun run : lines.get(lineIndex)) {
@@ -1584,16 +1620,18 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
         var local = toLocal(surfaceX, surfaceY);
         Box box = box();
         if (box == null || content().isEmpty()) return 0;
-        float wrapAt = wraps() ? balanced(box.contentBoxWidth()) : 0f;
+        float room = lineRoom(box);
+        float wrapAt = wraps() ? balanced(room) : 0f;
         CgTextLayout layout = ensureShaped().layout(wrapAt, 0f);
         List<List<CgShapedRun>> lines = layout.lines();
         if (lines.isEmpty()) return 0;
-        float y = local.y() - box.border().top - box.padding().top - lineShift(box, layout);
+        Vector2f point = box.inLines(local.x(), local.y());
+        FloatRect border = box.alongLines(box.border()), padding = box.alongLines(box.padding());
+        float y = point.y - border.top - padding.top - lineShift(box, layout);
         if (y < 0f) return 0;
         int line = (int) (y / Math.max(1f, layout.totalHeight() / lines.size()));
         if (line >= lines.size()) return textLength();
-        float x = local.x() - box.border().left - box.padding().left - balancedShift(box.contentBoxWidth(), wrapAt)
-                - lineStart(layout, line, box.contentBoxWidth());
+        float x = point.x - border.left - padding.left - balancedShift(room, wrapAt) - lineStart(layout, line, room);
         int start = paragraphStart(lines, line), caret = start;
         float edge = 0f;
         for (CgShapedRun run : lines.get(line)) {
@@ -1725,11 +1763,13 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
         // In a line with its siblings, the run draws the words
         if (box.isInline()) return;
         var general = getStyle().getGeneralGroup();
-        float contentWidth = box.contentBoxWidth();
-        float contentX = box.border().left + box.padding().left
-                + general.textOffsetX().resolve(box.width());
-        float contentY = box.border().top + box.padding().top
-                + general.textOffsetY().resolve(box.height());
+        // A vertical box's words are placed as its lines see it, and turned to it as they are drawn
+        boolean vertical = box.writing() != null;
+        float width = vertical ? box.height() : box.width(), height = vertical ? box.width() : box.height();
+        FloatRect border = box.alongLines(box.border()), padding = box.alongLines(box.padding());
+        float contentWidth = lineRoom(box);
+        float contentX = border.left + padding.left + general.textOffsetX().resolve(width);
+        float contentY = border.top + padding.top + general.textOffsetY().resolve(height);
 
         CgFontFamily family = resolveFamily();
         boolean wraps = wraps();
@@ -1747,6 +1787,25 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
         // than inside the layout: the paragraph does not know how wide its box is.
         float leftover = wraps ? 0f : Math.max(0f, contentWidth - layout.totalWidth());
         contentY += lineShift(box, layout);
+        if (!vertical) {
+            paintWords(ctx, box, family, layout, contentX, contentY, contentWidth, leftover);
+            return;
+        }
+        float x = contentX, y = contentY, room = contentWidth;
+        CgTextLayout turned = layout;
+        box.drawTurned(ctx.canvas(), y, turned, () -> paintWords(ctx, box, family, turned, x, y, room, leftover));
+    }
+
+    /** How long a line of {@code box} may be. */
+    private static float lineRoom(Box box) {
+        if (box.writing() == null) return box.contentBoxWidth();
+        FloatRect border = box.alongLines(box.border()), padding = box.alongLines(box.padding());
+        return Math.max(0f, box.height() - border.left - border.right - padding.left - padding.right);
+    }
+
+    private void paintWords(CgUiPaintContext ctx, Box box, CgFontFamily family, CgTextLayout layout, float contentX,
+                            float contentY, float contentWidth, float leftover) {
+        var general = getStyle().getGeneralGroup();
         paintSelection(ctx, layout, contentX, contentY, contentWidth);
         paintHighlightBands(ctx, layout, contentX, contentY, contentWidth);
         contentX += leftover * leadingFraction();
@@ -1770,7 +1829,8 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
         applyTextStyle(draw, family, general, computed, layout, color, ctx.textBehind());
         // OVERFLOW CLIPS THE ELEMENT'S OWN TEXT, as CSS's does -- the painter's clip covers only its children, and a
         // squeezed tab's label ran on under the next tab. Only when the line is wider than the box.
-        boolean clip = box.clips() && layout.totalWidth() > contentWidth + 0.5f;
+        // A vertical box's own clip is physical, and these are line space
+        boolean clip = box.writing() == null && box.clips() && layout.totalWidth() > contentWidth + 0.5f;
         if (clip) {
             var edge = box.border();
             ctx.canvas().save().clip(edge.left, edge.top, Math.max(0f, box.width() - edge.left - edge.right),

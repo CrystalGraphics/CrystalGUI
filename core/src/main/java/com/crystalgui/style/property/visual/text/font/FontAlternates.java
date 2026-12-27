@@ -1,6 +1,7 @@
 package com.crystalgui.style.property.visual.text.font;
 
 import com.crystalgraphics.api.text.CgFontFeature;
+import com.crystalgui.style.property.visual.text.CssStrings;
 import com.crystalgui.style.CssParsingUtil;
 import com.crystalgui.style.sheet.FontFeatureValues;
 import org.jetbrains.annotations.Nullable;
@@ -57,7 +58,7 @@ public record FontAlternates(String css, boolean historical, Map<String, List<St
             String name = word.substring(0, open).toLowerCase(Locale.ROOT);
             List<String> args = new ArrayList<>();
             for (String arg : CssParsingUtil.splitTopLevelCommas(word.substring(open + 1, word.length() - 1))) {
-                String each = arg.trim();
+                String each = CssStrings.identifier(arg.trim());
                 if (!each.matches("-?[A-Za-z_\\u0080-\\uffff][-\\w\\u0080-\\uffff]*")) return null;
                 args.add(each);
             }

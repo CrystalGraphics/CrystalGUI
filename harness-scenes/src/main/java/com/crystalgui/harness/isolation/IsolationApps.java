@@ -20,7 +20,8 @@ import dev.vfyjxf.taffy.style.FlexDirection;
 
 /**
  * Test applications for the desktop's isolation: one per step of "Isolation", each on a document of its own, each
- * a way to make the shell prove a failed application costs only itself. They install in the harness's launcher only.
+ * a way to make the shell prove a failed application costs only itself. They install in the harness's launcher only,
+ * and {@code -Dcrystalgui.harness.isolationApps=false} leaves them out, as for a film of the launcher.
  *
  * <ul>
  *   <li><b>Drop Pad</b>: lists the files dropped on it, from the Crystal Editor's tree or a tab.</li>
@@ -59,6 +60,7 @@ public final class IsolationApps implements CrystalGuiPlugin {
 
     @Override
     public void register(Registrar add) {
+        if ("false".equals(System.getProperty("crystalgui.harness.isolationApps"))) return;
         add.application(DROP_PAD).application(FREEZER).application(CRASHER).application(WONT_START)
                 .application(MISSING_CLASS);
     }

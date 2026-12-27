@@ -111,6 +111,7 @@ public record PositionArea(int xFirst, int xLast, int yFirst, int yLast) {
     }
 
     private static boolean either(String word) {
+        word = word.replace("self-", "");
         return word.equals("center") || word.equals("span-all") || word.equals("start") || word.equals("end")
                 || word.equals("span-start") || word.equals("span-end");
     }

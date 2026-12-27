@@ -59,7 +59,7 @@ final class ScrollSettling {
         if (scroller == null) return;
         ScrollState state = scroller.node.scrollState();
         if (state.placed || scroller.node.scrollLeft() != 0f || scroller.node.scrollTop() != 0f) return;
-        if (scroller.maxScrollLeft() <= 0f && scroller.maxScrollTop() <= 0f) return;
+        if (scroller.maxScrollLeft() <= scroller.minScrollLeft() && scroller.maxScrollTop() <= 0f) return;
         state.placed = true;
         float[] to = ScrollSnap.offsetOf(scroller, target);
         scroller.setScroll(to[0], to[1]);

@@ -382,6 +382,11 @@ kept as its elements, their styles and the boxes Chrome gave them, by `tools/con
 `css` pages — Copyright © web-platform-tests contributors, licensed BSD-3-Clause. **Modified**: each page is kept as its CSS, its
 elements and the calls it makes to the tests' helpers, with what Chrome answered, by `tools/conformance/record.py`. None of it ships.
 
+## jsoup (MIT, tests only)
+
+© 2009–2025 Jonathan Hedley. `org.jsoup:jsoup` reads web-platform-tests' pages in `core`'s conformance tests. A test
+dependency: it is in no jar.
+
 ## Unicode's test files (Unicode License v3)
 
 `core/src/test/resources/conformance/text-*-failing.txt` holds lines of the Unicode Character Database's break test files —

@@ -1,5 +1,11 @@
 package com.crystalgui.conformance;
 
+import dev.vfyjxf.taffy.style.TaffyPosition;
+import com.crystalgui.style.property.visual.filter.FilterList;
+import com.crystalgui.style.property.layout.LayoutProperties;
+import com.crystalgui.style.CssParsingUtil;
+import com.crystalgui.style.CssDefaults;
+import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.style.property.visual.shadow.ShadowList;
 import com.crystalgui.style.property.visual.shadow.Shadow;
 import com.crystalgui.style.property.visual.rule.RuleList;
@@ -202,6 +208,7 @@ public class MovementConformanceTest {
         css.append(WANTED).append(" { ").append(declaration(read, expect)).append(" }\n");
 
         UIDocument document = new UIDocument();
+        document.set(Attribute.CSS_DEFAULTS, CssDefaults.WEB);
         document.timeline().virtualClock(() -> 1_000_000_000L);
         document.styles().addStylesheet(CHROMES);
         document.styles().addStylesheet(sheets.computeIfAbsent(page, p -> StyleSheet.parse(p.css())));
@@ -293,6 +300,11 @@ public class MovementConformanceTest {
                     y = resolved(b, wanted.computedStyle().get(StylePropertyRegistry.COLOR));
             if (x.equals(y)) return null;
         }
+        if (is instanceof FilterList a && should instanceof FilterList b) {
+            String x = a.toCg(moved.computedStyle().get(StylePropertyRegistry.COLOR)).toString(),
+                    y = b.toCg(wanted.computedStyle().get(StylePropertyRegistry.COLOR)).toString();
+            if (x.equals(y)) return null;
+        }
         // `rect()`, `xywh()` and `inset()` are three ways to say one rectangle
         ClipPath cut = is instanceof OffsetPath path ? path.shape() : is instanceof ClipPath clip ? clip : null;
         ClipPath wantedCut = should instanceof OffsetPath path ? path.shape() : should instanceof ClipPath clip ? clip : null;
@@ -312,6 +324,7 @@ public class MovementConformanceTest {
             String wrong = differs(matrix((Transform) is, 100f, 70f), matrix((Transform) should, 100f, 70f));
             return wrong != null ? wrong : differs(matrix((Transform) is, 1000f, 700f), matrix((Transform) should, 1000f, 700f));
         }
+        if (property.name.equals("rotate")) return differs(turn(written), turn(wantedWritten));
         if (box != null && property.name.equals("perspective-origin")) {
             return differs(position(written, box), position(wantedWritten, box));
         }
@@ -320,8 +333,11 @@ public class MovementConformanceTest {
             return differs(worked(written, basis), worked(wantedWritten, basis));
         }
         if (containing != null && USED.contains(property.name)) {
+            // A percentage is of the containing block: the padding box for what is positioned out of the flow
+            boolean absolute = moved.computedStyle().get(LayoutProperties.POSITION) == TaffyPosition.ABSOLUTE;
             float basis = property.name.equals("height") || property.name.equals("top") || property.name.equals("bottom")
-                    ? containing.height() : containing.width();
+                    ? absolute ? containing.clientHeight() : containing.contentBoxHeight()
+                    : absolute ? containing.clientWidth() : containing.contentBoxWidth();
             String used = pixels(is, basis), wantedUsed = pixels(should, basis);
             if (used != null && wantedUsed != null) return differs(used, wantedUsed);
         }
@@ -334,7 +350,16 @@ public class MovementConformanceTest {
             String wrong = differs(worked(written, 100f), worked(wantedWritten, 100f));
             return wrong != null ? wrong : differs(worked(written, 1000f), worked(wantedWritten, 1000f));
         }
+        // A path or shape has many spellings; blended with itself it is written the one way
+        if (written.contains("path(") || written.contains("shape(")) {
+            return differs(canonical(property, is), canonical(property, should));
+        }
         return differs(written, wantedWritten);
+    }
+
+    private static <T> String canonical(StyleProperty<T> property, Object value) {
+        T typed = property.type.cast(value);
+        return rounded(property.write(property.getInterpolator().interpolate(typed, typed, 0.5f)));
     }
 
     /** A shadow list with each {@code currentcolor} share read in the element's {@code color}. */
@@ -348,10 +373,31 @@ public class MovementConformanceTest {
         return out.toString();
     }
 
+    /**
+     * A turn as its axis and angle in degrees, the angle never negative: {@code y -100deg}, {@code 0 1 0 -100deg} and
+     * {@code 0 -1 0 100deg} are one.
+     */
+    private static String turn(String written) {
+        String[] words = written.trim().split(" ");
+        if (words.length == 1 && written.equals("none")) return written;
+        String last = words[words.length - 1];
+        Matcher angle = ANGLE.matcher(last);
+        if (!angle.matches()) return written;
+        double degrees = Double.parseDouble(angle.group(1)) * (angle.group(2).equals("rad") ? 180 / Math.PI : 1);
+        double[] axis = {0, 0, 1};
+        if (words.length == 2 && "xyz".contains(words[0])) axis = new double[] {words[0].equals("x") ? 1 : 0,
+                words[0].equals("y") ? 1 : 0, words[0].equals("z") ? 1 : 0};
+        else if (words.length == 4) for (int i = 0; i < 3; i++) axis[i] = Double.parseDouble(words[i]);
+        else if (words.length != 1) return written;
+        if (Math.abs(degrees) < 1e-3) return "0deg";
+        double sign = degrees < 0 ? -1 : 1;
+        return rounded(sign * axis[0] + " " + sign * axis[1] + " " + sign * axis[2] + " " + sign * degrees + "deg");
+    }
+
     /** A position's two lengths in pixels of {@code box}, without the sides it names them from the start of. */
     private static String position(String written, Box box) {
-        String[] parts = written.replaceAll("\\b(left|top) ", "").trim().split(" ");
-        return parts.length == 2 ? worked(parts[0], box.width()) + " " + worked(parts[1], box.height()) : written;
+        List<String> parts = CssParsingUtil.splitTopLevelSpaces(written.replaceAll("\\b(left|top) ", "").trim());
+        return parts.size() == 2 ? worked(parts.get(0), box.width()) + " " + worked(parts.get(1), box.height()) : written;
     }
 
     /** {@code written} with each percentage taken of {@code basis} and its math worked out. */
@@ -434,6 +480,7 @@ public class MovementConformanceTest {
     private static final Pattern FONT_RELATIVE = Pattern.compile("[\\d.](?:r?em|r?lh|r?ex|r?ch|r?cap|r?ic)\\b");
 
     private static final Pattern PERCENT = Pattern.compile("(-?(?:\\d*\\.)?\\d+(?:[eE][+-]?\\d+)?)%");
+    private static final Pattern ANGLE = Pattern.compile("(-?[\\d.]+(?:E-?\\d+)?)(deg|rad)");
 
     private static final Pattern NUMBER = Pattern.compile("-?\\d*\\.\\d+(?:[eE]-?\\d+)?");
 

@@ -323,6 +323,13 @@ public final class ElementStyle {
         return held == null ? null : held.written();
     }
 
+    /** The shorthand an inline {@code var()} value was written as, which is what its text is then; null when none. */
+    @Nullable
+    public String inlineDeferredShorthand(StyleProperty<?> property) {
+        Deferred held = deferred == null ? null : deferred.get(property);
+        return held == null ? null : held.value().shorthand();
+    }
+
     /** Every property whose inline value names a variable. */
     public Set<StyleProperty<?>> inlineDeferredProperties() {
         return deferred == null ? Collections.emptySet() : new LinkedHashSet<>(deferred.keySet());
@@ -818,7 +825,11 @@ public final class ElementStyle {
         return web;
     }
 
-    boolean webDefaultsInside() {
+    /**
+     * Whether what is put inside it starts at a browser's values: what its app chose, which a widget's own parts can
+     * differ from.
+     */
+    public boolean webDefaultsInside() {
         return webInside;
     }
 

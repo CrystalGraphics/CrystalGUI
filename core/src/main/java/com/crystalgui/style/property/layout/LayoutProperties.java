@@ -1,6 +1,5 @@
 package com.crystalgui.style.property.layout;
 
-import com.crystalgui.style.CssParsingUtil;
 import com.crystalgui.style.property.layout.grid.GridValue;
 import java.util.Locale;
 import com.crystalgui.style.property.LineWidthKeywords;
@@ -89,6 +88,10 @@ public class LayoutProperties {
     /** Starts a block below the floats on these sides. */
     public static final StyleProperty<TaffyClear> CLEAR = StylePropertyRegistry.create("clear", TaffyClear.class, TaffyClear.NONE);
     public static final StyleProperty<TaffyDirection> DIRECTION = StylePropertyRegistry.create("direction", TaffyDirection.class, TaffyDirection.INHERIT).setInheritable(true);
+    public static final StyleProperty<WritingMode> WRITING_MODE =
+            StylePropertyRegistry.create("writing-mode", WritingMode.class, WritingMode.HORIZONTAL_TB).setInheritable(true);
+    public static final StyleProperty<TextOrientation> TEXT_ORIENTATION =
+            StylePropertyRegistry.create("text-orientation", TextOrientation.class, TextOrientation.MIXED).setInheritable(true);
     public static final StyleProperty<TaffyDimension> FLEX_BASIS = create("flex-basis", TaffyDimension.auto())
             .refusing(CssRefusals.NEGATIVE)
             .parsing(parser -> raw -> raw.trim().equalsIgnoreCase("content") ? contentBasis(raw) : parser.parse(raw));
@@ -125,23 +128,21 @@ public class LayoutProperties {
     public static final StyleProperty<LengthPercentageAuto> PADDING_BOTTOM = padding("padding-bottom");
 
     public static final StyleProperty<LengthPercentageAuto> BORDER_LEFT = create("border-left-width", LengthPercentageAuto.ZERO)
-            .refusing(CssRefusals.NEGATIVE.or(CssRefusals.AUTO)).parsing(LineWidthKeywords::reading);
+            .refusing(CssRefusals.NEGATIVE.or(CssRefusals.AUTO).or(CssRefusals.PERCENT))
+            .parsing(LineWidthKeywords::reading);
     public static final StyleProperty<LengthPercentageAuto> BORDER_TOP = create("border-top-width", LengthPercentageAuto.ZERO)
-            .refusing(CssRefusals.NEGATIVE.or(CssRefusals.AUTO)).parsing(LineWidthKeywords::reading);
+            .refusing(CssRefusals.NEGATIVE.or(CssRefusals.AUTO).or(CssRefusals.PERCENT))
+            .parsing(LineWidthKeywords::reading);
     public static final StyleProperty<LengthPercentageAuto> BORDER_RIGHT = create("border-right-width", LengthPercentageAuto.ZERO)
-            .refusing(CssRefusals.NEGATIVE.or(CssRefusals.AUTO)).parsing(LineWidthKeywords::reading);
+            .refusing(CssRefusals.NEGATIVE.or(CssRefusals.AUTO).or(CssRefusals.PERCENT))
+            .parsing(LineWidthKeywords::reading);
     public static final StyleProperty<LengthPercentageAuto> BORDER_BOTTOM = create("border-bottom-width", LengthPercentageAuto.ZERO)
-            .refusing(CssRefusals.NEGATIVE.or(CssRefusals.AUTO)).parsing(LineWidthKeywords::reading);
+            .refusing(CssRefusals.NEGATIVE.or(CssRefusals.AUTO).or(CssRefusals.PERCENT))
+            .parsing(LineWidthKeywords::reading);
 
     public static final StyleProperty<LengthPercentageAuto> ROW_GAP = gap(create("row-gap", LengthPercentageAuto.AUTO));
     public static final StyleProperty<LengthPercentageAuto> COLUMN_GAP = gap(create("column-gap", LengthPercentageAuto.AUTO));
-    /** Two lengths, column then row — the pair its parser splits on whitespace. */
-    public static final StyleProperty<LPSize> GAP = create("gap", LPSize.ZERO)
-            .refusing(raw -> CssParsingUtil.splitTopLevelSpaces(raw.trim()).size() > 2)
-            // Row then column, as CSS reads it -- Taffy's width is the column gap. @see LPSizeValue
-            .setWriter(gap -> (gap.rowNormal() ? "normal" : writeLengthPercentage(gap.size().height))
-                    + " " + (gap.columnNormal() ? "normal" : writeLengthPercentage(gap.size().width)))
-            .refusing(CssRefusals.NEGATIVE.or(CssRefusals.AUTO));
+
 
     /**
      * A Taffy {@code LengthPercentage} as the CSS its parser reads — {@code 4px} or {@code 50%}.
@@ -285,7 +286,6 @@ public class LayoutProperties {
 
         createSetter(LayoutProperties.ROW_GAP, (style, value) -> style.gap.setVertical(value));
         createSetter(LayoutProperties.COLUMN_GAP, (style, value) -> style.gap.setHorizontal(value));
-        createSetter(LayoutProperties.GAP, (style, value) -> style.gap.setSize(value));
 
         // Grid properties (Taffy-specific, no Yoga equivalents)
         createSetter(LayoutProperties.GRID_TEMPLATE_ROWS, TaffyBridge::setGridTemplateRows);
@@ -419,7 +419,7 @@ public class LayoutProperties {
     /** {@code none}, {@code max-width}'s name for no limit, where the engine's type says {@code auto}. */
     private static StyleProperty<TaffyDimension> maximum(StyleProperty<TaffyDimension> property) {
         // none is read ahead of the refusals, so the auto it means is not refused as a written auto is
-        property.refusing(CssRefusals.NEGATIVE.or(CssRefusals.AUTO))
+        property.refusing(CssRefusals.NEGATIVE.or(CssRefusals.AUTO).or(raw -> raw.contains("calc-size(auto")))
                 .parsing(parser -> raw -> raw.trim().equalsIgnoreCase("none")
                         ? StyleValue.of(raw, TaffyDimension.auto()) : parser.parse(raw));
         property.setWriter(value -> instead(value, "none"));

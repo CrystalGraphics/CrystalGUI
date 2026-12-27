@@ -20,6 +20,8 @@ public final class AnimationList extends StyleValue<List<String>> {
     protected List<String> doCompute(String raw) {
         List<String> out = split(raw, ',');
         for (String one : out) if (one.isEmpty() || !item.test(one)) return null;
+        // The keyword reads in any case and is kept in one; a name keeps its own
+        out.replaceAll(one -> one.equalsIgnoreCase("none") ? "none" : one);
         return out.isEmpty() ? null : List.copyOf(out);
     }
 

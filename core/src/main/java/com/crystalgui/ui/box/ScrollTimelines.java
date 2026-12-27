@@ -110,6 +110,11 @@ public final class ScrollTimelines {
         if (scroller == null) return Double.NaN;
         float offset = horizontal ? scroller.scrollLeft() : scroller.scrollTop();
         float max = horizontal ? scroller.maxScrollLeft() : scroller.maxScrollTop();
+        // Progress runs from where scrolling starts, which is the right edge when offsets go negative
+        if (horizontal && scroller.minScrollLeft() < 0f) {
+            offset = -offset;
+            max = -scroller.minScrollLeft();
+        }
         if (!view) {
             if (probe != null || !(max > 0f)) return Double.NaN;
             double start = edge(range.start(), 0, 0, max, null), end = edge(range.end(), max, 0, max, null);

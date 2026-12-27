@@ -31,12 +31,8 @@ css/css-backgrounds/parsing/background-valid.html
   expands background: border-area text
 css/css-backgrounds/parsing/box-shadow-invalid.html
   refuses box-shadow: 1 2
-css/css-backgrounds/parsing/box-shadow-valid.html
-  takes box-shadow: 1px 1px calc(-1px)
 css/css-borders/parsing/border-image-invalid.html
   refuses border-image: 1 / none / 1px
-css/css-borders/parsing/border-image-source-invalid.html
-  refuses border-image-source: none, url("http://www.example.com/")
 css/css-break/parsing/break-inside-valid.html
   takes break-inside: avoid-page
 css/css-color/inheritance.html
@@ -112,13 +108,7 @@ css/css-display/reading-flow/reading-order-valid.html
 css/css-easing/linear-timing-functions-syntax.html
   takes animation-timing-function: linear(calc(0/0), 1)
 css/css-easing/timing-functions-syntax-valid.html
-  takes animation-timing-function: steps(calc(-10), start)
   takes animation-timing-function: steps(calc(5 / 2), start)
-  takes animation-timing-function: steps(calc(2 + sign(100em - 1px)))
-css/css-env/env-parsing.html
-  takes width: env(safe-area-inset-top)
-  takes width: env(safe-area-inset-top,)
-  takes width: env(safe-area-inset-top, )
 css/css-flexbox/balance/flex-flow-shorthand.html
   expands flex-flow: balance
 css/css-flexbox/flex-shorthand-calc.html
@@ -126,9 +116,6 @@ css/css-flexbox/flex-shorthand-calc.html
 css/css-flexbox/inheritance.html
   flex-direction isn't inherited
   flex-shrink isn't inherited
-css/css-flexbox/parsing/flex-invalid.html
-  refuses flex: 1 2 calc(0)
-  refuses flex: 1 2 calc(3 - 3)
 css/css-flexbox/parsing/flex-valid.html
   takes flex: 1 1 calc(-10em)
   takes flex: calc(-1) calc(-1) 0
@@ -139,16 +126,8 @@ css/css-fonts/font-variation-settings-calc.html
 css/css-fonts/parsing/font-feature-settings-valid.html
   takes font-feature-settings: "\22\7d\2f\2a"
   takes font-feature-settings: "\22\22\22\22"
-css/css-fonts/parsing/font-size-adjust-valid.html
-  takes font-size-adjust: cap-height calc(-0.5)
 css/css-fonts/parsing/font-style-valid.html
   takes font-style: oblique calc(100deg)
-  takes font-style: oblique calc(-100deg)
-css/css-fonts/parsing/font-weight-valid.html
-  takes font-weight: calc(0)
-  takes font-weight: calc(-100)
-css/css-fonts/parsing/font-width-valid.html
-  takes font-stretch: calc(-100%)
 css/css-grid/inheritance.html
   grid-auto-columns isn't inherited
   grid-auto-rows isn't inherited
@@ -157,8 +136,6 @@ css/css-grid/inheritance.html
   grid-row-end isn't inherited
   grid-row-start isn't inherited
 css/css-grid/parsing/grid-area-valid.html
-  takes grid-column-start: span calc(-2)
-  takes grid-column-start: span min(-1, 6)
   takes grid-column-start: span calc(sibling-index() - 2)
   takes grid-column-end: \31st
   takes grid-column-end: \31 st
@@ -180,13 +157,6 @@ css/css-images/image-set/image-set-parsing.html
   takes content: -webkit-image-set(linear-gradient(black, white) 1x, url("example.png") 4x)
   takes content: image-set(url("example.png") 192dpi, linear-gradient(black, white) 1x)
   takes content: -webkit-image-set(url("example.png") 192dpi, linear-gradient(black, white) 1x)
-css/css-images/parsing/conic-gradient-calc-angle-percentage-valid.html
-  takes background-image: conic-gradient(red, calc(0deg + 100%), blue)
-  takes background-image: conic-gradient(red calc(0deg + 100%), blue)
-  takes background-image: conic-gradient(red calc(90deg + 50%), blue)
-  takes background-image: conic-gradient(red calc(90deg + 0%), blue)
-  takes background-image: conic-gradient(red calc(100% - 45deg), blue)
-  takes background-image: repeating-conic-gradient(red calc(90deg + 50%), blue)
 css/css-images/parsing/image-function-valid.html
   takes background-image: image(currentcolor)
 css/css-inline/inheritance.html
@@ -202,13 +172,10 @@ css/css-inline/parsing/baseline-shift-valid.html
 css/css-link-params/url-modifier-param-typed.html
   refuses background-image: url("icon.svg" param(--c <notatype>: green))
 css/css-lists/parsing/counter-increment-valid.html
-  takes counter-increment: section calc(-2.5)
   takes counter-increment: a\ 8 9
 css/css-lists/parsing/counter-reset-valid.html
-  takes counter-reset: section calc(-2.5)
   takes counter-reset: a\ 8 9
 css/css-lists/parsing/counter-set-valid.html
-  takes counter-set: section calc(-2.5)
   takes counter-set: a\ 8 9
 css/css-logical/inheritance.html
   block-size isn't inherited
@@ -219,12 +186,8 @@ css/css-logical/inheritance.html
   inline-size isn't inherited
 css/css-logical/parsing/border-block-valid.html
   takes border-block-end: calc(10px - 0.5em) dotted red
-css/css-logical/parsing/border-block-width-invalid.html
-  refuses border-block-end-width: 30%
 css/css-logical/parsing/border-inline-valid.html
   takes border-inline-end: calc(10px - 0.5em) dotted red
-css/css-logical/parsing/border-inline-width-invalid.html
-  refuses border-inline-end-width: 30%
 css/css-masking/parsing/clip-path-invalid.html
   refuses clip-path: path(nonzero, 'M0 0, L100 0, L0 100, L 0 0');
 css/css-masking/parsing/clip-path-valid.html
@@ -259,20 +222,9 @@ css/css-sizing/inheritance-002.html
   height isn't inherited
   width isn't inherited
 css/css-sizing/parsing/size-valid.html
-  takes size: initial
-  takes size: inherit
-  takes size: revert
   takes size: revert-layer
-  takes size: unset
-  takes size: 640px 480px
-  takes size: 8.5in 11in
-  takes size: 3in 10in
-  takes size: auto
-  takes size: 100px 100px
 css/css-sizing/stretch/parsing.html
   expands flex: 1 0 stretch
-css/css-tables/parsing/border-spacing-valid.html
-  takes border-spacing: calc(10px + 0.5em) calc(10px - 0.5em)
 css/css-text-decor/parsing/text-decoration-inset-valid.html
   takes text-decoration-inset: 10%
   takes text-decoration-inset: 0 20%
@@ -305,19 +257,12 @@ css/css-text/parsing/word-spacing-valid.html
 css/css-transforms/inheritance.html
   perspective-origin isn't inherited
   transform-origin isn't inherited
-css/css-transforms/parsing/perspective-valid.html
-  takes perspective: calc(-10px)
-  takes perspective: calc(-10em)
 css/css-transforms/parsing/transform-origin-valid.html
   takes transform-origin: calc(2em + 3ex)
 css/css-transforms/parsing/webkit-perspective-valid.tentative.html
   takes -webkit-perspective: revert-layer
-  takes -webkit-perspective: 1000
-  takes -webkit-perspective: 25
 css/css-transforms/parsing/webkit-transform-valid.tentative.html
   takes -webkit-transform: revert-layer
-  takes -webkit-transform: perspective(1000)
-  takes -webkit-transform: perspective(25)
 css/css-transitions/inheritance.html
   transition-delay isn't inherited
   transition-duration isn't inherited
@@ -334,13 +279,8 @@ css/css-ui/parsing/cursor-invalid.html
   refuses cursor: light-dark(url("https://example.com/"), linear-gradient(red)), pointer
   refuses cursor: light-dark(radial-gradient(red), url("https://example.com/")), pointer
 css/css-ui/parsing/outline-offset-invalid.html
-  refuses outline-offset: 1%
   refuses outline-offset: 2px 3px
-css/css-ui/parsing/outline-width-invalid.html
-  refuses outline-width: 1%
 css/css-values/calc-size/calc-size-parsing.html
-  refuses max-height: calc-size(auto, size)
-  refuses max-width: calc-size(auto, size)
   takes width: calc-size(any, 25em)
   takes width: calc-size(10px, sign(size) * size)
   takes width: calc-size(30px, 25em)
@@ -348,30 +288,6 @@ css/css-values/calc-size/calc-size-parsing.html
   takes width: calc-size(calc-size(2in, 30px), 25em)
   takes width: calc-size(calc-size(min-content, 30px), 25em)
   takes flex-basis: calc-size(content, size)
-  refuses width: calc-size(0, 0px)
-css/css-values/minmax-angle-invalid.html
-  refuses transform: rotate(min(0))
-  refuses transform: rotate(max(0))
-css/css-values/minmax-length-invalid.html
-  refuses border-left-width: min(0)
-  refuses border-left-width: min(0%)
-  refuses border-left-width: min(1px, 0%)
-  refuses border-left-width: max(0)
-  refuses border-left-width: max(0%)
-  refuses border-left-width: max(1px, 0%)
-css/css-values/percentage-without-context.html
-  refuses font-style: oblique calc(sign(50%) * 1deg)
-  refuses background: linear-gradient(calc(sign(50%) * 1turn), #3f87a6, #ebf8e1, #f69d3c)
-  refuses background: conic-gradient(from calc(sign(50%) * 1rad) at 10% 50%, #e66465, #9198e5)
-  refuses filter: hue-rotate(calc(sign(50%) * 1deg))
-  refuses offset-rotate: calc(sign(50%) * 1deg)
-  refuses offset-path: ray(calc(sign(50%) * 1deg))
-  refuses color: hsl(calc(sign(50%) * 1deg) 82% 43%)
-  refuses transform: rotate(calc(sign(50%) * 1deg))
-  refuses animation-duration: calc(sign(50%) * 1s)
-  refuses animation-delay: calc(sign(50%) * 1s)
-  refuses transition-duration: calc(sign(50%) * 1s)
-  refuses transition-delay: calc(sign(50%) * 1s)
 css/css-values/random-serialize.tentative.html
   takes width: random(0px, 100px)
   takes width: random(fixed 0.5, 0px, 100px)
@@ -444,29 +360,12 @@ css/css-values/random-serialize.tentative.html
   takes width: random(--foo ua-x, 10px, 20%)
   takes width: random(ua-x element-scoped, 10px, 20%)
   takes width: random(--foo ua-x element-scoped, 10px, 20%)
-css/css-values/signs-abs-invalid.html
-  refuses tab-size: calc(1px * sign(10%))
 css/css-writing-modes/inheritance.html
   direction is inherited
 css/filter-effects/parsing/filter-parsing-invalid.html
   refuses filter: drop-shadow(1px 2px 3px 4px)
   refuses filter: drop-shadow(red 1px 2px 3px 4px)
 css/filter-effects/parsing/filter-parsing-valid.html
-  takes filter: brightness(calc(-10))
-  takes filter: brightness(calc(-10%))
-  takes filter: contrast(calc(-10))
-  takes filter: contrast(calc(-10%))
-  takes filter: grayscale(calc(101% * sign(1em - 1px)))
-  takes filter: grayscale(calc(-10))
-  takes filter: grayscale(calc(-10%))
-  takes filter: invert(calc(-10))
-  takes filter: invert(calc(-10%))
-  takes filter: opacity(calc(-10))
-  takes filter: opacity(calc(-10%))
-  takes filter: saturate(calc(-10))
-  takes filter: saturate(calc(-10%))
-  takes filter: sepia(calc(-10))
-  takes filter: sepia(calc(-10%))
   takes filter: url(picture.svg#f)
   takes filter: url("https://www.example.com/picture.svg#f")
   takes filter: blur(10px) url("picture.svg#f") contrast(20) brightness(30)

@@ -42,8 +42,7 @@ import java.util.function.UnaryOperator;
  * <ul>
  *   <li><b>No such thing here</b>: {@code orphans}, {@code widows}, {@code page},
  *       {@code box-decoration-break} (no pages; an inline box is always sliced);
- *       {@code writing-mode}, {@code text-orientation}, {@code text-combine-upright},
- *       {@code initial-letter}, {@code math-*} (no vertical or math layout);
+ *       {@code text-combine-upright}, {@code initial-letter}, {@code math-*} (no such text or math layout);
  *       {@code shape-outside}, {@code shape-margin}, {@code shape-image-threshold}, {@code object-view-box},
  *       {@code link-parameters}, {@code window-drag},
  *       {@code frame-sizing}, {@code touch-action}.</li>
@@ -57,6 +56,7 @@ import java.util.function.UnaryOperator;
  *       sets, so reading it would add a second way to the same colours.</li>
  *   <li><b>No effect yet</b>: {@code contain-intrinsic-*}, {@code content-visibility},
  *       {@code appearance}, {@code print-color-adjust}, {@code forced-color-adjust},
+ *       {@code size},
  *       {@code image-orientation}, {@code text-rendering}, {@code text-size-adjust}, {@code text-fit},
  *       {@code text-decoration-skip-spaces}, {@code white-space-collapse}, {@code margin-trim},
  *       {@code column-height}, {@code column-wrap},
@@ -93,6 +93,18 @@ public final class WebCompat {
     private static boolean length(String v, boolean percent) {
         CssLength l = CssLength.parse(v);
         return l != null && l.value() >= 0f && (percent || l.unit() != CssLength.Unit.PERCENT);
+    }
+
+    /** {@code @page}'s {@code size}: {@code auto}, one or two lengths, or a paper's name and its way up. */
+    private static boolean pageSize(String v) {
+        if (v.equals("auto")) return true;
+        List<String> parts = CssParsingUtil.splitTopLevelSpaces(v);
+        if (parts.isEmpty() || parts.size() > 2) return false;
+        if (parts.stream().allMatch(part -> length(part, false))) return true;
+        Predicate<String> paper = words("a5", "a4", "a3", "b5", "b4", "jis-b5", "jis-b4", "letter", "legal", "ledger");
+        Predicate<String> way = words("portrait", "landscape");
+        long papers = parts.stream().filter(paper).count(), ways = parts.stream().filter(way).count();
+        return papers <= 1 && ways <= 1 && papers + ways == parts.size();
     }
 
     private static boolean integer(String v, int least) {
@@ -279,7 +291,22 @@ public final class WebCompat {
         return sum == null ? over : written(sum);
     }
 
+    /** Two lengths in pixels added, as {@code shape-margin} and {@code baseline-shift} compose; else {@code over}. */
+    public static String addPixels(String under, String over) {
+        CssLength a = CssLength.parse(under), b = CssLength.parse(over);
+        if (a == null || b == null || a.unit() != CssLength.Unit.PX || b.unit() != CssLength.Unit.PX) return over;
+        float sum = a.value() + b.value();
+        return (sum == (int) sum ? String.valueOf((int) sum) : String.valueOf(sum)) + "px";
+    }
+
     /** A basic shape in the one form a blend writes, and anything else as it was. */
+    /** As CSS computes it: a number from 0 to 1. */
+    private static String threshold(String value) {
+        float number = value.endsWith("%") ? Float.parseFloat(value.substring(0, value.length() - 1)) / 100f
+                : Float.parseFloat(value);
+        return number <= 0f ? "0" : number >= 1f ? "1" : value;
+    }
+
     private static String canonical(String value) {
         ClipPath read = shapeOf(value);
         return read == null ? value : written(read);
@@ -322,6 +349,7 @@ public final class WebCompat {
     public static final StyleProperty<String> WIDOWS = prop("widows", "2", true, v -> integer(v, 1))
             .setAllowTransition(true).setInterpolator(WebCompat::blendLines);
     public static final StyleProperty<String> PAGE = prop("page", "auto", false, v -> ident(v));
+    public static final StyleProperty<String> SIZE = prop("size", "auto", false, WebCompat::pageSize);
     public static final StyleProperty<String> COLUMN_HEIGHT = prop("column-height", "auto", false,
             v -> v.equals("auto") || length(v, false))
             .setAllowTransition(true).setInterpolator(WebCompat::blendPixels);
@@ -388,10 +416,6 @@ public final class WebCompat {
 
     // ── text and writing ──
 
-    public static final StyleProperty<String> WRITING_MODE = keyword("writing-mode", "horizontal-tb", true,
-            "horizontal-tb", "vertical-rl", "vertical-lr", "sideways-rl", "sideways-lr");
-    public static final StyleProperty<String> TEXT_ORIENTATION = keyword("text-orientation", "mixed", true,
-            "sideways", "mixed", "upright", "sideways-right");
     public static final StyleProperty<String> TEXT_COMBINE_UPRIGHT = prop("text-combine-upright", "none", true,
             v -> v.equals("none") || v.equals("all") || v.equals("digits") || v.matches("digits [2-4]"));
     public static final StyleProperty<String> UNICODE_BIDI = keyword("unicode-bidi", "normal", false,
@@ -446,7 +470,7 @@ public final class WebCompat {
     public static final StyleProperty<String> SHAPE_MARGIN = prop("shape-margin", "0px", false, v -> length(v, true))
             .setAllowTransition(true).setInterpolator(WebCompat::blendNumbers);
     public static final StyleProperty<String> SHAPE_IMAGE_THRESHOLD = prop("shape-image-threshold", "0", false,
-            v -> number(v) || v.endsWith("%") && number(v.substring(0, v.length() - 1)))
+            v -> number(v) || v.endsWith("%") && number(v.substring(0, v.length() - 1)), WebCompat::threshold)
             .setAllowTransition(true).setInterpolator(WebCompat::blendThreshold);
     public static final StyleProperty<String> OBJECT_VIEW_BOX = prop("object-view-box", "none", false,
             v -> v.equals("none") || basicShape(v, "inset", "rect", "xywh"), WebCompat::canonical)

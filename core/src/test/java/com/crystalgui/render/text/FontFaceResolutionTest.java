@@ -56,6 +56,15 @@ public class FontFaceResolutionTest {
     }
 
     @Test
+    public void aLocalFaceThatIsNotInstalledIsPassedOver() {
+        StyleSheet.parse("@font-face { font-family: Duo; src: local(\"No Such Family\"); }", SHEET);
+        CgFontFamilyGroup group = FontFamilyCache.resolveGroup(List.of("Duo"), 16);
+        CgFontFamilyGroup.Resolved bold = group.resolve(700f, false, 0f);
+        assertTrue("bold is still asked of what draws instead",
+                bold.syntheticBold() || bold.family().getPrimaryFont() != group.resolve(400f, false, 0f).family().getPrimaryFont());
+    }
+
+    @Test
     public void parsingTheSheetAgainReplacesItsFaces() {
         StyleSheet.parse(DUO, SHEET);
         int before = FontFamilyCache.generation();

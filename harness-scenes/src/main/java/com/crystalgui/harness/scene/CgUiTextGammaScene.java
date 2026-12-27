@@ -31,8 +31,8 @@ public class CgUiTextGammaScene extends UiDocumentScene {
     private static final String PANGRAM = "The quick brown fox jumps over the lazy dog 0123456789";
 
     private static final String STYLES = """
-            .specimen { padding: 12; gap: 10; }
-            .panel { padding: 10; gap: 3; }
+            .specimen { padding: 12; gap: 10px; }
+            .panel { padding: 10; gap: 3px; }
             .dark { background-color: #2B2D30; }
             .light { background-color: #F7F8FA; }
             .panel text { white-space: nowrap; }

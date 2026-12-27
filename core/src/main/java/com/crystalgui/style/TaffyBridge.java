@@ -7,6 +7,7 @@ import com.crystalgui.style.property.layout.grid.GridAuto;
 import com.crystalgui.style.property.layout.grid.GridTemplate;
 import com.crystalgui.style.property.layout.grid.GridTemplateAreas;
 import com.crystalgui.style.property.layout.length.LPSize;
+import com.crystalgui.style.property.layout.WritingMode;
 import dev.vfyjxf.taffy.geometry.TaffyRect;
 import dev.vfyjxf.taffy.geometry.TaffySize;
 import dev.vfyjxf.taffy.style.TaffyClear;
@@ -51,6 +52,51 @@ public class TaffyBridge {
             style.gap = gap;
             styleList.markTaffyStyleDirty();
         });
+    }
+
+    private enum Side {LEFT, TOP, RIGHT, BOTTOM}
+
+    /** The writing mode the style has been turned into, or null for a box laid out as it is on the screen. */
+    private @Nullable WritingMode turned;
+
+    /**
+     * Says that {@link #style} has been turned into the logical space of {@code mode}, so a size or an edge set from now
+     * on, named as on the screen, lands on the side that stands for it.
+     *
+     * <pre>{@code
+     * bridge.turned(WritingMode.VERTICAL_RL);
+     * bridge.setHeight(TaffyDimension.length(50));   // writes style.size.width, the line's length
+     * bridge.turned(null);                           // before writing the whole style again, physically
+     * }</pre>
+     */
+    public void turned(@Nullable WritingMode mode) {
+        turned = mode;
+    }
+
+    /** The side of the turned style that is {@code physical} on the screen. */
+    private Side turnedSide(Side physical) {
+        if (turned == null) return physical;
+        boolean across = physical == Side.LEFT || physical == Side.RIGHT;
+        // Across the lines: which edge the first line is at
+        if (across) {
+            boolean leftwards = turned == WritingMode.VERTICAL_RL || turned == WritingMode.SIDEWAYS_RL;
+            return (physical == Side.LEFT) == leftwards ? Side.BOTTOM : Side.TOP;
+        }
+        return (physical == Side.TOP) == (turned == WritingMode.SIDEWAYS_LR) ? Side.RIGHT : Side.LEFT;
+    }
+
+    /** {@code rect} with the screen's {@code physical} edge set, or itself where it already is. */
+    private <T> TaffyRect<T> with(TaffyRect<T> rect, Side physical, T value) {
+        Side side = turnedSide(physical);
+        T held = switch (side) {
+            case LEFT -> rect.left;
+            case RIGHT -> rect.right;
+            case TOP -> rect.top;
+            case BOTTOM -> rect.bottom;
+        };
+        if (Objects.equals(held, value)) return rect;
+        return new TaffyRect<>(side == Side.LEFT ? value : rect.left, side == Side.RIGHT ? value : rect.right,
+                side == Side.TOP ? value : rect.top, side == Side.BOTTOM ? value : rect.bottom);
     }
 
     public void setDisplay(TaffyDisplay display) {
@@ -232,45 +278,45 @@ public class TaffyBridge {
     }
 
     public void setWidth(TaffyDimension width) {
-        if (!Objects.equals(style.size.width, width)) {
-            style.size = new TaffySize<>(width, style.size.height);
-            styleList.markTaffyStyleDirty();
-        }
+        setSize(turned == null, width);
     }
 
     public void setHeight(TaffyDimension height) {
-        if (!Objects.equals(style.size.height, height)) {
-            style.size = new TaffySize<>(style.size.width, height);
-            styleList.markTaffyStyleDirty();
-        }
+        setSize(turned != null, height);
+    }
+
+    private void setSize(boolean across, TaffyDimension value) {
+        if (Objects.equals(across ? style.size.width : style.size.height, value)) return;
+        style.size = across ? new TaffySize<>(value, style.size.height) : new TaffySize<>(style.size.width, value);
+        styleList.markTaffyStyleDirty();
     }
 
     public void setMinWidth(TaffyDimension minWidth) {
-        if (!Objects.equals(style.minSize.width, minWidth)) {
-            style.minSize = new TaffySize<>(minWidth, style.minSize.height);
-            styleList.markTaffyStyleDirty();
-        }
+        setMinSize(turned == null, minWidth);
     }
 
     public void setMinHeight(TaffyDimension minHeight) {
-        if (!Objects.equals(style.minSize.height, minHeight)) {
-            style.minSize = new TaffySize<>(style.minSize.width, minHeight);
-            styleList.markTaffyStyleDirty();
-        }
+        setMinSize(turned != null, minHeight);
+    }
+
+    private void setMinSize(boolean across, TaffyDimension value) {
+        if (Objects.equals(across ? style.minSize.width : style.minSize.height, value)) return;
+        style.minSize = across ? new TaffySize<>(value, style.minSize.height) : new TaffySize<>(style.minSize.width, value);
+        styleList.markTaffyStyleDirty();
     }
 
     public void setMaxWidth(TaffyDimension maxWidth) {
-        if (!Objects.equals(style.maxSize.width, maxWidth)) {
-            style.maxSize = new TaffySize<>(maxWidth, style.maxSize.height);
-            styleList.markTaffyStyleDirty();
-        }
+        setMaxSize(turned == null, maxWidth);
     }
 
     public void setMaxHeight(TaffyDimension maxHeight) {
-        if (!Objects.equals(style.maxSize.height, maxHeight)) {
-            style.maxSize = new TaffySize<>(style.maxSize.width, maxHeight);
-            styleList.markTaffyStyleDirty();
-        }
+        setMaxSize(turned != null, maxHeight);
+    }
+
+    private void setMaxSize(boolean across, TaffyDimension value) {
+        if (Objects.equals(across ? style.maxSize.width : style.maxSize.height, value)) return;
+        style.maxSize = across ? new TaffySize<>(value, style.maxSize.height) : new TaffySize<>(style.maxSize.width, value);
+        styleList.markTaffyStyleDirty();
     }
 
     // ==================== Grid Properties ====================
@@ -361,31 +407,31 @@ public class TaffyBridge {
     }
 
     public void setLeft(LengthPercentageAuto left) {
-        if (!Objects.equals(style.inset.left, left)) {
-            style.inset = new TaffyRect<>(left, style.inset.right, style.inset.top, style.inset.bottom);
-            styleList.markTaffyStyleDirty();
-        }
+        TaffyRect<LengthPercentageAuto> next = with(style.inset, Side.LEFT, left);
+        if (next == style.inset) return;
+        style.inset = next;
+        styleList.markTaffyStyleDirty();
     }
 
     public void setTop(LengthPercentageAuto top) {
-        if (!Objects.equals(style.inset.top, top)) {
-            style.inset = new TaffyRect<>(style.inset.left, style.inset.right, top, style.inset.bottom);
-            styleList.markTaffyStyleDirty();
-        }
+        TaffyRect<LengthPercentageAuto> next = with(style.inset, Side.TOP, top);
+        if (next == style.inset) return;
+        style.inset = next;
+        styleList.markTaffyStyleDirty();
     }
 
     public void setRight(LengthPercentageAuto right) {
-        if (!Objects.equals(style.inset.right, right)) {
-            style.inset = new TaffyRect<>(style.inset.left, right, style.inset.top, style.inset.bottom);
-            styleList.markTaffyStyleDirty();
-        }
+        TaffyRect<LengthPercentageAuto> next = with(style.inset, Side.RIGHT, right);
+        if (next == style.inset) return;
+        style.inset = next;
+        styleList.markTaffyStyleDirty();
     }
 
     public void setBottom(LengthPercentageAuto bottom) {
-        if (!Objects.equals(style.inset.bottom, bottom)) {
-            style.inset = new TaffyRect<>(style.inset.left, style.inset.right, style.inset.top, bottom);
-            styleList.markTaffyStyleDirty();
-        }
+        TaffyRect<LengthPercentageAuto> next = with(style.inset, Side.BOTTOM, bottom);
+        if (next == style.inset) return;
+        style.inset = next;
+        styleList.markTaffyStyleDirty();
     }
 
     // ==================== Box-model edges (margin/padding/border) ====================
@@ -397,95 +443,87 @@ public class TaffyBridge {
     // direct field patch per edge, exactly like setLeft/setTop/setRight/setBottom above.
 
     public void setMarginLeft(LengthPercentageAuto left) {
-        if (!Objects.equals(style.margin.left, left)) {
-            style.margin = new TaffyRect<>(left, style.margin.right, style.margin.top, style.margin.bottom);
-            styleList.markTaffyStyleDirty();
-        }
+        TaffyRect<LengthPercentageAuto> next = with(style.margin, Side.LEFT, left);
+        if (next == style.margin) return;
+        style.margin = next;
+        styleList.markTaffyStyleDirty();
     }
 
     public void setMarginTop(LengthPercentageAuto top) {
-        if (!Objects.equals(style.margin.top, top)) {
-            style.margin = new TaffyRect<>(style.margin.left, style.margin.right, top, style.margin.bottom);
-            styleList.markTaffyStyleDirty();
-        }
+        TaffyRect<LengthPercentageAuto> next = with(style.margin, Side.TOP, top);
+        if (next == style.margin) return;
+        style.margin = next;
+        styleList.markTaffyStyleDirty();
     }
 
     public void setMarginRight(LengthPercentageAuto right) {
-        if (!Objects.equals(style.margin.right, right)) {
-            style.margin = new TaffyRect<>(style.margin.left, right, style.margin.top, style.margin.bottom);
-            styleList.markTaffyStyleDirty();
-        }
+        TaffyRect<LengthPercentageAuto> next = with(style.margin, Side.RIGHT, right);
+        if (next == style.margin) return;
+        style.margin = next;
+        styleList.markTaffyStyleDirty();
     }
 
     public void setMarginBottom(LengthPercentageAuto bottom) {
-        if (!Objects.equals(style.margin.bottom, bottom)) {
-            style.margin = new TaffyRect<>(style.margin.left, style.margin.right, style.margin.top, bottom);
-            styleList.markTaffyStyleDirty();
-        }
+        TaffyRect<LengthPercentageAuto> next = with(style.margin, Side.BOTTOM, bottom);
+        if (next == style.margin) return;
+        style.margin = next;
+        styleList.markTaffyStyleDirty();
     }
 
     public void setPaddingLeft(LengthPercentageAuto left) {
-        LengthPercentage converted = toLP(left);
-        if (!Objects.equals(style.padding.left, converted)) {
-            style.padding = new TaffyRect<>(converted, style.padding.right, style.padding.top, style.padding.bottom);
-            styleList.markTaffyStyleDirty();
-        }
+        TaffyRect<LengthPercentage> next = with(style.padding, Side.LEFT, toLP(left));
+        if (next == style.padding) return;
+        style.padding = next;
+        styleList.markTaffyStyleDirty();
     }
 
     public void setPaddingTop(LengthPercentageAuto top) {
-        LengthPercentage converted = toLP(top);
-        if (!Objects.equals(style.padding.top, converted)) {
-            style.padding = new TaffyRect<>(style.padding.left, style.padding.right, converted, style.padding.bottom);
-            styleList.markTaffyStyleDirty();
-        }
+        TaffyRect<LengthPercentage> next = with(style.padding, Side.TOP, toLP(top));
+        if (next == style.padding) return;
+        style.padding = next;
+        styleList.markTaffyStyleDirty();
     }
 
     public void setPaddingRight(LengthPercentageAuto right) {
-        LengthPercentage converted = toLP(right);
-        if (!Objects.equals(style.padding.right, converted)) {
-            style.padding = new TaffyRect<>(style.padding.left, converted, style.padding.top, style.padding.bottom);
-            styleList.markTaffyStyleDirty();
-        }
+        TaffyRect<LengthPercentage> next = with(style.padding, Side.RIGHT, toLP(right));
+        if (next == style.padding) return;
+        style.padding = next;
+        styleList.markTaffyStyleDirty();
     }
 
     public void setPaddingBottom(LengthPercentageAuto bottom) {
-        LengthPercentage converted = toLP(bottom);
-        if (!Objects.equals(style.padding.bottom, converted)) {
-            style.padding = new TaffyRect<>(style.padding.left, style.padding.right, style.padding.top, converted);
-            styleList.markTaffyStyleDirty();
-        }
+        TaffyRect<LengthPercentage> next = with(style.padding, Side.BOTTOM, toLP(bottom));
+        if (next == style.padding) return;
+        style.padding = next;
+        styleList.markTaffyStyleDirty();
     }
 
     public void setBorderLeft(LengthPercentageAuto left) {
-        LengthPercentage converted = toLP(left);
-        if (!Objects.equals(style.border.left, converted)) {
-            style.border = new TaffyRect<>(converted, style.border.right, style.border.top, style.border.bottom);
-            styleList.markTaffyStyleDirty();
-        }
+        TaffyRect<LengthPercentage> next = with(style.border, Side.LEFT, toLP(left));
+        if (next == style.border) return;
+        style.border = next;
+        styleList.markTaffyStyleDirty();
     }
 
     public void setBorderTop(LengthPercentageAuto top) {
-        LengthPercentage converted = toLP(top);
-        if (!Objects.equals(style.border.top, converted)) {
-            style.border = new TaffyRect<>(style.border.left, style.border.right, converted, style.border.bottom);
-            styleList.markTaffyStyleDirty();
-        }
+        TaffyRect<LengthPercentage> next = with(style.border, Side.TOP, toLP(top));
+        if (next == style.border) return;
+        style.border = next;
+        styleList.markTaffyStyleDirty();
     }
 
     public void setBorderRight(LengthPercentageAuto right) {
-        LengthPercentage converted = toLP(right);
-        if (!Objects.equals(style.border.right, converted)) {
-            style.border = new TaffyRect<>(style.border.left, converted, style.border.top, style.border.bottom);
-            styleList.markTaffyStyleDirty();
-        }
+        TaffyRect<LengthPercentage> next = with(style.border, Side.RIGHT, toLP(right));
+        if (next == style.border) return;
+        style.border = next;
+        styleList.markTaffyStyleDirty();
     }
 
     public void setBorderBottom(LengthPercentageAuto bottom) {
-        LengthPercentage converted = toLP(bottom);
-        if (!Objects.equals(style.border.bottom, converted)) {
-            style.border = new TaffyRect<>(style.border.left, style.border.right, style.border.top, converted);
-            styleList.markTaffyStyleDirty();
-        }
+        TaffyRect<LengthPercentage> next = with(style.border, Side.BOTTOM, toLP(bottom));
+        if (next == style.border) return;
+        style.border = next;
+        styleList.markTaffyStyleDirty();
     }
 
     /** {@code padding}/{@code border} are natively {@code TaffyRect<LengthPercentage>} (no AUTO

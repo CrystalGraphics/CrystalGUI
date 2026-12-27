@@ -192,7 +192,7 @@ public class ReadingConformanceTest {
     }
 
     /** {@code #target} in {@code #container}, styled. */
-    private static UIElement target(String page, String more) {
+    static UIElement target(String page, String more) {
         UIDocument document = document(page, more);
         UIElement target = new UIElement().setId("target");
         element(document, "container").append(target);
@@ -201,7 +201,7 @@ public class ReadingConformanceTest {
     }
 
     /** Null where the two elements have the same computed {@code name}, longhand or shorthand. */
-    private static String differs(String name, UIElement actual, UIElement expected) {
+    static String differs(String name, UIElement actual, UIElement expected) {
         Shorthand shorthand = Shorthands.byName(name);
         List<StyleProperty<?>> longhands = new ArrayList<>();
         if (shorthand != null) longhands.addAll(shorthand.longhands());
@@ -214,7 +214,7 @@ public class ReadingConformanceTest {
         return null;
     }
 
-    private static <T> String text(UIElement element, StyleProperty<T> property) {
+    static <T> String text(UIElement element, StyleProperty<T> property) {
         // As getComputedStyle reports it: currentcolor is the colour it paints
         if (property instanceof StyleColorProperty color) return Integer.toHexString(element.computedStyle().argb(color));
         return rounded(property.write(element.computedStyle().get(property)));
@@ -234,12 +234,12 @@ public class ReadingConformanceTest {
     }
 
     /** A test can name several ways a browser may write one value: the first. */
-    private static String first(JsonElement value) {
+    static String first(JsonElement value) {
         return value.isJsonArray() ? value.getAsJsonArray().get(0).getAsString() : value.getAsString();
     }
 
     /** Whether one declaration is taken. A value no property reads is kept as one that comes to nothing, so it is asked. */
-    private static boolean takes(String property, String value) {
+    static boolean takes(String property, String value) {
         if (ViewportValue.uses(value)) value = ViewportValue.inPixels(value, 800f, 600f, 20f);
         String css = property + ": " + value;
         // As element.style refuses it: a value that ends its own declaration, or says !important
@@ -278,7 +278,7 @@ public class ReadingConformanceTest {
     }
 
     /** Each refused value is a warning, and thousands are meant to be refused: they are counted and not printed. */
-    private static void countWarnings() {
+    static void countWarnings() {
         Configurator.setRootLevel(Level.OFF);
         Configurator.setAllLevels("", Level.OFF);
         Logger logger = (Logger) LogManager.getLogger(CrystalGuiCore.LOGGER.getName());

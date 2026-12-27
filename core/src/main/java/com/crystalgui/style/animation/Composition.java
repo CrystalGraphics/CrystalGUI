@@ -1,5 +1,7 @@
 package com.crystalgui.style.animation;
 
+import com.crystalgui.style.property.visual.svg.SvgProperties;
+import com.crystalgui.style.property.layout.LayoutProperties;
 import com.crystalgui.style.property.visual.motion.OffsetPoint;
 import com.crystalgui.style.property.visual.motion.OffsetPath;
 import com.crystalgui.style.property.visual.LayerList;
@@ -17,6 +19,9 @@ import com.crystalgui.style.property.visual.backdrop.BackdropFilterValue;
 import com.crystalgui.style.property.visual.border.image.BorderImageSides;
 import com.crystalgui.style.property.visual.border.image.BorderImageSlice;
 import com.crystalgui.style.property.visual.motion.OffsetRotate;
+import com.crystalgui.style.property.visual.text.font.FontVariations;
+import com.crystalgui.style.property.visual.text.TextIndent;
+import com.crystalgui.style.property.layout.LengthMix;
 import org.joml.AxisAngle4f;
 import org.joml.Quaternionf;
 import com.crystalgui.style.property.visual.text.font.FontSizeAdjust;
@@ -69,6 +74,11 @@ final class Composition {
         if (under == null) return over;
         // `perspective: none` adds nothing to a length, nor a length to it
         if (property == StylePropertyRegistry.PERSPECTIVE && ((Float) over == 0f || (Float) under == 0f)) return over;
+        // Ratios blend in log space, so they add there too: by multiplying
+        if (property == LayoutProperties.ASPECT_RATIO) {
+            float a = (Float) under, b = (Float) over;
+            return a > 0f && b > 0f ? (Object) (a * b) : over;
+        }
         if (over instanceof Float f && under instanceof Float u) return u + f;
         if (over instanceof ClipPath d && under instanceof ClipPath u && d.reading() == ClipPath.Reading.RECT
                 && u.reading() == ClipPath.Reading.RECT && d.top() != null && u.top() != null && inPixels(d) && inPixels(u)) {
@@ -82,6 +92,12 @@ final class Composition {
         if (over instanceof ClipPath d && under instanceof ClipPath u) {
             ClipPath sum = ClipPathProperty.add(u, d);
             return sum != null ? sum : over;
+        }
+        if (over instanceof FontVariations d && under instanceof FontVariations u) return FontVariations.add(u, d);
+        if (property == WebCompat.SHAPE_MARGIN || property == SvgProperties.BASELINE_SHIFT) return WebCompat.addPixels((String) under, (String) over);
+        if (over instanceof TextIndent d && under instanceof TextIndent u && d.hanging() == u.hanging()
+                && d.eachLine() == u.eachLine()) {
+            return new TextIndent(u.amount().plus(d.amount()), d.hanging(), d.eachLine());
         }
         if (property == WebCompat.SHAPE_OUTSIDE) return WebCompat.addShape((String) under, (String) over);
         if (property instanceof TransformPartProperty) return part(property.name, accumulate, (Transform) under, (Transform) over);
@@ -157,11 +173,13 @@ final class Composition {
         if (over instanceof ShadowList f && under instanceof ShadowList u) {
             return accumulate ? ShadowList.accumulate(u, f) : ShadowList.concat(u, f);
         }
-        if (over instanceof TaffyDimension d && under instanceof TaffyDimension u && d.isLength() && u.isLength()) {
-            return TaffyDimension.length(u.getValue() + d.getValue());
+        if (over instanceof TaffyDimension d && under instanceof TaffyDimension u) {
+            TaffyDimension sum = LengthMix.plus(u, d);
+            return sum != null ? sum : over;
         }
-        if (over instanceof LengthPercentageAuto d && under instanceof LengthPercentageAuto u && d.isLength() && u.isLength()) {
-            return LengthPercentageAuto.length(u.getValue() + d.getValue());
+        if (over instanceof LengthPercentageAuto d && under instanceof LengthPercentageAuto u) {
+            LengthPercentageAuto sum = LengthMix.plus(u, d);
+            return sum != null ? sum : over;
         }
         if (over instanceof LengthPercent d && under instanceof LengthPercent u) return u.plus(d);
         return over;
@@ -198,6 +216,14 @@ final class Composition {
         }
         if (property.equals("rotate") && under.ops().size() == 1 && over.ops().size() == 1) {
             return Transform.IDENTITY.then(rotations(under.ops().get(0), over.ops().get(0)));
+        }
+        if (!accumulate && property.equals("scale") && under.ops().size() == 2 && over.ops().size() == 2) {
+            Transform.Op a = under.ops().get(0), b = over.ops().get(0), c = under.ops().get(1), d = over.ops().get(1);
+            if (a.kind() == Transform.Kind.SCALE && b.kind() == Transform.Kind.SCALE && c.kind() == Transform.Kind.SCALE_Z
+                    && d.kind() == Transform.Kind.SCALE_Z) {
+                return Transform.IDENTITY.then(Transform.Op.scale(a.fx() * b.fx(), a.fy() * b.fy()))
+                        .then(Transform.Op.scaleZ(c.fx() * d.fx()));
+            }
         }
         return accumulate(under, over);
     }

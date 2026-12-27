@@ -48,7 +48,7 @@ public final class ScrollStates {
                 if (box == null) return v.equals("none");
                 boolean top = box.isScrollContainer() && element.scrollTop() > 0.5f;
                 boolean bottom = box.isScrollContainer() && element.scrollTop() < box.maxScrollTop() - 0.5f;
-                boolean left = box.isScrollContainer() && element.scrollLeft() > 0.5f;
+                boolean left = box.isScrollContainer() && element.scrollLeft() > box.minScrollLeft() + 0.5f;
                 boolean right = box.isScrollContainer() && element.scrollLeft() < box.maxScrollLeft() - 0.5f;
                 return direction(v, top, bottom, left, right);
             }
