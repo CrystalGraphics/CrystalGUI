@@ -12,12 +12,14 @@ import java.util.TreeMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import org.joml.Matrix4f;
 import org.junit.Test;
 
 import com.google.gson.JsonElement;
 
 import com.crystalgui.style.CssMath;
 import com.crystalgui.style.CssParsingUtil;
+import com.crystalgui.style.property.visual.transform.Transform;
 import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.layout.grid.GridTemplate;
@@ -128,6 +130,7 @@ public class ComputedConformanceTest {
             return Math.round((at.xFactor() * element.box().width() + at.xOffset()) * 10f) / 10f + " "
                     + Math.round((at.yFactor() * element.box().height() + at.yOffset()) * 10f) / 10f;
         }
+        if (value instanceof Transform transform) return matrix(transform, element);
         if (value instanceof GridTemplate grid) return GridTemplateValue.write(expanded(grid));
         String text = pixels(paths(ReadingConformanceTest.text(element, property)),
                 element.computedStyle().get(StylePropertyRegistry.FONT_SIZE));
@@ -142,7 +145,7 @@ public class ComputedConformanceTest {
         if (property.name.endsWith("rule-width")) return text.replace("medium", "3px");
         if (property.name.startsWith("font-") && property.name.endsWith("-settings")) return settings(text);
         text = text.replace("polygon(nonzero, ", "polygon(");
-        text = points(text);
+        text = points(text).replace("symbols(symbolic ", "symbols(");
         if (text.contains("-gradient(")) text = colors(text, element.computedStyle().get(StylePropertyRegistry.COLOR));
         if (property.name.equals("border-shape")) return defaultBoxes(text.replace("(closest-side at 50% 50%)", "()"));
         if (property.name.equals("animation-duration") || property.name.endsWith("delay")) return seconds(text);
@@ -183,6 +186,15 @@ public class ComputedConformanceTest {
     private static String pixels(String text, float fontSize) {
         return EM.matcher(text).replaceAll(found -> new BigDecimal(found.group(1))
                 .multiply(BigDecimal.valueOf(fontSize)).stripTrailingZeros().toPlainString() + "px");
+    }
+
+    /** What a transform comes to on the element's box, as getComputedStyle reports the matrix. */
+    private static String matrix(Transform transform, UIElement element) {
+        float[] values = transform.applyTo(new Matrix4f(), 0f, 0f, element.box().width(), element.box().height(), 0f, 0f)
+                .get(new float[16]);
+        StringBuilder out = new StringBuilder("matrix");
+        for (float each : values) out.append(' ').append(Math.round(each * 1000f) / 1000f + 0f);
+        return out.toString();
     }
 
     private static final Pattern POINTS = Pattern.compile("(?<![\\w.])(-?[\\d.]+)pt\\b");

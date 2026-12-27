@@ -203,8 +203,6 @@ css/css-contain/parsing/contain-computed.html
   computes contain: style layout paint
   computes contain: size style layout paint
 css/css-content/parsing/content-computed.html
-  computes content: counter(counter-name, symbols(symbolic "a"))
-  computes content: counter(counter-name, symbols(symbolic "a")) / "alt text"
   computes content: url("https://www.example.com/picture.svg") "hello"
   computes content: url("https://www.example.com/picture.svg") "hello" / "alt text"
   computes content: linear-gradient(to top right, red calc(10% + 2em), blue
@@ -676,20 +674,8 @@ css/css-text/parsing/word-spacing-computed.html
   computes word-spacing: calc(10px - (5% + 10%)
 css/css-transforms/parsing/scale-parsing-computed.html
   computes scale: 2 calc(300% * sign(1em - 1px)
-css/css-transforms/parsing/transform-computed.html
-  computes transform: perspective(none)
-  computes transform: perspective(10px)
-  computes transform: matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1)
-  computes -webkit-transform: perspective(none)
-  computes -webkit-transform: perspective(10px)
-  computes -webkit-transform: matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1)
 css/css-transforms/parsing/transform-origin-computed.html
   computes transform-origin: calc(-100% + 10px - 0.5em) calc(10px - 0.5em) calc(10px - 0.5em)
-css/css-transforms/parsing/translate-parsing-computed.html
-  computes translate: 100px calc(10px - 10%)
-  computes translate: 100px 200px 0px
-  computes translate: 100px 0px 0px
-  computes translate: 1px 2px 0
 css/css-transitions/parsing/transition-duration-computed.html
   computes transition-duration: 500ms
   computes transition-duration: calc(2 * 3s)
