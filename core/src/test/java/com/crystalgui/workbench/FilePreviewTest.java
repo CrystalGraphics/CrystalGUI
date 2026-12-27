@@ -443,7 +443,7 @@ public class FilePreviewTest extends UiDocumentTestBase {
         assertTrue("at once when the pointer leaves", player.hasState("resting"));
     }
 
-    /** A press shows on the way down and up, and a hover fades in: on every button of the player. */
+    /** A hover fades in on every button of the player, and only the play button dips when it is pressed. */
     @Test
     public void itsButtonsAnswerToAPress() throws InterruptedException {
         workbench.openFile(FILM);
@@ -467,7 +467,8 @@ public class FilePreviewTest extends UiDocumentTestBase {
             move(2f, 2f);
             release(2f, 2f);
             frames(40);
-            assertFalse(button + " goes down", down.equals(String.valueOf(button.computedStyle().get(StylePropertyRegistry.SCALE))));
+            boolean dipped = !down.equals(String.valueOf(button.computedStyle().get(StylePropertyRegistry.SCALE)));
+            assertEquals(button + " dips", button.hasClass("picture-player-play"), dipped);
         }
     }
 

@@ -207,13 +207,7 @@ canvasview.picture-canvas:state(transparency) .picture-canvas-picture,
     border-radius: var(--radius-pill);
     color: var(--fg);
     filter: drop-shadow(0 0 2px rgb(from var(--surface-panel) r g b / 70%));
-    transition: background var(--motion-fade-fast), scale var(--motion-move), translate var(--motion-move);
-
-    /* Down quickly, and back up slower */
-    &:active {
-        scale: 0.88;
-        transition: background var(--motion-fade-fast), scale var(--motion-move-fast), translate var(--motion-move-fast);
-    }
+    transition: background var(--motion-fade-fast);
 
     &:hover {
         background: rgb(from var(--fg) r g b / 14%);
@@ -245,15 +239,13 @@ canvasview.picture-canvas:state(transparency) .picture-canvas-picture,
         /* Its icon only names it: the mark is what's drawn */
         overlay: none;
         color: var(--fg);
-    }
+        transition: background var(--motion-fade-fast), scale var(--motion-move);
 
-    /* A step leans the way it goes */
-    > button:first-child:active {
-        translate: -2px 0;
-    }
-
-    > button:last-child:active {
-        translate: 2px 0;
+        /* Down quickly, and back up slower */
+        &:active {
+            scale: 0.88;
+            transition: background var(--motion-fade-fast), scale var(--motion-move-fast);
+        }
     }
 }
 
