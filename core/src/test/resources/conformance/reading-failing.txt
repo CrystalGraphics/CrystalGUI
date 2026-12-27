@@ -73,13 +73,8 @@ css/css-display/parsing/display-valid.html
   takes display: list-item flow-root inline
 css/css-easing/linear-timing-functions-syntax.html
   takes animation-timing-function: linear(calc(0/0), 1)
-css/css-flexbox/balance/flex-flow-shorthand.html
-  expands flex-flow: balance
 css/css-flexbox/flex-shorthand-calc.html
   expands flex: sign(1em - 1px) sibling-index()
-css/css-flexbox/inheritance.html
-  flex-direction isn't inherited
-  flex-shrink isn't inherited
 css/css-grid/inheritance.html
   grid-auto-columns isn't inherited
   grid-auto-rows isn't inherited
@@ -111,22 +106,14 @@ css/css-logical/inheritance.html
   border-inline-end-width isn't inherited
   border-inline-start-width isn't inherited
   inline-size isn't inherited
+  min-block-size isn't inherited
+  min-inline-size isn't inherited
 css/css-multicol/inheritance.html
   column-rule-color isn't inherited
   column-rule-width isn't inherited
-css/css-position/inheritance.html
-  position isn't inherited
-css/css-sizing/inheritance-001.html
-  box-sizing isn't inherited
-  min-height isn't inherited
-  min-width isn't inherited
 css/css-sizing/inheritance-002.html
   height isn't inherited
   width isn't inherited
-css/css-text/inheritance.html
-  overflow-wrap is inherited
-  white-space-collapse is inherited
-  word-wrap is inherited
 css/css-transforms/inheritance.html
   perspective-origin isn't inherited
   transform-origin isn't inherited
