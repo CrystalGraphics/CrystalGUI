@@ -638,11 +638,15 @@ public final class ElementStyle {
             }
         }
         // `revert` rolls back to the origins under its own: an author's to the built-in styles, theirs to the defaults
-        while (best != null && best.wide() == CssWide.REVERT) {
+        // `revert-layer` rolls back one cascade layer, and to the origins under only where there is no layer below
+        while (best != null && (best.wide() == CssWide.REVERT || best.wide() == CssWide.REVERT_LAYER)) {
+            boolean layer = best.wide() == CssWide.REVERT_LAYER;
             int floor = Math.min(best.origin().priority, StyleOrigin.STYLESHEET.priority);
             StyleSlot<?> under = null;
             for (var slot : list) {
-                if (slot.origin().priority >= floor) continue;
+                if (layer ? slot.origin().priority > best.origin().priority
+                        || slot.origin() == best.origin() && slot.context() >= best.context()
+                        : slot.origin().priority >= floor) continue;
                 if (under == null || StyleSlot.compare(under, slot) < 0) under = slot;
             }
             best = under;

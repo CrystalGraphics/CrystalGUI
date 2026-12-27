@@ -2888,7 +2888,7 @@ public final class StyleEngine {
             return CssDefaults.differs(property) ? slot.written(property.initialValue, CssWide.INITIAL) : slot;
         }
         StyleSlot<T> unset = StyleSlot.unset(property, origin, context, specificity, proximity, order);
-        return keyword == CssWide.INHERIT || keyword == CssWide.REVERT ? unset.written(keyword) : unset;
+        return keyword == CssWide.UNSET || keyword == CssWide.INITIAL ? unset : unset.written(keyword);
     }
 
     /**

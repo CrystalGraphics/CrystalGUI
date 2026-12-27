@@ -199,8 +199,6 @@ css/css-sizing/inheritance-001.html
 css/css-sizing/inheritance-002.html
   height isn't inherited
   width isn't inherited
-css/css-sizing/parsing/size-valid.html
-  takes size: revert-layer
 css/css-sizing/stretch/parsing.html
   expands flex: 1 0 stretch
 css/css-text-decor/parsing/text-decoration-inset-valid.html
@@ -221,14 +219,6 @@ css/css-text/parsing/letter-spacing-valid.html
   takes letter-spacing: calc(40% + 50px)
 css/css-text/parsing/text-transform-valid.html
   takes text-transform: math-auto
-css/css-text/parsing/text-wrap-mode-valid.html
-  takes text-wrap-mode: revert-layer
-css/css-text/parsing/text-wrap-style-valid.html
-  takes text-wrap-style: revert-layer
-css/css-text/parsing/text-wrap-valid.html
-  takes text-wrap: revert-layer
-css/css-text/parsing/white-space-collapse-valid.html
-  takes white-space-collapse: revert-layer
 css/css-text/parsing/word-spacing-valid.html
   takes word-spacing: calc(2ch - 30%)
   takes word-spacing: calc(40% + 50px)
@@ -237,10 +227,6 @@ css/css-transforms/inheritance.html
   transform-origin isn't inherited
 css/css-transforms/parsing/transform-origin-valid.html
   takes transform-origin: calc(2em + 3ex)
-css/css-transforms/parsing/webkit-perspective-valid.tentative.html
-  takes -webkit-perspective: revert-layer
-css/css-transforms/parsing/webkit-transform-valid.tentative.html
-  takes -webkit-transform: revert-layer
 css/css-transitions/inheritance.html
   transition-delay isn't inherited
   transition-duration isn't inherited
@@ -250,8 +236,6 @@ css/css-transitions/parsing/transition-shorthand.html
   expands transition: 1s -3s cubic-bezier(0, -2, 1, 3) top
   expands transition: 1s -3s, cubic-bezier(0, -2, 1, 3) top
   expands transition: cubic-bezier(0, -2, 1, 3) top, 1s -3s
-css/css-ui/parsing/caret-color-valid.html
-  takes caret-color: revert-layer
 css/css-ui/parsing/cursor-invalid.html
   refuses cursor: light-dark(linear-gradient(red), none), pointer
   refuses cursor: light-dark(url("https://example.com/"), linear-gradient(red)), pointer
