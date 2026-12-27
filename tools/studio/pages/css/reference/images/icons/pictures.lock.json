@@ -1,4 +1,8 @@
 {
+ "actions-actual-size": {
+  "inputs": "3fe5acc441cd4472",
+  "file": "818d9cb6d7764cb8"
+ },
  "actions-add": {
   "inputs": "fbf8a434e738e867",
   "file": "9ec10111ca07222f"
@@ -10,6 +14,10 @@
  "actions-add-folder": {
   "inputs": "316506309b8ab1d1",
   "file": "c04fa94998c47cad"
+ },
+ "actions-back": {
+  "inputs": "5e7704f225ce540a",
+  "file": "e26d60a5397ddac0"
  },
  "actions-center": {
   "inputs": "f5a41a54c84ffcf0",
@@ -71,9 +79,25 @@
   "inputs": "fec06f5119b6e70c",
   "file": "fc121ad0dcea2265"
  },
+ "actions-fit": {
+  "inputs": "ccced14d53282b11",
+  "file": "4891160cc75ffc77"
+ },
+ "actions-fold": {
+  "inputs": "b03e3c51ccf335e5",
+  "file": "4874832e3c4478ea"
+ },
+ "actions-forward": {
+  "inputs": "2a6c5359247926e8",
+  "file": "f915ac391519b2ab"
+ },
  "actions-free-transform": {
   "inputs": "e5b16db02d18a33d",
   "file": "7410d39f7127cdf4"
+ },
+ "actions-from-start": {
+  "inputs": "5cc12920c9e5b79f",
+  "file": "52179dac562e7101"
  },
  "actions-hide": {
   "inputs": "3ba55ad044fb3927",
@@ -107,6 +131,10 @@
   "inputs": "931baa2bbdfee77c",
   "file": "05dc5808b201fced"
  },
+ "actions-next-frame": {
+  "inputs": "e0c060fe9e80b16d",
+  "file": "e93b44a54a67f3c1"
+ },
  "actions-paste": {
   "inputs": "a7e47a4f00b842b1",
   "file": "a338e85238c62e05"
@@ -131,6 +159,10 @@
   "inputs": "52c9d17e885a9b32",
   "file": "0a9c9ae6369d70ef"
  },
+ "actions-pixel-grid": {
+  "inputs": "b8c13823014596f1",
+  "file": "cca901342279fc08"
+ },
  "actions-play": {
   "inputs": "77266a3e4c8f37bd",
   "file": "8da1a77ec4b1be67"
@@ -138,6 +170,18 @@
  "actions-preserve-case": {
   "inputs": "2482e9bbe94652f7",
   "file": "aa81237a3b87a80e"
+ },
+ "actions-preview-below": {
+  "inputs": "b825b9f25d0646b2",
+  "file": "11026e00ce9e0573"
+ },
+ "actions-preview-only": {
+  "inputs": "feb06b3a3a68c8bb",
+  "file": "714900f5623301ee"
+ },
+ "actions-previous-frame": {
+  "inputs": "665a022597624482",
+  "file": "cfa885b8ae8b6f50"
  },
  "actions-quick-fix": {
   "inputs": "3eead3aca5ca3343",
@@ -211,9 +255,25 @@
   "inputs": "807e14eb5abef482",
   "file": "cdcd05b647fc56a9"
  },
+ "actions-text-and-preview": {
+  "inputs": "f642bf8f3bc4175e",
+  "file": "828b60dd01a27d4e"
+ },
+ "actions-text-only": {
+  "inputs": "cf67549419c8a8b9",
+  "file": "0387662e06811de9"
+ },
+ "actions-transparency": {
+  "inputs": "d281ffc3e635ccce",
+  "file": "0037c136c47a9f8f"
+ },
  "actions-undo": {
   "inputs": "deba2365ef0fee18",
   "file": "69e6d24418b14c01"
+ },
+ "actions-unfold": {
+  "inputs": "2d6c93903473d784",
+  "file": "5d24cf2c0496ab89"
  },
  "actions-up": {
   "inputs": "ae63bb1d4902f5bb",
@@ -226,6 +286,14 @@
  "actions-view-rows": {
   "inputs": "569229a33ad16812",
   "file": "6fbed665781788e3"
+ },
+ "actions-zoom-in": {
+  "inputs": "3ba68705d376cf4a",
+  "file": "6037377d174cdcc6"
+ },
+ "actions-zoom-out": {
+  "inputs": "6e8a96c096880775",
+  "file": "5d51536de7970bb5"
  },
  "apps-crystal-editor": {
   "inputs": "8b60831e5a00c857",
@@ -315,6 +383,10 @@
   "inputs": "2b22ae1adc039e13",
   "file": "bd542d10ee03a0f9"
  },
+ "elements-htmlview": {
+  "inputs": "aa3a86301d31462e",
+  "file": "704023f3d306a8e0"
+ },
  "elements-infocontrol": {
   "inputs": "48a996dad0b55bff",
   "file": "dd4a222d7dec938a"
@@ -326,10 +398,6 @@
  "elements-listview": {
   "inputs": "62bf5cef16ed385a",
   "file": "4cd0a7cd95279208"
- },
- "elements-markupview": {
-  "inputs": "91abc86cd3d95d4b",
-  "file": "704023f3d306a8e0"
  },
  "elements-maskcontrol": {
   "inputs": "4d7b496feaa9d80c",
@@ -627,6 +695,10 @@
   "inputs": "0e8cde8e75388533",
   "file": "ecf74aa2a495b6bd"
  },
+ "panels-project": {
+  "inputs": "583e7967b2c9f8e4",
+  "file": "bda18d448246a8c5"
+ },
  "panels-run": {
   "inputs": "4fd9d2f0d596b888",
   "file": "d83a7ae4f33ada03"
@@ -718,6 +790,10 @@
  "symbols-record": {
   "inputs": "4ec9abd4cb7f2707",
   "file": "e046e86e75c8df8f"
+ },
+ "symbols-runnable-mark": {
+  "inputs": "743cc9a4131caf25",
+  "file": "e557b6a2168a8275"
  },
  "symbols-source-root": {
   "inputs": "4c4bd612dc6334aa",
