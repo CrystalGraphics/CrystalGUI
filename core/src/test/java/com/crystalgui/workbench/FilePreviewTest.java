@@ -603,6 +603,11 @@ public class FilePreviewTest extends UiDocumentTestBase {
         ScrollerView scroller = (ScrollerView) preview.view();
         assertEquals("opens at its top", 0f, scroller.scrollTop(), 0f);
 
+        List<HtmlNode> blocks = preview.page().page().first("body").children().stream().filter(each -> !each.text().isBlank()).toList();
+        Box heading = preview.page().elementOf(blocks.get(0)).box(), words = preview.page().elementOf(blocks.get(1)).box();
+        assertEquals("only their margins are between two blocks, not the line end in the file", 16f,
+                words.y() - heading.y() - heading.height(), 3f);
+
         type(text, "Heading 0", "Renamed");
         until(() -> preview.page().page().text().contains("Renamed"));
         frames(3);

@@ -18,9 +18,15 @@ html {
     text-shadow: none;
     text-transform: none;
     white-space: normal;
+    white-space-collapse: collapse;
+    direction: ltr;
+    list-style-type: disc;
+    tab-size: 8;
     overflow-wrap: normal;
     word-break: normal;
     cursor: auto;
+    /* An arrow or a tick is text, unless what follows it asks for an emoji */
+    font-variant-emoji: unicode;
 }
 
 /* A tag nobody knows is inline, as a span is */

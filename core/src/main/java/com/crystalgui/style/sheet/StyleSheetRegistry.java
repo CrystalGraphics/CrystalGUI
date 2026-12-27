@@ -9,6 +9,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Collection;
 import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Function;
 
 /**
  * Named stylesheet lookup by resource path — {@code StyleSheetRegistry.of("namespace:path")},
@@ -31,7 +32,26 @@ public final class StyleSheetRegistry {
     
     private static final ConcurrentHashMap<String, StyleSheet> CACHE = new ConcurrentHashMap<>();
 
+    /** Sheets that are not under {@code ui/styles/}, by their file. */
+    private static final ConcurrentHashMap<String, StyleSheet> FILES = new ConcurrentHashMap<>();
+
     private StyleSheetRegistry() {
+    }
+
+    /**
+     * The sheet made from the file {@code assetId}, wherever it is: read once by {@code parse}, and again in place when the
+     * file is saved, as those of {@link #of} are.
+     *
+     * <pre>{@code
+     * StyleSheet tags = StyleSheetRegistry.file("mymod:html/tags.css", css -> HtmlView.sheet(css, "mymod:html/tags.css"));
+     * }</pre>
+     */
+    public static StyleSheet file(String assetId, Function<String, StyleSheet> parse) {
+        return FILES.computeIfAbsent(assetId, id -> {
+            String css = CgIO.loadSource(id);
+            if (css == null) CrystalGuiCore.LOGGER.warn("StyleSheetRegistry: no stylesheet at '{}'", id);
+            return parse.apply(css == null ? "" : css);
+        });
     }
 
     /** Returns the parsed stylesheet for {@code namespacedPath}, or an empty (no-op) stylesheet if
@@ -100,11 +120,12 @@ public final class StyleSheetRegistry {
     public static int reloadAll() {
         int reloaded = 0;
         for (var entry : CACHE.entrySet()) if (reread(entry.getKey(), entry.getValue())) reloaded++;
+        for (var entry : FILES.entrySet()) if (refill(entry.getKey(), entry.getValue(), file(entry.getKey()))) reloaded++;
         rereadUserAgent();
         // Every document adopts the sheets' new text at its next frame.
         ThemeSet.PUBLISHED.update(ThemeSet::renewed);
         CrystalGuiCore.LOGGER.info("StyleSheetRegistry.reloadAll: re-read {} of {} stylesheet(s)",
-                reloaded, CACHE.size());
+                reloaded, CACHE.size() + FILES.size());
         return reloaded;
     }
 
@@ -122,6 +143,11 @@ public final class StyleSheetRegistry {
         for (var entry : CACHE.entrySet()) {
             if (isFrom(assetId, entry.getKey(), entry.getValue())) reloaded |= reread(entry.getKey(), entry.getValue());
         }
+        for (var entry : FILES.entrySet()) {
+            if (entry.getKey().equals(assetId) || entry.getValue().imports(assetId)) {
+                reloaded |= refill(entry.getKey(), entry.getValue(), file(entry.getKey()));
+            }
+        }
         if (reloaded) ThemeSet.PUBLISHED.update(ThemeSet::renewed);
         return reloaded;
     }
@@ -131,7 +157,15 @@ public final class StyleSheetRegistry {
     }
 
     private static boolean reread(String key, StyleSheet sheet) {
-        StyleSheet.Source css = sourceOf(key);
+        return refill(key, sheet, sourceOf(key));
+    }
+
+    private static StyleSheet.Source file(String assetId) {
+        String css = CgIO.loadSource(assetId);
+        return css == null ? null : StyleSheet.Source.of(css, assetId, assetId);
+    }
+
+    private static boolean refill(String key, StyleSheet sheet, @Nullable StyleSheet.Source css) {
         if (css == null) {
             CrystalGuiCore.LOGGER.warn("StyleSheetRegistry: '{}' is unreadable; keeping the rules already loaded", key);
             return false;

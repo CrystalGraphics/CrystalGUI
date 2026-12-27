@@ -1,6 +1,5 @@
 package com.crystalgui.html.view;
 
-import com.crystalgraphics.util.io.CgIO;
 import com.crystalgui.html.element.HtmlAttributes;
 import com.crystalgui.html.element.HtmlElement;
 import com.crystalgui.html.element.HtmlElementFactory;
@@ -11,6 +10,7 @@ import com.crystalgui.style.CssDefaults;
 import com.crystalgui.style.StyleEngine;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.sheet.StyleSheet;
+import com.crystalgui.style.sheet.StyleSheetRegistry;
 import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.ShadowRoot;
@@ -72,15 +72,7 @@ public class HtmlView extends UIElement {
 
     /** What every tag looks like before a page says anything. */
     public static StyleSheet tags() {
-        return Tags.SHEET;
-    }
-
-    private static final class Tags {
-        static final StyleSheet SHEET = StyleSheet.userAgent(read(), TAGS, HtmlAttributes.TYPES);
-
-        private static String read() {
-            return CgIO.loadSource(TAGS);
-        }
+        return StyleSheetRegistry.file(TAGS, css -> StyleSheet.userAgent(css, TAGS, HtmlAttributes.TYPES));
     }
 
     /** Adds a sheet to this page alone, over those before it and under the page's own {@code <style>}s. */

@@ -4,13 +4,18 @@ import com.crystalgui.html.element.HtmlElement;
 import com.crystalgui.html.element.HtmlHost;
 import com.crystalgui.html.element.HtmlTag;
 import com.crystalgui.html.parser.HtmlParser;
+import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.sheet.StyleSheet;
+import com.crystalgui.style.sheet.StyleSheetRegistry;
 import com.crystalgui.testsupport.UiDocumentTestBase;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.dom.UINode;
 import com.crystalgui.widget.text.UIText;
 import org.junit.Test;
+
+import java.util.Map;
+import java.util.TreeMap;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
@@ -122,6 +127,56 @@ public class HtmlViewTest extends UiDocumentTestBase {
             assertEquals(0f, marker.box().y(), 0.1f);
             assertEquals("its right edge is the item's left", 0f, marker.box().x() + marker.box().width(), 0.1f);
         }
+    }
+
+    /** A page in an app, whose sheets and elements around it say plenty, is the same as one on its own. */
+    @Test
+    public void nothingAroundThePageReachesIt() {
+        String page = "<h1>a</h1><p>b <a href=x>c</a> <code>d</code></p><ul><li>e</ul><table><tr><th>f<td>g</table><pre>h</pre>"
+                + "<blockquote>i</blockquote><hr><details open><summary>j</summary>k</details><kbd>l</kbd><input type=checkbox>";
+        show(page, "");
+        Map<String, String> alone = computed();
+        document.styles().addStylesheet(StyleSheet.DEFAULT);
+        document.styles().addStylesheet(StyleSheet.parse(".around { color: red; font: italic 700 31px serif; white-space: pre; "
+                + "letter-spacing: 3px; word-break: break-all; text-align: center; line-height: 3; cursor: pointer; tab-size: 7; "
+                + "direction: rtl; list-style-type: square; text-transform: uppercase; text-indent: 9px; font-variant-caps: small-caps }"));
+        UIElement around = new UIElement().addClass("around");
+        document.remove(view);
+        around.append(view);
+        document.append(around);
+        document.update(400, 300);
+        Map<String, String> inside = computed();
+        StringBuilder wrong = new StringBuilder();
+        alone.forEach((what, value) -> {
+            if (!value.equals(inside.get(what))) wrong.append(what).append(": ").append(value).append(" -> ").append(inside.get(what)).append('\n');
+        });
+        assertEquals("", wrong.toString());
+    }
+
+    private Map<String, String> computed() {
+        Map<String, String> out = new TreeMap<>();
+        for (String tag : new String[] {"html", "body", "h1", "p", "a", "code", "ul", "li", "table", "tr", "th", "td", "pre", "blockquote", "hr",
+                "details", "summary", "kbd", "input"}) {
+            HtmlElement element = tag(tag);
+            if (element == null) continue;
+            for (StyleProperty<?> each : StylePropertyRegistry.all()) {
+                out.put(tag + " " + each.name, String.valueOf(element.computedStyle().get(each)));
+            }
+        }
+        return out;
+    }
+
+    @Test
+    public void aPagesOwnSheetsReload() {
+        String[] css = {"p { color: #00ff00 }"};
+        StyleSheet mine = StyleSheetRegistry.file("nowhere:page.css", text -> HtmlView.sheet(css[0], "nowhere:page.css"));
+        assertSame(mine, StyleSheetRegistry.file("nowhere:page.css", text -> null));
+        show("<p>One", "");
+        int before = color("p");
+        assertTrue(StyleSheetRegistry.reload("crystalgui:html/html.css"));
+        document.update(400, 300);
+        assertEquals("read again as it was, its tags still tags", before, color("p"));
+        assertTrue(tag("p").computedStyle().get(StylePropertyRegistry.COLOR) == 0xFF000000);
     }
 
     /** After each edit, the page is what showing it afresh makes, and only what changed was made again. */

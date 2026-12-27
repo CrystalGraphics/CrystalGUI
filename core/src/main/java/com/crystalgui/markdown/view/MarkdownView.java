@@ -1,11 +1,9 @@
 package com.crystalgui.markdown.view;
 
-import com.crystalgraphics.util.io.CgIO;
 import com.crystalgui.html.element.HtmlHost;
 import com.crystalgui.html.tree.HtmlNode;
 import com.crystalgui.html.view.HtmlView;
 import com.crystalgui.markdown.MarkdownHtml;
-import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.style.sheet.StyleSheetRegistry;
 import com.crystalgui.text.syntax.Language;
 import com.crystalgui.text.syntax.LanguageRegistry;
@@ -35,13 +33,9 @@ public class MarkdownView extends HtmlView {
 
     private static final String SHEET = "crystalgui:html/markdown.css", SYNTAX = "crystalgui:editor/syntax";
 
-    private static final class Look {
-        static final StyleSheet SHEET = sheet(CgIO.loadSource(MarkdownView.SHEET), MarkdownView.SHEET);
-    }
-
     public MarkdownView(HtmlHost host) {
         super(host);
-        addStylesheet(Look.SHEET);
+        addStylesheet(StyleSheetRegistry.file(SHEET, css -> sheet(css, SHEET)));
         addStylesheet(StyleSheetRegistry.of(SYNTAX));
     }
 
