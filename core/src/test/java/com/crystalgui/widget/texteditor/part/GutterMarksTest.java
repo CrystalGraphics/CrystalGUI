@@ -46,6 +46,7 @@ public class GutterMarksTest extends EditorTestBase {
         float before = made.textViewportLeft();
         made.setGutterMarks(this::marksIn);
         settle();
+        settle();
 
         assertNotNull("no mark", mark());
         assertTrue("the marks have no room of their own", made.textViewportLeft() > before);

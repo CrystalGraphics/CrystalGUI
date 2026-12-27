@@ -111,6 +111,11 @@ public final class DocComments {
             }
 
             @Override
+            public <T> T as(Class<T> ability) {
+                return tokenizer.as(ability);
+            }
+
+            @Override
             public void close() {
                 tokenizer.close();
             }

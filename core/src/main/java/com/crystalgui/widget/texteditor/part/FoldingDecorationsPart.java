@@ -7,6 +7,7 @@ import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.text.UIText;
 import com.crystalgui.widget.texteditor.TextEditor;
+import com.crystalgui.widget.texteditor.fold.EditorFolding;
 import dev.vfyjxf.taffy.style.TaffyPosition;
 
 import java.util.ArrayList;
@@ -172,27 +173,21 @@ public final class FoldingDecorationsPart extends EditorViewPart {
             chipRows.set(slot, model.row());
             UIText glyph = (UIText) marker.children().get(0);
 
-            // The chip SWALLOWS the row's trailing opener, so it reads "{...}" rather than "...}" beside a
-            // brace the line still owns. That is IntelliJ's collapsed form: one control covering the whole
-            // construct, not a chip bolted onto the end of a line. The ROW stops painting that bracket --
-            // see TextEditor.collapsedHeaderCut for why cutting a suffix is safe.
-            String rowText = editor.buffer().document().line(model.row());
-            int opener = trailingOpenerIndex(rowText);
-            String tail = editor.placeholderTextFor(region);
-            glyph.setText(opener >= 0 ? rowText.charAt(opener) + tail : tail);
+            // The chip SWALLOWS the end of the row, such as its opener, so it reads "{...}" as one control rather
+            // than "...}" beside a brace the line still owns. The ROW stops painting that part -- see
+            // TextEditor.collapsedHeaderCut for why cutting a suffix is safe.
+            EditorFolding.Placeholder placeholder = editor.placeholderFor(region);
+            glyph.setText(placeholder.text());
             editor.pushEditorFontTo(glyph);
 
             int endColumn = editor.projections().projectionOf(model.row()).maxColumn(model.viewLineInRow());
-            // Back up over the opener and anything after it. Index-to-column is a constant shift on one
+            // Back up over what the chip swallowed. Index-to-column is a constant shift on one
             // view line (the carried wrap indent), so subtracting the character count is correct whether
             // or not the row wrapped.
             // From the DISPLAY index, not the raw one: a tab occupies one character and several columns,
             // so subtracting a raw character count would place the chip short on any tab-indented row.
-            if (opener >= 0) {
-                int cut = editor.rowMetrics(model.row()).line().displayIndexOf(opener);
-                int displayLength = editor.rowMetrics(model.row()).line().display().length();
-                endColumn -= displayLength - cut;
-            }
+            int cut = editor.rowMetrics(model.row()).line().displayIndexOf(placeholder.from());
+            endColumn -= editor.rowMetrics(model.row()).line().display().length() - cut;
             final float pad = chipPadding();
             final float box = chipHeight();
 

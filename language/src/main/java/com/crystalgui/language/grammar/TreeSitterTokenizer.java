@@ -295,8 +295,9 @@ public final class TreeSitterTokenizer
     public FoldingRegions compute(Rope document, int tabSize) {
         TSQuery folds = foldQuery();
         if (folds == null) return FoldingRegions.empty();
-        if (deferInitialParse(document)) return FoldingRegions.empty();
-        if (tree == null || (stale && scheduler == null)) reparse(forParser(document.toString()));
+        // Not known yet: the rows of a tree that is behind are another text's
+        if (deferInitialParse(document) || stale && scheduler != null) return null;
+        if (tree == null || stale) reparse(forParser(document.toString()));
         if (tree == null) return FoldingRegions.empty();
 
         // ALREADY COMPUTED, on the worker that built this tree. @see #foldsOnWorker
@@ -311,12 +312,18 @@ public final class TreeSitterTokenizer
      * that may start above the viewport and end below it, and the outline a reader folds against is the
      * file's rather than the screen's — so the byte cap that bounds a per-viewport highlight query would
      * silently truncate the outline of any file longer than 16KB.</p>
+     *
+     * <p>{@code @fold} is a region. Neighbours captured {@code @fold.run} are one region together, such as imports,
+     * and so are those captured {@code @fold.lines} while each is on one row, such as {@code //} comments.</p>
      */
     private static List<int[]> foldRangesOf(TSQuery folds, TSTree tree, TSQueryCursor cursor) {
         cursor.setByteRange(0, Integer.MAX_VALUE);
         cursor.exec(folds, tree.getRootNode());
 
         List<int[]> ranges = new ArrayList<>();
+        // A run of neighbours is one region: its rows, and where its last node ends
+        int[] run = null;
+        int runEnd = -1;
         TSQueryMatch match = new TSQueryMatch();
         while (cursor.nextMatch(match)) {
             for (TSQueryCapture capture : match.getCaptures()) {
@@ -324,12 +331,25 @@ public final class TreeSitterTokenizer
                 if (node == null || node.isNull()) continue;
                 int startRow = node.getStartPoint().getRow();
                 int endRow = node.getEndPoint().getRow();
+                String name = folds.getCaptureNameForId(capture.getIndex());
+                if (name.equals("fold.run") || name.equals("fold.lines") && startRow == endRow) {
+                    TSNode previous = node.getPrevSibling();
+                    if (run != null && previous != null && !previous.isNull() && previous.getEndByte() == runEnd) {
+                        run[1] = endRow;
+                    } else {
+                        run = new int[]{startRow, endRow};
+                        ranges.add(run);
+                    }
+                    runEnd = node.getEndByte();
+                    continue;
+                }
                 // A NODE THAT ENDS ON ITS OWN LINE IS NOT FOLDABLE, whatever the query says: there is
                 // nothing to hide, and an arrow beside it is an affordance that does nothing when clicked.
                 if (endRow <= startRow) continue;
                 ranges.add(new int[]{startRow, endRow});
             }
         }
+        ranges.removeIf(range -> range[1] <= range[0]);
         return ranges;
     }
 
@@ -391,6 +411,16 @@ public final class TreeSitterTokenizer
 
             while (!openEnds.isEmpty() && openEnds.get(openEnds.size() - 1) < start) {
                 openEnds.remove(openEnds.size() - 1);
+            }
+            // `} else {` ends one block and starts the next: the first gives up that row
+            if (!openEnds.isEmpty() && openEnds.get(openEnds.size() - 1) == start && end > start) {
+                openEnds.remove(openEnds.size() - 1);
+                for (int i = kept.size() - 1; i >= 0; i--) {
+                    if (kept.get(i)[1] != start) continue;
+                    kept.get(i)[1] = start - 1;
+                    if (kept.get(i)[1] <= kept.get(i)[0]) kept.remove(i);
+                    break;
+                }
             }
             // A REGION THAT ESCAPES ITS PARENT IS DROPPED, not clamped. Overlapping-but-not-nested ranges
             // are what a query produces when two patterns describe the same construct differently, and

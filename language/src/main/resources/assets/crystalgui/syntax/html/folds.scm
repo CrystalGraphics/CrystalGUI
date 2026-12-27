@@ -16,6 +16,7 @@
 ; --- from queries/html/folds.scm ---
 [
   (element)
+  (comment)
   (style_element)
   (script_element)
 ] @fold

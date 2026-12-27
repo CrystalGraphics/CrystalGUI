@@ -92,9 +92,8 @@ public final class TextFileKind {
                     // indentation -- and asking it costs no second parse, which a separate provider
                     // would. The indentation provider stays the default and answers for every language
                     // with no grammar behind it, which is most of them.
-                    if (model.tokenizer() instanceof FoldingRangeProvider folding) {
-                        created.setFoldingProvider(folding);
-                    }
+                    FoldingRangeProvider folding = model.tokenizer() == null ? null : model.tokenizer().as(FoldingRangeProvider.class);
+                    if (folding != null) created.setFoldingProvider(folding);
                     // AND IF IT CAN SAY HOW DEEP A LINE IS, Enter asks it rather than reading the last
                     // character of the line -- which is right for a brace language and silently wrong for
                     // a `case` arm, a wrapped expression, or a nested CSS rule.

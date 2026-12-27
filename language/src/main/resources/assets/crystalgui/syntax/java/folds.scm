@@ -7,18 +7,38 @@
 ; implement -- there is no query-inheritance mechanism here, and adding one to read six files would be
 ; machinery for a feature nobody asked for. The chain is therefore RESOLVED AT VENDORING TIME by
 ; concatenating the inherited files ahead of the language's own, in inheritance order, which is exactly
-; what nvim-treesitter's loader does at runtime. Nothing else is changed: no pattern is edited, removed
-; or reordered. Where this engine needs a deviation it is applied at LOAD time, in Queries.java, so the
-; deviation stays one reviewable table rather than a fork of somebody else's query.
+; what nvim-treesitter's loader does at runtime.
+;
+; The patterns themselves are ours: what IntelliJ folds in a Java file, and nothing else, so a field
+; written over several lines and a file's only class have no arrow.
 ;
 ; See THIRD-PARTY.md.
 
-; --- from queries/java/folds.scm ---
+; Methods, lambdas and every block of statements
 [
   (block)
-  (class_body)
-  (constructor_declaration)
-  (argument_list)
-  (annotation_argument_list)
-  (import_declaration)+
+  (constructor_body)
+  (switch_block)
+  (module_body)
 ] @fold
+
+; A class inside another, inside a method, or beside another in the file: never the only one
+(class_body (_ body: [(class_body) (interface_body) (enum_body) (annotation_type_body)] @fold))
+(interface_body (_ body: [(class_body) (interface_body) (enum_body) (annotation_type_body)] @fold))
+(enum_body_declarations (_ body: [(class_body) (interface_body) (enum_body) (annotation_type_body)] @fold))
+(annotation_type_body (_ body: [(class_body) (interface_body) (enum_body) (annotation_type_body)] @fold))
+(block (_ body: [(class_body) (interface_body) (enum_body) (annotation_type_body)] @fold))
+(program (_ body: [(class_body) (interface_body) (enum_body) (annotation_type_body)]) (_ body: [(class_body) (interface_body) (enum_body) (annotation_type_body)] @fold))
+(program (_ body: [(class_body) (interface_body) (enum_body) (annotation_type_body)] @fold) (_ body: [(class_body) (interface_body) (enum_body) (annotation_type_body)]))
+
+; An anonymous class, and an enum constant's own
+(object_creation_expression (class_body) @fold)
+(enum_constant body: (class_body) @fold)
+
+(record_declaration parameters: (formal_parameters) @fold)
+(annotation_argument_list) @fold
+(block_comment) @fold
+(string_literal) @fold
+
+(import_declaration) @fold.run
+(line_comment) @fold.lines

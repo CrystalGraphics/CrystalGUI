@@ -1,11 +1,16 @@
 package com.crystalgui.widget.texteditor.fold;
 
+import com.crystalgraphics.platform.input.CgKeyCodes;
 import com.crystalgui.core.cursor.Cursor;
+import com.crystalgui.style.property.StylePropertyRegistry;
+import com.crystalgui.text.fold.FoldingRegions;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.texteditor.EditorTestBase;
 import com.crystalgui.widget.text.UIText;
 import com.crystalgui.widget.texteditor.TextEditor;
 import org.junit.Test;
+
+import java.util.List;
 
 import static org.junit.Assert.*;
 
@@ -912,5 +917,91 @@ public class EditorFoldingTest extends EditorTestBase {
 
         assertEquals("the same row must still be at the top after a 3x zoom",
                 topRowBefore, editor.rowAtTopOfViewport());
+    }
+
+    // ── As IntelliJ does ────────────────────────────────────────────────────────────────────────
+
+    /** An editor whose whole text is one region. */
+    private String foldedText(String... rows) {
+        TextEditor made = build(String.join(NL, rows));
+        made.setFoldingProvider((document, tabSize) -> new FoldingRegions(new int[] {0}, new int[] {rows.length - 1}));
+        settle();
+        made.toggleFoldAt(0);
+        settle();
+        UIElement chip = childWithClass(TextEditor.FOLD_PLACEHOLDER_CLASS);
+        return renderedLines().get(0) + ((UIText) chip.children().get(0)).getText();
+    }
+
+    @Test
+    public void aFoldedRowReadsAsIntelliJWritesIt() {
+        assertEquals("void f() {...}", foldedText("void f() {", "  a();", "}"));
+        assertEquals("r(() -> {...});", foldedText("r(() -> {", "  a();", "});"));
+        assertEquals("import ...", foldedText("import a.B;", "import a.C;"));
+        assertEquals("  /** One planet: how far ...*/", foldedText("  /** One planet: how far", "   * out it sits. */"));
+        assertEquals("/** Words. ...*/", foldedText("/**", " * Words.", " */"));
+        assertEquals("/*...*/", foldedText("/* a", " b */"));
+        assertEquals("//...", foldedText("// a", "// b"));
+    }
+
+    /** A folded block stays folded, and stays itself, as rows above it come and go. */
+    @Test
+    public void aFoldFollowsItsText() {
+        buildFoldable();
+        editor.toggleFoldAt(1);
+        settle();
+        editor.setCaret(0);
+        key(CgKeyCodes.KEY_RETURN);
+        settle();
+        assertEquals(List.of(2), collapsedStartRows());
+        key(CgKeyCodes.KEY_BACK);
+        settle();
+        assertEquals(List.of(1), collapsedStartRows());
+    }
+
+    /** A provider still reading the file: what was there stays, and folds restored too early wait for it. */
+    @Test
+    public void foldsWaitForAProviderThatDoesNotKnowYet() {
+        buildFoldable();
+        boolean[] ready = {false};
+        editor.setFoldingProvider((document, tabSize) -> ready[0] ? new FoldingRegions(new int[] {1}, new int[] {4}) : null);
+        editor.setCollapsedRows(1);
+        settle();
+        assertArrayEquals(new int[] {1}, editor.collapsedRows());
+        ready[0] = true;
+        settle();
+        assertEquals(List.of(1), collapsedStartRows());
+    }
+
+    /** The arrows show while the pointer is over the gutter, numbers included, and a folded block's always does. */
+    @Test
+    public void theArrowsShowWhileThePointerIsOverTheGutter() {
+        buildFoldable();
+        float[] onNumbers = {editor.box().worldX() + 6f, editor.box().worldY() + 12f};
+        float[] onText = {editor.box().worldX() + editor.box().width() / 2f, onNumbers[1]};
+        move(onText[0], onText[1]);
+        frame(1f);
+        frame(1f);     // the fade starts in the first
+        assertFalse(editor.hasState(TextEditor.GUTTER_HOVERED_STATE));
+        assertEquals(0f, opacityOf(visibleFoldArrows().get(0)), 0.01f);
+
+        move(onNumbers[0], onNumbers[1]);
+        settle();
+        frame(1f);
+        frame(1f);
+        assertTrue(editor.hasState(TextEditor.GUTTER_HOVERED_STATE));
+        assertEquals(1f, opacityOf(visibleFoldArrows().get(0)), 0.01f);
+
+        editor.toggleFoldAt(1);
+        move(onText[0], onText[1]);
+        settle();
+        frame(1f);
+        frame(1f);
+        for (UIElement arrow : visibleFoldArrows()) {
+            assertEquals(arrow.hasState(TextEditor.FOLD_COLLAPSED_STATE) ? 1f : 0f, opacityOf(arrow), 0.01f);
+        }
+    }
+
+    private static float opacityOf(UIElement element) {
+        return element.getStyle().computed().get(StylePropertyRegistry.OPACITY);
     }
 }

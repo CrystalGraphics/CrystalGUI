@@ -74,12 +74,75 @@ public class QueryFamiliesTest {
                 + "}\n";
         List<int[]> folds = foldsOf(Grammar.JAVA, source);
         assertFalse("no regions at all", folds.isEmpty());
-        assertTrue("the class body is not foldable: " + describe(folds), hasFold(folds, 0, 5));
+        assertFalse("a file's only class has an arrow: " + describe(folds), hasFold(folds, 0, 5));
         assertTrue("the method body is not foldable: " + describe(folds), hasFold(folds, 1, 4));
         for (int[] fold : folds) {
             assertFalse("a wrapped EXPRESSION was treated as a foldable block, which is the whole "
                     + "difference from indentation folding: " + describe(folds), fold[0] == 2);
         }
+    }
+
+    private static String foldsIn(Grammar grammar, String source) {
+        StringBuilder out = new StringBuilder();
+        for (int[] fold : foldsOf(grammar, source)) out.append(fold[0]).append('-').append(fold[1]).append(' ');
+        return out.toString().trim();
+    }
+
+    /** What IntelliJ folds in a Java file: not the class, nor a field written over several lines. */
+    @Test
+    public void aJavaFileFoldsWhereIntelliJDoes() {
+        String source = String.join("\n",
+                "/**",                                              // 0
+                " * Words.",
+                " */",
+                "import a.B;",                                      // 3
+                "import a.C;",
+                "class A {",                                        // 5
+                "    static final App APP = App.define(\"a\")",
+                "            .title(\"A\")",
+                "            .build();",
+                "    // one",                                       // 9
+                "    // two",
+                "    Runnable r = () -> {",                         // 11
+                "        go();",
+                "    };",
+                "    class Inner {",                                // 14
+                "        int x;",
+                "    }",
+                "    Object o = new Object() {",                    // 17
+                "        int y;",
+                "    };",
+                "    void run(",                                    // 20
+                "            int a) {",
+                "        if (a > 0) {",                             // 22
+                "            go();",
+                "        } else {",                                 // 24
+                "            stop();",
+                "        }",
+                "        for (int i : all)",                        // 27
+                "            go(",
+                "                    i);",
+                "        switch (a) {",                             // 30
+                "            default: break;",
+                "        }",
+                "    }",                                            // 33
+                "}", "");
+        assertEquals("0-2 3-4 9-10 11-13 14-16 17-19 21-33 22-23 24-26 30-32", foldsIn(Grammar.JAVA, source));
+    }
+
+    /** Two classes beside each other do fold. */
+    @Test
+    public void aClassFoldsBesideAnother() {
+        assertEquals("0-2 3-5", foldsIn(Grammar.JAVA, "class A {\n  int x;\n}\nclass B {\n  int x;\n}\n"));
+        assertEquals("0-2 3-5", foldsIn(Grammar.JAVA, "enum A {\n  X\n}\ninterface B {\n  int x = 1;\n}\n"));
+    }
+
+    @Test
+    public void aStylesheetAndAScriptFoldFromTheirBrackets() {
+        assertEquals("1-3 4-8 5-7 9-13 10-12", foldsIn(Grammar.CSS, "a,\nb {\n  top: 0;\n}\n@keyframes year {\n  to {\n"
+                + "    rotate: 1turn;\n  }\n}\n@media (width > 1px) {\n  a {\n    top: 0;\n  }\n}\n"));
+        assertEquals("0-1 2-4 5-7 8-10", foldsIn(Grammar.JAVASCRIPT, "if (a) {\n  b();\n} else {\n  c();\n}\n"
+                + "const o = {\n  a: 1,\n};\nfunction f() {\n  return 1;\n}\n"));
     }
 
     /** And GLSL, which is the engineless half of the criterion. */

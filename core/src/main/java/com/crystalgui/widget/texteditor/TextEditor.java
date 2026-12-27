@@ -269,6 +269,8 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
     public static final String FOLD_COLUMN_CLASS = "editor-fold-column";
     /** Added to a fold arrow whose region is closed, so the sheet can point it sideways. */
     public static final String FOLD_COLLAPSED_STATE = "collapsed";
+    /** On the editor while the pointer is over its gutter, which is when the fold arrows show. */
+    public static final String GUTTER_HOVERED_STATE = "gutter-hovered";
     /** The marker drawn after a collapsed region's header, standing in for the rows it hides. */
     public static final String FOLD_PLACEHOLDER_CLASS = "editor-fold-placeholder";
 
@@ -943,7 +945,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
             reprojectAfterEdit(change);
             CgTrace.spanDone(UiTrace.FLOW, "reprojectAfterEdit", reprojected);
             piece = CgTrace.stamp(UiTrace.FLOW);
-            folds.markDirty();
+            folds.edited(change);
             CgTrace.spanDone(UiTrace.FLOW, "ed:folds.markDirty", piece);
             long rebound = CgTrace.stamp(UiTrace.FLOW);
             int[] touched = rowsTouchedBy(change, viewLinesBefore);
@@ -1625,6 +1627,8 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
 
         events.getGroup(MouseEvent.Move.class).connect(event -> {
             rememberPointer(event.getPosition().x(), event.getPosition().y());
+            setState(GUTTER_HOVERED_STATE, gutterVisible && pointerX >= gutterLeft() - paddingLeft()
+                    && pointerX < gutterLeft() + gutterWidth);
             langFeatures.hover().pointerMoved();
             if (!selecting) return;
             extendDragTo(offsetAt(event.getPosition().x(), event.getPosition().y()));
@@ -1633,7 +1637,10 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
         // THE POINTER LEFT THE TEXT, which is not the same as it having left the popup -- the box sits
         // below the token, so reaching for it fires this immediately. The grace in the ticker is what
         // makes that survivable; hiding here would make the popup unreachable.
-        onMouseLeave.attachListener((el, event) -> langFeatures.hover().cancel(), false, false);
+        onMouseLeave.attachListener((el, event) -> {
+            langFeatures.hover().cancel();
+            setState(GUTTER_HOVERED_STATE, false);
+        }, false, false);
 
         events.getGroup(MouseEvent.Up.class).connect(event -> {
             selecting = false;
@@ -6689,9 +6696,9 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
         return buffer.document().offsetToPoint(selections.primary().head()).row();
     }
 
-    /** What a collapsed region's chip reads. @see EditorFolding#placeholderTextFor */
-    public String placeholderTextFor(FoldingRegions.Region region) {
-        return folds.placeholderTextFor(region);
+    /** What a collapsed region's row ends in. @see EditorFolding#placeholderFor */
+    public EditorFolding.Placeholder placeholderFor(FoldingRegions.Region region) {
+        return folds.placeholderFor(region);
     }
 
     /**
@@ -6800,7 +6807,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
     /**
      * The display column a collapsed header stops painting at, or {@code -1}.
      *
-     * <p>A row that starts a collapsed region and ends in a bracket hands that bracket to the chip, which
+     * <p>A row that starts a collapsed region hands its end to the chip, such as its bracket, which
      * renders {@code {...}} as one control. <b>The row must then stop drawing it.</b> Leaving it and covering
      * it with the chip's background was the first attempt and it showed: rounded corners let the brace's
      * corners through, and the chip's own left padding put its brace a few pixels right of the real one, so
@@ -6815,8 +6822,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
         if (!folds.isEnabled()) return -1;
         FoldingRegions.Region region = folds.model().getRegionStartingAt(row);
         if (region == null || !region.isCollapsed()) return -1;
-        int opener = FoldingDecorationsPart.trailingOpenerIndex(buffer.document().line(row));
-        return opener < 0 ? -1 : rowMetrics(row).line().displayIndexOf(opener);
+        return rowMetrics(row).line().displayIndexOf(folds.placeholderFor(region).from());
     }
 
     /**

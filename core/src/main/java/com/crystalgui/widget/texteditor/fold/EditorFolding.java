@@ -5,6 +5,7 @@ import com.crystalgui.core.trace.UiTrace;
 import com.crystalgraphics.job.CgJobKey;
 import com.crystalgraphics.job.CgJobLane;
 import com.crystalgui.core.async.JobScheduler;
+import com.crystalgui.text.ChangeSet;
 import com.crystalgui.text.Rope;
 import com.crystalgui.text.Selection;
 import com.crystalgui.text.fold.FoldingModel;
@@ -14,6 +15,8 @@ import com.crystalgui.text.fold.IndentRangeProvider;
 import com.crystalgui.text.wrap.ProjectedLines;
 
 import com.crystalgui.widget.texteditor.TextEditor;
+import com.crystalgui.widget.texteditor.part.FoldingDecorationsPart;
+import javax.annotation.Nullable;
 import java.util.Arrays;
 import java.util.List;
 
@@ -76,9 +79,30 @@ public final class EditorFolding {
         return enabled;
     }
 
-    /** Says the region set no longer describes the document — an edit, a provider swap, a tab-size change. */
+    /** The text the regions were last told about. */
+    @Nullable private Rope text;
+    /** Whether the provider has answered yet. */
+    private boolean known;
+    /** Rows to collapse once it has. */
+    private int[] wanted = {};
+
+    /** Says the region set no longer describes the document — another document, a provider swap, a tab-size change. */
     public void markDirty() {
         dirty = true;
+        text = editor.buffer().document();
+    }
+
+    /** The document was edited. */
+    public void edited(ChangeSet change) {
+        if (text != null) folding.edited(text, editor.buffer().document(), change);
+        markDirty();
+    }
+
+    private void install(FoldingRegions next) {
+        folding.install(next);
+        known = true;
+        if (wanted.length > 0) collapse(wanted);
+        wanted = new int[0];
     }
 
     // ── The frame ───────────────────────────────────────────────────────────────────────────────
@@ -125,6 +149,7 @@ public final class EditorFolding {
         if (!dirty) return;
         dirty = false;
         Rope document = editor.buffer().document();
+        text = document;
         int tabSize = editor.getTabSize();
         // ON A WORKER WHEN THE PROVIDER SAYS IT MAY BE. Folding is a whole-document pass and the only
         // part of a frame whose cost scales with the FILE rather than the screen -- 25.7ms on a
@@ -134,7 +159,9 @@ public final class EditorFolding {
         // is what notices the new regions and reports the visibility change. The frames in between show
         // the document unfolded, which is the correct default rather than a wrong picture.
         if (!provider.computesOffThread() || !JobScheduler.hasShared()) {
-            folding.update(document, provider, tabSize);
+            FoldingRegions next = provider.compute(document, tabSize);
+            if (next == null) dirty = true;
+            else install(next);
             return;
         }
         JobScheduler.shared()
@@ -143,7 +170,7 @@ public final class EditorFolding {
                 .onDone(next -> {
                     // Null is a cancelled or superseded job -- an edit landed and re-dirtied us, so a
                     // newer compute is already queued and this answer describes text nobody is showing.
-                    if (next != null) folding.install(next);
+                    if (next != null) install(next);
                 })
                 .submit();
     }
@@ -163,6 +190,7 @@ public final class EditorFolding {
      * been painting has current regions, and anything that has not has no folds to report.</p>
      */
     public int[] collapsedRows() {
+        if (!known) return wanted;
         FoldingRegions regions = folding.regions();
         int[] found = new int[regions.length()];
         int count = 0;
@@ -190,6 +218,15 @@ public final class EditorFolding {
         if (!enabled) return;
         TextEditor.StableViewport anchor = editor.captureFoldAnchor();
         ensureFoldingCurrent();
+        if (!known) {
+            wanted = startRows;
+            return;
+        }
+        collapse(startRows);
+        afterFoldChange(anchor);
+    }
+
+    private void collapse(int[] startRows) {
         FoldingRegions regions = folding.regions();
         for (int i = 0; i < regions.length(); i++) {
             int start = regions.getStartLineNumber(i);
@@ -202,12 +239,12 @@ public final class EditorFolding {
             }
             regions.setCollapsed(i, wanted);
         }
-        afterFoldChange(anchor);
     }
 
     /** Swaps the region source — a syntax-aware provider layers over the indent one this way. */
     public void setProvider(FoldingRangeProvider value) {
         this.provider = value == null ? FoldingRangeProvider.none() : value;
+        this.known = false;
         this.dirty = true;
     }
 
@@ -354,23 +391,38 @@ public final class EditorFolding {
     }
 
     /**
-     * What a collapsed region's chip reads.
-     *
-     * <p>{@code "...}"} rather than plain {@code "..."} whenever the region's last row is the one that
-     * closes it — so the header {@code void f() {} plus the chip renders as {@code void f() {...}}, which
-     * is IntelliJ's collapsed form and the whole point of swallowing the closing row. The closer is taken
-     * from the DOCUMENT rather than assumed, so {@code });} comes back intact instead of being guessed at
-     * as a bare brace.</p>
+     * What a collapsed region's row ends in: the row is written up to {@code from}, then a chip reading {@code text}.
      */
-    public String placeholderTextFor(FoldingRegions.Region region) {
-        int endRow = region.endLineNumber();
-        if (endRow <= region.startLineNumber() || endRow >= editor.buffer().lineCount()) {
-            return TextEditor.FOLD_PLACEHOLDER_TEXT;
+    public record Placeholder(int from, String text) {
+    }
+
+    /**
+     * IntelliJ's, read off the text: <code>{...}</code> with whatever closes the block, <code>import ...</code>,
+     * <code>/** its first words ...*&#47;</code>, and for anything else the row and <code>...</code>.
+     */
+    public Placeholder placeholderFor(FoldingRegions.Region region) {
+        String dots = TextEditor.FOLD_PLACEHOLDER_TEXT;
+        Rope document = editor.buffer().document();
+        String first = document.line(region.startLineNumber());
+        String closing = region.endLineNumber() < document.lineCount() ? document.line(region.endLineNumber()).trim() : "";
+        int opener = FoldingDecorationsPart.trailingOpenerIndex(first);
+        if (opener >= 0) return new Placeholder(opener, first.charAt(opener) + dots + (closes(closing) ? closing : ""));
+
+        int comment = first.indexOf("/*");
+        if (comment >= 0 && closing.endsWith("*/") && first.indexOf("*/", comment) < 0) {
+            if (!first.startsWith("/**", comment)) return new Placeholder(comment, "/*" + dots + "*/");
+            String words = first.substring(comment + 3).trim();
+            if (words.isEmpty()) words = document.line(region.startLineNumber() + 1).trim().replaceFirst("^\\*(?!/)\\s*", "");
+            if (words.equals("*/")) words = "";
+            return new Placeholder(comment, "/**" + (words.isEmpty() ? "" : " " + words + " ") + dots + "*/");
         }
-        String closing = editor.buffer().document().line(endRow).trim();
-        if (closing.isEmpty()) return TextEditor.FOLD_PLACEHOLDER_TEXT;
-        char first = closing.charAt(0);
-        if (first != '}' && first != ')' && first != ']') return TextEditor.FOLD_PLACEHOLDER_TEXT;
-        return TextEditor.FOLD_PLACEHOLDER_TEXT + closing;
+        if (first.trim().startsWith("//")) return new Placeholder(first.indexOf("//"), "//" + dots);
+        if (first.startsWith("import ")) return new Placeholder("import ".length(), dots);
+        return new Placeholder(first.length(), closes(closing) ? dots + closing : dots);
+    }
+
+    private static boolean closes(String row) {
+        return row.startsWith("}") || row.startsWith(")") || row.startsWith("]") || row.startsWith("</")
+                || row.startsWith("-->") || row.startsWith("\"\"\"");
     }
 }
