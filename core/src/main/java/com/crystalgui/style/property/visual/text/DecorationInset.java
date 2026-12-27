@@ -32,8 +32,10 @@ public record DecorationInset(LengthPercent start, LengthPercent end, boolean au
 
     /** Partway between two insets; {@code auto} counts as the 1px it is drawn as. */
     public static DecorationInset interpolate(DecorationInset from, DecorationInset to, float t) {
-        if (t == 0f || from.equals(to)) return from;
-        if (t == 1f) return to;
+        if (from.equals(to)) return from;
+        // Under a blend `auto` is its 1px at the ends too
+        if (t == 0f && !from.auto) return from;
+        if (t == 1f && !to.auto) return to;
         return new DecorationInset(LengthPercent.lerp(from.start, to.start, t), LengthPercent.lerp(from.end, to.end, t), false);
     }
 

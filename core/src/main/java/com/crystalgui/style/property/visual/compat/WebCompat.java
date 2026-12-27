@@ -593,7 +593,7 @@ public final class WebCompat {
         if (to <= from) return false;
         for (String word : t.subList(from, to)) if (!ident(word) || word.equals("normal") || word.equals("only")) return false;
         return true;
-    });
+    }, v -> v.startsWith("only ") ? v.substring(5) + " only" : v);
     /** {@code auto}: looks as {@code currentcolor} does, but nothing blends with it. */
     private static final StyleColor ACCENT_AUTO = new StyleColor(0, 0, 0, 0, 1);
     public static final StyleProperty<StyleColor> ACCENT_COLOR = StylePropertyRegistry
