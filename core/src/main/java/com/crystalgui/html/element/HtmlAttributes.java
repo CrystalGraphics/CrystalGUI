@@ -111,7 +111,7 @@ public final class HtmlAttributes {
         String hints = HtmlHints.of(node);
         if (!hints.isEmpty()) ElementDeclarations.hint(element, DeclarationParser.parseBlock(hints));
         String inline = values.get("style");
-        if (inline != null && !inline.isEmpty()) ElementDeclarations.inline(element, DeclarationParser.parseBlock(inline));
+        element.getStyle().setDeclared(inline == null ? null : DeclarationParser.parseBlock(inline));
     }
 
     /** Takes the attributes of {@code other}, telling {@code changed} the name of each that is not as it was. */

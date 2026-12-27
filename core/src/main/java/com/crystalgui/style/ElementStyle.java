@@ -1,5 +1,8 @@
 package com.crystalgui.style;
 
+import java.util.Objects;
+import java.util.List;
+import com.crystalgui.style.sheet.StyleRule;
 import com.crystalgui.style.animation.AnimationEngine;
 import com.crystalgui.style.property.visual.color.StyleColor;
 import com.crystalgui.style.property.layout.PixelSnap;
@@ -354,6 +357,22 @@ public final class ElementStyle {
         inlineTexts = null;
         removeCandidates(slot -> slot.origin() == StyleOrigin.INLINE);
         if (changed) inlineChanged();
+    }
+
+    @Nullable
+    private List<StyleRule.Declaration> declared;
+
+    /** The {@code style} attribute's declarations, null for none. They are in the cascade above every rule. */
+    public void setDeclared(@Nullable List<StyleRule.Declaration> declarations) {
+        List<StyleRule.Declaration> now = declarations == null || declarations.isEmpty() ? null : declarations;
+        if (Objects.equals(declared, now)) return;
+        declared = now;
+        StyleEngine engine = host.styleEngine();
+        if (engine != null) engine.markDirty(host);
+    }
+
+    StyleEngine.Match withDeclared(StyleEngine.Match match) {
+        return declared == null ? match : match.with(declared);
     }
 
     private void inlineChanged() {

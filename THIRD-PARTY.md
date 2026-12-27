@@ -374,6 +374,14 @@ reversing rule of Blink's `CSSAnimations::CalculateTransitionUpdateForPropertyHa
 (`third_party/blink/renderer/core/animation/css/css_animations.cc`): a transition sent back to where it started is
 shortened by how far it had gone — Copyright 2013 Google Inc., licensed BSD-3-Clause.
 
+## Chromium — fieldsets, and dotted, dashed and wavy lines under text (BSD-3-Clause)
+
+Where a `<legend>` sits on its `<fieldset>`'s border (taffy's `FieldsetComputer`, `BoxPainter`) is ported from
+`third_party/blink/renderer/core/layout/forms/fieldset_layout_algorithm.cc` and `core/paint/fieldset_paint_info.cc`. How a
+`text-decoration` is spaced (CrystalGraphics' `CgTextLayoutEngine`) is ported from `platform/graphics/styled_stroke_data.cc`
+and `core/paint/decoration_line_painter.cc`. Copyright The Chromium Authors, licensed BSD-3-Clause. **Modified**: in Java, over
+this engine's layout and canvas.
+
 ## Chromium — how a wheel notch scrolls (BSD-3-Clause)
 
 `ScrollState` takes a notch's time, and how it shortens as the scroll falls behind the wheel, from

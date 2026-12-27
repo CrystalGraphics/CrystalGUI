@@ -24,7 +24,9 @@ public record VerticalAlign(@Nullable String keyword, @Nullable LengthPercent le
     public static final VerticalAlign BASELINE = new VerticalAlign("baseline", null);
 
     private static final Set<String> KEYWORDS =
-            Set.of("baseline", "sub", "super", "text-top", "text-bottom", "middle", "top", "bottom");
+            Set.of("baseline", "sub", "super", "text-top", "text-bottom", "middle", "top", "bottom",
+                    // What an HTML picture's `align="middle"` is: its middle on the baseline itself
+                    "-webkit-baseline-middle");
 
     @Nullable
     public static VerticalAlign parse(String raw) {

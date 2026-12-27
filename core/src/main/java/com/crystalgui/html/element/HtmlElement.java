@@ -42,6 +42,7 @@ public class HtmlElement extends UIElement implements HtmlTag {
     public final void attribute(String name, @Nullable String value) {
         if (!html.put(name, value)) return;
         attributeTextChanged(name);
+        html.style();
         attributesChanged();
     }
 

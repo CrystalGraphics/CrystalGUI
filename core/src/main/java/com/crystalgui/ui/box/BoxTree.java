@@ -1294,6 +1294,7 @@ public final class BoxTree {
             Box host = box.host();
             box.bridge.style.itemIsReplaced = box.node instanceof UIImage && host != null
                     && host.node.computedStyle().webDefaults();
+            Fieldsets.style(box, host, computed);
             WritingMode writing = TurnedLayout.writing(box, computed);
             boolean turnedBefore = box.proxy != null;
             boolean sideways = box.writing != null || writing != null;

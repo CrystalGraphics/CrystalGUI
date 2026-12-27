@@ -148,7 +148,7 @@ final class RubyLayout {
                 // With no base, the column keeps the height of the line its base would have had
                 LengthPercentageAuto into = LengthPercentageAuto.length(bases == 0 ? line - half : -half);
                 if (under) child.bridge.setMarginTop(into);
-                else child.bridge.setMarginBottom(into);
+                else child.bridge.setMarginBottom(bases == 0 ? into : LengthPercentageAuto.length(-Math.max(half, above(column))));
                 child.bridge.setAlignSelf(under ? AlignItems.FLEX_START : AlignItems.FLEX_END);
                 child.bridge.setGridColumn(GridValue.parse("1 / " + Math.max(2, bases + 1)));
             } else {
@@ -157,6 +157,16 @@ final class RubyLayout {
             }
             child.bridge.setGridRow(GridValue.parse(annotation != under ? "1" : "2"));
         }
+    }
+
+    /** How far down {@code column}'s base its element's own font starts, in device pixels: a fallback font's can start higher. */
+    private static float above(Column column) {
+        for (Box child : column.boxes()) {
+            if (annotation(child) || !(child.node instanceof Measurable text)) continue;
+            float baseline = text.baseline(0f);
+            return Float.isNaN(baseline) ? 0f : (baseline - new ElementFont().family(child.node).getLayoutMetrics().getAscender()) * child.zoom;
+        }
+        return 0f;
     }
 
     /** Takes {@code ruby}'s column nodes back out of the engine. */

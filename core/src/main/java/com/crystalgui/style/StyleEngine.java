@@ -1235,6 +1235,26 @@ public final class StyleEngine {
                  Map<String, VarText> variables, Set<String> userAgent, Set<String> important,
                  Map<String, StyleSlot<Object>> places, @Nullable StyleSheet themeRules, @Nullable StyleSheet schemeRules) {
 
+        /** As this with the declarations of a {@code style} attribute, which are above every rule's. */
+        Match with(List<StyleRule.Declaration> attribute) {
+            List<Matched> all = new ArrayList<>(declarations);
+            boolean allReady = ready != null;
+            long order = 0;
+            for (StyleRule.Declaration each : attribute) {
+                Matched made = MatchBuilder.matched(each, each.important() ? StyleOrigin.IMPORTANT : StyleOrigin.INLINE, 0,
+                        each.important() ? Integer.MAX_VALUE : 0, StyleSlot.UNSCOPED, order++, SourcePlace.INLINE);
+                if (made == null) continue;
+                all.add(made);
+                allReady &= made.value() == null;
+            }
+            List<StyleSlot<?>> slots = null;
+            if (allReady) {
+                slots = new ArrayList<>(all.size());
+                for (Matched each : all) slots.add(each.slot());
+            }
+            return new Match(all, slots, highlights, deferredHighlights, variables, userAgent, important, places, themeRules, schemeRules);
+        }
+
         /** Whether {@code theme}'s rules are the ones it was matched with. */
         boolean isFor(ResolvedTheme theme) {
             return themeRules == theme.rules() && schemeRules == theme.schemeRules();
@@ -1285,13 +1305,13 @@ public final class StyleEngine {
         }
         if (!match) resolvedAgain++;
         else keepRules(theme);
-        Match matched = match ? matchOf(element, theme) : before.match();
+        Match matched = match ? style.withDeclared(matchOf(element, theme)) : before.match();
         long done = timed ? System.nanoTime() : 0L;
 
         StyleEnvironment had = style.resolvedEnvironment();
         StyleEnvironment settled = environmentOf(above, own, parent == null, matched, style.inlineDefinitions());
         boolean starts = match && asked().starts() && appearing(element, before, matched, settled);
-        Match starting = starts ? startingMatch(element, theme) : null;
+        Match starting = starts ? style.withDeclared(startingMatch(element, theme)) : null;
         if (!asked().registered().isEmpty()) {
             StyleEnvironment from = starts ? environmentOf(above, own, parent == null, starting, style.inlineDefinitions())
                     : style.cascaded && !style.arriving ? style.settledEnvironment() : null;
@@ -3038,8 +3058,13 @@ public final class StyleEngine {
         @Nullable
         private static Matched matched(StyleRule rule, StyleRule.Declaration declaration, StyleSheet sheet,
                                        int context, int specificity, int proximity, long order) {
-            StyleOrigin origin = originOf(sheet, declaration.important());
-            int place = contextOf(context, declaration.important());
+            return matched(declaration, originOf(sheet, declaration.important()), contextOf(context, declaration.important()),
+                    specificity, proximity, order, rule.place());
+        }
+
+        @Nullable
+        private static Matched matched(StyleRule.Declaration declaration, StyleOrigin origin, int place, int specificity,
+                                       int proximity, long order, SourcePlace from) {
             StyleValue<?> value = declaration.value();
             if (value instanceof CssWideValue<?> wide) {
                 return new Matched(keywordSlot(declaration.property(), wide.keyword(), origin, place, specificity,
@@ -3053,7 +3078,7 @@ public final class StyleEngine {
                 return new Matched(StyleSlot.unset(declaration.property(), origin, place, specificity,
                         proximity, order), value);
             }
-            StyleSlot<?> slot = toSlot(declaration, origin, place, specificity, proximity, order, rule.place());
+            StyleSlot<?> slot = toSlot(declaration, origin, place, specificity, proximity, order, from);
             return slot == null ? null : new Matched(slot, null);
         }
 

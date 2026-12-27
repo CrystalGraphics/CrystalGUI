@@ -505,9 +505,12 @@ public final class UIText extends UIElement implements Measurable, GeneratedBox,
     @Override
     public float baseline(float width) {
         if (content().isEmpty()) return Float.NaN;
-        CgFontMetrics metrics = ensureShaped().layout(wraps() ? width : 0f, 0f).metrics();
+        CgTextLayout laid = ensureShaped().layout(wraps() ? width : 0f, 0f);
+        CgFontMetrics metrics = laid.metrics();
+        // A line is as tall as every font in it: a fallback one's letters can start higher than the element's own
+        float[] ascents = laid.baked().lineAscent();
         // the half-leading paintContent hangs the text by
-        return halfLeading(metrics) + metrics.getAscender() - trimStart(metrics);
+        return halfLeading(metrics) + (ascents.length == 0 ? metrics.getAscender() : ascents[0]) - trimStart(metrics);
     }
 
     @Override
