@@ -105,7 +105,9 @@ texteditor.file-editor {
 
     > htmlview {
         width: 100%;
-        padding: 20px 0;
+        padding: 12px 0;
+        /* Its 15px text as big as the rest of the app's, and its spacing with it */
+        zoom: 1.3333;
     }
 }
 

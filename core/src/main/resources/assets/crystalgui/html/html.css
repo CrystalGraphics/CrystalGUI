@@ -221,24 +221,23 @@ select {
 /* Closed, it shows one of its choices */
 select > option:first-of-type, select > option[selected] { display: inline; }
 select:has(> option[selected]) > option:not([selected]) { display: none; }
+/* Drawn by the element itself while its appearance is auto, so a page's own look replaces all of it */
 input:is([type="checkbox" i], [type="radio" i]) {
-    width: 11px;
-    height: 11px;
+    appearance: auto;
+    width: 13px;
+    height: 13px;
     min-height: 0;
     padding: 0;
+    border: initial;
+    border-radius: 0;
+    background-color: initial;
+    box-sizing: border-box;
     cursor: default;
 }
 /* Its bottom edge is on the baseline, and its margin below that */
 input[type="checkbox" i] { margin: 3px 3px 3px 4px; vertical-align: -3px; }
-input[type="radio" i] { border-radius: 50%; margin: 3px 3px 0 5px; }
-input[type="checkbox" i]:checked {
-    border-color: #0075ff;
-    background: #0075ff url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 11'><path d='M1.6 5.6 4.3 8.2 9.4 2.8' fill='none' stroke='white' stroke-width='1.9'/></svg>") center / 100% 100% no-repeat;
-}
-input[type="radio" i]:checked { border-color: #0075ff; box-shadow: inset 0 0 0 2px white; background-color: #0075ff; }
+input[type="radio" i] { margin: 3px 3px 0 5px; }
 :is(input, button, select, textarea)[disabled] { color: #545454; border-color: #c5c5c5; }
-input:is([type="checkbox" i], [type="radio" i])[disabled] { border-color: #d1d1d1; }
-input[type="checkbox" i][disabled]:checked { background-color: #c5c5c5; border-color: #c5c5c5; }
 input[placeholder]:not([value]) { color: #757575; }
 
 /* ---- 15.3.11 and 15.3.12: hr, fieldset and legend */

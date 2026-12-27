@@ -119,13 +119,14 @@ public final class MarkdownPreview implements DocumentEditor {
         float into = line > 0f ? text.scrollTop() / line - (float) Math.floor(text.scrollTop() / line) : 0f;
         float at = start + into * (length + 1);
         HtmlNode body = page.page().first("body");
-        float from = 0f, fromY = 0f, end = source.length(), endY = page.box().height();
+        float zoom = page.computedStyle().effectiveZoom() / root.computedStyle().effectiveZoom();
+        float from = 0f, fromY = 0f, end = source.length(), endY = root.box().scrollHeight();
         for (HtmlNode each : body.children()) {
             if (each.kind() != HtmlNode.Kind.ELEMENT || each.from() < 0) continue;
             UIElement made = page.elementOf(each);
             Box box = made == null ? null : made.box();
             if (box == null) continue;
-            float y = Box.originIn(box, page.box()).y;
+            float y = Box.originIn(box, root.box()).y + root.scrollTop();
             if (each.from() > at) {
                 end = each.from();
                 endY = y;
@@ -135,11 +136,11 @@ public final class MarkdownPreview implements DocumentEditor {
             fromY = y;
             if (each.to() >= at && each.to() > each.from()) {
                 end = each.to();
-                endY = y + box.height();
+                endY = y + box.height() * zoom;
                 break;
             }
             from = Math.max(each.from(), each.to());
-            fromY = y + box.height();
+            fromY = y + box.height() * zoom;
         }
         return end <= from ? fromY : fromY + (endY - fromY) * Math.min(1f, (at - from) / (end - from));
     }
