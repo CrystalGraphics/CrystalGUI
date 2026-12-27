@@ -11,7 +11,7 @@
  */
 
 :root {
-    --markdown-font-size: 15px;
+    --markdown-font-size: 12px;
     --markdown-link: light-dark(#315FBD, #6B9BFA);
     /* The theme's separator, made to stand out 3 to 1 from the page */
     --markdown-separator: light-dark(#929395, #7A7E89);

@@ -220,7 +220,32 @@ public final class MarkdownHtml {
         public void visit(Paragraph paragraph) {
             Node item = paragraph.getParent();
             if (item != null && item.getParent() instanceof ListBlock list && list.isTight()) visitChildren(paragraph);
-            else block("p", paragraph);
+            else {
+                TaskListItemMarker task = ticked;
+                ticked = null;
+                if (task == null) {
+                    block("p", paragraph);
+                    return;
+                }
+                page.line();
+                at(paragraph);
+                page.start("p");
+                box(task);
+                visitChildren(paragraph);
+                at(paragraph);
+                page.end("p").line();
+            }
+        }
+
+        /** A box to tick whose item's paragraph has not started yet. */
+        private TaskListItemMarker ticked;
+
+        // Straight against its words, as IntelliJ's page has it: the space in between is the stylesheet's margin
+        private void box(TaskListItemMarker task) {
+            at(task);
+            HtmlAttribute box = new HtmlAttribute("type", "checkbox"), off = new HtmlAttribute("disabled", "");
+            if (task.isChecked()) page.start("input", box, off, new HtmlAttribute("checked", ""));
+            else page.start("input", box, off);
         }
 
         @Override
@@ -398,12 +423,9 @@ public final class MarkdownHtml {
                         : new HtmlAttribute[] {new HtmlAttribute("align", cell.getAlignment().name().toLowerCase(Locale.ROOT))};
                 block(cell.isHeader() ? "th" : "td", cell, align);
             } else if (node instanceof TaskListItemMarker task) {
-                at(task);
-                HtmlAttribute box = new HtmlAttribute("type", "checkbox"), off = new HtmlAttribute("disabled", "");
-                if (task.isChecked()) page.start("input", box, off, new HtmlAttribute("checked", ""));
-                else page.start("input", box, off);
-                page.text(" ");
-                visitChildren(task);
+                // In a loose item it goes in its paragraph, beside the words
+                if (task.getNext() instanceof Paragraph && !(task.getParent().getParent() instanceof ListBlock list && list.isTight())) ticked = task;
+                else box(task);
             } else if (node instanceof FootnoteReference reference) {
                 named(reference);
             }

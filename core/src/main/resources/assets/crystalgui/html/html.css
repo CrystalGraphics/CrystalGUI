@@ -8,7 +8,7 @@
 /* A browser's own font. All else a page starts with is the engine's: css-defaults */
 html {
     display: flow-root;
-    font: 16px "Times New Roman", serif;
+    font: medium "Times New Roman", serif;
 }
 
 /* A tag nobody knows is inline, as a span is */
@@ -32,8 +32,7 @@ blockquote, figure, listing, p, plaintext, pre, xmp { margin-block: 1em; }
 blockquote, figure { margin-inline: 40px; }
 address { font-style: italic; }
 
-/* A browser's monospace is 13px where the rest is 16 */
-listing, plaintext, pre, xmp { font-family: monospace; font-size: 0.8125em; white-space: pre; }
+listing, plaintext, pre, xmp { font-family: monospace; white-space: pre; }
 
 dialog {
     display: block;
@@ -52,7 +51,7 @@ dialog {
 
 cite, dfn, em, i, var { font-style: italic; }
 b, strong { font-weight: bolder; }
-code, kbd, samp, tt { font-family: monospace; font-size: 0.8125em; }
+code, kbd, samp, tt { font-family: monospace; }
 :is(pre, code, kbd, samp, tt) :is(code, kbd, samp, tt) { font-size: 1em; }
 big { font-size: larger; }
 small, sub, sup { font-size: smaller; }
