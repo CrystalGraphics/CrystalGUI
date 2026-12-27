@@ -1396,7 +1396,8 @@ public final class AnimationEngine {
     private static boolean keyword(TaffyDimension size) {
         TaffyDimension.Type type = size.getType();
         return type == TaffyDimension.Type.AUTO || type == TaffyDimension.Type.MIN_CONTENT
-                || type == TaffyDimension.Type.MAX_CONTENT || type == TaffyDimension.Type.FIT_CONTENT;
+                || type == TaffyDimension.Type.MAX_CONTENT || type == TaffyDimension.Type.FIT_CONTENT
+                || type == TaffyDimension.Type.STRETCH;
     }
 
     /** What a size transition runs between with {@code interpolate-size: allow-keywords}, or null for the ordinary one. */

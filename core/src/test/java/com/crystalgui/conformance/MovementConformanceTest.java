@@ -315,10 +315,10 @@ public class MovementConformanceTest {
         }
         String written = rounded(property.write(is)), wantedWritten = rounded(property.write(should));
         Box box = moved.box(), containing = box == null ? null : ((UIElement) moved.parent()).box();
-        // A browser reads `width` and `height` back as the size used, so a blend by calc-size() is compared by its box
+        // A browser reads `width` and `height` back as the size used, so a keyword or calc-size() is compared by its box
         boolean wide = property.name.equals("width");
         if ((wide || property.name.equals("height")) && box != null && wanted.box() != null
-                && (is instanceof TaffyDimension a && CalcSize.is(a) || should instanceof TaffyDimension b && CalcSize.is(b))) {
+                && (sized(is) || sized(should))) {
             return differs(rounded(String.valueOf(wide ? box.width() : box.height())),
                     rounded(String.valueOf(wide ? wanted.box().width() : wanted.box().height())));
         }
@@ -361,6 +361,11 @@ public class MovementConformanceTest {
             return differs(canonical(property, is), canonical(property, should));
         }
         return differs(current(written, moved), current(wantedWritten, wanted));
+    }
+
+    private static boolean sized(Object value) {
+        return value instanceof TaffyDimension size && (CalcSize.is(size)
+                || size.getType() != TaffyDimension.Type.LENGTH && size.getType() != TaffyDimension.Type.PERCENT && !size.isCalc());
     }
 
     private static String current(String written, UIElement element) {
