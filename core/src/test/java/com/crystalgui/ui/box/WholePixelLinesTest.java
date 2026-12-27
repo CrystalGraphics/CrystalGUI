@@ -38,4 +38,20 @@ public class WholePixelLinesTest {
         float height = line(false).box().height();
         assertNotEquals(Math.round(height), height, 0.001f);
     }
+
+    @Test
+    public void pixelSnapNoneKeepsThemInAWebApp() {
+        float fontsOwn = line(false).box().height();
+        UIText text = line(true);
+        UIDocument document = text.document();
+        StyleSheet none = StyleSheet.parse("element { pixel-snap: none; }");
+
+        document.styles().addStylesheet(none);
+        document.update(400, 300);
+        assertEquals("inherited by the text, and laid out again", fontsOwn, text.box().height(), 0.001f);
+
+        document.styles().removeStylesheet(none);
+        document.update(400, 300);
+        assertEquals(Math.round(text.box().height()), text.box().height(), 0.001f);
+    }
 }

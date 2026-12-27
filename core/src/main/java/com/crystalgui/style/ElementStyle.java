@@ -1,6 +1,8 @@
 package com.crystalgui.style;
 
 import com.crystalgui.style.animation.AnimationEngine;
+import com.crystalgui.style.property.layout.PixelSnap;
+import com.crystalgui.style.property.layout.LayoutProperties;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.CssWide;
 import com.crystalgui.core.CrystalGuiCore;
@@ -831,6 +833,11 @@ public final class ElementStyle {
      */
     public boolean webDefaultsInside() {
         return webInside;
+    }
+
+    /** Whether its lines and boxes go to whole pixels: in an app on the web's values, unless {@code pixel-snap: none}. */
+    public boolean wholePixels() {
+        return webInside && computed().get(LayoutProperties.PIXEL_SNAP) != PixelSnap.NONE;
     }
 
     /** What this element's parts take: {@link #webDefaults()}, and always the web's under a widget. */
