@@ -1,5 +1,6 @@
 package com.crystalgui.style.property.visual.text;
 
+import com.crystalgui.style.CssParsingUtil;
 import com.crystalgui.style.property.StyleValue;
 import org.jetbrains.annotations.Nullable;
 
@@ -29,11 +30,11 @@ public record CounterChanges(List<Change> changes) {
     public static CounterChanges parse(String raw, int unsaid) {
         String value = raw.trim();
         if (value.equalsIgnoreCase("none")) return NONE;
-        String[] words = value.split("\\s+");
+        String[] words = CssParsingUtil.splitTopLevelSpaces(value).toArray(new String[0]);
         List<Change> out = new ArrayList<>();
         for (int i = 0; i < words.length; i++) {
             String name = words[i];
-            if (!name.matches("-?[A-Za-z_][\\w-]*|--[\\w-]*") || name.matches("(?i)none|inherit|initial|unset|revert|revert-layer|default")) return null;
+            if (!CssParsingUtil.isCustomIdent(name) || name.equalsIgnoreCase("none")) return null;
             int number = unsaid;
             if (i + 1 < words.length && words[i + 1].matches("[+-]?\\d{1,9}")) number = Integer.parseInt(words[++i]);
             out.add(new Change(name, number));

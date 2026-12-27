@@ -88,9 +88,6 @@ css/css-flexbox/flex-shorthand-calc.html
 css/css-flexbox/inheritance.html
   flex-direction isn't inherited
   flex-shrink isn't inherited
-css/css-fonts/parsing/font-feature-settings-valid.html
-  takes font-feature-settings: "\22\7d\2f\2a"
-  takes font-feature-settings: "\22\22\22\22"
 css/css-grid/inheritance.html
   grid-auto-columns isn't inherited
   grid-auto-rows isn't inherited
@@ -100,9 +97,6 @@ css/css-grid/inheritance.html
   grid-row-start isn't inherited
 css/css-grid/parsing/grid-area-valid.html
   takes grid-column-start: span calc(sibling-index() - 2)
-  takes grid-column-end: \31st
-  takes grid-column-end: \31 st
-  takes grid-column: \31st / \31 st
 css/css-images/image-set/image-set-parsing.html
   takes content: image-set(url("example.png") 1x)
   takes content: -webkit-image-set(url("example.png") 1x)
@@ -120,12 +114,6 @@ css/css-images/parsing/image-function-valid.html
   takes background-image: image(currentcolor)
 css/css-inline/inheritance.html
   baseline-shift isn't inherited
-css/css-lists/parsing/counter-increment-valid.html
-  takes counter-increment: a\ 8 9
-css/css-lists/parsing/counter-reset-valid.html
-  takes counter-reset: a\ 8 9
-css/css-lists/parsing/counter-set-valid.html
-  takes counter-set: a\ 8 9
 css/css-logical/inheritance.html
   block-size isn't inherited
   border-block-end-width isn't inherited
