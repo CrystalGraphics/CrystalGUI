@@ -208,7 +208,7 @@ public final class DeclarationParser {
                         place.of(name), value);
             } else if (text != null) {
                 out.addAll(DeferredValue.expand(shorthand, text, important, place));
-            } else if (!expands(shorthand, out, value, important)
+            } else if (!expands(shorthand, out, value, MATH.matcher(declared.value()).find(), important)
                     && !expandClamped(shorthand, out, declared.value(), important)
                     && !expandInFont(shorthand, out, declared.value(), important)) {
                 CrystalGuiCore.LOGGER.warn("{} is '{}', which the shorthand does not take — skipping declaration",
@@ -297,10 +297,10 @@ public final class DeclarationParser {
     private static boolean expandClamped(Shorthand shorthand, List<StyleRule.Declaration> out, String written,
                                          boolean important) {
         if (!MATH.matcher(written).find()) return false;
-        if (shorthand.expand(out, within(written), important)) return true;
-        if (shorthand.expand(out, whole(written), important)) return true;
+        if (expands(shorthand, out, within(written), true, important)) return true;
+        if (expands(shorthand, out, whole(written), true, important)) return true;
         for (int floor : FLOORS) {
-            if (shorthand.expand(out, atLeast(written, floor), important)) return true;
+            if (expands(shorthand, out, atLeast(written, floor), true, important)) return true;
         }
         return false;
     }
@@ -419,10 +419,11 @@ public final class DeclarationParser {
     }
 
     /** As {@link Shorthand#expand}, but false too where math left a longhand with nothing, so it is read another way. */
-    private static boolean expands(Shorthand shorthand, List<StyleRule.Declaration> out, String value, boolean important) {
+    private static boolean expands(Shorthand shorthand, List<StyleRule.Declaration> out, String value, boolean math,
+                                   boolean important) {
         List<StyleRule.Declaration> made = new ArrayList<>();
         if (!shorthand.expand(made, value, important)) return false;
-        if (waitsForTheFont(value)) {
+        if (math || waitsForTheFont(value)) {
             for (StyleRule.Declaration each : made) {
                 if (!(each.value() instanceof CssWideValue<?>) && each.value().compute() == null) return false;
             }
@@ -445,7 +446,8 @@ public final class DeclarationParser {
     private static boolean expandAt(Shorthand shorthand, List<StyleRule.Declaration> out, String written, float fontSize,
                                     boolean important) {
         String pixels = FontRelative.inPixels(written, fontSize);
-        return expands(shorthand, out, CssMath.fold(pixels), important) || expandClamped(shorthand, out, pixels, important);
+        return expands(shorthand, out, CssMath.fold(pixels), true, important)
+                || expandClamped(shorthand, out, pixels, important);
     }
 
     @SuppressWarnings("unchecked")

@@ -99,7 +99,7 @@ public final class FlexShorthand implements Shorthand {
 
     private static boolean isBasisKeyword(String token) {
         String t = token.toLowerCase(Locale.ROOT);
-        return t.equals("auto") || t.equals("content") || t.endsWith("-content");
+        return t.equals("auto") || t.equals("content") || t.equals("stretch") || t.endsWith("-content");
     }
 
     /** A unitless number. A bare 0 is a number here, as CSS reads {@code flex: 0}. */
