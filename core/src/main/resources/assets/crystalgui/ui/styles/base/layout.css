@@ -10,12 +10,14 @@
  */
 
 .row {
+    display: flex;
     flex-direction: row;
     align-items: center;
     gap: 16px;
 }
 
 .column {
+    display: flex;
     flex-direction: column;
     gap: 16px;
 }
